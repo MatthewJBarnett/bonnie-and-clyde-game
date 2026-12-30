@@ -59,6 +59,9 @@ void UBCLifeSubsystem::Robbed(FName Place, bool bViolent)
 		Record.ShutUntil = Time + 336.f;
 		Record.BoardedUntil = Record.ShutUntil;
 		Record.GuardedUntil = Time;
+		const int32 Id = AddFact(EBCDeed::Story, TArray<FName>(), false, Place, NAME_None, DoorOf(Place), 0, 1.f, true);
+		Facts[Id].Public.Detail = TEXT("place_shut");
+		Facts[Id].Public.Importance = 30;
 	}
 	PublishPlaces();
 }

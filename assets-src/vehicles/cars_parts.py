@@ -78,8 +78,9 @@ class Parts(Shell):
         for a in (.5, 2.6): pass
         if L.get('visor'): m.lathe([(r * 1.056, .0), (r * 1.09, .02), (r * 1.08, .045)], o, FRONT, st, k=30, arc=(.15 * PI, .85 * PI))
         m.sym = True; m.at('body'); G = c.fend['f']
+        bst = L.get('barst', sp['bright'])
         if L.get('bar'):
-            zb = L['bar']; j = int(L.get('bj', 6)); k = int(np.argmin(np.abs(G[:, j, 1] - (y + d * .5)))); e = G[k, j]; q = [(0, y + d * .50, zb - L.get('drop', .012)), (x * .55, y + d * .50, zb - L.get('drop', .012) * .5), (x, y + d * .5, zb), lerp(A([x, y + d * .5, zb]), e, .55) + A([0, 0, .006]), e]; m.tube(q, L.get('br', .0125), sp['bright'], k=18, n=40, scale=np.interp(np.linspace(0, 1, 40), [0, .9, 1], [1, 1, 1.35])); m.lathe([(.026, -.002), (.026, .003), (.017, .010)], e, (0, 0, 1) and aim(unit(e - A([.55, e[1], e[2] - .3]))), sp['bright'], k=28); m.lathe([(.020, -.016), (.024, -.008), (.024, .010), (.018, .020), (.015, z - zb - r * .86)], (x, y + d * .5, zb), None, sp['bright'], k=32); m.lathe([(.013, -.030), (.013, -.016)], (x, y + d * .5, zb), None, sp['bright'], k=6)
+            zb = L['bar']; j = int(L.get('bj', 6)); k = int(np.argmin(np.abs(G[:, j, 1] - (y + d * .5)))); e = G[k, j]; q = [(0, y + d * .50, zb - L.get('drop', .012)), (x * .55, y + d * .50, zb - L.get('drop', .012) * .5), (x, y + d * .5, zb), lerp(A([x, y + d * .5, zb]), e, .55) + A([0, 0, .006]), e]; m.tube(q, L.get('br', .0125), bst, k=18, n=40, scale=np.interp(np.linspace(0, 1, 40), [0, .9, 1], [1, 1, 1.35])); m.lathe([(.026, -.002), (.026, .003), (.017, .010)], e, (0, 0, 1) and aim(unit(e - A([.55, e[1], e[2] - .3]))), bst, k=28); m.lathe([(.020, -.016), (.024, -.008), (.024, .010), (.018, .020), (.015, z - zb - r * .86)], (x, y + d * .5, zb), None, bst, k=32); m.lathe([(.013, -.030), (.013, -.016)], (x, y + d * .5, zb), None, bst, k=6)
             if L.get('emblem'): m.sym = False; yy = y + d * .5 - .014; zz = zb - L.get('drop', .012); m.lathe([(.046, -.010), (.048, .0), (.046, .006), (.042, .008)], (0, yy, zz), FRONT, sp['bright'], k=56); c.disc_img((0, yy - .0082, zz), .043, FRONT, 'emblem'); m.sym = True
             cable(m, [(x + .012, y + d * .8, z - r * .4), (x + .03, y + d * .9, zb + .01), (x * .85, y + d + .06, zb - .05), (.30, y + d + .16, zb - .10)], .005, 'rubber')
         else:
@@ -242,7 +243,7 @@ class Parts(Shell):
             m.panel(lambda u, v: (np.stack([u, 0 * u + .092, v], -1) @ bm.T) + o, rpoly([(-w * .47, .02, .04), (w * .47, .02, .04), (w * .47, back * .93, .06), (-w * .47, back * .93, .06)], 6), [], .05, st, out=o, edge=.03, flange=.012, height=lambda u, v: .004 * np.cos(v * 9))
             if legs: m.box((x, y + .02, (z + fl) / 2 - .005), (w * .90, D * .84, z - fl - .02), 'enamel', b=.012); [m.tube([(x + s * w * .44, y - D * .3, fl), (x + s * w * .44, y - D * .3, z + .02), (x + s * w * .44, y + D * .4, z + .02), (x + s * w * .44, y + D * .4, fl)], .010, 'enamel', k=10) for s in (1, -1)]
         for i, (y, kind) in enumerate(I['seats']):
-            z = I.get('z', fl + .16) + (.02 if i else 0); w = I['w'] if not i else I.get('w2', I['w']); w = min(w, 2 * (float(np.min(c.bx(A([y - .2, y + .20, y + .42]), z + .25))) - .062))
+            z = I.get('z', fl + .16) + (.02 if i else 0); w = I['w'] if not i else I.get('w2', I['w']); w = min(w, 2 * (float(np.min(c.bx(A([y - .2, y + .20, y + .42, y + .44]), A([z + .25, z + .25, z + .25, min(z + .58, c.belt + .3)])))) - .068))
             if kind == 'bucket': [seat(y, z, .50, .47, 0, I.get('back', .50), x=s * .275) for s in (1, -1)]
             elif kind == 'bench': seat(y, z, w, .48, 0, I.get('back', .50))
             else: seat(y, z, w, .50, 0, I.get('back2', .52), legs=False); m.box((0, y - .03, (z + fl) / 2), (w * .97, .44, z - fl), st, b=.01)

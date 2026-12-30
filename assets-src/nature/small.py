@@ -99,7 +99,7 @@ def wheat(mats, n=110, h=(.75, .98), heads=True, green=False):
         o = []; T = [wheathead(rng) for _ in range(6)]; R = .26
         for i in range(n):
             x, y = rng.uniform(-R, R), (rng.integers(3) - 1) * .17 + rng.normal(0, .025); H = rng.uniform(*h); c = curve((x, y, 0), (rng.normal(0, .07), rng.normal(0, .07), 1), H, rng, 6, .035, (.12, .03, 0)); t = np.linspace(0, 1, 6); v = rng.random(); o.append(ph(cuv(tube(c, np.linspace(.0021, .0013, 6), 3, np.c_[t ** 1.3, 0 * t, .3 + .7 * t, 0 * t], 0, .12, cap=False), rng.integers(4)), v))
-            if heads: o.append(ph(inst(T[rng.integers(6)], c[-1], c[-1] - c[-2] + np.array([.25, 0, -.12]) * (0 if green else rng.uniform(.3, 2.4)), Z, rng.uniform(.85, 1.15), 1.), v))
+            if heads: o.append(ph(inst(T[rng.integers(6)], c[-1], c[-1] - c[-2] + (np.array([.10, 0, -.10]) + rng.normal(0, .11, 3) * [1, 1, .3]) * (0 if green else rng.uniform(.1, 2.2)), Z, rng.uniform(.85, 1.15), 1.), v))
             k = 2; P = np.array([at(c, s)[0] for s in rng.uniform(.2, .75, k)]); o.append(blades(rng, k, P, (.12, .26), (.006, .011), (.3, .8), (.8, 2.2), 4, 0, kink=.4 if not green else .1))
         return join(o), mats
     return f
@@ -128,7 +128,7 @@ def bollopen(rng):
     for i in range(4):
         a = i * 1.57 + rng.normal(0, .15); d = np.array([math.cos(a), math.sin(a), 0]); x = ball(.017, 12, 2, (1, 1, 1.15), (.5, .5)); k = 1 + .22 * np.sin(x.p[:, 0] * 420 + i) * np.cos(x.p[:, 1] * 380) + .14 * np.sin(x.p[:, 2] * 520 + i); x.a = (x.p * k[:, None] + d * .0125 + Z * .018 + rng.normal(0, .001, 3), *x.a[1:]); x.a = (x.p, normals(x.p, x.f), *x.a[2:]); o.append(x)
         a += .78; d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]); o.append(make([Z * 0 - s * .004, s * .004, d * .02 + s * .009 + Z * .004, d * .02 - s * .009 + Z * .004, d * .036 + Z * .022], [(0, 1, 2), (0, 2, 3), (3, 2, 4)], [(.6, .6), (.65, .6), (.68, .75), (.6, .75), (.64, .95)], (0, 0, .8, .2), 3))
-    o.append(ball(.006, 6, 3, (1, 1, 1), (.02, .1))); y = join(o); k = vm(y, 3); y.u[k, 1] = np.maximum(y.u[k, 1], .55); return y
+    e_ = ball(.006, 6, 3, (1, 1, 1), (.02, .1)); e_.u[:, 0] += .6; o.append(e_); y = join(o); k = vm(y, 3); y.u[k, 1] = np.maximum(y.u[k, 1], .55); return y
 def cotton(stage):
     def f(rng):
         H = rng.uniform(.85, 1.05); c, s = stem(rng, (0, 0, -.02), H, .008, .05, .05, 12, 0, 7); o = [s]; Lf = [leafmesh(SH['cotton'], (.12, .3, .5, .75), True, .12, .22, cell=k, W=1.1) for k in range(4)]; Lf += [xlobe(l) for l in Lf]; BO = [bollopen(rng) for _ in range(4)]; cp = ball(.013, 8, 1, (1, 1, 1.35), (.04, .3)); cp.u[:, 0] += .1; cp.u[:, 1] = .7

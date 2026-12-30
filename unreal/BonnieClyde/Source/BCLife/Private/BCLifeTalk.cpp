@@ -59,6 +59,18 @@ UBCLifePlayerComponent* UBCLifeSubsystem::ComponentOf(APlayerState* Player) cons
 
 FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 {
+	TArray<const FString*, TInlineAllocator<8>> Newer;
+	for (const FBCLaterLine& Later : Resident.Data->Later)
+	{
+		if (Later.Event == Kind && IsOpen(Later.Gate))
+		{
+			Newer.Add(&Later.Text);
+		}
+	}
+	if (Newer.Num() > 0 && FMath::FRand() < 0.65f)
+	{
+		return *Newer[FMath::RandHelper(Newer.Num())];
+	}
 	const TArray<FString>* Lines = Resident.Data->Lines.Find(Kind);
 	if (!Lines || Lines->Num() == 0)
 	{
@@ -156,7 +168,7 @@ FString UBCLifeSubsystem::Greeting(FBCResidentState& Resident, const FBCLifePlay
 	const FBCLifeDealings* Mine = Dealings.Find(Player.CastId);
 	const bool bHasSecret = Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
 	{
-		return !Mine || !Mine->Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
+		return IsOpen(Secret.Gate) && (!Mine || !Mine->Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; }));
 	});
 	if (Opinion >= Friend)
 	{
@@ -291,11 +303,19 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 		Resident.SaidAbout.Add(FName(*FString::Printf(TEXT("news_%s_%d"), *Player.CastId.ToString(), Best->Fact)));
 		return Gossipy(Facts[Best->Fact], *Best);
 	}
-	if (Resident.Data->Rumours.Num() > 0)
+	TArray<const FBCResidentRumour*, TInlineAllocator<8>> Rumours;
+	for (const FBCResidentRumour& Rumour : Resident.Data->Rumours)
 	{
-		const int32 Index = FMath::RandHelper(Resident.Data->Rumours.Num());
-		Raise(TEXT("BC.Event.Life.Overheard"), Player.Pawn, Resident.Body.Get(), Resident.Position, Resident.Data->Rumours[Index].About);
-		return Resident.Data->Rumours[Index].Text;
+		if (IsOpen(Rumour.Gate))
+		{
+			Rumours.Add(&Rumour);
+		}
+	}
+	if (Rumours.Num() > 0)
+	{
+		const FBCResidentRumour& Rumour = *Rumours[FMath::RandHelper(Rumours.Num())];
+		Raise(TEXT("BC.Event.Life.Overheard"), Player.Pawn, Resident.Body.Get(), Resident.Position, Rumour.About);
+		return Rumour.Text;
 	}
 	return Best ? Gossipy(Facts[Best->Fact], *Best) : Line(Resident, TEXT("greet"));
 }
@@ -391,7 +411,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	}
 	const FBCResidentFavour& Favour = Person.Favour;
 	const bool bItemFavour = Favour.Kind == TEXT("item");
-	if (!Favour.Kind.IsNone() && (!bItemFavour || Economy))
+	if (!Favour.Kind.IsNone() && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
 	{
 		if (Resident.Favour == EBCFavourStage::None && Opinion > -10.f)
 		{
@@ -412,7 +432,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	}
 	if (Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
 		{
-			return Secret.Find == EBCSecretFind::Trust && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
+			return Secret.Find == EBCSecretFind::Trust && IsOpen(Secret.Gate) && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
 		}))
 	{
 		Add(TEXT("secret"), TEXT("Something is on your mind"));
@@ -547,7 +567,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 	{
 		for (const FBCResidentSecret& Secret : Person.Secrets)
 		{
-			if (Secret.Find == EBCSecretFind::Trust && Opinion >= Secret.MinTrust && LearnSecret(Player, Secret.Id))
+			if (Secret.Find == EBCSecretFind::Trust && IsOpen(Secret.Gate) && Opinion >= Secret.MinTrust && LearnSecret(Player, Secret.Id))
 			{
 				Answer = Secret.Text;
 				break;
@@ -934,7 +954,7 @@ void UBCLifeSubsystem::StepSearchPrompts()
 		const bool bSearch = Secret->Find == EBCSecretFind::Search;
 		FVector Where;
 		bool bWanted = false;
-		if ((bStash || bSearch) && !(bStash && Emptied.Contains(Secret->Id)) && Players.Num() > 0 && SearchSpot(Secret->Id, Where))
+		if (IsOpen(Secret->Gate) && (bStash || bSearch) && !(bStash && Emptied.Contains(Secret->Id)) && Players.Num() > 0 && SearchSpot(Secret->Id, Where))
 		{
 			for (const FBCLifePlayer& Player : Players)
 			{
@@ -986,7 +1006,7 @@ void UBCLifeSubsystem::Search(const FBCLifePlayer& Player, FName Id)
 {
 	const FBCResidentSecret* Secret = Data().FindSecret(Id);
 	FVector Where;
-	if (!Secret || !SearchSpot(Id, Where) || FVector::DistSquared(Player.Pawn->GetActorLocation(), Where) > FMath::Square(450.0))
+	if (!Secret || !IsOpen(Secret->Gate) || !SearchSpot(Id, Where) || FVector::DistSquared(Player.Pawn->GetActorLocation(), Where) > FMath::Square(450.0))
 	{
 		return;
 	}

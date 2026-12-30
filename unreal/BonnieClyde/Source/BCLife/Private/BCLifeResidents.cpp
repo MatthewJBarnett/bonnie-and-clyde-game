@@ -78,6 +78,16 @@ namespace
 
 // ---------------------------------------------------------------- the day
 
+bool UBCLifeSubsystem::IsOpen(const FBCGate& Gate) const
+{
+	return Gate.IsOpen(FMath::FloorToInt32(Now() / 24.f), MissionsDone);
+}
+
+bool UBCLifeSubsystem::IsHere(const FBCResidentState& Resident) const
+{
+	return !LifeOf(Resident).bOffstage && IsOpen(Resident.Data->Arrives);
+}
+
 const FBCResidentLife& UBCLifeSubsystem::LifeOf(const FBCResidentState& Resident) const
 {
 	const FBCResidentLife* Later = Resident.Stage.IsNone() ? nullptr : Resident.Data->After.Find(Resident.Stage);
@@ -102,7 +112,7 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 {
 	const ABCGameState* GameState = GetWorld()->GetGameState<ABCGameState>();
 	const FBCResidentLife& Life = LifeOf(Resident);
-	if (!GameState || !Resident.IsAlive() || Life.bOffstage || !Resident.BorrowedBy.IsNone())
+	if (!GameState || !Resident.IsAlive() || !IsHere(Resident) || !Resident.BorrowedBy.IsNone())
 	{
 		return;
 	}
@@ -346,7 +356,7 @@ void UBCLifeSubsystem::StepPeople(float DeltaTime)
 		{
 			continue;
 		}
-		if (LifeOf(Resident).bOffstage && Resident.BorrowedBy.IsNone())
+		if (!IsHere(Resident) && Resident.BorrowedBy.IsNone())
 		{
 			if (Resident.Body.IsValid() && !IsWatched(Resident.Body->GetActorLocation(), 3000.f))
 			{
@@ -1012,7 +1022,7 @@ FName UBCLifeSubsystem::KeeperOf(FName Place) const
 {
 	for (const TSharedPtr<FBCResidentState>& Resident : People)
 	{
-		if (Resident->IsAlive() && LifeOf(*Resident).Work.GetId() == Place && !LifeOf(*Resident).bOffstage)
+		if (Resident->IsAlive() && LifeOf(*Resident).Work.GetId() == Place && IsHere(*Resident))
 		{
 			return Resident->Data->Id;
 		}

@@ -380,7 +380,18 @@ bool FBCWorldData::LoadStructures()
 		FBCBridgeData& Bridge = Bridges.AddDefaulted_GetRef();
 		Bridge.Id = JsonId(Object, TEXT("id"));
 		Bridge.Type = JsonId(Object, TEXT("type"));
-		Bridge.Edge = JsonId(Object, TEXT("edge"));
+		TArray<FString> RoadIds;
+		if (Object.TryGetStringArrayField(TEXT("edges"), RoadIds))
+		{
+			for (const FString& Name : RoadIds)
+			{
+				Bridge.Edges.Add(FName(*Name));
+			}
+		}
+		else if (Object.HasField(TEXT("edge")))
+		{
+			Bridge.Edges.Add(JsonId(Object, TEXT("edge")));
+		}
 		Bridge.Rail = JsonId(Object, TEXT("rail"));
 		Bridge.Half = JsonNumber(Object, TEXT("half"), 300.f);
 		Bridge.WaterZ = JsonNumber(Object, TEXT("deck"));

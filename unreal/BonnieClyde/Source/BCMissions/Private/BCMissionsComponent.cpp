@@ -1162,6 +1162,35 @@ void UBCMissionsComponent::Collect(APlayerState* Player, int32 Index)
 	MarkFound(Index);
 	const TArray<TObjectPtr<APlayerState>> Finder = { Player };
 	ApplyEffects(Def.Reward, Finder, Player);
+
+	// The last one of a set is worth something to everybody.
+	bool bWhole = true;
+	int32 Size = 0;
+	for (int32 Other = 0; Other < All.Num(); ++Other)
+	{
+		if (All[Other].Set == Def.Set)
+		{
+			++Size;
+			bWhole &= IsFound(Other);
+		}
+	}
+	if (bWhole)
+	{
+		FBCEffectsDef Prize;
+		Prize.Money = Size * 6.0;
+		Prize.Fame = 3.f;
+		Prize.Sympathy = 4.f;
+		Prize.Flags.Add(FName(*(TEXT("set_") + Def.Set.ToString())), TEXT("true"));
+		TArray<TObjectPtr<APlayerState>> Everybody;
+		for (APlayerState* Friend : GetWorld()->GetGameState()->PlayerArray)
+		{
+			if (Friend && !Friend->IsInactive())
+			{
+				Everybody.Add(Friend);
+			}
+		}
+		ApplyEffects(Prize, Everybody, Player);
+	}
 	OnRep_Found();
 }
 

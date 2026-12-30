@@ -48,6 +48,7 @@ public:
 	/** Server. Makes one when there is none. Call MarkNotes afterwards. */
 	FBCPlaceNote& EditNote(FName Place);
 	FBCSafehouse* EditSafehouse(FName Place);
+	void RemoveSafehouse(FName Place);
 	/** Server. Say which part changed after editing it. */
 	void MarkNotes();
 	void MarkSafehouses();

@@ -5,6 +5,54 @@
 class FJsonObject;
 class UBCDataSubsystem;
 
+/** History that has not happened yet: something is known, said or there only from a day on, or after a mission. */
+struct FBCGate
+{
+	int32 FromDay = 0;
+	FName After;
+
+	bool IsOpen(int32 Today, const TSet<FName>& MissionsDone) const { return Today >= FromDay && (After.IsNone() || MissionsDone.Contains(After)); }
+};
+
+struct FBCLaterLine
+{
+	FName Event;
+	FString Text;
+	FBCGate Gate;
+};
+
+/** A newspaper, from news.json. */
+struct FBCPaper
+{
+	FName Id;
+	FString Name;
+	FName Town;
+	bool bWeekly = false;
+};
+
+/** One way a paper writes about one kind of event. */
+struct FBCStoryForm
+{
+	FName Event;
+	FName Paper;
+	FString Headline;
+	FString Body;
+	/** -1 either, 1 somebody was recognised, 0 nobody was. */
+	int32 Known = -1;
+	int32 LeastDoers = 0;
+	FName Town;
+	FName PlaceType;
+	bool bDust = false;
+	int32 FromDay = 0;
+	int32 BeforeDay = MAX_int32;
+	FName After;
+	float Weight = 1.f;
+	bool bNeedsNames = false;
+	bool bNeedsPlace = false;
+	bool bNeedsAmount = false;
+	bool bNeedsVictim = false;
+};
+
 struct FBCRoutineRow
 {
 	float From = 0.f;
@@ -48,6 +96,7 @@ struct FBCResidentRumour
 {
 	FName About;
 	FString Text;
+	FBCGate Gate;
 };
 
 enum class EBCSecretFind : uint8 { Trust, Overhear, Search };
@@ -65,6 +114,7 @@ struct FBCResidentSecret
 	EBCSecretFind Find = EBCSecretFind::Trust;
 	float MinTrust = 40.f;
 	FName FindAt;
+	FBCGate Gate;
 };
 
 struct FBCResidentFavour
@@ -77,6 +127,7 @@ struct FBCResidentFavour
 	int32 Cents = 0;
 	FString Text;
 	FString Thanks;
+	FBCGate Gate;
 };
 
 /** 0 to 1 each. */
@@ -109,6 +160,11 @@ struct FBCResidentData
 	TMap<FName, FBCResidentLife> After;
 	TMap<FName, FBCResidentRelation> Relations;
 	TMap<FName, TArray<FString>> Lines;
+	TArray<FBCLaterLine> Later;
+	/** Comes to the map on that day. */
+	FBCGate Arrives;
+	/** Other ids that mean this person. */
+	TArray<FName> Aliases;
 	TArray<FBCResidentRumour> Rumours;
 	TArray<FBCResidentSecret> Secrets;
 	FBCResidentFavour Favour;
@@ -139,6 +195,8 @@ public:
 	const FBCResidentData* Find(FName Id) const;
 	const FBCResidentSecret* FindSecret(FName Id) const;
 	const TArray<const FBCResidentSecret*>& GetSecrets() const { return Secrets; }
+	const TArray<FBCPaper>& GetPapers() const { return Papers; }
+	const TArray<FBCStoryForm>& GetStories() const { return Stories; }
 	/** Picks an ordinary house for everybody who has no named home. Does nothing until the map is known, and nothing the second time. */
 	void GiveHouses(const UObject* WorldContext);
 	/** Residents whose home this building is. */
@@ -151,5 +209,9 @@ private:
 	TArray<TSharedPtr<FBCResidentData>> Residents;
 	TMap<FName, const FBCResidentData*> ById;
 	TArray<const FBCResidentSecret*> Secrets;
+	void ReadNews(UBCDataSubsystem& Data);
+
+	TArray<FBCPaper> Papers;
+	TArray<FBCStoryForm> Stories;
 	bool bHousesGiven = false;
 };

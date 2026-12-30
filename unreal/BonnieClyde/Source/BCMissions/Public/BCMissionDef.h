@@ -236,6 +236,8 @@ struct FBCStageDef
 	FName TrainStop;
 	FName TrainTo;
 
+	/** Things done by hand have their "say" lines when they are done, everything else when the task is given. */
+	bool SpeaksAfterwards() const;
 	/** Label, jump: no time passes. */
 	bool IsControl() const { return Type == EBCStageType::Label || Type == EBCStageType::Jump; }
 	static FName TypeName(EBCStageType Of);
@@ -328,6 +330,8 @@ struct FBCMissionDef
 	int32 FindLabel(FName Label) const;
 	/** The spawn that makes this key, also Key_3 of a group. Null when nothing does. */
 	const FBCSpawnDef* FindSpawn(FName Key) const;
+	/** Stays with the mission instead of going into the pockets. */
+	void MarkQuestItem(FName Key);
 	/** Walks every branch without a world: labels exist, keys are spawned somewhere, every path ends. Locations and Cast are the known ids. */
 	void Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const;
 };

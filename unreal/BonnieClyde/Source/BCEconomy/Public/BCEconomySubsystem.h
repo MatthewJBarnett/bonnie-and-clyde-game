@@ -16,6 +16,8 @@ class UBCEconomyStateComponent;
 class UBCRobberySubsystem;
 class UBCWalletComponent;
 struct FBCCounterSession;
+struct FBCHideout;
+struct FBCTakeProfile;
 struct FBCTrade;
 
 BCECONOMY_API DECLARE_LOG_CATEGORY_EXTERN(LogBCEconomy, Log, All);
@@ -32,6 +34,8 @@ struct FBCShare
 struct FBCStash
 {
 	int64 Cents = 0;
+	/** Day the rent is due again; 0 when nothing is owed for the place. */
+	int32 PaidUntil = 0;
 	TArray<FBCItemStack> Items;
 	TArray<FBCLoadoutEntry> Guns;
 	TArray<FBCVehicleRecord> Cars;
@@ -75,6 +79,12 @@ public:
 	/** Price factor of a place for this player. */
 	float GetPriceFactor(const FBCPlace& Place, const APawn* By) const;
 	bool IsHideout(FName Place) const;
+	/** 0 Sunday to 6. */
+	int32 GetWeekday() const;
+	int32 GetToday() const;
+	bool IsPayday(const FBCTakeProfile& Profile) const;
+	/** The story has given it to the crew. */
+	bool IsHideoutFree(const FBCHideout& House) const;
 
 	// ---- Server: pockets
 	/** Items, guns and thrown weapons. False when it does not fit. */
@@ -115,6 +125,8 @@ private:
 	{
 		int32 Day = -1;
 		TMap<FName, int32> Sold;
+		/** Cents paid out today, by line of what they buy. */
+		TMap<int32, int64> Spent;
 	};
 	struct FListener
 	{
@@ -135,6 +147,7 @@ private:
 	bool IsBusinessMark(const FBCMark& Mark, const FBCPlace& Place) const;
 	const FBCPlace* PlaceOfMark(int32 Building) const;
 	void LendPockets();
+	void CollectRent();
 
 	// Prompts
 	void AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const;
@@ -150,7 +163,11 @@ private:
 	void ShopRows(const FBCPlace& Place, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
 	void HideoutRows(const FBCPlace& Place, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
 	void GiftRows(const UBCWalletComponent& Wallet, const APawn* By, const AActor* Person, TArray<FBCCounterRow>& Out) const;
-	void GoodsRows(const UBCWalletComponent& Wallet, float Rate, bool bEverything, TArray<FBCCounterRow>& Out) const;
+	void GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const;
+	/** The best line of a shop for this item: index, or -1. */
+	int32 FindBuyer(const FBCTrade& Trade, FName Item) const;
+	/** Cents a line still has today; negative for no limit. */
+	int64 GetCashLeft(FName Place, const FBCTrade& Trade, int32 Line) const;
 	bool RunShopRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
 	bool RunHideoutRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);
 	bool RunGiftRow(UBCWalletComponent& Wallet, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents);

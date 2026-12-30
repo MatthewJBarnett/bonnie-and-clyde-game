@@ -307,7 +307,7 @@ def black(**k): return mat('black', (.012, .012, .012), (.02, .019, .018), rough
 def dark(**k): return mat('dark', (.004, .004, .004), rough=.9, dust=0, rvar=0, **k)
 def leather(**k): return mat('leather', '#4d2c17', '#6d4224', rough=.55, var=60, bump=.5, bump_scale=700, wear='#94683d', wear_metal=0., wear_rough=.7, wear_amt=.4, scratch=.3, edge=1.5, **k)
 
-def kitstamp(): return mat('stamp', (.02, .02, .022), (.035, .033, .03), rough=.6, metal=1., dust=.25, dirt=.2)
+def kitstamp(): return mat('stamp', (.15, .145, .13), (.07, .068, .062), rough=.7, metal=1., dust=.3, dirt=.1)
 
 # ---------------------------------------------------------------- cook, bake, export
 def cook():

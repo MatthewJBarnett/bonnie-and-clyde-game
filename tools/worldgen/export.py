@@ -46,9 +46,22 @@ def write(H, net, rail, rv, L, bridges, cross, levees, paths, tunnels, cov, hori
         if l.get('location'): d = dict(id=d.pop('id'), location=l['location'], **d)
         lots.append(d)
     dump('lots', dict(lots=lots)); br = []; cu = []
+    deg = {}; done = set()
+    for e in net.edges: deg[e['a']] = deg.get(e['a'], 0) + 1; deg[e['b']] = deg.get(e['b'], 0) + 1
+    def grow(b):                                                          # a bridge that ends on a plain node carries on along the next road
+        q = b['edge']['pts'][b['i']:b['j'] + 1]; ids = [b['edge']['id']]; e = b['edge']; ends = [e['a'] if b['i'] <= 1 else None, e['b'] if b['j'] >= len(e['pts']) - 2 else None]
+        for side in (0, 1):
+            n = ends[side]
+            while n is not None and deg[n] == 2:
+                o = next((c for c in bridges if c.get('edge') is not None and c['edge']['id'] not in ids and c['river'] == b['river'] and (c['edge']['a'] == n and c['i'] <= 1 or c['edge']['b'] == n and c['j'] >= len(c['edge']['pts']) - 2)), None)
+                if o is None: break
+                f = o['edge']; at_a = f['a'] == n; r = f['pts'][0:o['j'] + 1] if at_a else f['pts'][o['i']:]; r = r if at_a else r[::-1]; r = r if side else r[::-1]
+                q = np.vstack([r[:-1], e['pts'][0:b['i']], q]) if side == 0 else np.vstack([q, e['pts'][b['j'] + 1:], r[1:]]); ids.append(f['id']); done.add(id(o)); n = (f['b'] if o['j'] >= len(f['pts']) - 2 else None) if at_a else (f['a'] if o['i'] <= 1 else None); b = dict(b, i=0, j=len(e['pts']) - 1)
+        return q, ids
     for k, b in enumerate(bridges):
-        e = b.get('edge'); src = np.column_stack([rail[b['rail']]['pts'], rail[b['rail']]['z']]) if e is None else e['pts']; q = src[b['i']:b['j'] + 1]
-        o = dict(id='bridge_%02d_%s' % (k, b['river']), type=bridge_type(e, b), over=b['river'], **({'rail': b['rail']} if e is None else {'edge': e['id']}), a=P(q[0]), b=P(q[-1]), half=int((2.4 if e is None else e['half'] + (1.2 if b['kind'] != 'low' else .2)) * 100), deck=int(b['level'] * 100), pts=[P(p) for p in q]); (cu if e is not None and b['hw'] < 3.6 and b['kind'] != 'low' else br).append(o)
+        if id(b) in done: continue
+        e = b.get('edge'); src = np.column_stack([rail[b['rail']]['pts'], rail[b['rail']]['z']]) if e is None else e['pts']; q, eds = (src[b['i']:b['j'] + 1], []) if e is None else grow(b)
+        o = dict(id='bridge_%02d_%s' % (k, b['river']), type=bridge_type(e, b), over=b['river'], **({'rail': b['rail']} if e is None else {'edge': e['id'], 'edges': eds}), a=P(q[0]), b=P(q[-1]), half=int((2.4 if e is None else e['half'] + (1.2 if b['kind'] != 'low' else .2)) * 100), deck=int(b['level'] * 100), pts=[P(p) for p in q]); (cu if e is not None and b['hw'] < 3.6 and b['kind'] != 'low' else br).append(o)
     c = geo.LOC['eastham_culvert']; d, e, k = net.nearest((c['x'], c['z'])); cu.append(dict(id='eastham_culvert', type='concrete', over='walnut', edge=e['id'], a=P(e['pts'][max(0, k - 1)]), b=P(e['pts'][min(len(e['pts']) - 1, k + 1)]), half=350, deck=int(e['pts'][k, 2] * 100), pts=[P(p) for p in e['pts'][max(0, k - 1):k + 2]]))
     cr = []
     for q in cross: e = q['edge']; a, b = e['pts'][max(0, q['k'] - 1)], e['pts'][min(len(e['pts']) - 1, q['k'] + 1)]; cr.append(dict(id='crossing_%02d' % len(cr), pos=P(e['pts'][q['k']]), yaw=yaw(np.arctan2(b[1] - a[1], b[0] - a[0])), edge=e['id'], rail=q['rail']))

@@ -28,7 +28,7 @@ namespace
 		{
 			const FBCPublicFact& X = A[Index];
 			const FBCPublicFact& Y = B[Index];
-			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Town != Y.Town || X.Headline != Y.Headline)
+			if (X.Id != Y.Id || X.PrintDay != Y.PrintDay || X.Importance != Y.Importance || X.Amount != Y.Amount || X.Doers != Y.Doers || X.Names != Y.Names || X.Mission != Y.Mission || X.Detail != Y.Detail || X.Town != Y.Town || X.Headline != Y.Headline)
 			{
 				return false;
 			}
@@ -348,38 +348,6 @@ FString UBCLifeStateComponent::GetSecretText(FName SecretId) const
 	return Secret ? Secret->Text : FString();
 }
 
-void UBCLifeStateComponent::GetNews(FName PaperTown, int32 Max, TArray<FBCNewsStory>& Out) const
-{
-	const int32 Today = FMath::FloorToInt32(Now() / 24.0);
-	TArray<FBCNewsStory> Found;
-	for (const FBCPublicFact& Fact : Facts)
-	{
-		if (Fact.PrintDay < 0)
-		{
-			continue;
-		}
-		const bool bHere = PaperTown.IsNone() || Fact.Town.IsNone() || Fact.Town == PaperTown;
-		// News from away takes a day longer, and small news stays at home.
-		if (!bHere && (Fact.Importance < 45 || Today <= Fact.PrintDay))
-		{
-			continue;
-		}
-		FBCNewsStory Story = Compose(Fact, bHere && !Fact.Town.IsNone() ? Fact.Town : PaperTown);
-		Story.Day = Fact.PrintDay + (bHere ? 0 : 1);
-		Story.Importance = bHere ? Fact.Importance : Fact.Importance * 2 / 3;
-		if (!Story.Headline.IsEmpty())
-		{
-			Found.Add(Story);
-		}
-	}
-	Found.StableSort([](const FBCNewsStory& A, const FBCNewsStory& B) { return A.Day != B.Day ? A.Day > B.Day : A.Importance > B.Importance; });
-	if (Found.Num() > Max)
-	{
-		Found.SetNum(FMath::Max(0, Max));
-	}
-	Out.Append(Found);
-}
-
 void UBCLifeStateComponent::GetRadioLines(int32 Max, TArray<FString>& Out) const
 {
 	int32 Count = 0;
@@ -590,6 +558,7 @@ void UBCLifeStateComponent::GetUIArticles(const APlayerController* Player, TArra
 		Article.Headline = Stories[Index].Headline;
 		Article.Body = Stories[Index].Body;
 		Article.Day = Stories[Index].Day;
+		Article.Paper = Stories[Index].Paper;
 		Article.bLead = Index == 0;
 		Article.bNotice = Stories[Index].Importance < 20;
 		for (const FBCPublicFact& Fact : Facts)

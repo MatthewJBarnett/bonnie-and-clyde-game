@@ -8,6 +8,7 @@
 
 class FBCLifeData;
 class FJsonObject;
+struct FBCPaper;
 struct FBCInteractTarget;
 class UBCLifeSubsystem;
 
@@ -38,8 +39,8 @@ public:
 	/** Residents whose life has changed after a mission, as "resident>mission". */
 	void SetMoved(const TArray<FName>& NewMoved);
 
-	/** The papers a fact appears in, as text. */
-	FBCNewsStory Compose(const FBCPublicFact& Fact, FName PaperTown) const;
+	/** What this paper prints about it. Empty when it has nothing to say; the first paper of a town always has. */
+	FBCNewsStory Compose(const FBCPublicFact& Fact, const FBCPaper& Paper, bool bFirstPaper, bool bHere) const;
 	FString ComposeRadio(const FBCPublicFact& Fact) const;
 	/** Whether an entry of missions.json has a story for the papers. */
 	static bool HasNews(const FJsonObject& Mission);
@@ -94,6 +95,9 @@ private:
 	double Now() const;
 	FString WhoText(const FBCPublicFact& Fact) const;
 	FBCNewsStory MissionStory(const FBCPublicFact& Fact) const;
+	/** A story from news.json that fits, or an empty one. */
+	FBCNewsStory FromBook(const FBCPublicFact& Fact, FName Event, FName Paper, bool bHere) const;
+	void ReadPaper(const FBCPaper& Paper, bool bFirstPaper, TArray<FBCNewsStory>& Out) const;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Places) TArray<FBCPlaceState> Places;
 	UPROPERTY(ReplicatedUsing = OnRep_Facts) TArray<FBCPublicFact> Facts;

@@ -158,7 +158,7 @@ FString ABCMinigameSession::GetJoinPrompt() const
 bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDone InDone)
 {
 	Request = InRequest;
-	Random.Initialize(FMath::Rand32() ^ GetUniqueID());
+	Random.Initialize(static_cast<int32>(FMath::Rand32() ^ GetUniqueID()));
 	Shared.Game = Request.Game;
 	Shared.Difficulty = static_cast<uint8>(FMath::Clamp(Request.Difficulty, 1, 5));
 	Shared.Label = Request.Label;
@@ -430,6 +430,18 @@ void ABCMinigameSession::Hold(int32 Seat, bool bHold)
 		}
 	}
 
+	if (IBCAIPerson* Mind = Who.bComputer ? Cast<IBCAIPerson>(Pawn) : nullptr)
+	{
+		// Stays at the table instead of going about the day.
+		if (bHold)
+		{
+			Mind->CommandBehavior(GetChair(Seat) != INDEX_NONE ? EBCAIBehavior::Sit : EBCAIBehavior::Watch, this);
+		}
+		else
+		{
+			Mind->ReleaseCommand();
+		}
+	}
 	IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn);
 	if (!Person)
 	{

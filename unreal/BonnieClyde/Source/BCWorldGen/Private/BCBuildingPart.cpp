@@ -11,9 +11,10 @@
 namespace
 {
 	const TCHAR* const GGroupPrefix = TEXT("BCGroup.");
-	/** Scalar parameter of the materials that can shine, 0 or 1. Custom primitive data carries the same: 0 = lit, 1 = burnt. */
-	const FName GLitParameter(TEXT("Lit"));
-	const FName GBurntParameter(TEXT("Burnt"));
+	/** Custom primitive data of the master materials, see docs/unreal/core.md. */
+	constexpr int32 GDataSheltered = 0;
+	constexpr int32 GDataDirt = 1;
+	constexpr int32 GDataLight = 3;
 
 	FName BCGroupOf(const UActorComponent* Component)
 	{
@@ -80,6 +81,10 @@ UInstancedStaticMeshComponent* ABCBuildingPart::AddPieces(UStaticMesh* Mesh, con
 	if (Options.CullDistance > 0.f)
 	{
 		Component->SetCullDistances(FMath::RoundToInt32(Options.CullDistance * 0.85f), FMath::RoundToInt32(Options.CullDistance));
+	}
+	if (Layer == EBCBuildingLayer::Interior)
+	{
+		Component->SetDefaultCustomPrimitiveDataFloat(GDataSheltered, 1.f);
 	}
 	Component->ComponentTags = Options.Tags;
 	if (!Options.Group.IsNone())
@@ -179,9 +184,7 @@ void ABCBuildingPart::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, bool bLit) const
 {
-	const float Value = bLit ? 1.f : 0.f;
-	Component->SetCustomPrimitiveDataFloat(0, Value);
-	Component->SetScalarParameterValueOnMaterials(GLitParameter, Value);
+	Component->SetCustomPrimitiveDataFloat(GDataLight, bLit ? 1.f : 0.f);
 }
 
 void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce)
@@ -262,8 +265,8 @@ void ABCBuildingPart::ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt)
 		TInlineComponentArray<UInstancedStaticMeshComponent*> Components(this);
 		for (UInstancedStaticMeshComponent* Component : Components)
 		{
-			Component->SetCustomPrimitiveDataFloat(1, bBurnt ? 1.f : 0.f);
-			Component->SetScalarParameterValueOnMaterials(GBurntParameter, bBurnt ? 1.f : 0.f);
+			// Soot: the same dirt as on the road, all of it.
+			Component->SetCustomPrimitiveDataFloat(GDataDirt, bBurnt ? 1.f : 0.f);
 		}
 	}
 }

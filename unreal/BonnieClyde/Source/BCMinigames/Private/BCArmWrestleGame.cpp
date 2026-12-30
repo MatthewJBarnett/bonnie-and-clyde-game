@@ -62,7 +62,7 @@ float ABCArmWrestleGame::GetStrength(int32 Seat) const
 {
 	if (Shared.Seats[Seat].bComputer)
 	{
-		return 0.8f + 0.42f * GetOpponentSkill(Seat);
+		return 0.72f + 0.36f * GetOpponentSkill(Seat);
 	}
 	return (0.84f + 0.055f * GetSkill(Seat, TEXT("stamina"))) * FMath::Sqrt(GetMod(Seat, TEXT("meleeDamage")));
 }
@@ -135,7 +135,7 @@ void ABCArmWrestleGame::Think(int32 Seat)
 	if (Theirs > AnsweredHeave && Now - Theirs > 0.32)
 	{
 		AnsweredHeave = Theirs;
-		if (Random.FRand() < 0.15f + 0.6f * Skill)
+		if (Random.FRand() < 0.1f + 0.45f * Skill)
 		{
 			Brace(Seat, Now);
 		}
@@ -159,6 +159,7 @@ void ABCArmWrestleGame::ServerTick(float DeltaSeconds)
 		return;
 	}
 
+	const float Tired = FMath::Clamp(1.f - static_cast<float>(Now - State.StartAt) / 60.f, 0.35f, 1.f);
 	float Force[2] = { 0.f, 0.f };
 	for (int32 Seat = 0; Seat < 2; ++Seat)
 	{
@@ -166,8 +167,8 @@ void ABCArmWrestleGame::ServerTick(float DeltaSeconds)
 		{
 			Think(Seat);
 		}
-		// Up to half strength costs nothing for long; all of it empties the lungs in six seconds.
-		Breath[Seat] = FMath::Clamp(Breath[Seat] + DeltaSeconds * (0.085f - 0.25f * FMath::Square(Push[Seat])), 0.f, 1.f);
+		// Half strength costs little; all of it empties the lungs in eight seconds. Nobody recovers as well after a minute, so it ends.
+		Breath[Seat] = FMath::Clamp(Breath[Seat] + DeltaSeconds * (0.1f * Tired - 0.22f * FMath::Square(Push[Seat])), 0.f, 1.f);
 		Force[Seat] += GetStrength(Seat) * Push[Seat] * (0.35f + 0.65f * Breath[Seat]);
 		const double Into = Now - Arm(Seat).Heave - WindUp;
 		if (Into > 0.0 && Into < HeaveSeconds)
@@ -177,7 +178,7 @@ void ABCArmWrestleGame::ServerTick(float DeltaSeconds)
 		}
 	}
 	// The further down, the more the arm's own geometry helps the one on top.
-	Angle += DeltaSeconds * (0.62f * (Force[0] - Force[1]) + 0.05f * Angle);
+	Angle += DeltaSeconds * (0.8f * (Force[0] - Force[1]) + 0.14f * Angle);
 	Angle = FMath::Clamp(Angle, -1.f, 1.f);
 
 	State.Angle = static_cast<int8>(FMath::RoundToInt32(Angle * 100.f));

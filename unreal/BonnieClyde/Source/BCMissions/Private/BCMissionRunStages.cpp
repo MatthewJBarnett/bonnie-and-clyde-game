@@ -21,12 +21,6 @@ namespace
 {
 	constexpr double Metre = 100.0;
 
-	/** These say their lines when the thing is done, not when the task is given. */
-	bool SpeaksAfterwards(EBCStageType Type)
-	{
-		return Type == EBCStageType::Interact || Type == EBCStageType::HoldUp || Type == EBCStageType::Photograph || Type == EBCStageType::Plant || Type == EBCStageType::Buy;
-	}
-
 	FName GetVehicleModel(const AActor* Actor)
 	{
 		FBCVehicleReadout Readout;
@@ -96,7 +90,7 @@ void ABCMissionRun::RefreshMarkers()
 			continue;
 		}
 		AActor* Actor = FindActor(Marker.Key);
-		if (Marker.Actor != Actor)
+		if (Marker.Actor.Get() != Actor)
 		{
 			Marker.Actor = Actor;
 		}
@@ -204,7 +198,7 @@ void ABCMissionRun::HandleUse(AActor* Thing, APawn* By)
 		NextMarkerRefresh = 0.0;
 		return;
 	}
-	if (Thing != UsePoint && !FindUse(Thing))
+	if (Thing != UsePoint.Get() && !FindUse(Thing))
 	{
 		return;
 	}
@@ -295,10 +289,6 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 	if (Stage.At.IsSet())
 	{
 		Goal = GroundOf(Stage.At);
-	}
-	if (SpeaksAfterwards(Stage.Type))
-	{
-		Queue.Reset();
 	}
 
 	switch (Stage.Type)

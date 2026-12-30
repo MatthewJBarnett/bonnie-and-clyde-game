@@ -150,7 +150,7 @@ def bank(w, d, name, floors=1, **more):
     if floors > 1 or more.get('cellar'):
         doors.append(('manager', 'stair', {}))
     stack = [(G, ground)] + [(U, X((-1, Y((-1, 'office'), (-1, 'office'))), (1.25, 'hall'), rear('records')))] * (floors - 1)
-    return B(w, d, stack, **{**dict(doors=doors, wall='stone', roof='flat', parapet='pediment', use='bank', name=name, hours=(9, 15), lamps='bank', sign=('carved', name), entry=dict(kind='double'), window='w1', shopfront=False, back_locked=True, phone_line=True), **more})
+    return B(w, d, stack, **{**dict(doors=doors, wall='stone', roof='flat', parapet='pediment', use='bank', name=name, hours=(9, 15), lamps='bank', sign=('carved', name.upper()), entry=dict(kind='double'), window='w1', shopfront=False, back_locked=True, phone_line=True), **more})
 
 
 # --- Dallas ---------------------------------------------------------------------------------------------------------------------
@@ -509,7 +509,7 @@ def bathhouse(lot):
     w, d = fit(lot['w'], 35), fit(lot['d'], 25)
     ground = X((6.25, Y((-1, 'living:Sun Porch'), (7.5, 'lobby'), (-1, 'cafe:Tea Room'))), (-1, Y((-1, 'bathhouse:Men'), (7.5, 'bathhouse:Plunge'), (-1, 'bathhouse:Women'))), (1.25, 'hall'), (5, Y((2.5, 'stairf'), (-1, 'dressing:Lockers'), (-1, 'kitchen:restaurant'), (3.75, 'back'))))
     above = X((6.25, Y((-1, 'bed'), (-1, 'bed'), (7.5, 'gym:Gymnasium'), (-1, 'bed'), (-1, 'bed'))), (-1, Y((-1, 'classroom:Lecture Hall'), (7.5, 'landing'), (-1, 'living:Smoking Room'))), (1.25, 'hall'), (5, Y((2.5, 'stairf'), (-1, 'bed'), (-1, 'bed'), (-1, 'bath'))))
-    return B(w, d, [(G, ground), (U, above)], cellar=(2.8, X((-1, 'cellar:Spring Pipes'), (1.25, 'hall:cellar passage'), (5, Y((2.5, 'stairf'), (-1, 'casino:Back Room'), (3.75, 'store'))))), entry=dict(room='lobby', kind='double'), use='bathhouse', name='Hot Springs Bathhouse', wall='stucco', roof='hip', columns=True, grand=True, shopfront=False,
+    return B(w, d, [(G, ground), (U, above)], cellar=(2.8, X((-1, 'cellar:Spring Pipes'), (1.25, 'hall:cellar passage'), (5, Y((2.5, 'stairf'), (-1, 'casino:Back Room'), (3.75, 'store'))))), entry=dict(room='lobby', kind='double'), use='bathhouse', name='Hot Springs Bathhouse', wall='stucco', roof='flat', parapet='cornice', columns=True, grand=True, shopfront=False,
              lamps='always', sign=('carved', 'HOT SPRINGS BATHS'), awning=True, phone_line=True)
 
 

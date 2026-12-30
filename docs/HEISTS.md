@@ -51,7 +51,19 @@ Updated for the dense map (`docs/WORLD.md`): the ideas of the original eight are
   Agreed: contributor 2 writes the bank jobs (`src/content/missions/side_banks.js`). `side_robbery` covers everything that is not a bank.
 
 ## Order of work
-1. Grapevine, front door only, two players, from walking in to losing the police.
-2. Casing and set-up choices, then the con and after dark.
+1. Grapevine: **written** (`side_banks.js`), all three ways in. Not played yet: it needs the robbery, police and mission systems in Unreal.
+2. Play it with two people and settle how long each part should take.
 3. Six players and roles.
 4. The other five banks.
+
+## Grapevine in co-op
+The mission is the same for one to six people. Goals can be met by anyone, so a group splits up by itself:
+
+| Moment | One or two players | Three to six |
+|---|---|---|
+| Casing | One look after another | Safe, guard and telephone wire at the same time |
+| Preparing | Time for one thing | Still one, chosen together: it is the first real decision the group makes |
+| Front door | Guard, then clerk, then pail | One on the guard, one on the pail, one kicking the safe, one on the street, the driver outside |
+| The con | One examiner, one secretary | Everyone else stays out of sight. Two examiners would be one too many for Mr. Frye |
+| After dark | Sneak, lock, safe | One watches Askew's lantern and calls it out; the others work |
+| One road out | Everyone in one car | Two cars; whoever is behind closes the road |

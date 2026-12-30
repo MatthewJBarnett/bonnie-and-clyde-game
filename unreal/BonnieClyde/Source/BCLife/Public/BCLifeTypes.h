@@ -34,6 +34,10 @@ struct FBCPublicFact
 	UPROPERTY() int32 Amount = 0;
 	UPROPERTY() uint8 Importance = 0;
 	UPROPERTY() FName Mission;
+	/** A more exact word for the event, as in news.json: vault_blown, mortgages_burned, car_theft, place_shut. */
+	UPROPERTY() FName Detail;
+	/** In a dust storm. */
+	UPROPERTY() bool bDust = false;
 	/** Only for stories written by other systems. */
 	UPROPERTY() FString Headline;
 	UPROPERTY() FString Body;

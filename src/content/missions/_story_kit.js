@@ -27,8 +27,10 @@ export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC
  return at.map(f=>{const s=f*T;let i=1;while(i<P.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return pt(P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,{snap:'road'})})};
 export const on=(a,b,f)=>way(a,b,[f])[0];
 
-// Dialogue: one "speaker: text" per line.
-export const L=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(': ');if(i<1){bad('line without speaker: '+l);return['',l]}return[l.slice(0,i),l.slice(i+2)]});
+// Dialogue: one "speaker: text" per line. A line starting with > adds to the line above it for other crews: "> nelson: text", "> any" or "> any: text", "> if party 2", "> if cast clyde".
+export const L=s=>{const out=[];for(const l of s.trim().split('\n').map(l=>l.trim()).filter(Boolean)){const i=l.indexOf(': ');
+ if(l[0]==='>'){const last=out.at(-1),q=l.slice(1).trim(),c=/^if (party|cast) (\w+)$/.exec(q),k=/^(\w+)(?:: (.+))?$/.exec(q);if(!last||!(c||k)){bad('crew line: '+l);continue}const w=last[2]||={};if(c)w.if={...w.if,[c[1]]:c[1]==='party'?+c[2]:c[2]};else w[k[1]]=k[2]??true;continue}
+ if(i<1){bad('line without speaker: '+l);out.push(['',l])}else out.push([l.slice(0,i),l.slice(i+2)])}return out};
 const lines=v=>v==null?undefined:typeof v==='string'?L(v):v;
 const clean=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
 // One camera shot. on = location id (offset turned to face its street) or '@key' (an actor; near = the location whose street frame to use).
@@ -63,3 +65,29 @@ export const giver=(name,preset,location,resident)=>clean({name,preset,location,
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};
 // branch: play the stages of the first flag that is set, else the last list. Spread into stages.
 let bn=0;export const branch=(cases,other=[])=>{const n='_b'+(++bn),end=n+'_end';return[...cases.map(([f],i)=>jump(n+'_'+i,f)),...other,jump(end),...cases.flatMap(([,s],i)=>[label(n+'_'+i),...[].concat(s),jump(end)]),label(end)]};
+
+// ---- Any crew (docs/ARCHITECTURE.md, "Any crew"). A line may carry a third item for parties other than exactly Clyde and Bonnie:
+// ['clyde','text',{any:true|'text',nelson:'text',if:{party:2,cast:'clyde'}}]
+// id: [full name, how strangers address them, how the crew does, sex]
+export const NAMES={clyde:['Clyde Barrow','Mr. Barrow','Clyde','m'],bonnie:['Bonnie Parker','Miss Parker','Bonnie','f'],buck:['Buck Barrow','Mr. Barrow','Buck','m'],blanche:['Blanche Barrow','Mrs. Barrow','Blanche','f'],
+ dillinger:['John Dillinger','Mr. Dillinger','John','m'],floyd:['Charley Floyd','Mr. Floyd','Charley','m'],nelson:['George Nelson','Mr. Nelson','George','m'],kelly:['Machine Gun Kelly','Mr. Kelly','Kelly','m'],
+ ma_barker:['Kate Barker','Mrs. Barker','Mrs. Barker','f'],st_clair:['Stephanie St. Clair','Madame St. Clair','Madame','f']};
+// The reference for every runner. party: cast ids in the order they joined, the AI partner included. mem: {} kept for the whole mission. here: cast ids present as ordinary actors.
+// Returns [speaker,text,cast id spoken to or null], or null when the line is not said.
+export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={},has=id=>party.includes(id),pair=party.length===2&&has('clyde')&&has('bonnie'),c=crew||{};
+ const talks=(id,t,to)=>{n[id]=(n[id]||0)+1;if(mem.last!==id)mem.before=mem.last;mem.last=id;return[id,t,to]};
+ if(pair)return NAMES[who]&&has(who)?talks(who,text,null):[who,text,null];
+ if(c.if&&(c.if.party>party.length||(c.if.cast&&!has(c.if.cast))))return null;
+ const word=v=>v===true?text:v,rank=a=>[...a].sort((x,y)=>(x===mem.last)-(y===mem.last)||(n[x]||0)-(n[y]||0)||(y===who)-(x===who)||party.indexOf(x)-party.indexOf(y))[0];
+ const fill=(t,me,to)=>{const p=NAMES[to]||NAMES[me];if(!to)t=t.replace(/^\{other\}[,.:!?]+ *(.)/,(_,a)=>a.toUpperCase()).replace(/([.!?] )\{other\}[,.!?]+ */g,'$1').replace(/,? \{other\}(?=[.,!?])/g,'').replace(/^\{other\} */,'').trim();
+  const sex=NAMES[me]||p;return t.replaceAll('{other}',p[2]).replaceAll('{name}',p[1]).replaceAll('{full}',p[0]).replaceAll('{me}',sex[0]).replaceAll('{crew}',party.map(i=>NAMES[i][0]).join(', ').replace(/, ([^,]*)$/,' and $1')).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>sex[3]==='m'?m:f)};
+ if(NAMES[who]&&!(here.includes(who)&&!has(who))){const own=party.filter(id=>id===who||c[id]),id=own.length?rank(own):c.any?rank(party):null;if(!id)return null;
+  const to=[mem.last,mem.before,...party].find(x=>x&&x!==id&&has(x))||null;return talks(id,fill(word(c[id]??(id===who?true:c.any)),id,to),to)}
+ let to=has(mem.last)?mem.last:party[0];const k=c[to]?to:party.find(id=>c[id]);if(k)to=k;return[who,fill(word(c[to]??c.any??true),null,to),to]}
+// Every other text a mission shows (objective, prompt, option, card, news, epilogue) for such a party.
+export const crewText=(m,text,party)=>party.length===2&&party.includes('clyde')&&party.includes('bonnie')?text:m.crew?.text?.[text]??text;
+// Bottom of a file: withCrew(missions,{sm_id:{cast:['clyde'],limp:true,text:{'the start of a text':'what other crews read'}}}). cast: the mission needs one of these in the party.
+export const withCrew=(list,table)=>{for(const m of list){const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
+ if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
+  for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}
+ for(const k in table)if(!list.some(m=>m.id===k))bad('crew table: no mission '+k);return list};

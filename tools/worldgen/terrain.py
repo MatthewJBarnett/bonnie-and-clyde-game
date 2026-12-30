@@ -33,7 +33,7 @@ def ellipse(l, X, Z):
 def masks(X, Z):
     m = {}
     m['ozark'] = ss(250, 900, X - .25 * np.minimum(Z + 400, 0)) * ss(150, -350, Z - .12 * (X - 1000)); m['plains'] = ss(100, -500, X) * ss(-250, -650, Z + .12 * X)
-    m['dust'] = ss(-950, -1350, X) * ss(-560, -800, Z); m['west'] = ss(-1100, -1600, X) * ss(-250, 0, Z); m['east'] = ss(1050, 1350, X) * ss(350, 650, Z); m['bottom'] = ss(1400, 1750, X) * ss(850, 1150, Z); return m
+    m['dust'] = ss(-950, -1350, X) * ss(-560, -800, Z); m['west'] = ss(-1100, -1600, X) * ss(-250, 0, Z); m['east'] = ss(1050, 1350, X) * ss(350, 650, Z); return {k: v.astype(np.float16) for k, v in m.items()} if X.shape[0] > 3000 else m
 
 def base(rv, log):
     n, cell = 1261, 4.; X, Z = grid(n, cell); cp = [(x, z, h) for x, z, h in geo.ANCHORS]

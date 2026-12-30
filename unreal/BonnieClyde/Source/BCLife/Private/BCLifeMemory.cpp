@@ -226,7 +226,9 @@ int32 UBCLifeSubsystem::AddFact(EBCDeed Deed, const TArray<FName>& Doers, bool b
 	Fact.Position = Position;
 	Fact.Weight = Weight;
 	Fact.bPublic = bPublic;
-	Fact.NewsUntil = Time + 96.f;
+	// Long enough for the weeklies.
+	Fact.NewsUntil = Time + 192.f;
+	Fact.Public.bDust = WeatherAt(Position).Dust > 0.5f;
 	const int32 Id = Fact.Public.Id;
 	FBCLifeFact& Added = Facts.Add(Id, Fact);
 	Witness(Added, bRecognised);
@@ -576,7 +578,7 @@ void UBCLifeSubsystem::Tell(FBCResidentState& From, FBCResidentState& To, FName 
 	else if (From.Data->Rumours.Num() > 0)
 	{
 		const FBCResidentRumour& Rumour = From.Data->Rumours[FMath::RandHelper(From.Data->Rumours.Num())];
-		if (Rumour.About != To.Data->Id)
+		if (Rumour.About != To.Data->Id && IsOpen(Rumour.Gate))
 		{
 			Text = Rumour.Text;
 			About = Rumour.About;
@@ -602,7 +604,7 @@ void UBCLifeSubsystem::Listeners(float DeltaTime)
 		{
 			for (const FBCResidentSecret* Candidate : Data().GetSecrets())
 			{
-				if (Candidate->Find == EBCSecretFind::Overhear && Candidate->FindAt == Place && !Mine.Secrets.ContainsByPredicate([Candidate](const FBCLifeSecret& Known) { return Known.Id == Candidate->Id; }))
+				if (IsOpen(Candidate->Gate) && Candidate->Find == EBCSecretFind::Overhear && Candidate->FindAt == Place && !Mine.Secrets.ContainsByPredicate([Candidate](const FBCLifeSecret& Known) { return Known.Id == Candidate->Id; }))
 				{
 					Secret = Candidate;
 					break;
@@ -1014,7 +1016,9 @@ void UBCLifeSubsystem::OnVehicle(const FBCEvent& Event)
 			if (Entry->Car.IsValid() && Entry->Car.Get() == Event.Target)
 			{
 				Entry->Car.Reset();
-				AddFact(EBCDeed::Mugging, { Doer }, true, Entry->At, Entry->Data->Id, Entry->Position, 0, 1.3f, true);
+				const int32 Id = AddFact(EBCDeed::Mugging, { Doer }, true, Entry->At, Entry->Data->Id, Entry->Position, 0, 1.3f, true);
+				Facts[Id].Public.Detail = TEXT("car_theft");
+				break;
 			}
 		}
 	}
@@ -1060,7 +1064,18 @@ void UBCLifeSubsystem::OnRobbery(const FBCEvent& Event)
 	if (Leaf == TEXT("Books") && !Doer.IsNone())
 	{
 		// Every farmer on that ledger sleeps in his own house tonight.
-		AddFact(EBCDeed::Kindness, { Doer }, true, Event.Name, NAME_None, Event.Position, 0, 2.f, true);
+		const int32 Id = AddFact(EBCDeed::Kindness, { Doer }, true, Event.Name, NAME_None, Event.Position, 0, 2.f, true);
+		Facts[Id].Public.Detail = TEXT("mortgages_burned");
+		return;
+	}
+	if (Leaf == TEXT("Safe") && Event.Amount >= 2.f)
+	{
+		VaultsBlown.Add(Event.Name);
+		return;
+	}
+	if (Leaf == TEXT("Failed"))
+	{
+		VaultsBlown.Remove(Event.Name);
 		return;
 	}
 	if (Leaf != TEXT("Done") || Doer.IsNone())
@@ -1077,30 +1092,15 @@ void UBCLifeSubsystem::OnRobbery(const FBCEvent& Event)
 	Deed.Cents = FMath::RoundToInt32(Event.Amount);
 	Deed.Weight = Deed.Deed == EBCDeed::BankRobbery ? 1.4f : 1.f;
 	Report(Deed);
-}
-
-void UBCLifeSubsystem::OnEconomy(const FBCEvent& Event)
-{
-	const FString Leaf = LeafOf(Event.Id);
-	const FBCLifePlayer* Player = FindPlayerByCast(CastOf(Event.Instigator));
-	if (!Player)
+	if (VaultsBlown.Remove(Event.Name) > 0)
 	{
-		return;
-	}
-	if (Leaf == TEXT("Slept"))
-	{
-		NotifyLodging(Player->State, Event.Name);
-	}
-	else if (Leaf == TEXT("Gift"))
-	{
-		FBCDeedReport Deed;
-		Deed.Deed = EBCDeed::Kindness;
-		Deed.Doer = Event.Instigator;
-		Deed.Person = Event.Target;
-		Deed.Position = Event.Position.IsZero() ? Player->Position : Event.Position;
-		Deed.Cents = FMath::RoundToInt32(Event.Amount);
-		Deed.Weight = FMath::Clamp(0.5f + Event.Amount / 2000.f, 0.5f, 2.f);
-		Report(Deed);
+		for (TPair<int32, FBCLifeFact>& Pair : Facts)
+		{
+			if (Pair.Value.Public.Deed == Deed.Deed && Pair.Value.Public.Place == Event.Name && Now() - Pair.Value.Public.Hours < 1.5f)
+			{
+				Pair.Value.Public.Detail = TEXT("vault_blown");
+			}
+		}
 	}
 }
 

@@ -195,8 +195,9 @@ UClass* UBCMinigameServiceComponent::GetSessionClass(EBCMinigame Game)
 	}
 }
 
-AActor* UBCMinigameServiceComponent::StartMinigame(const FBCMinigameRequest& Request, FBCMinigameDone Done)
+AActor* UBCMinigameServiceComponent::StartMinigame(const FBCMinigameRequest& Asked, FBCMinigameDone Done)
 {
+	FBCMinigameRequest Request = Asked;
 	UWorld* World = GetWorld();
 	UClass* Class = GetSessionClass(Request.Game);
 	APawn* Leader = nullptr;
@@ -207,6 +208,13 @@ AActor* UBCMinigameServiceComponent::StartMinigame(const FBCMinigameRequest& Req
 	if (!World || !GetOwner()->HasAuthority() || !Class || !Leader)
 	{
 		return nullptr;
+	}
+
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Leader);
+	if (Request.Game == EBCMinigame::HotWire && !Request.Target && Body && Body->GetSeat().Vehicle)
+	{
+		// The car they are sitting in.
+		Request.Target = Body->GetSeat().Vehicle;
 	}
 
 	FTransform Place = Request.Transform;

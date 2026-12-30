@@ -202,6 +202,7 @@ FString UBCLifeSubsystem::ExportSave() const
 		WriteJsonName(*Json, TEXT("town"), Fact.Public.Town);
 		WriteJsonName(*Json, TEXT("victim"), Fact.Public.Victim);
 		WriteJsonName(*Json, TEXT("mission"), Fact.Public.Mission);
+		WriteJsonName(*Json, TEXT("detail"), Fact.Public.Detail);
 		Json->SetNumberField(TEXT("h"), RoundShort(Fact.Public.Hours));
 		if (Fact.Public.PrintDay >= 0)
 		{
@@ -353,9 +354,10 @@ bool UBCLifeSubsystem::ImportSave(const FString& Text)
 		Fact.Public.Town = ReadJsonName(Json, TEXT("town"));
 		Fact.Public.Victim = ReadJsonName(Json, TEXT("victim"));
 		Fact.Public.Mission = ReadJsonName(Json, TEXT("mission"));
+		Fact.Public.Detail = ReadJsonName(Json, TEXT("detail"));
 		Fact.Public.Hours = ReadJsonFloat(Json, TEXT("h"));
 		Fact.Public.AirHours = Fact.Public.Hours + 0.75f;
-		Fact.NewsUntil = Fact.Public.Hours + 96.f;
+		Fact.NewsUntil = Fact.Public.Hours + 192.f;
 		Fact.Public.PrintDay = static_cast<int32>(ReadJsonFloat(Json, TEXT("day"), -1.f));
 		Fact.Public.Amount = static_cast<int32>(ReadJsonFloat(Json, TEXT("sum")));
 		Fact.Public.Importance = static_cast<uint8>(FMath::Clamp(static_cast<int32>(ReadJsonFloat(Json, TEXT("imp"))), 0, 100));

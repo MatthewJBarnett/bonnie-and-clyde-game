@@ -7,6 +7,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 namespace
 {
@@ -19,7 +20,7 @@ namespace
 		const TCHAR* Body;
 	};
 
-	/** {Who} {who} the doers, {Place} {Town} {Victim} {Amount} {Count} {Day}. Written the way small papers of 1932 wrote. */
+	/** For the first paper of a town when news.json has nothing that fits. {Who} {who} the doers, {Place} {Town} {Victim} {Amount} {Count} {Day}. Written the way small papers of 1932 wrote. */
 	const FStoryForm StoryForms[] = {
 		{ EBCDeed::BankRobbery, 1, TEXT("{Who} TAKE {Amount} FROM {Place}"), TEXT("{who} walked into {place} {day} and walked out with {amount}. A teller who was made to lie on the floor said the bandits were civil, and that this made it worse. Officers have the description and little else.") },
 		{ EBCDeed::BankRobbery, 1, TEXT("{Place} LOOTED; {Who} NAMED BY WITNESSES"), TEXT("Witnesses picked {who} from photographs after the robbery of {place} {day}. The loss is put at {amount}. A line of depositors formed before noon. The bank has asked them to be patient, a thing it has not always been with them.") },
@@ -87,19 +88,184 @@ FString UBCLifeStateComponent::WhoText(const FBCPublicFact& Fact) const
 	return Who;
 }
 
-FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, FName PaperTown) const
+FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Event, FName Paper, bool bHere) const
 {
+	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
+	const FBCLocation* Location = Files ? Files->FindLocation(Fact.Place) : nullptr;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	const int32 Day = FMath::FloorToInt32(Fact.Hours / 24.f);
+	const bool bCounts = Fact.Deed == EBCDeed::Murder || Fact.Deed == EBCDeed::OfficerKilled || Fact.Deed == EBCDeed::RunOver;
+	TArray<const FBCStoryForm*> Fits;
+	float Sum = 0.f;
+	for (const FBCStoryForm& Form : GetData().GetStories())
+	{
+		if (Form.Event != Event || Form.Paper != Paper || (Form.Known >= 0 && (Form.Known == 1) != (Fact.Names.Num() > 0)) || (Form.bNeedsNames && Fact.Names.Num() == 0) || Fact.Doers < Form.LeastDoers
+			|| (!Form.Town.IsNone() && Form.Town != Fact.Town) || (!Form.PlaceType.IsNone() && (!Location || Location->Type != Form.PlaceType)) || (Form.bDust && !Fact.bDust) || Day < Form.FromDay || Day >= Form.BeforeDay
+			|| (!Form.After.IsNone() && (!Missions || !Missions->IsMissionDone(Form.After))) || (Form.bNeedsPlace && (!Location || Location->Radius > 0.f)) || (Form.bNeedsAmount && (Fact.Amount <= 0 || bCounts)) || (Form.bNeedsVictim && Fact.Victim.IsNone()))
+		{
+			continue;
+		}
+		// Papers print abroad too, as long as the story does not say that it happened next door.
+		if (!bHere && Form.Body.Contains(TEXT(" here")))
+		{
+			continue;
+		}
+		Fits.Add(&Form);
+		Sum += Form.Weight;
+	}
+	FBCNewsStory Story;
+	if (Fits.Num() == 0)
+	{
+		return Story;
+	}
+	float Pick = BCLife::Hash01(static_cast<uint32>(Fact.Id), BCLife::HashName(Paper)) * Sum;
+	const FBCStoryForm* Chosen = Fits.Last();
+	for (const FBCStoryForm* Form : Fits)
+	{
+		Pick -= Form->Weight;
+		if (Pick <= 0.f)
+		{
+			Chosen = Form;
+			break;
+		}
+	}
+	static const TCHAR* const Weekdays[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
+	static const TCHAR* const Numbers[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
+	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Fact.Hours);
+	Story.Headline = Chosen->Headline;
+	Story.Body = Chosen->Body;
+	for (FString* Text : { &Story.Headline, &Story.Body })
+	{
+		const bool bHead = Text == &Story.Headline;
+		const auto Put = [Text, bHead](const TCHAR* Key, const FString& Value)
+		{
+			const FString Word = bHead ? Capitals(Value) : Value;
+			Text->ReplaceInline(Key, *Word, ESearchCase::CaseSensitive);
+		};
+		Put(TEXT("{o}"), WhoText(Fact));
+		Put(TEXT("{place}"), BCLife::PlaceName(this, Fact.Place));
+		Put(TEXT("{town}"), BCLife::PlaceName(this, Fact.Town.IsNone() ? FName(TEXT("dallas")) : Fact.Town));
+		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
+		Put(TEXT("{victim}"), GetResidentName(Fact.Victim));
+		Put(TEXT("{n}"), Numbers[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
+		Put(TEXT("{day}"), Weekdays[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)]);
+	}
+	return Story;
+}
+
+void UBCLifeStateComponent::ReadPaper(const FBCPaper& Paper, bool bFirstPaper, TArray<FBCNewsStory>& Out) const
+{
+	const int32 Today = FMath::FloorToInt32(Now() / 24.0);
+	int32 Printed = 0;
+	for (const FBCPublicFact& Fact : Facts)
+	{
+		const bool bHere = Fact.Town.IsNone() || Fact.Town == Paper.Town;
+		// Small news stays at home, and news from away takes a day longer.
+		if (Fact.PrintDay < 0 || (!bHere && Fact.Importance < 45))
+		{
+			continue;
+		}
+		int32 Day = Fact.PrintDay + (bHere ? 0 : 1);
+		if (Paper.bWeekly && !bFirstPaper)
+		{
+			// Out on Fridays. Day 0 was a Tuesday, so Fridays are days 3, 10, 17...
+			Day += (3 - Day % 7 + 7) % 7;
+		}
+		if (Day > Today)
+		{
+			continue;
+		}
+		FBCNewsStory Story = Compose(Fact, Paper, bFirstPaper, bHere);
+		if (Story.Headline.IsEmpty())
+		{
+			continue;
+		}
+		Story.Day = Day;
+		Story.Importance = bHere ? Fact.Importance : Fact.Importance * 2 / 3;
+		Out.Add(Story);
+		++Printed;
+	}
+	if (Printed == 0)
+	{
+		// A week with nothing to print, which is also news.
+		FBCPublicFact Nothing;
+		Nothing.Id = 1000 + Today / 7;
+		Nothing.Town = Paper.Town;
+		Nothing.Hours = static_cast<float>(Today) * 24.f;
+		FBCNewsStory Story = FromBook(Nothing, TEXT("quiet"), Paper.Id, true);
+		if (!Story.Headline.IsEmpty())
+		{
+			Story.Paper = Paper.Name;
+			Story.Day = Today;
+			Story.Importance = 10;
+			Out.Add(Story);
+		}
+	}
+}
+
+void UBCLifeStateComponent::GetNews(FName PaperTown, int32 Max, TArray<FBCNewsStory>& Out) const
+{
+	TArray<FBCNewsStory> Found;
+	for (const TCHAR* TownText : { TEXT("dallas"), TEXT("joplin"), TEXT("gibsland"), TEXT("boise_city") })
+	{
+		const FName Town(TownText);
+		if (!PaperTown.IsNone() && PaperTown != Town)
+		{
+			continue;
+		}
+		bool bFirst = true;
+		for (const FBCPaper& Paper : GetData().GetPapers())
+		{
+			if (Paper.Town == Town)
+			{
+				ReadPaper(Paper, bFirst, Found);
+				bFirst = false;
+			}
+		}
+		if (bFirst)
+		{
+			// No news.json: one plain paper for each town.
+			FBCPaper Plain;
+			Plain.Name = BCLife::PaperName(Town);
+			Plain.Town = Town;
+			ReadPaper(Plain, true, Found);
+		}
+	}
+	Found.StableSort([](const FBCNewsStory& A, const FBCNewsStory& B) { return A.Day != B.Day ? A.Day > B.Day : A.Importance > B.Importance; });
+	if (Found.Num() > Max)
+	{
+		Found.SetNum(FMath::Max(0, Max));
+	}
+	Out.Append(Found);
+}
+
+FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBCPaper& Paper, bool bFirstPaper, bool bHere) const
+{
+	// In the order of EBCDeed.
+	static const TCHAR* const Events[] = { TEXT("robbery"), TEXT("bank_robbery"), TEXT("mugging"), TEXT("assault"), TEXT("murder"), TEXT("officer_killed"), TEXT("arson"), TEXT("explosion"), TEXT("run_over"), TEXT("hostage_taken"),
+		TEXT("hostage_freed"), TEXT("kindness"), TEXT("favour"), TEXT("threat"), TEXT("escape"), TEXT("arrest"), TEXT("informer"), TEXT("betrayal"), TEXT("mission"), TEXT("story") };
 	FBCNewsStory Story;
 	if (Fact.Deed == EBCDeed::Mission)
 	{
-		Story = MissionStory(Fact);
+		Story = bFirstPaper ? MissionStory(Fact) : FBCNewsStory();
 	}
-	else if (Fact.Deed == EBCDeed::Story)
+	else if (Fact.Deed == EBCDeed::Story && !Fact.Headline.IsEmpty())
 	{
-		Story.Headline = Fact.Headline;
+		Story.Headline = bFirstPaper ? Fact.Headline : FString();
 		Story.Body = Fact.Body;
 	}
 	else
+	{
+		if (!Fact.Detail.IsNone())
+		{
+			Story = FromBook(Fact, Fact.Detail, Paper.Id, bHere);
+		}
+		if (Story.Headline.IsEmpty())
+		{
+			Story = FromBook(Fact, FName(Events[FMath::Clamp(static_cast<int32>(Fact.Deed), 0, 19)]), Paper.Id, bHere);
+		}
+	}
+	if (Story.Headline.IsEmpty() && bFirstPaper && Fact.Deed != EBCDeed::Mission && Fact.Deed != EBCDeed::Story)
 	{
 		TArray<const FStoryForm*, TInlineAllocator<8>> Fits;
 		for (const FStoryForm& Form : StoryForms)
@@ -154,7 +320,7 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, FName Pap
 			}
 		}
 	}
-	Story.Paper = BCLife::PaperName(PaperTown);
+	Story.Paper = Paper.Name;
 	Story.Day = Fact.PrintDay;
 	Story.Importance = Fact.Importance;
 	Story.Deed = Fact.Deed;

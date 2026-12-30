@@ -271,10 +271,10 @@ void ABCFishingGame::Fight(int32 Seat, float DeltaSeconds)
 	}
 	const float Pull = Line.Run == 0 ? 0.12f : Angler.Fight * (0.35f + 0.65f * Angler.Energy);
 	const float Against = Line.Run == 0 ? 0.f : FMath::Clamp(-Angler.Rod * Line.Run, -1.f, 1.f);
-	const float Goal = 0.16f + Pull * (0.85f - 0.42f * Against) + Angler.Reel * (0.26f + 0.3f * Pull);
+	const float Goal = 0.16f + Pull * (0.78f - 0.4f * Against) + Angler.Reel * (0.24f + 0.26f * Pull);
 	Angler.Tension += (Goal - Angler.Tension) * FMath::Min(1.f, 3.2f * DeltaSeconds);
-	Angler.Metres += DeltaSeconds * (Pull * 2.4f * (1.f - 0.7f * FMath::Max(0.f, Against)) - Angler.Reel * 2.1f * (1.f - 0.6f * Pull));
-	Angler.Energy = FMath::Max(0.f, Angler.Energy - DeltaSeconds * (0.02f + 0.07f * FMath::Max(0.f, Against) + 0.03f * Angler.Tension));
+	Angler.Metres += DeltaSeconds * (Pull * 2.4f * (1.f - 0.7f * FMath::Max(0.f, Against)) - Angler.Reel * 1.15f * (1.f - 0.6f * Pull));
+	Angler.Energy = FMath::Max(0.f, Angler.Energy - DeltaSeconds * (0.012f + 0.05f * FMath::Max(0.f, Against) + 0.02f * Angler.Tension));
 
 	const float Strength = 0.96f + 0.02f * GetSkill(Seat, TEXT("stamina"));
 	Angler.OverFor = Angler.Tension > Strength ? Angler.OverFor + DeltaSeconds : 0.f;
@@ -291,7 +291,7 @@ void ABCFishingGame::Fight(int32 Seat, float DeltaSeconds)
 		Line.Float = FVector_NetQuantize10(Spot);
 	}
 
-	if (Angler.OverFor > 0.35f)
+	if (Angler.OverFor > 0.6f)
 	{
 		Lose(Seat, TEXT("the line parts with a crack."));
 	}

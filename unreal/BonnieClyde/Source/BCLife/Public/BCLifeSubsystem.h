@@ -18,6 +18,7 @@ class IBCLawInterface;
 class UBCLifePlayerComponent;
 class UBCLifeStateComponent;
 struct FBCEvent;
+struct FBCGate;
 struct FBCResidentData;
 struct FBCResidentLife;
 struct FBCRoutineRow;
@@ -289,6 +290,9 @@ private:
 	void RefreshPlayers();
 
 	// BCLifeResidents.cpp
+	bool IsOpen(const FBCGate& Gate) const;
+	/** On the map at this point of the story. */
+	bool IsHere(const FBCResidentState& Resident) const;
 	const FBCResidentLife& LifeOf(const FBCResidentState& Resident) const;
 	const FBCRoutineRow* RowFor(const FBCResidentState& Resident, int32 Weekday, float Hour) const;
 	void Plan(FBCResidentState& Resident, bool bJump);
@@ -315,7 +319,6 @@ private:
 	void OnLaw(const FBCEvent& Event);
 	void OnRobbery(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
-	void OnEconomy(const FBCEvent& Event);
 	void OnPrompt(const FBCEvent& Event);
 	float FeelAbout(const FBCResidentState& Resident, const FBCLifeFact& Fact) const;
 	void Witness(FBCLifeFact& Fact, bool bRecognised);
@@ -365,6 +368,8 @@ private:
 	/** Missions already counted, so that a replay of a save does not print them twice. */
 	TSet<FName> MissionsDone;
 	TMap<FName, TWeakObjectPtr<AActor>> SearchPrompts;
+	/** Places where dynamite opened the safe, until the robbery is over. */
+	TSet<FName> VaultsBlown;
 	/** Secrets whose money is gone, for everybody. */
 	TSet<FName> Emptied;
 	TSharedPtr<FBCLifeScenes> Scenes;

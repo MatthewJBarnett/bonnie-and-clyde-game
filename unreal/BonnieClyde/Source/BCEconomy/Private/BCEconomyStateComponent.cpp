@@ -104,6 +104,14 @@ FBCSafehouse* UBCEconomyStateComponent::EditSafehouse(FName Place)
 	return Safehouses.FindByPredicate([Place](const FBCSafehouse& House) { return House.Place == Place; });
 }
 
+void UBCEconomyStateComponent::RemoveSafehouse(FName Place)
+{
+	if (Safehouses.RemoveAll([Place](const FBCSafehouse& House) { return House.Place == Place; }) > 0)
+	{
+		MarkSafehouses();
+	}
+}
+
 const FBCRobberyView* UBCEconomyStateComponent::FindRobbery(FName Place) const
 {
 	return Robberies.FindByPredicate([Place](const FBCRobberyView& View) { return View.Place == Place && View.Phase != EBCRobberyPhase::Over; });

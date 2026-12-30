@@ -405,15 +405,16 @@ namespace BCStructures
 			const FVector Middle = Deck.At((S0 + S1) * 0.5, 0.0, 0.0);
 			const double Rise = FMath::Clamp(Middle.Z - Data.HeightAt(Middle.X, Middle.Y) - 330.0, 120.0, 420.0);
 			const auto Drop = [&](double T) { return -120.0 - Rise * FMath::Square(2.0 * T - 1.0); };
-			constexpr int32 Pieces = 20;
+			constexpr int32 Pieces = 28;
 			for (const double U : { -Half * 0.7, 0.0, Half * 0.7 })
 			{
-				for (int32 Piece = 0; Piece < Pieces; ++Piece)
+				TArray<FVector> Arch;
+				for (int32 Piece = 0; Piece <= Pieces; ++Piece)
 				{
-					const double A = static_cast<double>(Piece) / Pieces;
-					const double B = static_cast<double>(Piece + 1) / Pieces;
-					Writer.Beam(Deck.At(FMath::Lerp(S0, S1, A), U, Drop(A)), Deck.At(FMath::Lerp(S0, S1, B), U, Drop(B)), 85.f, 62.f, Concrete);
+					const double T = static_cast<double>(Piece) / Pieces;
+					Arch.Add(Deck.At(FMath::Lerp(S0, S1, T), U, Drop(T)));
 				}
+				Writer.Sweep(Arch, 85.f, 62.f, Concrete);
 				for (int32 Post = 1; Post < 10; ++Post)
 				{
 					const double T = Post / 10.0;

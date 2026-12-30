@@ -1,8 +1,6 @@
 #include "BCEconomyTables.h"
 
-#include "BCDataSubsystem.h"
-#include "Dom/JsonObject.h"
-#include "Dom/JsonValue.h"
+#include "BCEconomyContent.h"
 #include "Interfaces/BCInteractionInterface.h"
 
 namespace
@@ -32,6 +30,7 @@ namespace
 			Def.Sell = Sell;
 			Def.Weight = Weight;
 			Def.Effect = Effect;
+			Def.KindName = Kind == EBCItemKind::Valuable ? FName(TEXT("valuable")) : Kind == EBCItemKind::Gift ? FName(TEXT("gift")) : NAME_None;
 		};
 		Item(TEXT("sandwich"), TEXT("Baloney sandwich"), EBCItemKind::Food, 10, 2, 0.32f, TEXT("Two slabs of bread and a slice of something. Clyde ate these in the car."), Heal(14.f));
 		Item(TEXT("canned_beans"), TEXT("Can of beans"), EBCItemKind::Food, 8, 2, 0.32f, TEXT("Eaten cold, off a knife."), Heal(18.f));
@@ -97,52 +96,6 @@ namespace
 		return Items;
 	}
 
-	/** Items the writers add in Content/Data/items.json. Read once: the file does not change while the game runs. */
-	const TMap<FName, FBCItemDef>& ExtraItems(const UObject* WorldContext)
-	{
-		static TMap<FName, FBCItemDef> Items;
-		static bool bRead = false;
-		UBCDataSubsystem* Data = bRead ? nullptr : UBCDataSubsystem::Get(WorldContext);
-		if (!Data)
-		{
-			return Items;
-		}
-		bRead = true;
-		for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("items")))
-		{
-			const TSharedPtr<FJsonObject>* Object = nullptr;
-			FString Id;
-			if (!Value.IsValid() || !Value->TryGetObject(Object) || !Object || !(*Object)->TryGetStringField(TEXT("id"), Id))
-			{
-				continue;
-			}
-			const FBCItemDef* Base = AllItems().Find(FName(*Id));
-			FBCItemDef Def = Base ? *Base : FBCItemDef();
-			Def.Id = FName(*Id);
-			(*Object)->TryGetStringField(TEXT("name"), Def.Name);
-			(*Object)->TryGetStringField(TEXT("desc"), Def.Text);
-			double Number = 0.0;
-			if ((*Object)->TryGetNumberField(TEXT("price"), Number))
-			{
-				Def.Price = FMath::RoundToInt32(Number * 100.0);
-			}
-			if ((*Object)->TryGetNumberField(TEXT("sell"), Number))
-			{
-				Def.Sell = FMath::RoundToInt32(Number * 100.0);
-			}
-			if ((*Object)->TryGetNumberField(TEXT("kg"), Number))
-			{
-				Def.Weight = static_cast<float>(Number);
-			}
-			if (Def.Name.IsEmpty())
-			{
-				Def.Name = Id.Replace(TEXT("_"), TEXT(" "));
-			}
-			Items.Add(Def.Id, Def);
-		}
-		return Items;
-	}
-
 	TArray<FBCGunOffer> MakeGuns()
 	{
 		// id, name, price, rounds with it, box price, rounds in a box, one at a time, unlawful
@@ -164,6 +117,47 @@ namespace
 
 	using FShelf = TArray<FBCShelfRow>;
 
+	FBCServiceOffer MakeService(FName Verb)
+	{
+		struct FKnown
+		{
+			FName Verb;
+			const TCHAR* Name;
+			const TCHAR* Text;
+			int32 Price;
+			float Amount;
+		};
+		static const FKnown Known[] = {
+			{ "heal", TEXT("Have it seen to"), TEXT("Everything that bleeds or aches."), -1, 1000.f },
+			{ "room", TEXT("A room for the night"), TEXT("Any name will do. Then find a bed."), 150, 60.f },
+			{ "rumour", TEXT("What are people saying?"), TEXT("A dollar loosens the tongue."), 100, 0.f },
+			{ "bath", TEXT("Hot spring bath"), TEXT("An hour in the water does as much as a day in bed."), 50, 45.f },
+			{ "calm", TEXT("Shave and a haircut"), TEXT("You look less like your picture. The heat dies down a little."), 75, 0.5f },
+			{ "donate", TEXT("Put five dollars on the plate"), TEXT("It buys soup for the whole street."), 500, 0.f },
+			{ "bribe", TEXT("A word with the captain"), TEXT("On the day, his cars will be somewhere else for a while."), -1, 0.f },
+			{ "fuel", TEXT("Fill the tank"), TEXT("Checked and wiped as well."), -1, 1.f },
+			{ "fix", TEXT("Put it right"), TEXT("Engine, glass, tyres, dents and bullet holes."), -1, 1.f },
+			{ "wash_car", TEXT("Wash the car"), TEXT("A clean car is a respectable car."), 25, 0.f },
+			{ "paint", TEXT("Paint"), TEXT("Two coats, and nobody writes anything down."), 1200, 0.f },
+			{ "plates", TEXT("Other plates"), TEXT("From a wreck in Arkansas."), 400, 0.f },
+			{ "sell_car", TEXT("Sell the car"), TEXT("No questions."), 0, 0.22f }
+		};
+		FBCServiceOffer Offer;
+		Offer.Verb = Verb;
+		Offer.Id = Verb;
+		for (const FKnown& Entry : Known)
+		{
+			if (Entry.Verb == Verb)
+			{
+				Offer.Name = Entry.Name;
+				Offer.Text = Entry.Text;
+				Offer.Price = Entry.Price;
+				Offer.Amount = Entry.Amount;
+			}
+		}
+		return Offer;
+	}
+
 	FBCTrade MakeTrade(const TCHAR* Id, const TCHAR* Keeper, const TCHAR* Greeting, const FShelf& Stock, const TArray<FName>& Guns = {}, const TArray<FName>& Services = {}, bool bFence = false, float Price = 1.f)
 	{
 		FBCTrade Trade;
@@ -171,8 +165,24 @@ namespace
 		Trade.Keeper = Keeper;
 		Trade.Greeting = Greeting;
 		Trade.Stock = Stock;
-		Trade.Guns = Guns;
-		Trade.Services = Services;
+		for (const FName Gun : Guns)
+		{
+			Trade.Stock.Add({ Gun, 3 });
+		}
+		for (const FName Verb : Services)
+		{
+			if (Verb == TEXT("sell_goods") || Verb == TEXT("sell_moonshine"))
+			{
+				FBCBuyLine Line;
+				Line.What = Verb == TEXT("sell_goods") ? TArray<FName>({ TEXT("valuable"), TEXT("moonshine"), TEXT("weapon") }) : TArray<FName>({ TEXT("moonshine") });
+				Line.bHot = true;
+				Trade.Buys.Add(Line);
+			}
+			else
+			{
+				Trade.Services.Add(MakeService(Verb));
+			}
+		}
 		Trade.bFence = bFence;
 		Trade.Price = Price;
 		return Trade;
@@ -210,7 +220,7 @@ namespace
 		Add(MakeTrade(TEXT("motel"), TEXT("Manager"), TEXT("Cabin's a dollar. Pay before you park."), { { "sandwich", 6 }, { "coca_cola", 10 } }, {}, { "room", "fuel" }));
 		Add(MakeTrade(TEXT("station"), TEXT("Ticket agent"), TEXT("Where to?"), { { "sandwich", 6 }, { "cigarettes", 10 }, { "road_map", 6 }, { "coca_cola", 10 } }));
 		Add(MakeTrade(TEXT("theatre"), TEXT("Box office"), TEXT("Feature starts on the hour."), { { "coca_cola", 10 }, { "chocolates", 4 } }));
-		Add(MakeTrade(TEXT("barber"), TEXT("Barber"), TEXT("Shave, haircut, or just the news?"), { { "cigar", 6 } }, {}, { "haircut", "rumour" }));
+		Add(MakeTrade(TEXT("barber"), TEXT("Barber"), TEXT("Shave, haircut, or just the news?"), { { "cigar", 6 } }, {}, { "calm", "rumour" }));
 		Add(MakeTrade(TEXT("bath"), TEXT("Attendant"), TEXT("Towels are extra."), { { "cigar", 6 } }, {}, { "bath", "rumour" }));
 		Add(MakeTrade(TEXT("still"), TEXT("Moonshiner"), TEXT("Mind the mash. How many jars?"), { { "moonshine", 60 } }));
 		Add(MakeTrade(TEXT("church"), TEXT("Preacher"), TEXT("The plate is by the door, friend."), {}, {}, { "donate" }));
@@ -231,11 +241,10 @@ namespace
 		return Map.FindRef(Use);
 	}
 
-	FBCTakeProfile Take(const TCHAR* Id, const TCHAR* Label, int32 TillLow, int32 TillHigh, int32 SafeLow, int32 SafeHigh, int32 Loads, int32 Hardness, float Response, int32 Guards, int32 Customers, float Days)
+	FBCTakeProfile Take(const TCHAR* Id, int32 TillLow, int32 TillHigh, int32 SafeLow, int32 SafeHigh, int32 Loads, int32 Hardness, float Response, int32 Guards, int32 Customers, float Days)
 	{
 		FBCTakeProfile P;
 		P.Id = Id;
-		P.Label = Label;
 		P.TillLow = TillLow * 100;
 		P.TillHigh = TillHigh * 100;
 		P.Drawers = TillHigh > 0 ? 1 : 0;
@@ -255,44 +264,79 @@ namespace
 		TMap<FName, FBCTakeProfile> T;
 		const auto Add = [&T](const FBCTakeProfile& P) { T.Add(P.Id, P); };
 		//                 dollars in the till, dollars in the safe, trips, hardness, seconds, guards, customers, days shut
-		FBCTakeProfile Bank = Take(TEXT("bank"), TEXT("bank"), 70, 190, 900, 2300, 5, 3, 75.f, 1, 3, 7.f);
+		FBCTakeProfile Bank = Take(TEXT("bank"), 70, 190, 900, 2300, 5, 3, 75.f, 1, 3, 7.f);
 		Bank.Drawers = 3;
 		Bank.Loot = TEXT("bank");
 		Bank.LootPerLoad = 0.4f;
 		Bank.bBank = true;
 		Bank.bSacks = true;
+		Bank.Sympathy = 2.f;
+		Bank.Fame = 6.f;
 		Add(Bank);
-		Add(Take(TEXT("shop"), TEXT("shop"), 14, 42, 25, 90, 1, 1, 110.f, 0, 1, 2.f));
-		Add(Take(TEXT("cafe"), TEXT("cafe"), 9, 28, 20, 45, 1, 1, 105.f, 0, 3, 2.f));
-		Add(Take(TEXT("filling"), TEXT("filling station"), 6, 24, 0, 0, 0, 1, 130.f, 0, 0, 2.f));
-		Add(Take(TEXT("garage"), TEXT("garage"), 12, 34, 20, 70, 1, 1, 120.f, 0, 0, 2.f));
-		Add(Take(TEXT("tailor"), TEXT("tailor shop"), 16, 48, 30, 80, 1, 1, 100.f, 0, 1, 3.f));
-		FBCTakeProfile Guns = Take(TEXT("guns"), TEXT("gun store"), 18, 46, 30, 90, 1, 2, 85.f, 0, 1, 4.f);
+		// The six on the map: size, day of the big money, how soon help comes.
+		const auto AddBank = [&Add, &Bank](const TCHAR* Id, float Tier, int32 Payday, float Response, int32 Guards, float Posse)
+		{
+			FBCTakeProfile One = Bank;
+			One.Id = Id;
+			One.TillLow = FMath::RoundToInt32(One.TillLow * Tier);
+			One.TillHigh = FMath::RoundToInt32(One.TillHigh * Tier);
+			One.SafeLow = FMath::RoundToInt32(One.SafeLow * Tier);
+			One.SafeHigh = FMath::RoundToInt32(One.SafeHigh * Tier);
+			One.Loads = FMath::Clamp(FMath::RoundToInt32(5.f * FMath::Sqrt(Tier)), 3, 8);
+			One.Payday = Payday;
+			One.PaydayLow = One.SafeLow * 17 / 10;
+			One.PaydayHigh = One.SafeHigh * 17 / 10;
+			One.Response *= Response;
+			One.Guards = Guards;
+			One.Posse = Posse;
+			One.Fame *= Tier;
+			One.Bribe = FMath::RoundToInt32(6000.f * Tier);
+			One.Loot = Tier > 1.35f ? FName(TEXT("bank_big")) : FName(TEXT("bank"));
+			if (One.Id == TEXT("boise_bank"))
+			{
+				One.Sympathy = -6.f; // farmers' savings
+				One.BookSympathy = 14.f;
+			}
+			One.TimeLock = One.Id == TEXT("dallas_bank") ? 10.f : -1.f;
+			Add(One);
+		};
+		AddBank(TEXT("grapevine_bank"), 0.6f, 6, 1.3f, 1, 0.f);
+		AddBank(TEXT("gibsland_bank"), 0.75f, 6, 1.9f, 0, 0.8f);
+		AddBank(TEXT("boise_bank"), 0.95f, 4, 1.5f, 1, 0.3f);
+		AddBank(TEXT("kilgore_bank"), 1.3f, 4, 1.1f, 2, 0.f);
+		AddBank(TEXT("joplin_bank"), 1.4f, 5, 0.55f, 2, 0.f);
+		AddBank(TEXT("dallas_bank"), 2.2f, 1, 0.7f, 4, 0.f);
+		Add(Take(TEXT("shop"), 14, 42, 25, 90, 1, 1, 110.f, 0, 1, 2.f));
+		Add(Take(TEXT("cafe"), 9, 28, 20, 45, 1, 1, 105.f, 0, 3, 2.f));
+		Add(Take(TEXT("filling"), 6, 24, 0, 0, 0, 1, 130.f, 0, 0, 2.f));
+		Add(Take(TEXT("garage"), 12, 34, 20, 70, 1, 1, 120.f, 0, 0, 2.f));
+		Add(Take(TEXT("tailor"), 16, 48, 30, 80, 1, 1, 100.f, 0, 1, 3.f));
+		FBCTakeProfile Guns = Take(TEXT("guns"), 18, 46, 30, 90, 1, 2, 85.f, 0, 1, 4.f);
 		Guns.bArmedClerk = true;
 		Guns.Guns = { "shotgun", "rifle", "revolver" };
 		Add(Guns);
-		FBCTakeProfile Jeweler = Take(TEXT("jeweler"), TEXT("jeweller"), 30, 80, 120, 320, 3, 3, 70.f, 1, 2, 7.f);
+		FBCTakeProfile Jeweler = Take(TEXT("jeweler"), 30, 80, 120, 320, 3, 3, 70.f, 1, 2, 7.f);
 		Jeweler.Loot = TEXT("jewelry");
 		Jeweler.LootPerLoad = 1.4f;
 		Jeweler.bSacks = true;
 		Add(Jeweler);
-		FBCTakeProfile Armory = Take(TEXT("armory"), TEXT("armoury"), 0, 0, 0, 0, 4, 3, 80.f, 3, 0, 10.f);
+		FBCTakeProfile Armory = Take(TEXT("armory"), 0, 0, 0, 0, 4, 3, 80.f, 3, 0, 10.f);
 		Armory.Guns = { "bar", "colt45", "thompson", "tear_gas" };
 		Add(Armory);
-		FBCTakeProfile Bar = Take(TEXT("bar"), TEXT("speakeasy"), 45, 120, 150, 420, 2, 2, 0.f, 2, 4, 6.f);
+		FBCTakeProfile Bar = Take(TEXT("bar"), 45, 120, 150, 420, 2, 2, 0.f, 2, 4, 6.f);
 		Bar.bOwners = true;
 		Bar.bSacks = true;
 		Add(Bar);
-		FBCTakeProfile Hotel = Take(TEXT("hotel"), TEXT("hotel"), 20, 60, 80, 260, 2, 2, 85.f, 0, 2, 4.f);
+		FBCTakeProfile Hotel = Take(TEXT("hotel"), 20, 60, 80, 260, 2, 2, 85.f, 0, 2, 4.f);
 		Add(Hotel);
-		Add(Take(TEXT("motel"), TEXT("tourist court"), 8, 26, 0, 0, 0, 1, 120.f, 0, 0, 3.f));
-		FBCTakeProfile Station = Take(TEXT("station"), TEXT("depot"), 25, 70, 140, 480, 3, 2, 85.f, 1, 3, 5.f);
+		Add(Take(TEXT("motel"), 8, 26, 0, 0, 0, 1, 120.f, 0, 0, 3.f));
+		FBCTakeProfile Station = Take(TEXT("station"), 25, 70, 140, 480, 3, 2, 85.f, 1, 3, 5.f);
 		Station.Loot = TEXT("train");
 		Station.LootPerLoad = 0.4f;
 		Station.bSacks = true;
 		Add(Station);
-		Add(Take(TEXT("office"), TEXT("office"), 5, 18, 40, 160, 1, 2, 100.f, 0, 1, 4.f));
-		Add(Take(TEXT("theatre"), TEXT("box office"), 18, 60, 0, 0, 0, 1, 90.f, 0, 2, 3.f));
+		Add(Take(TEXT("office"), 5, 18, 40, 160, 1, 2, 100.f, 0, 1, 4.f));
+		Add(Take(TEXT("theatre"), 18, 60, 0, 0, 0, 1, 90.f, 0, 2, 3.f));
 		return T;
 	}
 
@@ -343,8 +387,8 @@ namespace BCEconomyTables
 {
 	const FBCItemDef* FindItem(const UObject* WorldContext, FName Id)
 	{
-		const FBCItemDef* Extra = ExtraItems(WorldContext).Find(Id);
-		return Extra ? Extra : AllItems().Find(Id);
+		const FBCItemDef* Written = FBCEconomyContent::Get(WorldContext).Items.Find(Id);
+		return Written ? Written : AllItems().Find(Id);
 	}
 
 	FString GetName(const UObject* WorldContext, FName Id)
@@ -377,78 +421,56 @@ namespace BCEconomyTables
 		return Guns.FindByPredicate([Id](const FBCGunOffer& Gun) { return Gun.Id == Id; });
 	}
 
-	const FBCTrade* FindTrade(const FBCPlace& Place)
+	const FBCTrade* FindTrade(const UObject* WorldContext, const FBCPlace& Place)
 	{
+		if (Place.bBoarded)
+		{
+			return nullptr;
+		}
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
+		if (!Content.Trades.IsEmpty())
+		{
+			return Content.FindFor(Content.Trades, Place);
+		}
 		static const TMap<FName, FBCTrade> Trades = MakeTrades();
 		// The Barrow filling station and the doctor's house are homes in the plan.
 		static const TMap<FName, FName> Special = { { "barrow_station", "filling" }, { "state_line_store", "filling" }, { "platte_doctor", "doctor" }, { "shreveport_docks", "docks" }, { "west_dallas_scrap", "fence" } };
 		const FName* Named = Special.Find(Place.Id);
 		const FName Id = Named ? *Named : TradeOf(Place.Use);
-		return Id.IsNone() || Place.bBoarded ? nullptr : Trades.Find(Id);
+		return Id.IsNone() ? nullptr : Trades.Find(Id);
 	}
 
-	const FBCTakeProfile* FindProfile(const FBCPlace& Place)
+	const FBCTakeProfile* FindProfile(const UObject* WorldContext, const FBCPlace& Place)
 	{
+		if (Place.bBoarded || !Place.bEnter)
+		{
+			return nullptr;
+		}
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
+		if (!Content.Profiles.IsEmpty())
+		{
+			return Content.FindFor(Content.Profiles, Place);
+		}
 		static const TMap<FName, FBCTakeProfile> Profiles = MakeProfiles();
+		const FBCTakeProfile* Named = Profiles.Find(Place.Id);
 		const FName Id = ProfileOf(Place.Use);
-		return Id.IsNone() || Place.bBoarded || !Place.bEnter ? nullptr : Profiles.Find(Id);
+		return Named ? Named : Id.IsNone() ? nullptr : Profiles.Find(Id);
 	}
 
-	FBCBankTraits GetTraits(FName Place)
+	void RollLoot(const UObject* WorldContext, FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out, int64* OutCents)
 	{
-		FBCBankTraits T;
-		if (Place == TEXT("grapevine_bank"))
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
+		if (const FBCLootTable* Written = Content.Loot.Find(Table))
 		{
-			T.Tier = 0.6f;
-			T.Payday = 6;
-			T.Response = 1.3f;
+			Written->Roll(Count, Random, Out, OutCents);
+			return;
 		}
-		else if (Place == TEXT("gibsland_bank"))
-		{
-			T.Tier = 0.75f;
-			T.Response = 1.9f;
-			T.ArmedTown = 0.8f;
-		}
-		else if (Place == TEXT("boise_bank"))
-		{
-			T.Tier = 0.95f;
-			T.Payday = 4;
-			T.Response = 1.5f;
-			T.ArmedTown = 0.3f;
-			T.bFarmersSavings = true;
-		}
-		else if (Place == TEXT("kilgore_bank"))
-		{
-			T.Tier = 1.3f;
-			T.Payday = 4;
-			T.Response = 1.1f;
-			T.ExtraGuards = 1;
-		}
-		else if (Place == TEXT("joplin_bank"))
-		{
-			T.Tier = 1.4f;
-			T.Payday = 5;
-			T.Response = 0.55f;
-			T.ExtraGuards = 1;
-		}
-		else if (Place == TEXT("dallas_bank"))
-		{
-			T.Tier = 2.2f;
-			T.Payday = 1;
-			T.Response = 0.7f;
-			T.ExtraGuards = 3;
-			T.bTimeLock = true;
-		}
-		return T;
-	}
-
-	void RollLoot(FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out)
-	{
 		const TArray<FLootRow>* Rows = LootTables().Find(Table);
 		if (!Rows)
 		{
 			return;
 		}
+		Count = Count > 0 ? Count : Random.FRand() < 0.62f ? 1 : 0;
 		float Total = 0.f;
 		for (const FLootRow& Row : *Rows)
 		{
@@ -469,51 +491,50 @@ namespace BCEconomyTables
 		}
 	}
 
-	const TArray<FBCHideout>& GetHideouts()
+	const TArray<FBCHideout>& GetHideouts(const UObject* WorldContext)
 	{
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
 		static const TArray<FBCHideout> Places = {
-			{ TEXT("barrow_station"), 0, TEXT("Henry Barrow's filling station. The first place the law looks, and still home.") },
-			{ TEXT("cole_house"), 14000, TEXT("An empty farmhouse off the Sailes road. Pines on three sides.") },
-			{ TEXT("ozark_cabin"), 22000, TEXT("One road in, and you can hear a car coming for two miles.") },
-			{ TEXT("joplin_hideout"), 18000, TEXT("Two rooms over a double garage. The neighbours notice things.") },
-			{ TEXT("dexfield_park"), 9500, TEXT("A cabin at the old amusement park, paid by the month.") }
+			{ TEXT("barrow_station"), 0, 0, TEXT("Henry Barrow's filling station. The first place the law looks, and still home."), NAME_None },
+			{ TEXT("cole_house"), 14000, 0, TEXT("An empty farmhouse off the Sailes road. Pines on three sides."), NAME_None },
+			{ TEXT("ozark_cabin"), 22000, 0, TEXT("One road in, and you can hear a car coming for two miles."), NAME_None },
+			{ TEXT("joplin_hideout"), 18000, 0, TEXT("Two rooms over a double garage. The neighbours notice things."), NAME_None }
 		};
-		return Places;
+		return Content.Hideouts.IsEmpty() ? Places : Content.Hideouts;
 	}
 
-	const TArray<FBCUpgrade>& GetUpgrades()
+	const TArray<FBCUpgrade>& GetUpgrades(const UObject* WorldContext)
 	{
-		// The order is the order of BCHideoutBits.
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
+		// The order is the order of BCHideoutBits, in the content too.
 		static const TArray<FBCUpgrade> Upgrades = {
-			{ TEXT("up_beds"), TEXT("Feather beds"), 2200, TEXT("A night here heals everything.") },
-			{ TEXT("up_medicine"), TEXT("Medicine shelf"), 3000, TEXT("Dress wounds here for nothing.") },
-			{ TEXT("up_floor"), TEXT("False floor"), 4500, TEXT("The stash holds four times as much.") },
-			{ TEXT("up_bench"), TEXT("Reloading bench"), 6000, TEXT("Load your own ammunition at half price.") },
-			{ TEXT("up_garage"), TEXT("Covered garage"), 8500, TEXT("Room for four cars. Repair, paint and plates out of sight.") },
-			{ TEXT("up_lookout"), TEXT("A good dog"), 5500, TEXT("Heat falls away faster while you sleep.") },
-			{ TEXT("up_radio"), TEXT("Police-band radio"), 7000, TEXT("On a job the crew hears when the cars leave the station.") },
-			{ TEXT("up_pantry"), TEXT("Stocked pantry"), 1800, TEXT("Something to eat every morning.") }
+			{ TEXT("bed"), TEXT("Feather beds"), 2200, TEXT("A night here heals everything.") },
+			{ TEXT("medicine"), TEXT("Medicine shelf"), 3000, TEXT("Dress wounds here for nothing.") },
+			{ TEXT("floor"), TEXT("False floor"), 4500, TEXT("The stash holds four times as much.") },
+			{ TEXT("bench"), TEXT("Reloading bench"), 6000, TEXT("Load your own ammunition at half price.") },
+			{ TEXT("garage"), TEXT("Covered garage"), 8500, TEXT("Room for four cars. Repair out of sight.") },
+			{ TEXT("lookout"), TEXT("A good dog"), 5500, TEXT("Heat falls away faster while you sleep.") },
+			{ TEXT("radio"), TEXT("Police-band radio"), 7000, TEXT("On a job the crew hears when the cars leave the station.") },
+			{ TEXT("pantry"), TEXT("Stocked pantry"), 1800, TEXT("Something to eat every morning.") }
 		};
-		return Upgrades;
+		return Content.Upgrades.Num() == 8 ? Content.Upgrades : Upgrades;
 	}
 
-	const TArray<FBCOutfitOffer>& GetOutfits()
+	const FBCOutfitOffer* FindOutfit(const UObject* WorldContext, FName Id)
 	{
+		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
 		static const TArray<FBCOutfitOffer> Outfits = {
 			{ TEXT("default"), TEXT("Travelling clothes"), 0, TEXT("What the posters show."), TEXT("plain"), false },
-			{ TEXT("work"), TEXT("Work clothes"), 400, TEXT("Denim and sweat. Nobody looks twice."), TEXT("poor"), false },
+			{ TEXT("work"), TEXT("Work clothes"), 400, TEXT("Denim and sweat. Nobody looks twice."), TEXT("work"), false },
 			{ TEXT("farm"), TEXT("Farm clothes"), 300, TEXT("Straw hat and patched knees. The countryside looks after its own."), TEXT("poor"), false },
 			{ TEXT("coat"), TEXT("Long overcoat"), 1600, TEXT("Hides a shotgun, and most of a rifle."), TEXT("plain"), false },
 			{ TEXT("suit"), TEXT("Three-piece suit"), 2400, TEXT("Grey worsted. Bank managers stand up for it."), TEXT("rich"), false },
 			{ TEXT("fancy"), TEXT("Evening clothes"), 3800, TEXT("For the Jazz Hall and other sins."), TEXT("rich"), false },
 			{ TEXT("uniform"), TEXT("Stolen uniform"), 5500, TEXT("Good at a distance."), TEXT("law"), true }
 		};
-		return Outfits;
-	}
-
-	const FBCOutfitOffer* FindOutfit(FName Id)
-	{
-		return GetOutfits().FindByPredicate([Id](const FBCOutfitOffer& Outfit) { return Outfit.Id == Id; });
+		const auto Same = [Id](const FBCOutfitOffer& Outfit) { return Outfit.Id == Id; };
+		const FBCOutfitOffer* Written = Content.Outfits.FindByPredicate(Same);
+		return Written ? Written : Outfits.FindByPredicate(Same);
 	}
 
 	const TArray<FBCPaintOffer>& GetPaints()

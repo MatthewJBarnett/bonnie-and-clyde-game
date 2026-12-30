@@ -754,8 +754,17 @@ void ABCMissionRun::SeatRiders()
 	for (int32 Index = SeatWishes.Num() - 1; Index >= 0; --Index)
 	{
 		const FSeatWish& Wish = SeatWishes[Index];
-		const FBCMissionSlot* Car = FindSlot(Wish.CarKey);
 		APawn* Person = Wish.Person.Get();
+		if (IBCVehicleInterface* Own = Cast<IBCVehicleInterface>(Wish.Car.Get()))
+		{
+			if (Person)
+			{
+				Own->TryEnter(Person, Wish.Seat);
+			}
+			SeatWishes.RemoveAt(Index);
+			continue;
+		}
+		const FBCMissionSlot* Car = FindSlot(Wish.CarKey);
 		if (!Car || !Person || Car->State == FBCMissionSlot::EState::Lost)
 		{
 			SeatWishes.RemoveAt(Index);

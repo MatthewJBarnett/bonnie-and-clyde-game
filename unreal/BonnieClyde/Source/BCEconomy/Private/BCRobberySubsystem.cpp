@@ -171,7 +171,7 @@ bool UBCRobberySubsystem::LooksImportant(const APawn* By) const
 	}
 	FBCCharacterRecord Record;
 	Person->WriteRecord(Record);
-	const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(Record.Outfit);
+	const FBCOutfitOffer* Outfit = BCEconomyTables::FindOutfit(this, Record.Outfit);
 	return Wallet->CountItem(TEXT("examiner_coat")) > 0 || (Outfit && (Outfit->Style == TEXT("rich") || Outfit->Style == TEXT("law")));
 }
 
@@ -301,7 +301,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 			return;
 		}
 		const FBCRobberyView* View = State->FindRobbery(Place->Id);
-		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(*Place);
+		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
 		if (!View)
 		{
 			if (Profile && Profile->bBank && Person->GetAIRole() == EBCAIRole::Clerk && Economy->IsPlaceOpen(*Place) && LooksImportant(By))
@@ -333,7 +333,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const FBCDoorInfo* Door = Mark ? nullptr : Things->FindDoor(Target.Fixture);
 	const int32 Building = Mark ? Mark->Building : Door ? Door->Building : INDEX_NONE;
 	const FBCPlace* Place = Things->GetPlaces().IsValidIndex(Building) ? &Things->GetPlaces()[Building] : nullptr;
-	const FBCTakeProfile* Profile = Place && !Economy->IsHideout(Place->Id) ? BCEconomyTables::FindProfile(*Place) : nullptr;
+	const FBCTakeProfile* Profile = Place && !Economy->IsHideout(Place->Id) ? BCEconomyTables::FindProfile(this, *Place) : nullptr;
 	if (!Profile)
 	{
 		return;
@@ -389,7 +389,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		if (View->LoadsLeft > 0)
 		{
-			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Clear it out"), 2.8f / Deft, -7);
+			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Clear it out"), Profile->LoadSeconds / Deft, -7);
 			Load.Clip = TEXT("grab_money");
 			Load.Range = 180.f;
 		}
@@ -525,8 +525,9 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		{
 			Economy->UseMark(Mark->Id, BCRobBits::Emptied, Robbery->Profile->CooldownDays);
 			TArray<FBCItemStack> Items;
-			BCEconomyTables::RollLoot(TEXT("boxes"), Random.RandRange(1, 2), Random, Items);
-			Pay(*Robbery, By, Random.RandRange(500, 6000), Items, 1.f);
+			int64 Coins = 0;
+			BCEconomyTables::RollLoot(this, TEXT("boxes"), Random.RandRange(1, 2), Random, Items, &Coins);
+			Pay(*Robbery, By, Coins + Random.RandRange(200, 1500), Items, 1.f);
 			Robbery->Noise += 0.35f;
 			bOutWorked = true;
 		}
@@ -620,9 +621,9 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		bForced = true;
 		MinimumCents = FMath::Max(MinimumCents, *Ordered);
 	}
-	const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(*Place);
+	const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
 	// A mission may rob a place that usually has nothing: a cash box under a bed.
-	static const FBCTakeProfile CashBox = []() { FBCTakeProfile P; P.Id = TEXT("cashbox"); P.Label = TEXT("cash box"); P.TillLow = 1000; P.TillHigh = 4000; P.Drawers = 1; P.Customers = 0; return P; }();
+	static const FBCTakeProfile CashBox = []() { FBCTakeProfile P; P.Id = TEXT("cashbox"); P.TillLow = 1000; P.TillHigh = 4000; P.Drawers = 1; P.Customers = 0; return P; }();
 	if (!Profile && bForced)
 	{
 		Profile = &CashBox;
@@ -634,7 +635,6 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 		return 0;
 	}
 
-	const FBCBankTraits Traits = BCEconomyTables::GetTraits(Place->Id);
 	const TSharedRef<FBCRobbery> New = MakeShared<FBCRobbery>();
 	FBCRobbery& R = *New;
 	R.Id = ++LastId;
@@ -648,17 +648,27 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 
 	// What there is to take
 	const int32 Level = Note ? Note->Level : 0;
-	const int32 Weekday = (2 + Game->Day) % 7; // 1 March 1932 was a Tuesday
-	const float Rich = Traits.Tier * (Traits.Payday == Weekday ? 1.7f : 1.f) * (1.f + 0.05f * FMath::Min(5, Note ? static_cast<int32>(Note->TimesRobbed) : 0)) * UBCEconomySettings::Get().TakeScale;
+	const bool bPayday = Economy->IsPayday(*Profile);
+	const bool bBig = bPayday && Profile->PaydayHigh > 0;
+	// A place that was robbed lately has less; more hands find more, up to a point.
+	int32 Hands = 0;
+	TArray<APawn*> Crew;
+	GetCrewPawns(Crew);
+	for (const APawn* Pawn : Crew)
+	{
+		Hands += UBCEconomySubsystem::PlayerOf(Pawn) && FVector::DistSquared(Pawn->GetActorLocation(), By->GetActorLocation()) < FMath::Square(8000.0) ? 1 : 0;
+	}
+	const bool bRecent = Note && Note->LastRobbed >= 0.f && Economy->GetGameHours() - Note->LastRobbed < 45.0 * 24.0;
+	const float Rich = (bRecent ? FMath::Max(0.4f, FMath::Pow(0.85f, static_cast<float>(Note->Level))) : 1.f) * (1.f + 0.1f * FMath::Clamp(Hands - 1, 0, 5)) * UBCEconomySettings::Get().TakeScale;
 	double Till = Random.FRandRange(static_cast<float>(Profile->TillLow), static_cast<float>(Profile->TillHigh)) * Rich * (Mode == EBCRobberyMode::Burglary ? 0.45f : 1.f);
-	double Vault = Random.FRandRange(static_cast<float>(Profile->SafeLow), static_cast<float>(Profile->SafeHigh)) * Rich;
+	double Vault = Random.FRandRange(static_cast<float>(bBig ? Profile->PaydayLow : Profile->SafeLow), static_cast<float>(bBig ? Profile->PaydayHigh : Profile->SafeHigh)) * Rich;
 	for (const FBCMark& Mark : Place->Marks)
 	{
 		R.Drawers += Mark.Kind == TEXT("register") && !(Things->GetMarkBits(Mark.Id) & BCRobBits::Emptied) ? 1 : 0;
 	}
 	R.Drawers = Profile->Drawers > 0 ? FMath::Clamp(R.Drawers, 0, Profile->bBank ? 9 : 2) : 0;
 	R.SafePoint = FindSafePoint(*Place, *Profile, R.SafeLocation);
-	R.Loads = R.SafePoint == 0 ? 0 : Profile->bBank ? FMath::Clamp(FMath::RoundToInt32(Profile->Loads * FMath::Sqrt(Traits.Tier)), 3, 8) : Profile->Loads;
+	R.Loads = R.SafePoint == 0 ? 0 : bBig && Profile->PaydayLoads > 0 ? Profile->PaydayLoads : Profile->Loads;
 	Till = R.Drawers > 0 ? Till : 0.0;
 	Vault = R.Loads > 0 ? Vault : 0.0;
 	if (R.Drawers == 0 && R.Loads == 0 && MinimumCents <= 0)
@@ -694,13 +704,15 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	R.LoadCents = R.Loads > 0 ? FMath::RoundToInt32(Vault / R.Loads) : 0;
 	R.Hardness = FMath::Clamp(Profile->Hardness + (Level > 1 ? 1 : 0) - (Note && (Note->Facts & BCHeistFact::Safe) ? 1 : 0), 1, 5);
 	R.Safe = R.Loads > 0 ? EBCSafeState::Locked : EBCSafeState::None;
-	if (Traits.bTimeLock && R.Loads > 0)
+	if (Profile->TimeLock >= 0.f && R.Loads > 0)
 	{
-		// Opens for an hour at ten and at three.
+		// The clock lets the wheel turn for an hour, once in the morning and once five hours later.
+		const float Early = Profile->TimeLock;
+		const float Late = Early + 5.f;
 		const float Hour = Game->Hour;
-		if (!((Hour >= 10.f && Hour < 11.f) || (Hour >= 15.f && Hour < 16.f)))
+		if (!((Hour >= Early && Hour < Early + 1.f) || (Hour >= Late && Hour < Late + 1.f)))
 		{
-			const float Until = Hour < 10.f ? 10.f - Hour : Hour < 15.f ? 15.f - Hour : 34.f - Hour;
+			const float Until = Hour < Early ? Early - Hour : Hour < Late ? Late - Hour : 24.f + Early - Hour;
 			R.Safe = EBCSafeState::TimeLocked;
 			R.SafeAt = Now() + (Game->TimeScale > 0.f ? Until * 3600.f / Game->TimeScale : 1.e6f);
 		}
@@ -975,9 +987,9 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 	{
 		Report(Robbery);
 	}
-	const FBCBankTraits Traits = BCEconomyTables::GetTraits(Place->Id);
+	const float Posse = Robbery.Profile->Posse;
 	IBCLawInterface* Law = IBCLawInterface::Get(this);
-	if (Robbery.Alarm != EBCAlarm::None && !Robbery.bPosseCame && Robbery.LawAt > 0.0 && Time > Robbery.LawAt - (Traits.ArmedTown > 0.f ? 45.0 : 0.0))
+	if (Robbery.Alarm != EBCAlarm::None && !Robbery.bPosseCame && Robbery.LawAt > 0.0 && Time > Robbery.LawAt - (Posse > 0.f ? 45.0 : 0.0))
 	{
 		Robbery.bPosseCame = true;
 		if (Robbery.Alarm == EBCAlarm::Owners)
@@ -998,7 +1010,7 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 				}
 			}
 		}
-		else if (Law && Random.FRand() < Traits.ArmedTown)
+		else if (Law && Random.FRand() < Posse)
 		{
 			Law->SpawnPolice(TEXT("posse"), Place->GetDoorLocation(), 1);
 		}
@@ -1427,7 +1439,7 @@ void UBCRobberySubsystem::Raise(FBCRobbery& Robbery, EBCAlarm Kind)
 	const bool bLine = !Law || Place->LocationId.IsNone() || Law->IsPhoneWorking(Place->LocationId);
 	const FBCPlaceNote* Note = GetState()->FindNote(Place->Id);
 	const uint8 Ready = GetReadySetups(Place->Id);
-	double Seconds = Robbery.Profile->Response * BCEconomyTables::GetTraits(Place->Id).Response * UBCEconomySettings::Get().ResponseScale * (1.f - 0.1f * (Note ? Note->Level : 0));
+	double Seconds = Robbery.Profile->Response * UBCEconomySettings::Get().ResponseScale * (1.f - 0.1f * (Note ? Note->Level : 0));
 	Seconds *= bLine ? 1.0 : 1.9;
 	Seconds *= (Ready & BCHeistSetup::Bribe) ? 1.5 : 1.0;
 	Seconds *= Kind == EBCAlarm::Heard ? 0.8 : 1.0;
@@ -1604,12 +1616,15 @@ bool UBCRobberySubsystem::TakeLoad(FBCRobbery& Robbery, APawn* By, FText& OutMes
 		return false;
 	}
 	--Robbery.LoadsLeft;
+	int64 Extra = 0;
 	TArray<FBCItemStack> Items;
 	if (!Profile.Loot.IsNone())
 	{
-		const bool bBig = Profile.bBank && BCEconomyTables::GetTraits(Robbery.Place).Tier > 1.35f;
 		const int32 Draws = FMath::FloorToInt32(Profile.LootPerLoad) + (Random.FRand() < FMath::Frac(Profile.LootPerLoad) ? 1 : 0);
-		BCEconomyTables::RollLoot(bBig ? FName(TEXT("bank_big")) : Profile.Loot, Draws, Random, Items);
+		if (Draws > 0)
+		{
+			BCEconomyTables::RollLoot(this, Profile.Loot, Draws, Random, Items, &Extra);
+		}
 	}
 	if (!Profile.Guns.IsEmpty())
 	{
@@ -1621,7 +1636,7 @@ bool UBCRobberySubsystem::TakeLoad(FBCRobbery& Robbery, APawn* By, FText& OutMes
 	{
 		Weight += BCEconomyTables::GetWeight(this, Stack.Item) * Stack.Count;
 	}
-	Pay(Robbery, By, Robbery.LoadCents, Items, FMath::Min(Weight, SackWeight));
+	Pay(Robbery, By, Robbery.LoadCents + Extra, Items, FMath::Min(Weight, SackWeight));
 	if (Robbery.LoadsLeft <= 0)
 	{
 		Robbery.Safe = EBCSafeState::Empty;
@@ -1763,10 +1778,9 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 		Prepared.Remove(Robbery.Place);
 		if (IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this))
 		{
-			const FBCBankTraits Traits = BCEconomyTables::GetTraits(Robbery.Place);
-			const float Sympathy = (Robbery.Dead > 0 ? -6.f * Robbery.Dead : 0.f) + (Traits.bFarmersSavings ? (Robbery.bBooksBurnt ? 8.f : -6.f) : Robbery.Profile->bBank ? (Robbery.bBooksBurnt ? 6.f : 2.f) : Robbery.Profile->bOwners ? 0.f : -2.f);
+			const float Sympathy = Robbery.Profile->Sympathy * (Robbery.Dead > 0 ? 2.f : 1.f) - 6.f * Robbery.Dead + (Robbery.bBooksBurnt ? Robbery.Profile->BookSympathy : 0.f);
 			Missions->AddSympathy(Sympathy * (Sympathy > 0.f ? UBCEconomySubsystem::Style(First, TEXT("sympathyGain")) : 1.f));
-			Missions->AddFame(Robbery.Profile->bBank ? 6.f * Traits.Tier : 1.f);
+			Missions->AddFame(Robbery.Profile->Fame);
 		}
 	}
 	Economy->Raise(bPaid && bAway ? BCEconomyTags::RobDone : BCEconomyTags::RobFailed, First, nullptr, Where, Robbery.Place, static_cast<float>(Robbery.Taken));
@@ -1860,7 +1874,7 @@ void UBCRobberySubsystem::OnThreat(const FBCEvent& Event)
 		Join(*Running, Robber);
 		return;
 	}
-	if (BCEconomyTables::FindProfile(*Place) && !GetEconomy()->IsHideout(Place->Id))
+	if (BCEconomyTables::FindProfile(this, *Place) && !GetEconomy()->IsHideout(Place->Id))
 	{
 		FText Unused;
 		Start(Place->Id, Robber, GetEconomy()->IsPlaceOpen(*Place) || Prepared.Contains(Place->Id) ? EBCRobberyMode::HoldUp : EBCRobberyMode::Burglary, 0, false, Unused);

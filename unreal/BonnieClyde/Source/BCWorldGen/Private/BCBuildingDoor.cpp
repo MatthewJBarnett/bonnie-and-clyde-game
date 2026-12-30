@@ -12,6 +12,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameplayTagContainer.h"
+#include "Materials/MaterialInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
@@ -72,7 +73,7 @@ void ABCBuildingDoor::SetupDoor(const FBCDoorSetup& NewSetup)
 	Sensor->SetBoxExtent(FVector(110.f, NewSetup.Width * 0.5f + 25.f, 100.f));
 }
 
-void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, float HingeSide)
+void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, FVector Hinge, float HingeSide, const TArray<UMaterialInterface*>& Materials)
 {
 	if (!Mesh)
 	{
@@ -84,6 +85,13 @@ void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, flo
 	Component->SetupAttachment(GetRootComponent());
 	Component->SetStaticMesh(Mesh);
 	Component->SetRelativeTransform(ClosedAt);
+	for (int32 Slot = 0; Slot < Materials.Num(); ++Slot)
+	{
+		if (Materials[Slot])
+		{
+			Component->SetMaterial(Slot, Materials[Slot]);
+		}
+	}
 	Component->SetCollisionProfileName(FName(BCCollision::Building));
 	// People open doors by walking up to them, so paths go through closed ones.
 	Component->SetCanEverAffectNavigation(false);
@@ -93,6 +101,7 @@ void ABCBuildingDoor::AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, flo
 	FBCDoorLeaf& Leaf = Leaves.AddDefaulted_GetRef();
 	Leaf.Mesh = Component;
 	Leaf.Closed = ClosedAt;
+	Leaf.Hinge = Hinge;
 	Leaf.Side = HingeSide >= 0.f ? 1.f : -1.f;
 }
 
@@ -447,8 +456,7 @@ void ABCBuildingDoor::PlaceLeaves()
 		FTransform At = Leaf.Closed;
 		if (Setup.bSlides)
 		{
-			// Along the wall, a hand's breadth in front of it.
-			At.AddToTranslation(FVector(-14.f * FMath::Abs(Eased), -Leaf.Side * Setup.Width * 0.95f * FMath::Abs(Eased), 0.f));
+			At.AddToTranslation(FVector(0.0, -Leaf.Side * Setup.Width * 0.95f * FMath::Abs(Eased), 0.0));
 		}
 		else
 		{
@@ -458,7 +466,9 @@ void ABCBuildingDoor::PlaceLeaves()
 			{
 				Turn.Roll = Leaf.Side * 7.f * FMath::Abs(Eased);
 			}
-			At.SetRotation(Turn.Quaternion() * Leaf.Closed.GetRotation());
+			const FQuat Swung = Turn.Quaternion();
+			At.SetRotation(Swung * Leaf.Closed.GetRotation());
+			At.SetLocation(Leaf.Hinge + Swung.RotateVector(Leaf.Closed.GetLocation() - Leaf.Hinge));
 		}
 		Leaf.Mesh->SetRelativeTransform(At);
 	}

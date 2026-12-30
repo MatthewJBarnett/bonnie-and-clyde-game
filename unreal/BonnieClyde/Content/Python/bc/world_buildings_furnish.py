@@ -261,13 +261,13 @@ class Furnisher:
             return None
         x = self.room.cx if x is None else x
         y = self.room.cy if y is None else y
-        self.lights.append(dict(x=round(x, 3), y=round(y, 3), z=round(self.room.h - drop, 3), lm=lumens, k=kelvin, r=reach, f=fixture, room=self.room.id))
+        self.lights.append(dict(x=round(x, 3), y=round(y, 3), z=round(self.room.h - drop, 3), lm=lumens, k=kelvin, r=reach, f=fixture, room=self.room.id, top=self.room.h))
         return None
 
     def hanging(self):
         if self.power:
             return self.lamp('bulb60')
-        self.lights.append(dict(x=round(self.room.cx, 3), y=round(self.room.cy, 3), z=round(self.room.h - 0.75, 3), lm=170, k=1950, r=5.0, f='lamp_oil_hanging', room=self.room.id))
+        self.lights.append(dict(x=round(self.room.cx, 3), y=round(self.room.cy, 3), z=round(self.room.h - 0.75, 3), lm=170, k=1950, r=5.0, f='lamp_oil_hanging', room=self.room.id, top=self.room.h))
         return None
 
     def lamps(self, name):
@@ -1148,6 +1148,10 @@ ROOMS = dict(shop=r_shop, cafe=r_cafe, bar=r_bar, banking=r_banking, public=r_ba
              press=r_press, newsroom=r_newsroom, gym=r_gym, stable=r_stable, barn=r_barn, bunk=r_bunk, radio=r_radio, bathhouse=r_bathhouse, pool=r_pool, barber=r_barber, shack=r_shack, dressing=r_dining, classroom=r_classroom, library=r_office)
 
 
+def room_windows(plan, room):
+    return any(w['room'] == room.id for w in plan.windows)
+
+
 def furnish(plan, room, rnd, power=True, wear=0.3):
     """Fills one room. Returns (markers, lights, removed pieces, flaws that are left)."""
     f = Furnisher(plan, room, rnd, power, wear)
@@ -1166,6 +1170,9 @@ def furnish(plan, room, rnd, power=True, wear=0.3):
     for l in f.lights:
         l.pop('of', None)
         l['z'] = round(l['z'] + room.z, 3)
+        l['dark'] = not room_windows(plan, room)
+        if 'top' in l:
+            l['top'] = round(l['top'] + room.z, 3)
     for i in room.items:
         i['z'] = round(i['z'] + room.z, 3)
     return f.marks, f.lights, gone, flaws

@@ -311,7 +311,6 @@ void UBCBuildingSubsystem::Look()
 	}
 	if (World->GetNetMode() != NM_Client)
 	{
-		ShareSpots();
 		for (auto It = Reserved.CreateIterator(); It; ++It)
 		{
 			if (!It->Value.IsValid())
@@ -388,48 +387,6 @@ void UBCBuildingSubsystem::BudgetShadows() const
 		if (static_cast<bool>(Burning[Index].Value->CastShadows) != bShadow)
 		{
 			Burning[Index].Value->SetCastShadows(bShadow);
-		}
-	}
-}
-
-void UBCBuildingSubsystem::ShareSpots()
-{
-	if (bSpotsShared)
-	{
-		return;
-	}
-	IBCLifeInterface* Life = IBCLifeInterface::Get(this);
-	if (!Life)
-	{
-		return;
-	}
-	bSpotsShared = true;
-	static const TMap<FName, FName> Activities = {
-		{ FName(TEXT("seat")), FName(TEXT("sit")) }, { FName(TEXT("work")), FName(TEXT("work")) }, { FName(TEXT("bed")), FName(TEXT("sleep")) }, { FName(TEXT("stove")), FName(TEXT("cook")) },
-		{ FName(TEXT("stand")), FName(TEXT("talk")) }, { FName(TEXT("counter")), FName(TEXT("talk")) } };
-	const FBCBuildingTable& Data = Table();
-	for (int32 Index = 0; Index < Data.Buildings.Num(); ++Index)
-	{
-		// Residents live at named places; the outbuildings of a place belong to it.
-		const FName Place = Data.Buildings[Index].Lot;
-		if (!Data.ByLocation.Contains(Place))
-		{
-			continue;
-		}
-		for (const FBCBuildingMarker& Marker : Data.Markers[Index])
-		{
-			if (const FName* Activity = Activities.Find(Marker.Type))
-			{
-				FTransform Spot = Marker.Transform;
-				if (Marker.Type == FName(TEXT("seat")) || Marker.Type == FName(TEXT("bed")))
-				{
-					// They want the floor below it.
-					Spot.AddToTranslation(FVector(0.0, 0.0, Marker.Type == FName(TEXT("bed")) ? -55.0 : -45.0));
-				}
-				const bool bPraying = Marker.Role == FName(TEXT("worshipper"));
-				const bool bDrinking = Marker.Role == FName(TEXT("patron"));
-				Life->RegisterSpot(Place, bPraying ? FName(TEXT("pray")) : bDrinking ? FName(TEXT("drink")) : *Activity, Spot);
-			}
 		}
 	}
 }
@@ -756,7 +713,14 @@ FString UBCBuildingSubsystem::ExportSave() const
 		Ids.Add(Pair.Key);
 	}
 	FString Text;
+	// Always in the same order, so that an unchanged world gives an unchanged save.
+	TArray<FName> Sorted;
 	for (const FName& Id : Ids)
+	{
+		Sorted.Add(Id);
+	}
+	Sorted.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+	for (const FName& Id : Sorted)
 	{
 		Text += Id.ToString();
 		if (const bool* Lock = KeptLocks.Find(Id))
@@ -765,9 +729,13 @@ FString UBCBuildingSubsystem::ExportSave() const
 		}
 		if (const TMap<int32, FBCKeptDoor>* Found = KeptDoors.Find(Id))
 		{
-			for (const TPair<int32, FBCKeptDoor>& Pair : *Found)
+			TArray<int32> Indices;
+			Found->GetKeys(Indices);
+			Indices.Sort([](int32 A, int32 B) { return A < B; });
+			for (const int32 Index : Indices)
 			{
-				Text += FString::Printf(TEXT(";%d:%d:%d:%d"), Pair.Key, static_cast<int32>(Pair.Value.State.Pose), Pair.Value.State.bLocked ? 1 : 0, Pair.Value.bOutside ? 1 : 0);
+				const FBCKeptDoor& Kept = (*Found)[Index];
+				Text += FString::Printf(TEXT(";%d:%d:%d:%d"), Index, static_cast<int32>(Kept.State.Pose), Kept.State.bLocked ? 1 : 0, Kept.bOutside ? 1 : 0);
 			}
 		}
 		Text += TEXT("\n");

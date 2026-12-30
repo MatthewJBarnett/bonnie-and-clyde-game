@@ -920,6 +920,11 @@ FBCEffectsDef FBCEffectsDef::FromJson(const TSharedPtr<FJsonObject>& Object)
 	return ReadEffects(Object, TEXT("save"), Ignored);
 }
 
+bool FBCStageDef::SpeaksAfterwards() const
+{
+	return Type == EBCStageType::Interact || Type == EBCStageType::HoldUp || Type == EBCStageType::Photograph || Type == EBCStageType::Plant || Type == EBCStageType::Buy;
+}
+
 FName FBCStageDef::TypeName(EBCStageType Of)
 {
 	return Of < EBCStageType::Count ? FName(StageNames[static_cast<int32>(Of)]) : NAME_None;
@@ -954,6 +959,15 @@ const FBCSpawnDef* FBCMissionDef::FindSpawn(FName Key) const
 		}
 	}
 	return Result;
+}
+
+void FBCMissionDef::MarkQuestItem(FName Key)
+{
+	// This object is not const here; only the shared search is.
+	if (const FBCSpawnDef* Spawn = FindSpawn(Key))
+	{
+		const_cast<FBCSpawnDef*>(Spawn)->bQuest = true;
+	}
 }
 
 void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const
@@ -1166,6 +1180,31 @@ void FBCMissionLibrary::Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)>
 	};
 	LoadBucket(TEXT("missions"), false, Missions);
 	LoadBucket(TEXT("encounters"), true, Encounters);
+
+	// Things of the story that borrow the name of an everyday item: items.json lists them as mission and key.
+	for (const TSharedPtr<FJsonValue>& Value : Entries(TEXT("items")))
+	{
+		const TSharedPtr<FJsonObject> Item = AsObject(Value);
+		const TArray<TSharedPtr<FJsonValue>>* Pickups = nullptr;
+		if (!Item.IsValid() || !Item->TryGetArrayField(TEXT("pickups"), Pickups))
+		{
+			continue;
+		}
+		for (const TSharedPtr<FJsonValue>& Entry : *Pickups)
+		{
+			const TSharedPtr<FJsonObject> Pickup = AsObject(Entry);
+			FString Mission;
+			FString Key;
+			if (!Pickup.IsValid() || !Pickup->TryGetStringField(TEXT("mission"), Mission) || !Pickup->TryGetStringField(TEXT("key"), Key))
+			{
+				continue;
+			}
+			if (const TSharedPtr<FBCMissionDef>* Def = ById.Find(FName(*Mission)))
+			{
+				(*Def)->MarkQuestItem(FName(*Key));
+			}
+		}
+	}
 
 	for (const TSharedPtr<FJsonValue>& Value : Entries(TEXT("collectibles")))
 	{

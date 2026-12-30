@@ -107,7 +107,8 @@ struct FBCBridgeData
 {
 	FName Id;
 	FName Type;
-	FName Edge;
+	/** Every road that runs over it. */
+	TArray<FName> Edges;
 	FName Rail;
 	float Half = 300.f;
 	/** Water below. */

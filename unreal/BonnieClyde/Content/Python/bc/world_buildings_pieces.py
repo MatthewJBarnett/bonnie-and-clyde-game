@@ -508,6 +508,18 @@ def inside(o, thick):
                     if bay['side'] == side and bay['level'] == room.level and bay['hole'] not in (None, 'door') and lo < bay['u'] < hi:
                         # Seen in the piece's own axes the offset runs the other way on the back and the left side.
                         holes += [(bay['u'] + off * (1 if side in 'fl' else -1), w, s, q) for off, w, s, q in bay.get('holes', ())]
+            # The cages stand between the public and the tellers: a low panelled wall, open above.
+            for q in plan.rooms:
+                if q.level == room.level and {q.kind, room.kind} in ({'banking', 'teller'}, {'public', 'teller'}):
+                    s_ = plan_shared(room, q)
+                    if s_ and s_[0] == axis and abs(s_[1] - c) < 0.01:
+                        at = [e for e in holes if e[2] < 0.05 and s_[2] < e[0] < s_[3]]
+                        left = s_[2] + 0.06
+                        for e in sorted(at) + [None]:
+                            right = e[0] - e[1] / 2 - 0.12 if e else s_[3] - 0.06
+                            if right - left > 0.2:
+                                holes.append(((left + right) / 2, right - left, 1.05, h - 1.4))
+                            left = e[0] + e[1] / 2 + 0.12 if e else right
             sign = {'f': -1, 'b': 1, 'l': 1, 'r': -1}[side]
             face = c + sign * inset
             for u0, z0, u1, z1 in panels(lo, hi, 0.0, h, holes):
@@ -645,8 +657,27 @@ def ladder(o, room, h):
         o.box('rawwood', cx - 0.02, cy - 0.2, z + 0.28 + i * 0.3, cx + 0.02, cy + 0.2, z + 0.32 + i * 0.3, c=None)
 
 
+class Turned:
+    """The footprint seen from its side, for roofs whose ridge runs along the street."""
+
+    def __init__(self, plan):
+        self.d, self.w, self.top, self.floors = plan.w, plan.d, plan.top, plan.floors
+
+
 def roof(o, tint, swap, thick):
-    b, plan, spec, cat = o.b, o.b.plan, o.b.spec, o.cat
+    spec, plan = o.b.spec, o.b.plan
+    if spec.get('roof') in ('hip', 'gable') and not spec.get('steeple') and not spec.get('cross') and plan.w > plan.d * (1.0 if spec['roof'] == 'hip' else 1.3) + 0.1:
+        start = len(o.rows)
+        pitched_roof(o, tint, swap, thick, Turned(plan))
+        for r in o.rows[start:]:
+            r['x'], r['y'], r['yaw'] = -r['y'], r['x'], r.get('yaw', 0.0) + 90.0
+    else:
+        pitched_roof(o, tint, swap, thick, plan)
+
+
+def pitched_roof(o, tint, swap, thick, plan):
+    """Any roof, flat ones too. `plan` may be the turned footprint."""
+    b, spec, cat = o.b, o.b.spec, o.cat
     hd, hw, top = plan.d / 2, plan.w / 2, plan.top
     kind = spec.get('roof', 'flat')
     wall = spec.get('wall', 'brick')
@@ -734,7 +765,7 @@ def roof(o, tint, swap, thick):
         half = hw
         rise = half * 2 / 3
         over = 0.4
-        made = panel_roof(o, spec, top, kind == 'hip')
+        made = panel_roof(o, spec, plan, top, kind == 'hip')
         for s in () if made else (-1, 1):
             tiles(o, spec, s, hd + over, half + over, top - over * 2 / 3, rise + over * 2 / 3, hip=kind == 'hip')
         if not made:
@@ -772,9 +803,9 @@ def roof(o, tint, swap, thick):
 ROOF_KIND = dict(rusttin='rust', galv='tin', claytile='clay', cedar='cedar', asphalt='comp', tar='roll')
 
 
-def panel_roof(o, spec, top, hip, over=0.4):
+def panel_roof(o, spec, plan, top, hip):
     """Pitched roof from kit panels: rows of 2.5 and 1.25 m run, with eaves, verges, hips and a ridge. False when the kit lacks them."""
-    cat, plan = o.cat, o.b.plan
+    cat = o.cat
     k = o.look.setdefault('roofing', o.rnd.choice(['comp', 'green']) if cover_of(spec) == 'asphalt' else ROOF_KIND.get(cover_of(spec)))
     stem = 'roof_%s' % k
     if stem not in cat.rows or stem + '_run125' not in cat.rows:
@@ -889,12 +920,12 @@ def tiles(o, spec, s, hd, half, z0, rise, hip):
     pitch = math.degrees(math.atan2(rise, half))
     length = math.hypot(rise, half)
     mat = cover_of(spec)
-    rows = 8 if hip else 1
+    rows = 18 if hip else 1
     for i in range(rows):
         t0, t1 = i / rows, (i + 1) / rows
         y = s * half * (1 - (t0 + t1) / 2)
         z = z0 + rise * (t0 + t1) / 2
-        cut = min(half, hd - 0.4) * t0 if hip else 0.0
+        cut = min(half, hd - 0.4) * (t0 + t1) / 2 if hip else 0.0
         o.box(mat, 0, 0, 0, 2 * (hd - cut), length / rows + 0.02, 0.05, about=(0, y, z + 0.05), roll=pitch * s)
         o.box('rawwood', 0, 0, 0, 2 * (hd - cut) - 0.1, length / rows, 0.05, about=(0, y, z), roll=pitch * s, c=None)
     if hip:
@@ -905,7 +936,7 @@ def tiles(o, spec, s, hd, half, z0, rise, hip):
         for i in range(rows):
             t0, t1 = i / rows, (i + 1) / rows
             x = s * (hd - reach * (t0 + t1) / 2)
-            o.box(mat, 0, 0, 0, l2 / rows + 0.02, 2 * half * (1 - t0), 0.05, about=(x, 0, z0 + rise * (t0 + t1) / 2 + 0.05), pitch=-p2 * s)
+            o.box(mat, 0, 0, 0, l2 / rows + 0.02, 2 * half * (1 - (t0 + t1) / 2), 0.05, about=(x, 0, z0 + rise * (t0 + t1) / 2 + 0.05), pitch=-p2 * s)
 
 
 def roof_clutter(o, z):
@@ -966,17 +997,20 @@ def front(o, tint, swap):
         for i in range(int(plan.w / 2.5) + 1):
             y = -hw + 0.12 + (plan.w - 0.24) * i / max(1, int(plan.w / 2.5))
             o.box('fieldstone', x1 - 0.4, y - 0.18, -ph - 1.2, x1 - 0.05, y + 0.18, -0.12)
-            if main and abs(y - main['y']) < 0.95:
+            if main and abs(y - main['y']) < 0.95 or spec.get('columns'):
                 continue
             post = 'porch_post_' + ('rough' if spec.get('wear', 0) > 0.7 else o.look.setdefault('post', rnd.choice(['turned', 'square', 'pier', 'square'])) if not spec.get('columns') else 'column')
             if cat.has(post):
                 o.kit(post, x1 - 0.15, y, -0.01, s=(1, 1, (first - 0.54) / 2.6), tint=tint)
             else:
                 o.box('trim', x1 - 0.21, y - 0.06, -0.02, x1 - 0.09, y + 0.06, first - 0.55, tint=tint['trim'])
-        o.box('trim', x1 - 0.24, -hw, first - 0.55, x1 - 0.06, hw, first - 0.35, c=None, tint=tint['trim'])
+        if not spec.get('columns'):
+            o.box('trim', x1 - 0.24, -hw, first - 0.55, x1 - 0.06, hw, first - 0.35, c=None, tint=tint['trim'])
         rise = 0.45
         length = math.hypot(p + 0.35, rise)
-        if low_roof(o, spec, 'f', -hw - 0.2, hw + 0.2, p + 0.3, p + 0.3, first - 0.36) is None:
+        if spec.get('columns'):
+            pass
+        elif low_roof(o, spec, 'f', -hw - 0.2, hw + 0.2, p + 0.3, p + 0.3, first - 0.36) is None:
             o.box(cover_of(spec), 0, 0, 0, length, plan.w + 0.5, 0.06, about=(hd + (p + 0.35) / 2, 0, first - 0.3 + rise / 2 + 0.05), pitch=-math.degrees(math.atan2(rise, p + 0.35)))
         if ph >= 0.4 and main:
             for y0, y1 in ((-hw + 0.15, main['y'] - 0.8), (main['y'] + 0.8, hw - 0.15)):
@@ -1107,13 +1141,19 @@ GLYPHS = {
 }
 
 
+def letters(text):
+    """Signs are in capitals; only the c of 15c stays small."""
+    return ''.join(ch if ch == 'c' and i and text[i - 1].isdigit() else ch.upper() for i, ch in enumerate(text))
+
+
 def text_width(text, size):
     """Letters are two thirds as wide as they are high, with a quarter of that between them."""
-    return sum({' ': 0.42, 'I': 0.34, "'": 0.22, '.': 0.24}.get(ch, 0.667) + 0.17 for ch in text) * size - 0.17 * size
+    return sum({' ': 0.42, 'I': 0.34, "'": 0.22, '.': 0.24}.get(ch, 0.667) + 0.17 for ch in letters(text)) * size - 0.17 * size
 
 
 def write(o, text, x, y, z, yaw, size, mat, deep=0.004, bold=0.17, tint=None, g=None):
     """Lettering on a wall: x, y, z = middle of the text on the wall's face, yaw = the way the wall looks."""
+    text = letters(text)
     a = math.radians(yaw)
     pen = -text_width(text, size) / 2
     unit = size / 6.0
@@ -1159,7 +1199,14 @@ def sign(o, tint):
                     write(o, ch, hd + 0.6, y + side * 1.15, z0 + (n - i - 0.3) * s * 1.15, yaw, s, 'neon_red', deep=0.02, bold=0.06, g='neon')
         return
     if kind == 'carved':
-        write(o, text, hd + 0.002 + (1.0 if spec.get('columns') and not p else p), 0, (first if not spec.get('columns') else min(plan.top, 2 * first if spec.get('grand') else first)) + (0.3 if spec.get('columns') else -0.4), 0.0, min(0.42, size), 'stone_dark', deep=0.018, bold=0.13)
+        x = hd + (1.0 if spec.get('columns') and not p else p)
+        z = (min(plan.top, 2 * first if spec.get('grand') else first) if spec.get('columns') else first) + (0.3 if spec.get('columns') else -0.36)
+        size = min(0.4, size)
+        if spec.get('wall') != 'stone' and not spec.get('columns'):
+            # A stone tablet set into the wall.
+            o.box('stone', x - 0.02, -text_width(text, size) / 2 - 0.25, z - size, x + 0.045, text_width(text, size) / 2 + 0.25, z + size, c=None)
+            x += 0.045
+        write(o, text, x + 0.002, 0, z, 0.0, size, 'stone_dark', deep=0.018, bold=0.13)
         return
     if kind == 'painted':
         top = plan.top
@@ -1214,7 +1261,15 @@ def furniture(o):
         # Things on hooks and tables have no collision; the rest does.
     for l in b.lights:
         if l.get('f'):
-            thing(o, l['f'], l['x'], l['y'], l['z'], 0.0, (0.3, 0.3, 0.25, 0), 'interior', 'glow', small=True, hang=True)
+            # Hanging lamps have their origin where they are screwed to the ceiling. The light sits at the bottom of the model.
+            n = len(o.rows)
+            thing(o, l['f'], l['x'], l['y'], l['top'], 0.0, (0.3, 0.3, 0.25, 0), 'interior', 'glow', small=True, hang=True)
+            for r in o.rows[n:]:
+                if r['m'] == 'box':
+                    r['z'] = l['z'] + 0.12
+                    o.box('iron', l['x'] - 0.006, l['y'] - 0.006, l['z'] + 0.24, l['x'] + 0.006, l['y'] + 0.006, l['top'], c=None, layer='interior')
+                else:
+                    l['z'] = l['top'] - (cat.rows[r['m'][4:]].get('size') or [0, 0, 0.6])[2] * r['s'][2] - 0.04
 
 
 HUNG = re.compile(r'picture|mirror_wall|clock_wall|calendar|map_wall|poster|wanted|telephone_wall|shelf_wall|key_rack|tool_board|tack_wall|cue_rack|newspapers|departures')
@@ -1371,7 +1426,12 @@ def assemble(b, cat):
             return o.rows, []
     tint, swap, thick, _ = shell(o)
     if b.enter:
+        n = len(o.rows)
         inside(o, thick)
+        for r in o.rows[n:]:
+            # What nobody can bump into is only needed close by.
+            if r['c'] is None:
+                r['layer'] = 'interior'
         for level in [f for f in b.plan.floors if f.rooms and f.rooms[0].kind == 'solid']:
             o.box('concrete', -b.plan.d / 2 + 0.3, -b.plan.w / 2 + 0.3, level.z - 0.25, b.plan.d / 2 - 0.3, b.plan.w / 2 - 0.3, level.z)
         furniture(o)

@@ -83,6 +83,10 @@ void UBCLifeSubsystem::StartUp()
 		Resident->Data = Entry.Get();
 		People.Add(Resident);
 		ById.Add(Entry->Id, Resident);
+		for (const FName Alias : Entry->Aliases)
+		{
+			ById.FindOrAdd(Alias, Resident);
+		}
 	}
 	Scenes = MakeShared<FBCLifeScenes>(*this);
 
@@ -92,7 +96,6 @@ void UBCLifeSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Vehicle"), &UBCLifeSubsystem::OnVehicle);
 	Listen(TEXT("BC.Event.Law"), &UBCLifeSubsystem::OnLaw);
 	Listen(TEXT("BC.Event.Robbery"), &UBCLifeSubsystem::OnRobbery);
-	Listen(TEXT("BC.Event.Economy"), &UBCLifeSubsystem::OnEconomy);
 	Listen(TEXT("BC.Event.Mission"), &UBCLifeSubsystem::OnMission);
 	Listen(TEXT("BC.Event.Interaction.Used"), &UBCLifeSubsystem::OnPrompt);
 	UE_LOG(LogBCLife, Log, TEXT("%d residents begin their day."), People.Num());

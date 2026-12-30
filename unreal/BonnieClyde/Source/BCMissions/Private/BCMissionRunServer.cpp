@@ -18,7 +18,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
-#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 
@@ -292,14 +292,13 @@ void ABCMissionRun::OpenStage(int32 Index)
 			BCMissionWorld::SetHeat(Player, Stage.Heat <= 0.f ? 0.f : FMath::Max(Stage.Heat, BCMissionWorld::HeatOf(Player)));
 		}
 	}
-	if (Stage.Type != EBCStageType::Cutscene && Stage.Type != EBCStageType::Dialogue)
-	{
-		// Things done by hand have their lines afterwards: TickAfterUse.
-		QueueLines(Stage.Say);
-	}
-	else
+	if (Stage.Type == EBCStageType::Cutscene || Stage.Type == EBCStageType::Dialogue)
 	{
 		StopSpeech();
+	}
+	else if (!Stage.SpeaksAfterwards())
+	{
+		QueueLines(Stage.Say);
 	}
 	if (Stage.TimeLimit > 0.f && Stage.Type != EBCStageType::Choice)
 	{
@@ -719,11 +718,18 @@ void ABCMissionRun::Pass()
 
 	FBCEffectsDef All = Pending;
 	All.Append(Def->Rewards);
-	// Things picked up on the way that are of use afterwards.
+	// Things picked up on the way that are of use afterwards. A ledger or a wedding ring belongs to the story, not in the pockets.
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
 	for (const FBCMissionSlot& Slot : Slots)
 	{
 		if (Slot.Def && Slot.Def->Type == EBCSpawnType::Pickup && Slot.State == FBCMissionSlot::EState::Gone && !Slot.Def->bQuest)
 		{
+			FBCItemInfo Info;
+			if (!Economy || !Economy->GetItemInfo(Slot.Def->What, Info) || Info.Kind == EBCItemKind::Story || BCMissionWorld::IsWeapon(Slot.Def->What))
+			{
+				// Weapons were handed over when they were picked up.
+				continue;
+			}
 			if (int32* Have = Carried.Find(Slot.Def->What))
 			{
 				if (*Have > 0)
@@ -913,6 +919,15 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 		Saved.Transform = FTransform(FRotator(0.0, Person->GetActorRotation().Yaw, 0.0), Person->GetActorLocation());
 		Saved.VehicleKey = KeyOfCar(Person);
 		Saved.Seat = SeatIn(Person);
+		if (Saved.VehicleKey.IsNone())
+		{
+			// A car of their own comes back as well.
+			if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+			{
+				Saved.OwnCar = BCMissionWorld::VehicleOf(Person);
+				Car->WriteRecord(Saved.OwnRecord);
+			}
+		}
 		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 		{
 			Combatant->GetLoadout(Saved.Loadout);
@@ -964,6 +979,55 @@ void ABCMissionRun::Restore()
 	}
 
 	SeatWishes.Reset();
+	// Everybody out first, then the cars back to where they stood.
+	TArray<APawn*> People;
+	GetPeople(People, false);
+	for (APawn* Person : People)
+	{
+		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+		{
+			Car->TryExit(Person, true);
+		}
+	}
+	// By number plate: driver and passengers each remember the same car.
+	TMap<FString, TWeakObjectPtr<AActor>> Replaced;
+	for (FBCMissionCheckpoint::FPerson& Saved : Checkpoint.People)
+	{
+		AActor* Old = Saved.OwnCar.Get();
+		UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+		if (Saved.OwnRecord.Model.IsNone() || !Vehicles)
+		{
+			continue;
+		}
+		if (const TWeakObjectPtr<AActor>* Same = Replaced.Find(Saved.OwnRecord.Plate))
+		{
+			Saved.OwnCar = *Same;
+			continue;
+		}
+		if (const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Old))
+		{
+			bool bTaken = false;
+			for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				bTaken |= Car->GetOccupant(Seat) != nullptr;
+			}
+			if (bTaken)
+			{
+				// Somebody outside the mission drives it now.
+				Saved.OwnCar.Reset();
+				continue;
+			}
+		}
+		FBCVehicleRecord Record = Saved.OwnRecord;
+		Record.Transform = FTransform(Record.Transform.GetRotation(), Record.Transform.GetLocation() + FVector(0.0, 0.0, 25.0));
+		if (Old)
+		{
+			Old->Destroy();
+		}
+		AActor* New = Vehicles->RestoreVehicle(Record);
+		Replaced.Add(Saved.OwnRecord.Plate, New);
+		Saved.OwnCar = New;
+	}
 	for (int32 Index = 0; Index < Members.Num(); ++Index)
 	{
 		const ABCPlayerState* Member = Cast<ABCPlayerState>(Members[Index]);
@@ -988,10 +1052,6 @@ void ABCMissionRun::Restore()
 				Combatant->SetLoadout(Mine->Loadout, Mine->Equipped);
 			}
 		}
-		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
-		{
-			Car->TryExit(Person, true);
-		}
 		if (Place)
 		{
 			FVector Where = Place->Transform.GetLocation();
@@ -1008,10 +1068,11 @@ void ABCMissionRun::Restore()
 				Person->TeleportTo(Where, Place->Transform.Rotator());
 			}
 		}
-		if (Mine && !Mine->VehicleKey.IsNone())
+		if (Mine && (!Mine->VehicleKey.IsNone() || Mine->OwnCar.IsValid()))
 		{
 			FSeatWish& Wish = SeatWishes.AddDefaulted_GetRef();
 			Wish.Person = Person;
+			Wish.Car = Mine->OwnCar;
 			Wish.CarKey = Mine->VehicleKey;
 			Wish.Seat = FMath::Max(0, Mine->Seat);
 		}
@@ -1046,7 +1107,7 @@ void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Opt
 	{
 		return;
 	}
-	FBCMissionVote* Mine = Ballot.Votes.FindByPredicate([Player](const FBCMissionVote& Vote) { return Vote.Player == Player; });
+	FBCMissionVote* Mine = Ballot.Votes.FindByPredicate([Player](const FBCMissionVote& Vote) { return Vote.Player.Get() == Player; });
 	if (!Mine)
 	{
 		Mine = &Ballot.Votes.AddDefaulted_GetRef();
@@ -1112,7 +1173,7 @@ void ABCMissionRun::VoteSkip(APlayerState* Player, int32 ForSerial)
 		SkipVotes.Add(Player);
 		Dirty();
 	}
-	else if (Phase == EBCRunPhase::Passed && IsMember(Player) && Player == Leader)
+	else if (Phase == EBCRunPhase::Passed && IsMember(Player) && Player == Leader.Get())
 	{
 		// "Continue" on the result page.
 		PhaseSince = -1000.0;
@@ -1204,6 +1265,14 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 			Combatant->SetDamageTakenScale(1.f);
 		}
 		Locked.Remove(Person);
+	}
+	if (Unseen.Contains(TWeakObjectPtr<APlayerState>(Player)))
+	{
+		Unseen.Remove(TWeakObjectPtr<APlayerState>(Player));
+		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
+		{
+			Law->SetSuppressed(LockSource, false, Player);
+		}
 	}
 	Members.RemoveAt(Index);
 	Scene.Viewers.Remove(Player);
@@ -1525,12 +1594,18 @@ void ABCMissionRun::LockViewers(bool bOn)
 	IBCLawInterface* Law = IBCLawInterface::Get(this);
 	if (bOn)
 	{
-		for (const APlayerState* Player : Scene.Viewers)
+		for (APlayerState* Player : Scene.Viewers)
 		{
 			APawn* Person = BCMissionWorld::PersonOf(Player);
 			if (!Person)
 			{
 				continue;
+			}
+			// For these players only: whoever plays on outside the scene is still wanted.
+			if (Law && !Unseen.Contains(TWeakObjectPtr<APlayerState>(Player)))
+			{
+				Law->SetSuppressed(LockSource, true, Player);
+				Unseen.Add(TWeakObjectPtr<APlayerState>(Player));
 			}
 			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
 			{
@@ -1541,13 +1616,6 @@ void ABCMissionRun::LockViewers(bool bOn)
 				Combatant->SetDamageTakenScale(0.f);
 			}
 			Locked.AddUnique(Person);
-		}
-		// The law sleeps only when nobody in the whole game is left playing outside the scene.
-		const AGameStateBase* State = GetWorld()->GetGameState();
-		if (Law && State && !bLawAsleep && Scene.Viewers.Num() >= State->PlayerArray.Num())
-		{
-			bLawAsleep = true;
-			Law->SetSuppressed(LockSource, true);
 		}
 		return;
 	}
@@ -1566,11 +1634,14 @@ void ABCMissionRun::LockViewers(bool bOn)
 		}
 	}
 	Locked.Reset();
-	if (Law && bLawAsleep)
+	for (const TWeakObjectPtr<APlayerState>& Player : Unseen)
 	{
-		bLawAsleep = false;
-		Law->SetSuppressed(LockSource, false);
+		if (Law && Player.IsValid())
+		{
+			Law->SetSuppressed(LockSource, false, Player.Get());
+		}
 	}
+	Unseen.Reset();
 }
 
 // ---------------------------------------------------------------- speech

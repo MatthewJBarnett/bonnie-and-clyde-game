@@ -66,7 +66,6 @@ private:
 	const FBCBuildingTable& Table() const;
 	TArray<ABCBuildingDoor*> LoadedDoors(FName BuildingId) const;
 	void Look();
-	void ShareSpots();
 	float GetHour() const;
 	void ApplyTo(ABCBuildingPart& Part, float Hour, bool bForce) const;
 	/** Without MegaLights only the nearest lamps cast shadows. */
@@ -82,5 +81,4 @@ private:
 	TMap<FName, bool> KeptLocks;
 	TMap<FName, TWeakObjectPtr<AActor>> Reserved;
 	FTimerHandle LookTimer;
-	bool bSpotsShared = false;
 };

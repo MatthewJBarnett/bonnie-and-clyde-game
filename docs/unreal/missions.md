@@ -1,0 +1,70 @@
+# BCMissions: missions, encounters, scenes, collectibles
+Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibles.json`) passes `python3 Content/Python/bc/missions.py`: every field is understood, every path ends. The C++ was read by clang against hand-made stand-ins for the engine; that finds typing mistakes, not wrong ideas about Unreal.
+
+## Who does what
+| File | Job |
+|---|---|
+| `BCMissionDef` | The content format as plain data, the same on every machine. Parser that reports unknown fields, `Check` that walks all branches |
+| `BCMissionsComponent` | On the game state: offers, givers, next chapter, flags, fame, sympathy, rewards, clean-up, saving. `BCMissionsView.cpp` is what this machine shows |
+| `BCMissionRun` | One mission or encounter being played. An always relevant actor. `...Server` course, votes, checkpoints, speech; `...Actors` people, cars, things; `...Stages` the tasks |
+| `BCMissionPlayerComponent` | On each player controller: requests to the server |
+| `BCMissionProp` | Scenery, things to take, prompts at a place |
+| `BCMissionCinema` | Local: camera, lenses, focus, grades |
+| `BCEncounterDirector` | When and where encounters begin, per group of players |
+| `BCMissionTester` | Plays everything by itself |
+
+## For other modules (`IBCMissionsInterface`)
+`GetMissionView`, `IsMissionDone`, `StartMission`, `SetFlag`, `AddFame`, `AddSympathy`, `IsMissionActor`, `SetEncountersBlocked`. The interface asks the component as an `IBCUIProvider`; the save system as an `IBCSaveable` called `missions`. Events: `Config/Tags/missions.ini`.
+
+## Playing together
+- Who starts a story mission takes everybody along; a side mission takes friends within 60 m. The others get an invitation. Somebody new in the game joins the story, or work beside them, at once. Two missions can run; only the first may turn the clock and the weather.
+- Any member can meet a goal. `switch` and `setup.character` change the body only when one person plays alone; together the player with that character sees "This part is yours". Characters nobody plays stand in for scenes.
+- A person in the data who is played by a member is that player: no copy is made. If they leave, the computer takes over.
+- Choices: everybody votes. The rest has 15 s after the first vote, 45 s at most. Ties go to whoever began the mission. Scenes and lines are skipped when more than half of the viewers want it.
+- Everybody down, or alone and taken away: failed. Vote to try again from the checkpoint or give up.
+- Hostile groups and waves grow by 22% per member above the first. Each member gets the reward x (1 + 0.6 (n - 1)) / n.
+- Money, flags, opinions and things are booked when the mission is passed, so trying again pays nothing twice. In encounters each choice stands also when the crew walks away.
+- Whoever loses the connection is in again when they return with the same character. An empty run waits 75 s.
+
+## Server and network
+The server decides everything; members' requests are checked for membership, distance, state and number of the question, and limited to 12 a second. No multicasts: phase, stage, members, markers, prompts, counters, timer, line, question, scene and result are replicated properties, so a late joiner has all of it. Lines carry their start time: one that is nearly over is not repeated.
+Estimate per player: about 1.5 KB when a run begins, then below 150 bytes a second; a scene costs about 60 bytes per shot once. People and cars are replicated by their own modules.
+Members in a scene cannot move or be hurt, and the law does not see them. Somebody further than 180 m keeps playing and only hears it.
+Nothing is made until a player is within 230 m and there is ground under it. Heights come from the map data, so goals far away are right too. Leftovers go when nobody is within 90 m and nobody looks; a car a player drives stays theirs.
+
+## Scenes
+The shot data gives place, offset, travel and vertical angle. The camera is 24.89 x 14 mm film behind the nearest of twelve primes. Faces are filmed through a lens 1.6 times longer from further back, unless a wall is in the way. Aperture f/2 close to f/8 far, f/2.8 at most at night; focus on the eyes, pulled slowly. Hand-held movement grows in chases. A shot lasts as long as its lines. `grade`: sepia, newsreel, noir.
+
+## Added to the content format
+- `at` may carry `snap:'road'`, `side`, `layer`, `level`, `indoor`, `dy`. Without `loc`, `x` or `spawn` it is the anchor of an encounter plus `dx, dz`. A point inside a building, but not marked as inside, is moved out through the nearest wall.
+- `say` of interact, hold_up, photograph, buy and plant is spoken when it is done.
+- `chase.distance` below 60: get this close. From 60: they may not get further away.
+- `follow.min` below 5: a guide, who waits. Otherwise a tail that may notice you.
+- A minigame lost twice lets the story go on and sets `<mission>_lost_<game>`.
+- An `optional` stage can be skipped by vote and never fails by time.
+- Finishing a set of collectibles pays 6 dollars per piece to everybody and sets `set_<name>`.
+
+## Tuning
+Project Settings, BC Missions (`UBCMissionSettings`): all numbers above, encounter waits (5 to 11 minutes), stealth, line length. Pace of runaways, races and tails: `BCMissionRunStages.cpp`.
+
+## Tests
+1. `python3 unreal/BonnieClyde/Content/Python/bc/missions.py`, anywhere.
+2. Automation `BC.Missions.Data`: one test per mission, no world needed.
+3. Everything, headless, with every answer of every choice; exit code 1 on a problem, report in `Saved/MissionTest.json` (`missing` counts people who did not appear):
+   `UnrealEditor-Cmd BonnieClyde.uproject /Game/Generated/Missions/L_MissionTest -game -nullrhi -nosound -unattended -BCMissionTest`, shorter with `-BCMissionFilter=st_01`. It finishes stages by command: it proves that data, spawns, branches and rewards work, not that a task can be done by hand.
+4. By hand: `BC.Mission.List`, `BC.Mission.Start <id>`, `BC.Mission.Next <answer>`.
+5. With 2 and 6 clients, `BC.Net 50 2` on both ends: vote with different answers; skip a scene with 3 of 6; join during a scene, a vote and a race; pull the plug on a member and return; everybody down, then retry; the leader leaves; drive the car of a finished mission away; save, load, continue at the checkpoint.
+
+## Check when compiling
+- `UCineCameraComponent::SetFilmback`, `SetLensSettings`, `SetFocusSettings`, `SetCurrentAperture`; `APlayerCameraManager::SetGameCameraCutThisFrame`.
+- `EAutomationTestFlags` in `IMPLEMENT_COMPLEX_AUTOMATION_TEST` (an enum class in newer versions).
+- Key type of `FJsonObject::Values`: read as `FString(*Pair.Key)`.
+- `FStreamableManager::RequestAsyncLoad` with a delegate that carries a soft pointer.
+- `IBCPlayerInterface::RequestCast` and `RequestSwitchCharacter` are called on the server and rely on server functions running at once there.
+- `missions.py`: Geometry Script names in Python (`GeometryScript_Primitives`, `GeometryScript_NewAssetUtils`, `GeometryScript_AssetUtils`, `material_id`).
+
+## Needs from others
+- BCAI: looks for `clyde bonnie buck blanche wd_jones raymond henry_methvin hamer`; `CommandMove` must reach places on roofs, in cellars and tunnels, or give up.
+- BCCharacter: clips `talk use pickup hands_up sit sleep dance cower crawl run die_back`.
+- BCEconomy: `priceFactor` of a place has no owner yet; missions store it nowhere.
+- Art: a booth, sandbags, haystack, organ and lion cage worthy of close-ups. The script makes plain ones.

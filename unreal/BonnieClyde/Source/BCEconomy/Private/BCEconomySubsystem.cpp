@@ -214,6 +214,11 @@ bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 	{
 		return false;
 	}
+	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
+	if (Trade && (Trade->ClosedDays & (1 << GetWeekday())))
+	{
+		return false;
+	}
 	if (Place.Use == TEXT("bank") && Game->Day >= 370 && Game->Day <= 377)
 	{
 		return false; // 6 to 13 March 1933: every bank in the country was shut
@@ -221,6 +226,82 @@ bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 	FBCPlaceState Now;
 	return !(Life && !Place.LocationId.IsNone() && Life->GetPlaceState(Place.LocationId, Now) && (Now.bShut || Now.bBurnt));
+}
+
+int32 UBCEconomySubsystem::GetToday() const
+{
+	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	return Game ? Game->Day : 0;
+}
+
+bool UBCEconomySubsystem::IsHideoutFree(const FBCHideout& House) const
+{
+	const IBCMissionsInterface* Missions = House.Mission.IsNone() ? nullptr : IBCMissionsInterface::Get(this);
+	return Missions && Missions->IsMissionDone(House.Mission);
+}
+
+void UBCEconomySubsystem::CollectRent()
+{
+	UBCEconomyStateComponent* State = GetState();
+	const TArray<FBCSafehouse> Houses = State->GetSafehouses();
+	for (const FBCSafehouse& House : Houses)
+	{
+		FBCStash* Stash = Stashes.Find(House.Place);
+		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&House](const FBCHideout& H) { return H.Place == House.Place; });
+		if (!Stash || Stash->PaidUntil <= 0 || !Offer || Stash->PaidUntil > GetToday())
+		{
+			continue;
+		}
+		// From under the boards first, then from whoever has the most.
+		bool bPaid = Stash->Cents >= Offer->Rent;
+		if (bPaid)
+		{
+			Stash->Cents -= Offer->Rent;
+		}
+		else
+		{
+			ABCPlayerState* Richest = nullptr;
+			for (APlayerState* Entry : GetWorld()->GetGameState()->PlayerArray)
+			{
+				ABCPlayerState* Player = Cast<ABCPlayerState>(Entry);
+				Richest = Player && (!Richest || Player->Money > Richest->Money) ? Player : Richest;
+			}
+			bPaid = Richest && Richest->AddMoney(-Offer->Rent);
+			if (bPaid)
+			{
+				if (UBCWalletComponent* Wallet = WalletOf(Richest))
+				{
+					Wallet->SendReceipt(TEXT("rent"), true, FString::Printf(TEXT("A week's rent, %s"), *BCEconomyTables::Money(Offer->Rent)), -Offer->Rent);
+				}
+			}
+		}
+		if (bPaid)
+		{
+			Stash->PaidUntil = GetToday() + 7;
+			continue;
+		}
+		// The landlord changes the lock. What lies under the boards stays there and is found again by whoever rents the place next: the crew.
+		Stash->PaidUntil = 0;
+		State->RemoveSafehouse(House.Place);
+		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+		{
+			if (UBCWalletComponent* Wallet = WalletOf(Player))
+			{
+				Wallet->SendReceipt(TEXT("rent"), false, TEXT("The rent was not paid. We have lost a hideout, not what is under its floor"), 0);
+			}
+		}
+	}
+}
+
+int32 UBCEconomySubsystem::GetWeekday() const
+{
+	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+	return Game ? (2 + Game->Day) % 7 : 0; // 1 March 1932 was a Tuesday
+}
+
+bool UBCEconomySubsystem::IsPayday(const FBCTakeProfile& Profile) const
+{
+	return Profile.Payday >= 0 && Profile.Payday == GetWeekday();
 }
 
 float UBCEconomySubsystem::GetPriceFactor(const FBCPlace& Place, const APawn* By) const
@@ -262,9 +343,9 @@ void UBCEconomySubsystem::Tick(float DeltaTime)
 void UBCEconomySubsystem::ServerPlayers()
 {
 	UBCEconomyStateComponent* State = GetState();
-	if (State->GetSafehouses().IsEmpty())
+	if (State->GetSafehouses().IsEmpty() && !IBCMissionsInterface::Get(this))
 	{
-		State->GiveSafehouse(TEXT("barrow_station")); // home is free
+		State->GiveSafehouse(TEXT("barrow_station")); // home is free; with the story in the game, the story gives it
 	}
 	const auto Players = GetWorld()->GetGameState()->PlayerArray; // a copy: components are added on the way
 	for (APlayerState* Entry : Players)
@@ -363,8 +444,8 @@ void UBCEconomySubsystem::ServerStaff()
 		Things->GetPlacesNear(Person->GetActorLocation(), 3500.f, Near);
 		for (const FBCPlace* Place : Near)
 		{
-			const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(*Place);
-			if (Budget <= 0 || !Place->bEnter || (!Profile && !BCEconomyTables::FindTrade(*Place)) || ClaimedStaff.Contains(Place->Id) || StaffedUntil.FindRef(Place->Id) > Now || State->FindRobbery(Place->Id) || !IsPlaceOpen(*Place))
+			const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
+			if (Budget <= 0 || !Place->bEnter || (!Profile && !BCEconomyTables::FindTrade(this, *Place)) || ClaimedStaff.Contains(Place->Id) || StaffedUntil.FindRef(Place->Id) > Now || State->FindRobbery(Place->Id) || !IsPlaceOpen(*Place))
 			{
 				continue;
 			}
@@ -394,12 +475,11 @@ void UBCEconomySubsystem::ServerStaff()
 			}
 
 			const FBCPlaceNote* Note = State->FindNote(Place->Id);
-			const FBCBankTraits Traits = BCEconomyTables::GetTraits(Place->Id);
 			const bool bBank = Profile && Profile->bBank;
 			const int32 WantClerks = bBank ? 3 : 1;
-			const int32 WantGuards = Profile ? Profile->Guards + Traits.ExtraGuards + (Note && Note->Level > 1 ? 1 : 0) + (Note && (Note->Facts & BCHeistFact::Wary) ? 1 : 0) : 0;
+			const int32 WantGuards = Profile ? (IsPayday(*Profile) && Profile->PaydayGuards > 0 ? Profile->PaydayGuards : Profile->Guards) + (Note && Note->Level > 1 ? 1 : 0) + (Note && (Note->Facts & BCHeistFact::Wary) ? 1 : 0) : 0;
 			const int32 WantOthers = Profile ? Profile->Customers : 0;
-			const auto Spawn = [&](const FBCMark& Mark, EBCAIRole Role, FName Look, FName Weapon, const TCHAR* Name)
+			const auto Spawn = [&](const FBCMark& Mark, EBCAIRole Role, FName Look, FName Weapon, const FString& Name)
 			{
 				FBCAISpawn New;
 				New.Transform = FTransform(FRotator(0.f, Mark.Yaw, 0.f), Mark.Location + FVector(0.f, 0.f, 92.f));
@@ -414,7 +494,7 @@ void UBCEconomySubsystem::ServerStaff()
 				--Budget;
 			};
 			static const TSet<FName> Working = { TEXT("clerk"), TEXT("teller"), TEXT("bartender"), TEXT("barber"), TEXT("doctor"), TEXT("mechanic"), TEXT("cook"), TEXT("waitress"), TEXT("preacher"), TEXT("vendor") };
-			const FBCTrade* Trade = BCEconomyTables::FindTrade(*Place);
+			const FBCTrade* Trade = BCEconomyTables::FindTrade(this, *Place);
 			for (const FBCMark& Mark : Place->Marks)
 			{
 				if (Budget <= 0)
@@ -424,7 +504,7 @@ void UBCEconomySubsystem::ServerStaff()
 				if (Mark.Kind == TEXT("work") && Working.Contains(Mark.Role) && Clerks < WantClerks)
 				{
 					const bool bManager = bBank && Clerks == WantClerks - 1;
-					Spawn(Mark, EBCAIRole::Clerk, bBank ? FName(TEXT("banker")) : FName(TEXT("man_town")), Profile && Profile->bArmedClerk ? FName(TEXT("shotgun")) : NAME_None, bManager ? TEXT("Bank manager") : bBank ? TEXT("Teller") : Trade ? Trade->Keeper : TEXT("Clerk"));
+					Spawn(Mark, EBCAIRole::Clerk, bBank ? FName(TEXT("banker")) : FName(TEXT("man_town")), Profile && Profile->bArmedClerk ? FName(TEXT("shotgun")) : NAME_None, bManager ? FString(TEXT("Bank manager")) : bBank ? FString(TEXT("Teller")) : Trade ? Trade->Keeper : FString(TEXT("Clerk")));
 					++Clerks;
 				}
 				else if (Mark.Kind == TEXT("guard") && Guards < WantGuards)
@@ -629,6 +709,7 @@ void UBCEconomySubsystem::OnDay(const FBCEvent& Event)
 			It.RemoveCurrent();
 		}
 	}
+	CollectRent();
 }
 
 void UBCEconomySubsystem::OnUnlocked(const FBCEvent& Event)
@@ -704,6 +785,20 @@ bool UBCEconomySubsystem::Give(ABCPlayerState* Player, FName Item, int32 Count)
 		return true;
 	}
 	const FBCItemDef* Def = BCEconomyTables::FindItem(this, Item);
+	if (Def && !Def->Effect.Outfit.IsNone())
+	{
+		Wallet->AddOutfit(Def->Effect.Outfit);
+		return true;
+	}
+	if (Def && !Def->Effect.Ammo.IsNone())
+	{
+		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (Combatant)
+		{
+			Combatant->GiveAmmo(Def->Effect.Ammo, Def->Effect.Rounds * Count);
+		}
+		return Combatant != nullptr;
+	}
 	// Story items always fit: a mission must not fail over a full pocket.
 	if (Def && Def->Kind != EBCItemKind::Story && Wallet->GetPocketWeight() + Def->Weight * Count > GetPocketLimit(Person))
 	{
@@ -749,7 +844,29 @@ bool UBCEconomySubsystem::TakeFrom(ABCPlayerState* Player, FName Item, int32 Cou
 		Combatant->SetLoadout(Loadout, bGone && Equipped == Item ? FName(TEXT("fists")) : Equipped);
 		return true;
 	}
-	return Wallet->RemoveItem(Item, Count);
+	if (UBCEconomySubsystem::Count(Player, Item) < Count)
+	{
+		return false;
+	}
+	// The exact thing first, then what counts as it: a tin of coffee is coffee.
+	const int32 Exact = FMath::Min(Count, Wallet->CountItem(Item));
+	int32 Left = Count - Exact;
+	if (Exact > 0)
+	{
+		Wallet->RemoveItem(Item, Exact);
+	}
+	const TArray<FBCItemStack> Pocket = Wallet->GetItems();
+	for (const FBCItemStack& Stack : Pocket)
+	{
+		const FBCItemDef* Other = BCEconomyTables::FindItem(this, Stack.Item);
+		if (Left > 0 && Other && Other->As == Item)
+		{
+			const int32 Part = FMath::Min(Left, Stack.Count);
+			Wallet->RemoveItem(Stack.Item, Part);
+			Left -= Part;
+		}
+	}
+	return true;
 }
 
 int32 UBCEconomySubsystem::Count(const ABCPlayerState* Player, FName Item) const
@@ -767,7 +884,22 @@ int32 UBCEconomySubsystem::Count(const ABCPlayerState* Player, FName Item) const
 		return 0;
 	}
 	const UBCWalletComponent* Wallet = WalletOf(Player);
-	return Wallet ? Wallet->CountItem(Item) : 0;
+	if (!Wallet)
+	{
+		return 0;
+	}
+	const FBCItemDef* Def = BCEconomyTables::FindItem(this, Item);
+	if (Def && !Def->Effect.Outfit.IsNone())
+	{
+		return Wallet->GetOutfits().Contains(Def->Effect.Outfit) ? 1 : 0;
+	}
+	int32 Total = 0;
+	for (const FBCItemStack& Stack : Wallet->GetItems())
+	{
+		const FBCItemDef* Other = Stack.Item == Item ? nullptr : BCEconomyTables::FindItem(this, Stack.Item);
+		Total += Stack.Item == Item || (Other && Other->As == Item) ? Stack.Count : 0;
+	}
+	return Total;
 }
 
 APawn* UBCEconomySubsystem::FindCar(const FVector& Near, float Radius, const APawn* By) const
@@ -835,7 +967,7 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 	}
 	if (Effect.bMask)
 	{
-		Character->SetMask(NAME_None, !Character->IsMasked());
+		Character->SetMask(Item, !Character->IsMasked());
 		return true;
 	}
 	if (Effect.Fuel > 0.f || Effect.bTyres || Effect.bPlates)
@@ -1075,7 +1207,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const UBCEconomyStateComponent* State = GetState();
 	const UBCInteractionServiceBase* Things = GetThings();
 	const bool bRobbed = State->FindRobbery(Place.Id) != nullptr;
-	const FBCTrade* Trade = BCEconomyTables::FindTrade(Place);
+	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
 	if (Trade && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
 		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what there is"), 0.f, -8);
@@ -1097,7 +1229,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	{
 		const UBCWalletComponent* Wallet = WalletOf(By);
 		// Only the server knows who paid; the owner's copy says so through the receipt. Offer it in houses that let rooms.
-		if (Trade && Trade->Services.Contains(FName(TEXT("room"))))
+		if (Trade && Trade->Offers(TEXT("room")))
 		{
 			FBCInteractOption& Bed = Add(Out, TEXT("eco_sleep"), TEXT("Sleep"), 1.f, -4);
 			if (IsServer() && Wallet && (Wallet->RoomPlace != Place.Id || Wallet->RoomUntil < GetGameHours()))
@@ -1116,7 +1248,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	}
 	else if ((Mark.Kind == TEXT("stash") || Mark.Kind == TEXT("loot")) && !(Things->GetMarkBits(Mark.Id) & Emptied))
 	{
-		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(Place);
+		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, Place);
 		if (!(Profile && Profile->bBank && Mark.RoomKind == TEXT("vault")))
 		{
 			FBCInteractOption& Look = Add(Out, TEXT("eco_search"), Mark.Kind == TEXT("loot") ? TEXT("Help yourself") : TEXT("Look inside"), 1.6f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 8);
@@ -1132,11 +1264,11 @@ void UBCEconomySubsystem::AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace
 	const UBCInteractionServiceBase* Things = GetThings();
 	if (Door.bMain && !IsHideout(Place.Id))
 	{
-		const FBCHideout* Offer = BCEconomyTables::GetHideouts().FindByPredicate([&Place](const FBCHideout& House) { return House.Place == Place.Id; });
-		if (Offer && Offer->Price > 0)
+		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&Place](const FBCHideout& House) { return House.Place == Place.Id; });
+		if (Offer && (Offer->Price > 0 || IsHideoutFree(*Offer)))
 		{
-			const int32 Price = FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices")));
-			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), FString::Printf(TEXT("Take the place for %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
+			const int32 Price = IsHideoutFree(*Offer) ? 0 : FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices")));
+			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), Price == 0 ? FString(TEXT("Move in")) : Offer->Rent > 0 ? FString::Printf(TEXT("Rent it: %s now, %s a week"), *BCEconomyTables::Money(Price), *BCEconomyTables::Money(Offer->Rent)) : FString::Printf(TEXT("Take the place for %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
 			const ABCPlayerState* Player = PlayerOf(By);
 			if (!Player || Player->Money < Price)
 			{
@@ -1237,7 +1369,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 	{
 		const UBCInteractionServiceBase* Things = GetThings();
 		const FBCPlace* Place = Person->GetAIRole() == EBCAIRole::Clerk ? Things->FindPlaceAt(Actor->GetActorLocation(), 0.f) : nullptr;
-		const FBCTrade* Trade = Place && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(*Place) : nullptr;
+		const FBCTrade* Trade = Place && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{
 			Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what there is"), 0.f, -8).Range = 260.f;
@@ -1363,32 +1495,22 @@ void UBCEconomySubsystem::SearchMark(const FBCMark& Mark, const FBCPlace& Place,
 	{
 		Cents = FMath::RoundToInt32(FMath::Square(Random.FRand()) * (Place.District == TEXT("swiss_avenue") ? 2400.f : Place.Town == TEXT("west_dallas") ? 180.f : 650.f)) + 5;
 	}
+	const FName Table = !Mark.Item.IsNone() ? Mark.Item : Mark.Role == TEXT("mail") ? FName(TEXT("mail")) : FName(TEXT("shelf"));
+	TArray<FBCItemStack> Items;
+	BCEconomyTables::RollLoot(this, Table, 0, Random, Items, &Cents);
+	if (Items.IsEmpty() && !Wallet.FindTool(TEXT("light")).IsNone() && Random.FRand() < 0.4f)
+	{
+		BCEconomyTables::RollLoot(this, Table, 0, Random, Items, &Cents); // a lamp finds what a hand misses
+	}
 	if (Cents > 0)
 	{
 		Player->AddMoney(Cents);
 		Found.Add(BCEconomyTables::Money(Cents));
 	}
-	if (Mark.Item == TEXT("rifles") || Mark.Item == TEXT("ammo"))
-	{
-		static const FName Racks[] = { TEXT("rifle"), TEXT("shotgun"), TEXT("bar"), TEXT("thompson"), TEXT("colt45") };
-		const FName Gun = Racks[Random.RandHelper(Place.Use == TEXT("armory") ? 5 : 2)];
-		IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(By);
-		if (Combatant && Mark.Item == TEXT("ammo"))
-		{
-			Combatant->GiveAmmo(Combatant->GetEquipped(), 40);
-			Found.Add(TEXT("ammunition"));
-		}
-		else if (Combatant && Give(Player, Gun, 30))
-		{
-			Found.Add(BCEconomyTables::GetName(this, Gun));
-		}
-	}
-	const FName Table = !Mark.Item.IsNone() ? Mark.Item : Mark.Role == TEXT("mail") ? FName(TEXT("mail")) : FName(TEXT("shelf"));
-	TArray<FBCItemStack> Items;
-	BCEconomyTables::RollLoot(Table, Random.FRand() < 0.62f ? 1 + (Wallet.FindTool(TEXT("light")).IsNone() ? 0 : Random.RandHelper(2)) : 0, Random, Items);
 	for (const FBCItemStack& Stack : Items)
 	{
-		if (Give(Player, Stack.Item, Stack.Count))
+		const int32 Pieces = BCEconomyTables::FindGun(Stack.Item) && !BCEconomyTables::FindGun(Stack.Item)->bEach ? 20 : Stack.Count;
+		if (Give(Player, Stack.Item, Pieces))
 		{
 			const FString Name = BCEconomyTables::GetName(this, Stack.Item);
 			Found.Add(Stack.Count > 1 ? FString::Printf(TEXT("%s x%d"), *Name, Stack.Count) : Name);
@@ -1471,13 +1593,15 @@ bool UBCEconomySubsystem::RunDoor(const FBCDoorInfo& Door, const FBCPlace& Place
 	UBCInteractionServiceBase* Things = GetThings();
 	if (Action == TEXT("eco_buy_house"))
 	{
-		const FBCHideout* Offer = BCEconomyTables::GetHideouts().FindByPredicate([&Place](const FBCHideout& House) { return House.Place == Place.Id; });
-		const int64 Price = Offer ? FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices"))) : 0;
-		if (!Offer || Price <= 0 || IsHideout(Place.Id) || !Wallet.GetPlayer()->AddMoney(-Price))
+		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&Place](const FBCHideout& House) { return House.Place == Place.Id; });
+		const bool bFree = Offer && IsHideoutFree(*Offer);
+		const int64 Price = Offer && !bFree ? FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices"))) : 0;
+		if (!Offer || (Price <= 0 && !bFree) || IsHideout(Place.Id) || (Price > 0 && !Wallet.GetPlayer()->AddMoney(-Price)))
 		{
 			return false;
 		}
 		GiveSafehouse(Place.Id);
+		Stashes.FindOrAdd(Place.Id).PaidUntil = !bFree && Offer->Rent > 0 ? GetToday() + 7 : 0;
 		Things->SetDoorLocked(Door.Id, false);
 		Wallet.SendReceipt(TEXT("house"), true, FString::Printf(TEXT("%s is ours"), *Place.Name), -Price);
 		return true;
@@ -1669,6 +1793,7 @@ void UBCEconomySubsystem::WriteTo(FJsonObject& Root) const
 		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetStringField(TEXT("id"), Pair.Key.ToString());
 		Entry->SetNumberField(TEXT("cents"), static_cast<double>(Pair.Value.Cents));
+		Entry->SetNumberField(TEXT("paid"), Pair.Value.PaidUntil);
 		Entry->SetArrayField(TEXT("items"), WriteItems(Pair.Value.Items));
 		Entry->SetArrayField(TEXT("guns"), WriteStructs(Pair.Value.Guns));
 		Entry->SetArrayField(TEXT("cars"), WriteStructs(Pair.Value.Cars));
@@ -1733,6 +1858,7 @@ void UBCEconomySubsystem::ReadFrom(const FJsonObject& Root)
 	{
 		FBCStash& Stash = Stashes.FindOrAdd(FName(*TextOf(Entry, TEXT("id"))));
 		Stash.Cents = static_cast<int64>(FMath::Max(0.0, NumberOf(Entry, TEXT("cents"))));
+		Stash.PaidUntil = static_cast<int32>(NumberOf(Entry, TEXT("paid")));
 		ReadItems(Entry, TEXT("items"), Stash.Items);
 		ReadStructs(Entry, TEXT("guns"), Stash.Guns);
 		ReadStructs(Entry, TEXT("cars"), Stash.Cars);

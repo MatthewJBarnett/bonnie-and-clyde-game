@@ -22,6 +22,8 @@ public:
 	void Face(const FVector& A, const FVector& B, const FVector& C, const FVector& D, const FVector& Facing, FName Material, const FLinearColor& Color = FLinearColor::Black, float MetresPerTile = 1.f);
 	/** A bevelled bar from A to B. Width runs sideways, Height along Up. */
 	void Beam(const FVector& A, const FVector& B, float Width, float Height, FName Material, const FVector& Up = FVector::UpVector, const FLinearColor& Color = FLinearColor::Black);
+	/** A square bar along a line of points, with its corners cut to fit: arches, kerbs. */
+	void Sweep(const TArray<FVector>& Points, float Width, float Height, FName Material, const FLinearColor& Color = FLinearColor::Black);
 	void Cylinder(const FVector& A, const FVector& B, float RadiusA, float RadiusB, int32 Sides, FName Material, const FLinearColor& Color = FLinearColor::Black, bool bCaps = true);
 	/** Rows x Columns vertices, already added row by row, joined into a sheet. */
 	void Sheet(int32 First, int32 Rows, int32 Columns, const FVector& Facing, FName Material);

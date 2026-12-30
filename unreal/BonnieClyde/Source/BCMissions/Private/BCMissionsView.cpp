@@ -17,6 +17,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAudioInterface.h"
 
 namespace
 {
@@ -175,7 +176,15 @@ void UBCMissionsComponent::OnRunSpeech(ABCMissionRun* Run)
 	{
 		UI->ShowSubtitle(Speech.Name, Speech.Text, FMath::Min(Left, Speech.Duration), Speech.Actor);
 	}
-	Raise(TEXT("BC.Event.MissionFX.Line"), Speech.Speaker, Left, Speech.Actor, Speech.Actor ? Speech.Actor->GetActorLocation() : FVector::ZeroVector);
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+	{
+		// With the words, so that a recording can be found; it also moves the mouth.
+		Audio->Speak(Speech.Actor, Speech.Text, Speech.Speaker);
+	}
+	else
+	{
+		Raise(TEXT("BC.Event.MissionFX.Line"), Speech.Speaker, Left, Speech.Actor, Speech.Actor ? Speech.Actor->GetActorLocation() : FVector::ZeroVector);
+	}
 }
 
 // ---------------------------------------------------------------- prompts on people and cars

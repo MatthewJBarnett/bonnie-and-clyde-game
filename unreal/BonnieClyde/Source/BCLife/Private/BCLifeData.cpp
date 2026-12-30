@@ -6,6 +6,7 @@
 #include "Dom/JsonValue.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "Misc/DateTime.h"
 
 namespace
 {
@@ -41,6 +42,33 @@ namespace
 				}
 			}
 		}
+	}
+
+	/** "1933-04" or "1933-04-13" as days since 1 March 1932. */
+	int32 ReadDay(const FJsonObject& Json, const TCHAR* Field, int32 Default)
+	{
+		FString Text;
+		if (!Json.TryGetStringField(Field, Text) || Text.Len() < 7)
+		{
+			return Default;
+		}
+		const int32 Year = FCString::Atoi(*Text.Left(4));
+		const int32 Month = FCString::Atoi(*Text.Mid(5, 2));
+		const int32 Day = Text.Len() >= 10 ? FCString::Atoi(*Text.Mid(8, 2)) : 1;
+		if (!FDateTime::Validate(Year, Month, Day, 0, 0, 0, 0))
+		{
+			return Default;
+		}
+		return FMath::Max(0, FMath::FloorToInt32((FDateTime(Year, Month, Day) - FDateTime(1932, 3, 1)).GetTotalDays()));
+	}
+
+	FBCGate ReadGate(const FJsonObject& Json)
+	{
+		FBCGate Gate;
+		Gate.FromDay = ReadDay(Json, TEXT("from"), 0);
+		// On a resident "after" is a table of lives, and this finds no text there.
+		Gate.After = ReadName(Json, TEXT("after"));
+		return Gate;
 	}
 
 	void RaiseTo(float& Value, float Least) { Value = FMath::Max(Value, Least); }
@@ -128,8 +156,16 @@ void FBCLifeData::Load(UBCDataSubsystem& Data)
 		Residents.Add(Resident);
 		ById.Add(Resident->Id, Resident.Get());
 	}
+	ReadNews(Data);
 	for (const TSharedPtr<FBCResidentData>& Resident : Residents)
 	{
+		for (const FName Alias : Resident->Aliases)
+		{
+			if (!ById.Contains(Alias))
+			{
+				ById.Add(Alias, Resident.Get());
+			}
+		}
 		for (const FBCResidentSecret& Secret : Resident->Secrets)
 		{
 			Secrets.Add(&Secret);
@@ -268,6 +304,28 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 			ReadLines(Pair.Value, Out.Lines.Add(FName(*FString(Pair.Key))));
 		}
 	}
+	Out.Arrives.FromDay = ReadDay(Json, TEXT("from"), 0);
+	if (Json.TryGetArrayField(TEXT("aliases"), Array))
+	{
+		for (const TSharedPtr<FJsonValue>& Alias : *Array)
+		{
+			Out.Aliases.Add(FName(*Alias->AsString()));
+		}
+	}
+	if (Json.TryGetArrayField(TEXT("later"), Array))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Array)
+		{
+			const TSharedPtr<FJsonObject>* LaterJson = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(LaterJson))
+			{
+				FBCLaterLine& Later = Out.Later.AddDefaulted_GetRef();
+				Later.Event = ReadName(**LaterJson, TEXT("event"));
+				(*LaterJson)->TryGetStringField(TEXT("text"), Later.Text);
+				Later.Gate = ReadGate(**LaterJson);
+			}
+		}
+	}
 	if (Json.TryGetArrayField(TEXT("rumours"), Array))
 	{
 		for (const TSharedPtr<FJsonValue>& Value : *Array)
@@ -278,6 +336,7 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 				FBCResidentRumour& Rumour = Out.Rumours.AddDefaulted_GetRef();
 				Rumour.About = ReadName(**RumourJson, TEXT("about"));
 				(*RumourJson)->TryGetStringField(TEXT("text"), Rumour.Text);
+				Rumour.Gate = ReadGate(**RumourJson);
 			}
 		}
 	}
@@ -299,6 +358,7 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 			Secret.Offset = BCCoordinates::FromData(ReadNumber(**SecretJson, TEXT("dx"), 0.0), ReadNumber(**SecretJson, TEXT("dz"), 0.0));
 			Secret.Cents = static_cast<int32>(ReadNumber(**SecretJson, TEXT("money"), 0.0) * 100.0);
 			Secret.About = ReadName(**SecretJson, TEXT("about"));
+			Secret.Gate = ReadGate(**SecretJson);
 			const TSharedPtr<FJsonObject>* Finding = nullptr;
 			if ((*SecretJson)->TryGetObjectField(TEXT("find"), Finding))
 			{
@@ -323,8 +383,66 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 		Out.Favour.Cents = static_cast<int32>(ReadNumber(**Object, TEXT("amount"), 0.0) * 100.0);
 		(*Object)->TryGetStringField(TEXT("text"), Out.Favour.Text);
 		(*Object)->TryGetStringField(TEXT("thanks"), Out.Favour.Thanks);
+		Out.Favour.Gate = ReadGate(**Object);
 	}
 	return true;
+}
+
+void FBCLifeData::ReadNews(UBCDataSubsystem& Data)
+{
+	Papers.Reset();
+	Stories.Reset();
+	for (const TSharedPtr<FJsonValue>& Value : Data.GetBucket(TEXT("news")))
+	{
+		const TSharedPtr<FJsonObject>* Json = nullptr;
+		if (!Value.IsValid() || !Value->TryGetObject(Json))
+		{
+			continue;
+		}
+		const FName Kind = ReadName(**Json, TEXT("kind"));
+		if (Kind == TEXT("paper"))
+		{
+			FBCPaper& Paper = Papers.AddDefaulted_GetRef();
+			Paper.Id = ReadName(**Json, TEXT("id"));
+			(*Json)->TryGetStringField(TEXT("name"), Paper.Name);
+			Paper.Town = ReadName(**Json, TEXT("town"));
+			Paper.bWeekly = ReadName(**Json, TEXT("issued")) == TEXT("weekly");
+		}
+		else if (Kind == TEXT("story"))
+		{
+			FBCStoryForm Story;
+			Story.Event = ReadName(**Json, TEXT("event"));
+			Story.Paper = ReadName(**Json, TEXT("paper"));
+			(*Json)->TryGetStringField(TEXT("headline"), Story.Headline);
+			(*Json)->TryGetStringField(TEXT("body"), Story.Body);
+			Story.Weight = static_cast<float>(FMath::Max(0.01, ReadNumber(**Json, TEXT("weight"), 1.0)));
+			const FString Both = Story.Headline + Story.Body;
+			Story.bNeedsNames = Both.Contains(TEXT("{o}"));
+			Story.bNeedsPlace = Both.Contains(TEXT("{place}"));
+			Story.bNeedsAmount = Both.Contains(TEXT("{amount}"));
+			Story.bNeedsVictim = Both.Contains(TEXT("{victim}"));
+			const TSharedPtr<FJsonObject>* When = nullptr;
+			if ((*Json)->TryGetObjectField(TEXT("when"), When))
+			{
+				bool bKnown = false;
+				if ((*When)->TryGetBoolField(TEXT("known"), bKnown))
+				{
+					Story.Known = bKnown ? 1 : 0;
+				}
+				Story.LeastDoers = static_cast<int32>(ReadNumber(**When, TEXT("min"), 0.0));
+				Story.Town = ReadName(**When, TEXT("town"));
+				Story.PlaceType = ReadName(**When, TEXT("place_type"));
+				Story.bDust = ReadName(**When, TEXT("weather")) == TEXT("duststorm");
+				Story.FromDay = ReadDay(**When, TEXT("from"), 0);
+				Story.BeforeDay = ReadDay(**When, TEXT("before"), MAX_int32);
+				Story.After = ReadName(**When, TEXT("after"));
+			}
+			if (!Story.Headline.IsEmpty())
+			{
+				Stories.Add(Story);
+			}
+		}
+	}
 }
 
 void FBCLifeData::GiveHouses(const UObject* WorldContext)

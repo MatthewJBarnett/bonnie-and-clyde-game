@@ -47,7 +47,7 @@ The ground inside a lot is graded flat at `pos.Z`, with a 3 to 6 m blend outside
 - `paths`: `{id, kind, pts, half}`; `kind`: `foot farm_track river_trail`.
 
 ### `structures.json`
-- `bridges`: `{id, type, over, edge|rail, a, b, half, deck, pts}`; `type`: `viaduct truss_through truss_pony timber concrete low_water timber_trestle rail_truss`.
+- `bridges`: `{id, type, over, edge|rail, edges, a, b, half, deck, pts}` (`edges`: every road that runs over it; `deck`: water level below); `type`: `viaduct truss_through truss_pony timber concrete low_water timber_trestle rail_truss`.
 - `culverts`, `levees` `{id, pts, top}`, `crossings` (road over rail) `{pos, yaw, edge, rail}`.
 - `tunnels`: `{id, kind, pts, half, height, portals:[{pos,yaw,type}], chambers:[{pos,r,name}]}`; Z is the floor. `kind`: `storm_drain mine cave`.
 - `lakes`: `{id, name, color, level, depth, pts}` (closed outline).

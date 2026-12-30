@@ -22,11 +22,25 @@ struct FBCItemEffect
 	float Fuel = 0.f;
 	bool bTyres = false;
 	bool bPlates = false;
+	/** Clothes: goes into the wardrobe instead of the pocket. */
+	FName Outfit;
+	/** poor plain work rich law church staff: what people take you for. */
+	FName Style;
+	/** Cartridges: a gun of this calibre, and how many. */
+	FName Ammo;
+	int32 Rounds = 0;
 };
 
 struct FBCItemDef : FBCItemInfo
 {
 	FBCItemEffect Effect;
+	/** The word in items.json, for buyers: valuable trade gift ... */
+	FName KindName;
+	TArray<FName> Tags;
+	/** Counts as this item when somebody asks for it. */
+	FName As;
+	/** Not over any honest counter. */
+	bool bCrime = false;
 };
 
 struct FBCGunOffer
@@ -49,6 +63,34 @@ struct FBCShelfRow
 	FName Item;
 	/** How many are on the shelf each morning. */
 	int32 Count = 0;
+	/** Cents, or -1 for the usual price times the factor of the shop. */
+	int32 Price = -1;
+};
+
+/** Something done for you. */
+struct FBCServiceOffer
+{
+	/** heal room fuel fix paint plates wash_car sell_car donate bribe rumour calm outfits */
+	FName Verb;
+	FName Id;
+	FString Name;
+	FString Text;
+	/** Cents, or -1 for a price worked out from what there is to do. */
+	int32 Price = -1;
+	/** Health, share of damage or of a tank, stars. */
+	float Amount = 0.f;
+};
+
+/** What a shop takes off your hands. */
+struct FBCBuyLine
+{
+	/** A kind, a tag or an item. */
+	TArray<FName> What;
+	float Rate = 1.f;
+	/** Cents a day; 0 for no limit. */
+	int32 Cash = 0;
+	/** Also things people are looking for. */
+	bool bHot = false;
 };
 
 struct FBCPaintOffer
@@ -57,25 +99,31 @@ struct FBCPaintOffer
 	FColor Colour = FColor::Black;
 };
 
-/** What a kind of shop has and does. */
+/** What a shop has and does. */
 struct FBCTrade
 {
 	FName Id;
-	const TCHAR* Keeper = TEXT("Storekeeper");
+	FString Keeper = TEXT("Storekeeper");
+	FString Greeting = TEXT("What can I get you folks?");
 	TArray<FBCShelfRow> Stock;
-	TArray<FName> Guns;
-	/** heal room fuel fix paint plates wash_car sell_car sell_goods sell_moonshine donate bribe outfits rumour drink bath haircut */
-	TArray<FName> Services;
+	TArray<FBCServiceOffer> Services;
+	TArray<FBCBuyLine> Buys;
 	float Price = 1.f;
-	const TCHAR* Greeting = TEXT("What can I get you folks?");
 	bool bFence = false;
+	/** Bit per weekday, Sunday first. */
+	uint8 ClosedDays = 0;
+
+	bool Offers(const TCHAR* Verb) const
+	{
+		const FName Id_(Verb);
+		return Services.ContainsByPredicate([Id_](const FBCServiceOffer& Offer) { return Offer.Verb == Id_; });
+	}
 };
 
 /** What a robbery of a kind of place is like. */
 struct FBCTakeProfile
 {
 	FName Id;
-	const TCHAR* Label = TEXT("place");
 	/** Cents. */
 	int32 TillLow = 0;
 	int32 TillHigh = 0;
@@ -100,46 +148,52 @@ struct FBCTakeProfile
 	bool bOwners = false;
 	bool bArmedClerk = false;
 	TArray<FName> Guns;
-};
-
-/** Things that differ between the banks. */
-struct FBCBankTraits
-{
-	float Tier = 1.f;
-	/** 0 Sunday to 6; twice the money. -1 for none. */
+	/** Seconds to fill one load. */
+	float LoadSeconds = 2.8f;
+	/** 0 Sunday to 6: more in the safe, more people watching it. -1 for none. */
 	int32 Payday = -1;
-	/** Factor on the response. */
-	float Response = 1.f;
-	int32 ExtraGuards = 0;
-	bool bTimeLock = false;
-	/** Customers and neighbours with their own guns, 0 to 1. */
-	float ArmedTown = 0.f;
-	/** Robbing it costs sympathy unless the mortgage books burn. */
-	bool bFarmersSavings = false;
+	int32 PaydayLow = 0;
+	int32 PaydayHigh = 0;
+	int32 PaydayLoads = 0;
+	int32 PaydayGuards = 0;
+	/** The safe only opens for an hour from here on. -1 for none. */
+	float TimeLock = -1.f;
+	/** How likely townspeople with their own guns come first, 0 to 1. */
+	float Posse = 0.f;
+	float Fame = 1.f;
+	/** For a job that hurts nobody, and what burning the mortgage books adds. */
+	float Sympathy = -2.f;
+	float BookSympathy = 6.f;
+	/** What the captain wants for looking away, cents. */
+	int32 Bribe = 6000;
 };
 
 struct FBCHideout
 {
 	FName Place;
+	/** Cents: to get in, and each week after the first. */
 	int32 Price = 0;
-	const TCHAR* Text = TEXT("");
+	int32 Rent = 0;
+	FString Text;
+	/** Free for the crew once this mission is done. */
+	FName Mission;
 };
 
 struct FBCUpgrade
 {
 	FName Id;
-	const TCHAR* Name = TEXT("");
+	FString Name;
 	int32 Price = 0;
-	const TCHAR* Text = TEXT("");
+	FString Text;
 };
 
 struct FBCOutfitOffer
 {
 	FName Id;
-	const TCHAR* Name = TEXT("");
+	FString Name;
 	int32 Price = 0;
-	const TCHAR* Text = TEXT("");
-	/** plain poor rich law */
+	FString Text;
+	/** plain poor rich law work church staff */
 	FName Style;
 	bool bFenceOnly = false;
 };
@@ -158,23 +212,21 @@ namespace BCHideoutBits
 
 namespace BCEconomyTables
 {
-	/** Items of the table, then of Content/Data/items.json if there is one. Null for story items. */
+	/** From Content/Data/items.json, else from the table in the code. Null for story items nobody described. */
 	BCECONOMY_API const FBCItemDef* FindItem(const UObject* WorldContext, FName Id);
 	/** Always gives something readable. */
 	BCECONOMY_API FString GetName(const UObject* WorldContext, FName Id);
 	BCECONOMY_API float GetWeight(const UObject* WorldContext, FName Id);
 	BCECONOMY_API const FBCGunOffer* FindGun(FName Id);
-	/** Null when nothing is sold here. */
-	BCECONOMY_API const FBCTrade* FindTrade(const FBCPlace& Place);
+	/** Null when nothing is sold here. From Content/Data/shops.json, else from the code. */
+	BCECONOMY_API const FBCTrade* FindTrade(const UObject* WorldContext, const FBCPlace& Place);
 	/** Null when there is nothing worth robbing. */
-	BCECONOMY_API const FBCTakeProfile* FindProfile(const FBCPlace& Place);
-	BCECONOMY_API FBCBankTraits GetTraits(FName Place);
-	/** Adds Count draws from a loot table. */
-	BCECONOMY_API void RollLoot(FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out);
-	BCECONOMY_API const TArray<FBCHideout>& GetHideouts();
-	BCECONOMY_API const TArray<FBCUpgrade>& GetUpgrades();
-	BCECONOMY_API const TArray<FBCOutfitOffer>& GetOutfits();
-	BCECONOMY_API const FBCOutfitOffer* FindOutfit(FName Id);
+	BCECONOMY_API const FBCTakeProfile* FindProfile(const UObject* WorldContext, const FBCPlace& Place);
+	/** Adds draws from a loot table; Count 0 lets the table decide how many, which may be none. OutCents may be null. */
+	BCECONOMY_API void RollLoot(const UObject* WorldContext, FName Table, int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out, int64* OutCents);
+	BCECONOMY_API const TArray<FBCHideout>& GetHideouts(const UObject* WorldContext);
+	BCECONOMY_API const TArray<FBCUpgrade>& GetUpgrades(const UObject* WorldContext);
+	BCECONOMY_API const FBCOutfitOffer* FindOutfit(const UObject* WorldContext, FName Id);
 	BCECONOMY_API const TArray<FBCPaintOffer>& GetPaints();
 	BCECONOMY_API const TCHAR* PickRumour(int32 Seed);
 	BCECONOMY_API FString Money(int64 Cents);

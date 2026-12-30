@@ -235,7 +235,7 @@ namespace BCRoads
 		TArray<FSpan> Covered;
 		for (const FBCBridgeData& Bridge : Data.Bridges)
 		{
-			const bool bMine = (!Edge.IsNone() && Bridge.Edge == Edge) || (!Rail.IsNone() && Bridge.Rail == Rail);
+			const bool bMine = (!Edge.IsNone() && Bridge.Edges.Contains(Edge)) || (!Rail.IsNone() && Bridge.Rail == Rail);
 			if (bMine && Bridge.Points.Num() > 1 && Bridge.Type != TEXT("low_water") && Bridge.Id != TEXT("eastham_culvert"))
 			{
 				const double A = Curve.Project(Bridge.Points[0]);
@@ -575,7 +575,7 @@ int32 UBCWorldBuilder::BuildRoads()
 		bool bOnBridge = false;
 		for (const FBCBridgeData& Bridge : Data->Bridges)
 		{
-			if (!Bridge.Edge.IsNone() && Bridge.Type != TEXT("low_water") && Bridge.Points.Num() > 1)
+			if (Bridge.Edges.Num() > 0 && Bridge.Type != TEXT("low_water") && Bridge.Points.Num() > 1)
 			{
 				const FBCCurve Deck(Bridge.Points);
 				FVector On;

@@ -145,7 +145,7 @@ void UBCRobberySubsystem::TickCasing(float DeltaTime)
 		}
 		// The alley behind counts too.
 		const FBCPlace* Place = Things->FindPlaceAt(By->GetActorLocation(), 700.f);
-		const FBCTakeProfile* Profile = Place ? BCEconomyTables::FindProfile(*Place) : nullptr;
+		const FBCTakeProfile* Profile = Place ? BCEconomyTables::FindProfile(this, *Place) : nullptr;
 		if (!Profile || !Profile->bBank || IsRobbing(Place->Id))
 		{
 			Looks.Remove(By);
@@ -430,7 +430,9 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 
 	const FBCPlaceNote* Note = State->FindNote(Bank->Id);
 	const uint8 Known = Note ? Note->Facts : 0;
-	const FBCBankTraits Traits = BCEconomyTables::GetTraits(Bank->Id);
+	const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Bank);
+	const int32 Payday = Profile ? Profile->Payday : -1;
+	const float TimeLock = Profile ? Profile->TimeLock : -1.f;
 	Out.Title = Bank->Name;
 	Out.Line = (Known & BCHeistFact::Wary) ? TEXT("Somebody in there remembers your face.") : FString::Printf(TEXT("There is time for %d preparations."), Plan.Slots);
 
@@ -440,11 +442,11 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 		FString Text = bKnown ? Fact.Known : Fact.Unknown;
 		if (bKnown && Fact.Bit == BCHeistFact::Hours)
 		{
-			Text = Traits.Payday >= 0 ? FString::Printf(TEXT("Open from %d to %d. The big money comes on %s."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour), DayName(Traits.Payday)) : FString::Printf(TEXT("Open from %d to %d, and never very full."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour));
+			Text = Payday >= 0 ? FString::Printf(TEXT("Open from %d to %d. The big money comes on %s."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour), DayName(Payday)) : FString::Printf(TEXT("Open from %d to %d, and never very full."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour));
 		}
-		if (bKnown && Fact.Bit == BCHeistFact::Safe && Traits.bTimeLock)
+		if (bKnown && Fact.Bit == BCHeistFact::Safe && TimeLock >= 0.f)
 		{
-			Text = TEXT("A time lock. It opens at ten and at three, for an hour.");
+			Text = FString::Printf(TEXT("A time lock. It opens at %d and at %d, for an hour."), FMath::FloorToInt32(TimeLock), FMath::FloorToInt32(TimeLock) + 5);
 		}
 		PlanRow(Out, FString(TEXT("fact:")) + Fact.Id, TEXT("What we know"), Fact.Name, Text).Refusal = bKnown ? TEXT("Known") : TEXT("Go and look");
 	}

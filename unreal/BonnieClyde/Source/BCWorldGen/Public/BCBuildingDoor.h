@@ -9,6 +9,7 @@
 #include "BCBuildingDoor.generated.h"
 
 class UBoxComponent;
+class UMaterialInterface;
 class UPrimitiveComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -67,8 +68,9 @@ struct FBCDoorLeaf
 	GENERATED_BODY()
 
 	UPROPERTY(VisibleAnywhere, Category = "Door") TObjectPtr<UStaticMeshComponent> Mesh = nullptr;
-	/** Closed, relative to the door. The origin is the hinge. */
+	/** Closed, relative to the door. */
 	UPROPERTY(VisibleAnywhere, Category = "Door") FTransform Closed;
+	UPROPERTY(VisibleAnywhere, Category = "Door") FVector Hinge = FVector::ZeroVector;
 	/** 1 when the hinge is on the left of the opening (low Y), -1 on the right. */
 	UPROPERTY(VisibleAnywhere, Category = "Door") float Side = 1.f;
 };
@@ -87,8 +89,8 @@ public:
 
 	/** Editor scripts. The actor stands in the middle of the opening on the floor, X at right angles to the wall. */
 	UFUNCTION(BlueprintCallable, Category = "Door") void SetupDoor(const FBCDoorSetup& NewSetup);
-	/** Editor scripts. The mesh has its origin at the hinge. Glass and hardware can be added as extra leaves with the same hinge. */
-	UFUNCTION(BlueprintCallable, Category = "Door") void AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, float HingeSide);
+	/** Editor scripts. Hinge: where the leaf turns, relative to the door. Glass and hardware are extra leaves with the same hinge. Materials: slot order, empty entries keep the mesh's own. */
+	UFUNCTION(BlueprintCallable, Category = "Door") void AddLeaf(UStaticMesh* Mesh, const FTransform& ClosedAt, FVector Hinge, float HingeSide, const TArray<UMaterialInterface*>& Materials);
 
 	// IBCDoorInterface
 	virtual bool IsDoorOpen() const override;

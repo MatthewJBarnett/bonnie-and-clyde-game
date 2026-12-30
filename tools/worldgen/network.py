@@ -10,7 +10,7 @@ CELL = 8.; GN = 631
 def cellof(p): return int(round((p[0] + geo.HALF) / CELL)), int(round((p[1] + geo.HALF) / CELL))
 
 class Net:
-    def __init__(s): s.nodes = []; s.edges = []; s.place = {}
+    def __init__(s): s.nodes = []; s.edges = []; s.place = {}; s.water = np.zeros((0, 3))
     def node(s, x, z, **k):
         for i, n in enumerate(s.nodes):
             if abs(n['x'] - x) < 2.5 and abs(n['z'] - z) < 2.5: n.update({a: b for a, b in k.items() if b}); return i
@@ -25,7 +25,8 @@ class Net:
             if d[k] < best[0]: best = (float(d[k]), e, k)
         return best
     def split(s, e, k):
-        """Node on an edge at point k; ends are reused when close."""
+        """Node on an edge near point k, never on a bridge; ends are reused when close."""
+        if len(s.water): d = np.array([(np.hypot(*(s.water[:, :2] - p[:2]).T) - s.water[:, 2]).min() for p in e['pts']]); dry = np.nonzero(d > 16)[0]; k = int(dry[np.abs(dry - k).argmin()]) if len(dry) else k
         if k <= 3: return e['a']
         if k >= len(e['pts']) - 4: return e['b']
         x, z = e['pts'][k, :2]; n = len(s.nodes); s.nodes.append(dict(x=x, z=z)); f = dict(e); f['pts'] = e['pts'][k:].copy(); f['a'] = n; s.edges.append(f); e['pts'] = e['pts'][:k + 1].copy(); e['b'] = n; return n
@@ -70,7 +71,7 @@ def rail_lines(rv, log):
     return out
 
 def build(H, rv, log):
-    net = Net(); streets(net); rail = rail_lines(rv, log); low = gaussian_filter(H, 3)[::8, ::8].astype(np.float64)
+    net = Net(); streets(net); net.water = np.vstack([r['line'][:, [0, 1, 3]] for r in rv]); rail = rail_lines(rv, log); low = gaussian_filter(H, 3)[::8, ::8].astype(np.float64)
     cost = np.ones((GN, GN)); g = -geo.HALF + np.arange(GN) * CELL; X, Z = np.meshgrid(g, g)
     for r in rv: rasterise(cost, r['line'], 60, lambda C, d, hw=float(r['line'][:, 3].mean()): np.copyto(C, np.maximum(C, np.where(d < hw + 4, 9 + 5 * (hw > 16), np.where(d < hw + 26, 2.2, 1)))))
     for l in geo.LAKES: e = np.hypot(X - l['x'], Z - l['z']); cost[e < max(l['rx'], l['rz']) + 14] = 60

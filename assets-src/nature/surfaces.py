@@ -49,7 +49,7 @@ def build(only=()):
         bark_live_oak=lambda n: bark(n, 1, 15, 7, 2.2, .20, 1.6, ['2f2a25', '4a4239', '65594c', '857866'], '16120f', fibre=.30, lichen=.22, lcol='8c9484', flake=1, depth=30, moss=.25, braid=17, bw=0.143),
         bark_post_oak=lambda n: bark(n, 2, 9, 4, 2.0, .24, 1.8, ['3f3830', '62584c', '857a6b', 'a3988a'], '1d1813', fibre=.35, flake=2, lichen=.18, depth=34, braid=11, bw=0.156),
         bark_cottonwood=lambda n: bark(n, 3, 7, 2, 1.7, .34, 1.5, ['4b443b', '736a5d', '9a9182', 'bab2a4'], '2a231c', fib=(60, 4), braid=8, bw=.10, fibre=.45, lichen=.10, depth=44),
-        bark_loblolly=lambda n: bark(n, 4, 7, 5, 1.6, .17, 2.6, ['46332a', '6b4f40', '8a6d5c', 'a38f80'], '1f1510', fib=(40, 20), fibre=.18, flake=3, lichen=.06, depth=32, hue=.6),
+        bark_loblolly=lambda n: bark(n, 4, 10, 7, 2.2, .17, 2.6, ['46332a', '6b4f40', '8a6d5c', 'a38f80'], '1f1510', fib=(40, 20), fibre=.18, flake=3, lichen=.06, depth=32, hue=.6),
         bark_cypress=lambda n: bark(n, 5, 13, 1, 1.6, .16, 1.1, ['4a3b30', '6f5b4c', '94806e', 'b0a294'], '241a14', fib=(120, 2), fibre=.9, strips=.7, lichen=.14, depth=26, moss=.2),
         bark_mesquite=lambda n: bark(n, 6, 12, 3, 2.6, .24, 1.3, ['2a211b', '463930', '665648', '7e6e5e'], '120d0a', fib=(80, 3), braid=16, bw=.07, fibre=.7, strips=.35, lichen=.12, depth=32),
         bark_pecan=lambda n: bark(n, 7, 12, 3, 1.6, .15, 1.8, ['4e463d', '766b5e', '988c7e', 'b1a697'], '28211b', fib=(70, 4), braid=14, bw=.045, fibre=.45, flake=2, strips=.2, lichen=.16, depth=26),

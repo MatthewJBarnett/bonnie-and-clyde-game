@@ -120,6 +120,60 @@ void FBCMeshWriter::Beam(const FVector& A, const FVector& B, float Width, float 
 	Face(Far[6], Far[7], Far[0], Far[0], Along, Material, Color);
 }
 
+void FBCMeshWriter::Sweep(const TArray<FVector>& Points, float Width, float Height, FName Material, const FLinearColor& Color)
+{
+	if (Points.Num() < 2)
+	{
+		return;
+	}
+	TArray<FVector> Rings[4];
+	TArray<double> Lengths;
+	double Length = 0.0;
+	for (int32 Index = 0; Index < Points.Num(); ++Index)
+	{
+		const FVector Before = Points[FMath::Max(0, Index - 1)];
+		const FVector After = Points[FMath::Min(Points.Num() - 1, Index + 1)];
+		const FVector Along = (After - Before).GetSafeNormal();
+		FVector Side = FVector::CrossProduct(FVector::UpVector, Along).GetSafeNormal();
+		if (Side.IsNearlyZero())
+		{
+			Side = FVector::RightVector;
+		}
+		const FVector Top = FVector::CrossProduct(Along, Side).GetSafeNormal();
+		const FVector S = Side * (Width * 0.5);
+		const FVector T = Top * (Height * 0.5);
+		Rings[0].Add(Points[Index] + S + T);
+		Rings[1].Add(Points[Index] + S - T);
+		Rings[2].Add(Points[Index] - S - T);
+		Rings[3].Add(Points[Index] - S + T);
+		Length += Index ? FVector::Dist(Points[Index - 1], Points[Index]) : 0.0;
+		Lengths.Add(Length);
+	}
+	for (int32 Face4 = 0; Face4 < 4; ++Face4)
+	{
+		const TArray<FVector>& A = Rings[Face4];
+		const TArray<FVector>& B = Rings[(Face4 + 1) % 4];
+		const double Across = FVector::Dist(A[0], B[0]) * 0.01;
+		int32 First = INDEX_NONE;
+		for (int32 Index = 0; Index < Points.Num(); ++Index)
+		{
+			// Vertices of each side are its own, so the edges stay sharp and the length is smooth.
+			const int32 New = Vertex(A[Index], FVector2D(0.0, Lengths[Index] * 0.01), Color);
+			Vertex(B[Index], FVector2D(Across, Lengths[Index] * 0.01), Color);
+			First = First == INDEX_NONE ? New : First;
+		}
+		for (int32 Index = 0; Index + 1 < Points.Num(); ++Index)
+		{
+			const int32 Base = First + Index * 2;
+			const FVector Out = (A[Index] + B[Index] + A[Index + 1] + B[Index + 1]) * 0.25 - (Points[Index] + Points[Index + 1]) * 0.5;
+			Quad(Base, Base + 1, Base + 3, Base + 2, Out, Material);
+		}
+	}
+	Face(Rings[0][0], Rings[1][0], Rings[2][0], Rings[3][0], Points[0] - Points[1], Material, Color);
+	const int32 Last = Points.Num() - 1;
+	Face(Rings[0][Last], Rings[1][Last], Rings[2][Last], Rings[3][Last], Points[Last] - Points[Last - 1], Material, Color);
+}
+
 void FBCMeshWriter::Cylinder(const FVector& A, const FVector& B, float RadiusA, float RadiusB, int32 Sides, FName Material, const FLinearColor& Color, bool bCaps)
 {
 	const FVector Along = (B - A).GetSafeNormal();

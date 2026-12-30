@@ -75,6 +75,9 @@ struct FBCMissionCheckpoint
 		FTransform Transform;
 		FName VehicleKey;
 		int32 Seat = INDEX_NONE;
+		/** The car they sat in when it was not one of the mission. */
+		TWeakObjectPtr<AActor> OwnCar;
+		FBCVehicleRecord OwnRecord;
 		TArray<FBCLoadoutEntry> Loadout;
 		FName Equipped;
 	};
@@ -398,16 +401,19 @@ private:
 	bool bDisarmed = false;
 	bool bPartnerHidden = false;
 	bool bClockFrozen = false;
-	bool bLawAsleep = false;
 	float OldTimeScale = 60.f;
 	TMap<FName, TArray<FBCLoadoutEntry>> TakenWeapons;
 	TMap<FName, FName> TakenEquipped;
 	TArray<TWeakObjectPtr<APawn>> Locked;
-	/** Members who sat in a mission car at the checkpoint and take their seats again. */
+	/** Players in a scene, whom the law does not see. */
+	TArray<TWeakObjectPtr<APlayerState>> Unseen;
+	/** Members who sat in a car at the checkpoint and take their seats again. */
 	struct FSeatWish
 	{
 		TWeakObjectPtr<APawn> Person;
 		FName CarKey;
+		/** Or this car. */
+		TWeakObjectPtr<AActor> Car;
 		int32 Seat = 0;
 	};
 	TArray<FSeatWish> SeatWishes;

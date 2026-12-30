@@ -314,7 +314,7 @@ def chassis(y0, y1, zt, fy, ry, wr, tf, tr, w=.36, h=.15, cross=(), diff=.17, ex
     with at(uv=uv, lod=2):
         kick = curve([(y0, zt - .05), (fy + .35, zt - .05), (fy + .9, zt), (y1, zt)]); ys = [y0, fy - .1, fy + .3, fy + .6, fy + .9, lerp(fy, ry, .6), y1]
         sweep([(w, y, kick(y) - h / 2) for y in ys], lambda t: [(-.024, -h * .5), (.024, -h * .5), (.024, -h * .5 + .008), (-.012, -h * .5 + .008), (-.012, h * .5 - .008), (.024, h * .5 - .008), (.024, h * .5), (-.024, h * .5)], 'chassis', up=(0, 0, 1)).mir()
-        for y in (fy - .12, lerp(fy, ry, .45), ry - .3, ry + .3, y1 - .04, *cross): box(0, y, kick(y) - h / 2, w * 2 - .03, .07, h * .8, 'chassis', .008)
+        for y in (fy - .03, lerp(fy, ry, .45), ry - .3, ry + .3, y1 - .04, *cross): box(0, y, kick(y) - h / 2, w * 2 - .03, .07, h * .8, 'chassis', .008)
         sweep([(-tf + .06, fy, wr), (-.5, fy, wr), (-.36, fy, wr - .05), (.36, fy, wr - .05), (.5, fy, wr), (tf - .06, fy, wr)], [(-.022, -.03), (.022, -.03), (.022, -.018), (.008, -.012), (.008, .012), (.022, .018), (.022, .03), (-.022, .03), (-.022, .018), (-.008, .012), (-.008, -.012), (-.022, -.018)], 'chassis', up=(0, 0, 1))
         rod([(-tf + .10, fy + .16, wr - .03), (tf - .10, fy + .16, wr - .03)], .013, 'iron', 6)
         lathe([(0, -tr + .06), (.045, -tr + .06), (.045, -.22), (.075, -.17), (diff, -.06), (diff, .06), (.075, .17), (.045, .22), (.045, tr - .06), (0, tr - .06)], (0, ry, wr), 'x', 12, 'chassis')
@@ -452,7 +452,7 @@ def picture(name, w, h, draw, bg=(0, 0, 0, 0), wear=.25, seed=3):
     f = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks', name.replace(':', '_') + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); w, h = w * 2, h * 2; K = 4; im = Image.new('RGBA', (w * 2, h * 2), bg); d = ImageDraw.Draw(im); d.im_ = im; draw(d, None, w * 2, h * 2, K)
     a = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(float); g = np.random.default_rng(seed); nz = lambda c: np.asarray(Image.fromarray((g.random((h // c + 3, w // c + 3)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)).astype(float) / 255
     # hand edge: shift pixels by a small smooth field
-    dx, dy = ((nz(14) - .5) * 3.2).round().astype(int), ((nz(14) - .5) * 3.2).round().astype(int); Y, X = np.mgrid[0:h, 0:w]; a = a[np.clip(Y + dy, 0, h - 1), np.clip(X + dx, 0, w - 1)]
+    dx, dy = ((nz(14) - .5) * 1.7).round().astype(int), ((nz(14) - .5) * 1.7).round().astype(int); Y, X = np.mgrid[0:h, 0:w]; a = a[np.clip(Y + dy, 0, h - 1), np.clip(X + dx, 0, w - 1)]
     n = nz(60) * .45 + nz(16) * .3 + nz(5) * .25; q = nz(40) * .4 + nz(9) * .3 + nz(2) * .3; crack = np.abs(nz(7) - .5) * nz(30); col = a[..., :3].copy()
     if bg[3] == 0:
         m = col[a[..., 3] > 200].mean(0) if (a[..., 3] > 200).any() else 0; k = a[..., 3:] / 255; col = col * k + m * (1 - k)

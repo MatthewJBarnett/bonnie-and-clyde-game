@@ -725,7 +725,7 @@ def hair_cards():
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     names = [str(x) for x in MEL.get_material_expression_output_names(bc)]
     k = g.code('Strand', Tex=(bc, 'RGBA') if 'RGBA' in names else g.append(bc, (bc, 'A')), Tint=g.vector('Tint'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'),
-               Strips=g.scalar('Strips', 1., 'Hair'), Hairs=g.scalar('Hairs', 7., 'Hair'), RootAt=g.scalar('RootAt', 1., 'Hair'), RootFade=g.scalar('RootFade', .12, 'Hair'), Density=g.scalar('Density', 1.15, 'Hair'))
+               Strips=g.scalar('Strips', 1., 'Hair'), Hairs=g.scalar('Hairs', 7., 'Hair'), RootAt=g.scalar('RootAt', 1., 'Hair'), RootFade=g.scalar('RootFade', .12, 'Hair'), Density=g.scalar('Density', 1.15, 'Hair'), Painted=g.scalar('Painted', 0., 'Hair'))
     base = g.math('Multiply', k, g.math('Add', .35, g.math('Multiply', (orm, 'R'), .65)))
     slab = g.substrate('HairBSDF', optional=('Backlit', 'Tangent'), BaseColor=base, Scatter=g.one('Saturate', g.math('Multiply', (k, 'OutScatter'), g.scalar('Scatter', .45, 'Hair'))), Specular=g.scalar('Shine', .5, 'Hair'),
                        Roughness=g.one('Saturate', g.math('Multiply', (k, 'OutRough'), g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', .75)))), Backlit=g.scalar('Backlit', .8, 'Hair'), Tangent=g.vector('StrandDirection', (0, 1, 0), 'Hair'))
@@ -917,6 +917,9 @@ def person(kind, path, textures, colour=None, files=(), cast=False, name='', **m
         fine = any(w in word for w in ('brow', 'lash', 'lip', 'moustache', 'stubble'))
         # Brows and lashes are single hairs already.
         scalars = dict(Strips=1. if cast or fine else 8., Hairs=1. if fine else 7., RootAt=1. if cast else 0., RootFade=0. if fine else .12, Density=1. if fine else 1.15)
+        if cast and not fine:
+            # 28 hairs across the picture, a quarter of it on each strip.
+            scalars.update(Hairs=28., RootFade=0., Density=1.35, Painted=1.)
     elif kind == 'cloth':
         scalars = dict(Fuzz=.05, FuzzRoughness=.4) if any(w in word for w in ('silk', 'tie', 'band', 'ribbon')) else dict(Fuzz=.5) if any(w in word for w in ('felt', 'wool', 'fur', 'coat', 'jacket')) else {}
     scalars.update(more)

@@ -188,6 +188,14 @@
       "Enabled": true
     },
     {
+      "Name": "Iris",
+      "Enabled": true
+    },
+    {
+      "Name": "AndroidFileServer",
+      "Enabled": false
+    },
+    {
       "Name": "OnlineSubsystem",
       "Enabled": true
     },

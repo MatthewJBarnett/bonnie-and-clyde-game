@@ -9,3 +9,6 @@ unreal/**/Saved/
 unreal/**/DerivedDataCache/
 unreal/**/.vs/
 *.sln
+# Unreal writes these itself
+unreal/**/Build/Mac/*.PackageVersionCounter
+unreal/**/Build/Mac/Resources/Sandbox.NoNet.entitlements

@@ -273,7 +273,7 @@ The map works without any of this: every changing sign then shows its first text
 
 ## Film and hearing, 12:00 UTC (`docs/unreal/film-and-hearing.md`)
 Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLawWitnesses`), BCAI (`BCBrainComponent`) and `BCInputSubsystem` (key K, `CoverEars`). BCLife was left alone.
-- [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`; a paper material for the card on the wall.
+- [ ] **Art, clips**: `cover_ears` (upper body, loop), `ears_ring` (shake of the head, finger in the ear, 1.5 s). A model for `photo_print`, `film_exposed`, `darkroom_outfit`.
 - [ ] **BCLife**: `TalkTo` could ask `IBCHearingInterface::Get(this)->CanHear(Person)` and answer "WHAT?" for guests, who are offered the talk because they do not know. What a witness tells (`One Last Look`) could leave out speech when they were deaf.
 - [ ] **BCAI**: people with ringing ears speak too loudly and answer "What?"; officers who cannot hear could look round more often.
 - [ ] **BCAudio**: the ringing is `tinnitus` (4 s) started again every 3.1 s; a loop of its own would be smoother. The mix `concussed` is on or off; a graded filter would be better.

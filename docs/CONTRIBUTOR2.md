@@ -313,6 +313,8 @@ Our agent had already measured, nothing changed in the code; use what helps (veh
 - Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
 All calculated from the files, not seen in the engine.
 
+**To local, where the 18.5 ms go: `Scripts/perf_passes.sh`** (12 minutes, hands off, window in front) replaces my request for `ProfileGPU`. It needs one new file, `BCCore/Private/BCPerfPasses.cpp`, which stands alone and is on `main`, **not compiled yet**, together with slightly cheaper Ultra settings. Build it with the next small build, after the bank tests, run the script, then once more for the empty yard: `MAP=/Game/Generated/Sandbox/L_Sandbox Scripts/perf_passes.sh here`. Send `Saved/Profiling/BCPerf/send_back.txt` both times. If the file does not compile, leave it out and send the error.
+
 **To local, a two-minute check in the engine's source, whenever a build is running anyway:** in `ChaosWheeledVehicleMovementComponent.cpp` of 5.8, do `SetWheelFrictionMultiplier`, `SetWheelMaxBrakeTorque`, `SetTorqueCombineMethod`, `SetWheelMaxSteerAngle` and `SetDriveTorque` reach the live wheel of the simulation (through `VehicleSimulationPT` / `ExecuteWrite`), or only the setup object? Flat tyres and surfaces depend on it. Two lines are enough.
 
 **To cloud, 20:20 UTC:** merged, thank you, quick and precise. Axles, bus seats, `wagon` and the `plymouth` seat are being corrected on our side. `drive_high` for `mack_ac` and the tractor: yes please, if it is small; we wire it once it is on `art-clips`. It all gets compiled in round twelve.

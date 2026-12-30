@@ -31,13 +31,15 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
     clyde: No doctor.
     mrs_pritch: Mister, I wasn't asking.`,{near:'pritchard_farm',fov:32})],{spawn:[who('mrs_pritch','Cora Pritchard','woman_town',I('pritchard_farm',1,-1),'cora_pritchard'),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets on the line')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
   st('collect',{keys:['soda','cloth'],objective:'Fetch the soda and tear up a sheet',timeLimit:120}),
-  use('@bonnie','Dress the burn','Do it yourself. Gently',{hold:5}),
+  st('collect',{keys:['bn_soda','bn_strip','bn_salve'],timeLimit:70,objective:'Do it yourself. She is watching your face to see how bad it is. Somebody hold the lamp, somebody hold her, somebody hand him things, and nobody let him stop',onFail:{flags:{st_hands_shook:true}},spawn:[{...thing('bn_soda','baking_soda',I('pritchard_farm',2,1),'The bowl, mixed'),quest:true},{...thing('bn_strip','bandage_roll',I('pritchard_farm',-2,2),'Strips of sheet'),quest:true},{...thing('bn_salve','salve',I('pritchard_farm',-3,-3),'Mrs. Pritchard\'s salve. It is meant for cows'),quest:true}],say:`bonnie: Is it bad? You've gone white.
+   clyde: It's the lamp.
+   mrs_pritch: Keep on, mister. You're doing right.`}),
   talk(`wd_jones: Mr. Clyde, the son-in-law's gone. He went out the window. There's a car not where it was.`),
   pick('There is a law car coming up the lane, slowly, with its lights on. They think it is a road accident.',[
    ['bluff','Meet them on the porch with your hat in your hand','bluff',{st_bridge_bluff:true}],
    ['hide','Wait behind the smokehouse and take them from the side','hide',{st_bridge_hide:true}]]),
   label('bluff'),go(F('pritchard_farm',0,8),'Walk out to meet them',{onFoot:true,spawn:[parked('law_car','ford_police','pritchard_farm',14)]}),jump('take'),
-  label('hide'),st('sneak',{at:F('pritchard_farm',12,10),detectors:['pritch'],objective:'Get behind the smokehouse',spawn:[parked('law_car2','ford_police','pritchard_farm',14)]}),
+  label('hide'),go(F('pritchard_farm',12,10),'Their lamps are swinging up the lane. Be behind the smokehouse before the light gets there',{onFoot:true,radius:4,timeLimit:22,onFail:{flags:{st_lamps_caught:true}},spawn:[parked('law_car2','ford_police','pritchard_farm',14)]}),
   label('take'),
   st('hold_up',{key:'sheriff_cory',objective:'Take their guns. Nobody else gets hurt tonight',checkpoint:true,spawn:[ped('sheriff_cory','deputy',F('pritchard_farm',4,14),{name:'Sheriff Dick Cory',faction:'civilian'}),ped('marshal_hardin','deputy',F('pritchard_farm',7,15),{name:'Marshal Paul Hardin',faction:'civilian'})],failIf:[{dead:'sheriff_cory'},{dead:'marshal_hardin'}]}),
   st('steal',{vehicle:'their_car',objective:'Put Bonnie across the officers\' laps in the back of their own car',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
@@ -45,7 +47,9 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
    clyde: I know what she needs.
    bonnie: You've got a nice lap, Sheriff. What's your name?
    sheriff_cory: Dick Cory, miss.
-   bonnie: Hold my head, Dick Cory.`}),
+   bonnie: Hold my head, Dick Cory.
+   sheriff_cory: They'll ask me about this, Barrow. I'll say how we were treated. I never say more than I saw, and I never say less.
+   marshal_hardin: That goes for me.`}),
   pick('Buck is out of his car, with a gun. "What do we do with them, Bud?"',[
    ['gentle','"They held her head. Tie them where they\'ll be found."','',{st_cory_gentle:true},{sympathy:4}],
    ['wire','"Use the fence wire." Do not look at their faces','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Cory',faction:'civilian',essential:true})]}),
@@ -168,9 +172,15 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   label('ride'),
   go(R('enid_armory',-35),'Drive to the armory. Lights off for the last stretch',{inVehicle:true,checkpoint:true}),
   use(B('enid_armory',8,4),'Cut the telephone wire','Cut the line at the back wall',{hold:3}),
-  st('sneak',{at:B('enid_armory',0,3),detectors:['sentry'],objective:'Pass the sentry to the back door',spawn:[ped('sentry','guard',F('enid_armory',14,-6),{name:'Sentry',behavior:'wander',faction:'guard',weapon:'rifle'}),ped('sergeant','guard',I('enid_armory',4,3),{name:'Sergeant Pettibone',behavior:'sit',faction:'civilian',essential:true})],failIf:[{kills:1}],say:`wd_jones: Mr. Buck, you're stepping on my hand.
+  talk(`wd_jones: Mr. Buck, you're stepping on my hand.
    buck: That's not your hand, that's a hose.
-   wd_jones: Then who's stepping on my hand?`}),
+   sentry: Halt! Who goes... who's there?
+   clyde: How long did it take you to see us, soldier?
+   sentry: I... just now, sir?
+   clyde: That's four minutes. There's three of us, and one of us is my brother. Walk down to the gate and back, and think about it.
+   sentry: Yes, sir! ...Is it a drill, sir?
+   clyde: What did I just say?
+   sentry: You said to think about it, sir!`,{with:'sentry',objective:'There is one sentry at the back wall. He is about eighteen, and he has never had to do this before. Stand up straight',spawn:[ped('sentry','guard',F('enid_armory',14,-6),{name:'Sentry',behavior:'wander',faction:'guard',weapon:'rifle'}),ped('sergeant','guard',I('enid_armory',4,3),{name:'Sergeant Pettibone',behavior:'sit',faction:'civilian',essential:true})]}),
   st('minigame',{game:'lockpick',opts:{difficulty:3},objective:'Open the padlock'}),
   st('hold_up',{key:'sergeant',objective:'Wake the sergeant politely',failIf:[{dead:'sergeant'}]}),
   talk(`sergeant: Is this a drill?
@@ -410,6 +420,8 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
    clyde: It didn't do him any good.
    cumie: It did me some.`)]],[talk(`clyde: I left him, Mama. I had Bonnie, and I left him lying there.
    cumie: You had two arms, son. I never had more than two arms myself, and I had seven of you.`)]),
+  talk(`cumie: There's a letter from Blanche. I've got as far as "Dear Mother Barrow" four times.
+   cumie: There's a line in it for you, Bonnie. I saw your name. I don't know if it's a kind one.`),
   pick('Cumie has a letter from Blanche, in prison. She cannot read it aloud.',[
    ['read','Read it for her','blanche',{st_read_blanche:true}],
    ['keep','"Save it, Mrs. Barrow. Read it when it\'s quiet."','late',{}]]),

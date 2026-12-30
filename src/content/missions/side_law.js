@@ -364,8 +364,7 @@ const costs={
       > any
       > as: smith
     Mr. Smith, picker: I'm the one from March.`}),
-  st('sneak','After dark, get to the gin office where Tibbs keeps the cash box',{at:open('cotton_gin',8,-8,{layer:'back'}),detectors:['gin_a','gin_b','renfro'],checkpoint:true,music:'tension',
-   say:`bonnie: You owe me money, Smith.
+  st('collect','The last sacks of the day go on the scale outside Tibbs\'s office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack. Somebody has written "Smith" on it','cotton_bale')],say:`bonnie: You owe me money, Smith.
      > any
      > st_clair: That's nine dollars, Smith. I'll want it back at six per cent.
      > as: widow
@@ -508,7 +507,10 @@ const prints={
      > any
      > nelson: That guy's six foot ONE. I notice things like that.
    whipple: The file is very clear that he is five foot six. I am going to stand here now and have something in my eye.`),
-  st('sneak','Get into the mail room at Union Terminal without being seen',{at:inn('dallas_station',-8,-5,{layer:'back'}),detectors:['mail_a','mail_b'],timeLimit:300,checkpoint:true,music:'tension'}),
+  st('collect','The nine-forty is loading, and the railway men are throwing sacks as fast as they can catch them. Take off your coat, and catch. In at the mail room door with the third one, and stay in',{keys:['rm_a','rm_b','rm_c'],timeLimit:120,checkpoint:true,music:'tension',onFail:{heat:1},spawn:[thing('rm_a',back('dallas_station',4,6),'Mail sack, ST. LOUIS'),thing('rm_b',back('dallas_station',-2,7),'Mail sack, CHICAGO'),thing('rm_c',inn('dallas_station',-8,-5,{layer:'back'}),'Mail sack, WASHINGTON')],say:`mail_a: You're not Eddie.
+    clyde: Eddie's sick.
+      > any
+    mail_a: He OUGHT to be. Catch!`}),
   st('interact','Swap the envelopes before the nine-forty leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Change one card for another',hold:3,say:`clyde: So long, Clyde Barrow. You've put on weight.
     > any`}),
   cut('The nine-forty, going by',[
@@ -525,8 +527,10 @@ const prints={
    shot('hot_springs',[5,2,12],'hot_springs',5,`bonnie: He signed the register as John Smith. Honestly, Clyde. It's an epidemic.
      > any: He signed the register as John Smith. Honestly. It's an epidemic.
      > bonnie: He signed the register as John Smith. Honestly, {other}. It's an epidemic.`,{fov:34})],{weather:'clear',checkpoint:true}),
-  st('sneak','A man in a towel is nobody at all. Get into the changing room of the Hot Springs Bathhouse behind the attendant\'s back',{at:inn('hot_springs',4,-3),radius:4,detectors:['attendant'],checkpoint:true,music:'tension',
-   spawn:[cop('attendant','Bath attendant',inn('hot_springs',1,2),undefined,{preset:'man_town',faction:'guard',behavior:'wander'}),who('roy_teller','Captain Roy Teller','deputy',inn('hot_springs',-3,-3),{outfit:'towel',behavior:'sit'}),thing('trousers',inn('hot_springs',5,-4),'A captain\'s uniform, folded','uniform'),thing('shield',inn('hot_springs',6,-3),'Badge and papers of Captain R. Teller')]}),
+  talk('attendant',`attendant: You're late. You're the new people? Towels to the steam room, uniforms to pressing. That one there, the big fella. Three hours he's been in. He says he's a Smith.
+   bonnie: Which uniform is Mr. Smith's?
+     > any
+   attendant: Number nine. With the gold on. Get the crease in it. He was very particular about the crease.`,{objective:'The bathhouse is short of staff. There is a pile of white jackets by the door',checkpoint:true,music:'town',spawn:[cop('attendant','Bath attendant',inn('hot_springs',1,2),undefined,{preset:'man_town',faction:'guard',behavior:'wander'}),who('roy_teller','Captain Roy Teller','deputy',inn('hot_springs',-3,-3),{outfit:'towel',behavior:'sit'}),thing('trousers',inn('hot_springs',5,-4),'A captain\'s uniform, folded','uniform'),thing('shield',inn('hot_springs',6,-3),'Badge and papers of Captain R. Teller')]}),
   st('collect','Leave him nothing that says who he is',{keys:['trousers','shield'],say:`clyde: He's got his name sewn in his drawers.
      > any
      > kelly: He's got his name sewn in his drawers. That's... is that expensive?
@@ -837,13 +841,11 @@ const dime={
    bonnie: Mrs. Dunmore, I...
    edna: No. Do not say anything. I do not want to have to carry it home with me. Just get me the hat.`),
   {type:'switch',to:'clyde'},
-  st('sneak','Come back after closing and get in through the garage',{at:back('joplin_hideout',-3,2),detectors:['night_a','night_b'],checkpoint:true,music:'tension',weather:'fog',
-   spawn:[cop('night_a','Night deputy',front('joplin_hideout',6,5),'shotgun'),cop('night_b','Night deputy',back('joplin_hideout',10,8),'revolver',{behavior:'wander'})],
-   say:`clyde: You haven't said anything for two hours.
-     > any
-     > if party 2
-    bonnie: No.
-      > if party 2`}),
+  st('survive','Closing time. The last tour is at the foot of the drive, and you are standing between two wax policemen, with the light behind you. Be wax',{seconds:16,checkpoint:true,music:'tension',weather:'fog',failIf:[{distance:{key:'night_a',m:40}}],spawn:[cop('night_a','Night deputy',front('joplin_hideout',6,5),'shotgun'),cop('night_b','Night deputy',back('joplin_hideout',10,8),'revolver',{behavior:'wander'})],say:`night_a: And these are new. Bonnie and Clyde, life size.
+    night_b: They've got the ears wrong.
+    night_a: She's taller than that. Everybody knows she's taller than that.
+    night_b: That one's breathing.
+    night_a: That's the draft. ...Lock up. Lock up, will you, I don't like it in here.`}),
   st('photograph','There is somebody drilling in the front room. Photograph him through the kitchen door',{key:'stubbs_night',spawn:[ped('stubbs_night','deputy','Deputy Wendell Crouch',inn('joplin_hideout',-3,3),'work',{faction:'police',essential:true})],
    say:`clyde: He's making bullet holes. With a brace and bit.
      > any
@@ -868,8 +870,8 @@ const dime={
   talk('orrin_maddox',`orrin_maddox: Two of my men died in that driveway, Wendell. I carried one end of Wiley Dunmore. You've put a rope round it and a sign.
    stubbs_night: It is history, Chief!
    orrin_maddox: It's fourteen steps from the curb. I've counted it too. Take off the badge. No, don't hand it to me. Put it in the case. Put a price on it.
-   orrin_maddox: You two. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.
-     > any: You. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.`,{onDone:{heat:2,places:{joplin_hideout:{guarded:false,boarded:true}}}}),
+   orrin_maddox: You two. I know who you are. I ought to be a good deal angrier than this. Take the other end of that sign.
+     > any: You. I know who you are. I ought to be a good deal angrier than this. Take the other end of that sign.`,{onDone:{places:{joplin_hideout:{guarded:false,boarded:true}}}}),
   st('destroy','Pull down the sign, the turnstile and the rope. Edna Dunmore\'s neighbors have been standing across the road for a month, and now they have come over to help',{keys:['ds_sign','ds_rope'],music:'sorrow',spawn:[prop('ds_sign','crate',front('joplin_hideout',-4,6)),prop('ds_rope','fence',front('joplin_hideout',4,7)),ped('nb','woman_town','Neighbor from across the road',road('joplin_hideout',10,6),'idle',{count:5,spread:7})],say:`nb_0: I've looked at that rope out of my kitchen since April.
     nb_1: Give me that crowbar, honey. You've got a hem.`,heat:0}),
   jump('hat'),
@@ -1089,7 +1091,7 @@ const picture={
     roy_teller: Pathetic. Perfect. You have a future, son.
       > any: Pathetic. Perfect. You have a future, {son|dear}.
       > as: double`,{to:[-4,0,-4]})]),
-  st('sneak','Bonnie has seen a second camera behind the livery stable. Go and see what it is pointed at',{at:open('ghost_town',-22,-14,{layer:'back'}),detectors:['extras_0','extras_1','extras_2'],checkpoint:true,music:'tension'}),
+  st('collect','Lunch. There is a plate for the director, a plate for Miss Day, and a third that nobody will own up to. Take the tray round. Whose is it?',{keys:['pl_a','pl_b','pl_c'],checkpoint:true,music:'town',spawn:[thing('pl_a',open('ghost_town',4,18),'Plate for Mr. Farago','blue_plate'),thing('pl_b',open('ghost_town',2,14),'Plate for Miss Day, no onion','blue_plate'),thing('pl_c',open('ghost_town',-22,-14,{layer:'back'}),'"Behind the livery stable. Do not tell the captain."','blue_plate')],say:`dolores: No onion! I have to be shot at two.`}),
   talk('vane',`vane: Ah. You have found her. My other camera. My good camera.
    bonnie: It's pointed at the lunch table. It's pointed at us.
      > any
@@ -1641,7 +1643,21 @@ const line={
       > if party 2
     clyde: The cement works. Down, not up. It goes in under the kiln house.
       > any`}),
-  st('sneak','Get to the cellar steps under the kiln house',{at:open('cement_works',4,-8,{layer:'cellar'}),detectors:['tap_a','tap_b','tap_c'],music:'tension'}),
+  pick('A telephone wire goes down a flight of cellar steps, past three plain-clothes men and a primus stove. They all look up at once.',[
+   ['fault','"Telephone company. There\'s a fault on your fault."','tap_ok',{}],
+   ['tea','"Is that tea? The captain said there\'d be tea."','tap_tea',{}]],{checkpoint:true,timeLimit:20,music:'tension'}),
+  label('tap_tea'),
+  talk('tap_a',`tap_a: Which captain?
+   clyde: Which have you got?
+     > any
+   tap_a: ...It's stewed. Help yourself. He's down there with his headphones on, he won't hear you. He never hears anybody.`),jump('tap_in'),
+  label('tap_ok'),
+  talk('tap_b',`tap_b: We're not supposed to HAVE a wire.
+   bonnie: Then it's very faulty.
+     > any
+   tap_b: ...Down the steps.`),
+  label('tap_in'),
+  st('goto','Down the cellar steps, under the kiln house',{at:open('cement_works',4,-8,{layer:'cellar'}),radius:5,onFoot:true}),
   jump('saved','law_whipple_saved'),
   talk('whipple',`whipple: Do not shoot, the machine is government property. ...Oh. It is you.
    bonnie: Mr. Whipple.
@@ -1931,8 +1947,7 @@ export default withCrew([alibi,costs,prints,penny,dime,everybody,picture,stories
   'Ink all ten fingers':'Ink all ten fingers and sign it. "He never touched it. I did."'}},
  sm_law_dime:{cast:['bonnie']},
  sm_law_everybody:{cast:['clyde'],limp:true},
- sm_law_picture:{cast:['clyde','bonnie'],limp:true,text:{
-  'Bonnie has seen a second':'There is a second camera behind the livery stable. Go and see what it is pointed at'}},
+ sm_law_picture:{cast:['clyde','bonnie'],limp:true},
  sm_law_stories:{cast:['clyde','bonnie'],limp:true},
  sm_law_badge:{limp:true,text:{
   'Seventy cents for the biscuits':'Seventy cents for the biscuits was entered in the parish accounts. It is not known how the bandit responsible enjoyed the experience.',

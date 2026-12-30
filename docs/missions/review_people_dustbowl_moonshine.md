@@ -69,3 +69,8 @@ Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mi
 | Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
 
 Still weak: *The House Has Left* and *Six in a Cellar* are mostly held buttons, though good ones. The rain needs crowds that really run.
+
+### Third pass, 30 December 2026
+Sneaking past somebody was in 62% of the 128 missions and is now in 30% (39). It stayed where being seen changes the story. Elsewhere people now carry flour with the thieves, bring in the coal, sweep the preacher's church, roll drums, stand in a gap in the chain, and take the catfish in by the gate.
+A policeman gives a head start twice in the whole set: Dunning's dinner (`st_24`) and Hamer's pie (*Room Nine*). Held buttons with nothing at stake: 14% to 13%.
+The price: "gather these things" is in 70% of missions, from 66%. That is the next thing to watch.

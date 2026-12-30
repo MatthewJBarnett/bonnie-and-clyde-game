@@ -234,6 +234,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
    bonnie: Mama.
    emma: I telephoned Houston. There isn't a Houston number for a company that doesn't exist. Did you know that? The operator was very kind.
    bonnie: I didn't want you to worry.
+   emma: I'd sooner have it than wonder, Bonnie. Any time you like. It doesn't go bad with keeping.
    emma: You're my child. It isn't a tap.`),jump('ask'),
   label('knows'),talk(`emma: You told me he'd die. I've been turning it over. You never said what you'd do, after.
    bonnie: No.
@@ -296,10 +297,18 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
    wd_jones: I want to go home.
    clyde: You can't, now. That's what it is. That's all it ever is, Dub. It's a door and it only goes the one way.
    wd_jones: But I only came for the ride.`),
+  talk(`bonnie: Somebody's going to look for that. She'll look in the same drawer every day.
+   wd_jones: Can't we take it back? If a thing can go one way it can go the other.
+   clyde: I took a whole car back once. ...It was harder than taking it.`),
   pick('The rattle weighs nothing at all.',[
    ['return','Drive back. Leave it where the wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
    ['keep','Put it back under the seat and burn the car','burn',{st_burned_rattle:true},{sympathy:-3}]]),
-  label('give_back'),st('sneak',{at:F('hoover_camp',6,6),detectors:['mourner_0','mourner_1'],objective:'Leave it on the step. There are people in the yard',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],failIf:[{kills:1}]}),jump('close'),
+  label('give_back'),use(F('hoover_camp',4,6),'Set it on the step','There are women in the yard, and a wreath already. You could throw it over the fence. Take your hat off, and walk up to the house',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Are you from Dale's work?
+   clyde: No ma'am. This was in the road.
+   mourner_1: That's... where did you get that? Where did you GET that?
+   clyde: It was in the road, ma'am. I'm sorry for your trouble.
+   mourner_0: Did you see who they were?
+   clyde: ...Yes ma'am. There was a boy.`}),jump('close'),
   label('burn'),st('destroy',{keys:['jessup_car'],objective:'Burn the roadster',spawn:[thing('can','jerrycan',B('cotton_gin',4,10),'Can of gasoline')]}),
   label('close'),
   cut('',[shot('@bonnie',[.8,1.4,1.5],'@bonnie',6,`bonnie: He's asleep. He's got his thumb folded in his fist like a baby does.

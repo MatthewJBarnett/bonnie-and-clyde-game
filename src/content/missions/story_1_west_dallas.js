@@ -17,7 +17,8 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    bonnie: I've only got two arms, Marco!
    marco: THREE! I'm paying for four!`}),
   ...branch([['st_slow_plates',talk(`marco: Sixty. That was my mother's plate, that one. She has eleven left.`)]]),
-  use('@laidoff','Pour his coffee','Table by the window. He has been there since noon',{hold:1.2}),
+  use('@laidoff','Pour his coffee','Table by the window. He has been there since noon',{hold:1.2,say:`marco: Be nice to that one too, Bonnie! You never know which of them is going to be somebody!
+   laidoff: I came down on the freights, miss. Nine lines. I know every bad switch from here to Chicago. ...I don't forget a cup of coffee, either. I've not got a lot else to remember.`}),
   pick('He has been counting the same seven cents for an hour. Now there is a slice of pie inside his coat, and Sergeant Dunning is looking at the empty plate.',[
    ['pay','"That one\'s mine, Sergeant. I bought it for him." Cover the pie','paid_pie',{st_kind_waitress:true},{money:-0.15,sympathy:2}],
    ['spill','Trip. Give the sergeant a lapful of coffee, and the man time to reach the door','spilled',{st_kind_waitress:true,st_spilled_coffee:true},{sympathy:2}],
@@ -161,7 +162,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_goo
    ['yes','"I read everything you give me."','',{st_gun_willing:true}],
    ['angry','"You\'ll get yourself killed, and then who\'ll I be sore at?"','',{st_gun_angry:true}]]),
   go('dallas_mansion','Find the house on Swiss Avenue. Key under the flowerpot',{say:`bonnie: He draws a nice map. Little trees and everything. You'd think it was a picnic.`}),
-  use(F('dallas_mansion',2,1),'Look under the flowerpot','Find the key',{hold:1.5}),
+  st('collect',{keys:['pot_key'],objective:'Nine flowerpots. He did not draw which. Find the key',spawn:[{...thing('pot_key','skeleton_keys',F('dallas_mansion',2.5,1),'A key, and an earwig'),quest:true}]}),
   st('sneak',{at:I('dallas_mansion',-3,-3),detectors:['housekeeper'],objective:'Slip past the housekeeper to the study',checkpoint:true,spawn:[ped('housekeeper','woman_town',I('dallas_mansion',4,1),{name:'Housekeeper',behavior:'wander',essential:true}),thing('pistol','revolver',I('dallas_mansion',-4,-4),'Pistol in a sock drawer')],failIf:[{detected:true}],say:`bonnie: Just a girl in somebody's hallway. Heart, hush.`}),
   st('collect',{keys:['pistol'],objective:'Search the drawer'}),
   st('sneak',{at:F('dallas_mansion',10,16),detectors:['housekeeper'],objective:'Leave the way you came',failIf:[{detected:true}]}),
@@ -305,7 +306,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
     clyde: That's a church bell.`,{lookUp:3})],{music:'chase'}),
   st('lose',{key:'posse_0',distance:90,objective:'Run for the fields. The car is stuck to its axles',heat:1,spawn:[ped('posse','farmer',F('grapevine_store',-6,18),{name:'Townsman',count:4,spread:8,behavior:'hostile',weapon:'bat',faction:'civilian'})],failIf:[{kills:1}],say:`bonnie: Mud! I've got it in my SHOES!
    clyde: Leave them! Leave the shoes!`}),
-  use(F('grapevine_store',-60,60),'Untie the mules','Borrow transport from the farmer\'s lot',{hold:2,spawn:[prop('hitch','fence',F('grapevine_store',-62,60))],say:`raymond: No.
+  st('collect',{keys:['ml_a','ml_b'],objective:'Borrow transport from the farmer\'s lot. One rope each. They have already begun to look disappointed',spawn:[prop('hitch','fence',F('grapevine_store',-62,60)),{...thing('ml_a','rope',F('grapevine_store',-62,60),'Halter rope, with a mule on the other end'),quest:true},{...thing('ml_b','rope',F('grapevine_store',-56,63),'Halter rope. This one bites'),quest:true}],say:`raymond: No.
    clyde: You want to walk?
    raymond: I want it understood that nobody hears about this.`}),
   st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.12,.2,.28]),laps:1,rivals:[],onFoot:true,objective:'Ride for the river. A mule has one speed, and it is the same speed as a deacon with a lantern',music:'chase',checkpoint:true,failIf:[{kills:1}],spawn:[ped('deacons','farmer',on('grapevine_store','red_river_bridge',.02),{name:'Townsman',count:3,spread:6,behavior:'hostile',weapon:'bat',faction:'civilian'})],say:`bonnie: Can't it go any faster?

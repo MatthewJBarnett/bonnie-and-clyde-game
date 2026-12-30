@@ -989,7 +989,32 @@
      ]
     ],
     "with": "frye",
-    "objective": "Turn your back, and do not look round"
+    "objective": "Turn your back, and do not look round",
+    "move": {
+     "frye": {
+      "x": -715,
+      "z": 38,
+      "indoor": true,
+      "ref": [
+       "in",
+       "grapevine_bank",
+       0,
+       -5
+      ],
+      "mark": "safe"
+     },
+     "loomis": {
+      "x": -715,
+      "z": 45,
+      "indoor": true,
+      "ref": [
+       "in",
+       "grapevine_bank",
+       0,
+       2
+      ]
+     }
+    }
    },
    {
     "type": "choice",
@@ -14594,19 +14619,35 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "radio_mast",
-     "dx": -15,
-     "dz": -15,
-     "layer": "back"
-    },
-    "detectors": [
-     "mast_a",
-     "mast_b"
-    ],
-    "objective": "Slip round to the back door of the studio",
-    "checkpoint": true
+    "type": "dialogue",
+    "with": "mast_a",
+    "checkpoint": true,
+    "objective": "Clem has lent you his badge, and his whistle. Walk up to the guard on the front door",
+    "lines": [
+     [
+      "mast_a",
+      "Studio's closed. Members only."
+     ],
+     [
+      "clyde",
+      "Number two hundred and eleven.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mast_a",
+      "...That's one of ours. You come to be in the audience? He likes an audience. Blow the whistle when he says \"net\"."
+     ],
+     [
+      "bonnie",
+      "Do we get a chair?",
+      {
+       "any": true,
+       "kelly": "Is there a seat near the microphone?"
+      }
+     ]
+    ]
    },
    {
     "type": "interact",
@@ -14701,50 +14742,139 @@
     "with": "tarrant"
    },
    {
-    "type": "defend",
-    "at": "radio_mast",
-    "seconds": 45,
-    "objective": "Keep the guards out until she gets to the letter Z",
-    "music": "shootout",
+    "type": "photograph",
+    "at": {
+     "loc": "radio_mast",
+     "dx": 30,
+     "dz": 60
+    },
     "checkpoint": true,
-    "waves": [
+    "music": "tension",
+    "objective": "She has got to the letter H. The guards are at the studio door with an axe. Look out of the window. There is something wrong with the prairie",
+    "spawn": [
      {
-      "delay": 1,
-      "spawn": [
-       {
-        "key": "mast_c",
-        "type": "ped",
-        "preset": "gangster",
-        "name": "Station guard",
-        "at": {
-         "loc": "radio_mast",
-         "dx": 42,
-         "dz": 30
-        },
-        "behavior": "hostile",
-        "weapon": "shotgun",
-        "faction": "criminal",
-        "health": 90
-       },
-       {
-        "key": "mast_d",
-        "type": "ped",
-        "preset": "gangster",
-        "name": "Station guard",
-        "at": {
-         "loc": "radio_mast",
-         "dx": -42,
-         "dz": 26
-        },
-        "behavior": "hostile",
-        "weapon": "revolver",
-        "faction": "criminal",
-        "health": 90
-       }
-      ]
+      "key": "arrivals",
+      "type": "ped",
+      "preset": "farmer",
+      "name": "Posse member, with a whistle",
+      "at": {
+       "loc": "radio_mast",
+       "dx": 30,
+       "dz": 56
+      },
+      "behavior": "idle",
+      "count": 6,
+      "spread": 12
+     },
+     {
+      "key": "posse_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "loc": "radio_mast",
+       "dx": 24,
+       "dz": 62
+      },
+      "heading": 0
+     },
+     {
+      "key": "clem_yoder",
+      "type": "ped",
+      "resident": "clem_yoder",
+      "preset": "farmer",
+      "name": "Clem Yoder",
+      "at": {
+       "loc": "radio_mast",
+       "dx": 22,
+       "dz": 34
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true,
+      "weapon": "shotgun"
+     },
+     {
+      "key": "mast_c",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Station guard",
+      "at": {
+       "loc": "radio_mast",
+       "dx": 6,
+       "dz": 8
+      },
+      "behavior": "guard",
+      "weapon": "shotgun",
+      "faction": "criminal",
+      "health": 90
+     },
+     {
+      "key": "mast_d",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Station guard",
+      "at": {
+       "loc": "radio_mast",
+       "dx": -5,
+       "dz": 8
+      },
+      "behavior": "guard",
+      "weapon": "revolver",
+      "faction": "criminal",
+      "health": 90
      }
     ],
     "say": [
+     [
+      "bonnie",
+      "Those aren't stars. They're coming up the road.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "clyde",
+      "That's every truck in three counties. That's... are they blowing WHISTLES?",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "escort",
+    "key": "clem_yoder",
+    "at": {
+     "loc": "radio_mast",
+     "dx": 2,
+     "dz": 6
+    },
+    "failIf": [
+     {
+      "dead": "clem_yoder"
+     },
+     {
+      "kills": 1
+     }
+    ],
+    "objective": "Four hundred people paid a dollar to arrest somebody. Clem has a tin badge, a wasp nest, and two men with real guns in front of him. Do not do it for him. Walk beside him",
+    "say": [
+     [
+      "mast_c",
+      "That's near enough, old man."
+     ],
+     [
+      "clem_yoder",
+      "Is it? I'm number two hundred and eleven. That's two hundred and ten, there, and that's his mother. I expect you could shoot me. Then I expect you'd have to talk to Hattie."
+     ],
+     [
+      "mast_c",
+      "...How many of you ARE there?"
+     ],
+     [
+      "clem_yoder",
+      "He never would tell us. We've been counting on the way."
+     ],
      [
       "bonnie",
       "(On the air.) \"Yoder, Boise City. Wife, NOT deaf.\" I've corrected that one.",
@@ -15172,18 +15302,102 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "choice",
+    "prompt": "Two Harbins with guns, one hill, and you with a wooden box in your arms that has DANGER painted on it. One of them has begun to walk over.",
+    "timeLimit": 20,
+    "checkpoint": true,
+    "options": [
+     {
+      "id": "powder",
+      "text": "\"Powder crew. The company's closing the old adit. Would you hold the end of this wire?\"",
+      "goto": "powder"
+     },
+     {
+      "id": "maddox",
+      "text": "\"The chief of police is at your front door. I'd go and look, if I were you\"",
+      "goto": "maddox"
+     },
+     {
+      "id": "plain",
+      "text": "Say nothing. Put the box down very, very gently, and walk backwards",
+      "goto": "powder"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "powder"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "watch_a",
+      "How far back do I stand?"
+     ],
+     [
+      "clyde",
+      "Can you see the road?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "watch_a",
+      "Yes."
+     ],
+     [
+      "clyde",
+      "Then further than that.",
+      {
+       "any": true,
+       "nelson": "Then what are you still doing HERE?"
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "adit"
+   },
+   {
+    "type": "label",
+    "name": "maddox"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "watch_b",
+      "Maddox? He's been out there shouting since noon. ...Is he coming IN?"
+     ],
+     [
+      "bonnie",
+      "He's taken his coat off.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "watch_b",
+      "Cobb! COBB! He's taken his COAT off!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "adit"
+   },
+   {
+    "type": "goto",
     "at": {
      "loc": "commerce_mine",
      "dx": -16,
      "dz": -20
     },
-    "detectors": [
-     "watch_a",
-     "watch_b"
-    ],
-    "objective": "Slip past the lookouts to the old ventilation adit",
-    "checkpoint": true,
+    "radius": 6,
+    "onFoot": true,
+    "objective": "Carry the box round to the old ventilation adit, like people who do it for a living",
     "say": [
      [
       "clyde",
@@ -17855,9 +18069,9 @@
      ],
      [
       "amos_kern",
-      "I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. I'm going to walk round this church once, slowly, for my digestion. Corporal, you stay. You're a witness. You other two are a draught I felt.",
+      "I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. Miss Coe, sit down on this step with me, and read it out from the top. All of it. Corporal, you stay. You're a witness. You other two are standing in my light.",
       {
-       "any": "I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. I'm going to walk round this church once, slowly, for my digestion. Corporal, you stay. You're a witness. The rest of you is a draught I felt."
+       "any": "I was at Belleau Wood. The bonus was four hundred and nine dollars. I had plans for mine, too. Miss Coe, sit down on this step with me, and read it out from the top. All of it. Corporal, you stay. You're a witness. The rest of you are standing in my light."
       }
      ],
      [
@@ -17878,42 +18092,44 @@
     }
    },
    {
-    "type": "race",
-    "checkpoints": [
+    "type": "goto",
+    "at": {
+     "loc": "gibsland_church",
+     "dx": 62,
+     "dz": 40
+    },
+    "radius": 9,
+    "onFoot": true,
+    "music": "romance",
+    "objective": "Eight neighbors with lamps are going home, and seem to have decided to go home on every side of you. Walk with them",
+    "spawn": [
      {
-      "loc": "gibsland_church",
-      "dx": -24,
-      "dz": 2
-     },
-     {
-      "loc": "gibsland_church",
-      "dx": -14,
-      "dz": -26
-     },
-     {
-      "loc": "gibsland_church",
-      "dx": 18,
-      "dz": -26
-     },
-     {
-      "loc": "gibsland_church",
-      "dx": 46,
-      "dz": -8
+      "key": "parish",
+      "type": "ped",
+      "preset": "woman_town",
+      "name": "Neighbor with a lamp",
+      "at": {
+       "loc": "gibsland_church",
+       "dx": 16,
+       "dz": 14
+      },
+      "behavior": "idle",
+      "count": 8,
+      "spread": 6
      }
     ],
-    "laps": 1,
-    "rivals": [],
-    "onFoot": true,
-    "timeLimit": 60,
-    "objective": "He has started round the church by the left. Go round it by the left, too, at just his speed, and keep a whole church between you until you are among the trees",
-    "music": "tension",
-    "onFail": {
-     "heat": 1
-    },
     "say": [
      [
-      "amos_kern",
-      "(Round the corner, humming.) Fine night. Fine night for not seeing a thing."
+      "parish_0",
+      "Mind the step, honey. It isn't there."
+     ],
+     [
+      "parish_1",
+      "I have not seen a soul."
+     ],
+     [
+      "parish_2",
+      "It's this lamp. It only shines the one way."
      ]
     ]
    },
@@ -18187,21 +18403,41 @@
     "objective": "Cut the telephone line behind the jail"
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "stringtown_jail",
-     "dx": 14,
-     "dz": -15
-    },
-    "detectors": [
-     "night_dep"
-    ],
-    "objective": "Slip past the night deputy to the back door",
+    "type": "interact",
+    "key": "night_dep",
+    "prompt": "Hold his ladder",
+    "hold": 3,
     "checkpoint": true,
     "failIf": [
      {
       "kills": 1
      }
+    ],
+    "objective": "The night deputy has come out to see what is wrong with his telephone. He has a ladder, a lantern, and nobody to steady it. Offer",
+    "say": [
+     [
+      "night_dep",
+      "That's neighborly. It's the insulators. They get birds."
+     ],
+     [
+      "clyde",
+      "You all right up there?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "night_dep",
+      "I can see the whole of Atoka County from... Say. Where'd the ladder go?"
+     ],
+     [
+      "bonnie",
+      "We're only borrowing it.",
+      {
+       "any": true,
+       "ma_barker": "You stay up there and get some air, dear."
+      }
+     ]
     ]
    },
    {
@@ -21619,20 +21855,125 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "dallas_speakeasy",
-     "dx": -16,
-     "dz": -12,
-     "snap": "road"
-    },
-    "detectors": [
-     "wheelman",
-     "bouncer"
+    "type": "choice",
+    "prompt": "The driver is a policeman, asleep with his hat over his eyes and the window down. The doorman of the Blue Lantern is watching you cross the street.",
+    "timeLimit": 20,
+    "options": [
+     {
+      "id": "round",
+      "text": "Bang on the roof. \"Captain wants her round the back. Now. He's got company.\"",
+      "goto": "ask_him",
+      "effects": {
+       "flags": {
+        "dr_told_stacey": true
+       }
+      }
+     },
+     {
+      "id": "wash",
+      "text": "Take off your coat, find a bucket, and start washing the car",
+      "goto": "wash",
+      "effects": {
+       "flags": {
+        "dr_told_stacey": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "ask_him"
+   },
+   {
+    "type": "dialogue",
+    "with": "wheelman",
+    "lines": [
+     [
+      "wheelman",
+      "Huh? Company? What, HER? Lord. Mind the car, will you, bud, I have to go and hide his other hat."
+     ],
+     [
+      "clyde",
+      "Take your time.",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "in_packard"
+   },
+   {
+    "type": "label",
+    "name": "wash"
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "pk_bucket",
+     "pk_rag"
     ],
-    "onFoot": true,
-    "objective": "Reach the Packard through the alley without being seen",
+    "objective": "Nobody ever stopped a person who was washing a car. A bucket from the alley, a rag off the line",
+    "spawn": [
+     {
+      "key": "pk_bucket",
+      "type": "pickup",
+      "item": "milk_can",
+      "label": "A bucket",
+      "at": {
+       "loc": "dallas_speakeasy",
+       "dx": -24,
+       "dz": -10,
+       "snap": "road"
+      },
+      "quest": true
+     },
+     {
+      "key": "pk_rag",
+      "type": "pickup",
+      "item": "bandana",
+      "label": "A rag. It was somebody's shirt",
+      "at": {
+       "loc": "dallas_speakeasy",
+       "dx": -6,
+       "dz": -14,
+       "snap": "road"
+      },
+      "quest": true
+     }
+    ],
     "say": [
+     [
+      "bouncer",
+      "Get behind the ears. He looks behind the ears."
+     ],
+     [
+      "wheelman",
+      "(Without opening his eyes.) Don't scratch her."
+     ],
+     [
+      "bonnie",
+      "Lift your elbow, Officer.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "wheelman",
+      "(He lifts it. Presently he gets out, to give you room, and goes in for a beer.)"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "in_packard"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "bonnie",
       "Clyde. The driver's got a badge on.",
@@ -22626,12 +22967,64 @@
     ]
    },
    {
-    "type": "interact",
-    "at": "grapevine_store",
-    "prompt": "Fill the tank and the radiator",
-    "hold": 3,
-    "objective": "Water, fuel, and go",
-    "checkpoint": true
+    "type": "collect",
+    "keys": [
+     "pit_gas",
+     "pit_water",
+     "pit_oil"
+    ],
+    "timeLimit": 45,
+    "onFail": {
+     "flags": {
+      "dr_slow_pit": true
+     }
+    },
+    "objective": "Gas, water, oil, all three at once. The old man who does it is asleep, and Hattie is reading out the time",
+    "checkpoint": true,
+    "spawn": [
+     {
+      "key": "pit_gas",
+      "type": "pickup",
+      "item": "jerrycan",
+      "label": "Can of gasoline",
+      "at": {
+       "loc": "grapevine_store",
+       "dx": 8,
+       "dz": 12
+      },
+      "quest": true
+     },
+     {
+      "key": "pit_water",
+      "type": "pickup",
+      "item": "radiator_water",
+      "label": "Bucket for the radiator",
+      "at": {
+       "loc": "grapevine_store",
+       "dx": -7,
+       "dz": 12
+      },
+      "quest": true
+     },
+     {
+      "key": "pit_oil",
+      "type": "pickup",
+      "item": "motor_oil",
+      "label": "Quart of oil",
+      "at": {
+       "loc": "grapevine_store",
+       "dx": 2,
+       "dz": 16
+      },
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "hattie",
+      "Twenty-nine minutes past. I am not hurrying you. I am only reading it."
+     ]
+    ]
    },
    {
     "type": "dialogue",
@@ -24612,17 +25005,15 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "loc": "kansas_racetrack",
      "dx": 34,
      "dz": 68
     },
-    "detectors": [
-     "lyle"
-    ],
+    "radius": 5,
     "onFoot": true,
-    "objective": "Somebody is under the grandstand with a hacksaw. Get close.",
+    "objective": "The band has stopped, and the music has not. Go and look under the grandstand",
     "music": "tension",
     "checkpoint": true,
     "say": [
@@ -24868,28 +25259,18 @@
     "name": "paid"
    },
    {
-    "type": "sneak",
+    "type": "escort",
+    "key": "pickle",
     "at": {
      "loc": "kansas_racetrack",
-     "dx": -90,
+     "dx": -96,
      "dz": 30,
      "snap": "road"
     },
-    "radius": 10,
-    "onFoot": true,
-    "detectors": [
-     "goon_0",
-     "goon_1",
-     "goon_2"
-    ],
-    "objective": "Two thousand people are leaving the fairground by one gate, and Doyle's men are standing at it with bats, reading faces. Go out with the crowd. Carry somebody's baby. Limp",
-    "music": "tension",
+    "timeLimit": 75,
     "checkpoint": true,
-    "failIf": [
-     {
-      "detected": true
-     }
-    ],
+    "music": "tension",
+    "objective": "Doyle's men are at the only gate with bats, reading faces. An old lady with a first prize pickle would be glad of an arm. Two thousand people are making way for her. Nobody looks at who is holding the arm",
     "onFail": {
      "flags": {
       "dr_doyle_saw": true
@@ -24926,12 +25307,38 @@
       "behavior": "wander",
       "count": 6,
       "spread": 12
+     },
+     {
+      "key": "pickle",
+      "type": "ped",
+      "preset": "woman_town",
+      "name": "Mrs. Ottoline Krebs, first prize",
+      "at": {
+       "loc": "kansas_racetrack",
+       "dx": -14,
+       "dz": 26,
+       "snap": "road"
+      },
+      "behavior": "idle",
+      "essential": true
      }
     ],
     "say": [
      [
       "doyle",
       "Four hundred bucks! Thoughtful, I said! THOUGHTFUL!"
+     ],
+     [
+      "pickle",
+      "Eleven years I have been second. You may carry it. Do not tilt it."
+     ],
+     [
+      "goon_0",
+      "Hold on, you two..."
+     ],
+     [
+      "pickle",
+      "Young man, is that a BAT? Stand up straight."
      ]
     ]
    },
@@ -27206,19 +27613,80 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "lumber_mill",
-     "dx": 2,
-     "dz": -2
-    },
-    "detectors": [
-     "hand_a",
-     "hand_b"
+    "type": "collect",
+    "keys": [
+     "cm_top",
+     "cm_back",
+     "cm_barrel"
     ],
-    "onFoot": true,
-    "objective": "Slip into the back room of the company commissary",
-    "music": "tension"
+    "timeLimit": 80,
+    "music": "tension",
+    "objective": "It is payday, and the commissary is open late, to get it all back. Be the worst customers they ever had. Ask for what is on the top shelf, and at the back, and in the bottom of the barrel, until both storemen are up ladders",
+    "onFail": {
+     "heat": 1
+    },
+    "spawn": [
+     {
+      "key": "cm_top",
+      "type": "pickup",
+      "item": "work_boots",
+      "label": "Child's shoes, top shelf",
+      "at": {
+       "loc": "lumber_mill",
+       "dx": 5,
+       "dz": -4
+      },
+      "quest": true
+     },
+     {
+      "key": "cm_back",
+      "type": "pickup",
+      "item": "lantern",
+      "label": "A lamp chimney, right at the back",
+      "at": {
+       "loc": "lumber_mill",
+       "dx": -3,
+       "dz": -6
+      },
+      "quest": true
+     },
+     {
+      "key": "cm_barrel",
+      "type": "pickup",
+      "item": "crackers",
+      "label": "The LAST cracker in the barrel",
+      "at": {
+       "loc": "lumber_mill",
+       "dx": 1,
+       "dz": 3
+      },
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "hand_a",
+      "These?"
+     ],
+     [
+      "bonnie",
+      "Have you got them in a brown?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "hand_a",
+      "Those ARE brown."
+     ],
+     [
+      "bonnie",
+      "In a sadder brown.",
+      {
+       "any": true
+      }
+     ]
+    ]
    },
    {
     "type": "minigame",
@@ -27752,15 +28220,25 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "loc": "west_dallas_church",
-     "dx": 0,
-     "dz": -4
-    },
-    "prompt": "Lift the third board",
-    "hold": 2,
-    "objective": "Find Tomás Ortega's birth paper under the floor",
+    "type": "collect",
+    "keys": [
+     "tomas_paper"
+    ],
+    "objective": "Find Tomás Ortega's birth paper, under the third board from the stove",
+    "spawn": [
+     {
+      "key": "tomas_paper",
+      "type": "pickup",
+      "item": "registered_mail",
+      "label": "Birth paper, in a tobacco tin",
+      "at": {
+       "loc": "west_dallas_church",
+       "dx": 0,
+       "dz": -4
+      },
+      "quest": true
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -34241,17 +34719,14 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "boise_church",
-     "dx": 0,
-     "dz": 0
-    },
-    "detectors": [
-     "pike"
+    "type": "collect",
+    "keys": [
+     "tb_pail",
+     "tb_mop",
+     "tb_drift"
     ],
-    "objective": "Slip into the Prairie Tabernacle while Pike is outside",
     "checkpoint": true,
+    "objective": "Brother Pike is digging his own church out of the dust, by himself, and swearing at it under his breath. Take a shovel. Nobody minds where you go in a church if you are carrying dirt out of it",
     "spawn": [
      {
       "key": "pike",
@@ -34262,7 +34737,60 @@
       "behavior": "wander",
       "resident": "josiah_pike",
       "essential": true
+     },
+     {
+      "key": "tb_pail",
+      "type": "pickup",
+      "item": "milk_can",
+      "label": "Pail of dust, front pew",
+      "at": {
+       "loc": "boise_church",
+       "dx": 4,
+       "dz": 4
+      },
+      "quest": true
+     },
+     {
+      "key": "tb_mop",
+      "type": "pickup",
+      "item": "shovel",
+      "label": "A shovel, by the font",
+      "at": {
+       "loc": "boise_church",
+       "dx": -4,
+       "dz": 5
+      },
+      "quest": true
+     },
+     {
+      "key": "tb_drift",
+      "type": "pickup",
+      "item": "cement_sacks",
+      "label": "The drift behind the pulpit",
+      "at": {
+       "loc": "boise_church",
+       "dx": 0,
+       "dz": -3
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "pike",
+      "I did not ask for help."
+     ],
+     [
+      "clyde",
+      "No, sir.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "pike",
+      "I asked for rain. ...Not behind the pulpit! I shall do behind the pulpit. I shall just, I shall go for another pail."
+     ]
     ]
    },
    {
@@ -35565,41 +36093,21 @@
     "lines": [
      [
       "beecham",
-      "I'll take him. Then I'm going to count to a hundred, because I know the sound of that motor. You drove past me once.",
+      "I know the sound of that motor. You drove past me once, in the dust. By rights I'd take the lot of you in.",
       {
-       "any": "I'll take him. Then I'm going to count to a hundred, because I know the sound of that motor. It drove past me once."
+       "any": "I know the sound of that motor. It drove past me once, in the dust. By rights I'd take the lot of you in."
       }
      ],
      [
       "clyde",
-      "Start counting.",
+      "And?",
       {
-       "any": true,
-       "nelson": "Count. Slow."
+       "any": true
       }
-     ]
-    ]
-   },
-   {
-    "type": "goto",
-    "at": {
-     "loc": "kansas_grain",
-     "dx": -60,
-     "dz": 20,
-     "snap": "road"
-    },
-    "radius": 16,
-    "inVehicle": true,
-    "timeLimit": 100,
-    "objective": "One, says Deputy Beecham, and shuts his eyes. Two. Be past the elevator by a hundred",
-    "music": "chase",
-    "onFail": {
-     "heat": 2
-    },
-    "say": [
+     ],
      [
       "beecham",
-      "...thirty-eight. Thirty-nine. Is that a carburettor? ...Forty."
+      "And the county has the one pair of handcuffs, and he's wearing them. Get off my porch."
      ]
     ]
    },
@@ -38099,18 +38607,16 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "loc": "cattle_ranch",
      "dx": -80,
      "dz": 58
     },
-    "detectors": [
-     "thief_0",
-     "thief_1"
-    ],
-    "objective": "Get close to the men at the fence without being seen",
+    "radius": 6,
+    "onFoot": true,
     "checkpoint": true,
+    "objective": "Lamps at the fence, and somebody whistling. They have not seen you, because they are expecting somebody. Walk up and be them",
     "spawn": [
      {
       "key": "thief",
@@ -38154,6 +38660,53 @@
       "driver": "dutch"
      }
     ]
+   },
+   {
+    "type": "choice",
+    "prompt": "\"You're late,\" says the man with the fence post. \"Are you the ones from the buyer?\"",
+    "timeLimit": 18,
+    "options": [
+     {
+      "id": "yes",
+      "text": "\"He wants to know why it's taking so long.\"",
+      "goto": "lion_in",
+      "effects": {
+       "flags": {
+        "dust_lion_late": true
+       }
+      }
+     },
+     {
+      "id": "lion",
+      "text": "\"We're from the circus. Have you seen a lion?\"",
+      "goto": "lion_ask"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "lion_ask"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "dutch",
+      "Have we SEEN one? She's been all over here. Look at the size of that foot!"
+     ],
+     [
+      "thief_0",
+      "(Whispering.) Is there really a lion, Dutch?"
+     ],
+     [
+      "dutch",
+      "...Shut up."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "lion_in"
    },
    {
     "type": "dialogue",
@@ -41968,19 +42521,12 @@
     "with": "opal"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 284,
-     "z": 819,
-     "level": "top"
-    },
-    "detectors": [
-     "plain_0",
-     "plain_1",
-     "plain_2"
-    ],
+    "type": "interact",
+    "key": "plain_0",
+    "prompt": "\"Peppermint, sir?\"",
+    "hold": 1.5,
     "checkpoint": true,
-    "objective": "Teller's plain-clothes men have the lobby. Take the fire escape up to the projection booth",
+    "objective": "Three of Teller's men are in the lobby, pretending to read programs. The usher's tray is on the counter, and his cap. Go down the aisle selling peppermints, and up the little stair at the end of it",
     "spawn": [
      {
       "key": "plain",
@@ -42024,6 +42570,38 @@
       "behavior": "work",
       "essential": true
      }
+    ],
+    "say": [
+     [
+      "plain_0",
+      "How much?"
+     ],
+     [
+      "bonnie",
+      "Five cents. Your program's upside down.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "plain_0",
+      "...Thanks."
+     ],
+     [
+      "plain_1",
+      "Give me two. Is he in there?"
+     ],
+     [
+      "bonnie",
+      "Who, sir?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "plain_1",
+      "Nobody."
+     ]
     ]
    },
    {
@@ -42128,19 +42706,20 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 291,
-     "z": 805,
-     "level": "back"
-    },
-    "detectors": [
-     "plain_0",
-     "plain_1",
-     "plain_2"
-    ],
+    "type": "photograph",
+    "key": "plain_0",
     "checkpoint": true,
-    "objective": "Leave by the stage door while Teller's men follow Alvin"
+    "objective": "From the stage door you can see the street. Alvin is being arrested, by three men, in the chalk stripe, and he is magnificent. Raymond will want to see this",
+    "say": [
+     [
+      "alvin",
+      "(Across the street.) You'll never hold ME! Mind the lapel."
+     ],
+     [
+      "ray",
+      "He's doing my chin. Is that what I do with my chin?"
+     ]
+    ]
    },
    {
     "type": "jump",
@@ -43598,17 +44177,10 @@
     "with": "finch"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1027,
-     "z": -1227,
-     "indoor": true
-    },
-    "detectors": [
-     "super"
-    ],
+    "type": "dialogue",
+    "with": "super",
     "checkpoint": true,
-    "objective": "Slip past the supervisor and up to the exchange above Joplin Depot",
+    "objective": "There is a supervisor at the foot of the stairs to the exchange. W.D. says to leave her to him",
     "spawn": [
      {
       "key": "super",
@@ -43635,6 +44207,28 @@
       "essential": true,
       "resident": "josie_kemp"
      }
+    ],
+    "lines": [
+     [
+      "super",
+      "No visitors on the exchange."
+     ],
+     [
+      "wd_jones",
+      "No, ma'am. I've come about the mouse."
+     ],
+     [
+      "super",
+      "What mouse?"
+     ],
+     [
+      "wd_jones",
+      "There's always a mouse, ma'am. It's when there's two you've got to... don't move your foot."
+     ],
+     [
+      "super",
+      "(From the top of a chair.) Go up! Go UP! Take your time!"
+     ]
     ]
    },
    {
@@ -43728,17 +44322,15 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "x": 845,
      "z": -1031
     },
-    "detectors": [
-     "badge_0",
-     "badge_1"
-    ],
+    "radius": 7,
+    "onFoot": true,
     "checkpoint": true,
-    "objective": "Line nine ends at the old mine office. Go and see who is on it",
+    "objective": "Line nine ends at the old mine office. Two men with tin badges are pitching pennies against the wall of it, and arguing. Go and see who is on the telephone",
     "spawn": [
      {
       "key": "badge",
@@ -44936,14 +45528,24 @@
     "objective": "Slip round to the back step without being seen"
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 1093,
-     "z": -1439
-    },
-    "prompt": "Pick up the little red collar",
-    "hold": 2,
+    "type": "collect",
+    "keys": [
+     "red_collar"
+    ],
     "objective": "Look around the back step",
+    "spawn": [
+     {
+      "key": "red_collar",
+      "type": "pickup",
+      "item": "bandana",
+      "label": "A little red collar",
+      "at": {
+       "x": 1093,
+       "z": -1439
+      },
+      "quest": true
+     }
+    ],
     "say": [
      [
       "blanche",
@@ -47102,18 +47704,14 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -1528,
-     "z": -1082,
-     "level": "top"
-    },
-    "detectors": [
-     "bath_0",
-     "bath_1"
+    "type": "collect",
+    "keys": [
+     "ln_a",
+     "ln_b",
+     "ln_c"
     ],
     "checkpoint": true,
-    "objective": "Climb the back stairs of the Crystal Hotel to Vail's room",
+    "objective": "Two deputies are sharing a bath on the landing, with cigars. The linen cupboard is open. Put on an apron and do the whole floor, room by room, until you come to Vail's",
     "spawn": [
      {
       "key": "bath",
@@ -47130,7 +47728,61 @@
       "spread": 2,
       "weapon": "revolver",
       "faction": "police"
+     },
+     {
+      "key": "ln_a",
+      "type": "pickup",
+      "item": "laundry_bag",
+      "label": "Sheets for number one",
+      "at": {
+       "x": -1527,
+       "z": -1074,
+       "indoor": true
+      },
+      "quest": true
+     },
+     {
+      "key": "ln_b",
+      "type": "pickup",
+      "item": "laundry_bag",
+      "label": "Towels for the bath. Do not look",
+      "at": {
+       "x": -1522,
+       "z": -1080,
+       "indoor": true
+      },
+      "quest": true
+     },
+     {
+      "key": "ln_c",
+      "type": "pickup",
+      "item": "laundry_bag",
+      "label": "Sheets for Mr. Vail",
+      "at": {
+       "x": -1528,
+       "z": -1082,
+       "level": "top"
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "bath_0",
+      "Is that the towels?"
+     ],
+     [
+      "blanche",
+      "I'm leaving them outside. I am NOT coming in."
+     ],
+     [
+      "bath_1",
+      "She sounds like a church girl."
+     ],
+     [
+      "blanche",
+      "I am one."
+     ]
     ]
    },
    {
@@ -47833,18 +48485,38 @@
     "name": "steal"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 339,
-     "z": 588,
-     "snap": "road"
-    },
-    "detectors": [
-     "minder",
-     "dunning"
-    ],
+    "type": "dialogue",
+    "with": "minder",
     "checkpoint": true,
-    "objective": "Get to the cab without waking the guard"
+    "objective": "There is a policeman sitting guard on a piano. He has been on it for nine hours, and would like to talk to somebody",
+    "lines": [
+     [
+      "minder",
+      "It's evidence. I'm not to let anybody near it."
+     ],
+     [
+      "clyde",
+      "We're the tuners.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "minder",
+      "At this time of night?"
+     ],
+     [
+      "bonnie",
+      "You can't tune in the daytime. There's too much noise about.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "minder",
+      "...That makes sense. Say, does it need me? Only there's a pie in the canteen."
+     ]
+    ]
    },
    {
     "type": "minigame",
@@ -49658,17 +50330,12 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1867,
-     "z": 1725
-    },
-    "detectors": [
-     "watcher_0",
-     "watcher_1"
-    ],
+    "type": "interact",
+    "key": "watcher_0",
+    "prompt": "Give him the second biggest fish",
+    "hold": 1.5,
     "checkpoint": true,
-    "objective": "Carry the fish to the Methvin farm, and stay off the road",
+    "objective": "Two parish deputies are watching the Methvin farm from the road, and have had no breakfast. You cannot hide nine pounds of catfish. So do not",
     "spawn": [
      {
       "key": "watcher",
@@ -49698,6 +50365,27 @@
       "resident": "ivy_methvin",
       "essential": true
      }
+    ],
+    "say": [
+     [
+      "watcher_0",
+      "Who are you folks?"
+     ],
+     [
+      "bonnie",
+      "Hungry. Same as you. That one's got a good cheek on it.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "watcher_1",
+      "We're supposed to write down who comes by."
+     ],
+     [
+      "watcher_0",
+      "Write down \"fish\"."
+     ]
     ]
    },
    {
@@ -50404,16 +51092,33 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -519,
-     "z": -66
-    },
-    "detectors": [
-     "watch"
-    ],
+    "type": "dialogue",
+    "with": "watch",
     "checkpoint": true,
-    "objective": "Reach the place unseen. A patrolman is guarding it"
+    "music": "sorrow",
+    "objective": "There is a patrolman beside the place, with his cap under his arm. There is no other way to it but past him",
+    "lines": [
+     [
+      "watch",
+      "Family?"
+     ],
+     [
+      "henry",
+      "No, sir. I only... no, sir."
+     ],
+     [
+      "watch",
+      "There's been a lot come who aren't. I had the locker next to Howard's. He was to be married on the thirteenth."
+     ],
+     [
+      "henry",
+      "Yes, sir. I read that."
+     ],
+     [
+      "watch",
+      "Go ahead, son. Take your hat off. ...You did already."
+     ]
+    ]
    },
    {
     "type": "interact",
@@ -53089,21 +53794,54 @@
     ]
    },
    {
-    "type": "sneak",
-    "objective": "After dark, get to the gin office where Tibbs keeps the cash box",
-    "at": {
-     "loc": "cotton_gin",
-     "dx": 8,
-     "dz": -8,
-     "layer": "back"
-    },
-    "detectors": [
-     "gin_a",
-     "gin_b",
-     "renfro"
+    "type": "collect",
+    "objective": "The last sacks of the day go on the scale outside Tibbs's office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale",
+    "keys": [
+     "ls_a",
+     "ls_b",
+     "ls_c"
     ],
     "checkpoint": true,
     "music": "tension",
+    "spawn": [
+     {
+      "key": "ls_a",
+      "type": "pickup",
+      "item": "cotton_bale",
+      "at": {
+       "loc": "cotton_gin",
+       "dx": 20,
+       "dz": 14
+      },
+      "label": "Full sack",
+      "quest": true
+     },
+     {
+      "key": "ls_b",
+      "type": "pickup",
+      "item": "cotton_bale",
+      "at": {
+       "loc": "cotton_gin",
+       "dx": 16,
+       "dz": -2
+      },
+      "label": "Full sack",
+      "quest": true
+     },
+     {
+      "key": "ls_c",
+      "type": "pickup",
+      "item": "cotton_bale",
+      "at": {
+       "loc": "cotton_gin",
+       "dx": 8,
+       "dz": -8,
+       "layer": "back"
+      },
+      "label": "Full sack. Somebody has written \"Smith\" on it",
+      "quest": true
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -53996,22 +54734,78 @@
     ]
    },
    {
-    "type": "sneak",
-    "objective": "Get into the mail room at Union Terminal without being seen",
-    "at": {
-     "loc": "dallas_station",
-     "dx": 8,
-     "dz": -5,
-     "side": "in",
-     "layer": "back"
-    },
-    "detectors": [
-     "mail_a",
-     "mail_b"
+    "type": "collect",
+    "objective": "The nine-forty is loading, and the railway men are throwing sacks as fast as they can catch them. Take off your coat, and catch. In at the mail room door with the third one, and stay in",
+    "keys": [
+     "rm_a",
+     "rm_b",
+     "rm_c"
     ],
-    "timeLimit": 300,
+    "timeLimit": 120,
     "checkpoint": true,
-    "music": "tension"
+    "music": "tension",
+    "onFail": {
+     "heat": 1
+    },
+    "spawn": [
+     {
+      "key": "rm_a",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_station",
+       "dx": -4,
+       "dz": -15,
+       "side": "back"
+      },
+      "label": "Mail sack, ST. LOUIS",
+      "quest": true
+     },
+     {
+      "key": "rm_b",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_station",
+       "dx": 2,
+       "dz": -16,
+       "side": "back"
+      },
+      "label": "Mail sack, CHICAGO",
+      "quest": true
+     },
+     {
+      "key": "rm_c",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_station",
+       "dx": 8,
+       "dz": -5,
+       "side": "in",
+       "layer": "back"
+      },
+      "label": "Mail sack, WASHINGTON",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "mail_a",
+      "You're not Eddie."
+     ],
+     [
+      "clyde",
+      "Eddie's sick.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mail_a",
+      "He OUGHT to be. Catch!"
+     ]
+    ]
    },
    {
     "type": "interact",
@@ -54152,20 +54946,28 @@
     "checkpoint": true
    },
    {
-    "type": "sneak",
-    "objective": "A man in a towel is nobody at all. Get into the changing room of the Hot Springs Bathhouse behind the attendant's back",
-    "at": {
-     "loc": "hot_springs",
-     "dx": -4,
-     "dz": -3,
-     "side": "in"
-    },
-    "radius": 4,
-    "detectors": [
-     "attendant"
+    "type": "dialogue",
+    "with": "attendant",
+    "lines": [
+     [
+      "attendant",
+      "You're late. You're the new people? Towels to the steam room, uniforms to pressing. That one there, the big fella. Three hours he's been in. He says he's a Smith."
+     ],
+     [
+      "bonnie",
+      "Which uniform is Mr. Smith's?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "attendant",
+      "Number nine. With the gold on. Get the crease in it. He was very particular about the crease."
+     ]
     ],
+    "objective": "The bathhouse is short of staff. There is a pile of white jackets by the door",
     "checkpoint": true,
-    "music": "tension",
+    "music": "town",
     "spawn": [
      {
       "key": "attendant",
@@ -56284,21 +57086,20 @@
     "to": "clyde"
    },
    {
-    "type": "sneak",
-    "objective": "Come back after closing and get in through the garage",
-    "at": {
-     "loc": "joplin_hideout",
-     "dx": 3,
-     "dz": -11,
-     "side": "back"
-    },
-    "detectors": [
-     "night_a",
-     "night_b"
-    ],
+    "type": "survive",
+    "objective": "Closing time. The last tour is at the foot of the drive, and you are standing between two wax policemen, with the light behind you. Be wax",
+    "seconds": 16,
     "checkpoint": true,
     "music": "tension",
     "weather": "fog",
+    "failIf": [
+     {
+      "distance": {
+       "key": "night_a",
+       "m": 40
+      }
+     }
+    ],
     "spawn": [
      {
       "key": "night_a",
@@ -56333,23 +57134,24 @@
     ],
     "say": [
      [
-      "clyde",
-      "You haven't said anything for two hours.",
-      {
-       "any": true,
-       "if": {
-        "party": 2
-       }
-      }
+      "night_a",
+      "And these are new. Bonnie and Clyde, life size."
      ],
      [
-      "bonnie",
-      "No.",
-      {
-       "if": {
-        "party": 2
-       }
-      }
+      "night_b",
+      "They've got the ears wrong."
+     ],
+     [
+      "night_a",
+      "She's taller than that. Everybody knows she's taller than that."
+     ],
+     [
+      "night_b",
+      "That one's breathing."
+     ],
+     [
+      "night_a",
+      "That's the draft. ...Lock up. Lock up, will you, I don't like it in here."
      ]
     ]
    },
@@ -56611,14 +57413,13 @@
      ],
      [
       "orrin_maddox",
-      "You two. I'm going to walk to that telephone, and it's a long way, because I have a bad hip.",
+      "You two. I know who you are. I ought to be a good deal angrier than this. Take the other end of that sign.",
       {
-       "any": "You. I'm going to walk to that telephone, and it's a long way, because I have a bad hip."
+       "any": "You. I know who you are. I ought to be a good deal angrier than this. Take the other end of that sign."
       }
      ]
     ],
     "onDone": {
-     "heat": 2,
      "places": {
       "joplin_hideout": {
        "guarded": false,
@@ -58494,21 +59295,60 @@
     ]
    },
    {
-    "type": "sneak",
-    "objective": "Bonnie has seen a second camera behind the livery stable. Go and see what it is pointed at",
-    "at": {
-     "loc": "ghost_town",
-     "dx": -22,
-     "dz": -14,
-     "layer": "back"
-    },
-    "detectors": [
-     "extras_0",
-     "extras_1",
-     "extras_2"
+    "type": "collect",
+    "objective": "Lunch. There is a plate for the director, a plate for Miss Day, and a third that nobody will own up to. Take the tray round. Whose is it?",
+    "keys": [
+     "pl_a",
+     "pl_b",
+     "pl_c"
     ],
     "checkpoint": true,
-    "music": "tension"
+    "music": "town",
+    "spawn": [
+     {
+      "key": "pl_a",
+      "type": "pickup",
+      "item": "blue_plate",
+      "at": {
+       "loc": "ghost_town",
+       "dx": 4,
+       "dz": 18
+      },
+      "label": "Plate for Mr. Farago",
+      "quest": true
+     },
+     {
+      "key": "pl_b",
+      "type": "pickup",
+      "item": "blue_plate",
+      "at": {
+       "loc": "ghost_town",
+       "dx": 2,
+       "dz": 14
+      },
+      "label": "Plate for Miss Day, no onion",
+      "quest": true
+     },
+     {
+      "key": "pl_c",
+      "type": "pickup",
+      "item": "blue_plate",
+      "at": {
+       "loc": "ghost_town",
+       "dx": -22,
+       "dz": -14,
+       "layer": "back"
+      },
+      "label": "\"Behind the livery stable. Do not tell the captain.\"",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "dolores",
+      "No onion! I have to be shot at two."
+     ]
+    ]
    },
    {
     "type": "dialogue",
@@ -58943,12 +59783,7 @@
    "headline": "\"CAPTURE\" A RIOT OF LAUGHTER AT THE PALACE",
    "body": "A serious motion picture about the end of the Barrow gang had its first and last showing on Friday. Captain Roy Teller, who plays himself, forgets his own name in reel two. His mother left before the end."
   },
-  "epilogue": "Miss Dolores Day played nine more gun molls. She always said the best reading she ever saw was from a girl who did not get the part.",
-  "crew": {
-   "text": {
-    "Bonnie has seen a second camera behind the livery stable. Go and see what it is pointed at": "There is a second camera behind the livery stable. Go and see what it is pointed at"
-   }
-  }
+  "epilogue": "Miss Dolores Day played nine more gun molls. She always said the best reading she ever saw was from a girl who did not get the part."
  },
  {
   "id": "sm_law_stories",
@@ -61753,20 +62588,95 @@
     ]
    },
    {
-    "type": "sneak",
-    "objective": "Get to the cellar steps under the kiln house",
+    "type": "choice",
+    "prompt": "A telephone wire goes down a flight of cellar steps, past three plain-clothes men and a primus stove. They all look up at once.",
+    "options": [
+     {
+      "id": "fault",
+      "text": "\"Telephone company. There's a fault on your fault.\"",
+      "goto": "tap_ok",
+      "effects": {}
+     },
+     {
+      "id": "tea",
+      "text": "\"Is that tea? The captain said there'd be tea.\"",
+      "goto": "tap_tea",
+      "effects": {}
+     }
+    ],
+    "checkpoint": true,
+    "timeLimit": 20,
+    "music": "tension"
+   },
+   {
+    "type": "label",
+    "name": "tap_tea"
+   },
+   {
+    "type": "dialogue",
+    "with": "tap_a",
+    "lines": [
+     [
+      "tap_a",
+      "Which captain?"
+     ],
+     [
+      "clyde",
+      "Which have you got?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "tap_a",
+      "...It's stewed. Help yourself. He's down there with his headphones on, he won't hear you. He never hears anybody."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "tap_in"
+   },
+   {
+    "type": "label",
+    "name": "tap_ok"
+   },
+   {
+    "type": "dialogue",
+    "with": "tap_b",
+    "lines": [
+     [
+      "tap_b",
+      "We're not supposed to HAVE a wire."
+     ],
+     [
+      "bonnie",
+      "Then it's very faulty.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "tap_b",
+      "...Down the steps."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "tap_in"
+   },
+   {
+    "type": "goto",
+    "objective": "Down the cellar steps, under the kiln house",
     "at": {
      "loc": "cement_works",
      "dx": 4,
      "dz": -8,
      "layer": "cellar"
     },
-    "detectors": [
-     "tap_a",
-     "tap_b",
-     "tap_c"
-    ],
-    "music": "tension"
+    "radius": 5,
+    "onFoot": true
    },
    {
     "type": "jump",
@@ -64922,19 +65832,14 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -1136,
-     "z": 854,
-     "level": "back"
-    },
-    "detectors": [
-     "cw_a",
-     "cw_b",
-     "cw_c"
+    "type": "collect",
+    "keys": [
+     "dr_a",
+     "dr_b",
+     "dr_c"
     ],
     "checkpoint": true,
-    "objective": "Get into the cement works unseen",
+    "objective": "The night shift is a man short, and the loader has not looked up. Sign the sheet, any name, and roll three drums to the back, where the cooking is done",
     "spawn": [
      {
       "key": "cw_a",
@@ -64998,7 +65903,68 @@
       },
       "behavior": "work",
       "essential": true
+     },
+     {
+      "key": "dr_a",
+      "type": "pickup",
+      "item": "barrel_rum",
+      "label": "A drum. It says VARNISH",
+      "at": {
+       "x": -1148,
+       "z": 866
+      },
+      "quest": true
+     },
+     {
+      "key": "dr_b",
+      "type": "pickup",
+      "item": "barrel_rum",
+      "label": "A drum. It says VARNISH",
+      "at": {
+       "x": -1144,
+       "z": 856
+      },
+      "quest": true
+     },
+     {
+      "key": "dr_c",
+      "type": "pickup",
+      "item": "barrel_rum",
+      "label": "A drum. It says nothing",
+      "at": {
+       "x": -1138,
+       "z": 846
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "cw_c",
+      "Name?"
+     ],
+     [
+      "clyde",
+      "Smith.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "cw_c",
+      "We've got a Smith."
+     ],
+     [
+      "clyde",
+      "Then put two.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "cw_c",
+      "Keep it off your hands. Fella last week got it on his hands."
+     ]
     ]
    },
    {
@@ -67856,18 +68822,13 @@
     "name": "harp_z"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -317,
-     "z": 883,
-     "level": "drain"
-    },
-    "detectors": [
-     "bl_0",
-     "bl_1",
-     "bl_2"
+    "type": "collect",
+    "keys": [
+     "lc_a",
+     "lc_b",
+     "lc_c"
     ],
-    "objective": "Pass the Blue Lantern's landing crew",
+    "objective": "Four men are passing cases from hand to hand in the dark, and there is a gap in the chain. Stand in it. Then keep on walking with the last case",
     "spawn": [
      {
       "key": "bl",
@@ -67896,7 +68857,82 @@
       },
       "count": 5,
       "spread": 4
+     },
+     {
+      "key": "lc_a",
+      "type": "pickup",
+      "item": "case_whiskey",
+      "label": "A case, going up",
+      "at": {
+       "x": -371,
+       "z": 926,
+       "level": "drain"
+      },
+      "quest": true
+     },
+     {
+      "key": "lc_b",
+      "type": "pickup",
+      "item": "case_whiskey",
+      "label": "A case, going up",
+      "at": {
+       "x": -355,
+       "z": 913,
+       "level": "drain"
+      },
+      "quest": true
+     },
+     {
+      "key": "lc_c",
+      "type": "pickup",
+      "item": "case_whiskey",
+      "label": "The last case",
+      "at": {
+       "x": -333,
+       "z": 896,
+       "level": "drain"
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "bl_0",
+      "Who's that?"
+     ],
+     [
+      "clyde",
+      "Who's THAT?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "bl_0",
+      "It's Pete."
+     ],
+     [
+      "clyde",
+      "Then it's all right.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "bl_1",
+      "Where are you going with that one?"
+     ],
+     [
+      "bonnie",
+      "The captain's.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "bl_1",
+      "Oh. Go on, then. Watch his step for him."
+     ]
     ]
    },
    {
@@ -68107,22 +69143,9 @@
     "name": "dunning"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 320,
-     "z": 550,
-     "ref": [
-      "back",
-      "dallas_police",
-      5,
-      4
-     ]
-    },
-    "detectors": [
-     "desk_a",
-     "desk_b"
-    ],
-    "objective": "Meet Sgt. Dunning behind headquarters, unseen",
+    "type": "dialogue",
+    "with": "desk_b",
+    "objective": "Nobody walks into Police Headquarters by the front door if he can help it. So the desk does not look up. Go in, and report a lost umbrella",
     "spawn": [
      {
       "key": "desk_a",
@@ -68180,6 +69203,34 @@
       "essential": true,
       "faction": "police"
      }
+    ],
+    "lines": [
+     [
+      "desk_b",
+      "Color?"
+     ],
+     [
+      "bonnie",
+      "Black.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "desk_b",
+      "They're all black. Where'd you lose it?"
+     ],
+     [
+      "clyde",
+      "In a storm drain.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "desk_b",
+      "...Go through to the yard. Tell it to the sergeant. He LIKES that kind of thing."
+     ]
     ]
    },
    {
@@ -68634,18 +69685,14 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -1521,
-     "z": -1083,
-     "level": "cellar"
-    },
-    "detectors": [
-     "cg_a",
-     "cg_b"
+    "type": "collect",
+    "keys": [
+     "hy_a",
+     "hy_b",
+     "hy_c"
     ],
     "checkpoint": true,
-    "objective": "Get into the Crystal Hotel cellar",
+    "objective": "There is a delivery on the sidewalk: hymn books, for the cellar. Stang's man has a bad back. Offer",
     "spawn": [
      {
       "key": "cg_a",
@@ -68691,19 +69738,85 @@
       },
       "count": 6,
       "spread": 3
+     },
+     {
+      "key": "hy_a",
+      "type": "pickup",
+      "item": "crate_canned",
+      "label": "Crate of hymnals. It gurgles",
+      "at": {
+       "x": -1543.6,
+       "z": -1060,
+       "ref": [
+        "front",
+        "boise_hotel",
+        19.6,
+        3
+       ]
+      },
+      "quest": true
+     },
+     {
+      "key": "hy_b",
+      "type": "pickup",
+      "item": "crate_canned",
+      "label": "Crate of hymnals",
+      "at": {
+       "x": -1548.2,
+       "z": -1060,
+       "ref": [
+        "front",
+        "boise_hotel",
+        24.200000000000003,
+        3
+       ]
+      },
+      "quest": true
+     },
+     {
+      "key": "hy_c",
+      "type": "pickup",
+      "item": "crate_canned",
+      "label": "Crate of hymnals, leaking",
+      "at": {
+       "x": -1541.4,
+       "z": -1060,
+       "ref": [
+        "front",
+        "boise_hotel",
+        17.4,
+        3
+       ]
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "cg_a",
+      "Heavy, aren't they? It's the glue."
+     ],
+     [
+      "clyde",
+      "This one's wet.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "cg_a",
+      "It's the BAPTIST hymnal. Down the stairs, on the left."
+     ]
     ]
    },
    {
-    "type": "interact",
+    "type": "photograph",
     "at": {
      "x": -1519,
      "z": -1085,
      "level": "cellar"
     },
-    "prompt": "Open a crate of hymnals",
-    "hold": true,
-    "objective": "Look at the hymnals",
+    "objective": "One of the crates has burst. Look at what the Baptists sing from",
     "say": [
      [
       "bonnie",
@@ -69564,19 +70677,9 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 843,
-     "z": -1037,
-     "level": "tunnel"
-    },
-    "detectors": [
-     "sb_a",
-     "sb_b",
-     "sb_c"
-    ],
+    "type": "choice",
+    "prompt": "Three strikebreakers, a cold wind, and sixty liver-sausage sandwiches under a cloth. They have not been fed either. Mr. Drummond said that somebody would bring something.",
     "checkpoint": true,
-    "objective": "Smuggle the sandwiches past the strikebreakers into the mine tunnel",
     "spawn": [
      {
       "key": "sb_a",
@@ -69657,7 +70760,111 @@
       "count": 6,
       "spread": 5
      }
+    ],
+    "options": [
+     {
+      "id": "give",
+      "text": "Give them one each, before they ask",
+      "goto": "fed",
+      "effects": {
+       "sympathy": 3,
+       "flags": {
+        "ms_fed_scabs": true
+       }
+      }
+     },
+     {
+      "id": "sell",
+      "text": "A quarter apiece. Cash",
+      "goto": "sold",
+      "effects": {
+       "money": 1,
+       "flags": {
+        "ms_sold_scabs": true
+       }
+      }
+     }
     ]
+   },
+   {
+    "type": "label",
+    "name": "fed"
+   },
+   {
+    "type": "dialogue",
+    "with": "sb_a",
+    "lines": [
+     [
+      "sb_a",
+      "What do I owe you?"
+     ],
+     [
+      "bonnie",
+      "Look the other way.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "sb_a",
+      "Lady, for this I'd look at Kansas.",
+      {
+       "any": "For this I'd look at Kansas."
+      }
+     ],
+     [
+      "sb_b",
+      "Is there one for my brother? He's in there. With them. We don't talk about it."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "inside_m"
+   },
+   {
+    "type": "label",
+    "name": "sold"
+   },
+   {
+    "type": "dialogue",
+    "with": "sb_a",
+    "lines": [
+     [
+      "sb_a",
+      "A QUARTER? For liver sausage?"
+     ],
+     [
+      "clyde",
+      "There's a strike on.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "sb_b",
+      "...He's got us there."
+     ],
+     [
+      "sb_a",
+      "Go on through. I hope they choke. ...This is good, though."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "inside_m"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 843,
+     "z": -1037,
+     "level": "tunnel"
+    },
+    "radius": 6,
+    "onFoot": true,
+    "objective": "Take the rest in to the men in the tunnel"
    },
    {
     "type": "dialogue",
@@ -71735,18 +72942,10 @@
     "objective": "Bonnie goes to powder her nose"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 242,
-     "z": 728,
-     "level": "top"
-    },
-    "detectors": [
-     "floor_a",
-     "floor_b"
-    ],
+    "type": "choice",
+    "prompt": "There are two doors at the back of the card room, and a floor man on a stool between them. He looks up. \"Help you?\"",
+    "timeLimit": 20,
     "checkpoint": true,
-    "objective": "Find the room behind the mirror",
     "spawn": [
      {
       "key": "floor_a",
@@ -71790,7 +72989,49 @@
       "essential": true,
       "resident": "lonnie_tate"
      }
+    ],
+    "options": [
+     {
+      "id": "lost",
+      "text": "Go straight through the wrong door, and say \"Oh, I do beg your pardon\" to whoever is in there",
+      "goto": "mirror_in"
+     },
+     {
+      "id": "fix",
+      "text": "\"I'm to look at the mirror. A gentleman says it coughed.\"",
+      "goto": "cough"
+     }
     ]
+   },
+   {
+    "type": "label",
+    "name": "cough"
+   },
+   {
+    "type": "dialogue",
+    "with": "floor_a",
+    "lines": [
+     [
+      "floor_a",
+      "It... It's not supposed to cough."
+     ],
+     [
+      "bonnie",
+      "No.",
+      {
+       "any": true,
+       "as": "mirror"
+      }
+     ],
+     [
+      "floor_a",
+      "Second door. Tell him to quit it."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "mirror_in"
    },
    {
     "type": "hold_up",
@@ -71964,19 +73205,20 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "x": 246,
      "z": 734,
      "level": "top"
     },
     "radius": 4,
-    "detectors": [
-     "floor_a",
-     "floor_b"
-    ],
-    "objective": "The floor men have their hands full. Walk through the middle of it to the table",
-    "music": "speakeasy"
+    "onFoot": true,
+    "timeLimit": 30,
+    "objective": "Nineteen people are fighting over nine chairs. Get to the table before somebody thinks of it",
+    "music": "speakeasy",
+    "onFail": {
+     "heat": 1
+    }
    },
    {
     "type": "jump",
@@ -83790,18 +85032,13 @@
     "objective": "Drive to the Farmers Market after closing"
    },
    {
-    "type": "sneak",
-    "at": {
-     "loc": "dallas_market",
-     "dx": 22,
-     "dz": 6
-    },
-    "radius": 5,
-    "detectors": [
-     "dock_a",
-     "dock_b"
+    "type": "collect",
+    "keys": [
+     "fl_a",
+     "fl_b",
+     "fl_c"
     ],
-    "objective": "Slip round to the loading dock",
+    "objective": "Four men are carrying flour from the dock to a truck, and grumbling. Pick up a sack and be the fifth",
     "checkpoint": true,
     "music": "tension",
     "spawn": [
@@ -83864,6 +85101,42 @@
        "dx": 21,
        "dz": 0
       }
+     },
+     {
+      "key": "fl_a",
+      "type": "pickup",
+      "item": "flour_sack",
+      "label": "A sack of flour, stamped RELIEF",
+      "at": {
+       "loc": "dallas_market",
+       "dx": 18,
+       "dz": 3
+      },
+      "quest": true
+     },
+     {
+      "key": "fl_b",
+      "type": "pickup",
+      "item": "flour_sack",
+      "label": "A sack of flour, stamped RELIEF",
+      "at": {
+       "loc": "dallas_market",
+       "dx": 20,
+       "dz": 8
+      },
+      "quest": true
+     },
+     {
+      "key": "fl_c",
+      "type": "pickup",
+      "item": "flour_sack",
+      "label": "A sack of flour, not stamped at all",
+      "at": {
+       "loc": "dallas_market",
+       "dx": 24,
+       "dz": 6
+      },
+      "quest": true
      }
     ],
     "say": [
@@ -83884,6 +85157,32 @@
         "party": 2
        }
       }
+     ],
+     [
+      "dock_a",
+      "You're new."
+     ],
+     [
+      "clyde",
+      "I'm his cousin.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "dock_a",
+      "Whose?"
+     ],
+     [
+      "clyde",
+      "...His.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "dock_a",
+      "Oh, HIS. Mind the gray sacks. Those go to the poor."
      ]
     ]
    },
@@ -85497,15 +86796,64 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "loc": "iowa_farm",
-     "dx": 13,
-     "dz": 4
-    },
-    "prompt": "Nail back the porch",
-    "hold": 5,
-    "objective": "Go back and put the porch on again",
+    "type": "collect",
+    "keys": [
+     "nb1",
+     "nb2",
+     "nb3",
+     "nb4"
+    ],
+    "objective": "Put the porch on again. The numbers are on the boards, and somebody has stacked them upside down",
+    "spawn": [
+     {
+      "key": "nb1",
+      "type": "pickup",
+      "item": "lumber_load",
+      "label": "P-8",
+      "at": {
+       "loc": "iowa_farm",
+       "dx": 10,
+       "dz": 8
+      },
+      "quest": true
+     },
+     {
+      "key": "nb2",
+      "type": "pickup",
+      "item": "lumber_load",
+      "label": "P-9, or 6-d",
+      "at": {
+       "loc": "iowa_farm",
+       "dx": 14,
+       "dz": 9
+      },
+      "quest": true
+     },
+     {
+      "key": "nb3",
+      "type": "pickup",
+      "item": "lumber_load",
+      "label": "P-10",
+      "at": {
+       "loc": "iowa_farm",
+       "dx": 18,
+       "dz": 8
+      },
+      "quest": true
+     },
+     {
+      "key": "nb4",
+      "type": "pickup",
+      "item": "lumber_load",
+      "label": "The step, with a boot scraper on it",
+      "at": {
+       "loc": "iowa_farm",
+       "dx": 20,
+       "dz": 12
+      },
+      "quest": true
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -87786,23 +89134,12 @@
     "music": "sorrow"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 255,
-     "z": 1825,
-     "ref": [
-      "back",
-      "eastham_farm",
-      20,
-      22
-     ]
-    },
-    "radius": 6,
-    "detectors": [
-     "picket_a",
-     "picket_b"
+    "type": "collect",
+    "keys": [
+     "slop_a",
+     "slop_b"
     ],
-    "objective": "Reach the burying ground behind the hog lot",
+    "objective": "The burying ground is behind the hog lot, and there are two guards on the fence. Nobody has ever yet stopped a person who was carrying slops",
     "checkpoint": true,
     "music": "tension",
     "spawn": [
@@ -87873,7 +89210,63 @@
         23
        ]
       }
+     },
+     {
+      "key": "slop_a",
+      "type": "pickup",
+      "item": "milk_can",
+      "label": "A pail of slops",
+      "at": {
+       "x": 261,
+       "z": 1871.4,
+       "ref": [
+        "front",
+        "eastham_farm",
+        14,
+        1.4285714285714286
+       ]
+      },
+      "quest": true
+     },
+     {
+      "key": "slop_b",
+      "type": "pickup",
+      "item": "milk_can",
+      "label": "A pail of worse slops",
+      "at": {
+       "x": 267,
+       "z": 1835,
+       "ref": [
+        "back",
+        "eastham_farm",
+        8,
+        12
+       ]
+      },
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "picket_a",
+      "Lord! Get that by, get it by! Upwind!"
+     ],
+     [
+      "clyde",
+      "Yes, boss.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "clyde",
+      "(Quietly.) I said that without thinking.",
+      {
+       "if": {
+        "cast": "clyde"
+       }
+      }
+     ]
     ]
    },
    {
@@ -88602,24 +89995,66 @@
     "name": "cellar"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 433,
-     "z": 350,
-     "ref": [
-      "back",
-      "dallas_mansion",
-      -8,
-      4
-     ]
-    },
-    "radius": 4,
-    "detectors": [
-     "yard_a",
-     "yard_b"
+    "type": "collect",
+    "keys": [
+     "sc_a",
+     "sc_b"
     ],
-    "objective": "Reach the coal cellar door",
-    "music": "tension"
+    "objective": "Two scuttles are standing empty by the area steps, and there is a party going on upstairs with cold feet. Be the boy who brings the coal",
+    "music": "town",
+    "spawn": [
+     {
+      "key": "sc_a",
+      "type": "pickup",
+      "item": "coal_sack",
+      "label": "Coal scuttle",
+      "at": {
+       "x": 433,
+       "z": 350,
+       "ref": [
+        "back",
+        "dallas_mansion",
+        -8,
+        4
+       ]
+      },
+      "quest": true
+     },
+     {
+      "key": "sc_b",
+      "type": "pickup",
+      "item": "coal_sack",
+      "label": "Coal scuttle, heavier",
+      "at": {
+       "x": 433,
+       "z": 350,
+       "ref": [
+        "back",
+        "dallas_mansion",
+        -8,
+        4
+       ]
+      },
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "yard_a",
+      "About time. They're burning the chairs up there. What are you meant to be?"
+     ],
+     [
+      "bonnie",
+      "The coal.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "yard_a",
+      "That's good. That's the best one yet."
+     ]
+    ]
    },
    {
     "type": "minigame",
@@ -88660,16 +90095,30 @@
     "name": "study"
    },
    {
-    "type": "sneak",
-    "at": "dallas_mansion",
-    "radius": 7,
-    "detectors": [
-     "door_a"
-    ],
-    "objective": "Slip into the study. The book is out on a stand, with a ribbon in it",
+    "type": "dialogue",
+    "with": "door_a",
     "checkpoint": true,
-    "music": "tension",
-    "say": [
+    "music": "speakeasy",
+    "objective": "The book is in the study, out on a stand, with a ribbon in it. The man on the study door is letting in anybody with a good costume",
+    "lines": [
+     [
+      "door_a",
+      "Oh, very nice. That's the fifth Bonnie and Clyde tonight.",
+      {
+       "any": "Oh, very nice. Outlaws. That's the fifth lot tonight."
+      }
+     ],
+     [
+      "clyde",
+      "How were the others?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "door_a",
+      "Better shoes. ...Go in, he'll like you. Don't touch the ribbon."
+     ],
      [
       "bonnie",
       "He's got it open like a guest book. They've been taking turns reading it out.",
@@ -89188,23 +90637,9 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1512,
-     "z": 1356,
-     "ref": [
-      "back",
-      "gibsland_church",
-      0,
-      4
-     ]
-    },
-    "radius": 5,
-    "detectors": [
-     "gage",
-     "amos_kern"
-    ],
-    "objective": "Carry the catfish round to the back of the church unseen",
+    "type": "dialogue",
+    "with": "amos_kern",
+    "objective": "It is a Gibsland funeral, and everybody has brought a covered dish. Yours takes two to carry. The sheriff is holding the gate open for people",
     "checkpoint": true,
     "music": "tension",
     "spawn": [
@@ -89247,6 +90682,45 @@
       "resident": "amos_kern",
       "essential": true
      }
+    ],
+    "lines": [
+     [
+      "amos_kern",
+      "That's a deal of dish."
+     ],
+     [
+      "bonnie",
+      "It's catfish, Sheriff.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "amos_kern",
+      "How much of it?"
+     ],
+     [
+      "clyde",
+      "All of it.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "amos_kern",
+      "(Lifting the cloth.) ...I believe I've seen that fish. Round the back with it. The kitchen's round the back. Did you know Ennis?"
+     ],
+     [
+      "bonnie",
+      "We were with him this morning.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "amos_kern",
+      "Were you. Well. He'd have wanted seconds."
+     ]
     ]
    },
    {
@@ -92239,7 +93713,7 @@
     "lines": [
      [
       "lottie",
-      "I am going to plug in the sheriff now. It takes him nine minutes to find his boots. I am not giving you that. It is just how long it takes him."
+      "I am going to put that call through to the sheriff now. It is the rule, if a name like yours is said on a line. What I say to him, when he answers, is my own affair."
      ]
     ]
    },
@@ -92251,7 +93725,7 @@
     "timeLimit": 200,
     "music": "sorrow",
     "checkpoint": true,
-    "objective": "She has sent for the sheriff, and told you so. Be over the river and at Emma's before he has his boots on. Neither of you has to talk",
+    "objective": "You will not know what she told the sheriff until you are over the river, or not over it. Drive to Emma's. Neither of you has to talk",
     "onFail": {
      "heat": 2
     },
@@ -95337,20 +96811,28 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 803,
-     "z": -997,
-     "ref": [
-      "front",
-      "commerce_mine",
-      22,
-      6
-     ]
-    },
-    "prompt": "Kick the shack door in",
-    "hold": 3,
-    "objective": "Get into the pay shack"
+    "type": "destroy",
+    "keys": [
+     "shack_door"
+    ],
+    "objective": "Get into the pay shack. The door is company work, and will not take much",
+    "spawn": [
+     {
+      "key": "shack_door",
+      "type": "prop",
+      "prop": "crate",
+      "at": {
+       "x": 803,
+       "z": -997,
+       "ref": [
+        "front",
+        "commerce_mine",
+        22,
+        6
+       ]
+      }
+     }
+    ]
    },
    {
     "type": "label",
@@ -99168,23 +100650,12 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -1438,
-     "z": -909,
-     "ref": [
-      "back",
-      "kansas_grain",
-      8,
-      4
-     ]
-    },
-    "detectors": [
-     "watch_0",
-     "watch_1"
-    ],
-    "objective": "Reach the boxcar behind the elevator unseen",
-    "music": "tension",
+    "type": "interact",
+    "key": "watch_1",
+    "prompt": "Give him the blanket",
+    "hold": 1.5,
+    "objective": "Two watchmen. One is asleep in a chair, and the other is watching him sleep, and worrying. It has turned cold. There is a blanket in your car",
+    "music": "romance",
     "say": [
      [
       "bonnie",
@@ -99193,11 +100664,37 @@
        "any": true,
        "dillinger": "One's asleep. The other one's watching him do it. That's the State for you."
       }
+     ],
+     [
+      "watch_1",
+      "He's seventy-one. If they find him like this they'll let him go."
+     ],
+     [
+      "clyde",
+      "Tuck it in at the back.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "watch_1",
+      "Thank you. ...You folks want something?"
+     ],
+     [
+      "bonnie",
+      "Only to look at the boxcars.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "watch_1",
+      "Look all you like. Don't bang anything."
      ]
     ]
    },
    {
-    "type": "interact",
+    "type": "goto",
     "at": {
      "x": -1438,
      "z": -909,
@@ -99208,10 +100705,9 @@
       4
      ]
     },
-    "prompt": "Pull the coupling pin",
-    "hold": 3,
-    "objective": "Uncouple the boxcar",
-    "checkpoint": true
+    "radius": 6,
+    "onFoot": true,
+    "objective": "Go round to the boxcar behind the elevator. Do not bang anything"
    },
    {
     "type": "interact",
@@ -99225,9 +100721,10 @@
       4
      ]
     },
-    "prompt": "Wind off the hand brake",
+    "prompt": "Pull the pin and wind off the brake",
     "hold": 4,
-    "objective": "Let off the brake wheel",
+    "checkpoint": true,
+    "objective": "Uncouple the boxcar, and let off the brake wheel",
     "train": {
      "roll": [
       "kansas_grain",
@@ -100224,7 +101721,7 @@
     ]
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "x": -1051,
      "z": -665,
@@ -100235,18 +101732,40 @@
       2
      ]
     },
-    "detectors": [
-     "sentry_0",
-     "sentry_1"
-    ],
-    "timeLimit": 150,
+    "radius": 5,
+    "onFoot": true,
+    "timeLimit": 100,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Reach the loading door while they watch the sky",
+    "objective": "The whole of Enid is standing in the road with its mouth open, and so are both sentries. Walk through the crowd to the loading door. Look up, like everybody else, or somebody will wonder why not",
     "failIf": [
      {
       "kills": 1
      }
+    ],
+    "onFail": {
+     "heat": 1
+    },
+    "say": [
+     [
+      "sentry_0",
+      "He's going to hit the water tower!"
+     ],
+     [
+      "sentry_1",
+      "He's going UNDER it!"
+     ],
+     [
+      "clyde",
+      "Excuse me.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "sentry_0",
+      "(Moving over, not looking.) Sure. Did you SEE that?"
+     ]
     ]
    },
    {
@@ -100780,31 +102299,47 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1275,
-     "z": 1288,
-     "ref": [
-      "back",
-      "shreveport_docks",
-      4,
-      -4
-     ]
-    },
-    "detectors": [
-     "dockman_0",
-     "dockman_1"
-    ],
-    "objective": "Cross the docks to the barge under the fog",
+    "type": "interact",
+    "key": "dockman_0",
+    "prompt": "Pour him a coffee",
+    "hold": 1.5,
     "failIf": [
      {
       "kills": 1
      }
     ],
+    "objective": "Remy sells coffee on this dock every night, out of a bucket. Tonight you are selling it. Two watchmen, one barge, and it is a cold fog",
     "say": [
      [
       "remy",
       "Walk soft. The planks, they gossip."
+     ],
+     [
+      "dockman_0",
+      "You're not Remy."
+     ],
+     [
+      "clyde",
+      "Remy's resting.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "remy",
+      "(In the dark.) I am resting."
+     ],
+     [
+      "dockman_1",
+      "What do we know about that barge?"
+     ],
+     [
+      "dockman_0",
+      "What barge?"
+     ],
+     [
+      "dockman_1",
+      "That's right. That's just how he told us to say it."
      ]
     ]
    },
@@ -101891,23 +103426,33 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 495,
-     "z": 897,
-     "indoor": true,
-     "ref": [
-      "in",
-      "dallas_armory",
-      5,
-      -3
-     ],
-     "layer": "inside"
-    },
-    "prompt": "Take the stores ledger",
-    "hold": 1.5,
-    "objective": "Take the quartermaster's ledger",
+    "type": "collect",
+    "keys": [
+     "q_ledger"
+    ],
+    "objective": "Take the quartermaster's ledger. The Corporal would like you to sign for it",
     "checkpoint": true,
+    "spawn": [
+     {
+      "key": "q_ledger",
+      "type": "pickup",
+      "item": "notebook",
+      "at": {
+       "x": 495,
+       "z": 897,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_armory",
+        5,
+        -3
+       ],
+       "layer": "inside"
+      },
+      "label": "The stores ledger",
+      "quest": true
+     }
+    ],
     "say": [
      [
       "bonnie",
@@ -103072,28 +104617,59 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1132,
-     "z": 1876,
-     "indoor": true,
-     "ref": [
-      "in",
-      "plantation_house",
-      -2,
-      -4
-     ],
-     "layer": "cellar",
-     "level": "cellar"
-    },
-    "detectors": [
-     "overseer"
+    "type": "follow",
+    "key": "delphine",
+    "path": [
+     {
+      "x": 1140,
+      "z": 1888,
+      "indoor": true,
+      "ref": [
+       "in",
+       "plantation_house",
+       -10,
+       8
+      ],
+      "layer": "cellar",
+      "level": "cellar"
+     },
+     {
+      "x": 1136,
+      "z": 1882,
+      "indoor": true,
+      "ref": [
+       "in",
+       "plantation_house",
+       -6,
+       2
+      ],
+      "layer": "cellar",
+      "level": "cellar"
+     },
+     {
+      "x": 1132,
+      "z": 1876,
+      "indoor": true,
+      "ref": [
+       "in",
+       "plantation_house",
+       -2,
+       -4
+      ],
+      "layer": "cellar",
+      "level": "cellar"
+     }
     ],
-    "objective": "Go in through the old cistern and up the cellar stairs",
+    "min": 1,
+    "max": 14,
+    "objective": "Delphine has kept house here for nine years in the dark, for a woman who listens. Go up by the cellar stairs, and put your feet just where she puts hers",
     "checkpoint": true,
     "failIf": [
      {
       "kills": 1
+     },
+     {
+      "dead": "delphine"
      }
     ],
     "say": [
@@ -103142,6 +104718,28 @@
       },
       "label": "Mount Zion communion silver",
       "quest": true
+     },
+     {
+      "key": "delphine",
+      "type": "ped",
+      "preset": "woman_town",
+      "name": "Delphine Archer, housekeeper",
+      "at": {
+       "x": 1142,
+       "z": 1890,
+       "indoor": true,
+       "ref": [
+        "in",
+        "plantation_house",
+        -12,
+        10
+       ],
+       "layer": "cellar",
+       "level": "cellar"
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true
      }
     ]
    },
@@ -111396,7 +112994,17 @@
     "key": "laidoff",
     "prompt": "Pour his coffee",
     "objective": "Table by the window. He has been there since noon",
-    "hold": 1.2
+    "hold": 1.2,
+    "say": [
+     [
+      "marco",
+      "Be nice to that one too, Bonnie! You never know which of them is going to be somebody!"
+     ],
+     [
+      "laidoff",
+      "I came down on the freights, miss. Nine lines. I know every bad switch from here to Chicago. ...I don't forget a cup of coffee, either. I've not got a lot else to remember."
+     ]
+    ]
    },
    {
     "type": "choice",
@@ -113545,20 +115153,30 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 423,
-     "z": 378,
-     "ref": [
-      "front",
-      "dallas_mansion",
-      2,
-      1
-     ]
-    },
-    "prompt": "Look under the flowerpot",
-    "objective": "Find the key",
-    "hold": 1.5
+    "type": "collect",
+    "keys": [
+     "pot_key"
+    ],
+    "objective": "Nine flowerpots. He did not draw which. Find the key",
+    "spawn": [
+     {
+      "key": "pot_key",
+      "type": "pickup",
+      "item": "skeleton_keys",
+      "at": {
+       "x": 422.5,
+       "z": 378,
+       "ref": [
+        "front",
+        "dallas_mansion",
+        2.5,
+        1
+       ]
+      },
+      "label": "A key, and an earwig",
+      "quest": true
+     }
+    ]
    },
    {
     "type": "sneak",
@@ -115744,20 +117362,12 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": -600,
-     "z": 102,
-     "ref": [
-      "front",
-      "grapevine_store",
-      -60,
-      60
-     ]
-    },
-    "prompt": "Untie the mules",
-    "objective": "Borrow transport from the farmer's lot",
-    "hold": 2,
+    "type": "collect",
+    "keys": [
+     "ml_a",
+     "ml_b"
+    ],
+    "objective": "Borrow transport from the farmer's lot. One rope each. They have already begun to look disappointed",
     "spawn": [
      {
       "key": "hitch",
@@ -115773,6 +117383,40 @@
         60
        ]
       }
+     },
+     {
+      "key": "ml_a",
+      "type": "pickup",
+      "item": "rope",
+      "at": {
+       "x": -598,
+       "z": 102,
+       "ref": [
+        "front",
+        "grapevine_store",
+        -62,
+        60
+       ]
+      },
+      "label": "Halter rope, with a mule on the other end",
+      "quest": true
+     },
+     {
+      "key": "ml_b",
+      "type": "pickup",
+      "item": "rope",
+      "at": {
+       "x": -604,
+       "z": 105,
+       "ref": [
+        "front",
+        "grapevine_store",
+        -56,
+        63
+       ]
+      },
+      "label": "Halter rope. This one bites",
+      "quest": true
      }
     ],
     "say": [
@@ -122748,6 +124392,10 @@
      ],
      [
       "emma",
+      "I'd sooner have it than wonder, Bonnie. Any time you like. It doesn't go bad with keeping."
+     ],
+     [
+      "emma",
       "You're my child. It isn't a tap."
      ]
     ]
@@ -123499,6 +125147,23 @@
     ]
    },
    {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Somebody's going to look for that. She'll look in the same drawer every day."
+     ],
+     [
+      "wd_jones",
+      "Can't we take it back? If a thing can go one way it can go the other."
+     ],
+     [
+      "clyde",
+      "I took a whole car back once. ...It was harder than taking it."
+     ]
+    ]
+   },
+   {
     "type": "choice",
     "prompt": "The rattle weighs nothing at all.",
     "options": [
@@ -123531,22 +125196,21 @@
     "name": "give_back"
    },
    {
-    "type": "sneak",
+    "type": "interact",
     "at": {
-     "x": -486,
+     "x": -484,
      "z": 1030,
      "ref": [
       "front",
       "hoover_camp",
-      6,
+      4,
       6
      ]
     },
-    "detectors": [
-     "mourner_0",
-     "mourner_1"
-    ],
-    "objective": "Leave it on the step. There are people in the yard",
+    "prompt": "Set it on the step",
+    "objective": "There are women in the yard, and a wreath already. You could throw it over the fence. Take your hat off, and walk up to the house",
+    "hold": 2,
+    "music": "sorrow",
     "spawn": [
      {
       "key": "mourner",
@@ -123568,10 +125232,31 @@
       "spread": 8
      }
     ],
-    "failIf": [
-     {
-      "kills": 1
-     }
+    "say": [
+     [
+      "mourner_0",
+      "Are you from Dale's work?"
+     ],
+     [
+      "clyde",
+      "No ma'am. This was in the road."
+     ],
+     [
+      "mourner_1",
+      "That's... where did you get that? Where did you GET that?"
+     ],
+     [
+      "clyde",
+      "It was in the road, ma'am. I'm sorry for your trouble."
+     ],
+     [
+      "mourner_0",
+      "Did you see who they were?"
+     ],
+     [
+      "clyde",
+      "...Yes ma'am. There was a boy."
+     ]
     ]
    },
    {
@@ -124946,6 +126631,15 @@
     ]
    },
    {
+    "type": "dialogue",
+    "lines": [
+     [
+      "blanche",
+      "Buck will say no, to be kind. Clyde won't say. I'd take it as a favour if one person would just tell me, and I'd owe it to her as long as I lived."
+     ]
+    ]
+   },
+   {
     "type": "choice",
     "prompt": "She has very good eyes, and both of them are on you.",
     "options": [
@@ -125511,17 +127205,39 @@
     ]
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 1115,
-     "z": -1404,
-     "snap": "road"
-    },
-    "inVehicle": true,
-    "detectors": [
-     "patrol"
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Officer! Officer, we're all turned round. Which is Thirty-Fourth Street?"
+     ],
+     [
+      "patrol",
+      "Second left past the church, ma'am. New in town?"
+     ],
+     [
+      "blanche",
+      "It's for the schools."
+     ],
+     [
+      "patrol",
+      "You'll like it. It's quiet. ...Is that a rifle case?"
+     ],
+     [
+      "buck",
+      "Trombone."
+     ],
+     [
+      "clyde",
+      "(When the window is up.) You asked a policeman the way to the hideout."
+     ],
+     [
+      "bonnie",
+      "Now he's sure he doesn't need to wonder."
+     ]
     ],
-    "objective": "Come into town quietly, past the patrolman at the depot",
+    "with": "patrol",
+    "objective": "There is a patrolman on the corner by the depot, looking at two cars with Texas plates. Pull up beside him before he can start to wonder",
     "spawn": [
      {
       "key": "patrol",
@@ -125535,11 +127251,6 @@
       "behavior": "guard",
       "name": "Patrolman",
       "faction": "civilian"
-     }
-    ],
-    "failIf": [
-     {
-      "kills": 1
      }
     ]
    },
@@ -126729,7 +128440,7 @@
     "checkpoint": true
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "x": 1261,
      "z": -1349,
@@ -126741,14 +128452,27 @@
       -1
      ]
     },
-    "detectors": [
-     "ring_clerk"
-    ],
-    "objective": "He is eating a sandwich in the next room. Do not let him hear you",
+    "objective": "Mr. Clore eats his lunch in the next room with the ball game on. When the crowd cheers, he cheers. Get to the safe",
+    "radius": 4,
+    "onFoot": true,
     "failIf": [
      {
       "kills": 1
      }
+    ],
+    "say": [
+     [
+      "Radio announcer",
+      "...and it's a long, long fly ball..."
+     ],
+     [
+      "ring_clerk",
+      "Go ON! Go on, you beauty!"
+     ],
+     [
+      "clyde",
+      "(Turning the dial.) I never cared for baseball till today."
+     ]
     ]
    },
    {
@@ -128893,22 +130617,13 @@
     "objective": "Pick the lock on the pressroom door"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 97,
-     "z": 760,
-     "indoor": true,
-     "ref": [
-      "in",
-      "dallas_paper",
-      3,
-      -3
-     ]
-    },
-    "detectors": [
-     "night_editor"
+    "type": "collect",
+    "keys": [
+     "nr_mop",
+     "nr_bin1",
+     "nr_bin2"
     ],
-    "objective": "Get across the newsroom to the desk marked REEVES",
+    "objective": "There is a mop by the door, and a night editor with his feet up. Nobody in the world looks at the woman who empties the wastebaskets. Work your way down to the desk marked REEVES",
     "spawn": [
      {
       "key": "night_editor",
@@ -128965,7 +130680,71 @@
        ]
       },
       "label": "Envelope of negatives"
+     },
+     {
+      "key": "nr_mop",
+      "type": "pickup",
+      "item": "laundry_bag",
+      "at": {
+       "x": 104,
+       "z": 767,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_paper",
+        -4,
+        4
+       ]
+      },
+      "label": "Mop and apron",
+      "quest": true
+     },
+     {
+      "key": "nr_bin1",
+      "type": "pickup",
+      "item": "newspaper",
+      "at": {
+       "x": 101,
+       "z": 763,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_paper",
+        -1,
+        0
+       ]
+      },
+      "label": "Wastebasket. Eleven tries at one headline",
+      "quest": true
+     },
+     {
+      "key": "nr_bin2",
+      "type": "pickup",
+      "item": "newspaper",
+      "at": {
+       "x": 97,
+       "z": 760,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_paper",
+        3,
+        -3
+       ]
+      },
+      "label": "Wastebasket, by the desk marked REEVES",
+      "quest": true
      }
+    ],
+    "say": [
+     [
+      "night_editor",
+      "Mind the wire basket. That's tomorrow."
+     ],
+     [
+      "bonnie",
+      "Yes sir. Does it get any better?"
+     ]
     ]
    },
    {
@@ -129108,6 +130887,23 @@
    {
     "type": "label",
     "name": "_b45_end"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "opal",
+      "Every paper in the country has prints. Prints go brown. The negatives are in that envelope. They're the only thing in the world that'd know you across a shop counter in ten years' time."
+     ],
+     [
+      "bonnie",
+      "Who says I'll be in a shop in ten years' time?"
+     ],
+     [
+      "opal",
+      "Nobody. ...What do you want to be, honey? Known, or let alone? You'll only get the one."
+     ]
+    ]
    },
    {
     "type": "choice",
@@ -129929,7 +131725,7 @@
      ],
      [
       "buck",
-      "HA!"
+      "HA! I'd be polite to that fella, Bud. He gets the last word on everybody."
      ],
      [
       "bonnie",
@@ -130898,11 +132694,89 @@
     "timeLimit": 120
    },
    {
-    "type": "interact",
-    "key": "bonnie",
-    "prompt": "Dress the burn",
-    "objective": "Do it yourself. Gently",
-    "hold": 5
+    "type": "collect",
+    "keys": [
+     "bn_soda",
+     "bn_strip",
+     "bn_salve"
+    ],
+    "timeLimit": 70,
+    "objective": "Do it yourself. She is watching your face to see how bad it is. Somebody hold the lamp, somebody hold her, somebody hand him things, and nobody let him stop",
+    "onFail": {
+     "flags": {
+      "st_hands_shook": true
+     }
+    },
+    "spawn": [
+     {
+      "key": "bn_soda",
+      "type": "pickup",
+      "item": "baking_soda",
+      "at": {
+       "x": -841,
+       "z": -40,
+       "indoor": true,
+       "ref": [
+        "in",
+        "pritchard_farm",
+        2,
+        1
+       ]
+      },
+      "label": "The bowl, mixed",
+      "quest": true
+     },
+     {
+      "key": "bn_strip",
+      "type": "pickup",
+      "item": "bandage_roll",
+      "at": {
+       "x": -837,
+       "z": -39,
+       "indoor": true,
+       "ref": [
+        "in",
+        "pritchard_farm",
+        -2,
+        2
+       ]
+      },
+      "label": "Strips of sheet",
+      "quest": true
+     },
+     {
+      "key": "bn_salve",
+      "type": "pickup",
+      "item": "salve",
+      "at": {
+       "x": -836,
+       "z": -44,
+       "indoor": true,
+       "ref": [
+        "in",
+        "pritchard_farm",
+        -3,
+        -3
+       ]
+      },
+      "label": "Mrs. Pritchard's salve. It is meant for cows",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "bonnie",
+      "Is it bad? You've gone white."
+     ],
+     [
+      "clyde",
+      "It's the lamp."
+     ],
+     [
+      "mrs_pritch",
+      "Keep on, mister. You're doing right."
+     ]
+    ]
    },
    {
     "type": "dialogue",
@@ -130981,7 +132855,7 @@
     "name": "hide"
    },
    {
-    "type": "sneak",
+    "type": "goto",
     "at": {
      "x": -851,
      "z": -17,
@@ -130992,10 +132866,15 @@
       10
      ]
     },
-    "detectors": [
-     "pritch"
-    ],
-    "objective": "Get behind the smokehouse",
+    "objective": "Their lamps are swinging up the lane. Be behind the smokehouse before the light gets there",
+    "radius": 4,
+    "onFoot": true,
+    "timeLimit": 22,
+    "onFail": {
+     "flags": {
+      "st_lamps_caught": true
+     }
+    },
     "spawn": [
      {
       "key": "law_car2",
@@ -131122,6 +133001,14 @@
      [
       "bonnie",
       "Hold my head, Dick Cory."
+     ],
+     [
+      "sheriff_cory",
+      "They'll ask me about this, Barrow. I'll say how we were treated. I never say more than I saw, and I never say less."
+     ],
+     [
+      "marshal_hardin",
+      "That goes for me."
      ]
     ]
    },
@@ -132806,21 +134693,47 @@
     "hold": 3
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": -1045,
-     "z": -658,
-     "ref": [
-      "back",
-      "enid_armory",
-      0,
-      3
+    "type": "dialogue",
+    "lines": [
+     [
+      "wd_jones",
+      "Mr. Buck, you're stepping on my hand."
+     ],
+     [
+      "buck",
+      "That's not your hand, that's a hose."
+     ],
+     [
+      "sentry",
+      "Halt! Who goes... who's there?"
+     ],
+     [
+      "clyde",
+      "How long did it take you to see us, soldier?"
+     ],
+     [
+      "sentry",
+      "I... just now, sir?"
+     ],
+     [
+      "clyde",
+      "That's four minutes. There's three of us, and one of us is my brother. Walk down to the gate and back, and think about it."
+     ],
+     [
+      "sentry",
+      "Yes, sir! ...Is it a drill, sir?"
+     ],
+     [
+      "clyde",
+      "What did I just say?"
+     ],
+     [
+      "sentry",
+      "You said to think about it, sir!"
      ]
-    },
-    "detectors": [
-     "sentry"
     ],
-    "objective": "Pass the sentry to the back door",
+    "with": "sentry",
+    "objective": "There is one sentry at the back wall. He is about eighteen, and he has never had to do this before. Stand up straight",
     "spawn": [
      {
       "key": "sentry",
@@ -132861,25 +134774,6 @@
       "faction": "civilian",
       "essential": true
      }
-    ],
-    "failIf": [
-     {
-      "kills": 1
-     }
-    ],
-    "say": [
-     [
-      "wd_jones",
-      "Mr. Buck, you're stepping on my hand."
-     ],
-     [
-      "buck",
-      "That's not your hand, that's a hose."
-     ],
-     [
-      "wd_jones",
-      "Then who's stepping on my hand?"
-     ]
     ]
    },
    {
@@ -136545,6 +138439,19 @@
     "name": "_b57_end"
    },
    {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "There's a letter from Blanche. I've got as far as \"Dear Mother Barrow\" four times."
+     ],
+     [
+      "cumie",
+      "There's a line in it for you, Bonnie. I saw your name. I don't know if it's a kind one."
+     ]
+    ]
+   },
+   {
     "type": "choice",
     "prompt": "Cumie has a letter from Blanche, in prison. She cannot read it aloud.",
     "options": [
@@ -138312,7 +140219,15 @@
      ],
      [
       "henry_methvin",
-      "You came back. Sir. You came BACK."
+      "You came back. Sir. You came BACK. I never even said who I was."
+     ],
+     [
+      "clyde",
+      "No."
+     ],
+     [
+      "henry_methvin",
+      "My mama'll want to know. She'll want to know just how it was, every word. She always does."
      ],
      [
       "clyde",
@@ -139767,6 +141682,10 @@
      [
       "bonnie",
       "\"They always go home.\""
+     ],
+     [
+      "clyde",
+      "Then we'll see where he goes. But stay a long way back. If he ever learns what it looks like when we're being clever, we'll never fool him again."
      ]
     ]
    },
@@ -142329,35 +144248,18 @@
     "name": "fork_two_wrong"
    },
    {
-    "type": "sneak",
-    "at": {
-     "x": 293,
-     "z": -1107.4,
-     "snap": "road",
-     "ref": [
-      "way",
-      "commerce_mine",
-      "drive_diner",
-      0.8
-     ]
-    },
-    "inVehicle": true,
-    "radius": 14,
-    "detectors": [
-     "ladies_0",
-     "ladies_1",
-     "posse_cook"
-    ],
+    "type": "interact",
+    "key": "ladies_0",
+    "prompt": "Take four plates, and say thank you",
+    "objective": "It is a church, and forty men with rifles are having breakfast on its lawn. A lady has stepped into the road with a tray. She will not have it said that anybody went by hungry",
+    "hold": 2,
     "heat": 0,
-    "objective": "It is a church, and forty men with rifles are having breakfast on its lawn. Drive by as if you had come about the organ",
+    "inVehicle": false,
     "failIf": [
      {
       "dead": "boyle"
      }
     ],
-    "onFail": {
-     "heat": 2
-    },
     "spawn": [
      {
       "key": "ladies",
@@ -142409,11 +144311,31 @@
      ],
      [
       "bonnie",
-      "Yes, thank you, ma'am!"
+      "No ma'am. It's very kind of you."
+     ],
+     [
+      "ladies_0",
+      "And the gentleman in the back? He looks poorly."
      ],
      [
       "boyle",
-      "...I'd have liked an egg."
+      "I'm... I'm his uncle."
+     ],
+     [
+      "posse_cook",
+      "You folks see a black Ford?"
+     ],
+     [
+      "clyde",
+      "Which way was it going?"
+     ],
+     [
+      "posse_cook",
+      "I wish I knew."
+     ],
+     [
+      "boyle",
+      "(When they are round the bend.) ...That was a good egg."
      ]
     ]
    },
@@ -142679,16 +144601,36 @@
   },
   "stages": [
    {
-    "type": "sneak",
-    "at": {
-     "x": 443,
-     "z": 389,
-     "snap": "road"
-    },
-    "detectors": [
-     "gardener"
+    "type": "dialogue",
+    "lines": [
+     [
+      "gardener",
+      "Help you?"
+     ],
+     [
+      "bonnie",
+      "Are those your roses? I had to stop. I made him stop."
+     ],
+     [
+      "gardener",
+      "They're HER roses. I just do all the work. ...Which one do you like?"
+     ],
+     [
+      "bonnie",
+      "That one. That's nobody's idea of a rose. It's only trying."
+     ],
+     [
+      "gardener",
+      "(Cutting it.) That's what I say. She wants it out. Here. ...Is your husband admiring the car?"
+     ],
+     [
+      "bonnie",
+      "He's never seen one so clean."
+     ]
     ],
-    "objective": "There is a tan Ford V8 in the drive on Swiss Avenue. Get to it without the gardener noticing",
+    "with": "gardener",
+    "objective": "There is a tan Ford V8 in the drive on Swiss Avenue, and a gardener ten feet from it. One of you talks to the gardener",
+    "music": "romance",
     "spawn": [
      {
       "key": "tan_ford",
@@ -142721,12 +144663,6 @@
       "name": "Gardener",
       "essential": true
      }
-    ],
-    "say": [
-     [
-      "bonnie",
-      "That one. That's a car for going to see your mother in."
-     ]
     ]
    },
    {
@@ -142815,6 +144751,14 @@
      [
       "tully",
       "I said I never had. He thanked me for it."
+     ],
+     [
+      "clyde",
+      "Well. Here's one he hasn't got written down."
+     ],
+     [
+      "bonnie",
+      "Hello, Ford. You're a secret."
      ]
     ]
    },
@@ -142975,6 +144919,15 @@
     "type": "dialogue",
     "lines": [
      [
+      "tully",
+      "(He has walked over, wiping his hands.) If it's your mothers you're looking at, they'll be out by the laundry van, five o'clock. Nell fixed it. All seven of those fellas send her their shirts."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
       "clyde",
       "Four on Emma's street. Three on ours. None on the river road."
      ],
@@ -142990,7 +144943,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The river road is empty. Somebody has been careful to leave it empty. And the mothers are still behind their curtains, with a car on each end of the street.",
+    "prompt": "The river road is empty. Somebody has been careful to leave it empty. The mothers may get out by the laundry van, or they may not.",
     "options": [
      {
       "id": "river",
@@ -144781,7 +146734,7 @@
      ],
      [
       "odessa",
-      "You carried my basket. I don't know your name, and I don't mean to learn it. I'm only an old woman talking about fishing."
+      "You carried my basket. I don't know your name, and I don't mean to learn it. I'm only an old woman talking about fishing. But don't you carry that home by yourself, now. A thing like that wants two."
      ]
     ],
     "with": "odessa",
@@ -148225,7 +150178,7 @@
     ],
     "onFail": {
      "flags": {
-      "st_way_out": false
+      "st_lamp_up": true
      }
     },
     "spawn": [
@@ -148302,6 +150255,74 @@
       "essential": true
      }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "_b84_0",
+    "if": {
+     "flag": "st_lamp_up"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b84_end"
+   },
+   {
+    "type": "label",
+    "name": "_b84_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "night_a",
+      "Who's there? ...Something went round the back of the feed store."
+     ],
+     [
+      "night_c",
+      "Cat."
+     ],
+     [
+      "night_a",
+      "With a stick?"
+     ],
+     [
+      "clyde",
+      "(Whispers.) Into the wagon shed. Under the hearse. NOW."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1525,
+     "z": 1455,
+     "ref": [
+      "back",
+      "gibsland_store",
+      5,
+      9
+     ]
+    },
+    "objective": "Mr. Purvis keeps his hearse in the wagon shed, and his shutters do not quite meet. You have as long as it takes a man to finish a hand of cards",
+    "radius": 3,
+    "onFoot": true,
+    "timeLimit": 30,
+    "checkpoint": true,
+    "music": "tension",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b84_end"
+   },
+   {
+    "type": "label",
+    "name": "_b84_end"
    },
    {
     "type": "jump",
@@ -148555,11 +150576,6 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "Walk the grade, in the ditch, in your socks. Where does it bend? Where would a car go, if nobody was telling it? Be back out of there before the moon is",
-    "onFail": {
-     "flags": {
-      "st_way_out": false
-     }
-    },
     "say": [
      [
       "clyde",
@@ -148592,7 +150608,7 @@
    },
    {
     "type": "jump",
-    "to": "_b84_0",
+    "to": "_b85_0",
     "if": {
      "flag": "st_count_wrong"
     }
@@ -148612,11 +150628,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_0"
+    "name": "_b85_0"
    },
    {
     "type": "dialogue",
@@ -148637,11 +150653,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_end"
+    "name": "_b85_end"
    },
    {
     "type": "goto",
@@ -148760,7 +150776,7 @@
    },
    {
     "type": "jump",
-    "to": "_b85_0",
+    "to": "_b86_0",
     "if": {
      "flag": "st_gift_shoes"
     }
@@ -148784,11 +150800,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_0"
+    "name": "_b86_0"
    },
    {
     "type": "dialogue",
@@ -148809,11 +150825,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_end"
+    "name": "_b86_end"
    },
    {
     "type": "choice",
@@ -149094,7 +151110,7 @@
     "objective": "Two people to be made, out of what a farm has lying about, before the fog lifts off the yard and anybody on the road can see you doing it",
     "onFail": {
      "flags": {
-      "st_way_out": false
+      "st_straw_late": true
      }
     },
     "spawn": [
@@ -149201,18 +151217,43 @@
    },
    {
     "type": "jump",
-    "to": "made",
+    "to": "_b87_0",
     "if": {
-     "flag": "st_way_out"
+     "flag": "st_straw_late"
     }
    },
    {
     "type": "jump",
-    "to": "lost"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "made"
+    "name": "_b87_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "There's a wagon gone by. He looked right at us. He waved."
+     ],
+     [
+      "bonnie",
+      "What did you do?"
+     ],
+     [
+      "clyde",
+      "I waved HIS hand."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b87_end"
+   },
+   {
+    "type": "label",
+    "name": "_b87_end"
    },
    {
     "type": "dialogue",
@@ -149433,7 +151474,7 @@
     ],
     "onFail": {
      "flags": {
-      "st_way_out": false
+      "st_hill_heard": true
      }
     },
     "spawn": [
@@ -149515,6 +151556,69 @@
    },
    {
     "type": "jump",
+    "to": "_b88_0",
+    "if": {
+     "flag": "st_hill_heard"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b88_end"
+   },
+   {
+    "type": "label",
+    "name": "_b88_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bank_3",
+      "There! By the stump!"
+     ],
+     [
+      "hamer",
+      "Go and look."
+     ],
+     [
+      "bank_3",
+      "...In the dark? There's snakes."
+     ],
+     [
+      "hamer",
+      "Then wait until it's light, and look."
+     ]
+    ],
+    "music": "tension"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 1697,
+     "z": 1967,
+     "snap": "road"
+    },
+    "objective": "You have until it is light, which is now. Behind the stump, on your elbows, to the next one",
+    "radius": 3,
+    "onFoot": true,
+    "timeLimit": 26,
+    "checkpoint": true,
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b88_end"
+   },
+   {
+    "type": "label",
+    "name": "_b88_end"
+   },
+   {
+    "type": "jump",
     "to": "placed",
     "if": {
      "flag": "st_way_out"
@@ -149535,7 +151639,7 @@
     "objective": "Something is coming up the road from the other side. It is not anybody. It is a man with a load of pulpwood and his boy beside him",
     "onFail": {
      "flags": {
-      "st_way_out": false
+      "st_never_saw_logs": true
      }
     },
     "spawn": [
@@ -149577,21 +151681,6 @@
       "essential": true
      }
     ]
-   },
-   {
-    "type": "jump",
-    "to": "see",
-    "if": {
-     "flag": "st_way_out"
-    }
-   },
-   {
-    "type": "jump",
-    "to": "lost"
-   },
-   {
-    "type": "label",
-    "name": "see"
    },
    {
     "type": "choice",
@@ -149685,32 +151774,13 @@
     "timeLimit": 16,
     "music": null,
     "objective": "One whistle. It is a very bad bobwhite. Three things to do, in the right order, and she is already rolling",
-    "onFail": {
-     "flags": {
-      "st_way_out": false
-     }
-    },
+    "failMessage": "She has gone by herself, with the wheel untied.",
     "say": [
      [
       "clyde",
       "Go on, then, lady. Straight as you can."
      ]
     ]
-   },
-   {
-    "type": "jump",
-    "to": "rolling",
-    "if": {
-     "flag": "st_way_out"
-    }
-   },
-   {
-    "type": "jump",
-    "to": "lost"
-   },
-   {
-    "type": "label",
-    "name": "rolling"
    },
    {
     "type": "goto",

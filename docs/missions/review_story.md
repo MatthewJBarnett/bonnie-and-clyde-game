@@ -71,4 +71,9 @@ Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mi
 | Missions with `stage.hour` | 35 | 9, each a real wait |
 | Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
 
-Still weak: sneaking past somebody is in 62% of all missions, and I made no dent in it. The held buttons only moved. `st_24b` and `st_26` need their maps. A policeman who gives you a head start appears in `st_24`, `sm_law_dime`, `sm_dustbowl_crane` and `sm_bounty_bayou_keeps`; that joke is used up.
+Still weak: The held buttons only moved. `st_24b` and `st_26` need their maps. 
+
+### Third pass, 30 December 2026
+Sneaking past somebody was in 62% of the 128 missions and is now in 30% (39). It stayed where being seen changes the story. Elsewhere people now empty wastebaskets on the way to the desk, give a sentry a drill, ask a policeman the way to their own hideout, admire a gardener's roses, and carry a rattle up to the house with their hats off.
+A policeman gives a head start twice in the whole set: Dunning's dinner (`st_24`) and Hamer's pie (*Room Nine*). Held buttons with nothing at stake: 14% to 13%.
+The price: "gather these things" is in 70% of missions, from 66%. That is the next thing to watch.

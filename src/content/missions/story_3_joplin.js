@@ -40,6 +40,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    bonnie: That's the most romantic thing I ever heard.
    blanche: It's the most frightening. A man who'd do that for me would do the other thing for his brother.
    blanche: So I'm asking you. Is there going to be shooting?`),
+  talk(`blanche: Buck will say no, to be kind. Clyde won't say. I'd take it as a favour if one person would just tell me, and I'd owe it to her as long as I lived.`),
   pick('She has very good eyes, and both of them are on you.',[
    ['promise','"No. I promise. It\'s only cards and laundry."','',{st_blanche_promised:true}],
    ['truth','"There\'s always shooting, honey. Go home."','',{st_blanche_told:true}]]),
@@ -84,7 +85,13 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   label('north'),
   go('commerce_mine','Drive the convoy north to the Ozarks',{inVehicle:true,checkpoint:true,say:`buck: Joplin! Beer's legal the seventh of April! I timed my pardon!
    blanche: He's told everyone that. He told the warden.`}),
-  st('sneak',{at:R('joplin_hideout',30),inVehicle:true,detectors:['patrol'],objective:'Come into town quietly, past the patrolman at the depot',spawn:[ped('patrol','deputy',R('joplin_station',0,4),{name:'Patrolman',behavior:'guard',faction:'civilian'})],failIf:[{kills:1}]}),
+  talk(`bonnie: Officer! Officer, we're all turned round. Which is Thirty-Fourth Street?
+   patrol: Second left past the church, ma'am. New in town?
+   blanche: It's for the schools.
+   patrol: You'll like it. It's quiet. ...Is that a rifle case?
+   buck: Trombone.
+   clyde: (When the window is up.) You asked a policeman the way to the hideout.
+   bonnie: Now he's sure he doesn't need to wonder.`,{with:'patrol',objective:'There is a patrolman on the corner by the depot, looking at two cars with Texas plates. Pull up beside him before he can start to wonder',spawn:[ped('patrol','deputy',R('joplin_station',0,4),{name:'Patrolman',behavior:'guard',faction:'civilian'})]}),
   cut('',[shot('joplin_hideout',[-15,4,22],'joplin_hideout',6,`blanche: It has a proper kitchen. Buck, it has a window with a CURTAIN.
     clyde: It has two garage doors and you can see the road from upstairs.
     bonnie: That's Clyde saying it's pretty.`,{to:[6,0,-6],lookUp:4})],{music:'romance'})],
@@ -175,7 +182,9 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
    ['now','Whistle for Clyde. Do it now, politely','front',{st_jeweler_front:true}]]),
   label('lunch'),st('collect',{keys:['keys'],objective:'Take the keys'}),
   go(B('joplin_jeweler',0,5),'He is turning the card in the door to LUNCH. Come round to the back',{checkpoint:true}),
-  st('sneak',{at:I('joplin_jeweler',-2,-1),detectors:['ring_clerk'],objective:'He is eating a sandwich in the next room. Do not let him hear you',failIf:[{kills:1}]}),
+  go(I('joplin_jeweler',-2,-1),'Mr. Clore eats his lunch in the next room with the ball game on. When the crowd cheers, he cheers. Get to the safe',{onFoot:true,radius:4,failIf:[{kills:1}],say:`Radio announcer: ...and it's a long, long fly ball...
+   ring_clerk: Go ON! Go on, you beauty!
+   clyde: (Turning the dial.) I never cared for baseball till today.`}),
   st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'Open the safe'}),jump('out'),
   label('front'),st('rob',{at:'joplin_jeweler',min:40,timeLimit:90,objective:'Take the rent, no more than frightens him, and be round the corner before he gets his hand to the telephone',onFail:{heat:1.5},failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
   label('out'),
@@ -291,7 +300,8 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    bonnie: I expect she wasn't comfortable.`)]),
   go(B('dallas_paper',0,4),'Find the back stairs of the Dallas Dispatch'),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock on the pressroom door'}),
-  st('sneak',{at:I('dallas_paper',3,-3),detectors:['night_editor'],objective:'Get across the newsroom to the desk marked REEVES',spawn:[ped('night_editor','banker',I('dallas_paper',-3,1),{name:'Night editor',behavior:'wander',essential:true}),who('opal','Opal Reeves','woman_town',I('dallas_paper',4,-4),'opal_reeves'),thing('negs','camera_film',I('dallas_paper',4,-5),'Envelope of negatives')]}),
+  st('collect',{keys:['nr_mop','nr_bin1','nr_bin2'],objective:'There is a mop by the door, and a night editor with his feet up. Nobody in the world looks at the woman who empties the wastebaskets. Work your way down to the desk marked REEVES',spawn:[ped('night_editor','banker',I('dallas_paper',-3,1),{name:'Night editor',behavior:'wander',essential:true}),who('opal','Opal Reeves','woman_town',I('dallas_paper',4,-4),'opal_reeves'),thing('negs','camera_film',I('dallas_paper',4,-5),'Envelope of negatives'),{...thing('nr_mop','laundry_bag',I('dallas_paper',-4,4),'Mop and apron'),quest:true},{...thing('nr_bin1','newspaper',I('dallas_paper',-1,0),'Wastebasket. Eleven tries at one headline'),quest:true},{...thing('nr_bin2','newspaper',I('dallas_paper',3,-3),'Wastebasket, by the desk marked REEVES'),quest:true}],say:`night_editor: Mind the wire basket. That's tomorrow.
+   bonnie: Yes sir. Does it get any better?`}),
   cut('',[shot('@opal',[1,1.4,1.7],'@opal',4,`opal: If you're the cleaning lady you're early. If you're who I think you are, there's a chair.`,{near:'dallas_paper',fov:32}),
    shot('@bonnie',[-.7,1.4,1.4],'@bonnie',5,`bonnie: I don't smoke cigars.
     opal: No?
@@ -301,6 +311,9 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    opal: The editor said roses don't sell.`)],['st_pose_laugh',talk(`opal: There's one where you're laughing so hard the cigar's falling out. I showed that to the editor.
    opal: He said it frightened him more than the other one.`)]],[talk(`opal: You did that scowl awfully well.
    bonnie: I was Juliet at Cement City High. I can do anybody.`)]),
+  talk(`opal: Every paper in the country has prints. Prints go brown. The negatives are in that envelope. They're the only thing in the world that'd know you across a shop counter in ten years' time.
+   bonnie: Who says I'll be in a shop in ten years' time?
+   opal: Nobody. ...What do you want to be, honey? Known, or let alone? You'll only get the one.`),
   pick('Opal turns her typewriter to face you. It is an invitation, and it is also a trap.',[
    ['poem','Give her the poem. Let them print that','poem',{st_opal_poem:true},{sympathy:6}],
    ['interview','Make her write it down: name, age, what it is like','talk',{st_opal_interview:true},{sympathy:3,fame:6}],
@@ -364,7 +377,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    sophie: Oh! ...You're littler than your picture.`}),
   talk(`bonnie: What do you do, Mr. Purvis? When you're not chasing people?
    purvis: I'm- well. I'm an undertaker.
-   buck: HA!
+   buck: HA! I'd be polite to that fella, Bud. He gets the last word on everybody.
    bonnie: Oh, that's grand. Then when the law gets us you can fix us up. Would you? I'd want my hair done.
    purvis: ...I'd do my very best, Miss Parker. And if a family asks me to keep the lid down, I keep it down. You'd be surprised. Nobody ever asks an undertaker twice.
    clyde: Do me a favour and don't rush.`),

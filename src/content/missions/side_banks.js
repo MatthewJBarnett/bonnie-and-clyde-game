@@ -194,7 +194,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     clyde: (turning round) Hm.
       > as: examiner
       > any
-    loomis: (getting up, with a jar of pennies) Leland? You've put the sign to Closed. You're never closed. Who are these people?`,{with:'frye',objective:'Turn your back, and do not look round'}),
+    loomis: (getting up, with a jar of pennies) Leland? You've put the sign to Closed. You're never closed. Who are these people?`,{with:'frye',objective:'Turn your back, and do not look round',move:{frye:on_(I(BANK,0,-5),'safe'),loomis:I(BANK,0,2)}}),
   ...quiz('con_jar',14,'Behind you the safe is clicking. In front of you Mrs. Loomis is unscrewing the jar.',[
    ['count','Hold out both hands for the pennies. "We are counting everything today, ma\'am"',true],['shush','Put a finger to your lips and point at the safe',true],['out','"Bank\'s closed. Come back tomorrow"',false]],
    `loomis: Well, it's about time somebody did. There's four hundred and eleven. I'll wait.

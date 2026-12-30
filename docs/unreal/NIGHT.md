@@ -19,6 +19,7 @@ Not covered by that: spending money, creating accounts, changing who can see the
 | 09:50 | The M5 Max is the main target, at Ultra (corrected by Matthew: he has the M5 Max, not the base M5) | Both leads play on it, so realism gets more room | Graphics menu |
 | 09:32 | The base M5 starts at Medium-High settings tuned for it instead of High; the M5 Max gets its own higher limits | Dynamic resolution does not exist on Mac, so a wrong start would stutter | Graphics menu, `UBCGameUserSettings` |
 | 09:40 | A second mission pass: story missions get opening dates, scenes that jump in time become waiting, too many identical police escapes and sieges are replaced | The four directors named these themselves as still weak | Git history of `src/content/missions` |
+| 10:05 | "The Legend" becomes the core mechanic: crimes turn into stories that change how people and Hamer act. Design in `docs/LEGEND.md`, code in BCLife | Matthew likes the idea | Leave out the legend files in `Source/BCLife` |
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).

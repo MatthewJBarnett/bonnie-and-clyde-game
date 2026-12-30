@@ -352,6 +352,18 @@ All calculated from the files, not seen in the engine.
 
 **To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
 
+**LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
+1. **Push what the bank tests gave,** even half of it.
+2. **Build `round-thirteen` (`96b3afe`).** It contains round twelve and everything since, so if you have not begun with twelve, leave it out. If twelve is built already, finish number 3 with it and take thirteen afterwards. Send the first 40 errors of each module, mend what is obvious, go on.
+3. `art-clips`, `art-brands`, new `art-vehicles`, `art-weapons`; then `build_all.run(['materials', 'import_art', 'stage', 'vehicles', 'environment', 'characters', 'combat', 'interaction', 'ai', 'life', 'ui', 'missions', 'brands', 'audio'])`, then `slice`. **One picture of the street.** Townspeople as one mesh: try three first (`docs/unreal/people.md`); if that resists for 20 minutes, keep the old way.
+4. **The app: `Scripts/package_mac.sh`** (`docs/unreal/packaging.md`), as soon as the town stands, even if tests are red. Start it, ten minutes of play, say what stops you.
+5. **The whole map: `Scripts/world.sh everything`**, whenever nobody needs the computer, best right after the app. It saves after each step and goes on where it stopped. Once Dallas stands, the game and the app open on the whole map by themselves. Pictures of Dallas, please.
+6. `SCREEN=1 Scripts/test_slice.sh` `Alone` and `TwoPlayers`; `BC.Sandbox.Cars`; `DriveTogether` with `stat dumphitches`.
+7. With the whole map: `Scripts/test_story.sh` (all 40 story missions, at most 90 minutes), then `Scripts/soak.sh 30`, then `Scripts/perf_passes.sh`. Send the short result files.
+Nothing here needs an installation, an account or money. No MetaHuman.
+
+<details><summary>Earlier today</summary>
+
 **TODAY'S GOAL, for everybody: a first version both brothers can play, today. `docs/unreal/V1.md` has the nine things that must work: Grapevine as an app for the Mac.** Matthew asked for it at 21:35 UTC. For **local**, this order counts now:
 1. Push what you have from the bank tests, even half: the yes and NO lines are what we need most.
 2. Round twelve: build, materials, art, `slice`, one picture. If townspeople as one mesh or anything else there resists for more than 20 minutes, keep the old way.
@@ -359,6 +371,10 @@ All calculated from the files, not seen in the engine.
 4. **`Scripts/package_mac.sh`, now in `round-twelve` (`d203a2e`):** builds, cooks only Grapevine, makes an ad-hoc signed app, uploads nothing, prints path, size or the first errors. Guide: `docs/unreal/packaging.md`. The first cook may take an hour or more, so start it as soon as the town of round twelve stands, even before all tests are green. Start it, play ten minutes, say what stops you.
 5. **Matthew wants the full v1 today, not only Grapevine** (`V1.md`, rows A to F). So whenever the computer would stand idle (nobody looking, a long pause, the night), let `Scripts/world.sh everything` run: the whole map, it continues by itself after a crash. A better version of it, and a command which plays the whole story by itself, are being prepared here now.
 `perf_passes.sh` and the opening of the story come after that. **For cloud:** thank you for the extended yes; anything of yours that is visible in Grapevine comes first, please.
+
+</details>
+
+<details><summary>Round twelve</summary>
 
 **ROUND TWELVE (30 Dec 2026, 20:45 UTC): branch `round-twelve`, `d203a2e` (21:45 UTC, now with the app maker; `3f78668` of 21:20, three small faults fixed after a second reading; if you have begun with an older one, finish that and take this for the next build). It replaces the list below, except what still runs: finish townspeople and the eight bank tests of round eleven first, their results are wanted most.** It contains everything on `main` and all your patches.
 1. **Build** all modules. Errors: the first 40 of each module.
@@ -370,6 +386,8 @@ All calculated from the files, not seen in the engine.
 7. `Scripts/perf_passes.sh`, `send_back.txt`.
 8. The opening: `BC.Slice st_01_hot_chocolate`, `Scripts/test_slice.sh Opening`.
 Push two lines after each number.
+
+</details>
 
 <details><summary>The list of round eleven</summary>
 

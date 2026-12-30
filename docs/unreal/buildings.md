@@ -11,13 +11,13 @@ Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildin
 | Furniture | `world_buildings_furnish.py` | furniture, lamps and use markers for 60 kinds of room, with a walk test |
 | World | `world_buildings_compile.py` | places everything, blank walls against neighbours, opens alleys where a back yard has no way out |
 | Pieces | `world_buildings_pieces.py` | kit pieces, plaster, floors, stairs, roofs, signs. What the artists have not made yet becomes plain boxes, listed by `python3 world_buildings_pieces.py` |
-| Streets | `world_buildings_town.py` | lamps, telegraph poles and wires, hydrants, benches, letter boxes, news stands |
+| Streets | `world_buildings_town.py` | lamps, poles and wires, hydrants, letter boxes; goods, signs on the walk, junk and weeds along every house by its use (`FRONT`, `BACK`, `DRESSED`); rails and troughs at the kerb (`HORSES`), one pump a garage, leaves in the gutters. Nothing with a body stands on a carriageway |
 | Check | `world_buildings_check.py [--write] [--map x.png]` | see below; `--write` makes `buildings.json` |
 | Editor | `world_buildings.py` | `bc/world.py` calls its `populate`, a town at a time; one place alone: `from bc import world_buildings; world_buildings.build(only='dallas_bank')` |
 
 Everything is decided by seeds from the lot ids, so every machine and every run gives the same town. **Run the check with `--write` again whenever `lots.json` changes.**
 
-Now: 1736 buildings, 1177 enterable (Dallas 294 of 649; every building of the small towns and the country, except privies), 9392 rooms on up to five walkable storeys plus cellars, 9901 doors, 38,400 markers, 13,600 lamps. No loading: interiors stand in place.
+Now: 1766 buildings, 1205 enterable (Dallas 296 of 650; every building of the small towns and the country, except privies), 9392 rooms on up to five walkable storeys plus cellars, 9901 doors, 38,400 markers, 13,600 lamps. No loading: interiors stand in place.
 Walkable upper floors have a stair in the same shaft on each storey. Higher storeys of city blocks are shells with shallow furnished rooms behind the glass.
 
 ### The offline check

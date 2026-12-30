@@ -183,7 +183,7 @@ ALIAS = {
     'tyre_stack': ['tire_stack', 'tires.*', 'tyres.*'], 'fuel_pump_visible': ['fuel_pump.*', 'gas_pump.*', 'pump_visible'], 'laundry_line': ['clothesline.*', 'washing_line'],
     'street_lamp': ['lamp_street.*', 'streetlamp.*', 'lamp_post.*'], 'market_stall': ['stall_market.*', 'stall.*'], 'tent_wall': ['tent_army', 'tent.*'], 'tent_lean': ['lean_to', 'tent.*'], 'water_trough': ['trough.*'],
     'windmill': ['windpump', 'aermotor'], 'oil_derrick': ['derrick.*'], 'guard_tower': ['prison_tower', 'watchtower'], 'grave_marker': ['grave.*', 'tombstone.*', 'headstone.*'],
-    'fence_rail': ['fence_split.*', 'fence_farm', 'fence_wood.*'], 'picket_fence': ['fence_picket.*'], 'iron_fence': ['fence_iron.*'], 'prison_fence': ['fence_barbed.*', 'fence_prison.*'], 'letter_box': ['mailbox.*'],
+    'fence_rail': ['fence_split.*', 'fence_farm', 'fence_wood.*', 'fence_board'], 'picket_fence': ['fence_picket.*'], 'iron_fence': ['fence_iron.*'], 'prison_fence': ['fence_barbed.*', 'fence_prison.*'], 'letter_box': ['mailbox.*'],
     'phone_booth': ['telephone_booth.*', 'booth_phone.*', 'booth_telephone.*'], 'news_stand': ['newsstand.*'], 'horse_trough': ['trough.*', 'water_trough', 'feed_trough'],
     'telegraph_pole': ['pole_telegraph.*', 'telephone_pole.*', 'utility_pole.*'], 'hydrant': ['fire_hydrant.*'], 'trash_can': ['ash_can', 'garbage_can', 'bin.*'], 'bench_wood': ['bench', 'bench_.*'],
     'jalopy_camp': ['ford_model_t', 'jalopy.*'], 'car_wreck': ['wreck.*', 'ford_model_t'], 'car_wreck_stack': ['wreck_stack', 'car_wreck', 'ford_model_t'], 'wagon_old': ['horse_wagon', 'wagon.*'],

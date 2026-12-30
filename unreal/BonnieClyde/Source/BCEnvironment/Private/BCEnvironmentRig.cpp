@@ -713,16 +713,17 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	const double HighSun = Smooth(11.0, 14.5, OutdoorEV);
 	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + FMath::Lerp(0.4, -0.33, HighSun), 7.5));
 	Settings.bOverride_AutoExposureLowPercent = true;
-	Settings.AutoExposureLowPercent = 55.f;
+	// At night most of the picture is black. Measured there, every lamp is eight stops too bright and burns out; the eye goes by the lit places.
+	Settings.AutoExposureLowPercent = FMath::Lerp(55.f, 78.f, Night);
 	Settings.bOverride_AutoExposureHighPercent = true;
-	Settings.AutoExposureHighPercent = 92.f;
+	Settings.AutoExposureHighPercent = FMath::Lerp(92.f, 98.5f, Night);
 	Settings.bOverride_AutoExposureSpeedUp = true;
 	Settings.AutoExposureSpeedUp = 3.f;
 	Settings.bOverride_AutoExposureSpeedDown = true;
 	Settings.AutoExposureSpeedDown = 1.1f;
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
-	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.75 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
 
 	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
 	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);
@@ -884,6 +885,12 @@ void ABCEnvironmentRig::DrawFronts(const FScene& Scene)
 		{
 			Wet[1] = &Front;
 		}
+	}
+	// Seven kilometres are for thunderheads. Fair clouds end 1.7 km above their base, and a lower ceiling keeps every sample of a ray where clouds are.
+	const float Ceiling = Wet[0] ? 7.f : 1.8f;
+	if (!FMath::IsNearlyEqual(Clouds->LayerHeight, Ceiling))
+	{
+		Clouds->SetLayerHeight(Ceiling);
 	}
 	static const FName PlaceNames[2] = {TEXT("CloudFrontA"), TEXT("CloudFrontB")};
 	static const FName SizeNames[2] = {TEXT("CloudFrontASize"), TEXT("CloudFrontBSize")};

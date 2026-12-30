@@ -74,17 +74,23 @@ if (H < 0 || H > Top) return float4(0, 0, 0, 1);
 float K = H / Top;
 float2 Q = P.xy + Drift.xy;
 float Field = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 9600, 0.37), 0).r;
-float Heap = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 4800, P.z / 4800), 0).r;
-float Shape = smoothstep(0, 0.10, K) * (1 - smoothstep(lerp(0.35, 0.8, Tower), 1, K));
+// Bent before it is read, or heaps are rounded boxes with straight sides. Periods divide 9600, where the drift starts again.
+float2 Bend = (Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 2400, P.z / 2400 + 0.21), 0).gb - 0.5) * 500;
+float Heap = Texture3DSampleLevel(Noise, NoiseSampler, float3((Q + Bend) / 3200, P.z / 3200), 0).r;
 float Lump = saturate(Field * 0.55 + Heap * 0.62);
 // Anvil: the top of a storm spreads.
 Cov = saturate(Cov + Tower * 0.15 * smoothstep(0.75, 0.95, K));
-float D = saturate((Lump * Shape - (1 - Cov) * 0.92) / max(0.10, Cov * 0.75));
+// The heart of a heap is tall and its rim low: a dome on a flat base.
+float Heart = saturate((Lump - (1 - Cov) * 0.94) / max(0.18, Cov * 0.8));
+float Dome = lerp(lerp(0.35, 1.0, sqrt(Heart)), 1.0, Tower);
+float D = saturate(Heart * 1.35 * smoothstep(-0.02, 0.12, K) * (1 - smoothstep(lerp(0.55, 0.8, Tower), 1.0, K / Dome)));
 if (D <= 0) return float4(0, 0, 0, 1);
-float3 Fine = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 960, P.z / 960 + Drift.z), 0).gba;
-float Bite = dot(Fine, float3(0.55, 0.3, 0.15));
-float E = saturate((D - (1 - Bite) * 0.42 * (1 - D)) / 0.7);
-float Ext = E * lerp(0.035, 0.085, saturate(Tower + K * 0.4)) * lerp(1, 1.35, Storm);
+float Coarse = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 960, P.z / 960 + Drift.z), 0).g;
+float2 Fine = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 384, P.z / 384 + Drift.z * 2 + 0.4), 0).ba;
+float Bite = Coarse * 0.5 + dot(Fine, float2(0.32, 0.18));
+// Thin outside, so that an edge is some eighty metres deep and not one step of the ray.
+float E = saturate((D - (1 - Bite) * 0.42 * (1 - D * 0.9)) / 0.75);
+float Ext = E * lerp(0.02, 0.06, saturate(Tower + K * 0.4)) * lerp(1, 1.35, Storm);
 float3 To = (P - Flash.xyz) / 900;
 float Glow = Flash.w * Ext * 26000 * exp(-dot(To, To));
 return float4(Ext, D, Glow, lerp(0.55, 1, K));

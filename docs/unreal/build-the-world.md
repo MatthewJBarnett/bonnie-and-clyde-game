@@ -55,4 +55,5 @@ After a change to the map (`tools/worldgen`), in this order; 3.5 GB of memory, a
     .venv/bin/python tools/worldgen/gen.py                                            # without --fast for the final map
     python3 unreal/BonnieClyde/Content/Python/bc/world_buildings_check.py --write     # houses on the new lots
     node src/content/brands/_assign.mjs --write                                       # names for them
+    python3 tools/worldgen/brands.py                                                  # pictures and signs on them
     .venv/bin/python tools/worldgen/agree.py                                          # ground and houses fit: 0 problems

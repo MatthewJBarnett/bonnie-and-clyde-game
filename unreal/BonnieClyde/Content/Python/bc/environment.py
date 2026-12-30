@@ -258,22 +258,28 @@ def sky(moon, milky):
     g.finish()
 
 
-def stars():
+def stars(moon, milky):
     g = material('M_Stars', blend=unreal.BlendMode.BLEND_MASKED, model=UNLIT, two_sided=True, is_sky=True, opacity_mask_clip_value=.5)
     star = g.code('STAR', {'CamVec': g.node('CameraVectorWS'), 'Corner': g.uv(0), 'A': g.uv(1), 'B': g.uv(2), 'PixelAngle': g.scalar('PixelAngle', .0007), 'Haze': g.scalar('Haze', .1), 'Seconds': g.shared('Seconds')})
+    # The card of a star covers the dome, so it has to carry the same glow of the night, or every star stands in a dark ring.
+    behind = g.code('MOON_AND_STARLIGHT', {'CamVec': g.node('CameraVectorWS'), 'Moon': g.shared('Moon'), 'Sun': g.shared('Sun'), 'Sky': g.shared('Sky'), 'MoonTex': g.texture(moon, False), 'MilkyTex': g.texture(milky, False)})
+    glow = g.node('Add')
+    g.link(g.node('SkyAtmosphereViewLuminance'), glow, 'A')
+    g.link(behind, glow, 'B')
     total = g.node('Add')
     g.link(g.mask(star, 'rgb'), total, 'A')
-    g.link(g.node('SkyAtmosphereViewLuminance'), total, 'B')
+    g.link(glow, total, 'B')
     g.out(total, MP.MP_EMISSIVE_COLOR)
     g.out(g.mask(star, 'a'), MP.MP_OPACITY_MASK)
     g.finish()
 
 
 def clouds(noise):
-    """Four ways to say the same, the best first. The first that this computer compiles stays, and every error line is in the log."""
+    """Four ways to say the same. First the old pins with rich light, the form that has been seen in the engine; the others are for the day it refuses that one.
+    The first that compiles stays, and every error line is in the log."""
     first = []
-    for layered in (True, False):
-        for rich in (True, False):
+    for rich in (True, False):
+        for layered in (False, True):
             way = ('a Substrate volume' if layered else 'the old pins') + (', light from several bounces' if rich else ', simple light')
             try:
                 errors = cloud_material(noise, layered, rich)
@@ -427,7 +433,7 @@ def build():
     noise = cloud_noise()
     moon, milky = texture('T_Moon', True, color), texture('T_MilkyWay', True, color)
     failed = []
-    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky), stars, lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
+    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky), lambda: stars(moon, milky), lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
         try:
             step()
         except Exception as error:  # one broken node must not cost the whole sky

@@ -30,6 +30,13 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - **Heads can be exchanged**: `head` and `hair` hold everything above the collar, `body` and the clothes everything below, and they meet on the ring of points `anat.head().rim`. A head from another source needs the same bones (`neck head jaw eye_l eye_r`), its rim at that ring, and the skin tone of `body`.
 - `boy` and `girl` (three of each) are background residents only: never armed, never targets.
 
+### One mesh in the game
+`bc/characters.py` imports everybody who has levels in `characters_lod` (all 204, not the ten players) as **one skinned mesh**: Interchange joins the meshes of the file (`BY_SKELETON`). `people_glb.joined` first puts everything of one plain colour (brows, lashes, teeth, gums, tongue) on one slot, `teeth_plain`, with a small picture, and drops the clear film over the eyes. 7 to 13 slots a person instead of 12 to 19; fewer would need the clothes on shared pictures. Hats are part of the mesh: townspeople cannot lose theirs, and could not before.
+- **Re-run:** `characters`, then `bc/ai.py` (crowd animation, looks). Whoever was imported in pieces from the same file keeps materials and pictures; only the mesh is made anew, in `<id>/One`. If the materials do not fit, the log says so and that person is imported completely. Who is done stays done when the run is stopped.
+- **Time: not measured.** The log gives the seconds for each person; multiply the first five.
+- **Look for in the log:** `1 skinned mesh`; `INSTEAD OF ONE` means that the importer did not join them (the pieces still work); `ready-made levels cannot be imported` means that the engine reduced the mesh itself, and hair may look thin from 4 m on.
+- Back to pieces: `ONE_MESH = False` in `characters.py`.
+
 ### Faces
 `faces.stranger(seed, sex, age, origin)` invents a person: 57 measures of the face, two head shapes, lopsidedness, build, height, skin (melanin and blood), freckles, eyes, hair, age. `story.resident(id)` reads the line that starts with `@` in the resident's text ("broken nose twice each way", "silver-haired", "six foot three") and follows it. Change the words there and the person changes.
 `forms.py` puts the living shape over the base: brow ridge, cheekbone, hollow cheeks, bags, jowls, folds from nose to mouth, broken forehead lines, lopsidedness. The mesh carries what it can and the normal picture the rest, from the same function. `skin.py` paints pores by region, blood, sun, freckles, veins, stubble and dry lips. Judge in daylight at 85 mm: `quickshot.py <name> <kept id> three,close`.

@@ -266,18 +266,33 @@ def crowd_bank(mesh, clips):
 PLAYABLE = ('clyde', 'bonnie', 'buck', 'blanche', 'dillinger', 'nelson', 'floyd', 'kelly', 'st_clair', 'ma_barker')
 
 
+def allow_crowd(base):
+    """set_material_usage does not last: the log of the game still missed the flag. So the properties themselves, once, then compiled and saved."""
+    wanted = [flag for flag in ('used_with_skeletal_mesh', 'used_with_instanced_skinned_mesh', 'used_with_nanite') if prop(base, flag, True) is False]
+    if not wanted:
+        return
+    try:
+        for flag in wanted:
+            base.set_editor_property(flag, True)
+        errors = MEL.recompile_material(base)
+        if errors:
+            warn('%s does not compile for the crowd: %s' % (base.get_name(), '; '.join(str(e) for e in list(errors)[:3])))
+        LIB.save_loaded_asset(base, False)
+        if any(prop(base, flag, True) is False for flag in wanted):
+            warn('%s did not keep %s' % (base.get_name(), ', '.join(wanted)))
+    except Exception as error:  # noqa: BLE001
+        warn('%s: %s (%s)' % (base.get_name(), ', '.join(wanted), error))
+
+
 def allow_instancing(mesh):
     """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
     for slot in prop(mesh, 'materials') or []:
         material = prop(slot, 'material_interface')
         base = material.get_base_material() if material else None
-        if base and base.get_path_name().startswith('/Game/'):
-            for usage in ('MATUSAGE_SKELETAL_MESH', 'MATUSAGE_INSTANCED_SKINNED_MESHES', 'MATUSAGE_NANITE'):
-                if hasattr(unreal.MaterialUsage, usage):
-                    try:
-                        MEL.set_material_usage(base, getattr(unreal.MaterialUsage, usage))
-                    except Exception as error:  # noqa: BLE001
-                        warn('%s: %s (%s)' % (base.get_name(), usage, error))
+        path = base.get_path_name() if base else ''
+        # What belongs to a player alone stays as it is, even when somebody else wears it.
+        if path.startswith('/Game/') and not any('/Characters/%s/' % who in path for who in PLAYABLE):
+            allow_crowd(base)
     nanite = prop(mesh, 'nanite_settings')
     if nanite and not prop(nanite, 'enabled', False):
         set_props(nanite, enabled=True)
@@ -298,7 +313,7 @@ def build_looks():
         own = bodies[look]
         if not own:
             missing.append(look)
-            own = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or ([load(PEOPLE + '/DA_Body_default')] if not female else [])
+            own = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or [load(PEOPLE + ('/DA_Body_bonnie' if female else '/DA_Body_default'))]  # without any body the game shows a grey post
         entry = unreal.BCPersonLook()
         set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=-90.0)  # the front of a model arrives as +Y
         dresses = []

@@ -382,3 +382,7 @@ New ground, lots, houses, names and brand placements: `Content/Data/World`, `bui
 - [ ] **BCWorldGen `UBCBuildingSubsystem::StepNear`**: `bc.Building.NearBudgetMs` 0.7 instead of 1.5.
 - [ ] `bc/world.py`: keep `LOADING_RANGE` at 800 m. 600 m would save 2 percent of Dallas.
 - BCMissions: nothing.
+
+## Falling through the ground (for the owner of BCCharacter)
+- [ ] `ABCCharacter::IsUnderGround` looks 30 m down for something solid. The slices have a safety floor (`Floor_below` in `bc/slice.py`) 6 m under the lowest ground of the map, 19 m under the café in `L_WestDallas`: so there it always says "all is well", and whoever falls through the ground dies on that floor. `BCGroundRescue::IsLost` in BCCore compares with the height of the land instead; please use it in `WatchFooting`. Until then `ABCOnlineGameMode::WatchGround` (people) and `ABCVehicle::WatchGround` (cars) put them back on the nearest road. Log: `Fell through the ground:`.
+

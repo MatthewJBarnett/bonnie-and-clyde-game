@@ -28,6 +28,7 @@
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/App.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
@@ -721,7 +722,14 @@ void FBCSliceBot::TickMission()
 	}
 	if (Now->Phase == EBCRunPhase::Failed)
 	{
-		Say(false, FString::Printf(TEXT("the mission goes on. It failed at stage %d, %s: %s"), Stage, *Name, *Now->Result.Text));
+		// Enough to tell a fall through the ground from a blow or a car.
+		const APawn* Me = Mine();
+		const FVector At = Me ? Me->GetActorLocation() : FVector::ZeroVector;
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World());
+		const double Above = Me && Map && Map->IsReady() ? At.Z - Map->GetGroundHeight(At.X, At.Y) : 0.0;
+		const APawn* Ride = BCMissionWorld::VehicleOf(Me);
+		Say(false, FString::Printf(TEXT("the mission goes on. It failed at stage %d after %.1f s, %s: %s [at %s, %.0f cm above the land, falling %.0f cm/s, condition %d, %s, car at %.0f%%]"), Stage, Clock() - StageSince, *Name, *Now->Result.Text,
+			*At.ToCompactString(), Above, Me ? -Me->GetVelocity().Z : 0.0, Me ? static_cast<int32>(BCMissionWorld::ConditionOf(Me)) : -1, Ride ? TEXT("in a car") : TEXT("on foot"), Ride ? BCMissionWorld::VehicleHealth(Ride) * 100.f : 0.f));
 		Go(EPhase::End);
 		return;
 	}
@@ -880,7 +888,26 @@ void FBCSliceBot::Answer(const ABCMissionRun& Now, int32 Option)
 	}
 	else if (AnswerPart == 1 && T > 4.5)
 	{
+		// Something may lie over the question: away with it, and once more with the key.
+		const APlayerState* Voter = Player()->PlayerState;
 		AnswerPart = 2;
+		if (Now.Ballot.Kind != EBCBallotKind::None && !Now.Ballot.Votes.ContainsByPredicate([Voter](const FBCMissionVote& Vote) { return Vote.Player == Voter; }))
+		{
+			CloseWrongPage();
+		}
+	}
+	else if (AnswerPart == 2 && T > 5.5)
+	{
+		AnswerPart = 3;
+		const APlayerState* Voter = Player()->PlayerState;
+		if (Now.Ballot.Kind != EBCBallotKind::None && !Now.Ballot.Votes.ContainsByPredicate([Voter](const FBCMissionVote& Vote) { return Vote.Player == Voter; }))
+		{
+			TapPage(Keys[FMath::Clamp(Option, 0, 3)]);
+		}
+	}
+	else if (AnswerPart == 3 && T > 8.5)
+	{
+		AnswerPart = 4;
 		const APlayerState* Me = Player()->PlayerState;
 		if (Now.Ballot.Kind != EBCBallotKind::None && !Now.Ballot.Votes.ContainsByPredicate([Me](const FBCMissionVote& Vote) { return Vote.Player == Me; }))
 		{
@@ -1035,7 +1062,7 @@ void FBCSliceBot::PlayGoto(const ABCMissionRun& Now, const FBCStageDef& Def)
 		FVector Best = Now.Goal + FVector(Away, 0.0, 0.0);
 		for (int32 Turn = 0; Turn < 8; ++Turn)
 		{
-			FVector Spot = Now.Goal + FRotator(0.0, Turn * 45.0, 0.0).Vector() * Away;
+			FVector Spot = Now.Goal + FRotator(0.0, (Turn + Tries * 3) * 45.0, 0.0).Vector() * Away;
 			if (BCMissionWorld::HasFloor(World(), Spot) && !(Place && Place->Contains(Spot, 60.f)) && !World()->LineTraceTestByChannel(Spot + Chest, Now.Goal + Chest, ECC_Visibility))
 			{
 				Best = Spot;
@@ -1052,6 +1079,15 @@ void FBCSliceBot::PlayGoto(const ABCMissionRun& Now, const FBCStageDef& Def)
 		if (T > 14.0)
 		{
 			ReleaseAll();
+			CloseWrongPage();
+			if (Tries == 0)
+			{
+				// Once more from another side before anybody is lifted.
+				++Tries;
+				StageSince = Clock();
+				Part = 0;
+				return;
+			}
 			Doubt = TEXT("walking did not get there, put there");
 			bHelped = true;
 			MoveAll(Now.Goal, Now.Goal + FVector(100.0, 0.0, 0.0));
@@ -1301,6 +1337,7 @@ void FBCSliceBot::PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def)
 	{
 		// Still there after a try.
 		Doubt = TEXT("E does not pick it up, ") + Seen;
+		CloseWrongPage();
 		++Tries;
 	}
 	Piece.Reset();
@@ -1457,6 +1494,12 @@ void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 	else if (Part == 3 && T > 9.0 && !BCMissionWorld::VehicleOf(Mine()))
 	{
 		Doubt = TEXT("E does not open the car, ") + Seen;
+		CloseWrongPage();
+		if (Tries++ == 0)
+		{
+			Part = 0;
+			return;
+		}
 		bHelped = true;
 		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle.Get()))
 		{

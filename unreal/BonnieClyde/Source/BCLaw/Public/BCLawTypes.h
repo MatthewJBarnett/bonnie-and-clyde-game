@@ -194,6 +194,8 @@ struct FBCOutlaw
 	bool bChoiceMade = false;
 	bool bGaveUp = false;
 	double GaveUpAt = 0.0;
+	/** Seconds without an officer within reach, while one ought to be there. */
+	float WaitsFor = 0.f;
 	double SafeUntil = 0.0;
 	/** When an officer last let them off with a word. */
 	double WarnedAt = -1.0e9;

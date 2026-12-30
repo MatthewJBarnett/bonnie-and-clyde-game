@@ -1,6 +1,8 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
+#include "BCGroundRescue.h"
+
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "BCVehicleHullComponent.h"
@@ -58,6 +60,9 @@ void ABCVehicle::PushCondition()
 	Condition.Heat = BCVehicles::ToByte(Heat);
 	Condition.Dirt = BCVehicles::ToByte(Dirt);
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Condition, this);
+	// A door or a lid swings in every frame, also on a car that has stood at the kerb for hours.
+	QuietFor = 0.f;
+	SetActorTickInterval(0.f);
 	if (bModelReady)
 	{
 		// The machine that decides gets no OnRep.
@@ -1066,6 +1071,13 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 		}
 	}
 
+	GroundTimer += DeltaSeconds;
+	if (GroundTimer > 0.25f)
+	{
+		GroundTimer = 0.f;
+		WatchGround();
+	}
+
 	const float RollOver = static_cast<float>(GetActorUpVector().Z);
 	if (GetSpec().bBike && RollOver < 0.45f && HasOccupants() && Mode != EBCVehicleMode::Frozen)
 	{
@@ -1078,6 +1090,26 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 		TickUpkeep(UpkeepTimer);
 		UpkeepTimer = 0.f;
 	}
+}
+
+void ABCVehicle::WatchGround()
+{
+	// Only cars that matter to a player: somebody sits in it, or drove it last.
+	if (Mode == EBCVehicleMode::Frozen || (!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation()))
+	{
+		return;
+	}
+	const FVector From = GetActorLocation();
+	FTransform Road;
+	if (!BCGroundRescue::FindRoad(GetWorld(), From, Road))
+	{
+		return;
+	}
+	SetActorLocationAndRotation(Road.GetLocation() + FVector(0.0, 0.0, 40.0), Road.GetRotation(), false, nullptr, ETeleportType::ResetPhysics);
+	FillMove(NetState);
+	// A new epoch: the machine of the driver takes this place as well.
+	Impose(FVector::ZeroVector);
+	UE_LOG(LogBCVehicles, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s."), *Look.Model.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString());
 }
 
 void ABCVehicle::TickUpkeep(float DeltaSeconds)

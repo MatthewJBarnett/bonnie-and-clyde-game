@@ -9,7 +9,9 @@
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
+#include "BCLog.h"
 #include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Engine/GameInstance.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -337,16 +339,23 @@ FBCLawUnit* FBCLawDirector::Spawn(const FBCUnitOrder& Order)
 	return Unit.Get();
 }
 
-bool FBCLawDirector::FindSpawnRoad(const FVector& Around, float Metres, const FVector* Prefer, FBCRoadHit& Out) const
+bool FBCLawDirector::FindSpawnRoad(const FVector& Around, float Metres, const FVector* Prefer, FBCRoadHit& Out, float Unseen) const
 {
 	for (int32 Try = 0; Try < 10; ++Try)
 	{
 		FBCRoadHit Hit;
 		const float Distance = Metres * FMath::FRandRange(0.85f, 1.35f) * BCMetre;
-		if (!Law.Roads().RandomNear(Around, Distance, Try < 6 ? Prefer : nullptr, Hit) || !Law.FindGround(Hit.Point) || !Law.IsUnseen(Hit.Point, 95.f))
+		if (!Law.Roads().RandomNear(Around, Distance, Try < 6 ? Prefer : nullptr, Hit) || !Law.FindGround(Hit.Point) || !Law.IsUnseen(Hit.Point, Unseen))
 		{
 			continue;
 		}
+		// The map knows roads that a small stage does not have. Nobody starts in the air.
+		FHitResult Floor;
+		if (!Law.GetWorld()->LineTraceSingleByObjectType(Floor, Hit.Point + FVector(0.0, 0.0, 300.0), Hit.Point - FVector(0.0, 0.0, 300.0), FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionQueryParams(SCENE_QUERY_STAT(BCLawSpawnFloor), true)))
+		{
+			continue;
+		}
+		Hit.Point.Z = Floor.ImpactPoint.Z;
 		bool bClear = true;
 		for (const TSharedPtr<FBCLawUnit>& Unit : Units)
 		{
@@ -443,7 +452,9 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 		Order.TargetId = Unit.TargetId;
 	}
 	FBCRoadHit Road;
-	if (!FindSpawnRoad(Around, Metres, Heading.IsNearlyZero() ? nullptr : &Heading, Road))
+	// The longer it takes to find a hidden place, the nearer it may be.
+	const double Late = Law.Now() - Unit.Born;
+	if (!FindSpawnRoad(Around, Late > 20.0 ? Metres * 0.7f : Metres, Heading.IsNearlyZero() ? nullptr : &Heading, Road, Late > 20.0 ? 60.f : 95.f))
 	{
 		Unit.ArriveAt = Law.Now() + 0.7;
 		if (Law.Now() - Unit.Born > 45.0)
@@ -592,6 +603,92 @@ void FBCLawDirector::Staff()
 		Unit->ArriveAt = Time + FMath::Clamp(Station / 60.0, 0.5, 12.0) * (bCut ? 2.4 : 1.0);
 		Units.Add(Unit);
 		Lead.NextUnitAt = Time + (9.5 - Stars * 1.1) * (bCut ? 2.4 : 1.0);
+	}
+}
+
+void FBCLawDirector::SeeToIt(float DeltaTime)
+{
+	const double Time = Law.Now();
+	UWorld* World = Law.GetWorld();
+	TArray<FName> Ids;
+	Law.GetOutlaws().GetKeys(Ids);
+	for (const FName Id : Ids)
+	{
+		FBCOutlaw* Outlaw = Law.FindOutlaw(Id);
+		APawn* Pawn = Outlaw ? Outlaw->Pawn.Get() : nullptr;
+		if (!Pawn || !Outlaw->bPlayer || Outlaw->IsAway() || Outlaw->Shown < 1.f || Outlaw->Custody != EBCCustody::Free || !UBCLawSubsystem::BodyOf(*Outlaw).bAlive)
+		{
+			if (Outlaw)
+			{
+				Outlaw->WaitsFor = 0.f;
+			}
+			continue;
+		}
+		const IBCCombatantInterface* Body = IBCCombatantInterface::Get(Pawn);
+		if (!Outlaw->bGaveUp && Body && Body->GetCondition() == EBCCondition::Surrendered)
+		{
+			// The hands went up before anybody was wanted.
+			Law.Custody().Surrender(*Outlaw);
+		}
+		// Whoever gives up is told on. Of the others the law knows only where they were seen last.
+		const FVector Where = Outlaw->bGaveUp ? Pawn->GetActorLocation() : Outlaw->LastSeen;
+		bool bThere = false;
+		for (const TSharedPtr<FBCLawUnit>& Unit : Units)
+		{
+			for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
+			{
+				bThere |= Man.IsValid() && Man->IsActive() && !Man->GetCar() && BCLawDispatch::Metres(Man->GetActorLocation(), Where) < 45.0;
+			}
+		}
+		const IBCWordInterface* Word = IBCWordInterface::Get(World);
+		const bool bTold = Outlaw->bGaveUp || !Word || Word->OfficeStars(Word->OfficeAt(Where), Id) > 0.f;
+		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && Time - Outlaw->PursuitStart > 150.0) ? 0.f : Outlaw->WaitsFor + DeltaTime;
+		if (Outlaw->WaitsFor < (Outlaw->bGaveUp ? 25.f : 70.f) || CountMen() > GetDefault<UBCLawSettings>()->MaxOfficers + 2)
+		{
+			continue;
+		}
+
+		FVector Best = FVector::ZeroVector;
+		bool bFound = false;
+		const double First = FMath::FRandRange(0.0, UE_DOUBLE_TWO_PI);
+		for (int32 Try = 0; Try < 48 && !bFound; ++Try)
+		{
+			// Two rounds out of sight, and if there is no such place, the last round wherever they can stand.
+			const double Angle = First + Try * UE_DOUBLE_TWO_PI / 8.0;
+			const double Away = 6500.0 - 1000.0 * (Try / 8 % 4);
+			FVector Point = Where + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * Away;
+			FHitResult Floor;
+			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLawOnFoot), true);
+			if (!Law.FindGround(Point) || FMath::Abs(Point.Z - Where.Z) > 1200.0
+				|| !World->LineTraceSingleByObjectType(Floor, Point + FVector(0.0, 0.0, 250.0), Point - FVector(0.0, 0.0, 250.0), FCollisionObjectQueryParams(ECC_WorldStatic), Query) || Floor.bStartPenetrating || Floor.ImpactNormal.Z < 0.75
+				|| World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 115.0), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(90.f, 95.f), Query))
+			{
+				continue;
+			}
+			bFound = Try >= 32 || Law.IsUnseen(Floor.ImpactPoint, 30.f);
+			Best = Floor.ImpactPoint;
+		}
+		if (!bFound)
+		{
+			Outlaw->WaitsFor -= 5.f;
+			continue;
+		}
+		Outlaw->WaitsFor = 0.f;
+		FBCUnitOrder Order;
+		Order.Agency = !Law.Witnesses().TownOf(Where, 60.f).IsNone() ? EBCLawAgency::Marshal : EBCLawAgency::Deputy;
+		Order.State = EBCUnitState::Chase;
+		Order.TargetId = Id;
+		Order.Location = Best;
+		Order.Yaw = static_cast<float>((Where - Best).Rotation().Yaw);
+		Order.Men = 2;
+		Order.bCar = false;
+		Order.bOnFoot = true;
+		if (FBCLawUnit* Unit = Spawn(Order))
+		{
+			Unit->Region = Outlaw->Region.IsNone() ? Unit->Region : Outlaw->Region;
+			Law.MoveSearch(*Outlaw, Where, 25.f);
+		}
+		UE_LOG(LogBC, Log, TEXT("Law: nobody had come for %s, two men come on foot from %.0f m."), *Id.ToString(), BCLawDispatch::Metres(Best, Where));
 	}
 }
 
@@ -1550,6 +1647,7 @@ void FBCLawDirector::Tick(float DeltaTime)
 		if (!Law.IsSuppressed())
 		{
 			Staff();
+			SeeToIt(0.5f);
 			PlanRoadblocks();
 		}
 		DealSlots();

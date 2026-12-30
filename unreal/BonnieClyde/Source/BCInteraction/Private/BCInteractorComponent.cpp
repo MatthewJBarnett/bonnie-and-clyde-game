@@ -616,14 +616,18 @@ void UBCInteractorComponent::Scan()
 				continue;
 			}
 			// Handing something to a friend who stands close (order 9) steps back when something the job needs (below 0) is in view as well.
+			// Nor does any offer of a person (talk, search, give) win against an action of the job (-10 and below) that can be done from here,
+			// and handing something over (9) not against a door, a car or anything else either.
 			const bool bFirst = BestOptions.IsEmpty();
-			if (bFirst || Options[0].Order < 0)
+			const bool bJob = Options[0].Order <= -10 && Options[0].Refusal.IsEmpty();
+			if (bFirst || bJob || (BestOptions[0].Order >= 9 && Options[0].Order < 9))
 			{
 				Best = Candidate.Target;
 				BestOptions = MoveTemp(Options);
 				Service->DescribeTarget(Best, Person, BestLocation, BestName);
 			}
-			if (BestOptions[0].Order < 9)
+			const bool bPerson = Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get());
+			if (bJob || !(BestOptions[0].Order >= 9 || (bPerson && BestOptions[0].Order > -10)))
 			{
 				break;
 			}

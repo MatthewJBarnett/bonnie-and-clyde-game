@@ -225,6 +225,8 @@ private:
 	// Damage and upkeep: BCVehicleDamage.cpp
 	void TickServer(float DeltaSeconds);
 	void TickUpkeep(float DeltaSeconds);
+	/** Server: a car that has fallen through the ground stands on the nearest road again. */
+	void WatchGround();
 	void TickPeople();
 	void WatchForCrash(float DeltaSeconds);
 	void Crash(const FVector& DeltaVelocity);
@@ -313,6 +315,7 @@ private:
 	int32 NextHole = 0;
 	int32 NextDent = 0;
 	float UpkeepTimer = 0.f;
+	float GroundTimer = 0.f;
 	float PeopleTimer = 0.f;
 	float CrashTimer = 0.f;
 	FVector CrashVelocity = FVector::ZeroVector;

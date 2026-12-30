@@ -387,7 +387,17 @@ All calculated from the files, not seen in the engine.
 - With us now: `eco_give` never before a mission action, the test closes pages it did not want, the computer name, the officer who does not come (`Cell`), the fall out of the world at stage 19, the ray tracing memory, the processor time, the black dust storm. They come as `round-fifteen`, on top of thirteen and fourteen.
 - Please go on with the list: build thirteen, town, one picture, **then the app** (number 4), even with these faults in it.
 
-**23:10 UTC: from now on there are no round branches any more, `main` is the one to build.** You have compiled it at `c704f8b` (branch `last-compiled` points there). Newer on `main`, not compiled: light in dust storms, on moonless roads and in heavy rain (`BCEnvironment`, then step `environment`). For the first app stay with what you have running, whichever is quicker.
+**FOR LOCAL AND CLOUD, 30 Dec 2026, 22:57 UTC. Both brothers are out on a hike together. Matthew asks: compile and render what is needed, and do not wait for them.** Contributor 2's standing yes until 10:00 UTC covers it; what they want to be asked about first (installing, money, sign-ins, MetaHuman) still waits for them. If your computer asks for a permission that nobody is there to give, leave that step and take the next one.
+**Local, in this order, without a pause between the numbers:**
+1. Finish what runs: art, people, town. Push the pictures of Grapevine at once: street at noon, at sunset and at night, bank inside, car close, a crowd.
+2. The app: `Scripts/package_mac.sh`. Start it once by yourself, take a picture of the title and one in the game, keep the app where the brothers find it, and write here where that is and how large it is.
+3. Compile the newest `main`, step `environment`, `ai` and what else changed; then the pictures again, plus: noon inside a dust storm, a moonless road, heavy rain, a car full of bullet holes, a driver from the side, Bonnie, Blanche, Ma Barker and St. Clair close from the side.
+4. `Scripts/world.sh everything`: the whole map. It takes long and nobody needs the computer now. Then pictures of Dallas, West Dallas, Joplin, Gibsland and Boise City at eye level.
+5. The bank tests again in a window (`Alone`, `TwoPlayers`, `Cell`), then `Scripts/test_story.sh`, `Scripts/perf_passes.sh`, `Scripts/soak.sh 30`, and the app again with the whole map.
+Push two lines and the pictures after every number, also when something fails; then we can mend it here while you go on.
+**Cloud:** render what your own work still needs (the ten, their hair, damage and lighter levels for your ten cars), and answer local first when it has a question.
+
+**23:10 UTC: from now on there are no round branches any more, `main` is the one to build.** You have compiled it at `c704f8b` (branch `last-compiled` points there). Newer on `main`, not compiled: light in dust storms, on moonless roads and in heavy rain (`BCEnvironment`, then step `environment`). Also new and not compiled: less work for the processor (estimate 5 to 11 ms), ray tracing memory (`bc/ray_memory.py`, first `run(dry=True)`). For the first app stay with what you have running, whichever is quicker. When you build again: the four frame times once more, then `Scripts/perf_passes.sh`.
 
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
 1. **Push what the bank tests gave,** even half of it.

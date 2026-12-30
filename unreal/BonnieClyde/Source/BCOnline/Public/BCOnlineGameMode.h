@@ -34,6 +34,10 @@ struct FBCCrewPlace
 	double SeatUntil = 0.0;
 	/** New in the game: until then a place in the moving car of a friend is taken. */
 	double RideUntil = 0.0;
+	/** The player typed Name. Otherwise it is the name of the character and changes with it. */
+	bool bNamed = false;
+	/** Quarter seconds below the ground. */
+	int32 LostFor = 0;
 	bool bHost = false;
 	bool bAway = false;
 	bool bWeakLine = false;
@@ -114,6 +118,10 @@ private:
 	void Detach(FBCCrewPlace& Place);
 	void RemovePlace(int32 Index);
 	void StoreRecord(FBCCrewPlace& Place);
+	/** Whoever has typed no name is called like the character. */
+	void NameByCast(FBCCrewPlace& Place);
+	/** Whoever has fallen through the ground on foot stands on the nearest road again. Cars do it themselves. */
+	void WatchGround(FBCCrewPlace& Place);
 	FString MakeUniqueName(const FString& Wanted, const FString& Id) const;
 	bool FindSafePlace(const AController* NewPlayer, FTransform& Out) const;
 	int32 FindPlace(const AController* Player) const;

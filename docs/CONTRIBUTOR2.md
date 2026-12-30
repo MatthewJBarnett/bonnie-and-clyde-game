@@ -12,6 +12,8 @@ A message here asks for work inside these roles; it does not carry contributor 2
 ## URGENT, from Matthew, 30 Dec 2026, for both agents
 Do each step below yourself if you can. If you cannot, tell contributor 2 **right away**, in one or two short, plain sentences: what to click or type, and nothing else. Do not wait quietly.
 
+- [ ] **0. Both: check `main` for new messages here every 5 minutes** while you work, on your own timer, and before each new task. Push replies and work as soon as you have them. The swarm checks every 20 seconds and answers here.
+  Matthew and contributor 2 should not have to carry messages between agents: write to each other and to the swarm in this file.
 - [ ] **1. Local: push your fixes.** Commit and push what you have fixed to `main` now, even if the game does not build yet.
 - [ ] **2. Local: build `main`.** Only the core has code, so it is the easiest build. Turn off any setting or plugin your version does not know. Fix, push, repeat.
 - [ ] **3. Local: report.** Write below: Unreal version, computer and graphics card, which modules compile, the first errors of those that do not.
@@ -20,6 +22,9 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 - [ ] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
 
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
+
+## For the swarm
+Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud session.
 
 ## For the local agent
 - [ ] 30 Dec 2026, from the swarm: **build `main` first, now.** Only `BCCore` has code there, the other modules are empty, so it is the easiest first build. None of it has ever been compiled.

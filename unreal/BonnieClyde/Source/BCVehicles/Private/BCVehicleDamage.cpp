@@ -98,7 +98,7 @@ void ABCVehicle::SetLocked(bool bLocked)
 
 void ABCVehicle::SetLights(bool bOn)
 {
-	if (HasAuthority() && !IsWrecked())
+	if (HasAuthority() && !IsWrecked() && !GetSpec().bHorse)
 	{
 		SetFlag(BCVehicleFlag::Lights, bOn);
 	}
@@ -106,7 +106,7 @@ void ABCVehicle::SetLights(bool bOn)
 
 void ABCVehicle::SetHorn(bool bOn)
 {
-	if (!HasAuthority() || bOn == Condition.Has(BCVehicleFlag::Horn) || (bOn && IsWrecked()))
+	if (!HasAuthority() || bOn == Condition.Has(BCVehicleFlag::Horn) || (bOn && (IsWrecked() || GetSpec().bHorse)))
 	{
 		return;
 	}
@@ -272,7 +272,7 @@ int32 ABCVehicle::NearestWheel(const FVector& Local, float MaxDistance) const
 void ABCVehicle::PopTyre(int32 Wheel, AActor* By)
 {
 	const FBCVehicleSpec& Spec = GetSpec();
-	if (!HasAuthority() || bProtected || Spec.bTractor || Wheel < 0 || Wheel >= Spec.NumWheels() || ((Condition.Flat >> Wheel) & 1))
+	if (!HasAuthority() || bProtected || Spec.bTractor || Spec.bHorse || Wheel < 0 || Wheel >= Spec.NumWheels() || ((Condition.Flat >> Wheel) & 1))
 	{
 		return;
 	}
@@ -590,7 +590,7 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 		return Before - Health;
 	}
 
-	const bool bGlass = BCVehicles::IsGlass(Part) || (Part == EBCPart::Other && Spec.Cabin.IsInside(Local) && Local.Z > Spec.Cabin.Min.Z + 6.0);
+	const bool bGlass = BCVehicles::IsGlass(Part) || (!Spec.bHorse && Part == EBCPart::Other && Spec.Cabin.IsInside(Local) && Local.Z > Spec.Cabin.Min.Z + 6.0);
 	if (bGlass)
 	{
 		const int32 Pane = BCVehicles::IsGlass(Part) ? static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)
@@ -606,7 +606,11 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 		AddHole(World, Info.Normal, Visuals->HasPart(Part) ? Part : EBCPart::Body, bHeavy ? 2.6f : 1.9f);
 		BreakLampsNear(Local, 15.f);
 		const bool bEngineBay = Local.X > Spec.Engine3D.X - 45.0 && !Spec.bBike;
-		if (bEngineBay)
+		if (Spec.bHorse)
+		{
+			// Boards: a hole and nothing behind it that leaks.
+		}
+		else if (bEngineBay)
 		{
 			EngineHealth = FMath::Max(0.f, EngineHealth - Info.Amount * 0.0045f / Spec.Armor);
 			if (FMath::FRand() < 0.16f / Spec.Armor)
@@ -1087,7 +1091,7 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	// Heat: work and engine speed against the air through the radiator. Half is a healthy running temperature.
 	const float Rest = 0.12f;
 	float Target = Rest;
-	if (bEngine)
+	if (bEngine && !Spec.bHorse)
 	{
 		const float Air = 0.35f + FMath::Min(1.f, Speed / 16.f);
 		Target = 0.34f + 0.42f * (0.25f + Load) * (0.4f + 0.8f * Rpm) / Air * Settings.HeatScale;

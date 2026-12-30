@@ -127,6 +127,10 @@ void ABCVehicleAIController::SetPath(const TArray<FVector>& Points, float Lane)
 		Shifted.Add(Line[i] + FVector(-Along.Y, Along.X, 0.0) * (bEnd ? 0.f : Lane));
 	}
 
+	const ABCVehicle* Driven = Cast<ABCVehicle>(GetPawn());
+	const float Grip = Driven ? FMath::Min(1.f, Driven->GetSpec().Grip) : 1.f;
+	const float Slowing = Driven ? FMath::Min(330.f, Driven->GetSpec().Braking * 80.f) : 330.f;
+
 	// A smooth curve through the points, one sample every five metres or so.
 	TArray<FVector> Fine;
 	for (int32 i = 0; i + 1 < Shifted.Num(); ++i)
@@ -165,7 +169,7 @@ void ABCVehicleAIController::SetPath(const TArray<FVector>& Points, float Lane)
 			if (Curve > 0.00002)
 			{
 				// What the tyres of the time hold sideways on a dirt road: a little over 0.4 g.
-				Point.Speed = static_cast<float>(FMath::Sqrt((bAggressive ? 620.0 : 430.0) / Curve));
+				Point.Speed = static_cast<float>(FMath::Sqrt((bAggressive ? 620.0 : 430.0) * Grip / Curve));
 			}
 		}
 		Path.Add(Point);
@@ -173,7 +177,7 @@ void ABCVehicleAIController::SetPath(const TArray<FVector>& Points, float Lane)
 	// Backwards, so that braking begins in time.
 	for (int32 i = Path.Num() - 2; i >= 0; --i)
 	{
-		Path[i].Speed = FMath::Min(Path[i].Speed, FMath::Sqrt(FMath::Square(Path[i + 1].Speed) + 2.f * 330.f * Path[i].Step));
+		Path[i].Speed = FMath::Min(Path[i].Speed, FMath::Sqrt(FMath::Square(Path[i + 1].Speed) + 2.f * Slowing * Path[i].Step));
 	}
 }
 
@@ -400,7 +404,7 @@ void ABCVehicleAIController::Tick(float DeltaSeconds)
 	if (Gap < 1.0e5f && FMath::Abs(Shift) < 200.f)
 	{
 		const float Safe = 240.f + (bAggressive ? 0.25f : 0.6f) * Pace;
-		const float Limit = Gap < Safe ? FMath::Max(0.f, GapSpeed - (Safe - Gap) * 0.7f) : FMath::Sqrt(FMath::Square(GapSpeed) + 2.f * 380.f * (Gap - Safe));
+		const float Limit = Gap < Safe ? FMath::Max(0.f, GapSpeed - (Safe - Gap) * 0.7f) : FMath::Sqrt(FMath::Square(GapSpeed) + 2.f * FMath::Min(380.f, Spec.Braking * 90.f) * (Gap - Safe));
 		if (Limit < Goal)
 		{
 			Goal = Limit;

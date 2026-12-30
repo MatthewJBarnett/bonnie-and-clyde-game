@@ -34,28 +34,28 @@ namespace
 	const TArray<FRow>& Rows()
 	{
 		static const TArray<FRow> Table = {
-			{ TEXT("ford_v8_b400"), TEXT("1932 Ford V8 B-400"), TEXT("v8"), TEXT("fast"), 600, 1080.f, 1.00f, 3500.f, 1.00f, 1.00f, 1.f, 133.f, 137.f, 72.f, 72.f, 189.5f, 190.2f, 88.5f, 173.9f, 115.f, 2, 146.f, 36.f, 84.5f, -2, { 0x1f2a44, 0x4a1716, 0x24352c, 0x5b4a33, 0x15161a } },
-			{ TEXT("ford_v8_sedan"), TEXT("1934 Ford V8 Fordor Deluxe"), TEXT("v8"), TEXT("fast"), 700, 1190.f, 1.05f, 3750.f, 1.00f, 1.05f, 1.f, 142.f, 142.f, 72.f, 72.f, 198.5f, 210.f, 90.f, 170.6f, 115.f, 4, 150.f, 37.f, 85.f, -1, { 0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30 } },
-			{ TEXT("ford_v8_roadster"), TEXT("1932 Ford V8 Roadster"), TEXT("v8"), TEXT("fast"), 520, 980.f, 1.05f, 3600.f, 1.05f, 1.00f, 1.f, 133.f, 137.f, 72.f, 72.f, 189.5f, 197.4f, 88.5f, 148.f, 112.f, 2, 146.f, 36.f, 84.5f, -2, { 0x8a1f17, 0x11131a, 0x7d7447, 0x1d3a30 } },
-			{ TEXT("ford_model_a"), TEXT("1929 Ford Model A Tudor"), TEXT("four"), TEXT("common"), 210, 1020.f, 0.62f, 2700.f, 0.92f, 0.80f, 1.f, 128.f, 135.f, 72.f, 72.f, 184.f, 198.f, 88.5f, 183.f, 120.f, 2, 134.f, 37.f, 90.f, -2, { 0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c } },
-			{ TEXT("ford_model_t"), TEXT("1924 Ford Model T Touring"), TEXT("tee"), TEXT("common"), 60, 740.f, 0.38f, 1850.f, 0.80f, 0.55f, 1.f, 122.f, 132.f, 72.f, 72.f, 160.f, 161.3f, 85.f, 190.f, 113.f, 4, 124.f, 33.f, 92.f, -2, { 0x0d0d0e, 0x111110 } },
-			{ TEXT("chevrolet_confederate"), TEXT("1932 Chevrolet Confederate"), TEXT("six"), TEXT("common"), 480, 1210.f, 0.78f, 3050.f, 0.97f, 0.95f, 1.f, 140.f, 137.f, 72.f, 72.f, 196.5f, 198.f, 88.5f, 173.9f, 115.f, 4, 152.f, 36.f, 84.5f, -2, { 0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a } },
-			{ TEXT("plymouth"), TEXT("1933 Plymouth PD Coupe"), TEXT("six"), TEXT("common"), 460, 1140.f, 0.80f, 3150.f, 1.00f, 1.10f, 1.f, 142.f, 142.f, 72.f, 72.f, 199.f, 218.f, 89.f, 164.8f, 115.f, 2, 150.f, 37.f, 85.f, -2, { 0x5a1c22, 0x274034, 0x23304d, 0x6c6858 } },
-			{ TEXT("buick_roadster"), TEXT("1931 Buick Roadster"), TEXT("eight"), TEXT("luxury"), 1100, 1480.f, 1.00f, 3400.f, 1.00f, 1.00f, 1.f, 160.f, 155.f, 75.f, 75.f, 220.f, 214.f, 93.f, 150.f, 113.f, 2, 172.f, 40.f, 88.f, 0x4a2a1c, { 0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c } },
-			{ TEXT("packard"), TEXT("1933 Packard Eight Limousine"), TEXT("eight"), TEXT("luxury"), 2400, 2150.f, 1.25f, 3800.f, 0.98f, 1.00f, 1.f, 186.f, 174.f, 78.f, 78.f, 249.f, 282.f, 99.f, 188.f, 120.f, 4, 202.f, 43.f, 93.f, -2, { 0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28 } },
-			{ TEXT("hudson_police"), TEXT("1932 Hudson Police Sedan"), TEXT("eight"), TEXT("police"), 700, 1420.f, 1.12f, 3650.f, 1.02f, 1.05f, 1.f, 152.f, 150.f, 72.f, 72.f, 211.f, 210.f, 91.f, 176.2f, 115.f, 4, 162.f, 39.f, 88.f, -2, { 0x0d0f12 } },
-			{ TEXT("ford_police"), TEXT("1933 Ford V8 Sheriff Tudor"), TEXT("v8"), TEXT("police"), 600, 1130.f, 1.02f, 3600.f, 1.00f, 1.00f, 1.f, 142.f, 142.f, 72.f, 72.f, 198.5f, 210.f, 90.f, 170.6f, 115.f, 2, 150.f, 37.f, 85.f, 0x0c0c0d, { 0x3a4032, 0x16171a } },
-			{ TEXT("truck_flatbed"), TEXT("1931 Ford AA Stake Truck"), TEXT("four"), TEXT("truck"), 300, 1900.f, 1.00f, 2400.f, 0.88f, 0.75f, 1.f, 172.f, 173.f, 80.f, 70.5f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552 } },
-			{ TEXT("truck_moonshine"), TEXT("1930 Dodge Whiskey Truck"), TEXT("six"), TEXT("truck"), 420, 1850.f, 1.35f, 3100.f, 0.95f, 0.90f, 1.f, 172.f, 173.f, 80.f, 70.5f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x232323, 0x2d2a22 } },
-			{ TEXT("truck_mail"), TEXT("1931 U.S. Mail Panel Truck"), TEXT("four"), TEXT("service"), 380, 1500.f, 0.80f, 2600.f, 0.92f, 0.85f, 1.f, 172.f, 138.f, 74.f, 74.f, 230.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, 0x0c0c0d, { 0x2f3a26 } },
-			{ TEXT("truck_oil"), TEXT("1932 Pecan Gap Tank Truck"), TEXT("six"), TEXT("truck"), 520, 2600.f, 1.20f, 2200.f, 0.86f, 0.70f, 1.f, 172.f, 173.f, 80.f, 70.5f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x8a1c14, 0x1f4a2e } },
-			{ TEXT("bank_car"), TEXT("1932 Armored Express Car"), TEXT("six"), TEXT("bank"), 900, 3100.f, 1.55f, 2400.f, 0.90f, 0.80f, 4.f, 172.f, 138.f, 78.f, 78.f, 233.f, 286.f, 97.f, 207.f, 140.f, 2, 184.f, 44.f, 100.f, 0x202423, { 0x39403f } },
-			{ TEXT("bus"), TEXT("1931 Parlor Coach"), TEXT("six"), TEXT("bus"), 1500, 4600.f, 1.70f, 2300.f, 0.85f, 0.70f, 1.f, 295.f, 215.f, 90.f, 80.5f, 364.f, 386.8f, 111.f, 250.f, 158.f, 2, 315.f, 50.f, 110.f, -2, { 0x23456b, 0x6a231c, 0x2d5038 } },
-			{ TEXT("wagon"), TEXT("1931 Ford Station Wagon"), TEXT("four"), TEXT("common"), 340, 1180.f, 0.66f, 2700.f, 0.92f, 0.80f, 1.f, 128.f, 135.f, 72.f, 72.f, 184.f, 206.f, 88.5f, 183.f, 120.f, 4, 134.f, 37.f, 90.f, -2, { 0x4a3a26, 0x23301f } },
-			{ TEXT("hearse"), TEXT("1931 Henney Hearse"), TEXT("eight"), TEXT("service"), 800, 1950.f, 0.95f, 3000.f, 0.95f, 0.90f, 1.f, 186.f, 189.f, 78.f, 78.f, 249.f, 264.f, 99.f, 195.f, 120.f, 2, 202.f, 43.f, 93.f, -2, { 0x0b0b0e, 0x1b1520 } },
-			{ TEXT("ambulance"), TEXT("1932 Henney Ambulance"), TEXT("eight"), TEXT("service"), 800, 1950.f, 1.05f, 3300.f, 0.97f, 0.95f, 1.f, 186.f, 189.f, 78.f, 78.f, 249.f, 264.f, 99.f, 195.f, 120.f, 2, 202.f, 43.f, 93.f, -1, { 0xddd5c0 } },
-			{ TEXT("motorcycle"), TEXT("1931 Harley-Davidson VL"), TEXT("twin"), TEXT("bike"), 260, 260.f, 0.34f, 3600.f, 1.05f, 0.95f, 1.f, 76.f, 74.f, 0.f, 0.f, 112.f, 112.f, 38.f, 105.f, 90.f, 0, 72.f, 0.f, 84.f, -2, { 0x2c3a26, 0x5a1a16, 0x1a2036 } },
-			{ TEXT("tractor"), TEXT("1931 Farmall Regular"), TEXT("tractor"), TEXT("farm"), 220, 1700.f, 0.80f, 750.f, 1.10f, 0.70f, 1.f, 115.f, 95.f, 10.f, 86.f, 150.f, 164.f, 100.f, 190.f, 110.f, 0, 100.f, 24.f, 130.f, -2, { 0x5d6468 } },
+			{ TEXT("ford_v8_b400"), TEXT("1932 Ford V8 B-400"), TEXT("v8"), TEXT("fast"), 600, 1080.f, 1.00f, 3500.f, 1.00f, 1.00f, 1.f, 134.6f, 134.6f, 68.1f, 68.1f, 189.5f, 190.2f, 88.5f, 173.9f, 115.f, 2, 146.f, 36.f, 84.5f, -2, { 0x1f2a44, 0x4a1716, 0x24352c, 0x5b4a33, 0x15161a } },
+			{ TEXT("ford_v8_sedan"), TEXT("1934 Ford V8 Fordor Deluxe"), TEXT("v8"), TEXT("fast"), 700, 1190.f, 1.15f, 3750.f, 1.00f, 1.05f, 1.f, 142.f, 142.f, 68.2f, 68.2f, 198.5f, 210.f, 90.f, 170.6f, 115.f, 4, 150.f, 37.f, 85.f, -1, { 0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30 } },
+			{ TEXT("ford_v8_roadster"), TEXT("1932 Ford V8 Roadster"), TEXT("v8"), TEXT("fast"), 520, 980.f, 1.05f, 3600.f, 1.05f, 1.00f, 1.f, 134.6f, 134.6f, 68.1f, 68.1f, 189.5f, 197.4f, 88.5f, 148.f, 112.f, 2, 146.f, 36.f, 84.5f, -2, { 0x8a1f17, 0x11131a, 0x7d7447, 0x1d3a30 } },
+			{ TEXT("ford_model_a"), TEXT("1929 Ford Model A Tudor"), TEXT("four"), TEXT("common"), 210, 1020.f, 0.72f, 2700.f, 0.92f, 0.80f, 1.f, 131.4f, 131.4f, 67.6f, 67.6f, 184.f, 198.f, 88.5f, 183.f, 120.f, 2, 134.f, 37.f, 90.f, -2, { 0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c } },
+			{ TEXT("ford_model_t"), TEXT("1924 Ford Model T Touring"), TEXT("tee"), TEXT("common"), 60, 740.f, 0.38f, 1850.f, 0.80f, 0.55f, 1.f, 127.f, 127.f, 70.f, 70.f, 160.f, 161.3f, 85.f, 190.f, 113.f, 4, 124.f, 33.f, 92.f, -2, { 0x0d0d0e, 0x111110 } },
+			{ TEXT("chevrolet_confederate"), TEXT("1932 Chevrolet Confederate"), TEXT("six"), TEXT("common"), 480, 1210.f, 0.78f, 3050.f, 0.97f, 0.95f, 1.f, 138.5f, 138.5f, 68.f, 68.f, 196.5f, 198.f, 88.5f, 173.9f, 115.f, 4, 152.f, 36.f, 84.5f, -2, { 0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a } },
+			{ TEXT("plymouth"), TEXT("1933 Plymouth PD Coupe"), TEXT("six"), TEXT("common"), 460, 1140.f, 0.80f, 3150.f, 1.00f, 1.10f, 1.f, 142.f, 142.f, 68.2f, 68.2f, 199.f, 218.f, 89.f, 164.8f, 115.f, 2, 150.f, 37.f, 85.f, -2, { 0x5a1c22, 0x274034, 0x23304d, 0x6c6858 } },
+			{ TEXT("buick_roadster"), TEXT("1931 Buick Roadster"), TEXT("eight"), TEXT("luxury"), 1100, 1480.f, 1.00f, 3400.f, 1.00f, 1.00f, 1.f, 157.5f, 157.5f, 68.5f, 68.5f, 220.f, 214.f, 93.f, 150.f, 113.f, 2, 172.f, 40.f, 88.f, 0x4a2a1c, { 0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c } },
+			{ TEXT("packard"), TEXT("1933 Packard Eight Limousine"), TEXT("eight"), TEXT("luxury"), 2400, 2150.f, 1.75f, 3800.f, 0.98f, 1.00f, 1.f, 180.f, 180.f, 69.f, 69.f, 255.f, 277.f, 99.f, 188.f, 120.f, 4, 202.f, 43.f, 93.f, -2, { 0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28 } },
+			{ TEXT("hudson_police"), TEXT("1932 Hudson Police Sedan"), TEXT("eight"), TEXT("police"), 700, 1420.f, 1.3f, 3650.f, 1.02f, 1.05f, 1.f, 151.f, 151.f, 68.3f, 68.3f, 211.f, 210.f, 91.f, 176.2f, 115.f, 4, 162.f, 39.f, 88.f, -2, { 0x0d0f12 } },
+			{ TEXT("ford_police"), TEXT("1933 Ford V8 Sheriff Tudor"), TEXT("v8"), TEXT("police"), 600, 1130.f, 1.02f, 3600.f, 1.00f, 1.00f, 1.f, 142.f, 142.f, 68.2f, 68.2f, 198.5f, 210.f, 90.f, 170.6f, 115.f, 2, 150.f, 37.f, 85.f, 0x0c0c0d, { 0x3a4032, 0x16171a } },
+			{ TEXT("truck_flatbed"), TEXT("1931 Ford AA Stake Truck"), TEXT("four"), TEXT("truck"), 300, 1900.f, 1.00f, 2400.f, 0.88f, 0.75f, 1.f, 172.f, 173.f, 74.f, 76.f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552 } },
+			{ TEXT("truck_moonshine"), TEXT("1930 Dodge Whiskey Truck"), TEXT("six"), TEXT("truck"), 420, 1850.f, 1.35f, 3100.f, 0.95f, 0.90f, 1.f, 172.f, 173.f, 74.f, 76.f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x232323, 0x2d2a22 } },
+			{ TEXT("truck_mail"), TEXT("1931 U.S. Mail Panel Truck"), TEXT("four"), TEXT("service"), 380, 1500.f, 0.80f, 2600.f, 0.92f, 0.85f, 1.f, 172.f, 173.f, 74.f, 76.f, 230.f, 276.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, 0x0c0c0d, { 0x2f3a26 } },
+			{ TEXT("truck_oil"), TEXT("1932 Pecan Gap Tank Truck"), TEXT("six"), TEXT("truck"), 520, 2600.f, 1.20f, 2200.f, 0.86f, 0.70f, 1.f, 172.f, 173.f, 74.f, 76.f, 235.f, 286.f, 94.f, 197.f, 132.f, 2, 184.f, 42.f, 100.f, -2, { 0x8a1c14, 0x1f4a2e } },
+			{ TEXT("bank_car"), TEXT("1932 Armored Express Car"), TEXT("six"), TEXT("bank"), 900, 3100.f, 1.55f, 2400.f, 0.90f, 0.80f, 4.f, 172.f, 173.f, 74.f, 76.f, 233.f, 280.f, 97.f, 207.f, 140.f, 2, 184.f, 44.f, 100.f, 0x202423, { 0x39403f } },
+			{ TEXT("bus"), TEXT("1931 Parlor Coach"), TEXT("six"), TEXT("bus"), 1500, 4600.f, 1.70f, 2300.f, 0.85f, 0.70f, 1.f, 172.f, 355.f, 82.f, 86.f, 237.f, 576.f, 114.f, 270.f, 158.f, 2, 196.f, 44.f, 105.5f, -2, { 0x23456b, 0x6a231c, 0x2d5038 } },
+			{ TEXT("wagon"), TEXT("Two-Horse Farm Wagon"), TEXT("team"), TEXT("wagon"), 45, 900.f, 0.3f, 650.f, 0.8f, 0.4f, 1.f, 102.f, 98.f, 76.f, 76.f, 130.f, 164.f, 96.f, 134.f, 128.f, 0, 120.f, 60.f, 110.f, -2, { 0x4a3a26, 0x23301f } },
+			{ TEXT("hearse"), TEXT("1931 Henney Hearse"), TEXT("eight"), TEXT("service"), 800, 1950.f, 1.05f, 3000.f, 0.95f, 0.90f, 1.f, 212.f, 162.f, 72.f, 73.f, 281.f, 289.f, 94.f, 195.f, 120.f, 2, 245.f, 42.f, 102.f, -2, { 0x0b0b0e, 0x1b1520 } },
+			{ TEXT("ambulance"), TEXT("1932 Henney Ambulance"), TEXT("eight"), TEXT("service"), 800, 1950.f, 1.3f, 3300.f, 0.97f, 0.95f, 1.f, 212.f, 162.f, 72.f, 73.f, 281.f, 287.f, 94.f, 195.f, 120.f, 2, 245.f, 42.f, 102.f, -1, { 0xddd5c0 } },
+			{ TEXT("motorcycle"), TEXT("1931 Harley-Davidson VL"), TEXT("twin"), TEXT("bike"), 260, 260.f, 0.34f, 3600.f, 1.05f, 0.95f, 1.f, 78.5f, 76.5f, 0.f, 0.f, 112.f, 112.f, 38.f, 105.f, 90.f, 0, 72.f, 0.f, 84.f, -2, { 0x2c3a26, 0x5a1a16, 0x1a2036 } },
+			{ TEXT("tractor"), TEXT("1931 Farmall Regular"), TEXT("tractor"), TEXT("farm"), 220, 1700.f, 0.80f, 750.f, 1.10f, 0.70f, 1.f, 102.f, 92.f, 52.f, 66.f, 150.f, 164.f, 100.f, 190.f, 110.f, 0, 100.f, 24.f, 130.f, -2, { 0x5d6468 } },
 #include "BCVehicles1920sRows.inl"
 		};
 		return Table;
@@ -82,6 +82,8 @@ namespace
 		{ TEXT("eight"), 480.f, 3500.f, 1400.f, 22.f, 75.f },
 		{ TEXT("twin"), 600.f, 4600.f, 2400.f, 6.f, 15.f },
 		{ TEXT("tractor"), 420.f, 1300.f, 850.f, 20.f, 60.f },
+		// Two horses. The revolutions only serve the simulation; hay is free.
+		{ TEXT("team"), 420.f, 1300.f, 850.f, 0.f, 1.f },
 	};
 
 	FBCSeatSpec MakeSeat(float X, float Y, float Z, EBCSeatRole Role, EBCPart Door, float Yaw = 0.f)
@@ -175,7 +177,34 @@ namespace
 		S.Seats.Add(MakeSeat(-36.f, R.Half + 4.f, 128.f, ER::RunningBoard, EP::Body));
 	}
 
-#include "BCVehicles1920sFit.inl"
+#include "BCVehicleFit.inl"
+
+	/** Wheels as measured in the models: radius, and height of the hub where it is not the radius. */
+	struct FMeasuredWheels
+	{
+		const TCHAR* Id;
+		float Front, Rear, HubF, HubR;
+	};
+
+	const FMeasuredWheels MeasuredWheels[] = {
+		{ TEXT("ford_v8_b400"), 36.f, 36.f, 0.f, 0.f },
+		{ TEXT("ford_v8_roadster"), 36.f, 36.f, 0.f, 0.f },
+		{ TEXT("ford_v8_sedan"), 35.f, 35.f, 0.f, 0.f },
+		{ TEXT("ford_police"), 35.f, 35.f, 0.f, 0.f },
+		{ TEXT("plymouth"), 35.f, 35.f, 0.f, 0.f },
+		{ TEXT("ford_model_a"), 35.6f, 35.6f, 0.f, 0.f },
+		{ TEXT("ford_model_t"), 37.7f, 37.7f, 0.f, 0.f },
+		{ TEXT("chevrolet_confederate"), 36.f, 36.f, 0.f, 0.f },
+		{ TEXT("buick_roadster"), 38.8f, 38.8f, 0.f, 0.f },
+		{ TEXT("packard"), 40.2f, 40.2f, 0.f, 0.f },
+		{ TEXT("hudson_police"), 37.f, 37.f, 0.f, 0.f },
+		{ TEXT("hearse"), 39.f, 39.f, 0.f, 0.f },
+		{ TEXT("ambulance"), 39.f, 39.f, 0.f, 0.f },
+		{ TEXT("bus"), 46.f, 46.f, 42.f, 42.f },
+		{ TEXT("motorcycle"), 33.5f, 33.5f, 0.f, 0.f },
+		{ TEXT("tractor"), 39.f, 72.5f, 36.f, 72.f },
+		{ TEXT("wagon"), 56.f, 66.f, 0.f, 0.f },
+	};
 
 	FBCVehicleSpec Build(const FRow& R)
 	{
@@ -194,11 +223,12 @@ namespace
 		S.NumDoors = R.Doors;
 		S.bBike = S.Class == TEXT("bike");
 		S.bTractor = S.Class == TEXT("farm");
+		S.bHorse = S.Class == TEXT("wagon");
 		S.bPolice = S.Class == TEXT("police");
 		S.bSiren = S.bPolice || S.Id == TEXT("ambulance");
 		S.bFuelCargo = S.Id == TEXT("truck_oil");
-		S.bOpenTop = S.Id == TEXT("ford_v8_roadster") || S.Id == TEXT("buick_roadster") || S.Id == TEXT("ford_model_t") || S.bBike || S.bTractor;
-		S.bHandCrank = S.Id == TEXT("ford_model_t") || S.Id == TEXT("ford_tt_truck") || S.bTractor;
+		S.bOpenTop = S.Id == TEXT("ford_v8_roadster") || S.Id == TEXT("buick_roadster") || S.Id == TEXT("ford_model_t") || S.bBike || S.bTractor || S.bHorse;
+		S.bHandCrank = S.Id == TEXT("ford_model_t") || S.Id == TEXT("ford_tt_truck") || S.bTractor || S.bHorse;
 
 		for (const FEngineRow& E : Engines)
 		{
@@ -234,6 +264,15 @@ namespace
 			S.RideFrequency = 2.4f;
 			S.CentreOfMass = 78.f;
 		}
+		else if (S.bHorse)
+		{
+			S.WheelWidth = 6.f;
+			S.Gears = { 1.6f, 1.f };
+			S.ReverseGear = 1.9f;
+			S.SteerDegrees = 32.f;
+			S.RideFrequency = 2.4f;
+			S.CentreOfMass = 85.f;
+		}
 		else if (bHeavy)
 		{
 			S.RadiusF = S.RadiusR = S.Class == TEXT("bus") ? 46.f : 42.f;
@@ -242,7 +281,7 @@ namespace
 			S.ReverseGear = 7.8f;
 			S.SteerDegrees = 33.f;
 			S.RideFrequency = 1.55f;
-			S.CentreOfMass = S.Class == TEXT("bus") ? 92.f : 80.f;
+			S.CentreOfMass = S.Class == TEXT("bus") ? 82.f : 70.f;
 		}
 		else
 		{
@@ -254,25 +293,47 @@ namespace
 			S.RideFrequency = S.Class == TEXT("luxury") ? 1.25f : 1.5f;
 			S.CentreOfMass = 58.f;
 		}
-		if (const FFit1920s* Fit = FindFit1920s(S.Id))
+		float HubF = 0.f;
+		float HubR = 0.f;
+		for (const FMeasuredWheels& M : MeasuredWheels)
 		{
-			S.RadiusF = S.RadiusR = Fit->Wheel;
-			S.bOpenTop = Fit->bOpen;
+			if (S.Id == M.Id)
+			{
+				S.RadiusF = M.Front;
+				S.RadiusR = M.Rear;
+				HubF = M.HubF;
+				HubR = M.HubR;
+			}
 		}
+		if (const FVehicleFit* Fit = FindFit(S.Id))
+		{
+			if (Fit->Wheel > 0.f)
+			{
+				S.RadiusF = S.RadiusR = Fit->Wheel;
+			}
+			if (Fit->Open >= 0)
+			{
+				S.bOpenTop = Fit->Open != 0;
+			}
+		}
+		HubF = HubF > 0.f ? HubF : S.RadiusF;
+		HubR = HubR > 0.f ? HubR : S.RadiusR;
+		// A little before the middle between the axles; loaded trucks a little behind it. The origin of the models is not always in the middle.
+		S.CentreOfMassX = (R.AxleF - R.AxleR) * 0.5f + (S.bBike ? -5.f : S.bTractor ? -42.f : (R.AxleF + R.AxleR) * (bHeavy ? -0.05f : 0.02f));
 		// Top speed is reached a little before the engine runs out of breath in top gear.
 		S.FinalRatio = S.MaxRpm * 0.93f * UE_TWO_PI / 60.f * S.RadiusR / S.TopSpeed;
 
 		if (S.bBike)
 		{
-			S.Wheels = { FVector(R.AxleF, 0, S.RadiusF), FVector(-R.AxleR, 0, S.RadiusR) };
+			S.Wheels = { FVector(R.AxleF, 0, HubF), FVector(-R.AxleR, 0, HubR) };
 			S.Chassis = FBox(FVector(-88.f, -17.f, 24.f), FVector(80.f, 17.f, 78.f));
 			S.Cabin = FBox(FVector(20.f, -36.f, 78.f), FVector(62.f, 36.f, 104.f));
 			S.Engine3D = FVector(5, 0, 50);
 		}
 		else
 		{
-			S.Wheels = { FVector(R.AxleF, -R.TrackF, S.RadiusF), FVector(R.AxleF, R.TrackF, S.RadiusF), FVector(-R.AxleR, -R.TrackR, S.RadiusR), FVector(-R.AxleR, R.TrackR, S.RadiusR) };
-			const float Floor = bHeavy ? 42.f : 30.f;
+			S.Wheels = { FVector(R.AxleF, -R.TrackF, HubF), FVector(R.AxleF, R.TrackF, HubF), FVector(-R.AxleR, -R.TrackR, HubR), FVector(-R.AxleR, R.TrackR, HubR) };
+			const float Floor = S.bHorse ? 48.f : bHeavy ? 42.f : 30.f;
 			const float HoodTop = S.bTractor ? 118.f : R.Belt - 6.f;
 			S.Chassis = FBox(FVector(-R.Tail + 8.f, -R.Half + 6.f, Floor), FVector(R.Nose - 6.f, R.Half - 6.f, HoodTop));
 			const float CabFront = S.bTractor ? -60.f : R.AxleF * 0.42f + (bHeavy ? 20.f : 0.f);
@@ -291,7 +352,7 @@ namespace
 		}
 		S.Fender = R.Fender == -1 ? FColor(0, 0, 0, 0) : R.Fender == -2 ? FColor(14, 14, 15) : ToColor(static_cast<uint32>(R.Fender));
 		AddSeats(S, R);
-		FitSeats1920s(S);
+		FitSeats(S);
 		return S;
 	}
 

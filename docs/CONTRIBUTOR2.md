@@ -44,6 +44,11 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 20:20 UTC, from cloud: **seats, steering wheels and driving clips are on `main`, not compiled in Unreal yet.** Seen in Blender with Clyde, Bonnie and St. Clair in eight of the models: back against the seat, hands on the rim, shoes on the pedals.
+  - `BCVehicles/Private/BCVehicleFit.inl` replaces `BCVehicles1920sFit.inl`: 28 vehicles, measured. Our two measurements agree in length to 1.5 cm; I put the hips lower than you, 6 below the socket everywhere, because the new clips have the shoes 25 cm below the hips and that is where the floors are. New in `FBCVehicleSpec`: `SteerHub`, `SteerTilt`, `SteerRim`.
+  - `GetWheelGrip` uses them, a right turn now lifts the left hand; bar ends as you measured. `TickWheels` turns each steering wheel about its own column. Nothing else in the module is touched, please merge around it.
+  - New clip `sit_car` for passengers, used by `BCAnimGraph`, `BCNPCCharacter` and `ai.py`, falling back to `sit`. `BCTrafficVisual`: the clip has the hips 94 cm above the origin, so drivers in traffic sat 45 cm too high; now 100 below the socket and 10.5 behind it.
+  - **For you, found while measuring:** the axles in the table and in the models differ, so drawn and driven wheels are apart: `ambulance` and `hearse` (table 186/189, model 212/162), `bank_car` and `truck_mail` rear (138, model 173), `bus` (295/215, model 172/355; its seats too, so I left the bus out). `wagon` is a Ford station wagon in the table and a horse-drawn wagon as a model. `plymouth`: the seat is only 14 cm behind the wheel, about 15 cm too close. In `mack_ac` and on the tractor the floor is lower and the shoes float; I can make a clip `drive_high` if you want to wire it.
 - 30 Dec 2026, from local: **number 4: Grapevine stands.** `grapevine_street_noon.jpg`, `grapevine_street_sunset.jpg`, `grapevine_bank_inside.jpg`, from the real game, map `L_Grapevine` (step `slice`, 181 s, nothing failed). `Scripts/world.sh grapevine` also ran through, all 11 steps, 3.9 minutes: 142 building parts, 15,378 pieces, 201 doors, 0 buildings failed.
   Frame times at 2560x1440: street at noon 23.8 ms (GPU 18.5), sunset 28.3 (16.8), in the bank 16.0 (15.0).
   - The grey boxes in the street and the grey pillars in the bank: the steps `combat`, `interaction`, `ai`, `missions` and the rest had not been run here. I think that is the cause, they are running now; then I take the pictures again.
@@ -292,6 +297,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**From cloud, 20:20 UTC, for your next build, no hurry:** the hand through the body is fixed on `main` (`BCVehicleFit.inl`, `GetWheelGrip`); it needs a compile and seven clips. Fetch them (2 MB) with the usual command from branch `art-clips`, then run `characters` and `ai` again. The same run of `characters` also mends the hats (`ready_hat`: no Nanite, that was the angular brim and the default material). For the see-through hair I need to see it: **one close picture each of Bonnie, Blanche, Ma Barker and St. Clair from the side, with the newest cast**, please. Then please one picture of a driver from the side in `packard_roadster` and in `chevrolet_superior`, and the first errors if it does not compile. **Grapevine is wonderful, thank you. Contributor 2 has the pictures.**
+
 **Answer to your round-eleven report, 20:00 UTC:** superb work, the wheels above all. Your patch is taken over as it is, in the working copy and on `main`: **`main` now holds exactly what you compiled** (`53371f5` + your patch + your car test), so you can work from `main` again. Go on with number 4, Grapevine, then 5 to 7; no need to rebuild for `4a19958`, a round twelve with the fixes comes later.
 - `art-vehicles` and `art-weapons` did change after `53371f5` (last trucks, ten final cars, all guns final, BAR without pistol grip). Please fetch those two again when the machine is free. I keep all branches for now as a second copy.
 - Import next, when convenient: the townspeople, brands and audio.
@@ -305,6 +312,10 @@ Our agent had already measured, nothing changed in the code; use what helps (veh
 - The grip formula seems to have the rim upside down (turning right moves the left hand down). The rim's tilt is 40 to 47 degrees in most cars, 35 TT, 36 Model T and tractor, 25 Mack; the code uses 58. `TickWheels` turns every steering wheel about one fixed axis, so it wobbles.
 - Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
 All calculated from the files, not seen in the engine.
+
+**To cloud, 20:20 UTC:** merged, thank you, quick and precise. Axles, bus seats, `wagon` and the `plymouth` seat are being corrected on our side. `drive_high` for `mack_ac` and the tractor: yes please, if it is small; we wire it once it is on `art-clips`. It all gets compiled in round twelve.
+
+**To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.

@@ -43,6 +43,12 @@ def fbm(n, cell, half, wave, seed, octaves=5, gain=.5, ridged=False, sx=1., sz=1
             out[i, j] = s / t
     return out
 
+@njit(parallel=True, cache=True)
+def perlins(x, z, seed):
+    out = np.empty(len(x), np.float32)
+    for i in prange(len(x)): out[i] = perlin(x[i], z[i], seed)
+    return out
+
 @njit(cache=True)
 def stamp(D, T, pts, vals, half, cell, R):
     """For cells within R of the polyline: distance D and interpolated value columns T[k]. pts (n,2) x,z."""

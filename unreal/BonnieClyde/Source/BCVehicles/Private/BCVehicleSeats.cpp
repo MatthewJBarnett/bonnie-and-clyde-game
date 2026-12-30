@@ -231,17 +231,17 @@ FTransform ABCVehicle::GetWheelGrip(bool bLeft) const
 	FVector Local;
 	if (Spec.bBike)
 	{
-		const FVector Bar = FVector(38.0, bLeft ? -34.0 : 34.0, 96.0);
+		const FVector Bar = FVector(10.0, bLeft ? -37.0 : 37.0, 100.0);
 		Local = FRotator(0.0, Turn * 0.5f, 0.0).RotateVector(Bar - FVector(50.0, 0.0, 0.0)) + FVector(50.0, 0.0, 0.0);
 	}
 	else
 	{
-		const FVector Hub = Hip + FVector(44.0, 0.0, 26.0);
-		const FQuat Column(FVector::RightVector, FMath::DegreesToRadians(-58.0));
-		const float Angle = FMath::DegreesToRadians((bLeft ? 195.f : -15.f) - Turn);
-		// The rim lies in the plane the column points out of.
-		const FVector OnRim = FVector(0.0, FMath::Cos(Angle), FMath::Sin(Angle)) * 20.0;
-		Local = Hub + Column.RotateVector(FVector(-OnRim.Z, OnRim.Y, 0.0));
+		// The hub is where the wheel of the model is, see BCVehicleFit.inl.
+		const FVector Hub = Spec.SteerHub.IsZero() ? Hip + FVector(41.0, 0.0, 25.0) : Spec.SteerHub;
+		const float Tilt = FMath::DegreesToRadians(Spec.SteerTilt);
+		// Hands a little above the middle of the rim, whose upper edge leans away from the driver. Seen by him a turn to the right goes clockwise.
+		const float Angle = FMath::DegreesToRadians((bLeft ? 170.f : 10.f) - Turn);
+		Local = Hub + (FVector(FMath::Cos(Tilt), 0.0, FMath::Sin(Tilt)) * FMath::Sin(Angle) + FVector(0.0, FMath::Cos(Angle), 0.0)) * Spec.SteerRim;
 	}
 	return FTransform(FRotator(-20.0, 0.0, bLeft ? -60.0 : 60.0), Local) * GetActorTransform();
 }
@@ -504,7 +504,7 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 	{
 		return;
 	}
-	const bool bCanStart = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired) || GetSpec().bTractor || GetSpec().Engine == TEXT("tee");
+	const bool bCanStart = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired) || GetSpec().bHandCrank;
 	if (bCanStart)
 	{
 		SetEngineOn(true);

@@ -455,7 +455,8 @@ void FBCLocomotionNode::Choose()
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;
-		default: Want(TEXT("sit"), 1.f); break;
+		// In a car the legs reach ahead, the floor is close below the seat.
+		default: Want(Has(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit"), 1.f); break;
 		}
 		break;
 	case EBCPoseMode::Down: Want(Frame->Speed > 10.f && Has(TEXT("crawl")) ? TEXT("crawl") : TEXT("down"), 1.f); break;

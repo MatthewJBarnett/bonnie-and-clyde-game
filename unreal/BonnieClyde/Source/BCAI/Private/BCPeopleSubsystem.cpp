@@ -132,11 +132,10 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 			}
 		};
 		Car(TEXT("ford_model_t"), 0.72f, 1500.f, FVector(165, 85, 95), FVector(3, 6, 7), {0x0d0d0e, 0x111110});
-		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(6, 5, 4), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
+		Car(TEXT("ford_model_a"), 0.95f, 2200.f, FVector(191, 88, 92), FVector(7, 6, 5.5), {0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c});
 		Car(TEXT("chevrolet_confederate"), 0.98f, 2300.f, FVector(197, 88, 87), FVector(4, 2, 1), {0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a});
 		Car(TEXT("plymouth"), 1.0f, 2400.f, FVector(208, 89, 83), FVector(3, 1.5, 1), {0x5a1c22, 0x274034, 0x23304d, 0x6c6858});
 		Car(TEXT("ford_v8_sedan"), 1.08f, 2600.f, FVector(204, 90, 86), FVector(2, 1, 0.6), {0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30});
-		Car(TEXT("wagon"), 0.92f, 2200.f, FVector(195, 88, 92), FVector(1, 1.2, 1.5), {0x4a3a26, 0x23301f});
 		Car(TEXT("packard"), 1.05f, 2600.f, FVector(265, 99, 94), FVector(1, 0.2, 0.1), {0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28});
 		Car(TEXT("buick_roadster"), 1.1f, 2700.f, FVector(217, 93, 75), FVector(1, 0.4, 0.3), {0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c});
 		Car(TEXT("truck_flatbed"), 0.82f, 1700.f, FVector(260, 94, 99), FVector(2, 2, 3), {0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552});

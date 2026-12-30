@@ -45,7 +45,7 @@ BORROW = {
 CLIPS = {
     'idle': ['idle', 'idle_stand'], 'walk': ['walk'], 'run': ['run', 'sprint'], 'crouch': ['crouch_idle', 'crouch'], 'crouch_walk': ['crouch_walk'],
     'aim_pistol': ['aim_pistol', 'aim'], 'aim_rifle': ['aim_rifle', 'aim_pistol'], 'reload': ['reload', 'reload_revolver'], 'cower': ['cower', 'crouch_idle'],
-    'hands_up': ['hands_up'], 'sit': ['sit'], 'drive': ['drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
+    'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
@@ -58,11 +58,10 @@ SKIP_PIECE = re.compile(r'(teeth|tongue|lash|eyelash|tear)')
 # id: (pace, top speed cm/s, share in the city, small towns, countryside, paints)
 VEHICLES = {
     'ford_model_t': (0.72, 1500, 3, 6, 7, (0x0d0d0e, 0x111110)),
-    'ford_model_a': (0.95, 2200, 6, 5, 4, (0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c)),
+    'ford_model_a': (0.95, 2200, 7, 6, 5.5, (0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c)),
     'chevrolet_confederate': (0.98, 2300, 4, 2, 1, (0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a)),
     'plymouth': (1.0, 2400, 3, 1.5, 1, (0x5a1c22, 0x274034, 0x23304d, 0x6c6858)),
     'ford_v8_sedan': (1.08, 2600, 2, 1, 0.6, (0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30)),
-    'wagon': (0.92, 2200, 1, 1.2, 1.5, (0x4a3a26, 0x23301f)),
     'packard': (1.05, 2600, 1, 0.2, 0.1, (0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28)),
     'buick_roadster': (1.1, 2700, 1, 0.4, 0.3, (0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c)),
     'truck_flatbed': (0.82, 1700, 2, 2, 3, (0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552)),
@@ -82,7 +81,7 @@ VEHICLES = {
 # Half length, width and height, when the model has not been imported yet.
 SIZES = {
     'ford_model_t': (165, 85, 95), 'ford_model_a': (191, 88, 92), 'chevrolet_confederate': (197, 88, 87), 'plymouth': (208, 89, 83), 'ford_v8_sedan': (204, 90, 86),
-    'wagon': (195, 88, 92), 'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
+    'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
     'bus': (375, 111, 125),
     'ford_tt_truck': (234, 89, 97), 'dodge_touring': (205, 82, 92), 'chevrolet_superior': (192, 82, 91), 'essex_coach': (195, 82, 93),
     'mack_ac': (282, 104, 122), 'studebaker_commander': (215, 82, 92), 'cadillac_341': (246, 86, 92), 'packard_roadster': (234, 86, 77),

@@ -694,7 +694,7 @@ void UBCVehicleVisualsComponent::TickWheels(float DeltaSeconds, float Distance)
 	if (const FPiece* Wheel = FindMain(EBCPart::SteeringWheel))
 	{
 		// The column leans towards the driver.
-		const FVector Column = Spec.bBike ? FVector(-0.36, 0, 0.93) : FVector(-0.53, 0, 0.85);
+		const FVector Column = Spec.bBike ? FVector(-0.36, 0, 0.93) : FVector(-FMath::Sin(FMath::DegreesToRadians(Spec.SteerTilt)), 0, FMath::Cos(FMath::DegreesToRadians(Spec.SteerTilt)));
 		const float Turns = Spec.bBike ? Spec.SteerDegrees : 210.f;
 		Wheel->Mesh->SetRelativeRotation(FQuat(Column.GetSafeNormal(), FMath::DegreesToRadians(Vehicle->GetShownSteer() * Turns)) * Wheel->Rest.GetRotation());
 	}
@@ -851,7 +851,7 @@ void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
 
 	const FVector Bay = Pose.TransformPosition(Spec.Engine3D);
 	const bool bEngine = Shown.Has(BCVehicleFlag::Engine);
-	if (bEngine || Shown.Has(BCVehicleFlag::Cranking))
+	if (!Spec.bHorse && (bEngine || Shown.Has(BCVehicleFlag::Cranking)))
 	{
 		const float Load = FMath::Abs(Vehicle->GetShownThrottle());
 		const float Worn = 1.f - Shown.Engine / 255.f;

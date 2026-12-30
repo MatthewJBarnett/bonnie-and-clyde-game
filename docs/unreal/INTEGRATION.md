@@ -364,3 +364,4 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
 - [ ] The driver of `wagon` (hip at 174 cm, no steering wheel) wants a clip with reins.
 - [x] BCAI: the bus in traffic had its box 170 cm too far forward. `FBCTrafficModel::Base` now holds the middle of each car; `bc/ai.py` fills it from the model.
 - [x] BCAI: traffic sees real vehicles in their true length, width and heading (`IBCAIVehicle::GetFootprint`) and goes round a standing one when the other lane is free: an empty car at once, a player at the wheel after 5 s, a computer after 12 s, one across the road after 25 s, never where a road is closed. To test: a car left at the kerb and in the lane, a bus, a truck across, a roadblock.
+- [ ] Build computer: build the slices again (`bc/slice.py`). Their ground lay 16 to 20 cm under the roads of `network.json`, because the road meshes of the real map were missing; moving cars floated. Now it rises to the road.

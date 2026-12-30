@@ -21,7 +21,7 @@ Written, not compiled. Checked only for syntax against hand-made stand-in header
 - Places: `FindPlace("dallas_bank")`, `FindPlaceAt(Location, Margin)`, `Marks` with `Kind`, `Role`, `Item`, `RoomKind`.
 
 ## Keys
-Tap or hold Interact. One tap and one hold share the key; more options open a list (`EBCUIPage::Choice`). Holding with nothing in front puts down the last sack or the body; looking up throws it. The setting `input.interact_tap` turns holds into taps. In the cab of a train: regulator, brake, whistle.
+Tap or hold Interact. One tap and one hold share the key. With more, the key does the first option in its own way (tap or hold) and the other way opens the list (`EBCUIPage::Choice`); if the first one is a crime or refused, both open the list. Holding with nothing in front puts down the last sack or the body; looking up throws it. The setting `input.interact_tap` turns holds into taps. In the cab of a train: regulator, brake, whistle.
 
 ## Network
 - Requests carry a rising number; old or repeated ones are ignored; ten a second at most. The server checks condition, custody, seat, option, distance (130 cm slack for lag) and line of sight, and again every 0.1 s of a hold. It keeps its own time, so a hold cannot be shortened.

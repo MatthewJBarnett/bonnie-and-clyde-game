@@ -1618,6 +1618,11 @@ bool FBCWord::OnPrompt(const FBCLifePlayer& Player, const FString& Name)
 	{
 		// Only what is written on the page: not who else has it.
 		Note.Held.RemoveAll([Node](const FBCWordHolder& Holder) { return Holder.Node != Node; });
+		// Nor what is false in it, and who it really was: this goes to every machine.
+		Note.Truth.Reset();
+		Note.bWrong = false;
+		Note.Deed = 0;
+		Note.CheckAt = 0.f;
 	}
 	Desk.Lines = Node == HamerNode ? Lines : TArray<FBCWordLine>();
 	if (UBCLegendStateComponent* State = Life.LegendState())

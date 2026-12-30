@@ -198,6 +198,7 @@ void UBCMindSubsystem::Tick(float DeltaTime)
 		BodyTimer = 0.25f;
 		RoutesLeft = 1;
 		StepBodies();
+		StepLeavers();
 		const int32 Half = FMath::FloorToInt32(Now * 2.0);
 		if (Half != LastHalf)
 		{
@@ -311,7 +312,7 @@ double UBCMindSubsystem::NearestPlayer(const FVector& Where) const
 	return Nearest;
 }
 
-bool UBCMindSubsystem::IsWatched(const FVector& Where, float MinimumDistance) const
+bool UBCMindSubsystem::IsWatched(const FVector& Where, float MinimumDistance, const AActor* Somebody, const AActor* Car) const
 {
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
@@ -329,11 +330,19 @@ bool UBCMindSubsystem::IsWatched(const FVector& Where, float MinimumDistance) co
 		{
 			return true;
 		}
-		if (Distance > 16000.0 || FVector::DotProduct(To / Distance, View.Vector()) < 0.5)
+		if (Distance > (Somebody ? 30000.0 : 16000.0) || FVector::DotProduct(To / Distance, View.Vector()) < 0.5)
 		{
 			continue;
 		}
-		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCMindWatched), false, Controller->GetPawn());
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCMindWatched), false, Controller->GetPawn());
+		if (Somebody)
+		{
+			Query.AddIgnoredActor(Somebody);
+		}
+		if (Car)
+		{
+			Query.AddIgnoredActor(Car);
+		}
 		if (!GetWorld()->LineTraceTestByChannel(Eye, Where + FVector(0.0, 0.0, 100.0), ECC_Visibility, Query))
 		{
 			return true;
@@ -993,10 +1002,11 @@ void UBCMindSubsystem::Arrested(const AActor* Person)
 		Core.Jail(Mind, Near ? Near->Id : FName(), 28);
 		if (FBCMindBody* Body = FindBody(Mind))
 		{
-			// The officers have the body now.
+			// Out of this list; from here on they are a prisoner.
 			Body->Body.Reset();
 		}
 	}
+	LeadAway(Cast<ABCNPCCharacter>(const_cast<AActor*>(Person)));
 }
 
 // ---- saving
@@ -1038,9 +1048,14 @@ void UBCMindSubsystem::ReadSave(const FString& Text, int32 Version)
 	}
 	for (FBCMindBody& Body : Bodies)
 	{
-		LetGo(Body);
+		LetGo(Body, true);
 	}
 	Bodies.Reset();
+	for (FLeaver& Leaver : Leavers)
+	{
+		Remove(Leaver);
+	}
+	Leavers.Reset();
 	Lives.Left(60).ParseIntoArray(Fields, TEXT("|"));
 	Begin(Fields.Num() > 1 ? static_cast<uint32>(FCString::Strtoui64(*Fields[1], nullptr, 10)) : 1u, Hours());
 	Core.Load(Lives);

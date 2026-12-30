@@ -101,7 +101,7 @@ def finish(b, target=160000, dust=.8, mud=1.2, ground=0., reach=1.3, lmin=.03, p
         out[k] = prim
     return out, O, dict(tris=int(nt), base=base, edge=round(L, 3), lo=Q.min(0), hi=Q.max(0))
 def glb(path, root, prims, O, parents, empties, boxes, matdef):
-    """boxes: [(centre, size)] -> UCX_<root mesh>_nn. matdef(name) -> glTF material."""
+    """boxes: [(centre, size)] -> UCX_body_nn, UCX_<mesh>_nn, or one per piece. matdef(name) -> glTF material."""
     buf = bytearray(); views = []; acc = []; meshes = []; nodes = [dict(name=root, children=[])]; mats = []; ix = {}; nid = {}
     def put(a, comp, typ, target, mm=False, norm=False):
         while len(buf) % 4: buf.append(0)
@@ -119,6 +119,6 @@ def glb(path, root, prims, O, parents, empties, boxes, matdef):
     for k in prims: p = parents.get(k); nodes[nid[p] if p in nid else 0].setdefault('children', []).append(nid[k])
     for n, p in empties: nodes[0]['children'].append(len(nodes)); nodes.append(dict(name=n, translation=Y(np.array(tuple(p), float)).tolist()))
     for i, (c, z) in enumerate(boxes):
-        c, z = np.array(tuple(c)), np.array(tuple(z)); V = np.array([c + z / 2 * [x, y, w] for x in (-1, 1) for y in (-1, 1) for w in (-1, 1)]); T = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); nm = f'UCX_body_{i + 1:02d}'; meshes.append(dict(name=nm, primitives=[dict(attributes=dict(POSITION=put(Y(V), 5126, 'VEC3', 34962, True)), indices=put(T.astype('<u4').ravel(), 5125, 'SCALAR', 34963))])); nodes[0]['children'].append(len(nodes)); nodes.append(dict(name=nm, mesh=len(meshes) - 1))
+        c, z = np.array(tuple(c)), np.array(tuple(z)); V = np.array([c + z / 2 * [x, y, w] for x in (-1, 1) for y in (-1, 1) for w in (-1, 1)]); T = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); nm = f'UCX_body_{i + 1:02d}' if 'body' in prims else f'UCX_{list(prims)[0]}_{i + 1:02d}' if len(prims) == 1 else f'UCX_{list(prims)[i]}_01'; meshes.append(dict(name=nm, primitives=[dict(attributes=dict(POSITION=put(Y(V), 5126, 'VEC3', 34962, True)), indices=put(T.astype('<u4').ravel(), 5125, 'SCALAR', 34963))])); nodes[0]['children'].append(len(nodes)); nodes.append(dict(name=nm, mesh=len(meshes) - 1))
     js = dict(asset=dict(version='2.0', generator='bonnie-clyde rail kit'), scene=0, scenes=[dict(nodes=[0])], nodes=nodes, meshes=meshes, materials=mats, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))]); j = json.dumps(js, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); buf += b'\0' * (-len(buf) % 4); os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(buf)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(buf), 0x004E4942)); f.write(buf)

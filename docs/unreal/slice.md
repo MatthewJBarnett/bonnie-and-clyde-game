@@ -30,7 +30,7 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 | 11 | Lose the law | heat falls out of sight; the first car comes for you by road if Frye had doubts |
 | 12 | Back to Knuckles | the split, everybody's share, then the headline GRAPEVINE BANK LOSES ITS LUNCH in the next paper |
 
-**Going wrong:** a dead Frye, Askew or Loomis fails it. Everybody votes to try again: people, doors and drawers are as at the last checkpoint, sacks of the failed attempt are gone. After the robbery is done the money stays yours.
+**Going wrong:** a dead Frye, Askew or Loomis fails it. Everybody votes to try again: people, doors and drawers are as at the last checkpoint, sacks of the failed attempt are gone. After the robbery is done the money stays yours. An arrest does not fail it: the job waits until somebody is free again.
 **Joining late:** at any point; phase, task, markers, question, doors, robbery and sacks arrive with the state. Nobody has to restart.
 
 ## The opening of the story

@@ -1006,7 +1006,8 @@ FString UBCRippleSubsystem::WriteSave() const
 	Root->SetNumberField(TEXT("seed"), W.Seed);
 	Root->SetNumberField(TEXT("next"), W.NextId);
 	Root->SetNumberField(TEXT("hour"), LastHour);
-	Root->SetNumberField(TEXT("play"), Fine(W.Play));
+	// Steps of five minutes: with every second in it, all of this would be sent to every guest again and again.
+	Root->SetNumberField(TEXT("play"), FMath::FloorToDouble(W.Play / 5.0) * 5.0);
 	Root->SetNumberField(TEXT("at"), Fine(W.NextAt));
 	Root->SetNumberField(TEXT("printed"), LastPrintedOwner);
 	Root->SetNumberField(TEXT("cause"), W.LastCause);

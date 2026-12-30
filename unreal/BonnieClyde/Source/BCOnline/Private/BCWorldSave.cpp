@@ -261,6 +261,13 @@ namespace
 		return Interface && !Cast<IBCSaveable>(Cast<UObject>(Interface)) ? Interface : nullptr;
 	}
 
+	/** Money and things pass between these, the players, the sacks and the cars: all of them are read at the same moment, or something would be there twice. */
+	bool HoldsThings(FName Module)
+	{
+		static const TSet<FName> Names = { FName(TEXT("economy")), FName(TEXT("film")), FName(TEXT("minigames")), FName(TEXT("missions")) };
+		return Names.Contains(Module);
+	}
+
 	FName ModuleSection(FName Module)
 	{
 		return FName(*(ModulePrefix + Module.ToString()));
@@ -615,6 +622,71 @@ void BCSave::ApplyExtras(ABCPlayerState* Player, const FBCPlayerSave& Save)
 
 void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
 {
+	int32 Next = 0;
+	CaptureModules(World, InOut, Next, 1000.0);
+	CaptureThings(World, Waiting, InOut);
+}
+
+bool BCSave::CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, double Seconds)
+{
+	TArray<TFunction<void()>> Parts;
+	if (World && World->GetGameState())
+	{
+		if (const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World))
+		{
+			Parts.Add([Map, &InOut]()
+			{
+				// Two numbers a plant: short text instead of field names repeated a thousand times.
+				FString Plants;
+				for (const FBCFelledPlant& Plant : Map->GetFelledPlants())
+				{
+					Plants += FString::Printf(TEXT("%d,%d;"), Plant.Plant, FMath::RoundToInt32(Plant.Yaw));
+				}
+				if (Plants.IsEmpty())
+				{
+					InOut.Sections.Remove(PlantSection);
+				}
+				else
+				{
+					Put(InOut, PlantSection, Plants);
+				}
+			});
+		}
+		if (const UBCBuildingService* Buildings = WithoutSaveable(UBCBuildingService::Get(World)))
+		{
+			Parts.Add([Buildings, &InOut]() { Put(InOut, BuildingSection, Buildings->ExportSave()); });
+		}
+		if (const IBCLawInterface* Law = WithoutSaveable(IBCLawInterface::Get(World)))
+		{
+			Parts.Add([Law, &InOut]() { Put(InOut, LawSection, Law->ExportSave()); });
+		}
+		if (const IBCLifeInterface* Life = WithoutSaveable(IBCLifeInterface::Get(World)))
+		{
+			Parts.Add([Life, &InOut]() { Put(InOut, LifeSection, Life->ExportSave()); });
+		}
+		ForEachSaveable(World, [&InOut, &Parts](IBCSaveable& Saveable)
+		{
+			if (!HoldsThings(Saveable.GetSaveName()))
+			{
+				IBCSaveable* Module = &Saveable;
+				Parts.Add([Module, &InOut]() { Put(InOut, ModuleSection(Module->GetSaveName()), Module->WriteSave(), Module->GetSaveVersion()); });
+			}
+		});
+	}
+	const double Stop = FPlatformTime::Seconds() + Seconds;
+	while (Next < Parts.Num())
+	{
+		Parts[Next++]();
+		if (FPlatformTime::Seconds() >= Stop)
+		{
+			break;
+		}
+	}
+	return Next >= Parts.Num();
+}
+
+void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
+{
 	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
 	if (!State)
 	{
@@ -683,42 +755,16 @@ void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting
 		Put(InOut, BagSection, ToText(List));
 	}
 
-	if (const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World))
-	{
-		// Two numbers a plant: short text instead of field names repeated a thousand times.
-		FString Plants;
-		for (const FBCFelledPlant& Plant : Map->GetFelledPlants())
-		{
-			Plants += FString::Printf(TEXT("%d,%d;"), Plant.Plant, FMath::RoundToInt32(Plant.Yaw));
-		}
-		if (Plants.IsEmpty())
-		{
-			InOut.Sections.Remove(PlantSection);
-		}
-		else
-		{
-			Put(InOut, PlantSection, Plants);
-		}
-	}
-	if (const UBCBuildingService* Buildings = WithoutSaveable(UBCBuildingService::Get(World)))
-	{
-		Put(InOut, BuildingSection, Buildings->ExportSave());
-	}
-	if (const IBCLawInterface* Law = WithoutSaveable(IBCLawInterface::Get(World)))
-	{
-		Put(InOut, LawSection, Law->ExportSave());
-	}
-	if (const IBCLifeInterface* Life = WithoutSaveable(IBCLifeInterface::Get(World)))
-	{
-		Put(InOut, LifeSection, Life->ExportSave());
-	}
 	if (const IBCMissionsInterface* Missions = WithoutSaveable(IBCMissionsInterface::Get(World)))
 	{
 		Put(InOut, MissionSection, Missions->ExportSave());
 	}
 	ForEachSaveable(World, [&InOut](IBCSaveable& Saveable)
 	{
-		Put(InOut, ModuleSection(Saveable.GetSaveName()), Saveable.WriteSave(), Saveable.GetSaveVersion());
+		if (HoldsThings(Saveable.GetSaveName()))
+		{
+			Put(InOut, ModuleSection(Saveable.GetSaveName()), Saveable.WriteSave(), Saveable.GetSaveVersion());
+		}
 	});
 }
 

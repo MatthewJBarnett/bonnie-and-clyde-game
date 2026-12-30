@@ -147,7 +147,8 @@ private:
 	const FBCMindPlayer* FindPlayer(FName CastId) const;
 	const FBCMindPlayer* FindPlayer(const AActor* Pawn) const;
 	double NearestPlayer(const FVector& Where) const;
-	bool IsWatched(const FVector& Where, float MinimumDistance) const;
+	/** With somebody given, they and their car do not hide themselves, and it counts from further away. */
+	bool IsWatched(const FVector& Where, float MinimumDistance, const AActor* Somebody = nullptr, const AActor* Car = nullptr) const;
 	FVector PlacePosition(int32 Place) const;
 	bool IsHeld(FName Place) const;
 	void Listen(const TCHAR* Tag, void (UBCMindSubsystem::*Function)(const FBCEvent&));
@@ -176,7 +177,32 @@ private:
 	void Settle(FBCMindBody& Body, const BCMind::FMind& Mind);
 	void Go(FBCMindBody& Body, const FVector& To, bool bRun);
 	void WalkOn(FBCMindBody& Body, bool bRun);
-	void LetGo(FBCMindBody& Body);
+	/** Takes the body off the stage: at once when nobody sees it, or when bNow. Otherwise they walk away and are gone once out of sight. */
+	void LetGo(FBCMindBody& Body, bool bNow = false);
+
+	// BCMindLeave.cpp
+	/** Somebody who has no more part to play here, and is still in the world until no player sees them. */
+	struct FLeaver
+	{
+		enum class EStage : uint8 { Stroll, ToCar, ToStation, Aboard, Wait };
+		TWeakObjectPtr<ABCNPCCharacter> Person;
+		TWeakObjectPtr<ABCNPCCharacter> Officer;
+		TWeakObjectPtr<APawn> Car;
+		int32 Seat = INDEX_NONE;
+		EStage Stage = EStage::Stroll;
+		FVector Goal = FVector::ZeroVector;
+		double Since = 0.0;
+		int32 Unseen = 0;
+		/** The officer drives, because of us. */
+		bool bDriven = false;
+	};
+	TArray<FLeaver> Leavers;
+	void StartLeaving(ABCNPCCharacter* Person, APawn* Car);
+	void LeadAway(ABCNPCCharacter* Person);
+	void StepLeavers();
+	void StepPrisoner(FLeaver& Leaver);
+	void SitDown(FLeaver& Leaver);
+	void Remove(FLeaver& Leaver);
 	void Murmur(FBCMindBody& Body, const BCMind::FMind& Mind);
 	void Police();
 	FBCMindBody* FindBody(FName Mind) { return Bodies.FindByPredicate([Mind](const FBCMindBody& Body) { return Body.Mind == Mind; }); }

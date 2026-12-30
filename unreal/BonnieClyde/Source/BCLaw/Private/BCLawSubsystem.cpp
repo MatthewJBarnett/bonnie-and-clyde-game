@@ -1430,17 +1430,17 @@ void UBCLawSubsystem::Say(const FString& Speaker, const FString& Text, FName Abo
 	if (bOnTheAir && !Whom)
 	{
 		// About nobody in particular. The same rule for each of them: only who has a set, or a policeman near.
-		TArray<FName> Listeners;
+		TArray<FName> InEarshot;
 		for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
 		{
 			if (Pair.Value.IsValid() && Pair.Value->bPlayer && Pair.Value->Pawn.IsValid())
 			{
-				Listeners.Add(Pair.Key);
+				InEarshot.Add(Pair.Key);
 			}
 		}
-		for (const FName Listener : Listeners)
+		for (const FName Ear : InEarshot)
 		{
-			Say(Speaker, Text, Listener);
+			Say(Speaker, Text, Ear);
 		}
 		return;
 	}

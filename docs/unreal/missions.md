@@ -37,6 +37,8 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - Who starts a story mission takes everybody along; a side mission takes friends within 60 m. The others get an invitation. Somebody new in the game joins the story, or work beside them, at once. Two missions can run. A mission brings its own weather only when everybody on the server is in it.
 - Any member can meet a goal. `switch` and `setup.character` change the body only when one person plays alone; together the player with that character sees "This part is yours". Characters nobody plays stand in for scenes.
 - A person in the data who is played by a member is that player: no copy is made. If they leave, the computer takes over.
+- An arrest does not end a job. While everybody in it is in cuffs or in a cell it waits: no timers, no rules that fail it (`WaitOutArrest`). Afterwards it is at the same task, with the weapons it began with. Encounters do not wait.
+- A chapter whose hour has not come is not announced again and again: one note says when, then it comes by itself. Nothing begins under the title page or in a cell. Quiet times: `first-hour.md`.
 - Choices: everybody votes. The rest has 15 s after the first vote, 45 s at most. Ties go to whoever began the mission. Scenes and lines are skipped when more than half of the viewers want it.
 - Everybody down, or alone and taken away: failed. Vote to try again from the checkpoint or give up.
 - Hostile groups and waves grow by 22% per member above the first. Each member gets the reward x (1 + 0.6 (n - 1)) / n.

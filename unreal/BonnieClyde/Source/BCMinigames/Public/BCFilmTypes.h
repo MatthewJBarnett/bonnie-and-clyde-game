@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
 #include "BCFilmTypes.generated.h"
 
 class APawn;
@@ -32,7 +33,7 @@ struct FBCFilmFrame
 	UPROPERTY() FName Plate;
 	/** From locations.json, or none on the open road. */
 	UPROPERTY() FName Place;
-	UPROPERTY() FVector At = FVector::ZeroVector;
+	UPROPERTY() FVector_NetQuantize At = FVector_NetQuantize(ForceInitToZero);
 	/** Total game hours. */
 	UPROPERTY() float Hours = 0.f;
 };

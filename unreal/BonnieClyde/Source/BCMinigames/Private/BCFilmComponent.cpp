@@ -404,7 +404,7 @@ void UBCFilmComponent::Develop(int32 Id, int32 Fog, ABCPlayerState* For)
 void UBCFilmComponent::Compose(const AActor* Taker, const FVector& Eye, const FVector& Direction, float Focus, int32 Score, FBCFilmFrame& Out) const
 {
 	Out.Score = static_cast<uint8>(FMath::Clamp(Score, 0, 100));
-	Out.Hours = Hours();
+	Out.Hours = FMath::RoundToFloat(Hours() * 60.f) / 60.f;
 	Out.At = Eye;
 	const double Wide = FMath::Cos(FMath::DegreesToRadians(25.0));
 	const auto InView = [&](const AActor* What, const FVector& Point, double Reach, double& OutMetres)
@@ -479,6 +479,8 @@ void UBCFilmComponent::Compose(const AActor* Taker, const FVector& Eye, const FV
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const FBCLocation* Location = Data ? Data->FindNearestLocation(Out.At) : nullptr;
 	Out.Place = Location && FVector::DistSquared2D(Location->Position, Out.At) < FMath::Square(FMath::Max(9000.0, static_cast<double>(Location->Radius))) ? Location->Id : NAME_None;
+	// Whole centimetres: ten digits more would only make the saved game longer.
+	Out.At = FVector(FMath::RoundToDouble(Out.At.X), FMath::RoundToDouble(Out.At.Y), FMath::RoundToDouble(Out.At.Z));
 }
 
 bool UBCFilmComponent::IsDark(const APawn* Person) const

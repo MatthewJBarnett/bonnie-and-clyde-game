@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Async/Future.h"
 #include "BCGameFramework.h"
 #include "BCOnlineTypes.h"
 #include "GameplayTagContainer.h"
@@ -65,7 +66,8 @@ public:
 	EBCJoinAccess GetAccess() const { return Access; }
 
 	/** Reads the whole world into the saved game and returns it. */
-	const FBCWorldSave& Capture();
+	const FBCWorldSave& Capture() { return CaptureAll(true); }
+	/** At once. Waits for a file that is still being written. */
 	bool SaveToDisk();
 	/** Starts the last copy to every guest. */
 	void BeginHandover();
@@ -94,6 +96,10 @@ protected:
 
 private:
 	void Watch();
+	/** Without bModules: Watch has just read those, a little each time. */
+	const FBCWorldSave& CaptureAll(bool bModules);
+	/** The same as SaveToDisk on another thread, so that the game does not stand still. */
+	void SaveBehind();
 	void WatchLine(FBCCrewPlace& Place, double Now);
 	void Restore(FBCCrewPlace& Place, double Now);
 	void BringVehicles();
@@ -138,6 +144,9 @@ private:
 	double NextSnapshot = 0.0;
 	double NextAutosave = 0.0;
 	double LastCapture = 0.0;
+	int32 NextModule = 0;
+	int32 Snapshots = 0;
+	TFuture<bool> Writing;
 	/** Guests who still get the newest copy of the world. */
 	TArray<TWeakObjectPtr<ABCOnlineLink>> CopiesDue;
 	TArray<TPair<FGameplayTag, FDelegateHandle>> CopyListeners;

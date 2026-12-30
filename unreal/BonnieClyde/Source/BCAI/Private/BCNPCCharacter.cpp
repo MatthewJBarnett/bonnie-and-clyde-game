@@ -672,7 +672,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		const FBCAIGun* Gun = BCAI::FindGun(GetWeaponId());
 		Upper = FindClip(Gun && Gun->bLong ? TEXT("aim_rifle") : TEXT("aim_pistol"));
 	}
-	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender) && Speed > 12.f)
+	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender || Condition == EBCCondition::Surrendered) && Speed > 12.f)
 	{
 		Upper = FindClip(TEXT("hands_up"));
 	}

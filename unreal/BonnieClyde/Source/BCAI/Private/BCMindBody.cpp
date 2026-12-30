@@ -131,7 +131,7 @@ void UBCMindSubsystem::StepBodies()
 		const bool bOver = !Mind || !Person || Mind->State != BCMind::EState::Free || !Person->IsAliveAndUp();
 		// A lent resident goes back when the errand is over.
 		const bool bErrandOver = Body.bLent && Mind && !Core.DoingNow(*Mind) && Body.Phase != FBCMindBody::EPhase::Talking;
-		if (bOver || bErrandOver || (NearestPlayer(Person->GetActorLocation()) > ReleaseRadius && !IsWatched(Person->GetActorLocation(), 5000.f)))
+		if (bOver || bErrandOver || (NearestPlayer(Person->GetActorLocation()) > ReleaseRadius && !IsWatched(Person->GetActorLocation(), 5000.f, Person, Body.Car.Get())))
 		{
 			LetGo(Body);
 			Bodies.RemoveAt(Index);
@@ -207,6 +207,7 @@ void UBCMindSubsystem::Embody(const BCMind::FMind& Mind, const FVector& Where)
 		{
 			// One instance, ever.
 			New.Body = Crowd->FindById(Mind.Id);
+			Leavers.RemoveAll([&New](const FLeaver& Leaver) { return Leaver.Person == New.Body; });
 		}
 		if (!New.Body.IsValid())
 		{
@@ -256,7 +257,7 @@ void UBCMindSubsystem::Embody(const BCMind::FMind& Mind, const FVector& Where)
 	}
 }
 
-void UBCMindSubsystem::LetGo(FBCMindBody& Body)
+void UBCMindSubsystem::LetGo(FBCMindBody& Body, bool bNow)
 {
 	Core.SetLive(Body.Mind, false);
 	ABCNPCCharacter* Person = Body.Body.Get();
@@ -270,6 +271,11 @@ void UBCMindSubsystem::LetGo(FBCMindBody& Body)
 	}
 	if (Person && Person->IsAliveAndUp() && !Person->GetHeldBy() && Person->GetFaction() != EBCAIFaction::Gang)
 	{
+		if (!bNow && IsWatched(Person->GetActorLocation(), 2500.f, Person, Body.Car.Get()))
+		{
+			StartLeaving(Person, Body.Car.Get());
+			return;
+		}
 		if (Body.Car.IsValid() && Person->GetRide() == Body.Car.Get())
 		{
 			Person->SetVehicle(nullptr, INDEX_NONE);

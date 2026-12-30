@@ -1367,7 +1367,7 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 	TArray<FBCNewsStory> Stories;
 	Life->GetNews(NAME_None, 1, Stories);
 	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
-	ShowToast(bLine ? TEXT("The morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("paper"), TEXT("paper"));
+	ShowToast(bLine ? TEXT("The morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
 	ShowHint(TEXT("paper"), TEXT("{Menu}, then Newspaper, to read it. They print only what has reached them, right or wrong."), 8.f, false);
 }
 

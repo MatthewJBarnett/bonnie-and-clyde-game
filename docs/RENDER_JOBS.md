@@ -23,6 +23,7 @@ As always: read a script before its first run, and run only scripts from this re
 | 9 | done 30 Dec, see CONTRIBUTOR2.md | `tools/blender.sh assets-src/cast/cast.py all final`, then the editor script `bc/characters.py` | The ten playable characters, about an hour or less in all. Try `TEX=.25 ... clyde final` first |
 | 10 | ready, plain Python, about 30 minutes | `python3 assets-src/brands/logos.py && python3 assets-src/brands/signs.py && python3 assets-src/brands/signs_sheets.py` | 269 brand marks and all signs, about 820 MB. Compare with `docs/unreal/shots/art/brand_signs.jpg` |
 | 11 | ready after 10, plain Python, about 30 minutes | the command at the top of `assets-src/brands/print_all.py`, then `python3 tools/worldgen/brands_art.py && python3 tools/worldgen/brands.py` | Billboards, posters, labels; running jokes and small names; then the plan of where they hang. 0 errors at the end |
+| 13 | ready after the cars, plain numpy and Pillow, about 5 minutes a car | `tools/blender.sh assets-src/vehicles/damage.py all` | Lighter cars, distant levels, dirt of four places, damaged parts, wrecks, bullet holes; works for your ten cars too. Integration list, "Vehicle damage" |
 | 12 | soon | weapons, props, townspeople | Listed when their authors finish |
 
 Start with 1. If it works, 3 and 4 help most: the cloud machine is overloaded and has built few of them. Several can run side by side on your computer; `flock` does not exist on a Mac, so nothing queues them.

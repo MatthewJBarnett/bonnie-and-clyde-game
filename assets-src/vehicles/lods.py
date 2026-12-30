@@ -139,7 +139,11 @@ def far(car, base, target, small, level):
     else: out = [plain_wheel(car, p, (0, 28, 16)[level], level) for p in wh]; ls = [q for p in lamps for q in plain_lamp(car, p, ((0, 16, 9) if p.name.startswith('lamp') else (0, 8, 6))[level])]
     rest = [S.drop_small(q, small, (0, .030, .065)[level]) for q in rest]; rest = D.join([q for q in rest if len(q.T)]); left = max(target * .4, target - sum(p.tris for p in out) - sum(len(q.T) for q in ls)); n = A([len(q.T) for q in rest], float); ar = A([_area(q) ** .7 for q in rest]) * n ** .3; g = np.minimum(left * ar / ar.sum(), n)
     for _ in range(4): free = g < n * .999; room = left - g.sum(); g = np.minimum(n, g + (room * ar * free / max(1e-9, (ar * free).sum()) if free.any() and room > 0 else 0))
+    first = rest
     rest = [S.simplify(q, max(12, int(t)), limit=.25 if last else .12, shade=.03 if last else .05, seam=4. if last else 1., loose=last) for q, t in zip(rest, g)]
+    over = sum(len(q.T) for q in rest) / max(left, 1)
+    if last and over > 1.35: # still too many: the small things go, and edges count less
+        rest = [q for q in (S.drop_small(q, small * 2.2, .10) for q in first) if len(q.T)]; ar = A([_area(q) ** .7 for q in rest]); rest = [S.simplify(q, max(12, int(left * a / ar.sum())), limit=.4, shade=.01, seam=.8, loose=True) for q, a in zip(rest, ar)]
     if level: [setattr(q, 'V', None) for p in out for q in p.prims]; [setattr(q, 'V', None) for q in ls]
     for q in rest + ls:
         if q.V is None and level == 0: q.V = np.zeros((len(q.P), 2))
@@ -213,8 +217,13 @@ def one_car(name):
     t = time.time(); f = os.path.join(VEH, name); car = G.read(f + '.glb'); before = car.tris(); src = source_row(name); rows = []; car = split(car); lighten(car, HERO.get(name, LIMIT)); print(f'  {name}: {before:,} -> {car.tris():,} tris, {time.time() - t:.0f}s', flush=True)
     full = os.path.exists(f + '.glb'); dirt(car, name); print(f'  dirt painted, {time.time() - t:.0f}s', flush=True)
     G.write(f + '_lite.glb', car.parts.values(), car, car.empties); keep = {k: v for k, v in src.items() if k not in ('name', 'file', 'tris', 'build', 'notes', 'nodes', 'mb')}; info = dict(keep, dirt=f'vehicles/{name}_dirt.png', build=f'tools/blender.sh assets-src/vehicles/lods.py {name}'); rows.append(dict(info, name=name + '_lite', file=f'vehicles/{name}_lite.glb', tris=int(car.tris()), nodes=sorted(car.parts), notes='The car of the game. Leave out `interior` and `engine` beyond 40 m.')); dark = {'pane_dark': dict(color=(.012, .015, .016), rough=.07)}
-    base = None
+    levels(name, car, info, rows, t); D.catalog(rows, 'catalog_lods.json')
+def far_only(name):
+    """New distant levels from the lite version. lods.py far <car,...>"""
+    import damage as D
+    f = os.path.join(VEH, 'catalog_lods.json'); old = {r['name']: r for r in json.load(open(f))}; info = {k: v for k, v in old[name + '_lite'].items() if k not in ('name', 'file', 'tris', 'nodes', 'notes')}; rows = []; levels(name, G.read(os.path.join(VEH, name + '_lite.glb')), info, rows, time.time()); D.catalog(rows, 'catalog_lods.json')
+def levels(name, car, info, rows, t):
+    f = os.path.join(VEH, name); dark = {'pane_dark': dict(color=(.012, .015, .016), rough=.07)}; base = None
     for i, (n, small, px) in enumerate(FAR): parts, base = far(car, base, n, small, i); G.write(f'{f}_far{i + 1}.glb', parts, car, mats=dark, shrink=px); rows.append(dict(info, name=f'{name}_far{i + 1}', file=f'vehicles/{name}_far{i + 1}.glb', tris=int(sum(p.tris for p in parts)), nodes=[p.name for p in parts], notes=f'Level {i + 1} for the distance.')); print(f'  far{i + 1}: {sum(p.tris for p in parts):,}, {time.time() - t:.0f}s', flush=True)
-    D.catalog(rows, 'catalog_lods.json')
 if __name__ == '__main__':
-    each(cars() if sys.argv[1] == 'all' else sys.argv[1].split(','), one_car)
+    a = sys.argv[1:]; fn = far_only if a[0] == 'far' else one_car; a = a[1:] if a[0] == 'far' else a; each(cars() if a[0] == 'all' else a[0].split(','), fn)

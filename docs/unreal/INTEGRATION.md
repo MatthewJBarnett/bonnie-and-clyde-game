@@ -309,7 +309,7 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] Later: cut-down BAR, rifle telescope, seasonal trees, horse harness, stone eagle, hip caps.
 
 ## Vehicle damage
-Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, 5 to 8 minutes a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet.
+Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out of the finished GLB of **any** car whose nodes are named as in `docs/BLENDER.md`; contributor 2's cars need no change, only the same command. Order: build the car, then `tools/blender.sh assets-src/vehicles/damage.py <car,car|all>` (it makes the lighter versions first). Plain numpy and Pillow, about 5 minutes and 100 to 250 MB a car. Look at it with `damage_view.py <car> front2,death,burnt,red_mud`. Nothing here has been imported into Unreal yet.
 
 **Static meshes have no morph targets, so damage is exchange parts**: the code already has one component per part, and swaps its mesh.
 
@@ -317,7 +317,7 @@ Art is made by `assets-src/vehicles/{glbio,simplify,lods,bullets,damage}.py` out
 |---|---|
 | `<car>_lite` | The car of the game: same parts, pivots and sockets as `<car>`, plus `interior` and `engine` apart. Under 600,000 triangles for the two V8 Fords, under 400,000 for others. Second UV set for dirt. `<car>` itself stays for photographs |
 | `<car>_damage` | `<part>_d1` hurt, `<part>_d2` ruined, with the pivot of `<part>` |
-| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 9,000 triangles, own small pictures, dark solid panes |
+| `<car>_far1` `_far2` `_far3` | `body` and wheels only: about 60,000, 18,000 and 5,000 to 7,000 triangles, own small pictures, dark solid panes |
 | `<car>_burnt` | The whole wreck on its rims, own parts |
 | `bullet_holes` | 18 small meshes, one material |
 | `<car>_dirt.png` | R red Texas mud, G white dust, B bayou mud, A winter road; left and right differ |
@@ -341,7 +341,7 @@ int32 Step(const FPiece& Piece) const   // 0 whole, 1 hurt, 2 ruined
   Then `SetStaticMesh(Damage->FindPart(<part>_d<step>)->Mesh)`; no such part means keep the old mesh. A step never goes back until `Repair`. Take the box of the *whole* part, not of the swapped mesh. Where a part has a ruined mesh, halve the shader dents (`Slot::Dents`) of that piece, or the same blow counts twice. `hood`, `hood_l`, `hood_r` always share one step, the highest.
 - [ ] **Bumpers** have two ways to be hurt: `_d1` bent at the left end, `_d1r` at the right. Take the side of the deepest dent.
 - [ ] **Glass.** The importer splits glass from solid: `glass_front_d1_glass` is the pane, `glass_front_d1` its cracks; `_d2_glass` and `_d2` are the splinters left in the frame. State 1: swap the pane and add a component for the cracks. State 2: today the pane is hidden; swap to the splinters instead, without collision, and keep `GlassGone` for bullets and sight. The same rule for every `<part>_glass`: where `<part>_d<n>_glass` does not exist, hide it.
-- [ ] **Lamps**: `LampsOut` bit set means `lamp_l_d1` / `tail_l_d1` (broken lens, bulb dark); step 2 from dents means `lamp_l_d2` (crushed, hanging).
+- [ ] **Lamps**: `LampsOut` bit set means `lamp_l_d1` / `tail_l_d1` (broken lens, bulb dark); step 2 from dents means `lamp_l_d2` (crushed, hanging). On our trucks the bucket belongs to `body`: there the lamp parts are only glass, and `body_d2` always goes with `lamp_*_d2`.
 - [ ] **Wheels**: flat and below 0.5 m/s: `wheel_*_d1`, with `WheelSpin` set to 0, because its flat place points down. Flat and rolling: `wheel_*_d1r`. Both stand 3 cm above the rim, so replace the factor 0.82 by `(rim + 3 cm) / radius` (0.75 on the Fords). `_d2` (bent, spokes gone, tyre off the bead) for a wheel whose fender has step 2 and which is flat.
 - [ ] **Boiled over**: when `Heat` has been above 0.94, show `stain_boil` (on the body), `hood_l_boil` and `hood_r_boil` (children of the hood halves) as extra components, until water is filled in and the car is washed (`Dirt` 0). They are cut from the undamaged shell: hide them when the body or the hood has step 2.
 - [ ] **Bullet holes** (`RefreshHoles`): replace the engine plane by a mesh of `DA_bullet_holes`, chosen by `(X*7 + Y*13 + Z*29)`: `hole_entry_a..d` metal, `hole_pellet_a/b` below 1 cm, `hole_graze_a/b` when the shot met the sheet at less than 20 degrees (its Y axis in Unreal along the shot), `hole_wood_*`, `hole_tyre_*`, `hole_glass_a..c`. The key of `HoleMeshes` becomes part and mesh. They are true size: scale only by `Size / 1.9 cm`, 0.8 to 1.4, and do not multiply by 3.2 or 13. +Z is outwards. Raise `MaxHoles` from 48 to 128: the death car had more than a hundred.

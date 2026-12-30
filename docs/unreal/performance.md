@@ -262,5 +262,44 @@ Differences of single passes do not add up: passes overlap, and without shadows 
 
 **To find the 400 ms**: put `stat dumphitches` first in the commands of the test: `-ExecCmds="stat dumphitches, Automation RunTests BC.Sandbox.DriveTogether"`. Every frame over 60 ms is written to the log with what it was doing. Run it twice; send the second.
 
+## 10. Dallas at 30 pictures a second, 30 December 2026, 22:00 UTC
+**Counted** with the real builder, at the bank, everything within 800 m: 655,000 instances (567,000 near enough to be drawn), 10,100 components, 3,900 actors, 143,000 bodies always there. By distance:
+
+| Within | Instances | |
+|---|---|---|
+| 100 m | 61,000 | |
+| 120 m | 74,000 | rays of Ultra and High now end here |
+| 150 m | 182,000 | |
+| 200 m | 256,000 | rays of Ultra ended here; Epic warns above 100,000 |
+| 400 m | 555,000 | |
+| 600 m | 641,000 | loading 600 m instead of 800 would save 2 percent: **left at 800** |
+
+**Estimated, not measured**, M5 Max, 2560x1440, Ultra:
+| | Grapevine, measured | Dallas before | Dallas with the limits |
+|---|---|---|---|
+| Graphics chip | 17 to 20 ms | 26 to 32 | 22 to 27 |
+| Whole frame | 23 to 39 | 33 to 45 | 27 to 34 |
+| Memory of the game | | 15 to 16 GB with 48 GB and more, about 11 with 36 | the same |
+
+**Limits set**
+| | Before | Now |
+|---|---|---|
+| What the rays meet: Ultra | 200 m | 120 m, 2 degrees |
+| High: nothing had been set, so the engine's own | 300 m, 1 degree | 120 m, 3 degrees |
+| People drawn / living on a kilometre of pavement in Dallas | 280 m / 150 | 220 m / 120 |
+| Full characters for one player alone | up to 110 | 64, and 14 more for each friend, 110 at most |
+| Moving cars round a player / parked cars drawn | 30 / 160 m | 24 / 130 m |
+
+**The level chooses itself**: Ultra on an M5 Max at the first start, High on a Pro, Medium on a base chip. **`BCFrameKeeper` then watches it**, because the engine has no dynamic resolution on a Mac. When half the frames of six seconds take longer than 31 ms it goes down one step; with room for 40 s it comes back one. There are two ladders, one when the chip is slow (4 steps: rays, bounced light and fog a little coarser; reflections at half width and 56 percent drawn; 50 percent; 45 percent) and one when the processor is (3 steps: fewer cars and passers-by, shorter rays). The level in the menu does not change. The log says `Graphics: frame 34.1 ms, GPU 31.0: picture step 1 of 4, processor step 0 of 3`. `bc.FrameKeeper 0` turns it off; `BC.Perf.Passes` and `BC.Perf.Flight` do that themselves, to measure the real cost. It cannot promise 30: when both ladders are at the end and it is still slow, `soak.txt` shows it.
+
+## 11. Endurance: `Scripts/soak.sh`
+`Scripts/soak.sh 30` plays Grapevine by itself for half an hour. `MAP=/Game/Generated/World/BC_World Scripts/soak.sh 60` does the whole map, `APP=/path/BonnieClyde.app Scripts/soak.sh 30` the packaged app. In a running game: `BC.Perf.Soak 30`, `BC.Perf.Soak stop`. Window in front, hands off. **Send `Saved/Profiling/BCPerf/soak_send_back.txt`.**
+
+Each place takes two to three minutes: arrive, walk, run, go into the house, shoot, take a car (another model each time), drive 75 s along the roads, get out; every third place sleep until morning. Hour and weather change. Heat is cleared after each place; wounds are healed; being shot down and jailed are counted.
+
+In the text: frame times, share slower than 30 a second, memory, long frames, what worked and what did not, each kind of error once with its number, a line for each place. **Leaks**: every third stop is the first place again at the same hour, after collecting garbage; only these lines are compared (`growth an hour`). Below 0.3 GB and 2,000 objects an hour is noise.
+
+Causes of frames over 100 ms: *garbage collection* is measured; *waiting for a file* names the first file; *graphics chip* is measured; *map piece added* and *many new actors* happened in that frame, which is a strong hint and no proof; *unknown* is usually a shader seen for the first time: compare with a second run. The file is written after each place, so a crash leaves all but the last one, and the script adds the end of the log.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

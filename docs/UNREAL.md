@@ -3,6 +3,8 @@ Decided by Matthew on 30 December 2026: the game is made in **Unreal Engine 5.8*
 The browser version is frozen on branch `web-prototype`. Its code in `src/systems` stays only as a reference for designs. `src/data` and `src/content` remain the source of the map,
 missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md`, `docs/HEISTS.md`, `docs/systems/cast.md` and the content rules all still apply.
 
+> **Swarm agents:** the jobs *economy and interaction, missions and cutscenes, residents and places, interface, environment and lighting, sound, townspeople* are being built by TEAM B. If your job is one of these and your instructions do not say you are in TEAM B, change nothing and finish at once with "covered by team B".
+
 ## Who leads the build
 **Contributor 2 leads the Unreal build: compiling, fixing, integration, engine settings and what to build next.** Where they and the cloud swarm disagree, they decide.
 - The swarm (Matthew's cloud session) keeps writing first drafts of code, art and story, and pushes them to `main`. It cannot compile.

@@ -48,6 +48,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - **For the importer:** every row of `anim/clips.json` has `hips`, the hip height in cm of the man the clip was made for (94.1); every person in `catalog.json` has `hips`, their own. The way of the bone `hips` in a clip must be multiplied by person / clip. Without it short people float, by up to 13 cm.
 - `death_front`, `death_back`, `down` and `sleep` go through `clips.grounded`: the trunk rests on the ground, feet, knees and hands are lifted one by one.
 - All 204 people were built at 1024 on 30 December without a failure, 53,000 to 60,000 triangles. Only a part of them was looked at. The full set at 2048 has not been run.
+- Skirts stretch and open badly when a woman lies with bent knees (death clips).
 - Weak spots: single locks at the front hairline look cut out from close by; tight curls; women in their forties still look a little young; a thin dark line inside open jacket fronts; stripes bend and break up at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 

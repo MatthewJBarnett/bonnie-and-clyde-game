@@ -470,6 +470,23 @@ def dress(mesh, folder, masters, who):
         LIB.save_loaded_asset(mesh)
 
 
+def ready_hat(mesh):
+    """Hats are small and move with a head. Nanite, which the importer switches on, shows its coarse stand-in where it cannot draw them: brims with corners, or the grey default material."""
+    try:
+        settings = mesh.get_editor_property('nanite_settings')
+        if settings.get_editor_property('enabled'):
+            settings.set_editor_property('enabled', False)
+            mesh.set_editor_property('nanite_settings', settings)
+        editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem) if hasattr(unreal, 'StaticMeshEditorSubsystem') else None
+        if editor and editor.get_lod_count(mesh) < 2:
+            # Whole within arm's length to a few metres, then lighter; the shares are of the triangles.
+            steps = [unreal.StaticMeshReductionSettings(percent_triangles=share, screen_size=size) for share, size in ((1., 1.), (.35, .16), (.1, .05))]
+            editor.set_lods(mesh, unreal.StaticMeshReductionOptions(auto_compute_lod_screen_size=False, reduction_settings=steps))
+        LIB.save_loaded_asset(mesh)
+    except Exception as error:  # noqa: BLE001  a hat with corners is still a hat
+        warn('%s stays as imported (%s)' % (mesh.get_name(), error))
+
+
 # Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown. The engine's own steps make 50, 25 and 12 percent.
 SCREEN = [0.75, 0.35, 0.14]
 
@@ -716,6 +733,7 @@ def build_body(person, folder, anim_set, masters, who):
         match = re.search(r'hat_([a-z0-9]+)', mesh.get_name().lower())
         if match:
             hats[match.group(1)] = mesh
+            ready_hat(mesh)
     if body is None:
         warn(person + ' has no body mesh')
         return None

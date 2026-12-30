@@ -46,6 +46,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026 22:54 UTC, from local: **`main` at `c704f8b0` compiles as well, 0 errors, 117 s** (editor target, vehicle damage included; compiled only, not run). `last-compiled` may move there. (My two notes below say 22:55 and 23:00; they were written a few minutes earlier than that.)
 - 30 Dec 2026 23:00 UTC, from local: **`round-thirteen` compiles, 0 errors, 62 s.** Materials and art are being imported now, then people, town, pictures, app.
   Three small corrections of mine are in `docs/unreal/round-thirteen-fixes.patch` (applies to `round-thirteen`; not to `main` as it is, because you have mended the clock there meanwhile: leave that part out; compiled here, not played yet): `FBCSliceBot::Clock` goes on while a page pauses the game; the test closes a page it did not ask for; in `BCInteractorComponent` "Hand something over" steps back when something the job needs is in view as well; and Nanite in `ai.py` only for meshes without see-through slots (the crash).
 - 30 Dec 2026 22:55 UTC, from local: **read your list of 21:55. Bank tests of round eleven are done, results below. Now building `round-thirteen`.**

@@ -155,3 +155,19 @@ Two clients, then six, `Net PktLag=100` and `Net PktLoss=2`.
 - **Art**: vehicles and rail cars under the names above; tag the body paint slot so that `import_art.py` gives it `M_BC_CarPaint`.
 
 **Doors and clips.** `enter_car` closes the door at 1.15 s, `exit_car` opens it at 0.15 s (`DoorPull`, `DoorPush` in `BCVehicleSeats.cpp`); a seat stays taken for 1.2 s after somebody left. How people move between door and seat: `character.md`, "Movement of the body".
+
+## Damage, dirt and distance
+Everything here is worked out on each machine from what is replicated anyway (`Dents`, `Holes`, `Condition`), so whoever joins later sees the same car. A missing file means the old behaviour, part by part.
+
+| File in `/Game/Generated/Art/vehicles` | Used for | Without it |
+|---|---|---|
+| `DA_<car>_lite` | the car itself, and the body of traffic and parked cars | `DA_<car>` |
+| `DA_<car>_far1` `_far2` `_far3` | from 80, 160 and 300 m, a tenth of slack; a car that is open, burning or ruined keeps its parts to 160 m | the next nearer one |
+| `DA_<car>_damage` | hurt and ruined parts, flat tyres, broken lamps, cracks, splinters, stains of a boiled radiator | shader dents, hidden panes, wheel 18 % lower |
+| `DA_<car>_burnt` | the wreck after the fire | the same car in black |
+| `DA_bullet_holes` | up to 128 holes a car: in, out, graze, pellet, wood, tyre, glass | the painted hole on a plane |
+| `SourceArt/vehicles/<car>_dirt.png` | red mud, white dust, bayou mud, winter road (custom data 34), by region, wetness and month | the general dirt |
+
+**For a car of your own:** build its GLB with the node names of `docs/BLENDER.md`, then run `tools/blender.sh assets-src/vehicles/damage.py <car>` (it runs `lods.py` first) and `build_all.py`; no code is needed.
+
+**To look at:** shoot a car from the side with a rifle (holes in and out), drive it into a wall twice, shoot a tyre and a lamp, set it on fire, then have a second player join and compare. Walk away past 40, 80, 160 and 300 m.

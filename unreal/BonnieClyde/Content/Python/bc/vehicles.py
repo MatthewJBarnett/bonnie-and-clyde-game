@@ -1,7 +1,11 @@
 """Vehicles: effect materials (smoke, flame, sparks, tyre tracks, bullet holes), DA_VehicleEffects, and dents in the materials of every car.
 
 Runs after import_art and materials. The cars themselves are C++ (BCVehicles): this script only gives them surfaces. Without it they drive, but
-nothing smokes and nothing bends. Custom primitive data 0 to 9 is shared with bc/materials.py (CPD); 10 to 33 are six dents of four numbers."""
+nothing smokes and nothing bends. Custom primitive data 0 to 9 is shared with bc/materials.py (CPD); 10 to 33 are six dents of four numbers, 34 is the kind of mud.
+The mud of a place comes from SourceArt/vehicles/<car>_dirt.png, read with the second UV set. A car without that picture looks as before."""
+import glob
+import os
+
 import unreal
 
 from bc import emptying, materials
@@ -10,6 +14,7 @@ ROOT = '/Game/Generated/Vehicles'
 ART = '/Game/Generated/Art/vehicles'
 DENTS = 6
 FIRST_DENT = 10
+DIRT_PLACE = 34
 # Masters whose surfaces bend with the body. Glass breaks instead.
 BENDS = ('M_BC_CarPaint', 'M_BC_Surface', 'M_BC_SurfaceMasked')
 
@@ -145,7 +150,24 @@ slope -= N * dot(slope, N);
 return clamp(slope, -1.6, 1.6);
 ''' % DENTS
 
+# Mud and dust where the picture of the car says they gather. Place: 0 red Texas mud, 1 white dust, 2 bayou, 3 winter road. Use is 0 for a car without a picture.
+PLACE_DIRT = NOISE + '''
+OutRough = RoughIn;
+OutCover = 0;
+if (Use < 0.5) return Base;
+int place = (int)clamp(floor(Place + 0.5), 0, 3);
+float map = place == 0 ? Tex.r : place == 1 ? Tex.g : place == 2 ? Tex.b : Tex.a;
+float fine = T.Fbm(UV * 90) - 0.47;
+float a = smoothstep(0, place == 1 ? 0.85 : 0.42, map * (0.3 + 0.95 * Dirt) - 0.1 + fine * 0.12) * smoothstep(0, 0.12, Dirt);
+float3 dark = place == 0 ? float3(.235, .072, .030) : place == 1 ? float3(.40, .335, .25) : place == 2 ? float3(.040, .034, .024) : float3(.12, .108, .092);
+float3 pale = place == 0 ? float3(.33, .125, .062) : place == 1 ? float3(.55, .475, .37) : place == 2 ? float3(.115, .098, .070) : float3(.31, .29, .26);
+OutCover = a;
+OutRough = lerp(RoughIn, 0.92, a);
+return lerp(Base, lerp(dark, pale, saturate(T.Fbm(UV * 34 + 7) * 1.5 - 0.2)), a);
+'''
+
 KIND = dict(
+    PlaceDirt=dict(code=PLACE_DIRT, result='float3', inputs=['Base', 'RoughIn', 'Tex', 'UV', 'Place', 'Dirt', 'Use'], outputs=dict(OutRough='float', OutCover='float')),
     Smoke=dict(code=SMOKE, result='float', inputs=['UV', 'Seed', 'Age', 'Opacity'], outputs={}),
     Flame=dict(code=FLAME, result='float3', inputs=['UV', 'Seed', 'Age', 'Opacity'], outputs=dict(OutAlpha='float')),
     Track=dict(code=TRACK, result='float', inputs=['UV', 'World', 'Along', 'Seed', 'Mud', 'Strength'], outputs=dict(OutColor='float3', OutRough='float')),
@@ -290,6 +312,32 @@ def normal_source(g, front):
     return node, MEL.get_input_node_output_name_for_material_expression(front, node) or ''
 
 
+def feeding(g, front, pin):
+    """The node on one input of the surface, or None."""
+    pins = [materials._norm(n) for n in MEL.get_material_expression_input_names(front)]
+    nodes = list(MEL.get_inputs_for_material_expression(g.m, front))
+    return nodes[pins.index(pin)] if pin in pins and pins.index(pin) < len(nodes) else None
+
+
+def place_dirt(g, front):
+    """Lays the mud of a place between the finished surface and the light. Only in this copy: the master in bc/materials.py knows nothing of it."""
+    finished = feeding(g, front, 'diffusealbedo')
+    if not isinstance(finished, unreal.MaterialExpressionCustom) or not any(str(o.get_editor_property('output_name')) == 'OutRough' for o in finished.get_editor_property('additional_outputs')):
+        unreal.log_warning('vehicles: %s is not built as expected, no mud of the place on it' % g.name)
+        return
+    gloss = feeding(g, front, 'secondroughnessweight')
+    uv = g.node('TextureCoordinate', coordinate_index=1)
+    picture = g.sample('PlaceDirt', 'WhiteMask', 'masks', uv)
+    names = [materials._norm(n) for n in MEL.get_material_expression_output_names(picture)]
+    four = (picture, 'RGBA') if 'rgba' in names else g.append(picture, (picture, 'A'))
+    number = lambda name, slot: g.node('ScalarParameter', parameter_name=name, default_value=0., group='Per object', use_custom_primitive_data=True, primitive_data_index=slot)
+    k = g.shader('PlaceDirt', Base=finished, RoughIn=(finished, 'OutRough'), Tex=four, UV=uv, Place=number('DirtPlace', DIRT_PLACE), Dirt=number('Dirt', materials.CPD['Dirt']), Use=g.scalar('PlaceDirtUse', 0., 'Age'))
+    g.link(k, front, 'DiffuseAlbedo')
+    g.link((k, 'OutRough'), front, 'Roughness')
+    if gloss:
+        g.link(g.math('Multiply', gloss, g.one('OneMinus', (k, 'OutCover'))), front, 'SecondRoughnessWeight')
+
+
 def bent_master(master):
     """A copy of a master material whose surface gives way where the car was hit. Same parameters, so instances only change their parent."""
     name = master.get_name()
@@ -325,6 +373,7 @@ def bent_master(master):
         tangent = g.one('Transform', bend, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
         before = normal_source(g, front)
         g.link(g.math('Add', before, tangent) if before else g.math('Add', g.constant((0, 0, 1)), tangent), front, 'Normal')
+        place_dirt(g, front)
     else:
         unreal.log_warning('vehicles: %s has no single slab, its dents have no shading' % name)
     copy.set_editor_property('max_world_position_offset_displacement', 45.)
@@ -351,16 +400,34 @@ def _master_newer(master, path):
     return materials.stamps().get('vehicles/nodes/' + path) != _count(master) or materials.stamp_changed('vehicles/core', materials.__file__)
 
 
-def own_instance(material, bent, made):
+def dirt_pictures():
+    """Car name to the texture that says where mud and dust gather, longest name first: motorcycle_police before motorcycle."""
+    found = {}
+    for file in glob.glob(os.path.join(materials.SOURCE, 'vehicles', '*_dirt.png')):
+        car = os.path.basename(file)[:-len('_dirt.png')]
+        name, folder, key = 'T_%s_dirt' % car, ROOT + '/Textures', 'vehicles/dirt/' + car
+        try:
+            if materials.stamp_changed(key, file) or not materials.load(folder + '/' + name):
+                materials.import_texture(file, folder, name, 'masks')
+                materials.stamp_done(key, file)
+            found[car] = materials.load(folder + '/' + name)
+        except Exception as e:
+            unreal.log_warning('vehicles: no mud on %s: %s' % (car, e))
+    return dict(sorted(found.items(), key=lambda pair: -len(pair[0])))
+
+
+def own_instance(material, bent, made, car='', dirt=None):
     """This module's copy of an imported instance. Copies are kept between runs, because meshes refer to them; their values are brought up to date."""
     path = material.get_path_name().split('.')[0]
-    if path in made:
-        return made[path]
+    # Two cars may share an imported instance, but not a picture of their mud.
+    known = path + ' ' + car
+    if known in made:
+        return made[known]
     if path.startswith(ROOT + '/'):
         own = material
         MEL.set_material_instance_parent(own, bent)
     else:
-        target = ROOT + '/Materials/Bent/' + material.get_name()
+        target = ROOT + '/Materials/Bent/' + material.get_name() + ('_' + car if car else '')
         own = materials.load(target)
         if own:
             MEL.set_material_instance_parent(own, bent)
@@ -375,9 +442,12 @@ def own_instance(material, bent, made):
             if not own:
                 raise RuntimeError('could not copy ' + path)
             MEL.set_material_instance_parent(own, bent)
+    if dirt:
+        MEL.set_material_instance_texture_parameter_value(own, 'PlaceDirt', dirt)
+        MEL.set_material_instance_scalar_parameter_value(own, 'PlaceDirtUse', 1.)
     MEL.update_material_instance(own)
     EAL.save_loaded_asset(own, False)
-    made[path] = own
+    made[known] = own
     return own
 
 
@@ -387,14 +457,19 @@ def bend_art():
         unreal.log_warning('vehicles: no car models imported yet; stand-ins are shown until assets-src/vehicles has been built and imported')
         return 0
     bent, made, done = {}, {}, 0
+    pictures = dirt_pictures()
     problems = []
     for path in EAL.list_assets(ART, recursive=True, include_folder=False):
         mesh = EAL.load_asset(path)
         if not isinstance(mesh, unreal.StaticMesh):
             continue
         # Wheels are too stiff to bend: they lose their tyre instead.
-        if '_wheel_' in mesh.get_name():
+        # Wrecks are bent as they are, and nobody sees a dent in the distance or in a bullet hole.
+        if any(word in mesh.get_name() for word in ('_wheel_', '_burnt', '_far1', '_far2', '_far3', 'bullet_holes')):
             continue
+        car = next((name for name in pictures if mesh.get_name().startswith('SM_' + name + '_') or mesh.get_name() == 'SM_' + name), '')
+        # Only the lighter car and its broken parts have the second UV set.
+        lit = car if car and mesh.get_name().startswith(('SM_%s_lite' % car, 'SM_%s_damage' % car)) else ''
         changed = False
         for slot, entry in enumerate(mesh.get_editor_property('static_materials')):
             material = entry.get_editor_property('material_interface')
@@ -409,7 +484,7 @@ def bend_art():
             try:
                 if parent.get_name() not in bent:
                     bent[parent.get_name()] = bent_master(parent)
-                mesh.set_material(slot, own_instance(material, bent[parent.get_name()], made))
+                mesh.set_material(slot, own_instance(material, bent[parent.get_name()], made, lit, pictures.get(lit)))
                 changed = True
             except Exception as e:
                 problems.append('%s slot %d: %s' % (mesh.get_name(), slot, e))

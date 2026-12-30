@@ -189,6 +189,11 @@ void UBCVehicleVisualsComponent::Build()
 	bNear = true;
 	bFarAsked = bDamageAsked = bBurntAsked = bBurnt = bBoiled = false;
 	DirtPlace = INDEX_NONE;
+	WreckLift = 0.f;
+	for (float& Height : FlatHeight)
+	{
+		Height = 0.f;
+	}
 
 	// The lighter car of the game, or the full one of the photographs when nobody has made a lighter one.
 	FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Model.ToString() + TEXT("_lite"));
@@ -494,9 +499,10 @@ void UBCVehicleVisualsComponent::PaintMesh(UStaticMeshComponent& Mesh, EBCPart P
 	const float Burn = State.Burn / 255.f;
 	// Paint blisters and turns to soot; what is left of it is rust.
 	const FLinearColor Colour = FMath::Lerp(FLinearColor(bFender ? Vehicle->GetLook().Fender : Vehicle->GetLook().Paint), FLinearColor(0.012f, 0.0105f, 0.0095f), FMath::Min(1.f, Burn * 1.15f));
-	// The burnt model is painted as it is: no more soot on top of it.
-	Mesh.SetCustomPrimitiveDataFloat(Slot::Dirt, FMath::Min(1.f, State.Dirt / 255.f + (bBurnt ? 0.f : Burn * 0.4f)));
-	Mesh.SetCustomPrimitiveDataFloat(Slot::Damage, bBurnt ? 0.f : FMath::Clamp((1.f - State.Health / 255.f) * 0.55f + Burn, 0.f, 1.f));
+	// The burnt model is painted as it is: no more soot on top of it. The far one is the sound car, and needs it.
+	const bool bPainted = bBurnt && !FarMeshes.Contains(&Mesh);
+	Mesh.SetCustomPrimitiveDataFloat(Slot::Dirt, FMath::Min(1.f, State.Dirt / 255.f + (bPainted ? 0.f : Burn * 0.4f)));
+	Mesh.SetCustomPrimitiveDataFloat(Slot::Damage, bPainted ? 0.f : FMath::Clamp((1.f - State.Health / 255.f) * 0.55f + Burn, 0.f, 1.f));
 	Mesh.SetCustomPrimitiveDataFloat(Slot::DirtPlace, static_cast<float>(FMath::Max(DirtPlace, 0)));
 	Mesh.SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Colour.R, Colour.G, Colour.B));
 	Mesh.SetCustomPrimitiveDataFloat(Slot::UsePaint, 1.f);
@@ -837,12 +843,6 @@ void UBCVehicleVisualsComponent::RefreshSteps()
 		const FString Stem = Piece.Name.EndsWith(TEXT("_glass")) ? Piece.Name.LeftChop(6) : Piece.Name;
 		const bool bPane = Piece.Name.StartsWith(TEXT("glass"));
 		int32 Step = Stem.StartsWith(TEXT("hood")) ? Hood : Piece.Step;
-		if (Stem != Piece.Name)
-		{
-			// The panes of a door follow the door.
-			const FPiece* Host = Pieces.FindByPredicate([&Stem](const FPiece& Item) { return Item.Name == Stem; });
-			Step = Host ? Host->Step : Step;
-		}
 		if (Piece.Pane != INDEX_NONE)
 		{
 			Step = FMath::Min(Shown.GlassState(Piece.Pane), 2);
@@ -871,6 +871,12 @@ void UBCVehicleVisualsComponent::RefreshSteps()
 		else if ((Piece.Part == EBCPart::BumperF || Piece.Part == EBCPart::BumperR) && Step == 1 && Deepest && Deepest->Y > 0)
 		{
 			Suffix = TEXT("d1r");
+		}
+		if (Stem != Piece.Name)
+		{
+			// The pane in a door or a lamp goes with what it sits in, and that comes first in the list.
+			const FPiece* Host = Pieces.FindByPredicate([&Stem](const FPiece& Item) { return Item.Name == Stem; });
+			Suffix = Host ? Host->Broken : FString();
 		}
 
 		const FBCModelPart* Found = FindBroken(Piece, Suffix);
@@ -1023,6 +1029,7 @@ void UBCVehicleVisualsComponent::ShowFar(int32 Level)
 		{
 			UStaticMeshComponent* Far = AddExtra(Mesh, GetVehicle()->GetVisualRoot(), FarRest[Index], EBCPart::Body);
 			FarMeshes.Add(Far);
+			PaintMesh(*Far, EBCPart::Body);
 		}
 		else if (FarMeshes[Index])
 		{
@@ -1047,7 +1054,7 @@ void UBCVehicleVisualsComponent::ApplyVisibility()
 		const bool bInside = Piece.Part == EBCPart::SteeringWheel || Piece.Part == EBCPart::Interior || Piece.Name == TEXT("engine");
 		const bool bSeen = bParts && (bNear || !bInside);
 		// A pane that is shot out leaves its splinters, when there are any.
-		const bool bSplinters = Piece.Pane != INDEX_NONE && Piece.Broken == TEXT("d2") && (Shown.Missing & BCVehicles::Bit(Piece.Part)) == 0;
+		const bool bSplinters = Piece.Pane != INDEX_NONE && Piece.Name.StartsWith(TEXT("glass")) && Piece.Broken == TEXT("d2") && (Shown.Missing & BCVehicles::Bit(Piece.Part)) == 0;
 		const USceneComponent* Parent = Piece.Mesh.IsValid() ? Piece.Mesh->GetAttachParent() : nullptr;
 		const FPiece* Host = bSplinters ? Pieces.FindByPredicate([Parent](const FPiece& Item) { return Item.Mesh.Get() == Parent; }) : nullptr;
 		const bool bShow = bSeen && (Piece.bShown || (bSplinters && (!Host || Host->bShown)));
@@ -1122,6 +1129,11 @@ void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 	const float Distance = Service ? Service->GetViewDistance(GetOwner()->GetActorLocation()) : 0.f;
 	UpdateDetail(Distance);
+	if (bBurnt && !Shown.Has(BCVehicleFlag::Wrecked))
+	{
+		// Somebody has repaired what nobody can repair: a test, or a new game with the same car.
+		Build();
+	}
 	if (BurntArt && !bBurnt && Shown.Has(BCVehicleFlag::Wrecked) && Shown.Burn == 255 && (BurntSeconds <= 0.f || BurntSeconds > 0.25f || Distance > 16000.f))
 	{
 		// The fireball hides the change. Whoever comes later finds the wreck as it is.

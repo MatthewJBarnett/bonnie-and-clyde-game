@@ -91,7 +91,7 @@ kind('Weather', dict(
     P='float3', DX='float3', DY='float3', ProjN='float3', UpN='float3', PixelN='float3', LocalZ='float',
     Masks1='Texture2D', Masks2='Texture2D', ShelterMap='Texture2D', Shelter='float4', WP='float3',
     Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
-    Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float',
+    Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float', SnowCover='float', Trodden='float',
 ), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
@@ -156,6 +156,19 @@ c = lerp(c, DustColor * (0.85 + 0.3 * mid.b), d * 0.88);
 r = lerp(r, 0.97, d);
 m *= 1 - d;
 
+// Above a third it is the soil of a black blizzard. It fills joints, sills and corners first and then lies on everything flat, until rain takes it (the rig lowers
+// WorldDust) or somebody sweeps: Dirt -1 of an object is freshly swept.
+float fallen = saturate((WorldDust - 0.33) * 1.5) * open * saturate(1 + Dirt);
+[branch] if (fallen > 0.004)
+{
+	float flat_ = saturate(smoothstep(0.35, 0.9, up + (big.g - 0.5) * 0.35) + hollow * 0.45);
+	float soil = flat_ * smoothstep(0, 0.4, fallen * 1.4 - ((1 - hollow) * 0.30 + mid.g * 0.40) * (1 - fallen * 0.6)) * (1 - 0.55 * Trodden * mid.b);
+	c = lerp(c, DustColor * (0.95 + 0.25 * (big.b - 0.5)), soil * 0.94);
+	r = lerp(r, 0.98, soil);
+	m *= 1 - soil;
+	d = max(d, soil);
+}
+
 // Water darkens what it soaks into and shines on what it cannot.
 float wet = saturate(max(Wetness * open * smoothstep(-0.55, 0.35, UpN.z + 0.25 * (mid.g - 0.5)), Soaked));
 float soak = wet * saturate(Porous + 0.5 * d) * saturate(r * 1.6 - 0.25) * (1 - m);
@@ -173,10 +186,27 @@ float3 n = normalize(float3(N.xy * (1 - 0.45 * d) * (1 - 0.35 * wet) * (1 - pool
 	n = normalize(float3(n.xy + F.Ripples(P.xy, Time, saturate(Rain)).xy * saturate(pool + 0.25 * wet), n.z));
 }
 
+// Snow: at first only in joints and ruts, then a sheet. Wheels and feet press it to grey slush.
+float white = 0;
+float snow = saturate(SnowCover) * open;
+[branch] if (snow > 0.004)
+{
+	float lies = smoothstep(0.5, 0.8, up + (big.g - 0.5) * 0.2);
+	white = lies * smoothstep(0, 0.35, snow * 1.35 - ((1 - hollow) * 0.35 + mid.g * 0.45) * (1 - snow * 0.6));
+	float trod = saturate(Trodden * (0.6 + 0.8 * mid.b)) * white;
+	white *= 1 - 0.8 * trod;
+	c = lerp(c, c * 0.45 + float3(0.10, 0.10, 0.10), trod * 0.8);
+	r = lerp(r, 0.38, trod * 0.8);
+	c = lerp(c, float3(0.80, 0.84, 0.90) * (0.94 + 0.08 * mid.r), white);
+	r = lerp(r, 0.72, white);
+	m *= 1 - white;
+	n = normalize(float3(n.xy * (1 - 0.8 * white) + (mid.gb - 0.5) * 0.10 * white, n.z));
+}
+
 OutF0 = lerp((0.08 * Spec).xxx, c, m);
 OutRough = clamp(r, 0.025, 1.0);
 OutN = n;
-OutAO = lerp(AO, 1.0, pool);
+OutAO = lerp(AO, 1.0, max(pool, 0.7 * white));
 return c * (1 - m);
 """)
 
@@ -611,7 +641,7 @@ OutTrans = c * TransTint * Translucency * lerp(0.5, 1.0, VC.b);
 return lerp(c, c * float3(1.06, 1.08, 1.04), step(Facing, 0));
 """)
 kind('Wind', dict(
-    VC='float4', WP='float3', Origin='float3', Time='float', Wind='float', Gust='float', Direction='float3', Bend='float', Flutter='float', InstanceRandom='float',
+    VC='float4', WP='float3', Origin='float3', Time='float', Wind='float', Gust='float', Direction='float3', Bend='float', Flutter='float', InstanceRandom='float', SnowCover='float',
 ), dict(), """
 // Gusts travel across the land, so neighbouring trees move one after another.
 float3 dir = normalize(Direction + float3(0.0001, 0, 0));
@@ -625,7 +655,10 @@ float3 o = dir * sway;
 o.xy += float2(-dir.y, dir.x) * sway * 0.35 * sin(Time * 1.31 + phase * 1.7);
 // A branch swings on an arc, it does not stretch.
 o.z -= dot(o.xy, o.xy) / max(2 * height, 200.0);
-float shake = VC.a * Flutter * (0.12 + push);
+// Snow presses down what is no higher than a man's chest: grass and weeds, not trees.
+float load_ = saturate(SnowCover) * VC.r * VC.r * saturate(1.6 - height / 100.0);
+o += float3(dir.xy * 0.35, -0.45) * height * load_;
+float shake = VC.a * Flutter * (0.12 + push) * (1 - 0.7 * load_);
 o += shake * float3(sin(Time * 9.1 + phase * 5 + WP.x * 0.11), sin(Time * 7.7 + phase * 3 + WP.y * 0.13), 0.7 * sin(Time * 11.3 + phase * 7 + WP.z * 0.09));
 return o;
 """)

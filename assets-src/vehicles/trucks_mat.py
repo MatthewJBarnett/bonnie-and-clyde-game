@@ -10,7 +10,7 @@ DIRT = [1.]   # per vehicle: 0 = just washed, 1 = working truck
 PAINT = [(.05, .06, .05)]
 
 def spec(name, **k): SPEC[name] = k; return name
-B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None, chip=0., fade=.0, hue=None)
+B = dict(col=(.5, .5, .5), rough=.6, metal=0., var=.12, vs=5., edge=None, ea=.6, dust=.5, hz=.9, bump=0., bs=60., rust=0., grain=None, kind=None, chip=0., fade=.0, hue=None, oil=0.)
 for n, k in {
  'paint': dict(kind='paint', rough=.24, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.35, rust=.02),
  'paint2': dict(kind='paint', col=(.35, .31, .22), rough=.27, var=.06, edge=(.17, .10, .065), ea=.8, dust=.62, chip=.8, fade=.3, rust=.02),
@@ -22,8 +22,8 @@ for n, k in {
  'straw': dict(col=(.44, .32, .125), rough=.9, var=.3, dust=.1, hue=.5),
  'gold': dict(col=(.62, .40, .10), rough=.35, metal=.7, var=.15, dust=.3, chip=.5),
  'oilpaint': dict(col=(.02, .019, .018), rough=.32, var=.3, dust=.5, hz=1.),
- 'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.2, bs=300),
- 'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.15, bs=200),
+ 'castal': dict(col=(.38, .375, .36), rough=.48, metal=.85, var=.25, dust=.35, bump=.07, bs=420, oil=.8),
+ 'finned': dict(col=(.05, .05, .05), rough=.6, metal=.3, var=.3, dust=.4, rust=.15, bump=.10, bs=260, oil=.5),
  'enamel': dict(col=(.0085, .0085, .009), rough=.20, var=.2, edge=(.14, .085, .055), ea=.7, dust=.60, hz=.75, chip=.8, fade=.12, rust=.02),
  'chassis': dict(col=(.02, .019, .018), rough=.72, var=.3, edge=(.12, .08, .05), dust=.85, hz=1.3, rust=.35, bump=.15),
  'iron': dict(col=(.045, .042, .04), rough=.62, metal=.35, var=.3, edge=(.22, .19, .17), dust=.45, rust=.3, bump=.25, bs=90),
@@ -123,6 +123,8 @@ def style(name):
     if k['chip']: # stone chips with a primer ring, denser low down; hairline scratches along the body
         dens = M_('ADD', M_('MULTIPLY', g.ramp(Z, 1.1, .4), .035), M_('MULTIPLY', M_('SUBTRACT', g.noise(2.4, 3), .5), .16)); n1 = M_('ADD', g.noise(62., 3), dens); pr = M_('MULTIPLY', g.ramp(n1, .735, .745), k['chip']); ru = M_('MULTIPLY', g.ramp(n1, .765, .775), k['chip']); c = g.mix(pr, c, (.13, .075, .05)); c = g.mix(ru, c, (.065, .026, .014)); r = g.fmix(pr, r, .8); wear = M_('MAXIMUM', wear, pr)
         sc = M_('MULTIPLY', g.ramp(g.noise(1., 2, stretch=(120., 2.2, 160.)), .755, .77), .55 * k['chip']); c = g.mix(sc, c, tuple(min(1, q * 1.5 + .06) for q in base)); r = g.fmix(sc, r, .55)
+    if k['oil']: # black oil weeping down the castings, dust stuck to it
+        ol = M_('MULTIPLY', g.ramp(M_('ADD', M_('MULTIPLY', g.noise(1., 5, stretch=(26., 26., 7.)), .6), M_('MULTIPLY', g.noise(60., 5), .4)), .46, .62), k['oil']); c = g.mix(ol, c, g.mix(g.noise(120., 3), (.012, .009, .006), (.055, .038, .024))); r = g.fmix(ol, r, .42); me = g.fmix(ol, me, .05)
     # dirt: film everywhere, dust low down and on ledges, washed streaks, mud spatter near the wheels
     dn = g.noise(3.1, 9); d2 = g.noise(16., 7); st = g.noise(1., 6, stretch=(34., 34., 1.5)); low = g.ramp(Z, k['hz'], .12); side = g.ramp(M_('ABSOLUTE', up), .6, .2)
     nf = M_('ADD', M_('MULTIPLY', dn, .45), M_('MULTIPLY', d2, .55)); nw = g.ramp(nf, .22, .80)

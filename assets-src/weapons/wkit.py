@@ -251,6 +251,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     g = G(name); c1 = lin(c1) if isinstance(c1, str) else c1; c2 = lin(c2) if isinstance(c2, str) else (c2 or c1)
     col = g.mix(g.step(g.noise(var, stretch, 6, .6, 3.1 + off), *contrast), c1, c2); H = g.noise(bump_scale, bump_stretch, 3, .5, 7.7); hs = [(H, bump)]
     if wood:
+        fig = g.step(g.noise(var * 9, stretch, 5, .65, 17 + off, .6), .35, .7); col = g.mix(g.math('MULTIPLY', fig, .38 * wood), col, tuple(x * .5 for x in c1)); hs.append((g.math('SUBTRACT', 1, fig), .012 * wood))
         ring = g.step(g.noise(var * 3.2, stretch, 3, .5, 9 + off, 1.2), .4, .62); col = g.mix(g.math('MULTIPLY', ring, .55 * wood), col, tuple(x * .35 for x in c1))
         pore = g.step(g.noise(var * 28, tuple(a if a > .5 else a * .35 for a in stretch), 2, .5, 1.3), .57, .7); col = g.mix(g.math('MULTIPLY', pore, .5 * wood), col, tuple(x * .22 for x in c1)); hs.append((g.math('SUBTRACT', 1, pore), .045 * wood))
     if image:
@@ -305,8 +306,8 @@ def bright(**k): return mat('bright', (.42, .41, .39), (.3, .29, .275), rough=.3
 def nickel(**k): return mat('nickel', (.62, .6, .56), (.48, .46, .42), rough=.18, metal=1., scratch=.4, dust=.05, dirt=.75, **k)
 def iron(**k): return mat('iron', (.06, .055, .05), (.12, .1, .085), rough=.6, metal=1., wear='#8d8579', wear_amt=.5, spots='#6b3d20', spot_amt=.7, scratch=.4, dust=.15, bump=.25, **k)
 def brass(**k): return mat('brass', (.52, .33, .1), (.36, .21, .07), rough=.28, metal=1., scratch=.35, dust=.05, dirt=.8, wear='#e0bd72', wear_amt=.35, **k)
-def walnut(along=(1, .07, 1), **k): k.setdefault('bump', .05); return mat('walnut', '#5e3820', '#80502d', rough=.4, var=70, stretch=along, wood=.9, wear='#a27748', wear_amt=.33, wear_metal=0., wear_rough=.5, scratch=.35, dust=.08, edge=2.2, **k)
-def checkwood(**k): return mat('checkwood', '#4e2d19', '#6c4223', rough=.48, var=70, stretch=(1, .2, .07), wood=.5, wear='#8d6238', wear_amt=.3, wear_metal=0., wear_rough=.5, dust=.06, scratch=.3, bump=.04, smudge=.1, ao=.0025, dirt=.8, **k)
+def walnut(along=(1, .07, 1), **k): k.setdefault('bump', .05); return mat('walnut', '#462917', '#69422a', rough=.4, contrast=(.3, .7), smudge=.12, var=70, stretch=along, wood=.9, wear='#a27748', wear_amt=.33, wear_metal=0., wear_rough=.5, scratch=.35, dust=.08, edge=2.2, **k)
+def checkwood(**k): return mat('checkwood', '#3f2415', '#623c25', rough=.42, contrast=(.3, .7), var=95, stretch=(1, .5, .07), wood=1., wear='#8d6238', wear_amt=.3, wear_metal=0., wear_rough=.5, dust=.06, scratch=.3, bump=.04, smudge=.1, ao=.0025, dirt=.8, **k)
 def black(**k): return mat('black', (.012, .012, .012), (.02, .019, .018), rough=.35, dust=.12, scratch=.3, wear='#4a4640', wear_metal=0., wear_amt=.3, **k)
 def dark(**k): return mat('dark', (.004, .004, .004), rough=.9, dust=0, rvar=0, **k)
 def leather(**k): return mat('leather', '#4d2c17', '#6d4224', rough=.55, var=60, bump=.5, bump_scale=700, wear='#94683d', wear_metal=0., wear_rough=.7, wear_amt=.4, scratch=.3, edge=1.5, **k)

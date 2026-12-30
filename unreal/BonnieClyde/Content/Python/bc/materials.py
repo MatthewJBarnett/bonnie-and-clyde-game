@@ -33,7 +33,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
             ('Hay', .7, .05, .15), ('Foliage', .5, .05, .5), ('Paper', .5, .05, .7), ('Water', .1, 0., 1.), ('Flesh', .7, .05, 1.), ('Mud', .4, 0., 1.7),
             ('Gravel', .65, .05, 1.8), ('Leather', .65, .15, .9)]
 
-WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1.)
+WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
 ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
@@ -384,7 +384,7 @@ def space(g, object_space=False, skinned=False):
     return dict(P=p, DX=g.one('DDX', p), DY=g.one('DDY', p), ProjN=n, UpN=normal, LocalZ=height, WP=world)
 
 
-def weather(g, s, base, rough, metal, ao, normal, spec=None, **defaults):
+def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, **defaults):
     """Age and weather on top of a finished surface. defaults: Macro Grime Streaks Dust Splash Porous Puddle."""
     d = dict(dict(Macro=.5, Grime=.35, Streaks=.25, Dust=.1, Splash=0., Porous=.7, Puddle=0.), **defaults)
     pixel = g.one('Transform', normal, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
@@ -394,7 +394,8 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, **defaults):
                   GrimeColor=g.vector('GrimeColor', (.055, .043, .032), 'Age'), DustColor=g.world('DustColor'),
                   **{k: g.scalar(k, v, 'Age') for k, v in d.items()},
                   Sheltered=g.data('Sheltered'), Dirt=g.data('Dirt'), Soaked=g.data('Soaked'),
-                  Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'))
+                  Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'), SnowCover=g.world('SnowCover'),
+                  Trodden=trodden if trodden is not None else g.scalar('Trodden', 0., 'Age'))
 
 
 def box_space(g):
@@ -522,13 +523,15 @@ def layered(name, kind, weights, defaults, puddle):
     mask = lambda ch: g.one('ComponentMask', orm, r=ch == 'r', g=ch == 'g', b=ch == 'b', a=False)
     ao, rough, metal = mask('r'), mask('g'), mask('b')
     color_, bent = c, (c, 'OutN')
+    # Layer B of a road is where the wheels run (its amount is above .5 on roads only): there snow and soil are driven off.
+    trodden = g.one('Saturate', g.math('Multiply', g.math('Subtract', pins['Weight1In'], .5), 3.)) if name == 'Layered' else None
     if name == 'Layered':
         # Boxes of the building scripts have mathematically sharp edges, which is what makes them look like boxes.
         e = g.code('BoxEdge', N=bent, VN=s['ProjN'], P=s['P'], DX=s['DX'], DY=s['DY'], Radius=g.scalar('EdgeRadius', .7, 'Box'), Wear=g.scalar('EdgeWear', .6, 'Box'), Masks1=pins['Masks1'], Color=c, Rough=rough, **box_space(g))
         color_, bent, rough = g.switch('BoxEdges', e, c), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
     # The weather code works in tangent space. A normal in world space goes there and comes back.
     to_tangent = g.one('Transform', bent, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
-    w = weather(g, s, color_, rough, metal, ao, to_tangent, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
+    w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
     back = g.one('Transform', (w, 'OutN'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=back)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'SPLINE_MESH'))
@@ -764,7 +767,7 @@ def foliage(name='Foliage', masked=False):
     w = weather(g, s, k, (orm, 'G'), g.constant(0.), (k, 'OutAO'), n, spec=g.scalar('Specular', .4), Grime=0., Streaks=0., Dust=.02, Porous=.2, Macro=.35)
     leaf = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_TWO_SIDED_WRAP), DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SSSMFP=(k, 'OutTrans'))
     wind = g.code('Wind', VC=vc, WP=g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)), Origin=g.one('TruncateLWC', g.node('ObjectPositionWS')), Time=g.node('Time'),
-                  Wind=g.world('Wind'), Gust=g.world('WindGust'), Direction=g.world('WindDirection'), Bend=g.scalar('Bend', 45., 'Wind'), Flutter=g.scalar('Flutter', 1.2, 'Wind'), InstanceRandom=random)
+                  Wind=g.world('Wind'), Gust=g.world('WindGust'), Direction=g.world('WindDirection'), Bend=g.scalar('Bend', 45., 'Wind'), Flutter=g.scalar('Flutter', 1.2, 'Wind'), InstanceRandom=random, SnowCover=g.world('SnowCover'))
     g.finish(leaf, ao=(w, 'OutAO'), mask=(bc, 'A') if masked else None, offset=wind)
 
 
@@ -780,7 +783,7 @@ def bark():
     ao = g.math('Multiply', (orm, 'R'), g.math('Add', .35, g.math('Multiply', g.one('ComponentMask', vc, r=False, g=False, b=True, a=False), .65)))
     w = weather(g, s, g.math('Multiply', bc, g.vector('Tint')), (orm, 'G'), g.constant(0.), ao, n, Grime=.15, Streaks=.1, Dust=.03, Porous=1., Macro=.5)
     wind = g.code('Wind', VC=vc, WP=g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)), Origin=g.one('TruncateLWC', g.node('ObjectPositionWS')), Time=g.node('Time'),
-                  Wind=g.world('Wind'), Gust=g.world('WindGust'), Direction=g.world('WindDirection'), Bend=g.scalar('Bend', 45., 'Wind'), Flutter=g.scalar('Flutter', 0., 'Wind'), InstanceRandom=g.node('PerInstanceRandom'))
+                  Wind=g.world('Wind'), Gust=g.world('WindGust'), Direction=g.world('WindDirection'), Bend=g.scalar('Bend', 45., 'Wind'), Flutter=g.scalar('Flutter', 0., 'Wind'), InstanceRandom=g.node('PerInstanceRandom'), SnowCover=g.world('SnowCover'))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'))
     g.finish(slab, ao=(w, 'OutAO'), offset=wind)
 

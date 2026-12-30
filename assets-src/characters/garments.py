@@ -42,7 +42,7 @@ def _iron(B, G, z0, n=26, amount=.9):
     for _ in range(2): q = np.maximum(q, L @ q)
     t, a, r, La = arm(B, P); m = ss(z0 - .09, z0 + .07, P[:, 2]) * ss(B.neck[2] + .02, B.neck[2] - .05, P[:, 2]) * (1 - ss(-.02, .10, t) * (np.abs(P[:, 0]) > .17 * B.k)) * (1 - b); S = P.copy()
     for _ in range(n): S = S + (L @ S - S) * (.6 * m)[:, None]
-    f, u, c, d = B.tree.near(S, .16); ok = f >= 0; nn = np.zeros_like(P); nn[ok] = nrm((B.N[B.tree.T[f[ok]]] * u[ok][..., None]).sum(1)); sd = ((S - c) * nn).sum(1); S = S + nn * np.where(ok, np.maximum(.010 - sd, 0), 0)[:, None]; G.P = mix(P, S, (amount * ss(0, .3, m))[:, None])
+    f, u, c, d = B.tree.near(S, .16); ok = f >= 0; nn = np.zeros_like(P); nn[ok] = nrm((B.N[B.tree.T[f[ok]]] * u[ok][..., None]).sum(1)); sd = ((S - c) * nn).sum(1); S = S + nn * np.where(ok, np.maximum(.012 - sd, 0), 0)[:, None]; G.P = mix(P, S, (amount * ss(0, .9, m))[:, None])
 def _hang(B, G, z1, pressed):
     """trouser legs hang straight from the seat and break once over the shoe; pressed ones carry a crease front and back"""
     k = B.k; L = lap(G.F, len(G.P)); zz = G.P[:, 2]; S = G.P.copy(); m = ss(.05 * k, .10 * k, zz) * ss(B.crotch - .02 * k, B.crotch - .12 * k, zz) * (.6 if not pressed else 1) ; up = ss(z1 - .05, z1 - .12, zz) if pressed else 0 * zz
@@ -223,7 +223,7 @@ def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=Non
     G.cutP = G.P.copy(); G.gap = .010; settle(B, G, w, slack(B, 1.012, 1.004), gap=.011 if not vest else .007, steps=90, K=(.95, .5, .28 if kind != 'cardigan' else .12))
     if sex == 'female': _bodice(B, G, B.waist - .03, .016)
     if kind in ('suit', 'double', 'coat', 'tails', 'uniform', 'lab'): _tailor(B, G, dict(lab=.5, uniform=.8).get(kind, 1.) * (.75 if sex == 'female' else 1))
-    _iron(B, G, B.waist - .04 * k)
+    _iron(B, G, B.hip - .02 * k)
     _lie(B, G, lambda P: (np.abs(P[:, 0]) < .17 * k) & (P[:, 2] > (min(stance, B.neck[2] - .14 * k) + .012)) & ~is_cuff(B)(P), .0125 if not vest else .009)
     grain(B, G, 'top'); ps = []; bs = lambda xs, zs, r=.0095, kd=2, o=.0042: [button(*[q[0] for q in on(G, face_on(G, [x], [zz], 0), o)], r, kd) for x in xs for zz in zs]
     if kind in ('suit', 'double', 'coat', 'tails', 'lab'): ps += lapels(G, B, stance, vee, .080 if kind != 'coat' else .095, 0, peak=kind in ('double', 'tails')); ps += collar(G, B, lie=.9, snug=.0155, stand=.016, fall=.046, point=.040, gap=.52, spread=.045, thick=.0025, out=.004)

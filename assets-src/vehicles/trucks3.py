@@ -139,7 +139,7 @@ def moto(police=False):
         rod([H + a * .03 + V((-.045, sgn * .03, 0)), H + a * .03 + V((-.085, sgn * .055, -.01)), (-.105, -.055 + sgn * .10 + .05, .34), (-.108, .10 if sgn < 0 else .16, .20), (-.110, .28, .165)], .0165, 'pipe', 14, sm=4)
         bolts([H + a * .064 + V((math.cos(t) * .034, 0, 0)) + V((0, math.cos(tilt), -math.sin(tilt))) * math.sin(t) * .034 for t in (0.8, 2.4, 3.9, 5.5)], a, 'steel', .0055, 0)
     e1 = len(PARTS); rod([(-.128, .30, .172), (-.120, .5, .172), (-.114, .60, .175)], .0195, 'pipe', 14); lathe([(0, 0), (.03, .002), (.040, .02), (.040, .36), (.03, .39), (.017, .40), (.017, .50), (.013, .50), (.013, .40)], (-.114, .58, .175), (0, 1, .03), 20, 'pipe'); e2 = len(PARTS); EMPTY['exhaust'] = V((-.114, 1.09, .19))
-    cyl((-.035, -.055, .455), 'x', .020, .07, 'castal', 14); cyl((-.075, -.055, .45), 'z', .019, .075, 'castal', 14); cyl((-.075, -.055, .405), 'z', .025, .035, 'brass', 16); lathe([(.018, 0), (.022, .01), (.040, .02), (.042, .035), (0, .04)], (-.090, -.055, .455), '-x', 22, 'nickel')
+    cyl((-.035, -.055, .455), 'x', .020, .07, 'castal', 14); cyl((-.075, -.055, .45), 'z', .019, .075, 'castal', 14); cyl((-.075, -.055, .405), 'z', .025, .035, 'brass', 16); lathe([(.018, 0), (.022, .01), (.040, .014), (.043, .018), (.043, .034), (.040, .038), (.030, .038), (.028, .035), (.012, .035), (.010, .038), (.006, .043), (0, .044)], (-.090, -.055, .455), '-x', 30, 'nickel', cap=.0015); [box(-.1065, -.055 + math.cos(a) * .0432, .455 + math.sin(a) * .0432, .010, .004, .012, 'dark', 0, rot=(a, 0, 0)) for a in [2 * pi * i / 14 for i in range(14)]]
     # the motor fills the frame, as the big twins did
     m = M.Translation(cr + V((0, .012, .030))) @ M.Scale(1.22, 4) @ M.Translation(-cr)
     [q.xf(m) for q in PARTS[e0:e1] + PARTS[e2:]]
@@ -163,7 +163,7 @@ def moto(police=False):
     def tx(y, z): hw, zm, hh = tk(y); q = min(.98, (abs(z - zm) / hh) ** (1 / .75)); return .0048 + hw * math.sqrt(1 - q * q) ** .62
     for s in (1, -1):
         def dec(u, v): y = yy(u, -.29, .02, s); z = lerp(.752, .848, v) - (y + .135) * .17; return (s * tx(y, z), y, z)
-        patch(dec, 'decal:tank', 16, 10, (0, -.12, .79))
+        patch(dec, 'decal:tank', 16, 10, (0, -.12, .79)); q = [(-.13 + .225 * math.copysign(abs(math.cos(t)) ** .7, math.cos(t)), .062 * math.copysign(abs(math.sin(t)) ** .8, math.sin(t))) for t in [2 * pi * i / 72 for i in range(72)]]; rod([(s * (tx(y, .795 + z - (y + .135) * .17) + .0004), y, .795 + z - (y + .135) * .17) for y, z in q], .0011, 'gold', 5, closed=True)
     rows = []
     for i in range(33):
         t = i / 32; y = lerp(.035, .445, t); hw = .034 + (.168 - .034) * min(1, max(0, (t - .16) / .5)) ** 1.3; hw *= math.sqrt(max(.0, 1 - max(0, (t - .72) / .285) ** 2)); hw = max(hw, .012); zc = .775 - .030 * math.sin(pi * min(1, t / .75)) + .035 * max(0, t - .7) / .3; rows.append([(hw * k, y, zc + .012 * (1 - abs(k) ** 2.5) - .030 * abs(k) ** 4 + .010 * abs(k) * (t > .4)) for k in [j / 12 - 1 for j in range(25)]])
@@ -172,9 +172,8 @@ def moto(police=False):
     rod([(0, .05, .735), (0, .13, .73), (0, .30, .725)], .011, 'enamel', 9); EMPTY['seat_0'] = V((0, .28, .79))
     for s in (1, -1): box(s * .225, -.13, .225, .10, .27, .010, 'enamel', .004); box(s * .225, -.13, .233, .092, .26, .008, 'mat', .003); rod([(s * .09, -.20, .19), (s * .25, -.20, .216)], .010, 'enamel', 8); rod([(s * .09, -.05, .17), (s * .25, -.05, .216)], .010, 'enamel', 8)
     rod([(-.20, -.10, .24), (-.21, -.20, .29), (-.215, -.25, .31)], .007, 'nickel', 8); box(-.215, -.255, .315, .05, .03, .010, 'rubber', .004); rod([(.115, .05, .17), (.16, .16, .05), (.17, .20, .035)], .009, 'iron', 8); rod([(.10, .10, .60), (.115, .02, .80), (.12, .01, .90)], .007, 'nickel', 8); lathe([(0, 0), (.014, .004), (.017, .016), (.010, .030), (0, .032)], (.12, .01, .895), 'z', 14, 'rubber')
-    lathe([(0, -.05), (.045, -.05), (.05, -.045), (.05, .045), (.045, .05), (0, .05)], (0, -.375, .42), 'x', 22, 'enamel') ; taillamp(0, ry + r + .075, .60, .034, both=False); plate(0, ry + r + .075, .475); box(0, ry + r + .055, .53, .03, .025, .16, 'enamel', .005); PIV['tail_l'] = V((0, ry + r + .075, .60))
-    for p in PARTS:
-        if p.node == 'plate': p.xf(M.Translation((0, ry + r + .075, .475)) @ M.Scale(.62, 4) @ M.Translation((0, -(ry + r + .075), -.475)))
+    lathe([(0, -.05), (.045, -.05), (.05, -.045), (.05, .045), (.045, .05), (0, .05)], (0, -.375, .42), 'x', 22, 'enamel') ; taillamp(0, ry + r + .075, .60, .034, both=False); n0 = len(PARTS); plate(0, ry + r + .075, .475); pl = PARTS[n0:]; box(0, ry + r + .055, .53, .03, .025, .16, 'enamel', .005); PIV['tail_l'] = V((0, ry + r + .075, .60))
+    for p in pl: p.xf(M.Translation((0, ry + r + .075, .475)) @ M.Scale(.62, 4) @ M.Translation((0, -(ry + r + .075), -.475)))
     # leather saddlebags
     for s in (1, -1):
         def bag():

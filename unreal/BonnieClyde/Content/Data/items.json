@@ -5800,6 +5800,27 @@
   "desc": "Three stones and a can. The cheapest room in the country, and it has the best ceiling."
  },
  {
+  "id": "prop_telephone_pole",
+  "name": "Telephone pole",
+  "kind": "prop",
+  "price": 0,
+  "sell": 0,
+  "weight": 320,
+  "stack": 0,
+  "effect": {
+   "use": "climb",
+   "cover": 0.3,
+   "hp": 400
+  },
+  "tags": [
+   "street"
+  ],
+  "legal": "open",
+  "icon": "i_loot",
+  "shape": "crate",
+  "desc": "Pine, tar and two wires. Everything the sheriff is about to know comes down it."
+ },
+ {
   "id": "soap_gun",
   "name": "Soap pistol",
   "kind": "quest",
@@ -8471,6 +8492,1003 @@
    {
     "mission": "st_33_sailes_road",
     "key": "magazine"
+   }
+  ]
+ },
+ {
+  "id": "switch_lens",
+  "name": "Painted switch lamp lens",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.3,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "cup",
+  "desc": "Red on the inside, green where it is chipped. Somebody did it at a bench, with a steady hand.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_limited",
+    "key": "lens"
+   }
+  ]
+ },
+ {
+  "id": "gaunt_shirt",
+  "name": "Scorched shirt",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.3,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "cloth",
+  "desc": "Handmade, one shoulder cut low, one cuff burned. It was buried to stop some gravel from rattling.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_ninth",
+    "key": "shirt"
+   }
+  ]
+ },
+ {
+  "id": "vim_letters",
+  "name": "Letters from satisfied customers",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "envelope",
+  "desc": "Twenty years younger, they all say. They were all dead when they said it.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_vim",
+    "key": "letter_a"
+   },
+   {
+    "mission": "sm_mystery_vim",
+    "key": "letter_b"
+   },
+   {
+    "mission": "sm_mystery_vim",
+    "key": "letter_c"
+   }
+  ]
+ },
+ {
+  "id": "crull_satchel",
+  "name": "Jasper Crull's satchel",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 2.4,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "case",
+  "desc": "Nine hundred dollars in gold and half a receipt. He was on his way to say sorry.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_pond",
+    "key": "satchel"
+   }
+  ]
+ },
+ {
+  "id": "crown_key_two",
+  "name": "Key to cabin two",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "trinket",
+  "desc": "Red Crown Tourist Court. Six years overdue, and Mrs. Crabtree did send a bill.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_pond",
+    "key": "key_two"
+   }
+  ]
+ },
+ {
+  "id": "crull_jug",
+  "name": "Empty stone jug",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.8,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "jar",
+  "desc": "He had one for the road. The road was under water.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_pond",
+    "key": "jug"
+   }
+  ]
+ },
+ {
+  "id": "ghost_footprint",
+  "name": "Tracing of a bare foot",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "Broad, and turned out like a duck's. Ghosts are generally drawn thinner.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_ghost",
+    "key": "print"
+   }
+  ]
+ },
+ {
+  "id": "ghost_button",
+  "name": "Waistcoat button",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "trinket",
+  "desc": "Rubbed to a mirror by a man who has one good suit and a good many worries.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_ghost",
+    "key": "button"
+   }
+  ]
+ },
+ {
+  "id": "prudence_pencils",
+  "name": "Three sharp pencils",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.03,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "bunch",
+  "desc": "Sharpened like needles. Whoever dropped them was copying something down in the dark.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_ghost",
+    "key": "matches"
+   }
+  ]
+ },
+ {
+  "id": "crane_second_book",
+  "name": "Silas Crane's second book",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.2,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "book",
+  "desc": "What he paid, next to what he said he paid. It smells of flour.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_ghost",
+    "key": "second_book"
+   }
+  ]
+ },
+ {
+  "id": "lamp_tag_88",
+  "name": "Lamp tag, number 88",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "coin",
+  "desc": "Brass. You hand it in when you come up. This one was never handed in.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_cave",
+    "key": "tag"
+   }
+  ]
+ },
+ {
+  "id": "timberman_rope",
+  "name": "Length of new rope",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.4,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "coil",
+  "desc": "Tied by a timberman, last month. The man it lowered had been dead for thirteen years.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_cave",
+    "key": "knot"
+   }
+  ]
+ },
+ {
+  "id": "elm_clipping",
+  "name": "Clipping from the lost and found",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "\"Near Elm and Akard.\" One word wrong, and a man walked to the wrong corner.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_glove",
+    "key": "clip_a"
+   }
+  ]
+ },
+ {
+  "id": "gadsby_handbill",
+  "name": "Colonel Gadsby's handbill",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "A labor agency. It pays by the head, and does not ask whose.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_glove",
+    "key": "clip_b"
+   }
+  ]
+ },
+ {
+  "id": "moses_draft",
+  "name": "Moses Tate's draft",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "\"Near Main and Akard,\" in a barber's careful hand. He wrote it right.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_glove",
+    "key": "draft"
+   }
+  ]
+ },
+ {
+  "id": "moses_list",
+  "name": "Thirty-two names",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "In three different hands. None of them is crossed out.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_glove",
+    "key": "glove_list"
+   }
+  ]
+ },
+ {
+  "id": "calico_assay",
+  "name": "Assay book, May 1884",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.1,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "book",
+  "desc": "\"North well. Arsenic.\" Then, in the same ink, why nobody was to be told.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_calico",
+    "key": "assay"
+   }
+  ]
+ },
+ {
+  "id": "calico_plate",
+  "name": "Supper from 1884",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.4,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "plate",
+  "desc": "Beans, or they were. The cup beside it had been turned upside down by somebody in a hurry.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_calico",
+    "key": "plate"
+   }
+  ]
+ },
+ {
+  "id": "calico_bell_rope",
+  "name": "Cut bell rope",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.9,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "coil",
+  "desc": "Sawn through from above. The other end is still being held.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_calico",
+    "key": "bell_rope"
+   }
+  ]
+ },
+ {
+  "id": "loomis_hat",
+  "name": "Mr. Loomis's hat",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "hat",
+  "desc": "There is a list in the lining. A gentleman does not go out in the rain without his hat.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_short",
+    "key": "hat"
+   }
+  ]
+ },
+ {
+  "id": "loomis_photographs",
+  "name": "Eleven photographs",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "envelope",
+  "desc": "A price is penciled on the back of each. One of them says \"everything he has\".",
+  "pickups": [
+   {
+    "mission": "sm_mystery_short",
+    "key": "plates_s"
+   }
+  ]
+ },
+ {
+  "id": "loomis_cufflink",
+  "name": "Single cufflink, L",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "trinket",
+  "desc": "Found in the roof gravel. The other one is still on duty.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_short",
+    "key": "gravel"
+   }
+  ]
+ },
+ {
+  "id": "cypress_hook",
+  "name": "Sharpened spoon handle",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.04,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "tool",
+  "desc": "Ground to a hook, and left up high, where the next man could reach it.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_tree",
+    "key": "spoon"
+   }
+  ]
+ },
+ {
+  "id": "mallory_collar",
+  "name": "Dog collar",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "coil",
+  "desc": "Brass plate, \"Mallory\". The dog was buried with stones on, by the man it was chasing.",
+  "pickups": [
+   {
+    "mission": "sm_mystery_tree",
+    "key": "collar"
+   }
+  ]
+ },
+ {
+  "id": "wax_masters",
+  "name": "Six wax masters",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 5,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "box",
+  "desc": "Ruthanne Poole, before the shellac and before the lie. Keep her out of the sun.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_five_dollars",
+    "key": "wax_box"
+   }
+  ]
+ },
+ {
+  "id": "wdt_microphone",
+  "name": "WDT microphone",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 2.2,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "radio",
+  "desc": "Heavy as a skillet. Half the country is on the far side of it.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_other_side",
+    "key": "mic"
+   }
+  ]
+ },
+ {
+  "id": "wdt_amplifier",
+  "name": "Remote amplifier",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 11,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "radio",
+  "desc": "Property of Station WDT. It hums before anybody else does.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_other_side",
+    "key": "amp"
+   }
+  ]
+ },
+ {
+  "id": "telephone_wire_drum",
+  "name": "Drum of telephone wire",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 14,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "coil",
+  "desc": "Half a mile of it. Enough to reach from Pearl's field to New York, if you are rude to a pole.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_other_side",
+    "key": "wire"
+   }
+  ]
+ },
+ {
+  "id": "orr_empty_reel",
+  "name": "Empty film magazine",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.3,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "can",
+  "desc": "No film in it, and there never was. Everything else about the picture is real.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_picture",
+    "key": "reel"
+   }
+  ]
+ },
+ {
+  "id": "orr_mail_sacks",
+  "name": "Twelve mail sacks",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 3,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "sack",
+  "desc": "Folded, and brought along by a film company with no mail.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_picture",
+    "key": "bags"
+   }
+  ]
+ },
+ {
+  "id": "oil_and_bullets",
+  "name": "\"Oil and Bullets\", a script",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "One page. They go in, they come out, they drive east.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_picture",
+    "key": "script"
+   }
+  ]
+ },
+ {
+  "id": "dove_playbill",
+  "name": "Dove Players playbill",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.02,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "\"Her Honor at Stake\". Fourteen artistes, and a pasted strip that says CLOSED.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_understudies",
+    "key": "playbill"
+   }
+  ]
+ },
+ {
+  "id": "bascombe_dress",
+  "name": "The other dress",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.8,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "cloth",
+  "desc": "For coming back in from the lobby. Pressed, hung up, and not needed.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_box",
+    "key": "dress"
+   }
+  ]
+ },
+ {
+  "id": "bascombe_notebook",
+  "name": "Lottie Bascombe's notebook",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.4,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "book",
+  "desc": "Every trick in the act, drawn and dated. He is in the drawings too. He is waving.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_box",
+    "key": "notebook"
+   }
+  ]
+ },
+ {
+  "id": "bascombe_stub",
+  "name": "Ticket stub, row F",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.01,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "For Tuesday. She had vanished on the Saturday.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_box",
+    "key": "stub"
+   }
+  ]
+ },
+ {
+  "id": "loaded_glove",
+  "name": "Loaded boxing glove",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.1,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "cloth",
+  "desc": "Left hand, with a strip of lead sewn in. The champion has not been told.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_river",
+    "key": "glove"
+   }
+  ]
+ },
+ {
+  "id": "doped_bucket",
+  "name": "Bucket from Reese's corner",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 7,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "can",
+  "desc": "Water, and something to sleep on. Nobody has drunk from it yet.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_river",
+    "key": "bucket"
+   }
+  ]
+ },
+ {
+  "id": "pym_road_map",
+  "name": "Miss Pym's road map",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.08,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "paper",
+  "desc": "Coffee rings on every place you ever stopped. She always had the pie.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hour",
+    "key": "map_e"
+   }
+  ]
+ },
+ {
+  "id": "bunce_coconuts",
+  "name": "Pair of coconut shells",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.5,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "cup",
+  "desc": "A horse, if you do it right. There is a letter from his mother tucked in the left one.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hour",
+    "key": "phone_b"
+   }
+  ]
+ },
+ {
+  "id": "mackey_slips",
+  "name": "Mr. Mackey's racing slips",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.03,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "bunch",
+  "desc": "He is a loser, which is not the same as an informer.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hour",
+    "key": "bets_m"
+   }
+  ]
+ },
+ {
+  "id": "delk_first_plate",
+  "name": "First plate of the Delk room",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.3,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "frame",
+  "desc": "A body, a lamp and a bare floor. Look at the bottom left. That is a man's life.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hat",
+    "key": "neg"
+   }
+  ]
+ },
+ {
+  "id": "kettering_hatbox",
+  "name": "Ansel Kettering's hatbox",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 1.2,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "box",
+  "desc": "A gray hat, a doll and one lady's shoe. Something for the eye to land on.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hat",
+    "key": "hatbox"
+   }
+  ]
+ },
+ {
+  "id": "kettering_radio",
+  "name": "Short-wave set",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 6,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "radio",
+  "desc": "Tuned to the police. That is how he is always first. The rest he arranged.",
+  "pickups": [
+   {
+    "mission": "sm_showbiz_hat",
+    "key": "scanner"
    }
   ]
  },

@@ -93,6 +93,8 @@ private:
 	void WatchLine(FBCCrewPlace& Place, double Now);
 	void Restore(FBCCrewPlace& Place, double Now);
 	void BringVehicles();
+	/** Test maps have no traffic: something to drive, with the keys in it. */
+	void ParkTestCars();
 	void PublishCrew();
 	void SendTickets();
 	void MarkAway(FBCCrewPlace& Place);

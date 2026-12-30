@@ -780,6 +780,20 @@ float ABCMinigameSession::GetPing(int32 Seat) const
 	return Player ? FMath::Clamp(Player->GetPingInMilliseconds() * 0.001f, 0.f, 0.5f) : 0.f;
 }
 
+void ABCMinigameSession::Forfeit(int32 Seat)
+{
+	if (Shared.BuyIn <= 0)
+	{
+		return;
+	}
+	const int32 Heir = Shared.Seats.IndexOfByPredicate([this, Seat](const FBCMinigameSeat& Other) { return !Other.bEmpty && &Other != &Shared.Seats[Seat]; });
+	if (Heir != INDEX_NONE)
+	{
+		Shared.Seats[Heir].Stack += Shared.Seats[Seat].Stack;
+	}
+	Shared.Seats[Seat].Stack = 0;
+}
+
 void ABCMinigameSession::TakeAll(int32 Winner)
 {
 	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)

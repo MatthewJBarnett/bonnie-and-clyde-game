@@ -4,6 +4,7 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCPlayStyle.h"
+#include "BCStandInBody.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -12,6 +13,7 @@
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GroomAsset.h"
+#include "Misc/PackageName.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "PhysicsEngine/PhysicsAsset.h"
@@ -119,6 +121,12 @@ void UBCAppearanceComponent::LoadBody(FName Id, bool bFallback)
 	}
 	const FSoftObjectPath Path = Styles->GetBody(Id).ToSoftObjectPath();
 	const int32 Request = Current;
+	if (!Path.ResolveObject() && !FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+	{
+		Body = nullptr;
+		OnBodyAsset(Request, bFallback);
+		return;
+	}
 	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Path, FStreamableDelegate::CreateWeakLambda(this, [this, Request, bFallback, Path]()
 	{
 		if (Request == Current)
@@ -139,6 +147,32 @@ void UBCAppearanceComponent::OnBodyAsset(int32 Request, bool bFallback)
 	{
 		UE_LOG(LogBC, Warning, TEXT("No body for %s yet. Run Content/Python/build_all.py; using the default body."), *CastId.ToString());
 		LoadBody(FallbackBody, true);
+	}
+	else
+	{
+		ShowStandIn();
+	}
+}
+
+void UBCAppearanceComponent::ShowStandIn()
+{
+	ABCCharacter* Person = GetPerson();
+	if (StandIn || !Person)
+	{
+		return;
+	}
+	int32 Number = INDEX_NONE;
+	if (const UBCPlayStyleSubsystem* Styles = UBCPlayStyleSubsystem::Get(this))
+	{
+		Number = Styles->GetCastIds().IndexOfByKey(CastId);
+	}
+	// Ten hats that differ at a glance. Grey for somebody without a name.
+	const FLinearColor Colour = Number == INDEX_NONE ? FLinearColor(0.2f, 0.2f, 0.2f) : FLinearColor::MakeFromHSV8(static_cast<uint8>(Number * 77 % 256), 220, Number % 2 == 0 ? 200 : 110);
+	StandIn = UBCStandInBody::Show(Person, Colour);
+	UE_LOG(LogBC, Warning, TEXT("%s plays with a stand-in body: there are no models yet."), CastId.IsNone() ? TEXT("Somebody") : *CastId.ToString());
+	if (StandIn)
+	{
+		StandIn->SetHiddenFromOwner(bHeadHidden);
 	}
 }
 
@@ -219,6 +253,11 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 		return;
 	}
 	Clear();
+	if (StandIn)
+	{
+		StandIn->Remove();
+		StandIn = nullptr;
+	}
 	AnimSet = Body->AnimSet.Get();
 
 	const bool bNewMesh = Main->GetSkeletalMeshAsset() != BodyMesh;
@@ -359,6 +398,10 @@ void UBCAppearanceComponent::AddHat()
 void UBCAppearanceComponent::SetFirstPerson(bool bFirstPerson)
 {
 	bHeadHidden = bFirstPerson;
+	if (StandIn)
+	{
+		StandIn->SetHiddenFromOwner(bFirstPerson);
+	}
 	for (UMeshComponent* Part : HeadParts)
 	{
 		if (Part)
@@ -432,6 +475,21 @@ void UBCAppearanceComponent::UpdateSurface(float DeltaTime)
 void UBCAppearanceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	const ABCCharacter* Person = GetPerson();
+	if (StandIn && Person)
+	{
+		const EBCCondition Condition = Person->GetCondition();
+		StandIn->SetLying(Condition == EBCCondition::Down || Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut);
+	}
+	else if (!Body && CastId.IsNone())
+	{
+		// Nobody said who this is.
+		Bare += DeltaTime;
+		if (Bare > 1.5f)
+		{
+			ShowStandIn();
+		}
+	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		UpdateSurface(DeltaTime);

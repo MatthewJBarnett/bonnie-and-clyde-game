@@ -62,6 +62,12 @@ void UBCDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 			CastIds.Add(FName(*Id));
 		}
 	}
+	if (CastIds.IsEmpty())
+	{
+		// Six players need six names even when the data is missing.
+		UE_LOG(LogBC, Warning, TEXT("Content/Data/cast.json is missing or empty. Run node tools/export-data.mjs. Playing with the built-in names."));
+		CastIds = { TEXT("clyde"), TEXT("bonnie"), TEXT("blanche"), TEXT("buck"), TEXT("dillinger"), TEXT("floyd"), TEXT("nelson"), TEXT("kelly"), TEXT("ma_barker"), TEXT("st_clair") };
+	}
 }
 
 const FBCLocation* UBCDataSubsystem::FindNearestLocation(const FVector& Position, FName Type) const

@@ -111,6 +111,8 @@ protected:
 	/** Round trip of a player in seconds, at most half a second. */
 	float GetPing(int32 Seat) const;
 	int32 AddOpponent(const FBCMinigameOpponent& Opponent);
+	/** Somebody walks away from a wager that is running: the stake stays, with another seat. */
+	void Forfeit(int32 Seat);
 	/** Moves every stack to one seat. */
 	void TakeAll(int32 Winner);
 	int32 CountSeats(bool bPlayers) const;

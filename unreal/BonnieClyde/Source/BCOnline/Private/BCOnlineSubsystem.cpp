@@ -26,6 +26,7 @@
 #include "JsonObjectConverter.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UObject/UnrealType.h"
@@ -544,7 +545,14 @@ void UBCOnlineSubsystem::TravelAsHost()
 	Remember(Mine, FString(), false);
 	Ticket = Mine;
 	Link.Reset();
-	const FString Url = UBCOnlineSettings::Get().Map + TEXT("?listen") + MakeOptions(Plan.HostKey);
+	FString Map = UBCOnlineSettings::Get().Map;
+	if (!FPackageName::DoesPackageExist(Map))
+	{
+		// The test map names a game mode of its own, so ours has to be asked for.
+		UE_LOG(LogBC, Warning, TEXT("Online: there is no %s yet. Opening the test map instead."), *Map);
+		Map = TEXT("/Game/Generated/Sandbox/L_Sandbox?game=/Script/BCOnline.BCOnlineGameMode");
+	}
+	const FString Url = Map + TEXT("?listen") + MakeOptions(Plan.HostKey);
 	GEngine->SetClientTravel(World, *Url, TRAVEL_Absolute);
 }
 

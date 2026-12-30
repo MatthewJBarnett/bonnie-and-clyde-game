@@ -115,4 +115,47 @@ sailes_sheet_music|Sheet music|paper|.05|st_33_sailes_road/sheets|On the back se
 hamers_quarter|A quarter on a fence post|coin|.01|enc_hamer_change/coin|He owed you twenty-five cents for the coffee. He put it where you would pass, on a road you had told nobody about.
 jail_keys|Atoka County's keys|trinket|.4|enc_locked_in/keys|A very large ring, just out of the jailer's reach, on the wrong side of the jailer.
 sailes_magazine|Movie magazine|paper|.2|st_33_sailes_road/magazine|Read as far as page thirty.
+switch_lens|Painted switch lamp lens|cup|.3|sm_mystery_limited/lens|Red on the inside, green where it is chipped. Somebody did it at a bench, with a steady hand.
+gaunt_shirt|Scorched shirt|cloth|.3|sm_mystery_ninth/shirt|Handmade, one shoulder cut low, one cuff burned. It was buried to stop some gravel from rattling.
+vim_letters|Letters from satisfied customers|envelope|.02|sm_mystery_vim/letter_a,sm_mystery_vim/letter_b,sm_mystery_vim/letter_c|Twenty years younger, they all say. They were all dead when they said it.
+crull_satchel|Jasper Crull's satchel|case|2.4|sm_mystery_pond/satchel|Nine hundred dollars in gold and half a receipt. He was on his way to say sorry.
+crown_key_two|Key to cabin two|trinket|.1|sm_mystery_pond/key_two|Red Crown Tourist Court. Six years overdue, and Mrs. Crabtree did send a bill.
+crull_jug|Empty stone jug|jar|1.8|sm_mystery_pond/jug|He had one for the road. The road was under water.
+ghost_footprint|Tracing of a bare foot|paper|.02|sm_mystery_ghost/print|Broad, and turned out like a duck's. Ghosts are generally drawn thinner.
+ghost_button|Waistcoat button|trinket|.01|sm_mystery_ghost/button|Rubbed to a mirror by a man who has one good suit and a good many worries.
+prudence_pencils|Three sharp pencils|bunch|.03|sm_mystery_ghost/matches|Sharpened like needles. Whoever dropped them was copying something down in the dark.
+crane_second_book|Silas Crane's second book|book|1.2|sm_mystery_ghost/second_book|What he paid, next to what he said he paid. It smells of flour.
+lamp_tag_88|Lamp tag, number 88|coin|.02|sm_mystery_cave/tag|Brass. You hand it in when you come up. This one was never handed in.
+timberman_rope|Length of new rope|coil|1.4|sm_mystery_cave/knot|Tied by a timberman, last month. The man it lowered had been dead for thirteen years.
+elm_clipping|Clipping from the lost and found|paper|.01|sm_mystery_glove/clip_a|"Near Elm and Akard." One word wrong, and a man walked to the wrong corner.
+gadsby_handbill|Colonel Gadsby's handbill|paper|.02|sm_mystery_glove/clip_b|A labor agency. It pays by the head, and does not ask whose.
+moses_draft|Moses Tate's draft|paper|.01|sm_mystery_glove/draft|"Near Main and Akard," in a barber's careful hand. He wrote it right.
+moses_list|Thirty-two names|paper|.02|sm_mystery_glove/glove_list|In three different hands. None of them is crossed out.
+calico_assay|Assay book, May 1884|book|1.1|sm_mystery_calico/assay|"North well. Arsenic." Then, in the same ink, why nobody was to be told.
+calico_plate|Supper from 1884|plate|.4|sm_mystery_calico/plate|Beans, or they were. The cup beside it had been turned upside down by somebody in a hurry.
+calico_bell_rope|Cut bell rope|coil|.9|sm_mystery_calico/bell_rope|Sawn through from above. The other end is still being held.
+loomis_hat|Mr. Loomis's hat|hat|.2|sm_mystery_short/hat|There is a list in the lining. A gentleman does not go out in the rain without his hat.
+loomis_photographs|Eleven photographs|envelope|.1|sm_mystery_short/plates_s|A price is penciled on the back of each. One of them says "everything he has".
+loomis_cufflink|Single cufflink, L|trinket|.01|sm_mystery_short/gravel|Found in the roof gravel. The other one is still on duty.
+cypress_hook|Sharpened spoon handle|tool|.04|sm_mystery_tree/spoon|Ground to a hook, and left up high, where the next man could reach it.
+mallory_collar|Dog collar|coil|.2|sm_mystery_tree/collar|Brass plate, "Mallory". The dog was buried with stones on, by the man it was chasing.
+wax_masters|Six wax masters|box|5|sm_showbiz_five_dollars/wax_box|Ruthanne Poole, before the shellac and before the lie. Keep her out of the sun.
+wdt_microphone|WDT microphone|radio|2.2|sm_showbiz_other_side/mic|Heavy as a skillet. Half the country is on the far side of it.
+wdt_amplifier|Remote amplifier|radio|11|sm_showbiz_other_side/amp|Property of Station WDT. It hums before anybody else does.
+telephone_wire_drum|Drum of telephone wire|coil|14|sm_showbiz_other_side/wire|Half a mile of it. Enough to reach from Pearl's field to New York, if you are rude to a pole.
+orr_empty_reel|Empty film magazine|can|1.3|sm_showbiz_picture/reel|No film in it, and there never was. Everything else about the picture is real.
+orr_mail_sacks|Twelve mail sacks|sack|3|sm_showbiz_picture/bags|Folded, and brought along by a film company with no mail.
+oil_and_bullets|"Oil and Bullets", a script|paper|.01|sm_showbiz_picture/script|One page. They go in, they come out, they drive east.
+dove_playbill|Dove Players playbill|paper|.02|sm_showbiz_understudies/playbill|"Her Honor at Stake". Fourteen artistes, and a pasted strip that says CLOSED.
+bascombe_dress|The other dress|cloth|.8|sm_showbiz_box/dress|For coming back in from the lobby. Pressed, hung up, and not needed.
+bascombe_notebook|Lottie Bascombe's notebook|book|.4|sm_showbiz_box/notebook|Every trick in the act, drawn and dated. He is in the drawings too. He is waving.
+bascombe_stub|Ticket stub, row F|paper|.01|sm_showbiz_box/stub|For Tuesday. She had vanished on the Saturday.
+loaded_glove|Loaded boxing glove|cloth|1.1|sm_showbiz_river/glove|Left hand, with a strip of lead sewn in. The champion has not been told.
+doped_bucket|Bucket from Reese's corner|can|7|sm_showbiz_river/bucket|Water, and something to sleep on. Nobody has drunk from it yet.
+pym_road_map|Miss Pym's road map|paper|.08|sm_showbiz_hour/map_e|Coffee rings on every place you ever stopped. She always had the pie.
+bunce_coconuts|Pair of coconut shells|cup|.5|sm_showbiz_hour/phone_b|A horse, if you do it right. There is a letter from his mother tucked in the left one.
+mackey_slips|Mr. Mackey's racing slips|bunch|.03|sm_showbiz_hour/bets_m|He is a loser, which is not the same as an informer.
+delk_first_plate|First plate of the Delk room|frame|.3|sm_showbiz_hat/neg|A body, a lamp and a bare floor. Look at the bottom left. That is a man's life.
+kettering_hatbox|Ansel Kettering's hatbox|box|1.2|sm_showbiz_hat/hatbox|A gray hat, a doll and one lady's shoe. Something for the eye to land on.
+kettering_radio|Short-wave set|radio|6|sm_showbiz_hat/scanner|Tuned to the police. That is how he is always first. The rest he arranged.
 `);

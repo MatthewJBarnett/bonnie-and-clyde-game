@@ -56,6 +56,10 @@ void ABCArmWrestleGame::OnLeft(int32 Seat)
 	{
 		Win(Other);
 	}
+	else if (!State.bWaiting && GetNow() > State.StartAt)
+	{
+		Forfeit(Seat);
+	}
 }
 
 float ABCArmWrestleGame::GetStrength(int32 Seat) const

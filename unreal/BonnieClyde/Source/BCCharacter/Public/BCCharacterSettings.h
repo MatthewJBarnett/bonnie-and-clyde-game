@@ -35,7 +35,11 @@ public:
 
 	/** How long a character waits for a player whose connection dropped. */
 	UPROPERTY(config, EditAnywhere, Category = "Players")
-	float ReconnectSeconds = 30.f;
+	float ReconnectSeconds = 60.f;
+
+	/** What a new outlaw carries, with the number of rounds. Somebody who comes back or loads a game gets their own weapons instead. */
+	UPROPERTY(config, EditAnywhere, Category = "Players")
+	TMap<FName, int32> StartWeapons = { { FName(TEXT("revolver")), 36 } };
 
 	/** Turns the mesh so that it faces the way the actor does, in degrees. docs/BLENDER.md: the importer turns the front to +X, so 0. */
 	UPROPERTY(config, EditAnywhere, Category = "Body")

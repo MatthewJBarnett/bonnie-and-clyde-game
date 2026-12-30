@@ -1766,13 +1766,18 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FB
 	USkeletalMeshComponent* Body = Person ? Person->GetMesh() : nullptr;
 	const UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
 	const UBCCombatVisuals* Visuals = FX ? FX->GetVisuals() : nullptr;
-	if (!Body || !Visuals || (Shown == Wanted && (Model != nullptr || Wanted == 0)))
+	if (!Body || !FX || (Shown == Wanted && (Model != nullptr || Wanted == 0)))
 	{
 		return;
 	}
 	Shown = Wanted;
 	const FBCWeaponDef& Weapon = FBCWeapons::Get(Wanted);
-	const TObjectPtr<UStaticMesh>* Mesh = Wanted != 0 ? Visuals->WeaponMeshes.Find(Weapon.Id) : nullptr;
+	const TObjectPtr<UStaticMesh>* Mesh = Wanted != 0 && Visuals ? Visuals->WeaponMeshes.Find(Weapon.Id) : nullptr;
+	const bool bBox = bHand && Wanted != 0 && (!Mesh || !*Mesh);
+	if (bHand)
+	{
+		bBoxInHand = bBox;
+	}
 	if (!Model)
 	{
 		Model = NewObject<UStaticMeshComponent>(GetOwner());
@@ -1781,9 +1786,10 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FB
 		Model->SetupAttachment(Body, bHand ? GHandBone : GBackBone);
 		Model->RegisterComponent();
 	}
-	Model->SetStaticMesh(Mesh ? Mesh->Get() : nullptr);
-	Pieces.Show(Mesh ? Model.Get() : nullptr, Visuals, Weapon.Id);
-	Model->SetVisibility(Mesh != nullptr, true);
+	Model->SetStaticMesh(bBox ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")) : Mesh ? Mesh->Get() : nullptr);
+	Model->SetRelativeScale3D(!bBox ? FVector::OneVector : Weapon.IsThrown() ? FVector(0.08, 0.08, 0.2) : Weapon.bLong ? FVector(0.95, 0.04, 0.09) : FVector(0.24, 0.03, 0.09));
+	Pieces.Show(Mesh && !bBox ? Model.Get() : nullptr, Visuals, Weapon.Id);
+	Model->SetVisibility(Mesh != nullptr || bBox, true);
 	if (bHand)
 	{
 		HandSince = Now();
@@ -1836,7 +1842,7 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FB
 
 FVector UBCCombatComponent::GetMuzzle(const FBCWeaponDef& Weapon, const FVector& Fallback) const
 {
-	if (HandModel && HandShown != 0 && HandModel->IsVisible() && HandModel->GetStaticMesh())
+	if (HandModel && HandShown != 0 && !bBoxInHand && HandModel->IsVisible() && HandModel->GetStaticMesh())
 	{
 		static const FName Socket(TEXT("muzzle"));
 		return HandModel->DoesSocketExist(Socket) ? HandModel->GetSocketLocation(Socket) : HandModel->GetComponentTransform().TransformPosition(Weapon.Muzzle);
@@ -1859,6 +1865,23 @@ void UBCCombatComponent::PoseWeapon(const FBCWeaponDef& Weapon)
 	if (HandShown == 0)
 	{
 		return;
+	}
+	if (bBoxInHand && HandModel && GetPerson())
+	{
+		// Nobody knows how this skeleton holds things, so the box simply points where the person does.
+		const AActor* Holder = GetOwner();
+		const USkeletalMeshComponent* Body = GetPerson()->GetMesh();
+		const bool bUp = IsAimingWeapon();
+		FVector Eye = GetShoulder();
+		FVector Ahead = Holder->GetActorForwardVector();
+		const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Holder);
+		if (bUp && Person)
+		{
+			Person->GetAimRay(Eye, Ahead);
+		}
+		const FVector Right = Holder->GetActorRightVector();
+		const FVector Hand = bUp || !Body || Body->GetBoneIndex(GHandBone) == INDEX_NONE ? GetShoulder() + Ahead * 45.0 + Right * 14.0 - FVector(0.0, 0.0, bUp ? 4.0 : 45.0) : Body->GetBoneLocation(GHandBone);
+		HandModel->SetWorldLocationAndRotation(Hand + Ahead * (Weapon.bLong ? 25.0 : 10.0), Ahead.Rotation());
 	}
 	// A shot from the gun held before this one does not move this one's bolt.
 	const float SinceShot = LastShot >= HandSince ? static_cast<float>(Now() - LastShot) : 100.f;

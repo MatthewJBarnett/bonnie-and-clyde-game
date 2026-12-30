@@ -4,6 +4,7 @@
 #include "BCAISettings.h"
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
@@ -146,6 +147,11 @@ void UBCLaneGraphSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Super::OnWorldBeginPlay(InWorld);
 
 	LoadTowns();
+	if (BCTestMap::Is(&InWorld))
+	{
+		// Streets that are not there: no traffic and no crowd.
+		return;
+	}
 	const TCHAR* Source = TEXT("network.json");
 	if (!LoadNetwork())
 	{

@@ -77,6 +77,8 @@ public:
 protected:
 	/** Components the server adds to the game state. */
 	UPROPERTY(Config) TArray<TSoftClassPtr<UActorComponent>> ServiceComponents;
+	/** Left out on test maps (BCTestMap.h): what only makes sense in the real world, or what the test map brings itself. */
+	UPROPERTY(Config) TArray<TSoftClassPtr<UActorComponent>> ServicesOffOnTestMap;
 
 	UFUNCTION() void OnRep_Clock();
 

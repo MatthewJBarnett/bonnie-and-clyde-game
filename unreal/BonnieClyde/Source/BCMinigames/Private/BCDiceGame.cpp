@@ -137,7 +137,8 @@ void ABCDiceGame::OnLeft(int32 Seat)
 			Hand(EBCDiceStage::Settled, 1.0);
 		}
 	}
-	else if (State.Point != 0 && State.Bets.IsValidIndex(Seat) && State.Bets[Seat] > 0 && State.Bets[Seat] != 255 && State.Stage != EBCDiceStage::Settled)
+	// The numbers are known to every machine while the dice still roll, so leaving then is losing too.
+	else if ((State.Point != 0 || State.Stage == EBCDiceStage::Rolling) && State.Bets.IsValidIndex(Seat) && State.Bets[Seat] > 0 && State.Bets[Seat] != 255 && State.Stage != EBCDiceStage::Settled)
 	{
 		const int64 Lost = FMath::Min(State.Unit * State.Bets[Seat], Shared.Seats[Seat].Stack);
 		Shared.Seats[Seat].Stack -= Lost;

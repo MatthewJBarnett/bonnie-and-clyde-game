@@ -196,6 +196,10 @@ void ABCRaceGame::OnJoined(int32 Seat)
 
 void ABCRaceGame::OnLeft(int32 Seat)
 {
+	if (bGone)
+	{
+		Forfeit(Seat);
+	}
 	if (State.Racers.IsValidIndex(Seat))
 	{
 		State.Racers[Seat] = FBCRacer();

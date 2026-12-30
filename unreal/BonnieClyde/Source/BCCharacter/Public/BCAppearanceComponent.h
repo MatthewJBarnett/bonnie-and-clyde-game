@@ -6,6 +6,7 @@
 
 class ABCCharacter;
 class UBCAnimSet;
+class UBCStandInBody;
 class UBCCharacterBody;
 class UMeshComponent;
 class USkeletalMesh;
@@ -49,6 +50,8 @@ private:
 	void AddHat();
 	void UpdateSurface(float DeltaTime);
 	void SetData(int32 Index, float Value);
+	/** Somebody without a model is still somebody: visible, with a hat in their own colour. */
+	void ShowStandIn();
 	ABCCharacter* GetPerson() const;
 
 	UPROPERTY(Transient) TObjectPtr<UBCCharacterBody> Body;
@@ -56,6 +59,10 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> Parts;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> HeadParts;
 	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> HeadMesh;
+
+	UPROPERTY(Transient) TObjectPtr<UBCStandInBody> StandIn;
+	/** Seconds without a body, a request for one or a stand-in. */
+	float Bare = 0.f;
 
 	FDelegateHandle GraphicsChanged;
 	TSharedPtr<FStreamableHandle> Loading;

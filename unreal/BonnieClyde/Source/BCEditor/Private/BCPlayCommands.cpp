@@ -1,6 +1,8 @@
 #include "BCLog.h"
 #include "CoreMinimal.h"
 #include "Editor.h"
+#include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
 #include "HAL/IConsoleManager.h"
 #include "PlayInEditorDataTypes.h"
 #include "Settings/LevelEditorPlayNetworkEmulationSettings.h"
@@ -12,7 +14,10 @@
 
 namespace
 {
-	void Play(const TArray<FString>& Args)
+	const TCHAR* const TestMap = TEXT("/Game/Generated/Sandbox/L_Sandbox");
+
+	/** Map: empty for the map that is open. */
+	void Start(const TArray<FString>& Args, int32 UsualRoundTrip, int32 UsualLoss, const FString& Map)
 	{
 		if (!GEditor || GEditor->PlayWorld)
 		{
@@ -20,8 +25,8 @@ namespace
 			return;
 		}
 		const int32 Players = Args.Num() > 0 ? FMath::Clamp(FCString::Atoi(*Args[0]), 1, 6) : 2;
-		const int32 RoundTrip = Args.Num() > 1 ? FMath::Clamp(FCString::Atoi(*Args[1]), 0, 2000) : 100;
-		const int32 Loss = Args.Num() > 2 ? FMath::Clamp(FCString::Atoi(*Args[2]), 0, 50) : 2;
+		const int32 RoundTrip = Args.Num() > 1 ? FMath::Clamp(FCString::Atoi(*Args[1]), 0, 2000) : UsualRoundTrip;
+		const int32 Loss = Args.Num() > 2 ? FMath::Clamp(FCString::Atoi(*Args[2]), 0, 50) : UsualLoss;
 
 		// A copy, so that the settings of the Play button stay as they are.
 		ULevelEditorPlaySettings* Settings = DuplicateObject<ULevelEditorPlaySettings>(GetDefault<ULevelEditorPlaySettings>(), GetTransientPackage());
@@ -44,9 +49,37 @@ namespace
 		FRequestPlaySessionParams Params;
 		Params.WorldType = EPlaySessionWorldType::PlayInEditor;
 		Params.EditorPlaySettings = Settings;
+		Params.GlobalMapOverride = Map;
+		const UWorld* Open = GEditor->GetEditorWorldContext().World();
+		if (!Map.IsEmpty() || (Open && Open->GetOutermost()->GetName() == TestMap))
+		{
+			// The test map names the stand-in's game mode in its world settings. By path: this module does not know BCOnline.
+			Params.GameModeOverride = LoadClass<AGameModeBase>(nullptr, TEXT("/Script/BCOnline.BCOnlineGameMode"));
+			if (!Params.GameModeOverride)
+			{
+				UE_LOG(LogBC, Error, TEXT("BC.Play: BCOnline is not in this build, so the map's own game mode is used."));
+			}
+		}
 		GEditor->RequestPlaySession(Params);
 		UE_LOG(LogBC, Log, TEXT("BC.Play: %d players, %d ms round trip, %d%% loss each way."), Players, RoundTrip, Loss);
 	}
 
+	void Play(const TArray<FString>& Args)
+	{
+		Start(Args, 100, 2, FString());
+	}
+
+	// BC.First 2: our own characters on the test map, with a perfect line. docs/unreal/first-playable.md says what to look for.
+	void First(const TArray<FString>& Args)
+	{
+		TArray<FString> Numbers = Args;
+		if (Numbers.IsEmpty())
+		{
+			Numbers.Add(TEXT("1"));
+		}
+		Start(Numbers, 0, 0, TestMap);
+	}
+
+	FAutoConsoleCommand FirstCommand(TEXT("BC.First"), TEXT("BC.First <players 1 to 6> <round trip ms> <loss %>: our own characters on the test map. Without numbers: one player, perfect line."), FConsoleCommandWithArgsDelegate::CreateStatic(&First));
 	FAutoConsoleCommand PlayCommand(TEXT("BC.Play"), TEXT("BC.Play <players 1 to 6> <round trip ms> <loss %>. Without numbers: 2 100 2."), FConsoleCommandWithArgsDelegate::CreateStatic(&Play));
 }

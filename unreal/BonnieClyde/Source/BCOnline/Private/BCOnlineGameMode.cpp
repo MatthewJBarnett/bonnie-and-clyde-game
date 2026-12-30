@@ -7,14 +7,17 @@
 #include "BCOnlineSettings.h"
 #include "BCOnlineStateComponent.h"
 #include "BCOnlineSubsystem.h"
+#include "BCTestMap.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/NetConnection.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameSession.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerStart.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
@@ -125,9 +128,10 @@ void ABCOnlineGameMode::InitGame(const FString& MapName, const FString& Options,
 		Game.GameId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 		Game.Code = BCOnline::MakeCode();
 		Game.Secret = BCOnline::MakeKey();
-		Access = UGameplayStatics::HasOption(Options, TEXT("listen")) || GetNetMode() == NM_DedicatedServer ? EBCJoinAccess::Local : EBCJoinAccess::Solo;
-		// The world behind the title screen is nobody's game.
-		bKeepOnDisk = Access != EBCJoinAccess::Solo;
+		// Play in the editor does not write "listen" into the address, but the world knows already what it is going to be.
+		Access = UGameplayStatics::HasOption(Options, TEXT("listen")) || GetNetMode() != NM_Standalone ? EBCJoinAccess::Local : EBCJoinAccess::Solo;
+		// The world behind the title screen is nobody's game, and a test map is no story to go on with.
+		bKeepOnDisk = Access != EBCJoinAccess::Solo && !BCTestMap::Is(GetWorld());
 	}
 }
 
@@ -167,6 +171,58 @@ void ABCOnlineGameMode::StartPlay()
 	{
 		Online->HostIsReady(this);
 	}
+	if (BCTestMap::Is(GetWorld()))
+	{
+		FTimerHandle Once;
+		GetWorldTimerManager().SetTimer(Once, this, &ABCOnlineGameMode::ParkTestCars, 1.f, false);
+	}
+}
+
+void ABCOnlineGameMode::ParkTestCars()
+{
+	UWorld* World = GetWorld();
+	UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+	TArray<APawn*> Already;
+	if (Service)
+	{
+		Service->GetVehicles(Already);
+	}
+	TActorIterator<APlayerStart> Start(World);
+	if (!Service || !Already.IsEmpty() || !Start)
+	{
+		return;
+	}
+	const FVector Middle = Start->GetActorLocation();
+	const TCHAR* const Models[] = { TEXT("ford_v8_b400"), TEXT("ford_model_a"), TEXT("ford_v8_roadster") };
+	int32 Next = 0;
+	// Rings around the start, first where the player looks. The first three places with level ground and nothing in the way.
+	for (int32 Step = 0; Step < 36 && Next < UE_ARRAY_COUNT(Models); ++Step)
+	{
+		const double Side = (Step % 2 == 0 ? 1.0 : -1.0) * 30.0 * ((Step % 12 + 1) / 2);
+		const FRotator Way(0.0, Start->GetActorRotation().Yaw + Side, 0.0);
+		const FVector Around = Middle + Way.Vector() * (700.0 + 450.0 * (Step / 12));
+		FHitResult Ground;
+		if (!World->LineTraceSingleByChannel(Ground, Around + FVector(0.0, 0.0, 300.0), Around - FVector(0.0, 0.0, 600.0), ECC_WorldStatic) || Ground.ImpactNormal.Z < 0.97)
+		{
+			continue;
+		}
+		const FRotator Facing(0.0, Way.Yaw + 90.0, 0.0);
+		if (World->OverlapBlockingTestByChannel(Ground.ImpactPoint + FVector(0.0, 0.0, 125.0), Facing.Quaternion(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(290.0, 130.0, 100.0))))
+		{
+			continue;
+		}
+		FBCVehicleSpawn Car;
+		Car.Model = Models[Next];
+		Car.Transform = FTransform(Facing, Ground.ImpactPoint);
+		Car.Owner = TEXT("player");
+		Car.bKeys = true;
+		Car.Fuel = 1.f;
+		if (Service->SpawnVehicle(Car))
+		{
+			++Next;
+		}
+	}
+	UE_LOG(LogBC, Log, TEXT("Test map: %d cars parked near the start."), Next);
 }
 
 void ABCOnlineGameMode::SetAccess(EBCJoinAccess NewAccess)

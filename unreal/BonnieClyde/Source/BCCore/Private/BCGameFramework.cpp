@@ -4,6 +4,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "Components/ActorComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -62,6 +63,11 @@ void ABCGameState::PostInitializeComponents()
 	for (const TSoftClassPtr<UActorComponent>& Service : RegisteredServices())
 	{
 		Services.AddUnique(Service);
+	}
+	if (BCTestMap::Is(World))
+	{
+		Services.RemoveAll([this](const TSoftClassPtr<UActorComponent>& Service) { return ServicesOffOnTestMap.Contains(Service); });
+		UE_LOG(LogBC, Log, TEXT("Test map: %d services left out. BC.TestMap.Everything 1 brings them back."), ServicesOffOnTestMap.Num());
 	}
 	for (const TSoftClassPtr<UActorComponent>& Service : Services)
 	{

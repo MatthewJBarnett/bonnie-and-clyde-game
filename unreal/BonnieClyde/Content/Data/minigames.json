@@ -1662,6 +1662,166 @@
   ]
  },
  {
+  "id": "poem_last_page",
+  "kind": "poem",
+  "title": "The Last Page",
+  "lines": [
+   {
+    "t": "The book has one page and the pencil is ___",
+    "w": [
+     [
+      "small",
+      3,
+      1
+     ],
+     [
+      "blunt",
+      2,
+      2
+     ],
+     [
+      "low",
+      3,
+      3
+     ],
+     [
+      "blue",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "I'll leave out the running, I'll leave out it ___",
+    "w": [
+     [
+      "all",
+      3,
+      1
+     ],
+     [
+      "so",
+      2,
+      3
+     ],
+     [
+      "then",
+      1,
+      5
+     ],
+     [
+      "sideways",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "Put down that the peaches were ripe by the ___",
+    "w": [
+     [
+      "lane",
+      3,
+      7
+     ],
+     [
+      "door",
+      3,
+      8
+     ],
+     [
+      "road",
+      2,
+      9
+     ],
+     [
+      "dozen",
+      1,
+      10
+     ]
+    ]
+   },
+   {
+    "t": "And he sang in the car. And I'd do it ___",
+    "w": [
+     [
+      "again",
+      3,
+      7
+     ],
+     [
+      "once more",
+      3,
+      8
+     ],
+     [
+      "tomorrow",
+      2,
+      11
+     ],
+     [
+      "politely",
+      0,
+      12
+     ]
+    ],
+    "with": 2
+   },
+   {
+    "t": "Whoever you are with your thumb on this ___",
+    "w": [
+     [
+      "line",
+      3,
+      13
+     ],
+     [
+      "word",
+      3,
+      14
+     ],
+     [
+      "page",
+      2,
+      15
+     ],
+     [
+      "butter",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "t": "Be gentle. The hand that has made it was ___",
+    "w": [
+     [
+      "mine",
+      3,
+      13
+     ],
+     [
+      "heard",
+      2,
+      14
+     ],
+     [
+      "young",
+      3,
+      17
+     ],
+     [
+      "rented",
+      0,
+      18
+     ]
+    ],
+    "with": 4
+   }
+  ]
+ },
+ {
   "id": "spot_white_rock",
   "kind": "spot",
   "game": "fishing",

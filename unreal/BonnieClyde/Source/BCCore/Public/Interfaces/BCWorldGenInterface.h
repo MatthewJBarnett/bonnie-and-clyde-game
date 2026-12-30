@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCWorldGenInterface.generated.h"
@@ -112,10 +113,18 @@ class BCCORE_API UBCWorldMapBase : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
+	/** Null on test maps, which are not the world the data describes: see BCTestMap.h. */
 	static UBCWorldMapBase* Get(const UObject* WorldContext)
 	{
 		const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
-		return World ? World->GetSubsystem<UBCWorldMapBase>() : nullptr;
+		UBCWorldMapBase* Map = World ? World->GetSubsystem<UBCWorldMapBase>() : nullptr;
+		return Map && !Map->bOtherMap ? Map : nullptr;
+	}
+
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override
+	{
+		Super::Initialize(Collection);
+		bOtherMap = BCTestMap::Is(GetWorld());
 	}
 
 	/** False if Content/Data/World is missing. Everything below then returns empty answers. */
@@ -150,4 +159,7 @@ public:
 	/** For the save file. */
 	virtual TArray<FBCFelledPlant> GetFelledPlants() const PURE_VIRTUAL(UBCWorldMapBase::GetFelledPlants, return TArray<FBCFelledPlant>(););
 	virtual void SetFelledPlants(const TArray<FBCFelledPlant>& Plants) PURE_VIRTUAL(UBCWorldMapBase::SetFelledPlants, );
+
+private:
+	bool bOtherMap = false;
 };

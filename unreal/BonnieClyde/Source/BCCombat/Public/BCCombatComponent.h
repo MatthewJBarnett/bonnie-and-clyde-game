@@ -273,6 +273,8 @@ private:
 	FBCWeaponParts BackParts;
 	/** When the model in the hand appeared, and when the reload being shown began and how long it takes. */
 	double HandSince = 0.0;
+	/** The weapon in the hand has no model: a plain box is shown, held by PoseWeapon. */
+	bool bBoxInHand = false;
 	double ReloadSince = -100.0;
 	float ReloadLength = 0.f;
 	uint8 HandShown = 0;

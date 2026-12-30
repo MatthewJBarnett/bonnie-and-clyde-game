@@ -199,3 +199,23 @@ def falsefront(p, w=2.5, h=1.6):
     from walls import clap; clap(p, h, w); p.sockets.clear(); p.mould(-w / 2, w / 2, [(0, 0), (.04, 0), (.05, .04), (.14, .08), (.14, .14), (.18, .20), (-.16, .22), (-.16, 0)], 'trim', z=h, grime=.2, ang=25); [p.bar((x, .15, h - .2), (x, 1.4, .02), .045, .09, 'rawwood') for x in (-w / 4, w / 4)]
 piece('clap_falsefront', 'parapet', 'clapboard')(falsefront); piece('clap_falsefront_h', 'parapet', 'clapboard', 'half', w=1.25)(falsefront)
 piece('beam_stone', 'civic', notes='2.5 m architrave, 0.45 high, centred on a column row')(lambda p: (p.box(-1.25, 1.25, -.3, .3, 0, .36, 'stone', .008, grime=.2), p.box(-1.25, 1.25, -.36, .36, .36, .45, 'stone', .012, grime=.3)))
+
+def outhouse(p):
+    """Privy, 1.25 m square, plank walls, shed roof, moon in the door."""
+    from walls import shack
+    for a in range(4):
+        with p.at(*(rotz(a * 90) @ A([0, -.6, .08])), a * 90):
+            q = p.r; n = 8; H = 2.1 + (.25 if a == 0 else 0); d = a == 0; [p.boxes([[-.6 + (i + .5) * .15, -.01 + q.normal(0, .002), (H if not d or i in (0, 7) else 2.2) / 2 if not d or i in (0, 7) else 2.2]], [[.145, .02, H if not d or i in (0, 7) else .25]], 'rawwood', .003, grain=2, grime=.3) for i in range(n)]; p.box(-.6, .6, 0, .04, .1, .2, 'rawwood', .003, grain=0); p.box(-.6, .6, 0, .04, 1.9, 2.0, 'rawwood', .003, grain=0)
+    p.node('door_l', -.44, -.61, .1); leaf(p, -.44, .44, .1, 2.12, 'plank', 'rawwood', t=.045, y=-.62); t = np.linspace(0, 2 * np.pi, 25)[:-1]; R1 = np.c_[.09 * np.cos(t), 0 * t - .6215, 1.72 + .09 * np.sin(t)]; [p.poly([(.09 * math.cos(a) * s_, -.6212, 1.72 + .09 * math.sin(a)) for a in np.linspace(-1.9, 1.9, 14)] , 'dark') for s_ in (1,)]; p.node('body')
+    for x, y in ((-.6, -.6), (.6, -.6), (-.6, .6), (.6, .6)): p.box(x - .04, x + .04, y - .04, y + .04, 0, 2.4 if y < 0 else 2.15, 'rawwood', .004, grain=2)
+    with p.at(0, 0, 2.36, R=rotx(-10)): p.boxes([(0, -.75 + (i + .5) * .19, 0) for i in range(8)], [[1.45, .185, .022]], 'rawwood', .003, grain=0); p.box(-.72, .72, -.75, .77, .012, .017, 'tar', .002)
+    p.box(-.56, .56, .1, .56, .0, .5, 'rawwood', .004, grain=0); p.box(-.13, .13, .22, .46, .5, .502, 'dark', .001); p.ucx(-.6, .6, .55, .62, 0, 2.2); p.ucx(-.62, -.56, -.6, .6, 0, 2.2); p.ucx(.56, .62, -.6, .6, 0, 2.2); p.ucx(-.7, .7, -.7, .7, 2.2, 2.5)
+piece('outhouse', 'house', 'prefab')(outhouse)
+def fireplace(p):
+    """Brick firebox, tile hearth, painted wood mantel. Origin on the wall, middle of the hearth."""
+    w = .84; stones(p, [(x0, x1 - .008, z * C_ + .004, (z + 1) * C_ - .004) for z in range(15) for x0, x1 in (((-.62, -.42), (.42, .62)) if z % 2 else ((-.62, -.52), (-.52, -.42), (.42, .52), (.52, .62)))] + [(-.62 + i * .0667 + .003, -.62 + (i + 1) * .0667 - .003, 15 * C_ + .004, 18 * C_ - .004) for i in range(18)], 'brick_red', out=.22, depth=.1); [p.box(a, b, -.212, 0, c, d, 'mortar', .002) for a, b, c, d in ((-.62, -.42, 0, 1.0), (.42, .62, 0, 1.0), (-.62, .62, 1.0, 1.2))]
+    p.poly([(-.42, -.2, 0), (-.30, .28, 0), (-.30, .28, 1.0), (-.42, -.2, 1.0)], 'soot_brick'); p.poly([(.42, -.2, 0), (.30, .28, 0), (.30, .28, 1.0), (.42, -.2, 1.0)][::-1], 'soot_brick'); p.poly([(-.30, .28, 0), (.30, .28, 0), (.30, .28, 1.0), (-.30, .28, 1.0)], 'soot_brick'); p.box(-.75, .75, -.72, .3, -.02, .02, 'hextile', .006)
+    for s in (-1, 1): p.box(s * .75 - .13, s * .75 + .13, -.26, 0, 0, 1.22, 'trim', .006, grain=2); p.box(s * .75 - .08, s * .75 + .08, -.275, -.25, .2, 1.05, 'trim', .008, grain=2); p.box(s * .75 - .15, s * .75 + .15, -.28, 0, 0, .14, 'trim', .006)
+    p.box(-.9, .9, -.27, 0, 1.2, 1.42, 'trim', .006, grain=0); p.mould(-.95, .95, [(0, 0), (.27, 0), (.30, .03), (.36, .06), (.36, .10), (0, .10)], 'trim', z=1.42); [p.bar((x, -.1, .16), (x, .2, .16), .02, .02, 'iron') for x in np.linspace(-.2, .2, 6)]; [p.tube([(-.26, y, .22), (.27, y + .03, .21)], .045, 'log_burnt', 10) for y in (-.02, .10)]; p.ucx(-.9, .9, -.28, 0, 0, 1.5); p.socket('fire', 0, .05, .3)
+mat('soot_brick', 'brick', .8, tint_all='3a2f2a', var=.1); mat('log_burnt', 'rawwood', 1.6, tint_all='4a4038', var=.2)
+piece('fireplace', 'interior', 'hearth')(fireplace)

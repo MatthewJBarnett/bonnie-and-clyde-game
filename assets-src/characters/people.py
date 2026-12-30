@@ -1,26 +1,48 @@
-"""The townspeople's heads: shape, skin, eyes and hair. h = changes to headform.P0, k = changes to skin.L0"""
-from headform import P0
-HAIR = dict(black=(.012, .009, .008), dark=(.030, .018, .011), brown=(.075, .042, .022), chestnut=(.11, .050, .022), sandy=(.22, .135, .065), blond=(.36, .24, .115), red=(.21, .065, .020), grey=(.24, .235, .225), white=(.52, .51, .48))
-HEADS = {
- 'm_farmer': dict(age=44, h=dict(jaw_w=1.03, chin_f=.15, nose_p=.10, nose_w=1.05, bump=.22, lip_u=.62, lip_l=.72, cheek=-.18, malar=.12, brow=.12, hood=.5, fis_h=.88, socket=.15, age=.55, mouth_w=1.05, ear_out=.12, temple=.12), k=dict(tone=.38, sun=1.4, hem=1.25, age=.62, freckle=.35, stubble=.75, seed=11, moles=.8), hair='sandy', iris='blue', style='side_short'),
- 'm_black_worker': dict(age=36, h=dict(nose_w=1.36, alar=1.18, nose_p=-.30, bridge=-.28, bridge_w=1.22, lip_u=1.55, lip_l=1.42, mouth_w=1.07, mouth_f=.32, jaw_w=1.02, malar=.12, fore=.12, cran_d=1.03, brow=-.04, fis_h=1.0), k=dict(tone='dark', age=.32, sun=.2, stubble=.35, seed=12, moles=.4), hair='black', iris='dark', style='crop_coil'),
- 'm_mexican': dict(age=31, h=dict(face_w=1.045, jaw_w=1.04, nose_w=1.16, bump=.18, nose_p=.05, lip_u=1.1, lip_l=1.12, malar=.24, brow=.05, eye_x=3.12, tilt=.17, chin_z=.35, epi=.2), k=dict(tone=1.25, age=.25, stubble=.4, seed=13), hair='black', iris='dark', style='slick_back', beard='moustache'),
- 'm_elder': dict(age=70, h=dict(age=1.0, jowl=.8, nose_l=.32, nose_p=.22, nose_w=1.14, tip_up=-.18, lip_u=.42, lip_l=.55, cheek=-.38, hood=.95, fis_h=.76, ear=1.13, ear_out=.12, temple=.35, socket=.38, neck=.94, malar=.15, chin_f=.2, bump=.15, recede=2.2), k=dict(tone=.22, age=1., sun=.7, hem=1.15, grey=1., stubble=.3, bags=.9, seed=14, moles=1.), hair='white', iris='blue', style='thin_side'),
- 'm_banker': dict(age=54, h=dict(fat=.95, jowl=.55, cheek=.30, jaw_w=1.07, neck=1.13, nose_w=1.12, nose_p=.06, lip_u=.75, lip_l=.95, hood=.4, age=.5, chin_z=.2, fis_h=.86, recede=1.3, eye_x=3.2), k=dict(tone=.24, age=.58, sun=.1, hem=1.45, grey=.55, stubble=.1, beard=.45, bags=.8, seed=15), hair='brown', iris='grey', style='slick_side'),
- 'm_young': dict(age=21, h=dict(brow=-.16, jaw_w=.965, chin_f=-.10, cheek=.10, lip_u=1.12, lip_l=1.12, fis_h=1.08, nose_l=-.12, nose_w=.93, neck=.93, chin_z=.2, ear_out=.18, brow_z=.05), k=dict(tone=.24, age=.04, sun=.5, freckle=.9, beard=.18, stubble=.12, bags=.1, seed=16), hair='red', iris='green', style='side_short'),
- 'm_drifter': dict(age=47, h=dict(cheek=-.55, malar=.26, temple=.42, jaw_w=.965, chin_z=-.25, nose_l=.15, nose_p=.24, nose_w=.94, bridge=.10, bump=.30, brow=.16, socket=.40, lip_u=.58, lip_l=.7, hood=.5, age=.75, neck=.90, face_w=.98, mouth_w=1.03), k=dict(tone=.42, age=.80, sun=1.2, hem=1.2, stubble=1.25, beard=.95, bags=1., grey=.35, dirt=.5, seed=17), hair='dark', iris='grey', style='unkempt'),
- 'm_preacher': dict(age=61, h=dict(nose_w=1.28, alar=1.12, nose_p=-.12, bridge=-.12, bridge_w=1.18, lip_u=1.3, lip_l=1.3, mouth_f=.22, age=.8, hood=.6, jowl=.4, brow=.10, malar=.16, cheek=-.18, fis_h=.85, chin_f=.05, ear=1.08, recede=.8), k=dict(tone=2.05, age=.78, stubble=.25, grey=.75, bags=.7, seed=18, moles=1.), hair='black', iris='dark', style='crop_coil'),
- 'm_choctaw': dict(age=45, h=dict(face_w=1.06, malar=.32, jaw_w=1.06, nose_w=1.12, nose_p=.10, bump=.26, brow=.02, epi=.45, tilt=.16, fis_h=.80, hood=.5, lip_u=.85, lip_l=1.0, mouth_w=1.08, age=.5, chin_z=.1), k=dict(tone=1.35, age=.52, sun=.7, beard=.12, stubble=.1, seed=19), hair='black', iris='dark', style='side_short'),
- 'm_lawman': dict(age=51, h=dict(jaw_w=1.10, chin_f=.30, chin_w=1.20, brow=.20, neck=1.07, nose_w=1.06, nose_p=.12, lip_u=.55, lip_l=.72, hood=.6, socket=.18, age=.55, fis_h=.80, malar=.10, jowl=.25, ear=1.05), k=dict(tone=.36, age=.66, sun=1.1, hem=1.35, stubble=.5, grey=.35, seed=20), hair='brown', iris='blue', style='side_short', beard='moustache_grey'),
- 'f_clerk': dict(age=27, h=dict(fem=1., cheek=.02, lip_u=1.08, lip_l=1.05, fis_h=1.04), k=dict(tone=.20, age=.10, sun=.05, beard=0, stubble=0, lipstick=.75, powder=.35, bags=.1, brow=.8, seed=31), hair='chestnut', iris='hazel', style='finger_wave'),
- 'f_black': dict(age=33, h=dict(fem=1., nose_w=1.30, alar=1.10, nose_p=-.26, bridge=-.24, bridge_w=1.18, lip_u=1.50, lip_l=1.38, mouth_f=.28, malar=.12, mouth_w=1.03, fore=.10), k=dict(tone=2.35, age=.18, beard=0, stubble=0, lipstick=.35, lipcol=(.22, .035, .035), bags=.2, seed=32), hair='black', iris='dark', style='marcel'),
- 'f_mexican': dict(age=38, h=dict(fem=1., face_w=1.04, malar=.18, nose_w=1.14, bump=.08, lip_u=1.12, lip_l=1.12, tilt=.16, fat=.15, cheek=.12), k=dict(tone=1.10, age=.35, beard=0, stubble=0, bags=.4, seed=33), hair='black', iris='dark', style='bun'),
- 'f_elder': dict(age=66, h=dict(fem=.85, age=.95, jowl=.65, lip_u=.48, lip_l=.6, cheek=-.15, hood=.85, fis_h=.82, nose_l=.22, nose_p=.12, tip_up=-.12, nose_w=1.05, socket=.3, temple=.2), k=dict(tone=.20, age=.95, sun=.35, beard=0, stubble=0, grey=1., bags=.8, seed=34, moles=.9, brow=.6), hair='white', iris='grey', style='bun'),
- 'f_heavy': dict(age=46, h=dict(fem=.95, fat=.95, cheek=.32, jaw_w=1.06, neck=1.16, lip_u=.85, lip_l=1.0, jowl=.3, age=.35, nose_w=1.12, nose_p=-.05, fis_h=.9, hood=.2), k=dict(tone=.26, age=.42, hem=1.4, beard=0, stubble=0, bags=.5, seed=35), hair='brown', iris='brown', style='bob_wave'),
- 'f_young': dict(age=20, h=dict(fem=1.05, chin_f=-.06, cheek=.16, lip_u=1.18, lip_l=1.15, fis_h=1.12, nose_l=-.12, tip_up=.10, nose_w=.94, face_w=1.01, chin_z=.2), k=dict(tone=.17, age=0., freckle=.45, beard=0, stubble=0, lipstick=.45, lipcol=(.42, .06, .06), bags=0, brow=.7, seed=36), hair='blond', iris='blue', style='bob_wave'),
- 'f_farm': dict(age=41, h=dict(fem=.85, cheek=-.42, malar=.16, age=.6, temple=.3, socket=.25, lip_u=.62, lip_l=.72, nose_p=.12, nose_l=.1, hood=.4, fis_h=.9, chin_z=-.12, neck=.94), k=dict(tone=.36, age=.68, sun=1.2, hem=1.2, freckle=.5, beard=0, stubble=0, bags=.9, seed=37), hair='sandy', iris='grey', style='bun'),
- 'f_black_elder': dict(age=60, h=dict(fem=.9, nose_w=1.32, alar=1.12, nose_p=-.16, bridge=-.18, bridge_w=1.15, lip_u=1.15, lip_l=1.2, mouth_f=.2, age=.7, jowl=.45, fat=.35, hood=.5, fis_h=.88), k=dict(tone=2.8, age=.68, beard=0, stubble=0, grey=.7, bags=.6, seed=38, moles=1.), hair='black', iris='dark', style='bun'),
-}
-def params(name): p = dict(P0); p.update(HEADS[name]['h']); return p
-def looks(name):
-    d = HEADS[name]; k = dict(d['k']); k['hair'] = HAIR[d['hair']]; return k
+"""Puts one person together in Blender from a description (see faces.py). Objects are named as docs/unreal/character.md expects."""
+from skin import *; from eyes import *; import binder, bpy, kit
+def image(name, a, color=True):
+    """picture from a float array (h,w,3), linear for colours; packed as PNG into the export"""
+    from PIL import Image
+    a = np.clip(a, 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055) if color else a; f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((a * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f, check_existing=False); im.name = name
+    if not color: im.colorspace_settings.name = 'Non-Color'
+    return im
+def textured(name, rgb=None, nrm_=None, rough=None, ao=None, alpha=None, r=.5, sss=0., spec=.5, col=(.8, .8, .8), strength=1.):
+    """material with colour, normal (green up, as glTF wants; the importer turns it for Unreal) and occlusion-roughness-metal pictures"""
+    m = kit.material(name, col, r); b = kit.principled(m); t = m.node_tree; b.inputs['Specular IOR Level'].default_value = spec
+    def tex(im): n = t.nodes.new('ShaderNodeTexImage'); n.image = im; return n
+    if rgb is not None:
+        a = rgb if alpha is None else np.dstack([rgb, alpha]); n = tex(image(name + '_base', a) if alpha is None else image_a(name + '_base', rgb, alpha)); t.links.new(n.outputs['Color'], b.inputs['Base Color'])
+        if alpha is not None: t.links.new(n.outputs['Alpha'], b.inputs['Alpha'])
+    if nrm_ is not None: n = tex(image(name + '_normal', nrm_ * .5 + .5, False)); k = t.nodes.new('ShaderNodeNormalMap'); k.inputs['Strength'].default_value = strength; t.links.new(n.outputs['Color'], k.inputs['Color']); t.links.new(k.outputs['Normal'], b.inputs['Normal'])
+    if rough is not None: o = np.dstack([np.ones_like(rough) if ao is None else ao, rough, 0 * rough]); n = tex(image(name + '_orm', o, False)); k = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(n.outputs['Color'], k.inputs['Color']); t.links.new(k.outputs['Green'], b.inputs['Roughness'])
+    if sss: b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Radius'].default_value = (1., .32, .16); b.inputs['Subsurface Scale'].default_value = .0045
+    return m
+def image_a(name, rgb, alpha):
+    from PIL import Image
+    a = np.clip(rgb, 0, 1); a = np.where(a < .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055); f = os.path.join(TMP, 'tex', name + '.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((np.dstack([a, np.clip(alpha, 0, 1)]) * 255 + .5).astype('u1')).save(f); im = bpy.data.images.load(f); im.name = name; return im
+def obj(name, P, F, mats, uv=None, mi=None, smooth=True, N=None):
+    """mesh object. uv per corner (faces,k,2) or per vertex"""
+    P = np.asarray(P); F = np.asarray(F); me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F.tolist()); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for m in (mats if isinstance(mats, (list, tuple)) else [mats]): me.materials.append(m)
+    if uv is not None: u = np.asarray(uv); u = u if u.ndim == 3 else u[F]; me.uv_layers.new(name='UVMap').data.foreach_set('uv', u.astype('f4').ravel())
+    if mi is not None: me.polygons.foreach_set('material_index', np.asarray(mi, 'i4'))
+    me.shade_smooth() if smooth else None
+    if N is not None: me.normals_split_custom_set_from_vertices(N.tolist())
+    me.update(); return o
+H0 = dict(brow_z=0., fem=0.)
+def wood(D, size=2048):
+    """a whole head: skin, eyes, lashes, brows. D: description. Returns dict of objects"""
+    M = head(); p = D['person'] if 'person' in D else base.person(D['build'], D.get('shape', {}), D.get('tall'), D.get('edit')); D['person'] = p; C0 = p.co[M.ids]; R = M.S @ C0; C = R[:M.n]; fem = float(D['build'].get('sex') == 'female'); H = dict(H0, fem=fem, **{k: v for k, v in D.items() if k in ('brow_z', 'recede')}); L = D['look']; o = {}
+    tx = paint(H, L, size); ao = mix(.35, 1, ss(.1, .75, ground(size)['open'])); sk = textured('skin_head_' + D['id'], tx['rgb'], tx['nrm'], tx['rough'], ao, r=.5, sss=.12 if L.get('tone') not in ('dark', 'deep') else .05, spec=.42)
+    N = vnormals(R, M.F2); o['head'] = obj('head', R, M.F2, sk, layout(), N=N)
+    ey = textured('eye_' + D['id'], iris_tex(L.get('iris', 'brown'), L.get('seed', 1), 768, L.get('age', .3)), r=.30, spec=.4); wet = kit.material('eye_wet', (1, 1, 1), .03); b = kit.principled(wet); b.inputs['Alpha'].default_value = .07; b.inputs['Specular IOR Level'].default_value = .9; hc = A(L.get('hair', L0['hair'])); g = L.get('grey', 0); la = kit.material('lash_' + D['id'], tuple(hc * .35 + .003), .6)
+    for s, n in ((1, 'l'), (-1, 'r')):
+        c, Re = eye_place(p, s); P, F, uv, Pc, Fc = eyeball(Re); gz = D.get('gaze', (0, 0)); ca, sa = math.cos(gz[0] + .015 * s), math.sin(gz[0] + .015 * s); q = lambda X: (X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])) * .01 + c
+        o['eye_' + n] = obj('eye_' + n, q(P), F[:, ::-1], ey, uv); o['cornea_' + n] = obj('eyewet_' + n, q(Pc), Fc[:, ::-1], wet)
+        for i, (P, F, uv, near) in enumerate(lashes(M, C, s, L.get('seed', 1), 1 + .2 * fem)): o[f'lash_{n}{i}'] = obj(f'lash_{n}{i}', P, F, la, uv)
+        P, F, near = tearline(M, C, s, c, Re); o['tear_' + n] = obj('tear_' + n, P, F, wet)
+    P, F, uv, bd = brows(int(L.get('seed', 1)), L.get('brow', 1.), fem); P = binder.follow(bd, R); o['brow'] = obj('brow', P, F, kit.material('brow_' + D['id'], tuple(mix(hc, A(.42, .40, .38), g * .8) * .8), .55), uv); return o
+def brows(seed, dens, fem):
+    rng = np.random.default_rng(seed + 5); n = int(330 * dens); x = .75 + 4.4 * rng.beta(1.25, 1.35, n); side = np.where(rng.random(n) < .5, 1, -1); b, h = brow_line(x, dict(H0, fem=fem)); v = rng.uniform(-1, 1, n) * .85; z = b + h * v; p = binder.front(x * side, z); inn = ss(2.0, .8, x)
+    d = nrm(np.stack([side * (mix(.85, .15, inn) + rng.normal(0, .12, n)), 0 * x - .28 + ss(3, 5, x) * .5, mix(.25, 1.0, inn) - v * .45 * (1 - inn) + rng.normal(0, .12, n)], 1)); L = (.60 + .25 * rng.uniform(-1, 1, n)) * mix(1, .8, inn) * (1 - .25 * fem) * .01
+    P, F, uv = strips(p, d, L, .00015 * rng.uniform(.8, 1.2, n), np.stack([.18 * side, .30 + 0 * x, -.25 - .2 * v], 1), 3, N=np.tile(A(0, -.2, 1), (n, 1))); bd = binder.surface(np.repeat(p, 8, 0)); bd['off'] = P - np.repeat(p, 8, 0) + A(0, -.0002, 0); return P, F, uv, bd

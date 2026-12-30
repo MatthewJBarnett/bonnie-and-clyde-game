@@ -74,12 +74,15 @@ const limited=mission('limited','Mile Forty-One',[1932,10,14],'cap_purdy','hoove
  talk('cap_purdy',`cap_purdy: State your name and your trade. No. On reflection, do not.
   cap_purdy: Ten years ago tonight the Limited met a freight head-on at Stringtown. Nine dead. The inquiry found that the conductor had ignored a train order. I was the conductor.
   clyde: Did you ignore it?
+   > st_clair: And did you? I ask it once.
+   > blanche: I am sorry, Captain, but I have to ask. Did you?
   cap_purdy: I said there was no order. I have said so for ten years, chiefly to men looking at their own watches. Now, this one was my fireman's. Amos Teale. His sister put it in my hand at the graveside. Last night it stopped, and I took the back off.
   bonnie: There's paper folded in there.
   cap_purdy: "Limited, take the siding at Stringtown and wait for freight six." So there WAS an order. Amos had it, and it has been ticking against my ribs for ten years.
-  cap_purdy: I should like to know what else I have been wrong about. The place is mile forty-one. I do not go there. Would you?`,{...cp,music:'sorrow',spawn:[who('cap_purdy',open('hoover_camp',6,4)),prop('campfire','prop_campfire',open('hoover_camp',9,6))]}),
- go(open('stringtown_dance',-24,30),10,'Drive to the railroad siding beside the Stringtown dance platform',{...cp,spawn:[who('zeke_malloy',open('stringtown_dance',4,6)),thing('lens',open('stringtown_dance',-34,42),'Switch lamp lens, red paint over green glass'),prop('mile','prop_fence_post',open('stringtown_dance',-26,36))],
+  cap_purdy: I should like to know what else I have been wrong about. The place is mile forty-one. I do not go there. Would you?`,{...cp,music:'sorrow',spawn:[who('cap_purdy',open('hoover_camp',6,4)),prop('campfire','campfire',open('hoover_camp',9,6))]}),
+ go(open('stringtown_dance',-24,30),10,'Drive to the railroad siding beside the Stringtown dance platform',{...cp,spawn:[who('zeke_malloy',open('stringtown_dance',4,6)),thing('lens',open('stringtown_dance',-34,42),'Switch lamp lens, red paint over green glass'),prop('mile','fence_post',open('stringtown_dance',-26,36))],
   say:`bonnie: What are we looking for? It's ten years old.
+   > nelson: Ten YEARS old? What am I supposed to find, a ticket?
   clyde: Whatever nobody bothered to pick up.`}),
  st('photograph','Two tracks: the main line and the siding. Photograph the rails where the old burn marks are',{at:open('stringtown_dance',-28,38),
   say:`clyde: The rails on the main line are stamped 1909. These are stamped 1922. They replaced the SIDING.
@@ -87,11 +90,13 @@ const limited=mission('limited','Mile Forty-One',[1932,10,14],'cap_purdy','hoove
   clyde: She was in the siding, waiting. Exactly where the order told her to be.`}),
  st('collect','Search the weeds along the siding for anything off the signal',{keys:['lens'],
   say:`bonnie: Lamp glass. It's red one side, and green where it's chipped. Somebody painted it.
-  clyde: Paint's on the inside. You'd do that at a bench, with a lamp and a good chair. Not out here in the dark.`}),
+  clyde: Paint's on the inside. You'd do that at a bench, with a lamp and a good chair. Not out here in the dark.
+   > ma_barker: Paint's on the inside. That was done sitting down, at a table, by somebody with good light and a bad conscience.`}),
  talk('zeke_malloy',`zeke_malloy: YOU'RE STANDING ON IT! That's where the dining car was!
   bonnie: You were here that night?
   zeke_malloy: Calling the dance. It was a Saturday. We were in the middle of "Leather Britches" and the freight came by blowing, and then it turned off the main line, neat as you please, into the side where the Limited was sitting. Like it had been asked.
   clyde: A freight doesn't turn by itself. Somebody threw the switch.
+   > dillinger: Freights don't turn by themselves. I've lain under enough of them to know. Somebody threw the switch.
   zeke_malloy: WELL, I SAID SO! They told me a fiddler isn't a witness. I kept the padlock off that switch. It's in the box under the platform with everything else folks have dropped here. Mind the teeth.`,cp),
  use(open('stringtown_dance',2,2,{layer:'back'}),'Dig through forty years of lost property','Find the switch padlock under the dance platform',{hold:4,
   say:`bonnie: Garters. A glass eye. Here. It isn't broken. It isn't even scratched.
@@ -135,6 +140,7 @@ const limited=mission('limited','Mile Forty-One',[1932,10,14],'cap_purdy','hoove
   waves:[{delay:4,spawn:[foe('tie_a','Railroad detective',open('hoover_camp',34,-10),'bat'),foe('tie_b','Railroad detective',open('hoover_camp',36,6),'bat')]},{delay:34,spawn:[foe('tie_c','Railroad detective',open('hoover_camp',-26,20),'revolver'),foe('tie_d','Railroad detective',open('hoover_camp',30,18),'bat')]}],
   say:`cap_purdy: Gentlemen! This camp observes silence at ten!`}),
  talk('cap_purdy',`clyde: Your train was where it should have been, Cap. She was standing in the siding. The freight was turned into her on purpose.
+   > floyd: You were right where you ought to have been, Cap. She was in the siding. Somebody turned the freight in on her.
   cap_purdy: ...In the siding. Amos took the siding. Good boy. Good boy, Amos.
   bonnie: The key belonged to the superintendent, Thaddeus Crewe.
   cap_purdy: He pinned the badge back on my cap himself, after the inquiry. He said he bore me no ill will. He is a vice-president now.
@@ -156,6 +162,8 @@ const coffins=mission('ninth','Nine Coffins',[1932,12,9],'gus_halloran','dallas_
  go(back('west_dallas_church',6,12),7,'Find the railroad plot behind Eagle Ford Chapel',{hour:23,...cp,music:'tension',spawn:[who('eli_greer',back('west_dallas_church',12,6)),prop('stone','crate',back('west_dallas_church',6,14))]}),
  talk('eli_greer',`eli_greer: I heard shovels. I came out to say something from Scripture, and then I saw it was you.
   clyde: We only want to look, Pastor.
+   > blanche: My father is a preacher, sir. I would not do this if I could think of another way.
+   > kelly: We're just looking, Padre. Honest.
   eli_greer: That is what they said at the other tomb, and it was empty too. Dig in the soft end. And I want that turf back in squares.`),
  use(back('west_dallas_church',6,13),'Dig','Take turns with the shovel. Somebody watch the road',{hold:7,say:`bonnie: It's nailed. Properly nailed.
   clyde: Open it.
@@ -191,6 +199,7 @@ const coffins=mission('ninth','Nine Coffins',[1932,12,9],'gus_halloran','dallas_
  jump('gaunt'),
  lab('right'),
  use('@bather_b','Sit down across his cards','Join Mr. Lovelace, quietly',{hold:2,say:`clyde: Black nine on the red ten, Mr. Gaunt.
+   > st_clair: Black nine on the red ten, Mr. Gaunt. You bank as badly as you play.
   bather_b: ...How did you know?
   bonnie: You went under when the train came.`}),
  lab('gaunt'),
@@ -199,6 +208,7 @@ const coffins=mission('ninth','Nine Coffins',[1932,12,9],'gus_halloran','dallas_
   clyde: And he paid you to stay in that coffin.
   bather_b: Two hundred a month. The first week I meant to go to the police. Then it was the second week. I have the true ledger. It is the only reason I am still a dead man, and not a dead man.
   bonnie: Cap Purdy eats out of a lard can.
+   > floyd: Cap Purdy eats out of a lard can. He'd have shared it with you.
   bather_b: I know where he eats. I looked it up. I look it up every year.`,{...cp,music:'sorrow'}),
  pick('Two cars have pulled up under the trees. Gaunt has gone white. He sent Crewe a telegram the minute he saw you.',[
   ['witness','"You are getting up out of that coffin." Bring him, alive, to say it aloud.','witness','mys_gaunt_witness',{sympathy:3}],
@@ -207,6 +217,7 @@ const coffins=mission('ninth','Nine Coffins',[1932,12,9],'gus_halloran','dallas_
  st('eliminate','Crewe\'s men want him back in the box. Stop them',{keys:['hush_0','hush_1','hush_2'],heat:1,music:'shootout',failIf:[{dead:'bather_b'}],spawn:[foe('hush','Crewe\'s man',front('hot_springs',10,14),'revolver',{count:3,spread:7})]}),
  st('deliver','Drive the late Mr. Gaunt to Eagle Ford Chapel. The pastor has room',{ped:'bather_b',at:'west_dallas_church',...cp,failIf:[{dead:'bather_b'}],say:`bather_b: Is that... is that my grave?
   clyde: The turf goes back in squares.
+   > if party 2
   bather_b: They spelled my name right. I always wondered.`}),
  end('witness','Merritt Gaunt lives in the vestry, and sweeps the chapel. He has been over to read his own stone several times. Pastor Greer has him weeding the row.'),
  jump('done'),
@@ -228,6 +239,8 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
   gus_halloran: I saw the stone come through on a flatcar. There's a back to it, Cap. I didn't like to say.
   cap_purdy: "Lost through the negligence of E. Purdy, conductor." In granite. I have looked at my shoes for ten years. Granite is a good deal longer.
   clyde: Crewe's unveiling it himself?
+   > kelly: And this Crewe's showing up in person? He's got some neck.
+   > st_clair: Mr. Crewe attends in person? How convenient of him.
   cap_purdy: At noon. I am going to attend. I have pressed the coat. What I require is somebody to stand next to me and be believed.`,{...cp,music:'sorrow',spawn:[who('cap_purdy',open('hoover_camp',6,4)),who('gus_halloran',open('hoover_camp',9,3))]}),
  pick('Crewe will have an answer for everything. What do you still need, before noon?',[
   ['key','Key number three. Gus says Crewe wears it on his watch chain, for luck.','key'],
@@ -245,6 +258,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
  use(back('dallas_station',-13,16),'Look in his writing desk','While he is under the towel, see what he means to say',{hold:3,onDone:{flags:f('mys_crewe_speech')},
   say:`bonnie: It's his speech. He cries on page two. It says "pause and weep".
   clyde: What's the last page?
+   > if party 2
   bonnie: "Any questions will be answered by the sheriff."`}),
  use(road('dallas_station',10,2),'Help Cap up onto the step','Gus has borrowed an engine. Put Cap Purdy aboard',{...cp,hour:10.5,spawn:[who('cap_purdy',front('dallas_station',4,4)),who('gus_halloran',front('dallas_station',6,4))],
   say:`gus_halloran: One engine, one coach, and nobody's asked me what for yet. She's yours, Cap.
@@ -253,7 +267,8 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
   cap_purdy: ALL ABOARD!`}),
  st('race','Crewe\'s detectives mean to throw the switch against them again. Beat the train to Stringtown',{checkpoints:[road('dallas_theatre',20),road('love_field'),road('state_line_store'),road('stringtown_dance',-20)],laps:1,rivals:[],timeLimit:260,train:{roll:['dallas_station','stringtown_dance']},music:'chase'}),
  st('eliminate','Two men are at the siding with a key and a crowbar. Put them on the ground. Fists will do',{keys:['switch_a','switch_b'],...cp,
-  spawn:[foe('switch_a','Railroad detective',open('stringtown_dance',-26,36),'bat'),foe('switch_b','Railroad detective',open('stringtown_dance',-22,40),'fists')],say:`bonnie: Same switch. Same trick. He doesn't have much imagination.`}),
+  spawn:[foe('switch_a','Railroad detective',open('stringtown_dance',-26,36),'bat'),foe('switch_b','Railroad detective',open('stringtown_dance',-22,40),'fists')],say:`bonnie: Same switch. Same trick. He doesn't have much imagination.
+   > dillinger: Same switch, same trick. If you're going to be a crook, have a second idea.`}),
  use(open('stringtown_dance',-26,37),'Hold the switch for the main line','Set the switch, and stand on it until she is by',{hold:6,say:`clyde: Here she comes. Hold it. Hold it.
   cap_purdy: MILE FORTY-ONE! Mind the step!`}),
  talk('crewe',`crewe: "...and so we carve in stone what we can never..." Who let that man up here?
@@ -266,7 +281,8 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
  lab('stumble'),
  talk('crewe',`crewe: Paint! Bookkeeping! What has that to do with an old man who ran past his orders? Deputy, there is a warrant for these people, I believe, in six states.
   zeke_malloy: SHE WAS IN THE SIDING! I WAS HERE! LOOK AT THE RAILS, YOU GREAT TURNIPS!
-  bonnie: The fiddler's right. Look down. You are standing on it.`,{heat:1,onDone:{flags:f('mys_stumbled'),sympathy:-1}}),
+  bonnie: The fiddler's right. Look down. You are standing on it.
+   > buck: The old boy's right. Look down, folks. You're standing on it.`,{heat:1,onDone:{flags:f('mys_stumbled'),sympathy:-1}}),
  lab('second'),
  talk('crewe',`crewe: ...In the siding. Very well. Then the freight ran in by some accident of the switch. A tramp. A wrecker with a crowbar. Who can say, after ten years?`),
  pick('He is sweating. The deputy has not moved, but he has stopped looking at you, and started looking at Crewe.',[
@@ -275,6 +291,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
  lab('slip'),
  talk('crewe',`crewe: Exactly! Somebody! A vandal with a paintbrush! Now, if there is nothing else...
   bonnie: There is something else. What's that you keep feeling for, on your watch chain?
+   > ma_barker: Stand still when I'm speaking to you. What is it that you keep feeling for, on that watch chain?
   crewe: My... where is my key?
   clyde: Number three. Here.`),
  lab('locked'),
@@ -300,6 +317,7 @@ const vim=mission('vim','The Dead Write In',[1932,11,3],'sparks_delgado','radio_
  news:{headline:'BORDER STATION DROPS "VIM HOUR"',body:'Dr. Lucius Bodine\'s nightly talk on radium will not be heard again. In its place the station played four hours of dance music. Purchasers of Radium Vim are asked by Parkland Hospital to put the bottle down, walk away from it, and telephone.'}},[
  talk('sparks_delgado',`sparks_delgado: Listen to this. "Dear Doctor, since taking Radium Vim I feel twenty years younger. Mrs. Edith Crowell, Enid." That went out Tuesday. A hundred thousand watts.
   clyde: Good for Mrs. Crowell.
+   > ma_barker: I took a bottle of that once. It took the paint off a sink.
   sparks_delgado: She was buried in March! Her nephew sells me valves! So I looked up the others. Five names. Five funerals. I am broadcasting to Canada on behalf of a graveyard!
   bonnie: Maybe he just doesn't keep up with his post.
   sparks_delgado: Then who is WRITING it? Bodine's got the back rooms. Him, his nurse Miss Hallam, and Mr. Voight, who handles the money. The letters come in on that trolley. Look at them. I'll be over here, being an engineer.`,{...cp,spawn:[who('sparks_delgado',front('radio_mast',2,3)),thing('letter_a',inn('radio_mast',-2,-1),'Letter from Mrs. Crowell'),thing('letter_b',inn('radio_mast',3,-2),'Letter from Mr. Tibbs of Guymon'),thing('letter_c',back('radio_mast',-3,3),'Letter from the late Judge Orme')]}),
@@ -316,6 +334,7 @@ const vim=mission('vim','The Dead Write In',[1932,11,3],'sparks_delgado','radio_
   spawn:[cop('bottler_a','Bottler',back('radio_mast',-6,7),{preset:'worker',faction:'guard',weapon:'bat'}),cop('bottler_b','Bottler',back('radio_mast',7,8),{preset:'worker',faction:'guard',weapon:'bat'}),prop('vats','barrel',cellar('radio_mast',-4,-5))]}),
  st('photograph','Photograph the shelf of gold labels. The photograph will come out by itself',{at:cellar('radio_mast',-3,-5),say:`bonnie: They glow. They're pretty.
   clyde: Don't touch the... Look at this. A ledger. "Voight Mutual Benefit." Every life member, and what he's worth, and a tick. The ticks are in green ink.
+   > blanche: Don't touch that. Don't breathe near it, either. Now look at this ledger. "Voight Mutual Benefit." Every life member, and what he's worth, and a tick. The ticks are in green ink.
   bonnie: Bodine signs his photographs in purple. Everything he owns is purple.
   clyde: And there's an empty gold label in the bin with a set of teeth marks in the cork. There's a case marked "L.B., personal". Somebody here drinks it.`}),
  pick('A dropped e. Green ink. A man who drinks his own medicine. Who is killing the life members?',[
@@ -325,18 +344,20 @@ const vim=mission('vim','The Dead Write In',[1932,11,3],'sparks_delgado','radio_
  lab('nurse'),
  talk('voight',`voight: Miss Hallam! Well, I never. In our own office. I am so grateful to you. I shall deal with her myself.
   bonnie: He's shut her in the cold store. He thanked us, and he shut her in.
-  clyde: What colour was that pen in his pocket?
+  clyde: What color was that pen in his pocket?
   bonnie: ...Green.`,{spawn:[soul('voight','banker','Mr. Harley Voight',inn('radio_mast',2,2))]}),
  st('rescue','Get Miss Hallam out of the cold store and up into the air',{key:'hallam',at:back('radio_mast',2,8),failIf:[{dead:'hallam'}],spawn:[soul('hallam','woman_town','Miss Alice Hallam',cellar('radio_mast',3,-4),'cower')]}),
  jump('truth'),
  lab('bodine'),
  st('hold_up','Put it to Dr. Bodine in his dressing room',{key:'bodine',spawn:[soul('bodine','doctor','Dr. Lucius Bodine',inn('radio_mast',-3,0),'sit')],say:`bodine: Poison? My dear friends, I take four bottles a day! Look at me! I have never... forgive me. It is only a tooth. They have been loose.
-  clyde: He doesn't know. Lord. He believes it.`}),
+  clyde: He doesn't know. Lord. He believes it.
+   > dillinger: He doesn't know. I've met every kind of con man there is, and this fellow bought his own bottle.`}),
  lab('voight'),
  lab('truth'),
  talk('hallam',`hallam: You read the first letters. Somebody finally read the first letters.
   hallam: Edith Crowell was my mother. I took this job in April to find out what was in the bottle, and by then he had sixty life members, and three lawyers, and a sheriff.
   bonnie: So you wrote to him from the dead.
+   > st_clair: So you let the dead do the writing. My dear, that is the best letter campaign I ever saw.
   hallam: I thought, somebody will hear a name and say, "But I went to her funeral." A hundred thousand watts, every night for five months. You are the first who ever looked it up.
   clyde: That was Sparks. He's shy about it.`,{...cp,music:'sorrow',spawn:[soul('hallam','woman_town','Miss Alice Hallam',back('radio_mast',2,8))]}),
  st('chase','Voight is leaving in the mail truck with two hundred gold labels for Dallas. Stop him',{key:'vim_truck',distance:12,path:[road('radio_mast',90),'kansas_racetrack'],music:'chase',failIf:[{dead:'voight_d'}],spawn:[soul('voight_d','banker','Mr. Harley Voight',road('radio_mast',40),'drive'),car('vim_truck','truck_mail','radio_mast',40,{driver:'voight_d'})]}),
@@ -370,13 +391,17 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
  use(front('platte_store',1,2),'Buy a map, one dollar','Ask at the counter of Slim\'s Castle about buried treasure',{onDone:{money:-1},spawn:[who('slim_dawkins',front('platte_store',0,2))],
   say:`slim_dawkins: Shh! I got just the one. Found it in the wall. My own dear grandmother wept to part with it.
   bonnie: The ink's wet.
+   > kelly: The ink's still... hey. That's a good racket.
   slim_dawkins: That's how you know it's fresh.`}),
  go(back('platte_store',0,24),12,'Follow the map to the X',{onFoot:true,spawn:[ped('diggers','farmer','Treasure hunter',back('platte_store',0,34),'work',{count:8,spread:9}),prop('spoil','haystack',back('platte_store',10,30)),prop('spoil2','sandbags',back('platte_store',-8,30))],
   say:`clyde: It's a very square hole.
   bonnie: It's a rectangle. Thirty feet by sixty. It's deeper at one end.
-  clyde: He's got thirty men digging him a swimming pool, and they've paid HIM.`}),
+  clyde: He's got thirty men digging him a swimming pool, and they've paid HIM.
+   > dillinger: He's got thirty men digging him a swimming pool, and they've paid HIM. I have been in the wrong business.
+   > st_clair: Thirty men are digging him a swimming pool, and have paid for the privilege. I should like to meet this Slim.`}),
  use(back('platte_store',2,34),'Dig, since you are here','Take a shovel each. You did pay a dollar',{hold:6,...cp,say:`bonnie: I hit something. It rang.
-  clyde: If this is a cash box, I am going to apologise to a man in a paper crown.
+   > nelson: I hit something. If this is another rock, I'm shooting it.
+  clyde: If this is a cash box, I am going to apologize to a man in a paper crown.
   bonnie: It's a roof. It's the roof of a CAR.`}),
  st('collect','Clear the mud from the windows, and see what the car has kept',{keys:['satchel','key_two','jug'],spawn:[prop('buried','crate',back('platte_store',2,35)),thing('satchel',back('platte_store',3,36),'Satchel: gold coins and a receipt'),thing('key_two',back('platte_store',1,35),'Cabin key, Red Crown, number 2'),thing('jug',back('platte_store',2,37),'Stone jug, empty')],
   say:`bonnie: There's somebody in it. He's been in it a good long while. He's still got his hat on.
@@ -388,8 +413,9 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
   slim_dawkins: I never! There's a big X! Boys. Boys, put the shovels down.`,{...cp,spawn:[who('slim_dawkins',back('platte_store',4,28)),who('viola_crabtree',back('platte_store',8,28))]}),
  use('@viola_crabtree','Ask about cabin two','Ask Viola Crabtree why he had her key',{hold:1.5,say:`viola_crabtree: Mr. Crull took cabin two for the night of the great storm, the ninth of June. The road was a river. He said he was walking out on Slim. Then he sat and looked at the wall for an hour, and he said, "No. I'll go and give it back to the long fool."
   viola_crabtree: He had had a drink. He drove off with his lamps on, and I never got the key.`}),
- use('@slim_dawkins','Ask about the hole','Ask Slim what this field was, in June 1926',{hold:1.5,say:`slim_dawkins: The moat. I started a proper moat, that spring. Twelve foot deep. Then the storm filled it to the brim, and in the morning it was all just mud, and I thought, well, that's a sign, and I had a fellow with a mule push the rest in on top.
-  slim_dawkins: I never looked. Why would I look? It was a hole full of mud.`}),
+ talk('slim_dawkins',`clyde: What was this field, in June of '26?
+  slim_dawkins: The moat. I started a proper moat, that spring. Twelve foot deep. Then the storm filled it to the brim, and in the morning it was all just mud, and I thought, well, that's a sign, and I had a fellow with a mule push the rest in on top.
+  slim_dawkins: I never looked. Why would I look? It was a hole full of mud.`),
  pick('Lamps on, third gear, no wound, nine hundred dollars nobody took. A storm. A moat with no fence. Thirty men with shovels want an answer.',[
   ['slim','Slim killed him for the money and buried him.','mob','mys_pond_mob',{sympathy:-3}],
   ['viola','Viola Crabtree. She was the last to see him, and he had her key.','mobv','mys_pond_mob',{opinions:{viola_crabtree:-30}}],
@@ -404,6 +430,7 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
  lab('truth'),
  talk('slim_dawkins',`slim_dawkins: He was coming back.
   clyde: He'd got as far as your front yard.
+   > buck: He'd got as far as your front yard, friend. That's a brother, or near enough to one.
   slim_dawkins: Six years I've told that story. "My partner, the thief." I tell it to every tourist. I do the voice. His sister comes by, every June. She pays for her own pie. She stands there and lets me do the voice.`,{...cp,music:'sorrow'}),
  pick('Nine hundred dollars in gold, in a dead man\'s satchel, with a receipt.',[
   ['sister','It goes to his sister in Joplin. Slim carries it up the steps himself.','sister','mys_pond_sister',{sympathy:4}],
@@ -417,7 +444,8 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
  end('sister','Miss Crull gave half of it back. She said that Jasper would have wanted to see the moat.'),jump('done'),
  lab('pool'),
  use(back('platte_store',2,30),'Carve the marker','Help Slim put up a board',{hold:4,say:`slim_dawkins: "Jasper Crull. Partner." Is that enough?
-  clyde: It's what he drove back for.`}),
+  clyde: It's what he drove back for.
+   > floyd: That's a good word. I'd be glad of it on mine.`}),
  end('pool','The hole was finished in October. Thirty men had already done most of it, at a dollar a head.'),jump('done'),
  lab('keep'),
  st('escape','Thirty men with shovels have the same idea. Leave',{heatBelow:1,heat:1,music:'chase'}),
@@ -435,6 +463,7 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
   clyde: You have a ghost?
   lena_ostrander: I had an excellent ghost! Mr. Basil Fane, late of the Orpheum. Two dollars a night, his own sheet. The salesmen adored it. On Tuesday he found something better in Tulsa. On Wednesday, at ten past three, it walked.
   bonnie: Somebody else has borrowed the sheet.
+   > nelson: So shoot it. If it bleeds, throw it out.
   lena_ostrander: There is no sheet! It is barefoot, it is slow, and it SPEAKS. It says the names of the dead. Room nine heard it. Four of my five guests are packing. I would like it to stop, or I would like it to sign a contract.`,{...cp,spawn:[who('lena_ostrander',inn('boise_hotel',1,3))]}),
  st('collect','Share out the floors and search: the landing, the linen room, the back stairs',{keys:['print','button','matches'],spawn:[thing('print',inn('boise_hotel',-3,-2,{level:'top'}),'Tracing of a bare footprint, broad, turned out'),thing('button',inn('boise_hotel',4,1,{level:'top'}),'Waistcoat button, shiny with wear'),thing('matches',back('boise_hotel',2,3),'Three pencils, dropped by the back stairs')],
   say:`bonnie: A foot in the dust. It's broad. It turns out like a duck's.
@@ -445,11 +474,14 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
   lena_ostrander: Vogel. Harte. Nygaard. Harker. Tandy. I thought, dead people. And then I thought, no, I know them. They had farms.`),
  use(inn('boise_hotel',0,2,{level:'top'}),'Turn down the lamp','Take room fourteen, and wait for ten past three',{hold:3,hour:3,...cp,music:'tension',
   say:`bonnie: Do you believe in them?
+   > if party 2
   clyde: I've got a few of my own. They don't use the stairs.
+   > if party 2
   bonnie: ...Listen. Bare feet.`}),
  st('follow','Something is walking down the corridor. Stay close, and do not let the boards creak',{key:'walker',path:[inn('boise_hotel',-3,-2,{level:'top'}),inn('boise_hotel',3,2),front('boise_hotel',0,5),front('boise_bank',0,8)],min:3,max:18,spawn:[soul('walker','man_town','The ghost',inn('boise_hotel',-4,-3,{level:'top'}),'scripted'),who('prudence_tuttle',back('boise_hotel',3,4))],
   say:`walker: Lot nineteen. Vogel, one hundred and sixty acres. Sold. Lot twenty. Harte. Sold. Lot twenty-one...
   bonnie: It's bidding.
+   > floyd: That's an auction. I've stood at those. Those are people's farms.
   clyde: It's tried the bank's door. It's turning round. Where did it... there's a step on the back stairs.`}),
  pick('It went into the dark, and there is somebody on the back stairs with a lamp. A broad foot. A worn waistcoat. Lots, sold, one after another. Who walks?',[
   ['prudence','Miss Tuttle. She has the pencils, and she knows every farm the bank ever took.','prudence','mys_ghost_prudence',{opinions:{prudence_tuttle:-20}}],
@@ -484,6 +516,7 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
   bonnie: You said a number as well. "Second book, behind the flour, in the Mercantile's old cellar."
   horace_pell: Did I? That's where he keeps the real one. Mr. Crane. What he paid and what he said he paid. I carried it there. I wasn't ever going to tell. I suppose I didn't.
   clyde: You were asleep. Nobody can hold you to it.
+   > blanche: You were asleep, Mr. Pell. Nobody is judged for what they say asleep. I have looked into it.
   horace_pell: That's the first good news I've had in about four years.`,{...cp,music:'sorrow'}),
  pick('He is asleep again before you have found him a blanket. Properly, this time. He told you where the second book is, and he will never know that he did.',[
   ['use','Get the book tonight, while the dust is up.','use','mys_ghost_used',{opinions:{silas_crane:-15}}],
@@ -510,11 +543,13 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
  talk('hollis_finch',`hollis_finch: You went out to the cave, perhaps? Everyone has. Ten cents. "The Bluff Dweller, two thousand years old." I took Mrs. Pruitt, on Sunday. She thought that he looked peaceful.
   hollis_finch: The left arm is broken below the elbow, and mended, with a steel pin and two screws. I am not asking whether that strikes you. I only observe that they were my screws.
   clyde: You know who he is.
+   > st_clair: You know perfectly well who he is, Doctor. You have come to be asked.
   hollis_finch: Dewey Strand. A miner. He talked too much, and I liked him. In the winter of 1920 he left for Montana, everybody said so. He left owing me four dollars.
   hollis_finch: A museum is paying five hundred for him on Saturday. I should like to know how he got from Montana to two thousand years ago. And I would rather that you asked than I did.`,{...cp,spawn:[who('hollis_finch',front('platte_doctor',1,2))]}),
  go(open('ozark_mine_cave',4,10),10,'Pay your dime at Bluff Dweller Cave',{onDone:{money:-0.1},...cp,spawn:[soul('carl','worker','Carl Strand',open('ozark_mine_cave',2,8)),soul('prof','man_town','Professor Ames-Carter',open('ozark_mine_cave',-4,6)),ped('trippers','woman_town','Sightseer',open('ozark_mine_cave',8,14),'wander',{count:4,spread:5})]}),
  talk('carl',`carl: Step this way, mind your heads. He was a chief, or a priest, or a hunter. The professor says any of those. Don't touch him, ma'am. Please don't touch him.
   bonnie: Strand. You'd be a relation of Dewey Strand's?
+   > buck: Strand. Would you be Dewey Strand's brother? I've got a brother myself. You look like you have.
   carl: My brother. He's in Montana. He's got a ranch. ...That's ten cents each.`),
  st('photograph','Photograph the Bluff Dweller while Carl is counting dimes',{at:open('ozark_mine_cave',-3,-14,{layer:'cellar',indoor:true}),spawn:[prop('mummy','crate',open('ozark_mine_cave',-3,-16,{layer:'cellar',indoor:true})),thing('tag',open('ozark_mine_cave',-6,-17,{layer:'cellar',indoor:true}),'Brass lamp tag, number 88'),thing('knot',open('ozark_mine_cave',1,-18,{layer:'cellar',indoor:true}),'A length of new rope, tied by a timberman')],
   say:`clyde: His skin's gone green. Like a church roof.
@@ -540,6 +575,7 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
  talk('orrin_maddox',`orrin_maddox: Carl Strand, for murder? Well, that's a help. The company's been after me to arrest somebody by the name of Strand since 1919.
   carl: I didn't... I found him. I FOUND him! Ask them who nailed the boards!
   bonnie: The boards were nailed from the outside. In 1920. How old was Carl, in 1920?
+   > dillinger: Those boards were nailed from the outside. I know which side of a door I'm on. How old was Carl, in 1920?
   clyde: ...Fifteen.
   orrin_maddox: I can lose the key for a day or two. That's as far as I go.`,{spawn:[who('orrin_maddox',front('joplin_police',2,3)),soul('carl','worker','Carl Strand',front('joplin_police',4,3),'surrender')]}),
  st('hold_up','Persuade the jailer to lose the key at once',{key:'jailer',spawn:[cop('jailer','Jailer',front('joplin_police',-3,4),{essential:true})],onDone:{heat:1.5}}),
@@ -550,6 +586,8 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
  lab('company'),lab('home'),
  talk('carl2',`carl2: He was on the ledge. The water had kept him. He looked just the way he did going out of the door. I knew him by the arm.
   clyde: And you charged ten cents.
+   > nelson: And you sold TICKETS?
+   > blanche: And you let them pay ten cents.
   carl2: I went to the company. They said that he was in Montana, and showed me the letter. So I thought, all right. If he's nobody, he can be anybody. Ma's owed thirteen years of him. The professor gave me fifty dollars, just to look.
   carl2: He'd have laughed. Dewey. He'd have laughed till he was sick. ...I can't stop people from touching him.`,{...cp,music:'sorrow',spawn:[soul('carl2','worker','Carl Strand',open('ozark_mine_cave',2,8),'sit'),soul('prof2','man_town','Professor Ames-Carter',open('ozark_mine_cave',-4,6)),car('museum','truck_mail','ozark_mine_cave',12)]}),
  pick('The museum\'s truck is here, with straw in a crate. Five hundred dollars. His mother is seventy, and rents one room.',[
@@ -558,7 +596,8 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
  lab('bury'),
  st('eliminate','The company would rather he stayed ancient. Keep its men away from the cave',{keys:['co_a','co_b','co_c'],music:'shootout',spawn:[foe('co_a','Company man',open('ozark_mine_cave',30,18),'shotgun'),foe('co_b','Company man',open('ozark_mine_cave',26,26),'revolver'),foe('co_c','Company man',open('ozark_mine_cave',34,8),'bat')]}),
  st('deliver','Drive him to the burying ground above the quarry. Slowly',{vehicle:'museum',at:'joplin_quarry',...cp,failIf:[{vehicleDestroyed:'museum'}],say:`carl2: He always said he'd get out of that hole on his own two feet.
-  bonnie: You carried him. That counts.`}),
+  bonnie: You carried him. That counts.
+   > buck: You carried him. When it's your brother, that's the whole job.`}),
  end('bury','There were four hundred at the quarry on Sunday, in their work clothes, with their lamps lit. Doc Finch wrote out the certificate himself. Under "cause" he put a good deal more than there was room for. Then he paid the four dollars.'),jump('done'),
  lab('sell'),
  use('@prof2','Take the five hundred','Close the sale with the professor',{hold:2,say:`prof2: A priest, I believe. Observe the serenity. One feels that he knew his own importance.
@@ -576,6 +615,7 @@ const glove=mission('glove','Lost, One Grey Glove',[1933,10,9],'moses_tate','dal
  talk('moses_tate',`moses_tate: Lock the door. Sit in the second chair. The third one is out of order.
   moses_tate: "LOST, one grey glove, left hand, near Main and Akard. Reward, 9." There is no glove. Left hand means the storm drain. Right hand would be the roofs. Main and Akard is where to stand. Nine is the hour.
   bonnie: It's a timetable.
+   > st_clair: It is a timetable. In Harlem we did it with numbers. This is much prettier.
   moses_tate: Some people have to leave Dallas between one evening and the next morning. A man who was accused of looking. A woman who testified. For eleven years they have read the paper, and gone where it says, and been in Chicago by Wednesday. Twenty-nine of them.
   moses_tate: The last three stood where I told them to stand. And nobody in Chicago has seen them. Somebody is reading my newspaper.`,{...cp,music:'tension',spawn:[who('moses_tate',inn('dallas_barber',1,0)),who('lonnie_tate',inn('dallas_barber',-3,1))]}),
  st('collect','Three people know this code. Find what each of them left behind, here and in the alley',{keys:['clip_a','clip_b','draft'],spawn:[thing('clip_a',inn('dallas_barber',3,-1),'Clipping, 2 October, "near Elm and Akard"'),thing('clip_b',back('dallas_barber',2,3),'A handbill: reward for runaways, Colonel Gadsby\'s Labor Agency'),thing('draft',inn('dallas_barber',-2,-2),'Moses\'s own draft for 2 October, "near Main and Akard"')],
@@ -607,13 +647,15 @@ const glove=mission('glove','Lost, One Grey Glove',[1933,10,9],'moses_tate','dal
  lab('clerk'),
  use(roof('dallas_paper',2,0),'Look down through the skylight','Get onto the roof of the Dispatch, and watch the classified counter',{hour:22,...cp,music:'tension',spawn:[soul('purviance','man_town','Mr. Purviance',inn('dallas_paper',0,0),'work')],
   say:`bonnie: He's got a scrapbook. He's pasted in every one of them, for a year. He's underlined them.
-  clyde: He's telephoning. "Tonight's, Colonel. Left hand. The usual fee."`}),
+  clyde: He's telephoning. "Tonight's, Colonel. Left hand. The usual fee."
+   > kelly: He's on the phone. "Tonight's, Colonel. Left hand. The usual fee." The little rat's got a USUAL.`}),
  pick('There is an advertisement in tomorrow\'s paper, and it is not from Moses. Somebody has to answer it.',[
   ['bait','Go yourselves. One grey glove, in the fog, at the mouth of the drain. The others stay close.','bait'],
   ['tail','Do not wait to be collected. Follow the van from the Colonel\'s own yard.','tail']]),
  lab('bait'),
  st('survive','Stand in the fog with one glove on, and let them take you',{seconds:25,at:drain('dallas_market',-10,-20),spawn:[foe('van_a','Gadsby\'s man',drain('dallas_market',-4,-16),'bat',{behavior:'guard'}),foe('van_b','Gadsby\'s man',drain('dallas_market',-14,-12),'bat',{behavior:'guard'})],say:`van_a: Lost something?
   clyde: A glove.
+   > nelson: Yeah. A glove. You got a problem?
   van_a: Get in. We've got a whole box of them.`}),
  jump('works'),
  lab('tail'),
@@ -627,6 +669,8 @@ const glove=mission('glove','Lost, One Grey Glove',[1933,10,9],'moses_tate','dal
  talk('moses_tate',`moses_tate: They are on the train? All three? ...Then I will sit down.
   moses_tate: This is the list. Twenty-nine, and now three. It has been under that board for eleven years. If Mr. Purviance could find the glove, then somebody can find the board.
   clyde: What do you need it for?
+   > ma_barker: You ought to have burned that years ago. Why ever did you keep it?
+   > st_clair: One does not keep such a list, Mr. Tate. Unless one cannot help it.
   moses_tate: For nothing. So that somebody knows. That is all it was ever for.`,{...cp,music:'sorrow',spawn:[who('moses_tate',inn('dallas_barber',1,0)),who('lonnie_tate',inn('dallas_barber',-3,1))]}),
  pick('Thirty-two names, in three different hands. There is a stove in the corner, for the towels.',[
   ['burn','Burn it. Each of you learns ten names first.','burn','mys_glove_burned',{sympathy:3}],
@@ -650,6 +694,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  talk('augusta_bell',`augusta_bell: Ladies! Gentlemen! And whichever of the two you are! I give you, the vanished town of Calico!
   augusta_bell: One hundred and sixty souls. On the ninth of May, 1884, they rose from the supper table, and they walked into the desert, and they did not come back for their hats. Plates on the tables! I ate off one for a year!
   clyde: What drove them out?
+   > buck: So what got into them?
   augusta_bell: The legend says that Miss Lowe, the schoolteacher, rang the bell to call them to church, and robbed the mine payroll while they prayed. She was never found. Nor was it. But last night the plaster came down in the assay office. And somebody has written behind it.
   bonnie: What does it say?
   augusta_bell: "DO NOT DRINK. H. LOWE." In red. I have been drinking it for three years, darling. Do I look well?`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
@@ -662,6 +707,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  talk('orpha_teel',`orpha_teel: You have a wet foot, dear. The left. Calico? I was twenty-three, and I washed glasses at the Silver Dollar.
   orpha_teel: I told them that the north well was wicked. The stick would not dip. It leaned away, like a horse. Then the Pruett baby died. Then two more. And people began to look at me, and not at the well.
   bonnie: They thought you'd done it.
+   > st_clair: You told them the truth, and so they blamed you. Yes. I am familiar with the arrangement.
   orpha_teel: Somebody has to have done it, dear. Mr. Harlow said witch. Miss Lowe said arsenic, and nobody knew what that was. That night she rang the bell to tell them all. It rang nine times. Then it stopped. In the middle.
   orpha_teel: Mr. Harlow came out and said that she had taken the money and run, and that the well was cursed. So they all ran, too. And I ran in front, because of the rope.`),
  pick('Who made the ninth of May 1884? Harlow\'s payroll was in the assay office safe. The bell stopped in the middle.',[
@@ -676,11 +722,14 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  talk('orpha_teel',`orpha_teel: Yes, dear. That is what they said. You have the same face on that they had.
   orpha_teel: I was the one who said not to drink it. Fifty years, and it still comes out as the same thing. Would you help me up? I should like to sit with somebody else.
   bonnie: We had the assay book in our HAND.
-  clyde: I know. I know we did.`,{music:'sorrow'}),
+   > if party 2
+  clyde: I know. I know we did.
+   > if party 2`,{music:'sorrow'}),
  lab('harlow'),
  go(open('ghost_town',-4,-30),7,'The bell stopped in the middle. Look underneath it',{...cp,hour:21,music:'tension',spawn:[who('augusta_bell',open('ghost_town',0,-26))]}),
  use(open('ghost_town',-4,-34,{layer:'cellar'}),'Lift the fallen bell','The bell fell through the floor. It wants everybody\'s shoulders',{hold:7,say:`augusta_bell: On three! I have lifted an elephant! One!
   bonnie: There's a cellar under it. There's... oh. There she is.
+   > blanche: There's a cellar under it. There's... oh, Lord. There she is. Would somebody take his hat off.
   clyde: She's still holding the rope. The other end of it. Cut. He went up, and he cut it, and he dropped a ton of bronze on her.
   bonnie: And that's an iron box. He put the payroll down here with her, so there'd be somebody to have stolen it.`}),
  st('minigame','Open the payroll box',{game:'safecrack',opts:{difficulty:2,label:'Wells pattern box, 1880'},say:`clyde: It's all here. Every dollar. He never came back for it.
@@ -712,10 +761,12 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  talk('cecil_monroe',`cecil_monroe: Good evening. Mind the step. Walk with me as if you had asked about a taxi.
   cecil_monroe: On Tuesday two hundred and fourteen persons entered this building, and two hundred and thirteen left it. I count, sir. I count, madam. I have never been one short.
   clyde: Who is it?
+   > dillinger: I walk out of places without being counted all the time. Who is it?
   cecil_monroe: Mr. Loomis, of 812. Pleasant. Generous. He carried his own small case, and would not let me touch it. I went up. The bed is made. The case is gone. His hat is on the hook. No gentleman of that kind goes out in the rain without his hat.
   cecil_monroe: The house detective tells me that I have miscounted. I should like very much to have miscounted. Will you go up? You may use the front door. I shall hold it.`,{...cp,spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
  st('collect','Search 812, the linen chute and the ninth floor, which is closed. Take one each',{keys:['hat','plates_s','gravel'],...cp,spawn:[thing('hat',inn('dallas_hotel',4,-3,{level:'top'}),'Mr. Loomis\'s hat. There is a list in the lining'),thing('plates_s',inn('dallas_hotel',-4,-3,{level:'top'}),'Eleven photographs, and what each one costs'),thing('gravel',roof('dallas_hotel',3,2),'One cufflink, L, in the roof gravel')],
   say:`bonnie: He sold photographs. No. He sold them BACK. Eleven people, and a price beside every one.
+   > st_clair: He sold photographs. No. He sold them BACK. Eleven people, and a price beside every one. In my trade that is the one thing which is not done.
   clyde: Cufflink on the roof, by the elevator housing. There's a smear on the ladder. He came up here to meet somebody.
   bonnie: The ninth floor's been closed since the Crash. So why's the dust been swept, from the elevator to the wall?`}),
  talk('mabel_dunning',`mabel_dunning: Number, please. Oh, it's you. Hold this wool. 812 made one call, on Tuesday. To the elevator. I thought, who telephones an elevator?
@@ -728,6 +779,7 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  use(inn('dallas_hotel',0,-4,{level:'top'}),'Pry open the elevator doors on nine','Look at the dial over the elevator. It has been stuck at nine since Tuesday',{hold:4,
   say:`clyde: Eleventh name on the list: "E. Rudge. Daughter. Everything he has."
   bonnie: Everything he has. That's an amount?
+   > if party 2
   clyde: Look down the shaft. No, don't. He's on top of the counterweight. He's been going up and down with it for three days.`}),
  pick('A list with a price on eleven heads. A bass case full of beer. A detective with a new watch. A dial stuck at nine. Who met Loomis on the roof?',[
   ['vance','The orchestra. They carried something heavy out.','vance','mys_short_band',{sympathy:-2}],
@@ -742,12 +794,13 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  lab('cobley'),
  st('hold_up','Ask Mr. Cobley about the watch',{key:'cobley',spawn:[soul('cobley','guard','Mr. Cobley, house detective',inn('dallas_hotel',2,2))],say:`cobley: He tipped me! Loomis did! Ten per cent, to look at the ceiling! He was alive when I left him, he was CHARMING!`}),
  lab('rudge'),
- use(inn('dallas_hotel',0,1),'Step into the elevator','Ride up with Emmett Rudge',{hold:2,...cp,music:'sorrow',spawn:[soul('rudge','worker','Emmett Rudge',inn('dallas_hotel',0,0))],say:`rudge: Floor?
+ st('wait','Step into the elevator, and ride up with Emmett Rudge',{seconds:5,at:inn('dallas_hotel',0,1),...cp,music:'sorrow',spawn:[soul('rudge','worker','Emmett Rudge',inn('dallas_hotel',0,0))],say:`rudge: Floor?
   clyde: Nine.
   rudge: ...Nine's closed.`}),
  talk('rudge',`rudge: He'd got a picture of my Nora. She was seventeen, she'd been told it was for a soap advertisement. He'd had two hundred dollars off me. Then he rang down, and he said, "Let's say the rest of your wages, Emmett. Until you retire."
   rudge: I only went up to beg. He laughed, and he stepped back to light his cigar. The doors were open. I'd left the doors open. In thirty-one years I never left the doors open.
   bonnie: Did you push him?
+   > floyd: Did you push him, Mr. Rudge? You can say. I've no stones to throw.
   rudge: I've gone up and down with that, all week. I didn't catch him. I was near enough. I've thought about it, and I believe that I just watched the dial.`),
  pick('Ten other people are on that list. One is a judge. One is a schoolteacher. Cobley is on his way up to look for the photographs.',[
   ['burn','Burn all the photographs in the boiler, before he gets there.','burn',null,{sympathy:3}],
@@ -782,6 +835,9 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
  epilogue:'Axel Larsen kept the slab. It is a table now, in the mill kitchen. If you put your hand flat in the middle, there is something colder than the wood.'},[
  talk('axel_larsen',`axel_larsen: Look. No. There.
   clyde: That's a leg iron.
+   > clyde: That's a leg iron. I've worn that. I know the make.
+   > buck: That's a leg iron. I've had one of those on. You don't forget the weight.
+   > dillinger: That's a leg iron. It wasn't bought at a store.
   axel_larsen: Ja. The saw found it. I count the rings on top of it. Twenty-two. So, 1912.
   bonnie: What was here in 1912?
   axel_larsen: A camp. The State rented men to the mill. In chains. Before me. People do not say it. The old overseer, Captain Lucas Mallory, says one man ran away, and the bayou took him. The cuff is shut. The chain is cut on the other side. A man does not run away and leave the cuff shut.
@@ -796,6 +852,7 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
  talk('sister_odessa',`sister_odessa: Number thirty-one. You lower your voice when you say that on my step.
   sister_odessa: There were sixty men in that camp. They were sold there for sleeping in a depot, for spitting, for owing four dollars. Thirty-one was a boy of twenty-five named Nathaniel Cross. He could read. They did not like it.
   bonnie: Did he drown?
+   > floyd: Ma'am, did he drown? Or is that just what we ought to say?
   sister_odessa: There is a stone in my churchyard with his name on it. I put flowers there every spring. You may take from that whatever you are able to.
   clyde: You didn't say yes.
   sister_odessa: Stand up straight, child. I noticed that, too.`),
@@ -814,7 +871,9 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
  talk('mallory',`mallory: Killed him! I never laid a... You think that he DIED there? With his hook put away, and my dog buried under stones?
   mallory: Well, I'm damned. You've been out there, and you've worked it out for me. He got clean off. He's walking about. And I've still got the paper on him.
   clyde: What have we done?
-  bonnie: We've told him.`,{onDone:{opinions:{sister_odessa:-20}}}),
+   > if party 2
+  bonnie: We've told him.
+   > any: And I'm the one who told him.`,{onDone:{opinions:{sister_odessa:-20}}}),
  jump('row'),
  lab('drowned'),
  talk('sister_odessa',`sister_odessa: Is that what you think? Then it is what you think. God bless you, and close the gate.
@@ -828,6 +887,7 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
   cross: ...Did it, now.
   cross: I thought about that iron, some nights. I thought, that tree is holding on to it for me. I left the hook up there in case the next man needed it. How big had it got?
   clyde: Twenty-two rings.
+   > ma_barker: Twenty-two rings, Mr. Easter. It had got to be a good size. So have you.
   cross: I had a boy, in that time. And two girls. And a stove.`,{music:'sorrow'}),
  ...either('mys_tree_hunted',[
   st('defend','Mallory has followed you, with two deputies and a paper from 1912. Keep them off the porch',{key:'cross',seconds:65,...cp,music:'shootout',failIf:[{dead:'cross'}],waves:[{delay:3,spawn:[foe('mal_a','Mallory\'s nephew',open('sharecropper_row',34,20),'shotgun'),foe('mal_b','Mallory\'s nephew',open('sharecropper_row',38,8),'bat')]},{delay:32,spawn:[foe('mal_c','Mallory\'s nephew',open('sharecropper_row',-20,26),'revolver')]}]}),
@@ -838,7 +898,8 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
   ['told','Mr. Easter tells him, himself. And Opal Reeves prints what that camp was, with no name in it.','told','mys_tree_told',{sympathy:3,fame:3}]],cp),
  lab('silent'),
  use(back('gibsland_store',3,4),'Go through the Captain\'s strongbox','Mallory keeps the paper over the Mercantile. Get it while he is at supper',{hold:4,hour:20,say:`bonnie: "Number 31. Property of the State." He's kept it ironed.
-  clyde: Not any more.`}),
+  clyde: Not any more.
+   > if party 2`}),
  go(open('lumber_mill',8,10),8,'Go and see Axel Larsen',{hour:7,spawn:[who('axel_larsen',open('lumber_mill',6,8))]}),
  talk('axel_larsen',`axel_larsen: You know whose foot?
   clyde: It got away, Axel.

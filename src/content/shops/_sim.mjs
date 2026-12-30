@@ -17,7 +17,8 @@ const styles={
 const small=['use:cafe','use:grocery','use:general','use:garage','use:drugs','use:hotel'],B=shops.get('balance:curve').chapters;let bad=0;
 const living=[70,120,60,240,160,110]; // food, gas, rooms, rounds, doctors and the car for one person over the chapter
 console.log('per person       '+B.map(b=>('ch'+b.id).padStart(14)).join(''));
-for(const[n,s]of Object.entries(styles)){let w=12;const row=[];for(let c=0;c<6;c++){let inc=0;for(const m of missions){const k=m.kind==='story'?storyCh(+(/^st_(\d+)/.exec(m.id)?.[1]||1)):day.findIndex((d,i)=>(m.requires?.afterDay||0)>=d&&(m.requires?.afterDay||0)<day[i+1]);if(k===c)inc+=((m.rewards?.money||0)+inner(m)+Object.entries(m.rewards?.items||{}).reduce((a,[i,q])=>a+(items.get(i)?.sell||0)*q,0))*(m.kind==='story'?1:s.side)/(s.crew>1?Math.sqrt(s.crew):1)}
+for(const[n,s]of Object.entries(styles)){let w=12;const row=[];for(let c=0;c<6;c++){let inc=0;for(const m of missions){if(/^bk_/.test(m.id))continue; // bank jobs are counted below, as robberies
+   const k=m.kind==='story'?storyCh(+(/^st_(\d+)/.exec(m.id)?.[1]||1)):day.findIndex((d,i)=>(m.requires?.afterDay||0)>=d&&(m.requires?.afterDay||0)<day[i+1]);if(k===c)inc+=((m.rewards?.money||0)+inner(m)+Object.entries(m.rewards?.items||{}).reduce((a,[i,q])=>a+(items.get(i)?.sell||0)*q,0))*(m.kind==='story'?1:s.side)/(s.crew>1?Math.sqrt(s.crew):1)}
   let rob=0;for(let i=0;i<s.per[c];i++)rob+=take(small[i%small.length],Math.min(s.crew,2))/Math.min(s.crew,2);for(const b of s.banks[c])rob+=take(b.replace('!',''),s.crew,b.endsWith('!'))/s.crew;
   w+=inc+rob-living[c];const extra=Math.max(0,w)*s.spend;w-=extra;w-=w*s.give;row.push(`${Math.round(inc)}+${Math.round(rob)}=${Math.round(w)}`.padStart(14));if(n==='typical'&&(w<B[c].wallet[0]||w>B[c].wallet[1])){bad++;console.log('ERR chapter',c+1,'typical wallet',Math.round(w),'outside',B[c].wallet)}}
  console.log(n.padEnd(17)+row.join(''))}

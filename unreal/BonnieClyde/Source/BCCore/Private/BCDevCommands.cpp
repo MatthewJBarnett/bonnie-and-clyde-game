@@ -3,11 +3,14 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "CoreMinimal.h"
+#include "Engine/Engine.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 
@@ -104,6 +107,23 @@ namespace
 		}
 	}
 
+	/** The test map with the real rules and characters, open to others on this network. In the editor BCEditor has a command of the same name that starts a play session. */
+	void FirstPlayable(const TArray<FString>& Args, UWorld* World)
+	{
+		if (!World || !GEngine || World->IsPlayInEditor() || !World->IsGameWorld())
+		{
+			UE_LOG(LogBC, Warning, TEXT("BC.Host is for the game itself. In the editor use BC.First <players>."));
+			return;
+		}
+		if (!FParse::Param(FCommandLine::Get(), TEXT("bcplay")))
+		{
+			// Straight into the world, without the title page.
+			FCommandLine::Append(TEXT(" -bcplay"));
+		}
+		const FString Cast = Args.Num() > 0 ? TEXT("?Cast=") + Args[0] : FString();
+		GEngine->SetClientTravel(World, *(TEXT("/Game/Generated/Sandbox/L_Sandbox?listen?game=/Script/BCOnline.BCOnlineGameMode") + Cast), TRAVEL_Absolute);
+	}
+
 	void SetGraphics(const TArray<FString>& Args)
 	{
 		if (UBCGameUserSettings* Settings = UBCGameUserSettings::Get())
@@ -118,6 +138,7 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs TimeScaleCommand(TEXT("BC.TimeScale"), TEXT("BC.TimeScale <game seconds per second>: 60 is normal, 0 stops."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SetTimeScale));
 	FAutoConsoleCommandWithWorldAndArgs MoneyCommand(TEXT("BC.Money"), TEXT("BC.Money <dollars>: gives every player money."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&GiveMoney));
 	FAutoConsoleCommandWithWorldAndArgs GoToCommand(TEXT("BC.Goto"), TEXT("BC.Goto <location id>: moves the host's character above a place."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&GoTo));
+	FAutoConsoleCommandWithWorldAndArgs FirstCommand(TEXT("BC.Host"), TEXT("BC.Host <cast id>: opens the test map with our own characters, for others to join with 'open <address>'."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&FirstPlayable));
 	FAutoConsoleCommand GraphicsCommand(TEXT("BC.Graphics"), TEXT("BC.Graphics <0 to 4>: Low, Medium, High, Ultra, Cinematic. No number: what suits this computer."), FConsoleCommandWithArgsDelegate::CreateStatic(&SetGraphics));
 }
 

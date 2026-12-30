@@ -83,7 +83,7 @@ const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontai
   > dillinger: How many did it sell? I like to know the size of a thing before I'm angry about it.
   ruthanne: The boy in the store said ninety thousand. I washed that boy's collar.`,{...cp,music:'speakeasy',spawn:[who('lila_fontaine',inn('dallas_jazz',1,1)),soul('ruthanne','woman_town','Ruthanne Poole',inn('dallas_jazz',-2,1))]}),
  go(front('dallas_pawn',3,3),7,'Upstairs over the pawn shop there is a lawyer. Take Ruthanne to see him',{...cp,spawn:[soul('baines','man_town','J. Whitfield Baines, attorney',front('dallas_pawn',2,2)),soul('ruthanne','woman_town','Ruthanne Poole',front('dallas_pawn',4,3))]}),
- talk('baines',`baines: J. Whitfield Baines. I practise law up those stairs, and I am not permitted to use the front stairs at the courthouse. So I have learned to be there early.
+ talk('baines',`baines: J. Whitfield Baines. I practice law up those stairs, and I am not permitted to use the front stairs at the courthouse. So I have learned to be there early.
   baines: Miss Poole, did you sign a paper?
   ruthanne: He held it out. I read it. It said "all rights, for ever", so I gave it back to him, and I took the thirty dollars. I needed the thirty dollars.
   baines: You did not sign it. Mr. Stroop's office has written to me that you did, with a cross, "being unable to write".
@@ -329,9 +329,10 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  'You had lunch at the Sixty-Six Diner yesterday. You left a five-dollar tip, and you dried the dishes. Nora Lyle would like to know who you are today.',{
  setup:{hour:12,weather:'clear'},heatMax:3,
  rewards:{money:60,sympathy:4,fame:5,items:{grease_paint:1,false_moustache:1},unlock:{flags:{show_under_done:true}}},
- medals:[{id:'cast',text:'The whole company takes a bow: no killing',test:'noKills'},{id:'show',text:'Curtain up in 15 minutes',test:'time<900'}]},[
+ medals:[{id:'cast',text:'The whole company takes a bow: no killing',test:'noKills'},{id:'show',text:'Curtain up in 15 minutes',test:'time<900'}],
+ epilogue:'The Dove Players still have the false moustache. It is under glass, with a card. The card says "Authentic".'},[
  talk('nora_lyle',`nora_lyle: Coffee is a nickel. You had two yesterday, and you sang.
-  clyde: We've never been in here in our lives.
+  clyde: We weren't in here yesterday.
   > any: I wasn't in here yesterday.
   nora_lyle: No. I can see that now. They were better dressed. They said they were you, and they held up the salesman in the end booth, and gave half of it to Dot for her teeth. Then they dried up. They've done four counties like that.
   bonnie: Somebody's going around being us?
@@ -391,7 +392,8 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
  'On Saturday the Great Orsini made his assistant vanish in front of nine hundred people. They clapped for nine minutes. He has still not been able to get her back.',{
  setup:{hour:19,weather:'rain'},
  rewards:{money:90,sympathy:4,fame:4,items:{playing_cards:1,handcuffs:1},unlock:{flags:{show_box_done:true}}},
- medals:[{id:'trick',text:'A trick is not a crime: no killing',test:'noKills'},{id:'neat',text:'Come out of the box without a mark',test:'noDamage'}]},[
+ medals:[{id:'trick',text:'A trick is not a crime: no killing',test:'noKills'},{id:'neat',text:'Come out of the box without a mark',test:'noDamage'}],
+ epilogue:'Hazel Quinn plays da da da DUM a shade slower these days. She says that it gives a person time to decide.'},[
  talk('hazel_quinn',`hazel_quinn: The picture's rotten this week, so they've put a magician on between the reels. I play for him. Da da da DUM, and she's in the box. Da da da DUM, and she's gone. Only, on Saturday, she was GONE.
   bonnie: Isn't that the trick?
   > any
@@ -464,12 +466,12 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
  setup:{hour:14,weather:'cloudy'},
  rewards:{money:200,sympathy:4,fame:3,items:{championship_belt:1},unlock:{flags:{show_river_done:true}}},
  medals:[{id:'clean',text:'Marquess of Queensberry: no killing',test:'noKills'},{id:'ring',text:'Get the ring there in one piece: truck above 70%',test:'vehicleHealth>70'}],
- epilogue:'The barge is still tied up under the Wellington Bridge. Somebody has chalked a square on it. Two boys were seen there in the spring, a black one and a white one, sparring. They were quite evenly matched.'},[
+ epilogue:'The barge is still tied up under the Wellington Bridge. Somebody has chalked a square on it. Two boys were seen there in the spring, one from each side of the tracks, sparring. They were quite evenly matched.'},[
  talk('knuckles_doyle',`knuckles_doyle: Irish Eddie's the champion of the South. He's never fought Solomon Reese. You know why?
   clyde: Because he'd lose.
   > any
   > nelson: Because Reese'd murder him.
-  knuckles_doyle: Because Reese is colored, and it's a crime in Texas to let them in one ring. A year in jail, for the bell! So says Austin. So Reese carries bags at the Terminal, and Eddie buys hats.
+  knuckles_doyle: Because one of them's black and one of them's white, and in Texas that's a crime, if there's a rope round it. A year in jail, for the bell! So says Austin. So Reese carries bags at the Terminal, and Eddie buys hats.
   knuckles_doyle: I trained them both. In the same room. In '29, one morning, with the blinds down, Solomon put him on the floor in four. Nobody saw but me and the bucket.
   knuckles_doyle: Now, Texas stops at the river bank. And Oklahoma's sheriff thinks that the river's Texas. I've got a barge. I've got a bell. Two hundred for you, if there's a ring on it by dark.`,{...cp,spawn:[who('knuckles_doyle',front('dallas_boxing',1,3)),car('ring_truck','truck_flatbed','dallas_boxing',10)]}),
  go(front('dallas_station',0,4),8,'Ask Solomon Reese if he will do it',{...cp,spawn:[soul('solomon','worker','Solomon Reese',front('dallas_station',2,4),'work'),who('gus_halloran',front('dallas_station',5,4))]}),
@@ -613,7 +615,8 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  'A shopgirl of nineteen has held up a drugstore with a soap-colored toy. She signed the visitors\' book with your name. Sergeant Dunning would like you to come and be a disappointment to her.',{
  setup:{hour:15,weather:'cloudy'},heatMax:3,
  rewards:{money:0,sympathy:7,fame:-4,items:{fountain_pen:1},unlock:{flags:{show_auto_done:true}}},
- medals:[{id:'none',text:'Show her a day with nobody dead in it: no killing',test:'noKills'},{id:'steady',text:'A true day: 12 minutes or more is fine, 20 is too long',test:'time<1200'}]},[
+ medals:[{id:'none',text:'Show her a day with nobody dead in it: no killing',test:'noKills'},{id:'steady',text:'One day, not a week: under 20 minutes',test:'time<1200'}],
+ epilogue:'Mr. Abbot got up again in April. There is a girl behind his counter on Saturdays. She keeps the smelling salts where she can reach them.'},[
  talk('walt_dunning',`walt_dunning: Keep your hands where they are. I am not here. I have a girl named Winnie Sayer in my charge. She sells gloves at Titche's.
   walt_dunning: On Tuesday she pointed a toy at old Mr. Abbot, the druggist, and told him that she was with you. He is seventy. He fell down. He is at Parkland, and he may get up again.
   clyde: We never met her.
@@ -686,7 +689,8 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
  'Opal Reeves has laid out every murder photograph that the Dispatch has printed in four years. In eleven of them there is the same hat.',{
  setup:{hour:17,weather:'rain'},
  rewards:{money:80,sympathy:6,fame:3,items:{camera_folding:1,camera_film:2},unlock:{flags:{show_hat_done:true}}},
- medals:[{id:'midnight',text:'Ahead of midnight: under 18 minutes',test:'time<1080'},{id:'clean',text:'Nobody dies tonight: no killing',test:'noKills'}]},[
+ medals:[{id:'midnight',text:'Ahead of midnight: under 18 minutes',test:'time<1080'},{id:'clean',text:'Nobody dies tonight: no killing',test:'noKills'}],
+ epilogue:'The hat is on a hook by Opal Reeves\'s desk. It has a nick in the ribbon. New reporters are told to try it on.'},[
  talk('opal_reeves',`opal_reeves: Eleven murders. Eleven rooms. A gray snap-brim with a nick in the ribbon, on the floor, bottom left, every time.
   clyde: Somebody keeps leaving his hat?
   > any

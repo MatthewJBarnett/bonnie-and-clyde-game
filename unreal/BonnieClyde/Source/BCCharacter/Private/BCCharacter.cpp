@@ -234,6 +234,21 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 		return;
 	}
 
+	if (!bArmedOnce && bPlayerSide)
+	{
+		bArmedOnce = true;
+		TArray<FBCLoadoutEntry> Carried;
+		Combatant->GetLoadout(Carried);
+		if (Carried.IsEmpty())
+		{
+			for (const TPair<FName, int32>& Weapon : UBCCharacterSettings::Get().StartWeapons)
+			{
+				Combatant->GiveWeapon(Weapon.Key, Weapon.Value, true);
+			}
+			Combatant->SetHolstered(true);
+		}
+	}
+
 	if (!bCarrying)
 	{
 		const EBCHoldStance Stance = StanceForWeapon();
@@ -276,7 +291,11 @@ EBCHoldStance ABCCharacter::StanceForWeapon() const
 	{
 		return EBCHoldStance::None;
 	}
-	const FName Weapon = Combatant->GetEquipped();
+	return StanceOf(Combatant->GetEquipped());
+}
+
+EBCHoldStance ABCCharacter::StanceOf(FName Weapon)
+{
 	static const FName Fists(TEXT("fists")), Knife(TEXT("knife")), Bat(TEXT("bat")), Revolver(TEXT("revolver")), Colt(TEXT("colt45"));
 	static const FName Dynamite(TEXT("dynamite")), Molotov(TEXT("molotov")), Gas(TEXT("tear_gas"));
 	if (Weapon.IsNone() || Weapon == Fists)

@@ -1,6 +1,6 @@
 # BCWorldGen: buildings, interiors, doors, streets
 Written, not compiled. The C++ passes a syntax check against a hand-made stand-in for the engine types; the plan is generated and checked offline with 0 errors. Nothing has run in Unreal.
-Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildingInterface.h`, `Config/Tags/buildings.ini`, `Content/Python/bc/world_buildings*.py`, `bc/towns.py`, `Content/Data/buildings.json` (generated).
+Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildingInterface.h`, `Config/Tags/buildings.ini`, `Content/Python/bc/world_buildings*.py`, `Content/Data/buildings.json` (generated).
 
 ## How it works
 | Step | File | Result |
@@ -13,11 +13,11 @@ Files: `BCBuilding*` in `Source/BCWorldGen`, `BCCore/Public/Interfaces/BCBuildin
 | Pieces | `world_buildings_pieces.py` | kit pieces, plaster, floors, stairs, roofs, signs. What the artists have not made yet becomes plain boxes, listed by `python3 world_buildings_pieces.py` |
 | Streets | `world_buildings_town.py` | lamps, telegraph poles and wires, hydrants, benches, letter boxes, news stands |
 | Check | `world_buildings_check.py [--write] [--map x.png]` | see below; `--write` makes `buildings.json` |
-| Editor | `world_buildings.py` | `bc/world.py` calls `bc/towns.py`; one place alone: `from bc import world_buildings; world_buildings.build(only='dallas_bank')` |
+| Editor | `world_buildings.py` | `bc/world.py` calls its `populate`; one place alone: `from bc import world_buildings; world_buildings.build(only='dallas_bank')` |
 
 Everything is decided by seeds from the lot ids, so every machine and every run gives the same town. **Run the check with `--write` again whenever `lots.json` changes.**
 
-Now: 1708 buildings, 1153 enterable (Dallas 289 of 640; every building of the small towns and the country, except privies), 9340 rooms on up to five walkable storeys plus cellars, 9843 doors, 38,600 markers, 13,500 lamps. No loading: interiors stand in place.
+Now: 1708 buildings, 1153 enterable (Dallas 289 of 640; every building of the small towns and the country, except privies), 9340 rooms on up to five walkable storeys plus cellars, 9843 doors, 38,300 markers, 13,500 lamps. No loading: interiors stand in place.
 Walkable upper floors have a stair in the same shaft on each storey. Higher storeys of city blocks are shells with shallow furnished rooms behind the glass.
 
 ### The offline check
@@ -66,7 +66,7 @@ Uses, walls, storeys and share of enterable buildings per district: `DISTRICTS`.
 4. `SetDefaultCustomPrimitiveDataFloat`, `ULocalLightComponent::SetIntensityUnits`, `SetUseTemperature`, `MaxDrawDistance`.
 5. Python: `StaticMeshEditorSubsystem.set_nanite_settings`, `MathLibrary.compose_transforms`, `is_spatially_loaded`, `static_materials[].material_slot_name` equal to the slot names of the GLB.
 6. Sashes: the glass blocks people until it breaks, the wood does not collide.
-7. Time and memory of the editor step: about 0.9 million instances in 3000 actors, 9800 door actors. If the map is slow to load, raise `CELL` or merge small buildings.
+7. Time and memory of the editor step: about 0.9 million instances, 3000 building actors, 9800 door actors. Ordinary buildings share their components per 128 m square (`POOL`), about 47 components a building; named places keep their own because they can burn. If the render thread is slow, raise `POOL`.
 
 ## Test plan
 1. `python3 Content/Python/bc/world_buildings_check.py`: 0 errors. Break something on purpose (move a lot, widen a counter) and see it fail.

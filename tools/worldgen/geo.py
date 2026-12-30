@@ -114,10 +114,10 @@ KINDS = dict(highway=(4.2, 'asphalt', 45), road=(3.5, 'gravel', 35), dirt=(2.6, 
 PAVED = [('dallas',)]
 
 TUNNELS = [
-    dict(id='storm_drain', kind='storm_drain', name='Pacific Avenue storm drain', half=1.35, height=2.5,
+    dict(id='storm_drain', kind='storm_drain', name='Pacific Avenue storm drain', half=1.35, height=2.1,
         pts=[(-500, 818), (-440, 815), (-370, 800), (-290, 765), (-215, 700), (-150, 610), (-90, 562), (25, 551), (125, 551), (200, 575), (201, 640)],
         portals=[(0, 'outfall'), (-1, 'cellar')], ladders=[(4, 'Record Street manhole'), (7, 'Griffin Street manhole'), (8, 'Akard Street manhole')], chambers=[(4, 4.5, 'Junction chamber'), (7, 3.5, 'Overflow vault')]),
-    dict(id='elm_branch', kind='storm_drain', name='Elm Street branch', half=1.0, height=2.0, joins='storm_drain', pts=[(125, 551), (225, 552), (338, 600), (430, 640), (500, 650)], portals=[(-1, 'manhole')], ladders=[(2, 'Harwood Street manhole')], chambers=[]),
+    dict(id='elm_branch', kind='storm_drain', name='Elm Street branch', half=1.0, height=1.9, joins='storm_drain', pts=[(125, 551), (225, 552), (338, 600), (430, 640), (500, 650)], portals=[(-1, 'manhole')], ladders=[(2, 'Harwood Street manhole')], chambers=[]),
     dict(id='lead_mine', kind='mine', name='Lead and zinc workings', half=1.6, height=2.4, pts=[(864, -1000), (908, -962), (975, -1000), (1030, -1062), (1085, -1100), (1150, -1160), (1165, -1262), (1100, -1330), (1105, -1405)],
         portals=[(0, 'adit'), (-1, 'cellar')], ladders=[(3, 'Air shaft')], chambers=[(2, 9, 'Stope'), (4, 7, 'Pillar room'), (6, 4, 'Powder magazine')]),
     dict(id='mine_quarry', kind='mine', name='Quarry drift', half=1.4, height=2.2, joins='lead_mine', pts=[(1150, -1160), (1250, -1240), (1370, -1370), (1440, -1560), (1515, -1610)], portals=[(-1, 'adit')], ladders=[], chambers=[(2, 6, 'Flooded stope')]),

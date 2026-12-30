@@ -188,7 +188,7 @@ BUILD['ashlar'] = BUILD['rustic'] = ash
 for h in (G, F_, H_):
     for st_, r in (('ashlar', False), ('rustic', True)):
         if r and h != G: continue
-        wall(st_, 'blank', h, rust=r); wall(st_, 'half', h, w=1.25, rust=r); wall(st_, 'w1', h, rust=r); wall(st_, 'w1', h, 'key', rust=r, key=True); wall(st_, 'w4', h, rust=r); wall(st_, 'd1', h, rust=r); wall(st_, 'd2', h, rust=r, key=True); wall(st_, 'g1', h, rust=r)
+        wall(st_, 'blank', h, rust=r); wall(st_, 'half', h, w=1.25, rust=r); wall(st_, 'w1', h, rust=r); wall(st_, 'w3', h, rust=r); wall(st_, 'w1', h, 'key', rust=r, key=True); wall(st_, 'w4', h, rust=r); wall(st_, 'd1', h, rust=r); wall(st_, 'd2', h, rust=r, key=True); wall(st_, 'g1', h, rust=r)
         if h > 3.5: wall(st_, 'w1', h, 'round', rust=r, arch='round', key=True, z0=.8 if h < 4 else 1.2)
         wall(st_, 'w2', h, 'round', rust=r, arch='round', key=True)
 def plinth(p, w=2.5, h=1.2):
@@ -227,7 +227,7 @@ def field(p, h=H_, hole=None, w=2.5, z0=.8, seed='rubA'):
 BUILD['field'] = field
 for h in (G, F_, H_):
     wall('field', 'blank', h); wall('field', 'half', h, w=1.25)
-    for q in ('w1', 'w4', 'd1', 'd2', 'g1'): wall('field', q, h)
+    for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('field', q, h)
 piece('field_base', 'foundation', 'fieldstone', h=.6, notes='House foundation, 0.6 m high')(field)
 
 # ------------------------------------------------------------------ stucco
@@ -314,8 +314,12 @@ def shingle_wall(p, gable):
     B = A(B); k = len(B); p.boxes(np.c_[B[:, 0], -.010 - q.random(k) * .003, B[:, 1] + .11], np.c_[B[:, 2] - .004, np.full(k, .010), np.full(k, .235)], 'cedar', .0015, grain=2, R=np.tile(rotx(-3.0), (k, 1, 1)), grime=q.random(k) * .25); P3 = [(-gable[0], .1, 0), (gable[0], .1, 0), (0, .1, gable[1])]; _bg(p, [(x, .004, z) for x, y, z in P3], [[0, 1, 2, 2]], 'cedar', None); _bg(p, [P3[1], P3[0], P3[2]], [[0, 1, 2, 2]], 'rawwood', None)
 piece('shingle_gable_075', 'gable', 'shingle', gable=(3.75, 2.5))(shingle_wall); piece('shingle_gable_050', 'gable', 'shingle', gable=(2.5, 5 / 3))(shingle_wall)
 # ------------------------------------------------------------------ shacks and sheds: vertical boards, tin and tar paper patches
+WIN['pair'] = (2.5 * 10 / 12, 2.0)
+def _socks2(p, pair, door, o, slot):
+    if not pair: p.socket('door' if door else 'win', 0, .0, o.z0); return
+    p.boxes([(x, -.012, (o.z0 + o.z1) / 2) for x in (-.1045, .1045)], [[.205, .024, o.h]], slot, .003, grain=2); p.box(-.2083, .2083, 0, .05, o.z0, o.z1, 'rawwood', .003, grain=2); p.socket('win_l', -.625, 0, o.z0); p.socket('win_r', .625, 0, o.z0)
 def shack(p, h=H_, w=2.5, hole=None, z0=.8, style='bat', slot='rawwood'):
-    code = hole; door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[code][0], 0 if door else z0, WIN[code][1])] if code else []; q = p.r; x = -w / 2; B = []; Bt = []
+    pair = hole == 'w2'; hole = 'pair' if pair else hole; code = hole; door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[code][0], 0 if door else z0, WIN[code][1])] if code else []; q = p.r; x = -w / 2; B = []; Bt = []
     while x < w / 2 - .01:
         bw = min(q.uniform(.16, .27), w / 2 - x); bw = w / 2 - x if w / 2 - x - bw < .08 else bw; c = x + bw / 2; segs = [(q.uniform(-.03, .015) if not door else 0, h)]
         for o in hs:
@@ -334,7 +338,7 @@ def shack(p, h=H_, w=2.5, hole=None, z0=.8, style='bat', slot='rawwood'):
         o = hs[0]; t = .09
         for u, v, a, b in ((o.x0 - t, o.x0 + .004, o.z0 - .02, o.z1 + t), (o.x1 - .004, o.x1 + t, o.z0 - .02, o.z1 + t), (o.x0 - .14, o.x1 + .12, o.z1 - .002, o.z1 + t)): p.box(u, v, -.045, .06, max(a, 0), b, slot, .003, grain='long')
         if not door: p.box(o.x0 - .15, o.x1 + .13, -.07, .06, o.z0 - .035, o.z0, slot, .003, grain=0)
-        p.socket('door' if door else 'win', 0, .0, o.z0)
+        _socks2(p, pair, door, o, slot)
     if style == 'patch':
         tin_sheet(p, .3, -.05, 1.1, .7, .95, 3); tin_sheet(p, -.72, -.045, .55, .55, .8, -5)
     p.socket('top', 0, 0, h); p.socket('l', -w / 2); p.socket('r', w / 2); p.ucx(-w / 2, w / 2, -.02, .06, 0, h) if not hs else [p.ucx(a, b, -.02, .06, e, f) for a, b, c, d, e, f in _uc(hs, w, h)]
@@ -347,11 +351,11 @@ for h in (H_, F_, G):
     for st_ in ('shack', 'barn'):
         for v in 'ab': wall(st_, 'blank', h, v)
         wall(st_, 'half', h, w=1.25)
-        for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall(st_, q, h)
+        for q in ('w1', 'w2', 'w3', 'w4', 'd1', 'd2', 'g1'): wall(st_, q, h)
     wall('shack', 'blank', h, 'patch', style='patch'); wall('shack', 'blank', h, 'plain', style='plain')
 def tin(p, h=H_, w=2.5, hole=None, z0=.8, slot='galv'):
     """Corrugated sheets nailed to a timber frame."""
-    door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[hole][0], 0 if door else z0, WIN[hole][1])] if hole else []; pt = 2.5 / 33; o = hs[0] if hs else None
+    pair = hole == 'w2'; hole = 'pair' if pair else hole; door = bool(hole) and hole[0] in 'dg'; hs = [Hole(0, WIN[hole][0], 0 if door else z0, WIN[hole][1])] if hole else []; pt = 2.5 / 33; o = hs[0] if hs else None
     for a, b in ([(-w / 2, w / 2)] if not o else [(-w / 2, o.x0), (o.x0, o.x1), (o.x1, w / 2)]):
         for lo, hi in ([(0, h)] if not o or b <= o.x0 + 1e-6 or a >= o.x1 - 1e-6 else ([(0, o.z0)] if o.z0 > .1 else []) + [(o.z1, h)]):
             cuts = [lo] + [z for z in (1.75,) if lo + .3 < z < hi - .3] + [hi]
@@ -361,12 +365,26 @@ def tin(p, h=H_, w=2.5, hole=None, z0=.8, slot='galv'):
     for x in ([-w / 2 + .05, w / 2 - .05] + ([o.x0 - .05, o.x1 + .05] if o else [])): p.box(x - .05, x + .05, 0, .1, 0, h, 'rawwood', .003, grain=2)
     if o:
         for a, b, c, d in ((o.x0 - .1, o.x0 + .003, o.z0, o.z1), (o.x1 - .003, o.x1 + .1, o.z0, o.z1), (o.x0 - .1, o.x1 + .1, o.z1 - .003, o.z1 + .1)) + (() if door else ((o.x0 - .12, o.x1 + .12, o.z0 - .04, o.z0 + .003),)): p.box(a, b, -.045, .1, max(c, 0), d, 'rawwood', .003, grain='long')
-        p.socket('door' if door else 'win', 0, .0, o.z0)
+        _socks2(p, pair, door, o, 'rawwood')
     p.holes = hs; p.socket('top', 0, 0, h); [p.ucx(a, b, -.02, .1, e, f) for a, b, c, d, e, f in _uc(hs, w, h)]
 BUILD['corr'] = tin
 for h in (H_, F_, G):
     wall('corr', 'blank', h); wall('corr', 'blank', h, 'rust', slot='rusttin'); wall('corr', 'half', h, w=1.25)
-    for q in ('w1', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('corr', q, h)
+    for q in ('w1', 'w2', 'w3', 'w4', 'd1', 'd2', 'g1'): wall('corr', q, h)
 def shed_corner(p, h, slot): p.box(-.05, .02, -.05, .02, 0, h, slot, .003, grain=2) if slot != 'galv' else (p.box(-.03, .09, -.030, -.026, 0, h, slot, .001), p.box(-.030, -.026, -.03, .09, 0, h, slot, .001)); p.box(.0, .1, 0, .1, 0, h, 'rawwood', .003, grain=2)
 for h, n in ((H_, ''), (F_, '_36'), (G, '_44')):
     for st_, sl in (('shack', 'rawwood'), ('barn', 'trim'), ('tin', 'galv')): piece(f'{st_}_corner{n}', 'filler', st_, h=h, slot=sl)(shed_corner)
+
+def sod(p, h=H_, w=2.5, hole=None, z0=.9):
+    """Prairie sod house: grass-side-down turf bricks 0.9 x 0.3 x 0.13 m, 0.5 m thick wall, shaved uneven face."""
+    door = hole == 'd1'; hs = [Hole(0, WIN[hole][0], 0 if door else z0, WIN[hole][1])] if hole else []; R = []; q = rng('sod' + str(w)); n = round(h / .13); e = h / n
+    for j in range(n): xs = np.arange(-w / 2, w / 2 + .01, .4167 if w > 2 else .4167) + 0; xs = xs[::2] if j % 2 == 0 else np.r_[xs[0], xs[1::2], xs[-1]]; xs = np.unique(np.round(np.r_[xs, w / 2], 4)); R += [(a, b, j * e, (j + 1) * e) for a, b in zip(xs, xs[1:])]
+    for o in hs: R = _cut(R, o.x0, o.x1, o.z0, o.z1, .05)
+    R = A(R); stones(p, np.c_[R[:, 0] + .006, R[:, 1] - .006, R[:, 2] + .003, R[:, 3] - .003], 'sod', out=.0, depth=.06, nu=16, nv=4, arris=.022, rough=.008, tilt=.02, chip=1., grime=grime_fn(hs), pillow=.012); k = len(R); m = int(420 * w * h / 7.5); gr = q.integers(0, k, m); u = q.random(m); x = R[gr, 0] + (R[gr, 1] - R[gr, 0]) * u; z = R[gr, 2] + .004
+    p.boxes(np.c_[x, np.full(m, -.02), z - .012], np.c_[np.full(m, .004), np.full(m, .0015), q.uniform(.02, .07, m)], 'sodgrass', .0005, R=np.stack([rotx(a) @ roty(b) for a, b in zip(q.uniform(-35, 5, m), q.normal(0, 25, m))])); mortar(p, -w / 2, w / 2, 0, h, hs, -.03, None, mslot='sod', slot='sod', wall=.5, rslot='sod')
+    for o in hs:
+        for a, b, c, d in ((o.x0 - .04, o.x0 + .02, o.z0, o.z1), (o.x1 - .02, o.x1 + .04, o.z0, o.z1), (o.x0 - .3, o.x1 + .3, o.z1 - .02, o.z1 + .1)): p.box(a, b, -.03, .5, c, d, 'rawwood', .008, grain=1 if b - a < .1 else 0)
+        p.socket('door' if door else 'win', 0, .12, o.z0)
+    p.holes = hs; p.socket('top', 0, 0, h); [p.ucx(a, b, 0, .5, e_, f) for a, b, c, d, e_, f in _uc(hs, w, h)]
+mat('sod', 'mortar', .8, palette=['7d6448', '6d563d', '87704f', '5f4c37'], nrm=1.6); mat('sodgrass', None, 1., color='9a8a55', rough=.9)
+piece('sod_wall', 'wall', 'sod', notes='Wall 0.5 m thick')(sod); piece('sod_wall_h', 'wall', 'sod', 'half', w=1.25)(sod); piece('sod_win', 'wall', 'sod', 'window', hole='w4')(sod); piece('sod_door', 'wall', 'sod', 'door', hole='d1')(sod); piece('sod_corner', 'filler', 'sod')(lambda p: (stones(p, [(-.01, .3, i * .13 + .004, i * .13 + .126) for i in range(23)], 'sod', out=.02, depth=.1, nu=6, nv=3, arris=.03, rough=.008, pillow=.01), stones(p, [(-.3, .01, i * .13 + .004, i * .13 + .126) for i in range(23)], 'sod', out=.02, depth=.1, nu=6, nv=3, arris=.03, rough=.008, pillow=.01, M_=np.tile(np.c_[A([[0, 1., 0], [-1., 0, 0], [0, 0, 1.]]), [0, 0, 0]], (23, 1, 1)))))

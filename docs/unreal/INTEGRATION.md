@@ -46,3 +46,9 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] BCEconomy still lacks: mob visits, hideout raids, dated events, recipes, causes, food spoiling, four upgrades; a running robbery, the shared plan and a paid bribe are not saved.
 - [ ] BCUI: BCCharacter reads `camera.*` and `input.*` settings and must not fight CommonUI over the input mode; `input.aim_assist` and `access.flash` in BCCombat and BCEnvironment; `input.interact_tap` in BCInteraction. BCLaw sends officer lines as text, not `FName`.
 - [ ] BCMissions: read "Any crew" lines (`crewLine`); set `priceFactor`; looks for the gang and Hamer in BCAI.
+
+## Fourth batch, 08:55 UTC: Minigames finished (12 games)
+- [ ] BCCombat raises `BC.Event.Combat.Shot` and `OnCombatAction(Fire)`, or shooting gallery targets never fall. BCOnline saves weapons after the gallery returns them.
+- [ ] BCCharacter: seats on a session actor. BCWorldGen: an empty table under live poker.
+- [ ] BCUI or BCInteraction: a way to start fishing, photography, saxophone, poems and dice.
+- [ ] BCVehicles: `HotWireSeconds` about 14; at 6.5 the car starts by itself before the player has done it.

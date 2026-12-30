@@ -341,8 +341,10 @@ void ABCPlayerController::UpdateIntent()
 	}
 	const bool bFree = !IsInputBlocked() && HomeCharacter->GetCondition() == EBCCondition::Able;
 	IBCCombatantInterface* Combatant = GetCombatant();
-	const bool bGunReady = Combatant && !Combatant->IsHolstered() && HomeCharacter->GetHoldStance() != EBCHoldStance::Melee && HomeCharacter->GetHoldStance() != EBCHoldStance::None
-		&& HomeCharacter->GetHoldStance() != EBCHoldStance::Carry;
+	// Read from the weapon and not from the replicated stance, which is a round trip late.
+	const EBCHoldStance Held = Combatant ? ABCCharacter::StanceOf(Combatant->GetEquipped()) : EBCHoldStance::None;
+	const bool bArmed = Held != EBCHoldStance::None && Held != EBCHoldStance::Melee && HomeCharacter->GetHoldStance() != EBCHoldStance::Carry;
+	const bool bGunReady = bArmed && !Combatant->IsHolstered();
 
 	// Shooting from the hip turns the body as well.
 	const bool bAim = bFree && bGunReady && (bAimHeld || bFireHeld);
@@ -356,13 +358,14 @@ void ABCPlayerController::UpdateIntent()
 	{
 		return;
 	}
-	const bool bSendAim = bFree && bGunReady && bAimHeld;
+	// Aiming with the gun put away draws it: combat does that in SetAiming, and a tap on the trigger does the same in SetTrigger.
+	const bool bSendAim = bFree && bArmed && bAimHeld;
 	if (bSendAim != bAimSent)
 	{
 		bAimSent = bSendAim;
 		Combatant->SetAiming(bSendAim);
 	}
-	const bool bBlock = bFree && !bGunReady && bAimHeld;
+	const bool bBlock = bFree && !bArmed && bAimHeld;
 	if (bBlock != bBlockSent)
 	{
 		bBlockSent = bBlock;
@@ -372,7 +375,7 @@ void ABCPlayerController::UpdateIntent()
 	if (bFire != bFireSent)
 	{
 		bFireSent = bFire;
-		if (!bGunReady && bFire)
+		if (!bArmed && bFire)
 		{
 			Combatant->RequestMelee(false);
 		}

@@ -1,6 +1,7 @@
 #include "BCVehicleSubsystem.h"
 
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "BCTrain.h"
 #include "BCVehicle.h"
 #include "BCVehicleAIController.h"
@@ -32,7 +33,10 @@ void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 	const UGameInstance* Game = InWorld.GetGameInstance();
-	Roads.Load(Game ? Game->GetSubsystem<UBCDataSubsystem>() : nullptr);
+	if (!BCTestMap::Is(&InWorld))
+	{
+		Roads.Load(Game ? Game->GetSubsystem<UBCDataSubsystem>() : nullptr);
+	}
 
 	if (UClass* Water = UBCVehicleSettings::Get().WaterProviderClass.TryLoadClass<UWorldSubsystem>())
 	{

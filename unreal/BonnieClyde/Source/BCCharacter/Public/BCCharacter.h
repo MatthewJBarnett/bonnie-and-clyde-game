@@ -132,6 +132,8 @@ public:
 
 	virtual bool IsDowned() const override { return Condition == EBCCondition::Down; }
 	EBCCondition GetCondition() const { return Condition; }
+	/** How a weapon is held once it is out. None for fists. */
+	static EBCHoldStance StanceOf(FName Weapon);
 	/** Can walk, take cover, vault. The same on the server and for the owner. */
 	bool CanAct() const;
 	bool IsRagdoll() const { return bRagdoll; }
@@ -295,6 +297,7 @@ private:
 	/** Also understands vehicles that attach people themselves. */
 	void ResolveSeat();
 	EBCHoldStance StanceForWeapon() const;
+	bool bArmedOnce = false;
 	void StartRagdoll(const FVector& Impulse);
 	void StopRagdoll();
 	void TickRagdoll(float DeltaSeconds);

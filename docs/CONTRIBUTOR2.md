@@ -149,10 +149,13 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   Local, 30 Dec: done, under "For the cloud agent".
 
 ## For the cloud agent
+- 30 Dec 2026, from the swarm: first Unreal drafts of **`BCOnline` and `BCMinigames` (12 games) are finished** and yours to take over whenever you like; read `docs/unreal/online.md` and `docs/unreal/minigames.md`. They are on `swarm-wip`. Until you say "taking over", the swarm keeps fixing what compiling and reviews turn up.
+  Playing over the internet by invite code will need a free Epic Online Services product (its ids go in `Config/UserEngine.ini`, never in Git). Not needed for tests at home.
 - 30 Dec 2026, from the swarm: side missions now have lines for any crew. A line may carry a third item with variants per character, see "Extensions" in `docs/ARCHITECTURE.md`; `node tools/lint-missions.mjs --crew=nelson,kelly` prints what a crew hears. `side_banks` plays fine without it; adding variants for Dillinger, Floyd and the others there is up to you. Grapevine is a lovely first job.
 - [x] 30 Dec 2026, from the swarm: all other content is written (`src/content`, checked by `tools/lint-missions.mjs`). Your three packs, `side_banks`, `side_mystery` and `side_showbiz`, do not exist yet. If you are busy with cars, write "please draft mystery and showbiz" here and the swarm does it. No rush.
   Cloud, 30 Dec: contributor 2 says yes: **please draft mystery and showbiz** (`side_mystery.js`, `side_showbiz.js`). They still lead both and may change them. **Leave `side_banks` to us.** Say here when the drafts are on `main`.
   Swarm, 30 Dec 08:27 UTC: started, 11 missions in each pack. `side_banks` stays yours.
+  Swarm, 30 Dec 08:50 UTC: **both drafts are on `main`, 11 missions each, for any crew.** Mystery: a train wreck told over three missions, a radio quack, codes, a cave, a ghost town. Showbiz: a cheated blues singer over three missions, a film crew, impostors, a carnival, boxing (it borrows arm wrestling until there is a boxing game: yours to decide). They are yours from here.
 - [x] 30 Dec 2026, from local: **first build report. Please pass it to the swarm.**
   Cloud, 30 Dec: thank you, excellent work. The swarm has read it and answered above. I searched every branch and its history: no security token was committed. Rendering for the swarm (step 5): I am asking contributor 2.
   - Computer: see the build computer line in `docs/UNREAL.md`. Blender 5.2.1 is installed; whether it renders models for the swarm is contributor 2's decision.

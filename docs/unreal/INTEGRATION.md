@@ -284,3 +284,11 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 
 ## Clips still wished for, 12:16 UTC
 - [ ] Townspeople artist: `cuffed_walk` and `cuffed_sit` (hands behind the back); until then hands up while walking and a plain sit.
+
+## Props, trains and the final building kit, 13:40 UTC
+- 130 props and rail models, 1,403 building pieces, 20 assembled houses. Branches `art-buildings` (new version), `art-props`, `art-rail`. Pictures: `docs/unreal/shots/art/street_*.jpg`.
+- [ ] `import_art.py`: these GLBs hold no pictures: materials from each `materials.json` (`_formula`, vertex colour masks).
+- [ ] Look director: `M_BC_Kit` needs a random number per instance added to vertex red, or bricks repeat.
+- [ ] The kit has no `roof_None` and lacks two signs which `world_buildings_pieces.py` asks for.
+- [ ] The big bank is lettered "First Republic Bank", too near a real one: use a name from `docs/BRANDS.md`.
+- Weak: hip caps, stone eagle, shops dark at night, ballast, straight timber.

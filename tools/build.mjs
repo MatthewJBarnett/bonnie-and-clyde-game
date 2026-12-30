@@ -2,7 +2,8 @@
 // Auto-discovers src/systems/*/index.js and src/content/**/*.js (default export). --only isolates you from others' half-written code.
 import * as esbuild from 'esbuild';import fs from 'fs';import path from 'path';
 const root=path.resolve(import.meta.dirname,'..');
-export async function build({only,out='dist',minify=false}={}){const S=path.join(root,'src/systems');let ids=fs.readdirSync(S).filter(d=>fs.existsSync(path.join(S,d,'index.js')));if(only)ids=ids.filter(i=>only.includes(i));
+export async function build({only,out='dist',minify=false}={}){const S=path.join(root,'src/systems');for(const d of[S,path.join(root,'src/content')])fs.mkdirSync(d,{recursive:true}); // git drops empty folders
+ let ids=fs.readdirSync(S).filter(d=>fs.existsSync(path.join(S,d,'index.js')));if(only)ids=ids.filter(i=>only.includes(i));
  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')&&!e.name.startsWith('_')?[path.join(d,e.name)]:[]);
  const C=path.join(root,'src/content'),files=walk(C);
  const code=ids.map((i,n)=>`import s${n} from ${JSON.stringify(path.join(S,i,'index.js'))};`).join('\n')+files.map((f,n)=>`import c${n} from ${JSON.stringify(f)};`).join('\n')

@@ -56,6 +56,13 @@ Factions: player, gang, civilian, police, ranger, criminal, guard, animal.
 **hud [60]** `toast(text,{icon,time})`, `objective(text)`, `subtitle(speaker,text,dur)`, `prompt(text|null,progress)`, `banner(title,sub,{style})` style: passed failed region chapter, `blip({id,pos|entity,type,color,label,route})->{remove()}`, `timer(seconds|null,label)`, `bar(id,label,0..1|null)`, `menu(def)->Promise`, `dialogBox({speaker,text,options})->Promise<index>`, `fade(to,sec)->Promise`, `letterbox(bool)`, `setVisible(bool)`, `openMap()`, `waypoint`.
 **profile [65]** saves, settings, stats, achievements, difficulty, cheats, gamepad. `save(slot)`, `load(slot)`, `slots()`, `autosave()`, `stat(name,delta)`, `unlock(achId)`, `settings`, `difficulty`.
 
+## Co-op readiness (two players, one is Clyde and one is Bonnie)
+The `multiplayer` system belongs to the second contributor; solo play must be unchanged when it is absent or off. Everyone else only needs to:
+- **player**: provide `setPartnerControl('ai'|'remote')`. In 'remote' do not move or steer the partner; animate its rig from `partner.data.net` `{speed,crouch,aim,aimPitch,air,swim,limp}`. Provide a readable `motion` with the same fields for the active character.
+- **npc, traffic, law, encounters, missions, environment, wildlife**: make spawning and world decisions only when `ctx.sys.multiplayer?.isAuthority !== false`, from one place in your code, so they can be mirrored to a guest later.
+- **hud, profile**: go through one function to pause. It must not set `ctx.paused` when `ctx.sys.multiplayer?.connected`.
+- **all**: never assume the partner is AI-driven; the partner may be another human.
+
 ## Events on ctx.bus
 entity:add entity:remove damage death weapon:fired{ped,weapon,pos,loud} explosion{pos,radius,source} noise{pos,radius} crime{type,pos,severity} heat:changed{heat,prev} heat:cleared player:switched{active} player:down player:respawn{reason}
 vehicle:enter{ped,vehicle} vehicle:exit vehicle:impact{vehicle,speed,other,point} vehicle:destroyed robbery:start{locationId} robbery:done{locationId,amount} money{delta,total,reason} item{id,delta} mission:start{id} mission:stage{id,index} mission:complete{id,rewards} mission:failed{id,reason}

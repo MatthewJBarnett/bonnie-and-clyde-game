@@ -142,23 +142,50 @@ For authors who are still working:
 
 ## Animation finished, 10:36 UTC
 - [ ] Build computer: `tools/blender.sh assets-src/cast/anim.py build`, then the test list in `docs/unreal/character.md` (import, gun in the hand, cars with two players, a downed player dragged while somebody joins).
-- [ ] Slice engineer: `UBCAudioSubsystem::Speak` calls `SpeakLine(Line, Seconds)`; marks on the screen for a downed friend who calls or points.
+- [x] Slice engineer: `UBCAudioSubsystem::Speak` calls `SpeakLine(Line, Seconds)`; marks on the screen for a downed friend who calls or points.
 
 ## Ripples (`docs/RIPPLES.md`), 30 December 2026
 Works with what exists. Each request makes it better; the first two are needed for "no mission is lost by a death". All through `Interfaces/BCRippleInterface.h`; a null `Get` means: as today.
 **Slice engineer**
-- [ ] **BCMissions `BCMissionsComponent.cpp`, offers and givers.** A dead giver ends their missions today. Where offers are gathered: `IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); FBCStandIn Next;` and instead of `Life->IsResidentDead(Def->GiverResident)`: `Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Next) && Next.bHere)`. Where givers are made: if `Life->IsResidentDead(Def->GiverResident)`, take the branch that calls `AI->SpawnNPC` with `Spawn.Name = Next.Name; Spawn.Seed = Next.Seed;`, and let `Next.Line` be the first thing they say.
-- [ ] **BCMissions `BCMissionRunActors.cpp`, `WakePerson`**: the look-alike of a dead resident takes `Name` and `Seed` of `GetStandIn`, also as the speaker's name.
-- [ ] **BCMissions `BCEncounterDirector.cpp`, `Update`**: if one of `Choices` has a flag that begins with `rip_` in `NeedFlags`, choose it without drawing lots. Today its weight of 60 makes it likely, not certain. Its wait may be `RandomWait() * 0.3`.
-- [ ] **BCEconomy `RunGiftRow`, "cause"**: call `ReportRipple` with `Kind=gift`, `Place` of the cause and the cents paid. Paying the miners should reach the miners.
-- [ ] **BCInteraction or BCCombat**: a gun that a player leaves lying for ten minutes: `ReportRipple` with `Kind=sold`, `Item=gun`, its position. Today only a sold gun or a killing sends the revolver on its way.
-- [ ] **BCUI**: after the ending, a page with the lines of `GetEpilogue`, one after another, no title but the date. In the head of a shop: `GetNewOwner(Place, Name)` above 0 shows that name as the keeper.
-- [ ] **BCEconomy**: `ResetRobbery` is called for a modest place when a district has nothing left. It must stay silent: no news, no event.
+- [x] **BCMissions `BCMissionsComponent.cpp`, offers and givers.** A dead giver ends their missions today. Where offers are gathered: `IBCRippleInterface* Ripples = IBCRippleInterface::Get(this); FBCStandIn Next;` and instead of `Life->IsResidentDead(Def->GiverResident)`: `Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Next) && Next.bHere)`. Where givers are made: if `Life->IsResidentDead(Def->GiverResident)`, take the branch that calls `AI->SpawnNPC` with `Spawn.Name = Next.Name; Spawn.Seed = Next.Seed;`, and let `Next.Line` be the first thing they say.
+- [x] **BCMissions `BCMissionRunActors.cpp`, `WakePerson`**: the look-alike of a dead resident takes `Name` and `Seed` of `GetStandIn`, also as the speaker's name.
+- [x] **BCMissions `BCEncounterDirector.cpp`, `Update`**: if one of `Choices` has a flag that begins with `rip_` in `NeedFlags`, choose it without drawing lots. Today its weight of 60 makes it likely, not certain. Its wait may be `RandomWait() * 0.3`.
+- [x] **BCEconomy `RunGiftRow`, "cause"**: call `ReportRipple` with `Kind=gift`, `Place` of the cause and the cents paid. Paying the miners should reach the miners.
+- [x] **BCInteraction or BCCombat**: a gun that a player leaves lying for ten minutes: `ReportRipple` with `Kind=sold`, `Item=gun`, its position. Today only a sold gun or a killing sends the revolver on its way.
+- [x] **BCUI**: after the ending, a page with the lines of `GetEpilogue`, one after another, no title but the date. In the head of a shop: `GetNewOwner(Place, Name)` above 0 shows that name as the keeper.
+- [x] **BCEconomy**: `ResetRobbery` is called for a modest place when a district has nothing left. It must stay silent: no news, no event.
 **Engineer of the Legend (BCLife)**
-- [ ] `Borrow`, `Embody`, `KeeperOf`, `Talk`: a dead resident whose `GetStandIn` has `bHere` lives on as that person: same work and routine, no memories, opinion 0, `Name`, `bFemale` and `Seed` from there, `Line` as the first greeting. When they die, raise `BC.Event.Life.Died` with the resident's id again; the next one comes by itself. Until then an ordinary clerk stands at the counter and nobody walks their routine.
-- [ ] Residents with `essential` cannot be killed. If nothing enforces it yet, `Die` should make them `Hurt` for two days.
+- [x] `Borrow`, `Embody`, `KeeperOf`, `Talk`: a dead resident whose `GetStandIn` has `bHere` lives on as that person: same work and routine, no memories, opinion 0, `Name`, `bFemale` and `Seed` from there, `Line` as the first greeting. When they die, raise `BC.Event.Life.Died` with the resident's id again; the next one comes by itself. Until then an ordinary clerk stands at the counter and nobody walks their routine.
+- [x] (They go down at a third of their health and lie in bed two days. Only six: Hamer, Emma, Cumie and Henry, Ivy and Ava Methvin.) Residents with `essential` cannot be killed. If nothing enforces it yet, `Die` should make them `Hurt` for two days.
 - [ ] `SetPriceFactor` has one value per place, and missions use it. `SetPriceFactor(Place, Source, Factor)`, multiplied, would let me drop the list `priceHeld` in `web.js`.
-- [ ] `BC.Event.Ripple.Told` (instigator, position): somebody has confessed to a stranger's face. Let the word begin there.
-- [ ] Record: write a killed stranger with an empty `Victim` and one name in `Dead` each, a robbed place with its `Cents` in the first call of `OnDeed`, and officers as `OfficerKilled`. That is what `BCRippleSubsystem::OnRecord` reads.
+- [x] `BC.Event.Ripple.Told` (instigator, position): somebody has confessed to a stranger's face. Let the word begin there.
+- [x] (A second person killed in the same place within an hour and a half is another name in the same deed: `OnDeed(Id, false)`.) Record: write a killed stranger with an empty `Victim` and one name in `Dead` each, a robbed place with its `Cents` in the first call of `OnDeed`, and officers as `OfficerKilled`. That is what `BCRippleSubsystem::OnRecord` reads.
 **Whoever compiles**
 - [ ] New in BCLife: `BCRippleWeb`, `BCRippleData`, `BCRippleSubsystem`, `BCRippleStateComponent`, `BCRippleDev`; tags in `Config/Tags/ripple.ini`; no change to Build.cs, module start or ini files. Then `BC.Ripples test 60`.
+
+## Legend: word gets round (`docs/LEGEND.md`), 30 December 2026
+Works in part without all of this. Each item removes a place where somebody still knows something without having learned it, or lets the legend be seen. Headers: `Interfaces/BCWordInterface.h`, `Interfaces/BCLegendInterface.h`; a null `Get` means: as today.
+**Slice engineer**
+- [ ] **BCEconomy `BCRobberySubsystem.cpp`, after the loop that sets the first `Person.Fear`** (where a robbery begins): people behind a counter know a name. `float Fear = 0.f; float Fight = 0.f; const IBCCharacterInterface* Robber = Cast<IBCCharacterInterface>(By); if (const IBCLegendInterface* Legend = Robber && !Robber->IsMasked() ? IBCLegendInterface::Get(this) : nullptr) { Legend->GetNerves(Robber->GetCastId(), Fear, Fight); } for (FBCRobbedPerson& Person : R.People) { Person.Fear = FMath::Clamp(Person.Fear + Fear, 0.f, 100.f); Person.Courage = FMath::Min(1.f, Person.Courage + (Person.bArmed ? Fight : 0.f)); }`
+- [ ] **BCEconomy `PlanRaid`**: raids need no knowledge today. Choose only a house that is on paper: `const IBCWordInterface* Word = IBCWordInterface::Get(this);`, `TArray<FBCWordNote> File; Word->GetFile(Word->OfficeAt(Door), File);`, and skip the house unless `File.ContainsByPredicate([&](const FBCWordNote& Note) { return Note.Place == House.Place && !Note.bExposed; })`. Then the chance may be three times as high.
+- [ ] **BCEconomy `BCCounters.cpp`** (fence price, wardrobe, services) **and `BCEconomySubsystem.cpp`** (two refusals by `GetHeat`): a keeper refuses or charges for stars only when `Word->TownKnows(Word->TownAt(Where), CastId)`. The wardrobe should not ask at all.
+- [ ] **BCMissions `SendMood`, `GetFame`, `GetSympathy`**: there are three numbers for the same thing. `SendMood` overwrites the mood that BCLaw sets from the legend. When `IBCLegendInterface::Get(this)` is there, send `GetPublicMood` instead; keep `Fame` and `Sympathy` only as conditions of missions.
+- [ ] **BCUI**: the search circle and the stars show what the police think. Show the circle only while an officer is within 200 m or the player sits in a car with a radio. Rename the journal's button on the page `legend_look` ("Look again"). Posters: `GetPosterText`; cards in windows: `GetSignText`. The pins of a file come as markers `word_pin_*`.
+- [ ] **BCAudio**: musicians, singers and, once a day, the radio sing `GetBallad` (verses of four lines); `GetRhyme` as voices behind a fence near houses by day. `GetRadioLines` now has an item only when the station has it, so read it out at the news hours 7, 12, 18, 22. The dispatcher's lines reach only people in a car or near a policeman.
+- [ ] **BCLaw, booking**: `Book` puts photograph and prints on that desk; they leave with the mail at 8:00. Freeing somebody before that and taking them (`take` on the desk) keeps the face out of the papers. If the cell or the station burns, nothing happens to the file yet.
+**Performance engineer, BCAI**
+- [ ] **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
+- [ ] **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
+- [ ] A courier is an ordinary police driver (`SpawnDrivenVehicle("ford_police")`, `DriveTo`). He should stop for a car across the road and give up at gunpoint; then the paper does not arrive.
+**BCCombat**
+- [ ] `essential` residents are knocked out below 35% of their health; one shot that takes more than that still kills the body, and BCLife brings them back after two days. A floor of 1 for actors whose `FBCAISpawn::bEssential` is set would be cleaner.
+**Animation engineer, art**
+- [ ] A file and a small black notebook as props; reading at a desk; writing at a counter. The figures of One Last Look are stand-in bodies.
+**Whoever compiles**
+- [ ] New in BCLife: `BCRecordComponent`, `BCLegendBook`, `BCWord`, `BCLegend`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendDev`, three tags in `life.ini`, two services in `BCLifeModule.cpp`. New virtuals in `BCLawInterface.h`: `HearRumour`, `Misdirect`. BCCore, BCLife and BCLaw belong together: take all three or none, and `Content/Data/legend.json`.
+**Open in BCLife**
+- [ ] `SetPriceFactor(Place, Source, Factor)` for Ripples.
+
+
+## Portrait stage, 11:35 UTC
+- [ ] `look.portraits`: `ABCGameMode::RequestCast` silently takes a cast member for unknown ids; the hat id `none` is Unreal's empty name, so `UBCAppearanceComponent` puts on the default hat. Use another word, for example `bare`, for no hat.

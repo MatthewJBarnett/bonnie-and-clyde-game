@@ -40,14 +40,14 @@ The cloud machine has no Unreal and no graphics card. Code written there is **no
 
 ## Set up a computer
 **Main build computer: contributor 2's**, which already has Unreal installed (Matthew, 30 December 2026). macOS 27.2.1, Apple M5 Max (18 CPU cores, 40 GPU cores), 64 GB memory, Unreal Engine 5.8.2 (launcher build), Xcode 27.3.
-If their engine version is not 5.8, they decide whether to install 5.8 or move the project. Matthew's M5 MacBook Pro joins later as a second machine, so the Mac rules below still apply.
+If their engine version is not 5.8, they decide whether to install 5.8 or move the project. Matthew also has an M5 Max MacBook Pro, which joins later as a second machine. **So both leads play on an M5 Max: that is the machine to build and tune for.** Weaker Macs, such as a base M5, get their own lighter settings and come second.
 1. Epic Games Launcher: install Unreal Engine 5.8. On a Mac also install the Xcode version Epic lists for 5.8 and open it once; on Windows, Visual Studio with "Game development with C++". Git with Git LFS, Node.js, about 200 GB free.
 2. `git lfs install`, clone the repository, then run the build script in `unreal/BonnieClyde/Scripts/` or open `unreal/BonnieClyde/BonnieClyde.uproject` and let it build.
 3. In the editor run `Content/Python/build_all.py` (Tools, Execute Python Script). It imports the models and builds materials, Blueprints, input and the map.
 4. For Claude to build and fix compile errors itself, connect that computer to the session through the Claude desktop app: Settings, Claude Code, Remote Control, and add the project folder.
 
 ### Mac rules
-Epic's documentation lists Nanite and virtual shadow maps as beta, and hardware ray tracing and MegaLights as experimental, on Apple Silicon. So every feature needs a working fallback chosen by device profile, not by hand: hardware Lumen then software Lumen, MegaLights then ordinary shadowed lights, strand hair then cards. Metal SM6 only. No DirectX-only or Windows-only code outside platform guards. File names are case-exact. Mac target: 60 fps with TSR upscaling at the "Mac" scalability profile, and a 30 fps profile with everything on.
+Epic's documentation lists Nanite and virtual shadow maps as beta, and hardware ray tracing and MegaLights as experimental, on Apple Silicon. So every feature needs a working fallback chosen by device profile, not by hand: hardware Lumen then software Lumen, MegaLights then ordinary shadowed lights, strand hair then cards. Metal SM6 only. No DirectX-only or Windows-only code outside platform guards. File names are case-exact. Main target: 60 fps with TSR on an M5 Max at Ultra, and a 30 fps cinematic level with everything on. A base M5 should reach 60 fps at its own lighter level.
 
 A packaged dedicated server needs an engine built from source; a game hosted by one of the players does not.
 

@@ -12,3 +12,8 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 | Used for | Source | Licence | Limits |
 |---|---|---|---|
 | Radio speech: the 16 `say_*` clips | ElevenLabs text to speech, contributor 2's account | The account plan's terms, which allow commercial use (confirmed by contributor 2, 30 December 2026) | Original or library voices only: never clone or imitate a real person, historical or living. Chosen files go in `assets-src/audio/recordings/<sound name>.wav` (48 kHz, 16 bit), where they replace the synthesised sound; list voices and generation ids in `elevenlabs.json` there. Add a row here for each new use |
+
+**People share a base, not a look** (contributor 2, 30 December 2026). Everyone may start from the same body, but nobody may look like a copy:
+- Each named resident has their own face, build, age, skin, hair and clothes, matching the description in `src/content/residents`.
+- Passers-by and police are varied in the same six ways, so that two people standing together never look like the same person. Police share a uniform, not a face.
+- Nobody may be mistaken for one of the ten playable characters. Their faces, silhouettes and signature clothes are reserved.

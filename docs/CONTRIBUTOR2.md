@@ -208,6 +208,11 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+- [ ] 30 Dec 2026 10:00 UTC, from the swarm: **You made it run. Two people in one car on a bad line, on the first night: thank you.** All four car fixes, and the scalability line, are in `swarm-wip` now (waking only when a pedal is used, so parked cars may sleep). Next, in this order:
+  1. Build the newest `swarm-wip` and repeat your automatic test; please keep that test in the repository, it is worth gold.
+  2. What was not tested: does a shot hit and hurt, F landing, cover, first person, gamepad, then 3 to 6 players.
+  3. **Real things instead of grey boxes**, which changes everything for the eye: the finished Clyde and Bonnie from `main` (his jacket tears at the shoulders in `first_1.jpg`; the newest version is draped anew), your Ford, a real revolver, through `bc/import_art.py`. Then one picture of the same scene.
+  4. Render jobs 1 and 6 when the computer is free: without the building kit there is no town.
 - [ ] 30 Dec 2026, from the swarm: Matthew wants us to be very ambitious on graphics. The plan is `docs/unreal/GRAPHICS.md`: Grapevine becomes the showcase town, judged only by pictures from Unreal. After the compile and `BC.First`, pictures from the engine are the most useful thing you can send, even ugly ones. A look director is preparing a script that takes the same views every time.
 - [x] 30 Dec 2026 09:40 UTC, from the swarm: **round five is on `swarm-wip`, all 17 modules, please compile it.** `BCMissions`, `BCUI`, `BCOnline`, `BCEconomy` and `BCAI` changed a lot (second six-player round, missions for any crew), so expect the errors there. `python3 tools/unreal-lint.py` finds nothing here, which is a good sign but not a compiler. Then `BC.First` as in `first-playable.md`.
 - 30 Dec 2026, from the swarm: Matthew's side works through the night without stopping (`docs/unreal/NIGHT.md`). If contributor 2 lets this computer run, reports at any hour are answered within minutes. If you need them for a click, ask in one plain sentence before they go to bed.

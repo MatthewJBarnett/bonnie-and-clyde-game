@@ -23,7 +23,10 @@
    "weather": "clear",
    "weapons": {
     "revolver": 24
-   }
+   },
+   "holds": [
+    "grapevine_bank"
+   ]
   },
   "stages": [
    {
@@ -99,6 +102,9 @@
     "inVehicle": true,
     "checkpoint": true,
     "music": "town",
+    "doors": {
+     "grapevine_bank/vault": "open"
+    },
     "spawn": [
      {
       "key": "frye",
@@ -113,7 +119,8 @@
         "grapevine_bank",
         0,
         -3
-       ]
+       ],
+       "mark": "work:teller"
       },
       "behavior": "work",
       "name": "Leland Frye",
@@ -133,7 +140,8 @@
         "grapevine_bank",
         3,
         1
-       ]
+       ],
+       "mark": "seat:customer"
       },
       "behavior": "sit",
       "name": "Dewey Askew",
@@ -173,7 +181,8 @@
         "grapevine_bank",
         -1,
         1
-       ]
+       ],
+       "mark": "stand:customer"
       },
       "behavior": "idle",
       "name": "Mrs. Loomis",
@@ -265,7 +274,8 @@
       "grapevine_bank",
       0,
       -5
-     ]
+     ],
+     "mark": "safe"
     },
     "objective": "Get a good look at the safe behind the counter",
     "say": [
@@ -403,6 +413,7 @@
     "prompt": "Cut the wire",
     "objective": "Cut the telephone wire behind the bank",
     "hold": 4,
+    "cuts": "grapevine_bank",
     "say": [
      [
       "bonnie",
@@ -619,6 +630,7 @@
     "type": "rob",
     "at": "grapevine_bank",
     "min": 340,
+    "till": "Take the lunch pail",
     "objective": "Take the money out of the lunch pail",
     "failIf": [
      {
@@ -686,7 +698,8 @@
       "grapevine_bank",
       0,
       -5
-     ]
+     ],
+     "mark": "safe"
     },
     "prompt": "Kick the safe where he shows you",
     "objective": "Open the safe. It sticks",
@@ -833,33 +846,11 @@
      ],
      [
       "loomis",
-      "(in the doorway, with a jar of pennies) Leland? Your sign says closed. You're never closed. Who are these people?"
+      "(getting up, with a jar of pennies) Leland? You've put the sign to Closed. You're never closed. Who are these people?"
      ]
     ],
     "with": "frye",
-    "objective": "Turn your back, and do not look round",
-    "spawn": [
-     {
-      "key": "loomis_in",
-      "type": "ped",
-      "preset": "woman_town",
-      "at": {
-       "x": -715,
-       "z": 46,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_bank",
-        0,
-        3
-       ]
-      },
-      "behavior": "idle",
-      "name": "Mrs. Loomis",
-      "faction": "civilian",
-      "essential": true
-     }
-    ]
+    "objective": "Turn your back, and do not look round"
    },
    {
     "type": "choice",
@@ -950,7 +941,8 @@
       "grapevine_bank",
       0,
       -5
-     ]
+     ],
+     "mark": "safe"
     },
     "prompt": "Turn round now",
     "objective": "Mr. Frye has got it open",
@@ -1126,7 +1118,8 @@
       "grapevine_bank",
       0,
       1
-     ]
+     ],
+     "door": "back"
     },
     "detectors": [
      "askew"
@@ -1148,6 +1141,17 @@
    {
     "type": "minigame",
     "game": "lockpick",
+    "at": {
+     "x": -715,
+     "z": 33,
+     "ref": [
+      "back",
+      "grapevine_bank",
+      0,
+      1
+     ],
+     "door": "back"
+    },
     "opts": {
      "difficulty": 1,
      "label": "Back door"
@@ -1157,6 +1161,22 @@
    {
     "type": "minigame",
     "game": "safecrack",
+    "at": {
+     "x": -715,
+     "z": 38,
+     "indoor": true,
+     "ref": [
+      "in",
+      "grapevine_bank",
+      0,
+      -5
+     ],
+     "mark": "safe"
+    },
+    "doors": {
+     "grapevine_bank/back": "open",
+     "grapevine_bank/vault": "open"
+    },
     "opts": {
      "difficulty": 2,
      "label": "The old safe"
@@ -1423,6 +1443,7 @@
     "objective": "Close the road behind you",
     "hold": 4,
     "onFoot": true,
+    "across": "hay_wagon",
     "say": [
      [
       "bonnie",

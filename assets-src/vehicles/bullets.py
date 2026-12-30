@@ -28,7 +28,7 @@ class Cell:
         if col is not None: s.col = s.col * (1 - k[..., None]) + np.asarray(col) * k[..., None]
         if rough is not None: s.rough = s.rough * (1 - k) + rough * k
         if metal is not None: s.metal = s.metal * (1 - k) + metal * k
-    def uv(s, x, y): return np.stack([(s.i % GRID + x / s.size + .5) / GRID, 1 - (s.i // GRID + .5 - y / s.size) / GRID], -1)
+    def uv(s, x, y): return np.stack([(s.i % GRID + x / s.size + .5) / GRID, (s.i // GRID + .5 - y / s.size) / GRID], -1)
 
 def metal(i, seed, cal, exit=False, graze=0.):
     """Thin body steel. cal: width of the hole in metres."""
@@ -49,7 +49,7 @@ def metal(i, seed, cal, exit=False, graze=0.):
 def wood(i, seed, cal):
     c = Cell(i, cal * 9); x, y = c.x / cal, c.y / cal; g = fbm(x * 3.4 + 40, y * .45 + 40, seed); g2 = fbm(x * 11 + 40, y * .8 + 40, seed + 3); a = c.a
     n = fbm(x * 1.4 + 7, y * .5 + 7, seed + 7); r = np.hypot(x, y); hole = .46 + (g2 - .5) * .35 + ring(a, seed, [(2, .03), (3, .05)]); torn = np.hypot(x * 1.25, y / (1.5 + 2.6 * g2 * g)) - (g2 - .5) * .7
-    c.alpha = (torn < .98 + (n - .5) * .8).astype(float); c.put(np.ones_like(r), A([.30, .175, .085]) * (.45 + 1.1 * g2)[..., None], .85); c.put(ss(torn, .6, .95), A([.16, .10, .06]) * (.6 + .9 * g2)[..., None], .85)
+    c.alpha = (torn < .98 + (n - .5) * .8).astype(float); c.put(np.ones_like(r), A([.27, .185, .11]) * (.45 + 1.1 * g2)[..., None], .85); c.put(ss(torn, .6, .95), A([.16, .10, .06]) * (.6 + .9 * g2)[..., None], .85)
     c.h = -.10 * cal * ss(torn, 1.1, .5) + (g2 - .5) * .16 * cal; c.ao = 1 - .8 * ss(r, hole + .5, hole); m = r < hole; c.put(m, (.006, .004, .003), .95); c.h = np.where(m, -cal * .5, c.h); c.hole, c.cal, c.graze = hole, cal, 0; return c
 def tyre(i, seed, cal):
     c = Cell(i, cal * 6); x, y = c.x / cal, c.y / cal; r = np.hypot(x, y); a = c.a; n = fbm(x * 2 + 9, y * 2 + 9, seed); f = fbm(x * 8 + 9, y * 8 + 9, seed + 2); star = np.maximum.reduce([np.exp(-((np.angle(np.exp(1j * (a - q)))) * r * 9) ** 2) * ss(r, w, w * .35) for q, w in zip(np.random.default_rng(seed).uniform(-3.1, 3.1, 5), (1.5, 1.1, 1.3, .9, 1.2))])

@@ -90,3 +90,8 @@ Things one module needs from another, gathered from the authors' reports. Fix th
 - [ ] The story uses `onFail` in about twenty places and `failGoto` once (`st_27`, being seen in the vault turns the con into a robbery).
 - [ ] AI, Art: `st_04` needs two mules to walk beside or ride. Today it is a run on foot with a prompt at a place, which works without them. The vehicle `wagon` is a station wagon, so the mission no longer uses it.
 - [ ] `st_30`: the miners in the lane should stay where they are when a car creeps up, and step aside slowly.
+
+## Seventh batch, 09:38 UTC: Law and furniture finished
+- [ ] BCLaw: open items with the slice engineer. `assets-src/law/build.py` (telephone box, barrier, nail board) and `assets-src/life/build.py` have never run.
+- [ ] `import_art.py`: furniture GLBs share external textures (`_about` in `SourceArt/furniture/materials.json`): one material per name, multiplied by vertex colour. Doors of safes, cabinets and wardrobes need collision.
+- [ ] Art review: vault, teller cage and the final furniture set in Cycles; coats, food and bottles are simple.

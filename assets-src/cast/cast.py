@@ -11,7 +11,7 @@ class Cut:
     """how the hair is combed. parted, loose, slick, wavy: men's barber cuts. bob, waves, curls, pinned: women's"""
     def __init__(s, p, kind):
         s.p, s.L, s.kind, s.top, s.ez = p, p.L, kind, p.height, p.L['eye'][2]; s.k = p.height / 1.68; s.long = kind in ('bob', 'waves', 'curls', 'pinned'); s.part = {'slick': .034, 'loose': .026, 'wavy': .032, 'bob': .022, 'waves': .026, 'curls': .020, 'pinned': .012}.get(kind, .030)
-        s.wave = {'wavy': .55, 'loose': .35, 'bob': .50, 'waves': .85, 'curls': 1.3, 'slick': .08, 'pinned': .45}.get(kind, .22); s.n = {'curls': 11000, 'bob': 10500, 'waves': 11000}.get(kind, 15000); s.hat = p.who != 'blanche'; s.wild = {'loose': .10, 'curls': .12, 'waves': .03}.get(kind, .0)
+        s.wave = {'wavy': .55, 'loose': .35, 'bob': .50, 'waves': .85, 'curls': 1.3, 'slick': .08, 'pinned': .45}.get(kind, .22); s.n = {'curls': 11000, 'bob': 10500, 'waves': 11000}.get(kind, 10500); s.hat = p.who != 'blanche'; s.wild = {'loose': .10, 'curls': .12, 'waves': .03}.get(kind, .0)
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
     def density(s, P): return (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2]))
     def size(s, R):
@@ -46,7 +46,7 @@ def head(p, K, final=False):
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: ear = [i for i, f in enumerate(sel) if p.ear[f].max() == 0]; hs = fig.Surface(p, [sel[i] for i in ear])  # long hair passes over the ears
-    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0012, steps=14 if cut.long else 9)); return o
+    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=11 if cut.long else 7)); return o
 
 def body(p, K, bare=None):
     """what the clothes leave bare. None: hands. Otherwise hands, neck and collarbones, and the arms from `bare` onwards (0 shoulder, 1 wrist)"""

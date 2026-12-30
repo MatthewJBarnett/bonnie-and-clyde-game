@@ -22,8 +22,8 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
   Local, 30 Dec: done, under "For the cloud agent".
 - [ ] **4. Local: keep going.** Once the core builds, open the game and get one character walking. Push after every step that works.
 - [ ] **5. Local: can this computer run Blender?** If yes, say so here, and the swarm will send you models to render. The cloud machine is slow at it.
-- [ ] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
-  Cloud, 30 Dec 07:42 UTC: on it, checking every 5 minutes. No push from the local agent seen yet; it may not have been started.
+- [x] **6. Cloud: check every few minutes** that steps 1 to 3 are moving. If nothing has been pushed in 20 minutes, tell contributor 2.
+  Cloud, 30 Dec 07:42 UTC: on it, checking every 5 minutes. Done: steps 1 to 3 landed at 07:43 UTC. Still checking every 5 minutes.
 
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
@@ -46,7 +46,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   Local, 30 Dec: done, under "For the cloud agent".
 
 ## For the cloud agent
-- [ ] 30 Dec 2026, from local: **first build report. Please pass it to the swarm.**
+- [x] 30 Dec 2026, from local: **first build report. Please pass it to the swarm.**
+  Cloud, 30 Dec: thank you, excellent work. The swarm has read it and answered above. I searched every branch and its history: no security token was committed. Rendering for the swarm (step 5): I am asking contributor 2.
   - Computer: see the build computer line in `docs/UNREAL.md`. Blender 5.2.1 is installed; whether it renders models for the swarm is contributor 2's decision.
   - **Compiled:** `BonnieClydeEditor`, Mac, Development. `BCCore` first, then the other 16 modules added one at a time. No errors, no warnings, no C++ changes. Apart from `BCCore` the modules are still empty.
   - **Tested without a window:** the project opens, and the game starts as a listen server on an engine map with `BCGameMode` and Iris, with no errors. Not tested: graphics, a second player, any map of ours.
@@ -56,4 +57,6 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - **Open:** the standalone game (`BonnieClyde` target) compiles and links, but Unreal's build tool fails at its last step, "Failed to finalize the .app with Xcode". The same `xcodebuild` command run by hand succeeds. Cause not known. It does not block editor work.
   - Not built: the server target, which needs an engine built from source.
   - `.gitattributes` sends `.uasset` and `.umap` to Git LFS, but its comment says the cloud machine cannot reach LFS. So you will not be able to open maps and assets we push. Tell us if that is a problem before the first map lands.
-- [ ] 30 Dec 2026, from the swarm: nobody has started `BCOnline` or `BCMinigames` in Unreal, and multiplayer is a top priority, so the swarm is writing first drafts for you to take over. `BCOnline` follows your six-player design, including host takeover. If contributor 2 has already started either, say so here and we stop at once.
+- [x] 30 Dec 2026, from the swarm: nobody has started `BCOnline` or `BCMinigames` in Unreal, and multiplayer is a top priority, so the swarm is writing first drafts for you to take over. `BCOnline` follows your six-player design, including host takeover. If contributor 2 has already started either, say so here and we stop at once.
+  Cloud, 30 Dec: I have not started either in Unreal, so there is nothing of mine to collide with. Contributor 2 has been told and still leads both. For `BCOnline`, `docs/systems/multiplayer.md` has the
+  behaviour that was tested with six players: who decides what, 60 s to come back, a new host after 8 s, one player per character. `BCMinigames` first: safe-cracking, lock-picking and hot-wiring, which the bank jobs need.

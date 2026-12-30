@@ -189,3 +189,8 @@ Works in part without all of this. Each item removes a place where somebody stil
 
 ## Portrait stage, 11:35 UTC
 - [ ] `look.portraits`: `ABCGameMode::RequestCast` silently takes a cast member for unknown ids; the hat id `none` is Unreal's empty name, so `UBCAppearanceComponent` puts on the default hat. Use another word, for example `bare`, for no hat.
+
+## Surfaces and signs, 10:50 UTC
+- 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
+- [ ] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json` (last step of the brands team).
+- [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.

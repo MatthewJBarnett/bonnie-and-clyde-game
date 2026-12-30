@@ -21,7 +21,8 @@ As always: read a script before its first run, and run only scripts from this re
 | 7 | ready | `tools/blender.sh assets-src/furniture/build.py --nopreview` (first `surf.py` and `art.py` in the same folder) | Furniture, about 180 pieces |
 | 8 | ready | `tools/blender.sh assets-src/law/build.py` and `tools/blender.sh assets-src/life/build.py` | Telephone box, police barrier, nail board, wreath, reward bill, lamp. Never run before: look at the previews |
 | 9 | done 30 Dec, see CONTRIBUTOR2.md | `tools/blender.sh assets-src/cast/cast.py all final`, then the editor script `bc/characters.py` | The ten playable characters, about an hour or less in all. Try `TEX=.25 ... clyde final` first |
-| 10 | soon | weapons, props, townspeople | Listed when their authors finish |
+| 10 | ready, plain Python, about 30 minutes | `python3 assets-src/brands/logos.py && python3 assets-src/brands/signs.py && python3 assets-src/brands/signs_sheets.py` | 269 brand marks and all signs, about 820 MB. Compare with `docs/unreal/shots/art/brand_signs.jpg` |
+| 11 | soon | weapons, props, townspeople | Listed when their authors finish |
 
 Start with 1. If it works, 3 and 4 help most: the cloud machine is overloaded and has built few of them. Several can run side by side on your computer; `flock` does not exist on a Mac, so nothing queues them.
 A few scripts compile a small C or C++ helper with `g++`, `gcc` or `cc`; the Xcode command line tools provide these. If one fails, paste the message here.

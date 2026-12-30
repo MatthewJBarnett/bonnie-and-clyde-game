@@ -15,6 +15,7 @@ missions and residents, exported by `node tools/export-data.mjs`. `docs/WORLD.md
 - Path-following results need `Navigation/PathFollowingComponent.h`. `FKey` needs `InputCore`, `FUniqueNetIdWrapper` needs `CoreOnline` in Build.cs.
 - `FPostProcessSettings::FilmGrainScale` is an `FVector2f`. A `for` over an iterator that always breaks is an error: use `if (TActorIterator<T> It(World); It)`.
 - `DefaultScalability.ini` may only hold variables that the engine marks as scalability variables; set others in `UBCGameUserSettings`.
+- Importing people: the front of a model arrives as +Y, so `MeshYaw=-90`. Save the whole generated folder, or skeletons are gone after a restart. `get_used_textures` lists engine blanks too and needs a renderer (`-AllowCommandletRendering`). `PreSkinnedPosition` reaches pixels only through a `VertexInterpolator`; the noise input is called `World Position`; an ORM default must be a linear texture.
 - An enum `EBCThing` and a struct `FBCThing` get the same Python name: give one a `ScriptName`.
 - Only call an interface function that already exists in the interface header.
 - Do not touch private members of engine nodes; go through a setter or the property system.

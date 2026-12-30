@@ -3,6 +3,8 @@
 
 Named people from `Content/Data/residents.json` live their day on the 4.4 km map. Far away each of them is a few numbers. Near a player each has **one** body, made by `BCAI`. They remember, talk, ask favours, hide players and betray them. Places look after what happened to them, and the papers and the radio report real events.
 
+> The record of deeds, the word and the legend live here too: `docs/LEGEND.md`. Papers and radio print only what has reached them, a dead resident is followed by a successor (`docs/RIPPLES.md`), and the six `essential` ones are wounded instead of killed.
+
 ## Files (`Source/BCLife`)
 | File | What |
 |---|---|

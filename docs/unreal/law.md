@@ -75,6 +75,8 @@ Players only, inside the sentence and never on top of it. Search 2.5 s, photogra
 ### Behind bars
 Work on the lock; talk to the next cell (where the evidence lies, how many sheets this office has, today's headline, then half a hacksaw blade for $5: one pin less); the window at the foot of the front wall, a camera on the prisoner's machine only. From there one can call to friends within 60 m, and pass a note to somebody within 8 m. While a friend stands there the lock goes 1.6 times as fast. The fine can be paid at any moment, also at the desk. Nothing another player does makes a sentence longer.
 
+> **Changed on 30 December 2026: `docs/LEGEND.md`.** Officers, reinforcements and roadblocks know only what the office that looks after the place has learned; an alarm tells where, never who; towns hear through `IBCWordInterface`. The two sections below are the fallback without `legend.json`, except the stages and moves of Hamer.
+
 ## Courts of rumour
 Every deed rides to the other towns at 0.5 km per game hour, jumps over working wires when it is big, and is printed at six next morning. Each town adds it to its opinion (-1 to 1) and fame (0 to 1), a little larger with each telling. West Dallas starts friendly, Dallas cool. A bank robbery pleases everyone but the town whose bank it was. Opinion fades by 4% a day. It decides who looks away, who telephones, sentences and fines.
 

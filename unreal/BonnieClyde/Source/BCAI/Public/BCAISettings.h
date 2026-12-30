@@ -112,10 +112,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInCar = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
 
 	/** People per kilometre of pavement who live there; the hour decides how many are out. */
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 95.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 150.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 60.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CountryPeoplePerKm = 1.5f;
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 2600;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 4200;
 	/** Passers-by within this distance of a player on foot become full characters. */
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float PromoteRadius = 1700.f;
 	/** And go back to the crowd beyond this one. */
@@ -141,7 +141,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedSpacing = 26.f;
 	/** Chance of trouble per car and minute of driving. */
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float BreakdownPerMinute = 0.006f;
-	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CitySpeed = 1000.f;
 
 	/** How many may shoot at one player at the same time. */
 	UPROPERTY(Config, EditAnywhere, Category = "Combat") int32 ShootersPerTarget = 4;

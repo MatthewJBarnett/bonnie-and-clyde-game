@@ -437,7 +437,7 @@ void ABCGalleryGame::CosmeticTick(float DeltaSeconds)
 	const double Now = GetNow();
 	const int32 Kind = FMath::Clamp(static_cast<int32>(State.Kind), 0, 3);
 	const FVector Sizes[] = { FVector(7.5, 7.5, 28.0), FVector(3.0, 26.0, 20.0), FVector(80.0, 80.0, 96.0), FVector(2.0, 46.0, 46.0) };
-	const FLinearColor Colours[] = { BCInk::Good * 0.4f, BCInk::Brass, BCInk::Paper, BCInk::Paper };
+	const FLinearColor Colours[] = { BCInk::Dim(BCInk::Good, 0.4f), BCInk::Brass, BCInk::Paper, BCInk::Paper };
 	for (int32 Target = 0; Target < State.Count; ++Target)
 	{
 		UStaticMeshComponent* Mesh = Piece(FName(TEXT("target"), Target + 1), TEXT("gallery"), Models[Kind], Sizes[Kind], Colours[Kind]);
@@ -477,7 +477,7 @@ void ABCGalleryGame::CosmeticTick(float DeltaSeconds)
 	{
 		const double Range = 1100.0 + 260.0 * Shared.Difficulty;
 		const double Width = State.Count * 62.0 + 60.0;
-		if (UStaticMeshComponent* Rail = Piece(TEXT("rail"), TEXT("gallery"), TEXT("rail"), FVector(100.0, 9.0, 5.0), BCInk::Brass * 0.4f))
+		if (UStaticMeshComponent* Rail = Piece(TEXT("rail"), TEXT("gallery"), TEXT("rail"), FVector(100.0, 9.0, 5.0), BCInk::Dim(BCInk::Brass, 0.4f)))
 		{
 			// One metre long along X, stretched to fit and turned across the range.
 			Rail->SetRelativeLocationAndRotation(FVector(Range, 0.0, State.Ground + 107.0), FRotator(0.f, 90.f, 0.f));
@@ -486,7 +486,7 @@ void ABCGalleryGame::CosmeticTick(float DeltaSeconds)
 		}
 		for (int32 Post = 0; Post < 2; ++Post)
 		{
-			if (UStaticMeshComponent* Mesh = Piece(FName(TEXT("post"), Post + 1), TEXT("gallery"), TEXT("post"), FVector(10.0, 10.0, 130.0), BCInk::Brass * 0.4f))
+			if (UStaticMeshComponent* Mesh = Piece(FName(TEXT("post"), Post + 1), TEXT("gallery"), TEXT("post"), FVector(10.0, 10.0, 130.0), BCInk::Dim(BCInk::Brass, 0.4f)))
 			{
 				Mesh->SetRelativeLocation(FVector(Range, (Post == 0 ? -0.5 : 0.5) * Width, State.Ground + 45.0));
 			}

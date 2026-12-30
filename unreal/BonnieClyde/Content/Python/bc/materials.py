@@ -30,7 +30,8 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
             ('Gravel', .65, .05, 1.8), ('Leather', .65, .15, .9)]
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1.)
-WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.))
+WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
+ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
 TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', Black='color', FlatN='normal', DefaultORM='masks', UnitORM='masks')
 
@@ -236,8 +237,8 @@ class Graph:
             n = self.node('CollectionParameter')
             n.set_editor_property('collection', load(ROOT + '/MPC_BC_World'))
             n.set_editor_property('parameter_name', name)
-            # A collection gives colours with their alpha.
-            self.params[key] = self.one('ComponentMask', n, r=True, g=True, b=True, a=False) if name in WORLD_VECTORS else n
+            # A collection gives vectors with all four numbers.
+            self.params[key] = self.one('ComponentMask', n, r=True, g=True, b=True, a=False) if name in ('WindDirection', 'DustColor') else n
         return self.params[key]
 
     def switch(self, name, on, off, default=False, group='Features'):
@@ -261,7 +262,7 @@ class Graph:
         return n
 
     # ---- textures
-    SAMPLERS = dict(color='SAMPLERTYPE_COLOR', normal='SAMPLERTYPE_NORMAL', masks='SAMPLERTYPE_MASKS')
+    SAMPLERS = dict(data='SAMPLERTYPE_LINEAR_COLOR', color='SAMPLERTYPE_COLOR', normal='SAMPLERTYPE_NORMAL', masks='SAMPLERTYPE_MASKS')
 
     def sample(self, name, default, use, uv=None, group='Textures'):
         n = self.node('TextureSampleParameter2D', parameter_name=name, group=group)
@@ -276,7 +277,7 @@ class Graph:
         """A texture that shader code reads by itself."""
         if name not in self.params:
             n = self.node('TextureObjectParameter', parameter_name=name, group=group)
-            n.set_editor_property('texture', core(default))
+            n.set_editor_property('texture', load(default) if default.startswith('/') else core(default))
             n.set_editor_property('sampler_type', getattr(unreal.MaterialSamplerType, self.SAMPLERS[use]))
             n.set_editor_property('sampler_source', unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
             self.params[name] = n
@@ -358,7 +359,7 @@ def space(g, object_space=False, skinned=False):
     p = g.switch('ObjectSpace', local, world, object_space)
     n = g.switch('ObjectSpace', turned, normal, object_space)
     height = g.one('ComponentMask', local, r=False, g=False, b=True, a=False)
-    return dict(P=p, DX=g.one('DDX', p), DY=g.one('DDY', p), ProjN=n, UpN=normal, LocalZ=height)
+    return dict(P=p, DX=g.one('DDX', p), DY=g.one('DDY', p), ProjN=n, UpN=normal, LocalZ=height, WP=world)
 
 
 def weather(g, s, base, rough, metal, ao, normal, spec=None, **defaults):
@@ -367,6 +368,7 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, **defaults):
     pixel = g.one('Transform', normal, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     return g.code('Weather', Base=base, Rough=rough, Metal=metal, AO=ao, N=normal, Spec=spec if spec is not None else g.scalar('Specular', .5), PixelN=pixel, **s,
                   Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
+                  ShelterMap=g.texture('RoofMap', ROOFS, 'data', 'Shared'), Shelter=g.world('Shelter'),
                   GrimeColor=g.vector('GrimeColor', (.055, .043, .032), 'Age'), DustColor=g.world('DustColor'),
                   **{k: g.scalar(k, v, 'Age') for k, v in d.items()},
                   Sheltered=g.data('Sheltered'), Dirt=g.data('Dirt'), Soaked=g.data('Soaked'),
@@ -442,7 +444,7 @@ def kit():
                P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
                Tint=g.vector('Tint'), TintAll=g.vector('TintAll'), Chip=g.vector('Chip', (.36, .3, .23)), Vary=g.scalar('Vary', .1), Wear=g.scalar('Wear', .8), KitGrime=g.scalar('KitGrime', 1.),
                DustTint=g.vector('DustTint', (.33, .25, .165)), RoughScale=g.scalar('RoughnessScale', 1.), PaletteCount=g.scalar('PaletteCount', 0., 'Palette'),
-               **{f'C{i}': g.vector(f'Palette{i}', (1, 1, 1), 'Palette') for i in range(8)})
+               **{f'C{i}': g.vector(f'Palette{i}', (1, 1, 1), 'Palette') for i in range(12)})
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, Grime=.2, Streaks=.45, Dust=.05, Macro=.45, Puddle=.6)
     light = g.switch('Glows', g.math('Multiply', glow(g, uv), k), g.constant((0, 0, 0)))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), EmissiveColor=light)
@@ -644,7 +646,7 @@ def foliage(name='Foliage', masked=False):
     n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
     vc = vertex_color(g)
     random = g.node('PerInstanceRandom')
-    k = g.code('Leaf', Tex=g.math('Multiply', bc, g.vector('Tint')), VC=vc, Season=g.world('Season'), AutumnColor=g.vector('AutumnColor', (.32, .16, .035), 'Leaf'), DryColor=g.vector('DryColor', (.3, .21, .1), 'Leaf'), Dry=g.scalar('Dry', .05, 'Leaf'),
+    k = g.code('Leaf', Tex=g.math('Multiply', bc, g.vector('Tint')), VC=vc, Season=g.world('Season'), Deciduous=g.scalar('Deciduous', 1., 'Leaf'), AutumnColor=g.vector('AutumnColor', (.32, .16, .035), 'Leaf'), DryColor=g.vector('DryColor', (.3, .21, .1), 'Leaf'), Dry=g.scalar('Dry', .05, 'Leaf'),
                AO=(orm, 'R'), Facing=facing, Translucency=g.math('Multiply', g.scalar('Translucency', .7, 'Leaf'), (g.sample('Translucence', 'White', 'masks', uv), 'R')), TransTint=g.vector('LightThrough', (1.1, 1.25, .45), 'Leaf'), InstanceRandom=random)
     w = weather(g, s, k, (orm, 'G'), g.constant(0.), (k, 'OutAO'), n, spec=g.scalar('Specular', .4), Grime=0., Streaks=0., Dust=.02, Porous=.2, Macro=.35)
     leaf = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_TWO_SIDED_WRAP), DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SSSMFP=(k, 'OutTrans'))
@@ -769,6 +771,15 @@ def world_collection():
     EAL.save_loaded_asset(c, False)
 
 
+def roof_map():
+    """The picture BCEnvironment draws the roofs into. Made here because every master refers to it; bc/environment.py must keep the asset."""
+    if not load(ROOFS):
+        t = create(ROOFS, unreal.TextureRenderTarget2D, unreal.TextureRenderTargetFactoryNew())
+        for k, v in dict(size_x=512, size_y=512, render_target_format=unreal.TextureRenderTargetFormat.RTF_R32F, clear_color=unreal.LinearColor(0, 0, 0, 0), address_x=unreal.TextureAddress.TA_CLAMP, address_y=unreal.TextureAddress.TA_CLAMP).items():
+            t.set_editor_property(k, v)
+        EAL.save_loaded_asset(t, False)
+
+
 def table():
     """material_table.json: ready-made instances that need no model, such as mud, chrome and blood."""
     with open(os.path.join(os.path.dirname(__file__), 'material_table.json'), encoding='utf-8') as f:
@@ -792,6 +803,7 @@ def build():
     core_textures()
     physical_materials()
     world_collection()
+    roof_map()
     here = os.path.dirname(os.path.abspath(__file__))
     sources = [os.path.join(here, f) for f in ('materials.py', 'material_hlsl.py')]
     # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed.

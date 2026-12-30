@@ -166,10 +166,9 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	// ---- Server
-	/** Anchor: where an encounter happens. */
-	void Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor);
-	/** Right after Begin: goes on from a saved checkpoint instead. */
-	void Resume(const FBCMissionCheckpoint& Saved);
+	/** Anchor: where an encounter happens. Saved: goes on from there instead of the first stage. */
+	void Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor,
+		const FBCMissionCheckpoint* Saved = nullptr);
 	bool AddMember(APlayerState* Player);
 	void RemoveMember(APlayerState* Player);
 	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
@@ -202,7 +201,7 @@ private:
 	// ---- BCMissionRunServer.cpp: course of the run
 	void ServerTick(float DeltaSeconds);
 	void SetPhase(EBCRunPhase NewPhase);
-	void ApplySetup();
+	void ApplySetup(bool bResuming);
 	void ApplyWeather(bool bInstant);
 	void GoTo(int32 Index);
 	void OpenStage(int32 Index);

@@ -89,7 +89,7 @@ def kind(name, inputs, outputs, code, result='float3'):
 kind('Weather', dict(
     Base='float3', Rough='float', Metal='float', AO='float', N='float3', Spec='float',
     P='float3', DX='float3', DY='float3', ProjN='float3', UpN='float3', PixelN='float3', LocalZ='float',
-    Masks1='Texture2D', Masks2='Texture2D',
+    Masks1='Texture2D', Masks2='Texture2D', ShelterMap='Texture2D', Shelter='float4', WP='float3',
     Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
     Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float',
 ), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
@@ -101,6 +101,17 @@ float3 runs = F.Read(Masks2, Masks2Sampler, uv / 260.0, ux / 260.0, uy / 260.0).
 float up = saturate(PixelN.z);
 float wall = saturate(1.2 - 1.6 * abs(UpN.z));
 float open = 1 - saturate(Sheltered);
+// The map of roofs around the camera, seen from above with north at the top. Shelter: centre and height of the view in metres, size (0 = no map).
+[branch] if (Shelter.w > 1)
+{
+	float2 at_ = float2(WP.y * 0.01 - Shelter.y, Shelter.x - WP.x * 0.01) / Shelter.w;
+	float inside = smoothstep(0.49, 0.42, max(abs(at_.x), abs(at_.y)));
+	[branch] if (inside > 0)
+	{
+		float roof = Shelter.z * 100 - ShelterMap.SampleLevel(ShelterMapSampler, at_ + 0.5, 0).r;
+		open *= 1 - inside * smoothstep(35, 110, roof - WP.z);
+	}
+}
 
 // No two square metres have aged alike.
 float3 c = Base;
@@ -159,7 +170,7 @@ return c * (1 - m);
 kind('Kit', dict(
     Tex='float4', VC='float4', AO='float', RoughIn='float', MetalIn='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D',
     Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float',
-    C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3',
+    C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3', C8='float3', C9='float3', C10='float3', C11='float3',
 ), dict(OutRough='float', OutMetal='float', OutAO='float'), """
 // VC: R random per brick or board, G cavity (1 open), B grime, A edge wear.
 float2 uv, ux, uy;
@@ -170,8 +181,8 @@ float runs = F.Read(Masks2, Masks2Sampler, uv / 190.0, ux / 190.0, uy / 190.0).g
 float3 c = Tex.rgb * TintAll;
 if (PaletteCount > 0.5)
 {
-	float3 colors[8] = { C0, C1, C2, C3, C4, C5, C6, C7 };
-	c *= colors[clamp((int)floor(frac(VC.r * 7.13) * PaletteCount), 0, 7)];
+	float3 colors[12] = { C0, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11 };
+	c *= colors[clamp((int)floor(frac(VC.r * 7.13) * PaletteCount), 0, 11)];
 }
 // The alpha of the texture says where the paint is; bare wood and rust keep their own colour.
 c = lerp(c, c * Tint, Tex.a);
@@ -357,16 +368,16 @@ return c;
 
 # ---------------------------------------------------------------- leaves
 kind('Leaf', dict(
-    Tex='float3', VC='float4', Season='float', AutumnColor='float3', DryColor='float3', Dry='float', AO='float', Facing='float', Translucency='float', TransTint='float3', InstanceRandom='float',
+    Tex='float3', VC='float4', Season='float', Deciduous='float', AutumnColor='float3', DryColor='float3', Dry='float', AO='float', Facing='float', Translucency='float', TransTint='float3', InstanceRandom='float',
 ), dict(OutTrans='float3', OutAO='float'), """
 // VC: R bend, G phase per limb and spray, B open sky, A flutter. Season: 0 spring, 1 summer, 2 autumn, 3 winter.
 float own = frac(VC.g * 3.7 + InstanceRandom);
 float3 c = Tex * lerp(float3(0.86, 0.9, 0.8), float3(1.14, 1.08, 1.05), own);
 c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
 float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
-float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2);
+float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2) * Deciduous;
 c = lerp(c, AutumnColor * grey * 4.5, turn * 0.85);
-c = lerp(c, DryColor * grey * 4.0, saturate(Dry + (Season - 2.4) * 0.8 * own) * 0.8);
+c = lerp(c, DryColor * grey * 4.0, saturate(Dry + max(Season - 2.4, 0) * 0.8 * own * Deciduous) * 0.8);
 OutAO = AO * lerp(0.35, 1.0, VC.b);
 OutTrans = c * TransTint * Translucency * lerp(0.5, 1.0, VC.b);
 return lerp(c, c * float3(1.06, 1.08, 1.04), step(Facing, 0));

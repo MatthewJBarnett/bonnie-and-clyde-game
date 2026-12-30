@@ -140,5 +140,5 @@ if __name__ == '__main__':
     a = sys.argv[1:]; res = int(a[0])
     for n in a[1:]:
         if os.path.exists(os.path.join(OUT, f'{n}_{res}.npz')): continue
-        try: kit.reset(); W = getattr(geo_build, n)(); record(n, W, res, 10)
+        try: kit.reset(); W = getattr(geo_build, n)(); record(n, W, res, 6)
         except Exception: import traceback; print('FAILED', n); traceback.print_exc()

@@ -566,7 +566,21 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
-		UpdateAnimation(DeltaSeconds);
+		if (bRagdoll && GetMesh()->IsSimulatingPhysics())
+		{
+			// Every machine lets the body fall by itself, but it must come to rest where the server has it, or prompts would float.
+			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
+			const FVector Off = GetActorLocation() - Hips;
+			const double Distance = Off.Size2D();
+			if (Distance > 60.0 && Distance < 2000.0)
+			{
+				GetMesh()->AddForce(FVector(Off.X, Off.Y, 0.0) / Distance * FMath::Min((Distance - 60.0) * 12.0, 1400.0), TEXT("hips"), true);
+			}
+		}
+		else
+		{
+			UpdateAnimation(DeltaSeconds);
+		}
 	}
 }
 

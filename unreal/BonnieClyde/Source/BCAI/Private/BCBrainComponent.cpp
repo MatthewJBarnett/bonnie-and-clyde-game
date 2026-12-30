@@ -217,7 +217,9 @@ void UBCBrainComponent::GatherFacts()
 	}
 	const bool bArmed = !Person->GetWeaponId().IsNone();
 	Set(EBCFact::Down, Condition == EBCCondition::Down || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead);
-	Set(EBCFact::Held, Person->GetHeldBy() != nullptr);
+	const IBCCombatantInterface* Mine = GetCombatant();
+	// Taken as a hostage, or in the grip of somebody who wrestles.
+	Set(EBCFact::Held, Person->GetHeldBy() != nullptr || (Mine && Mine->IsBeingHeld()));
 	Set(EBCFact::Commanded, bCommanded);
 	Set(EBCFact::Riding, Person->GetRide() != nullptr);
 	Set(EBCFact::Surrendering, bSurrendering);
@@ -404,6 +406,12 @@ bool UBCBrainComponent::Go(const FVector& Where, float Speed, float Accept)
 	{
 		return false;
 	}
+	const EBCAIBehavior Doing = Effective();
+	if (Doing != EBCAIBehavior::Combat && Doing != EBCAIBehavior::Arrest)
+	{
+		// Look where you walk. Fighters look at the enemy instead.
+		ClearFacing();
+	}
 	SetSpeed(Speed);
 	EPathFollowingRequestResult::Type Result = Mind->MoveToLocation(Where, Accept, true, true, true, true, nullptr, true);
 	if (Result == EPathFollowingRequestResult::Failed)
@@ -465,6 +473,12 @@ void UBCBrainComponent::ClearFacing()
 
 void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
 {
+	if (DeltaTime > 0.08f)
+	{
+		// Called a few times a second: leave the turning to character movement, which runs every frame.
+		FacePoint(Person->GetActorLocation() + FRotator(0.0, Yaw, 0.0).Vector() * 400.0);
+		return;
+	}
 	const FRotator Rotation = Person->GetActorRotation();
 	Person->SetActorRotation(FRotator(0.0, FMath::FInterpTo(Rotation.Yaw, Rotation.Yaw + FMath::FindDeltaAngleDegrees(Rotation.Yaw, static_cast<double>(Yaw)), DeltaTime, 5.f), 0.0));
 }
@@ -520,7 +534,18 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		FBCCrowdSample Here;
 		if (!Crowd->Evaluate(CrowdPerson, Crowd->GetTime(), Here))
 		{
-			bGoneInside = true;
+			// The walk is over. Somebody who was held up on the way still goes to a door first instead of vanishing in the street.
+			const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
+			const int32 Door = Graph->FindNearestDoor(Person->GetActorLocation(), 9000.f);
+			GoInsideBy = GoInsideBy > 0.f ? GoInsideBy : Now() + 60.f;
+			if (Door == INDEX_NONE || DistanceTo(Graph->GetDoors()[Door].Position) < 260.f || Now() > GoInsideBy)
+			{
+				bGoneInside = true;
+			}
+			else if (!bMoving)
+			{
+				Go(Graph->GetDoors()[Door].Position, 145.f, 150.f);
+			}
 			return;
 		}
 		FBCCrowdSample Ahead;
@@ -558,7 +583,6 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 	{
 		Home = Person->GetActorLocation();
 	}
-	StageTime += DeltaTime;
 	if (bMoving || HomeRadius <= 0.f)
 	{
 		return;
@@ -1080,7 +1104,8 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 
 bool UBCBrainComponent::TakeHostage(APawn* By)
 {
-	if (!By || !bSurrendering || Person->GetHeldBy())
+	const IBCCombatantInterface* Mine = GetCombatant();
+	if (!By || !bSurrendering || Person->GetHeldBy() || (Mine && Mine->IsBeingHeld()))
 	{
 		return false;
 	}

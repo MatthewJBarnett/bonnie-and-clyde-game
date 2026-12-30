@@ -13,7 +13,7 @@ def lerp(a, b, t): return a + (b - a) * t
 
 # ------------------------------------------------------------------ materials
 DEFS = {}                                      # key -> (maker, kwargs, normal strength)
-META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.30, .17, .10), stone=(.5, .48, .45), cloth=(.5, .46, .38))
+META = {}; KINDS = dict(boards='wood', timber='wood', shingle='wood', steel='metal', rusty='metal', bare='metal', corrugated='metal', concrete='stone', brick='stone', gravel='stone', cloth='cloth'); CHIP = dict(wood=(.36, .30, .23), metal=(.30, .17, .10), stone=(.5, .48, .45), cloth=(.5, .46, .38))
 DUSTL = (.33, .25, .165)
 def define(key, maker, strength=1., name=None, chip=None, grime=1., **kw): DEFS[key] = (maker, kw, strength, name or key, chip, grime)
 def _tex(key):
@@ -107,6 +107,7 @@ class Builder:
         if ch is None: ch = min(.012, mn * .12) if mn >= .012 and faces == 'xXyYzZ' else 0
         big = sorted(size)[1] > .7 and sorted(size)[2] > 2.4 and s.level == 0 and grid
         if s.level: ch = 0
+        ch = min(ch, mn * .3)
         if ch: big = False
         vs, fs, uv = [], [], []
         def quad(ax, sg):
@@ -327,6 +328,10 @@ def smooth(P, k=4):
 def masks(objs, b, samples=12):
     """Cavity, dust and edge wear computed by Cycles straight into vertex colours."""
     import bmesh
+    if '--draft' in sys.argv:
+        for o in objs:
+            me = o.data; r = np.empty(len(me.polygons), 'f4'); me.attributes['rnd'].data.foreach_get('value', r); lt = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', lt); q = np.zeros((len(me.loops), 4), 'f4'); q[:, 0] = np.repeat(r, lt); q[:, 1] = 1; q[:, 2] = .15; ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); ca.data.foreach_set('color', q.ravel())
+        return
     m = bpy.data.materials.new('mask_'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); L = nt.links
     def n(t, *i, **q):
         x = nt.nodes.new('ShaderNode' + t); [setattr(x, a, c) for a, c in q.items()]
@@ -380,7 +385,7 @@ def make(name, fn, views=(), tags=(), notes='', ground=0., ao=1.3, target=160000
     print('BUILT', name, nt, sz, f'{time.time() - t0:.0f}s', flush=True)
     if '--noshot' not in sys.argv:
         v = [views[int(a[7:])] for a in sys.argv if a.startswith('--view=')] or views; stage.shoot('rail_' + name, ms, v or None, z0=ground, samples=int(next((a[10:] for a in sys.argv if a.startswith('--samples=')), 24)))
-    if '--noexport' not in sys.argv:
+    if '--noexport' not in sys.argv and '--draft' not in sys.argv:
         cs = cols(b); [setattr(c, 'name', f'UCX_body_{i + 1:02d}') for i, c in enumerate(cs)]; mats = {}
         for m in {m for o in ms for m in o.data.materials}:
             p = kit.principled(m); a = m.get('avg')

@@ -137,7 +137,7 @@ def along(plan, side, u, out=0.0):
 # family: storey heights of the kit, thickness, fillers needed, prefix
 FAMILY = dict(brick=dict(h=(4.4, 3.6), t=0.30, fill='brick'), stone=dict(h=(4.4, 3.6), t=0.30, fill='ashlar'), stucco=dict(h=(4.4, 3.6, 3.0), t=0.30, fill=None), clap=dict(h=(3.0,), t=0.15, fill=None),
               shack=dict(h=(3.0,), t=0.06, fill=None), corr=dict(h=(3.6, 3.0), t=0.06, fill=None), field=dict(h=(3.0,), t=0.30, fill=None), sod=dict(h=(3.0,), t=0.5, fill=None))
-FALLBACK = dict(brick='brick', stone='stone', stucco='stucco', clap='siding', shack='rawwood', corr='rusttin', field='fieldstone', sod='dirt')
+FALLBACK = dict(brick='brick_red', stone='stone', stucco='stucco', clap='siding', shack='rawwood', corr='rusttin', field='fieldstone', sod='dirt')
 
 
 def storeys(wall, h):
@@ -214,7 +214,7 @@ def finish(b, room):
     if room.kind in ('cellar', 'tunnel', 'vault', 'cell', 'cellblock', 'armoury', 'hidden') or room.level < 0:
         return 'concrete', None, 'concrete' if floor != 'dirt' else floor, 'concrete' if room.kind in ('vault', 'cell') else 'rawwood', False
     if room.kind in ('garage', 'warehouse', 'work', 'press'):
-        return ('brick' if wall == 'brick' else 'rawwood'), None, floor, 'rawwood', False
+        return ((b.spec.get('brick') or 'brick_red') if wall == 'brick' else 'rawwood'), None, floor, 'rawwood', False
     if room.kind in ('barn', 'stable', 'still') or (wall in ('shack', 'corr') and quality == 'poor'):
         return 'rawwood', None, floor, 'rawwood', False
     paper = room.kind in ('living', 'dining', 'bed', 'lobby') and rnd.random() < 0.6 and quality != 'poor'
@@ -306,7 +306,7 @@ def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     places = cat.sockets(name, 'win') if name else []
     spots = [(px, py, pz) for _, px, py, pz, _ in places] or [(-0.105, off, sill) for off, _, sill, _ in holes]
     size = 'w2' if fitted == 'w2' else fitted
-    piece = None if code == 'shop' and name else cat.find('window ' + size, 'win_%s_[a-z0-9]+' % size, 'window_%s.*' % size, 'win_.*%s.*' % size, 'sash_%s.*' % size, pick=o.rnd.randrange(3) if False else 0)
+    piece = None if code == 'shop' and name else cat.find('window ' + size, 'win_%s_[a-z0-9]+' % size, 'window_%s.*' % size, 'win_.*%s.*' % size, 'sash_%s.*' % size)
     a = math.radians(yaw)
     for px, py, pz in spots:
         wx, wy = x + math.cos(a) * px - math.sin(a) * py, y + math.sin(a) * px + math.cos(a) * py
@@ -580,7 +580,7 @@ def stair(o, plan, l, thick):
             v = LAND + run * (i + 0.5) if flight == 0 else length - LAND - run * (i + 0.5)
             w = lane if flight == 0 else width - lane
             put('darkwood', v - 0.018, w - 0.018, zt, v + 0.018, w + 0.018, zt + 0.86, c=None)
-            put('darkwood', v - run, w - 0.03, zt + 0.86 - up * (1 if flight == 0 else -1) * 0, v + run, w + 0.03, zt + 0.92, c=None)
+            put('darkwood', v - run, w - 0.03, zt + 0.86, v + run, w + 0.03, zt + 0.92, c=None)
     middle = z + up * each
     put('oakfloor', length - LAND, 0, middle - 0.05, length, width, middle)
     put('rawwood', length - LAND, 0, middle - 0.2, length, width, middle - 0.05)
@@ -640,7 +640,7 @@ def roof(o, tint, swap, thick):
                     dx, dy = (0.38, w) if side in 'fb' else (w, 0.38)
                     o.box('stone' if family == 'ashlar' else 'terracotta', a - dx / 2, c - dy / 2, top + 1.2, a + dx / 2, c + dy / 2, top + 1.29, c=None)
                 if side == 'f' and style in ('dentil', 'panel', 'corbel'):
-                    cor = cat.find('cornice', 'cornice_%s.*' % ('grand' if style != 'corbel' else 'small'), 'cornice.*', pick=rnd.randrange(3) if False else 0)
+                    cor = cat.find('cornice', 'cornice_%s.*' % ('grand' if style != 'corbel' else 'small'), 'cornice.*')
                     if cor and not half:
                         o.kit(cor, x, y, top, yaw, c=None, tint=tint)
             elif side == 'f' and spec.get('false_front'):
@@ -687,7 +687,7 @@ def roof(o, tint, swap, thick):
                         o.box(FALLBACK[wall] if wall != 'brick' else spec.get('brick', 'brick_red'), xx[0], -w, top + z0, xx[1], w, top + z1, tint=tint.get('siding') if wall == 'clap' else None)
         o.box('plaster' if wear < 0.7 else 'rawwood', -hd + thick, -hw + thick, top - 0.05, hd - thick, hw - thick, top, c=None)
     if spec.get('chimney') or (spec.get('use') in ('home', 'safehouse', 'house') and kind != 'flat' and wear < 0.95):
-        pot = cat.find('chimney', 'chimney_brick.*', 'chimney.*', pick=rnd.randrange(2) if False else 0)
+        pot = cat.find('chimney', 'chimney_brick.*', 'chimney.*')
         x, y = -hd * 0.35, (hw * 0.45) * rnd.choice([-1, 1])
         z = top + (hw * 2 / 3 * (1 - abs(y) / hw) if kind != 'flat' else 0) - 0.4
         if pot:
@@ -728,8 +728,8 @@ def tiles(o, spec, s, hd, half, z0, rise, hip):
         y = s * half * (1 - (t0 + t1) / 2)
         z = z0 + rise * (t0 + t1) / 2
         cut = min(half, hd - 0.4) * t0 if hip else 0.0
-        o.box(mat, 0, 0, 0, 2 * (hd - cut), length / rows + 0.02, 0.05, about=(0, y, z + 0.05), roll=pitch * s * -1 * -1 if False else -pitch * s)
-        o.box('rawwood', 0, 0, 0, 2 * (hd - cut) - 0.1, length / rows, 0.05, about=(0, y, z), roll=-pitch * s, c=None)
+        o.box(mat, 0, 0, 0, 2 * (hd - cut), length / rows + 0.02, 0.05, about=(0, y, z + 0.05), roll=pitch * s)
+        o.box('rawwood', 0, 0, 0, 2 * (hd - cut) - 0.1, length / rows, 0.05, about=(0, y, z), roll=pitch * s, c=None)
     if hip:
         # The two ends, as courses that get shorter towards the ridge.
         reach = min(half, hd - 0.4)
@@ -770,7 +770,7 @@ def roof_clutter(o, z):
                     o.box('rawwood', x + a - 0.1, y + c - 0.1, z, x + a + 0.1, y + c + 0.1, z + 2.6)
             o.box('cedar', x - 1.3, y - 1.3, z + 2.6, x + 1.3, y + 1.3, z + 5.2)
             o.box('cedar', x - 1.3, y - 1.3, z + 2.6, x + 1.3, y + 1.3, z + 5.2, yaw=45)
-    if spec.get('flag'):
+    if spec.get('flag') and not spec.get('clock_tower'):
         n = cat.find('flag pole', 'flag_pole.*', 'flagpole.*', area=None)
         if n:
             o.kit(n, hd + 0.6, 0, z)
@@ -792,7 +792,7 @@ def front(o, tint, swap):
         for i in range(int(plan.w / 2.5) + 1):
             y = -hw + 0.12 + (plan.w - 0.24) * i / max(1, int(plan.w / 2.5))
             o.box('fieldstone', x1 - 0.4, y - 0.18, -ph - 1.2, x1 - 0.05, y + 0.18, -0.12)
-            if main and abs(y - main['y']) < 0.75:
+            if main and abs(y - main['y']) < 0.95:
                 continue
             post = cat.find('porch post', 'porch_post.*', 'post_porch.*', 'porch_column.*', pick=0)
             if post:
@@ -840,7 +840,7 @@ def front(o, tint, swap):
             if bay['side'] == 'f' and bay['level'] == 0 and not bay['half']:
                 n = cat.find('awning', 'awning_.*', 'awning')
                 if n:
-                    o.kit(n, hd, bay['u'], 0 if not cat.sockets(n, 'top') else 0, z_awning(cat, n, o), tint=tint, c=None) if False else o.kit(n, hd, bay['u'], 3.0, tint=tint, c=None)
+                    o.kit(n, hd, bay['u'], 3.0, tint=tint, c=None)
                 else:
                     o.box('canvas', 0, 0, 0, 1.75, 2.5, 0.02, about=(hd + 0.8, bay['u'], 2.75), pitch=-28, c=None, tint=tint['canvas'])
                     o.box('canvas', hd + 1.56, bay['u'] - 1.25, 2.1, hd + 1.58, bay['u'] + 1.25, 2.36, c=None, tint=tint['canvas'])
@@ -851,11 +851,12 @@ def front(o, tint, swap):
         o.box('trim', hd - 0.1, -hw - 0.2, 3.1, hd + 4.9, hw + 0.2, 3.32, c=SOLID, tint=tint['trim'])
         o.box(cover_of(spec), hd - 0.1, -hw - 0.3, 3.32, hd + 5.0, hw + 0.3, 3.4)
     if spec.get('columns'):
-        n = max(4, 2 * int(plan.w / 6))
         col = cat.find('column', 'column_.*', 'column', 'pillar_.*')
         height = first if not spec.get('grand') else min(plan.top, 2 * first)
-        for i in range(n):
-            y = (i - (n - 1) / 2) * min(3.0, (plan.w - 1.5) / (n - 1))
+        # On the joints between the bays, so that no window hides behind one.
+        joints = [-hw + plan_.BAY * i for i in range(1, int(plan.w / plan_.BAY + 0.01))]
+        step = 1 if len(joints) < 6 else 2
+        for y in [-hw + 0.55] + joints[::step] + [hw - 0.55]:
             if main and abs(y - main['y']) < 1.0:
                 continue
             depth = p or 1.0
@@ -903,10 +904,6 @@ def front(o, tint, swap):
     if spec.get('grandstand'):
         for i in range(8):
             o.box('rawwood', hd + 0.2 + i * 0.75, -hw, -ph - 0.2, hd + 0.95 + i * 0.75, hw, 3.6 - i * 0.45)
-
-
-def z_awning(cat, n, o):
-    return 0.0
 
 
 def sign(o, tint):

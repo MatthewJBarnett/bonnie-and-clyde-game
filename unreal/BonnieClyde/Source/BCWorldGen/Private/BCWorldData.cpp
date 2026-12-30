@@ -12,16 +12,16 @@ DEFINE_LOG_CATEGORY(LogBCWorldGen);
 
 namespace
 {
-	FString DataFile(const FString& Name)
+	FString WorldDataFile(const FString& Name)
 	{
 		return FPaths::ProjectContentDir() / TEXT("Data") / TEXT("World") / Name;
 	}
 
-	TSharedPtr<FJsonObject> LoadJson(const TCHAR* Name)
+	TSharedPtr<FJsonObject> LoadWorldJson(const TCHAR* Name)
 	{
 		FString Text;
 		TSharedPtr<FJsonObject> Root;
-		if (!FFileHelper::LoadFileToString(Text, *DataFile(Name)))
+		if (!FFileHelper::LoadFileToString(Text, *WorldDataFile(Name)))
 		{
 			UE_LOG(LogBCWorldGen, Error, TEXT("Missing Content/Data/World/%s. Run tools/worldgen/gen.py."), Name);
 			return nullptr;
@@ -129,7 +129,7 @@ namespace
 		return Out;
 	}
 
-	EBCRoadClass RoadClass(const FString& Kind)
+	EBCRoadClass ParseRoadClass(const FString& Kind)
 	{
 		if (Kind == TEXT("highway")) { return EBCRoadClass::Highway; }
 		if (Kind == TEXT("dirt")) { return EBCRoadClass::Dirt; }
@@ -142,7 +142,7 @@ namespace
 bool FBCGrid::Load(const FString& Name)
 {
 	TArray<uint8> File;
-	if (!FFileHelper::LoadFileToArray(File, *DataFile(Name + TEXT(".bcz"))))
+	if (!FFileHelper::LoadFileToArray(File, *WorldDataFile(Name + TEXT(".bcz"))))
 	{
 		UE_LOG(LogBCWorldGen, Error, TEXT("Missing Content/Data/World/%s.bcz. Run tools/worldgen/gen.py."), *Name);
 		return false;
@@ -255,7 +255,7 @@ void FBCWorldData::AddSegment(TMap<FIntPoint, TArray<FSegment>>& Cells, const FV
 
 bool FBCWorldData::LoadNetwork()
 {
-	const TSharedPtr<FJsonObject> Root = LoadJson(TEXT("network.json"));
+	const TSharedPtr<FJsonObject> Root = LoadWorldJson(TEXT("network.json"));
 	if (!Root.IsValid())
 	{
 		return false;
@@ -274,7 +274,7 @@ bool FBCWorldData::LoadNetwork()
 		Edge.Name = JsonText(Object, TEXT("name"));
 		Edge.Surface = JsonText(Object, TEXT("surface"));
 		Edge.Town = JsonId(Object, TEXT("town"));
-		Edge.Class = RoadClass(JsonText(Object, TEXT("kind")));
+		Edge.Class = ParseRoadClass(JsonText(Object, TEXT("kind")));
 		Edge.A = static_cast<int32>(JsonNumber(Object, TEXT("a"), -1.f));
 		Edge.B = static_cast<int32>(JsonNumber(Object, TEXT("b"), -1.f));
 		Edge.Half = JsonNumber(Object, TEXT("half"), 300.f);
@@ -341,7 +341,7 @@ bool FBCWorldData::LoadNetwork()
 
 bool FBCWorldData::LoadLots()
 {
-	const TSharedPtr<FJsonObject> Root = LoadJson(TEXT("lots.json"));
+	const TSharedPtr<FJsonObject> Root = LoadWorldJson(TEXT("lots.json"));
 	if (!Root.IsValid())
 	{
 		return false;
@@ -370,7 +370,7 @@ bool FBCWorldData::LoadLots()
 
 bool FBCWorldData::LoadStructures()
 {
-	const TSharedPtr<FJsonObject> Root = LoadJson(TEXT("structures.json"));
+	const TSharedPtr<FJsonObject> Root = LoadWorldJson(TEXT("structures.json"));
 	if (!Root.IsValid())
 	{
 		return false;
@@ -451,7 +451,7 @@ bool FBCWorldData::LoadStructures()
 
 bool FBCWorldData::LoadScatter()
 {
-	const TSharedPtr<FJsonObject> Root = LoadJson(TEXT("scatter.json"));
+	const TSharedPtr<FJsonObject> Root = LoadWorldJson(TEXT("scatter.json"));
 	if (!Root.IsValid())
 	{
 		return false;
@@ -494,7 +494,7 @@ bool FBCWorldData::LoadScatter()
 bool FBCWorldData::LoadPlants()
 {
 	TArray<uint8> File;
-	if (!FFileHelper::LoadFileToArray(File, *DataFile(TEXT("trees.bin"))) || File.Num() < 16 || FMemory::Memcmp(File.GetData(), "BCT1", 4) != 0)
+	if (!FFileHelper::LoadFileToArray(File, *WorldDataFile(TEXT("trees.bin"))) || File.Num() < 16 || FMemory::Memcmp(File.GetData(), "BCT1", 4) != 0)
 	{
 		UE_LOG(LogBCWorldGen, Error, TEXT("Content/Data/World/trees.bin is missing or damaged."));
 		return false;

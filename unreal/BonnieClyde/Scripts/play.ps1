@@ -8,7 +8,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $Root = (Get-Location).Path
 $Project = Join-Path $Root 'BonnieClyde.uproject'
-$Map = '/Game/Generated/World/BC_World'
+# The real map once it has been built, else the test map.
+$Map = if (Test-Path 'Content\Generated\World\BC_World.umap') { '/Game/Generated/World/BC_World' } else { '/Game/Generated/Sandbox/L_Sandbox' }
 $Port = 7777
 $places = @($env:UE_ROOT)
 $key = 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.8'

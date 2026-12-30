@@ -63,7 +63,7 @@ private:
 
 	// Server
 	void ServerTick(float DeltaTime);
-	bool FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out) const;
+	bool FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out, FText& OutRefusal) const;
 	void Finish(bool bWorked, const FText& Message);
 	void StartClip(FName Clip, bool bLoop) const;
 	void StopClip(FName Clip) const;

@@ -16,6 +16,7 @@ public class BCAI : ModuleRules
 		{
 			"Json", "ZoneGraph"
 		});
+		SetupIrisSupport(Target);
 		if (Target.bBuildEditor)
 		{
 			// Only the State Tree builder, inside WITH_EDITOR.

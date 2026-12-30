@@ -113,5 +113,6 @@ black_lake_broom|Broom|long_tool|.9|st_32_black_lake/broom|For a floor that is, 
 black_lake_hammer|Hammer and nails|tool|1.1|st_32_black_lake/shutter|One shutter hangs crooked. He fixes it as though they would be here in the fall.
 sailes_sheet_music|Sheet music|paper|.05|st_33_sailes_road/sheets|On the back seat. The corner is turned down at a song she was learning.
 hamers_quarter|A quarter on a fence post|coin|.01|enc_hamer_change/coin|He owed you twenty-five cents for the coffee. He put it where you would pass, on a road you had told nobody about.
+jail_keys|Atoka County's keys|trinket|.4|enc_locked_in/keys|A very large ring, just out of the jailer's reach, on the wrong side of the jailer.
 sailes_magazine|Movie magazine|paper|.2|st_33_sailes_road/magazine|Read as far as page thirty.
 `);

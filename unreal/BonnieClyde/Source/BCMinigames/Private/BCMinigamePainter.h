@@ -19,6 +19,8 @@ namespace BCInk
 	inline const FLinearColor Red(0.52f, 0.035f, 0.025f, 1.f);
 	inline const FLinearColor Good(0.2f, 0.42f, 0.16f, 1.f);
 	inline const FLinearColor Baize(0.018f, 0.085f, 0.045f, 0.9f);
+	/** Darker and just as solid. Multiplying a colour also makes it transparent. */
+	inline FLinearColor Dim(const FLinearColor& Colour, float Part) { return FLinearColor(Colour.R * Part, Colour.G * Part, Colour.B * Part, Colour.A); }
 }
 
 /**

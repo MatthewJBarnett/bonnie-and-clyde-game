@@ -41,13 +41,13 @@ for lo, la, r, reach, k in ((-11, -43, 2.2, 75, .30), (-20, 10, 2.2, 22, .30), (
     a += k * np.exp(-(d / r) ** 2) + k * (.25 * np.exp(-d / (reach * .3)) + q * np.exp(-d / (reach * .45)) * (d < reach * 2))
 for _ in range(1500):  # small craters: a bright rim
     lo, la, r = rng.uniform(-88, 88), np.degrees(np.arcsin(rng.uniform(-1, 1))), .35 + rng.pareto(2.6) * .5; c = vec(lo, la); px, py = int((c[0] + 1) / 2 * S), int((1 - c[1]) / 2 * S); m = int(r * 13) + 4; sl = np.s_[max(0, py - m):py + m, max(0, px - m):px + m]
-    d = np.sqrt(np.maximum(0, (u[sl] - c[0]) ** 2 + (v[sl] - c[1]) ** 2 + (w[sl] - c[2]) ** 2)) * 57.3; a[sl] += .10 * np.exp(-((d - r) / (r * .3)) ** 2) - .06 * np.exp(-(d / (r * .7)) ** 2)
+    d = np.sqrt(np.maximum(0, (u[sl] - c[0]) ** 2 + (v[sl] - c[1]) ** 2 + (w[sl] - c[2]) ** 2)) * 57.3; a[sl] += .045 * np.exp(-((d - r) / (r * .3)) ** 2) - .03 * np.exp(-(d / (r * .7)) ** 2)
 a = np.clip(a, .08, 1.15) / 1.15; Image.fromarray((np.where(r2 < 1.02, a, .5) ** (1 / 2.2) * 255).astype('u1'), 'L').convert('RGB').save(os.path.join(OUT, 'T_Moon.png'), optimize=True)
 # ---- Milky Way from a model: disc, bulge, dust lane, a few known clouds
 H, Wd = 1024, 2048; dec = np.radians(90 - (np.arange(H) + .5) / H * 180)[:, None]; ra = ((np.arange(Wd) + .5) / Wd * 2 * np.pi)[None]; X = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.broadcast_to(np.sin(dec), (H, Wd))], -1)
 G = np.array([[-.0548756, -.8734371, -.4838350], [.4941094, -.4448296, .7469822], [-.8676661, -.1980764, .4559838]]); g = X @ G.T; b = np.degrees(np.arcsin(np.clip(g[..., 2], -1, 1))); l = np.degrees(np.arctan2(g[..., 1], g[..., 0]))
 f3 = lambda s, seed: np.asarray(Image.fromarray(np.random.default_rng(seed).random((int(180 / s), int(360 / s))).astype('f4')).resize((3600, 1800), Image.BICUBIC))
-def onsky(s, seed): t = f3(s, seed); return t[np.clip(((90 - b) * 10).astype(int), 0, 1799), np.clip(((l + 180) * 10).astype(int), 0, 3599)]
+def onsky(s, seed): t = f3(s, seed).copy(); k = np.linspace(0, 1, 400)[None]; t[:, -400:] = t[:, -400:] * (1 - k) + t[:, :1] * k; return t[np.clip(((90 - b) * 10).astype(int), 0, 1799), np.clip(((l + 180) * 10).astype(int), 0, 3599)]
 n = norm(sum(onsky(s, i + 3) * k for i, (s, k) in enumerate(((12, 1), (6, .6), (3, .4), (1.5, .3), (.8, .2))))); bw = b + (n - .5) * 9; wide = 6 + 3.5 * np.exp(-(l / 40) ** 2)
 glow = (.30 + .45 * np.exp(-(np.abs(l) / 65) ** 2)) * np.exp(-np.abs(b) / wide) + .55 * np.exp(-((l / 9) ** 2 + ((b + 1) / 6) ** 2)) + .12 * np.exp(-np.abs(b) / 16)
 for lo, la, r, k in ((79, 1, 9, .22), (27, -2, 5, .28), (6, -2, 4, .3), (-73, -1, 7, .3), (133, -2, 6, .06)): glow += k * np.exp(-(((l - lo + 180) % 360 - 180) ** 2 + (b - la) ** 2) / r ** 2)

@@ -96,3 +96,10 @@ def shingle(n=512, rows=8, S=1.6, seed=91, wood=(.4, .35, .3)):
         tn[m] = r.random(13)[j][m]; e = np.minimum(X - q[j], q[j + 1] - X) * S; gp[m] = ss(.005, .002, e)[m]
     c = c * (.55 + .5 * tn + .35 * g)[..., None]; c = mix(c, C(.07, .06, .05), gp * .85); sh = ss(.0, .1, fy); c = c * (.45 + .55 * ss(1., .86, fy))[..., None] if False else c * (.4 + .6 * sh)[..., None]
     c = mix(c, C(.3, .33, .2), ss(.75, 1, l) * .25); return c, .9 + (g - .5) * .1, np.zeros((n, n)), (1 - fy) * .012 + tn * .004 - gp * .008 + (g - .5) * .002, S, 1
+
+def brick(n=2048, S=1.6, seed=95, tone=(.46, .25, .18), mortar=(.55, .52, .46), rows=20, cols=7):
+    """Running bond laid along U, 80 mm courses."""
+    r = np.random.default_rng(seed); y, x = np.mgrid[0:n, 0:n] / n; a, f, l = noise(n, seed, 2.), noise(n, seed + 1, .8), noise(n, seed + 2, 2.6); wob = (a - .5) * .02
+    row = (y * rows).astype(int) % rows; fx = (x * cols + (row % 2) * .5 + wob) % cols; bi = fx.astype(int) % cols; ex = np.minimum(fx % 1, 1 - fx % 1) * S / cols; fy = (y * rows + wob * 2) % 1; ey = np.minimum(fy, 1 - fy) * S / rows; e = np.minimum(ex, ey) + (f - .5) * .004
+    m = ss(.004, .007, e); T = r.random((rows, cols))[row, bi]; U = r.random((rows, cols))[(row + 3) % rows, bi]; c = flat(n, tone) * (.62 + .62 * T)[..., None]; c = mix(c, c * C(1.05, .9, .85), U); c = c * (.8 + .35 * f)[..., None]; c = mix(c, C(.16, .11, .1), ss(.86, 1, U) * .6); c = mix(flat(n, mortar) * (.75 + .4 * f)[..., None], c, m); c = mix(c, C(.75, .72, .66), ss(.72, 1, l) * .22)
+    return c, .88 + (f - .5) * .12, np.zeros((n, n)), m * .008 + (f - .5) * .0015 + T * .002, S, rows

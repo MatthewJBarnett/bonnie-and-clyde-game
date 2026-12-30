@@ -4,7 +4,7 @@
 import {make,inn,out,roof,below,deep,spot} from './_kit.js';
 const p=(order,verse,note)=>`${verse}\n\nOn the front of the slip: ${order}\nIn pencil, another hand: ${note}`;
 export default make('poems',[
-['Counter Girl',inn('dallas_cafe',2,-2),p('1 coffee, 1 coffee, 1 coffee, 1 pie.',
+['Counter Girl',inn('dallas_cafe',1.2,-1),p('1 coffee, 1 coffee, 1 coffee, 1 pie.',
 `I know you by your coffee, sir,
 And you by what you leave,
 And you by how you slip your ring
@@ -22,7 +22,7 @@ The men come home like snowmen
 With their eyes rubbed in with coal.
 I'd like to see one footprint
 Going out, and not a hole.`,'Slept warm on top of the kiln house. You can see her street from here. J.R.')],
-['To a Husband, Care of the State',out('eastham_culvert',9,6),p('1 blue plate, no gravy, "he will know if there is gravy".',
+['To a Husband, Care of the State',out('eastham_culvert',12,12),p('1 blue plate, no gravy, "he will know if there is gravy".',
 `You left your razor and your name.
 I've put them both away.
 The one will do for pencils, dear.
@@ -40,7 +40,7 @@ Nobody dimmed the lights for it
 And no one held my hand,
 And when I'd done I blew my nose.
 There wasn't any band.`,'On this roof you hear the pictures talking under you but not what they say. Slept fine. J.R.'),{money:3,opinion:{hazel_quinn:3}}],
-['Spelling Prize',spot(-880,700),p('1 oatmeal. Left the raisins in a row.',
+['Spelling Prize',spot(-877,708),p('1 oatmeal. Left the raisins in a row.',
 `They gave me a certificate.
 I stood up on a chair.
 I'd spelled them "ostentatious"
@@ -49,7 +49,7 @@ I've never had to spell it since.
 I've had to spell "The check".
 I keep it like a string of pearls
 With nowhere for a neck.`,'Back of the river road. A lady had left a light on, for somebody else, but I had the use of it. J.R.')],
-['Things I Would Like',inn('white_rock',2,1),p('Party of 6. Lemonade. They all wanted different ice.',
+['Things I Would Like',inn('white_rock',-2.1,-1.2),p('Party of 6. Lemonade. They all wanted different ice.',
 `A hat I can't afford. A dog
 Of no especial kind.
 A road that goes on being a road.
@@ -58,7 +58,7 @@ A bed with four good legs to it.
 A town where I'm not known.
 To be looked at by everyone
 And also left alone.`,'Slept in a rowing boat. The old fellow saw me and went and got a blanket and pretended it was for the boat. J.R.')],
-['Four in the Morning',out('dallas_market',-24,14),p('1 tomato soup. It was for a man with a toothache.',
+['Four in the Morning',out('dallas_market',-19,14),p('1 tomato soup. It was for a man with a toothache.',
 `There's no one up but me and God,
 And God is on the late shift too.
 He wipes the counter of the dark
@@ -67,7 +67,7 @@ I wonder does He think at four
 What I think, when the street is black:
 That somebody will try the door,
 And look in once, and not come back.`,'Under the egg stall. The lady gave me two that were cracked. She cracked them. J.R.'),{money:2,opinion:{bessie_tate:3}}],
-['Boxcar',out('kansas_grain',16,12),p('1 heel of bread. No charge. Do not tell Marco.',
+['Boxcar',out('kansas_grain',20,13),p('1 heel of bread. No charge. Do not tell Marco.',
 `The rich man takes the Pullman car
 And watches Texas through a pane.
 The poor man has a better view:
@@ -76,7 +76,7 @@ And if they get to Kansas both,
 The rich man, stepping down, will find
 He's in the place he meant to be.
 Poor soul. I hope he doesn't mind.`,'This one she made up for me, while I had my hat off. I read it out loud to eleven men on a grain door. J.R.')],
-['Mama Sewing',below('parker_house'),p('1 cup tea, weak, for a lady who only wanted to sit down.',
+['Mama Sewing',inn('parker_house',2.7,12.6),p('1 cup tea, weak, for a lady who only wanted to sit down.',
 `She sews as if the light were cash
 And she had just enough to spend.
 She'll sew me into something yet.
@@ -94,7 +94,7 @@ I've been stood still since I was fifteen
 With a pot in my hand and a pad on my knee.
 Somebody start up that lovely machine.
 I don't care who's driving. As long as it's me.`,'Left it where there are motors. They have a turret next door but I did not like to ask. J.R.')],
-['The Dress in Titche\'s Window',inn('dallas_tailor',-2,1),p('1 lettuce sandwich, hold everything.',
+['The Dress in Titche\'s Window',inn('dallas_tailor',-2.9,0),p('1 lettuce sandwich, hold everything.',
 `It's blue. I've been to see it twice.
 It stands there with no head at all
 And looks a good deal more like me
@@ -103,7 +103,7 @@ I asked the girl what it was for.
 She said, "For evening." "What, each one?"
 I've evenings by the dozen, miss.
 I've not one thing to put them on.`,'The old Swede let me sleep by the steam press. He read this and turned the dress round to face the wall. J.R.'),{money:2,opinion:{anton_lindqvist:3}}],
-['Tip',inn('huntsville_diner',2,-1),p('Steak. The large. Pie. A second pie. Cigar.',
+['Tip',inn('huntsville_diner',-4.8,3.5),p('Steak. The large. Pie. A second pie. Cigar.',
 `He had the steak, he had the pie,
 He had a word about my knees.
 He had the paper, and a light,
@@ -121,7 +121,7 @@ On Saturdays; for salt; for steam;
 For being let to say this fast.
 And if there's meat, Lord, in Thy scheme,
 We'd not say no. Amen. At last.`,'They say it here now, before the pot. Three hundred people. None of them knows who wrote it, and I do. J.R.'),{money:2,opinion:{ida_moon:3}}],
-['Bus Station',inn('dallas_station',-4,3),p('Coffee, to go. Where? He did not say.',
+['Bus Station',inn('dallas_station',-2.8,-26.3),p('Coffee, to go. Where? He did not say.',
 `Amarillo, Abilene,
 Every name's a tambourine.
 Galveston and Santa Fe,
@@ -139,7 +139,7 @@ He drank it slow as other men
 Drink whisky that another's bought,
 And rinsed the glass, and set it down,
 And thanked me for it. Like I ought.`,'He came from about here, by how she told it. So I have brought it back for him. Nobody is in. J.R.')],
-['On Being Told to Smile',below('dallas_speakeasy'),p('2 near beers for 2 near gentlemen.',
+['On Being Told to Smile',below('dallas_speakeasy',-27.2,-2.5),p('2 near beers for 2 near gentlemen.',
 `I have a smile. I keep it pressed
 And folded in a drawer.
 It's lent to babies, dogs, and guests

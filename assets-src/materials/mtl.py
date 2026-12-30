@@ -7,7 +7,7 @@ Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); GEO = os.path.join(ROOT, '.tmp', 'matgeo')
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'materials')
 PATTERN = __import__('re').compile('wallpaper|rug|tile|ceiling|linoleum|terrazzo|marble_floor|sidewalk|limestone_a|limestone_r|concrete_board|shingles|pinstripe|herringbone|ticking|print|tar_roof|bark')
-os.nice(5); FULL = 4096; N = 4096; W = 1.; NAME = ''; G = None
+FULL = 4096; N = 4096; W = 1.; NAME = ''; G = None
 
 def begin(name, size, geo=None, res=None):
     global N, W, NAME, G; N = res or N; W = size; NAME = name; G = None
@@ -30,9 +30,12 @@ def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 def ridge(x, w=.5): return np.exp(-np.abs(x) / w)
 def samp(img, px, py):
     """Bilinear repeating read; px, py in pixels of img (row direction = py)."""
-    n = img.shape[0]; i = np.floor(px); j = np.floor(py); fx = (px - i).astype('f4'); fy = (py - j).astype('f4'); i = i.astype('i4') % n; j = j.astype('i4') % n; i1 = (i + 1) % n; j1 = (j + 1) % n
-    if img.ndim == 3: fx = fx[..., None]; fy = fy[..., None]
-    return (img[j, i] * (1 - fx) + img[j, i1] * fx) * (1 - fy) + (img[j1, i] * (1 - fx) + img[j1, i1] * fx) * fy
+    n = img.shape[0]; px, py = np.broadcast_arrays(px, py); out = np.empty(px.shape + img.shape[2:], 'f4'); flat_ = img.reshape((n * n,) + img.shape[2:])
+    for a in range(0, len(px), 64):          # in strips that fit the processor's cache
+        q = np.s_[a:a + 64]; x, y = px[q], py[q]; i = np.floor(x); j = np.floor(y); fx = (x - i).astype('f4'); fy = (y - j).astype('f4'); i = i.astype('i4') % n; j = (j.astype('i4') % n) * n; i1 = i + 1; i1[i1 == n] = 0; j1 = j + n; j1[j1 == n * n] = 0
+        if img.ndim == 3: fx = fx[..., None]; fy = fy[..., None]
+        p = flat_[j + i]; r = flat_[j1 + i]; p = p + (flat_[j + i1] - p) * fx; r = r + (flat_[j1 + i1] - r) * fx; out[q] = p + (r - p) * fy
+    return out
 def warp(img, dx, dy):
     """Shifts a picture by dx, dy metres."""
     p = np.arange(N, dtype='f4'); k = N / W; return samp(img, p[None] + dx * k, p[:, None] - dy * k)
@@ -40,11 +43,14 @@ def cells(key, size, jit=.9, ax=1., ay=1.):
     """Repeating cell pattern. Returns distance to the nearest and second nearest point (metres, measured
     across the cell when ax or ay stretches it) and a random number per cell."""
     nx = max(2, round(W / size / ax)); ny = max(2, round(W / size / ay)); r = rng(key); ox = r.random((ny, nx), 'f4') * jit + (1 - jit) / 2; oy = r.random((ny, nx), 'f4') * jit + (1 - jit) / 2; rid = r.random((ny, nx), 'f4')
-    X, Y = np.meshgrid((np.arange(N, dtype='f4') + .5) / N * nx, (np.arange(N, dtype='f4') + .5) / N * ny); i = X.astype('i4'); j = Y.astype('i4'); a = np.full((N, N), 9., 'f4'); b = a.copy(); d = np.zeros((N, N), 'f4')
-    for dj in (-1, 0, 1):
-        for di in (-1, 0, 1):
-            ii = (i + di) % nx; jj = (j + dj) % ny; q = np.hypot((i + di + ox[jj, ii] - X) * (W / nx / size / ax), (j + dj + oy[jj, ii] - Y) * (W / ny / size / ay)); m = q < a; b = np.where(m, a, np.minimum(b, q)); d = np.where(m, rid[jj, ii], d); a = np.where(m, q, a)
-    return a * size, b * size, d
+    X = (np.arange(N, dtype='f4')[None] + .5) / N * nx; Yall = (np.arange(N, dtype='f4')[:, None] + .5) / N * ny; i = X.astype('i4'); A = np.empty((N, N), 'f4'); B = np.empty((N, N), 'f4'); DD = np.empty((N, N), 'f4'); kx = np.float32(W / nx / size / ax); ky = np.float32(W / ny / size / ay)
+    for s0 in range(0, N, 64):
+        Y = Yall[s0:s0 + 64]; j = Y.astype('i4'); a = np.full((len(Y), N), 9., 'f4'); b = a.copy(); d = np.zeros((len(Y), N), 'f4')
+        for dj in (-1, 0, 1):
+            for di in (-1, 0, 1):
+                ii = (i + di) % nx; jj = (j + dj) % ny; qx = (i + di + ox[jj, ii] - X) * kx; qy = (j + dj + oy[jj, ii] - Y) * ky; q = qx * qx + qy * qy; m = q < a; b = np.where(m, a, np.minimum(b, q)); d = np.where(m, rid[jj, ii], d); a = np.where(m, q, a)
+        q = np.s_[s0:s0 + 64]; A[q] = np.sqrt(a) * size; B[q] = np.sqrt(b) * size; DD[q] = d
+    return A, B, DD
 def dots(key, size, rmin, rmax, keep=1., soft=.25):
     """Scattered round marks, 0..1, sizes in metres."""
     a, _, d = cells(key, size, .8); q = np.mod(d * 57.31, 1); r = rmin + (rmax - rmin) * q ** 2.5; return np.where(np.mod(d * 13.7, 1) < keep, 1 - sm(1 - soft, 1 + soft, a / r), 0).astype('f4'), d
@@ -71,7 +77,7 @@ def mix(a, b, t):
     a = lin(a) if isinstance(a, str) else a; b = lin(b) if isinstance(b, str) else b; t = np.asarray(t, 'f4'); t = t[..., None] if t.ndim == 2 else t; return a + (b - a) * t
 def ramp(t, *stops):
     """Colour along t (0..1): stops are (position, 'rrggbb')."""
-    p = [s[0] for s in stops]; c = np.array([lin(s[1]) for s in stops]); t = np.clip(t, 0, 1); return np.stack([np.interp(t, p, c[:, k]).astype('f4') for k in range(3)], -1)
+    p = [s[0] for s in stops]; c = np.array([lin(s[1]) for s in stops]); v = np.linspace(0, 1, 4096); L = np.stack([np.interp(v, p, c[:, k]) for k in range(3)], -1).astype('f4'); return L[(np.clip(t, 0, 1) * 4095 + .5).astype('u2')]
 def tone(c, k): k = np.asarray(k, 'f4'); return c * (k[..., None] if k.ndim == 2 else k)
 def lum(c): return c @ np.array([.2126, .7152, .0722], 'f4')
 def level(c, target, sat=1.):

@@ -2,6 +2,7 @@
 
 #include "BCEnvironmentComponent.h"
 #include "BCEnvironmentSettings.h"
+#include "BCGameFramework.h"
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCWeatherMeshes.h"
@@ -213,6 +214,8 @@ ABCEnvironmentRig::ABCEnvironmentRig()
 void ABCEnvironmentRig::LoadAssets()
 {
 	Shared = LoadGenerated<UMaterialParameterCollection>(TEXT("MPC_Environment"));
+	// The core's materials read a collection of their own.
+	Surfaces = Cast<UMaterialParameterCollection>(FSoftObjectPath(TEXT("/Game/Generated/Materials/MPC_BC_World.MPC_BC_World")).TryLoad());
 	ShelterMap = LoadGenerated<UTextureRenderTarget2D>(TEXT("RT_Shelter"));
 	StarMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Stars"));
 	DropMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Drops"));
@@ -365,7 +368,9 @@ void ABCEnvironmentRig::OnConstruction(const FTransform& Transform)
 	ApplyQuality();
 
 	FScene Scene;
-	Scene.Sky = BCAlmanac::Compute(FDateTime(1932, 3, 1) + FTimespan::FromHours(PreviewDay * 24.0 + PreviewHour));
+	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(PreviewDay * 24.0 + PreviewHour);
+	Scene.DayOfYear = Date.GetDayOfYear();
+	Scene.Sky = BCAlmanac::Compute(Date);
 	Scene.Weather.Air = BCClimate::Preset(PreviewWeather);
 	Scene.Weather.Air[EBCAir::Temperature] += 20.0;
 	Scene.Weather.Kind = PreviewWeather;
@@ -446,6 +451,10 @@ void ABCEnvironmentRig::Tick(float DeltaSeconds)
 	FScene Scene;
 	Scene.Sky = Environment->GetSky();
 	Scene.Fronts = Environment->GetActiveFronts();
+	if (const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
+	{
+		Scene.DayOfYear = State->GetDate().GetDayOfYear();
+	}
 	Scene.Seconds = Environment->GetServerSeconds();
 	Scene.DeltaSeconds = DeltaSeconds;
 	Scene.Camera = Player->PlayerCameraManager->GetCameraLocation();
@@ -494,6 +503,9 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 	const FBCAir& Air = Scene.Weather.Air;
 	SetVector(TEXT("Wind"), FLinearColor(static_cast<float>(Scene.Weather.WindX), static_cast<float>(Scene.Weather.WindY), static_cast<float>(Air[EBCAir::Wind]), 0.f));
 	SetScalar(TEXT("Seconds"), FMath::Fmod(Scene.Seconds, 3600.0));
+	// Clouds drift by the server's clock, so everybody sees the same one. 9600 m is the size of the largest pattern: wrapping there cannot be seen.
+	SetVector(TEXT("CloudDrift"), FLinearColor(static_cast<float>(FMath::Fmod(-3.0 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(-11.0 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(Scene.Seconds / 700.0, 1.0)), 0.f));
+	SetScalar(TEXT("CloudBase"), GetDefault<UBCEnvironmentSettings>()->CloudBase);
 	SetScalar(TEXT("Wetness"), Scene.Wet);
 	SetScalar(TEXT("Puddles"), Smooth(0.35, 0.95, Scene.Wet));
 	SetScalar(TEXT("Rain"), Air[EBCAir::Rain]);
@@ -503,7 +515,25 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 	SetScalar(TEXT("DustInAir"), Air[EBCAir::Dust]);
 	SetScalar(TEXT("CloudCover"), Air[EBCAir::Cloud]);
 	SetScalar(TEXT("Storm"), Air[EBCAir::Storm]);
-	SetScalar(TEXT("Night"), Smooth(0.5, -4.0, Scene.Sky.SunAltitude));
+	const double Night = Smooth(0.5, -4.0, Scene.Sky.SunAltitude);
+	SetScalar(TEXT("Night"), Night);
+
+	if (UMaterialParameterCollectionInstance* Collection = Surfaces && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Surfaces) : nullptr)
+	{
+		const double Wind = Air[EBCAir::Wind];
+		Collection->SetScalarParameterValue(TEXT("Wetness"), static_cast<float>(Scene.Wet));
+		Collection->SetScalarParameterValue(TEXT("Puddles"), static_cast<float>(Smooth(0.35, 0.95, Scene.Wet)));
+		Collection->SetScalarParameterValue(TEXT("Rain"), static_cast<float>(Air[EBCAir::Rain]));
+		// There is always some dust in 1933.
+		Collection->SetScalarParameterValue(TEXT("Dust"), static_cast<float>(FMath::Clamp(0.12 + 0.2 * Scene.Weather.Plains + Scene.Dust - 0.25 * Scene.Wet, 0.0, 1.0)));
+		Collection->SetScalarParameterValue(TEXT("Wind"), static_cast<float>(FMath::Clamp(Wind / 18.0, 0.0, 1.0)));
+		Collection->SetScalarParameterValue(TEXT("WindGust"), static_cast<float>(FMath::Clamp(0.1 + 0.5 * Air[EBCAir::Storm] + Wind / 40.0, 0.0, 1.0)));
+		Collection->SetScalarParameterValue(TEXT("Night"), static_cast<float>(Night));
+		// 0 in the middle of April, 1 of July, 2 of October, 3 of January; winter ends at the beginning of March.
+		const double Season = FMath::Fmod(Scene.DayOfYear - 105.0 + 365.0, 365.0) / 91.25;
+		Collection->SetScalarParameterValue(TEXT("Season"), static_cast<float>(Season > 3.5 ? 0.0 : FMath::Min(Season, 3.0)));
+		Collection->SetVectorParameterValue(TEXT("WindDirection"), FLinearColor(static_cast<float>(Scene.Weather.WindX), static_cast<float>(Scene.Weather.WindY), 0.f, 0.f));
+	}
 }
 
 double ABCEnvironmentRig::SunPastFronts(const FScene& Scene) const

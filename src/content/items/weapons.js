@@ -12,7 +12,6 @@ rifle|Springfield rifle|42.00|15.00|3.9|1|slot=long ammo=ammo_3006 rounds=20|gun
 thompson|Thompson sub-machine gun|225.00|85.00|4.9|1|slot=long ammo=ammo_45 rounds=50|gun illegal hot shape=long_gun|Fifty-round drum. Two hundred dollars from the catalogue, when there was a catalogue.
 bar|Browning automatic rifle|360.00|120.00|7.3|1|slot=long ammo=ammo_3006 rounds=40|gun illegal hot army shape=long_gun|Goes through a car lengthways. Armories have them and stores do not.
 dynamite|Stick of dynamite|2.20|.80|.25|12|slot=throw tool=blow power=1.3|illegal explosive shape=roll|Opens safes. Opens everything. The mine pays fifteen cents a stick, and signs for it.
-charge_bundle|Bundled charge|9.00|2.00|1|3|slot=place tool=blow power=2 seconds=30|illegal explosive shape=roll|Three sticks, tape and a cap. For a vault door, a bridge, or a bad decision.
 molotov|Bottle of gasoline|.50|.05|.9|12|slot=throw fire=3|illegal shape=bottle|A rag, a match, a bad idea.
 tear_gas|Tear-gas bomb|7.00|2.50|.5|8|slot=throw|illegal hot army shape=can|Police stock. Clears a room without killing anyone in it.
 `),...items('ammo',`

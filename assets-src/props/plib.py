@@ -37,7 +37,7 @@ def smooth_path(pts, k=4, lim=None):
 
 class Asset:
     def __init__(s, name, tex=512, seed=1):
-        kit.reset(); pmat.IMG.clear(); s.name = name; s.tex = tex; s.r = random.Random(seed); s.parts = []; s.dups = []; s.mats = {}; s.keepm = {}; s.st = [Mx()]; s.chunk = None; s.empties = []; s.hq = 3; s.target = 60000; s.dent = 1.
+        kit.reset(); pmat.IMG.clear(); s.name = name; s.tex = tex; s.r = random.Random(seed); s.parts = []; s.dups = []; s.mats = {}; s.keepm = {}; s.st = [Mx()]; s.chunk = None; s.empties = []; s.names = {}; s.hq = 3; s.target = 60000; s.dent = 1.
     # --- transforms
     def push(s, loc=(0, 0, 0), rot=(0, 0, 0)): s.st.append(s.st[-1] @ (loc if isinstance(loc, Mx) else T(loc, rot)))
     def pop(s): s.st.pop()
@@ -271,7 +271,7 @@ class Asset:
             for me, m, ch in inst: groups.setdefault(ch or 0, []).append((me, m))
             root = bpy.data.objects.new(s.name, None); bpy.context.collection.objects.link(root)
             for i, ch in enumerate(sorted(groups)):
-                o = s._join(groups[ch], f'chunk_{i}'); c = sum((V(b) for b in o.bound_box), V()) / 8; o.data.transform(Mx.Translation(-c)); o.location = c; o.parent = root; res.append(o)
+                o = s._join(groups[ch], s.names.get(ch, f'chunk_{i}')); c = sum((V(b) for b in o.bound_box), V()) / 8; c.z = min(b[2] for b in o.bound_box) if s.names else c.z; o.data.transform(Mx.Translation(-c)); o.location = c; o.parent = root; res.append(o)
         else: res = [s._join([(me, m) for me, m, ch in inst], s.name)]
         for n, l in s.empties: e = bpy.data.objects.new(n, None); e.location = l; bpy.context.collection.objects.link(e); res.append(e)
         return publish('props', s.name, res, tags, notes, col, views, prev, chunks, root if chunks else None, extra=dict(tex=s.tex, bake_s=round(time.time() - t0)), ctx=ctx, cut=getattr(s, 'cutshot', None))
@@ -363,7 +363,7 @@ def publish(area, name, res, tags, notes, col, views, prev=True, chunks=False, r
         vs = [V(c) + V((x * sz[0] / 2, y * sz[1] / 2, z * sz[2] / 2)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]; o = kit.mesh(nm, vs, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], smooth=False); o.hide_render = True; ucx.append(o)
         if parent: o.parent = parent.parent; o.location = parent.location
     if chunks:
-        for o in ms: ub(f'UCX_{o.name}_01', [max(.01, x) for x in o.dimensions], (0, 0, 0), o)
+        for o in ms: bb = [V(c) for c in o.bound_box]; ub(f'UCX_{o.name}_01', [max(.01, x) for x in o.dimensions], (bb[0] + bb[6]) / 2, o)
     else:
         for i, (sz, c) in enumerate(col if col is not None else [(size, [(lo[j] + hi[j]) / 2 for j in range(3)])]): ub(f'UCX_{name}_{i + 1:02d}', sz, c)
     ex = ([root] if root else []) + list(res) + ucx

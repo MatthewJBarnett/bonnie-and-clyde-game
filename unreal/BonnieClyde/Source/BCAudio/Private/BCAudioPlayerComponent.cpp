@@ -9,7 +9,6 @@
 #include "InputAction.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
-#include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 UBCAudioPlayerComponent::UBCAudioPlayerComponent()
@@ -94,12 +93,6 @@ void UBCAudioPlayerComponent::BindKeys()
 	{
 		Input->BindAction(Next, ETriggerEvent::Started, this, &UBCAudioPlayerComponent::OnRadioNext);
 	}
-	if (const UInputAction* PushToTalk = Shared->GetAction(BCInput::PushToTalk))
-	{
-		Input->BindAction(PushToTalk, ETriggerEvent::Started, this, &UBCAudioPlayerComponent::OnTalkStart);
-		Input->BindAction(PushToTalk, ETriggerEvent::Completed, this, &UBCAudioPlayerComponent::OnTalkEnd);
-		Input->BindAction(PushToTalk, ETriggerEvent::Canceled, this, &UBCAudioPlayerComponent::OnTalkEnd);
-	}
 }
 
 void UBCAudioPlayerComponent::OnRadioNext()
@@ -111,25 +104,5 @@ void UBCAudioPlayerComponent::OnRadioNext()
 			Audio->PlayFlat(TEXT("radio_tune"));
 		}
 		ServerNextStation();
-	}
-}
-
-void UBCAudioPlayerComponent::OnTalkStart()
-{
-	Talk(true);
-}
-
-void UBCAudioPlayerComponent::OnTalkEnd()
-{
-	Talk(false);
-}
-
-void UBCAudioPlayerComponent::Talk(bool bOn)
-{
-	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this);
-	if (Online && bTalking != bOn)
-	{
-		bTalking = bOn;
-		Online->SetTalking(bOn);
 	}
 }

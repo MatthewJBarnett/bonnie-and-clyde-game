@@ -403,6 +403,18 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 			{
 				Slot.Actor = Person;
 			}
+			else
+			{
+				// Whoever played them has left: from here on the computer does.
+				Slot.bPlayed = false;
+				Slot.Actor.Reset();
+				Slot.State = FBCMissionSlot::EState::Waiting;
+				Slot.bExact = false;
+				if (const APawn* Friend = NearestPerson(Slot.Place, nullptr, false))
+				{
+					Slot.Place = Friend->GetActorLocation() - Friend->GetActorForwardVector() * 300.0 - FVector(0.0, 0.0, Hip);
+				}
+			}
 			continue;
 		}
 		if (Slot.State == FBCMissionSlot::EState::Waiting)

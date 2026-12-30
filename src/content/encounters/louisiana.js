@@ -34,7 +34,7 @@ enc('log_truck','Twelve Tons and No Brakes',W('road',LA,{near:['lumber_mill','gi
  [ped('axel','worker','Axel Larsen',null,{resident:'axel_larsen',essential:true}),ped('ivy','farmer','Ivy Methvin',n('axel',60,0),{resident:'ivy_methvin',essential:true}),car('logs','truck_flatbed',n('axel',60,0,{snap:'road'}),{driver:'ivy',color:0x5a3a22})],[
  say('axel: That truck has no brakes.','axel: It had some, at the top.'),
  talk(st('chase',{key:'logs',distance:8,path:['lumber_mill','gibsland','gibsland_store'],objective:'Catch the log truck before it reaches Gibsland',music:'chase',failIf:[{vehicleDestroyed:'logs'}]}),'ivy: I\'M PUMPING IT! I\'M PUMPING IT AND IT AIN\'T THERE!'),
- st('enter',{vehicle:'logs',objective:'Get on to the truck and find the hand brake'}),
+ act('logs','Jump up and haul on the hand brake','Two of you, if there are two of you',3,{spawn:[ped('axel','worker','Axel Larsen',n('logs',9,4),{resident:'axel_larsen',essential:true})]}),
  talk(st('wait',{seconds:4}),'ivy: Aim for the hogwallow! Not the church! I got enough trouble with that church!'),
  say('ivy: Well. I\'m alive, and the logs is alive.','ivy: I know you. You\'re friends of... no, I don\'t know you. It\'s better if I don\'t know you. I wish folks would remember that I said that.'),
  on(say('axel: I told them, buy brakes. They said, buy brakes with what. I said, with the money for the funeral.'),{money:15,sympathy:2,opinion:{axel_larsen:10,ivy_methvin:6}})],{weight:4,cooldownHours:900}),

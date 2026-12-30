@@ -1,2 +1,2 @@
 """Imports every family of the kit."""
-import walls, openings
+import walls, openings, parts

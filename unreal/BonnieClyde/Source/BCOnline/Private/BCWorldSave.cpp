@@ -3,6 +3,7 @@
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "Components/ActorComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"

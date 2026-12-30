@@ -255,6 +255,15 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 	const FString Id = BCOnline::HashKey(Key);
 
 	int32 Index = FindPlaceById(Id);
+	if (Index == INDEX_NONE && UniqueId.IsValid())
+	{
+		// The character module gives a waiting character to whoever shows this id, and without an account service anybody can write any id.
+		const FString Account = UniqueId.ToString();
+		if (Places.ContainsByPredicate([&Account](const FBCCrewPlace& Place) { return Place.bAway && Place.PartyKey == Account; }))
+		{
+			return TEXT("The place of this computer is still being kept from before. Try again in a minute.");
+		}
+	}
 	if (Index != INDEX_NONE)
 	{
 		if (Places[Index].Player.IsValid())
@@ -603,7 +612,7 @@ void ABCOnlineGameMode::StoreRecord(FBCCrewPlace& Place)
 		Place.CastId = State->CastId;
 	}
 	APawn* Person = Place.Person.Get();
-	if (!Person && Place.bAway)
+	if (!Person && Place.bAway && !Place.bFromFile)
 	{
 		// The character has been taken out of the world, and its sacks were left there.
 		Place.Save.Bags.Reset();
@@ -765,7 +774,11 @@ void ABCOnlineGameMode::RemovePlace(int32 Index)
 		}
 		Person->Destroy();
 	}
-	Place.Save.Bags.Reset();
+	if (!Place.bFromFile)
+	{
+		// Somebody who never came back after a change of host still has the sacks in the record: they were not put into the world.
+		Place.Save.Bags.Reset();
+	}
 	Place.Save.Plate.Reset();
 	Place.Save.Seat = INDEX_NONE;
 	BCSave::WritePlayer(Game, Place.Id, Place.Save);
@@ -1017,8 +1030,16 @@ void ABCOnlineGameMode::BeginHandover()
 	}
 }
 
-bool ABCOnlineGameMode::IsHandoverDone() const
+bool ABCOnlineGameMode::IsHandoverDone()
 {
+	for (const FBCCrewPlace& Place : Places)
+	{
+		if (Place.Link.IsValid() && !Place.Link->IsSendingSave())
+		{
+			// An ordinary copy may have been on its way when the handover began. Sends nothing when the guest has it all.
+			Place.Link->SendSave(Game);
+		}
+	}
 	return !Places.ContainsByPredicate([](const FBCCrewPlace& Place) { return !Place.bAway && Place.Link.IsValid() && Place.Link->IsSendingSave(); });
 }
 

@@ -9,7 +9,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PROJECT="$PWD/BonnieClyde.uproject"
 PLAYERS="${1:-2}"; ROUNDTRIP="${2:-100}"; LOSS="${3:-2}"; LATE="${LATE:-0}"
-MAP="/Game/Generated/World/BC_World"; PORT=7777
+PORT=7777
+# The real map once it has been built, else the test map. MAP=/Game/... chooses another.
+if [ -z "${MAP:-}" ]; then
+	if [ -f Content/Generated/World/BC_World.umap ]; then MAP=/Game/Generated/World/BC_World; else MAP=/Game/Generated/Sandbox/L_Sandbox; fi
+fi
 [ "$PLAYERS" -ge 1 ] && [ "$PLAYERS" -le 6 ] || { echo "1 to 6 players" >&2; exit 2; }
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do

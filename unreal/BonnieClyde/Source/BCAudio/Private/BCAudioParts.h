@@ -95,8 +95,8 @@ class FBCAudioMusic
 {
 public:
 	void Update(UBCAudioSubsystem& Audio, float DeltaTime);
-	void SetLocal(FName Mood) { Local = Mood; }
-	void SetMission(FName Mood) { Mission = Mood; }
+	void SetLocal(FName NewMood) { Local = NewMood; }
+	void SetMission(FName NewMood) { Mission = NewMood; }
 
 private:
 	FName Choose(UBCAudioSubsystem& Audio, float DeltaTime);

@@ -1131,7 +1131,7 @@
   "name": "Baloney sandwich",
   "kind": "food",
   "price": 0.1,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.2,
   "stack": 6,
   "effect": {
@@ -1151,7 +1151,7 @@
   "name": "Bologna and bacon sandwich",
   "kind": "food",
   "price": 0.15,
-  "sell": 0.03,
+  "sell": 0,
   "weight": 0.25,
   "stack": 6,
   "effect": {
@@ -1348,7 +1348,7 @@
   "name": "Watermelon",
   "kind": "food",
   "price": 0.1,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 7,
   "stack": 1,
   "effect": {
@@ -1388,7 +1388,7 @@
   "name": "Two boiled eggs",
   "kind": "food",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.12,
   "stack": 6,
   "effect": {
@@ -1448,7 +1448,7 @@
   "name": "Yesterday's loaf",
   "kind": "food",
   "price": 0.04,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.45,
   "stack": 4,
   "effect": {
@@ -1735,7 +1735,7 @@
   "name": "Bag of roast peanuts",
   "kind": "food",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.12,
   "stack": 10,
   "effect": {
@@ -1754,7 +1754,7 @@
   "name": "Candy bar",
   "kind": "food",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.05,
   "stack": 12,
   "effect": {
@@ -1774,7 +1774,7 @@
   "name": "Tin of peppermints",
   "kind": "food",
   "price": 0.1,
-  "sell": 0.03,
+  "sell": 0,
   "weight": 0.1,
   "stack": 6,
   "effect": {
@@ -1794,7 +1794,7 @@
   "name": "Pack of chewing gum",
   "kind": "food",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.03,
   "stack": 10,
   "effect": {
@@ -1813,7 +1813,7 @@
   "name": "Bag of doughnuts",
   "kind": "food",
   "price": 0.1,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.25,
   "stack": 4,
   "effect": {
@@ -1835,7 +1835,7 @@
   "name": "Pan of cinnamon rolls",
   "kind": "food",
   "price": 0.2,
-  "sell": 0.03,
+  "sell": 0,
   "weight": 0.5,
   "stack": 2,
   "effect": {
@@ -1857,7 +1857,7 @@
   "name": "Layer cake",
   "kind": "food",
   "price": 0.85,
-  "sell": 0.1,
+  "sell": 0,
   "weight": 1.6,
   "stack": 1,
   "effect": {
@@ -1878,7 +1878,7 @@
   "name": "Slice of pecan pie",
   "kind": "food",
   "price": 0.15,
-  "sell": 0.03,
+  "sell": 0,
   "weight": 0.2,
   "stack": 4,
   "effect": {
@@ -1899,7 +1899,7 @@
   "name": "Whole pie, wrapped",
   "kind": "food",
   "price": 0.6,
-  "sell": 0.12,
+  "sell": 0,
   "weight": 1.2,
   "stack": 2,
   "effect": {
@@ -2067,7 +2067,7 @@
   "name": "Dozen tamales",
   "kind": "food",
   "price": 0.2,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.8,
   "stack": 2,
   "effect": {
@@ -2107,7 +2107,7 @@
   "name": "Links of boudin",
   "kind": "food",
   "price": 0.12,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.4,
   "stack": 4,
   "effect": {
@@ -2230,7 +2230,7 @@
   "name": "Box of fried chicken",
   "kind": "food",
   "price": 0.75,
-  "sell": 0.05,
+  "sell": 0,
   "weight": 1,
   "stack": 2,
   "effect": {
@@ -2251,7 +2251,7 @@
   "name": "Pound of liver",
   "kind": "food",
   "price": 0.08,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.45,
   "stack": 3,
   "effect": {
@@ -2268,6 +2268,50 @@
   "desc": "For the pan, for the trotline, or for somebody else's dog."
  },
  {
+  "id": "stew_pot",
+  "name": "Pot of rabbit stew",
+  "kind": "food",
+  "price": 0,
+  "sell": 0,
+  "weight": 3,
+  "stack": 1,
+  "effect": {
+   "heal": 60,
+   "portions": 5,
+   "stamina": 0.5,
+   "spoils": 1
+  },
+  "tags": [
+   "family"
+  ],
+  "legal": "open",
+  "icon": "i_food",
+  "shape": "drum",
+  "desc": "For everyone there is. Tastes of smoke, luck and a tin spoon."
+ },
+ {
+  "id": "fish_fry",
+  "name": "Skillet of fried catfish",
+  "kind": "food",
+  "price": 0,
+  "sell": 0,
+  "weight": 3,
+  "stack": 1,
+  "effect": {
+   "heal": 70,
+   "portions": 5,
+   "focus": 0.3,
+   "spoils": 1
+  },
+  "tags": [
+   "family"
+  ],
+  "legal": "open",
+  "icon": "i_food",
+  "shape": "plate",
+  "desc": "Mind the bones. Everybody says it and somebody always finds one."
+ },
+ {
   "id": "horse_oats",
   "name": "Sack of oats",
   "kind": "food",
@@ -2279,6 +2323,7 @@
    "horse": 1
   },
   "tags": [
+   "farm",
    "feed"
   ],
   "legal": "open",
@@ -2332,7 +2377,7 @@
   "name": "Bottle of cola",
   "kind": "drink",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.55,
   "stack": 8,
   "effect": {
@@ -2352,7 +2397,7 @@
   "name": "Grape soda",
   "kind": "drink",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.55,
   "stack": 8,
   "effect": {
@@ -2372,7 +2417,7 @@
   "name": "Root beer",
   "kind": "drink",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.55,
   "stack": 8,
   "effect": {
@@ -2454,7 +2499,7 @@
   "name": "Orange drink",
   "kind": "drink",
   "price": 0.05,
-  "sell": 0.01,
+  "sell": 0,
   "weight": 0.55,
   "stack": 6,
   "effect": {
@@ -2516,7 +2561,7 @@
   "name": "Bottle of near beer",
   "kind": "drink",
   "price": 0.1,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.65,
   "stack": 6,
   "effect": {
@@ -2537,7 +2582,7 @@
   "name": "Bottle of 3.2 beer",
   "kind": "drink",
   "price": 0.1,
-  "sell": 0.03,
+  "sell": 0,
   "weight": 0.65,
   "stack": 12,
   "effect": {
@@ -2559,7 +2604,7 @@
   "name": "Quart of home brew",
   "kind": "drink",
   "price": 0.25,
-  "sell": 0.08,
+  "sell": 0,
   "weight": 1.1,
   "stack": 6,
   "effect": {
@@ -2589,7 +2634,8 @@
   },
   "tags": [
    "bar",
-   "liquor"
+   "liquor",
+   "trade"
   ],
   "legal": "quiet",
   "icon": "i_drink",
@@ -2619,7 +2665,8 @@
   },
   "tags": [
    "bar",
-   "liquor"
+   "liquor",
+   "trade"
   ],
   "legal": "quiet",
   "icon": "i_drink",
@@ -2649,7 +2696,8 @@
   },
   "tags": [
    "bar",
-   "liquor"
+   "liquor",
+   "trade"
   ],
   "legal": "quiet",
   "icon": "i_drink",
@@ -2720,7 +2768,7 @@
   "name": "Jug of red wine",
   "kind": "drink",
   "price": 1,
-  "sell": 0.35,
+  "sell": 0,
   "weight": 4.2,
   "stack": 2,
   "effect": {
@@ -2729,8 +2777,7 @@
    "portions": 4
   },
   "tags": [
-   "bar",
-   "liquor"
+   "bar"
   ],
   "legal": "quiet",
   "icon": "i_drink",
@@ -2795,7 +2842,7 @@
   "name": "Bottle of Jamaica ginger",
   "kind": "drink",
   "price": 0.35,
-  "sell": 0.05,
+  "sell": 0,
   "weight": 0.1,
   "stack": 4,
   "effect": {
@@ -3901,7 +3948,7 @@
   "name": "Filling-station road map",
   "kind": "paper",
   "price": 0.1,
-  "sell": 0.02,
+  "sell": 0,
   "weight": 0.06,
   "stack": 2,
   "effect": {
@@ -3920,7 +3967,7 @@
   "name": "Marked road map",
   "kind": "paper",
   "price": 3,
-  "sell": 0.8,
+  "sell": 0,
   "weight": 0.06,
   "stack": 1,
   "effect": {
@@ -3960,7 +4007,7 @@
   "name": "Book of stamps",
   "kind": "paper",
   "price": 0.36,
-  "sell": 0.1,
+  "sell": 0,
   "weight": 0.01,
   "stack": 2,
   "effect": {
@@ -4005,7 +4052,8 @@
    "focus": 0.05
   },
   "tags": [
-   "print"
+   "print",
+   "keep_value"
   ],
   "legal": "open",
   "icon": "i_news",
@@ -4078,7 +4126,9 @@
   "effect": {
    "disguise": "law"
   },
-  "tags": [],
+  "tags": [
+   "keep_value"
+  ],
   "legal": "quiet",
   "icon": "i_news",
   "shape": "trinket",
@@ -8379,6 +8429,29 @@
   ]
  },
  {
+  "id": "jail_keys",
+  "name": "Atoka County's keys",
+  "kind": "quest",
+  "price": 0,
+  "sell": 0,
+  "weight": 0.4,
+  "stack": 1,
+  "effect": null,
+  "tags": [
+   "keep"
+  ],
+  "legal": "open",
+  "icon": "i_mission_side",
+  "shape": "trinket",
+  "desc": "A very large ring, just out of the jailer's reach, on the wrong side of the jailer.",
+  "pickups": [
+   {
+    "mission": "enc_locked_in",
+    "key": "keys"
+   }
+  ]
+ },
+ {
   "id": "sailes_magazine",
   "name": "Movie magazine",
   "kind": "quest",
@@ -8641,6 +8714,27 @@
   "icon": "i_tool",
   "shape": "coil",
   "desc": "A foot a minute, more or less. More, if it is damp. Less, if you are."
+ },
+ {
+  "id": "charge_bundle",
+  "name": "Bundled charge",
+  "kind": "tool",
+  "price": 9,
+  "sell": 2,
+  "weight": 1,
+  "stack": 3,
+  "effect": {
+   "tool": "blow",
+   "power": 2,
+   "fuse_s": 30
+  },
+  "tags": [
+   "explosive"
+  ],
+  "legal": "illegal",
+  "icon": "i_tool",
+  "shape": "roll",
+  "desc": "Three sticks, tape and a cap. For a vault door, a bridge, or a bad decision."
  },
  {
   "id": "detonator",
@@ -9057,6 +9151,25 @@
   "icon": "i_tool",
   "shape": "box",
   "desc": "Out of a back window at sixty, they are the cheapest policeman-stopper sold."
+ },
+ {
+  "id": "tack_board",
+  "name": "Board of nails",
+  "kind": "tool",
+  "price": 0.3,
+  "sell": 0.02,
+  "weight": 2.4,
+  "stack": 3,
+  "effect": {
+   "tacks": 6
+  },
+  "tags": [
+   "hardware"
+  ],
+  "legal": "open",
+  "icon": "i_tool",
+  "shape": "long_tool",
+  "desc": "A yard of pine with two dozen reasons to slow down."
  },
  {
   "id": "shovel",
@@ -10196,8 +10309,7 @@
   "effect": null,
   "tags": [
    "farm",
-   "bulky",
-   "hot"
+   "bulky"
   ],
   "legal": "open",
   "icon": "i_loot",

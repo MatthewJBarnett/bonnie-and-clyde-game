@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 
 class FJsonObject;
-class UBCDataSubsystem;
+class FJsonValue;
 
 /**
  * Missions, encounters and collectibles as read from Content/Data. Plain data, the same on every machine, never replicated.
@@ -319,8 +319,8 @@ struct FBCMissionDef
 	int32 FindLabel(FName Label) const;
 	/** The spawn that makes this key, also Key_3 of a group. Null when nothing does. */
 	const FBCSpawnDef* FindSpawn(FName Key) const;
-	/** Walks every branch without a world: labels exist, keys are spawned somewhere, every path ends. */
-	void Check(const UBCDataSubsystem* Data, TArray<FString>& OutProblems) const;
+	/** Walks every branch without a world: labels exist, keys are spawned somewhere, every path ends. Locations and Cast are the known ids. */
+	void Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const;
 };
 
 struct FBCCollectibleDef
@@ -338,7 +338,8 @@ struct FBCCollectibleDef
 class FBCMissionLibrary
 {
 public:
-	void Load(UBCDataSubsystem& Data);
+	/** Entries returns what is in Content/Data/<name>.json. */
+	void Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)> Entries);
 
 	const FBCMissionDef* Find(FName Id) const;
 	const TArray<TSharedPtr<FBCMissionDef>>& GetMissions() const { return Missions; }

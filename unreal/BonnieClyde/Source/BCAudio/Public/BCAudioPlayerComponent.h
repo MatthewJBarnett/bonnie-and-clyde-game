@@ -9,7 +9,7 @@ class APawn;
 class APlayerController;
 class UInputComponent;
 
-/** The way from one player to the server for the radio, and the keys for radio and microphone. On the player controller, so only its owner has it. */
+/** The way from one player to the server for the radio, and the key for it. The microphone key belongs to the interface module. On the player controller, so only its owner has it. */
 UCLASS()
 class BCAUDIO_API UBCAudioPlayerComponent : public UActorComponent
 {
@@ -30,11 +30,7 @@ public:
 private:
 	void BindKeys();
 	void OnRadioNext();
-	void OnTalkStart();
-	void OnTalkEnd();
-	void Talk(bool bOn);
 
 	TWeakObjectPtr<UInputComponent> BoundTo;
 	double LastTurn = -10.0;
-	bool bTalking = false;
 };

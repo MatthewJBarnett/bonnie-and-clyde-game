@@ -58,7 +58,7 @@ def revolver():
         for a, b in reg: d = math.hypot(a - c0[0], b - c0[1]); ins.append((a + (c0[0] - a) / max(9, abs(c0[0] - a) + abs(c0[1] - b) * .16) * 3.6, b + (c0[1] - b) / d * 4))
         ins = [p for p in ins if p[1] < -33]
         ck = checker(g, [p for p in ins if math.hypot(p[0] + 41, p[1] + 66) > 0], s, W, 1.45, .5, seed=s + 2)
-        md = lathe([(0, 6.2), (s * .5, 6.2), (s * .9, 5.6), (s * 1.1, 4.6), (s * .8, 4.3), (s * 1.5, 0)], nickel(), (s * 14.3, -25.6, -27), 'x', 48, small=True); tr = bvh([g])
+        md = lathe([(0, 6.2), (s * .5, 6.2), (s * .9, 5.6), (s * 1.1, 4.6), (s * .8, 4.3), (s * 1.5, 0)], nickel(), (s * 14.3, -25.6, -27), 'x', 48, small=True); plate([(-25.6 + math.cos(PI / 2 + i * PI / 5) * (3.6 if i % 2 == 0 else 1.5), -27 + math.sin(PI / 2 + i * PI / 5) * (3.6 if i % 2 == 0 else 1.5)) for i in range(10)], .8, nickel(), x=s * 15.6, bevel=.15, seg=1, small=True)
         lathe([(-1, 4.6), (s * .5, 4.6), (s * .6, 3.4)], BR, (s * 14.5, -39, -62), 'x', 40, small=True); screw(s * 14.7, -39, -62, 3.3, S, s)
     for f, z, r in ((-20, -8.6, 2.5), (3, -30.5, 2.6), (37, -31, 2.4), (27.5, -32.6, 0)):
         h = hit(bvh([fr]), -60, f, z, (1, 0, 0))
@@ -102,7 +102,7 @@ def colt45():
     f = plate(out, 19.6, S, bevel=1.3, seg=4); sw = loft([(92, -12.8, 8.6, 3, 0, 3), (91.8, -16, 9.6, 7.6, 0, 2.4), (52, -16.4, 9.8, 8, 0, 2.6), (46, -15, 9.6, 5)], S)
     fr = fuse([f, sw], .34, 3, 46000)
     gd = plate(cr([(5.6, -28), (6, -38), (10, -45), (17, -48.6), (28, -49.4), (38, -46.6), (43.6, -40), (46.2, -31), (45, -27.6), (30, -26.8), (12, -26.4)], 5, True), 60, D, keep=False)
-    cut(fr, gd, box((0, -61, -14), (8.2, 30, 26), D, keep=False), plate([(-3.6, -90), (-20.6, -130), (-53, -130), (-39, -90)], 14.6, D, keep=False), box((0, 40, -10.4), (16, 130, 9), D, keep=False))
+    cut(fr, gd, box((0, -61, -14), (8.2, 30, 26), D, keep=False), plate([(-10.4, -84), (-23.6, -130), (-53, -130), (-39, -84)], 14.6, D, keep=False), box((0, 40, -10.4), (16, 130, 9), D, keep=False))
     # magazine with witness holes and a lipped floor plate, cartridges on top
     mg = plate([(-1.8, -20), (-3, -26), (-19.6, -117.4), (-50.6, -113), (-34.4, -20)], 13.4, PK, node='magazine', bevel=2, seg=4); cut(mg, box((0, -18, -17), (11, 38, 12), D, keep=False), *[cyl(-20, 20, 1.4, D, (0, -36.6 - i * 2.35, -56 - i * 12.6), 'x', keep=False) for i in range(4)])
     plate(cr([(-13.4, -117.8), (-13.2, -119.6), (-14.6, -120.6), (-53, -115.6), (-54.4, -114.6), (-54, -112.6)], 2, True), 15.6, PK, node='magazine', bevel=.8)

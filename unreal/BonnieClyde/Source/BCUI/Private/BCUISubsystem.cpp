@@ -25,6 +25,7 @@
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SBCHud.h"
@@ -260,6 +261,7 @@ void UBCUISubsystem::Detach()
 	ShoutsSeen.Reset();
 	PingsSeen.Reset();
 	bCrewKnown = false;
+	bTitleShown = false;
 	Subtitles.Reset();
 	Hiders.Reset();
 	bPhoto = false;
@@ -772,7 +774,7 @@ void UBCUISubsystem::PollPages()
 void UBCUISubsystem::OfferPages()
 {
 	UWorld* World = GetPlayWorld();
-	if (!bTitleDone && !bTitleShown)
+	if (!bTitleDone)
 	{
 		// Test sessions in the editor and machines that have already joined somebody go straight into the world.
 		if (World->GetNetMode() == NM_Client || World->IsPlayInEditor() || FParse::Param(FCommandLine::Get(), TEXT("bcplay")))
@@ -780,7 +782,7 @@ void UBCUISubsystem::OfferPages()
 			bTitleDone = true;
 			bCastOffered |= World->IsPlayInEditor();
 		}
-		else
+		else if (!bTitleShown)
 		{
 			bTitleShown = true;
 			OpenPage(EBCUIPage::Title);
@@ -956,7 +958,7 @@ void UBCUISubsystem::UpdatePause()
 {
 	// Never in a shared world. Somebody who is on the way in ends the pause at once.
 	UWorld* World = GetPlayWorld();
-	const bool bWant = !Pages.IsEmpty() && GetPage() != EBCUIPage::Choice && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
+	const bool bWant = bTitleDone && !Pages.IsEmpty() && GetPage() != EBCUIPage::Choice && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
 	if (bWant != bPausedByUs)
 	{
 		bPausedByUs = bWant;
@@ -1228,7 +1230,7 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 	const IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator.Get());
 	if (Person && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
 	{
-		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator, true);
+		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator.Get(), true);
 	}
 }
 
@@ -1236,13 +1238,13 @@ void UBCUISubsystem::OnBark(const FBCEvent& Event)
 {
 	if (Event.Instigator && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Position, Hud.Place) < FMath::Square(OverheardRange * 1.6))
 	{
-		AddSubtitle(TEXT("Policeman"), Event.Name.ToString(), 0.f, Event.Instigator, true);
+		AddSubtitle(TEXT("Policeman"), Event.Name.ToString(), 0.f, Event.Instigator.Get(), true);
 	}
 }
 
 void UBCUISubsystem::OnMoney(const FBCEvent& Event)
 {
-	if (Event.Instigator && Event.Instigator == GetLocalState())
+	if (Event.Instigator && Event.Instigator.Get() == GetLocalState())
 	{
 		// Several payments in a row are shown as one sum.
 		Hud.MoneyChange = (Hud.MoneyShown > 1.f ? Hud.MoneyChange : 0) + static_cast<int64>(FMath::RoundToDouble(Event.Amount));

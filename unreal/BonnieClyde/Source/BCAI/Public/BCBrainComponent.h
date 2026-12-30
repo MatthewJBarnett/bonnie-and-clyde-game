@@ -233,6 +233,7 @@ private:
 	bool bSurrendering = false;
 	bool bQuiet = false;	// told to lie still
 	bool bGoneInside = false;
+	float GoInsideBy = 0.f;
 	int32 Talks = 0;
 	float Awareness = 0.f;
 	int32 Challenges = 0;

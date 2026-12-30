@@ -71,7 +71,7 @@ public:
 	void OnRunOver(ABCMissionRun* Run, bool bPassed);
 	/** Cleaned up when nobody is near. */
 	void AddLeftover(AActor* Actor);
-	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor);
+	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved = nullptr);
 	/** Requirements, except those that can change within minutes: Refusal tells about these. */
 	bool IsAvailable(const FBCMissionDef& Def, const APlayerState* For, FString& OutRefusal) const;
 

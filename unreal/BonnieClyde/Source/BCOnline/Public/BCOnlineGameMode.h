@@ -66,7 +66,8 @@ public:
 	/** Starts the last copy to every guest. */
 	void BeginHandover();
 	void CancelHandover() { bHandover = false; }
-	bool IsHandoverDone() const;
+	/** Call until it is true. */
+	bool IsHandoverDone();
 	void SayFarewell(EBCFarewell Kind, const FString& Reason);
 
 	int32 CountGuests() const;

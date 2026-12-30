@@ -48,7 +48,7 @@ function chain(name, takes) {
 async function render(job) {
   const own = path.join(OWN, job.id + '.wav'), out = { id: job.id, files: [], loop: false, seconds: 0, stereo: false };
   const put = (ch, i, n) => { const f = n > 1 ? `${job.id}_${i}.wav` : `${job.id}.wav`; writeWav(path.join(OUT, f), ch); out.files.push(f); out.seconds = Math.max(out.seconds, ch[0].length / SR); out.stereo = ch.length > 1; };
-  if (fs.existsSync(own)) { const w = readWav(own); if (w.rate !== SR) throw new Error(own + ' must be 48 kHz, 16 bit'); out.loop = isLoop(job.id); put(w.channels, 0, 1); return out; }
+  if (fs.existsSync(own)) { const w = readWav(own); if (w.rate !== SR) throw new Error(own + ' must be 48 kHz, 16 bit'); if (job.kind === 'speech') [out.voice, out.caption] = SPEECH[job.id]; out.loop = isLoop(job.id); put(w.channels, 0, 1); return out; }
   if (job.kind === 'sound') {
     const n = recipes[job.id][0]; out.loop = isLoop(job.id);
     for (let v = 0; v < n; v++) { const b = raw(job.id, v); if (!out.loop) h.hp(b, 22); level([b], out.loop ? .16 : .3, out.loop); put([b], v, n); }

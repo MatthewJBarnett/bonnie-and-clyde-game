@@ -121,7 +121,7 @@ UStaticMesh* BCWeatherMeshes::BuildDrops(UObject* Outer, UMaterialInterface* Mat
 UStaticMesh* BCWeatherMeshes::BuildStars(UObject* Outer, UMaterialInterface* Material)
 {
 	constexpr int32 Faint = 4600;
-	FQuadMesh Mesh(Faint + UE_ARRAY_COUNT(GBCStars));
+	FQuadMesh Mesh(Faint + static_cast<int32>(UE_ARRAY_COUNT(GBCStars)));
 	for (const FBCStar& Star : GBCStars)
 	{
 		const double Right = FMath::DegreesToRadians(Star.Right * 15.0);

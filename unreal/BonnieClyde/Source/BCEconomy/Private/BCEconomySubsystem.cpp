@@ -266,7 +266,8 @@ void UBCEconomySubsystem::ServerPlayers()
 	{
 		State->GiveSafehouse(TEXT("barrow_station")); // home is free
 	}
-	for (APlayerState* Entry : TArray<APlayerState*>(GetWorld()->GetGameState()->PlayerArray))
+	const auto Players = GetWorld()->GetGameState()->PlayerArray; // a copy: components are added on the way
+	for (APlayerState* Entry : Players)
 	{
 		ABCPlayerState* Player = Cast<ABCPlayerState>(Entry);
 		if (!Player || Player->IsInactive())
@@ -505,7 +506,11 @@ void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested)
 void UBCEconomySubsystem::ServerSleep()
 {
 	ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
-	const float Time = Game ? static_cast<float>(Game->GetServerWorldTimeSeconds()) : 0.f;
+	if (!Game)
+	{
+		return;
+	}
+	const float Time = static_cast<float>(Game->GetServerWorldTimeSeconds());
 	TArray<UBCWalletComponent*> Sleepers;
 	bool bEverybody = true;
 	bool bDone = false;

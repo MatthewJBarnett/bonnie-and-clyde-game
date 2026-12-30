@@ -421,7 +421,7 @@ void ABCFeelGame::PaintSafe(FBCMinigamePainter& Painter, float Position, int32 F
 {
 	const FVector2D Middle(0.0, 30.0);
 	Painter.Disc(Middle, 262.f, BCInk::Shade, BCInk::Brass, 3.f);
-	Painter.Disc(Middle, 238.f, BCInk::Steel * 0.35f, BCInk::Ink, 2.f);
+	Painter.Disc(Middle, 238.f, BCInk::Dim(BCInk::Steel, 0.35f), BCInk::Ink, 2.f);
 	for (int32 Mark = 0; Mark < 100; ++Mark)
 	{
 		const float Angle = FMath::DegreesToRadians((Mark - Position) * 3.6f);
@@ -434,7 +434,7 @@ void ABCFeelGame::PaintSafe(FBCMinigamePainter& Painter, float Position, int32 F
 			Painter.Text(Middle + Out * 182.0, FString::FromInt(Mark), 25.f, BCInk::Paper, 0.5f, true);
 		}
 	}
-	Painter.Disc(Middle, 128.f, BCInk::Steel * 0.7f, BCInk::Ink, 3.f);
+	Painter.Disc(Middle, 128.f, BCInk::Dim(BCInk::Steel, 0.7f), BCInk::Ink, 3.f);
 	for (int32 Ridge = 0; Ridge < 24; ++Ridge)
 	{
 		const float Angle = FMath::DegreesToRadians(Ridge * 15.f - Position * 3.6f);
@@ -464,8 +464,8 @@ void ABCFeelGame::PaintLock(FBCMinigamePainter& Painter, float Position, int32 F
 	const FVector2D Middle(0.0, 40.0);
 	const float Width = 90.f * State.NumTracks + 80.f;
 	Painter.Panel(Middle, FVector2D(Width + 60.0, 420.0));
-	Painter.Box(Middle + FVector2D(0.0, -95.0), FVector2D(Width, 170.0), BCInk::Brass * 0.45f, 8.f, BCInk::Ink, 2.f);
-	Painter.Box(Middle + FVector2D(0.0, 65.0), FVector2D(Width, 140.0), BCInk::Brass * 0.75f, 8.f, BCInk::Ink, 2.f);
+	Painter.Box(Middle + FVector2D(0.0, -95.0), FVector2D(Width, 170.0), BCInk::Dim(BCInk::Brass, 0.45f), 8.f, BCInk::Ink, 2.f);
+	Painter.Box(Middle + FVector2D(0.0, 65.0), FVector2D(Width, 140.0), BCInk::Dim(BCInk::Brass, 0.75f), 8.f, BCInk::Ink, 2.f);
 	Painter.Line(Middle + FVector2D(-Width * 0.5, -8.0), Middle + FVector2D(Width * 0.5, -8.0), BCInk::Paper, 2.f);
 	const float Swell = Felt / 255.f;
 	for (int32 Pin = 0; Pin < State.NumTracks; ++Pin)

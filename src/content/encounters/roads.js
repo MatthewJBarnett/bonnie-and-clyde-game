@@ -118,7 +118,7 @@ enc('lamp_man','One Lamp, Left Burning',W('road',['louisiana','arkansas','missou
  [ped('caller','farmer','Man with a lantern'),prop('lamp','lantern',n('caller',1,0))],[
  go('caller','An old man is swinging a lantern in the road. You have seen that lantern'),
  say('caller: Don\'t stop! Well, stop, but don\'t stay. There\'s eight of them past the bend, with a chain across. State men and a Ranger.','caller: They asked for somebody local to hold the lamp.','caller: I said I\'d be back directly.'),
- on(st('escape',{heatBelow:1,objective:'Turn round. Take the long way'}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
+ on(to(n('caller',-160,120),'Turn round. Take the long way, with your lamps out',{radius:60}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
 // 13: Hamer
 enc('cold_camp','The Coffee Is Still Warm',W('wild',['texas','louisiana','oklahoma','missouri','arkansas'],{hours:[4,7]}),
  [prop('fire','campfire'),prop('seat','crate',n('fire',2,0)),pick('cup','tin_cup','A tin cup, washed',n('fire',2,1))],[

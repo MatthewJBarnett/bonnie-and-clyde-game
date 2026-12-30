@@ -269,6 +269,7 @@ class Parts(Shell):
         # firewall inside: kick panels
         m.at('body')
     def build(c, extras=()):
-        m = c.m; c.grille(); c.hood(); c.cowl(); c.body(); c.fender('f'); c.fender('r'); c.boards(); c.lamps(); c.wheels(); c.bumper('f'); c.bumper('r'); c.plates(); c.chassis(); c.engine(); c.cabin()
+        m = c.m; c.grille(); c.hood(); c.cowl(); c.body(); c.windscreen() if sp_(c, 'screen') else None; c.top_up() if sp_(c, 'top') == 'up' else c.top_down() if sp_(c, 'top') else None; c.fender('f'); c.fender('r'); c.boards(); c.lamps(); c.wheels(); c.bumper('f'); c.bumper('r'); c.plates(); c.chassis(); c.engine(); c.cabin()
         for f in extras: m.sym = False; m.at('body'); f(c)
         return m
+def sp_(c, k): v = c.sp.get(k); return v.get('state', v) if isinstance(v, dict) else v

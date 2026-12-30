@@ -181,7 +181,7 @@ public:
 	/** For this machine only. */
 	virtual void SetMuted(int32 PlayerId, bool bMuted) PURE_VIRTUAL(UBCOnlineServiceBase::SetMuted, );
 	virtual bool IsMuted(int32 PlayerId) const PURE_VIRTUAL(UBCOnlineServiceBase::IsMuted, return false;);
-	/** Push to talk. */
+	/** Push to talk. The interface module binds the key, so that typing a name does not open the microphone. */
 	virtual void SetTalking(bool bTalking) PURE_VIRTUAL(UBCOnlineServiceBase::SetTalking, );
 
 	// ---- Saved games, kept by the host

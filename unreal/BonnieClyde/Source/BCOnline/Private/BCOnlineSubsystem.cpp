@@ -1,7 +1,6 @@
 #include "BCOnlineSubsystem.h"
 
 #include "BCGameFramework.h"
-#include "BCInputSubsystem.h"
 #include "BCLanBeacon.h"
 #include "BCLog.h"
 #include "BCOnlineGameMode.h"
@@ -1324,6 +1323,8 @@ void UBCOnlineSubsystem::GiveUp(const FString& Reason)
 		}
 	}
 	GoToTitle();
+	// It may come back later: the menu offers to try again.
+	Remember(Ticket, CurrentAddress, true);
 	Fail(Text);
 }
 
@@ -1458,14 +1459,6 @@ void UBCOnlineSubsystem::SetMuted(int32 PlayerId, bool bMuted)
 void UBCOnlineSubsystem::TickVoice()
 {
 	const UWorld* World = GetWorld();
-	const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
-	const UBCInputSubsystem* Input = UBCInputSubsystem::Get(World);
-	if (Player && Input && Player->IsLocalController())
-	{
-		const FKey Keyboard = Input->GetKey(BCInput::PushToTalk, false);
-		const FKey Gamepad = Input->GetKey(BCInput::PushToTalk, true);
-		SetTalking((Keyboard.IsValid() && Player->IsInputKeyDown(Keyboard)) || (Gamepad.IsValid() && Player->IsInputKeyDown(Gamepad)));
-	}
 	if (Clock < NextLips)
 	{
 		return;

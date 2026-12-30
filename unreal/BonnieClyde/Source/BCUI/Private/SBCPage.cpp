@@ -82,7 +82,8 @@ FReply SBCButton::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent
 void SBCButton::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
 	SButton::OnMouseEnter(MyGeometry, MouseEvent);
-	if (Lit && IsEnabled())
+	// Not when the button came to a pointer at rest: somebody is using the keys.
+	if (Lit && IsEnabled() && !BCStyle::V2(MouseEvent.GetCursorDelta()).IsNearlyZero())
 	{
 		Lit();
 	}
@@ -129,6 +130,11 @@ void SBCPage::Rebuild()
 	Buttons.Reset();
 	Order.Reset();
 	bRebuildSoon = false;
+	// The old page lets go first: some pages put the same widget into the new one.
+	ChildSlot
+	[
+		SNullWidget::NullWidget
+	];
 	ChildSlot
 	[
 		Build()
@@ -172,7 +178,8 @@ void SBCPage::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime
 		return;
 	}
 	Refresh(InDeltaTime);
-	if (bRebuildSoon)
+	// Not between pressing and letting go: the button under the pointer would be a new one, and the click lost.
+	if (bRebuildSoon && FSlateApplication::Get().GetPressedMouseButtons().IsEmpty())
 	{
 		Rebuild();
 	}

@@ -1,0 +1,364 @@
+"""People, crowds and traffic: writes the population asset, the animation banks of the crowd, merged bodies for traffic cars, and the State Trees.
+
+Runs after characters and vehicles. Reads what they made:
+  /Game/Generated/Characters/DA_Body_<look>   one body with its outfits (BCCharacterBody); <look> is an id from LOOKS below
+  /Game/Generated/Characters/DA_AnimSet       the shared clips (BCAnimSet)
+  /Game/Generated/Art/vehicles/DA_<model>     the parts of a car (BCModelAsset)
+Writes /Game/Generated/AI/...  Safe to run again. Whatever art is missing is reported and replaced by a stand-in in the game.
+"""
+import re
+
+import unreal
+
+ROOT = '/Game/Generated/AI'
+PEOPLE = '/Game/Generated/Characters'
+CARS = '/Game/Generated/Art/vehicles'
+LIB = unreal.EditorAssetLibrary
+MEL = unreal.MaterialEditingLibrary
+TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
+
+# Must stay in step with UBCPeopleSubsystem::GetPopulation, which is used until this asset exists.
+# id: (woman, share of the crowd in the city, small towns, countryside)
+LOOKS = {
+    'man_town': (False, 6, 4, 1), 'woman_town': (True, 6, 4, 1), 'worker': (False, 3, 2, 1), 'farmer': (False, 0.5, 3, 5),
+    'woman_country': (True, 0.5, 3, 4), 'hobo': (False, 0.7, 0.6, 1), 'banker': (False, 1, 0.3, 0), 'waitress': (True, 0.4, 0.3, 0),
+    'preacher': (False, 0.2, 0.2, 0.1), 'guard': (False, 0, 0, 0), 'deputy': (False, 0, 0, 0), 'police': (False, 0, 0, 0),
+    'ranger': (False, 0, 0, 0), 'gangster': (False, 0, 0, 0), 'moonshiner': (False, 0, 0, 0), 'doctor': (False, 0, 0, 0),
+    'hamer': (False, 0, 0, 0),
+}
+# Until a look has a body of its own it borrows one of these.
+BORROW = {
+    'woman_country': ['woman_town'], 'waitress': ['woman_town'], 'worker': ['farmer', 'man_town'], 'farmer': ['worker', 'man_town'], 'hobo': ['worker', 'farmer', 'man_town'],
+    'police': ['deputy', 'guard'], 'deputy': ['police', 'guard'], 'guard': ['police', 'deputy'], 'ranger': ['deputy'], 'hamer': ['ranger', 'deputy'],
+    'banker': ['man_town'], 'doctor': ['banker', 'man_town'], 'preacher': ['banker', 'man_town'], 'gangster': ['banker', 'man_town'], 'moonshiner': ['farmer', 'man_town'],
+}
+# Clip of UBCNPCAnimInstance -> names in the shared set, best first.
+CLIPS = {
+    'idle': ['idle', 'idle_stand'], 'walk': ['walk'], 'run': ['run', 'sprint'], 'crouch': ['crouch_idle', 'crouch'], 'crouch_walk': ['crouch_walk'],
+    'aim_pistol': ['aim_pistol', 'aim'], 'aim_rifle': ['aim_rifle', 'aim_pistol'], 'reload': ['reload', 'reload_revolver'], 'cower': ['cower', 'crouch_idle'],
+    'hands_up': ['hands_up'], 'sit': ['sit'], 'drive': ['drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
+    'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
+    'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
+}
+# EBCCrowdClip, in order, with the play rate. Each is entered VARIANTS times at different moments (BCCrowdVariants).
+CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0)]
+VARIANTS = 4
+# Pieces that nobody can see on somebody in the street.
+SKIP_PIECE = re.compile(r'(teeth|tongue|lash|eyelash|tear)')
+
+# id: (pace, top speed cm/s, share in the city, small towns, countryside, paints)
+VEHICLES = {
+    'ford_model_t': (0.72, 1500, 3, 6, 7, (0x0d0d0e, 0x111110)),
+    'ford_model_a': (0.95, 2200, 6, 5, 4, (0x33402f, 0x1c2338, 0x4b3b2b, 0x141414, 0x5d5a4c)),
+    'chevrolet_confederate': (0.98, 2300, 4, 2, 1, (0x6e5a3f, 0x2b3f56, 0x3f2520, 0x55604a)),
+    'plymouth': (1.0, 2400, 3, 1.5, 1, (0x5a1c22, 0x274034, 0x23304d, 0x6c6858)),
+    'ford_v8_sedan': (1.08, 2600, 2, 1, 0.6, (0xa58f66, 0x1b1c1f, 0x26364a, 0x43151a, 0x2f3c30)),
+    'wagon': (0.92, 2200, 1, 1.2, 1.5, (0x4a3a26, 0x23301f)),
+    'packard': (1.05, 2600, 1, 0.2, 0.1, (0x0f1013, 0x1b2338, 0x32120f, 0x2b2f28)),
+    'buick_roadster': (1.1, 2700, 1, 0.4, 0.3, (0xcfc19a, 0x6d1d1c, 0x2c4a45, 0xb5a36c)),
+    'truck_flatbed': (0.82, 1700, 2, 2, 3, (0x3c4a38, 0x5a2a1c, 0x2f3b4c, 0x6b6552)),
+    'truck_mail': (0.85, 1600, 0.6, 0.4, 0.3, (0x2f3a26,)),
+    'truck_oil': (0.78, 1600, 0.5, 0.4, 1, (0x8a1c14, 0x1f4a2e)),
+    'bus': (0.86, 1700, 0.8, 0.1, 0.4, (0x23456b, 0x6a231c, 0x2d5038)),
+}
+# Half length, width and height, when the model has not been imported yet.
+SIZES = {
+    'ford_model_t': (165, 85, 95), 'ford_model_a': (191, 88, 92), 'chevrolet_confederate': (197, 88, 87), 'plymouth': (208, 89, 83), 'ford_v8_sedan': (204, 90, 86),
+    'wagon': (195, 88, 92), 'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
+    'bus': (375, 111, 125),
+}
+WHEELS = ('wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr')
+
+
+def log(text):
+    unreal.log('ai: ' + text)
+
+
+def warn(text):
+    unreal.log_warning('ai: ' + text)
+
+
+def load(path):
+    return LIB.load_asset(path) if LIB.does_asset_exist(path) else None
+
+
+def prop(target, name, default=None):
+    try:
+        return target.get_editor_property(name)
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def set_props(target, **values):
+    """Sets what exists in this engine version and says what does not."""
+    for name, value in values.items():
+        try:
+            target.set_editor_property(name, value)
+        except Exception as error:  # noqa: BLE001
+            warn('%s: could not set %s (%s)' % (type(target).__name__, name, error))
+
+
+def create(name, folder, cls, factory=None):
+    made = load(folder + '/' + name)
+    if made:
+        return made
+    return TOOLS.create_asset(name, folder, cls, factory)
+
+
+def data_asset(name, folder, cls):
+    factory = unreal.DataAssetFactory()
+    factory.set_editor_property('data_asset_class', cls)
+    return create(name, folder, cls, factory)
+
+
+# ---------------------------------------------------------------- people
+
+def nothing_material():
+    """Masked away completely. Put on the skin that lies under clothes."""
+    material = create('M_Nothing', ROOT, unreal.Material, unreal.MaterialFactoryNew())
+    MEL.delete_all_material_expressions(material)
+    set_props(material, blend_mode=unreal.BlendMode.BLEND_MASKED, used_with_skeletal_mesh=True)
+    zero = MEL.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 0)
+    zero.set_editor_property('r', 0.0)
+    MEL.connect_material_property(zero, '', unreal.MaterialProperty.MP_OPACITY_MASK)
+    MEL.recompile_material(material)
+    LIB.save_loaded_asset(material)
+    return material
+
+
+def shared_clips():
+    """name -> AnimSequence"""
+    asset = load(PEOPLE + '/DA_AnimSet')
+    clips = {}
+    for name, entry in (prop(asset, 'clips') or {}).items() if asset else ():
+        sequence = prop(entry, 'animation')
+        if isinstance(sequence, unreal.AnimSequence):
+            clips[str(name).lower()] = sequence
+    return clips
+
+
+def choose_clips(shared):
+    chosen = {}
+    for clip, names in CLIPS.items():
+        for name in names:
+            if name in shared:
+                chosen[clip] = shared[name]
+                break
+    return chosen
+
+
+def dresses_of(body):
+    """[(name, skeletal meshes, hidden slots)], one for each outfit."""
+    base = [prop(body, 'body'), prop(body, 'head'), prop(body, 'hair_mesh')]
+    base = [mesh for mesh in base if mesh]
+    outfits = prop(body, 'outfits') or {}
+    if not base:
+        return []
+    if not outfits:
+        return [('plain', base, [])]
+    result = []
+    for name in sorted(outfits, key=str):
+        outfit = outfits[name]
+        pieces = [mesh for mesh in (prop(outfit, 'pieces') or []) if mesh]
+        result.append((str(name), base + pieces, [str(slot) for slot in (prop(outfit, 'hidden_body_slots') or [])]))
+    return result
+
+
+def crowd_bank(mesh, clips):
+    """AnimBank and AnimBankData for one skinned mesh: what lets the graphics card animate hundreds of copies. None when clips are missing."""
+    wanted = [(clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
+    if not mesh or not clips.get('walk') or any(sequence is None for sequence, _ in wanted):
+        return None
+    name = re.sub(r'^SK_', '', mesh.get_name())
+    folder = ROOT + '/Crowd'
+    try:
+        bank = create('AB_' + name, folder, unreal.AnimBank)
+        entries = []
+        for sequence, rate in wanted:
+            length = sequence.get_play_length() if hasattr(sequence, 'get_play_length') else unreal.AnimationLibrary.get_sequence_length(sequence)
+            for variant in range(VARIANTS):
+                entry = unreal.AnimBankSequence()
+                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * variant / VARIANTS), play_rate=rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
+                entries.append(entry)
+        bank.set_editor_property('asset', mesh)
+        bank.set_editor_property('sequences', entries)
+        LIB.save_loaded_asset(bank)
+
+        data = create('ABD_' + name, folder, unreal.AnimBankData)
+        items = []
+        for index in range(len(entries)):
+            item = unreal.AnimBankItem()
+            item.set_editor_property('bank_asset', bank)
+            item.set_editor_property('sequence_index', index)
+            items.append(item)
+        data.set_editor_property('anim_bank_items', items)
+        LIB.save_loaded_asset(data)
+        return data
+    except Exception as error:  # noqa: BLE001
+        warn('no crowd animation for %s (%s)' % (mesh.get_name(), error))
+        return None
+
+
+def allow_instancing(mesh):
+    """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
+    for slot in prop(mesh, 'materials') or []:
+        material = prop(slot, 'material_interface')
+        base = material.get_base_material() if material else None
+        if base and base.get_path_name().startswith('/Game/'):
+            for usage in ('MATUSAGE_SKELETAL_MESH', 'MATUSAGE_INSTANCED_SKINNED_MESHES', 'MATUSAGE_NANITE'):
+                if hasattr(unreal.MaterialUsage, usage):
+                    try:
+                        MEL.set_material_usage(base, getattr(unreal.MaterialUsage, usage))
+                    except Exception as error:  # noqa: BLE001
+                        warn('%s: %s (%s)' % (base.get_name(), usage, error))
+    nanite = prop(mesh, 'nanite_settings')
+    if nanite and not prop(nanite, 'enabled', False):
+        set_props(nanite, enabled=True)
+        set_props(mesh, nanite_settings=nanite)
+        LIB.save_loaded_asset(mesh)
+
+
+def build_looks():
+    bodies = {look: load('%s/DA_Body_%s' % (PEOPLE, look)) for look in LOOKS}
+    clips = choose_clips(shared_clips())
+    if not clips.get('walk'):
+        warn('DA_AnimSet has no walk yet: people will stand like chessmen until characters.py has clips')
+    banks = {}
+    looks, missing = [], []
+    for look, (female, city, town, country) in LOOKS.items():
+        body = bodies[look]
+        if not body:
+            missing.append(look)
+            body = next((bodies[other] for other in BORROW.get(look, []) if bodies.get(other)), None) or (load(PEOPLE + '/DA_Body_default') if not female else None)
+        entry = unreal.BCPersonLook()
+        set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=0.0)
+        dresses = []
+        for _, pieces, hidden in dresses_of(body) if body else []:
+            pieces = [mesh for mesh in pieces if not SKIP_PIECE.search(mesh.get_name().lower())]
+            dress = unreal.BCPersonDress()
+            anims = []
+            if city + town + country > 0:
+                for mesh in pieces:
+                    key = mesh.get_path_name()
+                    if key not in banks:
+                        allow_instancing(mesh)
+                        banks[key] = crowd_bank(mesh, clips)
+                    anims.append(banks[key])
+            set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden)
+            dresses.append(dress)
+        set_props(entry, dresses=dresses, clips=clips)
+        looks.append(entry)
+    if missing:
+        warn('no body of their own yet: ' + ', '.join(missing))
+    log('%d looks, %d crowd banks, %d clips' % (len(looks), sum(1 for bank in banks.values() if bank), len(clips)))
+    return looks
+
+
+# ---------------------------------------------------------------- cars
+
+def placed(parts):
+    """Part name -> transform relative to the model. Parents come first."""
+    result = {}
+    for part in parts:
+        here = prop(part, 'transform')
+        parent = result.get(str(prop(part, 'parent')))
+        result[str(prop(part, 'name'))] = here.multiply(parent) if parent else here
+    return result
+
+
+def merged_body(model, asset, parts, where):
+    """Everything but the wheels in one mesh. A street of cars then costs one component each instead of twenty."""
+    path = '%s/Traffic/SM_Traffic_%s' % (ROOT, model)
+    source_time = LIB.get_metadata_tag(asset, 'BCTrafficSource')
+    ready = load(path)
+    signature = '%d parts, %s' % (len(parts), prop(asset, 'notes') or '')
+    if ready and source_time == signature:
+        return ready
+    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    spawned, merged = [], None
+    try:
+        for part in parts:
+            name, mesh = str(prop(part, 'name')), prop(part, 'mesh')
+            if not mesh or name.startswith('wheel_'):
+                continue
+            here = where[name]
+            actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, here.translation, here.rotation.rotator())
+            actor.set_actor_scale3d(here.scale3d)
+            actor.static_mesh_component.set_static_mesh(mesh)
+            spawned.append(actor)
+        if not spawned:
+            return None
+        settings = unreal.MeshMergingSettings()
+        set_props(settings, merge_physics_data=False, pivot_type=unreal.MeshMergePivotType.WORLD_ORIGIN, bake_vertex_data_to_mesh=False, merge_materials=False)
+        options = unreal.MergeStaticMeshActorsOptions()
+        set_props(options, base_package_name=path, destroy_source_actors=False, spawn_merged_actor=False, mesh_merging_settings=settings)
+        meshes.merge_static_mesh_actors(spawned, options)
+        merged = load(path)
+        if merged:
+            nanite = prop(merged, 'nanite_settings')
+            # Glass cannot be Nanite, and then the engine draws those sections in the ordinary way.
+            if nanite:
+                set_props(nanite, enabled=True)
+                set_props(merged, nanite_settings=nanite)
+            LIB.save_loaded_asset(merged)
+            LIB.set_metadata_tag(asset, 'BCTrafficSource', signature)
+            LIB.save_loaded_asset(asset)
+    except Exception as error:  # noqa: BLE001
+        warn('%s: could not merge the body, its parts are used instead (%s)' % (model, error))
+    finally:
+        for actor in spawned:
+            actors.destroy_actor(actor)
+    return merged
+
+
+def build_vehicles():
+    result, missing = [], []
+    for model, (pace, top, city, town, country, paints) in VEHICLES.items():
+        entry = unreal.BCTrafficModel()
+        half = SIZES[model]
+        set_props(entry, id=model, pace=pace, top_speed=float(top), share=unreal.Vector(city, town, country), half_size=unreal.Vector(*half),
+                  paints=[unreal.Color(r=paint >> 16 & 255, g=paint >> 8 & 255, b=paint & 255, a=255) for paint in paints])
+        asset = load('%s/DA_%s' % (CARS, model))
+        parts = list(prop(asset, 'parts') or []) if asset else []
+        if not parts:
+            missing.append(model)
+            result.append(entry)
+            continue
+        where = placed(parts)
+        bounds = prop(asset, 'bounds')
+        if bounds and bounds.max.x > bounds.min.x:
+            set_props(entry, half_size=(bounds.max - bounds.min) * 0.5)
+        wheels = [where[name].translation for name in WHEELS if name in where]
+        wheel = next((prop(part, 'mesh') for part in parts if str(prop(part, 'name')) == WHEELS[0]), None)
+        body = merged_body(model, asset, parts, where)
+        set_props(entry, body=body, parts=asset, wheel=wheel, wheels=wheels)
+        if wheel:
+            set_props(entry, wheel_radius=float(wheel.get_bounds().box_extent.z))
+        for socket in prop(asset, 'sockets') or []:
+            if str(prop(socket, 'name')) == 'seat_0':
+                base = where.get(str(prop(socket, 'part')))
+                here = prop(socket, 'transform')
+                set_props(entry, driver_seat=(here.multiply(base) if base else here).translation)
+        result.append(entry)
+    if missing:
+        warn('not imported yet: ' + ', '.join(missing))
+    log('%d traffic models, %d with art' % (len(result), len(result) - len(missing)))
+    return result
+
+
+# ---------------------------------------------------------------- all
+
+def build():
+    LIB.make_directory(ROOT)
+    nothing = nothing_material()
+    population = data_asset('DA_Population', ROOT, unreal.BCPopulationAsset)
+    population.set_editor_property('looks', build_looks())
+    population.set_editor_property('vehicles', build_vehicles())
+    population.set_editor_property('nothing', nothing)
+    LIB.save_loaded_asset(population)
+
+    trees = unreal.BCAIAssetBuilder.build_state_trees(ROOT)
+    log('State Trees: ' + (', '.join(path.rsplit('/', 1)[-1] for path in trees) or 'none; the same rules run in code'))
+    if len(trees) < 6:
+        warn('%d of 6 State Trees could not be built, see the log above' % (6 - len(trees)))

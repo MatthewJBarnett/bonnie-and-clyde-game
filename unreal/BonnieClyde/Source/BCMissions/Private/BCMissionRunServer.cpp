@@ -30,7 +30,8 @@ namespace
 	constexpr float EmptySeconds = 75.f;
 }
 
-void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor)
+void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor,
+	const FBCMissionCheckpoint* Saved)
 {
 	Owning = InOwner;
 	Def = &InDef;
@@ -50,19 +51,19 @@ void ABCMissionRun::Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& In
 	PhaseSince = GetWorld()->GetTimeSeconds();
 	Music = NAME_None;
 	Raise(TEXT("BC.Event.Mission.Started"), MissionId, 0.f, Starter);
-	ApplySetup();
+	ApplySetup(Saved != nullptr);
+	if (Saved)
+	{
+		Checkpoint = *Saved;
+		Checkpoint.bValid = true;
+		OnRep_Members();
+		Restore();
+		return;
+	}
 	AddSpawns(Def->Spawns, false);
 	SetPhase(EBCRunPhase::Playing);
 	OnRep_Members();
 	GoTo(0);
-}
-
-void ABCMissionRun::Resume(const FBCMissionCheckpoint& Saved)
-{
-	StopTask();
-	Checkpoint = Saved;
-	Checkpoint.bValid = true;
-	Restore();
 }
 
 void ABCMissionRun::Raise(const TCHAR* Tag, FName Name, float Amount, AActor* EventInstigator) const
@@ -87,13 +88,13 @@ void ABCMissionRun::Dirty()
 	ForceNetUpdate();
 }
 
-void ABCMissionRun::ApplySetup()
+void ABCMissionRun::ApplySetup(bool bResuming)
 {
 	const FBCSetupDef& Setup = Def->Setup;
 	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	if (bOwnsWorld && State)
 	{
-		if (Setup.Hour >= 0.f)
+		if (Setup.Hour >= 0.f && !bResuming)
 		{
 			State->SetClock(State->Day + (Setup.Hour < State->Hour - 0.25f ? 1 : 0), Setup.Hour);
 		}
@@ -109,7 +110,7 @@ void ABCMissionRun::ApplySetup()
 		Weather = Setup.Weather;
 		ApplyWeather(true);
 	}
-	if (Setup.Heat >= 0.f)
+	if (Setup.Heat >= 0.f && !bResuming)
 	{
 		for (const APlayerState* Player : Members)
 		{
@@ -123,6 +124,11 @@ void ABCMissionRun::ApplySetup()
 	if (Setup.bSolo)
 	{
 		SetHidePartner(true);
+	}
+	if (bResuming)
+	{
+		// Places, guns and companions come from the checkpoint and the saved game.
+		return;
 	}
 	if (Setup.Teleport.IsSet())
 	{

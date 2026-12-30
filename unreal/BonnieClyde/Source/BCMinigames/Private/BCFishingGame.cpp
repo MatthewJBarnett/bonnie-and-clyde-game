@@ -452,7 +452,7 @@ void ABCFishingGame::CosmeticTick(float DeltaSeconds)
 	{
 		const FBCFishLine& Line = State.Lines[Seat];
 		const APawn* Pawn = GetSeatPawn(Seat);
-		UStaticMeshComponent* Rod = Piece(FName(TEXT("rod"), Seat + 1), TEXT("fishing"), TEXT("rod"), FVector(240.0, 1.2, 1.2), BCInk::Brass * 0.5f);
+		UStaticMeshComponent* Rod = Piece(FName(TEXT("rod"), Seat + 1), TEXT("fishing"), TEXT("rod"), FVector(240.0, 1.2, 1.2), BCInk::Dim(BCInk::Brass, 0.5f));
 		UStaticMeshComponent* Float = Piece(FName(TEXT("float"), Seat + 1), TEXT("fishing"), TEXT("float"), FVector(3.0, 3.0, 9.0), BCInk::Red);
 		UStaticMeshComponent* Thread = Piece(FName(TEXT("line"), Seat + 1), TEXT("fishing"), TEXT("line"), FVector(100.0, 0.25, 0.25), BCInk::Paper);
 		if (!Rod || !Float || !Thread)

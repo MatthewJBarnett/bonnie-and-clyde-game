@@ -10,7 +10,7 @@ def _grain(G, key='gr', scale=1.):
     kx = (np.mod(X / .62 + G.r(8), 1) - .5) * .62; ky = y - (G.r(9) - .5) * .16; kd = np.hypot(kx / 1.5, ky); has = (G.r(10) < .45); bend = np.where(has, .010 * np.exp(-kd / .022), 0) * np.sign(ky + 1e-6)
     rr = np.sqrt((y + bend + .010 * w1) ** 2 + (.028 + .012 * w1) ** 2) / (.0042 * scale); ring = np.mod(rr + .15 * w1, 1); late = sm(.35, .92, ring) * sm(1., .94, ring); fib = samp(fb(key + 'f', .8, .05, None, ax=45), X * q, G.r(4) * N - G.ly * q); knot = sm(.011, .008, kd * (1 + .15 * w1)) * has; kr = .5 + .5 * np.sin(kd * 5200); return late * (1 - knot) + knot * kr * .6, fib, knot
 def _nailmask(G): return (G.part == 3)
-def _rust_runs(G, length=.07, amt=1.): return np.clip(run(blur((G.part == 3).astype('f4'), .0016), length) * 26 * amt, 0, 1)
+def _rust_runs(G, length=.07, amt=1.): k = (G.part == 3) * np.clip(G.r(13) * 2.2 - .9, 0, 1.2); q = run(blur(k.astype('f4'), .0022), length) * 30 * amt; q = warp(q, .0025 * fb('rw', 1.8, .1, .006, ay=3), 0); return np.clip(q * u(1.1 * fb('rv', 1.1, .03, .001, ay=9) + .3) * 1.3, 0, 1)
 RUST = ((0, '2e1a12'), (.35, '4f2c1b'), (.65, '713d20'), (1, '96592c'))
 def _weathered(G, s, m, dark=.5):
     """Silver-grey old wood: soft early wood washed out, dark in the splits."""
@@ -70,13 +70,13 @@ def _bark(name, size, px, ratio, gap, depth, cols, target, net=1., plate=0., ste
         for k in range(2): n = fb(f'n{k}', .4, px * 3.2, px * 1.15, ay=ratio); e = np.minimum(e, np.abs(n) * (.62 if k == 0 else .9))
         e = warp(e, wx, wy)
     if plate:
-        a, b, q = cells('p', px * 1.6, .95, ay=ratio); e2 = warp((b - a) / (px * 1.6), wx, wy) * 1.1; q = warp(q, wx, wy); e = np.minimum(e, e2)
+        a, b, q = cells('p', px * 1.6, .95, ay=ratio); e2 = warp((b - a) / (px * 1.6), wx, wy) * 1.1 + .45 * sm(.1, 1.1, fb('mg', 1.7, px * 6, px * .7, ay=1.5)); q = warp(q, wx, wy); e = np.minimum(e, e2)
         a, b, q3 = cells('pp', px * .8, 1., ay=ratio * .8); f3 = warp((b - a) / (px * .8), wx, wy); q3 = warp(q3, wx, wy); flk = np.floor(q3 * 4) / 4; crk = np.exp(-f3 / .05)
     else: flk = crk = 0
     fb1 = fb('f', 1., px * .5, .0010, ay=7); prof = sm(gap * .55, gap * .55 + soft, e + (.035 if net else .010) * fb1); br = np.exp(-np.abs(fb('br', .6, px * 1.6, px * .5, ax=1.7) + .2 * sw) / .07) * sm(-.2, .7, fb('bm', 1.4, px * 4, px)) * breaks; round_ = prof ** .62
     h = depth * (.80 * round_ + .10 * (q - .5) * prof + .035 * fb1 * fibre * (.35 + prof) - .22 * br * prof + .05 * fb('lm', 1.5, px * 1.5, .004, ay=2) * prof); edge = 0
     if steps: lay = (fb('l', 1.7, px * 1.7, .003, ay=1.7) * .8 + q * 2.4) * 1.5; st = np.floor(lay); fr = lay - st; edge = np.exp(-fr / .07) * prof; h = h + prof * steps * (st * .5 + .45 * sm(0, .10, fr))
-    h = h + prof * (flk * .0060 - crk * .0022) + .00014 * s; t = np.clip(.12 * flk + .26 + .36 * round_ + .09 * fb1 + (q - .5) * .30 + .06 * m - .22 * br, 0, 1); c = ramp(t, *cols); c = tone(c, 1 + .09 * s - .30 * edge - .22 * crk * prof); c = mix(c, furrow, sm(gap * .55 + .20, gap * .55 - .02, e) * .5)
+    h = h + prof * (flk * .0060 - crk * .0022) + .00014 * s; t = np.clip(.12 * flk + .26 + .36 * round_ + .09 * fb1 + (q - .5) * .16 + .10 * m + .10 * sw * (plate > 0) - .22 * br, 0, 1); c = ramp(t, *cols); c = tone(c, 1 + .09 * s - .30 * edge - .22 * crk * prof); c = mix(c, furrow, sm(gap * .55 + .20, gap * .55 - .02, e) * .5)
     if lichen: li = sm(.9, 1.5, .6 * fb('li', 1.2, .08, .002) + .75 * fb('lj', 1.7, size, .12)) * prof; c = mix(c, tone(ramp(u(fb('lc', 1., .02)), (0, '6f7a64'), (1, 'a9ad95')), 1), np.clip(li * lichen * 3, 0, .8))
     save(level(c, target), .93 + .03 * s, h=h, reach=depth * 2, tags=['bark', 'tree'], phys='wood', notes=notes + '; x goes round the trunk')
 def bark_oak(): _bark('bark_oak', 1., .034, 3.6, .22, .017, ((0, '2f2720'), (.3, '574c41'), (.6, '7a6e60'), (1, '9c9080')), .12, breaks=1., fibre=1.3, lichen=.16, notes='Post oak: long blocky ridges')

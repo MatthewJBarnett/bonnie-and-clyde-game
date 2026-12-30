@@ -572,7 +572,7 @@ void UBCInteractorComponent::Scan()
 
 // ---------------------------------------------------------------- server
 
-bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out) const
+bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out, FText& OutRefusal) const
 {
 	const APawn* Person = GetPerson();
 	const UBCInteractionSubsystem* Service = GetService();
@@ -584,8 +584,14 @@ bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Ac
 	TArray<FBCInteractOption> Options;
 	Service->BuildOptions(Target, Person, Options);
 	const FBCInteractOption* Found = Options.FindByPredicate([Action, Payload](const FBCInteractOption& Option) { return Option.Action == Action && Option.Payload == Payload; });
-	if (!Found || !Found->Refusal.IsEmpty() || !Service->CanReach(Target, Person, Found->Range, Slack))
+	if (!Found || !Service->CanReach(Target, Person, Found->Range, Slack))
 	{
+		return false;
+	}
+	if (!Found->Refusal.IsEmpty())
+	{
+		// The server can know a reason that the client did not.
+		OutRefusal = Found->Refusal;
 		return false;
 	}
 	Out = *Found;
@@ -633,9 +639,10 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 	}
 	UBCInteractionSubsystem* Service = GetService();
 	FBCInteractOption Option;
-	if (!Service || !FindValid(Target, Action, Payload, LagSlack, Option))
+	FText Message;
+	if (!Service || !FindValid(Target, Action, Payload, LagSlack, Option, Message))
 	{
-		ClientDone(Serial, false, FText::GetEmpty());
+		ClientDone(Serial, false, Message);
 		return;
 	}
 	if (Option.Hold > 0.f)
@@ -649,7 +656,6 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 		Service->HoldChanged(Target, GetPerson(), Action, true);
 		return;
 	}
-	FText Message;
 	StartClip(Option.Clip, false);
 	const bool bWorked = Service->Run(Target, GetPerson(), Option, Message);
 	ClientDone(Serial, bWorked, Message);
@@ -690,9 +696,10 @@ void UBCInteractorComponent::ServerTick(float DeltaTime)
 	}
 	HoldCheck = 0.1f;
 	FBCInteractOption Now;
-	if (!FindValid(HoldTarget, HoldOption.Action, HoldOption.Payload, LagSlack, Now))
+	FText Refusal;
+	if (!FindValid(HoldTarget, HoldOption.Action, HoldOption.Payload, LagSlack, Now, Refusal))
 	{
-		Finish(false, FText::GetEmpty());
+		Finish(false, Refusal);
 		return;
 	}
 	if (bDone)

@@ -14,10 +14,16 @@ def layout(force=False):
             for b in range(1, kk): s, t = b / kk, a / kk; U[c[a, b]] = .5 * (B[a, 0] * (1 - s) + B[a, -1] * s + B[0, b] * (1 - t) + B[-1, b] * t)
         uv[part == p] = U[F0[part == p]]
     r = T.ring['mouth'][7:]; U = np.zeros((n0, 2)); U[r] = polar(cage, r); uv[part == 3] = U[F0[part == 3]]
+    real = cage; cage = cage.copy()
+    for e_, kx, ky, last in (('eye_l', .84, .38, 9), ('eye_r', .84, .38, 9), ('mouth', .80, .12, 7)): # flat stand-ins for the parts that turn inwards: rings closing in on a slit
+        r = T.ring[e_]; o = cage[r[1]].copy(); c_ = o.mean(0); L_ = [0.]
+        for k_ in range(2, last + 1): L_.append(L_[-1] + np.linalg.norm(real[r[k_]] - real[r[k_ - 1]], axis=1).mean())
+        L_ = np.array(L_) / L_[-1]
+        for k_ in range(2, last + 1): t_ = L_[k_ - 1]; cage[r[k_]] = c_ + (o - c_) * A(1 + (kx - 1) * t_, 1 + (kx - 1) * t_, 1 + (ky - 1) * t_) + A(0, .3 * t_, 0)
     # main island, cut down the back and over the crown
     ro = np.zeros(n0, bool)
     for e_ in ('eye_l', 'eye_r', 'mouth'): ro[T.ring[e_][2:]] = True
-    main = (part == 0) & ~ro[F0].any(1); f = F0[main]; ids = T.ids; hc = HALF; cr = T.crown; k = len(cr) - 1; back = list(ids[ids[:, hc] >= 0][:, hc]); cv = cage[f].mean(1)
+    main = part == 0; f = F0[main]; ids = T.ids; hc = HALF; cr = T.crown; k = len(cr) - 1; back = list(ids[ids[:, hc] >= 0][:, hc]); cv = cage[f].mean(1)
     # crown line at x=0
     mid = [v for v in cr.ravel() if abs(cage[v, 0]) < 1e-3 and cage[v, 1] < 3.0]; seam = set(back) | set(mid); mp = np.arange(n0); extra = {}
     for v in seam: extra[v] = n0 + len(extra)
@@ -34,13 +40,7 @@ def layout(force=False):
     sgn = np.sign(Um[np.argmax(a[:, 0] * (a[:, 2] > -1)), 0]); Um[:, 0] *= sgn
     # give the face more room than the scalp and neck
     x = Um[:, 0]; L0 = 11.; Um[:, 0] = np.sign(x) * np.where(np.abs(x) < L0, np.abs(x), L0 + (np.abs(x) - L0) * .52); y = Um[:, 1]; y0 = Um[ch, 1] - 2; Um[:, 1] = np.where(y < y0, y0 + (y - y0) * .6, y); yt = Um[fr, 1] + 2; y = Um[:, 1]; Um[:, 1] = np.where(y > yt, yt + (y - yt) * .55, y)
-    uv[main] = Um[inv.reshape(f2.shape)]; V2 = np.zeros((n0, 2)); V2[f2[f2 < n0]] = Um[inv.ravel()[f2.ravel() < n0]]
-    for e_, kx, ky, last in (('eye_l', .86, .42, 9), ('eye_r', .86, .42, 9), ('mouth', .80, .10, 7)): # rings close in on a slit
-        r = T.ring[e_]; o = V2[r[1]]; c_ = o.mean(0); L_ = [0.]
-        for k_ in range(2, last + 1): L_.append(L_[-1] + np.linalg.norm(cage[r[k_]] - cage[r[k_ - 1]], axis=1).mean())
-        L_ = np.array(L_) / L_[-1]
-        for k_ in range(2, last + 1): t_ = L_[k_ - 1]; V2[r[k_]] = c_ + (o - c_) * A(1 + (kx - 1) * t_, 1 + (ky - 1) * t_)
-    ri = (part == 0) & ~main; uv[ri] = V2[F0[ri]]
+    uv[main] = Um[inv.reshape(f2.shape)]
     lo, hi_ = Um.min(0), Um.max(0); print('main island', lo, hi_); W = max(hi_[0] - lo[0], hi_[1] - lo[1]); s = 1 / (W * 1.01)
     # pack: main centred; ears and mouth in the free corners at the bottom
     off = A(.5, .995) - A((lo[0] + hi_[0]) / 2, hi_[1]) * s; out = uv.copy(); out[part == 0] = uv[part == 0] * s + off

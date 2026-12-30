@@ -654,7 +654,7 @@ void ABCPokerGame::CosmeticTick(float DeltaSeconds)
 		const FVector Side(-Out.Y, Out.X, 0.0);
 		if (State.bFurniture && !Shared.Seats[Seat].bEmpty)
 		{
-			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("card_chair"), TEXT("chair"), FVector(40.0, 40.0, 44.0), BCInk::Brass * 0.3f))
+			if (UStaticMeshComponent* Chair = Piece(FName(TEXT("chair"), Seat + 1), TEXT("card_chair"), TEXT("chair"), FVector(40.0, 40.0, 44.0), BCInk::Dim(BCInk::Brass, 0.3f)))
 			{
 				Chair->SetRelativeLocationAndRotation(Out * 96.0 + FVector(0.0, 0.0, Chair->GetRelativeScale3D().Equals(FVector::OneVector) ? 0.0 : 22.0), FRotator(0.f, Yaw + 180.f, 0.f));
 			}

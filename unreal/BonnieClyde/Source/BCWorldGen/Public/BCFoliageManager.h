@@ -36,7 +36,7 @@ struct FBCFelledArray : public FFastArraySerializer
 	GENERATED_BODY()
 
 	UPROPERTY() TArray<FBCFelledItem> Items;
-	UPROPERTY(NotReplicated) TObjectPtr<ABCFoliageManager> Owner = nullptr;
+	UPROPERTY(Transient, NotReplicated) TObjectPtr<ABCFoliageManager> Owner = nullptr;
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo& Params)
 	{
@@ -67,6 +67,7 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "BC") TObjectPtr<UBCFoliageSet> Foliage;
 
+	virtual void PreInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -171,7 +172,7 @@ private:
 	UInstancedStaticMeshComponent* NewInstances(UStaticMesh* Mesh);
 	UInstancedStaticMeshComponent* TakeGroundComponent();
 
-	static TSharedPtr<FGroundResult> GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& Data, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& Palette, FIntPoint Key, int32 MeshCount);
+	static TSharedPtr<FGroundResult> GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount);
 
 	UPROPERTY(Replicated) FBCFelledArray Felled;
 

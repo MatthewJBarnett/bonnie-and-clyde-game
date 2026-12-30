@@ -398,6 +398,10 @@ bool UBCMinigameServiceComponent::ReadOptions(const FString& Game, const TShared
 	{
 		InOut.Rounds = 5;
 	}
+	if (InOut.Game == EBCMinigame::Fishing && InOut.Count == 0)
+	{
+		InOut.Count = 1;
+	}
 	return true;
 }
 
@@ -456,6 +460,11 @@ void UBCMinigameServiceComponent::LoadSpots()
 		}
 		Spot.Request.bCredit = false;
 		Spot.Request.Rounds = 0;
+		if (Spot.Request.Game == EBCMinigame::Fishing)
+		{
+			// For its own sake, until they have had enough.
+			Spot.Request.Count = 0;
+		}
 		if (Spot.Request.Label.IsEmpty())
 		{
 			Spot.Request.Label = Location->Name;

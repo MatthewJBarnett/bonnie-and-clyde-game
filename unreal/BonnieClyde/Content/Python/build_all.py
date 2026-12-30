@@ -15,7 +15,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 # Materials first, because imported models need them. The map comes after everything that is placed on it.
-ORDER = ['materials', 'import_art', 'environment', 'characters', 'vehicles', 'combat', 'interaction', 'economy', 'law', 'ai', 'life', 'minigames', 'online', 'audio', 'ui', 'world', 'missions']
+ORDER = ['sandbox', 'materials', 'import_art', 'environment', 'characters', 'vehicles', 'combat', 'interaction', 'economy', 'law', 'ai', 'life', 'minigames', 'online', 'audio', 'ui', 'world', 'missions']
 
 
 def steps():

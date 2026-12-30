@@ -5,6 +5,7 @@
 #include "PlayInEditorDataTypes.h"
 #include "Settings/LevelEditorPlayNetworkEmulationSettings.h"
 #include "Settings/LevelEditorPlaySettings.h"
+#include "UObject/Package.h"
 
 // BC.Play 6 100 2: starts the open map with six players in this editor, one of them the host, over a line with 100 ms round trip and 2% loss.
 // Scripts/play.* does the same with separate programs, which is closer to the truth and needs more memory.

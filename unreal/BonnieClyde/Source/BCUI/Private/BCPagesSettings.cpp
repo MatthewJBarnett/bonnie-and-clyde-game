@@ -1,0 +1,387 @@
+// Settings: a table of values, and the keys.
+
+#include "BCGameUserSettings.h"
+#include "BCInputSubsystem.h"
+#include "BCUISettings.h"
+#include "BCUISubsystem.h"
+#include "Framework/Application/SlateApplication.h"
+#include "SBCPage.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
+
+using namespace BCStyle;
+
+namespace
+{
+	class SBCSettingsPage : public SBCPage
+	{
+	public:
+		virtual void Left() override
+		{
+			// A picture nobody confirmed is not kept.
+			if (Confirm > 0.f)
+			{
+				Revert();
+			}
+		}
+
+		virtual FReply OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+		{
+			if (Capturing != INDEX_NONE)
+			{
+				Capture(InKeyEvent.GetKey());
+				return FReply::Handled();
+			}
+			return SBCPage::OnPreviewKeyDown(MyGeometry, InKeyEvent);
+		}
+
+		virtual FReply OnPreviewMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override
+		{
+			if (Capturing != INDEX_NONE)
+			{
+				Capture(MouseEvent.GetEffectingButton());
+				return FReply::Handled();
+			}
+			return SBCPage::OnPreviewMouseButtonDown(MyGeometry, MouseEvent);
+		}
+
+		virtual FReply OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override
+		{
+			if (Capturing != INDEX_NONE)
+			{
+				Capture(MouseEvent.GetWheelDelta() > 0.f ? EKeys::MouseScrollUp : EKeys::MouseScrollDown);
+				return FReply::Handled();
+			}
+			return SBCPage::OnMouseWheel(MyGeometry, MouseEvent);
+		}
+
+		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+		{
+			// Left and right change the value of the line that is marked.
+			const FKey Key = InKeyEvent.GetKey();
+			const bool bLess = Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left;
+			const bool bMore = Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
+			if ((bLess || bMore) && !Marked.IsNone())
+			{
+				Change(Marked, bMore ? 1 : -1, false);
+				return FReply::Handled();
+			}
+			return SBCPage::OnKeyDown(MyGeometry, InKeyEvent);
+		}
+
+	protected:
+		virtual void Refresh(float DeltaTime) override
+		{
+			if (Capturing != INDEX_NONE)
+			{
+				CaptureTime += DeltaTime;
+				if (CaptureTime > 8.f)
+				{
+					Capturing = INDEX_NONE;
+					RebuildLater();
+				}
+			}
+			if (Confirm > 0.f)
+			{
+				Confirm -= DeltaTime;
+				if (Confirm <= 0.f)
+				{
+					Revert();
+					RebuildLater();
+				}
+			}
+		}
+
+		virtual void Step(int32 Direction) override
+		{
+			const int32 Num = TabNames().Num();
+			Tab = (Tab + Num + Direction % Num) % Num;
+			Marked = NAME_None;
+			Help.Reset();
+			FocusLater(NAME_None);
+			RebuildLater();
+		}
+
+		virtual void Back() override
+		{
+			if (Capturing != INDEX_NONE)
+			{
+				Capturing = INDEX_NONE;
+				RebuildLater();
+				return;
+			}
+			SBCPage::Back();
+		}
+
+		static const TArray<FString>& TabNames()
+		{
+			static const TArray<FString> Names = { TEXT("Picture"), TEXT("Sound"), TEXT("Controls"), TEXT("Keys"), TEXT("Screen"), TEXT("Ease") };
+			return Names;
+		}
+
+		void Revert()
+		{
+			Confirm = 0.f;
+			if (UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
+			{
+				Graphics->RevertVideoMode();
+				Graphics->ApplyResolutionSettings(false);
+			}
+		}
+
+		/** bRound: the last value is followed by the first, for a mouse that can only press. */
+		void Change(FName Key, int32 Direction, bool bRound)
+		{
+			UBCUISettings* Settings = UBCUISettings::Get();
+			const FBCSettingDef* Def = UBCUISettings::FindDef(Key);
+			if (!Def)
+			{
+				return;
+			}
+			const float Max = Settings->GetMax(*Def);
+			const float Old = Settings->GetValue(Key, Def->Default);
+			float New = Old + Def->Step * Direction;
+			if (bRound && New > Max + 0.01f)
+			{
+				New = Def->Min;
+			}
+			New = FMath::Clamp(New, Def->Min, Max);
+			if (FMath::IsNearlyEqual(New, Old))
+			{
+				return;
+			}
+			Settings->SetValue(Key, New);
+			if (Key == TEXT("gfx.window") || Key == TEXT("gfx.size"))
+			{
+				Confirm = 12.f;
+			}
+			UI()->SettingsChanged();
+			UI()->PlaySound(TEXT("ui_hover"));
+			RebuildLater();
+		}
+
+		void Capture(const FKey& Key)
+		{
+			UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController());
+			const TArray<FBCInputBinding> Bindings = Keys ? Keys->GetBindings() : TArray<FBCInputBinding>();
+			const int32 Index = Capturing;
+			Capturing = INDEX_NONE;
+			RebuildLater();
+			if (!Bindings.IsValidIndex(Index) || Key == EKeys::Escape || Key == EKeys::Gamepad_Special_Right)
+			{
+				return;
+			}
+			const FBCInputBinding& Binding = Bindings[Index];
+			if (Key.IsGamepadKey() != Binding.bGamepad)
+			{
+				Notice = Binding.bGamepad ? TEXT("Press a button of the gamepad for this one.") : TEXT("Press a key or a mouse button for this one.");
+				UI()->PlaySound(TEXT("ui_error"));
+				return;
+			}
+			const FName Swapped = Keys->SetKey(Binding.Binding, Binding.bGamepad, Key);
+			Notice = Swapped.IsNone() ? FString() : FString::Printf(TEXT("%s had that key and has the old one now."), *Name(Swapped));
+			UI()->PlaySound(TEXT("ui_click"));
+		}
+
+		/** "Move.Forward" as "Move forward" */
+		static FString Name(FName Binding)
+		{
+			FString Text = FName::NameToDisplayString(Binding.ToString().Replace(TEXT("."), TEXT(" ")), false).ToLower();
+			if (Text.Len() > 0)
+			{
+				Text[0] = FChar::ToUpper(Text[0]);
+			}
+			return Text;
+		}
+
+		TSharedRef<SWidget> BuildValues()
+		{
+			const TSharedRef<SScrollBox> List = Scroll();
+			UBCUISettings* Settings = UBCUISettings::Get();
+			for (const FBCSettingDef& Def : UBCUISettings::Defs())
+			{
+				if (TabNames()[Tab] != Def.Tab)
+				{
+					continue;
+				}
+				const FName Key(Def.Key);
+				const FString About = Def.Help;
+				const float Max = Settings->GetMax(Def);
+				const float Share = Max > Def.Min ? (Settings->GetValue(Key, Def.Default) - Def.Min) / (Max - Def.Min) : 0.f;
+				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Def.Label, EFace::Bold, 16.f) ];
+				if (!Def.Options && Key != TEXT("gfx.size"))
+				{
+					Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)
+					[
+						SNew(SBox).WidthOverride(180.f).HeightOverride(8.f)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, Share))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(Red)) ]
+							+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, 1.f - Share))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(FLinearColor(0.12f, 0.08f, 0.05f, 0.35f))) ]
+						]
+					];
+				}
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SNew(SBox).WidthOverride(190.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
+				];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
+				[
+					Button(Key, Row, [this, Key]() { Change(Key, 1, true); }, true, EBCButton::Line, [this, Key, About]() { Marked = Key; Help = About; })
+				];
+				SetFirst(Key);
+			}
+			return List;
+		}
+
+		TSharedRef<SWidget> BuildKeys()
+		{
+			const TSharedRef<SScrollBox> List = Scroll();
+			const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController());
+			const TArray<FBCInputBinding> Bindings = Keys ? Keys->GetBindings() : TArray<FBCInputBinding>();
+			FName Section;
+			for (int32 Index = 0; Index < Bindings.Num(); ++Index)
+			{
+				const FBCInputBinding& Binding = Bindings[Index];
+				if (Binding.bGamepad != bPadKeys)
+				{
+					continue;
+				}
+				if (Binding.Context != Section)
+				{
+					Section = Binding.Context;
+					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("At the wheel") : Section == BCInput::ContextMenu ? TEXT("Pages and games") : TEXT("Always");
+					List->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
+				}
+				const FName Key(*FString::Printf(TEXT("key%d"), Index));
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
+				[
+					Button(Key,
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Name(Binding.Binding), EFace::Text, 15.f, Binding.bCanChange ? Ink : Faded) ]
+						+ SHorizontalBox::Slot().AutoWidth()[ Words(Capturing == Index ? FString(TEXT("Press the new key...")) : UBCUISubsystem::GetKeyLabel(Binding.Key), EFace::Bold, 15.f, Capturing == Index ? Red : Ink) ],
+						[this, Index]()
+						{
+							Capturing = Index;
+							CaptureTime = 0.f;
+							Notice.Reset();
+							RebuildLater();
+						}, Binding.bCanChange, EBCButton::Line, [this]() { Marked = NAME_None; Help = TEXT("Press it, then press the new key. Esc keeps the old one."); })
+				];
+				if (Binding.bCanChange)
+				{
+					SetFirst(Key);
+				}
+			}
+			return List;
+		}
+
+		virtual TSharedRef<SWidget> Build() override
+		{
+			const bool bKeys = TabNames()[Tab] == TEXT("Keys");
+			const bool bPicture = Tab == 0;
+			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[ SNew(SBox).MinDesiredHeight(150.f)[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? Help : FString(); }, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ] ];
+			if (Confirm > 0.f)
+			{
+				Side->AddSlot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? FString::Printf(TEXT("Can you see this? The old picture comes back in %d."), FMath::CeilToInt32(Confirm)) : FString(); }, EFace::Bold, 15.f, Red, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight().Padding(0.f, 8.f)
+				[
+					TextButton(TEXT("keep"), TEXT("Keep this picture"), [this]()
+					{
+						Confirm = 0.f;
+						if (UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
+						{
+							Graphics->ConfirmVideoMode();
+							Graphics->SaveSettings();
+						}
+						RebuildLater();
+					})
+				];
+			}
+			if (bPicture)
+			{
+				if (const UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
+				{
+					// What the computer can do decides these; they cannot be chosen.
+					const FString Facts = FString::Printf(TEXT("Rays traced by the card: %s.\nMany lamps at once: %s.\nSingle hairs: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
+						Graphics->UsesMegaLights() ? TEXT("yes") : TEXT("no"), Graphics->UsesStrandHair() ? TEXT("yes") : TEXT("no"));
+					Side->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(Facts, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				}
+				// For setting the brightness: a star just above black
+				Side->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f)
+				[
+					SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor::Black).Padding(FMargin(48.f, 22.f))[ Picture(TEXT("i_star"), 56.f, 56.f, FLinearColor(0.004f, 0.004f, 0.004f)) ]
+				];
+			}
+			if (bKeys)
+			{
+				Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Words(Notice, EFace::Bold, 14.f, Red, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ TextButton(TEXT("device"), bPadKeys ? TEXT("Show keyboard and mouse") : TEXT("Show the gamepad"), [this]() { bPadKeys = !bPadKeys; Capturing = INDEX_NONE; RebuildLater(); }) ];
+			}
+			Side->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
+			Side->AddSlot().AutoHeight()
+			[
+				TextButton(TEXT("reset"), bReset ? TEXT("Really? Press again") : TEXT("As it was in the beginning"), [this, bKeys]()
+				{
+					if (!bReset)
+					{
+						bReset = true;
+					}
+					else
+					{
+						bReset = false;
+						if (bKeys)
+						{
+							if (UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController()))
+							{
+								Keys->ResetKeys();
+							}
+						}
+						else
+						{
+							UBCUISettings::Get()->ResetTab(TabNames()[Tab]);
+						}
+						UI()->SettingsChanged();
+					}
+					RebuildLater();
+				}, true, EBCButton::Line, 14.f)
+			];
+
+			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), FString(),
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TabNames(), Tab, [this](int32 Index) { Step(Index - Tab); }) ]
+				+ SVerticalBox::Slot().FillHeight(1.f)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(0.68f).Padding(0.f, 0.f, 24.f, 0.f)[ bKeys ? BuildKeys() : BuildValues() ]
+					+ SHorizontalBox::Slot().FillWidth(0.32f)[ Side ]
+				],
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Other pages")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
+		}
+
+	private:
+		int32 Tab = 0;
+		FName Marked;
+		FString Help;
+		FString Notice;
+		float Confirm = 0.f;
+		int32 Capturing = INDEX_NONE;
+		float CaptureTime = 0.f;
+		bool bPadKeys = false;
+		bool bReset = false;
+	};
+}
+
+TSharedPtr<SBCPage> BCPages::MakeSettings(EBCUIPage Page, UBCUISubsystem& Owner)
+{
+	return Page == EBCUIPage::Settings ? TSharedPtr<SBCPage>(SNew(SBCSettingsPage, Owner, Page)) : nullptr;
+}

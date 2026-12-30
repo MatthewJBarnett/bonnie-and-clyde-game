@@ -1,6 +1,7 @@
 #include "BCLaneGraph.h"
 
 #include "Algo/Reverse.h"
+#include "BCAISettings.h"
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
 #include "Dom/JsonObject.h"
@@ -1029,7 +1030,7 @@ void UBCLaneGraphSubsystem::BuildParking()
 		{
 			continue;
 		}
-		const float Spacing = 2600.f * (Towns[Lane.Town].bCity ? 1.f : 2.f);
+		const float Spacing = FMath::Max(UBCAISettings::Get().ParkedSpacing, 6.f) * 100.f * (Towns[Lane.Town].bCity ? 1.f : 2.f);
 		int32 Number = 0;
 		for (float Distance = 1200.f; Distance < Lane.Path.Length - 1200.f; Distance += Spacing)
 		{

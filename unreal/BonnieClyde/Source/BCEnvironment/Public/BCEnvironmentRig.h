@@ -66,6 +66,7 @@ private:
 		double Dust = 0.0;
 		FVector Camera = FVector::ZeroVector;
 		double Seconds = 0.0;
+		int32 DayOfYear = 120;
 		float DeltaSeconds = 0.f;
 		bool bCut = true;
 	};
@@ -117,6 +118,7 @@ private:
 
 	/** From Content/Python/bc/environment.py, found by path: null until it has run, and everything copes with that. */
 	UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Shared;
+	UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Surfaces;
 	UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> ShelterMap;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> StarMaterial;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> DropMaterial;

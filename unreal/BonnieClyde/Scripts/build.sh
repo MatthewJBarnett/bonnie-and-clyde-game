@@ -50,8 +50,12 @@ check_files() {
 
 compile() {
 	say "Compiling the editor. The first time takes 10 to 40 minutes"
-	"$BUILD" BonnieClydeEditor "$PLATFORM" Development -Project="$PROJECT" -WaitMutex | tee Saved/Logs/bc_build.log
-	[ "${PIPESTATUS[0]}" -eq 0 ] || fail "Compiling failed. The whole text is in Saved/Logs/bc_build.log"
+	if [ "$PLATFORM" = Mac ]; then
+		# Knows the faults of Xcode with this engine version.
+		UE_ROOT="$UE" Scripts/build_mac.sh editor 2>&1 | tee Saved/Logs/bc_build.log || fail "Compiling failed. The whole text is in Saved/Logs/bc_build.log"
+	else
+		"$BUILD" BonnieClydeEditor "$PLATFORM" Development -Project="$PROJECT" -WaitMutex 2>&1 | tee Saved/Logs/bc_build.log || fail "Compiling failed. The whole text is in Saved/Logs/bc_build.log"
+	fi
 }
 
 assets() {

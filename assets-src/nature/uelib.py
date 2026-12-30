@@ -143,7 +143,7 @@ def kite(W, cell, t=.42, fold=.2, curl=.12, ncell=4):
     P = np.array([(0, 0, 0), (t, -W / 2, W * fold), (t, 0, 0), (t, W / 2, W * fold), (1, 0, -curl)]); Q = np.array([(0, 0), (t, -1), (t, 0), (t, 1), (1, 0.)]); F = np.array([(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)]); N = normals(P, F)
     U = np.c_[(cell + .5 + Q[:, 1] * .46) / ncell, .5 + (.02 + .96 * Q[:, 0]) * .5]; return M(P, N, U, np.c_[Q[:, 0] * .2, 0 * Q[:, 0], np.ones(5), Q[:, 0]], F, np.ones(4, int))
 
-def paint_leaf(name, cols, under, shape, rng, size=2048, vein=9, vang=.9, vcol='a9b070', vstr=.5, gloss=.45, spots=.4, edge=.5, trans=.6, tert=1., brown='6b4a24', parallel=False, yellow=0., wavy=.03, purple=None):
+def paint_leaf(name, cols, under, shape, rng, size=2048, vein=9, vang=.9, vcol='a9b070', vstr=.5, gloss=.45, spots=.4, edge=.5, trans=.6, tert=1., brown='6b4a24', parallel=False, yellow=0., wavy=.03, purple=None, own=.2):
     """Paints the 4 x 2 leaf atlas from vein geometry. cols: four sRGB hex strings, one per leaf."""
     h = size // 2; w = size // 4; Cc = np.zeros((size, size, 3)); H = np.zeros((size, size)); R = np.zeros((size, size)); T = np.zeros((size, size))
     y, x = np.mgrid[0:h, 0:w]; t = np.clip((1 - (y + .5) / h - .02) / .96, 0, 1); q0 = ((x + .5) / w - .5) / .46; hw = np.maximum(shape(t.ravel()).reshape(t.shape), .02); e = np.abs(q0) / hw
@@ -157,7 +157,7 @@ def paint_leaf(name, cols, under, shape, rng, size=2048, vein=9, vang=.9, vcol='
         vc = hx(vcol); c = mix(c, vc, np.clip(vv * vstr * .55 + mr * vstr * 1.1 + net * .10, 0, 1))
         sp = sm(.76, .82, fbm(h, w, 22, 11, rng, 3) + .1 * rng.random()) * spots; c = mix(c, hx(brown), sp * .85); ed = sm(.80, 1.06, e + (n2 - .5) * .5 + (n1 - .5) * .5) * edge * rng.uniform(.4, 1); c = mix(c, hx(brown), ed); 
         if purple: c = mix(c, hx(purple), sm(.4, .9, n1 + e * .3) * .5)
-        uh = hx(under); ratio = base / max(base.mean(), .01); cu = (uh * .8 + uh.mean() * ratio * .2) * (1 + (n1 - .5)[..., None] * .3); cu = mix(cu, vc * 1.05, np.clip(vv * .4 + mr * .8 + net * .15, 0, 1)); cu = mix(cu, hx(brown), np.clip(ed * .8 + sp * .7, 0, 1))
+        uh = hx(under); ratio = base / max(base.mean(), .01); cu = (uh * (1 - own) + (uh.mean() * ratio if own < .5 else base * 1.08) * own) * (1 + (n1 - .5)[..., None] * .3); cu = mix(cu, vc * 1.05, np.clip(vv * .4 + mr * .8 + net * .15, 0, 1)); cu = mix(cu, hx(brown), np.clip(ed * .8 + sp * .7, 0, 1))
         hh = -(vv * 1.6 + mr * 3 + net * .5) + blur(n2, 2) * 2; rr = gloss + (n2 - .5) * .25 + sp * .3 + ed * .25; tt = trans * (1 - .55 * vv - .8 * mr - .25 * net * .5) * (1 - .7 * sp) * (.8 + .4 * n1)
         X = slice(k * w, (k + 1) * w); Cc[:h, X] = c; Cc[h:, X] = cu; H[:h, X] = hh; H[h:, X] = -hh * 1.2; R[:h, X] = rr; R[h:, X] = np.clip(rr + .25, 0, .95); T[:h, X] = T[h:, X] = tt
     texset(name, Cc, H, .55, np.clip(R, .2, .97), np.ones_like(H), T)

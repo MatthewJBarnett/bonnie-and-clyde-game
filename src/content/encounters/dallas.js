@@ -78,7 +78,7 @@ enc('silver_pram','Mrs. Whitlock Has No Baby',W('town',TX,{near:['dallas_mansion
 enc('ice_wagon','The Ice Is Getting Away',W('town',TX,{hours:[8,17],weather:['heat'],months:[5,6,7,8,9]}),
  [ped('iceman','worker','Ice man'),car('wagon','wagon',n('iceman',20,0,{snap:'road'}),{driver:'nobody'}),ped('nobody','worker','The ice man\'s nephew, holding on',n('iceman',21,0))],[
  talk(st('chase',{key:'wagon',distance:9,path:['dallas_cafe','dallas_bank','dallas_hotel','dallas_market'],objective:'An ice wagon has bolted with a man on it. Catch it'}),'iceman: Whoa, Dolores! DOLORES!'),
- st('rescue',{key:'nobody',at:n('iceman',4,4),objective:'Lift the nephew down and bring him back'}),
+ st('rescue',{key:'nobody',at:n('wagon',6,5),objective:'Lift the nephew down',spawn:[ped('iceman','worker','Ice man',n('wagon',7,4))]}),
  say('iceman: She\'s sixteen, she hasn\'t run since the Armistice! It was a paper bag!','iceman: Four hundred pounds of ice, and it\'s ninety-nine in the shade, and it\'s all over the street.'),
  ...fork('People have come out on the steps. Nobody is quite asking.',
   ['share','Shout that it is free',{sympathy:3},[act('wagon','Hand out ice','Break it up and pass it down',5),say('iceman: Well, it\'s no use to me as water. Go on! Ladies first! Put it down his neck, ma\'am, I would!')]],

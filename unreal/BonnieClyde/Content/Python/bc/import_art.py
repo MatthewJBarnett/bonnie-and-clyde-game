@@ -32,8 +32,8 @@ LARGEST = {'vehicles': 4096, 'weapons': 4096, 'buildings': 4096, 'props': 2048, 
 # Without UCX_ pieces: a house keeps its triangles, a chair gets a box.
 COLLISION = {'buildings': 'MESH', 'rail': 'MESH', 'nature': 'NONE'}
 
-PHYS_WORDS = [('Foliage', 'leaf leaves foliage grass needle fern flower petal moss wheat corn'), ('Wood', 'bark pw_ young_'), ('Glass', 'glass pane bottle mirror porcelain window'), ('Rubber', 'rubber tyre tire hose'), ('Leather', 'leather hide saddle'), ('Cloth', 'cloth canvas fabric curtain felt velvet rope sack burlap denim wool cotton linen shade carpet rug'),
-              ('Paper', 'paper print poster card book wallpaper cork'), ('Hay', 'hay straw'), ('Metal', 'pm_ silver metal steel iron brass copper bronze gilt tin galv chrome nickel paint carsteel under rusttin enam'),
+PHYS_WORDS = [('Foliage', 'leaf leaves foliage grass needle fern flower petal moss wheat corn'), ('Wood', 'bark pw young door'), ('Glass', 'glass pane bulb bottle mirror porcelain window'), ('Rubber', 'rubber tyre tire hose'), ('Leather', 'leather hide saddle'), ('Cloth', 'cloth canvas fabric curtain felt velvet rope sack burlap denim wool cotton linen shade carpet rug'),
+              ('Paper', 'paper print poster card book wallpaper cork'), ('Hay', 'hay straw'), ('Metal', 'pm silver metal steel iron brass copper bronze gilt tin galv chrome nickel paint carsteel under rusttin enam'),
               ('Brick', 'brick terracotta claytile'), ('Asphalt', 'asphalt tar shingle'), ('Plaster', 'plaster stucco'), ('Stone', 'stone rock marble concrete mortar limestone granite tile lino hextile'), ('Gravel', 'gravel ballast'), ('Sand', 'sand'), ('Mud', 'mud'),
               ('Wood', 'wood oak pine cherry mahogany maple walnut ebony bark board plank cedar siding trim barrel crate log timber'), ('Dirt', 'dirt soil earth clay')]
 
@@ -51,10 +51,12 @@ def safe(name):
 
 
 def physical_name(*words):
-    text = ' '.join(str(w).lower() for w in words if w)
-    for name, keys in PHYS_WORDS:
-        if any(k in text for k in keys.split()):
-            return name
+    """The first text that says something wins. Matches whole words, and longer keys also at the end of compounds: carwood, limestone."""
+    for w in words:
+        parts = [p for p in re.split(r'[^a-z0-9]+', str(w or '').lower()) if p]
+        for name, keys in PHYS_WORDS:
+            if any(p == k or (len(k) > 3 and (p.endswith(k) or p.startswith(k))) for k in keys.split() for p in parts):
+                return name
     return None
 
 
@@ -294,7 +296,7 @@ def material(area, glb, gltf, row):
     if master == 'CarPaint':
         car_values(area, row, folder, scalars, vectors, textures, largest)
     if master.startswith('Foliage'):
-        leaf_values(area, name, row, folder, textures, switches)
+        leaf_values(area, name, row, folder, textures, switches, scalars)
     if master.startswith('Surface'):
         switches['VertexTint'] = painted and PAINT.get(area.name) == 'tint' or bool(slot and slot.get('vertex_color') == 'tint')
         # Furniture and weapons are small: the shared weather should whisper.
@@ -351,7 +353,8 @@ def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr):
         textures['ORM'] = mat.core('UnitORM')
         scalars['RoughnessScale'] = rough if isinstance(rough, (int, float)) else pbr.get('roughnessFactor', .8)
         scalars['MetalScale'] = metal if isinstance(metal, (int, float)) else pbr.get('metallicFactor', 0.)
-    plain = get('color', get('color_linear'))
+    # Without a picture, the mean colour is the colour. With one, it is only information.
+    plain = get('color', get('color_linear')) or (None if 'BaseColor' in textures else get('avg_color_linear'))
     whole = tint or get('tint_all')
     part = get('tint')
     if 'BaseColor' not in textures and plain is None and not whole and not part:
@@ -370,22 +373,24 @@ def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr):
         if get('chip') is not None:
             vectors['Chip'] = linear(get('chip'))
         palette = get('palette') or []
-        scalars['PaletteCount'] = min(len(palette), 8)
-        for i, c in enumerate(palette[:8]):
+        scalars['PaletteCount'] = min(len(palette), 12)
+        for i, c in enumerate(palette[:12]):
             vectors[f'Palette{i}'] = linear(c)
-        for key, parameter in (('var', 'Vary'), ('vary', 'Vary'), ('grime', 'KitGrime'), ('wear', 'Wear')):
+        for key, parameter in (('var', 'Vary'), ('id_variation', 'Vary'), ('vary', 'Vary'), ('grime', 'KitGrime'), ('wear', 'Wear')):
             if isinstance(get(key), (int, float)):
                 scalars[parameter] = get(key)
     elif not master.startswith(('Foliage', 'Bark')):
         c = whole if whole is not None else part
         if c is not None:
             vectors['Tint'] = linear(c)
-    night = get('night', get('emission'))
+    night = get('night', get('night_emission', get('emission')))
     if isinstance(night, (int, float)) and night > 0 and master in ('Kit', 'Surface', 'SurfaceMasked'):
         # The kit's numbers are relative: blinds with a lamp behind them 4, neon 18. Fifty nits a step puts neon at 900.
         switches['Glows'] = True
         scalars.update(FollowNight=1., Nits=night * 50.)
-        vectors['EmissiveColor'] = linear(get('emit', 'ffb765'))
+        glow = get('emit', get('emission_color', 'ffb765'))
+        # "base color": light through the cloth of a blind. The master multiplies by the surface's own colour.
+        vectors['EmissiveColor'] = linear(glow) if not isinstance(glow, str) or re.fullmatch(r'[0-9a-fA-F]{6}', glow) else (1., .78, .5)
 
 
 def gltf_values(area, glb, gltf, pbr, master, scalars, vectors, switches, textures, folder, largest):
@@ -444,7 +449,12 @@ def car_values(area, row, folder, scalars, vectors, textures, largest):
         vectors['TextureMean'] = (max(c.r, .01), max(c.g, .01), max(c.b, .01))
 
 
-def leaf_values(area, name, row, folder, textures, switches):
+EVERGREEN = 'pine live_oak needle palmetto yucca cactus sage cedar moss ivy fern'.split()
+
+
+def leaf_values(area, name, row, folder, textures, switches, scalars):
+    if any(k in name for k in EVERGREEN):
+        scalars['Deciduous'] = 0.
     through = (row or {}).get('translucency', {}).get(name)
     if through:
         f = os.path.join(area.root, through)
@@ -667,7 +677,8 @@ def build(only=None):
         rows, seen = [], set()
         for row in area.catalog:
             f = row.get('file') or f"{area.name}/{row.get('name')}.glb"
-            file = os.path.join(mat.SOURCE, f)
+            # Most catalogs write "props/crate.glb", some only "crate.glb".
+            file = next((p for p in (os.path.join(mat.SOURCE, f), os.path.join(area.dir, f)) if os.path.exists(p)), os.path.join(mat.SOURCE, f))
             seen.add(os.path.normcase(file))
             if os.path.exists(file):
                 rows.append((row, file))

@@ -15,7 +15,7 @@ define('fabric_y', tex.cloth, color=(.78, .56, .16), seed=319, S=1.2, weave=160,
 define('fabric_b', tex.cloth, color=(.13, .20, .30), seed=321, S=1.2, weave=160, rough=.55)
 define('rubber', tex.steel, color=(.10, .10, .10), rust=0, dust=.7, rough=.85, seed=323)
 define('leather', tex.steel, color=(.30, .18, .10), rust=0, dust=.3, rough=.6, seed=141)
-define('brick', tex.concrete, tone=(.45, .25, .18), lines=0.0001, seed=325)
+define('brick', tex.brick)
 T = lambda b, p, q, w, h=None, m='oldwood', **k: b.mat(m).beam(p, q, w, h, **k)
 def corr_wall(b, o, u, L, H, t=.02, holes=(), pitch=.076, amp=.009, mat_='corr_flat', inner=True):
     """Real corrugated sheet, ridges vertical, skipping holes (u0,z0,u1,z1); outer face looks along u x Z."""

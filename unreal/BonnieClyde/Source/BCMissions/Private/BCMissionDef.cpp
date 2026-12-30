@@ -1,7 +1,6 @@
 #include "BCMissionDef.h"
 
 #include "BCCoordinates.h"
-#include "BCDataSubsystem.h"
 #include "BCLog.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -938,7 +937,7 @@ const FBCSpawnDef* FBCMissionDef::FindSpawn(FName Key) const
 	return Result;
 }
 
-void FBCMissionDef::Check(const UBCDataSubsystem* Data, TArray<FString>& OutProblems) const
+void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast, TArray<FString>& OutProblems) const
 {
 	auto Problem = [&](int32 Index, const FString& Text)
 	{
@@ -947,11 +946,11 @@ void FBCMissionDef::Check(const UBCDataSubsystem* Data, TArray<FString>& OutProb
 
 	auto IsKey = [&](FName Key)
 	{
-		return Key.IsNone() || Key == TEXT("player") || Key == TEXT("partner") || Setup.Companions.Contains(Key) || FindSpawn(Key) || (Data && Data->GetCastIds().Contains(Key));
+		return Key.IsNone() || Key == TEXT("player") || Key == TEXT("partner") || Setup.Companions.Contains(Key) || FindSpawn(Key) != nullptr || Cast.Contains(Key);
 	};
 	auto CheckPlace = [&](int32 Index, const FBCPlaceDef& Place)
 	{
-		if (Place.Kind == FBCPlaceDef::EKind::Location && Data && !Data->FindLocation(Place.Id))
+		if (Place.Kind == FBCPlaceDef::EKind::Location && !Locations.Contains(Place.Id))
 		{
 			Problem(Index, TEXT("unknown location ") + Place.Id.ToString());
 		}
@@ -1119,7 +1118,7 @@ void FBCMissionDef::Check(const UBCDataSubsystem* Data, TArray<FString>& OutProb
 	}
 }
 
-void FBCMissionLibrary::Load(UBCDataSubsystem& Data)
+void FBCMissionLibrary::Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)> Entries)
 {
 	Missions.Reset();
 	Encounters.Reset();
@@ -1130,7 +1129,7 @@ void FBCMissionLibrary::Load(UBCDataSubsystem& Data)
 	auto LoadBucket = [&](FName Bucket, bool bEncounter, TArray<TSharedPtr<FBCMissionDef>>& Out)
 	{
 		int32 Order = 0;
-		for (const TSharedPtr<FJsonValue>& Value : Data.GetBucket(Bucket))
+		for (const TSharedPtr<FJsonValue>& Value : Entries(Bucket))
 		{
 			const TSharedPtr<FJsonObject> Object = AsObject(Value);
 			const TSharedPtr<FBCMissionDef> Def = Object.IsValid() ? ReadMission(Object, bEncounter, Order++, Problems) : nullptr;
@@ -1149,7 +1148,7 @@ void FBCMissionLibrary::Load(UBCDataSubsystem& Data)
 	LoadBucket(TEXT("missions"), false, Missions);
 	LoadBucket(TEXT("encounters"), true, Encounters);
 
-	for (const TSharedPtr<FJsonValue>& Value : Data.GetBucket(TEXT("collectibles")))
+	for (const TSharedPtr<FJsonValue>& Value : Entries(TEXT("collectibles")))
 	{
 		const TSharedPtr<FJsonObject> Object = AsObject(Value);
 		if (!Object.IsValid())

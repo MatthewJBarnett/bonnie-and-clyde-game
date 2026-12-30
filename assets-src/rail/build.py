@@ -1,7 +1,7 @@
 """tools/blender.sh assets-src/rail/build.py <name>... [--noshot] [--noexport]"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from rk import *
-import freight, loco, passenger as pas, freight as fr, line, structures as st
+import freight, loco, passenger as pas, freight as fr, line, structures as st, big
 SV = lambda r, z=2.: [((-r * .8, -r * 1.05, z + r * .16), (0, 0, z), 50)]
 ITEMS = {
  'boxcar': (freight.boxcar, dict(views=[((-9, -13, 4.2), (0, -.3, 2.1), 40), ((5.5, -5.5, 5.8), (.6, -2.5, 2.3), 35), ((-4.6, -8.2, 1.4), (-.5, -4.3, 1.3), 35)], tags=['rolling_stock', 'freight'], notes='Origin at top of rail. Sliding doors door_l/door_r: move +1.95 m along Blender +Y (game -Z). Trucks swivel about their origin.')),
@@ -30,6 +30,16 @@ ITEMS = {
  'oil_derrick': (st.derrick, dict(views=[((-14, -17, 3), (0, 1.5, 9.6), 32), ((-7, -4.5, 3.4), (0, 1.8, 2.1), 30)], target=220000, area='props', tags=['oil', 'structure', 'landmark', 'moving'], notes='walking_beam rocks +-12 deg about X; band_wheel and bull_wheel turn about X; pitman follows the crank; crown_sheave about X; gusher socket.')),
  'pump_jack': (st.pumpjack, dict(views=SV(6.4, 1.6), target=90000, area='props', tags=['oil', 'moving'], notes='walking_beam +-14 deg about X, crank turns about X, polished_rod moves in Z.')),
  'headframe': (st.headframe, dict(views=[((-15, -17, 3), (-.6, 2.0, 7.6), 32), ((-7, -8, 4.5), (-1.5, 0, 3.4), 32)], target=240000, area='props', tags=['mine', 'structure', 'landmark', 'moving'], notes='sheave_0/1 about X, cage slides in Z, winding ropes run to (0,26,2).')),
+ 'truss_bridge': (big.truss_bridge, dict(views=[((-17, -27, 5.5), (0, -2, 2.6), 35), ((-1.2, -24, 1.7), (0, 0, 2.6), 28)], ground=-9., target=300000, mud=.4, area='props', tags=['bridge', 'road', 'landmark', 'structure'], notes='38.4 m Pratt through truss, deck top z=0, road width 5.4 m. Repeat along Y with bridge_pier between spans.')),
+ 'bridge_pier': (big.bridge_pier, dict(views=SV(17, -4), ground=-9., target=40000, area='props', tags=['bridge', 'structure'], notes='Top at -0.47... cap carries truss bearings; 9 m tall.')),
+ 'trestle': (big.trestle, dict(views=[((-11, -13, -3), (0, 0, -4.2), 38)], ground=-9.36, target=160000, mud=1., tags=['bridge', 'track', 'modular'], notes='10 m rail trestle module, 9 m high, z=0 top of rail.')),
+ 'biplane': (big.biplane, dict(views=[((-6.5, -8.5, 3.2), (0, .8, 1.5), 40), ((-2.2, -4.6, 2.0), (0, -1.4, 1.6), 38), ((3.6, 5.6, 3.4), (0, .8, 1.6), 38)], target=300000, mud=.5, area='props', tags=['aircraft', 'vehicle', 'landmark'], notes='propeller spins about Y; aileron_l/r, elevator hinge about X; rudder about Z; wheels about X; seat_0 pilot (rear).')),
+ 'hangar': (big.hangar, dict(views=[((-15, -23, 3.2), (0, -1, 3.2), 32), ((0, -7.2, 1.9), (0, 8, 3.2), 20)], target=250000, area='props', tags=['airfield', 'building', 'landmark', 'interior'], notes='door_0..3 slide along X.')),
+ 'grain_elevator': (big.elevator, dict(views=[((-20, -25, 3), (-1.5, 0, 10.4), 30), ((-13, -12, 3), (-4, -2, 3.6), 32)], target=320000, area='props', tags=['farm', 'building', 'landmark', 'railway'], notes='Climb ladder on the right to anchor_catwalk; trucks drive through the shed along Y; spout loads rail cars.')),
+ 'prison_tower': (big.prison_tower, dict(views=[((-10, -14, 2.2), (0, 0, 6.2), 34), ((-6.5, -7.5, 9.6), (0, -.3, 9.7), 35)], target=160000, area='props', tags=['prison', 'building', 'landmark'], notes='searchlight pans about Z and tilts about X; anchor_guard on the walkway.')),
+ 'prison_gate': (big.prison_gate, dict(views=[((-7, -12, 2.2), (0, 0, 2.9), 32), ((-3.8, -4., 1.8), (-1.5, 0, 1.9), 35)], target=140000, area='props', tags=['prison', 'gate', 'landmark'], notes='gate_l, gate_r hinge about Z.')),
+ 'prison_fence': (big.prison_fence, dict(views=SV(5.5, 1.6), target=20000, mud=.5, area='props', tags=['prison', 'fence', 'modular'], notes='5 m wire mesh section, posts at the start; chain along +X using socket next.')),
 }
-if __name__ == '__main__':
+def main():
     for n in [a for a in sys.argv[1:] if not a.startswith('--')] or ITEMS: fn, kw = ITEMS[n]; make(n, fn, **kw)
+if __name__ == '__main__': main()

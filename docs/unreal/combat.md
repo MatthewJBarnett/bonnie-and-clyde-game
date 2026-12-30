@@ -23,7 +23,7 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 
 **Cover.** From `IBCCombatPawnInterface::GetCoverInfo`, or found by tracing. The shot starts above or beside the cover. Blind fire widens the cone (x2.4 + 2 degrees). An explosion through a wall does 22%.
 
-**Moving pieces.** The importer splits a weapon into `SM_<id>` (the body) and one mesh for each node; `DA_<id>` holds their places. `combat.py` puts both into `DA_CombatVisuals`. `BCWeaponParts` moves the nodes `slide bolt pump cylinder hammer trigger magazine barrels` from the time of the last shot and of the reload; other nodes stay where they are. The sockets `muzzle`, `eject` and `hand_l` are used when present, and the left hand follows the pump. Only the owner and the server see a pistol locked open on an empty magazine. Not included: the thumbed hammers of the sawed-off gun, the revolver's cylinder swinging out, a visible stick magazine or cut-down BAR.
+**Moving pieces.** The importer splits a weapon into `SM_<id>` (the body) and one mesh for each node; `DA_<id>` holds their places. `combat.py` puts both into `DA_CombatVisuals`. `BCWeaponParts` moves the nodes `slide barrel bolt charging_handle pump lever cylinder hammer trigger magazine barrels` from the time of the last shot and of the reload; other nodes stay where they are. The sockets `muzzle`, `eject` and `hand_l` are used when present, and the left hand follows the pump. Only the owner and the server see a pistol locked open on an empty magazine. Not included: the thumbed hammers of the sawed-off gun, the revolver's cylinder swinging out, a visible stick magazine or cut-down BAR.
 
 ## Interface (`Interfaces/BCCombatInterface.h`)
 - `IBCCombatantInterface::Get(Actor)`: input on the controlling machine, state everywhere, changes on the server. Null for the first moments of a life.
@@ -83,7 +83,7 @@ Still open:
 - `ItemIndex` really being the instance number for instanced meshes.
 - `combat.py`: HLSL structs inside Custom nodes on Metal; that Substrate converts the classic pins; that U runs along +X on `/Engine/BasicShapes/Plane` (flames upside down if not).
 - Attaching a held person to the holder with movement disabled.
-- Directions of the moving pieces (`BCWeaponParts.cpp`): bolt handle up, barrels down, magazine out. They follow from the notes of the artist and were not seen.
+- Directions of the moving pieces (`BCWeaponParts.cpp`): bolt handle up, barrels down, lever loop down and forward, magazine out. They follow from the notes of the artist and were not seen.
 
 ## Test plan
 Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.

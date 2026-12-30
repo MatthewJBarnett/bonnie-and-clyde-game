@@ -3,6 +3,7 @@
 #include "BCMinigameTypes.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "BCMinigameService.generated.h"
 
 class ABCMinigameSession;
@@ -10,7 +11,7 @@ struct FBCMark;
 
 /** On the game state: starts games, knows the places where they are played, and gives every player the component they play with. */
 UCLASS()
-class BCMINIGAMES_API UBCMinigameServiceComponent : public UActorComponent, public IBCMinigameService, public IBCInteractionProviderInterface
+class BCMINIGAMES_API UBCMinigameServiceComponent : public UActorComponent, public IBCMinigameService, public IBCInteractionProviderInterface, public IBCSaveable
 {
 	GENERATED_BODY()
 
@@ -38,6 +39,11 @@ public:
 	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 
+	// ---- IBCSaveable: what a player has on a table, so that a lost line or a change of host does not swallow it
+	virtual FName GetSaveName() const override { return TEXT("minigames"); }
+	virtual FString WritePlayerSave(const ABCPlayerState* Player) const override;
+	virtual void ReadPlayerSave(ABCPlayerState* Player, const FString& Text, int32 Version) override;
+
 	/** Any machine. The open spot this position is at, or null. */
 	const FBCMinigameSpot* FindSpot(const FVector& Position) const;
 
@@ -47,6 +53,8 @@ public:
 	/** Somebody the computer plays lost this many stakes. */
 	void NoteLoss(FName Opponent, float Stakes);
 	bool IsBroke(FName Opponent) const;
+	/** The money of this ticket is back in a pocket: an older record must not pay it again. */
+	void NoteSettled(const FString& Ticket);
 
 private:
 	static UClass* GetSessionClass(EBCMinigame Game);
@@ -66,6 +74,7 @@ private:
 	FBCMinigameFinished Finished;
 	TMap<FName, FBCMinigameSpot> Spots;
 	TMap<FName, FLoss> Losses;
+	TSet<FString> Settled;
 	/** Drivers who were offered the wires of this car already. */
 	TMap<TWeakObjectPtr<APawn>, TWeakObjectPtr<AActor>> Wired;
 };

@@ -224,6 +224,45 @@ namespace
 			if (Value.IsValid() && Value->TryGetArray(Pair) && Pair->Num() >= 2 && (*Pair)[0]->TryGetString(Speaker) && (*Pair)[1]->TryGetString(Line.Text))
 			{
 				Line.Speaker = FName(*Speaker);
+				const TSharedPtr<FJsonObject>* Crew = nullptr;
+				if (Pair->Num() > 2 && (*Pair)[2].IsValid() && (*Pair)[2]->TryGetObject(Crew))
+				{
+					for (const auto& Entry : (*Crew)->Values)
+					{
+						const FString Key(*Entry.Key);
+						if (!Entry.Value.IsValid())
+						{
+							continue;
+						}
+						if (Key == TEXT("any"))
+						{
+							Line.bAny = true;
+							if (Entry.Value->Type == EJson::String)
+							{
+								Line.Any = Entry.Value->AsString();
+							}
+						}
+						else if (Key == TEXT("as"))
+						{
+							Line.As = FName(*Entry.Value->AsString());
+						}
+						else if (Key == TEXT("if"))
+						{
+							const TSharedPtr<FJsonObject>* Condition = nullptr;
+							if (Entry.Value->TryGetObject(Condition))
+							{
+								FString Cast;
+								(*Condition)->TryGetNumberField(TEXT("party"), Line.IfParty);
+								(*Condition)->TryGetStringField(TEXT("cast"), Cast);
+								Line.IfCast = FName(*Cast);
+							}
+						}
+						else
+						{
+							Line.Own.Add(FName(*Key), Entry.Value->Type == EJson::String ? Entry.Value->AsString() : Line.Text);
+						}
+					}
+				}
 				Lines.Add(Line);
 			}
 			else
@@ -756,6 +795,7 @@ namespace
 			Def->AfterDay = Inner.Int(TEXT("afterDay"), -1);
 			Def->BeforeDay = Inner.Int(TEXT("beforeDay"), -1);
 			Def->NeedCharacter = Inner.Name(TEXT("active"));
+			Def->NeedCast = Inner.Names(TEXT("cast"));
 		}
 		if (const TSharedPtr<FJsonObject> Setup = Reader.Child(TEXT("setup")))
 		{
@@ -770,6 +810,22 @@ namespace
 			Def->Setup.bFreezeTime = Inner.Bool(TEXT("freezeTime"));
 			Def->Setup.bSolo = Inner.Bool(TEXT("solo"));
 			Def->Setup.bDisarm = Inner.Bool(TEXT("disarm"));
+			Def->Setup.Limp = Inner.Names(TEXT("limp"));
+		}
+		if (const TSharedPtr<FJsonObject> Crew = Reader.Child(TEXT("crew")))
+		{
+			FReader Inner(Crew, Reader.Where + TEXT(".crew"), Problems);
+			if (const TSharedPtr<FJsonObject> Texts = Inner.Child(TEXT("text")))
+			{
+				for (const auto& Entry : Texts->Values)
+				{
+					FString Other;
+					if (Entry.Value.IsValid() && Entry.Value->TryGetString(Other))
+					{
+						Def->CrewText.Add(FString(*Entry.Key), Other);
+					}
+				}
+			}
 		}
 		if (const TSharedPtr<FJsonObject> Where = Reader.Child(TEXT("where")))
 		{

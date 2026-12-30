@@ -1005,7 +1005,7 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 				}
 				if (Item.Patch > 0.f)
 				{
-					const float Noise = 0.5f + 0.75f * (FMath::PerlinNoise2D(FVector2D(X / 870.0 + ItemIndex * 17.3, Y / 870.0 + Mix * 5.1)) * 0.7f + FMath::PerlinNoise2D(FVector2D(X / 260.0, Y / 260.0 + ItemIndex * 9.7)) * 0.3f);
+					const float Noise = 0.5f + 1.25f * (FMath::PerlinNoise2D(FVector2D(X / 870.0 + ItemIndex * 17.3, Y / 870.0 + Mix * 5.1)) * 0.7f + FMath::PerlinNoise2D(FVector2D(X / 260.0, Y / 260.0 + ItemIndex * 9.7)) * 0.3f);
 					const float Chance = FMath::Lerp(1.f, FoliageSmooth(Item.Patch - 0.18f, Item.Patch + 0.18f, Noise), FMath::Min(1.f, Item.Patch * 1.6f));
 					if (Random.FRand() > Chance)
 					{

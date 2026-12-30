@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 
 namespace
@@ -477,5 +478,8 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 		Result.Pitch += FMath::Clamp(static_cast<float>(Off.Pitch), -Pull * 0.6f, Pull * 0.6f);
 	}
 	AssistTarget = Best->GetOwner();
-	return Result;
+	// 50 on the settings page is what is worked out above, 100 twice as much, 0 nothing.
+	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player);
+	const float Wanted = FMath::Clamp((UI ? UI->GetSetting(TEXT("input.aim_assist"), 50.f) : 50.f) / 50.f, 0.f, 2.f);
+	return Look + (Result - Look) * Wanted;
 }

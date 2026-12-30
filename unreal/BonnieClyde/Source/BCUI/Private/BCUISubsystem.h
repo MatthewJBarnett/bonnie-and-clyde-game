@@ -328,7 +328,6 @@ private:
 	void OnHurt(FVector From, float Amount);
 	void OnOnlineNotice(const FString& Text, bool bBad);
 	void OnSpeech(const FBCEvent& Event);
-	void OnBark(const FBCEvent& Event);
 	void OnMoney(const FBCEvent& Event);
 	void OnLoudNoise(const FBCEvent& Event);
 

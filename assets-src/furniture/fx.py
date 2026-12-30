@@ -138,7 +138,13 @@ def catmull(P, k=6, closed=False):
     return np.array(o)
 def sweep(mat, path, sec, sn, closed=False, caps=True, up=None, scale=None, uw=None):
     """Sweeps a closed section [(a, b)] (a = side, b = up) with normals sn along 3D points without twisting."""
-    P = np.array(path, float); n = len(P); sec = np.array(sec, float); sn = np.array(sn, float); m = len(sec)
+    P = np.array(path, float); rs = np.ones(len(P)) if scale is None else np.array(scale, float); Q, q = [], []; m0 = len(P)
+    for i in range(m0):  # long straight runs get rings near their ends so that grime stays at the joints
+        Q.append(P[i]); q.append(rs[i]); j = (i + 1) % m0
+        if (closed or i < m0 - 1):
+            L_ = np.linalg.norm(P[j] - P[i])
+            if L_ > .06: t = cuts(0, L_, .12)[1:-1] / L_; Q += [P[i] + (P[j] - P[i]) * a for a in t]; q += [rs[i] + (rs[j] - rs[i]) * a for a in t]
+    P = np.array(Q); scale = q; n = len(P); sec = np.array(sec, float); sn = np.array(sn, float); m = len(sec)
     T = np.gradient(P, axis=0)
     if closed: T = np.roll(P, -1, 0) - np.roll(P, 1, 0)
     T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9); R = np.ones(n) if scale is None else np.array(scale, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); ref = np.array(up, float) if up is not None else (np.array([0, 0, 1.]) if abs(T[0][2]) < .9 else np.array([0, 1., 0])); u = np.cross(T[0], ref); u /= np.linalg.norm(u); V, N, UV = [], [], []; sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([sec, sec[:1]]), axis=0), axis=1))])

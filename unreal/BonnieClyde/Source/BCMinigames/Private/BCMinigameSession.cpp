@@ -361,9 +361,10 @@ void ABCMinigameSession::EmptySeat(int32 Seat)
 {
 	FBCMinigameSeat& Who = Shared.Seats[Seat];
 	Hold(Seat, false);
-	Settle(Seat, false);
 	if (!bReported)
 	{
+		// After the end everybody has been paid, and the stacks are only shown: somebody who gets up during the last picture must not be paid twice.
+		Settle(Seat, false);
 		FBCMinigamePlayerResult& Result = Gone.AddDefaulted_GetRef();
 		Result.Player = Who.Player;
 		Result.Score = Who.Score;
@@ -403,8 +404,13 @@ void ABCMinigameSession::Finish(bool bSuccess)
 void ABCMinigameSession::Hold(int32 Seat, bool bHold)
 {
 	FPrivate& Private = Privates[Seat];
-	APawn* Pawn = GetSeatPawn(Seat);
+	// Whoever lost the connection has no player any more, but the body still sits here and is given back when they return.
+	APawn* Pawn = bHold ? GetSeatPawn(Seat) : GetHeldPawn(Seat);
 	FBCMinigameSeat& Who = Shared.Seats[Seat];
+	if (bHold)
+	{
+		Private.Person = Pawn;
+	}
 
 	if (Who.Player)
 	{
@@ -426,6 +432,7 @@ void ABCMinigameSession::Hold(int32 Seat, bool bHold)
 				Private.PaidIn = Paid;
 			}
 			Private.Credit = BuyIn - Private.PaidIn;
+			Private.Ticket = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 			Who.Stack = BuyIn;
 		}
 	}
@@ -480,10 +487,27 @@ void ABCMinigameSession::Hold(int32 Seat, bool bHold)
 		Person->SetMovementLocked(HoldSource, false);
 		if (Private.bSat && Person->GetSeat().Vehicle == this)
 		{
-			Person->LeaveSeat(Private.StoodAt.GetLocation(), Private.StoodAt.Rotator());
+			// A mission may have taken them somewhere else in the middle of the game: then they stay there.
+			const bool bTaken = FVector::DistSquared(Pawn->GetActorLocation(), GetActorLocation()) > FMath::Square(UBCMinigameSettings::Get().LeaveRadius);
+			Person->LeaveSeat(bTaken ? Pawn->GetActorLocation() : Private.StoodAt.GetLocation(), bTaken ? Pawn->GetActorRotation() : Private.StoodAt.Rotator());
 		}
 		Private.bSat = false;
 	}
+}
+
+APawn* ABCMinigameSession::GetHeldPawn(int32 Seat) const
+{
+	APawn* Person = Privates.IsValidIndex(Seat) ? Privates[Seat].Person.Get() : nullptr;
+	return Person ? Person : GetSeatPawn(Seat);
+}
+
+int64 ABCMinigameSession::GetKeep(int32 Seat) const
+{
+	if (!IsPlaying() || GetBuyIn() <= 0 || !Privates.IsValidIndex(Seat) || Shared.Seats[Seat].bEmpty || Shared.Seats[Seat].bComputer)
+	{
+		return 0;
+	}
+	return FMath::Max<int64>(0, Shared.Seats[Seat].Stack - Privates[Seat].Credit);
 }
 
 void ABCMinigameSession::Settle(int32 Seat, bool bRefund)
@@ -499,9 +523,19 @@ void ABCMinigameSession::Settle(int32 Seat, bool bRefund)
 	{
 		const int64 Out = bRefund ? Private.PaidIn : FMath::Max<int64>(0, Who.Stack - Private.Credit);
 		ABCPlayerState* Purse = Cast<ABCPlayerState>(Who.Player);
-		if (Out > 0 && Purse && Purse->AddMoney(Out))
+		// A lost connection takes the purse with it, after the online module has written the record. Then the record holds the money on the table
+		// (UBCMinigameServiceComponent::WritePlayerSave) and it is paid when they return.
+		const bool bGone = !IsValid(Purse) || (Purse->CastId.IsNone() && !UBCMinigamePlayerComponent::GetPerson(Purse));
+		if (!bGone)
 		{
-			Private.PaidOut += Out;
+			if (Out > 0 && Purse->AddMoney(Out))
+			{
+				Private.PaidOut += Out;
+			}
+			if (UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this))
+			{
+				Service->NoteSettled(Private.Ticket);
+			}
 		}
 	}
 	else if (!bRefund && Who.Stack < Private.PaidIn)
@@ -676,7 +710,7 @@ void ABCMinigameSession::CheckPlayers()
 			}
 			else
 			{
-				// The player state is gone already: the money went with it.
+				// The player state is gone already. The money is in the record of that player.
 				OnLeft(Seat);
 				EmptySeat(Seat);
 				if (CountSeats(true) == 0)

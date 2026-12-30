@@ -134,6 +134,10 @@ public:
 	EBCCondition GetCondition() const { return Condition; }
 	/** How a weapon is held once it is out. None for fists. */
 	static EBCHoldStance StanceOf(FName Weapon);
+	/** Server. The special of this member of the cast (cast.json), if it has cooled down. Three work here; every one raises BC.Event.Character.Special for others to act on. */
+	void UseSpecial();
+	/** Server. A cast provider that does a special itself says so before the first use; the event still comes. */
+	void SetSpecialHandledElsewhere(bool bElsewhere) { bSpecialElsewhere = bElsewhere; }
 	/** Can walk, take cover, vault. The same on the server and for the owner. */
 	bool CanAct() const;
 	bool IsRagdoll() const { return bRagdoll; }
@@ -165,6 +169,7 @@ public:
 	void SetPlayerSide(bool bSide);
 	/** Server. For the special of the vault man. */
 	void SetFreeVault(bool bFree);
+	bool IsLimping() const { return bLimps; }
 	/** Server, from the controller. */
 	void SetSeatView(uint8 Yaw, uint8 Pitch);
 	/** Server, from the owner's machine: its ground has loaded. */
@@ -212,6 +217,7 @@ public:
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
 	virtual void SetEmotion(EBCEmotion NewEmotion) override;
+	virtual void SetLimp(bool bOn) override;
 	virtual void SetGazeTarget(AActor* Target) override;
 	virtual void TeleportCharacter(const FVector& Location, const FRotator& Rotation) override;
 	virtual void WriteRecord(FBCCharacterRecord& OutRecord) const override;
@@ -278,6 +284,7 @@ protected:
 	UPROPERTY(Replicated) bool bLocked = false;
 	UPROPERTY(Replicated) bool bPlayerSide = false;
 	UPROPERTY(Replicated) bool bFreeVault = false;
+	UPROPERTY(Replicated) bool bLimps = false;
 	UPROPERTY(ReplicatedUsing = OnRep_HoldForGround) bool bHoldForGround = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UBCAppearanceComponent> Appearance;
@@ -298,6 +305,11 @@ private:
 	void ResolveSeat();
 	EBCHoldStance StanceForWeapon() const;
 	bool bArmedOnce = false;
+	void EndSpecial();
+	bool bSpecialElsewhere = false;
+	/** World time. */
+	double SpecialReady = 0.0;
+	double SpecialEnds = 0.0;
 	void StartRagdoll(const FVector& Impulse);
 	void StopRagdoll();
 	void TickRagdoll(float DeltaSeconds);

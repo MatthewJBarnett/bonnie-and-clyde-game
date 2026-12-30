@@ -788,19 +788,36 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 	}
 	float Heat = 0.f;
 	int32 Players = 0;
+	bool bWanted = Def.NeedCast.IsEmpty();
 	for (const APlayerState* Player : State->PlayerArray)
 	{
 		if (Player && !Player->IsInactive())
 		{
 			++Players;
 			Heat = FMath::Max(Heat, BCMissionWorld::HeatOf(Player));
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			bWanted |= Member && Def.NeedCast.Contains(Member->CastId);
 		}
 	}
 	if (For && Players > 1)
 	{
 		Heat = BCMissionWorld::HeatOf(For);
 	}
-	if (Def.HeatMax >= 0.f && Heat > Def.HeatMax)
+	if (!bWanted && Players == 1)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+			bWanted |= Person && Def.NeedCast.Contains(Person->GetCastId());
+		}
+	}
+	if (!bWanted)
+	{
+		OutRefusal = FString::Printf(TEXT("This is a matter for %s."), *BCMissionWorld::NiceName(Def.NeedCast[0]));
+	}
+	else if (Def.HeatMax >= 0.f && Heat > Def.HeatMax)
 	{
 		OutRefusal = TEXT("Not with the law on your heels.");
 	}

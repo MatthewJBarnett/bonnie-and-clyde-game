@@ -329,7 +329,7 @@ public:
 	/** Fuel is used this many times faster than in life: the map is a compressed one. */
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float FuelScale = 22.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float HeatScale = 1.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float HotWireSeconds = 6.5f;
+	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float HotWireSeconds = 14.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float DamageScale = 1.f;
 
 	// Getting in and out

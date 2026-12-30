@@ -622,6 +622,10 @@ void BCMissionWorld::ChangePlace(const UWorld* World, FName Place, const TMap<FN
 		{
 			Life->BurnPlace(Place, bOn ? Hours : 0.f);
 		}
+		else if (Pair.Key == TEXT("priceFactor"))
+		{
+			Life->SetPriceFactor(Place, FMath::Clamp(Pair.Value, 0.25f, 3.f));
+		}
 		else if (Pair.Key == TEXT("open"))
 		{
 			if (bOn)

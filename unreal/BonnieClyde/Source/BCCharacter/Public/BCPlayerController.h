@@ -53,6 +53,7 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerRequestCast(FName CastId);
 	UFUNCTION(Server, Reliable) void ServerOrderPartner(EBCPartnerOrder Order, FVector_NetQuantize Place);
 	UFUNCTION(Server, Reliable) void ServerGiveUp();
+	UFUNCTION(Server, Reliable) void ServerSpecial();
 	UFUNCTION(Server, Unreliable) void ServerSeatView(uint8 Yaw, uint8 Pitch);
 
 	/** Degrees for each unit of mouse movement. */
@@ -66,13 +67,17 @@ private:
 	void OnLook(const FInputActionValue& Value);
 	void OnWalkStart() { bWalking = true; }
 	void OnWalkStop() { bWalking = false; }
-	void OnSprintStart() { bSprintHeld = true; }
-	void OnSprintStop() { bSprintHeld = false; }
+	void OnSprintStart() { bSprintHeld = !bSprintToggles || !bSprintHeld; }
+	void OnSprintStop() { bSprintHeld = bSprintToggles && bSprintHeld; }
 	void OnCrouch();
 	void OnJump();
 	void OnCover();
-	void OnAimStart() { bAimHeld = true; }
-	void OnAimStop() { bAimHeld = false; }
+	void OnAimStart() { bAimHeld = !bAimToggles || !bAimHeld; }
+	void OnAimStop() { bAimHeld = bAimToggles && bAimHeld; }
+	/** The special ability of this member of the cast. */
+	void OnSpecial() { ServerSpecial(); }
+	/** The settings page belongs to the interface module; its values are read twice a second. */
+	void ReadSettings(float DeltaTime);
 	void OnFireStart() { bFireHeld = true; }
 	void OnFireStop() { bFireHeld = false; }
 	void OnReload();
@@ -119,6 +124,15 @@ private:
 	bool bAimSent = false;
 	bool bBlockSent = false;
 	bool bContextsReady = false;
+	bool bSprintToggles = false;
+	bool bAimToggles = false;
+	/** Shares of the ordinary speed, from the settings page. */
+	float MouseShare = 1.f;
+	float StickShare = 1.f;
+	float AimShare = 1.f;
+	float ShakeShare = 1.f;
+	bool bInvertSetting = false;
+	float SettingsTimer = 0.f;
 	bool bVehicleContext = false;
 	bool bFaded = false;
 	float MeleeHeld = -1.f;

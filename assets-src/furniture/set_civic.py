@@ -32,7 +32,7 @@ def _():
             lathe('steel', [(.022, 0), (.022, .006), (.012, .010), (0, .011)], tuple(b), 20, rot=(90, 0, 0))
         with at(0, 0, z + .012): cushion('ticking', L - .08, W - .06, .085, puff=.02, b=.032, tuft=(8, 3, .012), wr=.010, seed=k + 2, step=.035)
         with at(-L / 2 + .26, .0, z + .10, rz=90): pillow('ticking', .52, .32, .10, 4 + k)
-        with at(.2, 0, z + .115): surf('wool_grey', lambda u, v: ((u - .5) * 1.25, -W / 2 + .02 + v * .70 - .02 * np.sin(u * 5), .008 + .010 * np.sin(u * 9 + v * 5 + k) * np.sin(v * 6) + .012 * np.exp(-((u - .5 - .2 * v) / .05) ** 2) - np.where(v < .06, (.06 - v) * 2.4, 0)), 70, 40, 1.25, .7, two=.004)
+        with at(.2, 0, z + .134): surf('wool_grey', lambda u, v: ((u - .5) * 1.25, -W / 2 + .02 + v * .70 - .02 * np.sin(u * 5), .008 + .010 * np.sin(u * 9 + v * 5 + k) * np.sin(v * 6) + .012 * np.exp(-((u - .5 - .2 * v) / .05) ** 2) - np.where(v < .06, (.06 - v) * 2.4, 0)), 70, 40, 1.25, .7, two=.004)
         for s in (-1, 1): box(P, (.05, .012, .12), (s * (L / 2 - .10), W / 2 - .002, z - .06), .002)
     col(L, W, .12, 0, 0, .40); col(L, W, .12, 0, 0, 1.30); anchor('sleep_l', 0, 0, .53); anchor('sit', .3, -.2, .53)
 @asset('desk_sheriff', 'desk law sheriff office', 'Plain oak desk with a gun-belt drawer, ledgers, coffee and keys on it.', views=((-.6, -1.4, .7),))
@@ -96,7 +96,7 @@ def _():
             with at(s * W / 2, y, 0): caster('rubber', .045, .02); cyl(I, .011, .06, (0, 0, .09), 14)
     for s in (-1, 1): box(I, (.03, L, .04), (s * (W / 2 - .01), 0, z - .07), .003, 'y')
     bedding(W - .04, L - .06, z - .03, False, 'linen', seed=7, pillows=1, matt='sheet_white')
-    with at(0, -L / 2 - .024, .62): box('steel', (.23, .006, .31), (0, 0, 0), .002); pic('form', .20, .262, (0, -.0036, .01)); box('nickel', (.09, .012, .02), (0, -.004, .285), .003)
+    with at(0, -L / 2 - .024, .62): box('steel', (.23, .006, .31), (0, 0, 0), .002); pic('letter', .20, .262, (0, -.0036, .01)); box('nickel', (.09, .012, .02), (0, -.004, .285), .003)
     tube('nickel', [(.2, -L / 2 + .02, .42), (.2, -L / 2 - .06, .42), (.2, -L / 2 - .065, .34), (.2, -L / 2 - .12, .335)], .007, 10, smooth=4); col(W, L, .75); anchor('sleep_l', 0, .1, .75); anchor('visit', -W / 2 - .5, .4, 0)
 @asset('screen_folding', 'hospital screen clinic studio', 'Three-leaf privacy screen on small wheels.', views=((-.7, -1.5, .35),))
 def _():
@@ -171,7 +171,7 @@ def standard(x, end=False):
 @asset('theatre_seats', 'theatre chair cinema hero', 'Row of four velvet folding seats, 2.12 m, one tipped up. Rows are 0.9 m apart.', views=((-.6, -1.4, .55),))
 def _():
     for i in range(5): standard(-1.06 + i * .53, i in (0, 4))
-    for i in range(4): seatunit(-.795 + i * .53, i == 2); i != 2 and anchor(f'sit_{i}', -.795 + i * .53, -.02, .50); plate('brass_old', .045, .022, None, (-.795 + i * .53, .371, .90), (0, 0, 180), .001)
+    for i in range(4): seatunit(-.795 + i * .53, i == 2); i != 2 and anchor(f'sit_{i}', -.795 + i * .53, -.02, .50); plate('brass_old', .045, .022, None, (-.795 + i * .53, .342, .86), (0, 0, 180), .001)
     col(2.16, .5, .50); col(2.16, .14, .95, 0, .28, 0)
 @asset('projector', 'theatre cinema booth hero', 'Arc-lamp film projector on a pedestal with two reels; node reel_top turns.', views=((-.9, -1.2, .35), (.9, -1.1, .3)))
 def _():
@@ -186,6 +186,6 @@ def _():
             with at(-.06, y, z, ry=-90):
                 for q in (0, .042): 
                     tube('steel', [(.19 * cos(t), .19 * sin(t), q) for t in np.linspace(0, 2 * pi, 72, endpoint=False)], .004, 8, closed=True); [bar('steel', [(.03 * cos(t), .03 * sin(t), q), (.188 * cos(t), .188 * sin(t), q)], .026, .0016, .0004, up=(0, 0, 1)) for t in np.linspace(0, 2 * pi, 6)[:5]]; lathe('steel', [(0, q), (.034, q), (.034, q + .002), (0, q + .002)], segs=32, gv=False)
-                lathe('celluloid', [(.03, .004), (.04 + .125 * f, .004), (.04 + .125 * f, .038), (.03, .038)], segs=72, step=.004, gv=False)
+                lathe('bakelite', [(.03, .004), (.04 + .125 * f, .004), (.04 + .125 * f, .038), (.03, .038)], segs=72, step=.004, gv=False)
     tube('bakelite', [(-.08, -.30, 1.62), (-.082, -.31, 1.45), (-.08, -.265, 1.26)], .0012, 4, flat=.3); surf('black', lambda u, v: (-.10 + u * .030, -.325 + .06 * v + .0 * u, 1.63 - v * .36), 2, 14, .03, .4, two=.0004); surf('black', lambda u, v: (-.10 + u * .030, -.24 - .08 * np.sin(v * pi), 1.05 - v * .30), 2, 14, .03, .4, two=.0004)
     anchor('beam', 0, -.5, 1.15); anchor('sound', 0, 0, 1.2); col(.4, .9, 1.4)

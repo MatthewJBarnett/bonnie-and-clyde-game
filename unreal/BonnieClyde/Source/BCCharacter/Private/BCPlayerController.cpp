@@ -11,6 +11,7 @@
 #include "EnhancedPlayerInput.h"
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -243,6 +244,7 @@ void ABCPlayerController::SetupInputComponent()
 	Bind(BCInput::LookBack, &ThisPlayer::OnLookBackStart, &ThisPlayer::OnLookBackStop);
 	Bind(BCInput::Interact, &ThisPlayer::OnInteractStart, &ThisPlayer::OnInteractStop);
 	Bind(BCInput::OrderPartner, &ThisPlayer::OnOrderPartner, nullptr);
+	Bind(BCInput::Special, &ThisPlayer::OnSpecial, nullptr);
 	Bind(BCInput::SwitchCharacter, &ThisPlayer::RequestSwitchCharacter, nullptr);
 }
 
@@ -296,6 +298,7 @@ IBCCombatantInterface* ABCPlayerController::GetCombatant() const
 void ABCPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateContexts();
+	ReadSettings(DeltaTime);
 	Super::PlayerTick(DeltaTime);
 
 	BindCombat();
@@ -330,6 +333,37 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 			GiveUpHeld = -1.f;
 			ServerGiveUp();
 		}
+	}
+}
+
+void ABCPlayerController::ReadSettings(float DeltaTime)
+{
+	SettingsTimer -= DeltaTime;
+	const UBCUIServiceBase* UI = SettingsTimer <= 0.f ? UBCUIServiceBase::Get(this) : nullptr;
+	if (!UI)
+	{
+		return;
+	}
+	SettingsTimer = 0.5f;
+	MouseShare = UI->GetSetting(TEXT("camera.sensitivity"), 100.f) * 0.01f;
+	StickShare = UI->GetSetting(TEXT("camera.sensitivity_pad"), 100.f) * 0.01f;
+	AimShare = UI->GetSetting(TEXT("camera.sensitivity_aim"), 100.f) * 0.01f;
+	ShakeShare = UI->GetSetting(TEXT("camera.shake"), 100.f) * 0.01f;
+	bInvertSetting = UI->GetSetting(TEXT("camera.invert"), 0.f) > 0.5f;
+	bSprintToggles = UI->GetSetting(TEXT("input.sprint_toggle"), 0.f) > 0.5f;
+	bAimToggles = UI->GetSetting(TEXT("input.aim_toggle"), 0.f) > 0.5f;
+	if (ABCPlayerCameraManager* Camera = GetBCCamera())
+	{
+		// 75 on that page is the lens this game was made for.
+		Camera->SetFovOffset(UI->GetSetting(TEXT("camera.fov"), 75.f) - 75.f);
+	}
+}
+
+void ABCPlayerController::ServerSpecial_Implementation()
+{
+	if (HomeCharacter && SpendRequest())
+	{
+		HomeCharacter->UseSpecial();
 	}
 }
 
@@ -502,15 +536,15 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 	}
 	const FVector2D Input = Value.Get<FVector2D>();
 	const float DeltaTime = GetWorld()->GetDeltaSeconds();
-	const float Zoom = Camera ? Camera->GetZoomFactor() : 1.f;
+	const float Zoom = (Camera ? Camera->GetZoomFactor() : 1.f) * (bAimHeld ? AimShare : 1.f);
 	const bool bStick = FMath::Abs(GetInputAnalogKeyState(EKeys::Gamepad_RightX)) > 0.1f || FMath::Abs(GetInputAnalogKeyState(EKeys::Gamepad_RightY)) > 0.1f;
 	FRotator Turn = FRotator::ZeroRotator;
 	if (bStick)
 	{
 		// Finer near the middle
 		const FVector2D Curved = Input * FMath::Min(1.0, Input.Size());
-		Turn.Yaw = Curved.X * StickSensitivity * DeltaTime * Zoom;
-		Turn.Pitch = Curved.Y * StickSensitivity * 0.62f * DeltaTime * Zoom;
+		Turn.Yaw = Curved.X * StickSensitivity * StickShare * DeltaTime * Zoom;
+		Turn.Pitch = Curved.Y * StickSensitivity * StickShare * 0.62f * DeltaTime * Zoom;
 		if (IBCCombatantInterface* Combatant = bAimHeld ? GetCombatant() : nullptr)
 		{
 			Turn = Combatant->ApplyAimAssist(Turn, DeltaTime);
@@ -518,10 +552,10 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 	}
 	else
 	{
-		Turn.Yaw = Input.X * MouseSensitivity * Zoom;
-		Turn.Pitch = Input.Y * MouseSensitivity * Zoom;
+		Turn.Yaw = Input.X * MouseSensitivity * MouseShare * Zoom;
+		Turn.Pitch = Input.Y * MouseSensitivity * MouseShare * Zoom;
 	}
-	if (bInvertPitch)
+	if (bInvertPitch != bInvertSetting)
 	{
 		Turn.Pitch = -Turn.Pitch;
 	}
@@ -784,7 +818,7 @@ void ABCPlayerController::AddCameraShake(float Strength)
 {
 	if (ABCPlayerCameraManager* Camera = GetBCCamera())
 	{
-		Camera->AddShake(Strength);
+		Camera->AddShake(Strength * ShakeShare);
 	}
 }
 

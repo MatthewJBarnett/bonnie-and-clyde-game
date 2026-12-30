@@ -25,7 +25,8 @@ public:
 	/** 0 to 1. */
 	void AddShake(float Strength) { Shake = FMath::Min(1.f, Shake + Strength); }
 	/** 1 without zoom. The player controller slows the mouse by it. */
-	float GetZoomFactor() const { return FMath::Clamp(Lens / BaseFov, 0.2f, 1.2f); }
+	float GetZoomFactor() const { return FMath::Clamp((Lens - FovOffset) / BaseFov, 0.2f, 1.2f); }
+	void SetFovOffset(float Degrees) { FovOffset = FMath::Clamp(Degrees, -20.f, 30.f); }
 	bool IsSweeping() const { return SweepLength > 0.f; }
 
 	virtual void UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime) override;
@@ -37,6 +38,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimShoulder = 56.f;
 	/** Horizontal, degrees. */
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float BaseFov = 82.f;
+	/** From the settings page: degrees more or less than the lens above. */
+	float FovOffset = 0.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimFov = 62.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float SprintFov = 89.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float FirstPersonFov = 92.f;

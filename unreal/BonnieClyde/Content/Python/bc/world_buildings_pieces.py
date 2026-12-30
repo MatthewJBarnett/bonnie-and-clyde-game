@@ -53,6 +53,12 @@ class Catalog:
                     if isinstance(row, dict) and row.get('name') and row['name'] not in self.rows:
                         self.rows[row['name']] = dict(row, area=area)
         self.missing, self.used, self.memo = {}, {}, {}
+        # Real lettering for the names in the plan: text -> {board, painted, blade_neon, neon, carved, roof}.
+        self.signs = {}
+        path = os.path.join(art, 'buildings', 'signs.json')
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                self.signs = json.load(f)
 
     def find(self, role, *patterns, area='buildings', pick=0):
         """The first pattern that matches gives the candidates; pick chooses among them. None is remembered as missing."""
@@ -339,7 +345,14 @@ def shell(o):
                 window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap)
             if door:
                 doors.append((bay, door, name, x, y, z, yaw))
-        # Joints between bricks and blocks.
+    # Iron columns between the bays of a shopfront.
+    shops = sorted((q for q in plan.bays if q['side'] == 'f' and q['level'] == 0 and not q['half']), key=lambda q: q['u'])
+    for q, n in zip(shops, shops[1:]):
+        if all(v['hole'] == 'shop' or (v.get('door') or {}).get('whole') for v in (q, n)):
+            post = 'shopfront_column' if plan.floor(0).h > 4 else 'shop36_column'
+            if cat.has(post):
+                x, y = along(plan, 'f', (q['u'] + n['u']) / 2)
+                o.kit(post, x, y, 0, tint=tint, c=None)
     if fam['fill']:
         fillers(o, plan, spec, wall, fam['fill'], swap)
     elif wall in CORNERS:
@@ -767,7 +780,7 @@ def pitched_roof(o, tint, swap, thick, plan):
                 dx, dy = (thick, w) if side in 'fb' else (w, thick)
                 o.box(FALLBACK[wall], a - dx / 2, c - dy / 2, top, a + dx / 2, c + dy / 2, top + 0.45, tint=tint.get('siding'))
         if spec.get('false_front'):
-            o.box(FALLBACK[wall], hd - 0.16, -hw, top, hd, hw, top + front_h, tint=tint.get('siding'))
+            o.box(FALLBACK[o.wall], hd - 0.16, -hw, top, hd, hw, top + front_h, tint=tint.get('siding'))
             o.box('trim', hd - 0.2, -hw - 0.08, top + front_h, hd + 0.22, hw + 0.08, top + front_h + 0.12, c=None, tint=tint['trim'])
         roof_clutter(o, top + 0.06)
     elif kind == 'shed':
@@ -1087,15 +1100,19 @@ def front(o, tint, swap):
                 else:
                     o.box('canvas', 0, 0, 0, 1.75, 2.5, 0.02, about=(hd + 0.8, bay['u'], 2.75), pitch=-28, c=None, tint=tint['canvas'])
                     o.box('canvas', hd + 1.56, bay['u'] - 1.25, 2.1, hd + 1.58, bay['u'] + 1.25, 2.36, c=None, tint=tint['canvas'])
-    if spec.get('canopy'):
+    if spec.get('canopy') and cat.has('station_canopy'):
+        o.kit('station_canopy', hd, 0, -ph, tint=tint)
+        if not any(q.get('canopy') for q in b.lights):
+            b.lights.append(dict(canopy=True, x=hd + 2.6, y=0, z=2.7, lm=1600, k=2700, r=9.0, f=None, sw=spec.get('lamps', 'shop')))
+    elif spec.get('canopy'):
         # Filling station: a roof on two posts over the pumps.
         for y in (-hw + 0.3, hw - 0.3):
             o.box('trim', hd + 4.2, y - 0.12, -ph - 0.3, hd + 4.45, y + 0.12, 3.1, tint=tint['trim'])
         o.box('trim', hd - 0.1, -hw - 0.2, 3.1, hd + 4.9, hw + 0.2, 3.32, c=SOLID, tint=tint['trim'])
         o.box(cover_of(spec), hd - 0.1, -hw - 0.3, 3.32, hd + 5.0, hw + 0.3, 3.4)
     if spec.get('columns'):
-        col = cat.find('column', 'column_.*', 'column', 'pillar_.*')
         height = first if not spec.get('grand') else min(plan.top, 2 * first)
+        col = nearest(cat, 'column_ionic' if height > 5 else 'column_doric', height)
         # On the joints between the bays, so that no window hides behind one.
         joints = [-hw + plan_.BAY * i for i in range(1, int(plan.w / plan_.BAY + 0.01))]
         step = 1 if len(joints) < 6 else 2
@@ -1106,12 +1123,23 @@ def front(o, tint, swap):
             if col:
                 size = cat.rows[col].get('size') or [0.6, 0.6, height]
                 o.kit(col, hd + depth - 0.3, y, 0, s=(1, 1, height / size[2]))
-            else:
-                for a in (0, 45):
+                continue
+            for a in (0, 45):
                     o.box('stone', hd + depth - 0.55, y - 0.24, 0, hd + depth - 0.07, y + 0.24, height, yaw=a)
-        o.box('stone', hd, -hw + 0.3, height, hd + depth, hw - 0.3, height + 0.6)
+        if cat.has('entablature_stone'):
+            m = int(plan.w / plan_.BAY + 0.01)
+            for i in range(m):
+                o.kit('entablature_stone', hd + depth, -hw + plan.w * (i + 0.5) / m, height, s=(1, plan.w / m / plan_.BAY, 1))
+            o.box('stone', hd, -hw, height, hd + depth - 0.5, hw, height + 0.3)
+            gable = nearest(cat, 'pediment_stone', min(15.0, plan.w * 0.6) * 1.0) if spec.get('parapet') == 'pediment' else None
+            wide = [n for n in cat.rows if n.startswith('pediment_stone_') and cat.rows[n].get('width', 99) <= plan.w - 2] if gable else []
+            if wide:
+                o.kit(max(wide, key=lambda n: cat.rows[n]['width']), hd + depth, 0, height + 1.4)
+        else:
+            o.box('stone', hd, -hw + 0.3, height, hd + depth, hw - 0.3, height + 0.6)
         o.box('stone', hd, -hw + 0.3, -ph - 0.4, hd + depth, hw - 0.3, -0.01)
     sign(o, tint)
+    trade_marks(o)
     if spec.get('fire_escape') and plan.top > 6:
         side = 'b' if 'b' in b.sides else 'f'
         if plan.floor(1) is not None:
@@ -1126,12 +1154,14 @@ def front(o, tint, swap):
             for i in range(9):
                 q = 1.15 * (1 - i / 9)
                 o.box('cedar', hd - 1.6 - q, -q, z + 2.6 + i * 0.36, hd - 1.6 + q, q, z + 2.98 + i * 0.36, c=None)
-    if spec.get('steeple') or spec.get('cross'):
+    if spec.get('steeple') and 'steeple' not in cat.rows or spec.get('cross'):
         z = plan.top + hw * 2 / 3 + (5.0 if spec.get('steeple') else 0.1)
         x = hd - 1.6 if spec.get('steeple') else hd
         o.box('trim', x - 0.04, -0.04, z, x + 0.04, 0.04, z + 1.1, c=None)
         o.box('trim', x - 0.04, -0.32, z + 0.68, x + 0.04, 0.32, z + 0.76, c=None)
-    if spec.get('clock_tower'):
+    if spec.get('clock_tower') and cat.has('clock_tower_courthouse'):
+        o.kit('clock_tower_courthouse', hd - 5, 0, plan.top + 0.06, g='glow')
+    elif spec.get('clock_tower'):
         z = plan.top
         o.box('stone', hd - 7, -2.5, z, hd - 2, 2.5, z + 8)
         o.box('stone', hd - 7.3, -2.8, z + 8, hd - 1.7, 2.8, z + 8.6)
@@ -1192,6 +1222,89 @@ def write(o, text, x, y, z, yaw, size, mat, deep=0.004, bold=0.17, tint=None, g=
         pen += (wide + 0.17) * size
 
 
+def nearest(cat, stem, height):
+    """The piece <stem>_<decimetres> whose height comes closest."""
+    found = sorted((abs(int(m.group(1)) / 10.0 - height), n) for n in cat.rows for m in [re.fullmatch(re.escape(stem) + r'_(\d+)', n)] if m)
+    return found[0][1] if found else None
+
+
+def kit_sign(o, kind, text, hd, hw, first, p):
+    """The kit's own lettering for this name. False when nobody has made it: then it is written in strokes."""
+    cat, spec, plan = o.cat, o.b.spec, o.b.plan
+    made = cat.signs.get(text) or {}
+    name = made.get(kind)
+    if name and name in cat.rows and kind == 'blade_neon':
+        low, high = cat.rows[name]['bounds'][0][2], cat.rows[name]['bounds'][1][2]
+        z = max(3.1, first - 0.6) - low
+        if z + high > plan.top + 2.2:
+            name, kind = made.get('neon'), 'neon'
+    if not name or name not in cat.rows:
+        cat.missing['sign %s: %s' % (kind, text)] = cat.missing.get('sign %s: %s' % (kind, text), 0) + 1
+        return False
+    cat.used[name] = cat.used.get(name, 0) + 1
+    (x0, _, z0), (x1, _, z1) = cat.rows[name]['bounds']
+    wide, tall = x1 - x0, z1 - z0
+    x, y, scale = hd + 0.004, 0.0, min(1.0, (plan.w - 0.5) / wide)
+    if kind == 'blade_neon':
+        y, scale = hw - 0.95, 1.0
+    elif kind == 'carved':
+        if spec.get('columns'):
+            x, z = hd + (p or 1.0) + 0.004, (min(plan.top, 2 * first) if spec.get('grand') else first) + (0.635 if 'entablature_stone' in cat.rows else 0.3)
+        else:
+            z = first - 0.4
+            if spec.get('wall') != 'stone':
+                o.box('stone', x - 0.02, -wide * scale / 2 - 0.25, z - 0.36, x + 0.045, wide * scale / 2 + 0.25, z + 0.3, c=None)
+                x += 0.046
+    elif kind == 'painted':
+        flat = spec.get('roof', 'flat') == 'flat' and spec.get('wall') in ('brick', 'corr', 'stucco')
+        scale = min(1.7, (plan.w - 0.6) / wide)
+        if spec.get('false_front'):
+            x, z = hd + 0.02, plan.top + (1.1 if spec.get('roof', 'flat') == 'flat' else 1.3)
+        else:
+            z = plan.top + 0.55 if flat else first + 0.25 + tall * scale / 2 if spec.get('roof') in ('gable', 'hip') else first - 0.4
+    elif kind == 'neon':
+        z = first + 0.25 + tall / 2 if plan.top > first + 1 or not p else first + 0.6
+        x += p * 0.0
+    else:
+        x += p if p and first < 4 else 0.0
+        z = first - 0.59 if first > 4 else first - 0.45 if first > 3.3 and not p else first + 0.55
+    o.kit(name, x, y, z, 0.0, s=(1.0, scale, scale), c=None, g='neon' if 'neon' in kind else None)
+    for _, lx, ly, lz, _ in cat.sockets(name, 'light')[:1]:
+        if not any(q.get('sign') for q in o.b.lights):
+            o.b.lights.append(dict(sign=True, x=x + lx + 0.3, y=y + ly, z=z + lz * scale, lm=700, k=1800, r=9.0, f=None, sw='bar'))
+    if kind == 'board' and cat.has('lamp_wall_gooseneck'):
+        for q in (-0.3, 0.3):
+            o.kit('lamp_wall_gooseneck', x, y + wide * scale * q, z + tall * scale / 2 + 0.1, c=None, g='glow')
+    return True
+
+
+def trade_marks(o):
+    """Things that tell a trade without words, and lamps beside important doors."""
+    b, plan, spec, cat = o.b, o.b.plan, o.b.spec, o.cat
+    hd, first = plan.d / 2, plan.floor(0).h
+    main = next((d for d in plan.doors if d.get('main') and d['side'] == 'f'), None)
+    if not main:
+        return
+    if spec.get('use') in ('barber',) and cat.has('barber_pole'):
+        o.kit('barber_pole', hd, main['y'] + 1.2, 2.0, c=None, g='glow')
+    if spec.get('use') in ('pawn', 'fence') and first > 3.3 and cat.has('pawn_balls'):
+        o.kit('pawn_balls', hd, main['y'], 3.4, c=None)
+    if spec.get('use') in ('police', 'hotel', 'bank', 'courthouse', 'train_station', 'hospital', 'armory') and not spec.get('columns') and cat.has('lamp_globe_wall'):
+        for s in (-1, 1):
+            o.kit('lamp_globe_wall', hd, main['y'] + s * 1.2, 2.5, c=None, g='glow')
+        if not any(q.get('door') for q in b.lights):
+            b.lights.append(dict(door=True, x=hd + 0.7, y=main['y'], z=2.6, lm=900, k=2700, r=9.0, f=None, sw='street'))
+    if spec.get('marquee'):
+        name = 'theatre_marquee_palace' if 'PALACE' in spec['marquee'] else 'theatre_marquee_jazz' if 'JAZZ' in spec['marquee'] else 'theatre_marquee_small'
+        if cat.has(name):
+            o.kit(name, hd, main['y'], 3.15, c=SOLID, g='glow')
+            b.lights[:] = [q for q in b.lights if not q.get('marquee')] + [dict(marquee=True, x=hd + 1.4, y=main['y'] + s, z=2.9, lm=2200, k=2700, r=10.0, f=None, sw='bar') for s in (-2, 2)]
+    if spec.get('roof_sign'):
+        name = (cat.signs.get(spec['roof_sign']) or {}).get('roof')
+        if name in cat.rows:
+            o.kit(name, hd - 1.5, 0, plan.top + 0.06, g='neon')
+
+
 def sign(o, tint):
     b, plan, spec, cat, rnd = o.b, o.b.plan, o.b.spec, o.cat, o.rnd
     if not spec.get('sign'):
@@ -1200,6 +1313,8 @@ def sign(o, tint):
     hd, hw = plan.d / 2, plan.w / 2
     first = plan.floor(0).h
     p = spec.get('porch') or 0
+    if kit_sign(o, kind, letters(text), hd, hw, first, p):
+        return
     size = min(0.5, (plan.w - 1.2) / max(1.5, text_width(text, 1.0)))
     wide = text_width(text, size)
     z = first - 0.59 if first > 4 else first - 0.3 if spec.get('canopy') else first + size * 0.9 + (0.35 if p else 0.0)

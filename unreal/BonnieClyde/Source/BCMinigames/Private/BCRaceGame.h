@@ -47,6 +47,8 @@ public:
 	virtual int32 GetMaxPlayers() const override { return 6; }
 	virtual int32 GetMaxSeats() const override { return 9; }
 	virtual int64 GetBuyIn() const override { return FMath::Max<int64>(0, Request.Stake); }
+	/** Leaving a running race loses the stake (OnLeft). */
+	virtual int64 GetKeep(int32 Seat) const override { return bGone ? 0 : Super::GetKeep(Seat); }
 	virtual EBCMinigameHold GetHold() const override { return EBCMinigameHold::Free; }
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;
 	virtual void GetMarks(const APlayerState* Player, TArray<TPair<FVector, FString>>& Out) const override;

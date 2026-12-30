@@ -47,6 +47,7 @@ public:
 	virtual FString GetJoinPrompt() const override { return TEXT("Join the dice"); }
 	virtual int32 GetMaxPlayers() const override { return 6; }
 	virtual int64 GetBuyIn() const override { return FMath::Max<int64>(0, Request.Stake) * 5; }
+	virtual int64 GetKeep(int32 Seat) const override;
 	virtual FString GetHelp(bool bGamepad) const override;
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;

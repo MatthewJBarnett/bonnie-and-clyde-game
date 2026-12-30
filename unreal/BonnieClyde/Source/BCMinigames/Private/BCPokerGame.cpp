@@ -80,7 +80,10 @@ void ABCPokerGame::OnJoined(int32 Seat)
 	State.Seats.SetNum(Shared.Seats.Num());
 	Hands.SetNum(Shared.Seats.Num());
 	State.Seats[Seat] = FBCPokerSeat();
+	// Whoever sat here before may have left chips in the pot of this hand: somebody still wins them.
+	const int64 InPot = Hands[Seat].Paid;
 	Hands[Seat] = FHand();
+	Hands[Seat].Paid = InPot;
 	if (GetBuyIn() == 0)
 	{
 		Shared.Seats[Seat].Stack = 1000;
@@ -391,6 +394,19 @@ void ABCPokerGame::Showdown()
 void ABCPokerGame::EndGame()
 {
 	const int64 Stake = GetBuyIn() > 0 ? GetBuyIn() : 1000;
+	if (State.Stage != EBCPokerStage::Between && State.Stage != EBCPokerStage::Showdown)
+	{
+		// Time ran out in the middle of a hand: everybody takes back what they put in.
+		for (int32 Seat = 0; Seat < Hands.Num(); ++Seat)
+		{
+			if (!Shared.Seats[Seat].bEmpty)
+			{
+				Shared.Seats[Seat].Stack += Hands[Seat].Paid;
+			}
+			Hands[Seat].Paid = 0;
+		}
+		State.Pot = 0;
+	}
 	bool bAny = false;
 	int32 Best = INDEX_NONE;
 	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)

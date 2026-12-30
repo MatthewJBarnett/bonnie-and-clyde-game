@@ -165,6 +165,8 @@ public:
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;
 	virtual void SetEmotion(EBCEmotion Emotion) = 0;
+	/** Walks with a limp and loses no speed. */
+	virtual void SetLimp(bool bOn) {}
 	/** Head and eyes follow this actor; null returns them to normal. */
 	virtual void SetGazeTarget(AActor* Target) = 0;
 	/** Moves the person anywhere on the map and holds them until the ground there has loaded. */

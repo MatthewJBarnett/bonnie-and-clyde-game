@@ -188,7 +188,6 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 			}
 		};
 		Listen(TEXT("BC.Event.AI.Speech"), &UBCUISubsystem::OnSpeech);
-		Listen(TEXT("BC.Event.Law.Bark"), &UBCUISubsystem::OnBark);
 		Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCUISubsystem::OnMoney);
 		Listen(TEXT("BC.Event.CombatFX.Shot"), &UBCUISubsystem::OnLoudNoise);
 		Listen(TEXT("BC.Event.CombatFX.Explosion"), &UBCUISubsystem::OnLoudNoise);
@@ -1243,14 +1242,6 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 	if (Person && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
 	{
 		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator.Get(), true);
-	}
-}
-
-void UBCUISubsystem::OnBark(const FBCEvent& Event)
-{
-	if (Event.Instigator && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Position, Hud.Place) < FMath::Square(OverheardRange * 1.6))
-	{
-		AddSubtitle(TEXT("Policeman"), Event.Name.ToString(), 0.f, Event.Instigator.Get(), true);
 	}
 }
 

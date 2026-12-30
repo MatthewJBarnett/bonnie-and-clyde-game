@@ -89,7 +89,7 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 	SinceLook += DeltaTime;
 	Clock += DeltaTime;
 	FMinimalViewInfo View;
-	View.FOV = BaseFov;
+	View.FOV = BaseFov + FovOffset;
 	View.bConstrainAspectRatio = false;
 	AActor* Car = Person->GetSeat().Vehicle;
 	if (bWasInCar != (Car != nullptr))
@@ -213,7 +213,7 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 
 	View.Location = Arm - Forward * DistanceNow;
 	View.Rotation = Rotation;
-	View.FOV = FMath::Lerp(BaseFov + (SprintFov - BaseFov) * Sprint, AimFov / Zoom, Aim);
+	View.FOV = FMath::Lerp(BaseFov + FovOffset + (SprintFov - BaseFov) * Sprint, AimFov / Zoom, Aim);
 }
 
 void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View)
@@ -244,7 +244,7 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	const float Zoom = Combatant ? FMath::Max(1.f, Combatant->GetAimZoom()) : 1.f;
 	View.Location = Want;
 	View.Rotation = Rotation;
-	View.FOV = FMath::Lerp(FirstPersonFov, AimFov * 1.05f / Zoom, Aim);
+	View.FOV = FMath::Lerp(FirstPersonFov + FovOffset, AimFov * 1.05f / Zoom, Aim);
 	Pivot = Person.GetActorLocation();
 	DistanceNow = 60.f;
 }
@@ -293,7 +293,7 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 
 	View.Location = Pivot - Forward * DistanceNow + FVector(0.f, 0.f, 25.f);
 	View.Rotation = Rotation;
-	View.FOV = FMath::Lerp(BaseFov + FMath::Clamp((Speed - 1200.f) * 0.006f, 0.f, 10.f), AimFov, Aim);
+	View.FOV = FMath::Lerp(BaseFov + FovOffset + FMath::Clamp((Speed - 1200.f) * 0.006f, 0.f, 10.f), AimFov, Aim);
 	SideNow = 0.f;
 }
 

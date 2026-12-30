@@ -9,6 +9,7 @@ namespace BCCharacterTags
 	UE_DEFINE_GAMEPLAY_TAG(CastChanged, "BC.Event.Character.CastChanged");
 	UE_DEFINE_GAMEPLAY_TAG(Mask, "BC.Event.Character.Mask");
 	UE_DEFINE_GAMEPLAY_TAG(Order, "BC.Event.Character.Order");
+	UE_DEFINE_GAMEPLAY_TAG(Special, "BC.Event.Character.Special");
 	UE_DEFINE_GAMEPLAY_TAG(Traverse, "BC.Event.Character.Traverse");
 	UE_DEFINE_GAMEPLAY_TAG(Footstep, "BC.Event.CharacterFX.Footstep");
 	UE_DEFINE_GAMEPLAY_TAG(Land, "BC.Event.CharacterFX.Land");

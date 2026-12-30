@@ -62,6 +62,15 @@ void ABCArmWrestleGame::OnLeft(int32 Seat)
 	}
 }
 
+int64 ABCArmWrestleGame::GetKeep(int32 Seat) const
+{
+	// The same rules as OnLeft.
+	const int32 Other = 1 - Seat;
+	const bool bAgainstPlayer = Shared.Seats.IsValidIndex(Other) && !Shared.Seats[Other].bEmpty && !Shared.Seats[Other].bComputer;
+	const bool bLoses = !State.bWaiting && (bAgainstPlayer || GetNow() > State.StartAt);
+	return bLoses ? 0 : Super::GetKeep(Seat);
+}
+
 float ABCArmWrestleGame::GetStrength(int32 Seat) const
 {
 	if (Shared.Seats[Seat].bComputer)

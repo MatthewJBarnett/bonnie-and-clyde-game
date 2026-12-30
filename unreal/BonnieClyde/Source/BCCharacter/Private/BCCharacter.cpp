@@ -8,6 +8,7 @@
 #include "BCCharacterSettings.h"
 #include "BCCharacterTags.h"
 #include "BCCollision.h"
+#include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
 #include "BCPartyComponent.h"
@@ -15,6 +16,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
@@ -109,6 +111,7 @@ void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLocked, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bPlayerSide, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bFreeVault, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLimps, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bHoldForGround, Params);
 
 	Params.Condition = COND_SkipOwner;
@@ -232,6 +235,11 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 	if (!Combatant)
 	{
 		return;
+	}
+
+	if (SpecialEnds > 0.0 && (GetWorld()->GetTimeSeconds() > SpecialEnds || Condition != EBCCondition::Able))
+	{
+		EndSpecial();
 	}
 
 	if (!bArmedOnce && bPlayerSide)
@@ -592,6 +600,69 @@ float ABCCharacter::GetBleedOutFraction() const
 float ABCCharacter::GetReviveFraction() const
 {
 	return Down.Reviver && Down.ReviveEnd > Down.ReviveStart ? FMath::Clamp((GetServerTime() - Down.ReviveStart) / (Down.ReviveEnd - Down.ReviveStart), 0.f, 1.f) : 0.f;
+}
+
+// ---------------------------------------------------------------- specials
+
+void ABCCharacter::UseSpecial()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const TSharedPtr<FJsonObject> Person = Data && !Look.CastId.IsNone() ? Data->FindEntry(TEXT("cast"), Look.CastId) : nullptr;
+	const TSharedPtr<FJsonObject>* Special = nullptr;
+	if (!HasAuthority() || Condition != EBCCondition::Able || Now < SpecialReady || !Person.IsValid() || !Person->TryGetObjectField(TEXT("special"), Special) || !Special)
+	{
+		return;
+	}
+	double Seconds = 8.0;
+	double Cooldown = 60.0;
+	(*Special)->TryGetNumberField(TEXT("duration"), Seconds);
+	(*Special)->TryGetNumberField(TEXT("cooldown"), Cooldown);
+	if (!bSpecialElsewhere)
+	{
+		if (Look.CastId == TEXT("clyde"))
+		{
+			// Floor It: only at the wheel, and not used up on foot.
+			IBCVehicleInterface* Car = IsDrivingVehicle() ? Cast<IBCVehicleInterface>(ActiveSeat.Vehicle.Get()) : nullptr;
+			if (!Car)
+			{
+				return;
+			}
+			Car->Boost(1.45f, 1.25f, static_cast<float>(Seconds));
+		}
+		else if (Look.CastId == TEXT("buck"))
+		{
+			// Stand Fast
+			if (IBCCombatantInterface* Combatant = GetCombatant())
+			{
+				Combatant->SetDamageTakenScale(0.5f);
+			}
+		}
+		else if (Look.CastId == TEXT("dillinger"))
+		{
+			// Over the Counter
+			SetFreeVault(true);
+		}
+	}
+	SpecialReady = Now + FMath::Max(Cooldown, Seconds);
+	SpecialEnds = Now + FMath::Max(0.1, Seconds);
+	RaiseEvent(BCCharacterTags::Special, this, ActiveSeat.Vehicle, Look.CastId, static_cast<float>(Seconds));
+}
+
+void ABCCharacter::EndSpecial()
+{
+	SpecialEnds = 0.0;
+	if (!bSpecialElsewhere && Look.CastId == TEXT("buck"))
+	{
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->SetDamageTakenScale(1.f);
+		}
+	}
+	else if (!bSpecialElsewhere && Look.CastId == TEXT("dillinger"))
+	{
+		SetFreeVault(false);
+	}
 }
 
 // ---------------------------------------------------------------- limits on moving
@@ -1305,6 +1376,15 @@ void ABCCharacter::SetFreeVault(bool bFree)
 	{
 		bFreeVault = bFree;
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bFreeVault, this);
+	}
+}
+
+void ABCCharacter::SetLimp(bool bOn)
+{
+	if (HasAuthority() && bLimps != bOn)
+	{
+		bLimps = bOn;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bLimps, this);
 	}
 }
 

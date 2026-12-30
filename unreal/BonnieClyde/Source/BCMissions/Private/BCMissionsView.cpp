@@ -5,6 +5,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
+#include "BCMissionCrew.h"
 #include "BCMissionPlayerComponent.h"
 #include "BCMissionProp.h"
 #include "BCMissionRun.h"
@@ -18,6 +19,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 
 namespace
 {
@@ -55,6 +57,36 @@ namespace
 	}
 }
 
+bool UBCMissionsComponent::IsPairPlaying() const
+{
+	TArray<FName> Party;
+	if (const AGameStateBase* State = GetWorld()->GetGameState())
+	{
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			if (Member && !Member->IsInactive() && !Member->CastId.IsNone())
+			{
+				Party.AddUnique(Member->CastId);
+			}
+		}
+	}
+	if (Party.Num() == 1)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+			if (Person && !Person->GetCastId().IsNone())
+			{
+				Party.AddUnique(Person->GetCastId());
+			}
+		}
+	}
+	return BCMissionCrew::IsPair(Party);
+}
+
 APlayerController* UBCMissionsComponent::GetLocalPlayer() const
 {
 	if (GetNetMode() == NM_DedicatedServer)
@@ -86,7 +118,7 @@ bool UBCMissionsComponent::GetMissionView(const APlayerState* Player, FBCMission
 	}
 	const FBCStageDef* Stage = Run->GetStage();
 	Out.Id = Def->Id;
-	Out.Title = Def->Title;
+	Out.Title = Run->Words(Def->Title);
 	Out.StageType = Stage ? FBCStageDef::TypeName(Stage->Type) : NAME_None;
 	Out.Objective = Run->GetObjectiveText();
 	Out.Music = Run->Music;
@@ -120,7 +152,7 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("start"), 0.f, Run);
 			if (UI)
 			{
-				UI->ShowTitleCard(Def->Title, Def->Date, 4.5f);
+				UI->ShowTitleCard(Run->Words(Def->Title), Def->Date, 4.5f);
 			}
 		}
 		break;
@@ -303,7 +335,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	{
 		return false;
 	}
-	Out.Title = Def->Title;
+	Out.Title = Run->Words(Def->Title);
 	Out.Text = Text;
 	Out.Count = Run->Count;
 	Out.Needed = Run->Needed;
@@ -449,7 +481,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	if (Def && !Def->bEncounter && Run->Phase == EBCRunPhase::Passed && !SeenResults.Contains(Run->Serial))
 	{
 		Out.Id = Def->Id;
-		Out.Title = Def->Title;
+		Out.Title = Run->Words(Def->Title);
 		Out.Date = Def->Date;
 		Out.Text = Run->Result.Text;
 		Out.bFinished = true;
@@ -471,7 +503,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	if (Def && !Def->bEncounter && Run->Phase == EBCRunPhase::Failed)
 	{
 		Out.Id = Def->Id;
-		Out.Title = Def->Title;
+		Out.Title = Run->Words(Def->Title);
 		Out.Date = Def->Date;
 		Out.Text = Run->Result.Text;
 		Out.bFailed = true;
@@ -509,10 +541,11 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	if (Offered)
 	{
 		Out.Id = Offered->Id;
-		Out.Title = Offered->Title;
+		const bool bPair = IsPairPlaying();
+		Out.Title = Offered->Words(Offered->Title, bPair);
 		Out.Date = Offered->Date;
 		Out.Giver = Offered->GiverName;
-		Out.Text = Offered->Blurb;
+		Out.Text = Offered->Words(Offered->Blurb, bPair);
 		if (!Offer->Refusal.IsEmpty())
 		{
 			Out.Text += TEXT("\n\n") + Offer->Refusal;
@@ -537,9 +570,10 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	{
 		const float Left = Next.Start - static_cast<float>(GetWorld()->GetGameState()->GetServerWorldTimeSeconds());
 		Out.Id = Chapter->Id;
-		Out.Title = Chapter->Title;
+		const bool bPair = IsPairPlaying();
+		Out.Title = Chapter->Words(Chapter->Title, bPair);
 		Out.Date = Chapter->Date;
-		Out.Text = Chapter->Blurb;
+		Out.Text = Chapter->Words(Chapter->Blurb, bPair);
 		Out.LineNames.Add(TEXT("Begins in"));
 		Out.LineValues.Add(ClockText(Left));
 		Out.bCanAnswer = !Next.Later.Contains(State);

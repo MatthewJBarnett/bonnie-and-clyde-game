@@ -41,6 +41,18 @@ struct FBCLineDef
 {
 	FName Speaker;
 	FString Text;
+
+	// ---- "Any crew" in docs/ARCHITECTURE.md: for every party but exactly Clyde and Bonnie. BCMissionCrew works it out.
+	/** Cast id to what that person says, or is told, instead. */
+	TMap<FName, FString> Own;
+	/** Anyone may say it; with Any filled in, in these words. */
+	bool bAny = false;
+	FString Any;
+	/** A part that one player keeps for the whole mission. */
+	FName As;
+	/** Left out unless the party is this large, or has this person in it. */
+	int32 IfParty = 0;
+	FName IfCast;
 };
 
 /** What a choice, a stage or a reward changes in the world. */
@@ -265,6 +277,8 @@ struct FBCSetupDef
 	bool bFreezeTime = false;
 	bool bSolo = false;
 	bool bDisarm = false;
+	/** They walk with a limp and lose no speed. */
+	TArray<FName> Limp;
 };
 
 /** Where an encounter may happen. */
@@ -314,6 +328,10 @@ struct FBCMissionDef
 	int32 AfterDay = -1;
 	int32 BeforeDay = -1;
 	FName NeedCharacter;
+	/** The party needs at least one of these. */
+	TArray<FName> NeedCast;
+	/** Written text to what every party but Clyde and Bonnie reads: objectives, prompts, options, endings, titles, blurb, epilogue. */
+	TMap<FString, FString> CrewText;
 
 	FBCSetupDef Setup;
 	TArray<FBCSpawnDef> Spawns;
@@ -327,6 +345,12 @@ struct FBCMissionDef
 	float CooldownHours = 24.f;
 	bool bOnce = false;
 
+	/** The text as this party reads it. */
+	const FString& Words(const FString& Text, bool bPair) const
+	{
+		const FString* Other = bPair || CrewText.IsEmpty() ? nullptr : CrewText.Find(Text);
+		return Other ? *Other : Text;
+	}
 	int32 FindLabel(FName Label) const;
 	/** The spawn that makes this key, also Key_3 of a group. Null when nothing does. */
 	const FBCSpawnDef* FindSpawn(FName Key) const;

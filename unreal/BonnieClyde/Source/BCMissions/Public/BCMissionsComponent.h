@@ -85,6 +85,8 @@ public:
 
 	// ---- Local
 	void ShowOffer(FName Id) { LocalOffer = Id; }
+	/** Exactly Clyde and Bonnie are here, a computer partner included: they read the texts as they were written. */
+	bool IsPairPlaying() const;
 
 	// ---- IBCMissionsInterface
 	virtual bool GetMissionView(const APlayerState* Player, FBCMissionView& Out) const override;

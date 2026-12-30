@@ -177,7 +177,8 @@ void ABCGalleryGame::TakeBack(int32 Seat)
 	if (Shooters.IsValidIndex(Seat) && Shooters[Seat].bLent)
 	{
 		Shooters[Seat].bLent = false;
-		if (IBCCombatantInterface* Body = IBCCombatantInterface::Get(GetSeatPawn(Seat)))
+		// The body that borrowed the gun, also when its player has lost the connection.
+		if (IBCCombatantInterface* Body = IBCCombatantInterface::Get(GetHeldPawn(Seat)))
 		{
 			// Exactly what they came with, so the range costs no ammunition and gives none away.
 			Body->SetLoadout(Shooters[Seat].Loadout, Shooters[Seat].Equipped);

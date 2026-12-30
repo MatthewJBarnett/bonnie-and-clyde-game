@@ -126,6 +126,10 @@ public:
 	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player); }
 	/** What to do now, with a default for stages without a text. */
 	FString GetObjectiveText() const;
+	/** Any machine: cast ids of everybody who plays along, in the order they joined, the computer's partner last. */
+	void GetParty(TArray<FName>& Out) const;
+	/** A text of this mission as this party reads it. */
+	FString Words(const FString& Text) const;
 	float GetServerTime() const;
 	float GetTimeLeft() const { return TimerEnd > 0.f ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
@@ -372,6 +376,9 @@ private:
 
 	// Speech
 	TArray<FBCLineDef> Queue;
+	/** Kept apart, so that this header does not need BCMissionCrew.h. */
+	TSharedPtr<struct FBCCrewMemory> CrewMemory;
+	TArray<TWeakObjectPtr<APawn>> Limping;
 	bool bTalking = false;
 	double SpeechEnd = 0.0;
 	TWeakObjectPtr<AActor> Talking;

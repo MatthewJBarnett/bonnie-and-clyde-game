@@ -496,6 +496,31 @@ void UBCMinigamePlayerComponent::ShowOverlay(bool bShow)
 
 void UBCMinigamePlayerComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+	// The interface and the key bindings belong to the person at this machine and outlive this connection: give them back.
+	APlayerController* Controller = GetController();
+	if (Controller && Controller->IsLocalController() && (bHeldControls || bViewSet))
+	{
+		if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(Controller))
+		{
+			Player->SetInputBlocked(InputSource, false);
+		}
+		const UBCInputSubsystem* Input = UBCInputSubsystem::Get(this);
+		if (Input && Held == EBCMinigameHold::Look)
+		{
+			Input->SetContextActive(Controller->GetLocalPlayer(), BCInput::ContextWeapon, true);
+			Input->SetContextActive(Controller->GetLocalPlayer(), BCInput::ContextFoot, true);
+		}
+		if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Controller))
+		{
+			UI->SetHudHidden(InputSource, false);
+		}
+		if (bViewSet && Controller->PlayerCameraManager)
+		{
+			Controller->PlayerCameraManager->UnlockFOV();
+		}
+		Held = EBCMinigameHold::Free;
+		bHeldControls = bViewSet = false;
+	}
 	ShowOverlay(false);
 	Super::EndPlay(Reason);
 }

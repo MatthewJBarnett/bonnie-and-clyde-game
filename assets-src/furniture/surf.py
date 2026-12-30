@@ -110,7 +110,7 @@ def painted_wood(name, variants, seed=20, w=1.6, h=.8, W=4096, H=2048, planks=4)
     """Old gloss paint on boards: brush marks, alligatoring, chips down to an older coat and to wood."""
     T = Tex(w, h, W, H, seed); br = T.streak(.10, .0011); br2 = T.streak(.03, .0006); sag = T.fbm(.3)
     e, _ = T.cells(.009, .55); warp = T.fbm(.05); crk = ss(.075, .015, e + .03 * warp) * ss(.2, 1.4, T.fbm(.28)); fib = T.streak(.08, .0008)
-    n = T.fbm(.12, .05) * .8 + .35 * T.fbm(.012, .006) + .25 * T.streak(.05, .003); chip = ss(2.02, 2.08, n); halo = ss(1.86, 1.93, n); edge = np.clip(halo - chip, 0, 1); grime = ss(.1, 2.2, T.fbm(.3)); scr = T.lines(140, .01, .12, 1, .3, seed=seed); drip = ss(1.2, 2.4, T.streak(.2, .01)); dents = T.blobs(50, .001, .004, seed, 3)
+    n = T.fbm(.12, .05) * .8 + .35 * T.fbm(.012, .006) + .25 * T.streak(.05, .003); chip = ss(2.28, 2.34, n); halo = ss(2.12, 2.19, n); edge = np.clip(halo - chip, 0, 1); grime = ss(.1, 2.2, T.fbm(.3)); scr = T.lines(140, .01, .12, 1, .3, seed=seed); drip = ss(1.2, 2.4, T.streak(.2, .01)); dents = T.blobs(50, .001, .004, seed, 3)
     dens = np.clip(.5 + .18 * fib, 0, 1); Hh = .00006 * br + .00003 * br2 + .00005 * sag - .00016 * crk - .00028 * chip - .00012 * halo - .00006 * scr - .0003 * dents; N = T.normal(Hh); cav = np.clip(1 + T.cavity(Hh, 5) * 2200, .5, 1); R = .40 + .06 * T.fbm(.15) + .05 * br + .18 * grime * .6 + .4 * chip + .15 * crk + .1 * scr
     wd = cm(hx('b48d5e'), hx('6d4b2c'), dens)
     for v, (col, under) in variants.items():

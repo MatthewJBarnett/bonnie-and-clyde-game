@@ -150,6 +150,29 @@ void ABCDiceGame::OnLeft(int32 Seat)
 	}
 }
 
+int64 ABCDiceGame::GetKeep(int32 Seat) const
+{
+	// The same rules as OnLeft, or a friend who pulls the plug would double what is on the ground.
+	int64 Keep = Super::GetKeep(Seat);
+	if (State.Stage == EBCDiceStage::Settled || (State.Point == 0 && State.Stage != EBCDiceStage::Rolling))
+	{
+		return Keep;
+	}
+	const auto Bet = [this](int32 Other)
+	{
+		return State.Bets.IsValidIndex(Other) && CanPlay(Other) && State.Bets[Other] != 255 ? FMath::Min(State.Unit * State.Bets[Other], Shared.Seats[Other].Stack) : 0;
+	};
+	if (Seat != State.Shooter)
+	{
+		return FMath::Max<int64>(0, Keep - Bet(Seat));
+	}
+	for (int32 Other = 0; Other < Shared.Seats.Num(); ++Other)
+	{
+		Keep -= Other != Seat ? Bet(Other) : 0;
+	}
+	return FMath::Max<int64>(0, Keep);
+}
+
 void ABCDiceGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 {
 	if (Act.Verb == VerbBet && State.Stage == EBCDiceStage::Bets && Seat != State.Shooter && CanPlay(Seat) && State.Bets.IsValidIndex(Seat))

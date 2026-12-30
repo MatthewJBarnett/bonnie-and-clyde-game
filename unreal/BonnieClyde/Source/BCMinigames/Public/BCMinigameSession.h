@@ -66,6 +66,10 @@ public:
 
 	/** Server: cents each player puts down; 0 when no money is involved. Everybody else reads Shared.BuyIn. */
 	virtual int64 GetBuyIn() const { return 0; }
+	/** Server: cents this player would have back if they walked away now. The saved game remembers it, so that a lost line does not cost the stake. */
+	virtual int64 GetKeep(int32 Seat) const;
+	/** Server: names the money of one player at one table. It is paid back once. */
+	FString GetTicket(int32 Seat) const { return Privates.IsValidIndex(Seat) ? Privates[Seat].Ticket : FString(); }
 
 	// ---- Server
 	/** False when it cannot be played here. */
@@ -119,6 +123,8 @@ protected:
 	/** 0 to 1 from the opponent's own skill or the difficulty. */
 	float GetOpponentSkill(int32 Seat) const;
 	int32 FirstPlayer() const;
+	/** Server: the body that sat down. Known also when its player has lost the connection and nobody else can tell whose it is. */
+	APawn* GetHeldPawn(int32 Seat) const;
 	const FString& GetSeatName(int32 Seat) const { return Shared.Seats[Seat].Name; }
 
 	// ---- Any machine
@@ -150,6 +156,8 @@ private:
 		int64 PaidOut = 0;
 		float Skill = 0.5f;
 		FName Id;
+		FString Ticket;
+		TWeakObjectPtr<APawn> Person;
 		bool bMadeBody = false;
 		bool bSat = false;
 		FTransform StoodAt;

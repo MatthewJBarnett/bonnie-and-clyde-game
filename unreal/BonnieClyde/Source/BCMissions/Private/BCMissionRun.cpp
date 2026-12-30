@@ -1,6 +1,8 @@
 #include "BCMissionRun.h"
 
 #include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
+#include "BCMissionCrew.h"
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
@@ -124,6 +126,44 @@ const FBCMissionUse* ABCMissionRun::FindUse(const AActor* Actor) const
 	return Actor ? Uses.FindByPredicate([Actor](const FBCMissionUse& Use) { return Use.Actor == Actor; }) : nullptr;
 }
 
+void ABCMissionRun::GetParty(TArray<FName>& Out) const
+{
+	Out.Reset();
+	for (const APlayerState* Member : Members)
+	{
+		const ABCPlayerState* Player = Cast<ABCPlayerState>(Member);
+		if (Player && !Player->CastId.IsNone())
+		{
+			Out.AddUnique(Player->CastId);
+		}
+	}
+	if (Out.Num() == 1)
+	{
+		TArray<APawn*> Partners;
+		BCMissionWorld::GetPartners(GetWorld(), Partners);
+		for (const APawn* Partner : Partners)
+		{
+			const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+			if (Person && !Person->GetCastId().IsNone())
+			{
+				Out.AddUnique(Person->GetCastId());
+			}
+		}
+	}
+}
+
+FString ABCMissionRun::Words(const FString& Text) const
+{
+	const FBCMissionDef* Mission = GetDef();
+	if (!Mission || Mission->CrewText.IsEmpty() || Text.IsEmpty())
+	{
+		return Text;
+	}
+	TArray<FName> Party;
+	GetParty(Party);
+	return Mission->Words(Text, Party.IsEmpty() || BCMissionCrew::IsPair(Party));
+}
+
 FString ABCMissionRun::GetObjectiveText() const
 {
 	const FBCStageDef* Stage = GetStage();
@@ -133,7 +173,7 @@ FString ABCMissionRun::GetObjectiveText() const
 	}
 	if (!Stage->Objective.IsEmpty())
 	{
-		return Stage->Objective;
+		return Words(Stage->Objective);
 	}
 	switch (Stage->Type)
 	{

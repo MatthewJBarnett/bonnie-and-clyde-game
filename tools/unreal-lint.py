@@ -191,7 +191,7 @@ for file in files:
         text = m.group(0)
         if 'nullptr :' not in text and not re.search(r'ToRawPtr\s*\([^)]*GetPawn', text):
             report(file.module, 'lesson', file.path, line_of(file.code, m.start()), 'a ? b : X->GetPawn(): wrap it in ToRawPtr')
-    for m in re.finditer(r'\?\s*[\w.>()-]*->GetPawn\(\)\s*:', file.code):
+    for m in re.finditer(r'\?\s*[\w.>()-]*->GetPawn\(\)\s*:(?!\s*nullptr)', file.code):
         report(file.module, 'lesson', file.path, line_of(file.code, m.start()), 'a ? X->GetPawn() : b: wrap it in ToRawPtr')
     if 'EPathFollowingRe' in file.code and 'Navigation/PathFollowingComponent.h' not in file.raw:
         report(file.module, 'lesson', file.path, 1, 'path-following results need Navigation/PathFollowingComponent.h')
@@ -383,7 +383,7 @@ for file in files:
         if at not in ends:
             ends[at] = scope_end(code, at)
         return ends[at]
-    for m in re.finditer(r'\b(\w+)->(\w+)\s*\(', code):
+    for m in re.finditer(r'(?<![.>\w])(\w+)->(\w+)\s*\(', code):
         above = [t for at, t in known.get(m.group(1), []) if at < m.start() < end_of(at)]
         if not above or not re.match(r'(IBC|UBC|ABC)', above[-1]):
             continue

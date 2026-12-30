@@ -318,9 +318,9 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 		TArray<FString> Texts;
 		for (const FBCOptionDef& Option : Stage.Options)
 		{
-			Texts.Add(Option.Text);
+			Texts.Add(Words(Option.Text));
 		}
-		OpenBallot(EBCBallotKind::Choice, Stage.Prompt, Texts, Stage.TimeLimit > 0.f ? Stage.TimeLimit : (Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f));
+		OpenBallot(EBCBallotKind::Choice, Words(Stage.Prompt), Texts, Stage.TimeLimit > 0.f ? Stage.TimeLimit : (Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f));
 		break;
 	}
 
@@ -755,7 +755,7 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 				// The ground may only have loaded now.
 				Goal = GroundOf(Stage.At);
 			}
-			OfferUse(Stage.Key, Goal, Stage.Prompt.IsEmpty() ? TEXT("Use") : Stage.Prompt, Stage.Hold, 260.f);
+			OfferUse(Stage.Key, Goal, Stage.Prompt.IsEmpty() ? FString(TEXT("Use")) : Words(Stage.Prompt), Stage.Hold, 260.f);
 		}
 		return false;
 	}
@@ -815,7 +815,7 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 		if (BCMissionWorld::DistanceToPlayers(GetWorld(), Goal) < 60.0 * Metre)
 		{
-			const FString Label = Stage.Prompt.IsEmpty() ? TEXT("Leave the ") + BCMissionWorld::ItemName(GetWorld(), Stage.Item).ToLower() : Stage.Prompt;
+			const FString Label = Stage.Prompt.IsEmpty() ? TEXT("Leave the ") + BCMissionWorld::ItemName(GetWorld(), Stage.Item).ToLower() : Words(Stage.Prompt);
 			OfferUse(NAME_None, Goal, Label, 2.f, 260.f);
 		}
 		return false;
@@ -989,7 +989,7 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 	Scene = FBCMissionScene();
 	Scene.Serial = static_cast<uint16>(++LastSerial);
 	Scene.Start = GetServerTime() + 0.15f;
-	Scene.Title = Stage.Title;
+	Scene.Title = Words(Stage.Title);
 	Scene.Flash = Stage.Flash;
 	Scene.Fade = Stage.Fade;
 	Scene.Ambient = Stage.bSilence ? FName(TEXT("silence")) : Stage.Ambient;
@@ -1313,7 +1313,7 @@ bool ABCMissionRun::TickChase(const FBCStageDef& Stage, float DeltaSeconds)
 	SetMeter(static_cast<float>(1.0 - FMath::Clamp(Distance / Limit, 0.0, 1.0)), TEXT("Close"));
 	if (FarFor > (bLimit ? 7.f : 14.f))
 	{
-		Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" got away.") : Stage.FailMessage);
+		Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" got away.") : Words(Stage.FailMessage));
 	}
 	return false;
 }
@@ -1364,14 +1364,14 @@ bool ABCMissionRun::TickFollow(const FBCStageDef& Stage, float DeltaSeconds)
 		if (Clock2 >= 1.f)
 		{
 			bDetected = true;
-			Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" noticed you.") : Stage.FailMessage);
+			Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" noticed you.") : Words(Stage.FailMessage));
 			return false;
 		}
 	}
 	FarFor = Distance > Stage.MaxDistance && Clock > 12.f ? FarFor + DeltaSeconds : 0.f;
 	if (FarFor > (bGuide ? 45.f : 12.f))
 	{
-		Fail(Stage.FailMessage.IsEmpty() ? TEXT("You lost ") + SpeakerName(Stage.Key) + TEXT(".") : Stage.FailMessage);
+		Fail(Stage.FailMessage.IsEmpty() ? TEXT("You lost ") + SpeakerName(Stage.Key) + TEXT(".") : Words(Stage.FailMessage));
 	}
 	return false;
 }
@@ -1509,7 +1509,7 @@ bool ABCMissionRun::TickRace(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 		if (RivalGates[Index] >= Gates.Num())
 		{
-			Fail(Stage.FailMessage.IsEmpty() ? TEXT("Somebody else won.") : Stage.FailMessage);
+			Fail(Stage.FailMessage.IsEmpty() ? FString(TEXT("Somebody else won.")) : Words(Stage.FailMessage));
 			return false;
 		}
 	}
@@ -1522,7 +1522,7 @@ bool ABCMissionRun::TickDefend(const FBCStageDef& Stage, float DeltaSeconds)
 	{
 		if (!IsSlotFine(*Slot))
 		{
-			Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" is dead.") : Stage.FailMessage);
+			Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" is dead.") : Words(Stage.FailMessage));
 			return false;
 		}
 		Goal = Slot->Place;
@@ -1736,7 +1736,7 @@ void ABCMissionRun::StartGame(const FBCStageDef& Stage)
 	}
 	FBCMinigameRequest Request;
 	Request.Players.Add(First);
-	Request.Label = Stage.Objective;
+	Request.Label = Words(Stage.Objective);
 	if (!Games->ReadOptions(Stage.Game.ToString(), Stage.GameOptions, Request))
 	{
 		return;
@@ -1822,7 +1822,7 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 		if (Clock > 1.f && !IsValid(UsePoint))
 		{
 			MarkPlace(Goal, 0.f, EBCMarkerKind::Goal, FString());
-			OfferUse(NAME_None, Goal, GameState == 2 ? TEXT("Try again") : (Stage.Objective.IsEmpty() ? TEXT("Begin") : Stage.Objective), GameState == 2 ? 0.4f : 5.f, 320.f);
+			OfferUse(NAME_None, Goal, GameState == 2 ? FString(TEXT("Try again")) : (Stage.Objective.IsEmpty() ? FString(TEXT("Begin")) : Words(Stage.Objective)), GameState == 2 ? 0.4f : 5.f, 320.f);
 		}
 		return false;
 

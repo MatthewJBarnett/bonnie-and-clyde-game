@@ -753,3 +753,41 @@ bool UBCMinigameServiceComponent::IsBroke(FName Opponent) const
 	const FLoss* Loss = Losses.Find(Opponent);
 	return Loss && Loss->Day == GetDay() && Loss->Stakes >= UBCMinigameSettings::Get().OpponentStakesPerDay;
 }
+
+// ---------------------------------------------------------------- money on a table, in the saved game
+
+void UBCMinigameServiceComponent::NoteSettled(const FString& Ticket)
+{
+	if (!Ticket.IsEmpty())
+	{
+		Settled.Add(Ticket);
+	}
+}
+
+FString UBCMinigameServiceComponent::WritePlayerSave(const ABCPlayerState* Player) const
+{
+	const ABCMinigameSession* Session = Cast<ABCMinigameSession>(FindSessionOf(Player));
+	const int32 Seat = Session ? Session->FindSeat(Player) : INDEX_NONE;
+	const int64 Cents = Seat != INDEX_NONE ? Session->GetKeep(Seat) : 0;
+	// Never empty: an empty answer would leave the last amount in the record.
+	return Cents > 0 ? FString::Printf(TEXT("%lld %s"), Cents, *Session->GetTicket(Seat)) : FString(TEXT("0"));
+}
+
+void UBCMinigameServiceComponent::ReadPlayerSave(ABCPlayerState* Player, const FString& Text, int32 Version)
+{
+	FString Amount;
+	FString Ticket;
+	if (!Player || !GetOwner()->HasAuthority() || !Text.Split(TEXT(" "), &Amount, &Ticket) || Ticket.IsEmpty() || Settled.Contains(Ticket))
+	{
+		return;
+	}
+	const int64 Cents = FCString::Atoi64(*Amount);
+	if (Cents > 0 && Player->AddMoney(Cents))
+	{
+		Settled.Add(Ticket);
+		if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+		{
+			Things->Notify(UBCMinigamePlayerComponent::GetPerson(Player), FText::FromString(FString::Printf(TEXT("Your $%.2f from the table was kept for you"), Cents / 100.0)), false);
+		}
+	}
+}

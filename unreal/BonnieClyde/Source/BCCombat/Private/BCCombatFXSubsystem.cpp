@@ -12,6 +12,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
@@ -473,6 +474,10 @@ void UBCCombatFXSubsystem::FireLight(int32 Key, const FVector& Location, float R
 
 void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direction, const FBCWeaponDef& Weapon, const FVector& Carried)
 {
+	const UWorld* World = GetWorld();
+	const UBCUIServiceBase* UI = World ? UBCUIServiceBase::Get(World->GetFirstPlayerController()) : nullptr;
+	// For people whom flicker can hurt.
+	const float Bright = FMath::Clamp((UI ? UI->GetSetting(TEXT("access.flash"), 100.f) : 100.f) * 0.01f, 0.f, 1.f);
 	const bool bShot = Weapon.Ammo == EBCAmmo::Shell12;
 	const bool bRifle = Weapon.Ammo == EBCAmmo::Cal3006;
 	const float Power = bRifle ? 1.5f : bShot ? 1.4f : 0.8f;
@@ -483,7 +488,7 @@ void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direct
 	Star.Life = 0.035f;
 	Star.SizeStart = 22.f * Power * Random.FRandRange(0.8f, 1.25f);
 	Star.SizeEnd = Star.SizeStart * 1.5f;
-	Star.Color = FLinearColor(1.f, 0.72f, 0.38f);
+	Star.Color = FLinearColor(1.f * Bright, 0.72f * Bright, 0.38f * Bright);
 	Add(EBCParticle::Flash, Star);
 	FBCParticle Tongue = Star;
 	Tongue.Location = Location + Direction * 20.f * Power;
@@ -522,7 +527,7 @@ void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direct
 		Spark.Color = FLinearColor(1.f, 0.6f, 0.25f);
 		Add(EBCParticle::Spark, Spark);
 	}
-	Flash(Location + Direction * 25.f, 2600.f * Power, 1700.f * Power, 0.05f, FLinearColor(1.f, 0.68f, 0.38f), 0);
+	Flash(Location + Direction * 25.f, 2600.f * Power * Bright, 1700.f * Power, 0.05f, FLinearColor(1.f, 0.68f, 0.38f), 0);
 	Niagara(FName(TEXT("muzzle")), Location, Direction, Power);
 	Tell(BCTags::Event_CombatFX_Shot, Location, Weapon.Id, Weapon.Noise);
 }

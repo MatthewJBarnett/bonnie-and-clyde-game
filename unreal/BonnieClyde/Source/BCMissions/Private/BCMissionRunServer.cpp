@@ -7,6 +7,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCMissionCrew.h"
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
@@ -178,7 +179,7 @@ void ABCMissionRun::GoTo(int32 Index)
 		else if (Stage.Type == EBCStageType::Ending)
 		{
 			Ending = Stage.EndingId;
-			EndingText = Stage.EndingText;
+			EndingText = Words(Stage.EndingText);
 			AddEffects(Stage.OnDone);
 			++Index;
 		}
@@ -389,6 +390,19 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		if (!IsValid(Members[Index]) || Members[Index]->IsInactive())
 		{
 			Members.RemoveAt(Index);
+		}
+	}
+	if (!Def->Setup.Limp.IsEmpty() && Limping.IsEmpty() && Phase == EBCRunPhase::Playing)
+	{
+		// Bonnie's burnt leg after June 1933. For looks only.
+		for (const FName Id : Def->Setup.Limp)
+		{
+			APawn* Person = Cast<APawn>(FindCast(Id));
+			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+			{
+				Character->SetLimp(true);
+				Limping.Add(Person);
+			}
 		}
 	}
 	if (!Leader || !Members.Contains(Leader))
@@ -694,7 +708,7 @@ void ABCMissionRun::Pass()
 	Result = FBCMissionResult();
 	Result.Seconds = Seconds;
 	Result.Kills = static_cast<uint8>(FMath::Clamp(Kills, 0, 255));
-	Result.Text = EndingText.IsEmpty() ? Def->Epilogue : EndingText;
+	Result.Text = EndingText.IsEmpty() ? Words(Def->Epilogue) : EndingText;
 	const float Accuracy = Shots > 0 ? 100.f * FMath::Min(Hits, Shots) / Shots : 0.f;
 	for (int32 Index = 0; Index < Def->Medals.Num() && Index < 8; ++Index)
 	{
@@ -787,6 +801,14 @@ void ABCMissionRun::ReleaseEverybody()
 {
 	LockViewers(false);
 	SetLimping(false);
+	for (const TWeakObjectPtr<APawn>& Person : Limping)
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person.Get()))
+		{
+			Character->SetLimp(false);
+		}
+	}
+	Limping.Reset();
 	SetDisarmed(false);
 	SetHidePartner(false);
 	for (const FName Character : Dressed)
@@ -1689,7 +1711,21 @@ FString ABCMissionRun::SpeakerName(FName Speaker) const
 
 void ABCMissionRun::QueueLines(const TArray<FBCLineDef>& Lines)
 {
-	Queue.Append(Lines);
+	if (!CrewMemory.IsValid())
+	{
+		CrewMemory = MakeShared<FBCCrewMemory>();
+	}
+	TArray<FName> Party;
+	GetParty(Party);
+	for (const FBCLineDef& Written : Lines)
+	{
+		// Decided here, once, so that everybody hears the same.
+		FBCLineDef Line = Written;
+		if (BCMissionCrew::Resolve(Line, Party, *CrewMemory, [this](FName Id) { return FindSlot(Id) != nullptr; }))
+		{
+			Queue.Add(MoveTemp(Line));
+		}
+	}
 }
 
 void ABCMissionRun::TickSpeech(float Now)

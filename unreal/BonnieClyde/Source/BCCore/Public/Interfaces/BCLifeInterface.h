@@ -298,6 +298,8 @@ public:
 	virtual void BurnPlace(FName PlaceId, float Hours) = 0;
 	/** Somebody paid for the repairs, or a mission wants it whole. */
 	virtual void RestorePlace(FName PlaceId) = 0;
+	/** Prices there from now on: 1 is ordinary. A mission or an encounter changed how the keeper sees the gang. */
+	virtual void SetPriceFactor(FName PlaceId, float Factor) {}
 	/** Whoever builds the interiors: a seat, a counter, a bed. Activity: sit work sleep talk cook drink pray ... Z on the floor, facing the way the person looks. */
 	virtual void RegisterSpot(FName PlaceId, FName Activity, const FTransform& Spot) = 0;
 

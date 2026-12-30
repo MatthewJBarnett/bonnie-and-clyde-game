@@ -281,8 +281,7 @@ void UBCAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Listen(TEXT("BC.Event.VehicleFX"), &UBCAudioSubsystem::OnVehicle);
 	Listen(TEXT("BC.Event.Train.Whistle"), &UBCAudioSubsystem::OnVehicle);
 	Listen(TEXT("BC.Event.AI.Speech"), &UBCAudioSubsystem::OnSpeech);
-	Listen(TEXT("BC.Event.Law.Bark"), &UBCAudioSubsystem::OnSpeech);
-	Listen(TEXT("BC.Event.Law.Shot"), &UBCAudioSubsystem::OnLaw);
+	Listen(TEXT("BC.Event.BuildingFX.Door"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Weather.Thunder"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.InteractionFX"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Time.Hour"), &UBCAudioSubsystem::OnWorldEvent);
@@ -938,15 +937,6 @@ void UBCAudioSubsystem::OnCombat(const FBCEvent& Event)
 	else if (Tag == TEXT("BC.Event.CombatFX.Action"))
 	{
 		Action(Event.Instigator, Event.Name, FMath::RoundToInt32(Event.Amount), At);
-	}
-}
-
-void UBCAudioSubsystem::OnLaw(const FBCEvent& Event)
-{
-	// Position is where the bullet went; the gun is in the officer's hands
-	if (Event.Instigator)
-	{
-		Shot(Event.Instigator->GetActorLocation() + FVector(0.0, 0.0, 50.0), Event.Name);
 	}
 }
 

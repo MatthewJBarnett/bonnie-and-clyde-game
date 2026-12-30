@@ -146,7 +146,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	const FBCPlayStyle& Style = Person->GetStyle();
 	const IBCCombatantInterface* Combatant = Person->GetCombatant();
 	const float Hurt = Combatant ? FMath::Clamp(1.f - Combatant->GetMoveScale(), 0.f, 1.f) : 0.f;
-	F.Limp = FMath::Clamp(Style.Limp + Hurt * 1.6f, 0.f, 1.5f);
+	F.Limp = FMath::Clamp(Style.Limp + (Person->IsLimping() ? 0.55f : 0.f) + Hurt * 1.6f, 0.f, 1.5f);
 	F.Sway = Style.Sway;
 	F.Swagger = Style.Swagger * (1.f - Hurt);
 	F.Stoop = FMath::Clamp(Style.Stoop + Hurt * 0.5f, 0.f, 1.f);

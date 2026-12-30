@@ -149,7 +149,6 @@ private:
 	void OnCharacter(const FBCEvent& Event);
 	void OnVehicle(const FBCEvent& Event);
 	void OnSpeech(const FBCEvent& Event);
-	void OnLaw(const FBCEvent& Event);
 	void OnWorldEvent(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
 

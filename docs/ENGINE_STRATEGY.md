@@ -8,7 +8,7 @@ A browser game cannot equal that. The strategy is to spend effort where players 
 2. **Materials second.** Albedo, normal and roughness on everything, variation that hides tiling, wetness and dust that respond to weather.
 3. **Density third.** Instancing, streaming, LOD and impostors, so towns, fields and crowds feel full.
 4. **Simulation depth.** Witnesses, phone lines, jurisdictions, newspapers and a manhunt that learns. These depend on design, not GPU power, so this is where we can compete.
-5. **Real assets where procedural falls short.** Faces, hands and animation are the hardest to generate. Replace them with openly licensed scans, rigs and motion capture, logged in `ASSETS.md`.
+5. **Our own models, made in Blender.** Everything is modelled, textured, rigged and animated by us (`docs/BLENDER.md`). Faces, hands and animation are the hardest, so they get the most passes.
 6. **WebGPU.** Move the renderer when the feature set is stable: compute culling, clustered lights, better global illumination.
 
 ## Track 2: a native version (later)

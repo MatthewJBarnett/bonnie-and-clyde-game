@@ -3,6 +3,7 @@
 Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with no network access other than its own files.
 
 ## Rules for every contributor
+0. **Check `docs/CLAIMS.md` first.** If your area is listed there and your instructions do not contain the words "claimed builder", someone else is already building it: change nothing and finish immediately with the reply "covered by another agent".
 1. **Own your folder.** Edit only the files you own. Need something from another system? Call its contract below with
    optional chaining (`ctx.sys.audio?.play(...)`), and design so the game still works when it is missing.
 2. A system is `src/systems/<id>/index.js` with `export default { id, order, loading:'text', init(ctx)->api, ready?(ctx), update?(dt,ctx), runWhenPaused? }`.
@@ -17,10 +18,10 @@ Three.js r188 (WebGL2), plain ES modules, esbuild. Browser game, must load with 
    merge static geometry, InstancedMesh for repeats, LOD, share materials from `render.materials`.
 9. Do NOT run git commands that change anything (no add/commit/stash/checkout/reset). The lead commits. Do not run npm install, or edit package.json, src/core, src/main.js, tools or src/data/locations.js; report what you need instead.
 10. Commits aside, no TODOs or placeholder features: a thing on screen must work. No model names in files.
-11. Content rules in `docs/DIMENSIONS.md` apply. Downloaded assets (allowed only from GitHub/npm with CC0/CC-BY/MIT licences) go to `public/assets/<you>/`, logged in `docs/ASSETS.md` by appending; total repo budget 40 MB. Prefer procedural.
+11. Content rules in `docs/DIMENSIONS.md` apply. **No outside assets**: every model, texture, rig, animation and sound is our own work. Models are made in Blender by script, see `docs/BLENDER.md`. Never download, convert or trace someone else's asset. Libraries from npm are fine.
 
 ## ctx
-`THREE, renderer, scene, camera, canvas, ui(DOM overlay), bus, entities, input, state, rng, makeRng, sys, content, quality, test, elapsed, realDt, paused, timeScale, render, reportError`.
+`THREE, assets (GLB loader, see src/core/assets.js), renderer, scene, camera, canvas, ui(DOM overlay), bus, entities, input, state, rng, makeRng, sys, content, quality, test, elapsed, realDt, paused, timeScale, render, reportError`.
 See `src/core/*` for entities, input actions, state shape. `ctx.input.context` is `'game' | 'ui' | 'cutscene'`.
 `ctx.entities.damage(entity, amount, {source,weapon,point,dir,part,nonLethal})` is the only way to hurt anything.
 Entity kinds: ped, vehicle, prop, animal, pickup, player (Bonnie and Clyde are kind `ped` with tags `player`/`partner` and ids `clyde`,`bonnie`).

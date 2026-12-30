@@ -4,6 +4,7 @@ import {createEntities} from './core/entities.js';
 import {createInput} from './core/input.js';
 import {newState} from './core/state.js';
 import {rng} from './core/rng.js';
+import {createAssets} from './core/assets.js';
 import {fallbackWorld,fallbackPhysics} from './core/fallbacks.js';
 import {systems,content} from 'virtual:registry';
 const params=new URLSearchParams(location.search);const has=k=>params.has(k)||(globalThis.__opts?.[k]!==undefined);
@@ -13,7 +14,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:!test,powerPreference:'
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(test?1:Math.min(devicePixelRatio,1.75));
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,4500);camera.position.set(-720,6,1215);camera.lookAt(-720,1.5,1195);
 const bus=createBus();
-const ctx={THREE,renderer,scene,camera,canvas,ui:document.getElementById('ui'),bus,entities:createEntities(bus),input:createInput(canvas),state:newState(),rng:rng(Date.now()>>>0),makeRng:rng,sys:{},content,
+const ctx={THREE,assets:createAssets(reportError),renderer,scene,camera,canvas,ui:document.getElementById('ui'),bus,entities:createEntities(bus),input:createInput(canvas),state:newState(),rng:rng(Date.now()>>>0),makeRng:rng,sys:{},content,
  quality:globalThis.__opts?.quality||params.get('quality')||(test?'low':'high'), // low|medium|high|ultra
  test,elapsed:0,frame:0,paused:false,timeScale:1,
  render:()=>renderer.render(scene,camera), // the render system replaces this with its post-processing pipeline

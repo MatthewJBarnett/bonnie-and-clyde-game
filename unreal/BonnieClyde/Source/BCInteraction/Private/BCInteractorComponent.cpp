@@ -611,11 +611,20 @@ void UBCInteractorComponent::Scan()
 			TArray<FBCInteractOption> Options;
 			Service->BuildOptions(Candidate.Target, Person, Options);
 			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
-			if (!Options.IsEmpty())
+			if (Options.IsEmpty())
+			{
+				continue;
+			}
+			// Handing something to a friend who stands close (order 9) steps back when something the job needs (below 0) is in view as well.
+			const bool bFirst = BestOptions.IsEmpty();
+			if (bFirst || Options[0].Order < 0)
 			{
 				Best = Candidate.Target;
 				BestOptions = MoveTemp(Options);
 				Service->DescribeTarget(Best, Person, BestLocation, BestName);
+			}
+			if (BestOptions[0].Order < 9)
+			{
 				break;
 			}
 		}

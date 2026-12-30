@@ -61,6 +61,7 @@ private:
 	void ReleaseAll();
 	/** Keys for a page. Without a window nothing has the focus, so the page is found and given it. */
 	void TapPage(const FKey& Key) const;
+	void CloseWrongPage() const;
 	/** Held long enough to count as a hold, or only tapped, whichever the thing in front asks for. True when the key is up again. */
 	bool UseKey(double T, double From, bool bHold, double Seconds);
 	/** The first seconds in a driven car: waits for the engine, then W. True when that is done. */

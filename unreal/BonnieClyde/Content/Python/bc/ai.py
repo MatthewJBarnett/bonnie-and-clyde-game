@@ -284,18 +284,32 @@ def allow_crowd(base):
         warn('%s: %s (%s)' % (base.get_name(), ', '.join(wanted), error))
 
 
+def blend_of(material):
+    """The blend mode a material really has: its own, or that of the material it comes from."""
+    while isinstance(material, unreal.MaterialInstance):
+        own = prop(material, 'base_property_overrides')
+        if own and prop(own, 'override_blend_mode', False):
+            return prop(own, 'blend_mode')
+        material = prop(material, 'parent')
+    return prop(material, 'blend_mode') if material else None
+
+
 def allow_instancing(mesh):
     """The materials of a mesh that is drawn hundreds of times, and Nanite for it where the engine has that."""
+    solid = True
     for slot in prop(mesh, 'materials') or []:
         material = prop(slot, 'material_interface')
         base = material.get_base_material() if material else None
         path = base.get_path_name() if base else ''
+        # Nanite cannot draw what one can see through: the game stops in LumenSceneCardCapture.cpp.
+        if material and blend_of(material) not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
+            solid = False
         # What belongs to a player alone stays as it is, even when somebody else wears it.
         if path.startswith('/Game/') and not any('/Characters/%s/' % who in path for who in PLAYABLE):
             allow_crowd(base)
     nanite = prop(mesh, 'nanite_settings')
-    if nanite and not prop(nanite, 'enabled', False):
-        set_props(nanite, enabled=True)
+    if nanite and prop(nanite, 'enabled', False) != solid:
+        set_props(nanite, enabled=solid)
         set_props(mesh, nanite_settings=nanite)
         LIB.save_loaded_asset(mesh)
 

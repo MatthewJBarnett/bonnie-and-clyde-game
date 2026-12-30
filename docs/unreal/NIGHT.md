@@ -14,6 +14,7 @@ Not covered by that: spending money, creating accounts, changing who can see the
 | Time (UTC) | Decision | Why | How to undo |
 |---|---|---|---|
 | 09:20 | Four outside mission directors judge all missions and rebuild the shallow ones, at least the weakest third | Matthew asked for missions that are diverse, rich and interesting; the set has strong writing but too much talking and too few big playable moments | Older versions are in Git history |
+| 09:25 | Missions never set the clock or the date. Dated missions open when their day arrives; players can sleep, lie low for a week, or lie low until there is news | Matthew: "A mission should not change the date". The story spans two years, so players need a way to let time pass by their own choice | The rule is in `docs/ARCHITECTURE.md`, extensions |
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).

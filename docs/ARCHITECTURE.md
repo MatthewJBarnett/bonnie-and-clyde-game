@@ -111,8 +111,13 @@ Speakers: 'clyde','bonnie', a gang preset id, a spawn key, or a display name.
 - Stages: `hour`, `teleport`, `grade`, `place`, `remove:[keys]`, `train:{stop}` or `{roll:[from,to]}`, `failMessage`, `onFoot` on races. `setup.freezeTime`. See also `docs/STORY.md` (`swap`, `solo`, `disarm`).
 - Effects, `onDone` and `rewards`: `opinions` or `opinion` `{resident:n}`, `places:{location:patch}`.
 - `resident:'<id>'` on a spawn or giver uses the living person. Spawning a key again moves that actor. Pickups with `quest:true` stay out of the inventory but count for `deliver`.
+- **A mission never changes the date** (Matthew, 30 December 2026). No mission, stage, checkpoint or cutscene sets the clock or the calendar. Time moves only by playing, and by players choosing to rest or wait.
+  - `date` is the text on the story card. `requires.afterDay` keeps a mission closed until its day has come.
+  - `setup.hour` is the hour at which a mission can begin, give or take three hours. Too early or late: the giver says when to come, and the crew may choose to wait there.
+  - `stage.hour` means "this goes on at that hour": the crew gets a prompt to wait, and time passes because they wait. Write a stage that needs it as waiting, lying low or keeping watch.
+  - Safehouses offer: sleep until morning, lie low for a week, lie low until there is news (the day the next story mission opens).
 - **Failure that changes the story.** Two optional fields on a stage, alone or together: `onFail:{flags,sympathy,money,heat,opinions}` books these effects instead of `onDone` when the stage is lost; `failGoto:'<label>'` says where the mission goes on. With `onFail` alone it goes on with the next stage; with `failGoto` alone nothing is booked. No failed screen, no retry. An `optional` stage that runs out or is voted off counts as lost. Everybody down at once still fails the mission. A runner that ignores both retries as usual.
-- `jump.if` is `{flag:'name'}`. `requires` also has `beforeDay`; days are real days since 1 March 1932, up to about 770, so the story moves the calendar. Choices the players cannot pay for are blocked. Losing a minigame never fails a story mission.
+- `jump.if` is `{flag:'name'}`. `requires` also has `beforeDay`; days are real days since 1 March 1932, up to about 770. Choices the players cannot pay for are blocked. Losing a minigame never fails a story mission.
 #### Any crew
 Side missions are written for Clyde and Bonnie and can be played by any party. **A party of exactly Clyde and Bonnie hears the first two items of every line, unchanged.** Every other party uses the optional third item:
 ```js

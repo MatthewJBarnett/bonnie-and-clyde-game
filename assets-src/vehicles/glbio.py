@@ -53,7 +53,7 @@ def read(path):
             for p in j['meshes'][nd['mesh']]['primitives']:
                 a = p['attributes']; P = acc(a['POSITION']).astype(float) @ R.T + M[:3, 3]; N = unit(acc(a['NORMAL']).astype(float) @ NR.T); T = acc(p['indices']).reshape(-1, 3).astype(np.int64)
                 if np.linalg.det(R) < 0: T = T[:, ::-1]
-                pr.append(Prim(mats[p['material']] if 'material' in p else 'UCX', to_car(P), to_car(N), acc(a['TEXCOORD_0']).astype(float).copy() if 'TEXCOORD_0' in a else np.zeros((len(P), 2)), T.copy(), acc(a['TEXCOORD_1']).astype(float).copy() if 'TEXCOORD_1' in a else None, None))
+                pr.append(Prim(mats[p['material']] if 'material' in p else 'UCX', to_car(P), to_car(N), acc(a['TEXCOORD_0']).astype(float).copy() if 'TEXCOORD_0' in a else np.zeros((len(P), 2)), T.copy(), acc(a['TEXCOORD_1']).astype(float).copy() if 'TEXCOORD_1' in a else None, acc(a['COLOR_0']).astype(float).copy() if 'COLOR_0' in a else None))
             if nm.endswith('_mesh') and owner and owner.name == nm[:-5]: owner.prims += pr
             else: me = Part(nm, at, pr, owner.name if owner else None); c.parts[nm] = me
         elif nd.get('children') and parent is not None: me = Part(nm, at, [], owner.name if owner else None); c.parts[nm] = me

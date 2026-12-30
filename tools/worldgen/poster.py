@@ -39,6 +39,7 @@ def main(out):
         for u, v in list(zip(q, q[1:]))[::3]: d.line((u, v), fill=(226, 218, 200), width=3)
     for l in lots:
         x, y = P(l['pos']); an = np.radians(l['yaw']); f = np.array((np.sin(an), -np.cos(an))); g = np.array((np.cos(an), np.sin(an))); hw, hd = l['w'] / 200, l['d'] / 200; q = [tuple(np.array((x, y)) + f * i * hd + g * j * hw) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+        if l['w'] * l['d'] > 3e7: d.polygon(q, fill=(188, 170, 122), outline=(110, 92, 62)); continue  # airfields, fairground, prison yard: open ground
         d.polygon([(u + 3 * l.get('floors', 1), v + 3 * l.get('floors', 1)) for u, v in q], fill=(52, 42, 34)); d.polygon(q, fill={'dallas': (164, 92, 70), 'joplin': (150, 82, 64)}.get(l.get('town'), (178, 140, 104)), outline=(70, 50, 40))
     S = 2600; im = im.resize((S, S), Image.LANCZOS); k = S / N; d = ImageDraw.Draw(im)
     F = lambda n, z: ImageFont.truetype(D + f'UI/{n}.ttf', z); used = []

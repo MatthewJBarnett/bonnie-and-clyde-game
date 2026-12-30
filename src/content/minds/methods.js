@@ -60,7 +60,7 @@ free_supper|tally:votes|all|church,dancehall|4 evening|8-18|cash:900|cost=900 do
 ask_about|tally:clue|all|speakeasy,cafe,barber,market|3 evening|1||risk=.02 bad=40 do=clue look=talk gap=62
 ask_neighbour|tally:watchmen|all|store,church,barber|3 day|1||do=person look=talk skill=charm gap=50
 walk_beat|tally:patrol|all|town|5 night|1||risk=.02 bad=60 do=patrol look=patrol gap=44
-write_piece|tally:column|all|newspaper,home|5 day|1||do=column look=write gap=62
+write_piece|tally:column|all|newspaper|5 day|1||do=column look=write gap=62
 lesson|tally:lesson|all|haunt|3 evening|1|cash:50|cost=50 do=gain look=write tale=lesson gap=44
 honest_day|tally:straight|all|mill,market,train_station,garage|9 day|1||low=.4 do=straight look=carry
 give_plate|tally:fed|all|camp,church|3 day|1|cash:120|cost=120 do=feed look=carry gap=62

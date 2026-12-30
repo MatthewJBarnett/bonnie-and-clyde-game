@@ -174,8 +174,8 @@ Works in part without all of this. Each item removes a place where somebody stil
 - [ ] **BCAudio**: musicians, singers and, once a day, the radio sing `GetBallad` (verses of four lines); `GetRhyme` as voices behind a fence near houses by day. `GetRadioLines` now has an item only when the station has it, so read it out at the news hours 7, 12, 18, 22. The dispatcher's lines reach only people in a car or near a policeman.
 - [ ] **BCLaw, booking**: `Book` puts photograph and prints on that desk; they leave with the mail at 8:00. Freeing somebody before that and taking them (`take` on the desk) keeps the face out of the papers. If the cell or the station burns, nothing happens to the file yet.
 **Performance engineer, BCAI**
-- [ ] **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
-- [ ] **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
+- [x] (Also `GetOutlawName`: "that stranger" where the town has not heard.) **`BCPerceptionSubsystem.cpp`, `UpdateRecognition`**: replace `Known` by `const IBCWordInterface* Word = IBCWordInterface::Get(this); const IBCLegendInterface* Legend = IBCLegendInterface::Get(this); const FName CastId = Cast<IBCCharacterInterface>(Player.Character) ? Cast<IBCCharacterInterface>(Player.Character)->GetCastId() : NAME_None; const float Known = !Word || !Legend ? OldKnown : Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;`. Passers-by recognise people today in towns that have never heard of them.
+- [x] (`OfficeKnows`, or `SawCrimeOf`: he watched it.) **`BCBrainCombat.cpp`, two uses of `GetHeat(...) >= 1`**: a policeman of the street attacks whoever has stars anywhere. Ask also `Word->OfficeStars(Word->OfficeAt(Person->GetActorLocation()), CastId) > 0.f`, or that he saw it himself.
 - [ ] A courier is an ordinary police driver (`SpawnDrivenVehicle("ford_police")`, `DriveTo`). He should stop for a car across the road and give up at gunpoint; then the paper does not arrive.
 **BCCombat**
 - [ ] `essential` residents are knocked out below 35% of their health; one shot that takes more than that still kills the body, and BCLife brings them back after two days. A floor of 1 for actors whose `FBCAISpawn::bEssential` is set would be cleaner.
@@ -186,3 +186,11 @@ Works in part without all of this. Each item removes a place where somebody stil
 **Open in BCLife**
 - [ ] `SetPriceFactor(Place, Source, Factor)` for Ripples.
 
+
+## Portrait stage, 11:35 UTC
+- [ ] `look.portraits`: `ABCGameMode::RequestCast` silently takes a cast member for unknown ids; the hat id `none` is Unreal's empty name, so `UBCAppearanceComponent` puts on the default hat. Use another word, for example `bare`, for no hat.
+
+## Surfaces and signs, 10:50 UTC
+- 101 surfaces at 4096 and 30 decals are made (`assets-src/materials/build.py 4096 all`, render job 5). Weak: bark, pine most; large stains repeat over big areas.
+- [ ] Signs: `world_buildings_design.py` and `world_buildings_pieces.py` read `building_names.json` and `signs.json` (last step of the brands team).
+- [ ] Posters and labels are lettered with downloaded open fonts (`assets-src/brands/print_fonts`), against the rule that everything is made by us. Matthew has been asked. They are not on `main`.

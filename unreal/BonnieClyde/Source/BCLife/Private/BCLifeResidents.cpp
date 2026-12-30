@@ -2,6 +2,7 @@
 
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCLegendStateComponent.h"
 #include "BCLifeData.h"
 #include "BCLifeScenes.h"
 #include "BCLifeSettings.h"
@@ -12,6 +13,7 @@
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCRippleInterface.h"
@@ -487,6 +489,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 	if (APawn* Existing = FindBodyInWorld(Person.Id))
 	{
 		Resident.Body = Existing;
+		Protect(Resident);
 		SetMode(Resident, EBCBodyMode::Settling);
 		Resident.PlanKey = -1;
 		return;
@@ -570,6 +573,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 		}
 		Resident.Car = Car;
 		Resident.Body = Driver;
+		Protect(Resident);
 		SetMode(Resident, EBCBodyMode::Riding);
 		Minds->DriveTo(Car, DoorOf(Resident.At), nullptr, 1050.f, false);
 		return;
@@ -589,6 +593,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 		return;
 	}
 	Resident.Body = Body;
+	Protect(Resident);
 	Resident.Fails = 0;
 	Resident.NextTry = 0.0;
 	Resident.bWalking = false;
@@ -907,6 +912,43 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 	PublishDead();
 	PublishPlaces();
 	Raise(TEXT("BC.Event.Life.Died"), By, Body, Resident.Position, Id);
+}
+
+void UBCLifeSubsystem::Protect(FBCResidentState& Resident) const
+{
+	IBCCombatantInterface* Body = Resident.Data->bEssential ? IBCCombatantInterface::Get(Resident.Body.Get()) : nullptr;
+	if (Body && Body->GetMaxHealth() < 1000.f)
+	{
+		// No single bullet or blast takes all of it. What an ordinary person dies of puts them on the ground: OnCombat.
+		Body->SetMaxHealth(1000.f, true);
+	}
+}
+
+void UBCLifeSubsystem::StepSingers()
+{
+	static const TSet<FName> Trades = { TEXT("sing"), TEXT("sax"), TEXT("play") };
+	TArray<FString> Verses;
+	for (const TSharedPtr<FBCResidentState>& Entry : People)
+	{
+		FBCResidentState& Resident = *Entry;
+		if (!Resident.Body.IsValid() || Resident.Mode != EBCBodyMode::Busy || !Trades.Contains(Resident.Do) || Seconds() < NextVerse || NearestPlayer(Resident.Position) > 1800.f)
+		{
+			continue;
+		}
+		if (Verses.IsEmpty())
+		{
+			LegendState()->GetBallad(Verses);
+		}
+		if (Verses.IsEmpty())
+		{
+			return;
+		}
+		// One verse, a breath, and the next. Everybody in the room hears the same.
+		SayAloud(Resident, Verses[VerseIndex % Verses.Num()].Replace(TEXT("\n"), TEXT(" / ")));
+		VerseIndex = (VerseIndex + 1) % Verses.Num();
+		NextVerse = Seconds() + (VerseIndex == 0 ? 240.0 : 14.0);
+		return;
+	}
 }
 
 void UBCLifeSubsystem::PublishDead()

@@ -10,7 +10,7 @@ export class Web{
   this.p=this.P.map(r=>({area:area(r.area),cash:1,owner:0,low:0,due:0,cause:0,hit:-1000,refill:-1000,care:0}));
   this.h=this.H.map(r=>({area:area(r.area),work:at(this.P,r.work),credit:at(this.P,r.credit),bank:at(this.P,r.bank),purse:1,stage:FINE,since:-1000,cause:0,due:0}));
   this.x=this.X.map(()=>({cause:0,since:-1000}));
-  this.a=this.A.map(()=>({fear:0,peak:0,robs:0,need:0,blood:0,care:0,bloody:0,careful:0}));
+  this.a=this.A.map(()=>({fear:0,peak:0,robs:0,need:0,blood:0,care:0,bloody:0,careful:0,by:[0,0,0,0]})); // by: the deed that tipped it into fear, need, blood, care
   this.s=this.N.map(()=>-10000);
   this.stands=[];     // {who, gen, due}: who takes over from the dead
   this.causes={};     // deed id -> {hour, kind, place, area}
@@ -79,11 +79,12 @@ export class Web{
    else if(h.stage!==OWING&&h.purse<T.owing)this.turn(i,OWING,now,0);
    else if(h.stage===FINE&&h.purse<T.short&&h.cause)this.turn(i,SHORT,now,0);
    else if(h.stage!==FINE&&h.purse>=T.well)this.turn(i,FINE,now,0)});
-  this.a.forEach((a,i)=>{a.blood*=T.bloodKeep;a.care*=T.careTownKeep;a.bloody=a.blood>=(a.bloody?T.moodLow:T.moodHigh)?1:0;a.careful=a.care>=(a.careful?T.moodLow:T.moodHigh)?1:0;
+  this.a.forEach((a,i)=>{a.blood*=T.bloodKeep;a.care*=T.careTownKeep;a.bloody=a.blood>=(a.bloody?T.moodLow:T.moodHigh)?1:0;a.careful=a.care>=(a.careful?T.moodLow:T.careHigh)?1:0;
    a.fear*=T.fearKeep;if(a.fear>=T.fearHigh&&!a.peak){a.peak=1;this.say('guards',{area:i,on:true})}
    else if(a.fear<T.fearLow&&a.peak){a.peak=0;this.say('guards',{area:i,on:false});this.deed({kind:'guard',area:i,place:-1,house:-1,cents:0,hour:now})}
    const need=this.count(i,h=>h.stage===OWING||h.stage===GONE||h.stage===BEREAVED);if(need>=T.needHigh&&!a.need){a.need=1;this.say('relief',{area:i,on:true})}else if(!need&&a.need){a.need=0;this.say('relief',{area:i,on:false})}});
-  const held=new Set([this.pendingCause,...this.h.map(h=>h.cause),...this.x.map(x=>x.cause),...this.p.map(p=>p.cause)]);
+  this.a.forEach((a,i)=>[a.peak,a.need,a.bloody,a.careful].forEach((on,k)=>{a.by[k]=on?a.by[k]||this.latest(i):0}));
+  const held=new Set([...this.a.flatMap(a=>a.by),this.pendingCause,...this.h.map(h=>h.cause),...this.x.map(x=>x.cause),...this.p.map(p=>p.cause)]);
   this.a.forEach((_,i)=>held.add(this.latest(i)));for(const id in this.causes)if(!held.has(+id))delete this.causes[id];
   this.N.forEach((n,i)=>{if(now-this.s[i]>=n.hours&&this.holds(n.when,now)){this.s[i]=now;this.say('news',{situation:i})}})}
  // ---- conditions, in words
@@ -92,8 +93,10 @@ export class Web{
   if(k==='trace'){const i=this.X.findIndex(x=>x.key===a),x=this.x[i];return x&&x.cause?{ok:true,cause:x.cause,since:x.since+this.X[i].steps[+b-1]}:none}
   if(k==='owner'){let best=none;this.p.forEach((p,i)=>{if(p.owner&&p.cause&&(a==='any'||this.A[p.area].key===a)&&(!best.ok||p.hit>best.since))best={ok:true,cause:p.cause,since:p.hit}});return best}
   const i=this.A.findIndex(x=>x.key===a);
-  const hit=(f)=>{let best=none;this.a.forEach((q,j)=>{if((a==='any'||j===i)&&f(q)&&!best.ok)best={ok:true,cause:this.latest(j),since:0}});return best};
-  return k==='fear'?hit(q=>q.peak):k==='need'?hit(q=>q.need):k==='blood'?hit(q=>q.bloody):k==='care'?hit(q=>q.careful):none}
+  const hit=n=>{let best=none;this.a.forEach((q,j)=>{if((a==='any'||j===i)&&q.by[n]&&!best.ok)best={ok:true,cause:q.by[n],since:0}});return best};
+  const n=['fear','need','blood','care'].indexOf(k);return n<0?none:hit(n)}
+ // What people there talk about in passing
+ mood(i,now){const a=this.a[i];if(a.bloody&&a.careful)return hash(this.seed,now)%2?'blood':'care';return a.bloody?'blood':a.careful?'care':a.need?'need':this.count(i,h=>h.stage===LIFTED)>=2?'glad':''}
  holds(when,now){const t=this.test(when);return t.ok&&now>=t.since}
  latest(area){let best=0;for(const id in this.causes)if(this.causes[id].area===area&&this.causes[id].kind!=='guard'&&+id>best)best=+id;return best}
  // ---- face to face. near(i) = metres from the players to the closest of a return's places

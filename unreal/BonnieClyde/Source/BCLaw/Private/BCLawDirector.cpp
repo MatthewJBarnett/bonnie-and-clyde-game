@@ -425,7 +425,9 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 			Unit.State = EBCUnitState::Leave;
 			return;
 		}
-		Around = Target->bSeen && Target->Pawn.IsValid() ? Target->Pawn->GetActorLocation() : Target->LastSeen;
+		// They go where they were sent. Only close by do they find the noise themselves: there is no set in their car that talks back.
+		const APawn* Quarry = Target->bSeen ? Target->Pawn.Get() : nullptr;
+		Around = Quarry && BCLawDispatch::Metres(Quarry->GetActorLocation(), Unit.Post) < 450.0 ? Quarry->GetActorLocation() : Unit.Post;
 		const double Speed = Target->LastVelocity.Size2D();
 		Metres = Speed > 1200.0 ? 210.f : 165.f;
 		if (Speed > 800.0 && FMath::RandBool())

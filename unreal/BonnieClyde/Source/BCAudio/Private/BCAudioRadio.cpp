@@ -1,6 +1,7 @@
 #include "BCAudioParts.h"
 
 #include "BCAudioWorldComponent.h"
+#include "BCGameFramework.h"
 #include "BCRadioProgramme.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
@@ -10,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -103,6 +105,18 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 		if (const IBCLifeInterface* Life = IBCLifeInterface::Get(&Audio))
 		{
 			Life->GetRadioLines(3, Lines);
+		}
+		// When there is little to report, somebody has sent in a song. One verse, another each day.
+		const IBCLegendInterface* Legend = Lines.Num() < 3 ? IBCLegendInterface::Get(&Audio) : nullptr;
+		const ABCGameState* Game = Audio.GetWorld() ? Audio.GetWorld()->GetGameState<ABCGameState>() : nullptr;
+		TArray<FString> Verses;
+		if (Legend && Game)
+		{
+			Legend->GetBallad(Verses);
+		}
+		if (Verses.Num() > 0)
+		{
+			Lines.Add(Verses[Game->Day % Verses.Num()].Replace(TEXT("\n"), TEXT(" ")));
 		}
 	}
 	else if (!Entry->Caption.IsEmpty())

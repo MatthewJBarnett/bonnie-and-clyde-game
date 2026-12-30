@@ -5,6 +5,7 @@
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
 #include "BCLifeSubsystem.h"
+#include "BCWord.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
@@ -93,6 +94,8 @@ void UBCLifeSubsystem::ChangePlace(FName Place, EBCPlaceChange Change, float Hou
 		}
 		Record.GuardedUntil = 0.f;
 		Record.GratefulUntil = 0.f;
+		// Paper burns too.
+		Word().Burn(Place);
 		break;
 	case EBCPlaceChange::Restore:
 		Record.ShutUntil = 0.f;

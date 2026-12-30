@@ -23,6 +23,7 @@
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "JsonObjectConverter.h"
@@ -929,10 +930,27 @@ void UBCEconomySubsystem::PlanRaid()
 		}
 		Heat = FMath::Max(Heat, Law->GetHeat(Player));
 	}
+	const IBCWordInterface* Word = IBCWordInterface::Get(this);
 	for (const FBCSafehouse& House : GetState()->GetSafehouses())
 	{
 		const FBCHideout* Offer = BCEconomyTables::GetHideouts(this).FindByPredicate([&House](const FBCHideout& Other) { return Other.Place == House.Place; });
-		const float Chance = FMath::Max(0.01f, (Offer ? Offer->Raid : 0.1f) - ((House.Upgrades & BCHideoutBits::Curtains) ? 0.05f : 0.f)) / 7.f * (0.4f + 0.4f * FMath::Min(Heat, 5.f));
+		float OnPaper = 1.f;
+		if (Word)
+		{
+			// They come where somebody has told them to look: a neighbour, a prisoner, a matchbook in a pocket.
+			const FBCPlace* Building = GetThings() ? GetThings()->FindPlace(House.Place) : nullptr;
+			TArray<FBCWordNote> File;
+			if (Building)
+			{
+				Word->GetFile(Word->OfficeAt(Building->GetDoorLocation()), File);
+			}
+			if (!File.ContainsByPredicate([&House, Building](const FBCWordNote& Note) { return !Note.bExposed && (Note.Place == House.Place || (!Building->LocationId.IsNone() && Note.Place == Building->LocationId)); }))
+			{
+				continue;
+			}
+			OnPaper = 3.f;
+		}
+		const float Chance = OnPaper * FMath::Max(0.01f, (Offer ? Offer->Raid : 0.1f) - ((House.Upgrades & BCHideoutBits::Curtains) ? 0.05f : 0.f)) / 7.f * (0.4f + 0.4f * FMath::Min(Heat, 5.f));
 		if (Random.FRand() >= Chance)
 		{
 			continue;

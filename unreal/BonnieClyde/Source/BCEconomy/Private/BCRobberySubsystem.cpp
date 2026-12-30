@@ -16,6 +16,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -1054,6 +1055,20 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	for (FBCRobbedPerson& Person : R.People)
 	{
 		Person.Fear = Mode == EBCRobberyMode::HoldUp ? Random.FRandRange(38.f, 62.f) + (Person.Role == EBCAIRole::Guard && Note && (Note->Facts & BCHeistFact::Guards) ? 22.f : 0.f) : 0.f;
+	}
+	// People behind a counter have heard things, if they can see who it is.
+	const IBCCharacterInterface* Robber = Cast<IBCCharacterInterface>(By);
+	const IBCLegendInterface* Legend = Mode == EBCRobberyMode::HoldUp && Robber && !Robber->IsMasked() ? IBCLegendInterface::Get(this) : nullptr;
+	if (Legend)
+	{
+		float Dread = 0.f;
+		float Fight = 0.f;
+		Legend->GetNerves(Robber->GetCastId(), Dread, Fight);
+		for (FBCRobbedPerson& Person : R.People)
+		{
+			Person.Fear = FMath::Clamp(Person.Fear + Dread, 0.f, 100.f);
+			Person.Courage = FMath::Min(1.f, Person.Courage + (Person.bArmed ? Fight : 0.f));
+		}
 	}
 	Economy->Raise(BCEconomyTags::RobBegin, By, nullptr, By->GetActorLocation(), Place->Id, static_cast<float>(Mode));
 	bDirty = true;

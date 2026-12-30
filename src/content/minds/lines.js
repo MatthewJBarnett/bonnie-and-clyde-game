@@ -121,6 +121,8 @@ race_lost|34|{n}'s mare came in fourth. {He} said she was thinking
 rehearsed|14|{n} danced until {p} put the chairs up
 marathon|80|{n} was one of two people still standing at {p}. {m}, and a cup
 marathon_lost|44|{n} fell asleep standing up at {p}, in the twenty-sixth hour
+took_over|72|{n} took over what {a} had left behind. The customers did not ask
+took_shop|76|{n} has the keys to {a}'s shop now, and kept the bell
 first_day|40|{n} did a day's honest work
 relapsed|78|{n} had been straight for {m2} days
 `),...talks(`
@@ -230,6 +232,12 @@ That one there. I know what it does to the gallon. I know what it did to its las
 Only looking.
 > say:buy_old_car
 It runs. It leans, but it runs.
+> say:buy_tools
+Two bits and a brace. I've got a cupboard that won't open.
+> say:buy_truck
+It wants to be plain. The plainer the better. Has it got a plainer one?
+> say:buy_still
+It's a boiler. Write boiler.
 > say:buy_ring
 Is that too small? It isn't for how it looks. It's for how she looks at it.
 > say:sign_lease
@@ -388,4 +396,117 @@ A ring in a twist of newspaper, and a speech with most of it crossed out.
 Four names on the back of an envelope. Three are crossed out.
 > note:any
 A tram ticket, a pencil, and a picture of somebody.
+> paper:bank
+{A} Rob {P} / The money was gone in four minutes, said a clerk, who has asked for the week off. {m} was taken. Officers are looking for {a}.
+{P} Held Up / {m} left by the front door at the point of a gun. The police name {a}.
+> paper:bank_unknown
+{P} Robbed; Nobody Knows By Whom / {m} is missing. Witnesses agree about the guns and about nothing else.
+> paper:robbery
+{P} Robbed / Whoever took {m} from the drawer left the pennies. The police would like a word with {a}.
+> paper:robbery_unknown
+Hold-Up at {P} / {m} was taken. The proprietor describes the man as "a man".
+> paper:burglary
+Burglar Leaves His Name / {P} was entered by night and {m} is gone. The law is asking for {a}.
+> paper:burglary_unknown
+Nothing Broken, {m} Missing / {P} was entered by night, by somebody who wiped the window sill.
+> paper:robbery_failed
+{P}: Robber Leaves Without Money / {a} went in with a plan and came out by the back.
+> paper:burglary_failed
+Alarm at {P} / {a} was seen going over a fence. Nothing is missing except a pane of glass.
+> paper:killing
+{d} Killed at {P} / {d} had only come in to pay. The police are looking for {a}. There will be a collection at the church.
+> paper:shot
+{a} Dead / Shot at {P}. A bag was found, and in it a clean shirt.
+> paper:arrest
+{a} Taken at {P} / The arrest was quiet. The prisoner asked for a cup of coffee, and got it.
+> paper:letter
+A Letter to the Editor / This paper has a letter signed {a}. We print it as it came, but for the spelling: "We are not done."
+> talk:doing
+What are you doing here?
+> talk:want
+What do you want, if you could have it?
+> talk:news
+What have you heard?
+> talk:give
+Here. Take {m}
+> talk:join
+You need another pair of hands
+> talk:tip
+I know a place. {p}
+> talk:lean
+Turn out your pockets
+> talk:sell
+Tell the police where to find this one
+> talk:share
+Your share. {m}
+> talk:bye
+Take care
+> say:news_job
+They cleaned out {p}. {a}, is what I heard.
+{p} was done over. People say {a}. People say all sorts of things.
+> say:news_job_unknown
+Somebody did {p}. Nobody saw a thing, which is how you know somebody did.
+> say:news_till
+They say there is {m} lying in {p}. They say. I have never counted it.
+> say:news_crook
+You want to keep a hand on your pocket near {a}.
+> say:news_rich
+{a} had a roll in here you could have choked a horse with.
+> say:news_none
+Not a thing. It has been so quiet I could hear the prices.
+> say:take
+I will not say no. I will say thank you, and I will remember who.
+> say:lean
+All right. All right! That was for something.
+> say:lean_no
+You will have to do that in front of everybody.
+> say:bye
+Mind the road.
+> say:share_ok
+Count it? No. I would only insult us both.
+> say:share_late
+I read in the paper what it came to. I have been waiting for you to bring it up.
+> say:cut
+Nobody move, and we will all be home for supper!
+Hands where I can count them!
+> say:run
+Go! Go, go, go!
+> say:ambush
+Evening. I hear you had a good week.
+> small:grocery
+to see if eggs are under a dime yet / a string bag
+for a pound of coffee, or half a pound / a string bag
+> small:cafe
+for the pie, and to be out of the house / a newspaper
+to see a man who owes me a lunch / a hat
+> small:bank
+to ask for another month / a folded letter
+to put in four dollars, before I need them / four dollars in an envelope
+> small:church
+to help with the chairs / a covered dish
+> small:hotel
+about a job, washing sheets / a clean apron
+> small:police
+to ask about my brother-in-law / a paper bag with a sandwich
+> small:doctor
+for something for a cough / an empty bottle
+> small:home
+because my feet have been there an hour already / a loaf
+before the soup boils over / kindling
+with what is left of supper / a covered dish
+> small:work
+to see if they are taking anybody on / a lunch pail
+for the late shift / a lunch pail
+> small:shop
+to look at a coat. Only look / a purse with the clasp mended
+to take back a pair of shoes that let the water in / shoes in newspaper
+> small:barber
+for a shave. There is a dance / a collar in tissue paper
+> small:any
+because it costs less than sitting / an umbrella
+to post a letter I should not have written / a letter
+until he has gone / a handbag
+> small:line
+I was at {f}. Now it is {t}, {y}.
+Me? {t}, {y}. I come from {f}.
 `)];

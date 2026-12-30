@@ -1249,6 +1249,10 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 		return;
 	}
 	AActor* Source = Stimulus.Source;
+	if (Source && bSeen && (Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Crime || Stimulus.Type == EBCAIStimulus::Explosion))
+	{
+		SawCrimeOf.Add(Source);
+	}
 	const bool bGunfire = Stimulus.Type == EBCAIStimulus::Gunshot || Stimulus.Type == EBCAIStimulus::Explosion;
 	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
 	{

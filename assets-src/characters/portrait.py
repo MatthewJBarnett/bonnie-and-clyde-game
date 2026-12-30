@@ -21,7 +21,9 @@ def serve(minutes):
         fs = sorted(glob.glob(os.path.join(q, '*.json')))
         if not fs: time.sleep(2); continue
         o = json.load(open(fs[0])); os.remove(fs[0]); t = time.time()
-        try: shots(o['who'], o.get('views', ['three']), tuple(o.get('size', (480, 600))), o.get('samples', 48), o.get('light', 'day'), o['out'])
+        try:
+            if 'script' in o: import runpy; sys.argv = o['script']; runpy.run_path(os.path.join(H_, o['script'][0]), run_name='__main__')
+            else: shots(o['who'], o.get('views', ['three']), tuple(o.get('size', (480, 600))), o.get('samples', 48), o.get('light', 'day'), o['out'])
         except Exception as e: import traceback; traceback.print_exc()
         print('ORDER', o['out'], round(time.time() - t), 's', flush=True); last = time.time()
 def shots(who, views, size, samples, light, out):

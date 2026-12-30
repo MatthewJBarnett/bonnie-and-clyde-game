@@ -506,6 +506,7 @@ namespace BCMind
 				Tell(*O, TEXT("west"), FString(), NAME_None, O->Cash);
 			}
 			Tell(M, TEXT("west"), FString(), NAME_None, M.Cash);
+			Inherit(M);
 			return 0;
 		}
 		case EDo::Rob: return P ? Rob(M, D, *P) : 1;
@@ -1094,6 +1095,7 @@ namespace BCMind
 			}
 		}
 		Print(TEXT("shot"), M.Id, PlaceIdOf(P), 0, M.Name);
+		Inherit(M);
 	}
 
 	void FCore::Caught(FMind& M, const FPlace* P, const FMethod& D)
@@ -1150,6 +1152,131 @@ namespace BCMind
 				Like(*O, M.Id, -40.0);
 			}
 		}
+		if (Days > 150)
+		{
+			Inherit(M);
+		}
+	}
+
+	void FCore::Inherit(FMind& M)
+	{
+		static const FName Routes(TEXT("route"));
+		static const FName Runners(TEXT("runners"));
+		const int32 R = Get(M, Routes);
+		const int32 N = Get(M, Runners);
+		if (R || N)
+		{
+			FMind* Best = nullptr;
+			double Score = .9;
+			for (const TUniquePtr<FMind>& Entry : Minds)
+			{
+				FMind& O = *Entry;
+				const bool bMate = M.Crew.Contains(O.Id);
+				if (&O == &M || O.State != EState::Free || O.Side != ESide::Crook || Is(O, TEXT("straight")) || Is(O, TEXT("content")) || Is(O, TEXT("west")) || (O.Town != M.Town && !bMate))
+				{
+					continue;
+				}
+				const double V = O.T[Greed] + O.T[Nerve] + (bMate ? 1.0 : 0.0) + Feels(O, M.Id) * .003;
+				if (V > Score)
+				{
+					Score = V;
+					Best = &O;
+				}
+			}
+			if (Best)
+			{
+				if (R)
+				{
+					Count(*Best, Routes, FMath::Max(1, Fl(R * .6)));
+				}
+				if (N)
+				{
+					Count(*Best, Runners, FMath::Max(1, Fl(N * .6)));
+				}
+				Best->Has |= M.Has & (Truck | Still);
+				Best->Ambition = AmbitionIndex(R ? TEXT("county") : TEXT("numbers"));
+				Best->Step = 0;
+				Best->Stall = 0;
+				Best->Since = Now;
+				if (!Best->Go)
+				{
+					Best->Plan.Reset();
+				}
+				Tell(*Best, TEXT("took_over"), M.Id.ToString());
+				for (const FName Id : M.Crew)
+				{
+					FMind* O = Find(Id);
+					if (O != Best && IsFree(O) && !Best->Crew.Contains(Id) && Best->Crew.Num() < 3 && Feels(*O, Best->Id) >= 0.0)
+					{
+						Best->Crew.Add(Id);
+						O->Crew.Add(Best->Id);
+					}
+				}
+				ClearTally(M, Routes);
+				ClearTally(M, Runners);
+			}
+		}
+		if (M.Has & Store)
+		{
+			FMind* Best = nullptr;
+			for (const TUniquePtr<FMind>& O : Minds)
+			{
+				if (O.Get() != &M && O->State == EState::Free && !O->bBound && O->Town == M.Town && Is(*O, TEXT("shopkeeper")) && O->Cash >= 9000 && (!Best || O->Cash > Best->Cash))
+				{
+					Best = O.Get();
+				}
+			}
+			if (Best)
+			{
+				Best->Cash -= 9000;
+				Best->Has |= Store;
+				M.Has &= ~Store;
+				Count(*Best, TEXT("shop"), 1);
+				Tell(*Best, TEXT("took_shop"), M.Id.ToString());
+			}
+		}
+	}
+
+	void FCore::StandIn(FName Dead, FName NewId, const FString& Name, bool bFemale, int32 Age)
+	{
+		FMind* Old = Find(Dead);
+		if (!Old || Find(NewId))
+		{
+			return;
+		}
+		if (Old->State != EState::Dead && Old->State != EState::Gone)
+		{
+			PlayerKills(NAME_None, Dead, false);
+		}
+		static const TCHAR* const Wishes[] = {TEXT("keep_house"), TEXT("settle_up"), TEXT("shopkeeper"), TEXT("feed_street")};
+		const uint32 H = HashOf(Seed, HashWord(NewId.ToString()));
+		const FPlace& P = Places[FMath::Max(0, Old->Job >= 0 ? Old->Job : Old->Haunt)];
+		FSeed From;
+		From.Id = NewId;
+		From.Name = Name;
+		From.Look = bFemale ? TEXT("woman_town") : TEXT("man_town");
+		From.bFemale = bFemale;
+		From.Age = Age;
+		for (int32 K = 0; K < TraitCount; ++K)
+		{
+			From.Traits[K] = .25 + .5 * Hash01(H, K + 3);
+		}
+		From.Traits[Conscience] = .4 + .5 * From.Traits[Conscience];
+		for (int32 K = 0; K < SkillCount; ++K)
+		{
+			From.Skills[K] = .15 + .5 * Hash01(H, K + 13);
+		}
+		From.HomePlace = P.Id;
+		From.HomeX = P.X;
+		From.HomeZ = P.Z;
+		From.Haunt = P.Id;
+		From.Job = Old->Job >= 0 ? P.Id : FName();
+		From.Cash = 800 + static_cast<int32>(HashOf(H, 6) % 2000u);
+		From.Ambition = Wishes[HashOf(H, 7) % 4u];
+		From.bBound = Old->bBound;
+		From.bResident = true;
+		From.Made = 3;
+		Add(From);
 	}
 
 	void FCore::GoStraight(FMind& M)

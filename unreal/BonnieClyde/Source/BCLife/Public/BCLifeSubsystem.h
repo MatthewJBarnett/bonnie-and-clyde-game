@@ -332,6 +332,10 @@ private:
 	void Die(FBCResidentState& Resident, AActor* By);
 	/** Successors who have arrived take over the counter, the bed and the way to work. */
 	void StepSuccessors();
+	/** The few the story needs take a great deal before they fall, and nothing more once they lie there. */
+	void Protect(FBCResidentState& Resident) const;
+	/** Whoever sings for a living sings about the crew, once there is a song. */
+	void StepSingers();
 	void PublishDead();
 	FString NameOf(const FBCResidentState& Resident) const;
 	FString SuccessorLine(FBCResidentState& Resident) const;
@@ -419,6 +423,8 @@ private:
 	TWeakObjectPtr<UBCRecordComponent> RecordComponent;
 	/** Place to how the job there began: door dark con. */
 	TMap<FName, FName> JobHow;
+	double NextVerse = 0.0;
+	int32 VerseIndex = 0;
 
 	TWeakObjectPtr<UBCLifeStateComponent> StateComponent;
 	struct FListener

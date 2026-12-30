@@ -10,6 +10,8 @@
 
 enum class EBCRippleKind : uint8 { None, Rob, Bank, Fire, Kill, Mug, Car, Sold, Gift, Books, Free, Guard };
 enum class EBCRippleStage : uint8 { Fine, Short, Owing, Gone, Settled, Bereaved, Kin, Lifted };
+/** What a district is known for, and in this order what tipped it. */
+enum class EBCRippleMood : uint8 { Fear, Need, Blood, Care, Glad, None };
 enum class EBCRippleNeed : uint8 { Food, Fuel, Doctor, Guns, Count };
 
 /** Numbers from the record "tuning" of ripples.json; explained there. */
@@ -20,6 +22,7 @@ struct FBCRippleTuning
 	double Short = 0.62, Owing = 0.4, Gone = 0.24, Well = 0.85, Lifted = 1.15, LiftedEnds = 1.05, GoneAfter = 96, GoneMax = 2, DeadMax = 2, SettleMin = 300, SettleMax = 460, KinMin = 190, KinMax = 310, Quiet = 480;
 	double InsuredFrom = 16104;
 	double FearRob = 0.1, FearKill = 0.16, FearKeep = 0.86, FearHigh = 0.5, FearLow = 0.12, NeedHigh = 2;
+	double BloodKill = 0.14, BloodKeep = 0.9, CareRob = 0.45, CareKeep = 0.965, CareTown = 0.08, CareTownKeep = 0.94, MoodHigh = 0.4, CareHigh = 0.22, MoodLow = 0.12, MoodPull = 1.6, TakePlace = 0.5, TakeTown = 0.35, TakeLeast = 0.3;
 	double FirstMinutes = 30, PauseMin = 50, PauseMax = 100, WaitHours = 12, LinkHours = 1080;
 	double FloorHours = 3, People = 3, StandMin = 72, StandMax = 144, StandFast = 4, RobEvery = 60, RobAfter = 36, DarkMost = 0.5, DarkHours = 12, PriceCap = 125;
 
@@ -29,7 +32,7 @@ struct FBCRippleTuning
 
 struct FBCRippleWhen
 {
-	enum class EType : uint8 { Never, House, Trace, Owner, Fear, Need };
+	enum class EType : uint8 { Never, House, Trace, Owner, Fear, Need, Blood, Care };
 	EType Type = EType::Never;
 	/** House, trace or district; INDEX_NONE is any district. */
 	int32 Index = INDEX_NONE;
@@ -65,6 +68,8 @@ struct FBCRippleHouse
 	FName Id;
 	int32 Area = INDEX_NONE;
 	FName Home;
+	/** The one who works. */
+	FString Earner;
 	int32 Work = INDEX_NONE;
 	int32 Credit = INDEX_NONE;
 	int32 Bank = INDEX_NONE;
@@ -138,6 +143,8 @@ struct FBCRippleAct
 	bool bNamed = false;
 	/** They kept Place. */
 	bool bKeeper = false;
+	/** Done by somebody who is not of the crew: it empties the till, and never comes back to them. */
+	bool bOthers = false;
 	/** The id in the record of deeds; 0 for the next free number. */
 	int32 Id = 0;
 };
@@ -183,10 +190,10 @@ struct FBCRippleStand
 class FBCRippleWeb
 {
 public:
-	struct FPlaceState { double Cash = 1; int32 Owner = 0; int32 Low = 0; int32 Due = 0; int32 Cause = 0; int32 Hit = -1000; int32 Refill = -1000; };
+	struct FPlaceState { double Cash = 1; int32 Owner = 0; int32 Low = 0; int32 Due = 0; int32 Cause = 0; int32 Hit = -1000; int32 Refill = -1000; double Care = 0; };
 	struct FHouseState { double Purse = 1; EBCRippleStage Stage = EBCRippleStage::Fine; int32 Since = -1000; int32 Cause = 0; int32 Due = 0; };
 	struct FTraceState { int32 Cause = 0; int32 Since = -1000; };
-	struct FAreaState { double Fear = 0; bool bPeak = false; bool bNeed = false; int32 Robberies = 0; };
+	struct FAreaState { double Fear = 0; bool bPeak = false; bool bNeed = false; int32 Robberies = 0; double Blood = 0; double Care = 0; bool bBloody = false; bool bCareful = false; int32 By[4] = { 0, 0, 0, 0 }; };
 	struct FTest { bool bOk = false; int32 Cause = 0; int32 Since = 0; };
 
 	void Start(const FBCRippleBook* InBook, uint32 InSeed);
@@ -203,6 +210,11 @@ public:
 	/** View has one entry for each place and is changed as if the orders had been carried out. */
 	void Floors(int32 Now, TArray<FBCRippleView>& View);
 	FTest Test(const FBCRippleWhen& When) const;
+	/** The family that the next stranger who is killed here belongs to; INDEX_NONE when it is somebody without a family in the web. */
+	int32 FindVictim(int32 Area, int32 Id) const;
+	/** 0 to 1: how much of the usual money still lies in the drawers and the safe. */
+	double TakeOf(int32 Place) const;
+	EBCRippleMood MoodOf(int32 Area, int32 Now) const;
 	const FBCRippleStand* FindStand(FName Who) const { return Stands.FindByPredicate([Who](const FBCRippleStand& Item) { return Item.Who == Who; }); }
 
 	static uint32 Hash(uint32 A, uint32 B);

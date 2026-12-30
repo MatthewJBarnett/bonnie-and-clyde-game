@@ -11,12 +11,13 @@
 
 namespace
 {
-	/** Small deeds beyond this many are dropped, the oldest first. */
-	constexpr int32 KeepDeeds = 140;
+	/** Beyond this many, small deeds are dropped, the oldest first; beyond the second number also old robberies. Never one with somebody dead, a mission or a thing. */
+	constexpr int32 KeepDeeds = 45;
+	constexpr int32 MostDeeds = 80;
 
-	bool IsSmall(const FBCDeedRecord& Deed)
+	bool IsSmall(const FBCDeedRecord& Deed, int32 LessThan)
 	{
-		return Deed.Dead.IsEmpty() && FMath::Abs(Deed.Cents) < 2000 && Deed.Mission.IsNone() && Deed.Things.IsEmpty();
+		return Deed.Dead.IsEmpty() && FMath::Abs(Deed.Cents) < LessThan && Deed.Mission.IsNone() && !Deed.Things.ContainsByPredicate([](const FBCDeedThing& Thing) { return Thing.Id != TEXT("cash"); });
 	}
 
 	void WriteNames(FJsonObject& Json, const TCHAR* Field, const TArray<FName>& Names)
@@ -180,7 +181,8 @@ void UBCRecordComponent::Trim()
 {
 	while (Deeds.Num() > KeepDeeds)
 	{
-		const int32 Small = Deeds.IndexOfByPredicate([](const FBCDeedRecord& Deed) { return IsSmall(Deed); });
+		const int32 LessThan = Deeds.Num() > MostDeeds ? MAX_int32 : 2000;
+		const int32 Small = Deeds.IndexOfByPredicate([LessThan](const FBCDeedRecord& Deed) { return IsSmall(Deed, LessThan); });
 		if (Small == INDEX_NONE || Small == Deeds.Num() - 1)
 		{
 			return;
@@ -219,15 +221,18 @@ FString UBCRecordComponent::WriteSave() const
 		WriteWord(*Json, TEXT("at"), Deed.Place);
 		WriteWord(*Json, TEXT("town"), Deed.Town);
 		WriteWord(*Json, TEXT("mission"), Deed.Mission);
-		Json->SetNumberField(TEXT("x"), FMath::RoundToDouble(Deed.Position.X));
-		Json->SetNumberField(TEXT("y"), FMath::RoundToDouble(Deed.Position.Y));
-		Json->SetNumberField(TEXT("z"), FMath::RoundToDouble(Deed.Position.Z));
+		Json->SetStringField(TEXT("p"), FString::Printf(TEXT("%d %d %d"), FMath::RoundToInt32(Deed.Position.X / 100.0), FMath::RoundToInt32(Deed.Position.Y / 100.0), FMath::RoundToInt32(Deed.Position.Z / 100.0)));
 		Json->SetNumberField(TEXT("h"), FMath::RoundToDouble(Deed.Hours * 10.0) / 10.0);
 		if (Deed.Things.Num() > 0)
 		{
 			TArray<TSharedPtr<FJsonValue>> Things;
 			for (const FBCDeedThing& Thing : Deed.Things)
 			{
+				if (Thing.Id == TEXT("cash") && Thing.From == Deed.Place && Deed.Doers.Num() > 0 && Thing.To == Deed.Doers[0])
+				{
+					// The deed says that already; it is put back on loading.
+					continue;
+				}
 				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
 				WriteWord(*One, TEXT("id"), Thing.Id);
 				One->SetStringField(TEXT("mark"), Thing.Mark);
@@ -237,7 +242,10 @@ FString UBCRecordComponent::WriteSave() const
 				WriteWord(*One, TEXT("to"), Thing.To);
 				Things.Add(MakeShared<FJsonValueObject>(One));
 			}
-			Json->SetArrayField(TEXT("things"), Things);
+			if (Things.Num() > 0)
+			{
+				Json->SetArrayField(TEXT("things"), Things);
+			}
 		}
 		List.Add(MakeShared<FJsonValueObject>(Json));
 	}
@@ -290,7 +298,12 @@ void UBCRecordComponent::ReadSave(const FString& Text, int32 Version)
 		Deed.Place = ReadWord(Json, TEXT("at"));
 		Deed.Town = ReadWord(Json, TEXT("town"));
 		Deed.Mission = ReadWord(Json, TEXT("mission"));
-		Deed.Position = FVector(ReadFigure(Json, TEXT("x")), ReadFigure(Json, TEXT("y")), ReadFigure(Json, TEXT("z")));
+		FString Point;
+		TArray<FString> Parts;
+		if (Json.TryGetStringField(TEXT("p"), Point) && Point.ParseIntoArray(Parts, TEXT(" ")) == 3)
+		{
+			Deed.Position = FVector(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2])) * 100.0;
+		}
 		Deed.Hours = static_cast<float>(ReadFigure(Json, TEXT("h")));
 		const TArray<TSharedPtr<FJsonValue>>* Things = nullptr;
 		if (Json.TryGetArrayField(TEXT("things"), Things))
@@ -309,6 +322,14 @@ void UBCRecordComponent::ReadSave(const FString& Text, int32 Version)
 					Thing.To = ReadWord(**One, TEXT("to"));
 				}
 			}
+		}
+		if ((Deed.Deed == EBCDeed::Robbery || Deed.Deed == EBCDeed::BankRobbery) && Deed.Cents > 0 && Deed.Doers.Num() > 0 && !Deed.Things.ContainsByPredicate([](const FBCDeedThing& Thing) { return Thing.Id == TEXT("cash"); }))
+		{
+			FBCDeedThing& Cash = Deed.Things.AddDefaulted_GetRef();
+			Cash.Id = TEXT("cash");
+			Cash.Cents = Deed.Cents;
+			Cash.From = Deed.Place;
+			Cash.To = Deed.Doers[0];
 		}
 		if (Deed.Id > 0)
 		{

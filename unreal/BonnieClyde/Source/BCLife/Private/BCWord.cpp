@@ -139,37 +139,45 @@ bool FBCWord::OfficeNames(FName Office, FName CastId) const
 	return Notes.ContainsByPredicate([&](const FBCWordNote& Note) { return !Note.bExposed && Note.Names.Contains(CastId) && HolderOf(Note, Office); });
 }
 
+float FBCWord::FitOf(const FBCWordNote& Note, FName CastId, const FBCLawLook& Look) const
+{
+	const bool bNamed = Note.Names.Contains(CastId);
+	const float Stars = StarsNow(Note);
+	if ((!bNamed && !Note.Truth.Contains(CastId)) || Stars <= 0.f)
+	{
+		return 0.f;
+	}
+	float Fit = 0.f;
+	if (Look.HasCar())
+	{
+		// What is written about the car, against the car that stands there. A copy with a wrong plate does not fit.
+		Fit += !Note.Look.CarModel.IsNone() && Note.Look.CarModel == Look.CarModel ? 0.4f : 0.f;
+		Fit += !Note.Look.CarColour.IsNone() && Note.Look.CarColour == Look.CarColour ? 0.25f : 0.f;
+		Fit += !Note.Look.Plate.IsNone() && Note.Look.Plate == Look.Plate ? 0.5f : 0.f;
+		Fit = FMath::Max(Fit, Note.bFace && !Look.bMasked ? 0.2f : 0.f);
+	}
+	else
+	{
+		Fit += !Note.Look.Outfit.IsNone() && Note.Look.Outfit == Look.Outfit ? 0.45f : 0.f;
+		Fit += Look.bMasked ? 0.25f : Note.Kind == EBCWordKind::Photograph ? 0.85f : Note.bFace ? 0.4f : 0.f;
+		if (bNamed && !Look.bMasked)
+		{
+			// A name helps only those who know the face that goes with it.
+			Fit += 0.5f * Life.Legend().FaceOf(CastId) / 100.f;
+		}
+	}
+	return FMath::Min(1.f, Fit) * FMath::Clamp(Stars / 2.f, 0.3f, 1.f);
+}
+
 float FBCWord::OfficeFit(FName Office, FName CastId, const FBCLawLook& Look) const
 {
 	float Best = 0.f;
 	for (const FBCWordNote& Note : Notes)
 	{
-		const bool bNamed = Note.Names.Contains(CastId);
-		const float Stars = StarsNow(Note);
-		if ((!bNamed && !Note.Truth.Contains(CastId)) || Stars <= 0.f || !HolderOf(Note, Office))
+		if (HolderOf(Note, Office))
 		{
-			continue;
+			Best = FMath::Max(Best, FitOf(Note, CastId, Look));
 		}
-		float Fit = 0.f;
-		if (Look.HasCar())
-		{
-			// What is written about the car, against the car that stands there. A copy with a wrong plate does not fit.
-			Fit += !Note.Look.CarModel.IsNone() && Note.Look.CarModel == Look.CarModel ? 0.4f : 0.f;
-			Fit += !Note.Look.CarColour.IsNone() && Note.Look.CarColour == Look.CarColour ? 0.25f : 0.f;
-			Fit += !Note.Look.Plate.IsNone() && Note.Look.Plate == Look.Plate ? 0.5f : 0.f;
-			Fit = FMath::Max(Fit, Note.bFace && !Look.bMasked ? 0.2f : 0.f);
-		}
-		else
-		{
-			Fit += !Note.Look.Outfit.IsNone() && Note.Look.Outfit == Look.Outfit ? 0.45f : 0.f;
-			Fit += Look.bMasked ? 0.25f : Note.Kind == EBCWordKind::Photograph ? 0.85f : Note.bFace ? 0.4f : 0.f;
-			if (bNamed && !Look.bMasked)
-			{
-				// A name helps only those who know the face that goes with it.
-				Fit += 0.5f * Life.Legend().FaceOf(CastId) / 100.f;
-			}
-		}
-		Best = FMath::Max(Best, FMath::Min(1.f, Fit) * FMath::Clamp(Stars / 2.f, 0.3f, 1.f));
 	}
 	return Best;
 }
@@ -214,11 +222,25 @@ void FBCWord::GetFile(FName Node, TArray<FBCWordNote>& Out) const
 FString FBCWord::Explain(const FVector& Where, FName CastId) const
 {
 	const FName Office = OfficeAt(Where);
+	// The paper that gave them away: the one that fits how they look now, not the thickest one.
+	FBCLawLook Look;
+	const FBCLifePlayer* Player = Life.FindPlayerByCast(CastId);
+	if (const IBCLawSuspectInterface* Suspect = Player ? BCLaw::Find<IBCLawSuspectInterface>(Player->Pawn) : nullptr)
+	{
+		Look = Suspect->GetLawLook();
+		if (const IBCLawVehicleInterface* Vehicle = BCLaw::Find<IBCLawVehicleInterface>(Suspect->GetLawVehicle()))
+		{
+			Vehicle->GetVehicleLook(Look);
+		}
+	}
 	const FBCWordNote* Best = nullptr;
+	float BestFit = 0.f;
 	for (const FBCWordNote& Note : Notes)
 	{
-		if ((Note.Names.Contains(CastId) || Note.Truth.Contains(CastId)) && HolderOf(Note, Office) && StarsNow(Note) > 0.f && (!Best || StarsNow(Note) > StarsNow(*Best)))
+		const float Fit = HolderOf(Note, Office) ? FitOf(Note, CastId, Look) + 0.01f * StarsNow(Note) : 0.f;
+		if (Fit > BestFit)
 		{
+			BestFit = Fit;
 			Best = &Note;
 		}
 	}
@@ -521,7 +543,10 @@ void FBCWord::PassOn(int32 Id, FName Node, FName From, EBCWordChannel Channel)
 		}
 		if (Paper && ((bNews && Note.Weight >= 0.3f) || Note.Kind == EBCWordKind::Photograph))
 		{
-			SendBy(Id, Node, Paper->Id, EBCWordChannel::Call, Time + Book.Rule(TEXT("word.reporter")));
+			// A picture is given out in the morning, when the mail goes. Until then it lies on the desk.
+			const float Day = FMath::FloorToFloat(Time / 24.f) * 24.f + Book.Rule(TEXT("word.mailLeaves"));
+			const float From8 = Day > Time ? Day : Day + 24.f;
+			SendBy(Id, Node, Paper->Id, EBCWordChannel::Call, (IsMailOnly(Note) ? From8 : Time) + Book.Rule(TEXT("word.reporter")));
 		}
 		const bool bSerious = Note.Stars >= Book.Rule(TEXT("word.serious"));
 		const bool bAll = bSerious || IsMailOnly(Note) || (Note.Kind == EBCWordKind::Statement && Note.Stars >= Book.Rule(TEXT("word.small")));
@@ -1305,16 +1330,43 @@ void FBCWord::Tick()
 	StepDesks();
 }
 
+void FBCWord::Burn(FName Place)
+{
+	for (const FNode& Node : Book.GetNodes())
+	{
+		if (Node.At != Place || Node.Use == TEXT("town"))
+		{
+			continue;
+		}
+		for (FBCWordNote& Note : Notes)
+		{
+			Note.Held.RemoveAll([&Node](const FBCWordHolder& Holder) { return Holder.Node == Node.Id; });
+		}
+		const FName Ashes = Node.Id;
+		Under.RemoveAll([Ashes](const FSent& Sent) { return Sent.From == Ashes && !Sent.bEmbodied; });
+		Gaps.RemoveAll([Ashes](const FGap& Gap) { return Gap.Node == Ashes; });
+	}
+}
+
+float FBCWord::KeepFor(const FBCWordNote& Note) const
+{
+	// Photographs and prints stay in the drawer. A killing is remembered for a season, a till for a fortnight, a lamp at odd hours for a week.
+	if (Note.Kind == EBCWordKind::Photograph || Note.Kind == EBCWordKind::Prints)
+	{
+		return 1.0e6f;
+	}
+	const float Days = Book.Rule(TEXT("word.gone"), 30.f);
+	const float Share = Note.bExposed || Note.Kind == EBCWordKind::Gap || Note.Kind == EBCWordKind::Question ? 0.25f : Note.Stars >= 3.f ? 3.f : Note.Stars >= Book.Rule(TEXT("word.serious")) ? 1.f : Note.Stars >= 1.f ? 0.5f : 0.25f;
+	return Days * 24.f * Share;
+}
+
 void FBCWord::Clean()
 {
 	const float Time = Now();
-	const float Gone = Book.Rule(TEXT("word.gone"), 40.f) * 24.f;
 	const auto IsUnder = [this](int32 Id) { return Under.ContainsByPredicate([Id](const FSent& Sent) { return Sent.Note == Id; }); };
 	Notes.RemoveAll([&](const FBCWordNote& Note)
 	{
-		// Photographs, prints and murder stay in the drawer.
-		const bool bKept = Note.Kind == EBCWordKind::Photograph || Note.Kind == EBCWordKind::Prints || Note.Stars >= 3.f;
-		return !IsUnder(Note.Id) && ((Note.Held.IsEmpty() && Time - Note.Hours > 72.f) || (!bKept && Time - Note.Hours > Gone));
+		return !IsUnder(Note.Id) && Time - Note.Hours > (Note.Held.IsEmpty() ? 72.f : KeepFor(Note));
 	});
 	const int32 Most = static_cast<int32>(Book.Rule(TEXT("word.notes"), 110.f));
 	while (Notes.Num() > Most)
@@ -1413,13 +1465,22 @@ namespace
 void FBCWord::Save(FJsonObject& Root) const
 {
 	Root.SetNumberField(TEXT("next"), NextId);
+	const auto IndexOf = [this](FName Id) { return Id == HamerNode ? 99 : Book.GetNodes().IndexOfByPredicate([Id](const FNode& Node) { return Node.Id == Id; }); };
 	TArray<TSharedPtr<FJsonValue>> List;
 	for (const FBCWordNote& Note : Notes)
 	{
 		const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
 		Json->SetNumberField(TEXT("id"), Note.Id);
-		Json->SetNumberField(TEXT("p"), Note.Parent);
-		Json->SetNumberField(TEXT("k"), static_cast<int32>(Note.Kind));
+		// Only what is not as usual: a note is about 150 letters.
+		const auto Put = [&Json](const TCHAR* Field, double Value)
+		{
+			if (Value != 0.0)
+			{
+				Json->SetNumberField(Field, Value);
+			}
+		};
+		Put(TEXT("p"), Note.Parent);
+		Put(TEXT("k"), static_cast<int32>(Note.Kind));
 		WriteOne(*Json, TEXT("c"), Note.Crime);
 		WriteList(*Json, TEXT("n"), Note.Names);
 		WriteList(*Json, TEXT("t"), Note.Truth);
@@ -1431,18 +1492,22 @@ void FBCWord::Save(FJsonObject& Root) const
 		WriteOne(*Json, TEXT("car"), Note.Look.CarModel);
 		WriteOne(*Json, TEXT("col"), Note.Look.CarColour);
 		WriteOne(*Json, TEXT("pl"), Note.Look.Plate);
-		Json->SetNumberField(TEXT("f"), (Note.Look.bMasked ? 1 : 0) + (Note.bFace ? 2 : 0) + (Note.bWrong ? 4 : 0) + (Note.bExposed ? 8 : 0));
+		Put(TEXT("f"), (Note.Look.bMasked ? 1 : 0) + (Note.bFace ? 2 : 0) + (Note.bWrong ? 4 : 0) + (Note.bExposed ? 8 : 0));
 		WriteOne(*Json, TEXT("at"), Note.Place);
-		Json->SetNumberField(TEXT("x"), FMath::RoundToDouble(Note.Position.X));
-		Json->SetNumberField(TEXT("y"), FMath::RoundToDouble(Note.Position.Y));
-		Json->SetNumberField(TEXT("z"), FMath::RoundToDouble(Note.Position.Z));
+		if (Note.Place.IsNone() || FVector::DistSquared2D(Note.Position, Life.DoorOf(Note.Place)) > FMath::Square(9000.0))
+		{
+			// Whole metres; a named place says where it is by itself.
+			Put(TEXT("x"), FMath::RoundToDouble(Note.Position.X / 100.0));
+			Put(TEXT("y"), FMath::RoundToDouble(Note.Position.Y / 100.0));
+			Put(TEXT("z"), FMath::RoundToDouble(Note.Position.Z / 100.0));
+		}
 		Json->SetNumberField(TEXT("h"), Round1(Note.Hours));
 		Json->SetStringField(TEXT("w"), Note.Who);
-		Json->SetNumberField(TEXT("s"), Round1(Note.Stars));
-		Json->SetNumberField(TEXT("sy"), FMath::RoundToDouble(Note.Sympathy * 100.0) / 100.0);
-		Json->SetNumberField(TEXT("we"), Round1(Note.Weight));
-		Json->SetNumberField(TEXT("tr"), Note.Trust);
-		Json->SetNumberField(TEXT("d"), Note.Deed);
+		Put(TEXT("s"), Round1(Note.Stars));
+		Put(TEXT("sy"), FMath::RoundToDouble(Note.Sympathy * 100.0) / 100.0);
+		Put(TEXT("we"), Round1(Note.Weight));
+		Put(TEXT("mis"), 100 - Note.Trust);
+		Put(TEXT("d"), Note.Deed);
 		if (Note.CheckAt > 0.f)
 		{
 			Json->SetNumberField(TEXT("ch"), Round1(Note.CheckAt));
@@ -1450,7 +1515,8 @@ void FBCWord::Save(FJsonObject& Root) const
 		FString Held;
 		for (const FBCWordHolder& Holder : Note.Held)
 		{
-			Held += FString::Printf(TEXT("%s%s %s %d %.1f"), Held.IsEmpty() ? TEXT("") : TEXT(";"), *Holder.Node.ToString(), *Holder.From.ToString(), static_cast<int32>(Holder.Channel), Holder.Hours);
+			// Places by their number in word.js, -1 for none, hours since it happened.
+			Held += FString::Printf(TEXT("%s%d %d %d %.1f"), Held.IsEmpty() ? TEXT("") : TEXT(";"), IndexOf(Holder.Node), IndexOf(Holder.From), static_cast<int32>(Holder.Channel), Holder.Hours - Note.Hours);
 		}
 		Json->SetStringField(TEXT("held"), Held);
 		List.Add(MakeShared<FJsonValueObject>(Json));
@@ -1506,6 +1572,7 @@ void FBCWord::Load(const FJsonObject& Root)
 	NextId = FMath::Max(1, static_cast<int32>(FigureOf(Root, TEXT("next"))));
 	EachOf(Root, TEXT("notes"), [this](const FJsonObject& Json)
 	{
+		const auto NodeAt = [this](int32 Index) { return Index == 99 ? HamerNode : Book.GetNodes().IsValidIndex(Index) ? Book.GetNodes()[Index].Id : FName(NAME_None); };
 		FBCWordNote Note;
 		Note.Id = static_cast<int32>(FigureOf(Json, TEXT("id")));
 		Note.Parent = static_cast<int32>(FigureOf(Json, TEXT("p")));
@@ -1524,13 +1591,13 @@ void FBCWord::Load(const FJsonObject& Root)
 		Note.bWrong = (Bits & 4) != 0;
 		Note.bExposed = (Bits & 8) != 0;
 		Note.Place = NameOf(Json, TEXT("at"));
-		Note.Position = FVector(FigureOf(Json, TEXT("x")), FigureOf(Json, TEXT("y")), FigureOf(Json, TEXT("z")));
+		Note.Position = Json.HasField(TEXT("x")) || Note.Place.IsNone() ? FVector(FigureOf(Json, TEXT("x")), FigureOf(Json, TEXT("y")), FigureOf(Json, TEXT("z"))) * 100.0 : Life.DoorOf(Note.Place);
 		Note.Hours = FigureOf(Json, TEXT("h"));
 		Note.Who = TextOf(Json, TEXT("w"));
 		Note.Stars = FigureOf(Json, TEXT("s"));
 		Note.Sympathy = FigureOf(Json, TEXT("sy"));
 		Note.Weight = FigureOf(Json, TEXT("we"));
-		Note.Trust = static_cast<uint8>(FMath::Clamp(static_cast<int32>(FigureOf(Json, TEXT("tr"))), 0, 100));
+		Note.Trust = static_cast<uint8>(FMath::Clamp(100 - static_cast<int32>(FigureOf(Json, TEXT("mis"))), 0, 100));
 		Note.Deed = static_cast<int32>(FigureOf(Json, TEXT("d")));
 		Note.CheckAt = FigureOf(Json, TEXT("ch"));
 		TArray<FString> Rows;
@@ -1542,10 +1609,10 @@ void FBCWord::Load(const FJsonObject& Root)
 			if (Parts.Num() == 4)
 			{
 				FBCWordHolder& Holder = Note.Held.AddDefaulted_GetRef();
-				Holder.Node = FName(*Parts[0]);
-				Holder.From = Parts[1] == TEXT("None") ? NAME_None : FName(*Parts[1]);
+				Holder.Node = NodeAt(FCString::Atoi(*Parts[0]));
+				Holder.From = NodeAt(FCString::Atoi(*Parts[1]));
 				Holder.Channel = static_cast<EBCWordChannel>(FMath::Clamp(FCString::Atoi(*Parts[2]), 0, 11));
-				Holder.Hours = FCString::Atof(*Parts[3]);
+				Holder.Hours = Note.Hours + FCString::Atof(*Parts[3]);
 			}
 		}
 		if (Note.Id > 0)

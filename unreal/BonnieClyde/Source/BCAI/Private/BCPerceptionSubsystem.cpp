@@ -21,6 +21,8 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 bool UBCPerceptionSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -586,7 +588,16 @@ void UBCPerceptionSubsystem::UpdateRecognition()
 			continue;
 		}
 		const float Heat = GetHeat(Player.Character);
-		const float Known = FMath::Clamp(FMath::Max(Fame, 0.1f) * 0.75f + Heat * 0.06f, 0.f, 1.f);
+		// A face means something only where word of it has arrived. Without the legend, as before: fame and heat.
+		float Known = FMath::Clamp(FMath::Max(Fame, 0.1f) * 0.75f + Heat * 0.06f, 0.f, 1.f);
+		const IBCWordInterface* Word = IBCWordInterface::Get(this);
+		const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
+		if (Word && Legend)
+		{
+			const IBCCharacterInterface* Face = Cast<IBCCharacterInterface>(Player.Character);
+			const FName CastId = Face ? Face->GetCastId() : FName();
+			Known = !CastId.IsNone() && Word->TownKnows(Word->TownAt(Player.Position), CastId) ? FMath::Clamp(0.05f + 0.8f * Legend->GetFaceKnown(CastId), 0.f, 1.f) : 0.f;
+		}
 		TArray<ABCNPCCharacter*> Near;
 		People->FindNear(Player.Position, Player.Vehicle ? 700.f : 1200.f, Near);
 		for (ABCNPCCharacter* Person : Near)
@@ -849,6 +860,25 @@ float UBCPerceptionSubsystem::GetHeat(const AActor* Outlaw) const
 	return !Outlaw ? Highest : Law->IsWanted(Outlaw) ? FMath::Max(Highest, 1.f) : 0.f;
 }
 
+bool UBCPerceptionSubsystem::OfficeKnows(const FVector& Where, const AActor* Outlaw) const
+{
+	const IBCWordInterface* Word = IBCWordInterface::Get(this);
+	if (!Word)
+	{
+		return true;
+	}
+	FName CastId;
+	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Outlaw))
+	{
+		CastId = Character->GetCastId();
+	}
+	else if (const IBCLawSuspectInterface* Suspect = Cast<IBCLawSuspectInterface>(Outlaw))
+	{
+		CastId = Suspect->GetOutlawId();
+	}
+	return !CastId.IsNone() && Word->OfficeStars(Word->OfficeAt(Where), CastId) > 0.f;
+}
+
 float UBCPerceptionSubsystem::GetPublicSympathy(const FVector& Position) const
 {
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
@@ -875,6 +905,12 @@ FString UBCPerceptionSubsystem::GetOutlawName(const AActor* Outlaw) const
 	if (const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Outlaw))
 	{
 		CastId = Character->GetCastId();
+	}
+	const IBCWordInterface* Word = Outlaw ? IBCWordInterface::Get(this) : nullptr;
+	if (Word && !CastId.IsNone() && !Word->TownKnows(Word->TownAt(Outlaw->GetActorLocation()), CastId))
+	{
+		// Nobody here can put a name to them.
+		return TEXT("that stranger");
 	}
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;

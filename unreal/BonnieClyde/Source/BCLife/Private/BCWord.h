@@ -47,6 +47,8 @@ public:
 
 	void SetNotebook(const TArray<FBCWordLine>& NewLines, FName NewLodging);
 	FName GetLodging() const { return Lodging; }
+	/** Whatever lay in this building is ashes, and so is what was waiting there for the mail. */
+	void Burn(FName Place);
 
 	void Save(FJsonObject& Root) const;
 	void Load(const FJsonObject& Root);
@@ -100,6 +102,8 @@ private:
 	static const FBCWordHolder* HolderOf(const FBCWordNote& Note, FName Node);
 	bool HasRoot(FName Node, int32 Root) const;
 	float StarsNow(const FBCWordNote& Note) const;
+	/** How well somebody who looks like this fits one paper. */
+	float FitOf(const FBCWordNote& Note, FName CastId, const FBCLawLook& Look) const;
 	/** The quickest way that is open now. */
 	FSent Plan(const FBCWordNote& Note, const FNode& From, const FNode& To, float At, bool bUrgent) const;
 	void Send(int32 Note, FName From, FName To, bool bUrgent, float Delay);
@@ -117,6 +121,8 @@ private:
 	void StepCouriers();
 	void StepDesks();
 	void Clean();
+	/** Small things are forgotten first: how long this note is worth keeping, in hours. */
+	float KeepFor(const FBCWordNote& Note) const;
 	float NextRadio(float At) const;
 	FName FarTown(const FVector& From) const;
 

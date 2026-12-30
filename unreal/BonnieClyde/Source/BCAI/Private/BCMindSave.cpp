@@ -66,7 +66,7 @@ namespace BCMind
 			Out += TEXT("\nM|") + M.Id.ToString() + TEXT("|");
 			if (M.Made)
 			{
-				Out += FString::Printf(TEXT("%d:%s:%s:%d:%d:%s:%s"), M.Made, *M.Name, *IdText(M.Look), M.bFemale ? 1 : 0, M.Age, *Places[M.Home].Id.ToString(), M.Haunt >= 0 ? *Places[M.Haunt].Id.ToString() : TEXT(""));
+				Out += FString::Printf(TEXT("%d:%s:%s:%d:%d:%s:%s:%s:%d"), M.Made, *M.Name, *IdText(M.Look), M.bFemale ? 1 : 0, M.Age, *Places[M.Home].Id.ToString(), M.Haunt >= 0 ? *Places[M.Haunt].Id.ToString() : TEXT(""), M.Job >= 0 ? *Places[M.Job].Id.ToString() : TEXT(""), (M.bBound ? 1 : 0) + (M.bResident ? 2 : 0));
 			}
 			Out += FString::Printf(TEXT("|%d|%d|%u|%d|%s|%d|%d|%d|%d|%s|%d|%d|%d|"), static_cast<int32>(M.State), static_cast<int32>(M.Side), M.Rolls, M.Plans, *Tenth(M.State == EState::Jail ? M.JailUntil : M.QuietUntil), M.Cash, M.Has, Mille(M.Heat),
 				M.bNamed ? 1 : 0, *AmbitionOf(M).Id.ToString(), M.Step, M.Stall, M.Day);
@@ -174,8 +174,8 @@ namespace BCMind
 		for (int32 Line = 1; Line < Lines.Num(); ++Line)
 		{
 			FReader R(Lines[Line], TEXT("|"));
-			const FString Kind = R.Str();
-			if (Kind == TEXT("P"))
+			const FString Sort = R.Str();
+			if (Sort == TEXT("P"))
 			{
 				const int32 Index = PlaceIndex(R.Name());
 				if (Index >= 0)
@@ -205,6 +205,10 @@ namespace BCMind
 				From.Age = N.Int();
 				From.HomePlace = N.Name();
 				From.Haunt = N.Name();
+				From.Job = N.Name();
+				const int32 Kind = N.Int();
+				From.bBound = (Kind & 1) != 0;
+				From.bResident = (Kind & 2) != 0;
 				if (const FPlace* Home = FindPlace(From.HomePlace))
 				{
 					From.HomeX = Home->X;

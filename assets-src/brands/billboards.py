@@ -143,7 +143,7 @@ def _(c, h, s, i):
 def _(c, h, s, i):
     c.fill(box(0, 0, 200, 100), 'white'); c.fill(box(0, 80, 200, 20), 'bottle'); c.fill(ell(144, 46, 44), 'vermilion')
     with c.at(144, 56, .52) as c: mule_rear(c, 'bone')
-    H(c, h, 50, 8, 88, 46, 'egyptian', 'bottle'); c.txt('WHITE MULE', 50, 66, 88, 11, 'egyptian', 'vermilion', shade='bottle', sd=(.06, .06)); S(c, 'GASOLINE', 50, 90, 60, 6, 'egyptian', 'white', track=.2); S(c, "THE KICK'S IN THE TANK", 150, 95.5, 84, 4.4, 'gothic', 'white')
+    H(c, h, 50, 8, 88, 46, 'egyptian', 'bottle'); c.txt('WHITE MULE', 50, 66, 88, 11, 'egyptian', 'vermilion', shade='bottle', sd=(.06, .06)); S(c, 'GASOLINE', 50, 90, 60, 6, 'egyptian', 'white', track=.2); S(c, "THE KICK'S IN THE TANK", 50, 75.6, 80, 4.4, 'gothic', 'bottle')
 @bb('hen_fresh')
 def _(c, h, s, i):
     c.fill(box(0, 0, 200, 100), 'lemon'); c.rays(148, 90, 28, 170, '#eed878', off=.2); c.shape('100,90 118,78 150,74 184,78 198,90 190,99! 106,99!', 'mustard', 'tobacco', b=3); r = np.random.default_rng(2); [c.line(f'{x},{y} {x + 8},{y + a}', 'tobacco', .6) for x, y, a in zip(r.uniform(104, 184, 60), r.uniform(80, 97, 60), r.uniform(-4, 4, 60))]
@@ -391,7 +391,7 @@ def _(c, h, s, i):
 
 def note(t): return t.startswith('(')
 def make(r, i, px=2048, wear=True):
-    k = r['id'].split(':')[1]; t = r['headline'] if i == 0 or note(r['later'][i - 1]['text']) else r['later'][i - 1]['text']; t = re_paren(t); c = C(200, 100, px, 'cream'); B[k](c, t, r['small'], i); im = litho(c.im(), 9, .8, seed(k)); o = dict(OPT[k]); hs = o.pop('holes', seed(k) % 7 == 0)
+    k = r['id'].split(':')[1]; t = next((q for q in [l['text'] for l in r['later'][:i]][::-1] if not note(q)), r['headline']); t = re_paren(t); c = C(200, 100, px, 'cream'); B[k](c, t, r['small'], i); im = litho(c.im(), 9, .8, seed(k)); o = dict(OPT[k]); hs = o.pop('holes', seed(k) % 7 == 0)
     if k == 'round_when' and i: o['holes_at'] = [(.75, .5)]
     q = (seed(k) % 100) / 100
     if not wear: return im

@@ -33,6 +33,8 @@ double* FBCRippleTuning::Find(const FString& Name)
 		{ TEXT("fearLow"), &FearLow }, { TEXT("needHigh"), &NeedHigh }, { TEXT("firstMinutes"), &FirstMinutes }, { TEXT("pauseMin"), &PauseMin }, { TEXT("pauseMax"), &PauseMax },
 		{ TEXT("waitHours"), &WaitHours }, { TEXT("linkHours"), &LinkHours }, { TEXT("floorHours"), &FloorHours }, { TEXT("people"), &People }, { TEXT("standMin"), &StandMin },
 		{ TEXT("standMax"), &StandMax }, { TEXT("standFast"), &StandFast }, { TEXT("robEvery"), &RobEvery }, { TEXT("robAfter"), &RobAfter }, { TEXT("darkMost"), &DarkMost },
+		{ TEXT("bloodKill"), &BloodKill }, { TEXT("bloodKeep"), &BloodKeep }, { TEXT("careRob"), &CareRob }, { TEXT("careKeep"), &CareKeep }, { TEXT("careTown"), &CareTown }, { TEXT("careTownKeep"), &CareTownKeep },
+		{ TEXT("moodHigh"), &MoodHigh }, { TEXT("careHigh"), &CareHigh }, { TEXT("moodLow"), &MoodLow }, { TEXT("moodPull"), &MoodPull }, { TEXT("takePlace"), &TakePlace }, { TEXT("takeTown"), &TakeTown }, { TEXT("takeLeast"), &TakeLeast },
 		{ TEXT("darkHours"), &DarkHours }, { TEXT("priceCap"), &PriceCap } };
 	for (const FEntry& Entry : All)
 	{
@@ -88,6 +90,22 @@ void FBCRippleWeb::PlanOwner(FPlaceState& Place, int32 Id, int32 Now) const
 int32 FBCRippleWeb::Act(const FBCRippleAct& Deed)
 {
 	const FBCRippleTuning& T = Book->Tuning;
+	if (Deed.bOthers)
+	{
+		// Somebody else's crime: the money is gone all the same, but nothing of it comes back to the crew.
+		if ((Deed.Kind == EBCRippleKind::Rob || Deed.Kind == EBCRippleKind::Bank) && Places.IsValidIndex(Deed.Place))
+		{
+			const FBCRipplePlace& Robbed = Book->Places[Deed.Place];
+			FPlaceState& Till = Places[Deed.Place];
+			Till.Cash = FMath::Max(0.0, Till.Cash - 0.5 * FMath::Clamp(Deed.Cents / 100.0 / FMath::Max(50.0, Robbed.Value), 0.2, 1.0) * (Robbed.bInsured ? T.HitInsured : T.Hit));
+			Till.Care = FMath::Min(1.0, Till.Care + 0.5 * T.CareRob);
+		}
+		else if (Deed.Kind == EBCRippleKind::Kill && Areas.IsValidIndex(Deed.Area))
+		{
+			Areas[Deed.Area].Blood = FMath::Min(1.0, Areas[Deed.Area].Blood + 0.5 * T.BloodKill);
+		}
+		return 0;
+	}
 	const int32 Id = Deed.Id > 0 ? Deed.Id : NextId;
 	NextId = FMath::Max(NextId, Id + 1);
 	const int32 Now = Deed.Hour;
@@ -107,6 +125,14 @@ int32 FBCRippleWeb::Act(const FBCRippleAct& Deed)
 		{
 			Area->Fear = FMath::Min(1.0, Area->Fear + T.FearRob);
 			++Area->Robberies;
+			if (!bFire)
+			{
+				Area->Care = FMath::Min(1.0, Area->Care + T.CareTown);
+			}
+		}
+		if (Place && !bFire)
+		{
+			Place->Care = FMath::Min(1.0, Place->Care + T.CareRob);
 		}
 		if (Place)
 		{
@@ -142,6 +168,7 @@ int32 FBCRippleWeb::Act(const FBCRippleAct& Deed)
 		if (Area)
 		{
 			Area->Fear = FMath::Min(1.0, Area->Fear + T.FearKill);
+			Area->Blood = FMath::Min(1.0, Area->Blood + T.BloodKill);
 		}
 		if (Place && Deed.bKeeper)
 		{
@@ -150,20 +177,11 @@ int32 FBCRippleWeb::Act(const FBCRippleAct& Deed)
 			Place->Hit = Now;
 			PlanOwner(*Place, Id, Now);
 		}
-		if (!Deed.bNamed && Area && CountIn(Deed.Area, BitOf(EBCRippleStage::Bereaved)) < T.DeadMax)
+		if (!Deed.bNamed)
 		{
-			TArray<int32> Free;
-			for (int32 Index = 0; Index < Houses.Num(); ++Index)
+			const int32 Index = Houses.IsValidIndex(Deed.House) && Houses[Deed.House].Stage != EBCRippleStage::Bereaved ? Deed.House : FindVictim(Deed.Area, Id);
+			if (Index != INDEX_NONE)
 			{
-				const EBCRippleStage Stage = Houses[Index].Stage;
-				if (Book->Houses[Index].Area == Deed.Area && Stage != EBCRippleStage::Bereaved && Stage != EBCRippleStage::Kin && Stage != EBCRippleStage::Gone)
-				{
-					Free.Add(Index);
-				}
-			}
-			if (Free.Num() > 0)
-			{
-				const int32 Index = Free[static_cast<int32>(Hash(Seed, static_cast<uint32>(Id * 7 + 1)) % static_cast<uint32>(Free.Num()))];
 				Turn(Index, EBCRippleStage::Bereaved, Now, Id);
 				Houses[Index].Due = Now + Whole(T.KinMin) + static_cast<int32>(Hash(Seed, static_cast<uint32>(Id * 7 + 2)) % static_cast<uint32>(T.KinMax - T.KinMin));
 			}
@@ -224,6 +242,53 @@ int32 FBCRippleWeb::Act(const FBCRippleAct& Deed)
 		}
 	}
 	return Id;
+}
+
+int32 FBCRippleWeb::FindVictim(int32 Area, int32 Id) const
+{
+	if (Area < 0 || CountIn(Area, BitOf(EBCRippleStage::Bereaved)) >= Book->Tuning.DeadMax)
+	{
+		return INDEX_NONE;
+	}
+	// First somebody whose people the crew has not met yet, so that two killings are never the same story.
+	TArray<int32> Free;
+	TArray<int32> Untold;
+	for (int32 Index = 0; Index < Houses.Num(); ++Index)
+	{
+		const EBCRippleStage Stage = Houses[Index].Stage;
+		if (Book->Houses[Index].Area != Area || Stage == EBCRippleStage::Bereaved || Stage == EBCRippleStage::Kin || Stage == EBCRippleStage::Gone)
+		{
+			continue;
+		}
+		Free.Add(Index);
+		for (int32 Return = 0; Return < Used.Num(); ++Return)
+		{
+			const FBCRippleWhen& When = Book->Returns[Return].When;
+			if (Used[Return] == INDEX_NONE && When.Type == FBCRippleWhen::EType::House && When.Index == Index && (When.Stages & BitOf(EBCRippleStage::Bereaved)) != 0)
+			{
+				Untold.Add(Index);
+				break;
+			}
+		}
+	}
+	const TArray<int32>& From = Untold.Num() > 0 ? Untold : Free;
+	return From.Num() > 0 ? From[static_cast<int32>(Hash(Seed, static_cast<uint32>(Id * 7 + 1)) % static_cast<uint32>(From.Num()))] : INDEX_NONE;
+}
+
+double FBCRippleWeb::TakeOf(int32 Place) const
+{
+	const FBCRippleTuning& T = Book->Tuning;
+	return FMath::Max(T.TakeLeast, 1.0 - T.TakePlace * Places[Place].Care - T.TakeTown * Areas[Book->Places[Place].Area].Care);
+}
+
+EBCRippleMood FBCRippleWeb::MoodOf(int32 Area, int32 Now) const
+{
+	const FAreaState& State = Areas[Area];
+	if (State.bBloody && State.bCareful)
+	{
+		return Hash(Seed, static_cast<uint32>(Now)) % 2u != 0 ? EBCRippleMood::Blood : EBCRippleMood::Care;
+	}
+	return State.bBloody ? EBCRippleMood::Blood : State.bCareful ? EBCRippleMood::Care : State.bNeed ? EBCRippleMood::Need : CountIn(Area, BitOf(EBCRippleStage::Lifted)) >= 2 ? EBCRippleMood::Glad : EBCRippleMood::None;
 }
 
 void FBCRippleWeb::Pinch(int32 House, double Amount, int32 Cause)
@@ -303,6 +368,7 @@ void FBCRippleWeb::Day(int32 Now)
 	for (int32 Index = 0; Index < Places.Num(); ++Index)
 	{
 		FPlaceState& Place = Places[Index];
+		Place.Care *= T.CareKeep;
 		Place.Cash += (1.0 - Place.Cash) * (Book->Places[Index].bInsured ? T.HealInsured : T.Heal);
 		Place.Low = Place.Cash < T.Low ? Place.Low + 1 : 0;
 		if ((Place.Due != 0 && Now >= Place.Due) || Place.Low >= T.LowDays)
@@ -411,6 +477,10 @@ void FBCRippleWeb::Day(int32 Now)
 	for (int32 Index = 0; Index < Areas.Num(); ++Index)
 	{
 		FAreaState& Area = Areas[Index];
+		Area.Blood *= T.BloodKeep;
+		Area.Care *= T.CareTownKeep;
+		Area.bBloody = Area.Blood >= (Area.bBloody ? T.MoodLow : T.MoodHigh);
+		Area.bCareful = Area.Care >= (Area.bCareful ? T.MoodLow : T.CareHigh);
 		Area.Fear *= T.FearKeep;
 		if (Area.Fear >= T.FearHigh && !Area.bPeak)
 		{
@@ -442,6 +512,17 @@ void FBCRippleWeb::Day(int32 Now)
 
 	TSet<int32> Held;
 	Held.Add(PendingCause);
+	for (int32 Index = 0; Index < Areas.Num(); ++Index)
+	{
+		FAreaState& Area = Areas[Index];
+		const bool bOn[4] = { Area.bPeak, Area.bNeed, Area.bBloody, Area.bCareful };
+		for (int32 Mood = 0; Mood < 4; ++Mood)
+		{
+			// The deed that tipped it, for as long as it lasts.
+			Area.By[Mood] = bOn[Mood] ? (Area.By[Mood] != 0 ? Area.By[Mood] : LatestIn(Index)) : 0;
+			Held.Add(Area.By[Mood]);
+		}
+	}
 	for (const FHouseState& State : Houses)
 	{
 		Held.Add(State.Cause);
@@ -517,15 +598,20 @@ FBCRippleWeb::FTest FBCRippleWeb::Test(const FBCRippleWhen& When) const
 		break;
 	case FBCRippleWhen::EType::Fear:
 	case FBCRippleWhen::EType::Need:
+	case FBCRippleWhen::EType::Blood:
+	case FBCRippleWhen::EType::Care:
+	{
+		const int32 Mood = static_cast<int32>(When.Type) - static_cast<int32>(FBCRippleWhen::EType::Fear);
 		for (int32 Index = 0; Index < Areas.Num() && !Out.bOk; ++Index)
 		{
-			if ((When.Index == INDEX_NONE || When.Index == Index) && (When.Type == FBCRippleWhen::EType::Fear ? Areas[Index].bPeak : Areas[Index].bNeed))
+			if ((When.Index == INDEX_NONE || When.Index == Index) && Areas[Index].By[Mood] != 0)
 			{
 				Out.bOk = true;
-				Out.Cause = LatestIn(Index);
+				Out.Cause = Areas[Index].By[Mood];
 			}
 		}
 		break;
+	}
 	default:
 		break;
 	}
@@ -577,7 +663,7 @@ void FBCRippleWeb::Choose(int32 Now, TFunctionRef<double(int32)> Near)
 		{
 			Alike += Used[Other] != INDEX_NONE && Book->Returns[Other].Kind == Return.Kind ? 1 : 0;
 		}
-		const double Value = 1.0 + Return.Link - 0.9 * Alike + (Return.When.Type == FBCRippleWhen::EType::House ? 1.4 : 0.0) + (Found.Cause == LastCause ? -1.5 : 0.0) + (Return.Tone == LastTone ? -0.7 : 0.0)
+		const double Value = 1.0 + Return.Link - 0.9 * Alike + (Return.When.Type == FBCRippleWhen::EType::House ? 1.4 : 0.0) + (Return.When.Type == FBCRippleWhen::EType::Blood || Return.When.Type == FBCRippleWhen::EType::Care ? T.MoodPull : 0.0) + (Found.Cause == LastCause ? -1.5 : 0.0) + (Return.Tone == LastTone ? -0.7 : 0.0)
 			+ (Metres < 500.0 ? 1.0 : 0.0) - (Now - Cause->Hour) / T.LinkHours + 0.6 * Unit(Seed, static_cast<uint32>(Index * 31 + Now));
 		if (Best == INDEX_NONE || Value > Top)
 		{

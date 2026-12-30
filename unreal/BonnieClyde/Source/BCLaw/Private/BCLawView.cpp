@@ -117,10 +117,17 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	{
 		return;
 	}
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player);
+	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : ToRawPtr(Player->GetPawn());
+	// Where they are looking, one knows from seeing them look, or from the set under the dashboard.
+	float Metres = 0.f;
+	float Bearing = 0.f;
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	const bool bTold = (Body && Body->GetSeat().Vehicle != nullptr) || (Mine->GetLawWarning(Metres, Bearing) && Metres < 200.f);
 	for (const APlayerState* Someone : Game->PlayerArray)
 	{
 		const UBCLawPlayerComponent* Theirs = Someone && !Someone->IsInactive() ? Someone->FindComponentByClass<UBCLawPlayerComponent>() : nullptr;
-		if (!Theirs || Theirs->Zone.Radius5 == 0)
+		if (!bTold || !Theirs || Theirs->Zone.Radius5 == 0)
 		{
 			continue;
 		}
@@ -132,8 +139,6 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 		Marker.Label = Theirs == Mine ? FString(TEXT("They are looking for you here")) : FString::Printf(TEXT("They are looking for %s here"), *Someone->GetPlayerName());
 	}
 	// Whoever is no friend of the law's customers does not care who telephones.
-	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player);
-	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : ToRawPtr(Player->GetPawn());
 	for (const FBCLawCall& Call : Calls)
 	{
 		if (!Person || FVector::DistSquared(Person->GetActorLocation(), Call.Location) > FMath::Square(8000.0))

@@ -85,10 +85,10 @@ If the answer is no, the way on is our own face: contributor 2's second pass (`s
 ## For the agent on the build computer
 1. Pull; have our Clyde of the second pass imported and the test map built. `cd unreal/BonnieClyde`. Builds and tests come first.
 2. `python3 Content/Python/bc/metahuman.py probe`. If plugin or Core Data say NO: stop, send that line. Install nothing.
-3. `python3 Content/Python/bc/metahuman.py presets`, open `Saved/MetaHuman/presets.html`, choose a slight young man: oval face, soft wide jaw, straight brows, thin upper lip, ears that stand out.
-4. `python3 Content/Python/bc/metahuman.py clyde <name>`, open `Saved/MetaHuman/portraits.html`.
-5. Only if the probe said **yes** to a stored sign-in: `python3 Content/Python/bc/metahuman.py cloud`. A window with sign-in or terms: do not touch it, stop.
-6. Send back in `docs/CONTRIBUTOR2.md`: the lines of `Saved/MetaHuman/result.txt`, scores for both faces, the worst thing in each, the first error of `Saved/Logs/bc_metahuman.log` if a step failed.
+3. `python3 Content/Python/bc/metahuman.py presets`. **Tonight it ends here.** Do not open the pictures of MetaHumans with an AI: which licence text contributor 2 has accepted is not known, and older ones restrict MetaHuman material as input for AI (table above).
+4. In the morning contributor 2 says which terms he has accepted, opens `Saved/MetaHuman/presets.html` and names a face: slight young man, oval face, soft wide jaw, straight brows, thin upper lip, ears that stand out. Then `python3 Content/Python/bc/metahuman.py clyde <name>` and `Saved/MetaHuman/portraits.html`, judged by people; by an agent as well only if his terms allow it.
+5. If he signs in himself: `python3 Content/Python/bc/metahuman.py cloud`. A window with sign-in or terms is his to answer.
+6. Send back in `docs/CONTRIBUTOR2.md`: the lines of `Saved/MetaHuman/result.txt`, later the scores for both faces, and the first error of `Saved/Logs/bc_metahuman.log` if a step failed.
 7. Commit no picture and no asset. The pictures stay in `Saved/MetaHuman` until contributor 2 shows them to Matthew.
 8. To undo everything: `python3 Content/Python/bc/metahuman.py clean`.
 

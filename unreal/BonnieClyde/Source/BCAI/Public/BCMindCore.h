@@ -68,6 +68,9 @@ namespace BCMind
 		/** Somebody out of the crowd is a person from now on. */
 		FMind* MeetStranger(FName Id, const FString& Name, bool bFemale, int32 Age, FName Look, FName Place);
 
+		/** Somebody else stands where a dead resident stood: IBCRippleInterface has named them. From now on they want something too. */
+		void StandIn(FName Dead, FName NewId, const FString& Name, bool bFemale, int32 Age);
+
 		// ---- For whoever moves the bodies
 		void SetLive(FName Mind, bool bLive);
 		/** What they are doing goes on until this hour, however long the plan gave it. */
@@ -167,6 +170,8 @@ namespace BCMind
 		void Kill(FMind& M, const FPlace* P, FName By);
 		void Caught(FMind& M, const FPlace* P, const FMethod& D);
 		void Arrest(FMind& M, const FPlace* P, int32 Days);
+		/** What somebody leaves behind is not left lying: the route, the runners, the gang, the shop. */
+		void Inherit(FMind& M);
 		void Release(FMind& M);
 		void GoStraight(FMind& M);
 		int32 Court(FMind& M);

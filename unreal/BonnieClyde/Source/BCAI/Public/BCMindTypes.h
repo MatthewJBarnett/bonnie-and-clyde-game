@@ -165,7 +165,7 @@ namespace BCMind
 		bool bWing = false;
 		bool bBound = false;
 		bool bResident = false;
-		/** 0 written, 1 arrived later with an invented name, 2 a stranger a player has dealt with. */
+		/** 0 written, 1 arrived later with an invented name, 2 a stranger a player has dealt with, 3 has taken the place of a dead resident. */
 		int32 Made = 0;
 		FString Bio;
 	};

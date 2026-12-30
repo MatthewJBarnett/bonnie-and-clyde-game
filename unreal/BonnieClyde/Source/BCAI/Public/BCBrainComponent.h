@@ -193,6 +193,8 @@ private:
 	TWeakObjectPtr<APawn> FriendInNeed;
 	TSet<TWeakObjectPtr<const AActor>> Seen;
 	TSet<TWeakObjectPtr<const AActor>> Grudges;
+	/** Whom this person watched doing something unlawful. */
+	TSet<TWeakObjectPtr<const AActor>> SawCrimeOf;
 
 	EBCAIRole Role = EBCAIRole::Civilian;
 	EBCAIBehavior Current = EBCAIBehavior::Idle;

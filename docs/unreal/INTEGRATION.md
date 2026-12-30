@@ -290,5 +290,6 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] `import_art.py`: these GLBs hold no pictures: materials from each `materials.json` (`_formula`, vertex colour masks).
 - [ ] Look director: `M_BC_Kit` needs a random number per instance added to vertex red, or bricks repeat.
 - [ ] The kit has no `roof_None` and lacks two signs which `world_buildings_pieces.py` asks for.
-- [ ] The big bank is lettered "First Republic Bank", too near a real one: use a name from `docs/BRANDS.md`.
+- [x] The big bank is now lettered "Merchants & Optimists Bank" (`src/content/brands/money.js`).
+- [ ] The words "First Republic" remain in `src/data/locations.js`, `src/content` (missions, residents, radio, ripples, items, brands), `src/systems/life/defaults.js` and `assets-src/weapons/loot.py`: the owners of the texts replace them in one go, then `node tools/export-data.mjs`.
 - Weak: hip caps, stone eagle, shops dark at night, ballast, straight timber.

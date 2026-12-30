@@ -87,6 +87,17 @@ People at last: ears let light through, hair is hair, folds beside the mouth, ow
 
 `M_BC_Foliage` crashed the editor: usage is now set as a property before anything is joined, and moving plants are built last. If the editor still dies on a master, the next `materials` run leaves that one out, says so, and builds the rest.
 
+## The kit in the engine
+Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
+
+- **Same arithmetic as the renders** (`M_BC_Kit`): palette and shade per brick, stains, cavities, worn edges as in `assets-src/buildings/bscene.py`; for props and rail (`RoadDust` 1) the `_formula` of their tables. Props used to lose their vertex masks, because they were not treated as a kit.
+- **No two bays alike:** a random number per instance is added to vertex red.
+- **Metal is metal again:** the table writes `metallic 0` for everything with a picture, which made galvanised iron and bronze into stone. The picture decides now.
+- **Every slot of the building table gets its material**, also those no model carries (`window_lit`, `brick_brown`): houses swap to them by name.
+- **Night:** made-up rooms behind closed windows are lit from their lamp socket without a real light (`RoomLit`, 110 lux at 2700 K); 306 shops people can enter have a lamp over the goods; shop windows burn until ten, one lamp in twenty all night.
+- **Compare first:** `look.run(only=['street_noon', 'street_night'])`. Too dark or too brown: `KitGrime`. Rooms too bright: `RoomLux`.
+- **Bank of Dallas:** the sign says MERCHANTS & OPTIMISTS BANK (from our brands). The old name is still in `src/data/locations.js`, missions, radio, residents and the bonds in `assets-src/weapons/loot.py`; see `INTEGRATION.md`.
+
 ## Audit, by damage to the picture
 **1. Far haze is lit wrongly (every outdoor view).** `r.SupportSkyAtmosphereAffectsHeightFog` gives height fog the mean colour of the sky and no sunlight, so where fog is opaque a dark blue wall stands on the horizon. In the test map 0.8 degrees tall; `ABCEnvironmentRig::DrawFog` (`BCEnvironmentRig.cpp:658`) lets haze reach 600 m up, so there the wall would be about 5 degrees tall. *Done:* `r.SupportExpFogMatchesVolumetricFog=True`, Epic's "Support Exponential Fog Matches Volumetric Fog", so far fog scatters the sun like near fog. *Request E1.*
 **2. The ground (half of every picture).** The slice paints `BasicShapeMaterial` in one colour (`slice.py:41, 330`) and has no grass, no land beyond 260 m and no horizon. In the real materials the ageing pattern repeated every 7.3 m, a visible grid from any height (`shots/art/ground_repeat_before_after.jpg`, computed from our own mask). *Done:* patches of 17 and 59 m and shifting hue, small patterns fade with distance (`material_hlsl.py`, Weather). *Request S1 for the slice.*

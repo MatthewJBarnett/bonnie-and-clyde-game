@@ -279,3 +279,6 @@ Small edits were made in BCAudio, BCUI, BCEconomy, BCLaw (`BCLawBooking`, `BCLaw
 - [ ] **BCInteraction**: other loud things (bank bell beside the ear, steam) can call `IBCHearingInterface::Bang`.
 - [ ] **BCUI**: number and first words of a caption beside "Photograph" in the pocket: `IBCFilmInterface::Describe`. The page for keys needs a name for `CoverEars`.
 - [ ] **Voice**: `IBCVoiceTransport::SetSpeakerMix` gets the muffling of deafened listeners; it does nothing until voice is switched on.
+
+## Clips still wished for, 12:16 UTC
+- [ ] Townspeople artist: `cuffed_walk` and `cuffed_sit` (hands behind the back); until then hands up while walking and a plain sit.

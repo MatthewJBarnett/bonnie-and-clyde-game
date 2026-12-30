@@ -77,6 +77,7 @@ Also applied: BCAI's passers-by and street police now go by the word (`UpdateRec
 | Far | `BCMind::FCore`: hours and places. A walk takes as long as real legs need at 60 game seconds a second |
 | Within 450 m | the same share of the same trip, along the real road |
 | Within 140 m | a body with the existing behaviours. It decides nothing: it carries out the step, and the clock of that step waits for its legs (`Hold`). Made and removed only unseen |
+**Off the stage** (`BCMindLeave`): nobody disappears in view. Who is done here walks away. Who is arrested is led to a parked county car within 60 m and driven off, or to a station within 90 m, or sits down and waits; all are removed once no player has seen them for a second.
 While somebody has a body near players, **no roll kills or arrests them** (`bLive`): that is for the street to settle. A hold-up in front of you is a man with a gun out, a clerk with his hands up, eleven seconds, running, a telephone, a car of deputies.
 
 ## Safe for the game
@@ -106,7 +107,7 @@ On average 42 to 46 goals are reached and 20 to 22 given up.
 | `_engine.mjs`, `_sim.mjs`, `_lint.mjs` | the rules, the proof, the checks |
 | `BCMindTypes.h`, `BCMindCore`, `BCMindDeeds`, `BCMindSave` | the same rules in C++. **Change both, then `tools/minds-check.sh`** |
 | `BCMindSubsystem` | server: clock, players, what reaches the minds, what their deeds do |
-| `BCMindBody`, `BCMindTalk`, `BCMindData`, `BCMindDev` | bodies and scenes, words, reading the files, console |
+| `BCMindBody`, `BCMindLeave`, `BCMindTalk`, `BCMindData`, `BCMindDev` | bodies and scenes, words, reading the files, console |
 | `BCMindPlayerComponent` | the conversation, to its player only |
 | `BCMindInterface.h`, `BCMindStateComponent` | for other modules. Requests to them: `INTEGRATION.md`, "Minds" |
 
@@ -133,6 +134,7 @@ On average 42 to 46 goals are reached and 20 to 22 given up.
 1. `BC.Mind`, `BC.TimeScale 600`: people change place and plan. `BC.Mind lomax follow` until he has robbed something; the paper next morning; the place shut and guarded.
 2. Walk behind somebody from 400 m to 5 m and away again: no blink, no jump. Ask what they are doing, as a stranger and after $20.
 3. Stand in a shop when one is held up. Shoot him, stop him, or watch. `BC.Mind` afterwards.
+   Let deputies arrest him: stay and watch, then turn away. With and without a county car, on two clients who look from different sides.
 4. Case a bank and do nothing for weeks. Say yes to a proposal, do the job, do not pay.
 5. Rob a passer-by without a mask, walk round the block: they know you. Save, load: still.
 6. `BC.Mind` until a resident is in jail; ask two people in that town why: one knows, one sends you on. Kill Grace Brown, wait for her successor, `BC.Mind grace_brown`: another person.

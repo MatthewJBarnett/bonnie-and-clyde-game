@@ -972,7 +972,10 @@ def person(kind, path, textures, colour=None, files=(), cast=False, name='', **m
         scalars = dict(Strips=1. if cast or fine else 8., Hairs=1. if fine else 7., RootAt=1. if cast else 0., RootFade=0. if fine else .12, Density=1. if fine else 1.15)
         if not cast and 'BaseColor' in textures:
             # The hair of assets-src/characters has its single hairs, starts and ends in the picture. Cutting it into hairs once more left a third of them.
-            scalars.update(Strips=8., Hairs=1., RootFade=0., Density=1.25, Painted=1.)
+            scalars.update(Strips=8., Hairs=1., RootFade=0., Density=1.25, Painted=2.)
+        if cast and not fine:
+            # 28 hairs across the picture, a quarter of it on each strip.
+            scalars.update(Hairs=28., RootFade=0., Density=1.35, Painted=1.)
     elif kind == 'cloth':
         scalars = dict(Fuzz=.05, FuzzRoughness=.4) if any(w in word for w in ('silk', 'tie', 'band', 'ribbon')) else dict(Fuzz=.5) if any(w in word for w in ('felt', 'wool', 'fur', 'coat', 'jacket')) else {}
     scalars.update(more)

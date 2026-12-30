@@ -299,6 +299,8 @@ def material(area, glb, gltf, row):
         gltf_values(area, glb, gltf, pbr, master, scalars, vectors, switches, textures, folder, largest)
     if master == 'CarPaint':
         car_values(area, row, folder, scalars, vectors, textures, largest)
+        if area.name == 'vehicles':
+            scalars.update(Splash=55., HeightFromActor=1.)
     if master.startswith('Foliage'):
         leaf_values(area, name, row, folder, textures, switches, scalars)
     if master.startswith('Surface'):
@@ -307,11 +309,13 @@ def material(area, glb, gltf, row):
         if area.name in ('weapons', 'furniture'):
             scalars.update(Macro=.15, Grime=.15, Streaks=0., Dust=.03 if area.name == 'furniture' else 0.)
         elif area.name == 'vehicles':
-            scalars.update(Macro=.15, Grime=.35, Splash=55., Streaks=.1)
+            scalars.update(Macro=.15, Grime=.35, Splash=55., HeightFromActor=1., Streaks=.1)
     if transparent:
         allowed = {'GlassColor'}
         vectors = {k: v for k, v in vectors.items() if k in allowed}
         scalars, textures, switches = {k: v for k, v in scalars.items() if k in ('GlassDirt', 'Smears', 'Thickness')}, {}, {}
+        if master == 'Glass' and area.name == 'vehicles':
+            scalars['OnCar'] = 1.
 
     scalars, vectors, textures, switches = only_known(master, scalars, vectors, textures, switches)
 
@@ -697,12 +701,16 @@ def areas(root):
     return [Area(d, root) for d in sorted(os.listdir(root)) if d not in SKIP and os.path.isdir(os.path.join(root, d))]
 
 
+# Raised when the numbers this file gives to one area change, so that only that area is imported again.
+REVISION = dict(vehicles=1)
+
+
 def signature(area, row, file):
     """Changes when the model, its catalog row, the tables or the importer change."""
     s = os.stat(file)
     table = area.table(row)
     tables = json.dumps(table.slots, sort_keys=True, default=str)
-    return hashlib.sha1(f'{VERSION}|{s.st_size}|{int(s.st_mtime)}|{json.dumps(row, sort_keys=True, default=str)}|{tables}'.encode()).hexdigest()
+    return hashlib.sha1(f'{VERSION}|{s.st_size}|{int(s.st_mtime)}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}'.encode()).hexdigest()
 
 
 def build(only=None):

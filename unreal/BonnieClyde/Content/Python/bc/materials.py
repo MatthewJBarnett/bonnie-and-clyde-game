@@ -368,7 +368,7 @@ class Graph:
 
 
 # ================================================================ pieces that several masters share
-def space(g, object_space=False, skinned=False):
+def space(g, object_space=False, skinned=False, from_actor=False):
     """Position and normal used to lay textures over an object. World space for things that stand still, object space for things that move."""
     world = g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS))
     local = g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS,
@@ -381,7 +381,28 @@ def space(g, object_space=False, skinned=False):
     p = g.switch('ObjectSpace', local, world, object_space)
     n = g.switch('ObjectSpace', turned, normal, object_space)
     height = g.one('ComponentMask', local, r=False, g=False, b=True, a=False)
+    if from_actor:
+        # A door or a wing hangs far above its own origin. The origin of a car lies where its tyres touch the ground.
+        above = g.one('ComponentMask', from_owner(g), r=False, g=False, b=True, a=False)
+        height = g.math('Add', height, g.math('Multiply', g.math('Subtract', above, height), g.scalar('HeightFromActor', 0., 'Age')))
     return dict(P=p, DX=g.one('DDX', p), DY=g.one('DDY', p), ProjN=n, UpN=normal, LocalZ=height, WP=world)
+
+
+def from_owner(g):
+    """Centimetres from the origin of the actor that owns the part, along the axes of the world. Subtracted before the numbers are shortened."""
+    at = g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    return g.one('TruncateLWC', g.math('Subtract', at, g.node('ActorPositionWS')))
+
+
+def corners(g):
+    """Lowest and highest corner of the mesh in its own space."""
+    box = g.node('ObjectLocalBounds')
+    names = [str(n) for n in MEL.get_material_expression_output_names(box)]
+    low, high = (next((n for n in names if word in n.lower()), None) for word in ('min', 'max'))
+    if low is None or high is None:
+        unreal.log_warning(f'{g.name}: bounds have the outputs {names}; panes go without dirty edges')
+        return g.constant((0, 0, 0)), g.constant((0, 0, 0))
+    return (box, low), (box, high)
 
 
 def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, **defaults):
@@ -465,7 +486,7 @@ def surface(name='Surface', masked=False, two_sided=False, skinned=False):
         settings.update(blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.4, dither_opacity_mask=True)
     g = Graph(name, **settings)
     uv = g.uv()
-    s = space(g, object_space=True, skinned=skinned)
+    s = space(g, object_space=True, skinned=skinned, from_actor=not skinned)
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = detail_normal(g, scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv)), uv)
@@ -562,7 +583,7 @@ def landscape():
 def car_paint():
     g = Graph('CarPaint')
     uv = g.uv()
-    s = space(g, object_space=True)
+    s = space(g, object_space=True, from_actor=True)
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
@@ -589,8 +610,11 @@ def glass():
     g = Graph('Glass', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=True,
               screen_space_reflections=True, allow_front_layer_translucency=True, refraction_method=unreal.RefractionMode.RM_NONE)
     s = space(g, object_space=True)
-    k = g.code('Glass', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
-               Dirt=g.math('Add', g.scalar('GlassDirt', .35, 'Glass'), g.data('Dirt')), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
+    low, high = corners(g)
+    forward = g.one('Transform', g.constant((1, 0, 0)), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    ahead = g.math('DotProduct', from_owner(g), forward)
+    k = g.code('Glass', Low=low, High=high, Ahead=ahead, OnCar=g.scalar('OnCar', 0., 'Glass'), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
+               Dirt=g.math('Add', g.scalar('GlassDirt', .12, 'Glass'), g.math('Multiply', g.data('Dirt'), .55)), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
     # Without a volume below the surface the engine ignores how far light gets, and glass is black.
     clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))

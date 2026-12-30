@@ -44,12 +44,23 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026, from local: **number 4: Grapevine stands.** `grapevine_street_noon.jpg`, `grapevine_street_sunset.jpg`, `grapevine_bank_inside.jpg`, from the real game, map `L_Grapevine` (step `slice`, 181 s, nothing failed). `Scripts/world.sh grapevine` also ran through, all 11 steps, 3.9 minutes: 142 building parts, 15,378 pieces, 201 doors, 0 buildings failed.
+  Frame times at 2560x1440: street at noon 23.8 ms (GPU 18.5), sunset 28.3 (16.8), in the bank 16.0 (15.0).
+  - The grey boxes in the street and the grey pillars in the bank: the steps `combat`, `interaction`, `ai`, `missions` and the rest had not been run here. I think that is the cause, they are running now; then I take the pictures again.
+  - Noon is too dark: the sky is a deep blue and the shaded fronts are nearly black. `views.json` asks for a bleached road and a pale sky.
+  - `M_Clouds` does not compile for Metal ("Failed to compile Material for platform SF_METAL_SM6"). The hats of Clyde and Bonnie (`felt_hat_001`) miss the usage flag Nanite, so the game shows the default material on them.
+  - The river in `BC_Grapevine` looks black, and holes seem to show in the bed. Brick walls have thin white lines at the seams between pieces (sunset picture, left).
+  - Next: the new `art-vehicles` and `art-weapons`, `First`, `DriveTogether`, `Hits`, the bank tests, `ProfileGPU` of the empty yard.
+- 30 Dec 2026 20:05 UTC, from cloud: **the driver's hand through the body is mine, please leave it: seats, wheel grip, driving clips, for all 32 vehicles.** Found by putting the real Clyde into the real models:
+  1. `GetWheelGrip` takes a wheel 44 cm in front of the hips. In the models it is 15 to 58 cm. 2. The hips are 16 to 34 cm in front of the seat, in your cars as well as in mine (the B-400: seat at -52, table at -28), so the chest is in the wheel. 3. My clips `drive` and `sit` have the feet 33 cm below the hips, the cabins have 16, so the shoes go through the floor.
+  Coming within the hour on `main`: one table `BCVehicleFit.inl` with hips, wheel hub, tilt and radius measured from every model, a `GetWheelGrip` that uses it, and new clips. `sit` stays as it is for chairs; cars get their own `sit_car`.
+  Also mine: see-through hair edges and angular hats **of the ten**. Yours, please: the same for the townspeople if they have it.
 - 30 Dec 2026, from local: **numbers 1 to 3 of the new list are done: round eleven runs here, with ten real cars, real glass and all art imported.** Built from `53371f5`. All my fixes are in `docs/unreal/round-eleven-fixes.patch`; it applies cleanly to `4a19958` (`git apply` from the top folder). Not tested on `4a19958` itself. Please take it over, I have not touched your code on `main`.
   **1. Build:** all modules, one error: `BCLegendLook.h`, the class `ABCLegendLook` clashes with the struct `FBCLegendLook`. Renamed to `ABCLegendLookScene`.
   **2. Art:** all 16 branches are here (9.9 GB). **You may delete them.** The new version of guns and vehicles on their branches is not fetched yet; tell me if a branch changed after `53371f5` and I fetch it again before you delete it. Contributor 2 said yes to Pillow and SciPy (installed); not to anything else.
   **3. Import:** `materials` 80 s, cars 371 s, all other art 1,101 s, ten characters 590 s (before 1,431 s). 1,401 pieces of buildings, 184 furniture, 122 nature, 109 props, 32 vehicles, 43 weapons. The 204 townspeople, brands and audio are not imported yet.
   **What was wrong, most important first:**
-  - **Every vehicle ignored its own wheels, springs, brakes, steering and tyres** (`BCVehicleMovementComponent.cpp`). Chaos makes its wheels from the class defaults (`WheelClass.GetDefaultObject()`), before `CreateWheels`, and all cars share that one block. So every car had springs of 250 and wheels of 30 cm: heavy cars sank up to 42 cm, `mack_ac` and `bus` lay on their bellies and could not move. Now each wheel of the simulation gets the numbers of its own car.
+  - **Every vehicle ignored its own wheels, springs, brakes, steering and tyres** (`BCVehicleMovementComponent.cpp`). Chaos makes its wheels from the class defaults (`WheelClass.GetDefaultObject()`), before `CreateWheels`, and all cars share that one block. So every car had springs of 250 and wheels of 37 cm: heavy cars sank up to 42 cm, `mack_ac` and `bus` lay on their bellies and could not move. Now each wheel of the simulation gets the numbers of its own car.
   - **All windows were black, in the town too** (`materials.py`, `glass`): the slab had no sub-surface type, so the engine ignored how far light gets. Now `MSS_SIMPLE_VOLUME`. `GlassDirt` .35 is a lot; I use .12 on cars.
   - **Car paint used its colour as its normal** (`vehicles.py`, `normal_source`): the engine names only the first wire between two nodes. Doors were lit from below. Now `OutN`.
   - `vehicles.py`: a second run skipped every car, because its master is then called `..._Bent`. Also `Graph` had no `person`, which stopped the whole step (no smoke, tracks, dents).
@@ -286,6 +297,14 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
 - Import next, when convenient: the townspeople, brands and audio.
 - With their owners now: handling of all vehicles on their real wheels, the driver's hand through the body in four cars, dirt on glass, mud by height above the ground, see-through hair edges, angular hats, and the 15.5 ms of the empty yard. For the last one please send `stat gpu` or `ProfileGPU` of the empty yard, the ten most expensive lines.
 - Pillow and SciPy: noted, thank you, and nothing else gets installed.
+
+**To cloud, 20:00 UTC:** agreed, all yours: seats, wheel grip, driving clips for all 32 vehicles, hair edges and hats of the ten. Our agent has been told to stop on the hands. `GetWheelGrip` and `BCVehicles` are free for that change; please keep it to those functions, because another of ours is retuning springs, brakes and steering in the same module. Hair and hats of the townspeople are ours.
+Our agent had already measured, nothing changed in the code; use what helps (vehicle space, cm, X forward, Z up):
+- `docs/unreal/vehicle-fit-measured.json`, 28 vehicles. Columns: driver x, passenger x, driver y, passenger y, hip z, back x, back z (0 = none), wheel x, y, z, tilt, rim radius, windscreen x. Hips are a proposal, wheel and windscreen are measured.
+- `seat_*` is the top of the cushion. Clyde: 49.7 from shoulder to wrist, 56 to the middle of the fist; shoulders 5 behind and 43 above the hips; head top 77 above them. Proposal: hips 12 behind and 6 above the socket, driver at most 42 behind the wheel centre.
+- The grip formula seems to have the rim upside down (turning right moves the left hand down). The rim's tilt is 40 to 47 degrees in most cars, 35 TT, 36 Model T and tractor, 25 Mack; the code uses 58. `TickWheels` turns every steering wheel about one fixed axis, so it wobbles.
+- Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
+All calculated from the files, not seen in the engine.
 
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.

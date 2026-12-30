@@ -193,7 +193,8 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     sun.light_component.set_editor_properties({'mobility': movable, 'intensity': 128000.0, 'atmosphere_sun_light': True, 'light_source_angle': 0.533, 'cast_cloud_shadows': True, 'volumetric_scattering_intensity': 1.0})
     air = spawn(unreal.SkyAtmosphere, 'Sky')
     set_all(air.get_component_by_class(unreal.SkyAtmosphereComponent), mie_scattering_scale=.011, mie_absorption_scale=.0016, ground_albedo=unreal.Color(r=112, g=96, b=70, a=255))
-    spawn(unreal.VolumetricCloud, 'Clouds')
+    # No clouds: the engine's default layer hung as a dark lid over the first pictures of cars, took the blue fill out of every shadow and cost GPU time.
+    # Real clouds come with ABCEnvironmentRig.
     sky = spawn(unreal.SkyLight, 'Sky light', (0, 0, 1000))
     sky.light_component.set_editor_properties({'mobility': movable, 'real_time_capture': True})
     haze = spawn(unreal.ExponentialHeightFog, 'Haze')
@@ -204,7 +205,7 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
     volume = spawn(unreal.PostProcessVolume, 'Picture')
     volume.set_editor_property('unbound', True)
     settings = volume.get_editor_property('settings')
-    for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=15.6, auto_exposure_bias=-.25, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
+    for key, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=4.2, auto_exposure_max_brightness=15.6, auto_exposure_bias=.35, auto_exposure_low_percent=55.0, auto_exposure_high_percent=92.0,
                            local_exposure_shadow_contrast_scale=.72, local_exposure_highlight_contrast_scale=.8, bloom_method=unreal.BloomMethod.BM_SOG, bloom_intensity=.55, bloom_threshold=-1.0, vignette_intensity=.32, film_slope=.84, film_toe=.5, film_shoulder=.3, film_grain_intensity=.1, motion_blur_amount=.35).items():
         try:
             settings.set_editor_property('override_' + key, True)

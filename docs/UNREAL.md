@@ -9,11 +9,15 @@ The cloud machine has no Unreal and no graphics card. Code written there is **no
 - List every engine API you were not sure about in `docs/unreal/<module>.md` under "Check when compiling".
 - Say "written, not compiled" in reports. Never claim something works in Unreal without a build.
 
-## Set up a computer (Windows preferred)
-1. Epic Games Launcher: install Unreal Engine 5.8 with its Windows target. Visual Studio 2022 with "Game development with C++". Git with Git LFS. Node.js. About 200 GB free.
-2. `git clone` the repository, `git lfs install`, right-click `unreal/BonnieClyde/BonnieClyde.uproject`, Generate Visual Studio project files, open it and let it build.
+## Set up a computer
+**Main build computer: Matthew's MacBook Pro with an M5.** Everything must build and look good there first. A Windows PC with a strong RTX card is a bonus target.
+1. Epic Games Launcher: install Unreal Engine 5.8. On a Mac also install the Xcode version Epic lists for 5.8 and open it once; on Windows, Visual Studio with "Game development with C++". Git with Git LFS, Node.js, about 200 GB free.
+2. `git lfs install`, clone the repository, then run the build script in `unreal/BonnieClyde/Scripts/` or open `unreal/BonnieClyde/BonnieClyde.uproject` and let it build.
 3. In the editor run `Content/Python/build_all.py` (Tools, Execute Python Script). It imports the models and builds materials, Blueprints, input and the map.
 4. For Claude to build and fix compile errors itself, connect that computer to the session through the Claude desktop app: Settings, Claude Code, Remote Control, and add the project folder.
+
+### Mac rules
+Epic's documentation lists Nanite and virtual shadow maps as beta, and hardware ray tracing and MegaLights as experimental, on Apple Silicon. So every feature needs a working fallback chosen by device profile, not by hand: hardware Lumen then software Lumen, MegaLights then ordinary shadowed lights, strand hair then cards. Metal SM6 only. No DirectX-only or Windows-only code outside platform guards. File names are case-exact. Mac target: 60 fps with TSR upscaling at the "Mac" scalability profile, and a 30 fps profile with everything on.
 
 A packaged dedicated server needs an engine built from source; a game hosted by one of the players does not.
 
@@ -51,7 +55,7 @@ Every module may depend on `BCCore`. Depending on another gameplay module needs 
 6. Test plan per module: with 2 and 6 clients, `Net PktLag=100 PktLoss=2`, join in progress, disconnect.
 
 ## Realism rules (binding)
-Lumen with hardware ray tracing, Nanite on every opaque static mesh, Virtual Shadow Maps, MegaLights, Substrate materials, TSR, volumetric clouds and fog, strand hair, physically measured light units and exposure. Metric scale. Target 60 fps at 1440p with TSR on an RTX 4070 at High, and scalability levels down to an RTX 3060.
+Lumen with hardware ray tracing, Nanite on every opaque static mesh, Virtual Shadow Maps, MegaLights, Substrate materials, TSR, volumetric clouds and fog, strand hair, physically measured light units and exposure. Metric scale. Targets: the Mac rules above, and 60 fps at 1440p with TSR on an RTX 4070 at High.
 Judge against photographs of the period, never against other games. Every surface has history: dirt, wear, repair, sun-fade.
 Assets are ours, made in Blender (`docs/BLENDER.md`), plus the approved MakeHuman exception in `docs/ASSETS.md`. Do not use Fab, Megascans or MetaHuman content unless Matthew approves it.
 

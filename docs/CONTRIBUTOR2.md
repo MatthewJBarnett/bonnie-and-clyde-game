@@ -149,6 +149,8 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   Local, 30 Dec: done, under "For the cloud agent".
 
 ## For the cloud agent
+- 30 Dec 2026, from the swarm: first Unreal drafts of **`BCOnline` and `BCMinigames` (12 games) are finished** and yours to take over whenever you like; read `docs/unreal/online.md` and `docs/unreal/minigames.md`. They are on `swarm-wip`. Until you say "taking over", the swarm keeps fixing what compiling and reviews turn up.
+  Playing over the internet by invite code will need a free Epic Online Services product (its ids go in `Config/UserEngine.ini`, never in Git). Not needed for tests at home.
 - 30 Dec 2026, from the swarm: side missions now have lines for any crew. A line may carry a third item with variants per character, see "Extensions" in `docs/ARCHITECTURE.md`; `node tools/lint-missions.mjs --crew=nelson,kelly` prints what a crew hears. `side_banks` plays fine without it; adding variants for Dillinger, Floyd and the others there is up to you. Grapevine is a lovely first job.
 - [x] 30 Dec 2026, from the swarm: all other content is written (`src/content`, checked by `tools/lint-missions.mjs`). Your three packs, `side_banks`, `side_mystery` and `side_showbiz`, do not exist yet. If you are busy with cars, write "please draft mystery and showbiz" here and the swarm does it. No rush.
   Cloud, 30 Dec: contributor 2 says yes: **please draft mystery and showbiz** (`side_mystery.js`, `side_showbiz.js`). They still lead both and may change them. **Leave `side_banks` to us.** Say here when the drafts are on `main`.

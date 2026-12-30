@@ -31,7 +31,7 @@ for o in list(s.objects):
     if o.type == 'MESH' and o.data.shape_keys:
         for k in o.data.shape_keys.key_blocks: k.value = float(k.name in env('MORPH', '').split(','))
 for m in bpy.data.materials:
-    if m.name.startswith('skin'): b = kit.principled(m); b.inputs['Subsurface Weight'].default_value = 1; b.inputs['Subsurface Radius'].default_value = (1, .42, .25); b.inputs['Subsurface Scale'].default_value = .0019
+    if m.name.startswith('skin'): b = kit.principled(m); b.inputs['Subsurface Weight'].default_value = 1; b.inputs['Subsurface Radius'].default_value = (1, .42, .25); b.inputs['Subsurface Scale'].default_value = .0012
 if env('HAT', '1') == '1':
     for f in os.listdir(d):
         if f.startswith('hat_'):

@@ -3,13 +3,23 @@ Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) an
 import bpy, math, os, sys, time, json, numpy as np, kit
 from mathutils import Matrix
 OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
-SIZE = {'head': 4096, 'body': 2048, 'jacket': 4096, 'trousers': 4096, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 2048, 'hat': 2048}
+SIZE = {'head': 4096, 'body': 2048, 'jacket': 4096, 'trousers': 4096, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 2048, 'boots': 2048, 'hat': 2048, 'top': 2048, 'skirt': 4096, 'breeches': 2048, 'belt': 512, 'scarf': 1024, 'stockings': 512}
+
+def axes():
+    """how each bone is turned, the same for everybody: assets-src/characters/axes.json (docs/unreal/people.md)"""
+    for f in (os.path.join(kit.ROOT, 'assets-src', 'characters', 'axes.json'), os.path.join(kit.ROOT, '.tmp', 'rig', 'axes.json')):
+        if os.path.exists(f): return {n: np.array(m, float) for n, m in json.load(open(f)).items()}
+    raise SystemExit('assets-src/characters/axes.json is missing: it is on swarm-wip until that is merged')
 
 def rig(p):
-    for d in (os.path.join(kit.ROOT, 'assets-src', 'characters'), os.path.join(kit.ROOT, '.tmp', 'rig')):
-        if os.path.exists(os.path.join(d, 'rig.py')): sys.path.append(d); break
-    from rig import armature
-    return armature(p)
+    """the shared skeleton, as in assets-src/characters/rig.py but without scipy, which the Blender app does not have"""
+    n_ = lambda v: v / np.linalg.norm(v); R = axes(); o = {n: np.array(p.bones[n][1]) for n in p.bones}; tab = [(b[0], b[1]) for b in __import__('base').bone_table()] + [('weapon', 'hand_r'), ('hat', 'head')]
+    h, k1, k2, k4 = (o[n] for n in ('hand_r', 'finger1_r', 'finger2_r', 'finger4_r')); o['weapon'] = h * .30 + k2 * .70 + n_(np.cross(k1 - h, k4 - h)) * .030
+    q = p.co[p.bodyv]; m = q[(np.abs(q[:, 0]) < .02 * p.height / 1.75) & (q[:, 2] > o['head'][2])]; t = m[m[:, 2].argmax()]; o['hat'] = np.array([0, t[1], t[2]])
+    d = bpy.data.armatures.new('people'); a = bpy.data.objects.new('people', d); bpy.context.collection.objects.link(a); kit.select([a]); bpy.ops.object.mode_set(mode='EDIT')
+    for n, par in tab:
+        e = d.edit_bones.new(n); L = .06 if n not in p.bones else max(.012, float(np.linalg.norm(np.array(p.bones[n][2]) - o[n]))); M = np.eye(4); M[:3, :3] = R[n].T; M[:3, 3] = o[n]; e.tail = (0, L, 0); e.matrix = Matrix(M.tolist()); e.parent = d.edit_bones[par] if par else None; e.use_deform = n not in ('weapon', 'hat')
+    bpy.ops.object.mode_set(mode='OBJECT'); return a
 
 def edit(o, fn):
     kit.select([o]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); fn(); bpy.ops.object.mode_set(mode='OBJECT')
@@ -76,13 +86,14 @@ def limit_weights(o, n=8):
 
 def export(who, p, parts, hats, scale=1.):
     """parts: name -> object. Textures at `scale` of their full size"""
-    folder = os.path.join(kit.ROOT, '.tmp', 'cast', who); os.makedirs(folder, exist_ok=True); dst = os.path.join(OUT, who); os.makedirs(dst, exist_ok=True); arm = rig(p); arm.name = who; skin = ((1., .42, .25), .0019); t0 = time.time()
+    folder = os.path.join(kit.ROOT, '.tmp', 'cast', who); os.makedirs(folder, exist_ok=True); dst = os.path.join(OUT, who); os.makedirs(dst, exist_ok=True); arm = rig(p); arm.name = who; skin = ((1., .42, .25), .0012); t0 = time.time()
     extra = parts.pop('_with_head')
     for n, o in parts.items():
         k = 'head' if n == 'head' else 'body' if n == 'body' else n.split('_')[-1]
         if n.startswith('hair'): continue
+        if k in ('glasses', 'fur'): continue  # plain or see-through materials, nothing to bake
         if n != 'head': unwrap(o, n == 'body')
-        bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None)
+        bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes', 'boots': 'leather_boots', 'belt': 'leather_belt', 'top': 'cloth_top', 'skirt': 'cloth_skirt', 'scarf': 'silk_scarf', 'stockings': 'nylon_stockings'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None)
     parts['head'] = join_keyed('head', [parts['head'], *extra])
     for n, o in parts.items():
         o.parent = arm; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; limit_weights(o)

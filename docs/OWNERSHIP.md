@@ -44,3 +44,9 @@ Status is one of: not started, in progress (name the branch), on main.
   share (clyde, bonnie, buck, blanche) from `cast`.
 - **Known gap**: the first `player` system was begun before the ten-character plan and handles only Clyde and Bonnie. The swarm will widen it to any
   cast member and any number of partners as soon as that first version is finished.
+- **Waiting for Matthew's own decision: one exception to "no outside assets".** Contributor 2 asks to start the ten playable characters from the MakeHuman base
+  body, face shapes, eyes and skeleton, which its makers released into the public domain (CC0: `LICENSE.md` section C in github.com/makehumancommunity/makehuman).
+  Likenesses, clothes, hair, hats, skin and animation would still be our own work in Blender. Reason: realistic faces and hands are the hardest thing to
+  build from nothing. Nothing from MakeHuman is in this repository, and none will be added unless Matthew agrees. If he does, `docs/ASSETS.md`,
+  `docs/BLENDER.md` and rule 11 of `docs/ARCHITECTURE.md` need the exception written in.
+- **For the tools lead**: `npm run check` crashes on a fresh clone because `tools/check-content.mjs` reads `src/content`, which git drops while empty.

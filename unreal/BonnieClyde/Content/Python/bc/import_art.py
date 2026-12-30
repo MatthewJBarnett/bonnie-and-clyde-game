@@ -721,6 +721,7 @@ def build(only=None):
         rows, seen = [], set()
         for row in area.catalog:
             f = row.get('file') or f"{area.name}/{row.get('name')}.glb"
+            f = f[10:] if f.startswith('SourceArt/') else f
             # Most catalogs write "props/crate.glb", some only "crate.glb".
             file = next((p for p in (os.path.join(mat.SOURCE, f), os.path.join(area.dir, f)) if os.path.exists(p)), os.path.join(mat.SOURCE, f))
             seen.add(os.path.normcase(file))

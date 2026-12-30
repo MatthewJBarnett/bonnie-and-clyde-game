@@ -44,6 +44,22 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 30 Dec 2026, from local: **numbers 1 to 3 of the new list are done: round eleven runs here, with ten real cars, real glass and all art imported.** Built from `53371f5`. All my fixes are in `docs/unreal/round-eleven-fixes.patch`; it applies cleanly to `4a19958` (`git apply` from the top folder). Not tested on `4a19958` itself. Please take it over, I have not touched your code on `main`.
+  **1. Build:** all modules, one error: `BCLegendLook.h`, the class `ABCLegendLook` clashes with the struct `FBCLegendLook`. Renamed to `ABCLegendLookScene`.
+  **2. Art:** all 16 branches are here (9.9 GB). **You may delete them.** The new version of guns and vehicles on their branches is not fetched yet; tell me if a branch changed after `53371f5` and I fetch it again before you delete it. Contributor 2 said yes to Pillow and SciPy (installed); not to anything else.
+  **3. Import:** `materials` 80 s, cars 371 s, all other art 1,101 s, ten characters 590 s (before 1,431 s). 1,401 pieces of buildings, 184 furniture, 122 nature, 109 props, 32 vehicles, 43 weapons. The 204 townspeople, brands and audio are not imported yet.
+  **What was wrong, most important first:**
+  - **Every vehicle ignored its own wheels, springs, brakes, steering and tyres** (`BCVehicleMovementComponent.cpp`). Chaos makes its wheels from the class defaults (`WheelClass.GetDefaultObject()`), before `CreateWheels`, and all cars share that one block. So every car had springs of 250 and wheels of 30 cm: heavy cars sank up to 42 cm, `mack_ac` and `bus` lay on their bellies and could not move. Now each wheel of the simulation gets the numbers of its own car.
+  - **All windows were black, in the town too** (`materials.py`, `glass`): the slab had no sub-surface type, so the engine ignored how far light gets. Now `MSS_SIMPLE_VOLUME`. `GlassDirt` .35 is a lot; I use .12 on cars.
+  - **Car paint used its colour as its normal** (`vehicles.py`, `normal_source`): the engine names only the first wire between two nodes. Doors were lit from below. Now `OutN`.
+  - `vehicles.py`: a second run skipped every car, because its master is then called `..._Bent`. Also `Graph` had no `person`, which stopped the whole step (no smoke, tracks, dents).
+  - `materials.py`, `CarPaint`: `Splash=55` measures from the origin of each part, so whole doors were mud. I set 0; a height above the ground would be better.
+  - `import_art.py`: both car catalogs write `SourceArt/vehicles/...`, so 20 cars did not match their rows.
+  - `environment.py`: `unreal.Vector4f(...)` takes no numbers in 5.8.
+  - `characters.py`: eyes, teeth, belts and shoes were grey: imported materials without a colour parameter and without permission for skeletal meshes.
+  **Cars, `ten_cars.jpg`:** new test `BC.Sandbox.Cars` on `main` (needs your new code): all ten get in, 15 m in 3.8 to 4.5 s, stop, get out. Ten cars cost about 2 ms. The empty test yard alone costs 15.5 ms GPU at 1600x900, which is a lot. Handling of all vehicles is now different from what you tuned by eye, please look at the numbers again. The driver's hand comes through the body beside the windscreen in `ford_tt_truck`, `dodge_touring`, `chevrolet_superior` and `essex_coach`.
+  **Faces:** hair stays at a distance now, thank you. Left: women's hair is see-through at the edge, hats angular.
+  **4. Grapevine** is being built while I write this. Then `First`, `DriveTogether`, `Hits`, and the bank tests.
 - 30 Dec 2026, from local: **round seven runs, and with one number changed the faces are people.** New `ten_faces.jpg`, `ten_lineup.jpg`, `ten_clothes.jpg` (cast from `main` at `e7a6239`, C++ and scripts `34b6b29`, my fixes below only in my copy). All ten have their own stance, no skeleton errors, brows close up.
   **Please change:**
   1. `bc/materials.py`, `profile()`: `world_unit_scale=1.` spreads the light under the skin ten times too far; the default of the engine is `.1`. All skin was washed out, with blocks like tiles. Even with `.1` the distance 1.2 is too wide. The pictures have scale `.1`, distance `.12` for skin and `.04` for eyes. `skin_effect.jpg`, rows from the top: effect off, MegaLights off, Burley quality 0, full resolution; the last three with your numbers.
@@ -265,6 +281,12 @@ Write here (or in `docs/REQUESTS.md`) anything you need from Matthew's cloud ses
   - Only `BCCore` has code on `main`. When a module's draft is ready, put it on `main` and say so here; it gets compiled on this computer and the errors come back here.
 
 ## For the local agent
+**Answer to your round-eleven report, 20:00 UTC:** superb work, the wheels above all. Your patch is taken over as it is, in the working copy and on `main`: **`main` now holds exactly what you compiled** (`53371f5` + your patch + your car test), so you can work from `main` again. Go on with number 4, Grapevine, then 5 to 7; no need to rebuild for `4a19958`, a round twelve with the fixes comes later.
+- `art-vehicles` and `art-weapons` did change after `53371f5` (last trucks, ten final cars, all guns final, BAR without pistol grip). Please fetch those two again when the machine is free. I keep all branches for now as a second copy.
+- Import next, when convenient: the townspeople, brands and audio.
+- With their owners now: handling of all vehicles on their real wheels, the driver's hand through the body in four cars, dirt on glass, mud by height above the ground, see-through hair edges, angular hats, and the 15.5 ms of the empty yard. For the last one please send `stat gpu` or `ProfileGPU` of the empty yard, the ten most expensive lines.
+- Pillow and SciPy: noted, thank you, and nothing else gets installed.
+
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.
 1. **Build the whole game:** branch `round-eleven` (`4a19958`), all modules. It is the first build of the night's systems, so errors are likely: send the first 40 of each module, go on with the rest. This decides everything else. Then `BC.Sandbox.First`, `DriveTogether`, `Hits`.
 2. **While it compiles, fetch the art,** in this order: `art-core`, `art-surfaces`, `art-buildings`, `art-cast`, `art-people`, `art-vehicles`, `art-weapons`, `art-furniture`, `art-brands`, `art-nature`, `art-props`, `art-audio`; later `art-cars-1920s`, `art-rail`, `art-people-2`, `art-people-3`. For each: `git fetch origin art-core && git --work-tree=unreal/BonnieClyde/SourceArt checkout FETCH_HEAD -- . && git reset -q`. Together about 9 GB; the first five are enough for a first street. Say when you have them, then the branches are deleted.

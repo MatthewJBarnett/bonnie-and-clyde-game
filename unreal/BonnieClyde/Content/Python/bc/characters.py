@@ -383,6 +383,32 @@ def colour_of(source):
     return None
 
 
+def colour_in_file(name, folder):
+    """The same from the file that was imported. This engine makes plain materials without parameters, so colour_of finds nothing and the scalp turned white."""
+    try:
+        with open(os.path.join(os.path.dirname(stamp_file()), 'BCPeople', os.path.basename(folder), 'body.glb'), 'rb') as file:
+            head = file.read(20)
+            table = json.loads(file.read(int.from_bytes(head[12:16], 'little')))
+        for material in table.get('materials', []):
+            if re.sub(r'\W', '_', material.get('name', '')) == name and 'baseColorFactor' in material.get('pbrMetallicRoughness', {}):
+                return unreal.LinearColor(*material['pbrMetallicRoughness']['baseColorFactor'])
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def allow_on_people(source):
+    """Teeth, shoes and the clear film over the eye keep the imported material. Without these marks the game shows the grey default material instead."""
+    base = source.get_base_material()
+    if not base or not base.get_path_name().startswith('/Game/'):
+        return
+    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets') if not base.get_editor_property(mark)]
+    if wanted:
+        set_props(base, **{mark: True for mark in wanted})
+        MEL.recompile_material(base)
+        LIB.save_loaded_asset(base)
+
+
 def instance_for(source, folder, masters, who):
     """Our own material with the textures of the imported one. None keeps the imported material: eyes, leather and metal are fine as they are."""
     kind = kind_of(source.get_name())
@@ -399,7 +425,7 @@ def instance_for(source, folder, masters, who):
         slot = slot_of(texture.get_name())
         if slot:
             textures[slot] = texture
-    colour = colour_of(source)
+    colour = colour_of(source) or (None if textures else colour_in_file(source.get_name(), folder))
     made = living(kind, folder + '/' + name, textures, colour, source.get_name(), who)
     if made or kind == 'eye':
         return made
@@ -434,6 +460,8 @@ def dress(mesh, folder, masters, who):
     for slot in materials:
         source = slot.get_editor_property('material_interface')
         made = instance_for(source, folder, masters, who) if source else None
+        if source and not made:
+            allow_on_people(source)
         if made and made != source:
             slot.set_editor_property('material_interface', made)
             changed = True

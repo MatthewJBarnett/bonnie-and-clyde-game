@@ -344,6 +344,16 @@ def heat_haze():
     g.finish()
 
 
+def four(value):
+    """Python in 5.8 makes an empty Vector4f only; the numbers are set one by one."""
+    if not hasattr(unreal, 'Vector4f'):
+        return unreal.Vector4(*value)
+    made = unreal.Vector4f()
+    for name, number in zip('xyzw', value):
+        made.set_editor_property(name, number)
+    return made
+
+
 def surface(noise, roofs):
     """MF_Weather. Put it between the texture work and the material's outputs."""
     fn = asset('MF_Weather', unreal.MaterialFunction, unreal.MaterialFunctionFactoryNew())
@@ -352,7 +362,7 @@ def surface(noise, roofs):
     vec, one = unreal.FunctionInputType.FUNCTION_INPUT_VECTOR3, unreal.FunctionInputType.FUNCTION_INPUT_SCALAR
 
     def pin(name, kind, value, order, text):
-        return g.node('FunctionInput', input_name=name, input_type=kind, preview_value=unreal.Vector4f(*value) if hasattr(unreal, 'Vector4f') else unreal.Vector4(*value), use_preview_value_as_default=True, sort_priority=order, description=text)
+        return g.node('FunctionInput', input_name=name, input_type=kind, preview_value=four(value), use_preview_value_as_default=True, sort_priority=order, description=text)
 
     values = {'Colour': pin('BaseColor', vec, (.5, .5, .5, 0), 0, 'Linear base colour of the dry surface'),
               'Rough': pin('Roughness', one, (.7, 0, 0, 0), 1, 'Dry roughness'),

@@ -33,7 +33,8 @@ def bend(part, field, name, fine=.014, scuff=None, glass=True, pivot=None, wear=
     for q in part.prims:
         clear = q.mat.startswith(('glass', 'light', 'plate'))
         if clear and not glass: continue
-        if not clear: q = G.refine(q, lambda m: np.where(np.linalg.norm(field(m), axis=1) > .003, fine, 9.), rounds=5)
+        if not clear: # large parts get a coarser net, so that no part grows beyond some 200,000 triangles while it is bent
+            e = [q.P[q.T[:, i]] for i in range(3)]; ar = np.linalg.norm(np.cross(e[1] - e[0], e[2] - e[0]), axis=1) / 2; L = np.linalg.norm(e[1] - e[0], axis=1) + np.linalg.norm(e[2] - e[0], axis=1); mv = np.linalg.norm(field(sum(e) / 3), axis=1) > .003; fine_ = max(fine, math.sqrt(2.5 * ar[mv].sum() / 170000), 1.2 * L[mv].sum() / 170000); q = G.refine(q, lambda m: np.where(np.linalg.norm(field(m), axis=1) > .003, fine_, 9.), rounds=5)
         h = .003; D = field(q.P); E = [(field(q.P + h * e) - field(q.P - h * e)) / (2 * h) for e in (X, Y, Z)]; J = np.stack(E, 2) + np.eye(3); det = np.linalg.det(J); ok = np.abs(det) > .02; N = q.N.copy(); N[ok] = unit(np.einsum('nji,nj->ni', np.linalg.inv(J[ok]), q.N[ok]) * np.sign(det[ok])[:, None])
         k = fine * .75; lap = np.linalg.norm(sum(field(q.P + k * e) + field(q.P - k * e) for e in (X, Y, Z)) - 6 * D, axis=1); w = ss(lap, .0045, .0150) * .52 * wear
         if scuff is not None: w = np.maximum(w, scuff(q.P) * .95 * ss(BL.fbm(q.P[:, 1] / .30 + 9, (q.P[:, 2] + .3 * q.P[:, 0]) / .022 + 9, 17, 3), .36, .64))

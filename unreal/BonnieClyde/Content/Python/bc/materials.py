@@ -577,7 +577,7 @@ def car_paint():
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'), PeelN=g.texture('PeelNormal', 'PeelN', 'normal', 'Shared'),
                Fade=g.scalar('SunFade', .35, 'Paint'), Scratches=g.scalar('Scratches', .25, 'Paint'), Damage=g.data('Damage'), Peel=g.scalar('OrangePeel', .35, 'Paint'),
                RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'))
-    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=55., Porous=.15, Macro=.12)
+    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=0., Porous=.15, Macro=.12)
     # Pigment gives the broad first highlight, the gloss of the binder the sharp second one. Dust and mud hide the gloss: the more the first got rougher, the less is left.
     clean = g.one('Saturate', g.math('Subtract', 1.75, g.math('Multiply', (w, 'OutRough'), 1.9)))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SecondRoughness=(k, 'OutCoatRough'), SecondRoughnessWeight=g.math('Multiply', (k, 'OutCoat'), clean))
@@ -592,7 +592,8 @@ def glass():
     k = g.code('Glass', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
                Dirt=g.math('Add', g.scalar('GlassDirt', .35, 'Glass'), g.data('Dirt')), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
-    clear = g.substrate('SlabBSDF', DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
+    # Without a volume below the surface the engine ignores how far light gets, and glass is black.
+    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
     film = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=g.constant((.03, .03, .03)), Roughness=g.constant(.9), Normal=(k, 'OutN'))
     mixed = g.substrate('HorizontalMixing', Background=clear, Foreground=film, Mix=(k, 'OutDirt'))
     g.finish(mixed, usage=('INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'GEOMETRY_COLLECTIONS'))

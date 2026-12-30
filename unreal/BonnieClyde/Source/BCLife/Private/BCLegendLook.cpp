@@ -22,13 +22,13 @@ namespace
 	constexpr float ViewSeconds = 7.f;
 }
 
-ABCLegendLook::ABCLegendLook()
+ABCLegendLookScene::ABCLegendLookScene()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = false;
 }
 
-bool ABCLegendLook::MayGoOn() const
+bool ABCLegendLookScene::MayGoOn() const
 {
 	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Viewer);
 	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : Viewer ? ToRawPtr(Viewer->GetPawn()) : nullptr;
@@ -36,7 +36,7 @@ bool ABCLegendLook::MayGoOn() const
 	return Person && (!Law || Law->GetHeat(Viewer->PlayerState) < 1.f) && (StoodAt.IsZero() || FVector::DistSquared(Person->GetActorLocation(), StoodAt) < FMath::Square(150.0));
 }
 
-void ABCLegendLook::Begin(APlayerController* Player, const FBCLegendLook& What, const TArray<FString>& Lines)
+void ABCLegendLookScene::Begin(APlayerController* Player, const FBCLegendLook& What, const TArray<FString>& Lines)
 {
 	Viewer = Player;
 	Scene = What;
@@ -83,7 +83,7 @@ void ABCLegendLook::Begin(APlayerController* Player, const FBCLegendLook& What, 
 	Left = LoadSeconds + ViewSeconds;
 }
 
-void ABCLegendLook::ClearFigures()
+void ABCLegendLookScene::ClearFigures()
 {
 	for (ACharacter* Figure : Figures)
 	{
@@ -95,7 +95,7 @@ void ABCLegendLook::ClearFigures()
 	Figures.Reset();
 }
 
-void ABCLegendLook::Show(int32 Index)
+void ABCLegendLookScene::Show(int32 Index)
 {
 	Current = Index;
 	Left = ViewSeconds;
@@ -138,7 +138,7 @@ void ABCLegendLook::Show(int32 Index)
 	}
 }
 
-void ABCLegendLook::Tick(float DeltaSeconds)
+void ABCLegendLookScene::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (bOver || !Camera)
@@ -177,7 +177,7 @@ void ABCLegendLook::Tick(float DeltaSeconds)
 	}
 }
 
-void ABCLegendLook::Finish()
+void ABCLegendLookScene::Finish()
 {
 	if (!bOver)
 	{
@@ -186,7 +186,7 @@ void ABCLegendLook::Finish()
 	}
 }
 
-void ABCLegendLook::EndPlay(const EEndPlayReason::Type Reason)
+void ABCLegendLookScene::EndPlay(const EEndPlayReason::Type Reason)
 {
 	ClearFigures();
 	if (IsValid(Viewer) && Camera)

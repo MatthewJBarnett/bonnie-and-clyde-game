@@ -11,7 +11,7 @@
 #include "BCLegendStateComponent.generated.h"
 
 class AActor;
-class ABCLegendLook;
+class ABCLegendLookScene;
 class FBCLegendBook;
 class UBCLifeSubsystem;
 
@@ -115,7 +115,7 @@ private:
 	mutable TSharedPtr<FBCLegendBook> Texts;
 	FBCLegendChanged LegendChanged;
 	FBCWordChanged WordChanged;
-	UPROPERTY(Transient) TObjectPtr<ABCLegendLook> Showing;
+	UPROPERTY(Transient) TObjectPtr<ABCLegendLookScene> Showing;
 	UPROPERTY(Transient) TObjectPtr<AActor> Yard;
 	FTimerHandle YardTimer;
 	/** Lines still to come, and the yard and hour they belong to. */

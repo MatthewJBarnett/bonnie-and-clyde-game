@@ -1,0 +1,324 @@
+diff --git a/unreal/BonnieClyde/Content/Python/bc/characters.py b/unreal/BonnieClyde/Content/Python/bc/characters.py
+index a9c6fc9..a4b3285 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/characters.py
++++ b/unreal/BonnieClyde/Content/Python/bc/characters.py
+@@ -383,6 +383,32 @@ def colour_of(source):
+     return None
+ 
+ 
++def colour_in_file(name, folder):
++    """The same from the file that was imported. This engine makes plain materials without parameters, so colour_of finds nothing and the scalp turned white."""
++    try:
++        with open(os.path.join(os.path.dirname(stamp_file()), 'BCPeople', os.path.basename(folder), 'body.glb'), 'rb') as file:
++            head = file.read(20)
++            table = json.loads(file.read(int.from_bytes(head[12:16], 'little')))
++        for material in table.get('materials', []):
++            if re.sub(r'\W', '_', material.get('name', '')) == name and 'baseColorFactor' in material.get('pbrMetallicRoughness', {}):
++                return unreal.LinearColor(*material['pbrMetallicRoughness']['baseColorFactor'])
++    except (OSError, ValueError):
++        pass
++    return None
++
++
++def allow_on_people(source):
++    """Teeth, shoes and the clear film over the eye keep the imported material. Without these marks the game shows the grey default material instead."""
++    base = source.get_base_material()
++    if not base or not base.get_path_name().startswith('/Game/'):
++        return
++    wanted = [mark for mark in ('used_with_skeletal_mesh', 'used_with_morph_targets') if not base.get_editor_property(mark)]
++    if wanted:
++        set_props(base, **{mark: True for mark in wanted})
++        MEL.recompile_material(base)
++        LIB.save_loaded_asset(base)
++
++
+ def instance_for(source, folder, masters, who):
+     """Our own material with the textures of the imported one. None keeps the imported material: eyes, leather and metal are fine as they are."""
+     kind = kind_of(source.get_name())
+@@ -399,7 +425,7 @@ def instance_for(source, folder, masters, who):
+         slot = slot_of(texture.get_name())
+         if slot:
+             textures[slot] = texture
+-    colour = colour_of(source)
++    colour = colour_of(source) or (None if textures else colour_in_file(source.get_name(), folder))
+     made = living(kind, folder + '/' + name, textures, colour, source.get_name(), who)
+     if made or kind == 'eye':
+         return made
+@@ -434,6 +460,8 @@ def dress(mesh, folder, masters, who):
+     for slot in materials:
+         source = slot.get_editor_property('material_interface')
+         made = instance_for(source, folder, masters, who) if source else None
++        if source and not made:
++            allow_on_people(source)
+         if made and made != source:
+             slot.set_editor_property('material_interface', made)
+             changed = True
+diff --git a/unreal/BonnieClyde/Content/Python/bc/environment.py b/unreal/BonnieClyde/Content/Python/bc/environment.py
+index 314f3a8..7b44ca6 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/environment.py
++++ b/unreal/BonnieClyde/Content/Python/bc/environment.py
+@@ -344,6 +344,16 @@ def heat_haze():
+     g.finish()
+ 
+ 
++def four(value):
++    """Python in 5.8 makes an empty Vector4f only; the numbers are set one by one."""
++    if not hasattr(unreal, 'Vector4f'):
++        return unreal.Vector4(*value)
++    made = unreal.Vector4f()
++    for name, number in zip('xyzw', value):
++        made.set_editor_property(name, number)
++    return made
++
++
+ def surface(noise, roofs):
+     """MF_Weather. Put it between the texture work and the material's outputs."""
+     fn = asset('MF_Weather', unreal.MaterialFunction, unreal.MaterialFunctionFactoryNew())
+@@ -352,7 +362,7 @@ def surface(noise, roofs):
+     vec, one = unreal.FunctionInputType.FUNCTION_INPUT_VECTOR3, unreal.FunctionInputType.FUNCTION_INPUT_SCALAR
+ 
+     def pin(name, kind, value, order, text):
+-        return g.node('FunctionInput', input_name=name, input_type=kind, preview_value=unreal.Vector4f(*value) if hasattr(unreal, 'Vector4f') else unreal.Vector4(*value), use_preview_value_as_default=True, sort_priority=order, description=text)
++        return g.node('FunctionInput', input_name=name, input_type=kind, preview_value=four(value), use_preview_value_as_default=True, sort_priority=order, description=text)
+ 
+     values = {'Colour': pin('BaseColor', vec, (.5, .5, .5, 0), 0, 'Linear base colour of the dry surface'),
+               'Rough': pin('Roughness', one, (.7, 0, 0, 0), 1, 'Dry roughness'),
+diff --git a/unreal/BonnieClyde/Content/Python/bc/import_art.py b/unreal/BonnieClyde/Content/Python/bc/import_art.py
+index 7254f37..1b27605 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/import_art.py
++++ b/unreal/BonnieClyde/Content/Python/bc/import_art.py
+@@ -721,6 +721,7 @@ def build(only=None):
+         rows, seen = [], set()
+         for row in area.catalog:
+             f = row.get('file') or f"{area.name}/{row.get('name')}.glb"
++            f = f[10:] if f.startswith('SourceArt/') else f
+             # Most catalogs write "props/crate.glb", some only "crate.glb".
+             file = next((p for p in (os.path.join(mat.SOURCE, f), os.path.join(area.dir, f)) if os.path.exists(p)), os.path.join(mat.SOURCE, f))
+             seen.add(os.path.normcase(file))
+diff --git a/unreal/BonnieClyde/Content/Python/bc/materials.py b/unreal/BonnieClyde/Content/Python/bc/materials.py
+index a2aeef3..993a979 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/materials.py
++++ b/unreal/BonnieClyde/Content/Python/bc/materials.py
+@@ -577,7 +577,7 @@ def car_paint():
+                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'), PeelN=g.texture('PeelNormal', 'PeelN', 'normal', 'Shared'),
+                Fade=g.scalar('SunFade', .35, 'Paint'), Scratches=g.scalar('Scratches', .25, 'Paint'), Damage=g.data('Damage'), Peel=g.scalar('OrangePeel', .35, 'Paint'),
+                RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'))
+-    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=55., Porous=.15, Macro=.12)
++    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=0., Porous=.15, Macro=.12)
+     # Pigment gives the broad first highlight, the gloss of the binder the sharp second one. Dust and mud hide the gloss: the more the first got rougher, the less is left.
+     clean = g.one('Saturate', g.math('Subtract', 1.75, g.math('Multiply', (w, 'OutRough'), 1.9)))
+     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SecondRoughness=(k, 'OutCoatRough'), SecondRoughnessWeight=g.math('Multiply', (k, 'OutCoat'), clean))
+@@ -592,7 +592,8 @@ def glass():
+     k = g.code('Glass', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
+                Dirt=g.math('Add', g.scalar('GlassDirt', .35, 'Glass'), g.data('Dirt')), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
+     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
+-    clear = g.substrate('SlabBSDF', DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
++    # Without a volume below the surface the engine ignores how far light gets, and glass is black.
++    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
+     film = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=g.constant((.03, .03, .03)), Roughness=g.constant(.9), Normal=(k, 'OutN'))
+     mixed = g.substrate('HorizontalMixing', Background=clear, Foreground=film, Mix=(k, 'OutDirt'))
+     g.finish(mixed, usage=('INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'GEOMETRY_COLLECTIONS'))
+diff --git a/unreal/BonnieClyde/Content/Python/bc/vehicles.py b/unreal/BonnieClyde/Content/Python/bc/vehicles.py
+index 9a4c8d5..22612eb 100644
+--- a/unreal/BonnieClyde/Content/Python/bc/vehicles.py
++++ b/unreal/BonnieClyde/Content/Python/bc/vehicles.py
+@@ -164,6 +164,7 @@ class Graph(materials.Graph):
+         self.m = asset or materials.create(self.path, unreal.Material, unreal.MaterialFactoryNew())
+         self.count = 0
+         self.params = {}
++        self.person = False
+         if fresh:
+             MEL.delete_all_material_expressions(self.m)
+             self.set(self.m, **dict(dict(two_sided=False, blend_mode=unreal.BlendMode.BLEND_OPAQUE, material_domain=unreal.MaterialDomain.MD_SURFACE), **settings))
+@@ -283,6 +284,9 @@ def normal_source(g, front):
+     node = feeding[pins.index('normal')]
+     if not node:
+         return None
++    # The engine tells only the first wire between two nodes, and that is the colour. The shader code of bc/materials.py calls its normal OutN.
++    if isinstance(node, unreal.MaterialExpressionCustom) and any(str(o.get_editor_property('output_name')) == 'OutN' for o in node.get_editor_property('additional_outputs')):
++        return node, 'OutN'
+     return node, MEL.get_input_node_output_name_for_material_expression(front, node) or ''
+ 
+ 
+@@ -397,6 +401,9 @@ def bend_art():
+             if not isinstance(material, unreal.MaterialInstanceConstant):
+                 continue
+             parent = material.get_base_material()
++            # Bent by an earlier run: go back to the master it was copied from, or changes to that never arrive here.
++            if parent and parent.get_name().endswith('_Bent'):
++                parent = materials.load(materials.ROOT + '/' + parent.get_name()[:-len('_Bent')])
+             if not parent or parent.get_name() not in BENDS:
+                 continue
+             try:
+diff --git a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.cpp b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.cpp
+index a448900..9478f5c 100644
+--- a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.cpp
++++ b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.cpp
+@@ -22,13 +22,13 @@ namespace
+ 	constexpr float ViewSeconds = 7.f;
+ }
+ 
+-ABCLegendLook::ABCLegendLook()
++ABCLegendLookScene::ABCLegendLookScene()
+ {
+ 	PrimaryActorTick.bCanEverTick = true;
+ 	bReplicates = false;
+ }
+ 
+-bool ABCLegendLook::MayGoOn() const
++bool ABCLegendLookScene::MayGoOn() const
+ {
+ 	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Viewer);
+ 	const APawn* Person = Controls ? Controls->GetPlayerCharacter() : Viewer ? ToRawPtr(Viewer->GetPawn()) : nullptr;
+@@ -36,7 +36,7 @@ bool ABCLegendLook::MayGoOn() const
+ 	return Person && (!Law || Law->GetHeat(Viewer->PlayerState) < 1.f) && (StoodAt.IsZero() || FVector::DistSquared(Person->GetActorLocation(), StoodAt) < FMath::Square(150.0));
+ }
+ 
+-void ABCLegendLook::Begin(APlayerController* Player, const FBCLegendLook& What, const TArray<FString>& Lines)
++void ABCLegendLookScene::Begin(APlayerController* Player, const FBCLegendLook& What, const TArray<FString>& Lines)
+ {
+ 	Viewer = Player;
+ 	Scene = What;
+@@ -83,7 +83,7 @@ void ABCLegendLook::Begin(APlayerController* Player, const FBCLegendLook& What,
+ 	Left = LoadSeconds + ViewSeconds;
+ }
+ 
+-void ABCLegendLook::ClearFigures()
++void ABCLegendLookScene::ClearFigures()
+ {
+ 	for (ACharacter* Figure : Figures)
+ 	{
+@@ -95,7 +95,7 @@ void ABCLegendLook::ClearFigures()
+ 	Figures.Reset();
+ }
+ 
+-void ABCLegendLook::Show(int32 Index)
++void ABCLegendLookScene::Show(int32 Index)
+ {
+ 	Current = Index;
+ 	Left = ViewSeconds;
+@@ -138,7 +138,7 @@ void ABCLegendLook::Show(int32 Index)
+ 	}
+ }
+ 
+-void ABCLegendLook::Tick(float DeltaSeconds)
++void ABCLegendLookScene::Tick(float DeltaSeconds)
+ {
+ 	Super::Tick(DeltaSeconds);
+ 	if (bOver || !Camera)
+@@ -177,7 +177,7 @@ void ABCLegendLook::Tick(float DeltaSeconds)
+ 	}
+ }
+ 
+-void ABCLegendLook::Finish()
++void ABCLegendLookScene::Finish()
+ {
+ 	if (!bOver)
+ 	{
+@@ -186,7 +186,7 @@ void ABCLegendLook::Finish()
+ 	}
+ }
+ 
+-void ABCLegendLook::EndPlay(const EEndPlayReason::Type Reason)
++void ABCLegendLookScene::EndPlay(const EEndPlayReason::Type Reason)
+ {
+ 	ClearFigures();
+ 	if (IsValid(Viewer) && Camera)
+diff --git a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.h b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.h
+index 4c67bf9..ae867a0 100644
+--- a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.h
++++ b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendLook.h
+@@ -10,12 +10,12 @@ class APlayerController;
+ 
+ /** One Last Look, on this machine only: the place as it is now, the crew as they stood, through the eyes of the people who saw them. Nothing in the world changes, and it ends at once when there is trouble. */
+ UCLASS(NotPlaceable, Transient)
+-class ABCLegendLook : public AActor
++class ABCLegendLookScene : public AActor
+ {
+ 	GENERATED_BODY()
+ 
+ public:
+-	ABCLegendLook();
++	ABCLegendLookScene();
+ 	/** Lines: what each witness says, in the order of the views. */
+ 	void Begin(APlayerController* Player, const FBCLegendLook& What, const TArray<FString>& Lines);
+ 	virtual void Tick(float DeltaSeconds) override;
+diff --git a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendStateComponent.cpp b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendStateComponent.cpp
+index 560086e..b70aae3 100644
+--- a/unreal/BonnieClyde/Source/BCLife/Private/BCLegendStateComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCLife/Private/BCLegendStateComponent.cpp
+@@ -736,7 +736,7 @@ bool UBCLegendStateComponent::RunUIAction(APlayerController* Player, FName Actio
+ 	}
+ 	FActorSpawnParameters Params;
+ 	Params.ObjectFlags |= RF_Transient;
+-	Showing = GetWorld()->SpawnActor<ABCLegendLook>(ABCLegendLook::StaticClass(), FTransform::Identity, Params);
++	Showing = GetWorld()->SpawnActor<ABCLegendLookScene>(ABCLegendLookScene::StaticClass(), FTransform::Identity, Params);
+ 	if (Showing)
+ 	{
+ 		Showing->Begin(Player, Look, Lines);
+diff --git a/unreal/BonnieClyde/Source/BCLife/Public/BCLegendStateComponent.h b/unreal/BonnieClyde/Source/BCLife/Public/BCLegendStateComponent.h
+index b69af69..f7f8368 100644
+--- a/unreal/BonnieClyde/Source/BCLife/Public/BCLegendStateComponent.h
++++ b/unreal/BonnieClyde/Source/BCLife/Public/BCLegendStateComponent.h
+@@ -11,7 +11,7 @@
+ #include "BCLegendStateComponent.generated.h"
+ 
+ class AActor;
+-class ABCLegendLook;
++class ABCLegendLookScene;
+ class FBCLegendBook;
+ class UBCLifeSubsystem;
+ 
+@@ -115,7 +115,7 @@ private:
+ 	mutable TSharedPtr<FBCLegendBook> Texts;
+ 	FBCLegendChanged LegendChanged;
+ 	FBCWordChanged WordChanged;
+-	UPROPERTY(Transient) TObjectPtr<ABCLegendLook> Showing;
++	UPROPERTY(Transient) TObjectPtr<ABCLegendLookScene> Showing;
+ 	UPROPERTY(Transient) TObjectPtr<AActor> Yard;
+ 	FTimerHandle YardTimer;
+ 	/** Lines still to come, and the yard and hour they belong to. */
+diff --git a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleMovementComponent.cpp b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleMovementComponent.cpp
+index a700fa2..8be1e7d 100644
+--- a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleMovementComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleMovementComponent.cpp
+@@ -6,6 +6,7 @@
+ #include "Curves/CurveFloat.h"
+ #include "Engine/World.h"
+ #include "Interfaces/BCWorldGenInterface.h"
++#include "Physics/PhysicsInterfaceCore.h"
+ #include "PhysicalMaterials/PhysicalMaterial.h"
+ 
+ namespace
+@@ -165,6 +166,31 @@ void UBCVehicleMovementComponent::CreateWheels()
+ 		Wheel->MaxBrakeTorque = Torque * (bFront ? 1.15f : 0.85f);
+ 		Wheel->MaxHandBrakeTorque = bFront ? 0.f : Share * 8.5f * Spec->Radius(i) / 100.f;
+ 	}
++
++	// Chaos sets its wheels up from the class defaults, and all cars share those. Hand each wheel of the simulation the numbers of this car instead.
++	FBodyInstance* Body = UpdatedPrimitive ? UpdatedPrimitive->GetBodyInstance() : nullptr;
++	if (!Body || !VehicleSimulationPT || !VehicleSimulationPT->PVehicle)
++	{
++		return;
++	}
++	FPhysicsCommand::ExecuteWrite(Body->GetPhysicsActor(), [this, Count](const FPhysicsActorHandle&)
++	{
++		TUniquePtr<Chaos::FSimpleWheeledVehicle>& Simulated = VehicleSimulationPT->PVehicle;
++		for (int32 i = 0; i < FMath::Min(Count, Simulated->Wheels.Num()); ++i)
++		{
++			const bool bPowered = Simulated->Wheels[i].Setup().EngineEnabled;
++			const float TorqueRatio = Simulated->Wheels[i].Setup().TorqueRatio;
++			// Made anew, because a wheel keeps copies of its brake, steering and tyre numbers from when it was made.
++			Simulated->Wheels[i] = Chaos::FSimpleWheelSim(&Wheels[i]->GetPhysicsWheelConfig());
++			Simulated->Wheels[i].SetWheelIndex(i);
++			VehicleSimulationPT->InitializeSuspension(i, &Wheels[i]->GetPhysicsSuspensionConfig());
++			Simulated->Wheels[i].AccessSetup().EngineEnabled = bPowered;
++			Simulated->Wheels[i].EngineEnabled = bPowered;
++			Simulated->Wheels[i].AccessSetup().TorqueRatio = TorqueRatio;
++		}
++		// Damping and the load at rest follow from the springs.
++		SetupSuspension(Simulated);
++	});
+ }
+ 
+ bool UBCVehicleMovementComponent::ShouldCreatePhysicsState() const

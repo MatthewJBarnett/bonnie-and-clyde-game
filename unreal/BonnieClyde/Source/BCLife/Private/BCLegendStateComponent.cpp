@@ -736,7 +736,7 @@ bool UBCLegendStateComponent::RunUIAction(APlayerController* Player, FName Actio
 	}
 	FActorSpawnParameters Params;
 	Params.ObjectFlags |= RF_Transient;
-	Showing = GetWorld()->SpawnActor<ABCLegendLook>(ABCLegendLook::StaticClass(), FTransform::Identity, Params);
+	Showing = GetWorld()->SpawnActor<ABCLegendLookScene>(ABCLegendLookScene::StaticClass(), FTransform::Identity, Params);
 	if (Showing)
 	{
 		Showing->Begin(Player, Look, Lines);

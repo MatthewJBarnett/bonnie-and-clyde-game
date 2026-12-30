@@ -144,7 +144,7 @@ PUMPS = [('fuel_pump_visible', 7.0, -1.2, 0), ('fuel_pump_visible', 7.0, 1.2, 0)
 
 def bank(w, d, name, floors=1, **more):
     """A small-town bank: public room, cages, manager, a walk-in vault in the middle of the building, a door to the alley."""
-    m = 3.75 if w >= 11 else 2.5
+    m = 3.75 if w >= 10 else 2.5
     ground = X((-1, 'banking'), (3.75, Y((m, 'manager'), (-1, 'teller'), (2.5 if w >= 10 else 1.25, 'hall:side hall'))), (5, Y((2.5, 'stairf') if floors > 1 or more.get('cellar') else (2.5, 'records'), (-1, 'vault'), (2.5 if w >= 10 else 1.25, 'back:rear passage'))))
     doors = [('banking', 'side hall', dict(at=0.5)), ('side hall', 'teller', {}), ('side hall', 'rear passage', {}), ('teller', 'vault', dict(kind='vault', at=0.5, locked=True)), ('banking', 'manager', {})]
     if floors > 1 or more.get('cellar'):

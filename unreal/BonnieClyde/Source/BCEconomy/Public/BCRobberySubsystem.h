@@ -187,6 +187,8 @@ private:
 	void Say(APawn* Person, const TCHAR* Line) const;
 	/** The vault door, or the safe where there is none. 0 when there is nothing to crack. */
 	static uint32 FindSafePoint(const FBCPlace& Place, const FBCTakeProfile& Profile, FVector& OutLocation);
+	/** A cash register, or the counter of a shop without one. */
+	static bool IsTillMark(const FBCMark& Mark, const FBCPlace& Place);
 	/** Is this where the money of an open safe is taken from? */
 	static bool IsLoadMark(const FBCMark& Mark, const FBCPlace& Place, const FBCTakeProfile& Profile);
 	static bool IsArmed(const APawn* By);

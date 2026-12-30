@@ -12,7 +12,7 @@ public class BCCharacter : ModuleRules
 		});
 		PrivateDependencyModuleNames.AddRange(new[]
 		{
-			"AnimationCore", "AnimGraphRuntime", "PhysicsCore", "NavigationSystem", "Json", "MotionWarping", "HairStrandsCore"
+			"AnimationCore", "CoreOnline", "AnimGraphRuntime", "PhysicsCore", "NavigationSystem", "Json", "MotionWarping", "HairStrandsCore"
 		});
 
 		SetupIrisSupport(Target);

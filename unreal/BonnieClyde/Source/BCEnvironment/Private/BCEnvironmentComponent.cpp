@@ -97,10 +97,9 @@ void UBCEnvironmentComponent::BeginPlay()
 	if (World && World->IsGameWorld() && World->GetNetMode() != NM_DedicatedServer)
 	{
 		// The map normally holds one; without it the game is still lit.
-		for (TActorIterator<ABCEnvironmentRig> It(World); It; ++It)
+		if (TActorIterator<ABCEnvironmentRig> It(World); It)
 		{
 			Rig = *It;
-			break;
 		}
 		if (!Rig.IsValid())
 		{

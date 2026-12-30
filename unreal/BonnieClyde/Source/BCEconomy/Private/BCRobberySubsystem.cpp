@@ -230,6 +230,29 @@ uint32 UBCRobberySubsystem::FindSafePoint(const FBCPlace& Place, const FBCTakePr
 	return Best ? Best->Id : 0;
 }
 
+bool UBCRobberySubsystem::IsTillMark(const FBCMark& Mark, const FBCPlace& Place)
+{
+	if (Mark.Kind == TEXT("register"))
+	{
+		return true;
+	}
+	if (Mark.Kind != TEXT("counter"))
+	{
+		return false;
+	}
+	// Small shops keep the money in a box under the counter.
+	const FBCMark* First = nullptr;
+	for (const FBCMark& Other : Place.Marks)
+	{
+		if (Other.Kind == TEXT("register"))
+		{
+			return false;
+		}
+		First = !First && Other.Kind == TEXT("counter") ? &Other : First;
+	}
+	return First && First->Id == Mark.Id;
+}
+
 bool UBCRobberySubsystem::IsLoadMark(const FBCMark& Mark, const FBCPlace& Place, const FBCTakeProfile& Profile)
 {
 	if (Mark.Kind == TEXT("loot") && Mark.RoomKind == TEXT("vault") && Mark.Item == TEXT("cash"))
@@ -351,7 +374,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const float Quick = UBCEconomySubsystem::Style(By, TEXT("robberySpeed"));
 	const float Deft = UBCEconomySubsystem::Style(By, TEXT("vaultSpeed"));
 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
-	if (Mark && Mark->Kind == TEXT("register") && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
+	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
 		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, -7);
 		Till.Clip = TEXT("grab_money");
@@ -668,7 +691,7 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	double Vault = Random.FRandRange(static_cast<float>(bBig ? Profile->PaydayLow : Profile->SafeLow), static_cast<float>(bBig ? Profile->PaydayHigh : Profile->SafeHigh)) * Rich;
 	for (const FBCMark& Mark : Place->Marks)
 	{
-		R.Drawers += Mark.Kind == TEXT("register") && !(Things->GetMarkBits(Mark.Id) & BCRobBits::Emptied) ? 1 : 0;
+		R.Drawers += IsTillMark(Mark, *Place) && !(Things->GetMarkBits(Mark.Id) & BCRobBits::Emptied) ? 1 : 0;
 	}
 	R.Drawers = Profile->Drawers > 0 ? FMath::Clamp(R.Drawers, 0, Profile->bBank ? 9 : 2) : 0;
 	R.SafePoint = FindSafePoint(*Place, *Profile, R.SafeLocation);
@@ -1136,7 +1159,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			uint32 Next = 0;
 			for (const FBCMark& Mark : Place->Marks)
 			{
-				if (Next == 0 && Mark.Kind == TEXT("register") && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied))
+				if (Next == 0 && IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied))
 				{
 					Next = Mark.Id;
 				}
@@ -1340,7 +1363,7 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 		FVector Goal = Robbery.SafeLocation;
 		if (Person.Work == TEXT("till"))
 		{
-			const FBCMark* Till = Place->Marks.FindByPredicate([this](const FBCMark& Mark) { return Mark.Kind == TEXT("register") && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); });
+			const FBCMark* Till = Place->Marks.FindByPredicate([this, Place](const FBCMark& Mark) { return IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); });
 			Goal = Till ? Till->Location : Person.Pawn->GetActorLocation();
 		}
 		Other->CommandMove(Goal, false, [](bool) {});

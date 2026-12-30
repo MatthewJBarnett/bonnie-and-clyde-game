@@ -28,7 +28,7 @@ UENUM(BlueprintType)
 enum class EBCAIOrder : uint8 { Follow, Hold, Attack, CoverMe, WatchCrowd, StandDown, GetIn, GetOut };
 
 /** Something that can be seen or heard. Send these on the server only. */
-USTRUCT(BlueprintType)
+USTRUCT(BlueprintType, meta = (ScriptName = "BCAIStimulusReport"))
 struct FBCAIStimulus
 {
 	GENERATED_BODY()

@@ -729,7 +729,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_FilmGrainIntensity = true;
 	Settings.FilmGrainIntensity = Tuning->Grain * (bNewsreel ? 0.8f : FMath::Lerp(0.10f, 0.20f, Night));
 	Settings.bOverride_FilmGrainScale = true;
-	Settings.FilmGrainScale = bNewsreel ? 1.6f : 1.f;
+	Settings.FilmGrainScale = FVector2f(bNewsreel ? 1.6f : 1.f);
 	Settings.bOverride_MotionBlurAmount = true;
 	Settings.MotionBlurAmount = Tuning->MotionBlur;
 	Settings.bOverride_MotionBlurMax = true;

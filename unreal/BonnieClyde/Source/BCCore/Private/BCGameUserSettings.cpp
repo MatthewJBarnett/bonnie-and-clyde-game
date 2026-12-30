@@ -131,6 +131,9 @@ void UBCGameUserSettings::ApplyFeatures() const
 	SetConsoleVariable(TEXT("r.Lumen.HardwareRayTracing"), bRays ? 1.f : 0.f);
 	// 0 = surface cache, 2 = evaluate the material and the light where the ray lands: right colours in mirrors and car paint.
 	SetConsoleVariable(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), bRays && bBest && !PLATFORM_MAC ? 2.f : 0.f);
+	// Not a scalability variable in 5.8, so DefaultScalability.ini cannot set it.
+	constexpr float PixelsPerEdge[] = { 2.5f, 2.f, 1.4f, 1.f, 1.f };
+	SetConsoleVariable(TEXT("r.Nanite.MaxPixelsPerEdge"), PixelsPerEdge[FMath::Clamp(static_cast<int32>(Preset), 0, 4)]);
 	SetConsoleVariable(TEXT("r.MegaLights.Allowed"), UsesMegaLights() ? 1.f : 0.f, TEXT("r.MegaLights.Allow"));
 	SetConsoleVariable(TEXT("r.HairStrands.Strands"), UsesStrandHair() ? 1.f : 0.f);
 	UE_LOG(LogBC, Log, TEXT("Graphics: preset %d on %s, hardware ray tracing %d, MegaLights %d, strand hair %d"),

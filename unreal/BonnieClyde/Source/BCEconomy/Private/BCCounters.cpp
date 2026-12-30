@@ -519,10 +519,10 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 	}
 
 	// ---- services
-	FString OfferId = What.ToString();
+	const FString RowName = What.ToString();
+	FString OfferId;
 	FString Extra;
-	OfferId.Split(TEXT("|"), &OfferId, &Extra);
-	const FName Wanted(*OfferId);
+	const FName Wanted = RowName.Split(TEXT("|"), &OfferId, &Extra) ? FName(*OfferId) : What;
 	const FBCServiceOffer* Offer = Trade->Services.FindByPredicate([Wanted](const FBCServiceOffer& O) { return O.Id == Wanted; });
 	if (!Offer || (Verb != TEXT("svc") && Verb != TEXT("paint")))
 	{

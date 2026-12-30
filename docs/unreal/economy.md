@@ -23,7 +23,7 @@ Everything happens on the server in one call: checked completely, then done comp
 4. **People**: each has courage and fear. Guns pointed at them, shouting and shots raise fear; nobody looking lowers it. Then clerks reach for the button, guards draw, customers run.
 5. **Alarm**: silent, bell, heard, or the owners' friends. Only then `BC.Event.Robbery.Start` tells BCLaw. A cut line, a bribe and a remote town buy time. The countdown shows with a lookout, a known wire, a radio at home, or when it can be heard.
 6. **Safe**: manager, dial (minigame, else a long hold), dynamite (18% burns). The time lock opens for an hour at its hour and five hours later.
-7. **Money** goes into sacks in banks, bars and depots; small tills are divided on the spot.
+7. **Money** goes into sacks in banks and wherever a safe holds more than one load; small tills are divided on the spot.
 8. **Away**: everybody 90 m from the door, or four minutes outside. `BC.Event.Robbery.Done` (Amount = cents). Share out at a hideout or where nobody hunts you. The hidden car halves the heat once.
 
 ## For other modules
@@ -43,7 +43,6 @@ Mob visits, credit at Nell's, dated price events, raids on hideouts, spoiling fo
 
 ## Check when compiling
 - `FJsonObjectConverter::UStructToJsonObject` and `JsonObjectToUStruct` with check and skip flags 0.
-- `TArray::RemoveAll`, `FString::Split` with the same string as source and target (`RunShopRow`).
 - Overlap with `ECC_Pawn` as object type must find BCAI people whose capsule uses `BCCharacterCapsule`.
 - `IBCAIPerson::CommandBehavior(Surrender | Cower | Flee | Work)` holds until `ReleaseCommand`.
 - `IBCCombatWorldInterface::PlantDynamite` must end in `BC.Event.Combat.Explosion` within 3.3 m of the safe, also when it is shot.

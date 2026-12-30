@@ -8,38 +8,38 @@ import math
 # name: width along the wall, depth, height, blocks walking. Names are those of SourceArt/furniture and SourceArt/props where they exist.
 ITEMS = {
     # shops
-    'counter_shop': (2.0, 0.7, 1.0, 1), 'counter_glass': (1.8, 0.65, 1.05, 1), 'counter_lunch': (2.5, 0.75, 1.05, 1), 'shelf_goods': (1.8, 0.45, 2.3, 1), 'shelf_dry': (1.8, 0.45, 2.3, 1), 'shelf_tools': (1.8, 0.45, 2.3, 1),
-    'shelf_bottles': (1.8, 0.4, 2.2, 1), 'shelf_drugs': (1.8, 0.4, 2.3, 1), 'shelf_shoes': (1.8, 0.4, 2.1, 1), 'table_display': (1.6, 0.9, 0.85, 1), 'barrel_goods': (0.6, 0.6, 0.9, 1), 'sack_stack': (1.1, 0.8, 0.7, 1),
-    'rack_clothes': (1.6, 0.6, 1.6, 1), 'dress_form': (0.5, 0.5, 1.6, 1), 'gun_rack': (1.6, 0.35, 1.9, 1), 'mirror_tall': (0.7, 0.25, 1.8, 1), 'cash_register': (0.51, 0.44, 0.61, 0), 'scale_counter': (0.45, 0.4, 0.6, 0),
-    'icebox_soda': (1.2, 0.7, 0.95, 1), 'meat_case': (1.8, 0.8, 1.2, 1), 'coffee_grinder': (0.35, 0.35, 0.6, 0), 'candy_jars': (0.8, 0.25, 0.3, 0), 'sewing_table': (1.1, 0.6, 1.0, 1), 'barber_chair': (0.75, 1.1, 1.2, 1),
-    'barber_station': (1.4, 0.4, 2.0, 1), 'pool_table': (2.6, 1.45, 0.85, 1), 'cue_rack': (0.8, 0.12, 1.3, 0), 'washing_machine': (0.9, 0.8, 1.1, 1), 'ironing_table': (1.5, 0.5, 0.9, 1),
+    'counter_shop': (1.88, 0.75, 0.92, 1), 'counter_glass': (1.64, 0.61, 1.6, 1), 'counter_lunch': (1.82, 0.68, 1.09, 1), 'shelf_goods': (1.8, 0.45, 2.3, 1), 'shelf_dry': (1.73, 0.38, 2.25, 1), 'shelf_tools': (1.73, 0.38, 2.25, 1),
+    'shelf_bottles': (1.73, 0.38, 2.25, 1), 'shelf_drugs': (1.73, 0.39, 2.25, 1), 'shelf_shoes': (1.8, 0.4, 2.1, 1), 'table_display': (1.64, 0.83, 0.99, 1), 'barrel_goods': (0.6, 0.6, 0.9, 1), 'sack_stack': (1.67, 0.84, 0.64, 1),
+    'rack_clothes': (1.6, 0.6, 1.6, 1), 'dress_form': (0.5, 0.5, 1.6, 1), 'gun_rack': (1.6, 0.35, 1.9, 1), 'mirror_tall': (0.7, 0.25, 1.8, 1), 'cash_register': (0.61, 0.47, 0.66, 0), 'scale_counter': (0.35, 0.34, 0.56, 0),
+    'icebox_soda': (1.2, 0.7, 0.95, 1), 'meat_case': (1.8, 0.8, 1.2, 1), 'coffee_grinder': (0.49, 0.51, 0.59, 0), 'candy_jars': (0.8, 0.25, 0.3, 0), 'sewing_table': (0.94, 0.46, 1.09, 1), 'barber_chair': (0.75, 1.1, 1.2, 1),
+    'barber_station': (1.4, 0.4, 2.0, 1), 'pool_table': (2.59, 1.47, 0.88, 1), 'cue_rack': (0.8, 0.12, 1.3, 0), 'washing_machine': (0.9, 0.8, 1.1, 1), 'ironing_table': (1.5, 0.5, 0.9, 1),
     # bank and office
-    'teller_cage': (1.5, 0.8, 2.2, 1), 'bank_vault_door': (2.6, 0.75, 2.5, 0), 'safe': (0.8, 0.75, 1.3, 1), 'safe_small': (0.55, 0.5, 0.7, 1), 'deposit_boxes': (1.5, 0.45, 2.1, 1), 'desk_banker': (1.52, 0.84, 0.8, 1),
-    'desk_plain': (1.3, 0.7, 0.78, 1), 'chair_office': (0.58, 0.56, 0.87, 0), 'chair_wood': (0.45, 0.48, 0.92, 0), 'filing_cabinet': (0.46, 0.7, 1.35, 1), 'writing_stand': (1.4, 0.5, 1.15, 1), 'bench_wood': (1.7, 0.55, 0.9, 1),
-    'telephone_desk': (0.2, 0.2, 0.35, 0), 'telephone_wall': (0.3, 0.25, 0.6, 0), 'typewriter': (0.4, 0.4, 0.28, 0), 'coat_stand': (0.5, 0.5, 1.8, 1), 'clock_wall': (0.37, 0.12, 0.68, 0), 'map_wall': (1.4, 0.04, 1.0, 0),
-    'bookcase': (1.1, 0.35, 2.0, 1), 'printing_press': (2.4, 1.5, 1.8, 1), 'type_case': (1.0, 0.6, 1.2, 1), 'linotype': (1.6, 1.5, 2.1, 1), 'radio_console': (1.4, 0.7, 1.4, 1), 'microphone_stand': (0.4, 0.4, 1.6, 0),
+    'teller_cage': (1.56, 0.81, 2.27, 1), 'bank_vault_door': (3.09, 0.95, 2.73, 0), 'safe': (0.8, 0.8, 1.09, 1), 'safe_small': (0.56, 0.6, 0.69, 1), 'deposit_boxes': (1.5, 0.45, 2.1, 1), 'desk_banker': (1.62, 0.89, 0.77, 1),
+    'desk_plain': (1.47, 0.81, 1.08, 1), 'chair_office': (0.63, 0.61, 0.88, 0), 'chair_wood': (0.44, 0.52, 0.92, 0), 'filing_cabinet': (0.51, 0.75, 1.36, 1), 'writing_stand': (1.57, 0.67, 1.31, 1), 'bench_wood': (1.82, 0.6, 0.94, 1),
+    'telephone_desk': (0.2, 0.18, 0.32, 0), 'telephone_wall': (0.38, 0.32, 0.69, 0), 'typewriter': (0.43, 0.37, 0.39, 0), 'coat_stand': (0.74, 0.59, 1.87, 1), 'clock_wall': (0.4, 0.1, 0.7, 0), 'map_wall': (0.9, 0.03, 0.65, 0),
+    'bookcase': (0.9, 0.36, 1.44, 1), 'printing_press': (2.4, 1.5, 1.8, 1), 'type_case': (1.0, 0.6, 1.2, 1), 'linotype': (1.6, 1.5, 2.1, 1), 'radio_desk': (1.4, 0.7, 1.4, 1), 'microphone_stand': (0.4, 0.4, 1.6, 0),
     # food and drink
-    'bar_counter': (2.5, 0.75, 1.1, 1), 'back_bar': (2.5, 0.5, 2.4, 1), 'bar_stool': (0.4, 0.4, 0.75, 0), 'booth': (1.3, 1.9, 1.15, 1), 'table_round': (0.9, 0.9, 0.76, 1), 'table_square': (0.8, 0.8, 0.76, 1), 'table_dining': (1.7, 0.95, 0.76, 1),
-    'table_poker': (1.4, 1.4, 0.78, 1), 'jukebox_phonograph': (0.8, 0.6, 1.4, 1), 'piano_upright': (1.5, 0.65, 1.3, 1), 'drum_kit': (1.6, 1.4, 1.1, 1), 'coffee_urn': (0.45, 0.4, 0.75, 0), 'pie_case': (0.7, 0.45, 0.6, 0), 'slot_machine': (0.45, 0.45, 1.5, 1),
-    'roulette_table': (2.4, 1.2, 0.95, 1),
+    'bar_counter': (2.42, 0.83, 1.07, 1), 'back_bar': (2.68, 0.53, 2.42, 1), 'bar_stool': (0.41, 0.4, 0.79, 0), 'booth': (1.92, 1.13, 1.23, 1), 'table_round': (0.97, 0.96, 0.74, 1), 'table_square': (0.97, 0.96, 0.74, 1), 'table_dining': (1.7, 0.95, 0.76, 1),
+    'table_poker': (1.25, 1.24, 0.84, 1), 'jukebox_phonograph': (0.66, 0.64, 1.62, 1), 'piano_upright': (1.57, 0.63, 1.52, 1), 'drum_kit': (1.6, 1.4, 1.1, 1), 'coffee_urn': (0.45, 0.4, 0.75, 0), 'pie_case': (0.7, 0.45, 0.6, 0), 'slot_machine': (0.48, 0.47, 0.68, 1),
+    'roulette_table': (2.58, 1.22, 1.0, 1),
     # home
-    'stove_kitchen': (1.1, 0.7, 1.4, 1), 'stove_pot': (0.6, 0.6, 1.0, 1), 'icebox': (0.75, 0.55, 1.4, 1), 'sink_kitchen': (1.2, 0.6, 1.1, 1), 'cupboard': (1.1, 0.5, 2.0, 1), 'table_kitchen': (1.2, 0.8, 0.76, 1), 'bed_double': (1.45, 2.05, 1.15, 1),
-    'bed_single': (0.95, 2.0, 1.05, 1), 'cot': (0.75, 1.9, 0.45, 1), 'bunk_double': (0.95, 2.0, 1.8, 1), 'mattress_floor': (1.0, 1.9, 0.2, 1), 'dresser': (1.1, 0.5, 1.6, 1), 'wardrobe': (1.1, 0.6, 2.0, 1), 'nightstand': (0.45, 0.4, 0.65, 1),
-    'washstand': (0.75, 0.45, 1.1, 1), 'sofa': (1.9, 0.85, 0.95, 1), 'armchair': (0.85, 0.85, 1.0, 1), 'rocking_chair': (0.65, 0.85, 1.1, 1), 'radio_cabinet': (0.65, 0.4, 1.1, 1), 'side_table': (0.5, 0.5, 0.65, 1), 'fireplace': (1.7, 0.45, 2.2, 1),
-    'rug': (2.4, 1.7, 0.02, 0), 'picture_frame': (0.5, 0.04, 0.6, 0), 'mirror_wall': (0.5, 0.04, 0.7, 0), 'calendar_wall': (0.3, 0.02, 0.45, 0), 'bathtub': (1.6, 0.75, 0.6, 1), 'toilet': (0.45, 0.7, 1.9, 1), 'sink_bath': (0.55, 0.45, 0.85, 1),
+    'stove_kitchen': (1.32, 0.81, 2.66, 1), 'stove_pot': (0.6, 0.6, 1.0, 1), 'icebox': (0.77, 0.59, 1.26, 1), 'sink_kitchen': (1.27, 0.57, 1.08, 1), 'cupboard': (1.23, 0.74, 1.8, 1), 'table_kitchen': (1.42, 0.85, 0.76, 1), 'bed_double': (1.57, 2.15, 1.25, 1),
+    'bed_single': (0.95, 2.0, 1.05, 1), 'cot': (0.78, 1.96, 0.57, 1), 'bunk_double': (0.95, 2.0, 1.8, 1), 'mattress_floor': (1.0, 1.9, 0.2, 1), 'dresser': (1.15, 0.55, 1.68, 1), 'wardrobe': (1.3, 0.69, 2.01, 1), 'nightstand': (0.5, 0.43, 0.85, 1),
+    'washstand': (0.64, 0.51, 0.91, 1), 'sofa': (2.03, 0.94, 0.95, 1), 'armchair': (0.95, 0.94, 0.95, 1), 'rocking_chair': (0.61, 0.94, 1.17, 1), 'radio_cabinet': (0.73, 0.41, 1.16, 1), 'side_table': (0.5, 0.5, 0.65, 1), 'fireplace': (1.7, 0.45, 2.2, 1),
+    'rug': (2.4, 1.7, 0.02, 0), 'picture_frame': (0.5, 0.04, 0.6, 0), 'mirror_wall': (0.5, 0.04, 0.7, 0), 'calendar_wall': (0.26, 0.02, 0.39, 0), 'bathtub': (0.81, 1.6, 0.63, 1), 'toilet': (0.7, 0.66, 2.12, 1), 'sink_bath': (0.64, 0.51, 0.91, 1),
     'lamp_table': (0.35, 0.35, 0.55, 0), 'lamp_floor': (0.4, 0.4, 1.7, 1), 'lamp_oil': (0.18, 0.18, 0.4, 0), 'clutter_kitchen': (0.6, 0.4, 0.3, 0), 'clutter_papers': (0.5, 0.35, 0.12, 0), 'clutter_bottles': (0.4, 0.3, 0.3, 0),
-    'clutter_plates': (0.7, 0.45, 0.12, 0), 'trunk': (0.95, 0.55, 0.6, 1), 'shelf_wall': (1.0, 0.25, 0.4, 0), 'bookshelf_low': (1.1, 0.3, 1.1, 1), 'washtub': (0.65, 0.65, 0.35, 1), 'curtain_line': (2.0, 0.05, 1.9, 0), 'newspapers_wall': (2.0, 0.02, 2.0, 0),
+    'clutter_plates': (0.7, 0.45, 0.12, 0), 'trunk': (1.04, 0.56, 0.55, 1), 'shelf_wall': (1.0, 0.25, 0.4, 0), 'bookshelf_low': (1.1, 0.3, 1.1, 1), 'washtub': (0.65, 0.65, 0.35, 1), 'curtain_line': (2.0, 0.05, 1.9, 0), 'newspapers_wall': (2.0, 0.02, 2.0, 0),
     # work and storage
-    'workbench': (2.0, 0.75, 1.3, 1), 'tool_board': (1.6, 0.1, 1.1, 0), 'tyre_stack': (0.75, 0.75, 0.9, 1), 'oil_drum': (0.6, 0.6, 0.9, 1), 'engine_hoist': (1.2, 1.6, 2.2, 1), 'crate': (0.9, 0.7, 0.65, 1), 'crate_stack': (1.5, 1.0, 1.5, 1),
-    'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.8, 0.5, 2.0, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.2, 0.6, 0.9, 1),
+    'workbench': (2.02, 0.95, 1.21, 1), 'tool_board': (1.6, 0.1, 1.1, 0), 'tyre_stack': (0.83, 0.8, 0.45, 1), 'oil_drum': (0.6, 0.6, 0.9, 1), 'engine_hoist': (1.2, 1.6, 2.2, 1), 'crate': (0.9, 0.7, 0.65, 1), 'crate_stack': (1.5, 1.0, 1.5, 1),
+    'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.73, 0.39, 2.25, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.2, 0.6, 0.9, 1),
     'tack_wall': (1.2, 0.25, 1.2, 0), 'plough': (1.5, 0.8, 0.9, 1), 'still_pot': (1.6, 1.2, 1.9, 1), 'mash_barrels': (1.4, 0.7, 1.0, 1), 'jug_row': (0.9, 0.25, 0.3, 0), 'coal_heap': (1.5, 1.2, 0.7, 1), 'furnace': (1.2, 1.2, 1.9, 1),
     'gin_stand': (2.2, 1.4, 2.2, 1), 'saw_table': (3.0, 1.4, 1.1, 1), 'ammo_crates': (1.2, 0.6, 0.7, 1), 'locker': (0.9, 0.5, 1.9, 1), 'rifle_rack': (1.8, 0.45, 1.5, 1), 'coffin': (0.7, 2.0, 0.55, 1),
     # public
-    'pew': (2.4, 0.9, 0.95, 1), 'pulpit': (0.9, 0.7, 1.25, 1), 'altar_table': (1.6, 0.7, 0.95, 1), 'judge_bench': (2.6, 1.1, 1.6, 1), 'witness_stand': (1.1, 1.1, 1.1, 1), 'jury_box': (3.2, 1.6, 1.0, 1), 'rail_low': (2.0, 0.12, 0.85, 1),
-    'theatre_seats': (2.4, 0.8, 0.95, 1), 'movie_screen': (6.0, 0.2, 3.6, 1), 'projector': (0.8, 1.3, 1.6, 1), 'ticket_window': (1.5, 0.8, 2.2, 1), 'waiting_bench': (2.0, 1.3, 1.1, 1), 'departures_board': (2.2, 0.15, 1.4, 0),
-    'cell_bunk': (0.75, 1.95, 1.2, 1), 'cell_toilet': (0.4, 0.55, 0.45, 1), 'hospital_bed': (0.95, 2.05, 1.1, 1), 'screen_folding': (1.5, 0.3, 1.7, 1), 'medicine_cabinet': (0.9, 0.4, 1.8, 1), 'operating_table': (0.7, 1.9, 0.95, 1),
-    'boxing_ring': (5.0, 5.0, 1.4, 1), 'punch_bag': (0.45, 0.45, 1.6, 1), 'bath_plunge': (3.0, 2.0, 0.6, 1), 'massage_table': (0.75, 1.9, 0.8, 1), 'desk_front': (2.4, 0.8, 1.15, 1), 'key_rack': (1.2, 0.2, 1.0, 0), 'luggage': (0.8, 0.5, 0.6, 1),
-    'flag_stand': (0.4, 0.4, 2.2, 1), 'market_stall': (2.5, 1.5, 2.3, 1), 'poster': (0.6, 0.01, 0.9, 0), 'wanted_board': (1.2, 0.05, 0.9, 0), 'switchboard': (1.6, 0.8, 1.7, 1), 'spittoon': (0.28, 0.28, 0.25, 0),
+    'pew': (2.25, 0.67, 0.95, 1), 'pulpit': (1.04, 0.95, 1.24, 1), 'altar_table': (1.52, 0.66, 1.28, 1), 'judge_bench': (2.6, 1.1, 1.6, 1), 'witness_stand': (1.1, 1.1, 1.1, 1), 'jury_box': (3.2, 1.6, 1.0, 1), 'rail_low': (2.0, 0.12, 0.85, 1),
+    'theatre_seats': (2.19, 0.63, 0.97, 1), 'movie_screen': (6.0, 0.2, 3.6, 1), 'projector': (0.51, 0.92, 1.85, 1), 'ticket_window': (1.5, 0.8, 2.2, 1), 'waiting_bench': (1.82, 0.6, 0.94, 1), 'departures_board': (2.2, 0.15, 1.4, 0),
+    'cell_bunk': (1.92, 0.75, 1.6, 1), 'cell_toilet': (0.4, 0.55, 0.45, 1), 'hospital_bed': (1.07, 2.13, 1.14, 1), 'screen_folding': (1.71, 0.28, 1.78, 1), 'medicine_cabinet': (0.76, 0.45, 1.62, 1), 'operating_table': (0.65, 1.97, 1.01, 1),
+    'boxing_ring': (5.0, 5.0, 1.4, 1), 'punch_bag': (0.45, 0.45, 1.6, 1), 'bath_plunge': (3.0, 2.0, 0.6, 1), 'massage_table': (0.75, 1.9, 0.8, 1), 'desk_front': (2.4, 0.8, 1.15, 1), 'key_rack': (1.2, 0.2, 1.0, 0), 'luggage': (0.67, 0.24, 0.48, 1),
+    'flag_stand': (0.4, 0.4, 2.2, 1), 'market_stall': (2.5, 1.5, 2.3, 1), 'poster': (0.58, 0.02, 0.82, 0), 'wanted_board': (0.3, 0.02, 0.38, 0), 'switchboard': (1.6, 0.8, 1.7, 1), 'spittoon': (0.31, 0.3, 0.21, 0),
 }
 
 # 1930s lamps give about 11 lumens per watt. name: lumens, kelvin, reach in metres, drop below the ceiling, fixture
@@ -173,7 +173,7 @@ class Furnisher:
             return None
         a = math.radians(base['r'])
         x, y = base['x'] + math.cos(a) * out - math.sin(a) * along, base['y'] + math.sin(a) * out + math.cos(a) * along
-        return self.add(name, x, y, base['z'] + (0.98 if base['n'] == 'counter_shop' else ITEMS[base['n']][2]), base['r'] + turn, block=0)
+        return self.add(name, x, y, base['z'] + ITEMS[base['n']][2], base['r'] + turn, block=0)
 
     def before(self, base, name, dist=0.0, along=0.0, turn=180.0):
         """In front of something and turned towards it, such as a chair at a desk."""
@@ -416,7 +416,8 @@ def counter_line(f, side, pieces, lane=0.95, back='shelf_goods', register=True, 
             out.append(item)
         u += w
     if out:
-        main = out[len(out) // 2]
+        # The till stands on a counter with a top, not on a show case.
+        main = next((c for c in out if c['n'] in ('counter_shop', 'bar_counter', 'counter_lunch')), out[len(out) // 2])
         f.mark('counter', main, out=0.45)
         f.mark('work', main, out=-0.45, turn=0.0, role=role)
         if register:
@@ -438,12 +439,14 @@ def desk(f, side, name='desk_plain', phone=False, role='office', at=None):
             cx, cy = f.point(t, -d / 2 - 0.32)
             f.add('chair_office', cx, cy, 0, FACING[side], block=0)
             f.mark('seat', x=cx, y=cy, z=0.47, yaw=FACING[side], role=role)
-            f.on(t, 'clutter_papers', 0.3, 0.05)
             if phone:
-                f.on(t, 'telephone_desk', -0.45, 0.0)
-                f.mark('phone', t, out=-0.3, along=-0.45, turn=0.0)
+                # Lamp, telephone, blotter and papers in one.
+                f.on(t, 'clutter_papers')
+                f.mark('phone', t, out=-0.3, along=-0.35, turn=0.0)
             elif f.rnd.random() < 0.6:
-                f.on(t, 'typewriter', -0.25, -0.05)
+                f.on(t, 'typewriter', 0.0, -0.05)
+            else:
+                f.on(t, 'clutter_papers')
             return t
     return None
 
@@ -455,18 +458,18 @@ def r_shop(f):
     sets = dict(
         grocery=(['counter_shop', 'counter_glass', 'counter_shop'], 'shelf_goods', ['shelf_goods', 'barrel_goods', 'icebox_soda'], ['table_display', 'sack_stack']),
         general=(['counter_shop', 'counter_glass', 'counter_shop'], 'shelf_goods', ['shelf_dry', 'shelf_tools', 'stove_pot'], ['barrel_goods', 'table_display', 'sack_stack', 'barrel_goods']),
-        hardware=(['counter_glass', 'counter_shop', 'counter_shop'], 'shelf_tools', ['shelf_tools', 'shelf_tools'], ['table_display', 'barrel_goods', 'barrel_goods']),
-        guns=(['counter_glass', 'counter_glass', 'counter_shop'], 'gun_rack', ['shelf_tools', 'gun_rack', 'shelf_tools'], ['table_display', 'barrel_goods']),
+        hardware=(['counter_shop', 'counter_glass', 'counter_shop'], 'shelf_tools', ['shelf_tools', 'shelf_tools'], ['table_display', 'barrel_goods', 'barrel_goods']),
+        guns=(['counter_shop', 'counter_glass', 'counter_glass'], 'gun_rack', ['shelf_tools', 'gun_rack', 'shelf_tools'], ['table_display', 'barrel_goods']),
         feed=(['counter_shop', 'counter_shop'], 'shelf_goods', ['sack_stack', 'feed_bin', 'shelf_tools'], ['sack_stack', 'sack_stack', 'barrel_goods']),
-        drugs=(['counter_glass', 'counter_glass', 'counter_lunch'], 'shelf_drugs', ['shelf_drugs', 'medicine_cabinet'], ['table_round', 'table_display']),
+        drugs=(['counter_shop', 'counter_glass', 'counter_lunch'], 'shelf_drugs', ['shelf_drugs', 'medicine_cabinet'], ['table_round', 'table_display']),
         dry=(['counter_shop', 'counter_shop', 'counter_glass'], 'shelf_dry', ['shelf_dry', 'shelf_shoes', 'mirror_tall'], ['table_display', 'rack_clothes', 'dress_form']),
         tailor=(['counter_shop', 'counter_shop'], 'shelf_dry', ['mirror_tall', 'rack_clothes', 'rack_clothes'], ['dress_form', 'table_display', 'dress_form']),
         shoes=(['counter_shop'], 'shelf_shoes', ['shelf_shoes', 'bench_wood', 'shelf_shoes'], ['bench_wood']),
-        jeweler=(['counter_glass', 'counter_glass', 'counter_glass'], 'shelf_dry', ['mirror_tall', 'counter_glass', 'workbench'], ['table_display']),
-        pawn=(['counter_glass', 'counter_glass'], 'shelf_goods', ['gun_rack', 'shelf_dry', 'trunk', 'phonograph_shelf'], ['table_display', 'crate']),
-        butcher=(['meat_case', 'meat_case'], 'shelf_goods', ['icebox', 'icebox'], ['barrel_goods']),
-        bakery=(['counter_glass', 'counter_glass'], 'shelf_goods', ['shelf_goods', 'bench_wood'], ['table_round']),
-        radio=(['counter_glass'], 'shelf_dry', ['radio_cabinet', 'radio_cabinet', 'jukebox_phonograph', 'radio_cabinet'], ['radio_cabinet', 'table_display']),
+        jeweler=(['counter_shop', 'counter_glass', 'counter_glass'], 'shelf_dry', ['mirror_tall', 'counter_glass', 'workbench'], ['table_display']),
+        pawn=(['counter_shop', 'counter_glass', 'counter_glass'], 'shelf_goods', ['gun_rack', 'shelf_dry', 'trunk', 'phonograph_shelf'], ['table_display', 'crate']),
+        butcher=(['counter_shop', 'meat_case', 'meat_case'], 'shelf_goods', ['icebox', 'icebox'], ['barrel_goods']),
+        bakery=(['counter_shop', 'counter_glass'], 'shelf_goods', ['shelf_goods', 'bench_wood'], ['table_round']),
+        radio=(['counter_shop'], 'shelf_dry', ['radio_cabinet', 'radio_cabinet', 'jukebox_phonograph', 'radio_cabinet'], ['radio_cabinet', 'table_display']),
         laundry=(['counter_shop'], 'shelf_dry', ['washing_machine', 'washing_machine', 'rack_clothes'], ['ironing_table', 'ironing_table']),
         parts=(['counter_shop', 'counter_shop'], 'shelf_tools', ['tyre_stack', 'shelf_tools', 'oil_drum'], ['tyre_stack']),
         undertaker=(['desk_plain'], None, ['coffin', 'coffin', 'bench_wood'], ['coffin']),
@@ -486,7 +489,8 @@ def r_shop(f):
             f.mark('register', t, out=-0.4, turn=0.0, item='till')
             f.mark('work', t, out=-0.45, turn=0.0, role='clerk')
     elif len(made) > 1:
-        f.on(made[0], f.rnd.choice(['scale_counter', 'coffee_grinder', 'candy_jars']))
+        shelf = next((c for c in made if c['n'] == 'counter_shop' and not any(abs(i['x'] - c['x']) + abs(i['y'] - c['y']) < 0.3 and i['n'] == 'cash_register' for i in f.items)), None)
+        f.on(shelf, f.rnd.choice(['scale_counter', 'coffee_grinder', 'candy_jars']))
     for name in wall:
         if name in ITEMS:
             f.put(far, name)
@@ -512,7 +516,7 @@ def r_barber(f):
     for i in range(3):
         b = f.put('r', 'bench_wood' if i % 2 == 0 else 'chair_wood')
         f.seat(b)
-    t = f.put('b', 'counter_glass')
+    t = f.put('b', 'counter_shop')
     if t:
         f.on(t, 'cash_register')
         f.mark('counter', t)
@@ -532,12 +536,14 @@ def r_cafe(f):
     if made:
         f.on(made[0], 'coffee_urn', 0.6, -0.1)
         f.on(made[-1], 'pie_case', -0.7, 0.05)
-    k = max(1, int((f.x1 - f.x0 - 1.0) / 2.1))
+    k = max(1, int((f.x1 - f.x0 - 1.0) / 2.05))
     for i in range(k):
         b = f.put(far, 'booth', at=(i + 0.5) / k, front=0.4)
         if b:
-            f.on(b, 'clutter_plates')['z'] = 0.78
-            f.mark('seat', x=b['x'], y=b['y'], z=0.46, yaw=b['r'], role='patron')
+            f.on(b, 'clutter_bottles')['z'] = 0.76
+            for along in (-0.68, 0.68):
+                sx, sy = f.point(b, 0.0, along)
+                f.mark('seat', x=sx, y=sy, z=0.46, yaw=b['r'] + (90 if along < 0 else -90), role='patron', of=id(b))
     for i in range(3):
         t = f.mid('table_square', 0.25 + 0.27 * i, 0.55, 0)
         f.chairs(t, 2 + 2 * (i % 2), role='patron')
@@ -642,6 +648,10 @@ def r_office(f):
     f.any('frl', 'coat_stand')
     f.hang('l', 'map_wall' if f.rnd.random() < 0.4 else 'picture_frame', 1.4)
     f.hang('r', 'clock_wall', 2.0)
+    if boss and not any(m['t'] == 'phone' for m in f.marks):
+        p = f.hang('r', 'telephone_wall', 1.25) or f.hang('l', 'telephone_wall', 1.25)
+        if p:
+            f.mark('phone', x=p['x'], y=p['y'], yaw=p['r'] + 180)
     if not any(m['t'] == 'seat' for m in f.marks):
         f.mark('stand', x=f.room.cx, y=f.room.cy, role='office')
 
@@ -945,7 +955,7 @@ def r_casino(f):
         if t:
             f.mark('poker', t)
     for i in range(3):
-        f.any('lr', 'slot_machine')
+        f.on(f.any('lr', 'side_table'), 'slot_machine')
     s = f.any('bl', 'safe_small')
     if s:
         f.mark('safe', s, item='casino')
@@ -1014,7 +1024,6 @@ def r_newsroom(f):
             t = f.mid('desk_plain', (i + 0.5) / n, fy, 0, 0.5)
             if t:
                 f.on(t, 'typewriter')
-                f.on(t, 'clutter_papers', 0.4)
                 f.seat(f.before(t, 'chair_office', 0.0), role='reporter')
     for s in 'lr':
         f.put(s, 'filing_cabinet')
@@ -1077,7 +1086,7 @@ def r_bunk(f):
 
 
 def r_radio(f):
-    c = f.any('blr', 'radio_console', gap=0.7)
+    c = f.any('blr', 'radio_desk', gap=0.7)
     if c:
         f.seat(f.before(c, 'chair_office', 0.05), role='announcer')
         f.mark('work', c, role='engineer')
@@ -1109,7 +1118,7 @@ def r_pool(f):
     f.hang('l', 'cue_rack', 0.9)
     for s in 'lr':
         f.seat(f.put(s, 'bench_wood'), role='patron')
-    c = f.any('blr', 'counter_glass')
+    c = f.any('blr', 'counter_shop')
     if c:
         f.on(c, 'cash_register')
         f.mark('counter', c)

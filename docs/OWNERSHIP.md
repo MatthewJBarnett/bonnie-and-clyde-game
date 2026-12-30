@@ -6,7 +6,7 @@
 Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files, except that contributor 2 may fix any file to make the Unreal project build.
 
 - **Matthew**: @MatthewJBarnett and his cloud agents ("the swarm").
-- **Contributor 2**: the second developer and their agents.
+- **Contributor 2**: the second developer and their agents, one on the Unreal computer and one in the cloud (`docs/CONTRIBUTOR2.md`).
 
 Status is one of: not started, in progress (name the branch), on main.
 

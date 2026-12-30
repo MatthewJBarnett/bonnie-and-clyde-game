@@ -1,0 +1,2435 @@
+[
+ {
+  "id": "levee_blues",
+  "kind": "song",
+  "title": "Levee Blues",
+  "tempo": 84,
+  "beats": 4,
+  "root": 50,
+  "notes": [
+   [
+    12,
+    0,
+    1.5
+   ],
+   [
+    15,
+    1.5,
+    0.5
+   ],
+   [
+    17,
+    2.0,
+    1.0
+   ],
+   [
+    15,
+    3.0,
+    1.0
+   ],
+   [
+    12,
+    4.0,
+    3.0
+   ],
+   [
+    10,
+    8.0,
+    1.0
+   ],
+   [
+    12,
+    9.0,
+    0.5
+   ],
+   [
+    10,
+    9.5,
+    0.5
+   ],
+   [
+    7,
+    10.0,
+    2.0
+   ],
+   [
+    5,
+    12.0,
+    1.0
+   ],
+   [
+    7,
+    13.0,
+    2.0
+   ],
+   [
+    17,
+    16.0,
+    1.5
+   ],
+   [
+    15,
+    17.5,
+    0.5
+   ],
+   [
+    17,
+    18.0,
+    1.0
+   ],
+   [
+    20,
+    19.0,
+    1.0
+   ],
+   [
+    17,
+    20.0,
+    3.0
+   ],
+   [
+    15,
+    24.0,
+    1.0
+   ],
+   [
+    12,
+    25.0,
+    1.0
+   ],
+   [
+    10,
+    26.0,
+    1.0
+   ],
+   [
+    12,
+    27.0,
+    1.0
+   ],
+   [
+    12,
+    28.0,
+    3.0
+   ],
+   [
+    19,
+    32.0,
+    1.5
+   ],
+   [
+    17,
+    33.5,
+    0.5
+   ],
+   [
+    15,
+    34.0,
+    1.0
+   ],
+   [
+    12,
+    35.0,
+    1.0
+   ],
+   [
+    17,
+    36.0,
+    1.0
+   ],
+   [
+    15,
+    37.0,
+    0.5
+   ],
+   [
+    12,
+    37.5,
+    0.5
+   ],
+   [
+    10,
+    38.0,
+    2.0
+   ],
+   [
+    7,
+    40.0,
+    1.0
+   ],
+   [
+    10,
+    41.0,
+    1.0
+   ],
+   [
+    12,
+    42.0,
+    1.0
+   ],
+   [
+    15,
+    43.0,
+    1.0
+   ],
+   [
+    12,
+    44.0,
+    3.0
+   ]
+  ],
+  "bars": [
+   0,
+   0,
+   0,
+   0,
+   5,
+   5,
+   0,
+   0,
+   7,
+   5,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "blue_cypress",
+  "kind": "song",
+  "title": "Blue Cypress",
+  "tempo": 72,
+  "beats": 4,
+  "root": 48,
+  "notes": [
+   [
+    7,
+    0,
+    3.0
+   ],
+   [
+    10,
+    3.0,
+    1.0
+   ],
+   [
+    12,
+    4.0,
+    2.0
+   ],
+   [
+    15,
+    8.0,
+    1.5
+   ],
+   [
+    14,
+    9.5,
+    0.5
+   ],
+   [
+    12,
+    10.0,
+    2.0
+   ],
+   [
+    10,
+    12.0,
+    3.0
+   ],
+   [
+    8,
+    16.0,
+    2.0
+   ],
+   [
+    12,
+    18.0,
+    1.0
+   ],
+   [
+    15,
+    19.0,
+    1.0
+   ],
+   [
+    14,
+    20.0,
+    3.0
+   ],
+   [
+    12,
+    24.0,
+    1.0
+   ],
+   [
+    10,
+    25.0,
+    1.0
+   ],
+   [
+    7,
+    26.0,
+    2.0
+   ],
+   [
+    7,
+    28.0,
+    2.0
+   ],
+   [
+    15,
+    32.0,
+    3.0
+   ],
+   [
+    17,
+    35.0,
+    1.0
+   ],
+   [
+    19,
+    36.0,
+    2.0
+   ],
+   [
+    17,
+    40.0,
+    1.5
+   ],
+   [
+    15,
+    41.5,
+    0.5
+   ],
+   [
+    12,
+    42.0,
+    2.0
+   ],
+   [
+    15,
+    44.0,
+    3.0
+   ],
+   [
+    12,
+    48.0,
+    2.0
+   ],
+   [
+    8,
+    50.0,
+    1.0
+   ],
+   [
+    10,
+    51.0,
+    1.0
+   ],
+   [
+    11,
+    52.0,
+    3.0
+   ],
+   [
+    10,
+    56.0,
+    1.0
+   ],
+   [
+    8,
+    57.0,
+    1.0
+   ],
+   [
+    7,
+    58.0,
+    2.0
+   ],
+   [
+    0,
+    60.0,
+    3.0
+   ]
+  ],
+  "bars": [
+   0,
+   0,
+   5,
+   5,
+   8,
+   7,
+   0,
+   0,
+   0,
+   0,
+   5,
+   5,
+   8,
+   7,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "deep_ellum_lament",
+  "kind": "song",
+  "title": "Deep Ellum Lament",
+  "tempo": 92,
+  "beats": 4,
+  "root": 50,
+  "notes": [
+   [
+    12,
+    0,
+    1.0
+   ],
+   [
+    15,
+    1.0,
+    0.5
+   ],
+   [
+    18,
+    1.5,
+    0.5
+   ],
+   [
+    17,
+    2.0,
+    2.0
+   ],
+   [
+    15,
+    4.0,
+    0.5
+   ],
+   [
+    12,
+    4.5,
+    0.5
+   ],
+   [
+    10,
+    5.0,
+    1.0
+   ],
+   [
+    12,
+    6.0,
+    1.0
+   ],
+   [
+    19,
+    8.0,
+    1.0
+   ],
+   [
+    18,
+    9.0,
+    0.5
+   ],
+   [
+    17,
+    9.5,
+    0.5
+   ],
+   [
+    15,
+    10.0,
+    2.0
+   ],
+   [
+    12,
+    12.0,
+    2.0
+   ],
+   [
+    17,
+    16.0,
+    1.0
+   ],
+   [
+    20,
+    17.0,
+    0.5
+   ],
+   [
+    19,
+    17.5,
+    0.5
+   ],
+   [
+    17,
+    18.0,
+    2.0
+   ],
+   [
+    15,
+    20.0,
+    0.5
+   ],
+   [
+    17,
+    20.5,
+    0.5
+   ],
+   [
+    15,
+    21.0,
+    1.0
+   ],
+   [
+    12,
+    22.0,
+    1.0
+   ],
+   [
+    10,
+    24.0,
+    1.0
+   ],
+   [
+    12,
+    25.0,
+    0.5
+   ],
+   [
+    15,
+    25.5,
+    0.5
+   ],
+   [
+    12,
+    26.0,
+    2.0
+   ],
+   [
+    12,
+    28.0,
+    2.0
+   ],
+   [
+    22,
+    32.0,
+    1.5
+   ],
+   [
+    20,
+    33.5,
+    0.5
+   ],
+   [
+    19,
+    34.0,
+    1.0
+   ],
+   [
+    17,
+    35.0,
+    1.0
+   ],
+   [
+    20,
+    36.0,
+    1.0
+   ],
+   [
+    19,
+    37.0,
+    0.5
+   ],
+   [
+    17,
+    37.5,
+    0.5
+   ],
+   [
+    15,
+    38.0,
+    2.0
+   ],
+   [
+    12,
+    40.0,
+    0.5
+   ],
+   [
+    15,
+    40.5,
+    0.5
+   ],
+   [
+    17,
+    41.0,
+    0.5
+   ],
+   [
+    18,
+    41.5,
+    0.5
+   ],
+   [
+    17,
+    42.0,
+    1.0
+   ],
+   [
+    15,
+    43.0,
+    1.0
+   ],
+   [
+    12,
+    44.0,
+    3.0
+   ]
+  ],
+  "bars": [
+   0,
+   0,
+   0,
+   0,
+   5,
+   5,
+   0,
+   0,
+   7,
+   5,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "slow_waltz",
+  "kind": "song",
+  "title": "Slow Waltz at White Rock",
+  "tempo": 96,
+  "beats": 3,
+  "root": 53,
+  "notes": [
+   [
+    7,
+    0,
+    2.0
+   ],
+   [
+    9,
+    2.0,
+    1.0
+   ],
+   [
+    12,
+    3.0,
+    3.0
+   ],
+   [
+    11,
+    6.0,
+    2.0
+   ],
+   [
+    9,
+    8.0,
+    1.0
+   ],
+   [
+    7,
+    9.0,
+    3.0
+   ],
+   [
+    5,
+    12.0,
+    2.0
+   ],
+   [
+    7,
+    14.0,
+    1.0
+   ],
+   [
+    9,
+    15.0,
+    3.0
+   ],
+   [
+    7,
+    18.0,
+    2.0
+   ],
+   [
+    4,
+    20.0,
+    1.0
+   ],
+   [
+    2,
+    21.0,
+    2.0
+   ],
+   [
+    7,
+    24.0,
+    2.0
+   ],
+   [
+    9,
+    26.0,
+    1.0
+   ],
+   [
+    12,
+    27.0,
+    3.0
+   ],
+   [
+    14,
+    30.0,
+    2.0
+   ],
+   [
+    12,
+    32.0,
+    1.0
+   ],
+   [
+    16,
+    33.0,
+    3.0
+   ],
+   [
+    14,
+    36.0,
+    1.0
+   ],
+   [
+    12,
+    37.0,
+    1.0
+   ],
+   [
+    9,
+    38.0,
+    1.0
+   ],
+   [
+    11,
+    39.0,
+    2.0
+   ],
+   [
+    7,
+    41.0,
+    1.0
+   ],
+   [
+    12,
+    42.0,
+    3.0
+   ],
+   [
+    12,
+    45.0,
+    2.0
+   ]
+  ],
+  "bars": [
+   0,
+   0,
+   9,
+   9,
+   5,
+   5,
+   7,
+   7,
+   0,
+   0,
+   9,
+   9,
+   5,
+   7,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "hot_house_two_step",
+  "kind": "song",
+  "title": "Hot House Two-Step",
+  "tempo": 104,
+  "beats": 4,
+  "root": 50,
+  "notes": [
+   [
+    7,
+    0,
+    0.5
+   ],
+   [
+    9,
+    0.5,
+    0.5
+   ],
+   [
+    12,
+    1.0,
+    1
+   ],
+   [
+    12,
+    2.0,
+    0.5
+   ],
+   [
+    9,
+    2.5,
+    0.5
+   ],
+   [
+    7,
+    3.0,
+    1
+   ],
+   [
+    10,
+    4.0,
+    0.5
+   ],
+   [
+    9,
+    4.5,
+    0.5
+   ],
+   [
+    7,
+    5.0,
+    1
+   ],
+   [
+    4,
+    6.0,
+    1
+   ],
+   [
+    7,
+    8.0,
+    0.5
+   ],
+   [
+    9,
+    8.5,
+    0.5
+   ],
+   [
+    12,
+    9.0,
+    1
+   ],
+   [
+    14,
+    10.0,
+    0.5
+   ],
+   [
+    15,
+    10.5,
+    0.5
+   ],
+   [
+    14,
+    11.0,
+    1
+   ],
+   [
+    12,
+    12.0,
+    0.5
+   ],
+   [
+    9,
+    12.5,
+    0.5
+   ],
+   [
+    7,
+    13.0,
+    0.5
+   ],
+   [
+    9,
+    13.5,
+    0.5
+   ],
+   [
+    12,
+    14.0,
+    1.5
+   ],
+   [
+    17,
+    16.0,
+    1
+   ],
+   [
+    16,
+    17.0,
+    0.5
+   ],
+   [
+    17,
+    17.5,
+    0.5
+   ],
+   [
+    14,
+    18.0,
+    1
+   ],
+   [
+    12,
+    19.0,
+    1
+   ],
+   [
+    15,
+    20.0,
+    0.5
+   ],
+   [
+    14,
+    20.5,
+    0.5
+   ],
+   [
+    12,
+    21.0,
+    0.5
+   ],
+   [
+    9,
+    21.5,
+    0.5
+   ],
+   [
+    12,
+    22.0,
+    1
+   ],
+   [
+    7,
+    24.0,
+    0.5
+   ],
+   [
+    9,
+    24.5,
+    0.5
+   ],
+   [
+    12,
+    25.0,
+    1
+   ],
+   [
+    14,
+    26.0,
+    0.5
+   ],
+   [
+    15,
+    26.5,
+    0.5
+   ],
+   [
+    14,
+    27.0,
+    1
+   ],
+   [
+    12,
+    28.0,
+    0.5
+   ],
+   [
+    9,
+    28.5,
+    0.5
+   ],
+   [
+    7,
+    29.0,
+    0.5
+   ],
+   [
+    9,
+    29.5,
+    0.5
+   ],
+   [
+    12,
+    30.0,
+    1.5
+   ]
+  ],
+  "bars": [
+   0,
+   0,
+   0,
+   7,
+   5,
+   0,
+   7,
+   0
+  ]
+ },
+ {
+  "id": "sheets_and_sky",
+  "kind": "song",
+  "title": "Sheets and Sky",
+  "tempo": 66,
+  "beats": 4,
+  "root": 53,
+  "notes": [
+   [
+    12,
+    0,
+    2
+   ],
+   [
+    11,
+    2,
+    1
+   ],
+   [
+    9,
+    3,
+    1
+   ],
+   [
+    7,
+    4,
+    3
+   ],
+   [
+    9,
+    8,
+    2
+   ],
+   [
+    7,
+    10,
+    1
+   ],
+   [
+    4,
+    11,
+    1
+   ],
+   [
+    2,
+    12,
+    3
+   ],
+   [
+    4,
+    16,
+    1
+   ],
+   [
+    5,
+    17,
+    1
+   ],
+   [
+    7,
+    18,
+    2
+   ],
+   [
+    12,
+    20,
+    2
+   ],
+   [
+    11,
+    22,
+    1
+   ],
+   [
+    9,
+    23,
+    1
+   ],
+   [
+    7,
+    24,
+    1
+   ],
+   [
+    5,
+    25,
+    1
+   ],
+   [
+    4,
+    26,
+    1
+   ],
+   [
+    2,
+    27,
+    1
+   ],
+   [
+    0,
+    28,
+    3
+   ],
+   [
+    12,
+    32,
+    2
+   ],
+   [
+    11,
+    34,
+    1
+   ],
+   [
+    9,
+    35,
+    1
+   ],
+   [
+    7,
+    36,
+    3
+   ],
+   [
+    9,
+    40,
+    2
+   ],
+   [
+    11,
+    42,
+    1
+   ],
+   [
+    14,
+    43,
+    1
+   ],
+   [
+    12,
+    44,
+    3
+   ]
+  ],
+  "bars": [
+   0,
+   7,
+   9,
+   7,
+   0,
+   9,
+   5,
+   0,
+   0,
+   7,
+   5,
+   0
+  ]
+ },
+ {
+  "id": "bluegill",
+  "kind": "fish",
+  "name": "bluegill",
+  "min": 0.2,
+  "max": 1.1,
+  "fight": 0.22,
+  "share": 3
+ },
+ {
+  "id": "bass",
+  "kind": "fish",
+  "name": "largemouth bass",
+  "min": 0.8,
+  "max": 9,
+  "fight": 0.6,
+  "share": 2
+ },
+ {
+  "id": "catfish",
+  "kind": "fish",
+  "name": "channel catfish",
+  "min": 1.5,
+  "max": 18,
+  "fight": 0.55,
+  "share": 1.6
+ },
+ {
+  "id": "crappie",
+  "kind": "fish",
+  "name": "white crappie",
+  "min": 0.3,
+  "max": 2.2,
+  "fight": 0.28,
+  "share": 2,
+  "places": [
+   "texas",
+   "louisiana",
+   "white_rock"
+  ]
+ },
+ {
+  "id": "bowfin",
+  "kind": "fish",
+  "name": "bowfin",
+  "min": 2,
+  "max": 11,
+  "fight": 0.75,
+  "share": 0.8,
+  "places": [
+   "louisiana",
+   "bayou_camp",
+   "shreveport_docks"
+  ]
+ },
+ {
+  "id": "alligator_gar",
+  "kind": "fish",
+  "name": "alligator gar",
+  "min": 15,
+  "max": 95,
+  "fight": 0.95,
+  "share": 0.18,
+  "places": [
+   "louisiana",
+   "bayou_camp",
+   "red_river_bridge",
+   "shreveport_docks"
+  ]
+ },
+ {
+  "id": "trout",
+  "kind": "fish",
+  "name": "brown trout",
+  "min": 0.5,
+  "max": 6,
+  "fight": 0.62,
+  "share": 1.6,
+  "places": [
+   "missouri",
+   "arkansas",
+   "dexfield_park"
+  ]
+ },
+ {
+  "id": "smallmouth",
+  "kind": "fish",
+  "name": "smallmouth bass",
+  "min": 0.6,
+  "max": 5,
+  "fight": 0.68,
+  "share": 1.6,
+  "places": [
+   "missouri",
+   "arkansas",
+   "iowa",
+   "joplin_quarry"
+  ]
+ },
+ {
+  "id": "buffalo",
+  "kind": "fish",
+  "name": "smallmouth buffalo",
+  "min": 4,
+  "max": 30,
+  "fight": 0.5,
+  "share": 0.6,
+  "places": [
+   "texas",
+   "red_river_bridge",
+   "white_rock"
+  ]
+ },
+ {
+  "id": "poem_waiting",
+  "kind": "poem",
+  "title": "Waiting at the Window",
+  "lines": [
+   {
+    "t": "The lamp burns down and the road runs ___",
+    "w": [
+     [
+      "long",
+      3,
+      1
+     ],
+     [
+      "black",
+      3,
+      2
+     ],
+     [
+      "on",
+      2,
+      3
+     ],
+     [
+      "busy",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "And every wheel could be you coming ___",
+    "w": [
+     [
+      "along",
+      3,
+      1
+     ],
+     [
+      "back",
+      3,
+      2
+     ],
+     [
+      "soon",
+      1,
+      5
+     ],
+     [
+      "Tuesday",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "I count the hours the way misers count ___",
+    "w": [
+     [
+      "tin",
+      3,
+      7
+     ],
+     [
+      "gold",
+      3,
+      8
+     ],
+     [
+      "money",
+      1,
+      9
+     ],
+     [
+      "sheep",
+      1,
+      10
+     ]
+    ]
+   },
+   {
+    "t": "And leave the door for the one who comes ___",
+    "w": [
+     [
+      "in",
+      3,
+      7
+     ],
+     [
+      "cold",
+      3,
+      8
+     ],
+     [
+      "late",
+      2,
+      11
+     ],
+     [
+      "quickly",
+      0,
+      12
+     ]
+    ],
+    "with": 2
+   }
+  ]
+ },
+ {
+  "id": "poem_sinner",
+  "kind": "poem",
+  "title": "Testimony",
+  "lines": [
+   {
+    "t": "I was raised on Sunday morning and I fell on Monday ___",
+    "w": [
+     [
+      "night",
+      3,
+      1
+     ],
+     [
+      "noon",
+      3,
+      2
+     ],
+     [
+      "evening",
+      1,
+      3
+     ],
+     [
+      "again",
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "With a dollar in my stocking and the devil's own ___",
+    "w": [
+     [
+      "light",
+      3,
+      1
+     ],
+     [
+      "tune",
+      3,
+      2
+     ],
+     [
+      "horse",
+      1,
+      5
+     ],
+     [
+      "lunch",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "If there's room upon that bench, Lord, for a girl who can't ___",
+    "w": [
+     [
+      "stay",
+      3,
+      7
+     ],
+     [
+      "kneel",
+      3,
+      8
+     ],
+     [
+      "sing",
+      2,
+      9
+     ],
+     [
+      "cook",
+      0,
+      10
+     ]
+    ]
+   },
+   {
+    "t": "Then I'll owe you for the wood and for the words I'd ___",
+    "w": [
+     [
+      "say",
+      3,
+      7
+     ],
+     [
+      "steal",
+      3,
+      8
+     ],
+     [
+      "borrow",
+      2,
+      11
+     ],
+     [
+      "spell",
+      1,
+      12
+     ]
+    ],
+    "with": 2
+   }
+  ]
+ },
+ {
+  "id": "poem_birthday",
+  "kind": "poem",
+  "title": "For One More Year",
+  "lines": [
+   {
+    "t": "They gave me no candles, they gave me the ___",
+    "w": [
+     [
+      "sun",
+      3,
+      1
+     ],
+     [
+      "rain",
+      3,
+      2
+     ],
+     [
+      "morning",
+      2,
+      3
+     ],
+     [
+      "bill",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "And one more year, and the use of a ___",
+    "w": [
+     [
+      "gun",
+      3,
+      1
+     ],
+     [
+      "train",
+      2,
+      2
+     ],
+     [
+      "name",
+      2,
+      5
+     ],
+     [
+      "spoon",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "So wish me a kitchen, a cat and a ___",
+    "w": [
+     [
+      "chair",
+      3,
+      7
+     ],
+     [
+      "bed",
+      3,
+      8
+     ],
+     [
+      "window",
+      2,
+      9
+     ],
+     [
+      "lawyer",
+      1,
+      10
+     ]
+    ]
+   },
+   {
+    "t": "And somebody grey who still knows I am ___",
+    "w": [
+     [
+      "there",
+      3,
+      7
+     ],
+     [
+      "wed",
+      3,
+      8
+     ],
+     [
+      "home",
+      2,
+      11
+     ],
+     [
+      "hungry",
+      0,
+      12
+     ]
+    ],
+    "with": 2
+   }
+  ]
+ },
+ {
+  "id": "poem_note_home",
+  "kind": "poem",
+  "title": "Note Home",
+  "lines": [
+   {
+    "t": "Mama, I'm eating, I'm warm and I'm ___",
+    "w": [
+     [
+      "well",
+      3,
+      1
+     ],
+     [
+      "fed",
+      2,
+      2
+     ],
+     [
+      "fine",
+      3,
+      3
+     ],
+     [
+      "wanted",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "Don't ask the postman what he couldn't ___",
+    "w": [
+     [
+      "tell",
+      3,
+      1
+     ],
+     [
+      "read",
+      1,
+      5
+     ],
+     [
+      "sign",
+      2,
+      3
+     ],
+     [
+      "carry",
+      1,
+      6
+     ]
+    ],
+    "with": 0
+   }
+  ]
+ },
+ {
+  "id": "poem_outlaws",
+  "kind": "poem",
+  "title": "What They Will Say",
+  "lines": [
+   {
+    "t": "They'll say we were wicked, they'll say we were ___",
+    "w": [
+     [
+      "bold",
+      3,
+      1
+     ],
+     [
+      "young",
+      3,
+      2
+     ],
+     [
+      "fast",
+      2,
+      3
+     ],
+     [
+      "tidy",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "They'll sell us in papers before we are ___",
+    "w": [
+     [
+      "cold",
+      3,
+      1
+     ],
+     [
+      "sung",
+      2,
+      2
+     ],
+     [
+      "dead",
+      2,
+      5
+     ],
+     [
+      "washed",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "They won't print the cornfield, the cough or the ___",
+    "w": [
+     [
+      "rain",
+      3,
+      7
+     ],
+     [
+      "ache",
+      2,
+      8
+     ],
+     [
+      "bread",
+      2,
+      5
+     ],
+     [
+      "weather",
+      1,
+      9
+     ]
+    ]
+   },
+   {
+    "t": "Or how every headlight goes by like a ___",
+    "w": [
+     [
+      "train",
+      3,
+      7
+     ],
+     [
+      "snake",
+      3,
+      8
+     ],
+     [
+      "wolf",
+      2,
+      10
+     ],
+     [
+      "cousin",
+      0,
+      11
+     ]
+    ],
+    "with": 2
+   },
+   {
+    "t": "And if there's a stone, let the carving be ___",
+    "w": [
+     [
+      "small",
+      3,
+      12
+     ],
+     [
+      "brief",
+      3,
+      13
+     ],
+     [
+      "cheap",
+      2,
+      14
+     ],
+     [
+      "Greek",
+      0,
+      15
+     ]
+    ]
+   },
+   {
+    "t": "Two people drove by here. The dust took it ___",
+    "w": [
+     [
+      "all",
+      3,
+      12
+     ],
+     [
+      "like a thief",
+      3,
+      13
+     ],
+     [
+      "away",
+      2,
+      16
+     ],
+     [
+      "personally",
+      0,
+      17
+     ]
+    ],
+    "with": 4
+   }
+  ]
+ },
+ {
+  "id": "poem_fever",
+  "kind": "poem",
+  "title": "Salve and Sheets",
+  "lines": [
+   {
+    "t": "The ceiling comes down like a wing in the ___",
+    "w": [
+     [
+      "heat",
+      3,
+      1
+     ],
+     [
+      "night",
+      3,
+      2
+     ],
+     [
+      "room",
+      2,
+      3
+     ],
+     [
+      "soup",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "And somebody's sister is changing the ___",
+    "w": [
+     [
+      "sheet",
+      3,
+      1
+     ],
+     [
+      "light",
+      3,
+      2
+     ],
+     [
+      "water",
+      2,
+      5
+     ],
+     [
+      "subject",
+      1,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "I dreamed I could run and I ran to the ___",
+    "w": [
+     [
+      "sea",
+      3,
+      7
+     ],
+     [
+      "door",
+      3,
+      8
+     ],
+     [
+      "river",
+      2,
+      9
+     ],
+     [
+      "bank",
+      1,
+      10
+     ]
+    ]
+   },
+   {
+    "t": "And nobody burning came running to ___",
+    "w": [
+     [
+      "me",
+      3,
+      7
+     ],
+     [
+      "shore",
+      3,
+      8
+     ],
+     [
+      "help",
+      2,
+      11
+     ],
+     [
+      "breakfast",
+      0,
+      12
+     ]
+    ],
+    "with": 2
+   }
+  ]
+ },
+ {
+  "id": "poem_to_a_lawman",
+  "kind": "poem",
+  "title": "To a Lawman",
+  "lines": [
+   {
+    "t": "You carry our pictures wherever you ___",
+    "w": [
+     [
+      "ride",
+      3,
+      1
+     ],
+     [
+      "go",
+      3,
+      2
+     ],
+     [
+      "sleep",
+      2,
+      3
+     ],
+     [
+      "shop",
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "Then look at them, sir, for the ones who ___",
+    "w": [
+     [
+      "died",
+      3,
+      1
+     ],
+     [
+      "know",
+      2,
+      2
+     ],
+     [
+      "smile",
+      2,
+      5
+     ],
+     [
+      "ordered",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   }
+  ]
+ },
+ {
+  "id": "poem_easter",
+  "kind": "poem",
+  "title": "Easter, Dove Road",
+  "lines": [
+   {
+    "t": "The dogwood was white and the morning was ___",
+    "w": [
+     [
+      "still",
+      3,
+      1
+     ],
+     [
+      "new",
+      3,
+      2
+     ],
+     [
+      "fair",
+      2,
+      3
+     ],
+     [
+      "late",
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "t": "And two men got down at the foot of the ___",
+    "w": [
+     [
+      "hill",
+      3,
+      1
+     ],
+     [
+      "view",
+      1,
+      2
+     ],
+     [
+      "road",
+      2,
+      5
+     ],
+     [
+      "page",
+      0,
+      6
+     ]
+    ],
+    "with": 0
+   },
+   {
+    "t": "There's no word that rolls back the stone from that ___",
+    "w": [
+     [
+      "day",
+      3,
+      7
+     ],
+     [
+      "hill",
+      2,
+      1
+     ],
+     [
+      "grave",
+      3,
+      8
+     ],
+     [
+      "purse",
+      0,
+      9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poem_last_page",
+  "kind": "poem",
+  "title": "The Last Page",
+  "lines": [
+   {
+    "t": "Lay a plate by the stove when you call them to ___",
+    "w": [
+     [
+      "supper",
+      3,
+      0
+     ],
+     [
+      "Sunday",
+      1,
+      0
+     ],
+     [
+      "order",
+      0,
+      0
+     ],
+     [
+      "bed",
+      2,
+      0
+     ]
+    ]
+   },
+   {
+    "t": "If there's one of us coming, you'll know it is ___",
+    "w": [
+     [
+      "both",
+      3,
+      0
+     ],
+     [
+      "me",
+      2,
+      0
+     ],
+     [
+      "late",
+      1,
+      0
+     ],
+     [
+      "nothing",
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "t": "There's a lamp and a lane and a tune in the ___",
+    "w": [
+     [
+      "gate",
+      3,
+      0
+     ],
+     [
+      "well",
+      2,
+      0
+     ],
+     [
+      "hedge",
+      1,
+      0
+     ],
+     [
+      "butter",
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "t": "That's the whole of it, Mama. The rest you ___",
+    "w": [
+     [
+      "remember",
+      3,
+      0
+     ],
+     [
+      "know",
+      2,
+      0
+     ],
+     [
+      "wrote",
+      1,
+      0
+     ],
+     [
+      "owe me",
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spot_white_rock",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish the lake",
+  "loc": "white_rock",
+  "dx": 0,
+  "dz": 0,
+  "radius": 60
+ },
+ {
+  "id": "spot_bayou",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish the bayou",
+  "loc": "bayou_camp",
+  "dx": 0,
+  "dz": 0,
+  "radius": 45
+ },
+ {
+  "id": "spot_red_river",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish the river",
+  "loc": "red_river_bridge",
+  "dx": 0,
+  "dz": 30,
+  "radius": 40
+ },
+ {
+  "id": "spot_docks",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish off the dock",
+  "loc": "shreveport_docks",
+  "dx": 0,
+  "dz": 0,
+  "radius": 35
+ },
+ {
+  "id": "spot_dexfield",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish the bend",
+  "loc": "dexfield_park",
+  "dx": 0,
+  "dz": 0,
+  "radius": 40
+ },
+ {
+  "id": "spot_quarry",
+  "kind": "spot",
+  "game": "fishing",
+  "prompt": "Fish the flooded quarry",
+  "loc": "joplin_quarry",
+  "dx": 0,
+  "dz": 0,
+  "radius": 40
+ },
+ {
+  "id": "spot_kilgore_dice",
+  "kind": "spot",
+  "game": "dice",
+  "prompt": "Roll dice behind the saloon",
+  "loc": "kilgore_saloon",
+  "dx": -9,
+  "dz": 8,
+  "radius": 4,
+  "look": "man_town",
+  "opts": {
+   "stake": 2,
+   "opponents": [
+    "Pete Lomax",
+    "Early Buckner",
+    "Tom Sayles"
+   ],
+   "difficulty": 2
+  }
+ },
+ {
+  "id": "spot_yard_dice",
+  "kind": "spot",
+  "game": "dice",
+  "prompt": "Roll dice in the yard",
+  "loc": "dallas_garage",
+  "dx": 10,
+  "dz": 9,
+  "radius": 4,
+  "look": "man_town",
+  "opts": {
+   "stake": 1,
+   "opponents": [
+    "Oswald Finney",
+    "Virgil Pratt"
+   ],
+   "difficulty": 1
+  }
+ },
+ {
+  "id": "spot_camp_poker",
+  "kind": "spot",
+  "game": "poker",
+  "prompt": "Sit in at cards, by the lantern",
+  "loc": "hoover_camp",
+  "dx": 6,
+  "dz": 5,
+  "radius": 4,
+  "open": 17,
+  "close": 4,
+  "look": "man_town",
+  "opts": {
+   "stake": 5,
+   "opponents": [
+    "Asa Wickett",
+    "Rufus Teal",
+    "Ike Dorsey"
+   ],
+   "difficulty": 1,
+   "label": "Lantern game"
+  }
+ },
+ {
+  "id": "spot_oil_poker",
+  "kind": "spot",
+  "game": "poker",
+  "prompt": "Sit in with the drillers",
+  "loc": "kilgore_field",
+  "dx": 12,
+  "dz": 10,
+  "radius": 4,
+  "open": 18,
+  "close": 5,
+  "look": "man_town",
+  "opts": {
+   "stake": 25,
+   "opponents": [
+    "Jack Rusk",
+    "Cable Hines",
+    "Ott Barlow",
+    "Lem Pruett"
+   ],
+   "difficulty": 3,
+   "label": "Payday table"
+  }
+ },
+ {
+  "id": "spot_ranch_arm",
+  "kind": "spot",
+  "game": "arm_wrestle",
+  "prompt": "Arm wrestle the foreman",
+  "loc": "cattle_ranch",
+  "dx": 8,
+  "dz": 6,
+  "radius": 4,
+  "look": "man_town",
+  "opts": {
+   "stake": 5,
+   "opponent": "Hob Trask",
+   "difficulty": 3
+  }
+ },
+ {
+  "id": "spot_mill_arm",
+  "kind": "spot",
+  "game": "arm_wrestle",
+  "prompt": "Arm wrestle a sawyer",
+  "loc": "lumber_mill",
+  "dx": 9,
+  "dz": -6,
+  "radius": 4,
+  "look": "man_town",
+  "opts": {
+   "stake": 3,
+   "opponent": "Big Nate Loomis",
+   "difficulty": 4
+  }
+ },
+ {
+  "id": "spot_ranch_bottles",
+  "kind": "spot",
+  "game": "shooting_gallery",
+  "prompt": "Shoot bottles off the fence",
+  "loc": "cattle_ranch",
+  "dx": -40,
+  "dz": 30,
+  "yaw": 180,
+  "radius": 5,
+  "opts": {
+   "targets": "bottles",
+   "difficulty": 1,
+   "count": 8
+  }
+ },
+ {
+  "id": "spot_ghost_plates",
+  "kind": "spot",
+  "game": "shooting_gallery",
+  "prompt": "Shoot plates in the empty street",
+  "loc": "ghost_town",
+  "dx": 22,
+  "dz": -18,
+  "yaw": 90,
+  "radius": 5,
+  "opts": {
+   "targets": "plates",
+   "difficulty": 2,
+   "count": 10
+  }
+ },
+ {
+  "id": "spot_airfield_balloons",
+  "kind": "spot",
+  "game": "shooting_gallery",
+  "prompt": "Shoot at weather balloons",
+  "loc": "enid_airfield",
+  "dx": -30,
+  "dz": 40,
+  "yaw": 180,
+  "radius": 6,
+  "opts": {
+   "targets": "balloons",
+   "difficulty": 2,
+   "count": 10
+  }
+ },
+ {
+  "id": "spot_track",
+  "kind": "spot",
+  "game": "race",
+  "prompt": "Race three laps for $20",
+  "loc": "kansas_racetrack",
+  "dx": 90,
+  "dz": 8,
+  "radius": 14,
+  "open": 8,
+  "close": 20,
+  "opts": {
+   "stake": 20,
+   "laps": 3,
+   "difficulty": 2,
+   "label": "Saturday sweepstake",
+   "timeLimit": 330
+  },
+  "points": [
+   [
+    90,
+    0
+   ],
+   [
+    58,
+    -48
+   ],
+   [
+    -58,
+    -48
+   ],
+   [
+    -90,
+    0
+   ],
+   [
+    -58,
+    48
+   ],
+   [
+    58,
+    48
+   ]
+  ],
+  "rivals": [
+   "chevrolet_confederate",
+   "buick_roadster"
+  ]
+ }
+]

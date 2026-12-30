@@ -125,8 +125,11 @@ def _(rig): return play([(t, mirror(g)) for t, g in getting_out(rig)])
 def breath(t, g, rate=.25, k=1.): b = math.sin(2 * math.pi * rate * t); g['spine'][1] -= .8 * b * k; g['drop'] -= 1.0 * b * k; g['look'][1] += .5 * b * k
 ORIGIN = lambda rig: A(0, 0, rig.hipz); AHEAD = A(0, -1., 0)
 @clip('drive', True)
-def _(rig):  # small corrections on the wheel, a look at the mirror, the road in the back
-    o = ORIGIN(rig); s = lambda w, look, lean=0: seated(rig, o, AHEAD, look=(look, 3, 0), spine=(0, 2, lean), hand_l=o + A(.185, -.365, .265 + w), hand_r=o + A(-.185, -.365, .265 - w))
+def _(rig): return driving(rig)
+@clip('drive_high', True)
+def _(rig): return driving(rig, foot_l=(.17, -.52, -.300), foot_r=(-.17, -.52, -.300), toes_l=(8, -12), toes_r=(-8, -12))  # Mack and tractor: upright, the floor far below, feet either side
+def driving(rig, foot_l=None, foot_r=None, **k):  # small corrections on the wheel, a look at the mirror, the road in the back
+    o = ORIGIN(rig); s = lambda w, look, lean=0: seated(rig, o, AHEAD, look=(look, 3, 0), spine=(0, 2, lean), hand_l=o + A(.185, -.365, .265 + w), hand_r=o + A(-.185, -.365, .265 - w), **({} if not foot_l else dict(k, foot_l=o + A(foot_l), foot_r=o + A(foot_r))))
     def life(t, g): breath(t, g); j = .0035 * math.sin(t * 2 * math.pi * 1.5) + .002 * math.sin(t * 2 * math.pi * 2.5 + 1); g['spine'][1] += j * 180; g['look'][1] -= j * 150
     return play([(0, s(0, 0)), (1.2, s(.022, 2)), (2.2, s(-.012, -3)), (3.0, s(.006, -26)), (3.7, s(.004, -24)), (4.4, s(-.022, 1)), (6.0, s(0, 0))], True, life)
 @clip('sit', True)

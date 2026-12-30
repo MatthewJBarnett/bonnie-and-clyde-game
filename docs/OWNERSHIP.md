@@ -1,4 +1,7 @@
 # Who is building what
+
+> **Contributor 2, please read first:** on 30 December 2026 Matthew moved the game to **Unreal Engine 5.8** (`docs/UNREAL.md`). Browser code is frozen; new work goes into `unreal/BonnieClyde`. Your six-player
+> version is merged and is the design to rebuild in `BCOnline`. Your car plan is accepted, see the vehicles row.
 Two people lead this project, each with their own agents. Every area has one lead. Only the lead's side edits its files.
 
 - **Matthew**: @MatthewJBarnett and his cloud agents ("the swarm").
@@ -10,14 +13,15 @@ Status is one of: not started, in progress (name the branch), on main.
 |---|---|---|---|
 | Core, build, data export, integration | `unreal/**/BCCore` `BCEditor` `Config` `tools` `src/data` | Matthew | first version on main, not compiled |
 | World, buildings, interiors, foliage | `BCWorldGen` | Matthew | in progress |
-| Vehicles, combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
+| Combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
 | Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |
 | **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
-| **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | to be rebuilt in Unreal; browser version kept as design |
+| **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; to be rebuilt in Unreal. Aim to keep its host takeover: another player continues the game if the host leaves |
+| **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. Contributor 2 can start the ten new 1920s models now (`assets-src/vehicles/c2_*.py`, `catalog_1920s.json`) and takes the rest when it lands |
 | Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | plan on main |
 | Minigames | `BCMinigames` | Contributor 2 | not started |
 | Animals, hunting, fishing | `BCAI/**/Animal*` `SourceArt/animals` | Contributor 2 | not started |
-| Art: vehicles, weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
+| Art: weapons, buildings, furniture, nature, props, rail, townspeople | `assets-src/<area>` `SourceArt/<area>` | Matthew | in progress |
 | Main story, side missions, residents, encounters, other content | `src/content` | Matthew | in progress |
 | Side missions: mystery, showbiz | `src/content/missions/side_mystery.js` `side_showbiz.js` | Contributor 2 | not started |
 
@@ -36,7 +40,7 @@ Status is one of: not started, in progress (name the branch), on main.
 
 ## Notes and open points
 - **Realistic graphics** is a shared goal: the best a browser can manage (`docs/ENGINE_STRATEGY.md`). Matthew has
-  lighting, materials, the renderer, the world, vehicles and all other people; contributor 2 has the playable cast and animals. Each model has one owner.
+  lighting, materials, the renderer, the world and all other people; contributor 2 has the playable cast, vehicles and animals. Each model has one owner.
 - **Co-op needs small hooks in Matthew's systems**, which are cheapest to add while those systems are being written. They are listed in
   `docs/systems/multiplayer.md`.
 - **Co-op is now planned for six players choosing from ten characters**: Clyde, Bonnie, Blanche, Buck, John Dillinger, Pretty Boy Floyd,

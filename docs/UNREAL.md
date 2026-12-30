@@ -49,7 +49,7 @@ Every module may depend on `BCCore`. Depending on another gameplay module needs 
 ## Multiplayer rules (binding)
 1. The server owns the truth. Clients send intentions (`Server` RPCs, validated) and predict only their own movement, driving and firing. Everything visible has a replicated state that a late joiner receives in full: no gameplay state that exists only in a multicast.
 2. One to six players, a listen server or dedicated. Solo is a listen server with no guests, so there is one code path. Players may be anywhere on the map: World Partition streaming sources and AI budgets count every player.
-3. **Seamless** means: join by invite or code at any time, no lobby reload, no rubber-banding at 100 ms and 2% loss, smooth cars with two people inside, 30 s grace to reconnect to the same character, the host leaving ends cleanly with a save.
+3. **Seamless** means: join by invite or code at any time, no lobby reload, no rubber-banding at 100 ms and 2% loss, smooth cars with two people inside, 30 s grace to reconnect to the same character, the host leaving hands the game to another player if at all possible, otherwise it ends cleanly with a save.
 4. Movement uses `UCharacterMovementComponent` with saved moves for sprint, cover and climbing. Shooting uses Gameplay Abilities with prediction and server rewind within 250 ms. Cars are simulated by the driver's machine with server checks and smoothed for others.
 5. Replication is budgeted: push model properties, dormancy for parked cars and doors, relevancy by distance, no Tick replication of cosmetic values. State your bandwidth estimate per player.
 6. Test plan per module: with 2 and 6 clients, `Net PktLag=100 PktLoss=2`, join in progress, disconnect.

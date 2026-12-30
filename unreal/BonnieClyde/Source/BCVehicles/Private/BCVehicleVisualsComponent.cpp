@@ -47,6 +47,7 @@ namespace
 	constexpr float FarFrom[] = { 8000.f, 16000.f, 30000.f };
 	constexpr float NearTo = 4000.f;
 	constexpr uint8 PaintedHole = 255;
+	constexpr uint8 FixedParts = 255;
 
 	struct FHoleSet { const TCHAR* Names[4]; int32 Count; };
 	/** By EBCHoleKind; the letters of assets-src/vehicles/bullets.py. */
@@ -547,6 +548,12 @@ void UBCVehicleVisualsComponent::PushDents()
 
 void UBCVehicleVisualsComponent::RefreshHoles()
 {
+	bHolesDirty = true;
+}
+
+void UBCVehicleVisualsComponent::RebuildHoles()
+{
+	bHolesDirty = false;
 	if (GetNetMode() == NM_DedicatedServer)
 	{
 		return;
@@ -569,8 +576,16 @@ void UBCVehicleVisualsComponent::RefreshHoles()
 		{
 			continue;
 		}
-		// Same choice and same turn on every machine: both come from the position.
-		const int32 Sum = FMath::Abs(Hole.X * 7 + Hole.Y * 13 + Hole.Z * 29);
+		if (Part != EBCPart::Body && (Shown.Missing & BCVehicles::Bit(Part)) != 0)
+		{
+			continue;
+		}
+		const FPiece* Piece = FindMain(Part);
+		UStaticMeshComponent* Sheet = Piece ? Piece->Mesh.Get() : nullptr;
+		// Everything that is bolted on shares its components; doors, lids and wheels have their own.
+		const bool bFixed = !Sheet || (Piece->Swing == 0.f && !BCVehicles::IsWheel(Part) && Part != EBCPart::SteeringWheel && Sheet->GetAttachParent() == GetVehicle()->GetVisualRoot());
+		// Same choice on every machine. A part of its own has one letter, which halves the number of components.
+		const int32 Sum = bFixed ? FMath::Abs(Hole.X * 7 + Hole.Y * 13 + Hole.Z * 29) : static_cast<int32>(Part);
 		const int32 Kind = FMath::Clamp(static_cast<int32>(Hole.GetKind()), 0, static_cast<int32>(UE_ARRAY_COUNT(HoleSets)) - 1);
 		const int32 Letter = Sum % HoleSets[Kind].Count;
 		const FBCModelPart* Shape = HoleModel ? HoleModel->FindPart(FName(HoleSets[Kind].Names[Letter])) : nullptr;
@@ -580,11 +595,10 @@ void UBCVehicleVisualsComponent::RefreshHoles()
 			continue;
 		}
 		const uint8 MeshId = Mesh ? static_cast<uint8>(Kind * 4 + Letter) : PaintedHole;
-		TObjectPtr<UInstancedStaticMeshComponent>& Holes = HoleMeshes.FindOrAdd(static_cast<uint16>(static_cast<uint8>(Part) | (MeshId << 8)));
+		TObjectPtr<UInstancedStaticMeshComponent>& Holes = HoleMeshes.FindOrAdd(static_cast<uint16>((bFixed ? FixedParts : static_cast<uint8>(Part)) | (MeshId << 8)));
 		if (!Holes)
 		{
-			const FPiece* Piece = FindMain(Part);
-			USceneComponent* Parent = Piece ? static_cast<USceneComponent*>(Piece->Mesh.Get()) : GetVehicle()->GetVisualRoot();
+			USceneComponent* Parent = bFixed ? GetVehicle()->GetVisualRoot() : static_cast<USceneComponent*>(Sheet);
 			Holes = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
 			Holes->SetStaticMesh(Mesh ? Mesh : EngineMesh(TEXT("/Engine/BasicShapes/Plane.Plane")));
 			Holes->SetMobility(EComponentMobility::Movable);
@@ -601,9 +615,39 @@ void UBCVehicleVisualsComponent::RefreshHoles()
 			}
 			Holes->RegisterComponent();
 		}
-		const FVector Normal = FVector(Hole.NX, Hole.NY, Hole.NZ).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
-		const FVector At = FVector(Hole.X, Hole.Y, Hole.Z) / BCVehicles::HoleScale + Normal * (Mesh ? 0.05 : 0.15);
-		const FQuat Rotation = FRotationMatrix::MakeFromZ(Normal).ToQuat() * FQuat(FVector::UpVector, Hole.Turn / 256.0 * UE_DOUBLE_TWO_PI);
+		FVector Normal = FVector(Hole.NX, Hole.NY, Hole.NZ).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+		FVector At = FVector(Hole.X, Hole.Y, Hole.Z) / BCVehicles::HoleScale;
+		FQuat Rotation = FRotationMatrix::MakeFromZ(Normal).ToQuat() * FQuat(FVector::UpVector, Hole.Turn / 256.0 * UE_DOUBLE_TWO_PI);
+		if (Sheet && !bGlass && !Piece->Broken.IsEmpty())
+		{
+			// The part has another mesh than when it was hit, up to 12 cm away: look for the sheet along the old normal.
+			const FTransform Space = GetPartTransform(Part);
+			FHitResult Hit;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCHoleOnSheet), true);
+			if (Sheet->LineTraceComponent(Hit, Space.TransformPosition(At + Normal * 14.0), Space.TransformPosition(At - Normal * 16.0), Params) && !Hit.bStartPenetrating)
+			{
+				At = Space.InverseTransformPosition(Hit.ImpactPoint);
+				const FVector Now = Space.InverseTransformVectorNoScale(Hit.ImpactNormal).GetSafeNormal();
+				if (FVector::DotProduct(Now, Normal) > 0.3)
+				{
+					Rotation = FQuat::FindBetweenNormals(Normal, Now) * Rotation;
+					Normal = Now;
+				}
+			}
+			else if (Piece->Broken == TEXT("d2") || BCVehicles::IsWheel(Part))
+			{
+				// Torn away there: better no hole than one in the air.
+				continue;
+			}
+		}
+		At += Normal * (Mesh ? 0.05 : 0.15);
+		if (bFixed && Piece)
+		{
+			FTransform InCar = Piece->InCar;
+			InCar.SetScale3D(FVector::OneVector);
+			At = InCar.TransformPosition(At);
+			Rotation = InCar.GetRotation() * Rotation;
+		}
 		if (Mesh)
 		{
 			// True size: only the calibre makes a difference.
@@ -683,6 +727,7 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 		bBurntAsked = true;
 		Fetch(LoadedModel.ToString() + TEXT("_burnt"), [](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model) { Me.BurntArt = &Model; });
 	}
+	bHolesDirty |= Shown.Missing != Old.Missing || Shown.Glass != Old.Glass;
 	RefreshSteps();
 	ApplyVisibility();
 
@@ -902,6 +947,7 @@ void UBCVehicleVisualsComponent::RefreshSteps()
 		}
 		Piece.Broken = Suffix;
 		bChanged = true;
+		bHolesDirty |= GetVehicle()->GetHoles().Num() > 0;
 		UStaticMesh* Wanted = bPaneLost ? nullptr : Found ? Found->Mesh.Get() : Piece.Whole.Get();
 		Mesh->SetStaticMesh(Wanted);
 		Mesh->SetCollisionEnabled(Piece.bShown && Wanted ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
@@ -1049,9 +1095,11 @@ void UBCVehicleVisualsComponent::ApplyVisibility()
 		}
 	};
 	const bool bParts = FarLevel == 0;
+	const bool bOpen = GetVehicle()->GetSpec().bOpenTop;
 	for (const FPiece& Piece : Pieces)
 	{
-		const bool bInside = Piece.Part == EBCPart::SteeringWheel || Piece.Part == EBCPart::Interior || Piece.Name == TEXT("engine");
+		// In an open car everybody sees the seats from afar.
+		const bool bInside = Piece.Name == TEXT("engine") || (!bOpen && (Piece.Part == EBCPart::SteeringWheel || Piece.Part == EBCPart::Interior));
 		const bool bSeen = bParts && (bNear || !bInside);
 		// A pane that is shot out leaves its splinters, when there are any.
 		const bool bSplinters = Piece.Pane != INDEX_NONE && Piece.Name.StartsWith(TEXT("glass")) && Piece.Broken == TEXT("d2") && (Shown.Missing & BCVehicles::Bit(Piece.Part)) == 0;
@@ -1072,7 +1120,8 @@ void UBCVehicleVisualsComponent::ApplyVisibility()
 	for (const TPair<uint16, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : HoleMeshes)
 	{
 		const EBCPart Part = static_cast<EBCPart>(Pair.Key & 0xFF);
-		const bool bGone = (Part != EBCPart::Body && (Shown.Missing & BCVehicles::Bit(Part)) != 0) || (BCVehicles::IsGlass(Part) && Shown.GlassState(static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)) == GlassGone);
+		// The shared ones leave out what is lost when they are built.
+		const bool bGone = static_cast<uint8>(Part) == FixedParts ? false : (Part != EBCPart::Body && (Shown.Missing & BCVehicles::Bit(Part)) != 0) || (BCVehicles::IsGlass(Part) && Shown.GlassState(static_cast<int32>(Part) - static_cast<int32>(EBCPart::GlassFront)) == GlassGone);
 		Show(Pair.Value.Get(), bParts && bNear && !bGone);
 	}
 	if (PlateText)
@@ -1140,6 +1189,10 @@ void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
 		bBurnt = true;
 		BuildFromArt(*BurntArt);
 		Refresh();
+	}
+	if (bHolesDirty && bNear && FarLevel == 0)
+	{
+		RebuildHoles();
 	}
 	if (Distance > 40000.f)
 	{
@@ -1253,6 +1306,13 @@ void UBCVehicleVisualsComponent::TickWheels(float DeltaSeconds, float Distance)
 			if (Piece.Mesh.IsValid() && Piece.Mesh->GetAttachParent() == Vehicle->GetVisualRoot())
 			{
 				Piece.Mesh->SetRelativeLocation(Piece.Rest.GetLocation() + FVector(0, 0, WreckLift));
+			}
+		}
+		for (const TPair<uint16, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : HoleMeshes)
+		{
+			if (Pair.Value && (Pair.Key & 0xFF) == FixedParts)
+			{
+				Pair.Value->SetRelativeLocation(FVector(0, 0, WreckLift));
 			}
 		}
 	}

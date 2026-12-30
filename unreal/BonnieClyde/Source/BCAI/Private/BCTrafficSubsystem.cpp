@@ -1261,7 +1261,14 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 			{
 				Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Position));
 			}
-			if (Nearest > 9000.0)
+			const IBCVehicleInterface* Marked = Nearest > 9000.0 ? Cast<IBCVehicleInterface>(Vehicle) : nullptr;
+			FBCVehicleReadout State;
+			if (Marked)
+			{
+				Marked->GetReadout(State);
+			}
+			// The picture is always a clean car. One with holes and dents stays real until it is beyond the last picture.
+			if (Nearest > (State.Health > 0.97f ? 9000.0 : 35000.0))
 			{
 				// Back to being a few numbers, on the same spot.
 				float Along = 0.f;

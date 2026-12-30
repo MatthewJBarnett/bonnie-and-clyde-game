@@ -17,7 +17,7 @@ def entry(key):
 def matdef(key):
     d = rk.DEFS[key.partition('__')[0]]
     if d[0] == 'const':
-        kw = d[1]; m = dict(name=d[3], pbrMetallicRoughness=dict(baseColorFactor=[*kw['color'][:3], kw.get('alpha', 1)], metallicFactor=0, roughnessFactor=kw.get('rough', .7)))
+        kw = d[1]; m = dict(name=d[3], extras=dict(flat=1), pbrMetallicRoughness=dict(baseColorFactor=[*kw['color'][:3], kw.get('alpha', 1)], metallicFactor=0, roughnessFactor=kw.get('rough', .7)))
         if 'alpha' in kw: m['alphaMode'] = 'BLEND'; m['doubleSided'] = True
         if 'emit' in kw: m['emissiveFactor'] = [min(1, x) for x in kw['emit'][:3]]
         return m

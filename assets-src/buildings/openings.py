@@ -239,14 +239,19 @@ def room(p, kind, h=F_, d=2.6):
     """Shallow lit room, one bay wide: the view through a window is real."""
     x = 1.20; y0 = .30; wl = dict(flat='wallpaper', office='plaster', store='plaster')[kind]; id = p.r.random(); q = p.r
     def wallp(P, slot, uvw): u, v = uvw; T = M[slot]['tile']; p.add(P, [[0, 1, 2, 3]], [[(0, 0), (u / T, 0), (u / T, v / T), (0, v / T)]], slot, id=id)
-    zc = h - .25; wallp([(-x, d, 0), (x, d, 0), (x, d, zc), (-x, d, zc)], wl, (2.5, zc)); wallp([(-x, y0, 0), (-x, d, 0), (-x, d, zc), (-x, y0, zc)], wl, (d, zc)); wallp([(x, d, 0), (x, y0, 0), (x, y0, zc), (x, d, zc)], wl, (d, zc)); wallp([(-x, y0, 0), (x, y0, 0), (x, d, 0), (-x, d, 0)], 'oakfloor', (2.5, d)); wallp([(-x, d, zc), (x, d, zc), (x, y0, zc), (-x, y0, zc)], 'plaster', (2.5, d))
+    zc = h - .25; n = .94; y1 = .55; k = math.hypot(x - n, y1 - y0)      # the walls draw in behind the wall's thickness: a window round the corner stands in front of them
+    wallp([(-n, d, 0), (n, d, 0), (n, d, zc), (-n, d, zc)], wl, (2 * n, zc))
+    for s_ in (-1, 1):
+        for (xa, ya), (xb, yb), L in (((x, y0), (n, y1), k), ((n, y1), (n, d), d - y1)): P = [(s_ * xa, ya, 0), (s_ * xb, yb, 0), (s_ * xb, yb, zc), (s_ * xa, ya, zc)]; wallp(P if s_ < 0 else [P[1], P[0], P[3], P[2]], wl, (L, zc))
+    O = [(-x, y0), (x, y0), (n, y1), (n, d), (-n, d), (-n, y1)]; p.poly([(a, b, 0) for a, b in O], 'oakfloor', grain=0); p.poly([(a, b, zc) for a, b in O][::-1], 'plaster')
+    x = n
     p.mould(-x, x, [(0, 0), (.02, 0), (.02, .16), (.01, .18), (0, .18)], 'trim', y=d); p.mould(-x, x, [(0, 0), (.02, 0), (.02, .03), (0, .03)], 'darkwood', y=d, z=2.3)
     p.tube([(0, 1.4, zc), (0, 1.4, zc - .55)], .004, 'dark', 6); p.at(0, 1.4, zc - .62).lathe([(.02, .08), (.03, .06), (.13, .0), (.14, -.02)][::-1], 'porcelain'); p.stack.pop(); p.dome(0, 1.4, zc - .66, .035, 'bulb', 14, full=True)
-    if kind == 'flat': p.box(-1.0, -.2, d - .55, d - .05, .0, 1.15, 'darkwood', .01, grain=0); [p.box(-.97, -.23, d - .565, d - .55, z, z + .24, 'darkwood', .008, grain=0) for z in (.12, .40, .68)]; p.box(.35, .95, d - .04, d - .01, 1.35, 1.8, 'darkwood', .008); p.box(.4, .9, d - .045, d - .04, 1.4, 1.75, 'curtain', .002)
-    if kind == 'office': [p.box(-1.1 + i * .48, -.65 + i * .48, d - .65, d - .02, 0, 1.32, 'darkwood', .006, grain=2) for i in range(3)]; [p.box(-1.08 + i * .48, -.67 + i * .48, d - .665, d - .65, .06 + j * .32, .35 + j * .32, 'darkwood', .005, grain=0) for i in range(3) for j in range(4)]; p.box(.45, 1.05, d - .04, d - .01, 1.3, 1.9, 'curtain', .004)
+    if kind == 'flat': p.box(-.9, -.15, d - .55, d - .05, .0, 1.15, 'darkwood', .01, grain=0); [p.box(-.87, -.18, d - .565, d - .55, z, z + .24, 'darkwood', .008, grain=0) for z in (.12, .40, .68)]; p.box(.25, .85, d - .04, d - .01, 1.35, 1.8, 'darkwood', .008); p.box(.3, .8, d - .045, d - .04, 1.4, 1.75, 'curtain', .002)
+    if kind == 'office': [p.box(-.9 + i * .45, -.47 + i * .45, d - .65, d - .02, 0, 1.32, 'darkwood', .006, grain=2) for i in range(3)]; [p.box(-.88 + i * .45, -.49 + i * .45, d - .665, d - .65, .06 + j * .32, .35 + j * .32, 'darkwood', .005, grain=0) for i in range(3) for j in range(4)]; p.box(.5, .9, d - .04, d - .01, 1.3, 1.9, 'curtain', .004)
     if kind == 'store': 
         for i in range(2):
-            for j in range(3): p.box(-1.05 + i * .85 + q.uniform(-.05, .05), -.35 + i * .85, d - .8, d - .1, j * .55, j * .55 + .53, 'rawwood', .008, grain=0)
+            for j in range(3): p.box(-.88 + i * .85 + q.uniform(-.04, .04), -.2 + i * .85, d - .8, d - .1, j * .55, j * .55 + .53, 'rawwood', .008, grain=0)
     p.socket('lamp', 0, 1.4, zc - .66)
 for h, n in ((F_, 'room'), (H_, 'room30'), (G, 'room44')):
     for k in ('flat', 'office', 'store'): piece(f'{n}_{k}', 'room', meta=dict(height=h), kind=k, h=h, notes='Place like a wall bay, only where the player cannot enter')(room)

@@ -40,10 +40,12 @@ if __name__ == '__main__':
             finish(n, fn.paint, 'final' in a, d.get('views'), d.get('size', 4096), d.get('note', ''), d.get('tags', ()), zoom=d.get('zoom', ()), hulls=d.get('hulls', 6))
         except Exception: traceback.print_exc(limit=-6)
         print('JOB', n, round(time.time() - t0), 's', flush=True)
-    for n in [n for n in a if n in ALL] or list(ALL): make(n, a)
-    # while the slot is ours, take waiting lines from a job file ("name final"), for a limited time
-    J = os.path.join(kit.ROOT, '.tmp', 'trucks_jobs.txt')
-    while 'jobs' in a and time.time() - t0 < 2400 and os.path.exists(J):
-        L = [l for l in open(J).read().split('\n') if l.strip()]
-        if not L: break
-        open(J, 'w').write('\n'.join(L[1:])); w = L[0].split(); make(w[0], w[1:])
+    if 'jobs' in a: # one slot in the queue, many short jobs: each line of .tmp/trucks_jobs.txt ("name [final]") gets a fresh process
+        import subprocess
+        J = os.path.join(kit.ROOT, '.tmp', 'trucks_jobs.txt')
+        while time.time() - t0 < 2700:
+            L = [l for l in open(J).read().split('\n') if l.strip()]
+            if not L: break
+            open(J, 'w').write('\n'.join(L[1:])); subprocess.run([sys.executable, os.path.abspath(__file__), *L[0].split()])
+    else:
+        for n in [n for n in a if n in ALL] or list(ALL): make(n, a)

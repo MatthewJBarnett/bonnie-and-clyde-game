@@ -192,7 +192,7 @@ CHIP = dict(wood=(.40, .33, .24), paint=(.17, .115, .08), metal=(.30, .27, .25),
 def matdef(key):
     d = DEFS[key]
     if d.get('solid'):
-        k = d['solid'].k; m = dict(name=d['name'], pbrMetallicRoughness=dict(baseColorFactor=[*k['color'][:3], k['alpha']], metallicFactor=k['metal'], roughnessFactor=k['rough']))
+        k = d['solid'].k; m = dict(name=d['name'], extras=dict(flat=1), pbrMetallicRoughness=dict(baseColorFactor=[*k['color'][:3], k['alpha']], metallicFactor=k['metal'], roughnessFactor=k['rough']))
         if k['alpha'] < 1: m['alphaMode'] = 'BLEND'; m['doubleSided'] = True
         if k['emit']: m['emissiveFactor'] = [min(1, x) for x in k['emit'][:3]]
         return m

@@ -11,14 +11,14 @@ for area in ('props', 'rail'):
     for c in C:
         f = f"{R}/{c['file']}"
         if not os.path.exists(f): continue
-        d = open(f, 'rb').read(); jl = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + jl]); B = bytearray(d[28 + jl:]); ch = 0; prim = [j['nodes'][i]['name'] for i in range(len(j['nodes'])) if 'mesh' in j['nodes'][i] and not j['nodes'][i]['name'].startswith('UCX_')]; ucx = [n for n in j['nodes'] if n['name'].startswith('UCX_')]
+        d = open(f, 'rb').read(); jl = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + jl]); B = bytearray(d[28 + jl:]); ch = 0; surf = json.load(open(f"{R}/{c['surfaces']}")); prim = [j['nodes'][i]['name'] for i in range(len(j['nodes'])) if 'mesh' in j['nodes'][i] and not j['nodes'][i]['name'].startswith('UCX_')]; ucx = [n for n in j['nodes'] if n['name'].startswith('UCX_')]
         if 'body' not in prim and ucx and ucx[0]['name'].startswith('UCX_body'):
             for i, n in enumerate(ucx): nm = f'UCX_{prim[0]}_{i + 1:02d}' if len(prim) == 1 else f'UCX_{prim[i]}_01'; j['meshes'][n['mesh']]['name'] = nm; n['name'] = nm
             ch = 1
         for m in j['meshes']:
             for p in m['primitives']:
                 q = j['materials'][p['material']] if 'material' in p else {}
-                if q.get('alphaMode') or 'emissiveFactor' in q:
+                if (surf.get(q.get('name')) or {}).get('kind') == 'flat':
                     a = j['accessors'][p['attributes']['COLOR_0']]; o = j['bufferViews'][a['bufferView']]['byteOffset']; n = a['count'] * 4
                     if min(B[o:o + n]) < 255: B[o:o + n] = b'\xff' * n; ch = 1
         if ch:

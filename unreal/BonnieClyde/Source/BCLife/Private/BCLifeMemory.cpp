@@ -1104,7 +1104,7 @@ void UBCLifeSubsystem::OnCombat(const FBCEvent& Event)
 	if (Leaf == TEXT("Damage"))
 	{
 		IBCCombatantInterface* Body = Resident->Data->bEssential ? IBCCombatantInterface::Get(Resident->Body.Get()) : nullptr;
-		if (Body && Body->GetCondition() == EBCCondition::Able && Body->GetHealth() < Body->GetMaxHealth() - 70.f)
+		if (Body && (Body->GetCondition() == EBCCondition::Able || Body->GetCondition() == EBCCondition::Surrendered) && Body->GetHealth() < Body->GetMaxHealth() - 70.f)
 		{
 			// Down, bleeding, and alive when the doctor comes. Nobody finishes them while they lie there.
 			Body->KnockOut(120.f, Event.Instigator);

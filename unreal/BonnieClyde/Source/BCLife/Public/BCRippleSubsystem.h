@@ -16,6 +16,15 @@ struct FBCEvent;
 struct FBCRippleAct;
 struct FBCRippleOrder;
 
+/** Bank notes whose numbers somebody has written down. */
+struct FBCNumberedNotes
+{
+	FName Doer;
+	/** In IBCRecordInterface. */
+	int32 Deed = 0;
+	int32 Hour = 0;
+};
+
 /**
  * Ripples on the server (docs/RIPPLES.md): hears what was done, lets the web of FBCRippleWeb do its sums, and carries out what comes of it through the interfaces other modules already have.
  * Works in steps of one second and one game hour; nothing here runs every frame. Clients only have UBCRippleStateComponent.
@@ -35,6 +44,8 @@ public:
 	virtual TStatId GetStatId() const override;
 
 	void Report(const FBCRippleReport& What);
+	float TakeOf(FName Place) const;
+	bool NameVictim(const FVector& At, FString& OutName, FString& OutWork);
 
 	// ---- IBCSaveable
 	virtual FName GetSaveName() const override { return FName(TEXT("ripples")); }
@@ -59,10 +70,9 @@ private:
 
 	// What was done
 	void OnRecord(int32 Id, bool bNew);
-	void OnRobbery(const FBCEvent& Event);
-	void OnDeath(const FBCEvent& Event);
+	void OnBooks(const FBCEvent& Event);
 	void OnResidentDied(const FBCEvent& Event);
-	void OnPerson(const FBCEvent& Event);
+	void OnBought(const FBCEvent& Event);
 	void OnGoods(const FBCEvent& Event);
 	void OnCar(const FBCEvent& Event);
 	void OnMission(const FBCEvent& Event);
@@ -70,10 +80,13 @@ private:
 	/** Fills in place, district and hour, and hands it to the web. */
 	void Act(FBCRippleAct& Deed, FName Place, const FVector& At);
 	bool IsCrew(const AActor* Actor) const;
+	int32 AreaAt(const FVector& At) const;
 
 	// The clock
 	void StepHours(int32 Now);
 	void KeepFloors(int32 Now);
+	/** Somebody near a player says what the district talks about. */
+	void Speak();
 	double MetresTo(int32 Return) const;
 	void CarryOut();
 	/** False: not now, somebody is standing there. Tried again in an hour. */
@@ -92,6 +105,15 @@ private:
 	/** Places that were a black shell an hour ago. */
 	TArray<bool> Burnt;
 	TArray<bool> Shut;
+	TArray<FBCNumberedNotes> Numbered;
+	int32 LastNoteFound = -1000;
+	/** The record asks us who the dead are. Until it does, the web picks the family by itself. */
+	bool bNamesVictims = false;
+	/** Seconds of play until somebody says something, and how many have. */
+	float VoiceIn = 150.f;
+	int32 Spoken = 0;
+	/** Whose turn it is to hear something. */
+	int32 EarTurn = 0;
 	/** Deeds of the record and how many of their dead have been counted. Not saved: old deeds do not grow. */
 	TMap<int32, int32> Counted;
 

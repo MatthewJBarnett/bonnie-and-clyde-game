@@ -14,7 +14,7 @@ roads|The Red River roads|10|drive_diner state_line_store stringtown_dance hot_s
 // Whose Friday lies in the safe, and who is covered by somebody else's money. Deposits are insured from 1 January 1934 on; before that a robbed bank is the savers' loss.
 const PAYROLL='commerce_mine cement_works lumber_mill kilgore_field cotton_gin joplin_quarry shreveport_docks'.split(' '),INSURED='dallas_bank dallas_station dallas_hotel dallas_theatre dallas_mansion joplin_bank joplin_station joplin_jeweler kilgore_bank shreveport_docks hot_springs'.split(' ');
 const mid=a=>a?(a[0]+a[1])/2:0,worth=s=>Math.round(mid(s?.till)+mid(s?.office)+mid(s?.vault));
-const PLACES=AREAS.flatMap(a=>a.places.map(p=>{const s=SHOPS[p];return rec('place',p,{area:a.key,value:worth(s?.robbery),cooldown:s?.robbery?.cooldown||0,bank:s?.use==='bank',insured:INSURED.includes(p),payroll:PAYROLL.includes(p)})}));
+const PLACES=AREAS.flatMap(a=>a.places.map(p=>{const s=SHOPS[p];return rec('place',p,{area:a.key,value:worth(s?.robbery),cooldown:s?.robbery?.cooldown||0,bank:s?.use==='bank',keeper:s?.keeper||'',insured:INSURED.includes(p),payroll:PAYROLL.includes(p)})}));
 const HOUSES=houses(`
 pruett|Pruett|dallas|dallas_station|Walter Pruett|drayman at Union Terminal|dallas_station|dallas_market|dallas_bank
 boatright|Boatright|dallas|dallas_hotel|Homer Boatright|night clerk|dallas_hotel|dallas_cafe||thin

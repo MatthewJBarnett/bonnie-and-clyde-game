@@ -675,6 +675,17 @@ namespace
 			}
 		}
 		Stage.GameOptions = Reader.Child(TEXT("opts"));
+		for (const TCHAR* Field : { TEXT("at"), TEXT("location") })
+		{
+			FString Spot;
+			if (Stage.GameOptions.IsValid() && !Stage.At.IsSet() && Stage.GameOptions->TryGetStringField(Field, Spot))
+			{
+				// "Fishing, at the bayou camp": somewhere there, not on the doorstep.
+				Stage.At.Kind = FBCPlaceDef::EKind::Location;
+				Stage.At.Id = FName(*Spot);
+				Stage.Radius = 25.f;
+			}
+		}
 		if (const TSharedPtr<FJsonObject> Condition = Reader.Child(TEXT("if")))
 		{
 			FReader Inner(Condition, Reader.Where + TEXT(".if"), Problems);

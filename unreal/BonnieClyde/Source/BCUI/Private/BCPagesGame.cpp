@@ -369,7 +369,7 @@ namespace
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("track"), Open->bTracked ? TEXT("Stop following this") : TEXT("Follow this"), [this, Id]() { Track(Id); })
+						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : Open->bTracked ? TEXT("Stop following this") : TEXT("Follow this"), [this, Id]() { Track(Id); })
 					];
 				}
 			}
@@ -1210,6 +1210,10 @@ namespace
 			else if (Mission.bFailed)
 			{
 				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for the others") : TEXT("Try again"), Act(TEXT("mission.retry"), TEXT("ui_click")), bOpen);
+				if (Mission.bCanPass)
+				{
+					Answer(TEXT("pass"), TEXT("Go past this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
+				}
 				Answer(TEXT("no"), TEXT("Give it up"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
 			}
 			else

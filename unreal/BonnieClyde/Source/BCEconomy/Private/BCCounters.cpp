@@ -221,8 +221,8 @@ int64 UBCEconomySubsystem::GetCashLeft(FName Place, const FBCTrade& Trade, int32
 void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade, const UBCWalletComponent& Wallet, const APawn* By, TArray<FBCCounterRow>& Out) const
 {
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
-	// Hot people sell cheap.
-	const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * (Law ? Law->GetHeat(Wallet.GetPlayer()) : 0.f), 0.6f, 1.f);
+	// Hot people sell cheap, where the buyer has heard of it.
+	const float Rate = Style(By, TEXT("fencePrice")) * FMath::Clamp(1.f - 0.07f * (Law && IsKnownHere(By) ? Law->GetHeat(Wallet.GetPlayer()) : 0.f), 0.6f, 1.f);
 	const auto Offer = [&](FName Item, int32 Have, const TCHAR* Verb, const FString& Text)
 	{
 		const int32 Line = FindBuyer(Trade, Item);
@@ -678,7 +678,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		{
 			Row.Refusal = TEXT("Get away first");
 		}
-		else if (Law && Law->GetHeat(Player) >= 3.f)
+		else if (Law && Law->GetHeat(Player) >= 3.f && IsKnownHere(By))
 		{
 			Row.Refusal = TEXT("They are right behind you");
 		}
@@ -866,10 +866,9 @@ bool UBCEconomySubsystem::RunHideoutRow(UBCWalletComponent& Wallet, const FBCPla
 	if (Verb == TEXT("wear"))
 	{
 		IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(By);
-		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (!Person || !Wallet.GetOutfits().Contains(What) || (Law && Law->GetHeat(Player) >= 2.f && !IsHideout(Place.Id)))
+		// Nobody asks why. Whoever watches the change can still tell it.
+		if (!Person || !Wallet.GetOutfits().Contains(What))
 		{
-			OutText = TEXT("Not with the law at the door");
 			return false;
 		}
 		Person->SetOutfit(What == TEXT("default") ? NAME_None : What);

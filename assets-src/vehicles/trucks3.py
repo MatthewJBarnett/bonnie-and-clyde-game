@@ -59,7 +59,7 @@ def hearse():
         for z in (Z[0] + .02, Z[1] - .02): lathe([(.028, 0), (.026, .008), (.016, .012), (.012, .018), (0, .021)], (b.x(y, z), y, z), 'x', 16, 'nickel').mir()
     for z in (1.235, 1.175) : rod(b.line(-.60, .28 if z < 1.2 else .30, z, .001, 8), .007, 'paint', 7).mir()
     for z in (.735, .70): rod(b.line(.30, 2.54, z, .002, 18), .007, 'paint', 7).mir()
-    rod(b.line(-.60, 2.54, 1.755, .006, 20), .009, 'enamel', 8).mir()
+    rod([(b.x(y, b.zt(y) - .115) + .006, y, b.zt(y) - .115) for y in [lerp(-.60, 2.54, i / 40) for i in range(41)]], .009, 'enamel', 8).mir()
     rear_doors(b, sh, .60, .58, 1.70, win=(.10, .52, 1.22, 1.60), r=.05); ys = [lerp(-.50, 2.46, i / 10) for i in range(11)]; grid([[(k * .54, y, b.roof(k * .54, y) + .004) for k in [i / 8 - 1 for i in range(17)]] for y in ys], 'topcloth', ref=(0, 0, 1)); q = [(-.54, ys[0]), (.54, ys[0]), (.54, ys[-1]), (-.54, ys[-1])]; rod([(x, y, b.roof(x, y) + .005) for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]) for x, y in [(lerp(x0, x1, i / 12), lerp(y0, y1, i / 12)) for i in range(12)]], .007, 'nickel', 6, closed=True)
     for s in (1, -1): coachlamp(s * (b.x(.36, 1.42) + .085), .345, 1.42, s)
     cabin(b, .66, .10, .92, .54, -.56, 1.20, sx=.32, wheel_r=.22, gap=.40, seat='leather'); box(0, .36, 1.18, 1.36, .03, 1.15, 'cloth', .01)
@@ -81,9 +81,9 @@ def ambulance():
     make_door(b, sh, -.57, .26, .54, 1.78, win=wd, r=.06, hz=1.12); rear_doors(b, sh, .62, .58, 1.80, win=(.10, .53, 1.30, 1.68), r=.05)
     for c in cells: o = rr(*c, *Z, .05, 10); rod([(b.x(y, z) - .003, y, z) for y, z in o], .008, 'nickel', 7, closed=True).mir()
     for z, st in ((1.235, 'paint'), (1.20, 'red_line')): rod(b.line(.30, 2.44, z, .002, 16), .007 if st == 'paint' else .004, st, 7).mir()
-    rod(b.line(-.60, 2.46, 1.85, .006, 20), .009, 'paint', 8).mir()
-    picture('decal:amb', 900, 150, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 450, 76, 118, (120, 22, 16, 255), 'slab', K=K, sp=14, outline=(GOLD, 2), shadow=((60, 40, 26, 255), 4))); picture('decal:amb2', 640, 80, lambda d, F, w, h, K: text(d, F, 'CITY  HOSPITAL', 320, 40, 52, (46, 34, 26, 255), 'narrow', K=K, sp=8)); picture('decal:amb3', 520, 110, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 260, 56, 80, (120, 22, 16, 255), 'slab', K=K, sp=6, sq=.9))
-    for s in (1, -1): b.panel(.62, 2.12, .93, 1.18, 'decal:amb', side=s, nu=16); b.panel(.92, 1.82, .80, .913, 'decal:amb2', side=s, nu=12)
+    rod([(b.x(y, b.zt(y) - .115) + .006, y, b.zt(y) - .115) for y in [lerp(-.60, 2.46, i / 40) for i in range(41)]], .009, 'paint', 8).mir()
+    picture('decal:amb', 900, 150, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 450, 76, 118, (120, 22, 16, 255), 'slab', K=K, sp=14, outline=(GOLD, 2), shadow=((60, 40, 26, 255), 4)), wear=.12); picture('decal:amb2', 640, 80, lambda d, F, w, h, K: text(d, F, 'CITY  HOSPITAL', 320, 40, 52, (46, 34, 26, 255), 'narrow', K=K, sp=8)); picture('decal:amb3', 520, 110, lambda d, F, w, h, K: text(d, F, 'AMBULANCE', 260, 56, 80, (120, 22, 16, 255), 'slab', K=K, sp=6, sq=.9))
+    for s in (1, -1): b.panel(.62, 2.12, .93, 1.18, 'decal:amb', side=s, nu=16); b.panel(.34, 1.0, .765, .847, 'decal:amb2', side=s, nu=12)
     yf = b.sy(b.y0, 1.80); lathe([(.085, .02), (.088, 0), (.10, -.005), (.10, .02), (.095, .10), (.05, .15), (0, .16)], (0, yf - .10, 1.95), 'y', 24, 'nickel'); lathe([(.088, .0), (.05, -.022), (0, -.03)], (0, yf - .10, 1.95), 'y', 22, 'siren_light'); rod([(0, yf - .02, 1.85), (0, yf + .04, 1.82)], .014, 'nickel', 8)
     lathe([(.012, .13), (.03, .125), (.055, .10), (.066, .05), (.085, .008), (.09, 0), (.082, 0), (.06, .05), (.045, .09), (0, .10)], (.40, -2.36, 1.20), 'z', 22, 'brass') if 0 else None
     s0 = (.46, -2.36, .74); lathe([(.0, -.10), (.05, -.095), (.068, -.07), (.070, .04), (.055, .09), (.03, .13), (0, .14)], s0, 'y', 22, 'nickel'); [box(s0[0] + math.cos(a) * .045, s0[1] - .098, s0[2] + math.sin(a) * .045, .010, .006, .035, 'dark', 0, rot=(0, -a + HP, 0)) for a in [2 * pi * i / 10 for i in range(10)]]

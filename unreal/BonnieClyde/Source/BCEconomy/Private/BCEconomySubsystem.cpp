@@ -911,6 +911,13 @@ void UBCEconomySubsystem::TellEverybody(const FString& Text, bool bUrgent) const
 	}
 }
 
+bool UBCEconomySubsystem::IsKnownHere(const AActor* Person) const
+{
+	const IBCWordInterface* Word = IBCWordInterface::Get(this);
+	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	return !Word || !Character || Word->TownKnows(Word->TownAt(Person->GetActorLocation()), Character->GetCastId());
+}
+
 void UBCEconomySubsystem::PlanRaid()
 {
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
@@ -1716,7 +1723,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			{
 				Split.Refusal = FText::FromString(TEXT("Get away first"));
 			}
-			else if (Law && Law->GetHeat(PlayerOf(By)) >= 1.f)
+			else if (Law && Law->GetHeat(PlayerOf(By)) >= 1.f && IsKnownHere(By))
 			{
 				Split.Refusal = FText::FromString(TEXT("Not with the law on your heels"));
 			}
@@ -1837,7 +1844,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 	if (Action == TEXT("eco_sleep") || Action == TEXT("eco_week") || Action == TEXT("eco_news"))
 	{
 		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (Law && Law->IsWanted(By) && Law->GetHeat(PlayerOf(By)) >= 2.f)
+		if (Law && Law->IsWanted(By) && Law->GetHeat(PlayerOf(By)) >= 2.f && IsKnownHere(By))
 		{
 			OutMessage = FText::FromString(TEXT("Nobody sleeps with the law this close"));
 			return false;

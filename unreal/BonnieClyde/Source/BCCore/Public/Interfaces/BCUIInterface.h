@@ -254,6 +254,8 @@ struct BCCORE_API FBCUIMission
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Text;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bFinished = false;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bFailed = false;
+	/** Failed often enough: "mission.pass" goes on behind this task. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanPass = false;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<FBCUIMedal> Medals;
 	/** "Cash" and "$120", "Time" and "8:12". */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<FString> LineNames;

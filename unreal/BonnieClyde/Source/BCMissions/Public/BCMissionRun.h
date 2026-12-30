@@ -325,6 +325,23 @@ private:
 	void BringCompany(const FBCStageDef& Stage);
 	/** More people than seats: another car stands behind the first. */
 	void ParkSpareCars(const AActor* Car);
+	/** The next task is a drive and nothing to drive is near: the car they had last stands there, or a Ford. */
+	void EnsureCar(const FBCStageDef& Stage);
+	/** A time limit is never shorter than the way there. */
+	void AllowTime(const FBCStageDef& Stage);
+	/** Who is not taken along by a teleport, because the next task is to fetch them. */
+	FName GetLeftBehind() const;
+	/** After three failures: done as if it had worked, and everybody stands where it leads. True while it is at it. */
+	bool PassLostStage(double Now);
+	/** The longest distance for a look at something, in metres. */
+	float LookReach = 0.f;
+	/** failIf distance counts only from the moment they have been together. */
+	bool bWasNear = false;
+	double FirstGap = -1.0;
+	TWeakObjectPtr<AActor> LastCar;
+	int32 LostStage = INDEX_NONE;
+	int32 LostTimes = 0;
+	int32 PassUntil = INDEX_NONE;
 	bool bSpareCars = false;
 	/** With the right height. */
 	FVector GroundOf(const FBCPlaceDef& Place) const;

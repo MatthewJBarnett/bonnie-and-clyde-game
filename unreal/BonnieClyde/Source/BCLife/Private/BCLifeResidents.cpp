@@ -693,6 +693,11 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 	{
 		return;
 	}
+	if (IBCCombatantInterface* Wounded = Resident.Data->bEssential && Resident.Fate == EBCFate::Hurt ? IBCCombatantInterface::Get(Body) : nullptr)
+	{
+		// On their feet again: from here on they can be hurt like before, and fall again like before.
+		Wounded->SetDamageTakenScale(TEXT("life_wounded"), 1.f);
+	}
 	const double Time = Seconds();
 	const EBCAIBehavior Behavior = Person->GetBehavior();
 	const IBCAITarget* Seen = Cast<IBCAITarget>(Body);

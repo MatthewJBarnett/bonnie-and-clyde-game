@@ -156,6 +156,8 @@ private:
 	void CollectRent();
 	/** Once a day: does the law look into one of the hideouts? */
 	void PlanRaid();
+	/** Whether the town around this person has heard that they are wanted. */
+	bool IsKnownHere(const AActor* Person) const;
 	void TickRaid();
 	/** Nobody is at home. They take what they find. */
 	void SearchHideout(FName Place);

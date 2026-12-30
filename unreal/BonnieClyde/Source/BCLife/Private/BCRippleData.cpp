@@ -87,9 +87,9 @@ FBCRippleWhen FBCRippleData::ReadWhen(const FString& Text) const
 		Out.Index = Book.Traces.IndexOfByPredicate([Of](const FBCRippleTrace& Item) { return Item.Id == Of; });
 		Out.Step = FCString::Atoi(*Parts[2]) - 1;
 	}
-	else if (Parts[0] == TEXT("owner") || Parts[0] == TEXT("fear") || Parts[0] == TEXT("need"))
+	else if (Parts[0] == TEXT("owner") || Parts[0] == TEXT("fear") || Parts[0] == TEXT("need") || Parts[0] == TEXT("blood") || Parts[0] == TEXT("care"))
 	{
-		Out.Type = Parts[0] == TEXT("owner") ? FBCRippleWhen::EType::Owner : Parts[0] == TEXT("fear") ? FBCRippleWhen::EType::Fear : FBCRippleWhen::EType::Need;
+		Out.Type = Parts[0] == TEXT("owner") ? FBCRippleWhen::EType::Owner : Parts[0] == TEXT("fear") ? FBCRippleWhen::EType::Fear : Parts[0] == TEXT("need") ? FBCRippleWhen::EType::Need : Parts[0] == TEXT("blood") ? FBCRippleWhen::EType::Blood : FBCRippleWhen::EType::Care;
 		Out.Index = Area;
 		if (Area == INDEX_NONE && Parts[1] != TEXT("any"))
 		{
@@ -162,6 +162,7 @@ void FBCRippleData::Load(UBCDataSubsystem& Files)
 		Place.bBank = FlagIn(*Json, TEXT("bank"));
 		Place.bInsured = FlagIn(*Json, TEXT("insured"));
 		Place.bPayroll = FlagIn(*Json, TEXT("payroll"));
+		Place.Keeper = WordIn(*Json, TEXT("keeper"));
 	}
 	const TArray<TSharedPtr<FJsonObject>>& AreaRecords = Records(TEXT("area"));
 	for (int32 Index = 0; Index < AreaRecords.Num(); ++Index)
@@ -199,6 +200,8 @@ void FBCRippleData::Load(UBCDataSubsystem& Files)
 		House.Id = WordIn(*Json, TEXT("key"));
 		House.Area = Book.Areas.IndexOfByPredicate([In](const FBCRippleArea& Item) { return Item.Id == In; });
 		House.Home = WordIn(*Json, TEXT("home"));
+		House.Earner = TextIn(*Json, TEXT("earner"));
+		House.Job = TextIn(*Json, TEXT("job"));
 		House.Work = Book.FindPlace(WordIn(*Json, TEXT("work")));
 		House.Credit = Book.FindPlace(WordIn(*Json, TEXT("credit")));
 		House.Bank = Book.FindPlace(WordIn(*Json, TEXT("bank")));
@@ -271,6 +274,10 @@ void FBCRippleData::Load(UBCDataSubsystem& Files)
 		Person.Kin = TextIn(*Json, TEXT("kin"));
 		Person.Line = TextIn(*Json, TEXT("line"));
 		Successors.Add(Person.Resident, Person);
+	}
+	for (const TSharedPtr<FJsonObject>& Json : Records(TEXT("voice")))
+	{
+		ListIn(*Json, TEXT("lines"), Voices.FindOrAdd(WordIn(*Json, TEXT("key"))));
 	}
 	for (const TSharedPtr<FJsonObject>& Json : Records(TEXT("newcomer")))
 	{

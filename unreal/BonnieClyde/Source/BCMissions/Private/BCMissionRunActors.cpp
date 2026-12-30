@@ -464,6 +464,144 @@ void ABCMissionRun::BringCompany(const FBCStageDef& Stage)
 	}
 }
 
+void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
+{
+	const bool bFar = Stage.At.IsSet() && !Stage.bOnFoot && BCMissionWorld::DistanceToPlayers(GetWorld(), Goal) > 45000.0
+		&& (Stage.Type == EBCStageType::Goto || Stage.Type == EBCStageType::Escort || Stage.Type == EBCStageType::Rescue || Stage.Type == EBCStageType::Buy || Stage.Type == EBCStageType::Deliver);
+	const bool bDrive = Stage.bInVehicle && Stage.Type != EBCStageType::Interact && Stage.Type != EBCStageType::Chase && Stage.Type != EBCStageType::Follow;
+	const bool bPursuit = Stage.Type == EBCStageType::Chase || Stage.Type == EBCStageType::Follow ? Stage.bInVehicle : false;
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	if (bTesting || !Vehicles || (!bFar && !bDrive && !bPursuit))
+	{
+		return;
+	}
+	TArray<APawn*> People;
+	GetPeople(People, true);
+	if (People.IsEmpty() || People.ContainsByPredicate([](const APawn* Person) { return BCMissionWorld::VehicleOf(Person) != nullptr; }))
+	{
+		return;
+	}
+	const FVector Here = People[0]->GetActorLocation();
+	constexpr double Near = 15000.0;
+	for (const FBCMissionSlot& Slot : Slots)
+	{
+		const bool bFree = Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && Slot.Def->Driver.IsNone() && (Slot.State == FBCMissionSlot::EState::Live || Slot.State == FBCMissionSlot::EState::Waiting);
+		if (bFree && FVector::Dist2D(Slot.Actor.IsValid() ? Slot.Actor->GetActorLocation() : Slot.Place, Here) < Near)
+		{
+			return;
+		}
+	}
+	TArray<APawn*> Cars;
+	Vehicles->GetVehicles(Cars);
+	for (const APawn* Car : Cars)
+	{
+		// Their own, left at the kerb.
+		const IBCVehicleInterface* Known = Cast<IBCVehicleInterface>(Car);
+		if (Known && !Known->GetLastDriver().IsNone() && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)
+		{
+			return;
+		}
+	}
+	FVector Where = Here;
+	float Yaw = 0.f;
+	BCMissionWorld::Ground(GetWorld(), Where, EBCPlaceSlot::Road, Yaw, true);
+	if (FVector::Dist2D(Where, Here) < 400.0)
+	{
+		Where += FRotator(0.0, Yaw, 0.0).Vector() * 700.0;
+	}
+	const FTransform At(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 25.0));
+	AActor* Old = LastCar.Get();
+	const IBCVehicleInterface* OldCar = Cast<IBCVehicleInterface>(Old);
+	bool bTaken = !OldCar || BCMissionWorld::IsWrecked(Old) || BCMissionWorld::IsSeen(GetWorld(), Old->GetActorLocation());
+	for (int32 Seat = 0; !bTaken && Seat < OldCar->GetNumSeats(); ++Seat)
+	{
+		bTaken = OldCar->GetOccupant(Seat) != nullptr;
+	}
+	if (!bTaken)
+	{
+		Old->SetActorTransform(At, false, nullptr, ETeleportType::ResetPhysics);
+		return;
+	}
+	FBCVehicleSpawn Spawn;
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	Spawn.Model = State && State->Day > 60 ? TEXT("ford_v8_sedan") : TEXT("ford_model_a");
+	Spawn.Transform = At;
+	Spawn.bPersistent = false;
+	Vehicles->SpawnVehicle(Spawn);
+}
+
+void ABCMissionRun::AllowTime(const FBCStageDef& Stage)
+{
+	if (TimerEnd <= 0.f || Stage.TimeLimit <= 0.f || Stage.Type == EBCStageType::Choice || Stage.Type == EBCStageType::Defend || Stage.Type == EBCStageType::Survive)
+	{
+		return;
+	}
+	TArray<FVector> Stops;
+	if (Stage.Type == EBCStageType::Race)
+	{
+		Stops = Gates;
+	}
+	else if (Stage.Type == EBCStageType::Collect)
+	{
+		for (const FName Key : Stage.Keys)
+		{
+			TArray<FBCMissionSlot*> Found;
+			FindSlots(Key, Found);
+			for (const FBCMissionSlot* Slot : Found)
+			{
+				Stops.Add(Slot->Place);
+			}
+		}
+	}
+	else
+	{
+		if (const FBCMissionSlot* Slot = FindSlot(!Stage.Key.IsNone() ? Stage.Key : Stage.Vehicle))
+		{
+			Stops.Add(Slot->Actor.IsValid() ? Slot->Actor->GetActorLocation() : Slot->Place);
+		}
+		if (Stage.At.IsSet())
+		{
+			Stops.Add(Goal);
+		}
+	}
+	const APawn* First = Stops.IsEmpty() ? nullptr : NearestPerson(Stops[0], nullptr, false);
+	if (!First)
+	{
+		return;
+	}
+	FVector From = First->GetActorLocation();
+	double Need = 8.0;
+	while (!Stops.IsEmpty())
+	{
+		int32 Next = 0;
+		for (int32 Index = 1; Stage.Type == EBCStageType::Collect && Index < Stops.Num(); ++Index)
+		{
+			Next = FVector::DistSquared2D(From, Stops[Index]) < FVector::DistSquared2D(From, Stops[Next]) ? Index : Next;
+		}
+		const double Gap = FVector::Dist2D(From, Stops[Next]);
+		double Way = Gap * 1.25;
+		TArray<FVector> Route;
+		if (!Stage.bOnFoot && Gap > 9000.0 && BCMissionWorld::FindRoute(GetWorld(), From, Stops[Next], Route))
+		{
+			Way = FMath::Max(Gap, FVector::Dist2D(From, Route[0]) + FVector::Dist2D(Route.Last(), Stops[Next]));
+			double Length = 0.0;
+			for (int32 Index = 1; Index < Route.Num(); ++Index)
+			{
+				Length += FVector::Dist2D(Route[Index - 1], Route[Index]);
+			}
+			Way = FMath::Max(Way, Length);
+		}
+		Need += Way / (Stage.bOnFoot || Gap < 9000.0 ? 420.0 : 1700.0);
+		From = Stops[Next];
+		Stops.RemoveAt(Next);
+	}
+	if (Need > Stage.TimeLimit)
+	{
+		UE_LOG(LogBC, Display, TEXT("%s: %.0f s instead of %.0f, that is how far it is"), *MissionId.ToString(), Need, Stage.TimeLimit);
+		SetTimer(static_cast<float>(Need));
+	}
+}
+
 void ABCMissionRun::ParkSpareCars(const AActor* Car)
 {
 	const IBCVehicleInterface* First = Cast<IBCVehicleInterface>(Car);

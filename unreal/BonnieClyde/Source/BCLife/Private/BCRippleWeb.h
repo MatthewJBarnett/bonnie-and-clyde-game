@@ -61,6 +61,8 @@ struct FBCRipplePlace
 	bool bBank = false;
 	bool bInsured = false;
 	bool bPayroll = false;
+	/** The resident who stands there, or none. */
+	FName Keeper;
 };
 
 struct FBCRippleHouse
@@ -70,6 +72,7 @@ struct FBCRippleHouse
 	FName Home;
 	/** The one who works. */
 	FString Earner;
+	FString Job;
 	int32 Work = INDEX_NONE;
 	int32 Credit = INDEX_NONE;
 	int32 Bank = INDEX_NONE;

@@ -22,16 +22,19 @@ let beaten=0,ahead=0,slept=0;for(const [a,b] of pairs){if(ways(a,b,34,yes)[0][1]
 need(beaten/pairs.length>.85,`by day the wire should beat a car: only ${beaten} of ${pairs.length}`);need(ahead===pairs.length||ahead/pairs.length>=.95,`with the line cut a fast car should win: only ${ahead} of ${pairs.length}`);need(slept>0&&slept<pairs.length,'at night some small exchanges should be asleep, not all: '+slept);
 say(`\nby day the wire beats the car on ${beaten} of ${pairs.length} roads, at night the car wins on ${slept}, with the line cut on ${ahead}`);
 // ---- a crew on the run: rob, drive to the next town, stay until the next morning. known: somebody there has a paper that fits them
-function run(R,careful){const [a,b]=pairs[Math.floor(R()*pairs.length)],t=24+(careful?18+R()*7:8+R()*12),cut=careful&&R()<.9,masked=careful,swap=careful&&R()<.85;
+const CREWS={careless:{mask:0,cut:0,swap:0,told:.97},careful:{mask:1,cut:.9,swap:.85,told:.6},average:{mask:.5,cut:.25,swap:.35,told:.8}};
+function run(R,crew){const C=CREWS[crew],careful=crew==='careful',average=crew==='average',[a,b]=pairs[Math.floor(R()*pairs.length)],t=24+(careful?18+R()*7:8+R()*12),cut=C.cut>0&&R()<C.cut,masked=C.mask>=1||C.mask>0&&R()<C.mask,swap=C.swap>0&&R()<C.swap;
  // somebody tells: careless crews nearly always, by telephone; careful ones let nobody reach a telephone that works
- const told=R()<(careful?.6:.97);if(!told)return{known:false,met:false};const at=t+(cut?1+R()*.6:.1+R()*.2),mend=cut?t+36:0,up=(when)=>x=>x!==a.town||when>=mend;
+ const told=R()<C.told;if(!told)return{known:false,met:false};const at=t+(cut?1+R()*.6:.1+R()*.2),mend=cut?t+36:0,up=(when)=>x=>x!==a.town||when>=mend;
  let best=ways(a,b,at,up(at))[0][1];if(cut)best=Math.min(best,ways(a,b,mend,yes)[0][1]);
- const arrive=t+drive(a,b,careful?25:20)+(careful?.1:.6),leave=arrive+(careful?3+R()*3:14);const heard=best<leave,wrong=R()<W.error.phone;
+ const arrive=t+drive(a,b,careful?25:20)+(careful?.1:.6),leave=arrive+(careful?3+R()*3:average?2+R()*10:14);const heard=best<leave,wrong=R()<W.error.phone;
  // what the paper says that still fits: a face only without a mask, a car only if they still have it
  const fit=Math.max(masked?0:.7,swap?.12:wrong?.45:.9);const eyes=Math.max(0,Math.min(leave,24*9)-Math.max(arrive,best));
- return{known:heard&&fit>.4,met:best<arrive&&fit>.4,seen:heard&&R()<1-Math.exp(-fit*fit*eyes*.35)}}
-{const R=rng(1933),n=4000,T=c=>{const r=Array.from({length:n},()=>run(R,c));return{met:r.filter(x=>x.met).length/n,known:r.filter(x=>x.known).length/n,seen:r.filter(x=>x.seen).length/n}},no=T(false),ye=T(true),p=v=>(100*v).toFixed(0)+'%';
- say(`\nafter a job, in the next town:       word was there first   word came while they were there   recognised\ncareless (no mask, same car, stays)   ${p(no.met).padStart(10)}   ${p(no.known).padStart(22)}   ${p(no.seen).padStart(22)}\ncareful (mask, wire, other car)       ${p(ye.met).padStart(10)}   ${p(ye.known).padStart(22)}   ${p(ye.seen).padStart(22)}`);
+ // can they tell why? The journal names what the paper had that was true of them: the face, or the car. A wrong or thin paper that fitted by chance explains nothing.
+ const why=!masked?'face':!swap&&!wrong?'car':'chance';
+ return{why,known:heard&&fit>.4,met:best<arrive&&fit>.4,seen:heard&&R()<1-Math.exp(-fit*fit*eyes*.35)}}
+{const R=rng(1933),n=4000,T=c=>{const r=Array.from({length:n},()=>run(R,c));return{why:w=>r.filter(x=>x.seen&&w.includes(x.why)).length/Math.max(1,r.filter(x=>x.seen).length),met:r.filter(x=>x.met).length/n,known:r.filter(x=>x.known).length/n,seen:r.filter(x=>x.seen).length/n}},no=T('careless'),ye=T('careful'),av=T('average'),p=v=>(100*v).toFixed(0)+'%';
+ say(`\nafter a job, in the next town:       word was there first   word came while they were there   recognised\ncareless (no mask, same car, stays)   ${p(no.met).padStart(10)}   ${p(no.known).padStart(22)}   ${p(no.seen).padStart(22)}\ncareful (mask, wire, other car)       ${p(ye.met).padStart(10)}   ${p(ye.known).padStart(22)}   ${p(ye.seen).padStart(22)}\naverage (half of all that)             ${p(av.met).padStart(10)}   ${p(av.known).padStart(22)}   ${p(av.seen).padStart(22)}\nwhy the average crew was recognised: their face ${p(av.why(['face']))}, their car ${p(av.why(['car']))}, nothing they could name ${p(av.why(['chance']))}`);need(av.seen>.25&&av.seen<.65,'an average crew should be recognised sometimes: '+p(av.seen));need(av.why(['face','car'])>.9,'an average crew should nearly always know why: '+p(av.why(['face','car'])));
  need(ye.seen<.1,'a careful crew should stay ahead: recognised '+p(ye.seen));need(ye.seen>.002,'nobody is ever quite safe');need(no.seen>.7,'a careless crew should be caught up with: recognised '+p(no.seen))}
 // ---- the legend: one person's file
 const L=RULES,PARTS=['mornings','afternoons','evenings','nights'],TOWN=TOWNS.map(t=>t.id),CARS=['ford_v8_b400','ford_v8_sedan','chevrolet_confederate','plymouth','buick_roadster','ford_model_a'];

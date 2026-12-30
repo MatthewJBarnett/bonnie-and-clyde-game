@@ -19,22 +19,22 @@
   "line": "Anton Hruska carried a mattress eleven miles. He had been paid every Friday but one."
  },
  {
-  "id": "return:garrity_table",
+  "id": "return:corrigan_table",
   "record": "return",
-  "key": "garrity_table",
-  "scene": "enc_rip_garrity_table",
-  "flag": "rip_garrity_table",
+  "key": "corrigan_table",
+  "scene": "enc_rip_corrigan_table",
+  "flag": "rip_corrigan_table",
   "kind": "wages",
   "tone": "grim",
   "link": 2,
-  "when": "house:garrity:short|owing",
+  "when": "house:corrigan:short|owing",
   "after": 90,
   "near": [
    "joplin_station",
    "joplin_saloon",
    "commerce_garage"
   ],
-  "line": "The Garritys kept the chairs. The table came later, or did not."
+  "line": "The Corrigans kept the chairs. The table came later, or did not."
  },
  {
   "id": "return:tackett_boots",
@@ -511,15 +511,15 @@
   "line": "Clara Beasley's sister saw her face, and said she had got old."
  },
  {
-  "id": "return:weems_wheel",
+  "id": "return:ebersole_wheel",
   "record": "return",
-  "key": "weems_wheel",
-  "scene": "enc_rip_weems_wheel",
-  "flag": "rip_weems_wheel",
+  "key": "ebersole_wheel",
+  "scene": "enc_rip_ebersole_wheel",
+  "flag": "rip_ebersole_wheel",
   "kind": "gift",
   "tone": "warm",
   "link": 2,
-  "when": "house:weems:lifted",
+  "when": "house:ebersole:lifted",
   "after": 60,
   "near": [
    "kansas_racetrack",
@@ -849,6 +849,216 @@
    "platte_doctor"
   ],
   "line": "The committee never met anybody. It still meets, for cakes."
+ },
+ {
+  "id": "return:undertaker",
+  "record": "return",
+  "key": "undertaker",
+  "scene": "enc_rip_undertaker",
+  "flag": "rip_undertaker",
+  "kind": "blood",
+  "tone": "grim",
+  "link": 3,
+  "when": "blood:any",
+  "after": 20,
+  "near": [
+   "dallas_market",
+   "joplin_station",
+   "gibsland_store",
+   "boise_store",
+   "kilgore_saloon",
+   "grapevine_store",
+   "drive_diner"
+  ],
+  "line": "Mr. Pettibone ran out of pine, and then of handles."
+ },
+ {
+  "id": "return:walk_home",
+  "record": "return",
+  "key": "walk_home",
+  "scene": "enc_rip_walk_home",
+  "flag": "rip_walk_home",
+  "kind": "blood",
+  "tone": "mixed",
+  "link": 3,
+  "when": "blood:any",
+  "after": 20,
+  "near": [
+   "cement_works",
+   "dallas_station",
+   "commerce_mine",
+   "kilgore_field",
+   "lumber_mill",
+   "kansas_grain",
+   "drive_diner"
+  ],
+  "line": "Men walked home on a rope that season, and drew lots for the end of it."
+ },
+ {
+  "id": "return:name_list",
+  "record": "return",
+  "key": "name_list",
+  "scene": "enc_rip_name_list",
+  "flag": "rip_name_list",
+  "kind": "blood",
+  "tone": "grim",
+  "link": 3,
+  "when": "blood:any",
+  "after": 40,
+  "near": [
+   "west_dallas_church",
+   "gibsland_church",
+   "boise_church",
+   "revival_tent",
+   "joplin_station"
+  ],
+  "line": "The Rev. Tobias Lunt lost his voice at the letter P."
+ },
+ {
+  "id": "return:knock_twice",
+  "record": "return",
+  "key": "knock_twice",
+  "scene": "enc_rip_knock_twice",
+  "flag": "rip_knock_twice",
+  "kind": "blood",
+  "tone": "mixed",
+  "link": 2,
+  "when": "blood:any",
+  "after": 20,
+  "near": [
+   "dallas_barber",
+   "joplin_saloon",
+   "platte_doctor",
+   "boise_hotel",
+   "gibsland_cafe",
+   "huntsville_diner"
+  ],
+  "line": "Arthur was let in when he remembered the canary."
+ },
+ {
+  "id": "return:last_train",
+  "record": "return",
+  "key": "last_train",
+  "scene": "enc_rip_last_train",
+  "flag": "rip_last_train",
+  "kind": "blood",
+  "tone": "grim",
+  "link": 2,
+  "when": "blood:any",
+  "after": 60,
+  "near": [
+   "dallas_station",
+   "joplin_station",
+   "boise_hotel",
+   "state_line_store",
+   "kilgore_field"
+  ],
+  "line": "Mrs. Teasley had run out of people to say good night to."
+ },
+ {
+  "id": "return:postcards",
+  "record": "return",
+  "key": "postcards",
+  "scene": "enc_rip_postcards",
+  "flag": "rip_postcards",
+  "kind": "blood",
+  "tone": "mixed",
+  "link": 2,
+  "when": "blood:any",
+  "after": 40,
+  "near": [
+   "dallas_hotel",
+   "joplin",
+   "kilgore_saloon",
+   "gibsland",
+   "drive_diner",
+   "grapevine_store"
+  ],
+  "line": "Sixty postcards of the wrong wall were sold, at a nickel."
+ },
+ {
+  "id": "return:dear_sirs",
+  "record": "return",
+  "key": "dear_sirs",
+  "scene": "enc_rip_dear_sirs",
+  "flag": "rip_dear_sirs",
+  "kind": "care",
+  "tone": "warm",
+  "link": 3,
+  "when": "care:any",
+  "after": 20,
+  "near": [
+   "grapevine_store",
+   "boise_store",
+   "gibsland_store",
+   "west_dallas_store",
+   "state_line_store",
+   "dallas_market",
+   "fayetteville_store"
+  ],
+  "line": "Mr. Ives wrote to his robbers. He always hoped for an answer."
+ },
+ {
+  "id": "return:hen_change",
+  "record": "return",
+  "key": "hen_change",
+  "scene": "enc_rip_hen_change",
+  "flag": "rip_hen_change",
+  "kind": "care",
+  "tone": "warm",
+  "link": 2,
+  "when": "care:any",
+  "after": 20,
+  "near": [
+   "drive_diner",
+   "boise_store",
+   "huntsville_diner",
+   "gibsland_cafe",
+   "red_crown",
+   "grapevine_store"
+  ],
+  "line": "For some weeks a hen was worth sixty cents, and nobody could change one."
+ },
+ {
+  "id": "return:heavy_piano",
+  "record": "return",
+  "key": "heavy_piano",
+  "scene": "enc_rip_heavy_piano",
+  "flag": "rip_heavy_piano",
+  "kind": "care",
+  "tone": "mixed",
+  "link": 3,
+  "when": "care:any",
+  "after": 60,
+  "near": [
+   "dallas_bank",
+   "joplin_bank",
+   "gibsland_bank",
+   "kilgore_bank",
+   "grapevine_bank",
+   "boise_bank"
+  ],
+  "line": "The First Republic sent its cash to Dallas in a church organ, twice a week, and never once in tune."
+ },
+ {
+  "id": "return:safe_sleeper",
+  "record": "return",
+  "key": "safe_sleeper",
+  "scene": "enc_rip_safe_sleeper",
+  "flag": "rip_safe_sleeper",
+  "kind": "care",
+  "tone": "mixed",
+  "link": 2,
+  "when": "care:any",
+  "after": 30,
+  "near": [
+   "kilgore_bank",
+   "grapevine_bank",
+   "dallas_pawn",
+   "joplin_jeweler",
+   "boise_bank"
+  ],
+  "line": "Eugene Tarrant slept on a safe with twenty dollars in it. He was guarding the idea."
  },
  {
   "id": "standin:marco_bellini",
@@ -2068,6 +2278,19 @@
   "fearHigh": 0.5,
   "fearLow": 0.12,
   "needHigh": 2,
+  "bloodKill": 0.14,
+  "bloodKeep": 0.9,
+  "careRob": 0.45,
+  "careKeep": 0.965,
+  "careTown": 0.08,
+  "careTownKeep": 0.94,
+  "moodHigh": 0.4,
+  "careHigh": 0.22,
+  "moodLow": 0.12,
+  "moodPull": 1.6,
+  "takePlace": 0.5,
+  "takeTown": 0.35,
+  "takeLeast": 0.3,
   "firstMinutes": 30,
   "pauseMin": 50,
   "pauseMax": 100,
@@ -2077,7 +2300,7 @@
   "people": 3,
   "standMin": 72,
   "standMax": 144,
-  "standFast": 4,
+  "standFast": 3,
   "robEvery": 60,
   "robAfter": 36,
   "darkMost": 0.5,
@@ -2093,6 +2316,65 @@
    "ozark_still",
    "dallas_pawn",
    "dallas_barber"
+  ]
+ },
+ {
+  "id": "voice:blood",
+  "record": "voice",
+  "key": "blood",
+  "lines": [
+   "Bar it, and put the chair under it.",
+   "That's the third wreath on this street. I have stopped taking my hat off, my arm was tired.",
+   "Don't stand at the window. Mr. Yancey stood at the window.",
+   "I walked home behind a stranger last night. He ran. I ran. We were both so ashamed.",
+   "Say good night properly. Say it.",
+   "They've run out of black ribbon at the store. They are dyeing it.",
+   "I count them when they come home. I count them twice.",
+   "My dog looks at the door now before he looks at me.",
+   "I used to know who lived in every one of those houses.",
+   "Nobody laughs in the cafe. Someone dropped a cup, and four men were under the tables."
+  ]
+ },
+ {
+  "id": "voice:care",
+  "record": "voice",
+  "key": "care",
+  "lines": [
+   "No, ma'am, I can't break a five. Nobody can break a five.",
+   "I write it down now. It's in the book. They can't steal the book.",
+   "He pays me on a Monday, or a Thursday, he won't say. He whispers it.",
+   "I keep it in my shoe. I am a dollar taller on that side.",
+   "They read the numbers off a list before they'll take a bill. For a pie!",
+   "The bank closed its curtain at noon, and a hearse drove off with the money. I saw it. Nobody took their hat off.",
+   "There's a sign on the till. \"Empty.\" There's a lock on it, too.",
+   "My brother-in-law is a guard now. He guards the other guard.",
+   "I'll take eggs. I'll take anything that clucks.",
+   "Used to be you could rob a man here in an afternoon. Now he has to go and fetch it."
+  ]
+ },
+ {
+  "id": "voice:need",
+  "record": "voice",
+  "key": "need",
+  "lines": [
+   "They put the soup on at eleven. Go at half past ten, and don't look as if you hurried.",
+   "She sold the bed. She says the floor is better for the back.",
+   "We could take the boy in. We've taken in two, and it's the same soup.",
+   "It isn't charity, it's only too much bread. That's what I told her, and she let me lie.",
+   "He goes off to work every morning. There isn't any work. He goes off to it.",
+   "The Fridays are the worst. You still listen for the whistle."
+  ]
+ },
+ {
+  "id": "voice:glad",
+  "record": "voice",
+  "key": "glad",
+  "lines": [
+   "She's got a sign up. With her NAME on it.",
+   "Somebody gave them the money. Just gave it. Walked off before it was counted.",
+   "I heard singing out of that house. I stood there like a fool.",
+   "Three families are eating off that one good turn, if you follow it round.",
+   "You do somebody a kindness and it goes off down the road like a loose wheel."
   ]
  },
  {
@@ -3258,13 +3540,13 @@
   "thin": true
  },
  {
-  "id": "house:garrity",
+  "id": "house:corrigan",
   "record": "house",
-  "key": "garrity",
-  "name": "Garrity",
+  "key": "corrigan",
+  "name": "Corrigan",
   "area": "joplin",
   "home": "joplin_station",
-  "earner": "Tom Garrity",
+  "earner": "Tom Corrigan",
   "job": "hoist man",
   "work": "commerce_mine",
   "credit": "platte_doctor",
@@ -3384,13 +3666,13 @@
   "thin": false
  },
  {
-  "id": "house:weems",
+  "id": "house:ebersole",
   "record": "house",
-  "key": "weems",
-  "name": "Weems",
+  "key": "ebersole",
+  "name": "Ebersole",
   "area": "boise_city",
   "home": "kansas_racetrack",
-  "earner": "Carl Weems",
+  "earner": "Carl Ebersole",
   "job": "fairground hand",
   "work": "kansas_racetrack",
   "credit": "boise_store",
@@ -3718,6 +4000,132 @@
   "hours": 300,
   "headline": "MAIL ORDER HOUSE DOUBLES ITS WAGONS",
   "body": "Where a store has had to close, the catalogue comes to the door on Tuesdays. Everything from hinges to hats, cash with order."
+ },
+ {
+  "id": "situation:blood_dallas",
+  "record": "situation",
+  "key": "blood_dallas",
+  "when": "blood:dallas",
+  "hours": 140,
+  "headline": "STREETS EMPTY BY EIGHT",
+  "body": "The picture houses report half their seats unsold after dark. Lamp oil, padlocks and dogs are in short supply. The coroner has asked the county for a second clerk."
+ },
+ {
+  "id": "situation:blood_joplin",
+  "record": "situation",
+  "key": "blood_joplin",
+  "when": "blood:joplin",
+  "hours": 140,
+  "headline": "NO MAN WALKS HOME ALONE",
+  "body": "The shifts now go down the hill together with a lamp in front. The undertakers of three towns have pooled their lumber."
+ },
+ {
+  "id": "situation:blood_gibsland",
+  "record": "situation",
+  "key": "blood_gibsland",
+  "when": "blood:gibsland",
+  "hours": 140,
+  "headline": "CHURCHES OPEN ALL NIGHT",
+  "body": "So that nobody need sit up by themselves. Bring a blanket and, if you have one, a dog."
+ },
+ {
+  "id": "situation:blood_boise",
+  "record": "situation",
+  "key": "blood_boise",
+  "when": "blood:boise_city",
+  "hours": 140,
+  "headline": "FARMS ON ONE LINE TO RING EACH OTHER AT NINE",
+  "body": "A bell not answered means that somebody goes over with a lantern. Two bells were not answered this week."
+ },
+ {
+  "id": "situation:blood_west",
+  "record": "situation",
+  "key": "blood_west",
+  "when": "blood:west_dallas",
+  "hours": 140,
+  "headline": "COFFINS ON CREDIT AT EAGLE FORD",
+  "body": "The scrapyard has given the nails. The pastor asks for planks of any length."
+ },
+ {
+  "id": "situation:blood_kilgore",
+  "record": "situation",
+  "key": "blood_kilgore",
+  "when": "blood:kilgore",
+  "hours": 140,
+  "headline": "NIGHT SHIFT ASKS FOR LIGHTS",
+  "body": "Drillers will not cross the yard in the dark. Forty lamps have been ordered from Dallas, and a priest."
+ },
+ {
+  "id": "situation:blood_roads",
+  "record": "situation",
+  "key": "blood_roads",
+  "when": "blood:roads",
+  "hours": 140,
+  "headline": "TRUCKERS TRAVEL IN PAIRS",
+  "body": "Two diners have taken the stools away from the window. The coffee is brought to the back."
+ },
+ {
+  "id": "situation:care_dallas",
+  "record": "situation",
+  "key": "care_dallas",
+  "when": "care:dallas",
+  "hours": 170,
+  "headline": "DALLAS LEARNS TO WRITE A CHEQUE",
+  "body": "Shops on Elm Street no longer keep more than an hour's takings. First Republic sends its cash away at noon, by a different door each day."
+ },
+ {
+  "id": "situation:care_joplin",
+  "record": "situation",
+  "key": "care_joplin",
+  "when": "care:joplin",
+  "hours": 170,
+  "headline": "MINE TO PAY BY CHEQUE",
+  "body": "The union says a cheque cannot be eaten. The company says neither can it be carried off by four men with shotguns."
+ },
+ {
+  "id": "situation:care_gibsland",
+  "record": "situation",
+  "key": "care_gibsland",
+  "when": "care:gibsland",
+  "hours": 170,
+  "headline": "STORE TILLS TO HOLD TEN DOLLARS",
+  "body": "The rest goes to Shreveport with the egg man, who has been sworn in."
+ },
+ {
+  "id": "situation:care_boise",
+  "record": "situation",
+  "key": "care_boise",
+  "when": "care:boise_city",
+  "hours": 170,
+  "headline": "TRADE GOES BACK TO EGGS",
+  "body": "There is so little coin left in the county that the barber has taken a goat."
+ },
+ {
+  "id": "situation:care_west",
+  "record": "situation",
+  "key": "care_west",
+  "when": "care:west_dallas",
+  "hours": 170,
+  "headline": "GRAPEVINE KEEPS ITS MONEY ELSEWHERE",
+  "body": "Nobody will say where. Several people have been seen digging."
+ },
+ {
+  "id": "situation:care_kilgore",
+  "record": "situation",
+  "key": "care_kilgore",
+  "when": "care:kilgore",
+  "hours": 170,
+  "headline": "PAY WAGON CHANGES ITS DAY",
+  "body": "It came on a Tuesday, then on a Saturday, and once as a laundry van. The numbers of all large notes are now written down."
+ },
+ {
+  "id": "situation:care_roads",
+  "record": "situation",
+  "key": "care_roads",
+  "when": "care:roads",
+  "hours": 170,
+  "headline": "EXACT CHANGE ONLY, SAY PUMPS",
+  "body": "Stations along the line empty the till at every meal. A sign at one of them asks robbers to come after lunch."
  },
  {
   "id": "situation:insurance",

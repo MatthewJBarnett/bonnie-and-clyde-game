@@ -293,6 +293,7 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 		Goal = bByCar ? CarGoal(Stage.At, Stage.Type == EBCStageType::Deliver ? FMath::Max(12.f, Stage.Radius) : (Stage.Radius > 0.f ? FMath::Max(2.5f, Stage.Radius) : 8.f)) : GroundOf(Stage.At);
 	}
 	BringCompany(Stage);
+	EnsureCar(Stage);
 
 	switch (Stage.Type)
 	{
@@ -577,6 +578,11 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 			Dirty();
 			return false;
 		}
+		if (const FBCMissionSlot* Slot = FindSlot(Stage.Vehicle); Slot && Slot->State == FBCMissionSlot::EState::Lost)
+		{
+			Fail(TEXT("The car is wrecked."));
+			return false;
+		}
 		// Falls through to "bring the car there".
 		if (const AActor* Car = FindActor(Stage.Vehicle))
 		{
@@ -587,6 +593,11 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 	case EBCStageType::Deliver:
 		if (!Stage.Vehicle.IsNone())
 		{
+			if (const FBCMissionSlot* Slot = FindSlot(Stage.Vehicle); Slot && Slot->State == FBCMissionSlot::EState::Lost)
+			{
+				Fail(TEXT("The car is wrecked."));
+				return false;
+			}
 			const AActor* Car = FindActor(Stage.Vehicle);
 			return Car && FVector::Dist2D(Car->GetActorLocation(), Goal) < FMath::Max(12.f, Stage.Radius) * Metre && BCMissionWorld::SpeedOf(Car) < 250.f;
 		}
@@ -707,10 +718,20 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 			{
 				OfferUse(Stage.Key, FVector::ZeroVector, TEXT("Get ") + SpeakerName(Stage.Key) + TEXT(" out"), 1.2f, 250.f);
 			}
-			if (UseDone == 1 || (Slot && Slot->bPlayed))
+			// A friend who plays them only has to be found.
+			const bool bFriend = Person && BCMissionWorld::PlayerOf(Person);
+			TArray<APawn*> Finders;
+			GetPeople(Finders, true);
+			const bool bFound = bFriend && Finders.ContainsByPredicate([Person](const APawn* Finder) { return Finder != Person && FVector::Dist(Finder->GetActorLocation(), Person->GetActorLocation()) < 600.0; });
+			if (UseDone == 1 || bFound || (bFriend && Members.Num() == 1))
 			{
 				ClearUses();
 				Step = 1;
+				const APawn* Body = Cast<APawn>(Person);
+				if (IBCPartnerBrain* Mind = Body && !Body->IsPlayerControlled() ? Cast<IBCPartnerBrain>(Body->GetController()) : nullptr)
+				{
+					Mind->GiveOrder(EBCPartnerOrder::Follow, Body->GetActorLocation());
+				}
 				if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 				{
 					if (Combatant->GetCondition() == EBCCondition::Down || Combatant->GetCondition() == EBCCondition::KnockedOut)
@@ -869,7 +890,10 @@ bool ABCMissionRun::TickDialogue(const FBCStageDef& Stage)
 			double Distance = 0.0;
 			APawn* Near = With ? NearestPerson(With->GetActorLocation(), &Distance) : nullptr;
 			// In a car together, or a few steps away.
-			const bool bTogether = Near && (Distance < 4.5 * Metre || (BCMissionWorld::VehicleOf(Near) && BCMissionWorld::VehicleOf(Near) == BCMissionWorld::VehicleOf(With)));
+			const APawn* Ride = Near ? BCMissionWorld::VehicleOf(Near) : nullptr;
+			// Pulled up beside them: a car at the kerb is further off than a pair of feet.
+			const bool bPulledUp = Ride && Distance < 9.0 * Metre && BCMissionWorld::SpeedOf(Ride) < 250.f;
+			const bool bTogether = Near && (bPulledUp || Distance < 4.5 * Metre || (BCMissionWorld::VehicleOf(Near) && BCMissionWorld::VehicleOf(Near) == BCMissionWorld::VehicleOf(With)));
 			if (!bTogether)
 			{
 				return false;
@@ -1305,6 +1329,14 @@ bool ABCMissionRun::TickChase(const FBCStageDef& Stage, float DeltaSeconds)
 		{
 			return Clock > 3.f;
 		}
+		// "Slip away while he talks to the horse": this one knows of nobody, and must not.
+		const bool bUnaware = Stage.FailIf.ContainsByPredicate([](const FBCFailDef& Condition) { return Condition.Kind == EBCFailKind::Detected; });
+		if (bUnaware)
+		{
+			TickSneak(Stage, DeltaSeconds);
+			FarFor = Distance > Stage.Distance * Metre && Clock > 4.f ? FarFor + DeltaSeconds : 0.f;
+			return FarFor > 3.f;
+		}
 		// Told again now and then: the quarry changes cars and splits up.
 		if (Clock2 <= 0.f)
 		{
@@ -1660,12 +1692,29 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		return true;
 	}
 	AActor* Subject = Stage.Key.IsNone() ? nullptr : FindActor(Stage.Key);
+	if (Slot && !Subject)
+	{
+		// Not there yet.
+		return false;
+	}
 	const FVector Where = Subject ? Subject->GetActorLocation() : Goal + FVector(0.0, 0.0, 120.0);
 	// Something in a house is looked at from inside that house.
 	const UBCBuildingService* Buildings = !Subject && (Stage.At.Slot == EBCPlaceSlot::Inside || Stage.At.Slot == EBCPlaceSlot::Mark) ? UBCBuildingService::Get(this) : nullptr;
 	const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(Goal + FVector(0.0, 0.0, 20.0)) : nullptr;
 
-	// Point the camera at it from up to 40 m, hold still: the picture takes itself.
+	if (LookReach <= 0.f)
+	{
+		// From up to 40 m. Those who have been brought to a window, a roof or a rise look from there: nobody has to walk into what they are spying on.
+		double Gap = 0.0;
+		const APawn* Watcher = NearestPerson(Where, &Gap);
+		if (!Watcher)
+		{
+			return false;
+		}
+		const float Metres = static_cast<float>(Gap / Metre);
+		LookReach = FMath::Max3(40.f, Stage.Radius, Metres < 180.f && !BCMissionWorld::VehicleOf(Watcher) ? Metres * 1.15f : 0.f);
+	}
+	// Point the camera at it, hold still: the picture takes itself.
 	TArray<APawn*> People;
 	GetPeople(People, true);
 	bool bFramed = false;
@@ -1683,7 +1732,7 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		{
 			continue;
 		}
-		if (Distance > 40.0 * Metre || Distance < 60.0 || FVector::DotProduct(Direction, To / Distance) < 0.965)
+		if (Distance > LookReach * Metre || Distance < 60.0 || FVector::DotProduct(Direction, To / Distance) < (Distance > 40.0 * Metre ? 0.985 : 0.965))
 		{
 			continue;
 		}
@@ -1857,7 +1906,7 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 			if (Stage.At.IsSet())
 			{
 				// The door or the safe is somewhere: whoever comes to it first does the work.
-				if (!IsArrived(Goal, 1.9f, false, true))
+				if (!IsArrived(Goal, FMath::Max(1.9f, Stage.Radius), false, true))
 				{
 					return false;
 				}

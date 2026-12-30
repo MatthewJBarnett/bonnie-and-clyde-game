@@ -1,7 +1,8 @@
 [
  {
   "kind": "ambition",
-  "id": "wheels",
+  "id": "want:wheels",
+  "key": "wheels",
   "drive": 0.8,
   "then": [
    "flash",
@@ -25,7 +26,8 @@
  },
  {
   "kind": "ambition",
-  "id": "flash",
+  "id": "want:flash",
+  "key": "flash",
   "drive": 0.55,
   "then": [
    "big_job",
@@ -50,7 +52,8 @@
  },
  {
   "kind": "ambition",
-  "id": "county",
+  "id": "want:county",
+  "key": "county",
   "drive": 1,
   "then": [
    "west",
@@ -97,7 +100,8 @@
  },
  {
   "kind": "ambition",
-  "id": "safe_man",
+  "id": "want:safe_man",
+  "key": "safe_man",
   "drive": 0.9,
   "then": [
    "quiet_end",
@@ -136,7 +140,8 @@
  },
  {
   "kind": "ambition",
-  "id": "quiet_end",
+  "id": "want:quiet_end",
+  "key": "quiet_end",
   "drive": 0.8,
   "then": [
    "west"
@@ -166,7 +171,8 @@
  },
  {
   "kind": "ambition",
-  "id": "headlines",
+  "id": "want:headlines",
+  "key": "headlines",
   "drive": 1,
   "then": [
    "big_job",
@@ -213,7 +219,8 @@
  },
  {
   "kind": "ambition",
-  "id": "big_job",
+  "id": "want:big_job",
+  "key": "big_job",
   "drive": 0.85,
   "then": [
    "quiet_end",
@@ -245,7 +252,8 @@
  },
  {
   "kind": "ambition",
-  "id": "badge",
+  "id": "want:badge",
+  "key": "badge",
   "drive": 0.8,
   "then": [
    "west",
@@ -284,7 +292,8 @@
  },
  {
   "kind": "ambition",
-  "id": "respectable",
+  "id": "want:respectable",
+  "key": "respectable",
   "drive": 0.8,
   "then": [
    "west"
@@ -314,7 +323,8 @@
  },
  {
   "kind": "ambition",
-  "id": "numbers",
+  "id": "want:numbers",
+  "key": "numbers",
   "drive": 0.9,
   "then": [
    "respectable",
@@ -353,7 +363,8 @@
  },
  {
   "kind": "ambition",
-  "id": "garage_king",
+  "id": "want:garage_king",
+  "key": "garage_king",
   "drive": 0.8,
   "then": [
    "shopkeeper",
@@ -392,7 +403,8 @@
  },
  {
   "kind": "ambition",
-  "id": "straight",
+  "id": "want:straight",
+  "key": "straight",
   "drive": 0.9,
   "then": [
    "send_home",
@@ -426,7 +438,8 @@
  },
  {
   "kind": "ambition",
-  "id": "shopkeeper",
+  "id": "want:shopkeeper",
+  "key": "shopkeeper",
   "drive": 0.8,
   "then": [
    "sweetheart",
@@ -467,7 +480,8 @@
  },
  {
   "kind": "ambition",
-  "id": "sweetheart",
+  "id": "want:sweetheart",
+  "key": "sweetheart",
   "drive": 0.75,
   "then": [
    "shopkeeper",
@@ -508,7 +522,8 @@
  },
  {
   "kind": "ambition",
-  "id": "choir",
+  "id": "want:choir",
+  "key": "choir",
   "drive": 0.7,
   "then": [
    "feed_street",
@@ -547,7 +562,8 @@
  },
  {
   "kind": "ambition",
-  "id": "office",
+  "id": "want:office",
+  "key": "office",
   "drive": 0.85,
   "then": [
    "content",
@@ -586,7 +602,8 @@
  },
  {
   "kind": "ambition",
-  "id": "west",
+  "id": "want:west",
+  "key": "west",
   "drive": 0.8,
   "then": [
    "content"
@@ -624,7 +641,8 @@
  },
  {
   "kind": "ambition",
-  "id": "brother",
+  "id": "want:brother",
+  "key": "brother",
   "drive": 1,
   "then": [
    "content",
@@ -663,7 +681,8 @@
  },
  {
   "kind": "ambition",
-  "id": "watch",
+  "id": "want:watch",
+  "key": "watch",
   "drive": 0.8,
   "then": [
    "content",
@@ -694,7 +713,8 @@
  },
  {
   "kind": "ambition",
-  "id": "column_man",
+  "id": "want:column_man",
+  "key": "column_man",
   "drive": 0.8,
   "then": [
    "content",
@@ -725,7 +745,8 @@
  },
  {
   "kind": "ambition",
-  "id": "typist",
+  "id": "want:typist",
+  "key": "typist",
   "drive": 0.7,
   "then": [
    "sweetheart",
@@ -766,7 +787,8 @@
  },
  {
   "kind": "ambition",
-  "id": "feed_street",
+  "id": "want:feed_street",
+  "key": "feed_street",
   "drive": 0.75,
   "then": [
    "content",
@@ -797,7 +819,8 @@
  },
  {
   "kind": "ambition",
-  "id": "keep_house",
+  "id": "want:keep_house",
+  "key": "keep_house",
   "drive": 0.8,
   "then": [
    "send_home",
@@ -839,7 +862,8 @@
  },
  {
   "kind": "ambition",
-  "id": "settle_up",
+  "id": "want:settle_up",
+  "key": "settle_up",
   "drive": 0.8,
   "then": [
    "keep_house",
@@ -880,7 +904,8 @@
  },
  {
   "kind": "ambition",
-  "id": "homestead",
+  "id": "want:homestead",
+  "key": "homestead",
   "drive": 0.95,
   "then": [
    "content",
@@ -919,7 +944,8 @@
  },
  {
   "kind": "ambition",
-  "id": "send_home",
+  "id": "want:send_home",
+  "key": "send_home",
   "drive": 0.85,
   "then": [
    "keep_house",
@@ -951,7 +977,8 @@
  },
  {
   "kind": "ambition",
-  "id": "racer",
+  "id": "want:racer",
+  "key": "racer",
   "drive": 0.85,
   "then": [
    "racer2",
@@ -983,7 +1010,8 @@
  },
  {
   "kind": "ambition",
-  "id": "racer2",
+  "id": "want:racer2",
+  "key": "racer2",
   "drive": 0.7,
   "then": [
    "shopkeeper",
@@ -1006,7 +1034,8 @@
  },
  {
   "kind": "ambition",
-  "id": "marathon",
+  "id": "want:marathon",
+  "key": "marathon",
   "drive": 0.85,
   "then": [
    "sweetheart",
@@ -1038,7 +1067,8 @@
  },
  {
   "kind": "ambition",
-  "id": "content",
+  "id": "want:content",
+  "key": "content",
   "drive": 0.3,
   "then": [
    "homestead",
@@ -1065,733 +1095,869 @@
  },
  {
   "kind": "tale",
-  "id": "start",
+  "id": "tale:start",
+  "key": "start",
   "weight": 50,
   "text": "{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}"
  },
  {
   "kind": "tale",
-  "id": "next",
+  "id": "tale:next",
+  "key": "next",
   "weight": 46,
   "text": "Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}"
  },
  {
   "kind": "tale",
-  "id": "won",
+  "id": "tale:won",
+  "key": "won",
   "weight": 90,
   "text": "{n} {w}"
  },
  {
   "kind": "tale",
-  "id": "gave_up",
+  "id": "tale:gave_up",
+  "key": "gave_up",
   "weight": 80,
   "text": "{n} {w}"
  },
  {
   "kind": "tale",
-  "id": "first_crime",
+  "id": "tale:first_crime",
+  "key": "first_crime",
   "weight": 85,
   "text": "{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there"
  },
  {
   "kind": "tale",
-  "id": "tempted",
+  "id": "tale:tempted",
+  "key": "tempted",
   "weight": 45,
   "text": "{n} stood in front of {p} for an hour, thinking about it, and went home"
  },
  {
   "kind": "tale",
-  "id": "stayed",
+  "id": "tale:stayed",
+  "key": "stayed",
   "weight": 62,
   "text": "{n} turned {a} down, and told {him2} why"
  },
  {
   "kind": "tale",
-  "id": "work",
+  "id": "tale:work",
+  "key": "work",
   "weight": 5,
   "text": "{n} worked a week for {m}"
  },
  {
   "kind": "tale",
-  "id": "bought_gun",
+  "id": "tale:bought_gun",
+  "key": "bought_gun",
   "weight": 45,
   "text": "{n} bought a gun, and said it was for snakes"
  },
  {
   "kind": "tale",
-  "id": "bought_tools",
+  "id": "tale:bought_tools",
+  "key": "bought_tools",
   "weight": 30,
   "text": "{n} bought a drill and two bits at {p}"
  },
  {
   "kind": "tale",
-  "id": "bought_car",
+  "id": "tale:bought_car",
+  "key": "bought_car",
   "weight": 40,
   "text": "{n} bought an old car for {m}, and it started"
  },
  {
   "kind": "tale",
-  "id": "bought_motor",
+  "id": "tale:bought_motor",
+  "key": "bought_motor",
   "weight": 70,
   "text": "{n} counted out {m} on the hood of a car at {p}"
  },
  {
   "kind": "tale",
-  "id": "bought_truck",
+  "id": "tale:bought_truck",
+  "key": "bought_truck",
   "weight": 60,
   "text": "{n} bought a truck with plain sides"
  },
  {
   "kind": "tale",
-  "id": "bought_still",
+  "id": "tale:bought_still",
+  "key": "bought_still",
   "weight": 45,
   "text": "{n} had a copper still delivered as a boiler"
  },
  {
   "kind": "tale",
-  "id": "bought_ring",
+  "id": "tale:bought_ring",
+  "key": "bought_ring",
   "weight": 60,
   "text": "{n} bought a ring at {p}. The jeweller wrapped it twice"
  },
  {
   "kind": "tale",
-  "id": "bought_stall",
+  "id": "tale:bought_stall",
+  "key": "bought_stall",
   "weight": 60,
   "text": "{n} rented a stall at {p}"
  },
  {
   "kind": "tale",
-  "id": "bought_store",
+  "id": "tale:bought_store",
+  "key": "bought_store",
   "weight": 80,
   "text": "{n} signed the lease at {p} and paid {m} down"
  },
  {
   "kind": "tale",
-  "id": "stole_car",
+  "id": "tale:stole_car",
+  "key": "stole_car",
   "weight": 45,
   "text": "{n} left {p} in a car that belonged to somebody else"
  },
  {
   "kind": "tale",
-  "id": "cased",
+  "id": "tale:cased",
+  "key": "cased",
   "weight": 20,
   "text": "{n} had coffee across from {p} three days running, and counted the people going in / {n} bought string at {p}, one piece at a time, and looked at the ceiling / {n} learned when the lights go out at {p}"
  },
  {
   "kind": "tale",
-  "id": "partner",
+  "id": "tale:partner",
+  "key": "partner",
   "weight": 60,
   "text": "{n} and {a} shook hands on it at {p}"
  },
  {
   "kind": "tale",
-  "id": "refused",
+  "id": "tale:refused",
+  "key": "refused",
   "weight": 35,
   "text": "{n} asked {a} to come in on something. {a} said no"
  },
  {
   "kind": "tale",
-  "id": "lift",
+  "id": "tale:lift",
+  "key": "lift",
   "weight": 12,
   "text": "{n} had a good week at {p}: {m}"
  },
  {
   "kind": "tale",
-  "id": "con",
+  "id": "tale:con",
+  "key": "con",
   "weight": 24,
   "text": "{n} sold a gentleman at {p} something that does not exist, for {m} / {n} let a gentleman at {p} be clever for an hour. It cost him {m}"
  },
  {
   "kind": "tale",
-  "id": "strip",
+  "id": "tale:strip",
+  "key": "strip",
   "weight": 24,
   "text": "{n} moved a car through {p} before breakfast: {m} / Somebody's Ford went into {p} whole and came out in boxes. {n} made {m}"
  },
  {
   "kind": "tale",
-  "id": "hijack",
+  "id": "tale:hijack",
+  "key": "hijack",
   "weight": 65,
   "text": "{n} stopped a truck of {a}'s on the road by {p}, and drove it away: {m}"
  },
  {
   "kind": "tale",
-  "id": "hijacked",
+  "id": "tale:hijacked",
+  "key": "hijacked",
   "weight": 65,
   "text": "{n} lost a truck and its load near {p}. It cost {him} {m}"
  },
  {
   "kind": "tale",
-  "id": "rob_store",
+  "id": "tale:rob_store",
+  "key": "rob_store",
   "weight": 55,
   "text": "{n} robbed {p} of {m}"
  },
  {
   "kind": "tale",
-  "id": "rob_store_with",
+  "id": "tale:rob_store_with",
+  "key": "rob_store_with",
   "weight": 58,
   "text": "{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, and they came out {m} to the good"
  },
  {
   "kind": "tale",
-  "id": "burgled",
+  "id": "tale:burgled",
+  "key": "burgled",
   "weight": 45,
   "text": "{n} was in and out of {p} by night: {m}"
  },
  {
   "kind": "tale",
-  "id": "safe",
+  "id": "tale:safe",
+  "key": "safe",
   "weight": 66,
   "text": "{n} opened the safe at {p} without waking the cat: {m}"
  },
  {
   "kind": "tale",
-  "id": "bank",
+  "id": "tale:bank",
+  "key": "bank",
   "weight": 88,
   "text": "{n} and {a} robbed {p} of {m}"
  },
  {
   "kind": "tale",
-  "id": "bank_player",
+  "id": "tale:bank_player",
+  "key": "bank_player",
   "weight": 90,
   "text": "{n} was in on {p} with {a}. {His} share was {m}"
  },
  {
   "kind": "tale",
-  "id": "beaten",
+  "id": "tale:beaten",
+  "key": "beaten",
   "weight": 55,
   "text": "{n} had {p} all worked out. {a} had been there first"
  },
  {
   "kind": "tale",
-  "id": "beaten_unknown",
+  "id": "tale:beaten_unknown",
+  "key": "beaten_unknown",
   "weight": 45,
   "text": "{n} had {p} all worked out. Somebody had been there the day before"
  },
  {
   "kind": "tale",
-  "id": "called_off",
+  "id": "tale:called_off",
+  "key": "called_off",
   "weight": 19,
   "text": "{n} went past {p} twice. Too many hats inside. Not today"
  },
  {
   "kind": "tale",
-  "id": "empty",
+  "id": "tale:empty",
+  "key": "empty",
   "weight": 30,
   "text": "{n} got into {p}, and there was nothing there but receipts"
  },
  {
   "kind": "tale",
-  "id": "slipped",
+  "id": "tale:slipped",
+  "key": "slipped",
   "weight": 45,
   "text": "It went wrong at {p}. {n} got out by the back with nothing"
  },
  {
   "kind": "tale",
-  "id": "seen",
+  "id": "tale:seen",
+  "key": "seen",
   "weight": 40,
   "text": "Somebody at {p} gave a good description of {n}"
  },
  {
   "kind": "tale",
-  "id": "hurt",
+  "id": "tale:hurt",
+  "key": "hurt",
   "weight": 55,
   "text": "{n} was shot in the shoulder at {p}, and told the doctor it was a fence"
  },
  {
   "kind": "tale",
-  "id": "bystander",
+  "id": "tale:bystander",
+  "key": "bystander",
   "weight": 82,
   "text": "A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud"
  },
  {
   "kind": "tale",
-  "id": "killed",
+  "id": "tale:killed",
+  "key": "killed",
   "weight": 100,
   "text": "{n} was shot dead at {p}. {b}"
  },
  {
   "kind": "tale",
-  "id": "arrested",
+  "id": "tale:arrested",
+  "key": "arrested",
   "weight": 78,
   "text": "{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days"
  },
  {
   "kind": "tale",
-  "id": "arrested_long",
+  "id": "tale:arrested_long",
+  "key": "arrested_long",
   "weight": 86,
   "text": "{n} was arrested at {p}, and will not be out for years"
  },
  {
   "kind": "tale",
-  "id": "talked",
+  "id": "tale:talked",
+  "key": "talked",
   "weight": 60,
   "text": "{a} talked, in jail. {n} heard it from the grocer"
  },
  {
   "kind": "tale",
-  "id": "talked_self",
+  "id": "tale:talked_self",
+  "key": "talked_self",
   "weight": 50,
   "text": "{n} gave them {a}'s name, for a softer bed"
  },
  {
   "kind": "tale",
-  "id": "released",
+  "id": "tale:released",
+  "key": "released",
   "weight": 62,
   "text": "{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope"
  },
  {
   "kind": "tale",
-  "id": "reformed",
+  "id": "tale:reformed",
+  "key": "reformed",
   "weight": 72,
   "text": "{n} said that was enough, and nobody believed {him} / {n} looked at the road both ways, and went to ask for work"
  },
  {
   "kind": "tale",
-  "id": "split",
+  "id": "tale:split",
+  "key": "split",
   "weight": 58,
   "text": "{n} and {a} fell out over the shares at {p}"
  },
  {
   "kind": "tale",
-  "id": "cheated",
+  "id": "tale:cheated",
+  "key": "cheated",
   "weight": 60,
   "text": "{a} said it was {m}. {n} read in the paper that it was twice that"
  },
  {
   "kind": "tale",
-  "id": "left_crew",
+  "id": "tale:left_crew",
+  "key": "left_crew",
   "weight": 52,
   "text": "{n} told {a} that {he} was done"
  },
  {
   "kind": "tale",
-  "id": "spree",
+  "id": "tale:spree",
+  "key": "spree",
   "weight": 38,
   "text": "{n} bought drinks for everybody at {p}. They all saw the roll"
  },
  {
   "kind": "tale",
-  "id": "suit",
+  "id": "tale:suit",
+  "key": "suit",
   "weight": 28,
   "text": "{n} bought a suit, and stood differently"
  },
  {
   "kind": "tale",
-  "id": "heat",
+  "id": "tale:heat",
+  "key": "heat",
   "weight": 30,
   "text": "The law was asking for {n} by name"
  },
  {
   "kind": "tale",
-  "id": "blamed",
+  "id": "tale:blamed",
+  "key": "blamed",
   "weight": 64,
   "text": "They blamed {n} for {p}. {He} had been asleep"
  },
  {
   "kind": "tale",
-  "id": "blamed_you",
+  "id": "tale:blamed_you",
+  "key": "blamed_you",
   "weight": 66,
   "text": "{n} robbed {p}, and the paper put {a}'s name on it"
  },
  {
   "kind": "tale",
-  "id": "credit",
+  "id": "tale:credit",
+  "key": "credit",
   "weight": 60,
   "text": "{a} robbed {p}. The police came to see {n} about it"
  },
  {
   "kind": "tale",
-  "id": "hid",
+  "id": "tale:hid",
+  "key": "hid",
   "weight": 20,
   "text": "{n} kept indoors, and told the neighbours it was a cold"
  },
  {
   "kind": "tale",
-  "id": "moved",
+  "id": "tale:moved",
+  "key": "moved",
   "weight": 30,
   "text": "{n} left town for a while"
  },
  {
   "kind": "tale",
-  "id": "moved_on",
+  "id": "tale:moved_on",
+  "key": "moved_on",
   "weight": 66,
   "text": "{n} had buried enough luck here, and took a room in {p}"
  },
  {
   "kind": "tale",
-  "id": "hired",
+  "id": "tale:hired",
+  "key": "hired",
   "weight": 26,
   "text": "{n} took on {a}"
  },
  {
   "kind": "tale",
-  "id": "customer",
+  "id": "tale:customer",
+  "key": "customer",
   "weight": 22,
   "text": "{p} buys from {n} now"
  },
  {
   "kind": "tale",
-  "id": "envelope",
+  "id": "tale:envelope",
+  "key": "envelope",
   "weight": 24,
   "text": "{n} found nothing at {p}. It cost them {m}"
  },
  {
   "kind": "tale",
-  "id": "ink",
+  "id": "tale:ink",
+  "key": "ink",
   "weight": 50,
   "text": "{n} wrote to the newspaper, and signed it"
  },
  {
   "kind": "tale",
-  "id": "ink_print",
+  "id": "tale:ink_print",
+  "key": "ink_print",
   "weight": 64,
   "text": "They printed the letter from {n}. One word was cut"
  },
  {
   "kind": "tale",
-  "id": "borrowed",
+  "id": "tale:borrowed",
+  "key": "borrowed",
   "weight": 28,
   "text": "{n} borrowed {m} from {a}, till Friday week / {a} lent {n} {m} without being asked twice"
  },
  {
   "kind": "tale",
-  "id": "repaid",
+  "id": "tale:repaid",
+  "key": "repaid",
   "weight": 34,
   "text": "{n} paid {a} back. All of it, and a cigar / {n} put {m} on {a}'s table and would not sit down"
  },
  {
   "kind": "tale",
-  "id": "unpaid",
+  "id": "tale:unpaid",
+  "key": "unpaid",
   "weight": 44,
   "text": "{n} never paid {a} back, and started crossing the street"
  },
  {
   "kind": "tale",
-  "id": "met_love",
+  "id": "tale:met_love",
+  "key": "met_love",
   "weight": 30,
   "text": "{n} walked {a} home"
  },
  {
   "kind": "tale",
-  "id": "jilted",
+  "id": "tale:jilted",
+  "key": "jilted",
   "weight": 64,
   "text": "{a} told {n}, kindly, that it was somebody else"
  },
  {
   "kind": "tale",
-  "id": "engaged",
+  "id": "tale:engaged",
+  "key": "engaged",
   "weight": 88,
   "text": "{n} asked {a}. {a} said yes before the end of the sentence"
  },
  {
   "kind": "tale",
-  "id": "married",
+  "id": "tale:married",
+  "key": "married",
   "weight": 84,
   "text": "{n} and {a} were married at {p}. It rained, and they said that was lucky"
  },
  {
   "kind": "tale",
-  "id": "love_jailed",
+  "id": "tale:love_jailed",
+  "key": "love_jailed",
   "weight": 66,
   "text": "{a} was arrested. {n} had not known. Then {he} had"
  },
  {
   "kind": "tale",
-  "id": "singer",
+  "id": "tale:singer",
+  "key": "singer",
   "weight": 20,
   "text": "{n} talked {a} into singing"
  },
  {
   "kind": "tale",
-  "id": "votes",
+  "id": "tale:votes",
+  "key": "votes",
   "weight": 15,
   "text": "{n} shook hands at {p} until they stopped looking surprised"
  },
  {
   "kind": "tale",
-  "id": "supper",
+  "id": "tale:supper",
+  "key": "supper",
   "weight": 16,
   "text": "{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk"
  },
  {
   "kind": "tale",
-  "id": "elected",
+  "id": "tale:elected",
+  "key": "elected",
   "weight": 90,
   "text": "{n} won the seat on the county board by {m2} votes"
  },
  {
   "kind": "tale",
-  "id": "defeated",
+  "id": "tale:defeated",
+  "key": "defeated",
   "weight": 80,
   "text": "{a} won the seat. {n} lost it by {m2} votes"
  },
  {
   "kind": "tale",
-  "id": "clue",
+  "id": "tale:clue",
+  "key": "clue",
   "weight": 46,
   "text": "{a} told {n} something about that night, and asked not to be thanked"
  },
  {
   "kind": "tale",
-  "id": "wrong_man",
+  "id": "tale:wrong_man",
+  "key": "wrong_man",
   "weight": 88,
   "text": "{n} told the police it was {a}. It was not {a}"
  },
  {
   "kind": "tale",
-  "id": "right_man",
+  "id": "tale:right_man",
+  "key": "right_man",
   "weight": 90,
   "text": "{n} told the police it was {a}. They found the watch"
  },
  {
   "kind": "tale",
-  "id": "faced",
+  "id": "tale:faced",
+  "key": "faced",
   "weight": 78,
   "text": "{n} sat down across from {a} and said {his} brother's name"
  },
  {
   "kind": "tale",
-  "id": "shot_man",
+  "id": "tale:shot_man",
+  "key": "shot_man",
   "weight": 95,
   "text": "{n} shot {a} on the steps of {p}, and waited there for the sheriff"
  },
  {
   "kind": "tale",
-  "id": "watchman",
+  "id": "tale:watchman",
+  "key": "watchman",
   "weight": 20,
   "text": "{a} said {he2} would walk with {n}"
  },
  {
   "kind": "tale",
-  "id": "patrol",
+  "id": "tale:patrol",
+  "key": "patrol",
   "weight": 14,
   "text": "{n} walked the street with a lantern"
  },
  {
   "kind": "tale",
-  "id": "caught_him",
+  "id": "tale:caught_him",
+  "key": "caught_him",
   "weight": 74,
   "text": "{n} and the lantern met {a} coming out of {p} by the wrong door"
  },
  {
   "kind": "tale",
-  "id": "watch_ends",
+  "id": "tale:watch_ends",
+  "key": "watch_ends",
   "weight": 40,
   "text": "Nothing had happened for a month, and {n} put the lantern away"
  },
  {
   "kind": "tale",
-  "id": "column",
+  "id": "tale:column",
+  "key": "column",
   "weight": 34,
   "text": "{n} had a piece in the paper about {p}"
  },
  {
   "kind": "tale",
-  "id": "column_named",
+  "id": "tale:column_named",
+  "key": "column_named",
   "weight": 56,
   "text": "{n} wrote what everybody knew about {p}, and put {a}'s name in it"
  },
  {
   "kind": "tale",
-  "id": "lesson",
+  "id": "tale:lesson",
+  "key": "lesson",
   "weight": 10,
   "text": "{n} did another hour of shorthand"
  },
  {
   "kind": "tale",
-  "id": "fed",
+  "id": "tale:fed",
+  "key": "fed",
   "weight": 12,
   "text": "{n} took a plate next door"
  },
  {
   "kind": "tale",
-  "id": "kindness",
+  "id": "tale:kindness",
+  "key": "kindness",
   "weight": 68,
   "text": "{a} gave {n} {m} and did not wait to be thanked"
  },
  {
   "kind": "tale",
-  "id": "turned",
+  "id": "tale:turned",
+  "key": "turned",
   "weight": 76,
   "text": "Because of that, {n} put the gun in the river"
  },
  {
   "kind": "tale",
-  "id": "friend_player",
+  "id": "tale:friend_player",
+  "key": "friend_player",
   "weight": 58,
   "text": "{n} told {a} something for nothing"
  },
  {
   "kind": "tale",
-  "id": "stood_up",
+  "id": "tale:stood_up",
+  "key": "stood_up",
   "weight": 56,
   "text": "{n} waited outside {p} for {a}, in a clean shirt"
  },
  {
   "kind": "tale",
-  "id": "proposal",
+  "id": "tale:proposal",
+  "key": "proposal",
   "weight": 60,
   "text": "{n} asked {a} to come in on a job"
  },
  {
   "kind": "tale",
-  "id": "player_tip",
+  "id": "tale:player_tip",
+  "key": "player_tip",
   "weight": 52,
   "text": "{a} told {n} about {p}"
  },
  {
   "kind": "tale",
-  "id": "robbed_by",
+  "id": "tale:robbed_by",
+  "key": "robbed_by",
   "weight": 60,
   "text": "{a} robbed {p}, where {n} works"
  },
  {
   "kind": "tale",
-  "id": "robbed_self",
+  "id": "tale:robbed_self",
+  "key": "robbed_self",
   "weight": 62,
   "text": "{n} was held up by {a} and lost {m}"
  },
  {
   "kind": "tale",
-  "id": "held_up",
+  "id": "tale:held_up",
+  "key": "held_up",
   "weight": 66,
   "text": "{n} waited for {a} in the dark, and came away with {m}"
  },
  {
   "kind": "tale",
-  "id": "held_up_bad",
+  "id": "tale:held_up_bad",
+  "key": "held_up_bad",
   "weight": 60,
   "text": "{n} waited for {a} in the dark. That was a mistake"
  },
  {
   "kind": "tale",
-  "id": "beat",
+  "id": "tale:beat",
+  "key": "beat",
   "weight": 48,
   "text": "{n} hit {a} in front of {p}"
  },
  {
   "kind": "tale",
-  "id": "beaten_up",
+  "id": "tale:beaten_up",
+  "key": "beaten_up",
   "weight": 46,
   "text": "{a} was waiting for {n}"
  },
  {
   "kind": "tale",
-  "id": "peace",
+  "id": "tale:peace",
+  "key": "peace",
   "weight": 56,
   "text": "{n} and {a} had it out over a bottle, and it was only money"
  },
  {
   "kind": "tale",
-  "id": "sold",
+  "id": "tale:sold",
+  "key": "sold",
   "weight": 72,
   "text": "{n} told the police where to find {a}"
  },
  {
   "kind": "tale",
-  "id": "sold_by",
+  "id": "tale:sold_by",
+  "key": "sold_by",
   "weight": 64,
   "text": "Somebody told the police where to find {n}"
  },
  {
   "kind": "tale",
-  "id": "warned",
+  "id": "tale:warned",
+  "key": "warned",
   "weight": 58,
   "text": "{n} told {a} not to sleep at home"
  },
  {
   "kind": "tale",
-  "id": "warned_by",
+  "id": "tale:warned_by",
+  "key": "warned_by",
   "weight": 56,
   "text": "{a} told {n} not to sleep at home, and was right"
  },
  {
   "kind": "tale",
-  "id": "friend_dead",
+  "id": "tale:friend_dead",
+  "key": "friend_dead",
   "weight": 62,
   "text": "{a} is dead. {n} went to the funeral and stood at the back"
  },
  {
   "kind": "tale",
-  "id": "arrived",
+  "id": "tale:arrived",
+  "key": "arrived",
   "weight": 60,
   "text": "{n} got off the train / {n} came in on a coal truck, and stayed"
  },
  {
   "kind": "tale",
-  "id": "west",
+  "id": "tale:west",
+  "key": "west",
   "weight": 92,
   "text": "{n} sold what would not fit and drove west with {m}"
  },
  {
   "kind": "tale",
-  "id": "retired",
+  "id": "tale:retired",
+  "key": "retired",
   "weight": 90,
   "text": "{n} did one last thing for {m}, and never did another"
  },
  {
   "kind": "tale",
-  "id": "stall_robbed",
+  "id": "tale:stall_robbed",
+  "key": "stall_robbed",
   "weight": 50,
   "text": "Somebody robbed the store. {n} opened again on the Monday"
  },
  {
   "kind": "tale",
-  "id": "bought_land",
+  "id": "tale:bought_land",
+  "key": "bought_land",
   "weight": 85,
   "text": "{n} paid {m} at {p} for forty acres, and walked out to look at the gate"
  },
  {
   "kind": "tale",
-  "id": "sent",
+  "id": "tale:sent",
+  "key": "sent",
   "weight": 18,
   "text": "{n} sent a money order home from {p}"
  },
  {
   "kind": "tale",
-  "id": "trained",
+  "id": "tale:trained",
+  "key": "trained",
   "weight": 16,
   "text": "{n} was at {p} before light, with a mare on a rope"
  },
  {
   "kind": "tale",
-  "id": "race",
+  "id": "tale:race",
+  "key": "race",
   "weight": 74,
   "text": "{n}'s mare came in first at {p}, and it was worth {m}"
  },
  {
   "kind": "tale",
-  "id": "race_lost",
+  "id": "tale:race_lost",
+  "key": "race_lost",
   "weight": 34,
   "text": "{n}'s mare came in fourth. {He} said she was thinking"
  },
  {
   "kind": "tale",
-  "id": "rehearsed",
+  "id": "tale:rehearsed",
+  "key": "rehearsed",
   "weight": 14,
   "text": "{n} danced until {p} put the chairs up"
  },
  {
   "kind": "tale",
-  "id": "marathon",
+  "id": "tale:marathon",
+  "key": "marathon",
   "weight": 80,
   "text": "{n} was one of two people still standing at {p}. {m}, and a cup"
  },
  {
   "kind": "tale",
-  "id": "marathon_lost",
+  "id": "tale:marathon_lost",
+  "key": "marathon_lost",
   "weight": 44,
   "text": "{n} fell asleep standing up at {p}, in the twenty-sixth hour"
  },
  {
   "kind": "tale",
-  "id": "first_day",
+  "id": "tale:took_over",
+  "key": "took_over",
+  "weight": 72,
+  "text": "{n} took over what {a} had left behind. The customers did not ask"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:took_shop",
+  "key": "took_shop",
+  "weight": 76,
+  "text": "{n} has the keys to {a}'s shop now, and kept the bell"
+ },
+ {
+  "kind": "tale",
+  "id": "tale:first_day",
+  "key": "first_day",
   "weight": 40,
   "text": "{n} did a day's honest work"
  },
  {
   "kind": "tale",
-  "id": "relapsed",
+  "id": "tale:relapsed",
+  "key": "relapsed",
   "weight": 78,
   "text": "{n} had been straight for {m2} days"
  },
@@ -2139,6 +2305,27 @@
   "id": "say:buy_old_car",
   "lines": [
    "It runs. It leans, but it runs."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_tools",
+  "lines": [
+   "Two bits and a brace. I've got a cupboard that won't open."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_truck",
+  "lines": [
+   "It wants to be plain. The plainer the better. Has it got a plainer one?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:buy_still",
+  "lines": [
+   "It's a boiler. Write boiler."
   ]
  },
  {
@@ -2687,6 +2874,369 @@
   "id": "note:any",
   "lines": [
    "A tram ticket, a pencil, and a picture of somebody."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:bank",
+  "lines": [
+   "{A} Rob {P} / The money was gone in four minutes, said a clerk, who has asked for the week off. {m} was taken. Officers are looking for {a}.",
+   "{P} Held Up / {m} left by the front door at the point of a gun. The police name {a}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:bank_unknown",
+  "lines": [
+   "{P} Robbed; Nobody Knows By Whom / {m} is missing. Witnesses agree about the guns and about nothing else."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:robbery",
+  "lines": [
+   "{P} Robbed / Whoever took {m} from the drawer left the pennies. The police would like a word with {a}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:robbery_unknown",
+  "lines": [
+   "Hold-Up at {P} / {m} was taken. The proprietor describes the man as \"a man\"."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:burglary",
+  "lines": [
+   "Burglar Leaves His Name / {P} was entered by night and {m} is gone. The law is asking for {a}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:burglary_unknown",
+  "lines": [
+   "Nothing Broken, {m} Missing / {P} was entered by night, by somebody who wiped the window sill."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:robbery_failed",
+  "lines": [
+   "{P}: Robber Leaves Without Money / {a} went in with a plan and came out by the back."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:burglary_failed",
+  "lines": [
+   "Alarm at {P} / {a} was seen going over a fence. Nothing is missing except a pane of glass."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:killing",
+  "lines": [
+   "{d} Killed at {P} / {d} had only come in to pay. The police are looking for {a}. There will be a collection at the church."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:shot",
+  "lines": [
+   "{a} Dead / Shot at {P}. A bag was found, and in it a clean shirt."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:arrest",
+  "lines": [
+   "{a} Taken at {P} / The arrest was quiet. The prisoner asked for a cup of coffee, and got it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "paper:letter",
+  "lines": [
+   "A Letter to the Editor / This paper has a letter signed {a}. We print it as it came, but for the spelling: \"We are not done.\""
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:doing",
+  "lines": [
+   "What are you doing here?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:want",
+  "lines": [
+   "What do you want, if you could have it?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:news",
+  "lines": [
+   "What have you heard?"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:give",
+  "lines": [
+   "Here. Take {m}"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:join",
+  "lines": [
+   "You need another pair of hands"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:tip",
+  "lines": [
+   "I know a place. {p}"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:lean",
+  "lines": [
+   "Turn out your pockets"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:sell",
+  "lines": [
+   "Tell the police where to find this one"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:share",
+  "lines": [
+   "Your share. {m}"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "talk:bye",
+  "lines": [
+   "Take care"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_job",
+  "lines": [
+   "They cleaned out {p}. {a}, is what I heard.",
+   "{p} was done over. People say {a}. People say all sorts of things."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_job_unknown",
+  "lines": [
+   "Somebody did {p}. Nobody saw a thing, which is how you know somebody did."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_till",
+  "lines": [
+   "They say there is {m} lying in {p}. They say. I have never counted it."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_crook",
+  "lines": [
+   "You want to keep a hand on your pocket near {a}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_rich",
+  "lines": [
+   "{a} had a roll in here you could have choked a horse with."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:news_none",
+  "lines": [
+   "Not a thing. It has been so quiet I could hear the prices."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:take",
+  "lines": [
+   "I will not say no. I will say thank you, and I will remember who."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:lean",
+  "lines": [
+   "All right. All right! That was for something."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:lean_no",
+  "lines": [
+   "You will have to do that in front of everybody."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:bye",
+  "lines": [
+   "Mind the road."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:share_ok",
+  "lines": [
+   "Count it? No. I would only insult us both."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:share_late",
+  "lines": [
+   "I read in the paper what it came to. I have been waiting for you to bring it up."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:cut",
+  "lines": [
+   "Nobody move, and we will all be home for supper!",
+   "Hands where I can count them!"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:run",
+  "lines": [
+   "Go! Go, go, go!"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "say:ambush",
+  "lines": [
+   "Evening. I hear you had a good week."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:grocery",
+  "lines": [
+   "to see if eggs are under a dime yet / a string bag",
+   "for a pound of coffee, or half a pound / a string bag"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:cafe",
+  "lines": [
+   "for the pie, and to be out of the house / a newspaper",
+   "to see a man who owes me a lunch / a hat"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:bank",
+  "lines": [
+   "to ask for another month / a folded letter",
+   "to put in four dollars, before I need them / four dollars in an envelope"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:church",
+  "lines": [
+   "to help with the chairs / a covered dish"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:hotel",
+  "lines": [
+   "about a job, washing sheets / a clean apron"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:police",
+  "lines": [
+   "to ask about my brother-in-law / a paper bag with a sandwich"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:doctor",
+  "lines": [
+   "for something for a cough / an empty bottle"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:home",
+  "lines": [
+   "because my feet have been there an hour already / a loaf",
+   "before the soup boils over / kindling",
+   "with what is left of supper / a covered dish"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:work",
+  "lines": [
+   "to see if they are taking anybody on / a lunch pail",
+   "for the late shift / a lunch pail"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:shop",
+  "lines": [
+   "to look at a coat. Only look / a purse with the clasp mended",
+   "to take back a pair of shoes that let the water in / shoes in newspaper"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:barber",
+  "lines": [
+   "for a shave. There is a dance / a collar in tissue paper"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:any",
+  "lines": [
+   "because it costs less than sitting / an umbrella",
+   "to post a letter I should not have written / a letter",
+   "until he has gone / a handbag"
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:line",
+  "lines": [
+   "I was at {f}. Now it is {t}, {y}.",
+   "Me? {t}, {y}. I come from {f}."
   ]
  },
  {
@@ -3677,7 +4227,8 @@
  },
  {
   "kind": "method",
-  "id": "work",
+  "id": "do:work",
+  "key": "work",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3708,7 +4259,8 @@
  },
  {
   "kind": "method",
-  "id": "odd_jobs",
+  "id": "do:odd_jobs",
+  "key": "odd_jobs",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3739,7 +4291,8 @@
  },
  {
   "kind": "method",
-  "id": "soup_line",
+  "id": "do:soup_line",
+  "key": "soup_line",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3770,7 +4323,8 @@
  },
  {
   "kind": "method",
-  "id": "borrow",
+  "id": "do:borrow",
+  "key": "borrow",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3801,7 +4355,8 @@
  },
  {
   "kind": "method",
-  "id": "dice",
+  "id": "do:dice",
+  "key": "dice",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3832,7 +4387,8 @@
  },
  {
   "kind": "method",
-  "id": "pick_pockets",
+  "id": "do:pick_pockets",
+  "key": "pick_pockets",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3863,7 +4419,8 @@
  },
  {
   "kind": "method",
-  "id": "con_game",
+  "id": "do:con_game",
+  "key": "con_game",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3894,7 +4451,8 @@
  },
  {
   "kind": "method",
-  "id": "strip_car",
+  "id": "do:strip_car",
+  "key": "strip_car",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3925,7 +4483,8 @@
  },
  {
   "kind": "method",
-  "id": "burgle",
+  "id": "do:burgle",
+  "key": "burgle",
   "gives": {
    "t": "cash",
    "k": "",
@@ -3967,7 +4526,8 @@
  },
  {
   "kind": "method",
-  "id": "stick_up",
+  "id": "do:stick_up",
+  "key": "stick_up",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4009,7 +4569,8 @@
  },
  {
   "kind": "method",
-  "id": "crack_safe",
+  "id": "do:crack_safe",
+  "key": "crack_safe",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4051,7 +4612,8 @@
  },
  {
   "kind": "method",
-  "id": "rob_bank",
+  "id": "do:rob_bank",
+  "key": "rob_bank",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4103,7 +4665,8 @@
  },
  {
   "kind": "method",
-  "id": "hijack",
+  "id": "do:hijack",
+  "key": "hijack",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4150,7 +4713,8 @@
  },
  {
   "kind": "method",
-  "id": "run_corn",
+  "id": "do:run_corn",
+  "key": "run_corn",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4187,7 +4751,8 @@
  },
  {
   "kind": "method",
-  "id": "sell_corn",
+  "id": "do:sell_corn",
+  "key": "sell_corn",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4229,7 +4794,8 @@
  },
  {
   "kind": "method",
-  "id": "collect_slips",
+  "id": "do:collect_slips",
+  "key": "collect_slips",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4266,7 +4832,8 @@
  },
  {
   "kind": "method",
-  "id": "envelope",
+  "id": "do:envelope",
+  "key": "envelope",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4297,7 +4864,8 @@
  },
  {
   "kind": "method",
-  "id": "trade_goods",
+  "id": "do:trade_goods",
+  "key": "trade_goods",
   "gives": {
    "t": "cash",
    "k": "",
@@ -4328,7 +4896,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_gun",
+  "id": "do:buy_gun",
+  "key": "buy_gun",
   "gives": {
    "t": "have",
    "k": "gun",
@@ -4365,7 +4934,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_tools",
+  "id": "do:buy_tools",
+  "key": "buy_tools",
   "gives": {
    "t": "have",
    "k": "tools",
@@ -4402,7 +4972,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_old_car",
+  "id": "do:buy_old_car",
+  "key": "buy_old_car",
   "gives": {
    "t": "have",
    "k": "car",
@@ -4439,7 +5010,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_car",
+  "id": "do:buy_car",
+  "key": "buy_car",
   "gives": {
    "t": "have",
    "k": "motor",
@@ -4476,7 +5048,8 @@
  },
  {
   "kind": "method",
-  "id": "steal_car",
+  "id": "do:steal_car",
+  "key": "steal_car",
   "gives": {
    "t": "have",
    "k": "car",
@@ -4507,7 +5080,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_truck",
+  "id": "do:buy_truck",
+  "key": "buy_truck",
   "gives": {
    "t": "have",
    "k": "truck",
@@ -4544,7 +5118,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_still",
+  "id": "do:buy_still",
+  "key": "buy_still",
   "gives": {
    "t": "have",
    "k": "still",
@@ -4581,7 +5156,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_ring",
+  "id": "do:buy_ring",
+  "key": "buy_ring",
   "gives": {
    "t": "have",
    "k": "ring",
@@ -4618,7 +5194,8 @@
  },
  {
   "kind": "method",
-  "id": "rent_stall",
+  "id": "do:rent_stall",
+  "key": "rent_stall",
   "gives": {
    "t": "have",
    "k": "stall",
@@ -4655,7 +5232,8 @@
  },
  {
   "kind": "method",
-  "id": "sign_lease",
+  "id": "do:sign_lease",
+  "key": "sign_lease",
   "gives": {
    "t": "have",
    "k": "store",
@@ -4692,7 +5270,8 @@
  },
  {
   "kind": "method",
-  "id": "look_over",
+  "id": "do:look_over",
+  "key": "look_over",
   "gives": {
    "t": "case",
    "k": "store",
@@ -4723,7 +5302,8 @@
  },
  {
   "kind": "method",
-  "id": "look_over_safe",
+  "id": "do:look_over_safe",
+  "key": "look_over_safe",
   "gives": {
    "t": "case",
    "k": "safe",
@@ -4754,7 +5334,8 @@
  },
  {
   "kind": "method",
-  "id": "look_over_bank",
+  "id": "do:look_over_bank",
+  "key": "look_over_bank",
   "gives": {
    "t": "case",
    "k": "bank",
@@ -4785,7 +5366,8 @@
  },
  {
   "kind": "method",
-  "id": "find_partner",
+  "id": "do:find_partner",
+  "key": "find_partner",
   "gives": {
    "t": "crew",
    "k": "",
@@ -4816,7 +5398,8 @@
  },
  {
   "kind": "method",
-  "id": "lie_low",
+  "id": "do:lie_low",
+  "key": "lie_low",
   "gives": {
    "t": "cool",
    "k": "",
@@ -4847,7 +5430,8 @@
  },
  {
   "kind": "method",
-  "id": "out_of_town",
+  "id": "do:out_of_town",
+  "key": "out_of_town",
   "gives": {
    "t": "cool",
    "k": "",
@@ -4884,7 +5468,8 @@
  },
  {
   "kind": "method",
-  "id": "call_on",
+  "id": "do:call_on",
+  "key": "call_on",
   "gives": {
    "t": "tally",
    "k": "court",
@@ -4915,7 +5500,8 @@
  },
  {
   "kind": "method",
-  "id": "hire_runner",
+  "id": "do:hire_runner",
+  "key": "hire_runner",
   "gives": {
    "t": "tally",
    "k": "runners",
@@ -4952,7 +5538,8 @@
  },
  {
   "kind": "method",
-  "id": "take_bets",
+  "id": "do:take_bets",
+  "key": "take_bets",
   "gives": {
    "t": "tally",
    "k": "book",
@@ -4989,7 +5576,8 @@
  },
  {
   "kind": "method",
-  "id": "find_customer",
+  "id": "do:find_customer",
+  "key": "find_customer",
   "gives": {
    "t": "tally",
    "k": "route",
@@ -5020,7 +5608,8 @@
  },
  {
   "kind": "method",
-  "id": "take_envelope",
+  "id": "do:take_envelope",
+  "key": "take_envelope",
   "gives": {
    "t": "tally",
    "k": "envelopes",
@@ -5051,7 +5640,8 @@
  },
  {
   "kind": "method",
-  "id": "open_a_safe",
+  "id": "do:open_a_safe",
+  "key": "open_a_safe",
   "gives": {
    "t": "tally",
    "k": "safes",
@@ -5093,7 +5683,8 @@
  },
  {
   "kind": "method",
-  "id": "hold_up",
+  "id": "do:hold_up",
+  "key": "hold_up",
   "gives": {
    "t": "tally",
    "k": "stickups",
@@ -5135,7 +5726,8 @@
  },
  {
   "kind": "method",
-  "id": "take_a_bank",
+  "id": "do:take_a_bank",
+  "key": "take_a_bank",
   "gives": {
    "t": "tally",
    "k": "banks",
@@ -5187,7 +5779,8 @@
  },
  {
   "kind": "method",
-  "id": "write_to_paper",
+  "id": "do:write_to_paper",
+  "key": "write_to_paper",
   "gives": {
    "t": "tally",
    "k": "ink",
@@ -5224,7 +5817,8 @@
  },
  {
   "kind": "method",
-  "id": "take_car",
+  "id": "do:take_car",
+  "key": "take_car",
   "gives": {
    "t": "tally",
    "k": "cars",
@@ -5255,7 +5849,8 @@
  },
  {
   "kind": "method",
-  "id": "ask_singer",
+  "id": "do:ask_singer",
+  "key": "ask_singer",
   "gives": {
    "t": "tally",
    "k": "singers",
@@ -5286,7 +5881,8 @@
  },
  {
   "kind": "method",
-  "id": "practise",
+  "id": "do:practise",
+  "key": "practise",
   "gives": {
    "t": "tally",
    "k": "practice",
@@ -5317,7 +5913,8 @@
  },
  {
   "kind": "method",
-  "id": "shake_hands",
+  "id": "do:shake_hands",
+  "key": "shake_hands",
   "gives": {
    "t": "tally",
    "k": "votes",
@@ -5348,7 +5945,8 @@
  },
  {
   "kind": "method",
-  "id": "free_supper",
+  "id": "do:free_supper",
+  "key": "free_supper",
   "gives": {
    "t": "tally",
    "k": "votes",
@@ -5385,7 +5983,8 @@
  },
  {
   "kind": "method",
-  "id": "ask_about",
+  "id": "do:ask_about",
+  "key": "ask_about",
   "gives": {
    "t": "tally",
    "k": "clue",
@@ -5416,7 +6015,8 @@
  },
  {
   "kind": "method",
-  "id": "ask_neighbour",
+  "id": "do:ask_neighbour",
+  "key": "ask_neighbour",
   "gives": {
    "t": "tally",
    "k": "watchmen",
@@ -5447,7 +6047,8 @@
  },
  {
   "kind": "method",
-  "id": "walk_beat",
+  "id": "do:walk_beat",
+  "key": "walk_beat",
   "gives": {
    "t": "tally",
    "k": "patrol",
@@ -5478,14 +6079,15 @@
  },
  {
   "kind": "method",
-  "id": "write_piece",
+  "id": "do:write_piece",
+  "key": "write_piece",
   "gives": {
    "t": "tally",
    "k": "column",
    "n": 1
   },
   "who": "all",
-  "at": "newspaper,home",
+  "at": "newspaper",
   "hours": 5,
   "when": "day",
   "yield": [
@@ -5509,7 +6111,8 @@
  },
  {
   "kind": "method",
-  "id": "lesson",
+  "id": "do:lesson",
+  "key": "lesson",
   "gives": {
    "t": "tally",
    "k": "lesson",
@@ -5546,7 +6149,8 @@
  },
  {
   "kind": "method",
-  "id": "honest_day",
+  "id": "do:honest_day",
+  "key": "honest_day",
   "gives": {
    "t": "tally",
    "k": "straight",
@@ -5577,7 +6181,8 @@
  },
  {
   "kind": "method",
-  "id": "give_plate",
+  "id": "do:give_plate",
+  "key": "give_plate",
   "gives": {
    "t": "tally",
    "k": "fed",
@@ -5614,7 +6219,8 @@
  },
  {
   "kind": "method",
-  "id": "mend",
+  "id": "do:mend",
+  "key": "mend",
   "gives": {
    "t": "tally",
    "k": "mended",
@@ -5651,7 +6257,8 @@
  },
  {
   "kind": "method",
-  "id": "leave_for_good",
+  "id": "do:leave_for_good",
+  "key": "leave_for_good",
   "gives": {
    "t": "gone",
    "k": "",
@@ -5688,7 +6295,8 @@
  },
  {
   "kind": "method",
-  "id": "send_money",
+  "id": "do:send_money",
+  "key": "send_money",
   "gives": {
    "t": "tally",
    "k": "sent",
@@ -5725,7 +6333,8 @@
  },
  {
   "kind": "method",
-  "id": "train_horse",
+  "id": "do:train_horse",
+  "key": "train_horse",
   "gives": {
    "t": "tally",
    "k": "trained",
@@ -5762,7 +6371,8 @@
  },
  {
   "kind": "method",
-  "id": "run_race",
+  "id": "do:run_race",
+  "key": "run_race",
   "gives": {
    "t": "tally",
    "k": "races",
@@ -5799,7 +6409,8 @@
  },
  {
   "kind": "method",
-  "id": "rehearse",
+  "id": "do:rehearse",
+  "key": "rehearse",
   "gives": {
    "t": "tally",
    "k": "rehearsed",
@@ -5830,7 +6441,8 @@
  },
  {
   "kind": "method",
-  "id": "marathon",
+  "id": "do:marathon",
+  "key": "marathon",
   "gives": {
    "t": "tally",
    "k": "marathon",
@@ -5867,7 +6479,8 @@
  },
  {
   "kind": "method",
-  "id": "buy_land",
+  "id": "do:buy_land",
+  "key": "buy_land",
   "gives": {
    "t": "have",
    "k": "land",
@@ -5904,7 +6517,8 @@
  },
  {
   "kind": "method",
-  "id": "talk_it_out",
+  "id": "do:talk_it_out",
+  "key": "talk_it_out",
   "gives": {
    "t": "even",
    "k": "",
@@ -5935,7 +6549,8 @@
  },
  {
   "kind": "method",
-  "id": "beat_him",
+  "id": "do:beat_him",
+  "key": "beat_him",
   "gives": {
    "t": "even",
    "k": "",
@@ -5966,7 +6581,8 @@
  },
  {
   "kind": "method",
-  "id": "tell_the_law",
+  "id": "do:tell_the_law",
+  "key": "tell_the_law",
   "gives": {
    "t": "even",
    "k": "",
@@ -5984,7 +6600,7 @@
   "cost": 0,
   "risk": 0,
   "bad": 0,
-  "wrong": 0.3,
+  "wrong": 0,
   "low": 0.8,
   "skill": "",
   "min": 0,
@@ -5997,7 +6613,8 @@
  },
  {
   "kind": "method",
-  "id": "shoot_him",
+  "id": "do:shoot_him",
+  "key": "shoot_him",
   "gives": {
    "t": "even",
    "k": "",
@@ -6034,7 +6651,8 @@
  },
  {
   "kind": "method",
-  "id": "sell_him",
+  "id": "do:sell_him",
+  "key": "sell_him",
   "gives": {
    "t": "sold",
    "k": "",
@@ -6065,7 +6683,8 @@
  },
  {
   "kind": "method",
-  "id": "hold_him_up",
+  "id": "do:hold_him_up",
+  "key": "hold_him_up",
   "gives": {
    "t": "took",
    "k": "",
@@ -6102,7 +6721,8 @@
  },
  {
   "kind": "method",
-  "id": "warn_him",
+  "id": "do:warn_him",
+  "key": "warn_him",
   "gives": {
    "t": "warned",
    "k": "",
@@ -6133,7 +6753,8 @@
  },
  {
   "kind": "method",
-  "id": "pay_back",
+  "id": "do:pay_back",
+  "key": "pay_back",
   "gives": {
    "t": "paid",
    "k": "",

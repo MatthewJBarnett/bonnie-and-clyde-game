@@ -28,6 +28,8 @@ public:
 	FString StrangerLine(uint32 Seed) const;
 	const FString& GetStrangerKin() const { return StrangerKin; }
 	/** Prices here belong to missions: leave them alone. */
+	/** What people say in passing. Mood: blood care need glad. */
+	const TArray<FString>* FindVoices(FName Mood) const { return Voices.Find(Mood); }
 	bool IsPriceHeld(FName Place) const { return PriceHeld.Contains(Place); }
 
 private:
@@ -40,5 +42,6 @@ private:
 	TArray<FString> Families;
 	TArray<FString> Lines;
 	FString StrangerKin;
+	TMap<FName, TArray<FString>> Voices;
 	TArray<FName> PriceHeld;
 };

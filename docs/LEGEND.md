@@ -24,7 +24,7 @@ Written, not compiled. Checked with the project lint and against stand-in engine
 | `Cents`, `Things` | taken or given; objects `{Id, Mark, Count, Cents, From, To}`, a stolen car with its plate |
 | `Place`, `Town`, `Position`, `Hours`, `Mission` | where and when (total game hours) |
 
-`OnDeed(Id, bNew)` and the event `BC.Event.Life.Deed` tell of new and grown deeds. `WriteDeed`, `WriteThing`, `WriteHow` add what no event tells. Beyond 140, small deeds are dropped; those with somebody dead, an object, a mission, or $20 and more, never.
+`OnDeed(Id, bNew)` and the event `BC.Event.Life.Deed` tell of new and grown deeds. `WriteDeed`, `WriteThing`, `WriteHow` add what no event tells. Beyond 45, small deeds are dropped, beyond 80 old robberies too; those with somebody dead, an object or a mission, never.
 
 ## How word travels
 A **note** is one piece of paper or one thing people repeat: what, where, when, whom it names, the look, who says so. It has a list of holders. The holders are nodes (`word.js`): five sheriff's or police offices, four papers, the radio, the talk of five towns, and Hamer.
@@ -119,12 +119,12 @@ Missions pay fame and sympathy into the legend. It sets, for any mission, line o
 ## Files
 `BCLife`: `BCRecordComponent`, `BCWord`, `BCLegend`, `BCLegendBook`, `BCLegendStateComponent`, `BCLegendPlayerComponent`, `BCLegendLook`, `BCLegendDev`. `BCLaw`: `BCLawHunter` rewritten, reports, sight, dispatch and courts changed. Texts and all numbers: `src/content/legend` (`node src/content/legend/_check.mjs`), exported as `legend.json`.
 **Console:** `BC.Legend show | word | table | why | song | days <n> | play <showman|butcher|ghost>`.
-**Cost** (estimates): once a second over at most 110 notes and 24 stories; one car when a messenger is near. Joining 3 to 6 KB, then under 20 B/s. Save 15 to 35 KB late in the game, more than the 8 KB we aim for.
+**Cost** (estimates): once a second over at most 40 notes and 18 stories; one car when a messenger is near. Joining 3 to 6 KB, then under 20 B/s. Save late in the game: word and legend 8 to 13 KB, record 4 to 10 KB, for an aim of 8 KB each. Small things are forgotten first: a lamp at odd hours after a week, a till after a fortnight, a killing after a season; photographs and prints stay.
 
 ## What the simulation shows
 `node tools/legend-sim.mjs`. It uses the same `rules.js`, and fails when `BCLawHunter.cpp` has other numbers. It is a model of the rules, not of the game: how often players meet witnesses or heed a warning is assumed.
 - By day the wire beats a car on all 20 roads between offices; at night the car wins on 18; with the line cut on all 20.
-- Recognised in the next town: careless crew 94%, careful crew 3%.
+- Recognised in the next town: careless crew 94%, average crew 49%, careful crew 3%. Of the times the average crew is recognised, 97% have a cause it can name: its face (59%) or its car (39%). The rest is a wrong or thin paper that fitted by chance.
 - After 813 days: showman hero, butcher butcher, ghost ghost, random mostly famous, quiet thief a small hero or nobody. Jailed by Hamer: ghost 0.4 times, creature of habit 6.7, the same player who changes habits after meeting him 2.5.
 
 ## Check when compiling

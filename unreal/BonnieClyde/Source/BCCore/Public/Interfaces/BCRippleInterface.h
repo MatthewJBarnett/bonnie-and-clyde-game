@@ -18,8 +18,10 @@ struct BCCORE_API FBCStandIn
 {
 	GENERATED_BODY()
 
-	/** The resident they come after. */
+	/** The resident they come after. BCLife gives them a body and a day under this id. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FName Resident;
+	/** Their own id, for whoever keeps minds or files about people: resident_next_2. The same person has the same id everywhere; nobody else makes successors. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FName Id;
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FString Name;
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") bool bFemale = false;
 	/** "his cousin from Galveston". */
@@ -32,6 +34,20 @@ struct BCCORE_API FBCStandIn
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") int32 Seed = 0;
 	/** False while they are still on the way: hours to days after the death. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ripple") bool bHere = false;
+};
+
+/** What a district is like just now, because of what has been done there. */
+USTRUCT(BlueprintType)
+struct BCCORE_API FBCRippleMood
+{
+	GENERATED_BODY()
+
+	/** 0 to 1. Fear is after robberies and killings alike, Blood after killings only, Care after robberies: little money about. They fade in days. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ripple") float Fear = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Ripple") float Blood = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Ripple") float Care = 0.f;
+	/** What people talk about in passing: blood care need glad, or none. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ripple") FName Talk;
 };
 
 /** For what no event and no record tells: a cause paid off, a gun left behind. */
@@ -48,6 +64,8 @@ struct BCCORE_API FBCRippleReport
 	UPROPERTY(BlueprintReadWrite, Category = "Ripple") int32 Cents = 0;
 	/** gun, wear or food, when that matters. */
 	UPROPERTY(BlueprintReadWrite, Category = "Ripple") FName Item;
+	/** Done by somebody who is not of the crew (docs/MINDS.md): the till is empty all the same, but it never comes back to the players. */
+	UPROPERTY(BlueprintReadWrite, Category = "Ripple") bool bOthers = false;
 };
 
 DECLARE_MULTICAST_DELEGATE(FBCRippleChanged);
@@ -81,6 +99,16 @@ public:
 	/** For the last page of the game: what came of it, a sentence for each thing that came back, oldest first. */
 	virtual void GetEpilogue(TArray<FString>& Out) const = 0;
 
+	/** The mood of the district around this point. False before the world has started. Not for every frame. */
+	virtual bool GetMood(const FVector& At, FBCRippleMood& Out) const = 0;
+
 	// ---- Server
+	/** 1 is the usual money in drawers and safe, 0.3 the least: people who have been robbed send it away. Multiply what a robbery finds. */
+	virtual float GetTakeFactor(FName PlaceId) const = 0;
+	/**
+	 * A stranger without a name has just been killed here: who was it? True for somebody whose family is part of the web, with name and work; that family then grieves, once the
+	 * record of deeds has the same name in Dead. Ask before inventing a name, never for somebody who has one.
+	 */
+	virtual bool NameVictim(const FVector& At, FString& OutName, FString& OutWork) = 0;
 	virtual void ReportRipple(const FBCRippleReport& Report) = 0;
 };

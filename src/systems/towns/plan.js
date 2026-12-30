@@ -1,0 +1,22 @@
+// Town plans. Uses world.townPlan when the world system is present; otherwise a flat stand-in grid so towns can be built and tested alone.
+import {TOWNS,LOCATIONS} from '../../data/locations.js';
+import {rng} from '../../core/rng.js';
+// v:[x,z0,z1] h:[z,x0,x1]; trailing 1 = main street
+const GRID={
+ dallas:{half:6,walk:3,v:[[-262,540,960],[-175,436,790],[-68,540,790],[32,390,960,1],[124,436,1050],[214,390,1050,1],[362,320,1050],[448,320,875],[512,541,880],[602,541,800]],h:[[320,362,560],[390,-20,362],[436,-175,560],[541,-262,602],[612,-262,520,1],[709,-262,602,1],[790,-262,602],[875,32,520],[960,-20,448],[1050,60,448]]},
+ west_dallas:{half:4,walk:0,dirt:true,v:[[-930,470,760,1],[-815,500,770],[-740,530,790],[-662,600,760]],h:[[534,-1010,-690],[594,-1030,-620,1],[690,-1010,-620],[766,-930,-640]]},
+ joplin:{half:6,walk:3,v:[[1068,-1500,-1150],[1158,-1500,-1120,1],[1236,-1470,-1160]],h:[[-1450,1000,1300],[-1386,1000,1330],[-1322,960,1380,1],[-1256,980,1380],[-1190,1000,1320]]},
+ gibsland:{half:5,walk:2,v:[[1556,1320,1560,1],[1605,1380,1520]],h:[[1446,1450,1710,1],[1395,1480,1640],[1500,1490,1660]]},
+ boise_city:{half:5,walk:2,v:[[-1594,-1160,-900,1],[-1545,-1110,-960]],h:[[-1040,-1720,-1430,1],[-985,-1700,-1480],[-1095,-1680,-1480]]}};
+const LOT={bank:[18,22],train_station:[60,30],police:[22,18],hotel:[22,26],cafe:[14,20],newspaper:[18,22],theatre:[20,30],garage:[22,20],speakeasy:[16,22],fence:[18,22],armory:[36,34],hospital:[40,34],courthouse:[34,26],safehouse:[24,24],house:[20,24],camp:[40,36],church:[18,30],dancehall:[30,30],market:[56,40],gym:[18,24],grain:[60,50]};
+const inTown=l=>TOWNS.find(t=>Math.hypot(l.x-t.x,l.z-t.z)<t.radius);
+function fake(t,H){const G=GRID[t.id],R=rng('plan'+t.id),st=[];for(const[c,a,b,m]of G.v)st.push({v:true,c,a,b,m:G.half+G.walk,main:!!m});for(const[c,a,b,m]of G.h)st.push({v:false,c,a,b,m:G.half+G.walk,main:!!m});
+ const rects=st.map(s=>s.v?{x0:s.c-s.m,x1:s.c+s.m,z0:s.a,z1:s.b}:{z0:s.c-s.m,z1:s.c+s.m,x0:s.a,x1:s.b}),placed=[],lots=[],hit=(a,b,m=.1)=>a.x0<b.x1-m&&a.x1>b.x0+m&&a.z0<b.z1-m&&a.z1>b.z0+m;
+ for(const l of LOCATIONS){if(inTown(l)!==t)continue;const[w,d]=l.id==='dallas_mansion'?[44,46]:LOT[l.type]||[14,20];let best=null;for(const[h,vx,vz]of[[0,0,1],[Math.PI,0,-1],[Math.PI/2,1,0],[-Math.PI/2,-1,0]]){const ax=vx?d/2:w/2,az=vx?w/2:d/2;let gap=1e9,sh=0;for(const s of st){if(s.v!==!!vx)continue;const o=vx?l.z:l.x;if(o<s.a+2||o>s.b-2)continue;const g=(s.c-(vx?l.x:l.z))*(vx||vz)-s.m-d/2;if(g>-6&&g<gap)gap=g}
+   if(gap>1e8)continue;const mv=Math.min(0,gap)||0,x=l.x+vx*mv,z=l.z+vz*mv,r={x0:x-ax,x1:x+ax,z0:z-az,z1:z+az};let bad=0;for(const q of[...rects,...placed])if(hit(r,q,.4))bad++;const sc=bad*200+gap;if(!best||sc<best.sc)best={sc,h,r,x,z,bad}}
+  if(!best)best={h:0,x:l.x,z:l.z,r:{x0:l.x-w/2,x1:l.x+w/2,z0:l.z-d/2,z1:l.z+d/2}};placed.push(best.r);lots.push({x:best.x,z:best.z,w,d,heading:best.h,frontage:w,zone:['house','safehouse','camp'].includes(l.type)?'residential':'commercial',locationId:l.id})}
+ for(const s of [...st].sort((a,b)=>b.main-a.main))for(const side of[-1,1])for(let u=s.a+2;u<s.b-9;){const mid=s.v?[s.c,u+8]:[u+8,s.c],cd=Math.hypot(mid[0]-t.x,mid[1]-t.z)/t.radius,zone=t.id==='west_dallas'?'residential':cd<(t.size==='city'?.8:t.size==='town'?.5:.4)?'commercial':'residential';const w=zone==='commercial'?R.int(12,20):R.int(16,22);let ok=false;
+   for(const d of[24,19,14]){for(const ww of[w,Math.max(9,w*.65|0)]){if(u+ww>s.b)continue;const a=s.m+.1,b=a+d,r=s.v?{z0:u,z1:u+ww,x0:side>0?s.c+a:s.c-b,x1:side>0?s.c+b:s.c-a}:{x0:u,x1:u+ww,z0:side>0?s.c+a:s.c-b,z1:side>0?s.c+b:s.c-a};if([...rects,...placed].some(q=>hit(r,q,.05)))continue;if(Math.hypot((r.x0+r.x1)/2-t.x,(r.z0+r.z1)/2-t.z)>t.radius)continue;placed.push(r);lots.push({x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2,w:ww,d,heading:s.v?(side>0?-Math.PI/2:Math.PI/2):(side>0?Math.PI:0),frontage:ww,zone});u+=ww+(zone==='residential'?1.5:.1);ok=true;break}if(ok)break}if(!ok)u+=2}
+ return{fake:true,town:t,y:0,dirt:G.dirt,lots:lots.map(l=>({...l,y:H(l.x,l.z)})),streets:st.map((s,i)=>({id:i,kind:G.dirt?'dirt':'street',width:G.half*2,walk:G.walk,main:s.main,points:s.v?[{x:s.c,y:0,z:s.a},{x:s.c,y:0,z:s.b}]:[{x:s.a,y:0,z:s.c},{x:s.b,y:0,z:s.c}]}))}}
+export function townPlans(ctx){const W=ctx.sys.world,out=[];for(const t of TOWNS){let p=null;try{p=W?.townPlan?.(t.id)}catch(e){ctx.reportError('towns:plan',e)}if(!p?.lots?.length)p=fake(t,(x,z)=>W.heightAt(x,z));out.push({id:t.id,town:t,name:t.name,plan:p})}return out}
+export const townOf=inTown;

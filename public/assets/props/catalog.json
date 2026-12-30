@@ -1,0 +1,3 @@
+[
+{"name": "crate", "file": "props/crate.glb", "size": [0.76, 0.46, 0.46], "tris": 456, "lodTris": [456, 432], "tags": ["container", "wood", "breakable"], "notes": "nailed pine shipping crate", "collision": [{"size": [0.76, 0.46, 0.46], "pos": [0.0, 0.23, -0.0]}]}
+]

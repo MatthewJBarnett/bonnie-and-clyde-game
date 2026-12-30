@@ -1,0 +1,22 @@
+import * as THREE from 'three';
+// Kinematic single-track car with the physics body interface. Used when the physics system is not in the build.
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x, q1 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+export class SimpleBody {
+  constructor(ctx, o) { this.ctx = ctx; this.o = o; this.entity = o.entity; this.mass = o.mass; this.half = o.halfExtents; this.controls = { throttle: 0, steer: 0, brake: 0, handbrake: 0 }; this.up = new THREE.Vector3(0, 1, 0); this.quat = new THREE.Quaternion(); this.vel = new THREE.Vector3(); this.angVel = new THREE.Vector3(); this.fs = 0; this.lat = 0; this.steer = 0; this.onGround = true; this.engineOn = true; this.powerScale = 1; this.rpm01 = 0; this.load01 = 0; this.gear = 1; this.submerged = 0; this.scrape = 0; this.wheels = o.wheels.map((w, index) => ({ ...w, index, front: w.z > 0, spin: 0, steer: 0, compression: .5, contact: true, slip: 0, hubY: w.radius, grip: 1, flat: false, surface: 'dirt', pos: new THREE.Vector3() })); this.wb = Math.abs(o.wheels[0].z - o.wheels[o.wheels.length - 1].z) || 2.6; this.setPose(o.entity.pos, o.entity.heading); }
+  get speed() { return Math.hypot(this.fs, this.lat); } get forwardSpeed() { return this.fs; }
+  wake() {} dispose() {}
+  setPose(p, h) { const e = this.entity; if (p !== e.pos) e.pos.copy(p); e.heading = h ?? e.heading; this.fs = this.lat = 0; this.write(0); }
+  applyImpulse(v) { const h = this.entity.heading, s = Math.sin(h), c = Math.cos(h); this.fs += (v.x * s + v.z * c) / this.mass; this.lat += (v.x * c - v.z * s) / this.mass; }
+  localPoint(w, out = new THREE.Vector3()) { return out.copy(w).sub(this.entity.pos).applyQuaternion(q1.copy(this.quat).invert()); }
+  worldPoint(l, out = new THREE.Vector3()) { return out.copy(l).applyQuaternion(this.quat).add(this.entity.pos); }
+  step(dt) {
+    if (!(dt > 0)) return; const c = this.controls, e = this.entity, W = this.ctx.sys.world, top = this.o.engine.topSpeed; let th = clamp(c.throttle, -1, 1), br = clamp(c.brake, 0, 1); const hb = +c.handbrake || 0; if (!this.engineOn) th = 0; if (th < 0 && this.fs > .8) { br = Math.max(br, -th); th = 0; }
+    const a = (this.o.engine.torque / this.mass) * 24 * this.powerScale; this.fs += th * a * dt * Math.max(0, 1 - Math.abs(this.fs) / (th < 0 ? 7 : top)); const dec = (br * 7.5 + hb * 5 + (th ? .1 : .7)) * dt; this.fs = Math.abs(this.fs) <= dec ? 0 : this.fs - Math.sign(this.fs) * dec;
+    const lim = Math.min(.6, Math.atan(this.wb * 7.5 / Math.max(1, this.fs * this.fs)) + .05); this.steer += clamp(-clamp(c.steer, -1, 1) * lim - this.steer, -2.5 * dt, 2.5 * dt); e.heading += this.fs * Math.tan(this.steer) / this.wb * dt; this.lat += (hb ? this.fs * this.steer * .8 : 0) * dt; this.lat *= Math.exp(-dt * (hb ? 1.5 : 6));
+    const s = Math.sin(e.heading), k = Math.cos(e.heading); this.vel.set(s * this.fs + k * this.lat, 0, k * this.fs - s * this.lat); e.pos.addScaledVector(this.vel, dt);
+    for (const v of this.ctx.entities.near(e.pos.x, e.pos.z, 6, 'vehicle')) { if (v === e || !v.alive) continue; const dx = e.pos.x - v.pos.x, dz = e.pos.z - v.pos.z, d = Math.hypot(dx, dz) || 1, r = this.half.x + (v.data.body?.half?.x || .9) + .5; if (d < r) { const cs = Math.abs(this.fs); e.pos.x += dx / d * (r - d); e.pos.z += dz / d * (r - d); if (cs > 2) this.ctx.bus.emit('vehicle:impact', { vehicle: e, speed: cs, other: v, point: v.pos.clone().lerp(e.pos, .5).setY(e.pos.y + .7) }); this.fs *= .3; } }
+    const sl = Math.min(1, Math.abs(this.lat) / 4 + (br > .9 && Math.abs(this.fs) > 8 ? .7 : 0) + (hb && Math.abs(this.fs) > 3 ? .8 : 0)), sf = W.surfaceAt(e.pos.x, e.pos.z); for (const w of this.wheels) { w.spin += this.fs / w.radius * dt * (hb && !w.front ? 0 : 1); w.steer = w.front ? this.steer : 0; w.slip = sl; w.surface = sf; }
+    this.rpm01 += (clamp(.14 + (Math.abs(this.fs) % (top / 2.6)) / (top / 2.6) * .7, 0, 1) - this.rpm01) * Math.min(1, dt * 6); this.load01 = Math.abs(th); this.write(dt);
+  }
+  write() { const e = this.entity, W = this.ctx.sys.world, y = W.heightAt(e.pos.x, e.pos.z); e.pos.y = y; this.up.copy(W.normalAt(e.pos.x, e.pos.z)); this.quat.setFromAxisAngle(Y, e.heading).premultiply(q1.setFromUnitVectors(Y, this.up)); e.vel.copy(this.vel); for (const w of this.wheels) { w.pos.set(w.x, 0, w.z); this.worldPoint(w.pos, w.pos); } if (e.object3D) { e.object3D.position.copy(e.pos); e.object3D.quaternion.copy(this.quat); } }
+}

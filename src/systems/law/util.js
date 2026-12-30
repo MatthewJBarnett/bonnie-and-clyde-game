@@ -1,0 +1,12 @@
+import * as THREE from 'three';
+export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+export const lerp=(a,b,t)=>a+(b-a)*t;
+export const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+export const wrap=a=>{a=(a+Math.PI)%(Math.PI*2);if(a<0)a+=Math.PI*2;return a-Math.PI};
+export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+export const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export const headingTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+export const pick=a=>a[Math.floor(Math.random()*a.length)];
+export const rand=(a,b)=>a+Math.random()*(b-a);
+export const xz=p=>({x:+p.x.toFixed(1),z:+p.z.toFixed(1)});
+export const isLaw=e=>e.faction==='police'||e.faction==='ranger'||e.data?.lawKind!=null;

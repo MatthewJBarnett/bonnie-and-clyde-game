@@ -1,0 +1,38 @@
+{
+ "name": "dirt_road",
+ "size_m": [
+  2.5,
+  2.5
+ ],
+ "res": 4096,
+ "height_m": 0.0204,
+ "height_zero": 0.48,
+ "albedo_mean": [
+  0.3688,
+  0.2306,
+  0.1124
+ ],
+ "luminance": 0.235,
+ "roughness_mean": 0.911,
+ "roughness_range": [
+  0.824,
+  0.973
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "road",
+  "farm"
+ ],
+ "notes": "Packed dirt road, tan",
+ "mb": 19.4,
+ "maps": {
+  "json": "dirt_road/dirt_road.json",
+  "basecolor": "dirt_road/dirt_road_basecolor.jpg",
+  "height": "dirt_road/dirt_road_height.png",
+  "normal": "dirt_road/dirt_road_normal.jpg",
+  "orm": "dirt_road/dirt_road_orm.jpg"
+ }
+}

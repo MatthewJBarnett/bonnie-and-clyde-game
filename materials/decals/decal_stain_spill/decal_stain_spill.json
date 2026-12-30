@@ -1,0 +1,26 @@
+{
+ "name": "decal_stain_spill",
+ "kind": "decal",
+ "size_m": [
+  0.8,
+  0.8
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.185,
+ "phys": "",
+ "tags": [
+  "decal",
+  "stain",
+  "floor"
+ ],
+ "notes": "Coffee, whiskey or medicine soaked into boards",
+ "mb": 2.0,
+ "maps": {
+  "basecolor": "decals/decal_stain_spill/decal_stain_spill_basecolor.png",
+  "normal": "decals/decal_stain_spill/decal_stain_spill_normal.jpg",
+  "orm": "decals/decal_stain_spill/decal_stain_spill_orm.jpg"
+ }
+}

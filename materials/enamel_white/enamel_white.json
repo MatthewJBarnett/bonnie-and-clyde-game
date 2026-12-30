@@ -1,0 +1,39 @@
+{
+ "name": "enamel_white",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.0005,
+ "height_zero": 0.729,
+ "albedo_mean": [
+  0.7243,
+  0.6552,
+  0.5929
+ ],
+ "luminance": 0.7,
+ "roughness_mean": 0.167,
+ "roughness_range": [
+  0.102,
+  0.229
+ ],
+ "metallic_mean": 0.0,
+ "phys": "ceramic",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "kitchen",
+  "sign",
+  "hospital"
+ ],
+ "notes": "White porcelain enamel, chipped to black ground coat and rust",
+ "mb": 3.6,
+ "maps": {
+  "basecolor": "enamel_white/enamel_white_basecolor.jpg",
+  "height": "enamel_white/enamel_white_height.png",
+  "normal": "enamel_white/enamel_white_normal.jpg",
+  "orm": "enamel_white/enamel_white_orm.jpg"
+ }
+}

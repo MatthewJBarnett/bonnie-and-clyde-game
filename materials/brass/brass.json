@@ -1,0 +1,37 @@
+{
+ "name": "brass",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": 4096,
+ "height_m": 0.0001,
+ "height_zero": 0.55,
+ "albedo_mean": [
+  0.5984,
+  0.4323,
+  0.1279
+ ],
+ "luminance": 0.42,
+ "roughness_mean": 0.339,
+ "roughness_range": [
+  0.218,
+  0.468
+ ],
+ "metallic_mean": 0.905,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "trim"
+ ],
+ "notes": "Handled brass with brown tarnish: teller cages, door plates, shell cases",
+ "mb": 7.4,
+ "maps": {
+  "basecolor": "brass/brass_basecolor.jpg",
+  "height": "brass/brass_height.png",
+  "normal": "brass/brass_normal.jpg",
+  "orm": "brass/brass_orm.jpg"
+ }
+}

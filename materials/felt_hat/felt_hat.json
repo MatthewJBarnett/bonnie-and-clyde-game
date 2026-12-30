@@ -1,0 +1,36 @@
+{
+ "name": "felt_hat",
+ "size_m": [
+  0.15,
+  0.15
+ ],
+ "res": 4096,
+ "height_m": 0.00069,
+ "height_zero": 0.475,
+ "albedo_mean": [
+  0.1284,
+  0.1049,
+  0.0618
+ ],
+ "luminance": 0.1,
+ "roughness_mean": 0.94,
+ "roughness_range": [
+  0.921,
+  0.95
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "felt"
+ ],
+ "notes": "Fur felt for hats; tint for other colours",
+ "mb": 17.4,
+ "maps": {
+  "basecolor": "felt_hat/felt_hat_basecolor.jpg",
+  "height": "felt_hat/felt_hat_height.png",
+  "normal": "felt_hat/felt_hat_normal.jpg",
+  "orm": "felt_hat/felt_hat_orm.jpg"
+ }
+}

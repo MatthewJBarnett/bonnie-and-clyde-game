@@ -1,0 +1,41 @@
+{
+ "name": "wallpaper_damask",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00474,
+ "height_zero": 0.534,
+ "albedo_mean": [
+  0.1127,
+  0.0436,
+  0.0262
+ ],
+ "luminance": 0.055,
+ "roughness_mean": 0.794,
+ "roughness_range": [
+  0.739,
+  0.841
+ ],
+ "metallic_mean": 0.0,
+ "phys": "paper",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "wallpaper",
+  "rich",
+  "saloon",
+  "hotel",
+  "pattern"
+ ],
+ "notes": "Deep red damask for hotels, saloons, mansions; 0.3 x 0.4 m repeat",
+ "mb": 9.1,
+ "maps": {
+  "basecolor": "wallpaper_damask/wallpaper_damask_basecolor.jpg",
+  "height": "wallpaper_damask/wallpaper_damask_height.png",
+  "normal": "wallpaper_damask/wallpaper_damask_normal.jpg",
+  "orm": "wallpaper_damask/wallpaper_damask_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "bark_elm",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.01465,
+ "height_zero": 0.294,
+ "albedo_mean": [
+  0.1556,
+  0.1229,
+  0.0924
+ ],
+ "luminance": 0.13,
+ "roughness_mean": 0.93,
+ "roughness_range": [
+  0.868,
+  0.992
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "bark",
+  "tree",
+  "pattern"
+ ],
+ "notes": "American elm; x goes round the trunk",
+ "mb": 17.4,
+ "maps": {
+  "json": "bark_elm/bark_elm.json",
+  "basecolor": "bark_elm/bark_elm_basecolor.jpg",
+  "height": "bark_elm/bark_elm_height.png",
+  "normal": "bark_elm/bark_elm_normal.jpg",
+  "orm": "bark_elm/bark_elm_orm.jpg"
+ }
+}

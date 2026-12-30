@@ -1,0 +1,39 @@
+{
+ "name": "linoleum",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00207,
+ "height_zero": 0.606,
+ "albedo_mean": [
+  0.2221,
+  0.1959,
+  0.1044
+ ],
+ "luminance": 0.2,
+ "roughness_mean": 0.404,
+ "roughness_range": [
+  0.343,
+  0.677
+ ],
+ "metallic_mean": 0.0,
+ "phys": "linoleum",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "kitchen",
+  "poor",
+  "pattern"
+ ],
+ "notes": "Printed linoleum, 0.2 m repeat, worn to the jute",
+ "mb": 8.8,
+ "maps": {
+  "basecolor": "linoleum/linoleum_basecolor.jpg",
+  "height": "linoleum/linoleum_height.png",
+  "normal": "linoleum/linoleum_normal.jpg",
+  "orm": "linoleum/linoleum_orm.jpg"
+ }
+}

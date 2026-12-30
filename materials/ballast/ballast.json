@@ -1,0 +1,36 @@
+{
+ "name": "ballast",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.07775,
+ "height_zero": 0.495,
+ "albedo_mean": [
+  0.1488,
+  0.1177,
+  0.0885
+ ],
+ "luminance": 0.12,
+ "roughness_mean": 0.86,
+ "roughness_range": [
+  0.794,
+  0.926
+ ],
+ "metallic_mean": 0.0,
+ "phys": "gravel",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "rail"
+ ],
+ "notes": "Track ballast with brake dust and oil",
+ "mb": 13.5,
+ "maps": {
+  "basecolor": "ballast/ballast_basecolor.jpg",
+  "height": "ballast/ballast_height.png",
+  "normal": "ballast/ballast_normal.jpg",
+  "orm": "ballast/ballast_orm.jpg"
+ }
+}

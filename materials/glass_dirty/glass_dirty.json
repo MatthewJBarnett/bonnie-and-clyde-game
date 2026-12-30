@@ -1,0 +1,38 @@
+{
+ "name": "glass_dirty",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.00053,
+ "height_zero": 0.545,
+ "albedo_mean": [
+  0.4344,
+  0.3255,
+  0.2294
+ ],
+ "luminance": 0.3305,
+ "roughness_mean": 0.192,
+ "roughness_range": [
+  0.065,
+  0.381
+ ],
+ "metallic_mean": 0.0,
+ "phys": "glass",
+ "normal_format": "directx",
+ "tags": [
+  "glass",
+  "window"
+ ],
+ "notes": "Drawn cylinder glass: wavy normal, dust, dried drops, wipe marks. Alpha = dirt cover",
+ "mb": 34.9,
+ "maps": {
+  "json": "glass_dirty/glass_dirty.json",
+  "basecolor": "glass_dirty/glass_dirty_basecolor.png",
+  "height": "glass_dirty/glass_dirty_height.png",
+  "normal": "glass_dirty/glass_dirty_normal.jpg",
+  "opacity": "glass_dirty/glass_dirty_opacity.jpg",
+  "orm": "glass_dirty/glass_dirty_orm.jpg"
+ }
+}

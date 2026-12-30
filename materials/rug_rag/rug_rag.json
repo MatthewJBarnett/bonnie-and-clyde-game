@@ -1,0 +1,39 @@
+{
+ "name": "rug_rag",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00732,
+ "height_zero": 0.484,
+ "albedo_mean": [
+  0.1584,
+  0.1233,
+  0.0853
+ ],
+ "luminance": 0.13,
+ "roughness_mean": 0.94,
+ "roughness_range": [
+  0.94,
+  0.94
+ ],
+ "metallic_mean": 0.0,
+ "phys": "carpet",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "rug",
+  "poor",
+  "pattern"
+ ],
+ "notes": "Loom-woven rag rug, strips run across the picture",
+ "mb": 14.4,
+ "maps": {
+  "basecolor": "rug_rag/rug_rag_basecolor.jpg",
+  "height": "rug_rag/rug_rag_height.png",
+  "normal": "rug_rag/rug_rag_normal.jpg",
+  "orm": "rug_rag/rug_rag_orm.jpg"
+ }
+}

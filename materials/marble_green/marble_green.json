@@ -1,0 +1,38 @@
+{
+ "name": "marble_green",
+ "size_m": [
+  1.5,
+  1.5
+ ],
+ "res": 4096,
+ "height_m": 0.00026,
+ "height_zero": 0.537,
+ "albedo_mean": [
+  0.0285,
+  0.0393,
+  0.0254
+ ],
+ "luminance": 0.035,
+ "roughness_mean": 0.223,
+ "roughness_range": [
+  0.118,
+  0.321
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "marble",
+  "interior",
+  "bank",
+  "hotel"
+ ],
+ "notes": "Verde antique: base courses, teller counters",
+ "mb": 4.8,
+ "maps": {
+  "basecolor": "marble_green/marble_green_basecolor.jpg",
+  "height": "marble_green/marble_green_height.png",
+  "normal": "marble_green/marble_green_normal.jpg",
+  "orm": "marble_green/marble_green_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "brick_red",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01271,
+ "height_zero": 0.593,
+ "albedo_mean": [
+  0.2231,
+  0.1204,
+  0.0788
+ ],
+ "luminance": 0.135,
+ "roughness_mean": 0.871,
+ "roughness_range": [
+  0.793,
+  0.946
+ ],
+ "metallic_mean": 0.0,
+ "phys": "brick",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "brick"
+ ],
+ "notes": "Common bond, hand-made face brick, 218 x 67 mm module",
+ "mb": 12.2,
+ "maps": {
+  "json": "brick_red/brick_red.json",
+  "basecolor": "brick_red/brick_red_basecolor.jpg",
+  "height": "brick_red/brick_red_height.png",
+  "normal": "brick_red/brick_red_normal.jpg",
+  "orm": "brick_red/brick_red_orm.jpg"
+ }
+}

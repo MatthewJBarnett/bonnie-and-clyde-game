@@ -1,0 +1,38 @@
+{
+ "name": "gravel",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.03283,
+ "height_zero": 0.372,
+ "albedo_mean": [
+  0.3151,
+  0.2315,
+  0.1312
+ ],
+ "luminance": 0.23,
+ "roughness_mean": 0.9,
+ "roughness_range": [
+  0.821,
+  0.958
+ ],
+ "metallic_mean": 0.0,
+ "phys": "gravel",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "road",
+  "shoulder",
+  "yard"
+ ],
+ "notes": "Loose crushed stone and pebbles in dust",
+ "mb": 15.0,
+ "maps": {
+  "basecolor": "gravel/gravel_basecolor.jpg",
+  "height": "gravel/gravel_height.png",
+  "normal": "gravel/gravel_normal.jpg",
+  "orm": "gravel/gravel_orm.jpg"
+ }
+}

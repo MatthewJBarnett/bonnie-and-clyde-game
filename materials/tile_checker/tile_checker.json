@@ -1,0 +1,40 @@
+{
+ "name": "tile_checker",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00242,
+ "height_zero": 0.869,
+ "albedo_mean": [
+  0.273,
+  0.2531,
+  0.1977
+ ],
+ "luminance": 0.27,
+ "roughness_mean": 0.476,
+ "roughness_range": [
+  0.324,
+  0.853
+ ],
+ "metallic_mean": 0.0,
+ "phys": "ceramic",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "cafe",
+  "kitchen",
+  "hotel",
+  "pattern"
+ ],
+ "notes": "Black and cream 150 mm checker floor",
+ "mb": 5.9,
+ "maps": {
+  "basecolor": "tile_checker/tile_checker_basecolor.jpg",
+  "height": "tile_checker/tile_checker_height.png",
+  "normal": "tile_checker/tile_checker_normal.jpg",
+  "orm": "tile_checker/tile_checker_orm.jpg"
+ }
+}

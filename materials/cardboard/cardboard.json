@@ -1,0 +1,37 @@
+{
+ "name": "cardboard",
+ "size_m": [
+  0.6,
+  0.6
+ ],
+ "res": 4096,
+ "height_m": 0.00077,
+ "height_zero": 0.476,
+ "albedo_mean": [
+  0.4263,
+  0.241,
+  0.1111
+ ],
+ "luminance": 0.25,
+ "roughness_mean": 0.88,
+ "roughness_range": [
+  0.839,
+  0.921
+ ],
+ "metallic_mean": 0.0,
+ "phys": "paper",
+ "normal_format": "directx",
+ "tags": [
+  "paper",
+  "box",
+  "crate"
+ ],
+ "notes": "Brown strawboard cartons; flutes run across the picture",
+ "mb": 10.1,
+ "maps": {
+  "basecolor": "cardboard/cardboard_basecolor.jpg",
+  "height": "cardboard/cardboard_height.png",
+  "normal": "cardboard/cardboard_normal.jpg",
+  "orm": "cardboard/cardboard_orm.jpg"
+ }
+}

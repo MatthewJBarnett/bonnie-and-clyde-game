@@ -1,0 +1,27 @@
+{
+ "name": "decal_soot",
+ "kind": "decal",
+ "size_m": [
+  1.6,
+  1.6
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.1201,
+ "phys": "",
+ "tags": [
+  "decal",
+  "soot",
+  "fire",
+  "wall"
+ ],
+ "notes": "Smoke above a fire, stove or burnt window; flame at the bottom middle",
+ "mb": 2.6,
+ "maps": {
+  "basecolor": "decals/decal_soot/decal_soot_basecolor.png",
+  "normal": "decals/decal_soot/decal_soot_normal.jpg",
+  "orm": "decals/decal_soot/decal_soot_orm.jpg"
+ }
+}

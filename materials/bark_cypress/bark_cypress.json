@@ -1,0 +1,38 @@
+{
+ "name": "bark_cypress",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.0115,
+ "height_zero": 0.318,
+ "albedo_mean": [
+  0.2161,
+  0.144,
+  0.0983
+ ],
+ "luminance": 0.16,
+ "roughness_mean": 0.93,
+ "roughness_range": [
+  0.868,
+  0.992
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "bark",
+  "tree",
+  "pattern"
+ ],
+ "notes": "Bald cypress: stringy vertical strips; x goes round the trunk",
+ "mb": 18.2,
+ "maps": {
+  "json": "bark_cypress/bark_cypress.json",
+  "basecolor": "bark_cypress/bark_cypress_basecolor.jpg",
+  "height": "bark_cypress/bark_cypress_height.png",
+  "normal": "bark_cypress/bark_cypress_normal.jpg",
+  "orm": "bark_cypress/bark_cypress_orm.jpg"
+ }
+}

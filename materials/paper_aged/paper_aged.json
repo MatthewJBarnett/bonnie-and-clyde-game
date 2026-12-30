@@ -1,0 +1,35 @@
+{
+ "name": "paper_aged",
+ "size_m": [
+  0.3,
+  0.3
+ ],
+ "res": 4096,
+ "height_m": 0.00029,
+ "height_zero": 0.483,
+ "albedo_mean": [
+  0.6003,
+  0.4978,
+  0.2628
+ ],
+ "luminance": 0.5,
+ "roughness_mean": 0.84,
+ "roughness_range": [
+  0.799,
+  0.881
+ ],
+ "metallic_mean": 0.0,
+ "phys": "paper",
+ "normal_format": "directx",
+ "tags": [
+  "paper"
+ ],
+ "notes": "Yellowed wood-pulp paper for letters, ledgers, posters",
+ "mb": 9.7,
+ "maps": {
+  "basecolor": "paper_aged/paper_aged_basecolor.jpg",
+  "height": "paper_aged/paper_aged_height.png",
+  "normal": "paper_aged/paper_aged_normal.jpg",
+  "orm": "paper_aged/paper_aged_orm.jpg"
+ }
+}

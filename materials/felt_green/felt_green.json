@@ -1,0 +1,36 @@
+{
+ "name": "felt_green",
+ "size_m": [
+  0.15,
+  0.15
+ ],
+ "res": 4096,
+ "height_m": 0.00071,
+ "height_zero": 0.49,
+ "albedo_mean": [
+  0.0283,
+  0.0793,
+  0.0349
+ ],
+ "luminance": 0.065,
+ "roughness_mean": 0.94,
+ "roughness_range": [
+  0.921,
+  0.95
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "felt"
+ ],
+ "notes": "Baize for card and pool tables",
+ "mb": 16.9,
+ "maps": {
+  "basecolor": "felt_green/felt_green_basecolor.jpg",
+  "height": "felt_green/felt_green_height.png",
+  "normal": "felt_green/felt_green_normal.jpg",
+  "orm": "felt_green/felt_green_orm.jpg"
+ }
+}

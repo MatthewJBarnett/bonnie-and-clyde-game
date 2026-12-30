@@ -1,0 +1,39 @@
+{
+ "name": "clapboard_green",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.0184,
+ "height_zero": 0.599,
+ "albedo_mean": [
+  0.1297,
+  0.1567,
+  0.1173
+ ],
+ "luminance": 0.145,
+ "roughness_mean": 0.669,
+ "roughness_range": [
+  0.58,
+  0.877
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "store",
+  "wood",
+  "paint"
+ ],
+ "notes": "Faded green paint",
+ "mb": 12.5,
+ "maps": {
+  "basecolor": "clapboard_green/clapboard_green_basecolor.jpg",
+  "height": "clapboard_green/clapboard_green_height.png",
+  "normal": "clapboard_green/clapboard_green_normal.jpg",
+  "orm": "clapboard_green/clapboard_green_orm.jpg"
+ }
+}

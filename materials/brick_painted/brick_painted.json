@@ -1,0 +1,38 @@
+{
+ "name": "brick_painted",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01268,
+ "height_zero": 0.591,
+ "albedo_mean": [
+  0.4494,
+  0.3928,
+  0.3035
+ ],
+ "luminance": 0.4,
+ "roughness_mean": 0.751,
+ "roughness_range": [
+  0.64,
+  0.951
+ ],
+ "metallic_mean": 0.0,
+ "phys": "brick",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "brick",
+  "paint"
+ ],
+ "notes": "Whitewashed brick, paint lost brick by brick",
+ "mb": 13.4,
+ "maps": {
+  "basecolor": "brick_painted/brick_painted_basecolor.jpg",
+  "height": "brick_painted/brick_painted_height.png",
+  "normal": "brick_painted/brick_painted_normal.jpg",
+  "orm": "brick_painted/brick_painted_orm.jpg"
+ }
+}

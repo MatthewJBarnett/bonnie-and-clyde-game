@@ -1,0 +1,37 @@
+{
+ "name": "stubble",
+ "size_m": [
+  2.16,
+  2.16
+ ],
+ "res": 4096,
+ "height_m": 0.17567,
+ "height_zero": 0.153,
+ "albedo_mean": [
+  0.3471,
+  0.239,
+  0.1004
+ ],
+ "luminance": 0.24,
+ "roughness_mean": 0.793,
+ "roughness_range": [
+  0.691,
+  0.858
+ ],
+ "metallic_mean": 0.0,
+ "phys": "grass",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "farm",
+  "wheat"
+ ],
+ "notes": "Wheat stubble in rows 180 mm apart across the picture",
+ "mb": 18.1,
+ "maps": {
+  "basecolor": "stubble/stubble_basecolor.jpg",
+  "height": "stubble/stubble_height.png",
+  "normal": "stubble/stubble_normal.jpg",
+  "orm": "stubble/stubble_orm.jpg"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "name": "copper",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": 4096,
+ "height_m": 9e-05,
+ "height_zero": 0.596,
+ "albedo_mean": [
+  0.5329,
+  0.2439,
+  0.1574
+ ],
+ "luminance": 0.3,
+ "roughness_mean": 0.416,
+ "roughness_range": [
+  0.291,
+  0.549
+ ],
+ "metallic_mean": 0.888,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "trim"
+ ],
+ "notes": "Browned copper: still pots, gutters, wire",
+ "mb": 7.9,
+ "maps": {
+  "basecolor": "copper/copper_basecolor.jpg",
+  "height": "copper/copper_height.png",
+  "normal": "copper/copper_normal.jpg",
+  "orm": "copper/copper_orm.jpg"
+ }
+}

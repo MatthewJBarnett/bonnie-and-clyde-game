@@ -1,0 +1,38 @@
+{
+ "name": "stucco",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.00816,
+ "height_zero": 0.445,
+ "albedo_mean": [
+  0.5128,
+  0.4846,
+  0.2987
+ ],
+ "luminance": 0.46,
+ "roughness_mean": 0.89,
+ "roughness_range": [
+  0.847,
+  0.933
+ ],
+ "metallic_mean": 0.0,
+ "phys": "plaster",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "stucco"
+ ],
+ "notes": "Lime-cement stucco, trowel marks, hairline cracks, patches where the top coat has gone",
+ "mb": 16.5,
+ "maps": {
+  "json": "stucco/stucco.json",
+  "basecolor": "stucco/stucco_basecolor.jpg",
+  "height": "stucco/stucco_height.png",
+  "normal": "stucco/stucco_normal.jpg",
+  "orm": "stucco/stucco_orm.jpg"
+ }
+}

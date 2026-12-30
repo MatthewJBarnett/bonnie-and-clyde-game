@@ -1,0 +1,36 @@
+{
+ "name": "shingles_cedar",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.03513,
+ "height_zero": 0.651,
+ "albedo_mean": [
+  0.1415,
+  0.1125,
+  0.0759
+ ],
+ "luminance": 0.115,
+ "roughness_mean": 0.92,
+ "roughness_range": [
+  0.864,
+  0.975
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "roof",
+  "wood"
+ ],
+ "notes": "Split cedar shingles, 133 mm to the weather, moss; ridge is up",
+ "mb": 14.2,
+ "maps": {
+  "basecolor": "shingles_cedar/shingles_cedar_basecolor.jpg",
+  "height": "shingles_cedar/shingles_cedar_height.png",
+  "normal": "shingles_cedar/shingles_cedar_normal.jpg",
+  "orm": "shingles_cedar/shingles_cedar_orm.jpg"
+ }
+}

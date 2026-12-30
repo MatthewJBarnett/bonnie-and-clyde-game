@@ -1,0 +1,40 @@
+{
+ "name": "wallpaper_stripe",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00488,
+ "height_zero": 0.473,
+ "albedo_mean": [
+  0.4263,
+  0.3979,
+  0.2391
+ ],
+ "luminance": 0.36,
+ "roughness_mean": 0.794,
+ "roughness_range": [
+  0.737,
+  0.84
+ ],
+ "metallic_mean": 0.0,
+ "phys": "paper",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "wallpaper",
+  "house",
+  "office",
+  "pattern"
+ ],
+ "notes": "Sage regency stripe with a small sprig",
+ "mb": 11.0,
+ "maps": {
+  "basecolor": "wallpaper_stripe/wallpaper_stripe_basecolor.jpg",
+  "height": "wallpaper_stripe/wallpaper_stripe_height.png",
+  "normal": "wallpaper_stripe/wallpaper_stripe_normal.jpg",
+  "orm": "wallpaper_stripe/wallpaper_stripe_orm.jpg"
+ }
+}

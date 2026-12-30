@@ -1,0 +1,37 @@
+{
+ "name": "leather_seat",
+ "size_m": [
+  0.3,
+  0.3
+ ],
+ "res": 4096,
+ "height_m": 0.00069,
+ "height_zero": 0.708,
+ "albedo_mean": [
+  0.1565,
+  0.0604,
+  0.025
+ ],
+ "luminance": 0.075,
+ "roughness_mean": 0.508,
+ "roughness_range": [
+  0.431,
+  0.646
+ ],
+ "metallic_mean": 0.0,
+ "phys": "leather",
+ "normal_format": "directx",
+ "tags": [
+  "leather",
+  "furniture",
+  "vehicle"
+ ],
+ "notes": "Cracked upholstery hide: car seats, bank chairs",
+ "mb": 11.3,
+ "maps": {
+  "basecolor": "leather_seat/leather_seat_basecolor.jpg",
+  "height": "leather_seat/leather_seat_height.png",
+  "normal": "leather_seat/leather_seat_normal.jpg",
+  "orm": "leather_seat/leather_seat_orm.jpg"
+ }
+}

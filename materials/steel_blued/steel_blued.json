@@ -1,0 +1,37 @@
+{
+ "name": "steel_blued",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": 4096,
+ "height_m": 9e-05,
+ "height_zero": 0.592,
+ "albedo_mean": [
+  0.0789,
+  0.0807,
+  0.1152
+ ],
+ "luminance": 0.085,
+ "roughness_mean": 0.345,
+ "roughness_range": [
+  0.268,
+  0.426
+ ],
+ "metallic_mean": 0.961,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "trim"
+ ],
+ "notes": "Blued gun steel worn thin at the edges by masks",
+ "mb": 5.2,
+ "maps": {
+  "basecolor": "steel_blued/steel_blued_basecolor.jpg",
+  "height": "steel_blued/steel_blued_height.png",
+  "normal": "steel_blued/steel_blued_normal.jpg",
+  "orm": "steel_blued/steel_blued_orm.jpg"
+ }
+}

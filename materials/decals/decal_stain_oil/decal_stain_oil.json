@@ -1,0 +1,27 @@
+{
+ "name": "decal_stain_oil",
+ "kind": "decal",
+ "size_m": [
+  1.4,
+  1.4
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.2805,
+ "phys": "",
+ "tags": [
+  "decal",
+  "stain",
+  "floor",
+  "road"
+ ],
+ "notes": "Crankcase oil under a parked car",
+ "mb": 2.0,
+ "maps": {
+  "basecolor": "decals/decal_stain_oil/decal_stain_oil_basecolor.png",
+  "normal": "decals/decal_stain_oil/decal_stain_oil_normal.jpg",
+  "orm": "decals/decal_stain_oil/decal_stain_oil_orm.jpg"
+ }
+}

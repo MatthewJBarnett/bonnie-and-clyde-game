@@ -1,0 +1,26 @@
+{
+ "name": "decal_crack_long",
+ "kind": "decal",
+ "size_m": [
+  1.6,
+  1.6
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.0071,
+ "phys": "",
+ "tags": [
+  "decal",
+  "crack",
+  "wall"
+ ],
+ "notes": "Long settlement crack for plaster, stucco, concrete",
+ "mb": 1.7,
+ "maps": {
+  "basecolor": "decals/decal_crack_long/decal_crack_long_basecolor.png",
+  "normal": "decals/decal_crack_long/decal_crack_long_normal.jpg",
+  "orm": "decals/decal_crack_long/decal_crack_long_orm.jpg"
+ }
+}

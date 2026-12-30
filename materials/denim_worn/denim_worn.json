@@ -1,0 +1,38 @@
+{
+ "name": "denim_worn",
+ "size_m": [
+  0.2,
+  0.2
+ ],
+ "res": 4096,
+ "height_m": 0.00124,
+ "height_zero": 0.506,
+ "albedo_mean": [
+  0.1372,
+  0.1579,
+  0.1791
+ ],
+ "luminance": 0.15,
+ "roughness_mean": 0.9,
+ "roughness_range": [
+  0.859,
+  0.941
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "overalls",
+  "work"
+ ],
+ "notes": "Overalls washed and sun-faded",
+ "mb": 18.4,
+ "maps": {
+  "json": "denim_worn/denim_worn.json",
+  "basecolor": "denim_worn/denim_worn_basecolor.jpg",
+  "height": "denim_worn/denim_worn_height.png",
+  "normal": "denim_worn/denim_worn_normal.jpg",
+  "orm": "denim_worn/denim_worn_orm.jpg"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "name": "dust_drift",
+ "size_m": [
+  2.5,
+  2.5
+ ],
+ "res": 4096,
+ "height_m": 0.02071,
+ "height_zero": 0.464,
+ "albedo_mean": [
+  0.4873,
+  0.3006,
+  0.1629
+ ],
+ "luminance": 0.33,
+ "roughness_mean": 0.96,
+ "roughness_range": [
+  0.939,
+  0.981
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil",
+  "dustbowl"
+ ],
+ "notes": "Blown silt with ripples",
+ "mb": 13.5,
+ "maps": {
+  "basecolor": "dust_drift/dust_drift_basecolor.jpg",
+  "height": "dust_drift/dust_drift_height.png",
+  "normal": "dust_drift/dust_drift_normal.jpg",
+  "orm": "dust_drift/dust_drift_orm.jpg"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "name": "pine_needles",
+ "size_m": [
+  1.6,
+  1.6
+ ],
+ "res": 4096,
+ "height_m": 0.04821,
+ "height_zero": 0.543,
+ "albedo_mean": [
+  0.1891,
+  0.0971,
+  0.0517
+ ],
+ "luminance": 0.115,
+ "roughness_mean": 0.726,
+ "roughness_range": [
+  0.7,
+  0.92
+ ],
+ "metallic_mean": 0.0,
+ "phys": "foliage",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "forest",
+  "gibsland"
+ ],
+ "notes": "Longleaf pine straw",
+ "mb": 22.1,
+ "maps": {
+  "basecolor": "pine_needles/pine_needles_basecolor.jpg",
+  "height": "pine_needles/pine_needles_height.png",
+  "normal": "pine_needles/pine_needles_normal.jpg",
+  "orm": "pine_needles/pine_needles_orm.jpg"
+ }
+}

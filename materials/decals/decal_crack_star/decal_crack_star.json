@@ -1,0 +1,27 @@
+{
+ "name": "decal_crack_star",
+ "kind": "decal",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.0151,
+ "phys": "",
+ "tags": [
+  "decal",
+  "crack",
+  "wall",
+  "floor"
+ ],
+ "notes": "Impact star in concrete or plaster",
+ "mb": 1.9,
+ "maps": {
+  "basecolor": "decals/decal_crack_star/decal_crack_star_basecolor.png",
+  "normal": "decals/decal_crack_star/decal_crack_star_normal.jpg",
+  "orm": "decals/decal_crack_star/decal_crack_star_orm.jpg"
+ }
+}

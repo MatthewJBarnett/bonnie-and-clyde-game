@@ -1,0 +1,37 @@
+{
+ "name": "cracked_earth",
+ "size_m": [
+  2.5,
+  2.5
+ ],
+ "res": 4096,
+ "height_m": 0.03765,
+ "height_zero": 0.806,
+ "albedo_mean": [
+  0.3732,
+  0.2454,
+  0.1595
+ ],
+ "luminance": 0.27,
+ "roughness_mean": 0.905,
+ "roughness_range": [
+  0.856,
+  0.954
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil",
+  "dustbowl"
+ ],
+ "notes": "Dried lake bed, plates curled up at the edges",
+ "mb": 19.6,
+ "maps": {
+  "basecolor": "cracked_earth/cracked_earth_basecolor.jpg",
+  "height": "cracked_earth/cracked_earth_height.png",
+  "normal": "cracked_earth/cracked_earth_normal.jpg",
+  "orm": "cracked_earth/cracked_earth_orm.jpg"
+ }
+}

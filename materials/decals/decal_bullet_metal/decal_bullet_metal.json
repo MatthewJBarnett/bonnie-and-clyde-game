@@ -1,0 +1,27 @@
+{
+ "name": "decal_bullet_metal",
+ "kind": "decal",
+ "size_m": [
+  0.1,
+  0.1
+ ],
+ "res": [
+  1024,
+  1024
+ ],
+ "cover": 0.0708,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "metal",
+  "vehicle"
+ ],
+ "notes": "Hole in painted sheet steel: dished in, paint flaked in a ring, bare bright rim.",
+ "mb": 0.8,
+ "maps": {
+  "basecolor": "decals/decal_bullet_metal/decal_bullet_metal_basecolor.png",
+  "normal": "decals/decal_bullet_metal/decal_bullet_metal_normal.jpg",
+  "orm": "decals/decal_bullet_metal/decal_bullet_metal_orm.jpg"
+ }
+}

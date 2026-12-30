@@ -1,0 +1,40 @@
+{
+ "name": "concrete_board",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.00857,
+ "height_zero": 0.588,
+ "albedo_mean": [
+  0.2635,
+  0.2417,
+  0.2124
+ ],
+ "luminance": 0.25,
+ "roughness_mean": 0.825,
+ "roughness_range": [
+  0.762,
+  0.888
+ ],
+ "metallic_mean": 0.0,
+ "phys": "concrete",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "concrete",
+  "industrial",
+  "pattern"
+ ],
+ "notes": "Board-formed concrete: fins, air holes, honeycombing, lime and rust runs",
+ "mb": 11.8,
+ "maps": {
+  "json": "concrete_board/concrete_board.json",
+  "basecolor": "concrete_board/concrete_board_basecolor.jpg",
+  "height": "concrete_board/concrete_board_height.png",
+  "normal": "concrete_board/concrete_board_normal.jpg",
+  "orm": "concrete_board/concrete_board_orm.jpg"
+ }
+}

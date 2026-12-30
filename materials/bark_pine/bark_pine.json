@@ -1,0 +1,37 @@
+{
+ "name": "bark_pine",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.02772,
+ "height_zero": 0.567,
+ "albedo_mean": [
+  0.2283,
+  0.1339,
+  0.0812
+ ],
+ "luminance": 0.15,
+ "roughness_mean": 0.93,
+ "roughness_range": [
+  0.868,
+  0.992
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "bark",
+  "tree",
+  "pattern"
+ ],
+ "notes": "Loblolly pine: broad scaly plates; x goes round the trunk",
+ "mb": 17.5,
+ "maps": {
+  "basecolor": "bark_pine/bark_pine_basecolor.jpg",
+  "height": "bark_pine/bark_pine_height.png",
+  "normal": "bark_pine/bark_pine_normal.jpg",
+  "orm": "bark_pine/bark_pine_orm.jpg"
+ }
+}

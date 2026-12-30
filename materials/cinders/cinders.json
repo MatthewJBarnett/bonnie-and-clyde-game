@@ -1,0 +1,38 @@
+{
+ "name": "cinders",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.03931,
+ "height_zero": 0.309,
+ "albedo_mean": [
+  0.0695,
+  0.0527,
+  0.0391
+ ],
+ "luminance": 0.055,
+ "roughness_mean": 0.893,
+ "roughness_range": [
+  0.775,
+  0.981
+ ],
+ "metallic_mean": 0.0,
+ "phys": "gravel",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "rail",
+  "industrial",
+  "alley"
+ ],
+ "notes": "Cinders, clinker and coal ash",
+ "mb": 19.3,
+ "maps": {
+  "basecolor": "cinders/cinders_basecolor.jpg",
+  "height": "cinders/cinders_height.png",
+  "normal": "cinders/cinders_normal.jpg",
+  "orm": "cinders/cinders_orm.jpg"
+ }
+}

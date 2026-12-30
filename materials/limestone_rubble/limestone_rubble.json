@@ -1,0 +1,40 @@
+{
+ "name": "limestone_rubble",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.02906,
+ "height_zero": 0.416,
+ "albedo_mean": [
+  0.365,
+  0.3026,
+  0.2245
+ ],
+ "luminance": 0.3,
+ "roughness_mean": 0.9,
+ "roughness_range": [
+  0.838,
+  0.962
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "stone",
+  "foundation",
+  "pattern"
+ ],
+ "notes": "Quarry-faced coursed rubble",
+ "mb": 16.2,
+ "maps": {
+  "json": "limestone_rubble/limestone_rubble.json",
+  "basecolor": "limestone_rubble/limestone_rubble_basecolor.jpg",
+  "height": "limestone_rubble/limestone_rubble_height.png",
+  "normal": "limestone_rubble/limestone_rubble_normal.jpg",
+  "orm": "limestone_rubble/limestone_rubble_orm.jpg"
+ }
+}

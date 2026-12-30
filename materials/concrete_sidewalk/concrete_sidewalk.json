@@ -1,0 +1,38 @@
+{
+ "name": "concrete_sidewalk",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01634,
+ "height_zero": 0.843,
+ "albedo_mean": [
+  0.2603,
+  0.2463,
+  0.2099
+ ],
+ "luminance": 0.24,
+ "roughness_mean": 0.814,
+ "roughness_range": [
+  0.707,
+  0.917
+ ],
+ "metallic_mean": 0.0,
+ "phys": "concrete",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "street",
+  "concrete",
+  "pattern"
+ ],
+ "notes": "Sidewalk in 1.2 m squares; edges line up with the tile",
+ "mb": 15.6,
+ "maps": {
+  "basecolor": "concrete_sidewalk/concrete_sidewalk_basecolor.jpg",
+  "height": "concrete_sidewalk/concrete_sidewalk_height.png",
+  "normal": "concrete_sidewalk/concrete_sidewalk_normal.jpg",
+  "orm": "concrete_sidewalk/concrete_sidewalk_orm.jpg"
+ }
+}

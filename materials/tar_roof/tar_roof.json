@@ -1,0 +1,38 @@
+{
+ "name": "tar_roof",
+ "size_m": [
+  2.7,
+  2.7
+ ],
+ "res": 4096,
+ "height_m": 0.0199,
+ "height_zero": 0.411,
+ "albedo_mean": [
+  0.0655,
+  0.0578,
+  0.0413
+ ],
+ "luminance": 0.055,
+ "roughness_mean": 0.797,
+ "roughness_range": [
+  0.521,
+  0.899
+ ],
+ "metallic_mean": 0.0,
+ "phys": "asphalt",
+ "normal_format": "directx",
+ "tags": [
+  "roof",
+  "downtown",
+  "flat",
+  "pattern"
+ ],
+ "notes": "Mopped tar and felt roof with gravel remains and patches",
+ "mb": 15.3,
+ "maps": {
+  "basecolor": "tar_roof/tar_roof_basecolor.jpg",
+  "height": "tar_roof/tar_roof_height.png",
+  "normal": "tar_roof/tar_roof_normal.jpg",
+  "orm": "tar_roof/tar_roof_orm.jpg"
+ }
+}

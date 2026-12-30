@@ -1,0 +1,39 @@
+{
+ "name": "quilt_ticking",
+ "size_m": [
+  0.24,
+  0.24
+ ],
+ "res": 4096,
+ "height_m": 0.00097,
+ "height_zero": 0.481,
+ "albedo_mean": [
+  0.3799,
+  0.3545,
+  0.2753
+ ],
+ "luminance": 0.36,
+ "roughness_mean": 0.88,
+ "roughness_range": [
+  0.839,
+  0.921
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "mattress",
+  "pillow",
+  "pattern"
+ ],
+ "notes": "Blue striped mattress ticking; stripes run up the picture",
+ "mb": 16.0,
+ "maps": {
+  "json": "quilt_ticking/quilt_ticking.json",
+  "basecolor": "quilt_ticking/quilt_ticking_basecolor.jpg",
+  "height": "quilt_ticking/quilt_ticking_height.png",
+  "normal": "quilt_ticking/quilt_ticking_normal.jpg",
+  "orm": "quilt_ticking/quilt_ticking_orm.jpg"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "name": "ploughed",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.14664,
+ "height_zero": 0.445,
+ "albedo_mean": [
+  0.2093,
+  0.1171,
+  0.0601
+ ],
+ "luminance": 0.125,
+ "roughness_mean": 0.93,
+ "roughness_range": [
+  0.889,
+  0.971
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil",
+  "farm"
+ ],
+ "notes": "Ploughed cotton field, rows 0.8 m apart across the picture",
+ "mb": 20.6,
+ "maps": {
+  "basecolor": "ploughed/ploughed_basecolor.jpg",
+  "height": "ploughed/ploughed_height.png",
+  "normal": "ploughed/ploughed_normal.jpg",
+  "orm": "ploughed/ploughed_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "brick_buff",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01022,
+ "height_zero": 0.541,
+ "albedo_mean": [
+  0.3746,
+  0.2558,
+  0.1533
+ ],
+ "luminance": 0.27,
+ "roughness_mean": 0.78,
+ "roughness_range": [
+  0.702,
+  0.882
+ ],
+ "metallic_mean": 0.0,
+ "phys": "brick",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "brick",
+  "downtown"
+ ],
+ "notes": "Pressed buff face brick with thin joints",
+ "mb": 12.1,
+ "maps": {
+  "basecolor": "brick_buff/brick_buff_basecolor.jpg",
+  "height": "brick_buff/brick_buff_height.png",
+  "normal": "brick_buff/brick_buff_normal.jpg",
+  "orm": "brick_buff/brick_buff_orm.jpg"
+ }
+}

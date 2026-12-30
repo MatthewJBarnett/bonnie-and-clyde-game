@@ -1,0 +1,40 @@
+{
+ "name": "terrazzo",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00032,
+ "height_zero": 0.532,
+ "albedo_mean": [
+  0.3518,
+  0.2985,
+  0.198
+ ],
+ "luminance": 0.3,
+ "roughness_mean": 0.239,
+ "roughness_range": [
+  0.145,
+  0.337
+ ],
+ "metallic_mean": 0.009,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "station",
+  "theatre",
+  "bank",
+  "pattern"
+ ],
+ "notes": "Ground marble-chip floor, brass strips every 0.6 m",
+ "mb": 7.3,
+ "maps": {
+  "basecolor": "terrazzo/terrazzo_basecolor.jpg",
+  "height": "terrazzo/terrazzo_height.png",
+  "normal": "terrazzo/terrazzo_normal.jpg",
+  "orm": "terrazzo/terrazzo_orm.jpg"
+ }
+}

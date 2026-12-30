@@ -1,0 +1,37 @@
+{
+ "name": "brick_paving",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.02143,
+ "height_zero": 0.467,
+ "albedo_mean": [
+  0.1717,
+  0.0962,
+  0.0657
+ ],
+ "luminance": 0.105,
+ "roughness_mean": 0.796,
+ "roughness_range": [
+  0.597,
+  0.926
+ ],
+ "metallic_mean": 0.0,
+ "phys": "brick",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "street",
+  "brick"
+ ],
+ "notes": "Street brick, worn round by wheels, grit in the joints",
+ "mb": 12.5,
+ "maps": {
+  "basecolor": "brick_paving/brick_paving_basecolor.jpg",
+  "height": "brick_paving/brick_paving_height.png",
+  "normal": "brick_paving/brick_paving_normal.jpg",
+  "orm": "brick_paving/brick_paving_orm.jpg"
+ }
+}

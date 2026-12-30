@@ -1,0 +1,39 @@
+{
+ "name": "corrugated_galv",
+ "size_m": [
+  2.432,
+  2.432
+ ],
+ "res": 4096,
+ "height_m": 0.02449,
+ "height_zero": 0.485,
+ "albedo_mean": [
+  0.3335,
+  0.323,
+  0.297
+ ],
+ "luminance": 0.32,
+ "roughness_mean": 0.513,
+ "roughness_range": [
+  0.4,
+  0.851
+ ],
+ "metallic_mean": 0.748,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "roof",
+  "wall",
+  "metal",
+  "shack",
+  "barn"
+ ],
+ "notes": "Galvanised corrugated iron, 76 mm pitch, rust starting at nails and sheet ends; ridges run up the picture",
+ "mb": 11.5,
+ "maps": {
+  "basecolor": "corrugated_galv/corrugated_galv_basecolor.jpg",
+  "height": "corrugated_galv/corrugated_galv_height.png",
+  "normal": "corrugated_galv/corrugated_galv_normal.jpg",
+  "orm": "corrugated_galv/corrugated_galv_orm.jpg"
+ }
+}

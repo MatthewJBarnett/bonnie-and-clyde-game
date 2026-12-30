@@ -1,0 +1,27 @@
+{
+ "name": "decal_footprints",
+ "kind": "decal",
+ "size_m": [
+  0.5,
+  1.6
+ ],
+ "res": [
+  640,
+  2048
+ ],
+ "cover": 0.0373,
+ "phys": "",
+ "tags": [
+  "decal",
+  "dirt",
+  "mud",
+  "track"
+ ],
+ "notes": "A left and a right shoe print, one pace",
+ "mb": 0.5,
+ "maps": {
+  "basecolor": "decals/decal_footprints/decal_footprints_basecolor.png",
+  "normal": "decals/decal_footprints/decal_footprints_normal.jpg",
+  "orm": "decals/decal_footprints/decal_footprints_orm.jpg"
+ }
+}

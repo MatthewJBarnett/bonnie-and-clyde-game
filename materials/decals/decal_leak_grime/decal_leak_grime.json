@@ -1,0 +1,27 @@
+{
+ "name": "decal_leak_grime",
+ "kind": "decal",
+ "size_m": [
+  0.7,
+  1.6
+ ],
+ "res": [
+  896,
+  2048
+ ],
+ "cover": 0.1147,
+ "phys": "",
+ "tags": [
+  "decal",
+  "leak",
+  "wall",
+  "roof"
+ ],
+ "notes": "Black streaks under a sill, coping or gutter; hangs from its top edge",
+ "mb": 1.5,
+ "maps": {
+  "basecolor": "decals/decal_leak_grime/decal_leak_grime_basecolor.png",
+  "normal": "decals/decal_leak_grime/decal_leak_grime_normal.jpg",
+  "orm": "decals/decal_leak_grime/decal_leak_grime_orm.jpg"
+ }
+}

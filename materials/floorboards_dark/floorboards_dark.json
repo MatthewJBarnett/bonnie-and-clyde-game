@@ -1,0 +1,38 @@
+{
+ "name": "floorboards_dark",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.02406,
+ "height_zero": 0.919,
+ "albedo_mean": [
+  0.1,
+  0.0467,
+  0.0207
+ ],
+ "luminance": 0.055,
+ "roughness_mean": 0.385,
+ "roughness_range": [
+  0.236,
+  0.609
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "wood",
+  "rich"
+ ],
+ "notes": "Dark varnished strip floor with worn lanes",
+ "mb": 10.6,
+ "maps": {
+  "basecolor": "floorboards_dark/floorboards_dark_basecolor.jpg",
+  "height": "floorboards_dark/floorboards_dark_height.png",
+  "normal": "floorboards_dark/floorboards_dark_normal.jpg",
+  "orm": "floorboards_dark/floorboards_dark_orm.jpg"
+ }
+}

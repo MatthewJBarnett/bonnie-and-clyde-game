@@ -1,0 +1,41 @@
+{
+ "name": "tile_hex",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00295,
+ "height_zero": 0.832,
+ "albedo_mean": [
+  0.4352,
+  0.4167,
+  0.3727
+ ],
+ "luminance": 0.44,
+ "roughness_mean": 0.509,
+ "roughness_range": [
+  0.297,
+  0.892
+ ],
+ "metallic_mean": 0.0,
+ "phys": "ceramic",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "washroom",
+  "bank",
+  "barber",
+  "cafe",
+  "pattern"
+ ],
+ "notes": "Unglazed 25 mm hexagon floor mosaic, white with black flowers",
+ "mb": 11.9,
+ "maps": {
+  "basecolor": "tile_hex/tile_hex_basecolor.jpg",
+  "height": "tile_hex/tile_hex_height.png",
+  "normal": "tile_hex/tile_hex_normal.jpg",
+  "orm": "tile_hex/tile_hex_orm.jpg"
+ }
+}

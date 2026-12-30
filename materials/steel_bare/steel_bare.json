@@ -1,0 +1,37 @@
+{
+ "name": "steel_bare",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": 4096,
+ "height_m": 9e-05,
+ "height_zero": 0.593,
+ "albedo_mean": [
+  0.4757,
+  0.4411,
+  0.3684
+ ],
+ "luminance": 0.4,
+ "roughness_mean": 0.432,
+ "roughness_range": [
+  0.342,
+  0.531
+ ],
+ "metallic_mean": 0.933,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "trim"
+ ],
+ "notes": "Bright worn steel: tools, rails, vault doors",
+ "mb": 7.6,
+ "maps": {
+  "basecolor": "steel_bare/steel_bare_basecolor.jpg",
+  "height": "steel_bare/steel_bare_height.png",
+  "normal": "steel_bare/steel_bare_normal.jpg",
+  "orm": "steel_bare/steel_bare_orm.jpg"
+ }
+}

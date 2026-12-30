@@ -1,0 +1,39 @@
+{
+ "name": "plaster_painted",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.0034,
+ "height_zero": 0.504,
+ "albedo_mean": [
+  0.21,
+  0.2582,
+  0.1708
+ ],
+ "luminance": 0.24,
+ "roughness_mean": 0.538,
+ "roughness_range": [
+  0.463,
+  0.811
+ ],
+ "metallic_mean": 0.0,
+ "phys": "plaster",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "plaster",
+  "paint",
+  "institution"
+ ],
+ "notes": "Institutional green oil paint, flaking: jails, hospital, station",
+ "mb": 8.9,
+ "maps": {
+  "basecolor": "plaster_painted/plaster_painted_basecolor.jpg",
+  "height": "plaster_painted/plaster_painted_height.png",
+  "normal": "plaster_painted/plaster_painted_normal.jpg",
+  "orm": "plaster_painted/plaster_painted_orm.jpg"
+ }
+}

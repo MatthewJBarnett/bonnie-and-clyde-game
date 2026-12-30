@@ -1,0 +1,27 @@
+{
+ "name": "poster_boxing",
+ "kind": "decal",
+ "size_m": [
+  0.3708,
+  0.5712
+ ],
+ "res": [
+  1304,
+  2008
+ ],
+ "cover": 0.9327,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Fight card",
+ "mb": 4.0,
+ "maps": {
+  "basecolor": "decals/poster_boxing/poster_boxing_basecolor.png",
+  "normal": "decals/poster_boxing/poster_boxing_normal.jpg",
+  "orm": "decals/poster_boxing/poster_boxing_orm.jpg"
+ }
+}

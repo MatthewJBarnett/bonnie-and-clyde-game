@@ -1,0 +1,27 @@
+{
+ "name": "poster_union",
+ "kind": "decal",
+ "size_m": [
+  0.3708,
+  0.5508
+ ],
+ "res": [
+  1352,
+  2008
+ ],
+ "cover": 0.9358,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Miners' union handbill, Joplin",
+ "mb": 4.1,
+ "maps": {
+  "basecolor": "decals/poster_union/poster_union_basecolor.png",
+  "normal": "decals/poster_union/poster_union_normal.jpg",
+  "orm": "decals/poster_union/poster_union_orm.jpg"
+ }
+}

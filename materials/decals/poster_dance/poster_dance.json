@@ -1,0 +1,27 @@
+{
+ "name": "poster_dance",
+ "kind": "decal",
+ "size_m": [
+  0.3708,
+  0.5712
+ ],
+ "res": [
+  1304,
+  2008
+ ],
+ "cover": 0.933,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Two-colour dance bill",
+ "mb": 4.1,
+ "maps": {
+  "basecolor": "decals/poster_dance/poster_dance_basecolor.png",
+  "normal": "decals/poster_dance/poster_dance_normal.jpg",
+  "orm": "decals/poster_dance/poster_dance_orm.jpg"
+ }
+}

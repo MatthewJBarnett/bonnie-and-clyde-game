@@ -1,0 +1,4656 @@
+{
+ "about": "Tileable surfaces and decals. size_m: width and height of one tile in metres. Colour is sRGB, everything else linear; normal has green pointing down (DirectX); orm = occlusion, roughness, metal; height is 16 bit, 0..1 covers height_m metres and height_zero is the usual surface level.",
+ "normal_format": "directx",
+ "surfaces": {
+  "asphalt": {
+   "name": "asphalt",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.00808,
+   "height_zero": 0.699,
+   "albedo_mean": [
+    0.1542,
+    0.1255,
+    0.0942
+   ],
+   "luminance": 0.125,
+   "roughness_mean": 0.811,
+   "roughness_range": [
+    0.626,
+    0.912
+   ],
+   "metallic_mean": 0.0,
+   "phys": "asphalt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "road",
+    "street"
+   ],
+   "notes": "City asphalt, aged grey, hairline and alligator cracks",
+   "mb": 15.1,
+   "maps": {
+    "json": "asphalt/asphalt.json",
+    "basecolor": "asphalt/asphalt_basecolor.jpg",
+    "height": "asphalt/asphalt_height.png",
+    "normal": "asphalt/asphalt_normal.jpg",
+    "orm": "asphalt/asphalt_orm.jpg"
+   }
+  },
+  "ballast": {
+   "name": "ballast",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.07775,
+   "height_zero": 0.495,
+   "albedo_mean": [
+    0.1488,
+    0.1177,
+    0.0885
+   ],
+   "luminance": 0.12,
+   "roughness_mean": 0.86,
+   "roughness_range": [
+    0.794,
+    0.926
+   ],
+   "metallic_mean": 0.0,
+   "phys": "gravel",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "rail"
+   ],
+   "notes": "Track ballast with brake dust and oil",
+   "mb": 13.5,
+   "maps": {
+    "basecolor": "ballast/ballast_basecolor.jpg",
+    "height": "ballast/ballast_height.png",
+    "normal": "ballast/ballast_normal.jpg",
+    "orm": "ballast/ballast_orm.jpg"
+   }
+  },
+  "bark_cottonwood": {
+   "name": "bark_cottonwood",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.03061,
+   "height_zero": 0.188,
+   "albedo_mean": [
+    0.191,
+    0.1618,
+    0.1249
+   ],
+   "luminance": 0.17,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "Cottonwood: deep interlacing ridges; x goes round the trunk",
+   "mb": 16.7,
+   "maps": {
+    "json": "bark_cottonwood/bark_cottonwood.json",
+    "basecolor": "bark_cottonwood/bark_cottonwood_basecolor.jpg",
+    "height": "bark_cottonwood/bark_cottonwood_height.png",
+    "normal": "bark_cottonwood/bark_cottonwood_normal.jpg",
+    "orm": "bark_cottonwood/bark_cottonwood_orm.jpg"
+   }
+  },
+  "bark_cypress": {
+   "name": "bark_cypress",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.0115,
+   "height_zero": 0.318,
+   "albedo_mean": [
+    0.2161,
+    0.144,
+    0.0983
+   ],
+   "luminance": 0.16,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "Bald cypress: stringy vertical strips; x goes round the trunk",
+   "mb": 18.2,
+   "maps": {
+    "json": "bark_cypress/bark_cypress.json",
+    "basecolor": "bark_cypress/bark_cypress_basecolor.jpg",
+    "height": "bark_cypress/bark_cypress_height.png",
+    "normal": "bark_cypress/bark_cypress_normal.jpg",
+    "orm": "bark_cypress/bark_cypress_orm.jpg"
+   }
+  },
+  "bark_elm": {
+   "name": "bark_elm",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.01465,
+   "height_zero": 0.294,
+   "albedo_mean": [
+    0.1556,
+    0.1229,
+    0.0924
+   ],
+   "luminance": 0.13,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "American elm; x goes round the trunk",
+   "mb": 17.4,
+   "maps": {
+    "json": "bark_elm/bark_elm.json",
+    "basecolor": "bark_elm/bark_elm_basecolor.jpg",
+    "height": "bark_elm/bark_elm_height.png",
+    "normal": "bark_elm/bark_elm_normal.jpg",
+    "orm": "bark_elm/bark_elm_orm.jpg"
+   }
+  },
+  "bark_mesquite": {
+   "name": "bark_mesquite",
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "res": 4096,
+   "height_m": 0.01378,
+   "height_zero": 0.257,
+   "albedo_mean": [
+    0.1304,
+    0.0741,
+    0.0464
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "Mesquite: shaggy dark strips; x goes round the trunk",
+   "mb": 17.8,
+   "maps": {
+    "json": "bark_mesquite/bark_mesquite.json",
+    "basecolor": "bark_mesquite/bark_mesquite_basecolor.jpg",
+    "height": "bark_mesquite/bark_mesquite_height.png",
+    "normal": "bark_mesquite/bark_mesquite_normal.jpg",
+    "orm": "bark_mesquite/bark_mesquite_orm.jpg"
+   }
+  },
+  "bark_oak": {
+   "name": "bark_oak",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.01759,
+   "height_zero": 0.321,
+   "albedo_mean": [
+    0.1436,
+    0.1124,
+    0.0827
+   ],
+   "luminance": 0.12,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "Post oak: long blocky ridges; x goes round the trunk",
+   "mb": 18.1,
+   "maps": {
+    "json": "bark_oak/bark_oak.json",
+    "basecolor": "bark_oak/bark_oak_basecolor.jpg",
+    "height": "bark_oak/bark_oak_height.png",
+    "normal": "bark_oak/bark_oak_normal.jpg",
+    "orm": "bark_oak/bark_oak_orm.jpg"
+   }
+  },
+  "bark_pine": {
+   "name": "bark_pine",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.02772,
+   "height_zero": 0.567,
+   "albedo_mean": [
+    0.2283,
+    0.1339,
+    0.0812
+   ],
+   "luminance": 0.15,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.868,
+    0.992
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "bark",
+    "tree",
+    "pattern"
+   ],
+   "notes": "Loblolly pine: broad scaly plates; x goes round the trunk",
+   "mb": 17.5,
+   "maps": {
+    "basecolor": "bark_pine/bark_pine_basecolor.jpg",
+    "height": "bark_pine/bark_pine_height.png",
+    "normal": "bark_pine/bark_pine_normal.jpg",
+    "orm": "bark_pine/bark_pine_orm.jpg"
+   }
+  },
+  "boardwalk": {
+   "name": "boardwalk",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.07964,
+   "height_zero": 0.887,
+   "albedo_mean": [
+    0.2029,
+    0.1581,
+    0.1069
+   ],
+   "luminance": 0.16,
+   "roughness_mean": 0.76,
+   "roughness_range": [
+    0.677,
+    0.887
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "floor",
+    "porch",
+    "wood"
+   ],
+   "notes": "Plank sidewalk, 200 mm boards, tracked mud, nail heads polished by feet",
+   "mb": 12.8,
+   "maps": {
+    "basecolor": "boardwalk/boardwalk_basecolor.jpg",
+    "height": "boardwalk/boardwalk_height.png",
+    "normal": "boardwalk/boardwalk_normal.jpg",
+    "orm": "boardwalk/boardwalk_orm.jpg"
+   }
+  },
+  "brass": {
+   "name": "brass",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": 4096,
+   "height_m": 0.0001,
+   "height_zero": 0.55,
+   "albedo_mean": [
+    0.5984,
+    0.4323,
+    0.1279
+   ],
+   "luminance": 0.42,
+   "roughness_mean": 0.339,
+   "roughness_range": [
+    0.218,
+    0.468
+   ],
+   "metallic_mean": 0.905,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "trim"
+   ],
+   "notes": "Handled brass with brown tarnish: teller cages, door plates, shell cases",
+   "mb": 7.4,
+   "maps": {
+    "basecolor": "brass/brass_basecolor.jpg",
+    "height": "brass/brass_height.png",
+    "normal": "brass/brass_normal.jpg",
+    "orm": "brass/brass_orm.jpg"
+   }
+  },
+  "brick_buff": {
+   "name": "brick_buff",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01022,
+   "height_zero": 0.541,
+   "albedo_mean": [
+    0.3746,
+    0.2558,
+    0.1533
+   ],
+   "luminance": 0.27,
+   "roughness_mean": 0.78,
+   "roughness_range": [
+    0.702,
+    0.882
+   ],
+   "metallic_mean": 0.0,
+   "phys": "brick",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "brick",
+    "downtown"
+   ],
+   "notes": "Pressed buff face brick with thin joints",
+   "mb": 12.1,
+   "maps": {
+    "basecolor": "brick_buff/brick_buff_basecolor.jpg",
+    "height": "brick_buff/brick_buff_height.png",
+    "normal": "brick_buff/brick_buff_normal.jpg",
+    "orm": "brick_buff/brick_buff_orm.jpg"
+   }
+  },
+  "brick_painted": {
+   "name": "brick_painted",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01268,
+   "height_zero": 0.591,
+   "albedo_mean": [
+    0.4494,
+    0.3928,
+    0.3035
+   ],
+   "luminance": 0.4,
+   "roughness_mean": 0.751,
+   "roughness_range": [
+    0.64,
+    0.951
+   ],
+   "metallic_mean": 0.0,
+   "phys": "brick",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "brick",
+    "paint"
+   ],
+   "notes": "Whitewashed brick, paint lost brick by brick",
+   "mb": 13.4,
+   "maps": {
+    "basecolor": "brick_painted/brick_painted_basecolor.jpg",
+    "height": "brick_painted/brick_painted_height.png",
+    "normal": "brick_painted/brick_painted_normal.jpg",
+    "orm": "brick_painted/brick_painted_orm.jpg"
+   }
+  },
+  "brick_paving": {
+   "name": "brick_paving",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.02143,
+   "height_zero": 0.467,
+   "albedo_mean": [
+    0.1717,
+    0.0962,
+    0.0657
+   ],
+   "luminance": 0.105,
+   "roughness_mean": 0.796,
+   "roughness_range": [
+    0.597,
+    0.926
+   ],
+   "metallic_mean": 0.0,
+   "phys": "brick",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "street",
+    "brick"
+   ],
+   "notes": "Street brick, worn round by wheels, grit in the joints",
+   "mb": 12.5,
+   "maps": {
+    "basecolor": "brick_paving/brick_paving_basecolor.jpg",
+    "height": "brick_paving/brick_paving_height.png",
+    "normal": "brick_paving/brick_paving_normal.jpg",
+    "orm": "brick_paving/brick_paving_orm.jpg"
+   }
+  },
+  "brick_red": {
+   "name": "brick_red",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01271,
+   "height_zero": 0.593,
+   "albedo_mean": [
+    0.2231,
+    0.1204,
+    0.0788
+   ],
+   "luminance": 0.135,
+   "roughness_mean": 0.871,
+   "roughness_range": [
+    0.793,
+    0.946
+   ],
+   "metallic_mean": 0.0,
+   "phys": "brick",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "brick"
+   ],
+   "notes": "Common bond, hand-made face brick, 218 x 67 mm module",
+   "mb": 12.2,
+   "maps": {
+    "json": "brick_red/brick_red.json",
+    "basecolor": "brick_red/brick_red_basecolor.jpg",
+    "height": "brick_red/brick_red_height.png",
+    "normal": "brick_red/brick_red_normal.jpg",
+    "orm": "brick_red/brick_red_orm.jpg"
+   }
+  },
+  "brick_sooty": {
+   "name": "brick_sooty",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.0156,
+   "height_zero": 0.608,
+   "albedo_mean": [
+    0.0747,
+    0.0452,
+    0.037
+   ],
+   "luminance": 0.05,
+   "roughness_mean": 0.882,
+   "roughness_range": [
+    0.81,
+    0.954
+   ],
+   "metallic_mean": 0.0,
+   "phys": "brick",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "brick",
+    "industrial"
+   ],
+   "notes": "Spalled wall beside the railway, coal soot with rain-washed streaks",
+   "mb": 13.4,
+   "maps": {
+    "json": "brick_sooty/brick_sooty.json",
+    "basecolor": "brick_sooty/brick_sooty_basecolor.jpg",
+    "height": "brick_sooty/brick_sooty_height.png",
+    "normal": "brick_sooty/brick_sooty_normal.jpg",
+    "orm": "brick_sooty/brick_sooty_orm.jpg"
+   }
+  },
+  "burlap": {
+   "name": "burlap",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00407,
+   "height_zero": 0.538,
+   "albedo_mean": [
+    0.3085,
+    0.2079,
+    0.0849
+   ],
+   "luminance": 0.21,
+   "roughness_mean": 0.952,
+   "roughness_range": [
+    0.909,
+    0.997
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "sack"
+   ],
+   "notes": "Jute sacking: feed, potatoes, sand bags",
+   "mb": 20.4,
+   "maps": {
+    "json": "burlap/burlap.json",
+    "basecolor": "burlap/burlap_basecolor.jpg",
+    "height": "burlap/burlap_height.png",
+    "normal": "burlap/burlap_normal.jpg",
+    "orm": "burlap/burlap_orm.jpg"
+   }
+  },
+  "canvas": {
+   "name": "canvas",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00165,
+   "height_zero": 0.615,
+   "albedo_mean": [
+    0.3943,
+    0.2907,
+    0.1989
+   ],
+   "luminance": 0.3,
+   "roughness_mean": 0.92,
+   "roughness_range": [
+    0.879,
+    0.962
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "canvas",
+    "tent"
+   ],
+   "notes": "Cotton duck: tents, truck tilts, bank bags, awnings",
+   "mb": 18.5,
+   "maps": {
+    "json": "canvas/canvas.json",
+    "basecolor": "canvas/canvas_basecolor.jpg",
+    "height": "canvas/canvas_height.png",
+    "normal": "canvas/canvas_normal.jpg",
+    "orm": "canvas/canvas_orm.jpg"
+   }
+  },
+  "cardboard": {
+   "name": "cardboard",
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "res": 4096,
+   "height_m": 0.00077,
+   "height_zero": 0.476,
+   "albedo_mean": [
+    0.4263,
+    0.241,
+    0.1111
+   ],
+   "luminance": 0.25,
+   "roughness_mean": 0.88,
+   "roughness_range": [
+    0.839,
+    0.921
+   ],
+   "metallic_mean": 0.0,
+   "phys": "paper",
+   "normal_format": "directx",
+   "tags": [
+    "paper",
+    "box",
+    "crate"
+   ],
+   "notes": "Brown strawboard cartons; flutes run across the picture",
+   "mb": 10.1,
+   "maps": {
+    "basecolor": "cardboard/cardboard_basecolor.jpg",
+    "height": "cardboard/cardboard_height.png",
+    "normal": "cardboard/cardboard_normal.jpg",
+    "orm": "cardboard/cardboard_orm.jpg"
+   }
+  },
+  "cast_iron_black": {
+   "name": "cast_iron_black",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.00103,
+   "height_zero": 0.492,
+   "albedo_mean": [
+    0.0313,
+    0.0262,
+    0.0239
+   ],
+   "luminance": 0.026,
+   "roughness_mean": 0.591,
+   "roughness_range": [
+    0.499,
+    0.777
+   ],
+   "metallic_mean": 0.2,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "stove",
+    "street"
+   ],
+   "notes": "Stove-blacked sand-cast iron",
+   "mb": 11.6,
+   "maps": {
+    "basecolor": "cast_iron_black/cast_iron_black_basecolor.jpg",
+    "height": "cast_iron_black/cast_iron_black_height.png",
+    "normal": "cast_iron_black/cast_iron_black_normal.jpg",
+    "orm": "cast_iron_black/cast_iron_black_orm.jpg"
+   }
+  },
+  "cinders": {
+   "name": "cinders",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.03931,
+   "height_zero": 0.309,
+   "albedo_mean": [
+    0.0695,
+    0.0527,
+    0.0391
+   ],
+   "luminance": 0.055,
+   "roughness_mean": 0.893,
+   "roughness_range": [
+    0.775,
+    0.981
+   ],
+   "metallic_mean": 0.0,
+   "phys": "gravel",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "rail",
+    "industrial",
+    "alley"
+   ],
+   "notes": "Cinders, clinker and coal ash",
+   "mb": 19.3,
+   "maps": {
+    "basecolor": "cinders/cinders_basecolor.jpg",
+    "height": "cinders/cinders_height.png",
+    "normal": "cinders/cinders_normal.jpg",
+    "orm": "cinders/cinders_orm.jpg"
+   }
+  },
+  "clapboard_bare": {
+   "name": "clapboard_bare",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01881,
+   "height_zero": 0.604,
+   "albedo_mean": [
+    0.2091,
+    0.1611,
+    0.1163
+   ],
+   "luminance": 0.165,
+   "roughness_mean": 0.91,
+   "roughness_range": [
+    0.855,
+    0.965
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "shack",
+    "wood"
+   ],
+   "notes": "Never painted, weathered grey-brown",
+   "mb": 14.5,
+   "maps": {
+    "basecolor": "clapboard_bare/clapboard_bare_basecolor.jpg",
+    "height": "clapboard_bare/clapboard_bare_height.png",
+    "normal": "clapboard_bare/clapboard_bare_normal.jpg",
+    "orm": "clapboard_bare/clapboard_bare_orm.jpg"
+   }
+  },
+  "clapboard_green": {
+   "name": "clapboard_green",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.0184,
+   "height_zero": 0.599,
+   "albedo_mean": [
+    0.1297,
+    0.1567,
+    0.1173
+   ],
+   "luminance": 0.145,
+   "roughness_mean": 0.669,
+   "roughness_range": [
+    0.58,
+    0.877
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "store",
+    "wood",
+    "paint"
+   ],
+   "notes": "Faded green paint",
+   "mb": 12.5,
+   "maps": {
+    "basecolor": "clapboard_green/clapboard_green_basecolor.jpg",
+    "height": "clapboard_green/clapboard_green_height.png",
+    "normal": "clapboard_green/clapboard_green_normal.jpg",
+    "orm": "clapboard_green/clapboard_green_orm.jpg"
+   }
+  },
+  "clapboard_white": {
+   "name": "clapboard_white",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01836,
+   "height_zero": 0.599,
+   "albedo_mean": [
+    0.4688,
+    0.4476,
+    0.4014
+   ],
+   "luminance": 0.47,
+   "roughness_mean": 0.647,
+   "roughness_range": [
+    0.578,
+    0.871
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "house",
+    "wood",
+    "paint"
+   ],
+   "notes": "White lead paint on bevel siding, 114 mm showing, alligatored and flaking low on each board",
+   "mb": 12.3,
+   "maps": {
+    "json": "clapboard_white/clapboard_white.json",
+    "basecolor": "clapboard_white/clapboard_white_basecolor.jpg",
+    "height": "clapboard_white/clapboard_white_height.png",
+    "normal": "clapboard_white/clapboard_white_normal.jpg",
+    "orm": "clapboard_white/clapboard_white_orm.jpg"
+   }
+  },
+  "clapboard_worn": {
+   "name": "clapboard_worn",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01873,
+   "height_zero": 0.605,
+   "albedo_mean": [
+    0.3199,
+    0.2791,
+    0.1952
+   ],
+   "luminance": 0.28,
+   "roughness_mean": 0.75,
+   "roughness_range": [
+    0.587,
+    0.887
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "shack",
+    "wood",
+    "paint"
+   ],
+   "notes": "The same siding with most of its paint gone",
+   "mb": 13.3,
+   "maps": {
+    "basecolor": "clapboard_worn/clapboard_worn_basecolor.jpg",
+    "height": "clapboard_worn/clapboard_worn_height.png",
+    "normal": "clapboard_worn/clapboard_worn_normal.jpg",
+    "orm": "clapboard_worn/clapboard_worn_orm.jpg"
+   }
+  },
+  "clapboard_yellow": {
+   "name": "clapboard_yellow",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01842,
+   "height_zero": 0.6,
+   "albedo_mean": [
+    0.4359,
+    0.3221,
+    0.1252
+   ],
+   "luminance": 0.33,
+   "roughness_mean": 0.667,
+   "roughness_range": [
+    0.579,
+    0.877
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "house",
+    "wood",
+    "paint"
+   ],
+   "notes": "Faded ochre paint",
+   "mb": 12.3,
+   "maps": {
+    "basecolor": "clapboard_yellow/clapboard_yellow_basecolor.jpg",
+    "height": "clapboard_yellow/clapboard_yellow_height.png",
+    "normal": "clapboard_yellow/clapboard_yellow_normal.jpg",
+    "orm": "clapboard_yellow/clapboard_yellow_orm.jpg"
+   }
+  },
+  "clay_red": {
+   "name": "clay_red",
+   "size_m": [
+    2.5,
+    2.5
+   ],
+   "res": 4096,
+   "height_m": 0.03053,
+   "height_zero": 0.508,
+   "albedo_mean": [
+    0.2795,
+    0.1186,
+    0.06
+   ],
+   "luminance": 0.145,
+   "roughness_mean": 0.897,
+   "roughness_range": [
+    0.831,
+    0.96
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil",
+    "gibsland",
+    "texas"
+   ],
+   "notes": "Red clay with rain rills",
+   "mb": 20.2,
+   "maps": {
+    "json": "clay_red/clay_red.json",
+    "basecolor": "clay_red/clay_red_basecolor.jpg",
+    "height": "clay_red/clay_red_height.png",
+    "normal": "clay_red/clay_red_normal.jpg",
+    "orm": "clay_red/clay_red_orm.jpg"
+   }
+  },
+  "cobbles": {
+   "name": "cobbles",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.04644,
+   "height_zero": 0.438,
+   "albedo_mean": [
+    0.2259,
+    0.1688,
+    0.1117
+   ],
+   "luminance": 0.17,
+   "roughness_mean": 0.753,
+   "roughness_range": [
+    0.525,
+    0.929
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "street",
+    "river"
+   ],
+   "notes": "Rounded river stones in sand",
+   "mb": 14.4,
+   "maps": {
+    "json": "cobbles/cobbles.json",
+    "basecolor": "cobbles/cobbles_basecolor.jpg",
+    "height": "cobbles/cobbles_height.png",
+    "normal": "cobbles/cobbles_normal.jpg",
+    "orm": "cobbles/cobbles_orm.jpg"
+   }
+  },
+  "concrete_board": {
+   "name": "concrete_board",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.00857,
+   "height_zero": 0.588,
+   "albedo_mean": [
+    0.2635,
+    0.2417,
+    0.2124
+   ],
+   "luminance": 0.25,
+   "roughness_mean": 0.825,
+   "roughness_range": [
+    0.762,
+    0.888
+   ],
+   "metallic_mean": 0.0,
+   "phys": "concrete",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "concrete",
+    "industrial",
+    "pattern"
+   ],
+   "notes": "Board-formed concrete: fins, air holes, honeycombing, lime and rust runs",
+   "mb": 11.8,
+   "maps": {
+    "json": "concrete_board/concrete_board.json",
+    "basecolor": "concrete_board/concrete_board_basecolor.jpg",
+    "height": "concrete_board/concrete_board_height.png",
+    "normal": "concrete_board/concrete_board_normal.jpg",
+    "orm": "concrete_board/concrete_board_orm.jpg"
+   }
+  },
+  "concrete_sidewalk": {
+   "name": "concrete_sidewalk",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01634,
+   "height_zero": 0.843,
+   "albedo_mean": [
+    0.2603,
+    0.2463,
+    0.2099
+   ],
+   "luminance": 0.24,
+   "roughness_mean": 0.814,
+   "roughness_range": [
+    0.707,
+    0.917
+   ],
+   "metallic_mean": 0.0,
+   "phys": "concrete",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "street",
+    "concrete",
+    "pattern"
+   ],
+   "notes": "Sidewalk in 1.2 m squares; edges line up with the tile",
+   "mb": 15.6,
+   "maps": {
+    "basecolor": "concrete_sidewalk/concrete_sidewalk_basecolor.jpg",
+    "height": "concrete_sidewalk/concrete_sidewalk_height.png",
+    "normal": "concrete_sidewalk/concrete_sidewalk_normal.jpg",
+    "orm": "concrete_sidewalk/concrete_sidewalk_orm.jpg"
+   }
+  },
+  "copper": {
+   "name": "copper",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": 4096,
+   "height_m": 9e-05,
+   "height_zero": 0.596,
+   "albedo_mean": [
+    0.5329,
+    0.2439,
+    0.1574
+   ],
+   "luminance": 0.3,
+   "roughness_mean": 0.416,
+   "roughness_range": [
+    0.291,
+    0.549
+   ],
+   "metallic_mean": 0.888,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "trim"
+   ],
+   "notes": "Browned copper: still pots, gutters, wire",
+   "mb": 7.9,
+   "maps": {
+    "basecolor": "copper/copper_basecolor.jpg",
+    "height": "copper/copper_height.png",
+    "normal": "copper/copper_normal.jpg",
+    "orm": "copper/copper_orm.jpg"
+   }
+  },
+  "corrugated_galv": {
+   "name": "corrugated_galv",
+   "size_m": [
+    2.432,
+    2.432
+   ],
+   "res": 4096,
+   "height_m": 0.02449,
+   "height_zero": 0.485,
+   "albedo_mean": [
+    0.3335,
+    0.323,
+    0.297
+   ],
+   "luminance": 0.32,
+   "roughness_mean": 0.513,
+   "roughness_range": [
+    0.4,
+    0.851
+   ],
+   "metallic_mean": 0.748,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "wall",
+    "metal",
+    "shack",
+    "barn"
+   ],
+   "notes": "Galvanised corrugated iron, 76 mm pitch, rust starting at nails and sheet ends; ridges run up the picture",
+   "mb": 11.5,
+   "maps": {
+    "basecolor": "corrugated_galv/corrugated_galv_basecolor.jpg",
+    "height": "corrugated_galv/corrugated_galv_height.png",
+    "normal": "corrugated_galv/corrugated_galv_normal.jpg",
+    "orm": "corrugated_galv/corrugated_galv_orm.jpg"
+   }
+  },
+  "corrugated_rust": {
+   "name": "corrugated_rust",
+   "size_m": [
+    2.432,
+    2.432
+   ],
+   "res": 4096,
+   "height_m": 0.02545,
+   "height_zero": 0.505,
+   "albedo_mean": [
+    0.1304,
+    0.0718,
+    0.0484
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.864,
+   "roughness_range": [
+    0.68,
+    0.9
+   ],
+   "metallic_mean": 0.089,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "wall",
+    "metal",
+    "industrial"
+   ],
+   "notes": "The same sheets rusted right through; ridges run up the picture",
+   "mb": 14.7,
+   "maps": {
+    "basecolor": "corrugated_rust/corrugated_rust_basecolor.jpg",
+    "height": "corrugated_rust/corrugated_rust_height.png",
+    "normal": "corrugated_rust/corrugated_rust_normal.jpg",
+    "orm": "corrugated_rust/corrugated_rust_orm.jpg"
+   }
+  },
+  "cotton_print": {
+   "name": "cotton_print",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00081,
+   "height_zero": 0.485,
+   "albedo_mean": [
+    0.4793,
+    0.4382,
+    0.3634
+   ],
+   "luminance": 0.46,
+   "roughness_mean": 0.84,
+   "roughness_range": [
+    0.799,
+    0.881
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "dress",
+    "cotton",
+    "curtain",
+    "pattern"
+   ],
+   "notes": "Feed-sack cotton with a small faded flower print",
+   "mb": 13.5,
+   "maps": {
+    "json": "cotton_print/cotton_print.json",
+    "basecolor": "cotton_print/cotton_print_basecolor.jpg",
+    "height": "cotton_print/cotton_print_height.png",
+    "normal": "cotton_print/cotton_print_normal.jpg",
+    "orm": "cotton_print/cotton_print_orm.jpg"
+   }
+  },
+  "cotton_shirting": {
+   "name": "cotton_shirting",
+   "size_m": [
+    0.12,
+    0.12
+   ],
+   "res": 4096,
+   "height_m": 0.00061,
+   "height_zero": 0.613,
+   "albedo_mean": [
+    0.6499,
+    0.5998,
+    0.5126
+   ],
+   "luminance": 0.5997,
+   "roughness_mean": 0.8,
+   "roughness_range": [
+    0.759,
+    0.842
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "shirt",
+    "cotton",
+    "sheet"
+   ],
+   "notes": "White cotton shirting, slightly yellowed",
+   "mb": 17.8,
+   "maps": {
+    "json": "cotton_shirting/cotton_shirting.json",
+    "basecolor": "cotton_shirting/cotton_shirting_basecolor.jpg",
+    "height": "cotton_shirting/cotton_shirting_height.png",
+    "normal": "cotton_shirting/cotton_shirting_normal.jpg",
+    "orm": "cotton_shirting/cotton_shirting_orm.jpg"
+   }
+  },
+  "cracked_earth": {
+   "name": "cracked_earth",
+   "size_m": [
+    2.5,
+    2.5
+   ],
+   "res": 4096,
+   "height_m": 0.03765,
+   "height_zero": 0.806,
+   "albedo_mean": [
+    0.3732,
+    0.2454,
+    0.1595
+   ],
+   "luminance": 0.27,
+   "roughness_mean": 0.905,
+   "roughness_range": [
+    0.856,
+    0.954
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil",
+    "dustbowl"
+   ],
+   "notes": "Dried lake bed, plates curled up at the edges",
+   "mb": 19.6,
+   "maps": {
+    "basecolor": "cracked_earth/cracked_earth_basecolor.jpg",
+    "height": "cracked_earth/cracked_earth_height.png",
+    "normal": "cracked_earth/cracked_earth_normal.jpg",
+    "orm": "cracked_earth/cracked_earth_orm.jpg"
+   }
+  },
+  "decal_bullet_brick": {
+   "name": "decal_bullet_brick",
+   "kind": "decal",
+   "size_m": [
+    0.16,
+    0.16
+   ],
+   "res": [
+    1024,
+    1024
+   ],
+   "cover": 0.1372,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "brick"
+   ],
+   "notes": "Crater in brick, fresh orange core and dust",
+   "mb": 1.3,
+   "maps": {
+    "basecolor": "decals/decal_bullet_brick/decal_bullet_brick_basecolor.png",
+    "normal": "decals/decal_bullet_brick/decal_bullet_brick_normal.jpg",
+    "orm": "decals/decal_bullet_brick/decal_bullet_brick_orm.jpg"
+   }
+  },
+  "decal_bullet_concrete": {
+   "name": "decal_bullet_concrete",
+   "kind": "decal",
+   "size_m": [
+    0.2,
+    0.2
+   ],
+   "res": [
+    1024,
+    1024
+   ],
+   "cover": 0.1522,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "concrete",
+    "stone"
+   ],
+   "notes": "Crater in concrete or stone",
+   "mb": 1.4,
+   "maps": {
+    "basecolor": "decals/decal_bullet_concrete/decal_bullet_concrete_basecolor.png",
+    "normal": "decals/decal_bullet_concrete/decal_bullet_concrete_normal.jpg",
+    "orm": "decals/decal_bullet_concrete/decal_bullet_concrete_orm.jpg"
+   }
+  },
+  "decal_bullet_glass": {
+   "name": "decal_bullet_glass",
+   "kind": "decal",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.01,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "glass"
+   ],
+   "notes": "Clean hole with radial and ring cracks in plate glass.",
+   "mb": 0.6,
+   "maps": {
+    "basecolor": "decals/decal_bullet_glass/decal_bullet_glass_basecolor.png",
+    "normal": "decals/decal_bullet_glass/decal_bullet_glass_normal.jpg",
+    "orm": "decals/decal_bullet_glass/decal_bullet_glass_orm.jpg"
+   }
+  },
+  "decal_bullet_metal": {
+   "name": "decal_bullet_metal",
+   "kind": "decal",
+   "size_m": [
+    0.1,
+    0.1
+   ],
+   "res": [
+    1024,
+    1024
+   ],
+   "cover": 0.0708,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "metal",
+    "vehicle"
+   ],
+   "notes": "Hole in painted sheet steel: dished in, paint flaked in a ring, bare bright rim.",
+   "mb": 0.8,
+   "maps": {
+    "basecolor": "decals/decal_bullet_metal/decal_bullet_metal_basecolor.png",
+    "normal": "decals/decal_bullet_metal/decal_bullet_metal_normal.jpg",
+    "orm": "decals/decal_bullet_metal/decal_bullet_metal_orm.jpg"
+   }
+  },
+  "decal_bullet_plaster": {
+   "name": "decal_bullet_plaster",
+   "kind": "decal",
+   "size_m": [
+    0.2,
+    0.2
+   ],
+   "res": [
+    1024,
+    1024
+   ],
+   "cover": 0.1027,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "plaster"
+   ],
+   "notes": "Hole in plaster with the brown coat showing",
+   "mb": 1.2,
+   "maps": {
+    "basecolor": "decals/decal_bullet_plaster/decal_bullet_plaster_basecolor.png",
+    "normal": "decals/decal_bullet_plaster/decal_bullet_plaster_normal.jpg",
+    "orm": "decals/decal_bullet_plaster/decal_bullet_plaster_orm.jpg"
+   }
+  },
+  "decal_bullet_wood": {
+   "name": "decal_bullet_wood",
+   "kind": "decal",
+   "size_m": [
+    0.12,
+    0.12
+   ],
+   "res": [
+    1024,
+    1024
+   ],
+   "cover": 0.0149,
+   "phys": "",
+   "tags": [
+    "decal",
+    "bullet",
+    "wood"
+   ],
+   "notes": "Entry hole in boards; grain runs along x.",
+   "mb": 0.2,
+   "maps": {
+    "basecolor": "decals/decal_bullet_wood/decal_bullet_wood_basecolor.png",
+    "normal": "decals/decal_bullet_wood/decal_bullet_wood_normal.jpg",
+    "orm": "decals/decal_bullet_wood/decal_bullet_wood_orm.jpg"
+   }
+  },
+  "decal_crack_corner": {
+   "name": "decal_crack_corner",
+   "kind": "decal",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.0184,
+   "phys": "",
+   "tags": [
+    "decal",
+    "crack",
+    "wall"
+   ],
+   "notes": "Crack fan rising from an opening corner at the bottom left",
+   "mb": 2.6,
+   "maps": {
+    "basecolor": "decals/decal_crack_corner/decal_crack_corner_basecolor.png",
+    "normal": "decals/decal_crack_corner/decal_crack_corner_normal.jpg",
+    "orm": "decals/decal_crack_corner/decal_crack_corner_orm.jpg"
+   }
+  },
+  "decal_crack_long": {
+   "name": "decal_crack_long",
+   "kind": "decal",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.0071,
+   "phys": "",
+   "tags": [
+    "decal",
+    "crack",
+    "wall"
+   ],
+   "notes": "Long settlement crack for plaster, stucco, concrete",
+   "mb": 1.7,
+   "maps": {
+    "basecolor": "decals/decal_crack_long/decal_crack_long_basecolor.png",
+    "normal": "decals/decal_crack_long/decal_crack_long_normal.jpg",
+    "orm": "decals/decal_crack_long/decal_crack_long_orm.jpg"
+   }
+  },
+  "decal_crack_stair": {
+   "name": "decal_crack_stair",
+   "kind": "decal",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.0071,
+   "phys": "",
+   "tags": [
+    "decal",
+    "crack",
+    "wall",
+    "brick"
+   ],
+   "notes": "Stepped crack along brick joints of the 2.4 m brick tiles",
+   "mb": 0.6,
+   "maps": {
+    "basecolor": "decals/decal_crack_stair/decal_crack_stair_basecolor.png",
+    "normal": "decals/decal_crack_stair/decal_crack_stair_normal.jpg",
+    "orm": "decals/decal_crack_stair/decal_crack_stair_orm.jpg"
+   }
+  },
+  "decal_crack_star": {
+   "name": "decal_crack_star",
+   "kind": "decal",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.0151,
+   "phys": "",
+   "tags": [
+    "decal",
+    "crack",
+    "wall",
+    "floor"
+   ],
+   "notes": "Impact star in concrete or plaster",
+   "mb": 1.9,
+   "maps": {
+    "basecolor": "decals/decal_crack_star/decal_crack_star_basecolor.png",
+    "normal": "decals/decal_crack_star/decal_crack_star_normal.jpg",
+    "orm": "decals/decal_crack_star/decal_crack_star_orm.jpg"
+   }
+  },
+  "decal_footprints": {
+   "name": "decal_footprints",
+   "kind": "decal",
+   "size_m": [
+    0.5,
+    1.6
+   ],
+   "res": [
+    640,
+    2048
+   ],
+   "cover": 0.0373,
+   "phys": "",
+   "tags": [
+    "decal",
+    "dirt",
+    "mud",
+    "track"
+   ],
+   "notes": "A left and a right shoe print, one pace",
+   "mb": 0.5,
+   "maps": {
+    "basecolor": "decals/decal_footprints/decal_footprints_basecolor.png",
+    "normal": "decals/decal_footprints/decal_footprints_normal.jpg",
+    "orm": "decals/decal_footprints/decal_footprints_orm.jpg"
+   }
+  },
+  "decal_leak_grime": {
+   "name": "decal_leak_grime",
+   "kind": "decal",
+   "size_m": [
+    0.7,
+    1.6
+   ],
+   "res": [
+    896,
+    2048
+   ],
+   "cover": 0.1147,
+   "phys": "",
+   "tags": [
+    "decal",
+    "leak",
+    "wall",
+    "roof"
+   ],
+   "notes": "Black streaks under a sill, coping or gutter; hangs from its top edge",
+   "mb": 1.5,
+   "maps": {
+    "basecolor": "decals/decal_leak_grime/decal_leak_grime_basecolor.png",
+    "normal": "decals/decal_leak_grime/decal_leak_grime_normal.jpg",
+    "orm": "decals/decal_leak_grime/decal_leak_grime_orm.jpg"
+   }
+  },
+  "decal_leak_lime": {
+   "name": "decal_leak_lime",
+   "kind": "decal",
+   "size_m": [
+    0.6,
+    1.4
+   ],
+   "res": [
+    880,
+    2048
+   ],
+   "cover": 0.0781,
+   "phys": "",
+   "tags": [
+    "decal",
+    "leak",
+    "wall",
+    "brick",
+    "concrete"
+   ],
+   "notes": "White lime bleeding from masonry",
+   "mb": 1.1,
+   "maps": {
+    "basecolor": "decals/decal_leak_lime/decal_leak_lime_basecolor.png",
+    "normal": "decals/decal_leak_lime/decal_leak_lime_normal.jpg",
+    "orm": "decals/decal_leak_lime/decal_leak_lime_orm.jpg"
+   }
+  },
+  "decal_leak_rust": {
+   "name": "decal_leak_rust",
+   "kind": "decal",
+   "size_m": [
+    0.4,
+    1.2
+   ],
+   "res": [
+    680,
+    2048
+   ],
+   "cover": 0.065,
+   "phys": "",
+   "tags": [
+    "decal",
+    "leak",
+    "wall",
+    "metal"
+   ],
+   "notes": "Rust run below a bolt, bracket or tank",
+   "mb": 0.9,
+   "maps": {
+    "basecolor": "decals/decal_leak_rust/decal_leak_rust_basecolor.png",
+    "normal": "decals/decal_leak_rust/decal_leak_rust_normal.jpg",
+    "orm": "decals/decal_leak_rust/decal_leak_rust_orm.jpg"
+   }
+  },
+  "decal_leak_tar": {
+   "name": "decal_leak_tar",
+   "kind": "decal",
+   "size_m": [
+    0.5,
+    1.0
+   ],
+   "res": [
+    1024,
+    2048
+   ],
+   "cover": 0.0974,
+   "phys": "",
+   "tags": [
+    "decal",
+    "leak",
+    "wall",
+    "roof"
+   ],
+   "notes": "Tar run over a roof edge",
+   "mb": 0.9,
+   "maps": {
+    "basecolor": "decals/decal_leak_tar/decal_leak_tar_basecolor.png",
+    "normal": "decals/decal_leak_tar/decal_leak_tar_normal.jpg",
+    "orm": "decals/decal_leak_tar/decal_leak_tar_orm.jpg"
+   }
+  },
+  "decal_moss": {
+   "name": "decal_moss",
+   "kind": "decal",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.2425,
+   "phys": "",
+   "tags": [
+    "decal",
+    "moss",
+    "wall",
+    "roof",
+    "ground"
+   ],
+   "notes": "Moss cushion",
+   "mb": 12.5,
+   "maps": {
+    "basecolor": "decals/decal_moss/decal_moss_basecolor.png",
+    "normal": "decals/decal_moss/decal_moss_normal.jpg",
+    "orm": "decals/decal_moss/decal_moss_orm.jpg"
+   }
+  },
+  "decal_paint_peel": {
+   "name": "decal_paint_peel",
+   "kind": "decal",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.332,
+   "phys": "",
+   "tags": [
+    "decal",
+    "paint",
+    "wall"
+   ],
+   "notes": "Lost flake down to old wood or plaster, curled lip",
+   "mb": 4.7,
+   "maps": {
+    "basecolor": "decals/decal_paint_peel/decal_paint_peel_basecolor.png",
+    "normal": "decals/decal_paint_peel/decal_paint_peel_normal.jpg",
+    "orm": "decals/decal_paint_peel/decal_paint_peel_orm.jpg"
+   }
+  },
+  "decal_skid": {
+   "name": "decal_skid",
+   "kind": "decal",
+   "size_m": [
+    1.7,
+    4.0
+   ],
+   "res": [
+    872,
+    2048
+   ],
+   "cover": 0.0603,
+   "phys": "",
+   "tags": [
+    "decal",
+    "tyre",
+    "road"
+   ],
+   "notes": "Two tyre tracks of a car braking hard; 1.42 m apart, 4 m long, starts faint at the bottom.",
+   "mb": 0.5,
+   "maps": {
+    "basecolor": "decals/decal_skid/decal_skid_basecolor.png",
+    "normal": "decals/decal_skid/decal_skid_normal.jpg",
+    "orm": "decals/decal_skid/decal_skid_orm.jpg"
+   }
+  },
+  "decal_soot": {
+   "name": "decal_soot",
+   "kind": "decal",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.1201,
+   "phys": "",
+   "tags": [
+    "decal",
+    "soot",
+    "fire",
+    "wall"
+   ],
+   "notes": "Smoke above a fire, stove or burnt window; flame at the bottom middle",
+   "mb": 2.6,
+   "maps": {
+    "basecolor": "decals/decal_soot/decal_soot_basecolor.png",
+    "normal": "decals/decal_soot/decal_soot_normal.jpg",
+    "orm": "decals/decal_soot/decal_soot_orm.jpg"
+   }
+  },
+  "decal_stain_oil": {
+   "name": "decal_stain_oil",
+   "kind": "decal",
+   "size_m": [
+    1.4,
+    1.4
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.2805,
+   "phys": "",
+   "tags": [
+    "decal",
+    "stain",
+    "floor",
+    "road"
+   ],
+   "notes": "Crankcase oil under a parked car",
+   "mb": 2.0,
+   "maps": {
+    "basecolor": "decals/decal_stain_oil/decal_stain_oil_basecolor.png",
+    "normal": "decals/decal_stain_oil/decal_stain_oil_normal.jpg",
+    "orm": "decals/decal_stain_oil/decal_stain_oil_orm.jpg"
+   }
+  },
+  "decal_stain_spill": {
+   "name": "decal_stain_spill",
+   "kind": "decal",
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.185,
+   "phys": "",
+   "tags": [
+    "decal",
+    "stain",
+    "floor"
+   ],
+   "notes": "Coffee, whiskey or medicine soaked into boards",
+   "mb": 2.0,
+   "maps": {
+    "basecolor": "decals/decal_stain_spill/decal_stain_spill_basecolor.png",
+    "normal": "decals/decal_stain_spill/decal_stain_spill_normal.jpg",
+    "orm": "decals/decal_stain_spill/decal_stain_spill_orm.jpg"
+   }
+  },
+  "decal_stain_water": {
+   "name": "decal_stain_water",
+   "kind": "decal",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": [
+    2048,
+    2048
+   ],
+   "cover": 0.1491,
+   "phys": "",
+   "tags": [
+    "decal",
+    "stain",
+    "wall",
+    "ceiling"
+   ],
+   "notes": "Brown damp ring for ceilings and wallpaper",
+   "mb": 2.3,
+   "maps": {
+    "basecolor": "decals/decal_stain_water/decal_stain_water_basecolor.png",
+    "normal": "decals/decal_stain_water/decal_stain_water_normal.jpg",
+    "orm": "decals/decal_stain_water/decal_stain_water_orm.jpg"
+   }
+  },
+  "decal_tyre_dirt": {
+   "name": "decal_tyre_dirt",
+   "kind": "decal",
+   "size_m": [
+    0.25,
+    2.0
+   ],
+   "res": [
+    256,
+    2048
+   ],
+   "cover": 0.4592,
+   "phys": "",
+   "tags": [
+    "decal",
+    "tyre",
+    "dirt",
+    "mud"
+   ],
+   "notes": "One tyre track pressed into dirt or mud, 2 m long, chevron-block tread of a 4.75-19 tyre; the pattern can be repeated end to end.",
+   "mb": 1.7,
+   "maps": {
+    "basecolor": "decals/decal_tyre_dirt/decal_tyre_dirt_basecolor.png",
+    "normal": "decals/decal_tyre_dirt/decal_tyre_dirt_normal.jpg",
+    "orm": "decals/decal_tyre_dirt/decal_tyre_dirt_orm.jpg"
+   }
+  },
+  "poster_auction": {
+   "name": "poster_auction",
+   "kind": "decal",
+   "size_m": [
+    0.3502,
+    0.51
+   ],
+   "res": [
+    1376,
+    2008
+   ],
+   "cover": 0.9333,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Foreclosure sale bill for the dust country",
+   "mb": 4.2,
+   "maps": {
+    "basecolor": "decals/poster_auction/poster_auction_basecolor.png",
+    "normal": "decals/poster_auction/poster_auction_normal.jpg",
+    "orm": "decals/poster_auction/poster_auction_orm.jpg"
+   }
+  },
+  "poster_boxing": {
+   "name": "poster_boxing",
+   "kind": "decal",
+   "size_m": [
+    0.3708,
+    0.5712
+   ],
+   "res": [
+    1304,
+    2008
+   ],
+   "cover": 0.9327,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Fight card",
+   "mb": 4.0,
+   "maps": {
+    "basecolor": "decals/poster_boxing/poster_boxing_basecolor.png",
+    "normal": "decals/poster_boxing/poster_boxing_normal.jpg",
+    "orm": "decals/poster_boxing/poster_boxing_orm.jpg"
+   }
+  },
+  "poster_dance": {
+   "name": "poster_dance",
+   "kind": "decal",
+   "size_m": [
+    0.3708,
+    0.5712
+   ],
+   "res": [
+    1304,
+    2008
+   ],
+   "cover": 0.933,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Two-colour dance bill",
+   "mb": 4.1,
+   "maps": {
+    "basecolor": "decals/poster_dance/poster_dance_basecolor.png",
+    "normal": "decals/poster_dance/poster_dance_normal.jpg",
+    "orm": "decals/poster_dance/poster_dance_orm.jpg"
+   }
+  },
+  "poster_revival": {
+   "name": "poster_revival",
+   "kind": "decal",
+   "size_m": [
+    0.3708,
+    0.5508
+   ],
+   "res": [
+    1352,
+    2008
+   ],
+   "cover": 0.9361,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Tabernacle revival bill, Boise City",
+   "mb": 4.2,
+   "maps": {
+    "basecolor": "decals/poster_revival/poster_revival_basecolor.png",
+    "normal": "decals/poster_revival/poster_revival_normal.jpg",
+    "orm": "decals/poster_revival/poster_revival_orm.jpg"
+   }
+  },
+  "poster_tonic": {
+   "name": "poster_tonic",
+   "kind": "decal",
+   "size_m": [
+    0.412,
+    0.5712
+   ],
+   "res": [
+    1448,
+    2008
+   ],
+   "cover": 0.934,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Invented patent medicine",
+   "mb": 4.4,
+   "maps": {
+    "basecolor": "decals/poster_tonic/poster_tonic_basecolor.png",
+    "normal": "decals/poster_tonic/poster_tonic_normal.jpg",
+    "orm": "decals/poster_tonic/poster_tonic_orm.jpg"
+   }
+  },
+  "poster_union": {
+   "name": "poster_union",
+   "kind": "decal",
+   "size_m": [
+    0.3708,
+    0.5508
+   ],
+   "res": [
+    1352,
+    2008
+   ],
+   "cover": 0.9358,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Miners' union handbill, Joplin",
+   "mb": 4.1,
+   "maps": {
+    "basecolor": "decals/poster_union/poster_union_basecolor.png",
+    "normal": "decals/poster_union/poster_union_normal.jpg",
+    "orm": "decals/poster_union/poster_union_orm.jpg"
+   }
+  },
+  "poster_wanted": {
+   "name": "poster_wanted",
+   "kind": "decal",
+   "size_m": [
+    0.309,
+    0.4284
+   ],
+   "res": [
+    1448,
+    2008
+   ],
+   "cover": 0.9273,
+   "phys": "",
+   "tags": [
+    "decal",
+    "poster",
+    "paper",
+    "wall"
+   ],
+   "notes": "Generic wanted sheet with a halftone silhouette; no real person",
+   "mb": 4.8,
+   "maps": {
+    "basecolor": "decals/poster_wanted/poster_wanted_basecolor.png",
+    "normal": "decals/poster_wanted/poster_wanted_normal.jpg",
+    "orm": "decals/poster_wanted/poster_wanted_orm.jpg"
+   }
+  },
+  "denim": {
+   "name": "denim",
+   "size_m": [
+    0.2,
+    0.2
+   ],
+   "res": 4096,
+   "height_m": 0.00117,
+   "height_zero": 0.564,
+   "albedo_mean": [
+    0.056,
+    0.0644,
+    0.0709
+   ],
+   "luminance": 0.062,
+   "roughness_mean": 0.88,
+   "roughness_range": [
+    0.839,
+    0.921
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "overalls",
+    "work"
+   ],
+   "notes": "Indigo denim, 3/1 twill, white weft, rubbed high spots; warp runs up the picture",
+   "mb": 18.6,
+   "maps": {
+    "json": "denim/denim.json",
+    "basecolor": "denim/denim_basecolor.jpg",
+    "height": "denim/denim_height.png",
+    "normal": "denim/denim_normal.jpg",
+    "orm": "denim/denim_orm.jpg"
+   }
+  },
+  "denim_worn": {
+   "name": "denim_worn",
+   "size_m": [
+    0.2,
+    0.2
+   ],
+   "res": 4096,
+   "height_m": 0.00124,
+   "height_zero": 0.506,
+   "albedo_mean": [
+    0.1372,
+    0.1579,
+    0.1791
+   ],
+   "luminance": 0.15,
+   "roughness_mean": 0.9,
+   "roughness_range": [
+    0.859,
+    0.941
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "overalls",
+    "work"
+   ],
+   "notes": "Overalls washed and sun-faded",
+   "mb": 18.4,
+   "maps": {
+    "json": "denim_worn/denim_worn.json",
+    "basecolor": "denim_worn/denim_worn_basecolor.jpg",
+    "height": "denim_worn/denim_worn_height.png",
+    "normal": "denim_worn/denim_worn_normal.jpg",
+    "orm": "denim_worn/denim_worn_orm.jpg"
+   }
+  },
+  "dirt_road": {
+   "name": "dirt_road",
+   "size_m": [
+    2.5,
+    2.5
+   ],
+   "res": 4096,
+   "height_m": 0.0204,
+   "height_zero": 0.48,
+   "albedo_mean": [
+    0.3688,
+    0.2306,
+    0.1124
+   ],
+   "luminance": 0.235,
+   "roughness_mean": 0.911,
+   "roughness_range": [
+    0.824,
+    0.973
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "road",
+    "farm"
+   ],
+   "notes": "Packed dirt road, tan",
+   "mb": 19.4,
+   "maps": {
+    "json": "dirt_road/dirt_road.json",
+    "basecolor": "dirt_road/dirt_road_basecolor.jpg",
+    "height": "dirt_road/dirt_road_height.png",
+    "normal": "dirt_road/dirt_road_normal.jpg",
+    "orm": "dirt_road/dirt_road_orm.jpg"
+   }
+  },
+  "dust_drift": {
+   "name": "dust_drift",
+   "size_m": [
+    2.5,
+    2.5
+   ],
+   "res": 4096,
+   "height_m": 0.02071,
+   "height_zero": 0.464,
+   "albedo_mean": [
+    0.4873,
+    0.3006,
+    0.1629
+   ],
+   "luminance": 0.33,
+   "roughness_mean": 0.96,
+   "roughness_range": [
+    0.939,
+    0.981
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil",
+    "dustbowl"
+   ],
+   "notes": "Blown silt with ripples",
+   "mb": 13.5,
+   "maps": {
+    "basecolor": "dust_drift/dust_drift_basecolor.jpg",
+    "height": "dust_drift/dust_drift_height.png",
+    "normal": "dust_drift/dust_drift_normal.jpg",
+    "orm": "dust_drift/dust_drift_orm.jpg"
+   }
+  },
+  "enamel_white": {
+   "name": "enamel_white",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.0005,
+   "height_zero": 0.729,
+   "albedo_mean": [
+    0.7243,
+    0.6552,
+    0.5929
+   ],
+   "luminance": 0.7,
+   "roughness_mean": 0.167,
+   "roughness_range": [
+    0.102,
+    0.229
+   ],
+   "metallic_mean": 0.0,
+   "phys": "ceramic",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "kitchen",
+    "sign",
+    "hospital"
+   ],
+   "notes": "White porcelain enamel, chipped to black ground coat and rust",
+   "mb": 3.6,
+   "maps": {
+    "basecolor": "enamel_white/enamel_white_basecolor.jpg",
+    "height": "enamel_white/enamel_white_height.png",
+    "normal": "enamel_white/enamel_white_normal.jpg",
+    "orm": "enamel_white/enamel_white_orm.jpg"
+   }
+  },
+  "felt_green": {
+   "name": "felt_green",
+   "size_m": [
+    0.15,
+    0.15
+   ],
+   "res": 4096,
+   "height_m": 0.00071,
+   "height_zero": 0.49,
+   "albedo_mean": [
+    0.0283,
+    0.0793,
+    0.0349
+   ],
+   "luminance": 0.065,
+   "roughness_mean": 0.94,
+   "roughness_range": [
+    0.921,
+    0.95
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "felt"
+   ],
+   "notes": "Baize for card and pool tables",
+   "mb": 16.9,
+   "maps": {
+    "basecolor": "felt_green/felt_green_basecolor.jpg",
+    "height": "felt_green/felt_green_height.png",
+    "normal": "felt_green/felt_green_normal.jpg",
+    "orm": "felt_green/felt_green_orm.jpg"
+   }
+  },
+  "felt_hat": {
+   "name": "felt_hat",
+   "size_m": [
+    0.15,
+    0.15
+   ],
+   "res": 4096,
+   "height_m": 0.00069,
+   "height_zero": 0.475,
+   "albedo_mean": [
+    0.1284,
+    0.1049,
+    0.0618
+   ],
+   "luminance": 0.1,
+   "roughness_mean": 0.94,
+   "roughness_range": [
+    0.921,
+    0.95
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "felt"
+   ],
+   "notes": "Fur felt for hats; tint for other colours",
+   "mb": 17.4,
+   "maps": {
+    "basecolor": "felt_hat/felt_hat_basecolor.jpg",
+    "height": "felt_hat/felt_hat_height.png",
+    "normal": "felt_hat/felt_hat_normal.jpg",
+    "orm": "felt_hat/felt_hat_orm.jpg"
+   }
+  },
+  "floorboards_dark": {
+   "name": "floorboards_dark",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.02406,
+   "height_zero": 0.919,
+   "albedo_mean": [
+    0.1,
+    0.0467,
+    0.0207
+   ],
+   "luminance": 0.055,
+   "roughness_mean": 0.385,
+   "roughness_range": [
+    0.236,
+    0.609
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "wood",
+    "rich"
+   ],
+   "notes": "Dark varnished strip floor with worn lanes",
+   "mb": 10.6,
+   "maps": {
+    "basecolor": "floorboards_dark/floorboards_dark_basecolor.jpg",
+    "height": "floorboards_dark/floorboards_dark_height.png",
+    "normal": "floorboards_dark/floorboards_dark_normal.jpg",
+    "orm": "floorboards_dark/floorboards_dark_orm.jpg"
+   }
+  },
+  "floorboards_worn": {
+   "name": "floorboards_worn",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.02406,
+   "height_zero": 0.919,
+   "albedo_mean": [
+    0.227,
+    0.12,
+    0.0541
+   ],
+   "luminance": 0.135,
+   "roughness_mean": 0.53,
+   "roughness_range": [
+    0.31,
+    0.726
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "wood"
+   ],
+   "notes": "Heart-pine strip floor, 86 mm, varnish walked off, scratched, one old spill",
+   "mb": 11.1,
+   "maps": {
+    "basecolor": "floorboards_worn/floorboards_worn_basecolor.jpg",
+    "height": "floorboards_worn/floorboards_worn_height.png",
+    "normal": "floorboards_worn/floorboards_worn_normal.jpg",
+    "orm": "floorboards_worn/floorboards_worn_orm.jpg"
+   }
+  },
+  "glass_dirty": {
+   "name": "glass_dirty",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.00053,
+   "height_zero": 0.545,
+   "albedo_mean": [
+    0.4344,
+    0.3255,
+    0.2294
+   ],
+   "luminance": 0.3305,
+   "roughness_mean": 0.192,
+   "roughness_range": [
+    0.065,
+    0.381
+   ],
+   "metallic_mean": 0.0,
+   "phys": "glass",
+   "normal_format": "directx",
+   "tags": [
+    "glass",
+    "window"
+   ],
+   "notes": "Drawn cylinder glass: wavy normal, dust, dried drops, wipe marks. Alpha = dirt cover",
+   "mb": 34.9,
+   "maps": {
+    "json": "glass_dirty/glass_dirty.json",
+    "basecolor": "glass_dirty/glass_dirty_basecolor.png",
+    "height": "glass_dirty/glass_dirty_height.png",
+    "normal": "glass_dirty/glass_dirty_normal.jpg",
+    "opacity": "glass_dirty/glass_dirty_opacity.jpg",
+    "orm": "glass_dirty/glass_dirty_orm.jpg"
+   }
+  },
+  "grass_dry": {
+   "name": "grass_dry",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.15733,
+   "height_zero": 0.182,
+   "albedo_mean": [
+    0.307,
+    0.2164,
+    0.089
+   ],
+   "luminance": 0.23,
+   "roughness_mean": 0.764,
+   "roughness_range": [
+    0.684,
+    0.854
+   ],
+   "metallic_mean": 0.0,
+   "phys": "grass",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "grass",
+    "prairie"
+   ],
+   "notes": "Cured prairie grass over soil; add real blades on top near the camera",
+   "mb": 18.3,
+   "maps": {
+    "basecolor": "grass_dry/grass_dry_basecolor.jpg",
+    "height": "grass_dry/grass_dry_height.png",
+    "normal": "grass_dry/grass_dry_normal.jpg",
+    "orm": "grass_dry/grass_dry_orm.jpg"
+   }
+  },
+  "grass_green": {
+   "name": "grass_green",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.12078,
+   "height_zero": 0.212,
+   "albedo_mean": [
+    0.1048,
+    0.0999,
+    0.0292
+   ],
+   "luminance": 0.095,
+   "roughness_mean": 0.767,
+   "roughness_range": [
+    0.684,
+    0.854
+   ],
+   "metallic_mean": 0.0,
+   "phys": "grass",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "grass",
+    "lawn"
+   ],
+   "notes": "Bermuda and weeds, partly yellow",
+   "mb": 18.9,
+   "maps": {
+    "basecolor": "grass_green/grass_green_basecolor.jpg",
+    "height": "grass_green/grass_green_height.png",
+    "normal": "grass_green/grass_green_normal.jpg",
+    "orm": "grass_green/grass_green_orm.jpg"
+   }
+  },
+  "grass_thatch": {
+   "name": "grass_thatch",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "res": 4096,
+   "height_m": 0.10063,
+   "height_zero": 0.306,
+   "albedo_mean": [
+    0.3564,
+    0.26,
+    0.107
+   ],
+   "luminance": 0.27,
+   "roughness_mean": 0.734,
+   "roughness_range": [
+    0.68,
+    0.841
+   ],
+   "metallic_mean": 0.0,
+   "phys": "grass",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "grass",
+    "straw",
+    "thatch",
+    "barn"
+   ],
+   "notes": "Matted straw",
+   "mb": 17.1,
+   "maps": {
+    "basecolor": "grass_thatch/grass_thatch_basecolor.jpg",
+    "height": "grass_thatch/grass_thatch_height.png",
+    "normal": "grass_thatch/grass_thatch_normal.jpg",
+    "orm": "grass_thatch/grass_thatch_orm.jpg"
+   }
+  },
+  "gravel": {
+   "name": "gravel",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.03283,
+   "height_zero": 0.372,
+   "albedo_mean": [
+    0.3151,
+    0.2315,
+    0.1312
+   ],
+   "luminance": 0.23,
+   "roughness_mean": 0.9,
+   "roughness_range": [
+    0.821,
+    0.958
+   ],
+   "metallic_mean": 0.0,
+   "phys": "gravel",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "road",
+    "shoulder",
+    "yard"
+   ],
+   "notes": "Loose crushed stone and pebbles in dust",
+   "mb": 15.0,
+   "maps": {
+    "basecolor": "gravel/gravel_basecolor.jpg",
+    "height": "gravel/gravel_height.png",
+    "normal": "gravel/gravel_normal.jpg",
+    "orm": "gravel/gravel_orm.jpg"
+   }
+  },
+  "gravel_oiled": {
+   "name": "gravel_oiled",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.01573,
+   "height_zero": 0.353,
+   "albedo_mean": [
+    0.1276,
+    0.0873,
+    0.0568
+   ],
+   "luminance": 0.092,
+   "roughness_mean": 0.672,
+   "roughness_range": [
+    0.559,
+    0.819
+   ],
+   "metallic_mean": 0.0,
+   "phys": "gravel",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "road",
+    "highway"
+   ],
+   "notes": "Oiled gravel highway surface",
+   "mb": 14.3,
+   "maps": {
+    "json": "gravel_oiled/gravel_oiled.json",
+    "basecolor": "gravel_oiled/gravel_oiled_basecolor.jpg",
+    "height": "gravel_oiled/gravel_oiled_height.png",
+    "normal": "gravel_oiled/gravel_oiled_normal.jpg",
+    "orm": "gravel_oiled/gravel_oiled_orm.jpg"
+   }
+  },
+  "leaf_litter": {
+   "name": "leaf_litter",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.07396,
+   "height_zero": 0.508,
+   "albedo_mean": [
+    0.1592,
+    0.0817,
+    0.0323
+   ],
+   "luminance": 0.095,
+   "roughness_mean": 0.631,
+   "roughness_range": [
+    0.536,
+    0.92
+   ],
+   "metallic_mean": 0.0,
+   "phys": "foliage",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "forest"
+   ],
+   "notes": "Oak and elm leaves, twigs, dark humus",
+   "mb": 12.0,
+   "maps": {
+    "basecolor": "leaf_litter/leaf_litter_basecolor.jpg",
+    "height": "leaf_litter/leaf_litter_height.png",
+    "normal": "leaf_litter/leaf_litter_normal.jpg",
+    "orm": "leaf_litter/leaf_litter_orm.jpg"
+   }
+  },
+  "leather_black": {
+   "name": "leather_black",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00046,
+   "height_zero": 0.632,
+   "albedo_mean": [
+    0.0194,
+    0.0158,
+    0.0141
+   ],
+   "luminance": 0.016,
+   "roughness_mean": 0.401,
+   "roughness_range": [
+    0.331,
+    0.483
+   ],
+   "metallic_mean": 0.0,
+   "phys": "leather",
+   "normal_format": "directx",
+   "tags": [
+    "leather",
+    "shoes",
+    "police"
+   ],
+   "notes": "Black shoe and gun leather",
+   "mb": 10.8,
+   "maps": {
+    "basecolor": "leather_black/leather_black_basecolor.jpg",
+    "height": "leather_black/leather_black_height.png",
+    "normal": "leather_black/leather_black_normal.jpg",
+    "orm": "leather_black/leather_black_orm.jpg"
+   }
+  },
+  "leather_brown": {
+   "name": "leather_brown",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00045,
+   "height_zero": 0.652,
+   "albedo_mean": [
+    0.121,
+    0.0437,
+    0.0154
+   ],
+   "luminance": 0.055,
+   "roughness_mean": 0.461,
+   "roughness_range": [
+    0.394,
+    0.544
+   ],
+   "metallic_mean": 0.0,
+   "phys": "leather",
+   "normal_format": "directx",
+   "tags": [
+    "leather",
+    "shoes",
+    "holster"
+   ],
+   "notes": "Vegetable-tanned calf: shoes, holsters, bags, belts",
+   "mb": 12.0,
+   "maps": {
+    "basecolor": "leather_brown/leather_brown_basecolor.jpg",
+    "height": "leather_brown/leather_brown_height.png",
+    "normal": "leather_brown/leather_brown_normal.jpg",
+    "orm": "leather_brown/leather_brown_orm.jpg"
+   }
+  },
+  "leather_seat": {
+   "name": "leather_seat",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00069,
+   "height_zero": 0.708,
+   "albedo_mean": [
+    0.1565,
+    0.0604,
+    0.025
+   ],
+   "luminance": 0.075,
+   "roughness_mean": 0.508,
+   "roughness_range": [
+    0.431,
+    0.646
+   ],
+   "metallic_mean": 0.0,
+   "phys": "leather",
+   "normal_format": "directx",
+   "tags": [
+    "leather",
+    "furniture",
+    "vehicle"
+   ],
+   "notes": "Cracked upholstery hide: car seats, bank chairs",
+   "mb": 11.3,
+   "maps": {
+    "basecolor": "leather_seat/leather_seat_basecolor.jpg",
+    "height": "leather_seat/leather_seat_height.png",
+    "normal": "leather_seat/leather_seat_normal.jpg",
+    "orm": "leather_seat/leather_seat_orm.jpg"
+   }
+  },
+  "limestone_ashlar": {
+   "name": "limestone_ashlar",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.00684,
+   "height_zero": 0.846,
+   "albedo_mean": [
+    0.4817,
+    0.4459,
+    0.2836
+   ],
+   "luminance": 0.4,
+   "roughness_mean": 0.816,
+   "roughness_range": [
+    0.757,
+    0.876
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "stone",
+    "bank",
+    "pattern"
+   ],
+   "notes": "Oolitic limestone blocks 600 x 300 mm with shell fragments, margin tooling and rain dirt",
+   "mb": 11.6,
+   "maps": {
+    "json": "limestone_ashlar/limestone_ashlar.json",
+    "basecolor": "limestone_ashlar/limestone_ashlar_basecolor.jpg",
+    "height": "limestone_ashlar/limestone_ashlar_height.png",
+    "normal": "limestone_ashlar/limestone_ashlar_normal.jpg",
+    "orm": "limestone_ashlar/limestone_ashlar_orm.jpg"
+   }
+  },
+  "limestone_rubble": {
+   "name": "limestone_rubble",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.02906,
+   "height_zero": 0.416,
+   "albedo_mean": [
+    0.365,
+    0.3026,
+    0.2245
+   ],
+   "luminance": 0.3,
+   "roughness_mean": 0.9,
+   "roughness_range": [
+    0.838,
+    0.962
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "stone",
+    "foundation",
+    "pattern"
+   ],
+   "notes": "Quarry-faced coursed rubble",
+   "mb": 16.2,
+   "maps": {
+    "json": "limestone_rubble/limestone_rubble.json",
+    "basecolor": "limestone_rubble/limestone_rubble_basecolor.jpg",
+    "height": "limestone_rubble/limestone_rubble_height.png",
+    "normal": "limestone_rubble/limestone_rubble_normal.jpg",
+    "orm": "limestone_rubble/limestone_rubble_orm.jpg"
+   }
+  },
+  "linoleum": {
+   "name": "linoleum",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00207,
+   "height_zero": 0.606,
+   "albedo_mean": [
+    0.2221,
+    0.1959,
+    0.1044
+   ],
+   "luminance": 0.2,
+   "roughness_mean": 0.404,
+   "roughness_range": [
+    0.343,
+    0.677
+   ],
+   "metallic_mean": 0.0,
+   "phys": "linoleum",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "kitchen",
+    "poor",
+    "pattern"
+   ],
+   "notes": "Printed linoleum, 0.2 m repeat, worn to the jute",
+   "mb": 8.8,
+   "maps": {
+    "basecolor": "linoleum/linoleum_basecolor.jpg",
+    "height": "linoleum/linoleum_height.png",
+    "normal": "linoleum/linoleum_normal.jpg",
+    "orm": "linoleum/linoleum_orm.jpg"
+   }
+  },
+  "marble_floor": {
+   "name": "marble_floor",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00136,
+   "height_zero": 0.899,
+   "albedo_mean": [
+    0.4973,
+    0.4854,
+    0.4257
+   ],
+   "luminance": 0.48,
+   "roughness_mean": 0.224,
+   "roughness_range": [
+    0.12,
+    0.325
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "marble",
+    "interior",
+    "floor",
+    "bank",
+    "pattern"
+   ],
+   "notes": "Bank floor, 0.6 m squares walked dull",
+   "mb": 5.2,
+   "maps": {
+    "basecolor": "marble_floor/marble_floor_basecolor.jpg",
+    "height": "marble_floor/marble_floor_height.png",
+    "normal": "marble_floor/marble_floor_normal.jpg",
+    "orm": "marble_floor/marble_floor_orm.jpg"
+   }
+  },
+  "marble_green": {
+   "name": "marble_green",
+   "size_m": [
+    1.5,
+    1.5
+   ],
+   "res": 4096,
+   "height_m": 0.00026,
+   "height_zero": 0.537,
+   "albedo_mean": [
+    0.0285,
+    0.0393,
+    0.0254
+   ],
+   "luminance": 0.035,
+   "roughness_mean": 0.223,
+   "roughness_range": [
+    0.118,
+    0.321
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "marble",
+    "interior",
+    "bank",
+    "hotel"
+   ],
+   "notes": "Verde antique: base courses, teller counters",
+   "mb": 4.8,
+   "maps": {
+    "basecolor": "marble_green/marble_green_basecolor.jpg",
+    "height": "marble_green/marble_green_height.png",
+    "normal": "marble_green/marble_green_normal.jpg",
+    "orm": "marble_green/marble_green_orm.jpg"
+   }
+  },
+  "marble_white": {
+   "name": "marble_white",
+   "size_m": [
+    1.5,
+    1.5
+   ],
+   "res": 4096,
+   "height_m": 0.00028,
+   "height_zero": 0.547,
+   "albedo_mean": [
+    0.5865,
+    0.5589,
+    0.5074
+   ],
+   "luminance": 0.58,
+   "roughness_mean": 0.22,
+   "roughness_range": [
+    0.12,
+    0.323
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "marble",
+    "interior",
+    "bank",
+    "counter"
+   ],
+   "notes": "Veined white marble slab without joints: counters, wainscot, soda fountain",
+   "mb": 5.2,
+   "maps": {
+    "basecolor": "marble_white/marble_white_basecolor.jpg",
+    "height": "marble_white/marble_white_height.png",
+    "normal": "marble_white/marble_white_normal.jpg",
+    "orm": "marble_white/marble_white_orm.jpg"
+   }
+  },
+  "mud": {
+   "name": "mud",
+   "size_m": [
+    2.5,
+    2.5
+   ],
+   "res": 4096,
+   "height_m": 0.04995,
+   "height_zero": 0.317,
+   "albedo_mean": [
+    0.1196,
+    0.0801,
+    0.0421
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.583,
+   "roughness_range": [
+    0.06,
+    0.839
+   ],
+   "metallic_mean": 0.0,
+   "phys": "mud",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil",
+    "wet"
+   ],
+   "notes": "Wet lane with boot and hoof prints and pools; roughness carries the water",
+   "mb": 13.5,
+   "maps": {
+    "json": "mud/mud.json",
+    "basecolor": "mud/mud_basecolor.jpg",
+    "height": "mud/mud_height.png",
+    "normal": "mud/mud_normal.jpg",
+    "orm": "mud/mud_orm.jpg"
+   }
+  },
+  "nickel": {
+   "name": "nickel",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": 4096,
+   "height_m": 8e-05,
+   "height_zero": 0.646,
+   "albedo_mean": [
+    0.5862,
+    0.5218,
+    0.4898
+   ],
+   "luminance": 0.56,
+   "roughness_mean": 0.25,
+   "roughness_range": [
+    0.173,
+    0.332
+   ],
+   "metallic_mean": 0.956,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "trim"
+   ],
+   "notes": "Nickel plate, hand-dulled, pitted: taps, cash registers, guns, headlamps",
+   "mb": 6.0,
+   "maps": {
+    "basecolor": "nickel/nickel_basecolor.jpg",
+    "height": "nickel/nickel_height.png",
+    "normal": "nickel/nickel_normal.jpg",
+    "orm": "nickel/nickel_orm.jpg"
+   }
+  },
+  "painted_steel": {
+   "name": "painted_steel",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.00169,
+   "height_zero": 0.547,
+   "albedo_mean": [
+    0.0566,
+    0.0648,
+    0.0562
+   ],
+   "luminance": 0.062,
+   "roughness_mean": 0.467,
+   "roughness_range": [
+    0.38,
+    0.95
+   ],
+   "metallic_mean": 0.001,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "vehicle",
+    "machine",
+    "paint"
+   ],
+   "notes": "Dark green machine enamel, chipped; tint for other colours",
+   "mb": 8.9,
+   "maps": {
+    "basecolor": "painted_steel/painted_steel_basecolor.jpg",
+    "height": "painted_steel/painted_steel_height.png",
+    "normal": "painted_steel/painted_steel_normal.jpg",
+    "orm": "painted_steel/painted_steel_orm.jpg"
+   }
+  },
+  "paper_aged": {
+   "name": "paper_aged",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00029,
+   "height_zero": 0.483,
+   "albedo_mean": [
+    0.6003,
+    0.4978,
+    0.2628
+   ],
+   "luminance": 0.5,
+   "roughness_mean": 0.84,
+   "roughness_range": [
+    0.799,
+    0.881
+   ],
+   "metallic_mean": 0.0,
+   "phys": "paper",
+   "normal_format": "directx",
+   "tags": [
+    "paper"
+   ],
+   "notes": "Yellowed wood-pulp paper for letters, ledgers, posters",
+   "mb": 9.7,
+   "maps": {
+    "basecolor": "paper_aged/paper_aged_basecolor.jpg",
+    "height": "paper_aged/paper_aged_height.png",
+    "normal": "paper_aged/paper_aged_normal.jpg",
+    "orm": "paper_aged/paper_aged_orm.jpg"
+   }
+  },
+  "pine_needles": {
+   "name": "pine_needles",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "res": 4096,
+   "height_m": 0.04821,
+   "height_zero": 0.543,
+   "albedo_mean": [
+    0.1891,
+    0.0971,
+    0.0517
+   ],
+   "luminance": 0.115,
+   "roughness_mean": 0.726,
+   "roughness_range": [
+    0.7,
+    0.92
+   ],
+   "metallic_mean": 0.0,
+   "phys": "foliage",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "forest",
+    "gibsland"
+   ],
+   "notes": "Longleaf pine straw",
+   "mb": 22.1,
+   "maps": {
+    "basecolor": "pine_needles/pine_needles_basecolor.jpg",
+    "height": "pine_needles/pine_needles_height.png",
+    "normal": "pine_needles/pine_needles_normal.jpg",
+    "orm": "pine_needles/pine_needles_orm.jpg"
+   }
+  },
+  "planks_barn_red": {
+   "name": "planks_barn_red",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.05458,
+   "height_zero": 0.81,
+   "albedo_mean": [
+    0.1732,
+    0.0767,
+    0.0498
+   ],
+   "luminance": 0.095,
+   "roughness_mean": 0.833,
+   "roughness_range": [
+    0.758,
+    0.926
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "barn",
+    "wood",
+    "paint"
+   ],
+   "notes": "Iron-oxide barn paint, chalky and worn to the grain",
+   "mb": 12.1,
+   "maps": {
+    "json": "planks_barn_red/planks_barn_red.json",
+    "basecolor": "planks_barn_red/planks_barn_red_basecolor.jpg",
+    "height": "planks_barn_red/planks_barn_red_height.png",
+    "normal": "planks_barn_red/planks_barn_red_normal.jpg",
+    "orm": "planks_barn_red/planks_barn_red_orm.jpg"
+   }
+  },
+  "planks_weathered": {
+   "name": "planks_weathered",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.05463,
+   "height_zero": 0.81,
+   "albedo_mean": [
+    0.2362,
+    0.1834,
+    0.1304
+   ],
+   "luminance": 0.19,
+   "roughness_mean": 0.9,
+   "roughness_range": [
+    0.845,
+    0.955
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "fence",
+    "barn",
+    "wood"
+   ],
+   "notes": "Unpainted grey barn boards about 180 mm wide, open joints",
+   "mb": 13.2,
+   "maps": {
+    "json": "planks_weathered/planks_weathered.json",
+    "basecolor": "planks_weathered/planks_weathered_basecolor.jpg",
+    "height": "planks_weathered/planks_weathered_height.png",
+    "normal": "planks_weathered/planks_weathered_normal.jpg",
+    "orm": "planks_weathered/planks_weathered_orm.jpg"
+   }
+  },
+  "plaster_painted": {
+   "name": "plaster_painted",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.0034,
+   "height_zero": 0.504,
+   "albedo_mean": [
+    0.21,
+    0.2582,
+    0.1708
+   ],
+   "luminance": 0.24,
+   "roughness_mean": 0.538,
+   "roughness_range": [
+    0.463,
+    0.811
+   ],
+   "metallic_mean": 0.0,
+   "phys": "plaster",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "plaster",
+    "paint",
+    "institution"
+   ],
+   "notes": "Institutional green oil paint, flaking: jails, hospital, station",
+   "mb": 8.9,
+   "maps": {
+    "basecolor": "plaster_painted/plaster_painted_basecolor.jpg",
+    "height": "plaster_painted/plaster_painted_height.png",
+    "normal": "plaster_painted/plaster_painted_normal.jpg",
+    "orm": "plaster_painted/plaster_painted_orm.jpg"
+   }
+  },
+  "plaster_wall": {
+   "name": "plaster_wall",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.00709,
+   "height_zero": 0.694,
+   "albedo_mean": [
+    0.5528,
+    0.5004,
+    0.4045
+   ],
+   "luminance": 0.52,
+   "roughness_mean": 0.811,
+   "roughness_range": [
+    0.718,
+    0.864
+   ],
+   "metallic_mean": 0.0,
+   "phys": "plaster",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "plaster"
+   ],
+   "notes": "Aged cream distemper on lime plaster",
+   "mb": 8.5,
+   "maps": {
+    "basecolor": "plaster_wall/plaster_wall_basecolor.jpg",
+    "height": "plaster_wall/plaster_wall_height.png",
+    "normal": "plaster_wall/plaster_wall_normal.jpg",
+    "orm": "plaster_wall/plaster_wall_orm.jpg"
+   }
+  },
+  "ploughed": {
+   "name": "ploughed",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.14664,
+   "height_zero": 0.445,
+   "albedo_mean": [
+    0.2093,
+    0.1171,
+    0.0601
+   ],
+   "luminance": 0.125,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.889,
+    0.971
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil",
+    "farm"
+   ],
+   "notes": "Ploughed cotton field, rows 0.8 m apart across the picture",
+   "mb": 20.6,
+   "maps": {
+    "basecolor": "ploughed/ploughed_basecolor.jpg",
+    "height": "ploughed/ploughed_height.png",
+    "normal": "ploughed/ploughed_normal.jpg",
+    "orm": "ploughed/ploughed_orm.jpg"
+   }
+  },
+  "quilt_ticking": {
+   "name": "quilt_ticking",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00097,
+   "height_zero": 0.481,
+   "albedo_mean": [
+    0.3799,
+    0.3545,
+    0.2753
+   ],
+   "luminance": 0.36,
+   "roughness_mean": 0.88,
+   "roughness_range": [
+    0.839,
+    0.921
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "mattress",
+    "pillow",
+    "pattern"
+   ],
+   "notes": "Blue striped mattress ticking; stripes run up the picture",
+   "mb": 16.0,
+   "maps": {
+    "json": "quilt_ticking/quilt_ticking.json",
+    "basecolor": "quilt_ticking/quilt_ticking_basecolor.jpg",
+    "height": "quilt_ticking/quilt_ticking_height.png",
+    "normal": "quilt_ticking/quilt_ticking_normal.jpg",
+    "orm": "quilt_ticking/quilt_ticking_orm.jpg"
+   }
+  },
+  "rock_limestone": {
+   "name": "rock_limestone",
+   "size_m": [
+    3.0,
+    3.0
+   ],
+   "res": 4096,
+   "height_m": 0.08024,
+   "height_zero": 0.534,
+   "albedo_mean": [
+    0.285,
+    0.2458,
+    0.1917
+   ],
+   "luminance": 0.25,
+   "roughness_mean": 0.92,
+   "roughness_range": [
+    0.879,
+    0.961
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "rock",
+    "cliff",
+    "ground",
+    "quarry"
+   ],
+   "notes": "Bedded limestone outcrop of the Ozarks",
+   "mb": 20.9,
+   "maps": {
+    "json": "rock_limestone/rock_limestone.json",
+    "basecolor": "rock_limestone/rock_limestone_basecolor.jpg",
+    "height": "rock_limestone/rock_limestone_height.png",
+    "normal": "rock_limestone/rock_limestone_normal.jpg",
+    "orm": "rock_limestone/rock_limestone_orm.jpg"
+   }
+  },
+  "rubber": {
+   "name": "rubber",
+   "size_m": [
+    0.4,
+    0.4
+   ],
+   "res": 4096,
+   "height_m": 0.0008,
+   "height_zero": 0.539,
+   "albedo_mean": [
+    0.0505,
+    0.0364,
+    0.0289
+   ],
+   "luminance": 0.038,
+   "roughness_mean": 0.85,
+   "roughness_range": [
+    0.799,
+    0.902
+   ],
+   "metallic_mean": 0.0,
+   "phys": "rubber",
+   "normal_format": "directx",
+   "tags": [
+    "rubber",
+    "vehicle"
+   ],
+   "notes": "Perished tyre and hose rubber, dusty",
+   "mb": 14.1,
+   "maps": {
+    "basecolor": "rubber/rubber_basecolor.jpg",
+    "height": "rubber/rubber_height.png",
+    "normal": "rubber/rubber_normal.jpg",
+    "orm": "rubber/rubber_orm.jpg"
+   }
+  },
+  "rug_oriental": {
+   "name": "rug_oriental",
+   "size_m": [
+    1.5,
+    1.5
+   ],
+   "res": 4096,
+   "height_m": 0.00504,
+   "height_zero": 0.625,
+   "albedo_mean": [
+    0.1259,
+    0.044,
+    0.0283
+   ],
+   "luminance": 0.062,
+   "roughness_mean": 0.94,
+   "roughness_range": [
+    0.899,
+    0.981
+   ],
+   "metallic_mean": 0.0,
+   "phys": "carpet",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "rug",
+    "rich",
+    "pattern"
+   ],
+   "notes": "Hand-knotted red rug field, worn; repeats every 1.5 m",
+   "mb": 21.5,
+   "maps": {
+    "basecolor": "rug_oriental/rug_oriental_basecolor.jpg",
+    "height": "rug_oriental/rug_oriental_height.png",
+    "normal": "rug_oriental/rug_oriental_normal.jpg",
+    "orm": "rug_oriental/rug_oriental_orm.jpg"
+   }
+  },
+  "rug_rag": {
+   "name": "rug_rag",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00732,
+   "height_zero": 0.484,
+   "albedo_mean": [
+    0.1584,
+    0.1233,
+    0.0853
+   ],
+   "luminance": 0.13,
+   "roughness_mean": 0.94,
+   "roughness_range": [
+    0.94,
+    0.94
+   ],
+   "metallic_mean": 0.0,
+   "phys": "carpet",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "rug",
+    "poor",
+    "pattern"
+   ],
+   "notes": "Loom-woven rag rug, strips run across the picture",
+   "mb": 14.4,
+   "maps": {
+    "basecolor": "rug_rag/rug_rag_basecolor.jpg",
+    "height": "rug_rag/rug_rag_height.png",
+    "normal": "rug_rag/rug_rag_normal.jpg",
+    "orm": "rug_rag/rug_rag_orm.jpg"
+   }
+  },
+  "rust_plate": {
+   "name": "rust_plate",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "res": 4096,
+   "height_m": 0.00481,
+   "height_zero": 0.474,
+   "albedo_mean": [
+    0.1492,
+    0.0613,
+    0.0299
+   ],
+   "luminance": 0.075,
+   "roughness_mean": 0.835,
+   "roughness_range": [
+    0.594,
+    0.939
+   ],
+   "metallic_mean": 0.045,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "industrial",
+    "rail",
+    "vehicle"
+   ],
+   "notes": "Heavily rusted plate with mill scale left in patches",
+   "mb": 13.4,
+   "maps": {
+    "basecolor": "rust_plate/rust_plate_basecolor.jpg",
+    "height": "rust_plate/rust_plate_height.png",
+    "normal": "rust_plate/rust_plate_normal.jpg",
+    "orm": "rust_plate/rust_plate_orm.jpg"
+   }
+  },
+  "sand": {
+   "name": "sand",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.02074,
+   "height_zero": 0.497,
+   "albedo_mean": [
+    0.3821,
+    0.2534,
+    0.1465
+   ],
+   "luminance": 0.27,
+   "roughness_mean": 0.913,
+   "roughness_range": [
+    0.805,
+    0.93
+   ],
+   "metallic_mean": 0.0,
+   "phys": "sand",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "river",
+    "sand"
+   ],
+   "notes": "River bar sand, damp in the hollows",
+   "mb": 18.7,
+   "maps": {
+    "basecolor": "sand/sand_basecolor.jpg",
+    "height": "sand/sand_height.png",
+    "normal": "sand/sand_normal.jpg",
+    "orm": "sand/sand_orm.jpg"
+   }
+  },
+  "shingles_asphalt": {
+   "name": "shingles_asphalt",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.01248,
+   "height_zero": 0.606,
+   "albedo_mean": [
+    0.0898,
+    0.0852,
+    0.0619
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.915,
+   "roughness_range": [
+    0.818,
+    0.969
+   ],
+   "metallic_mean": 0.0,
+   "phys": "asphalt",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "house",
+    "pattern"
+   ],
+   "notes": "Hexagonal asphalt strip shingles; ridge is up",
+   "mb": 16.8,
+   "maps": {
+    "basecolor": "shingles_asphalt/shingles_asphalt_basecolor.jpg",
+    "height": "shingles_asphalt/shingles_asphalt_height.png",
+    "normal": "shingles_asphalt/shingles_asphalt_normal.jpg",
+    "orm": "shingles_asphalt/shingles_asphalt_orm.jpg"
+   }
+  },
+  "shingles_cedar": {
+   "name": "shingles_cedar",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.03513,
+   "height_zero": 0.651,
+   "albedo_mean": [
+    0.1415,
+    0.1125,
+    0.0759
+   ],
+   "luminance": 0.115,
+   "roughness_mean": 0.92,
+   "roughness_range": [
+    0.864,
+    0.975
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "wood"
+   ],
+   "notes": "Split cedar shingles, 133 mm to the weather, moss; ridge is up",
+   "mb": 14.2,
+   "maps": {
+    "basecolor": "shingles_cedar/shingles_cedar_basecolor.jpg",
+    "height": "shingles_cedar/shingles_cedar_height.png",
+    "normal": "shingles_cedar/shingles_cedar_normal.jpg",
+    "orm": "shingles_cedar/shingles_cedar_orm.jpg"
+   }
+  },
+  "shingles_slate": {
+   "name": "shingles_slate",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.0263,
+   "height_zero": 0.644,
+   "albedo_mean": [
+    0.0865,
+    0.0884,
+    0.0946
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.664,
+   "roughness_range": [
+    0.501,
+    0.835
+   ],
+   "metallic_mean": 0.0,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "stone",
+    "mansion"
+   ],
+   "notes": "Natural slate, 200 mm to the weather; ridge is up",
+   "mb": 12.8,
+   "maps": {
+    "basecolor": "shingles_slate/shingles_slate_basecolor.jpg",
+    "height": "shingles_slate/shingles_slate_height.png",
+    "normal": "shingles_slate/shingles_slate_normal.jpg",
+    "orm": "shingles_slate/shingles_slate_orm.jpg"
+   }
+  },
+  "soil_brown": {
+   "name": "soil_brown",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "res": 4096,
+   "height_m": 0.04643,
+   "height_zero": 0.487,
+   "albedo_mean": [
+    0.2212,
+    0.1261,
+    0.0636
+   ],
+   "luminance": 0.135,
+   "roughness_mean": 0.94,
+   "roughness_range": [
+    0.899,
+    0.981
+   ],
+   "metallic_mean": 0.0,
+   "phys": "dirt",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "soil"
+   ],
+   "notes": "Bare brown loam",
+   "mb": 17.9,
+   "maps": {
+    "basecolor": "soil_brown/soil_brown_basecolor.jpg",
+    "height": "soil_brown/soil_brown_height.png",
+    "normal": "soil_brown/soil_brown_normal.jpg",
+    "orm": "soil_brown/soil_brown_orm.jpg"
+   }
+  },
+  "steel_bare": {
+   "name": "steel_bare",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": 4096,
+   "height_m": 9e-05,
+   "height_zero": 0.593,
+   "albedo_mean": [
+    0.4757,
+    0.4411,
+    0.3684
+   ],
+   "luminance": 0.4,
+   "roughness_mean": 0.432,
+   "roughness_range": [
+    0.342,
+    0.531
+   ],
+   "metallic_mean": 0.933,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "trim"
+   ],
+   "notes": "Bright worn steel: tools, rails, vault doors",
+   "mb": 7.6,
+   "maps": {
+    "basecolor": "steel_bare/steel_bare_basecolor.jpg",
+    "height": "steel_bare/steel_bare_height.png",
+    "normal": "steel_bare/steel_bare_normal.jpg",
+    "orm": "steel_bare/steel_bare_orm.jpg"
+   }
+  },
+  "steel_blued": {
+   "name": "steel_blued",
+   "size_m": [
+    0.5,
+    0.5
+   ],
+   "res": 4096,
+   "height_m": 9e-05,
+   "height_zero": 0.592,
+   "albedo_mean": [
+    0.0789,
+    0.0807,
+    0.1152
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.345,
+   "roughness_range": [
+    0.268,
+    0.426
+   ],
+   "metallic_mean": 0.961,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "metal",
+    "interior",
+    "trim"
+   ],
+   "notes": "Blued gun steel worn thin at the edges by masks",
+   "mb": 5.2,
+   "maps": {
+    "basecolor": "steel_blued/steel_blued_basecolor.jpg",
+    "height": "steel_blued/steel_blued_height.png",
+    "normal": "steel_blued/steel_blued_normal.jpg",
+    "orm": "steel_blued/steel_blued_orm.jpg"
+   }
+  },
+  "stubble": {
+   "name": "stubble",
+   "size_m": [
+    2.16,
+    2.16
+   ],
+   "res": 4096,
+   "height_m": 0.17567,
+   "height_zero": 0.153,
+   "albedo_mean": [
+    0.3471,
+    0.239,
+    0.1004
+   ],
+   "luminance": 0.24,
+   "roughness_mean": 0.793,
+   "roughness_range": [
+    0.691,
+    0.858
+   ],
+   "metallic_mean": 0.0,
+   "phys": "grass",
+   "normal_format": "directx",
+   "tags": [
+    "ground",
+    "farm",
+    "wheat"
+   ],
+   "notes": "Wheat stubble in rows 180 mm apart across the picture",
+   "mb": 18.1,
+   "maps": {
+    "basecolor": "stubble/stubble_basecolor.jpg",
+    "height": "stubble/stubble_height.png",
+    "normal": "stubble/stubble_normal.jpg",
+    "orm": "stubble/stubble_orm.jpg"
+   }
+  },
+  "stucco": {
+   "name": "stucco",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.00816,
+   "height_zero": 0.445,
+   "albedo_mean": [
+    0.5128,
+    0.4846,
+    0.2987
+   ],
+   "luminance": 0.46,
+   "roughness_mean": 0.89,
+   "roughness_range": [
+    0.847,
+    0.933
+   ],
+   "metallic_mean": 0.0,
+   "phys": "plaster",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "exterior",
+    "stucco"
+   ],
+   "notes": "Lime-cement stucco, trowel marks, hairline cracks, patches where the top coat has gone",
+   "mb": 16.5,
+   "maps": {
+    "json": "stucco/stucco.json",
+    "basecolor": "stucco/stucco_basecolor.jpg",
+    "height": "stucco/stucco_height.png",
+    "normal": "stucco/stucco_normal.jpg",
+    "orm": "stucco/stucco_orm.jpg"
+   }
+  },
+  "tar_roof": {
+   "name": "tar_roof",
+   "size_m": [
+    2.7,
+    2.7
+   ],
+   "res": 4096,
+   "height_m": 0.0199,
+   "height_zero": 0.411,
+   "albedo_mean": [
+    0.0655,
+    0.0578,
+    0.0413
+   ],
+   "luminance": 0.055,
+   "roughness_mean": 0.797,
+   "roughness_range": [
+    0.521,
+    0.899
+   ],
+   "metallic_mean": 0.0,
+   "phys": "asphalt",
+   "normal_format": "directx",
+   "tags": [
+    "roof",
+    "downtown",
+    "flat",
+    "pattern"
+   ],
+   "notes": "Mopped tar and felt roof with gravel remains and patches",
+   "mb": 15.3,
+   "maps": {
+    "basecolor": "tar_roof/tar_roof_basecolor.jpg",
+    "height": "tar_roof/tar_roof_height.png",
+    "normal": "tar_roof/tar_roof_normal.jpg",
+    "orm": "tar_roof/tar_roof_orm.jpg"
+   }
+  },
+  "terrazzo": {
+   "name": "terrazzo",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00032,
+   "height_zero": 0.532,
+   "albedo_mean": [
+    0.3518,
+    0.2985,
+    0.198
+   ],
+   "luminance": 0.3,
+   "roughness_mean": 0.239,
+   "roughness_range": [
+    0.145,
+    0.337
+   ],
+   "metallic_mean": 0.009,
+   "phys": "stone",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "station",
+    "theatre",
+    "bank",
+    "pattern"
+   ],
+   "notes": "Ground marble-chip floor, brass strips every 0.6 m",
+   "mb": 7.3,
+   "maps": {
+    "basecolor": "terrazzo/terrazzo_basecolor.jpg",
+    "height": "terrazzo/terrazzo_height.png",
+    "normal": "terrazzo/terrazzo_normal.jpg",
+    "orm": "terrazzo/terrazzo_orm.jpg"
+   }
+  },
+  "tile_checker": {
+   "name": "tile_checker",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00242,
+   "height_zero": 0.869,
+   "albedo_mean": [
+    0.273,
+    0.2531,
+    0.1977
+   ],
+   "luminance": 0.27,
+   "roughness_mean": 0.476,
+   "roughness_range": [
+    0.324,
+    0.853
+   ],
+   "metallic_mean": 0.0,
+   "phys": "ceramic",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "cafe",
+    "kitchen",
+    "hotel",
+    "pattern"
+   ],
+   "notes": "Black and cream 150 mm checker floor",
+   "mb": 5.9,
+   "maps": {
+    "basecolor": "tile_checker/tile_checker_basecolor.jpg",
+    "height": "tile_checker/tile_checker_height.png",
+    "normal": "tile_checker/tile_checker_normal.jpg",
+    "orm": "tile_checker/tile_checker_orm.jpg"
+   }
+  },
+  "tile_green": {
+   "name": "tile_green",
+   "size_m": [
+    1.216,
+    1.216
+   ],
+   "res": 4096,
+   "height_m": 0.00316,
+   "height_zero": 0.873,
+   "albedo_mean": [
+    0.1289,
+    0.2305,
+    0.1399
+   ],
+   "luminance": 0.19,
+   "roughness_mean": 0.234,
+   "roughness_range": [
+    0.141,
+    0.877
+   ],
+   "metallic_mean": 0.0,
+   "phys": "ceramic",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "washroom",
+    "cafe",
+    "pattern"
+   ],
+   "notes": "Sea-green 152 mm wall tile",
+   "mb": 6.2,
+   "maps": {
+    "basecolor": "tile_green/tile_green_basecolor.jpg",
+    "height": "tile_green/tile_green_height.png",
+    "normal": "tile_green/tile_green_normal.jpg",
+    "orm": "tile_green/tile_green_orm.jpg"
+   }
+  },
+  "tile_hex": {
+   "name": "tile_hex",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00295,
+   "height_zero": 0.832,
+   "albedo_mean": [
+    0.4352,
+    0.4167,
+    0.3727
+   ],
+   "luminance": 0.44,
+   "roughness_mean": 0.509,
+   "roughness_range": [
+    0.297,
+    0.892
+   ],
+   "metallic_mean": 0.0,
+   "phys": "ceramic",
+   "normal_format": "directx",
+   "tags": [
+    "floor",
+    "interior",
+    "washroom",
+    "bank",
+    "barber",
+    "cafe",
+    "pattern"
+   ],
+   "notes": "Unglazed 25 mm hexagon floor mosaic, white with black flowers",
+   "mb": 11.9,
+   "maps": {
+    "basecolor": "tile_hex/tile_hex_basecolor.jpg",
+    "height": "tile_hex/tile_hex_height.png",
+    "normal": "tile_hex/tile_hex_normal.jpg",
+    "orm": "tile_hex/tile_hex_orm.jpg"
+   }
+  },
+  "tile_subway": {
+   "name": "tile_subway",
+   "size_m": [
+    1.216,
+    1.216
+   ],
+   "res": 4096,
+   "height_m": 0.00309,
+   "height_zero": 0.876,
+   "albedo_mean": [
+    0.607,
+    0.5758,
+    0.5075
+   ],
+   "luminance": 0.62,
+   "roughness_mean": 0.224,
+   "roughness_range": [
+    0.12,
+    0.88
+   ],
+   "metallic_mean": 0.0,
+   "phys": "ceramic",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "kitchen",
+    "washroom",
+    "station",
+    "hospital",
+    "pattern"
+   ],
+   "notes": "White glazed 152 x 76 mm wall tile, crazed glaze",
+   "mb": 7.5,
+   "maps": {
+    "basecolor": "tile_subway/tile_subway_basecolor.jpg",
+    "height": "tile_subway/tile_subway_height.png",
+    "normal": "tile_subway/tile_subway_normal.jpg",
+    "orm": "tile_subway/tile_subway_orm.jpg"
+   }
+  },
+  "tin_ceiling": {
+   "name": "tin_ceiling",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.01178,
+   "height_zero": 0.227,
+   "albedo_mean": [
+    0.5398,
+    0.4779,
+    0.371
+   ],
+   "luminance": 0.5,
+   "roughness_mean": 0.554,
+   "roughness_range": [
+    0.52,
+    0.87
+   ],
+   "metallic_mean": 0.0,
+   "phys": "metal",
+   "normal_format": "directx",
+   "tags": [
+    "ceiling",
+    "interior",
+    "metal",
+    "saloon",
+    "store",
+    "pattern"
+   ],
+   "notes": "Pressed tin ceiling in 0.6 m panels",
+   "mb": 8.5,
+   "maps": {
+    "basecolor": "tin_ceiling/tin_ceiling_basecolor.jpg",
+    "height": "tin_ceiling/tin_ceiling_height.png",
+    "normal": "tin_ceiling/tin_ceiling_normal.jpg",
+    "orm": "tin_ceiling/tin_ceiling_orm.jpg"
+   }
+  },
+  "velvet_red": {
+   "name": "velvet_red",
+   "size_m": [
+    0.3,
+    0.3
+   ],
+   "res": 4096,
+   "height_m": 0.00155,
+   "height_zero": 0.501,
+   "albedo_mean": [
+    0.115,
+    0.0087,
+    0.0122
+   ],
+   "luminance": 0.03,
+   "roughness_mean": 0.76,
+   "roughness_range": [
+    0.703,
+    0.818
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "curtain",
+    "theatre",
+    "rich"
+   ],
+   "notes": "Crushed cotton velvet; add sheen in the material",
+   "mb": 15.9,
+   "maps": {
+    "basecolor": "velvet_red/velvet_red_basecolor.jpg",
+    "height": "velvet_red/velvet_red_height.png",
+    "normal": "velvet_red/velvet_red_normal.jpg",
+    "orm": "velvet_red/velvet_red_orm.jpg"
+   }
+  },
+  "wallpaper_damask": {
+   "name": "wallpaper_damask",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00474,
+   "height_zero": 0.534,
+   "albedo_mean": [
+    0.1127,
+    0.0436,
+    0.0262
+   ],
+   "luminance": 0.055,
+   "roughness_mean": 0.794,
+   "roughness_range": [
+    0.739,
+    0.841
+   ],
+   "metallic_mean": 0.0,
+   "phys": "paper",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "wallpaper",
+    "rich",
+    "saloon",
+    "hotel",
+    "pattern"
+   ],
+   "notes": "Deep red damask for hotels, saloons, mansions; 0.3 x 0.4 m repeat",
+   "mb": 9.1,
+   "maps": {
+    "basecolor": "wallpaper_damask/wallpaper_damask_basecolor.jpg",
+    "height": "wallpaper_damask/wallpaper_damask_height.png",
+    "normal": "wallpaper_damask/wallpaper_damask_normal.jpg",
+    "orm": "wallpaper_damask/wallpaper_damask_orm.jpg"
+   }
+  },
+  "wallpaper_floral": {
+   "name": "wallpaper_floral",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00435,
+   "height_zero": 0.423,
+   "albedo_mean": [
+    0.487,
+    0.4433,
+    0.2492
+   ],
+   "luminance": 0.42,
+   "roughness_mean": 0.794,
+   "roughness_range": [
+    0.738,
+    0.846
+   ],
+   "metallic_mean": 0.0,
+   "phys": "paper",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "wallpaper",
+    "house",
+    "hotel",
+    "pattern"
+   ],
+   "notes": "Faded cabbage-rose paper, 0.3 m repeat, 0.6 m drops",
+   "mb": 10.4,
+   "maps": {
+    "basecolor": "wallpaper_floral/wallpaper_floral_basecolor.jpg",
+    "height": "wallpaper_floral/wallpaper_floral_height.png",
+    "normal": "wallpaper_floral/wallpaper_floral_normal.jpg",
+    "orm": "wallpaper_floral/wallpaper_floral_orm.jpg"
+   }
+  },
+  "wallpaper_stripe": {
+   "name": "wallpaper_stripe",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00488,
+   "height_zero": 0.473,
+   "albedo_mean": [
+    0.4263,
+    0.3979,
+    0.2391
+   ],
+   "luminance": 0.36,
+   "roughness_mean": 0.794,
+   "roughness_range": [
+    0.737,
+    0.84
+   ],
+   "metallic_mean": 0.0,
+   "phys": "paper",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "wallpaper",
+    "house",
+    "office",
+    "pattern"
+   ],
+   "notes": "Sage regency stripe with a small sprig",
+   "mb": 11.0,
+   "maps": {
+    "basecolor": "wallpaper_stripe/wallpaper_stripe_basecolor.jpg",
+    "height": "wallpaper_stripe/wallpaper_stripe_height.png",
+    "normal": "wallpaper_stripe/wallpaper_stripe_normal.jpg",
+    "orm": "wallpaper_stripe/wallpaper_stripe_orm.jpg"
+   }
+  },
+  "wood_painted_chipped": {
+   "name": "wood_painted_chipped",
+   "size_m": [
+    2.4,
+    2.4
+   ],
+   "res": 4096,
+   "height_m": 0.02424,
+   "height_zero": 0.919,
+   "albedo_mean": [
+    0.1064,
+    0.1372,
+    0.1266
+   ],
+   "luminance": 0.13,
+   "roughness_mean": 0.562,
+   "roughness_range": [
+    0.466,
+    0.877
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "wall",
+    "interior",
+    "wood",
+    "paint",
+    "trim"
+   ],
+   "notes": "Tongue-and-groove, two old coats of paint chipped to the wood",
+   "mb": 11.1,
+   "maps": {
+    "basecolor": "wood_painted_chipped/wood_painted_chipped_basecolor.jpg",
+    "height": "wood_painted_chipped/wood_painted_chipped_height.png",
+    "normal": "wood_painted_chipped/wood_painted_chipped_normal.jpg",
+    "orm": "wood_painted_chipped/wood_painted_chipped_orm.jpg"
+   }
+  },
+  "wood_varnished": {
+   "name": "wood_varnished",
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "res": 4096,
+   "height_m": 0.00022,
+   "height_zero": 0.53,
+   "albedo_mean": [
+    0.1946,
+    0.0837,
+    0.0272
+   ],
+   "luminance": 0.1,
+   "roughness_mean": 0.374,
+   "roughness_range": [
+    0.303,
+    0.471
+   ],
+   "metallic_mean": 0.0,
+   "phys": "wood",
+   "normal_format": "directx",
+   "tags": [
+    "interior",
+    "furniture",
+    "wood"
+   ],
+   "notes": "Quarter-sawn oak under shellac",
+   "mb": 10.1,
+   "maps": {
+    "basecolor": "wood_varnished/wood_varnished_basecolor.jpg",
+    "height": "wood_varnished/wood_varnished_height.png",
+    "normal": "wood_varnished/wood_varnished_normal.jpg",
+    "orm": "wood_varnished/wood_varnished_orm.jpg"
+   }
+  },
+  "wool_flannel_grey": {
+   "name": "wool_flannel_grey",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00173,
+   "height_zero": 0.513,
+   "albedo_mean": [
+    0.0741,
+    0.073,
+    0.074
+   ],
+   "luminance": 0.072,
+   "roughness_mean": 0.93,
+   "roughness_range": [
+    0.889,
+    0.971
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "suit",
+    "wool"
+   ],
+   "notes": "Mid-grey suiting flannel, milled so that the weave is half hidden",
+   "mb": 20.5,
+   "maps": {
+    "json": "wool_flannel_grey/wool_flannel_grey.json",
+    "basecolor": "wool_flannel_grey/wool_flannel_grey_basecolor.jpg",
+    "height": "wool_flannel_grey/wool_flannel_grey_height.png",
+    "normal": "wool_flannel_grey/wool_flannel_grey_normal.jpg",
+    "orm": "wool_flannel_grey/wool_flannel_grey_orm.jpg"
+   }
+  },
+  "wool_herringbone": {
+   "name": "wool_herringbone",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00154,
+   "height_zero": 0.581,
+   "albedo_mean": [
+    0.0974,
+    0.0754,
+    0.0507
+   ],
+   "luminance": 0.085,
+   "roughness_mean": 0.92,
+   "roughness_range": [
+    0.879,
+    0.961
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "suit",
+    "coat",
+    "wool",
+    "pattern"
+   ],
+   "notes": "Brown herringbone tweed, 20 mm repeat",
+   "mb": 19.6,
+   "maps": {
+    "json": "wool_herringbone/wool_herringbone.json",
+    "basecolor": "wool_herringbone/wool_herringbone_basecolor.jpg",
+    "height": "wool_herringbone/wool_herringbone_height.png",
+    "normal": "wool_herringbone/wool_herringbone_normal.jpg",
+    "orm": "wool_herringbone/wool_herringbone_orm.jpg"
+   }
+  },
+  "wool_pinstripe": {
+   "name": "wool_pinstripe",
+   "size_m": [
+    0.24,
+    0.24
+   ],
+   "res": 4096,
+   "height_m": 0.00124,
+   "height_zero": 0.544,
+   "albedo_mean": [
+    0.0198,
+    0.0218,
+    0.029
+   ],
+   "luminance": 0.022,
+   "roughness_mean": 0.86,
+   "roughness_range": [
+    0.819,
+    0.901
+   ],
+   "metallic_mean": 0.0,
+   "phys": "cloth",
+   "normal_format": "directx",
+   "tags": [
+    "cloth",
+    "suit",
+    "wool",
+    "pattern"
+   ],
+   "notes": "Navy worsted with a chalk line every 24 mm; stripes run up the picture",
+   "mb": 17.8,
+   "maps": {
+    "json": "wool_pinstripe/wool_pinstripe.json",
+    "basecolor": "wool_pinstripe/wool_pinstripe_basecolor.jpg",
+    "height": "wool_pinstripe/wool_pinstripe_height.png",
+    "normal": "wool_pinstripe/wool_pinstripe_normal.jpg",
+    "orm": "wool_pinstripe/wool_pinstripe_orm.jpg"
+   }
+  }
+ }
+}

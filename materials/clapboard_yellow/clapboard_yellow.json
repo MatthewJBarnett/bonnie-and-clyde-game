@@ -1,0 +1,39 @@
+{
+ "name": "clapboard_yellow",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01842,
+ "height_zero": 0.6,
+ "albedo_mean": [
+  0.4359,
+  0.3221,
+  0.1252
+ ],
+ "luminance": 0.33,
+ "roughness_mean": 0.667,
+ "roughness_range": [
+  0.579,
+  0.877
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "house",
+  "wood",
+  "paint"
+ ],
+ "notes": "Faded ochre paint",
+ "mb": 12.3,
+ "maps": {
+  "basecolor": "clapboard_yellow/clapboard_yellow_basecolor.jpg",
+  "height": "clapboard_yellow/clapboard_yellow_height.png",
+  "normal": "clapboard_yellow/clapboard_yellow_normal.jpg",
+  "orm": "clapboard_yellow/clapboard_yellow_orm.jpg"
+ }
+}

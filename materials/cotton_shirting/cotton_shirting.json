@@ -1,0 +1,39 @@
+{
+ "name": "cotton_shirting",
+ "size_m": [
+  0.12,
+  0.12
+ ],
+ "res": 4096,
+ "height_m": 0.00061,
+ "height_zero": 0.613,
+ "albedo_mean": [
+  0.6499,
+  0.5998,
+  0.5126
+ ],
+ "luminance": 0.5997,
+ "roughness_mean": 0.8,
+ "roughness_range": [
+  0.759,
+  0.842
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "shirt",
+  "cotton",
+  "sheet"
+ ],
+ "notes": "White cotton shirting, slightly yellowed",
+ "mb": 17.8,
+ "maps": {
+  "json": "cotton_shirting/cotton_shirting.json",
+  "basecolor": "cotton_shirting/cotton_shirting_basecolor.jpg",
+  "height": "cotton_shirting/cotton_shirting_height.png",
+  "normal": "cotton_shirting/cotton_shirting_normal.jpg",
+  "orm": "cotton_shirting/cotton_shirting_orm.jpg"
+ }
+}

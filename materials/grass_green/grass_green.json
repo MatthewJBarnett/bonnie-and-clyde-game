@@ -1,0 +1,37 @@
+{
+ "name": "grass_green",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.12078,
+ "height_zero": 0.212,
+ "albedo_mean": [
+  0.1048,
+  0.0999,
+  0.0292
+ ],
+ "luminance": 0.095,
+ "roughness_mean": 0.767,
+ "roughness_range": [
+  0.684,
+  0.854
+ ],
+ "metallic_mean": 0.0,
+ "phys": "grass",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "grass",
+  "lawn"
+ ],
+ "notes": "Bermuda and weeds, partly yellow",
+ "mb": 18.9,
+ "maps": {
+  "basecolor": "grass_green/grass_green_basecolor.jpg",
+  "height": "grass_green/grass_green_height.png",
+  "normal": "grass_green/grass_green_normal.jpg",
+  "orm": "grass_green/grass_green_orm.jpg"
+ }
+}

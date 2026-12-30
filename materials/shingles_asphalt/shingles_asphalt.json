@@ -1,0 +1,37 @@
+{
+ "name": "shingles_asphalt",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01248,
+ "height_zero": 0.606,
+ "albedo_mean": [
+  0.0898,
+  0.0852,
+  0.0619
+ ],
+ "luminance": 0.085,
+ "roughness_mean": 0.915,
+ "roughness_range": [
+  0.818,
+  0.969
+ ],
+ "metallic_mean": 0.0,
+ "phys": "asphalt",
+ "normal_format": "directx",
+ "tags": [
+  "roof",
+  "house",
+  "pattern"
+ ],
+ "notes": "Hexagonal asphalt strip shingles; ridge is up",
+ "mb": 16.8,
+ "maps": {
+  "basecolor": "shingles_asphalt/shingles_asphalt_basecolor.jpg",
+  "height": "shingles_asphalt/shingles_asphalt_height.png",
+  "normal": "shingles_asphalt/shingles_asphalt_normal.jpg",
+  "orm": "shingles_asphalt/shingles_asphalt_orm.jpg"
+ }
+}

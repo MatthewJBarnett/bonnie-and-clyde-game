@@ -1,0 +1,37 @@
+{
+ "name": "nickel",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": 4096,
+ "height_m": 8e-05,
+ "height_zero": 0.646,
+ "albedo_mean": [
+  0.5862,
+  0.5218,
+  0.4898
+ ],
+ "luminance": 0.56,
+ "roughness_mean": 0.25,
+ "roughness_range": [
+  0.173,
+  0.332
+ ],
+ "metallic_mean": 0.956,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "interior",
+  "trim"
+ ],
+ "notes": "Nickel plate, hand-dulled, pitted: taps, cash registers, guns, headlamps",
+ "mb": 6.0,
+ "maps": {
+  "basecolor": "nickel/nickel_basecolor.jpg",
+  "height": "nickel/nickel_height.png",
+  "normal": "nickel/nickel_normal.jpg",
+  "orm": "nickel/nickel_orm.jpg"
+ }
+}

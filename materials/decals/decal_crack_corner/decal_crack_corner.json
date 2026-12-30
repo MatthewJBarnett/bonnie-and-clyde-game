@@ -1,0 +1,26 @@
+{
+ "name": "decal_crack_corner",
+ "kind": "decal",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.0184,
+ "phys": "",
+ "tags": [
+  "decal",
+  "crack",
+  "wall"
+ ],
+ "notes": "Crack fan rising from an opening corner at the bottom left",
+ "mb": 2.6,
+ "maps": {
+  "basecolor": "decals/decal_crack_corner/decal_crack_corner_basecolor.png",
+  "normal": "decals/decal_crack_corner/decal_crack_corner_normal.jpg",
+  "orm": "decals/decal_crack_corner/decal_crack_corner_orm.jpg"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "name": "clapboard_white",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01836,
+ "height_zero": 0.599,
+ "albedo_mean": [
+  0.4688,
+  0.4476,
+  0.4014
+ ],
+ "luminance": 0.47,
+ "roughness_mean": 0.647,
+ "roughness_range": [
+  0.578,
+  0.871
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "house",
+  "wood",
+  "paint"
+ ],
+ "notes": "White lead paint on bevel siding, 114 mm showing, alligatored and flaking low on each board",
+ "mb": 12.3,
+ "maps": {
+  "json": "clapboard_white/clapboard_white.json",
+  "basecolor": "clapboard_white/clapboard_white_basecolor.jpg",
+  "height": "clapboard_white/clapboard_white_height.png",
+  "normal": "clapboard_white/clapboard_white_normal.jpg",
+  "orm": "clapboard_white/clapboard_white_orm.jpg"
+ }
+}

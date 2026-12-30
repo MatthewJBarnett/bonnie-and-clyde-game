@@ -1,0 +1,27 @@
+{
+ "name": "poster_auction",
+ "kind": "decal",
+ "size_m": [
+  0.3502,
+  0.51
+ ],
+ "res": [
+  1376,
+  2008
+ ],
+ "cover": 0.9333,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Foreclosure sale bill for the dust country",
+ "mb": 4.2,
+ "maps": {
+  "basecolor": "decals/poster_auction/poster_auction_basecolor.png",
+  "normal": "decals/poster_auction/poster_auction_normal.jpg",
+  "orm": "decals/poster_auction/poster_auction_orm.jpg"
+ }
+}

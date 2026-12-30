@@ -1,0 +1,38 @@
+{
+ "name": "painted_steel",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.00169,
+ "height_zero": 0.547,
+ "albedo_mean": [
+  0.0566,
+  0.0648,
+  0.0562
+ ],
+ "luminance": 0.062,
+ "roughness_mean": 0.467,
+ "roughness_range": [
+  0.38,
+  0.95
+ ],
+ "metallic_mean": 0.001,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "vehicle",
+  "machine",
+  "paint"
+ ],
+ "notes": "Dark green machine enamel, chipped; tint for other colours",
+ "mb": 8.9,
+ "maps": {
+  "basecolor": "painted_steel/painted_steel_basecolor.jpg",
+  "height": "painted_steel/painted_steel_height.png",
+  "normal": "painted_steel/painted_steel_normal.jpg",
+  "orm": "painted_steel/painted_steel_orm.jpg"
+ }
+}

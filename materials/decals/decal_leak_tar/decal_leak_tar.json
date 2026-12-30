@@ -1,0 +1,27 @@
+{
+ "name": "decal_leak_tar",
+ "kind": "decal",
+ "size_m": [
+  0.5,
+  1.0
+ ],
+ "res": [
+  1024,
+  2048
+ ],
+ "cover": 0.0974,
+ "phys": "",
+ "tags": [
+  "decal",
+  "leak",
+  "wall",
+  "roof"
+ ],
+ "notes": "Tar run over a roof edge",
+ "mb": 0.9,
+ "maps": {
+  "basecolor": "decals/decal_leak_tar/decal_leak_tar_basecolor.png",
+  "normal": "decals/decal_leak_tar/decal_leak_tar_normal.jpg",
+  "orm": "decals/decal_leak_tar/decal_leak_tar_orm.jpg"
+ }
+}

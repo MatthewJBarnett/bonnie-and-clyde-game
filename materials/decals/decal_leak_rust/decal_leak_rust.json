@@ -1,0 +1,27 @@
+{
+ "name": "decal_leak_rust",
+ "kind": "decal",
+ "size_m": [
+  0.4,
+  1.2
+ ],
+ "res": [
+  680,
+  2048
+ ],
+ "cover": 0.065,
+ "phys": "",
+ "tags": [
+  "decal",
+  "leak",
+  "wall",
+  "metal"
+ ],
+ "notes": "Rust run below a bolt, bracket or tank",
+ "mb": 0.9,
+ "maps": {
+  "basecolor": "decals/decal_leak_rust/decal_leak_rust_basecolor.png",
+  "normal": "decals/decal_leak_rust/decal_leak_rust_normal.jpg",
+  "orm": "decals/decal_leak_rust/decal_leak_rust_orm.jpg"
+ }
+}

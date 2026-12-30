@@ -1,0 +1,38 @@
+{
+ "name": "cobbles",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.04644,
+ "height_zero": 0.438,
+ "albedo_mean": [
+  0.2259,
+  0.1688,
+  0.1117
+ ],
+ "luminance": 0.17,
+ "roughness_mean": 0.753,
+ "roughness_range": [
+  0.525,
+  0.929
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "street",
+  "river"
+ ],
+ "notes": "Rounded river stones in sand",
+ "mb": 14.4,
+ "maps": {
+  "json": "cobbles/cobbles.json",
+  "basecolor": "cobbles/cobbles_basecolor.jpg",
+  "height": "cobbles/cobbles_height.png",
+  "normal": "cobbles/cobbles_normal.jpg",
+  "orm": "cobbles/cobbles_orm.jpg"
+ }
+}

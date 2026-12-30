@@ -1,0 +1,27 @@
+{
+ "name": "poster_tonic",
+ "kind": "decal",
+ "size_m": [
+  0.412,
+  0.5712
+ ],
+ "res": [
+  1448,
+  2008
+ ],
+ "cover": 0.934,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Invented patent medicine",
+ "mb": 4.4,
+ "maps": {
+  "basecolor": "decals/poster_tonic/poster_tonic_basecolor.png",
+  "normal": "decals/poster_tonic/poster_tonic_normal.jpg",
+  "orm": "decals/poster_tonic/poster_tonic_orm.jpg"
+ }
+}

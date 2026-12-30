@@ -1,0 +1,38 @@
+{
+ "name": "asphalt",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.00808,
+ "height_zero": 0.699,
+ "albedo_mean": [
+  0.1542,
+  0.1255,
+  0.0942
+ ],
+ "luminance": 0.125,
+ "roughness_mean": 0.811,
+ "roughness_range": [
+  0.626,
+  0.912
+ ],
+ "metallic_mean": 0.0,
+ "phys": "asphalt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "road",
+  "street"
+ ],
+ "notes": "City asphalt, aged grey, hairline and alligator cracks",
+ "mb": 15.1,
+ "maps": {
+  "json": "asphalt/asphalt.json",
+  "basecolor": "asphalt/asphalt_basecolor.jpg",
+  "height": "asphalt/asphalt_height.png",
+  "normal": "asphalt/asphalt_normal.jpg",
+  "orm": "asphalt/asphalt_orm.jpg"
+ }
+}

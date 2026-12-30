@@ -1,0 +1,37 @@
+{
+ "name": "wood_varnished",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00022,
+ "height_zero": 0.53,
+ "albedo_mean": [
+  0.1946,
+  0.0837,
+  0.0272
+ ],
+ "luminance": 0.1,
+ "roughness_mean": 0.374,
+ "roughness_range": [
+  0.303,
+  0.471
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "interior",
+  "furniture",
+  "wood"
+ ],
+ "notes": "Quarter-sawn oak under shellac",
+ "mb": 10.1,
+ "maps": {
+  "basecolor": "wood_varnished/wood_varnished_basecolor.jpg",
+  "height": "wood_varnished/wood_varnished_height.png",
+  "normal": "wood_varnished/wood_varnished_normal.jpg",
+  "orm": "wood_varnished/wood_varnished_orm.jpg"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "name": "clay_red",
+ "size_m": [
+  2.5,
+  2.5
+ ],
+ "res": 4096,
+ "height_m": 0.03053,
+ "height_zero": 0.508,
+ "albedo_mean": [
+  0.2795,
+  0.1186,
+  0.06
+ ],
+ "luminance": 0.145,
+ "roughness_mean": 0.897,
+ "roughness_range": [
+  0.831,
+  0.96
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil",
+  "gibsland",
+  "texas"
+ ],
+ "notes": "Red clay with rain rills",
+ "mb": 20.2,
+ "maps": {
+  "json": "clay_red/clay_red.json",
+  "basecolor": "clay_red/clay_red_basecolor.jpg",
+  "height": "clay_red/clay_red_height.png",
+  "normal": "clay_red/clay_red_normal.jpg",
+  "orm": "clay_red/clay_red_orm.jpg"
+ }
+}

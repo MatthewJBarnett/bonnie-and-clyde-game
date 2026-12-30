@@ -1,0 +1,37 @@
+{
+ "name": "plaster_wall",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.00709,
+ "height_zero": 0.694,
+ "albedo_mean": [
+  0.5528,
+  0.5004,
+  0.4045
+ ],
+ "luminance": 0.52,
+ "roughness_mean": 0.811,
+ "roughness_range": [
+  0.718,
+  0.864
+ ],
+ "metallic_mean": 0.0,
+ "phys": "plaster",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "plaster"
+ ],
+ "notes": "Aged cream distemper on lime plaster",
+ "mb": 8.5,
+ "maps": {
+  "basecolor": "plaster_wall/plaster_wall_basecolor.jpg",
+  "height": "plaster_wall/plaster_wall_height.png",
+  "normal": "plaster_wall/plaster_wall_normal.jpg",
+  "orm": "plaster_wall/plaster_wall_orm.jpg"
+ }
+}

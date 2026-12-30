@@ -1,0 +1,38 @@
+{
+ "name": "boardwalk",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.07964,
+ "height_zero": 0.887,
+ "albedo_mean": [
+  0.2029,
+  0.1581,
+  0.1069
+ ],
+ "luminance": 0.16,
+ "roughness_mean": 0.76,
+ "roughness_range": [
+  0.677,
+  0.887
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "floor",
+  "porch",
+  "wood"
+ ],
+ "notes": "Plank sidewalk, 200 mm boards, tracked mud, nail heads polished by feet",
+ "mb": 12.8,
+ "maps": {
+  "basecolor": "boardwalk/boardwalk_basecolor.jpg",
+  "height": "boardwalk/boardwalk_height.png",
+  "normal": "boardwalk/boardwalk_normal.jpg",
+  "orm": "boardwalk/boardwalk_orm.jpg"
+ }
+}

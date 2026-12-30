@@ -1,0 +1,27 @@
+{
+ "name": "decal_tyre_dirt",
+ "kind": "decal",
+ "size_m": [
+  0.25,
+  2.0
+ ],
+ "res": [
+  256,
+  2048
+ ],
+ "cover": 0.4592,
+ "phys": "",
+ "tags": [
+  "decal",
+  "tyre",
+  "dirt",
+  "mud"
+ ],
+ "notes": "One tyre track pressed into dirt or mud, 2 m long, chevron-block tread of a 4.75-19 tyre; the pattern can be repeated end to end.",
+ "mb": 1.7,
+ "maps": {
+  "basecolor": "decals/decal_tyre_dirt/decal_tyre_dirt_basecolor.png",
+  "normal": "decals/decal_tyre_dirt/decal_tyre_dirt_normal.jpg",
+  "orm": "decals/decal_tyre_dirt/decal_tyre_dirt_orm.jpg"
+ }
+}

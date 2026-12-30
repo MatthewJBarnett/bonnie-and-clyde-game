@@ -1,0 +1,39 @@
+{
+ "name": "wool_pinstripe",
+ "size_m": [
+  0.24,
+  0.24
+ ],
+ "res": 4096,
+ "height_m": 0.00124,
+ "height_zero": 0.544,
+ "albedo_mean": [
+  0.0198,
+  0.0218,
+  0.029
+ ],
+ "luminance": 0.022,
+ "roughness_mean": 0.86,
+ "roughness_range": [
+  0.819,
+  0.901
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "suit",
+  "wool",
+  "pattern"
+ ],
+ "notes": "Navy worsted with a chalk line every 24 mm; stripes run up the picture",
+ "mb": 17.8,
+ "maps": {
+  "json": "wool_pinstripe/wool_pinstripe.json",
+  "basecolor": "wool_pinstripe/wool_pinstripe_basecolor.jpg",
+  "height": "wool_pinstripe/wool_pinstripe_height.png",
+  "normal": "wool_pinstripe/wool_pinstripe_normal.jpg",
+  "orm": "wool_pinstripe/wool_pinstripe_orm.jpg"
+ }
+}

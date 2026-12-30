@@ -1,0 +1,39 @@
+{
+ "name": "tile_green",
+ "size_m": [
+  1.216,
+  1.216
+ ],
+ "res": 4096,
+ "height_m": 0.00316,
+ "height_zero": 0.873,
+ "albedo_mean": [
+  0.1289,
+  0.2305,
+  0.1399
+ ],
+ "luminance": 0.19,
+ "roughness_mean": 0.234,
+ "roughness_range": [
+  0.141,
+  0.877
+ ],
+ "metallic_mean": 0.0,
+ "phys": "ceramic",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "washroom",
+  "cafe",
+  "pattern"
+ ],
+ "notes": "Sea-green 152 mm wall tile",
+ "mb": 6.2,
+ "maps": {
+  "basecolor": "tile_green/tile_green_basecolor.jpg",
+  "height": "tile_green/tile_green_height.png",
+  "normal": "tile_green/tile_green_normal.jpg",
+  "orm": "tile_green/tile_green_orm.jpg"
+ }
+}

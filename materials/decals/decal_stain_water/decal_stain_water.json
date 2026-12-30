@@ -1,0 +1,27 @@
+{
+ "name": "decal_stain_water",
+ "kind": "decal",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.1491,
+ "phys": "",
+ "tags": [
+  "decal",
+  "stain",
+  "wall",
+  "ceiling"
+ ],
+ "notes": "Brown damp ring for ceilings and wallpaper",
+ "mb": 2.3,
+ "maps": {
+  "basecolor": "decals/decal_stain_water/decal_stain_water_basecolor.png",
+  "normal": "decals/decal_stain_water/decal_stain_water_normal.jpg",
+  "orm": "decals/decal_stain_water/decal_stain_water_orm.jpg"
+ }
+}

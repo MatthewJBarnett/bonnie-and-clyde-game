@@ -1,0 +1,38 @@
+{
+ "name": "gravel_oiled",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.01573,
+ "height_zero": 0.353,
+ "albedo_mean": [
+  0.1276,
+  0.0873,
+  0.0568
+ ],
+ "luminance": 0.092,
+ "roughness_mean": 0.672,
+ "roughness_range": [
+  0.559,
+  0.819
+ ],
+ "metallic_mean": 0.0,
+ "phys": "gravel",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "road",
+  "highway"
+ ],
+ "notes": "Oiled gravel highway surface",
+ "mb": 14.3,
+ "maps": {
+  "json": "gravel_oiled/gravel_oiled.json",
+  "basecolor": "gravel_oiled/gravel_oiled_basecolor.jpg",
+  "height": "gravel_oiled/gravel_oiled_height.png",
+  "normal": "gravel_oiled/gravel_oiled_normal.jpg",
+  "orm": "gravel_oiled/gravel_oiled_orm.jpg"
+ }
+}

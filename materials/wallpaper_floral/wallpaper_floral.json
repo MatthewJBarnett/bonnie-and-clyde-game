@@ -1,0 +1,40 @@
+{
+ "name": "wallpaper_floral",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00435,
+ "height_zero": 0.423,
+ "albedo_mean": [
+  0.487,
+  0.4433,
+  0.2492
+ ],
+ "luminance": 0.42,
+ "roughness_mean": 0.794,
+ "roughness_range": [
+  0.738,
+  0.846
+ ],
+ "metallic_mean": 0.0,
+ "phys": "paper",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "wallpaper",
+  "house",
+  "hotel",
+  "pattern"
+ ],
+ "notes": "Faded cabbage-rose paper, 0.3 m repeat, 0.6 m drops",
+ "mb": 10.4,
+ "maps": {
+  "basecolor": "wallpaper_floral/wallpaper_floral_basecolor.jpg",
+  "height": "wallpaper_floral/wallpaper_floral_height.png",
+  "normal": "wallpaper_floral/wallpaper_floral_normal.jpg",
+  "orm": "wallpaper_floral/wallpaper_floral_orm.jpg"
+ }
+}

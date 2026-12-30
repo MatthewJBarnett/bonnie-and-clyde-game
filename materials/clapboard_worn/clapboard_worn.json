@@ -1,0 +1,39 @@
+{
+ "name": "clapboard_worn",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.01873,
+ "height_zero": 0.605,
+ "albedo_mean": [
+  0.3199,
+  0.2791,
+  0.1952
+ ],
+ "luminance": 0.28,
+ "roughness_mean": 0.75,
+ "roughness_range": [
+  0.587,
+  0.887
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "shack",
+  "wood",
+  "paint"
+ ],
+ "notes": "The same siding with most of its paint gone",
+ "mb": 13.3,
+ "maps": {
+  "basecolor": "clapboard_worn/clapboard_worn_basecolor.jpg",
+  "height": "clapboard_worn/clapboard_worn_height.png",
+  "normal": "clapboard_worn/clapboard_worn_normal.jpg",
+  "orm": "clapboard_worn/clapboard_worn_orm.jpg"
+ }
+}

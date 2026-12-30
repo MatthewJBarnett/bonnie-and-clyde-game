@@ -1,0 +1,36 @@
+{
+ "name": "leaf_litter",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.07396,
+ "height_zero": 0.508,
+ "albedo_mean": [
+  0.1592,
+  0.0817,
+  0.0323
+ ],
+ "luminance": 0.095,
+ "roughness_mean": 0.631,
+ "roughness_range": [
+  0.536,
+  0.92
+ ],
+ "metallic_mean": 0.0,
+ "phys": "foliage",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "forest"
+ ],
+ "notes": "Oak and elm leaves, twigs, dark humus",
+ "mb": 12.0,
+ "maps": {
+  "basecolor": "leaf_litter/leaf_litter_basecolor.jpg",
+  "height": "leaf_litter/leaf_litter_height.png",
+  "normal": "leaf_litter/leaf_litter_normal.jpg",
+  "orm": "leaf_litter/leaf_litter_orm.jpg"
+ }
+}

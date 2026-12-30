@@ -1,0 +1,28 @@
+{
+ "name": "decal_moss",
+ "kind": "decal",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.2425,
+ "phys": "",
+ "tags": [
+  "decal",
+  "moss",
+  "wall",
+  "roof",
+  "ground"
+ ],
+ "notes": "Moss cushion",
+ "mb": 12.5,
+ "maps": {
+  "basecolor": "decals/decal_moss/decal_moss_basecolor.png",
+  "normal": "decals/decal_moss/decal_moss_normal.jpg",
+  "orm": "decals/decal_moss/decal_moss_orm.jpg"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "name": "decal_bullet_glass",
+ "kind": "decal",
+ "size_m": [
+  0.5,
+  0.5
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.01,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "glass"
+ ],
+ "notes": "Clean hole with radial and ring cracks in plate glass.",
+ "mb": 0.6,
+ "maps": {
+  "basecolor": "decals/decal_bullet_glass/decal_bullet_glass_basecolor.png",
+  "normal": "decals/decal_bullet_glass/decal_bullet_glass_normal.jpg",
+  "orm": "decals/decal_bullet_glass/decal_bullet_glass_orm.jpg"
+ }
+}

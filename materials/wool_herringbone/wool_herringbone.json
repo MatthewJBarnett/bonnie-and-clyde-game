@@ -1,0 +1,40 @@
+{
+ "name": "wool_herringbone",
+ "size_m": [
+  0.24,
+  0.24
+ ],
+ "res": 4096,
+ "height_m": 0.00154,
+ "height_zero": 0.581,
+ "albedo_mean": [
+  0.0974,
+  0.0754,
+  0.0507
+ ],
+ "luminance": 0.085,
+ "roughness_mean": 0.92,
+ "roughness_range": [
+  0.879,
+  0.961
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "suit",
+  "coat",
+  "wool",
+  "pattern"
+ ],
+ "notes": "Brown herringbone tweed, 20 mm repeat",
+ "mb": 19.6,
+ "maps": {
+  "json": "wool_herringbone/wool_herringbone.json",
+  "basecolor": "wool_herringbone/wool_herringbone_basecolor.jpg",
+  "height": "wool_herringbone/wool_herringbone_height.png",
+  "normal": "wool_herringbone/wool_herringbone_normal.jpg",
+  "orm": "wool_herringbone/wool_herringbone_orm.jpg"
+ }
+}

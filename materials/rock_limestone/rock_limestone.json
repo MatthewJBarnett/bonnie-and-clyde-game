@@ -1,0 +1,39 @@
+{
+ "name": "rock_limestone",
+ "size_m": [
+  3.0,
+  3.0
+ ],
+ "res": 4096,
+ "height_m": 0.08024,
+ "height_zero": 0.534,
+ "albedo_mean": [
+  0.285,
+  0.2458,
+  0.1917
+ ],
+ "luminance": 0.25,
+ "roughness_mean": 0.92,
+ "roughness_range": [
+  0.879,
+  0.961
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "rock",
+  "cliff",
+  "ground",
+  "quarry"
+ ],
+ "notes": "Bedded limestone outcrop of the Ozarks",
+ "mb": 20.9,
+ "maps": {
+  "json": "rock_limestone/rock_limestone.json",
+  "basecolor": "rock_limestone/rock_limestone_basecolor.jpg",
+  "height": "rock_limestone/rock_limestone_height.png",
+  "normal": "rock_limestone/rock_limestone_normal.jpg",
+  "orm": "rock_limestone/rock_limestone_orm.jpg"
+ }
+}

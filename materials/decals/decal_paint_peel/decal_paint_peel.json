@@ -1,0 +1,26 @@
+{
+ "name": "decal_paint_peel",
+ "kind": "decal",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.332,
+ "phys": "",
+ "tags": [
+  "decal",
+  "paint",
+  "wall"
+ ],
+ "notes": "Lost flake down to old wood or plaster, curled lip",
+ "mb": 4.7,
+ "maps": {
+  "basecolor": "decals/decal_paint_peel/decal_paint_peel_basecolor.png",
+  "normal": "decals/decal_paint_peel/decal_paint_peel_normal.jpg",
+  "orm": "decals/decal_paint_peel/decal_paint_peel_orm.jpg"
+ }
+}

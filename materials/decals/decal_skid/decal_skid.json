@@ -1,0 +1,26 @@
+{
+ "name": "decal_skid",
+ "kind": "decal",
+ "size_m": [
+  1.7,
+  4.0
+ ],
+ "res": [
+  872,
+  2048
+ ],
+ "cover": 0.0603,
+ "phys": "",
+ "tags": [
+  "decal",
+  "tyre",
+  "road"
+ ],
+ "notes": "Two tyre tracks of a car braking hard; 1.42 m apart, 4 m long, starts faint at the bottom.",
+ "mb": 0.5,
+ "maps": {
+  "basecolor": "decals/decal_skid/decal_skid_basecolor.png",
+  "normal": "decals/decal_skid/decal_skid_normal.jpg",
+  "orm": "decals/decal_skid/decal_skid_orm.jpg"
+ }
+}

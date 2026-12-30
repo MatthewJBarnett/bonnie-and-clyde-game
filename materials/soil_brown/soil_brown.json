@@ -1,0 +1,36 @@
+{
+ "name": "soil_brown",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.04643,
+ "height_zero": 0.487,
+ "albedo_mean": [
+  0.2212,
+  0.1261,
+  0.0636
+ ],
+ "luminance": 0.135,
+ "roughness_mean": 0.94,
+ "roughness_range": [
+  0.899,
+  0.981
+ ],
+ "metallic_mean": 0.0,
+ "phys": "dirt",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil"
+ ],
+ "notes": "Bare brown loam",
+ "mb": 17.9,
+ "maps": {
+  "basecolor": "soil_brown/soil_brown_basecolor.jpg",
+  "height": "soil_brown/soil_brown_height.png",
+  "normal": "soil_brown/soil_brown_normal.jpg",
+  "orm": "soil_brown/soil_brown_orm.jpg"
+ }
+}

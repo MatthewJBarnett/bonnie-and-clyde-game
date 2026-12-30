@@ -1,0 +1,36 @@
+{
+ "name": "rubber",
+ "size_m": [
+  0.4,
+  0.4
+ ],
+ "res": 4096,
+ "height_m": 0.0008,
+ "height_zero": 0.539,
+ "albedo_mean": [
+  0.0505,
+  0.0364,
+  0.0289
+ ],
+ "luminance": 0.038,
+ "roughness_mean": 0.85,
+ "roughness_range": [
+  0.799,
+  0.902
+ ],
+ "metallic_mean": 0.0,
+ "phys": "rubber",
+ "normal_format": "directx",
+ "tags": [
+  "rubber",
+  "vehicle"
+ ],
+ "notes": "Perished tyre and hose rubber, dusty",
+ "mb": 14.1,
+ "maps": {
+  "basecolor": "rubber/rubber_basecolor.jpg",
+  "height": "rubber/rubber_height.png",
+  "normal": "rubber/rubber_normal.jpg",
+  "orm": "rubber/rubber_orm.jpg"
+ }
+}

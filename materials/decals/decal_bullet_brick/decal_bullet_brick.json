@@ -1,0 +1,26 @@
+{
+ "name": "decal_bullet_brick",
+ "kind": "decal",
+ "size_m": [
+  0.16,
+  0.16
+ ],
+ "res": [
+  1024,
+  1024
+ ],
+ "cover": 0.1372,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "brick"
+ ],
+ "notes": "Crater in brick, fresh orange core and dust",
+ "mb": 1.3,
+ "maps": {
+  "basecolor": "decals/decal_bullet_brick/decal_bullet_brick_basecolor.png",
+  "normal": "decals/decal_bullet_brick/decal_bullet_brick_normal.jpg",
+  "orm": "decals/decal_bullet_brick/decal_bullet_brick_orm.jpg"
+ }
+}

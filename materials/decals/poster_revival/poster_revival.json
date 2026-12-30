@@ -1,0 +1,27 @@
+{
+ "name": "poster_revival",
+ "kind": "decal",
+ "size_m": [
+  0.3708,
+  0.5508
+ ],
+ "res": [
+  1352,
+  2008
+ ],
+ "cover": 0.9361,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Tabernacle revival bill, Boise City",
+ "mb": 4.2,
+ "maps": {
+  "basecolor": "decals/poster_revival/poster_revival_basecolor.png",
+  "normal": "decals/poster_revival/poster_revival_normal.jpg",
+  "orm": "decals/poster_revival/poster_revival_orm.jpg"
+ }
+}

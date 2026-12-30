@@ -1,0 +1,37 @@
+{
+ "name": "grass_dry",
+ "size_m": [
+  2.0,
+  2.0
+ ],
+ "res": 4096,
+ "height_m": 0.15733,
+ "height_zero": 0.182,
+ "albedo_mean": [
+  0.307,
+  0.2164,
+  0.089
+ ],
+ "luminance": 0.23,
+ "roughness_mean": 0.764,
+ "roughness_range": [
+  0.684,
+  0.854
+ ],
+ "metallic_mean": 0.0,
+ "phys": "grass",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "grass",
+  "prairie"
+ ],
+ "notes": "Cured prairie grass over soil; add real blades on top near the camera",
+ "mb": 18.3,
+ "maps": {
+  "basecolor": "grass_dry/grass_dry_basecolor.jpg",
+  "height": "grass_dry/grass_dry_height.png",
+  "normal": "grass_dry/grass_dry_normal.jpg",
+  "orm": "grass_dry/grass_dry_orm.jpg"
+ }
+}

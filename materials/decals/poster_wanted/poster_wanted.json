@@ -1,0 +1,27 @@
+{
+ "name": "poster_wanted",
+ "kind": "decal",
+ "size_m": [
+  0.309,
+  0.4284
+ ],
+ "res": [
+  1448,
+  2008
+ ],
+ "cover": 0.9273,
+ "phys": "",
+ "tags": [
+  "decal",
+  "poster",
+  "paper",
+  "wall"
+ ],
+ "notes": "Generic wanted sheet with a halftone silhouette; no real person",
+ "mb": 4.8,
+ "maps": {
+  "basecolor": "decals/poster_wanted/poster_wanted_basecolor.png",
+  "normal": "decals/poster_wanted/poster_wanted_normal.jpg",
+  "orm": "decals/poster_wanted/poster_wanted_orm.jpg"
+ }
+}

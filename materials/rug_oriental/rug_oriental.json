@@ -1,0 +1,39 @@
+{
+ "name": "rug_oriental",
+ "size_m": [
+  1.5,
+  1.5
+ ],
+ "res": 4096,
+ "height_m": 0.00504,
+ "height_zero": 0.625,
+ "albedo_mean": [
+  0.1259,
+  0.044,
+  0.0283
+ ],
+ "luminance": 0.062,
+ "roughness_mean": 0.94,
+ "roughness_range": [
+  0.899,
+  0.981
+ ],
+ "metallic_mean": 0.0,
+ "phys": "carpet",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "rug",
+  "rich",
+  "pattern"
+ ],
+ "notes": "Hand-knotted red rug field, worn; repeats every 1.5 m",
+ "mb": 21.5,
+ "maps": {
+  "basecolor": "rug_oriental/rug_oriental_basecolor.jpg",
+  "height": "rug_oriental/rug_oriental_height.png",
+  "normal": "rug_oriental/rug_oriental_normal.jpg",
+  "orm": "rug_oriental/rug_oriental_orm.jpg"
+ }
+}

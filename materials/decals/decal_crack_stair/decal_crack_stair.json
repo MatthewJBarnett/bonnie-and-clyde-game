@@ -1,0 +1,27 @@
+{
+ "name": "decal_crack_stair",
+ "kind": "decal",
+ "size_m": [
+  1.6,
+  1.6
+ ],
+ "res": [
+  2048,
+  2048
+ ],
+ "cover": 0.0071,
+ "phys": "",
+ "tags": [
+  "decal",
+  "crack",
+  "wall",
+  "brick"
+ ],
+ "notes": "Stepped crack along brick joints of the 2.4 m brick tiles",
+ "mb": 0.6,
+ "maps": {
+  "basecolor": "decals/decal_crack_stair/decal_crack_stair_basecolor.png",
+  "normal": "decals/decal_crack_stair/decal_crack_stair_normal.jpg",
+  "orm": "decals/decal_crack_stair/decal_crack_stair_orm.jpg"
+ }
+}

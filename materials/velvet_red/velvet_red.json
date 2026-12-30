@@ -1,0 +1,38 @@
+{
+ "name": "velvet_red",
+ "size_m": [
+  0.3,
+  0.3
+ ],
+ "res": 4096,
+ "height_m": 0.00155,
+ "height_zero": 0.501,
+ "albedo_mean": [
+  0.115,
+  0.0087,
+  0.0122
+ ],
+ "luminance": 0.03,
+ "roughness_mean": 0.76,
+ "roughness_range": [
+  0.703,
+  0.818
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "curtain",
+  "theatre",
+  "rich"
+ ],
+ "notes": "Crushed cotton velvet; add sheen in the material",
+ "mb": 15.9,
+ "maps": {
+  "basecolor": "velvet_red/velvet_red_basecolor.jpg",
+  "height": "velvet_red/velvet_red_height.png",
+  "normal": "velvet_red/velvet_red_normal.jpg",
+  "orm": "velvet_red/velvet_red_orm.jpg"
+ }
+}

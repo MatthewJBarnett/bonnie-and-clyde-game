@@ -1,0 +1,26 @@
+{
+ "name": "decal_bullet_wood",
+ "kind": "decal",
+ "size_m": [
+  0.12,
+  0.12
+ ],
+ "res": [
+  1024,
+  1024
+ ],
+ "cover": 0.0149,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "wood"
+ ],
+ "notes": "Entry hole in boards; grain runs along x.",
+ "mb": 0.2,
+ "maps": {
+  "basecolor": "decals/decal_bullet_wood/decal_bullet_wood_basecolor.png",
+  "normal": "decals/decal_bullet_wood/decal_bullet_wood_normal.jpg",
+  "orm": "decals/decal_bullet_wood/decal_bullet_wood_orm.jpg"
+ }
+}

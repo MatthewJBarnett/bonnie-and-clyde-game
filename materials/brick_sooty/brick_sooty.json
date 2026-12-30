@@ -1,0 +1,39 @@
+{
+ "name": "brick_sooty",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.0156,
+ "height_zero": 0.608,
+ "albedo_mean": [
+  0.0747,
+  0.0452,
+  0.037
+ ],
+ "luminance": 0.05,
+ "roughness_mean": 0.882,
+ "roughness_range": [
+  0.81,
+  0.954
+ ],
+ "metallic_mean": 0.0,
+ "phys": "brick",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "brick",
+  "industrial"
+ ],
+ "notes": "Spalled wall beside the railway, coal soot with rain-washed streaks",
+ "mb": 13.4,
+ "maps": {
+  "json": "brick_sooty/brick_sooty.json",
+  "basecolor": "brick_sooty/brick_sooty_basecolor.jpg",
+  "height": "brick_sooty/brick_sooty_height.png",
+  "normal": "brick_sooty/brick_sooty_normal.jpg",
+  "orm": "brick_sooty/brick_sooty_orm.jpg"
+ }
+}

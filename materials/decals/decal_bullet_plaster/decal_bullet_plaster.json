@@ -1,0 +1,26 @@
+{
+ "name": "decal_bullet_plaster",
+ "kind": "decal",
+ "size_m": [
+  0.2,
+  0.2
+ ],
+ "res": [
+  1024,
+  1024
+ ],
+ "cover": 0.1027,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "plaster"
+ ],
+ "notes": "Hole in plaster with the brown coat showing",
+ "mb": 1.2,
+ "maps": {
+  "basecolor": "decals/decal_bullet_plaster/decal_bullet_plaster_basecolor.png",
+  "normal": "decals/decal_bullet_plaster/decal_bullet_plaster_normal.jpg",
+  "orm": "decals/decal_bullet_plaster/decal_bullet_plaster_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "bark_oak",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.01759,
+ "height_zero": 0.321,
+ "albedo_mean": [
+  0.1436,
+  0.1124,
+  0.0827
+ ],
+ "luminance": 0.12,
+ "roughness_mean": 0.93,
+ "roughness_range": [
+  0.868,
+  0.992
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "bark",
+  "tree",
+  "pattern"
+ ],
+ "notes": "Post oak: long blocky ridges; x goes round the trunk",
+ "mb": 18.1,
+ "maps": {
+  "json": "bark_oak/bark_oak.json",
+  "basecolor": "bark_oak/bark_oak_basecolor.jpg",
+  "height": "bark_oak/bark_oak_height.png",
+  "normal": "bark_oak/bark_oak_normal.jpg",
+  "orm": "bark_oak/bark_oak_orm.jpg"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "name": "tin_ceiling",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.01178,
+ "height_zero": 0.227,
+ "albedo_mean": [
+  0.5398,
+  0.4779,
+  0.371
+ ],
+ "luminance": 0.5,
+ "roughness_mean": 0.554,
+ "roughness_range": [
+  0.52,
+  0.87
+ ],
+ "metallic_mean": 0.0,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "ceiling",
+  "interior",
+  "metal",
+  "saloon",
+  "store",
+  "pattern"
+ ],
+ "notes": "Pressed tin ceiling in 0.6 m panels",
+ "mb": 8.5,
+ "maps": {
+  "basecolor": "tin_ceiling/tin_ceiling_basecolor.jpg",
+  "height": "tin_ceiling/tin_ceiling_height.png",
+  "normal": "tin_ceiling/tin_ceiling_normal.jpg",
+  "orm": "tin_ceiling/tin_ceiling_orm.jpg"
+ }
+}

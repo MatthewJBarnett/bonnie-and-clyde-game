@@ -1,0 +1,38 @@
+{
+ "name": "rust_plate",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.00481,
+ "height_zero": 0.474,
+ "albedo_mean": [
+  0.1492,
+  0.0613,
+  0.0299
+ ],
+ "luminance": 0.075,
+ "roughness_mean": 0.835,
+ "roughness_range": [
+  0.594,
+  0.939
+ ],
+ "metallic_mean": 0.045,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "industrial",
+  "rail",
+  "vehicle"
+ ],
+ "notes": "Heavily rusted plate with mill scale left in patches",
+ "mb": 13.4,
+ "maps": {
+  "basecolor": "rust_plate/rust_plate_basecolor.jpg",
+  "height": "rust_plate/rust_plate_height.png",
+  "normal": "rust_plate/rust_plate_normal.jpg",
+  "orm": "rust_plate/rust_plate_orm.jpg"
+ }
+}

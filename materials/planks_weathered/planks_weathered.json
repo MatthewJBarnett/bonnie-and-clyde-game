@@ -1,0 +1,39 @@
+{
+ "name": "planks_weathered",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.05463,
+ "height_zero": 0.81,
+ "albedo_mean": [
+  0.2362,
+  0.1834,
+  0.1304
+ ],
+ "luminance": 0.19,
+ "roughness_mean": 0.9,
+ "roughness_range": [
+  0.845,
+  0.955
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "fence",
+  "barn",
+  "wood"
+ ],
+ "notes": "Unpainted grey barn boards about 180 mm wide, open joints",
+ "mb": 13.2,
+ "maps": {
+  "json": "planks_weathered/planks_weathered.json",
+  "basecolor": "planks_weathered/planks_weathered_basecolor.jpg",
+  "height": "planks_weathered/planks_weathered_height.png",
+  "normal": "planks_weathered/planks_weathered_normal.jpg",
+  "orm": "planks_weathered/planks_weathered_orm.jpg"
+ }
+}

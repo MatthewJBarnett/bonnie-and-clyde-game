@@ -1,0 +1,39 @@
+{
+ "name": "wood_painted_chipped",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.02424,
+ "height_zero": 0.919,
+ "albedo_mean": [
+  0.1064,
+  0.1372,
+  0.1266
+ ],
+ "luminance": 0.13,
+ "roughness_mean": 0.562,
+ "roughness_range": [
+  0.466,
+  0.877
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "interior",
+  "wood",
+  "paint",
+  "trim"
+ ],
+ "notes": "Tongue-and-groove, two old coats of paint chipped to the wood",
+ "mb": 11.1,
+ "maps": {
+  "basecolor": "wood_painted_chipped/wood_painted_chipped_basecolor.jpg",
+  "height": "wood_painted_chipped/wood_painted_chipped_height.png",
+  "normal": "wood_painted_chipped/wood_painted_chipped_normal.jpg",
+  "orm": "wood_painted_chipped/wood_painted_chipped_orm.jpg"
+ }
+}

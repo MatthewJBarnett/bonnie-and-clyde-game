@@ -1,0 +1,27 @@
+{
+ "name": "decal_bullet_concrete",
+ "kind": "decal",
+ "size_m": [
+  0.2,
+  0.2
+ ],
+ "res": [
+  1024,
+  1024
+ ],
+ "cover": 0.1522,
+ "phys": "",
+ "tags": [
+  "decal",
+  "bullet",
+  "concrete",
+  "stone"
+ ],
+ "notes": "Crater in concrete or stone",
+ "mb": 1.4,
+ "maps": {
+  "basecolor": "decals/decal_bullet_concrete/decal_bullet_concrete_basecolor.png",
+  "normal": "decals/decal_bullet_concrete/decal_bullet_concrete_normal.jpg",
+  "orm": "decals/decal_bullet_concrete/decal_bullet_concrete_orm.jpg"
+ }
+}

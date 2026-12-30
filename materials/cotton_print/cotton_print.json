@@ -1,0 +1,40 @@
+{
+ "name": "cotton_print",
+ "size_m": [
+  0.24,
+  0.24
+ ],
+ "res": 4096,
+ "height_m": 0.00081,
+ "height_zero": 0.485,
+ "albedo_mean": [
+  0.4793,
+  0.4382,
+  0.3634
+ ],
+ "luminance": 0.46,
+ "roughness_mean": 0.84,
+ "roughness_range": [
+  0.799,
+  0.881
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "dress",
+  "cotton",
+  "curtain",
+  "pattern"
+ ],
+ "notes": "Feed-sack cotton with a small faded flower print",
+ "mb": 13.5,
+ "maps": {
+  "json": "cotton_print/cotton_print.json",
+  "basecolor": "cotton_print/cotton_print_basecolor.jpg",
+  "height": "cotton_print/cotton_print_height.png",
+  "normal": "cotton_print/cotton_print_normal.jpg",
+  "orm": "cotton_print/cotton_print_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "mud",
+ "size_m": [
+  2.5,
+  2.5
+ ],
+ "res": 4096,
+ "height_m": 0.04995,
+ "height_zero": 0.317,
+ "albedo_mean": [
+  0.1196,
+  0.0801,
+  0.0421
+ ],
+ "luminance": 0.085,
+ "roughness_mean": 0.583,
+ "roughness_range": [
+  0.06,
+  0.839
+ ],
+ "metallic_mean": 0.0,
+ "phys": "mud",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "soil",
+  "wet"
+ ],
+ "notes": "Wet lane with boot and hoof prints and pools; roughness carries the water",
+ "mb": 13.5,
+ "maps": {
+  "json": "mud/mud.json",
+  "basecolor": "mud/mud_basecolor.jpg",
+  "height": "mud/mud_height.png",
+  "normal": "mud/mud_normal.jpg",
+  "orm": "mud/mud_orm.jpg"
+ }
+}

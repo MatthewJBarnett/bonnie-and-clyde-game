@@ -1,0 +1,40 @@
+{
+ "name": "limestone_ashlar",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.00684,
+ "height_zero": 0.846,
+ "albedo_mean": [
+  0.4817,
+  0.4459,
+  0.2836
+ ],
+ "luminance": 0.4,
+ "roughness_mean": 0.816,
+ "roughness_range": [
+  0.757,
+  0.876
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "wall",
+  "exterior",
+  "stone",
+  "bank",
+  "pattern"
+ ],
+ "notes": "Oolitic limestone blocks 600 x 300 mm with shell fragments, margin tooling and rain dirt",
+ "mb": 11.6,
+ "maps": {
+  "json": "limestone_ashlar/limestone_ashlar.json",
+  "basecolor": "limestone_ashlar/limestone_ashlar_basecolor.jpg",
+  "height": "limestone_ashlar/limestone_ashlar_height.png",
+  "normal": "limestone_ashlar/limestone_ashlar_normal.jpg",
+  "orm": "limestone_ashlar/limestone_ashlar_orm.jpg"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "canvas",
+ "size_m": [
+  0.24,
+  0.24
+ ],
+ "res": 4096,
+ "height_m": 0.00165,
+ "height_zero": 0.615,
+ "albedo_mean": [
+  0.3943,
+  0.2907,
+  0.1989
+ ],
+ "luminance": 0.3,
+ "roughness_mean": 0.92,
+ "roughness_range": [
+  0.879,
+  0.962
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "canvas",
+  "tent"
+ ],
+ "notes": "Cotton duck: tents, truck tilts, bank bags, awnings",
+ "mb": 18.5,
+ "maps": {
+  "json": "canvas/canvas.json",
+  "basecolor": "canvas/canvas_basecolor.jpg",
+  "height": "canvas/canvas_height.png",
+  "normal": "canvas/canvas_normal.jpg",
+  "orm": "canvas/canvas_orm.jpg"
+ }
+}

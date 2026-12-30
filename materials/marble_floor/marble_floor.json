@@ -1,0 +1,39 @@
+{
+ "name": "marble_floor",
+ "size_m": [
+  1.2,
+  1.2
+ ],
+ "res": 4096,
+ "height_m": 0.00136,
+ "height_zero": 0.899,
+ "albedo_mean": [
+  0.4973,
+  0.4854,
+  0.4257
+ ],
+ "luminance": 0.48,
+ "roughness_mean": 0.224,
+ "roughness_range": [
+  0.12,
+  0.325
+ ],
+ "metallic_mean": 0.0,
+ "phys": "stone",
+ "normal_format": "directx",
+ "tags": [
+  "marble",
+  "interior",
+  "floor",
+  "bank",
+  "pattern"
+ ],
+ "notes": "Bank floor, 0.6 m squares walked dull",
+ "mb": 5.2,
+ "maps": {
+  "basecolor": "marble_floor/marble_floor_basecolor.jpg",
+  "height": "marble_floor/marble_floor_height.png",
+  "normal": "marble_floor/marble_floor_normal.jpg",
+  "orm": "marble_floor/marble_floor_orm.jpg"
+ }
+}

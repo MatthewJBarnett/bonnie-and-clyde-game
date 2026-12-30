@@ -1,0 +1,37 @@
+{
+ "name": "burlap",
+ "size_m": [
+  0.3,
+  0.3
+ ],
+ "res": 4096,
+ "height_m": 0.00407,
+ "height_zero": 0.538,
+ "albedo_mean": [
+  0.3085,
+  0.2079,
+  0.0849
+ ],
+ "luminance": 0.21,
+ "roughness_mean": 0.952,
+ "roughness_range": [
+  0.909,
+  0.997
+ ],
+ "metallic_mean": 0.0,
+ "phys": "cloth",
+ "normal_format": "directx",
+ "tags": [
+  "cloth",
+  "sack"
+ ],
+ "notes": "Jute sacking: feed, potatoes, sand bags",
+ "mb": 20.4,
+ "maps": {
+  "json": "burlap/burlap.json",
+  "basecolor": "burlap/burlap_basecolor.jpg",
+  "height": "burlap/burlap_height.png",
+  "normal": "burlap/burlap_normal.jpg",
+  "orm": "burlap/burlap_orm.jpg"
+ }
+}

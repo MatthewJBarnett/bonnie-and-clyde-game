@@ -1,0 +1,38 @@
+{
+ "name": "corrugated_rust",
+ "size_m": [
+  2.432,
+  2.432
+ ],
+ "res": 4096,
+ "height_m": 0.02545,
+ "height_zero": 0.505,
+ "albedo_mean": [
+  0.1304,
+  0.0718,
+  0.0484
+ ],
+ "luminance": 0.085,
+ "roughness_mean": 0.864,
+ "roughness_range": [
+  0.68,
+  0.9
+ ],
+ "metallic_mean": 0.089,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "roof",
+  "wall",
+  "metal",
+  "industrial"
+ ],
+ "notes": "The same sheets rusted right through; ridges run up the picture",
+ "mb": 14.7,
+ "maps": {
+  "basecolor": "corrugated_rust/corrugated_rust_basecolor.jpg",
+  "height": "corrugated_rust/corrugated_rust_height.png",
+  "normal": "corrugated_rust/corrugated_rust_normal.jpg",
+  "orm": "corrugated_rust/corrugated_rust_orm.jpg"
+ }
+}

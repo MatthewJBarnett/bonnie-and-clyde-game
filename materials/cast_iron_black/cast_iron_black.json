@@ -1,0 +1,37 @@
+{
+ "name": "cast_iron_black",
+ "size_m": [
+  1.0,
+  1.0
+ ],
+ "res": 4096,
+ "height_m": 0.00103,
+ "height_zero": 0.492,
+ "albedo_mean": [
+  0.0313,
+  0.0262,
+  0.0239
+ ],
+ "luminance": 0.026,
+ "roughness_mean": 0.591,
+ "roughness_range": [
+  0.499,
+  0.777
+ ],
+ "metallic_mean": 0.2,
+ "phys": "metal",
+ "normal_format": "directx",
+ "tags": [
+  "metal",
+  "stove",
+  "street"
+ ],
+ "notes": "Stove-blacked sand-cast iron",
+ "mb": 11.6,
+ "maps": {
+  "basecolor": "cast_iron_black/cast_iron_black_basecolor.jpg",
+  "height": "cast_iron_black/cast_iron_black_height.png",
+  "normal": "cast_iron_black/cast_iron_black_normal.jpg",
+  "orm": "cast_iron_black/cast_iron_black_orm.jpg"
+ }
+}

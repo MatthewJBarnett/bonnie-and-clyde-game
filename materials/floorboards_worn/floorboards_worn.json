@@ -1,0 +1,37 @@
+{
+ "name": "floorboards_worn",
+ "size_m": [
+  2.4,
+  2.4
+ ],
+ "res": 4096,
+ "height_m": 0.02406,
+ "height_zero": 0.919,
+ "albedo_mean": [
+  0.227,
+  0.12,
+  0.0541
+ ],
+ "luminance": 0.135,
+ "roughness_mean": 0.53,
+ "roughness_range": [
+  0.31,
+  0.726
+ ],
+ "metallic_mean": 0.0,
+ "phys": "wood",
+ "normal_format": "directx",
+ "tags": [
+  "floor",
+  "interior",
+  "wood"
+ ],
+ "notes": "Heart-pine strip floor, 86 mm, varnish walked off, scratched, one old spill",
+ "mb": 11.1,
+ "maps": {
+  "basecolor": "floorboards_worn/floorboards_worn_basecolor.jpg",
+  "height": "floorboards_worn/floorboards_worn_height.png",
+  "normal": "floorboards_worn/floorboards_worn_normal.jpg",
+  "orm": "floorboards_worn/floorboards_worn_orm.jpg"
+ }
+}

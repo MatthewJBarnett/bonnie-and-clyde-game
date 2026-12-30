@@ -1,0 +1,39 @@
+{
+ "name": "grass_thatch",
+ "size_m": [
+  1.6,
+  1.6
+ ],
+ "res": 4096,
+ "height_m": 0.10063,
+ "height_zero": 0.306,
+ "albedo_mean": [
+  0.3564,
+  0.26,
+  0.107
+ ],
+ "luminance": 0.27,
+ "roughness_mean": 0.734,
+ "roughness_range": [
+  0.68,
+  0.841
+ ],
+ "metallic_mean": 0.0,
+ "phys": "grass",
+ "normal_format": "directx",
+ "tags": [
+  "ground",
+  "grass",
+  "straw",
+  "thatch",
+  "barn"
+ ],
+ "notes": "Matted straw",
+ "mb": 17.1,
+ "maps": {
+  "basecolor": "grass_thatch/grass_thatch_basecolor.jpg",
+  "height": "grass_thatch/grass_thatch_height.png",
+  "normal": "grass_thatch/grass_thatch_normal.jpg",
+  "orm": "grass_thatch/grass_thatch_orm.jpg"
+ }
+}

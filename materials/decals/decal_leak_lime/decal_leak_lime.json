@@ -1,0 +1,28 @@
+{
+ "name": "decal_leak_lime",
+ "kind": "decal",
+ "size_m": [
+  0.6,
+  1.4
+ ],
+ "res": [
+  880,
+  2048
+ ],
+ "cover": 0.0781,
+ "phys": "",
+ "tags": [
+  "decal",
+  "leak",
+  "wall",
+  "brick",
+  "concrete"
+ ],
+ "notes": "White lime bleeding from masonry",
+ "mb": 1.1,
+ "maps": {
+  "basecolor": "decals/decal_leak_lime/decal_leak_lime_basecolor.png",
+  "normal": "decals/decal_leak_lime/decal_leak_lime_normal.jpg",
+  "orm": "decals/decal_leak_lime/decal_leak_lime_orm.jpg"
+ }
+}

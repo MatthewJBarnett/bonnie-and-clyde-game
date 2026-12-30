@@ -14,7 +14,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    {music:'town',spawn:[who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'}),ped('laidoff','worker',I('dallas_cafe',-3,3),{name:'Man by the window',behavior:'sit',essential:true}),thing('pot','coffee',I('dallas_cafe',-1,-2),'Coffee pot')],place:[act('bonnie',I('dallas_cafe',0,-1),'marco','talk')]}),
   st('collect',{keys:['pot'],objective:'Fetch the coffee pot from the counter'}),
   use('@laidoff','Pour his coffee','Serve the man at the window',{hold:1.2}),
-  pick('He has been counting the same eleven cents for an hour.',[
+  pick('He has been counting the same seven cents for an hour.',[
    ['pay','Cover his pie yourself','',{st_kind_waitress:true},{money:-0.15,sympathy:2}],
    ['joke','"The refill is free. The company costs extra."','',{},{sympathy:1}],
    ['write','Let him be, and write a line about him on your order pad','',{st_order_pad:true}]]),
@@ -207,8 +207,8 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    raymond: I want it understood that nobody hears about this.`}),
   st('chase',{key:'mule_wagon',distance:70,path:way('grapevine_store','red_river_bridge',[.15,.3,.45]),objective:'Keep up with the mules',spawn:[carOn('mule_wagon','wagon','grapevine_store','red_river_bridge',.08)],onFoot:true,say:`bonnie: Can't it go any faster?
    clyde: It's a MULE, Bonnie!
-   raymond: John Dillinger never rode a mule.
-   bonnie: Who's John Dillinger?`}),
+   raymond: Jesse James never rode a mule.
+   bonnie: Jesse James never lost his shoes.`}),
   cut('',[
    shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They've got lanterns on both sides. I can draw them off to the creek. You lie down in the culvert and you don't breathe till morning.
     bonnie: And then?
@@ -231,7 +231,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
   go('parker_house','June 17. No bill. Walk home',{checkpoint:true,hour:17,music:'sorrow',say:`bonnie: Dear Clyde. I'm through with you. I mean it, and I'm wearing the blue dress.`}),
   cut('',[shot('parker_house',[7,1.7,10],'@clyde',5,`clyde: I came back that night. There was a deputy sitting on every fence post. I lay in a field and counted them till sun-up.
     bonnie: How many?
-    clyde: Eleven.
+    clyde: Fourteen.
     bonnie: ...You'd better come in. Mama's going to hit you with something.`,{fov:36,to:[-2,0,-2]})],{music:'romance',place:[act('clyde',F('parker_house',2,4),'bonnie'),act('bonnie',F('parker_house',0,9),'clyde')]})],
  rewards:{money:2,sympathy:3,fame:4,items:{},unlock:{flags:{st_mules:true}}},medals:[{id:'nobody',text:'Harm nobody',test:'noKills'},{id:'unscathed',text:'Take no damage',test:'noDamage'}],
  news:{headline:'BANDITS FLEE ON MULES',body:'Burglars surprised at a Grapevine store last night made off on two mules, which were found this morning eating a deacon\'s lawn. A young woman is held.'}}),

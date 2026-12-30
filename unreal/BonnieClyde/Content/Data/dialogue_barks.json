@@ -1,0 +1,4995 @@
+[
+ {
+  "role": "clerk",
+  "event": "greet",
+  "lines": [
+   "What'll it be? And is it cash?",
+   "Come in, come in. Shut the door, you're letting the dirt out.",
+   "You can look for nothing. Touching's extra. I'm joking. Don't touch that, though.",
+   "Good day. If it's not on the shelf, then we haven't got it, and if it's on the shelf, you'd better ask."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet_night",
+  "lines": [
+   "We're shut. ...Oh, go on, then. What is it?",
+   "I was only counting up. There's not much to count, so you haven't kept me."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet_warm",
+  "lines": [
+   "Put that away. Your money's no good. It might be somebody else's, too, but that's not what I meant.",
+   "I've put something by for you. It's under the flour. You never bought it here."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet_cold",
+  "lines": [
+   "I'll serve you, because I serve everybody. Then you'll go.",
+   "We've been held up before. I've got nothing left but the bell, and I'm standing next to the bell."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "browse",
+  "lines": [
+   "That's the last one, and it's been the last one for two years.",
+   "It was a dollar. It's been marked down so many times there's more pencil than ticket.",
+   "That's real silk. I just like to have it here."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "sale",
+  "lines": [
+   "There you are, and mind the string. We want the string back.",
+   "Eleven, twelve, and three makes fifteen. Would you look at that? That's a bill with all its corners.",
+   "I've put in an egg. Don't say anything. I'd have to do it for everybody."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "no_money",
+  "lines": [
+   "I'll put it in the book. The book's getting to be a novel.",
+   "You're short a dime. Everybody's short a dime. Go on, before I see you."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "haggle",
+  "lines": [
+   "I could go to nine. I'd have to go and lie down afterward.",
+   "My wife'd kill me. You can have it if you'll come round and tell her yourself."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "closing",
+  "lines": [
+   "I'm turning the sign. I'm turning it slowly, if there's something you were going to say."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "rob_start",
+  "lines": [
+   "Oh. It's one of those. Let me put the cat out.",
+   "There's a customer in the back who's deaf. Please don't shout at him."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "plead",
+  "lines": [
+   "Not the book! Take the till, leave the book, it's all the credit in the county!",
+   "It's eleven dollars. You're welcome to count it. It takes no time at all.",
+   "I'm doing it! It sticks! You've got to hit it! Can I hit it?"
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "robbed",
+  "lines": [
+   "Would you sign for it? ...No. No, I don't suppose so.",
+   "That's the third time since spring. I'm going to put in a turnstile."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "robbed_again",
+  "lines": [
+   "You! I'd only just got the glass back in!",
+   "There's a list of who's robbed us, by the door. You're on it twice."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "alarm",
+  "lines": [
+   "I've done it! I've rung it! You'd better run, I've rung it!"
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "mask",
+  "lines": [
+   "We ask gentlemen to take off their hats, and I'd say that goes for the pillowcase."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "release",
+  "lines": [
+   "You can get up, everybody. Mind the pickles."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "hire_guard",
+  "lines": [
+   "That's Mr. Hobbs. He sits there now. He doesn't buy anything, either."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "stolen_goods",
+  "lines": [
+   "I won't ask. I'll say eight dollars, and I won't ask."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.bank",
+  "base": "greet",
+  "when": {
+   "place_type": "bank"
+  },
+  "lines": [
+   "Good morning. Deposit? ...Really? A deposit?",
+   "The manager will be with you in a moment. He's looking at you through the plant.",
+   "Next window, please. That one's for people with money."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "plead.bank",
+  "base": "plead",
+  "when": {
+   "place_type": "bank"
+  },
+  "lines": [
+   "It's a time lock! It's really a time lock! I didn't believe it, either!",
+   "Please, not the bottom drawer, that's the alarm. Oh. I shouldn't have said that."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.store",
+  "base": "greet",
+  "when": {
+   "place_type": "store"
+  },
+  "lines": [
+   "Beans are fresh. I mean the tins are.",
+   "There's news of you on the counter there, under the cheese."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.cafe",
+  "base": "greet",
+  "when": {
+   "place_type": "cafe"
+  },
+  "lines": [
+   "Sit anywhere. Not there. He's coming back. He's said so since 1929.",
+   "Coffee? It's hot and it's brown, and I'll not hear a word past that.",
+   "Pie's apple. It says peach on the board. It was a hopeful sort of morning."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "sale.cafe",
+  "base": "sale",
+  "when": {
+   "place_type": "cafe"
+  },
+  "lines": [
+   "You've left a dollar, hon. It was forty cents. You've left it? Oh. Oh, well, then."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.hotel",
+  "base": "greet",
+  "when": {
+   "place_type": "hotel"
+  },
+  "lines": [
+   "Name? ...Take your time. Most people are Smith.",
+   "Two dollars with a bath, one-fifty with a view of the bath.",
+   "Will the lady be signing as well? No? Very wise."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.motel",
+  "base": "greet",
+  "when": {
+   "place_type": "motel"
+  },
+  "lines": [
+   "Garage locks from the inside. I only mention it. Some folks like to know that.",
+   "You're paying in dimes again. I don't mind. I just notice it's dimes."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.garage",
+  "base": "greet",
+  "when": {
+   "place_type": "garage"
+  },
+  "lines": [
+   "What've you been doing to her? No, don't tell me. I can see where the hedge was.",
+   "I'll fix the glass and the fender. And I'll not count the holes. Is it woodpeckers?"
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.gunsmith",
+  "base": "greet",
+  "when": {
+   "place_type": "gunsmith"
+  },
+  "lines": [
+   "What's it for? Rabbits? That's a great deal of gun for a rabbit. He must've said something."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.doctor",
+  "base": "greet",
+  "when": {
+   "place_type": "doctor"
+  },
+  "lines": [
+   "You fell on a nail. I see. You fell on it twice.",
+   "Through the curtain. If you faint, faint left, the right's all bottles."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.clothing",
+  "base": "greet",
+  "when": {
+   "place_type": "clothing"
+  },
+  "lines": [
+   "We can let it out, take it in, or make it so nobody'd know it was you.",
+   "Is there a reason the gentleman wants such deep pockets?"
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.fence",
+  "base": "greet",
+  "when": {
+   "place_type": "fence"
+  },
+  "lines": [
+   "Shut the door. Now show me. Now shut the door again.",
+   "It's a lovely watch. \"To Albert, from his Rose.\" You're not an Albert."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.speakeasy",
+  "base": "greet",
+  "when": {
+   "place_type": "speakeasy"
+  },
+  "lines": [
+   "Tea? We've two sorts of tea. One of them'll take the varnish off."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.theatre",
+  "base": "greet",
+  "when": {
+   "place_type": "theatre"
+  },
+  "lines": [
+   "One? It's a sad one. You get more for your dime.",
+   "There's a bit in the newsreel you might want to go and buy popcorn during."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.train_station",
+  "base": "greet",
+  "when": {
+   "place_type": "train_station"
+  },
+  "lines": [
+   "Ticket to where? \"Away\" isn't on my list, but I sell a lot of it."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "sale.clothing",
+  "base": "sale",
+  "when": {
+   "place_type": "clothing"
+  },
+  "lines": [
+   "Hold still. You've something heavy on that side. I'll cut it so it hangs right. I don't need to know."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.boise_city",
+  "base": "greet",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "Come in before you fill up. Here's a brush, do your shoulders."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.gibsland",
+  "base": "greet",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Now, you're not kin to anybody. I'd know. Sit down and tell me who you're not kin to."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.joplin",
+  "base": "greet",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Company scrip or money? Money? Let me wash my hands."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "dust",
+  "lines": [
+   "Lids on! Lids on everything! Get that side of bacon in the drawer!",
+   "Buy anything you like, but don't open the door to go home with it."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "rain",
+  "lines": [
+   "You've brought it in with you. Stand there and drip, I'll fetch a sack."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "heat",
+  "lines": [
+   "There's one Coca-Cola left in the ice, and I've been looking at it since noon."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "cold",
+  "lines": [
+   "Stand by the stove. Everybody else is. I'm thinking of charging the stove rent."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "gossip",
+  "lines": [
+   "Paper says you were in Kansas. I said, they don't look like Kansas people.",
+   "The bank's called in my note, so I'm calling in everybody's, and nobody's in.",
+   "Fellow asked after a couple with a grey car. He bought gum. He didn't chew it."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "bye",
+  "lines": [
+   "Come back. I say it to everybody, but I'd like it if somebody did."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "idle",
+  "lines": [
+   "I'll take the window. You take the coffee.",
+   "We been parked here long enough to get mail.",
+   "I don't mind a wait. I mind a wait with a dog looking at us."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "drive",
+  "lines": [
+   "Mirror's clear. Mirror was clear last time, too."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "spotted",
+  "lines": [
+   "Tin stars! Both ends of the street!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "robbery",
+  "lines": [
+   "Easy, folks. We're leaving faster than we came.",
+   "Eyes on the floor. It's a nice floor."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "paid",
+  "lines": [
+   "That's rent till Christmas, if I paid rent."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "civkilled",
+  "lines": [
+   "That fella never had a gun. Did you see one? I never saw one."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "escaped",
+  "lines": [
+   "I think I left my stomach back at that crossing."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "night",
+  "lines": [
+   "Two hours on, two off. Wake me with your foot, not your voice."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "rain",
+  "lines": [
+   "Powder's dry. That's all that is."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "dust",
+  "lines": [
+   "Hold on to my belt and don't be proud about it."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "cold",
+  "lines": [
+   "Let's rob a coal yard."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "lowloyalty",
+  "lines": [
+   "I been doing sums. They don't come out to much."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "revived",
+  "lines": [
+   "I'll buy you a steak. I'll buy you the cow."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "mandown",
+  "lines": [
+   "They got {victim}! Somebody get his feet!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "hold",
+  "lines": [
+   "Go on. I'll be the lamp post."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "idle",
+  "lines": [
+   "Mr. Clyde, is it true you can take a V-8 through a barn and out the other side?",
+   "I'm seventeen in May. Don't sing or nothing. I'm just saying it's in May.",
+   "Miss Bonnie's teaching me to spell. I got as far as \"accomplice\".",
+   "Is it stealing if it's only plates? They got two.",
+   "My brother and me had one pair of shoes. We took it in turns, going to school."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "drive",
+  "lines": [
+   "I could put a new head on her while you're driving. I'd need a rope."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "spotted",
+  "lines": [
+   "That's a star! That man there, he's got a star on, I saw it shine!"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "attack",
+  "lines": [
+   "I'm coming, Mr. Clyde! I'm coming, wait for me!"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "reload",
+  "lines": [
+   "How many's it hold again? No, I know, I know!"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "hurt",
+  "lines": [
+   "Ma'am? Miss Bonnie? There's a hole in my shirt."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "down",
+  "lines": [
+   "I can't get my legs to mind me!"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "revived",
+  "lines": [
+   "I wasn't scared. I was only calling out so you'd know where I was."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "robbery",
+  "lines": [
+   "Put them up! ...You can put them down a little, if they're tired.",
+   "Sorry, mister. Sorry, lady. Sorry."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "paid",
+  "lines": [
+   "Can I send it to my mama and say I got a job?"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "civkilled",
+  "lines": [
+   "I keep thinking he'll get up. Why don't he get up?"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "escaped",
+  "lines": [
+   "Woo! Did we do it? We did it! Can we stop? I got to go."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "night",
+  "lines": [
+   "You awake? Me neither."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "That's our old tent place. There's another family's got it now. They got it nice."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "rain",
+  "lines": [
+   "I had a job once holding a horse in the rain. Horse got paid better."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "lowloyalty",
+  "lines": [
+   "I'd like to go home one time. I'd come back. I think I'd come back."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "hold",
+  "lines": [
+   "I'll stay right here. I won't move. What if somebody asks me to move?"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "idle",
+  "lines": [
+   "Do these shoes say \"bank robber\" or do they say \"man of leisure\"? Be honest. Don't be too honest.",
+   "I'd have been in pictures. I've got the profile. Look. No, the other side.",
+   "They wrote \"accomplice\" again. I counted the letters. They could've fit \"Hamilton\".",
+   "Mary says I'm sensitive. I nearly hit her brother for laughing."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "drive",
+  "lines": [
+   "You're driving a stolen Ford in that hat? We've got standards."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "spotted",
+  "lines": [
+   "Ladies and gentlemen, the audience has arrived!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "attack",
+  "lines": [
+   "Stand back and take notes!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "reload",
+  "lines": [
+   "Nobody move, I'm changing the subject!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "hurt",
+  "lines": [
+   "Right through the lapel!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "down",
+  "lines": [
+   "Somebody with some class pick me up!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "revived",
+  "lines": [
+   "We'll say I tripped."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "robbery",
+  "lines": [
+   "You're being robbed by Raymond Hamilton. H, A, M, I, L. I'll wait.",
+   "Smile, you'll be in the paper! Page one, if I've any say!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "paid",
+  "lines": [
+   "And Mary's share. What do you mean, what did Mary do? She came!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "civkilled",
+  "lines": [
+   "Don't look at me. I was looking the other way. I was, though."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "escaped",
+  "lines": [
+   "I'd like the record to show I wasn't worried."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "night",
+  "lines": [
+   "You know what's wrong with the country? It's got no lobby."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "rain",
+  "lines": [
+   "These are suede. THESE ARE SUEDE."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Finally. Pavement."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "lowloyalty",
+  "lines": [
+   "I had an offer. I'm only mentioning that I had an offer."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "hold",
+  "lines": [
+   "Stand here? In this light? Fine."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "idle",
+  "lines": [
+   "Yes, sir. No, sir. I was only looking at the road.",
+   "Mama puts up figs this time of year. It don't mean nothing. I just thought of it.",
+   "You asked me something. I heard you. I was thinking how to say it.",
+   "Ten years I had to do. I did three. I still wake up at the bell."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "drive",
+  "lines": [
+   "Bridge is out down there. I know another."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "spotted",
+  "lines": [
+   "Men in them trees. Five, six."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "attack",
+  "lines": [
+   "I'll do it. Don't watch me."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "reload",
+  "lines": [
+   "Shells."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "hurt",
+  "lines": [
+   "I'm cut. It's all right."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "down",
+  "lines": [
+   "Don't let them take me back there. Do what you got to, but don't let them."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "revived",
+  "lines": [
+   "You didn't have to do that, sir. I kind of wish you hadn't done that."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "robbery",
+  "lines": [
+   "Do like they say, please."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "paid",
+  "lines": [
+   "I'll send some to Daddy. He'll ask how much there is."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "civkilled",
+  "lines": [
+   "I thought you said to. Didn't you say to?"
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "escaped",
+  "lines": [
+   "Woods is good here. Nobody'd find us, lest they was told."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "night",
+  "lines": [
+   "I heard you talking in your sleep, Clyde. You said \"drive\"."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "That's our church. I better pull my hat down. They all know my ears."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "rain",
+  "lines": [
+   "Creek'll be up. Can't nobody get down to the house, then. That's good."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "lowloyalty",
+  "lines": [
+   "If there was a paper, sir, that let a man off everything. What would you say it cost?"
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "hold",
+  "lines": [
+   "I'll wait at the cafe. If I ain't here, I went home. If I ain't there, don't come."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "greet",
+  "lines": [
+   "Morning. Is that your car? I like that car. What is it, about a year old?",
+   "Keep it slow through town. There's a school, and there's my supper.",
+   "You folks just passing? That's what I like to hear."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "challenge",
+  "lines": [
+   "Hold on a minute there. Take your hand out of your coat. Slow, like it's asleep.",
+   "Engine off, please. ...I did say please.",
+   "You match a card I've got. Let's just both stand still while I find the card."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "spotted",
+  "lines": [
+   "It's them! It's the Ford! Oh, Lord, it's really them!",
+   "{o}! You're under arrest! Please be under arrest!",
+   "That's {o}! Get on the wire, get everybody!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "lost",
+  "lines": [
+   "They were right here. There's the dust still up.",
+   "Which way? Did anybody see which way? Did ANYBODY look?",
+   "He drives like the road owes him money. They're gone, Sarge."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "search",
+  "lines": [
+   "Look in the loft. I'll hold the ladder. No, you look in the loft.",
+   "The stove's warm. Somebody's left half a sandwich. That's them, they always leave half.",
+   "Nice and easy. Anybody in there has got more bullets than we have sense."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "reload",
+  "lines": [
+   "Hold on! They only gave me the six!",
+   "Loading! My hands are wet!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "flank",
+  "lines": [
+   "Go round by the wash house! And keep off her clean sheets!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "cover",
+  "lines": [
+   "Down! Down! This door's only tin!",
+   "Behind the trough! Move your feet, Eddie!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "suppress",
+  "lines": [
+   "Keep it up! Keep it on the window! Not the lady's window!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "hurt",
+  "lines": [
+   "It's my hand! I can't feel my hand!",
+   "Oh, that's me. That's my blood. Tell Ruth."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "mandown",
+  "lines": [
+   "{victim}! {victim}, look at me! Get a car over here!",
+   "He's got babies! He's got three babies!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "retreat",
+  "lines": [
+   "Get back! I'm not burying anybody else for ninety dollars a month!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "surrender",
+  "lines": [
+   "I'm putting it down. See? I've a dog at home. I'm putting it down."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "hostage",
+  "lines": [
+   "Everybody stop! He's got a girl in front of him! STOP!",
+   "All right. All right, you've got a way out. Just leave her on the road, son."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "down",
+  "lines": [
+   "They're down. Don't go near. Don't anybody go near yet."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "kill",
+  "lines": [
+   "I never... that's the first time I ever fired it."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "plead",
+  "lines": [
+   "I pay for my own bullets, mister. I don't want to use one, either."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "robbed",
+  "lines": [
+   "That's a city pistol. They'll take it out of my pay."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "gawk",
+  "lines": [
+   "That came from the bank. Tell me that didn't come from the bank."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "bribe",
+  "lines": [
+   "You dropped this, did you? It's funny. People are always dropping them.",
+   "Put that back in your pocket, and I'll pretend it was a handkerchief."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "roadblock",
+  "lines": [
+   "Turn your lamps off and step down, everybody. We're only counting faces.",
+   "Go on through. Keep your windows up. If you see a tan Ford, you didn't, and you call me."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "chase",
+  "lines": [
+   "Can't you go faster? That's a lady passing us!",
+   "She's boiling! We'll have to stop! I SAID she'd boil!"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "state_line",
+  "lines": [
+   "That's the line. That's as far as I'm paid to be angry."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "escaped",
+  "lines": [
+   "I hit him. I'm sure that I hit something. I may have hit the sign."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle",
+  "lines": [
+   "Eleven hours on this corner. I've been asked the time forty times, and nobody's told me it.",
+   "He was a good officer. Everybody's a good officer, after.",
+   "They get two V-8s and a machine gun. We've got a bicycle, and Walter has the bicycle.",
+   "My girl plays Bonnie and Clyde in the yard. I'm the one that gets shot. I let her."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.dallas",
+  "base": "idle",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Captain's new boots cost what I make in a month. I polish mine myself."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.joplin",
+  "base": "idle",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Nobody parks in front of that garage now. Nobody says why. It's just always empty."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.gibsland",
+  "base": "idle",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Sheriff says to sit here and watch the road. I said, what for? He said, \"It's pretty.\""
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.boise_city",
+  "base": "idle",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "I served papers on the Harkers today. She gave me coffee. I'd sooner she had thrown it."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.west_dallas",
+  "base": "idle",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "There's not one soul over here'll give me the time of day, and there's a clock right there."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.1934-02",
+  "base": "idle",
+  "when": {
+   "from": "1934-02"
+  },
+  "lines": [
+   "That Hamer slept in his car outside. I took him coffee. He asked me what size tyres they run."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "rain",
+  "lines": [
+   "Water's in my badge."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "dust",
+  "lines": [
+   "Can't see my own horn button. If they come by now, they can have the town."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "cold",
+  "lines": [
+   "Get them walking about in this, and I'd arrest them just for the exercise."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "night",
+  "lines": [
+   "Who's there? If you're a cow, say so.",
+   "All's well. I mean, nothing's on fire."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "fog",
+  "lines": [
+   "I can hear a motor. It's ahead. No, behind. Now it's ahead."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "recognise",
+  "lines": [
+   "Don't look up. Finish your eggs. That's {o} at the counter."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "greet",
+  "lines": [
+   "You can look at the vault. Everybody looks at the vault. It's a vault.",
+   "Mind the floor, it's been waxed. We have got money for wax."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "challenge",
+  "lines": [
+   "That's far enough. There's a line on the ground. I painted it.",
+   "Hands where I can see them. I've had a very long night, and nothing's happened, and I'd like to keep it."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "spotted",
+  "lines": [
+   "You there! In the... Oh, no. Oh, no, that's a machine gun."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "gawk",
+  "lines": [
+   "That'll be the cat. Please be the cat.",
+   "Hello? I'm coming down there. I'm telling you I'm coming down there, so you've got time."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "idle",
+  "lines": [
+   "Forty years a farmer, and now I guard the fellow that took it.",
+   "They pay me eighteen a week, and there's ninety thousand behind that door. I try not to do that sum.",
+   "I've read the fire notice four hundred times. It's got a mistake in it."
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "surrender",
+  "lines": [
+   "It's not my money! I'll hold the door for you!"
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "plead",
+  "lines": [
+   "I've only got a whistle! The gun's for show, there's a cork in it!"
+  ]
+ },
+ {
+  "role": "guard",
+  "event": "night",
+  "lines": [
+   "Every pipe in this building's got something to say after two o'clock."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle",
+  "lines": [
+   "That tappet's ticking. You hear it? I can hear it from here.",
+   "I like a town with two roads out. This one's got one and a half.",
+   "Mama says I was a quiet baby. I was listening for cars.",
+   "I wrote Mr. Ford about the V-8. Meant it, too.",
+   "Don't sit with your back to the window. ...Don't sit there, either.",
+   "I could've been a horn player. I had the horn."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "Same grey Plymouth. Twice now. Get your things.",
+   "Nobody's called this town friendly but us. Let's go before they catch it."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle.broke",
+  "base": "idle",
+  "when": {
+   "mood": "broke"
+  },
+  "lines": [
+   "We got four dollars and a full tank. I've been poorer than that and I've been slower."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "drive_idle",
+  "lines": [
+   "Second's a little stiff. I'd be too, way I've used her.",
+   "Eighty's only noise. It's the corners that tell you who you are.",
+   "I don't sleep till I've crossed a state line. Then I still don't.",
+   "Read me the signs. My eyes are on the ditches."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "switch",
+  "lines": [
+   "Slide over.",
+   "I'll take it from here. Watch the left side."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "follow",
+  "lines": [
+   "Go on. I'm counting doors."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "hold",
+  "lines": [
+   "I'll leave her in gear.",
+   "Two minutes. Then I come in after you."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "drive",
+  "lines": [
+   "Mind the glass on the seat. It's new.",
+   "Get in, and hang on to something that's bolted down."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "cover",
+  "lines": [
+   "Get behind the engine. The rest of a car's just tin."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "combat",
+  "lines": [
+   "I didn't want this. Get your heads down!",
+   "They brought rifles. Somebody's told them who we are!",
+   "Hit the radiator, not the man! He can walk home!",
+   "Car! Everybody to the car! We don't win these by staying!"
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "reload",
+  "lines": [
+   "Dry! Ten seconds!",
+   "Talk to them for me, I'm empty!"
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "hurt",
+  "lines": [
+   "I'm all right! It's only the arm I don't steer with!"
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "down",
+  "lines": [
+   "Take the keys! Take the keys and go!"
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "revive",
+  "lines": [
+   "You're not staying here. I don't leave folks. Get your arm round me.",
+   "Up. Come on. You can bleed in the car."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "revived",
+  "lines": [
+   "I heard you coming. I'd know that step."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "robbery",
+  "lines": [
+   "Afternoon. It's the bank's. Don't get shot for the bank's.",
+   "Hands on the counter, and we'll be gone before you've thought of my name."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "paid",
+  "lines": [
+   "That's tyres, gas, and something for Mama. In that order. No. Mama, then tyres."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "escaped",
+  "lines": [
+   "They quit at the bridge. They always slow down for the bridge.",
+   "Listen. ...That's just crickets. That's the best sound there is."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "civkilled",
+  "lines": [
+   "What'd he run for? What did he have to run for?",
+   "Don't say anything to me for a while."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "night",
+  "lines": [
+   "I'll drive nights and you can look at the stars and tell me about them.",
+   "Every lamp out there is a kitchen. I used to count them from the back of the prison truck."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Slow through here. That third porch, that's where I learned to run."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Every cop in this town's hit me at least once. Take Elm. No. Take the alley."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "I don't look at that garage. You look at it for me."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Quiet place. A man could hear a car a mile off. So could everybody else."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "rain",
+  "lines": [
+   "Good. Rain fills up tracks."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "dust",
+  "lines": [
+   "Can't see the hood. Doesn't matter. I looked at this road before it went."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "special",
+  "lines": [
+   "Hold your hat. All of it, now!"
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "recognised",
+  "lines": [
+   "They know us. Smile at that lady, and walk."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle",
+  "lines": [
+   "\"The road ran out and so did we.\" No. \"The road ran on\"? Somebody give me a rhyme for Oklahoma.",
+   "Do I look like the picture? Don't answer quickly.",
+   "I was going to be on the stage. I expect this is what they call a touring company.",
+   "I'd give forty dollars for a bath with a door on it.",
+   "Mama will ask if I'm eating. Somebody remind me to eat, so it isn't a lie.",
+   "Everybody in there looked at my hat. That's what it's for, honey. Nobody saw your face."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "I've got that feeling in my teeth again. Pay the man, and let's not run till the corner."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.hurt",
+  "base": "idle",
+  "when": {
+   "mood": "hurt"
+  },
+  "lines": [
+   "I'm not limping, I'm making an entrance."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.flush",
+  "base": "idle",
+  "when": {
+   "mood": "flush"
+  },
+  "lines": [
+   "Let's buy something perfectly useless. I'll carry it."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "drive_idle",
+  "lines": [
+   "There's a woman hanging out washing. She waved. I'll be thinking about her until Tuesday.",
+   "If I say \"church\", it rhymes with \"lurch\", and that's you on every corner.",
+   "Read me that sign again. \"Prepare To Meet Thy God\". Well! Not on this tyre."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "switch",
+  "lines": [
+   "Watch my hands, folks. Everybody always does.",
+   "My turn. I've better shoes for it."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "follow",
+  "lines": [
+   "Lead on. I'll be the one looking innocent."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "hold",
+  "lines": [
+   "I'll stand here and be admired.",
+   "I'll whistle if there's trouble. I can't whistle. I'll sing."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "drive",
+  "lines": [
+   "I've got it, I've got it, which one's the brake? I'm teasing. Mostly."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "cover",
+  "lines": [
+   "Behind here! And mind the pie!"
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "combat",
+  "lines": [
+   "Well, this is not how I pictured the afternoon!",
+   "Four on the left, and one of them's lost his hat! Aim for the hat!",
+   "Somebody's shooting at my good coat!",
+   "I'm not crying, it's the smoke! Keep going!"
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "reload",
+  "lines": [
+   "Hold on! My hands are being stupid!"
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "hurt",
+  "lines": [
+   "Oh! Oh, that's... don't look at it. Tell me something funny."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "down",
+  "lines": [
+   "Don't you dare write me a sad one!",
+   "I can hear Mama. Is that Mama? No. Come here, quick."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "revive",
+  "lines": [
+   "Honey, look at me. Look at my face. It's a very well-known face. Up you come.",
+   "You're not finished. I haven't got to your verse."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "revived",
+  "lines": [
+   "I saw a light. It was a police lamp. Thank you."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "robbery",
+  "lines": [
+   "Good afternoon! Nobody's going to be hurt, and everybody's going to be interesting at supper.",
+   "You've lovely handwriting. Is that the combination?",
+   "Sit down, ma'am, you've gone white. Somebody get her a chair. Somebody we're robbing."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "paid",
+  "lines": [
+   "Count mine twice, slowly. I like the sound."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "escaped",
+  "lines": [
+   "We did it! We did it, and my stockings are ruined, and I don't care!",
+   "I laughed the whole way. I wasn't happy. It just wouldn't stop."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "civkilled",
+  "lines": [
+   "He had a newspaper under his arm. He'd have read about it tomorrow. Oh, God.",
+   "I won't put that in a poem. I want you to know that I won't."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "night",
+  "lines": [
+   "Say goodnight to me like we've a house.",
+   "There's the Dipper. It's the only thing up there that's never moved on account of us."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Marco's is just round there. I carried four plates on this arm. You couldn't rob me of that."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Slow, slow. That's Mama's lamp. Don't stop. Just go slow."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "It's like somebody forgot to finish drawing it."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Porches! Every one with a swing. I'd have the blue one. Don't say anything, I know. I'd have the blue one."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "rain",
+  "lines": [
+   "Rain on a car roof. That's the nearest I've got to a parlor."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "dust",
+  "lines": [
+   "Kiss me now, while you can still find me."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "special",
+  "lines": [
+   "Excuse me! Gentlemen! Has anybody seen a little white dog?"
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "recognised",
+  "lines": [
+   "It's not a cigar. It was a joke. Tell your friends that it was a joke."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle",
+  "lines": [
+   "I tell you about the time I stole a turkey for Thanksgiving? Got caught. We'd have been fine if I'd killed it first.",
+   "Blanche irons my shirts. We're hid out in a chicken house, and she's ironed my shirt.",
+   "Clyde was a good little kid. Bit a policeman once. But a good little kid.",
+   "I got a pardon, signed. It's in my hat. I like to know it's up there.",
+   "Somebody deal. I can't sit in a room and just be quiet. I've done that.",
+   "You ever notice it's always me that carries the heavy one?"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle.hungry",
+  "base": "idle",
+  "when": {
+   "mood": "hungry"
+  },
+  "lines": [
+   "I'd rob a bank for a ham sandwich. I'd rob the ham sandwich."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle.tired",
+  "base": "idle",
+  "when": {
+   "mood": "tired"
+  },
+  "lines": [
+   "Wake me if it's supper. Wake me if it's cops. Supper first."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "drive_idle",
+  "lines": [
+   "Pa had a mule could take this corner better than you.",
+   "You all are too quiet. \"Oh, I went down to...\" No? Nobody? Fine.",
+   "See that place? That's about the size I had picked out. Forty acres and a dog."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "switch",
+  "lines": [
+   "Stand back, let the good-looking one through."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "follow",
+  "lines": [
+   "After you. Somebody's got to be big enough to hide behind."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "hold",
+  "lines": [
+   "I'll be here. I'll be sitting, but I'll be here."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "drive",
+  "lines": [
+   "Everybody in! I'm driving, so say something nice to Jesus!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "cover",
+  "lines": [
+   "Get in back of me! There's plenty of me!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "combat",
+  "lines": [
+   "Well, howdy, boys! You're letting the flies in!",
+   "Is that all they sent? I'm a little hurt!",
+   "Go on, go! I'll keep 'em company!",
+   "Blanche! Down! I mean it, honey, DOWN!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "reload",
+  "lines": [
+   "Hold up, fellas, fair's fair, I'm empty!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "hurt",
+  "lines": [
+   "Ow! That was my good side!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "down",
+  "lines": [
+   "Well, look at that. I've sat down. Didn't mean to do that.",
+   "Bud? Get Blanche out. Then we'll talk about me."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "revive",
+  "lines": [
+   "Upsy-daisy. You don't weigh nothing. What've they been feeding you?",
+   "Quit dying, it's bad manners. I got you."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "revived",
+  "lines": [
+   "I was only resting my eyes. And my leg. And my blood."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "robbery",
+  "lines": [
+   "Folks, I'm Buck, this is a robbery, and that's my brother, he's shy!",
+   "Lie down flat, sir. No, flatter. There you go. Cool down there, ain't it?"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "paid",
+  "lines": [
+   "I'm going to put mine in a bank. What? What'd I say?"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "escaped",
+  "lines": [
+   "Ha! Did you see his face? He dropped his whistle!",
+   "Everybody count your fingers. Ten? Ten? Nine and a half? That's old. We're fine."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "civkilled",
+  "lines": [
+   "He wasn't a law. He was just some fella. That's just some fella.",
+   "Don't anybody tell Blanche. She'll know. Don't tell her, though."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "night",
+  "lines": [
+   "Nights, inside, you'd hear two hundred men not sleeping. This here is nice."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Two weeks, I said. Cards and beer. It was going so good, too."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Ma'll have cornbread on. I can smell it. No, that's the cement works. It's the same recipe."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "rain",
+  "lines": [
+   "Baptized again. It never takes."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "dust",
+  "lines": [
+   "Chew before you swallow, everybody!"
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "cold",
+  "lines": [
+   "Everybody pile in. I'm a stove. Ask Blanche."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "special",
+  "lines": [
+   "Go on, hit me. Everybody gets one."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "recognised",
+  "lines": [
+   "Yes, ma'am, it's me. The handsome one. No, I don't sign them."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle",
+  "lines": [
+   "I packed for two weeks. I've been wearing two weeks since April.",
+   "I should like it noted that I said so. I'm not saying it again. I only want it noted.",
+   "I married a farmer. He hadn't started yet, that's all.",
+   "There are eleven stains in this room, and I can account for four.",
+   "I pray for the policemen, too. I don't mention it. It upsets everybody.",
+   "Those boots are wet, and that is a rug. I don't care who is chasing you."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "That man has read the same page for ten minutes. Nobody reads the shipping news twice."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle.tired",
+  "base": "idle",
+  "when": {
+   "mood": "tired"
+  },
+  "lines": [
+   "I'm perfectly all right. I've only put my head down so that I can listen to the table."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "drive_idle",
+  "lines": [
+   "You've passed three churches. I'm not asking you to stop. I'm telling you that I counted.",
+   "That was a stop sign. We've robbed a bank, and we can still stop at a sign.",
+   "If one more person says \"nearly there\", I'll get out and be a Methodist."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "switch",
+  "lines": [
+   "Very well. Somebody sensible ought to."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "follow",
+  "lines": [
+   "I'm coming. I'm not running, I'm walking with purpose."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "hold",
+  "lines": [
+   "I'll keep watch. It's what I do instead of sleeping."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "drive",
+  "lines": [
+   "I can drive. Nobody's ever asked. Nobody has once asked."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "cover",
+  "lines": [
+   "Get down! Not on that, there's glass!"
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "combat",
+  "lines": [
+   "Oh, dear Lord, not again, not in this blouse!",
+   "There's a man on the roof! Did none of you think to look at the ROOF?",
+   "Stop it! All of you! There are people living here!",
+   "I'm not shooting anybody! I'll throw something!"
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "reload",
+  "lines": [
+   "It won't go in! It's going in the wrong way round!"
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "hurt",
+  "lines": [
+   "Ah! No. No, that's quite bad, actually."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "down",
+  "lines": [
+   "I can't see. Is it dark? Somebody tell me that it's dark.",
+   "Buck, I want my mother. Don't tell her where I am."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "revive",
+  "lines": [
+   "Hold still. I've done this on a horse. You're no worse than a horse.",
+   "Press here. Harder. It's supposed to hurt, that's how you know it's you.",
+   "There. It isn't pretty, but it's a hem. It'll hold."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "revived",
+  "lines": [
+   "Thank you. Now you've got it all over your cuffs."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "robbery",
+  "lines": [
+   "Please do as they say. They're not very good at waiting.",
+   "I'm so sorry. Is that your lunch? Do you want to finish it?"
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "paid",
+  "lines": [
+   "I'll take it. I'll put it in the Bible, between Exodus and \"thou shalt not\"."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "escaped",
+  "lines": [
+   "Is everybody here? Say your names. No, say them. I don't want nodding."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "civkilled",
+  "lines": [
+   "Somebody has gone out for bread and won't come back. That's what that is.",
+   "What was his name? Nobody asked? Then I'll ask."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "night",
+  "lines": [
+   "I say all their names at night. Ours, and the others. It's got to be a long prayer."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "That was my kitchen window. I'd just hung the curtain."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "There's a church, and a store, and nobody shooting. I don't trust it, but I do like it."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "rain",
+  "lines": [
+   "I had washing out. In another state. I still think about it."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "dust",
+  "lines": [
+   "Scarf. Over your mouth. Don't argue with me, I'll tie it myself."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "cold",
+  "lines": [
+   "Three pairs of stockings and I still can't feel the Lord's mercy in my feet."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "special",
+  "lines": [
+   "Police! Two on the corner, one in the barber's, and that nun has got a mustache!"
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "recognised",
+  "lines": [
+   "You're mistaken. I'm a Sunday school teacher. ...I was. I was a good one."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle",
+  "lines": [
+   "I played second base in Martinsville. Same job. Watch the runner, watch the bag.",
+   "Nine years they gave me, for a grocer and fifty dollars. I thought I'd better learn a trade while I was in.",
+   "Always be nice to a teller. She's having the worst day of the three of you.",
+   "I like a straw hat. Nobody remembers your face, they remember some fellow in a hat.",
+   "That counter's forty-four inches. I'm only saying.",
+   "My old man still says grace for me. He says it with his eyes open."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle.flush",
+  "base": "idle",
+  "when": {
+   "mood": "flush"
+  },
+  "lines": [
+   "Steaks. And a show. And let's tip like we'll never be back, because we won't."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "Fellow by the cigar stand's wearing police shoes. They never change the shoes."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "drive_idle",
+  "lines": [
+   "Indiana's flat, too, but it's a friendlier flat.",
+   "Gravel, right-hand bend, then a barn. I had it paced on Tuesday.",
+   "You drive, I'll wave. People don't report a car that waves."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "switch",
+  "lines": [
+   "Step aside, sport. I want a look at that counter."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "follow",
+  "lines": [
+   "Right behind you, partner. Don't stop short."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "hold",
+  "lines": [
+   "Sure. I'll read the paper. Let's see how I'm doing."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "drive",
+  "lines": [
+   "Everybody aboard. No pushing, there's a running board for the shy ones."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "cover",
+  "lines": [
+   "Heads down! Let them pay for the window!"
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "combat",
+  "lines": [
+   "Easy, fellows! It's not your money, either!",
+   "Two behind the Hudson! Keep moving, a moving man's just a rumor!",
+   "Now they're sore! Out the side, out the side!"
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "reload",
+  "lines": [
+   "Time out! I'm a gentleman, I'm asking!"
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "hurt",
+  "lines": [
+   "Clipped me! That was a forty-dollar suit!"
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "down",
+  "lines": [
+   "Well, that's strike two.",
+   "Don't stand there looking sorry, sport. Pull."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "revive",
+  "lines": [
+   "On your feet, slugger. Nobody leaves in the seventh.",
+   "Lean on me and look drunk. It's got me out of three hotels."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "revived",
+  "lines": [
+   "Remind me to stand on the other side of you."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "robbery",
+  "lines": [
+   "Good morning! This is a stickup, so let's all stay friends. How's your mother, miss?",
+   "Don't touch that button, chum. I saw your knee. It's a good knee. Leave it there.",
+   "Nobody loses a dime but the insurance company, and they've lost so many they've got a man for it."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "vault",
+  "lines": [
+   "There's the old girl. Eleven inches of door and a two-dollar hinge."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "paid",
+  "lines": [
+   "That's the easy part. Now try spending it with your collar up."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "escaped",
+  "lines": [
+   "A hundred and fifty seconds. I gave us a hundred and sixty. You were loafing.",
+   "They're chasing the wrong Ford. I hope he's got an alibi. He looked like a dentist."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "civkilled",
+  "lines": [
+   "No. No, that isn't how it's done. That was somebody's dad with a bank book."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "night",
+  "lines": [
+   "In the pen I used to walk it in my head. Home plate, first, second. I never got past third."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "So that's Dallas. Which one's the bank? The one that looks like a church. It always is."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "You could jump every counter in this town and not make cab fare."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "rain",
+  "lines": [
+   "Rain's good. Cops hate a wet collar."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "dust",
+  "lines": [
+   "I had a job in a brickyard once that was cleaner than this air."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "special",
+  "lines": [
+   "Coming over! Mind the inkwell!"
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "recognised",
+  "lines": [
+   "That's me, folks. The nose is worse in person."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle",
+  "lines": [
+   "Name's Charley. The other thing, some girl said it once, and I've been hearing it ever since.",
+   "You know what I miss? Mornings. I mean ones you'd planned on.",
+   "Mother could make an apple pie out of two apples and a story.",
+   "I went into a bank asking for a loan once. Took my hat off and everything.",
+   "Folks left a gate open for me last night. Not a word. Just the gate.",
+   "Cotton pays by the hundredweight, and your back don't get weighed."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle.hungry",
+  "base": "idle",
+  "when": {
+   "mood": "hungry"
+  },
+  "lines": [
+   "There'll be a farmhouse with a lamp. We'll ask nice, and we'll leave a twenty under the plate."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle.tired",
+  "base": "idle",
+  "when": {
+   "mood": "tired"
+  },
+  "lines": [
+   "I've slept in a corn crib with rats, and they were better company than the Kansas City fellas."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "drive_idle",
+  "lines": [
+   "That's good bottom land. Was. Look, somebody's still plowing it.",
+   "Slow by that house, there's hens in the road. Those hens are all they got.",
+   "In the Cookson Hills you can drive all day and nobody saw you. It's a kindness, and it's a habit."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "switch",
+  "lines": [
+   "Let me go talk to them. I speak farmer."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "follow",
+  "lines": [
+   "Go ahead on. I'll shut the gate behind us."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "hold",
+  "lines": [
+   "I'll set here on the step a spell."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "drive",
+  "lines": [
+   "Get in, folks. She ain't pretty, but she'll go home."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "cover",
+  "lines": [
+   "Get down behind the trough! Leave the mule out of it!"
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "combat",
+  "lines": [
+   "I'd as soon not, boys! You go home, I'll go home!",
+   "They won't quit! Get to the trees, I'll hold here!",
+   "Mind that house! There's folks in that house!"
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "reload",
+  "lines": [
+   "Wait on me! I'm loading!"
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "hurt",
+  "lines": [
+   "Got me in the ankle! It's always the ankle!"
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "down",
+  "lines": [
+   "I'm on the ground. Smells like home, anyhow.",
+   "You go on. I know folks round here. I'll crawl to somebody."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "revive",
+  "lines": [
+   "I've pulled a calf out of worse than this. Easy, now. Easy.",
+   "Come on, neighbor. There's a barn, there's straw, and I know the dog."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "revived",
+  "lines": [
+   "I was seeing my boy. Well. Thank you for bringing me back, I guess."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "robbery",
+  "lines": [
+   "Morning. Sorry about this. It's between me and the bank. You all just happen to be standing in it.",
+   "Mister, would you open that drawer there marked \"Mortgages\"? No, I got my own match.",
+   "You keep your wages, ma'am. I didn't come for wages."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "vault",
+  "lines": [
+   "There's a lot of farms in that box."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "paid",
+  "lines": [
+   "Half of this ain't mine. I just haven't found out yet whose it is."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "escaped",
+  "lines": [
+   "That old fella told them we went east! He pointed and everything! God love him.",
+   "We're clear. Let the car cool, there's a spring back of here."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "civkilled",
+  "lines": [
+   "I knew him. Not him. I mean I know him. I grew up with forty of him."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "night",
+  "lines": [
+   "Whippoorwill. Mother said that's somebody asking after you."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "Look at that. They used to grow wheat to your chin here."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Too many windows. A man can't tell who's looking."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "rain",
+  "lines": [
+   "Listen at that. Somewhere, there's a fella standing out in it with his hat off."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "dust",
+  "lines": [
+   "That's Oklahoma going by. That was somebody's field, that you're coughing."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "cold",
+  "lines": [
+   "Hill cold gets in your teeth. Put some newspaper in your shirt, it's what it's for."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "special",
+  "lines": [
+   "Evening, neighbors. We'd be obliged if you hadn't seen us."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "recognised",
+  "lines": [
+   "Yes, sir, I'm him. How'd your corn do?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle",
+  "lines": [
+   "What are you looking at? Look at the door. The door's what you look at.",
+   "I could take that car in nine seconds. That one, six. That one's junk, I'd leave a note.",
+   "Somebody in there said \"kid\". Who was it? Was it the one with the tie?",
+   "I'm five foot five. In these shoes. You want to make something of it?",
+   "Helen says I should count to ten. I get to four. Four's my record.",
+   "Everybody talks too much. It's a car, a gun, and a map. What's to talk about?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "He looked twice. Nobody looks twice for nothing. I'll go ask him."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle.broke",
+  "base": "idle",
+  "when": {
+   "mood": "broke"
+  },
+  "lines": [
+   "I was making more than this when I was twelve."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "drive_idle",
+  "lines": [
+   "You're lugging it. Drop a gear. DROP a gear. Thank you.",
+   "Tyres, I did tyres first. Whole neighborhood sat on bricks. Beautiful.",
+   "You know why I like a Hudson? It's as sore as I am."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "switch",
+  "lines": [
+   "Move. I'll do it. I should've done it first."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "follow",
+  "lines": [
+   "Yeah, yeah. Walk faster."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "hold",
+  "lines": [
+   "Wait? What am I, a coat?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "drive",
+  "lines": [
+   "In! In, in, in! The door shuts itself when I turn!"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "cover",
+  "lines": [
+   "Get down, you want to wear it?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "combat",
+  "lines": [
+   "Come on! Come on! I got all day, you got about a minute!",
+   "Who shot my car? WHO SHOT MY CAR?",
+   "He's running! Look at him run! Yeah, that's right!",
+   "Six of them? That's all? I'm insulted!"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "reload",
+  "lines": [
+   "Hang on, I'm not done with you!"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "hurt",
+  "lines": [
+   "You're dead! You hear me? You bent the sight and you're DEAD!"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "down",
+  "lines": [
+   "Nobody touch me! ...Somebody help me up.",
+   "Tell Helen I got to five."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "revive",
+  "lines": [
+   "Get up. I'm not carrying you, I'm short. Yeah, I said it. Get up.",
+   "Stop bleeding on the seat. I just stole that seat."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "revived",
+  "lines": [
+   "Okay. Okay. You didn't see that."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "robbery",
+  "lines": [
+   "DOWN! All of you! I count to three and I don't like counting!",
+   "You! You smiled! Something funny? Get on the floor and be sad!",
+   "Don't look at my face! What do you mean, \"what a young man\"?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "vault",
+  "lines": [
+   "It's a tin can. Get me a drill, or get me the guy who bought it."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "paid",
+  "lines": [
+   "Count it again. I'm not saying anything. I'm saying count it again."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "escaped",
+  "lines": [
+   "They drive like my aunt. I got an aunt drives better than that.",
+   "Hold on. That knock's a push rod. Pull over and I'll fix it. I don't care who's behind us."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "civkilled",
+  "lines": [
+   "He moved. ...He did, he moved. Did you see him move? Somebody say he moved."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "night",
+  "lines": [
+   "Helen's got the kids at my mother's. They think I sell oil."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Look at all those cars. It's like a candy store with the lid off."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "What do they do here? No, I'm asking. What do they DO?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "rain",
+  "lines": [
+   "Watch the paint. Watch the crown of the road. Watch everything."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "dust",
+  "lines": [
+   "Sand in the carburetor. Sand! Who'd live here? Sand people?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "cold",
+  "lines": [
+   "Chicago's cold. This is just weather."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "special",
+  "lines": [
+   "You want it? You want it? HERE!"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "recognised",
+  "lines": [
+   "It's George Nelson. Not \"Baby\" anything. Write it down. I'll wait."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle",
+  "lines": [
+   "Did you see what they wrote? \"The most dangerous man in America.\" That's syndicated.",
+   "My wife gave me the machine gun. Other fellows get a tie.",
+   "I had a year of college. Agriculture. I could've been a very dangerous agronomist.",
+   "I can write my name on a barn wall with this. It takes a big barn, and I leave off the \"Kelly\".",
+   "Kathryn hands out my empty shells. Like calling cards. She's a whiz, that woman.",
+   "Keep the engine running? I always keep the engine running. That's not nerves, that's technique."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "Was that a car? That was a car. No? I knew that. I was testing you."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle.flush",
+  "base": "idle",
+  "when": {
+   "mood": "flush"
+  },
+  "lines": [
+   "Drinks for everyone! Kelly's buying! Tell them who's buying!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "drive_idle",
+  "lines": [
+   "This is how I got started. One truck, forty cases, and Memphis behind me. Nobody shot at anybody.",
+   "Every time I see a billboard, I think, that's a good spot for a billboard of me.",
+   "Kathryn says I should sneer more. How's this? No? It's the dimple."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "switch",
+  "lines": [
+   "Make way for the headliner."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "follow",
+  "lines": [
+   "I'll follow you. It's better strategy. The big gun comes in at the end."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "hold",
+  "lines": [
+   "I'll hold this position. From behind this position."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "drive",
+  "lines": [
+   "All aboard! Leave room for the lady. That's the Thompson."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "cover",
+  "lines": [
+   "I'm not hiding, I'm finding my angle!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "combat",
+  "lines": [
+   "This is Machine Gun Kelly! You've read about me!",
+   "Keep their heads down, I'll do the noise!",
+   "Did they not see the PAPERS? Why are they still coming?",
+   "Fifty rounds, boys! And I'm a terrible shot, so nobody's safe!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "reload",
+  "lines": [
+   "Drum's out! Talk loud, somebody, they can hear me fumbling!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "hurt",
+  "lines": [
+   "They shot me! With a gun!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "down",
+  "lines": [
+   "Tell the reporters it took ten of them.",
+   "Is it bad? Don't tell Kathryn it's in the back. Say it's in the front."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "revive",
+  "lines": [
+   "Come on, up. You can't die, you're a witness. You saw how good I was.",
+   "I've got you, pal. My hands are shaking from the recoil. Only the recoil."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "revived",
+  "lines": [
+   "I had them right where I wanted them. I was on the ground, but I had them."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "robbery",
+  "lines": [
+   "Everybody freeze! You know who I am! ...Kelly. Machine Gun Kelly. It was in the Sunday section!",
+   "Now, nobody panic. I'll tell you when. Lady, that's lovely, that's a very good freeze."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "vault",
+  "lines": [
+   "I'll guard the door. Vaults are more of a paperwork matter."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "paid",
+  "lines": [
+   "That's one for me, one for Kathryn, one for Kathryn, one for me. Wait."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "escaped",
+  "lines": [
+   "They'll be telling their grandchildren! Nobody got my good side, but they'll be telling them!",
+   "Pull over a minute. I only want to be sick. It's the heat."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "civkilled",
+  "lines": [
+   "I shot high. I always shoot high. I've never... I always shoot high."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "night",
+  "lines": [
+   "I don't sleep well since I got famous."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Fort Worth's my town. This is just where they keep Fort Worth's money."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Hills, whiskey and brick. I could've sold a thousand cases here. I believe I did."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "rain",
+  "lines": [
+   "Mind the gun case! It's kid leather!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "dust",
+  "lines": [
+   "Nobody can see me in this. What's the use of being notorious?"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "cold",
+  "lines": [
+   "Kathryn bought me a fur collar. I look like somebody's rich widow."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "special",
+  "lines": [
+   "Ladies and gentlemen, the main attraction!"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "recognised",
+  "lines": [
+   "You want it signed? Who's it to? \"To Harold, from the scourge of the Southwest.\""
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle",
+  "lines": [
+   "Sit up straight. You can be wanted in five states and sit up straight.",
+   "My boys were good boys. The neighbors were nosy, that's all.",
+   "I got the edges done on this puzzle. It's a mill by a stream. There's always one piece some fool's lost.",
+   "Who's got a coat with a button off? Give it here. I'm not having us caught looking poor.",
+   "They say I'm the brains. I never said it. I said, \"Who raised you?\" It works on a policeman the same.",
+   "I rented this place as a widow. I brought a casserole to the landlord. He'd swear on a Bible for me."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "Milk bottles are still on that step, and it's noon. That's not a house, that's a stakeout."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle.hungry",
+  "base": "idle",
+  "when": {
+   "mood": "hungry"
+  },
+  "lines": [
+   "Nobody plans anything on an empty stomach. There's ham. Then we'll talk about the bank."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "drive_idle",
+  "lines": [
+   "You're going too fast. I don't care who's behind us. They're going too fast, too.",
+   "Turn the radio up. That's Brother somebody. I like a tenor, even a sorry one.",
+   "I've moved house forty times. I can pack a kitchen in nine minutes, and the good plates in ten."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "switch",
+  "lines": [
+   "Give me that. Honestly, it's like watching you peel a potato."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "follow",
+  "lines": [
+   "I'm coming. These are my good knees, and I'm not wasting them."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "hold",
+  "lines": [
+   "I'll sit here with my knitting. Nobody ever searched a knitting bag."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "drive",
+  "lines": [
+   "Wipe your feet and get in."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "cover",
+  "lines": [
+   "Down! Behind the stove, that's cast iron! What did I teach you?"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "combat",
+  "lines": [
+   "You ought to be ashamed! Shooting at a woman my age! Get him, honey!",
+   "Upstairs window, left! He's been there since Tuesday!",
+   "Out the back, the way we practiced! NOT with the lamp on!",
+   "Who left that gate open? Somebody left the gate open!"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "reload",
+  "lines": [
+   "Wait your turn! I'm finding my glasses!"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "hurt",
+  "lines": [
+   "That's my hip! Oh, you'll be sorry for that, young man!"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "down",
+  "lines": [
+   "I'm only sitting. Somebody pick up my hat.",
+   "Never mind me. Have you all got your coats?"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "revive",
+  "lines": [
+   "Hush. I had four. You think that I never sewed one back together?",
+   "Up, up. You can lie down when there's a clean bed to do it in."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "revived",
+  "lines": [
+   "Well, don't gawk. Get my bag."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "robbery",
+  "lines": [
+   "Sit down on the floor like Christians, and it'll be over in four minutes. I timed it.",
+   "You, sonny, with the ears. The manager keeps the second key in his sock. Tell him I know.",
+   "Not the coins. What have I told you about coins? You'll ruin your pockets."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "vault",
+  "lines": [
+   "The man who sold them that lock has a sister in Tulsa. I sent her a ham."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "paid",
+  "lines": [
+   "Equal piles. I'm watching. I'm taking a dollar out for groceries."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "escaped",
+  "lines": [
+   "Everybody in? Count. Again. I once left a boy at a filling station.",
+   "See? The second car was right where I said, with the blanket and the sandwiches."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "civkilled",
+  "lines": [
+   "Somebody carried him nine months. I'm not discussing it. Drive."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "night",
+  "lines": [
+   "I leave the porch lamp on. I know it's foolish. I always have."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "I raised babies on these hills. Ours was a shack, but you could've eaten off it. We did."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "Look at the wash on that line. Gray. That poor woman. She must do it twice a day."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "rain",
+  "lines": [
+   "Take your shoes off. I don't care if we're leaving in an hour."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "dust",
+  "lines": [
+   "Wet towels, all the sills. Move! You can be shot at later!"
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "cold",
+  "lines": [
+   "There's soup. There's always soup. It's how you know I'm here."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "special",
+  "lines": [
+   "I made a telephone call Thursday. Look under the tarpaulin."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "recognised",
+  "lines": [
+   "Me? I'm just a mother, officer. Would you carry this for me?"
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle",
+  "lines": [
+   "In Harlem I employed forty men, and I paid every one on Friday. Which bank here can say so?",
+   "A gentleman from the Bronx sent me a threat once. I corrected the spelling and returned it.",
+   "They print \"a Harlem woman of some notoriety\". I write to the editor. I say, \"Madame St. Clair\", and I enclose the page.",
+   "Three hundred and seventeen dollars in that till, and a small forgery. One learns to look.",
+   "You say \"yes, ma'am\" very prettily here. I have noticed who you say it to.",
+   "I came to New York on a boat, with no English at all. The first word I learned was \"how much\". That is two words. I was cheated."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle.hunted",
+  "base": "idle",
+  "when": {
+   "mood": "hunted"
+  },
+  "lines": [
+   "The policeman across the street has been given a new watch by somebody. He keeps looking at it. Allons."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle.broke",
+  "base": "idle",
+  "when": {
+   "mood": "broke"
+  },
+  "lines": [
+   "I have begun with ten thousand, and I have begun with nothing. Nothing is lighter to carry."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "drive_idle",
+  "lines": [
+   "So much land, and nobody on it but cows. Who collects from the cows?",
+   "I do not drive. I am driven. Do keep to the road, it is what it is there for.",
+   "In Marseille there was salt on everything. Here it is dirt. Both of them get into the accounts."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "switch",
+  "lines": [
+   "Permit me. You have been charming at him for ten minutes, and he is only confused."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "follow",
+  "lines": [
+   "After you. A queen walks second, and sees who turns round."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "hold",
+  "lines": [
+   "I shall wait. I am very good at it. People find it unpleasant."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "drive",
+  "lines": [
+   "Gently, please. This coat was made by a man who has since retired."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "cover",
+  "lines": [
+   "Behind the marble! Never the wood! Honestly!"
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "combat",
+  "lines": [
+   "You are shooting at the wrong people! I can give you a list of the right ones!",
+   "How vulgar! And how badly aimed!",
+   "The sergeant is mine! I paid for him in March!",
+   "Two on the stairs! They breathe like men who were promised it would be easy!"
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "reload",
+  "lines": [
+   "One moment! I refuse to be hurried by a policeman!"
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "hurt",
+  "lines": [
+   "Ah, non! The sleeve! The arm, also!"
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "down",
+  "lines": [
+   "I have been in worse places than this floor. I do not remember when.",
+   "Do not kneel in that, you will spoil your trousers. Very well. Kneel."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "revive",
+  "lines": [
+   "Look at me. You owe me eleven dollars. Nobody dies owing me eleven dollars.",
+   "Up. Slowly. Now walk out as if it were your own idea."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "revived",
+  "lines": [
+   "You came back. That is noted. I keep very good books."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "robbery",
+  "lines": [
+   "Good morning. You refused me an account in this building. I have come to discuss it.",
+   "The bonds, not the notes. The notes are for people in a hurry.",
+   "You may put down your hands, my dear. You are not the one that I came to embarrass."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "vault",
+  "lines": [
+   "Left to forty, and he has written the rest under his blotter. They always do. Men trust a blotter."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "paid",
+  "lines": [
+   "I have taken out expenses, and I have written down what they were. That is the difference between us and a bank."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "escaped",
+  "lines": [
+   "He went left. I paid for left. It is so pleasant when a man stays bought.",
+   "We are not running. We are declining to remain."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "civkilled",
+  "lines": [
+   "I will know that name, and I will send that money, and it will not be enough. Do not tell me that it was business."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "night",
+  "lines": [
+   "At this hour the numbers would come in. The whole of Seventh Avenue holding its breath for three figures."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "One street with music and five with columns. I know this city. I have met it before in the north."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "A lady said good morning to me from her porch, and then thought about it, and then said it again. I liked the second one."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "rain",
+  "lines": [
+   "My hat is from Paris. The rain is from Oklahoma. This cannot be allowed."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "dust",
+  "lines": [
+   "They told me go west, there is opportunity. It is in my eyes."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "cold",
+  "lines": [
+   "I have known a February in Harlem with the coal cut off. This is a draught."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "special",
+  "lines": [
+   "I shall write to his superiors. In fact, I already have."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "recognised",
+  "lines": [
+   "It is \"Madame\". You may begin again."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle.bonnie",
+  "base": "idle",
+  "when": {
+   "about": "bonnie"
+  },
+  "lines": [
+   "You cold? You're cold. Take the coat. I was only holding it."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle.buck",
+  "base": "idle",
+  "when": {
+   "about": "buck"
+  },
+  "lines": [
+   "You snore, Buck. I had it down for a truck on the hill."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "idle.nelson",
+  "base": "idle",
+  "when": {
+   "about": "nelson"
+  },
+  "lines": [
+   "Son, a car ain't mad at you. Quit grabbing her."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "revive.bonnie",
+  "base": "revive",
+  "when": {
+   "about": "bonnie"
+  },
+  "lines": [
+   "Bonnie. Bonnie. Look here. I've got the car running. Just come as far as the car."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "heat",
+  "lines": [
+   "Leave the hood up. She's hotter than we are."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "cold",
+  "lines": [
+   "Drain her tonight, or the block'll crack. I'll do it. I'm up anyhow."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "Flat, straight, and no gas for forty miles. Everybody check a tyre."
+  ]
+ },
+ {
+  "role": "clyde",
+  "event": "arrive.prison",
+  "base": "arrive",
+  "when": {
+   "place_type": "prison"
+  },
+  "lines": [
+   "That's Eastham. Keep your voice down. I don't know why. Just do."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.clyde",
+  "base": "idle",
+  "when": {
+   "about": "clyde"
+  },
+  "lines": [
+   "He's asleep with his boots on and his hand on the key. That's my whole love story, right there."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.blanche",
+  "base": "idle",
+  "when": {
+   "about": "blanche"
+  },
+  "lines": [
+   "You fold, honey, and I'll wash. No, I will. I've put it in a poem that I washed."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.st_clair",
+  "base": "idle",
+  "when": {
+   "about": "st_clair"
+  },
+  "lines": [
+   "How do you get your gloves to stay so white? I've got blood on mine and I only went for bread."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.kelly",
+  "base": "idle",
+  "when": {
+   "about": "kelly"
+  },
+  "lines": [
+   "Mr. Kelly, does your wife write for the stage?"
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "revive.clyde",
+  "base": "revive",
+  "when": {
+   "about": "clyde"
+  },
+  "lines": [
+   "Clyde Barrow, you promised me a house. You get up off this road."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "heat",
+  "lines": [
+   "I'm down to my slip and my reputation, and I'd take off the reputation if it'd help."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "cold",
+  "lines": [
+   "Put your feet on mine. That's marriage. Near enough."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "I never got to finish my beans. I had beans on, and a poem on the table."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle.clyde",
+  "base": "idle",
+  "when": {
+   "about": "clyde"
+  },
+  "lines": [
+   "He was four pounds when he was born. Now look at him. He's nearly six."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle.blanche",
+  "base": "idle",
+  "when": {
+   "about": "blanche"
+  },
+  "lines": [
+   "That's my wife. I know. I don't understand it, either."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "idle.floyd",
+  "base": "idle",
+  "when": {
+   "about": "floyd"
+  },
+  "lines": [
+   "You want to see a man eat pie? Set down across from Charley here."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "heat",
+  "lines": [
+   "I been hotter. I been in the box. Pass me that water anyhow."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "Look at them shoes on that fella! There's a month's rent on each foot."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "And me with my heart set on farming."
+  ]
+ },
+ {
+  "role": "buck",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "I'd fish here. You'd never hear from me again. I'd send you a fish."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle.buck",
+  "base": "idle",
+  "when": {
+   "about": "buck"
+  },
+  "lines": [
+   "That man has never put a lid back on anything in his life. I've looked. It's in the pardon."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle.bonnie",
+  "base": "idle",
+  "when": {
+   "about": "bonnie"
+  },
+  "lines": [
+   "She's written another verse. I'm in it. I'm rhymed with \"avalanche\"."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "idle.ma_barker",
+  "base": "idle",
+  "when": {
+   "about": "ma_barker"
+  },
+  "lines": [
+   "Mrs. Barker showed me how to get blood out of linen. She was very kind. I went and sat in the car."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "revive.buck",
+  "base": "revive",
+  "when": {
+   "about": "buck"
+  },
+  "lines": [
+   "Buck Barrow, I've ironed that shirt twice. Don't you dare."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "heat",
+  "lines": [
+   "A lady doesn't perspire. I'm raining."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "There's sand in the hymn books. I looked. It's right there in the Psalms."
+  ]
+ },
+ {
+  "role": "blanche",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "I like the shop windows. I'm not covetous. I'm only informed."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle.floyd",
+  "base": "idle",
+  "when": {
+   "about": "floyd"
+  },
+  "lines": [
+   "Charley's the only man I know who could rob a bank and come out with a pie."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle.nelson",
+  "base": "idle",
+  "when": {
+   "about": "nelson"
+  },
+  "lines": [
+   "Easy does it, George. That was a waiter."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "idle.clyde",
+  "base": "idle",
+  "when": {
+   "about": "clyde"
+  },
+  "lines": [
+   "Kid can drive. I'll give him that. I left my hat back in Texas."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "heat",
+  "lines": [
+   "I'm going to a picture show. I don't care what's on. They've got the cold air."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "cold",
+  "lines": [
+   "Did a winter in Michigan City in a shirt. This is spring training."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Nobody locks a door here. It takes all the sport out of it."
+  ]
+ },
+ {
+  "role": "dillinger",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Steep streets. Get the car pointing downhill before we go in. Trust me."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle.dillinger",
+  "base": "idle",
+  "when": {
+   "about": "dillinger"
+  },
+  "lines": [
+   "John there'd shake hands with the hangman. And count his fingers after."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle.nelson",
+  "base": "idle",
+  "when": {
+   "about": "nelson"
+  },
+  "lines": [
+   "That boy's going to get somebody killed. He's going to be real proud, for about a minute."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "idle.ma_barker",
+  "base": "idle",
+  "when": {
+   "about": "ma_barker"
+  },
+  "lines": [
+   "Yes, ma'am. No, ma'am. I et already. Well, just the one."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "heat",
+  "lines": [
+   "Corn's firing. See the bottom leaves? That's somebody's whole year."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Smells like pine and frying. I could stop here. I expect that's what everybody says."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "I worked harvest up here once. They paid me in a coat."
+  ]
+ },
+ {
+  "role": "floyd",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Good people. You can tell. They got nothing and it's swept."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle.kelly",
+  "base": "idle",
+  "when": {
+   "about": "kelly"
+  },
+  "lines": [
+   "You ever fire that thing, or do you just carry it to weddings?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle.dillinger",
+  "base": "idle",
+  "when": {
+   "about": "dillinger"
+  },
+  "lines": [
+   "Page one again. Look. Him, him, him. I was THERE."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "idle.ma_barker",
+  "base": "idle",
+  "when": {
+   "about": "ma_barker"
+  },
+  "lines": [
+   "She made me wash my hands. I had a gun in one of them."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "heat",
+  "lines": [
+   "It's hot. It's hot, and somebody's humming. WHO'S HUMMING?"
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Hills. Good. I'll burn their brakes off."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "One street. One! You can't even go round the block. There isn't a block."
+  ]
+ },
+ {
+  "role": "nelson",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "I grew up back of the yards. This is the same, with the lid off."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle.nelson",
+  "base": "idle",
+  "when": {
+   "about": "nelson"
+  },
+  "lines": [
+   "He's a sweet kid, really. I'm standing over here because of the light."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle.clyde",
+  "base": "idle",
+  "when": {
+   "about": "clyde"
+  },
+  "lines": [
+   "Barrow, you've no sense of publicity. Bank first, THEN the photograph."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "idle.st_clair",
+  "base": "idle",
+  "when": {
+   "about": "st_clair"
+  },
+  "lines": [
+   "Madame, I'd be honored to be your bodyguard. She laughed. Was that a yes?"
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "heat",
+  "lines": [
+   "It's a hundred and four, and I'm holding forty pounds of reputation."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Not one of them's heard of me. Not one. It's rather restful."
+  ]
+ },
+ {
+  "role": "kelly",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "Kathryn would hate this. She'd want to know where they keep the furs."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle.nelson",
+  "base": "idle",
+  "when": {
+   "about": "nelson"
+  },
+  "lines": [
+   "Lester, you're overtired. Sit down and eat something."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle.kelly",
+  "base": "idle",
+  "when": {
+   "about": "kelly"
+  },
+  "lines": [
+   "That one's all wrapping paper. He carries a bag nicely, though."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "idle.bonnie",
+  "base": "idle",
+  "when": {
+   "about": "bonnie"
+  },
+  "lines": [
+   "Too thin. And she'll catch her death in that skirt, if the law doesn't get there first."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "heat",
+  "lines": [
+   "Hats on. I won't have anybody fainting in the middle of a robbery."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "arrive.dallas",
+  "base": "arrive",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "There's a hotel with a back stair, a fire stair and a stupid clerk. I've written it down for us."
+  ]
+ },
+ {
+  "role": "ma_barker",
+  "event": "arrive.gibsland",
+  "base": "arrive",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "Everybody's looking at us, and everybody's smiling. We're not staying the night."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle.kelly",
+  "base": "idle",
+  "when": {
+   "about": "kelly"
+  },
+  "lines": [
+   "Mr. Kelly has shown me his clippings. I have shown him mine. He has gone for a walk."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle.bonnie",
+  "base": "idle",
+  "when": {
+   "about": "bonnie"
+  },
+  "lines": [
+   "You have talent, child, and no publisher. It is always the way. Send it to New York. Not to him. I will write you the name."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "idle.dillinger",
+  "base": "idle",
+  "when": {
+   "about": "dillinger"
+  },
+  "lines": [
+   "Mr. Dillinger believes that charm is free. I have seen what he spends."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "heat",
+  "lines": [
+   "In Martinique we close the shutters and are sensible. Here they go outside and shoot."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "arrive.joplin",
+  "base": "arrive",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "A town that digs money out of a hill and has none. Somebody is keeping excellent books."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "arrive.boise_city",
+  "base": "arrive",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "I have lost money to men and to horses. Never before have I seen a whole county lose it to the air."
+  ]
+ },
+ {
+  "role": "st_clair",
+  "event": "arrive.west_dallas",
+  "base": "arrive",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Every woman here is running a business, and not one of them has been told so."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet",
+  "lines": [
+   "Morning, if it still is.",
+   "You're not selling anything, are you? Good. Then good morning.",
+   "Hello there. Do I know your people?",
+   "Hidy. Watch that step, it's more of a suggestion.",
+   "Afternoon. I'd offer you a chair, but it's got a cat in it."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet_night",
+  "lines": [
+   "Evening. Your lamp's out, or is that on purpose?",
+   "I couldn't sleep, either. It's the quiet does it.",
+   "If you're looking for the depot, it's shut. If you're looking for trouble, it's round back."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet_warm",
+  "lines": [
+   "There's a plate on the back step, most nights. Nobody counts what's on it.",
+   "My husband won't have your name said in the house. He says it himself, though. Quite fondly.",
+   "You paid that lady's rent, and she thinks it was the church. I never told her different.",
+   "I kept your picture. It's in the Bible. I couldn't think where else to put it."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet_cold",
+  "lines": [
+   "I knew one of those officers. He carried my groceries.",
+   "You've got a nerve, buying a soda like a person.",
+   "There's nothing here for you to take. I looked, this morning.",
+   "I'll say good day, and I'll only say it the once."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip",
+  "lines": [
+   "My brother's been riding the freights since June. He sends a card. It's always the same card.",
+   "They shut the school at Easter. The teacher's still coming. She doesn't know what else to do with Mondays.",
+   "The doctor takes chickens now. He's got forty chickens. He'd like to be paid in feed.",
+   "She says he's away working. He's away, I'll give her that.",
+   "You can tell who's had a letter. They walk different.",
+   "They're saying it'll turn around by fall. It was last fall they were saying it.",
+   "My wife cut her good coat down for the girl, and cut mine down for the boy. I'm wearing the tablecloth.",
+   "Man came through selling lightning rods. I said, mister, let it."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.1933-04",
+  "base": "gossip",
+  "when": {
+   "from": "1933-04"
+  },
+  "lines": [
+   "Beer's back in Missouri, and my cousin's found religion again. In Missouri.",
+   "They closed every bank there was, and nobody robbed one for a week. Makes you think."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.1933-06",
+  "base": "gossip",
+  "when": {
+   "from": "1933-06"
+  },
+  "lines": [
+   "My oldest is off with the C.C.C., planting trees. He's sent home twenty-five dollars and a pine cone."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.1933-03",
+  "base": "gossip",
+  "when": {
+   "before": "1933-03"
+  },
+  "lines": [
+   "Hoover says it's round the corner. I've been round the corner. It's a pawn shop."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.1934-02",
+  "base": "gossip",
+  "when": {
+   "from": "1934-02"
+  },
+  "lines": [
+   "They've got the old Ranger after them now. The quiet one. I wouldn't like that. I'd rather have the loud ones."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.1934-04",
+  "base": "gossip",
+  "when": {
+   "from": "1934-04"
+  },
+  "lines": [
+   "I used to like reading about them. Then Easter. I don't care to, now."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.dallas",
+  "base": "gossip",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "They've a waiter at the Annex who used to be a bank vice president. He's a very good waiter.",
+   "A lady on Swiss Avenue threw out a ham. A whole ham. There were nine people standing at that bin by noon.",
+   "I walk over the viaduct to save the nickel, and then I need a nickel's worth of shoe.",
+   "You can hear Deep Ellum from my roof. I've stopped complaining of it. I've moved my bed."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.west_dallas",
+  "base": "gossip",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "City says we're outside the line, so there's no water. Come election day they move the line.",
+   "That cement dust gets in the wash. My sheets could stand up and vote.",
+   "There's two policemen in a bakery truck by the Barrows' again. Nell sold them bread.",
+   "You want to know who's a good neighbor, wait till the river's up."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.joplin",
+  "base": "gossip",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "You can tell a Joplin man, one leg's shorter. Depends which way he walks to work.",
+   "My father went down Number Four, and my brother. I sell hats. Nobody ever died of a hat.",
+   "Chief lost his keys again. He's locked out of the jail. Fellow inside let him in.",
+   "Hear that? No whistle. When there's no whistle, you go and stand on the porch."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.gibsland",
+  "base": "gossip",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "If you sneeze in this town, somebody says bless you from the next road.",
+   "Mrs. Broussard says that you take sugar. I don't know how she knows. I don't ask now.",
+   "The Methvin boy's home, I hear. Well. I hear he isn't.",
+   "They were frying at the church by six. There's to be a cake sale. We're all to buy back our own cakes."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.boise_city",
+  "base": "gossip",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "I shoveled out the bedroom. There was a fence in it. I didn't know we had that fence.",
+   "You set the table with the plates upside down. That's not manners, that's sand.",
+   "Found a bird's nest made of barbed wire. She'd done her best with it.",
+   "We don't say \"if\" about leaving. We say \"after\". After what, nobody says."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.oilfield",
+  "base": "gossip",
+  "when": {
+   "place_type": "oilfield"
+  },
+  "lines": [
+   "Three dollars a day and you sleep in the bed another fellow just got out of. It's warm, anyhow.",
+   "It never gets dark here. The flares burn all night. My hens have gone peculiar."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.camp",
+  "base": "gossip",
+  "when": {
+   "place_type": "camp"
+  },
+  "lines": [
+   "We had a house. I don't mean to go on about it. It had a stair.",
+   "You keep your spoon on a string round your neck. That's all the law there is here, and it works.",
+   "A lady came to take our picture. She asked my name. It was nice to be asked."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.church",
+  "base": "gossip",
+  "when": {
+   "place_type": "church"
+  },
+  "lines": [
+   "Pew's free. Sermon's an hour. The coffee's after, so nobody can get out of it.",
+   "I only come for the singing. I think He knows. I think it's all right."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.train_station",
+  "base": "gossip",
+  "when": {
+   "place_type": "train_station"
+  },
+  "lines": [
+   "I meet the five-forty every day. He didn't say which day.",
+   "You'd be surprised what people leave behind. I found a trombone. How do you forget a trombone?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.dancehall",
+  "base": "gossip",
+  "when": {
+   "place_type": "dancehall"
+  },
+  "lines": [
+   "My feet hurt, my dress is borrowed, and I'm not going home till they carry the piano out.",
+   "He dances like he's stamping out a fire, but he asked. The others never asked."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.bank",
+  "base": "gossip",
+  "when": {
+   "place_type": "bank"
+  },
+  "lines": [
+   "I come in to look at it. I've got nineteen dollars in here. I like them to know my face.",
+   "They've new bars on the window. I said to the man, which side are they for?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.summer",
+  "base": "gossip",
+  "when": {
+   "season": "summer"
+  },
+  "lines": [
+   "It was so hot I saw a dog chasing a cat, and they were both walking.",
+   "We sleep on the porch roof. Nobody's rolled off since Thursday."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.winter",
+  "base": "gossip",
+  "when": {
+   "season": "winter"
+  },
+  "lines": [
+   "We burned the chairs in the right order. Company chairs first.",
+   "I've got every stitch on that I own. If you hug me, it'll take you a while."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "tip_law",
+  "lines": [
+   "There's {n} of them by {dir}, drinking coffee like men who've been told to wait.",
+   "Law's {dir}. {n}, and one of them's awake.",
+   "I'd not go {dir}, if I had a face like yours. No offense. It's just a well-known sort of face."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "tip_clear",
+  "lines": [
+   "Not a badge in sight. It's a pleasure, isn't it? You can hear the birds.",
+   "They all went off after a blue Ford an hour ago. Is yours blue? No? Well, then."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "tip_place",
+  "lines": [
+   "{place}? {dir}. If you get to a yellow dog, you've gone past. If he gets to you, run.",
+   "It's {dir}. You'd have smelled it by now if the wind was right."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "recognise",
+  "lines": [
+   "I know that walk. I know that walk off the newsreel.",
+   "You look just like... No, you'd be taller.",
+   "Go in the house, Edith. Now. Don't run. Go in the house."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "cheer",
+  "lines": [
+   "You burned my note! That was my note! God bless you!",
+   "Ha! Go on! Go on, before they've tied their shoes!",
+   "They're smaller than the picture! Hey! You're smaller than the picture!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "warn",
+  "lines": [
+   "There's two in the alley and one in the hay. The one in the hay's sneezing.",
+   "They've been asking for you at the store. She told them you were dead. She told them beautifully.",
+   "Don't take the bridge. That's all I know. I don't know anything."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "hide_offer",
+  "lines": [
+   "In the cellar, quick. Mind the peaches.",
+   "Take that apron. Take that broom. You work here."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "hidden",
+  "lines": [
+   "They looked under the bed and they said, \"Pardon us.\" I had you in the piano.",
+   "That's them gone. You've got cobwebs. Hold still."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "scared_gun",
+  "lines": [
+   "Mister, mister, that thing's pointing at people!",
+   "All right! I'm not moving! That's only my knees!",
+   "Put it down, son. You don't want to know what comes after."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "flee",
+  "lines": [
+   "Leave the shopping! Leave it!",
+   "Get behind the church! They'll not shoot a church!",
+   "I'm going! I'm gone!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "cower",
+  "lines": [
+   "I haven't seen your face! I've never seen anybody's face!",
+   "Not today. Not today, please, it's her birthday.",
+   "Is it finished? Don't tell me if it isn't."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gawk",
+  "lines": [
+   "That wasn't thunder. Thunder doesn't swear.",
+   "Somebody ought to do something. Not me. I'm only saying, somebody.",
+   "If that's another backfire, then I'm the Queen of Sheba."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "phone",
+  "lines": [
+   "Mabel! MABEL! Get me the police! No, I'll not hold!",
+   "Where's a nickel? Who's got a nickel?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "phone_talk",
+  "lines": [
+   "Yes, guns! No, more than one! Well, I didn't ask them to line up!",
+   "It's them. I'm telling you, it's them. She has got the hat on."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "phone_dead",
+  "lines": [
+   "That's queer. It hasn't even got the hum."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "fight",
+  "lines": [
+   "You put that lady's bag down! I've had about enough of this year!",
+   "I've been pushed by the bank, and I've been pushed by the wind, and I'm not being pushed by you!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "plead",
+  "lines": [
+   "That's her medicine money. Look, it's got the paper round it. It says what it's for.",
+   "Take the watch, it doesn't go. My father said it'd go when I did.",
+   "There's a button in there, and a dime. You can have the dime."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "robbed",
+  "lines": [
+   "You might have asked. You'd be surprised. I might have given it.",
+   "I'd just got to where I wasn't frightened of the end of the month.",
+   "Well, now I can't be robbed. That's one thing off my mind."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "hostage",
+  "lines": [
+   "I've a pie in the oven! Somebody's got to see to that pie!",
+   "Would you mind not holding that arm? It's the one I broke.",
+   "I'm nobody! I sell brushes! They won't stop for brushes!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "released",
+  "lines": [
+   "I can go? I can... which way's town? It doesn't matter. I'll walk.",
+   "You were very... I'm not going to say thank you. I nearly said thank you."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "horn",
+  "lines": [
+   "I'm walking as fast as I was raised to!",
+   "Blow it again, it might turn into a tune!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "nearmiss",
+  "lines": [
+   "I felt that on my trousers!",
+   "There's a sidewalk, you know! No, there isn't, but there ought to be!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "bump",
+  "lines": [
+   "Careful. There's eggs in here. There were eggs in here.",
+   "Oh, I'm sorry. I was miles off. I was in California."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "body",
+  "lines": [
+   "I know those boots. I sold him those boots.",
+   "Cover him up. Somebody give a coat. Here. Have mine.",
+   "Has anybody gone to tell her? Has anybody gone?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "mask",
+  "lines": [
+   "It isn't Halloween, and it isn't dusty.",
+   "That's a good scarf. I knitted that scarf. That's Walter's scarf!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "rain",
+  "lines": [
+   "That's the first noise that roof's made in months.",
+   "Get the buckets! Get the bath! Get the hats, get anything!",
+   "Let the baby feel it. She's two, and she's never been rained on."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "rain.west_dallas",
+  "base": "rain",
+  "when": {
+   "town": "west_dallas"
+  },
+  "lines": [
+   "Up on the bricks with the bed, that's twice this month."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "rain.gibsland",
+  "base": "rain",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "It's not raining, it's only the bayou, visiting."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "dust",
+  "lines": [
+   "Here she comes. Like a mountain that's changed its mind.",
+   "Hold hands! Everyone hold hands! I don't care who with!",
+   "Hang a lamp out! There's folk still on the road!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "dust.boise_city",
+  "base": "dust",
+  "when": {
+   "town": "boise_city"
+  },
+  "lines": [
+   "North wind, it's black. South, it's red. That one's black. It's Kansas.",
+   "Don't spit it out in here. That's my garden."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "heat",
+  "lines": [
+   "I went out to fry an egg on the hood, and somebody'd got there before me.",
+   "The ice man's sitting in his own truck. He won't come out. He's right."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "cold",
+  "lines": [
+   "The pump's froze, the pipe's froze, and the cat won't speak to me.",
+   "There's a barrel lit by the depot. Bring something to burn. Not that. That's a good chair."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "cold.joplin",
+  "base": "cold",
+  "when": {
+   "town": "joplin"
+  },
+  "lines": [
+   "Mind the hill, there's ice. Two went down it this morning, and one of them was a priest."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "fog",
+  "lines": [
+   "Say something, so that I know you're a person.",
+   "I've been following you for a mile. I thought that you were my husband."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "fog.gibsland",
+  "base": "fog",
+  "when": {
+   "town": "gibsland"
+  },
+  "lines": [
+   "It comes up off the water of an evening. Sister Odessa says that it's useful, and won't say what for."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "storm",
+  "lines": [
+   "Count it. One, two... It's under two miles. Get off that tractor.",
+   "That one was the oak. Oh, not the oak."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "beg",
+  "lines": [
+   "I can sharpen a knife, I can mend a clock, and I can stand here. Any of them for a dime.",
+   "Have you a sandwich you're not certain about?",
+   "I had a business card once. I've still got it. Look. That was me."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "beg.dallas",
+  "base": "beg",
+  "when": {
+   "town": "dallas"
+  },
+  "lines": [
+   "I helped put up that bank, mister. Eleventh floor. I can point to the bricks."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "thanks",
+  "lines": [
+   "You didn't look away. They mostly look away.",
+   "I'll pay it back. I say that to everybody. I've got you all written down.",
+   "That's shoes. That's a whole pair of shoes, right there in my hand."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "vendor",
+  "lines": [
+   "Paper! Get it while it's true!",
+   "Read it and weep! Read it and laugh! Two cents either way!",
+   "Gang strikes again! Weather, page two! It's dry!",
+   "Extra! Extra! It's mostly the same as the last extra!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "vendor.morning",
+  "base": "vendor",
+  "when": {
+   "time": "morning"
+  },
+  "lines": [
+   "Morning paper! Yesterday's news, still warm!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "preach",
+  "lines": [
+   "You have locked your door! Who was it that knocked?",
+   "The Lord owns the cattle on a thousand hills, and He hasn't foreclosed on you yet!",
+   "Come in out of the street, sinner! It's shady, and there's a fan!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "drunk",
+  "lines": [
+   "I'm not lost. I'm where I am. It's everything else.",
+   "I had a mule and a wife named Pearl. One of them comes back sometimes.",
+   "Shh. Listen. The lamp post's got something to say."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "calm",
+  "lines": [
+   "Is that everyone? Is everyone here? Where's the little fellow from the barber's?",
+   "My hands won't stop. Look at that. They're not even mine.",
+   "Well, I'm going to sweep. I'm going to sweep up this glass, and then I'll have a cry."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "bye",
+  "lines": [
+   "I've supper on. It's only beans, but they worry.",
+   "Go careful. I mean that. There's been enough of the other.",
+   "I'll let you go. You've the look of someone who's going anyway."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "morning",
+  "lines": [
+   "Rooster's early. Or somebody's stealing the rooster.",
+   "Coffee's on at the back if you've got your own cup."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "night",
+  "lines": [
+   "There's a lamp in every window but that one. I don't like that one.",
+   "Hear the train? I always wonder who's on it. I always think that it's me."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "shut_shop",
+  "lines": [
+   "Closed? It was open Tuesday. He'd sold me a hat.",
+   "They've boarded it. My mother bought my christening dress in there."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "funeral",
+  "lines": [
+   "Take your hat off. It doesn't matter whose. Take it off."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "burnt_place",
+  "lines": [
+   "You can still smell it when it's damp. I walk the other side."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "newsreel",
+  "lines": [
+   "That's not what she looks like. That's an actress. That's a bad actress.",
+   "They clapped for the Governor, and then they clapped for the outlaws, and it was the same people clapping."
+  ]
+ }
+]

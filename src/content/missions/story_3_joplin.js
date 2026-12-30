@@ -55,7 +55,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
 
 mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
  giver:giver('Blanche Barrow','blanche','joplin_hideout'),
- blurb:'Two weeks in a real apartment. Blanche has pinned a list to the icebox. Beer is legal at midnight.',
+ blurb:'Two weeks in a real apartment. Blanche has pinned a list to the icebox. Beer has been legal since midnight.',
  setup:{hour:9,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout'},
  stages:[
   cut('7 April 1933',[
@@ -68,11 +68,11 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
    bonnie: Moths, Mrs. Pruitt.
    ada: In a row?
    bonnie: They're very well brought up.`,{with:'ada'}),
-  pick('Mrs. Pruitt has lived alone eleven years and notices things for pleasure.',[
+  pick('Mrs. Pruitt has lived alone nine years and notices things for pleasure.',[
    ['tea','Ask her up for coffee. Lonely people talk less when they are listened to','',{st_ada_friend:true},{sympathy:3}],
    ['short','Be polite and short, and carry the basket in','',{st_ada_cold:true}]]),
-  go('joplin_saloon','Chore two: beer. Go down to the House of Lords and get in line',{hour:22,checkpoint:true,music:'speakeasy'}),
-  talk(`ruby: One minute to midnight! Thirteen years, boys, count it down!
+  go('joplin_saloon','Chore two: beer. Go down to the House of Lords and get in line',{hour:20.5,checkpoint:true,music:'speakeasy'}),
+  talk(`ruby: Legal since midnight, and we were dry by breakfast! Here comes the truck, boys! Thirteen years, you can wait one more minute!
    stan: To President Roosevelt, and whoever drives the truck!
    ruby: Honey, you're the only lady in the line. That makes you first.`,{spawn:[who('ruby','Ruby Lamar','woman_town',I('joplin_saloon',0,-3),'ruby_lamar'),who('stan','Big Stan Kowalski','worker',I('joplin_saloon',3,1),'stan_kowalski'),thing('case1','moonshine',I('joplin_saloon',-2,-2),'Case of legal beer')]}),
   st('minigame',{game:'arm_wrestle',opts:{opponent:'Big Stan',difficulty:3},objective:'Big Stan will carry it to the car if you beat him. He has never met Bonnie Parker'}),
@@ -107,7 +107,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
  blurb:'The rent is due, there is a jeweller on the hill, and Bonnie has found a camera with a roll in it.',
  setup:{hour:10,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout',companions:['wd_jones']},
  stages:[
-  talk(`clyde: Rent's forty dollars.
+  talk(`clyde: Rent's fifty dollars.
    buck: I'm not here. I'm retired. I'll only say that the jeweller up the hill shuts for lunch and eats it in the back.
    blanche: Buck!
    buck: I said I was retired, honey, I didn't say I was blind.`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),

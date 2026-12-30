@@ -1,0 +1,100 @@
+// Walks every branch of every mission the way a player could, then checks that the missions agree with each other.
+//   node tools/lint-missions.mjs [filter] [--warn] [--stats]
+// filter: part of a file name or mission id. Errors exit 1. --warn also prints matters of taste (repeats, dull runs). --stats prints one line per mission.
+// Replaces the scratch walkers of the story, law, people and dust bowl authors. tools/check-content.mjs still checks the basic format.
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';
+const args=process.argv.slice(2),filter=args.find(a=>!a.startsWith('--'))||'',WARN=args.includes('--warn'),STATS=args.includes('--stats');
+const DIR=path.resolve(import.meta.dirname,'../src/content/missions');
+const all=[];for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f[0]!=='_').sort())for(const m of [].concat((await import(pathToFileURL(path.join(DIR,f)))).default))all.push([f,m]);
+const byId=new Map(all.map(([,m])=>[m.id,m])),errors=[],warnings=[];
+const want=(f,m)=>!filter||f.includes(filter)||m.id.includes(filter);
+
+const GANG=new Set(['clyde','bonnie','player','partner','wd_jones','buck','blanche','raymond','henry_methvin','hamer']);
+const TALK=new Set(['dialogue','cutscene','switch','choice','ending']),QUIET=new Set([...TALK,'label','jump','wait']);
+const REMOVED=/\b(Waxahachie|Lufkin|Ruston|Platteville|Fort Smith|Hillsboro|Kaufman|Denton|Lancaster|Sowers|Temple,|Dexter, Iowa|Perry, Iowa|Okabena|Stuart, Iowa|Poteau|Weatherford)\b/;
+const lines=s=>[...s.say||[],...s.lines||[],...(s.shots||[]).flatMap(c=>c.lines||[])];
+const spawns=m=>[...m.spawn||[],...m.stages.flatMap(s=>[...s.spawn||[],...(s.waves||[]).flatMap(w=>w.spawn)])];
+const effects=m=>[m.rewards,m.rewards?.unlock,...m.stages.flatMap(s=>[s.onDone,...(s.options||[]).map(o=>o.effects)])].filter(Boolean);
+// ---- calendar: day 0 is 1 March 1932
+const MON='january february march april may june july august september october november december'.split(' ');
+const toDay=(y,mo,d)=>Math.round((Date.UTC(y,mo,d)-Date.UTC(1932,2,1))/864e5);
+const range=t=>{const s=(t||'').toLowerCase().replace("new year's eve",'31 december'),y=/19\d\d/.exec(s),k=MON.findIndex(n=>new RegExp('\\b'+n+'\\b').test(s));if(!y||k<0)return null;const d=/\b([12]?\d|3[01])\b(?!\d)/.exec(s.replace(/19\d\d/,''));return d?[toDay(+y[0],k,+d[1]),toDay(+y[0],k,+d[1])]:[toDay(+y[0],k,1),toDay(+y[0],k+1,0)]};
+// When each person of the gang is free to be on screen. Anything outside needs a story reason.
+const FREE={bonnie:[[-800,48],[108,999]],buck:[[386,508]],blanche:[[386,508]],wd_jones:[[298,560]],raymond:[[-800,275],[686,728]],henry_methvin:[[686,999]]};
+
+const setBy=new Map(),readBy=new Map(),put=(M,k,id)=>M.set(k,(M.get(k)||new Set()).add(id));
+for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
+
+for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set(),warns=new Set(),lab=new Map();
+ S.forEach((s,i)=>{if(s.type==='label'){if(lab.has(s.name))errs.add('duplicate label '+s.name);lab.set(s.name,i)}});
+ const base=new Set([...GANG].filter(k=>!['wd_jones','buck','blanche','raymond','henry_methvin','hamer'].includes(k)).concat(m.setup?.companions||[]));
+ const reach=new Set(),memo=new Set();let ends=0,min=1e9,max=0;
+ const ownFlags=new Set(S.flatMap(s=>[...(s.options||[]).map(o=>o.effects),s.onDone]).flatMap(e=>Object.keys(e?.flags||{})).concat(S.filter(s=>s.if).map(s=>s.if.flag)));
+ const add=(keys,where)=>q=>{if(q.at?.spawn&&!keys.has(q.at.spawn))errs.add(`${where} ${q.key} placed at ${q.at.spawn}, who is not there yet`);keys.add(q.key);for(let j=0;j<(q.count||0);j++)keys.add(q.key+'_'+j)};
+ // A flag only this mission can set is false until it does. Flags no later jump reads are forgotten, so branches meet again.
+ const lastRead={};S.forEach((s,i)=>{if(s.if?.flag)lastRead[s.if.flag]=i});const mine=k=>{const by=setBy.get(k);return by&&by.size===1&&by.has(m.id)};
+ const keep=(fl,i)=>Object.fromEntries(Object.entries(fl).filter(([k])=>lastRead[k]>=i));
+ const start=new Set(base);(m.spawn||[]).forEach(add(start,'root'));
+ // One state per stage, known flags and people present, so every branch combination is visited once.
+ const spot={},where=p=>typeof p==='string'?LOC[p]:p?.spawn?spot[p.spawn]:p?.loc?{x:LOC[p.loc]?.x+(p.dx||0),z:LOC[p.loc]?.z+(p.dz||0)}:p;for(const q of spawns(m))spot[q.key]||=where(q.at);
+ const todo=[{i:0,keys:start,fl:{},last:[],n:0,cur:where(m.setup?.teleport||m.giver?.location)}];let steps=0;
+ while(todo.length){let{i,keys,fl,last,n,cur}=todo.pop();
+  while(true){
+   if(i>=S.length){ends++;min=Math.min(min,n);max=Math.max(max,n);break}
+   fl=keep(fl,i);const sig=i+'|'+JSON.stringify(Object.entries(fl).sort())+'|'+[...keys].sort().join()+'|'+last.join();if(memo.has(sig)){break}memo.add(sig);if(++steps>60000){errs.add('too many branches to walk');todo.length=0;break}
+   if(n>250){errs.add(`endless loop near stage ${i}`);break}
+   const s=S[i],W=`[${i}:${s.type}]`;reach.add(i);
+   if(s.spawn||s.waves||s.remove){keys=new Set(keys);(s.remove||[]).forEach(k=>keys.delete(k));(s.spawn||[]).forEach(add(keys,W));(s.waves||[]).forEach(w=>w.spawn.forEach(add(keys,W)));for(const q of s.spawn||[])if(q.driver&&!keys.has(q.driver))errs.add(`${W} driver ${q.driver} is missing`)}
+   const need=(k,w)=>{if(k&&!keys.has(k))errs.add(`${W} ${w} "${k}" is not there on some path`)};
+   for(const k of [].concat(s.key||[],s.keys||[]))need(k,'key');(s.detectors||[]).forEach(k=>need(k,'detector'));need(s.with,'with');need(s.ped,'ped');need(s.at?.spawn,'at');
+   if(['enter','steal','deliver'].includes(s.type)&&s.vehicle&&s.vehicle!=='any')need(s.vehicle,'vehicle');
+   for(const f of s.failIf||[]){need(f.dead,'failIf');need(f.vehicleDestroyed,'failIf');need(f.distance?.key,'failIf')}
+   for(const c of s.shots||[]){need(c.cam?.at?.spawn,'camera');need(c.cam?.look?.spawn,'camera')}for(const p of s.place||[]){need(p.key,'place');need(p.face?.spawn,'place')}
+   for(const[w]of lines(s))if(!keys.has(w)&&!/^[A-Z]/.test(w))errs.add(`${W} "${w}" speaks but is not there`);
+   // is there time to get there? straight line, a third more for the road; 24 m/s is a hard drive, 5 m/s a run
+   if(s.teleport)cur=where(s.teleport)||cur;for(const q of s.spawn||[])spot[q.key]=where(q.at)||spot[q.key];
+   const goal=[...(s.type==='race'?s.checkpoints:[]),where(s.at)||where(s.deliver)||(s.key&&spot[s.key])||(s.type==='steal'&&spot[s.vehicle])].map(where).filter(p=>p&&Number.isFinite(p.x));let far=0;for(const p of goal){if(cur)far+=Math.hypot(p.x-cur.x,p.z-cur.z);cur=p}
+   if(s.timeLimit&&far*1.33/s.timeLimit>(s.onFoot?5:24))errs.add(`${W} ${Math.round(far)} m in ${s.timeLimit} s cannot be done`);else if(s.timeLimit&&far*1.33/s.timeLimit>17)warns.add(`${W} ${Math.round(far)} m in ${s.timeLimit} s is very tight`);
+   if(!QUIET.has(s.type)){last=[...last.slice(-2),s.type];if(last.length===3&&last.every(t=>t===last[0]))warns.add(`three ${s.type} stages in a row at ${i}`)}
+   if(s.type==='jump'){const to=lab.get(s.to);if(to==null){errs.add(`${W} no label ${s.to}`);break}const k=s.if?.flag;if(!s.if){i=to;continue}if(!k){errs.add(`${W} jump.if must be {flag:'name'}`);break}
+    if(k in fl||mine(k)){i=fl[k]?to:i+1;continue}todo.push({i:to,keys,fl:{...fl,[k]:true},last,n:n+1,cur});fl={...fl,[k]:false};i++;continue}
+   if(s.onDone?.flags)fl={...fl,...Object.fromEntries(Object.entries(s.onDone.flags).filter(([k])=>ownFlags.has(k)))};
+   if(s.type==='choice'){const not=Object.fromEntries(s.options.flatMap(o=>Object.keys(o.effects?.flags||{})).filter(k=>!(k in fl)).map(k=>[k,false]));for(const o of s.options){if(o.goto&&!lab.has(o.goto)){errs.add(`${W} option ${o.id} has no label ${o.goto}`);continue}todo.push({i:o.goto?lab.get(o.goto):i+1,keys,fl:{...fl,...not,...(o.effects?.flags||{})},last,n:n+1,cur})}break}
+   if(s.type!=='label')n++;i++}}
+ if(!ends)errs.add('no path reaches the end');
+ S.forEach((s,i)=>{if(!reach.has(i)&&s.type!=='jump')errs.add(`stage ${i} ${s.type} ${s.name||''} can never be reached`);
+  if(!QUIET.has(s.type)&&!s.objective&&s.type!=='minigame'&&!(s.type==='interact'&&s.prompt))(m.kind==='story'?warns:errs).add(`[${i}:${s.type}] has no objective`);
+  if(s.type==='choice'&&s.options.length<2)errs.add(`[${i}] a choice needs two options`)});
+ // people and places
+ for(const q of spawns(m)){if(q.resident&&!IDS[q.resident])errs.add(`${q.key}: unknown resident ${q.resident}`);if(q.type!=='ped')continue;
+  const named=Object.entries(IDS).find(([,v])=>v[0].replace(/^(Sgt|Capt|Dr|Mr|Chief|Sheriff|Deputy|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,'')===(q.name||'').replace(/^(Sgt|Capt|Captain|Dr|Mr|Chief|Sheriff|Deputy|Jailer|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,''));
+  if(named&&!q.resident&&q.name.includes(' ')&&q.preset!=='hamer')warns.add(`${q.key} "${q.name}" is resident ${named[0]} but does not say so`)}
+ if(m.giver?.resident&&!IDS[m.giver.resident])errs.add('unknown giver resident '+m.giver.resident);
+ for(const e of effects(m)){if('opinion'in e)errs.add('uses "opinion": write "opinions"');for(const k in e.opinions||{})if(!IDS[k])errs.add('opinions: unknown resident '+k);for(const k in e.places||{})if(!LOC[k])errs.add('places: unknown place '+k)}
+ for(const q of m.requires?.missions||[])if(!byId.has(q))errs.add('requires unknown mission '+q);
+ for(const s of S)if(s.if?.flag&&!setBy.has(s.if.flag))errs.add('reads a flag nobody sets: '+s.if.flag);for(const k in m.requires?.flags||{})if(!setBy.has(k))errs.add('requires a flag nobody sets: '+k);
+ // calendar
+ const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
+ if(m.kind==='side'){if(!R)warns.add('no date it can read: '+m.date);else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
+   if(b!=null&&b<=R[0])errs.add(`beforeDay ${b} is before its own date`);
+   if(R[1]<=48||R[0]>=108||a>=108);else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
+   for(const c of new Set([...(m.setup?.companions||[]),...spawns(m).filter(q=>FREE[q.preset]).map(q=>q.preset)]))if(FREE[c]&&!FREE[c].some(([x,y])=>R[1]>=x&&R[0]<=y))errs.add(`${c} cannot be here in ${m.date}`);
+   for(const q of m.requires.missions||[]){const p=byId.get(q),r=range(p?.date);if(r&&r[0]>R[1])errs.add(`needs ${q}, which happens later (${p.date})`)}}}
+ const seen=new Set();(function up(id){if(seen.has(id))return;seen.add(id);for(const q of byId.get(id)?.requires?.missions||[]){if(q===m.id)errs.add('requires itself through '+id);up(q)}})(m.id);
+ // words
+ const text=JSON.stringify(m);const gone=REMOVED.exec(text);if(gone&&m.kind==='side')warns.add('mentions a place that is not on the map: '+gone[1]);
+ for(const s of S)for(const[,t]of lines(s)){if(t.length>330)errs.add(`line of ${t.length} characters: ${t.slice(0,50)}...`);if(/[\u2013\u2014\u2018\u2019\u201c\u201d]/.test(t))errs.add('odd punctuation: '+t.slice(0,50))}
+ if(!m.medals?.length)warns.add('no medals');if(m.kind==='side'&&!m.news&&!m.epilogue)errs.add('leaves nothing behind: needs news or an epilogue');
+ const lastSaid=[...S].reverse().find(s=>!['label','jump'].includes(s.type));if(lastSaid&&!lines(lastSaid).length&&!lastSaid.text&&!m.epilogue)warns.add('ends in silence: '+lastSaid.type);
+ if(STATS)console.log(m.id.padEnd(32),`stages ${S.length} steps ${min}-${max} kinds ${new Set(S.map(s=>s.type)).size} choices ${S.filter(s=>s.type==='choice').length} checkpoints ${S.filter(s=>s.checkpoint).length} states ${steps}`);
+ for(const e of errs)errors.push(`${m.id}  ${e}`);for(const w of warns)warnings.push(`${m.id}  ${w}`)}
+
+// ---- the same thing said twice, in different missions
+const grams=new Map(),people=new Map(),numbers={};
+for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.news?.body,m.epilogue,m.blurb].filter(Boolean);
+ for(const t of T){for(const w of t.toLowerCase().match(/\b(eleven|forty|nineteen|fourteen)\b/g)||[])numbers[w]=(numbers[w]||0)+1;const w=t.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);for(let i=0;i+7<=w.length;i++){const g=w.slice(i,i+7).join(' ');put(grams,g,m.id)}}
+ for(const q of spawns(m))if(q.type==='ped'&&!q.resident&&/^[A-Z]\w+ [A-Z]\w+$/.test((q.name||'').replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,'')))put(people,q.name.split(' ').at(-1),q.name.replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,''))}
+const done=new Set();for(const[g,ids]of grams)if(ids.size>1){const k=[...ids].sort().join(' + ');if(done.has(k))continue;done.add(k);if([...ids].some(i=>want('',byId.get(i))))warnings.push(`same words in ${k}: "${g}"`)}
+if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].endsWith(' '+s)).map(v=>v[0]);if(n.size>1||r.length)warnings.push(`surname ${s}: ${[...n,...r].join(', ')}`)}warnings.push('numbers: '+Object.entries(numbers).map(([k,v])=>k+' '+v).join(', '))}
+if(WARN)for(const w of warnings)console.log('warn ',w);for(const e of errors)console.log('ERR  ',e);
+console.log(`${all.filter(([f,m])=>want(f,m)).length} missions walked: ${errors.length} errors, ${warnings.length} warnings${WARN?'':' (--warn shows them)'}`);process.exit(errors.length?1:0);

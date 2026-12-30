@@ -64,7 +64,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
  stages:[
   cut('15 June 1933',[
    shot('ozark_cabin',[-13,2.4,18],'ozark_cabin',4,'',{to:[5,0,-4]}),
-   shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: The ceiling had eleven boards. Then it had water in it. Then there was somebody up there writing.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
+   shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: The ceiling had fourteen boards. Then it had water in it. Then there was somebody up there writing.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
    {grade:'sepia',music:'sorrow',spawn:[BUCK(F('ozark_cabin',-4,5)),BLANCHE(I('ozark_cabin',2,0),{behavior:'work'}),WD(F('ozark_cabin',4,5))],place:[act('bonnie',I('ozark_cabin',0,-1),null,'sleep')]}),
   st('minigame',{game:'poem',opts:{theme:'fever',lines:4,scramble:true},objective:'The words will not stay still. Catch them'}),
   use('@blanche','Take her hand','Somebody is singing a hymn, flat',{hold:2,say:`blanche: I only know the alto.
@@ -84,7 +84,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   st('sneak',{at:I('platte_doctor',0,-1),detectors:['beat'],objective:'Get in without the patrolman seeing your face'}),
   talk(`finch: Third-degree? How large? Show me with your hands. ...Son. That's not a burn, that's an injury to the whole girl.
    clyde: Will you come?
-   finch: I'm sixty-eight and I've a bad heart. I'll get my hat.`,{with:'finch'}),
+   finch: I'm fifty-seven, and my heart is eighty. I'll get my hat.`,{with:'finch'}),
   st('escort',{key:'finch',at:'ozark_cabin',objective:'Get the doctor to the cabin. Mind his heart',inVehicle:true,checkpoint:true,failIf:[{dead:'finch'}],say:`finch: Is it necessary to go SIDEWAYS?`}),jump('nurse'),
   label('sis'),
   go(R('parker_house',-50),'Drive to West Dallas and stop a street short',{checkpoint:true,inVehicle:true,spawn:[ped('watch','deputy',R('parker_house',16,4),{name:'Plain-clothes man',behavior:'guard',faction:'police'}),who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),ped('billie','woman_town',B('parker_house',3,4),{name:'Billie Jean',essential:true})]}),
@@ -108,14 +108,14 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    clyde: Doc, I couldn't promise you three days.`),
   label('bills'),
   talk(`wd_jones: Mr. Clyde. Me and Buck did a store. For the rent. It was only a store.
-   buck: There was a marshal came over the hill. Ira Gentry. Somebody'd told him it was two other fellas.
+   buck: There was a marshal came over the hill. Ira Samms. Somebody'd told him it was two other fellas.
    clyde: Is he dead?
    buck: I used to know how many days I'd been a farmer.`,{music:'sorrow'}),
   ...branch([['st_returned_rattle',talk(`wd_jones: Do we take something back? Like the rattle?
    clyde: No, Dub. There isn't anything to take back.`)]],[talk(`wd_jones: I keep hearing that rattle, Mr. Clyde. We burned it and I keep hearing it.`)]),
   st('defend',{at:'ozark_cabin',seconds:40,heat:2,objective:'Cars on the mountain road. Hold the lane while they get Bonnie on a mattress into the back',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
   st('escape',{heatBelow:1,objective:'Drive like there is a sleeping child in the back',failIf:[{character:'dead'}]}),
-  cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Gentry, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
+  cut('',[shot('fayetteville_store',[-12,3,18],'fayetteville_store',5,`Radio announcer: ...Marshal Ira Samms, who had held the post for five weeks and kept a dairy cow...`,{to:[4,0,-4]}),
    shot('@bonnie',[.7,1.4,1.3],'@bonnie',4,`bonnie: Turn it off. I want to hear the car.`,{near:'fayetteville_store',fov:28})])],
  rewards:{money:10,sympathy:-2,fame:4,items:{bandage:2,salve:2},unlock:{flags:{st_nursed:true}}},medals:[{id:'quiet',text:'Nobody saw you come or go',test:'stealth'},{id:'smooth',text:'A smooth ride',test:'vehicleHealth>70'}]}),
 
@@ -301,7 +301,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
  blurb:'W.D. has gone. Buck is under a stone with room for another name. Clyde has a cake on the back seat, and nobody in Dallas can keep a secret.',
  setup:{hour:15,weather:'cloudy',heat:0,character:'bonnie',teleport:'white_rock'},
  stages:[
-  cut('22 November 1933',[
+  cut('21 November 1933',[
    shot('white_rock',[-14,3,20],'white_rock',5,`Letter: Dear Mr. Clyde. I told them I was tied up the whole time. I hope that is all right. I am seventeen now. W.D.`,{to:[5,0,-4]}),
    shot('@clyde',[1,1.5,1.7],'@bonnie',5,`clyde: He did right.
     bonnie: You told him to say it.
@@ -359,6 +359,6 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','22 November 1933','st_23_
     bonnie: Don't make me laugh, it hurts all the way up.`,{to:[3,0,-3],fov:36}),
    shot('@clyde',[.7,1.4,1.3],'@clyde',5,`clyde: They fired on my mother. I've been running since I was seventeen. I'm through just running.
     clyde: I'm going to open that door.`,{near:'juke_joint',fov:26,to:[0,0,-.2]})],{music:'sorrow'})],
- rewards:{money:5,sympathy:4,fame:10,items:{pie:1},unlock:{flags:{st_vow:true}}},medals:[{id:'family',text:'Harm nobody in front of your mother',test:'noKills'},{id:'cake',text:'Finish in under sixteen minutes',test:'time<960'}],
+ rewards:{money:5,sympathy:4,fame:10,items:{pie:1},unlock:{flags:{st_vow:true,gang_wd_jones:false}}},medals:[{id:'family',text:'Harm nobody in front of your mother',test:'noKills'},{id:'cake',text:'Finish in under sixteen minutes',test:'time<960'}],
  news:{headline:'SHERIFF\'S TRAP FAILS',body:'Four officers fired more than a hundred rounds at a range of twenty-five yards. "They are not human," said one. Mrs. Barrow and Mrs. Parker, who were standing nearby, asked to be taken home.'}}),
 ];

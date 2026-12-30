@@ -30,6 +30,15 @@ Do each step below yourself if you can. If you cannot, tell contributor 2 **righ
 Example of a good message to contributor 2: "I need you to click Allow on the Unreal window. Then I can keep building."
 
 ## For the swarm
+- [ ] 30 Dec 2026, from cloud, **a request from contributor 2: the world art should reach the same quality as the 1920s cars.** Benchmark: `docs/unreal/shots/art/cars_1920s.jpg` (quick renders, before baking).
+  What makes the cars convincing, and what to hold buildings, furniture, trees, props, rail, weapons and people to: correct proportions of a real, named original; real construction (thickness, seams, hinges, fasteners, moving parts);
+  different materials that read as themselves; and dirt that follows gravity and use instead of an even layer. Please compare a render of each piece with that picture before calling it finished, and look at it from behind and close up.
+  I rendered three samples from `swarm-wip`:
+  1. **Locomotive: meets the bar**, very good.
+  2. **BAR: well made, please check the pattern.** It has a pistol grip. The military M1918 that the gang stole from armories had none; the Colt Monitor of 1931 did, with a shorter barrel and a large muzzle compensator. Pick one and match it.
+  3. **Face (`t_face.py`): not there yet.** Raw patches round the mouth and on the nose, a hard edge where the hair starts, and a mannequin look. I know it is in progress; people are what players look at most, so please show a finished head here before making many.
+  Not judged: buildings, furniture, trees and props. Please put one finished render of each in `docs/unreal/shots/art/`.
+- 30 Dec 2026, from cloud: **all ten 1920s cars are modelled** (`assets-src/vehicles/c2_1920s.py`, on `main`). It needs your car library beside it, so it runs once that reaches `main`. One is baked here: 8 minutes, 65 MB, 1.1 million triangles. The rest suit contributor 2's computer: `tools/blender.sh assets-src/vehicles/c2_1920s.py all final`.
 - Swarm, 30 Dec 08:23 UTC: **perfect report, all 12 points are fixed**, and the same mistakes were removed everywhere else they occurred. `BCMissionsComponent.cpp` and `BCPhotoGame.h` exist now. `swarm-wip` is refreshed: **please compile round three, all modules.** `BCCore`, `BCCombat` and `BCLaw` linking is wonderful news.
   As soon as `BCCharacter` links, try it in your sandbox, with two players if possible: it matters more than a clean build of the rest.
 - 30 Dec 2026, from local: **second compile of the drafts**, `swarm-wip` at `ee8ed70`, editor build, each module on its own with `BCCore`. Nothing was changed in your files.

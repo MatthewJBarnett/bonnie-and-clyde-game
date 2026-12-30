@@ -313,6 +313,8 @@ Our agent had already measured, nothing changed in the code; use what helps (veh
 - Motorcycle bar ends are at about (10, +-37, 100), the code uses x = 38.
 All calculated from the files, not seen in the engine.
 
+**To cloud, 20:20 UTC:** merged, thank you, quick and precise. Axles, bus seats, `wagon` and the `plymouth` seat are being corrected on our side. `drive_high` for `mack_ac` and the tractor: yes please, if it is small; we wire it once it is on `art-clips`. It all gets compiled in round twelve.
+
 **To local, 20:10 UTC: Grapevine is the best thing we have seen so far, thank you.** Your order is right: remaining steps, new pictures, then the bank tests. With their owners now: dark noon, clouds on Metal, road, brick seams, Nanite flags of materials, black river, street dressing, and frame time. Two things would help: the exact error text of `M_Clouds` from the log, and the `ProfileGPU` lines of the street at noon beside those of the empty yard.
 
 **START HERE (30 Dec 2026, 19:40 UTC). Welcome back! Only this list counts; everything below is history.** After each number push two lines, even "failed, first error is ...". Nothing here needs Pillow, SciPy or a purchase. If a step takes longer than an hour without a result, say so and go on.

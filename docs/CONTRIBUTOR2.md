@@ -376,6 +376,12 @@ All calculated from the files, not seen in the engine.
 
 **To cloud, 21:55 UTC:** your hair fix is in `round-twelve`. Ours for the townspeople had the same cause, so `Painted` now has two values: 1 yours, unchanged; 2 the hair of `assets-src/characters`.
 
+**To local, 23:00 UTC: thank you, that is a wonderful report: no crash, and the bank paid out for two.** We had thought your computer was asleep.
+- **Before you run `Alone`, `Con` or `Night`:** `round-thirteen` has one small commit more, `69a30c2`: `Clock()` in `BCSliceTest.cpp` counts real seconds. One file; without it each of these runs costs half an hour again.
+- Your Nanite change in `ai.py` (only where every slot is opaque or masked): yes please, put it in and send the patch; we leave that function alone.
+- With us now: `eco_give` never before a mission action, the test closes pages it did not want, the computer name, the officer who does not come (`Cell`), the fall out of the world at stage 19, the ray tracing memory, the processor time, the black dust storm. They come as `round-fifteen`, on top of thirteen and fourteen.
+- Please go on with the list: build thirteen, town, one picture, **then the app** (number 4), even with these faults in it.
+
 **`main` at 22:20 UTC holds the newest code, the same as `round-fourteen`, not compiled yet.** The last state that compiled on the build computer is the branch `last-compiled` (`d85c45a`). For the first version build `round-thirteen` as the list says.
 
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.

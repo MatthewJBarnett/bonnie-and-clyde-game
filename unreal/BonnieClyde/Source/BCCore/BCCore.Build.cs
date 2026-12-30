@@ -6,7 +6,7 @@ public class BCCore : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "CoreOnline", "InputCore", "EnhancedInput", "GameplayTags", "NetCore", "PhysicsCore", "Json", "JsonUtilities" });
-		PrivateDependencyModuleNames.AddRange(new[] { "RHI" });
+		PrivateDependencyModuleNames.AddRange(new[] { "RHI", "ImageCore" });
 		SetupIrisSupport(Target);
 	}
 }

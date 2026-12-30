@@ -32,6 +32,7 @@
 #include "GameplayEffect.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -1772,7 +1773,14 @@ void UBCCombatComponent::TickThreat()
 	const FVector End = Origin + Direction * 1200.0;
 	const bool bSolid = World->TraceSolid(Origin, End, -1.0, Ignore, Solid, Point);
 	FBCPersonHit Hit;
-	if (World->TracePeople(Origin, bSolid ? Point : End, -1.0, Ignore, Hit) && Hit.Person && !Hit.Person->IsPlayerSide() && Hit.Person->GetCondition() == EBCCondition::Able)
+	bool bFound = World->TracePeople(Origin, bSolid ? Point : End, -1.0, Ignore, Hit);
+	if (!bFound && bSolid)
+	{
+		// The bars of a teller's cage stop a line, and frighten nobody less.
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+		bFound = Things && World->TracePeople(Origin, Origin + Direction * 450.0, -1.0, Ignore, Hit) && Hit.Person && Things->IsAcrossCounter(GetOwner()->GetActorLocation(), Hit.Person->GetOwner()->GetActorLocation());
+	}
+	if (bFound && Hit.Person && !Hit.Person->IsPlayerSide() && Hit.Person->GetCondition() == EBCCondition::Able)
 	{
 		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_Combat_Threatened, GetOwner(), Hit.Person->GetOwner(), Hit.Location, GetEquipped(), Hit.Distance * 0.01f);
 	}

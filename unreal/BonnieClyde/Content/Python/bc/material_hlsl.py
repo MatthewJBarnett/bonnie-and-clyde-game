@@ -113,10 +113,23 @@ float open = 1 - saturate(Sheltered);
 	}
 }
 
-// No two square metres have aged alike.
+// No two square metres have aged alike. The small patterns repeat every few metres, which shows from afar: there they give way to patches of
+// 17 and 59 metres, turned so that no two grids agree. Only on things that stand still: a car must not change colour as it drives.
 float3 c = Base;
-float shade = (big.r - 0.5) + 0.35 * (mid.r - 0.5);
-c *= 1 + Macro * 0.55 * shade;
+float step_ = max(length(DX), length(DY));
+float close_ = 1 - 0.75 * smoothstep(1.5, 8.0, step_);
+float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
+[branch] if (dot(abs(P - WP), 1) < 1)
+{
+	float2 wide1 = float2(dot(WP.xy, float2(0.829, 0.559)), dot(WP.xy, float2(-0.559, 0.829)));
+	float2 wide2 = float2(dot(WP.xy, float2(0.423, -0.906)), dot(WP.xy, float2(0.906, 0.423)));
+	float3 wide = F.Read(Masks1, Masks1Sampler, wide1 / 1700.0, (step_ / 1700.0).xx * float2(1, 0), (step_ / 1700.0).xx * float2(0, 1)).rgb;
+	float3 vast = F.Read(Masks1, Masks1Sampler, wide2 / 5900.0, (step_ / 5900.0).xx * float2(1, 0), (step_ / 5900.0).xx * float2(0, 1)).rgb;
+	shade += 0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5);
+	// Drier here, damper there: a little of the hue moves as well.
+	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro));
+}
+c *= max(0.35, 1 + Macro * 0.55 * shade);
 c = lerp(c, dot(c, float3(0.2126, 0.7152, 0.0722)) * float3(1.05, 1.0, 0.92), saturate(shade) * Macro * 0.4);
 float r = Rough;
 float m = Metal;
@@ -405,7 +418,8 @@ return o;
 # ---------------------------------------------------------------- a lit room behind a pane that nobody can enter
 kind('Room', dict(
     UV='float2', ViewT='float3', Seed='float', Night='float', Depth='float', LitShare='float', Curtain='float', Warm='float3', Nits='float',
-), dict(OutEmissive='float3'), """
+    P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D',
+), dict(OutEmissive='float3', OutN='float3', OutRough='float'), """
 float2 h = F.Hash2(float2(floor(Seed * 977.0), 3.1));
 float2 k = F.Hash2(float2(floor(Seed * 977.0), 7.7));
 float lit = step(h.x, LitShare) * Night;
@@ -429,9 +443,22 @@ float3 toLamp = hit - lamp;
 float fall = 0.35 / (0.12 + dot(toLamp, toLamp));
 float curtain = Curtain * step(k.y, 0.75) * smoothstep(0.08 + 0.3 * h.y, 0.02 + 0.3 * h.y, min(start.x, 1 - start.x)) ;
 float folds = 0.75 + 0.25 * sin(start.x * 95 + sin(start.y * 6) * 0.6);
-float3 seen = lerp(c * fall, float3(0.62, 0.52, 0.36) * folds * 0.5, curtain);
+// A roller blind, let down as far as whoever lives there likes. No two in a row are the same.
+float drop = k.x < 0.7 ? 0.08 + 0.62 * frac(h.y * 7.31 + k.y) : 0;
+float blind = Curtain * smoothstep(drop + 0.006, drop, start.y) * step(0.001, drop);
+float3 cloth = lerp(float3(0.62, 0.52, 0.36) * folds, float3(0.5, 0.44, 0.3) * (0.94 + 0.06 * sin(start.x * 3.1)), blind);
+float hung = max(curtain, blind);
+float3 seen = lerp(c * fall, cloth * 0.5, hung);
 OutEmissive = seen * Warm * lit * Nits;
-return lerp(c * 0.05, float3(0.45, 0.4, 0.32) * folds, curtain);
+// Drawn glass is never flat and no sash hangs true, so each pane shows another piece of the sky, bent.
+float2 at_, ax, ay;
+F.Plane(P, DX, DY, ProjN, at_, ax, ay);
+float3 bend = F.Read(Masks1, Masks1Sampler, at_ / 170.0 + h, ax / 170.0, ay / 170.0).rgb;
+float3 film = F.Read(Masks1, Masks1Sampler, at_ / 61.0 + k, ax / 61.0, ay / 61.0).rgb;
+OutN = normalize(float3((h - 0.5) * 0.022 + (bend.rg - 0.5) * 0.045, 1));
+OutRough = saturate(0.035 + 0.16 * smoothstep(0.55, 0.95, film.g));
+float dust = 0.10 * smoothstep(0.4, 0.9, film.g) + 0.10 * smoothstep(0.8, 1.0, start.y);
+return lerp(lerp(c * 0.05, cloth * 0.85, hung), float3(0.3, 0.25, 0.18), dust);
 """)
 
 # ---------------------------------------------------------------- dirty window glass
@@ -454,6 +481,76 @@ OutN = normalize(float3(wave + d * drop * 2.2, 1));
 OutRough = saturate(0.02 + 0.22 * Smears * smoothstep(0.5, 0.9, big.r) * (1 - wet) + 0.05 * runs.r);
 OutDirt = dirt * (1 - 0.6 * wet);
 return DustColor * (0.7 + 0.4 * big.b);
+""")
+
+# ---------------------------------------------------------------- one colour for each instance, packed into a number: 0 none, else rrggbb + 1
+kind('Unpack', dict(V='float'), dict(), """
+if (V < 0.5) return float3(1, 1, 1);
+float c = V - 1.0;
+float r = floor(c / 65536.0);
+float g = floor((c - r * 65536.0) / 256.0);
+float b = c - r * 65536.0 - g * 256.0;
+float3 v = float3(r, g, b) / 255.0;
+return lerp(v / 12.92, pow((v + 0.055) / 1.055, 2.4), step(0.04045, v));
+""")
+
+# ---------------------------------------------------------------- boxes: no board, stone or sill has a razor's edge
+# L: place inside of the unit box, -50 to 50. AX AY AZ: its axes in the world, as long as its scale.
+kind('BoxEdge', dict(
+    N='float3', VN='float3', L='float3', AX='float3', AY='float3', AZ='float3', P='float3', DX='float3', DY='float3', Radius='float', Wear='float', Masks1='Texture2D', Color='float3', Rough='float',
+), dict(OutN='float3', OutRough='float'), """
+float3 size = max(float3(length(AX), length(AY), length(AZ)), 0.0001);
+float3 gap = max(50 - abs(L), 0) * size;
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, VN, uv, ux, uy);
+float3 chips = F.Read(Masks1, Masks1Sampler, uv / 37.0, ux / 37.0, uy / 37.0).rgb;
+// Thin boards keep most of their face.
+float3 r = min(Radius * (0.45 + 1.1 * chips.g), 22 * size);
+float3 w = saturate(1 - gap / max(r, 0.01));
+float3 turned = AX / size.x * (L.x < 0 ? -1 : 1) * w.x + AY / size.y * (L.y < 0 ? -1 : 1) * w.y + AZ / size.z * (L.z < 0 ? -1 : 1) * w.z;
+// Narrower than a pixel: gone, or it would sparkle.
+float seen = saturate(2 - 2 * max(length(DX), length(DY)) / max(Radius, 0.01));
+OutN = normalize(N + (normalize(turned + VN * 0.001) - VN) * seen);
+float edge = saturate(w.x + w.y + w.z - 1) * seen * Wear * smoothstep(0.35, 0.7, chips.r);
+OutRough = lerp(Rough, max(Rough, 0.7), edge);
+return Color * (1 + 0.55 * edge);
+""")
+
+# ---------------------------------------------------------------- pages of signs: one picture for sixty signs, each instance shows its own piece
+kind('Page', dict(
+    Color='Texture2D', Orm='Texture2D', Rect='float4', L='float3', AX='float3', AY='float3', AZ='float3', VN='float3', P='float3', DX='float3', DY='float3', Masks1='Texture2D', Wear='float', Texels='float', BackColor='float3',
+), dict(OutRough='float', OutMetal='float', OutMask='float'), """
+float3 size = max(float3(length(AX), length(AY), length(AZ)), 0.0001);
+float3 off = L.x * AX + L.y * AY + L.z * AZ;
+// Right and up as somebody sees them who stands in front of this face.
+bool flat_ = abs(VN.z) > 0.9;
+float3 up = flat_ ? AX / size.x : float3(0, 0, 1);
+float3 right = normalize(cross(up, -VN));
+up = cross(-VN, right);
+float wide = 100 * (abs(dot(AX, right)) + abs(dot(AY, right)) + abs(dot(AZ, right)));
+float tall = 100 * (abs(dot(AX, up)) + abs(dot(AY, up)) + abs(dot(AZ, up)));
+float2 t = float2(dot(off, right) / max(wide, 0.01) + 0.5, 0.5 - dot(off, up) / max(tall, 0.01));
+float2 span = Rect.zw - Rect.xy;
+float2 inset = 0.75 / max(Texels, 1.0);
+float2 uv = clamp(Rect.xy + saturate(t) * span, Rect.xy + inset, Rect.zw - inset);
+float2 ux = float2(dot(DX, right) / max(wide, 0.01), -dot(DX, up) / max(tall, 0.01)) * span;
+float2 uy = float2(dot(DY, right) / max(wide, 0.01), -dot(DY, up) / max(tall, 0.01)) * span;
+float4 art = Color.SampleGrad(ColorSampler, uv, ux, uy);
+float3 orm = Orm.SampleGrad(OrmSampler, uv, ux, uy).rgb;
+// Only the broad faces are painted.
+float deep = 100 * (abs(dot(AX, VN)) + abs(dot(AY, VN)) + abs(dot(AZ, VN)));
+float face = step(deep, min(wide, tall) + 0.01);
+float2 q, qx, qy;
+F.Plane(P, DX, DY, VN, q, qx, qy);
+float3 old = F.Read(Masks1, Masks1Sampler, q / 71.0, qx / 71.0, qy / 71.0).rgb;
+float3 fine = F.Read(Masks1, Masks1Sampler, q / 13.0, qx / 13.0, qy / 13.0).rgb;
+// Rust starts at the rim and at the nails.
+float rim = min(min(t.x, 1 - t.x) * wide, min(t.y, 1 - t.y) * tall);
+float bad = saturate(Wear * 1.5 * smoothstep(0.52, 0.72, old.g * 0.7 + fine.g * 0.3 + 0.22 * saturate(1 - rim / 6.0)));
+OutMask = face > 0.5 ? art.a * (1 - bad) : 0;
+OutRough = lerp(lerp(0.6, orm.g, face), 0.9, bad);
+OutMetal = orm.b * face * (1 - bad);
+return lerp(lerp(BackColor, art.rgb, face), float3(0.15, 0.06, 0.025) * (0.6 + 0.8 * fine.b), bad);
 """)
 
 LAYERED_MESH = layered(3)

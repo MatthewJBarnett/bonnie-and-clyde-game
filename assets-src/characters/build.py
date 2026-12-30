@@ -7,7 +7,7 @@ Writes unreal/BonnieClyde/SourceArt/characters/<id>/body.glb"""
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wear import *; import story; from glb import Glb
-OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters'); VARIANTS = dict(man_town=6, woman_town=6, worker=5, farmer=5, woman_country=5, police=6, deputy=4, guard=3, gangster=4, waitress=3, banker=3, hobo=3, drifter=3, miner=4)
+OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters'); VARIANTS = dict(man_town=6, woman_town=6, worker=5, farmer=5, woman_country=5, police=6, deputy=4, guard=3, gangster=4, waitress=3, banker=3, hobo=3, drifter=3, miner=4, boy=3, girl=3)
 def ids():
     o = []
     for p in story.PRESETS:

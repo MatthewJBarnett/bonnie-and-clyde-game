@@ -410,6 +410,7 @@ void ABCMissionRun::BringSpeaker(const FBCStageDef& Stage)
 	Slot->bArrived = false;
 	Slot->RouteStep = 0;
 	Slot->Route.Reset();
+	Slot->BestGap = -1.0;
 	Slot->Route.Add(BCMissionWorld::FreeSpot(GetWorld(), Goal + FVector(-Gap.Y, Gap.X, 0.0).GetSafeNormal2D() * 110.0, Speaker));
 	Slot->NextThink = 0.0;
 }

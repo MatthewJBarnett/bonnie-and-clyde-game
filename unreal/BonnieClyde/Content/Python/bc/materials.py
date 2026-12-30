@@ -376,6 +376,35 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, **defaults):
                   Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'))
 
 
+def box_space(g):
+    """For the unit box of the building scripts: the place inside of it, and its three axes in the world, as long as its scale."""
+    if 'box space' not in g.params:
+        source, target = unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE, unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD
+        out = {axis: g.one('Transform', g.constant(unit), transform_source_type=source, transform_type=target) for axis, unit in (('AX', (1, 0, 0)), ('AY', (0, 1, 0)), ('AZ', (0, 0, 1)))}
+        out['L'] = g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS, local_origin=unreal.LocalPositionOrigin.INSTANCE)
+        g.params['box space'] = out
+    return g.params['box space']
+
+
+def instance_number(g, index):
+    key = f'number {index}'
+    if key not in g.params:
+        g.params[key] = g.node('PerInstanceCustomData', data_index=index, const_default_value=0.)
+    return g.params[key]
+
+
+def instance_tint(g):
+    """A colour that every instance brings by itself. TintSlot says which of its first six numbers holds it; bc/world_buildings.py writes them."""
+    if 'instance tint' not in g.params:
+        slot, value = g.scalar('TintSlot', 0., 'Instance'), None
+        for i in range(6):
+            share = g.one('OneMinus', g.one('Saturate', g.one('Abs', g.math('Subtract', slot, float(i)))))
+            part = g.math('Multiply', instance_number(g, i), share)
+            value = part if value is None else g.math('Add', value, part)
+        g.params['instance tint'] = g.code('Unpack', V=value)
+    return g.params['instance tint']
+
+
 def vertex_color(g):
     v = g.node('VertexColor')
     names = [str(n) for n in MEL.get_material_expression_output_names(v)]
@@ -441,9 +470,10 @@ def kit():
     n = detail_normal(g, scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv)), uv, .25)
     names = [str(x) for x in MEL.get_material_expression_output_names(bc)]
     tex = (bc, 'RGBA') if 'RGBA' in names else g.append(bc, (bc, 'A'))
+    white, own = g.constant((1, 1, 1)), instance_tint(g)
     k = g.code('Kit', Tex=tex, VC=vertex_color(g), AO=(orm, 'R'), RoughIn=(orm, 'G'), MetalIn=g.one('Saturate', g.math('Multiply', (orm, 'B'), g.scalar('MetalScale', 1.))),
                P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
-               Tint=g.vector('Tint'), TintAll=g.vector('TintAll'), Chip=g.vector('Chip', (.36, .3, .23)), Vary=g.scalar('Vary', .1), Wear=g.scalar('Wear', .8), KitGrime=g.scalar('KitGrime', 1.),
+               Tint=g.switch('InstanceTint', g.switch('InstanceTintAll', white, own), g.vector('Tint')), TintAll=g.switch('InstanceTint', g.switch('InstanceTintAll', own, white), g.vector('TintAll')), Chip=g.vector('Chip', (.36, .3, .23)), Vary=g.scalar('Vary', .1), Wear=g.scalar('Wear', .8), KitGrime=g.scalar('KitGrime', 1.),
                DustTint=g.vector('DustTint', (.33, .25, .165)), RoughScale=g.scalar('RoughnessScale', 1.), PaletteCount=g.scalar('PaletteCount', 0., 'Palette'),
                **{f'C{i}': g.vector(f'Palette{i}', (1, 1, 1), 'Palette') for i in range(12)})
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, Grime=.2, Streaks=.45, Dust=.05, Macro=.45, Puddle=.6)
@@ -461,14 +491,21 @@ def layered(name, kind, weights, defaults, puddle):
         group = 'Layer ' + d['name']
         prefix = d['name'] + ' '
         pins.update({f'C{i}': g.texture(prefix + 'BaseColor', 'White', 'color', group), f'N{i}': g.texture(prefix + 'Normal', 'FlatN', 'normal', group), f'O{i}': g.texture(prefix + 'ORM', 'DefaultORM', 'masks', group),
-                     f'Weight{i}In': weights(g, i), f'Tile{i}': g.vector(prefix + 'Tile', (d.get('size', 200.), d.get('stochastic', 1.), d.get('relief', 1.)), group), f'Tint{i}': g.vector(prefix + 'Tint', d.get('tint', (1, 1, 1)), group)})
+                     f'Weight{i}In': weights(g, i), f'Tile{i}': g.vector(prefix + 'Tile', (d.get('size', 200.), d.get('stochastic', 1.), d.get('relief', 1.)), group)})
+        tint = g.vector(prefix + 'Tint', d.get('tint', (1, 1, 1)), group)
+        pins[f'Tint{i}'] = g.switch('InstanceTint', instance_tint(g), tint) if name == 'Layered' else tint
     c = g.code(kind, **pins)
     orm = (c, 'OutORM')
     mask = lambda ch: g.one('ComponentMask', orm, r=ch == 'r', g=ch == 'g', b=ch == 'b', a=False)
     ao, rough, metal = mask('r'), mask('g'), mask('b')
+    color_, bent = c, (c, 'OutN')
+    if name == 'Layered':
+        # Boxes of the building scripts have mathematically sharp edges, which is what makes them look like boxes.
+        e = g.code('BoxEdge', N=bent, VN=s['ProjN'], P=s['P'], DX=s['DX'], DY=s['DY'], Radius=g.scalar('EdgeRadius', .7, 'Box'), Wear=g.scalar('EdgeWear', .6, 'Box'), Masks1=pins['Masks1'], Color=c, Rough=rough, **box_space(g))
+        color_, bent, rough = g.switch('BoxEdges', e, c), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
     # The weather code works in tangent space. A normal in world space goes there and comes back.
-    to_tangent = g.one('Transform', (c, 'OutN'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
-    w = weather(g, s, c, rough, metal, ao, to_tangent, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
+    to_tangent = g.one('Transform', bent, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
+    w = weather(g, s, color_, rough, metal, ao, to_tangent, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
     back = g.one('Transform', (w, 'OutN'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=back)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'SPLINE_MESH'))
@@ -541,10 +578,28 @@ def room_window():
     uv = g.uv()
     view = g.one('Transform', g.node('CameraVectorWS'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
     seed = g.math('Add', g.node('PerInstanceRandom'), g.scalar('Seed', 0., 'Room'))
-    r = g.code('Room', UV=uv, ViewT=view, Seed=seed, Night=g.world('Night'), Depth=g.scalar('RoomDepth', 1.3, 'Room'), LitShare=g.scalar('LitShare', .45, 'Room'), Curtain=g.scalar('Curtains', 1., 'Room'),
+    s = space(g)
+    r = g.code('Room', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), UV=uv, ViewT=view, Seed=seed, Night=g.world('Night'), Depth=g.scalar('RoomDepth', 1.3, 'Room'), LitShare=g.scalar('LitShare', .45, 'Room'), Curtain=g.scalar('Curtains', 1., 'Room'),
                Warm=g.vector('LampColor', (1, .64, .33), 'Room'), Nits=g.scalar('Nits', 420., 'Room'))
-    slab = g.substrate('SlabBSDF', DiffuseAlbedo=r, F0=g.constant((.043, .043, .043)), Roughness=g.scalar('PaneRoughness', .06, 'Room'), EmissiveColor=(r, 'OutEmissive'))
+    slab = g.substrate('SlabBSDF', DiffuseAlbedo=r, F0=g.constant((.043, .043, .043)), Roughness=g.one('Saturate', g.math('Multiply', (r, 'OutRough'), g.scalar('PaneRoughness', 1., 'Room'))), Normal=(r, 'OutN'), EmissiveColor=(r, 'OutEmissive'))
     g.finish(slab)
+
+
+def signs(name='Signs', masked=False):
+    """Boxes that show one piece each of a page of signs: instance number 0 is a colour (0 none), 1 to 4 the piece as u0 v0 u1 v1. SignsPainted is only the paint: for walls,
+    5 mm in front of the brick, which shows where the paint has gone. Pages: sign_page()."""
+    settings = dict(blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.4, dither_opacity_mask=True) if masked else {}
+    g = Graph(name, **settings)
+    s = space(g)
+    rect = instance_number(g, 1)
+    for i in (2, 3, 4):
+        rect = g.append(rect, instance_number(g, i))
+    k = g.code('Page', Color=g.texture('BaseColor', 'White', 'color'), Orm=g.texture('ORM', 'DefaultORM', 'masks'), Rect=rect, VN=s['ProjN'], P=s['P'], DX=s['DX'], DY=s['DY'],
+               Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Wear=g.scalar('Wear', .35, 'Sign'), Texels=g.scalar('PageTexels', 4096., 'Sign'), BackColor=g.vector('BackColor', (.06, .045, .032), 'Sign'), **box_space(g))
+    base = g.math('Multiply', k, g.code('Unpack', V=instance_number(g, 0)))
+    w = weather(g, s, base, (k, 'OutRough'), (k, 'OutMetal'), g.constant(1.), g.constant((0, 0, 1)), Grime=.2, Streaks=.4, Dust=.05, Macro=.3, Porous=.35 if not masked else .9)
+    slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'))
+    g.finish(slab, ao=(w, 'OutAO'), mask=(k, 'OutMask') if masked else None)
 
 
 def cloth(name='Cloth', masked=False):
@@ -735,6 +790,15 @@ def instance(path, parent, scalars=None, vectors=None, textures=None, switches=N
     return mi
 
 
+def sign_page(page, color_texture, orm_texture=None, painted=False, wear=None, texels=4096):
+    """The material of a page of signs, where bc/world_buildings.py looks for it: the plan calls it 'atlas:<page>'. Textures: assets or paths. painted: straight on the wall, alpha is paint."""
+    textures = {'BaseColor': color_texture}
+    if orm_texture:
+        textures['ORM'] = orm_texture
+    return instance(f'/Game/Generated/World/Buildings/Materials/MI_Signs_{page}', 'SignsPainted' if painted else 'Signs', textures=textures,
+                    scalars={'Wear': wear if wear is not None else .55 if painted else .35, 'PageTexels': texels}, phys='Brick' if painted else 'Metal')
+
+
 def describe(name):
     m = master(name)
     for title, names in (('scalars', MEL.get_scalar_parameter_names(m)), ('vectors', MEL.get_vector_parameter_names(m)), ('textures', MEL.get_texture_parameter_names(m)), ('switches', MEL.get_static_switch_parameter_names(m))):
@@ -796,7 +860,8 @@ def table():
 
 
 MASTERS = [surface, lambda: surface('SurfaceMasked', masked=True, two_sided=True), lambda: surface('SurfaceSkinned', skinned=True, two_sided=True), kit, layered_mesh, landscape, car_paint, glass, room_window,
-           cloth, lambda: cloth('ClothMasked', masked=True), skin, eye, hair_cards, hair_strands, foliage, lambda: foliage('FoliageMasked', masked=True), bark, decal]
+           cloth, lambda: cloth('ClothMasked', masked=True), skin, eye, hair_cards, hair_strands, foliage, lambda: foliage('FoliageMasked', masked=True), bark, decal, signs, lambda: signs('SignsPainted', masked=True)]
+NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landscape', 'CarPaint', 'Glass', 'RoomWindow', 'Cloth', 'ClothMasked', 'Skin', 'Eye', 'HairCards', 'HairStrands', 'Foliage', 'FoliageMasked', 'Bark', 'Decal', 'Signs', 'SignsPainted')
 
 
 def build():
@@ -808,7 +873,7 @@ def build():
     here = os.path.dirname(os.path.abspath(__file__))
     sources = [os.path.join(here, f) for f in ('materials.py', 'material_hlsl.py')]
     # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed.
-    fresh = all(load(ROOT + '/M_BC_' + n) for n in ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landscape', 'CarPaint', 'Glass', 'RoomWindow', 'Cloth', 'ClothMasked', 'Skin', 'Eye', 'HairCards', 'HairStrands', 'Foliage', 'FoliageMasked', 'Bark', 'Decal'))
+    fresh = all(load(ROOT + '/M_BC_' + n) for n in NAMES)
     failed = []
     if not fresh or any(stamp_changed('master/' + os.path.basename(f), f) for f in sources):
         for make in MASTERS:

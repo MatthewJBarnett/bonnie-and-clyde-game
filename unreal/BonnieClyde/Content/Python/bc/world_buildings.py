@@ -147,7 +147,7 @@ class Assets:
             if colour and not shared:
                 vectors.update({l + ' Tint': colour for l in 'ABC'})
             try:
-                out = mat.instance(path, 'Layered', vectors=vectors, scalars={'TintSlot': 0.0} if shared else None, switches={'InstanceTint': True} if shared else None, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
+                out = mat.instance(path, 'Layered', vectors=vectors, scalars={'TintSlot': 0.0} if shared else None, switches={'BoxEdges': True, 'InstanceTint': bool(shared)}, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
             except RuntimeError as e:
                 unreal.log_warning('world_buildings: %s: %s' % (slot, e))
         elif slot == 'dirt':

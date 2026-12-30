@@ -18,6 +18,7 @@ def stranger(seed, sex='male', age=None, origin=None, weight=None, muscle=None, 
     r = rng_of(seed); fem = sex == 'female'; age = age or int(np.clip(r.normal(40, 13), 18, 82)); origin = origin or r.choice(['british', 'german', 'irish', 'nordic', 'slavic', 'italian', 'mexican', 'black', 'brown', 'choctaw', 'jewish'], p=[.30, .11, .13, .06, .05, .05, .09, .10, .05, .03, .03]); mel, anc = ORIGIN[origin]
     sh = {}
     for k, s in spread_().items(): v = float(np.clip(r.normal(0, .62) * s * strength * (.8 if fem else 1), -.95, .95)); sh[k] = v
+    sh['eyes/{}-eye-height2'] = sh.get('eyes/{}-eye-height2', 0) + .20 # the base looks sleepy
     a, b = r.choice(len(SHAPES), 2, replace=False); sh['head/head-' + SHAPES[a]] = float(r.uniform(.25, .75)); sh['head/head-' + SHAPES[b]] = float(r.uniform(0, .3))
     for n, c in ASYM.items():
         if r.random() < .8: sh[f'asym/asym-{n}-{r.integers(1, c + 1)}-{r.choice(["l", "r"])}'] = float(r.uniform(.08, .42))
@@ -28,3 +29,9 @@ def stranger(seed, sex='male', age=None, origin=None, weight=None, muscle=None, 
     return dict(build=dict(sex=sex, age=int(min(age + 4 + max(0, age - 32) * (.45 if fem else .3), 90)), muscle=mu, weight=w, ancestry=anc, ideal=float(np.clip(r.normal(.42, .16), .05, .8))), shape=sh, tall=h, look=look, brow_z=float(r.normal(0, .10)), recede=float(max(0, r.normal((age - 34) / 40, .3))) if not fem else 0., origin=origin, age=age, sex=sex, gaze=(float(r.normal(0, .02)), 0))
 def vec(D): return np.array([D['shape'].get(k, 0) for k in sorted(spread_())])
 def distance(a, b): return float(np.linalg.norm(vec(a) - vec(b)))
+def child(seed, sex='male', age=None, origin=None):
+    """a child of 6 to 13. Only for the background: never armed, never a target. The base's grown body is exchanged for its child shapes"""
+    r = rng_of(str(seed) + 'child'); age = age or int(r.integers(6, 14)); D = stranger(seed, sex, 25, origin, .45, .5, 1.12 + (age - 6) * .057 + float(r.normal(0, .025)), .7); b = D['build']; b.update(age=25, ideal=.5, weight=.5, muscle=.5); k = float(np.clip((16 - age) / 8, .35, 1)); s = D['shape']; s.pop('mouth/mouth-laugh-lines', 0); s['head/head-age'] = -.2; s['eyes/{}-eye-bag'] = -.3
+    for n, w in base.macro(**{q: v for q, v in b.items()}).items():
+        if '-young' in n: c = n.replace('-young', '-child'); s[n] = s.get(n, 0) - w * k; s[c] = s.get(c, 0) + w * k
+    D['look'].update(age=0., grey=0., stubble=0., beard=0., lipstick=0., powder=0., bags=0., moles=.2, brow=.7, sun=.5); D['age'] = age; D['recede'] = 0.; return D

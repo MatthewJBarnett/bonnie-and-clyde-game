@@ -50,8 +50,16 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
     car('packard','packard',road('dallas_speakeasy',-16,-12),{locked:true,color:0x0c0c0e}),
     ped('wheelman','deputy','Officer Burl Stacey',road('dallas_speakeasy',-10,-9),{behavior:'guard',weapon:'revolver'}),
     ped('bouncer','gangster','Neck Hollis','dallas_speakeasy',{behavior:'guard',weapon:'revolver'})]},
-  {type:'sneak',at:road('dallas_speakeasy',-16,-12),detectors:['wheelman','bouncer'],onFoot:true,objective:'Reach the Packard through the alley without being seen',
-   say:[['bonnie',"Clyde. The driver's got a badge on.",{any:'The driver\'s got a badge on.',bonnie:'{other}. The driver\'s got a badge on.',nelson:'The driver\'s a cop. I\'m not stopping. I\'m just telling you he\'s a cop.'}],['clyde','Then he ought to know better than to leave the window down.',{any:true,dillinger:'Then he\'ll be happy to know where it went. In a while.',if:{party:2}}]]},
+  {type:'choice',prompt:'The driver is a policeman, asleep with his hat over his eyes and the window down. The doorman of the Blue Lantern is watching you cross the street.',timeLimit:20,options:[
+   {id:'round',text:'Bang on the roof. "Captain wants her round the back. Now. He\'s got company."',goto:'ask_him',effects:{flags:{dr_told_stacey:true}}},
+   {id:'wash',text:'Take off your coat, find a bucket, and start washing the car',goto:'wash'}]},
+  label('ask_him'),
+  {type:'dialogue',with:'wheelman',lines:[['wheelman','Huh? Company? What, HER? Lord. Mind the car, will you, bud, I have to go and hide his other hat.'],['clyde','Take your time.',{any:true}]]},
+  jump('in_packard'),
+  label('wash'),
+  {type:'collect',keys:['pk_bucket','pk_rag'],objective:'Nobody ever stopped a person who was washing a car. A bucket from the alley, a rag off the line',spawn:[{key:'pk_bucket',type:'pickup',item:'milk_can',label:'A bucket',at:road('dallas_speakeasy',-24,-10),quest:true},{key:'pk_rag',type:'pickup',item:'bandana',label:'A rag. It was somebody\'s shirt',at:road('dallas_speakeasy',-6,-14),quest:true}],say:[['bouncer','Get behind the ears. He looks behind the ears.'],['wheelman','(Without opening his eyes.) Don\'t scratch her.'],['bonnie','Lift your elbow, Officer.',{any:true}],['wheelman','(He lifts it. Presently he gets out, to give you room, and goes in for a beer.)']]},
+  label('in_packard'),
+  {type:'dialogue',lines:[['bonnie',"Clyde. The driver's got a badge on.",{any:'The driver\'s got a badge on.',bonnie:'{other}. The driver\'s got a badge on.',nelson:'The driver\'s a cop. I\'m not stopping. I\'m just telling you he\'s a cop.'}],['clyde','Then he ought to know better than to leave the window down.',{any:true,dillinger:'Then he\'ll be happy to know where it went. In a while.',if:{party:2}}]]},
   {type:'minigame',game:'hotwire',opts:{difficulty:2,vehicle:'packard'},objective:'Wire the Packard'},
   {type:'enter',vehicle:'packard',objective:'Get in the Packard',onDone:{heat:1.6}},
   {type:'lose',key:'beatcar',distance:150,objective:'Shake off the police car. It keeps saluting',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('beatcop','deputy','Patrolman',road('dallas_speakeasy',-40,-14),{behavior:'drive'}),car('beatcar','ford_police',road('dallas_speakeasy',-42,-14),{driver:'beatcop'})],
@@ -313,7 +321,7 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
    ['bonnie','He brakes when I scream.',{any:'That\'s been said. Usually by a passenger.',nelson:'I don\'t brake late. Everybody else brakes early.',ma_barker:'I\'ve told that one about it till I\'m blue.'}],['mag',"Then stand where he can hear you, honey. Turn two's got a soft edge. I'd not tell Eddie Vale that. I don't care for his moustache.",{any:'Then listen when they say it, honey. Turn two\'s got a soft edge. I\'d not tell Eddie Vale that. I don\'t care for his moustache.'}]]},
   {type:'enter',vehicle:'racer',objective:"Get into Doyle's Ford"},
   {onFail:{flags:{dr_magpie_back_row:true}},type:'race',checkpoints:TRACK,laps:1,rivals:['chevrolet_confederate'],timeLimit:130,objective:'Qualify: one lap against Eddie Vale',music:'chase',checkpoint:true,say:[['mag','Late on the brake! What did I say!']]},
-  {type:'sneak',at:at('kansas_racetrack',34,68),detectors:['lyle'],onFoot:true,objective:'Somebody is under the grandstand with a hacksaw. Get close.',music:'tension',checkpoint:true,say:[['bonnie','Clyde. That\'s not carnival music. That\'s a saw.',{any:'That\'s not carnival music. That\'s a saw.',bonnie:'{other}. That\'s not carnival music. That\'s a saw.',dillinger:'I know that tune. That\'s a hacksaw. I\'ve waited up nights for it.'}]]},
+  {type:'goto',at:at('kansas_racetrack',34,68),radius:5,onFoot:true,objective:'The band has stopped, and the music has not. Go and look under the grandstand',music:'tension',checkpoint:true,say:[['bonnie','Clyde. That\'s not carnival music. That\'s a saw.',{any:'That\'s not carnival music. That\'s a saw.',bonnie:'{other}. That\'s not carnival music. That\'s a saw.',dillinger:'I know that tune. That\'s a hacksaw. I\'ve waited up nights for it.'}]]},
   {type:'dialogue',with:'lyle',lines:[
    ['lyle',"Aw, no. Aw, Mr. Barrow. It's only halfway through. It's only her tie-rod.",{any:'Aw, no. Aw, {name}. It\'s only halfway through. It\'s only her tie-rod.'}],
    ['clyde','Doyle told me she was going to win.',{any:true,nelson:'Doyle told me she was going to win. He told ME.',st_clair:'Mr. Doyle told me that she was going to win.'}],
@@ -337,7 +345,7 @@ clyde: You beat me fair.
 > as: driver
 mag: I did. Do you know that's the first time in four years I've been sure of it? Take the feather. It's a loan. Lose to me again some time.`),onDone:{flags:{dr_magpie_feather:true},money:60}},
   label('paid'),
-  {type:'sneak',at:road('kansas_racetrack',-90,30),radius:10,onFoot:true,detectors:['goon_0','goon_1','goon_2'],objective:"Two thousand people are leaving the fairground by one gate, and Doyle's men are standing at it with bats, reading faces. Go out with the crowd. Carry somebody's baby. Limp",music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{dr_doyle_saw:true}},spawn:[ped('goon','gangster','Doyle bookmaker',road('kansas_racetrack',-60,24),{behavior:'guard',weapon:'bat',count:3,spread:7}),ped('fairgoer','woman_town','Lady with a prize pickle',road('kansas_racetrack',-30,20),{count:6,spread:12,behavior:'wander'})],say:[['doyle',"Four hundred bucks! Thoughtful, I said! THOUGHTFUL!"]]},
+  {type:'escort',key:'pickle',at:road('kansas_racetrack',-96,30),timeLimit:75,checkpoint:true,music:'tension',objective:"Doyle's men are at the only gate with bats, reading faces. An old lady with a first prize pickle would be glad of an arm. Two thousand people are making way for her. Nobody looks at who is holding the arm",onFail:{flags:{dr_doyle_saw:true}},spawn:[ped('goon','gangster','Doyle bookmaker',road('kansas_racetrack',-60,24),{behavior:'guard',weapon:'bat',count:3,spread:7}),ped('fairgoer','woman_town','Lady with a prize pickle',road('kansas_racetrack',-30,20),{count:6,spread:12,behavior:'wander'}),ped('pickle','woman_town','Mrs. Ottoline Krebs, first prize',road('kansas_racetrack',-14,26),{essential:true})],say:[...[['doyle',"Four hundred bucks! Thoughtful, I said! THOUGHTFUL!"]],['pickle','Eleven years I have been second. You may carry it. Do not tilt it.'],['goon_0','Hold on, you two...'],['pickle','Young man, is that a BAT? Stand up straight.']]},
   jump('doyle_saw','dr_doyle_saw'),
   jump('done'),
   label('doyle_saw'),
@@ -553,7 +561,12 @@ odessa: Child, I'm frightened now. I'm eating pie so that I don't have to say it
   {type:'goto',at:'lumber_mill',radius:45,objective:'Drive to the Piney Woods Lumber Mill after dark',checkpoint:true,spawn:[
     ped('hand_a','guard','Night rider',at('lumber_mill',16,12),{behavior:'guard',weapon:'shotgun'}),ped('hand_b','guard','Night rider',at('lumber_mill',-20,14),{behavior:'wander',weapon:'rifle'}),
     pick('book','commissary_book',at('lumber_mill',2,-2),'The commissary book')]},
-  {type:'sneak',at:at('lumber_mill',2,-2),detectors:['hand_a','hand_b'],onFoot:true,objective:"Slip into the back room of the company commissary",music:'tension'},
+  {type:'collect',keys:['cm_top','cm_back','cm_barrel'],timeLimit:80,music:'tension',objective:"It is payday, and the commissary is open late, to get it all back. Be the worst customers they ever had. Ask for what is on the top shelf, and at the back, and in the bottom of the barrel, until both storemen are up ladders",onFail:{heat:1},spawn:[{key:'cm_top',type:'pickup',item:'work_boots',label:'Child\'s shoes, top shelf',at:at('lumber_mill',5,-4),quest:true},{key:'cm_back',type:'pickup',item:'lantern',label:'A lamp chimney, right at the back',at:at('lumber_mill',-3,-6),quest:true},{key:'cm_barrel',type:'pickup',item:'crackers',label:'The LAST cracker in the barrel',at:at('lumber_mill',1,3),quest:true}],say:L(`hand_a: These?
+bonnie: Have you got them in a brown?
+> any
+hand_a: Those ARE brown.
+bonnie: In a sadder brown.
+> any`)},
   {type:'minigame',game:'lockpick',opts:{difficulty:2},objective:"Open Mr. Rourke's desk"},
   {type:'collect',keys:['book'],objective:'Take the commissary book',say:[['bonnie',"'One pair child's shoes, four dollars.' They're a dollar in town. 'One coffin, on account.' On account, Clyde.",{any:'\'One pair child\'s shoes, four dollars.\' They\'re a dollar in town. \'One coffin, on account.\' On account.',bonnie:'\'One pair child\'s shoes, four dollars.\' They\'re a dollar in town. \'One coffin, on account.\' On account, {other}.',floyd:'\'One pair child\'s shoes, four dollars.\' My daddy signed a book like this. He couldn\'t read it, neither.',st_clair:'\'One coffin, on account.\' I\'ve been called a racketeer in two languages, and I never carried a coffin on account.'}],['clyde','How many names?',{any:true,floyd:'How many\'s in it?',if:{party:2}}],['bonnie','Fifty-two.',{any:true,if:{party:2}}]]},
   label('quiet'),

@@ -143,6 +143,15 @@ UBCPopulationAsset* UBCPeopleSubsystem::GetPopulation() const
 		Car(TEXT("truck_mail"), 0.85f, 1600.f, FVector(258, 94, 99), FVector(0.6, 0.4, 0.3), {0x2f3a26});
 		Car(TEXT("truck_oil"), 0.78f, 1600.f, FVector(260, 94, 99), FVector(0.5, 0.4, 1), {0x8a1c14, 0x1f4a2e});
 		Car(TEXT("bus"), 0.86f, 1700.f, FVector(375, 111, 125), FVector(0.8, 0.1, 0.4), {0x23456b, 0x6a231c, 0x2d5038});
+		// The 1920s: with the Model T about half of what drives by, as in 1932. The same numbers as in BCVehicles1920sTraffic.inl and bc/ai.py.
+		Car(TEXT("ford_tt_truck"), 0.62f, 1107.f, FVector(234, 89, 97), FVector(0.4f, 2.2f, 4.5f), {0x15171a, 0x2c3a2e, 0x3a2018, 0x24303a});
+		Car(TEXT("dodge_touring"), 0.84f, 1845.f, FVector(205, 82, 92), FVector(1.5f, 3, 4), {0x23282b, 0x2f3a2c, 0x33251c, 0x3d3a33});
+		Car(TEXT("chevrolet_superior"), 0.86f, 1804.f, FVector(192, 82, 91), FVector(3, 4, 3), {0x2d4a5a, 0x3d4a35, 0x5a2a22, 0x55504a, 0x1a1b1d});
+		Car(TEXT("essex_coach"), 0.9f, 2050.f, FVector(195, 82, 93), FVector(4, 3, 1.5f), {0x4a5238, 0x26364a, 0x4a2420, 0x4d463c, 0x17181a});
+		Car(TEXT("mack_ac"), 0.55f, 1025.f, FVector(282, 104, 122), FVector(1.2f, 0.4f, 0.5f), {0x2a3d2c, 0x1f2c3c, 0x5a2018, 0x4b4a3e});
+		Car(TEXT("studebaker_commander"), 1.f, 2600.f, FVector(215, 82, 92), FVector(2.4f, 1.4f, 0.6f), {0x3b1f22, 0x1f2f3c, 0x2c3a2c, 0x4f473a, 0x141517});
+		Car(TEXT("cadillac_341"), 1.02f, 2600.f, FVector(246, 86, 92), FVector(1.1f, 0.25f, 0.1f), {0x1d3328, 0x121315, 0x2a1518, 0x1c2536, 0x4a4438});
+		Car(TEXT("packard_roadster"), 1.1f, 2600.f, FVector(234, 86, 77), FVector(0.6f, 0.15f, 0.1f), {0xb7a77c, 0x7d1f1a, 0x25364a, 0x1c1d20, 0x6f7a66});
 	}
 	return Population;
 }

@@ -38,7 +38,16 @@
      ],
      [
       "clyde",
-      "Filling stations. A grocery."
+      "Filling stations. A grocery.",
+      {
+       "any": true,
+       "dillinger": "I got nine years for a grocery. I've gone off them.",
+       "nelson": "Cars, mostly. Why, who's asking?",
+       "kelly": "Oh, all sorts. Ask anybody.",
+       "ma_barker": "I have raised four boys, mister. I have seen worse than you.",
+       "st_clair": "I ran a bank of my own, in Harlem. The customers were happier.",
+       "floyd": "A payroll in St. Louis. It wasn't much, and I got caught."
+      }
      ],
      [
       "knuckles",
@@ -46,7 +55,10 @@
      ],
      [
       "bonnie",
-      "Who minds it?"
+      "Who minds it?",
+      {
+       "any": true
+      }
      ],
      [
       "knuckles",
@@ -54,7 +66,12 @@
      ],
      [
       "clyde",
-      "So what's wrong with it?"
+      "So what's wrong with it?",
+      {
+       "any": true,
+       "st_clair": "And yet you are selling it. What is wrong with it?",
+       "ma_barker": "There's always a worm. Where's the worm?"
+      }
      ],
      [
       "knuckles",
@@ -216,11 +233,22 @@
     "say": [
      [
       "bonnie",
-      "That's the bank? I've had bigger closets."
+      "That's the bank? I've had bigger closets.",
+      {
+       "any": true,
+       "st_clair": "That is a bank? I have had larger handbags.",
+       "kelly": "That's it? I got a bathtub bigger than that.",
+       "blanche": "That's the bank? Our Sunday school was bigger.",
+       "dillinger": "That's the bank? You could vault the counter and land in the street."
+      }
      ],
      [
       "clyde",
-      "Leave your gun under the seat. We're only looking."
+      "Leave your gun under the seat. We're only looking.",
+      {
+       "any": true,
+       "ma_barker": "Guns under the seat, and wipe your feet. We're only looking."
+      }
      ]
     ]
    },
@@ -247,7 +275,14 @@
      ],
      [
       "bonnie",
-      "Is it safe here, Mr. Frye? My dollar and I have been through a lot."
+      "Is it safe here, Mr. Frye? My dollar and I have been through a lot.",
+      {
+       "any": true,
+       "ma_barker": "Is it safe here, young man? I've had this dollar since the war.",
+       "st_clair": "Is it safe here, Mr. Frye? I have been disappointed by banks before.",
+       "nelson": "It safe in here? It don't look safe.",
+       "floyd": "Is it safe here, Mr. Frye? My daddy's bank said it was."
+      }
      ],
      [
       "frye",
@@ -255,7 +290,11 @@
      ],
      [
       "clyde",
-      "That your lunch?"
+      "That your lunch?",
+      {
+       "any": true,
+       "ma_barker": "Is that all you're having for lunch?"
+      }
      ],
      [
       "frye",
@@ -281,7 +320,10 @@
     "say": [
      [
       "bonnie",
-      "Handle's worn on one side. Low down. Like something's been kicking it."
+      "Handle's worn on one side. Low down. Like something's been kicking it.",
+      {
+       "any": true
+      }
      ],
      [
       "loomis",
@@ -302,7 +344,10 @@
      ],
      [
       "clyde",
-      "Never said you were."
+      "Never said you were.",
+      {
+       "any": true
+      }
      ],
      [
       "askew",
@@ -346,15 +391,25 @@
     "say": [
      [
       "clyde",
-      "Back door. Two-dollar lock."
+      "Back door. Two-dollar lock.",
+      {
+       "any": true,
+       "dillinger": "Back door. Two-dollar lock, and they were robbed."
+      }
      ],
      [
       "bonnie",
-      "And one telephone wire, all by itself, going over to the store and off to Dallas. Looks lonesome."
+      "And one telephone wire, all by itself, going over to the store and off to Dallas. Looks lonesome.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "That wire's how come nobody gets past Dove Road."
+      "That wire's how come nobody gets past Dove Road.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -417,11 +472,19 @@
     "say": [
      [
       "bonnie",
-      "What if somebody needs a doctor?"
+      "What if somebody needs a doctor?",
+      {
+       "any": true,
+       "blanche": "What if somebody needs a doctor? I'm asking. Somebody always does.",
+       "nelson": "What if somebody calls the law while you're up there admiring it?"
+      }
      ],
      [
       "clyde",
-      "Then we'll be quick."
+      "Then we'll be quick.",
+      {
+       "any": true
+      }
      ],
      [
       "abner",
@@ -450,15 +513,24 @@
     "say": [
      [
       "clyde",
-      "Follow me in ours."
+      "Follow me in ours.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "There's four dozen brooms in the back of that."
+      "There's four dozen brooms in the back of that.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Then nobody'll wonder why it's sitting there. Who'd steal it?"
+      "Then nobody'll wonder why it's sitting there. Who'd steal it?",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -499,15 +571,28 @@
     "say": [
      [
       "bonnie",
-      "You ever driven a mule?"
+      "You ever driven a mule?",
+      {
+       "any": true,
+       "floyd": "Get over, sweetheart. ...I grew up behind one of these.",
+       "st_clair": "I will not be driving the mule."
+      }
      ],
      [
       "clyde",
-      "I've been driven by one."
+      "I've been driven by one.",
+      {
+       "any": true,
+       "floyd": "Since I was six. You talk to the left ear.",
+       "ma_barker": "I was married to one."
+      }
      ],
      [
       "bonnie",
-      "Leave room for us. Then we pull it across behind."
+      "Leave room for us. Then we pull it across behind.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -586,11 +671,22 @@
     "say": [
      [
       "clyde",
-      "Two minutes. You watch the lady and the street."
+      "Two minutes. You watch the lady and the street.",
+      {
+       "any": true,
+       "dillinger": "Two minutes. I'm going over the counter. You watch the lady and the street.",
+       "nelson": "Two minutes. Anybody moves, that's their lookout.",
+       "ma_barker": "Two minutes, and nobody swears in front of that lady."
+      }
      ],
      [
       "bonnie",
-      "And you watch your manners."
+      "And you watch your manners.",
+      {
+       "any": true,
+       "nelson": "I got manners. Ask anybody I left standing.",
+       "floyd": "Yes, ma'am. My mother raised me."
+      }
      ]
     ]
    },
@@ -610,7 +706,13 @@
     "say": [
      [
       "clyde",
-      "Morning. Leave it on the floor."
+      "Morning. Leave it on the floor.",
+      {
+       "any": true,
+       "ma_barker": "Put that down before you hurt yourself, dear.",
+       "kelly": "You know what this is? Then leave yours on the floor.",
+       "st_clair": "Good morning. You will put that on the floor, please."
+      }
      ],
      [
       "askew",
@@ -646,7 +748,13 @@
     "say": [
      [
       "clyde",
-      "Mr. Frye. I'd like your lunch."
+      "Mr. Frye. I'd like your lunch.",
+      {
+       "any": true,
+       "ma_barker": "Mr. Frye, dear. Give me the pail.",
+       "st_clair": "Mr. Frye. I have come for your lunch.",
+       "nelson": "The pail. Not the sandwich. The pail."
+      }
      ],
      [
       "frye",
@@ -654,7 +762,12 @@
      ],
      [
       "bonnie",
-      "Clyde, there's a sandwich."
+      "Clyde, there's a sandwich.",
+      {
+       "bonnie": "{other}, there's a sandwich.",
+       "any": "{other}, there's a sandwich.",
+       "ma_barker": "{other}, there's a sandwich. Don't you dare. That's his."
+      }
      ],
      [
       "frye",
@@ -723,7 +836,13 @@
      ],
      [
       "clyde",
-      "I'm not saying sorry to a safe."
+      "I'm not saying sorry to a safe.",
+      {
+       "any": true,
+       "nelson": "I ain't saying sorry to no safe.",
+       "dillinger": "I've been polite to worse. ...Sorry.",
+       "floyd": "Beg your pardon, old girl."
+      }
      ],
      [
       "frye",
@@ -754,7 +873,11 @@
     "say": [
      [
       "bonnie",
-      "Mr. Leland Frye? This is Mr. Penhallow, of the State Banking Department. I am his secretary. He does not shake hands."
+      "Mr. Leland Frye? This is Mr. Penhallow, of the State Banking Department. I am his secretary. He does not shake hands.",
+      {
+       "as": "secretary",
+       "any": true
+      }
      ],
      [
       "frye",
@@ -762,7 +885,11 @@
      ],
      [
       "clyde",
-      "Hm."
+      "Hm.",
+      {
+       "as": "examiner",
+       "any": true
+      }
      ],
      [
       "frye",
@@ -811,7 +938,11 @@
      ],
      [
       "bonnie",
-      "Since Thursday."
+      "Since Thursday.",
+      {
+       "as": "secretary",
+       "any": true
+      }
      ],
      [
       "frye",
@@ -819,7 +950,11 @@
      ],
      [
       "clyde",
-      "Hm."
+      "Hm.",
+      {
+       "as": "examiner",
+       "any": true
+      }
      ],
      [
       "frye",
@@ -842,37 +977,19 @@
      ],
      [
       "clyde",
-      "(turning round) Hm."
+      "(turning round) Hm.",
+      {
+       "as": "examiner",
+       "any": true
+      }
      ],
      [
       "loomis",
-      "(in the doorway, with a jar of pennies) Leland? Your sign says closed. You're never closed. Who are these people?"
+      "(getting up, with a jar of pennies) Leland? You've put the sign to Closed. You're never closed. Who are these people?"
      ]
     ],
     "with": "frye",
-    "objective": "Turn your back, and do not look round",
-    "spawn": [
-     {
-      "key": "loomis_in",
-      "type": "ped",
-      "preset": "woman_town",
-      "at": {
-       "x": -715,
-       "z": 46,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_bank",
-        0,
-        3
-       ]
-      },
-      "behavior": "idle",
-      "name": "Mrs. Loomis",
-      "faction": "civilian",
-      "essential": true
-     }
-    ]
+    "objective": "Turn your back, and do not look round"
    },
    {
     "type": "choice",
@@ -917,7 +1034,11 @@
      ],
      [
       "bonnie",
-      "...Four hundred and nine, four hundred and ten. You're quite right, Mrs. Loomis."
+      "...Four hundred and nine, four hundred and ten. You're quite right, Mrs. Loomis.",
+      {
+       "as": "secretary",
+       "any": true
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -940,7 +1061,11 @@
      ],
      [
       "bonnie",
-      "(without moving her lips) Mr. Penhallow, I believe that we have about two minutes."
+      "(without moving her lips) Mr. Penhallow, I believe that we have about two minutes.",
+      {
+       "as": "secretary",
+       "any": true
+      }
      ]
     ],
     "objective": "That went badly",
@@ -963,7 +1088,8 @@
       "grapevine_bank",
       0,
       -5
-     ]
+     ],
+     "mark": "safe"
     },
     "prompt": "Turn round now",
     "objective": "Mr. Frye has got it open",
@@ -983,7 +1109,11 @@
      ],
      [
       "bonnie",
-      "Mr. Penhallow will take it to Dallas to be counted."
+      "Mr. Penhallow will take it to Dallas to be counted.",
+      {
+       "as": "secretary",
+       "any": true
+      }
      ],
      [
       "frye",
@@ -1037,7 +1167,10 @@
     "lines": [
      [
       "frye",
-      "Thank you. That's a very clear hand. \"Clyde Barr...\""
+      "Thank you. That's a very clear hand. \"Clyde Barr...\"",
+      {
+       "any": "Thank you. That's a very clear hand. \"{full}.\""
+      }
      ],
      [
       "frye",
@@ -1049,7 +1182,10 @@
      ],
      [
       "bonnie",
-      "Have a good afternoon, Mr. Frye."
+      "Have a good afternoon, Mr. Frye.",
+      {
+       "any": true
+      }
      ]
     ],
     "with": "frye",
@@ -1117,15 +1253,24 @@
     "say": [
      [
       "bonnie",
-      "There goes his lantern. Round the side. Now he's stopped."
+      "There goes his lantern. Round the side. Now he's stopped.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "What's he doing?"
+      "What's he doing?",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Talking to the building."
+      "Talking to the building.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -1207,15 +1352,25 @@
     "say": [
      [
       "clyde",
-      "Don't kick it. He'll hear."
+      "Don't kick it. He'll hear.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "What does it want, then?"
+      "What does it want, then?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Same as anybody. Patience."
+      "Same as anybody. Patience.",
+      {
+       "any": true,
+       "dillinger": "Three to the left, and somebody to believe in it."
+      }
      ]
     ]
    },
@@ -1226,15 +1381,24 @@
     "say": [
      [
       "bonnie",
-      "A hundred and twelve dollars. And a page of footprints, numbered."
+      "A hundred and twelve dollars. And a page of footprints, numbered.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Footprints?"
+      "Footprints?",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "It's a waltz. Put that back."
+      "It's a waltz. Put that back.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -1301,11 +1465,17 @@
     "lines": [
      [
       "bonnie",
-      "Whoever tied that ribbon did it more than once."
+      "Whoever tied that ribbon did it more than once.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Come on. It's a roof. They can pray under it."
+      "Come on. It's a roof. They can pray under it.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Close the lid"
@@ -1323,15 +1493,28 @@
     "lines": [
      [
       "bonnie",
-      "That's the church's."
+      "That's the church's.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "It's a cigar box."
+      "It's a cigar box.",
+      {
+       "any": true,
+       "nelson": "It's a cigar box. It's got money in it. That's what we came for.",
+       "st_clair": "It is a cigar box with forty subscribers. I know precisely what that is."
+      }
      ],
      [
       "bonnie",
-      "It says please, Clyde."
+      "It says please, Clyde.",
+      {
+       "bonnie": "It says please, {other}.",
+       "any": "It says please, {other}.",
+       "blanche": "It says please. My father kept a box like that."
+      }
      ]
     ],
     "objective": "Pick up the box"
@@ -1389,7 +1572,10 @@
     "lines": [
      [
       "bonnie",
-      "Goodbye, Mr. Frye. Thank you for your trouble."
+      "Goodbye, Mr. Frye. Thank you for your trouble.",
+      {
+       "any": true
+      }
      ],
      [
       "frye",
@@ -1443,7 +1629,10 @@
     "say": [
      [
       "clyde",
-      "Through the gap. Mind the paint."
+      "Through the gap. Mind the paint.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -1468,11 +1657,17 @@
     "say": [
      [
       "bonnie",
-      "Pull, you ugly thing. Not you, honey."
+      "Pull, you ugly thing. Not you, honey.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "That'll hold them till somebody finds the man who owns the mule."
+      "That'll hold them till somebody finds the man who owns the mule.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -1511,15 +1706,24 @@
     "say": [
      [
       "clyde",
-      "Dove Road's coming up. This is where they stand."
+      "Dove Road's coming up. This is where they stand.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Nobody's standing."
+      "Nobody's standing.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Nobody told them."
+      "Nobody told them.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -1543,11 +1747,18 @@
     "say": [
      [
       "bonnie",
-      "They'll have our plate by now."
+      "They'll have our plate by now.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Good. They can keep it."
+      "Good. They can keep it.",
+      {
+       "any": true,
+       "kelly": "Good. I hope they spelled it right."
+      }
      ]
     ]
    },
@@ -1558,15 +1769,26 @@
     "say": [
      [
       "bonnie",
-      "Move the brooms."
+      "Move the brooms.",
+      {
+       "any": true,
+       "ma_barker": "Move those brooms. And don't sit on that hat.",
+       "st_clair": "I am not sitting on the brooms."
+      }
      ],
      [
       "clyde",
-      "There's no place to move them to."
+      "There's no place to move them to.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Then hold some."
+      "Then hold some.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -1632,11 +1854,17 @@
     "say": [
      [
       "bonnie",
-      "He wrote to Prudence, didn't he."
+      "He wrote to Prudence, didn't he.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "He didn't have to write. Look behind you."
+      "He didn't have to write. Look behind you.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -1711,7 +1939,10 @@
      ],
      [
       "bonnie",
-      "It was the two of us and a lady with a pass book."
+      "It was the two of us and a lady with a pass book.",
+      {
+       "any": "It was just us and a lady with a pass book."
+      }
      ],
      [
       "knuckles",
@@ -1741,11 +1972,17 @@
      ],
      [
       "clyde",
-      "Hm."
+      "Hm.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "He's still doing it. He's been Mr. Penhallow since noon."
+      "He's still doing it. He's been Mr. Penhallow since noon.",
+      {
+       "any": true
+      }
      ],
      [
       "knuckles",
@@ -1775,7 +2012,10 @@
      ],
      [
       "bonnie",
-      "And nobody woke up."
+      "And nobody woke up.",
+      {
+       "any": true
+      }
      ],
      [
       "knuckles",
@@ -1783,7 +2023,10 @@
      ],
      [
       "clyde",
-      "Nobody got scared, neither."
+      "Nobody got scared, neither.",
+      {
+       "any": true
+      }
      ],
      [
       "knuckles",
@@ -1850,7 +2093,12 @@
    "headline": "GRAPEVINE BANK LOSES ITS LUNCH",
    "body": "The Home Bank of Grapevine reported a loss on Monday. Mr. L. Frye, clerk, was unhurt. He has asked whether anybody signed for it. The Methodist ladies state that their roof fund is being counted."
   },
-  "epilogue": "The next Monday Mr. Frye carried the money to Grapevine in a hat box. On the lid he had painted HAT."
+  "epilogue": "The next Monday Mr. Frye carried the money to Grapevine in a hat box. On the lid he had painted HAT.",
+  "crew": {
+   "text": {
+    "Sign it \"Clyde Barrow\"": "Sign it with your own name"
+   }
+  }
  },
  {
   "id": "bk_gibsland",
@@ -1890,7 +2138,14 @@
      ],
      [
       "bonnie",
-      "We came in for thread."
+      "We came in for thread.",
+      {
+       "any": true,
+       "kelly": "We came in for... thread.",
+       "dillinger": "I'm only here for the thread.",
+       "nelson": "Who says we are anybody?",
+       "floyd": "Just passing, ma'am. Thread, if you have it."
+      }
      ],
      [
       "lucille",
@@ -1898,7 +2153,12 @@
      ],
      [
       "clyde",
-      "You want us to rob a bank for a letter."
+      "You want us to rob a bank for a letter.",
+      {
+       "any": true,
+       "dillinger": "I've been asked to rob banks for a lot of reasons. A letter's new.",
+       "st_clair": "You would like us to rob a bank for a letter. How very sensible."
+      }
      ],
      [
       "lucille",
@@ -1981,7 +2241,10 @@
      ],
      [
       "bonnie",
-      "What's that noise?"
+      "What's that noise?",
+      {
+       "any": true
+      }
      ],
      [
       "lemoine",
@@ -2002,7 +2265,13 @@
      ],
      [
       "clyde",
-      "My word."
+      "My word.",
+      {
+       "any": true,
+       "floyd": "My name. Folks where I come from say it's worth something.",
+       "st_clair": "My word, monsieur. It has never bounced.",
+       "kelly": "Don't you know who I am? ...No. Well, my word, then."
+      }
      ],
      [
       "lemoine",
@@ -2031,11 +2300,18 @@
     "say": [
      [
       "bonnie",
-      "Vault shuts from the inside. Who builds a vault that shuts from the inside?"
+      "Vault shuts from the inside. Who builds a vault that shuts from the inside?",
+      {
+       "any": true,
+       "dillinger": "Vault shuts from the inside. I've been locked in better places than this. Who builds that?"
+      }
      ],
      [
       "clyde",
-      "Somebody who's scared of something bigger than us."
+      "Somebody who's scared of something bigger than us.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -2057,15 +2333,24 @@
     "say": [
      [
       "clyde",
-      "Behind the counter. Over that door. In that baby carriage."
+      "Behind the counter. Over that door. In that baby carriage.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "That's a parasol."
+      "That's a parasol.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "That one's a parasol."
+      "That one's a parasol.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -2152,7 +2437,10 @@
      ],
      [
       "bonnie",
-      "Yes, ma'am."
+      "Yes, ma'am.",
+      {
+       "any": true
+      }
      ],
      [
       "odessa",
@@ -2177,7 +2465,11 @@
     "say": [
      [
       "clyde",
-      "Skiff's tied up under the bank. I'll put a dollar in it so it isn't stealing."
+      "Skiff's tied up under the bank. I'll put a dollar in it so it isn't stealing.",
+      {
+       "any": true,
+       "ma_barker": "Skiff's tied up under the bank. Leave the man a dollar. We're not thieves. ...You know what I mean."
+      }
      ]
     ]
    },
@@ -2282,7 +2574,10 @@
     "say": [
      [
       "bonnie",
-      "One Mississippi. Two Mississippi."
+      "One Mississippi. Two Mississippi.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -2312,11 +2607,17 @@
     "say": [
      [
       "clyde",
-      "Louder."
+      "Louder.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "It's raining in Arcadia. It'll be here when it's here. (She shakes it.)"
+      "It's raining in Arcadia. It'll be here when it's here. (She shakes it.)",
+      {
+       "any": true
+      }
      ],
      [
       "lemoine",
@@ -2346,7 +2647,11 @@
      ],
      [
       "bonnie",
-      "Not yet, Mr. Lemoine. You stay where you are."
+      "Not yet, Mr. Lemoine. You stay where you are.",
+      {
+       "any": true,
+       "blanche": "Not yet, Mr. Lemoine. Say the Lord's Prayer. It's about the right length."
+      }
      ],
      [
       "lemoine",
@@ -2403,7 +2708,10 @@
     "say": [
      [
       "bonnie",
-      "Sun's out. There's a rainbow."
+      "Sun's out. There's a rainbow.",
+      {
+       "any": true
+      }
      ],
      [
       "lemoine",
@@ -2411,7 +2719,11 @@
      ],
      [
       "clyde",
-      "Sit down, Mr. Lemoine. Nobody's going to hurt you. Look at the rainbow."
+      "Sit down, Mr. Lemoine. Nobody's going to hurt you. Look at the rainbow.",
+      {
+       "any": true,
+       "nelson": "Sit down, pop. Look at the rainbow. LOOK at it."
+      }
      ]
     ],
     "onDone": {
@@ -2464,7 +2776,12 @@
      ],
      [
       "clyde",
-      "I'll ask you straight. What would it take for you to make one brave loan?"
+      "I'll ask you straight. What would it take for you to make one brave loan?",
+      {
+       "any": true,
+       "floyd": "I'll ask you straight. My folks lost a farm to a man at a desk like that. What would it take for you to make one brave loan?",
+       "st_clair": "I have made ten thousand loans, monsieur, on nothing but a face. What would it take for you to make one?"
+      }
      ]
     ]
    },
@@ -2541,7 +2858,10 @@
      ],
      [
       "bonnie",
-      "I don't hear anything."
+      "I don't hear anything.",
+      {
+       "any": true
+      }
      ],
      [
       "lemoine",
@@ -2659,7 +2979,10 @@
     "lines": [
      [
       "bonnie",
-      "Speaking of writing. We're going by the post office."
+      "Speaking of writing. We're going by the post office.",
+      {
+       "any": true
+      }
      ],
      [
       "lemoine",
@@ -2717,11 +3040,17 @@
     "say": [
      [
       "bonnie",
-      "He breathes in, that's four. He holds it. Then he lets it go."
+      "He breathes in, that's four. He holds it. Then he lets it go.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "So we walk on the letting go."
+      "So we walk on the letting go.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -2751,7 +3080,10 @@
     "say": [
      [
       "clyde",
-      "(whispering) ...Now. ...Stop. ...Now."
+      "(whispering) ...Now. ...Stop. ...Now.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -2795,7 +3127,11 @@
     "say": [
      [
       "bonnie",
-      "\"My dear Miss Broussard.\" There's eleven of them, Clyde. He's dated every one."
+      "\"My dear Miss Broussard.\" There's eleven of them, Clyde. He's dated every one.",
+      {
+       "bonnie": "\"My dear Miss Broussard.\" There's eleven of them. He's dated every one.",
+       "any": "\"My dear Miss Broussard.\" There's eleven of them. He's dated every one."
+      }
      ]
     ]
    },
@@ -2933,15 +3269,24 @@
     "say": [
      [
       "clyde",
-      "Listen."
+      "Listen.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "I don't hear anything."
+      "I don't hear anything.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "No. She's still looking at her beans."
+      "No. She's still looking at her beans.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -2968,11 +3313,18 @@
     "say": [
      [
       "bonnie",
-      "You ever rowed a boat?"
+      "You ever rowed a boat?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "I've been in one that sank."
+      "I've been in one that sank.",
+      {
+       "any": true,
+       "nelson": "I'm from Chicago. I've put people in 'em."
+      }
      ]
     ],
     "onDone": {
@@ -2992,7 +3344,11 @@
      ],
      [
       "clyde",
-      "You were asleep."
+      "You were asleep.",
+      {
+       "any": true,
+       "ma_barker": "You ought to be in bed, a man your age."
+      }
      ],
      [
       "kern",
@@ -3079,7 +3435,10 @@
      ],
      [
       "bonnie",
-      "And the rest of it?"
+      "And the rest of it?",
+      {
+       "any": true
+      }
      ],
      [
       "kern",
@@ -3130,11 +3489,21 @@
     "say": [
      [
       "clyde",
-      "Did we just borrow money?"
+      "Did we just borrow money?",
+      {
+       "any": true,
+       "nelson": "Wait. We BORROWED it?",
+       "dillinger": "Did I just take out a loan? In a bank? On purpose?"
+      }
      ],
      [
       "bonnie",
-      "Six percent, Clyde."
+      "Six percent, Clyde.",
+      {
+       "bonnie": "Six percent, {other}.",
+       "any": "Six percent, {other}.",
+       "st_clair": "At six percent. I would have asked eight."
+      }
      ]
     ]
    },
@@ -3154,15 +3523,24 @@
     "lines": [
      [
       "bonnie",
-      "She'll ask about the letter."
+      "She'll ask about the letter.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Tell her we didn't find one."
+      "Tell her we didn't find one.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "She'd know. She'd just look at me."
+      "She'd know. She'd just look at me.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Head for home",
@@ -3230,11 +3608,17 @@
      ],
      [
       "bonnie",
-      "What's it say?"
+      "What's it say?",
+      {
+       "any": true
+      }
      ],
      [
       "lucille",
-      "You will notice, Miss Parker, that for once in my life I am not telling anybody."
+      "You will notice, Miss Parker, that for once in my life I am not telling anybody.",
+      {
+       "any": "You will notice, {name}, that for once in my life I am not telling anybody."
+      }
      ]
     ],
     "with": "lucille",
@@ -3291,7 +3675,12 @@
    "headline": "PARISH BANK STRUCK DURING BAD WEATHER",
    "body": "Mr. A. Lemoine, president, was not harmed, and declined to say where he had been. Sheriff Kern asks residents to unload their parasols."
   },
-  "epilogue": "It thundered again that Friday. Mr. Lemoine was seen to walk, with his umbrella, as far as the middle of the street."
+  "epilogue": "It thundered again that Friday. Mr. Lemoine was seen to walk, with his umbrella, as far as the middle of the street.",
+  "crew": {
+   "text": {
+    "Bonnie hums \"Abide with Me\", slowly, against the wall": "Hum \"Abide with Me\", slowly, against the wall"
+   }
+  }
  },
  {
   "id": "bk_boise",
@@ -3331,7 +3720,11 @@
      ],
      [
       "clyde",
-      "And you want them to go missing."
+      "And you want them to go missing.",
+      {
+       "any": true,
+       "floyd": "Ma'am, I've been wanting to burn a drawer of those since I was twenty."
+      }
      ],
      [
       "hattie",
@@ -3343,7 +3736,11 @@
      ],
      [
       "bonnie",
-      "What about the cash?"
+      "What about the cash?",
+      {
+       "any": true,
+       "nelson": "And the cash. There IS cash."
+      }
      ],
      [
       "hattie",
@@ -3438,7 +3835,10 @@
     "say": [
      [
       "bonnie",
-      "Keep the cloth up. Everybody in here's got one on."
+      "Keep the cloth up. Everybody in here's got one on.",
+      {
+       "any": true
+      }
      ],
      [
       "tuttle",
@@ -3463,7 +3863,10 @@
      ],
      [
       "bonnie",
-      "When did he last open it?"
+      "When did he last open it?",
+      {
+       "any": true
+      }
      ],
      [
       "tuttle",
@@ -3488,11 +3891,19 @@
      ],
      [
       "clyde",
-      "...Much obliged."
+      "...Much obliged.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "(outside) Clyde. Did that man just invite us?"
+      "(outside) Clyde. Did that man just invite us?",
+      {
+       "bonnie": "(outside) Did that man just invite us?",
+       "any": "(outside) Did that man just invite us?",
+       "dillinger": "(outside) I've been asked to leave a bank. I've never been asked in."
+      }
      ]
     ]
    },
@@ -3554,11 +3965,17 @@
     "say": [
      [
       "bonnie",
-      "Farmers do it to find the barn."
+      "Farmers do it to find the barn.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "We'll do it to find the Ford."
+      "We'll do it to find the Ford.",
+      {
+       "any": "We'll do it to find the car."
+      }
      ]
     ]
    },
@@ -3627,7 +4044,10 @@
     "say": [
      [
       "clyde",
-      "Two will do. He'll only have the one spare."
+      "Two will do. He'll only have the one spare.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -3696,11 +4116,18 @@
     "say": [
      [
       "bonnie",
-      "I can't see you!"
+      "I can't see you!",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "I'm the one you're standing on!"
+      "I'm the one you're standing on!",
+      {
+       "any": true,
+       "kelly": "That's my foot! That's a forty-dollar shoe!"
+      }
      ]
     ]
    },
@@ -3746,7 +4173,11 @@
     "say": [
      [
       "bonnie",
-      "Miss Harrow, and this is Mr. Coe. Lone Star Surety. You'll excuse the masks. We write the bank's robbery bond."
+      "Miss Harrow, and this is Mr. Coe. Lone Star Surety. You'll excuse the masks. We write the bank's robbery bond.",
+      {
+       "as": "surety",
+       "any": "Harrow, and this is Coe. Lone Star Surety. You'll excuse the masks. We write the bank's robbery bond."
+      }
      ],
      [
       "crane",
@@ -3754,7 +4185,10 @@
      ],
      [
       "bonnie",
-      "Forty thousand dollars."
+      "Forty thousand dollars.",
+      {
+       "any": true
+      }
      ],
      [
       "crane",
@@ -3771,7 +4205,11 @@
      ],
      [
       "clyde",
-      "Depends if there was anything in it."
+      "Depends if there was anything in it.",
+      {
+       "any": true,
+       "st_clair": "It would depend, monsieur, on whether there had been anything in it."
+      }
      ],
      [
       "crane",
@@ -3834,15 +4272,24 @@
     "say": [
      [
       "clyde",
-      "It's open."
+      "It's open.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "He said it sticks."
+      "He said it sticks.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "It's been oiled."
+      "It's been oiled.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -3855,7 +4302,10 @@
      ],
      [
       "bonnie",
-      "What for?"
+      "What for?",
+      {
+       "any": true
+      }
      ],
      [
       "crane",
@@ -3897,7 +4347,10 @@
      ],
      [
       "clyde",
-      "And the vault."
+      "And the vault.",
+      {
+       "any": true
+      }
      ],
      [
       "crane",
@@ -3975,11 +4428,17 @@
     "say": [
      [
       "bonnie",
-      "Hold the bag shut! That's somebody's cow going down the street!"
+      "Hold the bag shut! That's somebody's cow going down the street!",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "I've got it! I've got most of it!"
+      "I've got it! I've got most of it!",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -4019,7 +4478,10 @@
      ],
      [
       "clyde",
-      "(low) Neither can we, friend."
+      "(low) Neither can we, friend.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -4036,15 +4498,24 @@
     "lines": [
      [
       "clyde",
-      "The rope's gone tight."
+      "The rope's gone tight.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "That's you."
+      "That's you.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "I'm not pulling it."
+      "I'm not pulling it.",
+      {
+       "any": true
+      }
      ],
      [
       "beecham",
@@ -4097,11 +4568,17 @@
      ],
      [
       "bonnie",
-      "He's going to walk that rope clear to our car."
+      "He's going to walk that rope clear to our car.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Then we'll say good evening again."
+      "Then we'll say good evening again.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -4124,7 +4601,10 @@
      ],
      [
       "clyde",
-      "Give it here, and hold on to the rope. You'll be home for supper."
+      "Give it here, and hold on to the rope. You'll be home for supper.",
+      {
+       "any": true
+      }
      ],
      [
       "beecham",
@@ -4149,15 +4629,29 @@
     "lines": [
      [
       "bonnie",
-      "He means to say we took it. All of it. Whatever's gone out of that vault, it's us that did it."
+      "He means to say we took it. All of it. Whatever's gone out of that vault, it's us that did it.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Forty thousand dollars. I'd have bought a hat."
+      "Forty thousand dollars. I'd have bought a hat.",
+      {
+       "any": true,
+       "st_clair": "Forty thousand dollars. I would have remembered.",
+       "nelson": "Forty grand! I'd be in Reno!",
+       "dillinger": "Forty thousand. And all I got was a sore throat."
+      }
      ],
      [
       "bonnie",
-      "It isn't funny. Every soul in this county will think we've got their savings."
+      "It isn't funny. Every soul in this county will think we've got their savings.",
+      {
+       "any": true,
+       "floyd": "It ain't funny. These are my kind of people. They'll think I took their savings.",
+       "blanche": "It isn't funny. Every soul in this county will think we've got their savings. I'd think so."
+      }
      ]
     ],
     "objective": "Work out what he is doing"
@@ -4270,11 +4764,17 @@
     "say": [
      [
       "clyde",
-      "Hear that? That's a man kicking a tire."
+      "Hear that? That's a man kicking a tire.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "That's a man kicking the second tire."
+      "That's a man kicking the second tire.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -4302,7 +4802,10 @@
     "say": [
      [
       "clyde",
-      "Count the posts. There's one to every breath."
+      "Count the posts. There's one to every breath.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -4330,11 +4833,17 @@
     "say": [
      [
       "bonnie",
-      "You look like a frog."
+      "You look like a frog.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "You look like his wife."
+      "You look like his wife.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -4480,7 +4989,10 @@
      ],
      [
       "bonnie",
-      "Can you read it on the air?"
+      "Can you read it on the air?",
+      {
+       "any": true
+      }
      ],
      [
       "sparks",
@@ -4488,7 +5000,10 @@
      ],
      [
       "clyde",
-      "Is she somebody?"
+      "Is she somebody?",
+      {
+       "any": true
+      }
      ],
      [
       "sparks",
@@ -4521,15 +5036,26 @@
     "lines": [
      [
       "clyde",
-      "Forty thousand dollars. We'd be the biggest there is."
+      "Forty thousand dollars. We'd be the biggest there is.",
+      {
+       "any": true,
+       "kelly": "Forty thousand dollars. My wife'd have that framed.",
+       "nelson": "Forty thousand dollars. Bigger than Dillinger. Let him say it."
+      }
      ],
      [
       "bonnie",
-      "We'd be the ones who took it from people who eat thistles."
+      "We'd be the ones who took it from people who eat thistles.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "...Yeah."
+      "...Yeah.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Drive",
@@ -4616,7 +5142,10 @@
      ],
      [
       "bonnie",
-      "Why wouldn't they be?"
+      "Why wouldn't they be?",
+      {
+       "any": true
+      }
      ],
      [
       "dixie",
@@ -4624,7 +5153,11 @@
      ],
      [
       "clyde",
-      "And the men outside?"
+      "And the men outside?",
+      {
+       "any": true,
+       "floyd": "And those boys outside? I've stood in that line."
+      }
      ],
      [
       "dixie",
@@ -4788,7 +5321,10 @@
     "lines": [
      [
       "frye",
-      "Mr. Barrow! I have your signature. I've had it framed. Well, I have a frame. I'm getting to it."
+      "Mr. Barrow! I have your signature. I've had it framed. Well, I have a frame. I'm getting to it.",
+      {
+       "any": "{name}! I have your signature. I've had it framed. Well, I have a frame. I'm getting to it."
+      }
      ],
      [
       "frye",
@@ -4823,7 +5359,11 @@
      ],
      [
       "clyde",
-      "This place really a hen house?"
+      "This place really a hen house?",
+      {
+       "any": true,
+       "floyd": "I'd know that smell anywhere. This was a hen house."
+      }
      ],
      [
       "frye",
@@ -4915,7 +5455,10 @@
     "say": [
      [
       "clyde",
-      "Two hundred trucks the same color. They can look all day."
+      "Two hundred trucks the same color. They can look all day.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -4970,7 +5513,10 @@
      ],
      [
       "clyde",
-      "Nothing. Just be slow getting out of the road when we've gone by."
+      "Nothing. Just be slow getting out of the road when we've gone by.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -5037,7 +5583,13 @@
      ],
      [
       "clyde",
-      "I know whose it isn't."
+      "I know whose it isn't.",
+      {
+       "any": true,
+       "floyd": "Theirs. Out there. With the dirty hands.",
+       "nelson": "Yeah. Mine.",
+       "st_clair": "I know whose names are on the tickets."
+      }
      ],
      [
       "frye",
@@ -5114,7 +5666,13 @@
     "say": [
      [
       "bonnie",
-      "Mr. Frye, you've a headache. Go and lie down."
+      "Mr. Frye, you've a headache. Go and lie down.",
+      {
+       "as": "cashier",
+       "any": true,
+       "ma_barker": "Mr. Frye, you look peaked. Go and lie down.",
+       "st_clair": "Mr. Frye, you are unwell. I have paid out more than this before breakfast. Lie down."
+      }
      ],
      [
       "frye",
@@ -5122,7 +5680,11 @@
      ],
      [
       "bonnie",
-      "Next!"
+      "Next!",
+      {
+       "as": "cashier",
+       "any": true
+      }
      ]
     ]
    },
@@ -5165,11 +5727,17 @@
      ],
      [
       "overcoat_0",
-      "Hey. What's she doing?"
+      "Hey. What's she doing?",
+      {
+       "any": "Hey. What's {he|she} doing?"
+      }
      ],
      [
       "clyde",
-      "Paying them."
+      "Paying them.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -5190,11 +5758,18 @@
     "lines": [
      [
       "calvin_line",
-      "Lady, I can't read but I can count."
+      "Lady, I can't read but I can count.",
+      {
+       "any": "{Mister|Lady}, I can't read but I can count."
+      }
      ],
      [
       "bonnie",
-      "So you can. Four and a half. I beg your pardon, Mr. Amberson."
+      "So you can. Four and a half. I beg your pardon, Mr. Amberson.",
+      {
+       "as": "cashier",
+       "any": true
+      }
      ],
      [
       "overcoat_0",
@@ -5255,7 +5830,11 @@
      ],
      [
       "clyde",
-      "You go out there and tell them that."
+      "You go out there and tell them that.",
+      {
+       "any": true,
+       "ma_barker": "Then go out on that step and tell them so. Go on. I'll wait."
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -5280,11 +5859,18 @@
      ],
      [
       "bonnie",
-      "I heard it as I said it. Today. All of it. Dugan!"
+      "I heard it as I said it. Today. All of it. Dugan!",
+      {
+       "as": "cashier",
+       "any": true
+      }
      ],
      [
       "overcoat_0",
-      "That's our money she's handing out!"
+      "That's our money she's handing out!",
+      {
+       "any": "That's our money {he's|she's} handing out!"
+      }
      ]
     ],
     "objective": "That went badly",
@@ -5300,7 +5886,7 @@
    },
    {
     "type": "choice",
-    "prompt": "\"Pruitt, W.\" A boy of about nineteen, with his hat in his hands. \"That's my pa, ma'am. He was on Number Six.\" The sheet says seven dollars. Next to it Mr. Rusk has written: hold.",
+    "prompt": "\"Pruitt, W.\" A boy of about nineteen, with his hat in his hands. \"That's my pa. He was on Number Six.\" The sheet says seven dollars. Next to it Mr. Rusk has written: hold.",
     "options": [
      {
       "id": "a",
@@ -5341,7 +5927,11 @@
      ],
      [
       "bonnie",
-      "Like that, Mr. Frye."
+      "Like that, Mr. Frye.",
+      {
+       "as": "cashier",
+       "any": true
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -5366,7 +5956,11 @@
      ],
      [
       "bonnie",
-      "...Seven dollars, Mr. Pruitt. I'm sorry. I'm so sorry. Sign there."
+      "...Seven dollars, Mr. Pruitt. I'm sorry. I'm so sorry. Sign there.",
+      {
+       "as": "cashier",
+       "any": true
+      }
      ]
     ],
     "objective": "That went badly",
@@ -5390,7 +5984,7 @@
    {
     "type": "survive",
     "seconds": 30,
-    "objective": "The overcoats have finished counting too. Keep Clyde between them and the window until the line is through",
+    "objective": "The overcoats have finished counting too. Stay between them and the window until the line is through",
     "failIf": [
      {
       "dead": "frye"
@@ -5403,7 +5997,12 @@
      ],
      [
       "clyde",
-      "There's two hundred and four of us. Look out of the window."
+      "There's two hundred and four of us. Look out of the window.",
+      {
+       "any": true,
+       "nelson": "Go on, then. Try it. ...No? Look out of the window.",
+       "kelly": "You know who I am? ...Well, look out of the window. You know who THEY are."
+      }
      ]
     ],
     "onDone": {
@@ -5474,7 +6073,10 @@
     "lines": [
      [
       "bonnie",
-      "That's the last of them. There's four hundred and ten dollars nobody's come for."
+      "That's the last of them. There's four hundred and ten dollars nobody's come for.",
+      {
+       "any": true
+      }
      ],
      [
       "frye",
@@ -5523,11 +6125,19 @@
     "say": [
      [
       "clyde",
-      "There's an egg in here."
+      "There's an egg in here.",
+      {
+       "any": true,
+       "floyd": "There's an egg in here. Still warm. Good girl."
+      }
      ],
      [
       "bonnie",
-      "Leave it. He'll want it."
+      "Leave it. He'll want it.",
+      {
+       "any": true,
+       "ma_barker": "You put that back where you found it."
+      }
      ]
     ]
    },
@@ -5890,7 +6500,10 @@
      ],
      [
       "bonnie",
-      "Did he step on you?"
+      "Did he step on you?",
+      {
+       "any": true
+      }
      ],
      [
       "dixie",
@@ -5974,7 +6587,12 @@
    "headline": "DRILLERS BANK ROBBED ON PAYDAY",
    "body": "Accounts differ as to who was robbed. Mr. J. Rusk says that it was him. Mr. L. Frye, manager, has asked the directors for a door that is not a hatch."
   },
-  "epilogue": "The hatch was nailed shut on Friday. On Saturday Mr. Frye took the nails out again, because of the hen."
+  "epilogue": "The hatch was nailed shut on Friday. On Saturday Mr. Frye took the nails out again, because of the hen.",
+  "crew": {
+   "text": {
+    "Bonnie takes the window and pays the men, out loud, before noon": "Take the window yourselves and pay the men, out loud, before noon"
+   }
+  }
  },
  {
   "id": "bk_joplin",
@@ -6015,7 +6633,10 @@
      ],
      [
       "clyde",
-      "Where's the rest go?"
+      "Where's the rest go?",
+      {
+       "any": true
+      }
      ],
      [
       "stan",
@@ -6027,7 +6648,10 @@
      ],
      [
       "bonnie",
-      "What's the trouble with the place?"
+      "What's the trouble with the place?",
+      {
+       "any": true
+      }
      ],
      [
       "stan",
@@ -6146,7 +6770,10 @@
      ],
      [
       "bonnie",
-      "I'd like to ask about a savings account."
+      "I'd like to ask about a savings account.",
+      {
+       "any": true
+      }
      ],
      [
       "effie",
@@ -6197,11 +6824,17 @@
      ],
      [
       "clyde",
-      "There's a man on that roof."
+      "There's a man on that roof.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Everybody in Joplin knows there's a man on that roof."
+      "Everybody in Joplin knows there's a man on that roof.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6263,11 +6896,17 @@
     "say": [
      [
       "bonnie",
-      "\"For hay fever. Not to be given to persons with hay fever.\""
+      "\"For hay fever. Not to be given to persons with hay fever.\"",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Perfect."
+      "Perfect.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6329,7 +6968,10 @@
     "say": [
      [
       "clyde",
-      "He polishes the motor. Who polishes a motor?"
+      "He polishes the motor. Who polishes a motor?",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6366,15 +7008,24 @@
     "say": [
      [
       "clyde",
-      "It'll take them ten minutes to find the man who's got the key."
+      "It'll take them ten minutes to find the man who's got the key.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Who's got the key?"
+      "Who's got the key?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "I have."
+      "I have.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6519,7 +7170,12 @@
      ],
      [
       "bonnie",
-      "Then I'll be one. Is that ham? It smells like Christmas."
+      "Then I'll be one. Is that ham? It smells like Christmas.",
+      {
+       "any": true,
+       "floyd": "Then I'll be one. Is that ham? We used to have one of those every Christmas.",
+       "ma_barker": "Then I'll be one. Is that all they give you? You're a growing man."
+      }
      ],
      [
       "maddox",
@@ -6566,7 +7222,10 @@
      ],
      [
       "bonnie",
-      "Who's we?"
+      "Who's we?",
+      {
+       "any": true
+      }
      ],
      [
       "maddox",
@@ -6647,7 +7306,10 @@
      ],
      [
       "bonnie",
-      "What happened to him?"
+      "What happened to him?",
+      {
+       "any": true
+      }
      ],
      [
       "maddox",
@@ -6676,7 +7338,10 @@
      ],
      [
       "clyde",
-      "(not turning round) ...Afternoon."
+      "(not turning round) ...Afternoon.",
+      {
+       "any": true
+      }
      ],
      [
       "maddox",
@@ -6732,7 +7397,10 @@
      ],
      [
       "bonnie",
-      "And what if he was already in the middle?"
+      "And what if he was already in the middle?",
+      {
+       "any": true
+      }
      ],
      [
       "maddox",
@@ -6740,7 +7408,10 @@
      ],
      [
       "bonnie",
-      "Wouldn't that be something."
+      "Wouldn't that be something.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Keep it going",
@@ -6761,11 +7432,14 @@
     "lines": [
      [
       "maddox",
-      "Likewise. (He stands up. He takes his hat. He walks across the bank to say goodbye to his sister, and stops next to Clyde.) Cold day."
+      "Likewise. (He stands up. He takes his hat. He walks across the bank to say goodbye to his sister, and stops at window two.) Cold day."
      ],
      [
       "clyde",
-      "It's warm in here."
+      "It's warm in here.",
+      {
+       "any": true
+      }
      ],
      [
       "maddox",
@@ -6810,11 +7484,17 @@
     "say": [
      [
       "bonnie",
-      "Is this water?"
+      "Is this water?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Some of it."
+      "Some of it.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6838,7 +7518,10 @@
     "say": [
      [
       "clyde",
-      "Mine whistle blows at twelve. Half the town jumps. We go on the whistle."
+      "Mine whistle blows at twelve. Half the town jumps. We go on the whistle.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -6892,7 +7575,10 @@
      ],
      [
       "bonnie",
-      "That's the ledger."
+      "That's the ledger.",
+      {
+       "any": true
+      }
      ],
      [
       "effie",
@@ -6959,11 +7645,17 @@
      ],
      [
       "bonnie",
-      "She's counting out loud."
+      "She's counting out loud.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "She's enjoying it."
+      "She's enjoying it.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -6979,7 +7671,10 @@
      ],
      [
       "bonnie",
-      "My. She'd been saving that."
+      "My. She'd been saving that.",
+      {
+       "any": true
+      }
      ]
     ],
     "objective": "Sixty"
@@ -7011,7 +7706,10 @@
     "say": [
      [
       "clyde",
-      "Mind the barber pole."
+      "Mind the barber pole.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -7043,7 +7741,10 @@
      ],
      [
       "clyde",
-      "Bless you!"
+      "Bless you!",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -7068,11 +7769,17 @@
     "say": [
      [
       "bonnie",
-      "He's in it. He's pushing the button."
+      "He's in it. He's pushing the button.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "He'll be pushing it a while."
+      "He'll be pushing it a while.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -7102,11 +7809,17 @@
     "say": [
      [
       "bonnie",
-      "What happens at the line?"
+      "What happens at the line?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "They stop, and they shake their fists. It's the law."
+      "They stop, and they shake their fists. It's the law.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -7169,7 +7882,10 @@
      ],
      [
       "stan",
-      "Friday, they did not pay. They said, ask Clyde Barrow."
+      "Friday, they did not pay. They said, ask Clyde Barrow.",
+      {
+       "any": "Friday, they did not pay. They said, ask {full}."
+      }
      ],
      [
       "stan",
@@ -7205,7 +7921,10 @@
      ],
      [
       "clyde",
-      "What'll you do?"
+      "What'll you do?",
+      {
+       "any": true
+      }
      ],
      [
       "stan",
@@ -7266,7 +7985,12 @@
    "headline": "MINERS BANK ROBBED ON A FRIDAY",
    "body": "Chief O. Maddox takes his lunch on the premises every day. He has asked that this not be printed. Miss E. Maddox, head teller, is said to have screamed for a minute and a half and is resting comfortably."
   },
-  "epilogue": "Big Stan stood up in a room on the Tuesday. He read aloud for two hours. At the back, a gray-haired woman moved her lips along with the figures."
+  "epilogue": "Big Stan stood up in a room on the Tuesday. He read aloud for two hours. At the back, a gray-haired woman moved her lips along with the figures.",
+  "crew": {
+   "text": {
+    "Clyde is at window two, with his back to the Chief. \"You are not from Joplin,\" says the Chief, and starts to turn his chair.": "One of you is at window two, back to the Chief. \"You are not from Joplin,\" says the Chief, and starts to turn his chair."
+   }
+  }
  },
  {
   "id": "bk_dallas",
@@ -7314,7 +8038,10 @@
      ],
      [
       "bonnie",
-      "That's the front of it. What's the back of it?"
+      "That's the front of it. What's the back of it?",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -7322,7 +8049,10 @@
      ],
      [
       "clyde",
-      "What do you get, Mr. Tate?"
+      "What do you get, Mr. Tate?",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -7374,11 +8104,19 @@
     "say": [
      [
       "bonnie",
-      "Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing."
+      "Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing.",
+      {
+       "any": true,
+       "dillinger": "Two on the door. Two inside. One on the stairs. One on the roof, and he isn't sneezing. I like it."
+      }
      ],
      [
       "clyde",
-      "That's not a bank. That's a fort with a clock on it."
+      "That's not a bank. That's a fort with a clock on it.",
+      {
+       "any": true,
+       "kelly": "That ain't a bank. That's a fort with a clock on it. ...I left something in the car."
+      }
      ]
     ]
    },
@@ -7398,11 +8136,17 @@
     "say": [
      [
       "clyde",
-      "Everything big goes in there. Coal, paper, money."
+      "Everything big goes in there. Coal, paper, money.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "And that grating goes to the river."
+      "And that grating goes to the river.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -7531,7 +8275,10 @@
      ],
      [
       "clyde",
-      "Fish."
+      "Fish.",
+      {
+       "any": true
+      }
      ],
      [
       "teller",
@@ -7616,7 +8363,10 @@
     "say": [
      [
       "clyde",
-      "Nobody ever looked twice at a Packard with its nose in a garage."
+      "Nobody ever looked twice at a Packard with its nose in a garage.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -7730,7 +8480,10 @@
     "say": [
      [
       "clyde",
-      "What are you folks waiting to take out?"
+      "What are you folks waiting to take out?",
+      {
+       "any": true
+      }
      ],
      [
       "line_0",
@@ -7742,7 +8495,12 @@
      ],
      [
       "bonnie",
-      "(low) Clyde. They're bringing it IN."
+      "(low) Clyde. They're bringing it IN.",
+      {
+       "bonnie": "(low) {other}. They're bringing it IN.",
+       "any": "(low) {other}. They're bringing it IN.",
+       "dillinger": "(low) They're bringing it IN. I've never seen that in my life."
+      }
      ]
     ]
    },
@@ -7762,7 +8520,13 @@
     "say": [
      [
       "clyde",
-      "Everybody sit down! Not you, ma'am, you've got a corset."
+      "Everybody sit down! Not you, ma'am, you've got a corset.",
+      {
+       "any": true,
+       "ma_barker": "Everybody sit down, please! Not you, dear, you've got a corset.",
+       "dillinger": "(from the top of the counter) Everybody sit down! Not you, ma'am, you've got a corset!",
+       "nelson": "Sit DOWN! All of you! Not you, lady, I heard about the corset!"
+      }
      ]
     ],
     "onDone": {
@@ -7838,7 +8602,10 @@
      ],
      [
       "clyde",
-      "We're not robbing it. We're delivering it. Lend me your hat."
+      "We're not robbing it. We're delivering it. Lend me your hat.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -7897,7 +8664,11 @@
      ],
      [
       "clyde",
-      "New bills, new man."
+      "New bills, new man.",
+      {
+       "any": true,
+       "ma_barker": "His mother. He forgot his lunch."
+      }
      ],
      [
       "dguard_0",
@@ -7905,7 +8676,10 @@
      ],
      [
       "bonnie",
-      "The Federal Reserve."
+      "The Federal Reserve.",
+      {
+       "any": "The Federal Reserve."
+      }
      ]
     ]
    },
@@ -8020,23 +8794,38 @@
     "lines": [
      [
       "bonnie",
-      "What time is it?"
+      "What time is it?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Ten past one."
+      "Ten past one.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "What time is it now?"
+      "What time is it now?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "...Tell me the one about the end of the line."
+      "...Tell me the one about the end of the line.",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "It isn't finished. I've only got the last verse."
+      "It isn't finished. I've only got the last verse.",
+      {
+       "any": true
+      }
      ]
     ],
     "hour": 1.2,
@@ -8070,7 +8859,10 @@
     "say": [
      [
       "clyde",
-      "Hear it? Tick, tick, tick. ...There. That's the prettiest sound in Texas."
+      "Hear it? Tick, tick, tick. ...There. That's the prettiest sound in Texas.",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -8091,7 +8883,10 @@
      ],
      [
       "clyde",
-      "Since eleven."
+      "Since eleven.",
+      {
+       "any": true
+      }
      ],
      [
       "dnight",
@@ -8099,7 +8894,10 @@
      ],
      [
       "bonnie",
-      "You sing very nicely. Sit down, please. It's nearly eight."
+      "You sing very nicely. Sit down, please. It's nearly eight.",
+      {
+       "any": true
+      }
      ]
     ],
     "with": "dnight",
@@ -8219,11 +9017,17 @@
     "say": [
      [
       "bonnie",
-      "It's all brand new. It isn't even creased. It smells like shoes."
+      "It's all brand new. It isn't even creased. It smells like shoes.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Sixty seconds. Don't smell it, bag it."
+      "Sixty seconds. Don't smell it, bag it.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -8326,7 +9130,12 @@
      ],
      [
       "bonnie",
-      "Yes. Do they?"
+      "Yes. Do they?",
+      {
+       "any": true,
+       "st_clair": "Yes. I know your kind to the penny. Do they?",
+       "floyd": "Yes, sir. I met you in Sallisaw. You had another name and the same chair."
+      }
      ]
     ]
    },
@@ -8348,7 +9157,10 @@
      ],
      [
       "bonnie",
-      "From this bank?"
+      "From this bank?",
+      {
+       "any": true
+      }
      ],
      [
       "whitlock",
@@ -8367,15 +9179,25 @@
     "lines": [
      [
       "bonnie",
-      "Deeds. Boise City. Boise City. West Dallas. There must be sixty farms in here. And a list of who was told to take their money out before the bank shut."
+      "Deeds. Boise City. Boise City. West Dallas. There must be sixty farms in here. And a list of who was told to take their money out before the bank shut.",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Who was told?"
+      "Who was told?",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Eleven people. The rest were told to have faith."
+      "Eleven people. The rest were told to have faith.",
+      {
+       "any": true,
+       "blanche": "Eleven people. The rest were told to have faith. My father would have had something to say about that word."
+      }
      ]
     ],
     "objective": "Look in the box"
@@ -8393,7 +9215,10 @@
      ],
      [
       "clyde",
-      "You picked a day for it, mister."
+      "You picked a day for it, mister.",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -8495,11 +9320,17 @@
     "say": [
      [
       "bonnie",
-      "Which way?"
+      "Which way?",
+      {
+       "any": true
+      }
      ],
      [
       "clyde",
-      "Slow. With your elbow out of the window. We're rich, we've got nowhere to be."
+      "Slow. With your elbow out of the window. We're rich, we've got nowhere to be.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -8554,11 +9385,17 @@
     "say": [
      [
       "clyde",
-      "Where's the police?"
+      "Where's the police?",
+      {
+       "any": true
+      }
      ],
      [
       "bonnie",
-      "Fishing."
+      "Fishing.",
+      {
+       "any": true
+      }
      ]
     ],
     "onDone": {
@@ -8609,11 +9446,18 @@
     "say": [
      [
       "clyde",
-      "Hold on to something."
+      "Hold on to something.",
+      {
+       "any": true,
+       "nelson": "Hold on. I'm not stopping for anybody."
+      }
      ],
      [
       "bonnie",
-      "I'm holding on to the Federal Reserve!"
+      "I'm holding on to the Federal Reserve!",
+      {
+       "any": true
+      }
      ]
     ]
    },
@@ -8744,7 +9588,10 @@
      ],
      [
       "bonnie",
-      "Page nine. Under the corsets."
+      "Page nine. Under the corsets.",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -8771,7 +9618,10 @@
      ],
      [
       "clyde",
-      "Won't he have copies?"
+      "Won't he have copies?",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -8798,7 +9648,10 @@
      ],
      [
       "bonnie",
-      "You think we shouldn't."
+      "You think we shouldn't.",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -8828,7 +9681,10 @@
      ],
      [
       "bonnie",
-      "How much was in it?"
+      "How much was in it?",
+      {
+       "any": true
+      }
      ],
      [
       "moses",
@@ -8868,11 +9724,19 @@
      ],
      [
       "clyde",
-      "We robbed the biggest bank in Texas and they put it back in the same day."
+      "We robbed the biggest bank in Texas and they put it back in the same day.",
+      {
+       "any": true,
+       "dillinger": "I robbed the biggest bank in Texas and they put it back in the same day. That's never happened in Indiana.",
+       "st_clair": "They stood in line to give a bank their money again. After everything. I shall never understand it, and I am very moved."
+      }
      ],
      [
       "moses",
-      "That's about the size of it, Mr. Barrow. I'd have paid forty dollars to see it."
+      "That's about the size of it, Mr. Barrow. I'd have paid forty dollars to see it.",
+      {
+       "any": "That's about the size of it, {name}. I'd have paid forty dollars to see it."
+      }
      ]
     ],
     "with": "moses",

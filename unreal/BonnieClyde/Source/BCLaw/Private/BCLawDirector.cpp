@@ -236,7 +236,9 @@ bool FBCLawDirector::Populate(FBCLawUnit& Unit, const FBCUnitOrder& Order)
 	if (Order.bCar && Garage)
 	{
 		FBCVehicleSpawn Model;
-		Model.Model = Order.CarModel.IsNone() ? Spec.Car : Order.CarModel;
+		// The Dallas police have a car that can keep up; the marshals of small towns do not.
+		const FName Usual = Order.Agency == EBCLawAgency::Marshal && Law.Witnesses().TownOf(Order.Location, 60.f) == TEXT("dallas") ? FName(TEXT("lincoln_l_police")) : Spec.Car;
+		Model.Model = Order.CarModel.IsNone() ? Usual : Order.CarModel;
 		Model.Transform = FTransform(Facing, Order.Location);
 		Model.Owner = Spec.bPlainCar ? FName(TEXT("civilian")) : FName(TEXT("police"));
 		Model.Seed = FMath::RandRange(1, 1 << 24);

@@ -3,7 +3,7 @@ and that must be equal for everybody or a clip bends people differently. It is f
 Y runs along the bone. X is the hinge: a positive turn about X bends elbow and knee, curls fingers and thumb, bows spine, neck and head forward, lifts nothing sideways. Z completes a right-handed frame.
 Leaves added after the bones of base.py: weapon (in the right hand: Z along the barrel, Y up) and hat (on the crown: Y up, Z to the front)."""
 import json, math
-from anat import *
+from small import *
 AX = os.path.join(H_, 'axes.json'); EXTRA = ('weapon', 'hat')
 @once
 def table(): return [(b[0], b[1]) for b in base.bone_table()] + [('weapon', 'hand_r'), ('hat', 'head')]

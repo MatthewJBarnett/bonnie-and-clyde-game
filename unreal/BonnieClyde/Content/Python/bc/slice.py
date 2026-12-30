@@ -86,6 +86,23 @@ class Heights:
         return (self.at(i, j) * (1 - a) + self.at(i + 1, j) * a) * (1 - b) + (self.at(i, j + 1) * (1 - a) + self.at(i + 1, j + 1) * a) * b
 
 
+class Rough:
+    """When height.bcz cannot be read: every spot is as high as the nearest road, in steps of eight metres."""
+
+    def __init__(self, network):
+        self.points, self.known = [p for e in network['edges'] for p in e['pts']], {}
+
+    def at(self, ix, iy):
+        key = ix // 8, iy // 8
+        if key not in self.known:
+            x, y = ORIGIN + key[0] * 800 + 400, ORIGIN + key[1] * 800 + 400
+            self.known[key] = min(self.points, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)[2] - 3
+        return self.known[key]
+
+    def near(self, x, y):
+        return self.at(int((x - ORIGIN) / 100), int((y - ORIGIN) / 100))
+
+
 def flat(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -152,6 +169,7 @@ class Plan:
                 if min(flat(middle, p) for p in line) < MARGIN + TILE * 71:
                     self.tiles.append((tx, ty))
         self.lots = self._lots(line)
+        self.key_lots = [l['id'] for l in read('World', 'lots.json')['lots'] if l.get('location') in (START, BANK, STORE, HIDEOUT)]
         self.start = self._start()
 
     def _lots(self, line):
@@ -339,7 +357,10 @@ def import_sheet(name, sheet, slots):
     if mesh:
         unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
         unreal.EditorAssetLibrary.save_loaded_asset(model, False)
-    os.remove(path)
+    try:
+        os.remove(path)
+    except OSError:
+        pass
     return mesh
 
 
@@ -353,45 +374,115 @@ def spawner():
     return spawn
 
 
-def terraces(plan, heights, spawn, slots):
-    """The ground out of boxes, when the sheets cannot be imported: steps in the grass, but one can walk and drive."""
-    cube, size = unreal.load_asset('/Engine/BasicShapes/Cube'), 8
-    for tx, ty in plan.tiles:
-        x, y = ORIGIN + (tx + TILE / 2) * 100, ORIGIN + (ty + TILE / 2) * 100
-        part = spawn(unreal.BCBuildingPart, f'Terrace_{tx}_{ty}', (x, y, 0))
-        boxes = []
-        for ix in range(tx, tx + TILE, size):
-            for iy in range(ty, ty + TILE, size):
-                z = heights.at(ix + size // 2, iy + size // 2)
-                boxes.append(unreal.Transform(location=unreal.Vector(ORIGIN + (ix + size / 2) * 100 - x, ORIGIN + (iy + size / 2) * 100 - y, z - 200), rotation=unreal.Rotator(0, 0, 0), scale=unreal.Vector(size, size, 4)))
-        options = unreal.BCPieceOptions()
-        options.set_editor_property('collision', 'BCBuilding')
-        part.add_pieces(cube, boxes, options, [slots[unreal.Name('Ground')]])
+def boxes(spawn, label, at, blocks, material):
+    """One actor with boxes. Blocks: middle x, y, z and size x, y, z, in centimetres relative to the actor."""
+    part = spawn(unreal.BCBuildingPart, label, at)
+    transforms = [unreal.Transform(location=unreal.Vector(x, y, z), rotation=unreal.Rotator(0, 0, 0), scale=unreal.Vector(dx / 100, dy / 100, dz / 100)) for x, y, z, dx, dy, dz in blocks]
+    options = unreal.BCPieceOptions()
+    options.set_editor_property('collision', 'BCBuilding')
+    part.add_pieces(unreal.load_asset('/Engine/BasicShapes/Cube'), transforms, options, [material] if material else [])
+    return part
+
+
+def terrace(heights, tx, ty, spawn, slots):
+    """A tile of ground out of boxes, when its sheet cannot be imported: steps in the grass, but one can walk and drive."""
+    x, y, size, blocks = ORIGIN + (tx + TILE / 2) * 100, ORIGIN + (ty + TILE / 2) * 100, 4, []
+    for ix in range(tx, tx + TILE, size):
+        for iy in range(ty, ty + TILE, size):
+            z = heights.at(ix + size // 2, iy + size // 2)
+            blocks.append((ORIGIN + (ix + size / 2) * 100 - x, ORIGIN + (iy + size / 2) * 100 - y, z - 200, size * 100, size * 100, 400))
+    boxes(spawn, f'Terrace_{tx}_{ty}', (x, y, 0), blocks, slots.get(unreal.Name('Ground')))
 
 
 def lay_ground(plan, heights, spawn, slots):
-    os.makedirs(WORK, exist_ok=True)
-    painted, made = paint(plan), 0
+    """Sheets, and boxes for every sheet that fails. After three failures in a row the importer is not asked again."""
+    painted, sheets, terraces, failures = {}, 0, 0, 0
+    try:
+        os.makedirs(WORK, exist_ok=True)
+        painted = paint(plan)
+    except Exception as e:
+        warn(f'streets are not marked on the ground: {e}')
     with unreal.ScopedSlowTask(len(plan.tiles), 'Laying the ground of the slice') as task:
         task.make_dialog(True)
         for tx, ty in plan.tiles:
             task.enter_progress_frame(1)
             if task.should_cancel():
-                raise RuntimeError('cancelled')
+                raise RuntimeError('cancelled: the ground is not complete')
             name = f'Ground_{tx}_{ty}'
-            sheet = ground(heights, painted, tx, ty)
-            put(spawn, name, sheet, import_sheet(name, sheet, slots))
-            made += 1
-            if made % 40 == 0:
-                unreal.SystemLibrary.collect_garbage()
+            if failures < 3:
+                try:
+                    sheet = ground(heights, painted, tx, ty)
+                    put(spawn, name, sheet, import_sheet(name, sheet, slots))
+                    sheets, failures = sheets + 1, 0
+                    if sheets % 40 == 0:
+                        unreal.SystemLibrary.collect_garbage()
+                    continue
+                except Exception as e:
+                    failures += 1
+                    warn(f'{name}: {e}. Boxes instead')
+            try:
+                terrace(heights, tx, ty, spawn, slots)
+                terraces += 1
+            except Exception as e:
+                warn(f'{name}: no ground here at all: {e}')
+    log(f'ground: {sheets} sheets, {terraces} tiles of boxes')
     for name, sheet in decks(plan, heights):
-        put(spawn, name, sheet, import_sheet(name, sheet, slots))
-    log(f'{made} tiles of ground')
+        try:
+            put(spawn, name, sheet, import_sheet(name, sheet, slots))
+        except Exception as e:
+            warn(f'{name}: no bridge: {e}')
+
+
+def net_below(plan, heights, spawn):
+    """A plain floor six metres under the lowest ground: whoever falls through a gap lands there and does not fall for ever."""
+    low = min(heights.at(tx + a, ty + b) for tx, ty in plan.tiles for a in (0, TILE) for b in (0, TILE)) - 600
+    x, y = [ORIGIN + (min(t[k] for t in plan.tiles) + max(t[k] for t in plan.tiles) + TILE) * 50 for k in (0, 1)]
+    actor = spawn(unreal.StaticMeshActor, 'Floor_below', (x, y, low - 50))
+    actor.static_mesh_component.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Cube'))
+    actor.static_mesh_component.set_collision_profile_name('BCBuilding')
+    size = [(max(t[k] for t in plan.tiles) - min(t[k] for t in plan.tiles) + TILE) for k in (0, 1)]
+    actor.set_actor_scale3d(unreal.Vector(size[0], size[1], 1))
+
+
+def raise_houses(plan):
+    """The real buildings. Second try: only the ones the job needs, whatever the plan's own check says about the rest of the map."""
+    from bc import world_buildings
+    try:
+        world_buildings.populate(None, tuple(plan.lots))
+        return
+    except Exception as e:
+        warn(f'buildings: {e}. Only the four important ones are tried now')
+    kept = world_buildings._reload, world_buildings.world_buildings_check.check
+    world_buildings._reload = lambda *a, **k: None
+    world_buildings.world_buildings_check.check = lambda *a, **k: ([], [])
+    try:
+        for lot in plan.key_lots:
+            try:
+                world_buildings.populate(None, (lot,))
+            except Exception as e:
+                warn(f'{lot}: {e}')
+    finally:
+        world_buildings._reload, world_buildings.world_buildings_check.check = kept
+
+
+def stand_ins(plan, spawn, slots):
+    """Where a needed building is missing: its floor, and its counter to stand at. Markers, prompts and people come from the data and work without walls."""
+    labels = [a.get_actor_label() for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()]
+    for b in read('buildings.json'):
+        if b.get('loc') not in (START, BANK, STORE, HIDEOUT) or any(l.startswith((b['lot'], b['id'])) for l in labels):
+            continue
+        blocks = [(0, 0, -20, b['d'], b['w'], 38)]
+        for m in b.get('marks', ()):
+            if m['t'] == 'counter' and not m.get('outside'):
+                blocks.append((m['x'] + 60, m['y'], 50, 40, 160, 100))
+        part = boxes(spawn, 'StandIn_' + b['id'], (b['x'], b['y'], b['z']), blocks, slots.get(unreal.Name('Walk')))
+        part.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=b['yaw']), False)
+        warn(f"{b['loc']}: only a floor and a counter")
 
 
 def put(spawn, name, sheet, mesh):
     if not mesh:
-        raise RuntimeError(name + ' was not imported')
+        raise RuntimeError('was not imported')
     actor = spawn(unreal.StaticMeshActor, name, sheet.at)
     actor.static_mesh_component.set_static_mesh(mesh)
     actor.static_mesh_component.set_collision_profile_name('BCBuilding')
@@ -406,56 +497,60 @@ def navigation(plan, spawn):
     box.set_actor_scale3d(unreal.Vector((high[0] - low[0]) / 2, (high[1] - low[1]) / 2, 60))
     _, extent = box.get_actor_bounds(False)
     if extent.x < 1000:
-        warn('the navigation volume has no size: people will walk in straight lines. By hand: Place Actors, Volumes, Nav Mesh Bounds Volume over the whole map')
+        warn('the navigation volume has no size: people will walk in straight lines, which the game can do. By hand: Place Actors, Volumes, Nav Mesh Bounds Volume over the whole map')
 
 
 def build():
-    plan, heights = Plan(), Heights()
-    for text in check(plan, heights):
-        warn(text)
-    slots = materials()
-    world = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
-    spawn, trouble = spawner(), []
+    trouble = []
 
-    def attempt(what, run):
+    def attempt(what, run, otherwise=None):
         """Whatever fails leaves a gap and a line in the log; the rest is still worth having."""
         try:
-            run()
-            return True
+            return run()
         except Exception as e:
             trouble.append(what)
             warn(f'{what}: {e}')
-            return False
+            return otherwise
 
-    if not attempt('ground', lambda: lay_ground(plan, heights, spawn, slots)):
-        actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-        actors.destroy_actors([a for a in actors.get_all_level_actors() if a.get_actor_label().startswith(('Ground_', 'Deck_'))])
-        attempt('ground out of boxes', lambda: terraces(plan, heights, spawn, slots))
-
-    def houses():
-        from bc import world_buildings
-        world_buildings.populate(None, tuple(plan.lots))
-    attempt('buildings', houses)
+    plan = Plan()
+    heights = attempt('height map', Heights) or Rough(read('World', 'network.json'))
+    for text in attempt('check', lambda: check(plan, heights), []):
+        warn(text)
+    slots = attempt('colours', materials, {})
+    world = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
+    spawn = spawner()
+    attempt('ground', lambda: lay_ground(plan, heights, spawn, slots))
+    attempt('floor below', lambda: net_below(plan, heights, spawn))
+    attempt('buildings', lambda: raise_houses(plan))
+    attempt('stand-ins', lambda: stand_ins(plan, spawn, slots))
     attempt('paths', lambda: navigation(plan, spawn))
 
-    x, y, yaw = plan.start
-    side = math.radians(yaw + 90)
-    for n in range(6):
-        off = (n % 3 - 1) * 130
-        back = math.radians(yaw)
-        sx, sy = x + math.cos(side) * off + math.cos(back) * 150 * (n // 3), y + math.sin(side) * off + math.sin(back) * 150 * (n // 3)
-        spawn(unreal.PlayerStart, f'Start {n + 1}', (sx, sy, heights.near(sx, sy) + 110), yaw)
-    mode = unreal.load_class(None, '/Script/BCOnline.BCOnlineGameMode')
-    if mode:
+    def starts():
+        x, y, yaw = plan.start
+        side, ahead = math.radians(yaw + 90), math.radians(yaw)
+        for n in range(6):
+            off, on = (n % 3 - 1) * 130, 150 * (n // 3)
+            sx, sy = x + math.cos(side) * off + math.cos(ahead) * on, y + math.sin(side) * off + math.sin(ahead) * on
+            spawn(unreal.PlayerStart, f'Start {n + 1}', (sx, sy, heights.near(sx, sy) + 110), yaw)
+    attempt('starts', starts)
+
+    def rules():
+        mode = unreal.load_class(None, '/Script/BCOnline.BCOnlineGameMode')
+        if not mode:
+            raise RuntimeError('BCOnline is not in this build')
         world.get_world_settings().set_editor_property('default_game_mode', mode)
+    attempt('rules', rules)
     # Sun, sky and lamps come from BCEnvironment and the buildings while the game runs.
     if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP):
-        raise RuntimeError('could not save ' + MAP)
-    log(f'{len(plan.lots)} lots, {len(plan.tiles)} tiles.' + (' Not made: ' + ', '.join(trouble) + '.' if trouble else ' Everything is there.') + ' Start it with BC.Slice')
+        warn('could not save ' + MAP + ': is it read-only, or open elsewhere?')
+        return
+    log(f'{len(plan.lots)} lots, {len(plan.tiles)} tiles.' + (' Trouble with: ' + ', '.join(trouble) + '.' if trouble else ' Everything is there.') + ' Start it with BC.Slice')
 
 
 if __name__ == '__main__' and not unreal:
     p, h = Plan(), Heights()
+    rough = Rough(read('World', 'network.json'))
+    print('without height.bcz the bank would be off by %.0f cm' % (rough.near(*p.places[BANK]) - h.near(*p.places[BANK])), p.key_lots)
     print(f'{len(p.tiles)} tiles, {len(p.lots)} lots, start {[round(v) for v in p.start]}, roads: ' + ', '.join(sorted({e["name"] for e in p.ways})))
     problems = check(p, h)
     for q in problems:

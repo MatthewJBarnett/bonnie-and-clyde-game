@@ -842,6 +842,7 @@ void ABCMissionRun::OrderHold(FBCMissionSlot& Slot)
 {
 	Slot.Order = FBCMissionSlot::EOrder::None;
 	Slot.Route.Reset();
+	Slot.BestGap = -1.0;
 	APawn* Car = Cast<APawn>(Slot.Actor.Get());
 	if (Car && Cast<IBCVehicleInterface>(Car))
 	{
@@ -865,6 +866,7 @@ void ABCMissionRun::OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& P
 	Slot.bArrived = false;
 	Slot.RouteStep = 0;
 	Slot.Route.Reset();
+	Slot.BestGap = -1.0;
 	Slot.NextThink = 0.0;
 	const bool bCar = Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle;
 	FVector From = Slot.Place;
@@ -950,8 +952,29 @@ void ABCMissionRun::TickOrder(FBCMissionSlot& Slot, double Now)
 			Mind->SetVehicle(nullptr, INDEX_NONE);
 			return;
 		}
-		if (FVector::Dist2D(Actor->GetActorLocation(), Slot.Route[Slot.RouteStep]) < 190.0)
+		const double Gap = FVector::Dist2D(Actor->GetActorLocation(), Slot.Route[Slot.RouteStep]);
+		if (Slot.BestGap < 0.0 || Gap < Slot.BestGap - 25.0 || Gap > Slot.BestGap + 600.0)
 		{
+			Slot.BestGap = Gap;
+			Slot.BestSince = Now;
+		}
+		else if (Now - Slot.BestSince > 8.0 && Gap >= 190.0 && !Slot.bWaitForUs)
+		{
+			// A door, a counter or a missing path. Nobody looking: they are there. Otherwise they stay, and the task does not wait for them.
+			UE_LOG(LogBC, Warning, TEXT("%s: %s does not get any nearer to where they should walk (%.0f cm left)"), *MissionId.ToString(), *Slot.Key.ToString(), Gap);
+			const FVector There = Slot.Route.Last();
+			if (!BCMissionWorld::IsSeen(GetWorld(), Actor->GetActorLocation()) && !BCMissionWorld::IsSeen(GetWorld(), There))
+			{
+				Actor->SetActorLocation(BCMissionWorld::FreeSpot(GetWorld(), There, Actor) + FVector(0.0, 0.0, 92.0), false, nullptr, ETeleportType::TeleportPhysics);
+			}
+			Slot.RouteStep = Slot.Route.Num() - 1;
+			Slot.bArrived = true;
+			Mind->CommandBehavior(EBCAIBehavior::Idle, nullptr);
+			return;
+		}
+		if (Gap < 190.0)
+		{
+			Slot.BestGap = -1.0;
 			if (++Slot.RouteStep >= Slot.Route.Num())
 			{
 				Slot.RouteStep = Slot.Route.Num() - 1;

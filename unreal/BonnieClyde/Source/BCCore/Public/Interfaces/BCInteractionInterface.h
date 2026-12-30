@@ -314,6 +314,9 @@ public:
 	/** Server. */
 	virtual void SetMarkBits(uint32 Fixture, uint8 Bits) PURE_VIRTUAL(UBCInteractionServiceBase::SetMarkBits, );
 
+	/** Customer stands at a counter and Clerk behind it, bars or not: they can talk, and be threatened. Any machine. */
+	virtual bool IsAcrossCounter(const FVector& Customer, const FVector& Clerk) const { return false; }
+
 	// ---- Doors
 	virtual bool IsDoorOpen(uint32 Fixture) const PURE_VIRTUAL(UBCInteractionServiceBase::IsDoorOpen, return false;);
 	/** Also true for the street door of a shop after hours. */

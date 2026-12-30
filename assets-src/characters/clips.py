@@ -334,7 +334,7 @@ OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'an
 def frames(n): c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); return [(i / N * c['sec'], c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec'])) for i in range(N + 1)]
 def main(which=None):
     from glb import Glb, quat, C
-    os.makedirs(OUT, exist_ok=True); info = {}; pl = body().o; p = body().p; f = islands()[0]; f = f[np.isin(islands()[2], (2, 4, 7))]
+    os.makedirs(OUT, exist_ok=True); info = {}; pl = body().o; p = body().p; f = np.array(p.G['body'][0])
     for n in which or CLIPS:
         c = CLIPS[n]; G = Glb(); sk = G.skeleton(pl); fr = frames(n); T = [t for t, _ in fr]; qs = {}; hips = []; X = axes()
         for t, ps in fr:
@@ -358,7 +358,7 @@ def slide(n):
     P = np.array(pts); return P
 def sheet(n, k=8):
     import quick
-    fr = frames(n); r = body(); W = weights(r.p); f = islands()[0]; L = quick.Look(); m = L.mat((.55, .47, .42), .6); ix = np.linspace(0, len(fr) - 1, k + (1 if CLIPS[n]['loop'] else 0)).astype(int)[:k]
+    fr = frames(n); r = body(); W = weights(r.p); f = np.array(r.p.G['body'][0]); L = quick.Look(); m = L.mat((.55, .47, .42), .6); ix = np.linspace(0, len(fr) - 1, k + (1 if CLIPS[n]['loop'] else 0)).astype(int)[:k]
     for j, i in enumerate(ix): l, mv = fr[i][1].local(); P = bend(r.p.co, W, r.o, world(r.o, l, mv)); N = vnormals(P, f); L.add(P * A(100, -100, 100) + A(j * 105, 0, 0), f, m, N=N * A(1, -1, 1))
     g = L.mat((.3, .3, .3), .9); L.add(A([[-200, -300, 0], [k * 120, -300, 0], [k * 120, 300, 0], [-200, 300, 0]]), [[0, 1, 2, 3]], g, N=np.tile(A(0, 0, 1.), (4, 1))); L.shoot('clip_' + n, [(a, 6, A((k - 1) * 52, 0, 92), k * 54 * .46) for a in ((38,) if '-1' in sys.argv else (30,))], (0, 0, 0), 1, size=(int(260 * k), 560), spp=1, lens=200)
 if __name__ == '__main__':

@@ -14,7 +14,6 @@ class FBCLanBeacon;
 class FBCSessionService;
 class FBCSoak;
 class IFileHandle;
-class UBCVoiceTalker;
 class UNetDriver;
 
 /**
@@ -208,8 +207,8 @@ private:
 	bool bTalkingNow = false;
 	double NextLips = 0.0;
 	TSet<int32> Muted;
-	/** One for each friend, on their player state. Only when the engine's voice chat is switched on. */
-	TMap<TWeakObjectPtr<const APlayerState>, TWeakObjectPtr<UBCVoiceTalker>> Talkers;
+	/** One of the engine's voice components for each friend. Stays empty while BC_ENGINE_VOICE is 0. */
+	TMap<TWeakObjectPtr<const APlayerState>, TWeakObjectPtr<UActorComponent>> Talkers;
 
 	mutable TArray<FBCSavedGame> SavedCache;
 	mutable double SavedCacheAt = -1000.0;

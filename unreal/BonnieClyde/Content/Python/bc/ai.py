@@ -60,12 +60,23 @@ VEHICLES = {
     'truck_mail': (0.85, 1600, 0.6, 0.4, 0.3, (0x2f3a26,)),
     'truck_oil': (0.78, 1600, 0.5, 0.4, 1, (0x8a1c14, 0x1f4a2e)),
     'bus': (0.86, 1700, 0.8, 0.1, 0.4, (0x23456b, 0x6a231c, 0x2d5038)),
+    # The 1920s: with the Model T about half of what drives by, as in 1932.
+    'ford_tt_truck': (0.62, 1107, 0.4, 2.2, 4.5, (0x15171a, 0x2c3a2e, 0x3a2018, 0x24303a)),
+    'dodge_touring': (0.84, 1845, 1.5, 3, 4, (0x23282b, 0x2f3a2c, 0x33251c, 0x3d3a33)),
+    'chevrolet_superior': (0.86, 1804, 3, 4, 3, (0x2d4a5a, 0x3d4a35, 0x5a2a22, 0x55504a, 0x1a1b1d)),
+    'essex_coach': (0.9, 2050, 4, 3, 1.5, (0x4a5238, 0x26364a, 0x4a2420, 0x4d463c, 0x17181a)),
+    'mack_ac': (0.55, 1025, 1.2, 0.4, 0.5, (0x2a3d2c, 0x1f2c3c, 0x5a2018, 0x4b4a3e)),
+    'studebaker_commander': (1, 2600, 2.4, 1.4, 0.6, (0x3b1f22, 0x1f2f3c, 0x2c3a2c, 0x4f473a, 0x141517)),
+    'cadillac_341': (1.02, 2600, 1.1, 0.25, 0.1, (0x1d3328, 0x121315, 0x2a1518, 0x1c2536, 0x4a4438)),
+    'packard_roadster': (1.1, 2600, 0.6, 0.15, 0.1, (0xb7a77c, 0x7d1f1a, 0x25364a, 0x1c1d20, 0x6f7a66)),
 }
 # Half length, width and height, when the model has not been imported yet.
 SIZES = {
     'ford_model_t': (165, 85, 95), 'ford_model_a': (191, 88, 92), 'chevrolet_confederate': (197, 88, 87), 'plymouth': (208, 89, 83), 'ford_v8_sedan': (204, 90, 86),
     'wagon': (195, 88, 92), 'packard': (265, 99, 94), 'buick_roadster': (217, 93, 75), 'truck_flatbed': (260, 94, 99), 'truck_mail': (258, 94, 99), 'truck_oil': (260, 94, 99),
     'bus': (375, 111, 125),
+    'ford_tt_truck': (234, 89, 97), 'dodge_touring': (205, 82, 92), 'chevrolet_superior': (192, 82, 91), 'essex_coach': (195, 82, 93),
+    'mack_ac': (282, 104, 122), 'studebaker_commander': (215, 82, 92), 'cadillac_341': (246, 86, 92), 'packard_roadster': (234, 86, 77),
 }
 WHEELS = ('wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr')
 

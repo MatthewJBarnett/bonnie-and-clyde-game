@@ -20,6 +20,7 @@ def lum(c): return float(c @ [.3, .59, .11])
 def inks(colors):
     """Six inks from the two or three of the brand."""
     c = [hexc(x) for x in colors]; g, l = c[0], c[1]
+    if lum(l) > lum(g) > 165: l = g * .36
     for _ in range(14):  # these two inks would not be readable together: darken one, lighten the other
         if abs(lum(g) - lum(l)) >= 92: break
         if lum(l) > lum(g): l = l + (255 - l) * .12; g = g * .95

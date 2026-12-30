@@ -92,6 +92,19 @@ def import_file(path, folder, skeleton=None, only_animation=False):
 STAMPS = {}
 
 
+def forget_old(files, folder):
+    """A model that is imported over an older one of the same name keeps the old textures. So when a file has changed, everything made from
+    that person's files goes first. The skeleton stays: all others and all clips hang on it."""
+    markers = {folder + '|' + os.path.basename(path): os.path.getmtime(path) for path in files}
+    if not LIB.does_directory_exist(folder) or all(STAMPS.get(marker) == stamp for marker, stamp in markers.items()):
+        return
+    for marker in markers:
+        STAMPS.pop(marker, None)
+    for path in LIB.list_assets(folder, recursive=True, include_folder=False):
+        if not isinstance(LIB.load_asset(path), unreal.Skeleton) and not LIB.delete_asset(path):
+            warn('could not delete the old ' + str(path))
+
+
 def stamp_file():
     return os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'bc_characters.json')
 
@@ -276,6 +289,18 @@ def kind_of(name):
     return 'cloth'
 
 
+def colour_of(source):
+    """The plain colour of an imported material: BaseColorFactor in the importer's own masters. Brows and lashes may have nothing else."""
+    names = [str(name) for name in MEL.get_vector_parameter_names(source)]
+    for wanted in ('basecolorfactor', 'basecolor', 'diffusecolor', 'base color'):
+        for name in names:
+            if name.lower().replace('_', '').startswith(wanted):
+                if isinstance(source, unreal.MaterialInstanceConstant):
+                    return MEL.get_material_instance_vector_parameter_value(source, name)
+                return MEL.get_material_default_vector_parameter_value(source, name)
+    return None
+
+
 def instance_for(source, folder, masters):
     """Our own material with the textures of the imported one. None keeps the imported material: eyes, leather and metal are fine as they are."""
     kind = kind_of(source.get_name())
@@ -300,6 +325,9 @@ def instance_for(source, folder, masters):
         else:
             slot = 'BaseColor'
         MEL.set_material_instance_texture_parameter_value(made, slot, texture)
+    colour = colour_of(source)
+    if colour:
+        MEL.set_material_instance_vector_parameter_value(made, 'Tint', colour)
     MEL.update_material_instance(made)
     LIB.save_loaded_asset(made)
     return made
@@ -328,17 +356,11 @@ def thin_out(mesh):
         if not editor.regenerate_lod(mesh, 4):
             warn('no lighter versions for ' + mesh.get_name())
             return
-        levels = list(mesh.get_editor_property('lod_info'))
-        for level, share, size in zip(levels[1:], (0.5, 0.25, 0.1), (0.5, 0.25, 0.1)):
-            reduction = level.get_editor_property('reduction_settings')
-            reduction.set_editor_property('num_of_triangles_percentage', share)
-            level.set_editor_property('reduction_settings', reduction)
-            screen = level.get_editor_property('screen_size')
-            screen.set_editor_property('default', size)
-            level.set_editor_property('screen_size', screen)
-        mesh.set_editor_property('lod_info', levels)
-        editor.regenerate_lod(mesh, 4, True)
-    except Exception as error:  # the engine's own steps stay
+        # The steps lie in LODInfo, which Python does not offer.
+        if unreal.BCCharacterTools.set_lod_steps(mesh, [0.5, 0.25, 0.1], [0.5, 0.25, 0.1]):
+            editor.regenerate_lod(mesh, 4, True)
+        log('%s: %s vertices' % (mesh.get_name(), ' '.join(str(editor.get_num_verts(mesh, level)) for level in range(editor.get_lod_count(mesh)))))
+    except Exception as error:  # noqa: BLE001  the engine's own steps stay
         warn('levels of detail of %s keep the default steps (%s)' % (mesh.get_name(), error))
     LIB.save_loaded_asset(mesh)
 
@@ -405,6 +427,22 @@ def read_speeds():
 
 # ---------------------------------------------------------------- bodies
 
+def height_of(mesh):
+    try:
+        return mesh.get_bounds().get_editor_property('box_extent').z * 2.0
+    except Exception as error:  # noqa: BLE001
+        warn('size of %s unknown (%s)' % (mesh.get_name(), error))
+        return 0.0
+
+
+def whole_physics():
+    """Of the plain person from default.glb: a body from head to toe on the shared skeleton."""
+    for mesh in sorted(assets_in(ROOT + '/default', unreal.SkeletalMesh), key=height_of, reverse=True):
+        if height_of(mesh) > 120.0 and mesh.get_editor_property('physics_asset'):
+            return mesh.get_editor_property('physics_asset')
+    return None
+
+
 def build_body(person, folder, anim_set, masters):
     skinned = assets_in(folder, unreal.SkeletalMesh)
     if not skinned:
@@ -446,6 +484,10 @@ def build_body(person, folder, anim_set, masters):
     asset.set_editor_property('hair_mesh', hair)
     asset.set_editor_property('anim_set', anim_set)
     physics = body.get_editor_property('physics_asset')
+    if height_of(body) < 120.0:
+        # Under clothes there may be only hands. Falling over, being hit and being seen by the camera all go by the physics of the whole person.
+        tallest = max(skinned, key=height_of)
+        physics = whole_physics() or tallest.get_editor_property('physics_asset') or physics
     if physics:
         asset.set_editor_property('physics', physics)
     dressed = {}
@@ -484,9 +526,11 @@ def build():
     if not everybody:
         warn('no people in SourceArt/cast or SourceArt/characters yet; run this again when the models are there')
 
-    skeleton = None
+    # The skeleton of an earlier run is used again, whoever is imported first this time.
+    skeleton = next((found for person in everybody for found in assets_in(ROOT + '/' + person, unreal.Skeleton)), None)
     for person, files in everybody.items():
         folder = ROOT + '/' + person
+        forget_old(files, folder)
         for path in files:
             import_file(path, folder, skeleton)
         if skeleton is None:

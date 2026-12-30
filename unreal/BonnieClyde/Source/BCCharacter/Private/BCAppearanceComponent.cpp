@@ -329,7 +329,8 @@ USkeletalMeshComponent* UBCAppearanceComponent::AddFollower(USkeletalMesh* Asset
 	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Part->SetGenerateOverlapEvents(false);
 	Part->SetCanEverAffectNavigation(false);
-	Part->bUseBoundsFromLeaderPoseComponent = true;
+	// Not those of the body: under a suit that is only a pair of hands, and everything would vanish when they leave the picture.
+	Part->bUseBoundsFromLeaderPoseComponent = false;
 	Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 	Part->RegisterComponent();
 	Part->SetLeaderPoseComponent(Person->GetMesh());

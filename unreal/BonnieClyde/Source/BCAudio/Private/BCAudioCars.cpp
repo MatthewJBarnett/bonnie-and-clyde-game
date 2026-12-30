@@ -29,13 +29,13 @@ namespace
 	FName EngineOf(FName Model)
 	{
 		const FString Name = Model.ToString();
-		if (Name == TEXT("ford_model_t")) { return TEXT("tee"); }
+		if (Name == TEXT("ford_model_t") || Name == TEXT("ford_tt_truck")) { return TEXT("tee"); }
 		if (Name == TEXT("motorcycle")) { return TEXT("twin"); }
 		if (Name == TEXT("tractor")) { return TEXT("tractor"); }
-		if (Name == TEXT("ford_model_a") || Name == TEXT("wagon")) { return TEXT("four"); }
+		if (Name == TEXT("ford_model_a") || Name == TEXT("wagon") || Name == TEXT("chevrolet_superior") || Name == TEXT("dodge_touring") || Name == TEXT("mack_ac")) { return TEXT("four"); }
 		if (Name.StartsWith(TEXT("truck")) || Name == TEXT("bus") || Name == TEXT("bank_car")) { return TEXT("truck"); }
-		if (Name.StartsWith(TEXT("ford"))) { return TEXT("v8"); }
-		if (Name == TEXT("chevrolet_confederate") || Name == TEXT("plymouth")) { return TEXT("six"); }
+		if (Name.StartsWith(TEXT("ford")) || Name == TEXT("lincoln_l_police") || Name == TEXT("cadillac_341")) { return TEXT("v8"); }
+		if (Name == TEXT("chevrolet_confederate") || Name == TEXT("plymouth") || Name == TEXT("essex_coach") || Name == TEXT("studebaker_commander")) { return TEXT("six"); }
 		return TEXT("eight");
 	}
 

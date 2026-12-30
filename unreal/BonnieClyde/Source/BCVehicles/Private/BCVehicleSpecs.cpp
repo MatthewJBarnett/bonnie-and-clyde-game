@@ -56,6 +56,7 @@ namespace
 			{ TEXT("ambulance"), TEXT("1932 Henney Ambulance"), TEXT("eight"), TEXT("service"), 800, 1950.f, 1.05f, 3300.f, 0.97f, 0.95f, 1.f, 186.f, 189.f, 78.f, 78.f, 249.f, 264.f, 99.f, 195.f, 120.f, 2, 202.f, 43.f, 93.f, -1, { 0xddd5c0 } },
 			{ TEXT("motorcycle"), TEXT("1931 Harley-Davidson VL"), TEXT("twin"), TEXT("bike"), 260, 260.f, 0.34f, 3600.f, 1.05f, 0.95f, 1.f, 76.f, 74.f, 0.f, 0.f, 112.f, 112.f, 38.f, 105.f, 90.f, 0, 72.f, 0.f, 84.f, -2, { 0x2c3a26, 0x5a1a16, 0x1a2036 } },
 			{ TEXT("tractor"), TEXT("1931 Farmall Regular"), TEXT("tractor"), TEXT("farm"), 220, 1700.f, 0.80f, 750.f, 1.10f, 0.70f, 1.f, 115.f, 95.f, 10.f, 86.f, 150.f, 164.f, 100.f, 190.f, 110.f, 0, 100.f, 24.f, 130.f, -2, { 0x5d6468 } },
+#include "BCVehicles1920sRows.inl"
 		};
 		return Table;
 	}
@@ -127,7 +128,7 @@ namespace
 		{
 			S.Seats.Add(MakeSeat(22.f, -30.f, 105.f, ER::Driver, EP::DoorFL));
 			S.Seats.Add(MakeSeat(22.f, 30.f, 105.f, ER::Passenger, EP::DoorFR));
-			if (Id == TEXT("truck_flatbed") || Id == TEXT("truck_moonshine"))
+			if (Id == TEXT("truck_flatbed") || Id == TEXT("truck_moonshine") || Id == TEXT("ford_tt_truck"))
 			{
 				S.Seats.Add(MakeSeat(-70.f, -45.f, 128.f, ER::Cargo, EP::Body, -90.f));
 				S.Seats.Add(MakeSeat(-70.f, 45.f, 128.f, ER::Cargo, EP::Body, 90.f));
@@ -174,6 +175,8 @@ namespace
 		S.Seats.Add(MakeSeat(-36.f, R.Half + 4.f, 128.f, ER::RunningBoard, EP::Body));
 	}
 
+#include "BCVehicles1920sFit.inl"
+
 	FBCVehicleSpec Build(const FRow& R)
 	{
 		FBCVehicleSpec S;
@@ -195,7 +198,7 @@ namespace
 		S.bSiren = S.bPolice || S.Id == TEXT("ambulance");
 		S.bFuelCargo = S.Id == TEXT("truck_oil");
 		S.bOpenTop = S.Id == TEXT("ford_v8_roadster") || S.Id == TEXT("buick_roadster") || S.Id == TEXT("ford_model_t") || S.bBike || S.bTractor;
-		S.bHandCrank = S.Id == TEXT("ford_model_t") || S.bTractor;
+		S.bHandCrank = S.Id == TEXT("ford_model_t") || S.Id == TEXT("ford_tt_truck") || S.bTractor;
 
 		for (const FEngineRow& E : Engines)
 		{
@@ -251,6 +254,11 @@ namespace
 			S.RideFrequency = S.Class == TEXT("luxury") ? 1.25f : 1.5f;
 			S.CentreOfMass = 58.f;
 		}
+		if (const FFit1920s* Fit = FindFit1920s(S.Id))
+		{
+			S.RadiusF = S.RadiusR = Fit->Wheel;
+			S.bOpenTop = Fit->bOpen;
+		}
 		// Top speed is reached a little before the engine runs out of breath in top gear.
 		S.FinalRatio = S.MaxRpm * 0.93f * UE_TWO_PI / 60.f * S.RadiusR / S.TopSpeed;
 
@@ -268,7 +276,7 @@ namespace
 			const float HoodTop = S.bTractor ? 118.f : R.Belt - 6.f;
 			S.Chassis = FBox(FVector(-R.Tail + 8.f, -R.Half + 6.f, Floor), FVector(R.Nose - 6.f, R.Half - 6.f, HoodTop));
 			const float CabFront = S.bTractor ? -60.f : R.AxleF * 0.42f + (bHeavy ? 20.f : 0.f);
-			const bool bBed = S.Id == TEXT("truck_flatbed") || S.Id == TEXT("truck_moonshine") || S.Id == TEXT("truck_oil");
+			const bool bBed = S.Id == TEXT("ford_tt_truck") || S.Id == TEXT("truck_flatbed") || S.Id == TEXT("truck_moonshine") || S.Id == TEXT("truck_oil");
 			const bool bRumble = S.Id == TEXT("ford_v8_roadster") || S.Id == TEXT("buick_roadster") || S.Id == TEXT("plymouth");
 			const float CabBack = bBed ? -34.f : bRumble ? -92.f : -R.Tail + 40.f;
 			const float RoofTop = S.bTractor ? 135.f : S.bOpenTop && S.Engine != TEXT("tee") ? R.Belt + 26.f : R.Roof;
@@ -283,6 +291,7 @@ namespace
 		}
 		S.Fender = R.Fender == -1 ? FColor(0, 0, 0, 0) : R.Fender == -2 ? FColor(14, 14, 15) : ToColor(static_cast<uint32>(R.Fender));
 		AddSeats(S, R);
+		FitSeats1920s(S);
 		return S;
 	}
 

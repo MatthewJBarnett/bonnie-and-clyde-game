@@ -61,6 +61,9 @@ struct FBCMissionSlot
 	bool bWaitForUs = false;
 	double NextThink = 0.0;
 	double NearSince = -1.0;
+	/** People on a path: the shortest distance to the next point so far, and since when it has not become shorter. */
+	double BestGap = -1.0;
+	double BestSince = 0.0;
 
 	/** 0 to 1. */
 	float Suspicion = 0.f;

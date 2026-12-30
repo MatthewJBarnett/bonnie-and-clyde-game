@@ -9,7 +9,6 @@
 #include "BCOnlineStateComponent.h"
 #include "BCSessionService.h"
 #include "BCSoak.h"
-#include "BCVoiceTalker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/NetConnection.h"
@@ -33,6 +32,15 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UObject/UnrealType.h"
+
+// Voices of friends that get quieter with distance. Off until voice chat itself has been tried (docs/unreal/online.md): then set this to 1.
+#ifndef BC_ENGINE_VOICE
+#define BC_ENGINE_VOICE 0
+#endif
+#if BC_ENGINE_VOICE
+#include "Net/VoiceConfig.h"
+#include "Sound/SoundAttenuation.h"
+#endif
 
 namespace
 {
@@ -1508,36 +1516,28 @@ void UBCOnlineSubsystem::SetMuted(int32 PlayerId, bool bMuted)
 
 void UBCOnlineSubsystem::SetSpeakerMix(const APlayerState* Speaker, float Gain, float Pan, float Muffle)
 {
-	static const bool bVoice = []
-	{
-		bool bOn = false;
-		GConfig->GetBool(TEXT("OnlineSubsystem"), TEXT("bHasVoiceEnabled"), bOn, GEngineIni);
-		return bOn;
-	}();
-	if (!bVoice || !IsValid(Speaker) || !Speaker->GetUniqueId().IsValid())
+#if BC_ENGINE_VOICE
+	// The engine places the voice at the mouth and lets it fade; Gain, Pan and Muffle are for a voice service that mixes by itself.
+	APawn* Person = IsValid(Speaker) ? BCSave::GetPerson(Speaker) : nullptr;
+	if (!Person)
 	{
 		return;
 	}
-	TWeakObjectPtr<UBCVoiceTalker>& Talker = Talkers.FindOrAdd(Speaker);
-	if (!Talker.IsValid())
+	UVOIPTalker* Talker = Cast<UVOIPTalker>(Talkers.FindRef(Speaker).Get());
+	if (!Talker)
 	{
-		APlayerState* Owner = const_cast<APlayerState*>(Speaker);
-		UBCVoiceTalker* Made = NewObject<UBCVoiceTalker>(Owner);
-		Made->RegisterComponent();
-		Made->RegisterWithPlayerState(Owner);
-		Talker = Made;
-		for (auto It = Talkers.CreateIterator(); It; ++It)
-		{
-			if (!It.Key().IsValid())
-			{
-				It.RemoveCurrent();
-			}
-		}
-		Talkers.FindChecked(Speaker)->SetMix(Gain, Muffle);
-		return;
+		Talker = UVOIPTalker::CreateTalkerForPlayer(const_cast<APlayerState*>(Speaker));
+		Talkers.Add(Speaker, Talker);
 	}
-	// The engine's voice is mono and has no pan.
-	Talker->SetMix(Gain, Muffle);
+	if (Talker && Talker->Settings.ComponentToAttachTo != Person->GetRootComponent())
+	{
+		USoundAttenuation* Fade = NewObject<USoundAttenuation>(Talker);
+		Fade->Attenuation.AttenuationShapeExtents = FVector(400.0, 0.0, 0.0);
+		Fade->Attenuation.FalloffDistance = 4100.f;
+		Talker->Settings.AttenuationSettings = Fade;
+		Talker->Settings.ComponentToAttachTo = Person->GetRootComponent();
+	}
+#endif
 }
 
 bool UBCOnlineSubsystem::IsSpeaking(const APlayerState* Speaker) const

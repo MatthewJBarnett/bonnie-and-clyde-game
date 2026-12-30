@@ -1,0 +1,5088 @@
+{
+"billboard:throats_nine": {
+"sheet": "billboards/throats_nine.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "throatsman"
+},
+"billboard:throats_nine#1": {
+"sheet": "billboards/throats_nine_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-06"
+},
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "throatsman"
+},
+"billboard:throats_nine#2": {
+"sheet": "billboards/throats_nine_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-02"
+},
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "throatsman"
+},
+"billboard:throats_doctor": {
+"sheet": "billboards/throats_doctor.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "gold_lung"
+},
+"billboard:wife_whizz": {
+"sheet": "billboards/wife_whizz.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "jolt_cola"
+},
+"billboard:grin_one": {
+"sheet": "billboards/grin_one.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "glee_cola"
+},
+"billboard:grin_one#1": {
+"sheet": "billboards/grin_one_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-05"
+},
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "glee_cola"
+},
+"billboard:gulp_board": {
+"sheet": "billboards/gulp_board.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "gulp"
+},
+"billboard:look_tired": {
+"sheet": "billboards/look_tired.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"west_dallas",
+"grapevine_store"
+],
+"brand": "night_riders_life"
+},
+"billboard:restful_view": {
+"sheet": "billboards/restful_view.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"white_rock"
+],
+"brand": "goodnight_ladies"
+},
+"billboard:swift_curve": {
+"sheet": "billboards/swift_curve.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "swift_quietly"
+},
+"billboard:last_gas": {
+"sheet": "billboards/last_gas.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "star_of_nowhere"
+},
+"billboard:last_gas#1": {
+"sheet": "billboards/last_gas_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-08"
+},
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "star_of_nowhere"
+},
+"billboard:first_gas": {
+"sheet": "billboards/first_gas.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "first_chance"
+},
+"billboard:sea_lots": {
+"sheet": "billboards/sea_lots.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "sunny_sands"
+},
+"billboard:sea_lots#1": {
+"sheet": "billboards/sea_lots_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-10"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "sunny_sands"
+},
+"billboard:sea_lots#2": {
+"sheet": "billboards/sea_lots_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-09"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "sunny_sands"
+},
+"billboard:prosper_up": {
+"sheet": "billboards/prosper_up.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "prosperity_eight"
+},
+"billboard:prosper_up#1": {
+"sheet": "billboards/prosper_up_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-09"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "prosperity_eight"
+},
+"billboard:prosper_six": {
+"sheet": "billboards/prosper_six.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"love_field"
+],
+"brand": "prosperity_eight"
+},
+"billboard:could_worse": {
+"sheet": "billboards/could_worse.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "mortimer_six"
+},
+"billboard:lem_owner": {
+"sheet": "billboards/lem_owner.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "flivver_king"
+},
+"billboard:lem_owner#1": {
+"sheet": "billboards/lem_owner_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-08"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "flivver_king"
+},
+"billboard:lem_owner#2": {
+"sheet": "billboards/lem_owner_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-04"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "flivver_king"
+},
+"billboard:clem_owner": {
+"sheet": "billboards/clem_owner.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "cousin_clem"
+},
+"billboard:clem_owner#1": {
+"sheet": "billboards/clem_owner_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-08"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "cousin_clem"
+},
+"billboard:clem_owner#2": {
+"sheet": "billboards/clem_owner_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-04"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "cousin_clem"
+},
+"billboard:hold_on": {
+"sheet": "billboards/hold_on.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"stringtown_dance",
+"commerce_mine"
+],
+"brand": "gripwell"
+},
+"billboard:round_when": {
+"sheet": "billboards/round_when.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"stringtown_dance",
+"commerce_mine"
+],
+"brand": "everround"
+},
+"billboard:round_when#1": {
+"sheet": "billboards/round_when_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-10"
+},
+"road": [
+"stringtown_dance",
+"commerce_mine"
+],
+"brand": "everround"
+},
+"billboard:round_when#2": {
+"sheet": "billboards/round_when_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-02"
+},
+"road": [
+"stringtown_dance",
+"commerce_mine"
+],
+"brand": "everround"
+},
+"billboard:mule_kick": {
+"sheet": "billboards/mule_kick.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"kilgore_field",
+"shreveport_docks"
+],
+"brand": "white_mule_gas"
+},
+"billboard:hen_fresh": {
+"sheet": "billboards/hen_fresh.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "red_hen"
+},
+"billboard:ferd_ask": {
+"sheet": "billboards/ferd_ask.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "uncle_ferd"
+},
+"billboard:muir_sea": {
+"sheet": "billboards/muir_sea.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "captain_muir"
+},
+"billboard:muir_sea#1": {
+"sheet": "billboards/muir_sea_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-04"
+},
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "captain_muir"
+},
+"billboard:flour_shirt": {
+"sheet": "billboards/flour_shirt.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"grapevine_store",
+"red_river_bridge"
+],
+"brand": "golden_acre"
+},
+"billboard:goose_rumour": {
+"sheet": "billboards/goose_rumour.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"fayetteville_store"
+],
+"brand": "snowdrift_no"
+},
+"billboard:lard_lord": {
+"sheet": "billboards/lard_lord.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "lard_have"
+},
+"billboard:pancake_up": {
+"sheet": "billboards/pancake_up.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "pancake_pa"
+},
+"billboard:pancake_up#1": {
+"sheet": "billboards/pancake_up_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-06"
+},
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "pancake_pa"
+},
+"billboard:pancake_up#2": {
+"sheet": "billboards/pancake_up_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-03"
+},
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "pancake_pa"
+},
+"billboard:brek_hear": {
+"sheet": "billboards/brek_hear.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "brekko"
+},
+"billboard:percolator_eyes": {
+"sheet": "billboards/percolator_eyes.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "percolator_pete"
+},
+"billboard:contrition_bank": {
+"sheet": "billboards/contrition_bank.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"love_field"
+],
+"brand": "nice_and_clean"
+},
+"billboard:blizzard_white": {
+"sheet": "billboards/blizzard_white.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "wash_powder"
+},
+"billboard:blizzard_white#1": {
+"sheet": "billboards/blizzard_white_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-05"
+},
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "wash_powder"
+},
+"billboard:blizzard_white#2": {
+"sheet": "billboards/blizzard_white_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-11"
+},
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "wash_powder"
+},
+"billboard:bonny_scrape": {
+"sheet": "billboards/bonny_scrape.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "sharpish"
+},
+"billboard:bonny_scrape#1": {
+"sheet": "billboards/bonny_scrape_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-04-20"
+},
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "sharpish"
+},
+"billboard:bonny_scrape#2": {
+"sheet": "billboards/bonny_scrape_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-04"
+},
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "sharpish"
+},
+"billboard:overalls_steer": {
+"sheet": "billboards/overalls_steer.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"cattle_ranch",
+"red_river_bridge"
+],
+"brand": "overalls"
+},
+"billboard:dapper_two": {
+"sheet": "billboards/dapper_two.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "mr_dapper"
+},
+"billboard:splendide_was": {
+"sheet": "billboards/splendide_was.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "hotel_splendide"
+},
+"billboard:sheep_count": {
+"sheet": "billboards/sheep_count.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"love_field"
+],
+"brand": "slumbereze"
+},
+"billboard:alibi_agency": {
+"sheet": "billboards/alibi_agency.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "drowse_agency"
+},
+"billboard:alibi_agency#1": {
+"sheet": "billboards/alibi_agency_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-05"
+},
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "drowse_agency"
+},
+"billboard:alibi_agency#2": {
+"sheet": "billboards/alibi_agency_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-04"
+},
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "drowse_agency"
+},
+"billboard:gassaway_one": {
+"sheet": "billboards/gassaway_one.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "gassaway"
+},
+"billboard:gassaway_two": {
+"sheet": "billboards/gassaway_two.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "gassaway"
+},
+"billboard:mabry_for": {
+"sheet": "billboards/mabry_for.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "colburn_twice"
+},
+"billboard:mabry_against": {
+"sheet": "billboards/mabry_against.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "colburn_twice"
+},
+"billboard:mabry_against#1": {
+"sheet": "billboards/mabry_against_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-01"
+},
+"road": [
+"dallas",
+"west_dallas"
+],
+"brand": "colburn_twice"
+},
+"billboard:rudge_reward": {
+"sheet": "billboards/rudge_reward.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"stringtown_dance",
+"kansas_racetrack"
+],
+"brand": "sheriff_rudge"
+},
+"billboard:clodfelter_grow": {
+"sheet": "billboards/clodfelter_grow.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "mayor_boom"
+},
+"billboard:clodfelter_grow#1": {
+"sheet": "billboards/clodfelter_grow_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-09"
+},
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "mayor_boom"
+},
+"billboard:gusher_neighbour": {
+"sheet": "billboards/gusher_neighbour.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "gusher_every_day"
+},
+"billboard:duster_foot": {
+"sheet": "billboards/duster_foot.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "duster_number_four"
+},
+"billboard:duster_foot#1": {
+"sheet": "billboards/duster_foot_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-12"
+},
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "duster_number_four"
+},
+"billboard:duster_foot#2": {
+"sheet": "billboards/duster_foot_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-09"
+},
+"road": [
+"dallas",
+"kilgore_field"
+],
+"brand": "duster_number_four"
+},
+"billboard:crystals_shoulder": {
+"sheet": "billboards/crystals_shoulder.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"boise_city",
+"radio_mast"
+],
+"brand": "vitality_crystals"
+},
+"billboard:radium_rise": {
+"sheet": "billboards/radium_rise.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"hot_springs",
+"kilgore_field"
+],
+"brand": "ray_o_health"
+},
+"billboard:radium_rise#1": {
+"sheet": "billboards/radium_rise_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-06"
+},
+"road": [
+"hot_springs",
+"kilgore_field"
+],
+"brand": "ray_o_health"
+},
+"billboard:radium_rise#2": {
+"sheet": "billboards/radium_rise_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-12"
+},
+"road": [
+"hot_springs",
+"kilgore_field"
+],
+"brand": "ray_o_health"
+},
+"billboard:sulphur_nose": {
+"sheet": "billboards/sulphur_nose.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"fayetteville_store",
+"hot_springs"
+],
+"brand": "sulphur_sal"
+},
+"billboard:gopher_golf_bb": {
+"sheet": "billboards/gopher_golf_bb.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"white_rock"
+],
+"brand": "gopher_golf"
+},
+"billboard:gopher_golf_bb#1": {
+"sheet": "billboards/gopher_golf_bb_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-06"
+},
+"road": [
+"dallas",
+"white_rock"
+],
+"brand": "gopher_golf"
+},
+"billboard:twin_hams": {
+"sheet": "billboards/twin_hams.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"fayetteville_store"
+],
+"brand": "ham_what"
+},
+"billboard:frost_light": {
+"sheet": "billboards/frost_light.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"white_rock"
+],
+"brand": "electric_cool"
+},
+"billboard:slack_pockets": {
+"sheet": "billboards/slack_pockets.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"love_field"
+],
+"brand": "slack_sally"
+},
+"billboard:tarrant_ears": {
+"sheet": "billboards/tarrant_ears.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"boise_city",
+"radio_mast"
+],
+"brand": "colonel_tarrant_co"
+},
+"billboard:ott_left": {
+"sheet": "billboards/ott_left.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_east"
+},
+"billboard:ott_left#1": {
+"sheet": "billboards/ott_left_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-09"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_east"
+},
+"billboard:ott_left#2": {
+"sheet": "billboards/ott_left_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-02"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_east"
+},
+"billboard:ott_right": {
+"sheet": "billboards/ott_right.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_west"
+},
+"billboard:ott_right#1": {
+"sheet": "billboards/ott_right_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-09"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_west"
+},
+"billboard:ott_right#2": {
+"sheet": "billboards/ott_right_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-02"
+},
+"road": [
+"dallas",
+"huntsville_diner"
+],
+"brand": "ott_west"
+},
+"billboard:eventually_bb": {
+"sheet": "billboards/eventually_bb.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"dallas",
+"stringtown_dance"
+],
+"brand": "tt_and_e"
+},
+"billboard:comet_bus": {
+"sheet": "billboards/comet_bus.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "pickwickle"
+},
+"billboard:noah_sale": {
+"sheet": "billboards/noah_sale.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "noah_umbrellas"
+},
+"billboard:noah_sale#1": {
+"sheet": "billboards/noah_sale_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-04"
+},
+"road": [
+"enid_armory",
+"boise_city"
+],
+"brand": "noah_umbrellas"
+},
+"billboard:seed_stand": {
+"sheet": "billboards/seed_stand.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"boise_city",
+"kansas_racetrack"
+],
+"brand": "seed_catalog"
+},
+"billboard:mad_marathon": {
+"sheet": "billboards/mad_marathon.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"shreveport_docks",
+"kilgore_field"
+],
+"brand": "marathon_joy"
+},
+"billboard:mad_marathon#1": {
+"sheet": "billboards/mad_marathon_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1932-11"
+},
+"road": [
+"shreveport_docks",
+"kilgore_field"
+],
+"brand": "marathon_joy"
+},
+"billboard:mad_marathon#2": {
+"sheet": "billboards/mad_marathon_3.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-04"
+},
+"road": [
+"shreveport_docks",
+"kilgore_field"
+],
+"brand": "marathon_joy"
+},
+"billboard:mad_marathon#3": {
+"sheet": "billboards/mad_marathon_4.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1933-08"
+},
+"road": [
+"shreveport_docks",
+"kilgore_field"
+],
+"brand": "marathon_joy"
+},
+"billboard:second_ball_bb": {
+"sheet": "billboards/second_ball_bb.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "second_ball"
+},
+"billboard:second_ball_bb#1": {
+"sheet": "billboards/second_ball_bb_2.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"when": {
+"from": "1934-03"
+},
+"road": [
+"joplin",
+"red_crown"
+],
+"brand": "second_ball"
+},
+"billboard:alarm_loud": {
+"sheet": "billboards/alarm_loud.jpg",
+"rect": [
+0,
+0,
+1,
+1
+],
+"px": [
+2048,
+1024
+],
+"m": [
+6.1,
+3.05
+],
+"road": [
+"joplin",
+"commerce_mine"
+],
+"brand": "burglar_alarm"
+},
+"rhyme_boards:gw_curve#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.247559,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_curve#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.001465,
+0.496582,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_curve#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.001465,
+0.745605,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_curve#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.001465,
+0.994629,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_curve#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.065918,
+0.247559,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_curve#5": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.065918,
+0.496582,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_aunt#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.065918,
+0.745605,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"stringtown_dance",
+"commerce_mine"
+]
+},
+"rhyme_boards:gw_aunt#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.065918,
+0.994629,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"stringtown_dance",
+"commerce_mine"
+]
+},
+"rhyme_boards:gw_aunt#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.130371,
+0.247559,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"stringtown_dance",
+"commerce_mine"
+]
+},
+"rhyme_boards:gw_aunt#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.130371,
+0.496582,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"stringtown_dance",
+"commerce_mine"
+]
+},
+"rhyme_boards:gw_aunt#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.130371,
+0.745605,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"stringtown_dance",
+"commerce_mine"
+]
+},
+"rhyme_boards:gw_crossing#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.130371,
+0.994629,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_crossing#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.194824,
+0.247559,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_crossing#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.194824,
+0.496582,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_crossing#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.194824,
+0.745605,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_crossing#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.194824,
+0.994629,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:gw_mud#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.259277,
+0.247559,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_mud#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.259277,
+0.496582,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_mud#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.259277,
+0.745605,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_mud#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.259277,
+0.994629,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_mud#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.32373,
+0.247559,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_kiss#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.32373,
+0.496582,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:gw_kiss#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.32373,
+0.745605,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:gw_kiss#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.32373,
+0.994629,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:gw_kiss#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.388184,
+0.247559,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:gw_kiss#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.388184,
+0.496582,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:bb_beard#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.388184,
+0.745605,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"joplin",
+"commerce_mine"
+]
+},
+"rhyme_boards:bb_beard#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.388184,
+0.994629,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"joplin",
+"commerce_mine"
+]
+},
+"rhyme_boards:bb_beard#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.452637,
+0.247559,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"joplin",
+"commerce_mine"
+]
+},
+"rhyme_boards:bb_beard#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.452637,
+0.496582,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"joplin",
+"commerce_mine"
+]
+},
+"rhyme_boards:bb_beard#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.452637,
+0.745605,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"joplin",
+"commerce_mine"
+]
+},
+"rhyme_boards:bb_bank#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.452637,
+0.994629,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:bb_bank#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.51709,
+0.247559,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:bb_bank#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.51709,
+0.496582,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:bb_bank#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.51709,
+0.745605,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:bb_bank#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.51709,
+0.994629,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:bb_deacon#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.581543,
+0.247559,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"gibsland",
+"shreveport_docks"
+]
+},
+"rhyme_boards:bb_deacon#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.581543,
+0.496582,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"gibsland",
+"shreveport_docks"
+]
+},
+"rhyme_boards:bb_deacon#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.581543,
+0.745605,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"gibsland",
+"shreveport_docks"
+]
+},
+"rhyme_boards:bb_deacon#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.581543,
+0.994629,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"gibsland",
+"shreveport_docks"
+]
+},
+"rhyme_boards:bb_deacon#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.645996,
+0.247559,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "sharpish",
+"road": [
+"gibsland",
+"shreveport_docks"
+]
+},
+"rhyme_boards:cu_mermaid#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.645996,
+0.496582,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:cu_mermaid#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.645996,
+0.745605,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:cu_mermaid#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.645996,
+0.994629,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:cu_mermaid#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.710449,
+0.247559,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:cu_mermaid#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.710449,
+0.496582,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:cu_sermon#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.710449,
+0.745605,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:cu_sermon#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.710449,
+0.994629,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:cu_sermon#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.774902,
+0.247559,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:cu_sermon#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.774902,
+0.496582,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:cu_sermon#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.774902,
+0.745605,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "cutlass",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:wm_hill#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.774902,
+0.994629,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"kilgore_field",
+"hot_springs"
+]
+},
+"rhyme_boards:wm_hill#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.839355,
+0.247559,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"kilgore_field",
+"hot_springs"
+]
+},
+"rhyme_boards:wm_hill#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.839355,
+0.496582,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"kilgore_field",
+"hot_springs"
+]
+},
+"rhyme_boards:wm_hill#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.839355,
+0.745605,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"kilgore_field",
+"hot_springs"
+]
+},
+"rhyme_boards:wm_hill#4": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.839355,
+0.994629,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"kilgore_field",
+"hot_springs"
+]
+},
+"rhyme_boards:wm_law#0": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.001465,
+0.903809,
+0.247559,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:wm_law#1": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.250488,
+0.903809,
+0.496582,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:wm_law#2": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.499512,
+0.903809,
+0.745605,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:wm_law#3": {
+"sheet": "billboards/rhymes_01.jpg",
+"rect": [
+0.748535,
+0.903809,
+0.994629,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:wm_law#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.247559,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "white_mule_gas",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:rh_eggs#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.001465,
+0.496582,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:rh_eggs#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.001465,
+0.745605,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:rh_eggs#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.001465,
+0.994629,
+0.062988
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:rh_eggs#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.065918,
+0.247559,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:rh_eggs#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.065918,
+0.496582,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:rh_eggs#5": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.065918,
+0.745605,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "red_hen",
+"road": [
+"dallas",
+"stringtown_dance"
+]
+},
+"rhyme_boards:cs_hands#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.065918,
+0.994629,
+0.127441
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"dallas",
+"west_dallas"
+]
+},
+"rhyme_boards:cs_hands#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.130371,
+0.247559,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"dallas",
+"west_dallas"
+]
+},
+"rhyme_boards:cs_hands#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.130371,
+0.496582,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"dallas",
+"west_dallas"
+]
+},
+"rhyme_boards:cs_hands#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.130371,
+0.745605,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"dallas",
+"west_dallas"
+]
+},
+"rhyme_boards:cs_hands#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.130371,
+0.994629,
+0.191895
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"dallas",
+"west_dallas"
+]
+},
+"rhyme_boards:cs_neck#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.194824,
+0.247559,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"huntsville_diner",
+"gibsland"
+]
+},
+"rhyme_boards:cs_neck#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.194824,
+0.496582,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"huntsville_diner",
+"gibsland"
+]
+},
+"rhyme_boards:cs_neck#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.194824,
+0.745605,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"huntsville_diner",
+"gibsland"
+]
+},
+"rhyme_boards:cs_neck#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.194824,
+0.994629,
+0.256348
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"huntsville_diner",
+"gibsland"
+]
+},
+"rhyme_boards:cs_neck#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.259277,
+0.247559,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "nice_and_clean",
+"road": [
+"huntsville_diner",
+"gibsland"
+]
+},
+"rhyme_boards:hl_porch#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.259277,
+0.496582,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"gibsland",
+"lumber_mill"
+]
+},
+"rhyme_boards:hl_porch#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.259277,
+0.745605,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"gibsland",
+"lumber_mill"
+]
+},
+"rhyme_boards:hl_porch#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.259277,
+0.994629,
+0.320801
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"gibsland",
+"lumber_mill"
+]
+},
+"rhyme_boards:hl_porch#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.32373,
+0.247559,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"gibsland",
+"lumber_mill"
+]
+},
+"rhyme_boards:hl_porch#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.32373,
+0.496582,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"gibsland",
+"lumber_mill"
+]
+},
+"rhyme_boards:hl_dog#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.32373,
+0.745605,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"dallas",
+"white_rock"
+]
+},
+"rhyme_boards:hl_dog#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.32373,
+0.994629,
+0.385254
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"dallas",
+"white_rock"
+]
+},
+"rhyme_boards:hl_dog#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.388184,
+0.247559,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"dallas",
+"white_rock"
+]
+},
+"rhyme_boards:hl_dog#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.388184,
+0.496582,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"dallas",
+"white_rock"
+]
+},
+"rhyme_boards:hl_dog#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.388184,
+0.745605,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "halitoxin",
+"road": [
+"dallas",
+"white_rock"
+]
+},
+"rhyme_boards:sq_speed#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.388184,
+0.994629,
+0.449707
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "swift_quietly",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:sq_speed#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.452637,
+0.247559,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "swift_quietly",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:sq_speed#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.452637,
+0.496582,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "swift_quietly",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:sq_speed#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.452637,
+0.745605,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "swift_quietly",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:sq_speed#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.452637,
+0.994629,
+0.51416
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "swift_quietly",
+"road": [
+"dallas",
+"huntsville_diner"
+]
+},
+"rhyme_boards:sl_yawn#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.51709,
+0.247559,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:sl_yawn#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.51709,
+0.496582,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:sl_yawn#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.51709,
+0.745605,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:sl_yawn#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.51709,
+0.994629,
+0.578613
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:sl_yawn#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.581543,
+0.247559,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:sl_yawn#5": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.581543,
+0.496582,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "night_riders_life",
+"road": [
+"west_dallas",
+"grapevine_store"
+]
+},
+"rhyme_boards:lx_train#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.581543,
+0.745605,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:lx_train#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.581543,
+0.994629,
+0.643066
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:lx_train#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.645996,
+0.247559,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:lx_train#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.645996,
+0.496582,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:lx_train#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.645996,
+0.745605,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:lx_train#5": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.645996,
+0.994629,
+0.70752
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "liverena",
+"road": [
+"joplin",
+"fayetteville_store"
+]
+},
+"rhyme_boards:qt_snore#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.710449,
+0.247559,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:qt_snore#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.710449,
+0.496582,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:qt_snore#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.710449,
+0.745605,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:qt_snore#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.710449,
+0.994629,
+0.771973
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:qt_snore#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.774902,
+0.247559,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:qt_snore#5": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.774902,
+0.496582,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "quietus",
+"road": [
+"joplin",
+"red_crown"
+]
+},
+"rhyme_boards:ds_boise#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.774902,
+0.745605,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:ds_boise#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.774902,
+0.994629,
+0.836426
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:ds_boise#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.839355,
+0.247559,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:ds_boise#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.839355,
+0.496582,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:ds_boise#4": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.839355,
+0.745605,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:ds_boise#5": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.839355,
+0.994629,
+0.900879
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "dust_no_more",
+"road": [
+"enid_armory",
+"boise_city"
+]
+},
+"rhyme_boards:kf_oil#0": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.001465,
+0.903809,
+0.247559,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "duster_number_four",
+"road": [
+"kilgore_field",
+"shreveport_docks"
+]
+},
+"rhyme_boards:kf_oil#1": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.250488,
+0.903809,
+0.496582,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "duster_number_four",
+"road": [
+"kilgore_field",
+"shreveport_docks"
+]
+},
+"rhyme_boards:kf_oil#2": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.499512,
+0.903809,
+0.745605,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "duster_number_four",
+"road": [
+"kilgore_field",
+"shreveport_docks"
+]
+},
+"rhyme_boards:kf_oil#3": {
+"sheet": "billboards/rhymes_02.jpg",
+"rect": [
+0.748535,
+0.903809,
+0.994629,
+0.965332
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "duster_number_four",
+"road": [
+"kilgore_field",
+"shreveport_docks"
+]
+},
+"rhyme_boards:kf_oil#4": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.001465,
+0.00586,
+0.247559,
+0.251952
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "duster_number_four",
+"road": [
+"kilgore_field",
+"shreveport_docks"
+]
+},
+"rhyme_boards:gw_widow#0": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.250488,
+0.00586,
+0.496582,
+0.251952
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_widow#1": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.499512,
+0.00586,
+0.745605,
+0.251952
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_widow#2": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.748535,
+0.00586,
+0.994629,
+0.251952
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_widow#3": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.001465,
+0.263672,
+0.247559,
+0.509764
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_widow#4": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.250488,
+0.263672,
+0.496582,
+0.509764
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+},
+"rhyme_boards:gw_widow#5": {
+"sheet": "billboards/rhymes_03.jpg",
+"rect": [
+0.499512,
+0.263672,
+0.745605,
+0.509764
+],
+"px": [
+1008,
+252
+],
+"m": [
+1.0,
+0.25
+],
+"brand": "gripwell",
+"road": [
+"dallas",
+"kilgore_field"
+]
+}
+}

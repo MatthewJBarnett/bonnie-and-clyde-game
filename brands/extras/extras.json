@@ -1,0 +1,4753 @@
+{
+"mark:find_drain_bank": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas_bank"
+],
+"when": {}
+},
+"mark:find_drain_low_a": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_low_b": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_river": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_river_two": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_sing_a": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_sing_b": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "charcoal",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_echo": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_engineer": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_engineer_two": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_rat": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_drain_kild": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {
+"from": "1933-09"
+}
+},
+"mark:find_drain_house": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "charcoal",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_pigeon_a": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_pigeon_b": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_smoke_a": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_smoke_b": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_tank": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_tank_two": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.5,
+0.75,
+0.625
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_view": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.5,
+1.0,
+0.625
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"dallas"
+],
+"when": {}
+},
+"mark:find_roof_jump": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.625,
+0.25,
+0.75
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"joplin"
+],
+"when": {}
+},
+"mark:find_roof_jump_two": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.625,
+0.5,
+0.75
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"joplin"
+],
+"when": {}
+},
+"mark:find_roof_star": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.625,
+0.75,
+0.75
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"joplin"
+],
+"when": {}
+},
+"mark:find_cellar_door": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.625,
+1.0,
+0.75
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_empty": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.875
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"all_towns"
+],
+"when": {
+"before": "1933-12-05"
+}
+},
+"mark:find_cellar_peach": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.875
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_fuse": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.875
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_boiler": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.875
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_meter": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.0,
+0.875,
+0.25,
+1.0
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_flood": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.25,
+0.875,
+0.5,
+1.0
+],
+"m": [
+1.5,
+0.75
+],
+"alpha": true,
+"how": "paint",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_cellar_coal": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.5,
+0.875,
+0.75,
+1.0
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_mine_lamp": {
+"sheet": "extras/scrawl_0.png",
+"rect": [
+0.75,
+0.875,
+1.0,
+1.0
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"commerce_mine"
+],
+"when": {}
+},
+"mark:find_mine_bird": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"commerce_mine"
+],
+"when": {}
+},
+"mark:find_mine_boss": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"commerce_mine"
+],
+"when": {}
+},
+"mark:find_mine_low": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"joplin_quarry"
+],
+"when": {}
+},
+"mark:find_wc_think_a": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_wc_think_b": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_wc_hands": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_wc_poem": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_wc_bank": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": true,
+"how": "scratched",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_room_paper_a": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_room_paper_b": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_room_bed": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_room_wait_a": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_room_wait_b": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_vault_audit": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+0.44,
+0.22
+],
+"alpha": true,
+"how": "pencil",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_vault_dust": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_barn_horse": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+0.6,
+0.3
+],
+"alpha": true,
+"how": "carved",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"mark:find_barn_count": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+1.1,
+0.55
+],
+"alpha": true,
+"how": "chalk",
+"at": [
+"all_towns"
+],
+"when": {}
+},
+"running:react_fire#1.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "FIRE SALE! EVERYTHING IS SLIGHTLY TOASTED."
+},
+"running:react_fire#2.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.5,
+0.75,
+0.625
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "BURNED DOWN TWICE. PLEASE STOP."
+},
+"running:almost_beer#0.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.5,
+1.0,
+0.625
+],
+"m": [
+4.4,
+2.2
+],
+"alpha": true,
+"surface": "ghost",
+"text": "IT'S ALMOST BEER"
+},
+"running:almost_beer#1.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.625,
+0.25,
+0.75
+],
+"m": [
+4.4,
+2.2
+],
+"alpha": true,
+"surface": "ghost",
+"text": "BEER IS ALMOST LEGAL"
+},
+"running:almost_beer#2.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.625,
+0.5,
+0.75
+],
+"m": [
+4.4,
+2.2
+],
+"alpha": true,
+"surface": "ghost",
+"text": "BEER ANY MINUTE NOW"
+},
+"running:almost_beer#3.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.625,
+0.75,
+0.75
+],
+"m": [
+4.4,
+2.2
+],
+"alpha": true,
+"surface": "ghost",
+"text": "BEER AT LAST!"
+},
+"running:almost_beer#4.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.625,
+1.0,
+0.75
+],
+"m": [
+4.4,
+2.2
+],
+"alpha": true,
+"surface": "ghost",
+"text": "BEER AT LAST! GIN TOO!"
+},
+"running:mabry#1.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.875
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "ROADS 0. PUMPS 0. SCHOOLS 0. HANDSHAKES 412."
+},
+"running:mabry#3.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.875
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "HE SENT US A PUMP HANDLE. NO PUMP."
+},
+"running:mabry#5.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.875
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "WE BUILT THIS PUMP OURSELVES. DRINK."
+},
+"running:hope_field#1.0": {
+"sheet": "extras/scrawl_1.png",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.875
+],
+"m": [
+1.2,
+0.6
+],
+"alpha": true,
+"surface": "marks",
+"text": "IT DIDN'T"
+},
+"running:react_bank#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "YES, WE ARE OPEN. COME IN SLOWLY."
+},
+"running:react_bank#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "WE WERE ROBBED. WE ARE STILL OPEN."
+},
+"running:react_bank#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "ROBBED TWICE. PLEASE TRY THE BANK ACROSS TOWN."
+},
+"running:react_bank#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "WE HAVE A NEW GUARD. HE IS NERVOUS. SO ARE WE."
+},
+"running:react_bank#4.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "TO SAVE TIME, THE MONEY IS ALREADY IN A BAG."
+},
+"running:react_shop#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "NO CREDIT. MR. PRUITT PAYS CASH, SO CAN YOU."
+},
+"running:react_shop#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "WE WERE ROBBED. THEY DID NOT TAKE THE CABBAGE. BUY CABBAGE."
+},
+"running:react_shop#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "NO CASH IN THE TILL. JUST A VERY ANGRY CAT."
+},
+"running:react_shop#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "ROBBERS, PLEASE TAKE A NUMBER."
+},
+"running:react_fame#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "CLEAN BEDS. QUIET PEOPLE."
+},
+"running:react_fame#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BONNIE AND CLYDE MAY HAVE SLEPT HERE."
+},
+"running:react_fame#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BONNIE AND CLYDE SLEPT HERE! SEE THE BED, 10c."
+},
+"running:react_fame#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BONNIE AND CLYDE SLEPT IN ALL OUR BEDS! BUY A PIECE OF PILLOW."
+},
+"running:react_fame#4.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BEDS."
+},
+"running:react_lunch#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "PIE."
+},
+"running:react_lunch#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "BONNIE AND CLYDE ATE HERE. THEY DID NOT PAY."
+},
+"running:react_lunch#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "TRY THE OUTLAWS' FAVORITE PIE. PLEASE PAY FOR YOURS."
+},
+"running:react_lunch#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "PIE."
+},
+"running:react_garage#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.5,
+0.75,
+0.625
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "DENTS FIXED."
+},
+"running:react_garage#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.5,
+1.0,
+0.625
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "DENTS FIXED. BULLET HOLES TOO."
+},
+"running:react_garage#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.625,
+0.25,
+0.75
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BULLET HOLES FIXED. NO QUESTIONS, 50c. QUESTIONS, FREE."
+},
+"running:react_garage#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.625,
+0.5,
+0.75
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "DENTS FIXED."
+},
+"running:react_ballot#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.625,
+0.75,
+0.75
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "VOTE TODAY. ONCE EACH, PLEASE."
+},
+"running:react_ballot#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.625,
+1.0,
+0.75
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "WE ARE COUNTING THE VOTES. DO NOT HELP."
+},
+"running:react_ballot#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.875
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "HE LOST. HE WANTS TO TALK ABOUT IT."
+},
+"running:react_ballot#3.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.875
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "THE WINNERS HAVE FORGOTTEN WHAT THEY PROMISED."
+},
+"running:react_ballot#4.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.875
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "SAME MEN. NEW HATS. PLEASE VOTE."
+},
+"running:senator_cat#2.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.875
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "THE CAT DOES NOT WORK HERE. HE JUST SLEEPS IN THE BANK."
+},
+"running:senator_cat#4.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.0,
+0.875,
+0.25,
+1.0
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "WHOSE GRAY CAT IS THIS? HE IS IN FIRST CLASS WITHOUT A TICKET."
+},
+"running:ott#0.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.25,
+0.875,
+0.5,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "OTT'S HAMBURGERS 5c."
+},
+"running:ott#0.1": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.5,
+0.875,
+0.75,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "THE OTHER OTT'S 4c."
+},
+"running:ott#1.0": {
+"sheet": "extras/notice_0.jpg",
+"rect": [
+0.75,
+0.875,
+1.0,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "OTT'S HAMBURGERS 4c. FREE PICKLE."
+},
+"running:ott#1.1": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "THE OTHER OTT'S 3c. HE STOLE MY PICKLE IDEA."
+},
+"running:ott#2.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "OTT'S: CREDIT FOR ALL, BUT NOT MY BROTHER."
+},
+"running:ott#2.1": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "THE OTHER OTT'S: CREDIT FOR ALL, EVEN MY BROTHER."
+},
+"running:ott#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "WALTER TO HIS BROTHER: MOTHER ASKS ABOUT YOU."
+},
+"running:ott#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "EMIL TO HIS BROTHER: TELL HER I MISS HER PIE."
+},
+"running:ott#5.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "THE OTT BROTHERS."
+},
+"running:hole#0.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "VIRGINIA AVENUE. SMALL HOLE AHEAD."
+},
+"running:hole#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "NEW LIBRARY COMING HERE. IT FELL IN"
+},
+"running:hole#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+1.0,
+0.5
+],
+"alpha": false,
+"surface": "stone",
+"text": "STATUE OF MAYOR CLODFELTER. HE FELL IN TOO."
+},
+"running:hole#5.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+6.1,
+3.05
+],
+"alpha": false,
+"surface": "billboard",
+"text": "SWIM IN BEAUTIFUL LAKE CLODFELTER. IT USED TO BE MAIN STREET."
+},
+"running:last_first#0.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "LAST CHANCE GAS"
+},
+"running:last_first#0.1": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "FIRST CHANCE GAS"
+},
+"running:last_first#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "VERN IS A LIAR. SIGNED, VERN. I OWN BOTH GAS STATIONS."
+},
+"running:last_first#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "UNDER NEW MANAGEMENT. SAME MAN, NEW HAT."
+},
+"running:last_first#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "BOTH MY GAS STATIONS ARE NOW FRIENDS."
+},
+"running:gassaway_speech#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "HUSBAND STILL IN THE GASSAWAY SPEECH? WAIT HERE. WE HAVE SOUP."
+},
+"running:gassaway_speech#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "HALL STILL IN USE. HE HAS NOT STOPPED SINCE NOVEMBER."
+},
+"running:second_largest#0.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "SEE THE WORLD'S SECOND LARGEST BALL OF STRING."
+},
+"running:second_largest#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.5,
+0.75,
+0.625
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "SEE THE WORLD'S LARGEST BALL OF STRING."
+},
+"running:second_largest#2.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.5,
+1.0,
+0.625
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "SECOND LARGEST BALL OF STRING. ONLY JUST!"
+},
+"running:second_largest#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.625,
+0.25,
+0.75
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "NOW THE LARGEST BALL OF STRING! SORRY, SLIM."
+},
+"running:prosperity#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.625,
+0.5,
+0.75
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "PROSPERITY MOTOR CARS. NOW ALSO SELLING APPLES, 5c."
+},
+"running:bonny_blade#0.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.625,
+0.75,
+0.75
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "tin",
+"text": "BONNY BLADE RAZORS. ONLY THREE CUTS PER SHAVE."
+},
+"running:bonny_blade#2.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.625,
+1.0,
+0.75
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "paper",
+"text": "BONNY BLADE RAZORS IS NOT RELATED TO BONNIE AND CLYDE. PLEASE STOP WRITING TO US."
+},
+"running:bonny_blade#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.875
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "label",
+"text": "BLADE RAZORS."
+},
+"running:radium#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.875
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "WE NO LONGER SELL RADIUM WATER. THE SHELF STILL GLOWS."
+},
+"running:marathon#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.875
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "THE DANCE MARATHON IS OVER. COUPLE 4 GOT MARRIED. THEY SAT DOWN AT THE WEDDING."
+},
+"running:topsoils_season#0.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.875
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BASEBALL: TOPSOILS 4, VISITORS 3."
+},
+"running:topsoils_season#1.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.0,
+0.875,
+0.25,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "NO GAME TODAY. SECOND BASE BLEW AWAY."
+},
+"running:topsoils_season#2.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.25,
+0.875,
+0.5,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "BASEBALL: TOPSOILS 0, WIND 9."
+},
+"running:topsoils_season#3.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.5,
+0.875,
+0.75,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "NO GAME. WE COULD NOT FIND THE BALL. OR THE FIELD."
+},
+"running:topsoils_season#4.0": {
+"sheet": "extras/notice_1.jpg",
+"rect": [
+0.75,
+0.875,
+1.0,
+1.0
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "GAME CANCELED BECAUSE OF RAIN! HOORAY!"
+},
+"running:noah#0.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "NOAH'S UMBRELLAS. CLOSING DOWN SALE."
+},
+"running:noah#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "UMBRELLA SALE. STILL CLOSING DOWN. STILL NO RAIN."
+},
+"running:noah#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "UMBRELLAS! ALSO GOOD AGAINST SUN, DUST AND YOUR RELATIVES."
+},
+"running:noah#3.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "LAST DAYS OF THE UMBRELLA SALE. AGAIN."
+},
+"running:noah#4.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "SHOP CLOSED. IT IS RAINING. I AM STANDING IN IT."
+},
+"running:piano_stool#0.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "WE HAVE THE PIANO"
+},
+"running:piano_stool#0.1": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "WE HAVE THE PIANO STOOL"
+},
+"running:piano_stool#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "COME AND HEAR OUR PIANO"
+},
+"running:piano_stool#1.1": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "COME AND SIT ON OUR STOOL"
+},
+"running:piano_stool#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "CHRISTMAS CAROLS. BRING A CHAIR"
+},
+"running:piano_stool#2.1": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "CHRISTMAS CAROLS. NO PIANO, NICE STOOL"
+},
+"running:piano_stool#3.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "OUR PIANO IS BROKEN"
+},
+"running:piano_stool#3.1": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "WE ARE SO SORRY. HA"
+},
+"running:piano_stool#4.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "ONE CHURCH NOW. COME ON SUNDAY"
+},
+"running:piano_stool#4.1": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "BROTHER, I AM SORRY ABOUT THE STOOL"
+},
+"running:piano_stool#4.2": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "I AM SORRY ABOUT THE PIANO"
+},
+"running:piano_stool#4.3": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+1.6,
+0.8
+],
+"alpha": false,
+"surface": "church_board",
+"text": "SIT DOWN AND PLAY"
+},
+"running:lem_clem#4.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "AUNT RHODA OWNS BOTH CAR LOTS NOW. ONE PRICE. NO TALKING."
+},
+"running:salesman_storm#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.5,
+0.75,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "VACUUM CLEANER SHOW CONTINUES. THERE IS A LOT OF DUST."
+},
+"running:salesman_storm#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.5,
+1.0,
+0.625
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "VACUUM CLEANER SHOW, TENTH MONTH. HE HAS CLEANED THE LOBBY 300 TIMES."
+},
+"running:salesman_storm#3.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.625,
+0.25,
+0.75
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "paper",
+"text": "TO THE VACUUM CLEANER COMPANY: SEND BAGS. SEND ALL THE BAGS."
+},
+"running:salesman_storm#4.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.625,
+0.5,
+0.75
+],
+"m": [
+0.36,
+0.18
+],
+"alpha": false,
+"surface": "card",
+"text": "VACUUM CLEANER FOR SALE. IT TRIED ITS BEST."
+},
+"running:ready_when#0.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.625,
+0.75,
+0.75
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "paper",
+"text": "SWIFT & QUIGLEY, UNDERTAKERS. Ready when you are."
+},
+"running:ready_when#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.625,
+1.0,
+0.75
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "paper",
+"text": "SWIFT & QUIGLEY, UNDERTAKERS. We heard two outlaws were dead. They were not. Our mistake."
+},
+"running:ready_when#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.875
+],
+"m": [
+0.3,
+0.15
+],
+"alpha": false,
+"surface": "paper",
+"text": "SWIFT & QUIGLEY, UNDERTAKERS. Two outlaws missed their funeral again. Coffins half price."
+},
+"running:robbed_sign#0.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.875
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "THIS BANK HAS NEVER BEEN ROBBED."
+},
+"running:robbed_sign#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.875
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "THIS BANK HAS ONLY BEEN ROBBED ONCE."
+},
+"running:robbed_sign#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.875
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "TWO LINES, PLEASE. CUSTOMERS LEFT, ROBBERS RIGHT."
+},
+"running:robbed_sign#3.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.0,
+0.875,
+0.25,
+1.0
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "THIS BANK HAS BEEN ROBBED."
+},
+"running:impregna#0.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.25,
+0.875,
+0.5,
+1.0
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "IMPREGNA SAFE MODEL 9. NOBODY CAN OPEN IT."
+},
+"running:impregna#1.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.5,
+0.875,
+0.75,
+1.0
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "SOMEBODY OPENED MODEL 9. TRY OUR MODEL 10!"
+},
+"running:impregna#2.0": {
+"sheet": "extras/notice_2.jpg",
+"rect": [
+0.75,
+0.875,
+1.0,
+1.0
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "SOMEBODY OPENED MODEL 10. SORRY."
+},
+"running:impregna#3.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "IMPREGNA NOW MAKES REFRIGERATORS."
+},
+"running:sure_pane#0.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "SURE-PANE CAR WINDOWS. YOU'LL SEE IT COMING."
+},
+"running:sure_pane#1.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "SO MANY BROKEN CAR WINDOWS! WE HIRED A SECOND MAN."
+},
+"running:sure_pane#2.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.125
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "SURE-PANE CAR WINDOWS THANKS BONNIE AND CLYDE FOR THEIR SUPPORT."
+},
+"running:sure_pane#3.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.0,
+0.125,
+0.25,
+0.25
+],
+"m": [
+0.56,
+0.28
+],
+"alpha": false,
+"surface": "window_card",
+"text": "SURE-PANE. CAR WINDOWS."
+},
+"running:chain#0.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.25,
+0.125,
+0.5,
+0.25
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "mailbox",
+"text": "POST OFFICE. Quiet this week."
+},
+"running:chain#1.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.5,
+0.125,
+0.75,
+0.25
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "mailbox",
+"text": "CHAIN LETTER DIMES GO IN THIS BOX"
+},
+"running:chain#2.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.75,
+0.125,
+1.0,
+0.25
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "mailbox",
+"text": "TOO MANY DIMES. PLEASE USE THE BUCKET."
+},
+"running:chain#3.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.0,
+0.25,
+0.25,
+0.375
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "mailbox",
+"text": "STOP SENDING CHAIN LETTERS. EVERYBODY NOW OWES EVERYBODY TEN CENTS."
+},
+"running:chain#4.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.25,
+0.25,
+0.5,
+0.375
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "mailbox",
+"text": "CHAIN LETTER OVER. ONE DIME LEFT. WHOSE IS IT?"
+},
+"running:hope_field#0.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.5,
+0.25,
+0.75,
+0.375
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "tin",
+"text": "DRY LAND DOCTOR'S SEED. IT MIGHT WORK."
+},
+"running:hope_field#2.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.75,
+0.25,
+1.0,
+0.375
+],
+"m": [
+0.5,
+0.25
+],
+"alpha": false,
+"surface": "tin",
+"text": "DRY LAND DOCTOR'S SEED. PLANT IT AND SAY SOMETHING NICE TO IT."
+},
+"running:hope_field#3.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5
+],
+"m": [
+1.7,
+0.85
+],
+"alpha": false,
+"surface": "board",
+"text": "YES, IT GREW! LOOK, DON'T PICK."
+},
+"running:whistling#0.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "NO WHISTLING. SOCIETY AGAINST WHISTLING."
+},
+"running:whistling#1.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "NO WHISTLING."
+},
+"running:whistling#2.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "NO WHISTLING. YES, YOU IN THE BROWN HAT."
+},
+"running:whistling#3.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.0,
+0.5,
+0.25,
+0.625
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "IF YOU MUST WHISTLE, LEARN THE WHOLE SONG."
+},
+"running:whistling#4.0": {
+"sheet": "extras/notice_3.jpg",
+"rect": [
+0.25,
+0.5,
+0.5,
+0.625
+],
+"m": [
+0.8,
+0.4
+],
+"alpha": false,
+"surface": "enamel",
+"text": "WHISTLING CLUB. ALL WELCOME. RUN BY MISS THURLOW AND THE MAN IN THE BROWN HAT."
+},
+"place_name:st_lawyers": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.046875
+],
+"m": [
+0.7,
+0.13
+],
+"alpha": false,
+"kind": "alley",
+"at": [
+"dallas_court"
+]
+},
+"place_name:st_second_thoughts": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.046875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"dallas_bank"
+]
+},
+"place_name:st_widows": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.046875
+],
+"m": [
+0.7,
+0.13
+],
+"alpha": false,
+"kind": "alley",
+"at": [
+"dallas_pawn"
+]
+},
+"place_name:st_elbow": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.046875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"dallas_speakeasy"
+]
+},
+"place_name:st_easy": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.046875,
+0.25,
+0.09375
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"dallas_mansion"
+]
+},
+"place_name:st_uneasy": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.046875,
+0.5,
+0.09375
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"west_dallas_store"
+]
+},
+"place_name:st_wet": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.046875,
+0.75,
+0.09375
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"wd_camp"
+]
+},
+"place_name:st_plank": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.046875,
+1.0,
+0.09375
+],
+"m": [
+0.7,
+0.13
+],
+"alpha": false,
+"kind": "alley",
+"at": [
+"west_dallas_church"
+]
+},
+"place_name:st_whistle": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.09375,
+0.25,
+0.140625
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"joplin_station"
+]
+},
+"place_name:st_steep": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.09375,
+0.5,
+0.140625
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"joplin_saloon"
+]
+},
+"place_name:st_sinking": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.09375,
+0.75,
+0.140625
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"joplin"
+]
+},
+"place_name:st_prayer": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.09375,
+1.0,
+0.140625
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"gibsland_church"
+]
+},
+"place_name:st_nobody": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.140625,
+0.25,
+0.1875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"gibsland_store"
+]
+},
+"place_name:st_drift": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.140625,
+0.5,
+0.1875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"boise_store"
+]
+},
+"place_name:st_former": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.140625,
+0.75,
+0.1875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"boise_church"
+]
+},
+"place_name:st_gusher": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.140625,
+1.0,
+0.1875
+],
+"m": [
+0.8,
+0.15
+],
+"alpha": false,
+"kind": "street",
+"at": [
+"kilgore_field"
+]
+},
+"place_name:cr_dry": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.1875,
+0.25,
+0.234375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"kansas_grain"
+]
+},
+"place_name:cr_wet": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.1875,
+0.5,
+0.234375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"dust_farm"
+]
+},
+"place_name:cr_argue": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.1875,
+0.75,
+0.234375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"state_line_store"
+]
+},
+"place_name:cr_boot": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.1875,
+1.0,
+0.234375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"red_river_bridge"
+]
+},
+"place_name:cr_found": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.234375,
+0.25,
+0.28125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"enid_armory"
+]
+},
+"place_name:cr_preacher": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.234375,
+0.5,
+0.28125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"revival_tent"
+]
+},
+"place_name:cr_cousin": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.234375,
+0.75,
+0.28125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"ozark_still"
+]
+},
+"place_name:cr_mind": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.234375,
+1.0,
+0.28125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"shreveport_docks"
+]
+},
+"place_name:cr_quiet": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.28125,
+0.25,
+0.328125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "creek",
+"at": [
+"ozark_cabin"
+]
+},
+"place_name:cr_moss": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.28125,
+0.5,
+0.328125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "bayou",
+"at": [
+"bayou_camp"
+]
+},
+"place_name:cr_gator": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.28125,
+0.75,
+0.328125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "bayou",
+"at": [
+"bayou_camp"
+]
+},
+"place_name:pt_kiss": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.28125,
+1.0,
+0.328125
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "hill",
+"at": [
+"hot_springs"
+]
+},
+"place_name:pt_lover": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.328125,
+0.25,
+0.375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "hill",
+"at": [
+"white_rock"
+]
+},
+"place_name:pt_devil": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.328125,
+0.5,
+0.375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "hill",
+"at": [
+"joplin_quarry"
+]
+},
+"place_name:pt_flat": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.328125,
+0.75,
+0.375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "hill",
+"at": [
+"boise_city"
+]
+},
+"place_name:pt_gap": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.328125,
+1.0,
+0.375
+],
+"m": [
+1.3,
+0.245
+],
+"alpha": false,
+"kind": "gap",
+"at": [
+"ozark_mine_cave"
+]
+},
+"place_name:rn_bar": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.421875
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": false,
+"kind": "ranch",
+"at": [
+"cattle_ranch"
+]
+},
+"place_name:rn_rocking": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.421875
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": false,
+"kind": "ranch",
+"at": [
+"cattle_ranch"
+]
+},
+"place_name:rn_wife": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.421875
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": false,
+"kind": "ranch",
+"at": [
+"pritchard_farm"
+]
+},
+"place_name:rn_two": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.421875
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": false,
+"kind": "ranch",
+"at": [
+"dust_farm"
+]
+},
+"place_name:rn_uturn": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.421875,
+0.25,
+0.46875
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": false,
+"kind": "ranch",
+"at": [
+"grapevine_store"
+]
+},
+"place_name:rn_goat": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.421875,
+0.5,
+0.46875
+],
+"m": [
+1.8,
+0.34
+],
+"alpha": false,
+"kind": "farm",
+"at": [
+"fayetteville_store"
+]
+},
+"place_name:fm_debt": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.421875,
+0.75,
+0.46875
+],
+"m": [
+1.8,
+0.34
+],
+"alpha": false,
+"kind": "farm",
+"at": [
+"iowa_farm"
+]
+},
+"place_name:fm_half": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.421875,
+1.0,
+0.46875
+],
+"m": [
+1.8,
+0.34
+],
+"alpha": false,
+"kind": "farm",
+"at": [
+"kansas_racetrack"
+]
+},
+"place_name:ld_possum": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.46875,
+0.25,
+0.515625
+],
+"m": [
+1.1,
+0.21
+],
+"alpha": false,
+"kind": "lodge",
+"at": [
+"dallas"
+]
+},
+"place_name:ld_heron": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.46875,
+0.5,
+0.515625
+],
+"m": [
+1.1,
+0.21
+],
+"alpha": false,
+"kind": "lodge",
+"at": [
+"joplin"
+]
+},
+"place_name:ld_chairs": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.46875,
+0.75,
+0.515625
+],
+"m": [
+1.1,
+0.21
+],
+"alpha": false,
+"kind": "lodge",
+"at": [
+"boise_city"
+]
+},
+"place_name:ld_liars": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.46875,
+1.0,
+0.515625
+],
+"m": [
+1.1,
+0.21
+],
+"alpha": false,
+"kind": "lodge",
+"at": [
+"gibsland_store"
+]
+},
+"running:hole#1.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.515625,
+0.25,
+0.5625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "MAYOR CUTS RIBBON TODAY. DO NOT LOOK DOWN."
+},
+"running:gassaway_speech#0.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.515625,
+0.5,
+0.5625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "GASSAWAY SPEAKS TONIGHT. BRING A PILLOW."
+},
+"running:gassaway_speech#2.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.515625,
+0.75,
+0.5625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "GASSAWAY LOST. HE WOULD LIKE TO SAY A FEW HOURS ABOUT IT."
+},
+"running:gassaway_speech#4.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.515625,
+1.0,
+0.5625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "GASSAWAY IS NEARLY FINISHED."
+},
+"running:lem_clem#0.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.5625,
+0.25,
+0.609375
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "HONEST LEM'S USED CARS"
+},
+"running:lem_clem#0.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.5625,
+0.5,
+0.609375
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "HONESTER CLEM'S USED CARS"
+},
+"running:lem_clem#1.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.5625,
+0.75,
+0.609375
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "LEM IS MORE HONEST THAN CLEM"
+},
+"running:lem_clem#1.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.5625,
+1.0,
+0.609375
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "CLEM NEVER SET FIRE TO A CAR"
+},
+"running:lem_clem#2.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.609375,
+0.25,
+0.65625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "LEM IS THE MOST HONEST OF ALL"
+},
+"running:lem_clem#2.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.609375,
+0.5,
+0.65625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "LEM SOLD AUNT RHODA A CAR WITH NO ENGINE"
+},
+"running:lem_clem#3.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.609375,
+0.75,
+0.65625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "I SAID I WAS SORRY, AUNT RHODA"
+},
+"running:lem_clem#3.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.609375,
+1.0,
+0.65625
+],
+"m": [
+5.0,
+0.94
+],
+"alpha": false,
+"surface": "banner",
+"text": "HE NEVER SAID HE WAS SORRY"
+},
+"running:widow_lane#0.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.65625,
+0.25,
+0.703125
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I WRITE THESE SIGNS"
+},
+"running:widow_lane#0.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.65625,
+0.5,
+0.703125
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I'M WIDOW LANE"
+},
+"running:widow_lane#1.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.65625,
+0.75,
+0.703125
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "A MR. BECK"
+},
+"running:widow_lane#1.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.65625,
+1.0,
+0.703125
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "WROTE IN TO SAY"
+},
+"running:widow_lane#1.2": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.703125,
+0.25,
+0.75
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE LIKES MY SIGNS"
+},
+"running:widow_lane#1.3": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.703125,
+0.5,
+0.75
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE'LL CALL TODAY"
+},
+"running:widow_lane#2.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.703125,
+0.75,
+0.75
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE CAME TO TEA"
+},
+"running:widow_lane#2.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.703125,
+1.0,
+0.75
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE FIXED MY DOOR"
+},
+"running:widow_lane#2.2": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.75,
+0.25,
+0.796875
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE ATE MY PIE"
+},
+"running:widow_lane#2.3": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.75,
+0.5,
+0.796875
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "AND ASKED FOR MORE"
+},
+"running:widow_lane#3.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.75,
+0.75,
+0.796875
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I SAID I'M OLD"
+},
+"running:widow_lane#3.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.75,
+1.0,
+0.796875
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE SAID ME TOO"
+},
+"running:widow_lane#3.2": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.796875,
+0.25,
+0.84375
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE HELD MY HAND"
+},
+"running:widow_lane#3.3": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.796875,
+0.5,
+0.84375
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "WHAT COULD I DO"
+},
+"running:widow_lane#4.0": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.5,
+0.796875,
+0.75,
+0.84375
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I WRITE THESE SIGNS"
+},
+"running:widow_lane#4.1": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.75,
+0.796875,
+1.0,
+0.84375
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I'M MRS. BECK"
+},
+"running:widow_lane#4.2": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.0,
+0.84375,
+0.25,
+0.890625
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "HE HOLDS THE BRUSH"
+},
+"running:widow_lane#4.3": {
+"sheet": "extras/plate_0.jpg",
+"rect": [
+0.25,
+0.84375,
+0.5,
+0.890625
+],
+"m": [
+1.6,
+0.3
+],
+"alpha": false,
+"surface": "boards",
+"text": "I HOLD THE CHECK"
+},
+"place_name:bt_leak": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.0,
+0.0,
+0.25,
+0.1875
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"white_rock"
+]
+},
+"place_name:bt_wife": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.25,
+0.0,
+0.5,
+0.1875
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"white_rock"
+]
+},
+"place_name:bt_debt": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.5,
+0.0,
+0.75,
+0.1875
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"shreveport_docks"
+]
+},
+"place_name:bt_wed": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.75,
+0.0,
+1.0,
+0.1875
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"bayou_camp"
+]
+},
+"place_name:bt_shrimp": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.0,
+0.1875,
+0.25,
+0.375
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"shreveport_docks"
+]
+},
+"place_name:bt_ferry": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.25,
+0.1875,
+0.5,
+0.375
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"wd_camp"
+]
+},
+"place_name:bt_remy": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.5,
+0.1875,
+0.75,
+0.375
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"bayou_camp"
+]
+},
+"place_name:bt_hearse": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.75,
+0.1875,
+1.0,
+0.375
+],
+"m": [
+0.95,
+0.18
+],
+"alpha": true,
+"kind": "boat",
+"at": [
+"gibsland"
+]
+},
+"place_name:tr_dawdler": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.0,
+0.375,
+0.25,
+0.5625
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"joplin_station"
+]
+},
+"place_name:tr_night": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.25,
+0.375,
+0.5,
+0.5625
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"joplin_station"
+]
+},
+"place_name:tr_event": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.5,
+0.375,
+0.75,
+0.5625
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"dallas_station"
+]
+},
+"place_name:tr_milk": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.75,
+0.375,
+1.0,
+0.5625
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"stringtown_dance"
+]
+},
+"place_name:tr_oil": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.0,
+0.5625,
+0.25,
+0.75
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"kilgore_field"
+]
+},
+"place_name:tr_wheat": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.25,
+0.5625,
+0.5,
+0.75
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"kansas_grain"
+]
+},
+"place_name:tr_east": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.5,
+0.5625,
+0.75,
+0.75
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"dallas_station"
+]
+},
+"place_name:tr_mule": {
+"sheet": "extras/paint_0.png",
+"rect": [
+0.75,
+0.5625,
+1.0,
+0.75
+],
+"m": [
+3.2,
+0.6
+],
+"alpha": true,
+"kind": "train",
+"at": [
+"cement_works"
+]
+},
+"running:senator_cat#0.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.0,
+0.0,
+0.125,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "LOST: ONE CAT. Gray. Answers to Senator. Never comes."
+},
+"running:senator_cat#1.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.125,
+0.0,
+0.25,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "FOUND: ONE CAT. Gray. He ate my fish. Come and get him, and pay for the fish."
+},
+"running:senator_cat#3.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.25,
+0.0,
+0.375,
+0.3515625
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "VOTE FOR SENATOR THE CAT."
+},
+"running:senator_cat#5.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.375,
+0.0,
+0.5,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "THE CAT CAME BACK. He is fatter. He is not sorry. Thank you all."
+},
+"running:senator_cat#6.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.5,
+0.0,
+0.625,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "LOST: ONE CAT. AGAIN."
+},
+"running:hole#2.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.625,
+0.0,
+0.75,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "LOST: ONE BANDSTAND. IT FELL IN THE HOLE. The band is well."
+},
+"running:last_first#2.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.75,
+0.0,
+0.875,
+0.3515625
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "I WILL FIGHT THE OTHER GAS MAN AT NOON."
+},
+"running:mabry#0.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.875,
+0.0,
+1.0,
+0.3515625
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "MABRY WILL BUILD A ROAD, A PUMP AND A SCHOOL."
+},
+"running:mabry#2.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.0,
+0.3515625,
+0.125,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "MABRY WILL BUILD A ROAD, A PUMP AND A SCHOOL. SOON."
+},
+"running:mabry#4.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.125,
+0.3515625,
+0.25,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "MABRY PROMISED YOU A PUMP. NOW HE PROMISES IT AGAIN."
+},
+"running:second_largest#3.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.25,
+0.3515625,
+0.375,
+0.703125
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "STRING WANTED. ANY COLOR. HURRY."
+},
+"running:marathon#0.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.375,
+0.3515625,
+0.5,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "DANCE MARATHON. HOUR 9. THEY LOOK FINE!"
+},
+"running:marathon#1.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.5,
+0.3515625,
+0.625,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "DANCE MARATHON. HOUR 611. COUPLE 4 HATE EACH OTHER."
+},
+"running:marathon#2.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.625,
+0.3515625,
+0.75,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "DANCE MARATHON. HOUR 1,204. COUPLE 4 SHARED A SANDWICH."
+},
+"running:marathon#3.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.75,
+0.3515625,
+0.875,
+0.703125
+],
+"m": [
+0.5,
+0.7
+],
+"alpha": false,
+"surface": "poster",
+"text": "DANCE MARATHON. HOUR 1,790. HE ASKED HER NAME."
+},
+"running:salesman_storm#0.0": {
+"sheet": "extras/bill_0.jpg",
+"rect": [
+0.875,
+0.3515625,
+1.0,
+0.703125
+],
+"m": [
+0.22,
+0.31
+],
+"alpha": false,
+"surface": "handbill",
+"text": "FREE VACUUM CLEANER SHOW TODAY, 2 O'CLOCK. WE WILL CLEAN THIS TOWN."
+}
+}

@@ -1,0 +1,1546 @@
+{
+"film:wages_of_gin": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.245605,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-02"
+},
+"film:chin_of_destiny": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.248535,
+0.001465,
+0.492676,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-03"
+},
+"film:rock_creek": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.495605,
+0.001465,
+0.739746,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1932-02"
+},
+"film:rock_returns": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.742676,
+0.001465,
+0.986816,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1932-05"
+},
+"film:rock_wedding": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.001465,
+0.370605,
+0.245605,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1932-09"
+},
+"film:rock_moon": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.248535,
+0.370605,
+0.492676,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1933-10"
+},
+"film:million_mirth": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.495605,
+0.370605,
+0.739746,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-04"
+},
+"film:eleven_husbands": {
+"sheet": "posters/films_01.jpg",
+"rect": [
+0.742676,
+0.370605,
+0.986816,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-06"
+},
+"film:night_nurse_no": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.245605,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-07"
+},
+"film:kiss_me_notary": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.248535,
+0.001465,
+0.492676,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1933-02"
+},
+"film:curse_of_ankh": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.495605,
+0.001465,
+0.739746,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-10"
+},
+"film:thing_attic": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.742676,
+0.001465,
+0.986816,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-03"
+},
+"film:fog_over_limehouse": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.001465,
+0.370605,
+0.245605,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-11"
+},
+"film:fog_two": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.248535,
+0.370605,
+0.492676,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1933-09"
+},
+"film:ladder_man": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.495605,
+0.370605,
+0.739746,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-08"
+},
+"film:plumber_prince": {
+"sheet": "posters/films_02.jpg",
+"rect": [
+0.742676,
+0.370605,
+0.986816,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-05"
+},
+"film:sing_you_fools": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.245605,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-06"
+},
+"film:tap_tap": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.248535,
+0.001465,
+0.492676,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-11"
+},
+"film:aviators_wife": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.495605,
+0.001465,
+0.739746,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-12"
+},
+"film:submarine": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.742676,
+0.001465,
+0.986816,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-01"
+},
+"film:foreign_legion": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.001465,
+0.370605,
+0.245605,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-04"
+},
+"film:trial_of_mary": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.248535,
+0.370605,
+0.492676,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-05"
+},
+"film:sob_sister": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.495605,
+0.370605,
+0.739746,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-09"
+},
+"film:gangland_no": {
+"sheet": "posters/films_03.jpg",
+"rect": [
+0.742676,
+0.370605,
+0.986816,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-04"
+},
+"film:gangland_two": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.245605,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-11"
+},
+"film:road_bandits": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.248535,
+0.001465,
+0.492676,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-10"
+},
+"film:g_men": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.495605,
+0.001465,
+0.739746,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1934-03"
+},
+"film:crime_school": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.742676,
+0.001465,
+0.986816,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1932-08"
+},
+"film:farm_picture": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.001465,
+0.370605,
+0.245605,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1934-01"
+},
+"film:prestige_queen": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.248535,
+0.370605,
+0.492676,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-08"
+},
+"film:big_gordon": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.495605,
+0.370605,
+0.739746,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1933-04"
+},
+"film:big_gordon_two": {
+"sheet": "posters/films_04.jpg",
+"rect": [
+0.742676,
+0.370605,
+0.986816,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1934-02"
+},
+"film:ghost_calico": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.245605,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1932-10"
+},
+"film:dog_star": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.248535,
+0.001465,
+0.492676,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1932-12"
+},
+"film:dog_law": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.495605,
+0.001465,
+0.739746,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hayseed_pictures",
+"released": "1933-07"
+},
+"film:swell_dame": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.742676,
+0.001465,
+0.986816,
+0.367676
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1932-03"
+},
+"film:bishop_blushed": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.001465,
+0.370605,
+0.245605,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1933-12"
+},
+"film:end_of_line": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.248535,
+0.370605,
+0.492676,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "hush_pictures",
+"released": "1934-04"
+},
+"film:newsreel_feature": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.495605,
+0.370605,
+0.739746,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "newsreel_co",
+"released": "1934-02"
+},
+"film:last_poster": {
+"sheet": "posters/films_05.jpg",
+"rect": [
+0.742676,
+0.370605,
+0.986816,
+0.736816
+],
+"px": [
+1000,
+1500
+],
+"m": [
+0.69,
+1.03
+],
+"studio": "colossal_modest",
+"released": "1934-05"
+},
+"election:gass_silent": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.187012,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "texas"
+},
+"election:gass_let": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.189941,
+0.001465,
+0.375488,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "texas",
+"town": "dallas"
+},
+"election:gass_after": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.378418,
+0.001465,
+0.563965,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1932-12",
+"before": "1933-07"
+},
+"region": "texas"
+},
+"election:gass_34": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.566895,
+0.001465,
+0.752441,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-02"
+},
+"region": "texas"
+},
+"election:swin_name": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.755371,
+0.001465,
+0.940918,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-08"
+},
+"region": "texas"
+},
+"election:swin_count": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.001465,
+0.26416,
+0.187012,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-08"
+},
+"region": "texas",
+"town": "dallas"
+},
+"election:swin_34": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.189941,
+0.26416,
+0.375488,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-03"
+},
+"region": "texas"
+},
+"election:good_34": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.378418,
+0.26416,
+0.563965,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-03"
+},
+"region": "texas"
+},
+"election:mab_wet": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.566895,
+0.26416,
+0.752441,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-11"
+},
+"region": "texas",
+"town": "dallas"
+},
+"election:mab_dry": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.755371,
+0.26416,
+0.940918,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-11"
+},
+"region": "texas",
+"town": "grapevine"
+},
+"election:mab_both": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.001465,
+0.526855,
+0.187012,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-11"
+},
+"region": "texas",
+"town": "west_dallas"
+},
+"election:mab_34": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.189941,
+0.526855,
+0.375488,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-02"
+},
+"region": "texas"
+},
+"election:rud_chair": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.378418,
+0.526855,
+0.563965,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "oklahoma",
+"town": "stringtown"
+},
+"election:rud_tough": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.566895,
+0.526855,
+0.752441,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "oklahoma"
+},
+"election:rud_34": {
+"sheet": "posters/elections_01.jpg",
+"rect": [
+0.755371,
+0.526855,
+0.940918,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-02"
+},
+"region": "oklahoma",
+"town": "stringtown"
+},
+"election:par_go": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.187012,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "oklahoma",
+"town": "stringtown"
+},
+"election:par_eleven": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.189941,
+0.001465,
+0.375488,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1932-12",
+"before": "1933-06"
+},
+"region": "oklahoma",
+"town": "stringtown"
+},
+"election:par_34": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.378418,
+0.001465,
+0.563965,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1934-02"
+},
+"region": "oklahoma"
+},
+"election:clod_grow": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.566895,
+0.001465,
+0.752441,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-09"
+},
+"region": "missouri",
+"town": "joplin"
+},
+"election:clod_hole": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.755371,
+0.001465,
+0.940918,
+0.26123
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1932-09"
+},
+"region": "missouri",
+"town": "joplin"
+},
+"election:quim_lid": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.001465,
+0.26416,
+0.187012,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1932-09"
+},
+"region": "missouri",
+"town": "joplin"
+},
+"election:fenn_same": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.189941,
+0.26416,
+0.375488,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {},
+"region": "louisiana",
+"town": "gibsland"
+},
+"election:hodge_wet": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.378418,
+0.26416,
+0.563965,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1933-12"
+},
+"region": "texas",
+"town": "dallas"
+},
+"election:stroud_dry": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.566895,
+0.26416,
+0.752441,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {},
+"region": "oklahoma",
+"town": "boise_city"
+},
+"election:plunk_consider": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.755371,
+0.26416,
+0.940918,
+0.523926
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {},
+"region": "texas",
+"town": "dallas"
+},
+"election:skeets_dog": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.001465,
+0.526855,
+0.187012,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "texas",
+"town": "west_dallas"
+},
+"election:judge_nap": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.189941,
+0.526855,
+0.375488,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {},
+"region": "texas",
+"town": "kilgore"
+},
+"election:dead_man": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.378418,
+0.526855,
+0.563965,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1933-01"
+},
+"region": "texas",
+"town": "kilgore"
+},
+"election:nobody_for": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.566895,
+0.526855,
+0.752441,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"from": "1932-09"
+},
+"region": "oklahoma",
+"town": "boise_city"
+},
+"election:corpus_twins": {
+"sheet": "posters/elections_02.jpg",
+"rect": [
+0.755371,
+0.526855,
+0.940918,
+0.786621
+],
+"px": [
+760,
+1064
+],
+"m": [
+0.5,
+0.7
+],
+"when": {
+"before": "1932-12"
+},
+"region": "louisiana",
+"town": "gibsland"
+},
+"bill:pomfret_show": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.001465,
+0.001465,
+0.172363,
+0.360352
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+]
+},
+"bill:marzipans": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.175293,
+0.001465,
+0.346191,
+0.360352
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+]
+},
+"bill:obscuro": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.349121,
+0.001465,
+0.52002,
+0.360352
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+]
+},
+"bill:storm_poster": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.522949,
+0.001465,
+0.693848,
+0.360352
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+]
+},
+"bill:dub_poster": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.696777,
+0.001465,
+0.867676,
+0.360352
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+]
+},
+"bill:ring_one": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.001465,
+0.363281,
+0.172363,
+0.722168
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+],
+"town": "dallas"
+},
+"bill:ring_two": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.175293,
+0.363281,
+0.346191,
+0.722168
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+],
+"town": "dallas"
+},
+"bill:ring_three": {
+"sheet": "posters/bills_01.jpg",
+"rect": [
+0.349121,
+0.363281,
+0.52002,
+0.722168
+],
+"px": [
+700,
+1470
+],
+"m": [
+0.6,
+1.26
+],
+"town": "dallas"
+}
+}

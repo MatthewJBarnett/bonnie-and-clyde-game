@@ -95,8 +95,9 @@ def lockup(b, br, x, y, w, h, k, sl, shade=3):
     """Picture, name, line of business and slogan in a wide field: used by enamel, barns, ghosts, trucks."""
     n = [L.cased(z, br['look']['lettering'] if i == 0 else SEC[br['look']['lettering']]) for i, z in enumerate(short(br))]; st = br['look']['lettering']; pale = D.lum(D.inks(br['look']['colors'])[0]) > D.lum(D.inks(br['look']['colors'])[1]); b.pale = pale; shade = shade if not pale else None; pz = min(h * .86, w * .34); pic = pics_ok(br['id']); side = k % 2
     if pic: z = pz / 100; px = x if not side else x + w - pz; b.pic(D.PICS[br['id']], A([[z, 0, px], [0, z, y + (h - pz) / 2]])); x, w = (x + pz + w * .03, w - pz - w * .03) if not side else (x, w - pz - w * .03)
-    big = h * (.40 if len(n) > 1 or sl else .7); letters(b, n[0], st, (x, y + h * (.02 if st in L.CASED else .06), w, big * (1.2 if st in L.CASED else 1)), shade=shade, off=big * .07, squeeze=(.55, 1.5)); yy = y + h * .56
-    if len(n) > 1: b.line(n[1], SEC[st], x + w * .04, yy, w * .92, h * .15, ink=1, track=.05, squeeze=(.6, 1.4)); yy += h * .22
+    tw = len(n) < 2 and len(n[0]) > 14 and ' ' in n[0]; n = [z.strip() for z in split2(n[0] + ' ' * 24)] if tw else n; big = h * (.34 if tw else .40 if len(n) > 1 else .46 if sl else .7); letters(b, n[0], st, (x, y + h * (.02 if st in L.CASED else .06), w, big * (1.2 if st in L.CASED else 1)), shade=shade, off=big * .07, squeeze=(.55, 1.5)); yy = y + h * .56
+    if tw: letters(b, n[1], st, (x, y + h * .42, w, big), shade=shade, off=big * .07, squeeze=(.55, 1.5)); yy = y + h * .82
+    elif len(n) > 1: b.line(n[1], SEC[st], x + w * .04, yy, w * .92, h * .15, ink=1, track=.05, squeeze=(.6, 1.4)); yy += h * .22
     if sl:
         R = split2(sl.upper()) if h > 330 else [sl.upper()]; hh = min(h * .11, (y + h - yy) / len(R) * .74); c = 2 if abs(D.lum(D.inks(br['look']['colors'])[2]) - D.lum(D.inks(br['look']['colors'])[0])) > 70 else 1
         [b.line(r, 'gothic' if st not in ('gothic', 'condensed') else 'latin', x + w * .02, yy + i * hh * 1.34, w * .96, hh, ink=c, track=.06, squeeze=(.5, 1.3)) for i, r in enumerate(R)]
@@ -155,25 +156,25 @@ def skel(c):
     return r
 def neon(e, w=1024, h=1024):
     """The sign in daylight (painted sheet metal, grey glass) and its light: colour of each tube, and a mask: red = steady, green = letters that fail, blue = parts that chase or blink."""
-    br = B[e['brand']]; k = e['k']; n = short(br); pal = D.inks(br['look']['colors']); st = br['look']['lettering']; ss = 2; dk = min(pal[:2], key=D.lum); box = [dk * .55 + 10, hexc('#d9d2c0'), dk * .9 + 14, dk * .3 + 5, dk * .7 + 30]; b = Board(w, h, ss, 9); tl = len(n) > 1; has = pics_ok(br['id']); f = FAIL.get(br['id'])
+    br = B[e['brand']]; k = e['k']; n = short(br); pal = D.inks(br['look']['colors']); st = br['look']['lettering']; ss = 2; dk = min(pal[:2], key=D.lum); box = [dk * .55 + 10, hexc('#d9d2c0'), dk * .9 + 14, dk * .3 + 5, dk * .7 + 30]; b = Board(w, h, ss, 9); q = split2(n[0] + ' ' * 24)  if len(n) < 2 and len(n[0]) > 11 and ' ' in n[0] else n; two = len(q) > len(n); n = [z.strip() for z in q]; tl = len(n) > 1; has = pics_ok(br['id']); f = FAIL.get(br['id'])
     y0 = 24 if has else 250; O = L.rr(20, y0, w - 40, h - 2 * y0, (10, 60, 150)[k % 3]); b.poly(O, 3); c = O.mean(0); b.poly(c + (O - c) * .975, 0); tub = []; g = list(GAS); c1 = g[k % 4]; c2 = g[(k // 4 % 3 + k % 4 + 1) % 6]; c3 = g[(k // 13) % 6]
-    ty = 560 if has else 330; hs = 170 if tl else 230; q = tubes(n[0], st, 90, ty, w - 180, hs); fl = set(); s0 = L.cased(n[0], 'script') if st in L.CASED[:2] else n[0].upper()
+    ty = 560 if has else 330; hs = 160 if two else 170 if tl else 230; q = tubes(n[0], st, 90, ty, w - 180, hs); fl = set(); s0 = L.cased(n[0], 'script') if st in L.CASED[:2] else n[0].upper()
     if f:
         for part in f[:2]:
             u = s0.upper()
-            if part and part in u: a = u.index(part) if part != 'E' or br['id'] != 'drowse_agency' else u.rindex(part); fl |= set(range(a, a + len(part)))
+            if part and part in u: a = u.rindex(part) if br['id'] == 'drowse_agency' else u.index(part, 4 if br['id'] == 'economy_arms' else 0); fl |= set(range(a, a + len(part)))
     tub += [(P_, c1, 1 if i in fl else 0) for i, P_ in q]
     if tl:
-        s1 = n[1].upper(); fl2 = set()
+        s1 = L.cased(n[1], 'script').upper() if two and st in L.CASED[:2] else n[1].upper(); fl2 = set()
         if f:
             for part in f[:2]:
                 if part and part in s1 and part not in s0.upper(): a = s1.index(part); fl2 |= set(range(a, a + len(part)))
-        tub += [(P_, c2, 1 if i in fl2 else 0) for i, P_ in tubes(n[1], 'gothic', 150, ty + hs + 50, w - 300, 88)]
-    B1 = c + (O - c) * .93; tub.append((np.r_[B1, B1[:1]], c3, 2)); ex = Image.new('L', (w * ss, h * ss)); 
+        tub += [(P_, c2, 1 if i in fl2 else 0) for i, P_ in (tubes(n[1], st, 130, ty + hs + 36, w - 260, 160) if two else tubes(n[1], 'gothic', 150, ty + hs + 50, w - 300, 88))]
+    B1 = c + (O - c) * .93; tub.append((B1 if np.allclose(B1[0], B1[-1]) else np.r_[B1, B1[:1]], c3, 2)); ex = Image.new('L', (w * ss, h * ss)); 
     for P_, _, _ in tub[:-1]: b.stroke(P_, 26, 2)  # painted letters behind the glass
     pm = None
     if has:
-        pb = Board(w, h, ss, 0); pb.pale = False; pb.pic(D.PICS[br['id']], A([[4.5, 0, w / 2 - 225], [0, 4.5, 76.]]), {2: 1}); m = pb.im.point(lambda v: 255 if v == 1 else 0); b.im.paste(2, (0, 0), m); s = m.filter(ImageFilter.GaussianBlur(5)).point(lambda v: 255 if v > 127 else 0); pm = np.asarray(s.filter(ImageFilter.MaxFilter(7)), 'f4') - np.asarray(s.filter(ImageFilter.MinFilter(7)), 'f4')
+        pb = Board(w, h, ss, 0); pb.pale = False; pb.pic(D.PICS[br['id']], A([[4.5, 0, w / 2 - 225], [0, 4.5, 76.]]), {2: 1}); m = pb.im.point(lambda v: 255 if v == 1 else 0); b.im.paste(2, (0, 0), m); s = m.filter(ImageFilter.GaussianBlur(5)).point(lambda v: 255 if v > 127 else 0); pm = np.asarray(s.filter(ImageFilter.MaxFilter(11)), 'f4') - np.asarray(s.filter(ImageFilter.MinFilter(5)), 'f4')
     day = rgb(b, box).astype('f4'); lay = {}
     for P_, col, grp in tub:
         im = lay.setdefault((col, grp), Image.new('L', (w * ss, h * ss))); bb = Board(1, 1, ss); bb.im = im; bb.d = D.ImageDraw.Draw(im); bb.stroke(P_, 9, 255)

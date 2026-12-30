@@ -22,8 +22,8 @@ def inks(colors):
     c = [hexc(x) for x in colors]; g, l = c[0], c[1]
     if lum(l) > lum(g) > 165: l = g * .36
     for _ in range(14):  # these two inks would not be readable together: darken one, lighten the other
-        if abs(lum(g) - lum(l)) >= 92: break
-        if lum(l) > lum(g): l = l + (255 - l) * .12; g = g * .95
+        if abs(lum(g) - lum(l)) >= (60 if min(lum(g), lum(l)) < 42 else 86): break
+        if lum(l) > lum(g): l = l + (255 - l) * .06; g = g * .91
         else: l = l * .88; g = g + (255 - g) * .06
     a = c[2] if len(c) > 2 else g * .42 + l * .58
     if len(c) > 2 and abs(lum(a) - lum(g)) < 34: a = a * .7 + l * .3
@@ -117,9 +117,9 @@ class Board:
         lut = np.zeros((256, 4), 'f4'); lut[9] = 0
         for i, c in enumerate(pal): lut[i, :3] = c; lut[i, 3] = 255
         a = lut[s.ids()]; n = s.ss; a[..., :3] *= a[..., 3:] / 255; a = a.reshape(s.h, n, s.w, n, 4).mean((1, 3)); al = a[..., 3:]; a[..., :3] = np.where(al > 1, a[..., :3] * 255 / np.maximum(al, 1), 0); return Image.fromarray(np.clip(a + .5, 0, 255).astype('uint8'), 'RGBA')
-    def mono(s):
-        """One ink: accent becomes an engraver's line tint, shade and ground stay paper. Badges print solid with the lettering left out when the ground is the darker ink."""
-        i = s.ids(); Y, X = np.mgrid[0:i.shape[0], 0:i.shape[1]]; p = 2.6 * s.ss; hat = ((X + Y) % (2 * p)) < p; hat2 = ((X - Y) % (2 * p)) < p * 1.25; m = np.where(i == 1, 1., np.where(i == 2, hat, np.where(i == 4, hat2 & hat, 0))); e = np.zeros_like(m); g = i != 9; k = 2 * s.ss; gi = Image.fromarray((g * 255).astype('uint8')); er = np.asarray(gi.resize((s.w, s.h), Image.BOX).filter(ImageFilter.MinFilter(7)).resize(gi.size, Image.BILINEAR)) > 128; m = np.where(g & ~er, 1., m); n = s.ss; return Image.fromarray((m.reshape(s.h, n, s.w, n).mean((1, 3)) * 255).astype('uint8'))
+    def mono(s, reverse=False):
+        """reverse: the ground is the darker ink, so the badge prints solid and the picture stays paper. One ink: accent becomes an engraver's line tint, shade and ground stay paper. Badges print solid with the lettering left out when the ground is the darker ink."""
+        i = s.ids(); Y, X = np.mgrid[0:i.shape[0], 0:i.shape[1]]; p = 2.6 * s.ss; hat = ((X + Y) % (2 * p)) < p; hat2 = ((X - Y) % (2 * p)) < p * 1.25; m = np.where(i == (0 if reverse else 1), 1., np.where(i == 3, float(reverse), np.where(i == 2, hat, np.where(i == 4, hat2 & hat, 0)))); e = np.zeros_like(m); g = i != 9; k = 2 * s.ss; gi = Image.fromarray((g * 255).astype('uint8')); er = np.asarray(gi.resize((s.w, s.h), Image.BOX).filter(ImageFilter.MinFilter(7)).resize(gi.size, Image.BILINEAR)) > 128; m = np.where(g & ~er, 1., m); n = s.ss; return Image.fromarray((m.reshape(s.h, n, s.w, n).mean((1, 3)) * 255).astype('uint8'))
 # ---- age
 def _noise(n, beta, lo, hi, seed, sx=1., sy=1.):
     r = np.random.default_rng(seed); f = np.fft.rfft2(r.normal(size=(n, n))); fy = np.fft.fftfreq(n)[:, None] * n * sy; fx = np.fft.rfftfreq(n)[None] * n * sx; k = np.hypot(fx, fy); f = f * np.where((k > lo) & (k < hi), 1 / np.maximum(k, 1) ** beta, 0); a = np.fft.irfft2(f, (n, n)).astype('f4'); return (a - a.mean()) / a.std()
@@ -138,9 +138,10 @@ def chips(rgb, alpha, seed, amt=.5, holes=0):
     """Enamelled iron: chips to black iron with a rust halo, most at the rim and the screw holes; bullet holes."""
     h, w = rgb.shape[:2]; Y, X = np.mgrid[0:h, 0:w].astype('f4'); q = np.random.default_rng(seed); am = Image.fromarray((alpha > 128).astype('uint8') * 255); s = 4; d = np.zeros((h, w), 'f4')
     for r in (3, 9, 21): d += (np.asarray(am.resize((w // s, h // s)).filter(ImageFilter.MinFilter(max(3, (r * 2 // s) | 1))).resize((w, h), 2), 'f4') / 255 < .5) * .34
-    f = noise('mid', h, w, seed) * .9 + .3 * noise('fine', h, w, seed); base = f + d * 1.5; pts = [(q.uniform(.15, .85) * w, q.uniform(.15, .85) * h, q.uniform(.010, .035) * min(w, h)) for _ in range(int(2 + 7 * amt))]; hole = np.zeros((h, w), bool)
-    for i, (x, y, r) in enumerate(pts): rr = np.hypot(X - x, Y - y) * (1 + .22 * noise('mid', h, w, seed + i)); base = np.maximum(base, 6 - rr / r * 2.6)
-    for i in range(holes): x, y = q.uniform(.12, .88) * w, q.uniform(.12, .88) * h; r = .011 * max(h, 256); rr = np.hypot(X - x, Y - y); hole |= rr < r; base = np.maximum(base, 7 - rr / r * 1.5 * (1 + .12 * noise('mid', h, w, seed + 9 + i)))
+    f = noise('mid', h, w, seed) * .9 + .3 * noise('fine', h, w, seed); base = f + d * 1.5; pts = [(q.uniform(.15, .85) * w, q.uniform(.15, .85) * h, q.uniform(.007, .024) * min(w, h)) for _ in range(int(1 + 5 * amt))]; hole = np.zeros((h, w), bool)
+    wob = noise('mid', h, w, seed + 5)
+    for i, (x, y, r) in enumerate(pts): rr = np.hypot(X - x, Y - y) * (1 + .22 * np.roll(wob, 41 * i, 1)); base = np.maximum(base, 6 - rr / r * 2.6)
+    for i in range(holes): x, y = q.uniform(.12, .88) * w, q.uniform(.12, .88) * h; r = .011 * max(h, 256); rr = np.hypot(X - x, Y - y); hole |= rr < r; base = np.maximum(base, 7 - rr / r * 1.5 * (1 + .12 * np.roll(wob, 97 * i, 1)))
     t = 3.3 - 1.1 * amt; iron = sm(t, t + .12, base); halo = sm(t - .9, t + .1, base); a = rgb.astype('f4') * (1 + .03 * noise('lo', h, w, seed))[..., None]; run = np.clip(noise('run', h, w, seed), 0, 3) / 3; src = np.zeros((h, w), 'f4'); acc = np.zeros(w, 'f4')
     for y in range(h): acc = np.maximum(acc * .985, iron[y]); src[y] = acc
     a = mix(a, hexc('#8a4a1e'), np.clip(src * (.15 + .75 * run) + halo * .75, 0, .92)); a = mix(a, hexc('#33211a') * (1 + .25 * noise('fine', h, w, seed))[..., None] * .9, iron * .94); return np.clip(a, 0, 255), iron, hole

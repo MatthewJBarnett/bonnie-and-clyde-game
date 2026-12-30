@@ -45,6 +45,11 @@ private:
 	void TraceFeet(const ABCCharacter& Person, float DeltaSeconds);
 	void FindHandTargets(const ABCCharacter& Person);
 	void FindGaze(const ABCCharacter& Person, float DeltaSeconds);
+	/** Finds the model in the right hand, lays it into the fist and tells the graph how it lies. */
+	void FindWeapon(const ABCCharacter& Person);
+	void FindBoard(const ABCCharacter& Person);
+	void FindIdle(const ABCCharacter& Person, float DeltaSeconds);
+	void WatchGears(const ABCCharacter& Person, float DeltaSeconds);
 	void ReportSteps(ABCCharacter& Person);
 
 	TSharedPtr<FBCAnimFrame> Frame;
@@ -60,4 +65,13 @@ private:
 	int32 SeenSteps[2] = { 0, 0 };
 	TWeakObjectPtr<AActor> CuriousAbout;
 	float NextLookAround = 0.f;
+	/** The mesh whose hands were measured last. */
+	TWeakObjectPtr<const UObject> MeasuredMesh;
+	float LastYaw = 0.f;
+	bool bYawKnown = false;
+	/** Whose idle clip was looked up. */
+	FName IdleOwner;
+	int32 LastGear = 0;
+	float NextGearLook = 0.f;
+	float GearTime = -1.f;
 };

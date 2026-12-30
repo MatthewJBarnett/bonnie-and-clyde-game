@@ -33,12 +33,29 @@ The first `BC.Slice` builds `/Game/Generated/Slice/L_Grapevine` (`Content/Python
 **Going wrong:** a dead Frye, Askew or Loomis fails it. Everybody votes to try again: people, doors and drawers are as at the last checkpoint, sacks of the failed attempt are gone. After the robbery is done the money stays yours.
 **Joining late:** at any point; phase, task, markers, question, doors, robbery and sacks arrive with the state. Nobody has to restart.
 
+## The automatic test
+`Scripts/test_slice.sh` plays the front-door way by itself, alone and then with a second program that joins (50 ms each way, 1% loss), and prints one line per step:
+```
+SLICE alone 09 yes  use: Go in as a customer and open an account
+SLICE alone 10 NO   look at: Get a good look at the safe  [not done after 50 s, no prompt. ]
+SLICE alone result: 31 lines, 1 NO
+```
+It presses real keys: W, E, Enter, 1 to 4, right mouse button. Long ways are skipped by moving everybody to the last metres. What the keys do not achieve is written down as NO, with the prompt that was on the screen, and then done directly, so one run tells about every step. `SCREEN=1` shows a window and takes a picture of every NO. In a running `-game` program: `Automation RunTests BC.Slice`. The code is `BCMissions/Private/BCSliceTest.cpp`. It covers neither the con nor the night.
+
 ## Report
-Copy the last 200 lines of `Saved/Logs/BonnieClyde.log` with `slice:`, `LogBC`, `Mission` and `Warning`, and say: how many players, which number above, what you saw instead. A picture helps. Put it under "For the swarm" in `docs/CONTRIBUTOR2.md`.
+Best: the output of `Scripts/test_slice.sh`. By hand: copy the last 200 lines of `Saved/Logs/BonnieClyde.log` with `slice:`, `LogBC`, `Mission` and `Warning`, and say: how many players, which number above, what you saw instead. A picture helps. Put it under "For the swarm" in `docs/CONTRIBUTOR2.md`.
 Shortcuts: `BC.Mission.Next <answer>` finishes the task of the moment, `BC.Mission.Start bk_grapevine` begins at once.
 
-## Most likely to need work first
-1. `slice.py`: `BCGlbImporter.import_model` from Python, the size of the navigation volume, time to import 141 tiles. If the ground fails, it is laid out of boxes.
-2. Walking paths through doors and round the counter; people who do not arrive stand where they are and the task goes on.
-3. Reach through the teller cage (`UBCInteractionSubsystem::IsAcrossCounter`, 1.3 m and 2.7 m).
-4. The hay wagon is the model `wagon`, a station wagon.
+## If something is missing
+Every part of `slice.py` survives failure, with a warning that begins with `slice:`.
+| Fails | Then |
+|---|---|
+| Height map | ground as high as the nearest road, in steps |
+| Import of a ground tile | that tile out of boxes; after three failures in a row, all of them |
+| Buildings | the four important ones are tried alone; what still fails gets a floor and a counter. Prompts, people and money come from the data and work without walls |
+| Navigation volume | people walk in straight lines |
+| Everything else | six metres below the ground lies a plain floor, so nobody falls for ever |
+
+- People who get no nearer to where a mission sends them for 8 seconds are put there if nobody looks, and otherwise stay. The task never waits for them. The log names them.
+- At a counter, the clerk can be spoken to and threatened through the bars (`IsAcrossCounter`, 1.3 m and 2.7 m).
+- The hay wagon is the model `wagon`, a station wagon, until the real one exists.

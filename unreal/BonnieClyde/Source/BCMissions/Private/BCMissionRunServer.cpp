@@ -872,10 +872,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	const FName Tag = Event.Id.GetTagName();
 	const APlayerState* By = Event.Instigator ? BCMissionWorld::PlayerOf(Event.Instigator) : nullptr;
 	const bool bOurs = IsMember(By);
+	// Players shoot each other too, also ones outside of this mission. That is a quarrel and neither a murder nor good aim.
+	const IBCCharacterInterface* Struck = Cast<IBCCharacterInterface>(Event.Target);
+	const bool bFriendly = Struck && Struck->IsPlayerSide();
 
 	if (Tag == TEXT("BC.Event.Combat.Death"))
 	{
-		if (bOurs && Event.Target && !IsMember(BCMissionWorld::PlayerOf(Event.Target)))
+		if (bOurs && Event.Target && !bFriendly)
 		{
 			++Kills;
 			++StageKills;
@@ -887,7 +890,7 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	}
 	else if (Tag == TEXT("BC.Event.Combat.Damage"))
 	{
-		if (bOurs && Event.Target && Event.Target != Event.Instigator)
+		if (bOurs && Event.Target && !bFriendly && Event.Target != Event.Instigator)
 		{
 			++Hits;
 		}

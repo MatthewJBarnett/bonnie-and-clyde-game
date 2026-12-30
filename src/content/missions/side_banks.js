@@ -1183,7 +1183,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
 
   label('d_vault'),
   go({...I(DAL,0,-5),layer:'cellar'},'Get down to the vault while it stands open',{onFoot:true,checkpoint:true,music:'shootout'}),
-  st('collect',{keys:['cash_a','cash_b','cash_c','cash_d'],objective:'Four trolleys of new bills, and the lock closes itself at five past. Take what you can',timeLimit:65,onFail:{money:1500,heat:1.5},spawn:[prop('cash_a','money_bag',{...I(DAL,-3,-6),layer:'cellar'}),prop('cash_b','money_bag',{...I(DAL,3,-6),layer:'cellar'}),prop('cash_c','money_bag',{...I(DAL,-2,-8),layer:'cellar'}),prop('cash_d','money_bag',{...I(DAL,2,-8),layer:'cellar'})],say:`bonnie: It's all brand new. It isn't even creased. It smells like shoes.
+  st('collect',{keys:['cash_a','cash_b','cash_c','cash_d'],objective:'Four trolleys of new bills, and the lock closes itself at five past. Take what you can',timeLimit:65,onFail:{money:1500,heat:1.5},spawn:[prop('cash_a','sack',{...I(DAL,-3,-6),layer:'cellar'}),prop('cash_b','sack',{...I(DAL,3,-6),layer:'cellar'}),prop('cash_c','sack',{...I(DAL,-2,-8),layer:'cellar'}),prop('cash_d','sack',{...I(DAL,2,-8),layer:'cellar'})],say:`bonnie: It's all brand new. It isn't even creased. It smells like shoes.
       > any
     clyde: Sixty seconds. Don't smell it, bag it.
       > any`,onDone:{money:2600,heat:1}}),

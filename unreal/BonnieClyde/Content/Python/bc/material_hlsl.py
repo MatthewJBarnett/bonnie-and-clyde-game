@@ -160,7 +160,8 @@ m *= 1 - d;
 float wet = saturate(max(Wetness * open * smoothstep(-0.55, 0.35, UpN.z + 0.25 * (mid.g - 0.5)), Soaked));
 float soak = wet * saturate(Porous + 0.5 * d) * saturate(r * 1.6 - 0.25) * (1 - m);
 c = pow(max(c, 0.0005), 1 + 0.45 * soak) * (1 - 0.32 * soak);
-float level = saturate(Puddles * open * Puddle);
+// The masks hold every value equally often, so level is the share of the ground under water. Half of a street is a flood already.
+float level = saturate(0.5 * Puddles * open * Puddle);
 float pool = level > 0 ? smoothstep(level + 0.04, level - 0.04, big.r * 0.8 + 0.2 * mid.r + (1 - AO) * -0.15) * smoothstep(0.93, 0.99, UpN.z) : 0;
 r = lerp(r, lerp(0.42, 0.14, wet) * lerp(1.0, 1.25, soak), wet * 0.85);
 r = lerp(r, 0.03, pool);
@@ -332,6 +333,7 @@ return c;
 kind('Skin', dict(
     Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', PoresN='Texture2D', Masks1='Texture2D',
     PoreTile='float', PoreDepth='float', Sweat='float', Dirt='float', Blood='float', Wetness='float', DirtColor='float3', Distance='float',
+    Pallor='float', Rest='float3', Wound0='float4', Wound1='float4', Wound2='float4',
 ), dict(OutF0='float3', OutRough='float', OutRough2='float', OutN='float3', OutAO='float'), """
 float near = saturate(1.5 - Distance / 260.0);
 float3 pores = F.Unpack(F.Read(PoresN, PoresNSampler, UV * PoreTile, UVX * PoreTile, UVY * PoreTile));
@@ -339,9 +341,14 @@ float3 patches = F.Read(Masks1, Masks1Sampler, UV * 2.3, UVX * 2.3, UVY * 2.3).r
 float3 c = Tex * Tint;
 // Blood under the skin is never even.
 c *= lerp(float3(1, 1, 1), float3(1.06, 0.95, 0.93), patches.r - 0.5);
+c = lerp(c, c * float3(0.78, 0.86, 0.88), saturate(Pallor));
 float dirt = saturate(Dirt * (0.35 + 0.9 * patches.g) + Dirt * (1 - AO));
 c = lerp(c, DirtColor * 0.8 + c * 0.2, dirt * 0.75);
 float blood = smoothstep(1 - saturate(Blood) * 0.7, 1 - saturate(Blood) * 0.7 + 0.04, patches.r * 0.7 + patches.g * 0.3) * step(0.01, Blood);
+// Wounds: place on the resting body in centimetres, and size. The edge is frayed by the same patches.
+float fray = 0.5 + 0.9 * patches.g;
+float hurt = max(max(saturate((Wound0.w * fray - distance(Rest, Wound0.xyz)) * 0.7), saturate((Wound1.w * fray - distance(Rest, Wound1.xyz)) * 0.7)), saturate((Wound2.w * fray - distance(Rest, Wound2.xyz)) * 0.7));
+blood = max(blood, hurt * step(0.01, Wound0.w + Wound1.w + Wound2.w));
 c = lerp(c, float3(0.16, 0.008, 0.005), blood * 0.9);
 float shine = saturate(max(Sweat, Wetness));
 float r = lerp(RoughIn, RoughIn * 0.62, shine * (0.5 + 0.5 * patches.b));
@@ -356,7 +363,7 @@ return c;
 
 # ---------------------------------------------------------------- eyes: the iris lies behind a clear dome
 kind('Eye', dict(
-    Tex='Texture2D', UV='float2', UVX='float2', UVY='float2', ViewT='float3', IrisRadius='float', IrisDepth='float', PupilScale='float', Limbus='float', IrisTint='float3', ScleraTint='float3',
+    Tex='Texture2D', UV='float2', UVX='float2', UVY='float2', ViewT='float3', IrisRadius='float', IrisDepth='float', PupilScale='float', Limbus='float', IrisTint='float3', ScleraTint='float3', LidShade='float',
 ), dict(OutIris='float', OutRough='float', OutF0='float3', OutN='float3'), """
 float2 d = UV - 0.5;
 float l = length(d);
@@ -372,6 +379,8 @@ float2 at_ = 0.5 + lerp(d, pupil, iris);
 float3 c = Tex.SampleGrad(TexSampler, at_, UVX, UVY).rgb;
 float ring = smoothstep(IrisRadius * (1 - Limbus), IrisRadius, l) * smoothstep(IrisRadius * (1 + Limbus), IrisRadius, l);
 c *= lerp(ScleraTint * lerp(1.0, 0.72, saturate((l - IrisRadius) * 2.2)), IrisTint, iris) * (1 - 0.75 * ring);
+// The upper lid and its lashes throw a shadow that is too fine for shadow maps. Without it eyes stare.
+c *= 1 - LidShade * smoothstep(IrisRadius * 0.35, IrisRadius * 1.9, -d.y);
 OutIris = iris;
 OutRough = lerp(0.12, 0.03, iris);
 OutF0 = lerp(0.028, 0.025, iris).xxx;

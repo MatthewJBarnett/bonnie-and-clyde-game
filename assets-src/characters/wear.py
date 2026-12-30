@@ -73,7 +73,7 @@ def outfit(D, size=1024, ao=True):
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
         later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .07, -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
-        if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
+        if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) | (X[:, 2] > .125 * p.height / 1.75) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))

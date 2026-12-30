@@ -79,3 +79,8 @@ Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mi
 | Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
 
 Still weak: *The Dawn Run* is three races in a row. *Please Rob Us Quietly* and *House Contents* keep an ordinary siege.
+
+### Third pass, 30 December 2026
+Sneaking past somebody was in 62% of the 128 missions and is now in 30% (39). It stayed where being seen changes the story. Elsewhere people now wash the car they are stealing, tuck in a sleeping watchman, sell coffee on the dock, have a storeman fetch things from the top shelf, and come about the mouse.
+A policeman gives a head start twice in the whole set: Dunning's dinner (`st_24`) and Hamer's pie (*Room Nine*). Held buttons with nothing at stake: 14% to 13%.
+The price: "gather these things" is in 70% of missions, from 66%. That is the next thing to watch.

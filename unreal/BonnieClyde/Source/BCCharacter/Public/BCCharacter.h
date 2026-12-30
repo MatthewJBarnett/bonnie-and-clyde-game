@@ -72,6 +72,29 @@ struct FBCClipRep
 	UPROPERTY() float StartTime = 0.f;
 	UPROPERTY() FVector_NetQuantize10 WarpLocation = FVector_NetQuantize10(ForceInitToZero);
 	UPROPERTY() FRotator WarpRotation = FRotator::ZeroRotator;
+	/** Only for clips into and out of a seat. */
+	UPROPERTY() TObjectPtr<AActor> Vehicle = nullptr;
+	UPROPERTY() uint8 VehicleSeat = 0;
+};
+
+/** Getting into a car or out of it, as this machine shows it. Started by the replicated clip; the animation bends the clip between door and seat. */
+struct FBCBoard
+{
+	bool bActive = false;
+	bool bLeaving = false;
+	/** By the door on the left of the car. */
+	bool bLeftSide = true;
+	FName Clip;
+	TWeakObjectPtr<AActor> Vehicle;
+	int32 Seat = 0;
+	/** World time on this machine. */
+	double Start = 0.0;
+	double Ended = -100.0;
+	/** Getting in: the door point on the ground, turned like the mesh, in the space of the car. */
+	FTransform Door = FTransform::Identity;
+	/** Where the person came from. */
+	FVector From = FVector::ZeroVector;
+	float FromYaw = 0.f;
 };
 
 /** Where somebody got out of a seat. Owners do not receive ReplicatedMovement, so they learn it here. */
@@ -129,6 +152,7 @@ public:
 	IBCCombatantInterface* GetCombatant() const;
 	const FBCPlayStyle& GetStyle() const;
 	const FBCLook& GetLook() const { return Look; }
+	const FBCBoard& GetBoard() const { return Board; }
 
 	virtual bool IsDowned() const override { return Condition == EBCCondition::Down; }
 	EBCCondition GetCondition() const { return Condition; }
@@ -225,6 +249,8 @@ public:
 	virtual void SetLeftHandGrip(USceneComponent* Grip, FName Socket) override;
 	virtual void AddRecoilPose(float Strength) override { RecoilPose = FMath::Min(1.5f, RecoilPose + Strength); }
 	virtual void Speak(float Seconds) override;
+	virtual void SpeakLine(const FString& Line, float Seconds) override;
+	virtual void SetVoiceLevel(float Level) override;
 
 	// ---- IBCCombatPawnInterface
 	virtual bool GetCoverInfo(FBCCoverInfo& Out) const override;
@@ -317,12 +343,24 @@ private:
 	void ReactToHit(const FVector& From, float Amount);
 	void OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant);
 	void PlayClipLocal(bool bFresh);
+	/** Clips that lead from the door to the seat or back: no root motion, the hips carry the body. */
+	static bool IsBoardClip(FName Clip);
+	void StartBoard(float Age);
+	void EndBoard();
+	void TickBoard();
+	/** The moment of getting out in which nobody can walk off yet. The same on the server and for the owner. */
+	bool IsClimbingOut() const;
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
 	bool PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds = 0.f);
 	void SetPersonCollision(bool bOn);
 	void RefreshSpeedScale();
 	void RaiseEvent(const FGameplayTag& Tag, AActor* EventInstigator, AActor* Target, FName Name, float Amount) const;
 	UBCAnimInstance* GetBCAnim() const;
+
+	FBCBoard Board;
+	/** The seat that was left last. */
+	TWeakObjectPtr<AActor> LeftVehicle;
+	int32 LeftSeat = 0;
 
 	/** Seat, or what ResolveSeat found. */
 	UPROPERTY(Transient) FBCSeat ActiveSeat;

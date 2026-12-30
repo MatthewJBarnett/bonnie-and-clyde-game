@@ -137,7 +137,7 @@ def main():
     for p in range(pages):
         C, E, W = [Image.new('RGBA', (per * size, per * size)) for _ in range(3)]; M = Image.new('L', (per * size, per * size))
         for j, i in enumerate(ids[p * N:(p + 1) * N]):
-            m = mark(i, B[i], size); im = m.b.color(pal(B[i])).resize((size, size), Image.LANCZOS); x, y = j % per * size, j // per * size; C.paste(im, (x, y)); M.paste(m.b.mono().resize((size, size), Image.LANCZOS), (x, y)); a_ = np.asarray(im); sd = zlib.crc32(i.encode()) % 99991; al = a_[..., 3]
+            m = mark(i, B[i], size); im = m.b.color(pal(B[i])).resize((size, size), Image.LANCZOS); x, y = j % per * size, j // per * size; C.paste(im, (x, y)); M.paste(m.b.mono(D.lum(pal(B[i])[0]) < D.lum(pal(B[i])[1])).resize((size, size), Image.LANCZOS), (x, y)); a_ = np.asarray(im); sd = zlib.crc32(i.encode()) % 99991; al = a_[..., 3]
             e, iron, hole = D.chips(a_[..., :3], al, sd, .25 + sd % 7 / 9, 3 if sd % 5 == 0 else 0); E.paste(Image.fromarray(np.dstack([e, np.where(hole, 0, al)]).astype('uint8')), (x, y)); f, ch = D.fade(a_[..., :3], sd, .4 + sd % 5 / 9); W.paste(Image.fromarray(np.dstack([f, al * (1 - .55 * ch)]).astype('uint8')), (x, y))
             idx[i] = dict(page=p, uv=[j % per / per, j // per / per, 1 / per, 1 / per], layout=m.lay, colors=['#%02x%02x%02x' % tuple(int(v) for v in c) for c in pal(B[i])])
         C.save(f'{out}/T_logos_{p}_BC.png', compress_level=6); M.save(f'{out}/T_logos_{p}_mono.png'); E.save(f'{out}/T_logos_enamel_{p}_BC.png', compress_level=6); W.save(f'{out}/T_logos_worn_{p}_BC.png', compress_level=6); print('page', p, flush=True)

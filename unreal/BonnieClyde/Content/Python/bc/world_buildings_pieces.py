@@ -38,6 +38,7 @@ class Catalog:
     """What the artists have delivered: SourceArt/<area>/catalog.json."""
 
     def __init__(self, art=ART):
+        self.art = art
         self.rows = {}
         for area in ('buildings', 'furniture', 'props', 'rail', 'nature', 'weapons', 'vehicles'):
             folder = os.path.join(art, area)
@@ -109,11 +110,36 @@ class Catalog:
         self.missing[name] = self.missing.get(name, 0) + 1
         return False
 
+    def places(self, row, names):
+        """Empties of a model by name, in Blender metres. glTF has Y up."""
+        try:
+            with open(os.path.join(self.art, row['area'], row['name'] + '.glb'), 'rb') as f:
+                size = int.from_bytes(f.read(20)[12:16], 'little')
+                nodes = json.loads(f.read(size)).get('nodes', [])
+        except (OSError, ValueError):
+            return {}
+        above = {c: i for i, n in enumerate(nodes) for c in n.get('children', ())}
+        out = {}
+        for i, node in enumerate(nodes):
+            if node.get('name') in names:
+                x = y = z = 0.0
+                at = i
+                while at is not None:
+                    t = nodes[at].get('translation') or (0, 0, 0)
+                    x, y, z = x + t[0], y + t[1], z + t[2]
+                    at = above.get(at)
+                out[node['name']] = [x, -z, y, 0.0]
+        return out
+
     def sockets(self, name, prefix):
         """Sockets of a piece in building axes: [(name, x, y, z, yaw)]. The catalog has Blender metres: front -Y, right -X."""
         row = self.rows.get(name) or {}
+        given = row.get('sockets') or {}
+        if isinstance(given, list):
+            # Props, rail and weapons list only the names. The places are in the model.
+            given = row['sockets'] = self.places(row, given)
         out = []
-        for n, p in sorted((row.get('sockets') or {}).items()):
+        for n, p in sorted(given.items()):
             if n == prefix or n.startswith(prefix + '_'):
                 p = p.get('pos', p) if isinstance(p, dict) else p
                 yaw = -float(p[3]) if len(p) > 3 and not isinstance(p[3], (list, tuple)) else 0.0
@@ -1536,7 +1562,7 @@ def outdoors(props, wires, cat, seed):
         a = math.radians(p['yaw'])
         if p['n'] == 'street_lamp':
             name = o.rows[-1]['m'].partition(':')[2]
-            at = cat.sockets(name, 'lamp') if name in cat.rows else []
+            at = (cat.sockets(name, 'lamp') or cat.sockets(name, 'light')) if name in cat.rows else []
             fx, fy, fz = at[0][1:4] if at else (0.0, 0.0, 4.6)
             lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=4200, k=2750, r=17.0, sw='street'))
         elif p['n'] == 'garden_lamp':

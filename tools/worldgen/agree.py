@@ -8,7 +8,7 @@ import geo, export
 
 DATA = geo.DATA
 STAND_IN_WATER = {'docks', 'lake', 'camp', 'cave', 'bridge', 'mill'}      # kinds of places that may reach over the shore
-load = lambda n: json.load(open(os.path.join(DATA, n), encoding='utf-8'))
+load = lambda n: json.load(open(os.path.join(geo.OUT, n[6:]) if n.startswith('World/') else os.path.join(DATA, n), encoding='utf-8'))
 
 
 def turn(x, y, yaw): a = math.radians(yaw); return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)

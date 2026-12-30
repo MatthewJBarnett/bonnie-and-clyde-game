@@ -36,6 +36,10 @@ namespace
 	const FName FullBodySlot(TEXT("DefaultSlot"));
 	const FName UpperBodySlot(TEXT("UpperBody"));
 	const FName WarpTarget(TEXT("Target"));
+	/** To the door before the clip needs the hand there. */
+	constexpr float DoorSeconds = 0.2f;
+	/** Until both feet are on the ground beside the car. */
+	constexpr float ClimbOutSeconds = 0.8f;
 
 	uint8 AngleToByte(double Degrees)
 	{
@@ -189,6 +193,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 
 	ResolveSeat();
 	WatchCondition();
+	TickBoard();
 
 	if (HasAuthority())
 	{
@@ -231,6 +236,11 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 	{
 		WarpUntil = 0.f;
 		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
+	}
+	if (Board.bActive && !Board.bLeaving && !bLocked && !Seat.Vehicle)
+	{
+		// The car no longer holds them at the door and they do not sit either: called off.
+		StopClip(ClipRep.Clip);
 	}
 
 	IBCCombatantInterface* Combatant = GetCombatant();
@@ -671,12 +681,12 @@ void ABCCharacter::EndSpecial()
 
 bool ABCCharacter::CanAct() const
 {
-	return Condition == EBCCondition::Able && !ActiveSeat.Vehicle && !bRagdoll && !bLocked && !bHoldForGround;
+	return Condition == EBCCondition::Able && !ActiveSeat.Vehicle && !bRagdoll && !bLocked && !bHoldForGround && !IsClimbingOut();
 }
 
 float ABCCharacter::GetSpeedScale() const
 {
-	if (bLocked || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
+	if (bLocked || IsClimbingOut() || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
 	{
 		return 0.f;
 	}
@@ -1137,12 +1147,27 @@ void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
 		}
 		return;
 	}
+	if (IsBoardClip(Clip))
+	{
+		// Only when they really stand at the door: behind the car or on its other side the way out of the seat would lead through the metal.
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(LeftVehicle.Get());
+		if (!Car || FVector::DistSquared2D(Car->GetDoorTransform(LeftSeat).GetLocation(), GetActorLocation()) > FMath::Square(75.0))
+		{
+			return;
+		}
+	}
 	ClipRep.Clip = Clip;
 	++ClipRep.Serial;
 	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
 	ClipRep.bUpperBody = bUpperBody;
 	ClipRep.bLoop = bLoop;
 	ClipRep.bWarp = false;
+	ClipRep.Vehicle = nullptr;
+	if (IsBoardClip(Clip))
+	{
+		ClipRep.Vehicle = LeftVehicle.Get();
+		ClipRep.VehicleSeat = static_cast<uint8>(LeftSeat);
+	}
 	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
 	ClipRep.StartTime = GetServerTime();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
@@ -1161,6 +1186,20 @@ void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Ra
 	ClipRep.bUpperBody = false;
 	ClipRep.bLoop = false;
 	ClipRep.bWarp = true;
+	ClipRep.Vehicle = nullptr;
+	if (IsBoardClip(Clip))
+	{
+		// The target is a seat; whose, the vehicle there knows.
+		const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+		APawn* Car = Service ? Service->FindVehicle(Target.GetLocation(), 600.f) : nullptr;
+		const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Car);
+		const int32 Place = Vehicle ? Vehicle->FindSeatOf(this) : INDEX_NONE;
+		if (Place != INDEX_NONE)
+		{
+			ClipRep.Vehicle = Car;
+			ClipRep.VehicleSeat = static_cast<uint8>(Place);
+		}
+	}
 	ClipRep.WarpLocation = Target.GetLocation();
 	ClipRep.WarpRotation = Target.Rotator();
 	ClipRep.Rate = FMath::Clamp(Rate, 0.1f, 5.f);
@@ -1218,6 +1257,12 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 		Anim->Montage_Stop(0.25f);
 	}
 	PlayingClip = ClipRep.Clip;
+	if (IsBoardClip(ClipRep.Clip))
+	{
+		StartBoard(bFresh ? 0.f : GetServerTime() - ClipRep.StartTime);
+		return;
+	}
+	EndBoard();
 	if (ClipRep.Clip.IsNone())
 	{
 		return;
@@ -1229,6 +1274,123 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	// The latency itself is not worth skipping frames for; a late joiner starts where the clip is now.
 	const float Age = bFresh ? 0.f : GetServerTime() - ClipRep.StartTime;
 	PlayLocal(ClipRep.Clip, ClipRep.bUpperBody, ClipRep.bLoop, ClipRep.Rate, Age > 0.5f ? Age : 0.f);
+}
+
+// ---------------------------------------------------------------- between door and seat
+
+bool ABCCharacter::IsBoardClip(FName Clip)
+{
+	const FString Name = Clip.ToString();
+	return Name.StartsWith(TEXT("enter_car")) || Name.StartsWith(TEXT("exit_car"));
+}
+
+void ABCCharacter::StartBoard(float Age)
+{
+	const FString Name = ClipRep.Clip.ToString();
+	const bool bLeaving = Name.StartsWith(TEXT("exit"));
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(ClipRep.Vehicle.Get());
+	// Somebody who joins later finds them seated or gone.
+	if (!Vehicle || Age > 1.4f || (!bLeaving && Seat.Vehicle) || Condition != EBCCondition::Able || bRagdoll)
+	{
+		EndBoard();
+		return;
+	}
+	const AActor* Car = ClipRep.Vehicle.Get();
+	const FTransform DoorAt = Vehicle->GetDoorTransform(ClipRep.VehicleSeat);
+	const FVector SeatAt = Vehicle->GetSeatTransform(ClipRep.VehicleSeat).GetLocation();
+	const EBCSeatRole Role = Vehicle->GetSeatRole(ClipRep.VehicleSeat);
+	const double Way = FVector::Dist2D(DoorAt.GetLocation(), SeatAt);
+	const double Height = SeatAt.Z - DoorAt.GetLocation().Z;
+	if ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0)
+	{
+		// Saddles, truck beds and running boards are not reached through a car door.
+		EndBoard();
+		return;
+	}
+	Board.bActive = true;
+	Board.bLeaving = bLeaving;
+	Board.bLeftSide = !Name.EndsWith(TEXT("_r"));
+	Board.Clip = ClipRep.Clip;
+	Board.Vehicle = ClipRep.Vehicle.Get();
+	Board.Seat = ClipRep.VehicleSeat;
+	// The latency itself is not worth skipping frames for.
+	Board.Start = GetWorld()->GetTimeSeconds() - (Age > 0.5f ? Age : 0.f);
+	Board.From = GetActorLocation();
+	Board.FromYaw = static_cast<float>(GetActorRotation().Yaw);
+	if (bLeaving)
+	{
+		return;
+	}
+	// The vehicle knows the door of the seat. A clip for the other side means: in by the near door and across the bench.
+	const FTransform& CarAt = Car->GetActorTransform();
+	FVector Local = CarAt.InverseTransformPosition(DoorAt.GetLocation());
+	float Yaw = static_cast<float>(DoorAt.Rotator().Yaw);
+	if (FMath::Abs(Local.Y) > 20.0 && (Local.Y < 0.0) != Board.bLeftSide)
+	{
+		Local.Y = -Local.Y;
+		Yaw += 180.f;
+	}
+	FVector Ground = CarAt.TransformPosition(Local);
+	Ground.Z = GetMesh()->GetComponentLocation().Z;
+	const float MeshYaw = static_cast<float>(GetDefault<ABCCharacter>(GetClass())->GetMesh()->GetRelativeRotation().Yaw);
+	Board.Door = FTransform(FRotator(0.f, Yaw + MeshYaw, 0.f), Ground).GetRelativeTransform(CarAt);
+}
+
+void ABCCharacter::EndBoard()
+{
+	if (Board.bActive)
+	{
+		Board.bActive = false;
+		Board.Ended = GetWorld()->GetTimeSeconds();
+	}
+}
+
+void ABCCharacter::TickBoard()
+{
+	if (!Board.bActive)
+	{
+		return;
+	}
+	const float Time = static_cast<float>(GetWorld()->GetTimeSeconds() - Board.Start);
+	const AActor* Car = Board.Vehicle.Get();
+	if (!Car || bRagdoll || Condition != EBCCondition::Able)
+	{
+		EndBoard();
+		return;
+	}
+	if (Board.bLeaving)
+	{
+		// Any movement ends it once they stand.
+		if (Time > 1.4f || Seat.Vehicle || (Time > ClimbOutSeconds && GetVelocity().SizeSquared2D() > FMath::Square(30.0)))
+		{
+			EndBoard();
+		}
+		return;
+	}
+	if (Seat.Vehicle || Time > 4.f)
+	{
+		EndBoard();
+		return;
+	}
+	if (GetLocalRole() == ROLE_SimulatedProxy)
+	{
+		// The server moves them; the animation stands at the door in any case.
+		return;
+	}
+	// The capsule follows to the door, also beside a car that rolls. Its height stays its own.
+	const FTransform Door = Board.Door * Car->GetActorTransform();
+	const float MeshYaw = static_cast<float>(GetDefault<ABCCharacter>(GetClass())->GetMesh()->GetRelativeRotation().Yaw);
+	const float DoorYaw = static_cast<float>(Door.Rotator().Yaw) - MeshYaw;
+	const float Share = FMath::SmoothStep(0.f, 1.f, Time / DoorSeconds);
+	const FVector Goal(Door.GetLocation().X, Door.GetLocation().Y, GetActorLocation().Z);
+	const FVector Start(Board.From.X, Board.From.Y, Goal.Z);
+	const float Yaw = Board.FromYaw + FMath::FindDeltaAngleDegrees(Board.FromYaw, DoorYaw) * Share;
+	SetActorLocationAndRotation(FMath::Lerp(Start, Goal, Share), FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::None);
+}
+
+bool ABCCharacter::IsClimbingOut() const
+{
+	return Board.bActive && Board.bLeaving && GetWorld()->GetTimeSeconds() - Board.Start < ClimbOutSeconds;
 }
 
 // ---------------------------------------------------------------- seats
@@ -1260,6 +1422,8 @@ void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
 		return;
 	}
 	const FVector CarVelocity = Seat.Vehicle->GetVelocity();
+	LeftVehicle = Seat.Vehicle.Get();
+	LeftSeat = Seat.Index;
 	Seat = FBCSeat();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Seat, this);
 	ApplySeat();
@@ -1527,6 +1691,16 @@ void ABCCharacter::SetLeftHandGrip(USceneComponent* Grip, FName Socket)
 void ABCCharacter::Speak(float Seconds)
 {
 	Face->Speak(Seconds);
+}
+
+void ABCCharacter::SpeakLine(const FString& Line, float Seconds)
+{
+	Face->SpeakLine(Line, Seconds);
+}
+
+void ABCCharacter::SetVoiceLevel(float Level)
+{
+	Face->SetVoiceLevel(Level);
 }
 
 // ---------------------------------------------------------------- moving across the map

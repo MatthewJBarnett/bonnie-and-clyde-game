@@ -85,7 +85,7 @@ def _paint(H, look, G, size):
     for i, zz in enumerate((2.95, 3.55, 4.2, 4.9, 5.6)): hgt += crease(z - zz - wob * 1.3 - .10 * np.cos(X * .8 + i) , .035 + .02 * a1, .055 * a1 * (.6 + .5 * noise3(np.stack([X * .5, 0 * X + i * 3.1 + s, 0 * X], -1), 73))) * ss(5.0, 3.4, x) * fr
     for i, a0 in enumerate((-.75, -.4, -.05, .3, .62)): rx = x - 4.55; rz = z + .05; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); hgt += crease((an - a0 - .12 * np.sin(rr * 2.2 + i)) * rr, .030, .050 * a1) * ss(.12, .5, rr) * ss(1.9, 1.0, rr) * (rx > 0)
     for k, (zz, sl) in enumerate(((-.95, .10), (-1.25, .16), (-1.6, .22))): hgt += crease(z - zz - sl * (x - 3.0) - .06 * (x - 3) ** 2 + .3 * wob, .030, (.032 + .018 * L['bags']) * a1) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr
-    hgt += crease(x - .55 - .06 * (z - 1.9), .050, .060 * a1) * ss(1.1, 1.5, z) * ss(2.9, 2.3, z) * fr
+    hgt += crease(x - .55 - .06 * (z - 1.9) - .9 * wob - .10 * n2, .055, .060 * a1) * ss(1.1, 1.5, z) * ss(2.9, 2.3, z) * fr
     for zz in (-14.2, -16.1, -17.6): hgt += crease(z - zz - .35 * np.cos(x * .5) - wob, .06, .035 * (.25 + a1)) * ss(-1, 1.5, y)
     nl = np.interp(z, [-9.5, -8., -6.9, -5.6, -4.6], [4.0, 3.75, 3.35, 2.55, 1.9]); hgt += crease(x - nl + .15 * n2, .16, .085 * ss(.2, .9, ag)) * ss(-9.3, -7.6, z) * ss(-4.4, -5.0, z) * fr # from the nose to the corners of the mouth
     if ag > .4: c1, c2, _ = worley(Q * A(2.2, 2.2, 3.4) + .5 * n2[..., None], s + 81); hgt -= (ag - .4) * .018 * ss(.10, .0, c2 - c1) * (1 - lips) * (1 - .6 * nose)
@@ -93,6 +93,6 @@ def _paint(H, look, G, size):
     hgt = np.where(inner, 0, hgt); nr = relief(P, N, hgt.astype('f4'), cov)
     C *= (1 - .10 * por * ss(.30, .08, d1) + .05 * n3 + .04 * fine)[..., None]
     # hollows of creases are redder and darker
-    cr = np.clip(-hgt / .03, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
+    cr = np.clip(-hgt / .07, 0, 1); C = C * (1 - cr[..., None] * A(.16, .30, .30) * (1 - .6 * dk))
     ro = .50 - .10 * nose - .06 * fore - .04 * chin + .05 * cheek + .06 * n2 * .6 + .05 * n3 * .5 + .05 * ss(.3, .1, d1) - (.06 + .08 * fe) * lips * (1 + L['lipstick'] * .3) - .12 * wet + .10 * scalp * .5 + .10 * L['powder'] * (1 - lips) + .03 * ag + .10 * L['dirt'] * .5; ro = np.where(inner, .25, ro); ro = mix(ro, .22, ss(7.4, 8.0, G['eye']))
     return dict(rgb=np.clip(C, .002, .95), nrm=nr, rough=np.clip(ro, .15, .9))

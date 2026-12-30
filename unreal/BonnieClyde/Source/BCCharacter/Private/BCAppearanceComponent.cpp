@@ -37,6 +37,12 @@ namespace
 			Paths.AddUnique(Pointer.ToSoftObjectPath());
 		}
 	}
+
+	/** Teeth only have the shape of the open jaw. */
+	bool HasFace(const USkeletalMesh* Asset)
+	{
+		return Asset && (Asset->FindMorphTarget(TEXT("jaw_open")) || Asset->FindMorphTarget(TEXT("blink")) || Asset->FindMorphTarget(TEXT("brow_up")));
+	}
 }
 
 UBCAppearanceComponent::UBCAppearanceComponent()
@@ -233,6 +239,7 @@ void UBCAppearanceComponent::Clear()
 	Parts.Reset();
 	HeadParts.Reset();
 	HeadMesh = nullptr;
+	FaceParts.Reset();
 	for (float& Value : LastData)
 	{
 		Value = -1.f;
@@ -312,6 +319,10 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 		}
 		SetFirstPerson(bHeadHidden);
 		UpdateSurface(0.f);
+		if (HasFace(BodyMesh))
+		{
+			FaceParts.AddUnique(Main);
+		}
 	}
 	Person->OnBodyReady();
 }
@@ -338,6 +349,10 @@ USkeletalMeshComponent* UBCAppearanceComponent::AddFollower(USkeletalMesh* Asset
 	if (bHeadPart)
 	{
 		HeadParts.Add(Part);
+	}
+	if (HasFace(Asset))
+	{
+		FaceParts.Add(Part);
 	}
 	return Part;
 }

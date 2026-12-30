@@ -17,7 +17,7 @@ Status is one of: not started, in progress (name the branch), on main.
 | World, buildings, interiors, foliage | `BCWorldGen` | Matthew | in progress |
 | Combat, AI and traffic, law, economy, missions, life, interaction, UI, audio, environment | matching modules | Matthew | in progress |
 | Character system (movement, camera, abilities) | `BCCharacter` except `Cast*` files | Matthew | in progress |
-| **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles on main; models in progress |
+| **Playable cast**: ten characters, models and play styles | `BCCharacter/**/Cast*` `SourceArt/cast` `assets-src/cast` `docs/systems/cast.md` | Contributor 2 | play styles and all ten models on main, first one running in Unreal; car clips and idles made |
 | **Multiplayer**: hosting, joining, reconnecting, network testing of every module | `BCOnline` `docs/systems/multiplayer.md` | Contributor 2 | six players work in the browser version; the swarm is writing a first Unreal draft to hand over. Aim to keep its host takeover: another player continues the game if the host leaves |
 | **Cars and other vehicles** (`docs/CARS.md`) | `BCVehicles` `assets-src/vehicles` `SourceArt/vehicles` | Contributor 2 | handover: the swarm is finishing a first Unreal version and the 1930s models, then stops. The ten new 1920s models are made (`assets-src/vehicles/c2_1920s.py`), not yet baked or tried in Unreal; contributor 2 takes the rest when it lands |
 | Bank robberies | `src/content/missions/side_banks.js` `docs/HEISTS.md` | Contributor 2 | all six written, not played yet |

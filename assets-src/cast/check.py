@@ -40,6 +40,15 @@ class Actor:
         if pose == 'walk': s.turn('head', (0, 0, 1), 12)
         bpy.context.view_layer.update(); w = s.arm.matrix_world; s.arm.location.z -= min((w @ s.arm.pose.bones['foot_' + e].head).z for e in 'lr') - s.H['foot_l'].z; bpy.context.view_layer.update()
 
+def idle(who, at, face, frame=.18):
+    """one frame of the person's own idle (anim.py)"""
+    import anim; global RIG
+    RIG = globals().get('RIG') or anim.Rig(); a = Actor(who, 'rest', at, face); k = a.H['hips'].z / RIG.hipz; Q, H, _ = anim.bake('idle_' + who, RIG); f = int(frame * len(H))
+    for b, q in Q.items(): pb = a.arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q[f]
+    a.arm.pose.bones['hips'].location = H[f] * k; bpy.context.view_layer.update()
+    if hasattr(a, 'hat'): a.hat.matrix_world = a.arm.matrix_world @ a.arm.pose.bones['hat'].matrix @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    return a
+
 def skins():
     for m in bpy.data.materials:
         if m.name.startswith('skin'): b = kit.principled(m); b.inputs['Subsurface Weight'].default_value = 1; b.inputs['Subsurface Radius'].default_value = (1, .42, .25); b.inputs['Subsurface Scale'].default_value = .0012
@@ -48,9 +57,9 @@ if __name__ == '__main__':
     who, pose, views = (sys.argv[1:] + ['clyde', 'stand', 'full'][len(sys.argv) - 1:])[:3]; s = kit.reset(); studio.setup(s); size = lambda d: tuple(map(int, env('SIZE', d).split('x'))); n = int(env('SAMPLES', 20))
     if who == 'lineup':
         order = env('IDS', 'nelson,ma_barker,floyd,blanche,buck,clyde,bonnie,dillinger,st_clair,kelly').split(','); order = [w for w in order if os.path.exists(os.path.join(ART, w, 'body.glb'))]; m = (len(order) - 1) / 2
-        for i, w in enumerate(order): Actor(w, 'stand', ((i - m) * .60, .10 * (i % 2) + .035 * abs(i - m) ** 1.5 * 0), -(i - m) * 2.2)
+        for i, w in enumerate(order): idle(w, ((i - m) * .60, .10 * (i % 2)), -(i - m) * 2.2)
         skins(); k = bpy.data.objects['key']; k.location = (2.6, -4.2, 3.2); k.data.energy = 420; k.data.size, k.data.size_y = 2.2, 2.2; f = bpy.data.objects['fill']; f.location = (-4.2, -3.6, 1.9); f.data.energy = 130; f.data.size = 3; r = bpy.data.objects['rim']; r.location = (0, 3.2, 3.6); r.data.energy = 330; r.data.size = 6
         for o in (k, f, r): o.rotation_euler = (Vector((0, 0, 1.0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
-        c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(c); s.camera = c; c.data.lens = 58; c.data.sensor_fit = 'HORIZONTAL'; W = max(len(order) * .60 + .5, 4.6); c.location = (0, -W * 58 / 36, 1.25); c.rotation_euler = (Vector((0, 0, .93)) - c.location).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = size('1500x620'); s.cycles.samples = n; f = os.path.join(kit.ROOT, 'shots', 'blender', 'lineup.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); studio.sheet([f], f.replace('.png', '.jpg'), quality=88); print(f, order); sys.exit()
+        c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(c); s.camera = c; c.data.lens = 58; c.data.sensor_fit = 'HORIZONTAL'; W = max(len(order) * .60 + .5, 4.6); c.data.lens = 34; c.location = (0, -min(W * 34 / 36, 6.6), 1.20); c.rotation_euler = (Vector((0, 0, .93)) - c.location).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = size('1500x620'); s.cycles.samples = n; f = os.path.join(kit.ROOT, 'shots', 'blender', 'lineup.png'); s.render.filepath = f; bpy.ops.render.render(write_still=True); studio.sheet([f], f.replace('.png', '.jpg'), quality=88); print(f, order); sys.exit()
     a = Actor(who, pose); print('bones', len(a.H), sorted(o.name for o in a.objs if o.type == 'MESH')); skins(); hd = a.arm.matrix_world @ a.arm.pose.bones['head'].head
     fs = studio.shoot(who + '_' + pose, a.H['hat'].z, views.split(','), size=size('460x640'), samples=n, head=(hd.x, hd.y - .025, 0)); print(studio.sheet(fs, os.path.join(kit.ROOT, 'shots', 'blender', env('OUT', who + '_' + pose) + '.jpg')))

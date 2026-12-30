@@ -32,6 +32,7 @@ public:
 	UBCAnimSet* GetAnimSet() const { return AnimSet; }
 	/** The mesh with the face morph targets. */
 	USkeletalMeshComponent* GetFaceMesh() const;
+	const TArray<TObjectPtr<USkeletalMeshComponent>>& GetFaceParts() const { return FaceParts; }
 	/** The owner no longer sees his own head, hair and hat; everybody else and the shadows do. */
 	void SetFirstPerson(bool bFirstPerson);
 
@@ -59,6 +60,8 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> Parts;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> HeadParts;
 	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> HeadMesh;
+	/** Every skinned part with shapes of the face: head, teeth, beard, brows. */
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> FaceParts;
 
 	UPROPERTY(Transient) TObjectPtr<UBCStandInBody> StandIn;
 	/** Seconds without a body, a request for one or a stand-in. */

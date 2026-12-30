@@ -21,6 +21,7 @@ Not covered by that: spending money, creating accounts, changing who can see the
 | 09:40 | A second mission pass: story missions get opening dates, scenes that jump in time become waiting, too many identical police escapes and sieges are replaced | The four directors named these themselves as still weak | Git history of `src/content/missions` |
 | 10:05 | "The Legend" becomes the core mechanic: crimes turn into stories that change how people and Hamer act. Design in `docs/LEGEND.md`, code in BCLife | Matthew likes the idea | Leave out the legend files in `Source/BCLife` |
 | 10:10 | **Decided by Matthew:** information is the core and works as in the real world (nobody knows anything by magic). Ripples, true consequences, as long as many killings or robberies never make the game unplayable. The investigator's desk with the real file on you | His words, 30 December 2026 | Ask Matthew |
+| 10:15 | **Decided by Matthew:** friends can shoot each other (on by default; a partner played by the computer still never hurts the crew by accident). Some people of the world are ambitious criminals, others autonomous honest citizens with goals of their own: `docs/MINDS.md`, module BCAI | His words, 30 December 2026 | `bFriendlyFire` in `BCCombatWorldComponent.h` |
 
 ## Waiting for a person
 - Epic Online Services product for playing over the internet by invite code (free, needs an account).

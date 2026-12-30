@@ -552,7 +552,7 @@ def finish(name, paint, final=False, views=None, size=4096, note='', tags=(), zo
     s.world.light_settings.distance = .35; H = size // 2; ao = bake('ao', H, 20)[..., 0]; col = bake('color', size, 4); orm = bake('orm', H, 5); msk = bake('mask', H, 4); nor = bake('normal', size, 4); TM.bake_mode(None)
     k5 = [.06, .24, .4, .24, .06]; ao = sum(w * np.roll(ao, i - 2, 0) for i, w in enumerate(k5)); ao = sum(w * np.roll(ao, i - 2, 1) for i, w in enumerate(k5)); ao = np.clip(ao * 1.12, 0, 1); up2 = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1)
     # grime settles where the air does not reach
-    cv = np.clip((.62 - ao) / .5, 0, 1) * (msk[..., 0] + msk[..., 1] + .55).clip(0, 1); C2 = up2(cv)[..., None] * .62; col[..., :3] = col[..., :3] * (1 - C2) + np.array([.17, .125, .085]) * .75 * C2; orm[..., 1] += (.92 - orm[..., 1]) * cv * .7; orm[..., 2] *= 1 - cv * .6; orm[..., 0] = ao; msk[..., 1] = np.maximum(msk[..., 1], cv); D = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks')
+    cv = np.clip((.62 - ao) / .5, 0, 1) * (msk[..., 0] + msk[..., 1] + .55).clip(0, 1) * min(1, .25 + TM.DIRT[0]); C2 = up2(cv)[..., None] * .62; col[..., :3] = col[..., :3] * (1 - C2) + np.array([.31, .25, .19]) * C2; orm[..., 1] += (.92 - orm[..., 1]) * cv * .7; orm[..., 2] *= 1 - cv * .6; orm[..., 0] = ao; msk[..., 1] = np.maximum(msk[..., 1], cv); D = os.path.join(kit.ROOT, '.tmp', 'bake', 'trucks')
     from PIL import Image
     def img(n, a, sp, jpg):
         f = os.path.join(D, f'{name}_{n}.' + ('jpg' if jpg else 'png')); Image.fromarray((np.clip(a[::-1, :, :3], 0, 1) * 255 + .5).astype('uint8')).save(f, **(dict(quality=94, subsampling=0) if jpg else {})); im = bpy.data.images.load(f); im.name = f'{name}_{n}'; im.colorspace_settings.name = sp; return im

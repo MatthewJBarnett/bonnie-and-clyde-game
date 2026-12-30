@@ -23,6 +23,9 @@ EAL = unreal.EditorAssetLibrary
 # Custom primitive data of a mesh component. Zero is always the ordinary state, because that is what a component starts with.
 CPD = dict(Sheltered=0, Dirt=1, Damage=2, Light=3, PaintR=4, PaintG=5, PaintB=6, UsePaint=7, Soaked=8, Blood=9)
 
+# The same for people, whose numbers UBCAppearanceComponent writes: three wounds of four numbers follow from 4 on.
+PERSON = dict(Dirt=0, Blood=1, Soaked=2, Pallor=3)
+
 # Same order as PhysicalSurfaces in DefaultEngine.ini. friction, bounce, density in g/cm3
 PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.2), ('Asphalt', .95, .2, 2.3), ('Stone', .8, .2, 2.5), ('Brick', .85, .2, 1.9),
             ('Plaster', .7, .1, 1.2), ('Wood', .6, .25, .65), ('Metal', .45, .2, 7.8), ('Glass', .35, .2, 2.5), ('Rubber', 1., .6, 1.1), ('Cloth', .7, .05, .4),
@@ -165,6 +168,7 @@ class Graph:
         MEL.delete_all_material_expressions(self.m)
         self.count = 0
         self.params = {}
+        self.person = False
         plain = dict(two_sided=False, blend_mode=unreal.BlendMode.BLEND_OPAQUE, material_domain=unreal.MaterialDomain.MD_SURFACE)
         self.set(self.m, **dict(plain, **settings))
 
@@ -229,8 +233,9 @@ class Graph:
         return self.params[name]
 
     def data(self, name):
-        """A number that each object sets for itself."""
-        return self.scalar(name, 0., 'Per object', CPD[name])
+        """A number that each object sets for itself. People have an order of their own."""
+        slots = PERSON if self.person else CPD
+        return self.scalar(name, 0., 'Per object', slots[name]) if name in slots else self.constant(0.)
 
     def world(self, name):
         key = 'world ' + name
@@ -354,7 +359,10 @@ def space(g, object_space=False, skinned=False):
     """Position and normal used to lay textures over an object. World space for things that stand still, object space for things that move."""
     world = g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS))
     local = g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS,
-                   local_origin=unreal.LocalPositionOrigin.INSTANCE_PRE_SKINNING if skinned else unreal.LocalPositionOrigin.INSTANCE)
+                   local_origin=unreal.LocalPositionOrigin.INSTANCE) if not skinned else None
+    if skinned:
+        # The resting body is known per vertex only; an interpolator carries it to the pixels.
+        local = g.one('VertexInterpolator', g.node('PreSkinnedPosition'))
     normal = g.node('VertexNormalWS')
     turned = g.one('Transform', normal, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
     p = g.switch('ObjectSpace', local, world, object_space)
@@ -631,17 +639,24 @@ def profile(name, albedo, distance, tint):
 
 
 def skin():
+    """Faces and hands. Textures and Tint as in characters.py; the numbers of the object are those of UBCAppearanceComponent."""
     p = profile('SP_BC_Skin', (.91, .55, .43), 1.2, (1., .37, .2))
     g = Graph('Skin', subsurface_profile=p)
+    g.person = True
     uv = g.uv()
+    wounds = {}
+    for i in range(3):
+        w = g.vector(f'Wound{i}', (0, 0, 0, 0), 'Per object')
+        g.set(w, use_custom_primitive_data=True, primitive_data_index=4 + 4 * i)
+        wounds[f'Wound{i}'] = g.append(w, (w, 'A'))
     bc = g.sample('BaseColor', 'White', 'color', uv)
     orm = g.sample('ORM', 'DefaultORM', 'masks', uv)
     n = scaled_normal(g, g.sample('Normal', 'FlatN', 'normal', uv))
     k = g.code('Skin', Tex=bc, Tint=g.vector('Tint'), RoughIn=g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.))), AO=(orm, 'R'), N=n, UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv),
                PoresN=g.texture('PoresNormal', 'SkinN', 'normal', 'Shared'), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PoreTile=g.scalar('PoreTiling', 14., 'Skin'), PoreDepth=g.scalar('PoreDepth', .45, 'Skin'),
-               Sweat=g.scalar('Sweat', .15, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .08, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
+               Pallor=g.data('Pallor'), Rest=g.one('VertexInterpolator', g.node('PreSkinnedPosition')), **wounds, Sweat=g.scalar('Sweat', .35, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .08, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
-                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .25, 'Skin'),
+                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .4, 'Skin'),
                        SSSMFPScale=g.scalar('Translucence', 1., 'Skin'), FuzzAmount=g.scalar('PeachFuzz', .06, 'Skin'), FuzzColor=g.constant((.6, .5, .42)), FuzzRoughness=g.constant(.6))
     g.finish(slab, ao=(k, 'OutAO'), usage=('SKELETAL_MESH', 'MORPH_TARGETS'))
 
@@ -652,7 +667,7 @@ def eye():
     uv = g.uv(None)
     view = g.one('Transform', g.node('CameraVectorWS'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
     k = g.code('Eye', Tex=g.texture('BaseColor', 'White', 'color'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), ViewT=view, IrisRadius=g.scalar('IrisRadius', .16, 'Eye'), IrisDepth=g.scalar('IrisDepth', .05, 'Eye'),
-               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (1, 1, 1), 'Eye'))
+               PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.86, .8, .76), 'Eye'), LidShade=g.scalar('LidShade', .5, 'Eye'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')))
     g.finish(slab, usage=('SKELETAL_MESH', 'MORPH_TARGETS'))

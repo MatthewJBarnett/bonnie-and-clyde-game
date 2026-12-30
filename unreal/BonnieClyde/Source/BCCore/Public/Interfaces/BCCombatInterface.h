@@ -276,7 +276,10 @@ public:
 	virtual float DealDamage(AActor* Target, const FBCDamageInfo& Info) = 0;
 	/** Environment module: wetness 0 to 1 stops fires spreading; wind in cm/s carries fire and gas. */
 	virtual void SetWeather(float Wetness, const FVector& Wind) = 0;
+	/** The host's choice, saved with the game. */
 	virtual void SetFriendlyFire(bool bEnabled) = 0;
+	/** Readable everywhere. */
+	virtual bool GetFriendlyFire() const { return true; }
 
 	/** Readable everywhere. */
 	virtual bool IsBurning(const FVector& Location) const = 0;

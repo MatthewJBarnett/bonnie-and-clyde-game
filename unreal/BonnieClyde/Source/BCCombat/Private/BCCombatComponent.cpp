@@ -1500,9 +1500,10 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	if (Attacker && Attacker != this && bPlayer && Attacker->IsPlayerSide())
 	{
 		const UBCCombatWorldComponent* World = UBCCombatWorldComponent::Find(GetWorld());
-		if (!World || !World->IsFriendlyFire())
+		// Friends can shoot each other. A partner played by the computer cannot hurt anybody of the crew by accident.
+		if (!World || !World->IsFriendlyFire() || !Attacker->GetOwningPlayer())
 		{
-			// A partner's stray bullet never hurts; their dynamite still commands respect.
+			// Their dynamite still commands respect.
 			Amount *= Info.Kind == EBCDamageKind::Explosion ? 0.35f : 0.f;
 		}
 	}

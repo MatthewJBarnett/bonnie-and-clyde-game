@@ -1,0 +1,68 @@
+// Where information sits, and how it gets from one place to the next. Offices without a building of their own use somebody's table, as they did.
+import {whys,desks} from './_kit.js';
+const N=(id,use,town,at,name,keeper,more={})=>({id:'node_'+id,kind:'node',use,town,at,name,keeper,...more});
+export default [
+ // night: somebody is awake at the telephone at three in the morning. tele: has a teletype
+ N('dallas','office','dallas','dallas_police','Dallas Police Headquarters','the desk sergeant',{night:true,tele:true}),
+ N('joplin','office','joplin','joplin_police','Joplin Police Station','the night captain',{night:true,tele:true}),
+ N('stringtown','office','dallas','stringtown_jail','Atoka County Jail','the jailer'),
+ N('gibsland','office','gibsland','gibsland_store','The sheriff\'s table at the Mercantile','Sheriff Kern'),
+ N('boise','office','boise_city','boise_hotel','The marshal\'s table at the Crystal Hotel','the marshal'),
+ N('paper_dallas','paper','dallas','dallas_paper','The Dallas Dispatch','the city desk',{night:true}),
+ N('paper_joplin','paper','joplin','joplin_station','The Joplin Argus','the night editor',{night:true}),
+ N('paper_gibsland','paper','gibsland','gibsland_cafe','The Bienville Messenger','the editor'),
+ N('paper_boise','paper','boise_city','boise_store','The Cimarron Plainsman','the editor'),
+ N('radio','radio','dallas','dallas_hotel','The radio','the announcer',{night:true}),
+ ...['dallas','west_dallas','joplin','gibsland','boise_city'].map(t=>N('town_'+t,'town',t,t,'','')),
+...whys(`
+== seen
+{who} saw it.
+== call
+{who} rang {to} at {time}.
+== phone
+{from} rang {to}, long distance, {time}. It took the operator two tries.
+== telegram
+{from} sent a wire to {to}. The boy brought it round at {time}.
+== teletype
+It came off the machine in {to} at {time}. {from} had typed it.
+== car
+No wire out of {from}, so a man drove it to {to}. He got in at {time}.
+== mail
+{from} put it in the mail. {to} opened it at {time}.
+== paper
+{to} read it in the paper, {time}.
+== radio
+{to} had it from the radio, {time}.
+== talk
+Somebody from {from} told somebody in {to}, {time}. That's all it was. People talk.
+== tip
+{who} went to {to} with it, {time}, and asked about the reward.
+== hamer
+Hamer read it off the desk in {from}, {time}, and bought his own coffee.
+`),
+...desks(`
+== report
+Statement of {who}, {time}, {place}.
+== bulletin
+From {from}, {time}. Hold for: {o}. {car}. Plate {plate}.
+== sighting
+{time}. {o} seen near {place}, says {who}.
+== tip
+{time}. Caller gave no name. Says {o} at {place}. Caller sounded cheerful.
+== wrong
+{time}, {place}. Description fits {o}. Bring him in. (Below, another pen:) Was at his sister's christening. Eleven witnesses and a cake.
+== question
+{place}. Lamps at odd hours. Who pays the rent?
+== empty
+Two dog licenses and a complaint about a rooster. Nothing in here about you.
+== take
+Take the page
+== change
+Change the plate and the car, in the same ink
+== plant
+Slip in a sighting that never was, at {town}
+== back
+Put it back the way it lay
+== missing
+{time}. A page is gone from this file. Whoever has it, please bring it back. Asked {from} for theirs.
+`)];

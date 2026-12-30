@@ -130,7 +130,7 @@ void UBCCombatComponent::GatherIgnored(TArray<AActor*>& Out) const
 		}
 	}
 	const UBCCombatWorldComponent* State = UBCCombatWorldComponent::Find(GetWorld());
-	if (State && State->IsFriendlyFire())
+	if (State && State->IsFriendlyFire() && GetOwningPlayer())
 	{
 		return;
 	}

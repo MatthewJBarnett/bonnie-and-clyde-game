@@ -1,5 +1,6 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
+#include "Interfaces/BCCombatInterface.h"
 #include "BCInputSubsystem.h"
 #include "BCUISubsystem.h"
 #include "GameFramework/PlayerController.h"
@@ -1072,6 +1073,22 @@ namespace
 							}
 						}, true, EBCButton::Line, 16.f)
 					];
+					if (const IBCCombatWorldInterface* Rules = IBCCombatWorldInterface::Get(Weak->GetWorld()))
+					{
+						const bool bHurts = Rules->GetFriendlyFire();
+						Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Bullets"), EFace::Text, 13.f, Faded) ];
+						Side->AddSlot().AutoHeight()
+						[
+							TextButton(TEXT("friendlyfire"), bHurts ? TEXT("Friends can hurt each other") : TEXT("Friends cannot hurt each other"), [this, Weak, bHurts]()
+							{
+								if (IBCCombatWorldInterface* Now = IBCCombatWorldInterface::Get(Weak->GetWorld()))
+								{
+									Now->SetFriendlyFire(!bHurts);
+									RebuildLater();
+								}
+							}, true, EBCButton::Line, 16.f)
+						];
+					}
 				}
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];

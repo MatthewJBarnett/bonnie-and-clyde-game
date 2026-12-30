@@ -181,6 +181,10 @@ public:
 	virtual void AddRecoilPose(float Strength) = 0;
 	/** Opens the mouth for this long. */
 	virtual void Speak(float Seconds) = 0;
+	/** The same with the words, so that lips and pauses fit them. */
+	virtual void SpeakLine(const FString& Line, float Seconds) { Speak(Seconds); }
+	/** Loudness of the voice now, 0 to 1, from whoever plays it; ask again at least ten times a second. Without it the mouth moves by itself. */
+	virtual void SetVoiceLevel(float Level) {}
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

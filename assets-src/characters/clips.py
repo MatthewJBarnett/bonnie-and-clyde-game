@@ -25,7 +25,7 @@ class Pose:
     def trunk(s, spine=np.eye(3), chest=np.eye(3), neck=np.eye(3), head=np.eye(3), look=None):
         """each turn is on top of the part below; look = turn of the head in the world"""
         s._pos('hips'); s.set('spine', s.D['hips'] @ spine); s.set('chest', s.D['spine'] @ chest); hd = s.D['chest'] @ neck @ head if look is None else look; s.set('neck', _half(s.D['chest'], hd) if look is not None else s.D['chest'] @ neck); s.set('head', hd); s.set('jaw', hd); [s.set('eye' + k, hd) for k in ('_l', '_r')]; [s.set('shoulder' + k, s.D['chest']) for k in ('_l', '_r')]; [s._pos('upper_arm' + k) for k in ('_l', '_r')]; [s._pos('upper_leg' + k) for k in ('_l', '_r')]; return s
-    def shrug(s, side, up=0., fwd=0.): m = 1 if side == '_l' else -1; s.set('shoulder' + side, s.D['chest'] @ ry(-up * m) @ rz(-fwd * m)); return s
+    def collarbone(s, side, up=0., fwd=0.): m = 1 if side == '_l' else -1; s.set('shoulder' + side, s.D['chest'] @ ry(-up * m) @ rz(-fwd * m)); return s
     def _ik(s, a, b, c, target, pole):
         o = s.r.o; X = s.r.X; A0 = s._pos(a); L1, L2 = np.linalg.norm(o[b] - o[a]), np.linalg.norm(o[c] - o[b]); d = A(target) - A0; l = np.linalg.norm(d); l2 = min(l, (L1 + L2) * .9985); ax = d / max(l, 1e-9); ca = np.clip((L1 ** 2 + l2 ** 2 - L2 ** 2) / (2 * L1 * l2), -1, 1); h = np.cross(A(pole), ax); h = nrm(h) if np.linalg.norm(h) > 1e-6 else nrm(np.cross(A(.1, 1, .1), ax)); bul = np.cross(ax, h); an = math.acos(ca); u1 = ax * math.cos(an) + bul * math.sin(an); K = A0 + u1 * L1; u2 = nrm(A0 + ax * l2 - K); s.D[a] = _frame(u1, h) @ _frame(o[b] - o[a], X[a][:, 0]).T; s.P[b] = K; s.D[b] = _frame(u2, h) @ _frame(o[c] - o[b], X[b][:, 0]).T; s.P[c] = A0 + ax * l2; return u1, u2, h
     def leg(s, side, ankle, D=np.eye(3), pole=None, toe=0.):
@@ -37,7 +37,7 @@ class Pose:
         q = base_ + D @ (an - b) if pitch >= 0 else base_ + Y @ (e - b) + D @ (an - e); return s.leg(side, q, D, pole, -pitch if pitch > 0 else 0)
     def hand(s, side, at, pole=None, D=None, twist=0., curl=None):
         """reaches for a place with the wrist. D: turn of the hand in the world; twist: turns the palm (degrees), shared with the forearm"""
-        m = 1 if side == '_l' else -1; pole = A(.35 * m, 1., -.4) if pole is None else A(pole); up = (nrm(s.D['chest'].T @ (A(at) - s.P['upper_arm' + side]))[2]); s.shrug(side, float(np.interp(up, [-1, -.3, 0, .8], [-11, -6, -3, 15]))) # collarbones sink when the arms hang, rise when they reach up
+        m = 1 if side == '_l' else -1; pole = A(.35 * m, 1., -.4) if pole is None else A(pole); up = (nrm(s.D['chest'].T @ (A(at) - s.P['upper_arm' + side]))[2]); s.collarbone(side, float(np.interp(up, [-1, -.3, 0, .8], [-11, -6, -3, 15]))) # collarbones sink when the arms hang, rise when they reach up
         u1, u2, h = s._ik('upper_arm' + side, 'lower_arm' + side, 'hand' + side, at, pole); R = rot(u2, twist * m * .5); s.D['lower_arm' + side] = R @ s.D['lower_arm' + side]; s.set('hand' + side, R @ s.D['lower_arm' + side] if D is None else D)
         if curl is not None: s.fing[side] = curl if np.ndim(curl) else (curl, curl * 1.15, curl * .7)
         return s
@@ -329,7 +329,73 @@ def revive(t, T): b = math.sin(2 * math.pi * 3 * t / T); p = Pose((0, .10, -.52 
 def cuffed(t, T): return _idle(t, T, bow=7, look=-6, arms=lambda p, t, b: [p.hand(k, p.P['hips'] + A(.045 * m, .165, .02), (m, .6, -.1), D=grip(k, A(-.2 * m, .1, -1), A(0, .9, .1)), curl=26) for k, m in S2])
 @clip(3.6)
 def dance(t, T): w = 2 * math.pi * t / T; b = abs(math.sin(4 * w)); p = Pose((.05 * math.sin(2 * w), .01 * math.sin(4 * w), -.05 - .03 * b), rz(10 * math.sin(2 * w)) @ ry(4 * math.sin(2 * w))); p.trunk(ry(-5 * math.sin(2 * w)), rz(-10 * math.sin(2 * w)) @ rx(3), look=rz(8 * math.sin(w)) @ rx(2)); [p.foot(k, (.13 * m + .05 * max(0, math.sin(2 * w) * m), -.02 - .07 * max(0, math.sin(4 * w + (m > 0) * math.pi))), 20 * max(0, -m * math.sin(2 * w)), 10 * m, .05 * max(0, -m * math.sin(2 * w)) * b) for k, m in S2]; c = p.P['chest']; [p.hand(k, c + p.D['chest'] @ A(.24 * m, -.24 - .07 * math.sin(4 * w + m), .02 + .07 * math.sin(4 * w + 2 * m)), (.8 * m, .6, -.8), curl=26) for k, m in S2]; return p
-ALIAS = dict(death='death_back', aim='aim_pistol', punch='melee', idle_stand='idle')
+# ---- work and gestures
+@clip(2.0)
+def sweep(t, T):
+    w = 2 * math.pi * t / T; q = math.sin(w); p = Pose((.03 * q, 0, -.05), rz(-14 + 12 * q) @ rx(7)); p.trunk(rx(7) @ rz(6 * q), rx(9) @ rz(8 * q), look=rx(24) @ rz(8 * q)); p.foot('_l', (.14, -.12), 0, 10); p.foot('_r', (-.14, .10), 4, -20); c = p.P['chest']; top_ = c + A(.10 + .03 * q, -.26, .06); low_ = c + A(-.12 + .17 * q, -.40, -.27); d = nrm(top_ - low_); p.hand('_l', top_, (.9, .3, -.6), D=grip('_l', A(-.8, -.6, 0) - d * (A(-.8, -.6, 0) @ d), d), curl=(56, 68, 40)); return p.hand('_r', low_, (-.9, .5, -.5), D=grip('_r', A(.6, -.8, 0) - d * (A(.6, -.8, 0) @ d), d), curl=(56, 68, 40))
+@clip(2.8)
+def dig(t, T):
+    u = key(t, (0, 0), (.7, 1), (1.0, 1), (1.7, 2), (2.1, 2.2), (2.8, 3)); dn = key(t, (0, 0), (.6, 1), (1.0, 1), (1.6, .25), (2.8, 0)); th = key(t, (0, 0), (1.1, 0), (1.75, 1), (2.1, 1), (2.8, 0)); p = Pose((0, -.05 * dn, -.08 - .12 * dn), rz(-16 + 46 * th) @ rx(12 + 16 * dn)); p.trunk(rx(8 + 8 * dn) @ rz(8 * th), rx(8 + 8 * dn) @ rz(10 * th), look=rx(28) @ rz(14 * th)); p.foot('_l', (.15, -.22), 0, 8); p.foot('_r', (-.14, .16), 14, -24, pole=(-.3, -1, 0)); c = p.P['chest']; C = p.D['hips']; a = c + C @ A(-.13, -.20, -.10 - .05 * dn); b = c + C @ A(.10, -.52, -.34 - .20 * dn + .24 * th); d = nrm(b - a); p.hand('_r', a, C @ A(-1, .7, -.1), D=grip('_r', d * .15 + C @ A(.8, -.2, -.5), nrm(np.cross(d, C @ A(0, 0, 1)) * .2 - d * .9)), curl=(56, 68, 40)); return p.hand('_l', b, C @ A(.9, .2, -.7), D=grip('_l', C @ A(-.75, -.45, .2), d), curl=(56, 68, 40))
+@clip(1.1)
+def hammer(t, T):
+    q = key(t, (0, 0), (.45, 1), (.62, 0), (.72, .10), (1.1, 0)); p = Pose((0, 0, -.05), rz(-10 - 10 * q) @ rx(8)); p.trunk(rx(6), rx(9 - 6 * q) @ rz(-8 * q), look=rx(26)); p.foot('_l', (.14, -.16), 0, 6); p.foot('_r', (-.14, .10), 5, -22); c = p.P['chest']; h = c + A(-.10, -.40, -.20) * (1 - q) + c * 0 + A(0, 0, 0) + (c * 0 + c + A(-.22, -.12, .20)) * q - c * q; p.hand('_r', h, (-1, .5, -.4), D=grip('_r', nrm(A(.05, -1 + .3 * q, -.25 + 1.0 * q)), nrm(A(0, -.3 - .6 * (1 - q) * 0 + .5 * q, 1))), curl=(60, 72, 42)); return p.hand('_l', c + A(.06, -.42, -.24), (.8, .6, -.8), D=grip('_l', A(-.45, -.85, -.1), A(-.5, .2, .8)), curl=34)
+@clip(2.4)
+def wipe(t, T): # a counter, a bar, a windscreen low down
+    w = 2 * math.pi * t / T; p = Pose((0, -.02, -.05), rx(12)); p.trunk(rx(8), rx(10) @ rz(5 * math.sin(w)), look=rx(28) @ rz(8 * math.sin(w))); feet(p); p.hand('_r', A(-.08 + .17 * math.sin(w), -.50 - .07 * math.cos(w), 1.02), (-.9, .5, -.2), D=grip('_r', A(.35, -1, -.05), A(1, .3, .1)), curl=8); return p.hand('_l', A(.26, -.36, 1.02), (.9, .7, .2), D=grip('_l', A(-.35, -1, -.05), A(-1, .3, .1)), curl=8)
+@clip(6.)
+def serve(t, T):
+    """a tray at the shoulder"""
+    return _idle(t, T, side=-1, look=8 * breathe(t, T), arms=lambda p, t, b: (p.hand('_l', p.P['upper_arm_l'] + A(.09, -.16, .06 + .003 * b), (.4, .3, -1), D=grip('_l', A(-.1, -.35, .75) if False else A(.1, .85, .35), A(1, 0, .1)), curl=10), hang(p, '_r', .06, .02, .2)))
+@clip(6.)
+def guard(t, T): # at ease, hands behind
+    return _idle(t, T, bow=-1, look=key(t, (0, 0), (1.5, 26), (3, 20), (4.5, -26), (6, 0)), arms=lambda p, t, b: [p.hand(k, p.P['hips'] + A(.04 * m, .175, .06), (m, .55, -.1), D=grip(k, A(-.55 * m, .1, -.8), A(0, .9, .1)), curl=22) for k, m in S2])
+@clip(1.8, False)
+def point_(t, T): u = key(t, (0, 0), (.4, 1), (1.3, 1), (1.8, 0)); return _reach(t, T, u, lambda sh: sh + A(-.06, -.55, .02), grip('_r', A(-.05, -1, .03), A(.2, 0, 1)), fing=(62, 74, 44), index=-58, look=-6 * u)
+def _reach(t, T, u, at, D1, fing=14, index=0, look=0., bow=2.):
+    def arms(p, t, b):
+        hang(p, '_l', 0, .01); sh = p.P['upper_arm_r']; a = sh + A(-.085, -.05, -.53); c = at(sh); m = (a + c) / 2 + A(-.05, -.16, -.10); q = a * (1 - u) ** 2 + 2 * m * u * (1 - u) + c * u ** 2; f = np.array(fing if np.ndim(fing) else (fing, fing * 1.1, fing * .7), 'f8'); p.hand('_r', q, (-.8, .5, -.9), D=_mixD(p.D['chest'], D1, u) if u > .02 else None, curl=tuple(f * u + np.array((18, 22, 12)) * (1 - u))); p.extra.update({'finger1_r': index * u, 'finger1_2_r': index * u, 'finger1_3_r': index * .6 * u})
+    return _idle(t, T, arms=arms, look=look, bow=bow)
+@clip(1.6, False)
+def nod(t, T): q = math.sin(2 * math.pi * 2 * t / T) * sm(min(t, T - t) / .3); p = _idle(t, T); L = p.D['head'] @ rx(7 * q + 3 * abs(q)); C = p.D['chest']; p.set('neck', _half(C, L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
+@clip(1.8, False)
+def refuse(t, T): return _idle(t, T, look=20 * math.sin(2 * math.pi * 2.5 * t / T) * sm(min(t, T - t) / .35))
+@clip(1.8, False)
+def shrug(t, T):
+    u = key(t, (0, 0), (.45, 1), (1.0, 1), (1.8, 0))
+    def arms(p, t, b): [p.hand(k, (p.P['upper_arm' + k] + A(.085 * m, -.05, -.53)) * (1 - u) + (p.P['chest'] + A(.27 * m, -.27, .0)) * u, (.5 * m, .6, -1), D=_mixD(p.D['chest'], grip(k, A(.45 * m, -1, .1), A(.9 * m, .3, .15)), u) if u > .02 else None, curl=16) for k, m in S2]
+    return _idle(t, T, arms=arms, look=8 * u)
+@clip(2.4)
+def laugh(t, T): q = abs(math.sin(2 * math.pi * 3 * t / T)); p = Pose((0, .01, -.03 - .008 * q), rx(-3)); p.trunk(rx(-3 + 3 * q), rx(-4 + 5 * q), look=rx(-13 + 7 * q) @ rz(5 * breathe(t, T))); feet(p); hang(p, '_l', .02, .03, .2); return p.hand('_r', p.P['spine'] + A(-.03, -.17, .05), (-1, .6, -.2), D=grip('_r', A(1, -.25, -.05), A(0, .2, 1)), curl=18)
+@clip(1.0)
+def clap(t, T): q = abs(math.sin(2 * math.pi * t / T)); return _idle(t, T, side=1, arms=lambda p, t, b: [p.hand(k, p.P['chest'] + A((.045 + .085 * q) * m, -.30, .06), (.7 * m, .6, -.9), D=grip(k, A(-.35 * m, -.75, .75), A(-.1 * m, .5, .7)), curl=8) for k, m in S2])
+@clip(6.)
+def pray(t, T): p = _idle(t, T, bow=6, arms=lambda p, t, b: [p.hand(k, p.P['chest'] + A(.035 * m, -.25, .02), (.8 * m, .5, -.9), D=grip(k, A(-.18 * m, -.45, 1), A(-.1 * m, .9, .4)), curl=6) for k, m in S2]); L = rx(32); p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
+@clip(6.)
+def read(t, T): p = _idle(t, T, arms=lambda p, t, b: [p.hand(k, p.P['chest'] + A(.13 * m, -.33, .06 + .002 * b), (.7 * m, .6, -.9), D=grip(k, A(-.25 * m, -.7, .65), A(-.5 * m, .4, .8)), curl=26) for k, m in S2]); L = rx(22) @ rz(7 * math.sin(2 * math.pi * 3 * t / T)); p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
+@clip(5.)
+def eat(t, T):
+    u = .5 - .5 * math.cos(2 * math.pi * 2 * t / T); p = _sit(t, T, bow=11, nod=10); m = p.P['head'] + p.D['head'] @ A(-.02, -.135, -.03); low_ = p.P['chest'] + A(-.08, -.36, -.17); p.hand('_l', p.P['chest'] + A(.15, -.34, -.20), (.8, .6, -.3), D=grip('_l', A(-.7, -.7, 0), A(-.2, 0, 1)), curl=28); return p.hand('_r', low_ + (m + A(-.02, -.10, -.02) - low_) * u, (-1, .3, -.6), D=_mixD(grip('_r', A(.5, -1, -.2), A(-.2, 0, 1)), grip('_r', A(.35, .35, .5), A(.4, -.6, .5)), u), curl=(44, 52, 30))
+@clip(5.)
+def kneel(t, T): b = breathe(t, T, 2); p = Pose((0, .05, -.47), rx(8)); p.trunk(rx(5), rx(6 + b), look=rx(18)); p.leg('_r', A(-.12, .36, .10), rx(62), pole=(-.1, -1, -.5)); p.foot('_l', (.14, -.24), 0, 8, pole=(.2, -1, .3)); p.hand('_l', p.P['lower_leg_l'] + A(0, .02, .07), (1, .4, -.2), D=grip('_l', A(-.3, -.9, -.2), A(-1, 0, .3)), curl=22); return hang(p, '_r', .05, .03, .2)
+@clip(4.)
+def sit_smoke(t, T): p = _laps(_sit(t, T, look_=-8)); u = key(t, (0, 0), (1.0, 1), (1.9, 1), (2.8, 0), (4, 0)); r0 = p.P['hand_r'].copy(); m = p.P['head'] + p.D['head'] @ A(-.045, -.165, -.045); return p.hand('_r', r0 + (m - r0) * u + A(-.05, -.05, 0) * math.sin(math.pi * u), (-.8, .4, -1), D=_mixD(p.D['hand_r'], grip('_r', A(.55, .55, .75), A(.6, -.5, .1)), u), curl=(14, 28, 20))
+# ---- more ways to fight
+@clip(.75, False)
+def melee_3(t, T): r = key(t, (0, 0), (.18, 0), (.36, 1), (.46, 1), (.75, 0)); d = key(t, (0, 0), (.18, 1), (.36, 0), (.75, 0)); p = _box(t, T, dip=1.3 * d, r=.25 * r); c = p.P['chest']; at = p.P['hand_r'] * (1 - r) + (c + A(.02, -.40, .30)) * r - A(0, 0, .16) * d; return p.hand('_r', at, (-.6, .5, -1), D=_mixD(p.D['hand_r'], grip('_r', A(.1, -.4, 1), A(1, .2, 0)), max(r, d)), curl=78)
+@clip(.85, False)
+def kick(t, T): w = key(t, (0, 0), (.20, 1), (.38, 0), (.85, 0)); q = key(t, (0, 0), (.20, 0), (.38, 1), (.48, 1), (.85, 0)); p = Pose((.04 * (w + q), -.03 * q, -.05), rz(-12 + 22 * q) @ rx(-10 * q)); p.trunk(rx(4), rx(6 + 8 * q), look=rx(6)); p.foot('_l', (.09, -.05), 0, 14); a = p.P['hips']; st = A(-.13, .20, .10); at = st * (1 - max(w, q)) + (a + A(-.09, -.10, -.42)) * w * (1 - q) + (a + A(-.03, -.74, -.12)) * q; at = st + (at - st) if max(w, q) < 1 else at; p.leg('_r', at, rx(18 * (1 - q) - 24 * q), pole=(-.2, -1, .5)); return _guard(p)
+@clip(.6, False)
+def parry(t, T): q = key(t, (0, 0), (.14, 1), (.30, 1), (.6, 0)); p = _box(t, T, back=.4 * q); c = p.P['chest']; return p.hand('_l', p.P['hand_l'] * (1 - q) + (c + A(.02, -.36, .30)) * q, (.8, .1, -1), curl=60)
+@clip(.8, False)
+def shove(t, T): q = key(t, (0, 0), (.18, -.25), (.36, 1), (.48, 1), (.8, 0)); p = Pose((0, -.10 * max(q, 0), -.07), rx(6 + 8 * q)); p.trunk(rx(4 + 4 * q), rx(4 + 5 * q), look=rx(4)); p.foot('_l', (.12, -.18), 0, 4); p.foot('_r', (-.13, .16), 20, -20); c = p.P['chest']; [p.hand(k, c + A(.12 * m, -.30 - .28 * q, .12), (.7 * m, .5, -.8), D=grip(k, A(-.05 * m, -.45, 1), A(-m, 0, 0)), curl=8) for k, m in S2]; return p
+@clip(3.)
+def grapple(t, T): b = breathe(t, T, 3); p = Pose((.01 * b, -.02, -.09), rx(9 + b)); p.trunk(rx(6), rx(7 + b), look=rx(8)); p.foot('_l', (.14, -.20), 0, 6); p.foot('_r', (-.14, .17), 18, -22, pole=(-.3, -1, 0)); c = p.P['chest']; p.hand('_l', c + A(.10, -.42 + .01 * b, .16), (.8, .3, -.8), D=grip('_l', A(-.45, -.9, .1), A(-.3, 0, 1)), curl=56); return p.hand('_r', c + A(-.13, -.40, .10 + .01 * b), (-.8, .3, -.8), D=grip('_r', A(.45, -.9, .1), A(.3, 0, 1)), curl=56)
+@clip(3.)
+def choke(t, T): b = breathe(t, T, 5); p = Pose((0, .03, -.07), rx(-4 + b)); p.trunk(rx(-2), rx(3 + b), look=rx(6) @ rz(12)); p.foot('_l', (.14, -.14), 0, 6); p.foot('_r', (-.14, .17), 6, -24); c = p.P['chest']; p.hand('_r', c + A(.13, -.24, .24), (-.75, -.65, -.1), D=grip('_r', A(1, .15, .1), A(0, -.25, 1)), curl=36); return p.hand('_l', c + A(.03, -.27, .29), (.9, .2, -.7), D=grip('_l', A(-.8, -.1, .55), A(0, .4, .8)), curl=52)
+@clip(2.)
+def held(t, T): b = breathe(t, T, 4); p = Pose((.012 * b, .04, -.05), rx(-5)); p.trunk(rx(-4), rx(-5 + 2 * b) @ rz(4 * b), look=rx(-10) @ rz(-10 + 5 * b)); p.foot('_l', (.13, -.06), 0, 10); p.foot('_r', (-.12, .06), 14, -10); [p.hand(k, p.P['head'] + A((.035 if m > 0 else .06) * m, -.13, -.13), (.9 * m, -.1, -.9), D=grip(k, A(-.7 * m, .3, .55), A(0, .5, .8)), curl=54) for k, m in S2]; return p
+@clip(1.8, False)
+def takedown(t, T): q = key(t, (0, 0), (.35, 1), (1.2, 1), (1.8, 0)); d = key(t, (0, 0), (.55, 0), (1.0, 1), (1.3, 1), (1.8, 0)); a = choke(0, 3.); p = Pose((0, .03 - .05 * d, -.07 - .20 * d), rz(10 * d) @ rx(14 * d)); p.trunk(rx(8 * d), rx(3 + 10 * d) @ rz(12 * d), look=rx(6 + 20 * d)); p.foot('_l', (.14, -.14), 0, 6); p.foot('_r', (-.14, .17), 6 + 14 * d, -24, pole=(-.3, -1, 0)); c = p.P['chest']; h = p.P['upper_arm_r'] + A(-.08, -.10, -.50); p.hand('_r', h * (1 - q) + (c + A(.13, -.24, .24 - .16 * d)) * q, (-.75, -.65 * q, -.2), D=_mixD(p.D['chest'], grip('_r', A(1, .15, .1), A(0, -.25, 1)), q), curl=20 + 24 * q); h = p.P['upper_arm_l'] + A(.08, -.10, -.50); return p.hand('_l', h * (1 - q) + (c + A(.03, -.27, .29 - .16 * d)) * q, (.9, .2, -.7), D=_mixD(p.D['chest'], grip('_l', A(-.8, -.1, .55), A(0, .4, .8)), q), curl=20 + 30 * q)
 OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n): c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); return [(i / N * c['sec'], c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec'])) for i in range(N + 1)]
 def main(which=None):

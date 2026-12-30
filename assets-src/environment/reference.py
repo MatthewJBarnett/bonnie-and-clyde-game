@@ -172,34 +172,46 @@ def scene(name):
         tube(pts(24, 5.4), .009, neon); box(6.5, 7.9, 24.03, 24.12, 4.3, 6.5, flat('signback', (.02, .05, .05), .4)); tube([(6.9, 23.98, 5.1), (7.2, 23.98, 5.8), (7.5, 23.98, 5.1)], .009, neon); tube([(7.9, 24.08, 5.4), (9.2, 24.08, 5.4)], .02, iron)
     # calibration: 18 % grey card in the light, one in the shade, chrome and white balls
     grey = flat('grey18', (.18, .18, .18), 1.); white = flat('white80', (.8, .8, .8), 1.)
-    cx = .2; ball((cx + 1.0, 4.2, .30), .17, flat('mirror', (.95, .95, .95), .01, 1)); ball((cx + 1.45, 4.2, .30), .17, white); ball((cx + 1.9, 4.2, .30), .17, grey)
-    for k in range(3): tube([(cx + 1 + .45 * k, 4.2, 0), (cx + 1 + .45 * k, 4.2, .14)], .02, iron)
+    cx = .2; cy = 4.2 if name != 'dust' else 6.2; ball((cx + 1.0, cy, .30), .17, flat('mirror', (.95, .95, .95), .01, 1)); ball((cx + 1.45, cy, .30), .17, white); ball((cx + 1.9, cy, .30), .17, grey)
+    for k in range(3): tube([(cx + 1 + .45 * k, cy, 0), (cx + 1 + .45 * k, cy, .14)], .02, iron)
     if name == 'dust': dust()
     c = bpy.data.cameras.new('c'); c.lens = 32; c.sensor_width = 36; c.dof.use_dof = True; c.dof.focus_distance = 16; c.dof.aperture_fstop = 5.6; o = link(bpy.data.objects.new('c', c)); s.camera = o
-    o.location = (.9, -2.5, 1.65); o.rotation_euler = (rad(91.5 if name != 'dust' else 97), 0, rad(2))
+    o.location = (.9, -2.5, 1.65); o.rotation_euler = (rad(91.5 if name != 'dust' else 95), 0, rad(2))
+
+def billow(P, cell, seed):
+    """Worley noise: 1 on top of a rounded head, 0 in the crease between heads."""
+    r = np.random.default_rng(seed); n = 64; pts = r.random((n, n, n, 3)); c = P / cell; i = np.floor(c).astype(int); f = c - i; best = np.full(len(P), 9.)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            for d in (-1, 0, 1): j = (i + (a, b, d)) % n; best = np.minimum(best, (((a, b, d) + pts[j[:, 0], j[:, 1], j[:, 2]] - f) ** 2).sum(-1))
+    return np.clip(1 - best, 0, 1)
 
 def dust():
-    """The wall: a kilometre wide, 400 m high, its face 260 m away, leaning out over the ground."""
-    me = bpy.data.meshes.new('wall'); me.from_pydata([(x, y, z) for z in (-1, 620) for y in (160, 1000) for x in (-900, 900)], [], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); o = link(bpy.data.objects.new('wall', me))
-    m = bpy.data.materials.new('dustvol'); m.use_nodes = True; N, L = nodes(m); N.clear(); out = N.new('ShaderNodeOutputMaterial'); v = N.new('ShaderNodeVolumePrincipled'); L.new(v.outputs[0], out.inputs['Volume']); me.materials.append(m)
-    v.inputs['Color'].default_value = (.80, .60, .40, 1); v.inputs['Anisotropy'].default_value = .35; co = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(co.outputs['Object'], sp.inputs[0])
-    def math_(op, a, b): n = N.new('ShaderNodeMath'); n.operation = op; [L.new(q, n.inputs[i]) if hasattr(q, 'links') else setattr(n.inputs[i], 'default_value', q) for i, q in enumerate((a, b))]; return n.outputs[0]
-    def noise(scale, det, rough): n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = rough; L.new(co.outputs['Object'], n.inputs['Vector']); return math_('SUBTRACT', n.outputs[0], .5)
-    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'SMOOTH_F1'; vo.inputs['Scale'].default_value = .013; vo.inputs['Detail'].default_value = 2.5; vo.inputs['Roughness'].default_value = .45; L.new(co.outputs['Object'], vo.inputs['Vector'])
-    bil = math_('MULTIPLY', math_('SUBTRACT', .55, vo.outputs[0]), 95.); big = math_('MULTIPLY', noise(.0035, 2, .5), 260.)
-    face = math_('SUBTRACT', math_('SUBTRACT', sp.outputs[1], 290.), math_('MULTIPLY', math_('SQRT', math_('MAXIMUM', sp.outputs[2], 0.), 0), 3.)); d = math_('ADD', math_('ADD', face, bil), big)
-    top = math_('SUBTRACT', math_('ADD', math_('ADD', 400., big), bil), sp.outputs[2]); k = math_('MINIMUM', d, top); a = math_('DIVIDE', k, 14.); cl = N.new('ShaderNodeClamp'); L.new(a, cl.inputs[0]); L.new(math_('MULTIPLY', cl.outputs[0], .075), v.inputs['Density'])
+    """The wall: 600 m away, 250 to 330 m high, three kilometres wide. A closed skin of billows around real scattering soil."""
+    NU, NV = (420, 260) if FAST else (1100, 620); H = 270.
+    # outline seen from the side: up the face, which leans out over its foot, over the top, down the back
+    pr = np.array([(620, -20), (610, 20), (585, 90), (580, 160), (605, 225), (660, H), (760, H + 20), (900, H), (1100, 120), (1150, -20)], float); t = np.linspace(0, 1, len(pr)) ** 1.3; q = np.linspace(0, 1, NV) ** 1.5; Y, Z = np.interp(q, t, pr[:, 0]), np.interp(q, t, pr[:, 1])
+    x = np.linspace(-1500, 1500, NU); X = np.repeat(x[:, None], NV, 1); P = np.stack([X, np.broadcast_to(Y, X.shape), np.broadcast_to(Z, X.shape)], -1).reshape(-1, 3)
+    dy, dz = np.gradient(Y), np.gradient(Z); N = np.stack([np.zeros(NV), -dz, dy], -1); N /= np.linalg.norm(N, axis=1, keepdims=True); N[..., 1] = -np.abs(N[..., 1]) * np.where(q < .75, 1, -1); N = np.broadcast_to(N, (NU, NV, 3)).reshape(-1, 3).copy()
+    big = (billow(P * (1, .7, .7), 300, 1) - .5) * 120; P2 = P + N * big[:, None]; N[:, 0] += .4 * np.gradient(big.reshape(NU, NV), axis=0).ravel() * -.1
+    out = P2.copy()
+    for k, (cell, amp) in enumerate(((120, 62), (52, 30), (23, 13), (10, 5.5), (4.5, 2.2))): out += N * (amp * billow(out, cell, 7 + k))[:, None]
+    keep = np.minimum(1, np.maximum(0, (P[:, 2] + 20) / 40)); out[:, 2] = np.where(P[:, 2] < 0, -20, out[:, 2]); g = np.arange(NU * NV).reshape(NU, NV)
+    f = np.stack([g[:-1, :-1], g[:-1, 1:], g[1:, 1:], g[1:, :-1]], -1).reshape(-1, 4); f = np.vstack([f, np.stack([g[:-1, -1], g[:-1, 0], g[1:, 0], g[1:, -1]], -1)])
+    me = bpy.data.meshes.new('wall'); me.from_pydata(out.tolist(), [], f.tolist() + [g[0, ::-1].tolist(), g[-1].tolist()]); me.update(); o = link(bpy.data.objects.new('wall', me)); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    m = bpy.data.materials.new('soil'); m.use_nodes = True; Nn, L = nodes(m); Nn.clear(); oo = Nn.new('ShaderNodeOutputMaterial'); v = Nn.new('ShaderNodeVolumePrincipled'); L.new(v.outputs[0], oo.inputs['Volume']); me.materials.append(m)
+    v.inputs['Color'].default_value = (.90, .74, .53, 1); v.inputs['Density'].default_value = .16; v.inputs['Anisotropy'].default_value = .35
 
 def render(name):
-    s = bpy.context.scene; alt, az, ev, aer = SHOTS[name]; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = 24 if FAST else {'dust': 72, 'night': 220}.get(name, 128); c.use_adaptive_sampling = True; c.adaptive_threshold = .02
-    c.use_denoising = True; c.max_bounces = 8; c.volume_bounces = 3; c.sample_clamp_indirect = 0 if name != 'night' else 4 * 2 ** ev / LM * 10; c.caustics_reflective = False; c.caustics_refractive = False
+    s = bpy.context.scene; alt, az, ev, aer = SHOTS[name]; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = 24 if FAST else {'dust': 160, 'night': 220}.get(name, 128); c.use_adaptive_sampling = True; c.adaptive_threshold = .02
+    c.use_denoising = True; c.max_bounces = 28 if name == 'dust' else 8; c.volume_bounces = 24 if name == 'dust' else 0; c.sample_clamp_indirect = 0 if name != 'night' else 4 * 2 ** ev / LM * 10; c.caustics_reflective = False; c.caustics_refractive = False
     s.render.threads_mode = 'FIXED'; s.render.threads = 3; s.render.resolution_x, s.render.resolution_y = (640, 360) if FAST else (1280, 720); s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '32'
     exr = os.path.join(TMP, name + '.exr'); s.render.filepath = exr; bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(exr); W, H = im.size; px = np.empty(W * H * 4, 'f'); im.pixels.foreach_get(px); px = px.reshape(H, W, 4)[..., :3]; np.save(os.path.join(TMP, name + '.npy'), px)
     Y = px @ [.2126, .7152, .0722] * LM; pc = np.percentile(Y, [1, 10, 50, 90, 99]); from bpy_extras.object_utils import world_to_camera_view as wc
     def at(p, r=4): q = wc(s, s.camera, V(p)); x, y = int(q.x * W), int(q.y * H); a = px[max(0, y - r):y + r, max(0, x - r):x + r].reshape(-1, 3).mean(0); return [round(float(a @ [.2126, .7152, .0722]) * LM, 3), [round(float(v / max(a.max(), 1e-9)), 3) for v in a]]
     r = {'sun_altitude': alt, 'sun_azimuth_from_view': az, 'EV100': ev, 'luminance_percentiles_1_10_50_90_99_cd_m2': [round(float(v), 3) for v in pc], 'mean_log_luminance': round(float(np.exp(np.log(Y + 1e-4).mean())), 3),
-         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03, .32), 2), 'grey_ball': at((2.1, 4.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'sky_horizon': at((0, 1500, 60))}}
+         'points_cd_m2_and_colour': {'road_near': at((-1.5, 6, 0)), 'left_wall': at((-9.2, 24, 4.25)), 'right_wall': at((9.2, 24, 4.25)), 'white_ball': at((1.65, 4.03 if name != 'dust' else 6.03, .32), 2), 'grey_ball': at((2.1, 4.03 if name != 'dust' else 6.03, .32), 2), 'sky_12_degrees_up': at((0, 97.5, 22.9)), 'far_end_of_street': at((0, 1500, 60))}}
     f = os.path.join(OUT, 'values.json'); d = json.load(open(f)) if os.path.exists(f) else {}; d[name] = r; d['units'] = 'cd/m2; exposure scale is 1 / (1.2 * 2^EV100), as in Unreal'; json.dump(d, open(f, 'w'), indent=1)
     vs = s.view_settings; vs.view_transform = 'AgX'; vs.look = 'AgX - Medium High Contrast' if name != 'night' else 'AgX - Base Contrast'; vs.exposure = math.log2(LM / (1.2 * 2 ** ev)); vs.use_white_balance = True; vs.white_balance_temperature = 4700 if name == 'night' else 6500; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92; s.render.image_settings.color_mode = 'RGB'
     p = os.path.join(TMP if FAST else OUT, name + '.jpg'); im.save_render(p, scene=s); print('WROTE', p, json.dumps(r['points_cd_m2_and_colour']))

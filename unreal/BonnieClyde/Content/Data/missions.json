@@ -8973,7 +8973,7 @@
      {
       "key": "cash_a",
       "type": "prop",
-      "prop": "money_bag",
+      "prop": "sack",
       "at": {
        "x": 191,
        "z": 632,
@@ -8990,7 +8990,7 @@
      {
       "key": "cash_b",
       "type": "prop",
-      "prop": "money_bag",
+      "prop": "sack",
       "at": {
        "x": 185,
        "z": 632,
@@ -9007,7 +9007,7 @@
      {
       "key": "cash_c",
       "type": "prop",
-      "prop": "money_bag",
+      "prop": "sack",
       "at": {
        "x": 190,
        "z": 630,
@@ -9024,7 +9024,7 @@
      {
       "key": "cash_d",
       "type": "prop",
-      "prop": "money_bag",
+      "prop": "sack",
       "at": {
        "x": 186,
        "z": 630,

@@ -58,7 +58,12 @@ Sameness, over all 128 missions of the swarm (`node tools/mission-stats.mjs --mi
 | Missions with `stage.hour` | 35 | 9, each a real wait |
 | Most common climax | lose the police, 45% | bring somebody somewhere, 19% |
 
-Still weak: *The Dollar Posse* still has two sieges. *Three Stories* begins with three drives in a row.
+Still weak: *Three Stories* begins with three drives in a row.
+
+### Third pass, 30 December 2026
+Sneaking past somebody was in 62% of the 128 missions and is now in 30% (39). It stayed where being seen changes the story. Elsewhere people now hold a deputy's ladder, catch mail sacks, hand out towels, and pass for wax. *The Dollar Posse* has one siege; at the end four hundred trucks come up the road, and Clem walks to the door with a tin badge.
+A policeman gives a head start twice in the whole set: Dunning's dinner (`st_24`) and Hamer's pie (*Room Nine*). Held buttons with nothing at stake: 14% to 13%.
+The price: "gather these things" is in 70% of missions, from 66%. That is the next thing to watch.
 
 ---
 # For contributor 2: advice, mission by mission

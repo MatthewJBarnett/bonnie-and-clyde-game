@@ -36,6 +36,22 @@ namespace
 	const TCHAR* const AssetFolder = TEXT("/Game/Generated/Environment/");
 	/** Lux of the sun outside the air at the mean distance. */
 	constexpr double SolarLux = 133100.0;
+
+	/** What soil, mist and snow in the air leave of the light, noon to noon. Beam: the disc of the sun, which goes first. Sky: light from everywhere, which goes last: inside a black
+		blizzard a fifth is left at its edge towards the light and a fourteenth in the depth. The first version dimmed the sun alone, and as the engine makes its whole sky out
+		of the sun, sky, fog and sky light went out with it: a quarter of a lux at noon. */
+	struct FLightLeft
+	{
+		double Beam = 1.0;
+		double Sky = 1.0;
+
+		FLightLeft(const FBCAir& Air, double PastWall)
+		{
+			const double Dust2 = Air[EBCAir::Dust] * Air[EBCAir::Dust];
+			Beam = FMath::Exp(-3.4 * Dust2 - 1.1 * Air[EBCAir::Mist] - 0.9 * Air[EBCAir::Snowfall]) * (0.03 + 0.97 * PastWall);
+			Sky = FMath::Exp(-1.6 * Dust2 - 0.25 * Air[EBCAir::Mist] - 0.25 * Air[EBCAir::Snowfall]) * (0.35 + 0.65 * PastWall);
+		}
+	};
 	/** Extinction per metre divided by this is Unreal's fog density: 100 cm, divided by 1000 in the engine, times ln 2. */
 	constexpr double FogUnit = 0.0693147;
 	/** cm: the square of ground that the shelter map covers, and how high above it stands. */
@@ -574,6 +590,11 @@ double ABCEnvironmentRig::SunPastFronts(const FScene& Scene) const
 	return Light;
 }
 
+double ABCEnvironmentRig::NightFill()
+{
+	return 0.021 * FMath::Clamp(static_cast<double>(GetDefault<UBCEnvironmentSettings>()->NightHelp), 0.0, 3.0);
+}
+
 void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 {
 	const FBCSkyState& Sky = Scene.Sky;
@@ -583,11 +604,15 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	const double PastWall = SunPastFronts(Scene);
 	const double ThroughCloud = 1.0 - 0.93 * FMath::Pow(FMath::Clamp(Air[EBCAir::Cloud], 0.0, 1.0), 4.0);
 	// Fog and falling snow scatter the sun; the fog component only does so between things and the eye.
-	const double ThroughAir = FMath::Exp(-6.0 * Dust * Dust - 1.1 * Air[EBCAir::Mist] - 0.9 * Air[EBCAir::Snowfall]) * PastWall;
+	const FLightLeft Left(Air, PastWall);
+	const double Dark = Smooth(-3.0, -7.0, Sky.SunAltitude);
+	// The atmosphere is lit by the dimmed sun. This gives the dome and the fog back what the sky really keeps.
+	SkyGain = FMath::Lerp(FMath::Clamp(Left.Sky / Left.Beam, 1.0, 100.0), 1.0, Dark);
+	SetScalar(TEXT("SkyGain"), SkyGain);
 
 	// ---- sun
 	SunLight->SetWorldRotation((-Sky.Sun).Rotation());
-	SunLight->SetIntensity(static_cast<float>(SolarLux / (Sky.SunDistance * Sky.SunDistance) * ThroughAir * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
+	SunLight->SetIntensity(static_cast<float>(SolarLux / (Sky.SunDistance * Sky.SunDistance) * Left.Beam * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
 	const bool bSunUp = Sky.SunAltitude > -0.9;
 	if (static_cast<bool>(SunLight->CastShadows) != bSunUp)
 	{
@@ -596,11 +621,21 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	// ---- moon: only when it is the brighter one
 	const double MoonFade = Smooth(-3.0, -7.0, Sky.SunAltitude) * Smooth(-1.0, 1.0, Sky.MoonAltitude);
 	const double MoonLux = BCAlmanac::MoonLux(Sky.MoonPhaseAngle);
-	MoonLight->SetVisibility(MoonFade > 0.0);
-	if (MoonFade > 0.0)
+	// Without a moon a faint light from almost straight above stands for stars, airglow and eyes that have got used to the dark. Neither cloud nor soil takes it: one must
+	// always find the road.
+	const double MoonNow = MoonLux * MoonFade * Left.Sky * (Quality.bCloudShadows ? 1.0 : ThroughCloud);
+	const double Fill = NightFill() * Dark;
+	const bool bFill = MoonNow * FMath::Max(0.0, Sky.Moon.Z) * ThroughCloud < Fill;
+	MoonLight->SetVisibility(bFill || MoonFade > 0.0);
+	if (bFill)
+	{
+		MoonLight->SetWorldRotation(FRotator(-78.0, 35.0, 0.0));
+		MoonLight->SetIntensity(static_cast<float>(Fill));
+	}
+	else if (MoonFade > 0.0)
 	{
 		MoonLight->SetWorldRotation((-Sky.Moon).Rotation());
-		MoonLight->SetIntensity(static_cast<float>(MoonLux * MoonFade * ThroughAir * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
+		MoonLight->SetIntensity(static_cast<float>(MoonNow));
 	}
 
 	// ---- air: more haze means more forward scattering around the sun and redder sunsets
@@ -616,8 +651,9 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 
 	// ---- light of the sky
 	SkyLight->SetWorldLocation(Scene.Camera);
-	SkyLight->SetIntensity(static_cast<float>(FMath::Exp(-4.6 * Dust * Dust) * (0.35 + 0.65 * PastWall)));
-	SkyLight->SetLightColor(FMath::Lerp(FLinearColor::White, FLinearColor(1.f, 0.62f, 0.34f), static_cast<float>(FMath::Clamp(Dust * 1.3, 0.0, 1.0))));
+	// It photographs the dome and the fog, which are dimmed and coloured already. Dimming it here once more was the third time.
+	SkyLight->SetIntensity(1.f);
+	SkyLight->SetLightColor(FMath::Lerp(FLinearColor::White, FLinearColor(1.f, 0.80f, 0.60f), static_cast<float>(FMath::Clamp(Dust * 1.3, 0.0, 1.0))));
 
 	Dome->SetWorldLocation(Scene.Camera);
 	Stars->SetWorldLocationAndRotation(Scene.Camera, BCAlmanac::StarRotation(Sky.SiderealTime));
@@ -643,7 +679,9 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 
 	// ---- the same light as numbers, for materials that light themselves
 	const double Level = FMath::Max(0.05, Sky.Sun.Z);
-	SunLux = FMath::Max(0.0, BCAlmanac::DaylightLux(Sky.SunAltitude) - BCAlmanac::SkylightLux(Sky.SunAltitude)) / Level * ThroughCloud * PastWall;
+	// A wall of soil is lit where the sun meets it, not where we stand, which may be in its shadow.
+	OpenSunLux = FMath::Max(0.0, BCAlmanac::DaylightLux(Sky.SunAltitude) - BCAlmanac::SkylightLux(Sky.SunAltitude)) / Level * ThroughCloud;
+	SunLux = OpenSunLux * PastWall;
 	SkyNits = (BCAlmanac::SkylightLux(Sky.SunAltitude) + MoonLux * MoonFade * 0.2) / UE_DOUBLE_PI * FMath::Lerp(1.0, 0.45, Air[EBCAir::Storm] * Air[EBCAir::Cloud]);
 	SunColour = SunlightColour(Sky.SunAltitude);
 	SetVector(TEXT("Sun"), FLinearColor(static_cast<float>(Sky.Sun.X), static_cast<float>(Sky.Sun.Y), static_cast<float>(Sky.Sun.Z), static_cast<float>(SunLux)));
@@ -679,10 +717,10 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	Fog->SetVolumetricFogAlbedo(Albedo.ToFColor(true));
 	Fog->SetVolumetricFogExtinctionScale(1.f);
 	Fog->SetVolumetricFogScatteringDistribution(static_cast<float>(FMath::Lerp(0.55, 0.78, Mist)));
-	const float Dim = static_cast<float>(FMath::Exp(-4.6 * Dust * Dust));
+	const float Dim = static_cast<float>(SkyGain);
 	Fog->SetSkyAtmosphereAmbientContributionColorScale(FLinearColor(Albedo.R * Dim, Albedo.G * Dim, Albedo.B * Dim));
 	// The project lets the atmosphere colour the fog, so its own colour is only the glow of soil lit from above.
-	const float Glow = static_cast<float>((SkyNits + SunLux * 0.03) * Dim) * Soil * 0.5f;
+	const float Glow = static_cast<float>(SkyNits * FLightLeft(Air, SunPastFronts(Scene)).Sky) * Soil * 0.5f;
 	Fog->SetFogInscatteringColor(FLinearColor(0.80f, 0.50f, 0.27f) * Glow);
 	Fog->SetDirectionalInscatteringColor(FLinearColor::Black);
 }
@@ -693,7 +731,13 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	const FBCAir& Air = Scene.Weather.Air;
 	const FBCSkyState& Sky = Scene.Sky;
 	const double MoonLux = Sky.MoonAltitude > 0.0 ? BCAlmanac::MoonLux(Sky.MoonPhaseAngle) * Sky.Moon.Z * 0.75 : 0.0;
-	const double Lux = (BCAlmanac::DaylightLux(Sky.SunAltitude) + MoonLux) * BCClimate::LightThrough(Air) * (0.15 + 0.85 * SunPastFronts(Scene)) + 0.0006;
+	// The same shares as the lamps of the sky get, so that the limits below fit what is really there.
+	const FLightLeft Left(Air, SunPastFronts(Scene));
+	FBCAir Clean = Air;
+	Clean[EBCAir::Dust] = 0.0;
+	const double SkyPart = BCAlmanac::SkylightLux(Sky.SunAltitude);
+	const double SunPart = FMath::Max(0.0, BCAlmanac::DaylightLux(Sky.SunAltitude) - SkyPart);
+	const double Lux = (SunPart * Left.Beam + (SkyPart + MoonLux) * Left.Sky) * BCClimate::LightThrough(Clean) + NightFill() * Smooth(-3.0, -7.0, Sky.SunAltitude) + 0.0006;
 	OutdoorEV = FMath::LogX(2.0, Lux / 2.5);
 	const float Night = static_cast<float>(Smooth(5.0, -1.0, OutdoorEV));
 
@@ -704,7 +748,9 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
 	Settings.AutoExposureApplyPhysicalCameraExposure = false;
 	Settings.bOverride_AutoExposureMinBrightness = true;
-	Settings.AutoExposureMinBrightness = FMath::Lerp(4.2f, static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
+	// Under soil or a thunderhead the eye may open further than in a cellar: whatever the light is, one has to see the road.
+	const float Gloom = static_cast<float>(FMath::Clamp(FMath::Max(Air[EBCAir::Dust], Air[EBCAir::Storm] * Air[EBCAir::Rain]), 0.0, 1.0));
+	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(4.2f, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
 	Settings.bOverride_AutoExposureMaxBrightness = true;
 	// Lamps at night reach EV 7, a lit shop window 8.
 	// By day the limit is what a light meter held in the sun says: the engine puts 0.18 * 2^EV on middle grey, a grey card in the sun shows 0.18 * Lux / pi, so EV = log2(Lux / pi),
@@ -723,7 +769,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.AutoExposureSpeedDown = 1.1f;
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
-	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.5 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
 
 	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
 	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);
@@ -829,8 +875,10 @@ void ABCEnvironmentRig::DrawFrontVolume(UStaticMeshComponent* Mesh, UMaterialIns
 	Material->SetVectorParameterValue(TEXT("Edge"), FLinearColor(static_cast<float>(X), static_cast<float>(Y), static_cast<float>(Front->DirX), static_cast<float>(Front->DirY)));
 	Material->SetVectorParameterValue(TEXT("Size"), FLinearColor(static_cast<float>(HalfWidth), static_cast<float>(Depth), static_cast<float>(Height), static_cast<float>(Ground)));
 	Material->SetVectorParameterValue(TEXT("Look"), FLinearColor(static_cast<float>(Look), static_cast<float>(Power), static_cast<float>(FMath::Clamp(Tuning->GetQuality().FrontSteps, 8, 96)), static_cast<float>(Shown)));
-	Material->SetVectorParameterValue(TEXT("SunColour"), SunColour * static_cast<float>(SunLux));
-	Material->SetVectorParameterValue(TEXT("SkyColour"), FLinearColor(0.80f, 0.93f, 1.15f) * static_cast<float>(SkyNits));
+	// Its edge is still marched while the fog already holds the eye: both must have the same light, or the edge burns out.
+	const double Shade = FLightLeft(Scene.Weather.Air, 1.0).Sky * FMath::Lerp(1.0, 0.5, FMath::Clamp(Inside, 0.0, 1.0));
+	Material->SetVectorParameterValue(TEXT("SunColour"), SunColour * static_cast<float>(OpenSunLux * Shade));
+	Material->SetVectorParameterValue(TEXT("SkyColour"), FLinearColor(0.80f, 0.93f, 1.15f) * static_cast<float>(SkyNits * Shade));
 }
 
 void ABCEnvironmentRig::DrawFronts(const FScene& Scene)
@@ -936,7 +984,7 @@ void ABCEnvironmentRig::DrawPrecipitation(const FScene& Scene)
 	DropTravel += Velocity * Scene.DeltaSeconds;
 	DropTravel = FVector(FMath::Fmod(DropTravel.X, Cube), FMath::Fmod(DropTravel.Y, Cube), FMath::Fmod(DropTravel.Z, Cube));
 	const FLinearColor CameraMetres(static_cast<float>(Scene.Camera.X / 100.0), static_cast<float>(Scene.Camera.Y / 100.0), static_cast<float>(Scene.Camera.Z / 100.0), 0.f);
-	const float Lit = static_cast<float>(SkyNits + SunLux * 0.04);
+	const float Lit = static_cast<float>(SkyNits * FLightLeft(Air, SunPastFronts(Scene)).Sky + SunLux * 0.04);
 	if (bFalling)
 	{
 		Drops->SetWorldLocation(Scene.Camera);

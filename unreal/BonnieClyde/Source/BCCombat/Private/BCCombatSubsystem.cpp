@@ -300,7 +300,8 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 				continue;
 			}
 			const FVector Location = Character->GetActorLocation();
-			const bool bNear = Eyes.ContainsByPredicate([&Location](const TPair<FVector, double>& Eye) { return FVector::DistSquared(Eye.Key, Location) < Eye.Value; });
+			// Without guests only the own screen counts, and there the engine moves whoever is seen. The crew always: their guns fire from their hands.
+			const bool bNear = (bGuests || Weak->IsPlayerSide()) && Eyes.ContainsByPredicate([&Location](const TPair<FVector, double>& Eye) { return FVector::DistSquared(Eye.Key, Location) < Eye.Value; });
 			Mesh->VisibilityBasedAnimTickOption = bNear ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 		}
 	}

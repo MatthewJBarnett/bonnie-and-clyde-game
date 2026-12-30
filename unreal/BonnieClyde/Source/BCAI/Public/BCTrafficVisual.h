@@ -69,6 +69,8 @@ private:
 	double GroundFound[2] = { 0.0, 0.0 };
 	double GroundShown[2] = { 0.0, 0.0 };
 	float GroundTimer = 0.f;
+	/** Time of the frames that were left out far away. */
+	float Owed = 0.f;
 	FVector Offset = FVector::ZeroVector;
 	FVector LastTarget = FVector::ZeroVector;
 };

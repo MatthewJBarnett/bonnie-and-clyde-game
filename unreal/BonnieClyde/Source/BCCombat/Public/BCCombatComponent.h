@@ -191,6 +191,8 @@ private:
 	double ServerNow() const;
 	double ViewTime() const;
 	APlayerController* GetOwningPlayer() const;
+	/** Nothing in the hands, nothing under way, no player: ten times a second will do. */
+	bool IsQuiet() const;
 	AActor* GetVehicle() const;
 	FBCWeaponDef Tuned(uint8 Weapon) const;
 	int32 FindSlot(uint8 Weapon) const;

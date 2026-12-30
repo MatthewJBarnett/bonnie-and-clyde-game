@@ -394,6 +394,8 @@ void ABCVehicle::OnRep_Condition()
 		Movement->SetFlat(i, ((Condition.Flat >> i) & 1) != 0);
 	}
 	Visuals->ConditionChanged();
+	QuietFor = 0.f;
+	SetActorTickInterval(0.f);
 }
 
 void ABCVehicle::OnRep_Holes()
@@ -468,6 +470,14 @@ void ABCVehicle::Tick(float DeltaSeconds)
 	}
 	RecordHistory();
 	Visuals->TickVisuals(DeltaSeconds);
+	if (HasAuthority())
+	{
+		// Most cars stand at the kerb, forty parts each: ten times a second is enough to notice that somebody gets in. OnRep_Condition brings the full rate back for a door or a lid.
+		const bool bBusy = Mode != EBCVehicleMode::Frozen || bErrorShown || HasOccupants() || Condition.Has(BCVehicleFlag::Engine | BCVehicleFlag::Cranking | BCVehicleFlag::Burning | BCVehicleFlag::Horn | BCVehicleFlag::Siren)
+			|| Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Phase != EBCSeatPhase::Free; });
+		QuietFor = bBusy ? 0.f : QuietFor + DeltaSeconds;
+		SetActorTickInterval(QuietFor > 4.f ? 0.1f : 0.f);
+	}
 }
 
 FVector ABCVehicle::GetVelocity() const

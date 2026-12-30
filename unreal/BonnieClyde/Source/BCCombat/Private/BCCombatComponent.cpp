@@ -252,6 +252,17 @@ void UBCCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		PoseWeapon(Weapon);
 		ShowBurning(DeltaTime);
 	}
+	const float Interval = IsQuiet() ? 0.1f : 0.f;
+	if (GetComponentTickInterval() != Interval)
+	{
+		SetComponentTickInterval(Interval);
+	}
+}
+
+bool UBCCombatComponent::IsQuiet() const
+{
+	return !GetOwningPlayer() && !IsPlayerSide() && Condition == EBCCondition::Able && IsHolstered() && HandShown == 0 && !bTrigger && !bThrowing && !Reload.bActive && HitTime <= 0.0
+		&& !GrapplePartner && !bIsHeld && WoundBits == 0 && Suppression <= 0.f && Bloom <= 0.f && Now() - LastShot > 2.0;
 }
 
 void UBCCombatComponent::WatchOwner()

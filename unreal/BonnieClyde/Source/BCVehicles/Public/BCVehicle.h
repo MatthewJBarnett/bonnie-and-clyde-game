@@ -292,6 +292,8 @@ private:
 	float RestTimer = 0.f;
 	bool bSettled = false;
 	float ModeTimer = 0.f;
+	/** Seconds with nobody in it and nothing going on. */
+	float QuietFor = 0.f;
 
 	// Server truth behind Condition
 	float Health = 100.f;

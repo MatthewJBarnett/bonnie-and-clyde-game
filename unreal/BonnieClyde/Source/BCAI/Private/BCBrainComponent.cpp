@@ -162,7 +162,10 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	{
 		return;
 	}
-	if (Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy())
+	const bool bDodges = Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy();
+	// Walking along with the crowd and jumping aside are steered in every frame. A calm person who does neither only has to think now and then.
+	SetComponentTickInterval(IsCalm() && !bDodges && Effective() != EBCAIBehavior::Stroll ? 0.1f : 0.f);
+	if (bDodges)
 	{
 		SetSpeed(DodgeSpeed);
 		Person->AddMovementInput(DodgeDirection, 1.f);

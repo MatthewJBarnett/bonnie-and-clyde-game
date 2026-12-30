@@ -127,7 +127,8 @@ UWorld* FBCSliceBot::World() const
 double FBCSliceBot::Clock() const
 {
 	const UWorld* Here = World();
-	return Here ? Here->GetTimeSeconds() : 0.0;
+	// A page pauses the game of a single player, and the test has to go on to close it.
+	return Here ? Here->GetUnpausedTimeSeconds() : 0.0;
 }
 
 APlayerController* FBCSliceBot::Player() const
@@ -251,6 +252,17 @@ void FBCSliceBot::TapPage(const FKey& Key) const
 		}
 		FSlateApplication::Get().ProcessKeyDownEvent(Event);
 		FSlateApplication::Get().ProcessKeyUpEvent(Event);
+	}
+}
+
+void FBCSliceBot::CloseWrongPage() const
+{
+	// E may have opened something else than the mission wanted. An open page would swallow every key from then on.
+	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
+	if (Window.IsValid() && FindTopPage(Window.ToSharedRef(), 0).IsValid())
+	{
+		UE_LOG(LogBC, Display, TEXT("Slice: a page was open that nobody asked for, closed. %s"), *Seen);
+		TapPage(EKeys::Escape);
 	}
 }
 
@@ -764,6 +776,10 @@ void FBCSliceBot::TickMission()
 void FBCSliceBot::CloseStep()
 {
 	ReleaseAll();
+	if (Stage != INDEX_NONE && bHelped)
+	{
+		CloseWrongPage();
+	}
 	if (Stage != INDEX_NONE)
 	{
 		Say(!bHelped, bHelped ? Name + TEXT("  [") + Doubt + TEXT("]") : Name);
@@ -1097,6 +1113,7 @@ void FBCSliceBot::PlayUse(const ABCMissionRun& Now, const FBCStageDef& Def)
 	else if (Part == 3 && T > 5.0 + Hold)
 	{
 		Doubt = TEXT("E did nothing, ") + Seen;
+		CloseWrongPage();
 		++Tries;
 		Part = 0;
 	}

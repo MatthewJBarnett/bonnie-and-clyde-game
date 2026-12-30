@@ -7,6 +7,9 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/CoreDelegates.h"
+#include "Misc/Parse.h"
 #include "RHI.h"
 
 namespace BCFrameKeeper
@@ -162,7 +165,28 @@ namespace BCFrameKeeper
 		State.WindowStart = Now;
 	}
 
-	const UWorld* FindWorld()
+	/** Warnings of the engine belong into the log and not over the picture. With -BCWarnings they stay on the screen as well. */
+	void ClearScreen(UWorld* World)
+	{
+#if !UE_BUILD_SHIPPING
+		if (!FParse::Param(FCommandLine::Get(), TEXT("BCWarnings")))
+		{
+			GEngine->Exec(World, TEXT("DisableAllScreenMessages"));
+		}
+#endif
+	}
+
+	void LogWarnings()
+	{
+		FCoreDelegates::FSeverityMessageMap Messages;
+		FCoreDelegates::OnGetOnScreenMessages.Broadcast(Messages);
+		for (const auto& Message : Messages)
+		{
+			UE_LOG(LogBC, Warning, TEXT("Engine: %s"), *Message.Value.ToString());
+		}
+	}
+
+	UWorld* FindWorld()
 	{
 		if (GEngine)
 		{
@@ -238,6 +262,14 @@ namespace BCFrameKeeper
 		const double Now = FPlatformTime::Seconds();
 		const double Ms = (Now - State.LastFrame) * 1000.0;
 		State.LastFrame = Now;
+		UWorld* World = FindWorld();
+		static TWeakObjectPtr<UWorld> Cleared;
+		static bool bLogged = false;
+		if (World && Cleared.Get() != World)
+		{
+			Cleared = World;
+			ClearScreen(World);
+		}
 		if (CVarOn.GetValueOnGameThread() == 0)
 		{
 			if (State.PictureStep + State.ProcessorStep > 0)
@@ -249,10 +281,10 @@ namespace BCFrameKeeper
 			Forget(Now);
 			return true;
 		}
-		const UWorld* World = FindWorld();
 		if (World != State.World.Get())
 		{
 			State.World = World;
+			bLogged = false;
 			State.QuietUntil = Now + QuietSeconds;
 		}
 		// In the background the system slows a game down on purpose.
@@ -266,6 +298,12 @@ namespace BCFrameKeeper
 			State.RoomSince = 0.0;
 			Forget(Now);
 			return true;
+		}
+		if (!bLogged)
+		{
+			// The first quiet moment: by now everything near is loaded.
+			bLogged = true;
+			LogWarnings();
 		}
 		State.Frames.Add(static_cast<float>(Ms));
 		State.Gpu.Add(static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())));

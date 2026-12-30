@@ -209,5 +209,7 @@ void UBCGameUserSettings::ApplyMacPools() const
 	SetConsoleVariable(TEXT("r.Streaming.PoolSize"), Pools.Textures);
 	SetConsoleVariable(TEXT("r.Nanite.Streaming.StreamingPoolSize"), Pools.Nanite);
 	SetConsoleVariable(TEXT("r.Shadow.Virtual.MaxPhysicalPages"), Pools.ShadowPages);
+	// The shapes that rays meet. The engine's 400 MB are for consoles: West Dallas asks for 490, and 228 are never let go. This is a limit and not a reservation.
+	SetConsoleVariable(TEXT("r.RayTracing.ResidentGeometryMemoryPoolSizeInMB"), Memory <= 18 ? 600.f : Memory <= 36 ? 1200.f : 2048.f);
 #endif
 }

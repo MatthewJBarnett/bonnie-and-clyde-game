@@ -7,6 +7,7 @@
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedSkinnedMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -287,8 +288,14 @@ void UBCCrowdSubsystem::Populate()
 		Total += Counts.Last();
 	}
 	const float Scale = Total > Settings.MaxPeople ? static_cast<float>(Settings.MaxPeople) / Total : 1.f;
+	// The small game has one town. Nobody can go to the others, and their four thousand people would still be worked out.
+	const FString OnlyTown = BCTestMap::IsTownGame(GetWorld()) ? GetWorld()->GetMapName() : FString();
 	for (int32 Town = 0; Town < Towns.Num(); ++Town)
 	{
+		if (!OnlyTown.IsEmpty() && Town != Towns.Num() - 1 && !OnlyTown.Contains(Towns[Town].Id.ToString()))
+		{
+			continue;
+		}
 		AddResidents(Town, FMath::FloorToInt32(Counts[Town] * Scale));
 	}
 

@@ -71,6 +71,8 @@ public:
 	/** Server. Null once dead. */
 	UBCBrainComponent* GetBrain() const;
 	IBCCombatantInterface* GetCombatant() const;
+	/** Server, twice a second: cm to the nearest player. Whoever is far away or stands still is worked out less often. */
+	void SetPlayerDistance(double Distance);
 	EBCCondition GetCondition() const;
 	bool IsGang() const { return Identity.Faction == EBCAIFaction::Gang; }
 	APawn* GetRide() const { return Ride.Vehicle; }
@@ -159,6 +161,7 @@ private:
 	void OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant);
 	void ShowSpeech();
 	void UpdateAnimation(float DeltaSeconds);
+	void UpdateMoveRate();
 	UAnimSequence* FindClip(FName Clip) const;
 	void StartRagdoll();
 	void MarkTaken(uint8 Bits);
@@ -181,4 +184,9 @@ private:
 	double BehaviorSince = 0.0;
 	uint8 ShownSpeech = 0;
 	TWeakObjectPtr<APawn> AttachedTo;
+	/** Asked for dozens of times a frame, by everybody who looks at this person. */
+	mutable TWeakObjectPtr<UActorComponent> CombatantObject;
+	mutable IBCCombatantInterface* CombatantFound = nullptr;
+	/** Movement of somebody on the move: 0 near a player. */
+	float MoveInterval = 0.f;
 };

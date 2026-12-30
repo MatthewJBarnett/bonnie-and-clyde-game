@@ -515,3 +515,38 @@ Read, not run. Modules: BCMissions, BCEconomy, BCInteraction, BCUI, BCOnline, BC
 
 **Left open**: with six in one town and three robberies at once the view array is compared five times a second on the host, unmeasured. A cell's camera shows what is loaded around the prisoner, which is the same station.
 
+# Fourth round, 30 December 2026, 12:20 UTC: information, legend, ripples, minds, film, hearing, booking, signs
+Read, not run. Sizes: minds measured with the real C++ (`tools/minds-check`), the others built with the formats of the code and the ids of the content, for a late game of six (813 days).
+
+**World copy, bytes, plain / packed.** Minds 17,700 / 8,900. Life 75,000 / 16,300. Film, 24 full rolls 53,700 / 6,800. Record 15,200 / 3,600. Legend and word 17,400 / 3,600. Ripples 9,800 / 3,600. Law 5,100 / 1,500. Buildings 12,600 / 2,400. Vehicles 6,800 / 1,800. Six players 7,300 / 2,500. Missions, economy, signs 20,300 / 3,300.
+
+| | Before | Now |
+|---|---|---|
+| Whole copy, packed | 60 KB, 7.5 s for a newcomer | 54 KB, 6.8 s |
+| Average for one guest | 2.9 KB/s, budget 2.0 | first two heirs 1.4, the others 0.65 |
+| Average for the host, five guests | 15 KB/s | 5 KB/s |
+| Reading the world, every 10 s | all modules in one frame | about 1 ms at a time, a second or two in all; players and things in one go |
+| Autosave, once a minute | packed and written in the frame | on another thread |
+
+**Fixed**
+| # | Found | Now |
+|---|---|---|
+| 1 | `ripples` had the seconds played in its text: the whole section went to every guest every 10 s | steps of five minutes |
+| 2 | `life` changes with every bit of gossip, every 10 s, 16 KB each time | every third copy |
+| 3 | Everything the law forgets was saved with 17 digits: new text each time | three digits in the courts and in Hamer's files; `federal` and `memory` in `UBCLawSubsystem::ExportSave` are a request, the file was being edited |
+| 4 | Film: places of pictures with 17 digits, and sent as three doubles | whole centimetres |
+| 5 | A stranger's photographs, developed at the newspaper, went to every guest with the faces on them at the next change of the list | they stay on the server |
+| 6 | The page of a police file kept, beside what is written on it, who it really was and what is false | emptied before it leaves `FBCWord` |
+
+**Secrets, checked.** Clients never get the notes of offices, the record of deeds, minds, sums of the ripples, what a clerk made of the pictures, or Hamer's files. `HunterExpects` is sent only for three days after somebody has read his notebook. Papers, letters, conversations and "How they knew" go to their owner only. **The world copy still holds all of it**, readable for a guest who takes the trouble: whoever must be able to take over must have it.
+
+**The hour and six in the morning.** Six systems have a step at the hour, on timers of their own, so rarely in one frame. Largest: the text of the minds, once an hour, now alone in its frame; the ripples, 69 places. Papers: 114 people times 24 stories, about 2,700 small tests, and 2 KB of new stories to each guest. No spike to expect above 2 to 3 ms (estimate). Catching up after sleep: minds 0.15 ms a frame.
+
+**Joining.** Replicated state on the game state, on top of the world copy: stories 10 KB, film up to 6 (was 9), file last read 2, legend 2, ripples 2, signs 1: about 23 KB, once.
+
+**Hearing.** One number per player and bang. A shot looks at people within 13 to 32 m, one trace each: with six machine guns in a full street about 1,400 traces a second, 0.1 to 0.2 ms a frame. **Camera.** 192 by 128 points, once per picture; it waits for the graphics card with the finder black. **Signs.** Each machine works for itself; 12 looks in a tenth of a second.
+
+**To check when it runs**
+- `UPROPERTY(NotReplicated)` inside structs in arrays with Iris: only `FBCFilmOrder` and `FBCFilmSnapper` still depend on it. On a guest, `Clerk` must be `NotSeen` for every order.
+- The host leaves while a copy without the talk is on its way: the last copy must have all sections.
+- `LogBC` on the host when a guest joins late: the state of the game state is one large object, sent in parts.

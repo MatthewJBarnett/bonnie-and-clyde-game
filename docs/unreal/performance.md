@@ -142,6 +142,7 @@ About 40 KB/s for each guest in a chase, 200 KB/s for five. The processor is the
 | Law, life, robberies | loops over pawns at 1 to 5 times a second, so with the people, not the players |
 | Plants to bump into | **grows, without a budget**: open for the terrain author |
 | Loaded world, memory | **grows**: six surroundings on the host. The reason for 24 GB or more |
+| Copy of the world for guests | read 1 ms at a time, written to disk on another thread, 5 KB/s for five guests: `network-review.md`, fourth round |
 | Cars with players | sent to all guests at any distance: at most six, about 30 updates a second each |
 
 ## 7. Measuring, ten minutes

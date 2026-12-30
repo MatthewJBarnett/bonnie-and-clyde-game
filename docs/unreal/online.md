@@ -7,10 +7,10 @@ Hosting, joining, reconnecting, changing hosts, saving. **Written, not compiled.
 - **Who may come in:** `EBCJoinAccess`: Solo, Invited (code), Friends (EOS presence, or code), Local (anyone on the network). Checked by the host in `PreLogin`, with version, bans and wrong guesses.
 - **Identity.** Each player has a secret key per game, kept in `Saved/Online/profile.json`. The host stores only its hash. A key opens the place, the character and the record; a name does not.
 - **The line drops.** 2.5 s of silence: "bad connection". 8 s: the place is marked away and kept for 60 s; character and cast id stay reserved. The guest tries the old host for 5 s, then looks for a new one. BCCharacter keeps the body (`IBCPartyInterface::Reclaim`); after that body is gone the player is rebuilt from the record: place, clothes, weapons, ammunition, money, seat. Sacks stay where they were dropped, so money never doubles.
-- **The host goes.** Every guest holds a copy of the world: compressed sections of text, checked each 10 s, only changed ones sent. The guest who joined first takes over; the next one waits 8 s per rank for a sign of life. The heir adds what it saw until the end (positions, money, clock, cars), opens the world with the same code and a higher *generation* number, and says "I am loading, wait" from the beacon thread meanwhile. The others find that number and follow, each into their own place. A host who leaves by the menu sends a last full copy first.
+- **The host goes.** Every guest holds a copy of the world: compressed sections of text, checked each 10 s, only changed ones sent. What people know, plan and tell each other (`life legend minds ripples`) goes with every third copy, and guests behind the first two heirs get a copy once a minute. The guest who joined first takes over; the next one waits 8 s per rank for a sign of life. The heir adds what it saw until the end (positions, money, clock, cars), opens the world with the same code and a higher *generation* number, and says "I am loading, wait" from the beacon thread meanwhile. The others find that number and follow, each into their own place. A host who leaves by the menu sends a last full copy first.
 - **Time a change of host takes:** detection (0 s after a goodbye, about 15 s after a crash) plus one loading of the map. The map is loaded again because the engine cannot turn a client's world into a server's. "Within seconds" therefore depends on the loading time of `BC_World`; measure it with `net_soak.py`.
 - **Joining late:** all state is replicated properties, no multicasts here. The newcomer appears beside the calmest friend, on dry ground in the same room; if everybody is being shot at, 22 to 40 m away and out of sight.
-- **Saves** belong to the host: `Saved/Online/Games/<id>.bcsave`, every minute, when leaving, and the previous one as `.old`. Written beside the old file first. Players' records are inside, by hashed key. A guest who took over, or gave up waiting, has the game too.
+- **Saves** belong to the host: `Saved/Online/Games/<id>.bcsave`, every minute, when leaving, and the previous one as `.old`. The minute's file is packed and written on another thread, and the modules are read about 1 ms at a time; clock, players, cars, sacks, `economy film missions minigames` are always read in the same moment. Written beside the old file first. Players' records are inside, by hashed key. A guest who took over, or gave up waiting, has the game too.
 
 ## Files
 | File | Contents |
@@ -46,7 +46,7 @@ The world behind the title screen has no plan and is never saved.
 | Up to 25 people within 160 m | 11,000 |
 | 6 moving cars | 7,000 |
 | Law, combat, doors, props | 4,000 |
-| World copy | under 2,000 on average, 8,000 peak |
+| World copy | the first two heirs 1,400, the others 650 on average, 8,000 peak (estimate, late game). The first whole copy: 54 KB packed, 7 s |
 | **Total** | **33,000; alarm at 40,000** |
 
 Host upload: about 165 KB/s (1.3 Mbit/s) for five guests. `ConfiguredInternetSpeed` (200,000) leaves room for joining. These are estimates from field sizes; `BC.Online.Crew` on the host and `net_soak.py` show the truth.

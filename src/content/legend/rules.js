@@ -12,7 +12,7 @@ export default {id:'legend_rules',kind:'rules',
   // Chance that a detail comes out wrong, for each step. overhear: that a party line has another ear on it
   error:{call:.05,phone:.08,telegram:.03,teletype:.02,car:.02,mail:.02,paper:.1,radio:.1,talk:.3},overhear:.3,
   // Stars from which an office wires all the others, and below which it keeps things to itself. stale: stars a file loses in a day. gone: days after which a paper is thrown out
-  serious:2.5,small:1.5,stale:.1,gone:40,notes:110,
+  serious:2.5,small:1.5,stale:.1,gone:30,notes:40,
   // An unnamed report: chance that the office settles on a man who had nothing to do with it. link: a car or plate they have on file gives the right name
   wrongMan:.15,link:.8,
   // False calls and false papers: how much an office believes the first, and what each one found out costs
@@ -24,7 +24,7 @@ export default {id:'legend_rules',kind:'rules',
  hows:{door:-.05,con:.15,dark:.1,wages:.5,notes:.6},
  // A story: hours after the deed at which it is seen, printed, retold at the barber's, told a county further on, and sung. Only big ones are sung.
  stages:[1.5,18,72,192,480],talk:[.15,.35,.2,.15,.2],feel:[.2,.3,.25,.2,.15],amount:[1,1,1.5,2.5,4],more:[0,0,1,2,4],
- songSize:8,tales:24,
+ songSize:8,tales:18,
  // Stories bend towards what people believe already: chance of a kind or a cruel turn = bend + heart / lean. wrong: chance at stages 2 and 3 that away from home they have the how wrong
  bend:.2,lean:160,most:.7,turn:.35,wrong:.3,
  // The gang's part of a deed done by one member alone, while others were in the game: talk whole, feelings only this much

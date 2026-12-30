@@ -1044,6 +1044,357 @@
   "later": []
  },
  {
+  "id": "names:all_feed",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "feed"
+  ],
+  "names": [
+   {
+    "text": "HAYES' HAY",
+    "sub": "HORSES LOVE IT"
+   },
+   {
+    "text": "FAT HEN FEED STORE"
+   },
+   {
+    "text": "SEEDY BUSINESS",
+    "sub": "SEEDS FOR SALE"
+   },
+   {
+    "text": "HORSE LUNCH",
+    "sub": "OATS & HAY"
+   },
+   {
+    "text": "THE HUNGRY MULE FEED CO."
+   },
+   {
+    "text": "BRAN NEW FEED",
+    "sub": "OLD PRICES"
+   },
+   {
+    "text": "CHAFF & SON",
+    "sub": "GRAIN"
+   },
+   {
+    "text": "LAST STRAW FEED STORE"
+   },
+   {
+    "text": "CLUCK & GRUNT",
+    "sub": "CHICKEN & PIG FEED"
+   },
+   {
+    "text": "PECK ORDER FEED CO."
+   }
+  ]
+ },
+ {
+  "id": "names:all_parts",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "parts"
+  ],
+  "names": [
+   {
+    "text": "IT RAN YESTERDAY",
+    "sub": "GARAGE"
+   },
+   {
+    "text": "NUTS & BOLTS",
+    "sub": "MOSTLY NUTS"
+   },
+   {
+    "text": "SECOND WIND TIRES",
+    "sub": "PUMPED BY HAND"
+   },
+   {
+    "text": "THE LOOSE SCREW",
+    "sub": "AUTO PARTS"
+   },
+   {
+    "text": "HUB'S HUBCAPS",
+    "sub": "ROUND AND SHINY"
+   },
+   {
+    "text": "FLAT TIRES FIXED",
+    "sub": "STOP DRIVING ON IT"
+   },
+   {
+    "text": "CRANKY'S GARAGE",
+    "sub": "HE IS"
+   },
+   {
+    "text": "BRAKES, EVENTUALLY",
+    "sub": "GARAGE"
+   },
+   {
+    "text": "PUSHED IN, DRIVEN OUT",
+    "sub": "GARAGE"
+   },
+   {
+    "text": "NEARLY NEW TIRES"
+   }
+  ]
+ },
+ {
+  "id": "names:all_drugs",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "drugs"
+  ],
+  "names": [
+   {
+    "text": "FEEL BETTER DRUG STORE",
+    "sub": "OR ELSE"
+   },
+   {
+    "text": "OPEN WIDE",
+    "sub": "DRUG STORE"
+   },
+   {
+    "text": "COLD SODA, HOT FEVERS",
+    "sub": "DRUG STORE"
+   },
+   {
+    "text": "PILLS & PIE",
+    "sub": "DRUG STORE"
+   },
+   {
+    "text": "TAKE TWO DRUG STORE",
+    "sub": "COME BACK TOMORROW"
+   },
+   {
+    "text": "PILLS, THEN ICE CREAM",
+    "sub": "DRUG STORE"
+   },
+   {
+    "text": "ASK THE DOCTOR'S WIFE",
+    "sub": "DRUG STORE"
+   },
+   {
+    "text": "SNEED'S DRUG STORE",
+    "sub": "BLESS YOU"
+   }
+  ]
+ },
+ {
+  "id": "names:all_office",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "office"
+  ],
+  "names": [
+   {
+    "text": "WILLS, DEEDS & REGRETS",
+    "sub": "LAWYER"
+   },
+   {
+    "text": "HERE UNTIL NOON",
+    "sub": "INSURANCE"
+   },
+   {
+    "text": "LAND SOLD",
+    "sub": "BOUGHT BACK CHEAPER"
+   },
+   {
+    "text": "DEWEY PAYNE, INSURANCE",
+    "sub": "NO, WE DON'T"
+   },
+   {
+    "text": "COUNTY PAPERS",
+    "sub": "SIGN ANYWHERE"
+   },
+   {
+    "text": "FORMS FILLED IN",
+    "sub": "BADLY"
+   },
+   {
+    "text": "QUICK LOANS",
+    "sub": "SLOW REGRETS"
+   }
+  ]
+ },
+ {
+  "id": "names:all_barber",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "barber"
+  ],
+  "names": [
+   {
+    "text": "SHORT BACK & SORRY",
+    "sub": "BARBER"
+   },
+   {
+    "text": "ONE CHAIR, LONG WAIT",
+    "sub": "BARBER"
+   },
+   {
+    "text": "CLOSE ENOUGH SHAVES",
+    "sub": "BARBER"
+   },
+   {
+    "text": "HATS OFF",
+    "sub": "BARBER"
+   },
+   {
+    "text": "EARS LEFT ON",
+    "sub": "BARBER"
+   }
+  ]
+ },
+ {
+  "id": "names:all_cafe",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "cafe"
+  ],
+  "names": [
+   {
+    "text": "TODAY'S SOUP",
+    "sub": "ALSO YESTERDAY'S"
+   },
+   {
+    "text": "EAT",
+    "sub": "THEN PAY"
+   },
+   {
+    "text": "THE CLEAN FORK CAFE",
+    "sub": "WE HAVE ONE"
+   },
+   {
+    "text": "MA'S CAFE",
+    "sub": "NOT YOUR MA"
+   },
+   {
+    "text": "PIE UNTIL IT'S GONE"
+   }
+  ]
+ },
+ {
+  "id": "names:all_laundry",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "laundry"
+  ],
+  "names": [
+   {
+    "text": "IT WAS WHITE BEFORE",
+    "sub": "LAUNDRY"
+   },
+   {
+    "text": "THE LONELY SOCK LAUNDRY"
+   },
+   {
+    "text": "WRINKLES REMOVED",
+    "sub": "FROM CLOTHES ONLY"
+   },
+   {
+    "text": "HUNG OUT TO DRY LAUNDRY"
+   }
+  ]
+ },
+ {
+  "id": "names:all_hardware",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "hardware"
+  ],
+  "names": [
+   {
+    "text": "A NAIL FOR EVERYTHING",
+    "sub": "HARDWARE"
+   },
+   {
+    "text": "BIGGER HAMMERS",
+    "sub": "HARDWARE"
+   },
+   {
+    "text": "THE RIGHT TOOL HARDWARE",
+    "sub": "PROBABLY"
+   }
+  ]
+ },
+ {
+  "id": "names:all_butcher",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "butcher"
+  ],
+  "names": [
+   {
+    "text": "CHOP CHOP BUTCHER",
+    "sub": "FAST MEAT"
+   },
+   {
+    "text": "NO BALONEY BUTCHER",
+    "sub": "EXCEPT THURSDAYS"
+   },
+   {
+    "text": "THE MISSING LINK",
+    "sub": "SAUSAGES"
+   },
+   {
+    "text": "CLEAVER'S MEATS",
+    "sub": "STAND BACK"
+   }
+  ]
+ },
+ {
+  "id": "names:all_bakery",
+  "record": "building_names",
+  "towns": [
+   "all"
+  ],
+  "uses": [
+   "bakery"
+  ],
+  "names": [
+   {
+    "text": "UPPER CRUST, LOWER PRICES",
+    "sub": "BAKERY"
+   },
+   {
+    "text": "LOAF ALL DAY BAKERY"
+   },
+   {
+    "text": "WE KNEAD YOU",
+    "sub": "BAKERY"
+   },
+   {
+    "text": "HALF A LOAF BAKERY",
+    "sub": "BETTER THAN NONE"
+   }
+  ]
+ },
+ {
   "id": "names:dallas_cafe",
   "record": "building_names",
   "towns": [
@@ -5658,6 +6009,10 @@
     "text": "SHOAL CREEK BAPTISMS",
     "sub": "BRING A TOWEL",
     "brand": "river_baptizers"
+   },
+   {
+    "text": "SUNDAY CHAPEL",
+    "sub": "SHORT SERMONS, WE PROMISE"
    }
   ]
  },

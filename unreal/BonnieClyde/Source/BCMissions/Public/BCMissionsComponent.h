@@ -223,6 +223,10 @@ private:
 	FName Postponed;
 	double PostponedUntil = 0.0;
 	bool bPostponedForHour = false;
+	/** No chapter begins by itself before this. */
+	double QuietUntil = 0.0;
+	/** They have been told when it goes on. */
+	FName ToldHourOf;
 	void CallWait(FName Mission, APlayerState* By);
 	void UpdateWait();
 	/** Missions and flags it needs are there; only the day may be missing. */

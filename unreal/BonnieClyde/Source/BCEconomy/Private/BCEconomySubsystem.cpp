@@ -965,7 +965,8 @@ void UBCEconomySubsystem::PlanRaid()
 			continue;
 		}
 		RaidPlace = House.Place;
-		RaidAt = GetWorld()->GetTimeSeconds();
+		// Never in the second in which somebody wakes up.
+		RaidAt = GetWorld()->GetTimeSeconds() + Random.FRandRange(30.f, 70.f);
 		if (House.Upgrades & BCHideoutBits::Lookout)
 		{
 			RaidAt += 45.0;
@@ -999,6 +1000,19 @@ void UBCEconomySubsystem::TickRaid()
 	if (RaidPlace.IsNone() || GetWorld()->GetTimeSeconds() < RaidAt)
 	{
 		return;
+	}
+	// A chapter has begun since. They come when it is over.
+	if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this))
+	{
+		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+		{
+			FBCMissionView View;
+			if (Missions->GetMissionView(Player, View) && !View.bEncounter)
+			{
+				RaidAt = GetWorld()->GetTimeSeconds() + 60.0;
+				return;
+			}
+		}
 	}
 	const FName Name = RaidPlace;
 	RaidPlace = NAME_None;

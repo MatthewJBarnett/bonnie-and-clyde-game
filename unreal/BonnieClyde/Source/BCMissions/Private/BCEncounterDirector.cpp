@@ -118,13 +118,20 @@ void FBCEncounterDirector::FindGroups(TArray<FGroup>& Out) const
 	}
 }
 
+void FBCEncounterDirector::Rest(APlayerState* Player, double Seconds)
+{
+	const double Now = Owner.GetWorld()->GetTimeSeconds();
+	double& Due = NextFor.FindOrAdd(TWeakObjectPtr<APlayerState>(Player), Now + RandomWait() * 0.6);
+	Due = FMath::Max(Due, Now + Seconds);
+}
+
 bool FBCEncounterDirector::IsCalm(const FGroup& Group) const
 {
 	const IBCMinigameService* Games = IBCMinigameService::Get(Owner.GetWorld());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(Owner.GetWorld());
 	for (const APlayerState* Player : Group.Players)
 	{
-		if (Owner.FindRunOf(Player) || BCMissionWorld::HeatOf(Player) >= 1.f || !BCMissionWorld::IsAble(BCMissionWorld::PersonOf(Player)) || (Games && Games->FindSessionOf(Player)))
+		if (Owner.FindRunOf(Player) || BCMissionWorld::HeatOf(Player) >= 1.f || !BCMissionWorld::IsAtLarge(Player) || !BCMissionWorld::IsAble(BCMissionWorld::PersonOf(Player)) || (Games && Games->FindSessionOf(Player)))
 		{
 			return false;
 		}

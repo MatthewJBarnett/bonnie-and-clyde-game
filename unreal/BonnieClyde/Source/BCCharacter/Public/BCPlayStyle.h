@@ -113,6 +113,9 @@ public:
 	/** Hair as cards or a sculpted mesh, for machines and distances without strands. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hair") TSoftObjectPtr<USkeletalMesh> HairMesh;
 
+	/** The same hair with fewer and wider strands, for level of detail 1, 2 and beyond of the body. The engine's own reduction would make people bald. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hair") TArray<TSoftObjectPtr<USkeletalMesh>> HairLevels;
+
 	/** The first one is worn when none is named. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clothes") TMap<FName, FBCOutfit> Outfits;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clothes") FName DefaultOutfit;

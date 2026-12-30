@@ -599,8 +599,10 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 	const float Width = 330.f;
 	const FSlateFontInfo Letters = Font(EFace::Bold, 13.f);
 	const float LineHeight = Measure(TEXT("Ag"), Letters).Y;
-	for (const FBCToast& Toast : Owner->GetToasts())
+	const TArray<FBCToast>& Toasts = Owner->GetToasts();
+	for (int32 Index = 0; Index < FMath::Min(Toasts.Num(), UBCUISubsystem::MostToasts); ++Index)
 	{
+		const FBCToast& Toast = Toasts[Index];
 		const float In = Show(Toast.Age, Toast.Life);
 		const bool bIcon = !Toast.Icon.IsNone();
 		const float Room = Width - 34.f - (bIcon ? 34.f : 0.f);
@@ -615,9 +617,9 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 			const FName Icon(*(TEXT("i_") + Toast.Icon.ToString()));
 			P.Image(Brush(HasPicture(Icon) ? Icon : FName(TEXT("i_star"))), FVector2f(X + 16.f, Y + Height * 0.5f - 12.f), FVector2f(24.f, 24.f), ToneColour(Toast.Tone));
 		}
-		for (int32 Index = 0; Index < Lines.Num(); ++Index)
+		for (int32 Row = 0; Row < Lines.Num(); ++Row)
 		{
-			P.Text(Lines[Index], FVector2f(X + (bIcon ? 52.f : 20.f), Y + 12.f + Index * LineHeight), Letters, Ink);
+			P.Text(Lines[Row], FVector2f(X + (bIcon ? 52.f : 20.f), Y + 12.f + Row * LineHeight), Letters, Ink);
 		}
 		Y += (Height + 9.f) * In;
 	}

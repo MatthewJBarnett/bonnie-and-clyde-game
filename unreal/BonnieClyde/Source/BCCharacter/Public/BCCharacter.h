@@ -380,6 +380,11 @@ private:
 	double SpecialEnds = 0.0;
 	void StartRagdoll(const FVector& Impulse);
 	void StopRagdoll();
+	/** Ends all simulation and hangs the mesh where it belongs. */
+	void PutBodyBack();
+	/** A few times a second: a body that has left its capsule, or a person under the ground, is put back. */
+	void WatchFooting(float DeltaSeconds);
+	bool IsUnderGround(const FVector& Point) const;
 	void TickRagdoll(float DeltaSeconds);
 	void TickHitPhysics(float DeltaSeconds);
 	void ReactToHit(const FVector& From, float Amount);
@@ -408,6 +413,12 @@ private:
 	double LastShotDown = -100.0;
 
 	FBCBoard Board;
+	float FootingTime = 0.f;
+	float LostTime = 0.f;
+	/** Server: where this person last stood on something. */
+	FVector SafePlace = FVector::ZeroVector;
+	bool bSafeKnown = false;
+
 	/** The seat that was left last. */
 	TWeakObjectPtr<AActor> LeftVehicle;
 	int32 LeftSeat = 0;

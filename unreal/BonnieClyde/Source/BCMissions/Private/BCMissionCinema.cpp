@@ -166,7 +166,8 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 	{
 		UI->SetHudHidden(Source, true, true);
 		const bool bJustBegun = Run.GetServerTime() - Run.Scene.Start < 3.f;
-		if (bJustBegun && !Run.Scene.Title.IsEmpty())
+		// The first scene opens under the name of the chapter, which has the date with it: one card, not two.
+		if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty())
 		{
 			UI->ShowTitleCard(Run.Scene.Title, FString(), 3.5f);
 		}

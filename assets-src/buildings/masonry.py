@@ -85,7 +85,9 @@ def course_rects(x0, x1, z0, z1, bond='common', pockets=(True, True), seed=0):
             if not pockets[0]: r.append((x0, x0 + U_ / 2, *z))
             if not pockets[1]: r.append((x1 - U_ / 2, x1, *z))
     return r
+BASE = [True]                                                 # False while an upper storey is built: no splash dirt at its foot
 def grime_fn(holes=(), base=True, top=None, k=1.):
+    base = base and BASE[0]
     def f(x, z):
         g = np.zeros(np.shape(x))
         if base: g = g + .75 * np.exp(-np.maximum(z, 0) / .35)
@@ -160,7 +162,7 @@ def _reveal_plain(p, h, out, reveal, wall, slot, inner):
     _soffit(p, h, out, wall, slot)
 def filler(p, kind, z0, z1, bond='common', slot='brick_red', out=0., top=None):
     """Seam, end or corner column of brick for the pockets left by brick_field."""
-    j = JT / 2; g = grime_fn((), z0 == 0, top); F = []; S = []
+    j = JT / 2; g = grime_fn((), z0 == 0 and z1 > 2 and abs(z1 - 3.6) > .01, top); F = []; S = []
     for c in range(round(z0 / C_), round(z1 / C_)):
         hd = bond == 'common' and c % 6 == 5
         if not (hd or c % 2): continue

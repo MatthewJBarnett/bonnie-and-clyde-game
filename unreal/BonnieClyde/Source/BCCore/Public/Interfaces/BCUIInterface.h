@@ -401,6 +401,8 @@ public:
 	virtual void OpenPage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::OpenPage, );
 	/** Closes this page and those above it; None closes everything. */
 	virtual void ClosePage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::ClosePage, );
+	/** The title page is up, or the world behind it is about to be left for another: nothing of the game begins yet. */
+	virtual bool IsInTitle() const { return false; }
 	/** The page on top, or None. */
 	virtual EBCUIPage GetPage() const PURE_VIRTUAL(UBCUIServiceBase::GetPage, return EBCUIPage::None;);
 

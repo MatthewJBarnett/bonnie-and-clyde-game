@@ -76,6 +76,7 @@ def loft(secs, mat, n=40, sq=2.4, cap=True, fine=0, **k):
 def sweep(path, r, mat, n=14, flat=None, closed=False, taper=None, cap=True, **k):
     """Tube along 3D points (x,f,z). flat=(half width, half thickness) gives a strap whose width lies along x."""
     p = [Vector(q) for q in path]; m = len(p); v = []; prev = None
+    if taper is not None and len(taper) != m: taper = [float(np.interp(j / (m - 1), np.linspace(0, 1, len(taper)), taper)) for j in range(m)]
     for j in range(m):
         t = ((p[(j + 1) % m] - p[j - 1]) if closed else (p[min(j + 1, m - 1)] - p[max(j - 1, 0)])).normalized()
         if flat: s = Vector((1, 0, 0)); s = (s - t * s.dot(t)).normalized()
@@ -293,6 +294,7 @@ def mat(name, c1, c2=None, rough=.5, metal=0., rvar=.12, var=30, stretch=(1, 1, 
     SOCK[name] = (g, col, R, M); return g.m
 def clear(name, color, alpha=.3, rough=.06, metal=0.):
     """Constant see-through material (glass, liquid); it is not baked."""
+    if name in ('glass_clear', 'crystal'): color = tuple(c * .1 for c in color)            # clear glass has reflections, not a milky body colour
     m = kit.material(name, color, rough, metal); b = kit.principled(m); b.inputs['Alpha'].default_value = alpha; b.inputs['IOR'].default_value = 1.5
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; return m
 
@@ -315,7 +317,7 @@ def kitstamp(): return mat('stamp', (.15, .145, .13), (.07, .068, .062), rough=.
 def cook():
     objs = []
     for nme in PARTS:
-        o = ob(nme)
+        o = ob(nme); o['nf'] = len(o.data.polygons)
         if o['thick']: m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = o['thick'] / 1000; m.offset = 0
         if o['bevel']: m = o.modifiers.new('v', 'BEVEL'); m.width = o['bevel'] / 1000; m.segments = o['seg']; m.limit_method = 'ANGLE'; m.angle_limit = math.radians(33); m.use_clamp_overlap = True
         kit.apply_modifiers(o); me = o.data
@@ -345,6 +347,10 @@ def unwrap(objs, margin):
             A += p.area; q = a[p.loop_start:p.loop_start + p.loop_total]; U += abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1))) / 2
         if U > 0: a *= math.sqrt(A / U) * o['uvw']; uv.foreach_set('vector', a.ravel())
     for o in objs:
+        if PROJ.get(o.name) == 'flat' and 'uvp' not in o:      # printed sheets keep their picture in one piece; the hidden side is a small second piece
+            me = o.data; L = len(me.loops); a = np.empty(L * 2, 'f'); me.uv_layers['src'].uv.foreach_get('vector', a); a = a.reshape(-1, 2).copy(); sz = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', sz); sz = np.ptp(sz.reshape(-1, 3), 0); a[:, 0] *= max(1e-3, sz[0]) * o['uvw']; a[:, 1] *= max(1e-3, sz[1]) * o['uvw'] * o.get('vs', 1)
+            for q in me.polygons[o['nf']:2 * o['nf']] if o['thick'] else (): a[q.loop_start:q.loop_start + q.loop_total] *= o.get('back', 1); a[q.loop_start:q.loop_start + q.loop_total, 0] += 10
+            me.uv_layers['atlas'].uv.foreach_set('vector', a.ravel()); continue
         if 'uvp' not in o: continue
         me = o.data; n = len(me.vertices); c = np.empty(n * 3, 'f'); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); li = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', li); ix = {'x': (1, 2), 'f': (0, 2), 'z': (0, 1)}[o['uvp']]
         me.uv_layers['atlas'].uv.foreach_set('vector', (c[:, ix][li] * o['uvw']).astype('f').ravel())
@@ -417,7 +423,7 @@ def finish(name, size=4096, pivots=None, empties=None, views=((-1.5, -.45, .5), 
         o = join(os_, nd); pv = Vector(P(*pivots.get(nd, OFF))); o.data.transform(Matrix.Translation(-pv)); o.location = pv; o.parent = root; nodes.append(o)
     for nd, p in (empties or {}).items(): e = bpy.data.objects.new(nd, None); e.empty_display_size = .01; e.location = P(*p); e.parent = root; bpy.context.collection.objects.link(e); nodes.append(e)
     for o in nodes + L:
-        for k in ('node', 'bevel', 'seg', 'sharp', 'small', 'uvw', 'thick', 'uvp'):
+        for k in ('node', 'bevel', 'seg', 'sharp', 'small', 'uvw', 'thick', 'uvp', 'nf', 'vs', 'back'):
             if k in o: del o[k]
     bpy.context.view_layer.update(); ms = [o for o in nodes if o.type == 'MESH']; n = kit.tris(ms); ux = []
     if COL: hs = [[(c[0] + a * z[0] / 2, c[1] + b * z[1] / 2, c[2] + d * z[2] / 2) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)] for c, z in COL]

@@ -198,6 +198,7 @@ void UBCAppearanceComponent::LoadParts()
 		for (const TSoftObjectPtr<UGroomAsset>& Groom : Body->Grooms) { Want(Paths, Groom); }
 		for (const TSoftObjectPtr<UGroomBindingAsset>& Binding : Body->GroomBindings) { Want(Paths, Binding); }
 		Want(Paths, Body->HairMesh);
+		for (const TSoftObjectPtr<USkeletalMesh>& Thin : Body->HairLevels) { Want(Paths, Thin); }
 		if (const FBCOutfit* Clothes = Body->Outfits.Find(Outfit.IsNone() ? Body->DefaultOutfit : Outfit))
 		{
 			for (const TSoftObjectPtr<USkeletalMesh>& Piece : Clothes->Pieces) { Want(Paths, Piece); }
@@ -238,6 +239,7 @@ void UBCAppearanceComponent::Clear()
 	}
 	Parts.Reset();
 	HeadParts.Reset();
+	HairParts.Reset();
 	HeadMesh = nullptr;
 	FaceParts.Reset();
 	for (float& Value : LastData)
@@ -295,7 +297,8 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 		{
 			for (const TSoftObjectPtr<USkeletalMesh>& Piece : Clothes->Pieces)
 			{
-				AddFollower(Piece.Get(), false);
+				// Brows and lashes come with the clothes, so that everybody who dresses a body has them; for the owner they belong to the head.
+				AddFollower(Piece.Get(), Piece.Get() && Piece.Get()->GetName().Contains(TEXT("facehair")));
 			}
 			for (const FName& SlotName : Clothes->HiddenBodySlots)
 			{
@@ -388,7 +391,35 @@ void UBCAppearanceComponent::AddHair()
 	}
 	if (!bAny)
 	{
-		AddFollower(Body->HairMesh.Get(), true);
+		if (USkeletalMeshComponent* Full = AddFollower(Body->HairMesh.Get(), true))
+		{
+			HairParts.Add(Full);
+			for (const TSoftObjectPtr<USkeletalMesh>& Thin : Body->HairLevels)
+			{
+				if (USkeletalMeshComponent* Part = AddFollower(Thin.Get(), true))
+				{
+					HairParts.Add(Part);
+				}
+			}
+			PickHair();
+		}
+	}
+}
+
+void UBCAppearanceComponent::PickHair()
+{
+	const ABCCharacter* Person = GetPerson();
+	if (!Person || HairParts.Num() < 2)
+	{
+		return;
+	}
+	const int32 Shown = FMath::Clamp(Person->GetMesh()->GetPredictedLODLevel(), 0, HairParts.Num() - 1);
+	for (int32 Index = 0; Index < HairParts.Num(); ++Index)
+	{
+		if (HairParts[Index] && HairParts[Index]->GetVisibleFlag() != (Index == Shown))
+		{
+			HairParts[Index]->SetVisibility(Index == Shown);
+		}
 	}
 }
 
@@ -509,5 +540,6 @@ void UBCAppearanceComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		UpdateSurface(DeltaTime);
+		PickHair();
 	}
 }

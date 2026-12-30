@@ -45,6 +45,10 @@ In `SourceArt/characters/anim/*.glb`, made in place. Optional `clips.json` besid
 - **Feet** stay where they were put down, up to 15 cm; the computed walk moves them exactly as fast as the ground. Turning on the spot: feet wait, hips and back twist, then one foot steps after the other from 40 degrees on.
 - **Distance.** Everything within 40 m of the camera; leaning, gait and turning within 120 m; beyond that only the clip.
 
+### Distance and hair
+`people_glb.py` rewrites each GLB before the import (copy in `Saved/BCPeople`, source untouched): `hairlevel1` has a third of the strands at 1.7 times the width, `hairlevel2` a tenth at three times, both over a scalp in the colour of the hair; brows and lashes of the cast become `facehair`. None of these goes through the engine's reduction. `PickHair` shows the one that fits the level of the body. All other parts get levels at screen sizes 0.75, 0.35 and 0.14, in one pass; only heads and hats need two. Who has the same files and scripts is skipped. After a change in `people_glb.py` raise its `VERSION`.
+Everybody but `default` uses the physics of `default` (at least eight bodies with `hips`); without it people do not fall over. `WatchFooting` puts a body back on its capsule and a person back on the ground.
+
 ### Faces
 Nine shapes on every part that has them, teeth included; the jaw is a shape, the bone `jaw` is not turned. `Speak(seconds)` moves the lips by length alone. `SpeakLine(text, seconds)` follows the letters and `SetVoiceLevel(0..1)` the loudness of a recording. **Nobody calls these two yet:** in `UBCAudioSubsystem::Speak`, replace `Character->Speak(Seconds)` by `Character->SpeakLine(Line, Seconds)`.
 

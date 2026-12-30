@@ -782,6 +782,11 @@ void FBCLawWitnesses::Publish()
 				Call.Location = Teller.Location;
 				Call.Phone = Teller.Phone;
 				Call.Stage = Teller.Stage;
+				for (const TPair<FName, FBCOffence>& Pair : Incident->Offenders)
+				{
+					const FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
+					Call.bPlayers |= Outlaw && Outlaw->bPlayer;
+				}
 			}
 		}
 	}

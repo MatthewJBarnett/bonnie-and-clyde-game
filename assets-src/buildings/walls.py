@@ -17,7 +17,11 @@ def wall(fam, op, h, var='', w=2.5, **kw):
     """Registers <style>_<hole>_<44|36|30>[_variant] with the facts the assembler filters on."""
     f = BUILD[fam]; meta = dict(style=fam, hole=op, height=h, width=w, variant=var)
     if op not in ('blank', 'half'): kw['hole'] = op
-    piece(wall_name(fam, op, h, var), 'wall', fam, op, meta=meta, h=h, **({'w': w} if op == 'half' else {}), **kw)(f)
+    piece(wall_name(fam, op, h, var), 'wall', fam, op, meta=meta, h=h, **({'w': w} if op == 'half' else {}), **kw)(lambda p, h, **k: _storey(f, p, h, k))
+def _storey(f, p, h, k):
+    BASE[0] = abs(h - 3.6) > .01
+    try: f(p, h=h, **k)
+    finally: BASE[0] = True
 BUILD = {}
 def socks(p, h, w=2.5): p.socket('top', 0, 0, h); p.socket('l', -w / 2); p.socket('r', w / 2); p.ucx(-w / 2, w / 2, 0, .29, 0, h) if not getattr(p, 'holes', None) else [p.ucx(*b) for b in _uc(p.holes, w, h)]
 def _uc(hs, w, h, t=.29):
@@ -196,7 +200,7 @@ def plinth(p, w=2.5, h=1.2):
     R = ash_rects(w, h - .2); j = .010; R = A(R); stones(p, np.c_[R[:, 0] + j, R[:, 1] - j, R[:, 2] + j, R[:, 3] - j], 'stone', out=.06, depth=.08, nu=14, nv=8, arris=.02, rough=.007, pillow=.02, grime=grime_fn(())); mortar(p, -w / 2, w / 2, 0, h, (), .03, grime_fn(()), slot='stone'); p.mould(-w / 2, w / 2, [(0, -.2), (.06, -.2), (.09, -.17), (.09, -.09), (.07, -.06), (.0, 0)], 'stone', z=h, grime=.2); p.holes = []; socks(p, h, w)
 piece('ashlar_plinth', 'wall', 'ashlar', 'base')(plinth)
 def ash_fill(p, kind, h, rust=False, out=0., bh=.4):
-    bw = 2.5 / 3; j = .012 if rust else .0045; g = grime_fn(()); kw = dict(nu=6, nv=6, depth=.05, arris=.022 if rust else .004, rough=.004 if rust else .0009, tilt=.0015, out=out)
+    bw = 2.5 / 3; j = .012 if rust else .0045; g = grime_fn((), h > 2 and abs(h - 3.6) > .01 or bh < 1 and h == 1.0); kw = dict(nu=6, nv=6, depth=.05, arris=.022 if rust else .004, rough=.004 if rust else .0009, tilt=.0015, out=out)
     bh = h / round(h / bh)
     for i in range(round(h / bh)):
         if i % 2 == 0: continue
@@ -279,7 +283,7 @@ def clap(p, h=H_, w=2.5, hole=None, z0=.8, codes=None, slot='siding', gable=None
     warp = np.where((q.random(k) < .12)[:, None], q.uniform(.001, .005, (k, 1)) * np.sin(t * np.pi * q.integers(1, 3, (k, 1))), 0); V = []; 
     for i, (y, dz) in enumerate(prof): V.append(np.stack([X, np.full_like(X, -out) + y - (warp if i in (1, 2) else 0), np.broadcast_to(B[:, 2:3] + dz, X.shape)], -1))
     P = np.stack(V, 2)                                                 # k, m, 4, 3
-    T = M[slot]['tile']; g = grime_fn(hs, True)
+    T = M[slot]['tile']; g = grime_fn(hs, not gable)
     for a, b in ((0, 1), (1, 2), (2, 3)):
         Q = P[:, :, [a, b]]; u = X[:, :, None].repeat(2, 2) / T; rv = A([rng(f'uv{r:.5f}').random() for r in ids]); v = (rv[:, None, None] * 7 + (A([.13, 0.]) if a == 0 else A([0, .013]))[None, None]) / T * 1.2; uv = np.stack([u + (rv * 0)[:, None, None], np.broadcast_to(v, u.shape)], -1); idx = np.arange(k * m * 2).reshape(k, m, 2); F = np.stack([idx[:, :-1, 1], idx[:, 1:, 1], idx[:, 1:, 0], idx[:, :-1, 0]], -1).reshape(-1, 4); Vv = Q.reshape(-1, 3)
         col = np.stack([np.repeat(ids, m * 2), np.where(Vv[:, 2] % exposure > .1, .35, 1) if a == 0 else np.full(len(Vv), .5), np.clip(g(Vv[:, 0], Vv[:, 2]) * .9 + (.25 if a == 1 else 0), 0, 1), np.full(len(Vv), .25 if a == 1 else 0)], 1); p.add(Vv, F, uv.reshape(-1, 2)[F], slot, col)

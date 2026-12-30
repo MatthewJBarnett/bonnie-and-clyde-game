@@ -82,6 +82,9 @@ struct FBCToast
 	FName Key;
 	float Age = 0.f;
 	float Life = 5.f;
+	/** Seconds behind the others that are read first. */
+	float Waited = 0.f;
+	bool bShown = false;
 };
 
 struct FBCSubtitleLine
@@ -221,6 +224,7 @@ public:
 	virtual void OpenPage(EBCUIPage Page) override;
 	virtual void ClosePage(EBCUIPage Page) override;
 	virtual EBCUIPage GetPage() const override;
+	virtual bool IsInTitle() const override;
 	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
 	virtual void ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor) override;
@@ -235,6 +239,8 @@ public:
 
 	// ---- For the pages and the HUD
 	const FBCHudData& GetHud() const { return Hud; }
+	/** At most this many notes at once. The others wait their turn at the end of the list. */
+	static constexpr int32 MostToasts = 3;
 	const TArray<FBCToast>& GetToasts() const { return Toasts; }
 	const TArray<FBCSubtitleLine>& GetSubtitles() const { return Subtitles; }
 	const TSharedPtr<FBCMapData>& GetMap() const { return Map; }
@@ -266,6 +272,8 @@ public:
 	bool HasOffer() const { return bMission && !Mission.bFinished && !Mission.bFailed; }
 	/** Leaves the title page for good and starts playing here. */
 	void EnterGame();
+	/** Dark until there is something to see: a body in the world, and in a new story the first scene. */
+	void DrawCurtain() { Curtain = 45.f; CurtainSeen = 0.f; CurtainWorld = GetPlayWorld(); }
 	/** Leaves the game with others and comes back to the title page. */
 	void LeaveGame();
 	/** The person has chosen a character, or keeps the one they have. */
@@ -302,6 +310,24 @@ private:
 	bool IsWithinSenses(const AActor* Friend, double Earshot) const;
 	/** Short notes at the moment something becomes possible, and only to somebody who has not done it by themselves. BCUIFirstSteps.cpp */
 	void TeachFirstSteps(float DeltaTime);
+	/** Somebody speaks for the story, or there is something else to read just now. */
+	bool IsBusy() const;
+	void PutHint(FName Id, const FString& Text, float Seconds);
+	void UpdateCurtain(float DeltaTime);
+	/** The morning paper is out. */
+	void OnPaper(const FBCEvent& Event);
+
+	struct FHintWaiting
+	{
+		FName Id;
+		FString Text;
+		float Seconds = 8.f;
+	};
+	TArray<FHintWaiting> HintsWaiting;
+	/** Seconds the screen may stay dark at the most, 0 when it is open. */
+	float Curtain = 0.f;
+	float CurtainSeen = 0.f;
+	TWeakObjectPtr<UWorld> CurtainWorld;
 
 	/** What a friend has called out or pointed at. */
 	struct FHelpMark
@@ -319,6 +345,8 @@ private:
 		float AtPrompt = 0.f;
 		float AtWheel = 0.f;
 		float Rest = 0.f;
+		/** Seconds without a task and without trouble. */
+		float Free = 0.f;
 		FVector Last = FVector::ZeroVector;
 		bool bWasWanted = false;
 	};

@@ -23,10 +23,12 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCRippleInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -145,6 +147,9 @@ void UBCMissionsComponent::BeginPlay()
 	Listen(TEXT("BC.Event.Robbery"));
 	Listen(TEXT("BC.Event.Interaction"));
 	Listen(TEXT("BC.Event.Player.Left"));
+	Listen(TEXT("BC.Event.Economy.Slept"));
+	Listen(TEXT("BC.Event.Law.Cleared"));
+	Listen(TEXT("BC.Event.Law.Custody"));
 }
 
 void UBCMissionsComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -194,6 +199,18 @@ void UBCMissionsComponent::OnEvent(const FBCEvent& Event)
 			{
 				Run->RemoveMember(Player);
 			}
+		}
+		return;
+	}
+	if (Event.Id.GetTagName() == TEXT("BC.Event.Economy.Slept") || Event.Id.GetTagName() == TEXT("BC.Event.Law.Cleared") || Event.Id.GetTagName() == TEXT("BC.Event.Law.Custody"))
+	{
+		// Waking up, a chase that is over, a cell: a moment to look round first.
+		const float Short = UBCMissionSettings::Get().ShortRestSeconds;
+		APlayerState* Player = Event.Instigator ? const_cast<APlayerState*>(BCMissionWorld::PlayerOf(Event.Instigator)) : nullptr;
+		if (Player && Encounters.IsValid())
+		{
+			QuietUntil = FMath::Max(QuietUntil, GetWorld()->GetTimeSeconds() + Short);
+			Encounters->Rest(Player, Short);
 		}
 		return;
 	}
@@ -354,7 +371,7 @@ bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
 	const FBCMissionDef* Def = GetLibrary().Find(MissionId);
 	const APawn* Person = BCMissionWorld::PersonOf(By);
 	FString Refusal;
-	if (!IsServer() || !Def || !Person || !IsAvailable(*Def, By, Refusal) || !Refusal.IsEmpty())
+	if (!IsServer() || !Def || !Person || !IsAvailable(*Def, By, Refusal) || !Refusal.IsEmpty() || !BCMissionWorld::IsAtLarge(By))
 	{
 		return false;
 	}
@@ -454,10 +471,28 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 	if (Def && Def->bEncounter && Encounters.IsValid())
 	{
 		Encounters->OnOver(*Run, bPassed);
+		const float Short = UBCMissionSettings::Get().ShortRestSeconds;
+		QuietUntil = FMath::Max(QuietUntil, GetWorld()->GetTimeSeconds() + Short);
+		for (APlayerState* Player : Run->Members)
+		{
+			if (Player)
+			{
+				Encounters->Rest(Player, Short * 2.f);
+			}
+		}
 	}
 	else
 	{
 		ChapterReady = GetWorld()->GetTimeSeconds() + 12.0;
+		QuietUntil = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().RestSeconds;
+		for (APlayerState* Player : Run->Members)
+		{
+			if (Player && Encounters.IsValid())
+			{
+				// Two to three minutes of the open world, before the world comes to them.
+				Encounters->Rest(Player, UBCMissionSettings::Get().RestSeconds + FMath::FRandRange(50.f, 110.f));
+			}
+		}
 		if (Def && !bPassed && Def->bStory)
 		{
 			// Given up: no nagging.
@@ -724,6 +759,12 @@ void UBCMissionsComponent::SetEncountersBlocked(FName Source, bool bBlocked)
 void UBCMissionsComponent::ServerSecond()
 {
 	AddPlayerComponents();
+	if (const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr; Screen && Screen->IsInTitle() && !BCTestMap::IsSlice(GetWorld()))
+	{
+		// The world behind the title page is a picture. The story does not begin under it.
+		ChapterReady = FMath::Max(ChapterReady, GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds);
+		return;
+	}
 	UpdateCrews();
 	UpdateLeftovers();
 	UpdateOffers();
@@ -1357,7 +1398,7 @@ void UBCMissionsComponent::UpdateChapter()
 		const ABCMissionRun* Run = FindRunOf(Player);
 		const FBCMissionDef* RunDef = Run ? Run->GetDef() : nullptr;
 		bStoryRuns |= RunDef && RunDef->bStory;
-		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
+		if (BCMissionWorld::IsAble(Person) && BCMissionWorld::IsAtLarge(Player) && BCMissionWorld::HeatOf(Player) < 1.f && !Run)
 		{
 			++Calm;
 			First = First ? First : Player;
@@ -1431,6 +1472,31 @@ void UBCMissionsComponent::UpdateChapter()
 		if ((bSlice && Def.Get() != Opening) || !Def->bAuto || (Def->Id == Postponed && Now < PostponedUntil && !bHourCame) || !IsAvailable(*Def, First, Refusal) || !Refusal.IsEmpty())
 		{
 			continue;
+		}
+		if (!bSlice && !Done.IsEmpty() && !IsMissionHour(*Def))
+		{
+			// Its hour has not come. Until then the time is theirs, and nobody is called in vain: it stands in the journal, and comes by itself.
+			Postponed = Def->Id;
+			PostponedUntil = Now + UBCMissionSettings::Get().PostponeSeconds;
+			bPostponedForHour = true;
+			if (ToldHourOf != Def->Id)
+			{
+				ToldHourOf = Def->Id;
+				UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+				for (const APlayerState* Player : State->PlayerArray)
+				{
+					if (APawn* Person = Things && Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr)
+					{
+						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story goes on around %s. Until then your time is your own"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
+					}
+				}
+			}
+			UpdateOffers();
+			return;
+		}
+		if (!Done.IsEmpty() && Now < QuietUntil)
+		{
+			return;
 		}
 		bPostponedForHour = false;
 		Next.Id = Def->Id;
@@ -1720,6 +1786,9 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 	Sympathy = static_cast<float>(FMath::Clamp(NumberOf(Root, TEXT("sympathy"), 20.0), 0.0, 100.0));
 	Postponed = NameOf(Root, TEXT("postponed"));
 	PostponedUntil = Postponed.IsNone() ? 0.0 : GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
+	// It may come at its hour, also when that is sooner.
+	bPostponedForHour = !Postponed.IsNone();
+	ToldHourOf = Postponed;
 	Next = FBCNextChapter();
 
 	Done.Reset();

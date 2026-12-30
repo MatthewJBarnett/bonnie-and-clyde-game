@@ -35,7 +35,11 @@ public:
 
 	/** Pause before a story mission that begins by itself. */
 	UPROPERTY(Config, EditAnywhere, Category = "Story") float ChainSeconds = 45.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Story") float FirstSeconds = 6.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Story") float FirstSeconds = 3.f;
+	/** After a chapter or another mission nothing big happens by itself for this long. */
+	UPROPERTY(Config, EditAnywhere, Category = "Story") float RestSeconds = 75.f;
+	/** After an encounter, a night's sleep, a chase or a cell. */
+	UPROPERTY(Config, EditAnywhere, Category = "Story") float ShortRestSeconds = 45.f;
 	/** After "Not yet". */
 	UPROPERTY(Config, EditAnywhere, Category = "Story") float PostponeSeconds = 900.f;
 

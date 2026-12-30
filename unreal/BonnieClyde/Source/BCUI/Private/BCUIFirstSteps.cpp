@@ -1,6 +1,7 @@
 // What teaches the game: a line at the moment it is needed, once, and never to somebody who already does it. And the marks of friends who call for help.
 
 #include "BCInputSubsystem.h"
+#include "BCUISettings.h"
 #include "BCUISubsystem.h"
 #include "CollisionQueryParams.h"
 #include "Engine/World.h"
@@ -12,7 +13,7 @@
 void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 {
 	First.Rest -= DeltaTime;
-	if (!Hud.bPlaying || Hud.bHidden || bChoice || !Pages.IsEmpty() || Hud.Condition != EBCCondition::Able)
+	if (!Hud.bPlaying || Curtain > 0.f || Hud.Custody != EBCCustody::Free || Hud.bHidden || bChoice || !Pages.IsEmpty() || Hud.Condition != EBCCondition::Able)
 	{
 		First.Still = 0.f;
 		First.AtPrompt = 0.f;
@@ -23,19 +24,21 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	First.Still = bMoved ? 0.f : First.Still + DeltaTime;
 	First.AtPrompt = Hud.Prompts.Num() > 0 ? First.AtPrompt + DeltaTime : 0.f;
 	First.AtWheel = Hud.bDriving ? First.AtWheel + DeltaTime : 0.f;
-	if (First.Rest > 0.f)
+	First.Free = Hud.bObjective || bMission || Hud.Heat > 0.05f ? 0.f : First.Free + DeltaTime;
+	if (First.Rest > 0.f || Hud.HintLife > 0.f)
 	{
 		return;
 	}
-	// One at a time. ShowHint keeps those that have been seen.
+	// One at a time. The settings keep those that have been seen.
 	const auto Teach = [this](const TCHAR* Id, const TCHAR* Text)
 	{
-		const FString Before = Hud.Hint;
-		const float Age = Hud.HintAge;
-		ShowHint(Id, Text, 7.f, false);
-		const bool bShown = Hud.Hint != Before || Hud.HintAge < Age;
-		First.Rest = bShown ? 9.f : First.Rest;
-		return bShown;
+		if (GetSetting(TEXT("hud.hints"), 1.f) < 0.5f || UBCUISettings::Get()->WasHintSeen(Id))
+		{
+			return false;
+		}
+		PutHint(Id, Text, 7.f);
+		First.Rest = 16.f;
+		return true;
 	};
 
 	// ---- what somebody does to you comes first
@@ -48,7 +51,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		// Somebody walks to a telephone, and until they get there nobody else knows.
 		for (const FBCLawCall& Call : Law->GetCalls())
 		{
-			if (FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw that and is walking to a telephone. Until they get there, nobody else knows.")))
+			if (Call.bPlayers && FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw that and is walking to a telephone. Until they get there, nobody else knows.")))
 			{
 				return;
 			}
@@ -60,6 +63,12 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		First.bWasWanted = true;
 		return;
 	}
+	First.bWasWanted |= bWanted;
+	if (IsBusy())
+	{
+		// Everything from here on can wait until the words before it are read.
+		return;
+	}
 	if (First.bWasWanted && !bWanted)
 	{
 		First.bWasWanted = false;
@@ -68,7 +77,18 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			return;
 		}
 	}
-	First.bWasWanted |= bWanted;
+	if (!bWanted && HintsWaiting.Num() > 0)
+	{
+		// What other parts of the game have to say.
+		const FHintWaiting Said = HintsWaiting[0];
+		HintsWaiting.RemoveAt(0);
+		if (!UBCUISettings::Get()->WasHintSeen(Said.Id))
+		{
+			PutHint(Said.Id, Said.Text, Said.Seconds);
+			First.Rest = 16.f;
+			return;
+		}
+	}
 
 	// ---- what one can do
 	if (Hud.bDriving)
@@ -88,6 +108,14 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		return;
 	}
 	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Hold {Interact} for what stands there.")))
+	{
+		return;
+	}
+	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("What is written in red is against the law. What counts is who sees it.")))
+	{
+		return;
+	}
+	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("Nobody waits for you now. Shops, strangers, cars and tills are all there to be tried. {Journal} keeps what you have begun.")))
 	{
 		return;
 	}

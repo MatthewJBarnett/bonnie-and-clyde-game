@@ -118,7 +118,7 @@ void UBCLawStateComponent::SetCalls(const TArray<FBCLawCall>& NewCalls)
 	bool bSame = NewCalls.Num() == Calls.Num();
 	for (int32 Index = 0; bSame && Index < Calls.Num(); ++Index)
 	{
-		bSame = Calls[Index].Id == NewCalls[Index].Id && Calls[Index].Stage == NewCalls[Index].Stage && Calls[Index].Witness == NewCalls[Index].Witness
+		bSame = Calls[Index].Id == NewCalls[Index].Id && Calls[Index].Stage == NewCalls[Index].Stage && Calls[Index].Witness == NewCalls[Index].Witness && Calls[Index].bPlayers == NewCalls[Index].bPlayers
 			&& FVector::DistSquared(Calls[Index].Location, NewCalls[Index].Location) < FMath::Square(300.0);
 	}
 	if (!bSame)

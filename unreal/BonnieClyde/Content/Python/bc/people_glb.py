@@ -5,7 +5,7 @@ The engine's mesh reduction removes thin hairs first, so people went bald a few 
   hairlevel1    a third of the strands, each 1.7 times as wide, half as many joints; under it a cap in the colour of the hair
   hairlevel2    a tenth of the strands, three times as wide, with the same cap
   facehair      brows and lashes, taken out of the head, so that the head itself can be reduced
-prepare(source, target) writes a new file; the source is not touched. Raise VERSION when the result changes: everybody is imported again then."""
+prepare(source, target, face) writes a new file; the source is not touched. Raise VERSION when the result changes: everybody is imported again then."""
 import json
 import math
 import struct
@@ -275,15 +275,15 @@ def scalp(glb, skin, hair, ribbons, material):
 
 # ---------------------------------------------------------------- the file
 
-def prepare(source, target):
-    """Returns a line for the log. Files without hair to thin or brows to take out are copied as they are."""
+def prepare(source, target, face=True):
+    """face: take brows and lashes out of the head. Returns a line for the log. Files without hair to thin or brows to take out are copied as they are."""
     glb = Glb(source)
     meshes, nodes, notes = glb.json.get('meshes', []), glb.json.get('nodes', []), []
     node_of = {node['mesh']: k for k, node in enumerate(nodes) if 'mesh' in node}
     by_name = {mesh.get('name', '').lower(): k for k, mesh in enumerate(meshes)}
 
     head = by_name.get('head')
-    if head is not None and head in node_of:
+    if face and head is not None and head in node_of:
         parts = meshes[head]['primitives']
         fine = [part for part in parts if any(word in glb.material(part) for word in FACE)]
         if fine and len(fine) < len(parts):

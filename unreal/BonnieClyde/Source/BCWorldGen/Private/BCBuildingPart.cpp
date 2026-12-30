@@ -1,6 +1,7 @@
 #include "BCBuildingPart.h"
 
 #include "BCBuildingSubsystem.h"
+#include "BCSignSubsystem.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -214,6 +215,10 @@ void ABCBuildingPart::BeginPlay()
 	{
 		Buildings->AddPart(this);
 	}
+	if (UBCSignSubsystem* Signs = GetWorld()->GetSubsystem<UBCSignSubsystem>())
+	{
+		Signs->AddPart(this);
+	}
 }
 
 void ABCBuildingPart::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -223,6 +228,12 @@ void ABCBuildingPart::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Buildings->RemovePart(this);
 	}
 	Super::EndPlay(EndPlayReason);
+}
+
+bool ABCBuildingPart::IsGroupLit(const UInstancedStaticMeshComponent* Component) const
+{
+	const int32 Index = Grouped.IndexOfByPredicate([Component](const TObjectPtr<UInstancedStaticMeshComponent>& Other) { return Other == Component; });
+	return GroupLit.IsValidIndex(Index) && GroupLit[Index];
 }
 
 void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, bool bLit) const

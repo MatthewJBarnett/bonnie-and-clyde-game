@@ -1,6 +1,7 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
 #include "BCGameFramework.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -12,9 +13,11 @@
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCSignInterface.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "SBCMap.h"
 #include "SBCPage.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -480,6 +483,45 @@ namespace
 			}
 		}
 
+		/** What pays for the paper: advertisements where a column is short, a strip along the foot. */
+		void PrintAdvertisements(int32 Day, TSharedPtr<SVerticalBox> (&Column)[3], int32 (&Filled)[3], SScrollBox& Foot)
+		{
+			TArray<FBCSignPicture> Pictures;
+			if (const UBCSignServiceBase* Signs = UBCSignServiceBase::Get(UI()->GetPlayWorld()))
+			{
+				Signs->GetPress(Papers[Paper], Day, 3, Pictures);
+			}
+			Plates.Reset();
+			PlatePages.Reset();
+			for (const FBCSignPicture& Print : Pictures)
+			{
+				UTexture2D* Leaf = Cast<UTexture2D>(Print.Texture.TryLoad());
+				const FVector2D Part = Print.UV.GetSize();
+				if (!Leaf || Part.X <= 0.0 || Part.Y <= 0.0)
+				{
+					continue;
+				}
+				const float Shape = static_cast<float>(Part.Y * Leaf->GetSizeY() / (Part.X * Leaf->GetSizeX()));
+				const float Wide = Print.bStrip ? FMath::Min(1080.f, 300.f / FMath::Max(Shape, 0.05f)) : FMath::Min(320.f, 420.f / FMath::Max(Shape, 0.05f));
+				const TSharedRef<FSlateBrush> Plate = MakeShared<FSlateBrush>();
+				Plate->SetResourceObject(Leaf);
+				Plate->ImageSize = FVector2f(Wide, Wide * Shape);
+				Plate->DrawAs = ESlateBrushDrawType::Image;
+				Plate->SetUVRegion(FBox2f(FVector2f(static_cast<float>(Print.UV.Min.X), static_cast<float>(Print.UV.Min.Y)), FVector2f(static_cast<float>(Print.UV.Max.X), static_cast<float>(Print.UV.Max.Y))));
+				Plates.Add(Plate);
+				PlatePages.Emplace(Leaf);
+				const TSharedRef<SWidget> Image = SNew(SBox).WidthOverride(Wide).HeightOverride(Wide * Shape)[ SNew(SImage).Image(&Plate.Get()) ];
+				if (Print.bStrip)
+				{
+					Foot.AddSlot().HAlign(HAlign_Center).Padding(0.f, 16.f, 0.f, 4.f)[ Image ];
+					continue;
+				}
+				const int32 Best = Filled[2] <= Filled[1] && Filled[2] <= Filled[0] ? 2 : Filled[1] <= Filled[0] ? 1 : 0;
+				Column[Best]->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[ Image ];
+				Filled[Best] += FMath::RoundToInt32(Wide * Shape * 2.6f);
+			}
+		}
+
 		static FString LongDate(int32 Day)
 		{
 			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
@@ -581,6 +623,10 @@ namespace
 			}
 			const TSharedRef<SScrollBox> Whole = Scroll();
 			Whole->AddSlot()[ Row ];
+			if (Lead)
+			{
+				PrintAdvertisements(Day, Column, Filled, *Whole);
+			}
 			Page->AddSlot().FillHeight(1.f)[ Whole ];
 			const TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("older"), TEXT("The day before"), [this]() { Step(-1); }, Issue + 1 < Days.Num(), EBCButton::Line, 14.f) ]
@@ -601,6 +647,9 @@ namespace
 		TArray<FBCUIArticle> Articles;
 		TArray<int32> Days;
 		TArray<FString> Papers;
+		/** What the page shows now, kept as long as it does. */
+		TArray<TSharedPtr<FSlateBrush>> Plates;
+		TArray<TStrongObjectPtr<UTexture2D>> PlatePages;
 		int32 Paper = 0;
 		/** 0 is the newest. */
 		int32 Issue = 0;

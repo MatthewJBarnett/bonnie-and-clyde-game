@@ -12,6 +12,7 @@ public:
 		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLife.BCLifeStateComponent"))));
 		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLife.BCRecordComponent"))));
 		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLife.BCLegendStateComponent"))));
+		ABCGameState::RegisterService(TSoftClassPtr<UActorComponent>(FSoftObjectPath(TEXT("/Script/BCLife.BCSignStateComponent"))));
 	}
 };
 

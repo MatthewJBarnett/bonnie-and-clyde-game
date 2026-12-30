@@ -1427,6 +1427,23 @@ void UBCLawSubsystem::Say(const FString& Speaker, const FString& Text, FName Abo
 {
 	const FBCOutlaw* Whom = About.IsNone() ? nullptr : FindOutlaw(About);
 	const bool bOnTheAir = Speaker == TEXT("Dispatcher") || Speaker == TEXT("Operator");
+	if (bOnTheAir && !Whom)
+	{
+		// About nobody in particular. The same rule for each of them: only who has a set, or a policeman near.
+		TArray<FName> Listeners;
+		for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
+		{
+			if (Pair.Value.IsValid() && Pair.Value->bPlayer && Pair.Value->Pawn.IsValid())
+			{
+				Listeners.Add(Pair.Key);
+			}
+		}
+		for (const FName Listener : Listeners)
+		{
+			Say(Speaker, Text, Listener);
+		}
+		return;
+	}
 	if (bOnTheAir && Whom && Whom->Pawn.IsValid() && !CarOf(*Whom) && !Dispatch->OfficersNear(Whom->Pawn->GetActorLocation(), 45.f))
 	{
 		// The police talk to their cars. One needs a set in a car of one's own, or theirs close by, to hear it.

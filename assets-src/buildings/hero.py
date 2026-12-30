@@ -171,9 +171,9 @@ def steeple(p, spire=6.5):
 def bell(p, x, y, z, r): p.lathe([(r, -r * 1.05), (r * .98, -r * .98), (r * .72, -r * .62), (r * .58, -r * .2), (r * .50, .1 * r), (r * .3, .22 * r), (.001, .25 * r)], 'bronze', x, y, z, 32); p.lathe([(r * .55, -r * .2), (r * .93, -r * 1.05)][::-1], 'bronze', x, y, z, 32); p.box(x - r * 1.6, x + r * 1.6, y - .06, y + .06, z + r * .2, z + r * .45, 'rawwood', .008); p.dome(x, y, z - r * .95, r * .13, 'iron', 14, full=True)
 piece('steeple', 'church', 'hero', notes='2.5 x 2.5 m base, 11.5 m to the cross')(steeple)
 def rose(p, r=.7): 
-    p.at(0, 0, 0, R=rotx(90)).lathe([(r + .16, 0), (r + .16, .03), (r + .10, .05), (r + .02, .04), (r - .02, .0), (r - .02, -.06)], 'trim', seg=48); p.stack.pop(); t = np.linspace(0, 2 * np.pi, 33); o = p.cur; p.node('window_rose', 0, .03, 0); k = np.linspace(.001, r, 6); P = np.stack([np.c_[q * np.sin(t), np.full(33, .03), q * np.cos(t)] for q in k], 1); p.grid(P, 'stained', uv=np.stack([.5 + .22 * P[..., 0] / r, .60 + .08 * P[..., 2] / r], -1), flip=True); p.cur = o
-    for a in np.arange(0, 2 * np.pi, np.pi / 4): p.bar((.18 * math.sin(a), .02, .18 * math.cos(a)), (r * math.sin(a), .02, r * math.cos(a)), .035, .05, 'trim', up=UPY)
-    p.at(0, .02, 0, R=rotx(90)).lathe([(.20, -.03), (.20, .03), (.15, .03), (.15, -.03)], 'trim', seg=30); p.stack.pop()
+    p.at(0, 0, 0, R=rotx(90)).lathe([(r + .16, 0), (r + .16, .03), (r + .10, .05), (r + .02, .04), (r - .02, .0), (r - .02, -.06)], 'trim', seg=48); p.stack.pop(); t = np.linspace(0, 2 * np.pi, 33); o = p.cur; p.node('window_rose', 0, .03, 0); k = np.linspace(.001, r, 6); P = np.stack([np.c_[q * np.sin(t), np.full(33, -.02), q * np.cos(t)] for q in k], 1); p.grid(P, 'stained', uv=np.stack([.5 + .22 * P[..., 0] / r, .60 + .08 * P[..., 2] / r], -1), flip=True); p.cur = o
+    for a in np.arange(0, 2 * np.pi, np.pi / 4): p.bar((.18 * math.sin(a), -.03, .18 * math.cos(a)), (r * math.sin(a), -.03, r * math.cos(a)), .035, .05, 'trim', up=UPY)
+    p.at(0, -.03, 0, R=rotx(90)).lathe([(.20, -.03), (.20, .03), (.15, .03), (.15, -.03)], 'trim', seg=30); p.stack.pop()
 piece('church_rose', 'church', notes='1.4 m round window set on a gable')(rose)
 piece('church_cross', 'church')(lambda p: (p.box(-.06, .06, -.05, .05, 0, 1.6, 'trim', .008, grain=2), p.box(-.42, .42, -.05, .05, 1.02, 1.14, 'trim', .008, grain=0)))
 # ------------------------------------------------------------------ filling station and tourist court

@@ -141,7 +141,7 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	// Whoever is no friend of the law's customers does not care who telephones.
 	for (const FBCLawCall& Call : Calls)
 	{
-		if (!Person || FVector::DistSquared(Person->GetActorLocation(), Call.Location) > FMath::Square(8000.0))
+		if (!Call.bPlayers || !Person || FVector::DistSquared(Person->GetActorLocation(), Call.Location) > FMath::Square(8000.0))
 		{
 			// Somebody who runs two streets away is seen by nobody here.
 			continue;

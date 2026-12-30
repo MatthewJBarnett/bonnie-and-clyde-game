@@ -117,6 +117,8 @@ public:
 	/** Every machine: what the place has been through. */
 	void ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt);
 	const TArray<FBCBuildingLamp>& GetLamps() const { return Lamps; }
+	/** Whether the hour has these pieces of glass burning, for signs that flicker. */
+	bool IsGroupLit(const UInstancedStaticMeshComponent* Component) const;
 
 	/** Whether a lamp with this habit burns. Shift 0 to 1. Deterministic, so that all players see the same windows. */
 	static bool IsLampOn(EBCLampHabit Habit, float Hour, float OpenHour, float CloseHour, bool bDark, float Shift);

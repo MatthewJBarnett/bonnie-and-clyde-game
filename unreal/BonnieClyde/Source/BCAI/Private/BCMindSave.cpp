@@ -143,10 +143,10 @@ namespace BCMind
 		const auto IsPlayer = [this](FName Id) { return !Id.IsNone() && !Find(Id); };
 		for (const FPlace& P : Places)
 		{
-			if (P.Cap && P.Last > -1.0e8 && Now - P.Last < 1440.0)
+			if (P.Cap && P.Last > -1.0e8 && Now - Fl(P.Last) < 1440.0)
 			{
-				Body += TEXT("\nP|") + Words.Put(P.Id) + TEXT("|") + Trim(Short(P.Cash) + TEXT(":") + Short(Fl(P.Last)) + TEXT(":") + Words.Put(P.LastBy) + TEXT(":") + Short(P.Times) + TEXT(":") + (P.GuardUntil > Now ? Short(Fl(P.GuardUntil)) : FString()) + TEXT(":")
-					+ (P.ShutUntil > Now ? Short(Fl(P.ShutUntil)) : FString()));
+				Body += TEXT("\nP|") + Words.Put(P.Id) + TEXT("|") + Trim(Short(P.Cash) + TEXT(":") + Short(Fl(P.Last)) + TEXT(":") + Words.Put(P.LastBy) + TEXT(":") + Short(P.Times) + TEXT(":") + (P.GuardUntil > Now ? Short(Up(P.GuardUntil)) : FString()) + TEXT(":")
+					+ (P.ShutUntil > Now ? Short(Up(P.ShutUntil)) : FString()));
 			}
 		}
 		for (const TUniquePtr<FMind>& Entry : Minds)
@@ -258,7 +258,7 @@ namespace BCMind
 			for (const FBelief& B : M.Known)
 			{
 				// Everybody hears the papers again; what they have seen, what they were told about a killing, and what they know of players stays.
-				const bool bKeep = B.K == EKnow::Killer ? !B.From.IsNone() : Now - B.At < 480.0 && ((B.K == EKnow::Till && B.Sure >= .6) || (B.K == EKnow::Crook && B.Sure >= .9 && IsPlayer(B.About)) || (B.K == EKnow::Job && B.Who == Word::Me));
+				const bool bKeep = B.K == EKnow::Killer ? !B.From.IsNone() : Now - Fl(B.At) < 480.0 && ((B.K == EKnow::Till && B.Sure >= .6) || (B.K == EKnow::Crook && B.Sure >= .9 && IsPlayer(B.About)) || (B.K == EKnow::Job && B.Who == Word::Me));
 				if (bKeep)
 				{
 					Put(Short(static_cast<int32>(B.K)) + B.About.ToString() + TEXT(" ") + B.Who.ToString(), [&Words, &B]() { return Trim(Short(static_cast<int32>(B.K)) + TEXT(":") + Words.Put(B.About) + TEXT(":") + Short(Fl(B.Sure * 10.0 + .5)) + TEXT(":") + Short(Fl(B.At)) + TEXT(":") + (Fl(B.Val / 100.0) ? Short(Fl(B.Val / 100.0)) : FString()) + TEXT(":") + Words.Put(B.Who) + TEXT(":") + Words.Put(B.K == EKnow::Killer ? B.From : FName())); });
@@ -308,7 +308,7 @@ namespace BCMind
 				for (int32 Index = 0; Index < M.Log.Num(); ++Index)
 				{
 					const FEntry& E = M.Log[Index];
-					const double Weight = E.Weight + (Now - E.Hours < 336.0 && !E.Other.IsEmpty() && E.Other[0] != '~' && IsPlayer(FName(*E.Other)) ? 100.0 : 0.0) + (E.Id == TEXT("first_crime") || (E.Id == TEXT("partner") && M.bResident) ? 40.0 : 0.0) + E.Hours * .001;
+					const double Weight = E.Weight + (Now - Fl(E.Hours) < 336.0 && !E.Other.IsEmpty() && E.Other[0] != '~' && IsPlayer(FName(*E.Other)) ? 100.0 : 0.0) + (E.Id == TEXT("first_crime") || (E.Id == TEXT("partner") && M.bResident) ? 40.0 : 0.0) + Fl(E.Hours) * .001;
 					if (Weight > High && !Best.Contains(Index))
 					{
 						High = Weight;

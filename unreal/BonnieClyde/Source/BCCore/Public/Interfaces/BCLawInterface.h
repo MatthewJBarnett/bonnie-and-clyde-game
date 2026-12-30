@@ -255,6 +255,8 @@ struct BCCORE_API FBCLawCall
 	UPROPERTY(BlueprintReadOnly, Category = "Law") FVector_NetQuantize Location = FVector::ZeroVector;
 	UPROPERTY(BlueprintReadOnly, Category = "Law") FName Phone;
 	UPROPERTY(BlueprintReadOnly, Category = "Law") EBCWitnessEvent Stage = EBCWitnessEvent::Shocked;
+	/** It is about a player, and not about one of the other crooks in the world. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bPlayers = false;
 };
 
 /** A bell that rings on a wall. */

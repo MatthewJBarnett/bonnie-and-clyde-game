@@ -7,10 +7,12 @@
 #include "BCAppearanceComponent.h"
 #include "BCCharacterSettings.h"
 #include "BCCharacterTags.h"
+#include "BCCharacterTools.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
+#include "BCLog.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -27,6 +29,7 @@
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 
 namespace
 {
@@ -220,6 +223,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		TickRagdoll(DeltaSeconds);
 	}
 	TickHitPhysics(DeltaSeconds);
+	WatchFooting(DeltaSeconds);
 
 	if (IsLocallyControlled() && BCMovement->IsBCMode(EBCMoveMode::Cover))
 	{
@@ -886,7 +890,13 @@ void ABCCharacter::OnMovementModeChanged(EMovementMode PreviousMode, uint8 Previ
 
 void ABCCharacter::OnBodyReady()
 {
-	bPhysicsReady = GetMesh()->GetPhysicsAsset() != nullptr;
+	// A body made of two hands cannot fall over: it would turn the person upside down for good.
+	const UPhysicsAsset* Physics = GetMesh()->GetPhysicsAsset();
+	bPhysicsReady = UBCCharacterTools::IsWholePerson(Physics);
+	if (Physics && !bPhysicsReady)
+	{
+		UE_LOG(LogBC, Warning, TEXT("%s has physics for a part of the body only, and does not fall over. Run bc/characters.py again."), *Look.CastId.ToString());
+	}
 	if (ClipRep.Serial != 0 && !ClipRep.Clip.IsNone())
 	{
 		PlayClipLocal(false);
@@ -980,7 +990,6 @@ void ABCCharacter::StopRagdoll()
 	}
 	bRagdoll = false;
 	USkeletalMeshComponent* Body = GetMesh();
-	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
 
 	const FVector Hips = Body->GetBoneLocation(HipsBone);
 	const FVector Neck = Body->GetBoneLocation(NeckBone);
@@ -999,6 +1008,23 @@ void ABCCharacter::StopRagdoll()
 		}
 	}
 
+	PutBodyBack();
+
+	if (!ActiveSeat.Vehicle)
+	{
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		if (!bHoldForGround && GetLocalRole() != ROLE_SimulatedProxy)
+		{
+			BCMovement->SetMovementMode(MOVE_Falling);
+		}
+	}
+}
+
+void ABCCharacter::PutBodyBack()
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
+	HitPhysicsTime = 0.f;
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);
@@ -1010,14 +1036,85 @@ void ABCCharacter::StopRagdoll()
 		Home.Z += Default->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 	}
 	Body->SetRelativeLocationAndRotation(Home, Default->GetMesh()->GetRelativeRotation());
+}
 
-	if (!ActiveSeat.Vehicle)
+bool ABCCharacter::IsUnderGround(const FVector& Point) const
+{
+	// Nothing solid within reach below, and something solid above: that is the world seen from underneath.
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFooting), false, this);
+	return !GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 20.0), Point - FVector(0.0, 0.0, 3000.0), ECC_WorldStatic, Params)
+		&& GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 30000.0), Point + FVector(0.0, 0.0, 10.0), ECC_WorldStatic, Params);
+}
+
+void ABCCharacter::WatchFooting(float DeltaSeconds)
+{
+	FootingTime += DeltaSeconds;
+	if (FootingTime < 0.4f)
 	{
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		if (!bHoldForGround && GetLocalRole() != ROLE_SimulatedProxy)
+		return;
+	}
+	const float Passed = FootingTime;
+	FootingTime = 0.f;
+	if (ActiveSeat.Vehicle || GetAttachParentActor() || bHoldForGround)
+	{
+		LostTime = 0.f;
+		return;
+	}
+
+	USkeletalMeshComponent* Body = GetMesh();
+	const bool bHasHips = Body->GetBoneIndex(HipsBone) != INDEX_NONE;
+	if (bRagdoll)
+	{
+		// Fell through the floor: lift the body onto it again. The capsule was above it a moment ago.
+		const FVector Hips = bHasHips ? Body->GetBoneLocation(HipsBone) : GetActorLocation();
+		const double Top = FMath::Max(GetActorLocation().Z, Hips.Z + 60.0);
+		FHitResult Floor;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFooting), false, this);
+		if (bHasHips && GetWorld()->LineTraceSingleByChannel(Floor, FVector(Hips.X, Hips.Y, Top), Hips, ECC_WorldStatic, Params) && !Floor.bStartPenetrating && Floor.ImpactPoint.Z > Hips.Z + 25.0)
 		{
-			BCMovement->SetMovementMode(MOVE_Falling);
+			Body->SetAllPhysicsPosition(Floor.ImpactPoint + FVector(0.0, 0.0, 30.0));
+			Body->SetAllPhysicsLinearVelocity(FVector::ZeroVector);
 		}
+	}
+	else if (bHasHips && HitPhysicsTime <= 0.f && !Board.bActive && GetWorld()->GetTimeSeconds() - Board.Ended > 1.0)
+	{
+		// Nobody simulates now, so the hips are near the capsule and the mesh hangs where the class puts it.
+		const double Off = FVector::Dist(Body->GetBoneLocation(HipsBone), GetActorLocation());
+		const FVector Up = Body->GetUpVector();
+		if (Off > 160.0 || Up.Z < 0.7 || Body->IsSimulatingPhysics(HipsBone))
+		{
+			PutBodyBack();
+		}
+	}
+
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
+	{
+		SafePlace = GetActorLocation();
+		bSafeKnown = true;
+		LostTime = 0.f;
+		return;
+	}
+	const bool bLost = !BCMovement->IsBCMode(EBCMoveMode::Swim) && (BCMovement->IsFalling() || bRagdoll) && IsUnderGround(GetActorLocation());
+	LostTime = bLost ? LostTime + Passed : 0.f;
+	if (LostTime > 0.7f)
+	{
+		LostTime = 0.f;
+		FVector Place;
+		if (!FindGround(FVector(GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z + 30000.0), Place))
+		{
+			if (!bSafeKnown)
+			{
+				return;
+			}
+			Place = SafePlace;
+		}
+		UE_LOG(LogBC, Warning, TEXT("%s was under the ground and is put back"), *GetName());
+		TeleportCharacter(bSafeKnown && FVector::DistSquared2D(SafePlace, Place) < FMath::Square(3000.0) ? SafePlace : Place, GetActorRotation());
 	}
 }
 

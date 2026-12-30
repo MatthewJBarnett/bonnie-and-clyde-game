@@ -48,6 +48,8 @@ private:
 	void Clear();
 	USkeletalMeshComponent* AddFollower(USkeletalMesh* Asset, bool bHeadPart);
 	void AddHair();
+	/** Shows the hair that fits the level of detail of the body. */
+	void PickHair();
 	void AddHat();
 	void UpdateSurface(float DeltaTime);
 	void SetData(int32 Index, float Value);
@@ -59,6 +61,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UBCAnimSet> AnimSet;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> Parts;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> HeadParts;
+	/** Hair as a mesh, from full to thin. One of them is shown. */
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> HairParts;
 	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> HeadMesh;
 	/** Every skinned part with shapes of the face: head, teeth, beard, brows. */
 	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> FaceParts;

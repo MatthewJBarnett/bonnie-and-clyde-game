@@ -22,8 +22,8 @@ class Cut:
     def __init__(s, p, kind):
         s.p, s.L, s.kind, s.top, s.ez = p, p.L, kind, p.height, p.L['eye'][2]; s.k = p.height / 1.68; s.long = kind in ('bob', 'waves', 'curls', 'pinned'); s.part = {'slick': .034, 'loose': .026, 'wavy': .032, 'bob': .022, 'waves': .026, 'curls': .020, 'pinned': .012}.get(kind, .030)
         s.wave = {'wavy': .55, 'loose': .35, 'bob': .80, 'waves': .85, 'curls': 1.3, 'slick': .08, 'pinned': .45}.get(kind, .22); s.n = {'curls': 11000, 'bob': 10500, 'waves': 11000}.get(kind, 10500); s.hat = p.who != 'blanche'; s.wild = {'loose': .10, 'curls': .12, 'waves': .03}.get(kind, .0)
-        s.set = kind in ('waves', 'curls', 'pinned')  # hair set in waves: combed along one common field (comb), so that the waves of all strands fall together
-        if s.set: s.n = {'waves': 11000, 'curls': 11000, 'pinned': 11000}[kind]; s.wild = {'waves': .0, 'curls': .03, 'pinned': .0}[kind]; s.step, s.amp, s.ridge, s.free = {'waves': (.050, .80, .0060, .046), 'curls': (.038, .95, .0050, .026), 'pinned': (.048, .70, .0045, .022)}[kind]
+        s.set = kind in ('waves', 'curls', 'pinned', 'bob')  # hair set in waves: combed along one common field (comb), so that the waves of all strands fall together
+        if s.set: s.n = {'waves': 11000, 'curls': 11000, 'pinned': 11000, 'bob': 10500}[kind]; s.wild = {'curls': .03}.get(kind, .0); s.step, s.amp, s.ridge, s.free = {'waves': (.050, .80, .0060, .046), 'curls': (.038, .95, .0050, .026), 'pinned': (.048, .80, .0060, .022), 'bob': (.085, .55, .0050, .036)}[kind]
     def surface(s, sel):
         """what the strands lie on. Set hair passes over the ears on a skin stretched across them; a bob goes round them"""
         p = s.p; e = np.asarray(p.ear) > 0
@@ -31,9 +31,14 @@ class Cut:
         E = A([(a, b) for f in sel if e[f].any() for a, b in zip(f, f[1:] + f[:1])]); E = np.r_[E, E[:, ::-1]]; co = p.co.copy(); n = np.zeros(len(co)); np.add.at(n, E[:, 0], 1); m = e & (n > 0); dome = np.zeros(len(co))
         for _ in range(500):
             q = np.zeros_like(co); np.add.at(q, E[:, 0], co[E[:, 1]]); co[m] = q[m] / n[m][:, None]; u = np.zeros(len(co)); np.add.at(u, E[:, 0], dome[E[:, 1]]); dome[m] = u[m] / n[m] + .02
-        co[:, 0] += np.sign(co[:, 0]) * dome / max(dome.max(), 1e-9) * {'waves': .010, 'curls': .008, 'pinned': .004}[s.kind]; q = copy.copy(p); q.co = co; o = fig.Surface(q, sel); fn = np.cross(co[o.tri[:, 1]] - co[o.tri[:, 0]], co[o.tri[:, 2]] - co[o.tri[:, 0]]); vn = np.zeros_like(co)
+        co[:, 0] += np.sign(co[:, 0]) * dome / max(dome.max(), 1e-9) * {'waves': .010, 'curls': .008, 'pinned': .004, 'bob': .016}[s.kind]; q = copy.copy(p); q.co = co; o = fig.Surface(q, sel); fn = np.cross(co[o.tri[:, 1]] - co[o.tri[:, 0]], co[o.tri[:, 2]] - co[o.tri[:, 0]]); vn = np.zeros_like(co)
         for i in range(3): np.add.at(vn, o.tri[:, i], fn)
+        z = s.L['ear'][2] - .010; m = (np.abs(co[:, 0]) < .012) & (np.abs(co[:, 2] - z) < .008) & (co[:, 1] > s.L['ear'][1]); u = np.zeros(len(co), bool); u[o.tri] = True; s.knot = A([0, co[m & u, 1].max() + .008, z]), .029 * s.k
         o.bvh = Round(o.bvh, co, o.tri, nrm(vn)); return o
+    def inknot(s, S):
+        """1 within the round of the knot at the nape, seen from behind"""
+        if s.kind != 'pinned': return np.zeros(len(S))
+        v = S - s.knot[0]; return ss(1.12, .88, np.hypot(v[:, 0], v[:, 2]) / s.knot[1]) * (S[:, 1] > s.L['ear'][1])
     def along(s, S):
         """how far from the parting, over the crown and down the side, metres: the waves run across this"""
         c = s.top - .095 * s.k; q = s.part * ss(.06, -.02, S[:, 1]); sg = np.where(S[:, 0] > q, 1., -1.); r = .084 * s.k; on = np.arctan2(S[:, 0] * sg, np.maximum(S[:, 2] - c, 1e-5)) - np.arctan2(q * sg, .090 * s.k); a = r * on + np.maximum(c - S[:, 2], 0)
@@ -42,24 +47,25 @@ class Cut:
         """the ridges of the waves, and what is rolled up, metres off the head"""
         if not s.set: return np.zeros(len(S))
         c = np.cos(2 * np.pi * s.along(S) / s.step); flat = 1 - (.55 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, S[:, 2]); h = s.ridge * (np.abs(c + 1) / 2) ** 1.6 * flat * min(1, t * 4); ear = s.L['ear']
-        if s.kind == 'pinned': h = h + .036 * np.exp(-((S[:, 0] / .034) ** 2 + ((S[:, 2] - ear[2] + .018) / .019) ** 2) ** 1.5) * ss(.03, .07, S[:, 1]) * min(1, t * 3)  # the knot at the nape
+        if s.kind == 'pinned': C, r = s.knot; v = C - S; b = (v * N).sum(1); q = b * b - (v * v).sum(1) + r * r; h = np.where((q > 0) & (S[:, 1] > ear[1]), np.maximum(h, (b + np.sqrt(np.maximum(q, 0))) * min(1, t * 6)), h)  # the knot at the nape is a ball, and the hair lies on it
         if s.kind == 'curls': h = h + .013 * ss(ear[2] + .045, ear[2] + .010, S[:, 2]) * (.55 + .45 * np.sin(S[:, 1] * 230) * np.sin(S[:, 2] * 210)) * min(1, t * 3)  # rows of curls below the hat
         return h
     def comb(s, S, N, R, t):
         left = S[:, 0] > s.part * ss(.06, -.02, S[:, 1]); sg = np.where(left, 1., -1.); d = s.side(S); back = ss(.0, .06, S[:, 1]); front = ss(-.045, -.085, S[:, 1]); low = ss(s.L['ear'][2] + .01, s.L['mouth'][2] + .005, S[:, 2]); z = 0 * d
-        if s.kind == 'pinned': f = np.stack([sg * (1 - d) * (.75 - .5 * back) - S[:, 0] * 9 * back * d, .95 - .75 * back + 0 * d, -.10 - .55 * d - .5 * back], 1); f[:, 2] += 1.4 * ss(s.L['ear'][2] - .010, s.L['ear'][2] - .035, S[:, 2]) * back
-        else: f = np.stack([sg * (1 - d) * (1 - .4 * back), .22 + .30 * front - .25 * d - (.45 if s.kind == 'waves' else .1) * low * (1 - back), -.25 - .9 * d - .4 * back], 1)
+        if s.kind == 'pinned': f = np.stack([sg * (1 - d) * (.75 - .5 * back) - S[:, 0] * 9 * back * d, .95 - .75 * back + 0 * d, -.10 - .55 * d - .5 * back], 1); f[:, 2] += 1.4 * ss(s.L['ear'][2] - .010, s.L['ear'][2] - .035, S[:, 2]) * back + 1.1 * ss(s.p.eartop + .016, s.p.eartop - .002, S[:, 2]) * ss(s.L['ear'][1] + .034, s.L['ear'][1] + .018, S[:, 1])
+        else: f = np.stack([sg * (1 - d) * (1 - .4 * back), .22 + .30 * front - .25 * d - {'waves': .45, 'bob': 1.1}.get(s.kind, .1) * low * (1 - back), -.25 - .9 * d - .4 * back], 1)
+        if s.kind == 'pinned': v = S - s.knot[0]; e = np.hypot(v[:, 0], v[:, 2]); on = s.inknot(S)[:, None]; f = nrm(f) * (1 - on) + np.stack([v[:, 2] - .55 * v[:, 0], z, -v[:, 0] - .55 * v[:, 2]], 1) / np.maximum(e, 1e-4)[:, None] * on  # coiled
         fore = s.ez + s.p.hairline['fore']; off = (ss(fore + .020, fore + .002, S[:, 2]) * ss(s.L['ear'][1] - s.free, s.L['ear'][1] - s.free - .028, S[:, 1]))[:, None]; f = nrm(f) * (1 - off) + np.stack([sg * (.85 - .5 * d), 1.5 + z, .25 - .35 * d], 1) * off * 1.6  # off the forehead and the cheeks
         f -= N * (f * N).sum(1, keepdims=True); f = nrm(f); w = (1 - .8 * off[:, 0]) * s.amp * np.sin(2 * np.pi * s.along(S) / s.step) * ss(.0, .02, np.abs(S[:, 0] - s.part) + .05 * d); return f + np.cross(N, f) * (w * sg)[:, None]
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
-    def density(s, P): return (1 + 2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) * s.long) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
+    def density(s, P): return (1 + 3.5 * s.inknot(P)) * (1 + 2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) * s.long) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
     def size(s, R):
         L, v = s.size_(R); return L, np.maximum(v * (1 - (.62 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, R[:, 2])), .0011)  # flat where a hat sits
     def size_(s, R):
         d = s.side(R); near = np.exp(-((R[:, 0] - s.part) / .006) ** 2) * (R[:, 1] < .02)
         if s.set:
-            ear = s.L['ear'][2]; end = {'waves': s.L['mouth'][2] - .006, 'curls': ear - .030, 'pinned': ear - .045}[s.kind]; most = {'waves': .100, 'curls': .072, 'pinned': .100}[s.kind]; L = np.clip((R[:, 2] - end) * 1.15 + .012, .016, most); edge = ss(.0, .014, R[:, 2] - s.ez - s.p.hairline['fore'] + .002 + .05 * d) * .6 + .4
-            v = {'waves': .0085 + .0085 * d, 'curls': .0095 + .0075 * d, 'pinned': .0065 + .0020 * d}[s.kind]; return L, v * (1 - .45 * near) * edge + .0012
+            ear = s.L['ear'][2]; end = {'waves': s.L['mouth'][2] - .006, 'bob': s.L['mouth'][2] + .008, 'curls': ear - .030, 'pinned': ear - .045}[s.kind]; most = {'waves': .100, 'bob': .115, 'curls': .072, 'pinned': .100}[s.kind]; L = np.clip((R[:, 2] - end) * 1.15 + .012, .016, most); L = np.where((s.kind == 'pinned') & (R[:, 1] < s.L['ear'][1] + .022) & (R[:, 2] < s.p.eartop + .012), np.minimum(L, .022), L); L = np.where(s.inknot(R) > .3, .034, L); edge = ss(.0, .014, R[:, 2] - s.ez - s.p.hairline['fore'] + .002 + .05 * d) * .6 + .4
+            v = {'waves': .0085 + .0085 * d, 'bob': .0085 + .0095 * d, 'curls': .0095 + .0075 * d, 'pinned': .0065 + .0020 * d}[s.kind]; return L, v * (1 - .45 * near) * edge + .0012
         if s.long:
             end = {'bob': s.L['mouth'][2] - .012, 'waves': s.L['chin'][2] - .004, 'curls': s.L['mouth'][2] + .012, 'pinned': s.L['ear'][2] - .030}[s.kind]; end = end - .010 * ss(-.05, .03, R[:, 1]); L = np.clip((R[:, 2] - end) * 1.35, .012, .20); v = {'bob': .017 + .011 * d * ss(s.L['mouth'][2] - .01, s.L['ear'][2] + .02, R[:, 2]), 'waves': .019, 'curls': .024, 'pinned': .010}[s.kind]; return L, v * (.55 + .45 * d) * (1 - .5 * near) * ss(-.004, .05, R[:, 2] - end + .02) + .0015
         low = ss(s.L['ear'][2] + .045, s.L['ear'][2] - .035, R[:, 2]); left = R[:, 0] > s.part; t = {'wavy': 1.12, 'loose': 1.25, 'slick': 1.10}.get(s.kind, 1.); L = .078 * t * (1 - d) + .034 * d; L = (np.where(left, np.minimum(L, .045), L) if s.kind != 'slick' else L) * (1 - .72 * low); vol = ({'wavy': .0165, 'loose': .0150, 'slick': .0068}.get(s.kind, .0125) * (1 - d) + .0050 * d) * (1 - .75 * low); return L, np.maximum(vol * (1 - .45 * near), .0011)

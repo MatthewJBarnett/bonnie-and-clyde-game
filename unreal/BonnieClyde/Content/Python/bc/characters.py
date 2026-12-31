@@ -1043,7 +1043,12 @@ def first_words():
     data = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data')
     words = set()
     with open(os.path.join(data, 'missions.json'), encoding='utf-8') as handle:
-        words.update(re.findall(r'"([a-z_]+)"', json.dumps([mission for mission in json.load(handle) if mission['id'] in FIRST_MISSIONS])))
+        missions = json.load(handle)
+    words.update(re.findall(r'"([a-z_]+)"', json.dumps([mission for mission in missions if mission['id'] in FIRST_MISSIONS])))
+    # Whoever gives or has something to say in the other jobs of the small game (as in audio.first). Of a job that is shorter there, only that part.
+    with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'Config', 'DefaultGame.ini'), encoding='utf-8') as handle:
+        offers = re.findall(r'^\+Offers=(\w+)', handle.read(), re.M)
+    words.update(re.findall(r'"([a-z_]+)"', json.dumps([mission.get('town') or mission for mission in missions if mission['id'] in offers])))
     with open(os.path.join(data, 'residents.json'), encoding='utf-8') as handle:
         words.update(row['id'] for row in json.load(handle) if 'grapevine' in json.dumps([row.get('home'), row.get('work'), row.get('routine')]))
     return words

@@ -1,6 +1,7 @@
 # A second Mac that builds the game
 For a Mac with an Apple chip, for example an M5 Max. Not tried on a Mac yet.
 1. From the App Store: **Xcode**. Open it once and let it finish.
+   Apple's shader compiler is a download of its own, free: `xcodebuild -downloadComponent MetalToolchain`. `check` says whether it is missing. Xcode 27.3 with Unreal 5.8.2 is the pair that has been seen to work.
 2. From the Epic Games Launcher: **Unreal Engine 5.8** (Library, plus sign). iOS, Android and Windows parts can be left out.
 3. **120 GB free.** The art alone is about 14 GB, the finished assets are larger.
 4. In a terminal:

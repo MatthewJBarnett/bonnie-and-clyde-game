@@ -18,6 +18,8 @@ need "$(yes_if test "$(uname -m)" = arm64)" "a Mac with an Apple chip"
 need "$(yes_if test -d "$UE_ROOT/Engine/Build/BatchFiles")" "Unreal Engine 5.8 in $UE_ROOT (Epic Games Launcher, Library; elsewhere: set UE_ROOT)"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so that it could finish installing"
+need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If only this is missing, paste: xcodebuild -downloadComponent MetalToolchain"
+echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (known to work together: Xcode 27.3 and Unreal 5.8.2)"
 FREE=$(df -g . | awk 'NR==2 {print $4}')
 need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FREE:-0} GB)"
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }

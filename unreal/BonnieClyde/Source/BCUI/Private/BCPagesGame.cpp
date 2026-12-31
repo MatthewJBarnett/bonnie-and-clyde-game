@@ -228,118 +228,34 @@ namespace
 
 		virtual TSharedRef<SWidget> Build() override
 		{
-			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Map"), EFace::Head, 26.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)
-				[
-					SNew(SBox).MinDesiredHeight(48.f)[ LiveWords([Weak = TWeakPtr<SBCMap>(Map)]() { const TSharedPtr<SBCMap> Pinned = Weak.Pin(); return Pinned.IsValid() ? Pinned->GetUnderPointer() : FString(); }, EFace::Bold, 15.f, Ink, ETextJustify::Left, true) ]
-				]
-				+ SVerticalBox::Slot().AutoHeight()[ Rule() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("Jobs"), EFace::Bold, 15.f) ];
-			const TWeakPtr<SBCMap> WeakMap = Map;
-			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
-			int32 Jobs = 0;
-			for (const bool bStoryFirst : { true, false })
-			{
-				for (const FBCUIMarker& Marker : UI()->GetHud().Markers)
-				{
-					if (Marker.Card.Title.IsEmpty() || Marker.Card.bStory != bStoryFirst)
-					{
-						continue;
-					}
-					++Jobs;
-					const FVector Place = Marker.Position;
-					const FName Id = Marker.Id;
-					Side->AddSlot().AutoHeight()
-					[
-						Button(FName(*(TEXT("job_") + Id.ToString())),
-							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(Marker.Card.bStory), 24.f, 24.f) ]
-							+ SHorizontalBox::Slot().FillWidth(1.f)
-							[
-								SNew(SVerticalBox)
-								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Title, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
-								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Giver + TEXT(", ") + Distance(FVector::Dist2D(Place, UI()->GetHud().Place)), EFace::Text, 13.f, Ink, ETextJustify::Left, true) ]
-							],
-							[WeakMap, Weak, Place, Id]()
-							{
-								// The same button twice must not take the mark away again.
-								if (Weak.IsValid() && Weak->GetHud().Markers.ContainsByPredicate([Id](const FBCUIMarker& One) { return One.Id == Id && !One.bEdge; }))
-								{
-									Weak->RunAction(TEXT("journal.track"), Id);
-								}
-								if (const TSharedPtr<SBCMap> Pinned = WeakMap.Pin())
-								{
-									Pinned->CentreOn(Place);
-								}
-							}, true)
-					];
-				}
-			}
-			if (Jobs == 0)
-			{
-				Side->AddSlot().AutoHeight()[ Words(UI()->GetHud().bObjective ? TEXT("You are in the middle of a job. Follow the red line to the yellow mark.") : TEXT("None at the moment."), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
-			}
-			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Words(TEXT("You and your friends"), EFace::Bold, 15.f) ];
-			for (const FBCCrewView& Member : UI()->GetHud().Crew)
-			{
-				const FVector Place = Member.Place;
-				const FString Label = FString::Printf(TEXT("%d  %s%s"), Member.Slot + 1, *Member.Name, Member.bLocal ? TEXT(" (you)") : TEXT(""));
-				Side->AddSlot().AutoHeight()
-				[
-					Button(FName(TEXT("crew"), Member.PlayerId + 1),
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(TEXT("i_player"), 18.f, 18.f, CrewColour(Member.Slot)) ]
-						+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Label, EFace::Text, 14.f) ],
-						[WeakMap, Place]() { if (const TSharedPtr<SBCMap> Pinned = WeakMap.Pin()) { Pinned->CentreOn(Place); } }, Member.bHasPlace)
-				];
-			}
-			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Rule() ];
-			struct FJobSign { FName Icon; const TCHAR* Text; };
-			const FJobSign JobSigns[] = { { JobIcon(true), TEXT("Story") }, { JobIcon(false), TEXT("Side job") }, { FName(TEXT("i_goal")), TEXT("Go here") } };
-			for (const FJobSign& Sign : JobSigns)
-			{
-				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(Sign.Icon, 24.f, 24.f) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Sign.Text, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
-				];
-			}
-			struct FSign { const TCHAR* Icon; const TCHAR* Text; };
-			static const FSign Signs[] = {
-				{ TEXT("i_safehouse"), TEXT("Bed") }, { TEXT("i_bank"), TEXT("Bank") },
-				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys anything") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Station") } };
+			// The map, and one row that says what the signs are. Which job: under Jobs, or the mark itself.
+			struct FSign { FName Icon; const TCHAR* Text; bool bOwnColours; };
+			const FSign Signs[] = {
+				{ JobIcon(true), TEXT("Story"), true }, { JobIcon(false), TEXT("Job"), true }, { FName(TEXT("i_goal")), TEXT("Go here"), true },
+				{ FName(TEXT("i_safehouse")), TEXT("Bed"), false }, { FName(TEXT("i_bank")), TEXT("Bank"), false }, { FName(TEXT("i_shop")), TEXT("Shop"), false },
+				{ FName(TEXT("i_money")), TEXT("Sell"), false }, { FName(TEXT("i_doctor")), TEXT("Doctor"), false }, { FName(TEXT("i_police")), TEXT("Police"), false } };
+			const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			for (const FSign& Sign : Signs)
 			{
-				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 10.f, 0.f)[ Picture(Sign.Icon, 18.f, 18.f, Ink) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Sign.Text, EFace::Text, 14.f) ]
-				];
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 7.f, 0.f)[ Picture(Sign.Icon, 24.f, 24.f, Sign.bOwnColours ? FLinearColor::White : Ink) ];
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 24.f, 0.f)[ Words(Sign.Text, EFace::Bold, 15.f) ];
 			}
-			const bool bPad = UI()->IsGamepad();
-			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 12.f)
-			[
-				Words(bPad ? TEXT("Left stick: move the map.\nRight stick: zoom.\nA: flag.\nX: remove the flag.")
-					: TEXT("Drag: move the map.\nMouse wheel, + or -: zoom.\nClick: flag. Click it to remove it.\nH: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
-			];
-			Side->AddSlot().AutoHeight()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ];
-			const TSharedRef<SScrollBox> Legend = Scroll();
-			Legend->AddSlot()[ Side ];
-
 			return SNew(SOverlay)
 				+ SOverlay::Slot()[ SNew(SImage).Image(Brush(TEXT("ink"))) ]
 				+ SOverlay::Slot().Padding(30.f)
 				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Map.ToSharedRef() ]
-					+ SHorizontalBox::Slot().AutoWidth()
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().FillHeight(1.f)[ Map.ToSharedRef() ]
+					+ SVerticalBox::Slot().AutoHeight()
 					[
-						SNew(SBox).WidthOverride(320.f * FMath::Max(1.f, GetTextScale()))
+						SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(FMargin(22.f, 8.f))
 						[
-							SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(FMargin(22.f, 20.f))[ Legend ]
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+							[
+								SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[ Row ]
+							]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]
 						]
 					]
 				];

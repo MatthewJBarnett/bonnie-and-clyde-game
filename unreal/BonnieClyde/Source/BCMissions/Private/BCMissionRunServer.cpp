@@ -1235,7 +1235,7 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		{
 			bHeld = false;
 			HeldFor = 0.f;
-			Fail(TEXT("Arrested"), true);
+			Fail(TEXT("You were arrested."), true);
 		}
 		else if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{

@@ -471,7 +471,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			}
 			Signs.Add(At);
 			ShopSign(Shop.Icon, At, Mark);
-			if (!bSmall && Scale > 0.9f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
+			if (!bSmall && Scale > 2.4f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
 			{
 				P.Text(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, Print, 0.5f);
 			}

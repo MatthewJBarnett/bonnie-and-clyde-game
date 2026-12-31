@@ -283,7 +283,7 @@ FString ABCMissionRun::GetObjectiveText() const
 	}
 	if (bHeld)
 	{
-		return TEXT("The job can wait. Get out of jail first: pay, talk, or pick the lock");
+		return TEXT("Get out of *jail* first");
 	}
 	if (!LeftBehind.IsNone())
 	{

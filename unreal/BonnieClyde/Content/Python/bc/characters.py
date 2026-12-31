@@ -1052,12 +1052,12 @@ def _build(first):
     before = build_inputs.load(os.path.join(source_root(), '..')) or {}
     lost = [person for person in everybody if not LIB.does_directory_exist(ROOT + '/' + person)]
     fresh = {person for person, files in everybody.items() if person in lost or not all([is_done(ROOT + '/' + person, path) for path in files])}
-    if before.get('dress') in (look, *build_inputs.SAME_LOOK.get(look, ())):
-        # Dressed before there were such notes, by functions that are the same as now.
-        for person in everybody:
-            old = STAMPS.get('dressed|' + person)
-            if old and old != look and '.' in old:
-                STAMPS['dressed|' + person] = look
+    same = build_inputs.SAME_LOOK.get(look, ())
+    for person in everybody:
+        old = STAMPS.get('dressed|' + person)
+        # Dressed by an older version that makes people look exactly the same. Or before there were such numbers (then it is a date), by functions that are the same as now.
+        if old in same or old and '.' in old and before.get('dress') in (look, *same):
+            STAMPS['dressed|' + person] = look
     undressed = {person for person in everybody if person in fresh or 'default' in fresh or STAMPS.get('dressed|' + person) != look or not LIB.does_asset_exist(ROOT + '/DA_Body_' + person)}
     shared = get_or_create('DA_AnimSet', ROOT, unreal.BCAnimSet, data_factory(unreal.BCAnimSet))
 
@@ -1066,6 +1066,7 @@ def _build(first):
     order = sorted(undressed, key=lambda person: (person not in cast, person not in ai.LOOKS))
     order = [person for person in ([next(iter(everybody))] if everybody and skeleton is None else []) + ['default'] if person in undressed] + order
     order = list(dict.fromkeys(order))
+
     def make(person, files, new_file):
         """1 when the person is ready. Nothing of what is written down counts before it is on the disk."""
         nonlocal skeleton

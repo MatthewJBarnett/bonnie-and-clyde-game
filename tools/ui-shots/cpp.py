@@ -77,7 +77,7 @@ class Obj:
 
 class Class:
     def __init__(self, name, base):
-        self.name, self.base, self.fields, self.methods, self.args = name, base, [], {}, {}
+        self.name, self.base, self.fields, self.methods, self.args, self.promised = name, base, [], {}, {}, {}
 
 
 TYPES = {'int32', 'int64', 'uint8', 'uint32', 'float', 'double', 'bool', 'auto', 'void', 'TCHAR', 'int'}
@@ -155,7 +155,7 @@ class Parser:
                 i = j
             else:
                 break
-        while i < len(t) and t[i] in (('op', '*'), ('op', '&'), ('op', '&&'), ('id', 'const')):
+        while i < len(t) and t[i] in (('op', '*'), ('op', '&'), ('id', 'const')):
             i += 1
         return i
 
@@ -167,7 +167,7 @@ class Parser:
         if e is None or e >= len(self.t) or self.t[e][0] != 'id' or e == self.i:
             return None
         after = self.t[e + 1] if e + 1 < len(self.t) else ('end', None)
-        return e if after in (('op', '='), ('op', ';'), ('op', '('), ('op', '['), ('op', '{'), ('op', ','), ('op', ':'), ('op', ')'), ('end', None)) else None
+        return e if after in (('op', '='), ('op', ';'), ('op', '('), ('op', '['), ('op', '{'), ('op', ','), ('op', ':')) else None
 
     # ---- statements
     def block(self):
@@ -277,7 +277,7 @@ class Parser:
             return ('do', self.expression())
         type_ = self.t[self.i:name]
         ref = ('op', '&') in type_ or ('op', '*') in type_
-        words = [x[1] for x in type_ if x[1] not in ('const', 'static', 'constexpr', '&', '*', 'inline', 'mutable')]
+        words = [x[1] for x in type_ if x[0] == 'id' and x[1] not in ('const', 'static', 'constexpr', 'inline', 'mutable')]
         self.i = name
         rows = []
         while True:
@@ -530,13 +530,17 @@ class Program:
                         continue
                     cls = self.classes.get(path[-2])
                     if cls:
-                        cls.methods.setdefault(path[-1], []).append((args, body))
-                    else:
-                        self.late.setdefault(path[-2], {}).setdefault(path[-1], []).append((args, body)) if hasattr(self, 'late') else None
+                        # Values that are left out stand where the function was promised.
+                        mine = parameters(args)
+                        for row in map(parameters, cls.promised.get(path[-1], [])):
+                            if len(row) == len(mine):
+                                mine = [(n, v if v is not None else row[i][1]) for i, (n, v) in enumerate(mine)]
+                        cls.methods.setdefault(path[-1], []).append([mine, None, body])
                 else:
                     # A constant made with brackets looks like a function without a body.
                     try:
-                        self.run(Parser(p.t[start:p.i + 1]).init_declaration(), self.globals, None)
+                        if args and args[0][0] != 'id':
+                            self.run(Parser(p.t[start:p.i + 1]).init_declaration(), self.globals, None)
                     except Exception:
                         pass
                     p.eat(';')
@@ -612,6 +616,8 @@ class Program:
                     p.i += 1
                 if p.at('{'):
                     c.methods.setdefault(n, []).append((args, p.skip('{', '}')))
+                else:
+                    c.promised.setdefault(n, []).append(args)
             elif p.at('{'):
                 p.skip('{', '}')
             p.eat(';')
@@ -769,7 +775,7 @@ class Program:
         raise NameError(full)
 
     def member(self, o, name):
-        if isinstance(o, Obj):
+        if isinstance(o, Obj) and not self.world.waits(o, name):
             if name in o.__dict__:
                 return o.__dict__[name]
             m, c = self.method(o, name)
@@ -835,6 +841,8 @@ class Program:
             if isinstance(fn, Class):
                 o = self.new(fn)
                 return o
+            if not callable(fn):
+                raise TypeError(f'{name} is no function but {fn!r}')
             return fn(*args)
         if k == 'member':
             return self.member(self.value(e[1], env, this), e[2])

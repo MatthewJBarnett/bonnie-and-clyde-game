@@ -43,6 +43,7 @@ Never commit on `play` itself. Until the branch exists, `Update and Play.command
 
 ### Which art belongs to which code
 `docs/unreal/art.json` names one commit for each branch `art-*`. `second_mac.sh` fetches exactly these, so nobody has new code with old art or the other way round. Whoever pushes art that the code needs: `tools/art-list.sh take cast people`, in the same commit as the code. `tools/art-list.sh` alone says what is newer on GitHub. If something does not arrive, `second_mac.sh` stops before it compiles, and `Update and Play.command` starts the version that ran before. Whoever makes art on this computer: `SKIP_ART=1`.
+**Rows over rows:** a branch named in `"over"` lies over the older ones, in that order, the last one wins. Its files replace those of the same name; the rows of its `catalog_<name>.json` replace the rows of the same name in whichever catalog they stand (`Scripts/art_rows.py`), and a file in pieces replaces all old pieces. When something below is fetched anew, what lies over it is laid again. To add one: `tools/art-list.sh over next-horses`. So a new car, horse or person needs only its own files, not the whole old branch.
 
 ### The day `next` becomes `main`
 Rehearsed on 31 December, 07:55 UTC, with `c39c569e` (main) and `bc6c246c` (next) in a copy: four conflicts, nothing lost, nothing to export anew.

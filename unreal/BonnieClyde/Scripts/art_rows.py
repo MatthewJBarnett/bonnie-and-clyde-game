@@ -53,6 +53,13 @@ def main(fetched, art):
                     write(staged, old)
                     replaced += len(hits)
             left = [r for r in rows if name_of(r) not in placed]
+            # Where the rows stand inside of one catalog.json ({"people": [...]}), the scripts read only that file: newcomers go there too.
+            whole = next((f for f in (os.path.join(here, 'catalog.json'), os.path.join(folder, 'catalog.json')) if os.path.exists(f)), None)
+            if left and whole and isinstance(read(whole), dict):
+                old = read(whole)
+                rows_of(old).extend(left)
+                write(os.path.join(here, 'catalog.json'), old)
+                left = []
             before = os.path.join(folder, own)
             if os.path.exists(before):
                 # The branch has been here before: what it no longer names stays.

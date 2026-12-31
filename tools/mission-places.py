@@ -222,7 +222,9 @@ def settle(W, r):
         best = min(((math.dist((r.x, r.y), t[:2]), t) for _, T in W.tunnels for t in T), default=(1e9, None), key=lambda q: q[0]); h = W.house(r.x, r.y, min(2500, best[0])); c = h and next((q for q in h.b.get('rooms', []) if q['l'] < 0), None)
         if c: r.house = h; u, v = h.local(r.x, r.y); k, m = min(80, (c['x1'] - c['x0']) / 2), min(80, (c['y1'] - c['y0']) / 2); r.x, r.y = h.world(min(max(u, c['x0'] + k), c['x1'] - k), min(max(v, c['y0'] + m), c['y1'] - m))
         elif best[0] < 6000: r.x, r.y = best[1][:2]
-        else: r.slot = 'open'; r.notes.append(('FAULT', 85, 'is meant below the ground, and there is no cellar within 25 m and no tunnel within 60 m'))
+        else:
+            o = W.house(r.x, r.y); q = min((math.dist((r.x, r.y), t[:2]), i) for i, T in W.tunnels for t in T); r.slot = 'in' if o else 'open'; r.house = o
+            r.notes.append(('CHECK', 55, f'is meant below the ground: {o.id} has no cellar, so it is the ground floor') if o else ('FAULT', 85, f'is meant below the ground and lies in the open: no cellar within 25 m, {q[1]} is {q[0] / 100:.0f} m off'))
     elif r.slot in ('in', 'roof'):
         h = W.house(r.x, r.y, 1800)
         if h is None: r.notes.append(('CHECK' if W.places.get(r.meant or '', {}).get('type') in OPEN_AIR or r.meant is None else 'FAULT', 70, 'is meant inside a house, and none is within 18 m: under the open sky')); r.slot = 'open'
@@ -248,7 +250,7 @@ def settle(W, r):
 
 
 CAR = 260
-def look(W, s, use):
+def look(W, s, use, radius=0):
     """use: person, car (a car stands there), drive (somebody drives there), pass (a gate of a race)"""
     out = list(s.notes); add = lambda *a: out.append(a); x, y = s.x, s.y
     if abs(x) > HALF - 4000 or abs(y) > HALF - 4000: add('FAULT', 99, 'is at the edge of the world'); return out
@@ -260,7 +262,8 @@ def look(W, s, use):
     if dep > 60 and not (onb and (s.slot == 'road' or onroad)): add('FAULT' if dep > 130 or use != 'person' else 'CHECK', 92 if dep > 130 else 60, f'stands in {wet}, {dep / 100:.1f} m deep')
     elif dep > 25 and not onb: add('CHECK', 30, f'stands in {wet}, {dep:.0f} cm deep')
     a = W.slope(x, y); lim = 48 if use == 'person' else 24
-    if a > lim and not onroad and not onb: add('FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
+    near = use in ('drive', 'pass') and road and road[0] < road[1] + radius      # the road itself lies inside the circle
+    if a > lim and not onroad and not onb: add('CHECK' if near else 'FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
     elif a > lim - 12 and use != 'person' and not onroad and not onb: add('CHECK', 25, f'a car on a slope of {a:.0f} degrees')
     rl = W.rails.near(x, y, 1200)
     if rl and rl[0] < (170 if use == 'person' else 300) and use != 'pass': add('CHECK' if onroad and use != 'car' else 'FAULT', 78 if use == 'car' else 50, f'is on the rails, {rl[0] / 100:.1f} m from the middle of the track')
@@ -270,7 +273,7 @@ def look(W, s, use):
         if W.tree(x, y, 5): add('CHECK', 20, 'is in the trunk of a tree')
         return out
     if not onroad:
-        if not road: add('FAULT' if use != 'car' else 'CHECK', 72, 'is more than 130 m from any road')
+        if not road and W.places.get(s.meant or '', {}).get('type') not in ('racetrack', 'airfield'): add('FAULT' if use != 'car' else 'CHECK', 72, 'is more than 130 m from any road')
         if t: add('FAULT' if use == 'car' and t[3] > 0 else 'CHECK', 66 if t[3] > 0 else 29, f'a car stands in a {t[0]}' if t[3] > 0 else f'a {t[0]} stands close to the car')
         if use == 'car':
             for k in range(8):
@@ -337,7 +340,7 @@ def missions(W, say):
                 if drive:
                     q = W.roads.near(s.x, s.y, 13000); named = isinstance(p, str) or p.get('loc') or (p.get('ref') or [''])[0] == 'front'
                     if named and q and q[0] > max(200, (st.get('radius') or 8) * 100 - 200): s = Spot(q[3][0], q[3][1], 'road')
-                rows = look(W, s, 'drive' if drive else 'person')
+                rows = look(W, s, 'drive' if drive else 'person', (st.get('radius') or 8) * 100)
                 # A wide circle: beside the point is good enough.
                 if (st.get('radius') or 0) >= 10 and not drive: rows = [('CHECK' if 'slope' in x or 'deep' in x or 'middle of a' in x else v, n, x) for v, n, x in rows]
                 say(m['id'], w, 'goal', rows, s)
@@ -348,10 +351,11 @@ def missions(W, say):
                         if far is None: say(m['id'], w, 'way', [('FAULT', 86, f'no way on foot from the last place, {d / 100:.0f} m off')], s)
                         elif far > d / 100 * 3 + 80: say(m['id'], w, 'way', [('CHECK', 38, f'{d / 100:.0f} m off, and {far:.0f} m to walk')], s)
                 here = s
+            afoot = st.get('onFoot') or t == 'follow' and any(q['key'] == st.get('key') and q['type'] == 'ped' and q.get('behavior') != 'drive' for x in m['stages'] for q in x.get('spawn') or [])
             for k in ('checkpoints', 'path'):
                 for n, p in enumerate(st.get(k) or []):
                     s = resolve(W, p, actors); seen += 1
-                    if s: say(m['id'], w, f'gate {n + 1}', look(W, s, 'person' if st.get('onFoot') else 'pass'), s); here = s
+                    if s: say(m['id'], w, f'gate {n + 1}', look(W, s, 'person' if afoot else 'pass', 1200), s); here = s
             for j in st.get('friends') or []:
                 for q in j['steps']:
                     s = resolve(W, q['at'], actors); seen += 1
@@ -364,7 +368,7 @@ def missions(W, say):
                 for k in np.linspace(.06, 1, 32):
                     if dist * k < 250: continue
                     h = W.house(b.x + (e[0] - b.x) * k, b.y + (e[1] - b.y) * k); z = W.at(b.x, b.y) + 130 + (up - 130) * k
-                    if h and h is not target and h is not wanted and h.z + h.h > z: note.append(('FAULT' if k < .25 else 'CHECK', 48 + (1 - k) * 30, f'shot {n + 1}: {h.id} stands between the camera and what it looks at, {dist * k / 100:.0f} of {dist / 100:.0f} m')); break
+                    if h and h is not target and h is not wanted and h.z + h.h > z: note.append(('FAULT' if k < .25 and dist < 12000 else 'CHECK', 48 + (1 - k) * 30, f'shot {n + 1}: {h.id} stands between the camera and what it looks at, {dist * k / 100:.0f} of {dist / 100:.0f} m')); break
                 gz = W.at(*e)
                 if gz > W.at(a.x, a.y) + up + 400: note.append(('CHECK', 40, f'shot {n + 1}: the camera is {(gz - W.at(a.x, a.y) - up) / 100:.0f} m inside a hill'))
                 say(m['id'], w, 'scene', note, a)

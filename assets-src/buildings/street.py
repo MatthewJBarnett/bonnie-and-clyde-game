@@ -7,10 +7,11 @@ def lump(p, x, y, z, r, slot, rng, flat=.8, n=12, m=8):
     X, Y = r * k * np.cos(B) * np.cos(C_) * s, r * k * np.cos(B) * np.sin(C_); p.grid(np.stack([x + X * np.cos(t) - Y * np.sin(t), y + X * np.sin(t) + Y * np.cos(t), np.maximum(z + r * flat * k * np.sin(B), -.004)], -1), slot)
 def fresh(p):
     rng = np.random.default_rng(4)
-    for i in range(15): d, a = .15 * math.sqrt(rng.random()), rng.uniform(0, 6.28); r = rng.uniform(.026, .036); lump(p, d * math.cos(a), d * math.sin(a), r * .7 + max(0, .055 - d * .5) * (i % 2), r, 'dung', rng)
+    for i in range(24): d, a = (0, .055, .09, .14)[min(3, i // 4)] * rng.uniform(.6, 1.15), rng.uniform(0, 6.28) + i * 2.4; r = rng.uniform(.024, .034); lump(p, d * math.cos(a), d * math.sin(a), max(r * .6, .075 - d * .62 + rng.uniform(-.008, .008)), r, 'dung', rng)
 def trodden(p):
     rng = np.random.default_rng(9)
-    for i in range(26): d, a = .34 * math.sqrt(rng.random()), rng.uniform(0, 6.28); r = rng.uniform(.018, .042); lump(p, d * math.cos(a), d * math.sin(a), .004, r, 'dung_dry', rng, flat=rng.uniform(.18, .4), n=9, m=6)
+    for x, y, r in ((0, 0, .13), (.12, .05, .09), (-.10, .08, .08), (.02, -.12, .07)): lump(p, x, y, 0, r, 'dung_dry', rng, flat=.13, n=24, m=9)
+    for i in range(34): d, a = .11 + .30 * rng.random() ** 2, rng.uniform(0, 6.28); r = .006 + .020 * rng.random() ** 2; lump(p, d * math.cos(a), d * math.sin(a), .002, r, 'dung_dry', rng, flat=rng.uniform(.35, .7), n=7, m=5)
 def drain(p, w=.62, d=.42):
     """Cast-iron grate in its frame, a hand's breadth of dark below. +Y is the kerb."""
     p.box(-w / 2 - .04, w / 2 + .04, -d / 2 - .04, -d / 2, -.05, .012, 'iron', .004); p.box(-w / 2 - .04, w / 2 + .04, d / 2, d / 2 + .04, -.05, .012, 'iron', .004)

@@ -276,6 +276,10 @@ class World:
         self.faces = re.findall(r'TEXT\("(\w+\.ttf)"\)', style)
         self.null, self.solid, self.empty = W('SNullWidget'), Brush('solid'), Brush('none')
         self.known = self.names()
+        self.enums = {}
+        for body in re.findall(r'enum class \w+ : uint8\s*\{(.*?)\}', open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read(), re.S):
+            for i, n in enumerate(re.findall(r'\b(\w+)\b', re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S))):
+                self.enums.setdefault(n, i)
 
     # ---- values
     def truth(self, v):
@@ -331,6 +335,8 @@ class World:
                 '|': lambda: a | b, '&': lambda: a & b, '^': lambda: a ^ b, '<<': lambda: a << b, '>>': lambda: a >> b}[op]()
 
     def cast(self, kind, v):
+        if isinstance(v, str) and kind[-1] in ('int32', 'uint32', 'uint8'):
+            return self.enums[v]
         return int(v) if kind[-1] in ('int32', 'int64', 'uint8', 'uint32') else float(v) if kind[-1] in ('float', 'double') else v
 
     def template(self, path, kind, args, program):
@@ -411,6 +417,9 @@ class World:
                 w.program.invoke(versions, [args] + w.first, w)
         return w
 
+    def waits(self, o, name):
+        return o.__dict__.get('pending') is not None and (name in self.COMMON or name in o.pending or name in ('Look', 'On', 'Press', 'Lit', 'Padding', 'Small'))
+
     def member(self, o, name):
         if o is None:
             if name in ('IsValid', 'IsSet'):
@@ -419,10 +428,9 @@ class World:
                 return lambda: None
             raise AttributeError(f'nullptr->{name}')
         if isinstance(o, Obj):
-            pending = o.__dict__.get('pending')
-            if pending is not None and (name in self.COMMON or name in ('Look', 'On', 'Press', 'Lit', 'Padding', 'Small')):
+            if self.waits(o, name):
                 def put(*a):
-                    (o.shown if name in self.COMMON else pending)[name] = a[0] if len(a) == 1 else a[1]
+                    (o.shown if name in self.COMMON else o.pending)[name] = a[0] if len(a) == 1 else a[1]
                     return o
                 return put
             if name in ('ToSharedRef', 'Get', 'Pin', 'ToSharedPtr'):
@@ -432,6 +440,9 @@ class World:
             self.done(o)
             if name in o.__dict__:
                 return o.__dict__[name]
+            found = self.find([name], o)
+            if found is not NULL:
+                return found
             raise AttributeError(f'{o.cls.name}.{name}')
         if isinstance(o, W):
             if name == 'AddSlot':
@@ -552,7 +563,7 @@ class World:
             'V2': copying.copy, 'Font': self.font, 'Measure': lambda t, f: V(*measure(t, f)), 'Brush': self.brush, 'Solid': lambda: self.solid, 'HasPicture': lambda name: bool(name) and self.brush(name) is not self.solid, 'GetTextScale': lambda: self.scale,
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
-            'HasAnyUserFocus': lambda: None, 'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
+            'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})
         for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale'):
             n['BCStyle::' + name] = n[name]
@@ -562,6 +573,8 @@ class World:
         full, head, tail = '::'.join(path), path[0], path[-1]
         if full in self.known:
             return self.known[full]
+        if isinstance(this, Obj) and tail in ('IsEnabled', 'IsHovered', 'HasAnyUserFocus'):
+            return {'IsEnabled': lambda: this.shown.get('IsEnabled') is not False, 'IsHovered': lambda: False, 'HasAnyUserFocus': lambda: S() if this.__dict__.get('focus') else None}[tail]
         if tail == 'ChildSlot' and this is not None:
             s = Slot()
             s.owner = this

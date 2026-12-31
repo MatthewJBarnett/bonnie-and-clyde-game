@@ -289,6 +289,11 @@ def draw(name, size):
     if kind:
         makers = [f for f in p.functions if f.startswith('BCPages::Make') and f != 'BCPages::Make']
         page = next(x for x in (p.invoke(p.functions[f], [kind, g], None) for f in makers) if x is not None)
+        # The button that has the keys when the page opens
+        w.done(page)
+        first = p.invoke(p.method(page, 'FindFocus')[0], [], page)
+        if first is not None and kind != 'Note':
+            first.focus = True
         w.draw(page, P)
     return P.finish(), P
 

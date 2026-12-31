@@ -21,7 +21,7 @@ def _valid(k):
 def spread_(): return {k: v for k, v in SPREAD.items() if v and _valid(k)}
 def skull(sh):
     """seen in clay: these measures move the crown by centimetres and make eggs and cones; a real skull is about as high above the eyes as the chin lies below"""
-    for k, m in (('forehead/forehead-nubian', .11), ('forehead/forehead-scale-vert', .16), ('head/head-scale-vert', .22), ('head/head-triangular', .28), ('head/head-diamond', .24), ('head/head-oval', .30), ('nose/nose-scale-depth', .50), ('nose/nose-point', .55), ('nose/nose-trans', .4)):
+    for k, m in (('forehead/forehead-nubian', .11), ('forehead/forehead-scale-vert', .16), ('head/head-scale-vert', .22), ('head/head-triangular', .28), ('head/head-diamond', .24), ('head/head-oval', .30), ('nose/nose-scale-depth', .50), ('nose/nose-point', .55), ('nose/nose-trans', .4), ('mouth/mouth-angles', .34), ('mouth/mouth-upperlip-middle', .35), ('mouth/mouth-lowerlip-middle', .35), ('mouth/mouth-scale-depth', .4)):
         if k in sh: sh[k] = float(m * np.tanh(sh[k] / m))
 BONES = json.load(open(BONESF)) if os.path.exists(BONESF) else {} # id -> number: people who came out too much like somebody else, given other bones (clay.py apart writes bones.json)
 def other_bones(D):
@@ -29,7 +29,9 @@ def other_bones(D):
     if not n: return D
     r = rng_of(f"{D['id']}:bones{n}"); sh = D['shape']
     for k, s in {**spread_(), **MORE}.items():
-        if _valid(k) and k.split('/')[0] in ('nose', 'mouth', 'chin', 'cheek', 'head', 'eyes', 'eyebrows'): sh[k] = float(np.clip(sh.get(k, 0) * .6 + r.normal(0, .8) * s, -.95, .95))
+        q = float(r.normal(0, .8)) * s
+        if abs(sh.get(k, 0)) >= .6 and k.split('/')[0] != 'mouth': continue # said in the description, or already strong
+        if _valid(k) and k.split('/')[0] in ('nose', 'mouth', 'chin', 'cheek', 'head', 'eyes', 'eyebrows'): sh[k] = float(np.clip(sh.get(k, 0) * .6 + q, -.95, .95))
     skull(sh); return D
 def stranger(seed, sex='male', age=None, origin=None, weight=None, muscle=None, tall=None, strength=1.):
     """an invented face and build, never the average"""

@@ -97,9 +97,13 @@ class Known:
 def run(names=None):
     from bc import keep
     importlib.reload(build_inputs)
+    build_inputs.content = keep.content
+    keep.place('')
+    keep.say('Looking at what has changed. The first time every file is read, a minute or two')
     asked = bool(names)
     names = list(names) if names else steps()
     known = Known()
+    keep.remember_files()
     old = [] if asked or os.environ.get('BC_AGAIN') else [name for name in names if known.same(name)]
     todo = [name for name in names if name not in old]
     if old:

@@ -15,7 +15,7 @@ const shot=(where,from,look,dur,lines=[],o={})=>({cam:{at:where,from,look,fov:o.
 const DRAIN=road('dallas_boxing',-70,30);
 
 const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'driving',date:'March 1932',
- giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:20,heatMax:2},
+ giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:0,heatMax:2},
  blurb:'A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.',
  setup:{hour:21,weather:'clear'},
  spawn:[res('tully','worker','Tully Banks','tully_banks',at('west_dallas_scrap',2,1),{behavior:'work'})],
@@ -94,7 +94,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
   label('opal'),
   {type:'escort',key:'arlo',at:'dallas_paper',objective:'Take Arlo to the Dallas Dispatch',failIf:[{dead:'arlo'}],spawn:[res('opal','woman_town','Opal Reeves','opal_reeves','dallas_paper')]},
   {type:'dialogue',with:'opal',lines:[
-   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the third of March?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
+   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
    ['opal',"That's good enough for me. Sit down at my desk, Mr. Finney, and tell me everything. You'll be safe here."]]},
   jump('home'),
   label('dunning'),
@@ -132,7 +132,7 @@ bonnie: I'm not Captain Teller. It's your money. Buy something for your son.
  epilogue:'Tully\'s buyer painted the Packard green and sold it to a dentist in Joplin.'};
 
 const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme:'driving',date:'June 1932',
- giver:{name:'Hattie Yoder',preset:'woman_town',location:'dallas_pawn',resident:'hattie_yoder'},requires:{afterDay:110,heatMax:2},
+ giver:{name:'Hattie Yoder',preset:'woman_town',location:'dallas_pawn',resident:'hattie_yoder'},requires:{afterDay:111,heatMax:2},
  blurb:"Hattie Yoder owes a bank in Boise City three hundred and sixty dollars. If she does not pay by three o'clock today, the banker takes her store. Her bus has broken down.",
  setup:{hour:14,weather:'heat'},
  spawn:[res('hattie','woman_town','Hattie Yoder','hattie_yoder',at('dallas_pawn',2,2),{behavior:'follow'}),res('sol','man_town','Sol Adler','sol_adler',at('dallas_pawn',1,-1),{behavior:'work'})],

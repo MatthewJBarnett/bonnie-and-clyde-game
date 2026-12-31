@@ -21,7 +21,7 @@ import {F,B,R,RH,on,withCrew} from './_story_kit.js';
 // Historical date shown on the card, and the earliest day of play the story can be offered (day 0 is 1 March 1932, as in every pack).
 const WHEN={
  general_delivery:['6 August 1932',158], breadline:['14 November 1932',258], house:['20 January 1933',325], cellar:['12 February 1933',348], dust_card:['2 April 1933',397], strike:['11 April 1933',406],
- visiting:['3 September 1933',551], masks:['31 October 1933',609], burial:['5 December 1933',644], hooverville:['8 February 1934',709], widow:['14 May 1933',439]};
+ visiting:['3 September 1933',551], masks:['31 October 1933',609], burial:['12 July 1932',133], hooverville:['8 February 1934',709], widow:['14 May 1933',439]};
 
 // Placement. A bare location id is its front door. Open ground is measured from the middle of the lot; buildings use the story kit, which knows
 // their real door, back wall and road, so nobody stands inside a wall when the map is regenerated.
@@ -681,7 +681,7 @@ const burial={
  ],
  rewards:{money:50,sympathy:6,fame:1,items:{whiskey:2,pie:2}},
  medals:[{id:'kindly',text:'Deliver the catfish with more than 70% vehicle health',test:'vehicleHealth>70'},{id:'pall',text:'Never be seen behind the church',test:'stealth'},{id:'peace',text:'Kill no one',test:'noKills'}],
- news:{headline:'REPEAL! AND A LIVELY FUNERAL',body:'Bienville Parish celebrated the end of Prohibition on Tuesday and also held the burial of Ennis Fontenot, late of Piney Woods Lumber. The witnesses had been drinking and do not agree on what happened at the service. The coffin is said to have smelled strongly of fish.'},
+ news:{headline:'A LIVELY FUNERAL',body:'Ennis Fontenot, late of Piney Woods Lumber, was buried at Mount Zion on Tuesday, in great heat. The witnesses do not agree on what happened at the service. The coffin is said to have smelled strongly of fish.'},
  epilogue:'A stone at Mount Zion has Ennis Fontenot\'s name on it. There are a hundred and fifty-eight pounds of catfish under it.'};
 
 const hooverville={

@@ -91,9 +91,9 @@ Read from the code, not played.
 "Open" means that it can be taken at any later time; its card then shows the day on which it is played. A job tied to a day closes after it. "Lie low until there is news" stops on such a day, too, so that nobody sleeps past it.
 | Mission | Opens | Closes | After | Tied to |
 |---|---|---|---|---|
-| `sm_robbery_paste` | 16 Mar 1932 | open |  |  |
-| `sm_bounty_dead_only` | 21 Mar 1932 | open |  |  |
-| `sm_driving_01` | 21 Mar 1932 | open |  |  |
+| `sm_robbery_paste` | 2 Mar 1932 | open |  |  |
+| `sm_bounty_dead_only` | 4 Mar 1932 | open |  |  |
+| `sm_driving_01` | 3 Mar 1932 | open |  |  |
 | `sm_driving_02` | 19 Jun 1932 | open |  |  |
 | `bk_grapevine` (contributor 2) | 1 Jul 1932 | open |  |  |
 | `sm_dustbowl_sins` | 1 Jul 1932 | open |  |  |

@@ -33,6 +33,7 @@ Vehicles->RequestEnter(Car, 255);                                 // local playe
 ```
 A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicleInterface`. Trains implement `IBCTrainInterface`; people simply step onto them.
 - **The player never possesses the car.** The character stays possessed, so abilities, camera and shooting keep working from every seat.
+- **Running boards** (31 December, by the gameplay engineer, not compiled): pose `EBCSeatPose::Stand` instead of a seated one, `TickBoards` throws people off, `TrySwitchSeat` lets them climb in up to 65 km/h.
 - **Seats**: cars have the inside seats, a rumble seat on roadsters and coupes, and two running boards; trucks have the bed. Every car with a roof carries six, the bus twelve. `GetFireArc` says where a seat can shoot. `GetTransformAt(time)` gives the car's place up to half a second ago, for rewinding shots.
 - **Getting in**: door opens, the character plays `enter_car_l` or `enter_car_r` (made 1.5 s long, played in 1.2 s), sits down. A locked car loses its window. A computer driver is pulled out. No keys means hot-wiring for 6.5 s divided by the character's `hotwireSpeed`; the minigame can end it earlier with `FinishHotWire`. A car on its side is heaved upright first.
 - **Input** comes from `UBCInputSubsystem`: Throttle, Brake, Steer, Handbrake, Horn, Headlights, Engine, ExitVehicle, ChangeSeat. The player controller owns the mapping contexts.

@@ -11,7 +11,7 @@ import zlib
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 GAME = os.path.join(ROOT, 'unreal', 'BonnieClyde')
 DATA = os.path.join(GAME, 'Content', 'Data')
-ART = os.path.join(GAME, 'SourceArt', 'brands')
+ART = os.path.join(os.environ.get('BC_SOURCEART') or os.path.join(GAME, 'SourceArt'), 'brands')
 # Last, because bc has a brands.py of its own.
 sys.path.append(os.path.join(GAME, 'Content', 'Python', 'bc'))
 import world_buildings_compile as compile_  # noqa: E402

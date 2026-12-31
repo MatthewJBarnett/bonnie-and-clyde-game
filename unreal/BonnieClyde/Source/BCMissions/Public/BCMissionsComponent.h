@@ -193,6 +193,11 @@ private:
 	void UpdateOffers();
 	/** The mission that was finished last was of the same kind, and a day has not passed since. */
 	bool IsTooAlike(const FBCMissionDef& Def) const;
+	/** Leaves the story and at most MaxOffers side missions: those that are tied to a day first, then by their turn. */
+	void LimitOffers(TArray<FBCMissionOffer>& InOut);
+	/** Lived hours at which a side mission was offered for the first time, and those that have made room. */
+	TMap<FName, double> OfferedSince;
+	TArray<FName> StoodBack;
 	FName LastSide;
 	double LastSideHours = 0.0;
 	void UpdateGivers();

@@ -208,6 +208,8 @@ private:
 	void TellTowns() const;
 	/** The calendar waits for the story. */
 	void UpdateDate();
+	/** The calendar jumps over weeks that nobody plays: the clock goes to the hour of the chapter with it. */
+	void GoToHourOf(const FBCMissionDef& Chapter);
 	/** The chapter that is being played, or the one that can be played next, on its day or later. */
 	const FBCMissionDef* FindNextChapter() const;
 	/** What a card and the journal say. */

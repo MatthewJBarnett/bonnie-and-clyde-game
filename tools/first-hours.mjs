@@ -6,7 +6,7 @@ import fs from 'fs';import path from 'path';import {LOC} from '../src/data/locat
 const D=path.resolve(import.meta.dirname,'../unreal/BonnieClyde/Content/Data'),read=f=>JSON.parse(fs.readFileSync(path.join(D,f+'.json'))),M=read('missions'),E=read('encounters');
 const opt=(k,d)=>+(process.argv.find(a=>a.startsWith('--'+k+'='))?.split('=')[1]??d),HOURS=opt('hours',5),MAX=6;
 const COST={minigame:38,eliminate:45,defend:55,survive:0,wait:0,lose:55,escape:70,chase:70,follow:55,race:0,sneak:40,hold_up:12,collect:25,photograph:15,interact:7,steal:20,enter:8,rescue:25,escort:10,deliver:8,plant:14,destroy:20,rob:60,buy:25,choice:9,goto:4};
-const BEST={sm_driving_01:60,sm_people_burial:150,sm_robbery_yoder:240,sm_dustbowl_scarecrow:270};
+const BEST={sm_driving_01:60,sm_people_burial:120,sm_robbery_yoder:150};
 const spot=(a,from)=>{if(!a)return null;if(typeof a==='string')return LOC[a]||null;if(a.spawn)return from;if(a.x!=null)return a;const l=LOC[a.loc];return l?{x:l.x+(a.dx||0),z:l.z+(a.dz||0)}:null};
 const gap=(a,b)=>a&&b?Math.hypot(a.x-b.x,a.z-b.z):0,drive=m=>m<90?m/4:12+m*1.25/19;
 const talk=ls=>(ls||[]).reduce((n,l)=>n+Math.max(1.7,Math.min(9,String(l[1]).length*.058))+.35,0);
@@ -35,18 +35,17 @@ function play(m){const from=S.min,r=run(m,S.at),fresh=[...r.kinds].filter(k=>!CO
 const alike=m=>S.last&&(S.lived||0)*24+S.hour-S.lastAt<24&&(m.alike||[]).some(a=>(S.last.alike||[]).includes(a));
 let since=0,guard=0;
 while(S.min<HOURS*60&&guard++<400){const c=chapter();
- if(S.day<0||c?.requires.rememberedDay<0){if(c.requires.rememberedDay<0){S.day=c.requires.rememberedDay;S.hour=c.setup.hour;play(c);S.min+=.6;continue}S.day=0;S.hour=14}
+ if(S.day<0||c?.requires.rememberedDay<0){if(c.requires.rememberedDay<0){S.day=c.requires.rememberedDay;S.hour=c.setup.hour;play(c);S.min+=1.2;continue}S.day=0;S.hour=chapter().setup.hour-1;S.min+=1.2;play(chapter());since=0;look();continue}
  const ready=c&&c.requires.afterDay<=S.day,list=offers();
  if(ready&&since!==0||ready&&!list.length||ready&&log.at(-1)?.what!=='chapter'){const w=(c.setup?.hour-S.hour+24)%24;if(off(c.setup?.hour??S.hour,S.hour)>3&&w<=8)pass(w-2.5);else if(off(c.setup?.hour??S.hour,S.hour)>3){S.hour=c.setup.hour;S.min+=.4;S.lived=(S.lived||0)+1}
   S.min+=drive(gap(S.at,LOC[c.giver?.location]||S.at))/60;play(c);since=0;look();continue}
  // a job: near ones first among those that can be had now or within six hours
  const wait=m=>m.setup?.hour==null||off(m.setup.hour,S.hour)<=3?0:((m.setup.hour-3-S.hour)+24)%24,can=list.filter(m=>!alike(m)).sort((a,b)=>offers().indexOf(a)*1.4+wait(a)*.5-(offers().indexOf(b)*1.4+wait(b)*.5));
  const quota=c&&S.day>=limit()?1:3;if(can.length&&since<quota){const m=can[0],w=wait(m);if(w>9){S.min+=.5;S.lived=(S.lived||0)+1;S.day=Math.min(S.day+1,limit());S.hour=7;continue}pass(Math.max(0,w-drive(gap(S.at,LOC[m.giver?.location]))/60));pass(drive(gap(S.at,LOC[m.giver?.location]||S.at))/60);S.at=LOC[m.giver?.location]||S.at;play(m);since++;look();continue}
- if(c&&S.day<c.requires.afterDay){pass(drive(gap(S.at,LOC.barrow_station))/60);S.at=LOC.barrow_station;S.min+=.5;note('lie low','',0,{to:c.requires.afterDay});S.day=c.requires.afterDay;S.lived=(S.lived||0)+40;S.hour=7;since=0;S.last=null;continue}
- if(alikeWait())continue;pass(4);since=0}
-function alikeWait(){return false}
+ if(c&&S.day<c.requires.afterDay){pass(drive(gap(S.at,LOC.barrow_station))/60);S.at=LOC.barrow_station;S.min+=.5;const next=offers().length?c.requires.afterDay:Math.min(c.requires.afterDay,...side.filter(m=>!done.has(m.id)&&m.requires.afterDay>S.day&&(m.requires.missions||[]).every(x=>done.has(x))&&!Object.keys(m.requires.flags||{}).length).map(m=>m.requires.afterDay));note('lie low','',0,{to:next});S.day=next;S.lived=(S.lived||0)+40;S.hour=7;since=0;S.last=null;continue}
+ pass(4);since=0}
 // Between two things: a shop, a meeting, a till. Four to six minutes, and what is bought there.
-function look(){const T=S.min;const region='texas',n=E.filter(e=>!e.rip&&!/^rip_/.test(e.id)&&(e.where?.regions||[region]).includes(region)&&(e.requires?.afterDay??-9999)<=S.day&&(e.requires?.beforeDay??9999)>=S.day&&!(e.requires?.missions||[]).some(x=>!done.has(x))).length;
+function look(){const near=S.day>=0&&log.at(-1)?.what==='chapter'&&offers().find(m=>gap(S.at,LOC[m.giver?.location])<900&&off(m.setup?.hour??S.hour,S.hour)<=3&&!alike(m));if(near){pass(1);return}const region='texas',n=E.filter(e=>!e.rip&&!/^rip_/.test(e.id)&&(e.where?.regions||[region]).includes(region)&&(e.requires?.afterDay??-9999)<=S.day&&(e.requires?.beforeDay??9999)>=S.day&&!(e.requires?.missions||[]).some(x=>!done.has(x))).length;
  if(S.day>=0){note('free','',4.5,{meetings:n});pass(4.5)}else pass(1)}
 const date=d=>new Date(Date.UTC(1932,2,1)+d*864e5).toUTCString().slice(5,16),hh=h=>`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(h%1*60)).padStart(2,'0')}`;
 export {log,faults};

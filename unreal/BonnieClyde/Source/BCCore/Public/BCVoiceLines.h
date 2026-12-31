@@ -13,7 +13,7 @@ struct BCCORE_API FBCVoiceLine
 	FString Levels;
 	/** Its file: vo_<hash>, or vo_<hash>_<cast id>. */
 	FName Name;
-	/** Whose voice it is, when several people say these words. None: only one person ever says them. */
+	/** Whose voice it is, for a file without a name in it. Somebody else with the same words murmurs or has a file of their own. */
 	FName By;
 
 	/** 0 to 1 at this second of the recording. */

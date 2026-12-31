@@ -17,7 +17,7 @@ PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
 NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference', 'people'}
 ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
-           combat=['weapons'], interaction=['weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
+           combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
 BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}

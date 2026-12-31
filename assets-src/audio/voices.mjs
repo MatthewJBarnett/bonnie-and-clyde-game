@@ -1,6 +1,6 @@
 // The recorded lines of the story, made ready for the game: even in loudness, the radio through a radio, 32 kHz.
 //   node assets-src/audio/voices.mjs [folder with the vo_*.wav] [folder to write to]
-// Reads recordings/vo_*.wav (branch `voices`; never in git on main), recordings/story_lines.json and street_lines.json. Writes
+// Reads recordings/vo_*.wav (branch `voices`; never in git on main), recordings/story_lines.json, street_lines.json and side_lines.json. Writes
 //   unreal/BonnieClyde/SourceArt/audio/voices/vo_*.wav and voices.json   for Content/Python/bc/audio.py (not in git, goes with the art)
 //   unreal/BonnieClyde/Content/Data/voices.json                          length and loudness of each line, for every machine of a game, also one without sound
 import fs from 'node:fs';
@@ -44,6 +44,9 @@ const lines = JSON.parse(fs.readFileSync(path.join(here, 'recordings/story_lines
 // People in the street: vo_<hash>_<kind>, from street-lines.mjs. They may be missing one by one: whoever has no recording murmurs.
 const STREET = path.join(here, 'recordings/street_lines.json'), street = new Set();
 if (fs.existsSync(STREET)) for (const l of JSON.parse(fs.readFileSync(STREET)).lines) { const id = l.file.slice(0, -4); known.set(id, l); street.add(id); }
+// Side jobs and meetings, from side-lines.mjs. Not missed until they are released.
+const SIDE = path.join(here, 'recordings/side_lines.json'), side = fs.existsSync(SIDE) ? JSON.parse(fs.readFileSync(SIDE)) : { missions: [] };
+for (const l of side.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!side.released) street.add(l.file.slice(0, -4)); }
 // Without a single take only the table of the game is brought up to date.
 const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
 if (TAKES) fs.mkdirSync(OUT, { recursive: true });
@@ -77,13 +80,13 @@ for (const [id, line] of [...known].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
 if (TAKES) for (const f of fs.readdirSync(OUT)) if (f.endsWith('.wav') && !known.has(f.slice(0, -4))) fs.unlinkSync(path.join(OUT, f));
 if (TAKES) {
   const listed = path.join(OUT, 'voices.json'), before = fs.existsSync(listed) ? JSON.parse(fs.readFileSync(listed)).lines : [], now = new Map(before.filter(l => known.has(l.id) && fs.existsSync(path.join(OUT, l.id + '.wav'))).map(l => [l.id, l]));
-  for (const { id, seconds } of list) now.set(id, { id, seconds, over: !!known.get(id).over, ...(street.has(id) && { street: true }) });
+  for (const { id, seconds } of list) now.set(id, { id, seconds, over: !!known.get(id).over, ...(known.get(id).kind && { street: true }) });
   fs.writeFileSync(listed, JSON.stringify({ rate: RATE, lines: [...now.values()].sort((a, b) => a.id < b.id ? -1 : 1) }, null, 1) + '\n');
 }
-// What others have rendered stays: this computer may hold only some of the takes. `by`: words that several people say, and whose voice this file is.
+// What others have rendered stays: this computer may hold only some of the takes. `by`: whose voice a file without a name in it is. Other people say the same words, if not in the story then in a side job.
 const TABLE = path.join(GAME, 'Content/Data/voices.json'), table = new Map(JSON.parse(fs.readFileSync(TABLE)).filter(l => known.has(l.id)).map(l => [l.id, l]));
 for (const l of list) table.set(l.id, l);
-for (const l of table.values()) { delete l.by; const line = known.get(l.id); if (line.others) l.by = personOf(line.who); }
+for (const l of table.values()) { delete l.by; const line = known.get(l.id); if (/^vo_[0-9a-f]{8}$/.test(l.id)) l.by = personOf(line.who); }
 fs.writeFileSync(TABLE, '[\n' + [...table.values()].sort((a, b) => a.id < b.id ? -1 : 1).map(l => JSON.stringify(l)).join(',\n') + '\n]\n');
 const size = list.reduce((n, l) => n + fs.statSync(path.join(OUT, l.id + '.wav')).size, 0);
 console.log(`${list.length} lines, ${(list.reduce((n, l) => n + l.seconds, 0) / 60).toFixed(1)} minutes, ${(raw / 1e6).toFixed(0)} MB -> ${(size / 1e6).toFixed(0)} MB, ${missing.length} not recorded`);

@@ -223,3 +223,77 @@ Not in this list: news of the month (heard once), lines with a name in them, the
 | Police see you | `police spotted` | 3 + 4 | 12 | 8 | not in two hours |
 | Police have lost you | `police lost` | 3 + 3 | 12 | 8 | not in two hours |
 | Police search | `police search` | 3 + 3 | 12 | 15 | 96 minutes |
+
+## Fourth list: side jobs and meetings (NOT RELEASED, do not record yet)
+The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-src/audio/side-lines.mjs`, in the form of `story_lines.json`. It says `"released": false` until the coordinator releases it. More fields: `read` is what the voice is given when it is not what the screen shows (years, room numbers, trains); `how` is a stage direction; `person` names the speaker in `people`, where age, manner and voice stand.
+
+**What there is.** All side jobs, banks and meetings together have about 1,500,000 characters, because each line of a player exists ten times: other people 389,000, Clyde 108,000, Bonnie 112,000, the other eight 890,000. One by one: `side-lines.mjs count`.
+
+**What fits.** 134,153 characters of the story and Grapevine took about 104,000 credits, so 0.77 a character, with the second takes. Of 170,000 credits, 30,000 stay as the reserve and 14,000 go to the street. That leaves 126,000 credits, about 160,000 characters.
+| | Characters | About credits | Who hears it |
+|---|---|---|---|
+| 1. The three jobs of the Grapevine game, all ten characters | 31030 | 23900 | everybody |
+| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40862 | 31500 | everybody, because no player speaks in them |
+| 3. Side jobs in the order of the first five hours, with Clyde and Bonnie. Ready: `sm_robbery_paste`, `sm_driving_02` | 9939 | 7700 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
+| Still free, for about 16 more jobs of the third kind | about 78169 | about 60200 | |
+
+**Waiting:** `sm_driving_01`, `sm_robbery_yoder`, `sm_people_burial`, `sm_dustbowl_scarecrow` are still being changed, and the order of the first five hours is not fixed (`docs/unreal/first-hour.md`). The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone.
+
+**Voice sheet.** 132 people. 118 share 37 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, Raymond, W.D. or Henry. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
+| Voice | People (age: manner) |
+|---|---|
+| Alex Southern Calm | Leland Frye (38: worried, resigned); A listener (38: doubts it); Eugene Tarrant (31: freezing, embarrassed) |
+| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie) |
+| Brother Wayne Hudson | Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice) |
+| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Ice man (50: out of breath, generous); Pump man (45: suddenly polite) |
+| Clayton of Verified It Happened | Man in the crowd (35: excited); Mr. Lionel Tweed (41: confidential, oily); Shareholder 2 (40: stern, fair) |
+| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Elbert Nance (33: tired after the night shift) |
+| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared) |
+| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Churchgoer 1 (35: frightened, shouts) |
+| Dale Brinley | Emil Wendt (64: indignant, near tears); A third listener (62: dry); Mr. Ambrose Pettibone (62: grave, out of breath from work); Clovis Hartnett (63: stubborn, fair) |
+| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); Joplin policeman (45: shouts) |
+| Dusty - Southern American Male | Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts) |
+| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); Hank Dillard (58: rumbles, slow) |
+| Elliot Quick - Fast and Clear | Mr. J. Alvah Prine (29: eager, fast); Cyril Stope (36: fairground voice, then ashamed); Sparks Delgado (28: fast, delighted); Jeb Moon (36: salesman's voice, worn out under it) |
+| Felix Lammardo - Persuasive & Engaging | Colonel Thaddeus Dade (58: market crier; whispers when found out); Professor Alonzo Dent (55: grand, false); Mr. Loomis, auctioneer (50: auctioneer's speed); Ernest Pickard (45: boasts) |
+| Fred's Professional Voice Clone | Ted Mackey, announcer (40: big radio voice; small and frightened off the air); Leopold Fisk (39: cheerful, a little worried); Tully Banks (39: quiet here, he remembers his brother) |
+| Gravelly Charm | Released man (48: unused to speaking, slow) |
+| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); A neighbor with a rope (55: calm threat); A rider from the Double R (48: quiet, sad); Shareholder 1 (50: angry) |
+| John, A Southerner | The Great Orsini (48: grand on the stage, lost without it); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Mr. Silas Crane (58: cold and correct, then caught out) |
+| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); Dixie Rowe (25: friendly, dead tired) |
+| Kim T. / Calm Guidance | Mabel Dunning (55: on the telephone: bright, firm, hurried); A lady of the church (57: cheerful, bossy); A woman with a hat in her hands (56: very quiet); Birdie Malone (59: rough, kind) |
+| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Hattie Yoder (53: brisk, gives orders) |
+| Money Mike | Mr. Crisp (43: friendly, false; whines when caught); Jack Rusk (40: out of breath, then ashamed) |
+| Nana Margaret - Little Old Lady, Clear | Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
+| Nick - Calm & Friendly | Dean Nance (27: in a hurry); Another listener (30: impressed); Man in a striped prison uniform (30: out of breath, whispers); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
+| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Virgil Amos (46: bitter, ashamed of it) |
+| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Lucian Fenn (55: silky, then shrill); Mr. Buford Raines (56: drunk, loud, then small) |
+| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Man with an umbrella (39: cowardly) |
+| Rain - Warm Southern Storyteller | Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
+| Ricky Johnson | Finn (45: slow, puzzled); Man in the gallery (40: shouts from far); A man from the city (40: sure of himself, then not); Man with a radio (44: drunk, then sorry) |
+| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Dell Roy Mapes (29: exhausted, ashamed) |
+| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); Edna Kessler (47: exact, dignified); Nurse Colley (39: worn out, exact); Constance Whitlock (44: careful, polite, ashamed) |
+| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow) |
+| Shaun G. | Pike Mulvey, stagehand (55: grumbling, then bursts out); Mr. Walter Ives (54: fussy, reads aloud); Clem Yoder (56: gentle) |
+| Shelton | Capt. Roy Teller (49: smooth, smiling, a threat under it); A judge's cousin (50: frightened for his name); Man in grey gloves (47: soft, very polite, means it); Homer Boatright (52: low, hungry, shy) |
+| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); A soprano (35: trained voice, frightened); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
+| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); Dwight Ashlock (44: moved, holds it back) |
+| Wallace Midwest Older Conversational | Cap Purdy (71: announces the trains; quiet when he speaks of his daughter); Ned Ferris (67: almost whispers) |
+
+14 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
+| Person | Look for | Lines |
+|---|---|---|
+| Tiny Mazur | very deep, very polite, 33 | 5 |
+| Lupe Ortega | Mexican Texan, 33, quick, light accent | 3 |
+| Doña Chavela | Mexican Texan, 72, light accent | 1 |
+| Lonnie Tate | Black Texan, 22, talks fast | 4 |
+| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 10 |
+| Cecil Monroe | Black Texan, very deep, formal, precise | 5 |
+| Deacon Shaw | Black Texan, deep, slow, church voice | 6 |
+| Isaiah Booker | Black farmer, a schoolteacher's patience | 11 |
+| Mae Caldwell | Black Texan, low, says it once | 4 |
+| Farmer from the Row 1 | Black farmer, 60 | 1 |
+| Farmer from the Row 2 | Black farmer, 35 | 1 |
+| Ophelia Grant | Black bandleader, 38, proud, trained voice | 8 |
+| Trombone | Black musician, 30, dry | 1 |
+| Drums | Black musician, 22, light | 1 |

@@ -94,12 +94,13 @@ Read from the code, not played.
 | `sm_driving_01` | 1 Mar 1932 | open |  | Tuesday, the evening on which Captain Teller collects |
 | `sm_robbery_paste` | 2 Mar 1932 | open |  |  |
 | `sm_bounty_dead_only` | 4 Mar 1932 | open |  |  |
+| `sm_people_burial` | 15 Mar 1932 | open |  |  |
+| `sm_robbery_yoder` | 29 Mar 1932 | open |  | the season of dust storms |
 | `sm_driving_02` | 19 Jun 1932 | open |  |  |
 | `bk_grapevine` (contributor 2) | 1 Jul 1932 | open |  |  |
 | `sm_dustbowl_sins` | 1 Jul 1932 | open |  |  |
 | `sm_moonshine_corn` | 1 Jul 1932 | open |  |  |
 | `sm_law_alibi` | 4 Jul 1932 | open |  |  |
-| `sm_people_burial` | 12 Jul 1932 | open |  |  |
 | `sm_driving_04` | 29 Jul 1932 | open |  |  |
 | `bk_gibsland` (contributor 2) | 1 Aug 1932 | open | `bk_grapevine` |  |
 | `sm_dustbowl_rain` | 1 Aug 1932 | open |  |  |
@@ -111,7 +112,6 @@ Read from the code, not played.
 | `sm_robbery_payday` | 1 Sep 1932 | open |  |  |
 | `sm_bounty_bayou_keeps` | 2 Sep 1932 | open |  |  |
 | `sm_driving_03` | 2 Sep 1932 | open |  |  |
-| `sm_robbery_yoder` | 6 Sep 1932 | open |  |  |
 | `sm_law_costs` | 9 Sep 1932 | open |  |  |
 | `sm_showbiz_five_dollars` (contributor 2) | 12 Sep 1932 | open |  |  |
 | `sm_mystery_pond` (contributor 2) | 17 Sep 1932 | open |  |  |

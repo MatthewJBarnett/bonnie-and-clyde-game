@@ -422,15 +422,15 @@ miners_0: First dollars I get from this mine in a year.`)},
   epilogue:'Superintendent Kell did not come back. The mine now pays its men in dollars.' },
 
 // ---------------------------------------------------------------- 4. STORE
-{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:189}, date:'September 1932',
+{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:28}, date:'March 1932',
   blurb:'Hattie Yoder wants her own store robbed this afternoon, before the bank can take the money in the safe.',
   setup:{hour:14,weather:'cloudy'},
   stages:[
-   {type:'dialogue',with:'hattie',objective:'Hear what Hattie Yoder wants',spawn:[who('hattie','boise_church')],lines:L(`hattie: I know you from the newspaper. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it.
+   {type:'dialogue',with:'hattie',objective:'Hear what Hattie Yoder wants',spawn:[who('hattie','boise_church')],lines:L(`hattie: They say that you two rob stores. Good. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it.
      bonnie: You want us to rob your own store? Why?
      > any
      > floyd: You want me to rob you, ma'am? I only rob banks. Why would you want that?
-     hattie: Silas Crane has found another paper, and he says that we still owe the bank money. Tomorrow he is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it.
+     hattie: We owe money to the bank. Tomorrow Silas Crane is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it.
      clyde: And then we bring it back to you.
      > any
      hattie: Yes. You may keep fifty dollars. Please be gentle with Clem. He has a weak heart, and he doesn't know that I've asked you.`)},
@@ -512,7 +512,7 @@ miners_0: First dollars I get from this mine in a year.`)},
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
   medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
   news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him.'},
-  epilogue:'The Yoders kept their store that winter. Clem has written Hattie\'s birthday on the inside of the safe door.' },
+  epilogue:'The Yoders kept their store that spring. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 
 // ---------------------------------------------------------------- 5. MANSION (chain 2)
 { id:'sm_robbery_coat', title:'The Wrong Coat', kind:'side', theme:'robbery', giver:giver('lila','dallas_jazz'), requires:{missions:['sm_robbery_paste'],flags:{},heatMax:1,afterDay:304,beforeDay:305}, date:'New Year\'s Eve, 1932',

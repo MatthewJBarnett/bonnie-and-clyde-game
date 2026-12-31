@@ -1,0 +1,44 @@
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+index 94f9cc90..a1fab53f 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+@@ -493,6 +493,11 @@ bool FBCNextCheck::IsReady()
+ 		}
+ 		return false;
+ 	}
++	if (const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World()); Work && World()->GetTimeSeconds() < 20.0 && !Work->IsMissionDone(TEXT("gv_opening")) && !BCTestMap::IsLeftOut(World(), TEXT("intro")))
++	{
++		// The first scene begins three seconds after the game. Whoever does not wait for it aims, talks and drives in the middle of it.
++		return false;
++	}
+ 	AllUp();
+ 	if (IBCLawInterface* Law = IBCLawInterface::Get(World()))
+ 	{
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckLast.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckLast.cpp
+index 3c10fe5e..8a1e2952 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckLast.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckLast.cpp
+@@ -407,6 +407,8 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
+ 		if (T() > Measured[1] + 1.0)
+ 		{
+ 			OldWorld = World();
++			// The clock of the dark was still that of the first game: 41.8 s, and it was six.
++			Measured[0] = 0.0;
+ 			Next();
+ 			Online->StartGame(FString(), EBCJoinAccess::Solo);
+ 		}
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
+index 014e5ab5..b9f1a34d 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
+@@ -333,7 +333,9 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
+ 		}
+ 		else if (T() > 4.0)
+ 		{
+-			if (++TalkTimes > 3)
++			// From ten on it is the second talk with a stranger, and that has three tries of its own.
++			++TalkTimes;
++			if (TalkTimes == 4 || TalkTimes > 12)
+ 			{
+ 				TalkFault(TEXT("E gets no answer, tried three times"));
+ 				NextTalk();

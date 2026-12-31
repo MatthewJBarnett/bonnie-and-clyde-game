@@ -32,10 +32,16 @@ def _share(L, node, mat):
     for k, w in (('skin_head', 'head'), ('eye_', 'eye'), ('teeth', 'teeth'), ('gum', 'gum'), ('tongue', 'tongue'), ('lash', 'lash'), ('brow', 'brow')):
         if mat.startswith(k): return L[w]
     return L['other']
-BUDGET = (59500, 22000, 6500) # triangles for a whole person
+BUDGET = (59500, 20000, 6000) # triangles for a whole person close by, to 17 m, beyond (docs/unreal/performance.md, section 16)
+PARTS = dict(hair=(10000, 3000, 1000), face=(20000, 7000, 2000), fine=(5000, 1200, 0)) # and for its parts: hair with beard; head, eyes and mouth; brows and lashes as hairs
 def _fit(L, lv, ready):
-    """shares for one person: hair may use a quarter of the budget, then everything shrinks together until it fits"""
-    s = {(k, m['name']): (_share(L, k, m['name']), len(x[2])) for k, pr in ready.items() for m, x in pr}; hair = sum(a * n for (k, _), (a, n) in s.items() if k == 'hair'); f = min(1, BUDGET[lv] * .25 / max(hair, 1)); s = {q: (a * f if q[0] == 'hair' else a, n) for q, (a, n) in s.items()}; fixed = sum(a * n for (k, m), (a, n) in s.items() if m.startswith('eye')); rest = sum(a * n for a, n in s.values()) - fixed; f = min(1, (BUDGET[lv] - fixed) / max(rest, 1)); return {q: a if q[1].startswith('eye') else a * f for q, (a, n) in s.items()}
+    """shares for one person: every part within its own limit, then everything but the eyes shrinks together until the whole fits"""
+    s = {(k, m['name']): [_share(L, k, m['name']), len(x[2])] for k, pr in ready.items() for m, x in pr}; kind = lambda q: 'hair' if q[0] == 'hair' else 'fine' if q[1].startswith(('lash', 'brow')) else 'face' if q[0] == 'head' else ''
+    for p, lim in PARTS.items():
+        t = sum(a * n for q, (a, n) in s.items() if kind(q) == p); f = min(1, lim[lv] / max(t, 1))
+        for q in s:
+            if kind(q) == p: s[q][0] *= f
+    eye = lambda q: q[1].startswith('eye'); fixed = sum(a * n for q, (a, n) in s.items() if eye(q)); rest = sum(a * n for a, n in s.values()) - fixed; f = min(1, (BUDGET[lv] - fixed) / max(rest, 1)); return {q: a if eye(q) else a * f for q, (a, n) in s.items()}
 def _care(node, mat, P, eyes):
     """where a triangle matters most: round eyes and mouth, at the hands"""
     if not mat.startswith('skin_head'): return None

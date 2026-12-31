@@ -57,6 +57,7 @@ def _keep(F, hid, n, grow=2):
     vis = ~hid
     for _ in range(grow): f = vis[F].any(1); vis = vis.copy(); vis[F[f].ravel()] = True
     return vis[F].any(1)
+SMALL = ('shoes', 'suspenders', 'gunbelt') # half the picture size, like hats
 def outfit(D, size=1024, ao=True):
     """everything: list of parts with W (weights), morphs (for the head)"""
     M = head(); L = dict(L0); L.update(D['look']); D['look'] = L; parts = face(D, min(size * 2, 4096) if D.get('fine') else size); p, R = D['person'], D['R']; i = D['id']; W = rig.weights(p); hd = [q for q in parts]; H_ = []
@@ -98,8 +99,8 @@ def outfit(D, size=1024, ao=True):
         elif 'near' in q: q['W'] = hw[q['near']]; q['morph'] = {k: parts_head(parts)['morph'][k][q['near']] for k in MORPHS}
         if q in H_: parts.append(q)
     for j, (g, G, X, N, keep, opt, fn) in enumerate(out):
-        lk = fabric.look(G, g[2], int(opt.get('size', size)), X, opt.get('wear', D.get('wearing', .35)), opt.get('dirt', D.get('grime', .15) + .1), L['seed'] + j * 7, opened=op(X, N), stain=opt.get('stain', 0.), dust=D.get('dust', (.21, .145, .085))); lk['name'] = ('leather_' if fn in ('shoes', 'gunbelt') else 'cloth_') + fn + '_' + i; lk['metal'] = lk['metal']; F2 = G.F[keep]; parts.append(part('outfit_default_' + fn + (str(j) if sum(o[6] == fn for o in out[:j]) else ''), X, F2, lk, G.uvn[keep], N, W=G.W))
-    if J: N = vnormals(JP, J.F); w = np.zeros((len(JP), W.shape[1])); w[:, rig.names().index('head')] = 1; lk = fabric.look(J, hspec, size, (JP - JP.mean(0)) * 1.0, D.get('wearing', .35), D.get('grime', .15), L['seed'] + 99, opened=op(JP, N)); lk['name'] = 'felt_hat_' + i; parts.append(part('outfit_default_hat', JP, J.F, lk, J.uvn, N, W=w))
+        lk = fabric.look(G, g[2], int(opt.get('size', size // 2 if fn in SMALL else size)), X, opt.get('wear', D.get('wearing', .35)), opt.get('dirt', D.get('grime', .15) + .1), L['seed'] + j * 7, opened=op(X, N), stain=opt.get('stain', 0.), dust=D.get('dust', (.21, .145, .085))); lk['name'] = ('leather_' if fn in ('shoes', 'gunbelt') else 'cloth_') + fn + '_' + i; lk['metal'] = lk['metal']; F2 = G.F[keep]; parts.append(part('outfit_default_' + fn + (str(j) if sum(o[6] == fn for o in out[:j]) else ''), X, F2, lk, G.uvn[keep], N, W=G.W))
+    if J: N = vnormals(JP, J.F); w = np.zeros((len(JP), W.shape[1])); w[:, rig.names().index('head')] = 1; lk = fabric.look(J, hspec, size // 2, (JP - JP.mean(0)) * 1.0, D.get('wearing', .35), D.get('grime', .15), L['seed'] + 99, opened=op(JP, N)); lk['name'] = 'felt_hat_' + i; parts.append(part('outfit_default_hat', JP, J.F, lk, J.uvn, N, W=w))
     D['turned'] = face_out(parts)
     return parts
 def face_out(parts):

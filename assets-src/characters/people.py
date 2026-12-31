@@ -8,7 +8,7 @@ def face(D, size=2048):
     tx = paint(H, L, size, forms.params(D, L), hv); ao = mix(.35, 1, ss(.1, .75, ground(size)['open'])); dark = (TONE[L['tone']] if isinstance(L['tone'], str) else L['tone']) > 1.6
     if size >= 2048: half = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4; tx['rough'] = half(tx['rough']); ao = half(ao) # colour and relief are sharp, shine need not be
     o.append(part('head', R, Fl, dict(name='skin_head_' + i, rgb=tx['rgb'], nrm=tx['nrm'], rough=tx['rough'], ao=ao, sss=.05 if dark else .12, spec=.42), Ul, RN))
-    R = D['R']; ey = dict(name='eye_' + i, rgb=iris_tex(L.get('iris', 'brown'), L['seed'], 1024 if size >= 1024 else 512, L['age']), r=.055, spec=.5); wet = dict(name='eye_wet', col=(1, 1, 1), r=.03, spec=.9, alpha1=.07); hc = A(L['hair']); la = dict(name='lash_' + i, col=tuple(hc * .35 + .003), r=.6)
+    R = D['R']; ey = dict(name='eye_' + i, rgb=iris_tex(L.get('iris', 'brown'), L['seed'], 512, L['age']), r=.055, spec=.5); wet = dict(name='eye_wet', col=(1, 1, 1), r=.03, spec=.9, alpha1=.07); hc = A(L['hair']); la = dict(name='lash_' + i, col=tuple(hc * .35 + .003), r=.6)
     for s, n in ((1, 'l'), (-1, 'r')):
         c, Re = eye_place(p, s); P, F, uv, Pc, Fc = eyeball(Re); gz = D.get('gaze', (0, 0)); ca, sa = math.cos(gz[0] + .015 * s), math.sin(gz[0] + .015 * s); q = lambda X: (X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])) * .01 + c
         rot_ = lambda X: X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]]); o.append(part('eye_' + n, q(P), F, ey, uv[F], rot_(cornea_normals(Re))))

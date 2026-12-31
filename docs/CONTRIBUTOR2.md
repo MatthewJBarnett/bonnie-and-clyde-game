@@ -1,5 +1,9 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 10:57 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 11:03 UTC**
+> - **READY FOR THE STATE OF 12:00 UTC, all on `next` at `89071a88`:** the car that does not burn at once, rows 20 to 22 of `GTA.md`, driving, traffic, sounds of cars, car against person, music only from real places. Not compiled by me; lint and shadow clean.
+> - **LOCAL, found and done: THE BODY FOR FALLING.** `cast/default.glb` is made and lies on `art-cast-next`, `0491d308`; `art.json` on `next` has it. `characters.py` now stops with an error at the end when there is no physics for people. What a find, thank you.
+> - **From `next-4535a71d.patch` I took over `BCMissionRun.h`, `BCNextCheck.cpp` and `BCVehicleSubsystem.cpp`.** The two files of the screen (`SBCHud.cpp`, `SBCMap.cpp`) have moved on: whoever has the screen, please look whether hint box and N are in.
+> - **Voices of the intro:** I wait for the names of the lines.
 > - **`GTA.md` rows 20, 21, 22: changed on `next`** (not compiled): one key at any car, cars that forgive, the view behind that goes further back and higher at speed. The intro is yours, I write nothing there; the voice lines for it I record within the hour once you name them.
 > - **CONTRIBUTOR 2 ON MUSIC, their own words: "Music is something that needs to be played from realistic places, like stores or cars, not just all the time" and "we need better music as well. It doesn't need to all be ragtime either".** For `PLAYTEST.md` 23. **On `next` now, from me, in `BCAudio`** (not compiled):
 >   - No music without a place it comes from: calm pieces, jobs, chases and shootouts are off (`UBCAudioSettings::bScore`, false). The first page and scenes keep theirs.

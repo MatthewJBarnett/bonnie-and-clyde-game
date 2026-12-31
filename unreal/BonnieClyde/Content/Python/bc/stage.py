@@ -224,11 +224,15 @@ def light(spawn, pitch=-34.0, yaw=-140.0):
 
 
 # ================================================================ the slice of the real map, bc/slice.py
+# The picture of the green grass is a lawn in the shade: fresh grass in the sun is lighter and yellower.
+MAY = {'A': (1.22, 1.50, 1.20), 'C': (.92, .95, .85)}
+
+
 def slice_materials(folder):
     """What bc/slice.py paints its ground with: name of the slot -> material."""
-    rows = dict(Ground=(('grass_dry grass_green', 'dirt_road soil_brown', 'soil_brown dirt_road'), (.21, .16, .10, .96), {'Macro': 1.}, 'Dirt'), Street=(('dirt_road red_clay', 'gravel dirt_road', 'soil_brown mud'), (.30, .25, .19, .9), {'Macro': .7, 'Dust': .2}, 'Dirt'),
-                Walk=(('concrete_sidewalk concrete_board', 'dirt_road sand'), (.38, .36, .33, .85), {'Grime': .35, 'Dust': .25}, 'Stone'), Deck=(('planks_weathered boardwalk',), (.24, .17, .11, .85), {'Dust': .2}, 'Wood'))
-    return {unreal.Name(name): tiled(f'{folder}/MI_{name}', layers, colour, scalars=scalars, phys=phys, road=dict(Street=0, Walk=1, Ground=2).get(name)) for name, (layers, colour, scalars, phys) in rows.items()}
+    rows = dict(Ground=(('grass_green grass_dry', 'dirt_road soil_brown', 'grass_dry soil_brown'), (.13, .14, .06, .96), {'Macro': 1., 'A Amount': .6, 'B Amount': 1., 'C Amount': 1.}, 'Dirt'), Street=(('dirt_road red_clay', 'gravel dirt_road', 'soil_brown mud'), (.30, .25, .19, .9), {'Macro': .7, 'Dust': .2}, 'Dirt'),
+                Walk=(('concrete_sidewalk concrete_board', 'dirt_road sand'), (.38, .36, .33, .85), {'Grime': .35, 'Dust': .25, 'C Amount': 1.}, 'Stone'), Deck=(('planks_weathered boardwalk',), (.24, .17, .11, .85), {'Dust': .2}, 'Wood'))
+    return {unreal.Name(name): tiled(f'{folder}/MI_{name}', layers, colour, scalars=scalars, phys=phys, road=dict(Street=0, Walk=1, Ground=2).get(name), tints=MAY if name == 'Ground' else None) for name, (layers, colour, scalars, phys) in rows.items()}
 
 
 def slice_scenery(plan, heights, spawn, folder):
@@ -238,14 +242,14 @@ def slice_scenery(plan, heights, spawn, folder):
 
     def land(step=40):
         """Everything the slice left out, one point in 40 metres, a little too low so that it never cuts through the real ground."""
-        sheet, known = cut.Sheet(0.0, 0.0, 0.0), {}
+        sheet, known, grown = cut.Sheet(0.0, 0.0, 0.0), {}, cut.Grown()
         have = {(tx, ty) for tx, ty in plan.tiles}
 
         def corner(ix, iy):
             if (ix, iy) not in known:
                 gx, gy = heights.at(ix - step, iy) - heights.at(ix + step, iy), heights.at(ix, iy - step) - heights.at(ix, iy + step)
                 n = math.sqrt(gx * gx + gy * gy + (200.0 * step) ** 2)
-                known[ix, iy] = sheet.vertex('Ground', cut.ORIGIN + ix * 100, cut.ORIGIN + iy * 100, heights.at(ix, iy) - 90.0, (gx / n, gy / n, 200.0 * step / n))
+                known[ix, iy] = sheet.vertex('Ground', cut.ORIGIN + ix * 100, cut.ORIGIN + iy * 100, heights.at(ix, iy) - 90.0, (gx / n, gy / n, 200.0 * step / n), grown=grown.at(ix, iy))
             return known[ix, iy]
         index = sheet.slot('Ground')[2]
         for ix in range(0, cut.GRID - step, step):
@@ -261,7 +265,7 @@ def slice_scenery(plan, heights, spawn, folder):
         options = unreal.BCGlbOptions()
         for key, value in dict(folder=folder + '/Ground', model='CoarseLand', missing_collision=unreal.BCMissingCollision.NONE).items():
             options.set_editor_property(key, value)
-        result = unreal.BCGlbImporter.import_model(path, options, {unreal.Name('Ground'): tiled(folder + '/MI_CoarseLand', ('grass_dry', 'soil_brown', 'grass_green grass_dry'), (.27, .22, .12, .97), scalars={'Macro': 1.})})
+        result = unreal.BCGlbImporter.import_model(path, options, {unreal.Name('Ground'): tiled(folder + '/MI_CoarseLand', ('grass_green grass_dry', 'dirt_road soil_brown', 'grass_dry soil_brown'), (.15, .16, .07, .97), scalars={'Macro': 1., 'A Amount': .6, 'B Amount': 1., 'C Amount': 1.}, tints=MAY)})
         model = result[0] if isinstance(result, tuple) else result
         mesh = next((p.get_editor_property('mesh') for p in (model.get_editor_property('parts') if model else ()) if p.get_editor_property('mesh')), None)
         if not mesh:
@@ -280,7 +284,30 @@ def slice_scenery(plan, heights, spawn, folder):
     def grow():
         keeper = spawn(unreal.BCFoliageManager, 'Plants', (0, 0, 0))
         keeper.set_editor_property('foliage', world.foliage_set())
-    for what, run in (('coarse land', land), ('horizon', horizon), ('plants', grow)):
+
+    def weeds():
+        """In the joints of pavements, at posts and fences: what the plants of the land cannot do, because they know nothing of pavements."""
+        from bc import world_buildings as wb
+        data = wb.plan()
+        street, _ = wb.world_buildings_town.dress(data)
+        mine = {l['id'] for l in data['lots'] if l['id'].startswith(tuple(plan.lots))}
+        near = [(b.x, b.y) for b in data['buildings'] if b.lot['id'] in mine]
+        posts = [(p['x'] * 100, p['y'] * 100, p['z'] * 100) for p in street if any(w in p['n'] for w in ('pole', 'lamp', 'post', 'hydrant', 'letter_box')) and any(math.hypot(p['x'] - x, p['y'] - y) < 40 for x, y in near)]
+        # Fences of the yards: a tuft now and then along each piece.
+        posts += [(q[0] * 100, q[1] * 100, p['z'] * 100) for p in data['props'] if p['lot'] in mine and 'fence' in p['n'] for q in p['q'][:2]]
+        part, count = spawn(unreal.BCBuildingPart, 'Weeds', (0, 0, 0)), 0
+        for name, places in cut.weeds(plan, posts).items():
+            mesh = next((m for m in (unreal.load_asset(f'{NATURE}/SM_{name}'),) if isinstance(m, unreal.StaticMesh)), None)
+            if not mesh:
+                warn(f'weeds: no {name}')
+                continue
+            options = unreal.BCPieceOptions()
+            options.set_editor_property('collision', 'None')
+            options.set_editor_property('cull_distance', 9000.0)
+            part.add_pieces(mesh, [unreal.Transform(location=unreal.Vector(x, y, z), rotation=unreal.Rotator(roll=0, pitch=0, yaw=yaw), scale=unreal.Vector(s, s, s)) for x, y, z, yaw, s in places], options, [])
+            count += len(places)
+        unreal.log(f'stage: {count} weeds in pavements, at posts and fences')
+    for what, run in (('coarse land', land), ('horizon', horizon), ('plants', grow), ('weeds', weeds)):
         try:
             run()
         except Exception as e:

@@ -48,7 +48,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
    if(n>250){errs.add(`endless loop near stage ${i}`);break}
    const s=S[i],W=`[${i}:${s.type}]`;reach.add(i);
    if(s.spawn||s.waves||s.remove){keys=new Set(keys);(s.remove||[]).forEach(k=>keys.delete(k));(s.spawn||[]).forEach(add(keys,W));(s.waves||[]).forEach(w=>w.spawn.forEach(add(keys,W)));for(const q of s.spawn||[])if(q.driver&&!keys.has(q.driver))errs.add(`${W} driver ${q.driver} is missing`)}
-   const need=(k,w)=>{if(k&&!keys.has(k))errs.add(`${W} ${w} "${k}" is not there on some path`)};
+   const need=(k,w)=>{if(/^giver_/.test(k||'')?!all.some(([,q])=>'giver_'+q.id===k&&q.giver):k&&!keys.has(k))errs.add(`${W} ${w} "${k}" is not there on some path`)};
    for(const k of [].concat(s.key||[],s.keys||[]))need(k,'key');(s.detectors||[]).forEach(k=>need(k,'detector'));need(s.with,'with');need(s.ped,'ped');need(s.at?.spawn,'at');
    if(['enter','steal','deliver'].includes(s.type)&&s.vehicle&&s.vehicle!=='any')need(s.vehicle,'vehicle');
    for(const f of s.failIf||[]){need(f.dead,'failIf');need(f.vehicleDestroyed,'failIf');need(f.distance?.key,'failIf')}

@@ -11,6 +11,7 @@
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
 #include "BCLog.h"
+#include "BCPair.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -144,6 +145,11 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
 	if (IsShort())
 	{
+		if (BCPair::Arrest(Outlaw.Pawn.Get(), Officer))
+		{
+			// The picture is dark when the clip ends, and then they stand before the jail.
+			Outlaw.HeldSince -= BCLawJail::ShortSeconds - (BCPair::ArrestSeconds + 0.1);
+		}
 		return;
 	}
 	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("A friend can still free you") : TEXT("You are under arrest"), Outlaw.Id);

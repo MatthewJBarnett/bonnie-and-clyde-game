@@ -391,6 +391,12 @@ void UBCCombatFXSubsystem::Tick(float DeltaTime)
 		{
 			continue;
 		}
+		if (Slot.bFresh)
+		{
+			// The first picture has all of it. Counted off at once, a flash was nearly out before anybody saw it.
+			Slot.bFresh = false;
+			continue;
+		}
 		Slot.Left -= DeltaTime;
 		if (Slot.Left <= 0.f)
 		{
@@ -419,6 +425,11 @@ void UBCCombatFXSubsystem::UpdatePool(EBCParticle Kind, float DeltaTime, const F
 	for (int32 Index = Pool.Live.Num() - 1; Index >= 0; --Index)
 	{
 		FBCParticle& P = Pool.Live[Index];
+		if (P.bFresh && Kind == EBCParticle::Flash)
+		{
+			P.bFresh = false;
+			continue;
+		}
 		P.Age += DeltaTime;
 		if (P.Age >= P.Life)
 		{
@@ -586,6 +597,7 @@ void UBCCombatFXSubsystem::Flash(const FVector& Location, float Candela, float R
 	Best->Left = Seconds;
 	Best->Life = Seconds;
 	Best->Peak = Candela;
+	Best->bFresh = true;
 	Light->SetWorldLocation(Location);
 	Light->SetLightColor(Color);
 	Light->SetAttenuationRadius(Radius);
@@ -615,7 +627,8 @@ void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direct
 	FBCParticle Star;
 	Star.Location = Location + Direction * 9.f * Power;
 	Star.Velocity = Carried;
-	Star.Life = 0.035f;
+	// One picture at 60 a second.
+	Star.Life = 0.016f;
 	Star.SizeStart = 22.f * Power * Random.FRandRange(0.8f, 1.25f);
 	Star.SizeEnd = Star.SizeStart * 1.5f;
 	Star.Color = FLinearColor(1.f * Bright, 0.72f * Bright, 0.38f * Bright);
@@ -657,7 +670,7 @@ void UBCCombatFXSubsystem::Muzzle(const FVector& Location, const FVector& Direct
 		Spark.Color = FLinearColor(1.f, 0.6f, 0.25f);
 		Add(EBCParticle::Spark, Spark);
 	}
-	Flash(Location + Direction * 25.f, 2600.f * Power * Bright, 1700.f * Power, 0.05f, FLinearColor(1.f, 0.68f, 0.38f), 0);
+	Flash(Location + Direction * 25.f, 2600.f * Power * Bright, 1700.f * Power, 0.03f, FLinearColor(1.f, 0.68f, 0.38f), 0);
 	Niagara(FName(TEXT("muzzle")), Location, Direction, Power);
 	Tell(BCTags::Event_CombatFX_Shot, Location, Weapon.Id, Weapon.Noise);
 }

@@ -243,6 +243,12 @@ public:
 	void StepOut(APlayerState* Player, bool bOut);
 	/** A member used a person, a car or a thing of this run. */
 	void HandleUse(AActor* Thing, APawn* By);
+	/** The small game: whoever gave this job waits for its end, and no shot of ours hits them by chance. */
+	bool IsWaitingGiver(const AActor* Actor) const;
+	/** Criminals whom this job is about stand or fight within 60 m of Shooter, or did three seconds ago. */
+	bool IsFightingCrooks(const AActor* Shooter);
+	/** One click and a white flash for whoever took the picture. The others hear it. */
+	UFUNCTION(NetMulticast, Unreliable) void MulticastPicture(APawn* By);
 	void HandleEvent(const FBCEvent& Event);
 	void GiveUp();
 	bool Owns(const AActor* Actor) const;
@@ -420,6 +426,8 @@ private:
 	void OpenPicked(const FBCStageDef& Stage);
 	/** The longest distance for a look at something, in metres. */
 	float LookReach = 0.f;
+	/** In world seconds: until then shots at them are not reported. */
+	double CrooksUntil = -1.0;
 	/** failIf distance counts only from the moment they have been together. */
 	bool bWasNear = false;
 	double FirstGap = -1.0;

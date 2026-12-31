@@ -138,6 +138,7 @@ void UBCBrainComponent::Start(const FBCAISpawn& Spawn)
 	Robber = nullptr;
 	TellAt = 0.f;
 	RunAt = 0.f;
+	ThrowSince = 0.f;
 	bToldGun = false;
 	bStarted = true;
 	bHasTree = GetMind() && GetMind()->StartTree(GetTreeName(Role));
@@ -406,12 +407,23 @@ void UBCBrainComponent::EndBehavior(EBCAIBehavior Old)
 	}
 }
 
+void UBCBrainComponent::StopThrow()
+{
+	if (ThrowSince > 0.f)
+	{
+		ThrowSince = 0.f;
+		Person->StopThrow();
+	}
+}
+
 void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
 {
 	if (!Person.IsValid())
 	{
 		return;
 	}
+	// Hit, or frightened away, before the money was in the hand.
+	StopThrow();
 	EndBehavior(Current);
 	Halt();
 	ClearFacing();
@@ -1612,7 +1624,7 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 			CalmSince = Now();
 		}
 	}
-	if (bPlayer && !bSeatFear && Player.bGunOut && Distance < 240.f && Role == EBCAIRole::Civilian && !Person->GetHeldBy() && Now() > NextBackStep)
+	if (ThrowSince <= 0.f && bPlayer && !bSeatFear && Player.bGunOut && Distance < 240.f && Role == EBCAIRole::Civilian && !Person->GetHeldBy() && Now() > NextBackStep)
 	{
 		// A gun that comes closer: a step or two back, if there is room behind. A bad knee or a good nerve stays.
 		NextBackStep = Now() + FMath::FRandRange(3.f, 8.f);
@@ -1626,7 +1638,7 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 			SetSpeed(80.f);
 		}
 	}
-	if (Now() < BackUntil)
+	if (Now() < BackUntil && ThrowSince <= 0.f)
 	{
 		Person->AddMovementInput(BackWay, 1.f);
 	}
@@ -1642,10 +1654,40 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 		TArray<FBCAIPlayer> Everybody;
 		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Everybody);
 		const bool bAtGunpoint = Gunman && DistanceTo(Gunman->GetActorLocation()) < 900.f && Everybody.ContainsByPredicate([Gunman](const FBCAIPlayer& One) { return One.Character == Gunman && One.bGunOut; });
-		if (RunAt <= 0.f && BehaviorTime > 1.f && bAtGunpoint && Person->ThrowWallet(Gunman))
+		if (ThrowSince > 0.f)
 		{
-			// No key, no menu: the money lies there.
-			RunAt = Now() + 1.2f;
+			if (!bAtGunpoint)
+			{
+				StopThrow();
+			}
+			else
+			{
+				FaceActor(Gunman);
+				if (Now() - ThrowSince >= ABCNPCCharacter::WalletInHand)
+				{
+					// From here on it flies, whatever happens. Then they stand for a second, and run.
+					ThrowSince = 0.f;
+					RunAt = Person->ThrowWallet(Gunman, true) ? Now() + 1.9f : 0.f;
+				}
+			}
+		}
+		else if (RunAt <= 0.f && BehaviorTime > 1.f && bAtGunpoint && !Person->IsRobbed())
+		{
+			// They turn to whoever aims first. Whoever cannot turn throws all the same.
+			FaceActor(Gunman);
+			const double Off = FMath::Abs(FMath::FindDeltaAngleDegrees(Person->GetActorRotation().Yaw, (Gunman->GetActorLocation() - Person->GetActorLocation()).Rotation().Yaw));
+			if (Off < 25.0 || BehaviorTime > 2.5f)
+			{
+				if (Person->BeginThrow(Gunman))
+				{
+					ThrowSince = Now();
+				}
+				else if (Person->ThrowWallet(Gunman))
+				{
+					// No key, no menu: the money lies there.
+					RunAt = Now() + 1.2f;
+				}
+			}
 		}
 	}
 	const float Patience = Distance < 1400.f ? 14.f : 6.f;

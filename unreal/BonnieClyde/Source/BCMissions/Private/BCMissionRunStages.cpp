@@ -11,9 +11,12 @@
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Controller.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -319,6 +322,72 @@ bool ABCMissionRun::IsOnWatch(const APawn* Person) const
 	return Player && FriendJobs.ContainsByPredicate([Player](const FBCMissionFriendJob& Job) { return Job.bWatch && Job.There.Contains(Player); });
 }
 
+bool ABCMissionRun::IsFightingCrooks(const AActor* Shooter)
+{
+	const APawn* Person = Cast<APawn>(Shooter);
+	if (!Person || !Def || Phase != EBCRunPhase::Playing || !BCTestMap::IsTownGame(GetWorld()) || !IsMember(BCMissionWorld::PlayerOf(Person)))
+	{
+		return false;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (const FBCStageDef& Stage : Def->Stages)
+	{
+		if (Stage.Type != EBCStageType::Eliminate)
+		{
+			continue;
+		}
+		for (const FName Key : Stage.Keys)
+		{
+			const FBCMissionSlot* Slot = FindSlot(Key);
+			const AActor* Crook = Slot && Slot->Def && Slot->Def->Faction == TEXT("criminal") && Slot->State == FBCMissionSlot::EState::Live ? Slot->Actor.Get() : nullptr;
+			if (Crook && !BCMissionWorld::IsOut(Crook) && FVector::Dist2D(Crook->GetActorLocation(), Person->GetActorLocation()) < 60.0 * Metre)
+			{
+				CrooksUntil = Now + 3.0;
+				return true;
+			}
+		}
+	}
+	return Now < CrooksUntil;
+}
+
+void ABCMissionRun::MulticastPicture_Implementation(APawn* By)
+{
+	UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(GetWorld());
+	if (!By || GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	// Until the shutter is imported: the click of an empty gun, higher, is as short and as dry.
+	const bool bOwn = Audio && (Audio->HasSound(TEXT("camera_press")) || Audio->HasSound(TEXT("camera")));
+	const FName Click = bOwn ? FName(TEXT("camera_press")) : FName(TEXT("gun_dry"));
+	const float Pitch = bOwn ? 1.f : 1.5f;
+	const APlayerController* Mine = By->IsLocallyControlled() ? Cast<APlayerController>(By->GetController()) : nullptr;
+	if (!Mine)
+	{
+		if (Audio)
+		{
+			Audio->PlayAt(Click, By->GetPawnViewLocation(), 1.f, Pitch);
+		}
+		return;
+	}
+	if (Audio)
+	{
+		Audio->PlayFlat(Click, 1.f, Pitch);
+	}
+	if (Mine->PlayerCameraManager)
+	{
+		Mine->PlayerCameraManager->StartCameraFade(0.9f, 0.f, 0.35f, FLinearColor::White, false, false);
+	}
+}
+
+bool ABCMissionRun::IsWaitingGiver(const AActor* Actor) const
+{
+	return Actor && Def && !Def->GiverResident.IsNone() && BCTestMap::IsTownGame(GetWorld()) && Slots.ContainsByPredicate([this, Actor](const FBCMissionSlot& Slot)
+	{
+		return Slot.Actor.Get() == Actor && Slot.Def && Slot.Def->Resident == Def->GiverResident;
+	});
+}
+
 void ABCMissionRun::HandleUse(AActor* Thing, APawn* By)
 {
 	if (Phase != EBCRunPhase::Playing || !Thing || !IsMember(BCMissionWorld::PlayerOf(By)))
@@ -378,6 +447,10 @@ void ABCMissionRun::HandleUse(AActor* Thing, APawn* By)
 		}
 		ClearUses();
 		return;
+	}
+	if (Stage && Stage->Type == EBCStageType::Photograph && UseDone != 1)
+	{
+		MulticastPicture(By);
 	}
 	UseDone = 1;
 	UsedBy = By;
@@ -1259,6 +1332,14 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 
 // ---------------------------------------------------------------- scenes
 
+static void BCTurnTo(AActor* Person, const AActor* Shown)
+{
+	if (IBCCharacterInterface* Body = Shown ? Cast<IBCCharacterInterface>(Person) : nullptr)
+	{
+		Body->TeleportCharacter(Person->GetActorLocation(), FRotator(0.0, (Shown->GetActorLocation() - Person->GetActorLocation()).Rotation().Yaw, 0.0));
+	}
+}
+
 void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 {
 	const FVector First = Stage.Shots.Num() > 0 ? GroundOf(Stage.Shots[0].At) : Anchor;
@@ -1344,12 +1425,17 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 			Slot->Order = FBCMissionSlot::EOrder::None;
 			Slot->Place = Spot;
 		}
-		Gesture(Actor, Mark.Clip.IsNone() ? FName(TEXT("idle")) : Mark.Clip, FindActor(Mark.Face.Id));
+		if (!Def->bQuiet || !Mark.Clip.IsNone())
+		{
+			// Without a clip they stand there in their own way: every character has one.
+			Gesture(Actor, Mark.Clip.IsNone() ? FName(TEXT("idle")) : Mark.Clip, FindActor(Mark.Face.Id));
+		}
 	}
 
 	Scene = FBCMissionScene();
 	Scene.Serial = static_cast<uint16>(++LastSerial);
-	Scene.Start = GetServerTime() + 0.15f;
+	// A quiet one opens out of the dark, when everybody has come to rest on the ground: UBCMissionCinema::Tick.
+	Scene.Start = GetServerTime() + (Def->bQuiet ? 1.f : 0.15f);
 	Scene.Title = Words(Stage.Title);
 	Scene.Flash = Stage.Flash;
 	Scene.Fade = Stage.Fade;
@@ -1357,6 +1443,12 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 	PrepareSceneLines(Stage);
 	for (const FBCShotDef& Data : Stage.Shots)
 	{
+		if (Def->bQuiet && !Data.ActKey.IsNone() && !FindActor(Data.ActKey))
+		{
+			// Whoever this last picture is about has not come: better none than a picture of the bare ground.
+			SceneLines.SetNum(Scene.Shots.Num());
+			break;
+		}
 		const TArray<FBCLineDef>& Said = SceneLines[Scene.Shots.Num()];
 		FBCMissionShot& Shot = Scene.Shots.AddDefaulted_GetRef();
 		Shot.At = Data.At.Kind == FBCPlaceDef::EKind::Actor ? FindActor(Data.At.Id) : nullptr;
@@ -1397,6 +1489,11 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 			const float Reach = static_cast<float>(FMath::Clamp(FVector::Dist2D(From, To) * 0.6, 500.0, 900.0));
 			Street->KeepParkingFree(From, Reach, Length, Scene.Viewers);
 			Street->KeepParkingFree(To, Reach, Length, Scene.Viewers);
+			if (Def->bQuiet && Shot.Look)
+			{
+				// Nobody drives through the picture of a person.
+				Street->CloseRoad((From + To) * 0.5, static_cast<float>(FMath::Clamp(FVector::Dist2D(From, To) * 0.5, 600.0, 1200.0)), Scene.GetLength());
+			}
 		}
 	}
 	SceneShot = INDEX_NONE;
@@ -1497,6 +1594,8 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		{
 			const FBCMissionSlot* Slot = FindSlot(Key);
 			bReady &= !Slot || Slot->State != FBCMissionSlot::EState::Waiting;
+			// Not made by this mission: the partner of somebody who plays alone, and whoever waits there with a job.
+			bReady &= !Def->bQuiet || Key.IsNone() || Slot || FindActor(Key) != nullptr;
 		};
 		for (const FBCMarkDef& Mark : Stage.Marks)
 		{
@@ -1544,6 +1643,14 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		{
 			Queue = SceneLines[Current];
 		}
+		if (Stage.Shots.IsValidIndex(Current) && !Stage.Shots[Current].ActClip.IsNone())
+		{
+			AActor* Shown = FindActor(Stage.Shots[Current].ActKey);
+			// Out of the picture the two turn to whoever it shows: one plays on from there, looking at them.
+			BCTurnTo(FindActor(TEXT("player")), Shown);
+			BCTurnTo(FindActor(TEXT("partner")), Shown);
+			Gesture(Shown, Stage.Shots[Current].ActClip, nullptr);
+		}
 	}
 	return false;
 }
@@ -1551,6 +1658,13 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 void ABCMissionRun::EndScene()
 {
 	const FBCStageDef* Stage = GetStage();
+	if (Def->bQuiet && Stage && Stage->Shots.Num() > 0 && SceneShot < Stage->Shots.Num() - 1)
+	{
+		// Skipped before the last picture: they turn all the same.
+		const AActor* Shown = FindActor(Stage->Shots.Last().ActKey);
+		BCTurnTo(FindActor(TEXT("player")), Shown);
+		BCTurnTo(FindActor(TEXT("partner")), Shown);
+	}
 	Scene = FBCMissionScene();
 	LateViewers.Reset();
 	SceneShot = INDEX_NONE;
@@ -2164,6 +2278,27 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		bFramed = true;
 		UsedBy = Person;
 		break;
+	}
+	if (BCTestMap::IsTownGame(GetWorld()) && !bTesting)
+	{
+		// "E Take picture", as soon as they are in sight and near enough. The button hangs in the air before whoever looks, and goes with them.
+		Clock = bFramed ? 0.4f : FMath::Max(0.f, Clock - DeltaSeconds);
+		if (const APawn* Photographer = bFramed ? UsedBy.Get() : nullptr)
+		{
+			const FVector Ahead = Photographer->GetBaseAimRotation().Vector().GetSafeNormal2D();
+			const FVector Spot = Photographer->GetActorLocation() + Ahead * 110.0 - FVector(0.0, 0.0, 110.0);
+			OfferUse(NAME_None, Spot, TEXT("Take picture"), 0.f, 260.f);
+			if (IsValid(UsePoint))
+			{
+				UsePoint->SetReplicateMovement(true);
+				UsePoint->SetActorLocation(Spot);
+			}
+		}
+		else if (Clock <= 0.f && IsValid(UsePoint))
+		{
+			ClearUses();
+		}
+		return false;
 	}
 	Clock = bFramed ? Clock + DeltaSeconds : FMath::Max(0.f, Clock - DeltaSeconds * 2.f);
 	// To see it is enough. A third of a second, so that a glance in passing is none.

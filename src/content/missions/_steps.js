@@ -8,6 +8,8 @@
 // town: what is different in the small game of Grapevine only (UBCMissionsComponent::GetLibrary puts it over the rest). leaveOut: beginnings of lines that are not said there.
 // blurb: what stands on the card of the job, eight words at most.
 // info: how long the job takes and what it pays, for the page "Jobs".
+// Behind The Grapevine Gossip, the newspaper of the town, three metres from its back wall. ref is what counts; x and z are where that is in the Unreal town.
+const BEHIND_PAPER={x:-754,z:41.1,ref:['back','grapevine_main_street_008',0,3]};
 export const STEPS={
  bk_grapevine:{title:'The Grapevine bank',blurb:'Rob the bank in Grapevine.',unsaid:['Leave your gun in the car. Today we only look around.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
   'Hear about the bank from Knuckles Doyle':'Listen to *Knuckles*',
@@ -55,12 +57,14 @@ export const STEPS={
   // The small game has a job of its own out of the author's stages: Knuckles, the bank, one question, the robbery, the car, the police, the share.
   // Account, guard, back door, telephone wire, second car and hay wagon are errands and are left out. The wire can be cut at any time (UBCLawProps).
   // The talks of the small game: whole lines are left out, and what stays is heard as a conversation. Whoever adds or drops one reads all of them aloud in this order.
-  town:{title:'The Grapevine bank',epilogue:'',info:{minutes:8,pays:'about $390'},stages:({S,F,B,label,without})=>{
+  // He waits on the south-west corner of Main Street and Dooley Street, in the morning sun, and looks east. The bank is across Main Street from there, as he says.
+  town:{title:'The Grapevine bank',epilogue:'',info:{minutes:8,pays:'about $390'},giver:{name:'Knuckles Doyle',preset:'gangster',location:{x:-694.7,z:76},resident:'knuckles_doyle',heading:1.81},stages:({S,F,B,label,without})=>{
    const look=S('Go to the *bank*'),rob=S('Get the *money*'),share=S('Bring *Knuckles* his share');
    const here=['frye','askew','abner','loomis'],free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
    // Nobody has heard of the lunch pail in this job, so nobody speaks of it: the money is in the drawers.
    // No question and no page. Whoever draws a gun in the bank before the job asks for it is at the money at once (gun). As examiners and by night: only in the big game.
-   return[without(S('Listen to *Knuckles*'),'So look at the bank first.'),
+   const talk=without(S('Listen to *Knuckles*'),'So look at the bank first.');
+   return[{...talk,spawn:talk.spawn.map(q=>q.key==='knuckles'?{...q,at:{x:-694.7,z:76},heading:1.81}:q)},
     {...look,say:undefined,at:F('grapevine_bank',0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),gun:'money'},
     free(S('Aim at the *guard*'),{checkpoint:true}),
     label('money'),free(rob,{say:undefined,till:'Take the money',onDone:{heat:1.5,flags:{bk_grapevine_door:true}}}),
@@ -95,10 +99,18 @@ export const STEPS={
   'Sneak to the bank door and send the men away':'Send the men away','Climb up to the bank clock and stop it before it strikes eleven':'Stop the bank clock',
   'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'},
   // Short, like the bank: Opal, the camp, the man who hires, his car, the men with the soap pistols, the deputies, Opal. No question, no sneaking, no clock, and nobody speaks of Mr. Gentry, who is not met.
-  // Off in [TownGame] of DefaultGame.ini until somebody has compiled and played it. Open: they speak of eleven o'clock, so it keeps its hour, and at another hour Opal Reeves asks whether to wait.
-  town:{info:{minutes:10},epilogue:'',stages:({S,without})=>[S('"The police have shot three men'),S('Find *Cap Purdy*'),S('"I\'m the mayor of this camp.'),S('Photograph *Mr. Crisp*'),S('Follow the *Hudson*'),
-   S('"Hold these pistols.'),S('Photograph the *deputies*'),S('Stop the *deputies*'),{...S('Take the proof to *Opal Reeves*'),checkpoint:true},without(S('"This is what I needed.'),'What will happen to Gentry?','Nothing yet, because'),
-   S('#print')]}},
+  // The second job of the town: three goals, all in Main Street. Opal Reeves waits behind the newspaper: from there nobody sees the men come to the bank.
+  // Left out whole: the camp, following Crisp, and every line that speaks of the camp, the camera or eleven o'clock. Not played yet.
+  town:{info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
+   const opal=S('"The police have shot three men').spawn.map(q=>({...q,at:BEHIND_PAPER,behavior:'scripted'})),bank=(right,out,o)=>({at:F('grapevine_bank',right,out),...o});
+   const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading})});
+   const scene=S('"Hold these pistols.').shots.flatMap(q=>q.lines),said=who=>scene.find(q=>q[0]===who),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *fake deputies*';
+   return[{...without(S('"The police have shot three men'),'What do you want us to do?','Go to the Riverbank Hooverville'),spawn:opal},
+   {type:'goto',at:F('grapevine_bank',4.2,2),radius:20,objective:goal,checkpoint:true,failIf:dead,spawn:[man('crisp',4.2,2.2,Math.PI),man('finn',3.4,1.1,0),man('teddy',5,1.1,0),man('rent_a',-4,1.2,-Math.PI/2),man('rent_b',11,1.2,Math.PI/2),man('rent_c',3,9.5,Math.PI)]},
+   {type:'photograph',at:F('grapevine_bank',4.2,2),objective:goal,failIf:dead,say:[...S('Photograph *Mr. Crisp*').say,said('rent_a'),said('finn')]},
+   {...S('Stop the *deputies*'),objective:'Stop the *fake deputies*',heat:undefined,failIf:dead},
+   {...without(S('"This is what I needed.'),'What will happen to Gentry?','Nothing yet, because'),objective:'Take the picture to *Opal Reeves*',checkpoint:true},
+   S('#print')]}}},
  sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...','Now you\'ve frightened him...','She\'s never acted before...'],info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',

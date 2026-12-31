@@ -11,10 +11,12 @@
 #include "BCGameFramework.h"
 #include "BCSpokenLine.h"
 #include "BCVoiceLines.h"
+#include "CollisionQueryParams.h"
 #include "Components/AudioComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/AssetManager.h"
+#include "Engine/HitResult.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -23,6 +25,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCHearingInterface.h"
@@ -33,6 +36,7 @@
 #include "HAL/PlatformProperties.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Sound/ReverbEffect.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -95,6 +99,25 @@ namespace
 		return Found ? *Found : FName(TEXT("impact_dirt"));
 	}
 
+	/** A body on boards sounds hollow. And as long as a new sound is not imported, the older one that is most like it. */
+	FName Fitting(const UBCAudioSubsystem& Audio, FName Sound, const FVector& At)
+	{
+		static const FName Fall(TEXT("body_fall"));
+		static const FName FallOnWood(TEXT("body_fall_wood"));
+		if (Sound == Fall && Audio.GetMetres(At) < 60.f)
+		{
+			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCAudioFloor), true);
+			Query.bReturnPhysicalMaterial = true;
+			FHitResult Hit;
+			const bool bWood = Audio.GetWorld()->LineTraceSingleByChannel(Hit, At + FVector(0.0, 0.0, 30.0), At - FVector(0.0, 0.0, 220.0), ECC_Visibility, Query)
+				&& Material(FName(*FString::Printf(TEXT("SurfaceType%d"), static_cast<int32>(UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get()))))) == TEXT("wood");
+			return bWood && Audio.Find(FallOnWood) ? FallOnWood : Fall;
+		}
+		static const TMap<FName, FName> Older = { { TEXT("wallet_drop"), TEXT("pickup") }, { TEXT("gun_drop"), TEXT("drop") }, { TEXT("camera_press"), TEXT("camera") } };
+		const FName* Other = Audio.Find(Sound) ? nullptr : Older.Find(Sound);
+		return Other ? *Other : Sound;
+	}
+
 	bool IsFemale(const AActor* Who)
 	{
 		const IBCAIPerson* Known = Cast<IBCAIPerson>(Who);
@@ -121,6 +144,18 @@ namespace
 			First = Name;
 		}
 		return Names.Contains(First.ToLower());
+	}
+
+	/** Once for each line: somebody only murmurs, and why. */
+	void TellMurmur(const FString& Line, FName Speaker, const TCHAR* Why)
+	{
+		static TSet<uint32> Told;
+		bool bKnown = false;
+		Told.Add(HashCombine(BCSpokenLine::Hash(Line), GetTypeHash(Speaker)), &bKnown);
+		if (!bKnown)
+		{
+			UE_LOG(LogBCAudio, Warning, TEXT("Murmured, because %s: %s says \"%s\""), Why, *Speaker.ToString(), *Line);
+		}
 	}
 
 	FVector PlaceOf(const FBCEvent& Event)
@@ -314,6 +349,7 @@ void UBCAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Listen(TEXT("BC.Event.BuildingFX.Door"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Weather.Thunder"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.InteractionFX"), &UBCAudioSubsystem::OnWorldEvent);
+	Listen(TEXT("BC.Event.EconomyFX.Cue"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Time.Hour"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Player.MoneyChanged"), &UBCAudioSubsystem::OnWorldEvent);
 	Listen(TEXT("BC.Event.Mission.Collectible"), &UBCAudioSubsystem::OnMission);
@@ -755,7 +791,7 @@ void UBCAudioSubsystem::PlayAt(FName Sound, const FVector& Location, float Volum
 {
 	if (bReady)
 	{
-		Emit(Sound, Location, Volume, Pitch);
+		Emit(Fitting(*this, Sound, Location), Location, Volume, Pitch);
 	}
 }
 
@@ -763,7 +799,7 @@ void UBCAudioSubsystem::PlayFlat(FName Sound, float Volume, float Pitch)
 {
 	if (bReady)
 	{
-		EmitFlat(Sound, Volume, Pitch);
+		EmitFlat(Fitting(*this, Sound, Ears.Location), Volume, Pitch);
 	}
 }
 
@@ -1012,7 +1048,12 @@ void UBCAudioSubsystem::SpeakStory(const FBCStoryLine& Line)
 	Story.Line = Line.bVoiced ? BCVoiceLines::Find(Line.Text, Line.SpeakerId) : nullptr;
 	if (Story.Line && !FindRecording(Story.Line->Name))
 	{
+		TellMurmur(Line.Text, Line.SpeakerId, TEXT("its recording is not imported"));
 		Story.Line = nullptr;
+	}
+	else if (!Story.Line)
+	{
+		TellMurmur(Line.Text, Line.SpeakerId, BCVoiceLines::Find(Line.Text, Line.SpeakerId) ? TEXT("another line of this scene is not recorded") : TEXT("it is not recorded"));
 	}
 	Story.Speaker = Line.Speaker;
 	Story.bFromSomebody = Line.Speaker != nullptr;
@@ -1046,6 +1087,7 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 	const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
 	if (!FPackageName::DoesPackageExist(Package))
 	{
+		TellMurmur(Line, Kind, TEXT("its recording is not imported"));
 		return false;
 	}
 	// One person says one thing at a time.
@@ -1310,7 +1352,7 @@ void UBCAudioSubsystem::Action(AActor* Who, FName Weapon, int32 Which, const FVe
 		break;
 	case EBCCombatAction::Takedown:
 		Emit(TEXT("punch"), At);
-		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.7f);
+		Emit(Fitting(*this, TEXT("body_fall"), At), At, 1.f, 1.f, 0.7f);
 		break;
 	case EBCCombatAction::Block:
 	case EBCCombatAction::Parry:
@@ -1343,11 +1385,11 @@ void UBCAudioSubsystem::Action(AActor* Who, FName Weapon, int32 Which, const FVe
 	case EBCCombatAction::KnockedOut:
 	case EBCCombatAction::Down:
 		Voice(TEXT("hurt"), 1.2f);
-		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.5f);
+		Emit(Fitting(*this, TEXT("body_fall"), At), At, 1.f, 1.f, 0.5f);
 		break;
 	case EBCCombatAction::Death:
 		Voice(TEXT("die"));
-		Emit(TEXT("body_fall"), At, 1.f, 1.f, 0.7f);
+		Emit(Fitting(*this, TEXT("body_fall"), At), At, 1.f, 1.f, 0.7f);
 		break;
 	case EBCCombatAction::Recover:
 		Voice(TEXT("effort"), 0.7f);
@@ -1512,6 +1554,22 @@ void UBCAudioSubsystem::OnWorldEvent(const FBCEvent& Event)
 		if (Event.Name == TEXT("open"))
 		{
 			Emit(bIron ? TEXT("jail_door") : TEXT("wood_door_open"), At);
+			// The bell over the door of a store, for those who are near: one hears that somebody comes in.
+			const IBCDoorInterface* Door = Cast<IBCDoorInterface>(Event.Target.Get());
+			const UBCBuildingService* Houses = Door && !bIron && GetMetres(At) < 12.f ? UBCBuildingService::Get(this) : nullptr;
+			TArray<const FBCBuildingInfo*> Near;
+			if (Houses)
+			{
+				Houses->GetBuildingsNear(At, 3000.f, Near);
+			}
+			static const TSet<FName> Stores = { TEXT("general"), TEXT("grocery"), TEXT("drugs"), TEXT("bakery"), TEXT("butcher"), TEXT("dry"), TEXT("shoes"), TEXT("hardware"), TEXT("feed"), TEXT("parts"), TEXT("barber") };
+			const bool bStore = Near.ContainsByPredicate([&At](const FBCBuildingInfo* House) { return House && Stores.Contains(House->Use) && FVector::DistSquared2D(House->Entrance.GetLocation(), At) < FMath::Square(180.0); });
+			static double LastBell = -100.0;
+			if (bStore && FPlatformTime::Seconds() - LastBell > 5.0)
+			{
+				LastBell = FPlatformTime::Seconds();
+				Emit(TEXT("shop_bell"), At + FVector(0.0, 0.0, 210.0), 0.6f, 1.f, 0.12f);
+			}
 		}
 		else if (Event.Name == TEXT("close"))
 		{
@@ -1524,6 +1582,17 @@ void UBCAudioSubsystem::OnWorldEvent(const FBCEvent& Event)
 		else if (Event.Name == TEXT("lock") || Event.Name == TEXT("rattle"))
 		{
 			Emit(TEXT("wood_door_close"), At, 0.35f, 1.5f);
+		}
+	}
+	else if (Tag == TEXT("BC.Event.EconomyFX.Cue"))
+	{
+		// For the hands of the player at this machine. "pay" is left out: the money that changes is heard already.
+		static const TMap<FName, FName> Hands = { { TEXT("till"), TEXT("till_open") }, { TEXT("coins"), TEXT("coins") }, { TEXT("bills"), TEXT("paper") }, { TEXT("safe_open"), TEXT("safe_open") }, { TEXT("safe_dial"), TEXT("safe_tumbler") },
+			{ TEXT("bell"), TEXT("shop_bell") }, { TEXT("cloth"), TEXT("cloth") }, { TEXT("plan"), TEXT("pencil") } };
+		if (const FName* Sound = Hands.Find(Event.Name))
+		{
+			// The drawer first, then the bills out of it.
+			EmitFlat(*Sound, 0.8f, 1.f, Event.Name == TEXT("bills") ? 0.35f : 0.f);
 		}
 	}
 	else if (Tag == TEXT("BC.Event.InteractionFX.Bag"))

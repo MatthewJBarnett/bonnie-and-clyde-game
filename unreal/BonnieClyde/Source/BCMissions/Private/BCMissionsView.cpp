@@ -248,6 +248,12 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 void UBCMissionsComponent::OnRunStage(ABCMissionRun* Run, bool bFirst)
 {
 	const FBCStageDef* Stage = Run->GetStage();
+	const FBCMissionDef* Whole = Run->GetDef();
+	if (UBCAudioServiceBase* Audio = !bFirst && Whole && !BCTestMap::IsTownGame(GetWorld()) && IsLocalMember(Run) && Whole->Stages.IsValidIndex(Run->StageIndex - 1) && Whole->Stages[Run->StageIndex - 1].Type == EBCStageType::Photograph ? UBCAudioServiceBase::Get(this) : nullptr)
+	{
+		// The picture is taken: the shutter and the flash powder. In the small game MulticastPicture has done it with the key.
+		Audio->PlayFlat(TEXT("camera_press"));
+	}
 	if (!bFirst && Stage && IsLocalMember(Run) && !Stage->Objective.IsEmpty())
 	{
 		const FBCMissionDef* Def = Run->GetDef();
@@ -552,7 +558,9 @@ FBCUIJobCard UBCMissionsComponent::GetCard(const FBCMissionDef& Def) const
 	{
 		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 		const FBCLocation* Place = Data && Def.GiverAt.Kind == FBCPlaceDef::EKind::Location ? Data->FindLocation(Def.GiverAt.Id) : nullptr;
-		Card.Where = Def.GiverAt.Id == TEXT("grapevine_store") ? FString(TEXT("in front of the store in Main Street")) : Place ? TEXT("at the ") + Place->Name : FString();
+		Card.Where = Def.GiverAt.Id == TEXT("grapevine_store") ? FString(TEXT("in front of the store in Main Street")) : Place ? TEXT("at the ") + Place->Name
+			: Def.GiverAt.Ref == TEXT("grapevine_main_street_008") ? FString(TEXT("behind the newspaper in Main Street"))
+			: Def.GiverAt.Kind == FBCPlaceDef::EKind::Point && BCTestMap::IsTownGame(GetWorld()) ? FString(TEXT("on the corner of Main Street and Dooley Street")) : FString();
 		Card.How = FString::Printf(TEXT("Walk up to %s and press {Interact}."), *Def.GiverName);
 	}
 	else

@@ -12,7 +12,7 @@
    "flags": {},
    "afterDay": 454
   },
-  "blurb": "Knuckles Doyle has a plan to rob the bank in Grapevine. He is waiting in front of the store.",
+  "blurb": "Knuckles Doyle has a job in Grapevine. He is waiting on Main Street.",
   "stages": [
    {
     "type": "cutscene",
@@ -20,196 +20,133 @@
      {
       "cam": {
        "at": {
-        "x": -715,
-        "z": 56,
-        "ref": [
-         "front",
-         "grapevine_bank",
-         0,
-         -1
-        ]
+        "x": -709.6,
+        "z": 61.5
        },
        "from": [
-        -0.2,
-        6,
-        15
+        12.9,
+        2.6,
+        9
        ],
        "look": {
-        "x": -660,
-        "z": 41,
-        "ref": [
-         "front",
-         "grapevine_store",
-         0,
-         -1
-        ],
-        "dy": 3
+        "x": -709.6,
+        "z": 61.5,
+        "dy": 2.4
        },
-       "fov": 46,
+       "fov": 36,
        "move": [
-        5,
-        -2,
-        -1.9
+        -3.5,
+        -0.4,
+        -1.5
        ]
       },
-      "dur": 6,
-      "lines": [
-       [
-        "Radio announcer",
-        "Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job."
-       ]
-      ]
+      "dur": 5.5
      },
      {
       "cam": {
        "at": {
-        "spawn": "player"
+        "x": -676.6,
+        "z": 71.95
        },
        "from": [
-        -4.2,
+        2.8,
         1.5,
-        0.5
+        -0.2
        ],
        "look": {
-        "spawn": "player"
+        "x": -676.6,
+        "z": 71.95,
+        "dy": 1.23
        },
-       "fov": 46,
+       "fov": 24,
        "move": [
-        0.5,
+        -0.1,
         0,
-        -0.1
-       ]
-      },
-      "dur": 4,
-      "lines": [
-       [
-        "clyde",
-        "I'm Clyde Barrow. In April we shot two policemen in Missouri, so now we have to hide.",
-        {
-         "bonnie": "I'm Bonnie Parker. I left my job as a waitress to be with Clyde, and now the police want us both.",
-         "buck": "I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
-         "blanche": "I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
-         "dillinger": "I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
-         "floyd": "I'm Charley Floyd. I grew up on a poor farm in Oklahoma, and I started to steal.",
-         "nelson": "I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
-         "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
-         "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
-         "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
-        }
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "player"
-       },
-       "from": [
-        -3.6,
-        1.65,
-        -2.5
-       ],
-       "look": {
-        "spawn": "player"
-       },
-       "fov": 46,
-       "move": [
-        0.3,
-        0,
-        0.4
-       ]
-      },
-      "dur": 3,
-      "lines": [
-       [
-        "bonnie",
-        "I'm Bonnie Parker. I left my job as a waitress to be with Clyde, and now the police want us both.",
-        {
-         "if": {
-          "party": 2
-         },
-         "clyde": "I'm Clyde Barrow. In April we shot two policemen in Missouri, so now we have to hide.",
-         "buck": "I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
-         "blanche": "I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
-         "dillinger": "I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
-         "floyd": "I'm Charley Floyd. I grew up on a poor farm in Oklahoma, and I started to steal.",
-         "nelson": "I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
-         "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
-         "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
-         "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
-        }
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "x": -715,
-        "z": 56,
-        "ref": [
-         "front",
-         "grapevine_bank",
-         0,
-         -1
-        ]
-       },
-       "from": [
-        6.8,
-        1.9,
-        14.1
-       ],
-       "look": {
-        "x": -715,
-        "z": 56,
-        "ref": [
-         "front",
-         "grapevine_bank",
-         0,
-         -1
-        ],
-        "dy": 2
-       },
-       "fov": 40,
-       "move": [
-        -3.9,
-        -0.2,
-        -4.1
+        0.1
        ]
       },
       "dur": 5,
       "lines": [
        [
         "clyde",
-        "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
+        "How much do we have left?",
+        {
+         "any": true
+        }
+       ],
+       [
+        "bonnie",
+        "Twelve dollars.",
         {
          "any": true
         }
        ]
       ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "player"
+       },
+       "from": [
+        -0.4,
+        1.75,
+        -0.5
+       ],
+       "look": {
+        "spawn": "giver_bk_grapevine"
+       },
+       "fov": 5.9
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "clyde",
+        "Then let's hear what Knuckles wants.",
+        {
+         "any": true
+        }
+       ]
+      ],
+      "act": {
+       "key": "giver_bk_grapevine",
+       "clip": "nod"
+      }
      }
     ],
-    "music": "town",
     "place": [
      {
       "key": "player",
       "at": {
-       "spawn": "player"
+       "x": -676.9,
+       "z": 71.7
       },
       "face": {
-       "spawn": "player",
-       "dx": -5
+       "x": -673.9,
+       "z": 71.4
       }
      },
      {
       "key": "partner",
       "at": {
-       "spawn": "player",
-       "dz": -0.95
+       "x": -676.05,
+       "z": 72.4
       },
       "face": {
-       "spawn": "player",
-       "dx": -5
+       "x": -673.1,
+       "z": 72.1
       }
+     },
+     {
+      "key": "giver_bk_grapevine",
+      "at": {
+       "x": -694.7,
+       "z": 76
+      },
+      "face": {
+       "spawn": "player"
+      },
+      "clip": "idle"
      }
     ]
    }
@@ -2310,6 +2247,16 @@
   },
   "town": {
    "title": "The Grapevine bank",
+   "giver": {
+    "name": "Knuckles Doyle",
+    "preset": "gangster",
+    "location": {
+     "x": -694.7,
+     "z": 76
+    },
+    "resident": "knuckles_doyle",
+    "heading": 1.81
+   },
    "info": {
     "minutes": 8,
     "pays": "about $390"
@@ -2362,19 +2309,14 @@
        "type": "ped",
        "preset": "gangster",
        "at": {
-        "x": -658,
-        "z": 44,
-        "ref": [
-         "front",
-         "grapevine_store",
-         -2,
-         2
-        ]
+        "x": -694.7,
+        "z": 76
        },
        "behavior": "idle",
        "name": "Knuckles Doyle",
        "resident": "knuckles_doyle",
-       "essential": true
+       "essential": true,
+       "heading": 1.81
       }
      ]
     },
@@ -11566,8 +11508,29 @@
   },
   "town": {
    "title": "Five Thousand Dead",
+   "giver": {
+    "name": "Opal Reeves",
+    "preset": "woman_town",
+    "location": {
+     "x": -754,
+     "z": 41.1,
+     "ref": [
+      "back",
+      "grapevine_main_street_008",
+      0,
+      3
+     ]
+    },
+    "resident": "opal_reeves"
+   },
    "info": {
-    "minutes": 10
+    "minutes": 4,
+    "pays": "$100"
+   },
+   "rewards": {
+    "money": 100,
+    "sympathy": 4,
+    "fame": 4
    },
    "epilogue": "",
    "stages": [
@@ -11589,18 +11552,6 @@
       [
        "opal_reeves",
        "For the reward. The Bankers Association pays five thousand dollars for a dead bank robber, and nothing for a live one. I think somebody hires homeless men, sends them to a bank, and has them shot there."
-      ],
-      [
-       "clyde",
-       "What do you want us to do?",
-       {
-        "st_clair": "I read newspapers, Miss Reeves, but I don't work for them. What do you want me to do?",
-        "any": true
-       }
-      ],
-      [
-       "opal_reeves",
-       "Go to the Riverbank Hooverville and find out who is hiring them. Take my camera. If you bring me a photograph that proves it, I'll print it on the front page."
       ]
      ],
      "with": "opal_reeves",
@@ -11611,8 +11562,17 @@
        "resident": "opal_reeves",
        "preset": "woman_town",
        "name": "Opal Reeves",
-       "at": "dallas_paper",
-       "behavior": "idle",
+       "at": {
+        "x": -754,
+        "z": 41.1,
+        "ref": [
+         "back",
+         "grapevine_main_street_008",
+         0,
+         3
+        ]
+       },
+       "behavior": "scripted",
        "faction": "civilian",
        "essential": true
       }
@@ -11620,25 +11580,64 @@
     },
     {
      "type": "goto",
-     "at": "hoover_camp",
-     "radius": 22,
-     "onFoot": true,
-     "objective": "Find *Cap Purdy*",
+     "at": {
+      "x": -719.2,
+      "z": 59,
+      "ref": [
+       "front",
+       "grapevine_bank",
+       4.2,
+       2
+      ]
+     },
+     "radius": 20,
+     "objective": "Photograph the *fake deputies*",
      "checkpoint": true,
+     "failIf": [
+      {
+       "dead": "finn"
+      },
+      {
+       "dead": "teddy"
+      }
+     ],
      "spawn": [
       {
-       "key": "cap_purdy",
+       "key": "crisp",
        "type": "ped",
-       "preset": "hobo",
-       "name": "Cap Purdy",
+       "preset": "man_town",
+       "name": "Mr. Crisp",
        "at": {
-        "loc": "hoover_camp",
-        "dx": 6,
-        "dz": 5
+        "x": -719.2,
+        "z": 59.2,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         4.2,
+         2.2
+        ]
        },
        "behavior": "idle",
        "essential": true,
-       "resident": "cap_purdy"
+       "heading": 3.141592653589793
+      },
+      {
+       "key": "finn",
+       "type": "ped",
+       "preset": "hobo",
+       "name": "Finn",
+       "at": {
+        "x": -718.4,
+        "z": 58.1,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         3.4,
+         1.1
+        ]
+       },
+       "behavior": "idle",
+       "heading": 0
       },
       {
        "key": "teddy",
@@ -11646,129 +11645,105 @@
        "preset": "drifter",
        "name": "Teddy Wicks",
        "at": {
-        "loc": "hoover_camp",
-        "dx": -9,
-        "dz": 8
+        "x": -720,
+        "z": 58.1,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         5,
+         1.1
+        ]
        },
        "behavior": "idle",
-       "essential": true
+       "essential": true,
+       "heading": 0
       },
       {
-       "key": "dunc",
+       "key": "rent_a",
        "type": "ped",
-       "preset": "hobo",
-       "name": "Old Dunc",
+       "preset": "deputy",
+       "name": "Rented deputy",
        "at": {
-        "loc": "hoover_camp",
-        "dx": -12,
-        "dz": 5
+        "x": -711,
+        "z": 58.2,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         -4,
+         1.2
+        ]
        },
-       "behavior": "sit"
+       "behavior": "guard",
+       "weapon": "shotgun",
+       "faction": "criminal",
+       "health": 90,
+       "heading": -1.5707963267948966
       },
       {
-       "key": "crisp",
+       "key": "rent_b",
        "type": "ped",
-       "preset": "man_town",
-       "name": "Mr. Crisp",
+       "preset": "deputy",
+       "name": "Rented deputy",
        "at": {
-        "loc": "hoover_camp",
-        "dx": -6,
-        "dz": 10
+        "x": -726,
+        "z": 58.2,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         11,
+         1.2
+        ]
        },
-       "behavior": "idle",
-       "essential": true
+       "behavior": "guard",
+       "weapon": "rifle",
+       "faction": "criminal",
+       "health": 90,
+       "heading": 1.5707963267948966
       },
       {
-       "key": "soup",
+       "key": "rent_c",
        "type": "ped",
-       "preset": "hobo",
-       "name": "Man in the soup line",
+       "preset": "deputy",
+       "name": "Rented deputy",
        "at": {
-        "loc": "hoover_camp",
-        "dx": 12,
-        "dz": -6
+        "x": -718,
+        "z": 66.5,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         3,
+         9.5
+        ]
        },
-       "behavior": "idle",
-       "count": 4,
-       "spread": 4
-      }
-     ],
-     "say": [
-      [
-       "bonnie",
-       "Cap Purdy is in charge here. Opal says he talks to everybody who comes into the camp.",
-       {
-        "floyd": "Take your hats off. These folks live here. We're looking for Cap Purdy, who's in charge.",
-        "ma_barker": "Be polite, now. This is where these people live. We're looking for Cap Purdy, who's in charge here.",
-        "blanche": "I brought a loaf of bread, because you don't visit people with nothing. We're looking for Cap Purdy, who's in charge here.",
-        "any": true
-       }
-      ]
-     ],
-     "friends": [
-      {
-       "task": "Stand in the soup line and listen",
-       "steps": [
-        {
-         "at": {
-          "spawn": "soup_0"
-         },
-         "prompt": "Hold out a bowl",
-         "hold": 2
-        },
-        {
-         "at": {
-          "spawn": "soup_1"
-         },
-         "prompt": "Ask who the man in the good coat is",
-         "hold": 2
-        }
-       ],
-       "onDone": {
-        "flags": {
-         "two_dead_soup": true
-        }
-       }
+       "behavior": "guard",
+       "weapon": "revolver",
+       "faction": "criminal",
+       "health": 90,
+       "heading": 3.141592653589793
       }
      ]
     },
     {
-     "type": "dialogue",
-     "lines": [
-      [
-       "cap_purdy",
-       "I'm the mayor of this camp. What do you want here?"
-      ],
-      [
-       "clyde",
-       "We're looking for a man who hires people from the camp for bank work.",
-       {
-        "any": true
-       }
-      ],
-      [
-       "cap_purdy",
-       "That's Mr. Crisp, the man in the good shoes. He pays two dollars for a night-watch job. Eight of our boys went with him, and none of them came back."
-      ],
-      [
-       "bonnie",
-       "Did you tell the police?",
-       {
-        "nelson": "And you let them go with him? Did you tell anybody?",
-        "any": true
-       }
-      ],
-      [
-       "cap_purdy",
-       "I told four different policemen, and not one of them did anything. Crisp is here again today. He's over there, hiring Teddy Wicks."
-      ]
-     ],
-     "with": "cap_purdy"
-    },
-    {
      "type": "photograph",
-     "key": "crisp",
-     "objective": "Photograph *Mr. Crisp*",
+     "at": {
+      "x": -719.2,
+      "z": 59,
+      "ref": [
+       "front",
+       "grapevine_bank",
+       4.2,
+       2
+      ]
+     },
+     "objective": "Photograph the *fake deputies*",
+     "failIf": [
+      {
+       "dead": "finn"
+      },
+      {
+       "dead": "teddy"
+      }
+     ],
      "say": [
       [
        "crisp",
@@ -11777,228 +11752,16 @@
       [
        "teddy",
        "Teddy Wicks, sir. I'll take the job."
+      ],
+      [
+       "rent_a",
+       "Wait until they have the pistols in their hands. Then we shoot, and we split the five thousand."
+      ],
+      [
+       "finn",
+       "Teddy, this pistol isn't real. It's made of soap."
       ]
-     ],
-     "friends": []
-    },
-    {
-     "type": "follow",
-     "key": "crisp_car",
-     "path": [
-      "west_dallas",
-      "grapevine_store"
-     ],
-     "min": 18,
-     "max": 170,
-     "objective": "Follow the *Hudson*",
-     "checkpoint": true,
-     "spawn": [
-      {
-       "key": "crisp_car",
-       "type": "vehicle",
-       "model": "hudson_police",
-       "at": {
-        "loc": "hoover_camp",
-        "dx": -24,
-        "dz": -20
-       },
-       "heading": -0.8,
-       "driver": "crisp",
-       "locked": true,
-       "color": 1911332
-      }
-     ],
-     "say": [],
-     "failIf": [
-      {
-       "vehicleDestroyed": "crisp_car"
-      },
-      {
-       "dead": "crisp"
-      }
      ]
-    },
-    {
-     "type": "cutscene",
-     "title": "The false robbery",
-     "spawn": [
-      {
-       "key": "rent_a",
-       "type": "ped",
-       "preset": "deputy",
-       "name": "Rented deputy",
-       "at": {
-        "loc": "grapevine_bank",
-        "dx": -19,
-        "dz": 14
-       },
-       "behavior": "guard",
-       "weapon": "shotgun",
-       "faction": "criminal",
-       "health": 90
-      },
-      {
-       "key": "rent_b",
-       "type": "ped",
-       "preset": "deputy",
-       "name": "Rented deputy",
-       "at": {
-        "loc": "grapevine_bank",
-        "dx": 18,
-        "dz": 17
-       },
-       "behavior": "guard",
-       "weapon": "rifle",
-       "faction": "criminal",
-       "health": 90
-      },
-      {
-       "key": "rent_c",
-       "type": "ped",
-       "preset": "deputy",
-       "name": "Rented deputy",
-       "at": {
-        "loc": "grapevine_bank",
-        "dx": 21,
-        "dz": -12
-       },
-       "behavior": "guard",
-       "weapon": "revolver",
-       "faction": "criminal",
-       "health": 90
-      },
-      {
-       "key": "finn",
-       "type": "ped",
-       "preset": "hobo",
-       "name": "Finn",
-       "at": {
-        "loc": "grapevine_bank",
-        "dx": 3,
-        "dz": 17
-       },
-       "behavior": "idle"
-      }
-     ],
-     "shots": [
-      {
-       "cam": {
-        "at": "grapevine_bank",
-        "from": [
-         25.9,
-         3.2,
-         12.8
-        ],
-        "look": "grapevine_bank",
-        "fov": 42,
-        "move": [
-         -5,
-         0,
-         -2
-        ]
-       },
-       "dur": 4,
-       "lines": [
-        [
-         "crisp",
-         "Hold these pistols. They're only for show. When the clock strikes eleven, walk up to the bank door."
-        ]
-       ]
-      },
-      {
-       "cam": {
-        "at": {
-         "spawn": "rent_a"
-        },
-        "from": [
-         2.2,
-         1.5,
-         2.6
-        ],
-        "look": {
-         "spawn": "rent_a"
-        },
-        "fov": 32
-       },
-       "dur": 3.5,
-       "lines": [
-        [
-         "rent_a",
-         "Wait until they have the pistols in their hands. Then we shoot, and we split the five thousand."
-        ]
-       ]
-      },
-      {
-       "cam": {
-        "at": {
-         "spawn": "finn"
-        },
-        "from": [
-         2.3,
-         1.6,
-         1
-        ],
-        "look": {
-         "spawn": "finn"
-        },
-        "fov": 30
-       },
-       "dur": 4,
-       "lines": [
-        [
-         "finn",
-         "Teddy, this pistol isn't real. It's made of soap."
-        ],
-        [
-         "bonnie",
-         "He gave them pistols made of soap, so they'll look like robbers. The deputies are going to shoot them at eleven.",
-         {
-          "dillinger": "Those pistols are made of soap. I know a false gun when I see one. The deputies are going to say they were robbers, and shoot them at eleven.",
-          "any": true
-         }
-        ]
-       ]
-      }
-     ],
-     "place": [
-      {
-       "key": "bonnie",
-       "at": {
-        "x": -733.6,
-        "z": 64.6
-       },
-       "face": {
-        "spawn": "rent_a"
-       }
-      },
-      {
-       "key": "rent_a",
-       "at": {
-        "x": -734.1,
-        "z": 65.9
-       },
-       "face": {
-        "spawn": "finn"
-       }
-      },
-      {
-       "key": "finn",
-       "at": {
-        "x": -712.1,
-        "z": 68.9
-       },
-       "face": {
-        "spawn": "rent_a"
-       }
-      }
-     ]
-    },
-    {
-     "type": "photograph",
-     "key": "rent_a",
-     "radius": 60,
-     "checkpoint": true,
-     "objective": "Photograph the *deputies*"
     },
     {
      "type": "eliminate",
@@ -12007,13 +11770,15 @@
       "rent_b",
       "rent_c"
      ],
-     "objective": "Stop the *deputies*",
-     "heat": 1,
+     "objective": "Stop the *fake deputies*",
      "music": "shootout",
      "checkpoint": true,
      "failIf": [
       {
        "dead": "finn"
+      },
+      {
+       "dead": "teddy"
       }
      ],
      "say": [
@@ -12029,13 +11794,6 @@
      ]
     },
     {
-     "type": "deliver",
-     "item": "blank_warrant",
-     "at": "dallas_paper",
-     "objective": "Take the proof to *Opal Reeves*",
-     "checkpoint": true
-    },
-    {
      "type": "dialogue",
      "lines": [
       [
@@ -12043,7 +11801,9 @@
        "This is what I needed. It shows Crisp, the deputies and the soap pistols. It'll be on the front page tomorrow."
       ]
      ],
-     "with": "opal_reeves"
+     "with": "opal_reeves",
+     "objective": "Take the picture to *Opal Reeves*",
+     "checkpoint": true
     },
     {
      "type": "ending",

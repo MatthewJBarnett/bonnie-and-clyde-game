@@ -1891,6 +1891,10 @@ void UBCLawSubsystem::OnShotEvent(const FBCEvent& Event)
 		Outlaw->bLethal = true;
 		Outlaw->FiredAtLaw = Now();
 	}
+	if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this); Missions && Missions->IsFightingCrooks(Event.Instigator))
+	{
+		return;
+	}
 	FBCCrimeReport Report;
 	Report.Crime = TEXT("gunfire");
 	Report.Offender = Event.Instigator;

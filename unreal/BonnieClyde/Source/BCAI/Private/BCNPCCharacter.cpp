@@ -1212,6 +1212,11 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		Base = SceneClip;
 		Rate = 1.f;
 		bLoop = false;
+		if (SceneClip == TEXT("arrest"))
+		{
+			// The capsule has gone to its place already, and the clip begins a step behind it: blended in, the body would slide.
+			Blend = 0.03f;
+		}
 	}
 	else
 	{
@@ -1451,7 +1456,8 @@ bool ABCNPCCharacter::PlayPairClip(FName Clip, float Yaw, bool bPlay)
 		SetActorRotation(FRotator(0.0, Yaw, 0.0));
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(MOVE_None);
-		SceneHold = GetWorld()->GetTimeSeconds() + 1.5;
+		// The arrest is twice as long as the others.
+		SceneHold = GetWorld()->GetTimeSeconds() + (Clip == TEXT("arrest") || Clip == TEXT("arrested") ? 3.0 : 1.5);
 		Act.Name = Clip;
 		Act.bScene = true;
 		++Act.Serial;
@@ -1469,7 +1475,13 @@ void ABCNPCCharacter::OnRep_Act()
 	if (Act.bScene && State && State->GetServerWorldTimeSeconds() - Act.Time < 1.0)
 	{
 		SceneClip = Act.Name;
-		SceneUntil = GetWorld()->GetTimeSeconds() + 1.95;
+		const bool bThrows = Act.Name == TEXT("throw_wallet") || Act.Name == TEXT("throw_purse");
+		SceneUntil = GetWorld()->GetTimeSeconds() + (Act.Name == TEXT("arrest") || Act.Name == TEXT("arrested") ? 3.0 : bThrows ? 1.45 : 1.95);
+	}
+	else if (!Act.bScene && (SceneClip == TEXT("throw_wallet") || SceneClip == TEXT("throw_purse")))
+	{
+		// Broken off.
+		SceneUntil = 0.0;
 	}
 }
 
@@ -1600,21 +1612,91 @@ bool ABCNPCCharacter::IsChild() const
 	return GetVoiceKind() == TEXT("child");
 }
 
-bool ABCNPCCharacter::ThrowWallet(APawn* By)
+bool ABCNPCCharacter::MayThrowWallet(const APawn* By) const
+{
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	return HasAuthority() && By && !(Taken & 1) && !IsChild() && !(Missions && Missions->IsMissionActor(this));
+}
+
+bool ABCNPCCharacter::BeginThrow(const APawn* By)
+{
+	const FName Clip = bFemale ? FName(TEXT("throw_purse")) : FName(TEXT("throw_wallet"));
+	const EBCCondition State = GetCondition();
+	if (!MayThrowWallet(By) || !FindClip(Clip) || bRagdoll || IsFallen() || Ride.Vehicle || HeldBy || (State != EBCCondition::Able && State != EBCCondition::Surrendered))
+	{
+		return false;
+	}
+	UnCrouch();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->SetMovementMode(MOVE_None);
+	SceneHold = GetWorld()->GetTimeSeconds() + 1.45;
+	Act.Name = Clip;
+	Act.bScene = true;
+	++Act.Serial;
+	const AGameStateBase* Game = GetWorld()->GetGameState();
+	Act.Time = Game ? static_cast<float>(Game->GetServerWorldTimeSeconds()) : 0.f;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+	OnRep_Act();
+	return true;
+}
+
+void ABCNPCCharacter::StopThrow()
+{
+	if (HasAuthority() && Act.bScene && (Act.Name == TEXT("throw_wallet") || Act.Name == TEXT("throw_purse")))
+	{
+		// The next picture gives the feet back.
+		SceneHold = SceneHold > 0.0 ? GetWorld()->GetTimeSeconds() : 0.0;
+		Act.Name = NAME_None;
+		Act.bScene = false;
+		++Act.Serial;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+		OnRep_Act();
+	}
+}
+
+FVector ABCNPCCharacter::WalletPlace(const APawn* By) const
+{
+	const FVector Chest = GetActorLocation();
+	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FVector Toward = (By->GetActorLocation() - Chest).GetSafeNormal2D();
+	const double Wanted = FMath::Clamp(FVector::Dist2D(By->GetActorLocation(), Chest) - 100.0, 60.0, 300.0);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCWalletPlace), false, this);
+	Params.AddIgnoredActor(By);
+	for (const double Far : { Wanted, 200.0, 110.0, 60.0 })
+	{
+		const FVector Over = Chest + Toward * Far;
+		FHitResult Hit;
+		if (Far > Wanted || GetWorld()->LineTraceSingleByChannel(Hit, Chest, Over, ECC_Visibility, Params))
+		{
+			continue;
+		}
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Over, Over - FVector(0.0, 0.0, Half + 70.0), ECC_Visibility, Params) || Hit.bStartPenetrating || Hit.ImpactNormal.Z < 0.7)
+		{
+			continue;
+		}
+		// A kerb or a step is fine. A car, a counter or another person is not the ground.
+		if (Hit.ImpactPoint.Z > Chest.Z - Half + 45.0 || Cast<APawn>(Hit.GetActor()))
+		{
+			continue;
+		}
+		return Hit.ImpactPoint + FVector(0.0, 0.0, 8.0);
+	}
+	return Chest + Toward * 35.0 - FVector(0.0, 0.0, Half - 8.0);
+}
+
+bool ABCNPCCharacter::ThrowWallet(APawn* By, bool bFromHand)
 {
 	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
 	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-	if (!HasAuthority() || !By || !Events || !Things || !Perception || (Taken & 1) || IsChild() || (Missions && Missions->IsMissionActor(this)))
+	if (!MayThrowWallet(By) || !Events || !Things || !Perception)
 	{
 		return false;
 	}
 	const int32 Cents = PurseCents();
-	// On the ground a step towards whoever holds the gun, never on their own feet.
-	const FVector Toward = (By->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-	const FVector Ground = GetActorLocation() + Toward * 110.0 - FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 8.0);
-	AActor* Wallet = Things->SpawnPickup(NAME_None, NAME_None, Cents, Ground, FText::FromString(TEXT("Wallet")));
+	const FVector Ground = WalletPlace(By);
+	const FText Name = FText::FromString(TEXT("Wallet"));
+	AActor* Wallet = bFromHand ? Things->SpawnThrownMoney(this, Cents, Ground, Name) : Things->SpawnPickup(NAME_None, NAME_None, Cents, Ground, Name);
 	if (!Wallet)
 	{
 		return false;

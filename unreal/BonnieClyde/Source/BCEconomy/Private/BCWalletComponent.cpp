@@ -563,7 +563,8 @@ bool UBCWalletComponent::GetUIObjective(const APlayerController* Player, FBCUIOb
 	}
 	Out.Extra.Add(FString::Printf(TEXT("Taken: %s"), *BCEconomyTables::Money(Mine->Taken)));
 	const float Clock = Mine->Safe == EBCSafeState::Fuse || Mine->Safe == EBCSafeState::TimeLocked ? Mine->SafeAt : Mine->LawAt;
-	Out.TimeLeft = Clock > 0.f ? FMath::Max(0.f, Clock - Time) : -1.f;
+	// Once it has run out it says nothing more: the getaway goes on for minutes, and a clock that stands at 0:00 looks broken.
+	Out.TimeLeft = Clock > Time ? Clock - Time : -1.f;
 	return true;
 }
 

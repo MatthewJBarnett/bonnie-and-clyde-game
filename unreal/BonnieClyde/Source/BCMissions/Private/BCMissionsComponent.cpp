@@ -405,8 +405,17 @@ bool UBCMissionsComponent::IsGiver(const AActor* Actor) const
 	return Offers.ContainsByPredicate([Actor](const FBCMissionOffer& Offer) { return Offer.Giver == Actor; }) || Runs.ContainsByPredicate([Actor](const ABCMissionRun* Run)
 	{
 		const FBCStageDef* Stage = IsValid(Run) ? Run->GetStage() : nullptr;
+		if (Stage && Run->IsWaitingGiver(Actor))
+		{
+			return true;
+		}
 		return Stage && Stage->Type == EBCStageType::Dialogue && Run->Markers.ContainsByPredicate([Actor](const FBCMissionMarker& Marker) { return Marker.Actor == Actor; });
 	});
+}
+
+bool UBCMissionsComponent::IsFightingCrooks(const AActor* Shooter) const
+{
+	return Runs.ContainsByPredicate([Shooter](ABCMissionRun* Run) { return IsValid(Run) && Run->IsFightingCrooks(Shooter); });
 }
 
 bool UBCMissionsComponent::HoldsPlace(FName Place) const
@@ -1275,9 +1284,9 @@ bool UBCMissionsComponent::IsStillHere(const FBCMissionDef& Def) const
 bool UBCMissionsComponent::IsMissionHour(const FBCMissionDef& Def) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	if (State && BCTestMap::IsTownGame(GetWorld()) && Def.Id == BCTestMap::GetSliceMission(GetWorld()) && State->Hour >= 5.5f && State->Hour < 17.f)
+	if (State && BCTestMap::IsTownGame(GetWorld()) && (Def.Id == BCTestMap::GetSliceMission(GetWorld()) || BCTestMap::IsOfferedHere(GetWorld(), Def.Id)) && State->Hour >= 5.5f && State->Hour < 17.f)
 	{
-		// The only big job of the small game: whoever looks round first is not sent away for it. A minute is an hour here.
+		// The jobs of the small game: whoever looks round first is not sent away for them. A minute is an hour here.
 		return true;
 	}
 	return Def.bEncounter || Def.Setup.Hour < 0.f || !State || FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Def.Setup.Hour)) <= 3.f;
@@ -1506,11 +1515,25 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 	return true;
 }
 
+bool UBCMissionsComponent::IsOpeningDue() const
+{
+	static const bool bNoOpening = FParse::Param(FCommandLine::Get(), TEXT("BCNoOpening"));
+	return GetOwner()->HasAuthority() && !bOpeningSettled && OpeningWaits <= 0.0 && !bNoOpening && !GIsAutomationTesting && Done.IsEmpty() && Resuming.IsEmpty()
+		&& BCTestMap::IsTownGame(GetWorld()) && !BCTestMap::IsLeftOut(GetWorld(), TEXT("intro"));
+}
+
 FVector UBCMissionsComponent::GiverPlace(const FBCMissionDef& Def) const
 {
 	if (Def.bHasGiver && Def.GiverAt.IsSet())
 	{
-		return BCMissionWorld::PlaceToWorld(GetWorld(), Def.GiverAt, FVector::ZeroVector);
+		FVector Where = BCMissionWorld::PlaceToWorld(GetWorld(), Def.GiverAt, FVector::ZeroVector);
+		float Yaw = 0.f;
+		if (Def.GiverAt.Kind == FBCPlaceDef::EKind::Point)
+		{
+			// A bare point has no height, and the town lies sixty metres up: without this the mark would be deep in the ground until somebody is near.
+			BCMissionWorld::Ground(GetWorld(), Where, Def.GiverAt.Slot, Yaw, false);
+		}
+		return Where;
 	}
 	if (Def.Setup.Teleport.IsSet())
 	{
@@ -1798,6 +1821,7 @@ void UBCMissionsComponent::UpdateGivers()
 		{
 			continue;
 		}
+		Yaw = Def->bGiverYaw ? Def->GiverYaw : Yaw;
 		Where = BCMissionWorld::FreeSpot(GetWorld(), Where, nullptr);
 		// Somebody looks there already: they come out of the nearest house and walk over.
 		const FVector Stands = Where;

@@ -151,6 +151,9 @@ struct FBCShotDef
 	float Fov = 40.f;
 	float Duration = 4.f;
 	TArray<FBCLineDef> Lines;
+	/** Somebody does something as the shot begins, like a nod. */
+	FName ActKey;
+	FName ActClip;
 };
 
 /** Where an actor stands in a scene and what they do. */
@@ -417,6 +420,9 @@ struct FBCMissionDef
 	FName GiverPreset;
 	FName GiverResident;
 	FBCPlaceDef GiverAt;
+	/** Which way they look while they wait, where the file says so ("heading" of the giver). */
+	bool bGiverYaw = false;
+	float GiverYaw = 0.f;
 
 	TArray<FName> NeedMissions;
 	TMap<FName, FString> NeedFlags;

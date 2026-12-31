@@ -326,6 +326,11 @@ AActor* ABCMissionRun::FindActor(FName Key) const
 	{
 		return Face->Actor.Get();
 	}
+	if (FString Job = Key.ToString(); Owning && Job.RemoveFromStart(TEXT("giver_")))
+	{
+		// Not one of this mission: whoever already waits there with that job.
+		return Owning->FindGiver(FName(*Job));
+	}
 	for (AActor* Double : StandIns)
 	{
 		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Double);

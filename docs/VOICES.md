@@ -37,6 +37,15 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 
 **Where they go.** Too heavy for `main` (about 700 MB when complete): push them to a branch of their own, `voices`, as `recordings/vo_*.wav`, after every few missions. The swarm renders them into the game's audio and imports them. Until then those lines are murmured.
 
+## Intro: recorded on 31 December (branch `voices-intro`)
+The first scene of the Grapevine game, `gv_opening`. Any two of the ten play it, so each of the ten says all three lines: 30 recordings, 760 characters. Quiet, to somebody beside them, not worried and not funny.
+Speakers: `clyde`, `bonnie`, `buck`, `blanche`, `dillinger`, `floyd`, `nelson`, `kelly`, `ma_barker`, `st_clair`.
+| File | Characters | Line | How |
+|---|---|---|---|
+| `vo_c710b2f7` | 25 | How much do we have left? | Half to oneself |
+| `vo_43237cff` | 15 | Twelve dollars. | Dry. That is all there is |
+| `vo_802acaba` | 36 | Then let's hear what Knuckles wants. | Decided, looking across at him |
+
 ## To record: Grapevine
 These lines (the marshal, shops, posts in banks) are now groups 1 to 3 of the "Fifth list" below, with the texts of today. The table that stood here had older wordings.
 

@@ -97,6 +97,9 @@ public:
 
 	/** Server, before FinishSpawning. */
 	void Setup(FName InId, FName InItem, int32 InCount, const FText& InLabel);
+	/** Server, before FinishSpawning. It is in this person's right hand for a third of a second, and then flies here. */
+	void ThrowFrom(AActor* InThrower);
+	virtual void Tick(float DeltaSeconds) override;
 
 	virtual void GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual FText GetInteractName() const override { return Label; }
@@ -117,8 +120,15 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Item) FName Item;
 	UPROPERTY(Replicated) int32 Count = 1;
 	UPROPERTY(Replicated) FText Label;
+	/** Time of the server at which the hand had it; negative: it was never thrown. */
+	UPROPERTY(Replicated) float ThrownAt = -100.f;
+	UPROPERTY(Replicated) TObjectPtr<AActor> Thrower;
 
 private:
+	bool IsInTheAir() const;
+	/** The actor lies where the thing will land from the start; only what one sees flies. */
+	FVector BodyRest = FVector::ZeroVector;
+	FVector HandPlace = FVector::ZeroVector;
 	bool bTaken = false;
 	FTimerHandle TouchTimer;
 };

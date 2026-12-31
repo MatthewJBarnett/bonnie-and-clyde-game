@@ -365,6 +365,8 @@ public:
 	virtual AActor* SpawnBag(const FBCBagContents& Contents, const FVector& Location, AActor* Holder) PURE_VIRTUAL(UBCInteractionServiceBase::SpawnBag, return nullptr;);
 	/** Something small that goes into the pocket: an item, a gun (Count = rounds) or, with Item none, money in cents. Id is reported when it is taken. */
 	virtual AActor* SpawnPickup(FName Id, FName Item, int32 Count, const FVector& Location, const FText& Label) PURE_VIRTUAL(UBCInteractionServiceBase::SpawnPickup, return nullptr;);
+	/** Money that is in the right hand of Thrower now, leaves it a third of a second later and flies in an arc to Landing. */
+	virtual AActor* SpawnThrownMoney(AActor* Thrower, int32 Cents, const FVector& Landing, const FText& Label) { return SpawnPickup(NAME_None, NAME_None, Cents, Landing, Label); }
 
 	// ---- Carrying. Any machine unless it says otherwise
 	virtual void GetCarried(const AActor* Holder, TArray<AActor*>& Out) const PURE_VIRTUAL(UBCInteractionServiceBase::GetCarried, );

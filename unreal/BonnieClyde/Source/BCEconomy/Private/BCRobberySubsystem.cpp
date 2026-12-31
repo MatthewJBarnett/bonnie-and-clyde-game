@@ -2378,6 +2378,10 @@ bool UBCRobberySubsystem::TakeDrawer(FBCRobbery& Robbery, APawn* By, uint32 Fixt
 	}
 	GetEconomy()->UseMark(Fixture, BCRobBits::Emptied, Robbery.Profile->CooldownDays);
 	--Robbery.DrawersLeft;
+	if (UBCWalletComponent* Wallet = UBCEconomySubsystem::WalletOf(By))
+	{
+		Wallet->SendCue(TEXT("till"));
+	}
 	Pay(Robbery, By, Robbery.DrawerCents, {}, 0.6f);
 	return true;
 }
@@ -2438,6 +2442,8 @@ void UBCRobberySubsystem::OpenSafe(FBCRobbery& Robbery, APawn* By, int32 How)
 	else
 	{
 		GetEconomy()->UseMark(Robbery.SafePoint, BCRobBits::Opened, Robbery.Profile->CooldownDays);
+		// A safe that is a door of the building makes its own noise.
+		TellCrew(Robbery, FString(), false, TEXT("safe_open"));
 	}
 	GetEconomy()->Raise(BCEconomyTags::RobSafe, By, nullptr, Robbery.SafeLocation, Robbery.Place, static_cast<float>(How));
 	bDirty = true;

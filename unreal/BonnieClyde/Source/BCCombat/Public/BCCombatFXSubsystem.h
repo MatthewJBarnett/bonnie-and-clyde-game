@@ -39,6 +39,8 @@ struct FBCParticle
 	FQuat Rotation = FQuat::Identity;
 	FVector Spin = FVector::ZeroVector;
 	float Age = 0.f;
+	/** Not drawn yet: what lives for one frame gets that frame, however long it is. */
+	bool bFresh = true;
 	float Life = 1.f;
 	float SizeStart = 10.f;
 	float SizeEnd = 10.f;
@@ -108,6 +110,7 @@ private:
 		float Left = 0.f;
 		float Life = 0.f;
 		float Peak = 0.f;
+		bool bFresh = false;
 	};
 
 	void Add(EBCParticle Kind, const FBCParticle& Particle);

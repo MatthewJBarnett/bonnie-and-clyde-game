@@ -61,6 +61,7 @@ public:
 	virtual AActor* SpawnPrompt(FName Id, const FText& Label, const FVector& Location, float HoldSeconds, float Range, AActor* AttachTo) override;
 	virtual AActor* SpawnBag(const FBCBagContents& Contents, const FVector& Location, AActor* Holder) override;
 	virtual AActor* SpawnPickup(FName Id, FName Item, int32 Count, const FVector& Location, const FText& Label) override;
+	virtual AActor* SpawnThrownMoney(AActor* Thrower, int32 Cents, const FVector& Landing, const FText& Label) override;
 	virtual void GetCarried(const AActor* Holder, TArray<AActor*>& Out) const override;
 	virtual void GetBags(TArray<AActor*>& Out) const override;
 	virtual float GetCapacity(const APawn* Pawn) const override;

@@ -176,7 +176,9 @@ def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055, cap=.022):
         for u, UN in under:
             O = Y[i] + n[i] * far; h, g, uv = u.ray(O, -n[i], far + .05); hit = g >= 0; m = (UN[u.T[np.maximum(g, 0)]].mean(1) * n[i]).sum(1) > .15; need[i] = np.maximum(need[i], np.where(hit & m, far - h + gap, 0))
         need = np.minimum(need, cap); q = need.copy()
-        for _ in range(16): q = np.maximum(L @ q, need)
+        co = L.tocoo()
+        for _ in range(9): g_ = np.zeros(len(q)); np.maximum.at(g_, co.row, q[co.col]); q = np.maximum(q, g_ * .84) # a lifted edge fades out over a hand's breadth instead of making a step
+        for _ in range(3): q = np.maximum(L @ q, need)
         for _ in range(2): q = np.maximum(L @ q, need * .97)
         Y = Y + n * q[:, None]
         if need.max() < .001: break
@@ -192,17 +194,31 @@ def hug(X, body, under, gap=.0035, far=.07):
 def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):
     """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
     from scipy.spatial import cKDTree
-    X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
+    D_ = G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(D_)
+    if 'skirt' in G: # the way from the average body to this one is smooth across a skirt; thin thighs do not pinch it together in the middle
+        L_ = lap(G.F, len(D_)); q_ = (G.skirt * .7)[:, None]
+        for _ in range(90): D_ = D_ + (L_ @ D_ - D_) * q_
+    X = G.P + D_; Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
     for r in range(2):
         f, w, c, d = t.near(Y, reach); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -reach * .85), g - s, 0); q = n * push[:, None]
         for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
         Y = Y + q
     if under and gap > 0:
-        Y = clear(Y, L, body, under, cap=cap); e = m - G.get('nlin', 0)
+        Y = clear(Y, L, body, under, cap=cap, gap=.0035 if cap < .03 else .0065); e = m - G.get('nlin', 0)
         if e < m: j = cKDTree(G.P[:e]).query(G.P[e:m])[1]; Y[e:] = X[e:m] + (Y - X[:m])[j] # the turned-in edge goes where its edge goes
     if m == len(X): return Y
     d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); Z_ = X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)
     return np.concatenate([Y, Z_])
+def gusset(X, G, p, turns=110):
+    """the cloth in the armpit may not lie folded upon itself: a raised arm would open the fold like a fan. It is drawn smooth between sleeve and side; what is sewn on goes along"""
+    from scipy.spatial import cKDTree
+    n = G.get('nmain', 0) or len(X); j = p.bones['upper_arm_l'][1]; k = p.height / 1.75; Y = X[:n].copy(); L = lap(G.F[(G.F < n).all(1)], n); w = np.exp(-((np.abs(Y[:, 0]) - j[0] - .012 * k) / (.078 * k)) ** 4 - ((Y[:, 2] - j[2] + .085 * k) / (.090 * k)) ** 4); e = np.unique(bound(G.F[(G.F < n).all(1)], 0)); e = e[np.abs(Y[e, 0]) > j[0] - .02]
+    if len(e): w = w * ss(.012, .075, cKDTree(Y[e]).query(Y)[0] / k) # the end of a short sleeve keeps its shape
+    w = np.where(w > .02, w, 0)[:, None]
+    for _ in range(turns): Y = Y + (L @ Y - Y) * (.75 * w)
+    D = Y - X[:n]; X = X.copy()
+    if n < len(X): i = np.where(np.linalg.norm(X[n:] - np.stack([np.sign(X[n:, 0]) * j[0], np.full(len(X) - n, j[1]), np.full(len(X) - n, j[2] - .08 * k)], 1), axis=1) < .22 * k)[0] + n; X[i] += D[cKDTree(X[:n]).query(X[i])[1]] if len(i) else 0
+    X[:n] = Y; return X
 def rest_on(X, G, shoe):
     """trouser hems lie on the shoe in front instead of cutting through it"""
     from scipy.spatial import cKDTree

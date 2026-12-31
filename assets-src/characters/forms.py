@@ -14,8 +14,8 @@ def large(P, F):
     X, y, z = P[..., 0], P[..., 1] - 6.2, P[..., 2]; s = int(F['seed']); t, f, a, m = body(F); old = ss(.25, 1., a) * (.72 + .28 * m + .25 * (1 - m) * ss(.6, 1, a)); lop = .5 * _n(X, z, .13, s, 5); x = np.abs(X + .16 * lop); fr = ss(1.5, 5, y); side = ss(-1, 2, y); g = F.get('gaunt', 1.) * (1 - .45 * F['fem'] * (1 - .6 * a)); q_ = 1 - .45 * F['fem'] * (1 - .7 * a)
     h = m * .15 * np.exp(-((z - 1.72 - .06 * x) / .48) ** 2) * ss(.4, 1.3, x) * ss(5.4, 3.8, x) * fr - .05 * ell(x, z, 0, .7, .9, .45) * m * fr # brow ridge, root of the nose
     h = h - (.05 * q_ + .30 * t * g + .10 * old) * ell(x, z, 6.5, 2.5, 1.3, 1.7) * side # temples
-    h = h + (.07 * q_ + .20 * t * g + .04 * m) * np.exp(-((z + 2.15 + .12 * (x - 4.6)) / .62) ** 2) * ss(3.3, 4.6, x) * ss(8.0, 6.4, x) * side # cheekbone and its arch
-    h = h - (.04 * q_ + .46 * t * g + .12 * old * (1 - f)) * np.exp(-((x - 5.1 + .12 * (z + 5.6)) / 1.25) ** 2 - ((z + 5.7) / 1.75) ** 2) * side # hollow of the cheek
+    h = h + (.06 * q_ + .13 * t * g + .04 * m) * np.exp(-((z + 2.15 + .12 * (x - 4.6)) /   .80) ** 2) * ss(3.3, 4.6, x) * ss(8.0, 6.4, x) * side # cheekbone and its arch
+    h = h - (.04 * q_ + .37 * t * g + .12 * old * (1 - f)) * np.exp(-((x - 5.1 + .12 * (z + 5.6)) / 1.25) ** 2 - ((z + 5.7) / 1.75) ** 2) * side # hollow of the cheek
     h = h + (.06 + .10 * f) * ell(x, z, 3.7, -3.1, 1.0, .75) * fr + .20 * f * ell(x, z, 4.6, -5.8, 1.9, 2.1) * side # cheek fat
     h = h + (.07 * f + .27 * old * (1 - .45 * t)) * ell(x, z, 4.35, -9.1, .95, .85) * side - .11 * old * ell(x, z, 3.05, -9.9, .50, .65) * side # jowl and the notch before it
     zt = -.98 - .50 * np.clip(x - 1.7, 0, 3) + .13 * np.clip(x - 3.4, 0, 3) ** 2; b = F.get('bags', .3); h = h - ((.05 + .10 * t) * q_ + .09 * old) * np.exp(-((z - zt) / .24) ** 2) * ss(1.3, 1.9, x) * ss(4.6, 3.4, x) * fr + (.03 + .17 * b * (.35 + old)) * np.exp(-((z - zt - .46) / .27) ** 2) * ss(1.6, 2.3, x) * ss(4.5, 3.7, x) * fr # tear trough and bag
@@ -36,7 +36,7 @@ def folds(P, F):
     rx, rz = x - 4.50, z + .10; an = np.arctan2(rz, rx); rr = np.hypot(rx, rz); n = 6
     for i in range(n): a0 = -.95 + 1.75 * (i + r.uniform(-.3, .3)) / (n - 1); l = r.uniform(.9, 2.3) * (.7 + .5 * sun); h = h + crease((an - a0 - .10 * np.sin(rr * 2.6 + i * 2) - .05 * w1) * rr, .042, .055 * Aw * r.uniform(.5, 1.1) * br) * ss(.10, .40, rr) * ss(l, l * .5, rr) * (rx > 0) # round the eye
     for i in range(6): zz = -.72 - .20 * i; h = h + crease(z - zz + .30 * np.clip(x - 2.9, -9, 9) * (.4 + .12 * i) - .10 * (x - 2.9) ** 2 * (1 - .1 * i) + .05 * w1 + .03 * w2, .038, .030 * A1 * br * r.uniform(.5, 1.1)) * ss(1.5, 2.1, x) * ss(4.7, 3.8, x) * fr # thin skin below it
-    for i, (zo, k) in enumerate(((.86, .055), (1.12 + .1 * r.random(), .030 * r.random()))): h = h + crease(z - zo - .20 * ga(x - 3., 1.2) + .07 * w1 + .05 * i * (x - 3), .038, k * (.5 + A1) * np.clip(br + .2, 0, 1.2)) * ss(1.5, 2.0, x) * ss(4.7, 4.0, x) * fr # upper lid
+    for i, (zo, k) in enumerate(((.86 + ((s * 37) % 100 / 100 - .62) * .50 - .10 * a, .055 * (.5 + (s * 53) % 100 / 110)), (1.12 + .1 * r.random(), .030 * r.random()))): h = h + crease(z - zo - .20 * ga(x - 3., 1.2) + .07 * w1 + .05 * i * (x - 3), .038, k * (.5 + A1) * np.clip(br + .2, 0, 1.2)) * ss(1.5, 2.0, x) * ss(4.7, 4.0, x) * fr # upper lid
     if a > .5:
         for i in range(9): xo = -1.9 + .47 * i + r.uniform(-.1, .1); h = h + crease(X - xo * (1 + .06 * (z + 7)) - .04 * w2, .035, .030 * (a - .45) * 1.8 * br) * (ss(-5.5, -5.9, z) * ss(-6.9, -6.5, z) + .6 * ss(-7.9, -8.2, z) * ss(-8.9, -8.5, z)) * fr # round the mouth
     rd = np.hypot((x - 1.50), (z + 4.55) * .92); h = h + crease(rd - .66 - .03 * w1, .075, .045) * ss(-.25, .3, (x - 1.5) + .55 * (z + 4.55)) * ss(6.5, 7.6, y) * (z > -5.5) # behind the wing of the nose

@@ -1258,18 +1258,21 @@ namespace
 						AddLine(TEXT("line_private"), Between, true);
 					}
 					// The list of friends belongs to a game over the internet, and these lines to one without.
-					if (AtHome.IsEmpty() && Between.IsEmpty()) Side->AddSlot().AutoHeight()
-					[
-						TextButton(TEXT("invite"), TEXT("Invite from the friends list"), [Weak]()
-						{
-							UBCOnlineServiceBase* Service = Weak->GetOnline();
-							if (!Service || !Service->OpenInviteWindow())
+					if (AtHome.IsEmpty() && Between.IsEmpty())
+					{
+						Side->AddSlot().AutoHeight()
+						[
+							TextButton(TEXT("invite"), TEXT("Invite from the friends list"), [Weak]()
 							{
-								Weak->PlaySound(TEXT("ui_error"));
-								Weak->ShowToast(TEXT("There's no friends list on this computer. Give your friend the code instead."), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
-							}
-						})
-					];
+								UBCOnlineServiceBase* Service = Weak->GetOnline();
+								if (!Service || !Service->OpenInviteWindow())
+								{
+									Weak->PlaySound(TEXT("ui_error"));
+									Weak->ShowToast(TEXT("There's no friends list on this computer. Give your friend the code instead."), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
+								}
+							})
+						];
+					}
 				}
 				if (bHost || Online->GetState() == EBCOnlineState::Offline)
 				{

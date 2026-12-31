@@ -20,6 +20,7 @@ c_content() { node tools/check-content.mjs; }
 c_missions() { node tools/lint-missions.mjs; }
 c_fields() { python3 $BC/missions.py; }                      # the same missions as the game reads them
 c_pressroom() { node tools/pressroom.mjs; }                   # newspapers, rumors, songs, police files, put together from pieces
+c_about() { node src/content/about/_check.mjs; }              # names of fonts, notice of the engine
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
 c_buildings() { python3 $BC/world_buildings_check.py; }
@@ -65,7 +66,7 @@ print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint content missions fields timeline pressroom voices buildings towns places shaders data json art python scripts merge"
+ALL="lint content missions fields timeline about pressroom voices buildings towns places shaders data json art python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

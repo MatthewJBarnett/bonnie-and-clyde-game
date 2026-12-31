@@ -81,10 +81,11 @@ c_shadow() { python3 tools/unreal-shadow.py; }                # a local name tha
 c_stars() { python3 tools/goal-stars.py; }                   # the yellow word of a goal: nobody sees the stars round it
 c_menu() { python3 tools/menu-check.py; }                    # nothing in the Esc menu that does not belong there
 c_first() { python3 tools/first-people-check.py; }              # the short import brings a body for everybody who gives a job of the small game or speaks in it
+c_whole() { python3 tools/whole-people-check.py; }              # nobody comes out of the import as a hat only: the first person that an editor replaces
 c_weeds() { python3 tools/worldgen/weeds.py; }               # no weeds before doors, on steps or in a roadway
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors pierce weeds words towns places shaders data json art complete pictures firstmodels first python scripts merge"
+ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors pierce weeds words towns places shaders data json art complete pictures firstmodels first whole python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

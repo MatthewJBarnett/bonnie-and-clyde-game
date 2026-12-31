@@ -155,8 +155,9 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
     if not only_animation:
         with keep.timed('preparing the file'):
             path = prepared(path, folder, cast)
-    # Clips have no pictures, and a hat comes after the body.
-    bring = run_import if only_animation or 'body' not in os.path.basename(path).lower() else import_whole
+    # Clips have no pictures, and a hat comes after the body. A person of one file has its own name: default.glb.
+    name = os.path.splitext(os.path.basename(path))[0].lower()
+    bring = import_whole if not only_animation and ('body' in name or name == os.path.basename(folder)) else run_import
     if bring(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
         keep.later_folder(folder)
         note(marker, stamp)
@@ -218,7 +219,7 @@ def import_one(path, folder, skeleton):
             LIB.delete_directory(one)
     if not ok:
         slots = people_glb.joined(path, target)
-        ok = import_whole(target, folder, pipeline(skeleton, False, False, True))
+        ok = import_whole(target, folder, pipeline(skeleton, False, False, True), True)
         square_up(folder)
     if ok:
         count = len(assets_in(folder, unreal.SkeletalMesh))
@@ -236,6 +237,8 @@ def take_materials(folder, one):
         if not str(path).startswith(one + '/') and class_of(path) in ('Material', 'MaterialInstanceConstant'):
             there[str(path).rsplit('.', 1)[-1].lower()] = path
     slots = list(meshes[0].get_editor_property('materials'))
+    if not slots:
+        return False
     left = []
     for slot in slots:
         source = slot.get_editor_property('material_interface')
@@ -261,30 +264,43 @@ STAMPS = {}
 FACES = {'clyde': {'Beard': 0.6}, 'floyd': {'Beard': 0.6}, 'ma_barker': {'Age': 0.9}, 'blanche': {'LipCalm': 0.0}}
 
 
-def has_body(folder):
-    """False when the folder is missing, or holds only what is left after its models were deleted."""
-    kinds = {class_of(path) for path in LIB.list_assets(folder, recursive=True, include_folder=False)} if LIB.does_directory_exist(folder) else set()
+def contents(path):
+    """What a file brings: how many skinned meshes, how many pictures. Only its table is read."""
+    try:
+        with open(path, 'rb') as handle:
+            head = handle.read(20)
+            table = json.loads(handle.read(int.from_bytes(head[12:16], 'little')))
+        return sum('mesh' in node and 'skin' in node for node in table.get('nodes', [])), len(table.get('images', []))
+    except (OSError, ValueError) as error:
+        warn('%s cannot be read (%s)' % (path, error))
+        return 1, 0
+
+
+def has_body(folder, path, one):
+    """Has all of this file arrived? False when the folder is missing, holds only what is left after its models were deleted, or only the first mesh without
+    head, clothes and pictures. one: its meshes were joined. The pictures of hats do not count, hats are files of their own."""
+    found = [(class_of(asset), str(asset).rsplit('/', 1)[-1]) for asset in LIB.list_assets(folder, recursive=True, include_folder=False)] if LIB.does_directory_exist(folder) else []
+    kinds = [kind for kind, _ in found]
     # Where the registry does not say what something is, nobody is made again for that.
-    # The stand-in has no pictures.
-    return '' in kinds or 'SkeletalMesh' in kinds and (os.path.basename(folder) == 'default' or has_pictures(folder))
+    if '' in kinds:
+        return True
+    meshes, pictures = contents(path)
+    if kinds.count('SkeletalMesh') < (1 if one or meshes < 2 else 2):
+        return False
+    return not pictures or any(kind == 'Texture2D' and not name.startswith('hat_') for kind, name in found)
 
 
-def has_pictures(folder):
-    """False when only the first mesh of a person came in, without clothes, head and pictures. Those of the hats do not count, they are files of their own."""
-    return any(class_of(path) in ('Texture2D', '') and not str(path).rsplit('/', 1)[-1].startswith('hat_') for path in LIB.list_assets(folder, recursive=True, include_folder=False))
-
-
-def import_whole(path, folder, pipe):
+def import_whole(path, folder, pipe, one=False):
     """The first import of an editor that has just deleted the old files of a person makes one mesh and ends without an error (5.8.2, 31 December 2026:
     of Bonnie only the hat was seen in the street). The second is whole, once that mesh is deleted."""
     ok = run_import(path, folder, pipe)
-    if ok and not has_pictures(folder):
+    if ok and not has_body(folder, path, one):
         warn('%s: only a part came in, importing once more' % os.path.basename(folder))
         # What came in goes first: over it Unreal only makes that one mesh anew.
         for part in LIB.list_assets(folder, recursive=True, include_folder=False):
             if class_of(part) != 'Skeleton':
                 LIB.delete_asset(part)
-        ok = run_import(path, folder, pipe) and has_pictures(folder)
+        ok = run_import(path, folder, pipe) and has_body(folder, path, one)
     return ok
 
 
@@ -1047,6 +1063,8 @@ def build_body(person, folder, anim_set, masters, who):
 
 # So many people are finished together: their pictures are compressed side by side, and then all is written.
 GROUP = 6 if keep.MOST > 1 else 1
+# So many are made once more at the end of the step. When it is more, something else is wrong, and an hour more would not help.
+AGAIN = 12
 # Who is in the missions that everybody plays first.
 FIRST_MISSIONS = ('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate')
 
@@ -1108,7 +1126,7 @@ def _build(first):
     # Whose files are new, and whose look was made by another version of the scripts. 'default' lends its body for falling to everybody else.
     look = build_inputs.dress_key(build_inputs.reader(os.path.join(source_root(), '..')))
     before = build_inputs.load(os.path.join(source_root(), '..')) or {}
-    lost = [person for person in everybody if not has_body(ROOT + '/' + person)]
+    lost = [person for person, files in everybody.items() if not has_body(ROOT + '/' + person, files[0], is_one(files[0]))]
     for person in lost:
         # The list may say that they are done.
         for path in everybody[person]:
@@ -1182,6 +1200,27 @@ def _build(first):
     save_stamps()
     if order:
         log('%d people in %.0f s, %.1f s each: %s' % (len(order), time.time() - start, (time.time() - start) / len(order), keep.spent()))
+
+    # Everybody is counted, also who was made by an earlier import. Whoever is not whole is made once more, and named when that does not help.
+    def not_whole():
+        return [person for person, files in everybody.items() if not has_body(ROOT + '/' + person, files[0], is_one(files[0])) or person == 'default' and not whole_physics()]
+
+    parted = not_whole()
+    if 0 < len(parted) <= AGAIN:
+        warn('not whole, made once more: ' + ', '.join(parted))
+        for person in parted:
+            for path in everybody[person]:
+                STAMPS.pop(ROOT + '/' + person + '|' + os.path.basename(path), None)
+            DRESSED.discard(ROOT + '/' + person)
+            made += make(person, everybody[person], True)
+            keep.flush()
+        parted = not_whole()
+    for person in parted:
+        # The next import tries again.
+        for path in everybody[person]:
+            STAMPS.pop(ROOT + '/' + person + '|' + os.path.basename(path), None)
+    save_stamps()
+    (warn if parted else log)('These people are not whole: %s.' % ', '.join(parted) if parted else 'All %d people are whole.' % len(everybody))
 
     # Also those who are left for later: an import from before has made them, and they walk in the street too.
     lent = lend_physics(whole)

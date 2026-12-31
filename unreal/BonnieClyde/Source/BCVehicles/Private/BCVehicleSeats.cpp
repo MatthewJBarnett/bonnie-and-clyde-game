@@ -13,6 +13,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #if UE_WITH_IRIS
@@ -425,6 +426,17 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		{
 			TryExit(Victim, true);
 			Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
+			if (IBCAIService* People = IBCAIService::Get(this))
+			{
+				// Without this the driver stood up beside the door and strolled off, and nobody in the street turned round.
+				FBCAIStimulus Fright;
+				Fright.Type = EBCAIStimulus::Crime;
+				Fright.Crime = TEXT("car_theft");
+				Fright.Position = At;
+				Fright.Severity = 0.8f;
+				Fright.Source = Pawn;
+				People->ReportStimulus(Fright);
+			}
 		}
 		if (IBCLawInterface* Law = bFriend ? nullptr : IBCLawInterface::Get(this))
 		{
@@ -517,6 +529,18 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 	}
 }
 
+bool ABCVehicle::IsDark() const
+{
+	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this);
+	if (!Sky)
+	{
+		return false;
+	}
+	// The same as for the pictures of the traffic.
+	const FBCWeatherSample Weather = Sky->SampleWeather(GetActorLocation());
+	return Sky->IsNight() || FMath::Max(Weather.Dust, Weather.Mist * 0.6f) > 0.4f;
+}
+
 void ABCVehicle::TakeWheel(APawn* Pawn)
 {
 	if (const IBCCharacterInterface* Hand = Cast<IBCCharacterInterface>(Pawn))
@@ -540,6 +564,12 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 		const bool bOutlaw = IsHuman(Pawn) || (Person && Person->IsPlayerSide());
 		if (bOutlaw && !Condition.Has(BCVehicleFlag::Stolen))
 		{
+			UBCVehicleUserComponent* Thief = Pawn->GetController() ? Pawn->GetController()->FindComponentByClass<UBCVehicleUserComponent>() : nullptr;
+			if (Thief && (Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::Engine)))
+			{
+				// Without the key ClientNoKey says it below.
+				Thief->ClientNoKey(0.f, true);
+			}
 			SetFlag(BCVehicleFlag::Stolen, true);
 			Announce(TEXT("BC.Event.Vehicle.Stolen"), Pawn, this, OwnerKind);
 			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
@@ -554,6 +584,11 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 		}
 	}
 
+	if (OwnerKind != TEXT("police") && IsDark())
+	{
+		// Whoever drives off in the dark turns the lamps on; the key for the headlights turns them off again. The police decide for themselves whether they want to be seen.
+		SetLights(true);
+	}
 	if (Condition.Has(BCVehicleFlag::Engine) || IsWrecked())
 	{
 		return;
@@ -656,6 +691,12 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 			continue;
 		}
 		const FVector Stand = Ground.ImpactPoint + FVector(0, 0, 94);
+		FHitResult Wall;
+		if (GetWorld()->LineTraceSingleByChannel(Wall, GetSeatTransform(Seat).GetLocation() + FVector(0, 0, 25), Stand, ECC_WorldStatic, Params))
+		{
+			// There is room, but behind a wall or a fence: beside a house one got out into its front room.
+			continue;
+		}
 		if (!GetWorld()->OverlapBlockingTestByChannel(Stand, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(30.f, 86.f), Params))
 		{
 			Out = Stand;

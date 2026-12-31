@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152618,
+ "characters": 152628,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -4701,7 +4701,7 @@
    "mission": "sm_showbiz_box",
    "title": "The Woman in the Box",
    "voices": "all ten",
-   "characters": 7892,
+   "characters": 7902,
    "lines": [
     {
      "file": "vo_f9509498.wav",
@@ -4711,73 +4711,73 @@
      "person": "hazel_quinn"
     },
     {
-     "file": "vo_73af6cf5.wav",
+     "file": "vo_3d17ab17.wav",
      "who": "bonnie",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box"
     },
     {
-     "file": "vo_73af6cf5_clyde.wav",
+     "file": "vo_3d17ab17_clyde.wav",
      "who": "clyde",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_buck.wav",
+     "file": "vo_3d17ab17_buck.wav",
      "who": "buck",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_blanche.wav",
+     "file": "vo_3d17ab17_blanche.wav",
      "who": "blanche",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_dillinger.wav",
+     "file": "vo_3d17ab17_dillinger.wav",
      "who": "dillinger",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_floyd.wav",
+     "file": "vo_3d17ab17_floyd.wav",
      "who": "floyd",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_nelson.wav",
+     "file": "vo_3d17ab17_nelson.wav",
      "who": "nelson",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_kelly.wav",
+     "file": "vo_3d17ab17_kelly.wav",
      "who": "kelly",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_ma_barker.wav",
+     "file": "vo_3d17ab17_ma_barker.wav",
      "who": "ma_barker",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
-     "file": "vo_73af6cf5_st_clair.wav",
+     "file": "vo_3d17ab17_st_clair.wav",
      "who": "st_clair",
-     "text": "How do you mean? She was supposed to disappear.",
+     "text": "What do you mean? She was supposed to disappear.",
      "scene": "The Woman in the Box",
-     "like": "vo_73af6cf5.wav"
+     "like": "vo_3d17ab17.wav"
     },
     {
      "file": "vo_1ad9bea8.wav",

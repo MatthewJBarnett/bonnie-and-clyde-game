@@ -86,7 +86,7 @@ namespace BCLegend
 	/** Puts the words in place of {tokens}. */
 	inline void Put(FString& Text, const TCHAR* Token, const FString& Word) { Text.ReplaceInline(Token, *Word, ESearchCase::CaseSensitive); }
 	/** "ten past four in the afternoon" is for novelists: "4:10 p.m., Tuesday". */
-	FString TimeText(float Hours);
+	FString TimeText(const UObject* Context, float Hours);
 	/** ford_v8_b400 as people say it. */
 	FString CarText(FName Model);
 	/** 0 mornings from five, 1 afternoons from eleven, 2 evenings from five, 3 nights from eleven. */

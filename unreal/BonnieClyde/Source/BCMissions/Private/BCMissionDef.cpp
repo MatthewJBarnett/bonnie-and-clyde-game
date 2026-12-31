@@ -868,6 +868,7 @@ namespace
 			Def->HeatMax = Inner.Float(TEXT("heatMax"), -1.f);
 			Def->AfterDay = Inner.Int(TEXT("afterDay"), -1);
 			Def->BeforeDay = Inner.Int(TEXT("beforeDay"), -1);
+			Def->RememberedDay = FMath::Min(0, Inner.Int(TEXT("rememberedDay"), 0));
 			Def->NeedCharacter = Inner.Name(TEXT("active"));
 			Def->NeedCast = Inner.Names(TEXT("cast"));
 		}

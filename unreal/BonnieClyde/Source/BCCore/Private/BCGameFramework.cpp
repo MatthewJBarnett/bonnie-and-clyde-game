@@ -114,7 +114,32 @@ int32 ABCGameState::GetDateOfDay(int32 LivedDay) const
 int32 ABCGameState::GetWeekday() const
 {
 	// 1 March 1932 was a Tuesday.
-	return ((DateMarks.Num() > 0 ? DateMarks.Last().Date + Day - DateMarks.Last().Day : Day) + 2) % 7;
+	const int32 Since = (DateMarks.Num() > 0 ? DateMarks.Last().Date + Day - DateMarks.Last().Day : Day) + 2;
+	return (Since % 7 + 7) % 7;
+}
+
+double ABCGameState::GetDateHours(double LivedHours) const
+{
+	const int32 Lived = FMath::FloorToInt32(LivedHours / 24.0);
+	return LivedHours + (GetDateOfDay(Lived) - Lived) * 24.0;
+}
+
+void ABCGameState::SetDate(int32 Date)
+{
+	if (!HasAuthority() || (DateMarks.Num() > 0 && DateMarks.Last().Date == Date && DateMarks.Last().Limit == Date))
+	{
+		return;
+	}
+	if (DateMarks.Num() > 0 && DateMarks.Last().Day == Day)
+	{
+		DateMarks.Pop();
+	}
+	FBCDateMark Mark;
+	Mark.Day = Day;
+	Mark.Date = Date;
+	Mark.Limit = Date;
+	DateMarks.Add(Mark);
+	ForceNetUpdate();
 }
 
 bool ABCGameState::IsDateWaiting() const

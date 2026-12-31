@@ -82,6 +82,12 @@ public:
 	int32 GetWeekday() const;
 	/** The calendar would be further on by now if it did not wait for the story. */
 	bool IsDateWaiting() const;
+	/** Weekday of a day that was lived, 0 is Sunday. */
+	int32 GetWeekdayOf(int32 LivedDay) const { return ((GetWeekday() + LivedDay - Day) % 7 + 7) % 7; }
+	/** Hours lived, as the calendar showed them then: what a photograph or a letter is dated. */
+	double GetDateHours(double LivedHours) const;
+	/** Server. The story says which day it is, and it stays that day: the chapters of 1930, and the first day of 1932. */
+	void SetDate(int32 Date);
 	/** Server. The date does not go beyond this day. MAX_int32: it goes on. */
 	void SetDateLimit(int32 Limit);
 	/** Server, for the saved game. */

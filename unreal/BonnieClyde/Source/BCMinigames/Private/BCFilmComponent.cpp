@@ -65,9 +65,11 @@ namespace
 		return Out;
 	}
 
-	FString When(float Hours)
+	/** The date that the calendar showed when it was taken. */
+	FString When(const UWorld* World, float Hours)
 	{
-		const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Hours);
+		const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
+		const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Calendar ? Calendar->GetDateHours(Hours) : Hours);
 		static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 		return FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetYear());
 	}
@@ -630,7 +632,7 @@ FString UBCFilmComponent::Describe(FName Item) const
 		{
 			Good += Roll->Prints(Frame) ? 1 : 0;
 		}
-		return Roll->Frames.IsEmpty() ? FString(TEXT("A strip as clear as window glass. Nobody pressed anything.")) : FString::Printf(TEXT("%d pictures, %d of them fit to print. %s."), Roll->Frames.Num(), Good, *When(Roll->Frames[0].Hours));
+		return Roll->Frames.IsEmpty() ? FString(TEXT("A strip as clear as window glass. Nobody pressed anything.")) : FString::Printf(TEXT("%d pictures, %d of them fit to print. %s."), Roll->Frames.Num(), Good, *When(GetWorld(), Roll->Frames[0].Hours));
 	}
 	const int32 Frame = Number % 10;
 	if (!Roll->Frames.IsValidIndex(Frame))
@@ -674,7 +676,7 @@ FString UBCFilmComponent::Describe(FName Item) const
 	}
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const FBCLocation* Location = Data ? Data->FindLocation(Shot.Place) : nullptr;
-	Text += FString::Printf(TEXT(" %s, %s."), Location ? *Location->Name : TEXT("Somewhere on the road"), *When(Shot.Hours));
+	Text += FString::Printf(TEXT(" %s, %s."), Location ? *Location->Name : TEXT("Somewhere on the road"), *When(GetWorld(), Shot.Hours));
 	const int32 Quality = Roll->Quality(Frame);
 	Text += Quality < 30 ? TEXT(" It is mostly fog.") : Quality < 50 ? TEXT(" A little soft.") : Quality > 84 ? TEXT(" Sharp enough to count buttons.") : TEXT("");
 	return Text;

@@ -236,9 +236,11 @@ FString FBCLegendBook::Pick(const FString& Key, uint32 Seed) const
 	return Number > 0 ? At(Key, static_cast<int32>(BCLife::Hash(Seed, 41) % static_cast<uint32>(Number))) : FString();
 }
 
-FString BCLegend::TimeText(float Hours)
+FString BCLegend::TimeText(const UObject* Context, float Hours)
 {
-	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Hours);
+	const UWorld* World = Context ? Context->GetWorld() : nullptr;
+	const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
+	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Calendar ? Calendar->GetDateHours(Hours) : Hours);
 	const int32 Hour = Date.GetHour();
 	return FString::Printf(TEXT("%d:%02d %s, %d/%d"), Hour % 12 == 0 ? 12 : Hour % 12, Date.GetMinute(), Hour < 12 ? TEXT("a.m.") : TEXT("p.m."), Date.GetMonth(), Date.GetDay());
 }

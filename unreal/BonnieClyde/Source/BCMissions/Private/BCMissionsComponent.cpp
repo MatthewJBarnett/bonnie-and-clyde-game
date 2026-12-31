@@ -968,11 +968,19 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	int32 Best = INDEX_NONE;
+	if (State && State->GetDateDay() < 0)
+	{
+		// 1930: the next chapter does not wait for a day.
+		return Best;
+	}
+	// The date stops there, so nobody can lie low until something that comes later.
+	const FBCMissionDef* Chapter = BCTestMap::HasStory(GetWorld()) ? FindNextChapter() : nullptr;
+	const int32 Limit = Chapter ? Chapter->AfterDay : MAX_int32;
 	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
 	{
 		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
 		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
-		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && Def->AfterDay <= Limit && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;
 		}
@@ -1099,6 +1107,11 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 		{
 			return false;
 		}
+	}
+	if (State->GetDateDay() < 0 && !Def.bStory && !Def.bQuiet)
+	{
+		// In 1930 there is only the story: all other work belongs to 1932 and later.
+		return false;
 	}
 	if ((Def.AfterDay >= 0 && State->GetDateDay() < Def.AfterDay) || (Def.BeforeDay >= 0 && State->GetDateDay() > Def.BeforeDay && !IsStillHere(Def)))
 	{
@@ -1437,8 +1450,19 @@ void UBCMissionsComponent::UpdateDate()
 	{
 		return;
 	}
-	// Up to the day of the chapter that comes next, or that is being played, and not beyond it. The chapters of 1930 have no day: the calendar has not begun.
+	// Up to the day of the chapter that comes next, or that is being played, and not beyond it.
 	const FBCMissionDef* Chapter = FindNextChapter();
+	if (Chapter && Chapter->RememberedDay < 0)
+	{
+		// 1930: from one chapter to the next, weeks pass that nobody plays.
+		State->SetDate(Chapter->RememberedDay);
+		return;
+	}
+	if (State->GetDateDay() < 0)
+	{
+		// Two years in prison are told by a card, not lived.
+		State->SetDate(0);
+	}
 	State->SetDateLimit(Chapter ? Chapter->AfterDay : MAX_int32);
 }
 

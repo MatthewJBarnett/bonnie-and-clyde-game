@@ -4,5 +4,7 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Bonnie and Clyde looks for the games of your friends on your home network and lets them join yours. Without this you can only play alone.</string>
 </dict>
 </plist>

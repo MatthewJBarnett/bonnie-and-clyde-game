@@ -483,7 +483,7 @@ FBCLegendBill UBCLegendStateComponent::MakeBill(const FBCWordNote& Note, const F
 		FString Text = GetBook().Pick(FString(TEXT("bill/")) + Part, Seed);
 		const FString Place = BCLife::PlaceName(this, Note.Place);
 		BCLegend::Put(Text, TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a county road")) : Place);
-		BCLegend::Put(Text, TEXT("{time}"), BCLegend::TimeText(Note.Hours));
+		BCLegend::Put(Text, TEXT("{time}"), BCLegend::TimeText(this, Note.Hours));
 		BCLegend::Put(Text, TEXT("{car}"), (Note.Look.CarColour.IsNone() ? FString() : Note.Look.CarColour.ToString().Replace(TEXT("_"), TEXT(" ")) + TEXT(" ")) + BCLegend::CarText(Note.Look.CarModel));
 		BCLegend::Put(Text, TEXT("{plate}"), Note.Look.Plate.ToString());
 		BCLegend::Put(Text, TEXT("{coat}"), Note.Look.Outfit.ToString().Replace(TEXT("_"), TEXT(" ")));
@@ -554,7 +554,7 @@ FString UBCLegendStateComponent::NoteText(const FBCWordNote& Note) const
 	Put(TEXT("{who}"), Note.Who.IsEmpty() ? FString(TEXT("a citizen")) : Note.Who);
 	Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("the road")) : Place);
 	Put(TEXT("{town}"), Place);
-	Put(TEXT("{time}"), BCLegend::TimeText(Note.Hours));
+	Put(TEXT("{time}"), BCLegend::TimeText(this, Note.Hours));
 	Put(TEXT("{from}"), From ? From->Name : FString(TEXT("the next county")));
 	Put(TEXT("{car}"), Note.Look.HasCar() ? BCLegend::CarText(Note.Look.CarModel) : FString(TEXT("No car seen")));
 	Put(TEXT("{plate}"), Note.Look.Plate.IsNone() ? FString(TEXT("not read")) : Note.Look.Plate.ToString());
@@ -615,7 +615,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 		{
 			Body = GetBook().Pick(TEXT("desk/empty"), 0);
 		}
-		Add(TEXT("word_desk"), Node ? Node->Name : FString(TEXT("Hamer's notebook")), Body).Date = TEXT("Read ") + BCLegend::TimeText(Desk.Hours);
+		Add(TEXT("word_desk"), Node ? Node->Name : FString(TEXT("Hamer's notebook")), Body).Date = TEXT("Read ") + BCLegend::TimeText(this, Desk.Hours);
 	}
 	TArray<FString> Song;
 	GetBallad(Song);
@@ -699,7 +699,7 @@ void UBCLegendStateComponent::GetUIMarkers(const APlayerController* Player, TArr
 			Marker.Id = FName(*FString::Printf(TEXT("word_pin_%d"), Note.Id));
 			Marker.Kind = Note.Kind == EBCWordKind::Question ? FName(TEXT("safehouse")) : FName(TEXT("news"));
 			Marker.Position = Note.Position;
-			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Their question mark, ") : TEXT("Their pin, ")) + BCLegend::TimeText(Note.Hours);
+			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Their question mark, ") : TEXT("Their pin, ")) + BCLegend::TimeText(this, Note.Hours);
 		}
 	}
 }

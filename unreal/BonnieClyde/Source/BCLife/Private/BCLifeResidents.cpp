@@ -91,7 +91,9 @@ bool UBCLifeSubsystem::IsOpen(const FBCGate& Gate) const
 
 bool UBCLifeSubsystem::IsHere(const FBCResidentState& Resident) const
 {
-	return !LifeOf(Resident).bOffstage && IsOpen(Resident.Data->Arrives);
+	// In 1930 those are here who are here in March 1932. Their secrets, rumours and favours belong to 1932 and stay shut.
+	const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+	return !LifeOf(Resident).bOffstage && Resident.Data->Arrives.IsOpen(Calendar ? FMath::Max(0, Calendar->GetDateDay()) : 0, MissionsDone);
 }
 
 const FBCResidentLife& UBCLifeSubsystem::LifeOf(const FBCResidentState& Resident) const
@@ -127,8 +129,7 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 	const double Total = FMath::Max(0.0, GameState->GetTotalHours() - 0.25 * BCLife::Hash01(Seed, 3));
 	const int32 Day = FMath::FloorToInt32(Total / 24.0);
 	const float Hour = static_cast<float>(Total - Day * 24.0);
-	// The first of March 1932 was a Tuesday.
-	const int32 Weekday = (Day + 2) % 7;
+	const int32 Weekday = GameState->GetWeekdayOf(Day);
 	const FBCRoutineRow* Row = RowFor(Resident, Weekday, Hour);
 
 	FName At = Row ? Row->At : AtHome;

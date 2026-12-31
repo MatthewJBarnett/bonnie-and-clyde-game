@@ -445,10 +445,14 @@ bool UBCSignSubsystem::Holds(const FBCSignWhen& When, const FVector& Where, int3
 	{
 		return false;
 	}
-	// The first of March 1932 was a Tuesday.
-	if (When.Weekday != INDEX_NONE && ((Day + 1) % 7 + 7) % 7 != When.Weekday)
+	if (When.Weekday != INDEX_NONE)
 	{
-		return false;
+		// Weekdays go on while the date waits. Monday is 0 here and Sunday in the calendar.
+		const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+		if (Calendar && (Calendar->GetWeekday() + 6) % 7 != When.Weekday)
+		{
+			return false;
+		}
 	}
 	if (When.HourFrom >= 0.f && !(When.HourFrom <= When.HourTo ? Hour >= When.HourFrom && Hour < When.HourTo : Hour >= When.HourFrom || Hour < When.HourTo))
 	{
@@ -501,7 +505,7 @@ int32 UBCSignSubsystem::Choose(const TArray<FBCSignState>& States, int32 Rotate,
 	}
 	if (Best == INDEX_NONE && Turns.Num() > 0)
 	{
-		Best = Turns[(FMath::Max(0, Day) / Rotate) % Turns.Num()];
+		Best = Turns[(FMath::Max(0, Day + 800) / Rotate) % Turns.Num()];
 	}
 	return Best != INDEX_NONE && !States[Best].Art.IsNone() ? Best : INDEX_NONE;
 }

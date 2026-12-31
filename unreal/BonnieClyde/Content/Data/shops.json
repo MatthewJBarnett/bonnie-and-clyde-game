@@ -490,7 +490,7 @@
      200,
      800
     ],
-    "feels": "It begins with twelve dollars, and a sandwich is a decision. It ends with a suit out of a window.",
+    "feels": "You begin with twelve dollars. At the end you can afford a suit.",
     "next": "colt45, suit_ready, satchel, a tyre"
    },
    {
@@ -512,7 +512,7 @@
      500,
      1700
     ],
-    "feels": "Money in the drawer, beer in the icebox, rent paid on Monday.",
+    "feels": "There is enough money for the rent, food and beer.",
     "next": "joplin_hideout upgrades, vest, second car"
    },
    {
@@ -523,7 +523,7 @@
      500,
      2000
     ],
-    "feels": "It all goes on doctors, tyres and gasoline.",
+    "feels": "Most of the money goes on doctors, tyres and gasoline.",
     "next": "doctor_bag, bullet_out, car armour, thompson"
    },
    {
@@ -534,7 +534,7 @@
      400,
      2500
     ],
-    "feels": "More than anybody they know has ever seen, and nowhere to spend it.",
+    "feels": "You have a lot of money, but few places where you can spend it safely.",
     "next": "causes, bar_cutdown, a packard for a joke"
    },
    {
@@ -545,7 +545,7 @@
      150,
      1800
     ],
-    "feels": "It buys sandwiches. It buys nothing else they want.",
+    "feels": "Money can no longer buy what they need.",
     "next": "the last causes, a house for Emma"
    }
   ],
@@ -557,23 +557,23 @@
   "steps": [
    [
     0.1,
-    "a sandwich, a dance, a look at a two-headed calf"
+    "a sandwich or one dance"
    ],
    [
     0.5,
-    "a face forgotten, a room, a tank for the Ford"
+    "a room for the night"
    ],
    [
     2.5,
-    "a pint of rye, licence plates"
+    "a pint of whiskey or new licence plates"
    ],
    [
     6,
-    "the doctor, no questions"
+    "a doctor who does not call the police"
    ],
    [
     25,
-    "a car another colour, a room for a month"
+    "a new color for your car"
    ],
    [
     45,
@@ -589,11 +589,11 @@
    ],
    [
     650,
-    "a Ford V8, new, with papers, which nobody will believe"
+    "a new Ford V8"
    ],
    [
     1150,
-    "Emma's house, clear"
+    "Emma's house, paid off"
    ],
    [
     2580,
@@ -607,7 +607,7 @@
   "record": "event",
   "from": "1932-07-06",
   "until": null,
-  "text": "A letter goes from two cents to three.",
+  "text": "A letter now costs three cents instead of two.",
   "service": {
    "letter": 0.03
   },
@@ -620,7 +620,7 @@
   "record": "event",
   "from": "1932-06-21",
   "until": null,
-  "text": "A new federal cent on every gallon. Henry Barrow eats it.",
+  "text": "A new tax of one cent on every gallon of gas. Henry Barrow pays it himself and keeps his old price.",
   "service": {
    "fuel_gallon": 1.06
   },
@@ -633,7 +633,7 @@
   "record": "event",
   "from": "09-01",
   "until": "11-15",
-  "text": "Picking time: gins run all night and everybody has four dollars at once.",
+  "text": "The cotton harvest. The gins work all night, and the pickers have money to spend.",
   "every": "year",
   "price": {
    "cotton_bale": 0.85
@@ -648,7 +648,7 @@
   "record": "event",
   "from": "12-12",
   "until": "12-26",
-  "text": "Tinsel at the Annex, oranges at the mission.",
+  "text": "Christmas. Stores sell more toys and presents.",
   "every": "year",
   "price": {
    "toy": 0.9,
@@ -668,7 +668,7 @@
   "record": "event",
   "from": "06-10",
   "until": "09-05",
-  "text": "The season for things tagged season=summer.",
+  "text": "Summer fruit is in the stores.",
   "every": "year",
   "season": "summer"
  },
@@ -677,7 +677,7 @@
   "record": "event",
   "from": "1933-03-04",
   "until": "1933-03-13",
-  "text": "Every bank in the country is shut. Shops take cheques, eggs, streetcar tokens and your word.",
+  "text": "Every bank in the country is closed. Stores let people buy on credit.",
   "closes": [
    "bank"
   ],
@@ -689,7 +689,7 @@
   "record": "event",
   "from": "1933-04-07",
   "until": null,
-  "text": "Beer at 3.2 per cent, in Missouri and Louisiana first.",
+  "text": "Weak beer is legal again in Missouri and Louisiana.",
   "regions": [
    "missouri",
    "louisiana"
@@ -703,7 +703,7 @@
   "record": "event",
   "from": "1933-07-11",
   "until": null,
-  "text": "Oklahoma votes for beer.",
+  "text": "Weak beer is legal again in Oklahoma.",
   "regions": [
    "oklahoma"
   ],
@@ -716,7 +716,7 @@
   "record": "event",
   "from": "1933-08-24",
   "until": null,
-  "text": "Arkansas follows, looking the other way.",
+  "text": "Weak beer is legal again in Arkansas.",
   "regions": [
    "arkansas"
   ],
@@ -729,7 +729,7 @@
   "record": "event",
   "from": "1933-09-15",
   "until": null,
-  "text": "Texas, last, and thirsty. Until now the beer in Dallas is sold as something else (tag quiet).",
+  "text": "Weak beer is legal again in Texas.",
   "regions": [
    "texas"
   ],
@@ -742,7 +742,7 @@
   "record": "event",
   "from": "1933-05-01",
   "until": null,
-  "text": "Gold coin is to be handed in. Everybody hands in one.",
+  "text": "It is now against the law to keep gold coins. Everybody has to hand them in to a bank.",
   "refuses": {
    "gold_coins": [
     "bank",
@@ -756,7 +756,7 @@
   "record": "event",
   "from": "1933-07-15",
   "until": "1933-08-31",
-  "text": "The government pays farmers to plow under every third row.",
+  "text": "The government pays farmers to destroy part of their cotton, so that the price goes up.",
   "price": {
    "cotton_bale": 1.3
   },
@@ -767,7 +767,7 @@
   "record": "event",
   "from": "1933-12-05",
   "until": null,
-  "text": "Prohibition ends at half past four in the afternoon, Dallas time. Texas and Oklahoma stay dry for spirits, so there is still a road to drive.",
+  "text": "Prohibition is over. But whiskey is still illegal in Texas and Oklahoma, so you can still earn money by smuggling it.",
   "price": {
    "liquor": 0.65
   },
@@ -784,7 +784,7 @@
   "record": "event",
   "from": "1934-01-31",
   "until": null,
-  "text": "Gold is thirty-five dollars an ounce by order of the President.",
+  "text": "The President has raised the price of gold to thirty-five dollars an ounce.",
   "price": {
    "gold_dust": 1.7,
    "wedding_ring": 1.25,
@@ -796,7 +796,7 @@
   "record": "event",
   "from": "weather:duststorm",
   "until": null,
-  "text": "Nobody can deliver. Lamps at noon.",
+  "text": "A dust storm. No deliveries reach the stores, so food costs more.",
   "regions": [
    "oklahoma"
   ],
@@ -816,7 +816,7 @@
   "record": "event",
   "from": "weather:rain",
   "until": null,
-  "text": "Umbrellas, thirty cents.",
+  "text": "When it rains, umbrellas cost thirty cents.",
   "while": true,
   "price": {
    "umbrella": 1
@@ -833,7 +833,7 @@
   "record": "event",
   "from": "weekday:4",
   "until": null,
-  "text": "Four thousand men with a week's wages and one street.",
+  "text": "Payday for four thousand oil workers. Everything in Kilgore costs more today.",
   "places": [
    "kilgore_saloon",
    "kilgore_field"
@@ -859,7 +859,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Deposits to the left. Withdrawals to the left also, but slower."
+   "If you want to talk about your account, go to the window like everybody else."
   ],
   "stock": [],
   "buys": [],
@@ -927,7 +927,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Where to? And is that there and back, or just there?"
+   "Are you catching a train? The next one leaves at ten-fifteen."
   ],
   "stock": [
    {
@@ -1052,7 +1052,7 @@
      "loads": 2
     },
     "secret": "gus_halloran_secret",
-    "text": "The night train's freight cash, in the depot strongbox until the ten o'clock. The box is older than Gus."
+    "text": "The railroad's cash for the night train. It is in the station's strongbox until ten o'clock, and the lock is very old."
    }
   ],
   "notes": []
@@ -1069,7 +1069,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "If you have come to confess, there is a bench. If you have come to complain, there is a longer bench."
+   "Good morning. Is everything all right?"
   ],
   "stock": [],
   "buys": [],
@@ -1125,7 +1125,7 @@
   "closed": [],
   "factor": 1.4,
   "greet": [
-   "Welcome to the Annex. The lift is to your right, and it has opinions."
+   "This is the hotel switchboard. Do you want to make a call?"
   ],
   "stock": [
    {
@@ -1246,7 +1246,7 @@
      "pick": 2
     },
     "secret": "marco_bellini_secret",
-    "text": "Room 412: a cot, two suitcases, a week's cash rent in an envelope, and nine years of the bank's real books."
+    "text": "Mr. Whitlock's secret room, number 412. There is cash in an envelope, and the bank's real account books."
    }
   ],
   "notes": [
@@ -1265,7 +1265,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Coffee is hot. The questions are free."
+   "Sit down. You look hungry. What can I get you?"
   ],
   "stock": [
    {
@@ -1373,7 +1373,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Dispatch. If it's news, talk. If it's a correction, there's a form."
+   "I'm Opal Reeves, from the Dispatch. Do you have a story for me?"
   ],
   "stock": [
    {
@@ -1452,7 +1452,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "One? Two? The picture's rotten, but there's a mouse in it."
+   "Do you want one ticket or two? The picture starts in ten minutes."
   ],
   "stock": [
    {
@@ -1540,7 +1540,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Nails, rope, lamp oil, and the other thing. Which is it?"
+   "I sell nails, rope, lamp oil and guns. What do you need?"
   ],
   "stock": [
    {
@@ -1734,7 +1734,7 @@
   ],
   "factor": 1.1,
   "greet": [
-   "Stand. Turn. Ah. Who did this to you?"
+   "Stand still and turn round, please. Who made this suit? It does not fit you."
   ],
   "stock": [
    {
@@ -1860,7 +1860,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Don't tell me what is wrong with it. Start it. She will tell me."
+   "What is wrong with the car? Start the engine, and I'll listen to it."
   ],
   "stock": [
    {
@@ -2052,7 +2052,7 @@
   "closed": [],
   "factor": 1.3,
   "greet": [
-   "Coat, gun or grievance? I check all three."
+   "Good evening. Please leave your coats and guns with me."
   ],
   "stock": [
    {
@@ -2212,7 +2212,7 @@
   ],
   "factor": 1,
   "greet": [
-   "I give loans, not lectures."
+   "This is a pawnshop. Do you want to sell something or borrow money on it?"
   ],
   "stock": [
    {
@@ -2449,7 +2449,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Restricted. State your business, or state it to the wall."
+   "This is a National Guard armory. Civilians aren't allowed in here."
   ],
   "stock": [],
   "buys": [],
@@ -2507,7 +2507,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "If you are not bleeding, walk with me while I talk."
+   "I'm Dr. Voss. If you're hurt, show me. If you aren't, I have forty patients waiting."
   ],
   "stock": [
    {
@@ -2595,7 +2595,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Records to the left. Regrets to the right."
+   "I'm Judge Sloane. If you have a case, speak to the clerk first."
   ],
   "stock": [],
   "buys": [
@@ -2669,7 +2669,7 @@
   ],
   "factor": 1.1,
   "greet": [
-   "Which would you like, the hymn or the truth?"
+   "Good day, brother, sister. Mind that case, please. My horn's in it."
   ],
   "stock": [
    {
@@ -2760,7 +2760,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Next chair. A man talks when his face is covered in soap."
+   "Take a seat. Do you want a haircut or a shave?"
   ],
   "stock": [
    {
@@ -2831,7 +2831,7 @@
   ],
   "factor": 0.9,
   "greet": [
-   "Peaches today. Tomorrow, who knows."
+   "The peaches are fresh this morning. They're a nickel for three."
   ],
   "stock": [
    {
@@ -2991,7 +2991,7 @@
   ],
   "factor": 1,
   "greet": [
-   "You want odds, or you want advice?"
+   "I'm Knuckles Doyle, and this is my gym. Do you want to box or to bet?"
   ],
   "stock": [
    {
@@ -3085,7 +3085,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Deliveries are at the back. Everything is a delivery."
+   "Deliveries go to the side door, please. Oh, you aren't delivering anything. What do you want?"
   ],
   "stock": [],
   "buys": [],
@@ -3135,7 +3135,7 @@
      "move": 1
     },
     "secret": "harlan_whitlock_secret_2",
-    "text": "Behind six cows and a cloud, in the study, the wall safe where the president of a bank keeps his money."
+    "text": "Mr. Whitlock's private safe. It is in the study, behind the painting of the cows."
    }
   ],
   "notes": [
@@ -3152,7 +3152,7 @@
   "beds": 3,
   "raid": 0.35,
   "unlock": "st_03_two_toes_short",
-  "desc": "The first place the law looks, and still home."
+  "desc": "The police always look here first, but Clyde's parents never turn you away."
  },
  {
   "record": "house",
@@ -3164,7 +3164,7 @@
   "nights": 1,
   "beds": 2,
   "raid": 0.4,
-  "desc": "One night at a time. There is always a car at the end of the street with two hats in it."
+  "desc": "Bonnie's mother lets you stay for one night at a time. The police often watch the street."
  },
  {
   "record": "house",
@@ -3176,7 +3176,7 @@
   "beds": 4,
   "raid": 0.2,
   "unlock": "st_13_full_pardon",
-  "desc": "Two rooms over a double garage. The neighbours notice things, and then they notice them to one another."
+  "desc": "Two rooms over a garage for two cars. The neighbours are curious."
  },
  {
   "record": "house",
@@ -3188,7 +3188,7 @@
   "beds": 4,
   "raid": 0.05,
   "unlock": "st_08_birthday",
-  "desc": "One road in, and you can hear a car coming for two miles."
+  "desc": "A quiet cabin in the hills. There is only one road, so you can hear a car long before it arrives."
  },
  {
   "record": "house",
@@ -3200,7 +3200,7 @@
   "beds": 4,
   "raid": 0.1,
   "unlock": "st_32_black_lake",
-  "desc": "A porch, a pump, pines on three sides. He takes rent in advance and does not sleep."
+  "desc": "An empty house in the pine woods with a porch and a water pump. The rent is due in advance."
  },
  {
   "record": "house",
@@ -3212,7 +3212,7 @@
   "nights": 14,
   "beds": 4,
   "raid": 0.3,
-  "desc": "Brick, with one door that matters."
+  "desc": "A brick cabin with its own garage. There is only one way out."
  },
  {
   "record": "house",
@@ -3223,7 +3223,7 @@
   "deposit": 0,
   "beds": 2,
   "raid": 0.12,
-  "desc": "The wallpaper is available on request. So is the silence."
+  "desc": "A quiet hotel room in Boise City. Few people come here."
  },
  {
   "record": "house",
@@ -3235,7 +3235,7 @@
   "nights": 14,
   "beds": 2,
   "raid": 0.45,
-  "desc": "Room service, a telephone, and four policemen at breakfast."
+  "desc": "A comfortable room in the center of Dallas. Policemen eat breakfast downstairs."
  },
  {
   "record": "house",
@@ -3247,7 +3247,7 @@
   "nights": 2,
   "beds": 6,
   "raid": 0.08,
-  "desc": "Names on the wall back to 1914. Opens at opinion 40 with Nell."
+  "desc": "Nell Ortega hides you in her store for nothing, if she likes you well enough."
  },
  {
   "record": "house",
@@ -3258,7 +3258,7 @@
   "deposit": 0,
   "beds": 6,
   "raid": 0.04,
-  "desc": "No rent, no water, one lioness."
+  "desc": "An empty saloon in the ghost town. There is no rent and no water, and a lion lives next door."
  },
  {
   "record": "upgrade",
@@ -3269,7 +3269,7 @@
    "sleep": 2,
    "focus": 1
   },
-  "desc": "Heals in half the time and nobody wakes up angry at Buck."
+  "desc": "You sleep better and recover twice as fast."
  },
  {
   "record": "upgrade",
@@ -3280,7 +3280,7 @@
    "free": "bandage",
    "daily": 2
   },
-  "desc": "Gauze, salve and a lamp to see by."
+  "desc": "Bandages and salve, new every day."
  },
  {
   "record": "upgrade",
@@ -3290,7 +3290,7 @@
   "effect": {
    "daily_food": 3
   },
-  "desc": "Something to eat every morning that did not come out of a can."
+  "desc": "There is food for everybody every morning."
  },
  {
   "record": "upgrade",
@@ -3301,7 +3301,7 @@
    "stash": 1,
    "search": -0.9
   },
-  "desc": "Money and guns under the boards survive an arrest, and a raid."
+  "desc": "Hide money and guns under the floor. The police hardly ever find them."
  },
  {
   "record": "upgrade",
@@ -3312,7 +3312,7 @@
    "ammo": 0.5,
    "bench": 1
   },
-  "desc": "Your own ammunition at half the price, and a vice to hold a gun still while you ruin it."
+  "desc": "Make your own ammunition for half the price."
  },
  {
   "record": "upgrade",
@@ -3324,7 +3324,7 @@
    "plates": 1,
    "cars": 2
   },
-  "desc": "Repair, paint and change plates where no aeroplane, neighbour or cousin can see."
+  "desc": "Repair and paint your cars and change their plates, where nobody can see you."
  },
  {
   "record": "upgrade",
@@ -3334,7 +3334,7 @@
   "effect": {
    "warning": 45
   },
-  "desc": "Forty-five seconds before any raid. The dog is the reliable one."
+  "desc": "A man and a dog warn you forty-five seconds before the police arrive."
  },
  {
   "record": "upgrade",
@@ -3345,7 +3345,7 @@
    "heat": -0.3,
    "warning": 20
   },
-  "desc": "Hear where the law is looking. Sparks sets it up, and asks you not to touch that."
+  "desc": "Listen to the police, so that you know where they are searching."
  },
  {
   "record": "upgrade",
@@ -3355,7 +3355,7 @@
   "effect": {
    "exit": 1
   },
-  "desc": "A window, a plank and a path through the trees. Everybody should have had one at the Red Crown."
+  "desc": "A window and a path through the trees, so that you can escape from the back."
  },
  {
   "record": "upgrade",
@@ -3365,7 +3365,7 @@
   "effect": {
    "call": 1
   },
-  "desc": "\"Red beans\" costs a nickel to say."
+  "desc": "Call your families and friends from the house."
  },
  {
   "record": "upgrade",
@@ -3376,7 +3376,7 @@
    "focus": 0.5,
    "music": 2
   },
-  "desc": "Two keys stick. It makes a room into a place people live."
+  "desc": "Play music in the evening. Everybody feels better."
  },
  {
   "record": "upgrade",
@@ -3386,20 +3386,20 @@
   "effect": {
    "raid": -0.05
   },
-  "desc": "Not newspaper. Mrs. Crabtree has views about newspaper."
+  "desc": "People outside cannot see who is in the house."
  },
  {
   "record": "cause",
   "id": "cause:yoder_note",
   "place": "boise_store",
   "who": "clem_yoder",
-  "name": "The note on the Mercantile",
+  "name": "The debt on the Mercantile",
   "step": 40,
-  "total": 340,
+  "total": 360,
   "sympathy": 0.8,
   "opinion": 6,
-  "done": "The store stays open whatever happens to the bank; Hattie feeds anyone who gives your name.",
-  "desc": "Thirty dollars by Monday, and then another Monday."
+  "done": "The Yoders keep their store. Hattie feeds anybody who says that you sent them.",
+  "desc": "The Yoders owe the bank money for their store. If they do not pay, they will lose it."
  },
  {
   "record": "cause",
@@ -3411,34 +3411,34 @@
   "total": 2580,
   "sympathy": 1,
   "opinion": 1,
-  "done": "One farm at a time, 43 in all: lamps in windows, a plowed field, smoke from a chimney, a name painted back on a mailbox.",
-  "desc": "Sixty dollars at the courthouse steps buys back a quarter-section, if nobody bids against you. After a word with the crowd, nobody does."
+  "done": "Farmers move back to their farms, one after another, until all forty-three have their land again.",
+  "desc": "The bank sells farms at the courthouse for sixty dollars each. Buy them and give them back to the families."
  },
  {
   "record": "cause",
   "id": "cause:relief_ward",
   "place": "relief_camp",
   "who": "june_hadley",
-  "name": "A ward with a floor",
+  "name": "A hospital for the camp",
   "step": 75,
   "total": 900,
   "sympathy": 1,
   "opinion": 8,
-  "done": "A wooden ward replaces four tents; coughing at night is halved; Mary Beecham gets a window.",
-  "desc": "Sixty tents on a budget for forty."
+  "done": "The camp gets a wooden hospital instead of four tents, and fewer people cough at night.",
+  "desc": "Sixty sick families live in tents. June Hadley needs a real building for them."
  },
  {
   "record": "cause",
   "id": "cause:river_clinic",
   "place": "hoover_camp",
   "who": "irene_voss",
-  "name": "Four hours a night",
+  "name": "A clinic by the river",
   "step": 50,
   "total": 600,
   "sympathy": 1,
   "opinion": 8,
-  "done": "Dr. Voss opens a real clinic at the Riverbank on Tuesdays; charity treatment there writes no names down.",
-  "desc": "She does it on carbolic and temper. This would be bandages."
+  "done": "Dr. Voss opens a clinic at the camp on Tuesdays. She treats the poor for nothing and writes down no names.",
+  "desc": "Dr. Voss treats the people at the river camp in her free time. She needs bandages and medicine."
  },
  {
   "record": "cause",
@@ -3450,8 +3450,8 @@
   "total": 1200,
   "sympathy": 1.2,
   "opinion": 7,
-  "done": "The scrip window closes. The House of Lords stands the crew a drink, for ever.",
-  "desc": "Every man in the shift, the difference between sixty cents and a dollar."
+  "done": "The company has to pay in dollars. Ruby Lamar gives your gang free drinks from now on.",
+  "desc": "The company pays the miners in coupons that are worth much less than dollars. Pay them the difference."
  },
  {
   "record": "cause",
@@ -3463,21 +3463,21 @@
   "total": 3500,
   "sympathy": 0.8,
   "opinion": 3,
-  "done": "Clears the shame of robbing the payday; rigs give directions, not descriptions.",
-  "desc": "Put back what was theirs. Nobody needs to see who by."
+  "done": "The oil workers forgive you, and they will not tell the police where you are.",
+  "desc": "You robbed the oil workers of their wages. Pay them back."
  },
  {
   "record": "cause",
   "id": "cause:row_lawyer",
   "place": "sharecropper_row",
   "who": "isaiah_booker",
-  "name": "A lawyer who has read the book",
+  "name": "A lawyer for the sharecroppers",
   "step": 60,
   "total": 480,
   "sympathy": 1,
   "opinion": 9,
-  "done": "The deed of 1871 is heard in court; Mae Caldwell has forty acres with a gin on it.",
-  "desc": "Forty letters by hand, and the Governor cannot read them. A lawyer types."
+  "done": "The court accepts the old deed, and Mae Caldwell gets forty acres of land.",
+  "desc": "The sharecroppers have a deed from 1871 that says the land is theirs. They need a lawyer to prove it."
  },
  {
   "record": "cause",
@@ -3489,8 +3489,8 @@
   "total": 240,
   "sympathy": 0.8,
   "opinion": 7,
-  "done": "Nobody in the parish goes into the ground under a number.",
-  "desc": "Twenty dollars puts somebody down with their own name on top."
+  "done": "Nobody in the parish is buried without a name any more.",
+  "desc": "Poor people are buried here without a name on the grave. Twenty dollars pays for a proper funeral."
  },
  {
   "record": "cause",
@@ -3502,8 +3502,8 @@
   "total": 420,
   "sympathy": 1,
   "opinion": 9,
-  "done": "The book is closed and started again. Eleven families are square, and none of them is told by whom.",
-  "desc": "Eleven families, one ledger, and a wholesaler in no mood."
+  "done": "Nell writes off all the debts. Eleven families owe nothing, and she does not tell them who paid.",
+  "desc": "Eleven families owe Nell money for food, and Nell owes her supplier. Pay the debts for them."
  },
  {
   "record": "cause",
@@ -3515,8 +3515,8 @@
   "total": 640,
   "sympathy": 0.8,
   "opinion": 7,
-  "done": "A girl from Crowdus Street goes to college in Marshall, and writes to Moses, and he reads it to every chair.",
-  "desc": "She is seventeen. She has beaten him at chess since she was nine."
+  "done": "A girl from Crowdus Street goes to college. She writes to Moses, and he reads her letters to his customers.",
+  "desc": "A clever girl of seventeen from Crowdus Street would like to go to college, but her family cannot pay for it."
  },
  {
   "record": "cause",
@@ -3528,8 +3528,8 @@
   "total": 300,
   "sympathy": 0.8,
   "opinion": 6,
-  "done": "Every man released from Eastham rides home. The list on the wall begins to match the State's.",
-  "desc": "They let a man out with a suit, and a road."
+  "done": "Every man who is let out of Eastham can now take the bus home.",
+  "desc": "Prisoners who are let out of Eastham have to walk home. Many of them never arrive."
  },
  {
   "record": "cause",
@@ -3541,8 +3541,8 @@
   "total": 1300,
   "sympathy": 0.5,
   "opinion": 5,
-  "done": "Joplin has an ambulance. It will come for you as well.",
-  "desc": "He is collecting. He is not saying who from."
+  "done": "Joplin has an ambulance. It will come for you, too.",
+  "desc": "Joplin has no ambulance. Chief Maddox is collecting money for one."
  },
  {
   "record": "cause",
@@ -3554,8 +3554,8 @@
   "total": 500,
   "sympathy": 0.6,
   "opinion": 8,
-  "done": "Lila Fontaine buys the lease of her own hall, and there are no separate shows.",
-  "desc": "Pearl will only look away while you do it."
+  "done": "Lila Fontaine rents her own hall. Black and white people can sit there together.",
+  "desc": "Pearl Washington is saving money for the singer Lila Fontaine in a can marked LILY. Put some money in it."
  },
  {
   "record": "cause",
@@ -3567,21 +3567,21 @@
   "total": 2120,
   "sympathy": 0.6,
   "opinion": 6,
-  "done": "He posts the letters, at last, each with ten dollars in it.",
-  "desc": "They all begin the same way. This would let him finish them."
+  "done": "Jack Rusk mails his letters, each with ten dollars in it.",
+  "desc": "Jack Rusk sold shares in a dry oil well to 212 people. He wants to pay them back."
  },
  {
   "record": "cause",
   "id": "cause:emma_house",
   "place": "parker_house",
   "who": "emma_parker",
-  "name": "Emma's house, clear",
+  "name": "Emma's house, paid off",
   "step": 50,
   "total": 1150,
   "sympathy": 0.3,
   "opinion": 10,
-  "done": "Emma never sews another overall. She sews anyway.",
-  "desc": "She will ask where it came from. Then she will stop asking."
+  "done": "The house belongs to Emma. She no longer has to sew overalls for money.",
+  "desc": "Bonnie's mother still owes the bank money for her house. Pay it off."
  },
  {
   "record": "cause",
@@ -3593,8 +3593,8 @@
   "total": 360,
   "sympathy": 0.3,
   "opinion": 8,
-  "done": "Two glass-topped pumps, and a roof over them. Henry stands under it when it is not raining.",
-  "desc": "Eleven cents a gallon does not buy a pump."
+  "done": "The filling station has two new gas pumps with a roof over them.",
+  "desc": "Henry Barrow's gas pumps are old, and he cannot pay for new ones."
  },
  {
   "id": "loot:clothes",
@@ -3773,7 +3773,7 @@
     ]
    }
   ],
-  "note": "Wardrobes. Half of them have nothing in the pockets, like half the people."
+  "note": "Wardrobes. About half of them are empty."
  },
  {
   "id": "loot:flour_tin",
@@ -3871,7 +3871,7 @@
     ]
    }
   ],
-  "note": "The kitchen bank. Rosewater, buttons and four dollars in dimes."
+  "note": "Kitchen tins, where people hide their savings."
  },
  {
   "id": "loot:shelf",
@@ -4589,7 +4589,7 @@
     "weight": 7
    }
   ],
-  "note": "Safe-deposit boxes. One key each and no telling."
+  "note": "Safe-deposit boxes in a bank."
  },
  {
   "id": "loot:cash",
@@ -6940,7 +6940,7 @@
     ]
    }
   ],
-  "note": "You will feel this one."
+  "note": "Robbing a church. People will hate you for it."
  },
  {
   "id": "loot:oilfield",
@@ -8093,7 +8093,7 @@
     "weight": 4
    }
   ],
-  "note": "For people who look in bins. There are a good many of them this year."
+  "note": "Garbage cans."
  },
  {
   "id": "loot:grave",
@@ -8151,7 +8151,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Coffee, and then you tell me something."
+   "Sit down. The coffee's hot. Where are you folks from?"
   ],
   "stock": [
    {
@@ -8263,7 +8263,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Enchanted. We are not lending."
+   "Good day. I am sorry, but the bank is not lending any money at present."
   ],
   "stock": [],
   "buys": [],
@@ -8323,7 +8323,7 @@
      "quiet": 1
     },
     "secret": "auguste_lemoine_secret_2",
-    "text": "In a thunderstorm he shuts himself in his own vault and leaves the drawers standing. No alarm, no hold-up, and he will thank you, later, for being so civil."
+    "text": "Mr. Lemoine is afraid of thunder. During a storm he hides in the vault and leaves the money drawers open."
    }
   ],
   "notes": [
@@ -8344,7 +8344,7 @@
   ],
   "factor": 1,
   "greet": [
-   "New faces. We do not get new faces. Where did you get them?"
+   "I don't know your faces. Where have you come from?"
   ],
   "stock": [
    {
@@ -8562,7 +8562,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Stand up straight. He can see you slouching."
+   "I'm Sister Odessa, and this is Mount Zion. Are you here to pray, or do you need help?"
   ],
   "stock": [],
   "buys": [],
@@ -8617,7 +8617,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Nobody comes down this road by mistake."
+   "Nobody comes down this road unless they're lost. Are you lost?"
   ],
   "stock": [],
   "buys": [],
@@ -8638,7 +8638,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Y'all may as well come up. You're up."
+   "Have you seen my boy Henry? Is he getting enough to eat?"
   ],
   "stock": [
    {
@@ -8694,7 +8694,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The water, she don't keep tracks. You remember that."
+   "You want to cross the water? I got a boat, and nobody can follow your tracks on the bayou."
   ],
   "stock": [
    {
@@ -8826,7 +8826,7 @@
      "sneak": 1
     },
     "secret": "remy_thibodeaux_secret",
-    "text": "Saturday the rum money sleeps on the docks till the boat comes. One man watches, and he watches the bottle."
+    "text": "On Saturday nights the rum money waits on the docks for the boat. Only one man guards it, and he drinks."
    }
   ],
   "notes": []
@@ -8843,8 +8843,8 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Hold it under the lamp. No. Under my lamp.",
-   "I pay for stones, and I pay for quiet, and I only haggle about one."
+   "Put it under the lamp, please, so that I can look at it.",
+   "I buy jewelry, and I don't ask where it comes from."
   ],
   "stock": [
    {
@@ -9048,7 +9048,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "You sink to the knee, you stop. You sink to the belt, you pray."
+   "You want to cross the water? I got a boat, and nobody can follow your tracks on the bayou."
   ],
   "stock": [
    {
@@ -9122,7 +9122,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Stand there. No. There. Now you have both legs."
+   "Yes? What do you want?"
   ],
   "stock": [
    {
@@ -9200,7 +9200,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The house is not open to visitors. The house is not, strictly, open."
+   "The family isn't at home. Visitors aren't allowed in the house."
   ],
   "stock": [],
   "buys": [],
@@ -9248,7 +9248,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Rent is Monday. Quiet is every day."
+   "Your rent is due on Monday. I don't allow dogs, and I don't allow noise after ten."
   ],
   "stock": [
    {
@@ -9277,7 +9277,7 @@
      "open": 1
     },
     "secret": "ada_pruitt_secret_2",
-    "text": "The rents, in the piano stool. She told you because you are the first lodgers who ever paid."
+    "text": "Mrs. Pruitt's rent money. She keeps it in the piano stool."
    }
   ],
   "notes": []
@@ -9296,7 +9296,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Deposit, withdrawal, or loitering?"
+   "Good day. Do you want to put money in or take it out?"
   ],
   "stock": [],
   "buys": [],
@@ -9362,7 +9362,7 @@
   ],
   "factor": 1.25,
   "greet": [
-   "Something for the lady? Something for a different lady?"
+   "Good day. Are you looking for a ring or a necklace?"
   ],
   "stock": [
    {
@@ -9494,7 +9494,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "My cousin sent you? My cousin sends everybody."
+   "I'm Chief Maddox. I haven't seen you in Joplin before. Where are you staying?"
   ],
   "stock": [],
   "buys": [],
@@ -9544,7 +9544,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Number, please. Sorry. Hello."
+   "Number, please. Sorry, I've been at the telephone switchboard all night."
   ],
   "stock": [
    {
@@ -9643,7 +9643,7 @@
      "switch": 1
     },
     "secret": "ruby_lamar_secret",
-    "text": "Drummond's man on the Friday sleeper, with Kansas City's collections in a hatbox. Bring a hatbox."
+    "text": "A gangster's money, in a hatbox on the Friday night train. Bring another hatbox and exchange them."
    }
   ],
   "notes": []
@@ -9660,7 +9660,7 @@
   "closed": [],
   "factor": 1.05,
   "greet": [
-   "House of Lords. No lords, some house."
+   "I'm Ruby, and this is my saloon. Whiskey is thirty cents and beer is a dime."
   ],
   "stock": [
    {
@@ -9804,7 +9804,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "She's a good car. What have you done to her?"
+   "That engine sounds rough. When did you last change the oil?"
   ],
   "stock": [
    {
@@ -9985,7 +9985,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Aspirin's on the shelf, everything else is behind me, and nothing is what I ever saw."
+   "You're limping. Are you hurt?"
   ],
   "stock": [
    {
@@ -10169,7 +10169,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Slowly, please. Everything here, slowly."
+   "Please walk slowly here. This truck is full of explosives."
   ],
   "stock": [],
   "buys": [],
@@ -10212,7 +10212,7 @@
      "key": "thermometer"
     },
     "secret": "josef_nowak_secret",
-    "text": "The spare key hangs behind the thermometer, so that whoever comes to steal will at least look at the temperature. Over ninety, leave it for a cooler night."
+    "text": "The key to the powder shed hangs behind the thermometer. If it is over ninety degrees, do not touch the dynamite. It could explode."
    }
   ],
   "notes": []
@@ -10229,7 +10229,7 @@
   "closed": [],
   "factor": 1.4,
   "greet": [
-   "You rob banks. They rob lungs. Sit down."
+   "I am Stan. I speak for miners' union here. Sit down, if you are not from the company."
   ],
   "stock": [
    {
@@ -10315,7 +10315,7 @@
   "closed": [],
   "factor": 1.1,
   "greet": [
-   "Welcome to the Castle! Moat's out back. It's got a duck."
+   "Welcome to Slim's Castle! It's the only gas station in Missouri with a tower."
   ],
   "stock": [
    {
@@ -10509,7 +10509,7 @@
      "unscrew": 1
     },
     "secret": "slim_dawkins_secret_2",
-    "text": "Fifty cents a face adds up. It is in the suit of armour, and the suit of armour limps."
+    "text": "Slim's savings. They are in the left leg of the suit of armour."
    }
   ],
   "notes": []
@@ -10526,7 +10526,7 @@
   "closed": [],
   "factor": 1.05,
   "greet": [
-   "Welcome to the Red Crown! How many are we? How many are we REALLY?"
+   "Welcome to the Red Crown. How many of you are staying? I charge for each person."
   ],
   "stock": [
    {
@@ -10616,7 +10616,7 @@
      "carry": "hamper"
     },
     "secret": "viola_crabtree_secret",
-    "text": "The tavern's day, crossing the yard in a laundry hamper under the peach towels. Nobody will touch a used towel."
+    "text": "The tavern's money for the day. At closing time somebody carries it across the yard in a laundry basket, under the peach-coloured towels."
    }
   ],
   "notes": [
@@ -10635,7 +10635,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Park's closed. Park's been closed since the roller coaster."
+   "The park's closed. The roller coaster isn't safe any more."
   ],
   "stock": [],
   "buys": [],
@@ -10661,7 +10661,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Corn is ten cents. Coal is twelve."
+   "Are you from the loan company? If you are, I have nothing to say to you."
   ],
   "stock": [
    {
@@ -10749,7 +10749,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Coffee is a nickel."
+   "Coffee is a nickel. What would you like to eat?"
   ],
   "stock": [
    {
@@ -10874,7 +10874,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Stand where I can see your hands and your shoes."
+   "You don't look like government men. They wear clean collars. Come on up and tell me what you want."
   ],
   "stock": [
    {
@@ -11003,7 +11003,7 @@
   "closed": [],
   "factor": 1.3,
   "greet": [
-   "Shoes there, troubles there, hat on the peg."
+   "Leave your shoes there and hang your hat on the peg. A bath is a dollar ten."
   ],
   "stock": [
    {
@@ -11109,7 +11109,7 @@
      "key": "steam"
     },
     "secret": "ola_benton_secret",
-    "text": "The gentlemen's valuables, in numbered boxes behind the desk. One key, on a nail in the steam, always a bit too hot to hold."
+    "text": "The guests' watches and wallets, in the boxes behind the desk. The key hangs on a nail next to the steam pipe."
    }
   ],
   "notes": []
@@ -11128,7 +11128,7 @@
   ],
   "factor": 1.05,
   "greet": [
-   "Good day. I'll ask you to keep them where I can see them. It's nothing personal."
+   "Good day. Please keep your hands where I can see them. I've been robbed before."
   ],
   "stock": [
    {
@@ -11309,7 +11309,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Texas side or the other?"
+   "This pump's in Texas and that one's in Arkansas. Gas is a cent cheaper in Arkansas."
   ],
   "stock": [
    {
@@ -11428,7 +11428,7 @@
      "under": "hound"
     },
     "secret": "earl_dunaway_secret",
-    "text": "A month's money, in a biscuit tin, under a hound that is a rug. On the second of the month it is empty; on the last day it is full."
+    "text": "A month's money in a biscuit tin, under the dog by the door. The dog is only a rug. There is most money at the end of the month."
    }
   ],
   "notes": [
@@ -11449,7 +11449,7 @@
   ],
   "factor": 1.05,
   "greet": [
-   "Shut the door quick. Quick!"
+   "Shut the door quickly, please. The dust gets into the flour."
   ],
   "stock": [
    {
@@ -11688,7 +11688,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Regrettably, we are not accepting visitors, deposits or hope."
+   "If you have come for a loan, the answer is no. The bank has no money to lend."
   ],
   "stock": [],
   "buys": [],
@@ -11747,7 +11747,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Welcome to the Crystal. There's a chandelier. Do look at the chandelier."
+   "Welcome to the Crystal Hotel. A room is one dollar, and supper is thirty cents."
   ],
   "stock": [
    {
@@ -11825,7 +11825,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Repent! ...Good morning."
+   "God has sent these storms because of our sins! Repent! And good morning to you."
   ],
   "stock": [
    {
@@ -11880,7 +11880,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Come in. Bring some of the outside with you, everyone does."
+   "My husband is buried over there. He dug eleven wells on this farm and never found water."
   ],
   "stock": [],
   "buys": [],
@@ -11907,7 +11907,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Are you sick, useful, or in the way?"
+   "Half the people in this tent have dust pneumonia. Wash your hands before you touch anybody."
   ],
   "stock": [
    {
@@ -11965,7 +11965,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "State your business to the hat. The hat outranks me."
+   "State your business! This is an army building, and civilians aren't allowed in!"
   ],
   "stock": [],
   "buys": [],
@@ -12023,7 +12023,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "She flies if you talk nice to her. The plane too."
+   "Do you want a ride in my airplane? It's two dollars, and I've only crashed twice this year."
   ],
   "stock": [
    {
@@ -12109,7 +12109,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Weigh, tip, sign. In that order. Folks do try the others."
+   "Put your wagon on the scale first. Then unload the grain and sign here."
   ],
   "stock": [
    {
@@ -12183,7 +12183,7 @@
   ],
   "factor": 1.1,
   "greet": [
-   "Step up, step up, it only costs a dime, and it's over before you've noticed the crime!"
+   "Step right up, folks! Every ride is a dime, and the races start at two!"
   ],
   "stock": [
    {
@@ -12323,7 +12323,7 @@
      "unscrew": 1
     },
     "secret": "roscoe_finn_secret",
-    "text": "Race day, the gate money is in the calf. The other head. It unscrews."
+    "text": "On race days the ticket money is in the calf's second head. It is made of plaster, and it unscrews."
    }
   ],
   "notes": []
@@ -12340,7 +12340,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Testing. You're coming in loud and slightly criminal."
+   "Hello! Do you want to see how a radio station works? Don't touch anything!"
   ],
   "stock": [
    {
@@ -12429,7 +12429,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Sit. You look like you've been in the river, and I have seen a good many who have."
+   "The bridge is out. Don't try to drive across. I've pulled five cars out of that river."
   ],
   "stock": [
    {
@@ -12473,7 +12473,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "There's nine of us in a piano crate. Come in, it's roomier than it was."
+   "The children eat first. If you want some soup too, bring me something to put in it."
   ],
   "stock": [
    {
@@ -12525,7 +12525,7 @@
   },
   "where": "any",
   "seconds": 6,
-  "desc": "A bottle, a gallon can and a strip of somebody's shirt. Two, with care."
+  "desc": "Two bottles of kerosene with a rag in each. Light the rag and throw it."
  },
  {
   "record": "recipe",
@@ -12540,7 +12540,7 @@
   },
   "where": "any",
   "seconds": 8,
-  "desc": "It goes further than kerosene, in every sense."
+  "desc": "Four bottles of gasoline with a rag in each. Light the rag and throw it."
  },
  {
   "record": "recipe",
@@ -12554,7 +12554,7 @@
   },
   "where": "stove",
   "seconds": 12,
-  "desc": "Any fire, any can. Seven cups, or four of Granny's."
+  "desc": "Seven cups from one tin, on any stove or fire."
  },
  {
   "record": "recipe",
@@ -12568,7 +12568,7 @@
   },
   "where": "any",
   "seconds": 10,
-  "desc": "Boil it if there is time. There is never time."
+  "desc": "Tear up some cotton cloth to make eight bandages."
  },
  {
   "record": "recipe",
@@ -12583,7 +12583,7 @@
   },
   "where": "any",
   "seconds": 8,
-  "desc": "Rye on the wound. He says it is a waste of rye."
+  "desc": "Clean a bandage with whiskey, and it works better."
  },
  {
   "record": "recipe",
@@ -12599,7 +12599,7 @@
   },
   "where": "bench",
   "seconds": 20,
-  "desc": "Eighteen inches is legal. This is not eighteen inches."
+  "desc": "Cut a shotgun short, so that it fits under a coat. This is illegal."
  },
  {
   "record": "recipe",
@@ -12614,7 +12614,7 @@
   },
   "where": "bench",
   "seconds": 24,
-  "desc": "Black powder, tenpenny heads and optimism."
+  "desc": "Shotgun shells filled with powder and nails."
  },
  {
   "record": "recipe",
@@ -12630,7 +12630,7 @@
   },
   "where": "any",
   "seconds": 14,
-  "desc": "Three sticks, taped, one cap. Walk away. Do not run, running makes you look at it."
+  "desc": "Three sticks of dynamite tied together, strong enough for a vault."
  },
  {
   "record": "recipe",
@@ -12646,7 +12646,7 @@
   },
   "where": "still",
   "seconds": 60,
-  "desc": "Four days in the barrel, four hours on the fire. The first cup goes on the ground, for Earl."
+  "desc": "Make fourteen jars of whiskey from corn and sugar. You need a still."
  },
  {
   "record": "recipe",
@@ -12661,7 +12661,7 @@
   },
   "where": "any",
   "seconds": 8,
-  "desc": "Two holes. Check them before the job, not on the steps."
+  "desc": "Cut two holes in a flour sack to hide your face."
  },
  {
   "record": "recipe",
@@ -12677,7 +12677,7 @@
   },
   "where": "any",
   "seconds": 10,
-  "desc": "Cut the bottom, not the top. Put the crumb back."
+  "desc": "Cut out the inside of a loaf, so that you can smuggle something small in it."
  },
  {
   "record": "recipe",
@@ -12691,7 +12691,7 @@
   },
   "where": "any",
   "seconds": 10,
-  "desc": "Face up, under a little dust, at the bend."
+  "desc": "Put nails through a board and lay it on the road, to stop the police cars."
  },
  {
   "record": "recipe",
@@ -12706,7 +12706,7 @@
   },
   "where": "camp",
   "seconds": 30,
-  "desc": "Feeds the whole car. Buck says it wants onion. Buck always says it wants onion."
+  "desc": "A hot meal for the whole gang, cooked at the camp."
  },
  {
   "record": "recipe",
@@ -12722,7 +12722,7 @@
   },
   "where": "camp",
   "seconds": 30,
-  "desc": "By the water, in the dark, while somebody plays something. One of the good nights."
+  "desc": "Fried catfish for the whole gang, cooked at the camp."
  },
  {
   "record": "recipe",
@@ -12738,7 +12738,7 @@
   },
   "where": "any",
   "seconds": 12,
-  "desc": "Bonnie wraps them in her own poems, first drafts."
+  "desc": "Six sandwiches for the road."
  },
  {
   "record": "service",
@@ -12752,7 +12752,7 @@
    "rumour": 0.3,
    "days": 4
   },
-  "desc": "Everybody pays what they owe in this shop. You leave lighter by thirty-five cents and, if you have ears, heavier by a rumour."
+  "desc": "You look different, so people recognize you less easily. The barber may also tell you some news."
  },
  {
   "record": "service",
@@ -12764,7 +12764,7 @@
    "focus": 0.3,
    "rumour": 0.2
   },
-  "desc": "Fifteen cents and ten minutes with a razor at your throat, for relaxation."
+  "desc": "Relaxes you, and the barber may tell you some news."
  },
  {
   "record": "service",
@@ -12776,7 +12776,7 @@
    "recognised": -0.25,
    "days": 6
   },
-  "desc": "The posters show the moustache."
+  "desc": "The posters show you with a moustache, so people recognize you less easily without one."
  },
  {
   "record": "service",
@@ -12787,7 +12787,7 @@
   "effect": {
    "rumour": 0.2
   },
-  "desc": "He sees shoes all day, and who is wearing the same pair as last Friday."
+  "desc": "The boy sees everybody who walks past and may tell you some news."
  },
  {
   "record": "service",
@@ -12799,7 +12799,7 @@
    "sleep": 0.7,
    "heal": 35
   },
-  "desc": "A bed, a bowl and a jug, and a wall you can hear the next room's opinions through."
+  "desc": "A bed, a bowl and a jug of water. You recover some health."
  },
  {
   "record": "service",
@@ -12812,7 +12812,7 @@
    "heal": 60,
    "focus": 0.5
   },
-  "desc": "Hot water out of a pipe. She stays in it until it is not."
+  "desc": "A better bed and a hot bath. You recover more health."
  },
  {
   "record": "service",
@@ -12826,7 +12826,7 @@
    "focus": 1,
    "noticed": 0.1
   },
-  "desc": "Two rooms, a telephone and a bowl of wax fruit. Desk clerks remember who took it."
+  "desc": "The best rooms in the house. You recover the most health, but the desk clerk will remember you."
  },
  {
   "record": "service",
@@ -12840,7 +12840,7 @@
    "hide_car": 1,
    "noticed": 0.05
   },
-  "desc": "A brick box, a door straight into the garage, and a manager who counts chicken dinners."
+  "desc": "A cabin with its own garage, so nobody can see your car. The manager may notice how many of you there are."
  },
  {
   "record": "service",
@@ -12852,7 +12852,7 @@
    "sleep": 0.5,
    "heal": 20
   },
-  "desc": "Between the flour and the mop. It is out of the wind."
+  "desc": "A bed in the back room of a store. Cheap and dry."
  },
  {
   "record": "service",
@@ -12865,7 +12865,7 @@
    "heal": 20,
    "opinion": 1
   },
-  "desc": "They will not take money. Do not press it on them."
+  "desc": "These people let you sleep in their house and will not take any money."
  },
  {
   "record": "service",
@@ -12878,7 +12878,7 @@
    "heal": 8,
    "noticed": -0.1
   },
-  "desc": "Blood, dust and three counties, down one drain."
+  "desc": "Washes off blood and dust, so that people do not stare at you."
  },
  {
   "record": "service",
@@ -12893,7 +12893,7 @@
    "stamina": 1,
    "limp": -0.5
   },
-  "desc": "A hundred and four degrees, straight out of the mountain. As near as Ola can get you to heaven on a dollar ten."
+  "desc": "Hot water from the mountain. It heals you and helps an injured leg."
  },
  {
   "record": "service",
@@ -12905,7 +12905,7 @@
    "heal": 20,
    "stamina": 1
   },
-  "desc": "You are carrying that neck like it is full of money."
+  "desc": "Relaxes your muscles, so that you can run longer."
  },
  {
   "record": "service",
@@ -12918,7 +12918,7 @@
    "lie_low": 2,
    "news": 1
   },
-  "desc": "A cartoon, a feature, and a newsreel you may want to sit low for."
+  "desc": "A cartoon, a newsreel and a movie. Nobody looks for you in the dark."
  },
  {
   "record": "service",
@@ -12930,7 +12930,7 @@
    "focus": 0.4,
    "lie_low": 2.5
   },
-  "desc": "The dark end. Whole courtships have been conducted there, and one arrest."
+  "desc": "Cheaper seats in the darkest part of the theater. A good place to hide."
  },
  {
   "record": "service",
@@ -12941,7 +12941,7 @@
   "effect": {
    "rumour": 0.35
   },
-  "desc": "A nickel to the house, a nickel to Dixie, and the shoes come out of hers."
+  "desc": "One dance with Dixie. She may tell you some news."
  },
  {
   "record": "service",
@@ -12953,7 +12953,7 @@
    "focus": 0.6,
    "dance": 1
   },
-  "desc": "A fiddle, a floor, and a moth-eaten string of electric bulbs."
+  "desc": "Music and dancing all evening."
  },
  {
   "record": "service",
@@ -12965,7 +12965,7 @@
    "fish": 1,
    "lie_low": 1
   },
-  "desc": "If you drown, it is the full day."
+  "desc": "You can fish from the boat, and nobody will look for you on the lake."
  },
  {
   "record": "service",
@@ -12977,7 +12977,7 @@
    "cross": 1,
    "lie_low": 1.5
   },
-  "desc": "Remy does not ask what is in the car. He asks what it weighs."
+  "desc": "Remy takes you and your car across the river at night. The police cannot follow you."
  },
  {
   "record": "service",
@@ -12988,7 +12988,7 @@
   "effect": {
    "call": 1
   },
-  "desc": "Somebody on the exchange is knitting and can hear every word."
+  "desc": "A call in the same town. The operator can hear what you say."
  },
  {
   "record": "service",
@@ -12999,7 +12999,7 @@
   "effect": {
    "call": 2
   },
-  "desc": "Three minutes. The last one costs the same as the others and goes faster."
+  "desc": "A call of three minutes to another town."
  },
  {
   "record": "service",
@@ -13011,7 +13011,7 @@
    "call": 1,
    "false_trail": 0.2
   },
-  "desc": "ARRIVED SAFE STOP. Hamer reads these."
+  "desc": "Ten words to anywhere. The police read telegrams, so you can also send them the wrong way."
  },
  {
   "record": "service",
@@ -13022,7 +13022,7 @@
   "effect": {
    "post": 1
   },
-  "desc": "Two cents until July of '32."
+  "desc": "Send a letter to your family, or to a newspaper."
  },
  {
   "record": "service",
@@ -13034,7 +13034,7 @@
    "travel": "rail",
    "lie_low": 1
   },
-  "desc": "Any station the line goes to. Sit on the side away from the platform."
+  "desc": "Travel to any station on the line. Few policemen check the trains."
  },
  {
   "record": "service",
@@ -13045,7 +13045,7 @@
   "effect": {
    "false_trail": 0.6
   },
-  "desc": "Buy them loudly. Ask twice which platform. Then go out by the baggage door."
+  "desc": "Buy two tickets and let everybody see it, but do not get on the train. The police will search the wrong place."
  },
  {
   "record": "service",
@@ -13057,7 +13057,7 @@
    "wash": 0.7,
    "look": "pressed"
   },
-  "desc": "Sit behind the curtain in your shirt and hope it is a quiet half hour."
+  "desc": "Your suit looks clean and smart again."
  },
  {
   "record": "service",
@@ -13069,7 +13069,7 @@
    "look": "fitted",
    "hide": "pistol"
   },
-  "desc": "Mr. Lindqvist allows an inch on the left side. He does not say for what."
+  "desc": "The tailor makes room for a pistol under your left arm, so that nobody can see it."
  },
  {
   "record": "service",
@@ -13081,19 +13081,19 @@
    "stamina": 0.1,
    "days": 30
   },
-  "desc": "Leather heel and toe. The old ones go in the stove."
+  "desc": "New soles for your shoes. You get tired less quickly."
  },
  {
   "record": "service",
   "id": "service:portrait",
-  "name": "Photograph made",
+  "name": "Your photograph taken",
   "price": 1.5,
   "hours": 0.5,
   "effect": {
    "poems": 1,
    "photo": 1
   },
-  "desc": "Hold still. Look like yourself. No, like the self your mother has on the piano."
+  "desc": "A photograph of you, to send to your family."
  },
  {
   "record": "service",
@@ -13105,7 +13105,7 @@
    "heal": 25,
    "diagnose": 1
   },
-  "desc": "What did you do to it? And what did you do to it after that?"
+  "desc": "The doctor finds out what is wrong with you and treats small wounds."
  },
  {
   "record": "service",
@@ -13118,7 +13118,7 @@
    "bleed": 1,
    "wound": 1
   },
-  "desc": "On a billiard table, after dark, by a man who used to be a surgeon until ten in the morning."
+  "desc": "Heals you completely, and the doctor does not tell the police."
  },
  {
   "record": "service",
@@ -13131,7 +13131,7 @@
    "wound": 2,
    "limb": 1
   },
-  "desc": "You may keep it. Most people do, and then wonder why."
+  "desc": "The doctor takes the bullet out and heals the worst wounds."
  },
  {
   "record": "service",
@@ -13143,7 +13143,7 @@
    "heal": 60,
    "report": 0.35
   },
-  "desc": "Dr. Voss will treat anyone. The county will write down who."
+  "desc": "Free treatment. But the hospital writes down your name, and the police may see it."
  },
  {
   "record": "service",
@@ -13154,7 +13154,7 @@
   "effect": {
    "limp": -0.3
   },
-  "desc": "Steel and leather. Helps with stairs, though not with vanity."
+  "desc": "A metal support for an injured leg. You limp less."
  },
  {
   "record": "service",
@@ -13165,7 +13165,7 @@
   "effect": {
    "fuel": 0.17
   },
-  "desc": "Fill her, check her, wipe her."
+  "desc": "One gallon of gasoline."
  },
  {
   "record": "service",
@@ -13178,7 +13178,7 @@
    "power": 1.01,
    "days": 14
   },
-  "desc": "Clyde would rather do it himself, and stands there while they do it, which is worse."
+  "desc": "Keeps the engine in good condition for two weeks."
  },
  {
   "record": "service",
@@ -13189,7 +13189,7 @@
   "effect": {
    "recognised_car": -0.1
   },
-  "desc": "The dust of four states told a story, and now it does not."
+  "desc": "A clean car is harder to recognize."
  },
  {
   "record": "service",
@@ -13200,7 +13200,7 @@
   "effect": {
    "repair": 0.35
   },
-  "desc": "Glass, wing, bearings. She sounds like herself again."
+  "desc": "Repairs the glass, the body and small faults."
  },
  {
   "record": "service",
@@ -13211,7 +13211,7 @@
   "effect": {
    "repair": 1
   },
-  "desc": "That is not a knock. That is a man in there with a hammer."
+  "desc": "Repairs everything on the car."
  },
  {
   "record": "service",
@@ -13223,7 +13223,7 @@
    "holes": 1,
    "recognised_car": -0.2
   },
-  "desc": "Lead, a file and no conversation. Otto counts them and does not say the number."
+  "desc": "Fills the bullet holes, so that nobody can see that somebody shot at you."
  },
  {
   "record": "service",
@@ -13234,7 +13234,7 @@
   "effect": {
    "tyres": 1
   },
-  "desc": "Bring the tyre. Thirty-five cents is for the swearing."
+  "desc": "Puts a tyre on your car. You have to bring the tyre."
  },
  {
   "record": "service",
@@ -13246,7 +13246,7 @@
    "paint": 1,
    "recognised_car": -1
   },
-  "desc": "Three coats. Ready tomorrow, and a different car."
+  "desc": "A new color. Nobody will recognize the car. It takes until tomorrow."
  },
  {
   "record": "service",
@@ -13259,7 +13259,7 @@
    "recognised_car": -0.6,
    "days": 5
   },
-  "desc": "You will leave thumbprints in it until Thursday."
+  "desc": "A thin coat of a new color, ready tonight. It lasts five days."
  },
  {
   "record": "service",
@@ -13270,7 +13270,7 @@
   "effect": {
    "plate": 1
   },
-  "desc": "Two screws. He has a drawer of them and picks a nice state for you."
+  "desc": "Stolen license plates from another state, so that the police look for the wrong car."
  },
  {
   "record": "service",
@@ -13281,7 +13281,7 @@
   "effect": {
    "sells": "car"
   },
-  "desc": "He does not buy cars. He buys doors, wheels, an engine and a radio that happen to have arrived together."
+  "desc": "He takes a stolen car apart and sells the pieces. He pays you in cash."
  },
  {
   "record": "service",
@@ -13292,7 +13292,7 @@
   "effect": {
    "store": 1
   },
-  "desc": "Under a sheet, at the back, behind a hearse."
+  "desc": "Hides your car in a garage, by the day."
  },
  {
   "record": "service",
@@ -13303,7 +13303,7 @@
   "effect": {
    "car": "ford_model_t"
   },
-  "desc": "It goes. That is the whole of what is being sold."
+  "desc": "An old Model T. It is ugly, but it runs."
  },
  {
   "record": "service",
@@ -13314,7 +13314,7 @@
   "effect": {
    "fit": 1
   },
-  "desc": "The part is yours. The skinned knuckles are his."
+  "desc": "He puts a part on your car. You have to bring the part."
  },
  {
   "record": "service",
@@ -13326,7 +13326,7 @@
    "hide": 3,
    "search": -0.7
   },
-  "desc": "Under the back seat. Three rifles, or a hundred jars, or one thin man for a short while."
+  "desc": "A hidden space under the back seat for guns or whiskey. The police rarely find it."
  },
  {
   "record": "service",
@@ -13338,7 +13338,7 @@
    "loan": 0.6,
    "days": 30
   },
-  "desc": "Six tenths of what he would pay, and it is still here in a month. He gives loans, not lectures."
+  "desc": "He lends you money and keeps your goods. Pay him back within thirty days to get them back."
  },
  {
   "record": "service",
@@ -13349,7 +13349,7 @@
   "effect": {
    "appraise": 1
   },
-  "desc": "He weighs it, he looks at it, he looks at you."
+  "desc": "He tells you what your goods are worth."
  },
  {
   "record": "service",
@@ -13360,7 +13360,7 @@
   "effect": {
    "witness": -1
   },
-  "desc": "Fifty cents a face. Couples a dollar. He has never once been asked to remember one."
+  "desc": "Pay the clerk, and he will tell the police that he has never seen you."
  },
  {
   "record": "service",
@@ -13372,7 +13372,7 @@
    "rumour": 1,
    "opinion": 1
   },
-  "desc": "It is not the drink. It is that you sat down for it."
+  "desc": "Buy somebody a drink, and they will tell you what they have heard."
  },
  {
   "record": "service",
@@ -13383,7 +13383,7 @@
   "effect": {
    "practice": 0.05
   },
-  "desc": "Out behind the store, at a stove with a face painted on it."
+  "desc": "Twenty-five shots at a target. You learn to aim better."
  },
  {
   "record": "service",
@@ -13394,7 +13394,7 @@
   "effect": {
    "game": 1
   },
-  "desc": "It is not nailed down. It is glued. There is a difference."
+  "desc": "Throw three balls and win a prize. The bottle is hard to knock over."
  },
  {
   "record": "service",
@@ -13405,7 +13405,7 @@
   "effect": {
    "bet": 1
   },
-  "desc": "Horses in the afternoon, motor cars at dusk, and something with greyhounds that nobody will explain."
+  "desc": "Bet two dollars on a horse or a car."
  },
  {
   "record": "service",
@@ -13417,7 +13417,7 @@
    "focus": 0.4,
    "fly": 1
   },
-  "desc": "You will see the whole county, and it will see you."
+  "desc": "A short flight over the county, just for fun."
  },
  {
   "record": "service",
@@ -13429,7 +13429,7 @@
    "travel": "air",
    "heat": -1
   },
-  "desc": "To any other airfield. She flies if you talk nice to her. The plane too."
+  "desc": "A night flight to any other airfield. The police cannot follow you."
  },
  {
   "record": "service",
@@ -13441,7 +13441,7 @@
    "false_trail": 0.4,
    "fame": 2
   },
-  "desc": "Four hundred, over any town. Say whatever you like. People believe paper from the sky."
+  "desc": "A pilot drops four hundred leaflets over a town. You can use them to mislead the police."
  },
  {
   "record": "service",
@@ -13453,7 +13453,7 @@
    "false_trail": 0.35,
    "message": 1
   },
-  "desc": "\"Peaches for sale, north road, Thursday.\" Somebody will know what it means. It should not be Hamer."
+  "desc": "Send a secret message to your friends, or mislead the police."
  },
  {
   "record": "service",
@@ -13465,7 +13465,7 @@
    "sympathy": 1,
    "fame": 2
   },
-  "desc": "Bonnie has corrections."
+  "desc": "Tell the readers your side of the story."
  },
  {
   "record": "service",
@@ -13476,7 +13476,7 @@
   "effect": {
    "heat_info": 1
   },
-  "desc": "Yellow drawers. Yours is quite full."
+  "desc": "Read what the newspaper knows about you, and about the police."
  },
  {
   "record": "service",
@@ -13487,7 +13487,7 @@
   "effect": {
    "plan": 1
   },
-  "desc": "Plats, deeds and floor plans. Banks have to file them too."
+  "desc": "Look at the floor plans of buildings. Even banks have to file them here."
  },
  {
   "record": "service",
@@ -13498,7 +13498,7 @@
   "effect": {
    "jailtime": -0.2
   },
-  "desc": "He says to say nothing. That is the first thing. The second thing is the bill."
+  "desc": "A lawyer shortens your time in jail."
  },
  {
   "record": "service",
@@ -13509,7 +13509,7 @@
   "effect": {
    "free": 1
   },
-  "desc": "Cash. The clerk counts it with his lips moving."
+  "desc": "Pay the court, and somebody gets out of jail."
  },
  {
   "record": "service",
@@ -13520,7 +13520,7 @@
   "effect": {
    "heat": -0.5
   },
-  "desc": "Fourteen dollars and costs. The costs is the food."
+  "desc": "Pay for a small crime, and the police stop looking for you."
  },
  {
   "record": "service",
@@ -13532,7 +13532,7 @@
    "sympathy": 3,
    "opinion": 6
   },
-  "desc": "With the right name on it. The county gives a number."
+  "desc": "A proper grave with a name on it, for somebody whose family cannot pay."
  },
  {
   "record": "service",
@@ -13544,7 +13544,7 @@
    "sympathy": 2,
    "opinion": 5
   },
-  "desc": "To anyone. They will know. Sometimes that is the trouble with it."
+  "desc": "Flowers for a funeral, without your name."
  },
  {
   "record": "service",
@@ -13556,7 +13556,7 @@
    "sympathy": 0.5,
    "opinion": 2
   },
-  "desc": "Any amount. Pastor Greer knows the name of every penny."
+  "desc": "Give money to the church. Pastor Greer uses it for the poor."
  },
  {
   "record": "service",
@@ -13568,7 +13568,7 @@
    "focus": 0.8,
    "lie_low": 1
   },
-  "desc": "Nobody asks. It is the only room in the county where nobody asks."
+  "desc": "Sit quietly in the church. The police will not look for you here."
  },
  {
   "record": "service",
@@ -13580,7 +13580,7 @@
    "wash": 1,
    "blood": 1
   },
-  "desc": "This one, blood. This one, lipstick. This one, blood and lipstick."
+  "desc": "Washes out dirt and blood."
  },
  {
   "record": "service",
@@ -13591,7 +13591,7 @@
   "effect": {
    "look": "mended"
   },
-  "desc": "Two holes, front and back. Emma does not ask, and does not look up, either."
+  "desc": "Repairs the bullet holes in your coat."
  },
  {
   "record": "service",
@@ -13603,7 +13603,7 @@
    "rumour": 0.2,
    "focus": 0.1
   },
-  "desc": "She sees a journey. In this country, this year, she has not been wrong yet."
+  "desc": "She looks at your tea leaves and tells you about your future. She also knows some news."
  },
  {
   "record": "service",
@@ -13614,7 +13614,7 @@
   "effect": {
    "swap": "corn_bushel:cornmeal"
   },
-  "desc": "He keeps a tenth. His thumb keeps another."
+  "desc": "He grinds your corn into cornmeal and keeps a tenth of it."
  },
  {
   "record": "service",
@@ -13625,7 +13625,7 @@
   "effect": {
    "swap": "ammo_shell"
   },
-  "desc": "Bring the empties. Half the price and twice the smoke."
+  "desc": "Bring your empty shotgun shells, and he fills them again for half the price."
  },
  {
   "record": "service",
@@ -13636,7 +13636,7 @@
   "effect": {
    "swap": "shotgun:sawed_off"
   },
-  "desc": "A hacksaw and a rat-tail file. \"For snakes,\" says everyone, \"in the car.\""
+  "desc": "Cuts your shotgun short, so that it fits under a coat. Illegal."
  },
  {
   "record": "service",
@@ -13647,7 +13647,7 @@
   "effect": {
    "mod": "bar_cutdown"
   },
-  "desc": "Take the Browning in one side of the shed on Monday and a shorter, worse-tempered one out of the other on Tuesday."
+  "desc": "Makes a Browning rifle shorter and lighter, with a bigger magazine. Ready the next day."
  },
  {
   "record": "service",
@@ -13658,7 +13658,7 @@
   "effect": {
    "game": "poker"
   },
-  "desc": "Table stakes. The man on your left is somebody's cousin."
+  "desc": "A poker game with small stakes."
  },
  {
   "record": "service",
@@ -13670,7 +13670,7 @@
    "game": "poker",
    "stakes": 50
   },
-  "desc": "Cattle, oil, and one judge. No one has introduced himself."
+  "desc": "A poker game with rich men and very big stakes."
  },
  {
   "record": "service",
@@ -13681,7 +13681,7 @@
   "effect": {
    "game": "dice"
   },
-  "desc": "A blanket, two dice and a boy looking the other way for a living."
+  "desc": "Bet on the dice."
  },
  {
   "record": "service",
@@ -13693,7 +13693,7 @@
    "focus": 0.2,
    "rumour": 0.3
   },
-  "desc": "The cues are straight, or were."
+  "desc": "Play pool and listen to what the others are saying."
  },
  {
   "record": "service",
@@ -13705,7 +13705,7 @@
    "opinion": 3,
    "sympathy": 1
   },
-  "desc": "A cigar box with a slot. It buys beans."
+  "desc": "Give money to the miners on strike. It buys food for their families."
  },
  {
   "record": "service",
@@ -13717,7 +13717,7 @@
    "message": 1,
    "focus": 0.1
   },
-  "desc": "\"For B., from C., wherever the road is.\" They cannot say more, and Hamer listens too."
+  "desc": "Send a song over the radio to somebody you know. Frank Hamer listens too."
  },
  {
   "record": "service",
@@ -13728,7 +13728,7 @@
   "effect": {
    "gives": "dynamite:10"
   },
-  "desc": "Ten sticks that fell off a wagon. Fresh ones. Fresher."
+  "desc": "Ten sticks of stolen dynamite."
  },
  {
   "id": "grapevine_store",
@@ -13742,7 +13742,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Sit a spell. Don't mind Judith, she's counting the money."
+   "Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the till."
   ],
   "stock": [
    {
@@ -13973,7 +13973,7 @@
      "search": "flour_sack"
     },
     "secret": "abner_hobbs_secret",
-    "text": "The flour sack on the bottom shelf with a red stitch in it: the Caldwell gin's season money, in silver. It is heavy for flour."
+    "text": "The cotton gin's money for the season, in silver. It is in the flour sack with the red stitch, on the bottom shelf."
    }
   ],
   "notes": [
@@ -14015,7 +14015,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Good morning. We are a branch. A small branch. More of a twig."
+   "Good morning. This is only a small bank, but we can help you with most things."
   ],
   "stock": [],
   "buys": [],
@@ -14072,7 +14072,7 @@
      "route": "kilgore_bank"
     },
     "secret": "leland_frye_secret",
-    "text": "Mr. Frye, driving over from Kilgore with the week's float in a lunch pail. It says LUNCH on it. That was his idea."
+    "text": "On Mondays Mr. Frye drives here from Kilgore with cash for the bank. He carries it in a lunch pail."
    }
   ],
   "notes": [
@@ -14091,7 +14091,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Visiting is the first Sunday. You do not look like visitors."
+   "This is the Eastham prison farm. If you are here to see a prisoner, come back on visiting Sunday."
   ],
   "stock": [],
   "buys": [],
@@ -14137,7 +14137,7 @@
      "last_week": 1
     },
     "secret": "cole_sutter_secret_2",
-    "text": "What the gin pays the warden for men by the day. It lies in the armory over the last weekend of the month, with the rifles, which is untidy of him."
+    "text": "The cotton gin pays the warden for the prisoners' work. On the last weekend of the month the money is in the armory, with the rifles."
    }
   ],
   "notes": []
@@ -14175,7 +14175,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Sit anywhere that isn't wet."
+   "Sit anywhere you like, hon. Not by the window, the roof leaks there."
   ],
   "stock": [
    {
@@ -14278,7 +14278,7 @@
   ],
   "factor": 1,
   "greet": [
-   "We're about closed. We've been about closed since 1929."
+   "We're closed. We've hardly had any business since 1929."
   ],
   "stock": [],
   "buys": [
@@ -14329,7 +14329,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Evening. You have come about the letter, or you have come about nothing."
+   "If anybody asks, this is a Bible class. In fact it is a sharecroppers' union. Come in and sit down."
   ],
   "stock": [
    {
@@ -14374,7 +14374,7 @@
   "closed": [],
   "factor": 1.5,
   "greet": [
-   "Friend! You have the face of a man about to own part of something!"
+   "Friend, would you like to buy a share in an oil well? You can have one for ten dollars!"
   ],
   "stock": [
    {
@@ -14450,7 +14450,7 @@
   "closed": [],
   "factor": 1.5,
   "greet": [
-   "Ten cents, honey. The shoes come out of mine."
+   "It's ten cents a dance, honey. The house keeps five and I keep five."
   ],
   "stock": [
    {
@@ -14606,7 +14606,7 @@
      "cut": 1
     },
     "secret": "dixie_rowe_secret",
-    "text": "The boss doesn't bank it. He puts it in the bass drum, and that is why the band sounds like that."
+    "text": "The owner hides the saloon's money in the band's bass drum."
    }
   ],
   "notes": [
@@ -14627,7 +14627,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Good morning, is it a deposit? It's never a deposit."
+   "Good morning. Would you like to open an account?"
   ],
   "stock": [],
   "buys": [],
@@ -14692,7 +14692,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Next hop leaves when somebody's paid for it."
+   "Good afternoon! Could I see your papers, please? And do you have a road map? I'm lost."
   ],
   "stock": [
    {
@@ -14776,7 +14776,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Shh. You'll wake the big one."
+   "A boat's fifteen cents an hour. Do you want one?"
   ],
   "stock": [
    {
@@ -14865,7 +14865,7 @@
      "locker": 3
     },
     "secret": "roy_teller_secret_2",
-    "text": "Captain Teller's boat locker. A fishing box with no hook in it. He cannot report it stolen, and he will think about it every day."
+    "text": "Captain Teller's bribe money. It is in a fishing box in his boat locker. He cannot tell anybody if it is stolen."
    }
   ],
   "notes": []
@@ -14884,7 +14884,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Hat on. Not that hat."
+   "Speak up! I've worked beside a kiln since 1903, and I'm half deaf!"
   ],
   "stock": [
    {
@@ -14934,7 +14934,7 @@
   "closed": [],
   "factor": 0.9,
   "greet": [
-   "Leave the gun, bring the money, and dance with somebody's aunt."
+   "Come in. Leave your gun with me at the bar, and you'll get it back when you go."
   ],
   "stock": [
    {
@@ -15050,7 +15050,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The opera house is on your left. Most of it is also on your right."
+   "I am Captain Augusta Bell, the lion tamer. Please walk slowly, because the lion is loose."
   ],
   "stock": [
    {
@@ -15112,7 +15112,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Shut the gate. Whatever else you do in life, shut the gate."
+   "Shut that gate behind you. I can't afford to lose another cow."
   ],
   "stock": [
    {
@@ -15196,7 +15196,7 @@
      "holdup": "hank_dillard"
     },
     "secret": "hank_dillard_secret",
-    "text": "The cattle money, in the house over Friday night, with Hank sitting on it, a shotgun on the table and three men playing cards round it."
+    "text": "The money for the cattle is in the house on Friday nights. Hank sits up with it, with a shotgun and three friends."
    }
   ],
   "notes": []
@@ -15213,7 +15213,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "HOW do you do. The collection is after the second hymn."
+   "WHAT did you say? You must speak LOUDER, dear. I am DEAF."
   ],
   "stock": [
    {
@@ -15285,7 +15285,7 @@
   ],
   "factor": 1,
   "greet": [
-   "EVENING! Partner up!"
+   "Good evening! The dance is on Saturday. Do you two dance?"
   ],
   "stock": [
    {
@@ -15364,7 +15364,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "We've two cells and one key. Mind how you go."
+   "This is the county jail. Are you here to visit somebody?"
   ],
   "stock": [],
   "buys": [],
@@ -15416,9 +15416,9 @@
   ],
   "factor": 1,
   "greet": [
-   "Those are today's. These are yesterday's. Yesterday is four cents.",
-   "Mind, the tray is hot. Everything else in here is only warm.",
-   "You want it in a box? The box is free. It's the string costs me."
+   "Fresh bread's seven cents. Yesterday's bread is four cents.",
+   "Be careful, that tray's hot. The rolls have just come out of the oven.",
+   "Would you like that in a box?"
   ],
   "stock": [
    {
@@ -15490,9 +15490,9 @@
   ],
   "factor": 1,
   "greet": [
-   "Next. Sit. How do you want it, and who do you want it to look like?",
-   "That's a week on the road, that neck.",
-   "Shave's fifteen, talk's free, and you'll want the shave first."
+   "You're next. Sit down, please. How would you like your hair cut?",
+   "You've got a lot of dust in your hair. Have you been driving far?",
+   "A shave's fifteen cents, and a haircut's thirty-five."
   ],
   "stock": [
    {
@@ -15558,9 +15558,9 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Soft drinks. That's what the sign says. How soft was you thinking?",
-   "Coffee cup or a real glass? The cup's the same money and better manners.",
-   "I don't know you. That's all right. I don't know most of these."
+   "We only sell soft drinks. If you want something stronger, say so quietly.",
+   "I'll put your whiskey in a coffee cup, in case the police come in.",
+   "I haven't seen you here before. What would you like to drink?"
   ],
   "stock": [
    {
@@ -15691,9 +15691,9 @@
   ],
   "factor": 1,
   "greet": [
-   "Lean or cheap?",
-   "That's a nice piece. It was a nicer pig.",
-   "Liver's eight cents. For a dog, you say. It's always for a dog."
+   "Do you want the good meat, or the cheap meat?",
+   "This ham's very good. I smoked it myself.",
+   "Liver's eight cents a pound. Is it for your dog?"
   ],
   "stock": [
    {
@@ -15781,9 +15781,9 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Counter or table? Table's the same, only further.",
-   "It's meat loaf. It was meat loaf yesterday, and it won.",
-   "You want that in a bag, or are you staying to be looked at?"
+   "Would you like to sit at the counter or at a table?",
+   "We have meat loaf today, with mashed potatoes.",
+   "Do you want to eat here, or shall I put it in a bag?"
   ],
   "stock": [
    {
@@ -15897,9 +15897,9 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Is it for you, or is it for a friend? It's generally for a friend.",
-   "Fountain's on the left. What ails you's on the right.",
-   "Sign the book, please. Any name you can spell twice."
+   "Who is the medicine for? Is it for you?",
+   "The soda fountain's on the left. The medicine's on the right.",
+   "You have to sign the book for that medicine, please."
   ],
   "stock": [
    {
@@ -16121,9 +16121,9 @@
   ],
   "factor": 1,
   "greet": [
-   "That's percale. This is what percale would like to be.",
-   "Looking is free, touching is free, and unfolding is where I start to suffer.",
-   "For the lady, or for whoever ends up wearing it?"
+   "This dress is good cotton. It won't shrink in the wash.",
+   "Have a look around. If you want to see something on the top shelf, ask me.",
+   "Are you looking for something for a lady or for a gentleman?"
   ],
   "stock": [
    {
@@ -16298,9 +16298,9 @@
   ],
   "factor": 1,
   "greet": [
-   "Oats, seed, wire, or conversation? I'm out of oats.",
-   "You'll want that loaded. The boy's asleep. You'll want to load that.",
-   "Rain? I've stopped stocking it."
+   "I have seed, wire and tools. What do you need?",
+   "You'll have to put that on your truck yourself. The boy isn't here today.",
+   "Nobody buys seed any more. It hasn't rained for months."
   ],
   "stock": [
    {
@@ -16419,9 +16419,9 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "She burning oil?",
-   "V8? Bring her in. No, slowly. Let me hear her come in.",
-   "I can fix it cheap, quick or right. You get to pick one and a half."
+   "What's wrong with the car? Is it burning oil?",
+   "Is that a Ford V-8? Drive it in slowly, so that I can listen to the engine.",
+   "I can do it today, but it'll cost you more."
   ],
   "stock": [
    {
@@ -16592,9 +16592,9 @@
   ],
   "factor": 1,
   "greet": [
-   "Cash and carry. You bring the one, you do the other.",
-   "Beans are down. Everything's down. Folks are down. What'll it be?",
-   "I weigh it where you can see. Not everyone does."
+   "You have to pay in cash here. I can't give any more credit.",
+   "Beans are cheap this week. What can I get you?",
+   "I'll weigh it here in front of you, so you can see that it's right."
   ],
   "stock": [
    {
@@ -16818,8 +16818,8 @@
   ],
   "factor": 1,
   "greet": [
-   "If I haven't got it, you're better off.",
-   "Needles to plow points. The needles are under the plow points."
+   "We sell nearly everything. Just ask me.",
+   "The food's on the left, and the tools and clothes are at the back."
   ],
   "stock": [
    {
@@ -17033,9 +17033,9 @@
   ],
   "factor": 1,
   "greet": [
-   "What are you trying to do? No. What are you trying to do that I can put on the ticket?",
-   "Left-hand thread or right? Ha. No, really.",
-   "Building, mending or removing?"
+   "What kind of work are you doing? Then I can tell you which tool you need.",
+   "What size do you need? I have most of them.",
+   "Are you building something or repairing something?"
   ],
   "stock": [
    {
@@ -17236,9 +17236,9 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "One room or two? I only ask on account of the sheets.",
-   "Sign here. Any name will do, so long as it stays the same till checkout.",
-   "Fifty cents. A window's a dime more. You don't want the window."
+   "Do you need one room or two?",
+   "Please write your names in the book.",
+   "A room's fifty cents a night. You have to pay now."
   ],
   "stock": [
    {
@@ -17318,8 +17318,8 @@
   ],
   "factor": 1.1,
   "greet": [
-   "Watch repair. If it only wants winding I do that free and I'm sorry for you.",
-   "It's a good ring. It was a better marriage, by the wear."
+   "I sell jewelry, and I repair watches. What can I do for you?",
+   "This is a very good gold ring. Would you like to try it on?"
   ],
   "stock": [
    {
@@ -17437,8 +17437,8 @@
   ],
   "factor": 1,
   "greet": [
-   "What year? What model? What did you hit?",
-   "Tubes, tyres, bulbs. Husbands I can't help you with."
+   "What kind of car do you have, and which part do you need?",
+   "I have tyres, tubes, batteries and lamps."
   ],
   "stock": [
    {
@@ -17597,8 +17597,8 @@
   ],
   "factor": 1.05,
   "greet": [
-   "Loans. Honest ones. That's Joe, on the sign. He died. I kept the word.",
-   "Everything in here belonged to somebody lucky, for a while."
+   "Do you want to sell something, or borrow money on it?",
+   "Everything here's for sale. The owners couldn't pay me back."
   ],
   "stock": [
    {
@@ -17786,8 +17786,8 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Table's twenty cents the hour. The advice is from him, and it's free, and don't take it.",
-   "Chalk's there. Exit's there. In case of either."
+   "A pool table's twenty cents an hour.",
+   "If you want to play for money, talk to the men at the back."
   ],
   "stock": [
    {
@@ -17877,8 +17877,8 @@
   ],
   "factor": 1,
   "greet": [
-   "That one gets Cuba. This one gets a man in Kansas who sells goat glands.",
-   "Nobody's buying. Everybody's listening. Stand where you like."
+   "With this radio you can hear stations in Mexico at night.",
+   "You can stay and listen for a while. Most people do."
   ],
   "stock": [
    {
@@ -17961,8 +17961,8 @@
   ],
   "factor": 1,
   "greet": [
-   "Size? No, sit. I'll tell you your size.",
-   "I can resole those. I can resole anything but the foot."
+   "Sit down, please, and I'll measure your feet.",
+   "I can put new soles on those shoes for a dollar."
   ],
   "stock": [
    {
@@ -18032,8 +18032,8 @@
   ],
   "factor": 1,
   "greet": [
-   "Sit behind the curtain. Everyone looks the same behind the curtain.",
-   "That's powder, on that cuff. Face powder, I'm going to say."
+   "If you want your suit pressed, you can wait behind the curtain.",
+   "There's a hole in this sleeve. I can mend it for you."
   ],
   "stock": [
    {
@@ -18116,8 +18116,8 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Take all the time you like. Everyone does, in the end.",
-   "Pine is nine dollars. Oak is for the living."
+   "I'm sorry for your loss. How can I help you?",
+   "A pine coffin's nine dollars, and an oak one's thirty."
   ],
   "stock": [
    {
@@ -18264,7 +18264,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Have you an appointment? Nobody has, any more. Sit anywhere."
+   "Do you have an appointment? Please take a seat."
   ],
   "stock": [
    {
@@ -18324,7 +18324,7 @@
   ],
   "factor": 1,
   "greet": [
-   "Nobody up front. Hello? ...Nobody up front."
+   "You can't come in here. This warehouse isn't open to the public."
   ],
   "stock": [],
   "buys": [],
@@ -18477,7 +18477,7 @@
   "strip": 78,
   "cargo": 260,
   "heat": 0.3,
-  "desc": "The convertible sedan. Clyde has written to Mr. Ford about these. So they say."
+  "desc": "A fast convertible. The Ford V-8 is Clyde's favorite car."
  },
  {
   "record": "vehicle",
@@ -18488,7 +18488,7 @@
   "strip": 74,
   "cargo": 280,
   "heat": 0.2,
-  "desc": "Eighty-five horses in a family car. Whoever thought of it had never met the family."
+  "desc": "Faster than most police cars, and there is room for the whole gang."
  },
  {
   "record": "vehicle",
@@ -18498,7 +18498,7 @@
   "strip": 28,
   "cargo": 220,
   "heat": 0,
-  "desc": "One in five on any road. The best disguise ever put on wheels."
+  "desc": "Slow, but there are so many of them that nobody notices yours."
  },
  {
   "record": "vehicle",
@@ -18508,7 +18508,7 @@
   "strip": 8,
   "cargo": 200,
   "heat": 0,
-  "desc": "Twenty years old, starts with a crank, stops with a prayer."
+  "desc": "Very old and slow, and you have to start it with a crank. Very cheap."
  },
  {
   "record": "vehicle",
@@ -18519,7 +18519,7 @@
   "strip": 52,
   "cargo": 240,
   "heat": 0.1,
-  "desc": "Six cylinders. Quieter than a Ford, and you cannot say that to Hiram."
+  "desc": "Quieter than a Ford, but slower."
  },
  {
   "record": "vehicle",
@@ -18530,7 +18530,7 @@
   "strip": 55,
   "cargo": 250,
   "heat": 0.1,
-  "desc": "Floating power. It floats on a hill, too."
+  "desc": "A comfortable family car."
  },
  {
   "record": "vehicle",
@@ -18541,7 +18541,7 @@
   "strip": 110,
   "cargo": 160,
   "heat": 0.4,
-  "desc": "Two seats, a rumble and a colour people remember."
+  "desc": "A fast car with two seats. People notice it."
  },
  {
   "record": "vehicle",
@@ -18552,7 +18552,7 @@
   "strip": 205,
   "cargo": 380,
   "heat": 0.7,
-  "desc": "A bank on wheels. Sits low when a judge is in it."
+  "desc": "A big, expensive car for rich people. Everybody notices it."
  },
  {
   "record": "vehicle",
@@ -18561,7 +18561,7 @@
   "strip": 64,
   "cargo": 280,
   "heat": 2,
-  "desc": "A stolen police car has one use, and it is a short one."
+  "desc": "A very fast police car. The police will look for it at once."
  },
  {
   "record": "vehicle",
@@ -18570,7 +18570,7 @@
   "strip": 60,
   "cargo": 280,
   "heat": 2,
-  "desc": "Same car as yours, says Clyde, with a worse driver."
+  "desc": "The same Ford V-8 that you drive, but with a siren."
  },
  {
   "record": "vehicle",
@@ -18581,7 +18581,7 @@
   "strip": 46,
   "cargo": 1500,
   "heat": 0.1,
-  "desc": "Hauls a ton. Hauls a piano, a family, or a wall of cotton with a car behind it."
+  "desc": "Carries a ton of goods."
  },
  {
   "record": "vehicle",
@@ -18592,7 +18592,7 @@
   "strip": 58,
   "cargo": 900,
   "heat": 0.3,
-  "desc": "Plain sides. Springs a grocer has never needed."
+  "desc": "A plain truck with strong springs, good for carrying whiskey."
  },
  {
   "record": "vehicle",
@@ -18601,7 +18601,7 @@
   "strip": 42,
   "cargo": 700,
   "heat": 3,
-  "desc": "U.S. on the door. The government takes a truck personally."
+  "desc": "It belongs to the government. Stealing it is a serious crime."
  },
  {
   "record": "vehicle",
@@ -18612,7 +18612,7 @@
   "strip": 70,
   "cargo": 3800,
   "heat": 0.4,
-  "desc": "Do not smoke. No, not there either."
+  "desc": "Full of gasoline. It explodes if somebody shoots at it."
  },
  {
   "record": "vehicle",
@@ -18621,7 +18621,7 @@
   "strip": 90,
   "cargo": 600,
   "heat": 3,
-  "desc": "Quarter-inch plate, four slots, and a man in there with a sandwich."
+  "desc": "A truck with thick steel walls for carrying money. There is an armed guard inside."
  },
  {
   "record": "vehicle",
@@ -18632,7 +18632,7 @@
   "strip": 24,
   "cargo": 20,
   "heat": 0.2,
-  "desc": "One seat, no doors, no arguments."
+  "desc": "Fast and small. There is only one seat, and nothing protects you."
  },
  {
   "record": "vehicle",
@@ -18643,7 +18643,7 @@
   "strip": 66,
   "cargo": 700,
   "heat": 0.8,
-  "desc": "Twenty-nine passengers and all their relatives."
+  "desc": "Seats for twenty-nine people. Slow."
  },
  {
   "record": "vehicle",
@@ -18654,7 +18654,7 @@
   "strip": 34,
   "cargo": 0,
   "heat": 0,
-  "desc": "Four miles an hour. The bank came for eleven of these last spring."
+  "desc": "A farm machine. It goes four miles an hour."
  },
  {
   "record": "vehicle",
@@ -18665,7 +18665,7 @@
   "strip": 5,
   "cargo": 800,
   "heat": 0,
-  "desc": "Needs a mule. The mule is thirty dollars and an education."
+  "desc": "A farmer's wagon. You need a mule to pull it."
  },
  {
   "record": "vehicle",
@@ -18676,7 +18676,7 @@
   "strip": 58,
   "cargo": 420,
   "heat": 0,
-  "desc": "Nobody pulls over a hearse. Nobody passes one either."
+  "desc": "A car for coffins. The police do not like to stop a funeral."
  },
  {
   "record": "vehicle",
@@ -18687,7 +18687,7 @@
   "strip": 62,
   "cargo": 400,
   "heat": 1,
-  "desc": "The siren is real. So is somebody waiting for it."
+  "desc": "It has a siren, so people let you pass. But a sick person may need it."
  },
  {
   "record": "vehicle",
@@ -18712,7 +18712,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Fill her up?"
+   "Do you want the tank filled? You don't have to tell me where you're going."
   ],
   "stock": [
    {
@@ -18796,7 +18796,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Wipe your feet. Then tell me you are eating."
+   "Have you seen my daughter Bonnie? Is she eating properly?"
   ],
   "stock": [],
   "buys": [],
@@ -18829,7 +18829,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Mind the lines. That is clean, what is on them."
+   "Please walk around the clotheslines. That laundry is clean, and it belongs to a hotel."
   ],
   "stock": [
    {
@@ -18869,7 +18869,7 @@
   "factor": 0.95,
   "credit": 15,
   "greet": [
-   "Pay me when you can. Everyone does, except the ones with money."
+   "If you can't pay today, I'll write it down and you can pay me later. Most people do."
   ],
   "stock": [
    {
@@ -19062,7 +19062,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The door has no lock. I had it taken off."
+   "The chapel door has no lock. Anybody who needs a place to sleep may come in."
   ],
   "stock": [
    {
@@ -19119,7 +19119,7 @@
   "closed": [],
   "factor": 0.8,
   "greet": [
-   "I don't ask whose it was. I ask what it weighs."
+   "Do you have a car to sell? Bring it after dark, and I won't ask where you got it."
   ],
   "stock": [
    {

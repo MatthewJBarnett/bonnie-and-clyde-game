@@ -64,7 +64,7 @@ enc('phone_rings','The Ringing Telephone',W('town',TX,{near:['dallas_hotel','dal
  [prop('booth','telephone_booth')],[
  go('booth','Go to the ringing telephone booth',{radius:5,onFoot:true}),
  act('booth','Answer the telephone','Answer the telephone',1),
- say('Mabel, on the line: Don\'t say your name, because someone may be listening. I\'m an operator at the telephone exchange, and I know who you are.','Mabel, on the line: The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They\'re looking for a grey Ford.','Mabel, on the line: Don\'t drive over the viaduct tonight. Cross the river on foot, by the Hooverville camp.'),
+ say('Mabel, on the line: Don\'t say your name, because someone may be listening. I\'m a telephone operator, and I know who you are.','Mabel, on the line: The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They\'re looking for a grey Ford.','Mabel, on the line: Don\'t drive over the viaduct tonight. Cross the river on foot, by the Hooverville camp.'),
  ...fork('The operator is still on the line.',
   ['heed','Do as she says and keep off the viaduct',{heat:-1},[to('hoover_camp','Cross the river on foot by the camp',{onFoot:true,radius:40})]],
   ['why','Ask why she is helping you',{opinion:{mabel_dunning:8}},[say('Mabel, on the line: I\'ve worked here for nineteen years. I put through the calls when the police set a trap, and then I read in the paper who was killed.','Mabel, on the line: I don\'t want to read that again tomorrow, about you or about them. Please stay away from the viaduct.')]])],{weight:5,cooldownHours:160,requires:{afterDay:60}}),
@@ -141,7 +141,7 @@ enc('lantern_raid','Raid on the Blue Lantern',W('town',TX,{near:['dallas_speakea
 enc('two_short','Six to Carry a Coffin',W('road',TX,{near:['west_dallas_church'],hours:[8,12]}),
  [res('greer','preacher','Pastor Eli Greer','eli_greer'),prop('coffin','crate',n('greer',2,0)),ped('bearer','worker','Bearer',n('greer',3,0),{count:3,spread:2}),res('wiley','worker','Wiley Tubbs','wiley_tubbs',n('greer',1,2))],[
  go('greer','Talk to Pastor Greer beside the coffin',{onFoot:true}),
- say('greer: Can you help us? The county\'s truck broke down, and we have to carry this coffin three hundred yards to the chapel. It takes six people, and Wiley here has a bad shoulder.','wiley: I\'m sorry. I\'ll carry as much as I can.','greer: The dead man was found by the railroad tracks. The county buried him under a number, but I found his name on a laundry mark, so I will bury him under his name.'),
+ say('greer: Can you help us? The county\'s truck broke down, and we have to carry this coffin three hundred yards to the chapel. It takes six people, and Wiley here has a bad shoulder.','wiley: I\'m sorry. I\'ll carry as much as I can.','greer: The dead man was found by the railroad tracks. The county gave him only a number, but I found his name on a laundry mark, so I will bury him under his name.'),
  act('coffin','Lift the coffin','Lift the coffin',3,{onFoot:true}),
  talk(to('west_dallas_church','Carry the coffin to the chapel',{onFoot:true,radius:16}),'greer: Slowly, please. The road is rough here.','wiley: What was his name, Pastor?','greer: Joseph Amos Riddle. I have written to three counties, and nobody has answered. We are all the family he will have today.'),
  act('coffin','Lower the coffin','Lower the coffin into the grave',4),

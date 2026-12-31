@@ -754,7 +754,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
  rewards:{money:0,sympathy:0,fame:4,items:{},unlock:{flags:{bk_boise_done:true}}},
  medals:[{id:'bb_gentle',text:'Nobody is hurt',test:'noKills'},{id:'bb_clean',text:'Not a scratch on you',test:'noDamage'},{id:'bb_quick',text:'Out before the storm is over',test:'time<900'}],
  news:{headline:'BOISE CITY BANK CLAIMS LOSS OF $40,000',body:'Mr. S. Crane, president, says that robbers took forty thousand dollars, and that the bank was insured. He would not open the vault for this newspaper. The insurance company is sending a man.'},
- epilogue:'The insurance company\'s man had the vault opened, and it was empty. Mr. Crane was arrested. Forty-one families planted wheat that month, on land nobody could take from them.' };
+ epilogue:'The insurance company\'s man had the vault opened, and it was empty. The company paid Mr. Crane nothing, but nobody could prove that he had taken the money, so he kept his bank. Forty-one families planted wheat that month, on land nobody could take from them.' };
 
 // ---------------------------------------------------------------- 4. KILGORE: payday, Mr. Frye again, and two hundred men in the street
 const KIL='kilgore_bank';

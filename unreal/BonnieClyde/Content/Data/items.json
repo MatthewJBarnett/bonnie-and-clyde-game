@@ -18,7 +18,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Grey worsted, two weeks' wages. Bank managers stand up for it."
+  "desc": "Grey wool, made by a tailor. People in banks and hotels take you for a rich man."
  },
  {
   "id": "suit_chalk",
@@ -40,7 +40,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Two pair of trousers. Raymond says it fits him like a rumour. Everybody remembers the suit, which is the trouble with it."
+  "desc": "A gangster's suit with white stripes. People remember it, so witnesses can describe you."
  },
  {
   "id": "suit_ready",
@@ -61,7 +61,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Off the rack, with a rack's opinion of a man's shoulders."
+  "desc": "A cheap suit from a store. It does not fit well, but you look respectable."
  },
  {
   "id": "suit_salesman",
@@ -83,7 +83,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Shiny at the seat and hopeful at the lapel. The country is full of them, and nobody looks at one twice."
+  "desc": "A worn brown suit. You look like a traveling salesman, and nobody remembers you."
  },
  {
   "id": "dress_day",
@@ -104,7 +104,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Printed percale. Buttons down the front, pockets for a list or a derringer."
+  "desc": "A simple cotton dress with buttons down the front and deep pockets."
  },
  {
   "id": "dress_red",
@@ -126,7 +126,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Bonnie saw it in the window at Titche's and went round the block twice to be sure it had seen her."
+  "desc": "Bonnie saw it in the window at Titche's and wants it very much. People remember it."
  },
  {
   "id": "dress_evening",
@@ -147,7 +147,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Bias-cut satin. It is held up by nerve."
+  "desc": "A long satin dress for hotels and expensive parties."
  },
  {
   "id": "dress_church",
@@ -169,7 +169,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "White collar. Says that you know all the verses."
+  "desc": "A dark dress with a white collar. You look like a churchgoer."
  },
  {
   "id": "suit_ladies",
@@ -191,7 +191,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Gabardine, small hat to match. A bank will offer it a chair."
+  "desc": "A smart suit with a small hat. In a bank, people take you for somebody important."
  },
  {
   "id": "evening_clothes",
@@ -212,7 +212,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "For the Blue Lantern and other sins."
+  "desc": "A black suit for the Blue Lantern and other expensive places."
  },
  {
   "id": "tuxedo_waiter",
@@ -231,7 +231,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "White, starched. In a big house no one has ever seen the face above it."
+  "desc": "You can walk into a big house or a hotel, and everybody thinks that you work there."
  },
  {
   "id": "work_clothes",
@@ -252,7 +252,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Denim and sweat. Nobody looks twice."
+  "desc": "Denim trousers and shirt. You look like every other worker."
  },
  {
   "id": "overalls",
@@ -273,7 +273,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Emma gets forty cents the dozen for the sewing. The good seam is free."
+  "desc": "Cheap clothes for work. Emma Parker sews them for forty cents a dozen."
  },
  {
   "id": "farm_clothes",
@@ -294,7 +294,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Straw hat and patched knees. The countryside looks after its own."
+  "desc": "A straw hat and patched trousers. In the country nobody will notice you."
  },
  {
   "id": "boiler_suit",
@@ -316,7 +316,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Somebody called EARL, over the pocket. Answer to it."
+  "desc": "A mechanic's clothes, with the name EARL on the pocket. You can walk into any garage."
  },
  {
   "id": "lineman_kit",
@@ -335,7 +335,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Belt, cap and a satchel of wire. You may climb anything in Texas in broad day."
+  "desc": "A belt, a cap and a bag of wire. You can climb a telephone pole, and nobody asks why."
  },
  {
   "id": "cotton_dress_old",
@@ -356,7 +356,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Flour sack, but a good flour."
+  "desc": "An old dress made from flour sacks. You look poor, and the police leave you alone."
  },
  {
   "id": "uniform",
@@ -377,7 +377,7 @@
   "legal": "illegal",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Good at a distance. Up close somebody always knew the man it was cut for."
+  "desc": "People obey you from a distance. A real policeman will notice that he does not know you."
  },
  {
   "id": "uniform_guard",
@@ -399,7 +399,7 @@
   "legal": "illegal",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Wool, in August. The sergeant at Enid will salute it, and then count his rifles."
+  "desc": "With this you can get into the armory at Enid, if nobody looks too closely."
  },
  {
   "id": "uniform_nurse",
@@ -421,7 +421,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "White, a cape, a watch pinned upside down. Doors open, and so do shirts."
+  "desc": "You can walk into a hospital, and nobody asks what you are doing there."
  },
  {
   "id": "uniform_bellhop",
@@ -440,7 +440,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Annex red, eleven buttons. Carry any suitcase through any lobby."
+  "desc": "You can carry any suitcase out of the Adolphus Annex."
  },
  {
   "id": "clerical_collar",
@@ -461,7 +461,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "There are three kinds of men nobody searches, and this is two of them."
+  "desc": "You look like a preacher. People trust you, and the police do not search you."
  },
  {
   "id": "widow_veil",
@@ -484,7 +484,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Black, with a veil to the chin. People step off the pavement for it."
+  "desc": "A black dress with a veil that hides most of your face. People leave a widow alone."
  },
  {
   "id": "overcoat",
@@ -506,7 +506,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Hides a shotgun, and most of a rifle."
+  "desc": "Long enough to hide a shotgun or a rifle under it."
  },
  {
   "id": "raincoat",
@@ -527,7 +527,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Yellow, or black for people who would rather not be a lighthouse."
+  "desc": "Keeps you dry."
  },
  {
   "id": "fur_collar_coat",
@@ -548,7 +548,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Rabbit that has been told it is fox."
+  "desc": "A warm coat for Bonnie. The fur is only rabbit, but she looks rich in it."
  },
  {
   "id": "cardigan",
@@ -569,7 +569,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Hand-knit. Blanche says a thing keeps its shape if a person does."
+  "desc": "A warm hand-knitted jacket. Blanche would like one as a present."
  },
  {
   "id": "leather_jacket",
@@ -590,7 +590,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Aviator's. Wes sold the pilot's scarf separately."
+  "desc": "A pilot's jacket. The thick leather protects you a little."
  },
  {
   "id": "trousers_riding",
@@ -610,7 +610,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "For people who own a horse, and people who are about to."
+  "desc": "Riding clothes. You look like somebody who owns horses."
  },
  {
   "id": "swimsuit",
@@ -629,7 +629,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Weighs two pounds dry and as much as a drowned sheep wet."
+  "desc": "For swimming at White Rock or in the hot springs."
  },
  {
   "id": "fedora",
@@ -649,7 +649,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "Snap brim. Pulled down it is a disguise, pushed back it is an argument."
+  "desc": "An ordinary man's hat. Pull it down, and it hides part of your face."
  },
  {
   "id": "hat_grey",
@@ -669,7 +669,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "Too much hat for most people. The man it suits asks what you drive."
+  "desc": "A sheriff's kind of hat. From a distance people take you for a lawman."
  },
  {
   "id": "beret",
@@ -691,7 +691,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "Every girl in Dallas has one since the newspapers came out."
+  "desc": "A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now."
  },
  {
   "id": "cloche",
@@ -712,7 +712,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "A little out of fashion, and it comes down to the eyebrows. Both are useful."
+  "desc": "A small hat that comes down to the eyebrows and hides part of your face."
  },
  {
   "id": "straw_hat",
@@ -732,7 +732,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "Keeps the sun off and the sheriff guessing."
+  "desc": "Protects you from the sun. You look like a farmer."
  },
  {
   "id": "flat_cap",
@@ -751,7 +751,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "A thousand men a day come off the freights in one."
+  "desc": "A worker's cap. Thousands of men wear one, so nobody notices it."
  },
  {
   "id": "work_boots",
@@ -771,7 +771,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "shoes",
-  "desc": "Steel at the toe, for a man who still has all of his."
+  "desc": "Strong boots with steel toes. You do not slip in them."
  },
  {
   "id": "dress_shoes",
@@ -790,7 +790,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "shoes",
-  "desc": "Brown and white. Raymond has them resoled before they need it."
+  "desc": "Brown and white shoes for elegant places. Raymond has a pair."
  },
  {
   "id": "red_shoes",
@@ -811,7 +811,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "shoes",
-  "desc": "Size three. There are not many feet they would fit, and only one pair that ought to run in them."
+  "desc": "Very small red shoes. They fit Bonnie, and she would love them."
  },
  {
   "id": "tennis_shoes",
@@ -831,7 +831,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "shoes",
-  "desc": "Rubber soles. A floorboard would have to be asked twice."
+  "desc": "The rubber soles make very little noise. Good for burglars."
  },
  {
   "id": "silk_stockings",
@@ -852,7 +852,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "small_box",
-  "desc": "A run in one is a tragedy, a pair over two heads is a felony."
+  "desc": "A present that most women like. You can also pull one over your face."
  },
  {
   "id": "gloves",
@@ -872,7 +872,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Leaves nothing on a safe but a little shine."
+  "desc": "With these you leave no fingerprints, and broken glass does not cut you."
  },
  {
   "id": "gloves_work",
@@ -893,7 +893,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "For barbed wire, hot radiators and other people's fences."
+  "desc": "They protect your hands from barbed wire and broken glass."
  },
  {
   "id": "spectacles",
@@ -911,7 +911,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "trinket",
-  "desc": "Adds a mortgage and two children to any face."
+  "desc": "Ordinary glass. They make your face harder to recognize."
  },
  {
   "id": "bandana",
@@ -931,7 +931,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Pull it up before you walk in."
+  "desc": "Tie it over your nose and mouth, so that nobody can describe your face."
  },
  {
   "id": "hood_flour",
@@ -948,7 +948,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Two holes and SELF RISING across the forehead. Witnesses do tend to mention it."
+  "desc": "A sack with two holes for the eyes. It hides your whole face and looks silly."
  },
  {
   "id": "goggles",
@@ -968,7 +968,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "trinket",
-  "desc": "For dust, for speed, and for a face that has been in the paper."
+  "desc": "They keep the dust out of your eyes and hide part of your face."
  },
  {
   "id": "satchel",
@@ -988,7 +988,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "sack",
-  "desc": "Over the shoulder, thirty pounds of anything."
+  "desc": "You can carry thirty pounds more with it."
  },
  {
   "id": "suitcase",
@@ -1008,7 +1008,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "case",
-  "desc": "Everything a family owned went into four of these. People will not look long at one."
+  "desc": "Holds forty pounds. Nobody asks what is in it."
  },
  {
   "id": "bank_sack",
@@ -1027,7 +1027,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "sack",
-  "desc": "Stencilled and strong. Carries seventy pounds and says from where."
+  "desc": "Two strong sacks for seventy pounds of money. The bank's name is printed on them, so hide them."
  },
  {
   "id": "laundry_bag",
@@ -1047,7 +1047,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "sack",
-  "desc": "Lupe Ortega's mark on it. Nobody opens other people's washing."
+  "desc": "A big bag with Lupe Ortega's mark on it. The police do not search laundry."
  },
  {
   "id": "money_belt",
@@ -1066,7 +1066,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Keeps three hundred dollars next to the skin, where an arrest does not always find it."
+  "desc": "Holds three hundred dollars under your clothes. The police do not always find it."
  },
  {
   "id": "shoulder_holster",
@@ -1084,7 +1084,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Mr. Lindqvist will let out the left side and never say why."
+  "desc": "Hides a pistol under your jacket, and you can draw it faster."
  },
  {
   "id": "vest",
@@ -1104,7 +1104,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Silk and steel plate. Heavy, hot, worth it."
+  "desc": "Steel plates that stop most bullets. Heavy and hot."
  },
  {
   "id": "vest_light",
@@ -1124,7 +1124,7 @@
   "legal": "quiet",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Thirty layers, Chicago made, by a priest's tailor. Stops a .38 and an argument."
+  "desc": "Made of thirty layers of silk. It protects you less than steel, but you can run in it."
  },
  {
   "id": "sandwich",
@@ -1144,7 +1144,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Two slabs of bread and a slice of something, in wax paper. More of the driving in this country is done on these than on gasoline."
+  "desc": "Bread and sausage in wax paper. Easy to eat while you drive."
  },
  {
   "id": "bologna_bacon",
@@ -1165,7 +1165,7 @@
   "as": "sandwich",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Rosa's own. She wraps it, folds the corner, and remembers who bought it."
+  "desc": "Rosa Canfield makes these at her cafe. Bigger than an ordinary sandwich."
  },
  {
   "id": "canned_beans",
@@ -1184,7 +1184,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "Eaten cold, off a knife, with the engine running."
+  "desc": "You can eat them cold. They keep for years."
  },
  {
   "id": "canned_peaches",
@@ -1204,7 +1204,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "Halves in syrup. You drink the syrup last and you do not share it."
+  "desc": "Sweet peaches in syrup."
  },
  {
   "id": "canned_tomatoes",
@@ -1223,7 +1223,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "Railroad men drink it straight from the can against the heat."
+  "desc": "Good in hot weather, because there is a lot of juice in the can."
  },
  {
   "id": "sardines",
@@ -1242,7 +1242,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "small_box",
-  "desc": "Six fish and a key. The key always breaks."
+  "desc": "Six small fish in oil. Small enough for a pocket."
  },
  {
   "id": "potted_meat",
@@ -1261,7 +1261,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "The label says which animals. It does not say which parts."
+  "desc": "A cheap meat paste."
  },
  {
   "id": "crackers",
@@ -1280,7 +1280,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "Good for a month if you keep the lid down and the children off."
+  "desc": "Dry crackers. They keep for a month."
  },
  {
   "id": "apple",
@@ -1300,7 +1300,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "bunch",
-  "desc": "A nickel on the corner from a man in a good overcoat, three cents at the grocer."
+  "desc": "Three cents at the store, a nickel from a man on the street corner who has no other work."
  },
  {
   "id": "orange",
@@ -1320,7 +1320,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "bunch",
-  "desc": "A stocking orange. Some people have one a year and save the peel."
+  "desc": "Many children only get one at Christmas."
  },
  {
   "id": "peaches_fresh",
@@ -1341,7 +1341,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Touch it, you bought it."
+  "desc": "Ripe peaches, sold in summer. They spoil in four days."
  },
  {
   "id": "watermelon",
@@ -1362,7 +1362,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "crate",
-  "desc": "Kept in the horse trough since morning. Weighs as much as a wheel."
+  "desc": "Big and heavy. It gives you new strength on a hot day."
  },
  {
   "id": "pecans",
@@ -1381,7 +1381,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Picked up off the river bottom at three cents a pound by whoever needs three cents."
+  "desc": "Nuts from the trees by the river."
  },
  {
   "id": "boiled_eggs",
@@ -1401,7 +1401,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "small_box",
-  "desc": "From the big jar on the bar. The jar has seniority over the bartender."
+  "desc": "From the big jar on the bar."
  },
  {
   "id": "eggs_dozen",
@@ -1421,7 +1421,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "basket",
-  "desc": "Not for a pocket. A dollar buys more eggs than a car can hold."
+  "desc": "For the kitchen, or to sell. They do not fit in a pocket."
  },
  {
   "id": "bread_loaf",
@@ -1441,7 +1441,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Yesterday's is four cents, and there is a line for yesterday's."
+  "desc": "Fresh white bread. It keeps for five days."
  },
  {
   "id": "bread_day_old",
@@ -1461,7 +1461,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "The line for it starts at six. Nobody in it looks at anybody else."
+  "desc": "A cheaper loaf, a day old. People stand in line for it at six in the morning."
  },
  {
   "id": "cheese_wedge",
@@ -1481,7 +1481,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Cut off the wheel with a wire while you watch the scale and he watches you."
+  "desc": "A piece of yellow cheese, cut from the big wheel in the store."
  },
  {
   "id": "jerky",
@@ -1500,7 +1500,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Keeps for a month in a glovebox, and tastes of the glovebox."
+  "desc": "Dried meat. It keeps for a very long time and is good for long journeys."
  },
  {
   "id": "summer_sausage",
@@ -1520,7 +1520,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "coil",
-  "desc": "Smoked by a German who will not say over what."
+  "desc": "A smoked German sausage. It keeps for a month."
  },
  {
   "id": "smoked_ham",
@@ -1542,7 +1542,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "A whole one. A thing a family tells the neighbours about."
+  "desc": "A whole ham, enough for six meals. A very good present for a family."
  },
  {
   "id": "bacon_slab",
@@ -1562,7 +1562,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Needs a pan. Draws dogs, hoboes and deputies."
+  "desc": "You need a pan and a fire to cook it."
  },
  {
   "id": "salt_pork",
@@ -1581,7 +1581,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "What there is when there is not bacon."
+  "desc": "Cheap, fat and salty meat. Poor families eat it instead of bacon."
  },
  {
   "id": "cornmeal",
@@ -1598,7 +1598,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Five pounds. Supper for a week if nobody asks what is for supper."
+  "desc": "Five pounds, for cooking cornbread."
  },
  {
   "id": "flour_sack",
@@ -1616,7 +1616,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Twenty-four pounds, in printed cotton. The mill found out what the sacks were being used for and put flowers on them."
+  "desc": "Twenty-four pounds. The sack is printed with flowers, because people make dresses from it."
  },
  {
   "id": "sugar_sack",
@@ -1635,7 +1635,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Ten pounds. A grocer who sells a man ten of these has stopped believing in his wife's preserves."
+  "desc": "Ten pounds, for the kitchen. Moonshiners buy a lot of it too."
  },
  {
   "id": "dried_beans",
@@ -1652,7 +1652,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Two pounds. Wants a pot, a fire and nowhere to be until night."
+  "desc": "Two pounds. They have to cook for hours."
  },
  {
   "id": "lard_pail",
@@ -1669,7 +1669,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "can",
-  "desc": "Four pounds. The pail outlives the lard and takes three children to school."
+  "desc": "Four pounds of fat for cooking."
  },
  {
   "id": "molasses",
@@ -1688,7 +1688,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "jar",
-  "desc": "Sorghum, from a mule walking in a circle."
+  "desc": "A dark, sweet syrup for bread and cornbread."
  },
  {
   "id": "honey_sourwood",
@@ -1708,7 +1708,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "jar",
-  "desc": "Grace Brown's middle shelf. Clover is thirty cents, and the dark has a temper."
+  "desc": "The best honey that Grace Brown sells. A good present."
  },
  {
   "id": "peach_preserves",
@@ -1728,7 +1728,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "jar",
-  "desc": "Dated on the lid in pencil. The year they put up two hundred jars and the bank took the kitchen."
+  "desc": "Peaches cooked with sugar, made at home."
  },
  {
   "id": "peanuts",
@@ -1747,7 +1747,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Still hot at the fairground gate. Eleven to the nickel's worth of shells."
+  "desc": "Hot peanuts from the fairground."
  },
  {
   "id": "candy_bar",
@@ -1767,7 +1767,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "small_box",
-  "desc": "Named after a ballplayer, or a president's daughter, depending on whose lawyer you ask."
+  "desc": "Sweet, and it gives you new energy."
  },
  {
   "id": "peppermints",
@@ -1787,7 +1787,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "tin",
-  "desc": "Covers whiskey, cigars and most of an onion. It does not cover all three."
+  "desc": "They hide the smell of whiskey on your breath."
  },
  {
   "id": "chewing_gum",
@@ -1806,7 +1806,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "small_box",
-  "desc": "Five sticks. Also holds a wire, a note or a radiator hose for about a mile."
+  "desc": "Helps you concentrate. You can also stop a small leak with it."
  },
  {
   "id": "doughnuts",
@@ -1828,7 +1828,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "Six for a dime, eight if the baker is lonely."
+  "desc": "Six fresh doughnuts."
  },
  {
   "id": "cinnamon_rolls",
@@ -1850,7 +1850,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Josef Nowak buys one each payday and eats it as if someone were timing him."
+  "desc": "Fresh from the bakery. Enough for two people."
  },
  {
   "id": "layer_cake",
@@ -1871,7 +1871,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "box",
-  "desc": "Three layers, coconut. The box says Happy and the baker will add the rest."
+  "desc": "A coconut cake for a birthday."
  },
  {
   "id": "pie",
@@ -1892,7 +1892,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Worth stopping for. People have been arrested over less."
+  "desc": "Sweet, with pecan nuts. Many people say that it is the best thing in Texas."
  },
  {
   "id": "whole_pie",
@@ -1915,7 +1915,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "box",
-  "desc": "She will want the tin back. She will not say so. She will only mention the tin."
+  "desc": "Five slices. A good present, but give the pie tin back."
  },
  {
   "id": "ice_cream_cone",
@@ -1936,7 +1936,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "cup",
-  "desc": "Vanilla, chocolate, or the pink. You have four minutes in July."
+  "desc": "Vanilla or chocolate. Eat it before it melts."
  },
  {
   "id": "snow_cone",
@@ -1958,7 +1958,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "cup",
-  "desc": "Shaved ice and red. The red is a flavour."
+  "desc": "Ice with red syrup. It cools you down."
  },
  {
   "id": "blue_plate",
@@ -1978,7 +1978,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Meat loaf, mashed potatoes, greens, and nobody asking questions."
+  "desc": "Meat loaf, mashed potatoes and greens. A full meal."
  },
  {
   "id": "lunch_15c",
@@ -1998,7 +1998,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Beans, slaw, light bread and a seat for as long as it takes to eat. The sign has said fifteen cents since 1929. The plate has got smaller."
+  "desc": "Beans, cabbage and bread. A cheap meal."
  },
  {
   "id": "chili_bowl",
@@ -2019,7 +2019,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "No beans, no questions, all the crackers you can hold."
+  "desc": "Hot chili with meat and as many crackers as you want."
  },
  {
   "id": "eggs_and_ham",
@@ -2040,7 +2040,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Served until eleven, or until the cook looks at the clock."
+  "desc": "A big breakfast."
  },
  {
   "id": "hamburger",
@@ -2060,7 +2060,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Onions fried right into it. A sack of six is a quarter."
+  "desc": "A small hamburger with fried onions. Buy several."
  },
  {
   "id": "tamales",
@@ -2080,7 +2080,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Out of a lard can on a cart, in the shuck. Nell's are better, and Nell's are not for sale."
+  "desc": "Meat in corn dough, sold hot from a cart."
  },
  {
   "id": "catfish_plate",
@@ -2100,7 +2100,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "He was in the river when you parked."
+  "desc": "Fresh fish from the river, with fried corn balls."
  },
  {
   "id": "boudin",
@@ -2120,7 +2120,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "coil",
-  "desc": "Rice, pork and something the butcher says is parsley. Squeeze it and do not wear white."
+  "desc": "Louisiana sausage with rice and pork."
  },
  {
   "id": "gumbo",
@@ -2141,7 +2141,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "It was started on Tuesday. Nobody will tell you which Tuesday."
+  "desc": "A thick Louisiana soup with rice."
  },
  {
   "id": "barbecue_plate",
@@ -2161,7 +2161,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Brisket on butcher paper, with a pickle for your health."
+  "desc": "Smoked beef with a pickle."
  },
  {
   "id": "steak_dinner",
@@ -2182,7 +2182,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "White cloth, two forks, and a waiter who looks at your shoes."
+  "desc": "The best meal you can buy, in a restaurant with white tablecloths."
  },
  {
   "id": "soup_line",
@@ -2202,7 +2202,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Cabbage water that has met a bone. The man ahead of you taught Latin."
+  "desc": "Thin cabbage soup, free for people who have nothing."
  },
  {
   "id": "red_beans",
@@ -2223,7 +2223,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "jar",
-  "desc": "Mrs. Barrow's own, in a mason jar, with a rag round it. Puts you right. It cannot be bought and she would be insulted."
+  "desc": "Clyde's mother cooks these for the family. They heal you, and you cannot buy them anywhere."
  },
  {
   "id": "fried_chicken_box",
@@ -2244,7 +2244,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "box",
-  "desc": "Three pieces, a biscuit and a paper napkin. A roadside place notices who orders five."
+  "desc": "Three pieces of chicken. If you order for five people, somebody may remember you."
  },
  {
   "id": "bait_liver",
@@ -2265,7 +2265,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "For the pan, for the trotline, or for somebody else's dog."
+  "desc": "You can feed it to a dog to keep it quiet, or use it as bait for catfish."
  },
  {
   "id": "stew_pot",
@@ -2287,7 +2287,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "drum",
-  "desc": "For everyone there is. Tastes of smoke, luck and a tin spoon."
+  "desc": "A hot meal for the whole gang, cooked over a campfire."
  },
  {
   "id": "fish_fry",
@@ -2309,7 +2309,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "plate",
-  "desc": "Mind the bones. Everybody says it and somebody always finds one."
+  "desc": "A hot meal for the whole gang. Be careful of the bones."
  },
  {
   "id": "horse_oats",
@@ -2329,7 +2329,7 @@
   "legal": "open",
   "icon": "i_food",
   "shape": "sack",
-  "desc": "What a mule thinks about."
+  "desc": "Food for a horse or a mule."
  },
  {
   "id": "coffee",
@@ -2350,7 +2350,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "cup",
-  "desc": "Hot, black, refilled. Everything else in the country has changed price twice."
+  "desc": "Keeps you awake and helps you concentrate."
  },
  {
   "id": "coffee_tin",
@@ -2370,7 +2370,7 @@
   "as": "coffee",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "A pound, ground. Counts as coffee for anyone who asks you for coffee, and they will."
+  "desc": "A pound of ground coffee. Enough for eight cups, if you have a stove."
  },
  {
   "id": "coca_cola",
@@ -2390,7 +2390,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Ice cold, out of the red box. Two cents back on the bottle, unless the bottle is carrying a letter to your mother."
+  "desc": "Ice cold. You get two cents back for the bottle."
  },
  {
   "id": "grape_soda",
@@ -2410,7 +2410,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Purple. That is the whole of what is known about it."
+  "desc": "A sweet purple drink."
  },
  {
   "id": "root_beer",
@@ -2430,7 +2430,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Drawn from a barrel-shaped stand by a boy in a paper hat."
+  "desc": "A sweet drink without alcohol."
  },
  {
   "id": "buttermilk",
@@ -2451,7 +2451,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Bonnie's favourite cure for a hard night."
+  "desc": "Good for you after a bad night. Bonnie likes it."
  },
  {
   "id": "milk_quart",
@@ -2471,7 +2471,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Still warm in the country, still watered in the city."
+  "desc": "Fresh milk. It spoils in three days."
  },
  {
   "id": "malted_milk",
@@ -2492,7 +2492,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "cup",
-  "desc": "They leave you the metal cup with the rest in it. This is civilization."
+  "desc": "A thick chocolate milkshake."
  },
  {
   "id": "orange_drink",
@@ -2512,7 +2512,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Has been introduced to an orange."
+  "desc": "A sweet orange drink. There is not much orange in it."
  },
  {
   "id": "lemonade",
@@ -2534,7 +2534,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "cup",
-  "desc": "Church money. Ada charges ten and puts it on the bill."
+  "desc": "Sold in summer. It gives you new strength."
  },
  {
   "id": "spring_water",
@@ -2554,7 +2554,7 @@
   "legal": "open",
   "icon": "i_drink",
   "shape": "jar",
-  "desc": "Boise City sells it by the jug now. Works in you and in the radiator."
+  "desc": "For you or for your radiator."
  },
  {
   "id": "near_beer",
@@ -2575,7 +2575,7 @@
   "until": "1933-04-07",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "It looks like beer. Drink ten and feel nothing."
+  "desc": "Beer without alcohol. It is the only beer that is legal."
  },
  {
   "id": "beer_legal",
@@ -2597,7 +2597,7 @@
   "from": "1933-04-07",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Legal since the seventh of April. Men who had not been thirsty in thirteen years stood in line for it."
+  "desc": "Weak beer. It has been legal again since April 1933."
  },
  {
   "id": "beer_wildcat",
@@ -2617,7 +2617,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Do not shake it, do not drink the last inch, and do not store it over the bed."
+  "desc": "Homemade beer. It is strong, and the bottle can explode if you shake it."
  },
  {
   "id": "whiskey",
@@ -2640,13 +2640,13 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Prescription stock, or so the label claims. The doctor's name on it is a man who died in 1919.",
+  "desc": "Doctors may prescribe it, and some doctors sell the prescriptions. Illegal without one.",
   "later": [
    {
     "from": "1933-12-06",
     "price": 1.6,
     "sell": 0.6,
-    "desc": "A pint of rye, with a tax stamp. It has lost something by being allowed."
+    "desc": "A pint of whiskey with a tax stamp. It is legal now, and cheaper."
    }
   ]
  },
@@ -2671,7 +2671,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Came over the river at Detroit and down the river to you. The seal is real. Everyone touches the seal.",
+  "desc": "Real whiskey, smuggled over the border from Canada. A good present.",
   "later": [
    {
     "from": "1933-12-06",
@@ -2702,7 +2702,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "The good Scotch. Doc Finch minds the good Scotch, because he can remember what he signed for it.",
+  "desc": "The most expensive whiskey. You can bribe people with it.",
   "later": [
    {
     "from": "1933-12-06",
@@ -2731,7 +2731,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Made in a bathtub. The bathtub has since been replaced."
+  "desc": "Bad homemade gin. It makes you very drunk."
  },
  {
   "id": "champagne",
@@ -2754,7 +2754,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "French, says Knuckles. Everything is French, says Knuckles.",
+  "desc": "Expensive French wine for a celebration, or for a special present.",
   "later": [
    {
     "from": "1933-12-06",
@@ -2782,7 +2782,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "jar",
-  "desc": "From somebody's cellar and somebody's feet. Marco pours it into coffee cups and calls it minestrone."
+  "desc": "Homemade wine. Marco serves it in coffee cups, so that the police do not notice."
  },
  {
   "id": "moonshine",
@@ -2804,13 +2804,13 @@
   "legal": "illegal",
   "icon": "i_drink",
   "shape": "jar",
-  "desc": "Ozark corn. Eighty cents at the still, two dollars in Dallas, and the difference is the road.",
+  "desc": "Homemade corn whiskey from the hills. You pay eighty cents for it here and can sell it for much more in Dallas. Illegal.",
   "later": [
    {
     "from": "1933-12-06",
     "price": 0.6,
     "sell": 0.95,
-    "desc": "Ozark corn. Repeal took the shine off it, but the state still wants its tax and Granny still does not care to pay it."
+    "desc": "Homemade corn whiskey. Other whiskey is legal now, so people pay less for this. It is still illegal, because nobody pays tax on it."
    }
   ]
  },
@@ -2835,7 +2835,7 @@
   "legal": "illegal",
   "icon": "i_drink",
   "shape": "jar",
-  "desc": "Two years in a burnt barrel under the floor. She sells it to people whose shoes she likes."
+  "desc": "Granny's best whiskey, kept in an oak barrel for two years. She only sells it to people she likes."
  },
  {
   "id": "jake",
@@ -2853,7 +2853,7 @@
   "legal": "quiet",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "The cheap way to a drink, and about the last. It takes the feet first. Nobody who has seen the jake walk laughs at it twice."
+  "desc": "Cheap alcohol sold as medicine. Do not drink it. It is poisoned, and many people can no longer walk after drinking it."
  },
  {
   "id": "cigarettes",
@@ -2874,7 +2874,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Bonnie smokes these. She never smoked the cigar."
+  "desc": "They calm you down. Bonnie smokes this brand."
  },
  {
   "id": "cigar",
@@ -2894,7 +2894,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "For the photograph only. Try explaining that to four million readers."
+  "desc": "Bonnie held one for a photograph as a joke. She does not smoke them."
  },
  {
   "id": "cigar_box",
@@ -2914,7 +2914,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "Fifty, cedar box, a lady on the lid. Opens a conversation with a captain."
+  "desc": "Fifty good cigars. A present for an important man, or a bribe."
  },
  {
   "id": "tobacco_sack",
@@ -2934,7 +2934,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "sack",
-  "desc": "With papers. The string goes in the teeth, so both hands are free for lying."
+  "desc": "Tobacco and papers for rolling your own cigarettes."
  },
  {
   "id": "pipe_tobacco",
@@ -2954,7 +2954,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "Prince somebody on the tin. Fits a hip pocket and stops very little."
+  "desc": "A present for somebody who smokes a pipe."
  },
  {
   "id": "snuff",
@@ -2974,7 +2974,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "For ladies of a certain age who would like you to stop looking."
+  "desc": "Powdered tobacco. Some older ladies like it."
  },
  {
   "id": "matches",
@@ -2994,7 +2994,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "One would free half of Cimarron County, says Hattie."
+  "desc": "For lighting a lamp, a fuse or a fire."
  },
  {
   "id": "lighter",
@@ -3015,7 +3015,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Works in wind. Works in a dark cellar for the length of time it takes to wish it had not."
+  "desc": "Makes fire even in the wind. A good present."
  },
  {
   "id": "flowers",
@@ -3033,7 +3033,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "bunch",
-  "desc": "For a mother, a grave, or a lioness. The same bunch does for all three."
+  "desc": "A small present. You can also put them on a grave."
  },
  {
   "id": "roses",
@@ -3051,7 +3051,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "bunch",
-  "desc": "Hothouse, in a box, from a man who has never once asked who they are for."
+  "desc": "Twelve red roses in a box."
  },
  {
   "id": "chocolates",
@@ -3069,7 +3069,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "A little luxury in a lean year. The soft ones are the round ones."
+  "desc": "A present that almost everybody likes."
  },
  {
   "id": "chocolates_deluxe",
@@ -3088,7 +3088,7 @@
   "as": "chocolates",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "The better box. Ada Pruitt would know it across a street."
+  "desc": "A bigger and better box. Ada Pruitt loves these."
  },
  {
   "id": "dress_cloth",
@@ -3107,7 +3107,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "roll",
-  "desc": "Ten yards, printed. Emma Parker sews her own, and everybody else's."
+  "desc": "Ten yards of printed cotton. Emma Parker can make dresses from it."
  },
  {
   "id": "groceries",
@@ -3127,7 +3127,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "basket",
-  "desc": "Flour, coffee, lard, sugar, a little bacon on top where it shows. A week for a family."
+  "desc": "Flour, coffee, lard, sugar and bacon. Enough food for a family for a week."
  },
  {
   "id": "baby_things",
@@ -3146,7 +3146,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "parcel",
-  "desc": "Two gowns, a blanket, four squares and a rattle. The shopgirl will ask when."
+  "desc": "Clothes, a blanket and a rattle, for a family with a new baby."
  },
  {
   "id": "rag_doll",
@@ -3165,7 +3165,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "cloth",
-  "desc": "Button eyes. Made at a church, from a dress somebody remembers."
+  "desc": "Made at a church from old dresses. A present for a child."
  },
  {
   "id": "tin_car",
@@ -3184,7 +3184,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Winds up, goes four yards, hits a chair. The number on it is seventeen."
+  "desc": "A toy car that you wind up. A present for a child."
  },
  {
   "id": "marbles",
@@ -3204,7 +3204,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "sack",
-  "desc": "Thirty and a shooter. Spilled on a marble floor they are worth a deputy each."
+  "desc": "A present for a child. Drop them on a hard floor, and a policeman will slip on them."
  },
  {
   "id": "harmonica",
@@ -3224,7 +3224,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Key of C. Plays the train, the other train, and the one about the train."
+  "desc": "A small instrument. You can play it at the campfire."
  },
  {
   "id": "guitar_strings",
@@ -3243,7 +3243,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "envelope",
-  "desc": "Thirty-five cents, all six. The E goes first."
+  "desc": "Six new strings for a guitar."
  },
  {
   "id": "ukulele",
@@ -3263,7 +3263,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "instrument",
-  "desc": "Four strings and an unreasonable cheerfulness."
+  "desc": "A small guitar with four strings."
  },
  {
   "id": "guitar",
@@ -3283,7 +3283,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "instrument",
-  "desc": "Mail order, spruce top, painted palm tree. The palm tree is thrown in."
+  "desc": "A cheap guitar from a mail-order catalog."
  },
  {
   "id": "sheet_music",
@@ -3302,7 +3302,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "paper",
-  "desc": "The one everybody is humming, with a moon on the front."
+  "desc": "The notes of a popular song."
  },
  {
   "id": "phonograph_record",
@@ -3321,7 +3321,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "plate",
-  "desc": "Two songs. It was seventy-five cents before the crash, and the songs were happier."
+  "desc": "Two songs, one on each side."
  },
  {
   "id": "movie_magazine",
@@ -3341,7 +3341,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "paper",
-  "desc": "Bonnie reads the captions aloud and improves them."
+  "desc": "News about film stars. Bonnie reads every one that she can get."
  },
  {
   "id": "detective_magazine",
@@ -3361,7 +3361,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "paper",
-  "desc": "True cases, with posed photographs. In one of them you are played by a man from Ohio."
+  "desc": "Stories about real crimes. Sometimes there is one about you."
  },
  {
   "id": "romance_novel",
@@ -3381,7 +3381,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "book",
-  "desc": "She marries the wrong brother on page nine and spends three hundred pages finding out."
+  "desc": "A love story."
  },
  {
   "id": "poetry_book",
@@ -3401,7 +3401,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "book",
-  "desc": "Leather back, somebody's prize from 1911. Bonnie counts the feet with her thumb."
+  "desc": "Poems. Bonnie would love this."
  },
  {
   "id": "notebook",
@@ -3421,7 +3421,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "book",
-  "desc": "Ruled. Every poem starts by turning to the middle, so that it does not look like the first."
+  "desc": "Bonnie writes her poems in one like this."
  },
  {
   "id": "fountain_pen",
@@ -3441,7 +3441,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Lever-fill, gold nib. Signs a mortgage as smoothly as a love letter."
+  "desc": "A good pen with a gold tip."
  },
  {
   "id": "lipstick",
@@ -3461,7 +3461,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Ten cents at the five and dime, thirty-nine for the one that stays on."
+  "desc": "You look better with it, and people are friendlier to you."
  },
  {
   "id": "face_powder",
@@ -3481,7 +3481,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "The mirror is good for corners as well."
+  "desc": "You look better with it. There is a small mirror in the lid."
  },
  {
   "id": "perfume",
@@ -3501,7 +3501,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Evening in some city or other. A hound will thank you for wearing it."
+  "desc": "You smell good, and people are friendlier to you. A nice present."
  },
  {
   "id": "hair_dye",
@@ -3520,7 +3520,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "box",
-  "desc": "From red to brown in forty minutes, over a tourist-court sink. Leaves a ring."
+  "desc": "Changes the color of your hair, so that witnesses describe somebody else."
  },
  {
   "id": "safety_razor",
@@ -3540,7 +3540,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "With five blades. A beard is a disguise, and so is not having one any more."
+  "desc": "For shaving. Without a beard you are harder to recognize."
  },
  {
   "id": "shaving_mug",
@@ -3560,7 +3560,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "cup",
-  "desc": "A barber will keep yours on his shelf with your name in gold, for all the good that does you."
+  "desc": "For shaving soap."
  },
  {
   "id": "soap_bar",
@@ -3579,7 +3579,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Washes blood out in cold water. Whittled and blacked, it has got two men out of county jails."
+  "desc": "Washes blood out of clothes. Two prisoners once cut a false pistol out of soap and escaped with it."
  },
  {
   "id": "hand_mirror",
@@ -3599,7 +3599,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "plate",
-  "desc": "For hair, for signalling, and for seeing round a door without your head."
+  "desc": "Hold it round a corner to see who is there."
  },
  {
   "id": "quilt",
@@ -3619,7 +3619,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "cloth",
-  "desc": "Eleven women, one winter. Every square is somebody's Sunday dress."
+  "desc": "A thick blanket that eleven women sewed together. You sleep well under it."
  },
  {
   "id": "kewpie",
@@ -3638,7 +3638,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Plaster, with glitter. Won for a dollar forty, a dime at a time."
+  "desc": "A small plaster doll, the prize at the fairground."
  },
  {
   "id": "radio_set",
@@ -3657,7 +3657,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "radio",
-  "desc": "Six tubes, walnut case. On a clear night it will get you Mexico and a sermon at the same time."
+  "desc": "At night you can hear stations as far away as Mexico. A very good present."
  },
  {
   "id": "radio_console",
@@ -3676,7 +3676,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "radio",
-  "desc": "A piece of furniture that talks. Four dollars down and the rest of your life."
+  "desc": "A big radio in a wooden cabinet. Very heavy."
  },
  {
   "id": "victrola",
@@ -3696,7 +3696,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "case",
-  "desc": "Winds up, closes like a suitcase, and plays Lila Fontaine beside a river at midnight."
+  "desc": "Plays records anywhere, because it has no plug. You wind it up by hand."
  },
  {
   "id": "alarm_clock",
@@ -3716,7 +3716,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Two bells and a hammer. Has a second career in the hands of anyone patient."
+  "desc": "Wakes you up. It can also set off a bomb."
  },
  {
   "id": "tent",
@@ -3734,7 +3734,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "roll",
-  "desc": "Sleeps four who are fond of each other. Marked U.S., and never mind that."
+  "desc": "For four people. With a tent you can sleep anywhere."
  },
  {
   "id": "blanket",
@@ -3754,7 +3754,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "cloth",
-  "desc": "Army grey. Over your knees it is a blanket and over a rifle it is a rug."
+  "desc": "A warm army blanket. You can also hide a rifle under it."
  },
  {
   "id": "camp_stove",
@@ -3774,7 +3774,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "machine",
-  "desc": "Two burners in a green box. The burners take turns."
+  "desc": "For cooking when you camp. It has two burners."
  },
  {
   "id": "playing_cards",
@@ -3793,7 +3793,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Fifty-two, sealed. An honest pack is a disappointment to some people."
+  "desc": "A new pack of cards."
  },
  {
   "id": "marked_cards",
@@ -3810,7 +3810,7 @@
   "legal": "quiet",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Look for the bird on the back. The bird's tail tells you. So does the look on Doyle's face if he catches it."
+  "desc": "There is a secret sign on the back of each card, so you can cheat at poker. Do not get caught."
  },
  {
   "id": "loaded_dice",
@@ -3827,7 +3827,7 @@
   "legal": "quiet",
   "icon": "i_gift",
   "shape": "trinket",
-  "desc": "Sixes. Take them out again after two throws, or take out your teeth."
+  "desc": "They nearly always show a six. Use them only once or twice, or people will notice."
  },
  {
   "id": "fishing_pole",
@@ -3847,7 +3847,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "long_tool",
-  "desc": "Cane, cork, hook. As good as Ned Ferris's, though do not say so in front of Ned Ferris."
+  "desc": "A simple fishing pole with a line and a hook."
  },
  {
   "id": "fishing_rod",
@@ -3866,7 +3866,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "long_tool",
-  "desc": "Steel rod, level-wind reel. The fish are not told what it cost."
+  "desc": "A good steel rod. You can cast farther and catch bigger fish."
  },
  {
   "id": "fishing_flies",
@@ -3883,7 +3883,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "paper",
-  "desc": "Three years' tying was in that tin, and somebody took it for money."
+  "desc": "Bait for trout. Somebody made them by hand."
  },
  {
   "id": "bait_worms",
@@ -3901,7 +3901,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "can",
-  "desc": "A nickel a can from a boy who will not say where he digs."
+  "desc": "Bait for fishing. They live for four days."
  },
  {
   "id": "umbrella",
@@ -3921,7 +3921,7 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "long_tool",
-  "desc": "Thirty cents. In sunshine, twenty. Bessie Tate is a scientist."
+  "desc": "Keeps you dry. Bessie Tate sells them for twenty cents when the sun shines and thirty cents when it rains."
  },
  {
   "id": "newspaper",
@@ -3941,7 +3941,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Three cents. Find out what you did today, and how tall you are."
+  "desc": "Read what the papers say about you today."
  },
  {
   "id": "road_map",
@@ -3960,7 +3960,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Free with a fill, a dime without. Shows every road that existed when it was drawn."
+  "desc": "Shows the main roads. Free when you fill your tank."
  },
  {
   "id": "road_map_marked",
@@ -3981,7 +3981,7 @@
   "as": "road_map",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Somebody has pencilled in the fords, the farm gates and the two bridges a posse forgets."
+  "desc": "Shows small roads, farm gates and two bridges that the police do not watch."
  },
  {
   "id": "postcard",
@@ -4000,7 +4000,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "The Adolphus Annex, hand-tinted, with a cross over a window that is not yours."
+  "desc": "A picture of the Adolphus Annex hotel. You can write home on it."
  },
  {
   "id": "stamps",
@@ -4019,7 +4019,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Twelve threes. Two cents a letter until July of '32, when even mail went up."
+  "desc": "Twelve stamps, for letters."
  },
  {
   "id": "poem_sheet",
@@ -4038,7 +4038,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "She will read it to you if you do not ask."
+  "desc": "One of Bonnie's poems. She will read it to you if you ask her."
  },
  {
   "id": "wanted_poster",
@@ -4058,7 +4058,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Take it down and there is one less. There is always a boy who will give you a quarter for it."
+  "desc": "Take it down, and fewer people will recognize you. Boys buy them for a quarter."
  },
  {
   "id": "house_deed",
@@ -4075,7 +4075,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "One page, one stamp, and somebody's whole life in the description of the boundaries."
+  "desc": "The paper that says who owns a house."
  },
  {
   "id": "farm_note",
@@ -4094,7 +4094,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Paper that owns a farm. Burns at the same temperature as other paper."
+  "desc": "A farmer's debt to the bank. If you burn it, the farmer can keep the farm."
  },
  {
   "id": "business_card",
@@ -4113,7 +4113,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "Fifty, engraved, for a Mr. J. Callahan who has never missed a premium."
+  "desc": "Fifty cards in the name of J. Callahan, insurance man. With these you can pretend to be a salesman."
  },
  {
   "id": "badge_deputy",
@@ -4132,7 +4132,7 @@
   "legal": "quiet",
   "icon": "i_news",
   "shape": "trinket",
-  "desc": "Tin. Sold by the gross to people who wanted to be asked for one."
+  "desc": "A cheap tin badge. From a distance people think that you are a deputy."
  },
  {
   "id": "draft_blank",
@@ -4151,7 +4151,7 @@
   "legal": "quiet",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "From a bank that failed in 1931, which has not reached everybody yet."
+  "desc": "Blank checks from a bank that has closed. You can cheat somebody who does not know that yet."
  },
  {
   "id": "matchbook_lantern",
@@ -4170,7 +4170,7 @@
   "legal": "open",
   "icon": "i_news",
   "shape": "paper",
-  "desc": "There is a telephone number inside, in a hand that slopes the wrong way."
+  "desc": "Matches from the Blue Lantern. Somebody has written a telephone number inside."
  },
  {
   "id": "bandage",
@@ -4191,7 +4191,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "Stops the bleeding and stings like fury. The iodine leaves a stain a lawman knows how to read."
+  "desc": "Stops the bleeding and heals some of the wound. Always carry one."
  },
  {
   "id": "bandage_roll",
@@ -4212,7 +4212,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "roll",
-  "desc": "Boiled, rolled and sold by the yard. Better than a shirt-tail, though not by as much as they say."
+  "desc": "Clean cotton. Stops the bleeding, but heals less than gauze and iodine."
  },
  {
   "id": "sticking_plaster",
@@ -4233,7 +4233,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "For blisters, razors, and doing up a cracked headlamp until Tulsa."
+  "desc": "For small cuts and scratches."
  },
  {
   "id": "salve",
@@ -4254,7 +4254,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "For the leg. It helps a little. She says it helps a good deal, and does not look at it."
+  "desc": "Cools a burn and helps it heal. Bonnie needs it for her leg."
  },
  {
   "id": "petroleum_jelly",
@@ -4275,7 +4275,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "jar",
-  "desc": "Up the nose against the dust. June Hadley will not hear another word about it."
+  "desc": "Put it in your nose before a dust storm, and you will breathe in less dust."
  },
  {
   "id": "boric_acid",
@@ -4295,7 +4295,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "In water for the eyes, in the corners for the roaches. Mark the box."
+  "desc": "Mixed with water, it cleans sore eyes and small burns."
  },
  {
   "id": "baking_soda",
@@ -4315,7 +4315,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "Makes biscuits. On a burn it makes a paste, and a person who knows no better feel she did something."
+  "desc": "For baking. Mixed with water, it also cools a burn."
  },
  {
   "id": "laudanum",
@@ -4337,7 +4337,7 @@
   "legal": "quiet",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "Takes the edge off a bullet. One spoonful at night, says Finch, and if you wake up, another."
+  "desc": "A strong painkiller made with opium. It heals a lot, but it makes you slow, and you can get addicted."
  },
  {
   "id": "aspirin",
@@ -4358,7 +4358,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Twelve tablets. Works on heads, hangovers and hold-up men."
+  "desc": "Twelve tablets against headache and light pain."
  },
  {
   "id": "morphine_syrette",
@@ -4381,7 +4381,7 @@
   "legal": "illegal",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "From an armory medical chest or a doctor who owes somebody. Buck had one. It bought him an hour of sense."
+  "desc": "The strongest painkiller there is. It makes you very slow, and you get addicted quickly. Illegal."
  },
  {
   "id": "sulphur_ointment",
@@ -4401,7 +4401,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "For whatever you brought away from the tourist camp."
+  "desc": "Stops itching from fleas and lice."
  },
  {
   "id": "quinine",
@@ -4421,7 +4421,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "For the bottoms, where the mosquitoes hold office."
+  "desc": "Tablets against malaria, which mosquitoes carry in the swamps."
  },
  {
   "id": "cough_syrup",
@@ -4442,7 +4442,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "Cherry, tar and enough codeine to stop a choir."
+  "desc": "Stops a cough, and helps after a dust storm. It makes you a little sleepy."
  },
  {
   "id": "cough_drops",
@@ -4462,7 +4462,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Two bearded brothers on the box, and the smell of a deputy who sits up nights."
+  "desc": "Good for a throat that is sore from the dust."
  },
  {
   "id": "liniment",
@@ -4484,7 +4484,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "For man or beast. The beast reads the label and leaves."
+  "desc": "Rub it into sore muscles, and you can run longer. It works on horses too."
  },
  {
   "id": "patent_tonic",
@@ -4505,7 +4505,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "box",
-  "desc": "Cures catarrh, melancholy and sums under a dollar. Forty per cent of it is why."
+  "desc": "The label says that it cures everything. It is mostly alcohol."
  },
  {
   "id": "smelling_salts",
@@ -4524,7 +4524,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Brings round a lady, a bank clerk, or a wheelman."
+  "desc": "Hold it under somebody's nose to wake them after they have fainted."
  },
  {
   "id": "dust_mask",
@@ -4543,7 +4543,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "cloth",
-  "desc": "The Red Cross gives them out at the camp until they run out, which is by nine."
+  "desc": "Keeps the dust out of your lungs. The Red Cross gives them away at the camp."
  },
  {
   "id": "splint_set",
@@ -4564,7 +4564,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "roll",
-  "desc": "Two slats and a yard of webbing. Sets an arm so it can still hold a wheel."
+  "desc": "For a broken arm or leg."
  },
  {
   "id": "suture_kit",
@@ -4586,7 +4586,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Curved needles, catgut and a bottle of something to bite on. The something is extra."
+  "desc": "For sewing up a deep wound. It takes time, but it heals a lot."
  },
  {
   "id": "hot_water_bottle",
@@ -4605,7 +4605,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "cloth",
-  "desc": "Red rubber. A sickbed in a car needs one and nobody ever thinks of it."
+  "desc": "Fill it with hot water. You recover faster when you rest with it."
  },
  {
   "id": "thermometer",
@@ -4624,7 +4624,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Finch reads it, shakes it down and says bronchitis."
+  "desc": "Shows whether somebody has a fever."
  },
  {
   "id": "serum",
@@ -4645,7 +4645,7 @@
   "legal": "quiet",
   "icon": "i_doctor",
   "shape": "case",
-  "desc": "Horse serum, on ice, in a zinc box. Sixty tents and enough for eleven."
+  "desc": "The only real medicine against pneumonia. Keep it on ice, or it spoils in two days."
  },
  {
   "id": "doctor_bag",
@@ -4668,7 +4668,7 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "case",
-  "desc": "Forceps, sutures, morphine, and somebody's initials. Enough for one bad day."
+  "desc": "Everything a doctor needs, even for a gunshot wound. Enough for three treatments."
  },
  {
   "id": "jerrycan",
@@ -4687,7 +4687,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "can",
-  "desc": "Two gallons and the can. Walks a dry car to the next pump."
+  "desc": "Two gallons. Keep one in the car, in case you run out of gas."
  },
  {
   "id": "motor_oil",
@@ -4707,7 +4707,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "can",
-  "desc": "She burns it, you buy it. A V8 burns a little more and forgives a little less."
+  "desc": "Keeps the engine from wearing out."
  },
  {
   "id": "radiator_water",
@@ -4726,7 +4726,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "jar",
-  "desc": "Filled free at any trough by anyone polite."
+  "desc": "Pour it into the radiator when the engine is too hot."
  },
  {
   "id": "antifreeze",
@@ -4746,7 +4746,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "can",
-  "desc": "For the block in January. It has been drunk. It should not be."
+  "desc": "Put it in the radiator in winter, so that the water does not freeze. Do not drink it."
  },
  {
   "id": "tyre_kit",
@@ -4766,7 +4766,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "small_box",
-  "desc": "Rubber, glue and patience. The glue lasts longest."
+  "desc": "Repairs a flat tyre. It takes a little time."
  },
  {
   "id": "inner_tube",
@@ -4786,7 +4786,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Quicker than a patch. Also floats two rifles down a prison ditch, or did once."
+  "desc": "Repairs a flat tyre faster than a patch."
  },
  {
   "id": "tyre_new",
@@ -4808,7 +4808,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "Six-ply, white wall for a dollar more. A dollar a wheel for vanity."
+  "desc": "A strong new tyre with a good grip."
  },
  {
   "id": "tyre_retread",
@@ -4829,7 +4829,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "Somebody else's bad luck, vulcanized."
+  "desc": "An old tyre with new rubber on it. Cheaper than a new one, but it slips more easily."
  },
  {
   "id": "tyre_mud",
@@ -4851,7 +4851,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "Knobs like a waffle iron. Howls on a paved road and laughs at a bottom one."
+  "desc": "Thick rubber for muddy roads. Loud and slow on a good road."
  },
  {
   "id": "tyre_pump",
@@ -4870,7 +4870,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Sixty strokes to the wheel. You will count them."
+  "desc": "For pumping up tyres by hand."
  },
  {
   "id": "car_jack",
@@ -4889,7 +4889,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Goes under the axle, not under Buck."
+  "desc": "Lifts the car, so that you can change a wheel."
  },
  {
   "id": "wrench_set",
@@ -4910,7 +4910,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "roll",
-  "desc": "Drop-forged, open end. Otto Brandt missed his more than he missed the money."
+  "desc": "For repairing engines."
  },
  {
   "id": "spark_plugs",
@@ -4930,7 +4930,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "small_box",
-  "desc": "Eight. Clyde can tell which one is lying by the sound of it."
+  "desc": "Eight new plugs. The engine runs better with them."
  },
  {
   "id": "fan_belt",
@@ -4950,7 +4950,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "In a pinch, a stocking. In a real pinch, whose."
+  "desc": "Without it the engine gets too hot. For a few miles you can use a stocking instead."
  },
  {
   "id": "battery",
@@ -4971,7 +4971,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "box",
-  "desc": "Turns the engine, the siren and the radio, one at a time."
+  "desc": "You need one to start the engine."
  },
  {
   "id": "distributor",
@@ -4991,7 +4991,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Take it with you and nobody else is taking the car."
+  "desc": "If you take this out of a car, nobody can start it."
  },
  {
   "id": "carburettor",
@@ -5012,7 +5012,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Off a '34, on to a '32. A quarter-turn. Not a third."
+  "desc": "From a newer Ford. It makes your engine stronger."
  },
  {
   "id": "heads_aluminium",
@@ -5033,7 +5033,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Higher squeeze, better gas. A Ford that has these is not interested in Hudsons."
+  "desc": "They make a Ford V-8 much faster."
  },
  {
   "id": "overload_springs",
@@ -5052,7 +5052,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "A runner's springs. Loaded, the car sits level. Empty, it stands up like a cat, and revenue men know that."
+  "desc": "With these you can carry a heavy load. The police know that whiskey runners use them."
  },
  {
   "id": "fuel_tank_extra",
@@ -5071,7 +5071,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "Under the rear seat. Six hundred miles without a pump boy seeing your face."
+  "desc": "A second tank under the back seat. You can drive nearly twice as far without stopping."
  },
  {
   "id": "steel_plate_door",
@@ -5091,7 +5091,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Boiler plate behind the panels. Tully cuts it, and asks which side of you is the good one."
+  "desc": "Steel inside the doors stops many bullets, but it makes the car a little slower."
  },
  {
   "id": "steel_plate_seat",
@@ -5111,7 +5111,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Goes behind the driver. The people behind you decide whether it was worth it."
+  "desc": "Steel behind the driver's seat stops bullets from the police cars behind you."
  },
  {
   "id": "gun_scabbard",
@@ -5130,7 +5130,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "cloth",
-  "desc": "Leather, riveted under the window. Clyde had his sewn to the seat."
+  "desc": "A leather holder on the car door. You can draw a rifle or shotgun much faster."
  },
  {
   "id": "car_curtains",
@@ -5150,7 +5150,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "cloth",
-  "desc": "Keeps out rain, dust and most of the curious."
+  "desc": "They keep out the rain, and nobody can see who is in the car."
  },
  {
   "id": "spotlight",
@@ -5169,7 +5169,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Finds house numbers. So the ad says."
+  "desc": "A strong lamp on the car. It helps you to find house numbers at night."
  },
  {
   "id": "siren",
@@ -5189,7 +5189,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "People pull over to let you go. It is the politest anyone has ever been to you."
+  "desc": "People think that you are the police and get out of the way."
  },
  {
   "id": "car_horn_musical",
@@ -5208,7 +5208,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Plays the start of a song and leaves town before the end."
+  "desc": "A horn that plays three notes."
  },
  {
   "id": "headlamp",
@@ -5228,7 +5228,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "One eye is a motorcycle. No eyes is a decision."
+  "desc": "Replaces a broken headlamp."
  },
  {
   "id": "windscreen",
@@ -5248,7 +5248,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "plate",
-  "desc": "Shatterproof, they say, about the last one too."
+  "desc": "Replaces a broken windscreen."
  },
  {
   "id": "door_ford",
@@ -5268,7 +5268,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Off a wreck. Wrong colour, right hinges. Tully shot the holes in it himself, and charged for them."
+  "desc": "Replaces a damaged door. It comes from a wrecked Ford, and the color does not match."
  },
  {
   "id": "spare_plates",
@@ -5287,7 +5287,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "plate",
-  "desc": "One swap. The law looks for the old number. Ada counted five sorts in one week and thought they were a collection."
+  "desc": "Change your license plates, and the police will look for the wrong car."
  },
  {
   "id": "plates_official",
@@ -5307,7 +5307,7 @@
   "legal": "illegal",
   "icon": "i_part",
   "shape": "plate",
-  "desc": "Off a highway department truck. Roadblocks wave. Until they telephone."
+  "desc": "Plates from a state truck. The police let you through roadblocks, unless they telephone to check."
  },
  {
   "id": "paint_can",
@@ -5326,7 +5326,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "can",
-  "desc": "Black, or a colour you will have to explain. Needs a roof, an afternoon and no wind out of Kansas."
+  "desc": "Paint your car a different color, and the police will not recognize it."
  },
  {
   "id": "seat_covers",
@@ -5346,7 +5346,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "cloth",
-  "desc": "Hides the stains, and in August, nothing else will do."
+  "desc": "More comfortable seats. They also hide stains."
  },
  {
   "id": "tow_chain",
@@ -5366,7 +5366,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Twenty feet. For mud, sand and brotherly love."
+  "desc": "For pulling a car out of the mud, or towing one that has broken down."
  },
  {
   "id": "snow_chains",
@@ -5386,7 +5386,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Clank all the way to Missouri and are worth it on one hill."
+  "desc": "Put them on the wheels for snow and mud."
  },
  {
   "id": "ignition_jumper",
@@ -5405,7 +5405,7 @@
   "legal": "quiet",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Foil off a cigarette packet does as well, W.D. says. W.D. was eleven when he found out."
+  "desc": "For starting a car without a key."
  },
  {
   "id": "prop_telephone_booth",
@@ -5426,7 +5426,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Folding door, a nickel slot and a directory with one page torn out. It is always your page."
+  "desc": "You can make a call here for a nickel."
  },
  {
   "id": "prop_crate",
@@ -5448,7 +5448,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Nailed, stencilled, and heavier on one side."
+  "desc": "A nailed wooden box. Break it open to see what is inside."
  },
  {
   "id": "prop_barrel",
@@ -5469,7 +5469,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Fifty gallons of rain, nails, pickles or the other thing. Knock on it."
+  "desc": "A fifty-gallon barrel. You can roll it, or hide behind it."
  },
  {
   "id": "prop_sandbags",
@@ -5489,7 +5489,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Somebody filled every one of these. Somebody else will be behind them."
+  "desc": "A wall that stops bullets. The safest cover there is."
  },
  {
   "id": "prop_haystack",
@@ -5511,7 +5511,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Hides a man, a Ford or a still. Burns for a week if it gets the chance."
+  "desc": "Big enough to hide a car in. It burns easily."
  },
  {
   "id": "prop_fence_post",
@@ -5530,7 +5530,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Cedar. In a dust storm a man follows the wire home with one hand."
+  "desc": "In a dust storm you can follow the wire to find the farmhouse."
  },
  {
   "id": "prop_fence",
@@ -5549,7 +5549,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Split pine, older than the farm's last three owners."
+  "desc": "An old wooden fence. A car can break through it."
  },
  {
   "id": "prop_sack",
@@ -5570,7 +5570,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Feed, seed or arsenic. The printing matters."
+  "desc": "A heavy sack of feed or seed."
  },
  {
   "id": "prop_water_trough",
@@ -5591,7 +5591,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Horses first. Radiators second."
+  "desc": "Drinking water for horses. You can also fill your radiator here."
  },
  {
   "id": "prop_cattle_carcass",
@@ -5609,7 +5609,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Lying the way they fall when it is the water."
+  "desc": "A dead steer. It died of thirst, or of bad water."
  },
  {
   "id": "prop_sand_drift",
@@ -5627,7 +5627,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Came in one afternoon. There is a fence under it, and part of a tractor, and on forty acres in Cimarron County, a mail truck."
+  "desc": "Sand that the wind has piled up. You can dig in it with a shovel."
  },
  {
   "id": "prop_paw_prints",
@@ -5644,7 +5644,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Too big for a dog. Too round for a joke."
+  "desc": "These prints are much too big for a dog."
  },
  {
   "id": "prop_cattle_pen",
@@ -5663,7 +5663,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Six rails high. Keeps in cows. It was not designed with a lioness in mind."
+  "desc": "A strong fence for cattle."
  },
  {
   "id": "prop_lion_cage",
@@ -5680,7 +5680,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Red and gold, BELL & BANNERMAN. The door has been open for some time."
+  "desc": "A red and gold wagon from the BELL & BANNERMAN circus. The cage door is open."
  },
  {
   "id": "prop_pump_organ",
@@ -5699,7 +5699,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Eleven stops, nine of them working. Something has been kept behind the bellows."
+  "desc": "An old church organ. You can play it."
  },
  {
   "id": "prop_lunch_pail",
@@ -5716,7 +5716,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Dented tin with a name scratched on the lid. Look inside before you kick it."
+  "desc": "A miner's lunch box, with his name scratched on the lid."
  },
  {
   "id": "prop_scarecrow",
@@ -5736,7 +5736,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Better dressed than the man who made it."
+  "desc": "A straw man in old clothes, to keep the birds away."
  },
  {
   "id": "prop_lantern",
@@ -5758,7 +5758,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Lit. Somebody is expected."
+  "desc": "A burning lamp. Be careful, it can start a fire."
  },
  {
   "id": "prop_cotton_scale",
@@ -5776,7 +5776,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "A beam, a hook and a sliding weight, with a shine on it where a thumb goes."
+  "desc": "For weighing sacks of cotton. Somebody could cheat by pressing a thumb on it."
  },
  {
   "id": "prop_campfire",
@@ -5797,7 +5797,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Three stones and a can. The cheapest room in the country, and it has the best ceiling."
+  "desc": "Sit down here to rest and get warm."
  },
  {
   "id": "prop_telephone_pole",
@@ -5818,7 +5818,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Pine, tar and two wires. Everything the sheriff is about to know comes down it."
+  "desc": "If you cut the wires, nobody here can call the police."
  },
  {
   "id": "soap_gun",
@@ -5835,7 +5835,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "gun",
-  "desc": "Carved from laundry soap, blacked with stove polish. It would not fool a child, and it did not have to fool a child.",
+  "desc": "A pistol cut from soap and painted black. Somebody gives these to innocent boys, so that they look like robbers and get shot.",
   "pickups": [
    {
     "mission": "sm_bounty_dead_only",
@@ -5858,7 +5858,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Signed, sealed and dated. Only the name is missing, and there was a list of names.",
+  "desc": "A death warrant, signed and sealed, with no name on it. The name could be filled in later.",
   "pickups": [
    {
     "mission": "sm_bounty_dead_only",
@@ -5881,7 +5881,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Ambrose Gentry, Recoveries, 1929 to date. He sold people and kept the carbons.",
+  "desc": "Ambrose Gentry sold people for reward money and wrote every sale down in this book.",
   "pickups": [
    {
     "mission": "sm_bounty_receipts",
@@ -5904,7 +5904,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Eastham's own. The handwriting is very neat.",
+  "desc": "The prison's own list of every beating at Eastham.",
   "pickups": [
    {
     "mission": "sm_bounty_the_count",
@@ -5927,7 +5927,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Every man's address, typed, with the hours he will be away from it. It was never about catching you.",
+  "desc": "The address of every man in the posse, and the hours when he is away from home. Somebody wants to rob their houses.",
   "pickups": [
    {
     "mission": "sm_bounty_dollar_posse",
@@ -5950,7 +5950,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Sold by E. Tolbert, signed twice. He was proud of it.",
+  "desc": "Earl Tolbert sold a stolen Browning machine gun and signed for it. This proves it.",
   "pickups": [
    {
     "mission": "sm_bounty_bayou_keeps",
@@ -5973,7 +5973,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cup",
-  "desc": "Six, each with grey powder on it and a label. Somebody has been collecting the guests.",
+  "desc": "Six wine glasses with powder on them. Somebody at the house is collecting the guests' fingerprints.",
   "pickups": [
    {
     "mission": "sm_bounty_last_supper",
@@ -5996,7 +5996,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Inside, three daughters in one photograph and a bus ticket home.",
+  "desc": "There is a photograph of his three daughters in it, and a bus ticket home.",
   "pickups": [
    {
     "mission": "sm_bounty_last_supper",
@@ -6019,7 +6019,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "\"Doc Quarles\" has signed in a hand that never held a pen in its left.",
+  "desc": "Dr. Quarles has signed it very badly, with his left hand.",
   "pickups": [
    {
     "mission": "sm_bounty_last_supper",
@@ -6042,7 +6042,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "Twelve covers. Eleven forks. He will ask about the fork.",
+  "desc": "Silver knives, forks and spoons that belong to Sol Adler. One fork is missing.",
   "pickups": [
    {
     "mission": "sm_bounty_last_supper",
@@ -6052,7 +6052,7 @@
  },
  {
   "id": "yoder_money",
-  "name": "The Yoders' $340",
+  "name": "The Yoders' $360",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -6065,7 +6065,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "Counted into a flour bag. It smells of the store. It is the store.",
+  "desc": "The money that the Yoders have saved from their store.",
   "pickups": [
    {
     "mission": "sm_driving_02",
@@ -6088,7 +6088,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Black iron, a wick and a stink. Set out in a row, it is a runway.",
+  "desc": "An iron pot of burning oil. A row of them shows a pilot where to land at night.",
   "pickups": [
    {
     "mission": "sm_driving_03",
@@ -6119,7 +6119,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "instrument",
-  "desc": "In its case. It is still his whatever the ticket says.",
+  "desc": "Deacon Shaw's saxophone, in its case.",
   "pickups": [
    {
     "mission": "sm_driving_06",
@@ -6146,7 +6146,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Shoes, four dollars. Every pair of feet in the camp is in here, and none of them is ever paid off.",
+  "desc": "The company store's list of what the workers owe. The prices are far too high, so nobody can ever pay.",
   "pickups": [
    {
     "mission": "sm_driving_07",
@@ -6169,7 +6169,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "The figures come later. The signature is there already.",
+  "desc": "Mr. Prather signs his reports before he has looked at the wells.",
   "pickups": [
    {
     "mission": "sm_dustbowl_witch",
@@ -6192,7 +6192,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Melting. You can hear it.",
+  "desc": "Medicine for the sick children in the camp. The ice is melting, so hurry.",
   "pickups": [
    {
     "mission": "sm_dustbowl_serum",
@@ -6215,7 +6215,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Hung from the axle to ground the car. In a duster every door handle has a bite in it.",
+  "desc": "Hang it from the car in a dust storm. It takes the electricity into the ground.",
   "pickups": [
    {
     "mission": "sm_dustbowl_serum",
@@ -6238,7 +6238,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Forty-three farms, and what they really paid.",
+  "desc": "The banker's secret book. It shows which farmers have paid their debts, although he says that they have not.",
   "pickups": [
    {
     "mission": "sm_dustbowl_pike",
@@ -6261,7 +6261,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Heavy paper, small eagle. Banks have been closed by less.",
+  "desc": "Real letter paper from the Treasury. With it you can pretend to be a bank examiner.",
   "pickups": [
    {
     "mission": "sm_dustbowl_crane",
@@ -6284,7 +6284,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Good wool, plain, terrifying.",
+  "desc": "A good wool coat. In it you look like a man from the government.",
   "pickups": [
    {
     "mission": "sm_dustbowl_crane",
@@ -6307,7 +6307,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bottle",
-  "desc": "From where the cattle drank. It has a green edge to it.",
+  "desc": "Water from the tank where the cattle died. There is green powder in it.",
   "pickups": [
    {
     "mission": "sm_dustbowl_green",
@@ -6330,7 +6330,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Three letters of a name and half a skull.",
+  "desc": "There are three letters of a name on it, and part of a poison sign.",
   "pickups": [
    {
     "mission": "sm_dustbowl_green",
@@ -6353,7 +6353,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "sack",
-  "desc": "Six hundred dollars, the seal unbroken. Two years of calling a dead man a thief.",
+  "desc": "Six hundred dollars. Everybody thought that Everett Lyle had stolen it, but it is all here.",
   "pickups": [
    {
     "mission": "sm_dustbowl_forty",
@@ -6376,7 +6376,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Everett Lyle's. The sand got into it at the same minute it got into everything.",
+  "desc": "Everett Lyle's watch. It stopped when the dust storm buried him.",
   "pickups": [
    {
     "mission": "sm_dustbowl_forty",
@@ -6399,7 +6399,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "\"I know about the coal.\" Pushed under a door in a good Christian hand.",
+  "desc": "It says: \"I know about the coal.\" Somebody wants money to keep quiet.",
   "pickups": [
    {
     "mission": "sm_dustbowl_sins",
@@ -6422,7 +6422,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Nineteen years of what people say to a deaf woman, dated, and cross-referenced.",
+  "desc": "Miss Tull has written down everybody's secrets for nineteen years, and how much they paid her.",
   "pickups": [
    {
     "mission": "sm_dustbowl_sins",
@@ -6445,7 +6445,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "tin",
-  "desc": "Two hundred and forty dollars in tens and twenties. Shame, at the going rate.",
+  "desc": "Two hundred and forty dollars that people paid to keep their secrets.",
   "pickups": [
    {
     "mission": "sm_dustbowl_sins",
@@ -6468,7 +6468,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Straw in the sleeves. Hold still, and be corn.",
+  "desc": "Put them on and stand still, and people will think that you are a scarecrow.",
   "pickups": [
    {
     "mission": "sm_dustbowl_scarecrow",
@@ -6491,7 +6491,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "A speed camera with a bulb the size of an onion. A weeping woman is two hundred dollars, and she need not be weeping.",
+  "desc": "A newspaper photographer's camera. Vail wants a picture of Blanche in tears.",
   "pickups": [
    {
     "mission": "sm_gang_blanche_testimony",
@@ -6514,7 +6514,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "He asks you not to read it. He asks twice.",
+  "desc": "Henry has written down what he did. He asks you not to read it.",
   "pickups": [
    {
     "mission": "sm_gang_henry_dove",
@@ -6537,7 +6537,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Ezekiel Strait, Justice of the Peace, by eleven votes. The other man has been fining people in his chair.",
+  "desc": "It proves that Ezekiel Strait won the election, and that another man took his place as judge.",
   "pickups": [
    {
     "mission": "sm_law_costs",
@@ -6560,7 +6560,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cup",
-  "desc": "R. TELLER in gold. One thumb, clear as a stamp.",
+  "desc": "His name is on it, and so is a clear fingerprint.",
   "pickups": [
    {
     "mission": "sm_law_prints",
@@ -6583,7 +6583,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Leather, both thumbs. He handles it when he lies.",
+  "desc": "A leather case with two of his fingerprints on it.",
   "pickups": [
    {
     "mission": "sm_law_prints",
@@ -6606,7 +6606,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bottle",
-  "desc": "Empty. He held it by the neck, as he does most things.",
+  "desc": "An empty bottle with his fingerprints on the neck.",
   "pickups": [
    {
     "mission": "sm_law_prints",
@@ -6629,7 +6629,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Ten fingers and a signature. For once they are his.",
+  "desc": "Clyde's real fingerprints and his signature.",
   "pickups": [
    {
     "mission": "sm_law_prints",
@@ -6652,7 +6652,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Eleven cents, paid in full, after a spirited silence.",
+  "desc": "The neighbors bought back a farm at the bank's sale for eleven cents, because nobody else dared to bid.",
   "pickups": [
    {
     "mission": "sm_law_penny",
@@ -6675,7 +6675,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "hat",
-  "desc": "The tag says ten dollars. He was twenty-four.",
+  "desc": "It belonged to a dead policeman. Somebody is selling it for ten dollars.",
   "pickups": [
    {
     "mission": "sm_law_dime",
@@ -6698,7 +6698,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Priced at a dime a look. She has crossed out \"forever\" and not put anything instead.",
+  "desc": "Somebody stole these pages of a poem and charges a dime to look at them.",
   "pickups": [
    {
     "mission": "sm_law_dime",
@@ -6721,7 +6721,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "roll",
-  "desc": "One with a cigar. That one again.",
+  "desc": "The film from Joplin. One picture shows Bonnie with the cigar.",
   "pickups": [
    {
     "mission": "sm_law_dime",
@@ -6744,7 +6744,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "One can for each year of a boy's story that never happened, at ten cents a listener.",
+  "desc": "Mr. Peck told a false story for nineteen years, at ten cents a time. This is all the money.",
   "pickups": [
    {
     "mission": "sm_law_stories",
@@ -6767,7 +6767,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Nine hundred dollars and a boiled egg. The egg has a bite out of it.",
+  "desc": "There is nine hundred dollars in it.",
   "pickups": [
    {
     "mission": "sm_law_badge",
@@ -6790,7 +6790,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "hat",
-  "desc": "The card is printed. A man who prints cards means to come back.",
+  "desc": "The card in this hat says who sent the men.",
   "pickups": [
    {
     "mission": "sm_moonshine_corn",
@@ -6813,7 +6813,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bottle",
-  "desc": "Two ounces. There are five of these about the camp and forty people walking.",
+  "desc": "Poisoned alcohol. People who drink it can lose the use of their legs.",
   "pickups": [
    {
     "mission": "sm_moonshine_jake",
@@ -6852,7 +6852,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "The worm. Sister Odessa found it behind the hymnals and is waiting for somebody to explain.",
+  "desc": "Part of a whiskey still that was hidden in the church.",
   "pickups": [
    {
     "mission": "sm_moonshine_sugar",
@@ -6875,7 +6875,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Copper, dented, the shape of a bishop's hat.",
+  "desc": "The copper top of the whiskey still.",
   "pickups": [
    {
     "mission": "sm_moonshine_sugar",
@@ -6898,7 +6898,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "drum",
-  "desc": "Somebody dressed it. Alto, by the length.",
+  "desc": "The biggest part of the whiskey still. Somebody has hidden it under a choir robe.",
   "pickups": [
    {
     "mission": "sm_moonshine_sugar",
@@ -6908,7 +6908,7 @@
  },
  {
   "id": "pike_account_book",
-  "name": "Account book",
+  "name": "Stang's account book",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -6921,7 +6921,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "One column is headed \"Pike\". The other is headed \"Votes\".",
+  "desc": "It shows how much whiskey Stang has hidden in the church organ.",
   "pickups": [
    {
     "mission": "sm_moonshine_dry",
@@ -6931,7 +6931,7 @@
  },
  {
   "id": "strike_sandwiches",
-  "name": "Forty liver-sausage sandwiches",
+  "name": "Sixty liver-sausage sandwiches",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -6944,7 +6944,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "basket",
-  "desc": "In a laundry basket, under a cloth. An army marches on something, says Ruby.",
+  "desc": "Ruby Lamar made them for the miners on strike.",
   "pickups": [
    {
     "mission": "sm_moonshine_strike",
@@ -6967,7 +6967,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Company powder, laid to look like the union's. Pull it out. Gently. All of it.",
+  "desc": "Pull it out before it reaches the dynamite.",
   "pickups": [
    {
     "mission": "sm_moonshine_strike",
@@ -7002,7 +7002,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Everybody who ever owed the Lantern. Some of them have been paying in hands.",
+  "desc": "The names of four hundred people who owe money to the gangster Drummond.",
   "pickups": [
    {
     "mission": "sm_moonshine_lastcall",
@@ -7025,7 +7025,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "A chair, the floor under it and the window. Lost at a card table by a man who did not own it.",
+  "desc": "It says who owns the barbershop. Moses Tate's nephew lost it in a card game.",
   "pickups": [
    {
     "mission": "sm_moonshine_table",
@@ -7048,7 +7048,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Loaves in, loaves out. The difference is driving a Buick.",
+  "desc": "It shows how much relief flour was stolen and sold.",
   "pickups": [
    {
     "mission": "sm_people_breadline",
@@ -7071,7 +7071,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Two years of someone's quarters. It wants to be a roof.",
+  "desc": "Somebody's savings, hidden under the bedroom floor.",
   "pickups": [
    {
     "mission": "sm_people_house",
@@ -7094,7 +7094,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "Hold one to a lamp. Snow, to the third rib.",
+  "desc": "They show which miners are ill. The company never told them.",
   "pickups": [
    {
     "mission": "sm_people_dust_card",
@@ -7117,7 +7117,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "The company said there were no such cards. They are in alphabetical order.",
+  "desc": "They show which miners are ill. The company said that these cards did not exist.",
   "pickups": [
    {
     "mission": "sm_people_dust_card",
@@ -7140,7 +7140,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Two dents, one from a tooth. It came home without him.",
+  "desc": "It belonged to Carl. Somebody has laid it on his grave.",
   "pickups": [
    {
     "mission": "sm_people_visiting",
@@ -7163,7 +7163,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Eleven families and an outlaw. She sold it for ninety dollars and has not slept.",
+  "desc": "It shows what Nell's customers owe her.",
   "pickups": [
    {
     "mission": "sm_people_masks",
@@ -7186,7 +7186,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Double, white. From four hundred feet it is an X.",
+  "desc": "A white sheet. You can make a sign with it that a pilot can see.",
   "pickups": [
    {
     "mission": "sm_robbery_manna",
@@ -7213,7 +7213,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "sack",
-  "desc": "Came out of the sky, from a man who throws better than he flies.",
+  "desc": "Money that was thrown out of an airplane.",
   "pickups": [
    {
     "mission": "sm_robbery_manna",
@@ -7236,7 +7236,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "sack",
-  "desc": "Dollars, not scrip. Weighs what a week underground weighs.",
+  "desc": "The miners' pay for a week, in real dollars.",
   "pickups": [
    {
     "mission": "sm_robbery_payday",
@@ -7267,7 +7267,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Real, and she knew them in the dark.",
+  "desc": "Miriam Adler's real pearls. There are two small birds on the clasp.",
   "pickups": [
    {
     "mission": "sm_robbery_express",
@@ -7277,7 +7277,7 @@
  },
  {
   "id": "crane_strongbox",
-  "name": "Crane's strongbox",
+  "name": "Stang's strongbox",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -7290,7 +7290,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "Double eagles, and forty farms' worth of wedding presents.",
+  "desc": "A steel box full of gold coins.",
   "pickups": [
    {
     "mission": "sm_robbery_house",
@@ -7313,7 +7313,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "long_tool",
-  "desc": "T.B. filed on the end. He lends it the way a bank lends money: twice, and never to you.",
+  "desc": "Tully's best crowbar, with his initials on it. He wants it back.",
   "pickups": [
    {
     "mission": "sm_robbery_inventory",
@@ -7336,7 +7336,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "It was carried here on foot from Alabama, under a load of turnips.",
+  "desc": "The church's silver cups. The families brought them here from Alabama.",
   "pickups": [
    {
     "mission": "sm_robbery_ledger",
@@ -7359,7 +7359,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Marco's. The handle is hot, and so is table four.",
+  "desc": "A full pot of hot coffee, for table four.",
   "pickups": [
    {
     "mission": "st_01_hot_chocolate",
@@ -7382,7 +7382,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Twelve quarts. Hot chocolate starts out in the alley.",
+  "desc": "Twelve quarts of milk, for the hot chocolate.",
   "pickups": [
    {
     "mission": "st_01_hot_chocolate",
@@ -7405,7 +7405,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "parcel",
-  "desc": "Two cups, a pinch of salt, and a boy with his hat in his hands.",
+  "desc": "For the hot chocolate.",
   "pickups": [
    {
     "mission": "st_01_hot_chocolate",
@@ -7428,7 +7428,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "gun",
-  "desc": "A .38, under six pair of grey socks, two streets from the jail. It is only borrowed.",
+  "desc": "A .38 revolver from a drawer in Waco. Clyde needs it to get out of jail.",
   "pickups": [
    {
     "mission": "st_02_borrowed_pistol",
@@ -7451,7 +7451,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "It has held everything she owns before. It has not got any bigger.",
+  "desc": "Everything that Bonnie owns fits in it.",
   "pickups": [
    {
     "mission": "st_06_stringtown",
@@ -7474,7 +7474,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Packed first. Before stockings.",
+  "desc": "Bonnie writes her poems in it.",
   "pickups": [
    {
     "mission": "st_06_stringtown",
@@ -7497,7 +7497,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "machine",
-  "desc": "Black enamel. It says what you mean in a stranger's handwriting.",
+  "desc": "A birthday present for Bonnie, for writing her poems.",
   "pickups": [
    {
     "mission": "st_08_birthday",
@@ -7520,7 +7520,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "shoes",
-  "desc": "He held up his hand to the shopgirl, to show how long. She is still telling people.",
+  "desc": "A birthday present for Bonnie. They are her size.",
   "pickups": [
    {
     "mission": "st_08_birthday",
@@ -7543,7 +7543,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "sack",
-  "desc": "Sixty pounds at the scale, and the scale is a liar.",
+  "desc": "Sixty pounds of cotton that you have picked. The scale shows less.",
   "pickups": [
    {
     "mission": "st_09_cotton_rows",
@@ -7574,7 +7574,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cup",
-  "desc": "Lukewarm, brown. You could drink it. You could hand it down the row.",
+  "desc": "You can drink it yourself, or give it to the next man in the row.",
   "pickups": [
    {
     "mission": "st_09_cotton_rows",
@@ -7597,7 +7597,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bottle",
-  "desc": "With a note in it, thrown from a car. This is how a mother hears that her son is alive.",
+  "desc": "There is a note in it. Clyde and Bonnie throw it from the car, so that their families know where to meet them.",
   "pickups": [
    {
     "mission": "st_10_red_beans",
@@ -7620,7 +7620,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "drum",
-  "desc": "If she says them on the telephone, come tonight. If she hands you them, eat.",
+  "desc": "When Cumie says on the telephone that she is cooking red beans, it means that Clyde is coming.",
   "pickups": [
    {
     "mission": "st_10_red_beans",
@@ -7643,7 +7643,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "tin",
-  "desc": "For a stocking. There are four children in the house, and one stocking.",
+  "desc": "A Christmas present for the Barrow children.",
   "pickups": [
    {
     "mission": "st_11_christmas_boy",
@@ -7666,7 +7666,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "parcel",
-  "desc": "Brown paper, much string. Do not shake it. It is only that it looks shaken already.",
+  "desc": "A Christmas present for Nell Ortega. It can break, so be careful.",
   "pickups": [
    {
     "mission": "st_11_christmas_boy",
@@ -7689,7 +7689,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "jar",
-  "desc": "Older than Blanche. She has read the lid out loud twice.",
+  "desc": "These peaches are older than Blanche.",
   "pickups": [
    {
     "mission": "st_13_full_pardon",
@@ -7712,7 +7712,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "tin",
-  "desc": "For the party. It is a small party.",
+  "desc": "For Buck's party.",
   "pickups": [
    {
     "mission": "st_13_full_pardon",
@@ -7735,7 +7735,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bottle",
-  "desc": "Blanche's. She does not take beer, and you may stop asking.",
+  "desc": "A sweet drink for Blanche, who does not drink beer.",
   "pickups": [
    {
     "mission": "st_13_full_pardon",
@@ -7758,7 +7758,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Eleven men's shirts for three men. Nobody in this house has ever been seen to change one.",
+  "desc": "Too many shirts for one married couple. Take them in before Mrs. Pruitt counts them.",
   "pickups": [
    {
     "mission": "st_14_house_rules",
@@ -7785,7 +7785,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Under the arm. \"Moth,\" says Clyde.",
+  "desc": "There are bullet holes in it. Mrs. Pruitt must not see them.",
   "pickups": [
    {
     "mission": "st_14_house_rules",
@@ -7808,7 +7808,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Three point two. The last law anybody in this apartment expected to be on the right side of.",
+  "desc": "Beer is legal again, so for once this is allowed.",
   "pickups": [
    {
     "mission": "st_14_house_rules",
@@ -7831,7 +7831,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "One of these opens the back of a jeweler's. It is never the first one.",
+  "desc": "One of these keys opens the back door of the jeweler's.",
   "pickups": [
    {
     "mission": "st_15_the_cigar",
@@ -7854,7 +7854,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Already bitten. Just hold it a second. It is only for a joke.",
+  "desc": "Bonnie holds it in her mouth for a photograph, as a joke.",
   "pickups": [
    {
     "mission": "st_15_the_cigar",
@@ -7877,7 +7877,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "long_gun",
-  "desc": "Point it at Clyde's stomach and scowl. Lovely.",
+  "desc": "There are no shells in it. Bonnie points it at Clyde for a photograph.",
   "pickups": [
    {
     "mission": "st_15_the_cigar",
@@ -7900,7 +7900,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Page one. Four columns. She looks, she decides, very nearly pretty.",
+  "desc": "Bonnie's photograph is on page one.",
   "pickups": [
    {
     "mission": "st_17_developed",
@@ -7923,7 +7923,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "Hold them to the light and everyone is a ghost already.",
+  "desc": "The film of the photographs that the newspaper printed. Without it nobody can print them again.",
   "pickups": [
    {
     "mission": "st_17_developed",
@@ -7946,7 +7946,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "All there was in a farm kitchen at midnight.",
+  "desc": "Baking soda, to put on Bonnie's burned leg.",
   "pickups": [
    {
     "mission": "st_19_wellington",
@@ -7969,7 +7969,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Off Mrs. Pritchard's line. She tore the first one herself.",
+  "desc": "Mrs. Pritchard gives them to you, to make bandages.",
   "pickups": [
    {
     "mission": "st_19_wellington",
@@ -7992,7 +7992,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Forty-six. There are five of you.",
+  "desc": "Forty-six army pistols, stolen from the armory at Enid.",
   "pickups": [
    {
     "mission": "st_21_enid_armory",
@@ -8015,7 +8015,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Rope handles. The car noticed.",
+  "desc": "A heavy box of army bullets.",
   "pickups": [
    {
     "mission": "st_21_enid_armory",
@@ -8042,7 +8042,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "U.S. on the case. Buck looks through the wrong end, for a while, happily.",
+  "desc": "Army field glasses, stolen from the armory.",
   "pickups": [
    {
     "mission": "st_21_enid_armory",
@@ -8065,7 +8065,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "crate",
-  "desc": "Nobody knows what is in it. It has to come, evidently.",
+  "desc": "Nobody knows what is in it. The car is already heavy.",
   "pickups": [
    {
     "mission": "st_21_enid_armory",
@@ -8088,7 +8088,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Two. Heavy, cold, and they do not come in Bonnie's size.",
+  "desc": "Two vests that stop bullets. They are too big for Bonnie.",
   "pickups": [
    {
     "mission": "st_21_enid_armory",
@@ -8111,7 +8111,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "basket",
-  "desc": "Five, on china plates, to be brought back tomorrow. People do count.",
+  "desc": "Five hot dinners from the restaurant. The plates have to go back tomorrow.",
   "pickups": [
    {
     "mission": "st_23_dexfield_park",
@@ -8134,7 +8134,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Cold enough to hurt. Buck says it is the best thing he ever tasted, and means it.",
+  "desc": "Cold water for Buck, who has a fever.",
   "pickups": [
    {
     "mission": "st_23_dexfield_park",
@@ -8157,7 +8157,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "White icing, no name, because a baker reads the papers too.",
+  "desc": "A cake for the birthday of Clyde's mother.",
   "pickups": [
    {
     "mission": "st_24_cumies_birthday",
@@ -8180,7 +8180,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "parcel",
-  "desc": "For the dogs at the camp. They are only doing their job.",
+  "desc": "Give it to the prison dogs, so that they do not bark.",
   "pickups": [
    {
     "mission": "st_25_inner_tube",
@@ -8203,7 +8203,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Two pistols inside it, and a knot. Leave it in the culvert under the wood pile.",
+  "desc": "There are two pistols inside. Hide it where the prisoners will find it.",
   "pickups": [
    {
     "mission": "st_25_inner_tube",
@@ -8226,7 +8226,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Typed. What you eat, what you drink, what you smoke, who you miss.",
+  "desc": "Frank Hamer has written down what you eat, what you smoke, and which people you visit.",
   "pickups": [
    {
     "mission": "st_28_the_quiet_man",
@@ -8249,7 +8249,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "A pencil line goes from Dallas to Joplin to Louisiana and back. It is your whole life, and it is round.",
+  "desc": "Hamer has drawn a line between all the places that you visit. It makes a circle, so he can guess where you will go next.",
   "pickups": [
    {
     "mission": "st_28_the_quiet_man",
@@ -8272,7 +8272,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "White, alive, called Sonny Boy. For Emma.",
+  "desc": "A live white rabbit called Sonny Boy. It is a present for Bonnie's mother.",
   "pickups": [
    {
     "mission": "st_29_easter",
@@ -8295,7 +8295,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bunch",
-  "desc": "Picked beside Dove Road, about ten minutes before.",
+  "desc": "Blue flowers that you picked by the road.",
   "pickups": [
    {
     "mission": "st_29_easter",
@@ -8326,7 +8326,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "From the mine yard. The Ford has gone in to the hubs and is considering staying.",
+  "desc": "Steel cable for pulling the Ford out of the mud.",
   "pickups": [
    {
     "mission": "st_30_mud",
@@ -8349,7 +8349,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "long_tool",
-  "desc": "Oak. Held up a hill once.",
+  "desc": "A strong piece of wood from the mine. Put it under the wheels of the Ford.",
   "pickups": [
    {
     "mission": "st_30_mud",
@@ -8372,7 +8372,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "long_tool",
-  "desc": "For a floor that is, for two days, theirs.",
+  "desc": "For sweeping the floor of the house by the lake.",
   "pickups": [
    {
     "mission": "st_32_black_lake",
@@ -8395,7 +8395,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "tool",
-  "desc": "One shutter hangs crooked. He fixes it as though they would be here in the fall.",
+  "desc": "For repairing a window shutter.",
   "pickups": [
    {
     "mission": "st_32_black_lake",
@@ -8418,7 +8418,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "On the back seat. The corner is turned down at a song she was learning.",
+  "desc": "Bonnie was learning one of these songs.",
   "pickups": [
    {
     "mission": "st_33_sailes_road",
@@ -8441,7 +8441,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coin",
-  "desc": "He owed you twenty-five cents for the coffee. He put it where you would pass, on a road you had told nobody about.",
+  "desc": "Frank Hamer owed you this for a cup of coffee. He has found out which road you use.",
   "pickups": [
    {
     "mission": "enc_hamer_change",
@@ -8464,7 +8464,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "A very large ring, just out of the jailer's reach, on the wrong side of the jailer.",
+  "desc": "The keys to the cells. The jailer has locked himself in and cannot reach them.",
   "pickups": [
    {
     "mission": "enc_locked_in",
@@ -8487,7 +8487,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Read as far as page thirty.",
+  "desc": "Bonnie has read as far as page thirty.",
   "pickups": [
    {
     "mission": "st_33_sailes_road",
@@ -8510,7 +8510,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cup",
-  "desc": "Red on the inside, green where it is chipped. Somebody did it at a bench, with a steady hand.",
+  "desc": "Glass from a railroad signal. Somebody painted the green light red to stop the train.",
   "pickups": [
    {
     "mission": "sm_mystery_limited",
@@ -8533,7 +8533,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Handmade, one shoulder cut low, one cuff burned. It was buried to stop some gravel from rattling.",
+  "desc": "A good shirt with one burned cuff. It was in a coffin instead of a body.",
   "pickups": [
    {
     "mission": "sm_mystery_ninth",
@@ -8556,7 +8556,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "Twenty years younger, they all say. They were all dead when they said it.",
+  "desc": "People praise a medicine in these letters. All of them were typed on the same typewriter.",
   "pickups": [
    {
     "mission": "sm_mystery_vim",
@@ -8587,7 +8587,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "case",
-  "desc": "Nine hundred dollars in gold and half a receipt. He was on his way to say sorry.",
+  "desc": "There are nine hundred dollars in gold in it, and a receipt.",
   "pickups": [
    {
     "mission": "sm_mystery_pond",
@@ -8610,7 +8610,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Red Crown Tourist Court. Six years overdue, and Mrs. Crabtree did send a bill.",
+  "desc": "The key to cabin two at the Red Crown Tourist Court.",
   "pickups": [
    {
     "mission": "sm_mystery_pond",
@@ -8633,7 +8633,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "jar",
-  "desc": "He had one for the road. The road was under water.",
+  "desc": "A jug that once had whiskey in it.",
   "pickups": [
    {
     "mission": "sm_mystery_pond",
@@ -8656,7 +8656,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Broad, and turned out like a duck's. Ghosts are generally drawn thinner.",
+  "desc": "A copy of a bare footprint. It is broad, and the toes turn out.",
   "pickups": [
    {
     "mission": "sm_mystery_ghost",
@@ -8679,7 +8679,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Rubbed to a mirror by a man who has one good suit and a good many worries.",
+  "desc": "An old button from a man's waistcoat.",
   "pickups": [
    {
     "mission": "sm_mystery_ghost",
@@ -8702,7 +8702,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bunch",
-  "desc": "Sharpened like needles. Whoever dropped them was copying something down in the dark.",
+  "desc": "Somebody dropped them on the back stairs of the hotel.",
   "pickups": [
    {
     "mission": "sm_mystery_ghost",
@@ -8725,7 +8725,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "What he paid, next to what he said he paid. It smells of flour.",
+  "desc": "It shows how much the banker really paid for each farm.",
   "pickups": [
    {
     "mission": "sm_mystery_ghost",
@@ -8748,7 +8748,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coin",
-  "desc": "Brass. You hand it in when you come up. This one was never handed in.",
+  "desc": "Every miner hands in his tag when he comes up. The owner of this one never did.",
   "pickups": [
    {
     "mission": "sm_mystery_cave",
@@ -8771,7 +8771,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Tied by a timberman, last month. The man it lowered had been dead for thirteen years.",
+  "desc": "The rope is new, but the dead man has been dead for years.",
   "pickups": [
    {
     "mission": "sm_mystery_cave",
@@ -8794,7 +8794,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "\"Near Elm and Akard.\" One word wrong, and a man walked to the wrong corner.",
+  "desc": "It says \"near Elm and Akard\". That is the wrong corner.",
   "pickups": [
    {
     "mission": "sm_mystery_glove",
@@ -8817,7 +8817,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "A labor agency. It pays by the head, and does not ask whose.",
+  "desc": "This man pays money for people who have run away from their employers.",
   "pickups": [
    {
     "mission": "sm_mystery_glove",
@@ -8840,7 +8840,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "\"Near Main and Akard,\" in a barber's careful hand. He wrote it right.",
+  "desc": "Moses wrote \"near Main and Akard\", so somebody else changed the address.",
   "pickups": [
    {
     "mission": "sm_mystery_glove",
@@ -8863,7 +8863,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "In three different hands. None of them is crossed out.",
+  "desc": "People who have run away and need help. Do not let anybody find this list.",
   "pickups": [
    {
     "mission": "sm_mystery_glove",
@@ -8886,7 +8886,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "\"North well. Arsenic.\" Then, in the same ink, why nobody was to be told.",
+  "desc": "It says that there was arsenic in the town's water, and that the mine kept it secret.",
   "pickups": [
    {
     "mission": "sm_mystery_calico",
@@ -8909,7 +8909,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "plate",
-  "desc": "Beans, or they were. The cup beside it had been turned upside down by somebody in a hurry.",
+  "desc": "Somebody left this supper in 1884 and never came back to eat it.",
   "pickups": [
    {
     "mission": "sm_mystery_calico",
@@ -8932,7 +8932,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Sawn through from above. The other end is still being held.",
+  "desc": "Somebody has cut it from above.",
   "pickups": [
    {
     "mission": "sm_mystery_calico",
@@ -8955,7 +8955,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "hat",
-  "desc": "There is a list in the lining. A gentleman does not go out in the rain without his hat.",
+  "desc": "There is a list of names hidden inside it.",
   "pickups": [
    {
     "mission": "sm_mystery_short",
@@ -8978,7 +8978,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "A price is penciled on the back of each. One of them says \"everything he has\".",
+  "desc": "There is a price on the back of each one. Mr. Loomis was blackmailing these people.",
   "pickups": [
    {
     "mission": "sm_mystery_short",
@@ -9001,7 +9001,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "Found in the roof gravel. The other one is still on duty.",
+  "desc": "A cufflink with the letter L, found on the hotel roof.",
   "pickups": [
    {
     "mission": "sm_mystery_short",
@@ -9024,7 +9024,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "tool",
-  "desc": "Ground to a hook, and left up high, where the next man could reach it.",
+  "desc": "A prisoner used it to open the lock on his chain.",
   "pickups": [
    {
     "mission": "sm_mystery_tree",
@@ -9047,7 +9047,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Brass plate, \"Mallory\". The dog was buried with stones on, by the man it was chasing.",
+  "desc": "The collar of a prison dog. The man it was hunting buried the dog.",
   "pickups": [
    {
     "mission": "sm_mystery_tree",
@@ -9070,7 +9070,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "Ruthanne Poole, before the shellac and before the lie. Keep her out of the sun.",
+  "desc": "The only recordings of Ruthanne Poole's songs. They melt in the sun, so drive carefully.",
   "pickups": [
    {
     "mission": "sm_showbiz_five_dollars",
@@ -9093,7 +9093,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "radio",
-  "desc": "Heavy as a skillet. Half the country is on the far side of it.",
+  "desc": "A heavy microphone that belongs to the radio station.",
   "pickups": [
    {
     "mission": "sm_showbiz_other_side",
@@ -9116,7 +9116,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "radio",
-  "desc": "Property of Station WDT. It hums before anybody else does.",
+  "desc": "It makes the sound strong enough to send along a telephone wire.",
   "pickups": [
    {
     "mission": "sm_showbiz_other_side",
@@ -9139,7 +9139,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "coil",
-  "desc": "Half a mile of it. Enough to reach from Pearl's field to New York, if you are rude to a pole.",
+  "desc": "Half a mile of wire, to connect the microphone to the telephone line.",
   "pickups": [
    {
     "mission": "sm_showbiz_other_side",
@@ -9162,7 +9162,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "No film in it, and there never was. Everything else about the picture is real.",
+  "desc": "There is no film in it, so these people are not making a movie.",
   "pickups": [
    {
     "mission": "sm_showbiz_picture",
@@ -9185,7 +9185,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "sack",
-  "desc": "Folded, and brought along by a film company with no mail.",
+  "desc": "A film company does not need these. A gang of mail robbers does.",
   "pickups": [
    {
     "mission": "sm_showbiz_picture",
@@ -9208,7 +9208,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "One page. They go in, they come out, they drive east.",
+  "desc": "The script is only one page long. It is a plan for a robbery.",
   "pickups": [
    {
     "mission": "sm_showbiz_picture",
@@ -9231,7 +9231,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "\"Her Honor at Stake\". Fourteen artistes, and a pasted strip that says CLOSED.",
+  "desc": "It names the fourteen actors of a theater company that has closed.",
   "pickups": [
    {
     "mission": "sm_showbiz_understudies",
@@ -9254,7 +9254,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "For coming back in from the lobby. Pressed, hung up, and not needed.",
+  "desc": "Lottie ironed it and hung it up before she disappeared.",
   "pickups": [
    {
     "mission": "sm_showbiz_box",
@@ -9277,7 +9277,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "Every trick in the act, drawn and dated. He is in the drawings too. He is waving.",
+  "desc": "Lottie drew every magic trick in it and signed the drawings. So the tricks were hers.",
   "pickups": [
    {
     "mission": "sm_showbiz_box",
@@ -9300,7 +9300,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "For Tuesday. She had vanished on the Saturday.",
+  "desc": "A ticket for Tuesday. Lottie disappeared on the Saturday before.",
   "pickups": [
    {
     "mission": "sm_showbiz_box",
@@ -9323,7 +9323,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Left hand, with a strip of lead sewn in. The champion has not been told.",
+  "desc": "There is a piece of lead sewn into it, so that the boxer hits harder.",
   "pickups": [
    {
     "mission": "sm_showbiz_river",
@@ -9346,7 +9346,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "can",
-  "desc": "Water, and something to sleep on. Nobody has drunk from it yet.",
+  "desc": "Somebody has put a sleeping medicine into the water.",
   "pickups": [
    {
     "mission": "sm_showbiz_river",
@@ -9369,7 +9369,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "Coffee rings on every place you ever stopped. She always had the pie.",
+  "desc": "Miss Pym has marked every place where you have stopped.",
   "pickups": [
    {
     "mission": "sm_showbiz_hour",
@@ -9392,7 +9392,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cup",
-  "desc": "A horse, if you do it right. There is a letter from his mother tucked in the left one.",
+  "desc": "He makes the sound of a horse with them on the radio. There is a letter from his mother inside.",
   "pickups": [
    {
     "mission": "sm_showbiz_hour",
@@ -9415,7 +9415,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "bunch",
-  "desc": "He is a loser, which is not the same as an informer.",
+  "desc": "They show that Mr. Mackey has lost a lot of money on horses.",
   "pickups": [
    {
     "mission": "sm_showbiz_hour",
@@ -9438,7 +9438,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "frame",
-  "desc": "A body, a lamp and a bare floor. Look at the bottom left. That is a man's life.",
+  "desc": "The photographer took this before he moved things around. There is no hat in it.",
   "pickups": [
    {
     "mission": "sm_showbiz_hat",
@@ -9461,7 +9461,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "box",
-  "desc": "A gray hat, a doll and one lady's shoe. Something for the eye to land on.",
+  "desc": "Ansel Kettering put these things into his photographs to make them more interesting.",
   "pickups": [
    {
     "mission": "sm_showbiz_hat",
@@ -9484,7 +9484,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "radio",
-  "desc": "Tuned to the police. That is how he is always first. The rest he arranged.",
+  "desc": "He listens to the police on it, so he is always the first to arrive.",
   "pickups": [
    {
     "mission": "sm_showbiz_hat",
@@ -9509,7 +9509,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "small_box",
-  "desc": "Bent spring steel in a leather fold. Opens doors, tills and cheap safes, and is hard to explain."
+  "desc": "For opening doors, tills and simple safes. They can break."
  },
  {
   "id": "lockpick_fine",
@@ -9527,7 +9527,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "roll",
-  "desc": "Twenty-two pieces, German, one missing. Whoever is missing it is probably missing it badly."
+  "desc": "Twenty-two very good tools. You can open difficult locks, and they do not break."
  },
  {
   "id": "skeleton_keys",
@@ -9546,7 +9546,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Fits one hotel room in three. The other two are somebody shouting."
+  "desc": "They open some hotel rooms and simple doors."
  },
  {
   "id": "crowbar",
@@ -9567,7 +9567,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "The loud key. Forces doors, crates and strongboxes."
+  "desc": "Breaks open doors and boxes. It is loud."
  },
  {
   "id": "bolt_cutters",
@@ -9588,7 +9588,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "For chain, for padlocks, and for the fence round something."
+  "desc": "For cutting chains, padlocks and strong fences."
  },
  {
   "id": "wire_cutters",
@@ -9608,7 +9608,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "For telephone lines and fences. Hank Dillard will forgive you the money before he forgives you the fence."
+  "desc": "For cutting fences and telephone lines."
  },
  {
   "id": "stethoscope",
@@ -9628,7 +9628,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "coil",
-  "desc": "Lets you hear the tumblers fall. The doctor will assume you are a doctor."
+  "desc": "With this you can hear the lock of a safe click, and find the right numbers."
  },
  {
   "id": "safe_drill",
@@ -9649,7 +9649,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "machine",
-  "desc": "Six bits, one of them good. A cheap safe takes four minutes and a strong stomach."
+  "desc": "Drills through a cheap safe in about four minutes. It makes some noise."
  },
  {
   "id": "cutting_torch",
@@ -9671,7 +9671,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "machine",
-  "desc": "Oxygen, acetylene and a pair of black goggles. Goes through a vault door, given the evening."
+  "desc": "Burns through the door of a vault. It is slow, heavy and bright."
  },
  {
   "id": "nitro_vial",
@@ -9692,7 +9692,7 @@
   "legal": "illegal",
   "icon": "i_tool",
   "shape": "bottle",
-  "desc": "Josef Nowak's, or somebody's worse. Carry it slowly. Everything, slowly."
+  "desc": "Nitroglycerine, a very strong explosive. Move slowly, or it will explode in your pocket."
  },
  {
   "id": "blasting_cap",
@@ -9711,7 +9711,7 @@
   "legal": "illegal",
   "icon": "i_tool",
   "shape": "small_box",
-  "desc": "Ten. No sneezing."
+  "desc": "You need one to set off dynamite."
  },
  {
   "id": "fuse_coil",
@@ -9731,7 +9731,7 @@
   "legal": "illegal",
   "icon": "i_tool",
   "shape": "coil",
-  "desc": "A foot a minute, more or less. More, if it is damp. Less, if you are."
+  "desc": "It burns for thirty seconds, so that you can get away from the dynamite."
  },
  {
   "id": "charge_bundle",
@@ -9752,7 +9752,7 @@
   "legal": "illegal",
   "icon": "i_tool",
   "shape": "roll",
-  "desc": "Three sticks, tape and a cap. For a vault door, a bridge, or a bad decision."
+  "desc": "Three sticks of dynamite tied together. Strong enough for a vault or a bridge."
  },
  {
   "id": "detonator",
@@ -9772,7 +9772,7 @@
   "legal": "illegal",
   "icon": "i_tool",
   "shape": "machine",
-  "desc": "Sixty metres of wire and a handle that wants both hands and a clear conscience."
+  "desc": "Sets off dynamite from sixty yards away."
  },
  {
   "id": "flashlight",
@@ -9792,7 +9792,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "Two cells. Finds more in a dark house, including you."
+  "desc": "Light for dark places. Other people can see it too."
  },
  {
   "id": "lantern",
@@ -9813,7 +9813,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "Lights a barn, a camp or a line of track. Green glass is ten cents extra, and up at Slim's it means something."
+  "desc": "A lamp for a barn or a camp. It can start a fire if it falls."
  },
  {
   "id": "carbide_lamp",
@@ -9834,7 +9834,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "Clips to a cap. Leaves both hands free and writes your name in soot on the roof."
+  "desc": "You wear it on your cap, so that both your hands are free."
  },
  {
   "id": "candle",
@@ -9855,7 +9855,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Twelve. For the dark, and for the table when there is somebody at it."
+  "desc": "Twelve candles. They give only a little light."
  },
  {
   "id": "rope",
@@ -9875,7 +9875,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "coil",
-  "desc": "Fifty feet of sisal. Ties up a clerk, a boat or a Chevrolet."
+  "desc": "Fifty feet. For tying somebody up, or for towing a boat."
  },
  {
   "id": "handcuffs",
@@ -9892,7 +9892,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "With a key, for once. Better manners than rope and quicker."
+  "desc": "Quicker than rope, and they come with a key."
  },
  {
   "id": "twine",
@@ -9913,7 +9913,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "roll",
-  "desc": "Holds a parcel, a tailgate or a trip bell."
+  "desc": "For tying up parcels, or for making a simple alarm."
  },
  {
   "id": "sewing_kit",
@@ -9932,7 +9932,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "small_box",
-  "desc": "Mends a coat with a hole in it. The hole should be on the outside of the story."
+  "desc": "Mends torn clothes, so that nobody sees the bullet holes."
  },
  {
   "id": "camera",
@@ -9953,7 +9953,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Eight pictures a roll. The whole trouble with it is that it works."
+  "desc": "Takes eight pictures on a roll of film. If the police find the film, they will know your face."
  },
  {
   "id": "camera_folding",
@@ -9974,7 +9974,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "A real lens, in a leather case. Opal Reeves had one like it until she met the Bankers' Association."
+  "desc": "Takes sharper pictures than the cheap box camera."
  },
  {
   "id": "camera_film",
@@ -9993,7 +9993,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "roll",
-  "desc": "Eight exposures. In this country everyone gets their picture taken once too often."
+  "desc": "Eight pictures."
  },
  {
   "id": "film_exposed",
@@ -10012,7 +10012,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "roll",
-  "desc": "Wound off, licked shut, and nobody knows yet what is on it. Neither will you, until somebody has stood in the dark with it."
+  "desc": "Pictures that nobody has developed yet. Take the film to a darkroom before somebody else does."
  },
  {
   "id": "photo_negatives",
@@ -10031,7 +10031,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "envelope",
-  "desc": "Black faces, white shadows. Whoever has these can make as many of the others as they like."
+  "desc": "With these you can make as many copies of a photograph as you want."
  },
  {
   "id": "photo_print",
@@ -10050,7 +10050,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "paper",
-  "desc": "Two and a half inches by four and a quarter, with a white edge. Written on the back in pencil: nothing, yet."
+  "desc": "A small photograph on paper."
  },
  {
   "id": "darkroom_outfit",
@@ -10069,7 +10069,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Three trays, a ruby lamp, a clip for the drying. The booklet shows a father and son doing it in the bath, delighted."
+  "desc": "Three trays and a red lamp, for developing film yourself in any dark room."
  },
  {
   "id": "darkroom_chemicals",
@@ -10088,7 +10088,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "small_box",
-  "desc": "Enough for one roll. Smells of vinegar and pennies, and turns the fingernails brown, which a sheriff who reads may notice."
+  "desc": "Enough to develop one roll of film. You need the home outfit too."
  },
  {
   "id": "ear_cotton",
@@ -10109,7 +10109,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "small_box",
-  "desc": "Two plugs. Makes a gun a slammed door, and a warning a mumble."
+  "desc": "Protects your ears from loud guns, but you also hear less."
  },
  {
   "id": "field_glasses",
@@ -10129,7 +10129,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "case",
-  "desc": "Six-power, army strap. Shows you a roadblock while it is still an opinion."
+  "desc": "You can see a roadblock from far away, before the police see you."
  },
  {
   "id": "telescope_brass",
@@ -10147,7 +10147,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "A river pilot's. One eye at a time, like most people in Sol's shop."
+  "desc": "You can see even farther than with field glasses."
  },
  {
   "id": "compass",
@@ -10166,7 +10166,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Points at Kansas. In a black blizzard that is worth more than the car."
+  "desc": "Shows you which way north is. Very useful in a dust storm."
  },
  {
   "id": "watch_dollar",
@@ -10186,7 +10186,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Loses ten minutes a day, but it is a dollar's worth of time all the same."
+  "desc": "A cheap watch. It loses ten minutes a day."
  },
  {
   "id": "hammer",
@@ -10206,7 +10206,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "Drives nails, draws nails, and settles a shutter in a wind."
+  "desc": "For nails and small repairs."
  },
  {
   "id": "handsaw",
@@ -10225,7 +10225,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "For wood. Used on a shotgun it makes a poor noise and a bad gun."
+  "desc": "For wood."
  },
  {
   "id": "hacksaw",
@@ -10245,7 +10245,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Shortens a barrel, or a sentence. Bread was never big enough to hide one."
+  "desc": "Cuts metal. You can shorten a gun with it, or cut through a prison bar."
  },
  {
   "id": "nails",
@@ -10265,7 +10265,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "sack",
-  "desc": "Tenpenny. Man's building something or burying something."
+  "desc": "For nailing boards over a window or a door."
  },
  {
   "id": "roofing_tacks",
@@ -10284,7 +10284,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Out of a back window at sixty, they are the cheapest policeman-stopper sold."
+  "desc": "Throw them out of the car, and the police cars behind you will get flat tyres."
  },
  {
   "id": "tack_board",
@@ -10303,7 +10303,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "A yard of pine with two dozen reasons to slow down."
+  "desc": "Lay it across the road to give a car flat tyres."
  },
  {
   "id": "shovel",
@@ -10324,7 +10324,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "For ditches, stashes, sand drifts and the other thing."
+  "desc": "For digging a hole, or for digging a car out of the sand."
  },
  {
   "id": "axe",
@@ -10345,7 +10345,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Opens a tree, a barricade, or a locked door in one sentence."
+  "desc": "Breaks down a door or cuts down a tree."
  },
  {
   "id": "pickaxe",
@@ -10365,7 +10365,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Two ends, both work."
+  "desc": "For digging in hard ground."
  },
  {
   "id": "machete",
@@ -10386,7 +10386,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "blade",
-  "desc": "For cane, for bayou, for Remy's opinion of a bayou."
+  "desc": "A long knife for cutting a way through the swamp."
  },
  {
   "id": "oil_can",
@@ -10406,7 +10406,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "can",
-  "desc": "Two drops on a hinge and a door minds its own business."
+  "desc": "Put oil on a door's hinges, and it will open without a sound."
  },
  {
   "id": "grease_paint",
@@ -10423,7 +10423,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "A tin of faces. Hazel at the Palace knows who left it, and why he left."
+  "desc": "Changes your face, so that people do not recognize you."
  },
  {
   "id": "false_moustache",
@@ -10441,7 +10441,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Real hair, spirit gum, and an air of being somebody's uncle. Do not sneeze."
+  "desc": "Makes you harder to recognize. It can fall off."
  },
  {
   "id": "surveyor_kit",
@@ -10460,7 +10460,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "case",
-  "desc": "Stand in any road in America with this and people will bring you water and tell you things."
+  "desc": "Stand by the road with it, and people think that you work for the county."
  },
  {
   "id": "salesman_case",
@@ -10478,7 +10478,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "case",
-  "desc": "Brushes on top. There is a tray, and there is what is under the tray."
+  "desc": "A case with brushes on top. You can hide something underneath."
  },
  {
   "id": "violin_case",
@@ -10495,7 +10495,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "case",
-  "desc": "A Thompson fits, if you take off the stock and any reputation as a musician."
+  "desc": "A Thompson gun fits inside."
  },
  {
   "id": "bread_box",
@@ -10514,7 +10514,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "parcel",
-  "desc": "Emma would never. Cumie would like to know who has been talking."
+  "desc": "You can smuggle something small into a prison in it."
  },
  {
   "id": "playing_whistle",
@@ -10534,7 +10534,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Two notes means a car. One long note means it is that car."
+  "desc": "For giving signals to your friends."
  },
  {
   "id": "police_whistle",
@@ -10551,7 +10551,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "trinket",
-  "desc": "Nothing empties an alley like it, or sends a real one running the wrong way."
+  "desc": "Blow it, and the police will run to the wrong place."
  },
  {
   "id": "megaphone",
@@ -10568,7 +10568,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "can",
-  "desc": "From a high school that has let the team go."
+  "desc": "Makes your voice much louder, so that a crowd can hear you."
  },
  {
   "id": "headphones_wire",
@@ -10587,7 +10587,7 @@
   "legal": "quiet",
   "icon": "i_tool",
   "shape": "machine",
-  "desc": "Clip it to a wire and you can hear Captain Teller breathing."
+  "desc": "Clip it to a telephone wire, and you can listen to other people's calls."
  },
  {
   "id": "lineman_spurs",
@@ -10606,7 +10606,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "shoes",
-  "desc": "Up a pole in twenty seconds. Down in twenty, or two."
+  "desc": "With these you can climb a telephone pole quickly."
  },
  {
   "id": "kerosene",
@@ -10627,7 +10627,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "can",
-  "desc": "A gallon. Lamps, stoves, and evidence."
+  "desc": "Fuel for lamps and stoves. You can also burn something down with it."
  },
  {
   "id": "glass_cutter",
@@ -10646,7 +10646,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "tool",
-  "desc": "A quiet circle, a rubber cup, and a draught where there was a window."
+  "desc": "Cuts a hole in a window without any noise."
  },
  {
   "id": "branding_iron",
@@ -10663,7 +10663,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Double R. There was another one, for a wedding."
+  "desc": "For marking cattle with the sign of the Double R ranch."
  },
  {
   "id": "trap_steel",
@@ -10683,7 +10683,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "machine",
-  "desc": "Remy's are older than Remy. Mind the leaves."
+  "desc": "For catching animals. Be careful where you step."
  },
  {
   "id": "gas_mask",
@@ -10704,7 +10704,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "cloth",
-  "desc": "From the last one. The next one will need better."
+  "desc": "Protects you from tear gas and dust. It was made for the World War."
  },
  {
   "id": "sandbag",
@@ -10723,7 +10723,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "sack",
-  "desc": "Eighteen kilos of river, to keep out the rest of it."
+  "desc": "Heavy. It stops bullets."
  },
  {
   "id": "tin_cup",
@@ -10743,7 +10743,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "cup",
-  "desc": "A name scratched on the bottom, then another name."
+  "desc": "For drinking water."
  },
  {
   "id": "canteen",
@@ -10762,7 +10762,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "can",
-  "desc": "Holds a quart and a dent."
+  "desc": "Holds a quart of water."
  },
  {
   "id": "crutch",
@@ -10782,7 +10782,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Nobody searches a crutch. Nobody ever seems to be proud of that."
+  "desc": "You can walk with an injured leg. People also believe that you are harmless."
  },
  {
   "id": "prayer_book",
@@ -10802,7 +10802,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "book",
-  "desc": "Open it, look sorry, and walk past the deputy."
+  "desc": "Carry it, and people take you for a churchgoer."
  },
  {
   "id": "catfish",
@@ -10824,7 +10824,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Whiskers, mud and forty minutes of argument."
+  "desc": "The most common fish in the river. Good to eat or to sell."
  },
  {
   "id": "flathead_catfish",
@@ -10846,7 +10846,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "The big one, under the drowned car at White Rock. Ned has a name for it he will not tell you."
+  "desc": "A very big catfish. The largest lives under the sunken car at White Rock."
  },
  {
   "id": "bass_largemouth",
@@ -10868,7 +10868,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Goes for anything that looks insulted."
+  "desc": "It fights hard when you catch it, and it tastes good."
  },
  {
   "id": "sunfish",
@@ -10890,7 +10890,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Six to the pan. Children catch them on bent pins and never forget it."
+  "desc": "Six small fish. Children catch them easily."
  },
  {
   "id": "crappie",
@@ -10912,7 +10912,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Better eating than the name."
+  "desc": "A small fish that tastes better than most."
  },
  {
   "id": "gar",
@@ -10933,7 +10933,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Mostly teeth and grudge. Remy sells the scales to a man in New Orleans."
+  "desc": "A huge fish with long teeth. Not good to eat, but Remy sells its scales in New Orleans."
  },
  {
   "id": "trout_brown",
@@ -10955,7 +10955,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Out of a spring creek below Granny's. She counts them."
+  "desc": "The best fish to eat. It lives in the cold creek below Granny's cabin."
  },
  {
   "id": "turtle",
@@ -10974,7 +10974,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Soup, if you win."
+  "desc": "Good for soup. It bites hard, so hold it by the tail."
  },
  {
   "id": "crawfish_sack",
@@ -10995,7 +10995,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "sack",
-  "desc": "Alive, and opinionated about it."
+  "desc": "Live crawfish. Boil them, and they feed four people."
  },
  {
   "id": "pelt_raccoon",
@@ -11012,7 +11012,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "College boys want coats. God bless the college boys."
+  "desc": "College boys pay well for coats made of raccoon fur."
  },
  {
   "id": "pelt_muskrat",
@@ -11029,7 +11029,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "On its way to becoming mink."
+  "desc": "A cheap fur. Coat makers dye it and sell it as mink."
  },
  {
   "id": "pelt_mink",
@@ -11046,7 +11046,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "One good one pays a month's rent, which is why he set forty traps."
+  "desc": "The most valuable fur here. One is worth a month's rent."
  },
  {
   "id": "pelt_fox",
@@ -11063,7 +11063,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "Red. Somebody will wear it to church with the head on."
+  "desc": "Red fur for collars and scarves."
  },
  {
   "id": "hide_deer",
@@ -11080,7 +11080,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "Gloves for six, or a poor man's rug."
+  "desc": "Soft leather for gloves."
  },
  {
   "id": "hide_cow",
@@ -11097,7 +11097,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "roll",
-  "desc": "With the brand cut out of it, a good deal more interesting."
+  "desc": "A cow's skin for leather. If the owner's mark has been cut out, the cow was stolen."
  },
  {
   "id": "hide_alligator",
@@ -11114,7 +11114,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "roll",
-  "desc": "Seven feet. Goes to Paris and comes back a handbag."
+  "desc": "Alligator skin for shoes and handbags."
  },
  {
   "id": "antlers",
@@ -11131,7 +11131,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "frame",
-  "desc": "Ten points. The Double R has eleven of these and a hat on each."
+  "desc": "Deer horns with ten points. People hang them on the wall."
  },
  {
   "id": "venison",
@@ -11152,7 +11152,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "parcel",
-  "desc": "The board says beef. The honest ones say it is not."
+  "desc": "Half a deer. Enough meat for eight meals."
  },
  {
   "id": "rabbits",
@@ -11173,7 +11173,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "A dime each to a butcher, or free to a farmer who counts his own as crops."
+  "desc": "Two rabbits. Easy to sell to a butcher."
  },
  {
   "id": "quail",
@@ -11194,7 +11194,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "White-tablecloth birds. The hotel does not ask about the season."
+  "desc": "Two small birds. The hotel pays well for them."
  },
  {
   "id": "jackrabbit_ears",
@@ -11211,7 +11211,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "trinket",
-  "desc": "Cimarron County pays a nickel the pair, being out of better ideas."
+  "desc": "Rabbits eat the farmers' crops, so the county pays a nickel for every pair of ears."
  },
  {
   "id": "coyote_scalp",
@@ -11228,7 +11228,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "cloth",
-  "desc": "A dollar bounty, paid at the courthouse, in silver, by a man holding his nose."
+  "desc": "Coyotes kill calves and sheep, so the county pays a dollar for each one."
  },
  {
   "id": "ginseng",
@@ -11243,7 +11243,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "bunch",
-  "desc": "A pound, dried. Granny knows where it grows and will lie to you about it gladly."
+  "desc": "A dried root that is used as medicine. It is rare and valuable. Granny knows where it grows."
  },
  {
   "id": "wild_honey",
@@ -11261,7 +11261,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "can",
-  "desc": "With some of the owners still in it."
+  "desc": "Honey from wild bees. Some of the bees are still in it."
  },
  {
   "id": "eggs_crate",
@@ -11278,7 +11278,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Thirty dozen. Cricket Malloy has never lost one. She has lost doors."
+  "desc": "Thirty dozen eggs. Drive carefully."
  },
  {
   "id": "hen",
@@ -11296,7 +11296,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Lays most days. Has decided views about being carried."
+  "desc": "A live chicken that lays eggs."
  },
  {
   "id": "milk_can",
@@ -11315,7 +11315,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "can",
-  "desc": "Ten gallons. Farmers pour it in the ditch at this price, and there are children in the ditch."
+  "desc": "Ten gallons. Farmers get so little for milk that some of them pour it away."
  },
  {
   "id": "corn_bushel",
@@ -11335,13 +11335,13 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "sack",
-  "desc": "Ten cents, and coal is twelve, so they burn it. It smells like Sunday.",
+  "desc": "Corn is so cheap that farmers burn it in the stove instead of coal.",
   "later": [
    {
     "from": "1933-10-01",
     "price": 0.42,
     "sell": 0.34,
-    "desc": "A bushel of corn. The government is lending forty-five cents on it, sealed in the crib, and nobody burns it any more."
+    "desc": "The government now lends farmers money on their corn, so the price has gone up."
    }
   ]
  },
@@ -11360,7 +11360,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "sack",
-  "desc": "Cost sixty to grow. That is the whole depression in one bag.",
+  "desc": "It costs a farmer sixty cents to grow this, and he sells it for less.",
   "later": [
    {
     "from": "1933-07-01",
@@ -11385,13 +11385,13 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Five hundred pounds, or four hundred and six by Royce Caldwell's thumb.",
+  "desc": "Five hundred pounds of cotton. You need a truck.",
   "later": [
    {
     "from": "1933-08-01",
     "price": 48,
     "sell": 39,
-    "desc": "Five hundred pounds. The government has just paid the county to plow a third of it back under, and the mules would not do it: they were trained all their lives not to walk on cotton."
+    "desc": "Five hundred pounds of cotton. The government paid farmers to destroy part of the crop, so the price has gone up."
    }
   ]
  },
@@ -11412,7 +11412,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Parker County. Bruise one and Bessie hears it."
+  "desc": "Fresh peaches for the market. They spoil in five days."
  },
  {
   "id": "hog",
@@ -11430,7 +11430,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Three cents a pound on the hoof. Holds opinions about the back seat of a Ford."
+  "desc": "A live pig. It will ride in a car, but it will not enjoy it."
  },
  {
   "id": "steer",
@@ -11448,7 +11448,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "animal",
-  "desc": "Read the brand. Somebody else will."
+  "desc": "A live steer. Check the mark on its side, because it shows who the owner is."
  },
  {
   "id": "sugar_crate",
@@ -11466,7 +11466,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "A hundred pounds. The grocer writes down who bought it, and then does not."
+  "desc": "A hundred pounds. Moonshiners need it to make whiskey."
  },
  {
   "id": "mash_yeast",
@@ -11483,7 +11483,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "box",
-  "desc": "Bakers use it by the ounce. Bakers."
+  "desc": "Bakers use it for bread, and moonshiners use it for whiskey."
  },
  {
   "id": "copper_tubing",
@@ -11501,7 +11501,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "coil",
-  "desc": "For a radiator, officer."
+  "desc": "Moonshiners use it to build stills. If a policeman asks, it is for a radiator."
  },
  {
   "id": "still_small",
@@ -11519,7 +11519,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "machine",
-  "desc": "Copper, four rivets, no name. Granny can tell you whose by the smell."
+  "desc": "A machine for making whiskey. It is illegal to own one."
  },
  {
   "id": "case_moonshine",
@@ -11540,7 +11540,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twelve jars in straw. Hums a little on a washboard road.",
+  "desc": "Twelve jars of homemade whiskey. Buy it in the hills and sell it in the city. Illegal.",
   "later": [
    {
     "from": "1933-12-06",
@@ -11567,7 +11567,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twelve pints, all with the same good signature.",
+  "desc": "Twelve pints of good whiskey. Illegal until the end of Prohibition.",
   "later": [
    {
     "from": "1933-12-06",
@@ -11594,7 +11594,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twelve fifths. For this much money people send a second car.",
+  "desc": "Twelve bottles of smuggled whiskey. So valuable that other gangs will try to steal it from you.",
   "later": [
    {
     "from": "1933-12-06",
@@ -11620,7 +11620,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Half-barrel. Before April of '33 it was worth three times this and several people's teeth."
+  "desc": "A big barrel of beer. You need a truck."
  },
  {
   "id": "barrel_rum",
@@ -11639,7 +11639,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Off a boat with no name at the Red River docks, on a Saturday."
+  "desc": "Smuggled up the Red River by boat. You need a truck."
  },
  {
   "id": "crate_radios",
@@ -11659,7 +11659,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Six, in excelsior. THIS SIDE UP, says the side that is down."
+  "desc": "Six new radios, stolen from a train."
  },
  {
   "id": "crate_tyres",
@@ -11677,7 +11677,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Four, still wrapped. Harvey somebody will be upset."
+  "desc": "Four new truck tyres, stolen."
  },
  {
   "id": "crate_shoes",
@@ -11697,7 +11697,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twenty-four pair. All left, if you stole them from the wrong end of the car."
+  "desc": "Twenty-four pairs of new shoes, stolen from a train."
  },
  {
   "id": "crate_cigarettes",
@@ -11716,7 +11716,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Ten thousand. The state wants three dollars of tax on it, so it moves at night with the lights out."
+  "desc": "Ten thousand cigarettes. Nobody has paid tax on them, so they are cheap and illegal."
  },
  {
   "id": "crate_canned",
@@ -11735,7 +11735,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twenty-four, mixed, no labels. Supper is a surprise."
+  "desc": "Twenty-four cans without labels. You do not know what is in them."
  },
  {
   "id": "crate_tools",
@@ -11753,7 +11753,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Stamped PROPERTY OF S.F. RY. on every handle. Sandpaper is a nickel."
+  "desc": "Tools with the name of the railroad on every handle, so people can see that they are stolen."
  },
  {
   "id": "crate_cloth",
@@ -11773,7 +11773,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Eighteen bolts, spring patterns, going to waste in a siding."
+  "desc": "Eighteen rolls of dress cloth, stolen from a train."
  },
  {
   "id": "crate_medicine",
@@ -11792,7 +11792,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Gauze, ether, iodine. Somebody is waiting for this. You could drive it to them."
+  "desc": "Bandages and medicine for a hospital. You can sell them, or take them to the hospital."
  },
  {
   "id": "barrel_gasoline",
@@ -11812,7 +11812,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Fifty gallons, run past the Kilgore quota at night. Crude is a dime a barrel this month, and water is a nickel a glass."
+  "desc": "Fifty gallons. It comes from an oil field that sells more than the law allows."
  },
  {
   "id": "drum_kerosene",
@@ -11829,7 +11829,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "For lamps, up where the wires do not go."
+  "desc": "Fuel for lamps, for houses that have no electricity."
  },
  {
   "id": "scrap_iron",
@@ -11847,7 +11847,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "machine",
-  "desc": "Seven dollars a ton. Japan is buying, Tully says, and wonders what for."
+  "desc": "Old iron. Tully buys it by weight."
  },
  {
   "id": "copper_wire",
@@ -11865,7 +11865,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "coil",
-  "desc": "A quarter-mile of somebody's telephone conversation."
+  "desc": "Telephone wire. Somebody has cut it off the poles."
  },
  {
   "id": "lead_pigs",
@@ -11883,7 +11883,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Out of the mine's own yard. Three cents a pound, and it cost more than that to breathe."
+  "desc": "Heavy bars of lead, stolen from the mine."
  },
  {
   "id": "lumber_load",
@@ -11900,7 +11900,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Longleaf, green. Axel cut it. It has not noticed him either."
+  "desc": "Fresh pine boards from Axel's sawmill. You need a truck."
  },
  {
   "id": "coal_sack",
@@ -11919,7 +11919,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "sack",
-  "desc": "Picked up along the line by people who wave to the fireman. The kind ones throw some off."
+  "desc": "Poor people pick it up along the railroad tracks."
  },
  {
   "id": "cement_sacks",
@@ -11936,7 +11936,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "sack",
-  "desc": "From the kilns. You will be sneezing grey till June."
+  "desc": "Cement from the works in West Dallas. You need a truck."
  },
  {
   "id": "nitro_crate",
@@ -11956,7 +11956,7 @@
   "legal": "illegal",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "A hundred sticks. It's from Tuesday. It's old."
+  "desc": "A hundred sticks. They are old, so they may explode if you drive too fast."
  },
  {
   "id": "ice_block",
@@ -11974,7 +11974,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "crate",
-  "desc": "Twenty-five pounds. Two cents a chip, and looking is one."
+  "desc": "Twenty-five pounds. It keeps food and medicine cold until it melts."
  },
  {
   "id": "pocket_watch",
@@ -11994,7 +11994,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Somebody's railroad watch. It is right, and he will be late."
+  "desc": "A good watch that belonged to a railroad man."
  },
  {
   "id": "watch_silver",
@@ -12011,7 +12011,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "A lid that clicks. Inside the lid, a girl in a hat, about 1905."
+  "desc": "A silver watch with a lid. There is a photograph of a girl inside."
  },
  {
   "id": "gold_watch",
@@ -12031,7 +12031,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Eighteen-carat case, seventeen jewels, forty years' service to a railroad that did not last them."
+  "desc": "Solid gold. A railroad gave it to somebody for forty years of work."
  },
  {
   "id": "wristwatch",
@@ -12051,7 +12051,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "White gold, no bigger than a dime. You have to ask it twice."
+  "desc": "A very small watch made of white gold."
  },
  {
   "id": "wedding_ring",
@@ -12066,7 +12066,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Engraved. Best not to read it."
+  "desc": "There are two names and a date inside."
  },
  {
   "id": "signet_ring",
@@ -12081,7 +12081,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Three initials. Two of them match the letterhead."
+  "desc": "A ring with the owner's initials on it, so people can find out whose it was."
  },
  {
   "id": "diamond_ring",
@@ -12100,7 +12100,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Three-quarters of a carat, and a little window behind it to make it look like more."
+  "desc": "A real diamond. It is worth a lot of money."
  },
  {
   "id": "diamonds",
@@ -12117,7 +12117,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "envelope",
-  "desc": "A paper fold of small stones. Nothing in the world looks so much like nothing."
+  "desc": "A few small diamonds in a folded paper. Easy to hide and worth a fortune."
  },
  {
   "id": "sapphire_pin",
@@ -12136,7 +12136,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Cornflower blue, platinum front, gold back, somebody's twentieth anniversary."
+  "desc": "A blue stone in platinum. A present for a twentieth wedding anniversary."
  },
  {
   "id": "necklace",
@@ -12155,7 +12155,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Cultured, but the fence does not mind."
+  "desc": "Real pearls."
  },
  {
   "id": "paste_necklace",
@@ -12172,7 +12172,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Glass and fish scale. Mr. Clore could not tell you which it is, because he can."
+  "desc": "False pearls. They look real, but a jeweler sees the difference."
  },
  {
   "id": "brooch",
@@ -12189,7 +12189,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Carved shell in a gold mount. A lady looking left, away from whatever happened."
+  "desc": "A piece of jewelry with a lady's face carved in shell."
  },
  {
   "id": "locket",
@@ -12206,7 +12206,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Two photographs, one cut to fit in a hurry."
+  "desc": "A small gold case with two photographs in it."
  },
  {
   "id": "earrings_garnet",
@@ -12223,7 +12223,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Old stones, new hooks. Bohemian, says Sol, who says it of everything red."
+  "desc": "Old dark red stones."
  },
  {
   "id": "cufflinks",
@@ -12240,7 +12240,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Onyx. A gift from the firm. The firm is now a shoe store."
+  "desc": "Black stones in gold, for a man's shirt."
  },
  {
   "id": "stickpin",
@@ -12257,7 +12257,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Seven chip diamonds, one missing, which is where the luck got out."
+  "desc": "A pin for a necktie, with six small diamonds. A seventh is missing."
  },
  {
   "id": "cigarette_case",
@@ -12274,7 +12274,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Has a dent the size of a .22 and a story the size of a house."
+  "desc": "There is a dent in it from a small bullet."
  },
  {
   "id": "hip_flask",
@@ -12291,7 +12291,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Curved to fit a judge."
+  "desc": "For whiskey. It fits in a trouser pocket."
  },
  {
   "id": "silverware",
@@ -12306,7 +12306,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Service for six, wrapped in a tablecloth."
+  "desc": "Knives, forks and spoons for six people."
  },
  {
   "id": "silver_teapot",
@@ -12323,7 +12323,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Pot, jug, basin, and a crest that is mostly a goose."
+  "desc": "A teapot, a milk jug and a sugar bowl."
  },
  {
   "id": "candlesticks",
@@ -12340,7 +12340,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Heavier than they look, and emptier than an altar looks without them."
+  "desc": "Two heavy candlesticks from a church."
  },
  {
   "id": "communion_cup",
@@ -12357,7 +12357,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Silver, worn thin on one side by three generations of the same mouths. Most fences would sooner not."
+  "desc": "Stolen from a church. Most dealers do not want to buy it."
  },
  {
   "id": "gold_tooth",
@@ -12372,7 +12372,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Do not ask. Sol did not ask either, he just moved the tray."
+  "desc": "Somebody's tooth. It is real gold."
  },
  {
   "id": "gold_coins",
@@ -12389,19 +12389,19 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Ten, at twenty dollars each. Money, in the old sense.",
+  "desc": "Ten gold coins of twenty dollars each.",
   "later": [
    {
     "from": "1933-05-01",
     "price": 215,
     "sell": 165,
-    "desc": "Ten double eagles. Since the first of May it has been a crime to keep them, so everyone who has them has buried them."
+    "desc": "Ten gold coins. Since May 1933 it has been against the law to keep them, so sell them quietly."
    },
    {
     "from": "1934-02-01",
     "price": 338,
     "sell": 255,
-    "desc": "Ten double eagles, still a crime to keep. The President has said gold is thirty-five dollars an ounce, and every fence in Texas can multiply."
+    "desc": "Ten gold coins. They are still illegal, but the price of gold has gone up, so they are worth more."
    }
   ]
  },
@@ -12418,7 +12418,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Three ounces, out of a mattress in Hot Springs. There is no gold in Arkansas."
+  "desc": "A small bag with three ounces of gold. Somebody hid it in a mattress."
  },
  {
   "id": "silver_coins",
@@ -12435,7 +12435,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "sack",
-  "desc": "A hundred cartwheels. Six pounds of spending money, and it sings when you run."
+  "desc": "A hundred silver dollars. Heavy and noisy."
  },
  {
   "id": "coin_collection",
@@ -12450,7 +12450,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "In a cigar box, each one in an envelope, each envelope in a schoolmaster's hand."
+  "desc": "Old coins that a schoolteacher collected."
  },
  {
   "id": "bonds",
@@ -12467,7 +12467,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "paper",
-  "desc": "Good as cash to a man with the right friends."
+  "desc": "Papers worth five hundred dollars to whoever holds them. Only some dealers will buy them."
  },
  {
   "id": "liberty_bonds",
@@ -12484,7 +12484,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "paper",
-  "desc": "From the last war, bought by a farmer to help. Twenty dollars a year ago was twenty dollars, says Sol, and today I am generous."
+  "desc": "Somebody bought them from the government to help pay for the World War."
  },
  {
   "id": "stock_certificates",
@@ -12499,7 +12499,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "paper",
-  "desc": "Forty shares of something with an eagle on it. Bessie lines her peach boxes with them."
+  "desc": "Shares in a company that went bankrupt. Worthless now."
  },
  {
   "id": "registered_mail",
@@ -12516,7 +12516,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "envelope",
-  "desc": "Money orders and somebody's inheritance. A federal matter."
+  "desc": "Letters with money in them. Stealing mail is a serious crime."
  },
  {
   "id": "fur_coat",
@@ -12536,7 +12536,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "cloth",
-  "desc": "Muskrat, dyed to look like mink and doing its best."
+  "desc": "Dyed muskrat fur. It looks like mink."
  },
  {
   "id": "mink_stole",
@@ -12555,7 +12555,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "cloth",
-  "desc": "Three of them, biting one another's tails, much like the board of the Merchants Bank."
+  "desc": "A real mink scarf. Very expensive."
  },
  {
   "id": "typewriter",
@@ -12575,7 +12575,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "machine",
-  "desc": "A portable, in a case. It goes ding. Four people in three states have asked you for that ding."
+  "desc": "You can carry it in its case. Many people would like one."
  },
  {
   "id": "adding_machine",
@@ -12594,7 +12594,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "machine",
-  "desc": "Pull the handle and it tells you the truth. Banks keep it in the back."
+  "desc": "Banks use it to count. Heavy."
  },
  {
   "id": "cash_register",
@@ -12611,7 +12611,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "machine",
-  "desc": "You took the whole thing. That is one way of doing it."
+  "desc": "A whole cash register. Heavy, and hard to hide."
  },
  {
   "id": "sewing_machine",
@@ -12630,7 +12630,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "machine",
-  "desc": "Treadle head, gold scrolls. In half the houses on the river it is the only thing that earns."
+  "desc": "Many families live from sewing. For them it is a wonderful present."
  },
  {
   "id": "microscope",
@@ -12649,7 +12649,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "machine",
-  "desc": "Parkland's. Dr. Voss knows its number by heart."
+  "desc": "It was stolen from Parkland hospital. Dr. Voss would like to have it back."
  },
  {
   "id": "saxophone_alto",
@@ -12669,7 +12669,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "instrument",
-  "desc": "Eleven or fourteen dollars gets one out of Sol Adler's window, depending on who died."
+  "desc": "A good saxophone."
  },
  {
   "id": "violin",
@@ -12689,7 +12689,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "instrument",
-  "desc": "A label inside says Cremona. The label is from Chicago."
+  "desc": "A cheap violin with a false Italian label."
  },
  {
   "id": "painting",
@@ -12708,7 +12708,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "frame",
-  "desc": "Bluebonnets at dusk. There is one like it in every bank president's front hall, and he painted none of them."
+  "desc": "A picture of flowers in the evening."
  },
  {
   "id": "painting_dutch",
@@ -12725,7 +12725,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "frame",
-  "desc": "Six cows, one cloud, a very old varnish. It hung over a wall safe, which did it no harm at all."
+  "desc": "A very old picture of six cows. It is worth a lot."
  },
  {
   "id": "porcelain_dog",
@@ -12742,7 +12742,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Staffordshire. One has been glued. They have both been told about it."
+  "desc": "Two dogs made of china. One has been broken and glued."
  },
  {
   "id": "mantel_clock",
@@ -12759,7 +12759,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Westminster chimes. It will go off in the sack."
+  "desc": "It strikes every quarter of an hour, so it can give you away."
  },
  {
   "id": "opera_glasses",
@@ -12778,7 +12778,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Mother-of-pearl. Bring a hold-up in the balcony quite close."
+  "desc": "Small glasses for the theater. You can see a little farther with them."
  },
  {
   "id": "ivory_chess",
@@ -12795,7 +12795,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "One bishop is a thimble. Two people in this story would weep to own it."
+  "desc": "A valuable chess set. One piece is missing, and somebody has used a thimble instead."
  },
  {
   "id": "medal_war",
@@ -12810,7 +12810,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Silver, on a ribbon. Worth sixty cents, so do not look at anyone like that."
+  "desc": "Somebody won it in the World War and had to sell it."
  },
  {
   "id": "stamp_album",
@@ -12827,7 +12827,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "book",
-  "desc": "One upside-down aeroplane would make a man rich. This has eleven, all the right way up."
+  "desc": "A collection of stamps. None of them is very rare."
  },
  {
   "id": "rare_book",
@@ -12844,7 +12844,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "book",
-  "desc": "Uncut. He never opened it, but he knew what it cost."
+  "desc": "A valuable old book that nobody has ever read."
  },
  {
   "id": "heirloom",
@@ -12861,7 +12861,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "book",
-  "desc": "Births and deaths back to 1851. You could take it back."
+  "desc": "A family has written its births and deaths in it since 1851. They would be glad to have it back."
  },
  {
   "id": "wooden_leg",
@@ -12878,7 +12878,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "long_tool",
-  "desc": "Willow and brass. In a pawnshop window there is no sadder thing, and there is always one."
+  "desc": "Somebody needs this. Perhaps you can give it back."
  },
  {
   "id": "dentures",
@@ -12895,7 +12895,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "They are looking at you."
+  "desc": "Somebody cannot eat without these."
  },
  {
   "id": "safe_deposit_letters",
@@ -12913,7 +12913,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "envelope",
-  "desc": "Tied with blue ribbon. Kept in a bank, which tells you what sort of letters."
+  "desc": "Secret love letters from a bank safe. The owner would pay to get them back."
  },
  {
   "id": "championship_belt",
@@ -12930,7 +12930,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "trinket",
-  "desc": "Brass and red velvet. SECOND PLACE is on the back, where it does not show."
+  "desc": "A boxer's prize for second place. He would like to have it back."
  },
  {
   "id": "strongbox_small",
@@ -12947,7 +12947,7 @@
   "legal": "open",
   "icon": "i_valuable",
   "shape": "box",
-  "desc": "Rattles. Force it, pick it, or sell it to an optimist."
+  "desc": "There is something in it. Break it open, or pick the lock."
  },
  {
   "id": "fists",
@@ -12964,7 +12964,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "Free, and Knuckles Doyle will tell you what you are doing wrong with them."
+  "desc": "Free, but weak. The boxing trainer Knuckles Doyle can teach you to hit harder."
  },
  {
   "id": "knife",
@@ -12983,7 +12983,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "blade",
-  "desc": "Quiet. Everything about it is quiet."
+  "desc": "A big hunting knife. It kills without a sound."
  },
  {
   "id": "bat",
@@ -13002,7 +13002,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "long_tool",
-  "desc": "Thirty-four inches. Puts a man down and lets him get up again, which is more than can be said for most of this page."
+  "desc": "A wooden baseball bat. It knocks a man down without killing him."
  },
  {
   "id": "revolver",
@@ -13023,7 +13023,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "Six shots and no jams. Half the bedside tables in Texas have one, under the Bible."
+  "desc": "A six-shot pistol that never jams. Easy to find ammunition for."
  },
  {
   "id": "colt45",
@@ -13045,7 +13045,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "Seven in the grip. Army surplus, or army property, depending on the week."
+  "desc": "An army pistol with seven shots. Stronger than the revolver and quicker to reload."
  },
  {
   "id": "shotgun",
@@ -13066,7 +13066,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Twelve gauge, five in the tube. For birds, says everyone."
+  "desc": "Twelve gauge, five shells. Very strong at close range and useless far away."
  },
  {
   "id": "sawed_off",
@@ -13087,7 +13087,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "Bonnie's, sewn into a leg of a pair of trousers. Not legal, not quiet."
+  "desc": "A shotgun with a short barrel. It fits under a coat. Illegal and very loud."
  },
  {
   "id": "rifle",
@@ -13109,7 +13109,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Bolt action. Reaches out past anything you can see the face of."
+  "desc": "An army rifle. Slow to fire, but it hits hard at a long distance."
  },
  {
   "id": "lever_rifle",
@@ -13130,7 +13130,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Six in the tube, thumbed in one at a time. Behind the kitchen door of every farm from here to Amarillo."
+  "desc": "A farmer's hunting rifle with six shots. Quicker than the Springfield, but not as strong."
  },
  {
   "id": "thompson",
@@ -13152,7 +13152,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Fifty-round drum. Two hundred dollars from the catalogue, when there was a catalogue."
+  "desc": "Fires fifty shots without reloading. Illegal, and hard to aim when you hold the trigger down."
  },
  {
   "id": "bar",
@@ -13175,7 +13175,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Goes through a car lengthways. Armories have them and stores do not."
+  "desc": "An army machine gun that shoots through cars. Heavy and illegal. You can only steal it from an armory."
  },
  {
   "id": "dynamite",
@@ -13196,7 +13196,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "roll",
-  "desc": "Opens safes. Opens everything. The mine pays fifteen cents a stick, and signs for it."
+  "desc": "Blows open a safe, or anything else. Light it, throw it, and get away. Illegal."
  },
  {
   "id": "molotov",
@@ -13214,7 +13214,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "bottle",
-  "desc": "A rag, a match, a bad idea."
+  "desc": "Throw it to start a fire. It burns whatever it hits, so stand back. Illegal."
  },
  {
   "id": "tear_gas",
@@ -13234,7 +13234,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "can",
-  "desc": "Police stock. Clears a room without killing anyone in it."
+  "desc": "Drives people out of a room without killing them. Only the police have it."
  },
  {
   "id": "ammo_38",
@@ -13254,7 +13254,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Fifty. A year's worth for a sheriff and an evening's for a Barrow."
+  "desc": "Fifty bullets for the .38 revolver."
  },
  {
   "id": "ammo_45",
@@ -13274,7 +13274,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Fifty. Fits the Colt and the Thompson, one of which is grateful."
+  "desc": "Fifty bullets. They fit the Colt pistol and the Thompson gun."
  },
  {
   "id": "ammo_shell",
@@ -13294,7 +13294,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Double-ought. The box says Ranger, on account of the brand."
+  "desc": "Twenty-five shells for a shotgun."
  },
  {
   "id": "ammo_3006",
@@ -13315,7 +13315,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Twenty. Four clips for a rifle. For a Browning, two seconds."
+  "desc": "Twenty bullets for the Springfield rifle and the Browning. The Browning fires them all in two seconds."
  },
  {
   "id": "ammo_3030",
@@ -13335,7 +13335,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Twenty. Sold for deer. The deer have heard this before."
+  "desc": "Twenty bullets for the lever-action carbine."
  },
  {
   "id": "ammo_3006_can",
@@ -13357,7 +13357,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "can",
-  "desc": "Two hundred and eighty, lead-soldered shut, 1918 on the lid. Took a man, a war and an armory to get here."
+  "desc": "A sealed army can with 280 bullets, for the Springfield rifle and the Browning. Stolen from an armory."
  },
  {
   "id": "ammo_38_wad",
@@ -13378,7 +13378,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "ammo_box",
-  "desc": "Light loads for paper men. The real ones hardly notice."
+  "desc": "Fifty weak bullets for target practice. They do little harm to a person."
  },
  {
   "id": "bar_cutdown",
@@ -13398,7 +13398,7 @@
   "legal": "quiet",
   "icon": "i_gun",
   "shape": "tool",
-  "desc": "Barrel and stock shortened, three magazines welded into one. Clyde's own idea and Tully's hacksaw."
+  "desc": "Tully shortens your Browning, so that it is easier to carry, and gives it a bigger magazine."
  },
  {
   "id": "thompson_stick",
@@ -13418,7 +13418,7 @@
   "legal": "quiet",
   "icon": "i_gun",
   "shape": "tool",
-  "desc": "Twenty rounds, but quick to change, and it does not rattle like a drum of nails."
+  "desc": "A magazine with twenty bullets for the Thompson gun. Smaller than the drum, but quicker to change."
  },
  {
   "id": "rifle_scope",
@@ -13439,7 +13439,7 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "tool",
-  "desc": "An army glass in a homemade mount. Brings a man's face close enough to change your mind."
+  "desc": "A telescope for the Springfield rifle. You can aim much farther with it."
  },
  {
   "id": "shotgun_choke",
@@ -13459,6 +13459,6 @@
   "legal": "open",
   "icon": "i_gun",
   "shape": "tool",
-  "desc": "Tighter pattern at range. Ellis Grover fits it while you look at calendars."
+  "desc": "Makes a shotgun more accurate at a distance. Ellis Grover fits it for you."
  }
 ]

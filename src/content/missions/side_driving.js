@@ -451,7 +451,7 @@ rusk: I'll name the well after Ansel Poe, and I'll send his family a share of th
  rewards:{money:160,fame:5,items:{salve:3},opinions:{stan_kowalski:18,jack_rusk:15},places:{kilgore_field:{open:true}},unlock:{weapons:['dynamite'],flags:{dr_soup_done:true,dr_josef_friend:true}}},
  medals:[{id:'gentle',text:'Bring the truck through almost undamaged',test:'vehicleHealth>80'},{id:'time',text:'Finish in under 11 minutes',test:'time<660'},{id:'whole',text:'Not hurt once',test:'noDamage'}],
  news:{headline:'KILGORE GUSHER SNUFFED BY MYSTERY HAULERS',body:'The Rusk well at Kilgore, which had burned for nine hours, was put out on Tuesday with nitroglycerin. It had been brought from Joplin by road. The names of the drivers are not known.'},
- epilogue:'Little Josef stopped driving nitroglycerin that winter. He opened a bakery in Joplin.'};
+ epilogue:'Little Josef opened a small bakery in Joplin that winter. He bakes before dawn, and he still works at the quarry by day.'};
 
 const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side',theme:'driving',date:'December 1932',
  giver:{name:'Moses Tate',preset:'man_town',location:'dallas_barber',resident:'moses_tate'},requires:{afterDay:275,heatMax:2},
@@ -891,7 +891,7 @@ Capt. Roy Teller: They're going through the hangar! Drive round it and stop them
   label('alone'),
   {type:'goto',at:'white_rock',radius:18,objective:'Go back to the lake and find out who got away',music:'sorrow',remove:['purvis'],spawn:[ped('purvis3','farmer','Hollis Sugg','white_rock',{essential:true})]},
   {type:'dialogue',with:'purvis3',lines:[['purvis3',"The police arrested Mags. She was in front of us. When she saw them, she turned back to warn the rest of us, and they caught her."],['bonnie','Did she say anything about us?',{any:true}],['purvis3','She said that you knew about it, because you had stopped in Joplin. She wanted you to know that there was no prize.',{any:true}]],onDone:{flags:{dr_magpie_jailed:true},money:80}},
-  {type:'ending',id:'dawn_run_won',text:'The first car to reach Love Field won nothing, because there was no prize.'},
+  {type:'ending',id:'dawn_run_won',text:'He was first onto Love Field, but there was no prize.'},
   label('done')],
  rewards:{money:60,fame:10,items:{road_map:1,tyre_kit:2},opinions:{wes_tolliver:8},places:{love_field:{guarded:true}},unlock:{flags:{dr_dawn_run_done:true}}},
  medals:[{id:'clean',text:'Nobody killed',test:'noKills'},{id:'car',text:'Keep the Ford in good shape',test:'vehicleHealth>50'},{id:'time',text:'Finish in under 18 minutes',test:'time<1080'}],

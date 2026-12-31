@@ -111,7 +111,7 @@ Sheriff Kern: If your house is flooded, go to the church. It's dry there. Sister
 
 == purvis_news bulletin news after:st_18_undertaker before:1933-06
 Mr. Purvis and Miss Lane Return
-Lucille Broussard: They're back, and they aren't hurt! The Barrow gang stole Miss Sophie Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a hundred miles from here, and gave them money to get home!
+Lucille Broussard: They're back, and they aren't hurt! The Barrow gang stole Miss Sophie Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here!
 Lucille Broussard: Mr. Purvis told Bonnie Parker that he was an undertaker. She laughed, and she asked him to do her funeral when the time came. He says that it gave him a chill.
 
 == quiet_couple bulletin notice from:1934-05 before:1934-05-23 hours:9-19

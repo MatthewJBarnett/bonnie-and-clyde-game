@@ -7,7 +7,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
  setup:{hour:9,weather:'heat',heat:0,character:'clyde',teleport:'boise_store',weapons:{shotgun:12,revolver:18}},
  stages:[
   cut('14 August 1932',[
-   shot('dust_farm',[-24,3,30],'dust_farm',5,`nettie: Bonnie says that you two are newly married. Then welcome to the family, Clyde.`,{to:[10,0,-6]}),
+   shot('dust_farm',[-24,3,30],'dust_farm',5,`nettie: Bonnie says you two are newly married. Then welcome to the family, Clyde.`,{to:[10,0,-6]}),
    shot('@nettie',[.8,1.5,1.7],'@bonnie',5,`nettie: You look thin, Bonnie. I'll cook you both a proper meal, and there'll be peach ice cream afterwards.
     nettie: But I need sugar and a block of ice from the store. Would you get them for me, Clyde?`,{near:'dust_farm',fov:34})],
    {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Nettie','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
@@ -98,8 +98,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('minigame',{game:'sax',opts:{song:'sheets_and_sky',tempo:66},objective:'Play the saxophone while Bonnie recites for the guests'}),
   talk(`colonel: Wonderful! I saw you in "The Desert Bride", Miss Lamarr!`)]],
    ['st_honeymoon',[talk(`Hotel photographer: Please smile, Mr. and Mrs. Sale! This picture is for our wedding page!
-   clyde: What do you mean, wedding page?
-   Hotel photographer: In the newspaper, sir! It will be printed on Saturday, and all your friends will see it!`),
+   Hotel photographer: It will be in the newspaper on Saturday, sir! All your friends will see it!`),
   st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know that you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
    [talk(`Laundress: Sit down, dear. I've washed and dried your dress. I didn't ask who you are, and I won't.
    Laundress: But a detective is outside, looking at your car. Leave by the back door, through the coal cellar.`),
@@ -112,13 +111,13 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('sneak',{at:R('hot_springs',14,4),detectors:['teasdale'],radius:8,objective:'Run to the car',failIf:[{detected:true}],onFail:{flags:{st_robe_run:true},heat:1}}),
   ...branch([['st_robe_run',[talk(`teasdale: Stop! You haven't paid, and those are our bathrobes!`),st('enter',{vehicle:'any',timeLimit:30,objective:'Get away in a car. Any car will do',music:'chase',onFail:{fame:3}})]]],[talk(`clyde: Nobody saw us. You can put your dress on in the car.`)]),
   label('dressed'),
-  st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde wants to stop at one more place',inVehicle:true,checkpoint:true,say:`clyde: I was at a dance here in August, and I wished that you were with me. I wanted to give you your present here. But I keep thinking about that deputy.
+  st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde wants to stop at one more place',inVehicle:true,checkpoint:true,say:`clyde: I was at a dance here in August, and I wished you were with me. I wanted to give you your present here. But I keep thinking about that deputy.
    bonnie: Is this where Raymond shot him?
    clyde: Yes. He was just saying good night to us.
    bonnie: Then let's stop for a minute and think of him. You can give me my present afterwards.`}),
-  cut('',[shot('@bonnie',[1.1,1.4,1.7],'@clyde',5,`clyde: This is for you. I'm sorry that I couldn't wrap it.`,{near:'stringtown_dance',fov:30}),
-   shot('@bonnie',[-.5,1.45,1.3],'@bonnie',5,`bonnie: You knew that it's my birthday! You said that it was only Saturday!
-    clyde: I've known it for weeks. I wanted to surprise you.`,{near:'stringtown_dance',fov:26,to:[0,0,-.2]}),
+  cut('',[shot('@bonnie',[1.1,1.4,1.7],'@clyde',5,`clyde: This is for you. I'm sorry I couldn't wrap it.`,{near:'stringtown_dance',fov:30}),
+   shot('@bonnie',[-.5,1.45,1.3],'@bonnie',5,`bonnie: You knew it was my birthday! You said it was only Saturday!
+    clyde: I've known for weeks. I wanted to surprise you.`,{near:'stringtown_dance',fov:26,to:[0,0,-.2]}),
    shot('stringtown_dance',[-26,9,34],'stringtown_dance',6,'',{to:[-6,4,8]})],{music:'romance',place:[act('bonnie',F('stringtown_dance',-1,8),'clyde','dance'),act('clyde',F('stringtown_dance',0,8),'bonnie','dance')]}),
   st('minigame',{game:'poem',opts:{theme:'birthday',lines:4},objective:'Write four lines about today'})],
  rewards:{money:6,sympathy:2,fame:0,items:{bandage:2},unlock:{safehouses:['ozark_cabin'],flags:{st_birthday:true}}},medals:[{id:'gent',text:'Do not shoot at anybody',test:'noKills'},{id:'unseen',text:'Do not attract attention',test:'stealth'}]}),
@@ -131,7 +130,6 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
    shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan.
     Radio announcer: He has been sentenced to two hundred and sixty-three years in prison.`,{to:[3,0,-2]}),
    shot('@bonnie',[.8,1.4,1.5],'@clyde',5,`bonnie: They'll send Raymond to the Eastham prison farm, won't they? That's where you were.
-    clyde: Yes.
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
@@ -157,13 +155,13 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
    clyde: You need it more than I do. I know what the whip feels like.`}),
   label('night'),
   cut('',[shot('eastham_farm',[5,1.5,9],'@old_aubrey',5,`old_aubrey: There's one prisoner who hurts the young ones at night, when the guards aren't looking. He has hurt you too, Clyde. I know that.
-    old_aubrey: If somebody kills that man tonight, I'll say that I did it. I'm in for life, so they can't do any more to me. But you'll get out one day.`,{fov:30,to:[-1,0,-2]}),
-   shot('@clyde',[.5,1.5,1.2],'@clyde',5,`clyde: I never asked Aubrey to do that for me. He said that somebody should get out of there alive.`,{near:'eastham_farm',fov:26})],{music:'tension'}),
+    old_aubrey: If somebody kills that man tonight, I'll say I did it. I'm in for life, so they can't do any more to me. But you'll get out one day.`,{fov:30,to:[-1,0,-2]}),
+   shot('@clyde',[.5,1.5,1.2],'@clyde',5,`clyde: I never asked Aubrey to do that for me. He said somebody should get out of there alive.`,{near:'eastham_farm',fov:26})],{music:'tension'}),
   st('sneak',{at:B('eastham_farm',-10,10),detectors:['tank_guard'],objective:'It is night, and the man who hurts Clyde is in the washroom. Cross the yard to him without being seen',spawn:[ped('tank_guard','guard',F('eastham_farm',0,6),{behavior:'wander',faction:'civilian',essential:true})]}),
   cut('',[shot('eastham_farm',[0,16,34],'eastham_farm',4,`clyde: I killed that man, Bonnie, with a piece of pipe. Aubrey told the guards that he had done it, and they believed him.`,{to:[0,6,6]}),
    shot('@clyde',[-.7,1.2,1.6],'@clyde',6,`clyde: I was twenty-one. I went in there for stealing cars, and I came out as somebody who had killed a man.`,{near:'eastham_farm',fov:28,to:[0,.2,-.4]})],{music:'sorrow'}),
   cut('Now',[shot('@clyde',[1.2,1.4,1.7],'@bonnie',6,`bonnie: You never told me.
-    clyde: I was afraid that you'd leave me if you knew.
+    clyde: I was afraid you'd leave me if you knew.
     bonnie: I'm not leaving you, Clyde. But why do you keep coming back here?
     clyde: I want to break into that prison and let the others out. Aubrey, and Raymond, and all of them.`,{near:'eastham_culvert',fov:32})],{grade:'color',weather:'fog',teleport:'eastham_culvert',outfit:{clyde:'default'}}),
   swap('bonnie',{checkpoint:true}),
@@ -181,11 +179,11 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
  blurb:'Bonnie and Clyde want to see their families before Christmas. The police are watching both houses and listening to the telephone.',
  setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',teleport:'west_dallas_church'},
  stages:[
-  talk(`greer: Your mother sits in my church every Sunday and hopes that you'll come through the door, Bonnie.
+  talk(`greer: Your mother sits in my church every Sunday and hopes you'll come through the door, Bonnie.
    bonnie: I'd love to see her, Pastor. But there are police cars on both sides of her house.
    greer: And they listen when she makes a telephone call. How can I tell her where to meet you?
    clyde: With a bottle. We write down where we'll be, and throw it into my father's yard.
-    clyde: Then my mother says on the telephone that she's cooking red beans. That means that everybody is coming.`,{spawn:[who('greer','Pastor Eli Greer','preacher',F('west_dallas_church',2,3),'eli_greer'),parked('note_car','ford_v8_sedan','west_dallas_church',10),thing('bottle','coca_cola',F('west_dallas_church',-5,4),'Empty bottle')]}),
+    clyde: Then my mother says on the telephone that she's cooking red beans. That means everybody is coming.`,{spawn:[who('greer','Pastor Eli Greer','preacher',F('west_dallas_church',2,3),'eli_greer'),parked('note_car','ford_v8_sedan','west_dallas_church',10),thing('bottle','coca_cola',F('west_dallas_church',-5,4),'Empty bottle')]}),
   st('collect',{keys:['bottle'],objective:'Pick up the empty bottle'}),
   pick('Bonnie writes where the families should come tonight. The police might find the bottle. What does she write?',[
    ['axle','"Where Papa broke the axle in 1924." Only the family knows where that is','',{st_note_axle:true}],
@@ -205,14 +203,14 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
   st('collect',{keys:['beans'],objective:'Eat supper with the families',checkpoint:true}),
   use('@emma','Sit with Mama','Talk to your mother',{hold:1}),
   jump('knows','st_told_emma'),
-  talk(`emma: You told me that you were selling cosmetics in Houston, Bonnie.
+  talk(`emma: You told me you were selling cosmetics in Houston, Bonnie.
    emma: I called that company in Houston. It doesn't exist. Then I saw your picture in the newspaper, next to Clyde's.
    bonnie: I lied because I didn't want you to worry.
    emma: I worry much more when I don't know the truth. Whatever you do from now on, please tell me, even if it's bad.
    emma: It's never too late for that. You're my child.`),jump('ask'),
   label('knows'),talk(`emma: You told me in August that Clyde will be killed. I think about it every night. What will you do when it happens?
    bonnie: I'll be with him, Mama.
-   emma: Do you mean that you'll die with him?
+   emma: Do you mean you'll die with him?
    bonnie: Yes, Mama. I think so.`),
   label('ask'),
   pick('Emma says, "Come to the police with me tonight, Bonnie. You\'ve never shot anybody. They\'ll let you off with a few years."',[
@@ -235,7 +233,6 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   cut('Christmas Day, 1932. Not light yet',[
    shot('wd_camp',[-15,3,22],'wd_camp',5,'',{to:[6,0,-5]}),
    shot('@wd_jones',[.9,1.5,1.8],'@wd_jones',5,`wd_jones: Clyde! It's me, W.D. Jones! Our families lived next to each other, under the bridge!
-    clyde: W.D.! You were a little boy when I last saw you!
     wd_jones: I've packed my bag. I want to come with you. I can change tires, and I don't eat much.
     bonnie: He's a child, Clyde. We can't take him.
     wd_jones: I'm not a child! I'm sixteen!
@@ -247,7 +244,6 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   jump('ride','st_wd_ride'),
   st('enter',{vehicle:'xmas_ford',objective:'Drive away without W.D.'}),
   talk(`bonnie: Clyde, W.D. is hiding in the back of our car! I can see his boot!
-   clyde: W.D., come out of there.
    wd_jones: Please don't send me home! I'll do everything you say!`),
   label('ride'),
   go('west_dallas_store','Bring your friend Nell her Christmas present',{inVehicle:true,checkpoint:true}),
@@ -293,7 +289,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
  setup:{hour:23,weather:'fog',heat:0,character:'clyde',companions:['wd_jones'],teleport:'west_dallas_church',weapons:{shotgun:18,colt45:28}},
  stages:[
   talk(`clyde: I want to ask Nell if there's any news of Raymond. Bonnie, drive round the block with W.D., and pick me up here in five minutes.
-   bonnie: How do you know that there are no police in the house?
+   bonnie: How do you know there are no police in the house?
    clyde: Nell puts a lamp in the window when it's safe. The lamp is on, so I can go in.`,{spawn:[parked('block_car','ford_v8_b400','west_dallas_church',10)]}),
   go(R('west_dallas_store',-40),'Walk to Nell\'s store',{onFoot:true,music:'tension'}),
   st('photograph',{at:F('west_dallas_store',0,0),objective:'Look at the window carefully before you go in',say:`clyde: The lamp is on. But the curtain is closed, and Nell never closes that curtain. Something is wrong.`}),
@@ -318,13 +314,13 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   ...branch([['st_fog_slow',talk(`Voice in the fog: You there, in the car! Why don't you have your lights on?
    bonnie: Why don't you put out your lamp, Officer? The Barrow gang will see you!
    Voice in the fog: You're right, ma'am.`)]]),
-  cut('',[shot('grapevine_road',[-7,1.8,9],'@clyde',5,`clyde: One of the policemen came round the house towards me. I thought that he had a gun in his hand, and I shot him. It was only his hat.
+  cut('',[shot('grapevine_road',[-7,1.8,9],'@clyde',5,`clyde: One of the policemen came round the house towards me. I thought he had a gun in his hand, and I shot him. It was only his hat.
     bonnie: Is he dead, Clyde?
     clyde: Yes. In Grapevine and Stringtown it was Raymond who fired. This time it was me.`,{fov:32,to:[2,0,-2]}),
    shot('@wd_jones',[.8,1.4,1.5],'@wd_jones',4,`wd_jones: Shall I drive, Clyde? Your hands are shaking.`,{near:'grapevine_road',fov:32})],{music:'sorrow',teleport:'grapevine_road',place:[act('wd_jones',R('grapevine_road',4,2),'clyde')]}),
   jump('teller','st_teller_paid'),
   talk(`bonnie: How did the police know about the lamp?
-   clyde: From Captain Teller. I refused to pay him last year, and now he sells everything that he knows about me.`),jump('end'),
+   clyde: From Captain Teller. I refused to pay him last year, and now he sells everything he knows about me.`),jump('end'),
   label('teller'),talk(`bonnie: But you paid Captain Teller so that he would leave us alone!
    clyde: He took my money, and then somebody gave him more.`),
   label('end'),

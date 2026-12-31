@@ -1,13 +1,13 @@
 import {loot} from './_kit.js';
 // What is in things. The first block is keyed by the `item` of a mark in buildings.json, so every mark in the world gives something. stock is not here: a shop's stock mark gives 1 to 3 of what that shop sells.
 export default loot(`
-clothes|1|55|cigarettes*8 matches*8 $.05-2*10 gloves*2 bandana*4 silk_stockings*3 cardigan*2 fedora*2 flat_cap*3 work_clothes*2 dress_day*2 overcoat*1 suit_ready*.7 money_belt*.3 pocket_watch*1 wedding_ring*.6 locket*.7 revolver*.6 heirloom*.6 harmonica*.6 suitcase*1|Wardrobes. Half of them have nothing in the pockets, like half the people.
-flour_tin|1|30|$.25-6*22 $6-24*2 baking_soda*6 cornmeal*4 coffee_tin*4 canned_beans*6 peach_preserves*3 molasses*3 locket*.6 farm_note*.3 cough_drops*2|The kitchen bank. Rosewater, buttons and four dollars in dimes.
+clothes|1|55|cigarettes*8 matches*8 $.05-2*10 gloves*2 bandana*4 silk_stockings*3 cardigan*2 fedora*2 flat_cap*3 work_clothes*2 dress_day*2 overcoat*1 suit_ready*.7 money_belt*.3 pocket_watch*1 wedding_ring*.6 locket*.7 revolver*.6 heirloom*.6 harmonica*.6 suitcase*1|Wardrobes. About half of them are empty.
+flour_tin|1|30|$.25-6*22 $6-24*2 baking_soda*6 cornmeal*4 coffee_tin*4 canned_beans*6 peach_preserves*3 molasses*3 locket*.6 farm_note*.3 cough_drops*2|Kitchen tins, where people hide their savings.
 shelf|1|35|canned_beans*8 canned_peaches*4 crackers*4 aspirin*4 candle*4 matches*6 playing_cards*2 detective_magazine*3 romance_novel*2 poetry_book*1 whiskey*1.5 pipe_tobacco*3 sewing_kit*2 flashlight*2 alarm_clock*1 heirloom*1 porcelain_dog*.7 camera*.3 $.1-1.5*6
 cellar|1-2|30|moonshine*5:1-3 peach_preserves*7:1-3 wine_jug*3 beer_wildcat*4:1-4 whiskey*2 pecans*4 lantern*3 rope*3 coal_sack*4 crate_canned*1 case_moonshine*.6 strongbox_small*.6 ammo_shell*1.5
 barn|1|25|rope*6 lantern*4 shovel*4 axe*3 horse_oats*5 liniment*3 jerrycan*4 tow_chain*2 eggs_dozen*5 trap_steel*3 moonshine*2:1-4 machete*2 antlers*1 branding_iron*1 dynamite*.5:1-3 lever_rifle*.4 ammo_3030*1
 freight|1-2|10|crate_canned*6 crate_tools*2 crate_shoes*2 crate_cloth*2 crate_radios*1.2 crate_tyres*1.4 crate_cigarettes*1 sugar_crate*3 crate_medicine*.8 cotton_bale*1.5 case_whiskey*.7 drum_kerosene*2 cement_sacks*1.5 copper_wire*1.5 nitro_crate*.3
-boxes|1-2|12|bonds*1.4 liberty_bonds*4:1-2 stock_certificates*8 house_deed*4 safe_deposit_letters*4 gold_coins*1.6 silver_coins*2 diamond_ring*1.2 diamonds*.4 necklace*1.6 sapphire_pin*.6 brooch*2 gold_watch*2 coin_collection*1.4 stamp_album*1 locket*2 medal_war*1.4 heirloom*1 $20-180*7|Safe-deposit boxes. One key each and no telling.
+boxes|1-2|12|bonds*1.4 liberty_bonds*4:1-2 stock_certificates*8 house_deed*4 safe_deposit_letters*4 gold_coins*1.6 silver_coins*2 diamond_ring*1.2 diamonds*.4 necklace*1.6 sapphire_pin*.6 brooch*2 gold_watch*2 coin_collection*1.4 stamp_album*1 locket*2 medal_war*1.4 heirloom*1 $20-180*7|Safe-deposit boxes in a bank.
 cash|1|0|silver_coins*5:1-2 gold_coins*1 bonds*.8 registered_mail*2 typewriter*1|On top of the counted money, which the robbery record gives.
 office|1|40|typewriter*1.5 adding_machine*1 fountain_pen*4 cigar*5:1-3 whiskey*3 cigarette_case*1 farm_note*2 stock_certificates*5 stamps*4 revolver*1.2 gold_tooth*.2 strongbox_small*1 $1-14*8
 casino|1|20|playing_cards*5 marked_cards*1.5 loaded_dice*1.5 whiskey_canadian*4 scotch*2 champagne*2 cigar_box*3 gold_watch*1 stickpin*1.4 cufflinks*2 colt45*1.4 sawed_off*.6 $10-60*8
@@ -33,7 +33,7 @@ casino_table|1|0|stickpin*2 cufflinks*3 gold_watch*2 colt45*2 cigar_box*3 house_
 evidence|1|0|moonshine*5:1-6 lockpick*4 marked_cards*3 loaded_dice*3 revolver*4 dynamite*1.4:1-3 gold_tooth*1 wanted_poster*5:1-3 jake*3 case_whiskey*2 handcuffs*4 lockpick_fine*.8 thompson*.4 badge_deputy*2
 armory|1|0|ammo_3006*5:2-5 ammo_45*5:2-4 ammo_3006_can*3 vest*1.6 field_glasses*3 uniform_guard*3 gas_mask*3:1-2 morphine_syrette*3:1-3 tear_gas*3:1-3 canteen*2 tent*1.4
 hospital|1|10|doctor_bag*2 bandage*6:2-4 morphine_syrette*3:1-3 laudanum*3:1-2 serum*1 microscope*1 uniform_nurse*2 stethoscope*2 crate_medicine*1
-church|1|60|prayer_book*5 candlesticks*2 communion_cup*1.4 candle*5|You will feel this one.
+church|1|60|prayer_book*5 candlesticks*2 communion_cup*1.4 candle*5|Robbing a church. People will hate you for it.
 oilfield|1|10|work_boots*4 wrench_set*4 dynamite*4:1-4 barrel_gasoline*3 stock_certificates*6 tow_chain*3 overalls*3 nitro_vial*.6
 mine|1|10|carbide_lamp*5:1-2 dynamite*5:2-6 blasting_cap*3 fuse_coil*3 lead_pigs*4 pickaxe*4
 mill|1|15|axe*5 lumber_load*3 work_boots*3 handsaw*3 tow_chain*3
@@ -48,6 +48,6 @@ pocket_law|1|10|$.8-8*12 handcuffs*6 ammo_38*4 cigar*3 police_whistle*3 badge_de
 pocket_crook|1|5|$4-38*14 playing_cards*4 loaded_dice*2 marked_cards*1 cigar*4 lockpick*2 ammo_45*3 hip_flask*2 stickpin*1.2 knife*2
 glovebox|1|40|road_map*8 cigarettes*6 flashlight*4 gloves*3 bandage*2 whiskey*2 chewing_gum*4 lipstick*1.4 goggles*2 spark_plugs*1 revolver*1.2 $.1-3*5 umbrella*2|One in every parked car.
 trunk|1|50|tyre_kit*7 car_jack*5 jerrycan*5 rope*4 suitcase*4 tow_chain*3 blanket*4 crate_canned*1 case_moonshine*.8 shotgun*.6 salesman_case*1
-trash|1|70|newspaper*8 wanted_poster*3 bread_day_old*2 coca_cola*1 romance_novel*.5 $.01-.1*4|For people who look in bins. There are a good many of them this year.
+trash|1|70|newspaper*8 wanted_poster*3 bread_day_old*2 coca_cola*1 romance_novel*.5 $.01-.1*4|Garbage cans.
 grave|1|75|medal_war*2 wedding_ring*2 flowers*4 whiskey*1|Costs 12 sympathy if seen, 4 if not.
 `);

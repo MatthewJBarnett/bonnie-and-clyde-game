@@ -28,7 +28,7 @@ Somebody has been stealing money around here at night. Can I help you?
 Did you just come in? I didn't hear the door.
 `),...looks(`
 == name
-I heard the name. One of the robbers shouted it, and another one turned round.
+I heard the name. One of the robbers shouted it, and another one turned around.
 == face
 The robber wasn't wearing a mask. I saw the whole face, and I'd know it again.
 I'd recognise that face anywhere.

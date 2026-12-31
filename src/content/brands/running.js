@@ -2,7 +2,7 @@
 // == id | title | why it is funny     then  [when] surface @ place : text
 import {running} from './_kit.js';
 export default running(`
-== senator_cat | Senator, a Grey Cat | A missing cat whose posters are answered by other people, and which is seen, asleep, in the window of nearly every shop in Dallas.
+== senator_cat | Senator, a Gray Cat | A missing cat whose posters are answered by other people, and which is seen, asleep, in the window of nearly every shop in Dallas.
 [-] handbill @ west_dallas : LOST: ONE CAT. Gray. Answers to Senator. Never comes.
 [from=1932-05] handbill @ dallas_market : FOUND: ONE CAT. Gray. He ate my fish. Come and get him, and pay for the fish.
 [from=1932-09] window_card @ dallas_bank : THE CAT DOES NOT WORK HERE. HE JUST SLEEPS IN THE BANK.
@@ -126,7 +126,7 @@ export default running(`
 [deed=bank_robbery@grapevine_bank] window_card @ grapevine_bank : THIS BANK HAS ONLY BEEN ROBBED ONCE.
 [deed=bank_robbery@grapevine_bank count=2] window_card @ grapevine_bank : TWO LINES, PLEASE. CUSTOMERS LEFT, ROBBERS RIGHT.
 [deed=bank_robbery@grapevine_bank count=3] window_card @ grapevine_bank : THIS BANK HAS BEEN ROBBED.
-== impregna | Model Discontinued | A safe company's brass plates follow the players round the map.
+== impregna | Model Discontinued | A safe company's brass plates follow the players around the map.
 [-] enamel @ joplin_bank : IMPREGNA SAFE MODEL 9. NOBODY CAN OPEN IT.
 [deed=vault_blown] enamel @ joplin_bank : SOMEBODY OPENED MODEL 9. TRY OUR MODEL 10!
 [deed=vault_blown count=2] enamel @ joplin_bank : SOMEBODY OPENED MODEL 10. SORRY.

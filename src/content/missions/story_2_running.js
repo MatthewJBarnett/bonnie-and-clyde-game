@@ -133,7 +133,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
-  go(R('eastham_farm',-80),'Drive to the fence of the prison farm. This time, do not turn round',{inVehicle:true,checkpoint:true}),
+  go(R('eastham_farm',-80),'Drive to the fence of the prison farm. This time, do not turn around',{inVehicle:true,checkpoint:true}),
   cut('Clyde remembers: Eastham prison farm, 1931',[
    shot('eastham_farm',[-50,9,60],'eastham_farm',5,`clyde: They woke us before it was light, and we had to run two miles to the cotton field. The guards rode behind us on horses, with whips.`,{to:[20,-4,-10],lookUp:2}),
    shot('@capn',[1.4,2,3],'@capn',4,`capn: Every man picks two hundred pounds of cotton today! If you pick less, Barrow, you'll be whipped!`,{near:'eastham_farm',fov:36})],
@@ -271,7 +271,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   pick('What do you do with the rattle?',[
    ['return','Drive back, and leave it where the man\'s wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
    ['keep','Leave it in the car, and burn the car so that nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
-  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:0,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
+  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:0,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbor',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
    clyde: No, ma'am. I found this on the road.
    mourner_1: That's the rattle for the baby! Dale bought it yesterday!
    mourner_0: Did you see the men who shot him?

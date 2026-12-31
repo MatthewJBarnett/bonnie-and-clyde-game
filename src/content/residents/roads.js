@@ -2,7 +2,7 @@
 import {residents} from './_kit.js';
 export default residents(`
 frank_hamer|Frank Hamer|hamer|50|m|dallas_hotel|dallas_police|lawful brave stubborn secretive|essential offstage from=1934-02
-@ Six foot three, grey hat, plain suit, many old wounds. Drives a Ford V8.
+@ Six foot three, gray hat, plain suit, many old wounds. Drives a Ford V8.
 ~ .74 .75 Very quiet. Short sentences, no threats.
 # Retired Texas Ranger, hired in February 1934 to stop Bonnie and Clyde. He sleeps in his car and studies their habits. He never says "arrest". He only appears in missions and in the manhunt.
 * 0-4 home sleep; 4-12 work read; 12-13 dallas_cafe eat; 13-20 work write; 20-24 home read
@@ -31,12 +31,12 @@ wade_corley|Wade Corley|ranger|37|m|dallas_hotel|love_field|lawful talkative tim
 ~ 1.02 1.1 Eager, explains too much, laughs when he is nervous.
 # Young highway patrolman who drives for Frank Hamer. He was proud to be chosen. Now he is afraid that Hamer means to kill the couple, not to arrest them.
 * 0-6 home sleep; 6-7 dallas_cafe eat; 7-10 dallas_police write; 10-12 work talk; 12-13 grapevine_store eat; 13-15 state_line_store guard; 15-18 love_field watch; 18-20 dallas_theatre watch; 20-22 home write; 22-24 home sleep; 9-12 west_dallas_church sit sun; 13-16 white_rock fish sun
-& frank_hamer drives him, they hardly talk 40; walt_dunning asks him what he can't ask Hamer 50; abner_hobbs buys soda pop there 40; hazel_quinn gives him free movie passes 30; mabel_dunning is knitting him a scarf 45; opal_reeves told her too much once 25; roy_teller refused him a favour -30; birdie_malone calls him "son" 40
+& frank_hamer drives him, they hardly talk 40; walt_dunning asks him what he can't ask Hamer 50; abner_hobbs buys soda pop there 40; hazel_quinn gives him free movie passes 30; mabel_dunning is knitting him a scarf 45; opal_reeves told her too much once 25; roy_teller refused him a favor -30; birdie_malone calls him "son" 40
 g Good afternoon! Could I see your papers, please? And do you have a road map? I'm lost.
 g Please don't be afraid of the rifle. They only gave it to me last week.
 w You look like two people I'm supposed to be looking for. I'm not going to say anything about it.
 c Stand still, please. I don't want to shoot anybody.
-m I had to practise shooting this morning. I didn't like it.
+m I had to practice shooting this morning. I didn't like it.
 n I telephone my wife at eight every night, so I can hear the twins. It costs ninety cents.
 o Mr. Hamer stops the car, looks at a tire track and gets back in. He never tells me what he saw.
 r I've been standing on this road since noon, and you're the first car.

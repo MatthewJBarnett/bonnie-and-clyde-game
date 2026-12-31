@@ -117,7 +117,7 @@ They pay three dollars a day here, but I have to share a bed with the night shif
 The gas flares burn all night here, so it never gets dark.
 > gossip place_type:camp
 We lost our house in the spring, so we're living in this tent.
-Tie your spoon round your neck here, or somebody will take it.
+Tie your spoon around your neck here, or somebody will take it.
 A lady came to photograph the camp. She was the first person to ask my name.
 > gossip place_type:church
 Come in and sit anywhere. The service takes about an hour.
@@ -186,7 +186,7 @@ The police are {dir} of here. Go the other way!
 Stop! Don't go {dir}! The police are there!
 You have to leave! I can see police {dir} of here!
 Be careful! I saw {n} policemen {dir} of here!
-Turn round! There's a police car {dir} of here!
+Turn around! There's a police car {dir} of here!
 > hide_offer
 Quick, come and hide in my cellar!
 Put on this apron and take a broom. They'll think you work here.
@@ -318,7 +318,7 @@ I want to go home. I just want to go home.
 I'm walking as fast as I can!
 Stop blowing that horn at me!
 All right! I'm moving!
-Drive round me!
+Drive around me!
 You frightened me! Don't do that!
 I heard you the first time!
 There's no need to make so much noise!
@@ -387,7 +387,7 @@ Cover your mouth, or you'll be coughing all night!
 Hold on to me, so we don't lose each other!
 Close the windows! It gets into everything!
 I've got dust in my eyes. Can you lead me home?
-Turn your headlamps on, or somebody will hit you!
+Turn your headlights on, or somebody will hit you!
 I swept the floor an hour ago, and now look at it.
 My little boy coughs all night when it's like this.
 We ought to be indoors.

@@ -29,12 +29,12 @@ coupons|14|{n} mailed another lesson to the correspondence school
 visits|18|{n} visited a friend in jail for an hour
 pupils|15|{a} joined {n}'s reading class
 players|18|{a} agreed to play in {n}'s band
-numbers|13|{n} practised another song
+numbers|13|{n} practiced another song
 broadcast|74|{n} sang on the radio from {p} at ten past two in the morning
 broadcast_lost|36|{n} waited at {p} until four in the morning, but there was no time left to put {him} on the radio
 plates|14|{n} took photographs of people at {p} and wrote down their names
 subscribers|14|{a} gave {n} a dime for the town bell
-pies|13|{n} baked another pie to practise for the contest
+pies|13|{n} baked another pie to practice for the contest
 ribbon|78|{n} won the pie contest at {p}
 ribbon_lost|42|{n} came second in the pie contest at {p}
 members|15|{a} joined {n}'s co-operative
@@ -125,14 +125,14 @@ wrong_man|88|{n} told the police that {a} was the murderer, but {n} was wrong
 right_man|90|{n} told the police that {a} was the murderer. They found the dead man's watch in {a}'s room
 faced|78|{n} went to {a} and accused {him2} of killing {his} brother
 shot_man|95|{n} shot {a} at {p} and waited there for the sheriff
-watchman|20|{a} agreed to join {n}'s neighbourhood watch
-patrol|14|{n} walked round the neighbourhood at night with a lantern
+watchman|20|{a} agreed to join {n}'s neighborhood watch
+patrol|14|{n} walked around the neighborhood at night with a lantern
 caught_him|74|{n} was on night watch and caught {a} breaking into {p}
 watch_ends|40|There had been no crime for a month, so {n} stopped the night watch
 column|34|The newspaper printed {n}'s article about {p}
 column_named|56|{n} wrote in the newspaper that {a} was guilty of the crime at {p}
-lesson|10|{n} practised shorthand for an hour
-fed|12|{n} took a plate of food to a neighbour
+lesson|10|{n} practiced shorthand for an hour
+fed|12|{n} took a plate of food to a neighbor
 kindness|68|{a} gave {n} {m} as a present
 turned|76|After that, {n} threw {his} gun in the river and looked for honest work
 friend_player|58|{n} gave {a} some useful information and asked for nothing
@@ -160,7 +160,7 @@ sent|18|{n} sent some money home from {p}
 trained|16|{n} was at {p} before dawn, training {his} mare
 race|74|{n}'s mare won the race at {p}. The prize was {m}
 race_lost|34|{n}'s mare came fourth in the race
-rehearsed|14|{n} practised dancing at {p} until it closed
+rehearsed|14|{n} practiced dancing at {p} until it closed
 marathon|80|{n} and {his} partner won the dance marathon at {p}. The prize was {m} and a silver cup
 marathon_lost|44|{n} fell asleep in the twenty-sixth hour of the dance marathon at {p} and lost
 took_over|72|{n} took over {a}'s customers
@@ -337,7 +337,7 @@ I've bought some flowers for somebody. Do you think that's too much?
 > say:ask_singer
 I'm looking for singers for the church choir. Can you sing?
 > say:practise
-The choir's practising. The tenors keep coming in late.
+The choir's practicing. The tenors keep coming in late.
 > say:shake_hands
 I'm running for the county board, so I'm shaking hands with everybody here.
 > say:free_supper
@@ -367,7 +367,7 @@ I'm training this mare for the race at the county fair.
 > say:run_race
 My mare's running in the next race. I've put two dollars on her.
 > say:rehearse
-We're practising for the dance marathon. One of us sleeps while the other keeps moving.
+We're practicing for the dance marathon. One of us sleeps while the other keeps moving.
 > say:marathon
 We've been dancing for nineteen hours. If we stop, we lose.
 > say:buy_land
@@ -409,7 +409,7 @@ I'm taking photographs of everybody in town. Hold still, please.
 > say:collect_dimes
 I'm collecting money to buy the town a bell. Can you give a dime?
 > say:bake
-I'm practising for the pie contest. This is my fourth pie this week, so please have some.
+I'm practicing for the pie contest. This is my fourth pie this week, so please have some.
 > say:enter_pie
 I've entered my pie in the contest at the fair. I hope the judges like it.
 > say:sign_member
@@ -488,7 +488,7 @@ All right, let's rob {p} together. Do what I say until we've got away.
 > say:join_no
 No. I don't know you well enough to do that with you.
 > say:tip_thanks
-So there's money at {p}? If that's true, I owe you a favour.
+So there's money at {p}? If that's true, I owe you a favor.
 > say:hired_you
 I've read about you in the papers. I'm planning a robbery, and I need a partner. Will you help me?
 > say:not_you
@@ -642,7 +642,7 @@ to pay back a part of my loan / a folded letter
 > small:church
 to help put out the chairs / a covered dish
 to bring some food for the poor / a covered dish
-to practise with the choir / a hymn book
+to practice with the choir / a hymn book
 > small:hotel
 to ask for a job in the laundry / a clean apron
 to clean the rooms / a clean apron

@@ -29,7 +29,7 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
   st('steal',{vehicle:'second_ford',objective:'You need a big car for seven people. A black sedan is standing at the church meeting',spawn:[parked('second_ford','ford_v8_sedan','revival_tent',10,{color:0x141414,locked:true}),ped('deacon','preacher',F('revival_tent',4,4),{name:'Deacon',behavior:'idle',essential:true})],say:`deacon: Good evening, brother! Have you come to pray with us?
    clyde: I'm sorry, but I need your car more than the church does.`}),
   st('sneak',{at:R('eastham_culvert',-80),inVehicle:true,detectors:['kennel'],objective:'Hide the sedan near the prison farm. Stay away from the man with the dogs',failIf:[{detected:true}],failMessage:'The man with the dogs has seen the car.',checkpoint:true}),
-  st('race',{checkpoints:way('eastham_farm','huntsville_diner',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:120,checkpoint:true,failMessage:'Too slow. On the day itself the guards would have closed the road.',objective:'Practise the escape route in the dark, before the time is up',inVehicle:true}),
+  st('race',{checkpoints:way('eastham_farm','huntsville_diner',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:120,checkpoint:true,failMessage:'Too slow. On the day itself the guards would have closed the road.',objective:'Practice the escape route in the dark, before the time is up',inVehicle:true}),
   cut('',[shot('eastham_farm',[-34,3,44],'eastham_farm',6,`bonnie: You're very quiet, Clyde. Are you afraid?
     clyde: Yes. I swore I'd never go near that place again.
     bonnie: We could still go away, and not do it.
@@ -74,7 +74,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    ['yes','"Be quiet, Kittredge. Everybody comes with us."','',{st_henry_welcomed:true}],
    ['choose','"You can lie in the trunk, Henry. But you\'ll have to pay me back for this."','',{st_henry_owes:true}]]),
   st('enter',{vehicle:'raid_ford',failMessage:'The guards have reached the car.',objective:'Get in the car, all of you',timeLimit:45}),
-  st('race',{checkpoints:way('eastham_farm','cotton_gin',[.2,.4,.6,.8,.96]),laps:1,rivals:[],arriveLate:true,timeLimit:230,objective:'Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn',inVehicle:true,music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_ford'}],onFail:{heat:2,flags:{st_road_forgotten:true}}}),
+  st('race',{checkpoints:way('eastham_farm','cotton_gin',[.2,.4,.6,.8,.96]),laps:1,rivals:[],arriveLate:true,timeLimit:230,objective:'Drive the route that you practiced. Two men are lying in the trunk. The guards are driving toward the horn',inVehicle:true,music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_ford'}],onFail:{heat:2,flags:{st_road_forgotten:true}}}),
   ...branch([['st_road_forgotten',talk(`bonnie: You turned left, Clyde! When we practised, we turned right!
    clyde: I know! Hold on!`)]],[talk(`bonnie: One hundred and nineteen seconds! That's one second faster than we needed!`)]),
   st('buy',{item:'coffee',count:7,at:'huntsville_diner',objective:'Get breakfast and coffee for all seven of you'}),
@@ -84,7 +84,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
     clyde: You can go wherever you want, Henry. Or you can stay with us for a while.`,{fov:38,to:[4,0,-3]}),
    shot('@clyde',[.6,1.5,1.2],'@clyde',6,`bonnie: You've done it, Clyde. You got them out. How do you feel?
     clyde: I thought I'd be happy. But a man is dead, and they'll hunt us harder than ever now.`,{near:'revival_tent',fov:26,to:[0,0,-.2]})],{teleport:'revival_tent',music:'sorrow'})],
- rewards:{money:0,sympathy:4,fame:30,items:{},unlock:{flags:{st_raid_done:true,gang_raymond:true,gang_henry_methvin:true}}},medals:[{id:'noise',text:'Do not kill anybody',test:'noKills'},{id:'road',text:'Practise the escape route well',test:'time<720'}],
+ rewards:{money:0,sympathy:4,fame:30,items:{},unlock:{flags:{st_raid_done:true,gang_raymond:true,gang_henry_methvin:true}}},medals:[{id:'noise',text:'Do not kill anybody',test:'noKills'},{id:'road',text:'Practice the escape route well',test:'time<720'}],
  news:{headline:'CONVICTS FREED IN FOG',body:'Clyde Barrow freed five prisoners from the Eastham prison farm yesterday. A guard was killed. The director of the Texas prisons has asked the Governor for a special officer to hunt him down.'}}),
 
 mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{

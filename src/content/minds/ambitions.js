@@ -69,7 +69,7 @@ tell I need to sell a few more stolen cars. Then I can buy a garage and go hones
 win bought a garage
 lose gave up the idea of owning a garage
 
-straight|.9 own late|send_home shopkeeper sweetheart racer west|tally:straight:14 fortnight;tally:straight:40 forty
+straight|.9 own late|send_home shopkeeper sweetheart racer west|tally:straight:14 two weeks;tally:straight:40 forty
 say I used to be a thief, but I'm not any more.
 tell I've stopped stealing. I want to stay honest for forty days, and then for good.
 win stayed honest for forty days and never went back to crime
@@ -124,7 +124,7 @@ win got a column in the newspaper
 lose gave up trying to write for the newspaper
 
 typist|.7 stage|sweetheart marathon shopkeeper content|tally:lesson:6 half;tally:lesson:12 trained;cash:3500 suit
-say Could you speak more slowly? I'm practising my shorthand.
+say Could you speak more slowly? I'm practicing my shorthand.
 tell I'm learning shorthand, so that I can get a job in an office.
 win passed the shorthand test and got a job in an office
 lose gave up learning shorthand
@@ -133,7 +133,7 @@ feed_street|.75 give|content choir|tally:fed:6 six_plates;tally:fed:16 sixteen
 say Have you eaten today? I have some food left.
 tell Some families on this street have nothing to eat. I want to take them food until things get better.
 win fed the hungry families on the street for a whole season
-lose ran out of money to feed the neighbours
+lose ran out of money to feed the neighbors
 
 keep_house|.8|send_home shopkeeper choir west content|cash:4000 rent;tally:mended:2 mended;cash:9000 winter
 say Times are hard, but I manage.
@@ -172,7 +172,7 @@ win won three more races with {his} mare
 lose stopped racing the mare and put her out to pasture
 
 marathon|.85 stage|sweetheart shopkeeper west|tally:rehearsed:4 rehearsed;tally:marathon:1 marathon
-say I'm practising for a dance marathon. It lasts thirty hours.
+say I'm practicing for a dance marathon. It lasts thirty hours.
 tell I want to win the dance marathon, because the prize money would buy us a stove.
 win was still dancing when the marathon ended after thirty hours
 lose gave up the idea of entering the dance marathon

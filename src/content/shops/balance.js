@@ -32,7 +32,7 @@ B('difficulty',{easy:{income:1.25,prices:.9,custodyCash:.2},normal:{income:1,pri
 // What a typical player who does 6 of 10 side jobs, robs now and then and buys sensibly has at the end of each chapter, per person. _sim.mjs must land inside.
 B('curve',{chapters:[
  {id:1,title:'West Dallas',from:'1930-01-01',wallet:[200,800],feels:'You begin with twelve dollars. At the end you can afford a suit.',next:'colt45, suit_ready, satchel, a tire'},
- {id:2,title:'Running',from:'1932-08-14',wallet:[700,2000],feels:'A hundred dollars is safety for a fortnight.',next:'shotgun, repaint, ozark_cabin with a medicine shelf, a gift for each mother'},
+ {id:2,title:'Running',from:'1932-08-14',wallet:[700,2000],feels:'A hundred dollars is safety for a two weeks.',next:'shotgun, repaint, ozark_cabin with a medicine shelf, a gift for each mother'},
  {id:3,title:'Brothers',from:'1933-03-22',wallet:[500,1700],feels:'There is enough money for the rent, food and beer.',next:'joplin_hideout upgrades, vest, second car'},
  {id:4,title:'The Bridge',from:'1933-06-10',wallet:[500,2000],feels:'Most of the money goes on doctors, tires and gasoline.',next:'doctor_bag, bullet_out, car armour, thompson'},
  {id:5,title:'The Door',from:'1934-01-14',wallet:[400,2500],feels:'You have a lot of money, but few places where you can spend it safely.',next:'causes, bar_cutdown, a packard for a joke'},

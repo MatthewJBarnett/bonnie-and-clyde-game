@@ -98,7 +98,7 @@ g I'm Chief Maddox. I haven't seen you in Joplin before. Where are you staying?
 g Is that your car? You can't park it by the hydrant.
 w You always signal when you turn. I wish everybody in this town drove like you.
 c I've seen your face now, and I'll know you next time.
-m I've already driven round the whole town this morning. There was no trouble anywhere.
+m I've already driven around the whole town this morning. There was no trouble anywhere.
 n Is that a bottle of whiskey? Put it inside your coat, and I'll say I didn't see it.
 r Drive slowly down the hill. Three cars have slid into the shops there this year.
 h Everybody's hot and angry today. I've already stopped two fights at the ice house.
@@ -116,7 +116,7 @@ q My father died from the dust in the mine. We told people it was from smoking.
 k I have to go and tell that man's family he's dead. I hate that part of this job.
 
 effie_maddox|Effie Maddox|woman_town|50|f|home:joplin:north|joplin_bank|lawful honest brave nosy
-@ Her brother's jaw, a grey bob, lace jabot, teller's visor.
+@ Her brother's jaw, a gray bob, lace jabot, teller's visor.
 ~ 1 .95 Dry, precise, quiet.
 # Head teller, Miners State Bank, twenty years. Sister of the police chief. Has noticed that part of the miners' pay ends up in an account under a dead man's name.
 * 0-6 home sleep; 6-7 home cook; 7-12 work write; 12-13 joplin_station eat; 13-17 work write; 17-18 joplin_police talk; 18-20 home cook; 20-22 home write; 22-24 home sleep; 9-12 home read sun; 14-17 platte_doctor play wed
@@ -126,7 +126,7 @@ g I read about a coat like yours in the newspaper. The police are looking for wh
 w Come to my window. If the police walk in, I'll keep them talking.
 c My brother is the chief of police, and his station is across the street.
 m I count all the money three times every morning, so I notice when any is missing.
-n My brother is out looking for you. I told him you went towards Neosho, so take another road.
+n My brother is out looking for you. I told him you went toward Neosho, so take another road.
 o Twenty, forty, sixty. This bill is a forgery, so I can't take it.
 r These bills are wet and stuck together. I'll have to count them again.
 h It's so hot today that I'm eating my lunch in the vault. It's the coolest room in the bank.
@@ -138,14 +138,14 @@ p My brother has put a man with a rifle on the roof of the feed store. Don't wal
 q Every Friday four hundred dollars of the miners' money goes to an account called "sundries". Nobody will tell me whose it is.
 + sm_robbery_payday The police asked me to describe the people who robbed the payroll. I said I couldn't remember.
 > orrin_maddox My brother Orrin signs whatever the mine company sends him. He doesn't even read it.
-> septimus_clore Mr. Clore, the jeweller, has been robbed twice this year. Both times he had raised his insurance the day before.
+> septimus_clore Mr. Clore, the jeweler, has been robbed twice this year. Both times he had raised his insurance the day before.
 ! blackmail about:orrin_maddox trust:35 | The mine company steals part of the miners' pay. The money goes to an account in our father's name, and he has been dead since 1919. My brother Orrin knows, and he told me it was a mistake.
 ? letter mabel_dunning | Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Hotel in Dallas. I can't telephone her, because other people would hear. | Mabel sent me a pair of knitted cuffs. Her answer is in the pattern. Nobody else would ever see it.
 
 ruby_lamar|Ruby Lamar|woman_town|45|f|joplin_saloon|joplin_saloon|brave loyal gossip proud
 @ Hennaed, green satin that has been let out twice, a bung mallet for a gavel, reading glasses on a garter clip.
 ~ .84 1 Low, smoky, offhand.
-# Owner of the House of Lords, for thirteen years the best illegal bar in Missouri. Holds the union's money and pays for poor people's burials. Once filled in a wedding licence and never used it.
+# Owner of the House of Lords, for thirteen years the best illegal bar in Missouri. Holds the union's money and pays for poor people's burials. Once filled in a wedding license and never used it.
 * 0-2 work serve; 2-10 home sleep; 10-12 joplin shop; 12-13 work eat; 13-17 work sweep; 17-24 work serve; 10-13 home sleep sun; 13-16 commerce_mine talk sun
 & stan_kowalski friend, and she will not say more 70; remy_thibodeaux nearly married him 45; orrin_maddox raids her on the first Monday, she always knows 25; granny_fitch supplier 55; hollis_finch last stool on the left 45; slim_dawkins waters it -5; sol_adler lent her money in the old days 40; josef_nowak rolls for the free lunch 55; ada_pruitt watches from across the street 10; zeke_malloy plays Saturdays 40; maud_ketchum wants the saloon closed -10
 g I'm Ruby, and this is my saloon. Whiskey is thirty cents and beer is a dime.
@@ -164,7 +164,7 @@ k We held the funeral supper here for the man you killed. I had to sit with his 
 p Chief Maddox is outside my front door. Go out through the back, now.
 q You see that bottle on the third shelf? I bought it for my wedding. There wasn't a wedding, and I've never opened it.
 + sm_moonshine_hearse The hearse with my whiskey in it arrived safely. We drank all of it in a week.
-+ sm_moonshine_lastcall Whiskey is legal now, and I have a real licence on the wall. I don't have to hide any more.
++ sm_moonshine_lastcall Whiskey is legal now, and I have a real license on the wall. I don't have to hide any more.
 > remy_thibodeaux I nearly married a riverboat man once, Remy Thibodeaux. He went back to Louisiana. I don't want to talk about it.
 > stan_kowalski Stan Kowalski is coughing blood. He hides it from the other miners, but I've seen it.
 ! robbery joplin_station trust:35 | A Kansas City gangster called Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.
@@ -224,7 +224,7 @@ q Two people I know talk on the telephone every Friday, and they both use false 
 ^ sm_gang_wd_thursday | dallas_hotel | dallas_hotel | 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-16 dallas_market shop; 16-18 dallas walk; 18-20 dallas_theatre watch; 20-22 home read; 22-24 work talk; 9-12 home sleep sun
 > ada_pruitt Miss Ada Pruitt listens to her neighbors' telephone calls. I can hear her breathing on the line.
 > nora_lyle Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
-! blackmail about:harlan_whitlock trust:40 | Mr. Clore, the jeweller here, calls a Mr. Whitlock in Dallas every month. They agree on a date and which jewels will be there. On that date one of them gets robbed. They're cheating the insurance.
+! blackmail about:harlan_whitlock trust:40 | Mr. Clore, the jeweler here, calls a Mr. Whitlock in Dallas every month. They agree on a date and which jewels will be there. On that date one of them gets robbed. They're cheating the insurance.
 ? item camera_film 1 | My cousin is getting married in Neosho, but I have to work that day. If you bring me a roll of film, she can take pictures for me. | The pictures came out well. I can see the whole family.
 
 septimus_clore|Septimus Clore|banker|52|m|home:joplin:north|joplin_jeweler|greedy crooked timid proud
@@ -240,7 +240,7 @@ c I have an alarm and a telephone, and the police station is close by. Please le
 m If you have jewels to sell, come in the mornings. I pay in cash.
 n Did somebody break my window? No, it was only the cat. That's a pity.
 o This one is eleven dollars, madam. Please don't look at it through the glass.
-r Nobody buys jewellery when it rains. I haven't sold a thing all day.
+r Nobody buys jewelry when it rains. I haven't sold a thing all day.
 h Pearls don't like the heat, madam. Keep them in a drawer.
 x I've been robbed of four thousand dollars! Would you sign here as a witness for the insurance company?
 t You did that for me? What do you want for it?
@@ -327,7 +327,7 @@ r The tower leaks when it rains. Don't put your bags against the wall.
 h If you want to sit in the shade, it costs a nickel. I'm not joking. Nine people have paid.
 s The road's closed both ways, so nobody can leave. I've rented out every bed.
 x You robbed my Castle! I'd have hidden you here if you'd asked!
-t That was good of you. I owe you a favour, but don't tell my grandmother. She'd say I've gone soft.
+t That was good of you. I owe you a favor, but don't tell my grandmother. She'd say I've gone soft.
 k I had to wash the blood off my driveway before the breakfast customers came.
 p There's a hiding place behind the suit of armour. Pull the left arm and get in.
 q You can see the whole road from my tower. If I hang up a lamp, they can see it all the way up the mountain.
@@ -373,7 +373,7 @@ hob_fitch|Hob Fitch|farmer|29|m|ozark_cabin|ozark_still|talkative brave poor kin
 ~ .94 1.15 Excited. Tells everything as an adventure and forgets the middle.
 # Granny Fitch's grandson. Drives a truck for anybody who asks. Tells a story about geese, and there are more geese every time.
 * 0-7 home sleep; 7-12 work haul; 12-13 work eat; 13-17 work haul; 17-18 home rest; 18-23 joplin_saloon talk; 23-24 home sleep; 9-14 home sleep sun; 10-15 kansas_racetrack watch sat
-& granny_fitch grandmother 75; slim_dawkins cousin 50; cricket_malloy asked her to marry him, she said "third" 55; orval_stubbs his jailer, plays checkers with him 40; josef_nowak wants to hold the explosives 35; fern_ottley gives him the burnt pancakes 40; hiram_stokes won't let him in the garage 10; zeke_malloy plays the jug to his fiddle 45
+& granny_fitch grandmother 75; slim_dawkins cousin 50; cricket_malloy asked her to marry him, she said "third" 55; orval_stubbs his jailer, plays checkers with him 40; josef_nowak wants to hold the explosives 35; fern_ottley gives him the burned pancakes 40; hiram_stokes won't let him in the garage 10; zeke_malloy plays the jug to his fiddle 45
 g Did I ever tell you how six geese chased me into the river?
 g Don't touch that jar. I dropped something in it.
 w Hey, these are my friends! They're the best drivers I ever saw!
@@ -384,7 +384,7 @@ o Was it two bags of meal and one of sugar? Or two of sugar? Granny's going to b
 r Watch out on the mountain road when it's wet. I slid down the last part backwards.
 h I sat in a barrel of mash to cool off. Don't tell Granny. She already bottled it.
 s Slim threw a snowball at me, so I'm waiting for him behind the truck.
-x I got robbed last week. The fella's car wouldn't start afterwards, so I gave him a ride.
+x I got robbed last week. The fella's car wouldn't start afterward, so I gave him a ride.
 t I'm telling everybody what you did for us. I might say there were more of them.
 k I saw what you did to that man. I don't want to talk to you today.
 p Hide in the pig house. The sheriff's men never look there, because of the smell. I've done it twice.
@@ -420,14 +420,14 @@ q Everybody here says that my husband stole that payroll. They have no proof, an
 b You love your man where everybody can see it. I used to be like that.
 + sm_dustbowl_forty They found my husband. He got lost in a dust storm and died. He never ran away.
 > dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so that I cannot give it back.
-> dot_kimball Dot is learning shorthand from a book, so that she can work in an office. She practises on what the customers say.
+> dot_kimball Dot is learning shorthand from a book, so that she can work in an office. She practices on what the customers say.
 ! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here any more.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
 @ Ponytail, chewing gum, two pencils, notes in shorthand on her cuff.
 ~ 1.14 1.25 Very fast. Repeats what she likes.
-# Waitress at the Sixty-Six Diner. Practises shorthand by writing down what the customers say. Has nine notebooks full, and some of it would interest the police.
+# Waitress at the Sixty-Six Diner. Practices shorthand by writing down what the customers say. Has nine notebooks full, and some of it would interest the police.
 * 0-6 home sleep; 6-8 work sweep; 8-14 work serve; 14-15 work read; 15-21 work serve; 21-23 home write; 23-24 home sleep; 10-15 kansas_racetrack watch sat; 9-12 home read sun
 & nora_lyle looks up to her 60; fern_ottley shares a room and a coat 65; cricket_malloy wants to be like her 50; slim_dawkins he copies their pies 15; opal_reeves writes to her for advice 35; roscoe_finn won a toy bear at his fair 20; viola_crabtree also listens to everybody 25
 g Do you want a booth or the counter?
@@ -453,11 +453,11 @@ q I've written down what people said in here since June. Two men talked about a 
 ? item typewriter 1 | I'm learning to type, but I've only got letters painted on a breadboard. Could you find me a real typewriter? | It works! Nora, listen, it works! Now I can apply for an office job.
 
 fern_ottley|Fern Ottley|waitress|28|f|home:joplin:west|drive_diner|honest brave stubborn kind
-@ Sunburnt, square hands, trucker's cap, a cash-box key on a bootlace round her neck.
+@ Sunburnt, square hands, trucker's cap, a cash-box key on a bootlace around her neck.
 ~ 1 1 Plain and direct. Waits until she gets an answer.
 # Runs the kitchen and the accounts of the Sixty-Six Diner. Knows what every business on the road is worth. She secretly owns the diner.
 * 0-5 home sleep; 5-6 work eat; 6-13 work cook; 13-14 work eat; 14-19 work serve; 19-21 platte_store talk; 21-24 home sleep; 9-12 home write sun; 12-17 dexfield_park walk sun
-& nora_lyle trained her 65; dot_kimball shares a room and a coat 65; slim_dawkins runs the rival place 45; cricket_malloy cousin 65; hob_fitch gives him the burnt pancakes 35; viola_crabtree keeps offering her a job 25; granny_fitch buys her eggs 45
+& nora_lyle trained her 65; dot_kimball shares a room and a coat 65; slim_dawkins runs the rival place 45; cricket_malloy cousin 65; hob_fitch gives him the burned pancakes 35; viola_crabtree keeps offering her a job 25; granny_fitch buys her eggs 45
 g What do you need? The kitchen's open until seven.
 g If the police are after you, park behind the kitchen.
 w I kept some lunch for you. It's from yesterday, but it's still good.
@@ -498,7 +498,7 @@ o I've got thirty dozen eggs in here, and one crate I'm not allowed to ask about
 r The clay road's slippery today. Slow down before the bends, not in them.
 h I drove into the Red River to cool off. It took two mules to pull the van out.
 d You can't see the road in this dust. Follow the fence, and keep it on your left.
-s I went down Joplin hill sideways in this snow. Take the long way round.
+s I went down Joplin hill sideways in this snow. Take the long way around.
 x You held up my van for one dollar and some eggs! Granny Fitch is going to take that out of my pay!
 t I put a horseshoe on the front of your car, to thank you. It's for luck.
 k I drive past the place where you shot him every day. I slow down there now.
@@ -519,7 +519,7 @@ g Good evening! The dance is on Saturday. Do you two dance?
 g WHAT? Speak up, please. It's noisy in here.
 w [1932-08] I'll play you any tune you like, but not "Sugar in the Gourd". I was playing it when the deputy was shot.
 c This is a dance. If you came here to fight, go home.
-m I practise in the field in the mornings, so I don't wake my daughter.
+m I practice in the field in the mornings, so I don't wake my daughter.
 n This is the last waltz tonight, so find your partners.
 o Join hands and circle left! Everybody on the left foot!
 r The strings go flat in wet weather. Give me a minute to tune up.
@@ -570,7 +570,7 @@ otto_feller|Otto Kettler|farmer|46|m|iowa_farm|iowa_farm|proud stubborn poor hon
 ~ .84 .8 German accent, low and serious. Thinks before he speaks.
 # Corn farmer. The loan company has a mortgage on his field, but forgot to write down the house, which he built himself. His son Jakob has left home and not come back.
 * 0-4 home sleep; 4-5 home eat; 5-12 work plow; 12-13 home eat; 13-18 work plow; 18-19 dexfield_park walk; 19-21 home porch; 21-24 home sleep; 9-12 home read sun; 13-16 platte_store talk sat
-& oma_feller mother 90; wilbur_teague neighbour, shares the plough 60; slim_dawkins cards on Saturdays, cheats badly 45; hiram_stokes mends the tractor, does not send a bill 45; hank_dillard met at an auction where neither would bid 35; silas_crane knows what he does to farmers -30; lena_ostrander cousins 30
+& oma_feller mother 90; wilbur_teague neighbor, shares the plow 60; slim_dawkins cards on Saturdays, cheats badly 45; hiram_stokes mends the tractor, does not send a bill 45; hank_dillard met at an auction where neither would bid 35; silas_crane knows what he does to farmers -30; lena_ostrander cousins 30
 g Are you from the loan company? If you are, I have nothing to say to you.
 g They pay me ten cents for a bushel of corn, and coal costs more than that. So we burn the corn to keep warm.
 w You can sleep in the loft tonight. Nobody can see it from the road.
@@ -628,7 +628,7 @@ wilbur_teague|Wilbur Teague|farmer|60|m|iowa_farm|iowa_farm|poor kind lawful cau
 ~ .9 .75 Slow, polite Iowa voice. Lonely.
 # Rents a field from the Kettlers. Lost his farm and his wife in the same March. He talks about the farm and not about her.
 * 0-5 home sleep; 5-12 work plow; 12-13 home eat; 13-16 work plow; 16-17 drive_diner eat; 17-19 work plow; 19-21 home porch; 21-24 home sleep; 9-12 dexfield_park walk sun
-& otto_feller landlord, shares the plough 65; oma_feller wants him to marry again 50; nora_lyle serves him pie at four 45; hiram_stokes his wife's cousin 35; viola_crabtree Oma wants him to marry her 25
+& otto_feller landlord, shares the plow 65; oma_feller wants him to marry again 50; nora_lyle serves him pie at four 45; hiram_stokes his wife's cousin 35; viola_crabtree Oma wants him to marry her 25
 g Sit down, there's a chair. I don't get many visitors.
 g I used to have my own farm. The bank took it, so now I rent this field from Otto Kettler.
 w I'm glad you came. It's very quiet here since my wife died.
@@ -690,14 +690,14 @@ m You're the first ones in today, so the water's clean.
 n I like it here at night, when the guests have gone.
 o Lean your head back and let your neck go loose. You're very stiff.
 r Come in out of the rain. The hot water will do you good.
-h People think I'm crazy, but a hot bath makes you feel cooler afterwards.
+h People think I'm crazy, but a hot bath makes you feel cooler afterward.
 s The guests sit in the hot pool while the snow falls on them. It's the busiest week of the winter.
 x You robbed all those rich men while they were in the bath. I had to go in the linen room so they wouldn't see me laugh.
 t That was a good thing you did. My mother would have liked you.
 k There's blood on your hands. Wash them over there, and don't tell me about it.
 p Get in the water and breathe through this pipe. They won't see you under the steam.
 q The guests talk in front of me as if I weren't there. I've heard a lot of secrets that way.
-> septimus_clore That jeweller, Mr. Clore, does his accounts out loud in the bath. He's cheating somebody, and I think it's the insurance.
+> septimus_clore That jeweler, Mr. Clore, does his accounts out loud in the bath. He's cheating somebody, and I think it's the insurance.
 > roy_teller Captain Teller from Dallas comes every October. He says his scar is from the war. An army nurse saw it here, and she said it isn't.
 ! robbery hot_springs trust:35 | The guests leave their watches and wallets in the boxes behind the desk. One key opens all of them. It hangs on a nail next to the steam pipe.
 ! lore trust:45 | I've saved two thousand and sixty dollars for a bathhouse of my own. It's in a bank in Chicago under a man's name, O. Benton, because they wouldn't have opened an account for me.
@@ -708,10 +708,10 @@ earl_dunaway|Earl Dunaway|worker|24|m|state_line_store|state_line_store|kind nos
 ~ 1.12 1.05 Voice breaks. Tries to sound older.
 # Works day and night at the State Line Filling Station. The state line runs between the pumps, so he sells Texas gas at one and Arkansas gas at the other.
 * 0-5 home sleep; 5-12 work pump; 12-13 work eat; 13-19 work pump; 19-21 home listen; 21-22 work pump; 22-24 home sleep; 14-18 white_rock fish sun; 19-22 stringtown_dance dance sat
-& cricket_malloy fills her tank, too shy to talk 60; dot_kimball she knows when the till is full 30; hiram_stokes wants to be his apprentice 45; otto_feller neighbour 40; abner_hobbs learned the job from him 40; lon_beecham wrote to ask him how to become a deputy 25; wade_corley sold him a map 35
+& cricket_malloy fills her tank, too shy to talk 60; dot_kimball she knows when the till is full 30; hiram_stokes wants to be his apprentice 45; otto_feller neighbor 40; abner_hobbs learned the job from him 40; lon_beecham wrote to ask him how to become a deputy 25; wade_corley sold him a map 35
 g This pump's in Texas and that one's in Arkansas. Gas is a cent cheaper in Arkansas.
 g Do you want me to fill it up and check the oil?
-w If the police ask me about you, I'll say you were old and had grey hair.
+w If the police ask me about you, I'll say you were old and had gray hair.
 c Stay back! I've got a tire iron! It's stuck in my trouser leg, but I've got one!
 m You're my first customers today. I've been here all night.
 n I saw your lamps coming, and I was scared you were robbers.

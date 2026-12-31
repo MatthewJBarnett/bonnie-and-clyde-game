@@ -6,7 +6,7 @@ find_drain_bank|chalk|a sewer man|dallas_bank|-|YOU ARE UNDER THE BANK. DIG UP|b
 find_drain_low_a|paint|City Engineer|dallas|-|LOW ROOF AHEAD|-
 find_drain_low_b|chalk|a taller man|dallas|-|OUCH|twenty feet on, at the height of a forehead
 find_drain_river|paint|City Engineer|dallas|-|TO THE RIVER|with an arrow
-find_drain_river_two|chalk|a sewer man|dallas|-|WHEN IT RAINS, FROM THE RIVER|with the same arrow turned round
+find_drain_river_two|chalk|a sewer man|dallas|-|WHEN IT RAINS, FROM THE RIVER|with the same arrow turned around
 find_drain_sing_a|chalk|a sewer man|dallas|-|WHOEVER SINGS DOWN HERE, PLEASE LEARN ANOTHER SONG|-
 find_drain_sing_b|charcoal|whoever sings|dallas|-|I TAKE REQUESTS|-
 find_drain_echo|chalk|unknown|dallas|-|SAY SOMETHING NICE. IT COMES BACK|in the junction chamber
@@ -65,7 +65,7 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 [deed=robbery count=2] card @ all_towns : NO CASH IN THE TILL. JUST A VERY ANGRY CAT.
 [deed=robbery count=4] card @ all_towns : ROBBERS, PLEASE TAKE A NUMBER.
 
-== react_fire | After the Fire | What a burnt shop paints on its own boards.
+== react_fire | After the Fire | What a burned shop paints on its own boards.
 [] marks @ all_towns : (nothing)
 [deed=arson] marks @ all_towns : FIRE SALE! EVERYTHING IS SLIGHTLY TOASTED.
 [deed=arson count=2] marks @ all_towns : BURNED DOWN TWICE. PLEASE STOP.

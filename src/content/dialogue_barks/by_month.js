@@ -77,7 +77,7 @@ The police couldn't catch Al Capone, so now they say that he didn't pay his taxe
 This is the best wheat I ever grew, and nobody will pay me enough for it.
 A man offered to paint my whole house for a dinner.
 1931-07
-Wiley Post and Harold Gatty flew round the world in less than nine days. My mail takes longer.
+Wiley Post and Harold Gatty flew around the world in less than nine days. My mail takes longer.
 Texas and Oklahoma are fighting about a bridge! Both governors have sent men with guns.
 I got twenty-five cents for a bushel of wheat. That's one breakfast.
 1931-08

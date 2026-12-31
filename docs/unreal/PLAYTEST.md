@@ -173,4 +173,10 @@ MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. A
 | M8 | "I didn't hear some people after I tried talking to them." | voices |
 | M9 | "The voices were at different volumes I think?" | voices |
 | M10 | The installation took hours; a window of Unreal looked like last night's game, so it was closed; the second start said "1 to 1 1/2 hours" again | installation |
+| M11 | "The cars would constantly bounce as they pop into the screen and become rendered." | cars |
+| M12 | "I hopped in a police car and then all noises became quiet, and this persisted even after I left the car." | sound |
+| M13 | "Sometimes when there were multiple actions available, such as searching someone or picking up their weapon, it was difficult to select one rather than the other and I had to walk around and find a precise location" | interface |
+| M14 | "I felt the animation for taking a car was very bad, it's like I just teleport into the car." | cars, animation |
+| M15 | "It seemed like there were very few people saying things out loud that I could hear even as I was going around the town shooting people." | people, voices |
+| M16 | "This was all after I turned graphics down, which helped with the lag problem, but a lot of other basic problems remained." | performance: M1 |
 

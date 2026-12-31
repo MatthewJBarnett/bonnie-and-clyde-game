@@ -1,0 +1,89 @@
+#pragma once
+
+#include "BCLipSync.h"
+#include "BCNPCAnimInstance.h"
+#include "Interfaces/BCAIInterface.h"
+
+class ABCNPCCharacter;
+class USkeletalMeshComponent;
+
+/** What somebody looks at, and how much it concerns them. */
+enum class EBCNPCGlance : uint8
+{
+	None,
+	/** Straight ahead, or somewhere into the street. */
+	Wander,
+	/** A person who passes or stands near. */
+	Person,
+	/** Whoever speaks to them or beside them. */
+	Voice,
+	/** A bang, a horn, somebody who knocked into them. */
+	Alarm
+};
+
+/**
+ * The small things that make a townsperson look alive: where the eyes go, blinking, the mouth, ways to stand and wait, a start at a bang.
+ * Every machine works them out by itself from what is known everywhere; nothing of it is sent. Only for people close enough to be seen.
+ */
+struct FBCNPCLife
+{
+	void Begin(const ABCNPCCharacter& Me, float Age);
+	/** Near: the camera is close enough for bent backs and looks. Face: close enough for lids and lips. */
+	void Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace);
+
+	/** Something worth a look. Of two things the greater wins. */
+	void Notice(const ABCNPCCharacter& Me, EBCNPCGlance Why, AActor* Whom, const FVector& Where, float Seconds, float Start);
+	/** The clip in which this person waits now, best first in the list of BCNPCLife.cpp; none for the plain one. */
+	FName ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips);
+
+	FBCLipSync Mouth;
+	FBCNPCHabit Habit;
+	/** 0 to 1, from twenty to eighty years. */
+	float Old = 0.35f;
+
+private:
+	void Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds);
+	void Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds, bool bNear);
+	void Face(ABCNPCCharacter& Me, float DeltaSeconds);
+
+	uint32 Seed = 1;
+	int32 Draws = 0;
+	float Random();
+	float Between(float Low, float High) { return FMath::Lerp(Low, High, Random()); }
+
+	EBCNPCGlance Glance = EBCNPCGlance::None;
+	TWeakObjectPtr<AActor> LookActor;
+	FVector LookPlace = FVector::ZeroVector;
+	FVector2D WanderAt = FVector2D::ZeroVector;
+	double LookUntil = 0.0;
+	/** A little later than it happens: nobody turns round at once. */
+	double LookFrom = 0.0;
+	double NextThought = 0.0;
+	double NextKnock = 0.0;
+
+	float StartWaits = -1.f;
+	float StartStrength = 0.f;
+	double LastStart = -100.0;
+
+	FVector2D Dart = FVector2D::ZeroVector;
+	float NextDart = 0.f;
+	float NextBlink = 1.f;
+	float BlinkTime = -1.f;
+
+	float LastYaw = 0.f;
+	float LastSpeed = 0.f;
+	float YawRate = 0.f;
+	float Push = 0.f;
+	bool bKnown = false;
+	float NextFeet = 0.f;
+	float Ground[2] = { 0.f, 0.f };
+
+	FName Wait;
+	double WaitUntil = 0.0;
+
+	/** The mesh with the expressions, and what it was last told. */
+	TWeakObjectPtr<USkeletalMeshComponent> FaceMesh;
+	bool bFaceSought = false;
+	float Told[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	float Shown[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+};

@@ -12,10 +12,10 @@ Open the console, type the name and a number, and go on playing. 1 is what the g
 | 4 | `bc.Feel.AimTime` | time until the gun is at the eye | 0.7, 1.4 | `ThirdPerson`, `BCPlayerCameraManager.cpp` |
 | 5 | `bc.Feel.Recoil` | kick of all guns | 0.6, 1.4 | `KickUp`, `KickSide`, `BCWeaponTypes.cpp` |
 | 6 | `bc.Feel.Spread` | width of the cone of all guns; for guests the host allows no less than 0.7 | 0.7, 1.3 | `Spread`, `Bloom`, same file |
-| 7 | `bc.Feel.Steer` | how fast the wheel turns with keys and stick | 0.7, 1.4 | see driving |
-| 8 | `bc.Feel.Grip` | grip of all tyres | 0.85, 1.15 | see driving |
-| 9 | `bc.Feel.Brake` | strength of all brakes | 0.8, 1.3 | see driving |
-| 10 | `bc.Feel.CarCamera` | how quickly the camera swings round behind the car | 0.6, 1.6 | see driving |
+| 7 | `bc.Feel.Steer` | how fast the wheel turns with keys and stick | 0.7, 1.4 | `SetDrive`, `BCVehicleMovementComponent.cpp` |
+| 8 | `bc.Feel.Grip` | grip of all tyres | 0.85, 1.15 | table of surfaces, `BCVehicleSpecs.cpp` |
+| 9 | `bc.Feel.Brake` | strength of all brakes | 0.8, 1.3 | `Braking`, same file |
+| 10 | `bc.Feel.CarCamera` | how quickly the camera swings round behind the car | 0.6, 1.6 | `Vehicle`, `BCPlayerCameraManager.cpp` |
 
 The settings page has mouse, stick, speed while aiming, help with aiming, field of view and shaking as well; both are multiplied.
 
@@ -61,3 +61,37 @@ Eight rounds at 25 m for a pistol are for pulling the trigger as fast as it goes
 | Running out | nothing happened, and the end of the wall held you | the worst kind of sticking | whoever runs is out at once, back or past the open end | walking still stops at the end, so nobody falls into the open by accident |
 | Leaning out | 0.22 s | | 0.17 s | |
 
+## Driving
+For a car driven by a guest, 7 to 10 count on the guest's own machine.
+
+| | Was | For the hand | Now | Why |
+|---|---|---|---|---|
+| Wheel by key, from the middle to the stop | 0.42 s at any speed, any car | slow while parking, and at 60 km/h a tap of a tenth of a second pulled at half a g | V8: 0.31 s standing, 0.5 s at 60, 0.76 s at 90 km/h | quick in the yard, calm on the highway |
+| Letting go | 0.25 s to the middle | good | 0.22 s standing, 0.18 s fast | it centres sooner than it turns in |
+| Wheel by stick | the same delay as a key, on top of the thumb | rubber | 0.14 s, and finer in the middle (power of 1.4) | the thumb has done the smoothing |
+| Weight | every car answered alike | a truck steered like a roadster | roadster 6 % quicker than a V8 sedan's 1.0, stake truck a quarter slower, bus almost half | the weight sits in the wheel, not only in the engine |
+| Counter-steering | as slow as steering | too late | up to twice as fast while the tyres slide | a slide can be caught |
+| Foot brake | V8 from 50 km/h: 17 m | long, and on dirt the front wheels locked and the car went straight on | 14 m; never more than the road holds, and a quarter less while the wheel is turned | brake first, then turn, and a little of both still works |
+| Handbrake | just enough to lock the rear wheels | on asphalt sometimes nothing | locks for certain, and the tail has a fifth less grip while it is on | a tail that comes round on purpose |
+| Without it | front and rear alike | a coin toss | the rear holds 3 % more | runs wide rather than spinning |
+| Dirt | grip 0.66 against 0.86 on asphalt; the V8 can spin its wheels in first gear | good: tail out by the throttle | unchanged | |
+| Camera behind the car | waits 1.1 s after the last look, then 23 degrees late in a bend at 30 km/h | you drive out of the picture | waits 0.9 s, about 14 degrees late; in a slide it turns 40 % of the way towards where the car really goes | see where you are going |
+| Camera distance, height, lens | about 5.2 m, 9 degrees down, 82 to 92 degrees with speed | good | unchanged | |
+| From the door to rolling | 1.5 s and 0.55 s for the starter: 2.05 s | long with bullets about | 1.2 and 0.35 s: 1.55 s. A sick engine, a crank and wires still take longer | under two seconds |
+| Out | seat 1.2 s | | 1.0 s | |
+
+**What a crash costs** (the speed lost in the blow, V8):
+
+| | Car, of 100 | Driver, of 100 | Else |
+|---|---|---|---|
+| 20 km/h | 6 | 0 | a dent, a lamp |
+| 30 km/h | 12 | 0 | was: every other time a leaking radiator, now none |
+| 50 km/h | 28 | 13 | bumper off, hood up, radiator leaks 45 % (was 50 %), a tyre bursts 25 % (was 40 %) |
+| 80 km/h | 54 | 36 | hood gone |
+
+The costs themselves are unchanged. Only the leak starts later, from about 40 instead of 31 km/h: one careless corner should not kill the car three streets on.
+
+## Not sure
+- The brake limit is set through `SetWheelMaxBrakeTorque` up to 60 times a second when the ground changes. If the frame time of driven cars rises, that is the first suspect.
+- The engine's scale for the mouse is taken as 0.07 (`BaseInput.ini`). If the view turns far too fast or too slowly, that number is wrong: `EngineMouseScale` in `BCPlayerController.cpp`.
+- All driving numbers are from the formulas of the code, not from a drive. The test `BC.Sandbox.Cars` measures them.

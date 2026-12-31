@@ -268,7 +268,7 @@ void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float St
 		const float Weight = FMath::Clamp(FMath::Sqrt(1100.f / Spec->Mass), 0.55f, 1.15f);
 		const bool bStick = FMath::Abs(Steer) > 0.02f && FMath::Abs(Steer) < 0.98f;
 		const float Feel = BCFeel::Get(BCFeel::Steer);
-		SteeringInputRate.RiseRate = FMath::Max(0.3f, ((bStick ? 7.f : FMath::Lerp(3.2f, 1.7f, Pace)) + Skid * 1.5f) * Weight * Feel);
+		SteeringInputRate.RiseRate = FMath::Max(0.3f, ((bStick ? 7.f : FMath::Lerp(3.2f, 1.3f, Pace)) + Skid * 1.5f) * Weight * Feel);
 		SteeringInputRate.FallRate = FMath::Max(0.6f, (bStick ? 8.f : FMath::Lerp(4.5f, 5.5f, Pace)) * FMath::Max(0.7f, Weight) * Feel);
 	}
 	else

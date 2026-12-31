@@ -277,6 +277,9 @@ private:
 	TArray<FBCVehicleMove> Track;
 	double ClockOffset = 0.0;
 	bool bClockSet = false;
+	/** Seconds by which the slower packets come after the quickest ones, and how far in the past the car is shown because of it. */
+	double Unsteady = 0.0;
+	double ShownDelay = 0.0;
 	FVector ErrorOffset = FVector::ZeroVector;
 	FQuat ErrorRotation = FQuat::Identity;
 	bool bErrorShown = false;

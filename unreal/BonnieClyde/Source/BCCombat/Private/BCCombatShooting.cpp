@@ -472,7 +472,8 @@ bool UBCCombatComponent::ServerAcceptShot(const FBCShotRequest& Shot, const FBCW
 		LastBudgetWeapon = Shot.Weapon;
 		ShotBudget = 1.0;
 	}
-	ShotBudget = FMath::Min(Weapon.bAutomatic ? GBurstAllowance : 1.4, ShotBudget + (Time - BudgetTime) / Weapon.Rate);
+	// Two for a gun that fires one by one: a shot that was lost on the way comes again together with the next.
+	ShotBudget = FMath::Min(Weapon.bAutomatic ? GBurstAllowance : 2.2, ShotBudget + (Time - BudgetTime) / Weapon.Rate);
 	BudgetTime = Time;
 	if (ShotBudget < 0.85)
 	{

@@ -34,6 +34,7 @@ public:
 
 	// ---- Guest
 	UFUNCTION(Server, Reliable) void ServerChooseCast(FName CastId);
+	UFUNCTION(Server, Reliable) void ServerGoToFriend(int32 PlayerId);
 	UFUNCTION(Server, Reliable) void ServerSetTalking(bool bNewTalking);
 	/** The page of the characters is closed, or was not needed. Said once after joining. */
 	UFUNCTION(Server, Reliable) void ServerHasChosen();

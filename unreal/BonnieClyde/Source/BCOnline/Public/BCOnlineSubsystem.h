@@ -51,6 +51,7 @@ public:
 	virtual void SetPlayerName(const FString& Name) override;
 	virtual void ChooseCast(FName CastId) override;
 	virtual bool IsCastTaken(FName CastId) const override;
+	virtual void GoToFriend(int32 PlayerId) override;
 	virtual void Kick(int32 PlayerId, bool bBan) override;
 	virtual void SetMuted(int32 PlayerId, bool bMuted) override;
 	virtual bool IsMuted(int32 PlayerId) const override { return Muted.Contains(PlayerId); }

@@ -770,6 +770,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 					const FName Waits = Life->ChooseWait(*this, Clips);
 					Base = Waits.IsNone() ? Base : Waits;
 					Blend = 0.7f;
+					bLoop = Waits != TEXT("light_cigarette");
 				}
 				break;
 			default: break;

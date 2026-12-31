@@ -131096,7 +131096,7 @@
    },
    {
     "type": "choice",
-    "prompt": "You only have enough time for one journey. Whom do you fetch?",
+    "prompt": "You only have enough time for one journey. If help comes too late, her leg will never carry her again. Whom do you fetch?",
     "options": [
      {
       "id": "doctor",
@@ -138376,7 +138376,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Raymond has stolen six hundred dollars from the rest of you. Henry is waiting to see what you do.",
+    "prompt": "Raymond has stolen six hundred dollars from the rest of you. He knows all your friends and all your hiding places. Henry is waiting to see what you do.",
     "options": [
      {
       "id": "confront",
@@ -144583,6 +144583,13 @@
    },
    {
     "type": "jump",
+    "to": "no_knock",
+    "if": {
+     "flag": "st_help_late"
+    }
+   },
+   {
+    "type": "jump",
     "to": "gate_9",
     "if": {
      "flag": "st_hat_off"
@@ -144610,6 +144617,21 @@
    {
     "type": "label",
     "name": "gate_10"
+   },
+   {
+    "type": "jump",
+    "to": "gate_11",
+    "if": {
+     "flag": "st_ray_let_go"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "no_knock"
+   },
+   {
+    "type": "label",
+    "name": "gate_11"
    },
    {
     "type": "cutscene",
@@ -147002,7 +147024,7 @@
     "lines": [
      [
       "Newspaper, page nine",
-      "Sheriff Cory told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\""
+      "Sheriff Dick Marlowe told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\""
      ]
     ],
     "music": null
@@ -147155,6 +147177,64 @@
    {
     "type": "label",
     "name": "nine_12"
+   },
+   {
+    "type": "jump",
+    "to": "said_13",
+    "if": {
+     "flag": "st_help_late"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_13"
+   },
+   {
+    "type": "label",
+    "name": "said_13"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "A doctor in Joplin told this newspaper: \"Help came too late for her leg. She couldn't have run away from anybody.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_13"
+   },
+   {
+    "type": "jump",
+    "to": "nine_14",
+    "if": {
+     "flag": "st_ray_let_go"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Raymond Hamilton told this newspaper from his cell: \"Clyde took the money back from me, so I told the police how he thinks, and where he hides.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_14"
    },
    {
     "type": "label",
@@ -147813,7 +147893,7 @@
     "timeLimit": 75,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver",
+    "objective": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance",
     "failMessage": "The watch has changed, and a man with a lamp is coming along the ditch.",
     "say": [
      [
@@ -148974,10 +149054,15 @@
     },
     "prompt": "Tie the steering wheel",
     "hold": 2,
-    "timeLimit": 8,
+    "timeLimit": 7,
     "music": null,
-    "objective": "Bonnie has whistled. First, tie the steering wheel",
-    "failMessage": "The truck on the road has gone, and the chance with it."
+    "objective": "Bonnie has whistled. You have one chance. First, tie the steering wheel",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "failGoto": "lost"
    },
    {
     "type": "interact",
@@ -148994,9 +149079,14 @@
     },
     "prompt": "Set the gas",
     "hold": 1.2,
-    "timeLimit": 5,
+    "timeLimit": 4,
     "objective": "Now set the gas",
-    "failMessage": "The car stood still for too long."
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "failGoto": "lost"
    },
    {
     "type": "interact",
@@ -149013,9 +149103,14 @@
     },
     "prompt": "Light the rag",
     "hold": 1.2,
-    "timeLimit": 5,
+    "timeLimit": 4,
     "objective": "Now light the rag",
-    "failMessage": "The car rolled away before the rag was burning.",
+    "onFail": {
+     "flags": {
+      "st_way_out": false
+     }
+    },
+    "failGoto": "lost",
     "say": [
      [
       "clyde",

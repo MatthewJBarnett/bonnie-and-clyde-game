@@ -20,6 +20,8 @@ export const HINTS={
  st_henry_welcomed:[['st_26_the_door',"I'll tell my mother about this, sir"],['st_26_the_door',"you didn't even know who I was"]],
  st_hat_off:[['st_30_mud','He knew every one of their children by name'],['st_30_mud','Even slower, please']],
  st_warned_clyde:[['st_09_cotton_rows','You never told me.'],['st_32_black_lake',"Tell your husband about it. Don't keep it to yourself"]],
+ st_ray_let_go:[['st_27_shares','He knows all your friends and all your hiding places'],['st_27_shares','I need it for Mary! She wants nice things!']],
+ st_help_late:[['st_19_wellington','will I lose my leg?'],['st_20_burn_salve','her leg will never carry her again']],
  st_hamer_knew:[['st_28_the_quiet_man','stay a long way back'],['st_28_the_quiet_man','What car do they drive?']],
  st_took_decoy:[['st_28_the_quiet_man','What car do they drive?'],['st_31_trails_end',"As long as nobody sees us in it, he can't find us"],['st_31_trails_end',"Nell will bring them out in her laundry van"]]};
 const rng=seed=>()=>{seed=seed+0x6d2b79f5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

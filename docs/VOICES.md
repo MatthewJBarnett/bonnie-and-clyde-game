@@ -30,6 +30,45 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 
 **Where they go.** Too heavy for `main` (about 700 MB when complete): push them to a branch of their own, `voices`, as `recordings/vo_*.wav`, after every few missions. The swarm renders them into the game's audio and imports them. Until then those lines are murmured.
 
+## To record: Grapevine
+Lines that have never been recorded: the marshal, and what happens in shops. **Not final yet**: record them in one go when the coordinator says that the texts are final, with the exact text of that day, because the file name comes from the text. Tom Ledbetter is an old town marshal: slow, dry, friendly, with a little breath in the voice. The clerks speak with a gun pointed at them. What the players say to them is shown and not spoken.
+| Who | Mood | Text | Where the text is |
+|---|---|---|---|
+| Abner Hobbs | afraid, but a little proud of the hen | There are only a few dollars in the till. The rest is in the box under Judith, my hen. | `twists.js`, hen |
+| Abner Hobbs | talks to the hen, then relieved | All right. Move, Judith. Here's the box with the rest of the money. | `twists.js`, hen |
+| Abner Hobbs | panicking | She pecks everybody but me, and my hands are shaking too much. Give me a moment. | `twists.js`, hen |
+| Ellis Grover | nervous, quick | That's my telephone. If I don't answer, the operator will send somebody to look. | `twists.js`, guns_ring |
+| Ellis Grover | into the telephone, forced cheerfulness | Hello? No, everything's all right here. I'm only busy with customers. Goodbye. | `twists.js`, guns_ring |
+| Ellis Grover | into the telephone, voice breaking | Hello? I... I can't talk now. Please... | `twists.js`, guns_ring |
+| any clerk (one man, one woman) | tired and bitter, almost friendly | The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody. | `twists.js`, friend |
+| any clerk (one man, one woman) | polite, then a sudden shout | Come in, Mrs. Pruitt... No, wait! Don't come in! | `twists.js`, visitor |
+| any clerk (one man, one woman) | frightened, resigned | That's all there is in the till. Business is bad. | `twists.js`, box |
+| any clerk (one man, one woman) | gives up at once | All right! It's in the cigar box, behind the coffee. Here, take it. | `twists.js`, box |
+| any clerk (one man, one woman) | desperate, lying badly | There isn't any more. I swear it. | `twists.js`, box |
+| any clerk (one man, one woman) | slow, much too calm | Easy, now. I'm not doing anything. My hands are right here. | `twists.js`, gun |
+| any clerk (one man, one woman) | gives up slowly | All right, all right. There's a shotgun under there. Take it. | `twists.js`, gun |
+| any clerk (one man, one woman) | stubborn | I'm not moving. You'll have to come and get me. | `twists.js`, gun |
+| any clerk (one man, one woman) | nervous, quick | That's the telephone. If I don't answer, the operator will send somebody to look. | `twists.js`, ring |
+| any clerk (one man, one woman) | into the telephone, forced cheerfulness | Hello? No, everything's all right here. I'm only busy with a customer. Goodbye. | `twists.js`, ring |
+| any clerk (one man, one woman) | into the telephone, voice breaking | Hello? I... I can't talk now. Please... | `twists.js`, ring |
+| any clerk (one man, one woman) | nervous, apologising | That's my dog in the back yard. He barks when he hears strangers, and the neighbours know it. | `twists.js`, dog |
+| any clerk (one man, one woman) | firm to the dog, then relieved | Quiet, Duke! Quiet! ... There. Good dog. | `twists.js`, dog |
+| any clerk (one man, one woman) | shouting, close to tears | He won't listen to me when I'm scared! | `twists.js`, dog |
+| any clerk (one man, one woman) | quiet, shocked | I know you. Your picture was in the newspaper. | `twists.js`, known |
+| Marshal Tom Ledbetter | content | Good coffee as always. Thank you. | `DefaultGame.ini` |
+| Marshal Tom Ledbetter | friendly, teasing | Hello, Abner. How is Judith? Is she laying again? | `DefaultGame.ini` |
+| Marshal Tom Ledbetter | to himself | I need a shave, but not today. | `DefaultGame.ini` |
+| Marshal Tom Ledbetter | sitting down with a sigh | I'll sit here for a moment. My feet hurt. | `DefaultGame.ini` |
+| Marshal Tom Ledbetter | at the door, hopeful, then content | Did anybody call for me? No? Good. | `DefaultGame.ini` |
+| Marshal Tom Ledbetter | friendly, but he means it | Good morning. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | the same | Good afternoon. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | the same | Good evening. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | friendly | Hello again. I hope you like Grapevine. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | helpful | If you need help, I'm always here on Main Street. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | quiet, a small warning | It's a quiet town, and I want to keep it that way. | `BCMarshalSubsystem.cpp` |
+| Marshal Tom Ledbetter | shouting down the street | That's the alarm! Everybody get off the street! | `BCMarshalSubsystem.cpp` |
+| Mrs. Pruitt, a customer | screaming, running out | Help! They are robbing the shop! | `BCRobberySubsystem.cpp` |
+
 ## To record again
 **RECORDING LIST FINAL: 50 lines** (31 December 2026). All of them are lines of the main story. The list is made from `story_lines.json` and agrees with `voices-check.mjs`. If anybody changes a spoken line of the story later, the list is no longer final: run both scripts and make it again.
 | Mission | Who | File | Text |

@@ -127,7 +127,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
   cut('',[shot('white_rock',[-9,1.8,13],'@clyde',4,'',{fov:36}),
    shot('@raymond',[.7,1.5,1.4],'@raymond',5,`clyde: You put six hundred dollars into your coat, Raymond. I saw you do it in the mirror.
     raymond: I need it for Mary! She wants nice things!`,{near:'white_rock',fov:30})],{teleport:'white_rock',music:'tension',place:[act('raymond',R('white_rock',4,3),'clyde'),act('henry_methvin',R('white_rock',-3,4),'raymond')],spawn:[ped('mary2','woman_town',R('white_rock',7,4),{name:'Mary',essential:true})]}),
-  pick('Raymond has stolen six hundred dollars from the rest of you. Henry is waiting to see what you do.',[
+  pick('Raymond has stolen six hundred dollars from the rest of you. He knows all your friends and all your hiding places. Henry is waiting to see what you do.',[
    ['confront','Take the money back from him','hard',{st_ray_confronted:true}],
    ['split','Let him keep it, and tell him to leave: "I don\'t owe you anything now. Go."','soft',{st_ray_let_go:true}]]),
   label('hard'),st('minigame',{game:'arm_wrestle',opts:{opponent:'Raymond',difficulty:2,brawl:true},objective:'Raymond has hit you. Fight him'}),

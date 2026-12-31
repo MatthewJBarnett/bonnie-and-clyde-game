@@ -62,7 +62,7 @@ STREETS = {
         h=[('Hall Street', 300, 25, 313, 'street'), ('Swiss Avenue', 390, -62, 600, 'street'), ('Ross Avenue', 450, -112, 600, 'street'), ('Pacific Avenue', 538, -112, 600, 'street'), ('Elm Street', 663, -112, 640, 'main'), ('Commerce Street', 750, -330, 640, 'main'), ('Young Street', 875, -237, 600, 'street'), ('Cadiz Street', 960, -62, 450, 'street'), ('Corinth Street', 1050, 25, 450, 'street')]),
     'west_dallas': dict(surface='dirt', half=3.6, walk=0, main_half=4.4, wobble=2.5,
         v=[('Fish Trap Road', -660, 530, 700, 'street'), ('Muncie Street', -740, 470, 770, 'street'), ('Bayonne Street', -815, 470, 770, 'street'), ('Winnetka Road', -885, 530, 770, 'street'), ('Cement City Lane', -955, 530, 740, 'street')],
-        h=[('Eagle Ford Road', 600, -1010, -610, 'main'), ('Chapel Street', 530, -955, -660, 'street'), ('Singleton Row', 700, -955, -660, 'street'), ('River Street', 770, -885, -740, 'street')]),
+        h=[('Eagle Ford Road', 600, -1010, -610, 'main'), ('Chapel Street', 530, -955, -660, 'street'), ('Herbert Street', 700, -955, -660, 'street'), ('River Street', 770, -885, -740, 'street')]),
     'joplin': dict(surface='brick', half=5, walk=2.8, main_half=6.5, wobble=0,
         v=[('Depot Street', 1060, -1480, -1130, 'street'), ('Main Street', 1205, -1530, -1080, 'main'), ('Joplin Avenue', 1135, -1205, -1130, 'street'), ('Virginia Avenue', 1290, -1480, -1130, 'street'), ('Kentucky Avenue', 1375, -1390, -1205, 'street'), ('Miners Alley', 1145, -1325, -1205, 'alley'), ('Hideout Alley', 1118, -1480, -1390, 'alley')],
         h=[('Broadway', -1130, 1060, 1290, 'street'), ('Second Street', -1205, 1060, 1375, 'main'), ('Fourth Street', -1325, 1060, 1375, 'street'), ('Main Cross', -1390, 1060, 1375, 'street'), ('Seventh Street', -1480, 1060, 1290, 'street')]),
@@ -77,7 +77,7 @@ STREETS = {
     'kilgore': dict(surface='dirt', half=4.5, walk=2, main_half=5.5, wobble=1,
         v=[('Main Street', 962, 730, 930, 'main')], h=[('Drillers Row', 850, 900, 1040, 'street'), ('Derrick Street', 775, 962, 1040, 'street')]),
     'stringtown': dict(surface='gravel', half=4.6, walk=0, main_half=4.8, wobble=0,
-        v=[('Highway 69', 40, -520, -340, 'main')], h=[('Atoka Street', -430, -20, 110, 'street')]),
+        v=[('Highway 73', 40, -520, -340, 'main')], h=[('Atoka Street', -430, -20, 110, 'street')]),
 }
 TOWN_NAMES = dict(dallas='Dallas', west_dallas='West Dallas', joplin='Joplin', gibsland='Gibsland', boise_city='Boise City', grapevine='Grapevine', kilgore='Kilgore', stringtown='Stringtown')
 # Places that stand in a town but are not one of its five official ids.
@@ -92,9 +92,9 @@ SIZE_ID = dict(dallas_mansion=(34, 44, 3), plantation_house=(60, 56, 2), cement_
 NO_LOT = {'red_river_bridge', 'grapevine_road', 'eastham_culvert', 'ambush_site'}
 # A street each town place faces, where the nearest one is not the right one.
 FACE = dict(dallas_station='Houston Street', dallas_speakeasy='Lamar Avenue', dallas_garage='Commerce Street', dallas_guns='Elm Street', dallas_bank='Elm Street', dallas_pawn='Elm Street', dallas_jazz='Elm Street', dallas_theatre='Harwood Street', dallas_paper='Akard Street', dallas_hotel='Ervay Street', dallas_cafe='Griffin Street', dallas_barber='Crowdus Street',
-    dallas_tailor='Young Street', dallas_market='Corinth Street', dallas_boxing='Record Street', dallas_court='Pacific Avenue', dallas_police='Pacific Avenue', dallas_mansion='Swiss Avenue', dallas_hospital='Ross Avenue', dallas_armory='Young Street', barrow_station='Eagle Ford Road', west_dallas_store='Eagle Ford Road', west_dallas_church='Chapel Street', parker_house='Singleton Row',
+    dallas_tailor='Young Street', dallas_market='Corinth Street', dallas_boxing='Record Street', dallas_court='Pacific Avenue', dallas_police='Pacific Avenue', dallas_mansion='Swiss Avenue', dallas_hospital='Ross Avenue', dallas_armory='Young Street', barrow_station='Eagle Ford Road', west_dallas_store='Eagle Ford Road', west_dallas_church='Chapel Street', parker_house='Herbert Street',
     west_dallas_scrap='Cement City Lane', wd_camp='Cement City Lane', joplin_hideout='Main Cross', joplin_bank='Main Street', joplin_jeweler='Fourth Street', joplin_police='Main Street', joplin_station='Depot Street', joplin_saloon='Main Cross', commerce_garage='Second Street', platte_doctor='Main Cross', gibsland_cafe='Main Street', gibsland_bank='Main Street', gibsland_store='Main Street',
-    gibsland_church='Church Street', boise_store='Main Street', boise_bank='Main Street', boise_hotel='Railroad Avenue', boise_church='Tabernacle Street', grapevine_store='Main Street', grapevine_bank='Main Street', kilgore_saloon='Main Street', kilgore_bank='Main Street', stringtown_dance='Highway 69', stringtown_jail='Highway 69')
+    gibsland_church='Church Street', boise_store='Main Street', boise_bank='Main Street', boise_hotel='Railroad Avenue', boise_church='Tabernacle Street', grapevine_store='Main Street', grapevine_bank='Main Street', kilgore_saloon='Main Street', kilgore_bank='Main Street', stringtown_dance='Highway 73', stringtown_jail='Highway 73')
 
 # Where long roads leave each town: end points of streets.
 GATES = dict(dallas=[(-330, 750), (125, 300), (640, 663), (640, 750), (125, 1050), (600, 390), (25, 300), (-62, 390), (450, 1050)], west_dallas=[(-610, 600), (-1010, 600), (-740, 470), (-815, 470), (-885, 770), (-660, 700), (-740, 770)],

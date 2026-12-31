@@ -2,6 +2,7 @@
 
 #include "BCVehicle.h"
 #include "Components/ActorComponent.h"
+#include "Interfaces/BCUIInterface.h"
 #include "BCVehicleUserComponent.generated.h"
 
 class ABCTrain;
@@ -12,7 +13,7 @@ class APlayerController;
  * UBCVehicleSubsystem puts one on every player controller. The server believes none of it: every request is checked against the seats.
  */
 UCLASS()
-class BCVEHICLES_API UBCVehicleUserComponent : public UActorComponent
+class BCVEHICLES_API UBCVehicleUserComponent : public UActorComponent, public IBCUIProvider
 {
 	GENERATED_BODY()
 
@@ -23,6 +24,9 @@ public:
 	static UBCVehicleUserComponent* GetLocal(const UWorld* World);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+	// ---- IBCUIProvider: what somebody beside the driver can do
+	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
 
 	bool IsHornHeld() const { return bHornHeld; }
 
@@ -38,6 +42,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerHorn(bool bOn);
 	UFUNCTION(Server, Reliable) void ServerLights(bool bOn);
 	UFUNCTION(Server, Reliable) void ServerEngine(bool bOn);
+	/** The handbrake key of everybody but the driver: help whoever is down in the same car as long as it is held, or put a bandage on somebody who is hurt. */
+	UFUNCTION(Server, Reliable) void ServerCare(bool bOn);
 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
 
 private:
@@ -48,6 +54,10 @@ private:
 	ABCVehicle* GetDriven() const;
 	/** Server: at most so many reliable requests a second. */
 	bool Allow();
+	/** Who in the car needs help most: first somebody who is down, then whoever has lost most blood, which can be Person. */
+	APawn* FindPatient(const ABCVehicle& Vehicle, const APawn* Person, bool& bOutDown) const;
+	/** Something to put on a wound, out of the pockets of this player. */
+	FName FindBandage() const;
 	float Read(FName Action) const;
 	bool Pressed(FName Action);
 
@@ -56,6 +66,10 @@ private:
 	TMap<FName, bool> Held;
 	bool bWasInVehicle = false;
 	bool bHornHeld = false;
+	bool bCareHeld = false;
+	/** Server: who is being helped up. */
+	TWeakObjectPtr<APawn> Caring;
+	double NextBandage = 0.0;
 	int32 MovesThisSecond = 0;
 	double MoveSecond = 0.0;
 	float RequestTokens = 12.f;

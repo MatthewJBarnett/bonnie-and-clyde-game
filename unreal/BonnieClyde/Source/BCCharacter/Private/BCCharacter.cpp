@@ -21,6 +21,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCInteractionInterface.h"
@@ -35,6 +36,10 @@
 
 namespace
 {
+	/** One scene for two, assets-src/people/acts.py. */
+	const FName HelpUp(TEXT("help_up"));
+	const FName HelpedUp(TEXT("helped_up"));
+
 	const FName HipsBone(TEXT("hips"));
 	const FName SpineBone(TEXT("spine"));
 	const FName ChestBone(TEXT("chest"));
@@ -203,6 +208,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 	WatchCondition();
 	TickBoard();
 	TickHelpless(DeltaSeconds);
+	LetFriendsPass(DeltaSeconds);
 
 	if (HasAuthority())
 	{
@@ -238,6 +244,24 @@ void ABCCharacter::Tick(float DeltaSeconds)
 	}
 }
 
+void ABCCharacter::LetFriendsPass(float DeltaSeconds)
+{
+	PassWait -= DeltaSeconds;
+	if (PassWait > 0.f || !IsPlayerSide())
+	{
+		return;
+	}
+	// Six people and one door: nobody of the crew is a wall for the others. Every machine does the same, so that no step is corrected.
+	PassWait = 1.f;
+	for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
+	{
+		if (*It != this && It->IsPlayerSide())
+		{
+			GetCapsuleComponent()->IgnoreActorWhenMoving(*It, true);
+		}
+	}
+}
+
 void ABCCharacter::ServerTick(float DeltaSeconds)
 {
 	WritePoseRep();
@@ -246,6 +270,11 @@ void ABCCharacter::ServerTick(float DeltaSeconds)
 	{
 		WarpUntil = 0.f;
 		BCMovement->bIgnoreClientMovementErrorChecksAndCorrection = false;
+	}
+	if ((ClipRep.Clip == HelpUp || ClipRep.Clip == HelpedUp) && !IsStandingUpWith() && GetVelocity().SizeSquared2D() > FMath::Square(40.0))
+	{
+		// On their feet and off: the rest of the clip is for people who stay.
+		StopClip(ClipRep.Clip);
 	}
 	if (Board.bActive && !Board.bLeaving && !bLocked && !Seat.Vehicle)
 	{
@@ -516,6 +545,10 @@ void ABCCharacter::TickDown()
 			{
 				Combatant->Revive(FMath::Min(80.f, 45.f * (Helper ? Helper->GetStyleMod(TEXT("healing")) : 1.f)));
 			}
+			if (ABCCharacter* Friend = Cast<ABCCharacter>(By))
+			{
+				StandUpWith(*Friend);
+			}
 			RaiseEvent(BCCharacterTags::Revived, By, this, Look.CastId, 0.f);
 		}
 	}
@@ -557,7 +590,9 @@ void ABCCharacter::SetRevivedBy(APawn* By, bool bReviving)
 			return;
 		}
 		ABCCharacter* Helper = Cast<ABCCharacter>(By);
-		if (Helper && !Helper->CanAct())
+		// From the next seat as well: a chase does not stop for a wound.
+		const bool bSameCar = Helper && Helper->ActiveSeat.Vehicle && Helper->ActiveSeat.Vehicle == ActiveSeat.Vehicle && Helper->Condition == EBCCondition::Able;
+		if (Helper && !Helper->CanAct() && !bSameCar)
 		{
 			return;
 		}
@@ -566,7 +601,7 @@ void ABCCharacter::SetRevivedBy(APawn* By, bool bReviving)
 		Down.ReviveEnd = Now + UBCCharacterSettings::Get().ReviveSeconds / FMath::Max(0.25f, Helper ? Helper->GetStyleMod(TEXT("reviveSpeed")) : 1.f);
 		if (Helper)
 		{
-			Helper->PlayClip(TEXT("revive"), false, true, 1.f);
+			Helper->PlayClip(bSameCar ? TEXT("bandage") : TEXT("revive"), bSameCar, true, 1.f);
 		}
 	}
 	else
@@ -582,9 +617,49 @@ void ABCCharacter::SetRevivedBy(APawn* By, bool bReviving)
 		if (ABCCharacter* Helper = Cast<ABCCharacter>(By))
 		{
 			Helper->StopClip(TEXT("revive"));
+			Helper->StopClip(TEXT("bandage"));
 		}
 	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
+}
+
+void ABCCharacter::StandUpWith(ABCCharacter& Helper)
+{
+	const UBCAnimSet* Mine = Appearance->GetAnimSet();
+	const UBCAnimSet* Theirs = Helper.Appearance->GetAnimSet();
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	if (!Mine || !Mine->Find(HelpedUp) || !Theirs || !Theirs->Find(HelpUp) || !Combatant || Combatant->GetCondition() != EBCCondition::Able || !Helper.CanAct())
+	{
+		return;
+	}
+	// The clips are made for two who stand 95 cm apart. The step to there is hidden in the getting up; if it were a long one they do without.
+	const FVector Way = (GetActorLocation() - Helper.GetActorLocation()).GetSafeNormal2D();
+	const FVector Place = Helper.GetActorLocation() + Way * 95.0 + FVector(0.0, 0.0, GetActorLocation().Z - Helper.GetActorLocation().Z);
+	if (Way.IsNearlyZero() || FVector::DistSquared2D(Place, GetActorLocation()) > FMath::Square(75.0) || FMath::Abs(GetActorLocation().Z - Helper.GetActorLocation().Z) > 22.0)
+	{
+		return;
+	}
+	SetActorLocation(Place, true);
+	const float Yaw = static_cast<float>(Way.Rotation().Yaw);
+	Helper.PlayTurned(HelpUp, Yaw);
+	PlayTurned(HelpedUp, FRotator::NormalizeAxis(Yaw + 180.f));
+}
+
+void ABCCharacter::PlayTurned(FName Clip, float Yaw)
+{
+	ClipRep.Clip = Clip;
+	++ClipRep.Serial;
+	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
+	ClipRep.bUpperBody = false;
+	ClipRep.bLoop = false;
+	ClipRep.bWarp = false;
+	ClipRep.bReach = false;
+	ClipRep.Vehicle = nullptr;
+	ClipRep.WarpRotation = FRotator(0.f, Yaw, 0.f);
+	ClipRep.Rate = 1.f;
+	ClipRep.StartTime = GetServerTime();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+	PlayClipLocal(true);
 }
 
 void ABCCharacter::RestoreForRespawn()
@@ -708,7 +783,7 @@ bool ABCCharacter::CanAct() const
 
 float ABCCharacter::GetSpeedScale() const
 {
-	if (bLocked || IsClimbingOut() || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
+	if (bLocked || IsClimbingOut() || IsStandingUpWith() || Condition == EBCCondition::Surrendered || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Dead)
 	{
 		return 0.f;
 	}
@@ -1500,6 +1575,13 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	if (ClipRep.Clip.IsNone())
 	{
 		return;
+	}
+	const bool bPair = ClipRep.Clip == HelpUp || ClipRep.Clip == HelpedUp;
+	if (bPair && (bFresh || GetServerTime() - ClipRep.StartTime < 1.f))
+	{
+		// Every machine turns them, also that of the player who is turned.
+		SetActorRotation(FRotator(0.0, ClipRep.WarpRotation.Yaw, 0.0));
+		PairUntil = GetWorld()->GetTimeSeconds() + 1.45;
 	}
 	if (ClipRep.bWarp)
 	{

@@ -335,8 +335,17 @@ void ABCVehicleAIController::Tick(float DeltaSeconds)
 		PlanTimer -= DeltaSeconds;
 		if (PlanTimer <= 0.f)
 		{
+			// A new route is no new start: whoever is stuck stays stuck until they have backed out.
 			const float KeepSpeed = Speed;
+			const float KeepStuck = StuckTimer;
+			const float KeepReverse = ReverseTimer;
+			const float KeepWait = WaitTimer;
+			const int32 KeepAttempts = Attempts;
 			Chase(Prey, KeepSpeed);
+			StuckTimer = KeepStuck;
+			ReverseTimer = KeepReverse;
+			WaitTimer = KeepWait;
+			Attempts = KeepAttempts;
 		}
 	}
 	if (Path.Num() < 2)

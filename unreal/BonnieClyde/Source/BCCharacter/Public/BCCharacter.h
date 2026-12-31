@@ -380,6 +380,8 @@ private:
 	void TickDown();
 	void TickGroundHold();
 	void TickHelpless(float DeltaSeconds);
+	/** Friends walk through each other instead of blocking a door. */
+	void LetFriendsPass(float DeltaSeconds);
 	void ResetHelpless();
 	void FollowDragger(float DeltaSeconds);
 	void ShowCall();
@@ -417,6 +419,10 @@ private:
 	/** The moment of getting out in which nobody can walk off yet. The same on the server and for the owner. */
 	bool IsClimbingOut() const;
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
+	/** Server, when the wound has been seen to: both stand up hand in hand, where the ground lets them. */
+	void StandUpWith(ABCCharacter& Helper);
+	void PlayTurned(FName Clip, float Yaw);
+	bool IsStandingUpWith() const { return GetWorld()->GetTimeSeconds() < PairUntil; }
 	void StartReach(FName Clip, bool bLoop, const FVector& At, float Age);
 	bool PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds = 0.f);
 	void SetPersonCollision(bool bOn);
@@ -461,6 +467,7 @@ private:
 	bool bSeatApplied = false;
 	bool bOwnerHasGround = false;
 	float GroundHoldTime = 0.f;
+	float PassWait = 0.f;
 	float SinceHurt = 100.f;
 	float LastHealth = 100.f;
 	float DrownTimer = 0.f;
@@ -473,6 +480,8 @@ private:
 	float TraverseStart = -100.f;
 	FName PlayingClip;
 	FBCReach Reach;
+	/** Hand in hand with somebody until then: nobody walks away with the arm of the other. */
+	double PairUntil = 0.0;
 	/** Started here before the server said so. */
 	FName PredictedClip;
 	double PredictedAt = -100.0;

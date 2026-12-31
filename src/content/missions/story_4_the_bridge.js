@@ -78,7 +78,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    clyde: There's Dr. Finch, who has a drugstore in Joplin. He helps people without telling the police.
    blanche: She keeps asking for her sister Billie. Maybe it would help her more to have Billie here.
    clyde: Joplin is north and Dallas is south. I can't do both.`),
-  pick('You only have enough time for one journey. Whom do you fetch?',[
+  pick('You only have enough time for one journey. If help comes too late, her leg will never carry her again. Whom do you fetch?',[
    ['doctor','Drive to Joplin and fetch Dr. Finch','doc',{st_fetched_doc:true}],
    ['sister','Drive to West Dallas and fetch Bonnie\'s sister Billie','sis',{st_fetched_sister:true}]]),
   label('doc'),

@@ -74,7 +74,8 @@ void ABCVehicle::PushCondition()
 
 void ABCVehicle::SetEngineOn(bool bOn)
 {
-	if (!HasAuthority() || bOn == Condition.Has(BCVehicleFlag::Engine))
+	// Off also stops a starter that is still turning.
+	if (!HasAuthority() || bOn == Condition.Has(bOn ? BCVehicleFlag::Engine : BCVehicleFlag::Engine | BCVehicleFlag::Cranking))
 	{
 		return;
 	}

@@ -48,6 +48,8 @@ struct FBCCrewView
 	int32 Ping = 0;
 	bool bWaypoint = false;
 	FVector Waypoint = FVector::ZeroVector;
+	/** What they said in the last few seconds. */
+	FString Said;
 };
 
 struct FBCPingView
@@ -213,6 +215,11 @@ struct FBCHudData
 	TArray<FBCWheelItem> Wheel[8];
 	int32 WheelPlace = 0;
 	int32 WheelItem[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+	/** The same wheel with short calls to the friends instead: numbers of UBCCrewComponent::Lines(). */
+	bool bCalls = false;
+	uint8 Calls[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+	/** INDEX_NONE until the mouse has moved: then nothing is said. */
+	int32 CallPlace = INDEX_NONE;
 };
 
 /** The interface of one person at this machine. Lives as long as they do, across worlds. */
@@ -414,7 +421,14 @@ private:
 	void OnMapKey();
 	void OnJournalKey();
 	void OnPhotoKey();
-	void OnPingKey();
+	/** A short press points at something, a long one opens the wheel of calls. */
+	void OnPingStart();
+	void OnPingStop();
+	void PointAtView();
+	void OnWheelCalls();
+	void OpenCalls();
+	/** Somebody in the same car has set a flag: the driver follows it. */
+	const FBCCrewView* FindGuide() const;
 	void OnTalkStart();
 	void OnTalkStop();
 	void OnWheelStart();
@@ -497,6 +511,8 @@ private:
 	FString LastObjective;
 	FVector2f WheelAim = FVector2f::ZeroVector;
 	bool bWheelBlocks = false;
+	/** When the key was pressed, or 0. */
+	double PingSince = 0.0;
 	TMap<int32, FString> KnownCrew;
 	TMap<int32, float> ShoutsSeen;
 	TMap<int32, float> PingsSeen;

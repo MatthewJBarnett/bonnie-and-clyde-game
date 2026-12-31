@@ -183,6 +183,8 @@ public:
 
 	// ---- Others
 	/** Host. A ban lasts as long as the game is open. */
+	/** Two friends have lost each other: beside this one, or into the car that drives. The server says no in a chase, in custody and with a sack of money. */
+	virtual void GoToFriend(int32 PlayerId) {}
 	virtual void Kick(int32 PlayerId, bool bBan) PURE_VIRTUAL(UBCOnlineServiceBase::Kick, );
 	/** For this machine only. */
 	virtual void SetMuted(int32 PlayerId, bool bMuted) PURE_VIRTUAL(UBCOnlineServiceBase::SetMuted, );

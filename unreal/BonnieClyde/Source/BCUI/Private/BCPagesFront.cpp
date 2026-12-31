@@ -30,7 +30,7 @@ namespace
 	const TCHAR* const AccessHelp[] = {
 		TEXT("You can change this later, while you play."),
 		TEXT("The game shows you a short code. Whoever types it in can join. Up to five others."),
-		TEXT("Your friends see this game in their list. Others need the code."),
+		TEXT("Your friends see that you are playing. They join with the code, like everybody else."),
 		TEXT("Computers on the same Wi-Fi or cable see this game in their list, without a code. Best for playing at home.") };
 
 	// ---------------------------------------------------------------- title

@@ -51,6 +51,7 @@ CLIPS = {
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
     # For people near the camera: the other ways to walk and to wait.
     'walk_b': ['walk_b'], 'walk_l': ['walk_l'], 'walk_r': ['walk_r'], 'run_b': ['run_b'], 'run_l': ['run_l'], 'run_r': ['run_r'],
+    'light_cigarette': ['light_cigarette'], 'smoke': ['smoke'],
     'idle_2': ['idle_2'], 'idle_3': ['idle_3'], 'guard': ['guard'], 'sit_talk': ['sit_talk'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }

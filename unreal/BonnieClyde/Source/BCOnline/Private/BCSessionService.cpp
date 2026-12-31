@@ -2,15 +2,20 @@
 
 #include "BCLog.h"
 #include "BCOnlineSettings.h"
+#include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/OnlineExternalUIInterface.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
 #include "OnlineSessionSettings.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemTypes.h"
+#include "UObject/Class.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -21,6 +26,78 @@ namespace
 	const FName KeyHost = TEXT("BCHOST");
 	const FName KeyVersion = TEXT("BCVERSION");
 
+	const TCHAR* const EpicSection = TEXT("OnlineSubsystemEOS");
+	const TCHAR* const SettingsSection = TEXT("/Script/OnlineSubsystemEOS.EOSSettings");
+
+	/**
+	 * The five ids of the product at Epic. They never stand in the repository and not in the app either: each player puts one small file beside the saved games.
+	 *   <settings of the user>/BonnieClyde/Internet.ini, or Config/UserEngine.ini of the project, which git ignores.
+	 * Five lines are enough: ProductId= SandboxId= DeploymentId= ClientId= ClientSecret=
+	 */
+	void ReadIds()
+	{
+		FString Artifact;
+		if (GConfig->GetString(SettingsSection, TEXT("DefaultArtifactName"), Artifact, GEngineIni) && !Artifact.IsEmpty())
+		{
+			// Somebody has written the whole section by hand.
+			return;
+		}
+		const FString Places[] = { FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Internet.ini")), FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("UserEngine.ini")) };
+		static const TCHAR* const Names[] = { TEXT("ProductId"), TEXT("SandboxId"), TEXT("DeploymentId"), TEXT("ClientId"), TEXT("ClientSecret") };
+		for (const FString& Place : Places)
+		{
+			FString Text;
+			if (!FPaths::FileExists(Place) || !FFileHelper::LoadFileToString(Text, *Place))
+			{
+				continue;
+			}
+			FString Row = TEXT("(ArtifactName=\"BonnieClyde\"");
+			int32 Have = 0;
+			TArray<FString> Lines;
+			Text.ParseIntoArrayLines(Lines);
+			for (const TCHAR* const Name : Names)
+			{
+				for (const FString& Line : Lines)
+				{
+					FString Key;
+					FString Value;
+					if (!Line.Split(TEXT("="), &Key, &Value) || Key.TrimStartAndEnd() != Name)
+					{
+						continue;
+					}
+					Value = Value.TrimStartAndEnd().TrimQuotes();
+					if (!Value.IsEmpty() && !Value.Contains(TEXT("\"")) && !Value.Contains(TEXT(",")))
+					{
+						Row += FString::Printf(TEXT(",%s=\"%s\""), Name, *Value);
+						++Have;
+					}
+					break;
+				}
+			}
+			if (Have < static_cast<int32>(UE_ARRAY_COUNT(Names)))
+			{
+				// Never the values: logs are sent around.
+				UE_LOG(LogBC, Warning, TEXT("Online: %s has %d of the 5 ids for playing over the internet."), *FPaths::GetCleanFilename(Place), Have);
+				continue;
+			}
+			// Only for storage in Epic's cloud, which we do not use. Epic's page gives these 64 ones for that case. "EncryptionKey" is taken out of packaged games.
+			Row += TEXT(",ClientEncryptionKey=\"1111111111111111111111111111111111111111111111111111111111111111\")");
+			GConfig->SetBool(EpicSection, TEXT("bEnabled"), true, GEngineIni);
+			GConfig->SetString(SettingsSection, TEXT("DefaultArtifactName"), TEXT("BonnieClyde"), GEngineIni);
+			GConfig->SetArray(SettingsSection, TEXT("Artifacts"), { Row }, GEngineIni);
+			// Both are off by default, and sessions need the second.
+			GConfig->SetBool(SettingsSection, TEXT("bUseEAS"), true, GEngineIni);
+			GConfig->SetBool(SettingsSection, TEXT("bUseEOSConnect"), true, GEngineIni);
+			if (UClass* Kind = FindObject<UClass>(nullptr, TEXT("/Script/OnlineSubsystemEOS.EOSSettings")))
+			{
+				// It was made before this file was read.
+				Kind->GetDefaultObject()->LoadConfig(Kind);
+			}
+			UE_LOG(LogBC, Log, TEXT("Online: playing over the internet is set up (%s)."), *FPaths::GetCleanFilename(Place));
+			return;
+		}
+	}
+
 	void Fill(FOnlineSessionSettings& Settings, const FBCFoundGame& Game)
 	{
 		const bool bOpen = Game.Access != EBCJoinAccess::Solo;
@@ -28,7 +105,7 @@ namespace
 		Settings.NumPrivateConnections = 0;
 		Settings.bIsLANMatch = false;
 		Settings.bIsDedicated = false;
-		Settings.bUsesPresence = true;
+		Settings.bUsesPresence = Game.Access == EBCJoinAccess::Friends;
 		Settings.bAllowJoinInProgress = bOpen;
 		Settings.bAllowInvites = bOpen;
 		Settings.bAllowJoinViaPresence = Game.Access == EBCJoinAccess::Friends;
@@ -36,7 +113,8 @@ namespace
 		Settings.bShouldAdvertise = bOpen;
 		// Sessions, not lobbies: a lobby closes with its owner, and our game goes on with another host.
 		Settings.bUseLobbiesIfAvailable = false;
-		Settings.Set(KeyCode, Game.Code, EOnlineDataAdvertisementType::ViaOnlineService);
+		// Anybody with this game can read these. So not the code itself; the host asks for it at the door.
+		Settings.Set(KeyCode, BCOnline::HashCode(Game.Code), EOnlineDataAdvertisementType::ViaOnlineService);
 		Settings.Set(KeyGame, Game.GameId, EOnlineDataAdvertisementType::ViaOnlineService);
 		Settings.Set(KeyGeneration, Game.Generation, EOnlineDataAdvertisementType::ViaOnlineService);
 		Settings.Set(KeyReady, Game.bReady ? 1 : 0, EOnlineDataAdvertisementType::ViaOnlineService);
@@ -63,11 +141,16 @@ IOnlineSubsystem* FBCSessionService::GetSubsystem() const
 	// Asking for a subsystem that is not set up writes errors to the log, so look at the settings first.
 	static const bool bConfigured = []
 	{
+		if (!UBCOnlineSettings::Get().bUseEpicOnlineServices || !FModuleManager::Get().ModuleExists(TEXT("OnlineSubsystemEOS")))
+		{
+			return false;
+		}
+		ReadIds();
 		FString Artifact;
 		bool bEnabled = false;
 		GConfig->GetBool(TEXT("OnlineSubsystemEOS"), TEXT("bEnabled"), bEnabled, GEngineIni);
 		GConfig->GetString(TEXT("/Script/OnlineSubsystemEOS.EOSSettings"), TEXT("DefaultArtifactName"), Artifact, GEngineIni);
-		return bEnabled && !Artifact.IsEmpty() && UBCOnlineSettings::Get().bUseEpicOnlineServices && FModuleManager::Get().ModuleExists(TEXT("OnlineSubsystemEOS"));
+		return bEnabled && !Artifact.IsEmpty();
 	}();
 	return bConfigured ? IOnlineSubsystem::Get(TEXT("EOS")) : nullptr;
 }
@@ -264,12 +347,12 @@ void FBCSessionService::Search(const FString& Code)
 	State->MaxSearchResults = 10;
 	State->TimeoutInSeconds = 8.f;
 	State->QuerySettings.SearchParams.Empty();
-	State->QuerySettings.Set(KeyCode, Code, EOnlineComparisonOp::Equals);
+	State->QuerySettings.Set(KeyCode, BCOnline::HashCode(Code), EOnlineComparisonOp::Equals);
 	SearchState = State;
 	bSearching = true;
 
 	Sessions->ClearOnFindSessionsCompleteDelegate_Handle(FindHandle);
-	FindHandle = Sessions->AddOnFindSessionsCompleteDelegate_Handle(FOnFindSessionsCompleteDelegate::CreateLambda([this, State, StillThere = Alive](bool bOk)
+	FindHandle = Sessions->AddOnFindSessionsCompleteDelegate_Handle(FOnFindSessionsCompleteDelegate::CreateLambda([this, State, Code, StillThere = Alive](bool bOk)
 	{
 		if (!*StillThere || SearchState != State)
 		{
@@ -285,10 +368,15 @@ void FBCSessionService::Search(const FString& Code)
 				continue;
 			}
 			const FOnlineSessionSettings& Settings = Result.Session.SessionSettings;
+			FString Shown;
+			if (!Settings.Get(KeyCode, Shown) || Shown != BCOnline::HashCode(Code))
+			{
+				continue;
+			}
 			FBCFoundGame& Game = Found.AddDefaulted_GetRef();
 			FString Host;
 			int32 Ready = 1;
-			Settings.Get(KeyCode, Game.Code);
+			Game.Code = Code;
 			Settings.Get(KeyGame, Game.GameId);
 			Settings.Get(KeyGeneration, Game.Generation);
 			Settings.Get(KeyReady, Ready);
@@ -428,13 +516,12 @@ void FBCSessionService::ListenForInvites()
 			{
 				return;
 			}
-			FString Code;
-			Result.Session.SessionSettings.Get(KeyCode, Code);
-			JoinResult(Result, [this, Code](bool bJoined, const FString& Address)
+			// The invitation does not carry the code. Who has played in this game before gets in with their key, others are told to ask for it.
+			JoinResult(Result, [this](bool bJoined, const FString& Address)
 			{
 				if (bJoined && OnInviteAccepted)
 				{
-					OnInviteAccepted(Address, Code);
+					OnInviteAccepted(Address, FString());
 				}
 			});
 		}));

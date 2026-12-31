@@ -805,6 +805,8 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 		}
 		else if (Action == TEXT("mission.quit"))
 		{
+			// Not invited to the same thing again a moment later.
+			AnsweredInvites.Add(Run->Serial);
 			Component->ServerLeave(Run->Serial);
 		}
 		else if (Action == TEXT("mission.continue") || Action == TEXT("mission.accept") || Action == TEXT("mission.decline"))

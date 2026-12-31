@@ -6,9 +6,12 @@
 #include "Engine/World.h"
 #include "EnhancedPlayerInput.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 
 UBCVehicleUserComponent::UBCVehicleUserComponent()
 {
@@ -89,6 +92,12 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Held.Add(BCInput::ExitVehicle, true);
 	}
 	bWasInVehicle = Vehicle != nullptr;
+	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f;
+	if (bCare != bCareHeld)
+	{
+		bCareHeld = bCare;
+		ServerCare(bCare);
+	}
 	if (!Vehicle)
 	{
 		bHornHeld = false;
@@ -210,11 +219,145 @@ void UBCVehicleUserComponent::ServerSeat_Implementation(uint8 Seat)
 		return;
 	}
 	const int32 From = Vehicle->FindSeatOf(Person);
+	const IBCCombatantInterface* Driver = From > 0 ? IBCCombatantInterface::Get(Vehicle->GetOccupant(0)) : nullptr;
+	if (Driver && Driver->GetCondition() != EBCCondition::Able && Vehicle->TrySwitchSeat(Person, 0))
+	{
+		// The wheel first: nobody else is going to steer.
+		return;
+	}
 	for (int32 i = 1; i < Vehicle->GetNumSeats(); ++i)
 	{
 		if (Vehicle->TrySwitchSeat(Person, (From + i) % Vehicle->GetNumSeats()))
 		{
 			return;
+		}
+	}
+}
+
+APawn* UBCVehicleUserComponent::FindPatient(const ABCVehicle& Vehicle, const APawn* Person, bool& bOutDown) const
+{
+	bOutDown = false;
+	APawn* Worst = nullptr;
+	float Least = 0.7f;
+	for (int32 Seat = 0; Seat < Vehicle.GetNumSeats(); ++Seat)
+	{
+		APawn* Mate = Vehicle.GetOccupant(Seat);
+		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Mate);
+		const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Mate);
+		if (!Body || !Fighter || !Body->IsPlayerSide() || Vehicle.GetSeatPhase(Seat) != EBCSeatPhase::Seated)
+		{
+			continue;
+		}
+		if (Fighter->GetCondition() == EBCCondition::Down && Mate != Person && FVector::DistSquared(Mate->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(200.0))
+		{
+			bOutDown = true;
+			return Mate;
+		}
+		const float Share = Fighter->GetHealth() / FMath::Max(1.f, Fighter->GetMaxHealth());
+		if (Fighter->GetCondition() == EBCCondition::Able && Share < Least)
+		{
+			Least = Share;
+			Worst = Mate;
+		}
+	}
+	return Worst;
+}
+
+FName UBCVehicleUserComponent::FindBandage() const
+{
+	const APlayerController* Player = GetPlayer();
+	const IBCWalletInterface* Wallet = Player ? IBCWalletInterface::Get(Player->PlayerState) : nullptr;
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	if (Wallet && Economy)
+	{
+		for (const FBCItemStack& Stack : Wallet->GetItems())
+		{
+			FBCItemInfo Info;
+			if (Stack.Count > 0 && Economy->GetItemInfo(Stack.Item, Info) && Info.Kind == EBCItemKind::Medical)
+			{
+				return Stack.Item;
+			}
+		}
+	}
+	return NAME_None;
+}
+
+void UBCVehicleUserComponent::GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const
+{
+	const APawn* Person = GetPerson();
+	const ABCVehicle* Vehicle = Player && Player == GetPlayer() ? UBCVehicleSubsystem::FindVehicleOf(Person) : nullptr;
+	if (!Vehicle || Vehicle->FindSeatOf(Person) <= 0)
+	{
+		return;
+	}
+	const IBCCombatantInterface* Driver = IBCCombatantInterface::Get(Vehicle->GetOccupant(0));
+	if (Driver && Driver->GetCondition() != EBCCondition::Able)
+	{
+		FBCUIPrompt& Wheel = Out.AddDefaulted_GetRef();
+		Wheel.InputAction = BCInput::ChangeSeat;
+		Wheel.Text = TEXT("Take the wheel");
+		Wheel.Priority = 5;
+	}
+	bool bDown = false;
+	const APawn* Patient = FindPatient(*Vehicle, Person, bDown);
+	if (!Patient || (!bDown && FindBandage().IsNone()))
+	{
+		return;
+	}
+	const APlayerState* Friend = Patient->GetPlayerState();
+	const FString Name = Patient == Person ? FString(TEXT("yourself")) : Friend ? Friend->GetPlayerName() : FString(TEXT("your friend"));
+	FBCUIPrompt& Care = Out.AddDefaulted_GetRef();
+	Care.InputAction = BCInput::Handbrake;
+	Care.Text = (bDown ? TEXT("Help ") : TEXT("Put a bandage on ")) + Name;
+	Care.bHold = bDown;
+	Care.Priority = 4;
+	const IBCCharacterInterface* Body = bDown ? Cast<IBCCharacterInterface>(Patient) : nullptr;
+	const float Done = Body ? Body->GetReviveFraction() : 0.f;
+	Care.Progress = Done > 0.f ? Done : -1.f;
+}
+
+void UBCVehicleUserComponent::ServerCare_Implementation(bool bOn)
+{
+	APawn* Person = GetPerson();
+	if (!bOn)
+	{
+		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Caring.Get()))
+		{
+			Body->SetRevivedBy(Person, false);
+		}
+		Caring.Reset();
+		return;
+	}
+	const ABCVehicle* Vehicle = Allow() ? UBCVehicleSubsystem::FindVehicleOf(Person) : nullptr;
+	const IBCCombatantInterface* Mine = IBCCombatantInterface::Get(Person);
+	if (!Vehicle || Vehicle->FindSeatOf(Person) <= 0 || !Mine || Mine->GetCondition() != EBCCondition::Able)
+	{
+		return;
+	}
+	bool bDown = false;
+	APawn* Patient = FindPatient(*Vehicle, Person, bDown);
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Patient);
+	if (!Body)
+	{
+		return;
+	}
+	if (bDown)
+	{
+		Caring = Patient;
+		Body->SetRevivedBy(Person, true);
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	const FName Bandage = Now >= NextBandage ? FindBandage() : FName();
+	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
+	IBCCombatantInterface* Hurt = IBCCombatantInterface::Get(Patient);
+	if (!Bandage.IsNone() && Economy && Hurt && Economy->TakeItem(GetPlayer()->PlayerState, Bandage, 1))
+	{
+		NextBandage = Now + 2.5;
+		Hurt->Heal(45.f);
+		if (IBCCharacterInterface* Hands = Cast<IBCCharacterInterface>(Person))
+		{
+			Hands->PlayClip(TEXT("bandage"), true, false, 1.f);
 		}
 	}
 }

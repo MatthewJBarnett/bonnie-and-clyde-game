@@ -130,8 +130,31 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 		if (First.AtWheel > 25.f)
 		{
+			if (Hud.Crew.Num() > 1 && Teach(TEXT("drive_friends"), TEXT("Somebody who sits beside you can shoot, put a bandage on you and mark the way for you on the map. Wait until your friends are in the car before you drive off.")))
+			{
+				return;
+			}
 			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp bends. Hold {LookBack} to look behind you."));
 		}
+		return;
+	}
+	if (Hud.bInCar)
+	{
+		// Beside the driver there is plenty to do, and nobody finds it out alone.
+		if (Teach(TEXT("ride"), TEXT("You can shoot out of the window: {Aim} aims and {Fire} shoots. {ChangeSeat} changes your seat, so that you can shoot to the other side.")))
+		{
+			return;
+		}
+		if (Teach(TEXT("ride_map"), TEXT("You can show the driver the way. Open the map with {Map} and set a flag. The driver sees the flag and the road to it.")))
+		{
+			return;
+		}
+		if (Hud.Crew.Num() > 1 && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Turn left\" or \"Stop the car\".")
+			: TEXT("Hold {Ping} to say something to your friends, for example \"Turn left\" or \"Stop the car\". Press it for a moment to point at something.")))
+		{
+			return;
+		}
+		Teach(TEXT("ride_care"), TEXT("If somebody in the car is hurt, {Handbrake} puts a bandage on them. If the driver is shot, {ChangeSeat} gives you the wheel."));
 		return;
 	}
 	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("Walk with {Move} and look around with {Look}. Hold {Sprint} to run.") : TEXT("Walk with {Move.Forward} {Move.Left} {Move.Back} {Move.Right} and look around with the mouse. Hold {Sprint} to run.")))
@@ -153,6 +176,34 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you have to go. {Map} opens the map.")))
 	{
 		return;
+	}
+	const int32 Players = Hud.Crew.Num();
+	if (Players > 1 && First.Played > 40.f && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Come to me\" or \"I need help\".")
+		: TEXT("Hold {Ping} to say something to your friends, for example \"Come to me\" or \"I need help\". Press it for a moment to point at something.")))
+	{
+		return;
+	}
+	if (Players > 1 && Hud.bObjective && Hud.Heat < 0.05f)
+	{
+		if (Teach(TEXT("pair"), TEXT("Only one of you has to go to the orange mark or do what is written there. The others can watch the street, wait at the wheel or keep a gun on the guard.")))
+		{
+			return;
+		}
+		if (Players > 2 && Teach(TEXT("many"), TEXT("You are more than two, so share the work: two go in, one waits at the wheel, and the others watch the street and call out when the police come.")))
+		{
+			return;
+		}
+		if (Players > 4 && Teach(TEXT("two_cars"), TEXT("Four people fit inside a car, and two more can stand outside on the running boards. It is safer to take a second car.")))
+		{
+			return;
+		}
+	}
+	for (const FBCCrewView& Friend : Hud.Crew)
+	{
+		if (!Friend.bLocal && !Friend.bAway && Friend.bHasPlace && Hud.Heat < 0.05f && FVector::Dist(Friend.Place, Hud.Place) > 60000.0 && Teach(TEXT("lost_friend"), TEXT("Your friend is far away. {Menu} opens the menu. Under \"Friends and game code\" you can go to your friend at once.")))
+		{
+			return;
+		}
 	}
 	if (First.Free > 20.f && First.NextIdea <= 0.f && First.Lines >= 2 && SayWhatElse())
 	{

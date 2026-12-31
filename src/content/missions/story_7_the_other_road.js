@@ -47,7 +47,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    hamer: Then we'll wait another night.
    bank_1: They say Bonnie Parker is a very small woman. I don't like the idea of shooting at her.
    hamer: Nor do I. Be quiet now.`}),
-  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver',failMessage:'The watch has changed, and a man with a lamp is coming along the ditch.',say:`clyde: The road is straight from the big pine tree down to the truck.
+  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance',failMessage:'The watch has changed, and a man with a lamp is coming along the ditch.',say:`clyde: The road is straight from the big pine tree down to the truck.
     clyde: After that it goes down to the lake. The car would roll into the water by itself.
    bonnie: Is the lake deep enough?
    clyde: Yes. Nobody will get that car out in less than a day.`}),
@@ -138,9 +138,9 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    hamer: Be quiet, everybody. There's somebody on the hill.`,{music:'sorrow'}),jump('lost'),
   label('clear'),
   swap('clyde',{checkpoint:true}),
-  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the steering wheel',hold:2,timeLimit:8,music:null,objective:'Bonnie has whistled. First, tie the steering wheel',failMessage:'The truck on the road has gone, and the chance with it.'}),
-  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Set the gas',hold:1.2,timeLimit:5,objective:'Now set the gas',failMessage:'The car stood still for too long.'}),
-  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Light the rag',hold:1.2,timeLimit:5,objective:'Now light the rag',failMessage:'The car rolled away before the rag was burning.',say:`clyde: It's rolling, Bonnie! It's going straight!`}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the steering wheel',hold:2,timeLimit:7,music:null,objective:'Bonnie has whistled. You have one chance. First, tie the steering wheel',onFail:{flags:LOST},failGoto:'lost'}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Set the gas',hold:1.2,timeLimit:4,objective:'Now set the gas',onFail:{flags:LOST},failGoto:'lost'}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Light the rag',hold:1.2,timeLimit:4,objective:'Now light the rag',onFail:{flags:LOST},failGoto:'lost',say:`clyde: It's rolling, Bonnie! It's going straight!`}),
   go(on('gibsland_cafe','ambush_site',.7),'Jump off the car and lie down in the ditch before the big pine tree',{onFoot:true,radius:7,timeLimit:12,failMessage:'Clyde did not jump off in time.'}),
   cut('',[
    shot('ambush_site',[-18,2.2,24],'@ivy',4,`ivy: It's them! Oh, Lord, forgive me! I'm sorry! I'm sorry!`,{fov:34}),

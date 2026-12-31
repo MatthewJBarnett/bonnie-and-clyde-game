@@ -414,6 +414,8 @@ void ABCVehicle::PushSample(const FBCVehicleMove& Move)
 	}
 	else
 	{
+		// Wi-Fi delivers in bunches. The worst of the last seconds counts, and is forgotten slowly.
+		Unsteady = FMath::Max(ClockOffset - Target, Unsteady * 0.995);
 		// Follows the quickest packets; the interpolation delay covers the slower ones.
 		ClockOffset += (Target - ClockOffset) * (Target > ClockOffset ? 0.2 : 0.02);
 	}
@@ -436,7 +438,11 @@ void ABCVehicle::TickFollow(float DeltaSeconds)
 
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 	// A host looks at the car as well and wants it smooth; a server without a screen wants it fresh.
-	const double Delay = GetNetMode() == NM_DedicatedServer ? 0.04 : HasAuthority() ? 0.07 : static_cast<double>(Settings.InterpolationDelay);
+	const double Least = GetNetMode() == NM_DedicatedServer ? 0.04 : HasAuthority() ? 0.07 : static_cast<double>(Settings.InterpolationDelay);
+	// On an uneven line a little later, so that the next place is there in time: one interval between two moves and the unevenness. Slowly, or the car would seem to brake.
+	const double Wanted = FMath::Clamp(Unsteady + 0.045, Least, Least + 0.1);
+	ShownDelay = ShownDelay < Least ? Least : FMath::FInterpConstantTo(ShownDelay, Wanted, static_cast<double>(DeltaSeconds), 0.04);
+	const double Delay = ShownDelay;
 	const double Time = GetWorld()->GetTimeSeconds() + ClockOffset - Delay;
 	int32 Next = INDEX_NONE;
 	for (int32 i = 0; i < Track.Num(); ++i)

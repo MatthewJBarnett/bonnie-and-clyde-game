@@ -27,6 +27,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Kismet/GameplayStatics.h"
@@ -311,7 +312,11 @@ void UBCUISubsystem::BindInput(APlayerController* Controller)
 	Input->BindAction(Keys->GetAction(BCInput::Map), ETriggerEvent::Started, this, &UBCUISubsystem::OnMapKey);
 	Input->BindAction(Keys->GetAction(BCInput::Journal), ETriggerEvent::Started, this, &UBCUISubsystem::OnJournalKey);
 	Input->BindAction(Keys->GetAction(BCInput::PhotoMode), ETriggerEvent::Started, this, &UBCUISubsystem::OnPhotoKey);
-	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingKey);
+	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingStart);
+	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Completed, this, &UBCUISubsystem::OnPingStop);
+	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnPingStop);
+	// A gamepad has no button left for the calls: from the weapon wheel.
+	Input->BindAction(Keys->GetAction(BCInput::SwitchCharacter), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelCalls);
 	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Started, this, &UBCUISubsystem::OnTalkStart);
 	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Completed, this, &UBCUISubsystem::OnTalkStop);
 	Input->BindAction(Keys->GetAction(BCInput::PushToTalk), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnTalkStop);
@@ -383,7 +388,68 @@ void UBCUISubsystem::OnTalkStop()
 	}
 }
 
-void UBCUISubsystem::OnPingKey()
+void UBCUISubsystem::OnPingStart()
+{
+	if (Hud.bWheel)
+	{
+		CloseWheel(true);
+		return;
+	}
+	PingSince = CanUseGameKeys() ? FPlatformTime::Seconds() : 0.0;
+}
+
+void UBCUISubsystem::OnPingStop()
+{
+	const bool bShort = PingSince > 0.0;
+	PingSince = 0.0;
+	if (Hud.bWheel && Hud.bCalls)
+	{
+		if (GetSetting(TEXT("input.wheel_toggle"), 0.f) < 0.5f)
+		{
+			CloseWheel(true);
+		}
+	}
+	else if (bShort)
+	{
+		PointAtView();
+	}
+}
+
+void UBCUISubsystem::OnWheelCalls()
+{
+	if (Hud.bWheel && !Hud.bCalls)
+	{
+		OpenCalls();
+	}
+}
+
+void UBCUISubsystem::OpenCalls()
+{
+	// Clockwise from the top. In the car left means left and right means right.
+	static const uint8 OnFoot[8] = { 8, 0, 5, 3, 1, 2, 6, 4 };
+	static const uint8 Inside[8] = { 7, 0, 5, 8, 1, 2, 6, 4 };
+	static const uint8 Beside[8] = { 10, 15, 11, 16, 13, 6, 12, 14 };
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(GetPlayWorld());
+	const bool bRobbing = Economy && Economy->GetRobberies().ContainsByPredicate([](const FBCRobberyView& Job) { return Job.Phase == EBCRobberyPhase::Inside; });
+	const uint8 (&Set)[8] = Hud.bInCar && !Hud.bDriving ? Beside : bRobbing ? Inside : OnFoot;
+	for (int32 Place = 0; Place < 8; ++Place)
+	{
+		Hud.Calls[Place] = Set[Place];
+	}
+	Hud.CallPlace = INDEX_NONE;
+	Hud.bCalls = true;
+	Hud.bWheel = true;
+	WheelAim = FVector2f::ZeroVector;
+	IBCPlayerInterface* Player = bWheelBlocks ? nullptr : Cast<IBCPlayerInterface>(GetController());
+	if (Player)
+	{
+		Player->SetInputBlocked(WheelSource, true);
+		bWheelBlocks = true;
+	}
+	PlaySound(TEXT("ui_hover"));
+}
+
+void UBCUISubsystem::PointAtView()
 {
 	const APlayerController* Controller = GetController();
 	UWorld* World = GetPlayWorld();
@@ -523,7 +589,9 @@ void UBCUISubsystem::OpenWheel()
 
 void UBCUISubsystem::CloseWheel(bool bChoose)
 {
+	const bool bCalls = Hud.bCalls;
 	Hud.bWheel = false;
+	Hud.bCalls = false;
 	if (bWheelBlocks)
 	{
 		bWheelBlocks = false;
@@ -531,6 +599,14 @@ void UBCUISubsystem::CloseWheel(bool bChoose)
 		{
 			Player->SetInputBlocked(WheelSource, false);
 		}
+	}
+	if (bCalls)
+	{
+		if (bChoose && Hud.CallPlace >= 0 && Hud.CallPlace < 8)
+		{
+			Shout(Hud.Calls[Hud.CallPlace]);
+		}
+		return;
 	}
 	const TArray<FBCWheelItem>& Items = Hud.Wheel[Hud.WheelPlace];
 	IBCCombatantInterface* Combatant = bChoose ? IBCCombatantInterface::Get(GetPerson()) : nullptr;
@@ -568,9 +644,10 @@ void UBCUISubsystem::OnWheelLook(const FInputActionValue& Value)
 	{
 		const float Angle = FMath::RadiansToDegrees(FMath::Atan2(WheelAim.X, -WheelAim.Y));
 		const int32 Place = (FMath::RoundToInt32(Angle / 45.f) + 8) % 8;
-		if (Place != Hud.WheelPlace)
+		int32& Now = Hud.bCalls ? Hud.CallPlace : Hud.WheelPlace;
+		if (Place != Now)
 		{
-			Hud.WheelPlace = Place;
+			Now = Place;
 			PlaySound(TEXT("ui_hover"));
 		}
 	}
@@ -578,7 +655,7 @@ void UBCUISubsystem::OnWheelLook(const FInputActionValue& Value)
 
 void UBCUISubsystem::OnWheelNext()
 {
-	if (Hud.bWheel && Hud.Wheel[Hud.WheelPlace].Num() > 1)
+	if (Hud.bWheel && !Hud.bCalls && Hud.Wheel[Hud.WheelPlace].Num() > 1)
 	{
 		Hud.WheelItem[Hud.WheelPlace] = (Hud.WheelItem[Hud.WheelPlace] + 1) % Hud.Wheel[Hud.WheelPlace].Num();
 		PlaySound(TEXT("ui_hover"));
@@ -587,7 +664,7 @@ void UBCUISubsystem::OnWheelNext()
 
 void UBCUISubsystem::OnWheelPrevious()
 {
-	if (Hud.bWheel && Hud.Wheel[Hud.WheelPlace].Num() > 1)
+	if (Hud.bWheel && !Hud.bCalls && Hud.Wheel[Hud.WheelPlace].Num() > 1)
 	{
 		const int32 Num = Hud.Wheel[Hud.WheelPlace].Num();
 		Hud.WheelItem[Hud.WheelPlace] = (Hud.WheelItem[Hud.WheelPlace] + Num - 1) % Num;
@@ -1629,6 +1706,14 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	const bool bWeapon = !bCalm || SinceWeaponChange < 3.f || !Hud.bHolstered;
 	Hud.HealthShown = FMath::FInterpConstantTo(Hud.HealthShown, bBody ? 1.f : 0.f, DeltaTime, 4.f);
 	Hud.WeaponShown = FMath::FInterpConstantTo(Hud.WeaponShown, bWeapon ? 1.f : 0.f, DeltaTime, 4.f);
+	if (PingSince > 0.0 && FPlatformTime::Seconds() - PingSince > 0.25)
+	{
+		PingSince = 0.0;
+		if (!Hud.bWheel && CanUseGameKeys() && Hud.Condition == EBCCondition::Able)
+		{
+			OpenCalls();
+		}
+	}
 	if (Hud.bWheel)
 	{
 		Hud.MoneyShown = FMath::Max(Hud.MoneyShown, 1.f);
@@ -1761,6 +1846,10 @@ void UBCUISubsystem::GatherCrew()
 			}
 			const FBCShoutRep& Shouted = Crew->GetShout();
 			float& Heard = ShoutsSeen.FindOrAdd(Member.PlayerId);
+			if (Shouted.Time > 0.f && ServerNow - Shouted.Time < 4.f && UBCCrewComponent::Lines().IsValidIndex(Shouted.Line))
+			{
+				One.Said = UBCCrewComponent::Lines()[Shouted.Line];
+			}
 			if (Shouted.Time > 0.f && Heard != Shouted.Time)
 			{
 				Heard = Shouted.Time;
@@ -1950,8 +2039,8 @@ void UBCUISubsystem::GatherSigns()
 		}
 		// Close friends need no arrow. The names fade behind the sights.
 		const float Alpha = (Hud.bAiming ? 0.35f : 1.f) * (Member.bAway ? 0.5f : 1.f);
-		AddSign(Member.Place + FVector(0.0, 0.0, Member.bInCar ? 150.0 : 115.0), bDown ? FName(TEXT("i_down")) : NAME_None, Member.Name, Distance > 2500.0 ? BCStyle::Distance(Distance) : FString(),
-			Colour, bDown || Distance > 2500.0, Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
+		AddSign(Member.Place + FVector(0.0, 0.0, Member.bInCar ? 150.0 : 115.0), bDown ? FName(TEXT("i_down")) : NAME_None, Member.Said.IsEmpty() ? Member.Name : Member.Name + TEXT(": ") + Member.Said, Distance > 2500.0 ? BCStyle::Distance(Distance) : FString(),
+			Colour, bDown || Distance > 2500.0 || !Member.Said.IsEmpty(), Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
 	}
 	for (const FBCUIMarker& Marker : Hud.Markers)
 	{
@@ -1977,12 +2066,30 @@ void UBCUISubsystem::GatherSigns()
 		Flag.Z = Hud.Place.Z + 100.0;
 		AddSign(Flag, TEXT("i_waypoint"), FString(), BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), FLinearColor(0.95f, 0.86f, 0.62f), false, 0.8f, -1.f);
 	}
+	else if (const FBCCrewView* Guide = FindGuide())
+	{
+		Flag = Guide->Waypoint;
+		Flag.Z = Hud.Place.Z + 100.0;
+		AddSign(Flag, TEXT("i_waypoint"), Guide->Name, BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), BCStyle::CrewColour(Guide->Slot), true, 0.8f, -1.f);
+	}
 	static const FName PingIcons[] = { TEXT("i_ping"), TEXT("i_danger"), TEXT("i_loot"), TEXT("i_car") };
 	for (const FBCPingView& Mark : Hud.Pings)
 	{
 		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Mark.Position, Hud.Place)),
 			BCStyle::CrewColour(Mark.Slot), true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
 	}
+}
+
+const FBCCrewView* UBCUISubsystem::FindGuide() const
+{
+	if (!Hud.bDriving)
+	{
+		return nullptr;
+	}
+	return Hud.Crew.FindByPredicate([this](const FBCCrewView& Member)
+	{
+		return !Member.bLocal && Member.bInCar && Member.bWaypoint && Member.bHasPlace && FVector::Dist(Member.Place, Hud.Place) < 400.0 && FVector::Dist2D(Member.Waypoint, Hud.Place) > 2500.0;
+	});
 }
 
 void UBCUISubsystem::GatherRoute()
@@ -2000,6 +2107,11 @@ void UBCUISubsystem::GatherRoute()
 	{
 		ClearWaypoint();
 		bGoal = false;
+	}
+	if (const FBCCrewView* Guide = bGoal ? nullptr : FindGuide())
+	{
+		Goal = Guide->Waypoint;
+		bGoal = true;
 	}
 	if (!bGoal)
 	{

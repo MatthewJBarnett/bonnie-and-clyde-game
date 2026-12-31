@@ -26,8 +26,11 @@ const TArray<FString>& UBCCrewComponent::Lines()
 {
 	// The order is part of the network protocol: add new ones at the end.
 	static const TArray<FString> Table = {
-		TEXT("Come to me."), TEXT("Wait here."), TEXT("Bring the car round."), TEXT("Get in."), TEXT("Law!"),
-		TEXT("Cover me."), TEXT("I need help."), TEXT("Take the money."), TEXT("Let's go."), TEXT("Thank you.") };
+		TEXT("Come to me."), TEXT("Wait here."), TEXT("Bring the car here."), TEXT("Get in."), TEXT("The police are coming!"),
+		TEXT("Cover me."), TEXT("I need help."), TEXT("Take the money."), TEXT("Let's go."), TEXT("Thank you."),
+		// From 10 on: what somebody beside the driver says.
+		TEXT("Drive straight on."), TEXT("Turn right."), TEXT("Turn left."), TEXT("Stop the car."), TEXT("The police are behind us."), TEXT("Drive faster!"), TEXT("We need another car."),
+		TEXT("Yes."), TEXT("No.") };
 	return Table;
 }
 

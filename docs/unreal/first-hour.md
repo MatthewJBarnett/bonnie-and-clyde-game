@@ -90,3 +90,23 @@ Play 1 to 16 again, and look at these:
 ## Not settled
 - Whether one warning from the police is too kind, and 14 seconds with the wires too long.
 - What the residents with minds of their own say on the first walk (`docs/MINDS.md`) was not touched and has no part in these quiet times.
+
+## Two, four and six friends
+Read through the code for the second player, not played. What each phase gives somebody who does not hold the wheel or stand at the orange mark:
+
+| Phase | What the second player does | Was missing, is there now |
+|---|---|---|
+| Bank job | Guard, door, street, wheel. Any member can meet a goal | A hint says so (`pair`, `many` from three, `two_cars` from five) |
+| Shop | Gun on the clerk, or till, or door. Money is divided at once | |
+| Chase, beside the driver | Shoots 92 degrees to both sides of the own window, throws, changes seat | `Handbrake` helps somebody up or puts on a bandage; `ChangeSeat` takes the wheel from a driver who is down. A flag on the map leads the driver |
+| After it | Patches tyres, fills the tank, buys, hands over things and money within 4.5 m | |
+
+- **Talking without a voice**: hold `Ping` for a wheel of eight calls, press it to point. Beside the driver the wheel says left, right, stop, faster. On a gamepad: weapon wheel, then `SwitchCharacter`. The words also stand over the friend's head for four seconds.
+- **Losing each other**: friends page, "Go to this friend", from 150 m. Not while wanted, in custody, in a car or carrying a sack; once a minute. If the friend is driving, into the car when a seat is free.
+- **In each other's way**: people of the crew walk through each other (`ABCCharacter::LetFriendsPass`), so nobody blocks a door.
+- **Stray bullets**: a friend's bullets do 30% for the first 0.8 s, and both are told. After that they hurt as before, until nobody has hit for ten seconds. The switch on the friends page is unchanged.
+- **One wants to stop**: pause page, "Leave this job"; the others go on. Before, that was only possible after a job had failed.
+- **Reloading for the driver** is not possible: drivers load their own gun.
+- **Four and six**: four sit inside, two stand on the running boards. Questions are voted on, at most 45 s. Six in one bank room stay the weakest point: two work, four wait, therefore the hints about street and second car.
+
+To test: two players, one shot down at the wheel at 60 km/h, the other takes the wheel and helps from the new seat; a guest goes to a host who is driving; six walk through one shop door with `Net PktLag=100`.

@@ -38,6 +38,33 @@ FString BCOnline::HashKey(const FString& Key)
 	return Key.IsEmpty() ? FString() : Sha(TEXT("bc-player:") + Key).Left(20);
 }
 
+FString BCOnline::HashCode(const FString& Code)
+{
+	return Code.IsEmpty() ? FString() : Sha(TEXT("bc-code:") + Code.ToUpper()).Left(20);
+}
+
+bool BCOnline::IsHomeAddress(const FString& Address)
+{
+	if (Address.IsEmpty() || Address.StartsWith(TEXT("127.")) || Address.StartsWith(TEXT("::1")) || Address.StartsWith(TEXT("[::1]")) || Address == TEXT("localhost"))
+	{
+		return true;
+	}
+	TArray<FString> Parts;
+	Address.ParseIntoArray(Parts, TEXT("."), false);
+	if (Parts.Num() != 4 || !Parts[0].IsNumeric() || !Parts[1].IsNumeric())
+	{
+		return false;
+	}
+	const int32 First = FCString::Atoi(*Parts[0]);
+	const int32 Second = FCString::Atoi(*Parts[1]);
+	return First == 10 || (First == 192 && Second == 168) || (First == 172 && Second >= 16 && Second < 32) || (First == 169 && Second == 254) || (First == 100 && Second >= 64 && Second < 128);
+}
+
+FString BCOnline::HideAddress(const FString& Address)
+{
+	return Address.StartsWith(TEXT("EOS")) ? FString(TEXT("Epic's relay")) : IsHomeAddress(Address) ? Address : FString(TEXT("the internet"));
+}
+
 FString BCOnline::MakeKey()
 {
 	return FGuid::NewGuid().ToString(EGuidFormats::Digits) + FGuid::NewGuid().ToString(EGuidFormats::Digits);

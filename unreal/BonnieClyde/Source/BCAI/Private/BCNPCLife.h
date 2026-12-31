@@ -5,7 +5,9 @@
 #include "Interfaces/BCAIInterface.h"
 
 class ABCNPCCharacter;
+class UPointLightComponent;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 
 /** What somebody looks at, and how much it concerns them. */
 enum class EBCNPCGlance : uint8
@@ -79,6 +81,15 @@ private:
 	bool bKnown = false;
 	float NextFeet = 0.f;
 	float Ground[2] = { 0.f, 0.f };
+
+	/** Cigarette and match, while one is smoked close to the camera. */
+	void Smoke(ABCNPCCharacter& Me, bool bSeen);
+	void PutCigarette(ABCNPCCharacter& Me, bool bMouth);
+	bool bSmoker = false;
+	double LitAt = -100.0;
+	int32 HeldIn = 0;
+	TWeakObjectPtr<UStaticMeshComponent> Cigarette;
+	TWeakObjectPtr<UPointLightComponent> Match;
 
 	FName Wait;
 	double WaitUntil = 0.0;

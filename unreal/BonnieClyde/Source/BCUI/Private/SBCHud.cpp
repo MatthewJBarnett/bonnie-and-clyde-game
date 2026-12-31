@@ -717,6 +717,28 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 	const float R = 290.f;
 	P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.f, 0.f, 0.f, 0.38f));
 	P.Image(Brush(TEXT("wheel")), C - FVector2f(R, R), FVector2f(R, R) * 2.f, FLinearColor(0.045f, 0.035f, 0.026f, 0.90f));
+	const bool bByPress = Owner->GetSetting(TEXT("input.wheel_toggle"), 0.f) > 0.5f;
+	if (Hud.bCalls)
+	{
+		if (Hud.CallPlace != INDEX_NONE)
+		{
+			P.Turned(Brush(TEXT("wedge")), C, FVector2f(R, R) * 2.f, Hud.CallPlace * 45.f, FLinearColor(0.42f, 0.19f, 0.04f, 0.92f));
+		}
+		for (int32 Place = 0; Place < 8; ++Place)
+		{
+			const float Angle = FMath::DegreesToRadians(Place * 45.f);
+			const FVector2f At = C + FVector2f(FMath::Sin(Angle), -FMath::Cos(Angle)) * R * 0.70f;
+			const TArray<FString>& All = UBCCrewComponent::Lines();
+			if (All.IsValidIndex(Hud.Calls[Place]))
+			{
+				P.Paragraph(All[Hud.Calls[Place]], At + FVector2f(-62.f, -20.f), 124.f, Font(EFace::Bold, 15.f), Place == Hud.CallPlace ? Cream : FLinearColor(0.80f, 0.73f, 0.58f), 0.5f, true);
+			}
+		}
+		P.Paragraph(TEXT("Say to your friends"), C + FVector2f(-80.f, -20.f), 160.f, Font(EFace::Head, 17.f), FLinearColor(0.88f, 0.70f, 0.32f), 0.5f, true);
+		const FString Way = FString::Printf(TEXT("%s to choose, then %s the key."), Owner->IsGamepad() ? TEXT("Move the right stick") : TEXT("Move the mouse"), bByPress ? TEXT("press") : TEXT("let go of"));
+		P.Text(Way, C + FVector2f(0.f, R + 18.f), Font(EFace::Bold, 15.f), Cream, 0.5f, true);
+		return;
+	}
 	P.Turned(Brush(TEXT("wedge")), C, FVector2f(R, R) * 2.f, Hud.WheelPlace * 45.f, FLinearColor(0.42f, 0.19f, 0.04f, 0.92f));
 	for (int32 Place = 0; Place < 8; ++Place)
 	{
@@ -743,9 +765,12 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 		P.Paragraph(BCWeapons::Name(Chosen[FMath::Clamp(Hud.WheelItem[Hud.WheelPlace], 0, Chosen.Num() - 1)].Weapon), C + FVector2f(-90.f, -26.f), 180.f, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	P.Text(Money(Hud.Money), C + FVector2f(0.f, 40.f), Font(EFace::Head, 17.f), FLinearColor(0.88f, 0.70f, 0.32f), 0.5f, true);
-	const bool bPress = Owner->GetSetting(TEXT("input.wheel_toggle"), 0.f) > 0.5f;
-	const FString How = FString::Printf(TEXT("%s to choose, then %s [%s]."), Owner->IsGamepad() ? TEXT("Move the right stick") : TEXT("Move the mouse"), bPress ? TEXT("press") : TEXT("let go of"), *Owner->GetKeyLabel(BCInput::WeaponWheel));
+	const FString How = FString::Printf(TEXT("%s to choose, then %s [%s]."), Owner->IsGamepad() ? TEXT("Move the right stick") : TEXT("Move the mouse"), bByPress ? TEXT("press") : TEXT("let go of"), *Owner->GetKeyLabel(BCInput::WeaponWheel));
 	P.Text(How, C + FVector2f(0.f, R + 18.f), Font(EFace::Bold, 15.f), Cream, 0.5f, true);
+	if (Hud.Crew.Num() > 1)
+	{
+		P.Text(FString::Printf(TEXT("Press [%s] to say something to your friends."), *Owner->GetKeyLabel(BCInput::SwitchCharacter)), C + FVector2f(0.f, R + 66.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
+	}
 	if (Chosen.Num() > 1)
 	{
 		P.Text(FString::Printf(TEXT("%d weapons share this place. Press [%s] for the next one."), Chosen.Num(), *Owner->GetKeyLabel(BCInput::Reload)), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);

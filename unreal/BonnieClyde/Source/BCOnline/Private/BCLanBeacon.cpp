@@ -199,7 +199,7 @@ void FBCLanBeacon::GetOwnAddresses(TArray<FString>& Out)
 			Out.Remove(Ip);
 			Out.Insert(Ip, 0);
 		}
-		else if (First == 10 || (First == 172 && Second >= 16 && Second < 32))
+		else if (First == 10 || (First == 172 && Second >= 16 && Second < 32) || (First == 100 && Second >= 64 && Second < 128))
 		{
 			Out.AddUnique(Ip);
 		}
@@ -248,7 +248,7 @@ void FBCLanBeacon::Answer(const FString& Text, const FInternetAddr& From)
 	{
 		return;
 	}
-	const bool bAnybody = Parts[2] == TEXT("*") && Hosted.Access == EBCJoinAccess::Local;
+	const bool bAnybody = Parts[2] == TEXT("*") && Hosted.Access == EBCJoinAccess::Local && BCOnline::IsHomeAddress(From.ToString(false));
 	if (!bAnybody && Parts[2] != Hosted.Code)
 	{
 		return;

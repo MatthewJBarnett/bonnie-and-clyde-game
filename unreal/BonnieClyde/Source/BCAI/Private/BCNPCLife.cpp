@@ -5,9 +5,12 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "CollisionQueryParams.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
@@ -18,6 +21,13 @@ namespace
 {
 	enum ELifeFace : int32 { LifeBlink, LifeSmile, LifeFrown, LifeBrowUp, LifeEyesWide, LifeJaw, LifeRound, LifeWide, LifeFaces };
 	const TCHAR* const LifeMorphs[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
+	const FName LightClip(TEXT("light_cigarette"));
+	const FName SmokeClip(TEXT("smoke"));
+	/** Moments of that clip, seconds: in the mouth, the match burns, the match is out. */
+	constexpr float InMouth = 1.1f;
+	constexpr float MatchOn = 2.2f;
+	constexpr float MatchOff = 3.7f;
+	constexpr float LightSeconds = 4.35f;
 	const FName LifeFeet[] = { TEXT("foot_l"), TEXT("foot_r") };
 
 	bool IsAfraid(EBCAIBehavior Behavior)
@@ -67,6 +77,7 @@ void FBCNPCLife::Begin(const ABCNPCCharacter& Me, float Age)
 	Habit.Pace = BCAI::HashRange(Seed, 85, 0.88f, 1.12f) * (1.06f - 0.2f * Frail);
 	Habit.Phase = BCAI::Hash01(Seed, 86);
 	NextBlink = BCAI::HashRange(Seed, 87, 0.3f, 4.f);
+	bSmoker = Years >= 20.f && BCAI::Hash01(Seed, 89) < (Me.IsFemale() ? 0.12f : 0.3f);
 }
 
 void FBCNPCLife::Notice(const ABCNPCCharacter& Me, EBCNPCGlance Why, AActor* Whom, const FVector& Where, float Seconds, float Start)
@@ -394,8 +405,109 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 		Mouth.Tick(DeltaSeconds, Habit.Phase);
 		RestFace();
 	}
+	Smoke(Me, bFace);
 	Anim.SetHabit(Habit);
 	Anim.SetMotion(Motion);
+}
+
+void FBCNPCLife::PutCigarette(ABCNPCCharacter& Me, bool bMouth)
+{
+	USkeletalMeshComponent* Body = Me.GetMesh();
+	UStaticMeshComponent* Stick = Cigarette.Get();
+	if (!Stick)
+	{
+		UStaticMesh* Shape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		if (!Shape)
+		{
+			return;
+		}
+		Stick = NewObject<UStaticMeshComponent>(&Me);
+		Stick->SetStaticMesh(Shape);
+		Stick->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Stick->SetCastShadow(false);
+		Stick->SetCanEverAffectNavigation(false);
+		Stick->RegisterComponent();
+		Cigarette = Stick;
+	}
+	// From where the bones are, so that nobody has to know their axes.
+	FVector At;
+	FVector Way;
+	FName Bone;
+	if (bMouth)
+	{
+		const FVector Left = Body->GetSocketLocation(TEXT("eye_l"));
+		const FVector Right = Body->GetSocketLocation(TEXT("eye_r"));
+		const FVector Up = ((Left + Right) * 0.5 - Body->GetSocketLocation(TEXT("neck"))).GetSafeNormal();
+		Way = FVector::CrossProduct(Right - Left, Up).GetSafeNormal();
+		Bone = TEXT("head");
+		At = (Left + Right) * 0.5 - FVector(0.0, 0.0, 7.0) + Way * 5.5;
+		Way = (Way - FVector(0.0, 0.0, 0.25)).GetSafeNormal();
+	}
+	else
+	{
+		// Between the first two fingers, across them.
+		const FVector First = Body->GetSocketLocation(TEXT("finger1_2_r"));
+		const FVector Second = Body->GetSocketLocation(TEXT("finger2_2_r"));
+		const FVector Along = First - Body->GetSocketLocation(TEXT("hand_r"));
+		Way = FVector::CrossProduct(Second - First, Along).GetSafeNormal();
+		Bone = TEXT("finger1_2_r");
+		At = (First + Second) * 0.5 + Way * 1.5;
+	}
+	Stick->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+	Stick->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Way).ToQuat(), At, FVector(0.008, 0.008, 0.07)));
+	Stick->AttachToComponent(Body, FAttachmentTransformRules::KeepWorldTransform, Bone);
+	HeldIn = bMouth ? 1 : 2;
+}
+
+void FBCNPCLife::Smoke(ABCNPCCharacter& Me, bool bSeen)
+{
+	const bool bNow = bSeen && (Wait == LightClip || Wait == SmokeClip) && Me.GetVelocity().SizeSquared2D() < 150.0 && !Me.IsAiming() && !IsAfraid(Me.GetBehavior());
+	const float At = static_cast<float>(Me.GetWorld()->GetTimeSeconds() - LitAt) * Habit.Pace;
+	if (!bNow)
+	{
+		if (UStaticMeshComponent* Stick = Cigarette.Get())
+		{
+			Stick->DestroyComponent();
+			Cigarette = nullptr;
+		}
+		HeldIn = 0;
+	}
+	else if (Wait == LightClip ? HeldIn != 1 && At > InMouth && At < MatchOff : HeldIn != 2 && At > LightSeconds + 0.8f)
+	{
+		PutCigarette(Me, Wait == LightClip);
+	}
+
+	const bool bBurns = bNow && Wait == LightClip && At > MatchOn && At < MatchOff;
+	UPointLightComponent* Flame = Match.Get();
+	if (bBurns && !Flame)
+	{
+		Flame = NewObject<UPointLightComponent>(&Me);
+		Flame->SetMobility(EComponentMobility::Movable);
+		Flame->SetIntensityUnits(ELightUnits::Candelas);
+		Flame->SetAttenuationRadius(150.f);
+		Flame->SetSourceRadius(0.6f);
+		Flame->SetUseTemperature(true);
+		Flame->SetTemperature(1900.f);
+		Flame->SetCastShadows(true);
+		Flame->SetupAttachment(Me.GetMesh(), TEXT("finger1_2_r"));
+		Flame->RegisterComponent();
+		Match = Flame;
+		if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(Me.GetWorld()))
+		{
+			Audio->PlayAt(TEXT("match"), Me.GetMesh()->GetSocketLocation(TEXT("hand_r")), 0.6f);
+		}
+	}
+	if (Flame && bBurns)
+	{
+		// It flares up on the box and then burns small.
+		const float Flare = FMath::Exp(-FMath::Square((At - MatchOn - 0.2f) / 0.16f));
+		Flame->SetIntensity(1.5f + 2.5f * Flare + 0.25f * FMath::PerlinNoise1D(At * 7.f + Habit.Phase * 20.f));
+	}
+	else if (Flame)
+	{
+		Flame->DestroyComponent();
+		Match = nullptr;
+	}
 }
 
 FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips)
@@ -403,6 +515,10 @@ FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 	const double Now = Me.GetWorld()->GetTimeSeconds();
 	if (Now < WaitUntil)
 	{
+		if (Wait == LightClip && (Now - LitAt) * Habit.Pace > LightSeconds)
+		{
+			Wait = SmokeClip;
+		}
 		return Wait;
 	}
 	// The first way is the plain one, so that nobody changes posture in the moment they stop being part of the crowd.
@@ -425,6 +541,7 @@ FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 		{ TEXT("idle_3"), 1.2f, 0.9f, 0.3f },
 		{ TEXT("look"), 0.6f, 0.25f, 0.7f },
 		{ TEXT("guard"), 0.f, 0.f, 2.f },
+		{ TEXT("smoke"), 1.8f, 1.8f, 0.6f },
 	};
 	const bool bGuard = Me.GetAIRole() == EBCAIRole::Guard || Me.GetAIRole() == EBCAIRole::Police;
 	float Total = 0.f;
@@ -432,7 +549,9 @@ FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 	for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(Ways)); ++Index)
 	{
 		const FWay& Way = Ways[Index];
-		const bool bThere = Index == 0 || Clips.Contains(FName(Way.Clip));
+		const FName Name(Way.Clip);
+		const TObjectPtr<UAnimSequence>* Clip = Clips.Find(Name);
+		const bool bThere = Index == 0 || (Clip && *Clip && (Name != SmokeClip || (bSmoker && Clips.FindRef(LightClip))));
 		Chances[Index] = bThere ? (bGuard ? Way.Guard : FMath::Lerp(Way.Young, Way.Aged, Old)) : 0.f;
 		Total += Chances[Index];
 	}
@@ -443,6 +562,12 @@ FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 		if (Pick <= 0.f)
 		{
 			Wait = Index == 0 ? FName() : FName(Ways[Index].Clip);
+			if (Wait == SmokeClip)
+			{
+				Wait = LightClip;
+				LitAt = Now;
+				WaitUntil = Now + LightSeconds + Between(18.f, 40.f);
+			}
 			break;
 		}
 	}

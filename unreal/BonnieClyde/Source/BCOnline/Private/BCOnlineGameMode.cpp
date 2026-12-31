@@ -357,7 +357,8 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 			ErrorMessage = TEXT("This game is private right now. Ask the host to open it.");
 			return;
 		}
-		const bool bNeedsCode = Access == EBCJoinAccess::Invited || (Access == EBCJoinAccess::Friends && !Address.StartsWith(TEXT("EOS")));
+		// "Everybody at home" means at home: with a port opened in the router the whole internet stands at the same door. And who finds the game in Epic's list has to know the code too.
+		const bool bNeedsCode = Access != EBCJoinAccess::Local || !BCOnline::IsHomeAddress(Address);
 		if (bNeedsCode && BCOnline::CleanCode(UGameplayStatics::ParseOption(Options, TEXT("BCCode"))) != Game.Code)
 		{
 			int32& Wrong = WrongCodes.FindOrAdd(Address);
@@ -539,7 +540,7 @@ void ABCOnlineGameMode::PostLogin(APlayerController* NewPlayer)
 			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			Parameters.ObjectFlags |= RF_Transient;
 			Places[Index].Link = GetWorld()->SpawnActor<ABCOnlineLink>(ABCOnlineLink::StaticClass(), FTransform::Identity, Parameters);
-			UE_LOG(LogBC, Log, TEXT("Online: %s joined from %s as %s."), *Places[Index].Name, *Places[Index].Address, *Places[Index].CastId.ToString());
+			UE_LOG(LogBC, Log, TEXT("Online: %s joined from %s as %s."), *Places[Index].Name, *BCOnline::HideAddress(Places[Index].Address), *Places[Index].CastId.ToString());
 		}
 	}
 	Super::PostLogin(NewPlayer);
@@ -605,7 +606,7 @@ bool ABCOnlineGameMode::FindTownStart(FTransform& Out) const
 	return false;
 }
 
-bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& Out) const
+bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& Out, const APawn* Only) const
 {
 	struct FFriend
 	{
@@ -620,7 +621,7 @@ bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& 
 	{
 		const APlayerController* Player = Place.Player.Get();
 		const APawn* Person = Player && Player != NewPlayer ? BCSave::GetPerson(Player->PlayerState) : nullptr;
-		if (!Person)
+		if (!Person || (Only && Person != Only))
 		{
 			continue;
 		}
@@ -1271,7 +1272,8 @@ void ABCOnlineGameMode::SendTickets()
 			FBCHeir& Heir = Ticket.Heirs.AddDefaulted_GetRef();
 			Heir.Id = Place.Id;
 			Heir.PlayerId = Place.PlayerId;
-			Heir.Address = Place.Address.StartsWith(TEXT("EOS")) ? FString() : Place.Address;
+			// The others need it to find the next host. Nobody can host behind a stranger's router anyway, so the address of a home is not passed on.
+			Heir.Address = !Place.Address.StartsWith(TEXT("EOS")) && BCOnline::IsHomeAddress(Place.Address) ? Place.Address : FString();
 			Sign += FString::Printf(TEXT("|%d:%u"), Place.PlayerId, Place.Link->GetUniqueID());
 		}
 	}
@@ -1329,6 +1331,65 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 		return false;
 	}
 	PublishCrew();
+	return true;
+}
+
+bool ABCOnlineGameMode::GoToFriend(APlayerController* Player, int32 PlayerId, FString& OutProblem)
+{
+	const int32 Mine = FindPlace(Player);
+	const FBCCrewPlace* Theirs = Places.FindByPredicate([PlayerId](const FBCCrewPlace& Place) { return Place.PlayerId == PlayerId && !Place.bAway; });
+	APawn* Person = Mine != INDEX_NONE ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+	const APlayerController* Other = Theirs ? Theirs->Player.Get() : nullptr;
+	const APawn* Friend = Other && Other != Player ? BCSave::GetPerson(Other->PlayerState) : nullptr;
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	if (!Body || !Friend)
+	{
+		OutProblem = TEXT("Your friend is not here now.");
+		return false;
+	}
+	const IBCLawInterface* Law = IBCLawInterface::Get(GetWorld());
+	const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Person);
+	if (Law && (Law->GetHeat(Player->PlayerState) >= 1.f || Law->GetCustody(Player->PlayerState) != EBCCustody::Free))
+	{
+		OutProblem = TEXT("You cannot do that while the police are looking for you.");
+		return false;
+	}
+	if (Law && Law->GetCustody(Other->PlayerState) != EBCCustody::Free)
+	{
+		OutProblem = TEXT("The police have your friend. Go to the police station to free them.");
+		return false;
+	}
+	if (!Fighter || Fighter->GetCondition() != EBCCondition::Able || Body->GetSeat().Vehicle)
+	{
+		OutProblem = Body->GetSeat().Vehicle ? TEXT("Get out of the car first.") : TEXT("You cannot do that now.");
+		return false;
+	}
+	if (Now() < Places[Mine].NextVisit)
+	{
+		OutProblem = TEXT("You can do that only once a minute.");
+		return false;
+	}
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	TArray<AActor*> Carried;
+	if (Things)
+	{
+		Things->GetCarried(Person, Carried);
+	}
+	if (Carried.Num() > 0)
+	{
+		OutProblem = TEXT("Put down what you are carrying first.");
+		return false;
+	}
+	FTransform Spot;
+	if (!FindSafePlace(Player, Spot, Friend))
+	{
+		OutProblem = TEXT("There is no room beside your friend. Try again in a moment.");
+		return false;
+	}
+	Places[Mine].NextVisit = Now() + 60.0;
+	// Into the car, if the friend is driving by.
+	Places[Mine].RideUntil = Now() + 8.0;
+	Body->TeleportCharacter(Spot.GetLocation(), Spot.Rotator());
 	return true;
 }
 
@@ -1431,7 +1492,7 @@ void ABCOnlineGameMode::Describe(TArray<FString>& Out) const
 		const APlayerController* Player = Place.Player.Get();
 		const UNetConnection* Line = Player ? Player->GetNetConnection() : nullptr;
 		Out.Add(FString::Printf(TEXT("  %d %-16s %-10s %s%s ping %.0f ms, out %d B/s, in %d B/s"), Place.PlayerId, *Place.Name, *Place.CastId.ToString(),
-			Place.bHost ? TEXT("host") : *Place.Address, Place.bAway ? TEXT(" AWAY") : Place.bWeakLine ? TEXT(" weak") : TEXT(""),
+			Place.bHost ? TEXT("host") : *BCOnline::HideAddress(Place.Address), Place.bAway ? TEXT(" AWAY") : Place.bWeakLine ? TEXT(" weak") : TEXT(""),
 			Player && Player->PlayerState ? Player->PlayerState->GetPingInMilliseconds() : 0.f, Line ? Line->OutBytesPerSecond : 0, Line ? Line->InBytesPerSecond : 0));
 	}
 }

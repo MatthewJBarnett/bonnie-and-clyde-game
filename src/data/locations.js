@@ -67,7 +67,7 @@ export const LOCATIONS = [
   L('dexfield_park','Dexfield Park','camp',151,-1884), L('iowa_farm','Kettler Farm','house',-82,-1732),
   // More countryside
   L('grapevine_bank','Home Bank of Grapevine','bank',-715,43), L('kilgore_bank','Kilgore Drillers Bank','bank',990,781),
-  L('love_field','Love Field Aerodrome','airfield',-150,60), L('white_rock','White Rock Lake Boathouse','lake',760,330),
+  L('love_field','Love Field','airfield',-150,60), L('white_rock','White Rock Lake Boathouse','lake',760,330),
   L('cement_works','Trinity Cement Works','mill',-1130,860), L('juke_joint',"Pearl's Juke Joint",'speakeasy',620,1560),
   L('ghost_town','Old Calico, Ghost Town','ruin',-1700,420), L('cattle_ranch','Double R Ranch','ranch',-1350,40),
   L('lumber_mill','Piney Woods Lumber Mill','mill',1900,820), L('plantation_house','Belle Rive House','house',1130,1880),

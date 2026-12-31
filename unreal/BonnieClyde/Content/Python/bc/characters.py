@@ -802,7 +802,7 @@ def data_factory(cls):
 def read_speeds():
     """clip -> (speed, cycles), and clip -> does it loop, from the clips.json beside the clips."""
     speeds, loops = {}, {}
-    for area in ('characters', 'cast'):
+    for area in ('characters', 'cast', 'people'):
         path = os.path.join(source_root(), area, 'anim', 'clips.json')
         if os.path.exists(path):
             with open(path) as handle:
@@ -942,7 +942,7 @@ def build():
                 skeleton = meshes[0].get_editor_property('skeleton')
 
     clips = ROOT + '/Clips'
-    for area in ('characters', 'cast'):
+    for area in ('characters', 'cast', 'people'):  # people: short acts of our own, assets-src/people/acts.py
         folder = os.path.join(source_root(), area, 'anim')
         if skeleton and os.path.isdir(folder):
             for name in sorted(os.listdir(folder)):

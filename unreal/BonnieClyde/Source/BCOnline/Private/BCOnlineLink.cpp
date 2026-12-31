@@ -214,6 +214,22 @@ void ABCOnlineLink::ServerChooseCast_Implementation(FName CastId)
 	}
 }
 
+void ABCOnlineLink::ServerGoToFriend_Implementation(int32 PlayerId)
+{
+	const UWorld* World = GetWorld();
+	if (!World || World->GetTimeSeconds() - LastCastRequest < 0.5)
+	{
+		return;
+	}
+	LastCastRequest = World->GetTimeSeconds();
+	ABCOnlineGameMode* Mode = World->GetAuthGameMode<ABCOnlineGameMode>();
+	FString Problem;
+	if (Mode && !Mode->GoToFriend(Cast<APlayerController>(GetOwner()), PlayerId, Problem))
+	{
+		ClientNotice(Problem, true);
+	}
+}
+
 void ABCOnlineLink::ServerSetTalking_Implementation(bool bNewTalking)
 {
 	bTalking = bNewTalking;

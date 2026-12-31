@@ -310,6 +310,10 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 bool UBCCombatSubsystem::FindPose(const UBCCombatComponent* Person, double Time, FBCPose& Out) const
 {
 	const TArray<FBCPose>* History = Time >= 0.0 ? Poses.Find(Person) : nullptr;
+	if (History && Person->IsInCar())
+	{
+		Time = FMath::Max(0.0, Time - CarsSeenLater);
+	}
 	if (!History || History->Num() == 0 || Time >= History->Last().Time)
 	{
 		Person->BuildPose(Out);
@@ -345,7 +349,12 @@ bool UBCCombatSubsystem::FindPose(const UBCCombatComponent* Person, double Time,
 bool UBCCombatSubsystem::FindRigid(const AActor* Actor, double Time, FTransform& Out) const
 {
 	const TArray<FBCRigidFrame>* History = Rigid.Find(TWeakObjectPtr<AActor>(const_cast<AActor*>(Actor)));
-	if (!History || History->Num() == 0 || Time < 0.0 || Time >= History->Last().Time)
+	if (!History || History->Num() == 0 || Time < 0.0)
+	{
+		return false;
+	}
+	Time = FMath::Max(0.0, Time - CarsSeenLater);
+	if (Time >= History->Last().Time)
 	{
 		return false;
 	}

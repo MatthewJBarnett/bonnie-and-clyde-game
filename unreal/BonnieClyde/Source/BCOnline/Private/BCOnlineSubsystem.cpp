@@ -391,6 +391,23 @@ void UBCOnlineSubsystem::ChooseCast(FName CastId)
 	OnChanged.Broadcast();
 }
 
+void UBCOnlineSubsystem::GoToFriend(int32 PlayerId)
+{
+	const UWorld* World = GetWorld();
+	if (ABCOnlineLink* Line = GetLink())
+	{
+		Line->ServerGoToFriend(PlayerId);
+	}
+	else if (ABCOnlineGameMode* Mode = World ? GetMode() : nullptr)
+	{
+		FString Problem;
+		if (!Mode->GoToFriend(World->GetFirstPlayerController(), PlayerId, Problem))
+		{
+			OnNotice.Broadcast(Problem, true);
+		}
+	}
+}
+
 bool UBCOnlineSubsystem::IsCastTaken(FName CastId) const
 {
 	const UWorld* World = GetWorld();
@@ -656,6 +673,12 @@ void UBCOnlineSubsystem::HostIsReady(ABCOnlineGameMode* Mode)
 		const bool bOpen = Mode->GetAccess() == EBCJoinAccess::Local;
 		const FString Code = Mode->GetSave().Code;
 		const FString Way = Mine.IsEmpty() ? FString() : FString::Printf(TEXT(" If their computer does not find the game, they type %s"), *(bOpen ? Mine[0] : Code + TEXT("@") + Mine[0]));
+		// A program that joins two houses into one private network gives this computer an address of its own.
+		const FString* Private = Mine.FindByPredicate([](const FString& One) { return One.StartsWith(TEXT("100.")); });
+		if (Private && *Private != Mine[0])
+		{
+			OnNotice.Broadcast(FString::Printf(TEXT("Over your private network they type %s@%s"), *Code, **Private), false);
+		}
 		OnNotice.Broadcast((bOpen ? FString(TEXT("Friends on your home network can join now.")) : FString::Printf(TEXT("Friends can join with the code %s."), *Code)) + Way, false);
 		// macOS asks the person about the local network when a program first sends something there, and until then answers do not leave either.
 		// So this computer calls out once by itself, while somebody sits before it.
@@ -897,7 +920,7 @@ void UBCOnlineSubsystem::JoinNow(const FString& Text)
 		{
 			AddressPart += FString::Printf(TEXT(":%d"), UBCOnlineSettings::Get().GamePort);
 		}
-		SetState(EBCOnlineState::Connecting, TEXT("Joining ") + AddressPart);
+		SetState(EBCOnlineState::Connecting, TEXT("Joining your friend"));
 		ConnectTo(AddressPart, Code, FString(), UBCOnlineSettings::Get().ConnectSeconds);
 		return;
 	}

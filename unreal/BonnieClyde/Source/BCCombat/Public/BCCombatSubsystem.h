@@ -55,7 +55,9 @@ class BCCOMBAT_API UBCCombatSubsystem : public UTickableWorldSubsystem
 
 public:
 	/** Oldest view of the world a shot may be judged by. */
-	static constexpr double MaxRewind = 0.25;
+	static constexpr double MaxRewind = 0.35;
+	/** Seconds that a guest sees cars, and who sits in them, later than people on foot: InterpolationDelay of the cars less the 0.05 of ViewTime. */
+	static constexpr double CarsSeenLater = 0.05;
 
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;

@@ -336,7 +336,8 @@ void UBCCombatComponent::TickGrapple(float DeltaTime)
 		return;
 	}
 	UBCCombatComponent* Held = GrapplePartner->FindComponentByClass<UBCCombatComponent>();
-	if (!Held || !CanAct() || !Held->bIsHeld || Held->GetCondition() != EBCCondition::Able)
+	// Nobody is carried into a car at arm's length.
+	if (!Held || !CanAct() || GetVehicle() || !Held->bIsHeld || Held->GetCondition() != EBCCondition::Able)
 	{
 		ReleaseGrapple(false);
 		return;

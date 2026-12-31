@@ -211,6 +211,11 @@
     {
       "Name": "OnlineServicesEOS",
       "Enabled": true
+    },
+    {
+      "Name": "OnlineSubsystemEOS",
+      "Enabled": true,
+      "Optional": true
     }
   ]
 }

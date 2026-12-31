@@ -118,6 +118,12 @@ namespace BCOnline
 	FString MakeKey();
 	/** Five letters without those that are misread aloud. */
 	FString MakeCode();
+	/** What stands in a public list instead of the code: whoever knows the code finds the game, whoever reads the list does not learn the code. */
+	FString HashCode(const FString& Code);
+	/** In the same house, or in a private network of the players' own (100.64 to 100.127, as such programs use). With or without a port. */
+	bool IsHomeAddress(const FString& Address);
+	/** For the log: an address of the internet says roughly where somebody lives. */
+	FString HideAddress(const FString& Address);
 	/** Upper case and only valid letters; empty when it is no code. */
 	FString CleanCode(const FString& Text);
 	/** 1 to 16 printable characters. */

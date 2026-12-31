@@ -283,7 +283,11 @@ void UBCCombatComponent::WatchOwner()
 	{
 		return;
 	}
-	// A new pair of hands starts with nothing pressed.
+	// A new pair of hands starts with nothing pressed. What the last one still held would swallow the next press.
+	if (System)
+	{
+		System->CancelAllAbilities();
+	}
 	bTrigger = false;
 	bThrowing = false;
 	Pending.Reset();
@@ -1530,6 +1534,22 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		{
 			// Their dynamite still commands respect.
 			Amount *= Info.Kind == EBCDamageKind::Explosion ? 0.35f : 0.f;
+		}
+		else if (bBullet)
+		{
+			// A stray bullet out of nowhere stings and is spoken of. Whoever goes on shooting means it.
+			const double Time = Now();
+			if (Time - FriendShotLast > 10.0)
+			{
+				FriendShotFirst = Time;
+				if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+				{
+					Things->Notify(Cast<APawn>(Info.Instigator), FText::FromString(TEXT("Careful! You have hit your friend.")), true);
+					Things->Notify(Cast<APawn>(GetOwner()), FText::FromString(TEXT("One of your friends has hit you.")), true);
+				}
+			}
+			FriendShotLast = Time;
+			Amount *= Time - FriendShotFirst < 0.8 ? 0.3f : 1.f;
 		}
 	}
 	if (bPlayer)

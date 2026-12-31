@@ -263,9 +263,10 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   jump('gate_6','st_undertaker_paid'),jump('no_knock'),label('gate_6'),
   jump('gate_7','st_cory_gentle'),jump('no_knock'),label('gate_7'),
   jump('gate_8','st_henry_welcomed'),jump('no_knock'),label('gate_8'),
-  jump('no_knock','st_hamer_knew'),jump('no_knock','st_took_decoy'),
+  jump('no_knock','st_hamer_knew'),jump('no_knock','st_took_decoy'),jump('no_knock','st_help_late'),
   jump('gate_9','st_hat_off'),jump('no_knock'),label('gate_9'),
   jump('gate_10','st_warned_clyde'),jump('no_knock'),label('gate_10'),
+  jump('gate_11','st_ray_let_go'),jump('no_knock'),label('gate_11'),
   cut('',[shot('cole_house',[-7,1.7,10],'@ava_n',5,`ava_n: It's only me, Ava Methvin. I can't come in. I can't stay.
     bonnie: Mrs. Methvin! You're wet through! Has something happened?
     ava_n: I've been standing at your gate for an hour. I didn't know if I should tell you.`,{fov:34}),
@@ -413,19 +414,21 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had visited Bonnie and Clyde on Monday night, in the rain.
     Newspaper, page nine: The court did not ask her what she had said to them.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate.
     Newspaper, page nine: The court did not ask her why.`,{music:null})]),
-  // One of the twelve who could have made a difference: the first that is missing. It is the only place that says what it was, and only afterwards.
+  // One of the fourteen who could have made a difference: the first that is missing. It is the only place that says what it was, and only afterwards.
   jump('nine_1','st_kind_waitress'),talk(`Newspaper, page nine: A man who travels on freight trains told this newspaper: "I could have helped them to get away. But that waitress let a policeman take me for a slice of pie."`,{music:null}),jump('nine_end'),label('nine_1'),
   jump('nine_2','st_told_emma'),jump('nine_2','st_emma_truth'),talk(`Newspaper, page nine: Mrs. Emma Parker told this newspaper: "She lied to me about Houston. If she had told me the truth, I might have helped her."`,{music:null}),jump('nine_end'),label('nine_2'),
   jump('nine_3','st_returned_rattle'),talk(`Newspaper, page nine: Mrs. Jessup, a widow, told this newspaper: "They took my husband and my baby's rattle. They never even brought back the rattle."`,{music:null}),jump('nine_end'),label('nine_3'),
   jump('nine_4','st_blanche_told'),jump('nine_4','st_read_blanche'),talk(`Newspaper, page nine: Mrs. Blanche Barrow told this newspaper: "Bonnie never told me the truth, so I told the police everything that I knew."`,{music:null}),jump('nine_end'),label('nine_4'),
   jump('nine_5','st_burned_negatives'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "Everybody in the country knew her face from the pictures. With a face like that you can't disappear."`,{music:null}),jump('nine_end'),label('nine_5'),
   jump('nine_6','st_undertaker_paid'),talk(`Newspaper, page nine: Mr. Dell Purvis, undertaker, told this newspaper: "They left us on a bridge in the rain. I didn't owe them a favor."`,{music:null}),jump('nine_end'),label('nine_6'),
-  jump('nine_7','st_cory_gentle'),talk(`Newspaper, page nine: Sheriff Cory told this newspaper: "They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen."`,{music:null}),jump('nine_end'),label('nine_7'),
+  jump('nine_7','st_cory_gentle'),talk(`Newspaper, page nine: Sheriff Dick Marlowe told this newspaper: "They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen."`,{music:null}),jump('nine_end'),label('nine_7'),
   jump('nine_8','st_henry_welcomed'),talk(`Newspaper, page nine: Mrs. Ava Methvin told this newspaper: "My son had to beg them to take him along. If they had been kinder to him, I would have knocked."`,{music:null}),jump('nine_end'),label('nine_8'),
   jump('said_9','st_hamer_knew'),jump('nine_9'),label('said_9'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "In March they followed me, and I saw them. After that I expected tricks."`,{music:null}),jump('nine_end'),label('nine_9'),
   jump('said_10','st_took_decoy'),jump('nine_10'),label('said_10'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "They drove that tan Ford past seven police cars. After that I knew which car to look for."`,{music:null}),jump('nine_end'),label('nine_10'),
   jump('nine_11','st_hat_off'),talk(`Newspaper, page nine: The foreman of the miners told this newspaper: "They drove straight through us on the day that our friend was killed. So we told the police which way they went."`,{music:null}),jump('nine_end'),label('nine_11'),
   jump('nine_12','st_warned_clyde'),talk(`Newspaper, page nine: Sister Odessa told this newspaper: "I warned that girl about the four strangers. I don't think she ever told her husband."`,{music:null}),jump('nine_end'),label('nine_12'),
+  jump('said_13','st_help_late'),jump('nine_13'),label('said_13'),talk(`Newspaper, page nine: A doctor in Joplin told this newspaper: "Help came too late for her leg. She couldn't have run away from anybody."`,{music:null}),jump('nine_end'),label('nine_13'),
+  jump('nine_14','st_ray_let_go'),talk(`Newspaper, page nine: Raymond Hamilton told this newspaper from his cell: "Clyde took the money back from me, so I told the police how he thinks, and where he hides."`,{music:null}),jump('nine_end'),label('nine_14'),
   label('nine_end')],
  rewards:{money:0,sympathy:10,fame:50,items:{},unlock:{flags:{st_story_complete:true}}},medals:[{id:'slowly',text:'Do not hurt anybody else on the last day',test:'noKills'}],
  epilogue:'The story is over. The map stays open, with every job that you have not done yet.',

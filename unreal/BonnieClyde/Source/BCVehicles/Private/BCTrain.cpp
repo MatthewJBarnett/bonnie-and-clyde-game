@@ -585,7 +585,11 @@ void ABCTrain::SetWhistle(bool bOn)
 		return;
 	}
 	Motion.Bits = static_cast<uint8>(bOn ? (Motion.Bits | 1) : (Motion.Bits & ~1));
-	WhistleUntil = bOn ? GetWorld()->GetTimeSeconds() + 2.2 : 0.0;
+	if (bOn)
+	{
+		// Kept when it falls silent: the next warning counts from here.
+		WhistleUntil = GetWorld()->GetTimeSeconds() + 2.2;
+	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCTrain, Motion, this);
 	ForceNetUpdate();
 	OnRep_Motion();

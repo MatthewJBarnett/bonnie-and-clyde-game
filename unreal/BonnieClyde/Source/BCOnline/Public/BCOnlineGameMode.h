@@ -34,6 +34,8 @@ struct FBCCrewPlace
 	double SeatUntil = 0.0;
 	/** New in the game: until then a place in the moving car of a friend is taken. */
 	double RideUntil = 0.0;
+	/** Next time this player may go to a friend by the page of the friends. */
+	double NextVisit = 0.0;
 	/** The player typed Name. Otherwise it is the name of the character and changes with it. */
 	bool bNamed = false;
 	bool bHost = false;
@@ -61,6 +63,8 @@ public:
 
 	/** The player at the host's own machine, or a guest through the private line. False with a reason in words. */
 	bool ChangeCast(APlayerController* Player, FName CastId, FString& OutProblem);
+	/** For friends who have lost each other. Never a way out of a chase. */
+	bool GoToFriend(APlayerController* Player, int32 PlayerId, FString& OutProblem);
 	/** The guest said goodbye. */
 	void PlayerLeaves(APlayerController* Player);
 	void Kick(int32 PlayerId, bool bBan);
@@ -121,7 +125,8 @@ private:
 	FString MakeUniqueName(const FString& Wanted, const FString& Id) const;
 	/** The small game begins on the pavement of Main Street in Grapevine, across from the bank. Tests keep the start of the map. */
 	bool FindTownStart(FTransform& Out) const;
-	bool FindSafePlace(const AController* NewPlayer, FTransform& Out) const;
+	/** With Only: beside this friend and no other. */
+	bool FindSafePlace(const AController* NewPlayer, FTransform& Out, const APawn* Only = nullptr) const;
 	int32 FindPlace(const AController* Player) const;
 	int32 FindPlaceById(const FString& Id) const;
 	bool IsBanned(const FString& Id, const FString& Address) const;

@@ -82,6 +82,23 @@ namespace
 					}
 				});
 			}
+			const IBCMissionsInterface* Work = IBCMissionsInterface::Get(UI()->GetPlayWorld());
+			FBCMissionView Job;
+			if (Work && Work->GetMissionView(UI()->GetLocalState(), Job) && !Job.Id.IsNone() && !Job.bEncounter)
+			{
+				const FName JobId = Job.Id;
+				Line(TEXT("stopjob"), bSureJob ? TEXT("Press again to stop") : UI()->IsAlone() ? TEXT("Stop this job") : TEXT("Leave this job"), [this, Weak, JobId]()
+				{
+					if (!bSureJob)
+					{
+						bSureJob = true;
+						RebuildLater();
+						return;
+					}
+					Weak->ClosePage(EBCUIPage::None);
+					Weak->RunAction(TEXT("mission.quit"), JobId);
+				});
+			}
 			Line(TEXT("photo"), TEXT("Take a photograph"), [Weak]()
 			{
 				Weak->ClosePage(EBCUIPage::None);
@@ -173,6 +190,7 @@ namespace
 
 	private:
 		int32 Saved = 0;
+		bool bSureJob = false;
 		bool bSure = false;
 	};
 
@@ -1074,6 +1092,20 @@ namespace
 					];
 				if (!Member.bLocal && Online)
 				{
+					if (!Member.bAway && Member.bHasPlace && FVector::Dist(Member.Place, Hud.Place) > 15000.0)
+					{
+						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						[
+							TextButton(FName(TEXT("goto"), PlayerId + 1), TEXT("Go to this friend"), [Weak, PlayerId]()
+							{
+								if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+								{
+									Service->GoToFriend(PlayerId);
+								}
+								Weak->ClosePage(EBCUIPage::None);
+							}, true, EBCButton::Line, 13.f)
+						];
+					}
 					const bool bMuted = Online->IsMuted(PlayerId);
 					Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 					[
@@ -1185,8 +1217,9 @@ namespace
 			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Play as another character"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ];
 			const TSharedRef<SUniformGridPanel> Lines = SNew(SUniformGridPanel);
-			for (int32 Index = 0; Index < UBCCrewComponent::Lines().Num(); ++Index)
+			for (int32 Index = 0; Index < 10; ++Index)
 			{
+				// The others are for the car, on the wheel.
 				Lines->AddSlot(Index % 2, Index / 2)
 				[
 					TextButton(FName(TEXT("say"), Index + 1), UBCCrewComponent::Lines()[Index], [Weak, Index]()

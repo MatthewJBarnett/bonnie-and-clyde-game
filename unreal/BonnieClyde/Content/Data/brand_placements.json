@@ -23594,12 +23594,12 @@
 "white_rock":["calendar_wall@-0.57,-0.09,1.50","calendar_wall@-2.59,2.81,1.50"]
 },
 "rhymes":[
-{"id":"gw_curve","road":"Highway 69","at":[-87.5,102.7],"boards":6},
-{"id":"gw_aunt","road":"Highway 69","at":[875.9,532.5],"boards":5},
-{"id":"gw_crossing","road":"Highway 69","at":[-251.7,135.6],"boards":5},
+{"id":"gw_curve","road":"Highway 75","at":[-87.5,102.7],"boards":6},
+{"id":"gw_aunt","road":"Highway 73","at":[875.9,532.5],"boards":5},
+{"id":"gw_crossing","road":"Highway 75","at":[-251.7,135.6],"boards":5},
 {"id":"gw_mud","road":"Highway 80","at":[-840.5,778.2],"boards":5},
 {"id":"gw_kiss","road":"Highway 75","at":[-1311.4,118.6],"boards":5},
-{"id":"bb_beard","road":"Highway 69","at":[1131.9,999.6],"boards":5},
+{"id":"bb_beard","road":"Highway 66","at":[1131.9,999.6],"boards":5},
 {"id":"bb_bank","road":"Highway 64","at":[718.5,-1270.1],"boards":5},
 {"id":"bb_deacon","road":"Highway 80","at":[-1073.1,1030.5],"boards":5},
 {"id":"cu_mermaid","road":"Highway 71","at":[1573.9,951.1],"boards":5},
@@ -23618,7 +23618,7 @@
 {"id":"ds_boise","road":"Highway 64","at":[859.8,-1354.2],"boards":6},
 {"id":"kf_oil","road":"Kilgore Oil Field Road","at":[-787.9,1272.9],"boards":5},
 {"id":"gw_widow","road":"Kilgore Oil Field Road","at":[-421.7,1465.4],"boards":6},
-{"id":"widow_lane","road":"Highway 69","at":[766.5,370.8],"boards":4}
+{"id":"widow_lane","road":"Highway 73","at":[766.5,370.8],"boards":4}
 ],
 "press":{
 "dallas_dispatch":{"ads":["ad:light_power","ad:all_but","ad:crooner_static","ad:goodnight_ladies","ad:dallas_debs","ad:keyhole_kate","ad:elm_giants","ad:bulletproof_glass","ad:corsetry","ad:lumina_salts","ad:electric_cool","ad:gold_lung","ad:swift_quietly","ad:optimists_bank","ad:tru_view_eyes","ad:lost_maps","ad:last_national","ad:daughters_of","ad:drowse_agency","ad:toots","ad:slumbereze","ad:farquhars","ad:law_night","ad:mr_dapper","ad:poor_farm_board","ad:prosperity_eight","ad:mrs_tansy","ad:barnaby_tibbs","ad:gentle_truss","ad:hush_pictures","ad:box_in_time","ad:party_line","ad:kilgore_gusher","ad:murder_monthly","ad:great_mystifo","ad:duke_the_dog","ad:lady_wren","ad:ucandoit_kit","ad:strongman_course","ad:pet_monkey","ad:seed_catalog","ad:gloria_vandeleur","ad:colossal_modest","ad:throatsman","ad:cinch_catalog","ad:piano_ten","ad:milk_machine","ad:tombstone_co","ad:brekko","ad:etiquette_book","ad:strongroom_safe","ad:rex_valiant","ad:elocution","ad:chewsday","ad:gusher_every_day","ad:true_blush","ad:night_riders_life","ad:sleuth_school","ad:ray_o_health","ad:kidney_club","ad:sharpish","ad:soup_kitchenette","ad:false_teeth","ad:kilgore_correction","ad:apple_peeler","ad:mortimer_six","ad:clean_sweep","ad:fairweather_belt","ad:taxidermy_mail","ad:fritz_moll","ad:wdt_ranger","ad:hayseed_pictures","ad:halitoxin","ad:dolores_delmonte","ad:grapevine_whisper"],"comics":["comic:0","comic:1","comic:2","comic:3","comic:4","comic:5"],"notice":[{"when":{},"a":"running:ready_when#0.0"},{"when":{"deed":"escape","count":1},"a":"running:ready_when#1.0"},{"when":{"deed":"escape","count":5},"a":"running:ready_when#2.0"},{"when":{"from":"1934-04-02"}}]},

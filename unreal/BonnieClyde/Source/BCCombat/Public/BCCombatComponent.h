@@ -133,6 +133,8 @@ public:
 	void Suppress(float Amount, AActor* By);
 	bool PickUp(uint8 Weapon, uint8 Mods, int32 Clip, int32 Loose, bool bOnlyAmmo);
 
+	bool IsInCar() const { return GetVehicle() != nullptr; }
+
 protected:
 	UFUNCTION(Server, Reliable, WithValidation) void ServerFire(const FBCShotRequest& Shot);
 	UFUNCTION(Server, Reliable, WithValidation) void ServerThrow(const FBCThrowRequest& Request);
@@ -339,6 +341,9 @@ private:
 	double StaggerUntil = 0.0;
 	double KnockedUntil = 0.0;
 	double LegUntil = 0.0;
+	/** Server: when a friend last hit us, and when that began. */
+	double FriendShotFirst = -100.0;
+	double FriendShotLast = -100.0;
 	double ArmUntil = 0.0;
 	double GassedUntil = 0.0;
 	double BurnUntil = 0.0;

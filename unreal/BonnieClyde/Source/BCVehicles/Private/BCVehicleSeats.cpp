@@ -685,9 +685,11 @@ bool ABCVehicle::TrySwitchSeat(APawn* Pawn, int32 Seat)
 	const int32 From = HasAuthority() ? FindSeatOf(Pawn) : INDEX_NONE;
 	APawn* Asleep = Seat == 0 && From > 0 ? GetOccupant(0) : nullptr;
 	const IBCCharacterInterface* Mate = Cast<IBCCharacterInterface>(Asleep);
-	if (Mate && Mate->IsPlayerSide() && !IsHuman(Asleep) && Seats[0].Phase == EBCSeatPhase::Seated && Seats[From].Phase == EBCSeatPhase::Seated && CanUse(Pawn))
+	const IBCCombatantInterface* Slumped = IBCCombatantInterface::Get(Asleep);
+	const bool bNobodyDrives = !IsHuman(Asleep) || (Slumped && Slumped->GetCondition() != EBCCondition::Able);
+	if (Mate && Mate->IsPlayerSide() && bNobodyDrives && Seats[0].Phase == EBCSeatPhase::Seated && Seats[From].Phase == EBCSeatPhase::Seated && CanUse(Pawn))
 	{
-		// Nobody is at home behind the wheel: a friend whose line dropped, or the partner. Change places, also at speed.
+		// Nobody is at home behind the wheel: a friend whose line dropped or who has been shot, or the partner. Change places, also at speed.
 		ClearSeat(0, false);
 		ClearSeat(From, false);
 		SitDown(From, Asleep);

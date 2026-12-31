@@ -174,7 +174,7 @@ public:
 		{
 			Hands->SaveCopy();
 		}
-		else if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right)
+		else if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
 		{
 			Hands->CloseSheet();
 		}

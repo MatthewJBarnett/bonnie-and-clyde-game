@@ -35,7 +35,10 @@ namespace BCInput
 	inline const FName Crouch = TEXT("Crouch");
 	inline const FName Jump = TEXT("Jump");
 	inline const FName Cover = TEXT("Cover");
+	/** Everything around the player: talk, doors, take, use, get in. */
 	inline const FName Interact = TEXT("Interact");
+	/** Only cars, for those who look for it on F. Interact does it too. */
+	inline const FName EnterVehicle = TEXT("EnterVehicle");
 	inline const FName Special = TEXT("Special");
 	inline const FName Melee = TEXT("Melee");
 	inline const FName HandsUp = TEXT("HandsUp");
@@ -73,8 +76,8 @@ namespace BCInput
 	inline const FName MenuBack = TEXT("MenuBack");
 	inline const FName MenuPrevious = TEXT("MenuPrevious");
 	inline const FName MenuNext = TEXT("MenuNext");
-	/** Back in front of the camera, for a friend who walks about beside a scene. */
-	inline const FName WatchScene = TEXT("WatchScene");
+	/** Held down in a scene. MenuBack does the same at once. */
+	inline const FName SkipScene = TEXT("SkipScene");
 
 	// Mapping contexts
 	inline const FName ContextCommon = TEXT("Common");
@@ -133,17 +136,24 @@ public:
 	/** Turns a context on or off for a local player. Menu has the highest priority and hides keys it shares with the others. */
 	void SetContextActive(const ULocalPlayer* Player, FName Context, bool bActive) const;
 
-	/** For the controls screen and for key prompts. */
+	/** For the controls screen: only the keys that do something now. */
 	TArray<FBCInputBinding> GetBindings() const;
-	/** The key shown in a prompt; invalid when the action has none on that device. */
-	FKey GetKey(FName Binding, bool bGamepad) const;
+	/** The key shown in a prompt; invalid when the action has none on that device, or is one of the extra keys and those are off. bEvenOff: for the page that turns them on. */
+	FKey GetKey(FName Binding, bool bGamepad, bool bEvenOff = false) const;
 	/** Changes a key and saves it. Returns the binding of the same context that lost this key, or none. */
 	FName SetKey(FName Binding, bool bGamepad, FKey Key);
 	void ResetKeys();
 
 	/**
+	 * The keys that nobody needs for anything, such as pointing, the camera or hands up: off until somebody turns them on (menu, More keys), so that a wrong key does nothing.
+	 * Which they are: IsExtra in the .cpp.
+	 */
+	void SetMoreKeys(bool bOn);
+	bool AreMoreKeysOn() const;
+
+	/**
 	 * For a trackpad, or for the arrow keys: the right hand looks and does nothing else. The left hand aims with a tap on F, and Space shoots while it aims
-	 * (ABCPlayerController). The blow goes to V and the view through the eyes to the comma. Keys that somebody has changed stay as they are.
+	 * (ABCPlayerController); so F is no key for cars there. Keys that somebody has changed stay as they are.
 	 */
 	void SetOneHand(bool bNew);
 	bool IsOneHand() const { return bOneHand; }
@@ -151,7 +161,7 @@ public:
 private:
 	void BuildContexts();
 	void RefreshPlayers() const;
-	FKey ResolveKey(int32 Row) const;
+	FKey ResolveKey(int32 Row, bool bEvenOff = false) const;
 
 	bool bOneHand = false;
 

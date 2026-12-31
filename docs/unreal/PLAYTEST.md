@@ -38,6 +38,8 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 30 | "There doesn't seem to be car noises?" | sound | cause not certain, mended on `next`, not compiled: engines alone went through a MetaSound made by the import, without a way round it when it is silent. Now plain loops like the train, and louder. To check: tyres, starter, doors, horn |
 | 31 | "I don't like how the rendering often makes it so that some things like lighting or people or objects just pop up or pop into view suddenly or change suddenly" | look, world, speed | open; people and cars are mended on `next` (9, 10), the rest is being gone through |
 
+**What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
+
 **Until these are closed: no new features, no new missions, no new places.**
 
 **The goal is smaller now: Grapevine only, and only four things: walking, shooting, driving and the bank must feel right to a person.** The rest of the map, the story, the side jobs, horses, trees and more voices wait until Matthew has played that and wants to go on.

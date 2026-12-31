@@ -58,6 +58,10 @@ def main():
         top = '/Game/Generated/' + folder.split('/*')[0]
         parents = [top[:i] for i in range(len('/Game/Generated/') + 1, len(top) + 1) if top[i:i + 1] in ('/', '')]
         tail = top[len(parents[0]):] if parents else ''
+        # import_art makes one folder for each folder of the art.
+        areas = {f for wanted in build_inputs.ART.values() for f in wanted or ()} | {f for several in build_inputs.BRANCH.values() for f in several}
+        if step == 'import_art' and folder.startswith('Art/') and folder.split('/')[1] in areas:
+            top = '/Game/Generated/Art'
         if not any(w.rstrip('/') == top or w.startswith(top + '/') for w in known) and not (any(w.rstrip('/') == parents[0] for w in known) and any(tail in w for w in known)):
             wrong('no script of this step writes to ' + top)
         # The longest beginning that stands in a script; the rest has to be a word it can be put together with.

@@ -155,16 +155,16 @@ bool FBCSandboxHitsTest::RunTest(const FString&)
 	Step(3., nullptr, [State] { const IBCCombatantInterface* Theirs = Arms(State->Target.Get()); return !Theirs || Theirs->GetHealth() < 60.f || Theirs->GetCondition() != EBCCondition::Able; }, TEXT("the shots hurt"));
 	Step(1.5, [] { Key(EKeys::RightMouseButton, false); });
 	Shot(TEXT("Shot"));
-	Step(0.15, [] { Key(EKeys::H, true); });
-	Step(2., [] { Key(EKeys::H, false); }, [] { return Arms(Mine())->IsHolstered(); }, TEXT("gun away"));
+	Step(0.15, [] { Key(EKeys::B, true); });
+	Step(2., [] { Key(EKeys::B, false); }, [] { return Arms(Mine())->IsHolstered(); }, TEXT("gun away"));
 
 	// 2. The fist.
 	Place(110.f, EBCAIRole::Civilian, EBCAIFaction::Civilian, TEXT("none"), false);
 	Tell(TEXT("before the blows"));
 	for (int32 Blow = 0; Blow < 4; ++Blow)
 	{
-		Step(0.15, [State] { LookAt(State->Target.Get(), 25.f); Key(EKeys::F, true); });
-		Step(1.1, [] { Key(EKeys::F, false); });
+		Step(0.15, [State] { LookAt(State->Target.Get(), 25.f); Key(EKeys::V, true); });
+		Step(1.1, [] { Key(EKeys::V, false); });
 		Tell(FString::Printf(TEXT("after blow %d"), Blow + 1));
 		if (Blow == 0) { Shot(TEXT("Blow")); }
 	}

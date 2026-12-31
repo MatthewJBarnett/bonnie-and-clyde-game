@@ -55,41 +55,29 @@ void UBCMissionPlayerComponent::BindKeys()
 	}
 	bBound = true;
 	// Whichever of these the current mapping context lets through.
-	for (const FName Action : { BCInput::MenuAccept, BCInput::Jump })
+	for (const FName Action : { BCInput::MenuBack, BCInput::Jump })
 	{
 		if (const UInputAction* Found = Keys->GetAction(Action))
 		{
 			Input->BindAction(Found, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnSkip);
 		}
 	}
-	if (const UInputAction* Back = Keys->GetAction(BCInput::MenuBack))
+	if (const UInputAction* Skip = Keys->GetAction(BCInput::SkipScene))
 	{
-		Input->BindAction(Back, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepOut);
-	}
-	// While walking the menu keys are asleep. UBCMissionCinema wakes this one.
-	if (const UInputAction* Watch = Keys->GetAction(BCInput::WatchScene))
-	{
-		Input->BindAction(Watch, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepBack);
+		// Held, so that somebody who only pressed a key once too often does not miss the scene.
+		Input->BindAction(Skip, ETriggerEvent::Triggered, this, &UBCMissionPlayerComponent::OnSkipHeld);
 	}
 }
 
-void UBCMissionPlayerComponent::OnStepOut()
+void UBCMissionPlayerComponent::OnSkipHeld(const FInputActionInstance& Key)
 {
-	const UBCMissionsComponent* Missions = GetMissions();
-	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(GetPlayer()) : nullptr;
-	if (Run && Run->IsViewer(GetPlayer()) && !Run->IsInScene(GetPlayer()))
+	// Once each time that it is held: the next scene is not skipped by the same press.
+	const float Now = Key.GetElapsedTime();
+	const float Before = Now < SkipHeld ? 0.f : SkipHeld;
+	SkipHeld = Now;
+	if (Before < 0.5f && Now >= 0.5f)
 	{
-		ServerStepOut(Run->Serial, true);
-	}
-}
-
-void UBCMissionPlayerComponent::OnStepBack()
-{
-	const UBCMissionsComponent* Missions = GetMissions();
-	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(GetPlayer()) : nullptr;
-	if (Run && Run->IsAway(GetPlayer()))
-	{
-		ServerStepOut(Run->Serial, false);
+		OnSkip();
 	}
 }
 

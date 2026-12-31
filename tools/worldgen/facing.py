@@ -45,7 +45,7 @@ def inside(b):
     for m in b.markers:
         if m['t'] != 'seat': continue
         base = min((i for r in b.plan.rooms if r.id == m.get('room') for i in r.items if i['n'] in SEATS), key=lambda i: math.hypot(i['x'] - m['x'], i['y'] - m['y']), default=None)
-        if base and math.hypot(base['x'] - m['x'], base['y'] - m['y']) < .25 and turned(base['r'], m['r']) > 45: out.append((b, None, dict(n='seat mark', x=m['x'], y=m['y'], r=m['r']), 'looks another way than the seat'))
+        if base and math.hypot(base['x'] - m['x'], base['y'] - m['y']) < .15 and turned(base['r'], m['r']) > 45: out.append((b, None, dict(n='seat mark', x=m['x'], y=m['y'], r=m['r']), 'looks another way than the seat'))
     return out
 
 

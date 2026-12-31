@@ -407,7 +407,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Condition == EBCCondition::Surrendered)
 	{
-		P.Text(FString::Printf(TEXT("Your hands are up, so you can't move. Press [%s] to take them down."), *Owner->GetKeyLabel(BCInput::HandsUp)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("Your hands are up, so you can't move. Press [%s] to take them down."), *Owner->GetKeyLabel(BCInput::Jump)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
 }
 
@@ -830,7 +830,7 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 	P.Text(Money(Hud.Money), C + FVector2f(0.f, 40.f), Font(EFace::Head, 17.f), FLinearColor(0.88f, 0.70f, 0.32f), 0.5f, true);
 	const FString How = FString::Printf(TEXT("%s to choose, then %s [%s]."), Owner->IsGamepad() ? TEXT("Move the right stick") : TEXT("Move the mouse"), bByPress ? TEXT("press") : TEXT("let go of"), *Owner->GetKeyLabel(BCInput::WeaponWheel));
 	P.Text(How, C + FVector2f(0.f, R + 18.f), Font(EFace::Bold, 15.f), Cream, 0.5f, true);
-	if (Hud.Crew.Num() > 1)
+	if (Hud.Crew.Num() > 1 && Owner->HasKey(BCInput::SwitchCharacter))
 	{
 		P.Text(FString::Printf(TEXT("Press [%s] to say something to your friends."), *Owner->GetKeyLabel(BCInput::SwitchCharacter)), C + FVector2f(0.f, R + 66.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
 	}

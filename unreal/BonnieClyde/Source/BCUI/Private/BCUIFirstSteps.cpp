@@ -50,8 +50,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	// Whoever holds a gun needs its keys now: before the job, in trouble, and while others speak.
 	const bool bGun = !Hud.bHolstered && !Hud.bInCar && BCWeapons::HasRounds(Hud.Weapon);
 	const bool bAimStays = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1;
-	if (bGun && (Hud.HintLife <= 0.f || Hud.HintAge >= 1.5f) && Teach(TEXT("gun"), bAimStays ? TEXT("Press {Aim} to start aiming, then {Fire} to shoot. Press {Aim} again to stop aiming. {Reload} reloads and {Holster} puts the gun away.")
-		: TEXT("Hold {Aim} to aim and press {Fire} to shoot. {Reload} reloads and {Holster} puts the gun away.")))
+	if (bGun && (Hud.HintLife <= 0.f || Hud.HintAge >= 1.5f) && Teach(TEXT("gun"), bAimStays ? TEXT("Press {Aim} to start aiming, then {Fire} to shoot. Press {Aim} again to stop aiming. {Reload} reloads and {Weapon1} puts the gun away or takes it out.")
+		: TEXT("Hold {Aim} to aim and press {Fire} to shoot. {Reload} reloads and {Weapon1} puts the gun away or takes it out.")))
 	{
 		return;
 	}
@@ -160,7 +160,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			{
 				return;
 			}
-			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp turns. Hold {LookBack} to look behind you."));
+			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp turns. {Horn} is the horn while you don't hold a gun."));
 		}
 		return;
 	}
@@ -181,7 +181,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (Hud.Crew.Num() > 1 && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Turn left\" or \"Stop the car\".")
+		if (Hud.Crew.Num() > 1 && HasKey(bGamepad ? BCInput::SwitchCharacter : BCInput::Ping) && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Turn left\" or \"Stop the car\".")
 			: TEXT("Hold {Ping} to say something to your friends, for example \"Turn left\" or \"Stop the car\". Tap it to point at something.")))
 		{
 			return;
@@ -215,7 +215,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		return;
 	}
 	const int32 Players = Hud.Crew.Num();
-	if (Players > 1 && First.Played > 40.f && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Come to me\" or \"I need help\".")
+	if (Players > 1 && First.Played > 40.f && HasKey(bGamepad ? BCInput::SwitchCharacter : BCInput::Ping) && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Come to me\" or \"I need help\".")
 		: TEXT("Hold {Ping} to say something to your friends, for example \"Come to me\" or \"I need help\". Tap it to point at something.")))
 	{
 		return;

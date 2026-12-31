@@ -97,9 +97,9 @@ bool FBCSandboxFirstTest::RunTest(const FString&)
 	Step(0.4, [] { FState::Key(EKeys::RightMouseButton, false); });
 	Step(8., [] { FState::Key(EKeys::R, true); }, [] { return FState::Arms()->GetClip() == 6 && !FState::Arms()->IsReloading(); }, TEXT("reloading fills the clip"));
 	Step(0.2, [] { FState::Key(EKeys::R, false); });
-	Step(0.15, [] { FState::Key(EKeys::H, true); });
-	Step(2., [] { FState::Key(EKeys::H, false); }, [] { return FState::Arms()->IsHolstered(); }, TEXT("putting the gun away"));
-	Hold(EKeys::F, 0.15);
+	Step(0.15, [] { FState::Key(EKeys::B, true); });
+	Step(2., [] { FState::Key(EKeys::B, false); }, [] { return FState::Arms()->IsHolstered(); }, TEXT("putting the gun away"));
+	Hold(EKeys::V, 0.15);
 	Step(1., nullptr);
 	Tell(TEXT("after a blow"));
 

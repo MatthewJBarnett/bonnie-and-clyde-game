@@ -30,7 +30,8 @@ namespace
 
 	/**
 	 * The keys of the game. The order is the order of the controls screen.
-	 * The first key of an action must be one that every MacBook has without fn: no F keys, Insert, Home, Page up or number pad, no middle button.
+	 * The first key of an action must be one that every MacBook has without fn: no F keys, Insert, Home, Page up or number pad, no middle button. No Backspace either: a Mac calls it
+	 * Delete, and nobody finds it. Back is always Esc. tools/keys-check.py looks after that, and after texts that name a key by hand.
 	 * A second key for the same thing has a suffix of its own, because a changed key is remembered by its name.
 	 */
 	const TArray<FRow>& Rows()
@@ -56,7 +57,7 @@ namespace
 			{ Ping, TEXT(".Mouse"), ContextCommon, EPush::Button, EKeys::MiddleMouseButton, false },
 			{ TellUs, TEXT(""), ContextCommon, EPush::Button, EKeys::I, false },
 			{ Help, TEXT(""), ContextCommon, EPush::Button, EKeys::H, false },
-			{ CameraMode, TEXT(""), ContextCommon, EPush::Button, EKeys::V, false },
+			{ CameraMode, TEXT(""), ContextCommon, EPush::Button, EKeys::Comma, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::O, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_DPad_Down, true },
 			{ CoverEars, TEXT(""), ContextCommon, EPush::Button, EKeys::K, false },
@@ -74,13 +75,14 @@ namespace
 			{ Jump, TEXT(""), ContextFoot, EPush::Button, EKeys::SpaceBar, false },
 			{ Jump, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_FaceButton_Bottom, true },
 			{ Cover, TEXT(""), ContextFoot, EPush::Button, EKeys::Q, false },
-			{ Cover, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_RightShoulder, true },
+			{ Cover, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_DPad_Right, true },
 			{ Interact, TEXT(""), ContextFoot, EPush::Button, EKeys::E, false },
-			{ Interact, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_FaceButton_Left, true },
+			{ Interact, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_FaceButton_Top, true },
+			{ EnterVehicle, TEXT(""), ContextFoot, EPush::Button, EKeys::F, false },
 			{ Special, TEXT(""), ContextCommon, EPush::Button, EKeys::X, false },
 			{ Special, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_DPad_Up, true },
-			{ Melee, TEXT(""), ContextFoot, EPush::Button, EKeys::F, false },
-			{ Melee, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_FaceButton_Top, true },
+			{ Melee, TEXT(""), ContextFoot, EPush::Button, EKeys::V, false },
+			{ Melee, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_RightShoulder, true },
 			{ HandsUp, TEXT(""), ContextFoot, EPush::Button, EKeys::U, false },
 			{ OrderPartner, TEXT(""), ContextFoot, EPush::Button, EKeys::Z, false },
 			{ OrderPartner, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_DPad_Left, true },
@@ -92,7 +94,7 @@ namespace
 			{ Aim, TEXT(".Key"), ContextWeapon, EPush::Button, EKeys::RightShift, false },
 			{ Aim, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_LeftTrigger, true },
 			{ Reload, TEXT(""), ContextWeapon, EPush::Button, EKeys::R, false },
-			{ Reload, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_DPad_Right, true },
+			{ Reload, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_FaceButton_Left, true },
 			{ Holster, TEXT(""), ContextWeapon, EPush::Button, EKeys::B, false },
 			{ Throw, TEXT(""), ContextWeapon, EPush::Button, EKeys::G, false },
 			{ ShoulderSwap, TEXT(""), ContextWeapon, EPush::Button, EKeys::T, false },
@@ -122,6 +124,7 @@ namespace
 			{ Headlights, TEXT(""), ContextVehicle, EPush::Button, EKeys::L, false },
 			{ Headlights, TEXT(""), ContextVehicle, EPush::Button, EKeys::Gamepad_FaceButton_Right, true },
 			{ ExitVehicle, TEXT(""), ContextVehicle, EPush::Button, EKeys::E, false },
+			{ ExitVehicle, TEXT(".F"), ContextVehicle, EPush::Button, EKeys::F, false },
 			{ ExitVehicle, TEXT(""), ContextVehicle, EPush::Button, EKeys::Gamepad_FaceButton_Top, true },
 			{ ChangeSeat, TEXT(""), ContextVehicle, EPush::Button, EKeys::C, false },
 			{ LookBack, TEXT(""), ContextVehicle, EPush::Button, EKeys::Q, false },
@@ -137,15 +140,14 @@ namespace
 			{ MenuMove, TEXT(""), ContextMenu, EPush::Stick, EKeys::Gamepad_Left2D, true },
 			{ MenuAccept, TEXT(""), ContextMenu, EPush::Button, EKeys::Enter, false },
 			{ MenuAccept, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Bottom, true },
-			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::BackSpace, false },
+			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::Escape, false },
 			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Right, true },
 			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Q, false },
 			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_LeftShoulder, true },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::E, false },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_RightShoulder, true },
-			// Beside a scene, where the weapon keys are asleep
-			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::BackSpace, false },
-			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::Gamepad_DPad_Right, true },
+			{ SkipScene, TEXT(""), ContextMenu, EPush::Button, EKeys::SpaceBar, false },
+			{ SkipScene, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Left, true },
 		};
 		return Table;
 	}
@@ -155,9 +157,20 @@ namespace
 		return Row.Suffix[0] ? FName(*(Row.Action.ToString() + Row.Suffix)) : Row.Action;
 	}
 
+	/**
+	 * What nobody needs, and what somebody who presses it by accident does not understand. On the page "More keys" they can be turned on. What a player has to know is in BCPageKeys.cpp.
+	 * The horn has a click of the mouse instead of its key (UBCVehicleUserComponent). On a gamepad it has a button of its own.
+	 */
+	bool IsExtra(const FRow& Row)
+	{
+		using namespace BCInput;
+		static const TSet<FName> Extra = { PhotoMode, PushToTalk, Ping, CameraMode, SwitchCharacter, CoverEars, Walk, Cover, Special, HandsUp, OrderPartner, ShoulderSwap, FireMode, LookBack, RadioNext, BCInput::Engine };
+		return Extra.Contains(Row.Action) || (Row.Action == Horn && !Row.bGamepad);
+	}
+
 	bool CanChange(const FRow& Row)
 	{
-		return Row.Push != EPush::Stick && Row.Push != EPush::Mouse && !Row.Key.IsAxis1D();
+		return Row.Key != EKeys::Escape && Row.Push != EPush::Stick && Row.Push != EPush::Mouse && !Row.Key.IsAxis1D();
 	}
 
 	EInputActionValueType ValueType(EPush Push)
@@ -206,6 +219,14 @@ UBCInputSubsystem* UBCInputSubsystem::Get(const UObject* WorldContext)
 void UBCInputSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	// Raise it when the table changes so much that old changes make no sense: they are forgotten once.
+	constexpr int32 TableNow = 2;
+	if (UBCGameUserSettings* Settings = UBCGameUserSettings::Get(); Settings && Settings->KeyTable < TableNow)
+	{
+		Settings->KeyTable = TableNow;
+		Settings->KeyOverrides.Reset();
+		Settings->SaveSettings();
+	}
 	for (const FRow& Row : Rows())
 	{
 		if (!Actions.Contains(Row.Action))
@@ -257,9 +278,14 @@ void UBCInputSubsystem::SetContextActive(const ULocalPlayer* Player, FName Conte
 	}
 }
 
-FKey UBCInputSubsystem::ResolveKey(int32 RowIndex) const
+FKey UBCInputSubsystem::ResolveKey(int32 RowIndex, bool bEvenOff) const
 {
 	const FRow& Row = Rows()[RowIndex];
+	if (!bEvenOff && !AreMoreKeysOn() && (IsExtra(Row) || (!bOneHand && FCString::Strcmp(Row.Suffix, TEXT(".Key")) == 0)))
+	{
+		// The second keys for aiming and shooting are for those who have no mouse: for the others Return would fire the gun.
+		return EKeys::Invalid;
+	}
 	if (CanChange(Row))
 	{
 		if (const UBCGameUserSettings* Settings = UBCGameUserSettings::Get())
@@ -281,16 +307,31 @@ FKey UBCInputSubsystem::ResolveKey(int32 RowIndex) const
 		{
 			return EKeys::F;
 		}
-		if (Binding == BCInput::Melee)
+		if (Row.Key == EKeys::F)
 		{
-			return EKeys::V;
-		}
-		if (Binding == BCInput::CameraMode)
-		{
-			return EKeys::Comma;
+			// Aiming has taken it. E gets in and out.
+			return EKeys::Invalid;
 		}
 	}
 	return Row.Key;
+}
+
+bool UBCInputSubsystem::AreMoreKeysOn() const
+{
+	const UBCGameUserSettings* Settings = UBCGameUserSettings::Get();
+	return Settings && Settings->bMoreKeys;
+}
+
+void UBCInputSubsystem::SetMoreKeys(bool bOn)
+{
+	UBCGameUserSettings* Settings = UBCGameUserSettings::Get();
+	if (Settings && Settings->bMoreKeys != bOn)
+	{
+		Settings->bMoreKeys = bOn;
+		Settings->SaveSettings();
+		BuildContexts();
+		RefreshPlayers();
+	}
 }
 
 void UBCInputSubsystem::SetOneHand(bool bNew)
@@ -360,6 +401,11 @@ TArray<FBCInputBinding> UBCInputSubsystem::GetBindings() const
 	for (int32 Index = 0; Index < Rows().Num(); ++Index)
 	{
 		const FRow& Row = Rows()[Index];
+		if (!ResolveKey(Index).IsValid())
+		{
+			// Turned off.
+			continue;
+		}
 		FBCInputBinding& Binding = Result.AddDefaulted_GetRef();
 		Binding.Binding = BindingName(Row);
 		Binding.Context = Row.Context;
@@ -370,13 +416,13 @@ TArray<FBCInputBinding> UBCInputSubsystem::GetBindings() const
 	return Result;
 }
 
-FKey UBCInputSubsystem::GetKey(FName Binding, bool bGamepad) const
+FKey UBCInputSubsystem::GetKey(FName Binding, bool bGamepad, bool bEvenOff) const
 {
 	for (int32 Index = 0; Index < Rows().Num(); ++Index)
 	{
 		if (Rows()[Index].bGamepad == bGamepad && BindingName(Rows()[Index]) == Binding)
 		{
-			return ResolveKey(Index);
+			return ResolveKey(Index, bEvenOff);
 		}
 	}
 	return EKeys::Invalid;

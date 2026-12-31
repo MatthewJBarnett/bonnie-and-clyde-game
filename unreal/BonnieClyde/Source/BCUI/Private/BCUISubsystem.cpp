@@ -1746,6 +1746,12 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 	return Key.IsValid() ? Key.GetDisplayName(false).ToString() : FString(TEXT("?"));
 }
 
+bool UBCUISubsystem::HasKey(FName InputAction) const
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
+	return Keys && Keys->GetKey(InputAction, bGamepad).IsValid();
+}
+
 FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 {
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
@@ -1756,6 +1762,11 @@ FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 	if (!bGamepad && Keys->IsOneHand())
 	{
 		InputAction = InputAction == BCInput::Aim ? FName(TEXT("Aim.Key")) : InputAction == BCInput::Fire ? BCInput::Jump : InputAction;
+	}
+	if (InputAction == BCInput::Horn && !bGamepad && !Keys->GetKey(InputAction, false).IsValid())
+	{
+		// Without a key of its own it is a click.
+		InputAction = BCInput::Fire;
 	}
 	FKey Key = Keys->GetKey(InputAction, bGamepad);
 	if (!Key.IsValid())

@@ -107,7 +107,21 @@ namespace
 				Weak->ClosePage(EBCUIPage::None);
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
+			const IBCLawInterface* Law = IBCLawInterface::Get(UI()->GetPlayWorld());
+			const IBCCombatantInterface* Body = IBCCombatantInterface::Get(UI()->GetPerson());
+			if (Law && Body && Law->GetHeat(UI()->GetLocalState()) >= 1.f && Body->GetCondition() == EBCCondition::Able)
+			{
+				Line(TEXT("surrender"), TEXT("Put your hands up for the police"), [Weak]()
+				{
+					Weak->ClosePage(EBCUIPage::None);
+					if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Weak->GetPerson()))
+					{
+						Hands->RequestSurrender(true);
+					}
+				});
+			}
 			Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
+			Line(TEXT("morekeys"), TEXT("More keys"), Open(EBCUIPage::MoreKeys));
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
 			Line(TEXT("note"), *FString::Printf(TEXT("Tell us what's wrong here  [%s]"), *UI()->GetKeyLabel(BCInput::TellUs)), [Weak]()
 			{

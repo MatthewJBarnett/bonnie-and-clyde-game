@@ -483,7 +483,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
-					Words(TEXT("Your friend can find the code in the game: press Esc and choose Friends and game code. You can also type their computer's network address, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
+					Words(FString::Printf(TEXT("Your friend can find the code in the game: press [%s] and choose Friends and game code. You can also type their computer's network address, for example 192.168.1.20."), *UI()->GetKeyLabel(FName(TEXT("Menu")))), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 
 			SetFirst(TEXT("join"));
@@ -823,7 +823,7 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. You can switch later: press Esc, then Friends and game code. The main story is always about Bonnie and Clyde."),
+			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), FString::Printf(TEXT("Click a poster to play as that person. You can switch later: press [%s], then Friends and game code. The main story is always about Bonnie and Clyde."), *UI()->GetKeyLabel(FName(TEXT("Menu")))),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],

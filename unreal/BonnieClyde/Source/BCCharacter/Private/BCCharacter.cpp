@@ -492,7 +492,7 @@ void ABCCharacter::WatchCondition()
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
 		if (Things)
 		{
-			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You can crawl. Hold jump to press the wound, melee calls, order points, throw tosses your rounds, and a pistol still fires"), false);
+			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You are badly hurt. You can still crawl, and shoot with a pistol"), false);
 		}
 	}
 	else if (Old == EBCCondition::Down || New == EBCCondition::Dead)

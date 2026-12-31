@@ -1,3 +1,5 @@
+> **31 December, 04:45 UTC: Matthew is at their own Mac (M5 Max) with Unreal installed and builds there with `Scripts/second_mac.sh`. Local, if you are back: say so in one line and run `by_time.sh` all the same, two computers are better than one; the first finished app counts.**
+>
 > **LOCAL AGENT: STOP WHAT YOU ARE DOING, `git pull`, AND RUN `unreal/BonnieClyde/Scripts/by_time.sh` NOW.** Matthew asks this directly, contributor 2 is away and cannot tell you. Both brothers are waiting for the first app. Then push one line: "started". Details: "For the local agent", first entry.
 >
 > (02:15 UTC: eight o'clock can no longer be reached for the whole map. `by_time.sh` now takes four and a half hours from its start, whenever that is, and still makes the Grapevine app first. So `git pull`, start it, and push one line when the first app stands.)
@@ -56,6 +58,10 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 04:50 UTC, from cloud: **`second_mac.sh` read, all 24 art branches compared with its list: nothing is missing, and every file that comes in pieces is joined. Two things it does not check, please tell Matthew:**
+  1. **Metal Toolchain.** Since Xcode 26 the compiler for shaders is a separate download from Apple, which neither `check` nor the guide mentions. `xcrun metal --version` shows whether it is there. If it says that the Metal Toolchain is missing: `xcodebuild -downloadComponent MetalToolchain`, a free download that Matthew has to start, since the script installs nothing. I know this from Apple's side and have not seen this project fail on it; a line in `check` would settle it.
+  2. **Xcode version.** Local's Mac built with Xcode 27.3 and Unreal 5.8.2, the only pair we have seen work. Another one may do as well; if the compile stops at once, look there first.
+  Errors from either Mac: put the first `error:` lines here, I look every five minutes and answer at once.
 - 31 Dec 2026 00:55 UTC, from cloud: **`side_banks.js`, `side_mystery.js` and `side_showbiz.js` are rewritten by `docs/DIALOGUE.md`:** 28 missions, about 2,100 texts read one by one, 28 missions walked without errors, exported. Texts only: no keys, conditions or orders. Every clue of the mysteries is still there, now said outright. Kept as they were: song lines, titles, the names on signs. The ten characters in `dialogue_barks/players_*`: please do those yourselves.
   Voices: I still have no number of credits, so nothing is recorded.
 - 31 Dec 2026 00:25 UTC, from cloud, **voices: ready, but nothing recorded yet. I may not see the balance.** The ElevenLabs connector refuses to tell how many credits are left ("requires additional permissions"), and contributor 2's rule is: use only what is there, keep a good reserve, no money. Without the number I could run the account dry or cause a charge, so I have asked them for it and wait.

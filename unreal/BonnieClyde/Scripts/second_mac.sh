@@ -1,22 +1,25 @@
 #!/bin/bash
-# From a fresh copy of the repository to the game as an app, on any Mac with Apple chips. One command, safe to run again: finished parts are skipped.
+# From a fresh copy of the repository to the whole game as an app, on any Mac with an Apple chip. One command; the same command again goes on where it stopped.
 #   unreal/BonnieClyde/Scripts/second_mac.sh check     only looks whether this Mac is ready, changes nothing
-#   unreal/BonnieClyde/Scripts/second_mac.sh           art, compile, assets, Grapevine as an app
-#   unreal/BonnieClyde/Scripts/second_mac.sh world     the whole map as well, then the app again
+#   unreal/BonnieClyde/Scripts/second_mac.sh           art, compile, assets, then by_time.sh: Grapevine as an app, the whole map, the whole game as an app
 # It installs nothing, uses no account and uploads nothing. Everything stays inside this folder.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-WHAT="${1:-grapevine}"; BAD=0
+WHAT="${1:-everything}"; BAD=0
 export UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
 say() { printf '\n== %s  (%s)\n' "$*" "$(date +%H:%M)"; }
 need() { if [ "$1" = yes ]; then echo "ok       $2"; else echo "MISSING  $2"; BAD=1; fi; }
 yes_if() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 
+# A Mac that falls asleep stops building.
+[ "$WHAT" != check ] && command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 say "Is this Mac ready?"
 need "$(yes_if test "$(uname -m)" = arm64)" "a Mac with an Apple chip"
 need "$(yes_if test -d "$UE_ROOT/Engine/Build/BatchFiles")" "Unreal Engine 5.8 in $UE_ROOT (Epic Games Launcher, Library; elsewhere: set UE_ROOT)"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so that it could finish installing"
+need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If only this is missing, paste: xcodebuild -downloadComponent MetalToolchain"
+echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (known to work together: Xcode 27.3 and Unreal 5.8.2)"
 FREE=$(df -g . | awk 'NR==2 {print $4}')
 need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FREE:-0} GB)"
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
@@ -36,12 +39,22 @@ done
 # Some files were too large for GitHub and come in pieces.
 [ -f SourceArt/vehicles/join.sh ] && bash SourceArt/vehicles/join.sh
 
+# The small test map lies in Git LFS. Without LFS there is only a note in its place, which Unreal cannot open; the first asset step makes the map anew.
+find Content/Generated -type f \( -name '*.umap' -o -name '*.uasset' \) -size -2k 2>/dev/null | while read -r file; do
+	head -c 40 "$file" | grep -q '^version https://git-lfs' && rm -f "$file"
+done
+
 Scripts/build.sh code || exit 1
-if [ "${ASSETS:-}" = again ] || [ ! -f Content/Generated/Slice/L_Grapevine.umap ]; then
-	# A step that fails is named in Saved/BCImport/result.txt; the game goes on without it.
-	Scripts/build.sh assets || echo "Some asset steps failed, see above. Going on."
+# In the full editor and not as a commandlet: the step for people and traffic needs it. A crash costs one start; finished pieces are kept.
+EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
+if [ ! -f "$DONE" ] || [ "${ASSETS:-}" = again ]; then
+	for try in 1 2 3; do
+		say "Making the assets, start $try. The Unreal editor opens by itself and closes again. An hour or two the first time; please leave its window alone"
+		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
+		BC_STEPS="" "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py" >/dev/null 2>&1
+		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; touch "$DONE"; break; fi
+		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
+	done
 fi
-[ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Grapevine was not built. See Saved/Logs/bc_assets.log" >&2; exit 1; }
-if [ "$WHAT" = world ]; then say "The whole map"; Scripts/world.sh everything || echo "The map stopped early. The same command goes on where it stopped." >&2; fi
-say "The app"
-Scripts/package_mac.sh
+[ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Grapevine was not built. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1; }
+STEPS=none exec Scripts/by_time.sh

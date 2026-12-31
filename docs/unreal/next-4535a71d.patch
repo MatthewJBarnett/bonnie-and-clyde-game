@@ -1,0 +1,89 @@
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+index e2366d96..1c8e9c73 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+@@ -922,6 +922,12 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
+ 	{
+ 		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
+ 		IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
++		if (Motor)
++		{
++			// Nobody gets in from across the street.
++			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
++			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
++		}
+ 		if (!Motor || !Motor->TryEnter(Me(), 0))
+ 		{
+ 			Note = TEXT("no car to sit in within 60 m");
+@@ -1869,6 +1875,12 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
+ 		{
+ 			Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 6000.0);
+ 			IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
++			if (Motor)
++			{
++				// Nobody gets in from across the street.
++				const FVector Door = Motor->GetDoorTransform(0).GetLocation();
++				Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
++			}
+ 			if (!Motor || !Motor->TryEnter(Me(), 0))
+ 			{
+ 				Note = TEXT("no car within 60 m to sit in");
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Public/BCMissionRun.h b/unreal/BonnieClyde/Source/BCMissions/Public/BCMissionRun.h
+index e37b1550..5c2c4c08 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Public/BCMissionRun.h
++++ b/unreal/BonnieClyde/Source/BCMissions/Public/BCMissionRun.h
+@@ -368,7 +368,10 @@ private:
+ 	/** All members of a group for its key, or the one slot. */
+ 	void FindSlots(FName Key, TArray<FBCMissionSlot*>& Out);
+ 	/** The actor behind a key: a slot, a player by character, the partner. Null when it does not exist (yet). */
++public:
+ 	AActor* FindActor(FName Key) const;
++
++private:
+ 	AActor* FindCast(FName CastId) const;
+ 	/** Somebody has to stand there in a scene, although nobody plays them. */
+ 	AActor* StandIn(FName CastId, const FVector& Near);
+diff --git a/unreal/BonnieClyde/Source/BCUI/Private/SBCHud.cpp b/unreal/BonnieClyde/Source/BCUI/Private/SBCHud.cpp
+index 1150ea72..94b24539 100644
+--- a/unreal/BonnieClyde/Source/BCUI/Private/SBCHud.cpp
++++ b/unreal/BonnieClyde/Source/BCUI/Private/SBCHud.cpp
+@@ -850,8 +850,10 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
+ 		P.Opacity = Show(Hud.HintAge, Hud.HintLife);
+ 		// Keys in the text are drawn as words in square brackets by now.
+ 		const FSlateFontInfo Words = Font(EFace::Text, 18.f);
+-		const float Wide = FMath::Min(570.f, Measure(Hud.Hint, Words).X);
+-		const int32 Lines = Wrap(Hud.Hint, 570.f, Words).Num();
++		// No wider than the compass above it: left of it stands the task, right of it the news.
++		const float Most = FMath::Clamp(Size.X / 3.f - 50.f, 300.f, 570.f);
++		const float Wide = FMath::Min(Most, Measure(Hud.Hint, Words).X);
++		const int32 Lines = Wrap(Hud.Hint, Most, Words).Num();
+ 		const float High = Lines * Measure(TEXT("Ag"), Words).Y;
+ 		// Below the strip with the compass.
+ 		const FVector2f At(Size.X * 0.5f - Wide * 0.5f, 118.f);
+diff --git a/unreal/BonnieClyde/Source/BCUI/Private/SBCMap.cpp b/unreal/BonnieClyde/Source/BCUI/Private/SBCMap.cpp
+index 3fdb8879..2273bdf4 100644
+--- a/unreal/BonnieClyde/Source/BCUI/Private/SBCMap.cpp
++++ b/unreal/BonnieClyde/Source/BCUI/Private/SBCMap.cpp
+@@ -560,8 +560,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+ 		// North, and the frame
+ 		const float Angle = FMath::DegreesToRadians(-Turn);
+ 		const FVector2f Way(FMath::Sin(Angle), -FMath::Cos(Angle));
+-		const float Most = FMath::Max(FMath::Abs(Way.X), FMath::Abs(Way.Y));
+-		const FVector2f North = Size * 0.5f + Way * ((Size.X * 0.5f - 11.f) / Most);
++		// The map is wider than high: whichever edge comes first.
++		const FVector2f North = Size * 0.5f + Way * FMath::Min((Size.X * 0.5f - 12.f) / FMath::Max(FMath::Abs(Way.X), 0.001f), (Size.Y * 0.5f - 12.f) / FMath::Max(FMath::Abs(Way.Y), 0.001f));
+ 		P.Text(TEXT("N"), North - FVector2f(0.f, 9.f), Font(EFace::Head, 13.f), Red, 0.5f);
+ 		P.Lines({ FVector2f(1.f, 1.f), FVector2f(Size.X - 1.f, 1.f), FVector2f(Size.X - 1.f, Size.Y - 1.f), FVector2f(1.f, Size.Y - 1.f), FVector2f(1.f, 1.f) }, Ink, 3.f);
+ 	}
+diff --git a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSubsystem.cpp b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSubsystem.cpp
+index bb761327..fc0d1c16 100644
+--- a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSubsystem.cpp
+@@ -11,6 +11,7 @@
+ #include "BCVehicleAIController.h"
+ #include "BCVehicleEffects.h"
+ #include "BCVehicleUserComponent.h"
++#include "BCVehicleVisualsComponent.h"
+ #include "Camera/PlayerCameraManager.h"
+ #include "Engine/AssetManager.h"
+ #include "Engine/GameInstance.h"

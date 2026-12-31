@@ -422,6 +422,8 @@ private:
 	FVector GroundOf(const FBCPlaceDef& Place) const;
 	/** True while an arrest holds up the job. */
 	bool WaitOutArrest(float DeltaSeconds);
+	/** With friends in Grapevine: who has been arrested or shot since the checkpoint. */
+	TArray<TWeakObjectPtr<const APlayerState>> FallenSince;
 	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);
 	void OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& Path, float Pace, bool bWaitForUs);
 	void OrderHold(FBCMissionSlot& Slot);

@@ -55,7 +55,7 @@ export const STEPS={
   // The small game has a job of its own out of the author's stages: Knuckles, the bank, one question, the robbery, the car, the police, the share.
   // Account, guard, back door, telephone wire, second car and hay wagon are errands and are left out. The wire can be cut at any time (UBCLawProps).
   // The talks of the small game: whole lines are left out, and what stays is heard as a conversation. Whoever adds or drops one reads all of them aloud in this order.
-  town:{title:'The Grapevine bank',epilogue:'',stages:({S,F,B,label,without})=>{
+  town:{title:'The Grapevine bank',epilogue:'',info:{minutes:8,pays:'about $390'},stages:({S,F,B,label,without})=>{
    const look=S('Go to the *bank*'),rob=S('Get the *money*'),share=S('Bring *Knuckles* his share');
    const here=['frye','askew','abner','loomis'],free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
    // Nobody has heard of the lunch pail in this job, so nobody speaks of it: the money is in the drawers.
@@ -93,7 +93,12 @@ export const STEPS={
   'Take the soap pistol out of his hand':'Take the pistol','Open the clock box and hold back the wheel':'Stop clock',
   'Nothing yet. He must not be warned':'Say nothing','"Don\'t take any work from him."':'"Don\'t work for him."',
   'Sneak to the bank door and send the men away':'Send the men away','Climb up to the bank clock and stop it before it strikes eleven':'Stop the bank clock',
-  'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'}},
+  'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'},
+  // Short, like the bank: Opal, the camp, the man who hires, his car, the men with the soap pistols, the deputies, Opal. No question, no sneaking, no clock, and nobody speaks of Mr. Gentry, who is not met.
+  // Off in [TownGame] of DefaultGame.ini until somebody has compiled and played it. Open: they speak of eleven o'clock, so it keeps its hour, and at another hour Opal Reeves asks whether to wait.
+  town:{info:{minutes:10},epilogue:'',stages:({S,without})=>[S('"The police have shot three men'),S('Find *Cap Purdy*'),S('"I\'m the mayor of this camp.'),S('Photograph *Mr. Crisp*'),S('Follow the *Hudson*'),
+   S('"Hold these pistols.'),S('Photograph the *deputies*'),S('Stop the *deputies*'),{...S('Take the proof to *Opal Reeves*'),checkpoint:true},without(S('"This is what I needed.'),'What will happen to Gentry?','Nothing yet, because'),
+   S('"The Dispatch ran')]}},
  sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...','Now you\'ve frightened him...','She\'s never acted before...'],info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',

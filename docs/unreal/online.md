@@ -29,6 +29,25 @@ Ten steps for players: [two-macs.md](two-macs.md). While friends are in the game
 
 The question goes to everybody, to each network this computer is in (cable and Wi-Fi), and to where friends were found before. The host's notice names an address to type if all that fails. **macOS 15 and later** ask each person once whether the game may use the local network; without a yes neither questions nor answers leave the Mac, and the host's Mac has to say yes too. So the host's game calls out once when it opens, while somebody sits there. The text of that question is in `Build/Mac/Resources/Info.Template.plist`. The app is signed for nobody, so a new build may be asked again (Apple, TN3179).
 
+## With friends in Grapevine
+Read by code on 31 December 2026, for two and for six, from the first page to the end of the short bank job. Nothing compiled or played. Worst first.
+
+**Open**
+| | What two brothers meet | Where | Better |
+|---|---|---|---|
+| 1 | **From two houses nobody gets in without preparing**: a program for a private network on both Macs, or a port in the router, or ids from Epic; then the guest types code, @ and address. The code alone works only at home | "Two brothers in two houses" below; `BCSessionService.cpp` | Epic's ids once, then the code is enough. An owner has to do that part |
+| 2 | **The host has to know that a new game is closed**: New game, Esc, Friends, a line "Who can join (click to change)" that does not look like a button. Then the world is saved and loaded once more | `BCPagesFront.cpp`, "new"; `BCPagesGame.cpp`, "door"; `BCOnlineSubsystem.cpp`, `SetAccess` | On the first page: "Play with a friend", open from the start, no second loading |
+| 3 | The page "Join a friend" asks for a name, a code and explains addresses, although at home one click on the list does it | `BCPagesFront.cpp`, `Build` of that page | The list first and large; code and name under "From another house" |
+| 4 | Friends hurt each other from the start: one careless shot and the brother lies there | `BCCombatWorldComponent.h`, `bFriendlyFire = true` | Off in Grapevine. Changes the feel, so an owner decides |
+| 5 | Somebody who is wanted, hurt or in handcuffs when the job begins stays outside of it, without goal or marks. The way in is a page | `BCMissionsComponent.cpp`, the loop over `Crew`, and `UpdateCrews`: only new players are taken in | Take them in as soon as they are free, except whoever left the job by their own will |
+| 6 | One of them reaches the goal: the step is done for both, also when the other is far behind | `BCMissionRunServer.cpp`, `IsArrived`; `TickEnter` waits 8 s for people within 25 m | Good for speed. Watch whether the second one feels left behind |
+| 7 | After a death or an arrest one stands at City Drug or the little jail, not beside the friend | `BCPartyComponent.cpp`, `Respawn` | Beside the friend when that one is calm and has no stars |
+| 8 | Six with one car: four seats, the others need a second one | `BCInteractionSubsystem.cpp`, "Another car" | Seen by nobody yet |
+
+**Right by code**: goal, marks, stars, wallets, drawers and "Rob" come from the host and are the same for everybody. A wallet belongs to whoever walks over it, once. The money of a store is divided among all who took part. E at a car with the friend at the wheel takes the next seat and never pulls a player out. A friend can free somebody in handcuffs for five seconds, and help somebody up for twenty within 60 m. The host saves for all.
+
+**Changed**: the wallet falls for whoever aims, not for whoever stands nearest. Both are in a job from the beginning wherever they are in town, and so is somebody who joins later. One "Try again" is enough for both, and silence counts as yes. Arrested or shot one after the other while losing the police is a failure and no longer an escape. No goal "Get out of jail first". The first click on "Who can join" opens the game for the home network.
+
 ## Files
 | File | Contents |
 |---|---|

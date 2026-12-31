@@ -46,8 +46,9 @@
 namespace
 {
 	const FName GiverReason = TEXT("mission_giver");
-	constexpr double GiverWake = 9000.0;
-	constexpr double GiverSleep = 15000.0;
+	// Further than anybody sees a person come (BCSight: 120 m).
+	constexpr double GiverWake = 14000.0;
+	constexpr double GiverSleep = 20000.0;
 }
 
 namespace
@@ -503,7 +504,7 @@ bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
 			continue;
 		}
 		// The story belongs to everybody; other work to those who are there.
-		if (Def->bStory || FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < UBCMissionSettings::Get().StartRadius * 100.0)
+		if (Def->bStory || BCTestMap::IsTownGame(GetWorld()) || FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < UBCMissionSettings::Get().StartRadius * 100.0)
 		{
 			Crew.Add(Player);
 		}
@@ -1034,7 +1035,7 @@ void UBCMissionsComponent::UpdateCrews()
 				const APawn* Friend = BCMissionWorld::PersonOf(Other);
 				bBesideFriend |= Friend && Person && FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < 8000.0;
 			}
-			if (Run->WantsBack(Member->CastId) || (bNew && !bExpected && !Def->bEncounter && (Def->bStory || bBesideFriend)))
+			if (Run->WantsBack(Member->CastId) || (bNew && !bExpected && !Def->bEncounter && (Def->bStory || bBesideFriend || BCTestMap::IsTownGame(GetWorld()))))
 			{
 				Run->AddMember(Player);
 				break;

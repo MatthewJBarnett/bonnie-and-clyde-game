@@ -1632,7 +1632,11 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 			RunRobbed(Gunman);
 			return;
 		}
-		if (RunAt <= 0.f && BehaviorTime > 1.f && bPlayer && Player.bGunOut && Gunman && Player.Character == Gunman && Distance < 900.f && Person->ThrowWallet(Gunman))
+		// Whoever aims, not whoever stands nearest: that may be a friend with empty hands.
+		TArray<FBCAIPlayer> Everybody;
+		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Everybody);
+		const bool bAtGunpoint = Gunman && DistanceTo(Gunman->GetActorLocation()) < 900.f && Everybody.ContainsByPredicate([Gunman](const FBCAIPlayer& One) { return One.Character == Gunman && One.bGunOut; });
+		if (RunAt <= 0.f && BehaviorTime > 1.f && bAtGunpoint && Person->ThrowWallet(Gunman))
 		{
 			// No key, no menu: the money lies there.
 			RunAt = Now() + 1.2f;

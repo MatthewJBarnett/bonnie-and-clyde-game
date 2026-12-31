@@ -29,7 +29,7 @@ void UBCUISubsystem::PickStill()
 		TEXT("{Map} opens the map."),
 		TEXT("The police only come if somebody sees you."),
 		TEXT("When you are wanted, get out of sight."),
-		TEXT("Hold {Interact} at a hurt friend to help.") };
+		TEXT("Press {Interact} at a hurt friend to help.") };
 	Still = FBCStill();
 	Still.Help = Help[FMath::RandHelper(UE_ARRAY_COUNT(Help))];
 	bStill = true;

@@ -3,6 +3,7 @@
 #include "BCAITypes.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCSight.h"
 #include "BCTestMap.h"
 #include "CoreGlobals.h"
 #include "Engine/World.h"
@@ -108,7 +109,9 @@ bool UBCMarshalSubsystem::FindStops()
 void UBCMarshalSubsystem::Begin()
 {
 	IBCAIService* People = IBCAIService::Get(this);
-	At = Stops.IndexOfByPredicate([](const FStop& Stop) { return Stop.bFound; });
+	// Where nobody sees him come. Everywhere somebody looks: Tick asks again in half a second.
+	const bool bStarting = BCSight::IsStarting(GetWorld());
+	At = Stops.IndexOfByPredicate([this, bStarting](const FStop& Stop) { return Stop.bFound && (bStarting || !BCSight::IsSeen(GetWorld(), Stop.Place)); });
 	if (!People || !Stops.IsValidIndex(At))
 	{
 		return;
@@ -300,13 +303,10 @@ void UBCMarshalSubsystem::Tick(float DeltaTime)
 	if (!bOnDuty)
 	{
 		// Home for the night, once nobody looks.
-		bool bWatched = false;
-		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
-		{
-			const APawn* Other = Player ? Player->GetPawn() : nullptr;
-			bWatched |= Other && FVector::DistSquared(Other->GetActorLocation(), Body->GetActorLocation()) < FMath::Square(9000.0);
-		}
-		if (!bWatched)
+		BCSight::FAsk Ask;
+		Ask.Ignore = Body;
+		Ask.Never = 3000.0;
+		if (!BCSight::IsSeen(GetWorld(), Body->GetActorLocation() - FVector(0.0, 0.0, 92.0), Ask))
 		{
 			Body->Destroy();
 			Marshal.Reset();

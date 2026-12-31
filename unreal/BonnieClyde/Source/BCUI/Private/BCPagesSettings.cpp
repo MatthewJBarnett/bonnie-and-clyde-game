@@ -134,10 +134,10 @@ namespace
 		/** Only where the name is not enough. */
 		static FString HelpFor(FName Key)
 		{
-			static const TMap<FName, FString> Words = {
+			static const TMap<FName, FString> Short = {
 				{ FName(TEXT("gfx.preset")), TEXT("Is the game slow? Choose a lower one.") }, { FName(TEXT("gfx.scale")), TEXT("Lower is faster.") },
 				{ FName(TEXT("access.flash")), TEXT("Turn this down if flashes hurt your eyes.") }, { FName(TEXT("input.aim_assist")), TEXT("Not for the mouse.") }, { FName(TEXT("audio.mono")), TEXT("If you hear with one ear.") } };
-			const FString* Found = Words.Find(Key);
+			const FString* Found = Short.Find(Key);
 			return Found ? *Found : FString();
 		}
 

@@ -3,6 +3,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCMissionCrew.h"
+#include "BCTestMap.h"
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
@@ -283,7 +284,8 @@ FString ABCMissionRun::GetObjectiveText() const
 	}
 	if (bHeld)
 	{
-		return TEXT("Get out of *jail* first");
+		// Five seconds in handcuffs need no goal. Only the big game has a jail.
+		return BCTestMap::IsTownGame(GetWorld()) ? FString() : FString(TEXT("Get out of *jail* first"));
 	}
 	if (!LeftBehind.IsNone())
 	{

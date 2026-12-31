@@ -240,7 +240,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	}
 	for (const FBCCrewView& Friend : Hud.Crew)
 	{
-		if (!Friend.bLocal && !Friend.bAway && Friend.bHasPlace && Hud.Heat < 0.05f && FVector::Dist(Friend.Place, Hud.Place) > 60000.0 && Teach(TEXT("lost_friend"), TEXT("Go to your friend: {Menu}, then Friends and game code.")))
+		if (!Friend.bLocal && !Friend.bAway && Friend.bHasPlace && Hud.Heat < 0.05f && FVector::Dist(Friend.Place, Hud.Place) > 60000.0 && Teach(TEXT("lost_friend"), TEXT("Go to your friend: {Menu}, then Friends.")))
 		{
 			return;
 		}

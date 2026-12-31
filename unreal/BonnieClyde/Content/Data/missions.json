@@ -2310,6 +2310,10 @@
   },
   "town": {
    "title": "The Grapevine bank",
+   "info": {
+    "minutes": 8,
+    "pays": "about $390"
+   },
    "epilogue": "",
    "stages": [
     {

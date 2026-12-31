@@ -400,7 +400,7 @@ SCENES = {
 
 
 # What a page looks like after somebody did something on it: its own variables, before it is built once more
-LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
+LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 4}, 'settings_reading': {'Tab': 6}}
 PAGES = {
     **{k: (None, *v) for k, v in SCENES.items()},
     'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),

@@ -24,7 +24,7 @@ class Whole:
             for p in j['meshes'][n['mesh']]['primitives']:
                 a = p['attributes']; m = (j['materials'][p['material']]['name'] if 'material' in p else '').lower()
                 if 'JOINTS_0' not in a or any(w in m for w in SKIP): continue
-                v, nr, jo, we = (c.read(j, d, a[k]) for k in ('POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0')); s.pieces.append((m, v, nr, jo.astype(int), we / np.maximum(we.sum(1, keepdims=True), 1e-6)))
+                v, nr, jo, we = (c.read(j, d, a[k]) for k in ('POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0')); live = np.unique(c.read(j, d, p['indices']).astype(int)) if 'indices' in p else np.arange(len(v)); v, nr, jo, we = v[live], nr[live], jo[live], we[live]; s.pieces.append((m, v, nr, jo.astype(int), we / np.maximum(we.sum(1, keepdims=True), 1e-6)))
         s.G = np.stack([np.eye(3)] * len(s.b.names)); s.r = np.random.default_rng(3); I = s.b.ix
         arm = [I[k + e] for k in ('hand', 'lower_arm') for e in ('_l', '_r') if k + e in I] + [k for n, k in I.items() if n.startswith(('finger', 'thumb'))]; full = arm + [I[k + e] for k in ('upper_arm', 'shoulder') for e in ('_l', '_r') if k + e in I]
         def cut(piece, keep, most):
@@ -34,6 +34,7 @@ class Whole:
         s.trunk = s.outward(add([cut(q, lambda b: ~np.isin(b, full), 5000) for q in s.pieces]))
         def over(m): return any(w in m for w in OVER) and not any(w in m for w in ('trousers', 'shirt'))
         s.over = [(q[0], s.outward(cut(q, lambda b: ~np.isin(b, full), 6000))) for q in s.pieces if over(q[0])]
+        s.full = [(q[0], s.outward(cut(q, lambda b: np.ones(len(b), bool), 10 ** 7))) for q in s.pieces if over(q[0])]
         s.under = [(q[0], cut(q, lambda b: ~np.isin(b, full), 2500)) for q in s.pieces if any(w in q[0] for w in UNDER)]
         s.rest = s.layers(s.b.rest[None], s.b.restM[None])[0]
     def outward(s, q):

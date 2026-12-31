@@ -358,7 +358,7 @@ namespace
 			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("The name your friends will see"), EFace::Bold, 15.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name"), EFace::Bold, 15.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 18.f)
 				[
 					SNew(SBox).HeightOverride(44.f)
@@ -376,7 +376,7 @@ namespace
 						})
 					]
 				]
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("The code your friend gave you"), EFace::Bold, 15.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Code"), EFace::Bold, 15.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
 				[
 					SNew(SBox).HeightOverride(64.f)
@@ -400,12 +400,12 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
-					Words(FString::Printf(TEXT("Your friend can find the code in the game: press [%s] and choose Friends and game code. You can also type their computer's network address, for example 192.168.1.20."), *UI()->GetKeyLabel(FName(TEXT("Menu")))), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
+					Words(FString::Printf(TEXT("Your friend finds the code under [%s], Friends."), *UI()->GetKeyLabel(FName(TEXT("Menu")))), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 
 			SetFirst(TEXT("join"));
 
-			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), FString(),
+			return Sheet(1040.f, 660.f, TEXT("Join a friend"), FString(),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
 				+ SHorizontalBox::Slot().FillWidth(0.5f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ],
@@ -420,7 +420,7 @@ namespace
 			List->AddSlot()[ Words(TEXT("Games on your home network"), EFace::Bold, 15.f) ];
 			if (Games.IsEmpty())
 			{
-				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("No games found yet. Still looking. A game shows up here when your friend picks Everybody on this home network and both computers are on the same network."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("Looking for games..."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			for (int32 Index = 0; Index < Games.Num(); ++Index)
 			{

@@ -374,7 +374,7 @@ namespace
 				];
 			}
 			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
-			if (bJobs && bTown && !Entries.ContainsByPredicate([](const FBCUIJournalEntry& Entry) { return Entry.Kind != EBCUIJournalKind::Person && Entry.Kind != EBCUIJournalKind::Paper && Entry.State != EBCUIJournalState::Done; }))
+			if (bJobs && bTown && !Entries.ContainsByPredicate([](const FBCUIJournalEntry& Entry) { return (Entry.Kind == EBCUIJournalKind::Story || Entry.Kind == EBCUIJournalKind::Side) && Entry.State != EBCUIJournalState::Done; }))
 			{
 				// After the bank: no list that looks broken, but what there is to do.
 				List->AddSlot().Padding(0.f, 14.f, 12.f, 0.f)[ Words(TEXT("Nobody has another job for you. Rob a store, steal a car, or play the bank again."), EFace::Text, 15.f, Ink, ETextJustify::Left, true) ];
@@ -1034,7 +1034,7 @@ namespace
 			if (!bShown)
 			{
 				Chosen = NAME_None;
-				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot()[ Words(TEXT("You carry nothing."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			SetFirst(Chosen);
 
@@ -1091,9 +1091,9 @@ namespace
 			}
 			else
 			{
-				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to give them items or money."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to give something."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 			}
-			return Sheet(1000.f, 740.f, TEXT("POCKETS"), FString(), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1000.f, 740.f, TEXT("Your things"), FString(), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
@@ -1306,7 +1306,7 @@ namespace
 						{
 							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 							{
-								Service->SetAccess(static_cast<EBCJoinAccess>(Access == 1 && BCTestMap::IsTownGame(Weak->GetPlayWorld()) ? 3 : (Access + 1) % 4));
+								Service->SetAccess(static_cast<EBCJoinAccess>(!BCTestMap::IsTownGame(Weak->GetPlayWorld()) ? (Access + 1) % 4 : Access == 0 ? 3 : Access == 3 ? 1 : 0));
 								RebuildLater();
 							}
 						}, true, EBCButton::Line, 16.f)

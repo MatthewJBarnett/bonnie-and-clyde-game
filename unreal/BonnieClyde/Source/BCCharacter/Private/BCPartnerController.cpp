@@ -2,6 +2,7 @@
 
 #include "BCCharacter.h"
 #include "BCEventSubsystem.h"
+#include "BCSight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -208,11 +209,20 @@ void ABCPartnerController::Think()
 		}
 		// Left far behind and out of everybody's sight: be there already.
 		LostTime = Distance > 7000.f && !Boss->GetSeat().Vehicle ? LostTime + 0.15f : 0.f;
-		if (LostTime > 6.f && !Me->WasRecentlyRendered(1.f))
+		if (LostTime > 6.f)
 		{
-			LostTime = 0.f;
-			Me->TeleportCharacter(Boss->GetActorLocation() - Boss->GetActorForwardVector() * 1200.0, Boss->GetActorRotation());
-			break;
+			// Neither the going nor the coming before the eyes of any player.
+			const FVector Behind = Boss->GetActorLocation() - Boss->GetActorForwardVector() * 1200.0;
+			const FVector Hips(0.0, 0.0, 92.0);
+			BCSight::FAsk Ask;
+			Ask.Ignore = Me;
+			Ask.Around = 500.0;
+			if (!BCSight::IsSeen(GetWorld(), Me->GetActorLocation() - Hips, Ask) && !BCSight::IsSeen(GetWorld(), Behind - Hips, Ask))
+			{
+				LostTime = 0.f;
+				Me->TeleportCharacter(Behind, Boss->GetActorRotation());
+				break;
+			}
 		}
 		if (Distance > (bSteering ? 260.f : 380.f))
 		{
@@ -368,7 +378,7 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		GoTo(Door, 80.f);
 		Me.GetBCMovement()->bWantsSprint = true;
 	}
-	else if (!Me.WasRecentlyRendered(1.f) && BossCar->GetVelocity().SizeSquared() < FMath::Square(100.0))
+	else if (!BCSight::IsSeen(GetWorld(), Me.GetActorLocation() - FVector(0.0, 0.0, 92.0)) && BossCar->GetVelocity().SizeSquared() < FMath::Square(100.0))
 	{
 		// The car waits far away: join it rather than run across the county.
 		Me.TeleportCharacter(Door, FRotator::ZeroRotator);

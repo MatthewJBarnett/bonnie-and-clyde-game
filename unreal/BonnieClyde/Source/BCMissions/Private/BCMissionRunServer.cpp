@@ -1231,11 +1231,22 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		// Not in Grapevine: no stars any more, so an arrest would count as having got away. There it is "Try again", as after a death.
 		const bool bTakenAll = Event.Amount > 0.f && BCTestMap::IsTownGame(GetWorld()) && Event.Target && (Members.Num() == 1 ? Event.Target == BCMissionWorld::PersonOf(Members[0])
 			: bHeld && Members.ContainsByPredicate([&Event](const APlayerState* Player) { return Event.Target == BCMissionWorld::PersonOf(Player); }));
-		if (bTakenAll)
+		// One after the other is the same as all at once: when everybody has been taken or shot while they were to lose the police, nobody has got away.
+		if (const APlayerState* Fell = Members.Num() > 1 && Event.Target && BCTestMap::IsTownGame(GetWorld()) ? BCMissionWorld::PlayerOf(Cast<APawn>(Event.Target)) : nullptr; Fell && IsMember(Fell))
+		{
+			FallenSince.AddUnique(TWeakObjectPtr<const APlayerState>(Fell));
+		}
+		const FBCStageDef* Running = GetStage();
+		bool bAllFell = Members.Num() > 1 && Running && Running->Type == EBCStageType::Escape;
+		for (const APlayerState* Player : Members)
+		{
+			bAllFell &= FallenSince.Contains(TWeakObjectPtr<const APlayerState>(Player));
+		}
+		if (bTakenAll || bAllFell)
 		{
 			bHeld = false;
 			HeldFor = 0.f;
-			Fail(TEXT("You were arrested."), true);
+			Fail(Event.Amount > 0.f ? TEXT("You were arrested.") : TEXT("Everybody was shot."), true);
 		}
 		else if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{
@@ -1386,6 +1397,8 @@ void ABCMissionRun::Pass()
 
 	FBCEffectsDef All = Pending;
 	All.Append(Def->Rewards);
+	/** Each one's part of what lay in the sacks. The title at the end says it, or a bank would end with "Done" instead of the money. */
+	int64 FromSacks = 0;
 	// Things picked up on the way that are of use afterwards. A ledger or a wedding ring belongs to the story, not in the pockets.
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(this);
 	for (const FBCMissionSlot& Slot : Slots)
@@ -1428,11 +1441,12 @@ void ABCMissionRun::Pass()
 				if (Stage.Type == EBCStageType::Rob && !Stage.At.Id.IsNone())
 				{
 					const int64 Shared = Till->ShareSacks(Stage.At.Id, Crew);
+					FromSacks += Shared / FMath::Max(1, Crew.Num());
 					UE_LOG(LogBC, Display, TEXT("%s: %.2f dollars from %s shared among %d"), *MissionId.ToString(), Shared / 100.0, *Stage.At.Id.ToString(), Crew.Num());
 				}
 			}
 		}
-		Result.Cents = Owning->ApplyEffects(All, Members, Leader);
+		Result.Cents = Owning->ApplyEffects(All, Members, Leader) + static_cast<int32>(FromSacks);
 		Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
 	}
 	Pending = FBCEffectsDef();
@@ -1630,11 +1644,13 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 			Saved.Equipped = Combatant->GetEquipped();
 		}
 	}
+	FallenSince.Reset();
 	Owning->OnCheckpoint(this);
 }
 
 void ABCMissionRun::Restore()
 {
+	FallenSince.Reset();
 	StopTask();
 	StopSpeech();
 	ReleaseEverything(true);
@@ -1881,6 +1897,11 @@ int32 ABCMissionRun::CountBallot()
 	}
 	Ballot.Votes.RemoveAll([this](const FBCMissionVote& Vote) { return !IsMember(Vote.Player); });
 	const bool bTimeUp = Ballot.End > 0.f && GetServerTime() > Ballot.End;
+	if (Ballot.Kind == EBCBallotKind::Retry && BCTestMap::IsTownGame(GetWorld()) && (Ballot.Votes.ContainsByPredicate([](const FBCMissionVote& Vote) { return Vote.Option == 0; }) || (bTimeUp && Ballot.Votes.IsEmpty())))
+	{
+		// One who says "Try again" is enough, and silence means the same: nobody waits for the other to find the button.
+		return 0;
+	}
 	if (Ballot.Decider && !IsMember(Ballot.Decider))
 	{
 		// They have left: the next one decides.

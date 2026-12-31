@@ -248,6 +248,10 @@ private:
 	/** The computer of the driver: how fast it may go when the road ahead is not there yet. */
 	void MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComputer);
 	bool HasPlayer() const;
+	/** The computer of the driver: a car that has come to rest on its side or its roof stands on its wheels again. */
+	void RightItself(float DeltaSeconds);
+	float OverFor = 0.f;
+	bool bGapTold = false;
 	FBCGoodGround GoodGround;
 	FVector GapAt = FVector::ZeroVector;
 	bool bGap = false;

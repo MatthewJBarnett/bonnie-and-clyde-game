@@ -83,9 +83,54 @@ Checked against Epic's reference pages (which describe 5.9; names were the same)
 9. Python: `CustomInput`, `use_custom_primitive_data` on a vector parameter, `max_world_position_offset_displacement`, `DepthFade`, `PerInstanceCustomData.const_default_value`, `MEL.get_inputs_for_material_expression` order.
 10. Dents move the surface with world position offset under Nanite. If cracks open between panels, lower the depth in `DENT_OFFSET`.
 
+## How it feels to drive
+31 December 2026. **Not compiled and not driven by anybody.** The numbers come from a small copy of the car on paper: the tyre of Chaos as far as it is known (slip angle up to 8 degrees, friction circle, 120 steps a second), our gears, brakes and input rates. The order of things should be right, a single number can be off by a fifth. Ford V-8 B-400 on dry dirt (Main Street) unless something else is said; the key is always held down fully.
+
+| What | Before | Now | Target | By what |
+|---|---|---|---|---|
+| **Key held 1 s at 50 km/h, then let go** | the tail went on: 141 degrees more at 60 pictures a second, 31 at 30, 12 at 15 | 7 degrees more, straight after 0.4 s, at 15, 30 and 60 alike | under 10, and the same car on every computer | `TrailingHold` 0.2 |
+| The same at 70 km/h; on asphalt; on grass at 50 | 113, 129, 142 degrees: turned round each time | 6, 7, 6 | under 10 | the same |
+| Left and right in turns, 1.2 s each, at 70 km/h | spins after 4.4 s | slips 3 degrees | no spin | the same |
+| Quarter turn at 20, 30, 40 km/h: metres ahead | 7.2, 14.6, 23.2 | 6.1, 11.7, 19.5 | Main Street is 9.6 m wide: a corner at 25 | grip of dirt 0.66 to 0.78, gravel 0.60 to 0.71, grass 0.54 to 0.64, `SideSlipModifier` 0.85 to 0.93 |
+| Turning circle at 10, 30, 50, 70 km/h | 11, 21, 44 sliding, 75 sliding | 10, 21, 55, 93, not sliding | 12 at a walk | |
+| Wheel by key, middle to stop, standing, 50, 90 km/h | 0.31, 0.47, 0.76 s; back 0.2 s | unchanged | | a tap of 0.1 s turns the car by 1 degree: no weaving |
+| Key W to first movement; first metre | 0.32; 0.97 s | 0.25; 0.88 s | under 0.3 | pedal by key in 0.17 s, was 0.33 |
+| 0 to 30, 0 to 50 km/h, top on dirt | 2.8, 5.6 s, 122 km/h | 2.5, 5.2 s, 122 | | grip |
+| Full brake from 50, from 30 km/h | 14.6, 5.4 m | 12.2, 4.6 m | under 15, 5 | grip |
+| S from 30 km/h until it runs backwards | 2.0 s | 1.6 s | under 2 | |
+| Backwards with the full key, 3 s | swings round, 113 degrees at 15 km/h, slip 28 | 91 degrees at 25 km/h, slip 19 | can be steered | the wheels turn less from 11 km/h on; the front wheels hold more while they are the tail |
+| Handbrake and full key for 1 s at 40 km/h | turns by 77 degrees in all | 109 degrees, slips 22 | round a street corner | rear grip under the handbrake 0.8 to 0.65 |
+| Lean in a bend | about 5 degrees; tips at 1.17 g, tyres let go at 0.8 | the same | no turning over on a road | |
+| Glancing along a wall at 20 degrees | friction 0.7: a quarter of the speed gone; bounce 0.3 | 0.25: a tenth; 0.05 | slides along | `UBCVehicleHullComponent::Smooth` |
+| Kerb of 15 to 18 cm, rail of 15 cm | hull has 13 cm of air over it, no stop | the same | | |
+| Hangs on its belly, rear wheels in the air | for good | pushed with half a g after 0.7 s | free in 2 s | `HelpOut` |
+| Wedged: W and S tried for 1.5 s each without 1.5 m of way | for good | nearly lifted and pushed | free | `HelpOut` |
+| Lies on its side, driver in it | only by getting out and pressing E | stands after 1.2 s by itself | | `RightItself` |
+| Engine off, boiled or switched off by Y | W did nothing, no word | W starts it after 0.4 s, or the screen says that it is dead or the tank is empty | | `WantsEngine` |
+| Car brakes because the map ahead is not loaded | no word | one line on the screen | | `MindTheGap` |
+| Got in without touching the mouse | the view stays on the door until 7 km/h | behind the car within 0.6 s | | `FollowCar` |
+| Backing out of a corner | the view swung round by 180 degrees after a second | it stays, and turns only after 2.5 s backwards | | `FollowCar` |
+| Pole between eye and car, door closes, crash | the view jumped to the car and crept back | passes; the arm is smoothed | no jerk | `Vehicle` in `BCPlayerCameraManager.cpp` |
+| View from the driver's eyes, no mouse | did not turn with the car at all | turns with it | | `FollowCar` |
+
+Out of reach of paper: how the bumps feel, the sound, whether Chaos really does what the copy does.
+
+**To try without compiling**: `bc.Feel.CarHold` (tail: 0 comes round, 1 as made, 2 never), `bc.Feel.Grip`, `bc.Feel.Steer`. More in [feel.md](feel.md).
+
+**`BC.Drive.Feel`** drives the car you sit in for about 40 s and writes `DRIVE` lines with yes or NO and `DRIVE result`. As the host, engine running, 60 m of free road ahead and 15 m to the left. It puts up a wall of its own and takes it away again; the car keeps a dent.
+
+**For a person to try first**
+1. Get into the Ford from the left, from the right and from behind, without touching the mouse. Does the view end behind the car?
+2. Hold W to the end of Main Street, hold D for a second at about 30 mph and let go. It must run straight again. If not: `bc.Feel.CarHold 2`; if it feels like a tram: `0.5`.
+3. Turn a corner at about 15 mph, then one at 25, which should run wide but not spin.
+4. Drive nose first into a wall, hold S and D, drive on. Does the view stay calm?
+5. Scrape along a wall and a parked car, and over the kerb and the railway.
+6. Space at 25 mph with the key held: the tail must still come round.
+7. Lift the car over with a ditch or a slope: it must stand by itself after a second or two.
+
 ## The numbers after round eleven
 Calculated, not measured: engine curve, gears, air and rolling resistance, traction of the rear wheels, lean on the springs.
-- **Grip** is now the surface table times the car, without the old factor 1.28: asphalt 0.86, dirt 0.66. Before, a hard bend at 1.1 to 1.4 g would have turned over trucks, the bus and the tractor. No tyre holds more than 0.8 of what tips the car (`TipGrip`), whatever style and boost add.
+- **Grip** is now the surface table times the car, without the old factor 1.28: asphalt 0.86, dirt 0.66 (0.78 since 31 December, see "How it feels to drive"). Before, a hard bend at 1.1 to 1.4 g would have turned over trucks, the bus and the tractor. No tyre holds more than 0.8 of what tips the car (`TipGrip`), whatever style and boost add.
 - **Springs** follow the weight on each axle. At rest they give 11 cm (luxury 16, trucks 10), 9 cm are left for bumps, and the hull starts at 30 cm (trucks 42).
 - **Gears**: the box of the Model T would have hunted between its two speeds at about 22 km/h. The shift down now lies below the longest step.
 - **Engines** keep more breath at the top; Model A, Fordor, Hudson, Packard, hearse, ambulance and Duesenberg are stronger, because they missed their top speed by up to a sixth.

@@ -16,6 +16,9 @@ namespace
 	/** What is left of the radius when a tyre is flat. */
 	constexpr float FlatRadius = 0.82f;
 
+	/** So much more do the wheels hold that come last. At 1.03 a second of full key at 50 km/h on dirt turned the car right round; from 1.12 on it straightens by itself. */
+	constexpr float TrailingHold = 0.2f;
+
 	/** The physical material when it says something, else what the map knows about the ground here. */
 	const BCVehicles::FSurface& SurfaceUnderWheel(const UWorld* World, const UPhysicalMaterial* Material, const FVector& Location)
 	{
@@ -260,6 +263,7 @@ void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float St
 {
 	SteerWanted = Steer;
 	bHandbrakeOn = bHandbrake;
+	DriveWanted = bHuman && !bHandbrake ? Throttle : 0.f;
 	if (Spec && bHuman)
 	{
 		// Quick at walking pace, calm at speed, and slower the heavier the car. A stick has already been moved by a thumb: hardly any delay on top of that.
@@ -270,11 +274,16 @@ void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float St
 		const float Feel = BCFeel::Get(BCFeel::Steer);
 		SteeringInputRate.RiseRate = FMath::Max(0.3f, ((bStick ? 7.f : FMath::Lerp(3.2f, 1.3f, Pace)) + Skid * 1.5f) * Weight * Feel);
 		SteeringInputRate.FallRate = FMath::Max(0.6f, (bStick ? 8.f : FMath::Lerp(4.5f, 5.5f, Pace)) * FMath::Max(0.7f, Weight) * Feel);
+		// A key is a whole foot on the pedal: there in a sixth of a second, not in a third.
+		ThrottleInputRate.RiseRate = 6.f;
+		// Backwards the wheels in front swing the car round like a door: from walking pace on they turn less.
+		Steer /= 1.f + 0.35f * FMath::Max(0.f, -GetForwardSpeed() / 100.f - 3.f);
 	}
 	else
 	{
 		SteeringInputRate.RiseRate = 2.4f;
 		SteeringInputRate.FallRate = 4.f;
+		ThrottleInputRate.RiseRate = 3.f;
 	}
 	if (!HasValidPhysicsState())
 	{
@@ -360,6 +369,11 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 	float Sliding = 0.f;
 	float Roll = 0.f;
 	int32 Grounded = 0;
+	int32 Driven = 0;
+	const bool bBackwards = GetForwardSpeed() < -150.f;
+	const float Hold = 1.f + TrailingHold * BCFeel::Get(BCFeel::CarHold);
+	// Small bumps that lie closer together than the frames would come out as one long, wrong swell.
+	const float Fine = 1.f - FMath::Clamp((Speed * DeltaSeconds * 0.011f - 0.25f) / 0.35f, 0.f, 1.f);
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const FWheelStatus& Status = GetWheelState(i);
@@ -388,6 +402,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 		// Tyres let go before the car tips over, whatever the driver's style and a boost add. Kerbs and ditches can still turn it over.
 		Grip = FMath::Min(Grip, TipGrip);
 		const bool bFront = Spec->IsFront(i);
+		Driven += bFront ? 0 : 1;
 		// As much brake as the road holds here, and less in a bend: wheels that lock do not steer. The handbrake alone may lock the rear ones.
 		const float Load = Spec->Mass * (Spec->bBike ? 1.f : 0.5f) * (bFront ? FrontShare : 1.f - FrontShare);
 		const float Holds = Grip * 9.81f * Load * (bFront ? 1.1f : 0.8f) * (FMath::Abs(SteerWanted) > 0.25f ? 0.75f : 0.95f);
@@ -398,8 +413,16 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 			WheelBrake[i] = Torque;
 			SetWheelMaxBrakeTorque(i, Torque);
 		}
-		// With the handbrake on the tail comes round; without it the car would rather run wide than spin.
-		Grip *= bFront ? 1.f : bHandbrakeOn ? 0.8f : 1.03f;
+		// With the handbrake on the tail comes round; without it the car would rather run wide than spin. Backwards the front wheels are the tail.
+		if (!bFront && bHandbrakeOn)
+		{
+			// One second of it at 40 km/h turns the car by about 100 degrees; 0.8 gave 60, less than the street corner it is meant for.
+			Grip *= 0.65f;
+		}
+		else if (bFront == bBackwards)
+		{
+			Grip = FMath::Min(Grip * Hold, TipGrip * 1.15f);
+		}
 		// The engine multiplies by the material's own friction as well; take that out so that the table above is what counts.
 		const float Wanted = Grip / FMath::Max(0.1f, Material ? Material->Friction : 1.f);
 		if (FMath::Abs(Wanted - WheelGrip[i]) > 0.01f)
@@ -418,7 +441,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 			const float Small = FMath::PerlinNoise2D(FVector2D(Point.X, Point.Y) * 0.011);
 			const float Large = FMath::PerlinNoise2D(FVector2D(Point.X, Point.Y) * 0.0024 + FVector2D(31.7, 11.3));
 			const float Pace = FMath::Clamp(Speed / 1500.f, 0.1f, 1.f);
-			const float Bump = (Small * 0.55f + Large * 0.75f) * (Surface.Rough + (bFlat ? 0.35f : 0.f)) * Pace * Settings.RoadShake;
+			const float Bump = (Small * 0.55f * Fine + Large * 0.75f) * (Surface.Rough + (bFlat ? 0.35f : 0.f)) * Pace * Settings.RoadShake;
 			Body->AddForceAtLocation(FVector::UpVector * Bump * LoadPerWheel, Pose.TransformPosition(Spec->Wheels[i]));
 		}
 	}
@@ -430,6 +453,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 		const float Fade = FMath::Clamp(Speed / 150.f, 0.f, 1.f);
 		Body->AddForce(-Motion.GetSafeNormal() * Roll * LoadPerWheel * Fade);
 	}
+	HelpOut(DeltaSeconds, Driven);
 
 	if (Spec->bBike)
 	{
@@ -449,6 +473,35 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 			const float Accel = (LeanWanted - RollNow) * 62.f - RollRate * 14.f;
 			Body->AddTorqueInRadians(-Forward * Accel, NAME_None, true);
 		}
+	}
+}
+
+void UBCVehicleMovementComponent::HelpOut(float DeltaSeconds, int32 DrivenOnGround)
+{
+	const FTransform Pose = UpdatedPrimitive->GetComponentTransform();
+	if (FVector::DistSquared2D(Pose.GetLocation(), FreeAt) > FMath::Square(150.0))
+	{
+		FreeAt = Pose.GetLocation();
+		TriedFor[0] = TriedFor[1] = HangsFor = 0.f;
+	}
+	const double Pace = UpdatedPrimitive->GetPhysicsLinearVelocity().Size();
+	const FVector Up = Pose.GetUnitAxis(EAxis::Z);
+	if (FMath::Abs(DriveWanted) < 0.5f || Pace > 250.0 || Up.Z < 0.5)
+	{
+		return;
+	}
+	const bool bInTheAir = DrivenOnGround < (Spec->bBike ? 1 : 2);
+	if (Pace < 40.0)
+	{
+		TriedFor[DriveWanted < 0.f ? 1 : 0] += DeltaSeconds;
+		HangsFor += bInTheAir ? DeltaSeconds : 0.f;
+	}
+	// On its belly over a kerb or a rail: a push is enough. Wedged, when both pedals have been tried: nearly lifted out.
+	const bool bWedged = TriedFor[0] > 1.5f && TriedFor[1] > 1.5f;
+	if (bWedged || (bInTheAir && HangsFor > 0.7f))
+	{
+		const FVector Way = Pose.GetUnitAxis(EAxis::X) * (DriveWanted < 0.f ? -1.0 : 1.0);
+		UpdatedPrimitive->AddForce(Way * 550.0 + FVector::UpVector * (bWedged ? 800.0 : 350.0), NAME_None, true);
 	}
 }
 

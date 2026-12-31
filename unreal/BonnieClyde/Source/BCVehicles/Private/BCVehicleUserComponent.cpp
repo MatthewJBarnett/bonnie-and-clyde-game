@@ -212,6 +212,14 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Input.bHandbrake = Read(BCInput::Handbrake) > 0.5f;
 	}
 	Vehicle->SetDriverInput(Input);
+	// Whoever steps on the pedal wants to drive. An engine that boiled, ran dry or was switched off would else be a dead car without a word.
+	const bool bPedal = FMath::Abs(Input.Throttle) > 0.5f && Vehicle->GetSeatPhase(0) == EBCSeatPhase::Seated && !Vehicle->GetCondition().Has(BCVehicleFlag::Engine | BCVehicleFlag::Cranking);
+	WantsEngine = bPedal ? WantsEngine + DeltaTime : 0.f;
+	if (WantsEngine > 0.4f)
+	{
+		WantsEngine = -4.f;
+		ServerEngine(true);
+	}
 }
 
 // ---------------------------------------------------------------------------------------------------------------- server
@@ -558,6 +566,11 @@ void UBCVehicleUserComponent::ServerEngine_Implementation(bool bOn)
 	if (Vehicle && (!bOn || bMayStart))
 	{
 		Vehicle->SetEngineOn(bOn);
+		const FBCVehicleCondition& State = Vehicle->GetCondition();
+		if (bOn && !State.Has(BCVehicleFlag::Engine | BCVehicleFlag::Cranking))
+		{
+			ClientRefused(Vehicle->IsWrecked() ? TEXT("This car is wrecked. Get out and take another one.") : State.Fuel == 0 ? TEXT("The tank is empty. Get out and take another car.") : TEXT("The engine is dead. Get out and take another car."));
+		}
 	}
 }
 

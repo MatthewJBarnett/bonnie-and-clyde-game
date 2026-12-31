@@ -47,6 +47,9 @@ protected:
 	virtual void CreateWheels() override;
 
 private:
+	/** A car that hangs on its belly, or is wedged so that neither pedal moves it, is pushed until it is free. */
+	void HelpOut(float DeltaSeconds, int32 DrivenOnGround);
+
 	const FBCVehicleSpec* Spec = nullptr;
 	bool bSimulated = false;
 	float PowerNow = -1.f;
@@ -62,6 +65,12 @@ private:
 	float WheelGrip[4] = { 1.f, 1.f, 1.f, 1.f };
 	float SteerWanted = 0.f;
 	bool bHandbrakeOn = false;
+	/** The pedals of a human driver, -1 to 1. 0 for the computer, which frees itself. */
+	float DriveWanted = 0.f;
+	/** Where the car last moved freely, and the seconds of standing there on full throttle: forwards, backwards, without ground under a driven wheel. */
+	FVector FreeAt = FVector::ZeroVector;
+	float TriedFor[2] = { 0.f, 0.f };
+	float HangsFor = 0.f;
 	/** Brake torque last handed to each wheel. */
 	float WheelBrake[4] = { -1.f, -1.f, -1.f, -1.f };
 };

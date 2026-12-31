@@ -4,6 +4,7 @@
 #include "BCVehicleHullComponent.generated.h"
 
 class UBodySetup;
+class UPhysicalMaterial;
 
 /**
  * The rigid body of a vehicle: two invisible boxes, one for the chassis and one for the cabin. It is a static mesh component because that is what the
@@ -25,6 +26,8 @@ public:
 
 private:
 	UPROPERTY(Transient) TObjectPtr<UBodySetup> HullSetup;
+	/** How the body slides along things. The tyres have their own grip. */
+	UPROPERTY(Transient) TObjectPtr<UPhysicalMaterial> Smooth;
 	FBox ChassisBox = FBox(FVector(-190, -80, 30), FVector(190, 80, 110));
 	FBox CabinBox = FBox(FVector(-140, -70, 110), FVector(50, 70, 170));
 };

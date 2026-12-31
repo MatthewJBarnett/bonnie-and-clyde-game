@@ -1,6 +1,7 @@
 #include "BCVehicleHullComponent.h"
 
 #include "Engine/StaticMesh.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/BoxElem.h"
 #include "UObject/ConstructorHelpers.h"
@@ -52,6 +53,18 @@ void UBCVehicleHullComponent::SetBoxes(const FBox& Chassis, const FBox& Cabin)
 		}
 	}
 	HullSetup->CreatePhysicsMeshes();
+	if (!Smooth)
+	{
+		// Along a wall the body slides, whatever the wall is made of. With the engine's 0.7 and a bounce of 0.3 every wall and every other car held it fast or threw it back.
+		Smooth = NewObject<UPhysicalMaterial>(this, NAME_None, RF_Transient);
+		Smooth->Friction = 0.25f;
+		Smooth->Restitution = 0.05f;
+		Smooth->bOverrideFrictionCombineMode = true;
+		Smooth->FrictionCombineMode = EFrictionCombineMode::Min;
+		Smooth->bOverrideRestitutionCombineMode = true;
+		Smooth->RestitutionCombineMode = EFrictionCombineMode::Min;
+	}
+	SetPhysMaterialOverride(Smooth);
 	if (IsRegistered())
 	{
 		RecreatePhysicsState();

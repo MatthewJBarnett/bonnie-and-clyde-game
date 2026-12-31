@@ -913,6 +913,24 @@ def whole_physics():
     return None
 
 
+def lend_physics(everybody):
+    """Everybody who has not the body for falling of default.glb yet gets it, without being dressed again. How many."""
+    physics, lent = whole_physics(), 0
+    if not physics:
+        return 0
+    for person in everybody:
+        asset = LIB.load_asset(ROOT + '/DA_Body_' + person) if person != 'default' and LIB.does_asset_exist(ROOT + '/DA_Body_' + person) else None
+        body = asset.get_editor_property('body') if asset else None
+        if not body:
+            continue
+        for one, name in ((asset, 'physics'), (body, 'physics_asset')):
+            if one.get_editor_property(name) != physics:
+                one.set_editor_property(name, physics)
+                keep.later(one)
+                lent += one is body
+    return lent
+
+
 def build_body(person, folder, anim_set, masters, who):
     skinned = assets_in(folder, unreal.SkeletalMesh)
     if not skinned:
@@ -1058,7 +1076,7 @@ def _build(first):
         # Dressed by an older version that makes people look exactly the same. Or before there were such numbers (then it is a date), by functions that are the same as now.
         if old in same or old and '.' in old and before.get('dress') in (look, *same):
             STAMPS['dressed|' + person] = look
-    undressed = {person for person in everybody if person in fresh or 'default' in fresh or STAMPS.get('dressed|' + person) != look or not LIB.does_asset_exist(ROOT + '/DA_Body_' + person)}
+    undressed = {person for person in everybody if person in fresh or STAMPS.get('dressed|' + person) != look or not LIB.does_asset_exist(ROOT + '/DA_Body_' + person)}
     shared = get_or_create('DA_AnimSet', ROOT, unreal.BCAnimSet, data_factory(unreal.BCAnimSet))
 
     # The first of all brings the skeleton, the second the body for falling. Then the players, the kinds, and the rest.
@@ -1116,6 +1134,11 @@ def _build(first):
     if order:
         log('%d people in %.0f s, %.1f s each: %s' % (len(order), time.time() - start, (time.time() - start) / len(order), keep.spent()))
 
+    lent = lend_physics(everybody)
+    if lent:
+        keep.flush()
+        log('%d people got the body for falling of default.glb' % lent)
+
     clips, new = ROOT + '/Clips', 0
     todo = []
     for area in ('characters', 'cast', 'people'):  # people: short acts of our own, assets-src/people/acts.py
@@ -1151,6 +1174,9 @@ def _build(first):
     log('%d people, %d of them new or changed, %d new clips' % (len(everybody), made, new))
     keep.flush()
     failed = [person for person, files in everybody.items() if STAMPS.get('dressed|' + person) != look or not all(is_done(ROOT + '/' + person, path) for path in files)]
+    if everybody and not whole_physics():
+        # Everybody else is made and kept. Once the file is there, only this person is imported and lent to the others.
+        failed.append('default (SourceArt/cast/default.glb of the branch art-body is missing or has no body for falling)')
     failed += [name for name, path in {os.path.basename(path): path for path in todo}.items() if not is_done(clips, path)]
     if failed:
         # Said aloud, or build_all.py would take the step for done and never try them again.

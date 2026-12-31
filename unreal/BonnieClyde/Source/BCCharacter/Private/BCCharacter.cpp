@@ -219,7 +219,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 	}
 	TickGroundHold();
 
-	const bool bWantRagdoll = !ActiveSeat.Vehicle && bPhysicsReady
+	const bool bWantRagdoll = !ActiveSeat.Vehicle && GetMesh()->GetSkeletalMeshAsset()
 		&& (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || GetServerTime() < Knock.Until || GetWorld()->GetTimeSeconds() < LimpUntil);
 	if (bWantRagdoll && !bRagdoll)
 	{
@@ -1015,7 +1015,7 @@ void ABCCharacter::KnockDownAt(const FVector& ImpulseNs, float Seconds, const FV
 
 void ABCCharacter::OnRep_Knock()
 {
-	if (GetServerTime() > Knock.Until || !bPhysicsReady || ActiveSeat.Vehicle)
+	if (GetServerTime() > Knock.Until || ActiveSeat.Vehicle)
 	{
 		return;
 	}
@@ -1034,6 +1034,8 @@ void ABCCharacter::OnRep_Knock()
 void ABCCharacter::StartRagdoll(const FVector& Going, const FVector& Speed, const FVector& At, EBCFallHow How)
 {
 	USkeletalMeshComponent* Body = GetMesh();
+	// Asked again here, not only when they were dressed: nobody stays on their feet because of a file.
+	bPhysicsReady = bPhysicsReady || (Body && BCFall::Prepare(*Body));
 	if (bRagdoll || !bPhysicsReady || !Body)
 	{
 		return;

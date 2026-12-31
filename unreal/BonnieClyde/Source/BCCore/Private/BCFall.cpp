@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
@@ -46,8 +47,8 @@ namespace
 		{ TEXT("head"), nullptr, 12.f, 8.5f, 5.f, EFallTowards::Front, 5.f, 38.f, 28.f, 50.f },
 		{ TEXT("upper_arm_l"), TEXT("lower_arm_l"), 0.f, 4.5f, 2.2f, EFallTowards::Front, 45.f, 80.f, 65.f, 45.f },
 		{ TEXT("upper_arm_r"), TEXT("lower_arm_r"), 0.f, 4.5f, 2.2f, EFallTowards::Front, 45.f, 80.f, 65.f, 45.f },
-		{ TEXT("lower_arm_l"), TEXT("hand_l"), 0.f, 3.8f, 1.4f, EFallTowards::Front, 68.f, 66.f, 6.f, 35.f },
-		{ TEXT("lower_arm_r"), TEXT("hand_r"), 0.f, 3.8f, 1.4f, EFallTowards::Front, 68.f, 66.f, 6.f, 35.f },
+		{ TEXT("lower_arm_l"), TEXT("hand_l"), 0.f, 3.8f, 1.4f, EFallTowards::Front, 48.f, 78.f, 6.f, 35.f },
+		{ TEXT("lower_arm_r"), TEXT("hand_r"), 0.f, 3.8f, 1.4f, EFallTowards::Front, 48.f, 78.f, 6.f, 35.f },
 		{ TEXT("hand_l"), nullptr, 9.f, 3.6f, 0.7f, EFallTowards::Front, 0.f, 45.f, 20.f, 10.f },
 		{ TEXT("hand_r"), nullptr, 9.f, 3.6f, 0.7f, EFallTowards::Front, 0.f, 45.f, 20.f, 10.f },
 		{ TEXT("upper_leg_l"), TEXT("lower_leg_l"), 0.f, 7.2f, 7.5f, EFallTowards::Front, 40.f, 58.f, 28.f, 25.f },
@@ -103,10 +104,10 @@ namespace
 	UPhysicsAsset* MakeFallAsset(const USkeletalMesh& Mesh)
 	{
 		const FFallBones Bones(Mesh);
-		for (const FFallPart& Part : FallParts)
+		// Without these nobody can be built. A missing spine, hand or foot is left out.
+		for (const TCHAR* Needed : { TEXT("hips"), TEXT("chest"), TEXT("neck"), TEXT("head"), TEXT("upper_arm_l"), TEXT("upper_arm_r"), TEXT("lower_arm_l"), TEXT("lower_arm_r"), TEXT("upper_leg_l"), TEXT("upper_leg_r"), TEXT("lower_leg_l"), TEXT("lower_leg_r"), TEXT("foot_l"), TEXT("foot_r") })
 		{
-			const int32 Bone = Bones.Find(Part.Bone);
-			if (Bone == INDEX_NONE || (Part.EndBone && Bones.Find(Part.EndBone) == INDEX_NONE) || FMath::Abs(Bones.Pose[Bone].GetScale3D().GetAbsMax() - 1.0) > 0.02)
+			if (Bones.Find(Needed) == INDEX_NONE || Bones.Pose[Bones.Find(Needed)].GetScale3D().GetAbsMin() < 0.0001)
 			{
 				return nullptr;
 			}
@@ -116,7 +117,7 @@ namespace
 		const FVector Legs = Bones.Place(TEXT("upper_leg_r")) - Bones.Place(TEXT("upper_leg_l"));
 		const FVector Right = (Legs - Up * FVector::DotProduct(Legs, Up)).GetSafeNormal();
 		const FVector Front = FVector::CrossProduct(Right, Up);
-		// The head of somebody of 175 cm turns about 150 cm above the ankles.
+		// The head of somebody of 175 cm turns about 148 cm above the ankles; measured on default.glb: 150.
 		const double Size = FVector::DotProduct(Bones.Place(TEXT("head")) - Bones.Place(TEXT("foot_l")), Up) / 148.0;
 		if (Front.IsNearlyZero(0.5) || Size < 0.4 || Size > 1.6)
 		{
@@ -132,9 +133,14 @@ namespace
 		Skin->RestitutionCombineMode = EFrictionCombineMode::Min;
 
 		TMap<int32, int32> BodyOf;
+		TArray<bool> Inner;
 		for (const FFallPart& Part : FallParts)
 		{
 			const int32 Bone = Bones.Find(Part.Bone);
+			if (Bone == INDEX_NONE)
+			{
+				continue;
+			}
 			const FTransform& Place = Bones.Pose[Bone];
 			int32 Before = Bones.Skeleton.GetParentIndex(Bone);
 			while (Before != INDEX_NONE && !BodyOf.Contains(Before))
@@ -147,16 +153,17 @@ namespace
 				return nullptr;
 			}
 			FVector Start = Place.GetLocation();
-			FVector End = Part.EndBone ? Bones.Place(Part.EndBone) : Start;
+			const bool bEnds = Bones.Find(Part.EndBone) != INDEX_NONE;
+			FVector End = bEnds ? Bones.Place(Part.EndBone) : Start;
 			if (bHips)
 			{
 				Start = Hips - Right * 6.0 * Size;
 				End = Hips + Right * 6.0 * Size;
 			}
-			else if (!Part.EndBone)
+			else if (!bEnds)
 			{
-				const FVector On = Part.Mass > 3.f ? Up : (Start - Bones.Pose[Before].GetLocation()).GetSafeNormal();
-				End = Start + On * Part.Length * Size;
+				const FVector On = Part.Towards == EFallTowards::Down ? Front : Part.Mass > 3.f ? Up : (Start - Bones.Pose[Before].GetLocation()).GetSafeNormal();
+				End = Start + On * FMath::Max(Part.Length, 9.f) * Size;
 			}
 			const double Long = FVector::Dist(Start, End);
 			const FVector Along = Long > 1.0 ? (End - Start) / Long : Up;
@@ -168,7 +175,9 @@ namespace
 			Setup->bConsiderForBounds = true;
 			Setup->PhysMaterial = Skin;
 			const double Radius = Part.Radius * Size;
-			FKSphylElem Capsule(static_cast<float>(Radius), static_cast<float>(FMath::Max(1.0, Long - Radius * (bHips ? 0.0 : 1.0))));
+			// Shapes are scaled with their bone, so a skeleton that was made in metres needs them in metres.
+			const double Unit = Place.GetScale3D().GetAbsMax();
+			FKSphylElem Capsule(static_cast<float>(Radius / Unit), static_cast<float>(FMath::Max(1.0, Long - Radius * (bHips ? 0.0 : 1.0)) / Unit));
 			Capsule.Center = Place.InverseTransformPosition((Start + End) * 0.5);
 			Capsule.Rotation = FQuat::FindBetweenNormals(FVector::UpVector, Place.InverseTransformVectorNoScale(Along)).Rotator();
 			Setup->AggGeom.SphylElems.Add(Capsule);
@@ -180,6 +189,7 @@ namespace
 			Setup->CreatePhysicsMeshes();
 			const int32 Body = Asset->SkeletalBodySetups.Add(Setup);
 			BodyOf.Add(Bone, Body);
+			Inner.Add(Part.Mass > 4.f || (Part.EndBone && FString(Part.Bone).StartsWith(TEXT("upper_"))));
 			if (bHips)
 			{
 				continue;
@@ -187,6 +197,12 @@ namespace
 
 			const FVector Towards = Part.Towards == EFallTowards::Front ? Front : Part.Towards == EFallTowards::Back ? -Front : -Up;
 			FVector Hinge = FVector::CrossProduct(Along, Towards).GetSafeNormal();
+			if (FString(Part.Bone).StartsWith(TEXT("lower_arm")))
+			{
+				// Elbows were modelled a little bent: that shows which way they bend, and not towards the front of the body.
+				const FVector Bend = FVector::CrossProduct((Start - Bones.Pose[Before].GetLocation()).GetSafeNormal(), Along);
+				Hinge = Bend.Size() > 0.15 ? Bend.GetSafeNormal() : Hinge;
+			}
 			if (Hinge.IsNearlyZero())
 			{
 				Hinge = Right;
@@ -215,13 +231,11 @@ namespace
 			Asset->DisableCollision(Body, BodyOf[Before]);
 		}
 		// What overlaps when somebody stands. Forearms and shins still strike the trunk and each other.
-		const auto Trunk = [](int32 Body) { return Body < 4; };
-		const auto Upper = [](int32 Body) { return Body == 4 || Body == 5 || Body == 10 || Body == 11; };
 		for (int32 One = 0; One < Asset->SkeletalBodySetups.Num(); ++One)
 		{
 			for (int32 Two = One + 1; Two < Asset->SkeletalBodySetups.Num(); ++Two)
 			{
-				if ((Trunk(One) || Upper(One)) && (Trunk(Two) || Upper(Two)))
+				if (Inner[One] && Inner[Two])
 				{
 					Asset->DisableCollision(One, Two);
 				}
@@ -401,6 +415,20 @@ void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float Delta
 		GFalling.AddUnique(&Body);
 	}
 	const double Age = Body.GetWorld()->GetTimeSeconds() - State.Since;
+	if ((State.WaterIn -= DeltaSeconds) <= 0.f)
+	{
+		State.WaterIn = 0.25f;
+		const FVector Here = Body.GetBoneLocation(Hips);
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(Body.GetWorld());
+		FBCWaterSample Sample;
+		State.Water = Map && Map->IsReady() && Map->GetWater(Here, Sample) ? static_cast<float>(Sample.SurfaceZ - Here.Z) : 0.f;
+	}
+	if (State.Water > 5.f)
+	{
+		// A body floats, just under the surface, and the water brakes it.
+		const FVector Drift = Body.GetPhysicsLinearVelocity(Hips);
+		Body.AddForceToAllBodiesBelow(FVector(0.0, 0.0, 980.0 * FMath::Clamp(State.Water / 20.0, 0.0, 1.3)) - Drift * 2.0, Hips, true, true);
+	}
 	const float Power = FMath::Clamp(CVarFallMuscles.GetValueOnGameThread(), 0.f, 3.f);
 	const float Want = bAlive ? (Age < 0.4 || Pace > 150.0 ? 1.f : 0.3f) * Power : 0.f;
 	// Out cold or dead the strength goes within half a second, not from one frame to the next.

@@ -33,8 +33,8 @@ struct FBCSheet
 	}
 };
 FBCSheet Q; Q.T = Sheet; Q.S = SheetSampler;
-// Fire has 25,000 candela a square metre, which at night, to an eye that has got used to the dark, would be a white hole. A photographer exposes for the fire.
-float level = min(25000.0, 2.4 / max(Eye, 0.0000001));
+// Fire has some 40,000 candela a square metre, which at night, to an eye that has got used to the dark, would be a white hole. A photographer exposes for the fire.
+float level = min(42000.0, 2.4 / max(Eye, 0.0000001));
 '''
 FLAME = SHEET + '''
 float3 s = Q.Read(UV, ddx(UV), ddy(UV), fmod(Seed * 64 + Seconds * 30, 64), frac(Seed * 7.31), true);
@@ -42,14 +42,14 @@ float3 s = Q.Read(UV, ddx(UV), ddy(UV), fmod(Seed * 64 + Seconds * 30, 64), frac
 float open_ = saturate(Life * 5) * saturate((1 - Life) * 3) * saturate(Opacity);
 float left = saturate((s.r + 0.6 * s.g - 1.5 * (1 - open_)) * 3);
 float light = s.r * left;
-return float4(Q.Fire(s.g) * light * level * Soft, saturate(0.55 * s.b + 0.2 * light) * left * Soft);
+return float4(Q.Fire(s.g) * light * level * Soft, saturate(0.8 * s.b + 0.25 * light) * left * Soft);
 '''
 # Smoke: Out rgb light of its own, a cover. The colour that the sun lights comes from SMOKE_SHADE.
 SMOKE = SHEET + '''
 float3 s = Q.Read(UV, ddx(UV), ddy(UV), saturate(Life) * 62.9, frac(Seed * 7.31), false);
 // Lit from below by the flames it comes out of; above 1 the whole ball burns.
-float hot = saturate(Glow * (0.55 * s.b * s.b + 0.45 * saturate(Glow - 1) * (0.4 + s.r)));
-return float4(Q.Fire(hot) * hot * level * 0.5 * s.r, saturate(s.r * 1.25) * Opacity);
+float hot = saturate(Glow * (0.55 * s.b * s.r * s.r + 0.45 * saturate(Glow - 1) * (0.4 + s.r)));
+return float4(Q.Fire(hot) * hot * min(level, 6000.0) * 0.4 * s.r, saturate(s.r * 1.5) * Opacity);
 '''
 SMOKE_SHADE = SHEET + '''
 float3 s = Q.Read(UV, ddx(UV), ddy(UV), saturate(Life) * 62.9, frac(Seed * 7.31), false);

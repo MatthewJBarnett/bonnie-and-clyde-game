@@ -1846,11 +1846,11 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 		return Count;
 	};
 	// Petrol, oil and rubber burn black. At first it is hardly more than smoke; later the smoke is lit red from below.
-	for (int32 i = Due(3, FMath::Lerp(4.f, 13.f, FireNow)); i > 0; --i)
+	for (int32 i = Due(3, FMath::Lerp(5.f, 16.f, FireNow)); i > 0; --i)
 	{
 		const FTongue& Tongue = Tongues[FMath::RandRange(0, FMath::Max(1, Alight) - 1)];
-		const FVector At = Pose.TransformPosition(Tongue.At + FVector(0.0, 0.0, 55.0 + 70.0 * FireNow));
-		Effects.Smoke(At, Velocity * 0.35 + FVector(FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(-30.f, 30.f), 190.0 + 90.0 * FireNow), FLinearColor(0.02f, 0.018f, 0.017f), FMath::Lerp(0.45f, 0.9f, FireNow), 70.f, FMath::Lerp(200.f, 470.f, FireNow), FMath::Lerp(2.6f, 5.2f, FireNow), 38.f, 0.8f * FireNow);
+		const FVector At = Pose.TransformPosition(Tongue.At + FVector(0.0, 0.0, 45.0 + 45.0 * FireNow));
+		Effects.Smoke(At, Velocity * 0.35 + FVector(FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(-30.f, 30.f), 190.0 + 90.0 * FireNow), FLinearColor(0.02f, 0.018f, 0.017f), FMath::Lerp(0.4f, 0.95f, FireNow), 90.f, FMath::Lerp(220.f, 520.f, FireNow), FMath::Lerp(2.6f, 5.2f, FireNow), 38.f, 0.8f * FireNow);
 	}
 	if (Distance < 5000.f)
 	{

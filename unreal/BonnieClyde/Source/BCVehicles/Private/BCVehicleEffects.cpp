@@ -299,9 +299,10 @@ void ABCVehicleEffects::TickClouds(UInstancedStaticMeshComponent* Component, FPo
 			const FQuat Facing = FRotationMatrix::MakeFromZX(ToEye, FVector(0.0, 0.0, 1.0) + ToEye * 0.01).ToQuat() * FQuat(FVector::UpVector, (P.Seed - 0.5f) * 0.7f + T * (P.Seed - 0.5f) * 0.6f);
 			Pool.Poses[i] = FTransform(Facing, P.Location, FVector(Size / 100.0));
 			// In quickly, out slowly.
-			Fade = FMath::Clamp(T * 9.f, 0.f, 1.f) * FMath::Square(1.f - T);
+			// The black smoke of a fire stays thick for longer than dust.
+			Fade = FMath::Clamp(T * 9.f, 0.f, 1.f) * (P.Glow > 0.f ? 1.f - T * T : FMath::Square(1.f - T));
 		}
-		const float Data[8] = { P.Color.R, P.Color.G, P.Color.B, P.Opacity * Fade, P.Seed, T, P.Age, P.Glow * FMath::Square(1.f - T) };
+		const float Data[8] = { P.Color.R, P.Color.G, P.Color.B, P.Opacity * Fade, P.Seed, T, P.Age, P.Glow * FMath::Cube(1.f - T) };
 		Component->SetCustomData(i, MakeArrayView(Data, 8), false);
 	}
 	Component->BatchUpdateInstancesTransforms(0, Pool.Poses, true, true, true);

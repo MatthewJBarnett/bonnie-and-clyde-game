@@ -2,6 +2,7 @@
 
 #include "BCAppearanceComponent.h"
 #include "BCCharacter.h"
+#include "BCFall.h"
 #include "BCFeel.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
@@ -456,7 +457,7 @@ void ABCPlayerController::AnswerReady()
 		const UBCAppearanceComponent* Clothes = HomeCharacter->GetAppearance();
 		const bool bMesh = Mesh && Mesh->GetSkeletalMeshAsset();
 		const bool bMoves = bMesh && Mesh->GetAnimInstance() && Clothes && Clothes->GetAnimSet();
-		const bool bFalls = bMesh && Mesh->GetPhysicsAsset();
+		const bool bFalls = bMesh && BCFall::IsWhole(Mesh->GetPhysicsAsset());
 		Words = FString::Printf(TEXT("%s, model %s, movements %s, physics %s"), *HomeCharacter->GetName(), bMesh ? TEXT("there") : TEXT("missing"), bMoves ? TEXT("there") : TEXT("missing"), bFalls ? TEXT("there") : TEXT("missing"));
 		return bMesh && bMoves && bFalls ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
 	});

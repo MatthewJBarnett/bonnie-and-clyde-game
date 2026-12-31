@@ -287,10 +287,7 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 	{
 		Main->SetPhysicsAsset(Physics);
 	}
-	else
-	{
-		BCReady::Silent(FName(*(TEXT("physics of ") + CastId.ToString())), TEXT("This person does not fall over when hit. build_all.py, step characters."));
-	}
+	// None: OnBodyReady makes one from the bones, see BCFall.h.
 
 	if (GetNetMode() != NM_DedicatedServer)
 	{

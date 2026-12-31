@@ -29,6 +29,9 @@ struct FBCFallState
 	bool bHeavy = false;
 	/** Many fall at the same time: less precise, and quicker at rest. */
 	bool bCrowded = false;
+	/** Height of the water over the hips, cm; looked up four times a second. */
+	float Water = 0.f;
+	float WaterIn = 0.f;
 	bool bResting = false;
 };
 
@@ -44,7 +47,8 @@ struct FBCFallReport
 /**
  * Everybody falls in the same way: ABCCharacter and ABCNPCCharacter use this.
  * The physics of a body is made here from the bones of the person, not by the importer. An imported one may have two bodies, or joints without limits, and then somebody
- * stayed on their feet when a car hit them. This one always has 16 bodies with the weight of a person and joints that bend as far as those of people.
+ * stayed on their feet when a car hit them, or there is none at all. This one always has 16 bodies with the weight of a person and joints that bend as far as those of people.
+ * The rule: this one wins, always. The imported one is used only if the bones are not those of a person, or with bc.Fall.OwnBody 0, and only if it is whole.
  */
 namespace BCFall
 {

@@ -2477,7 +2477,7 @@ void UBCUISubsystem::GatherPrompt()
 			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = FString::Printf(TEXT("%s, or something else (%d more)"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
+				More.Text = Seen.Options[0].Label.ToString();
 				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
 			}
 			else if (bList)

@@ -12,7 +12,7 @@ ITEMS = {
     'shelf_bottles': (1.73, 0.38, 2.25, 1), 'shelf_drugs': (1.73, 0.39, 2.25, 1), 'shelf_shoes': (1.8, 0.4, 2.1, 1), 'table_display': (1.64, 0.83, 0.99, 1), 'barrel_goods': (0.6, 0.6, 0.9, 1), 'sack_stack': (1.67, 0.84, 0.64, 1),
     'rack_clothes': (1.6, 0.6, 1.6, 1), 'dress_form': (0.5, 0.5, 1.6, 1), 'gun_rack': (1.6, 0.35, 1.9, 1), 'mirror_tall': (0.7, 0.25, 1.8, 1), 'cash_register': (0.61, 0.47, 0.66, 0), 'scale_counter': (0.35, 0.34, 0.56, 0),
     'icebox_soda': (1.2, 0.7, 0.95, 1), 'meat_case': (1.8, 0.8, 1.2, 1), 'coffee_grinder': (0.49, 0.51, 0.59, 0), 'candy_jars': (0.8, 0.25, 0.3, 0), 'sewing_table': (0.94, 0.46, 1.09, 1), 'barber_chair': (0.75, 1.1, 1.2, 1),
-    'barber_station': (1.4, 0.4, 2.0, 1), 'pool_table': (2.59, 1.47, 0.88, 1), 'cue_rack': (0.8, 0.12, 1.3, 0), 'washing_machine': (0.9, 0.8, 1.1, 1), 'ironing_table': (1.5, 0.5, 0.9, 1),
+    'barber_station': (1.4, 0.4, 2.0, 1), 'pool_table': (2.59, 1.47, 0.88, 1), 'cue_rack': (0.8, 0.12, 1.3, 0), 'washing_machine': (1.42, 0.72, 1.1, 1), 'ironing_table': (1.63, 0.83, 0.99, 1),
     # bank and office
     'teller_cage': (1.56, 0.81, 2.27, 1), 'bank_vault_door': (3.09, 0.95, 2.73, 0), 'safe': (0.8, 0.8, 1.09, 1), 'safe_small': (0.56, 0.6, 0.69, 1), 'deposit_boxes': (1.5, 0.45, 2.1, 1), 'desk_banker': (1.62, 0.89, 0.77, 1),
     'desk_plain': (1.47, 0.81, 1.08, 1), 'chair_office': (0.63, 0.61, 0.88, 0), 'chair_wood': (0.44, 0.52, 0.92, 0), 'filing_cabinet': (0.51, 0.75, 1.36, 1), 'writing_stand': (1.57, 0.67, 1.31, 1), 'bench_wood': (1.82, 0.6, 0.94, 1),
@@ -30,7 +30,7 @@ ITEMS = {
     'lamp_table': (0.35, 0.35, 0.55, 0), 'lamp_floor': (0.4, 0.4, 1.7, 1), 'lamp_oil': (0.18, 0.18, 0.4, 0), 'clutter_kitchen': (0.6, 0.4, 0.3, 0), 'clutter_papers': (0.5, 0.35, 0.12, 0), 'clutter_bottles': (0.4, 0.3, 0.3, 0),
     'clutter_plates': (0.7, 0.45, 0.12, 0), 'trunk': (1.04, 0.56, 0.55, 1), 'shelf_wall': (1.0, 0.25, 0.4, 0), 'bookshelf_low': (1.1, 0.3, 1.1, 1), 'washtub': (0.65, 0.65, 0.35, 1), 'curtain_line': (2.0, 0.05, 1.9, 0), 'newspapers_wall': (2.0, 0.02, 2.0, 0),
     # work and storage
-    'workbench': (2.02, 0.95, 1.21, 1), 'tool_board': (1.6, 0.1, 1.1, 0), 'tyre_stack': (0.83, 0.8, 0.45, 1), 'oil_drum': (0.6, 0.6, 0.9, 1), 'engine_hoist': (1.2, 1.6, 2.2, 1), 'crate': (0.9, 0.7, 0.65, 1), 'crate_stack': (1.5, 1.0, 1.5, 1),
+    'workbench': (2.02, 0.95, 1.21, 1), 'tool_board': (1.6, 0.1, 1.1, 0), 'tyre_stack': (0.83, 0.8, 0.45, 1), 'oil_drum': (0.6, 0.6, 0.9, 1), 'engine_hoist': (2.42, 1.36, 2.2, 1), 'crate': (0.9, 0.7, 0.65, 1), 'crate_stack': (1.5, 1.0, 1.5, 1),
     'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.73, 0.39, 2.25, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.2, 0.6, 0.9, 1),
     'tack_wall': (1.2, 0.25, 1.2, 0), 'plough': (1.5, 0.8, 0.9, 1), 'still_pot': (1.6, 1.2, 1.9, 1), 'mash_barrels': (1.4, 0.7, 1.0, 1), 'jug_row': (0.9, 0.25, 0.3, 0), 'coal_heap': (1.5, 1.2, 0.7, 1), 'furnace': (1.2, 1.2, 1.9, 1),
     'gin_stand': (2.2, 1.4, 2.2, 1), 'saw_table': (3.0, 1.4, 1.1, 1), 'ammo_crates': (1.2, 0.6, 0.7, 1), 'locker': (0.9, 0.5, 1.9, 1), 'rifle_rack': (1.8, 0.45, 1.5, 1), 'coffin': (0.7, 2.0, 0.55, 1),
@@ -1291,7 +1291,15 @@ def better(f, use, name, rnd):
                 return None
             return t
         return go
-    f.put, f.mid = tried(put), tried(mid)
+    def clear(side, name, **k):
+        # Not before a telephone, a clock or a picture that hangs there already.
+        t = put(side, name, **k)
+        if t and any(s == side and abs(u - t['u']) < (w + ITEMS[name][0]) / 2 and z0 < ITEMS[name][2] + 0.4 * (z1 - z0 > 0.6) for s, u, w, z0, z1 in f.hung):
+            f.items[:] = [i for i in f.items if i is not t]
+            f.blocks[:] = [b for b in f.blocks if b[5] is not t]
+            return None
+        return t
+    f.put, f.mid = tried(clear), tried(mid)
     if not any(i['n'] in BEDS for i in f.items):
         # The bed had to go, and the place to lie down hung in the air.
         f.marks = [m for m in f.marks if m['t'] != 'bed']
@@ -1535,6 +1543,14 @@ def furnish(plan, room, rnd, power=True, wear=0.3, use=None, name=None, again=No
         gone += f.settle()
     if again:
         stock(f, use, again)
+        for m in f.marks:
+            # Whoever stands somewhere stands on the floor and not in a table.
+            if m['t'] in ('stand', 'work') and any(b[0] - 0.2 < m['x'] < b[2] + 0.2 and b[1] - 0.2 < m['y'] < b[3] + 0.2 and b[4] > 0.3 for b in f.blocks):
+                spots = [(math.hypot(dx, dy), m['x'] + dx, m['y'] + dy) for dx in (k * 0.15 for k in range(-8, 9)) for dy in (k * 0.15 for k in range(-8, 9))]
+                for _, x, y in sorted(spots):
+                    if f._free((x - 0.22, y - 0.22, x + 0.22, y + 0.22), keeps=False):
+                        m['x'], m['y'] = round(x, 3), round(y, 3)
+                        break
     for i in f.items:
         i.pop('at', None)
     f.bright()

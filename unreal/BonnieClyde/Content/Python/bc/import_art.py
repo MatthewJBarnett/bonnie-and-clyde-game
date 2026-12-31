@@ -354,7 +354,8 @@ def only_known(master, scalars, vectors, textures, switches):
 
 
 # Candela a square metre of what shines in the kits. Their own numbers are only relative. Sources: "Lamps" in docs/unreal/environment.md.
-SHINE = dict(bulb=9000., milk=2500., shade=400., window_lit=100., stained=40., neon=1800.)
+# An opal globe of 25 cm with 900 lumens in it has 1500 nits. As bright as a bare bulb it flared green (shots/app2_street_night.jpg).
+SHINE = dict(bulb=9000., milk=1500., shade=220., window_lit=100., stained=40., neon=1800.)
 
 
 def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr, road=False, name=''):

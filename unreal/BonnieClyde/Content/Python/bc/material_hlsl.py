@@ -131,9 +131,11 @@ float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
 	float2 wide2 = float2(dot(plan, float2(0.423, -0.906)), dot(plan, float2(0.906, 0.423)));
 	float3 wide = F.Read(Masks1, Masks1Sampler, wide1 / 1700.0, (step_ / 1700.0).xx * float2(1, 0), (step_ / 1700.0).xx * float2(0, 1)).rgb;
 	float3 vast = F.Read(Masks1, Masks1Sampler, wide2 / 5900.0, (step_ / 5900.0).xx * float2(1, 0), (step_ / 5900.0).xx * float2(0, 1)).rgb;
-	shade += 0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5);
+	// Rain and sun make these patches, and neither comes into a room: there they looked like a flood behind the paint.
+	float outside = lerp(1 - 0.75 * RoomWear, 1, open);
+	shade += (0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5)) * outside;
 	// Drier here, damper there: a little of the hue moves as well.
-	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro));
+	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro) * outside);
 }
 // A whole wall: broad, faint runs of forty summers of rain, and paint and brick bleached on the side of the sun. North is +X.
 [branch] if (moves < 0.5 && wall * WallAge * Macro > 0.01)
@@ -201,7 +203,7 @@ float lived = Reach > 0 ? RoomWear * (1 - open) * (1 - moves) : 0;
 	else if (UpN.z < -0.9)
 	{
 		// Forty years of stoves, lamps and cigars.
-		c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.58), lived * (0.35 + 0.65 * smoothstep(0.3, 0.8, 0.7 * big.r + 0.3 * mid.r)));
+		c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.58), lived * (0.60 + 0.30 * smoothstep(0.1, 0.9, big.r)));
 	}
 	else if (Rise.y > 210 && Rise.y < 700)
 	{

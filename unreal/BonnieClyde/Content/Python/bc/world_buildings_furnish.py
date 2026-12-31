@@ -51,7 +51,7 @@ LAMPS = {
 ROOM_LAMP = dict(shop='schoolhouse100', cafe='fan60', bar='pendant75', banking='globe150', public='globe150', lobby='chandelier', living='floor60', dining='pendant75', kitchen='bulb60', bed='table40', office='schoolhouse100', manager='table40',
                  garage='work200', warehouse='work200', work='work200', nave='schoolhouse100', court='globe150', waiting='globe150', ward='schoolhouse100', gym='work200', casino='pendant75', stage='stage', barn='oil', stable='oil',
                  cellar='bulb40', storage='bulb40', back='bulb40', store='bulb40', hall='bulb40', landing='bulb40', stair='bulb40', bath='bulb40', wc='bulb40', cell='bulb40', cellblock='bulb60', guard='pendant75', teller='pendant75', vault='bulb60',
-                 press='work200', records='bulb60', armoury='bulb60', hidden='oil', tunnel='bulb40', dressing='bulb60', bunk='bulb60', booth='bulb40', floor='schoolhouse100', surgery='globe150', library='table40')
+                 press='work200', records='bulb60', armoury='bulb60', hidden='oil', tunnel='bulb40', dressing='bulb60', bunk='bulb60', booth='bulb40', floor='schoolhouse100', auditorium='schoolhouse100', surgery='globe150', library='table40')
 # Side walls in building space: yaw of something that stands with its back to the wall.
 FACING = {'b': 0.0, 'l': 90.0, 'f': 180.0, 'r': 270.0}
 
@@ -1016,6 +1016,13 @@ def r_auditorium(f):
                 f.add('theatre_seats', px, py, 0, 180)
                 f.mark('seat', x=px, y=py - 0.6, z=0.45, yaw=180, role='audience')
                 f.mark('seat', x=px, y=py + 0.6, z=0.45, yaw=180, role='audience')
+    if f.power:
+        # Opal globes along both walls, turned down while the picture runs.
+        for x in (f.x0 + 4.5 + 4.5 * i for i in range(int((f.x1 - f.x0 - 5.0) / 4.5) + 1)):
+            for y, s, yaw in ((f.y0 + 0.02, 1, 90.0), (f.y1 - 0.02, -1, 270.0)):
+                f.add('lamp_globe_wall', x, y, 2.3, yaw, block=0)
+                f.lights.append(dict(x=round(x, 3), y=round(y + s * 0.42, 3), z=2.35, lm=230, k=2350, r=6.0, f=None, room=f.room.id))
+        f.lamps(ROOM_LAMP['auditorium'])
 
 
 def r_booth(f):

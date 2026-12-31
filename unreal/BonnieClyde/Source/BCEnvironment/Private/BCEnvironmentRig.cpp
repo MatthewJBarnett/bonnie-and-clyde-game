@@ -836,7 +836,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.AutoExposureSpeedDown = 1.1f;
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
-	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.70 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
 
 	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
 	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);

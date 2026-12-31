@@ -27,7 +27,7 @@ mat('metal_trim', 'paintmetal', 1.2, tint='b9ae94', var=.04, group='paint'); mat
 mat('copper', 'copper', 1.5, var=.08); mat('brass', None, 1., color='9c8452', metal=1., rough=.4); mat('bronze', 'bronze', 1.5, var=.05)
 mat('tar', 'tar', 2.5, var=0.); mat('asphalt', 'asphalt', 1., palette=['7d5146', '6e4a42', '8a5e50', '664740', '7a5a4e'], group='shingle'); mat('asphalt_green', 'asphalt', 1., palette=['5f6d5c', '55614f', '6c7a66', '4e594b'], group='shingle')
 mat('cedar', 'cedar', 1.2, var=.45); mat('claytile', 'claytile', 1.2, var=.35)
-mat('plaster', 'plaster', 2.5, tint='d8ceb4', var=0., group='paint'); mat('stucco', 'stucco', 2.5, tint='dccdaa', var=0., group='paint'); mat('tin_ceiling', 'paintmetal', 1.2, tint='e0d9c6', var=0., group='paint')
+mat('plaster', 'plaster', 2.5, tint='d8ceb4', var=0., group='paint'); mat('stucco', 'stucco', 2.5, tint='dccdaa', var=0., group='paint'); mat('tin_ceiling', 'tinceiling', 1.2, tint='e0d9c6', var=0., group='paint')
 mat('wallpaper', 'wallpaper', 1.25, var=0.); mat('marble', 'marble', 2.5, var=.06); mat('wainscot', 'beadboard', 1.28, var=.08); mat('marblefloor', 'marblefloor', 2.4, var=.03); mat('hextile', 'hextile', 1.25, var=0.); mat('lino', 'lino', 1.25, var=0.)
 mat('canvas', 'canvas', .8, tint='5b6b4a', var=0., group='paint'); mat('canvas_b', 'canvas', .8, tint='e0d6bd', var=0.); mat('curtain', 'curtain', .6, tint='cbbd9c', var=.1, group='paint', sheen=1)
 mat('shade', 'curtain', .6, tint='a98f5f', var=.1, night=.8); mat('window_lit', 'curtain', .6, tint='e8c88c', var=.1, night=4.)

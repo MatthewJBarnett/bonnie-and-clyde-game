@@ -1533,8 +1533,33 @@ def furniture(o):
 HUNG = re.compile(r'picture|mirror_wall|clock_wall|calendar|map_wall|poster|wanted|telephone_wall|shelf_wall|key_rack|tool_board|tack_wall|cue_rack|newspapers|departures')
 
 
+def picture_screen(o, x, y, z, yaw, size, layer):
+    """The end wall of a picture house: the white sheet in its black border, red curtains drawn aside in folds, and a valance over it all."""
+    d, w, top = size[1], size[0], size[2]
+    a = math.radians(yaw)
+
+    def put(mat, x0, y0, z0, x1, y1, z1, tint, c=None):
+        lx, ly = (x0 + x1) / 2, (y0 + y1) / 2
+        o.box(mat, x0, y0, z0, x1, y1, z1, c=c, layer=layer, tint=tint, yaw=yaw, about=(x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a), z + (z0 + z1) / 2))
+
+    put('curtain', -d / 2, -w / 2, 0.0, -d / 2 + 0.06, w / 2, top, '0b0a0a', SOLID)
+    put('curtain', -d / 2 + 0.06, -w / 2 + 0.75, 0.75, -d / 2 + 0.075, w / 2 - 0.75, top - 0.45, 'f0ece2')
+    folds = 9
+    for s in (-1, 1):
+        for i in range(folds):
+            # The folds are uneven, as cloth hangs.
+            deep = 0.05 * (i % 2) + 0.012 * math.sin(i * 2.3 + s)
+            y0 = s * (w / 2 - 0.105 * i) - 0.0525
+            put('curtain', -d / 2 + 0.085, y0, 0.03, -d / 2 + 0.15 + deep, y0 + 0.105, top - 0.02, '5a1418')
+    for i in range(int(w / 0.15)):
+        y0 = -w / 2 + 0.15 * i
+        put('curtain', -d / 2 + 0.16, y0, top - 0.42 - 0.03 * (i % 2), -d / 2 + 0.25 + 0.03 * (i % 2), y0 + 0.15, top, '6a1a1c')
+
+
 def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=False):
     cat = o.cat
+    if name == 'movie_screen' and not cat.has('movie_screen'):
+        return picture_screen(o, x, y, z, yaw, size, layer)
     found = cat.find('thing ' + name, re.escape(name), re.escape(name) + r'_[a-z0-9]+', *ALIAS.get(name, []), area=None, pick=o.rnd.randrange(4))
     collision = None if small else ('BCBuilding' if layer == 'interior' or size[2] > 1.2 else 'BCBuilding')
     if found:

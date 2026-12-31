@@ -104,8 +104,8 @@ const alibi={
    bonnie: Then Sprague called the police while Mr. Bligh was still alive. Sprague must have planned the murder himself.
      > any
      > if party 2`}),
-  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',31,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',33,-28))]}),
-  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',33,-28),onDone:{flags:{law_market_photo:true}},
+  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',20,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',20,-32))]}),
+  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',20,-32),onDone:{flags:{law_market_photo:true}},
    say:`bonnie: These crates under the cabbages say STATE GUARD. Those are army rifles.
      > any
    clyde: Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot.

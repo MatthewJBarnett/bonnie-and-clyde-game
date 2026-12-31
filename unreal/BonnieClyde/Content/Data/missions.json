@@ -3019,7 +3019,8 @@
         "gibsland_bank",
         -6,
         -2
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "scripted",
       "name": "Sheriff Amos Kern",
@@ -3287,7 +3288,8 @@
         "gibsland_bank",
         -6,
         -2
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "scripted",
       "name": "Sheriff Amos Kern",
@@ -17671,8 +17673,8 @@
       "name": "Earl Tolbert",
       "at": {
        "loc": "shreveport_fence",
-       "dx": 28,
-       "dz": 25
+       "dx": 25,
+       "dz": 30
       },
       "behavior": "drive",
       "weapon": "sawed_off",
@@ -17686,8 +17688,8 @@
       "model": "truck_flatbed",
       "at": {
        "loc": "shreveport_fence",
-       "dx": 28,
-       "dz": 25
+       "dx": 25,
+       "dz": 30
       },
       "heading": 0,
       "driver": "earl"
@@ -45700,12 +45702,12 @@
       "type": "pickup",
       "item": "dynamite",
       "at": {
-       "x": 851.6,
-       "z": -1021.3,
+       "x": 853.7,
+       "z": -1029,
        "ref": [
         "in",
         "commerce_mine",
-        22,
+        30,
         -20
        ]
       },
@@ -50566,12 +50568,12 @@
    {
     "type": "goto",
     "at": {
-     "x": 226,
-     "z": 705.8,
+     "x": 236,
+     "z": 754,
      "ref": [
       "front",
       "dallas_hotel",
-      26,
+      14,
       2
      ]
     },
@@ -53622,7 +53624,7 @@
     "objective": "Get to the ninth key, behind the cabbage crates, without the loaders seeing you",
     "at": {
      "loc": "dallas_market",
-     "dx": 31,
+     "dx": 20,
      "dz": -26
     },
     "radius": 4,
@@ -53643,8 +53645,8 @@
       "prop": "crate",
       "at": {
        "loc": "dallas_market",
-       "dx": 33,
-       "dz": -28
+       "dx": 20,
+       "dz": -32
       }
      }
     ],
@@ -53695,8 +53697,8 @@
     "objective": "Photograph the crates at Bligh's last station",
     "at": {
      "loc": "dallas_market",
-     "dx": 33,
-     "dz": -28
+     "dx": 20,
+     "dz": -32
     },
     "onDone": {
      "flags": {
@@ -73722,14 +73724,8 @@
      {
       "cam": {
        "at": {
-        "x": 839.5,
-        "z": -991.4,
-        "ref": [
-         "in",
-         "commerce_mine",
-         -10,
-         -16
-        ],
+        "x": 899.3,
+        "z": -964.9,
         "level": "tunnel"
        },
        "from": [
@@ -73762,14 +73758,8 @@
      {
       "cam": {
        "at": {
-        "x": 839,
-        "z": -1031,
-        "ref": [
-         "in",
-         "commerce_mine",
-         -14,
-         -14
-        ],
+        "x": 899.3,
+        "z": -964.9,
         "level": "tunnel"
        },
        "from": [
@@ -108059,7 +108049,8 @@
         "shreveport_docks",
         4,
         -6
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "guard",
       "faction": "civilian",
@@ -108242,7 +108233,8 @@
         "shreveport_docks",
         0,
         -6
-       ]
+       ],
+       "side": "in"
       },
       "quest": true
      },
@@ -108259,7 +108251,8 @@
         "shreveport_docks",
         4,
         -8
-       ]
+       ],
+       "side": "in"
       },
       "quest": true
      },
@@ -108276,7 +108269,8 @@
         "shreveport_docks",
         7,
         -6
-       ]
+       ],
+       "side": "in"
       },
       "quest": true
      },
@@ -108293,7 +108287,8 @@
         "shreveport_docks",
         -4,
         -9
-       ]
+       ],
+       "side": "in"
       },
       "quest": true
      }
@@ -110900,7 +110895,8 @@
         "shreveport_docks",
         4,
         -4
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "idle",
       "faction": "civilian"
@@ -122022,12 +122018,12 @@
     "type": "sneak",
     "at": {
      "x": 146,
-     "z": 496,
+     "z": 501,
      "ref": [
       "back",
       "dallas_court",
       4,
-      8
+      3
      ]
     },
     "detectors": [
@@ -122349,13 +122345,13 @@
    {
     "type": "goto",
     "at": {
-     "x": -46.2,
-     "z": 854.8,
+     "x": -36.2,
+     "z": 840.8,
      "ref": [
       "front",
       "dallas_station",
-      18,
-      30
+      4,
+      40
      ]
     },
     "objective": "The freight train to the north is leaving. Run beside it and jump on",
@@ -126891,7 +126887,8 @@
         "stringtown_dance",
         0,
         -2
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "work",
       "name": "Fiddler",
@@ -127311,9 +127308,9 @@
         "spawn": "fiddler"
        },
        "from": [
-        -3,
+        -1.6,
         1.5,
-        -2
+        -3.2
        ],
        "look": {
         "spawn": "fiddler"
@@ -134517,7 +134514,8 @@
         "ghost_town",
         2,
         -6
-       ]
+       ],
+       "side": "in"
       },
       "label": "Bottle of sarsaparilla"
      },
@@ -138473,14 +138471,14 @@
       "type": "pickup",
       "item": "wanted_poster",
       "at": {
-       "x": 283,
-       "z": 828,
+       "x": 281,
+       "z": 832,
        "indoor": true,
        "ref": [
         "in",
         "dallas_theatre",
-        5,
-        3
+        7,
+        7
        ]
       },
       "label": "Picture at the ladies' room",
@@ -143333,7 +143331,8 @@
         "enid_armory",
         14,
         -6
-       ]
+       ],
+       "side": "in"
       },
       "behavior": "wander",
       "name": "Sentry",
@@ -163295,13 +163294,13 @@
    {
     "type": "goto",
     "at": {
-     "x": -46.2,
-     "z": 854.8,
+     "x": -36.2,
+     "z": 840.8,
      "ref": [
       "front",
       "dallas_station",
-      18,
-      30
+      4,
+      40
      ]
     },
     "objective": "Jump on the train behind the station. It goes slowly where the tracks are bad",

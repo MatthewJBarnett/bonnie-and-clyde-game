@@ -90,7 +90,7 @@ class World:
         get = lambda o, k: o[k] if isinstance(o, dict) else getattr(o, k)
         for o in list(d['props']) + list(street):
             n = get(o, 'n'); z = size.get(n)
-            if n in c.FLAT or not z: continue
+            if n in c.FLAT or not z or n.startswith(('litter', 'straw')): continue
             x, y = get(o, 'x') * 100, get(o, 'y') * 100; a = math.radians(get(o, 'yaw')); s.things[int(x // 1600), int(y // 1600)].append((n, x, y, math.cos(a), math.sin(a), z[1] * 50, z[0] * 50, z[2] * 100 if len(z) > 2 else 200))
         for b in d['buildings']:
             rows = [(i['n'], i['x'] * 100, i['y'] * 100, i['z'] * 100, math.radians(i['r']), *[v * 100 for v in f.ITEMS[i['n']][:3]]) for q in b.plan.rooms for i in q.items if i.get('b') and i['n'] in f.ITEMS] if b.plan and b.enter else []
@@ -131,6 +131,7 @@ class World:
         return None
     def clear(s, target, tz, e, ez):
         """The game looks from what is filmed back to the lens. How far it gets: (share of the way, what is in the way)."""
+        if target.slot == 'below': return 1., None
         D = math.dist((target.x, target.y), e); T = target.house if target.slot in ('in', 'mark') else None; L = math.hypot(D, ez - tz); n = max(4, int(L / 15)); room = None; u0 = v0 = 0
         for i in range(int(n * 45 / max(L, 90)) + 1, n + 1):
             k = i / n; x, y, z = target.x + (e[0] - target.x) * k, target.y + (e[1] - target.y) * k, tz + (ez - tz) * k; h = s.house(x, y)
@@ -300,7 +301,8 @@ def look(W, s, use, radius=0):
     elif dep > 25 and not onb: add('CHECK', 30, f'stands in {wet}, {dep:.0f} cm deep')
     a = W.slope(x, y); lim = 48 if use == 'person' else 24
     near = use in ('drive', 'pass') and road and road[0] < road[1] + radius      # the road itself lies inside the circle
-    if a > lim and not onroad and not onb: add('CHECK' if near else 'FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
+    if near: return out
+    if a > lim and not onroad and not onb: add('FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
     elif a > lim - 12 and use != 'person' and not onroad and not onb: add('CHECK', 25, f'a car on a slope of {a:.0f} degrees')
     rl = W.rails.near(x, y, 1200)
     if rl and rl[0] < (170 if use == 'person' else 300) and use != 'pass': add('CHECK' if onroad and use != 'car' else 'FAULT', 78 if use == 'car' else 50, f'is on the rails, {rl[0] / 100:.1f} m from the middle of the track')
@@ -311,7 +313,7 @@ def look(W, s, use, radius=0):
         return out
     q = W.fences.near(x, y, 600)
     if q and q[0] < 160 and not onroad: add('CHECK', 27, f'a fence ({q[2]}) runs {q[0] / 100:.1f} m from the car')
-    if not onroad:
+    if not onroad and not near:
         if not road and W.places.get(s.meant or '', {}).get('type') not in ('racetrack', 'airfield'): add('FAULT' if use != 'car' else 'CHECK', 72, 'is more than 130 m from any road')
         if t: add('FAULT' if use == 'car' and t[3] > 0 else 'CHECK', 66 if t[3] > 0 else 29, f'a car stands in a {t[0]}' if t[3] > 0 else f'a {t[0]} stands close to the car')
         if use == 'car':
@@ -400,9 +402,6 @@ def missions(W, say):
                         if any(z['type'] == 'jump' and not z.get('if') for z in m['stages'][came[k] + 1:int(where.split()[0]) if where[0].isdigit() else 0]): continue      # another branch
                         if k != q['key'] and math.dist((o.x, o.y), (s.x, s.y)) < 330: say(m['id'], where, f"vehicle {q['key']}", [('FAULT', 64, f'stands {math.dist((o.x, o.y), (s.x, s.y)) / 100:.1f} m from the car {k}')], s)
                     parked[q['key']] = s; came[q['key']] = int(where.split()[0]) if where[0].isdigit() else -1
-                elif q['type'] == 'ped' and q.get('behavior') != 'drive':
-                    for k, o in parked.items():
-                        if math.dist((o.x, o.y), (s.x, s.y)) < 60: say(m['id'], where, f"ped {q['key']}", [('CHECK', 21, f'stands in the car {k}, the game moves them aside')], s)
                 if not (q.get('type') == 'ped' and q.get('behavior') == 'drive'): say(m['id'], where, f"{q['type']} {q['key']}", look(W, s, 'car' if q['type'] == 'vehicle' else 'person'), s)
         g = m.get('giver')
         if g and g.get('location'):

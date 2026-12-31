@@ -1209,7 +1209,7 @@ namespace
 			if (Online)
 			{
 				const FString Code = Online->GetCode();
-				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : Online->GetAccess() == EBCJoinAccess::Local ? TEXT("At home, your friends choose Join a friend and pick your game from the list. They can also type this code:") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				if (!Code.IsEmpty())
 				{
 					Side->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 44.f) ];
@@ -1225,7 +1225,40 @@ namespace
 							}
 						})
 					];
-					Side->AddSlot().AutoHeight()
+					const FString AtHome = Online->GetJoinLine(false);
+					const FString Between = Online->GetJoinLine(true);
+					const auto AddLine = [this, &Side, Weak](FName Key, const FString& Line, bool bPrivate)
+					{
+						Side->AddSlot().AutoHeight()
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Line, EFace::Bold, 16.f) ]
+							+ SHorizontalBox::Slot().AutoWidth()
+							[
+								TextButton(Key, CopiedLine == Line ? TEXT("Copied") : TEXT("Copy"), [this, Weak, Line, bPrivate]()
+								{
+									if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+									{
+										Service->CopyJoinLine(bPrivate);
+										CopiedLine = Line;
+										RebuildLater();
+									}
+								}, true, EBCButton::Line, 14.f)
+							]
+						];
+					};
+					if (!AtHome.IsEmpty())
+					{
+						Side->AddSlot().AutoHeight()[ Words(TEXT("If their computer can't find your game, they type this instead of the code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						AddLine(TEXT("line"), AtHome, false);
+					}
+					if (!Between.IsEmpty())
+					{
+						Side->AddSlot().AutoHeight()[ Words(TEXT("From another house, over a private network that you both use:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						AddLine(TEXT("line_private"), Between, true);
+					}
+					// The list of friends belongs to a game over the internet, and these lines to one without.
+					if (AtHome.IsEmpty() && Between.IsEmpty()) Side->AddSlot().AutoHeight()
 					[
 						TextButton(TEXT("invite"), TEXT("Invite from the friends list"), [Weak]()
 						{
@@ -1297,6 +1330,7 @@ namespace
 		float Wait = 1.f;
 		int32 Sending = -1;
 		bool bCopied = false;
+		FString CopiedLine;
 		TWeakPtr<SScrollBox> People;
 	};
 

@@ -45,6 +45,8 @@ public:
 	virtual void Rejoin() override;
 	virtual void Leave() override;
 	virtual FString GetCode() const override;
+	virtual FString GetJoinLine(bool bPrivateNetwork) const override;
+	virtual void CopyJoinLine(bool bPrivateNetwork) override;
 	virtual void CopyInvite() override;
 	virtual bool OpenInviteWindow() override;
 	/** The name that was typed, else the one of the character, else nothing. */

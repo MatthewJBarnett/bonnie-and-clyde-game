@@ -115,6 +115,7 @@ const BELOW=new Set(['mine','tunnel','drain','cellar']),inHouse=(h,x,z)=>{const 
 const nearest=(ids,x,z)=>{let b;for(const id of ids)for(const p of TUNNELS[id]||[]){const d=Math.hypot(p[0]-x,p[1]-z);if(!b||d<b.d)b={d,p,id}}return b};
 const grounded=p=>{const deep=[p.layer,p.level].find(w=>BELOW.has(w)),loc=p.loc||p.ref?.[1],l=LOC[loc];if(p.spawn||(!l&&p.x==null))return p;
  const o=p.loc&&HOUSES[p.loc],x=p.x??(o?o[0]:l.x)+(p.dx||0),z=p.z??(o?o[1]:l.z)+(p.dz||0); // as the game does: from the middle of the house, where there is one
+ if(!deep&&p.ref&&HOUSES[loc]?.[10]&&!p.side&&!p.snap&&!p.indoor&&!p.layer&&!p.level&&(p.ref[0]==='back'&&p.ref[3]<-1||p.ref[0]==='front'&&p.ref[3]<-1.5))return{...p,side:'in'}; // "six metres in from the back wall"
  if(!deep){const h=p.loc&&HOUSES[p.loc];return h&&h[10]&&!p.ref&&!p.side&&!p.snap&&!p.indoor&&!p.layer&&!p.level&&(p.dx||p.dz)&&(Math.hypot(p.dx||0,p.dz||0)<=7.2&&inHouse(h,x,z)||inHouse([h[0],h[1],h[2]-3,h[3]-3,h[4]],x,z))?{...p,side:'in'}:p}
  const mine=LOC.commerce_mine,off=Math.hypot(x-mine.x,z-mine.z);
  if(deep!=='drain'&&off<130){const T=TUNNELS.lead_mine,q=T[Math.min(T.length-1,1+Math.round(off/6))];return{x:q[0],z:q[1],level:'tunnel'}}
@@ -129,7 +130,7 @@ const allFar=o=>{if(Array.isArray(o))o.forEach(allFar);else if(o&&typeof o==='ob
 // Cameras that would look at a wall hang elsewhere (_cameras.js). The author's place has to be the one that was replaced: whoever moves a camera by hand is not overruled.
 const hang=m=>{const T=CAMERAS[m.id];if(T)m.stages.forEach((s,i)=>s.shots?.forEach((c,n)=>{const f=c.cam?.from,q=f&&T.find(([a,,at])=>at[1]===n&&a.every((v,k)=>Math.abs(v-f[k])<.06)&&Math.abs(at[0]-i)<=6);if(q)c.cam.from=q[1]}))};
 // A camera and what it films a step from the middle of the same house: both inside.
-const inThere=c=>{const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
+const inThere=c=>{for(const k of['at','look'])if(c.cam?.[k]&&BELOW.has(c.cam[k].level||c.cam[k].layer))c.cam[k]=grounded(c.cam[k]);const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
 export const onGround=m=>{hang(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};

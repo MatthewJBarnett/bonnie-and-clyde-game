@@ -173,6 +173,13 @@ public:
 
 	/** Five letters. Empty when nobody can join. */
 	virtual FString GetCode() const PURE_VIRTUAL(UBCOnlineServiceBase::GetCode, return FString(););
+	/**
+	 * "KDRMP@192.168.1.20": what a friend types whose computer does not find the game. Only for the host, only while others may join over the network at home, and only
+	 * with an address that nobody outside can use. bPrivateNetwork: the one of a private network between two houses. Else empty.
+	 */
+	virtual FString GetJoinLine(bool bPrivateNetwork) const { return FString(); }
+	/** Puts that line on the clipboard. */
+	virtual void CopyJoinLine(bool bPrivateNetwork) {}
 	/** Puts a short text with the code on the clipboard. */
 	virtual void CopyInvite() PURE_VIRTUAL(UBCOnlineServiceBase::CopyInvite, );
 	/** Opens the friends window of the platform; false when there is none, then use the code. */

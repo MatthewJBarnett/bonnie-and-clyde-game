@@ -63,6 +63,8 @@ public:
 	void Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AActor* Victim, const FVector& Where, float Severity, FName LocationId);
 	void RecordHelp(FBCOutlaw& Helper, FBCOutlaw& Helped, float Involvement, const FVector& Where);
 	void Forget(FName OutlawId);
+	/** Whoever sits in a cell has paid for what was seen: calls still on the way are not a new crime afterwards. */
+	void Settle(FName OutlawId);
 	/** The robbery itself says that the wire has been pulled: no more waiting. */
 	void HurryAlarm(const FVector& Where);
 	/** A bystander near a hunted person may telephone. */

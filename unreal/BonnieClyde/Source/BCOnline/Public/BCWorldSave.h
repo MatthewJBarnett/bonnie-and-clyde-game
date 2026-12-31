@@ -139,6 +139,8 @@ namespace BCSave
 	void CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
 	/** The first half of it, one module after the other, until Seconds are over. Next: 0 to begin with. True when all have been read. */
 	bool CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, double Seconds);
+	/** Seconds that the slowest module has needed since the program started. */
+	double GetSlowestPart();
 	/** The second half, always in one go: clock, cars, sacks, stashes, missions. */
 	void CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
 	/** Vehicles are returned, not created: they must wait for the ground under them. */

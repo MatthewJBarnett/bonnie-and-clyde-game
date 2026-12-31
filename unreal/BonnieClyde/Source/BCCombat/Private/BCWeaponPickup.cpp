@@ -26,7 +26,9 @@ namespace
 		for (TActorIterator<ABCWeaponPickup> It(&World); It; ++It)
 		{
 			++Count;
-			First = !First || It->GetLifeSpan() < First->GetLifeSpan() ? *It : First;
+			// 0: one that is meant to stay.
+			const float Left = It->GetLifeSpan();
+			First = Left > 0.f && (!First || Left < First->GetLifeSpan()) ? *It : First;
 		}
 		if (Count >= GMostGuns && First)
 		{

@@ -13,6 +13,7 @@ class UBCOnlineSubsystem;
  *   -BCOrders=file                   lines added to this file are carried out: console commands, or one of these
  *      drop 12        the line is dead both ways for 12 seconds      find       joins the first game that is open to the home network
  *      wheel          the host sits down in a new car and drives     horn       the host holds the horn of that car for a second
+ *      steal          the same with a car of somebody else
  *      wanted 3       the police want the host                       leavecar   the host gets out
  *      arrest         handcuffs, and after a quarter of a minute the cell; only for somebody who is wanted
  *      payfine        the fine is paid, with money for it

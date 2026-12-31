@@ -23,6 +23,7 @@ Scenarios, in this order (choose with --only join,world,short,...):
     leave     player 3 leaves politely; the place is free at once
     crash     player 4's program dies and is started again; it gets its place back
     reload    the host opens another game; everybody follows
+    long      only with --long MINUTES: everybody walks about, the host leaves a car behind every minute and shoots; what grows is told for each hour
     takeover  the host's program dies; another player hosts within 45 s and the others follow
 
 Runs under Windows, macOS and Linux. Reads the lines "BCSOAK {json}" that Source/BCOnline/Private/BCSoak.cpp writes. Exit code 0 when all is well.
@@ -40,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "BonnieClyde.uproject"
 LOGS = ROOT / "Saved" / "Logs"
 CAST = ["clyde", "bonnie", "buck", "blanche", "dillinger", "floyd"]
-SCENARIOS = ["lan", "version", "chase", "scene", "jail", "car", "join", "late", "world", "short", "drop", "leave", "crash", "reload", "takeover"]
+SCENARIOS = ["lan", "version", "chase", "scene", "jail", "car", "join", "late", "world", "short", "drop", "leave", "crash", "long", "reload", "takeover"]
 SEND_BACK = LOGS / "net_soak_send_back.txt"
 HOSTING, JOINED = 2, 4  # EBCOnlineState
 
@@ -244,6 +245,32 @@ class Soak:
                 self.visitor(93, "beside a car", host, ("near the host", lambda r: 0 <= r.get("near", -1) < 60))
             host.order("leavecar")
 
+    def long_run(self, host):
+        minutes = self.options.long
+        say(f"  a long evening: {minutes} minutes")
+        begin, orders, marks = time.time(), 0, []
+        while time.time() - begin < minutes * 60 and host.alive():
+            self.poll()
+            passed = time.time() - begin
+            if passed > orders * 60:
+                host.order(["steal", "leavecar", "wanted 2", "wanted 0"][orders % 4])
+                orders += 1
+            if passed > len(marks) * minutes * 60 / 12:
+                marks.append((passed / 3600, dict(host.last)))
+                last = host.last
+                say(f"    {passed / 60:4.0f} min: {last.get('gb', 0):.2f} GB, {last.get('objects', 0)} objects, {last.get('actors', 0)} actors, {last.get('cars', 0)} cars, save {last.get('save', 0) / 1024:.0f} KB, "
+                    f"slowest part of it {last.get('slowsave', 0) * 1000:.1f} ms, worst frame {max((r.get('worstframe', 0) for r in host.reports[-60:]), default=0):.2f} s")
+            time.sleep(1)
+        # The first third fills pools and loads what is near; only what comes after counts.
+        marks = marks[len(marks) // 3:]
+        if len(marks) > 3 and marks[-1][0] > marks[0][0]:
+            hours = marks[-1][0] - marks[0][0]
+            grow = lambda key: (marks[-1][1].get(key, 0) - marks[0][1].get(key, 0)) / hours
+            self.check(f"memory grows by {grow('gb'):.2f} GB an hour, 0.5 is the limit", grow("gb") < 0.5)
+            self.check(f"objects grow by {grow('objects'):.0f} an hour, 5000 is the limit", grow("objects") < 5000)
+            self.check(f"the save grows by {grow('save') / 1024:.0f} KB an hour, 150 is the limit", grow("save") / 1024 < 150)
+        self.check(f"no more than 60 cars ({host.last.get('cars', 0)})", host.last.get("cars", 0) <= 60)
+
     def full(self, robots, count):
         return all(r.last.get("crew") == count and r.last.get("bodies") == count and r.last.get("away") == 0 for r in robots)
 
@@ -338,6 +365,9 @@ class Soak:
             self.wait("a restarted program is back", lambda: again.state() == JOINED and host.last.get("away") == 0, self.options.load + 90)
             self.wait("with the same money", lambda: again.last.get("money") == before.get("money"), 15)
 
+        if self.options.long > 0 and "long" in wanted:
+            self.long_run(host)
+
         if "reload" in wanted and players > 1:
             count = len(self.robots)
             worlds = host.last.get("worlds", 1)
@@ -388,6 +418,7 @@ def main():
     parser.add_argument("--load", type=int, default=150, help="seconds the slowest start may take")
     parser.add_argument("--stagger", type=float, default=4, help="seconds between two starts")
     parser.add_argument("--only", default=",".join(SCENARIOS))
+    parser.add_argument("--long", type=float, default=0, help="minutes of the scenario long, for example 240")
     parser.add_argument("--game", type=Path, help="a packaged Development build")
     options = parser.parse_args()
     options.only = [name.strip() for name in options.only.split(",")]

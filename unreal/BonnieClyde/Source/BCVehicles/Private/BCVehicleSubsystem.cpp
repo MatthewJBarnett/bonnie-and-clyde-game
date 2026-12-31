@@ -320,7 +320,7 @@ void UBCVehicleSubsystem::TidyUp()
 			}
 			ABCVehicle* Car = Cars[Index].Car;
 			const FVector Place = Car->GetActorLocation();
-			if (IsPlayerWithin(Place, Far) || IsLookedAt(Place) || (Missions && Missions->IsMissionActor(Car)))
+			if (IsPlayerWithin(Place, static_cast<float>(Far)) || IsLookedAt(Place) || (Missions && Missions->IsMissionActor(Car)))
 			{
 				continue;
 			}

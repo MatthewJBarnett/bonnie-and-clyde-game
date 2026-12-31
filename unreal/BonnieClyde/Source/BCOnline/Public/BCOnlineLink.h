@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Async/Future.h"
 #include "BCOnlineTypes.h"
 #include "GameFramework/Actor.h"
 #include "BCOnlineLink.generated.h"
@@ -19,7 +20,7 @@ public:
 	// ---- Server
 	/** Sends what changed since the last copy that arrived, unless one is still on its way. */
 	void SendSave(const FBCWorldSave& Now, bool bTalk = true);
-	bool IsSendingSave() const { return Outgoing.Num() > 0; }
+	bool IsSendingSave() const { return Outgoing.Num() > 0 || Packing.IsValid(); }
 	/** At least one whole copy has arrived there. */
 	bool HasCopy() const { return GuestHas.Num() > 0; }
 	/** For the last copy before the host leaves: as fast as the line allows. */
@@ -50,6 +51,8 @@ private:
 	UFUNCTION(Server, Reliable) void ServerSaveReceived(int32 Id, int32 Next);
 
 	// Server
+	/** Compressed on another thread: half a megabyte of text takes some milliseconds. */
+	TFuture<TArray<uint8>> Packing;
 	TArray<uint8> Outgoing;
 	TMap<FName, uint32> GuestHas;
 	TMap<FName, uint32> GuestWillHave;

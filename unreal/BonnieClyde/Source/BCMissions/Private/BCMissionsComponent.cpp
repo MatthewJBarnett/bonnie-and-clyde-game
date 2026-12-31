@@ -1336,6 +1336,16 @@ void UBCMissionsComponent::UpdateGivers()
 			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where);
 			Spawn.Look = Def->GiverPreset;
 			Spawn.Name = Def->GiverName;
+			for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+			{
+				const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+				if (Member && !Member->IsInactive() && Member->CastId == Def->GiverPreset)
+				{
+					// A friend is Buck, so nobody else can be: W.D. knows of the matter as well, and in the mission the friend has the part.
+					Spawn.Look = TEXT("wd_jones");
+					Spawn.Name = TEXT("W.D. Jones");
+				}
+			}
 			Spawn.Id = FName(*(TEXT("giver_") + Def->Id.ToString()));
 			Spawn.Seed = static_cast<int32>(GetTypeHash(Def->GiverName) & 0x7fffffff) | 1;
 			Spawn.bEssential = true;

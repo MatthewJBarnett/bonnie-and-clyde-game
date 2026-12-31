@@ -29,9 +29,9 @@ export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC
  return at.map(f=>{const s=f*T;let i=1;while(i<P.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return pt(P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,{snap:'road',ref:['way',a,b,f]})})};
 export const on=(a,b,f)=>way(a,b,[f])[0];
 
-// Dialogue: one "speaker: text" per line. A line starting with > adds to the line above it for other crews: "> nelson: text", "> any" or "> any: text", "> if party 2", "> if cast clyde".
+// Dialogue: one "speaker: text" per line. A line starting with > adds to the line above it for other crews: "> nelson: text", "> any" or "> any: text", "> if party 2", "> if cast clyde", "> unless cast buck".
 export const L=s=>{const out=[];for(const l of s.trim().split('\n').map(l=>l.trim()).filter(Boolean)){const i=l.indexOf(': ');
- if(l[0]==='>'){const last=out.at(-1),q=l.slice(1).trim(),c=/^if (party|cast) (\w+)$/.exec(q),k=/^(\w+)(?:: (.+))?$/.exec(q);if(!last||!(c||k)){bad('crew line: '+l);continue}const w=last[2]||={};if(c)w.if={...w.if,[c[1]]:c[1]==='party'?+c[2]:c[2]};else w[k[1]]=k[2]??true;continue}
+ if(l[0]==='>'){const last=out.at(-1),q=l.slice(1).trim(),c=/^(?:if|(unless)) (party|cast) (\w+)$/.exec(q),k=/^(\w+)(?:: (.+))?$/.exec(q);if(!last||!(c||k)){bad('crew line: '+l);continue}const w=last[2]||={};if(c)w.if={...w.if,[c[1]?'not':c[2]]:c[2]==='party'?+c[3]:c[3]};else w[k[1]]=k[2]??true;continue}
  if(i<1){bad('line without speaker: '+l);out.push(['',l])}else out.push([l.slice(0,i),l.slice(i+2)])}return out};
 const lines=v=>v==null?undefined:typeof v==='string'?L(v):v;
 const clean=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
@@ -82,7 +82,7 @@ export const NAMES={clyde:['Clyde Barrow','Mr. Barrow','Clyde','m'],bonnie:['Bon
 export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={},has=id=>party.includes(id),pair=party.length===2&&has('clyde')&&has('bonnie'),c=crew||{};
  const talks=(id,t,to)=>{n[id]=(n[id]||0)+1;if(mem.last!==id)mem.before=mem.last;mem.last=id;return[id,t,to]};
  if(pair)return NAMES[who]&&has(who)?talks(who,text,null):[who,text,null];
- if(c.if&&(c.if.party>party.length||(c.if.cast&&!has(c.if.cast))))return null;
+ if(c.if&&(c.if.party>party.length||(c.if.cast&&!has(c.if.cast))||(c.if.not&&has(c.if.not))))return null;
  const word=v=>v===true?text:v,rank=a=>[...a].sort((x,y)=>(x===mem.last)-(y===mem.last)||(n[x]||0)-(n[y]||0)||(y===who)-(x===who)||party.indexOf(x)-party.indexOf(y))[0];
  const fill=(t,me,to)=>{const p=NAMES[to]||NAMES[me];if(!to)t=t.replace(/^\{other\}[,.:!?]+ *(.)/,(_,a)=>a.toUpperCase()).replace(/([.!?] )\{other\}[,.!?]+ */g,'$1').replace(/,? \{other\}(?=[.,!?])/g,'').replace(/^\{other\} */,'').trim();
   const sex=NAMES[me]||p;return t.replaceAll('{other}',p[2]).replaceAll('{name}',p[1]).replaceAll('{full}',p[0]).replaceAll('{me}',sex[0]).replaceAll('{crew}',party.map(i=>NAMES[i][0]).join(', ').replace(/, ([^,]*)$/,' and $1')).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>sex[3]==='m'?m:f)};

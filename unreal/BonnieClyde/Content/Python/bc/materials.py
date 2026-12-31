@@ -543,7 +543,7 @@ def kit():
     k = g.code('Kit', Tex=tex, VC=vertex_color(g), AO=(orm, 'R'), RoughIn=(orm, 'G'), MetalIn=g.one('Saturate', g.math('Multiply', (orm, 'B'), g.scalar('MetalScale', 1.))),
                P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'),
                Tint=g.switch('InstanceTint', g.switch('InstanceTintAll', white, own), g.vector('Tint')), TintAll=g.switch('InstanceTint', g.switch('InstanceTintAll', own, white), g.vector('TintAll')), Chip=g.vector('Chip', (.36, .3, .23)), Vary=g.scalar('Vary', .1), Wear=g.scalar('Wear', .8), KitGrime=g.scalar('KitGrime', 1.),
-               DustTint=g.vector('DustTint', (.33, .25, .165)), RoughScale=g.scalar('RoughnessScale', 1.), PaletteCount=g.scalar('PaletteCount', 0., 'Palette'), Rand=g.node('PerInstanceRandom'), RoadDust=g.scalar('RoadDust', 0.),
+               DustTint=g.vector('DustTint', (.33, .25, .165)), RoughScale=g.scalar('RoughnessScale', 1.), PaletteCount=g.scalar('PaletteCount', 0., 'Palette'), Rand=g.node('PerInstanceRandom'), RoadDust=g.scalar('RoadDust', 0.), Bleach=g.one('ComponentMask', g.world('Place'), r=False, g=True, b=False, a=False),
                **{f'C{i}': g.vector(f'Palette{i}', (1, 1, 1), 'Palette') for i in range(12)})
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, touch=60., Grime=.1, Streaks=.15, Dust=.04, Macro=.5, Puddle=.6)
     # RoomLamp: where the lamp hangs in the room, in the piece's own centimetres. On with the Light value of the component, like every lamp of a house.

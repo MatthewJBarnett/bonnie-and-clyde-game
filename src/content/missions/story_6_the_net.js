@@ -231,7 +231,9 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   jump('doubt','st_doubted_henry'),talk(`clyde: Then we'll meet him on Wednesday.`),jump('eve'),
   label('doubt'),talk(`clyde: I got Raymond out of prison because he was waiting for me. Henry is waiting for me too.
    bonnie: But what if it's a trap, Clyde?`),...branch([['st_back_for_buck',talk(`clyde: I went back for Buck, although I couldn't save him. I won't leave Henry alone either.
+   > unless cast buck
    clyde: I couldn't live with it if he needed me and I hadn't come.`)]],[talk(`clyde: I didn't go back for Buck, and I think about it every night. I won't leave Henry alone as well.
+   > unless cast buck
    clyde: I couldn't live with it a second time.`)]),
   label('eve'),
   cut('At the same time, in a hut in the woods',[

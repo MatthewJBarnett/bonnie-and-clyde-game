@@ -157,7 +157,7 @@ float4 local = Place * (1 - moves);
 float grimy = Grime + Dirt + 0.35 * local.x * open;
 float g = saturate((hollow + (strewn - 0.62) * 0.9 * grimy) * grimy);
 // Soot settles in an even veil, thicker where rain runs and never where it washes.
-float veil = local.x * open * (0.20 + 0.30 * wall * runs.g * big.g + 0.18 * big.r);
+float veil = local.x * open * (0.27 + 0.30 * wall * runs.g * big.g + 0.18 * big.r);
 c *= 1 - 0.75 * saturate(veil) * float3(0.92, 0.96, 1.0);
 g = max(g, saturate(Streaks * wall * runs.g * (0.4 + 0.8 * big.g)) * 0.7);
 c = lerp(c, GrimeColor * PlaceGrime * (0.45 + c), g * 0.8);
@@ -261,7 +261,7 @@ return c * (1 - m);
 kind('Kit', dict(
     Tex='float4', VC='float4', AO='float', RoughIn='float', MetalIn='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D',
     Tint='float3', TintAll='float3', Chip='float3', Vary='float', Wear='float', KitGrime='float', DustTint='float3', RoughScale='float', PaletteCount='float', Rand='float', RoadDust='float',
-    C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3', C8='float3', C9='float3', C10='float3', C11='float3',
+    C0='float3', C1='float3', C2='float3', C3='float3', C4='float3', C5='float3', C6='float3', C7='float3', C8='float3', C9='float3', C10='float3', C11='float3', Bleach='float',
 ), dict(OutRough='float', OutMetal='float', OutAO='float'), """
 // VC: R random per brick or board, G cavity (1 open), B grime, A edge wear. The same arithmetic as the renders: assets-src/buildings/bscene.py for RoadDust 0,
 // "_formula" in SourceArt/props and rail/materials.json for RoadDust 1.
@@ -295,6 +295,9 @@ c = lerp(c, c * float3(0.40, 0.30, 0.21), 0.55 * KitGrime * RoadDust * smoothste
 c *= lerp(lerp(0.42, 0.58, RoadDust), 1.0, VC.g);
 float bare = saturate(lerp(0.94, 0.75, RoadDust) * Wear * VC.a * lerp(smoothstep(0.42, 0.62, fine.g), smoothstep(0.40, 0.58, fine.g), RoadDust));
 c = lerp(c, Chip * (0.85 + 0.3 * fine.b), bare);
+// Where nobody has money for paint and the sun never stops, it comes off in plates and the boards turn silver. Bricks and roofs, which bring a palette, have none to lose.
+float flaked = PaletteCount > 0.5 ? 0 : Tex.a * step(MetalIn, 0.5) * Bleach * smoothstep(0.74 - 0.30 * Bleach, 0.80 - 0.30 * Bleach, 0.5 * big.g + 0.35 * fine.g + 0.15 * id);
+c = lerp(c, lerp(Chip, float3(0.27, 0.255, 0.23), 0.7) * (0.8 + 0.4 * fine.b), 0.9 * flaked);
 float dust = 0.85 * KitGrime * VC.b * RoadDust * lerp(0.25, 1.0, smoothstep(0.34, 0.62, (big.g + fine.g) * 0.5));
 c = lerp(c, DustTint, dust);
 OutRough = lerp(lerp(saturate(RoughIn * RoughScale), 0.75, bare * 0.5), 0.95, max(dust, 0.4 * stain * (1 - RoadDust)));

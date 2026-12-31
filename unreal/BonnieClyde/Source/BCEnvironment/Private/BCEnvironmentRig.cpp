@@ -530,7 +530,7 @@ void ABCEnvironmentRig::Tick(float DeltaSeconds)
 
 void ABCEnvironmentRig::Draw(const FScene& Scene)
 {
-	Place = CVarPlaces.GetValueOnGameThread() != 0 ? GetDefault<UBCEnvironmentSettings>()->PlaceAt(Scene.Camera.X / 100.0, Scene.Camera.Y / 100.0) : FBCPlaceLook();
+	PlaceNow = CVarPlaces.GetValueOnGameThread() != 0 ? GetDefault<UBCEnvironmentSettings>()->PlaceAt(Scene.Camera.X / 100.0, Scene.Camera.Y / 100.0) : FBCPlaceLook();
 	DrawSunAndSky(Scene);
 	DrawFog(Scene);
 	DrawPicture(Scene);
@@ -560,10 +560,10 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 	if (UMaterialParameterCollectionInstance* Collection = Surfaces && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Surfaces) : nullptr)
 	{
 		const double Wind = Air[EBCAir::Wind];
-		Collection->SetScalarParameterValue(TEXT("Wetness"), static_cast<float>(FMath::Max(Scene.Wet, Place.NightDamp * Night * (1.0 - Scene.Snow))));
-		Collection->SetVectorParameterValue(TEXT("DustColor"), Place.Soil);
-		Collection->SetVectorParameterValue(TEXT("PlaceGrime"), Place.Grime);
-		Collection->SetVectorParameterValue(TEXT("Place"), FLinearColor(Place.Soot, Place.Bleach, Place.Moss, Place.Drift));
+		Collection->SetScalarParameterValue(TEXT("Wetness"), static_cast<float>(FMath::Max(Scene.Wet, PlaceNow.NightDamp * Night * (1.0 - Scene.Snow))));
+		Collection->SetVectorParameterValue(TEXT("DustColor"), PlaceNow.Soil);
+		Collection->SetVectorParameterValue(TEXT("PlaceGrime"), PlaceNow.Grime);
+		Collection->SetVectorParameterValue(TEXT("Place"), FLinearColor(PlaceNow.Soot, PlaceNow.Bleach, PlaceNow.Moss, PlaceNow.Drift));
 		Collection->SetScalarParameterValue(TEXT("Puddles"), static_cast<float>(Smooth(0.35, 0.95, Scene.Wet)));
 		Collection->SetScalarParameterValue(TEXT("Rain"), static_cast<float>(Air[EBCAir::Rain]));
 		// Ignored until the core's collection has a number of this name.
@@ -669,13 +669,13 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	// ---- air: more haze means more forward scattering around the sun and redder sunsets
 	// Per kilometre at the ground. Haze is extinction per metre, and about half of what dims a far hill hangs in the lowest 1200 m that this layer describes. The engine's
 	// own 0.004 is the air of a high mountain: the sky then gives 8,500 lux at noon where the table of the almanac says 14,000, and it is navy instead of pale.
-	const double Mie = FMath::Min(0.16, 450.0 * (Air[EBCAir::Haze] + Place.Haze) + 0.02 * Scene.Weather.Plains + 0.05 * Dust);
+	const double Mie = FMath::Min(0.16, 450.0 * (Air[EBCAir::Haze] + PlaceNow.Haze) + 0.02 * Scene.Weather.Plains + 0.05 * Dust);
 	if (FMath::Abs(Mie - LastMie) > 0.02 * Mie)  // the colour of a place moves together with its haze
 	{
 		LastMie = Mie;
 		Atmosphere->SetMieScatteringScale(static_cast<float>(Mie));
 		// Soil in the air keeps the blue for itself: that is a brown sky.
-		Atmosphere->SetMieScattering(FMath::Lerp(FLinearColor::White, Place.Air, 0.8f));
+		Atmosphere->SetMieScattering(FMath::Lerp(FLinearColor::White, PlaceNow.Air, 0.8f));
 		Atmosphere->SetMieAbsorptionScale(static_cast<float>(Mie * (0.11 + 0.5 * Dust)));
 	}
 
@@ -726,10 +726,10 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	const double Dust = Air[EBCAir::Dust];
 	const double Mist = Air[EBCAir::Mist];
 	const double Mists = 0.021 * Mist * Mist;
-	const double Rest = FMath::Max(0.0, BCClimate::Extinction(Air) - Mists) + Place.Haze;
+	const double Rest = FMath::Max(0.0, BCClimate::Extinction(Air) - Mists) + PlaceNow.Haze;
 	// Over dry ground, by day more than by night, with wind and on the plains more: a tenth of the light is gone after 250 m, a quarter at the far end of a street.
 	const double GroundDust = 0.0005 * FMath::Clamp(static_cast<double>(CVarGroundDust.GetValueOnGameThread()), 0.0, 4.0) * FMath::Square(FMath::Clamp(1.0 - Scene.Wet - Scene.Snow, 0.0, 1.0)) * (1.0 - Mist)
-		* (0.35 + 0.65 * Smooth(-4.0, 8.0, Scene.Sky.SunAltitude)) * (0.7 + FMath::Min(1.0, Air[EBCAir::Wind] / 14.0) + 0.6 * Scene.Weather.Plains) * Place.GroundDust;
+		* (0.35 + 0.65 * Smooth(-4.0, 8.0, Scene.Sky.SunAltitude)) * (0.7 + FMath::Min(1.0, Air[EBCAir::Wind] / 14.0) + 0.6 * Scene.Weather.Plains) * PlaceNow.GroundDust;
 
 	Fog->SetWorldLocation(FVector(0.0, 0.0, GroundLevel));
 	Fog->SetFogDensity(static_cast<float>(Rest / FogUnit));
@@ -750,7 +750,7 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	const float Smoke = static_cast<float>(FMath::Clamp(Air[EBCAir::Smoke] * 0.8, 0.0, 1.0)) * (1.f - Soil);
 	FLinearColor Albedo = FMath::Lerp(FMath::Lerp(FLinearColor(0.97f, 0.97f, 0.97f), FLinearColor(0.62f, 0.58f, 0.53f), Smoke), FLinearColor(0.78f, 0.55f, 0.33f), Soil);
 	// Clear weather shows the air of the place; fog, smoke and storms have their own colour.
-	Albedo = FMath::Lerp(Albedo, Albedo * Place.Air, (1.f - Soil) * (1.f - static_cast<float>(FMath::Clamp(Mist, 0.0, 1.0))));
+	Albedo = FMath::Lerp(Albedo, Albedo * PlaceNow.Air, (1.f - Soil) * (1.f - static_cast<float>(FMath::Clamp(Mist, 0.0, 1.0))));
 	Fog->SetVolumetricFogAlbedo(Albedo.ToFColor(true));
 	Fog->SetVolumetricFogExtinctionScale(1.f);
 	Fog->SetVolumetricFogScatteringDistribution(static_cast<float>(FMath::Lerp(0.55, 0.78, Mist)));

@@ -1622,6 +1622,10 @@ class Loose(Out):
         self.rnd = lots_.seeded('loose', seed)
 
 
+# Lumens and colour of the street lamps: a city with a power company of its own, and a town that saves.
+STREET_LAMP = dict(dallas=(4600, 2850), joplin=(4000, 2800), kilgore=(3000, 2600), grapevine=(3000, 2650), gibsland=(2200, 2450), boise_city=(1500, 2250))
+
+
 def outdoors(props, wires, cat, seed):
     """Yard props and street furniture, in world metres. Returns (pieces, lamps)."""
     try:
@@ -1658,7 +1662,7 @@ def outdoors(props, wires, cat, seed):
             name = o.rows[-1]['m'].partition(':')[2]
             at = (cat.sockets(name, 'lamp') or cat.sockets(name, 'light')) if name in cat.rows else []
             fx, fy, fz = at[0][1:4] if at else (0.0, 0.0, 4.6)
-            lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=4200, k=2750, r=17.0, sw='street'))
+            lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=STREET_LAMP.get(p.get('town'), (3000, 2650))[0], k=STREET_LAMP.get(p.get('town'), (3000, 2650))[1], r=17.0, sw='street'))
         elif p['n'] == 'garden_lamp':
             lamps.append(dict(x=p['x'], y=p['y'], z=p['z'] + 2.4, lm=900, k=2650, r=9.0, sw='street'))
         elif p['n'] == 'string_lights':

@@ -494,7 +494,7 @@ miners_0: First dollars I get from this mine in a year.`)},
   epilogue:'The Yoders kept their store that winter. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 
 // ---------------------------------------------------------------- 5. MANSION (chain 2)
-{ id:'sm_robbery_coat', title:'The Wrong Coat', kind:'side', theme:'robbery', giver:giver('lila','dallas_jazz'), requires:{missions:['sm_robbery_paste'],flags:{},heatMax:1,afterDay:290}, date:'New Year\'s Eve, 1932',
+{ id:'sm_robbery_coat', title:'The Wrong Coat', kind:'side', theme:'robbery', giver:giver('lila','dallas_jazz'), requires:{missions:['sm_robbery_paste'],flags:{},heatMax:1,afterDay:304,beforeDay:305}, date:'New Year\'s Eve, 1932',
   blurb:'Banker Harlan Whitlock has Sol Adler\'s pearls. He is giving a New Year\'s party tonight, and Lila Fontaine is singing there.',
   setup:{hour:20,weather:'clear'},
   stages:[
@@ -614,7 +614,7 @@ bonnie: Sing, and keep your head down.
   epilogue:'Marco Bellini got nine new catering orders that week.' },
 
 // ---------------------------------------------------------------- 6. TRAIN (chain 3)
-{ id:'sm_robbery_express', title:'Registered Mail', kind:'side', theme:'robbery', giver:giver('opal','dallas_paper'), requires:{missions:['sm_robbery_coat'],flags:{},heatMax:1,afterDay:360}, date:'5 March 1933',
+{ id:'sm_robbery_express', title:'Registered Mail', kind:'side', theme:'robbery', giver:giver('opal','dallas_paper'), requires:{missions:['sm_robbery_coat'],flags:{},heatMax:1,afterDay:368,beforeDay:369}, date:'5 March 1933',
   blurb:'The new President will close every bank in America tomorrow. Tonight Harlan Whitlock is leaving Dallas by train, with his customers\' money and Sol Adler\'s pearls.',
   setup:{hour:19,weather:'rain'},
   stages:[
@@ -842,7 +842,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
   epilogue:'The miners and the company at Joplin settled the strike after nine days. Nobody was shot.' },
 
 // ---------------------------------------------------------------- 9. CARGO: RIVER
-{ id:'sm_robbery_beer', title:'New Beer\'s Eve', kind:'side', theme:'robbery', giver:giver('remy','bayou_camp'), requires:{missions:[],flags:{},heatMax:1,afterDay:401}, date:'6 April 1933',
+{ id:'sm_robbery_beer', title:'New Beer\'s Eve', kind:'side', theme:'robbery', giver:giver('remy','bayou_camp'), requires:{missions:[],flags:{},heatMax:1,afterDay:401,beforeDay:401}, date:'6 April 1933',
   blurb:'Beer becomes legal in Missouri at midnight, and Joplin has none yet. Remy Thibodeaux knows where there are thirty barrels.',
   setup:{hour:20,weather:'fog'},
   stages:[

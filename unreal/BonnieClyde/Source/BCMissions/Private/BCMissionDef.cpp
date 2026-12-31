@@ -298,6 +298,9 @@ namespace
 								(*Condition)->TryGetNumberField(TEXT("party"), Line.IfParty);
 								(*Condition)->TryGetStringField(TEXT("cast"), Cast);
 								Line.IfCast = FName(*Cast);
+								FString Absent;
+								(*Condition)->TryGetStringField(TEXT("not"), Absent);
+								Line.UnlessCast = FName(*Absent);
 							}
 						}
 						else

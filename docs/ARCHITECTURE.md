@@ -128,7 +128,7 @@ Side missions are written for Clyde and Bonnie and can be played by any party. *
 | a cast id | what that character says instead | what is said when that character is there |
 | `any` | `true`: anyone may say the line as it is. Text: anyone may say this instead | the words for every other party |
 | `as` | a part in the scene: one player keeps it for the whole mission | said to the player with that part |
-| `if` | leave the line out unless the party has `party` people, or includes `cast` | the same |
+| `if` | leave the line out unless the party has `party` people, or includes `cast`; `not:'buck'` leaves it out while Buck is there | the same |
 
 - **A character who is not in the party never speaks.** The one exception is an ordinary actor of the mission (a spawn or companion); if a player is that character, the player takes the part.
 - **Who speaks**: the written speaker and every party member with words of their own. Of these, not the one who spoke last if there is a choice, then the one with the fewest lines so far, then the written speaker. If there is nobody, `any` picks from the whole party the same way. Without `any` the line is left out.
@@ -139,7 +139,7 @@ Side missions are written for Clyde and Bonnie and can be played by any party. *
 - `setup.limp:['bonnie']`: these characters walk with a limp, without losing speed. Set on every side mission after the crash of 10 June 1933. Not the stage field `limp`, which slows everyone.
 - A `switch`, or a goal on `clyde` or `bonnie`, goes to the holder of that part, else to any player, when that character is absent.
 
-**If a runner ignores all this**, every party sees today's text spoken by Clyde and Bonnie, and nothing breaks. The rules in code are `crewLine` and `crewText` in `src/content/missions/_story_kit.js`; names are in `NAMES`. In text lines (`L`), a line starting with `>` belongs to the line above: `> any`, `> nelson: text`, `> as: driver`, `> if party 2`. `node tools/lint-missions.mjs [filter] --crew=nelson,kelly` prints what a crew hears.
+**If a runner ignores all this**, every party sees today's text spoken by Clyde and Bonnie, and nothing breaks. The rules in code are `crewLine` and `crewText` in `src/content/missions/_story_kit.js`; names are in `NAMES`. In text lines (`L`), a line starting with `>` belongs to the line above: `> any`, `> nelson: text`, `> as: driver`, `> if party 2`, `> unless cast buck`. `jump(label,'cast_buck')` jumps while somebody is Buck. `node tools/lint-missions.mjs [filter] --crew=nelson,kelly` prints what a crew hears.
 ### encounters
 `{ id, title, weight, where:{surface?,kind:'road'|'town'|'wild'|'camp',regions?,night?}, minDay?, cooldownHours, once?, spawn:[...], stages:[...same as missions, short...], rewards }`
 ### collectibles

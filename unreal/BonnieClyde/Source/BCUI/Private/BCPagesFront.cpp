@@ -724,7 +724,7 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1400.f, 860.f, TEXT("WHO ARE YOU?"), TEXT("One of each. Ten outlaws, up to six of them in the game. You can change later in a hideout or on the page for the crew."),
+			return Sheet(1400.f, 860.f, TEXT("WHO ARE YOU?"), TEXT("One of each. Ten outlaws, up to six of them in the game. You can change later in a hideout or on the page for the crew.\nYou can play anyone at any time. The main story follows Bonnie and Clyde."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],

@@ -72,6 +72,8 @@ struct FBCLineDef
 	/** Left out unless the party is this large, or has this person in it. */
 	int32 IfParty = 0;
 	FName IfCast;
+	/** Left out while this one is there: nobody mourns a person to their face. */
+	FName UnlessCast;
 };
 
 /** What a choice, a stage or a reward changes in the world. */

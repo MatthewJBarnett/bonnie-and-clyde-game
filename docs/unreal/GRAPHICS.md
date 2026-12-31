@@ -151,6 +151,21 @@ Compare while playing: `BC.Look.Set Contact 0`, `BC.Look.Set WallAge 0`, `BC.Loo
 | Lamps | size of the light grows with its strength, 3 to 14 cm (`BCBuildingPart.cpp`), so shadows of street lamps are soft | none | none; needs `world_buildings`' towns built again |
 | Puddles in ruts | wheel tracks fill first and dry last | none | reckoned only |
 
+## Seven places, each with its own look
+Data, not filters: `Config/DefaultBCEnvironment.ini`, `Places`. The rig blends the rows by where the camera is and hands the numbers to all materials and to the air, so nothing switches; the steepest change, between West Dallas and Dallas, is half a percent of the soot a metre. Compare with `bc.Places 0`. Cost: about 0.05 ms for soot, moss and drifts; the blending itself is nothing. `art/seven_places.jpg`: the same white wall and its ground in each, calculated, in the order below. Not seen in the engine.
+
+| Place | Walls | Ground and foot of the wall | Air | Also |
+|---|---|---|---|---|
+| Dallas | coal soot, in runs | grey-brown | smoky, little dust | streets damp and dark at night, bright white-yellow street lamps, streetcar poles and wires on the five main streets |
+| West Dallas | paint coming off, pale | white cement dust, small drifts | white dust over the road | ragweed, thistles |
+| Joplin | soot, some moss | pale grey chat of the mines | clear, a little smoke | ferns, ivy, oak leaves |
+| Gibsland | moss and algae on the shaded side and at the foot | red earth | damp white haze | pine needles, ferns, palmetto; few, yellow lamps |
+| Boise City | bare silver boards between plates of old paint | drifts against every wall | brown sky (blue to red 2.1, Dallas 2.6), dust over the ground twice as thick | tumbleweed, dead stalks, yucca; dim lamps |
+| Grapevine | some sun | brown blackland dust | the clearest | as before |
+| Kilgore | oil and soot | red earth | light haze | pine needles, Johnson grass |
+
+To see it: C++, `materials`, `world_buildings` (plants, lamps, wires). New masts of the streetcar only stand where both sides of the street have room.
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

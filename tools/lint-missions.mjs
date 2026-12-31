@@ -78,7 +78,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  if(m.giver?.resident&&!IDS[m.giver.resident])errs.add('unknown giver resident '+m.giver.resident);
  for(const e of effects(m)){if('opinion'in e)errs.add('uses "opinion": write "opinions"');for(const k in e.opinions||{})if(!IDS[k])errs.add('opinions: unknown resident '+k);for(const k in e.places||{})if(!LOC[k])errs.add('places: unknown place '+k)}
  for(const q of m.requires?.missions||[])if(!byId.has(q))errs.add('requires unknown mission '+q);
- for(const s of S)if(s.if?.flag&&!setBy.has(s.if.flag))errs.add('reads a flag nobody sets: '+s.if.flag);for(const k in m.requires?.flags||{})if(!setBy.has(k))errs.add('requires a flag nobody sets: '+k);
+ for(const s of S)if(s.if?.flag&&!setBy.has(s.if.flag)&&!/^cast_/.test(s.if.flag))errs.add('reads a flag nobody sets: '+s.if.flag);for(const k in m.requires?.flags||{})if(!setBy.has(k))errs.add('requires a flag nobody sets: '+k);
  // calendar
  const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
  if(m.kind==='side'){if(!R)warns.add('no date it can read: '+m.date);else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);

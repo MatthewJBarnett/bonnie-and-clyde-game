@@ -165,7 +165,7 @@ private:
 	FLinearColor SunColour = FLinearColor::White;
 	double OutdoorEV = 15.0;
 	/** The look of the country where the camera is. */
-	FBCPlaceLook Place;
+	FBCPlaceLook PlaceNow;
 	bool bNewsreel = false;
 	float ExposureOffset = 0.f;
 	double LastMie = -1.0;

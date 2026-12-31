@@ -849,6 +849,14 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 
 bool ABCMissionRun::IsFlagSet(FName Flag) const
 {
+	// "cast_buck" is true while somebody of the party is Buck.
+	FString Who = Flag.ToString();
+	if (Who.RemoveFromStart(TEXT("cast_")))
+	{
+		TArray<FName> Party;
+		GetParty(Party);
+		return Party.Contains(FName(*Who));
+	}
 	const FString* Mine = Pending.Flags.Find(Flag);
 	const FString Value = Mine ? *Mine : Owning->GetFlag(Flag);
 	return !Value.IsEmpty() && Value != TEXT("false") && Value != TEXT("0");

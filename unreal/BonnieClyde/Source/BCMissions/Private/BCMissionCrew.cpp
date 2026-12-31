@@ -165,7 +165,7 @@ bool BCMissionCrew::Resolve(FBCLineDef& Line, const TArray<FName>& Party, FBCCre
 		}
 		return true;
 	}
-	if (Line.IfParty > Party.Num() || (!Line.IfCast.IsNone() && !Has(Line.IfCast)))
+	if (Line.IfParty > Party.Num() || (!Line.IfCast.IsNone() && !Has(Line.IfCast)) || (!Line.UnlessCast.IsNone() && Has(Line.UnlessCast)))
 	{
 		return false;
 	}

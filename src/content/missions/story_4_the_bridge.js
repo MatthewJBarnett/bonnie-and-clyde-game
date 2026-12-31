@@ -338,6 +338,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
    ['cancel','Say nothing to him. Tell Clyde that you should cancel the party','',{st_tried_cancel:true}]]),
   jump('argue','st_tried_cancel'),jump('road'),
   label('argue'),talk(`clyde: I couldn't be with Buck when he died, Bonnie. I read about it in a newspaper.
+   > unless cast buck
    clyde: Mama is fifty-nine today. I have to see her.`),
   label('road'),
   go(R('west_dallas_store',0),'Drive across the bridge before Sergeant Dunning has finished his supper. Bonnie is holding the cake',{inVehicle:true,checkpoint:true,music:'tension',timeLimit:105,onFail:{flags:{st_nine_minutes_up:true},heat:1},say:`bonnie: He'll eat slowly, Clyde. He doesn't really want to catch us.`}),
@@ -347,17 +348,26 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
     clyde: It's your birthday, Mama. Happy birthday.
     cumie: You brought me a cake! Oh, son. Come here.`,{fov:36}),
    shot('@henry_b',[1,1.5,1.7],'@henry_b',4,`henry_b: I bought a gravestone for Buck, Clyde. There's room on it for your name too. I'm sorry, son, I shouldn't talk about that today.
+    > unless cast buck
     clyde: What does it say on it?
-    henry_b: "Gone but not forgotten."`,{near:'cotton_gin',fov:30})],{music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',R('cotton_gin',-5,4),'henry_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12)],place:[act('clyde',R('cotton_gin',0,2),'cumie')]}),
+    > unless cast buck
+    henry_b: "Gone but not forgotten."
+    > unless cast buck`,{near:'cotton_gin',fov:30})],{music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',R('cotton_gin',-5,4),'henry_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12)],place:[act('clyde',R('cotton_gin',0,2),'cumie')]}),
   use('@cumie','Hold your hands round the candle','The wind is blowing out the candle. Stand close round the cake, so that it keeps burning until Cumie sees it',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}}}),
   ...branch([['st_candle_out',talk(`clyde: I'm sorry, Mama. The wind blew it out.
    cumie: I saw it before it went out, Clyde.`)]],[talk(`cumie: I wished you would come, Clyde, and you're here.`)]),
   use('@emma','Walk to your mother','Emma is worried about Bonnie\'s leg. Walk to her, to show her that you can',{hold:1,say:`emma: You can hardly walk, Bonnie! And you're so thin!
    bonnie: It's getting better, Mama. It hurts less than it did in the summer.`}),
   ...branch([['st_back_for_buck',talk(`cumie: Blanche wrote to me that you went back for Buck, Clyde, although they were all shooting at you.
+   > unless cast buck
    clyde: I couldn't save him, Mama.
-   cumie: I know. But I'm glad you tried.`)]],[talk(`clyde: I left Buck there, Mama. I could only carry one of them, and I took Bonnie.
-   cumie: You couldn't have carried both, son. Buck knew that, and so do I.`)]),
+   > unless cast buck
+   cumie: I know. But I'm glad you tried.
+   > unless cast buck`)]],[talk(`clyde: I left Buck there, Mama. I could only carry one of them, and I took Bonnie.
+   > unless cast buck
+   cumie: You couldn't have carried both, son. Buck knew that, and so do I.
+   > unless cast buck`)]),
+  jump('late','cast_blanche'), // she is here, so she does not write
   talk(`cumie: Blanche has written to me from prison. I've started to read the letter four times, and every time I have to cry.
    cumie: She has written something for you too, Bonnie. I saw your name. Maybe you should read it.`),
   pick('Cumie is holding the letter from Blanche.',[
@@ -365,6 +375,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
    ['keep','"Keep it, Mrs. Barrow, and read it when you\'re alone."','late',{}]]),
   label('blanche'),talk(`Letter: Dear Mother Barrow. I have lost the sight of my left eye. I am learning to sew by touch.
     Letter: I miss Buck every day, and I am glad you were with him.
+    > unless cast buck
    Letter: Please tell Bonnie that I am not angry with her. She was my friend, and she still is.`),
   label('late'),
   talk(`cumie: Will you come again tomorrow, Clyde? Just for an hour?

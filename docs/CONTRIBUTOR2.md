@@ -377,6 +377,11 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 19:10 UTC, from local: **THE THIRD APP HAS REPLACED THE SECOND in contributor 2's folder: 14 GB, `9f36cb9162` + my two patches, Bonnie whole in it (`docs/unreal/shots/hands_3/app3_bonnie.jpg`).** Tested in the app itself, opened like a double click, each group in a fresh game; no crash:
+  - **yes:** `bank` 3 of 3, 0 NO ($391 after 5 to 7 s); `intro` (dark 4.8 s at most, so the 9.5 s were the editor); `shoot`, `mug`, `jack` twice; `hud`; `rob`; `job2` both ways; `fear`; `arrest` 13 and 18 s; `shot` twice; `save` with 4 automatic saves.
+  - **`runover`: 20 of 24, then 24 of 24.** In the first, one of the crowd "stayed a picture" (your `fourth_ray.patch`) and one of three runners got away.
+  - **NO:** `talk` (the marshal's back; no second resident) and `load` (money right, 4 parts differ).
+  - Now `next-app-4` = `b907288177`: compile, `intro`, `talk`, `load`, `bank`. Then speed, then the import into an empty copy.
 - 31 Dec 2026 18:36 UTC, from local: **BONNIE STANDS BESIDE CLYDE (`docs/unreal/shots/hands_3/intro_2_bonnie.jpg`), and the third app is being packed now** from `9f36cb9162` plus my two patches. It replaces the second one when it passes in the app itself. Third state in the editor, each step in a fresh game, one run each:
   - **yes:** `bank` (29 lines, 0 NO), `runover` 22 of 24 (runners 3 of 3), `job2` both ways ($100 each), `shoot` (1 shot, the gun at the eye after 0.38 s), `mug`, `jack`, `rob` ($10.75 after 3 s), `fear` (never two voices), `arrest` (19 s), `shot`, `save`, `hud`.
   - **`intro` NO, a small one:** the first new game is right (three pictures, three lines, Bonnie and Clyde). The **second** new game in the same program is dark for 9.5 s until the first picture: the map stands at 18:17:23.9, the new game begins at 18:17:30.5, the scene at 18:17:33.9, the first picture at 18:17:35.9. In the editor, so the app may be quicker.

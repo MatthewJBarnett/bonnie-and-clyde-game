@@ -6,7 +6,8 @@
 # another branch. When a version does not compile here all the same, everything goes back to the one that ran before. Everything stands in functions, because this file is one of those that are replaced while it runs.
 
 GAME=unreal/BonnieClyde; LOG=Saved/Logs/update.txt
-BUILDERS='Scripts/(second_mac|by_time)\.sh'
+# Only bash that runs one of the two: not an editor, a search or a chat that has the name of the file in its command.
+BUILDERS='^[^ ]*bash ([^-].*/)?Scripts/(second_mac|by_time)\.sh'
 # LINE: the last line on the screen is the one that tell() writes over, so that the window stays calm.
 LINE=""
 say() { [ -z "$LINE" ] || echo; LINE=""; echo; echo "$*"; }
@@ -52,11 +53,31 @@ tell() {
 
 # This process and everything it has started.
 STOPPED=""
-stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
+# Not Unreal's store of finished shaders and its recorder, which serve every Unreal project of this Mac.
+stop_tree() {
+	local one
+	case "$(ps -o comm= -p "$1" 2>/dev/null)" in *[Zz]en[Ss]erver*|*UnrealTraceServer*) return 0 ;; esac
+	for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done
+	kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"
+}
+# Is process $1 at work in this copy of the game, and not in another one?
+in_this_copy() {
+	case "$(ps -ww -o command= -p "$1" 2>/dev/null)" in *"$PWD/$GAME/BonnieClyde.uproject"*|*"$(pwd -P)/$GAME/BonnieClyde.uproject"*) return 0 ;; *UnrealEditor*) return 1 ;; esac
+	[ "$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')" = "$(pwd -P)/$GAME" ]
+}
+# Number and birth of what stop_tree has asked to end, as far as it still runs. After a while a number can belong to somebody else.
+alive() { [ -z "$STOPPED" ] || ps -o pid= -o lstart= -p "$(echo $STOPPED | tr ' ' ',')" 2>/dev/null; }
+# Gives them 20 seconds to end by themselves.
+end_stopped() {
+	local was; was="$(alive)"
+	sleep "${PAUSE:-20}"
+	alive | while IFS= read -r one; do if echo "$was" | grep -qxF -- "$one"; then kill -9 ${one%%[!0-9 ]*} 2>/dev/null; fi; done
+	STOPPED=""
+}
 
 # An Unreal of ours: the editor, an import or the game.
 OURS='UnrealEditor.*BonnieClyde\.uproject'
-IMPORT='UnrealEditor.*build_(steps|world)\.py'
+IMPORT='UnrealEditor.*BonnieClyde\.uproject.*build_(steps|world)\.py'
 
 # Waits until nothing matches $1 any more. The person can press Return to have it closed, because an Unreal that hangs has no window to close.
 wait_or_close() {
@@ -72,14 +93,13 @@ wait_or_close() {
 
 # What an update before the first released version has left running: it makes the old game, which nobody waits for any more. Only on the Mac of a player, whose copy is cut short.
 stop_old_work() {
-	local one
+	local one ours=""
 	[ -z "$(ref refs/play/taken)" ] && [ "$(git rev-parse --is-shallow-repository)" = true ] || return 0
-	busy || pgrep -f "$IMPORT" >/dev/null 2>&1 || return 0
+	for one in $(pgrep -f "$BUILDERS") $(pgrep -f "$IMPORT"); do ! in_this_copy "$one" || ours="$ours $one"; done
+	[ -n "$ours" ] || return 0
 	say "Your Mac is still working on the old version. I stop that, because the new one replaces it."
-	for one in $(pgrep -f "$BUILDERS") $(pgrep -f "$IMPORT"); do stop_tree "$one"; done
-	sleep "${PAUSE:-20}"
-	for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
-	STOPPED=""; sleep 1
+	for one in $ours; do stop_tree "$one"; done
+	end_stopped; sleep 1
 }
 
 # Whole gigabytes that are free.
@@ -99,9 +119,8 @@ wait_for_others() {
 			fi
 			if read -r -t 10 answer; then
 				for one in $(pgrep -f "$BUILDERS"); do stop_tree "$one"; done
-				RESUME=1; sleep "${PAUSE:-20}"
 				# An Unreal without a window that does not end by itself: nobody could close it by hand.
-				for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+				RESUME=1; end_stopped
 				break
 			fi
 			[ -t 0 ] || sleep 5

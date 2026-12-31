@@ -38,61 +38,7 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 **Where they go.** Too heavy for `main` (about 700 MB when complete): push them to a branch of their own, `voices`, as `recordings/vo_*.wav`, after every few missions. The swarm renders them into the game's audio and imports them. Until then those lines are murmured.
 
 ## To record: Grapevine
-Lines that have never been recorded: the marshal, and what happens in shops. **Not final yet**: record them in one go when the coordinator says that the texts are final, with the exact text of that day, because the file name comes from the text. Tom Ledbetter is an old town marshal: slow, dry, friendly, with a little breath in the voice. The clerks speak with a gun pointed at them. What the players say to them is shown and not spoken.
-| Who | Mood | Text | Where the text is |
-|---|---|---|---|
-| Abner Hobbs | afraid, but a little proud of the hen | There are only a few dollars in the till. The rest is in the box under Judith, my hen. | `twists.js`, hen |
-| Abner Hobbs | talks to the hen, then relieved | All right. Move, Judith. Here's the box with the rest of the money. | `twists.js`, hen |
-| Abner Hobbs | panicking | She pecks everybody but me, and my hands are shaking too much. Give me a moment. | `twists.js`, hen |
-| Ellis Grover | nervous, quick | That's my telephone. If I don't answer, the operator will send somebody to look. | `twists.js`, guns_ring |
-| Ellis Grover | into the telephone, forced cheerfulness | Hello? No, everything's all right here. I'm only busy with customers. Goodbye. | `twists.js`, guns_ring |
-| Ellis Grover | into the telephone, voice breaking | Hello? I... I can't talk now. Please... | `twists.js`, guns_ring |
-| any clerk (one man, one woman) | tired and bitter, almost friendly | The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody. | `twists.js`, friend |
-| any clerk (one man, one woman) | polite, then a sudden shout | Come in, Mrs. Pruitt... No, wait! Don't come in! | `twists.js`, visitor |
-| any clerk (one man, one woman) | frightened, resigned | That's all there is in the till. Business is bad. | `twists.js`, box |
-| any clerk (one man, one woman) | gives up at once | All right! It's in the cigar box, behind the coffee. Here, take it. | `twists.js`, box |
-| any clerk (one man, one woman) | desperate, lying badly | There isn't any more. I swear it. | `twists.js`, box |
-| any clerk (one man, one woman) | slow, much too calm | Easy, now. I'm not doing anything. My hands are right here. | `twists.js`, gun |
-| any clerk (one man, one woman) | gives up slowly | All right, all right. There's a shotgun under there. Take it. | `twists.js`, gun |
-| any clerk (one man, one woman) | stubborn | I'm not moving. You'll have to come and get me. | `twists.js`, gun |
-| any clerk (one man, one woman) | nervous, quick | That's the telephone. If I don't answer, the operator will send somebody to look. | `twists.js`, ring |
-| any clerk (one man, one woman) | into the telephone, forced cheerfulness | Hello? No, everything's all right here. I'm only busy with a customer. Goodbye. | `twists.js`, ring |
-| any clerk (one man, one woman) | into the telephone, voice breaking | Hello? I... I can't talk now. Please... | `twists.js`, ring |
-| any clerk (one man, one woman) | nervous, apologising | That's my dog in the back yard. He barks when he hears strangers, and the neighbours know it. | `twists.js`, dog |
-| any clerk (one man, one woman) | firm to the dog, then relieved | Quiet, Duke! Quiet! ... There. Good dog. | `twists.js`, dog |
-| any clerk (one man, one woman) | shouting, close to tears | He won't listen to me when I'm scared! | `twists.js`, dog |
-| any clerk (one man, one woman) | quiet, shocked | I know you. Your picture was in the newspaper. | `twists.js`, known |
-| Marshal Tom Ledbetter | content | Good coffee as always. Thank you. | `DefaultGame.ini` |
-| Marshal Tom Ledbetter | friendly, teasing | Hello, Abner. How is Judith? Is she laying again? | `DefaultGame.ini` |
-| Marshal Tom Ledbetter | to himself | I need a shave, but not today. | `DefaultGame.ini` |
-| Marshal Tom Ledbetter | sitting down with a sigh | I'll sit here for a moment. My feet hurt. | `DefaultGame.ini` |
-| Marshal Tom Ledbetter | at the door, hopeful, then content | Did anybody call for me? No? Good. | `DefaultGame.ini` |
-| Marshal Tom Ledbetter | friendly, but he means it | Good morning. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | the same | Good afternoon. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | the same | Good evening. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | friendly | Hello again. I hope you like Grapevine. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | helpful | If you need help, I'm always here on Main Street. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | quiet, a small warning | It's a quiet town, and I want to keep it that way. | `BCMarshalSubsystem.cpp` |
-| Marshal Tom Ledbetter | shouting down the street | That's the alarm! Everybody get off the street! | `BCMarshalSubsystem.cpp` |
-| Mrs. Pruitt, a customer | screaming, running out | Help! They are robbing the shop! | `BCRobberySubsystem.cpp` |
-| A farmer | annoyed, then shrugs | Closed again? All right. I'll come back tomorrow. | `posts.js`, farmer |
-| A farmer | sees the guns, shouts | What's going on here? Help! It's a robbery! | `posts.js`, farmer |
-| A customer | whispering | If we both run at the same time, they can't stop us. | `posts.js`, whisper |
-| A customer | caught | All right, all right. I'm quiet. | `posts.js`, whisper |
-| A customer | shouting | Now! Run! | `posts.js`, whisper |
-| A policeman, or Marshal Tom Ledbetter | calm, curious | It's very quiet over there. I'll go and have a look. | `posts.js`, officer |
-| A policeman, or Marshal Tom Ledbetter | friendly | Of course. Show me where it is. | `posts.js`, officer |
-| A policeman, or Marshal Tom Ledbetter | ordering, loud | Drop your guns! This is a robbery! | `posts.js`, officer |
-| A customer, older | short of breath | I can't breathe. Please, I have a weak heart. | `posts.js`, faint |
-| A customer, older | relieved | Thank you. That's better. | `posts.js`, faint |
-| A customer, older | panicking | I have to get out of here! | `posts.js`, faint |
-| A woman from the town | a little disappointed | Oh. Then I'll buy my bread first. | `posts.js`, widow |
-| A woman from the town | screaming | Oh, no! They have guns! Help! | `posts.js`, widow |
-| A customer | half aloud, angry | There are only a few of them. Somebody should do something. | `posts.js`, hero |
-| A customer | gives up | You're right. It isn't my money. | `posts.js`, hero |
-| A customer | shouting, running | I'm going for help! | `posts.js`, hero |
-| A bank clerk | very pleased | With pay? That's never happened before. Thank you! | `posts.js`, clerk_late |
-| A bank clerk | shouting | Oh, no. Robbers! Help! | `posts.js`, clerk_late |
+These lines (the marshal, shops, posts in banks) are now groups 1 to 3 of the "Fifth list" below, with the texts of today. The table that stood here had older wordings.
 
 ## To record again
 **RECORDING LIST FINAL: 50 lines** (31 December 2026). All of them are lines of the main story. The list is made from `story_lines.json` and agrees with `voices-check.mjs`. If anybody changes a spoken line of the story later, the list is no longer final: run both scripts and make it again.
@@ -305,6 +251,37 @@ The banks belong to contributor 2 and are not on the list: they take 7,000 chara
 | Trombone | Black musician, 30, dry | 1 |
 | Drums | Black musician, 22, light | 1 |
 
+## Fifth list: written since the last recording (NOT RELEASED, do not record yet)
+The list is `assets-src/audio/recordings/fifth_lines.json`, made by `node assets-src/audio/fifth-lines.mjs` (`count` prints every line), in the form of the fourth. It says `"released": false` until the coordinator releases it. Each line has `file`, `who`, `text`, `scene` and `how` (the mood). `kind` is a voice of the street (`voice-kinds.mjs`); where it is missing, `person` names somebody in `people`. A group with `soon` can be heard in the first two hours.
+
+**352 recordings, 18,347 characters, about 14,127 credits.** 11,427 characters of them can be heard in the first two hours. The two hours are worked out from the code, the data and a model (`tools/first-hours.mjs`); nobody has played them.
+| Group, in the order of recording | Recordings | Characters | Added up | Voices | First two hours | Who hears it |
+|---|---|---|---|---|---|---|
+| 1. Marshal Tom Ledbetter | 21 | 1066 | 1066 | `deputy` | yes | who walks up and down Main Street |
+| 2. While a bank is robbed | 51 | 1852 | 2918 | `man`, `woman`, `farmer`, `deputy` | yes | who robs the bank in Grapevine; most of it with a friend |
+| 3. While a shop is robbed | 50 | 2894 | 5812 | `man`, `woman`, Abner Hobbs as `old_man` | yes | who robs a shop, from the second one on |
+| 4. Clerks on an ordinary day | 69 | 3236 | 9048 | `man`; in a cafe `woman` | yes | who goes into a shop on Main Street |
+| 5. Guards in banks | 29 | 1150 | 10198 | `man` | yes | who goes into the bank |
+| 6. Caught | 8 | 364 | 10562 | `policeman` | yes | who is caught, or drives over the state line |
+| 7. After gunfire | 6 | 246 | 10808 | `man`, `woman` | yes | who talks to somebody after shooting |
+| 8. Lines for two, the first jobs | 8 | 619 | 11427 | four people of the jobs, Clyde, Bonnie | yes | who plays the first six jobs with a friend |
+| 9. Lines for two, later jobs | 14 | 1118 | 12545 | people of the jobs, Clyde, Bonnie | no | the same in later jobs |
+| 10. Remembered meetings | 25 | 2412 | 14957 | by the kind of the resident | no | who had the meeting and comes back to that person |
+| 11. Two Cents | 29 | 1419 | 16376 | Clyde, Cumie Barrow, Emma Parker | no | at about minute 175 |
+| 12. Nobody at the Wheel | 26 | 1201 | 17577 | Clyde, Tully Banks, Emma Parker, a man | no | at about minute 180 |
+| 13. The Third Floor | 16 | 770 | 18347 | Clyde, Nell Ortega, two guards, Bonnie behind a window | no | after that |
+
+**What fits.** About 163,000 credits are left. 30,000 stay as the reserve, 117,400 belong to the fourth list and about 1,000 to "To record again, with the next recording". That leaves about 14,600 credits, or 18,961 characters. It is tight: if the fourth list costs one percent more than expected, stop here before the last group. Groups 1 to 7 need nothing else. Groups 8 to 10 are worth recording only together with the fourth list, because they belong to its jobs and meetings.
+
+**Who speaks.** A clerk in a shop is always a man in the game, in a cafe there is a waitress (`UBCStaffSubsystem`), so most lines need one recording. Others lend a voice to each other (`FindKind`). Tom Ledbetter has the voice `deputy`, like other policemen of his age.
+
+**Left out, and why**
+- "There isn't anymore. I swear it." and "There isn't anymore! That's everything!" have a mistake: it must be "any more". Four recordings, 142 characters, for which there is room. When the texts in `twists.js` and in the barks of the clerks are corrected, delete the entry in `WAITING` and run the script again. Until then the scene `box` has one line without a voice.
+- `sm_law_file`: about 8,000 characters, because all ten players speak in it, and it comes at about the eighth hour. Its line for two is left out too, and so is the one of `sm_law_costs`, which is not on the fourth list.
+- Remembered meetings whose meeting is not on the fourth list, and those of people with an accent of their own (Deacon Shaw, Cecil Monroe, Lonnie Tate, Calvin Tate, Tiny Mazur and others): the voice of their kind would be the wrong one.
+- What the game only shows and nobody says: greetings on the page of a shop (`shops.json`), the desk sergeant, the jailer, the dispatcher, the parts of friends (`_friends.js`).
+- Lines of clerks that no code asks for: haggling, no money, closing, a hired guard, stolen goods. Greetings of shops that do not stand in Grapevine. The second telephone call at Ellis Grover's in Dallas.
+
 ## To record again, with the next recording: American wording
 Sixteen recorded lines of the story say "turn round" or "round the block". Record them in the new words below, under the new file names. **The text in the game stays the old one until then**, or their scenes would murmur: when the takes lie in `recordings/`, run `node assets-src/audio/reword.mjs apply`, then `export-data.mjs`, `story-lines.mjs`, `voices.mjs` and `voices-check.mjs`. This list is not part of the final 50.
 | File | Who | New text |
@@ -332,6 +309,8 @@ Only the spelling is British in 9 more (neighbour, practised, licence, afterward
 `bk_grapevine` is recorded, so nothing was changed there. Said aloud: "so they can mend it soon", "They need it to mend their roof" (Bonnie twice, Blanche once): fix; "I'll write and ask her about it afterwards": afterward. Only on screen, free to change: "Go round the back" (around back), "Turn round now" (around), "with the lamps off" (headlights), "while the guard walks round the front" (around).
 
 ## Night list: not recorded yet
+Three of the four nights are on the "Fifth list" (`sm_gang_letter`, `sm_gang_wheel`, `sm_gang_third_floor`). `sm_law_file` is not.
+
 The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, and the police file. Not part of the final list of 50 or of any other list.
 | Mission | Who | Text |
 |---|---|---|
@@ -451,6 +430,8 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_law_file` | Mabel Dunning | Yes. And they'll stop somebody else. I connect those calls, too. |
 
 ## Lines for two: not recorded yet
+18 of these are on the "Fifth list"; `sm_law_costs` and `sm_law_file` are not.
+
 20 lines from `_two.js`, one for each of the side missions that are offered first. They are said only when a friend has done something. They are not part of the fourth list and change none of its lines.
 | Mission | Who | Text |
 |---|---|---|

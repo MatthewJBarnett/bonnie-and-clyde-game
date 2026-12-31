@@ -4,7 +4,7 @@ OLD_COMMIT: what the finished map was built from. --new-art: lists in SourceArt/
 Prints the line for the build computer. Steps whose result is the same are left alone, even when a script or a file has changed (KEEP_DONE=1)."""
 import collections, hashlib, io, json, os, subprocess, sys, tarfile, tempfile
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); GAME = 'unreal/BonnieClyde/'; ART = os.environ.get('BC_SOURCEART') or os.path.join(ROOT, GAME, 'SourceArt')
-PY = GAME + 'Content/Python/bc/'; DATA = GAME + 'Content/Data/'
+PY = GAME + 'Content/Python/bc/'; DATA = GAME + 'Content/Data/'; ROADS = GAME + 'Source/BCWorldGen/Private/BCRoadBuilder.cpp'      # the shape of the road surface is made there
 
 
 def parts(root, without):
@@ -32,7 +32,7 @@ def parts(root, without):
     W = os.path.join(root, DATA, 'World'); J = lambda n: json.load(open(os.path.join(W, n + '.json'), encoding='utf-8')); net, st = J('network'), J('structures')
     shape = lambda rows, *keys: [[r.get(k) for k in ('pts', *keys)] for r in rows]; B = json.load(open(os.path.join(root, DATA, 'buildings.json'), encoding='utf-8')); raw = lambda *n: [hashlib.sha1(open(os.path.join(W, f), 'rb').read()).hexdigest() for f in n]
     weights = sorted(f for f in os.listdir(W) if f.startswith('weight_')); ground = raw('height.bcz')
-    put('landscape', ground, raw('hole.bcz', *weights), sorted(b['cut'] for b in B if b.get('cut'))); put('horizon', ground, raw('horizon.bcz')); put('roads', shape(net['edges'], 'half', 'walk', 'surface', 'kind', 'a', 'b'), st['bridges'], st.get('crossings')); put('rail', shape(net['rail']), st, ground); put('bridges', st, ground)
+    put('landscape', ground, raw('hole.bcz', *weights), sorted(b['cut'] for b in B if b.get('cut'))); put('horizon', ground, raw('horizon.bcz')); put('roads', hashlib.sha1(open(os.path.join(root, ROADS), 'rb').read()).hexdigest(), shape(net['edges'], 'half', 'walk', 'surface', 'kind', 'a', 'b'), st['bridges'], st.get('crossings')); put('rail', shape(net['rail']), st, ground); put('bridges', st, ground)
     put('tunnels', st); put('fences', shape(net['fences'], 'kind'), ground); put('water', shape(net['rivers'], 'half', 'depth', 'speed', 'color', 'dry'), st['lakes']); put('managers', raw('scatter.json', 'trees.bin'))
     return {k: sorted(hashlib.sha1(q.encode()).hexdigest()[:12] for q in v) for k, v in h.items()}
 
@@ -40,7 +40,7 @@ def parts(root, without):
 def main(a):
     old = a[0]; without = (a[a.index('--new-art') + 1].split(',') if '--new-art' in a else [])
     with tempfile.TemporaryDirectory() as t:
-        blob = subprocess.run(['git', '-C', ROOT, 'archive', old, PY, DATA], check=True, stdout=subprocess.PIPE).stdout
+        blob = subprocess.run(['git', '-C', ROOT, 'archive', old, PY, DATA, ROADS], check=True, stdout=subprocess.PIPE).stdout
         with tarfile.open(fileobj=io.BytesIO(blob)) as f: f.extractall(t, filter='data')
         run = lambda root, w: json.loads(subprocess.run([sys.executable, os.path.abspath(__file__), '--parts', root, ','.join(w)], check=True, stdout=subprocess.PIPE).stdout.splitlines()[-1])
         was, now = run(t, without), run(ROOT, [])

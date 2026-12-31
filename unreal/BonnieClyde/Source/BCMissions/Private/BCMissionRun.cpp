@@ -263,7 +263,7 @@ bool ABCMissionRun::IsInScene(const APlayerState* Player) const
 bool ABCMissionRun::IsFriendJobFor(const FBCMissionFriendJob& Job, const APlayerState* Player) const
 {
 	const ABCPlayerState* Me = Cast<ABCPlayerState>(Player);
-	if (!Me || Job.bDone || Members.Num() < Job.Party)
+	if (!Me || Job.bDone || Members.Num() < Job.Party || (!Job.Not.IsNone() && Me->CastId == Job.Not))
 	{
 		return false;
 	}

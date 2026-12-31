@@ -628,6 +628,7 @@ namespace
 			FBCFriendDef& Friend = Stage.Friends.AddDefaulted_GetRef();
 			Friend.Task = Inner.String(TEXT("task"));
 			Friend.Who = Inner.Name(TEXT("who"));
+			Friend.Not = Inner.Name(TEXT("not"));
 			Friend.Party = FMath::Max(2, Inner.Int(TEXT("party"), 2));
 			Friend.bWatch = Inner.Bool(TEXT("watch"));
 			Friend.Radius = Inner.Float(TEXT("radius"), 4.f);

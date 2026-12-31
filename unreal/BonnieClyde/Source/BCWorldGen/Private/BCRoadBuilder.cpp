@@ -272,6 +272,19 @@ namespace BCRoads
 		// A street with kerbs stops just past them; a country road runs out under its shoulders.
 		const double Skirt = Edge.Walk > 0.f ? 12.0 : 110.0;
 		const double Outer = Edge.Half + Skirt;
+		// Where a road just ends (no junction takes over, so nothing was trimmed), it runs out into the ground, which lies up to 20 cm lower. Otherwise one sees a step with a gap under it.
+		const double RunOut = FMath::Min(700.0, Curve.Length * 0.4);
+		const auto SinkAt = [&](double S, double U)
+		{
+			const double Left = FMath::Min(TrimA > 0.0 ? UE_DOUBLE_BIG_NUMBER : S, TrimB > 0.0 ? UE_DOUBLE_BIG_NUMBER : Curve.Length - S);
+			if (Left >= RunOut)
+			{
+				return 0.0;
+			}
+			const double Out = FMath::Clamp(1.0 - Left / RunOut, 0.0, 1.0);
+			// Ragged like the edges at the side, and well below the ground at the very end.
+			return 42.0 * Out * Out + 5.0 * Out * Noise(S, U + Seed * 29.0, 170.0);
+		};
 		const int32 Columns = FMath::Max(9, FMath::CeilToInt32(2.0 * Outer / Wear.ColumnStep) + 1);
 		const int32 Rows = FMath::Max(2, FMath::CeilToInt32((To - From) / Wear.RowStep) + 1);
 		int32 First = INDEX_NONE;
@@ -298,6 +311,7 @@ namespace BCRoads
 						Color.B = 1.f;
 					}
 				}
+				Z -= SinkAt(S, U);
 				const int32 New = Writer.Vertex(Center + Right * U + FVector(0.0, 0.0, Z), FVector2D(U, S) * 0.01, Color);
 				if (First == INDEX_NONE)
 				{

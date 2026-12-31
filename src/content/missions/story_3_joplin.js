@@ -250,16 +250,16 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    shot('dallas_station',[-12,2,18],'dallas_station',4,`Newsboy: Newspaper! See Bonnie Parker, the gangster woman who smokes cigars! Bonnie and Clyde, with pictures!`,{to:[4,0,-4]}),
    shot('@bonnie',[.5,1.4,1.3],'@bonnie',5,`bonnie: I don't even smoke cigars! That was a joke. And now my mother will see this.`,{near:'dallas_station',fov:28,to:[0,0,-.2]})],{music:'blues',spawn:[thing('paper','road_map',F('dallas_station',5,8),'Newspaper'),ped('newsboy','man_town',F('dallas_station',3,8),{name:'News-seller',behavior:'work',essential:true})]}),
   st('collect',{keys:['paper'],objective:'Take a newspaper'}),
-  go('dallas_theatre','Walk to the Palace cinema, where they are showing the pictures too',{}),
+  go('dallas_theatre','Walk to the Palace movie theater, where they are showing the pictures too',{}),
   cut('Palace Movie House',[
    shot('dallas_theatre',[5,3,11],'dallas_theatre',5,`Newsreel: The police in Joplin, Missouri, have found these pictures of the criminals Bonnie and Clyde!
     Newsreel: This is Clyde Barrow, the killer, and this is his girlfriend with her cigar!`,{lookUp:5}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',4,`woman_row: She's so small! She doesn't look dangerous at all.
     man_row: She helped to kill two policemen, Mildred. Of course she's dangerous.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',2,6),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',3,6),{name:'Her husband',behavior:'sit',essential:true})]}),
-  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The cinema has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[7,7,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
+  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The theater has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[7,7,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
   ...branch([['st_seen_palace',[talk(`woman_row: Harold, that's her! That's Bonnie Parker! She was sitting right next to me!
    usher: Miss! Put those pictures back! They belong to the cinema!
-   bonnie: It's my face! Nobody asked me!`),go(R('dallas_theatre',-60),'The people in the cinema have recognised you. Run away with the pictures',{onFoot:true,timeLimit:45,music:'chase',onFail:{heat:1}})]]],[talk(`usher: Miss, where are all the pictures of Bonnie Parker?
+   bonnie: It's my face! Nobody asked me!`),go(R('dallas_theatre',-60),'The people in the theater have recognized you. Run away with the pictures',{onFoot:true,timeLimit:45,music:'chase',onFail:{heat:1}})]]],[talk(`usher: Miss, where are all the pictures of Bonnie Parker?
    bonnie: I'm sorry, I didn't notice any pictures.`)]),
   go(B('dallas_paper',0,4),'Go to the back door of the Dallas Dispatch, the newspaper'),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the back door'}),
@@ -310,7 +310,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
 
 mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_developed',{
  giver:giver('Remy Thibodeaux','man_town','shreveport_docks','remy_thibodeaux'),
- blurb:'You need a new car. In Ruston, Louisiana, you steal one from an undertaker, and he follows you.',
+ blurb:'You need a new car. In Gibsland, Louisiana, you steal one from an undertaker, and he follows you.',
  setup:{hour:12.5,weather:'clear',heat:0,character:'clyde',teleport:'gibsland_store',companions:['wd_jones','buck','blanche']},
  stages:[
   talk(`remy: I know where you can get a car. A black Chevrolet is standing at the corner next to the feed store. The owner always leaves the key in it.

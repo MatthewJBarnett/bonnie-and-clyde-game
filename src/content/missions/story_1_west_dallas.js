@@ -1,9 +1,9 @@
 // Chapter 1, West Dallas. January 1930 to August 1932.
 import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='1. West Dallas',WAIT=B('west_dallas_store',0,5);
-export default [
 // Two houses that are no place on the map: the one with the pistol, next to the Whitlocks', and Pierce Hardware ("A Screw Short") at the other end of Main Street from the Priddys.
 const SWISS='dallas_swiss_avenue_003',HARDWARE='grapevine_main_street_004';
+export default [
 mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
  blurb:'Bonnie Parker is nineteen and works as a waitress in Dallas. This evening she meets Clyde Barrow.',
  setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:WAIT},
@@ -308,7 +308,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
   st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.12,.2,.28]),laps:1,rivals:[],onFoot:true,objective:'Ride for the river. The men from the church are following you on foot',music:'chase',checkpoint:true,failIf:[{kills:1}],spawn:[ped('deacons','farmer',on('grapevine_store','red_river_bridge',.02),{name:'Townsman',count:3,spread:6,behavior:'hostile',weapon:'bat',faction:'civilian'})]}),
   use(on('grapevine_store','red_river_bridge',.29),'Make the mule walk again','Your mule has stopped. Pull it or push it, and keep the men away without hurting them',{hold:8,failIf:[{kills:1}],say:`raymond: It's eating my new shoe!
    clyde: But it's walking again! Hold the other shoe in front of it!`}),
-  st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.38,.46]),laps:1,rivals:[],onFoot:true,timeLimit:110,objective:'The mule is walking. Hold Raymond\'s other shoe in front of its nose',failIf:[{kills:1}],failMessage:'The men with the lanterns have caught up with you.',onDone:{places:{grapevine_store:{guarded:true}}}}),
+  st('race',{checkpoints:way('grapevine_store','red_river_bridge',[.38,.46]),laps:1,rivals:[],onFoot:true,timeLimit:110,objective:'The mule is walking. Hold Raymond\'s other shoe in front of its nose',failIf:[{kills:1}],failMessage:'The men with the lanterns have caught up with you.'}),
   cut('',[
    shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They're on both sides of us, and you can't run without shoes. Hide in that ditch, Bonnie. I'll lead them away and then come back for you.`,{fov:36,to:[2,0,-3]}),
    shot('@bonnie',[.4,1.2,1.3],'@bonnie',4,'',{near:'grapevine_road',fov:28})],{music:'sorrow',teleport:'grapevine_road',swap:'bonnie'}),

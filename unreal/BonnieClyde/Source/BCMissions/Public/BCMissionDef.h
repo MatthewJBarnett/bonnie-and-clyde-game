@@ -207,6 +207,7 @@ struct FBCFriendDef
 	FString Task;
 	/** Only for this character. None: for anybody. */
 	FName Who;
+	FName Not;
 	/** From how many players on. */
 	int32 Party = 2;
 	/** A post: whoever stands within Radius metres of the first place is not seen, and the people of a sneak notice the others more slowly. */

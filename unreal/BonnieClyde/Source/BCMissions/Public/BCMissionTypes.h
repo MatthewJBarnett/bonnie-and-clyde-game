@@ -84,6 +84,8 @@ struct FBCMissionFriendJob
 
 	UPROPERTY() FString Task;
 	UPROPERTY() FName Who;
+	/** Not for whoever plays this one: Clyde does not wash cups for people he has not met yet. */
+	UPROPERTY() FName Not;
 	UPROPERTY() FVector_NetQuantize Place = FVector_NetQuantize(ForceInitToZero);
 	UPROPERTY() uint8 Party = 2;
 	UPROPERTY() bool bWatch = false;

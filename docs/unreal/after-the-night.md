@@ -1,5 +1,5 @@
 # After the night: the first ten chapters, read again
-31 December 2026, `st_01` to `st_10` with everything added in the last hours: `_friends.js`, being late, the reasons for failing, the card of the two years, `side_nights.js`. Read in text and code, not played. Nothing was changed. "Recorded" means that the line exists as audio and stays.
+31 December 2026, `st_01` to `st_10` with everything added in the last hours: `_friends.js`, being late, the reasons for failing, the card of the two years, `side_nights.js`. Read in text and code, not played. **Mended since then:** 1 to 3 and 7 to 21 by the adviser, 4 to 6 by the mission director; 22 stays, it is recorded. "Recorded" means that the line exists as audio and stays.
 
 **In short:** it still tells one story in one voice. Nobody was found who knows something too early. The new texts are plain and do not sound different from the recorded ones. What is wrong is mostly in the seams: a place used twice, a task that stays open too long, a person who is not there.
 
@@ -47,3 +47,22 @@
 - Nothing to do for friends beside the shot at the Priddys', and nothing while Clyde and Raymond talk after Stringtown. Leave that empty.
 - The letter, the shoes and the window on the third floor agree with "I haven't heard one word from Clyde" and "I went to the jail three times".
 - The Colonel's cards and the dropped tray (`st_08`) are funny in a funny part. The minute for Deputy Cobb has no task beside it.
+
+## st_11 to st_20
+Read in the same way on 31 December. Still one story in one voice, and nobody knows too much. Mended in the same hour, unless it says otherwise.
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 23 | `st_18`, description | "In Ruston, Louisiana, you steal one": the chapter plays in Gibsland, Mr. Purvis is from Gibsland, and so says the newspaper | "In Gibsland, Louisiana" |
+| 24 | `st_12`, task for Clyde in the fog | "You are hit and lying in the fog." He is not hit: nobody speaks of a wound, and one medal is for coming out unhurt | "You are lying in the fog, and Bonnie does not know where" |
+| 25 | `st_19`, tasks of a friend who plays Bonnie | She is told to throw sand on the acid "so the others can reach her", to fetch water for her own bed and to hold the lamp over her own leg | Not for Bonnie, by the new rule `not`. She has two quiet tasks of her own |
+| 26 | `st_20`, tasks for Bonnie, twice | "Stay in bed, or go along: only the scenes show your leg": machinery in the saddest chapter | "You are the one who is sick. Stay in bed" |
+| 27 | `st_11`, task at the dead man's house | "Six people at that door would frighten them", also when there are two | "So many people at that door would frighten them" |
+| 28 | `st_11`, "Stand at the road and look out for cars" | Stays open while Bonnie says that W.D. has cried himself to sleep. That scene ends the chapter | Left: a watch asks for nothing |
+| 29 | `st_18`, "Give him half of your sandwich" | Nothing closes it: it stays after Mr. Purvis has been let out | Closed at the policeman with the lantern |
+| 30 | `st_13`, "Leave the two women alone" | A friend who plays Blanche is told that, too | Not for Blanche |
+| 31 | `st_16`, "Wash the supper dishes with Blanche" | It is a quarter to four in the afternoon, and Blanche herself could be asked | "Dry the dishes for Blanche", not for Blanche |
+| 32 | `st_17`, "Correct the spelling of \"Barrow\"" | A joke while Bonnie says that she will not be alive in ten years | "Read the last page" |
+| 33 | `st_17`, objectives | "cinema" is British | "movie theater", "theater". The usher's recorded line keeps the word |
+
+**Good, and to be left alone:** the baby's rattle and the neighbors with their hats off (`st_11`); nothing to do for friends beside the Hollisters' daughter (`st_19`) and beside the talk about Marshal Samms (`st_20`); Mr. Tuttle under his cloth, the beer and the ring (`st_13` to `st_15`) are funny in the only happy weeks, and `st_16` is harder for it.

@@ -498,7 +498,7 @@ def land(region):
     water = {'sheets': [('sheets', water_sheets)]}.get(os.environ.get('WATER', ''), [('plugin', lambda: lib.build_water(water_materials())), ('sheets', water_sheets)])
     steps = [
         Step('landscape', text_digest(digest('height.bcz', 'hole.bcz', *layers), cellar_squares()), *ground, check=ground_is_right),
-        Step('roads', digest('network.json', 'structures.json'), ('roads', lib.build_roads)),
+        Step('roads', digest('network.json', 'structures.json') + ' ends', ('roads', lib.build_roads)),
         Step('rail', digest('network.json', 'structures.json', 'height.bcz'), ('rail', lib.build_rail)),
         Step('bridges', digest('structures.json', 'height.bcz'), ('bridges', lib.build_bridges)),
         Step('fences', digest('network.json', 'height.bcz'), ('fences', lib.build_fences)),

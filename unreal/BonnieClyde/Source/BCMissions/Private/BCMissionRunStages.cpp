@@ -200,6 +200,7 @@ void ABCMissionRun::OpenFriends(int32 Stage)
 			FBCMissionFriendJob& Job = FriendJobs.AddDefaulted_GetRef();
 			Job.Task = Words(Friend.Task);
 			Job.Who = Friend.Who;
+			Job.Not = Friend.Not;
 			Job.Party = static_cast<uint8>(FMath::Clamp(Friend.Party, 2, 6));
 			Job.bWatch = Friend.bWatch;
 		}

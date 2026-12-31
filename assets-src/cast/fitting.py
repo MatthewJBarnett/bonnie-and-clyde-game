@@ -20,10 +20,18 @@ def blend(W, T, n):
     for b, w in W.items(): M += np.asarray(w)[:, None, None] * T.get(b, np.eye(4))[None]; tot += w
     return M / np.maximum(tot, 1e-6)[:, None, None]
 
-def fit(w, V, W, coat=True, corner=.030, pad=.056, sleeve=(.064, .056, .051, .047), slope=.012, waist=.0):
-    """V: vertices of the garment, W: its bone weights. corner: how far the shoulder reaches beyond the joint; pad: its height over the joint; sleeve: radius at the head, under the arm, elbow, cuff; waist: taken in, as a part of the radius"""
+def sack(P, arm, hull, much):
+    """a man's coat of the time falls nearly straight from the chest to the hem: the sides and the hollow of the back are filled, the flare over the hips goes"""
+    zs = np.linspace(.74, 1.24, 41); body = arm < .30; cy = hull.cyat(np.maximum(P[:, 2], .72)); y = P[:, 1] - cy; near = [body & (np.abs(P[:, 2] - z) < .016) for z in zs]; good = lambda q: np.convolve(np.r_[[q[0]] * 3, q, [q[-1]] * 3], np.ones(7) / 7, 'valid')
+    side = good(A([np.percentile(np.abs(P[k, 0]), 99) if k.any() else .2 for k in near])); back = good(A([np.percentile(y[k], 98) if k.any() else .1 for k in near])); at = lambda q, z: np.interp(z, zs, q)
+    want = at(side, 1.20) * np.interp(zs, [.74, .86, .95, 1.05, 1.12, 1.20], [1.150, 1.120, 1.065, 1.030, 1.015, 1.]); deep = np.maximum(back, .95 * np.interp(zs, [.88, 1.20], [at(back, .88), at(back, 1.20)])); on = much * ss(1.235, 1.17, P[:, 2]) * ss(.35, .08, arm)
+    P = P.copy(); P[:, 0] *= 1 + (at(want / side, P[:, 2]) - 1) * on; P[:, 1] += np.where(y > 0, y * (at(deep / back, P[:, 2]) - 1) * on, 0); return P
+
+def fit(w, V, W, coat=True, corner=.030, pad=.056, sleeve=(.064, .056, .051, .047), slope=.012, waist=.0, straight=.9):
+    """V: vertices of the garment, W: its bone weights. corner: how far the shoulder reaches beyond the joint; pad: its height over the joint; sleeve: radius at the head, under the arm, elbow, cuff; waist: taken in, as a part of the radius; straight: 1 hangs like a sack coat of 1933, 0 follows the body"""
     T, J = hang(w.B); M = blend(W, T, len(V)); H = np.c_[V, np.ones(len(V))]; P = np.einsum('nij,nj->ni', M, H)[:, :3]; arm = sum(v for n, v in W.items() if n[:9] in ('upper_arm', 'lower_arm') or n[:4] in ('hand', 'fing', 'thum')); arm = np.zeros(len(V)) + arm; nk = w.B['neck'][1]
     if waist: z = P[:, 2]; cy = w.form.hull.cyat(np.maximum(z, .72)); k = 1 - waist * np.exp(-((z - 1.065) / .075) ** 2) * (1 - ss(.1, .4, arm)); P[:, 0] *= k; P[:, 1] = cy + (P[:, 1] - cy) * k
+    if coat and straight: P = sack(P, arm, w.form.hull, straight)
     for s, sg in (('l', 1), ('r', -1)):
         u, e, h = J[s]; X = P[:, 0] * sg; mine = X > .05; la, lb = np.linalg.norm(e - u), np.linalg.norm(h - e); da, db = nrm(e - u), nrm(h - e); low = (P - e) @ db > 0; t = np.where(low, la + (P - e) @ db, (P - u) @ da); c = np.where(low[:, None], e + db * np.clip((P - e) @ db, 0, lb + .03)[:, None], u + da * np.clip((P - u) @ da, 0, la)[:, None]); d = P - c; r = np.linalg.norm(d, axis=1); R = np.interp(t, [0, .10, la, la + lb], sleeve)
         k = ss(.35, .75, arm) * mine * ss(-.01, .05, t); a = .72 * R; r2 = np.where(r > a, a + (R - a) * np.tanh((r - a) / np.maximum(R - a, 1e-4)), r); P += d * (r2 / np.maximum(r, 1e-6) - 1)[:, None] * k[:, None]; X = P[:, 0] * sg

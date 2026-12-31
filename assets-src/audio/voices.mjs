@@ -50,6 +50,9 @@ for (const l of side.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice
 // What was written after the last recording, from fifth-lines.mjs. The same rule.
 const FIFTH = path.join(here, 'recordings/fifth_lines.json'), fifth = fs.existsSync(FIFTH) ? JSON.parse(fs.readFileSync(FIFTH)) : { missions: [] };
 for (const l of fifth.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!fifth.released || l.kind) street.add(l.file.slice(0, -4)); }
+// Cries when a car is taken or somebody is robbed, docs/voices-40.md.
+const CRIES = path.join(here, 'recordings/cries_lines.json');
+if (fs.existsSync(CRIES)) for (const l of JSON.parse(fs.readFileSync(CRIES)).lines) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); street.add(l.file.slice(0, -4)); }
 // Without a single take only the table of the game is brought up to date.
 const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
 if (TAKES) fs.mkdirSync(OUT, { recursive: true });

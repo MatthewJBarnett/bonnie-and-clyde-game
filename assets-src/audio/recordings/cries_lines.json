@@ -1,0 +1,356 @@
+{
+ "released": true,
+ "note": "Forty cries and short lines for the street, docs/voices-40.md, and the three lines of the new intro in ten voices",
+ "lines": [
+  {
+   "file": "vo_7cec44f4_man.wav",
+   "kind": "man",
+   "text": "Don't shoot! Take the car!"
+  },
+  {
+   "file": "vo_7cec44f4_woman.wav",
+   "kind": "woman",
+   "text": "Don't shoot! Take the car!"
+  },
+  {
+   "file": "vo_3bd4cd34_man.wav",
+   "kind": "man",
+   "text": "Take it! Just let me go!"
+  },
+  {
+   "file": "vo_3bd4cd34_woman.wav",
+   "kind": "woman",
+   "text": "Take it! Just let me go!"
+  },
+  {
+   "file": "vo_652ca2a1_man.wav",
+   "kind": "man",
+   "text": "All right! I'm getting out!"
+  },
+  {
+   "file": "vo_66d749ba_man.wav",
+   "kind": "man",
+   "text": "I've been robbed! Somebody stop them!"
+  },
+  {
+   "file": "vo_66d749ba_woman.wav",
+   "kind": "woman",
+   "text": "I've been robbed! Somebody stop them!"
+  },
+  {
+   "file": "vo_0ca757af_man.wav",
+   "kind": "man",
+   "text": "I worked all week for that money."
+  },
+  {
+   "file": "vo_0ca757af_woman.wav",
+   "kind": "woman",
+   "text": "I worked all week for that money."
+  },
+  {
+   "file": "vo_8427d43f_man.wav",
+   "kind": "man",
+   "text": "I'm going straight to the police!"
+  },
+  {
+   "file": "vo_8427d43f_woman.wav",
+   "kind": "woman",
+   "text": "I'm going straight to the police!"
+  },
+  {
+   "file": "vo_9c4ce3d7_man.wav",
+   "kind": "man",
+   "text": "All right! Here's my wallet!"
+  },
+  {
+   "file": "vo_9c4ce3d7_woman.wav",
+   "kind": "woman",
+   "text": "All right! Here's my wallet!"
+  },
+  {
+   "file": "vo_03d24625_man.wav",
+   "kind": "man",
+   "text": "Please don't shoot! That's all I have!"
+  },
+  {
+   "file": "vo_03d24625_woman.wav",
+   "kind": "woman",
+   "text": "Please don't shoot! That's all I have!"
+  },
+  {
+   "file": "vo_d2aa317c_man.wav",
+   "kind": "man",
+   "text": "I'm getting out of here!"
+  },
+  {
+   "file": "vo_d2aa317c_woman.wav",
+   "kind": "woman",
+   "text": "I'm getting out of here!"
+  },
+  {
+   "file": "vo_4bd72edd_man.wav",
+   "kind": "man",
+   "text": "Somebody call the police!"
+  },
+  {
+   "file": "vo_4bd72edd_woman.wav",
+   "kind": "woman",
+   "text": "Somebody call the police!"
+  },
+  {
+   "file": "vo_fb1c51bc_man.wav",
+   "kind": "man",
+   "text": "Drop the gun!"
+  },
+  {
+   "file": "vo_fb1c51bc_woman.wav",
+   "kind": "woman",
+   "text": "Drop the gun!"
+  },
+  {
+   "file": "vo_c9977dde_man.wav",
+   "kind": "man",
+   "text": "Stop, or I'll shoot!"
+  },
+  {
+   "file": "vo_c9977dde_woman.wav",
+   "kind": "woman",
+   "text": "Stop, or I'll shoot!"
+  },
+  {
+   "file": "vo_6f21ac09_man.wav",
+   "kind": "man",
+   "text": "Please don't shoot! I'll give you what's in the till!"
+  },
+  {
+   "file": "vo_6f21ac09_woman.wav",
+   "kind": "woman",
+   "text": "Please don't shoot! I'll give you what's in the till!"
+  },
+  {
+   "file": "vo_f000ab3a_deputy.wav",
+   "kind": "deputy",
+   "text": "You're under arrest!"
+  },
+  {
+   "file": "vo_cd59d43d_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't move!"
+  },
+  {
+   "file": "vo_38e51cfc_deputy.wav",
+   "kind": "deputy",
+   "text": "Put that gun away!"
+  },
+  {
+   "file": "vo_053cbc5e_deputy.wav",
+   "kind": "deputy",
+   "text": "Throw your guns down!"
+  },
+  {
+   "file": "vo_eaad7f9b_deputy.wav",
+   "kind": "deputy",
+   "text": "Hands behind your back. You're coming with me."
+  },
+  {
+   "file": "vo_e1e1132b_deputy.wav",
+   "kind": "deputy",
+   "text": "Give up! You're surrounded!"
+  },
+  {
+   "file": "vo_fce9e8aa_deputy.wav",
+   "kind": "deputy",
+   "text": "Excuse me, what happened here?"
+  },
+  {
+   "file": "vo_48468d65_deputy.wav",
+   "kind": "deputy",
+   "text": "Is anybody hurt?"
+  },
+  {
+   "file": "vo_df85a008_deputy.wav",
+   "kind": "deputy",
+   "text": "What kind of car did they have?"
+  },
+  {
+   "file": "vo_8749ead1_policeman.wav",
+   "kind": "policeman",
+   "text": "I've been shot!"
+  },
+  {
+   "file": "vo_0a78af62_policeman.wav",
+   "kind": "policeman",
+   "text": "There's an officer down! Get a doctor!"
+  },
+  {
+   "file": "vo_00173197_deputy.wav",
+   "kind": "deputy",
+   "text": "Hello again. I hope you like Grapevine."
+  },
+  {
+   "file": "vo_f7ec92ec_deputy.wav",
+   "kind": "deputy",
+   "text": "That's the alarm! Everybody get off the street!"
+  },
+  {
+   "file": "vo_4841e7c9_man.wav",
+   "kind": "man",
+   "text": "The bank's open again, but I keep my money at home."
+  },
+  {
+   "file": "vo_8002f7ea_woman.wav",
+   "kind": "woman",
+   "text": "My son wrote from California. He's found work picking oranges."
+  },
+  {
+   "file": "vo_c710b2f7_clyde.wav",
+   "who": "clyde",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_clyde.wav",
+   "who": "clyde",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_clyde.wav",
+   "who": "clyde",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_bonnie.wav",
+   "who": "bonnie",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_bonnie.wav",
+   "who": "bonnie",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_bonnie.wav",
+   "who": "bonnie",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_buck.wav",
+   "who": "buck",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_buck.wav",
+   "who": "buck",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_buck.wav",
+   "who": "buck",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_blanche.wav",
+   "who": "blanche",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_blanche.wav",
+   "who": "blanche",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_blanche.wav",
+   "who": "blanche",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_dillinger.wav",
+   "who": "dillinger",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_dillinger.wav",
+   "who": "dillinger",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_dillinger.wav",
+   "who": "dillinger",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_floyd.wav",
+   "who": "floyd",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_floyd.wav",
+   "who": "floyd",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_floyd.wav",
+   "who": "floyd",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_nelson.wav",
+   "who": "nelson",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_nelson.wav",
+   "who": "nelson",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_nelson.wav",
+   "who": "nelson",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_kelly.wav",
+   "who": "kelly",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_kelly.wav",
+   "who": "kelly",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_kelly.wav",
+   "who": "kelly",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_ma_barker.wav",
+   "who": "ma_barker",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_ma_barker.wav",
+   "who": "ma_barker",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_ma_barker.wav",
+   "who": "ma_barker",
+   "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_c710b2f7_st_clair.wav",
+   "who": "st_clair",
+   "text": "How much do we have left?"
+  },
+  {
+   "file": "vo_43237cff_st_clair.wav",
+   "who": "st_clair",
+   "text": "Twelve dollars."
+  },
+  {
+   "file": "vo_802acaba_st_clair.wav",
+   "who": "st_clair",
+   "text": "Then let's hear what Knuckles wants."
+  }
+ ]
+}

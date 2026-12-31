@@ -408,6 +408,56 @@ def fear_hide(t, T): # knows the face and does not want it to show: eyes on the 
     u = key(t, (0, 0), (1.2, 0), (1.6, 1), (3.7, 1), (4.5, 0), (6, 0)); lk = key(t, (0, -26), (1.6, -30), (2.2, -30), (2.5, 4), (2.9, 2), (3.25, -34), (6, -26)); dn = key(t, (0, 15), (2.2, 17), (2.5, 3), (2.9, 4), (3.3, 19), (6, 15)); w = u
     def arms(p, t, b): C = p.D['chest']; hang(p, '_l', .03, .0, .13); r = p.P['upper_arm_r'] + A(-.085, -.05, -.53); e = p.P['chest'] + C @ A(-.035, -.150 - .006 * math.sin(9 * t) * u, .125); mid = (r + e) / 2 + A(-.08, -.16, -.06); q = r * (1 - w) ** 2 + 2 * mid * w * (1 - w) + e * w ** 2; p.hand('_r', q, (-.7, .2, -1), D=_mixD(C, C @ grip('_r', A(.55, .15, .8), A(-.3, -.75, .5)), w) if w > .02 else None, curl=20 + 22 * w)
     p = _idle(t, T, side=-1, arms=arms, look=lk, bow=4); L = rz(lk) @ rx(dn); p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
+# ---- up from a chair. The game moves the body 55 cm ahead meanwhile (BCBrainComponent.cpp, RiseShare); the feet stay where they are on the floor
+def _rise(t, end, hands, low=0.):
+    """end: seconds until they stand; low: 1 = ends in the pose of cower before the chair"""
+    f = lambda x: float(np.clip(x, 0, 1)); go = .55 * sm(f((t - .30) / .75)); up = sm(f((t - .28) / (end - .28))); ln = key(t, (0, 0), (.42, 1), (end, 0), (9, 0)); sit = SEAT + .085 - body().o['hips'][2]
+    z = sit + (-.012 - .50 * low - sit) * up - (.02 * math.sin(math.pi * up) if low else 0); p = Pose((0, .10 * low * up, z), rx(-8 + 8 * up + 30 * ln + 26 * low * up)); p.trunk(rx(6 * (1 - up) + 9 * ln + 24 * low * up), rx(4 + 9 * ln + 20 * low * up), look=rx(3 + 8 * ln + 38 * low * up))
+    for k, m in S2: a = A(.13 * m + (.115 * m - .13 * m) * up, -.49 + .03 * m + go, 0) if not low else A(.13 * m, (-.49 + .03 * m + go) * (1 - up) + (-.10 if m > 0 else .04) * up, 0); p.foot(k, (a[0], a[1]), (24 if m > 0 else 40) * low * up + 6 * ln, 9 * m + 5 * m * low * up, pole=(.2 * m, -1 if up > .3 else -.3 - 2 * up, 1 - up + .3 * low))
+    hands(p, up); return p
+def _knee_hands(p, w=0., curl=20): return [(p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(-.01 * m, 0, .112)) for k, m in S2]
+@clip(1.35, False)
+def sit_up(t, T): # no hurry: hands push on the thighs, and hang
+    def hands(p, u):
+        for (k, m), kn in zip(S2, _knee_hands(p)): w = sm(np.clip((u - .35) / .5, 0, 1)); r = p.P['upper_arm' + k] + A(.085 * m, -.05, -.53); q = kn * (1 - w) + r * w + A(.05 * m, -.05, 0) * math.sin(math.pi * w); p.hand(k, q, (m, .6, -.2), D=_mixD(grip(k, A(-.25 * m, -1, -.12), A(-m, 0, .25)), p.D['chest'], w), curl=20)
+    return _rise(t, 1.25, hands)
+def _to_front(p, k, m, kn, v):
+    C = p.P['chest']; e = C + A(.205 * m, -.235 - .012 * m, .075 + .025 * m); q = kn * (1 - v) ** 2 + 2 * ((kn + e) / 2 + A(.06 * m, -.08, 0)) * v * (1 - v) + e * v ** 2; p.hand(k, q, (.7 * m, .5, -1), D=_mixD(grip(k, A(-.25 * m, -1, -.12), A(-m, 0, .25)), grip(k, A(-.05 * m, -.30, 1), A(-m, .15, .1)), v), curl=18)
+@clip(1.35, False)
+def sit_rise(t, T): # somebody has a gun: the hands are up before the knees are straight
+    return _rise(t, 1.10, lambda p, u: [_to_front(p, k, m, kn, sm(np.clip((t - (.10 if m < 0 else .18)) / .55, 0, 1))) for (k, m), kn in zip(S2, _knee_hands(p))])
+@clip(1.35, False)
+def sit_drop(t, T): # off the chair and down before it
+    def hands(p, u):
+        H = p.P['head']
+        for (k, m), kn in zip(S2, _knee_hands(p)): v = sm(np.clip((t - .12) / .7, 0, 1)); e = H + A(.085 * m, -.05, .115); p.hand(k, kn * (1 - v) + e * v + A(.10 * m, -.10, 0) * math.sin(math.pi * v), (.75 * m, -.9 * v + .6 * (1 - v), -.4), D=_mixD(grip(k, A(-.25 * m, -1, -.12), A(-m, 0, .25)), grip(k, A(-.45 * m, .75, .35), A(-.2 * m, .5, .8)), v), curl=26)
+    return _rise(t, 1.20, hands, 1.)
+@clip(4.)
+def sit_fear(t, T): # stays: back into the chair, feet drawn in, hands before the shoulders
+    b, s = 1.4 * breathe(t, T, 4), _shiver(t, T); p = Pose((s, .035, SEAT + .085 - body().o['hips'][2]), rx(-13)); p.trunk(rx(2), rx(8 + b), look=rx(6) @ rz(5 * breathe(t, T))); [p.foot(k, (.10 * m, -.36 + .04 * m), 12 if m < 0 else 5, 5 * m, pole=(.12 * m, -.4, 1)) for k, m in S2]; C = p.P['chest']
+    for k, m in S2: p.hand(k, C + A(.225 * m + s, -.225, .10 + .03 * m + .008 * b), (.75 * m, .5, -1), D=grip(k, A(-.05 * m, -.25, 1), A(-m, .15, .1)), curl=(14, 18, 10))
+    return p
+# ---- behind a counter 93 cm high, whose edge is a hand's breadth before the body
+TOP = .955
+def _flat(p, k, m, at, curl=8): return p.hand(k, at, (.8 * m, .8, -.2), D=grip(k, A(-.18 * m, -1, -.04), A(-m, .1, .05)), curl=curl)
+@clip(4.)
+def fear_counter(t, T): # hands where everybody can see them
+    b, s = 1.3 * breathe(t, T, 4), _shiver(t, T); p = Pose((s, .035, -.022), rx(5)); p.trunk(rx(6), rx(7 + b), look=rx(4) @ rz(6 * breathe(t, T))); feet(p); [_flat(p, k, m, A(.275 * m + s, -.36 - .02 * m, TOP)) for k, m in S2]; return p
+@clip(3.2, False)
+def counter_alarm(t, T): # slowly, and the eyes stay on the gun: whoever watches the hands sees it
+    b, s = 1.2 * breathe(t, T, 3), _shiver(t, T); q = key(t, (0, 0), (1.3, .25), (2.7, 1), (3.2, 1)); p = Pose((-.045 * q + s, .035, -.022 - .03 * q), rx(5) @ ry(3.5 * q)); p.trunk(rx(6 + 3 * q) @ ry(5 * q), rx(7 + b) @ ry(6 * q), look=rx(3 + 13 * key(t, (0, 0), (1.45, 0), (1.65, 1), (1.95, 1), (2.15, 0), (3.2, 0))) @ rz(5)); feet(p); _flat(p, '_l', 1, A(.275 + s, -.37, TOP)); w = key(t, (0, 0), (2.0, 0), (2.6, 1), (3.2, 1))
+    return p.hand('_r', key(t, (0, A(-.275, -.35, TOP)), (.45, A(-.275, -.35, TOP)), (1.35, A(-.315, -.17, TOP)), (1.95, A(-.335, -.055, .90)), (2.45, A(-.315, -.085, .77)), (3.0, A(-.285, -.21, .745)), (3.2, A(-.285, -.225, .755))) + A(s, 0, 0), (-1, .7, .1), D=_mixD(grip('_r', A(.18, -1, -.04), A(1, .1, .05)), grip('_r', A(.25, -.85, .30), A(1, .2, 0)), w), curl=8 + 14 * w)
+@clip(1.6, False)
+def counter_drawer(t, T): # looks up at the gun and pulls it out against the belly
+    q = key(t, (0, 0), (.45, 0), (1.15, 1), (1.6, 1)); r = key(t, (0, 0), (.42, 1), (1.6, 1)); p = Pose((0, .03 + .13 * q, -.03), rx(10)); p.trunk(rx(9), rx(11), look=rx(14 + 10 * q)); p.foot('_l', (.12, -.02 + .10 * q), 0, 8); p.foot('_r', (-.12, .02 + .14 * q), 6 * q, -10); _flat(p, '_l', 1, A(.27, -.32 + .03 * q, TOP)); a = A(-.24, -.30, TOP); e = A(-.05, -.115 + .13 * q, .80); return p.hand('_r', a * (1 - r) + e * r + A(-.06, .10, 0) * math.sin(math.pi * r), (-.8, .8, -.1), D=_mixD(grip('_r', A(.18, -1, -.04), A(1, .1, .05)), grip('_r', A(.1, -1, -.1), A(1, 0, .1)), r), curl=(8 + 50 * r, 10 + 60 * r, 6 + 34 * r))
+@clip(2.4)
+def counter_notes(t, T): # out of the drawer, onto the counter, again
+    u = .5 - .5 * math.cos(2 * math.pi * t / T); s = _shiver(t, T); p = Pose((0, .11, -.03), rx(10)); p.trunk(rx(9), rx(11) @ rz(4 - 8 * u), look=rx(24 - 14 * key(t, (0, 0), (1.0, 0), (1.25, 1), (1.6, 1), (1.85, 0), (2.4, 0)))); p.foot('_l', (.12, .08), 0, 8); p.foot('_r', (-.12, .16), 6, -10); _flat(p, '_l', 1, A(.15, -.30, TOP + .012)); return p.hand('_r', A(-.06 + .08 * u + s, -.09 - .22 * u, .835 + .15 * u + .06 * math.sin(math.pi * u)), (-.8, .8, -.2), D=grip('_r', A(.25, -1, -.35 + .3 * u), A(.9, .1, .3)), curl=(34, 40, 30))
+@clip(1.8, False)
+def counter_bag(t, T): # pushes it across and lets go of it
+    q = key(t, (0, 0), (.25, 0), (1.05, 1), (1.25, 1), (1.8, .35)); o = key(t, (0, 0), (1.05, 0), (1.35, 1), (1.8, 1)); p = Pose((0, .035 - .02 * q, -.022 - .02 * q), rx(5 + 9 * q)); p.trunk(rx(6 + 8 * q), rx(7 + 6 * q), look=rx(4 - 2 * q)); feet(p)
+    for k, m in S2: p.hand(k, A((.155 + .11 * o) * m, -.24 - .34 * q, 1.06 - .10 * o), (.9 * m, .7, -.2), D=_mixD(grip(k, A(-.25 * m, -1, 0), A(0, -.1, 1)), grip(k, A(-.18 * m, -1, -.04), A(-m, .1, .05)), o), curl=16)
+    return p
 # ---- horses: the bench of a farm wagon with the reins, the bridle, the neck, the rail
 def _bench(t, T, pull=0., flick=0., look=0., rest=False):
     """on a high bench, feet apart on the footboard; the hips where they are when standing, as in all clips for seats. pull 0..1: reins to the belly, back straight. flick: hands up, and down with a snap"""

@@ -15,7 +15,7 @@ SPEEDS = dict(walk=0, walk_b=180, walk_l=90, walk_r=-90, run=0, run_b=180, run_l
 # clips in which a hand is meant to lie on the body, cm that are no fault
 TOUCH = dict(fear_head=5, fear_floor=5, fear_shock=5, fear_hide=5, lean_wall=5, doze_sit=5, cower=5, cover_ears=5, ears_ring=5, pray=4, clap=4, mask=6, bandage=5, laugh=5, idle_dillinger=5, eat=4, drink=4, smoke=4, light_cigarette=4, unlock=5, sax=3, takedown=3, count=2, sit=2, sit_talk=2, sit_smoke=5, idle_2=2, kneel=2, revive=2, phone=4, wipe_brow=4, tip_hat=4, sleep=6, down=6, idle_st_clair=5, idle_kelly=5)
 # quick by nature: a blow, a jump, a runner's arm
-QUICK = set('run run_b run_l run_r sprint melee melee_2 melee_3 melee_heavy throw kick hit stagger equip vault climb jump shove takedown parry slide step climb_down_l climb_down_r wagon_go fear_start fear_down'.split())
+QUICK = set('run run_b run_l run_r sprint melee melee_2 melee_3 melee_heavy throw kick hit stagger equip vault climb jump shove takedown parry slide step climb_down_l climb_down_r wagon_go fear_start fear_down sit_up sit_rise sit_drop'.split())
 # what looks like a fault and is none
 MAY = {('serve', 'wrist'): 95, ('helped_up', 'wrist'): 95, ('helped_up', 'hip'): 145, ('down', 'wrist'): 85, ('climb', 'hip'): 155, ('ladder', 'knee'): 162, ('block', 'elbow'): 162}
 LIMIT = dict(ground=2., hover=3., hand=3., loop=2., jerk=30., slip=8., elbow=150., knee=155., wrist=75., neck=80., back=75., ankle=60., hip=130., prop=5.)

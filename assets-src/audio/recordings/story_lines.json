@@ -73,21 +73,24 @@
      "who": "bonnie",
      "text": "No. Filling stations and one grocery.",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_787635ac.wav"
+     "like": "vo_787635ac.wav",
+     "done": true
     },
     {
      "file": "vo_787635ac_buck.wav",
      "who": "buck",
      "text": "No. Filling stations and one grocery.",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_787635ac.wav"
+     "like": "vo_787635ac.wav",
+     "done": true
     },
     {
      "file": "vo_787635ac_blanche.wav",
      "who": "blanche",
      "text": "No. Filling stations and one grocery.",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_787635ac.wav"
+     "like": "vo_787635ac.wav",
+     "done": true
     },
     {
      "file": "vo_50d8ff10.wav",
@@ -131,49 +134,56 @@
      "who": "bonnie",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_buck.wav",
      "who": "buck",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_blanche.wav",
      "who": "blanche",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_dillinger.wav",
      "who": "dillinger",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_floyd.wav",
      "who": "floyd",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_nelson.wav",
      "who": "nelson",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_2cd5ed78_kelly.wav",
      "who": "kelly",
      "text": "That sounds too easy. What's the trouble with it?",
      "scene": "Hear about the bank from Knuckles Doyle",
-     "like": "vo_2cd5ed78.wav"
+     "like": "vo_2cd5ed78.wav",
+     "done": true
     },
     {
      "file": "vo_f15db96f.wav",
@@ -236,35 +246,40 @@
      "who": "clyde",
      "text": "Is that the whole bank? It's just one room.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_f56d5889.wav"
+     "like": "vo_f56d5889.wav",
+     "done": true
     },
     {
      "file": "vo_f56d5889_buck.wav",
      "who": "buck",
      "text": "Is that the whole bank? It's just one room.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_f56d5889.wav"
+     "like": "vo_f56d5889.wav",
+     "done": true
     },
     {
      "file": "vo_f56d5889_floyd.wav",
      "who": "floyd",
      "text": "Is that the whole bank? It's just one room.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_f56d5889.wav"
+     "like": "vo_f56d5889.wav",
+     "done": true
     },
     {
      "file": "vo_f56d5889_nelson.wav",
      "who": "nelson",
      "text": "Is that the whole bank? It's just one room.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_f56d5889.wav"
+     "like": "vo_f56d5889.wav",
+     "done": true
     },
     {
      "file": "vo_f56d5889_ma_barker.wav",
      "who": "ma_barker",
      "text": "Is that the whole bank? It's just one room.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_f56d5889.wav"
+     "like": "vo_f56d5889.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840.wav",
@@ -295,56 +310,64 @@
      "who": "bonnie",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_buck.wav",
      "who": "buck",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_blanche.wav",
      "who": "blanche",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_dillinger.wav",
      "who": "dillinger",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_floyd.wav",
      "who": "floyd",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_nelson.wav",
      "who": "nelson",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_kelly.wav",
      "who": "kelly",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_29b6f840_st_clair.wav",
      "who": "st_clair",
      "text": "Leave your gun in the car. Today we only look around.",
      "scene": "Stop near the bank and look at it",
-     "like": "vo_29b6f840.wav"
+     "like": "vo_29b6f840.wav",
+     "done": true
     },
     {
      "file": "vo_094c9f76.wav",
@@ -400,35 +423,40 @@
      "who": "clyde",
      "text": "Is my money safe here, Mr. Frye?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_825d1de0.wav"
+     "like": "vo_825d1de0.wav",
+     "done": true
     },
     {
      "file": "vo_825d1de0_buck.wav",
      "who": "buck",
      "text": "Is my money safe here, Mr. Frye?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_825d1de0.wav"
+     "like": "vo_825d1de0.wav",
+     "done": true
     },
     {
      "file": "vo_825d1de0_blanche.wav",
      "who": "blanche",
      "text": "Is my money safe here, Mr. Frye?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_825d1de0.wav"
+     "like": "vo_825d1de0.wav",
+     "done": true
     },
     {
      "file": "vo_825d1de0_dillinger.wav",
      "who": "dillinger",
      "text": "Is my money safe here, Mr. Frye?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_825d1de0.wav"
+     "like": "vo_825d1de0.wav",
+     "done": true
     },
     {
      "file": "vo_825d1de0_kelly.wav",
      "who": "kelly",
      "text": "Is my money safe here, Mr. Frye?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_825d1de0.wav"
+     "like": "vo_825d1de0.wav",
+     "done": true
     },
     {
      "file": "vo_7e87af97.wav",
@@ -460,63 +488,72 @@
      "who": "ma_barker",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_bonnie.wav",
      "who": "bonnie",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_buck.wav",
      "who": "buck",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_blanche.wav",
      "who": "blanche",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_dillinger.wav",
      "who": "dillinger",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_floyd.wav",
      "who": "floyd",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_nelson.wav",
      "who": "nelson",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_kelly.wav",
      "who": "kelly",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_6e7a7072_st_clair.wav",
      "who": "st_clair",
      "text": "Is that your lunch in that pail?",
      "scene": "Go in as a customer and open an account",
-     "like": "vo_6e7a7072.wav"
+     "like": "vo_6e7a7072.wav",
+     "done": true
     },
     {
      "file": "vo_5d2f5402.wav",
@@ -548,63 +585,72 @@
      "who": "clyde",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_buck.wav",
      "who": "buck",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_blanche.wav",
      "who": "blanche",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_dillinger.wav",
      "who": "dillinger",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_floyd.wav",
      "who": "floyd",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_nelson.wav",
      "who": "nelson",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_kelly.wav",
      "who": "kelly",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_ma_barker.wav",
      "who": "ma_barker",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_53fd9344_st_clair.wav",
      "who": "st_clair",
      "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
      "scene": "Get a good look at the safe behind the counter",
-     "like": "vo_53fd9344.wav"
+     "like": "vo_53fd9344.wav",
+     "done": true
     },
     {
      "file": "vo_fe0f7ccf.wav",
@@ -643,63 +689,72 @@
      "who": "bonnie",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_buck.wav",
      "who": "buck",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_blanche.wav",
      "who": "blanche",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_dillinger.wav",
      "who": "dillinger",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_floyd.wav",
      "who": "floyd",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_nelson.wav",
      "who": "nelson",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_kelly.wav",
      "who": "kelly",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_ma_barker.wav",
      "who": "ma_barker",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_df8c264e_st_clair.wav",
      "who": "st_clair",
      "text": "Are you here all day?",
      "scene": "Find out about the guard",
-     "like": "vo_df8c264e.wav"
+     "like": "vo_df8c264e.wav",
+     "done": true
     },
     {
      "file": "vo_95567af4.wav",
@@ -737,56 +792,64 @@
      "who": "bonnie",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_buck.wav",
      "who": "buck",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_blanche.wav",
      "who": "blanche",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_floyd.wav",
      "who": "floyd",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_nelson.wav",
      "who": "nelson",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_kelly.wav",
      "who": "kelly",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_ma_barker.wav",
      "who": "ma_barker",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_97096c90_st_clair.wav",
      "who": "st_clair",
      "text": "Here's the back door. That's a cheap lock. I could open it.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_97096c90.wav"
+     "like": "vo_97096c90.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079.wav",
@@ -811,63 +874,72 @@
      "who": "clyde",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_buck.wav",
      "who": "buck",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_blanche.wav",
      "who": "blanche",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_dillinger.wav",
      "who": "dillinger",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_floyd.wav",
      "who": "floyd",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_nelson.wav",
      "who": "nelson",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_kelly.wav",
      "who": "kelly",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_ma_barker.wav",
      "who": "ma_barker",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_512bd079_st_clair.wav",
      "who": "st_clair",
      "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_512bd079.wav"
+     "like": "vo_512bd079.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e.wav",
@@ -892,63 +964,72 @@
      "who": "bonnie",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_buck.wav",
      "who": "buck",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_blanche.wav",
      "who": "blanche",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_dillinger.wav",
      "who": "dillinger",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_floyd.wav",
      "who": "floyd",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_nelson.wav",
      "who": "nelson",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_kelly.wav",
      "who": "kelly",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_ma_barker.wav",
      "who": "ma_barker",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_011d077e_st_clair.wav",
      "who": "st_clair",
      "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
      "scene": "Go round the back and see what is there",
-     "like": "vo_011d077e.wav"
+     "like": "vo_011d077e.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9.wav",
@@ -972,7 +1053,8 @@
      "who": "blanche",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_ad491442.wav",
@@ -986,49 +1068,56 @@
      "who": "clyde",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_buck.wav",
      "who": "buck",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_dillinger.wav",
      "who": "dillinger",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_floyd.wav",
      "who": "floyd",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_kelly.wav",
      "who": "kelly",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_ma_barker.wav",
      "who": "ma_barker",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_fa6234f9_st_clair.wav",
      "who": "st_clair",
      "text": "What if somebody in town needs a doctor, and can't call one?",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_fa6234f9.wav"
+     "like": "vo_fa6234f9.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f.wav",
@@ -1053,63 +1142,72 @@
      "who": "bonnie",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_buck.wav",
      "who": "buck",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_blanche.wav",
      "who": "blanche",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_dillinger.wav",
      "who": "dillinger",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_floyd.wav",
      "who": "floyd",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_nelson.wav",
      "who": "nelson",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_kelly.wav",
      "who": "kelly",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_ma_barker.wav",
      "who": "ma_barker",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_7357904f_st_clair.wav",
      "who": "st_clair",
      "text": "Then let's be quick, so they can mend it soon.",
      "scene": "Cut the telephone wire behind the bank",
-     "like": "vo_7357904f.wav"
+     "like": "vo_7357904f.wav",
+     "done": true
     },
     {
      "file": "vo_ac615a88.wav",
@@ -1141,63 +1239,72 @@
      "who": "bonnie",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_buck.wav",
      "who": "buck",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_blanche.wav",
      "who": "blanche",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_dillinger.wav",
      "who": "dillinger",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_floyd.wav",
      "who": "floyd",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_nelson.wav",
      "who": "nelson",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_kelly.wav",
      "who": "kelly",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_ma_barker.wav",
      "who": "ma_barker",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_623fc0e2_st_clair.wav",
      "who": "st_clair",
      "text": "I'll drive this one. You follow me in our car.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_623fc0e2.wav"
+     "like": "vo_623fc0e2.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275.wav",
@@ -1222,63 +1329,72 @@
      "who": "clyde",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_buck.wav",
      "who": "buck",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_blanche.wav",
      "who": "blanche",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_dillinger.wav",
      "who": "dillinger",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_floyd.wav",
      "who": "floyd",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_nelson.wav",
      "who": "nelson",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_kelly.wav",
      "who": "kelly",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_ma_barker.wav",
      "who": "ma_barker",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_affc4275_st_clair.wav",
      "who": "st_clair",
      "text": "There are brooms all over the back seat.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_affc4275.wav"
+     "like": "vo_affc4275.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473.wav",
@@ -1303,63 +1419,72 @@
      "who": "bonnie",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_buck.wav",
      "who": "buck",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_blanche.wav",
      "who": "blanche",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_dillinger.wav",
      "who": "dillinger",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_floyd.wav",
      "who": "floyd",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_nelson.wav",
      "who": "nelson",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_kelly.wav",
      "who": "kelly",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_ma_barker.wav",
      "who": "ma_barker",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_ea332473_st_clair.wav",
      "who": "st_clair",
      "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
      "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road",
-     "like": "vo_ea332473.wav"
+     "like": "vo_ea332473.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524.wav",
@@ -1396,49 +1521,56 @@
      "who": "clyde",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_buck.wav",
      "who": "buck",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_blanche.wav",
      "who": "blanche",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_dillinger.wav",
      "who": "dillinger",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_nelson.wav",
      "who": "nelson",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_kelly.wav",
      "who": "kelly",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_2ae89524_ma_barker.wav",
      "who": "ma_barker",
      "text": "Do you know how to drive a mule?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_2ae89524.wav"
+     "like": "vo_2ae89524.wav",
+     "done": true
     },
     {
      "file": "vo_66965613.wav",
@@ -1475,49 +1607,56 @@
      "who": "bonnie",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_buck.wav",
      "who": "buck",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_blanche.wav",
      "who": "blanche",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_dillinger.wav",
      "who": "dillinger",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_nelson.wav",
      "who": "nelson",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_kelly.wav",
      "who": "kelly",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_66965613_st_clair.wav",
      "who": "st_clair",
      "text": "No. Do you?",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_66965613.wav"
+     "like": "vo_66965613.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4.wav",
@@ -1542,63 +1681,72 @@
      "who": "clyde",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_buck.wav",
      "who": "buck",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_blanche.wav",
      "who": "blanche",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_dillinger.wav",
      "who": "dillinger",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_floyd.wav",
      "who": "floyd",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_nelson.wav",
      "who": "nelson",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_kelly.wav",
      "who": "kelly",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_ma_barker.wav",
      "who": "ma_barker",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_6f5f93a4_st_clair.wav",
      "who": "st_clair",
      "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
      "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by",
-     "like": "vo_6f5f93a4.wav"
+     "like": "vo_6f5f93a4.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73.wav",
@@ -1641,42 +1789,48 @@
      "who": "bonnie",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73_buck.wav",
      "who": "buck",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73_blanche.wav",
      "who": "blanche",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73_floyd.wav",
      "who": "floyd",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73_kelly.wav",
      "who": "kelly",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_2bf81d73_st_clair.wav",
      "who": "st_clair",
      "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
      "scene": "Walk up to the front door",
-     "like": "vo_2bf81d73.wav"
+     "like": "vo_2bf81d73.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9.wav",
@@ -1716,49 +1870,56 @@
      "who": "clyde",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_buck.wav",
      "who": "buck",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_blanche.wav",
      "who": "blanche",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_dillinger.wav",
      "who": "dillinger",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_kelly.wav",
      "who": "kelly",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_ma_barker.wav",
      "who": "ma_barker",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_465e38a9_st_clair.wav",
      "who": "st_clair",
      "text": "All right. And don't frighten her.",
      "scene": "Walk up to the front door",
-     "like": "vo_465e38a9.wav"
+     "like": "vo_465e38a9.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d.wav",
@@ -1801,42 +1962,48 @@
      "who": "bonnie",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d_buck.wav",
      "who": "buck",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d_blanche.wav",
      "who": "blanche",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d_dillinger.wav",
      "who": "dillinger",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d_floyd.wav",
      "who": "floyd",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_1236194d_nelson.wav",
      "who": "nelson",
      "text": "Morning. Put your gun on the floor.",
      "scene": "Aim your gun at the guard before he stands up",
-     "like": "vo_1236194d.wav"
+     "like": "vo_1236194d.wav",
+     "done": true
     },
     {
      "file": "vo_02d64fe7.wav",
@@ -1900,42 +2067,48 @@
      "who": "bonnie",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_4b2f3398_buck.wav",
      "who": "buck",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_4b2f3398_blanche.wav",
      "who": "blanche",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_4b2f3398_dillinger.wav",
      "who": "dillinger",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_4b2f3398_floyd.wav",
      "who": "floyd",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_4b2f3398_kelly.wav",
      "who": "kelly",
      "text": "Mr. Frye, give me the lunch pail.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_4b2f3398.wav"
+     "like": "vo_4b2f3398.wav",
+     "done": true
     },
     {
      "file": "vo_a4d8e816.wav",
@@ -1956,6 +2129,7 @@
      "who": "bonnie",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
+     "done": true,
      "others": [
       "clyde",
       "buck",
@@ -1971,63 +2145,72 @@
      "file": "vo_4c64a5f7.wav",
      "who": "ma_barker",
      "text": "There's a sandwich in here with the money. Give it back to him. He has to eat.",
-     "scene": "Take the money out of the lunch pail"
+     "scene": "Take the money out of the lunch pail",
+     "done": true
     },
     {
      "file": "vo_3dbde469_clyde.wav",
      "who": "clyde",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_buck.wav",
      "who": "buck",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_blanche.wav",
      "who": "blanche",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_dillinger.wav",
      "who": "dillinger",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_floyd.wav",
      "who": "floyd",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_nelson.wav",
      "who": "nelson",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_kelly.wav",
      "who": "kelly",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_3dbde469_st_clair.wav",
      "who": "st_clair",
      "text": "There's a sandwich in here with the money.",
      "scene": "Take the money out of the lunch pail",
-     "like": "vo_3dbde469.wav"
+     "like": "vo_3dbde469.wav",
+     "done": true
     },
     {
      "file": "vo_de05b68d.wav",
@@ -2071,7 +2254,8 @@
      "who": "nelson",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_d17f687c.wav",
@@ -2092,42 +2276,48 @@
      "who": "bonnie",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_6c97be15_buck.wav",
      "who": "buck",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_6c97be15_blanche.wav",
      "who": "blanche",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_6c97be15_kelly.wav",
      "who": "kelly",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_6c97be15_ma_barker.wav",
      "who": "ma_barker",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_6c97be15_st_clair.wav",
      "who": "st_clair",
      "text": "I'm not going to say sorry to a safe.",
      "scene": "Open the safe. It sticks",
-     "like": "vo_6c97be15.wav"
+     "like": "vo_6c97be15.wav",
+     "done": true
     },
     {
      "file": "vo_10386c02.wav",
@@ -2159,63 +2349,72 @@
      "who": "clyde",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_buck.wav",
      "who": "buck",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_blanche.wav",
      "who": "blanche",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_dillinger.wav",
      "who": "dillinger",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_floyd.wav",
      "who": "floyd",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_nelson.wav",
      "who": "nelson",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_kelly.wav",
      "who": "kelly",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_ma_barker.wav",
      "who": "ma_barker",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_4d1f3374_st_clair.wav",
      "who": "st_clair",
      "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
      "scene": "Get out of the bank",
-     "like": "vo_4d1f3374.wav"
+     "like": "vo_4d1f3374.wav",
+     "done": true
     },
     {
      "file": "vo_90d014a9.wav",
@@ -2247,63 +2446,72 @@
      "who": "clyde",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_buck.wav",
      "who": "buck",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_blanche.wav",
      "who": "blanche",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_dillinger.wav",
      "who": "dillinger",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_floyd.wav",
      "who": "floyd",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_nelson.wav",
      "who": "nelson",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_kelly.wav",
      "who": "kelly",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_ma_barker.wav",
      "who": "ma_barker",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_673e16d0_st_clair.wav",
      "who": "st_clair",
      "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_673e16d0.wav"
+     "like": "vo_673e16d0.wav",
+     "done": true
     },
     {
      "file": "vo_35751d11.wav",
@@ -2335,63 +2543,72 @@
      "who": "bonnie",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_buck.wav",
      "who": "buck",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_blanche.wav",
      "who": "blanche",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_dillinger.wav",
      "who": "dillinger",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_floyd.wav",
      "who": "floyd",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_nelson.wav",
      "who": "nelson",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_kelly.wav",
      "who": "kelly",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_ma_barker.wav",
      "who": "ma_barker",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8b52fec0_st_clair.wav",
      "who": "st_clair",
      "text": "Hm.",
      "scene": "Tell Mr. Frye you are from the state",
-     "like": "vo_8b52fec0.wav"
+     "like": "vo_8b52fec0.wav",
+     "done": true
     },
     {
      "file": "vo_8c5a5699.wav",
@@ -2430,63 +2647,72 @@
      "who": "clyde",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_buck.wav",
      "who": "buck",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_blanche.wav",
      "who": "blanche",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_dillinger.wav",
      "who": "dillinger",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_floyd.wav",
      "who": "floyd",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_nelson.wav",
      "who": "nelson",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_kelly.wav",
      "who": "kelly",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_ma_barker.wav",
      "who": "ma_barker",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_2b045ce4_st_clair.wav",
      "who": "st_clair",
      "text": "Yes. It came out on Thursday.",
      "scene": "Keep him from thinking about it",
-     "like": "vo_2b045ce4.wav"
+     "like": "vo_2b045ce4.wav",
+     "done": true
     },
     {
      "file": "vo_71c4d1a3.wav",
@@ -2532,63 +2758,72 @@
      "who": "bonnie",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_buck.wav",
      "who": "buck",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_blanche.wav",
      "who": "blanche",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_dillinger.wav",
      "who": "dillinger",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_floyd.wav",
      "who": "floyd",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_nelson.wav",
      "who": "nelson",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_kelly.wav",
      "who": "kelly",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_ma_barker.wav",
      "who": "ma_barker",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_cc41d877_st_clair.wav",
      "who": "st_clair",
      "text": "(turning around) Hm.",
      "scene": "Turn around, and do not look back",
-     "like": "vo_cc41d877.wav"
+     "like": "vo_cc41d877.wav",
+     "done": true
     },
     {
      "file": "vo_1f1bfe20.wav",
@@ -2634,63 +2869,72 @@
      "who": "clyde",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_buck.wav",
      "who": "buck",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_blanche.wav",
      "who": "blanche",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_dillinger.wav",
      "who": "dillinger",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_floyd.wav",
      "who": "floyd",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_nelson.wav",
      "who": "nelson",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_kelly.wav",
      "who": "kelly",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_ma_barker.wav",
      "who": "ma_barker",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_2495dd7e_st_clair.wav",
      "who": "st_clair",
      "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
      "scene": "Keep it going",
-     "like": "vo_2495dd7e.wav"
+     "like": "vo_2495dd7e.wav",
+     "done": true
     },
     {
      "file": "vo_50e47873.wav",
@@ -2722,63 +2966,72 @@
      "who": "clyde",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_buck.wav",
      "who": "buck",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_blanche.wav",
      "who": "blanche",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_dillinger.wav",
      "who": "dillinger",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_floyd.wav",
      "who": "floyd",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_nelson.wav",
      "who": "nelson",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_kelly.wav",
      "who": "kelly",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_ma_barker.wav",
      "who": "ma_barker",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_39d66c5b_st_clair.wav",
      "who": "st_clair",
      "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
      "scene": "That went badly",
-     "like": "vo_39d66c5b.wav"
+     "like": "vo_39d66c5b.wav",
+     "done": true
     },
     {
      "file": "vo_700dbb6c.wav",
@@ -2810,63 +3063,72 @@
      "who": "clyde",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_buck.wav",
      "who": "buck",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_blanche.wav",
      "who": "blanche",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_dillinger.wav",
      "who": "dillinger",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_floyd.wav",
      "who": "floyd",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_nelson.wav",
      "who": "nelson",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_kelly.wav",
      "who": "kelly",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_ma_barker.wav",
      "who": "ma_barker",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_37ee20ab_st_clair.wav",
      "who": "st_clair",
      "text": "Mr. Penhallow will take it to Dallas and count it there.",
      "scene": "Mr. Frye has got it open",
-     "like": "vo_37ee20ab.wav"
+     "like": "vo_37ee20ab.wav",
+     "done": true
     },
     {
      "file": "vo_e9645bd0.wav",
@@ -2893,7 +3155,8 @@
      "file": "vo_92981fa4.wav",
      "who": "frye",
      "text": "Thank you. That's very clear.",
-     "scene": "Let him read it"
+     "scene": "Let him read it",
+     "done": true
     },
     {
      "file": "vo_45717c2a.wav",
@@ -2932,63 +3195,72 @@
      "who": "clyde",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_buck.wav",
      "who": "buck",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_blanche.wav",
      "who": "blanche",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_dillinger.wav",
      "who": "dillinger",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_floyd.wav",
      "who": "floyd",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_nelson.wav",
      "who": "nelson",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_kelly.wav",
      "who": "kelly",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_ma_barker.wav",
      "who": "ma_barker",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_fd740239_st_clair.wav",
      "who": "st_clair",
      "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
      "scene": "Let him read it",
-     "like": "vo_fd740239.wav"
+     "like": "vo_fd740239.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94.wav",
@@ -3013,63 +3285,72 @@
      "who": "clyde",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_buck.wav",
      "who": "buck",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_blanche.wav",
      "who": "blanche",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_dillinger.wav",
      "who": "dillinger",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_floyd.wav",
      "who": "floyd",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_nelson.wav",
      "who": "nelson",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_kelly.wav",
      "who": "kelly",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_ma_barker.wav",
      "who": "ma_barker",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_af494d94_st_clair.wav",
      "who": "st_clair",
      "text": "The guard's going around the side with his lantern. Now he's stopped.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_af494d94.wav"
+     "like": "vo_af494d94.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84.wav",
@@ -3094,63 +3375,72 @@
      "who": "bonnie",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_buck.wav",
      "who": "buck",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_blanche.wav",
      "who": "blanche",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_dillinger.wav",
      "who": "dillinger",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_floyd.wav",
      "who": "floyd",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_nelson.wav",
      "who": "nelson",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_kelly.wav",
      "who": "kelly",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_ma_barker.wav",
      "who": "ma_barker",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_79c36e84_st_clair.wav",
      "who": "st_clair",
      "text": "What's he doing?",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_79c36e84.wav"
+     "like": "vo_79c36e84.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d.wav",
@@ -3175,63 +3465,72 @@
      "who": "clyde",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_buck.wav",
      "who": "buck",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_blanche.wav",
      "who": "blanche",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_dillinger.wav",
      "who": "dillinger",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_floyd.wav",
      "who": "floyd",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_nelson.wav",
      "who": "nelson",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_kelly.wav",
      "who": "kelly",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_ma_barker.wav",
      "who": "ma_barker",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_0276723d_st_clair.wav",
      "who": "st_clair",
      "text": "He's talking to himself. We go when he walks on.",
      "scene": "Wait for night, down the road with the lamps off",
-     "like": "vo_0276723d.wav"
+     "like": "vo_0276723d.wav",
+     "done": true
     },
     {
      "file": "vo_9c7dfaa5.wav",
@@ -3263,63 +3562,72 @@
      "who": "bonnie",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_buck.wav",
      "who": "buck",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_blanche.wav",
      "who": "blanche",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_dillinger.wav",
      "who": "dillinger",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_floyd.wav",
      "who": "floyd",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_nelson.wav",
      "who": "nelson",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_kelly.wav",
      "who": "kelly",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_ma_barker.wav",
      "who": "ma_barker",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_ffd31330_st_clair.wav",
      "who": "st_clair",
      "text": "Don't kick it like Frye does. The guard will hear.",
      "scene": "Open the safe quietly",
-     "like": "vo_ffd31330.wav"
+     "like": "vo_ffd31330.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413.wav",
@@ -3344,63 +3652,72 @@
      "who": "clyde",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_buck.wav",
      "who": "buck",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_blanche.wav",
      "who": "blanche",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_dillinger.wav",
      "who": "dillinger",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_floyd.wav",
      "who": "floyd",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_nelson.wav",
      "who": "nelson",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_kelly.wav",
      "who": "kelly",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_ma_barker.wav",
      "who": "ma_barker",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_09b63413_st_clair.wav",
      "who": "st_clair",
      "text": "Then how do we open it?",
      "scene": "Open the safe quietly",
-     "like": "vo_09b63413.wav"
+     "like": "vo_09b63413.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787.wav",
@@ -3431,56 +3748,64 @@
      "who": "bonnie",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_buck.wav",
      "who": "buck",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_blanche.wav",
      "who": "blanche",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_floyd.wav",
      "who": "floyd",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_nelson.wav",
      "who": "nelson",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_kelly.wav",
      "who": "kelly",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_ma_barker.wav",
      "who": "ma_barker",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_63f65787_st_clair.wav",
      "who": "st_clair",
      "text": "Slowly. Turn it, and listen for the click.",
      "scene": "Open the safe quietly",
-     "like": "vo_63f65787.wav"
+     "like": "vo_63f65787.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c.wav",
@@ -3505,63 +3830,72 @@
      "who": "clyde",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_buck.wav",
      "who": "buck",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_blanche.wav",
      "who": "blanche",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_dillinger.wav",
      "who": "dillinger",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_floyd.wav",
      "who": "floyd",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_nelson.wav",
      "who": "nelson",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_kelly.wav",
      "who": "kelly",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_ma_barker.wav",
      "who": "ma_barker",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_26beb57c_st_clair.wav",
      "who": "st_clair",
      "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
      "scene": "Empty the safe",
-     "like": "vo_26beb57c.wav"
+     "like": "vo_26beb57c.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0.wav",
@@ -3586,63 +3920,72 @@
      "who": "bonnie",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_buck.wav",
      "who": "buck",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_blanche.wav",
      "who": "blanche",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_dillinger.wav",
      "who": "dillinger",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_floyd.wav",
      "who": "floyd",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_nelson.wav",
      "who": "nelson",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_kelly.wav",
      "who": "kelly",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_ma_barker.wav",
      "who": "ma_barker",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_60d040b0_st_clair.wav",
      "who": "st_clair",
      "text": "Footprints? What for?",
      "scene": "Empty the safe",
-     "like": "vo_60d040b0.wav"
+     "like": "vo_60d040b0.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e.wav",
@@ -3667,63 +4010,72 @@
      "who": "clyde",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_buck.wav",
      "who": "buck",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_blanche.wav",
      "who": "blanche",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_dillinger.wav",
      "who": "dillinger",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_floyd.wav",
      "who": "floyd",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_nelson.wav",
      "who": "nelson",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_kelly.wav",
      "who": "kelly",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_ma_barker.wav",
      "who": "ma_barker",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_c297cc5e_st_clair.wav",
      "who": "st_clair",
      "text": "He's learning to dance the waltz. Put it back.",
      "scene": "Empty the safe",
-     "like": "vo_c297cc5e.wav"
+     "like": "vo_c297cc5e.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3.wav",
@@ -3748,63 +4100,72 @@
      "who": "clyde",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_buck.wav",
      "who": "buck",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_blanche.wav",
      "who": "blanche",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_dillinger.wav",
      "who": "dillinger",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_floyd.wav",
      "who": "floyd",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_nelson.wav",
      "who": "nelson",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_kelly.wav",
      "who": "kelly",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_ma_barker.wav",
      "who": "ma_barker",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_1e65a4f3_st_clair.wav",
      "who": "st_clair",
      "text": "Those people have been saving a long time for that roof.",
      "scene": "Close the lid",
-     "like": "vo_1e65a4f3.wav"
+     "like": "vo_1e65a4f3.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81.wav",
@@ -3829,63 +4190,72 @@
      "who": "bonnie",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_buck.wav",
      "who": "buck",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_blanche.wav",
      "who": "blanche",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_dillinger.wav",
      "who": "dillinger",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_floyd.wav",
      "who": "floyd",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_nelson.wav",
      "who": "nelson",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_kelly.wav",
      "who": "kelly",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_ma_barker.wav",
      "who": "ma_barker",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_dfe61e81_st_clair.wav",
      "who": "st_clair",
      "text": "Then leave it to them. Come on, let's go.",
      "scene": "Close the lid",
-     "like": "vo_dfe61e81.wav"
+     "like": "vo_dfe61e81.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101.wav",
@@ -3910,63 +4280,72 @@
      "who": "clyde",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_buck.wav",
      "who": "buck",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_blanche.wav",
      "who": "blanche",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_dillinger.wav",
      "who": "dillinger",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_floyd.wav",
      "who": "floyd",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_nelson.wav",
      "who": "nelson",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_kelly.wav",
      "who": "kelly",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_ma_barker.wav",
      "who": "ma_barker",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_47d62101_st_clair.wav",
      "who": "st_clair",
      "text": "That money belongs to the church.",
      "scene": "Pick up the box",
-     "like": "vo_47d62101.wav"
+     "like": "vo_47d62101.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132.wav",
@@ -4003,49 +4382,56 @@
      "who": "bonnie",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_buck.wav",
      "who": "buck",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_blanche.wav",
      "who": "blanche",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_dillinger.wav",
      "who": "dillinger",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_floyd.wav",
      "who": "floyd",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_kelly.wav",
      "who": "kelly",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_26a71132_ma_barker.wav",
      "who": "ma_barker",
      "text": "It's sixty-one dollars. We need it.",
      "scene": "Pick up the box",
-     "like": "vo_26a71132.wav"
+     "like": "vo_26a71132.wav",
+     "done": true
     },
     {
      "file": "vo_481ad700.wav",
@@ -4059,6 +4445,7 @@
      "who": "bonnie",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
+     "done": true,
      "others": [
       "clyde",
       "buck",
@@ -4082,56 +4469,64 @@
      "who": "clyde",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_buck.wav",
      "who": "buck",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_dillinger.wav",
      "who": "dillinger",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_floyd.wav",
      "who": "floyd",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_nelson.wav",
      "who": "nelson",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_kelly.wav",
      "who": "kelly",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_ma_barker.wav",
      "who": "ma_barker",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_321d8855_st_clair.wav",
      "who": "st_clair",
      "text": "They need it to mend their roof.",
      "scene": "Pick up the box",
-     "like": "vo_321d8855.wav"
+     "like": "vo_321d8855.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4.wav",
@@ -4156,63 +4551,72 @@
      "who": "bonnie",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_buck.wav",
      "who": "buck",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_blanche.wav",
      "who": "blanche",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_dillinger.wav",
      "who": "dillinger",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_floyd.wav",
      "who": "floyd",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_nelson.wav",
      "who": "nelson",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_kelly.wav",
      "who": "kelly",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_ma_barker.wav",
      "who": "ma_barker",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_e2f898d4_st_clair.wav",
      "who": "st_clair",
      "text": "Drive through the gap, slowly. Don't scrape the car.",
      "scene": "Get past the hay wagon",
-     "like": "vo_e2f898d4.wav"
+     "like": "vo_e2f898d4.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3.wav",
@@ -4237,63 +4641,72 @@
      "who": "clyde",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_buck.wav",
      "who": "buck",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_blanche.wav",
      "who": "blanche",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_dillinger.wav",
      "who": "dillinger",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_floyd.wav",
      "who": "floyd",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_nelson.wav",
      "who": "nelson",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_kelly.wav",
      "who": "kelly",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_ma_barker.wav",
      "who": "ma_barker",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_ed9181c3_st_clair.wav",
      "who": "st_clair",
      "text": "Come on, mule, pull!",
      "scene": "Close the road behind you",
-     "like": "vo_ed9181c3.wav"
+     "like": "vo_ed9181c3.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9.wav",
@@ -4318,63 +4731,72 @@
      "who": "bonnie",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_buck.wav",
      "who": "buck",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_blanche.wav",
      "who": "blanche",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_dillinger.wav",
      "who": "dillinger",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_floyd.wav",
      "who": "floyd",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_nelson.wav",
      "who": "nelson",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_kelly.wav",
      "who": "kelly",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_ma_barker.wav",
      "who": "ma_barker",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_5d9b1ff9_st_clair.wav",
      "who": "st_clair",
      "text": "That blocks the road. They'll have to find the farmer to move it.",
      "scene": "Close the road behind you",
-     "like": "vo_5d9b1ff9.wav"
+     "like": "vo_5d9b1ff9.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5.wav",
@@ -4399,63 +4821,72 @@
      "who": "bonnie",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_buck.wav",
      "who": "buck",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_blanche.wav",
      "who": "blanche",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_dillinger.wav",
      "who": "dillinger",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_floyd.wav",
      "who": "floyd",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_nelson.wav",
      "who": "nelson",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_kelly.wav",
      "who": "kelly",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_ma_barker.wav",
      "who": "ma_barker",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_def7cfd5_st_clair.wav",
      "who": "st_clair",
      "text": "We're coming to Dove Road. This is where the police stopped the last men.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_def7cfd5.wav"
+     "like": "vo_def7cfd5.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f.wav",
@@ -4480,63 +4911,72 @@
      "who": "clyde",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_buck.wav",
      "who": "buck",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_blanche.wav",
      "who": "blanche",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_dillinger.wav",
      "who": "dillinger",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_floyd.wav",
      "who": "floyd",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_nelson.wav",
      "who": "nelson",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_kelly.wav",
      "who": "kelly",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_ma_barker.wav",
      "who": "ma_barker",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_70267d8f_st_clair.wav",
      "who": "st_clair",
      "text": "I don't see anybody.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_70267d8f.wav"
+     "like": "vo_70267d8f.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d.wav",
@@ -4561,63 +5001,72 @@
      "who": "bonnie",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_buck.wav",
      "who": "buck",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_blanche.wav",
      "who": "blanche",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_dillinger.wav",
      "who": "dillinger",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_floyd.wav",
      "who": "floyd",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_nelson.wav",
      "who": "nelson",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_kelly.wav",
      "who": "kelly",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_ma_barker.wav",
      "who": "ma_barker",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_9e88d46d_st_clair.wav",
      "who": "st_clair",
      "text": "Because nobody could call them.",
      "scene": "Take the road out of Grapevine. It is the only one",
-     "like": "vo_9e88d46d.wav"
+     "like": "vo_9e88d46d.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3.wav",
@@ -4642,63 +5091,72 @@
      "who": "clyde",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_buck.wav",
      "who": "buck",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_blanche.wav",
      "who": "blanche",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_dillinger.wav",
      "who": "dillinger",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_floyd.wav",
      "who": "floyd",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_nelson.wav",
      "who": "nelson",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_kelly.wav",
      "who": "kelly",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_ma_barker.wav",
      "who": "ma_barker",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_3202ebb3_st_clair.wav",
      "who": "st_clair",
      "text": "They've got our plate number by now.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_3202ebb3.wav"
+     "like": "vo_3202ebb3.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361.wav",
@@ -4729,56 +5187,64 @@
      "who": "bonnie",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_buck.wav",
      "who": "buck",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_blanche.wav",
      "who": "blanche",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_dillinger.wav",
      "who": "dillinger",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_floyd.wav",
      "who": "floyd",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_nelson.wav",
      "who": "nelson",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_ma_barker.wav",
      "who": "ma_barker",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_12f60361_st_clair.wav",
      "who": "st_clair",
      "text": "That's why we have the other car.",
      "scene": "Get to the car you left at Dove Road",
-     "like": "vo_12f60361.wav"
+     "like": "vo_12f60361.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb.wav",
@@ -4815,49 +5281,56 @@
      "who": "clyde",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_buck.wav",
      "who": "buck",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_blanche.wav",
      "who": "blanche",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_dillinger.wav",
      "who": "dillinger",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_floyd.wav",
      "who": "floyd",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_nelson.wav",
      "who": "nelson",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_05f88adb_kelly.wav",
      "who": "kelly",
      "text": "Move those brooms so I can get in.",
      "scene": "Change cars",
-     "like": "vo_05f88adb.wav"
+     "like": "vo_05f88adb.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca.wav",
@@ -4882,63 +5355,72 @@
      "who": "bonnie",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_buck.wav",
      "who": "buck",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_blanche.wav",
      "who": "blanche",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_dillinger.wav",
      "who": "dillinger",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_floyd.wav",
      "who": "floyd",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_nelson.wav",
      "who": "nelson",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_kelly.wav",
      "who": "kelly",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_ma_barker.wav",
      "who": "ma_barker",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_1aa5c0ca_st_clair.wav",
      "who": "st_clair",
      "text": "There's no room to put them anywhere.",
      "scene": "Change cars",
-     "like": "vo_1aa5c0ca.wav"
+     "like": "vo_1aa5c0ca.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72.wav",
@@ -4963,63 +5445,72 @@
      "who": "clyde",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_buck.wav",
      "who": "buck",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_blanche.wav",
      "who": "blanche",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_dillinger.wav",
      "who": "dillinger",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_floyd.wav",
      "who": "floyd",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_nelson.wav",
      "who": "nelson",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_kelly.wav",
      "who": "kelly",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_ma_barker.wav",
      "who": "ma_barker",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_19648a72_st_clair.wav",
      "who": "st_clair",
      "text": "Then hold them in your lap.",
      "scene": "Change cars",
-     "like": "vo_19648a72.wav"
+     "like": "vo_19648a72.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f.wav",
@@ -5044,63 +5535,72 @@
      "who": "clyde",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_buck.wav",
      "who": "buck",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_blanche.wav",
      "who": "blanche",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_dillinger.wav",
      "who": "dillinger",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_floyd.wav",
      "who": "floyd",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_nelson.wav",
      "who": "nelson",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_kelly.wav",
      "who": "kelly",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_ma_barker.wav",
      "who": "ma_barker",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_00a1836f_st_clair.wav",
      "who": "st_clair",
      "text": "Mr. Frye must have checked up on that new form.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_00a1836f.wav"
+     "like": "vo_00a1836f.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e.wav",
@@ -5125,63 +5625,72 @@
      "who": "bonnie",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_buck.wav",
      "who": "buck",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_blanche.wav",
      "who": "blanche",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_dillinger.wav",
      "who": "dillinger",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_floyd.wav",
      "who": "floyd",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_nelson.wav",
      "who": "nelson",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_kelly.wav",
      "who": "kelly",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_ma_barker.wav",
      "who": "ma_barker",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_daf1a31e_st_clair.wav",
      "who": "st_clair",
      "text": "He did. There's a police car behind us.",
      "scene": "Mr. Frye has found out you were lying. Hold off the first police car",
-     "like": "vo_daf1a31e.wav"
+     "like": "vo_daf1a31e.wav",
+     "done": true
     },
     {
      "file": "vo_114768d4.wav",
@@ -5213,63 +5722,72 @@
      "who": "clyde",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_buck.wav",
      "who": "buck",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_blanche.wav",
      "who": "blanche",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_dillinger.wav",
      "who": "dillinger",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_floyd.wav",
      "who": "floyd",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_nelson.wav",
      "who": "nelson",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_kelly.wav",
      "who": "kelly",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_ma_barker.wav",
      "who": "ma_barker",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_f851d637_st_clair.wav",
      "who": "st_clair",
      "text": "It was just the two of us.",
      "scene": "Split the money",
-     "like": "vo_f851d637.wav"
+     "like": "vo_f851d637.wav",
+     "done": true
     },
     {
      "file": "vo_0eea5774.wav",
@@ -5290,6 +5808,7 @@
      "who": "bonnie",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
+     "done": true,
      "others": [
       "clyde",
       "buck",
@@ -5307,63 +5826,72 @@
      "who": "clyde",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_buck.wav",
      "who": "buck",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_blanche.wav",
      "who": "blanche",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_dillinger.wav",
      "who": "dillinger",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_floyd.wav",
      "who": "floyd",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_nelson.wav",
      "who": "nelson",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_kelly.wav",
      "who": "kelly",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_ma_barker.wav",
      "who": "ma_barker",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_c7030ed9_st_clair.wav",
      "who": "st_clair",
      "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_c7030ed9.wav"
+     "like": "vo_c7030ed9.wav",
+     "done": true
     },
     {
      "file": "vo_13c7e063.wav",
@@ -5402,63 +5930,72 @@
      "who": "clyde",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_buck.wav",
      "who": "buck",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_blanche.wav",
      "who": "blanche",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_dillinger.wav",
      "who": "dillinger",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_floyd.wav",
      "who": "floyd",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_nelson.wav",
      "who": "nelson",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_kelly.wav",
      "who": "kelly",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_ma_barker.wav",
      "who": "ma_barker",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_e2b2310f_st_clair.wav",
      "who": "st_clair",
      "text": "Nobody woke up. That was the idea.",
      "scene": "Split the money",
-     "like": "vo_e2b2310f.wav"
+     "like": "vo_e2b2310f.wav",
+     "done": true
     },
     {
      "file": "vo_084de884.wav",
@@ -5490,63 +6027,72 @@
      "who": "bonnie",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_buck.wav",
      "who": "buck",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_blanche.wav",
      "who": "blanche",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_dillinger.wav",
      "who": "dillinger",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_floyd.wav",
      "who": "floyd",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_nelson.wav",
      "who": "nelson",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_kelly.wav",
      "who": "kelly",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_ma_barker.wav",
      "who": "ma_barker",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_c9c1f38a_st_clair.wav",
      "who": "st_clair",
      "text": "Nobody got hurt, either.",
      "scene": "Split the money",
-     "like": "vo_c9c1f38a.wav"
+     "like": "vo_c9c1f38a.wav",
+     "done": true
     },
     {
      "file": "vo_14810474.wav",
@@ -5662,63 +6208,72 @@
      "who": "bonnie",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_buck.wav",
      "who": "buck",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_blanche.wav",
      "who": "blanche",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_dillinger.wav",
      "who": "dillinger",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_floyd.wav",
      "who": "floyd",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_nelson.wav",
      "who": "nelson",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_kelly.wav",
      "who": "kelly",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_ma_barker.wav",
      "who": "ma_barker",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_28d9be5a_st_clair.wav",
      "who": "st_clair",
      "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
      "scene": "Grapevine, Texas",
-     "like": "vo_28d9be5a.wav"
+     "like": "vo_28d9be5a.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc.wav",
@@ -5743,63 +6298,72 @@
      "who": "clyde",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_buck.wav",
      "who": "buck",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_blanche.wav",
      "who": "blanche",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_dillinger.wav",
      "who": "dillinger",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_floyd.wav",
      "who": "floyd",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_nelson.wav",
      "who": "nelson",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_kelly.wav",
      "who": "kelly",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_ma_barker.wav",
      "who": "ma_barker",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     },
     {
      "file": "vo_73c81bfc_st_clair.wav",
      "who": "st_clair",
      "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
      "scene": "Grapevine, Texas",
-     "like": "vo_73c81bfc.wav"
+     "like": "vo_73c81bfc.wav",
+     "done": true
     }
    ]
   },
@@ -15136,7 +15700,8 @@
      "file": "vo_b9aa0d31.wav",
      "who": "Newspaper, page nine",
      "text": "Sheriff Dick Marlowe told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\"",
-     "scene": "Sailes Road"
+     "scene": "Sailes Road",
+     "done": true
     },
     {
      "file": "vo_4059bf46.wav",
@@ -15177,13 +15742,15 @@
      "file": "vo_c46db08e.wav",
      "who": "Newspaper, page nine",
      "text": "A doctor in Joplin told this newspaper: \"Help came too late for her leg. She couldn't have run away from anybody.\"",
-     "scene": "Sailes Road"
+     "scene": "Sailes Road",
+     "done": true
     },
     {
      "file": "vo_88ac3de4.wav",
      "who": "Newspaper, page nine",
      "text": "Raymond Hamilton told this newspaper from his cell: \"Clyde took the money back from me, so I told the police how he thinks, and where he hides.\"",
-     "scene": "Sailes Road"
+     "scene": "Sailes Road",
+     "done": true
     }
    ]
   },
@@ -16401,7 +16968,8 @@
      "who": "boy",
      "text": "Yes, ma'am.",
      "scene": "Two Cups",
-     "like": "vo_7591c63d.wav"
+     "like": "vo_7591c63d.wav",
+     "done": true
     },
     {
      "file": "vo_1637e34e.wav",

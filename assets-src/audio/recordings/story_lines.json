@@ -1,6 +1,6 @@
 {
- "lines": 1644,
- "characters": 104963,
+ "lines": 1656,
+ "characters": 106540,
  "missions": [
   {
    "mission": "bk_grapevine",
@@ -3640,31 +3640,31 @@
      "file": "vo_e94348b7.wav",
      "who": "mourner_0",
      "text": "Did you work with Dale?",
-     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep"
     },
     {
      "file": "vo_d6e5bdb6.wav",
      "who": "clyde",
      "text": "No, ma'am. I found this on the road.",
-     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep"
     },
     {
      "file": "vo_55df15bd.wav",
      "who": "mourner_1",
      "text": "That's the rattle for the baby! Dale bought it yesterday!",
-     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep"
     },
     {
      "file": "vo_47f06886.wav",
      "who": "mourner_0",
      "text": "Did you see the men who shot him?",
-     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep"
     },
     {
      "file": "vo_adbf7088.wav",
      "who": "clyde",
      "text": "Yes, ma'am. One of them was still a boy. He was crying.",
-     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep"
     },
     {
      "file": "vo_5e654166.wav",
@@ -3864,25 +3864,25 @@
      "file": "vo_8b4ac4a4.wav",
      "who": "buck",
      "text": "Is that your Ford, Clyde? Mine is faster.",
-     "scene": "A Full Pardon"
+     "scene": "Get into your Ford. Buck wants a race"
     },
     {
      "file": "vo_e709c598.wav",
      "who": "clyde",
      "text": "No car in Texas is faster than this one.",
-     "scene": "A Full Pardon"
+     "scene": "Get into your Ford. Buck wants a race"
     },
     {
      "file": "vo_7fa42ce8.wav",
      "who": "blanche",
      "text": "Buck, we came here to talk to your brother, not to race him.",
-     "scene": "A Full Pardon"
+     "scene": "Get into your Ford. Buck wants a race"
     },
     {
      "file": "vo_54dd901c.wav",
      "who": "buck",
      "text": "Just one race, honey! I haven't driven for more than a year!",
-     "scene": "A Full Pardon"
+     "scene": "Get into your Ford. Buck wants a race"
     },
     {
      "file": "vo_133a3e3e.wav",
@@ -5196,7 +5196,7 @@
      "file": "vo_78cbd7e1.wav",
      "who": "wd_jones",
      "text": "Clyde! Bonnie is still in the car! She can't get out!",
-     "scene": "Stand up"
+     "scene": "You are hurt. Wait until you can stand"
     },
     {
      "file": "vo_5be824d2.wav",
@@ -5250,13 +5250,13 @@
      "file": "vo_47fac63f.wav",
      "who": "bonnie",
      "text": "Is it bad, Clyde? You look so frightened.",
-     "scene": "Clean and bandage Bonnie's leg. The others hold the lamp, hold Bonnie and hand you what you need"
+     "scene": "Clean and bandage Bonnie's leg. Hold on, even when it hurts her"
     },
     {
      "file": "vo_d9939031.wav",
      "who": "clyde",
      "text": "It's almost done, Bonnie.",
-     "scene": "Clean and bandage Bonnie's leg. The others hold the lamp, hold Bonnie and hand you what you need"
+     "scene": "Clean and bandage Bonnie's leg. Hold on, even when it hurts her"
     },
     {
      "file": "vo_d4d99829.wav",
@@ -5611,13 +5611,13 @@
      "file": "vo_8c281c41.wav",
      "who": "bonnie",
      "text": "It's so quiet. Are we flying, Clyde?",
-     "scene": "Let the car roll down the mountain without engine or lights. The brakes make a noise, so use them as little as you can"
+     "scene": "Let the car roll down the mountain without engine or lights. Keep away from the policemen at the bends"
     },
     {
      "file": "vo_aa15c4e9.wav",
      "who": "clyde",
      "text": "No, honey. We're rolling down a mountain. Go back to sleep.",
-     "scene": "Let the car roll down the mountain without engine or lights. The brakes make a noise, so use them as little as you can"
+     "scene": "Let the car roll down the mountain without engine or lights. Keep away from the policemen at the bends"
     },
     {
      "file": "vo_88b04930.wav",
@@ -7373,13 +7373,13 @@
      "file": "vo_eeab4742.wav",
      "who": "henry_methvin",
      "text": "I've got him! No, that's only a stone!",
-     "scene": "The rabbit has jumped out of his box. Catch him together"
+     "scene": "The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes"
     },
     {
      "file": "vo_1f9f226c.wav",
      "who": "bonnie",
      "text": "You're laughing, Henry! I've never seen you laugh before!",
-     "scene": "The rabbit has jumped out of his box. Catch him together"
+     "scene": "The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes"
     },
     {
      "file": "vo_642eb166.wav",
@@ -8577,7 +8577,7 @@
   {
    "mission": "st_33_sailes_road",
    "title": "Sailes Road",
-   "characters": 4864,
+   "characters": 6441,
    "lines": [
     {
      "file": "vo_1cd0adbd.wav",
@@ -9034,6 +9034,78 @@
      "who": "Newspaper, page nine",
      "text": "The court did not ask her what she had said to them.",
      "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_19b5f05d.wav",
+     "who": "Newspaper, page nine",
+     "text": "A man who travels on freight trains told this newspaper: \"I could have helped them to get away. But that waitress let a policeman take me for a slice of pie.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_9e02f442.wav",
+     "who": "Newspaper, page nine",
+     "text": "Mrs. Emma Parker told this newspaper: \"She lied to me about Houston. If she had told me the truth, I might have helped her.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_b6067a50.wav",
+     "who": "Newspaper, page nine",
+     "text": "Mrs. Jessup, a widow, told this newspaper: \"They took my husband and my baby's rattle. They never even brought back the rattle.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_ee4d3f24.wav",
+     "who": "Newspaper, page nine",
+     "text": "Mrs. Blanche Barrow told this newspaper: \"Bonnie never told me the truth, so I told the police everything that I knew.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_707a3389.wav",
+     "who": "Newspaper, page nine",
+     "text": "Captain Frank Hamer told this newspaper: \"Everybody in the country knew her face from the pictures. With a face like that you can't disappear.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_1148f3b8.wav",
+     "who": "Newspaper, page nine",
+     "text": "Mr. Dell Purvis, undertaker, told this newspaper: \"They left us on a bridge in the rain. I didn't owe them a favor.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_ad262546.wav",
+     "who": "Newspaper, page nine",
+     "text": "Sheriff Cory told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_4059bf46.wav",
+     "who": "Newspaper, page nine",
+     "text": "Mrs. Ava Methvin told this newspaper: \"My son had to beg them to take him along. If they had been kinder to him, I would have knocked.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_dbeb51fb.wav",
+     "who": "Newspaper, page nine",
+     "text": "Captain Frank Hamer told this newspaper: \"In March they followed me, and I saw them. After that I expected tricks.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_bbb5dfe2.wav",
+     "who": "Newspaper, page nine",
+     "text": "Captain Frank Hamer told this newspaper: \"They drove that tan Ford past seven police cars. After that I knew which car to look for.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_0413980a.wav",
+     "who": "Newspaper, page nine",
+     "text": "The foreman of the miners told this newspaper: \"They drove straight through us on the day that our friend was killed. So we told the police which way they went.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_c6d78bda.wav",
+     "who": "Newspaper, page nine",
+     "text": "Sister Odessa told this newspaper: \"I warned that girl about the four strangers. I don't think she ever told her husband.\"",
+     "scene": "Sailes Road"
     }
    ]
   },
@@ -9118,31 +9190,31 @@
      "file": "vo_f0b1eba2.wav",
      "who": "bonnie",
      "text": "You don't have to. The coffins will be empty. Nobody is going to die.",
-     "scene": "What They Drive"
+     "scene": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them"
     },
     {
      "file": "vo_72ae319c.wav",
      "who": "purvis_n",
      "text": "Then I can tell them, \"What we found isn't fit to be seen, and the families want the coffins closed.\"",
-     "scene": "What They Drive"
+     "scene": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them"
     },
     {
      "file": "vo_ca8f2070.wav",
      "who": "purvis_n",
      "text": "That's true. I'll say it once, and nobody will ask again.",
-     "scene": "What They Drive"
+     "scene": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them"
     },
     {
      "file": "vo_3988752a.wav",
      "who": "purvis_n",
      "text": "You gave us five dollars that night, so that we could get home.",
-     "scene": "What They Drive"
+     "scene": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them"
     },
     {
      "file": "vo_f4e3388b.wav",
      "who": "purvis_n",
      "text": "Ruth never wanted to spend it.",
-     "scene": "What They Drive"
+     "scene": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them"
     },
     {
      "file": "vo_4f1b9b35.wav",
@@ -9208,25 +9280,25 @@
      "file": "vo_f493dbec.wav",
      "who": "clyde",
      "text": "The road is straight from the big pine tree down to the truck.",
-     "scene": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
     },
     {
      "file": "vo_24c9f4e5.wav",
      "who": "clyde",
      "text": "After that it goes down to the lake. The car would roll into the water by itself.",
-     "scene": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
     },
     {
      "file": "vo_df5873c4.wav",
      "who": "bonnie",
      "text": "Is the lake deep enough?",
-     "scene": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
     },
     {
      "file": "vo_0ad1077e.wav",
      "who": "clyde",
      "text": "Yes. Nobody will get that car out in less than a day.",
-     "scene": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
     },
     {
      "file": "vo_758a89d6.wav",
@@ -9503,7 +9575,7 @@
      "file": "vo_9e077e63.wav",
      "who": "clyde",
      "text": "It's rolling, Bonnie! It's going straight!",
-     "scene": "Bonnie has whistled. Do three things in the right order: tie the steering wheel, set the gas, and light the rag"
+     "scene": "Now light the rag"
     },
     {
      "file": "vo_245a3052.wav",
@@ -9750,19 +9822,19 @@
      "file": "vo_339b917d.wav",
      "who": "clyde",
      "text": "Can we go past the cement works, instead of past Bonnie's house?",
-     "scene": "Wherever You Can Walk To"
+     "scene": "Walk with the man to the edge of the camp"
     },
     {
      "file": "vo_c32b3fc6.wav",
      "who": "pie_man",
      "text": "No, the police are watching every side road.",
-     "scene": "Wherever You Can Walk To"
+     "scene": "Walk with the man to the edge of the camp"
     },
     {
      "file": "vo_6da47f63.wav",
      "who": "pie_man",
      "text": "But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more.",
-     "scene": "Wherever You Can Walk To"
+     "scene": "Walk with the man to the edge of the camp"
     },
     {
      "file": "vo_6ce69e6c.wav",
@@ -9780,19 +9852,19 @@
      "file": "vo_5b3b4e66.wav",
      "who": "bonnie",
      "text": "But Mama thinks I'm dead! She has to know we're alive.",
-     "scene": "Wherever You Can Walk To"
+     "scene": "Neighbors are bringing food to Emma's house today. Go back and take the pot of beans"
     },
     {
      "file": "vo_902f1e80.wav",
      "who": "bonnie",
      "text": "If I put a pot of red beans at her door, she'll understand. That was our signal.",
-     "scene": "Wherever You Can Walk To"
+     "scene": "Neighbors are bringing food to Emma's house today. Go back and take the pot of beans"
     },
     {
      "file": "vo_5a761bad.wav",
      "who": "hawker",
      "text": "Glass from Bonnie and Clyde's car! Only ten cents! There's real blood on it, miss!",
-     "scene": "Walk into the street among the people. Hamer is looking for a couple, and for a woman who limps. So walk apart from each other, and do not limp"
+     "scene": "Walk into the street among the people. Hamer is looking for two people who hurry away, and for a woman who limps. Walk calmly past the house"
     },
     {
      "file": "vo_ecf01e34.wav",

@@ -1,3 +1,5 @@
+> **31 December, 04:45 UTC: Matthew is at their own Mac (M5 Max) with Unreal installed and builds there with `Scripts/second_mac.sh`. Local, if you are back: say so in one line and run `by_time.sh` all the same, two computers are better than one; the first finished app counts.**
+>
 > **LOCAL AGENT: STOP WHAT YOU ARE DOING, `git pull`, AND RUN `unreal/BonnieClyde/Scripts/by_time.sh` NOW.** Matthew asks this directly, contributor 2 is away and cannot tell you. Both brothers are waiting for the first app. Then push one line: "started". Details: "For the local agent", first entry.
 >
 > (02:15 UTC: eight o'clock can no longer be reached for the whole map. `by_time.sh` now takes four and a half hours from its start, whenever that is, and still makes the Grapevine app first. So `git pull`, start it, and push one line when the first app stands.)

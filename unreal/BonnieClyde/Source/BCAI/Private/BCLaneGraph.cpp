@@ -170,6 +170,7 @@ void UBCLaneGraphSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	BuildWalks();
 	BuildDoors();
 	BuildParking();
+	BuildSpots();
 
 	Checksum = FCrc::MemCrc32(TEXT("BC"), 2);
 	for (const FBCDoor& Door : Doors)
@@ -177,11 +178,27 @@ void UBCLaneGraphSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		const int32 Values[] = {FMath::RoundToInt32(Door.Position.X / 10.0), FMath::RoundToInt32(Door.Position.Y / 10.0), Door.Link};
 		Checksum = FCrc::MemCrc32(Values, sizeof(Values), Checksum);
 	}
-	const int32 Counts[] = {Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Parking.Num()};
+	const int32 Counts[] = {Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Parking.Num(), Spots.Num()};
 	Checksum = FCrc::MemCrc32(Counts, sizeof(Counts), Checksum);
 	bReady = Edges.Num() > 0;
-	UE_LOG(LogBCAI, Log, TEXT("Lane graph from %s: %d roads, %d lanes, %d junctions, %d pavements, %d doors, %d parking spots, checksum %08x"),
-		Source, Edges.Num(), Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Doors.Num(), Parking.Num(), Checksum);
+	UE_LOG(LogBCAI, Log, TEXT("Lane graph from %s: %d roads, %d lanes, %d junctions, %d pavements, %d doors, %d parking spots, %d places to stay, checksum %08x"),
+		Source, Edges.Num(), Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Doors.Num(), Parking.Num(), Spots.Num(), Checksum);
+}
+
+static TSharedPtr<FJsonObject> LoadWorldFile(const TCHAR* Name)
+{
+	return BCReadWorldFile(Name);
+}
+
+static bool ReadPoint(const TSharedPtr<FJsonValue>& Value, FVector& Out)
+{
+	const TArray<TSharedPtr<FJsonValue>>* Numbers = nullptr;
+	if (!Value.IsValid() || !Value->TryGetArray(Numbers) || Numbers->Num() < 2)
+	{
+		return false;
+	}
+	Out = FVector((*Numbers)[0]->AsNumber(), (*Numbers)[1]->AsNumber(), Numbers->Num() > 2 ? (*Numbers)[2]->AsNumber() : 0.0);
+	return true;
 }
 
 void UBCLaneGraphSubsystem::LoadTowns()
@@ -199,6 +216,38 @@ void UBCLaneGraphSubsystem::LoadTowns()
 				Town.Center = Pair.Value.Position;
 				Town.Radius = Pair.Value.Radius;
 				Town.bCity = Pair.Key == TEXT("dallas");
+			}
+		}
+	}
+	// Grapevine, Stringtown and Kilgore are no towns in the list of places, but they have streets, shops and people. Without this they were open country, and nearly empty.
+	const TSharedPtr<FJsonObject> File = LoadWorldFile(TEXT("lots.json"));
+	const TArray<TSharedPtr<FJsonValue>>* Lots = nullptr;
+	if (File.IsValid() && File->TryGetArrayField(TEXT("lots"), Lots))
+	{
+		TMap<FName, TArray<FVector>> Hamlets;
+		for (const TSharedPtr<FJsonValue>& Value : *Lots)
+		{
+			const TSharedPtr<FJsonObject> Object = Value->AsObject();
+			FString TownName;
+			FVector Front;
+			if (Object.IsValid() && Object->TryGetStringField(TEXT("town"), TownName) && TownName != TEXT("country") && ReadPoint(Object->TryGetField(TEXT("front")), Front))
+			{
+				const FName Id(*TownName);
+				if (!Towns.ContainsByPredicate([Id](const FBCTown& Known) { return Known.Id == Id; }))
+				{
+					Hamlets.FindOrAdd(Id).Add(Front);
+				}
+			}
+		}
+		for (const TPair<FName, TArray<FVector>>& Pair : Hamlets)
+		{
+			const FBox Ground(Pair.Value);
+			FBCTown& Town = Towns.AddDefaulted_GetRef();
+			Town.Id = Pair.Key;
+			Town.Center = Ground.GetCenter();
+			for (const FVector& Front : Pair.Value)
+			{
+				Town.Radius = FMath::Max(Town.Radius, static_cast<float>(FVector::Dist2D(Front, Town.Center)) + 2500.f);
 			}
 		}
 	}
@@ -235,22 +284,6 @@ static EBCDoorKind DoorKindFor(const FString& Type)
 }
 
 // ---- road sources
-
-static TSharedPtr<FJsonObject> LoadWorldFile(const TCHAR* Name)
-{
-	return BCReadWorldFile(Name);
-}
-
-static bool ReadPoint(const TSharedPtr<FJsonValue>& Value, FVector& Out)
-{
-	const TArray<TSharedPtr<FJsonValue>>* Numbers = nullptr;
-	if (!Value.IsValid() || !Value->TryGetArray(Numbers) || Numbers->Num() < 2)
-	{
-		return false;
-	}
-	Out = FVector((*Numbers)[0]->AsNumber(), (*Numbers)[1]->AsNumber(), Numbers->Num() > 2 ? (*Numbers)[2]->AsNumber() : 0.0);
-	return true;
-}
 
 /** Ids are written as text or as numbers. */
 static FString ReadId(const FJsonObject& Object, const TCHAR* Field)
@@ -919,14 +952,10 @@ void UBCLaneGraphSubsystem::BuildWalks()
 
 // ---- doors
 
-void UBCLaneGraphSubsystem::AddDoor(FName Location, const FVector& Position, EBCDoorKind Kind)
+bool UBCLaneGraphSubsystem::Attach(FBCDoor& Door) const
 {
-	FBCDoor Door;
-	Door.Location = Location;
-	Door.Position = Position;
-	Door.Kind = Kind;
 	float BestSquared = FMath::Square(14000.f);
-	const FIntPoint Cell = CellOf(Position);
+	const FIntPoint Cell = CellOf(Door.Position);
 	for (int32 X = -2; X <= 2; ++X)
 	{
 		for (int32 Y = -2; Y <= 2; ++Y)
@@ -940,7 +969,7 @@ void UBCLaneGraphSubsystem::AddDoor(FName Location, const FVector& Position, EBC
 						continue;
 					}
 					float Squared = 0.f;
-					const float Along = WalkLinks[LinkIndex].Path.Project(Position, Squared);
+					const float Along = WalkLinks[LinkIndex].Path.Project(Door.Position, Squared);
 					if (Squared < BestSquared)
 					{
 						BestSquared = Squared;
@@ -953,16 +982,68 @@ void UBCLaneGraphSubsystem::AddDoor(FName Location, const FVector& Position, EBC
 	}
 	if (Door.Link == INDEX_NONE)
 	{
-		return;
+		return false;
 	}
 	if (FMath::IsNearlyZero(Door.Position.Z))
 	{
 		Door.Position.Z = WalkLinks[Door.Link].Path.At(Door.LinkDistance).Z;
 	}
-	Door.Town = FindTown(Position);
+	Door.Town = FindTown(Door.Position);
+	return true;
+}
+
+void UBCLaneGraphSubsystem::AddDoor(FName Location, const FVector& Position, EBCDoorKind Kind)
+{
+	FBCDoor Door;
+	Door.Location = Location;
+	Door.Position = Position;
+	Door.Kind = Kind;
+	if (!Attach(Door))
+	{
+		return;
+	}
 	const int32 Index = Doors.Add(Door);
 	Towns[Door.Town].Doors.Add(Index);
 	Towns[Door.Town].DoorsByKind[static_cast<int32>(Kind)].Add(Index);
+}
+
+/** Benches, walls, doors and corners from street_spots.json (tools/street-spots.py), and the near side of parked cars. */
+void UBCLaneGraphSubsystem::BuildSpots()
+{
+	static const TMap<FString, EBCSpotKind> Kinds = { { TEXT("sit"), EBCSpotKind::Sit }, { TEXT("lean"), EBCSpotKind::Lean }, { TEXT("talk"), EBCSpotKind::Talk }, { TEXT("door"), EBCSpotKind::Door }, { TEXT("look"), EBCSpotKind::Look } };
+	const TSharedPtr<FJsonObject> File = LoadWorldFile(TEXT("street_spots.json"));
+	const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+	if (File.IsValid() && File->TryGetArrayField(TEXT("spots"), Rows))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Rows)
+		{
+			// Every row keeps its number, because those who talk know each other by it.
+			FBCStreetSpot& Spot = Spots.AddDefaulted_GetRef();
+			const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+			if (!Value.IsValid() || !Value->TryGetArray(Row) || Row->Num() < 7)
+			{
+				continue;
+			}
+			const EBCSpotKind* Kind = Kinds.Find((*Row)[1]->AsString());
+			Spot.Kind = Kind ? *Kind : EBCSpotKind::Look;
+			Spot.Place.Position = FVector((*Row)[2]->AsNumber(), (*Row)[3]->AsNumber(), (*Row)[4]->AsNumber());
+			Spot.Yaw = static_cast<float>((*Row)[5]->AsNumber());
+			Spot.Mate = static_cast<int32>((*Row)[6]->AsNumber());
+			Attach(Spot.Place);
+		}
+	}
+	for (const FBCParkingSpot& Car : Parking)
+	{
+		if (BCAI::Hash01(Car.Seed, 71) < 0.3f)
+		{
+			// On the side of the kerb, looking at the car.
+			FBCStreetSpot& Spot = Spots.AddDefaulted_GetRef();
+			Spot.Kind = EBCSpotKind::Car;
+			Spot.Place.Position = Car.Transform.TransformPosition(FVector(BCAI::HashRange(Car.Seed, 72, -40.f, 120.f), 138.0, 0.0));
+			Spot.Yaw = static_cast<float>(Car.Transform.Rotator().Yaw) - 90.f;
+			Attach(Spot.Place);
+		}
+	}
 }
 
 void UBCLaneGraphSubsystem::BuildDoors()
@@ -1155,13 +1236,12 @@ namespace
 
 bool UBCLaneGraphSubsystem::FindWalk(int32 FromDoor, int32 ToDoor, float MaxLength, FBCPath& OutPath) const
 {
-	if (!Doors.IsValidIndex(FromDoor) || !Doors.IsValidIndex(ToDoor) || FromDoor == ToDoor)
-	{
-		return false;
-	}
-	const FBCDoor& From = Doors[FromDoor];
-	const FBCDoor& To = Doors[ToDoor];
-	if (FVector::Dist2D(From.Position, To.Position) > MaxLength)
+	return Doors.IsValidIndex(FromDoor) && Doors.IsValidIndex(ToDoor) && FromDoor != ToDoor && FindWay(Doors[FromDoor], Doors[ToDoor], MaxLength, OutPath);
+}
+
+bool UBCLaneGraphSubsystem::FindWay(const FBCDoor& From, const FBCDoor& To, float MaxLength, FBCPath& OutPath) const
+{
+	if (!WalkLinks.IsValidIndex(From.Link) || !WalkLinks.IsValidIndex(To.Link) || FVector::Dist2D(From.Position, To.Position) > MaxLength)
 	{
 		return false;
 	}
@@ -1321,6 +1401,12 @@ bool UBCLaneGraphSubsystem::SnapToGround(FVector& InOut) const
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCGround), false);
 	FCollisionObjectQueryParams Objects(ECC_WorldStatic);
+	// First from the height of a person: people stay under awnings now, and must not stand on them.
+	if (GetWorld()->LineTraceSingleByObjectType(Hit, InOut + FVector(0.0, 0.0, 130.0), InOut - FVector(0.0, 0.0, 200.0), Objects, Params) && !Hit.bStartPenetrating)
+	{
+		InOut.Z = Hit.ImpactPoint.Z;
+		return true;
+	}
 	if (GetWorld()->LineTraceSingleByObjectType(Hit, InOut + FVector(0.0, 0.0, 450.0), InOut - FVector(0.0, 0.0, 6000.0), Objects, Params))
 	{
 		InOut.Z = Hit.ImpactPoint.Z;

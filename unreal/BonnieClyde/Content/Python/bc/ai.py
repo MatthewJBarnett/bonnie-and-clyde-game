@@ -61,7 +61,7 @@ CLIPS = {
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
 # EBCCrowdClip, in order, with the play rate. Each is entered VARIANTS times at different moments (BCCrowdVariants).
-CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0)]
+CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0), ('sit', 1.0), ('lean_wall', 1.0)]
 VARIANTS = 4
 # Play rates of the variants of the walk. BCCrowdSubsystem.cpp has the same numbers (BCCrowdWalks) and gives everybody the speed that goes with one of them.
 WALK_RATES = [0.80, 0.87, 0.94, 1.01]
@@ -365,7 +365,7 @@ def build_looks():
                             allow_instancing(mesh)
                         banks[key] = crowd_bank(mesh, clips)
                     anims.append(banks[key])
-            set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden, age=age)
+            set_props(dress, pieces=pieces, crowd_anims=anims, crowd_clips=len(CROWD), hidden_slots=hidden, age=age)
             dresses.append(dress)
         set_props(entry, dresses=dresses, clips=clips)
         looks.append(entry)

@@ -723,7 +723,26 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		if (Here.Speed <= 0.f && Length < 45.0)
 		{
 			TurnTo(Here.Yaw, DeltaTime);
+			const TArray<FBCStreetSpot>& Spots = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots();
+			if (Spots.IsValidIndex(Here.Spot))
+			{
+				const EBCSpotKind Kind = Spots[Here.Spot].Kind;
+				if (Kind == EBCSpotKind::Sit)
+				{
+					// What they do there, the paper, the fan or a nap, is chosen by who they are and the hour.
+					SitAt(FTransform(FRotator(0.0, Here.Yaw, 0.0), FVector(Here.Position.X, Here.Position.Y, Person->GetActorLocation().Z - 90.0)), FMath::Max(4.f, Crowd->GetStayLeft(CrowdPerson)));
+				}
+				else if (Kind == EBCSpotKind::Lean || (Kind == EBCSpotKind::Door && !Person->IsFemale()))
+				{
+					const float Clock = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
+					Person->ShowAct(Kind == EBCSpotKind::Lean ? FName(TEXT("lean")) : Clock < 10.f ? FName(TEXT("sweep")) : FName());
+				}
+			}
 			return;
+		}
+		if (!Person->GetAct().IsNone())
+		{
+			Person->ShowAct(NAME_None);
 		}
 		SetSpeed(FMath::Clamp(static_cast<float>(Length / 0.8), 60.f, 260.f));
 		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);

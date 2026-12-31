@@ -42,6 +42,7 @@ void UBCAIWorldComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, Streets, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, StreetColumns, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, GraphChecksum, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, StreetsTurn, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, Scares, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, Exceptions, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCAIWorldComponent, TakenParking, Params);
@@ -100,6 +101,12 @@ float UBCAIWorldComponent::GetActivity(float ServerTime, int32 Town) const
 float UBCAIWorldComponent::GetHourAt(float ServerTime) const
 {
 	return HasStreets() ? Streets[(EpochRow(ServerTime) + 1) * StreetColumns - 1] / 10.f : 12.f;
+}
+
+void UBCAIWorldComponent::TurnStreets()
+{
+	++StreetsTurn;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCAIWorldComponent, StreetsTurn, this);
 }
 
 void UBCAIWorldComponent::AddScare(const FVector& Position, float Radius, float ServerTime)

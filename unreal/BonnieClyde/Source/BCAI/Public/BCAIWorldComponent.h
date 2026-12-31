@@ -122,6 +122,9 @@ public:
 	float GetActivity(float ServerTime, int32 Town) const;
 	float GetHourAt(float ServerTime) const;
 	uint32 GetServerChecksum() const { return GraphChecksum; }
+	/** Changes when the clock was put forward: everybody's day is planned anew. */
+	uint8 GetStreetsTurn() const { return StreetsTurn; }
+	void TurnStreets();
 
 	void AddScare(const FVector& Position, float Radius, float ServerTime);
 	const TArray<FBCScare>& GetScares() const { return Scares; }
@@ -180,6 +183,7 @@ private:
 	UPROPERTY(Replicated) TArray<uint8> Streets;
 	UPROPERTY(Replicated) uint8 StreetColumns = 0;
 	UPROPERTY(Replicated) uint32 GraphChecksum = 0;
+	UPROPERTY(Replicated) uint8 StreetsTurn = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Scares) TArray<FBCScare> Scares;
 	UPROPERTY(Replicated) FBCCrowdExceptionArray Exceptions;
 	UPROPERTY(ReplicatedUsing = OnRep_CrewLine) FBCCrewLine CrewLine;

@@ -29,6 +29,8 @@ struct FBCResident
 	float WalkSpeed = 135.f;
 	/** Walks beside this person, or none. */
 	int32 Friend = INDEX_NONE;
+	/** Where this person likes to stay, and nobody else does; index into GetSpots(), or none. */
+	int32 Spot = INDEX_NONE;
 	/** Doors within reach of home. */
 	TArray<int32, TInlineAllocator<10>> Doors;
 };
@@ -43,6 +45,8 @@ struct FBCTrip
 	float Speed = 135.f;
 	float PauseAt = 0.f;
 	float PauseFor = 0.f;
+	/** The place where they stay in the pause, or none: somewhere on the way. */
+	int32 Spot = INDEX_NONE;
 	int32 ScareRevision = -1;
 	/** Server time the person noticed the shooting; negative when calm. */
 	float ScareTime = -1.f;
@@ -59,6 +63,8 @@ struct FBCCrowdSample
 	uint8 Clip = 0;
 	bool bVisible = false;
 	bool bPanicked = false;
+	/** Staying there now, or none. */
+	int32 Spot = INDEX_NONE;
 };
 
 /**
@@ -83,6 +89,8 @@ public:
 	const FBCResident* GetResident(int32 Person) const { return Residents.IsValidIndex(Person) ? &Residents[Person] : nullptr; }
 	/** Where the plan has this person now. */
 	bool Evaluate(int32 Person, float AtTime, FBCCrowdSample& Out);
+	/** Seconds until somebody who stays somewhere walks on. */
+	float GetStayLeft(int32 Person) const;
 	/** Server time at which the current walk of this person is over. */
 	float GetTripEnd(int32 Person) const;
 	/** The doors of the walk this person is on. False while they are indoors. */
@@ -110,6 +118,8 @@ private:
 	void WriteStreets();
 	void PlanTrips(float Budget);
 	void PlanTrip(int32 Person, int32 Cycle);
+	/** By way of the place where this person likes to stay. False when that does not fit into the time, or the hour. */
+	bool PlanStay(int32 Person, const FBCResident& Leader, int32 Cycle, int32 From, int32 To, float Hour, float WaitBefore);
 	int32 PickDoor(const FBCResident& Resident, int32 Cycle, float Hour) const;
 	void ApplyScares(FBCTrip& Trip, const FBCResident& Resident, int32 Person);
 	bool EvaluateTrip(const FBCTrip& Trip, const FBCResident& Resident, float AtTime, FBCCrowdSample& Out) const;
@@ -134,6 +144,9 @@ private:
 		/** Slot in the stand-in mesh. */
 		int32 Slot = INDEX_NONE;
 		uint8 Clip = 255;
+		/** Where it was put last: who stays is not moved again. */
+		FVector At = FVector::ZeroVector;
+		float Yaw = 0.f;
 	};
 	struct FBatch
 	{
@@ -142,6 +155,8 @@ private:
 		TArray<TWeakObjectPtr<UInstancedSkinnedMeshComponent>> Skinned;
 		TWeakObjectPtr<UInstancedStaticMeshComponent> Static;
 		float Yaw = 0.f;
+		/** Clips in the banks. */
+		int32 Clips = 5;
 		/** Unused slots of the stand-in mesh. */
 		TArray<int32> Free;
 	};
@@ -171,6 +186,10 @@ private:
 	bool bChecksumChecked = false;
 	int32 PlanCursor = 0;
 	int32 LastEpoch = MIN_int32;
+	/** Hour and time of the last look at the clock, to notice when it was put forward. */
+	float LastHour = -1.f;
+	double LastHourTime = 0.0;
+	uint8 StreetsTurn = 0;
 	uint32 Frame = 0;
 	float GridTimer = 0.f;
 	float PromoteTimer = 0.f;

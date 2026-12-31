@@ -372,13 +372,13 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 			{
 				Metal->GetReadout(Readout);
 			}
-			Roof = BCCarRoofs::GetHeight(Readout.Model);
+			EyesInCar = BCCarRoofs::GetEyes(Readout.Model);
 		}
-		if (Roof > 0.f)
+		if (EyesInCar > 0.f)
 		{
-			// Below the visor of a low car, or one sees only the hood and no street. The head is hidden, nobody notices that it is higher.
+			// Below the visor of a closed car, or one sees only the hood and no street. The head is hidden, nobody notices that it is higher.
 			static const FName HipsBone(TEXT("hips"));
-			Want.Z = FMath::Min(Want.Z, Person.GetMesh()->GetSocketLocation(HipsBone).Z + Roof - 22.0);
+			Want.Z = FMath::Min(Want.Z, Person.GetMesh()->GetSocketLocation(HipsBone).Z + EyesInCar);
 		}
 	}
 	const FVector Neck = HeadAt - Yaw * 4.f;

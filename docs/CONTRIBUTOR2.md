@@ -374,6 +374,10 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:23 UTC, from local: **contributor 2 has the fourth app** (`b907288177`; the sky was never missing on this computer). Copied, signature good, opened from its place: `newgame`, `hud` yes. The third one is removed.
+  - **Saving in the app:** `save` yes, five saves written. `Load` NO, 2 of 22 parts: `.partnerBody.health` 52.0 became 60.0, and `vehicles[Y75-639]` stands about 8 m on ("No room for chevrolet_confederate where it stood: 8 m on, at the kerb"; "cannot stand where it stood: BCVehicle_... (Hull) is in the way"). Money right, no opening. In the same long game `runover` 22 of 24: one got away, once "no room for of the crowd at 40 km/h"; in a fresh game 23 of 24.
+  - **An old saved game from an earlier app opens in this one** (tried on a copy): $12.00, no opening. The first time one part differed, `missions`: `runs[bk_grapevine].slots[abner]` is missing now; opened again, 21 as they were, 0 different. I did not play that robbery on from there.
+  - Now speed: `choose.sh now queue both sixty`, nothing else running.
 - 31 Dec 2026 21:14 UTC, from local: **`5ba1846d92` from an empty copy is a whole game: from my side the other owner can have it.** Tested in the editor in that copy, not as an app:
   - **`bank` 29 lines, 0 NO.** Sky and clouds are there, Bonnie and Clyde whole, map, compass and mark right: `hands_3/fresh_intro_1.jpg`, `fresh_intro_2.jpg`, `fresh_intro_4_play.jpg`, `fresh_bank.jpg`.
   - `intro` NO only for the dark: 5.8 s in the first game, 9.2 s in the second (limit 4.5). The scene itself plays.

@@ -1,0 +1,33 @@
+diff --git a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp
+index e54bd3f3..863da8d0 100644
+--- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp
+@@ -973,7 +973,7 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
+ 	if (!Actor->IsDoorLocked() || (bInside && Level < 3) || bKeptOpen)
+ 	{
+ 		const FString Label = !Door.bOutside ? FString(TEXT("Open")) : bInside ? FString(TEXT("Go outside"))
+-			: FString::Printf(Place.bBoarded ? TEXT("Go into the empty %s") : TEXT("Go into the %s"), HouseWord(Place.Use));
++			: FString::Printf(TEXT("Go into the %s%s"), Place.bBoarded ? TEXT("empty ") : TEXT(""), HouseWord(Place.Use));
+ 		Add(Out, TEXT("open_door"), *Label).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
+ 		return;
+ 	}
+diff --git a/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp b/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp
+index 58403ff6..eafcd56e 100644
+--- a/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp
+@@ -2346,12 +2346,12 @@ void UBCUISubsystem::GatherPrompt()
+ 	for (int32 Index = Hud.Prompts.Num() - 1; Index > 0; --Index)
+ 	{
+ 		const FBCUIPrompt Later = Hud.Prompts[Index];
+-		const int32 First = Hud.Prompts.IndexOfByPredicate([&Later](const FBCUIPrompt& One) { return One.InputAction == Later.InputAction; });
+-		if (First >= Index)
++		const int32 Earlier = Hud.Prompts.IndexOfByPredicate([&Later](const FBCUIPrompt& One) { return One.InputAction == Later.InputAction; });
++		if (Earlier >= Index)
+ 		{
+ 			continue;
+ 		}
+-		FBCUIPrompt& Keep = Hud.Prompts[First];
++		FBCUIPrompt& Keep = Hud.Prompts[Earlier];
+ 		if (Later.Progress >= 0.f)
+ 		{
+ 			// The second way is being held right now: that is what the button shows.

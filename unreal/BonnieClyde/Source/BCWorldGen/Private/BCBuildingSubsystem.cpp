@@ -1061,7 +1061,7 @@ bool UBCBuildingSubsystem::ImportSave(const FString& Text)
 namespace BCRoomLight
 {
 	/** Lux on the darkest of four walls, straight from the lamps; what walls and ceiling send back comes on top. Below this a room is dark. */
-	constexpr double LeastLux = 2.0;
+	constexpr double LeastLux = 4.0;
 
 	/** BC.Rooms.Light [town]: a guest in every room of the houses that are loaded, one after another. Only the lamps count, as at midnight. */
 	static void Measure(const TArray<FString>& Args, UWorld* World)

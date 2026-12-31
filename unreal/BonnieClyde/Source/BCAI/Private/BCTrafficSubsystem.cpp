@@ -944,7 +944,7 @@ bool UBCTrafficSubsystem::WantsReal(const FBCAIPlayer& Player, const FVector& Po
 		return false;
 	}
 	// A picture has no body: nobody may come near enough to touch one, on foot or at the wheel.
-	if (Distance < (RealNear < 30 ? 6000.0 : 2500.0))
+	if (Distance < (RealNear < UBCAISettings::Get().RealCarsMost ? FMath::Max(2500.0, static_cast<double>(UBCAISettings::Get().RealCarRadius)) : 2500.0))
 	{
 		return true;
 	}
@@ -1251,7 +1251,7 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 		{
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Place));
 		}
-		if (Nearest < 7500.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
+		if (Nearest < UBCAISettings::Get().RealCarRadius + 1500.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
 		{
 			continue;
 		}

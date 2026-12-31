@@ -144,6 +144,10 @@ public:
 	/** Full characters from the crowd: around one player, and in the whole world. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedPerPlayer = 14;
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedTotal = 66;
+	/** Cars of the traffic and at the kerb are real ones this near to a player, cm. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") float RealCarRadius = 6000.f;
+	/** When there are this many of them, only those within 25 m become real as well: nobody may touch a picture. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 RealCarsMost = 30;
 	/** Characters of every kind the server will run before it refuses optional ones. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersTotal = 110;
 	/** The same limit for one player alone, who needs fewer in one place; every friend adds the second number. */

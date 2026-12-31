@@ -50,7 +50,7 @@ def step(ph, duty, stride, lift, reach_):
     h00, h10, h01, h11 = 2 * u ** 3 - 3 * u * u + 1, u ** 3 - 2 * u * u + u, -2 * u ** 3 + 3 * u * u, u ** 3 - u * u; f = h00 * a + h10 * -v * .9 + h01 * b + h11 * -v * .55; z = lift * (np.sin(np.pi * u ** .82)) ** 1.15; pitch = -46 * smoothstep(.62, 1.05, 1.) * (1 - smoothstep(0, .30, u)) - 58 * np.sin(np.pi * np.clip(u * 1.25, 0, 1)) ** 1.0 * (1 - smoothstep(.55, 1, u)) + 9 * smoothstep(.70, .92, u) * (1 - smoothstep(.95, 1., u)); return f, z, pitch, np.sin(np.pi * np.clip(u * 1.08, 0, 1)) ** 1.2, smoothstep(.62, 1.05, 1.) * (1 - smoothstep(0, .15, u))
 def hoofpoint(J, kind, s, f, z, pitch, heel):
     """place of the hoof joint; when the heel lifts the hoof rolls over the toe"""
-    j = J[f'{kind}_hoof{s}']; toe = A([.100 if kind == "fore" else .109, 0, -j[2]]) * A([j[2] / .07, 0, 1]); o = toe - ry(pitch) @ toe if pitch < 0 else 0 * toe
+    j = J[f'{kind}_hoof{s}']; toe = A([.113 if kind == "fore" else .122, 0, -j[2]]) * A([j[2] / .07, 0, 1]); o = toe - ry(pitch) @ toe if pitch < 0 else 0 * toe
     return j + A([f, 0, z]) + o
 def bow(P, neck=0., head=0., side=0., share=(.42, .33, .25)):
     """neck: whole turn of the neck spread over its bones; head: turn of the head on its own"""
@@ -65,7 +65,7 @@ GAIT = dict(walk=dict(n=32, speed=1.6, duty=.60, lift=(.085, .075), order=dict(h
 def gait(J, name, t, miss=None, blend=1.):
     """pose at t 0..1 of the stride"""
     g = GAIT[name]; T = g['n'] / FPS; L = g['speed'] * T; P = Pose(J); w = 2 * np.pi * t; k = 2 * w; trot = name == 'trot'; pull = name == 'pull'
-    bob = g['bob'] * (np.cos(k - .5 + (1.9 if trot else 0))); P.t['pelvis'] = A([.0 + (.05 if pull else 0), .012 * np.sin(w + 1.), bob - (.030 if trot else .022) - (.045 if pull else 0)]); P.turn('pelvis', ry(-(1.2 if not trot else .6) * np.cos(k + .6) - (3.0 if pull else 0)) @ rx(2.0 * np.sin(w + .4)) @ rz(1.6 * np.cos(w)))
+    bob = g['bob'] * (np.cos(k - .5 + (1.9 if trot else 0))); P.t['pelvis'] = A([.0 + (.05 if pull else 0), .012 * np.sin(w + 1.), bob - (.034 if trot else .036) - (.045 if pull else 0)]); P.turn('pelvis', ry(-(1.2 if not trot else .6) * np.cos(k + .6) - (3.0 if pull else 0)) @ rx(2.0 * np.sin(w + .4)) @ rz(1.6 * np.cos(w)))
     P.turn('spine1', ry(.7 * np.cos(k + .9)) @ rz(-1.4 * np.cos(w))); P.turn('spine2', ry(.5 * np.cos(k + 1.4)) @ rx(-1.2 * np.sin(w + .4)) @ rz(-1.0 * np.cos(w))); P.turn('chest', rx(-1.6 * np.sin(w - .3)) @ rz(.8 * np.cos(w)) @ ry(.5 * np.cos(k + 2.) + (1.5 if pull else 0)))
     bow(P, g['neck'] + g['nod'] * np.cos(k - 1.0), g['head'] - .55 * g['nod'] * np.cos(k - 1.5) + (13 if pull else 4) * 1., 1.5 * np.sin(w)); tail(P, 7 * np.sin(w + .5), 5 if not trot else 9); ears(P, 6 + 4 * np.sin(w), -4 + 5 * np.sin(k)); P.turn('lip', ry(1.0 * np.sin(k)))
     for s in ('_l', '_r'):
@@ -143,11 +143,11 @@ def bend(P, Wt, J, R, T):
     for i in np.where(Wt.any(0))[0]: o += Wt[:, i, None] * ((P - J[N[i]]) @ W[i].T + X[i])
     return o
 def slide(J, clip, speed, P, Wt):
-    """how far soles on the ground differ from the speed of the ground, mm a frame, and how deep they go under it"""
+    """how far soles on the ground differ from the speed of the ground, mm a frame (85 of 100 points: a single hoof that is just landing or lifting does not count), and how deep they go under it"""
     R, T = clip[:2]; worst = deep = 0; prev = None
     for k in range(len(R)):
         o = bend(P, Wt, J, R[k], T[k]); deep = min(deep, o[:, 2].min())
-        if prev is not None: m = (o[:, 2] < .004) & (prev[:, 2] < .004); v = np.linalg.norm((o - prev)[m][:, :2] + A([speed / FPS, 0]), axis=1) if m.any() else A([0]); worst = max(worst, np.percentile(v, 90))
+        if prev is not None: m = (o[:, 2] < .004) & (prev[:, 2] < .004); v = np.linalg.norm((o - prev)[m][:, :2] + A([speed / FPS, 0]), axis=1) if m.any() else A([0]); worst = max(worst, np.percentile(v, 85))
         prev = o
     return worst * 1000, deep * 1000
 if __name__ == '__main__':

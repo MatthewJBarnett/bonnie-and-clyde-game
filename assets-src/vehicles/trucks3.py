@@ -299,7 +299,8 @@ def wagon():
     with at(node='tongue'):
         bar((0, fy, .60), (0, -4.35, .74), .075, .085, 'gear', .012); bar((0, -4.20, .74), (0, -4.42, .745), .085, .10, 'iron', .010); bar((-.60, -1.78, .715), (.60, -1.78, .715), .055, .075, 'gear', .012)
         for s in (1, -1): rod([(s * .56, -1.78, .70), (s * .56, -1.88, .70)], .010, 'iron', 8); rod([(s * .16, -1.93, .70), (s * .35, -1.90, .70), (s * .56, -1.89, .70), (s * .77, -1.90, .70), (s * .96, -1.93, .70)], lambda t: .017 + .014 * math.sin(pi * t), 'gear', 12, sm=3); [rod([(s * x, -1.92, .70), (s * x, -1.98, .70), (s * x + .02, -2.0, .68)], .007, 'iron', 7) for x in (.17, .95)]
-        for s in (1, -1): # trace chains hanging from the singletrees
+    with at(node='chains'): # trace chains hanging from the singletrees: a part of their own, hidden while a team stands before the wagon
+        for s in (1, -1):
             for x in (.17, .95):
                 lk = None
 
@@ -308,10 +309,10 @@ def wagon():
                     c = V((s * x, -2.0 - i * .008, .67 - i * .030)); mm = M.Translation(c) @ M.Rotation(HP * (i % 2), 4, 'Z')
                     if i == 0: lk = rod([(math.cos(t) * .010, 0, math.sin(t) * .021) for t in [2 * pi * j / 14 for j in range(14)]], .0038, 'iron', 6, closed=True); lk.xf(mm); iv = mm.inverted()
                     else: lk.dup(mm @ iv)
-    PIV['tongue'] = V((0, fy, .60)); EMPTY['hitch_l'] = V((.56, -2.0, .70)); EMPTY['hitch_r'] = V((-.56, -2.0, .70))
+    PIV['tongue'] = PIV['chains'] = V((0, fy, .60)); EMPTY['hitch_l'] = V((.56, -2.0, .70)); EMPTY['hitch_r'] = V((-.56, -2.0, .70))
     for i, (x, y, r, zz) in enumerate(((.22, -.30, .1, 0), (-.25, -.25, -.2, 0), (0, -.28, .7, .17), (.27, .42, .15, 0))): sack(x, y, z + .12 + zz, r, .70, .42, .20)
     from trucks2 import crate, barrel; crate(-.24, .55, z + .03, .56, .40, .32, .06); barrel(.18, 1.22, z + .03, .24, .74); rod([(-.35 + math.cos(t) * .13, 1.20 + math.sin(t) * .13, z + .05 + .022 * t / (2 * pi)) for t in [i * pi / 14 for i in range(28 * 4)]], .011, 'rope', 7)
-    return dict(tags=['wagon', 'horse', 'farm'], note='Two-horse farm wagon; tongue node swings, hitch_l / hitch_r mark the singletrees. trunk = tailboard.', views=[(-1.1, -1.3, .5), (1.2, 1.3, .7), (1., -.02, .10), (-.9, .5, .3)], zoom=[(1.3, -.3, .4, (.4, -.6, .95), .42)], hulls=5)
+    return dict(tags=['wagon', 'horse', 'farm'], note='Two-horse farm wagon; tongue node swings, chains = its loose trace chains, hidden under a team, hitch_l / hitch_r mark the singletrees. trunk = tailboard.', views=[(-1.1, -1.3, .5), (1.2, 1.3, .7), (1., -.02, .10), (-.9, .5, .3)], zoom=[(1.3, -.3, .4, (.4, -.6, .95), .42)], hulls=5)
 wagon.paint = (.030, .075, .045)
 spec('carved', col=(.0085, .0082, .008), rough=.30, var=.2, dust=.42, edge=(.06, .035, .018), ea=.5); spec('walnut', kind='wood', col=(.085, .038, .017), rough=.28, grain='y', dust=.05, bump=.05, var=.2); spec('velvet', col=(.028, .008, .020), rough=1., var=.2, dust=.1); spec('frost', col=(.62, .64, .62), rough=.75, var=.05, dust=.2); spec('red_line', col=(.28, .02, .012), rough=.3, var=.1, dust=.4); spec('blanket', col=(.085, .095, .12), rough=1., var=.25, dust=.25, bump=.4, bs=220)
 spec('pipe', col=(.44, .36, .26), rough=.30, metal=1., var=.35, vs=9, dust=.3, rust=.25); spec('lug', col=(.20, .18, .165), rough=.5, metal=.6, var=.3, dust=.9, hz=2.2, rust=.6, bump=.3); spec('gear', col=(.15, .022, .012), rough=.75, var=.4, dust=.6, hz=1.4, chip=1.5, edge=(.20, .15, .10), ea=.9, bump=.2, bs=120); spec('wbox', kind='wood', col=(.045, .105, .062), rough=.8, grain='y', dust=.45, hz=1.4, chip=1.5, edge=(.24, .19, .14), ea=1., bump=.3); spec('wbox_x', kind='wood', col=(.045, .105, .062), rough=.8, grain='x', dust=.45, hz=1.4, chip=1.5, edge=(.24, .19, .14), ea=1., bump=.3)

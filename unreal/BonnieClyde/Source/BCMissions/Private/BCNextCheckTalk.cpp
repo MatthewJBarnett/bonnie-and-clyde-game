@@ -483,6 +483,10 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 		{
 			TalkFault(TEXT("left on the screen: ") + FString::Join(Rest, TEXT(", ")));
 		}
+		if (FString Wrong; !StandsWell(*World(), *Player(), Wrong))
+		{
+			TalkFault(Wrong);
+		}
 		Tell(TEXT("  over, and free to walk"));
 		if (TalkKind == 1 && TalkTimes < 10)
 		{

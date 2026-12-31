@@ -166,6 +166,8 @@ public:
 	virtual const APawn* GetLastAsker() const override { return Speech.To; }
 	/** Server. The next line, if it comes at once, is the answer to this player: always with a voice, and before whatever else is said near by. */
 	void AnswerTo(APawn* By);
+	/** Server. Fright: said at once, whoever else is speaking. */
+	void CryOut(const FString& Line);
 	/** Server. Sex, age and trade as one of the kinds of BCVoiceLines::FindKind. Companions have their own name. */
 	FName GetVoiceKind() const;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
@@ -269,6 +271,7 @@ private:
 	int32 PurseCents() const;
 	TWeakObjectPtr<APawn> WhoAsked;
 	double AskedAt = -10.0;
+	bool bCriesOut = false;
 	/** Their answer to this player can still be heard. */
 	bool IsAnswering(const APawn* By) const;
 	bool MayThrowWallet(const APawn* By) const;

@@ -13,7 +13,7 @@ import time
 import unreal
 
 import build_inputs
-from bc import emptying, keep, people_glb, parts
+from bc import compiled, emptying, keep, people_glb, parts
 
 ROOT = '/Game/Generated/Characters'
 LIB = unreal.EditorAssetLibrary
@@ -508,7 +508,7 @@ def build_master(name, kind):
         set_props(material, blend_mode=unreal.BlendMode.BLEND_MASKED, dithered_lod_transition=True)
         MEL.connect_material_property(base, 'A', prop.MP_OPACITY_MASK)
     MEL.layout_material_expressions(material)
-    MEL.recompile_material(material)
+    compiled.material(material)
     keep.later(material)
     return material
 

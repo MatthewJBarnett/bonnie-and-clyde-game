@@ -24,7 +24,7 @@ import traceback
 
 import unreal
 
-from bc import materials as mat
+from bc import compiled, materials as mat
 
 MAP = '/Game/Generated/World/BC_World'
 PART = '/Game/Generated/World/BC_Grapevine'      # a piece of the same world, at the same coordinates
@@ -181,7 +181,7 @@ def hole_material(ground):
         node = MEL.create_material_expression(made, unreal.MaterialExpressionLandscapeVisibilityMask, -400, 900)
         if not MEL.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY_MASK):
             raise RuntimeError('the hole mask did not connect')
-        MEL.recompile_material(made)
+        compiled.material(made)
         EAL.save_loaded_asset(made, False)
         mat.stamp_done(key, file)
         mat.save_stamps()

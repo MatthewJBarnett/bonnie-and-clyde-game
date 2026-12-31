@@ -12,6 +12,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCFaceComponent.h"
+#include "BCGameUserSettings.h"
 #include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCPair.h"
@@ -152,6 +153,10 @@ void ABCCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	PhysicalAnimation->SetSkeletalMeshComponent(GetMesh());
+	if (UBCGameUserSettings* Settings = HasAuthority() && GetNetMode() != NM_DedicatedServer ? UBCGameUserSettings::Get() : nullptr)
+	{
+		Settings->OnGraphicsChanged.AddUObject(this, &ABCCharacter::OnGraphicsChanged);
+	}
 	if (!Look.CastId.IsNone())
 	{
 		OnRep_Look();
@@ -239,6 +244,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		TickRagdoll(DeltaSeconds);
 	}
 	TickHitPhysics(DeltaSeconds);
+	LiftOntoLand();
 	WatchFooting(DeltaSeconds);
 
 	if (IsLocallyControlled() && BCMovement->IsBCMode(EBCMoveMode::Cover))
@@ -1201,6 +1207,59 @@ bool ABCCharacter::IsUnderGround(const FVector& Point) const
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFooting), false, this);
 	return !GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 20.0), Point - FVector(0.0, 0.0, 3000.0), ECC_WorldStatic, Params)
 		&& GetWorld()->LineTraceSingleByChannel(Hit, Point + FVector(0.0, 0.0, 30000.0), Point + FVector(0.0, 0.0, 10.0), ECC_WorldStatic, Params);
+}
+
+void ABCCharacter::LiftOntoLand()
+{
+	if (!HasAuthority() || ActiveSeat.Vehicle || GetAttachParentActor() || bHoldForGround || BCMovement->IsBCMode(EBCMoveMode::Swim) || BCMovement->IsBCMode(EBCMoveMode::Ladder)
+		|| BCMovement->IsBCMode(EBCMoveMode::Traverse) || Board.bActive || IsStandingUpWith() || GetWorld()->GetTimeSeconds() < NoRescueUntil)
+	{
+		// Whoever gets into a car, climbs or is helped up is moved on purpose.
+		return;
+	}
+	USkeletalMeshComponent* Body = GetMesh();
+	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const bool bLimp = bRagdoll && Body->GetBoneIndex(HipsBone) != INDEX_NONE;
+	const FVector From = GetActorLocation();
+	const FVector Feet = bLimp ? Body->GetBoneLocation(HipsBone) - FVector(0.0, 0.0, 10.0) : From - FVector(0.0, 0.0, Half);
+	FVector Floor;
+	if (!BCGroundRescue::FindLandAbove(GetWorld(), Feet, this, Floor))
+	{
+		return;
+	}
+	// What pressed them down may still stand there: then beside it.
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(), Half - 4.0);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCLiftOntoLand), false, this);
+	FVector Spot = Floor;
+	for (int32 Try = 0; Try < 17; ++Try)
+	{
+		const FVector Beside = Try == 0 ? Floor : Floor + FRotator(0.0, 45.0 * Try, 0.0).Vector() * (Try <= 8 ? 130.0 : 280.0);
+		FVector There = Floor;
+		if ((Try == 0 || BCGroundRescue::IsSolid(GetWorld(), Beside, 100.0, 100.0, this, &There))
+			&& !GetWorld()->OverlapBlockingTestByChannel(There + FVector(0.0, 0.0, Half + 4.0), FQuat::Identity, ECC_Pawn, Shape, Params))
+		{
+			Spot = There;
+			break;
+		}
+	}
+	const FVector Place = Spot + FVector(0.0, 0.0, Half + 4.0);
+	BCGroundRescue::Report(GetWorld(), FString::Printf(TEXT("%s (movement %d, limp %d, left a car: %s)"), *Look.CastId.ToString(), static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get())),
+		From, Place, TEXT("straight up"), GoodGround);
+	SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
+	if (bLimp)
+	{
+		Body->SetAllPhysicsPosition(Spot + FVector(0.0, 0.0, 35.0));
+		Body->SetAllPhysicsLinearVelocity(FVector::ZeroVector);
+	}
+	else
+	{
+		BCMovement->StopMovementImmediately();
+		if (!bRagdoll)
+		{
+			BCMovement->SetMovementMode(MOVE_Falling);
+		}
+	}
+	LostTime = 0.f;
 }
 
 void ABCCharacter::WatchFooting(float DeltaSeconds)
@@ -2383,7 +2442,14 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 	}
 	BCMovement->StopMovementImmediately();
 	BCMovement->State.Traverse = EBCTraverse::None;
-	SetActorLocationAndRotation(Location, FRotator(0.f, Rotation.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+	// Nobody is put where no floor answers. They stay where they stood, and the log says so.
+	FVector Place = Location;
+	if (!BCGroundRescue::HasFooting(GetWorld(), Place, GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), this))
+	{
+		UE_LOG(LogBC, Warning, TEXT("No floor: %s was to be put at %s and stays at %s."), *Look.CastId.ToString(), *Location.ToCompactString(), *GetActorLocation().ToCompactString());
+		Place = GetActorLocation();
+	}
+	SetActorLocationAndRotation(Place, FRotator(0.f, Rotation.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
 	if (Controller)
 	{
 		Controller->SetControlRotation(FRotator(0.f, Rotation.Yaw, 0.f));
@@ -2395,8 +2461,18 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 	HoldForGround();
 }
 
+void ABCCharacter::OnGraphicsChanged()
+{
+	if (!bHoldForGround && !ActiveSeat.Vehicle && !GetAttachParentActor() && !bRagdoll && !Board.bActive && !IsStandingUpWith() && BCMovement->IsMovingOnGround())
+	{
+		HoldForGround();
+		bHoldHere = true;
+	}
+}
+
 void ABCCharacter::HoldForGround()
 {
+	bHoldHere = false;
 	bOwnerHasGround = false;
 	GroundHoldTime = 0.f;
 	bHoldForGround = true;
@@ -2425,9 +2501,13 @@ bool ABCCharacter::FindGround(const FVector& Near, FVector& OutLocation) const
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCFindGround), false, this);
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	FHitResult Hit;
-	// The floor right here first, so that rooms and cellars work; then from the sky, for places known only by their map position.
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Near + FVector(0.f, 0.f, 60.f), Near - FVector(0.f, 0.f, 400.f), ECC_Pawn, Params)
-		|| GetWorld()->LineTraceSingleByChannel(Hit, FVector(Near.X, Near.Y, 60000.0), FVector(Near.X, Near.Y, -60000.0), ECC_Pawn, Params))
+	// The floor right here first, so that rooms and cellars work; then the land, for places known only by their map position. Without a map from the sky.
+	// Never further down than that: under Grapevine lies a net twelve metres below the lowest ground, and whoever is put on it sees the town from underneath.
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+	const bool bMap = Map && Map->IsReady();
+	const double Land = bMap ? Map->GetGroundHeight(Near.X, Near.Y) : 0.0;
+	if ((GetWorld()->LineTraceSingleByChannel(Hit, Near + FVector(0.f, 0.f, 60.f), Near - FVector(0.f, 0.f, 400.f), ECC_Pawn, Params) && !BCGroundRescue::IsLost(GetWorld(), Hit.ImpactPoint + FVector(0.0, 0.0, Half)))
+		|| GetWorld()->LineTraceSingleByChannel(Hit, FVector(Near.X, Near.Y, bMap ? Land + 250.0 : 60000.0), FVector(Near.X, Near.Y, bMap ? Land - 300.0 : -60000.0), ECC_Pawn, Params))
 	{
 		OutLocation = Hit.ImpactPoint + FVector(0.f, 0.f, Half + 3.f);
 		return true;
@@ -2458,7 +2538,8 @@ void ABCCharacter::TickGroundHold()
 	}
 	FVector Ground;
 	// What is found before the pieces are there may be the land under a room, or a roof. After eight seconds any ground will do.
-	const bool bHere = (GroundHoldTime > 8.f || BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation())) && FindGround(GetActorLocation(), Ground);
+	const bool bHere = (GroundHoldTime > 8.f || (BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()) && (!bHoldHere || BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 60.0, 250.0, this))))
+		&& FindGround(GetActorLocation(), Ground);
 
 	ABCPlayerController* Player = Cast<ABCPlayerController>(GetController());
 	if (!HasAuthority())

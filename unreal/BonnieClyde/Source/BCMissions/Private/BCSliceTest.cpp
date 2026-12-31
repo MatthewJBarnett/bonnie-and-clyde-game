@@ -1,4 +1,5 @@
 #include "BCSliceTest.h"
+#include "BCNextCheck.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -976,6 +977,12 @@ bool FBCSliceBot::WatchWay(const ABCMissionRun& Now)
 
 void FBCSliceBot::CloseStep()
 {
+#if !UE_BUILD_SHIPPING
+	if (FString Wrong; Stage != INDEX_NONE && World() && Player() && BCMissionWorld::ConditionOf(Mine()) == EBCCondition::Able && !FBCNextCheck::StandsWell(*World(), *Player(), Wrong))
+	{
+		Say(false, FString::Printf(TEXT("the ground after stage %d: %s"), Stage, *Wrong));
+	}
+#endif
 	if (Stage != INDEX_NONE && WayStage == Stage && !bHelped && Mine())
 	{
 		const FBCMissionDef* Whole = Run() ? Run()->GetDef() : nullptr;

@@ -30,6 +30,8 @@ public:
 	/** Null when the command line does not ask for it. */
 	static TSharedPtr<FBCNextCheck> Create();
 	~FBCNextCheck();
+	/** The player stands on a floor, the camera is above the ground, and the bank is there and solid. Else says what is wrong. After every scene and every talk. */
+	static bool StandsWell(const UWorld& World, const APlayerController& Player, FString& OutWhat);
 	/** Every frame. False when it is over. */
 	bool Tick();
 

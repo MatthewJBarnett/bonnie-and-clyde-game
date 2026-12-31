@@ -9,7 +9,7 @@ Everything goes to /Game/Generated/Environment:
 import importlib
 import os
 import unreal
-from bc import emptying
+from bc import compiled, emptying
 from bc import environment_shaders as shaders
 
 DIR = '/Game/Generated/Environment'
@@ -189,9 +189,7 @@ class Graph:
             MEL.update_material_function(self.target, None)
         else:
             MEL.layout_material_expressions(self.target)
-            self.errors = [str(e) for e in MEL.recompile_material(self.target) or ()]
-            for error in self.errors:
-                unreal.log_warning('environment: ' + self.target.get_name() + ' does not compile: ' + error)
+            self.errors = compiled.material(self.target)
         EAL.save_loaded_asset(self.target)
         return self.target
 

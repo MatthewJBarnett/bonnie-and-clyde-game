@@ -40,6 +40,7 @@ tell() {
 		case "$(grep '^== ' "$GAME/$LOG" 2>/dev/null | tail -n 1)" in
 			"== Fetching the art"*) line="Fetching new pictures, models and sounds" ;;
 			"== Making the assets"*) line="Unreal is starting" ;;
+			"== Making the shaders"*) line="Making the picture ready for this Mac. The game opens and closes once by itself" ;;
 			"== Is this Mac"*) line="Checking this Mac, then building the program (5 to 20 minutes)" ;;
 			*) line="Your Mac is building the program (5 to 20 minutes)" ;;
 		esac

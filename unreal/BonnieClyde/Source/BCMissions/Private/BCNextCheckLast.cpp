@@ -5,6 +5,8 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCGameFramework.h"
+#include "EngineUtils.h"
+#include "BCGroundRescue.h"
 #include "BCMissionRun.h"
 #include "BCMissionWorld.h"
 #include "BCMissionsComponent.h"
@@ -86,6 +88,53 @@ namespace BCLastCheck
 		const IBCPromptInterface* Hands = BCInteract::Find<IBCPromptInterface>(Player);
 		return Hands && Hands->GetPrompt().Options.ContainsByPredicate([Words](const FBCInteractOption& One) { return One.Label.ToString().Contains(Words); });
 	}
+}
+
+bool FBCNextCheck::StandsWell(const UWorld& World, const APlayerController& Player, FString& OutWhat)
+{
+	const APawn* Person = Player.PlayerState ? BCMissionWorld::PersonOf(Player.PlayerState) : nullptr;
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(&World);
+	const FBCPlace* Bank = Things && BCTestMap::IsTownGame(&World) ? Things->FindPlace(TEXT("grapevine_bank")) : nullptr;
+	if (!Person || !Player.PlayerCameraManager)
+	{
+		OutWhat = TEXT("there is no body or no camera");
+		return false;
+	}
+	const FVector Here = Person->GetActorLocation();
+	const FVector Eye = Player.PlayerCameraManager->GetCameraLocation();
+	if (BCGroundRescue::IsLost(&World, Here) || !BCGroundRescue::IsSolid(&World, Here, 0.0, 200.0, Person))
+	{
+		OutWhat = TEXT("the player has no floor, at ") + Here.ToCompactString();
+		return false;
+	}
+	if (BCGroundRescue::IsLost(&World, Eye) || !BCGroundRescue::IsSolid(&World, Eye, 0.0, 3000.0, Person))
+	{
+		OutWhat = TEXT("the camera is under the ground, at ") + Eye.ToCompactString();
+		return false;
+	}
+	if (Bank)
+	{
+		const FVector Middle = Bank->Transform.GetLocation() + FVector(0.0, 0.0, 170.0);
+		const FVector Out = (Bank->GetDoorLocation() - Bank->Transform.GetLocation()).GetSafeNormal2D();
+		int32 Seen = 0;
+		for (TActorIterator<AActor> It(&World); It; ++It)
+		{
+			Seen += It->GetClass()->GetFName() == TEXT("BCBuildingPart") && !It->IsHidden() && FVector::Dist2D(It->GetActorLocation(), Middle) < 3000.0 ? 1 : 0;
+		}
+		// Somewhere in the front there is a wall, also beside the door and the windows.
+		bool bWall = false;
+		for (const double Side : { -400.0, -200.0, 200.0, 400.0 })
+		{
+			const FVector Along = FVector::CrossProduct(FVector::UpVector, Out) * Side;
+			bWall |= World.LineTraceTestByChannel(Middle + Along + Out * 1300.0, Middle + Along, ECC_WorldStatic);
+		}
+		if (Seen == 0 || !bWall)
+		{
+			OutWhat = Seen == 0 ? TEXT("the bank is not there") : TEXT("the bank is there, but its walls are not solid");
+			return false;
+		}
+	}
+	return true;
 }
 
 FBCNextCheck::~FBCNextCheck()
@@ -411,6 +460,10 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 			return EResult::Going;
 		}
 		JudgeLight();
+		if (FString Wrong; !StandsWell(*World(), *Player(), Wrong))
+		{
+			Add(TalkFaults, TEXT("after the scene ") + Wrong);
+		}
 		const AActor* Boss = Work ? Work->FindGiver(TEXT("bk_grapevine")) : nullptr;
 		if (!Boss)
 		{

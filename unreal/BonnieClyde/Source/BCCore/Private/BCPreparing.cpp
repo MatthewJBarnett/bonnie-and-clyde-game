@@ -231,7 +231,7 @@ bool FBCPreparing::Step(APlayerController& Player)
 #if WITH_EDITOR
 	constexpr double Longest = 1500.0;
 #else
-	constexpr double Longest = 120.0;
+	constexpr double Longest = 300.0;
 #endif
 	// Whatever hangs must not keep anybody from playing: so long without anything getting done.
 	constexpr double LongestStill = 60.0;
@@ -277,13 +277,32 @@ bool FBCPreparing::Step(APlayerController& Player)
 	{
 		Text += FString::Printf(TEXT(": %s of %s"), *FText::AsNumber(Made).ToString(), *FText::AsNumber(Made + Waiting).ToString());
 	}
+	// The places that are done, and at the present one the part that is made. The first place has most of it, so it counts for half.
+	const float Here = Made + Waiting > 0 ? static_cast<float>(Made) / (Made + Waiting) : 0.f;
+	Share = FMath::Max(Share, At == 0 ? 0.5f * Here : 0.5f + 0.5f * (At - 1 + FMath::Min(Here, 0.9f)) / FMath::Max(1, Views.Num() - 1));
+	if (Made > 50 && Now - Began > 15.0 && Now - Said > 5.0)
+	{
+		Said = Now;
+		Left = (Now - Began) * (1.0 - Share) / FMath::Max(Share, 0.02f);
+	}
+	if (Said > 0.0)
+	{
+		const int32 Minutes = FMath::CeilToInt32(Left / 60.0);
+		Text = FString(TEXT("Preparing the town")) + (Left < 50.0 ? FString(TEXT(", less than a minute")) : FString::Printf(TEXT(", about %d minute%s"), Minutes, Minutes == 1 ? TEXT("") : TEXT("s")));
+	}
 	if (Now - Began > Longest)
 	{
 		UE_LOG(LogBC, Warning, TEXT("Preparing: stopped after %.0f s at place %d of %d, still to do: %s"), Now - Began, At + 1, Views.Num(), *Pending.Describe());
 		return true;
 	}
-	if ((Now - Since > 0.5 && Now - Restless > 0.4) || Now - FMath::Max(Since, Moved) > LongestStill)
+	const bool bStill = Now - FMath::Max(Since, Moved) > LongestStill;
+	if ((Now - Since > 0.5 && Now - Restless > 0.4) || bStill)
 	{
+		if (bStill)
+		{
+			++Hung;
+			UE_LOG(LogBC, Warning, TEXT("Preparing: nothing was made for %.0f s at place %d of %d, still to do: %s"), LongestStill, At + 1, Views.Num(), *Pending.Describe());
+		}
 		// Nothing had to be made at the first places: this has been done before.
 		if (++At >= Views.Num() || (At >= 4 && !bHadWork))
 		{

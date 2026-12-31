@@ -1,7 +1,7 @@
 {
- "_about": "The shot behind the title page (BCTitleShot.cpp): early morning on Main Street in Grapevine, on the Monday (29 May 1933) on which the small game begins three hours later. Centimetres, X north, Y east; up = above the ground. The newspaper covers the left 45% of a wide screen and 52% of a MacBook, so what is worth seeing lies right of the middle: the camera looks 11 degrees past it. Compare or switch off with bc.Title.Shot 0.",
- "from": [-6060, -73850], "to": [-6080, -73400], "up": 150, "upTo": 162,
- "yaw": 101, "pitch": -0.5, "fov": 44, "seconds": 95,
+ "_about": "The shot behind the title page (BCTitleShot.cpp): early morning on Main Street in Grapevine, on the Monday (29 May 1933) on which the small game begins three hours later. Centimetres, X north, Y east; up = above the ground. The newspaper covers the left 45% of a wide screen and 52% of a MacBook, so what is worth seeing lies right of the middle: the camera looks 11 degrees past it. It hangs over the curb above heads and car roofs: at eye height on the pavement every passer-by went through the lens. Compare or switch off with bc.Title.Shot 0.",
+ "from": [-6150, -73850], "to": [-6150, -73400], "up": 290, "upTo": 290,
+ "yaw": 100, "pitch": -4, "fov": 44, "seconds": 95,
  "day": 454, "afterSunrise": 0.6, "clock": 2.5, "mist": false,
  "fstop": 5.6, "focus": 2300,
  "body": [-6000, -74650],

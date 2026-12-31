@@ -33,8 +33,15 @@ namespace BCGroundRescue
 	BCCORE_API bool IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor = nullptr);
 	/** The first place on the road ahead, at most 200 m, whose piece of road or bridge is not there yet. bOnlyHoles: the bare land under a missing road will do. */
 	BCCORE_API bool FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, bool bOnlyHoles, FVector& OutGap);
-	/** More than two metres below the land, and in no cellar and no tunnel. */
-	BCCORE_API bool IsLost(const UWorld* World, const FVector& Location);
+	/** More than Deep centimetres below the land, and in no cellar and no tunnel. */
+	BCCORE_API bool IsLost(const UWorld* World, const FVector& Location, double Deep = 200.0);
+	/** The feet are 70 cm or more under the land and nothing carries them: the ground right above them. A cellar, a tunnel and a map without data answer no. Cheap enough for every frame. */
+	BCCORE_API bool FindLandAbove(const UWorld* World, const FVector& Feet, const AActor* Without, FVector& OutFloor);
+	/**
+	 * Whether somebody may be put here: a trace has hit a floor under the place, and that floor is no net under the town. InOut is moved to the ground at the same spot of the map
+	 * when only the height was wrong. Also true where the piece of the map is still coming, for there they are held until it is, and in the water. Half: of the body, cm.
+	 */
+	BCCORE_API bool HasFooting(const UWorld* World, FVector& InOut, double Half, const AActor* Without);
 	/** A solid place on the nearest road, facing along it. False when there is none: then nobody is moved. */
 	BCCORE_API bool FindRoad(const UWorld* World, const FVector& Location, FTransform& Out);
 	/** Where to put somebody who fell: the last good ground, or the road when that is too far, gone, or was used a moment ago. OutWhere is for the log. */

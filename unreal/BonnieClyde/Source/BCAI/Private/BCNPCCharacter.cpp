@@ -351,17 +351,31 @@ void ABCNPCCharacter::Say(const FString& Line)
 	}
 	const FName Kind = GetVoiceKind();
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
+	if (!Recorded && WhoAsked.IsValid() && GetWorld()->GetTimeSeconds() - AskedAt < 0.5 && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Clerk) && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// Whoever is asked is heard: a sentence with a recording instead of one that is only murmured.
+		const UBCPerceptionSubsystem* Known = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+		const bool bShort = Speech.To == WhoAsked.Get() || (Known && Known->GetHeat(WhoAsked.Get()) >= 0.5f);
+		TArray<FString> Aloud = bShort ? TArray<FString>{ FString(TEXT("I have to get back to work. Goodbye.")), FString(TEXT("I have to go home and cook supper.")) }
+			: TArray<FString>{ FString(TEXT("Hello. How are you today?")), FString(TEXT("Hello. Can I help you?")) };
+		Aloud.RemoveAll([Kind](const FString& One) { return !BCVoiceLines::FindKind(One, Kind); });
+		if (!Aloud.IsEmpty())
+		{
+			Say(BCBarks::Fresh(Aloud, false, true));
+			return;
+		}
+	}
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
 	APawn* To = GetWorld()->GetTimeSeconds() - AskedAt < 0.5 ? WhoAsked.Get() : nullptr;
 	WhoAsked = nullptr;
-	const bool bChatter = !To && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Companion) && (Behavior == EBCAIBehavior::Idle || Behavior == EBCAIBehavior::Stroll || Behavior == EBCAIBehavior::Work
+	const bool bChatter = !To && !bCriesOut && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Companion) && (Behavior == EBCAIBehavior::Idle || Behavior == EBCAIBehavior::Stroll || Behavior == EBCAIBehavior::Work
 		|| Behavior == EBCAIBehavior::Sit || Behavior == EBCAIBehavior::Talk || Behavior == EBCAIBehavior::Follow);
 	if (bChatter && Perception && !Perception->IsQuietAround(this))
 	{
 		// Never two at once: what is only called in the street is not worth it.
 		return;
 	}
-	if (!To && Identity.Faction != EBCAIFaction::Police && BCTestMap::IsTownGame(GetWorld()))
+	if (!To && !bCriesOut && Identity.Faction != EBCAIFaction::Police && BCTestMap::IsTownGame(GetWorld()))
 	{
 		// While the job is told, or the guard and the clerk answer a robbery, nobody cries into their words. The police still give their orders.
 		const IBCMissionsInterface* Jobs = IBCMissionsInterface::Get(this);
@@ -372,12 +386,19 @@ void ABCNPCCharacter::Say(const FString& Line)
 		}
 	}
 	Speech.To = To;
-	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line), To != nullptr) ? Kind : NAME_None;
+	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line), To != nullptr, bCriesOut) ? Kind : NAME_None;
 	Speech.Line = Line;
 	++Speech.Serial;
 	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Speech, this);
 	ShowSpeech();
+}
+
+void ABCNPCCharacter::CryOut(const FString& Line)
+{
+	bCriesOut = true;
+	Say(Line);
+	bCriesOut = false;
 }
 
 void ABCNPCCharacter::AnswerTo(APawn* By)

@@ -105,7 +105,7 @@ class Known:
 
 
 def run(names=None):
-    from bc import keep, parts
+    from bc import compiled, keep, parts
     importlib.reload(build_inputs)
     build_inputs.content = keep.content
     keep.place('')
@@ -155,8 +155,13 @@ def run(names=None):
             try:
                 module = importlib.reload(importlib.import_module('bc.' + name.split('.')[0]))
                 part = name.partition('.')[2]
+                compiled.take()
                 (getattr(module, part, None) or module.build)()
                 keep.flush()
+                broken = compiled.take()
+                if broken:
+                    # What does not compile is drawn in the grey of the engine, or not at all.
+                    raise RuntimeError('%d materials do not compile: %s' % (len(broken), '; '.join('%s (%s)' % row for row in broken.items())))
                 unsaved = keep.trouble()
                 if unsaved:
                     raise RuntimeError('%d assets could not be saved: %s' % (len(unsaved), ', '.join(unsaved[:8])))

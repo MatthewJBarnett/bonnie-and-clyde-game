@@ -2,6 +2,8 @@
 
 #include "BCLog.h"
 #include "BCEventSubsystem.h"
+#include "Interfaces/BCWorldGenInterface.h"
+#include "BCGroundRescue.h"
 #include "BCInputSubsystem.h"
 #include "BCMissionRun.h"
 #include "BCMissionWorld.h"
@@ -458,6 +460,11 @@ void UBCMissionCinema::Film(APlayerController& Player, const ABCMissionRun& Run,
 	if (GetWorld()->LineTraceSingleByChannel(Floor, Position + FVector(0.0, 0.0, 120.0), Position - FVector(0.0, 0.0, 25.0), ECC_WorldStatic, Query) && !Floor.bStartPenetrating && Floor.ImpactNormal.Z > 0.5)
 	{
 		Position.Z = FMath::Max(Position.Z, Floor.ImpactPoint.Z + 25.0);
+	}
+	if (const UBCWorldMapBase* Map = BCGroundRescue::IsLost(GetWorld(), Position) ? UBCWorldMapBase::Get(this) : nullptr)
+	{
+		// From underneath there is no town.
+		Position.Z = Map->GetGroundHeight(Position.X, Position.Y) + 150.0;
 	}
 
 	// Eyes on the upper third.

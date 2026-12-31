@@ -7,6 +7,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCGroundRescue.h"
 #include "BCTestMap.h"
 #include "BCVoiceLines.h"
 #include "BCLog.h"
@@ -2490,7 +2491,7 @@ void ABCMissionRun::TeleportMembers(const FBCPlaceDef& Place)
 		{
 			Character->TeleportCharacter(Spot, FRotator(0.0, Yaw, 0.0));
 		}
-		else
+		else if (BCGroundRescue::HasFooting(GetWorld(), Spot, 90.0, Person))
 		{
 			Person->TeleportTo(Spot, FRotator(0.0, Yaw, 0.0));
 		}

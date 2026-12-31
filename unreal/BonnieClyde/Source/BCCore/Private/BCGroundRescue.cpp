@@ -144,7 +144,33 @@ void BCGroundRescue::Report(const UWorld* World, const FString& Who, const FVect
 		Good.bKnown ? World->GetTimeSeconds() - Good.NewestAt : -1.0, *Good.Newest.GetLocation().ToCompactString(), Good.Slowest * 1000.f);
 }
 
-bool BCGroundRescue::IsLost(const UWorld* World, const FVector& Location)
+bool BCGroundRescue::FindLandAbove(const UWorld* World, const FVector& Feet, const AActor* Without, FVector& OutFloor)
+{
+	const UBCWorldMapBase* Map = World ? UBCWorldMapBase::Get(World) : nullptr;
+	if (!Map || !Map->IsReady())
+	{
+		return false;
+	}
+	const double Land = Map->GetGroundHeight(Feet.X, Feet.Y);
+	if (Feet.Z > Land - 70.0 || Map->FindTunnelAt(Feet))
+	{
+		return false;
+	}
+	// Only what is built or grown: a car that fell along is no floor, and the roof of the car above is no ground.
+	const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundRescue), true, Without);
+	const FVector Top(Feet.X, Feet.Y, Land + 120.0);
+	FHitResult Hit;
+	if (World->LineTraceSingleByObjectType(Hit, Feet + FVector(0.0, 0.0, 30.0), Feet - FVector(0.0, 0.0, 450.0), Solid, Query)
+		|| !World->LineTraceSingleByObjectType(Hit, Top, Top - FVector(0.0, 0.0, 240.0), Solid, Query) || Hit.bStartPenetrating)
+	{
+		return false;
+	}
+	OutFloor = Hit.ImpactPoint;
+	return true;
+}
+
+bool BCGroundRescue::IsLost(const UWorld* World, const FVector& Location, double Deep)
 {
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
 	if (!Map || !Map->IsReady())
@@ -152,7 +178,7 @@ bool BCGroundRescue::IsLost(const UWorld* World, const FVector& Location)
 		return false;
 	}
 	const double Below = Map->GetGroundHeight(Location.X, Location.Y) - Location.Z;
-	if (Below < 200.0 || Map->FindTunnelAt(Location))
+	if (Below < Deep || Map->FindTunnelAt(Location))
 	{
 		return false;
 	}
@@ -166,6 +192,36 @@ bool BCGroundRescue::IsLost(const UWorld* World, const FVector& Location)
 	}
 	// Deeper than any cellar, perhaps on the safety floor of a test map: a room has a ceiling.
 	return !World->LineTraceSingleByObjectType(Hit, Location + FVector(0.0, 0.0, 30.0), Location + FVector(0.0, 0.0, 450.0), Solid, Query);
+}
+
+bool BCGroundRescue::HasFooting(const UWorld* World, FVector& InOut, double Half, const AActor* Without)
+{
+	if (!IsLoaded(World, InOut))
+	{
+		return true;
+	}
+	FVector Floor;
+	if (IsSolid(World, InOut, 60.0, 400.0, Without, &Floor) && !IsLost(World, Floor + FVector(0.0, 0.0, Half)))
+	{
+		return true;
+	}
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	if (!Map || !Map->IsReady())
+	{
+		return false;
+	}
+	FBCWaterSample Water;
+	if (Map->GetWater(InOut, Water))
+	{
+		return true;
+	}
+	const FVector Land(InOut.X, InOut.Y, Map->GetGroundHeight(InOut.X, InOut.Y));
+	if (IsSolid(World, Land, 250.0, 300.0, Without, &Floor))
+	{
+		InOut = Floor + FVector(0.0, 0.0, Half + 5.0);
+		return true;
+	}
+	return false;
 }
 
 bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTransform& Out)

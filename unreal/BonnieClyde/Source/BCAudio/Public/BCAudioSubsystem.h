@@ -165,6 +165,8 @@ private:
 	void OnMission(const FBCEvent& Event);
 
 	void Shot(const FVector& At, FName Weapon);
+	/** After a shot: up to three of those who stand near scream without words, each from their own place. */
+	void Screams();
 	void Blast(const FVector& At, float RadiusMetres);
 	void Action(AActor* Who, FName Weapon, int32 Which, const FVector& At);
 	void Step(const FBCEvent& Event);
@@ -251,7 +253,7 @@ private:
 	TArray<FStreet> Street;
 	FVector PlaceStreet(const FStreet& Said) const;
 	/** A voice. Walls between dull it, less than other sounds, and not at all when somebody speaks to the player. */
-	UAudioComponent* MakeSpeech(FName Recording, const FVector* At, FName Bus, bool bToMe);
+	UAudioComponent* MakeSpeech(FName Recording, const FVector* At, FName Bus, bool bToMe, bool bCry = false);
 	/** The line of the moment, or the last one, was recorded. */
 	bool bStoryVoiced = false;
 	/** 1 while a recording is heard, gliding: the world steps back. */
@@ -288,6 +290,7 @@ private:
 	bool bNight = false;
 	float Gunfire = 0.f;
 	double LastTail = -10.0;
+	double NextScreams = 0.0;
 	FVector LastBlast = FVector::ZeroVector;
 	double LastBlastTime = -10.0;
 

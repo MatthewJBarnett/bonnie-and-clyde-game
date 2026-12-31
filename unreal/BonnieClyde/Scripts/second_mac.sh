@@ -144,6 +144,17 @@ if [ -n "$LACK" ]; then
 fi
 if [ "${FOR:-everything}" = grapevine ]; then
 	[ -z "$LACK" ] || exit 5
+	# The shaders for the chip of this Mac, or the first game would wait for them. The game opens, looks at every corner of the town behind its first picture, and closes.
+	# When somebody closes it, or it hangs, that is no fault: then the first start does the rest.
+	MADE="$FROM $(cksum < "$UE_ROOT/Engine/Build/Build.version")"
+	if [ "$(cat Saved/BCImport/shaders_made 2>/dev/null)" != "$MADE" ]; then
+		say "Making the shaders. The game opens and closes once by itself; please leave its window alone"
+		"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCPrepareOnly -BCAppSaves -SaveToUserDir -nosplash -abslog="$PWD/Saved/Logs/prepare.log" >/dev/null 2>&1 &
+		GAME=$!; BEGAN=$(date +%s)
+		while kill -0 "$GAME" 2>/dev/null; do sleep "${BEAT:-5}"; [ $(($(date +%s) - BEGAN)) -lt 2400 ] || kill "$GAME" 2>/dev/null; done
+		wait "$GAME" 2>/dev/null
+		if grep -q "Preparing: done, and that was all" Saved/Logs/prepare.log 2>/dev/null; then echo "$MADE" > Saved/BCImport/shaders_made; fi
+	fi
 	say "Grapevine and everything for it is made"; exit 0
 fi
 [ -n "$LACK" ] || STEPS=none exec Scripts/by_time.sh

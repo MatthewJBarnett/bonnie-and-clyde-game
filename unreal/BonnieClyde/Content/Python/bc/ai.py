@@ -12,7 +12,7 @@ import re
 
 import unreal
 
-from bc import emptying
+from bc import compiled, emptying
 
 ROOT = '/Game/Generated/AI'
 PEOPLE = '/Game/Generated/Characters'
@@ -163,7 +163,7 @@ def nothing_material():
     zero = MEL.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 0)
     zero.set_editor_property('r', 0.0)
     MEL.connect_material_property(zero, '', unreal.MaterialProperty.MP_OPACITY_MASK)
-    MEL.recompile_material(material)
+    compiled.material(material)
     LIB.save_loaded_asset(material)
     return material
 
@@ -303,7 +303,7 @@ def allow_crowd(base):
     try:
         for flag in wanted:
             base.set_editor_property(flag, True)
-        errors = MEL.recompile_material(base)
+        errors = compiled.material(base)
         if errors:
             warn('%s does not compile for the crowd: %s' % (base.get_name(), '; '.join(str(e) for e in list(errors)[:3])))
         LIB.save_loaded_asset(base, False)

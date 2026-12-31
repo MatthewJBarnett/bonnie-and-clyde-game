@@ -25,6 +25,8 @@ namespace
 
 	/** Seconds before a line may be heard again. tools/bark-count.mjs reads these numbers and sets. */
 	constexpr double UrgentRest = 600.0;
+	/** Cries of fright. There are about twenty, and a street that has cried them all must not be silent for ten minutes. */
+	constexpr double FearRest = 15.0;
 	constexpr double WordRest = 1500.0;
 	/** Small talk, and with it every joke: once in an evening. */
 	constexpr double ChatRest = 10800.0;
@@ -33,14 +35,15 @@ namespace
 	/** Small talk of up to this many letters is only a word: "Good evening." */
 	constexpr int32 ShortLine = 24;
 
-	enum class ERest : uint8 { Urgent, Word, Chat, Partner };
+	enum class ERest : uint8 { Urgent, Word, Chat, Partner, Fear };
 
 	ERest RestFor(FName Event)
 	{
 		static const TSet<FName> ChatEvents = { TEXT("idle"), TEXT("drive_idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("greet_cold"), TEXT("gossip"), TEXT("browse"), TEXT("arrive"), TEXT("night"), TEXT("preach"), TEXT("vendor"),
 			TEXT("beg"), TEXT("cheer"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust") };
 		static const TSet<FName> WordEvents = { TEXT("sale"), TEXT("bye"), TEXT("thanks"), TEXT("calm"), TEXT("bump"), TEXT("horn"), TEXT("tip_clear"), TEXT("drive"), TEXT("switch"), TEXT("robbery"), TEXT("vault"), TEXT("paid"), TEXT("escaped"), TEXT("special"), TEXT("recognised") };
-		return ChatEvents.Contains(Event) ? ERest::Chat : WordEvents.Contains(Event) ? ERest::Word : ERest::Urgent;
+		static const TSet<FName> FearEvents = { TEXT("flee"), TEXT("cower"), TEXT("gawk"), TEXT("scared_gun") };
+		return FearEvents.Contains(Event) ? ERest::Fear : ChatEvents.Contains(Event) ? ERest::Chat : WordEvents.Contains(Event) ? ERest::Word : ERest::Urgent;
 	}
 
 	void RememberBark(const FString& Line)
@@ -78,7 +81,7 @@ namespace
 		for (int32 Index = 0; Index < Lines.Num(); ++Index)
 		{
 			const double* At = BarksSaid.Find(GetTypeHash(Lines[Index]));
-			const double Pause = Rest == ERest::Partner ? PartnerRest : Rest == ERest::Urgent ? UrgentRest : Rest == ERest::Word || Lines[Index].Len() <= ShortLine ? WordRest : ChatRest;
+			const double Pause = Rest == ERest::Fear ? FearRest : Rest == ERest::Partner ? PartnerRest : Rest == ERest::Urgent ? UrgentRest : Rest == ERest::Word || Lines[Index].Len() <= ShortLine ? WordRest : ChatRest;
 			if (!At || Now - *At >= Pause)
 			{
 				Free.Add(Index);
@@ -240,7 +243,7 @@ namespace
 			const TArray<FString> ShortFitting = Fitting.FilterByPredicate(IsShort);
 			const TArray<FString> ShortSaid = Said.FilterByPredicate(IsShort);
 			// Orders of the police and answers are better long than missing. Everybody else is silent.
-			if (ShortFitting.Num() + ShortSaid.Num() > 0 || (Rest != ERest::Urgent && !bAnswer))
+			if (ShortFitting.Num() + ShortSaid.Num() > 0 || (Rest != ERest::Urgent && Rest != ERest::Fear && !bAnswer))
 			{
 				Fitting = ShortFitting;
 				Said = ShortSaid;

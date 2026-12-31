@@ -900,6 +900,11 @@ void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCS
 	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
 	P.Image(Brush(TEXT("newsprint")), At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(1.f, 0.97f, 0.90f, 0.96f));
 	P.Text(Owner->GetCurtainText(), At, Font(EFace::Head, 22.f), Red);
+	if (const float Share = Owner->GetCurtainShare(); Share >= 0.f)
+	{
+		P.Box(FVector2f(At.X, At.Y + 32.f), FVector2f(Width, 4.f), FLinearColor(0.12f, 0.08f, 0.05f, 0.25f));
+		P.Box(FVector2f(At.X, At.Y + 32.f), FVector2f(Width * FMath::Clamp(Share, 0.f, 1.f), 4.f), Red);
+	}
 	float Y = At.Y + 40.f;
 	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Ink) + 12.f;
 	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Ink);

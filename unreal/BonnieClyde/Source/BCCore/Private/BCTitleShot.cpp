@@ -202,6 +202,12 @@ bool UBCTitleShot::Begin(APlayerController& Player)
 	Pawn->SetActorHiddenInGame(true);
 	Pawn->SetActorLocation(FVector(Plan.Body, BCTitle::Ground(this, Plan.Body) + 110.0), false, nullptr, ETeleportType::TeleportPhysics);
 
+	if (IBCAIService* Street = IBCAIService::Get(this))
+	{
+		// No parked truck before the lens.
+		Street->KeepParkingFree(FVector(Plan.From, BCTitle::Ground(this, Plan.From)), 1400.f, 600.f, { Player.PlayerState });
+	}
+
 	Viewer = &Player;
 	Age = 0.0;
 	KeeperSince = 0.0;

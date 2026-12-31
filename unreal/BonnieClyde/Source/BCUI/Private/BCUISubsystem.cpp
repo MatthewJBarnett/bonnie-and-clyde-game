@@ -41,6 +41,7 @@
 #include "Interfaces/BCLifeInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SBCHud.h"
@@ -1219,14 +1220,20 @@ bool UBCUISubsystem::PrepareTown()
 		}
 		bPreparing = true;
 		PickStill();
-		Still.Help = FString::Printf(TEXT("Only the first start takes this long. [%s] skips the wait."), *GetKeyLabel(EKeys::SpaceBar));
+		Still.Help = TEXT("Only the first start takes this long.");
 	}
-	const bool bDone = Preparing.Step(*Player) || Player->IsInputKeyDown(EKeys::SpaceBar);
+	const bool bDone = Preparing.Step(*Player) || (Preparing.MaySkip() && Player->IsInputKeyDown(EKeys::SpaceBar));
 	if (bDone)
 	{
 		Preparing.Finish(Player);
 		bPreparing = false;
 		bPrepared = true;
+		if (FParse::Param(FCommandLine::Get(), TEXT("BCPrepareOnly")))
+		{
+			// Scripts/second_mac.sh: the shaders are made at the end of the installation, and the player's first start is short.
+			UE_LOG(LogBC, Display, TEXT("Preparing: done, and that was all"));
+			FPlatformMisc::RequestExit(false);
+		}
 		SetFade(0.f, 1.2f);
 	}
 	return !bDone;

@@ -167,7 +167,7 @@ void FBCAudioAmbience::Choose(UBCAudioSubsystem& Audio)
 	{
 		Crowd = FMath::Lerp(Crowd, FMath::Clamp(static_cast<float>(People->CountCrowd(Ears, 2500.f) - 3) / 22.f, 0.f, 1.f), 0.3f);
 	}
-	const bool bFear = Audio.GetGunfire() > 2.f;
+	const bool bFear = Audio.GetGunfire() > 0.3f;
 	Want(TEXT("amb_crowd"), bFear ? 0.f : Crowd * Out * 0.9f, Wall);
 	Want(TEXT("amb_panic"), bFear ? FMath::Min(1.f, Crowd * 1.6f) * Out : 0.f, Wall);
 	if (In > 0.05f && !bCar)

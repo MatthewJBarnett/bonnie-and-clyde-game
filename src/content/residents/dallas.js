@@ -389,7 +389,7 @@ q June Hadley, whom I trained, works in the relief camp near Boise City. She wri
 + enc_vane_drank A Professor Dent came to the hospital with a burned throat. He says somebody made him drink his own medicine. I wish I could do that to all of them.
 
 knuckles_doyle|Knuckles Doyle|gangster|50|m|dallas_boxing|dallas_boxing|brave greedy loyal crooked
-@ Broken nose, cauliflower ears, cardigan, a towel around his neck.
+@ About fifty, a broken nose, a scar through the left eyebrow, light gray hat, striped shirt with rolled sleeves, suspenders, a loosened red tie.
 ~ .75 1 Gravelly, a little Irish.
 # Runs the boxing gym in Dallas. He takes bets, lends money at high interest and trains poor boys for nothing. Former boxer who lost his big fight in 1911.
 * 0-7 home sleep; 7-8 work eat; 8-13 work train; 13-14 dallas_cafe eat; 14-19 work train; 19-20 dallas_speakeasy talk; 20-24 dallas_speakeasy drink; 9-11 home sleep sun; 13-18 kansas_racetrack watch sat

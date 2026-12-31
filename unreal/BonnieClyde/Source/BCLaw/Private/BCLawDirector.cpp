@@ -126,6 +126,14 @@ int32 FBCLawDirector::CountCars() const
 	return Count;
 }
 
+bool FBCLawDirector::IsComing(FName TargetId) const
+{
+	return Units.ContainsByPredicate([TargetId](const TSharedPtr<FBCLawUnit>& Unit)
+	{
+		return Unit.IsValid() && Unit->TargetId == TargetId && (Unit->State == EBCUnitState::EnRoute || (Unit->State != EBCUnitState::Leave && Unit->State != EBCUnitState::Stakeout && IsAlive(*Unit)));
+	});
+}
+
 bool FBCLawDirector::OfficersNear(const FVector& Where, float Metres) const
 {
 	for (const TSharedPtr<FBCLawUnit>& Unit : Units)

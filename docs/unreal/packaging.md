@@ -16,8 +16,9 @@ It is signed for nobody ("ad hoc"): no account, no upload.
    - Not by mail, cloud storage or a GitHub release: that is uploading.
 
    Unpack it into Applications.
-2. Double click. macOS says that it cannot check the app: Done.
-3. System Settings, Privacy & Security, scroll down, **Open Anyway**, and once more Open. Only the first time.
+2. Double click. macOS says: "Apple could not verify ... is free of malware that may harm your Mac or compromise your privacy." Click **Done**, not Move to Trash.
+3. System Settings, Privacy & Security, scroll down, **Open Anyway** (it stands there for about an hour), confirm with **Open Anyway** and the password or the finger. Only the first time. Right click and Open no longer helps since macOS 15.
+   An app that was copied from a drive or by File Sharing carries no mark of having been sent, so 2 and 3 should not come. By AirDrop they do. Without an account at Apple (99 dollars a year) no script can take them away. **"Is damaged"** means that the seal broke on the way: send it again as a zip.
 4. When it asks about **devices on your local network**: Allow. When the firewall asks about **incoming connections**: Allow. Without these two nobody finds the other's game.
 
 Both Macs need the same app: a game with other data is refused with a message.

@@ -132,7 +132,7 @@ float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
 	float3 wide = F.Read(Masks1, Masks1Sampler, wide1 / 1700.0, (step_ / 1700.0).xx * float2(1, 0), (step_ / 1700.0).xx * float2(0, 1)).rgb;
 	float3 vast = F.Read(Masks1, Masks1Sampler, wide2 / 5900.0, (step_ / 5900.0).xx * float2(1, 0), (step_ / 5900.0).xx * float2(0, 1)).rgb;
 	// Rain and sun make these patches, and neither comes into a room: there they looked like a flood behind the paint.
-	float outside = lerp(1 - 0.75 * RoomWear, 1, open);
+	float outside = lerp(0.25, 1, open);
 	shade += (0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5)) * outside;
 	// Drier here, damper there: a little of the hue moves as well.
 	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro) * outside);
@@ -182,8 +182,11 @@ float touch = Reach > 0 ? smoothstep(lerp(0.02, 0.62, 0.55 * big.g + 0.45 * mid.
 	float ragged = saturate(touch * 2.0 - 0.6 * (1 - touch) * mid.g - 0.05);
 	float soiled = saturate(ragged * (0.35 + 0.65 * open) * (0.55 + 0.45 * runs.g) * (1 + 0.8 * local.w));
 	// A drift is dry and pale, splashed mud is dark.
+	// Rooms are swept. The field of distances is too coarse for floors and ceilings of three centimetres: their whole faces counted as corners and were full of dark spots.
+	float swept = lerp(0.12, 1, open);
+	soiled *= swept;
 	c = lerp(c, DustColor * lerp(lerp(0.42, 0.62, mid.b), 0.95, local.w), soiled * lerp(lerp(0.35, 0.9, local.w), 0.72, wall));
-	c *= 1 - 0.28 * touch * (1 - 0.5 * local.w);
+	c *= 1 - 0.28 * touch * (1 - 0.5 * local.w) * lerp(0.35, 1, open);
 	r = lerp(r, 0.93, soiled);
 	m *= 1 - soiled;
 }

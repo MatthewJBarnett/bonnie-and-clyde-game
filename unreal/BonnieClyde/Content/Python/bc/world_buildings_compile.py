@@ -121,6 +121,9 @@ def place(lot, enter):
     out = []
     for part, x, y, yaw, spec in site['parts']:
         dx, dy = rot(x, y, lot['yaw'])
+        if lot['town'] == 'grapevine' and spec.get('hours') and spec.get('use') not in ('bank', 'train_station') and not spec.get('boarded'):
+            # The first town: a new game begins at nine, and at six in the evening, thirteen minutes later, every second door was shut.
+            spec = dict(spec, hours=(min(6, spec['hours'][0]), max(22, spec['hours'][1])))
         out.append(Building(lot['id'] + ('.' + part if part else ''), lot, spec, lot['x'] + dx, lot['y'] + dy, (lot['yaw'] + yaw) % 360, lot['loc'] if not part else None))
     yard = []
     for i, (name, x, y, yaw) in enumerate(site.get('yard', ())):

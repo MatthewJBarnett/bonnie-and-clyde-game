@@ -53,6 +53,8 @@ private:
 	// Local
 	void BindInput();
 	void OnPress();
+	virtual bool PressLate(bool bStillDown) override;
+	virtual void ReleaseLate() override { OnRelease(); }
 	void OnRelease();
 	/** Passes a line on to whoever shows it. */
 	void Tell(const FText& Text, bool bBad);
@@ -88,6 +90,10 @@ private:
 	float KeyTime = 0.f;
 	/** The key has already done something and must be let go first. */
 	bool bKeySpent = false;
+	/** It went down while a page or a scene had the keys, and has done nothing. */
+	bool bKeyUnheard = false;
+	/** Real seconds: when it last did something. */
+	double HeardAt = -10.0;
 	/** Runs on without the key: chosen from the list. */
 	bool bLatched = false;
 	uint32 NextSerial = 0;

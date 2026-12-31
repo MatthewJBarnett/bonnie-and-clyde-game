@@ -175,6 +175,8 @@ private:
 	/** Server: seconds for which a player has stood here with a car before the door. */
 	int32 BlockedFor = 0;
 	void WatchCar();
+	/** Server: until then a press of the key does not shut the door, because it has just opened by itself. */
+	double KeepOpenUntil = 0.0;
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> CardText;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CardPaint;
 	/** -1: nothing written yet. */

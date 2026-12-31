@@ -39,7 +39,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=.35, RoadSoil=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
                      # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
                      Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
@@ -712,7 +712,7 @@ def glass():
                Dirt=g.math('Add', g.scalar('GlassDirt', .12, 'Glass'), g.math('Multiply', g.data('Dirt'), .55)), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
     # Without a volume below the surface the engine ignores how far light gets, and glass is black.
-    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=pane_f0(g), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
+    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.math('Multiply', pane_f0(g), g.scalar('Mirror', 1., 'Glass')), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
     film = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=g.constant((.03, .03, .03)), Roughness=g.constant(.9), Normal=(k, 'OutN'))
     mixed = g.substrate('HorizontalMixing', Background=clear, Foreground=film, Mix=(k, 'OutDirt'))
     g.finish(mixed, usage=('INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'GEOMETRY_COLLECTIONS'))

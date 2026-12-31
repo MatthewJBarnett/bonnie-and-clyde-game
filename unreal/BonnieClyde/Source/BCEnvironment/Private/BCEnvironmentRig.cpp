@@ -48,7 +48,7 @@ namespace
 	// How much of the finer surfaces is worked out: DefaultScalability.ini, EffectsQuality. The names are those of MPC_BC_World.
 	TAutoConsoleVariable<float> CVarContact(TEXT("bc.Look.Contact"), 1.f, TEXT("Soil and shade where things meet, 0 to 1."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarWallAge(TEXT("bc.Look.WallAge"), 1.f, TEXT("Rain and sun of forty years on walls, 0 to 1."), ECVF_Scalability);
-	TAutoConsoleVariable<float> CVarRoomWear(TEXT("bc.Look.RoomWear"), 1.f, TEXT("Traces of people in rooms, 0 to 1."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarRoomWear(TEXT("bc.Look.RoomWear"), 0.35f, TEXT("Traces of people in rooms, 0 to 1. More than a third looks like a ruin."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarPores(TEXT("bc.Look.Pores"), 1.f, TEXT("The second, larger relief of the skin, 0 to 1."), ECVF_Scalability);
 
 	/** Keeps a light where it is until it is a step behind. Low in the sky shadows are long and run fast, so there the steps are smaller. True when it has to be turned. */

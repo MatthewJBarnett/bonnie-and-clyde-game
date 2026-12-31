@@ -38,12 +38,14 @@ public:
 	bool Step(APlayerController& Player);
 	/** Gives the camera back. */
 	void Finish(APlayerController* Player);
-	/** "Preparing the town, 3 minutes left". */
+	/** "Preparing the town: 312 of 1,400". The second number grows while new things come into view. */
 	const FString& GetText() const { return Text; }
 
 private:
 	void Choose(const APlayerController& Player);
 	void Show();
+	/** Townspeople, police and the cars that come first, before the first view. They are taken away again with everything else that was shown. */
+	void ShowTown(UWorld& World);
 	/** The bank, and the houses near by that one can enter: from the street wall and from the back. */
 	void ChooseRooms(const UWorld* World, const FVector& Middle);
 
@@ -58,4 +60,10 @@ private:
 	/** The last time that something was still being made here, or a frame was long. */
 	double Restless = 0.0;
 	bool bHadWork = false;
+	/** Shaders, models and pictures: made so far, and still to be made when last looked at. */
+	int32 Made = 0;
+	int32 Waiting = 0;
+	/** Everything that was still to do, and the last time that this number changed. */
+	int32 Rest = 0;
+	double Moved = 0.0;
 };

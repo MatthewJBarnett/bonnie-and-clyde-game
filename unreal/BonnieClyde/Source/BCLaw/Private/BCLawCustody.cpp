@@ -32,7 +32,7 @@ namespace BCLawJail
 	constexpr double ShortSeconds = 5.0;
 	/** In Grapevine: hands up, and nobody comes. */
 	constexpr float ShortHandsUp = 15.f;
-	/** The same, with an officer in sight who does not get to them. */
+	/** The same, while an officer is near or on the way: the first one needs about half a minute. */
 	constexpr float ShortHandsUpSeen = 45.f;
 
 	static const FBCLocation* Location(const UBCLawSubsystem& Law, FName Id)
@@ -953,7 +953,7 @@ void FBCLawCustody::Tick(float DeltaTime)
 				Outlaw->bGaveUp = false;
 				Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("resisting")), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.f, NAME_None);
 			}
-			else if (Outlaw->bGaveUp && !Law.IsSuppressed() && Law.Now() - Outlaw->GaveUpAt > (IsShort() ? (Outlaw->Pawn.IsValid() && Law.Director().OfficersNear(Outlaw->Pawn->GetActorLocation(), 90.f) ? BCLawJail::ShortHandsUpSeen : BCLawJail::ShortHandsUp) : GetDefault<UBCLawSettings>()->HandsUpSeconds) + (Outlaw->ArrestProgress > 0.f ? 10.f : 0.f))
+			else if (Outlaw->bGaveUp && !Law.IsSuppressed() && Law.Now() - Outlaw->GaveUpAt > (IsShort() ? (Outlaw->Pawn.IsValid() && (Law.Director().IsComing(Outlaw->Id) || Law.Director().OfficersNear(Outlaw->Pawn->GetActorLocation(), 90.f)) ? BCLawJail::ShortHandsUpSeen : BCLawJail::ShortHandsUp) : GetDefault<UBCLawSettings>()->HandsUpSeconds) + (Outlaw->ArrestProgress > 0.f ? 10.f : 0.f))
 			{
 				// The officers are dead, stuck or never came. Nobody has to stand there for good.
 				UE_LOG(LogBC, Log, TEXT("Law: %s had the hands up for %.0f s and nobody came: %s."), *Outlaw->Id.ToString(), Law.Now() - Outlaw->GaveUpAt, IsShort() ? TEXT("free to go") : TEXT("taken to the cell"));

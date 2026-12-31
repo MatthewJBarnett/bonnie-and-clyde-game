@@ -17,6 +17,9 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
 #include "InputActionValue.h"
+#include "InputKeyEventArgs.h"
+#include "HAL/PlatformTime.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "InputCoreTypes.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
@@ -504,6 +507,111 @@ IBCCombatantInterface* ABCPlayerController::GetCombatant() const
 	return HomeCharacter ? HomeCharacter->GetCombatant() : nullptr;
 }
 
+bool ABCPlayerController::InputKey(const FInputKeyEventArgs& Params)
+{
+	// Only pages keep what they use to themselves. The wheel, scenes and the games at a table read the same keys from here: the last click of one must not become a shot.
+	static const FName PageSource(TEXT("UI"));
+	bool bOthers = false;
+	for (const TPair<FName, float>& Pair : InputBlocks)
+	{
+		bOthers |= Pair.Key != PageSource;
+	}
+	if (Params.Event == IE_Pressed && !bOthers && (IsInputBlocked() || (GetWorld() && GetWorld()->IsPaused())))
+	{
+		// A click beside a question is passed on by its page, and while one takes a picture the keys belong to the camera: no shot may come of either.
+		const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this);
+		const EBCUIPage Page = Screen ? Screen->GetPage() : EBCUIPage::None;
+		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+		const bool bShot = Keys && (Keys->GetKey(BCInput::Fire, false) == Params.Key || Keys->GetKey(BCInput::Fire, true) == Params.Key);
+		if (Page != EBCUIPage::Photo && !(bShot && Page == EBCUIPage::Choice))
+		{
+			EarlyKeys.Add(Params.Key, FPlatformTime::Seconds());
+		}
+	}
+	return Super::InputKey(Params);
+}
+
+void ABCPlayerController::HearEarlyKeys()
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	IBCPromptInterface* Hands = BCInteract::Find<IBCPromptInterface>(this);
+	const auto Is = [Keys](const FKey& Key, FName Action) { return Keys && (Keys->GetKey(Action, false) == Key || Keys->GetKey(Action, true) == Key); };
+	for (int32 Index = LateKeys.Num() - 1; Index >= 0; --Index)
+	{
+		const FKey Key = LateKeys[Index];
+		if (IsInputKeyDown(Key))
+		{
+			continue;
+		}
+		// Nobody else hears that they are let go: the actions never began.
+		LateKeys.RemoveAt(Index);
+		if (Is(Key, BCInput::Aim))
+		{
+			OnAimStop();
+		}
+		if (Is(Key, BCInput::Fire))
+		{
+			OnFireStop();
+		}
+		if (Hands && Is(Key, BCInput::Interact))
+		{
+			Hands->ReleaseLate();
+		}
+	}
+	if (IsInputBlocked())
+	{
+		OpenPictures = 0;
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	OpenSince = OpenPictures == 0 ? Now : OpenSince;
+	// Two pictures for the ordinary way: what it has heard by then is not done twice.
+	if (++OpenPictures < 3 || EarlyKeys.IsEmpty())
+	{
+		return;
+	}
+	for (auto It = EarlyKeys.CreateIterator(); It; ++It)
+	{
+		const FKey Key = It.Key();
+		const bool bDown = IsInputKeyDown(Key);
+		if (!bDown && OpenSince - It.Value() > 0.3)
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		if (Is(Key, BCInput::Aim) && bDown && !bAimHeld)
+		{
+			OnAimStart();
+			LateKeys.AddUnique(Key);
+		}
+		if (Is(Key, BCInput::Fire) && !bFireHeld && FireHeard < OpenSince)
+		{
+			OnFireStart();
+			if (bDown)
+			{
+				LateKeys.AddUnique(Key);
+			}
+			else
+			{
+				OnFireStop();
+			}
+		}
+		if (Hands && Is(Key, BCInput::Interact))
+		{
+			if (!Hands->PressLate(bDown) && Now - OpenSince < 0.5)
+			{
+				// What stands in front of the player is looked for a few times a second.
+				continue;
+			}
+			if (bDown)
+			{
+				LateKeys.AddUnique(Key);
+			}
+		}
+		It.RemoveCurrent();
+	}
+}
+
 void ABCPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateContexts();
@@ -522,6 +630,7 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 	bLookedThisFrame = false;
 	Super::PlayerTick(DeltaTime);
 
+	HearEarlyKeys();
 	BindCombat();
 	WatchClickAim(DeltaTime);
 	UpdateIntent();
@@ -943,6 +1052,7 @@ void ABCPlayerController::OnFireStart()
 		// Otherwise "next line" would be a blow in the face of whoever is speaking.
 		return;
 	}
+	FireHeard = FPlatformTime::Seconds();
 	AimByShooting();
 	bFireHeld = bFireTapped = true;
 }

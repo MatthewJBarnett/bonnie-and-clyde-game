@@ -373,6 +373,11 @@ bool ABCBuildingDoor::UseDoor(AActor* By)
 	}
 	else
 	{
+		// It has just opened by itself for whoever was about to press the key: that press does not shut it in their face.
+		if (By && GetWorld()->GetTimeSeconds() < KeepOpenUntil)
+		{
+			return true;
+		}
 		Next.Pose = EBCDoorPose::Closed;
 	}
 	GetWorldTimerManager().ClearTimer(CloseTimer);
@@ -492,11 +497,12 @@ void ABCBuildingDoor::OnSensorBegin(UPrimitiveComponent* OverlappedComponent, AA
 		BlockedFor = 0;
 		GetWorldTimerManager().SetTimer(BlockTimer, this, &ABCBuildingDoor::WatchCar, 1.f, true);
 	}
-	if (!Person || Person->IsPlayerControlled() || State.Pose != EBCDoorPose::Closed)
+	if (!Person || State.Pose != EBCDoorPose::Closed)
 	{
 		return;
 	}
-	if (!LetThrough(Person))
+	// A player is looked at until they walk against it: they may only want to stand here.
+	if (Person->IsPlayerControlled() || !LetThrough(Person))
 	{
 		// Without a mind yet, or it is locked just now: looked at again as long as they stand there.
 		WatchWaiting();
@@ -548,7 +554,7 @@ void ABCBuildingDoor::WatchWaiting()
 {
 	if (HasAuthority() && !IsStrong())
 	{
-		GetWorldTimerManager().SetTimer(WaitTimer, this, &ABCBuildingDoor::LookForWaiting, 0.6f, true);
+		GetWorldTimerManager().SetTimer(WaitTimer, this, &ABCBuildingDoor::LookForWaiting, 0.12f, true);
 	}
 }
 
@@ -560,13 +566,26 @@ void ABCBuildingDoor::LookForWaiting()
 	for (AActor* One : People)
 	{
 		const ACharacter* Person = Cast<ACharacter>(One);
-		if (!Person || Person->IsPlayerControlled() || State.Pose != EBCDoorPose::Closed)
+		if (!Person || State.Pose != EBCDoorPose::Closed)
 		{
 			continue;
 		}
 		bAnybody = true;
 		// Only for those who want to walk: whoever stands beside a door does not open it all day.
 		const UCharacterMovementComponent* Legs = Person->GetCharacterMovement();
+		if (Person->IsPlayerControlled())
+		{
+			// An unlocked door opens for whoever walks into it. Not for somebody who sneaks: they use the key and choose the moment.
+			const FVector Way = (GetActorLocation() - Person->GetActorLocation()).GetSafeNormal2D();
+			const bool bWants = Legs && !Person->IsCrouched() && FVector::DotProduct(Legs->GetCurrentAcceleration().GetSafeNormal2D(), Way) > 0.6 && FVector::DistSquared2D(Person->GetActorLocation(), GetActorLocation()) < FMath::Square(110.0);
+			if (bWants && !IsStrong() && CanOpen(Person) && UseDoor(One))
+			{
+				KeepOpenUntil = GetWorld()->GetTimeSeconds() + 0.8;
+				bAnybody = false;
+				break;
+			}
+			continue;
+		}
 		if (Legs && !Legs->GetCurrentAcceleration().IsNearlyZero(1.0) && LetThrough(Person))
 		{
 			bAnybody = false;

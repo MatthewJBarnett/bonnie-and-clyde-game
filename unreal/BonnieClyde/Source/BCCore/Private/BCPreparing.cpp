@@ -7,6 +7,7 @@
 #include "Algo/Sort.h"
 #include "Camera/CameraActor.h"
 #include "Engine/Engine.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -14,7 +15,9 @@
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "ShaderPipelineCache.h"
 #include "UObject/UObjectGlobals.h"
@@ -113,9 +116,25 @@ void FBCPreparing::Choose(const APlayerController& Player)
 	Player.GetPlayerViewPoint(Eye, Sight);
 	const APawn* Pawn = Player.GetPawn();
 	const FVector Middle = Pawn ? Pawn->GetActorLocation() : Eye;
+	// First to the side with the most room: the people and cars that are only shown stand there.
+	const FVector Lens = Middle + FVector(0.0, 0.0, 140.0);
+	const FCollisionQueryParams Room(SCENE_QUERY_STAT(BCPreparing), false, Pawn);
+	double Widest = 0.0;
+	int32 Best = 0;
 	for (int32 Quarter = 0; Quarter < 4; ++Quarter)
 	{
-		Views.Add(FTransform(FRotator(-4.0, Quarter * 90.0, 0.0), Middle + FVector(0.0, 0.0, 140.0)));
+		FHitResult Wall;
+		const bool bWall = Player.GetWorld()->LineTraceSingleByChannel(Wall, Lens, Lens + FRotator(0.0, Quarter * 90.0, 0.0).Vector() * 1600.0, ECC_Visibility, Room);
+		const double Free = bWall ? Wall.Distance : 1600.0;
+		if (Free > Widest)
+		{
+			Widest = Free;
+			Best = Quarter;
+		}
+	}
+	for (int32 Quarter = 0; Quarter < 4; ++Quarter)
+	{
+		Views.Add(FTransform(FRotator(-4.0, (Best + Quarter) * 90.0, 0.0), Lens));
 	}
 	ChooseRooms(Player.GetWorld(), Middle);
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(Player.GetWorld());
@@ -154,6 +173,50 @@ void FBCPreparing::Choose(const APlayerController& Player)
 	}
 }
 
+void FBCPreparing::ShowTown(UWorld& World)
+{
+	const FVector Eye = Views[0].GetLocation();
+	const double Yaw = Views[0].Rotator().Yaw;
+	const FVector Ahead = FRotator(0.0, Yaw, 0.0).Vector();
+	const FVector Side(-Ahead.Y, Ahead.X, 0.0);
+	// The eye is 140 cm above the middle of the player.
+	const FVector Ground = Eye - FVector(0.0, 0.0, 232.0);
+	if (IBCAIService* People = IBCAIService::Get(&World))
+	{
+		static const TCHAR* const Looks[] = { TEXT("man_town"), TEXT("woman_town"), TEXT("worker"), TEXT("clerk"), TEXT("banker"), TEXT("farmer"), TEXT("guard"), TEXT("deputy"), TEXT("police"), TEXT("sheriff") };
+		int32 Place = 0;
+		for (const TCHAR* Look : Looks)
+		{
+			FBCAISpawn One;
+			One.Look = Look;
+			One.Seed = 8100 + Place;
+			One.Transform = FTransform(FRotator(0.0, Yaw + 180.0, 0.0), Ground + Ahead * 460.0 + Side * ((Place - 4.5) * 80.0));
+			if (APawn* Person = People->SpawnNPC(One))
+			{
+				Shown.Add(Person);
+			}
+			++Place;
+		}
+	}
+	if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(&World))
+	{
+		static const TCHAR* const Models[] = { TEXT("ford_police"), TEXT("ford_model_a"), TEXT("ford_v8_sedan") };
+		int32 Place = 0;
+		for (const TCHAR* Model : Models)
+		{
+			FBCVehicleSpawn Car;
+			Car.Model = Model;
+			Car.Seed = 8100 + Place;
+			Car.Transform = FTransform(FRotator(0.0, Yaw + 90.0, 0.0), Ground + Ahead * 950.0 + Side * ((Place - 1) * 520.0) + FVector(0.0, 0.0, 30.0));
+			if (APawn* Whole = Vehicles->SpawnVehicle(Car))
+			{
+				Shown.Add(Whole);
+			}
+			++Place;
+		}
+	}
+}
+
 void FBCPreparing::Show()
 {
 	if (ACameraActor* Lens = Camera.Get())
@@ -164,9 +227,14 @@ void FBCPreparing::Show()
 
 bool FBCPreparing::Step(APlayerController& Player)
 {
-	// The whole of it, and one place at most: whatever hangs must not keep anybody from playing.
-	constexpr double Longest = 480.0;
-	constexpr double LongestHere = 45.0;
+	// Until everything is there, or people stand in the street in grey. In the app the shaders are made already.
+#if WITH_EDITOR
+	constexpr double Longest = 1500.0;
+#else
+	constexpr double Longest = 120.0;
+#endif
+	// Whatever hangs must not keep anybody from playing: so long without anything getting done.
+	constexpr double LongestStill = 60.0;
 	const double Now = FPlatformTime::Seconds();
 	if (At == INDEX_NONE)
 	{
@@ -183,8 +251,9 @@ bool FBCPreparing::Step(APlayerController& Player)
 		}
 		Player.SetViewTarget(Camera.Get());
 		At = 0;
+		ShowTown(*Player.GetWorld());
 		OnShow().Broadcast(*Player.GetWorld(), Views[0], Shown);
-		Since = Restless = Now;
+		Since = Restless = Moved = Now;
 		return false;
 	}
 	const FBCPending Pending = FBCPending::Now(Player.GetWorld());
@@ -195,17 +264,25 @@ bool FBCPreparing::Step(APlayerController& Player)
 		bHadWork |= Pending.Shaders + Pending.Assets > 0;
 	}
 	Last = Now;
-	const int32 Left = Views.Num() - At;
-	const double Each = (Now - Began) / (At + 1);
-	const double Seconds = FMath::Min(Each * Left, Longest - (Now - Began));
-	const FString Time = At < 2 ? FString() : Seconds > 90.0 ? FString::Printf(TEXT(", %d minutes left"), FMath::CeilToInt32(Seconds / 60.0)) : Seconds > 25.0 ? FString(TEXT(", about a minute left")) : FString(TEXT(", nearly done"));
-	Text = TEXT("Preparing the town") + Time;
+	if (Pending.Sum() != Rest)
+	{
+		Rest = Pending.Sum();
+		Moved = Now;
+	}
+	const int32 ToMake = Pending.Shaders + Pending.Assets;
+	Made += FMath::Max(0, Waiting - ToMake);
+	Waiting = ToMake;
+	Text = TEXT("Preparing the town");
+	if (Made + Waiting > 0)
+	{
+		Text += FString::Printf(TEXT(": %s of %s"), *FText::AsNumber(Made).ToString(), *FText::AsNumber(Made + Waiting).ToString());
+	}
 	if (Now - Began > Longest)
 	{
 		UE_LOG(LogBC, Warning, TEXT("Preparing: stopped after %.0f s at place %d of %d, still to do: %s"), Now - Began, At + 1, Views.Num(), *Pending.Describe());
 		return true;
 	}
-	if ((Now - Since > 0.5 && Now - Restless > 0.4) || Now - Since > LongestHere)
+	if ((Now - Since > 0.5 && Now - Restless > 0.4) || Now - FMath::Max(Since, Moved) > LongestStill)
 	{
 		// Nothing had to be made at the first places: this has been done before.
 		if (++At >= Views.Num() || (At >= 4 && !bHadWork))

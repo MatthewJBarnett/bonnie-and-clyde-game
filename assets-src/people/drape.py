@@ -4,6 +4,7 @@ Needs numpy and scipy, no Blender and no Unreal."""
 import os, sys, glob, json, struct, argparse, multiprocessing, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from scipy import sparse
+from scipy.spatial import cKDTree
 import check_clips
 AROUND, EVEN, SHIN = .15, 60, .85  # m round the armhole; rounds of evening out; how much of the shin the hem takes (theirs .55, and shins came through when these women sit)
 CT = {5121: 'u1', 5123: 'u2', 5125: 'u4', 5126: 'f4'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -69,6 +70,13 @@ def drape(path, out, spread=.10, follow=.90, add=.026, back=.033, long=.090):
         if len(k): store(G, q, w, k); done[skin] += len(k)
         if S and not skin: # room below the knee to stride and to sit
             c = R[ix['lower_leg_l'], 2]; g = ss(knee + .17 * size, knee - .07 * size, y) * ~arm; d = np.stack([x[:, 0], x[:, 2] - c], 1); u = d / np.maximum(np.hypot(*d.T), 1e-6)[:, None]; v[:, 0] = x[:, 0] + u[:, 0] * add * size * g; v[:, 2] = x[:, 2] + u[:, 1] * add * size * g - back * size * g * ss(-.02, .06, -d[:, 1])
+    # an apron lies on the dress; it stood off it like a board as soon as a thigh came forward
+    D = [v for m, v, f, q, w in P if 'dress' in m or 'skirt' in m]
+    if D:
+        D = np.concatenate([np.asarray(v, float) for v in D]); c = R[ix['upper_leg_l'], 2]; D = D[D[:, 2] > c]; tree = cKDTree(D[:, :2])
+        for m, v, f, q, w in P:
+            if 'apron' not in m: continue
+            x = np.asarray(v, float); d, i = tree.query(x[:, :2], 6); on = D[i, 2].max(1) + .008; k = (x[:, 2] > c) & (x[:, 1] < hip + .10 * size) & (d[:, 0] < .03) & (x[:, 2] > on); g = ss(hip + .10 * size, hip, x[:, 1]); v[k, 2] = (x[:, 2] - (x[:, 2] - on) * .85 * g)[k]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     if S: # the box of each piece that has moved
         for q in {p['attributes']['POSITION'] for m in j['meshes'] for p in m['primitives']}: v = view(j, b, q); j['accessors'][q].update(min=[float(t) for t in v.min(0)], max=[float(t) for t in v.max(0)])

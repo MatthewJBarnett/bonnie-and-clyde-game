@@ -908,8 +908,7 @@ def is_first(area, row, names):
     if area in ('buildings', 'furniture', 'props', 'rail'):
         # Next to the plan: what the scripts and the C++ ask for by name is among the props, and there are few of them.
         return name in names or area == 'props'
-    if area == 'vehicles':
-        return not re.search(r'_(far\d|damage|burnt)$', name)
+    # Cars with their far, dented and burnt models: they are shot at and burn in Grapevine too.
     return True
 
 

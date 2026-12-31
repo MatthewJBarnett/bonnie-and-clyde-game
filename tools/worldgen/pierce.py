@@ -205,7 +205,9 @@ def allowed(a, b):
     if 'person' in k:
         p, o = (a, b) if a.kind == 'person' else (b, a)
         if p.name.startswith('seat') and o.kind == 'furniture' and o.name in SEATS and math.hypot(p.x[1] - o.x[1], p.x[2] - o.x[2]) < 1.0: return True
-        if o.kind in ('sign', 'plant'): return True
+        if o.kind in ('sign', 'plant') or p.name.startswith('seat') and o.name.startswith('desk') or o.name == 'bar_stool': return True          # knees under a desk; whoever orders at the counter sits down
+    if 'bumper_post' in names or ('telegraph_pole' in names and 'wire' in k) or (k == {'sign'} and 'board' in names): return True          # made to go into each other
+    if 'plant' in k and names & {'straw_scatter', 'litter_leaves_sparse', 'litter_oak', 'litter_pine'} and k != {'plant', 'wall'}: return True
     if names & {'rug', 'rug_oriental', 'rug_rag'}: return True
     if k == {'plant', 'car'}: return False
     return False

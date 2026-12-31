@@ -130,6 +130,8 @@ public:
 	void Remove(FBCLawUnit& Unit);
 	FVector PlaceOf(const FBCLawUnit& Unit) const;
 	static bool IsAlive(const FBCLawUnit& Unit);
+	/** Somebody has been sent for this one and is still on the way or there. */
+	bool IsComing(FName TargetId) const;
 	int32 CountMen() const;
 	int32 CountCars() const;
 	bool OfficersNear(const FVector& Where, float Metres) const;

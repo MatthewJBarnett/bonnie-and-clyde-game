@@ -1,8 +1,8 @@
 diff --git a/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp b/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
-index 2583b7b7..65d8d537 100644
+index 2583b7b7..a4476b53 100644
 --- a/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
 +++ b/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
-@@ -1585,6 +1591,14 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
+@@ -1585,6 +1585,21 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
  				Person.bArmed = false;
  				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
  			}
@@ -13,6 +13,13 @@ index 2583b7b7..65d8d537 100644
 +				Person.Mood = EBCRobbedMood::Up;
 +				Person.Time = 0.f;
 +				bDirty = true;
++			}
++			else if (Person.Role == EBCAIRole::Clerk && Person.Pawn != Robbery.TwistWho && Person.Time > 1.5f && Threat > 0.85f && Person.Fear > 90.f)
++			{
++				// Looks into the barrel and does not shoot: they give up. Only the one with the shotgun under the counter does not.
++				Person.bArmed = false;
++				Cast<IBCAIPerson>(Pawn)->SetEnemy(nullptr);
++				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 +			}
  			continue;
  		}

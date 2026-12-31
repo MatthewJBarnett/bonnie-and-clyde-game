@@ -695,3 +695,49 @@ A picture of a car becomes a real one when a player comes within 60 m. The limit
 Measured is only the whole frame: 25.0 ms at noon on Main Street on an M5 Max, which is just 40 pictures a second. Section 18 reckoned with 15 cars there and 1 to 2 ms for them. Thirty would cost about as much again, and there is no room for it.
 When the processor is behind, `BCFrameKeeper` lowers `bc.AI.Share` to 0.75, 0.5 and 0.35: then 11, 8 and 5 cars, within 45, 30 and 25 m. Within 25 m every car becomes real, whatever the number, because nobody may drive through a picture. Real cars at the kerb go back when they are 15 m further off and nobody looks; moving ones at 90 m, as before.
 **To measure:** `BC.Perf.Passes noon`, `cpu 4`: fewer cars and passers-by.
+
+## 26. "It felt laggy", 31 December 2026 (by code; nothing of this section has been measured)
+**Wanted:** 16.7 ms on the owner's M5 Max in Grapevine, no single picture over 40 ms.
+
+**The last numbers are older than the last large change.** 28.5 / 24.8 at noon was written down at 09:13 UTC. Since 10:30 UTC the world is put out in at most 2.3 million pixels (`bc.World.MostPixels`) and then enlarged; 2560x1440 has 3.7, the whole screen of a MacBook Pro 5.9 to 7.7. With the graphics level's 62 percent, 0.9 million are really drawn instead of 1.4. If about half of the chip's time depends on them, that saves 4 to 5 ms: about 20 at noon, **still not 16.7**. So first measure again; every plan with 24.8 is out of date.
+
+### Main Street at noon: what costs most and what may go
+Which part costs how much: sections 8 and 18. In the order in which I would take it; milliseconds are estimates.
+| | What goes | Saves | Seen |
+|---|---|---|---|
+| 1 | rays only to 80 m, stored light a little slower, half the sun rays, coarser fog | 1 to 2 chip | hardly. `BCFrameKeeper` does it by itself after some seconds over 18 ms |
+| 2 | by day, outdoors: no hardware rays, no MegaLights | 1 to 3 chip, 1 to 3 render thread | look at shop windows, car paint and under the porches. Not at night and not indoors |
+| 3 | 1.9 instead of 2.3 million pixels | 1 to 2 chip | a little softer. Only if 1 and 2 are not enough |
+| | trees, grass, number of people, hair, reflections at half width | | **stay**: they are what the picture lives on, and the processor steps already shorten people and wind where it is behind |
+
+### Three settings, one command each
+In `unreal/BonnieClyde`, window in front, nothing else running. One takes about a minute and a half after the first start, all four about seven.
+```
+Scripts/choose.sh now
+Scripts/choose.sh rays
+Scripts/choose.sh daylight
+Scripts/choose.sh pixels
+```
+`Scripts/choose.sh` alone does all four and prints one table; `PLACE=sunset Scripts/choose.sh` the same at another place. Send `Saved/Profiling/BCPerf/choose_*.txt`. Read `== noon: frame, GPU, slowest frame` and `SLOWEST`: when that names the game or render thread, a setting that only helps the chip changes nothing.
+To see the difference while playing, one line in the console: `r.Lumen.HardwareRayTracing 0 | r.MegaLights.Allowed 0`, and with 1 back again.
+| Result | Then |
+|---|---|
+| `daylight` saves 2 ms or more and nobody finds the difference in the picture | on by day outdoors, faded in behind a door or at dusk: a patch from me |
+| `rays` saves 1 ms or more | into `DefaultScalability.ini` for Ultra instead of waiting for the frame keeper |
+| still over 18 ms, and the chip is the slowest | `pixels` |
+| still over 18 ms, and a thread is the slowest | `Scripts/perf_passes.sh noon cpu`, section 18 |
+
+### Single long pictures
+| What | State |
+|---|---|
+| Shaders | "Preparing the town" waits for all of them, in the app too: `FShaderPipelineCache::NumPrecompilesRemaining` also counts the precaching (Epic's page on PSO precaching). Smoke, flashes and blood are made at the start and are among them. Not covered: rooms and faces close by |
+| Garbage | came every 75 s **as soon as somebody stood still for 2.5 s**, where a long picture is seen best. In the patch: behind a page that stops the game after 45 s, standing only after 240 s, and once behind the curtain of the start. When 2 GB have piled up, as before |
+| Saving | read module by module, 1 ms a frame, and written beside the game. The save after each step of a job (`SaveSoon`) only brings the next copy forward. Left on the game thread: one copy of the text, by its size well under 5 ms |
+| First sight of a car, person, voice | loaded beside the game; a car nearer than 70 m may wait for its model, and the log then says "waited ... ms" |
+F9 writes the 15 longest pictures of the last minute with what was being made at that moment: the first thing to look at after somebody has played.
+
+### From the click to the flash
+Read through, and nothing holds the click back: the frame limit waits before the keys are read (so I know the engine; not looked up), the shot falls in the same picture as the click, the flash is drawn in that picture. No smoothing of mouse or trackpad (`DefaultInput.ini`), none of the camera on foot, VSync off, `r.GTSyncType 1`. What remains is the engine's own row of about three pictures: **about 75 ms at 25 ms a picture, about 50 at 16.7** (reckoned). So the frame time is the cure.
+- Two waits are meant: 0.35 s to draw the gun, and one second when the sights are on somebody who has given up.
+- `r.OneFrameThreadLag 0` takes one picture out of the row, but game and render thread then work one after the other. Only worth a try when both together are below 16 ms; it is not switched on.
+- To measure: film screen and hand with a telephone at 240 pictures a second and count from the click to the flash, five times, middle value. 12 to 16 of its pictures are 50 to 67 ms.

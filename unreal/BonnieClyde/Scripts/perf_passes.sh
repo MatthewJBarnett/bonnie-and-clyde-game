@@ -6,6 +6,7 @@
 #   Scripts/perf_passes.sh noon sunset next    only the savings that are prepared for 60 pictures a second (docs/unreal/performance.md, section 13)
 #   Scripts/perf_passes.sh noon sunset cpu     which thread is behind, and because of what (section 18). About six minutes
 #   MAP=/Game/Generated/Sandbox/L_Sandbox Scripts/perf_passes.sh here      the empty yard, from where the player stands
+#   SET="r.Name 1, r.Other 2" Scripts/perf_passes.sh noon quick   with these settings (Scripts/choose.sh uses it)
 #   TRACE=1 Scripts/perf_passes.sh noon quick  a recording for Unreal Insights as well (Saved/Profiling/passes.utrace)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -21,7 +22,7 @@ LOG="$PWD/Saved/Logs/PerfPasses.log"; OUT="$PWD/Saved/Profiling/BCPerf/send_back
 mkdir -p Saved/Logs Saved/Profiling/BCPerf Saved/Profiling/CSV
 rm -f "$LOG"; touch Saved/Profiling/BCPerf/.start; sleep 1
 MORE=(); if [ -n "${TRACE:-}" ]; then MORE=(-trace=cpu,gpu,frame,bookmark "-tracefile=$PWD/Saved/Profiling/passes.utrace"); fi
-"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="BC.Perf.Passes $* quit" >/dev/null 2>&1
+"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="${SET:+$SET, }BC.Perf.Passes $* quit" >/dev/null 2>&1
 {
 	echo "# BC.Perf.Passes, $(date -u '+%Y-%m-%d %H:%M') UTC, map $MAP"
 	grep -o "BC.Perf: .*" "$LOG" | grep -v "PROFILE" | sed 's/^BC.Perf: //'

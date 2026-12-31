@@ -479,7 +479,7 @@ class World:
         if isinstance(o, Arr):
             return self.array_member(o, name)
         if isinstance(o, Map):
-            return {'Find': lambda k: o.get(k), 'Contains': lambda k: k in o, 'Add': lambda k, v: o.__setitem__(k, v), 'Num': lambda: len(o), 'IsEmpty': lambda: not o, 'FindRef': lambda k: o.get(k), 'Reset': lambda *a: o.clear()}[name]
+            return {'Find': lambda k: o.get(k), 'Contains': lambda k: k in o, 'Add': lambda k, v: o.__setitem__(k, v), 'Num': lambda: len(o), 'IsEmpty': lambda: not o, 'FindRef': lambda k: o.get(k, '' if o and isinstance(next(iter(o.values())), str) else None), 'Reset': lambda *a: o.clear()}[name]
         if hasattr(o, name):
             return getattr(o, name)
         if name in ('Get', 'Pin', 'ToSharedRef'):
@@ -492,6 +492,7 @@ class World:
         return {
             'IsEmpty': lambda: not o, 'IsNone': lambda: o in ('', 'None'), 'ToString': lambda: str(o), 'ToUpper': lambda: o.upper(), 'ToLower': lambda: o.lower(), 'Len': lambda: len(o), 'Num': lambda: len(o),
             'Contains': lambda x: x.lower() in o.lower(), 'StartsWith': lambda x: o.startswith(x), 'EndsWith': lambda x: o.endswith(x), 'Left': lambda n: o[:n], 'Mid': lambda i, n=None: o[i:] if n is None else o[i:i + n],
+            'ParseIntoArrayLines': lambda out, skip=True: out.extend(o.split('\n')), 'ParseIntoArray': lambda out, by, skip=True: out.extend(x for x in o.split(by) if x or not skip),
             'TrimStartAndEnd': lambda: o.strip(), 'TrimEnd': lambda: o.rstrip(), 'Replace': lambda a, b: o.replace(a, b), 'IsValidIndex': lambda i: 0 <= i < len(o), 'Reset': lambda: None}[name]
 
     def array_member(self, o, name):

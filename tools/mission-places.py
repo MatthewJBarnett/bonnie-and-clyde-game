@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Is every place that the content names a place where somebody can stand, and where a car fits? Worst first.
-    python3 tools/mission-places.py [--all] [--id=sm_driving_02] [--json] [--quick]        (needs numpy; run tools/export-data.mjs before it)
+    python3 tools/mission-places.py [--all] [--id=sm_driving_02] [--json] [--quick] [--write]        (needs numpy; run tools/export-data.mjs before it)
 Reads what the map is made from (Content/Data: buildings.json, World/*; the yard things and street furniture as world_buildings_town.py works them out, left out with --quick) and the
 exported missions, encounters, residents and collectibles. A point is worked out as BCMissionWorld::PlaceToWorld and Ground do it in the game: by what it means (front door, inside, a use
 point, part of a trip), then onto the road, into a room, onto a roof or out through a wall.
-FAULT: nobody can stand there, or it is another place than the words say. CHECK: probably fine, look at it. Exit code 1 when there is a fault.
+FAULT: nobody can stand there, or it is another place than the words say. CHECK: probably fine, look at it. --write: _ground.js for the story kit, after houses or tunnels have changed. Exit code 1 when there is a fault.
 Not known here: parked cars and furniture. The game looks for a free spot around the point for people (up to 2.7 m)."""
 import collections, heapq, json, math, os, struct, sys, zlib
 import numpy as np
@@ -410,7 +410,25 @@ def others(W, say):
     return n
 
 
+def write(W):
+    """src/content/missions/_ground.js: what the story kit has to know of the real ground to put points into houses and tunnels."""
+    m = lambda v: round(v / 100, 1); houses = {}; tunnels = {}
+    for k in sorted(W.places):
+        h = W.by.get(k)
+        if h and h.b.get('enter') and W.places[k]['type'] != 'town': houses[k] = [m(h.y), m(-h.x), m(h.hy), m(h.hx), h.b['yaw'], int(any(q['l'] < 0 for q in h.b.get('rooms', [])))]
+    for i, T in ((t['id'], t['pts']) for t in load('World/structures')['tunnels']):
+        run, rows = 0, [T[0]]
+        for a, b in zip(T, T[1:]):
+            run += math.dist(a[:2], b[:2])
+            if run > 600: rows.append(b); run = 0
+        tunnels[i] = [[m(p[1]), m(-p[0])] for p in rows + [T[-1]]]
+    with open(os.path.join(ROOT, 'src', 'content', 'missions', '_ground.js'), 'w', encoding='utf-8') as f:
+        f.write('// Written by tools/mission-places.py --write from the data the map is made of. Not by hand.\n// house: place: [x, z, half across the front, half deep, yaw in Unreal, 1 with a cellar]; tunnels: points every 6 m from the first entrance, x and z.\n')
+        f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n')
+
+
 def main():
+    if '--write' in sys.argv: write(World(True)); return 0
     only = next((a[5:] for a in sys.argv if a.startswith('--id=')), None); W = World('--quick' in sys.argv); rows = []
     def say(id, where, what, notes, s):
         if only and id != only: return

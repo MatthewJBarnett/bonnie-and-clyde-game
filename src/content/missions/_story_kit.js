@@ -2,6 +2,7 @@ import {ALIKE,TURN} from './_alike.js';
 import HISTORY from './_story_history.js';
 import friendsOf from './_friends.js';
 import twoOf from './_two.js';
+import {HOUSES,TUNNELS} from './_ground.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -73,7 +74,7 @@ const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-D
 let FRIENDS;
 // Second tasks for friends: _friends.js. Each goes to the first stage from here on whose objective begins with those words.
 const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=0;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>=i&&(start[0]==='"'?s.lines?.[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
-export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...m})};
+export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(m)})};
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};
@@ -104,12 +105,27 @@ export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={
 // Every other text a mission shows (objective, prompt, option, card, news, epilogue) for such a party.
 export const crewText=(m,text,party)=>party.length===2&&party.includes('clyde')&&party.includes('bonnie')?text:m.crew?.text?.[text]??text;
 // Bottom of a file: withCrew(missions,{sm_id:{cast:['clyde'],limp:true,text:{'the start of a text':'what other crews read'}}}). cast: the mission needs one of these in the party.
+// Points against the real ground (_ground.js, tools/mission-places.py). The files measure from the middle of a place; this turns what cannot be meant into what is meant, and moves nothing else:
+// a point a few steps from the middle of a house one can enter is inside it, and not outside its nearest wall; mine and storm drain lie where the map has them; a cellar lies under its house.
+const BELOW=new Set(['mine','tunnel','drain','cellar']),inHouse=(h,x,z)=>{const a=h[4]*Math.PI/180,n=-(z-h[1]),e=x-h[0];return Math.abs(n*Math.cos(a)+e*Math.sin(a))<h[3]&&Math.abs(-n*Math.sin(a)+e*Math.cos(a))<h[2]};
+const nearest=(ids,x,z)=>{let b;for(const id of ids)for(const p of TUNNELS[id]||[]){const d=Math.hypot(p[0]-x,p[1]-z);if(!b||d<b.d)b={d,p,id}}return b};
+const grounded=p=>{const deep=[p.layer,p.level].find(w=>BELOW.has(w)),loc=p.loc||p.ref?.[1],l=LOC[loc];if(p.spawn||(!l&&p.x==null))return p;
+ const x=p.x??l.x+(p.dx||0),z=p.z??l.z+(p.dz||0);
+ if(!deep){const h=p.loc&&HOUSES[p.loc];return h&&!p.ref&&!p.side&&!p.snap&&!p.indoor&&!p.layer&&!p.level&&(p.dx||p.dz)&&Math.hypot(p.dx||0,p.dz||0)<=7.2&&inHouse(h,x,z)?{...p,side:'in'}:p}
+ const mine=LOC.commerce_mine,off=Math.hypot(x-mine.x,z-mine.z);
+ if(deep!=='drain'&&off<130){const T=TUNNELS.lead_mine,q=T[Math.min(T.length-1,1+Math.round(off/6))];return{x:q[0],z:q[1],level:'tunnel'}}
+ if(deep==='drain'){const b=nearest(['storm_drain','elm_branch'],x,z);return b&&b.d>20?{x:b.p[0],z:b.p[1],level:'drain'}:p}
+ const h=deep==='cellar'&&loc&&HOUSES[loc];if(!h||nearest(Object.keys(TUNNELS),x,z).d<60&&!inHouse(h,x,z))return p;
+ const r=p.ref?p.ref[2]:p.dx||0,o=p.ref?p.ref[3]:p.dz||0,cap=(v,n)=>Math.max(-n,Math.min(n,v));return{x:h[0],z:h[1],indoor:true,level:'cellar',ref:['in',loc,r1(cap(r,Math.max(0,h[2]-1.5))),r1(cap(o,Math.max(0,h[3]-1.5)))]}};
+export const onGround=m=>{const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+ for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
+  for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.
 let TWO;const begins=(s,start)=>start[0]==='"'?s.lines?.[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start);
 const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>begins(s,start));if(n<0)bad(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
-export const withCrew=(list,table)=>{for(const m of list){withTwo(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
+export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
   for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}
  for(const k in table)if(!list.some(m=>m.id===k))bad('crew table: no mission '+k);return list};

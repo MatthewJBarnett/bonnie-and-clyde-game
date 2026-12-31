@@ -286,7 +286,7 @@
   "id": "col_coins_01",
   "set": "coins",
   "title": "1. No. 114, Jan Wozniak",
-  "text": "A round brass check, stamped 114, worn thin on one side by a thumb.\n\nOn a paper tag, in careful capitals: JAN WOZNIAK. HE SAID WHEN I AM RICH I WILL GO WHERE THERE IS MUSIC AND NOT GET UP. B.V.",
+  "text": "A round brass check, stamped 114, worn thin on one side.\n\nOn a paper tag, in careful capitals: JAN WOZNIAK. HE LOVED MUSIC. HE SAID THAT WHEN HE WAS RICH HE WOULD SIT IN A DANCE HALL ALL DAY. B. VOIGHT",
   "at": {
    "loc": "juke_joint",
    "dx": 18,
@@ -303,7 +303,7 @@
   "id": "col_coins_02",
   "set": "coins",
   "title": "2. No. 87, Thomas Trewhella",
-  "text": "A round brass check, 87, with a tiny anchor cut in it by a knife.\n\nOn a paper tag, in careful capitals: TOM TREWHELLA FROM CORNWALL. HE WANTED THE SEA. IT IS A LONG WAY AND I HAVE ONLY THE ONE LEG THAT BENDS. I HOPE A LAKE WILL DO.",
+  "text": "A round brass check, 87, with a tiny anchor cut in it by a knife.\n\nOn a paper tag, in careful capitals: TOM TREWHELLA FROM CORNWALL. HE WANTED TO SEE THE SEA AGAIN. I HAVE A BAD LEG AND CANNOT WALK SO FAR, SO I BROUGHT HIM TO THIS LAKE.",
   "at": {
    "x": 700,
    "z": 300
@@ -316,7 +316,7 @@
   "id": "col_coins_03",
   "set": "coins",
   "title": "3. No. 9, William Red Elk",
-  "text": "A round brass check, 9, the lowest of them all. He had been there longest.\n\nOn a paper tag, in careful capitals: BILL RED ELK. HE SAID HIS GRANDMOTHER WALKED AWAY FROM THESE SPRINGS WHEN SHE WAS SIX, WITH SOLDIERS BEHIND HER. HE MEANT TO WALK BACK.",
+  "text": "A round brass check, 9, the lowest number of them all. He had worked there longest.\n\nOn a paper tag, in careful capitals: BILL RED ELK. SOLDIERS DROVE HIS GRANDMOTHER AWAY FROM THESE SPRINGS WHEN SHE WAS SIX. HE ALWAYS WANTED TO COME BACK HERE.",
   "at": {
    "loc": "hot_springs",
    "dx": 26,
@@ -330,7 +330,7 @@
   "id": "col_coins_04",
   "set": "coins",
   "title": "4. No. 140, Peter Malone",
-  "text": "A round brass check, 140, with a hole through it. He had worn it round his neck.\n\nOn a paper tag, in careful capitals: PETE MALONE HAD SEEN ONE MOVING PICTURE. IT WAS A TRAIN. HE TOLD IT TO US EVERY DAY AND EACH DAY THE TRAIN GOT NEARER.",
+  "text": "A round brass check, 140, with a hole through it. He had worn it round his neck.\n\nOn a paper tag, in careful capitals: PETE MALONE SAW ONE MOVIE IN HIS LIFE. IT SHOWED A TRAIN. HE TALKED ABOUT IT EVERY DAY AND WANTED TO SEE ANOTHER ONE.",
   "at": {
    "loc": "dallas_theatre",
    "dx": -5.8,
@@ -345,7 +345,7 @@
   "id": "col_coins_05",
   "set": "coins",
   "title": "5. No. 141, Michael Malone",
-  "text": "A round brass check, 141. The next number, and about as far from his brother as the building allows.\n\nOn a paper tag, in careful capitals: MIKE MALONE. HE SAID IT WAS NOT THAT GOOD. SAME HOUSE, NOT THE SAME ROOM. THEY WILL WANT TO SHOUT.",
+  "text": "A round brass check, 141, the number after his brother's.\n\nOn a paper tag, in careful capitals: MIKE MALONE, BROTHER OF PETE. HE SAW THE SAME MOVIE AND DID NOT LIKE IT. THEY QUARRELLED ABOUT IT EVERY DAY, SO I PUT THEM IN THE SAME THEATER BUT NOT TOGETHER.",
   "at": {
    "loc": "dallas_theatre",
    "dx": -2,
@@ -360,7 +360,7 @@
   "id": "col_coins_06",
   "set": "coins",
   "title": "6. No. 62, August Lindt",
-  "text": "A round brass check, 62, scrubbed very bright.\n\nOn a paper tag, in careful capitals: GUS LINDT WANTED A FARM WITH A WOODEN FLOOR. THE LADY HERE IS OLD, AND SHE TALKED GERMAN TO IT, AND PUT IT IN WITH HER SPOONS.",
+  "text": "A round brass check, 62, scrubbed very bright.\n\nOn a paper tag, in careful capitals: GUS LINDT WANTED TO OWN A FARM. THE OLD LADY HERE IS GERMAN TOO. SHE PROMISED TO KEEP HIS CHECK WITH HER SILVER SPOONS.",
   "at": {
    "loc": "iowa_farm",
    "dx": 7.1,
@@ -378,7 +378,7 @@
   "id": "col_coins_07",
   "set": "coins",
   "title": "7. No. 203, Salvatore Greco",
-  "text": "A round brass check, 203, and it smells of garlic, or the cellar does.\n\nOn a paper tag, in careful capitals: SAL GRECO. HE COULD DO THE WHOLE MENU OF A PLACE IN PALERMO WITH HIS EYES SHUT. THE COOK HERE KNEW THE STREET. HE HAD TO GO AND STAND IN THE YARD.",
+  "text": "A round brass check, 203. The cellar smells of garlic.\n\nOn a paper tag, in careful capitals: SAL GRECO FROM PALERMO. HE WANTED TO WORK IN A RESTAURANT AGAIN. THE COOK HERE KNEW THE STREET HE CAME FROM. HE CRIED WHEN I TOLD HIM.",
   "at": {
    "loc": "dallas_cafe",
    "dx": 0.4,
@@ -396,7 +396,7 @@
   "id": "col_coins_08",
   "set": "coins",
   "title": "8. No. 118, Elijah Fields",
-  "text": "A round brass check, 118, wrapped in a strip of choir robe.\n\nOn a paper tag, in careful capitals: ELIJAH FIELDS SANG BASS. THEY HAD HIM ON THE OTHER BENCH, AND THE OTHER BUCKET, BUT DOWN THERE IT IS TOO DARK TO KEEP THAT UP, AND WE ALL SANG WITH HIM. HE WANTED A ROOF TO DO IT UNDER.",
+  "text": "A round brass check, 118, wrapped in a strip of choir robe.\n\nOn a paper tag, in careful capitals: ELIJAH FIELDS SANG BASS. THE COMPANY MADE HIM EAT ALONE BECAUSE HE WAS BLACK, BUT DOWN IN THE MINE WE ALL SANG WITH HIM. HE WANTED TO SING IN A CHURCH CHOIR.",
   "at": {
    "loc": "west_dallas_church",
    "dx": 2.7,
@@ -414,7 +414,7 @@
   "id": "col_coins_09",
   "set": "coins",
   "title": "9. No. 77, Harry Pike",
-  "text": "A round brass check, 77. He had scratched a third 7 on it, for luck.\n\nOn a paper tag, in careful capitals: HARRY PIKE. HE HAD A SYSTEM FOR HORSES. HE HAD NEVER SEEN A HORSE RACE. HE SAID THAT WAS WHY IT STILL WORKED.",
+  "text": "A round brass check, 77. He had scratched a third 7 on it for luck.\n\nOn a paper tag, in careful capitals: HARRY PIKE. HE HAD A SYSTEM FOR BETTING ON HORSES, BUT HE HAD NEVER BEEN TO A RACE. HE WAS SAVING FOR THE TICKET.",
   "at": {
    "loc": "kansas_racetrack",
    "dx": -26,
@@ -428,7 +428,7 @@
   "id": "col_coins_10",
   "set": "coins",
   "title": "10. No. 31, Owen Pugh",
-  "text": "A round brass check, 31, with a bent rim.\n\nOn a paper tag, in careful capitals: OWEN PUGH WANTED A SHOP WITH A BELL ON THE DOOR SO THAT PEOPLE WOULD HAVE TO TELL HIM THEY WERE COMING.",
+  "text": "A round brass check, 31, with a bent rim.\n\nOn a paper tag, in careful capitals: OWEN PUGH WANTED TO KEEP A SMALL SHOP WITH A BELL ON THE DOOR. THIS ONE HAS A BELL.",
   "at": {
    "loc": "fayetteville_store",
    "dx": 3.2,
@@ -446,7 +446,7 @@
   "id": "col_coins_11",
   "set": "coins",
   "title": "11. No. 156, Lars Dahl",
-  "text": "A round brass check, 156, on a bootlace.\n\nOn a paper tag, in careful capitals: LARS DAHL. TREES. THAT WAS ALL HE EVER SAID WHEN ASKED. THE BIG MAN HERE LIFTED ME UP TO THE ROOF ON ONE HAND, AND SAID THE SAME.",
+  "text": "A round brass check, 156, on a bootlace.\n\nOn a paper tag, in careful capitals: LARS DAHL. HE WANTED TO WORK OUTDOORS WITH TREES INSTEAD OF UNDERGROUND. THE BIG MAN AT THIS MILL LIFTED ME UP TO THE ROOF, SO THAT HE CAN SEE THEM ALL.",
   "at": {
    "loc": "lumber_mill",
    "dx": 0,
@@ -464,7 +464,7 @@
   "id": "col_coins_12",
   "set": "coins",
   "title": "12. No. 190, Francisco Reyes",
-  "text": "A round brass check, 190. A name is engraved on the back, very finely: ELENA.\n\nOn a paper tag, in careful capitals: PACO REYES HAD A GIRL WHO WASHED SHIRTS BY THIS RIVER. I ASKED. THEY SAID SHE WAITED UNTIL 1919. I DID NOT ASK MORE.",
+  "text": "A round brass check, 190. A name is engraved on the back, very finely: ELENA.\n\nOn a paper tag, in careful capitals: PACO REYES WANTED TO MARRY A GIRL CALLED ELENA WHO WASHED SHIRTS BY THIS RIVER. PEOPLE HERE SAY SHE WAITED FOR HIM UNTIL 1919. NOBODY HAD TOLD HER.",
   "at": {
    "loc": "wd_camp",
    "dx": 22,
@@ -481,7 +481,7 @@
   "id": "col_coins_13",
   "set": "coins",
   "title": "13. No. 45, Isaac Stern",
-  "text": "A round brass check, 45, in a ring box.\n\nOn a paper tag, in careful capitals: IZZY STERN WAS GOING TO BE A JEWELLER. HE COULD TELL YOU WHAT WAS IN A ROCK BY LICKING IT. THE MAN HERE GAVE ME A TICKET FOR IT, AND WROTE ON THE TICKET: NOT FOR SALE.",
+  "text": "A round brass check, 45, in a ring box.\n\nOn a paper tag, in careful capitals: IZZY STERN WANTED TO BE A JEWELLER. THE PAWNBROKER HERE TOOK HIS CHECK AND WROTE ON THE TICKET: NOT FOR SALE.",
   "at": {
    "loc": "dallas_pawn",
    "dx": -2.4,
@@ -499,7 +499,7 @@
   "id": "col_coins_14",
   "set": "coins",
   "title": "14. No. 122, Walter Goss",
-  "text": "A round brass check, 122, black as a boot.\n\nOn a paper tag, in careful capitals: WALTER GOSS HAD A BROTHER IN HERE, AND A BAD CONSCIENCE. HE MEANT TO COME AND SAY IT WAS ME, NOT HIM. THIS IS AS FAR UP THE ROAD AS THEY WILL LET YOU.",
+  "text": "A round brass check, 122, black with coal dust.\n\nOn a paper tag, in careful capitals: WALTER GOSS. HIS BROTHER WENT TO THIS PRISON FOR SOMETHING WALTER DID. HE WANTED TO COME HERE AND CONFESS. THE GUARDS WOULD NOT LET ME NEARER THAN THIS.",
   "at": {
    "loc": "eastham_culvert",
    "dx": -12,
@@ -513,7 +513,7 @@
   "id": "col_coins_15",
   "set": "coins",
   "title": "15. No. 170, John Bright",
-  "text": "A round brass check, 170, on a clean ribbon.\n\nOn a paper tag, in careful capitals: JOHN BRIGHT WAS PUTTING BY TO SEND HIS BABY SISTER TO SCHOOL AND HIS BROTHER ANYWHERE BUT DOWN A MINE. HE WAS NINETEEN. HER NAME IS DELLA. SHE HAS THE SCRAPBOOK. I COULD NOT MAKE MYSELF KNOCK.",
+  "text": "A round brass check, 170, on a clean ribbon.\n\nOn a paper tag, in careful capitals: JOHN BRIGHT WAS NINETEEN. HE WAS SAVING TO SEND HIS LITTLE SISTER DELLA TO SCHOOL. SHE LIVES IN THIS TOWN. I WENT TO HER HOUSE, BUT I WAS AFRAID TO KNOCK.",
   "at": {
    "loc": "gibsland_church",
    "dx": -1.7,
@@ -531,7 +531,7 @@
   "id": "col_coins_16",
   "set": "coins",
   "title": "16. No. 98, Dennis O'Hara",
-  "text": "A round brass check, 98, hung back on a nail in the dark.\n\nOn a paper tag, in careful capitals: DINNY O'HARA. HE SAID DAMN IT BOYS I LIKE IT DOWN HERE. HE WAS THE ONLY ONE. SO.",
+  "text": "A round brass check, 98, hung back on a nail in the dark.\n\nOn a paper tag, in careful capitals: DINNY O'HARA. HE WAS THE ONLY ONE OF US WHO LIKED IT DOWN IN THE MINE, SO I BROUGHT HIM BACK TO ONE.",
   "at": {
    "x": 1165,
    "z": -1258,
@@ -545,7 +545,7 @@
   "id": "col_coins_17",
   "set": "coins",
   "title": "17. No. 201, Joseph Penrose",
-  "text": "A round brass check, 201, and a pressed clover with it.\n\nOn a paper tag, in careful capitals: JOE PENROSE HAD ONLY JUST GOT MARRIED. HE WANTED SUNDAY. I SAID, WHICH ONE? HE SAID, ANY.",
+  "text": "A round brass check, 201, and a pressed clover with it.\n\nOn a paper tag, in careful capitals: JOE PENROSE HAD JUST GOT MARRIED. HE ONLY WANTED A FREE SUNDAY, TO GO ON A PICNIC WITH HIS WIFE.",
   "at": {
    "loc": "dexfield_park",
    "dx": 20,
@@ -559,7 +559,7 @@
   "id": "col_coins_18",
   "set": "coins",
   "title": "18. No. 215, Not on the List",
-  "text": "A round brass check, 215, quite new, hardly scratched. It had been used once.\n\nOn a paper tag, in careful capitals: THE COMPANY SAID SEVENTEEN. THIS IS HIM. HE WAS HIRED AT THE GATE THAT MORNING. THEY HAD NOT WRITTEN HIM DOWN YET, SO THEY SAID THERE WAS NOBODY TO WRITE DOWN. I GAVE HIM HIS LAMP. HE SAID HIS NAME WAS TOM. HE ASKED ME IF IT WAS ALWAYS THAT DARK, AND I SAID YOU GET USED TO IT.\nHE NEVER SAID WHERE HE WANTED TO GO. SO I HAVE BROUGHT HIM WHERE THERE IS THE MOST SKY.\nBENJAMIN VOIGHT, LAMP ROOM. I COUNTED EIGHTEEN",
+  "text": "A round brass check, 215, almost new. It was used only once.\n\nOn a paper tag, in careful capitals: THIS IS THE EIGHTEENTH MAN. THE COMPANY SAID THAT ONLY SEVENTEEN DIED, BECAUSE HE WAS HIRED THAT MORNING AND HIS NAME WAS NOT ON THE LIST YET. I GAVE HIM HIS LAMP. HE SAID HIS NAME WAS TOM. IT WAS HIS FIRST DAY, AND HE WAS AFRAID OF THE DARK.\nHE DID NOT TELL ME WHERE HE WANTED TO GO, SO I BROUGHT HIM UP HERE WHERE THERE IS PLENTY OF LIGHT.\nBENJAMIN VOIGHT, LAMP ROOM. I COUNTED EIGHTEEN MEN",
   "at": {
    "loc": "radio_mast",
    "dx": 0,
@@ -583,7 +583,7 @@
   "id": "col_photos_01",
   "set": "photos",
   "title": "1. The Mercantile, Boise City",
-  "text": "A storekeeper and his wife in front of full shelves, squinting. There is wheat behind them to the edge of the plate. At the left a man is walking out of the picture, and has blurred.\n\nOn the back, in white ink: \"No. 1. June 1929. First of the trip. They would not take the quarter back when I spoiled one. Somebody walked through it.\"",
+  "text": "A storekeeper and his wife stand in front of full shelves. Behind them there is wheat as far as you can see. On the left a man is walking out of the picture, and he is blurred.\n\nOn the back, in white ink: \"No. 1. June 1929. My first picture on this trip. They paid me the quarter, although I had spoiled one plate. A man walked through this one.\"",
   "at": {
    "loc": "boise_store",
    "dx": 3,
@@ -601,7 +601,7 @@
   "id": "col_photos_02",
   "set": "photos",
   "title": "2. Tabernacle, with Choir",
-  "text": "Forty people holding hymn books. All the mouths are open at the same width. Behind the last row, a smear in the shape of a hat.\n\nOn the back, in white ink: \"No. 2. They held an A for nine seconds. The tall one held it for eleven. Dolores the mule joined in.\"",
+  "text": "Forty people are holding hymn books and singing. Behind the last row there is a blurred man in a hat.\n\nOn the back, in white ink: \"No. 2. They had to hold the same note for nine seconds while I took the picture. My mule Dolores joined in.\"",
   "at": {
    "loc": "boise_church",
    "dx": 18,
@@ -615,7 +615,7 @@
   "id": "col_photos_03",
   "set": "photos",
   "title": "3. The Elevator at Noon",
-  "text": "Straight down, from the top. The shadows of the wagons are longer than the wagons. One shadow has no one standing at the end of it.\n\nOn the back, in white ink: \"No. 3. Climbed it with the camera on my back. There was a man down there in the shade, but he would not keep still for me.\"",
+  "text": "A picture taken straight down from the top of the grain elevator. It shows wagons and a man standing in the shade. The man has moved, so his face is blurred.\n\nOn the back, in white ink: \"No. 3. I carried the camera up on my back. There was a man down there, but he would not stand still for me.\"",
   "at": {
    "loc": "kansas_grain",
    "dx": 0,
@@ -630,7 +630,7 @@
   "id": "col_photos_04",
   "set": "photos",
   "title": "4. Two Deer, Painted",
-  "text": "Magnesium light on a cave wall: two red deer, running. On the floor in front of them, very clear, one boot print.\n\nOn the back, in white ink: \"No. 4. A thousand years old, and they are sharper than anything I ever took. The secret must be to mean it.\"",
+  "text": "Two red deer are painted on a cave wall. On the floor in front of them there is a fresh boot print.\n\nOn the back, in white ink: \"No. 4. Somebody painted these deer about a thousand years ago. I thought that I was alone in the cave, but the boot print is not mine.\"",
   "at": {
    "x": 1950,
    "z": -1316,
@@ -644,7 +644,7 @@
   "id": "col_photos_05",
   "set": "photos",
   "title": "5. Lead Miners, Coming Off",
-  "text": "Thirty men in a row, the same grey all over. You can tell which are smiling because the smiles are pink. The thirty-first has turned his head away.\n\nOn the back, in white ink: \"No. 5. They asked for one each. I sat up all night printing. Nine are for wives who have asked me what colour he looks.\"",
+  "text": "Thirty miners stand in a row, grey with dust. At the end of the row there is a thirty-first man, who has turned his head away.\n\nOn the back, in white ink: \"No. 5. Every man asked for a picture, so I printed all night. Nine of them are for wives who have never seen where their husbands work.\"",
   "at": {
    "loc": "commerce_mine",
    "dx": 22,
@@ -661,7 +661,7 @@
   "id": "col_photos_06",
   "set": "photos",
   "title": "6. House of Lords, Cellar Door",
-  "text": "A handsome woman with a mallet, in front of a wall that is clearly a door. On the stair behind her, a pair of legs, going up, in two places at once.\n\nOn the back, in white ink: \"No. 6. She paid me in something that took the varnish off the tripod.\"",
+  "text": "A handsome woman with a mallet stands in front of a secret door. On the stairs behind her you can see a man's legs, blurred, going up.\n\nOn the back, in white ink: \"No. 6. She paid me in whiskey. It was so strong that it took the varnish off my tripod.\"",
   "at": {
    "loc": "joplin_saloon",
    "dx": -0.8,
@@ -679,7 +679,7 @@
   "id": "col_photos_07",
   "set": "photos",
   "title": "7. The Baths",
-  "text": "Steam. In the steam, a white dress and a towel held over one arm like a flag. A long way back, a man with his hat in his hands.\n\nOn the back, in white ink: \"No. 7. Everybody wanted to be taken in the water. I took the one who is not let.\"",
+  "text": "There is steam everywhere. A bath attendant in a white dress holds a towel. A long way behind her stands a man with his hat in his hands.\n\nOn the back, in white ink: \"No. 7. All the guests wanted to be photographed in the water. I photographed the woman who works here, because she is not allowed to go in.\"",
   "at": {
    "loc": "hot_springs",
    "dx": 0,
@@ -697,7 +697,7 @@
   "id": "col_photos_08",
   "set": "photos",
   "title": "8. Saw Crew at Piney Woods",
-  "text": "Eleven men sitting along one log. The largest is holding up eight fingers and appears to be joking. A twelfth has just stood up and left.\n\nOn the back, in white ink: \"No. 8. I asked who that was. They said, who was what?\"",
+  "text": "Eleven lumbermen sit on one log. There is an empty place at the end of it, and a blurred man is walking away.\n\nOn the back, in white ink: \"No. 8. I asked them who the twelfth man was. They said that he was a stranger, and that he had asked them about me.\"",
   "at": {
    "loc": "lumber_mill",
    "dx": -24,
@@ -714,7 +714,7 @@
   "id": "col_photos_09",
   "set": "photos",
   "title": "9. Moss",
-  "text": "Nothing but moss, and grey water. It is a minute before you see the boat, and the brown man in it, and longer before you see the other one standing among the trees.\n\nOn the back, in white ink: \"No. 9. Four minutes at f/32. He must have stood for quite three of them. He moved at the end. They all move at the end.\"",
+  "text": "A swamp with moss and grey water. There is a man in a boat, and another man stands among the trees behind him.\n\nOn the back, in white ink: \"No. 9. I needed four minutes for this picture. The man in the trees stood still for three of them, and then he left.\"",
   "at": {
    "loc": "bayou_camp",
    "dx": -18,
@@ -731,7 +731,7 @@
   "id": "col_photos_10",
   "set": "photos",
   "title": "10. Belle Rive, Front Elevation",
-  "text": "White columns. In the lowest left window a face is looking out; in every other window, a blind. By the gate, a blur has put down a suitcase.\n\nOn the back, in white ink: \"No. 10. The family wished it taken without the tenants. I have therefore taken it again, from the other side.\"",
+  "text": "A big white house with columns. Somebody is looking out of a window at the bottom. By the gate a blurred man has put down his suitcase.\n\nOn the back, in white ink: \"No. 10. The owners told me not to show the people who work for them. So I took a second picture from the other side, with all of them in it.\"",
   "at": {
    "loc": "plantation_house",
    "dx": 7.6,
@@ -746,7 +746,7 @@
   "id": "col_photos_11",
   "set": "photos",
   "title": "11. Boom Town, Rain",
-  "text": "Mud, derricks, umbrellas. Forty men are looking at the camera. One is looking at the woman who is behind it.\n\nOn the back, in white ink: \"No. 11. I have numbered the plates tonight and laid them out along the bed. It is a curious thing. I must be tired.\"",
+  "text": "Mud, oil derricks and umbrellas. Forty men are looking at the camera. One man is looking at the woman who is holding it.\n\nOn the back, in white ink: \"No. 11. Tonight I laid all my plates on the bed and looked at them. The same man is in every picture. I must be tired.\"",
   "at": {
    "loc": "kilgore_saloon",
    "dx": -7.5,
@@ -764,7 +764,7 @@
   "id": "col_photos_12",
   "set": "photos",
   "title": "12. Prison Gate, Visiting Sunday",
-  "text": "A line of women with baskets, seen from behind. Not one has turned round. In front of the gate stands a man who might be waiting to go in, or have just come out.\n\nOn the back, in white ink: \"No. 12. The guard would have broken the plate. I gave him the one of my thumb. I know that coat.\"",
+  "text": "A line of women with baskets wait at the prison gate, seen from behind. A man in a long coat stands near the gate.\n\nOn the back, in white ink: \"No. 12. The guard wanted to break this plate, so I gave him a bad one instead. The man is here again, and I know that coat.\"",
   "at": {
    "loc": "eastham_farm",
    "dx": -34,
@@ -781,7 +781,7 @@
   "id": "col_photos_13",
   "set": "photos",
   "title": "13. Sharecroppers, Evening",
-  "text": "A man in spectacles is reading aloud from a newspaper to eleven people on a porch. By the well a stranger has stopped, and put his hand on the rope, to hear.\n\nOn the back, in white ink: \"No. 13. It is the coat I bought him. I had it from the Emporium at Wichita. It has the wrong buttons, because I sewed them.\"",
+  "text": "A man in spectacles is reading a newspaper aloud to eleven people on a porch. By the well a stranger in a long coat has stopped to listen.\n\nOn the back, in white ink: \"No. 13. It is the coat that I bought for my husband in Wichita. I know it by the buttons. They do not match, because I sewed them on.\"",
   "at": {
    "loc": "sharecropper_row",
    "dx": 24,
@@ -798,7 +798,7 @@
   "id": "col_photos_14",
   "set": "photos",
   "title": "14. Aeroplane and Pilot",
-  "text": "A grinning man in goggles, one foot on the wing. Reflected in the propeller, bent thin as a wire, someone is standing just beside the photographer.\n\nOn the back, in white ink: \"No. 14. Beside me! He was beside me, and I had my head under the cloth.\"",
+  "text": "A pilot in goggles stands with one foot on the wing. In the shiny propeller you can see the photographer, and a man standing next to her.\n\nOn the back, in white ink: \"No. 14. He was standing right beside me! I did not see him, because I had my head under the black cloth.\"",
   "at": {
    "loc": "enid_airfield",
    "dx": 34.1,
@@ -816,7 +816,7 @@
   "id": "col_photos_15",
   "set": "photos",
   "title": "15. Union Terminal, Clock",
-  "text": "Four hundred hats from above. It says five minutes past ten. An old conductor stands on the platform with a letter. Near the exit one face, one only, is looking up.\n\nOn the back, in white ink: \"No. 15. Edwin Vance, who went out for a newspaper in March 1928. I used to say he was dead because it was shorter.\"",
+  "text": "The station hall from above, full of people in hats. The clock says five past ten. Near the exit one man is looking up at the camera.\n\nOn the back, in white ink: \"No. 15. It is my husband, Edwin Vance. He went out to buy a newspaper in March 1928 and never came back. I have been telling people that he is dead.\"",
   "at": {
    "loc": "dallas_station",
    "dx": 0,
@@ -834,7 +834,7 @@
   "id": "col_photos_16",
   "set": "photos",
   "title": "16. The River Camp, West Dallas",
-  "text": "Washing, smoke, the levee. She has taken it at two seconds, much too quick. It is dark and grainy, and in the very middle, perfectly sharp, stands a tired man in a coat with odd buttons.\n\nOn the back, in white ink: \"No. 16. He said, I have been behind you since Oklahoma. He said, I could not think how to start. I said, stand still.\"",
+  "text": "Tents, washing and smoke by the river. In the middle stands a tired man in a long coat with buttons that do not match. He is standing quite still, and his face is sharp.\n\nOn the back, in white ink: \"No. 16. He said, 'I have followed you since Oklahoma, because I was ashamed and did not know what to say to you.' I told him to stand still for the picture.\"",
   "at": {
    "loc": "wd_camp",
    "dx": -18,
@@ -851,7 +851,7 @@
   "id": "col_photos_17",
   "set": "photos",
   "title": "17. Self Portrait, with Mule",
-  "text": "A small woman with a black cloth over her shoulder like a shawl, and a mule. She is holding the bulb. You can see that somebody has made her laugh.\n\nOn the back, in white ink: \"No. 17. Taken by E. Vance, his first. He has cut off my feet. I have told him so. We are going back for the feet.\"",
+  "text": "A small woman and a mule stand in front of a wall. She is laughing.\n\nOn the back, in white ink: \"No. 17. Edwin took this one. It is his first photograph, and he has cut off my feet. I am teaching him to do it better.\"",
   "at": {
    "loc": "dallas_paper",
    "dx": 12.4,
@@ -869,7 +869,7 @@
   "id": "col_photos_18",
   "set": "photos",
   "title": "18. Doorstep, Address Withheld",
-  "text": "A porch without a house. Two chairs. There are two people in them, and a mule looking over the rail. It is nine seconds long and neither of them has moved at all.\n\nOn the back, in white ink: \"No. 18. The last. Captain Bell says that nobody owns it, so nobody can ask us what we are doing here. We have the use of the porch until it falls down. If you found this you climbed up for it, so you may as well have it. He has kept quite still. L.V.\"",
+  "text": "A porch without a house. A man and a woman sit there on two chairs, and a mule stands beside them. Nobody has moved, and nobody is blurred.\n\nOn the back, in white ink: \"No. 18. This is the last one. Edwin has come back to me, and we are staying here. Captain Bell says that nobody owns this porch, so nobody can send us away. If you climbed up here to find this picture, you may keep it. L.V.\"",
   "at": {
    "loc": "ghost_town",
    "dx": 0,
@@ -894,7 +894,7 @@
   "id": "col_plates_01",
   "set": "plates",
   "title": "1. Missouri, 1915",
-  "text": "Black on white, still in its paper sleeve. Wired to it, a card in a very upright hand:\n\"Model T touring car, engine 641,208. Sold to a Mr. and Mrs. Pruitt upon their twentieth anniversary. He asked what it would do. She asked how it stopped. H. Stokes, apprentice.\"",
+  "text": "A license plate, black on white, still in its paper sleeve. A card is tied to it:\n\"Ford Model T touring car, engine 641,208. Sold to Mr. and Mrs. Pruitt of Joplin for their twentieth wedding anniversary. H. Stokes, apprentice.\"",
   "at": {
    "loc": "commerce_garage",
    "dx": -7,
@@ -912,7 +912,7 @@
   "id": "col_plates_02",
   "set": "plates",
   "title": "2. Missouri, 1916",
-  "text": "Behind the coal, with a dent in it the size of an elbow.\nScratched on the back with a hatpin: \"He has driven it into the porch, and says the porch was in the road.\"",
+  "text": "A dented license plate from the same Ford. Mrs. Pruitt scratched on the back with a hatpin:\n\"My husband drove into the porch. He says that the porch was in the way.\"",
   "at": {
    "loc": "joplin_hideout",
    "dx": 4.9,
@@ -930,7 +930,7 @@
   "id": "col_plates_03",
   "set": "plates",
   "title": "3. Arkansas, 1917",
-  "text": "Nailed up for a hinge on the honey shed.\nChalked under it: \"Traded off a gentleman from Joplin. He says there is a war now and there will be no more gasoline, so he wants a horse. I told him they are taking the horses too.\" The Pruitts got the horse. The Browns got the Ford.",
+  "text": "Somebody has used this license plate as a hinge for the door of the honey shed. Mr. Brown wrote under it in chalk:\n\"Bought this Ford from Mr. Pruitt of Joplin. He is afraid that there will be no gasoline because of the war, so he took my horse for it.\"",
   "at": {
    "loc": "fayetteville_store",
    "dx": -16,
@@ -947,7 +947,7 @@
   "id": "col_plates_04",
   "set": "plates",
   "title": "4. Arkansas, 1918",
-  "text": "Used as a tray under a dripping pipe. It is worn quite smooth.\nThat autumn it was the only car on the mountain, and it carried the doctor by day and the other thing by night. Somebody has cut thirty-one small notches along the edge. There is a space, and then a thirty-second, not finished.",
+  "text": "The plate lies under a dripping pipe to catch the water. During the great influenza it was the only car on the mountain. It carried the doctor by day and the dead by night. Somebody has cut thirty-one notches into the edge, one for each of them.",
   "at": {
    "loc": "hot_springs",
    "dx": 16.8,
@@ -962,7 +962,7 @@
   "id": "col_plates_05",
   "set": "plates",
   "title": "5. Louisiana, 1919",
-  "text": "Hung on a nail at the back of the nave, polished.\nA slip from the collection book: \"One motor car, given to Mount Zion by a doctor who could not look at it. We have washed it with vinegar and sung over it. It pulls to the left. So did he.\"",
+  "text": "A polished license plate on a nail at the back of the church. A note from the collection book is tied to it:\n\"One motor car, given to Mount Zion church by the doctor. He could not bear to drive it after the influenza. We washed it and said a prayer over it.\"",
   "at": {
    "loc": "gibsland_church",
    "dx": 1.6,
@@ -980,7 +980,7 @@
   "id": "col_plates_06",
   "set": "plates",
   "title": "6. Louisiana, 1920",
-  "text": "Bent into a scoop for bailing.\nRemy's father won it from the deacon at checkers, and drove it on to the ferry in the first week of Prohibition. He did not drive it off. It was in the river for four months, and it started on the second swing. Under the paint somebody has written, in French, \"She breathes.\"",
+  "text": "Somebody has bent this plate to scoop water out of a boat.\nRemy's father won the Ford from the deacon at checkers. He drove it on to the ferry, and it rolled into the river. It lay there for four months. When they pulled it out, it still started.",
   "at": {
    "loc": "bayou_camp",
    "dx": 14,
@@ -997,7 +997,7 @@
   "id": "col_plates_07",
   "set": "plates",
   "title": "7. Louisiana, 1921",
-  "text": "Under the bridge, tied to a pile at the height of a man's chest.\nIt marks how high the water came. A note in a bottle hangs beside it: \"Sat on the hood from Tuesday to Thursday with wife, wife's mother, and a goat. Car was very good about it.\"",
+  "text": "The plate is tied to a post under the bridge, as high as a man's chest. It shows how high the water came in the flood. There is a note in a bottle beside it:\n\"We sat on top of the Ford from Tuesday to Thursday, my wife, her mother, a goat and I.\"",
   "at": {
    "x": 1404,
    "z": 1462
@@ -1010,7 +1010,7 @@
   "id": "col_plates_08",
   "set": "plates",
   "title": "8. Texas, 1922",
-  "text": "Texas plates were a pair with a radiator seal. This is the front one, with a bullet hole that has been filled with a cork.\nThe schoolteacher who bought the car for thirty dollars drove it eleven miles each way to nine children. The cork is painted to match.",
+  "text": "A license plate with a bullet hole, which somebody has closed with a cork.\nA schoolteacher bought the Ford for thirty dollars. She drove it eleven miles to school every day, to teach nine children.",
   "at": {
    "loc": "kilgore_field",
    "dx": 26,
@@ -1024,7 +1024,7 @@
   "id": "col_plates_09",
   "set": "plates",
   "title": "9. Texas, 1923",
-  "text": "On the shelf behind the scales, holding up the seed packets.\nAbner will tell you. She married the man who owned the hill, sold the Ford to pay for the hat, and has been heard to say, most years since, that it was the wrong way about.",
+  "text": "The plate stands on the shelf behind the scales and holds up the seed packets.\nAbner, who keeps this store, knew the owner. She sold the Ford to buy a hat for her wedding, and she says now that she should have kept the car.",
   "at": {
    "loc": "grapevine_store",
    "dx": -1,
@@ -1042,7 +1042,7 @@
   "id": "col_plates_10",
   "set": "plates",
   "title": "10. Texas, 1924",
-  "text": "Nailed over a stall, next to a brand that was never used.\nBranded into the board: \"Bought for the boy's sake. He always wanted one. Drove it to the tank and back, and could not see what he saw in it. It is a good car. H.D.\"",
+  "text": "The plate is nailed over a horse's stall. Somebody has burned these words into the board:\n\"I bought this Ford because my son had always wanted one. He was killed in the war. I drove it once around the ranch. It is a good car. H.D.\"",
   "at": {
    "loc": "cattle_ranch",
    "dx": -22,
@@ -1059,7 +1059,7 @@
   "id": "col_plates_11",
   "set": "plates",
   "title": "11. Texas, 1925",
-  "text": "Painted over in red and gold: THE GREAT BANNERMAN! HE DRIVES! HE JUGGLES! HE IS ON FIRE!\nIt was in the circus one season, and jumped nine barrels twice a day. On the back, more quietly: \"Tuesday. Eight barrels.\"",
+  "text": "The plate is painted red and gold: THE GREAT BANNERMAN! HE JUMPS OVER NINE BARRELS!\nThe Ford was in a circus for one season and jumped over nine barrels twice a day. On the back somebody has written: \"Tuesday. Only eight barrels. Bannerman is in the hospital.\"",
   "at": {
    "loc": "ghost_town",
    "dx": -18,
@@ -1076,7 +1076,7 @@
   "id": "col_plates_12",
   "set": "plates",
   "title": "12. Oklahoma, 1926",
-  "text": "In the long grass at turn two, under a gap in the fence.\nIt came second in a field of two. The winner was pushed. Someone has scratched a black feather beside the number, a small one, as somebody might who had only come to watch, and had made up her mind.",
+  "text": "The plate lies in the long grass at the second turn of the race track, under a gap in the fence.\nThe Ford raced here once, against one other car, and lost. A black feather is scratched beside the number.",
   "at": {
    "loc": "kansas_racetrack",
    "dx": 21,
@@ -1093,7 +1093,7 @@
   "id": "col_plates_13",
   "set": "plates",
   "title": "13. Oklahoma, 1927",
-  "text": "Wired to the rail at the very top of the elevator, facing west.\nFrom here you can see every road the Vogels' wheat went out by that year. It was forty bushels to the acre. \"Bought the car new-to-us,\" says the tag, \"and Mama a hat, and a radio on time. We are never going to be poor again.\"",
+  "text": "The plate is wired to the rail at the top of the grain elevator. A tag is tied to it:\n\"We had forty bushels to the acre this year. We bought this Ford, a hat for Mama and a radio. We are never going to be poor again. The Vogels.\"",
   "at": {
    "loc": "kansas_grain",
    "dx": 0,
@@ -1111,7 +1111,7 @@
   "id": "col_plates_14",
   "set": "plates",
   "title": "14. Oklahoma, 1928",
-  "text": "The top edge is as bright as a dime. The rest is brown. That is where the sand came up to.\nTied to it, a price ticket from the farm sale: \"FORD, runs. $11.\"",
+  "text": "Half of the plate is rusty, because it was buried in sand. The other half is still bright.\nA price ticket from the sale of a farm is tied to it: \"FORD, runs. $11.\"",
   "at": {
    "loc": "dust_farm",
    "dx": -20,
@@ -1125,7 +1125,7 @@
   "id": "col_plates_15",
   "set": "plates",
   "title": "15. Missouri, 1929",
-  "text": "In the mine, on a peg beside forty lamp hooks. It is too dark to see what colour it was.\nFive miners bought the car between them at two dollars and a bit each, and drove it a day apiece. On Saturdays it was nobody's, and stood outside the House of Lords with its hood up, being argued over. The five names are on the back. Three are crossed through, all with the same pencil.",
+  "text": "The plate hangs on a peg in the mine, next to the lamps.\nFive miners bought the Ford together for eleven dollars, and each of them had it for one day a week. Their names are on the back. Three of the names are crossed out, because those men were killed in the mine.",
   "at": {
    "x": 1165,
    "z": -1262,
@@ -1142,7 +1142,7 @@
   "id": "col_plates_16",
   "set": "plates",
   "title": "16. Missouri, 1930",
-  "text": "In the drawer with the Gideon Bible.\nThe widow of the third man drove it here, and stopped, and could not think where she had been going. Mrs. Crabtree gave her a room and never put it on the bill. In the register for that night: \"Mrs. Penrose, of Joplin. One Ford. Tired.\"",
+  "text": "The plate lies in a drawer with the hotel Bible.\nOne of the dead miners left the Ford to his widow, Mrs. Penrose. She drove here from Joplin after the funeral and could not drive any farther. Mrs. Crabtree gave her a room and never asked her to pay.",
   "at": {
    "loc": "red_crown",
    "dx": 20.8,
@@ -1160,7 +1160,7 @@
   "id": "col_plates_17",
   "set": "plates",
   "title": "17. Texas, 1931",
-  "text": "On the wall of the strong room at the scrapyard, among some hundreds, but this one has a frame.\nTully gave eight dollars for the car and was going to break it. He started it first, to be fair to it. \"Listen at her,\" says the card. \"Sixteen years old, she's been drowned and jumped off barrels. I ain't got the heart. Sold her to Henry for a load of radiators.\"",
+  "text": "The plate hangs in a frame in the office of the scrapyard. Tully Banks has written on a card:\n\"I paid eight dollars for this Ford and was going to take it apart. Then I started it, and it still ran after sixteen years. So I sold it to Henry Barrow instead, for a load of old radiators.\"",
   "at": {
    "loc": "west_dallas_scrap",
    "dx": 9,
@@ -1178,7 +1178,7 @@
   "id": "col_plates_18",
   "set": "plates",
   "title": "18. Texas, 1932",
-  "text": "It is still on the car. The car is still behind the filling station, with grass in the running boards.\nHiram Stokes has been here. His card is tucked under the wiper: \"Engine 641,208. Traced this day after eighteen owners. I asked Mr. Barrow did it want anything. He said no, the boys learned to drive in it, and it could rest. I took off my hat. I also tightened a bolt. H.S.\"\nUnder that, in a different hand, almost too small to read: \"He tightened it three times.\"",
+  "text": "This plate is still on the Ford, which stands behind the Barrows' filling station with grass growing round it. Hiram Stokes has left his card under the wiper:\n\"Engine 641,208. This is the first car I ever sold. I have followed it through eighteen owners, and today I found it. Mr. Barrow says that his boys learned to drive in it, and that he will keep it. H. Stokes, Commerce Motor Co.\"",
   "at": {
    "loc": "barrow_station",
    "dx": -14,

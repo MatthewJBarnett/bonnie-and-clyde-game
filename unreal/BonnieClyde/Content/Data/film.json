@@ -6,7 +6,7 @@
   "hours": 0,
   "price": 0.45,
   "print": 0.04,
-  "note": "Eastman finishing, in by ten and out by five. Done in the back, by whoever is not selling ice cream."
+  "note": "Bring the film before ten, and the prints are ready at five. One of the clerks develops it in the back room."
  },
  {
   "id": "developer_dallas_paper",
@@ -16,7 +16,7 @@
   "hours": 3,
   "price": 1.5,
   "print": 0.1,
-  "note": "The Dispatch has a real darkroom, and takes portraits on slow days. What goes through it is seen by people whose trade it is to look."
+  "note": "The newspaper has a good darkroom and develops film for the public too. Reporters see every picture."
  },
  {
   "id": "developer_platte_doctor",
@@ -27,7 +27,7 @@
   "price": 0.75,
   "print": 0.05,
   "trust": 15,
-  "note": "Doc Finch does his own X-ray plates in the back, after dark. Nothing he sees there is what he ever saw."
+  "note": "Doc Finch develops his own X-ray pictures at night. He will do yours too, and he tells nobody."
  },
  {
   "id": "developer_dallas_hospital",
@@ -38,7 +38,7 @@
   "price": 0,
   "print": 0,
   "trust": 30,
-  "note": "The X-ray room in the cellar has a red lamp, a tap and a bolt on the inside."
+  "note": "The X-ray room in the cellar can be used as a darkroom, and the door can be locked from the inside."
  },
  {
   "id": "developer_gibsland_store",
@@ -49,7 +49,7 @@
   "price": 0.4,
   "print": 0.04,
   "mail": 1,
-  "note": "Goes to Shreveport by post and comes back by post. It is opened at least once on the way, over a kettle."
+  "note": "The film goes to Shreveport and back by mail. The postmistress opens letters and looks at the pictures."
  },
  {
   "id": "developer_boise_store",
@@ -60,7 +60,7 @@
   "price": 0.4,
   "print": 0.04,
   "mail": 1,
-  "note": "Goes off with Tuesday's mail. Hattie puts it in the drawer with the other people's babies and does not look, or says so."
+  "note": "The film goes off with Tuesday's mail. Hattie keeps the prints in a drawer and says that she does not look at them."
  },
  {
   "id": "nature_lawful",
@@ -211,10 +211,10 @@
   "kind": "line",
   "event": "taken",
   "texts": [
-   "Eight on the roll. Any name for the envelope? Any at all.",
-   "That'll be tomorrow, or today if the boy turns up.",
-   "Write what you like on the ticket. People do.",
-   "We don't look at them. We only count them."
+   "Eight pictures on this roll. What name shall I write on the envelope?",
+   "Your pictures will be ready tomorrow, or tonight if we're quick.",
+   "Write your name on this ticket, please, and keep the other half.",
+   "We'll develop it for you. We don't look at people's private pictures."
   ]
  },
  {
@@ -222,9 +222,9 @@
   "kind": "line",
   "event": "wait",
   "texts": [
-   "Still hanging up to dry. You can't hurry it, it isn't toast.",
-   "Not yet. They're in the wash.",
-   "The boy's got them. He's careful, so he's slow."
+   "Your pictures aren't ready. They still have to dry.",
+   "Not yet, I'm sorry. We're still developing them.",
+   "They aren't finished. Please come back a little later."
   ]
  },
  {
@@ -232,10 +232,10 @@
   "kind": "line",
   "event": "ready",
   "texts": [
-   "Here you are. That one of the car is lovely.",
-   "All eight came out. Somebody in your family has a steady hand.",
-   "There. I put them in face down.",
-   "Two were a little dark. So was the night, I expect."
+   "Here are your pictures. The one with the car is lovely.",
+   "All eight pictures came out well. Whoever took them is good at it.",
+   "Here you are. I put them in an envelope for you.",
+   "Two of the pictures are a little dark, but the others are fine."
   ]
  },
  {
@@ -243,9 +243,9 @@
   "kind": "line",
   "event": "nervous",
   "texts": [
-   "They're... not quite dry. Why don't you sit down? Have a soda. It's on the house. Sit down.",
-   "Oh! It's you. Your pictures. Yes. I'll be right back with your pictures. Don't go.",
-   "Would you look at that, I've lost the ticket. It won't take ten minutes. Will you wait ten minutes?"
+   "Your pictures? They aren't quite dry yet. Please sit down and have a free soda. Don't go away!",
+   "Oh! It's you. I'll fetch your pictures. Please wait here. Don't leave!",
+   "I can't find your ticket. It'll take me ten minutes. Will you wait here for ten minutes?"
   ]
  },
  {
@@ -253,8 +253,8 @@
   "kind": "line",
   "event": "seized",
   "texts": [
-   "Two men had them. With a paper. I'm sorry. I've got the empty envelope, if you want it.",
-   "They're gone, folks. County took them. If I were you I'd be gone too."
+   "Two policemen came and took your pictures. I'm sorry. I couldn't stop them.",
+   "The police have your pictures. They know who you are, so you should leave quickly."
   ]
  },
  {
@@ -262,8 +262,8 @@
   "kind": "line",
   "event": "short",
   "texts": [
-   "Seven came out. You can count them if you like. Seven's a good number.",
-   "One of them stuck to the drum. It happens."
+   "There are only seven pictures. I'm afraid that one of them was spoiled.",
+   "One picture is missing. It stuck to the drum, and I had to throw it away."
   ]
  },
  {
@@ -271,8 +271,8 @@
   "kind": "line",
   "event": "caught",
   "texts": [
-   "All right! All right, here. It was only going to be the one. They pay twenty dollars, do you know what twenty dollars is?",
-   "I was keeping it safe for you. Here. Look how safe it is."
+   "All right, here it is! I only kept one picture. The newspaper pays twenty dollars for them, and I need the money!",
+   "I was only keeping it safe for you! Here, take it back!"
   ]
  },
  {
@@ -280,8 +280,8 @@
   "kind": "line",
   "event": "quiet",
   "texts": [
-   "I'd keep these somewhere else than on you. I didn't say anything. Good afternoon.",
-   "Nice-looking bunch. I've already forgotten them."
+   "I know who you are. Hide these pictures somewhere. I won't tell anybody.",
+   "I saw who's in these pictures, but I won't tell the police."
   ]
  },
  {
@@ -289,8 +289,8 @@
   "kind": "line",
   "event": "trust",
   "texts": [
-   "Give it here. And stand outside, you're letting the light in.",
-   "I'll do it tonight. You weren't here, and neither was it."
+   "Give me the film, and wait outside, please. No light can get into this room.",
+   "I'll develop it tonight, and I won't tell anybody that you were here."
   ]
  },
  {
@@ -298,8 +298,8 @@
   "kind": "line",
   "event": "refuse",
   "texts": [
-   "I do my own plates in there. I don't do strangers'.",
-   "Not for somebody I know as little as I know you."
+   "No, I'm sorry. I only develop my own pictures in there.",
+   "I don't know you well enough to do that for you."
   ]
  },
  {
@@ -307,9 +307,9 @@
   "kind": "line",
   "event": "bystander",
   "texts": [
-   "Hold it! Oh, that's a beauty!",
-   "Stand still a second! ...Got them!",
-   "Nobody'll believe me. Hold it!"
+   "Hold still! I want a picture of you!",
+   "I got them! I took a picture of them!",
+   "Nobody will believe that I saw them! I need a photograph!"
   ]
  },
  {
@@ -317,8 +317,8 @@
   "kind": "line",
   "event": "sold",
   "texts": [
-   "Give it here, I'm not running. Here. It's only a picture.",
-   "Two dollars? It's yours. My wife says I waste film anyway."
+   "Please don't hurt me! You can have the picture. Here!",
+   "Two dollars for my picture? All right, you can have it."
   ]
  },
  {
@@ -326,8 +326,8 @@
   "kind": "line",
   "event": "pays",
   "texts": [
-   "Where did you... How much? No. How much for all of them?",
-   "Put that away. Put it AWAY. Here. Now I never saw you, and you never saw him."
+   "Where did you get that photograph? How much money do you want for it?",
+   "Put that picture away before somebody sees it! Here's your money. Please don't show it to anybody."
   ]
  },
  {
@@ -335,50 +335,50 @@
   "kind": "line",
   "event": "dares",
   "texts": [
-   "Print it. Go on. I've been married to her for thirty years, there's nothing you can tell her.",
-   "You're trying to frighten me with a photograph? Sheriff's got a telephone, friend, and so have I."
+   "Show it to my wife, then. She already knows about it. I won't pay you anything.",
+   "You can't frighten me with a photograph. If you don't leave, I'll telephone the sheriff."
   ]
  },
  {
   "id": "news_evidence_0",
   "kind": "news",
   "event": "evidence",
-  "headline": "POLICE DEVELOP FILM: IT IS {WHO}",
-  "body": "The roll was no longer than a man's thumb. Officers who came by it at {found} had it developed overnight, and this morning {who} looked back at them out of the tray, taken at {place}. Every office in four states will have a print by the end of the week. \"We have been hunting a description,\" said one of them. \"Now we are hunting a face.\""
+  "headline": "POLICE FIND PHOTOGRAPHS OF {WHO}",
+  "body": "Police have found a roll of film at {found}. They developed it overnight, and the pictures show {who} at {place}. Police in four states will get copies this week. \"Until now we only had a description,\" an officer said. \"Now we know their faces.\""
  },
  {
   "id": "news_evidence_1",
   "kind": "news",
   "event": "evidence",
-  "headline": "{WHO}, AS THEY SEE THEMSELVES",
-  "body": "They took these themselves, and for fun. The pictures come from a roll of film which the police found at {found}. They show {who} at {place}, and nobody had asked them to smile. Mothers are requested to look closely, and then to look at whoever has rented the room upstairs."
+  "headline": "{WHO} IN THEIR OWN PHOTOGRAPHS",
+  "body": "Police found a roll of film at {found}, with pictures that the outlaws took of themselves. They show {who} at {place}. Look at these faces carefully. If you know them, telephone the police."
  },
  {
   "id": "news_sold_2",
   "kind": "news",
   "event": "sold",
-  "headline": "OUR READER HAD IT ALL THE TIME",
-  "body": "A photograph has come to this paper from a person who handles a great many and does not usually look. This one shows {who} at {place}. The person asks for no thanks, and was given twenty dollars."
+  "headline": "PHOTOGRAPH OF {WHO} SOLD TO THIS PAPER",
+  "body": "Somebody who develops film for a living has sold this paper a photograph for twenty dollars. It shows {who} at {place}. We have given a copy to the police."
  },
  {
   "id": "news_sent_3",
   "kind": "news",
   "event": "sent",
-  "headline": "{WHO} SEND US THEIR LIKENESS",
-  "body": "It came in the ordinary mail with three cents on it, and a note that this one was better than the last. We print it for the public safety. The editor has been asked by the public's daughters whether there will be others."
+  "headline": "{WHO} SEND PHOTOGRAPH TO THIS PAPER",
+  "body": "This photograph came by mail, with a note. The note says that the last picture we printed was a bad one, and that this one is better. Police have the envelope and are looking for the place where it was mailed."
  },
  {
   "id": "news_bystander_4",
   "kind": "news",
   "event": "bystander",
-  "headline": "MAN WITH A BOX CAMERA STOOD STILL WHEN OTHERS RAN",
-  "body": "He was trying it out on his wife. Behind the wife, somewhat out of focus, is {who}, leaving {place} in a hurry. \"I only pressed it,\" he says. The wife came out very well, too."
+  "headline": "MAN PHOTOGRAPHS OUTLAWS BY CHANCE",
+  "body": "A man was taking a picture of his wife when {who} ran out of {place} behind her. He pressed the button. The outlaws are a little out of focus, but police say that they can be recognized. The picture of his wife is good, too."
  },
  {
   "id": "news_evidence_blank_5",
   "kind": "news",
   "event": "evidence_blank",
-  "headline": "FILM FOUND; SHOWS A DOG",
-  "body": "Four officers and a chemist worked until morning on a roll of film from {found}. It shows a dog, a fence, half of somebody's hat, and the dog again. The inquiry goes on."
+  "headline": "FILM FOUND BY POLICE SHOWS ONLY A DOG",
+  "body": "Police worked all night on a roll of film from {found}, because they hoped to find pictures of the outlaws. It shows a dog, a fence, and the same dog again. They are now looking for the owner of the dog."
  }
 ]

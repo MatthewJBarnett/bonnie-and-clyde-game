@@ -8007,14 +8007,14 @@
  {
   "id": "west_dallas_eagle_ford_road_001",
   "surface": "sign",
-  "text": "BEANS TODAY",
-  "sub": "BEANS TOMORROW"
+  "text": "THE BEAN GROCERY",
+  "sub": "BEANS TOMORROW ALSO"
  },
  {
   "id": "west_dallas_eagle_ford_road_005",
   "surface": "sign",
-  "text": "SECOND CUP FREE",
-  "sub": "FIRST ONE 10c"
+  "text": "SECOND CUP FREE CAFE",
+  "sub": "FIRST CUP 10c"
  },
  {
   "id": "west_dallas_eagle_ford_road_008",

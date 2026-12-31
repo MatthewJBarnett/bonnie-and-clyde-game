@@ -40,6 +40,9 @@ class Art:
         self.all, self.pages = {}, {}
         signs = read(ART, 'signs', 'signs.json')
         self.sets = signs['sets']
+        if os.path.exists(os.path.join(ART, 'signs', 'signs_2.json')):      # drawn later (assets-src/brands/signs.py --more)
+            for fam, s in read(ART, 'signs', 'signs_2.json')['sets'].items():
+                self.sets[fam]['items'] = {**s['items'], **self.sets[fam]['items']}
         for fam, s in self.sets.items():
             for name, it in s['items'].items():
                 page = '%s_%d' % (fam, it['page'])

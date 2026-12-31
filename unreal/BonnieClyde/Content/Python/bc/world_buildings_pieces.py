@@ -70,6 +70,13 @@ class Catalog:
             with open(path, encoding='utf-8') as f:
                 sets = json.load(f)['sets']
             self.brand_signs = {k: sets[k] for k in ('boards', 'painted') if k in sets}
+            # What was drawn later, on pages of its own (assets-src/brands/signs.py --more).
+            later = os.path.join(art, 'brands', 'signs', 'signs_2.json')
+            if os.path.exists(later):
+                with open(later, encoding='utf-8') as f:
+                    for k, more in json.load(f)['sets'].items():
+                        if k in self.brand_signs:
+                            self.brand_signs[k]['items'] = {**more['items'], **self.brand_signs[k]['items']}
         path = os.path.join(art, '..', 'Content', 'Data', 'brand_placements.json')
         if self.brand_signs and os.path.exists(path):
             with open(path, encoding='utf-8') as f:

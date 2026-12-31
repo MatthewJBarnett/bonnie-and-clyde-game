@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 import logos_draw as D, logos_type as T, logos as L
 from logos_draw import Board, A, hexc, noise, sm, mix
-OUT = D.OUT + '/signs'; P = 4096; B = L.brands()
+OUT = (os.path.join(os.environ['BC_SOURCEART'], 'brands') if os.environ.get('BC_SOURCEART') else D.OUT) + '/signs'; P = 4096; B = L.brands()
 _s = importlib.util.spec_from_file_location('signtext', D.ROOT + '/assets-src/buildings/signtext.py'); KIT = importlib.util.module_from_spec(_s); _s.loader.exec_module(KIT)
 SEC = L.SECOND
 def key(t): return zlib.crc32(t.encode())
@@ -239,7 +239,25 @@ def jobs():
         if b['kind'] == 'petrol': add('globe', i, e('')); add('globe', i + '.back', dict(e(''), back=1))
     for c in CUT: add('cutout', c, dict(text=c, k=key(c)))
     return J, use
+MORE = 20      # number of the first page of signs_2.json
+def more():
+    """--more: only what signs.json does not have yet, on pages of their own (from T_<family>_20_BC on) with a list of their own, signs_2.json. Nothing that is there is drawn or written again.
+    Whoever reads signs.json reads signs_2.json as well. The next whole run draws everything on the common pages; then delete signs_2.json and its pages."""
+    J, use = jobs(); had = json.load(open(OUT + '/signs.json')); sets = {}; TX = KIT.TEXTS; news = {}
+    for f in FAM:
+        w, h, fn, ext = FAM[f]; K = [k for k in J[f] if k not in had['sets'].get(f, {}).get('items', {})]; c, r = P // w, P // h; items = {}
+        if not K: continue
+        if f == 'neon': print('neon needs a whole run:', K); continue
+        for pg in range((len(K) + c * r - 1) // (c * r)):
+            ks = K[pg * c * r:(pg + 1) * c * r]; H = P if f in ('boards', 'painted') else h * 2 ** math.ceil(math.log2((len(ks) + c - 1) // c)); im = Image.new('RGB' if ext == 'jpg' else 'RGBA', (P, H), '#7d7263' if ext == 'jpg' else (0, 0, 0, 0))
+            for j, k in enumerate(ks):
+                o = fn(J[f][k]); o, d = (o[0], o[3]) if isinstance(o, tuple) else (o, {}); x, y = j % c * w, j // c * h; im.paste(o, (x, y)); items[k] = dict(page=MORE + pg, uv=[x / P, y / H, w / P, h / H], brand=J[f][k].get('brand'), **d)
+                if f in ('boards', 'painted') and j < len(TX): items[k].update(kit_mesh=('sign_text_' if f == 'boards' else 'wallsign_') + KIT.slug(TX[j]), kit_slot='signs' if f == 'boards' else 'wallpaint')
+            name = f'T_{f}_{MORE + pg}_BC.{ext}'; im.save(f'{OUT}/{name}', **(dict(quality=92, subsampling=0) if ext == 'jpg' else dict(compress_level=5))); print(name, len(ks), flush=True)
+        sets[f] = dict(texture=f'T_{f}_<page>_BC.{ext}', cell=[w, h], metres=METRES[f], items=items); news.update({b: 1 for b, v in use.items() if v.get(f) in items})
+    json.dump(dict(sets=sets, buildings={b: use[b] for b in sorted(news)}), open(OUT + '/signs_2.json', 'w'), indent=0)
 def main():
+    if '--more' in sys.argv: return more()
     a = sys.argv[1:]; J, use = jobs(); sh = None
     if '--sheet' in a: i = a.index('--sheet'); sh = a[i + 1]; a = a[i + 2:]; f = a[0]; w, h, fn, _ = FAM[f]; K = [k for k in J[f] if len(a) < 2 or k in a[1:]]; K = K if len(K) <= 40 else [K[int(j)] for j in np.linspace(0, len(K) - 1, 40)]; O = []; [O.extend(r[:3] if isinstance(r, tuple) else [r]) for r in (fn(J[f][k]) for k in K)]; cw = {4096 // w: w for _ in (0,)} and max(200, min(620, w // 2 if w < 1100 else 600)); D.sheet(O, max(1, 1900 // cw), (cw, cw * h // w), '#7d5344' if f in ('painted', 'ghost') else '#5d5348').save(sh, quality=88); return
     os.makedirs(OUT, exist_ok=True); p = OUT + '/signs.json'; I = json.load(open(p)) if os.path.exists(p) else {}; I.setdefault('sets', {}); TX = KIT.TEXTS

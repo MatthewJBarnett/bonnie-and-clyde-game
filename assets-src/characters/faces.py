@@ -48,7 +48,7 @@ def marks():
 def character(D):
     """the last word on a face: a kind of nose, a kind of mouth, what it does at rest, and a head as large as heads are"""
     if D['preset'] in ('boy', 'girl'): return D
-    r = rng_of(D['id'] + ':character'); sh = D['shape']; fem = D['build']['sex'] == 'female'; age = D['age']; told = D['id'] in ('wd_jones', 'raymond', 'henry_methvin', 'hamer', 'emma_parker', 'cumie_barrow')
+    r = rng_of(D['id'] + ':character' + str(BONES.get(D['id'], ''))); sh = D['shape']; fem = D['build']['sex'] == 'female'; age = D['age']; told = D['id'] in ('wd_jones', 'raymond', 'henry_methvin', 'hamer', 'emma_parker', 'cumie_barrow')
     said = {k: v for k, v in sh.items() if abs(v) >= .7 and k in ('nose/nose-hump', 'nose/nose-width2', 'mouth/mouth-dimples')}
     if not said.get('nose/nose-hump'):
         n = pick_(r, WHOSE.get(D['origin'], NORTH)); D['nose'] = n; f = .5 if told else 1.

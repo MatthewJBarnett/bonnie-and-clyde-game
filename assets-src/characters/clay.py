@@ -4,10 +4,12 @@ import sys; from build import *; import forms
 def bones(i):
     """the finished head of a person: points in mm, middle of the eyes at zero, all heads the same height, so that only shape counts"""
     D = describe(i); M = head(); p = base.person(D['build'], D.get('shape', {}), D.get('tall'), D.get('edit')); D['person'] = p; L = dict(L0); L.update(D['look']); R, _ = forms.apply(M.S @ p.co[M.ids], D, L); return D, R
-def compare_(H):
+def compare_(H, raw=False):
     M = head(); N = to_cm(M.S @ M.P0)[::3]; f = (N[:, 1] > 1.5) & (N[:, 2] > -12) & (N[:, 2] < 6); X = []
     for R in H: q = R[f]; q = q - q.mean(0); X.append((q / np.sqrt((q ** 2).sum(1).mean()) * 72).astype('f4'))
-    X = np.array(X); o = np.zeros((len(X), len(X)))
+    X = np.array(X)
+    if raw: return X
+    o = np.zeros((len(X), len(X)))
     for a in range(len(X)): o[a] = np.sqrt(((X - X[a]) ** 2).sum(2)).mean(1)
     return o
 def compare(H):
@@ -21,10 +23,11 @@ if __name__ == '__main__':
         for i in everyone: D, R = bones(i); sx[i] = D['build']['sex']; R_[i] = R[::3]
         for s_ in ('male', 'female'):
             w = [i for i in everyone if sx[i] == s_]
-            for turn in range(400):
-                d = compare_([R_[i] for i in w]) + np.eye(len(w)) * 99; a, b = np.unravel_index(d.argmin(), d.shape)
+            X = compare_([R_[i] for i in w], True); far = lambda x: np.sqrt(((X - x) ** 2).sum(2)).mean(1); d = np.array([far(x) for x in X]) + np.eye(len(w)) * 99
+            for turn in range(900):
+                a, b = np.unravel_index(d.argmin(), d.shape)
                 if d[a, b] >= least: break
-                i = w[max(a, b)]; faces.BONES[i] = faces.BONES.get(i, 0) + 1; R_[i] = bones(i)[1][::3]
+                k = max(a, b); i = w[k]; faces.BONES[i] = faces.BONES.get(i, 0) + 1; X[k] = compare_([bones(i)[1][::3]], True)[0]; r = far(X[k]); r[k] = 99; d[k] = r; d[:, k] = r
             print(s_, len(w), 'turns', turn, 'nearest now %.2f mm' % d.min(), 'mean of nearest %.2f' % d.min(1).mean(), flush=True)
         json.dump(faces.BONES, open(faces.BONESF, 'w'), indent=0, sort_keys=True); print(len(faces.BONES), 'people with other bones'); sys.exit()
     n, who = sys.argv[1], sys.argv[2].split(','); H = []; clay = dict(name='clay', col=(.42, .39, .35), r=.62, spec=.4)

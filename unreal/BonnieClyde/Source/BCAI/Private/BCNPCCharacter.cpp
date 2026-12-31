@@ -338,12 +338,39 @@ void ABCNPCCharacter::Say(const FString& Line)
 	const FName Kind = GetVoiceKind();
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line)) ? Kind : NAME_None;
+	APawn* To = GetWorld()->GetTimeSeconds() - AskedAt < 0.5 ? WhoAsked.Get() : nullptr;
+	WhoAsked = nullptr;
+	const bool bChatter = !To && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Companion) && Behavior != EBCAIBehavior::Combat && Behavior != EBCAIBehavior::Flee && Behavior != EBCAIBehavior::Cower
+		&& Behavior != EBCAIBehavior::Surrender && Behavior != EBCAIBehavior::Phone;
+	if (bChatter && Perception && !Perception->IsQuietAround(this))
+	{
+		// Never two at once: what is only called in the street is not worth it.
+		return;
+	}
+	Speech.To = To;
+	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line), To != nullptr) ? Kind : NAME_None;
 	Speech.Line = Line;
 	++Speech.Serial;
 	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Speech, this);
 	ShowSpeech();
+}
+
+void ABCNPCCharacter::AnswerTo(APawn* By)
+{
+	WhoAsked = By;
+	AskedAt = GetWorld()->GetTimeSeconds();
+}
+
+bool ABCNPCCharacter::IsAnswering(const APawn* By) const
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!State || !By || Speech.To != By)
+	{
+		return false;
+	}
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Speech.Line, Speech.Voice);
+	return State->GetServerWorldTimeSeconds() - Speech.Time < FMath::Min(3.f, Recorded ? Recorded->Seconds : EstimateSeconds(Speech.Line));
 }
 
 bool ABCNPCCharacter::SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer)
@@ -1575,7 +1602,11 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 	}
 	if (Behavior != EBCAIBehavior::Combat && Behavior != EBCAIBehavior::Flee && Behavior != EBCAIBehavior::Cower && Behavior != EBCAIBehavior::Phone)
 	{
-		OutActions.Add(TEXT("talk"));
+		// The button promises an answer: not while they lie there, and not again before they have finished.
+		if (!bRagdoll && !IsFallen() && !IsAnswering(By) && (!HasAuthority() || GetBrain()))
+		{
+			OutActions.Add(TEXT("talk"));
+		}
 		if (!(Taken & 4) && Identity.Look.ToString().Contains(TEXT("hobo")))
 		{
 			OutActions.Add(TEXT("give"));

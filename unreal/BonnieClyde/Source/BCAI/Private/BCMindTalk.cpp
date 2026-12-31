@@ -8,6 +8,7 @@
 #include "BCNPCCharacter.h"
 #include "BCTestMap.h"
 #include "BCWords.h"
+#include "BCVoiceLines.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -300,9 +301,9 @@ bool UBCMindSubsystem::TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Times)
 		const bool bNow = FMath::Max(Times, 1) == ((Person->GetIdentity().Seed & 1) ? 2 : 1);
 		const FString Small = Player->bMasked || !bNow ? FString() : SmallLife(*Person, false);
 		TArray<FString> Words;
-		if (Small.IsEmpty() || Small.ParseIntoArrayWS(Words) > 10)
+		if (Small.IsEmpty() || Small.ParseIntoArrayWS(Words) > 10 || !BCVoiceLines::FindKind(Small, Person->GetVoiceKind()))
 		{
-			// Ten words at most in the street (docs/unreal/WORDS.md). BCBarks has a short answer.
+			// Ten words at most in the street (docs/unreal/WORDS.md), and only what can be heard. BCBarks has a short answer.
 			return false;
 		}
 		Person->Say(Small);

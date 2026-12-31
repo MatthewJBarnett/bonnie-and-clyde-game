@@ -132,7 +132,10 @@ APawn* FBCNextCheck::FindSpeaker() const
 		const bool bRight = TalkKind == 0 ? bResident && Person->GetAIRole() != EBCAIRole::Police : TalkKind == 1 ? !bResident && Person->GetAIRole() == EBCAIRole::Civilian && Person->GetFaction() == EBCAIFaction::Civilian
 			: TalkKind == 2 ? Person->GetAIRole() == EBCAIRole::Police : TalkKind == 3 ? Person->GetAIRole() == EBCAIRole::Companion : Person->GetPersonName().Contains(TEXT("Doyle"));
 		const double Away = FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation());
-		if (bRight && Away < Near)
+		// Whoever is afraid or fights has no button, and that is right.
+		const EBCAIBehavior Does = Person->GetBehavior();
+		const bool bTalks = TalkKind == 4 || (Does != EBCAIBehavior::Combat && Does != EBCAIBehavior::Flee && Does != EBCAIBehavior::Cower && Does != EBCAIBehavior::Phone && Does != EBCAIBehavior::Surrender);
+		if (bRight && bTalks && Away < Near)
 		{
 			Near = Away;
 			Best = *It;
@@ -146,6 +149,7 @@ void FBCNextCheck::NextTalk()
 	AllUp();
 	++TalkKind;
 	TalkTimes = 0;
+	TalkSkips = 0;
 	TalkLine.Reset();
 	Talker.Reset();
 	Part = 0;
@@ -233,10 +237,6 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 				Friend.Transform = FTransform(FRotator::ZeroRotator, Me()->GetActorLocation() + Me()->GetActorForwardVector() * 200.0);
 				People->SpawnNPC(Friend);
 			}
-			else if (TalkKind == 4)
-			{
-				GEngine->Exec(World(), *(TEXT("BC.Mission.Start ") + Job.ToString()));
-			}
 		}
 		if (T() > 2.0)
 		{
@@ -248,9 +248,16 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 				if (TalkKind == 4)
 				{
 					TalkLine.Reset();
+					TalkTimes = 1;
 					Part = 19;
 				}
 				Next();
+			}
+			else if (TalkKind == 4 && TalkTimes == 1 && T() > 8.0)
+			{
+				// Too far away to have been made.
+				TalkTimes = 2;
+				GEngine->Exec(World(), *(TEXT("BC.Mission.Start ") + Job.ToString()));
 			}
 			else if (T() > 25.0)
 			{
@@ -262,6 +269,22 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 	else if (Part == 1 && T() > 0.8)
 	{
 		TalkLine = Person->GetLastLine();
+		TArray<FName> Actions;
+		Person->GetActions(Me(), Actions);
+		if (!Actions.Contains(FName(TEXT("talk"))))
+		{
+			Tell(FString::Printf(TEXT("  %s has no button now (doing %d): somebody else"), *Person->GetPersonName(), static_cast<int32>(Person->GetBehavior())));
+			Talker = FindSpeaker();
+			if (!Talker.IsValid() || ++TalkSkips > 8)
+			{
+				TalkFault(TEXT("nobody of this kind has the button"));
+				NextTalk();
+				return EResult::Going;
+			}
+			Put(Talker->GetActorLocation() + Talker->GetActorForwardVector() * 150.0 - FVector(0.0, 0.0, 90.0), Talker->GetActorLocation());
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
 		Key(EKeys::E, true);
 		Next();
 	}
@@ -403,9 +426,23 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 	// ---- a job: its first talk, line by line with Space, then the next question
 	else if (Part == 20)
 	{
+		if (Run && Held.Contains(EKeys::E))
+		{
+			Key(EKeys::E, false);
+		}
 		if (!Run)
 		{
-			if (T() > 6.0)
+			// The way a player begins it.
+			if (Other)
+			{
+				LookAt(Other->GetActorLocation() + FVector(0.0, 0.0, 55.0));
+			}
+			const bool bPress = T() > 0.8 && T() < 1.0;
+			if (bPress != Held.Contains(EKeys::E))
+			{
+				Key(EKeys::E, bPress);
+			}
+			if (T() > 8.0)
 			{
 				TalkFault(TEXT("the job did not begin"));
 				NextTalk();

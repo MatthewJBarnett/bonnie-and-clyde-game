@@ -1101,7 +1101,26 @@ FString UBCPerceptionSubsystem::GetCompass(const FVector& From, const FVector& T
 	return Names[((FMath::RoundToInt32(Degrees / 45.0) % 8) + 8) % 8];
 }
 
-bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds)
+bool UBCPerceptionSubsystem::IsQuietAround(const ABCNPCCharacter* Person) const
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	return !Voices.ContainsByPredicate([Person, Now](const FVoice& Voice)
+	{
+		// Two who chat may begin a breath before the other has ended.
+		return Voice.Person.IsValid() && Voice.Until > Now + 0.3 && (Voice.Person == Person ? Voice.bAnswer : FVector::DistSquared(Voice.Person->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(1000.0));
+	});
+}
+
+bool UBCPerceptionSubsystem::IsAnswerNear(const FVector& Where) const
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	return Voices.ContainsByPredicate([&Where, Now](const FVoice& Voice)
+	{
+		return Voice.bAnswer && Voice.Person.IsValid() && Voice.Until > Now && FVector::DistSquared(Voice.Person->GetActorLocation(), Where) < FMath::Square(1000.0);
+	});
+}
+
+bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer)
 {
 	constexpr int32 MostVoices = 3;
 	constexpr double Earshot = 2500.0;
@@ -1120,12 +1139,12 @@ bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seco
 		{
 			Count += FVector::DistSquared(Player.Position, Voice.Person->GetActorLocation()) < FMath::Square(Earshot) ? 1 : 0;
 		}
-		if (Count >= MostVoices)
+		if (Count >= MostVoices && !bAnswer)
 		{
 			return false;
 		}
 	}
-	Voices.Add({ Person, Now + Seconds });
+	Voices.Add({ Person, Now + Seconds, bAnswer });
 	return true;
 }
 

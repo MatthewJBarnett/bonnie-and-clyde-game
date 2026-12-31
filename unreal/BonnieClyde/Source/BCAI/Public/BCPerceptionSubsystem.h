@@ -84,7 +84,11 @@ public:
 	/** bChat: small talk that nobody asked for. In the Grapevine game that is one line in thirty seconds, never beside another voice and never while somebody of a job speaks. */
 	bool MaySpeak(const ABCNPCCharacter* Person, bool bChat = false);
 	/** Whether this one can be heard for so long: at most three voices near any player at once. The others can only be read. */
-	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds);
+	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer = false);
+	/** Server. Nobody within ten metres of them is speaking, and they are not in the middle of an answer themselves. */
+	bool IsQuietAround(const ABCNPCCharacter* Person) const;
+	/** Server. Somebody within ten metres of this place is answering a player. */
+	bool IsAnswerNear(const FVector& Where) const;
 
 private:
 	void OnGameEvent(const FBCEvent& Event);
@@ -127,6 +131,7 @@ private:
 	{
 		TWeakObjectPtr<const ABCNPCCharacter> Person;
 		double Until = 0.0;
+		bool bAnswer = false;
 	};
 	TArray<FVoice> Voices;
 	FDelegateHandle CombatHandle;

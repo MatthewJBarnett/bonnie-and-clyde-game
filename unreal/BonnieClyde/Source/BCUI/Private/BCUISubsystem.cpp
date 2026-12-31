@@ -1990,6 +1990,13 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 	}
 	// Said to this player's face: an answer, a clerk, an officer. As large as the story, long enough to read, and also for whoever has switched off what other people say.
 	const FVector There = Event.Instigator->GetActorLocation();
+	const APlayerController* Mine = GetController();
+	// What one has asked for goes before everything else that is said.
+	if (Mine && Mine->GetPawn() && Person->GetLastAsker() == Mine->GetPawn())
+	{
+		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), FMath::Max(2.8f, 1.6f + 0.065f * Person->GetLastLine().Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f, Event.Instigator.Get(), false);
+		return;
+	}
 	if (FVector::DistSquared(There, Hud.Place) < FMath::Square(450.0) && FMath::Abs(SideOf(Hud.Place, Hud.ViewYaw, There)) < 50.f
 		&& !Subtitles.ContainsByPredicate([&Event](const FBCSubtitleLine& Line) { return !Line.bAmbient && Line.Actor.Get() != Event.Instigator; }))
 	{

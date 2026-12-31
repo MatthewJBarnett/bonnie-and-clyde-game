@@ -104,6 +104,13 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 		// The friend's screen says it. The computer's partner still calls.
 		return false;
 	}
+	static const TSet<FName> Urgent = { TEXT("down"), TEXT("revived"), TEXT("hurt"), TEXT("combat") };
+	const UBCPerceptionSubsystem* Street = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	if (Street && !Urgent.Contains(Event) && Street->IsAnswerNear(Person->GetActorLocation()))
+	{
+		// Somebody is answering a player: a remark would take the words from them.
+		return false;
+	}
 	FPerson& Known = People.FindOrAdd(Person);
 	if (Now - Known.SpokeAt < 40.0)
 	{

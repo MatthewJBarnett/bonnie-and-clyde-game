@@ -83,6 +83,11 @@ private:
 	float TeamSpeed = 0.f;
 	float ReinPull = 0.f;
 	float FlickLeft = 0.f;
+	/** Under the roof of a car: which one, how high it is above the hips, how far they duck. */
+	TWeakObjectPtr<const AActor> RoofOf;
+	float Roof = 0.f;
+	float Duck = 0.f;
+	void FindRoof(ABCCharacter& Person, float DeltaSeconds);
 	void HoldReins(const IBCVehicleInterface* Wagon, float DeltaSeconds);
 	float Pain = 0.f;
 	int32 PainPart = 0;

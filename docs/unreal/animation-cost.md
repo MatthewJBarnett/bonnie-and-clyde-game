@@ -48,6 +48,8 @@ One switch each, 1 on, 0 off as before: `bc.AI.SaveFaces`, `bc.AI.SaveFeet`, `bc
 At most six and the partner, with the full graph within 40 m, less to 120 m. No switch: seven bodies. If one costs more than 0.15 ms on the game thread in `stat anim`, look at `TraceFeet` first (two complex rays in every frame).
 
 ## Before a build with new clips
+The ten, with hats, eyes and roofs: the same with `--cast <folder with <id>/body.glb>`, about ten minutes.
+
 `python3 assets-src/people/check_clips.py --strict` (needs numpy and scipy, no Unreal, two minutes). It moves three real bodies, small, average and tall, through every clip and lists feet in the ground, hands in the body, hands off their things, loops that do not close, sudden turns, steps against speed, and joints beyond what people can do. `--strict` ends with an error above twice a limit.
 31 December: 133 clips, 1,431 values; 87 were over the limit, now 16, none above twice and the largest 1.1 cm or 6 degrees over. A part of the gain is wider limits where a touch or a quick turn is meant (`TOUCH`, `QUICK`, `MAY` in the file, each with its clip); the poses that were wrong were mended.
 

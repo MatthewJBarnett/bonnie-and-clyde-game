@@ -55,6 +55,8 @@ struct FBCAnimFrame
 	/** On the bench of a wagon: reins instead of a wheel. Pull: to the belly, 0 to 1. */
 	bool bTeam = false;
 	bool bReinFlick = false;
+	/** Under a low roof they sink into the seat and lean back, 0 to 1. */
+	float Duck = 0.f;
 	float ReinPull = 0.f;
 	EBCTraverse Traverse = EBCTraverse::None;
 	float TraverseAlpha = 0.f;

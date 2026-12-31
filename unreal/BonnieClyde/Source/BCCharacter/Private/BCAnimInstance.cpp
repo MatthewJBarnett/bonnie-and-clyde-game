@@ -264,6 +264,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	FindBoard(*Person);
 	F.SeatPoint = Seat.Vehicle ? ToWorld.InverseTransformPosition(Person->GetActorLocation()) : FVector::ZeroVector;
+	FindRoof(*Person, DeltaSeconds);
 	// Recoil has no clip of its own, so whatever plays moves the arms.
 	F.bClipHands = IsAnyMontagePlaying();
 	FindIdle(*Person, DeltaSeconds);
@@ -683,6 +684,44 @@ bool UBCAnimInstance::TurnWheel(const ABCCharacter& Person, float DeltaSeconds)
 	F.SillWeight = Cruising > 5.f + F.Seed * 1.3f && !F.bAiming ? 1.f : 0.f;
 	F.SillAt = F.SeatPoint + F.Forward * 24.0 - F.Right * 30.0 + FVector(0.0, 0.0, 41.0);
 	return true;
+}
+
+void UBCAnimInstance::FindRoof(ABCCharacter& Person, float DeltaSeconds)
+{
+	struct FRoof
+	{
+		const TCHAR* Model;
+		float Height;
+	};
+	// From the hips to the metal above the head, cm, measured in the models: assets-src/people/check_clips.py --cast. Every other car has room for a hat.
+	static const FRoof LowRoofs[] = { { TEXT("ford_v8_b400"), 70.f }, { TEXT("plymouth"), 72.f }, { TEXT("chevrolet_confederate"), 73.f }, { TEXT("hudson_police"), 74.f },
+		{ TEXT("packard"), 77.f }, { TEXT("ford_police"), 78.f }, { TEXT("ford_v8_sedan"), 78.f }, { TEXT("ford_model_a"), 79.f } };
+	/** From the hips to the crown of the head, the height of a hat above it, and how much ducking saves. */
+	constexpr float Crown = 78.f;
+	constexpr float HatRoom = 5.f;
+	constexpr float DuckSaves = 8.5f;
+
+	FBCAnimFrame& F = *Frame;
+	const AActor* Car = F.Mode == EBCPoseMode::Seat && (F.SeatPose == EBCSeatPose::Drive || F.SeatPose == EBCSeatPose::Passenger) ? Person.GetSeat().Vehicle.Get() : nullptr;
+	if (RoofOf.Get() != Car)
+	{
+		RoofOf = Car;
+		Roof = 0.f;
+		if (const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Car))
+		{
+			FBCVehicleReadout Readout;
+			Vehicle->GetReadout(Readout);
+			for (const FRoof& Entry : LowRoofs)
+			{
+				Roof = Readout.Model == FName(Entry.Model) ? Entry.Height : Roof;
+			}
+		}
+	}
+	const float Wanted = Roof > 0.f ? FMath::Clamp((Crown + HatRoom + 1.f - Roof) / DuckSaves, 0.f, 1.f) : 0.f;
+	Duck = FMath::FInterpTo(Duck, Wanted, DeltaSeconds, 5.f);
+	F.Duck = Duck;
+	// Where even that is not enough the hat comes off, as it did in those cars.
+	Person.GetAppearance()->SetHatOff(Roof > 0.f && Roof + DuckSaves * Wanted < Crown + HatRoom - 1.f);
 }
 
 void UBCAnimInstance::HoldReins(const IBCVehicleInterface* Wagon, float DeltaSeconds)

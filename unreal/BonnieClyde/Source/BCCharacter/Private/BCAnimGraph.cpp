@@ -1230,6 +1230,25 @@ void FBCBodyNode::Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2])
 void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 {
 	// A curve presses people outwards, the brake throws them forward, and the head follows a little more.
+	if (Frame->Duck > 0.01f)
+	{
+		// Down and ahead on the seat, back against it, chin in; the knees come up, so that the feet stay on the floor.
+		const float Duck = Frame->Duck;
+		Edit.Move(BCBone::Hips, Frame->Forward * (4.0 * Duck) - UpAxis * (6.0 * Duck));
+		Edit.Turn(BCBone::Spine, Around(Frame->Right, -9.f * Duck));
+		Edit.Turn(BCBone::Chest, Around(Frame->Right, -9.f * Duck));
+		Edit.Turn(BCBone::Neck, Around(Frame->Right, 16.f * Duck));
+		const int32 Thighs[2] = { BCBone::UpperLegL, BCBone::UpperLegR };
+		const int32 Shins[2] = { BCBone::LowerLegL, BCBone::LowerLegR };
+		for (int32 Leg = 0; Leg < 2; ++Leg)
+		{
+			if (Bones->Has(Thighs[Leg]) && Bones->Has(Shins[Leg]))
+			{
+				Edit.Turn(Thighs[Leg], Around(Frame->Right, -8.f * Duck));
+				Edit.Turn(Shins[Leg], Around(Frame->Right, 8.f * Duck));
+			}
+		}
+	}
 	const float Side = FMath::Clamp(static_cast<float>(Frame->Acceleration.Y) * 0.008f, -8.f, 8.f);
 	const float Nod = FMath::Clamp(static_cast<float>(-Frame->Acceleration.X) * 0.007f, -4.f, 8.f);
 	// Shoulders go with a wheel that is turned far.

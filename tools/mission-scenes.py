@@ -41,6 +41,8 @@ def judge(W, cam, who, pos, facing, talk):
         if top[1] > 1.12: return 7, 'loses the top of the head'
         if neck[1] < -1: return 7, 'is cut at the neck'
         if (top[1] - foot[1]) / 2 < .1: return 5, f'is {(top[1] - foot[1]) * 50:.0f} hundredths of the picture high'
+    share, what = W.clear(q, z + 160, cam.p[:2], cam.p[2])
+    if share < .92 and what: return 8, f'is hidden by {what}'
     f = facing.get(who)
     if f:
         a, b = (f[0] - q.x, f[1] - q.y), (cam.p[0] - q.x, cam.p[1] - q.y); c = (a[0] * b[0] + a[1] * b[1]) / max(1, math.hypot(*a) * math.hypot(*b))
@@ -63,17 +65,17 @@ def seated(stages, i):
 
 class Scene:
     def __init__(s, W, m, i, st, rows):
-        s.W, s.m, s.i, s.st, s.rows = W, m, i, st, rows; actors, here = rows[0][4], rows[0][5]; s.marks = {q['key']: q for q in st.get('place') or []}; s.spawn = {}
+        s.W, s.m, s.i, s.st, s.rows = W, m, i, st, rows; actors, here = rows[0][4], rows[0][5]; s.marks = {q['key']: q for q in st.get('place') or []}; s.spawn = {}; ever = {}
         for n, x in enumerate(m['stages'][:i + 1]):
             for q in (m.get('spawn') or [] if n == 0 else []) + (x.get('spawn') or []):
-                s.spawn[q['key']] = (q, n)
+                s.spawn[q['key']] = ever[q['key']] = (q, n)
                 for k in range(q.get('count') or 0): s.spawn[f"{q['key']}_{k}"] = (q, n)
             if n < i and x.get('key') in s.spawn and x['type'] in ('escort', 'follow', 'chase', 'rescue'): s.spawn.pop(x['key'], None)
         a0 = rows[0][3]['cam'].get('at'); s.first = mp.resolve(W, a0, actors) if not (isinstance(a0, dict) and a0.get('spawn')) else None; s.first = s.first or here
         s.vehicle = any(isinstance(p, dict) and p.get('spawn') in s.spawn and s.spawn[p['spawn']][0]['type'] == 'vehicle' for r in rows for p in (r[3]['cam'].get('at'), r[3]['cam'].get('look')))
         s.pos = {}; s.facing = {}; s.free = []; s.talk = []; s.look = []; s.seated = seated(m['stages'], i)
         # "clyde_home" and "bean_clyde" are Clyde: whoever plays him is that actor, and nobody else may be put beside them.
-        s.alias = {q[0]['preset']: k for k, q in s.spawn.items() if q[0].get('preset') in FACES and q[0]['type'] == 'ped' and k != q[0]['preset'] and not any(k in (x.get('remove') or []) for x in m['stages'][q[1] + 1:i + 1])}
+        s.alias = {q[0]['preset']: k for k, q in ever.items() if q[0].get('preset') in FACES and q[0]['type'] == 'ped' and k != q[0]['preset'] and not any(k in (x.get('remove') or []) for x in m['stages'][q[1] + 1:i + 1])}
         for r in rows:
             for l in r[3].get('lines') or []:
                 if l[0] not in s.talk and (l[0] in FACES or l[0] in s.spawn and s.spawn[l[0]][0]['type'] == 'ped'): s.talk.append(l[0])

@@ -10,9 +10,10 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
   // "Bonnie Parker" as a speaker is her voice without a body, heard at the same loudness wherever the camera is. "bonnie" is the woman in the picture.
   // Everything of the first part lies within 230 m of the back of the grocery, where the players wait out of sight: people only exist near players.
   cut('January 1930',[
-   shot(on('west_dallas_store','dallas_cafe',.29),[34,9,42],on('west_dallas_store','dallas_cafe',.4),8.5,`Bonnie Parker: This is West Dallas, Texas. It's January 1930.
-    Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{lookUp:6,to:[-8,2,-6],fov:46})],
-   {music:'town',teleport:R('west_dallas_church',0,4),spawn:[
+   // The first picture of the game: along the faces of the people who wait for bread, towards the chapel door. Then the woman who is telling this, on the road.
+   shot('@bread_4',[-2,1.35,1.9],'@bread_mother',4,`Bonnie Parker: This is West Dallas, Texas. It's January 1930.`,{near:'west_dallas_church',to:[2.4,.1,.2],fov:40}),
+   shot('@bonnie',[1.7,1.45,2.3],'@bonnie',4.5,`Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{near:'west_dallas_church',to:[-.6,0,-.4],fov:36})],
+   {music:'town',teleport:R('west_dallas_church',0,4),place:[act('bonnie',F('west_dallas_church',-3,11),'bread_2')],spawn:[
     ...['man_town','worker','worker','man_town','worker'].map((look,i)=>ped('bread_'+i,look,F('west_dallas_church',-2.6-1.2*i,2.4),{name:'Man in the bread line'})),ped('bread_mother','woman_town',F('west_dallas_church',-1.2,2.4),{name:'Woman in the bread line'}),
     who('cumie','Cumie Barrow','woman_town',F('barrow_station',.6,1.6),'cumie_barrow'),
     who('henry_b','Henry Barrow','worker',F('barrow_station',2.6,6.2),'henry_barrow'),
@@ -28,7 +29,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
     clyde: I won't, Mama.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]})],
    {place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
   cut('',[
-   shot('dallas_bank',[-8,2,15],'dallas_bank',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{to:[4,-.2,-3],lookUp:2,fov:40}),
+   shot('@bank_lady',[2.4,1.5,1.5],'@bank_man',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{near:'dallas_bank',to:[-.7,.1,.3],fov:38}),
    shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',2.5,'',{to:[6,0,-3]})],
    {teleport:'dallas_cafe',remove:['bread_0','bread_1','bread_2','bread_3','bread_4','bread_mother','cumie','henry_b','clyde_home','home_car'],
     spawn:[ped('bank_man','man_town',F('dallas_bank',-.8,1.6),{name:'Man at the bank',essential:true}),ped('bank_lady','woman_town',F('dallas_bank',.9,2),{name:'Woman at the bank',essential:true}),
@@ -397,7 +398,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
  setup:{hour:15,weather:'heat',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[
   cut('17 June 1932',[
-   shot('dallas_court',[5,1.7,9],'dallas_court',4,`bonnie: I've been in this jail for eight weeks, Mama, and I haven't heard one word from Clyde.`,{fov:36,to:[-2,0,-1]}),
+   shot('@bonnie',[2.3,1.5,1.5],'@bonnie',4,`bonnie: I've been in this jail for eight weeks, Mama, and I haven't heard one word from Clyde.`,{near:'dallas_court',fov:34,to:[-.4,0,-.3]}),
    shot('@emma',[.8,1.5,1.6],'@emma',5,`emma: They'll ask you today who was with you at that store. If you tell them, you can come home.
     bonnie: I'm not going to tell them, Mama.
     emma: Then at least tell them that you're sorry. Please, Bonnie. I want you home for supper.`,{near:'dallas_court',fov:32})],

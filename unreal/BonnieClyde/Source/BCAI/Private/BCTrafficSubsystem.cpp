@@ -1077,6 +1077,55 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 	}
 }
 
+void UBCTrafficSubsystem::KeepParkingFree(const FVector& Position, float Radius, float Seconds)
+{
+	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
+	const UBCLaneGraphSubsystem* Graph = GetGraph();
+	const UBCPopulationAsset* Asset = GetAsset();
+	if (!IsServer() || !Shared || !Graph || !Asset || Asset->Vehicles.IsEmpty() || Seconds <= 0.f)
+	{
+		return;
+	}
+	const TArray<FBCParkingSpot>& Parking = Graph->GetParking();
+	for (int32 Spot = 0; Spot < Parking.Num(); ++Spot)
+	{
+		if (FVector::DistSquared2D(Parking[Spot].Transform.GetLocation(), Position) > FMath::Square(static_cast<double>(Radius)))
+		{
+			continue;
+		}
+		if (APawn* Vehicle = RealParked.FindRef(Spot).Get())
+		{
+			// The same test as in ReturnParked: only a car that nobody has touched.
+			const FVector Stood = OriginOf(Asset->Vehicles[ParkedModelOf(GetWorld(), *Asset, Parking[Spot].Seed)], Parking[Spot].Transform).GetLocation();
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			FBCVehicleReadout Readout;
+			if (!Car || FVector::Dist2D(Vehicle->GetActorLocation(), Stood) > 80.0)
+			{
+				continue;
+			}
+			Car->GetReadout(Readout);
+			bool bEmpty = true;
+			for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				bEmpty &= Car->GetOccupant(Seat) == nullptr;
+			}
+			if (!bEmpty || Readout.bWrecked || Readout.Health < 0.97f)
+			{
+				continue;
+			}
+			Vehicle->Destroy();
+			RealParked.Remove(Spot);
+		}
+		else if (Shared->IsParkingTaken(Spot))
+		{
+			// Driven away, or kept free already.
+			continue;
+		}
+		Shared->SetParkingTaken(Spot, true);
+		TakenUntil.Add(Spot, Now() + Seconds);
+	}
+}
+
 void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 {
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);

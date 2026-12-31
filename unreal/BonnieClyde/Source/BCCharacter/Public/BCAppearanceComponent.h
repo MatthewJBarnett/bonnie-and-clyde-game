@@ -5,6 +5,7 @@
 #include "BCAppearanceComponent.generated.h"
 
 class ABCCharacter;
+class UStaticMeshComponent;
 class UBCAnimSet;
 class UBCStandInBody;
 class UBCCharacterBody;
@@ -35,6 +36,8 @@ public:
 	const TArray<TObjectPtr<USkeletalMeshComponent>>& GetFaceParts() const { return FaceParts; }
 	/** The owner no longer sees his own head, hair and hat; everybody else and the shadows do. */
 	void SetFirstPerson(bool bFirstPerson);
+	/** Taken off for a while: under a low roof. Each machine by itself. */
+	void SetHatOff(bool bOff);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void BeginPlay() override;
@@ -61,6 +64,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UBCAnimSet> AnimSet;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> Parts;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMeshComponent>> HeadParts;
+	TWeakObjectPtr<UStaticMeshComponent> HatPart;
+	bool bHatOff = false;
 	/** Hair as a mesh, from full to thin. One of them is shown. */
 	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> HairParts;
 	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> HeadMesh;

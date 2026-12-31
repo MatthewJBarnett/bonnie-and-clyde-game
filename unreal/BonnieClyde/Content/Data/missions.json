@@ -10506,9 +10506,9 @@
         "spawn": "finn"
        },
        "from": [
-        2.3,
+        -1.6,
         1.6,
-        1
+        2
        ],
        "look": {
         "spawn": "finn"
@@ -10530,38 +10530,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -733.6,
-       "z": 64.6
-      },
-      "face": {
-       "spawn": "rent_a"
-      }
-     },
-     {
-      "key": "rent_a",
-      "at": {
-       "x": -734.1,
-       "z": 65.9
-      },
-      "face": {
-       "spawn": "finn"
-      }
-     },
-     {
-      "key": "finn",
-      "at": {
-       "x": -712.1,
-       "z": 68.9
-      },
-      "face": {
-       "spawn": "rent_a"
-      }
      }
     ]
    },
@@ -11702,9 +11670,9 @@
       "cam": {
        "at": "dallas_hotel",
        "from": [
-        -17.5,
+        0.3,
         5,
-        0.3
+        17.5
        ],
        "look": "dallas_hotel",
        "fov": 38
@@ -11726,9 +11694,9 @@
       "cam": {
        "at": "dallas_hotel",
        "from": [
-        -16.8,
+        1.7,
         2.2,
-        -2.2
+        12.9
        ],
        "look": "dallas_hotel",
        "fov": 30,
@@ -11767,28 +11735,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 226.9,
-       "z": 730.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 227.4,
-       "z": 729.5
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -12607,9 +12553,9 @@
         "spawn": "teddy"
        },
        "from": [
-        2.8,
+        2.2,
         1.5,
-        1.9
+        2.6
        ],
        "look": {
         "spawn": "teddy"
@@ -12634,9 +12580,9 @@
         "spawn": "gentry"
        },
        "from": [
-        -1.3,
+        -1.8,
         1.6,
-        0.1
+        2.2
        ],
        "look": {
         "spawn": "gentry"
@@ -12659,25 +12605,6 @@
         "Please let us go! We haven't done anything!"
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "mae",
-      "at": {
-       "x": -1686,
-       "z": 392,
-       "indoor": true,
-       "ref": [
-        "in",
-        "ghost_town",
-        2,
-        4
-       ]
-      },
-      "face": {
-       "spawn": "teddy"
-      }
      }
     ]
    },
@@ -13850,28 +13777,6 @@
        ]
       ]
      }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 227,
-       "z": 1805
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 227,
-       "z": 1803.6
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     }
     ]
    },
    {
@@ -14504,9 +14409,9 @@
         "spawn": "clem_yoder"
        },
        "from": [
-        3.4,
+        2.4,
         1.6,
-        7.7
+        3
        ],
        "look": {
         "spawn": "clem_yoder"
@@ -14567,48 +14472,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1409.4,
-       "z": -865
-      },
-      "face": {
-       "spawn": "clem_yoder"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1409.6,
-       "z": -866
-      },
-      "face": {
-       "spawn": "clem_yoder"
-      }
-     },
-     {
-      "key": "clem_yoder",
-      "at": {
-       "x": -1410.8,
-       "z": -865.3
-      },
-      "face": {
-       "spawn": "henderson"
-      }
-     },
-     {
-      "key": "henderson",
-      "at": {
-       "x": -1406.8,
-       "z": -863.3
-      },
-      "face": {
-       "spawn": "clem_yoder"
-      }
      }
     ]
    },
@@ -15917,38 +15780,6 @@
        ]
       ]
      }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 929.3,
-       "z": -966.9
-      },
-      "face": {
-       "spawn": "wendt"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 928.9,
-       "z": -966.1
-      },
-      "face": {
-       "spawn": "wendt"
-      }
-     },
-     {
-      "key": "cobb",
-      "at": {
-       "x": 928,
-       "z": -966.6
-      },
-      "face": {
-       "spawn": "wendt"
-      }
-     }
     ]
    },
    {
@@ -16632,9 +16463,9 @@
         "spawn": "linus"
        },
        "from": [
-        0.3,
+        -1.8,
         1.4,
-        2.8
+        2.2
        ],
        "look": {
         "spawn": "linus"
@@ -16656,28 +16487,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 556.8,
-       "z": 671
-      },
-      "face": {
-       "spawn": "lila_fontaine"
-      }
-     },
-     {
-      "key": "lila_fontaine",
-      "at": {
-       "x": 556.8,
-       "z": 672.4
-      },
-      "face": {
-       "spawn": "linus"
-      }
      }
     ]
    },
@@ -18410,9 +18219,9 @@
         "spawn": "amos_kern"
        },
        "from": [
-        2.8,
+        2.2,
         1.6,
-        2.1
+        2.8
        ],
        "look": {
         "spawn": "amos_kern"
@@ -18433,9 +18242,9 @@
         "spawn": "amos_kern"
        },
        "from": [
-        -1.3,
+        -1.6,
         1.6,
-        1.5
+        1.9
        ],
        "look": {
         "spawn": "amos_kern"
@@ -19329,9 +19138,9 @@
         "spawn": "hob"
        },
        "from": [
-        -3.7,
+        2.4,
         1.6,
-        -0.3
+        2.8
        ],
        "look": {
         "spawn": "hob"
@@ -19358,18 +19167,6 @@
         "I can't remember anything right now."
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "dace_a",
-      "at": {
-       "x": 1549.1,
-       "z": -1573.3
-      },
-      "face": {
-       "spawn": "hob"
-      }
      }
     ]
    },
@@ -20073,9 +19870,9 @@
         "spawn": "doc_quarles"
        },
        "from": [
-        -0.6,
-        1.9,
-        2.7
+        -2.6,
+        1.4,
+        0.8
        ],
        "look": {
         "spawn": "doc_quarles"
@@ -32761,9 +32558,9 @@
       "cam": {
        "at": "boise_city",
        "from": [
-        -1.4,
-        5.5,
-        21.2
+        4.1,
+        5,
+        20.9
        ],
        "look": "boise_store",
        "fov": 38,
@@ -32825,59 +32622,6 @@
         "Today she's going to look for water on Minna Vogel's farm. Minna is a friend of ours. Will you go with Orpha, and find out who is telling the bank?"
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1572.35,
-       "z": -1020.07,
-       "indoor": true,
-       "ref": [
-        "in",
-        "boise_store",
-        0.1,
-        0.6
-       ]
-      },
-      "face": {
-       "spawn": "clem"
-      }
-     },
-     {
-      "key": "clem",
-      "at": {
-       "x": -1573.25,
-       "z": -1019,
-       "indoor": true,
-       "ref": [
-        "in",
-        "boise_store",
-        -1,
-        1.5
-       ]
-      },
-      "face": {
-       "spawn": "orpha"
-      }
-     },
-     {
-      "key": "orpha",
-      "at": {
-       "x": -1570.75,
-       "z": -1020,
-       "indoor": true,
-       "ref": [
-        "in",
-        "boise_store",
-        0,
-        -1
-       ]
-      },
-      "face": {
-       "spawn": "clem"
-      }
      }
     ]
    },
@@ -34694,9 +34438,9 @@
       "cam": {
        "at": "kansas_grain",
        "from": [
-        5.3,
+        6.6,
         1.2,
-        11.4
+        14.2
        ],
        "look": {
         "loc": "kansas_grain",
@@ -34757,38 +34501,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1434.1,
-       "z": -877.2
-      },
-      "face": {
-       "spawn": "vane"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1434.5,
-       "z": -878
-      },
-      "face": {
-       "spawn": "vane"
-      }
-     },
-     {
-      "key": "vane",
-      "at": {
-       "x": -1433.6,
-       "z": -878.5
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -40549,9 +40261,9 @@
         "dz": 0
        },
        "from": [
-        2.1,
+        9.6,
         2,
-        3.3
+        8.8
        ],
        "look": {
         "loc": "revival_tent",
@@ -40585,9 +40297,9 @@
         "dz": -7
        },
        "from": [
-        6.2,
+        2.5,
         1.4,
-        2.3
+        3
        ],
        "look": {
         "spawn": "vesper"
@@ -40608,28 +40320,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -248.2,
-       "z": 1692.6
-      },
-      "face": {
-       "spawn": "lucius"
-      }
-     },
-     {
-      "key": "lucius",
-      "at": {
-       "x": -245.9,
-       "z": 1692.1
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -42561,9 +42251,9 @@
       "cam": {
        "at": "relief_camp",
        "from": [
-        -18.2,
-        3.4,
-        15.6
+        12,
+        2,
+        14
        ],
        "look": {
         "loc": "relief_camp",
@@ -42593,9 +42283,9 @@
         "dz": 0
        },
        "from": [
-        -4,
+        0.7,
         1.7,
-        8.3
+        9.2
        ],
        "look": {
         "spawn": "june"
@@ -42621,42 +42311,6 @@
         "Buy all the bandages Hattie has in her store. Then ring the church bell, so everybody comes to the cellar."
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1309.85,
-       "z": -1235.49,
-       "indoor": true,
-       "ref": [
-        "in",
-        "relief_camp",
-        3,
-        3
-       ]
-      },
-      "face": {
-       "spawn": "june"
-      }
-     },
-     {
-      "key": "june",
-      "at": {
-       "x": -1310.33,
-       "z": -1234.17,
-       "indoor": true,
-       "ref": [
-        "in",
-        "relief_camp",
-        3.9,
-        2
-       ]
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -49178,9 +48832,9 @@
         "spawn": "pike"
        },
        "from": [
-        3.6,
+        3.2,
         1.9,
-        1.1
+        3.5
        ],
        "look": {
         "spawn": "pike"
@@ -49227,25 +48881,6 @@
         "My father didn't write that. He never learned to spell, and he'd never talk to me that way."
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "blanche",
-      "at": {
-       "x": -1672.1,
-       "z": -956.37,
-       "indoor": true,
-       "ref": [
-        "in",
-        "boise_church",
-        0.9,
-        -5.6
-       ]
-      },
-      "face": {
-       "spawn": "pike"
-      }
      }
     ]
    },
@@ -55293,9 +54928,9 @@
         ]
        },
        "from": [
-        26,
+        20,
         3,
-        18.2
+        14
        ],
        "look": {
         "x": -577,
@@ -55454,18 +55089,6 @@
       "faction": "civilian",
       "count": 5,
       "spread": 6
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -566.4,
-       "z": 1329
-      },
-      "face": {
-       "spawn": "tibbs"
-      }
      }
     ]
    },
@@ -56904,9 +56527,9 @@
         ]
        },
        "from": [
-        -12.9,
+        -31.1,
         5,
-        6.1
+        5.7
        ],
        "look": {
         "x": 1623,
@@ -56999,29 +56622,7 @@
      }
     ],
     "weather": "clear",
-    "checkpoint": true,
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1612.2,
-       "z": 97
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1613.1,
-       "z": 98.1
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "checkpoint": true
    },
    {
     "type": "dialogue",
@@ -58660,20 +58261,7 @@
       ]
      }
     ],
-    "weather": "duststorm",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1519,
-       "z": -1058.9
-      },
-      "face": {
-       "x": -1528.9,
-       "z": -1042.7
-      }
-     }
-    ]
+    "weather": "duststorm"
    },
    {
     "type": "choice",
@@ -64062,9 +63650,9 @@
         ]
        },
        "from": [
-        -8,
+        -11.9,
         4,
-        -9
+        -24
        ],
        "look": {
         "x": 1530,
@@ -66221,29 +65809,7 @@
       ]
      }
     ],
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 587.8,
-       "z": -1672.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 589,
-       "z": -1672.1
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "sorrow"
    },
    {
     "type": "switch",
@@ -74163,9 +73729,9 @@
         "level": "tunnel"
        },
        "from": [
-        10.2,
+        3,
         1.7,
-        -4.1
+        4
        ],
        "look": {
         "spawn": "drummond"
@@ -74197,9 +73763,9 @@
         "level": "tunnel"
        },
        "from": [
-        -0.2,
+        -2,
         1.6,
-        3.6
+        3
        ],
        "look": {
         "spawn": "babe"
@@ -74252,28 +73818,6 @@
       "behavior": "idle",
       "essential": true,
       "weapon": "thompson"
-     }
-    ],
-    "place": [
-     {
-      "key": "drummond",
-      "at": {
-       "x": 914.7,
-       "z": -962.3
-      },
-      "face": {
-       "spawn": "babe"
-      }
-     },
-     {
-      "key": "babe",
-      "at": {
-       "x": 920.5,
-       "z": -963.7
-      },
-      "face": {
-       "spawn": "drummond"
-      }
      }
     ]
    },
@@ -96721,9 +96265,9 @@
         "spawn": "odessa"
        },
        "from": [
-        1.1,
+        1.5,
         1.7,
-        3.3
+        2.2
        ],
        "look": {
         "spawn": "odessa"
@@ -96741,38 +96285,6 @@
         "Then who is in the coffin?"
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "tuttle",
-      "at": {
-       "x": 1529.3,
-       "z": 1375.8
-      },
-      "face": {
-       "spawn": "odessa"
-      }
-     },
-     {
-      "key": "odessa",
-      "at": {
-       "x": 1528.1,
-       "z": 1367.8
-      },
-      "face": {
-       "spawn": "tuttle"
-      }
-     },
-     {
-      "key": "amos_kern",
-      "at": {
-       "x": 1529.3,
-       "z": 1357.8
-      },
-      "face": {
-       "spawn": "tuttle"
-      }
      }
     ]
    },
@@ -97943,9 +97455,9 @@
         "dz": 24
        },
        "from": [
-        -21.8,
+        6,
         3,
-        -3.1
+        8
        ],
        "look": "hoover_camp",
        "fov": 46,
@@ -101443,9 +100955,9 @@
         "z": 572
        },
        "from": [
-        21.1,
+        14,
         2.2,
-        8.6
+        18
        ],
        "look": {
         "x": 904,
@@ -101504,28 +101016,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 905,
-       "z": 571.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 905,
-       "z": 570.4
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -105992,28 +105482,6 @@
       "behavior": "idle",
       "faction": "civilian"
      }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 86.2,
-       "z": -491.9
-      },
-      "face": {
-       "spawn": "teague"
-      }
-     },
-     {
-      "key": "teague",
-      "at": {
-       "x": 85.3,
-       "z": -490.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
     ]
    },
    {
@@ -106880,9 +106348,9 @@
         ]
        },
        "from": [
-        -10.5,
+        -9,
         1.4,
-        4.4
+        7
        ],
        "look": {
         "x": -1444,
@@ -106959,28 +106427,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1419.8,
-       "z": -900.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1419.8,
-       "z": -902.2
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -107834,28 +107280,6 @@
         }
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1060.5,
-       "z": -621.9
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1060.5,
-       "z": -623.3
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -109163,9 +108587,9 @@
         ]
        },
        "from": [
-        5.8,
+        3,
         1.7,
-        -0.1
+        5
        ],
        "look": {
         "x": 1128,
@@ -109195,38 +108619,6 @@
         "Then have one now, Percival. I'm paying."
        ]
       ]
-     }
-    ],
-    "place": [
-     {
-      "key": "stan",
-      "at": {
-       "x": 1134.8,
-       "z": -1385.2
-      },
-      "face": {
-       "spawn": "oates"
-      }
-     },
-     {
-      "key": "oates",
-      "at": {
-       "x": 1138,
-       "z": -1358.2
-      },
-      "face": {
-       "spawn": "stan"
-      }
-     },
-     {
-      "key": "maddox",
-      "at": {
-       "x": 1135,
-       "z": -1359.2
-      },
-      "face": {
-       "spawn": "stan"
-      }
      }
     ]
    },
@@ -119055,46 +118447,53 @@
      {
       "cam": {
        "at": {
-        "x": -533.4,
-        "z": 571,
-        "snap": "road",
-        "ref": [
-         "way",
-         "west_dallas_store",
-         "dallas_cafe",
-         0.29
-        ]
+        "spawn": "bread_4"
        },
        "from": [
-        -34,
-        9,
-        42
+        2,
+        1.35,
+        1.9
        ],
        "look": {
-        "x": -441,
-        "z": 573.6,
-        "snap": "road",
-        "ref": [
-         "way",
-         "west_dallas_store",
-         "dallas_cafe",
-         0.4
-        ],
-        "dy": 6
+        "spawn": "bread_mother"
        },
-       "fov": 46,
+       "fov": 40,
        "move": [
-        8,
-        2,
-        -6
+        -2.4,
+        0.1,
+        0.2
        ]
       },
-      "dur": 8.5,
+      "dur": 4,
       "lines": [
        [
         "Bonnie Parker",
         "This is West Dallas, Texas. It's January 1930."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bonnie"
+       },
+       "from": [
+        -1.7,
+        1.45,
+        2.3
        ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 36,
+       "move": [
+        0.6,
+        0,
+        -0.4
+       ]
+      },
+      "dur": 4.5,
+      "lines": [
        [
         "Bonnie Parker",
         "My name is Bonnie Parker. I'm nineteen, and I live here with my mother."
@@ -119108,6 +118507,24 @@
      "z": 535.6,
      "snap": "road"
     },
+    "place": [
+     {
+      "key": "bonnie",
+      "at": {
+       "x": -894,
+       "z": 529,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -3,
+        11
+       ]
+      },
+      "face": {
+       "spawn": "bread_2"
+      }
+     }
+    ],
     "spawn": [
      {
       "key": "bread_0",
@@ -119328,9 +118745,9 @@
         "spawn": "clyde_home"
        },
        "from": [
-        -3.1,
+        -2.5,
         1.3,
-        -1.8
+        -2.5
        ],
        "look": {
         "spawn": "clyde_home"
@@ -119360,9 +118777,9 @@
         "spawn": "cumie"
        },
        "from": [
-        1.9,
+        0.8,
         1.5,
-        0.8
+        -1.9
        ],
        "look": {
         "spawn": "cumie"
@@ -119445,36 +118862,21 @@
      {
       "cam": {
        "at": {
-        "x": 188,
-        "z": 651,
-        "ref": [
-         "front",
-         "dallas_bank",
-         0,
-         -1
-        ]
+        "spawn": "bank_lady"
        },
        "from": [
-        8,
-        2,
-        15
+        -2.4,
+        1.5,
+        1.5
        ],
        "look": {
-        "x": 188,
-        "z": 651,
-        "ref": [
-         "front",
-         "dallas_bank",
-         0,
-         -1
-        ],
-        "dy": 2
+        "spawn": "bank_man"
        },
-       "fov": 40,
+       "fov": 38,
        "move": [
-        -4,
-        -0.2,
-        -3
+        0.7,
+        0.1,
+        0.3
        ]
       },
       "dur": 7,
@@ -120332,9 +119734,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.7,
+        -0.9,
         1.5,
-        1.3
+        1.6
        ],
        "look": {
         "spawn": "bonnie"
@@ -120355,9 +119757,9 @@
         "spawn": "clyde"
        },
        "from": [
-        1.1,
+        1.8,
         1.55,
-        1.3
+        1.2
        ],
        "look": {
         "spawn": "clyde"
@@ -120383,9 +119785,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.4,
-        1.15,
-        1
+        0.5,
+        1.55,
+        1.3
        ],
        "look": {
         "spawn": "bonnie"
@@ -121052,9 +120454,9 @@
         ]
        },
        "from": [
-        5.2,
+        8.5,
         1.8,
-        -13.5
+        -11.7
        ],
        "look": {
         "x": -705,
@@ -121095,9 +120497,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        1.7,
+        0.5,
         1.5,
-        2.3
+        -1.2
        ],
        "look": {
         "spawn": "clyde_guest"
@@ -121186,16 +120588,6 @@
         3,
         9
        ]
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": -707.9,
-       "z": 727.4
       },
       "face": {
        "spawn": "bonnie"
@@ -122042,9 +121434,9 @@
         "spawn": "jailed"
        },
        "from": [
-        -1.7,
+        -1.6,
         1.5,
-        -0.6
+        0.8
        ],
        "look": {
         "spawn": "jailed"
@@ -122130,23 +121522,6 @@
       },
       "face": {
        "spawn": "jailed"
-      }
-     },
-     {
-      "key": "jailed",
-      "at": {
-       "x": 147,
-       "z": 507.5,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        6,
-        -5.8
-       ]
-      },
-      "face": {
-       "spawn": "clyde"
       }
      }
     ]
@@ -122571,26 +121946,7 @@
       "lines": []
      }
     ],
-    "swap": "clyde",
-    "place": [
-     {
-      "key": "jailed",
-      "at": {
-       "x": 147,
-       "z": 507.5,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        6,
-        -5.8
-       ]
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     }
-    ]
+    "swap": "clyde"
    },
    {
     "type": "switch",
@@ -123269,9 +122625,9 @@
         ]
        },
        "from": [
-        -2.1,
+        -18.8,
         3,
-        -18.8
+        -25.4
        ],
        "look": {
         "x": -849,
@@ -123304,9 +122660,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.4,
+        0.9,
         1.5,
-        -3.1
+        -2.2
        ],
        "look": {
         "spawn": "clyde"
@@ -123335,9 +122691,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        5.7,
+        -3.2,
         1.6,
-        5.1
+        -4.9
        ],
        "look": {
         "spawn": "bonnie"
@@ -123435,16 +122791,6 @@
         5,
         8
        ]
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "cumie",
-      "at": {
-       "x": -847.1,
-       "z": 619.9
       },
       "face": {
        "spawn": "clyde"
@@ -124617,9 +123963,9 @@
         ]
        },
        "from": [
-        -16.1,
+        4.2,
         8,
-        7.8
+        22
        ],
        "look": {
         "x": -660,
@@ -124647,29 +123993,7 @@
       ]
      }
     ],
-    "music": "chase",
-    "place": [
-     {
-      "key": "raymond",
-      "at": {
-       "x": -660.1,
-       "z": 58.3
-      },
-      "face": {
-       "spawn": "watchman"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -660.6,
-       "z": 59.1
-      },
-      "face": {
-       "spawn": "watchman"
-      }
-     }
-    ]
+    "music": "chase"
    },
    {
     "type": "lose",
@@ -124952,9 +124276,9 @@
         ]
        },
        "from": [
-        14.7,
+        10,
         2,
-        5.4
+        12
        ],
        "look": {
         "spawn": "bonnie"
@@ -124995,29 +124319,7 @@
     ],
     "music": "sorrow",
     "teleport": "grapevine_road",
-    "swap": "bonnie",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -522,
-       "z": -57
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -522,
-       "z": -58.4
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     }
-    ]
+    "swap": "bonnie"
    },
    {
     "type": "switch",
@@ -125781,9 +125083,9 @@
         "spawn": "priddy"
        },
        "from": [
-        -2,
+        -1,
         2.2,
-        1.5
+        2.3
        ],
        "look": {
         "spawn": "priddy"
@@ -125846,40 +125148,6 @@
       },
       "face": null,
       "clip": "die_back"
-     },
-     {
-      "key": "raymond",
-      "at": {
-       "x": -659.3,
-       "z": 44.81,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_store",
-        -0.6,
-        -4.7
-       ]
-      },
-      "face": {
-       "spawn": "mrs_priddy"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -658.97,
-       "z": 43.93,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_store",
-        -0.9,
-        -5.6
-       ]
-      },
-      "face": {
-       "spawn": "mrs_priddy"
-      }
      }
     ]
    },
@@ -126308,9 +125576,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.2,
+        -0.7,
         1.5,
-        -2.7
+        -1.4
        ],
        "look": {
         "spawn": "clyde"
@@ -126350,28 +125618,6 @@
       "name": "Cumie Barrow",
       "resident": "cumie_barrow",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -849.3,
-       "z": 619.3
-      },
-      "face": {
-       "spawn": "cumie"
-      }
-     },
-     {
-      "key": "cumie",
-      "at": {
-       "x": -848.1,
-       "z": 620
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -126474,35 +125720,21 @@
      {
       "cam": {
        "at": {
-        "x": 150,
-        "z": 526,
-        "ref": [
-         "front",
-         "dallas_court",
-         0,
-         -1
-        ]
+        "spawn": "bonnie"
        },
        "from": [
-        -5,
-        1.7,
-        9
+        -2.3,
+        1.5,
+        1.5
        ],
        "look": {
-        "x": 150,
-        "z": 526,
-        "ref": [
-         "front",
-         "dallas_court",
-         0,
-         -1
-        ]
+        "spawn": "bonnie"
        },
-       "fov": 36,
+       "fov": 34,
        "move": [
-        2,
+        0.4,
         0,
-        -1
+        -0.3
        ]
       },
       "dur": 4,
@@ -126605,42 +125837,6 @@
        }
       ],
       "who": "clyde"
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 156.08,
-       "z": 516.49,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        -3.1,
-        3.2
-       ]
-      },
-      "face": {
-       "spawn": "emma"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": 155,
-       "z": 516.3,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        -2,
-        3
-       ]
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -127414,9 +126610,9 @@
         ]
        },
        "from": [
-        1.4,
+        3,
         2.3,
-        10.7
+        3.9
        ],
        "look": {
         "spawn": "bean_clyde"
@@ -127491,33 +126687,6 @@
       },
       "face": {
        "spawn": "bean_clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -703.56,
-       "z": 730.16,
-       "indoor": true,
-       "ref": [
-        "in",
-        "parker_house",
-        1.4,
-        3.4
-       ]
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": -706.9,
-       "z": 725.4
-      },
-      "face": {
-       "spawn": "clyde"
       }
      }
     ]
@@ -127631,9 +126800,9 @@
         "spawn": "raymond"
        },
        "from": [
-        -2.3,
+        -2,
         1.5,
-        0.6
+        -1.2
        ],
        "look": {
         "spawn": "raymond"
@@ -127739,28 +126908,6 @@
       "name": "Vera Lusby",
       "essential": true
      }
-    ],
-    "place": [
-     {
-      "key": "raymond",
-      "at": {
-       "x": 88.7,
-       "z": -466.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 89.6,
-       "z": -465.7
-      },
-      "face": {
-       "spawn": "raymond"
-      }
-     }
     ]
    },
    {
@@ -127854,9 +127001,9 @@
         "spawn": "sheriff"
        },
        "from": [
-        -3,
+        -4,
         1.6,
-        -3.3
+        2
        ],
        "look": {
         "spawn": "sheriff"
@@ -127959,26 +127106,6 @@
         5,
         14
        ]
-      },
-      "face": {
-       "spawn": "sheriff"
-      }
-     },
-     {
-      "key": "sheriff",
-      "at": {
-       "x": 107.2,
-       "z": -427
-      },
-      "face": {
-       "spawn": "deputy_cobb"
-      }
-     },
-     {
-      "key": "deputy_cobb",
-      "at": {
-       "x": 110.4,
-       "z": -428.1
       },
       "face": {
        "spawn": "sheriff"
@@ -128595,9 +127722,9 @@
         "spawn": "emma"
        },
        "from": [
-        -0.4,
+        -0.7,
         1.5,
-        -2.9
+        -1.6
        ],
        "look": {
         "spawn": "bonnie"
@@ -128635,42 +127762,6 @@
       "name": "Emma Parker",
       "resident": "emma_parker",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -703.6,
-       "z": 731.16,
-       "indoor": true,
-       "ref": [
-        "in",
-        "parker_house",
-        1.4,
-        2.4
-       ]
-      },
-      "face": {
-       "spawn": "emma"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": -703.6,
-       "z": 732.56,
-       "indoor": true,
-       "ref": [
-        "in",
-        "parker_house",
-        1.4,
-        1
-       ]
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -128808,9 +127899,9 @@
         "spawn": "clyde"
        },
        "from": [
-        3.2,
+        1.3,
         1.5,
-        -0.8
+        -2.2
        ],
        "look": {
         "spawn": "clyde"
@@ -128850,9 +127941,9 @@
         ]
        },
        "from": [
-        -3.4,
+        -11.2,
         4,
-        -6.2
+        -20.5
        ],
        "look": {
         "spawn": "emma"
@@ -128900,16 +127991,6 @@
       },
       "face": {
        "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -701.9,
-       "z": 703.3
-      },
-      "face": {
-       "spawn": "clyde"
       }
      }
     ]
@@ -128990,9 +128071,9 @@
         ]
        },
        "from": [
-        17.2,
+        38.2,
         3,
-        1.9
+        4.3
        ],
        "look": {
         "x": -1911,
@@ -129025,9 +128106,9 @@
         "spawn": "nettie"
        },
        "from": [
-        -1.3,
+        0.6,
         1.5,
-        1.4
+        1.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -129685,9 +128766,9 @@
         ]
        },
        "from": [
-        -14.9,
+        -22,
         5,
-        4.7
+        14
        ],
        "look": {
         "x": -1570,
@@ -129723,29 +128804,7 @@
       ]
      }
     ],
-    "music": "explore",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1582.1,
-       "z": -1021
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1582.1,
-       "z": -1022.4
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "explore"
    }
   ],
   "rewards": {
@@ -129820,9 +128879,9 @@
         ]
        },
        "from": [
-        -13.2,
+        -25.4,
         3,
-        9.6
+        9.8
        ],
        "look": {
         "x": 1911,
@@ -129855,9 +128914,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -2,
+        -1.2,
         1.2,
-        -2.6
+        -0.9
        ],
        "look": {
         "spawn": "bonnie"
@@ -129897,28 +128956,6 @@
        "snap": "road"
       },
       "heading": -2.377
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1905,
-       "z": -553.2
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1903.6,
-       "z": -553
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -130737,25 +129774,6 @@
       "name": "Mr. Teasdale, house detective",
       "faction": "civilian"
      }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1623.5,
-       "z": 84.05,
-       "indoor": true,
-       "ref": [
-        "in",
-        "hot_springs",
-        -1.1,
-        -2.9
-       ]
-      },
-      "face": {
-       "spawn": "matron"
-      }
-     }
     ]
    },
    {
@@ -131239,9 +130257,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        2.2,
+        1.5,
         1.4,
-        0.5
+        0.8
        ],
        "look": {
         "spawn": "clyde"
@@ -131277,28 +130295,6 @@
        "snap": "road"
       },
       "heading": 0.264
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 89.6,
-       "z": 1470
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 89.6,
-       "z": 1468.6
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -131372,9 +130368,9 @@
         "spawn": "capn"
        },
        "from": [
-        3.1,
+        1.4,
         2,
-        -1.1
+        -3
        ],
        "look": {
         "spawn": "capn"
@@ -131535,28 +130531,6 @@
        ]
       },
       "label": "Tin cup of water"
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 269.2,
-       "z": 1819.3
-      },
-      "face": {
-       "spawn": "capn"
-      }
-     },
-     {
-      "key": "capn",
-      "at": {
-       "x": 269.2,
-       "z": 1817.5
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -131750,9 +130724,9 @@
         ]
        },
        "from": [
-        -51,
+        -30,
         12,
-        -85
+        -50
        ],
        "look": {
         "x": 275,
@@ -131777,29 +130751,7 @@
      }
     ],
     "flash": "white",
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "capn",
-      "at": {
-       "x": 269.2,
-       "z": 1817.5
-      },
-      "face": {
-       "spawn": "old_aubrey"
-      }
-     },
-     {
-      "key": "old_aubrey",
-      "at": {
-       "x": 261.2,
-       "z": 1801.5
-      },
-      "face": {
-       "spawn": "capn"
-      }
-     }
-    ]
+    "music": "sorrow"
    },
    {
     "type": "jump",
@@ -131854,9 +130806,9 @@
         ]
        },
        "from": [
-        5.5,
+        5,
         1.5,
-        -22
+        -9
        ],
        "look": {
         "spawn": "old_aubrey"
@@ -132045,20 +130997,7 @@
       ]
      }
     ],
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 259.3,
-       "z": 1848.9
-      },
-      "face": {
-       "x": 259.3,
-       "z": 1816.3
-      }
-     }
-    ]
+    "music": "sorrow"
    },
    {
     "type": "cutscene",
@@ -132105,29 +131044,7 @@
     "teleport": "eastham_culvert",
     "outfit": {
      "clyde": "default"
-    },
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 151,
-       "z": 1677
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 150,
-       "z": 1676.5
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    }
    },
    {
     "type": "switch",
@@ -132624,9 +131541,9 @@
         ]
        },
        "from": [
-        -2.1,
+        -10.7,
         4,
-        -25.2
+        -29.8
        ],
        "look": {
         "x": -852,
@@ -132659,9 +131576,9 @@
         "spawn": "emma"
        },
        "from": [
-        2.2,
         1.5,
-        -4.5
+        1.5,
+        -1.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -132794,16 +131711,6 @@
       },
       "face": {
        "spawn": "emma"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": -880,
-       "z": 1424.2
-      },
-      "face": {
-       "spawn": "bonnie"
       }
      }
     ]
@@ -133172,7 +132079,7 @@
        },
        "from": [
         1.3,
-        2.9,
+        1.5,
         1.5
        ],
        "look": {
@@ -133267,18 +132174,6 @@
        ]
       },
       "label": "Can of peppermints"
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -982.9,
-       "z": 758.9
-      },
-      "face": {
-       "spawn": "wd_jones"
-      }
      }
     ]
    },
@@ -133492,19 +132387,6 @@
       "faction": "gang",
       "essential": true
      }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -490,
-       "z": 1036.8
-      },
-      "face": {
-       "x": -500.3,
-       "z": 1048
-      }
-     }
     ]
    },
    {
@@ -133579,9 +132461,9 @@
         ]
        },
        "from": [
-        -8,
+        -16.1,
         1.7,
-        11.2
+        -6
        ],
        "look": {
         "spawn": "jessup"
@@ -133685,16 +132567,6 @@
        "spawn": "clyde"
       },
       "clip": "talk"
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -475.5,
-       "z": 1056.5
-      },
-      "face": {
-       "spawn": "jessup"
-      }
      }
     ]
    },
@@ -134693,9 +133565,9 @@
         ]
        },
        "from": [
-        14.7,
+        7,
         1.8,
-        -2
+        9
        ],
        "look": {
         "spawn": "clyde"
@@ -134756,26 +133628,6 @@
        "x": -523.5,
        "z": -64.8,
        "snap": "road"
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -522.9,
-       "z": -66.3
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -522.9,
-       "z": -67.7
       },
       "face": {
        "spawn": "clyde"
@@ -134976,9 +133828,9 @@
         ]
        },
        "from": [
-        28.2,
+        32.7,
         3,
-        -4
+        -14
        ],
        "look": {
         "x": -1350,
@@ -135131,18 +133983,6 @@
        "snap": "road"
       },
       "heading": 2.649
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1322.2,
-       "z": 69.5
-      },
-      "face": {
-       "spawn": "buck"
-      }
      }
     ]
    },
@@ -135557,9 +134397,9 @@
         "spawn": "buck"
        },
        "from": [
-        3.5,
+        1.6,
         1.5,
-        1.8
+        0.8
        ],
        "look": {
         "spawn": "buck"
@@ -135721,16 +134561,6 @@
         1.5,
         6
        ]
-      },
-      "face": {
-       "spawn": "tuttle"
-      }
-     },
-     {
-      "key": "wd_jones",
-      "at": {
-       "x": -1660.4,
-       "z": 391.6
       },
       "face": {
        "spawn": "tuttle"
@@ -136938,9 +135768,9 @@
         "spawn": "blanche"
        },
        "from": [
-        0.3,
+        -0.7,
         1.5,
-        3.6
+        1.5
        ],
        "look": {
         "spawn": "blanche"
@@ -136960,26 +135790,7 @@
       ]
      }
     ],
-    "flash": "gunburst",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1086.1,
-       "z": -1427.38,
-       "indoor": true,
-       "ref": [
-        "in",
-        "joplin_hideout",
-        -1.1,
-        0.6
-       ]
-      },
-      "face": {
-       "spawn": "blanche"
-      }
-     }
-    ]
+    "flash": "gunburst"
    },
    {
     "type": "wait",
@@ -137132,9 +135943,9 @@
         "spawn": "blanche"
        },
        "from": [
-        1.1,
+        0.7,
         1.4,
-        1.3
+        1.5
        ],
        "look": {
         "spawn": "bonnie"
@@ -137154,43 +135965,7 @@
       ]
      }
     ],
-    "music": "romance",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1082.05,
-       "z": -1427.55,
-       "indoor": true,
-       "ref": [
-        "in",
-        "joplin_hideout",
-        3,
-        0.4
-       ]
-      },
-      "face": {
-       "spawn": "buck"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1083.48,
-       "z": -1428.32,
-       "indoor": true,
-       "ref": [
-        "in",
-        "joplin_hideout",
-        1.5,
-        -0.3
-       ]
-      },
-      "face": {
-       "spawn": "buck"
-      }
-     }
-    ]
+    "music": "romance"
    },
    {
     "type": "interact",
@@ -137884,9 +136659,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -3.4,
+        -2.5,
         1.3,
-        2.9
+        3.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -137918,9 +136693,9 @@
         ]
        },
        "from": [
-        -23.2,
+        -15,
         9,
-        6.2
+        26
        ],
        "look": {
         "x": 1554,
@@ -137987,28 +136762,6 @@
       "name": "Blanche Barrow",
       "faction": "gang",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "wd_jones",
-      "at": {
-       "x": 1541.6,
-       "z": -1571.5
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1542.4,
-       "z": -1573.8
-      },
-      "face": {
-       "spawn": "wd_jones"
-      }
      }
     ]
    },
@@ -138599,9 +137352,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.2,
-        1.1,
-        1.4
+        0.6,
+        1.5,
+        1.3
        ],
        "look": {
         "spawn": "clyde"
@@ -138667,28 +137420,6 @@
       "name": "Detective Arthur Lyle",
       "faction": "police"
      }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1092.1,
-       "z": -1408.5
-      },
-      "face": {
-       "spawn": "dunmore"
-      }
-     },
-     {
-      "key": "dunmore",
-      "at": {
-       "x": 1090.8,
-       "z": -1408.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     }
     ]
    },
    {
@@ -138707,9 +137438,9 @@
         ]
        },
        "from": [
-        13.3,
+        6,
         1.4,
-        7.4
+        10
        ],
        "look": {
         "x": 1085,
@@ -138737,9 +137468,9 @@
         "spawn": "blanche"
        },
        "from": [
-        -1.4,
+        -0.6,
         1.5,
-        0.6
+        1.4
        ],
        "look": {
         "spawn": "blanche"
@@ -139333,28 +138064,6 @@
        ]
       ]
      }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1915.9,
-       "z": -1245.9
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1916.8,
-       "z": -1244.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
     ]
    }
   ],
@@ -139468,7 +138177,7 @@
        },
        "from": [
         1.3,
-        1,
+        1.4,
         0.5
        ],
        "look": {
@@ -139525,19 +138234,6 @@
       "behavior": "work",
       "name": "News-seller",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -74.6,
-       "z": 835.8
-      },
-      "face": {
-       "x": -56.8,
-       "z": 824.9
-      }
      }
     ]
    },
@@ -139669,25 +138365,6 @@
       "behavior": "sit",
       "name": "Her husband",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 295.96,
-       "z": 827.7,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_theatre",
-        2.7,
-        7.2
-       ]
-      },
-      "face": {
-       "spawn": "woman_row"
-      }
      }
     ]
    },
@@ -140146,9 +138823,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        2.7,
         1.4,
-        0.2
+        1.4,
+        -0.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -140176,43 +138853,7 @@
       ]
      }
     ],
-    "music": "tension",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 100.98,
-       "z": 773.68,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_paper",
-        2.7,
-        -3.5
-       ]
-      },
-      "face": {
-       "spawn": "opal"
-      }
-     },
-     {
-      "key": "opal",
-      "at": {
-       "x": 100.5,
-       "z": 775,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_paper",
-        4,
-        -4
-       ]
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "tension"
    },
    {
     "type": "jump",
@@ -141589,20 +140230,7 @@
       ]
      }
     ],
-    "music": "blues",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 956.3,
-       "z": 805.9
-      },
-      "face": {
-       "x": 969.5,
-       "z": 797.2
-      }
-     }
-    ]
+    "music": "blues"
    }
   ],
   "rewards": {
@@ -142033,9 +140661,9 @@
         ]
        },
        "from": [
-        -11.4,
+        -14.3,
         2,
-        -5.4
+        -6.8
        ],
        "look": {
         "x": -839,
@@ -142068,9 +140696,9 @@
         "spawn": "mrs_pritch"
        },
        "from": [
-        -1.4,
+        -0.1,
         1.5,
-        -0.3
+        -1.8
        ],
        "look": {
         "spawn": "mrs_pritch"
@@ -142165,23 +140793,6 @@
       },
       "face": null,
       "clip": "sleep"
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -838.01,
-       "z": -43.52,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        2.1,
-        -2.2
-       ]
-      },
-      "face": {
-       "spawn": "mrs_pritch"
-      }
      }
     ]
    },
@@ -142522,9 +141133,9 @@
         "spawn": "mrs_pritch"
        },
        "from": [
-        -2.9,
+        -0.3,
         1.5,
-        1.2
+        -2.4
        ],
        "look": {
         "spawn": "pritch_daughter"
@@ -142823,9 +141434,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -2,
+        -1.6,
         1.3,
-        -0.5
+        0
        ],
        "look": {
         "spawn": "bonnie"
@@ -142882,29 +141493,7 @@
       "lines": []
      }
     ],
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -1122.6,
-       "z": -643.7
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -1121.9,
-       "z": -644.5
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "sorrow"
    }
   ],
   "rewards": {
@@ -145352,9 +143941,9 @@
         ]
        },
        "from": [
-        8.6,
+        14.3,
         4,
-        -18.8
+        -31.3
        ],
        "look": {
         "x": 578,
@@ -146022,28 +144611,6 @@
       "heading": 0.726,
       "locked": true
      }
-    ],
-    "place": [
-     {
-      "key": "blanche",
-      "at": {
-       "x": 589.4,
-       "z": -1683.6
-      },
-      "face": {
-       "spawn": "coyle"
-      }
-     },
-     {
-      "key": "coyle",
-      "at": {
-       "x": 589.8,
-       "z": -1684.6
-      },
-      "face": {
-       "spawn": "blanche"
-      }
-     }
     ]
    },
    {
@@ -146536,9 +145103,9 @@
         ]
        },
        "from": [
-        7.9,
+        20,
         3,
-        17
+        24
        ],
        "look": {
         "x": 151,
@@ -146602,39 +145169,7 @@
      }
     ],
     "music": "sorrow",
-    "teleport": "dexfield_park",
-    "place": [
-     {
-      "key": "blanche",
-      "at": {
-       "x": 159.3,
-       "z": -1867.6
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 160.7,
-       "z": -1867.4
-      },
-      "face": {
-       "spawn": "blanche"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 160.2,
-       "z": -1866.5
-      },
-      "face": {
-       "spawn": "blanche"
-      }
-     }
-    ]
+    "teleport": "dexfield_park"
    }
   ],
   "rewards": {
@@ -146713,9 +145248,9 @@
         ]
        },
        "from": [
-        3.5,
+        24,
         5,
-        22.8
+        30
        ],
        "look": {
         "x": 151,
@@ -146748,9 +145283,9 @@
         "spawn": "buck"
        },
        "from": [
-        -1.4,
+        -0.8,
         1.2,
-        2.5
+        1.5
        ],
        "look": {
         "spawn": "blanche"
@@ -146901,18 +145436,6 @@
        ]
       },
       "label": "Five clean plates"
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 156,
-       "z": -1861.7
-      },
-      "face": {
-       "spawn": "buck"
-      }
      }
     ]
    },
@@ -147521,19 +146044,7 @@
      }
     ],
     "music": "shootout",
-    "flash": "gunburst",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 156.2,
-       "z": -1858.5
-      },
-      "face": {
-       "spawn": "blanche"
-      }
-     }
-    ]
+    "flash": "gunburst"
    },
    {
     "type": "jump",
@@ -148114,9 +146625,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -1.7,
+        -1,
         1.5,
-        2.9
+        1.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -148148,28 +146659,6 @@
        "snap": "road"
       },
       "heading": 1.103
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 762.8,
-       "z": 336.2
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 764.2,
-       "z": 336.4
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -150292,9 +148781,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.8,
+        -0.7,
         1.4,
-        2.5
+        1.4
        ],
        "look": {
         "spawn": "clyde"
@@ -150327,28 +148816,6 @@
       },
       "heading": 1.022,
       "color": 1315860
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 151,
-       "z": 1690
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 152.2,
-       "z": 1689.3
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -150516,9 +148983,9 @@
         "spawn": "palmer"
        },
        "from": [
-        0.8,
+        -1,
         1.5,
-        1.4
+        1.8
        ],
        "look": {
         "spawn": "rudd"
@@ -150587,28 +149054,6 @@
       "name": "Guard Ellis Rudd",
       "faction": "civilian",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "palmer",
-      "at": {
-       "x": 192.3,
-       "z": 1691.4
-      },
-      "face": {
-       "spawn": "rudd"
-      }
-     },
-     {
-      "key": "rudd",
-      "at": {
-       "x": 185.5,
-       "z": 1690.3
-      },
-      "face": {
-       "spawn": "palmer"
-      }
      }
     ]
    },
@@ -151132,9 +149577,9 @@
         "spawn": "clyde"
        },
        "from": [
-        1.9,
+        1.1,
         1.5,
-        -1.2
+        -0.7
        ],
        "look": {
         "spawn": "clyde"
@@ -151160,39 +149605,7 @@
      }
     ],
     "teleport": "revival_tent",
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "henry_methvin",
-      "at": {
-       "x": -244.3,
-       "z": 1691.9
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -243.1,
-       "z": 1691.2
-      },
-      "face": {
-       "spawn": "henry_methvin"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -245.7,
-       "z": 1691.7
-      },
-      "face": {
-       "spawn": "henry_methvin"
-      }
-     }
-    ]
+    "music": "sorrow"
    }
   ],
   "rewards": {
@@ -151840,9 +150253,9 @@
         "spawn": "raymond"
        },
        "from": [
-        3.1,
+        -0.7,
         1.5,
-        1.5
+        1.4
        ],
        "look": {
         "spawn": "raymond"
@@ -151882,16 +150295,6 @@
        "x": 760.3,
        "z": 351,
        "snap": "road"
-      },
-      "face": {
-       "spawn": "raymond"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 764.2,
-       "z": 348.2
       },
       "face": {
        "spawn": "raymond"
@@ -152210,9 +150613,9 @@
         ]
        },
        "from": [
-        4.5,
-        4.4,
-        7.2
+        10,
+        3,
+        16
        ],
        "look": {
         "x": 150,
@@ -152254,9 +150657,9 @@
         "spawn": "hamer"
        },
        "from": [
-        -2.6,
+        -0.8,
         1.6,
-        2.9
+        1.6
        ],
        "look": {
         "spawn": "hamer"
@@ -152328,42 +150731,6 @@
       "name": "Frank Hamer",
       "faction": "civilian",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "sutter",
-      "at": {
-       "x": 151,
-       "z": 515.3,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        2,
-        2
-       ]
-      },
-      "face": {
-       "spawn": "hamer"
-      }
-     },
-     {
-      "key": "hamer",
-      "at": {
-       "x": 153,
-       "z": 514.3,
-       "indoor": true,
-       "ref": [
-        "in",
-        "dallas_court",
-        0,
-        1
-       ]
-      },
-      "face": {
-       "spawn": "sutter"
-      }
      }
     ]
    },
@@ -153230,28 +151597,6 @@
       "faction": "civilian",
       "essential": true
      }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 335.5,
-       "z": -259.2
-      },
-      "face": {
-       "spawn": "hamer_c"
-      }
-     },
-     {
-      "key": "hamer_c",
-      "at": {
-       "x": 335,
-       "z": -257.9
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
     ]
    }
   ],
@@ -153406,19 +151751,6 @@
        ]
       },
       "label": "Rabbit in a box"
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -110,
-       "z": 79.3
-      },
-      "face": {
-       "x": -111.3,
-       "z": 81.8
-      }
      }
     ]
    },
@@ -153848,38 +152180,6 @@
       },
       "heading": 0
      }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -521,
-       "z": -48.4
-      },
-      "face": {
-       "spawn": "weldon"
-      }
-     },
-     {
-      "key": "weldon",
-      "at": {
-       "x": -521.4,
-       "z": -47.1
-      },
-      "face": {
-       "spawn": "lusk"
-      }
-     },
-     {
-      "key": "lusk",
-      "at": {
-       "x": -521.4,
-       "z": -43.1
-      },
-      "face": {
-       "spawn": "weldon"
-      }
-     }
     ]
    },
    {
@@ -153970,9 +152270,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.7,
+        -0.5,
         1.4,
-        1.6
+        1.2
        ],
        "look": {
         "spawn": "bonnie"
@@ -154019,17 +152319,6 @@
       },
       "face": null,
       "clip": "die_back"
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -522,
-       "z": -57
-      },
-      "face": {
-       "x": -492.4,
-       "z": -22.4
-      }
      }
     ]
    },
@@ -154308,9 +152597,9 @@
         "spawn": "henry_methvin"
        },
        "from": [
-        -1.6,
+        -0.8,
         1.5,
-        0.5
+        1.5
        ],
        "look": {
         "spawn": "henry_methvin"
@@ -154504,9 +152793,9 @@
         ]
        },
        "from": [
-        -19.5,
+        -30.3,
         5,
-        -2.5
+        12.6
        ],
        "look": {
         "x": 825,
@@ -154622,28 +152911,6 @@
        ]
       },
       "label": "Pit prop"
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 818.7,
-       "z": -1007
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 819.2,
-       "z": -1008.3
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -154888,9 +153155,9 @@
         "spawn": "boyle"
        },
        "from": [
-        -0.4,
+        -1.2,
         1.4,
-        -1.6
+        -1.2
        ],
        "look": {
         "spawn": "boyle"
@@ -155557,9 +153824,9 @@
         ]
        },
        "from": [
-        -11.7,
+        17.4,
         3,
-        27.4
+        -2.1
        ],
        "look": {
         "spawn": "boyle2"
@@ -155593,28 +153860,6 @@
       "name": "Chief Warren Ingram",
       "faction": "civilian",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 57.1,
-       "z": -428
-      },
-      "face": {
-       "spawn": "boyle2"
-      }
-     },
-     {
-      "key": "boyle2",
-      "at": {
-       "x": 57.1,
-       "z": -426.6
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    }
@@ -157196,9 +155441,9 @@
         ]
        },
        "from": [
-        -12.6,
+        -25.7,
         3,
-        9
+        2.5
        ],
        "look": {
         "x": 1458,
@@ -157232,9 +155477,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.1,
+        -1.2,
         1.5,
-        -2.9
+        -1.9
        ],
        "look": {
         "spawn": "clyde"
@@ -157299,28 +155544,6 @@
        ]
       },
       "label": "Hammer and nails"
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1448.5,
-       "z": 1702.1
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1449.7,
-       "z": 1702.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -158535,9 +156758,9 @@
         ]
        },
        "from": [
-        14.9,
+        13,
         2,
-        -5.3
+        -9
        ],
        "look": {
         "spawn": "hamer"
@@ -158566,9 +156789,9 @@
         "spawn": "ivy_c"
        },
        "from": [
-        -0.8,
+        1.5,
         1.4,
-        3.6
+        0.8
        ],
        "look": {
         "spawn": "ivy_c"
@@ -158662,38 +156885,6 @@
       "name": "Ivy Methvin",
       "resident": "ivy_methvin",
       "essential": true
-     }
-    ],
-    "place": [
-     {
-      "key": "kern",
-      "at": {
-       "x": 1531,
-       "z": 1370.8
-      },
-      "face": {
-       "spawn": "hamer"
-      }
-     },
-     {
-      "key": "hamer",
-      "at": {
-       "x": 1531,
-       "z": 1367.8
-      },
-      "face": {
-       "spawn": "kern"
-      }
-     },
-     {
-      "key": "ivy_c",
-      "at": {
-       "x": 1532,
-       "z": 1365.8
-      },
-      "face": {
-       "spawn": "kern"
-      }
      }
     ]
    },
@@ -159118,9 +157309,9 @@
         ]
        },
        "from": [
-        -9.2,
+        -12.2,
         1.7,
-        3.4
+        1.1
        ],
        "look": {
         "spawn": "ava_n"
@@ -159149,9 +157340,9 @@
         "spawn": "ava_n"
        },
        "from": [
-        -2.9,
+        -0.9,
         1.5,
-        2
+        -1.3
        ],
        "look": {
         "spawn": "ava_n"
@@ -159235,16 +157426,6 @@
         0,
         1
        ]
-      },
-      "face": {
-       "spawn": "ava_n"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1447.6,
-       "z": 1702.6
       },
       "face": {
        "spawn": "ava_n"
@@ -159414,29 +157595,7 @@
       ]
      }
     ],
-    "music": "romance",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1448.5,
-       "z": 1702.1
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1449,
-       "z": 1700.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "romance"
    }
   ],
   "rewards": {
@@ -159543,9 +157702,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -2.4,
-        1,
-        -1.1
+        -0.9,
+        1.4,
+        -1.3
        ],
        "look": {
         "spawn": "clyde"
@@ -159629,28 +157788,6 @@
        ]
       },
       "label": "Magazine"
-     }
-    ],
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": 1448.5,
-       "z": 1702.1
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1448.5,
-       "z": 1700.7
-      },
-      "face": {
-       "spawn": "clyde"
-      }
      }
     ]
    },
@@ -161900,9 +160037,9 @@
         ]
        },
        "from": [
-        -20.5,
+        -20.7,
         2.6,
-        -3.5
+        1.9
        ],
        "look": {
         "x": 1458,
@@ -161940,9 +160077,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.2,
+        -0.9,
         1.5,
-        -2
+        -1.3
        ],
        "look": {
         "spawn": "clyde"
@@ -163908,9 +162045,9 @@
         ]
        },
        "from": [
-        5.4,
+        18,
         2.2,
-        7.2
+        24
        ],
        "look": {
         "spawn": "ivy"
@@ -164095,39 +162232,7 @@
       ]
      }
     ],
-    "music": null,
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": 1718,
-       "z": 1932.1
-      },
-      "face": {
-       "spawn": "bank_1"
-      }
-     },
-     {
-      "key": "bank_1",
-      "at": {
-       "x": 1718,
-       "z": 1933.5
-      },
-      "face": {
-       "spawn": "bank_3"
-      }
-     },
-     {
-      "key": "bank_3",
-      "at": {
-       "x": 1718,
-       "z": 1933.5
-      },
-      "face": {
-       "spawn": "bank_1"
-      }
-     }
-    ]
+    "music": null
    },
    {
     "type": "sneak",
@@ -164303,9 +162408,9 @@
         ]
        },
        "from": [
-        9.3,
+        7,
         1.7,
-        7.8
+        10
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164343,9 +162448,9 @@
         "spawn": "hamer_e"
        },
        "from": [
-        0.3,
+        -0.7,
         1.6,
-        3.6
+        1.5
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164410,28 +162515,6 @@
       "resident": "amos_kern",
       "essential": true,
       "faction": "civilian"
-     }
-    ],
-    "place": [
-     {
-      "key": "hamer_e",
-      "at": {
-       "x": 1716.9,
-       "z": 1923.7
-      },
-      "face": {
-       "spawn": "kern_e"
-      }
-     },
-     {
-      "key": "kern_e",
-      "at": {
-       "x": 1717.6,
-       "z": 1926.1
-      },
-      "face": {
-       "spawn": "hamer_e"
-      }
      }
     ]
    },
@@ -164691,28 +162774,6 @@
       },
       "label": "Pot of red beans",
       "quest": true
-     }
-    ],
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -492.7,
-       "z": 1034
-      },
-      "face": {
-       "spawn": "pie_man"
-      }
-     },
-     {
-      "key": "pie_man",
-      "at": {
-       "x": -493.4,
-       "z": 1034.8
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
      }
     ]
    },
@@ -165197,9 +163258,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -2.7,
+        -1.4,
         1.5,
-        0.2
+        -0.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -165224,29 +163285,7 @@
      }
     ],
     "music": "sorrow",
-    "teleport": "dallas_boxing",
-    "place": [
-     {
-      "key": "clyde",
-      "at": {
-       "x": -226.1,
-       "z": 764
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     },
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -225.6,
-       "z": 765.3
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     }
-    ]
+    "teleport": "dallas_boxing"
    },
    {
     "type": "goto",
@@ -165296,9 +163335,9 @@
         ]
        },
        "from": [
-        4.4,
+        22,
         3,
-        11.4
+        -16
        ],
        "look": {
         "x": -87,
@@ -165342,29 +163381,7 @@
       ]
      }
     ],
-    "music": "romance",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -74.6,
-       "z": 835.8
-      },
-      "face": {
-       "spawn": "clyde"
-      }
-     },
-     {
-      "key": "clyde",
-      "at": {
-       "x": -74.6,
-       "z": 834.4
-      },
-      "face": {
-       "spawn": "bonnie"
-      }
-     }
-    ]
+    "music": "romance"
    },
    {
     "type": "jump",
@@ -165437,29 +163454,7 @@
       ]
      }
     ],
-    "music": "sorrow",
-    "place": [
-     {
-      "key": "bonnie",
-      "at": {
-       "x": -709.3,
-       "z": 726.1
-      },
-      "face": {
-       "spawn": "emma"
-      }
-     },
-     {
-      "key": "emma",
-      "at": {
-       "x": -707.9,
-       "z": 726.4
-      },
-      "face": {
-       "spawn": "hamer"
-      }
-     }
-    ]
+    "music": "sorrow"
    },
    {
     "type": "ending",
@@ -165532,9 +163527,9 @@
         ]
        },
        "from": [
-        -1.3,
+        -2.2,
         3,
-        -14.6
+        -24.3
        ],
        "look": {
         "x": 330,
@@ -166197,9 +164192,9 @@
         "spawn": "clyde"
        },
        "from": [
-        4.2,
-        2.95,
-        -1.9
+        0.2,
+        1.55,
+        -2.1
        ],
        "look": {
         "spawn": "clyde"

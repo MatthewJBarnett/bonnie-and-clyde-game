@@ -419,6 +419,14 @@ void UBCAIWorldComponent::GetTraffic(const FVector& Position, float Radius, TArr
 	}
 }
 
+void UBCAIWorldComponent::KeepParkingFree(const FVector& Position, float Radius, float Seconds)
+{
+	if (UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())
+	{
+		Traffic->KeepParkingFree(Position, Radius, Seconds);
+	}
+}
+
 void UBCAIWorldComponent::CloseRoad(const FVector& Position, float Radius, float Seconds)
 {
 	if (UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())

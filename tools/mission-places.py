@@ -496,9 +496,33 @@ def write(W):
             run += math.dist(a[:2], b[:2])
             if run > 600: rows.append(b); run = 0
         tunnels[i] = [[m(p[1]), m(-p[0])] for p in rows + [T[-1]]]
+    # The road past the door of each place: points every 10 m, 12 to each side, straight on at crossings.
+    roads = {}
+    def walk(e, k, w, start):
+        out, need, at = [], 1000, start; seen = {e['id']}; pts = e['pts'][k + 1:] if w > 0 else e['pts'][:k + 1][::-1]
+        while len(out) < 12:
+            for p in pts:
+                d = math.dist(at[:2], p[:2])
+                while d >= need and len(out) < 12: t = need / d; at = (at[0] + (p[0] - at[0]) * t, at[1] + (p[1] - at[1]) * t); out.append(at); d = math.dist(at[:2], p[:2]); need = 1000
+                need -= d; at = p
+            if len(out) >= 12: break
+            n = e['b'] if w > 0 else e['a']; tail = pts[-3:] if len(pts) > 1 else [start, *pts]; hx, hy = tail[-1][0] - tail[0][0], tail[-1][1] - tail[0][1]; best = None
+            for _, _, q, v in W.graph[n]:
+                if q['id'] in seen or len(q['pts']) < 2: continue
+                P = q['pts'] if v > 0 else q['pts'][::-1]; j = min(3, len(P) - 1); gx, gy = P[j][0] - P[0][0], P[j][1] - P[0][1]; c = (hx * gx + hy * gy) / max(1, math.hypot(hx, hy) * math.hypot(gx, gy))
+                if best is None or c > best[0]: best = (c, q, v, P)
+            if not best or best[0] < -.2: break
+            _, e, w, pts = best; seen.add(e['id'])
+        return out
+    for k in sorted(W.places):
+        l = W.places[k]; h = W.by.get(k)
+        if l['type'] == 'town': continue
+        x, y = h.world(*h.entrance[:2]) if h else (l['ux'], l['uy']); q = W.roads.near(x, y, 16000)
+        if not q: continue
+        e = W.edges[q[2]]; i = min(range(len(e['pts']) - 1), key=lambda i: math.dist(e['pts'][i][:2], q[3][:2]) + math.dist(e['pts'][i + 1][:2], q[3][:2])); a, b = walk(e, i, -1, q[3]), walk(e, i, 1, q[3]); roads[k] = [m(q[1]), len(a), *[[m(p[1]), m(-p[0])] for p in a[::-1] + [q[3]] + b]]
     with open(os.path.join(ROOT, 'src', 'content', 'missions', '_ground.js'), 'w', encoding='utf-8') as f:
         f.write('// Written by tools/mission-places.py --write from the data the map is made of. Not by hand.\n// house: place: [x, z, half across the front, half deep, yaw in Unreal, 1 with a cellar, the entrance point in the frame of the house (to the front, to the right) and the way out of the door]; tunnels: points every 6 m from the first entrance, x and z.\n')
-        f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n')
+        f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n// place: half the width of the road past its door, the number of the point at the door, points every 10 m\nexport const ROADS=' + json.dumps(roads, separators=(',', ':')) + ';\n')
 
 
 def cameras(W):

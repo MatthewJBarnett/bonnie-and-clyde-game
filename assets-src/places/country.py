@@ -177,6 +177,18 @@ def burnt_house(b):
     b.mat('coal'); [b.beam((x, y, z), (x + math.cos(t) * L, y + math.sin(t) * L, z2), .15, .17) for x, y, z, t, L, z2 in ((-3.5, -2.6, .1, .7, 4.4, 1.5), (-.6, 2.4, .2, -1.0, 4.0, .25), (.5, -2.8, .15, 1.9, 3.8, 1.9), (3.8, 2.6, .1, 3.6, 4.6, .4), (3.4, -2.6, 0, 1.57, .1, 2.2), (-3.9, 2.7, 0, 1.57, .1, 1.7), (-1.5, -1.0, .2, .2, 3.0, .3))]
     b.mat('grey_iron').box((.4, .9, .55), (.8, .6, .55), ch=.03); [b.cyl((.4 + sx * .32, .9 + sy * .22, 0), (.4 + sx * .32, .9 + sy * .22, .3), .03, seg=6) for sx in S2 for sy in S2]; b.cyl((.6, 1.1, .8), (.75, 1.3, 1.9), .08, seg=12); b.mat('rusty'); b.box((-1.0, 1.7, .5), (.05, 1.3, .8)); [b.cyl((-1.0, 1.1 + i * .15, .2), (-1.0, 1.1 + i * .15, .9), .012, seg=5) for i in range(9)]
 
+def brush_arbor(b):
+    """Where country people held their meetings in summer: forked poles, cut branches for a roof, slab benches, a box to preach from."""
+    r = random.Random(23)
+    for x in (-3.4, 0, 3.4):
+        for y in (-4.5, -1.5, 1.5, 4.5): b.mat('timber').cyl((x + r.uniform(-.1, .1), y, -.3), (x + r.uniform(-.12, .12), y + r.uniform(-.12, .12), 2.55 + r.uniform(-.08, .08)), .085, .065, seg=10)
+        b.cyl((x, -5.0, 2.55), (x + .1, 5.0, 2.6), .075, .055, seg=10)
+    [b.cyl((-3.9, -4.9 + i * .75, 2.68), (3.9, -4.9 + i * .75 + r.uniform(-.2, .2), 2.70), .04, .03, seg=7) for i in range(14)]; b.mat('oldwood')
+    for i in range(420): x, y, t, L = r.uniform(-3.9, 3.9), r.uniform(-5.1, 5.1), r.uniform(0, 6.28), r.uniform(.5, 1.7); z = 2.76 + r.uniform(0, .30); b.cyl((x, y, z), (x + math.cos(t) * L, y + math.sin(t) * L, z + r.uniform(-.14, .10)), r.uniform(.008, .022), .004, seg=5)
+    b.mat('canvasbag'); q = [(r.uniform(-4, 4), r.uniform(-5.2, 5.2), 2.80 + r.uniform(0, .34), r.uniform(0, 6.28), r.uniform(-.5, .5)) for _ in range(2600)]; [b.add([(x + math.cos(t) * .11, y + math.sin(t) * .11, z + h * .08), (x - math.sin(t) * .035, y + math.cos(t) * .035, z), (x - math.cos(t) * .11, y - math.sin(t) * .11, z - h * .08), (x + math.sin(t) * .035, y - math.cos(t) * .035, z + .01)], [(0, 1, 2, 3), (3, 2, 1, 0)], [[(0, 0), (.1, 0), (.1, .1), (0, .1)]] * 2) for x, y, z, t, h in q]
+    for j in range(5): [T(b, (s * .7, -3.4 + j * 1.35, .42), (s * 2.9, -3.4 + j * 1.35, .42), .26, .05, 'whitewood') or [T(b, (s * x, -3.4 + j * 1.35, 0), (s * x, -3.4 + j * 1.35, .40), .16, .16, 'timber') for x in (1.0, 2.6)] for s in S2]
+    b.mat('floorwood').box((0, 4.0, .45), (.55, .45, .9), ch=.01); b.mat('blackp').box((0, 3.95, .93), (.22, .16, .05)); [b.col((x, y, 1.2), (.2, .2, 2.6)) for x in (-3.4, 0, 3.4) for y in (-4.5, -1.5, 1.5, 4.5)]
+
 U = dict(surfaces='rail/materials.json'); K = dict(surfaces='buildings/materials.json')
 def item(fn, r, z, target, tags, notes='', **k): return fn.__name__, (fn, dict(dict(views=VIEW(r, z), target=target, tags=tags.split(), notes=notes or fn.__doc__ or ''), **k))
 ITEMS.update([
@@ -185,4 +197,4 @@ ITEMS.update([
     item(swing_frame, 5.5, 1.3, 10000, 'yard'), item(garden_bench, 3, .5, 9000, 'yard seat'), item(rowboat, 5, .4, 14000, 'water vehicle'), item(bell_post, 4, 1.3, 12000, 'church'), item(mine_cart, 3.2, .6, 18000, 'mine'), item(log_pile, 8, .8, 24000, 'wood'), item(sawdust_heap, 9, 1.2, 9000, 'ground', mud=.1),
     item(chat_pile, 24, 3.5, 20000, 'mine ground landmark', mud=.1), item(grain_heap, 7, .7, 7000, 'farm', mud=.1), item(dust_drift_wall, 7, .4, 6000, 'ground', mud=.05), item(corral_panel, 4.6, .8, 7000, 'farm fence modular'), item(ranch_gate, 9, 2.4, 12000, 'farm landmark'), item(silo_steel, 14, 4.4, 50000, 'farm landmark'),
     item(silo_concrete, 27, 9, 40000, 'farm landmark'), item(smokestack, 38, 14, 50000, 'landmark'), item(kiln_rotary, 19, 3.5, 60000, 'work landmark'), item(burner_teepee, 17, 5.5, 40000, 'work landmark'), item(crane_derrick, 18, 5.5, 20000, 'work landmark'), item(radio_mast, 80, 30, 40000, 'landmark'), item(beacon_tower, 21, 7.5, 30000, 'landmark lamp'),
-    item(windsock, 9, 4.4, 6000, 'airfield'), item(dock_pier, 11, .1, 20000, 'water', ground=None), item(dance_platform, 15, .6, 30000, 'yard'), item(string_lights, 9, 2, 9000, 'lamp'), item(tent_revival, 27, 3, 60000, 'tent landmark'), item(ferris_wheel, 20, 7.4, 120000, 'fair landmark'), item(carousel, 13, 2.8, 120000, 'fair landmark'), item(burnt_house, 12, 2, 40000, 'ruin landmark')])
+    item(windsock, 9, 4.4, 6000, 'airfield'), item(dock_pier, 11, .1, 20000, 'water', ground=None), item(dance_platform, 15, .6, 30000, 'yard'), item(string_lights, 9, 2, 9000, 'lamp'), item(tent_revival, 27, 3, 60000, 'tent landmark'), item(ferris_wheel, 20, 7.4, 120000, 'fair landmark'), item(carousel, 13, 2.8, 120000, 'fair landmark'), item(brush_arbor, 13, 1.4, 60000, 'camp church landmark'), item(burnt_house, 12, 2, 40000, 'ruin landmark')])

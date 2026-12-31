@@ -752,6 +752,32 @@ def tent_camp(lot):
     return dict(parts=[], yard=[('tent_wall', -1.6, s * 2.6, 8), ('tent_pup', -1.8, s * -3.0, -12), ('campfire', 3.0, s * 0.4, 0), ('washtub_yard', 3.4, s * -2.6, 0), ('log_bench', 4.3, s * 1.7, 90), ('crate', 2.0, s * 5.2, 20), ('laundry_line', 5.4, s * -4.6, 0), ('mud_ground', 0, 0, 90)])
 
 
+# Sights on long empty stretches of road (tools/worldgen/drive.py): each of them stands once. x towards the road, y to the right of who looks out from there.
+SIGHTS = {
+    # Grapevine Road: melons, by which the town lived in summer, and a farm that is being sold up.
+    'melon_stand': [('market_stall_b', 5.0, -3.4, 0), ('market_stall_b', 5.0, 0.2, 0), ('sign_produce', 6.4, 3.6, 0), ('farm_wagon', 0.2, -1.4, 80), ('sack_stack', 3.0, 3.0, 20), ('wheelbarrow', 2.4, -5.4, 40), ('scarecrow', -6.0, 3.0, 10), ('jalopy_camp', 1.0, 6.2, 15)],
+    'farm_sale': [('sign_foreclosure', 7.0, 0.0, 0), ('farm_wagon', 2.0, -6.0, 25), ('walking_plow', 4.6, -2.2, 60), ('walking_plow', 4.4, -0.6, 65), ('milk_can', 5.4, 2.0, 0), ('milk_can', 5.4, 2.7, 0), ('milk_can', 4.9, 2.4, 0), ('bed_iron', 2.6, 3.4, 90), ('chair_ladder', 4.0, 4.6, 200), ('chair_ladder', 4.1, 5.5, 170), ('stock_tank', -2.0, 5.0, 0),
+                  ('feed_trough', -1.4, 1.0, 10), ('hay_bale', -3.4, -2.0, 0), ('hay_bale', -3.4, -0.7, 5), ('chicken_coop', -4.4, 1.8, 0)],
+    'camp_meeting': [('brush_arbor', -0.5, 0.0, 180), ('bell_post', 6.4, -5.6, 0), ('water_barrel', 5.6, 4.6, 0), ('hitching_rail', 4.0, 8.2, 0), ('farm_wagon', -1.0, 7.6, 10)],
+    # Caldwell Cotton Gin: what is left of a farm, pens for a cattle train, wagons in line.
+    'burnt_farm': [('burnt_house', 0.0, 0.0, 0), ('well', 5.4, -6.6, 0), ('tree_dead_oak', -6.0, 6.4, 0), ('water_barrel', 2.0, 7.0, 0)],
+    'loading_pens': [*[('corral_panel', 6.0, y, 0) for y in (-9.0, -5.4, 5.4, 9.0)], *[('corral_panel', -5.0, y, 0) for y in (-9.0, -5.4, -1.8, 1.8, 5.4, 9.0)], *[('corral_panel', x, y, 90) for x in (-3.1, 0.5, 4.1) for y in (-10.9, 0.0, 10.9)], ('ranch_gate', 6.4, 0.0, 0), ('water_trough', -3.4, -5.0, 90), ('water_trough', -3.4, 6.0, 90), ('hay_bale', 2.0, -8.0, 30)],
+    'cotton_queue': [('cotton_wagon', 3.0, -9.0, 92), ('cotton_wagon', 3.2, 0.4, 88), ('cotton_wagon', 2.8, 9.6, 91), ('water_barrel', 0.2, 4.4, 0), ('sack_stack', 0.4, -4.6, 0), ('log_bench', -0.6, 0.4, 0)],
+    # West Dallas Highway: an aeroplane for a dollar a ride, and a family on its way to California.
+    'barnstormer': [('biplane', -3.0, 1.5, 35), ('windsock', 6.0, -9.0, 0), ('sandwich_board', 9.0, 3.0, 0), ('tent_wall', -4.0, -9.0, 10), ('oil_drum', 1.4, -6.6, 0), ('oil_drum', 0.8, -6.0, 0), ('log_bench', 6.4, 5.4, 0)],
+    'going_west': [('jalopy_camp', 1.8, -3.6, 60), ('tent_leanto', -1.0, 1.4, 0), ('campfire', 3.2, 1.6, 0), ('washtub_yard', 1.0, 5.4, 0), ('laundry_line', -3.6, 3.0, 15), ('trunk', 3.6, -0.6, 10), ('crate', 4.4, 0.6, 40), ('water_barrel', -0.4, -6.4, 0)],
+    # Highway 73, where Oklahoma turns into the Ozarks: a caboose somebody lives in.
+    'caboose_home': [('caboose', -0.6, 0.0, 90), ('garden_bench', 3.0, -2.6, 0), ('water_barrel', 1.8, 6.2, 0), ('laundry_line', 0.6, 9.4, 80), ('chicken_coop', -2.0, -8.6, 0), ('log_firewood', 1.8, -6.4, 0), ('mailbox', 6.0, 2.0, 0)],
+    # Eastham: a watch tower nobody mans any more, and the graves with numbers.
+    'old_watch': [('prison_tower', -1.0, 0.0, 0), *[('prison_fence', 4.0, y, 0) for y in (-11.0, -5.8, 5.8, 11.0)], ('water_barrel', 5.4, 2.0, 0), ('farm_wagon', 0.0, 8.6, 80), ('wheelbarrow', 1.6, -6.4, 30)],
+    'prison_graves': [*[('grave_wood', -4.4 + 3.4 * r, -6.0 + 2.0 * c, 90 + (r * 5 + c * 3) % 7 - 3) for r in range(3) for c in range(7) if (r, c) not in ((2, 5), (2, 6), (0, 3))], ('grave_cross', 5.6, 0.0, 90), ('wheelbarrow', 2.6, 5.4, 60)],
+    # Oklahoma, on the way to the fairground: sand up to the axles.
+    'sand_wagon': [('farm_wagon', 0.0, -1.0, 65), ('dust_drift_wall', -0.6, 0.8, 70), ('dust_drift_wall', 2.0, 5.4, 100), ('fence_buried', 4.4, -5.0, 90), ('fence_buried', 4.8, 1.4, 88), ('tree_dead_oak', -5.0, -5.4, 0), ('plough_buried', 3.0, 3.6, 30)],
+    # Gibsland Road: the men who lay the line from Kilgore to the refinery.
+    'pipeline_crew': [('pipe_line', 5.4, -9.0, 90), ('pipe_line', 5.4, 1.0, 90), ('pipe_stack', 1.6, 1.0, 90), ('tent_wall', -3.8, -6.0, 0), ('tent_pup', -3.4, 0.4, 0), ('campfire', 0.6, -7.0, 0), ('oil_drum', 2.6, 6.6, 0), ('crate_stack', 1.0, 7.0, 0), ('mud_ruts', 3.4, -2.0, 90), ('timber_stack', -3.6, 6.0, 0)],
+}
+
+
 def roadside(kind, lot, rnd):
     """The things between the towns. None when the kind is not one of them."""
     w, d = lot['w'], lot['d']
@@ -794,6 +820,8 @@ def roadside(kind, lot, rnd):
         'sawpit': lambda: dict(parts=[], yard=[('log_pile', -3, 4, 0), ('saw_table', 1, -3, 0), ('timber_stack', 4, 3, 0), ('sawdust_heap', -4, -5, 0)]),
         'mine_shaft': lambda: dict(parts=[('', -4, -4.5, 0, shed(5, 6.25, 'work:Winch House', name='Old Winch House', wall='corr', entry=dict(kind='barn', at=0.0)))], yard=[('mine_cart', 3, -2, 90), ('timber_stack', 4, 4, 0), ('mine_shaft_collar', -2, 3.5, 0)]),
     }
+    if kind in SIGHTS:
+        return dict(parts=[], yard=list(SIGHTS[kind]))
     return table[kind]() if kind in table else None
 
 

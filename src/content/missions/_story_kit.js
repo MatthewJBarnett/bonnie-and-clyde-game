@@ -2,7 +2,7 @@ import {ALIKE,TURN} from './_alike.js';
 import HISTORY from './_story_history.js';
 import friendsOf from './_friends.js';
 import twoOf from './_two.js';
-import {HOUSES,TUNNELS} from './_ground.js';
+import {HOUSES,TUNNELS,ROADS} from './_ground.js';
 import {CAMERAS} from './_cameras.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
@@ -24,11 +24,14 @@ export const F=(id,right=0,out=2)=>{const g=own(id),a=frame(g.h);return pt(g.x+a
 export const I=(id,right=0,out=0)=>{const g=own(id),a=frame(g.h);return pt(g.l[0]+a.r[0]*right+a.f[0]*out,g.l[1]+a.r[1]*right+a.f[1]*out,{indoor:true,ref:['in',id,right,out]})};
 // B: behind the building.
 export const B=(id,right=0,back=6)=>{const g=own(id),a=frame(g.h),d=g.l[3]/2+back;return pt(g.l[0]+a.r[0]*right-a.f[0]*d,g.l[1]+a.r[1]*right-a.f[1]*d,{ref:['back',id,right,back]})};
-const along=(id,d)=>{const g=own(id),n=g.r.length-1,t=Math.max(0,Math.min(n-.001,g.i+d/10)),i=Math.floor(t),a=g.r[i],b=g.r[i+1]||a,k=t-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,w:g.w}};
+// The road past the door as the map has it now (_ground.js); the older one only says which way is "ahead".
+const past={};const roadOf=id=>past[id]??=(()=>{const g=own(id),q=ROADS[id];if(!q||q.length<4)return g;const r=q.slice(2),i=q[1],dir=(a,n)=>{const p=a[Math.max(0,n-1)],e=a[Math.min(a.length-1,n+1)];return[e[0]-p[0],e[1]-p[1]]};
+ const a=dir(g.r,Math.min(g.r.length-1,Math.round(g.i))),b=dir(r,i),back=a[0]*b[0]+a[1]*b[1]<0;return{r:back?r.reverse():r,i:back?r.length-1-i:i,w:q[0]*2}})();
+const along=(id,d)=>{const g=roadOf(id),n=g.r.length-1,t=Math.max(0,Math.min(n-.001,g.i+d/10)),i=Math.floor(t),a=g.r[i],b=g.r[i+1]||a,k=t-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,w:g.w}};
 // R: on the road outside a place, d metres along it; side = metres off the centre line. RH: heading along the road there.
 export const R=(id,d=0,side=0)=>{const a=along(id,d);return pt(a.x-a.dz*side,a.z+a.dx*side,{snap:'road'})};
 export const RH=(id,d=0,flip)=>{const a=along(id,d);return Math.round((Math.atan2(a.dx,a.dz)+(flip?Math.PI:0))*1000)/1000};
-export const RW=id=>own(id).w;
+export const RW=id=>roadOf(id).w;
 // way: points along the roads between two places, at the given fractions of the trip.
 export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC[a]||bad('unknown location '+a),Z=LOC[b]||bad('unknown location '+b);const p=G.WAYS?.[a+'>'+b],ok=p?.length>1&&Math.hypot(p[0][0]-A.x,p[0][1]-A.z)<320&&Math.hypot(p.at(-1)[0]-Z.x,p.at(-1)[1]-Z.z)<320;const P=ok?p:[[A.x,A.z],[Z.x,Z.z]];
  let T=0;const L=[0];for(let i=1;i<P.length;i++)L.push(T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));

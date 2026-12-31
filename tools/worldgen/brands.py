@@ -399,6 +399,13 @@ def windows(m, b, use, name, rnd, town, region):
         s = films(m, at[0], at[1])
         if s:
             m.spot('film_window_' + b.id, s, at, 0.6, 0.9, 'film', STREET, town, b)
+    # Every pane has something behind it that catches the daylight: at noon a window without goods is a brown blank.
+    more = seeded('goods', b.id)
+    boxes = dict(grocery='can carton', general='can carton tin', drugs='bottle carton tin', feed='can carton', hardware='can tin carton', bakery='carton', parts='can', butcher='can', cafe='bottle carton', bar='bottle packet', dry='carton', shoes='carton', tailor='carton', radio='carton',
+                 laundry='carton', barber='bottle tin').get(use)
+    for i, p in enumerate(panes):
+        if boxes and p['kind'] == 'shop' and (p is not q or use not in ('grocery', 'general', 'drugs', 'feed', 'hardware', 'bakery', 'parts', 'butcher', 'cafe', 'bar')):
+            pyramid(m, b, p['y'] + more.choice((-0.35, 0.0, 0.35)), hd - 0.38, 0.61, b.yaw, boxes.split(), more, town, more.choice((3, 4, 5)), SMALL)
     goods = dict(grocery='can carton', general='can carton bottle', drugs='bottle carton tin', feed='can', hardware='can tin', bakery='carton', parts='can', butcher='can', cafe='bottle', bar='packet').get(use)
     if goods:
         pyramid(m, b, q['y'] + 0.45, hd - 0.42, 0.61, b.yaw, goods.split(), rnd, town, 4 if use in ('grocery', 'general', 'drugs') else 3, STREET)

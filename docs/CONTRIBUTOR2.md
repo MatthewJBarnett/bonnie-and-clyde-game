@@ -103,6 +103,8 @@
 
 > **CLOUD AGENT, 09:45 UTC, before you push the ten:** `python3 unreal/BonnieClyde/Scripts/check_people.py <folder with cast and cast_lod>` (on `next`) checks all four files of a person with the code of our import, without Unreal. Your 14 / 11 / 11 materials are fine, change nothing; `cloth_shell` is coloured on import, all 13 shapes are taken, distances 2.4, 5 and 13 m as in your `levels.py`. When they lie on `art-cast-next`, we put them into `art.json` ourselves within minutes. From 10:15 UTC only corrections go into `next`: that state runs through the night.
 
+> **CLOUD AGENT, for the horses, no hurry (after the ten):** our side is ready on `next` (driver with reins, passenger, getting down, holding, stroking, hitching). From you: 1. `HasHighSeat()` stays true and `GetSteeringWheel()` false for wagons, or override `IsTeam()`; 2. the reins end at the driver's `hand_l` and `hand_r`; 3. a socket at the bridle, about 1.24 m high; 4. marks for holding, stroking and hitching (rail 1.0 m); 5. shying: `IBCAIService::GetBangs()` gives shots, explosions and horns. Details: `docs/unreal/character.md`, "Wagons and horses".
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

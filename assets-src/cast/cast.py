@@ -140,7 +140,7 @@ def at_size(p, k):
 def lighter(o, most):
     """fewer triangles where cloth is flat; folds are in the baked relief"""
     n = kit.tris([o])
-    if n > most: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = max(.5, most / n); kit.apply_modifiers(o); o.data.shade_smooth()
+    if n > most: import levels; levels.fewer(o, max(most, n * .5))
 
 def dressed(p):
     """returns (parts, hat or None, arms bare)"""
@@ -153,7 +153,7 @@ def dressed(p):
      'dillinger': lambda: (S('wool_suit', (.105, .108, .112), (.190, .192, .195), ((.42, .42, .42), .0125, .30)), (.72, .72, .70), ((.012, .020, .055), (.20, .22, .26)), True, ((.006, .005, .005), (.018, .014, .012))),
      'floyd': lambda: (S('wool_suit', (.016, .019, .027), (.038, .043, .056)), (.66, .69, .72), ((.050, .050, .055), (.20, .19, .17)), True, ((.006, .005, .005), (.018, .014, .012))),
      'nelson': lambda: (S('wool_suit', (.085, .062, .036), (.170, .128, .080), ((.060, .030, .018), .0220, .55), scale=1.3), (.70, .67, .58), ((.030, .055, .030), (.150, .130, .060)), True, None),
-     'kelly': lambda: (S('wool_suit', (.215, .200, .170), (.330, .312, .270), ((.13, .10, .08), .0140, .35)), (.20, .27, .40), ((.110, .012, .016), (.260, .200, .120)), False, ((.110, .050, .020), (.240, .125, .055)))}
+     'kelly': lambda: (S('wool_suit', (.215, .200, .170), (.330, .312, .270), ((.13, .10, .08), .0140, .35), lint=0.), (.20, .27, .40), ((.110, .012, .016), (.260, .200, .120)), False, ((.110, .050, .020), (.240, .125, .055)))}
     if w in suits:
         cloth, sh, ti, vest, lea = suits[w](); dirt = {'clyde': .8, 'buck': 1., 'dillinger': .25, 'floyd': .6, 'nelson': .45, 'kelly': 0.}[w]; wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh, dirt), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea, cut=CUTS[w], dirt=dirt)
         hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band(), tilt=(.11, .09)), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.106, tilt=(.05, -.10), hair=.0105),

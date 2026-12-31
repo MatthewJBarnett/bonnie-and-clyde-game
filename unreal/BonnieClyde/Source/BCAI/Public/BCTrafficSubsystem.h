@@ -163,7 +163,8 @@ private:
 	bool TurnsConflict(int32 A, int32 B);
 	void Release(FCar& Car);
 	void GatherObstacles();
-	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker = nullptr) const;
+	/** Lane: the one it drives in. What stands beside that is not in the way, even when the nose points at it for a moment. */
+	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker = nullptr, const FBCPath* Lane = nullptr) const;
 	/** The same for the cars that are only pictures, for a real one that comes up behind them. */
 	float FindGapToPictures(const FVector& Position, const FVector& Direction, float HalfLength, float Reach) const;
 	/** And for passers-by without a body of their own. */

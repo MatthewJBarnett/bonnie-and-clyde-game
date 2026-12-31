@@ -568,7 +568,7 @@ float UBCTrafficSubsystem::FindGapToCrowd(const FVector& Position, const FVector
 	return Gap;
 }
 
-float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker) const
+float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker, const FBCPath* Lane) const
 {
 	float Gap = 1.0e6f;
 	const FVector Forward = Direction.GetSafeNormal2D();
@@ -596,6 +596,16 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 			const float Space = static_cast<float>(Along - Long) - HalfLength - 40.f;
 			if (Along > 0.0 && Across < 95.0 + Wide && Space < Gap)
 			{
+				if (Lane && Obstacle.Velocity.SizeSquared2D() < 2500.0)
+				{
+					// One degree off the lane is 26 cm at 15 m: enough to brake for every car at the kerb.
+					float Squared = 0.f;
+					const float At = Lane->Project(Obstacle.Position, Squared);
+					if (At > 1.f && At < Lane->Length - 1.f && Squared > FMath::Square(95.0 + Wide))
+					{
+						continue;
+					}
+				}
 				Gap = Space;
 				if (OutBlocker)
 				{
@@ -735,7 +745,8 @@ bool UBCTrafficSubsystem::CanPullOver(const FCar& Car) const
 	{
 		const FVector To = Parking[Spot].Transform.GetLocation() - Here;
 		const double Along = FVector::DotProduct(To, Forward);
-		if (Along > -500.0 && Along < 2500.0 && To.SizeSquared2D() < FMath::Square(2600.0) && !(Shared && Shared->IsParkingTaken(Spot)))
+		const double Aside = FVector::DotProduct(To, FVector(-Forward.Y, Forward.X, 0.0));
+		if (Along > -500.0 && Along < 2500.0 && Aside > 0.0 && Aside < 700.0 && (!(Shared && Shared->IsParkingTaken(Spot)) || IsSpotBlocked(Parking[Spot].Transform)))
 		{
 			// It would stop inside the parked car.
 			return false;
@@ -1725,7 +1736,14 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 		const float Reach = 600.f + FMath::Square(FMath::Max(Speed, 0.f)) / (2.f * HardBraking) + Speed * 0.6f;
 		const FVector Way = Speed > 200.f ? (Forward + Vehicle->GetVelocity().GetSafeNormal2D()).GetSafeNormal2D() : Forward;
 		const float Nose = static_cast<float>(Car->GetFootprint().Max.X) + 10.f;
-		float Gap = Quarry && ToGoal < 2500.0 ? 1.0e6f : FindGap(Position, Way, Nose, Reach, Vehicle);
+		// Only as long as it is in its lane itself, and not swinging out round something.
+		float OffLane = 1.0e6f;
+		const FBCPath* InLane = Driver.bAmbient && Driver.Route.IsValidIndex(Driver.Step) ? &Lanes[Driver.Route[Driver.Step]].Path : nullptr;
+		if (InLane)
+		{
+			InLane->Project(Position, OffLane);
+		}
+		float Gap = Quarry && ToGoal < 2500.0 ? 1.0e6f : FindGap(Position, Way, Nose, Reach, Vehicle, nullptr, OffLane < FMath::Square(80.f) ? InLane : nullptr);
 		if (!Quarry && !Driver.bSiren)
 		{
 			// Beyond 17 m passers-by have no body, and beyond 60 m cars have none. A real car saw neither, and ran people over that its picture had stopped for.

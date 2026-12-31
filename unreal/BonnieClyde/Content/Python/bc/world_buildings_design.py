@@ -267,6 +267,15 @@ def magnolia(lot):
                  landmark=('magnolia_foot', 'magnolia_tower'))
 
 
+def county_courthouse(lot):
+    """Cimarron County Courthouse, Boise City, 1926: red brick, two floors on a high basement, a flat roof and a flag."""
+    w, d = 22.5, 17.5
+    ground = X((-1, Y((-1, X((-1, 'office:County Clerk'), (-1, 'records:Land Records'))), (5, 'lobby:Hall'), (-1, X((-1, 'office:Sheriff'), (-1, 'office:Relief Office'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'cell:county cell'), (3.75, 'bath'), (2.5, 'back'))))
+    above = X((-1, Y((5, X((-1, 'manager:County Judge'), (-1, 'office:Jury Room'))), (-1, 'court:Courtroom'))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'records'), (3.75, 'wc'))))
+    return B(w, d, [(G, ground), (U, above)], entry=dict(room='Hall', kind='double'), doors=[('Hall', 'corridor', dict(kind='arch')), ('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('County Judge', 'Courtroom', {})], use='courthouse', name='Cimarron County Courthouse', hours=(9, 17), lamps='always',
+             wall='brick', brick='brick_red', roof='flat', parapet='plain', plinth=0.9, shopfront=False, window='w2', flag=True, phone_line=True, wear=0.25, sign=('carved', 'COURT HOUSE'), setback=2.4, yard=[('bench_wood', 1.4, -6.4, 0), ('bench_wood', 1.4, 6.4, 0), ('notice_board', 1.6, 3.4, 0)])
+
+
 def dallas_jazz(lot):
     w, d = fit(lot['w'], 25), fit(lot['d'], 26.25)
     ground = X((5, Y((-1, 'lobby:Foyer'), (3.75, 'booth:tickets'), (-1, 'bar:Long Bar'))), (-1, 'floor:Dance Floor'), (3.75, Y((-1, 'store'), (8.75, 'stage'), (-1, 'hall:backstage'))), (5, Y((2.5, 'stairf'), (-1, 'dressing:Lila Fontaine'), (-1, 'kitchen:restaurant'), (3.75, 'back'))))
@@ -692,7 +701,7 @@ KINDS = {
     'wholesaler': ['warehouse', 'feed', 'grocery'], 'feed_store': ['feed'], 'produce_house': ['warehouse', 'grocery'], 'saloon': ['bar'], 'miners_hall': ['bar', 'pool'], 'drygoods': ['dry'], 'hardware': ['hardware'], 'shop_closed': None, 'blacksmith': ['parts'], 'supply_store': ['hardware'], 'butcher': ['butcher'], 'bakery': ['bakery'],
 }
 # Single houses that have no name in the story but one in history.
-SPECIAL = dict(magnolia=magnolia)
+SPECIAL = dict(magnolia=magnolia, county_courthouse=county_courthouse)
 HOUSES = {'house', 'duplex', 'boarding_house', 'shack', 'shed_house', 'tent_house', 'miners_cottage', 'house_abandoned', 'large_house'}
 
 

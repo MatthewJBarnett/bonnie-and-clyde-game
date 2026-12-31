@@ -807,8 +807,15 @@
   "event": "sale",
   "lines": [
    "Here you are, and here's your change.",
-   "Eleven, twelve, and three makes fifteen. Thank you.",
-   "I put in an extra egg for you. Please don't tell the other customers."
+   "I put in an extra egg for you. Please don't tell the other customers.",
+   "Thank you. Would you like a bag for that?",
+   "Thank you very much.",
+   "Here's your change. Please count it.",
+   "Is there anything else you need?",
+   "That's a good choice. We sell a lot of those.",
+   "Take good care of it.",
+   "Thank you. I hope we'll see you again.",
+   "Be careful. It's heavier than it looks."
   ]
  },
  {
@@ -980,7 +987,7 @@
    "place_type": "cafe"
   },
   "lines": [
-   "You gave me a dollar, and it was only forty cents. Is the rest for me? Thank you!"
+   "Thank you. Your food will be ready in a minute."
   ]
  },
  {
@@ -6523,7 +6530,14 @@
    "I'm walking as fast as I can!",
    "Stop blowing that horn at me!",
    "All right! I'm moving!",
-   "Drive round me!"
+   "Drive round me!",
+   "You frightened me! Don't do that!",
+   "I heard you the first time!",
+   "There's no need to make so much noise!",
+   "Can't you wait for one minute?",
+   "I'm getting out of your way!",
+   "What do you want? There's room to go past!",
+   "My baby was asleep! Now she's crying!"
   ]
  },
  {
@@ -6551,7 +6565,13 @@
    "I'm sorry. I wasn't looking where I was going.",
    "Excuse me.",
    "Please don't push me.",
-   "Please be careful! I'm carrying eggs!"
+   "Please be careful! I'm carrying eggs!",
+   "Watch your step, please.",
+   "Ouch! That was my foot!",
+   "You could say that you're sorry.",
+   "I dropped my change! Help me pick it up, please.",
+   "Why are you in such a hurry?",
+   "Stop pushing, please."
   ]
  },
  {
@@ -6766,23 +6786,35 @@
  },
  {
   "role": "civilian",
-  "event": "vendor",
+  "event": "vendor.market",
+  "base": "vendor",
+  "when": {
+   "place_type": "market"
+  },
   "lines": [
-   "Newspaper! Two cents! Get your newspaper here!",
-   "Read all the news for two cents!",
-   "Newspaper! All the news from Dallas and Fort Worth!",
-   "Newspaper! Read the baseball scores!"
+   "Fresh eggs! They were laid this morning!",
+   "Potatoes! Two pounds for a nickel!",
+   "Come and look! I have the best tomatoes here!",
+   "Onions, beans, potatoes! It's all cheap today!",
+   "Would you like to try a piece of apple?",
+   "I have fresh cornbread, and it's still warm!",
+   "Sweet melons! You can taste one first!",
+   "Buy your vegetables here! I grew them myself!"
   ]
  },
  {
   "role": "civilian",
-  "event": "vendor.morning",
+  "event": "vendor.racetrack",
   "base": "vendor",
   "when": {
-   "time": "morning"
+   "place_type": "racetrack"
   },
   "lines": [
-   "Morning paper! Just printed! Two cents!"
+   "Peanuts! Hot peanuts for a nickel!",
+   "Cold lemonade! Get it here!",
+   "Does anybody want a hot dog? They're a nickel each!",
+   "Buy your peanuts now! The next race starts soon!",
+   "Popcorn! Peanuts! Lemonade!"
   ]
  },
  {
@@ -7144,6 +7176,127 @@
   },
   "lines": [
    "Another robbery by the Barrow gang! Read about it here!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet.old",
+  "base": "greet",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "Hello. My knees hurt today, so I walk slowly.",
+   "I've lived in this county for sixty years.",
+   "I don't see very well now. Do I know you?",
+   "Hello. I'm too old to stand in line, but here I am.",
+   "My grandchildren are coming on Sunday.",
+   "I remember when there were no cars here at all.",
+   "Would you help me across the street, please?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet.young",
+  "base": "greet",
+  "when": {
+   "who": "young"
+  },
+  "lines": [
+   "Hello. Is there anything to do in this town at night?",
+   "I finished school in May, and I still haven't found a job.",
+   "I'm saving for a bus ticket to the coast.",
+   "Do you know how to dance? There's a dance on Saturday.",
+   "My father says I should join the army.",
+   "Is it true that they're hiring in Fort Worth?"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "bye.old",
+  "base": "bye",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "Goodbye. I need to sit down for a while."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "bye.young",
+  "base": "bye",
+  "when": {
+   "who": "young"
+  },
+  "lines": [
+   "See you later! I have to run."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "rain.old",
+  "base": "rain",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "My hands always hurt when it rains."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "heat.old",
+  "base": "heat",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "I'm too old for this heat. I'm going inside."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "cold.young",
+  "base": "cold",
+  "when": {
+   "who": "young"
+  },
+  "lines": [
+   "I'd like to go skating, if the pond's frozen."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "flee.old",
+  "base": "flee",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "I can't run! Somebody help me!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gawk.young",
+  "base": "gawk",
+  "when": {
+   "who": "young"
+  },
+  "lines": [
+   "Let's go and look! Come on!"
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "nearmiss.old",
+  "base": "nearmiss",
+  "when": {
+   "who": "old"
+  },
+  "lines": [
+   "I can't jump out of the way at my age!"
   ]
  }
 ]

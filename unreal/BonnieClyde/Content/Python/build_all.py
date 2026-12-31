@@ -1,9 +1,13 @@
 """Builds every generated asset. Safe to run again: only what changed is made anew.
 In the editor: Tools, Execute Python Script. Without the editor: Scripts/build.sh assets.
 In the Python console, one step:  import build_all; build_all.run(['materials', 'import_art'])
-Result: Saved/BCImport/result.txt"""
+Result: Saved/BCImport/result.txt
+
+What is needed to play Grapevine is made first (FIRST); then Saved/BCImport/grapevine_ready appears and one can play while the rest (REST) follows.
+A step whose scripts, data and art are the same as last time is left out, see build_inputs.py. Everything once more: BC_AGAIN=1. A step that is asked for by name always runs."""
 import importlib
 import os
+import re
 import sys
 import time
 import traceback
@@ -13,44 +17,142 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import build_inputs  # noqa: E402
 
+# 'slice.first' calls first() of bc/slice.py, without a point it is build().
 # Materials first, because imported models need them. The map comes after everything that is placed on it.
-ORDER = ['sandbox', 'materials', 'import_art', 'stage', 'environment', 'slice', 'characters', 'vehicles', 'combat', 'interaction', 'economy', 'law', 'ai', 'life', 'minigames', 'online', 'audio', 'ui', 'brands', 'world', 'missions']
+FIRST = ['materials', 'environment', 'import_art.first', 'characters.first', 'vehicles.first', 'combat', 'interaction.first', 'life', 'missions', 'ui', 'audio.first', 'ai.first', 'slice.first']
+REST = ['import_art', 'characters', 'vehicles', 'interaction', 'ai', 'audio', 'stage', 'slice.rest', 'economy', 'law', 'minigames', 'online', 'brands', 'world']
+# Made by another step.
+INSIDE = {'sandbox'}
+# What the person in front of the computer reads.
+WORDS = dict(materials='Materials', environment='Sky and weather', import_art='Buildings, cars and things', characters='People', vehicles='Cars', combat='Weapons and smoke', interaction='Things to pick up',
+             life='Posters', missions='Missions', ui='Menus', audio='Sounds', ai='Crowds and traffic', slice='The town', stage='Test map', brands='Signs', world='The land')
+
+PROJECT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+SAVED = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
+READY = os.path.join(SAVED, 'grapevine_ready')
+
+
+def there(name):
+    return os.path.exists(os.path.join(HERE, 'bc', name.split('.')[0] + '.py'))
+
+
+def rest():
+    """REST, then any other module in bc/ that has a build(). Modules that only help others have none."""
+    folder = os.path.join(HERE, 'bc')
+    known, extra = {name.split('.')[0] for name in FIRST + REST} | INSIDE, []
+    for name in sorted(f[:-3] for f in os.listdir(folder) if f.endswith('.py') and not f.startswith('_')):
+        if name not in known and not name.startswith('world_'):
+            with open(os.path.join(folder, name + '.py'), encoding='utf-8') as f:
+                if any(line.startswith('def build(') for line in f):
+                    extra.append(name)
+    return [name for name in REST if there(name)] + extra
 
 
 def steps():
-    """The known order, then any other module in bc/ that has a build(). Modules that only help others have none."""
-    folder = os.path.join(HERE, 'bc')
-    there = sorted(f[:-3] for f in os.listdir(folder) if f.endswith('.py') and not f.startswith('_'))
-    extra = []
-    for name in there:
-        if name not in ORDER:
-            with open(os.path.join(folder, name + '.py'), encoding='utf-8') as f:
-                if any(line.startswith('def build(') for line in f) and not name.startswith('world_'):
-                    extra.append(name)
-    return [n for n in ORDER if n in there] + extra
+    return [name for name in FIRST if there(name)] + rest()
+
+
+class Known:
+    """Which steps have been built from what they would be built from now."""
+
+    def __init__(self):
+        self.steps = build_inputs.load(PROJECT)
+        if self.steps is None:
+            try:
+                self.steps = build_inputs.from_history(PROJECT)
+                unreal.log('build_all: from the time before there was a list: ' + (', '.join(sorted(self.steps)) or 'nothing certain'))
+            except Exception:  # noqa: BLE001: then everything is looked at once more
+                unreal.log_warning('build_all: ' + traceback.format_exc())
+                self.steps = {}
+            build_inputs.save(PROJECT, self.steps)
+        self.keys = {}
+
+    def key(self, name):
+        name = build_inputs.step_name(name)
+        if name not in self.keys:
+            self.keys[name] = build_inputs.now(name, PROJECT)
+        return self.keys[name]
+
+    def same(self, name):
+        whole = build_inputs.step_name(name)
+        return build_inputs.there(name, PROJECT) and self.key(name) in (self.steps.get(name), self.steps.get(whole))
+
+    def again(self, name):
+        """Would this do once more what name.first has just done? So it is when nothing has been imported in between, as on a computer that has everything."""
+        return self.steps.get(name + '.first') == self.key(name) and self.steps.get(name + '.first with') == build_inputs.imported(PROJECT)
+
+    def done(self, name, whole=True):
+        self.steps[name] = self.key(name)
+        if name.endswith('.first') and whole:
+            self.steps[name + ' with'] = build_inputs.imported(PROJECT)
+        if name == 'characters':
+            self.steps['dress'] = build_inputs.dress_key(build_inputs.reader(PROJECT))
+        if name == 'slice':
+            self.steps['slice.first'] = self.steps['slice.rest'] = self.steps[name]
+        build_inputs.save(PROJECT, self.steps)
 
 
 def run(names=None):
+    from bc import keep
+    importlib.reload(build_inputs)
+    asked = bool(names)
     names = list(names) if names else steps()
+    known = Known()
+    old = [] if asked or os.environ.get('BC_AGAIN') else [name for name in names if known.same(name)]
+    todo = [name for name in names if name not in old]
+    if old:
+        unreal.log('build_all: nothing new for ' + ', '.join(old))
+    before = [name for name in todo if name in FIRST] if not asked else []
+    if before and os.path.exists(READY):
+        os.remove(READY)
     done, failed = [], []
-    with unreal.ScopedSlowTask(len(names), 'Building the game') as task:
+
+    def ready():
+        """Grapevine can be played: Play Grapevine.command waits for this file."""
+        os.makedirs(SAVED, exist_ok=True)
+        with open(READY, 'w', encoding='utf-8') as f:
+            f.write(time.strftime('%H:%M\n'))
+        unreal.log('build_all: Grapevine can be played')
+    if not asked and not before:
+        ready()
+    with unreal.ScopedSlowTask(max(len(todo), 1), 'Building the game') as task:
         task.make_dialog(False)
-        for name in names:
+        for number, name in enumerate(todo, 1):
             task.enter_progress_frame(1, name)
+            if not asked and name in REST and not os.environ.get('BC_AGAIN') and known.again(name):
+                known.done(name)
+                continue
+            what = WORDS.get(name.split('.')[0], name)
+            if name in before:
+                keep.place('Before you can play, step %d of %d. ' % (number, len(before)))
+            elif not asked:
+                keep.place('You can play Grapevine now. The rest, step %d of %d. ' % (number - len(before), len(todo) - len(before)))
+            else:
+                keep.place('Step %d of %d. ' % (number, len(todo)))
+            keep.say(what)
             start = time.time()
             try:
-                module = importlib.reload(importlib.import_module('bc.' + name))
-                module.build()
+                module = importlib.reload(importlib.import_module('bc.' + name.split('.')[0]))
+                part = name.partition('.')[2]
+                (getattr(module, part, None) or module.build)()
+                if not keep.flush():
+                    raise RuntimeError('not everything could be saved')
                 done.append(f'{name} {time.time() - start:.0f} s')
+                known.done(name, not hasattr(module, 'first'))
                 unreal.log(f'build_all: finished {done[-1]}')
             except Exception:
                 failed.append(name)
+                keep.flush()
                 unreal.log_error('build_all: ' + name + '\n' + traceback.format_exc())
-    folder = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, 'result.txt'), 'w', encoding='utf-8') as f:
-        f.write('done: ' + ', '.join(done) + '\nfailed: ' + (', '.join(failed) or 'none') + '\n')
+            if before and name == before[-1]:
+                ready()
+    keep.place('')
+    keep.say('Everything is made' if not failed else 'Everything is made, except: ' + ', '.join(failed))
+    os.makedirs(SAVED, exist_ok=True)
+    with open(os.path.join(SAVED, 'result.txt'), 'w', encoding='utf-8') as f:
+        f.write('done: ' + (', '.join(done) or 'nothing was new') + '\nfailed: ' + (', '.join(failed) or 'none') + '\n')
     unreal.log('build_all: done' + (', failed: ' + ', '.join(failed) if failed else ''))
     return failed
 

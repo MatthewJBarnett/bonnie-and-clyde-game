@@ -2,7 +2,10 @@
 
 #include "BCAIWorldComponent.h"
 #include "BCBarks.h"
+#include "BCBrainComponent.h"
 #include "BCEventSubsystem.h"
+#include "BCNPCCharacter.h"
+#include "BCPeopleSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
@@ -150,6 +153,29 @@ void UBCCrewVoice::OnEvent(const FBCEvent& Event)
 			Say(Rule.Who == EWho::Name ? FindCast(Event.Name) : FindCrew(Rule.Who == EWho::Instigator ? Event.Instigator.Get() : Event.Target.Get()), Rule.Line, Rule.Chance);
 			return;
 		}
+	}
+	if (Tag == TEXT("BC.Event.Economy.Bought"))
+	{
+		// Whoever stands behind the counter answers.
+		ABCNPCCharacter* Seller = nullptr;
+		TArray<ABCNPCCharacter*> Near;
+		const APawn* Buyer = Cast<APawn>(Event.Instigator.Get());
+		if (const UBCPeopleSubsystem* People = Buyer ? GetWorld()->GetSubsystem<UBCPeopleSubsystem>() : nullptr)
+		{
+			People->FindNear(Buyer->GetActorLocation(), 600.f, Near);
+		}
+		for (ABCNPCCharacter* Person : Near)
+		{
+			if (Person->GetAIRole() == EBCAIRole::Clerk && Person->GetBrain() && (!Seller || FVector::DistSquared(Person->GetActorLocation(), Buyer->GetActorLocation()) < FVector::DistSquared(Seller->GetActorLocation(), Buyer->GetActorLocation())))
+			{
+				Seller = Person;
+			}
+		}
+		if (Seller)
+		{
+			Seller->GetBrain()->OnSold();
+		}
+		return;
 	}
 	if (Tag == TEXT("BC.Event.Vehicle.Entered") && Event.Amount < 0.5f)
 	{

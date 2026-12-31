@@ -164,7 +164,7 @@ const breadline={
     car('flour_truck','truck_flatbed',St('dallas_market',30,3),{heading:RH('dallas_market',30),color:0x3d4a3a}),prop('sacks','crate',S('dallas_market',22,2)),prop('sacks2','barrel',S('dallas_market',21,0)),{key:'fl_a',type:'pickup',item:'flour_sack',label:'Flour sack marked RELIEF',at:S('dallas_market',18,3),quest:true},{key:'fl_b',type:'pickup',item:'flour_sack',label:'Flour sack marked RELIEF',at:S('dallas_market',20,8),quest:true},{key:'fl_c',type:'pickup',item:'flour_sack',label:'Flour sack with no mark',at:S('dallas_market',24,6),quest:true}],say:[...[['clyde','Look at their shoes. Those are policemen.',{any:true,dillinger:'Look at their shoes. Those are cops. I know the shoes.'}],['bonnie','So the police are stealing the flour.',{any:true,if:{party:2}}]],['dock_a','I don\'t know you. Are you new?'],['clyde','Yes. I\'m the captain\'s cousin.',{any:true}],['dock_a','Oh. Then load those sacks. The ones with no star stay here. They have plaster in them, and they go to the poor.']]},
   {type:'interact',at:S('dallas_market',20,6),prompt:'Lift the grate',hold:0,objective:'Get into the cellar under the loading dock'},
   {type:'collect',keys:['tally'],objective:'Find out who is behind the theft',spawn:[paper('tally','Account book',S('dallas_market',19,8))],
-   say:[['bonnie','This book lists every sack. Thirty came in. They sold fifteen, and mixed plaster into the other fifteen. Every page is signed "R.T."',{any:true,st_clair:'This book lists every sack. Thirty came in. They sold fifteen, and mixed plaster into the other fifteen. Every page is signed "R.T." He was a fool to sign it.'}],['clyde','R.T. is Roy Teller. He\'s a captain of the Dallas police.',{any:true,if:{party:2}}]]},
+   say:[['bonnie','This book lists every sack. Thirty came in. They sold fifteen, and mixed plaster into the other fifteen. Every page is signed "R.T."',{any:true,st_clair:'This book lists every sack. Thirty came in. They sold fifteen, and mixed plaster into the other fifteen. Every page is signed "R.T." He was a fool to sign it.'}],['clyde','R.T. is Roy Teller. He\'s a captain of the Dallas police.',{any:true,if:{party:2}}],['bonnie','And under every sum it says, "Half to H.W., Merchants Bank." So half of the money goes to somebody at a bank.',{any:true}]]},
   {type:'collect',keys:['fs0','fs1','fs2','fs3','fs4'],timeLimit:95,objective:'The guard comes back in a minute and a half. Carry the last five sacks of good flour out of the cellar',checkpoint:true,music:'tension',onFail:{flags:f('people_half_load')},
    spawn:['blue star, by the wall','blue star, under the stairs','blue star, behind the plaster','blue star, on the scale','blue star, open'].map((t,i)=>({key:'fs'+i,type:'pickup',item:'flour_sack',label:'Flour: '+t,quest:true,at:S('dallas_market',[12,27,6,30,16][i],[14,12,-2,-4,-10][i])})),
    say:[['bonnie','Only take the sacks with a blue star. The others have plaster in them.',{any:true,nelson:'Take the sacks with a blue star! No star means plaster! You got that?'}]]},
@@ -326,7 +326,7 @@ const dustCard={
   {type:'minigame',game:'safecrack',opts:{difficulty:2},objective:'Open the safe'},
   jump('cards'),
   tag('loud'),
-  {type:'interact',at:S('commerce_mine',14,8),prompt:'Pry the back off the safe with an iron bar',hold:12,objective:'The guards have seen you. Keep them out while one of you breaks open the safe',music:'shootout',checkpoint:true,
+  {type:'interact',at:S('commerce_mine',14,8),prompt:'Pry the back off the safe with an iron bar',hold:12,timeLimit:80,failMessage:'The company has carried the cards away.',objective:'The guards have seen you. Keep them out while one of you breaks open the safe',music:'shootout',checkpoint:true,
    say:[['clyde','The front\'s solid steel, but the back is only tin. I can get it open with a bar.',{any:true,dillinger:'The front\'s solid steel, but the back is only tin. I can get it open with a bar.'}]]},
   tag('cards'),
   {type:'collect',keys:['cards_a','cards_b'],objective:'Take the X-ray cards',spawn:[paper('cards_a','X-ray cards, A to K',S('commerce_mine',13,7)),paper('cards_b','X-ray cards, L to Z',S('commerce_mine',15,9))],
@@ -691,7 +691,7 @@ const hooverville={
  stages:[
   jump('book','people_dunning_book'),
   talk('walt_dunning',[
-   ['walt_dunning','Nobody may know that I\'ve talked to you. At daybreak Captain Teller is going to burn down the Hooverville. A banker named Whitlock wants the land for his cement barges.'],
+   ['walt_dunning','Nobody may know that I\'ve talked to you. At daybreak Captain Teller is going to burn down the Hooverville. A banker named Whitlock wants the land for his cement barges, and Teller owes Whitlock two houses. He can\'t say no to him.'],
    ['walt_dunning','He\'ll do it with kerosene, and without a warning. Sixty people are asleep in there. I\'m one of the policemen he has ordered to do it.'],
    ['clyde','Why do you come to us?',{any:true,nelson:'And you come to ME? Why?',kelly:'And you come to me? Well, I\'m honored. But why?'}],['walt_dunning','I went to the mayor, and he wouldn\'t get out of bed. There\'s nobody else I can ask.']],
    {spawn:[who('walt_dunning','Sgt. Walt Dunning','deputy','west_dallas_scrap',{faction:'civilian'}),who('tully_banks','Tully Banks','worker',S('west_dallas_scrap',3,14))],checkpoint:true}),
@@ -699,7 +699,7 @@ const hooverville={
   tag('book'),
   talk('walt_dunning',[
    ['walt_dunning','I handed in that account book you gave me, the one about the flour. It has disappeared, and they\'ve put me on night duty as a punishment.'],
-   ['walt_dunning','But I still hear things. At daybreak Captain Teller is going to burn down the Hooverville, with kerosene and without a warning. Sixty people are asleep in there. A banker named Whitlock wants the land for his cement barges.'],
+   ['walt_dunning','But I still hear things. At daybreak Captain Teller is going to burn down the Hooverville, with kerosene and without a warning. Sixty people are asleep in there. A banker named Whitlock wants the land for his cement barges, and Teller owes Whitlock two houses. He can\'t say no to him.'],
    ['bonnie','I\'m sorry that the book got you into trouble, Sergeant.',{any:'I\'m sorry that the book got you into trouble, Sergeant.',blanche:'I\'m sorry that the book got you into trouble, Sergeant.'}],['walt_dunning','I\'d do it again. But I can\'t stop him by myself. Will you help me get those people out?',{any:'I\'d do it again. But I can\'t stop him by myself. Will you help me get those people out?'}]],
    {spawn:[who('walt_dunning','Sgt. Walt Dunning','deputy','west_dallas_scrap',{faction:'civilian'}),who('tully_banks','Tully Banks','worker',S('west_dallas_scrap',3,14))],checkpoint:true}),
   tag('plan'),
@@ -831,7 +831,7 @@ const cellar={
   {type:'choice',timeLimit:25,prompt:'The lamp is going out, because there is hardly any air left in the cellar. What do you do?',options:[
    {id:'dark',text:'Put out the lamp to save air',goto:'dark',effects:{flags:f('people_june_dark')}},
    {id:'hatch',text:'Go up and hold the cellar door open a little, in the storm',effects:{sympathy:1,flags:f('people_june_hatch')}}]},
-  {type:'interact',at:Under('dust_farm',0,0),prompt:'Hold the cellar door open',hold:11,objective:'Let in air, and do not let the wind tear the door away',weather:'duststorm',music:'tension',say:[['june_hadley','That\'s better! We can breathe. Now push, Mary! There! It\'s a girl!'],['silas_crane','I\'m holding you by the belt, so that the wind can\'t pull you out!',{any:'I\'m holding you by the belt, so that the wind can\'t pull you out!'}],['mary','Why isn\'t she crying? Is something wrong?'],['june_hadley','Give her a moment. I\'m clearing the dust out of her mouth.']]},
+  {type:'interact',at:Under('dust_farm',0,0),prompt:'Hold the cellar door open',hold:11,timeLimit:30,failMessage:'Nobody in the cellar can breathe any more.',objective:'Let in air, and do not let the wind tear the door away',weather:'duststorm',music:'tension',say:[['june_hadley','That\'s better! We can breathe. Now push, Mary! There! It\'s a girl!'],['silas_crane','I\'m holding you by the belt, so that the wind can\'t pull you out!',{any:'I\'m holding you by the belt, so that the wind can\'t pull you out!'}],['mary','Why isn\'t she crying? Is something wrong?'],['june_hadley','Give her a moment. I\'m clearing the dust out of her mouth.']]},
   jump('born'),
   tag('dark'),
   {type:'interact',at:Under('dust_farm',-1,-1),prompt:'Hold Mary\'s hand',hold:9,objective:'June has to work in the dark. Hold Mary\'s hand and keep her calm',music:'tension',say:[['june_hadley','I can do this by touch. Count slowly with her. Now push, Mary! There! It\'s a girl!'],['mary','I can\'t see her! Why isn\'t she crying? Is something wrong?'],['june_hadley','Give her a moment. I\'m clearing her mouth.']]},

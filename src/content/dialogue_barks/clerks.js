@@ -40,8 +40,15 @@ That used to cost a dollar. I'll sell it for less.
 That's real silk. It's the best thing in the store.
 > sale
 Here you are, and here's your change.
-Eleven, twelve, and three makes fifteen. Thank you.
 I put in an extra egg for you. Please don't tell the other customers.
+Thank you. Would you like a bag for that?
+Thank you very much.
+Here's your change. Please count it.
+Is there anything else you need?
+That's a good choice. We sell a lot of those.
+Take good care of it.
+Thank you. I hope we'll see you again.
+Be careful. It's heavier than it looks.
 > no_money
 You don't have enough money. I'll write it down, and you can pay me later.
 You're a dime short, but take it anyway.
@@ -108,7 +115,7 @@ We've run out of ham, but I can make you eggs.
 The coffee's a nickel, and I'll fill your cup again for free.
 Do you want your pie warm?
 > sale place_type:cafe
-You gave me a dollar, and it was only forty cents. Is the rest for me? Thank you!
+Thank you. Your food will be ready in a minute.
 > greet place_type:hotel
 Good evening. What name should I write down?
 A room's a dollar fifty. With a bath, it's two dollars.

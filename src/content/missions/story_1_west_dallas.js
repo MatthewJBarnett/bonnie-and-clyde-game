@@ -184,7 +184,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
    bonnie: It's pecan. It's for Clyde Barrow. Would you like a slice, from this side?
    turnkey: Thank you, miss. That's very kind of you.`,{with:'turnkey'}),
   label('inside'),
-  use('@jailed','Pass it through the mesh','Give Clyde the pistol',{hold:2,music:'tension'}),
+  use('@jailed','Pass it through the mesh','Give Clyde the pistol before the guard comes back',{hold:1.5,timeLimit:25,failMessage:'The guard has come back.',music:'tension'}),
   cut('The evening shift',[shot('@jailed',[1.5,1.7,2],'@jailed',4,`clyde: Mr. Aldous! My cellmate is sick! He needs a doctor!`,{near:'dallas_court',fov:36,to:[0,0,-.5]}),
    shot('dallas_court',[0,12,26],'dallas_court',3,'',{lookUp:4,to:[0,-4,0]})],{swap:'clyde'}),
   swap('clyde',{objective:'Point the pistol at Mr. Aldous, the guard'}),

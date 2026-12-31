@@ -319,6 +319,13 @@ I'm walking as fast as I can!
 Stop blowing that horn at me!
 All right! I'm moving!
 Drive round me!
+You frightened me! Don't do that!
+I heard you the first time!
+There's no need to make so much noise!
+Can't you wait for one minute?
+I'm getting out of your way!
+What do you want? There's room to go past!
+My baby was asleep! Now she's crying!
 > nearmiss
 You nearly ran me over!
 Watch where you're driving!
@@ -337,6 +344,12 @@ I'm sorry. I wasn't looking where I was going.
 Excuse me.
 Please don't push me.
 Please be careful! I'm carrying eggs!
+Watch your step, please.
+Ouch! That was my foot!
+You could say that you're sorry.
+I dropped my change! Help me pick it up, please.
+Why are you in such a hurry?
+Stop pushing, please.
 > body
 Somebody bring a blanket. We can't leave a body like that.
 Does anybody know the family? Somebody has to tell them.
@@ -443,13 +456,21 @@ Thank you. Now I can eat tonight.
 God bless you. Thank you.
 Thank you. That's very kind.
 Are you sure? Thank you!
-> vendor
-Newspaper! Two cents! Get your newspaper here!
-Read all the news for two cents!
-Newspaper! All the news from Dallas and Fort Worth!
-Newspaper! Read the baseball scores!
-> vendor time:morning
-Morning paper! Just printed! Two cents!
+> vendor place_type:market
+Fresh eggs! They were laid this morning!
+Potatoes! Two pounds for a nickel!
+Come and look! I have the best tomatoes here!
+Onions, beans, potatoes! It's all cheap today!
+Would you like to try a piece of apple?
+I have fresh cornbread, and it's still warm!
+Sweet melons! You can taste one first!
+Buy your vegetables here! I grew them myself!
+> vendor place_type:racetrack
+Peanuts! Hot peanuts for a nickel!
+Cold lemonade! Get it here!
+Does anybody want a hot dog? They're a nickel each!
+Buy your peanuts now! The next race starts soon!
+Popcorn! Peanuts! Lemonade!
 > preach
 God sees what you do, even when the police don't! Repent!
 Come in and pray with us! Everybody's welcome!
@@ -577,4 +598,35 @@ I hope it rains all week. My field needs it.
 My daughter's two years old, and she's never seen rain before.
 > vendor from:1933-05
 Another robbery by the Barrow gang! Read about it here!
+> greet who:old
+Hello. My knees hurt today, so I walk slowly.
+I've lived in this county for sixty years.
+I don't see very well now. Do I know you?
+Hello. I'm too old to stand in line, but here I am.
+My grandchildren are coming on Sunday.
+I remember when there were no cars here at all.
+Would you help me across the street, please?
+> greet who:young
+Hello. Is there anything to do in this town at night?
+I finished school in May, and I still haven't found a job.
+I'm saving for a bus ticket to the coast.
+Do you know how to dance? There's a dance on Saturday.
+My father says I should join the army.
+Is it true that they're hiring in Fort Worth?
+> bye who:old
+Goodbye. I need to sit down for a while.
+> bye who:young
+See you later! I have to run.
+> rain who:old
+My hands always hurt when it rains.
+> heat who:old
+I'm too old for this heat. I'm going inside.
+> cold who:young
+I'd like to go skating, if the pond's frozen.
+> flee who:old
+I can't run! Somebody help me!
+> gawk who:young
+Let's go and look! Come on!
+> nearmiss who:old
+I can't jump out of the way at my age!
 `);

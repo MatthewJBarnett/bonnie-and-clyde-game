@@ -653,7 +653,7 @@ bonnie: Sing, and keep your head down.
      say:L(`whitlock: Be careful with that trunk! It has books in it.
      porter: Yes, sir. It's very heavy for books.`)},
    {type:'goto',at:'stringtown_dance',radius:22,inVehicle:true,timeLimit:330,checkpoint:true,failMessage:'The train has gone through Stringtown.',objective:'Drive to Stringtown and get there before the train',music:'tension',say:[['clyde','The train goes in a straight line, and we have to take the road. We\'ll need to drive fast.',{nelson:'The train goes in a straight line, and we have to take the road. I can still beat it.',any:true}]]},
-   {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:3,objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
+   {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:2,timeLimit:25,failMessage:'The train has gone through without stopping.',objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
    {type:'cutscene',title:'Stringtown, 9:40 p.m.',shots:[
      {cam:{at:F('stringtown_dance',22,4),from:[-10,1.8,12],look:F('stringtown_dance',22,4),fov:34,move:[2,0,-3]},dur:4,lines:[['bonnie','It\'s stopping!',{any:true}]]},
      {cam:{at:F('stringtown_dance',25,5),from:[6,2.4,8],look:F('stringtown_dance',25,5),fov:42,move:[-1.5,.2,0]},dur:4,lines:[['teague','What\'s wrong with the track? Oh. This is a robbery.']]}],
@@ -998,7 +998,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      clyde: What do you mean, supposed to? Who told you that we were coming?
      > any
      > dillinger: Slow down, Corporal. Who told you that we were coming?
-     nix: Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
+     nix: Captain Teller of the police. He owes a banker so much that he's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
    {type:'collect',keys:['q_ledger'],objective:'Take the quartermaster\'s account book. It shows who sold the rifles',checkpoint:true,spawn:[pick('q_ledger','notebook',In('dallas_armory',5,-3),'The quartermaster\'s account book')],say:L(`bonnie: Is it written down anywhere, Corporal?
      > any
      > st_clair: Somebody always writes it down, Corporal. Is it in that book?

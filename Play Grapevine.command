@@ -10,7 +10,10 @@ STEPS_ALL="sandbox materials import_art stage environment slice characters vehic
 SAID=0
 tell() {
 	local log=Saved/Logs/bc_assets.log done now left more total quiet
-	[ -f "$log" ] && [ $(($(date +%s) - SAID)) -ge 60 ] || return 0
+	[ $(($(date +%s) - SAID)) -ge 60 ] || return 0
+	# The import says itself how far it is (Content/Python/bc/keep.py). What follows below is for one that was started before it could.
+	if [ -s Saved/BCImport/progress.txt ]; then SAID=$(date +%s); echo "$(date +%H:%M)  $(head -n 1 Saved/BCImport/progress.txt)"; return 0; fi
+	[ -f "$log" ] || return 0
 	SAID=$(date +%s)
 	done=$(grep -c 'build_all: finished' "$log"); left=""
 	now=$(for s in $STEPS_ALL; do grep -q "build_all: finished $s " "$log" || { echo "$s"; break; }; done)
@@ -29,12 +32,12 @@ while [ ! -f "$MAP" ]; do
 	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "Nothing is building the town at the moment, so waiting does not help. Please tell Claude: \"nothing is building the town\"."; exit 1; }
 	tell; sleep 10
 done
-# The town first, then the ten main characters. After twenty minutes without them it starts all the same, with plain figures.
+# Everything that Grapevine needs is made first; then this file appears, and the rest follows while you play.
 FIRST=1
-for _ in $(seq 120); do
-	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || break
-	ls Content/Generated/Characters/DA_Body_clyde* >/dev/null 2>&1 && break
-	[ "$FIRST" = 1 ] && { FIRST=0; echo "The town stands. Waiting for Bonnie and Clyde..."; }
+while [ ! -f Saved/BCImport/grapevine_ready ] && pgrep -f 'second_mac.sh|by_time.sh' >/dev/null; do
+	# A list of results means that the import is over, also one from before that file existed.
+	grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null && break
+	[ "$FIRST" = 1 ] && { FIRST=0; echo; echo "Your Mac is making what Grapevine needs. The game starts by itself when it is ready."; }
 	tell; sleep 10
 done
 if ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then echo; echo "DEMO: your Mac is still importing, so some people, cars or sounds can be missing or plain."; fi

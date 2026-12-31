@@ -140,6 +140,12 @@ def there(step, project):
     return made is None or os.path.exists(os.path.join(project, 'Content', 'Generated', made))
 
 
+def imported(project):
+    """Changes when another model or person has been imported."""
+    names = glob.glob(os.path.join(project, 'Content/Generated/Art/*/DA_*.uasset')) + glob.glob(os.path.join(project, 'Content/Generated/Characters/DA_Body_*.uasset'))
+    return hashlib.sha1('\n'.join(sorted(os.path.basename(n) for n in names)).encode()).hexdigest()
+
+
 def path_of(project):
     return os.path.join(project, 'Saved', 'BCImport', 'steps.json')
 

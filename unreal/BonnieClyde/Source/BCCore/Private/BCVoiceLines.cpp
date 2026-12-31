@@ -122,6 +122,46 @@ const FBCVoiceLine* BCVoiceLines::Find(const FString& Line, FName Speaker)
 	return Plain && (Plain->By.IsNone() || Plain->By == VoiceOf(Speaker)) ? Plain : nullptr;
 }
 
+const FBCVoiceLine* BCVoiceLines::FindKind(const FString& Line, FName Kind)
+{
+	const TMap<FName, FBCVoiceLine>& Voices = ReadVoices();
+	if (Voices.IsEmpty() || Line.IsEmpty() || Kind.IsNone())
+	{
+		return nullptr;
+	}
+	if (const FBCVoiceLine* Own = Voices.Find(GetName(Line, Kind)))
+	{
+		return Own;
+	}
+	// Who else may lend a voice, the most alike first.
+	static const TMap<FName, TArray<FName>> Alike = {
+		{ TEXT("man"), { TEXT("worker"), TEXT("young_man"), TEXT("farmer"), TEXT("old_man") } },
+		{ TEXT("young_man"), { TEXT("man"), TEXT("worker") } },
+		{ TEXT("old_man"), { TEXT("farmer"), TEXT("man") } },
+		{ TEXT("farmer"), { TEXT("old_man"), TEXT("man"), TEXT("worker") } },
+		{ TEXT("worker"), { TEXT("man"), TEXT("farmer"), TEXT("young_man") } },
+		{ TEXT("preacher"), { TEXT("man"), TEXT("old_man") } },
+		{ TEXT("hobo"), { TEXT("worker"), TEXT("man") } },
+		{ TEXT("woman"), { TEXT("young_woman"), TEXT("country_woman"), TEXT("old_woman") } },
+		{ TEXT("young_woman"), { TEXT("woman") } },
+		{ TEXT("old_woman"), { TEXT("country_woman"), TEXT("woman") } },
+		{ TEXT("country_woman"), { TEXT("old_woman"), TEXT("woman") } },
+		{ TEXT("policeman"), { TEXT("deputy"), TEXT("man") } },
+		{ TEXT("deputy"), { TEXT("policeman"), TEXT("old_man") } },
+	};
+	if (const TArray<FName>* Others = Alike.Find(Kind))
+	{
+		for (const FName Other : *Others)
+		{
+			if (const FBCVoiceLine* Near = Voices.Find(GetName(Line, Other)))
+			{
+				return Near;
+			}
+		}
+	}
+	return nullptr;
+}
+
 void BCVoiceLines::FindAll(const FString& Line, const TArray<FName>& Party, TArray<FName>& Out)
 {
 	const TMap<FName, FBCVoiceLine>& Voices = ReadVoices();

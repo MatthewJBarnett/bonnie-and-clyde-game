@@ -86,6 +86,7 @@ clyde: And Captain Teller is still looking for his car. Let's get you somewhere 
   {type:'lose',key:'taxi_car',distance:170,music:'chase',objective:'Captain Teller has found a taxi, and he is right behind you. Lose him',failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('cabbie','man_town','Taxi driver',road('dallas_jazz',-60,16),{behavior:'drive',essential:true}),car('taxi_car','ford_model_a',road('dallas_jazz',-62,16),{driver:'cabbie',color:0xd9a520})],say:L(`Captain Teller, from the taxi: STOP! That's MY car, and that's MY money!
 Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!`)},
   label('counted'),
+  {type:'dialogue',with:'arlo',lines:[['arlo',"There is one thing I never understood. Every Tuesday at ten he puts half of it into a brown envelope, and writes two letters on it: H.W. Then he mails it. He looks sick when he does that."]]},
   {type:'choice',prompt:"Arlo remembers every bribe that Captain Teller has taken, and he now has four envelopes as proof. Captain Teller will try to kill him. Where do you take Arlo?",checkpoint:true,options:[
    {id:'opal',text:'To Opal Reeves, a reporter at the Dallas Dispatch, so that she can print his story',goto:'opal',effects:{flags:{dr_arlo_paper:true},sympathy:5}},
    {id:'dunning',text:'To Sergeant Dunning, an honest policeman',goto:'dunning',effects:{flags:{dr_arlo_dunning:true},sympathy:2}},
@@ -173,7 +174,7 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
   {onFail:{flags:{dr_clock_gun:true,dr_clock_radio:false},heat:1},type:'goto',at:'radio_mast',radius:14,arriveLate:true,timeLimit:110,objective:'Race to the Border Radio Station, and be back before three',music:'chase',say:[['clyde',"If the radio announces the right time, Mr. Crane can't lie about it any more.",{any:true,nelson:"If the people at that radio station won't help us, I'll make them help us."}]],spawn:[ped('sparks','worker','Sparks Delgado',at('radio_mast',-2,1),{behavior:'work',resident:'sparks_delgado'})]},
   jump('three','dr_clock_gun'),
   {type:'dialogue',with:'sparks',lines:[['sparks','You want me to announce the time? We only do that on the hour.'],['bonnie',"Please do it now. A banker in Boise City, Silas Crane, has set his clock forward so that he can take a woman's store.",{any:true,kelly:"You may have read about me, but I haven't come to rob you. A banker in Boise City, Silas Crane, has set his clock forward so that he can take a woman's store. Please announce the right time now."}],['sparks',"Silas Crane took my uncle's farm. I'll do it. Hold this wire for me while I switch off the music."]]},
-  {type:'interact',at:at('radio_mast',-2,-1),prompt:'Hold the wire to the terminal',hold:4,objective:'Hold the wire so that Sparks can interrupt the music'},
+  {type:'minigame',game:'hotwire',opts:{difficulty:1,label:'The wire to the mast'},objective:'Sparks is holding the switch. Connect the right wires, so that he can interrupt the music'},
   {type:'cutscene',title:'Nine minutes to three',shots:[
    shot(at('radio_mast',0,0),[4,1.7,4],at('radio_mast',-2,0),7,[['sparks','"We interrupt the Hotel Crystal Orchestra to give you the correct time. It is two fifty-one."']],{fov:36}),
    shot('boise_bank',[5,1.7,6],'boise_bank',11,[['sparks','"Mr. Silas Crane of the bank in Boise City, your clock is seventeen minutes fast. Mrs. Hattie Yoder is there to pay you, and she is on time."']],{fov:44,move:[-.8,0,-.8]})]},
@@ -377,8 +378,7 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
    ['stan','A big explosion will blow out the fire. For this we use nitroglycerin. We call it soup. I need you to drive two crates of it to Kilgore. Do not drop it, and do not brake hard.'],
    ['bonnie','What happens if we hit a bump?',{any:true,kelly:"I'm not frightened, I'm only asking. What happens if we hit a bump?"}],['stan','It can explode and kill you. Little Josef will go with you. He has driven nitroglycerin for six years.'],
    ['josef',"There were three of us who did this job. The other two are dead. So please drive as I tell you."]]},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the first crate. Slowly.',hold:4,objective:'Load the first crate of nitroglycerin',music:'tension'},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the second crate. Slower.',hold:5,timeLimit:40,onFail:{flags:{dr_quarry_dog:true}},objective:'Lift the second crate before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where has that dog gone?'],['josef','Put straw under the crates and over them, so that they cannot knock together.']]},
+  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where has that dog gone?'],['josef','Put straw under the crates and over them, so that they cannot knock together.']]},
   {type:'enter',vehicle:'truck',objective:'Get behind the wheel of the truck',checkpoint:true},
   {type:'choice',prompt:'There are two ways to Kilgore. The men have been trapped since four this morning.',options:[
    {id:'hills',text:'The mountain road by Hot Springs: shorter, but full of bends',goto:'hills'},
@@ -892,7 +892,19 @@ Capt. Roy Teller: They're going through the hangar! Drive round it and stop them
   label('stick'),
   {type:'dialogue',with:'mag3',lines:[['clyde','Have you forgiven me for your knee?',{any:true,as:'driver',nelson:"I know that I can't mend your knee. Have you forgiven me?"}],['mag3',"Not completely. But today you could have kept quiet again, and you didn't. Please drive carefully.",{any:true}]]},
   label('dawn'),
-  {type:'ending',id:'dawn_run_warned',text:'There had never been any prize money. Captain Teller had invented it.'},
+  {type:'dialogue',with:'mag3',lines:[['mag3',"Do you know what day it is? It's Tuesday. Captain Teller has nobody to show for his nine police cars, so he'll want his envelopes more than ever. He begins in Deep Ellum, at nine o'clock."]]},
+  {type:'goto',at:road('dallas_pawn',4,14),radius:14,checkpoint:true,music:'town',objective:"Drive to Sol Adler's pawn shop in Deep Ellum before Captain Teller begins his round",spawn:[res('sol_tue','banker','Sol Adler','sol_adler',at('dallas_pawn',1,14)),res('moses_tue','man_town','Moses Tate','moses_tate',at('dallas_pawn',3,15))]},
+  {type:'dialogue',with:'moses_tue',lines:[['sol_tue',"He telephoned at seven. This week he wants double."],['moses_tue',"I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."],
+   ['clyde',"What happens if nobody comes out?",{any:true}],['sol_tue',"If one of us does not come out, he breaks a window."],['moses_tue',"And if none of us comes out? He has only the one stick."]]},
+  {type:'collect',keys:['tue_a','tue_b','tue_c','tue_d'],timeLimit:200,checkpoint:true,music:'tension',objective:"The envelopes are already lying on four doorsteps. Pick them up, push the money back under the doors, and tell everybody to stay inside before Captain Teller comes",failMessage:'Captain Teller has taken the first envelope, and the others have lost their courage.',
+   spawn:[pick('tue_a','registered_mail',road('dallas_pawn',4,14),'Envelope from the pawn shop: $30'),pick('tue_b','registered_mail',road('dallas_barber',4,14),'Envelope from the barber: $24.50'),pick('tue_c','registered_mail',road('dallas_market',6,24),'Envelope from the market: $40'),pick('tue_d','registered_mail',road('dallas_jazz',4,16),'Envelope from the Jazz Hall: $50')].map(p=>({...p,quest:true})),
+   say:[['A voice behind a door',"Stay inside? All of us? Then tell the next one that I am staying in, too."]]},
+  {type:'cutscene',title:'Tuesday',shots:[
+   shot('dallas_pawn',[9,1.8,20],road('dallas_pawn',-6,12),7,[['Capt. Roy Teller',"(He dips his headlamps twice.) Adler! It's Tuesday!"],['Sol Adler',"(Behind the door.) Yes, Captain. It is."]],{fov:40}),
+   shot('dallas_barber',[-8,1.7,18],'dallas_barber',7,[['Capt. Roy Teller',"(He dips them again.) Tate! I'm waiting!"],['Moses Tate',"(Behind the shade.) Then you will have to wait, Captain. I am shaving a customer."]],{fov:36}),
+   shot('dallas_barber',[2,9,26],road('dallas_barber',0,12),5,[],{fov:52,move:[0,3,4]}),
+   shot('dallas_barber',[4,1.6,16],road('dallas_barber',-3,12),10,[['Man with a brown envelope',"Captain Teller? I come from Mr. Harlan Whitlock. He asks me to remind you that it's Tuesday."],['Capt. Roy Teller',"I haven't got it."],['Man with a brown envelope',"Then he will have the house, please. Both houses."]],{fov:30})]},
+  {type:'ending',id:'dawn_run_warned',text:'There had never been any prize money. Captain Teller had invented it, because he needed a famous arrest. On the next Tuesday nobody paid him either.'},
   jump('done'),
   label('alone'),
   {type:'goto',at:'white_rock',radius:18,objective:'Go back to the lake and find out who got away',music:'sorrow',remove:['purvis'],spawn:[ped('purvis3','farmer','Hollis Sugg','white_rock',{essential:true})]},

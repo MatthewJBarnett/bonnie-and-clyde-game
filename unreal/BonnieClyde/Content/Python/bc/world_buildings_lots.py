@@ -232,6 +232,8 @@ CHANGED = {
     # The Magnolia Building takes the corner of Akard and Commerce Street and the lot beside it.
     'dallas_akard_street_038': dict(kind='magnolia', x=146.2, z=779.65, w=37.2, d=20.9, floors=3),
     'dallas_akard_street_039': None,
+    # The county courthouse of 1926 at the middle crossing of Boise City. It stood in a square of its own; ours has the corner and the empty ground beside it.
+    'boise_city_main_street_013': dict(kind='county_courthouse', z=-1028.0, w=25.0, floors=2),
 }
 # Things without ground of their own in lots.json: the terrain stays as it is, they stand on what is there. id: kind, x, z, yaw (0 looks north), width, depth, town.
 SITES = {

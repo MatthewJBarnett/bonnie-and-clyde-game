@@ -178,6 +178,10 @@ private:
 	/** The lips, and the heads of people beside them. An empty line shuts the mouth. */
 	void MoveMouth(AActor* Speaker, const FString& Line, float Seconds) const;
 	USoundBase* FindRecording(FName Name) const;
+	/** A line of the street with a recording. False: there is none here. */
+	bool SpeakStreet(AActor* Speaker, const FString& Line, FName Kind);
+	void UpdateStreet();
+	static FVector MouthOf(const AActor& Speaker);
 	void Start(const FBCSoundEntry& Entry, const FVector* At, float Volume, float Pitch, float LowPass);
 
 	struct FPending
@@ -225,6 +229,19 @@ private:
 		bool bOn = false;
 	};
 	FStory Story;
+	/** Recorded words of people in the street. At most three near a player, the server sees to that. */
+	struct FStreet
+	{
+		TWeakObjectPtr<UAudioComponent> Voice;
+		TWeakObjectPtr<AActor> Speaker;
+		/** Keeps the sound until it has been said. */
+		TSharedPtr<FStreamableHandle> Loaded;
+		const FBCVoiceLine* Line = nullptr;
+		/** World time. */
+		double Start = 0.0;
+		bool bWaits = true;
+	};
+	TArray<FStreet> Street;
 	/** The line of the moment, or the last one, was recorded. */
 	bool bStoryVoiced = false;
 	/** 1 while a recording is heard, gliding: the world steps back. */

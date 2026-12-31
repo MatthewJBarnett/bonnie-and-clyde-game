@@ -168,7 +168,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
    ['greedy','Fetch the two boxes as well','greed',{st_greedy:true}]]),
   jump('off'),
   label('greed'),st('collect',{keys:['g1','g2'],failMessage:'The soldier from the gate is here.',objective:'Load the last two boxes',timeLimit:45,spawn:[thing('g1','satchel',I('enid_armory',-2,-8),'Crate'),thing('g2','vest',I('enid_armory',5,-8),'Bulletproof vests')]}),
-use(on('enid_armory','kansas_grain',.4),'Throw the boxes off','The soldier has raised the alarm, and the car is too heavy to drive away. Throw off the last two boxes, while the others keep the soldiers back',{hold:12,heat:1,music:'chase',checkpoint:true,onDone:{sympathy:1,places:{enid_armory:{guarded:true}}},spawn:[parked('guard_truck','truck_flatbed','enid_armory',-20),ped('militia','guard',on('enid_armory','kansas_grain',.33),{name:'Guardsman',count:3,spread:9,behavior:'hostile',weapon:'rifle'})],say:`clyde: The car won't move with them, Buck! Help me!`}),
+use(on('enid_armory','kansas_grain',.4),'Throw the boxes off','The soldier has raised the alarm, and the car is too heavy to drive away. Throw off the last two boxes, while the others keep the soldiers back',{hold:12,timeLimit:75,failMessage:'The soldiers have reached the car.',heat:1,music:'chase',checkpoint:true,onDone:{sympathy:1,places:{enid_armory:{guarded:true}}},spawn:[parked('guard_truck','truck_flatbed','enid_armory',-20),ped('militia','guard',on('enid_armory','kansas_grain',.33),{name:'Guardsman',count:3,spread:9,behavior:'hostile',weapon:'rifle'})],say:`clyde: The car won't move with them, Buck! Help me!`}),
     label('off'),
   go(R('kansas_grain',-30),'Drive the weapons across the plain to the grain elevator',{inVehicle:true,checkpoint:true}),
   cut('',[shot('kansas_grain',[-14,3,20],'kansas_grain',5,`blanche: You stole forty-six pistols, Buck? There are five of us! What do we need them all for?`,{to:[4,0,-4],lookUp:3}),
@@ -400,7 +400,7 @@ mission(C,'st_24b_no_dogs','No Dogs','22 November 1933','st_24_cumies_birthday',
    bonnie: That's why I'm worried, Clyde. If somebody saw us, they know where we'll be.
    clyde: My mother is waiting there in the cold, Bonnie. I can't leave her standing there.`,{spawn:[parked('cake_ford2','ford_v8_sedan','sharecropper_row',8)]}),
   go(R('cotton_gin',-110),'Drive to the road at the cotton gin, and stop some way before it',{inVehicle:true,checkpoint:true,music:'tension'}),
-  use(R('cotton_gin',-100,5),'Turn off the engine','Get out and listen. Last night the dogs on this road were barking',{hold:5,music:null,say:`clyde: I can't hear any dogs. Last night they were all barking. Somebody has taken them away.`}),
+  st('wait',{seconds:7,objective:'Stand still and listen. Last night the dogs on this road were barking',music:null,say:`clyde: I can't hear any dogs. Last night they were all barking. Somebody has taken them away.`}),
   st('photograph',{at:R('cotton_gin',-10),objective:'Look down the road through the field glasses. Look for signs of a trap',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12,{locked:true})]}),
   pick('The doors of the cotton gin were open last night, and now they are closed. Policemen may be hiding behind them. Cumie is standing next to her car and looking for you.',[
    ['slow','Drive to her slowly, ready to escape','',{st_sowers_slow:true}],

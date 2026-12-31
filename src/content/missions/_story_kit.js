@@ -149,11 +149,12 @@ let TWO;const begins=(s,start)=>start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c
 const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>keyed(s,start)||begins(s,start));if(n<0)lost(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
-// Clearer objectives and a second sentence for somebody who is stuck (_steps.js). Last of all: everything else finds its stage by the author's own words.
+// Short goals, buttons and answers (_steps.js). Last of all: everything else finds its stage by the author's own words.
 const stepped=m=>{const t=STEPS[m.id];if(!t)return;if(t.info)m.info=t.info;if(t.news)m.news=t.news;
  if(t.town){const {title,leaveOut=[],stages}=t.town;m.town={title};for(const start of leaveOut){const s=m.stages.find(s=>s.lines?.some(l=>l[1].startsWith(start)));if(!s)lost(`steps: nobody says "${start}" in ${m.id}`);else s.town={...s.town,lines:s.lines.filter(l=>!l[1].startsWith(start))}}
   for(const [was,{knuckles,...x}] of Object.entries(stages?.(B)||{})){const s=m.stages.find(s=>s.objective===was);if(!s)lost(`steps: "${was}" is no objective of ${m.id}`);else s.town={...s.town,...x,...(knuckles?{spawn:s.spawn.map(q=>q.key==='knuckles'?{...q,at:knuckles}:q)}:{})}}}
- for(const [was,[now,help]] of Object.entries(t.steps||{})){const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);for(const s of hit){s.objective=now;s.help=help}}
+ const found=Object.entries(t.steps||{}).map(([was,now])=>{const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);return[hit,now]});for(const [hit,now] of found)for(const s of hit)s.objective=now;
+ for(const [was,now] of Object.entries(t.words||{})){let n=0;for(const s of m.stages){for(const k of['prompt','failMessage'])if(s[k]===was){s[k]=now;n++}for(const o of s.options||[])if(o.text===was){o.text=now;n++}}if(!n)lost(`steps: "${was}" is no button, question or answer of ${m.id}`)}
  // Spoken lines that ask for something nobody can do. The recording stays, nobody says it.
  for(const text of t.unsaid||[]){let n=0;for(const s of m.stages)for(const k of['say','lines'])if(s[k])s[k]=s[k].filter(l=>l[1]!==text||!++n);if(!n)lost(`steps: nobody says "${text}" in ${m.id}`)}};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};

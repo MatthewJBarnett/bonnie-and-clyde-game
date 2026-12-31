@@ -148,6 +148,11 @@ for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.n
  for(const q of spawns(m))if(q.type==='ped'&&!q.resident&&/^[A-Z]\w+ [A-Z]\w+$/.test((q.name||'').replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,'')))put(people,q.name.split(' ').at(-1),q.name.replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,''))}
 const done=new Set();for(const[g,ids]of grams)if(ids.size>1){const k=[...ids].sort().join(' + ');if(done.has(k))continue;done.add(k);if([...ids].some(i=>want('',byId.get(i))))warnings.push(`same words in ${k}: "${g}"`)}
 if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].endsWith(' '+s)).map(v=>v[0]);if(n.size>1||r.length)warnings.push(`surname ${s}: ${[...n,...r].join(', ')}`)}warnings.push('numbers: '+Object.entries(numbers).map(([k,v])=>k+' '+v).join(', '))}
+// ---- the small game of Grapevine: clear like GTA, not with more words (docs/unreal/DESLOP.md)
+{const words=t=>t.replaceAll('*','').trim().split(/\s+/).length;for(const id of['bk_grapevine','sm_bounty_dead_only','sm_showbiz_hour','sm_showbiz_box']){const m=byId.get(id);if(!m||!want('',m))continue;for(const[i,s]of m.stages.entries()){
+ for(const t of[s.objective,s.town?.objective])if(t&&(words(t)<2||words(t)>6||(t.match(/\*/g)||[]).length!==2||/[{}.]/.test(t.replace(/\bMrs?\./g,''))))errors.push(`${id}  [${i}:${s.type}] goal: two to six words, one thing between two *, no key, no full stop: "${t}"`);
+ if(s.help||s.town?.help)errors.push(`${id}  [${i}:${s.type}] a goal has no second sentence`);if(s.failMessage&&words(s.failMessage)>6)errors.push(`${id}  [${i}:${s.type}] a reason for failing has six words at most: "${s.failMessage}"`);
+ if(s.type==='interact'&&s.prompt&&words(s.prompt)>3)errors.push(`${id}  [${i}:${s.type}] a button has one to three words: "${s.prompt}"`)}}}
 // Matters of taste would hide the few that somebody ought to look at.
 const TASTE=/^(same words in|surname) |  (three \w+ stages in a row|.*answers himself at)/,taste=warnings.filter(w=>TASTE.test(w)),real=warnings.filter(w=>!TASTE.test(w));
 for(const e of errors)console.log('ERR  ',e);for(const w of real)console.log('warn ',w);if(WARN)for(const w of taste)console.log('taste',w);

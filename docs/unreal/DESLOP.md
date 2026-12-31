@@ -3,6 +3,15 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 
 **First** the open points of `PLAYTEST.md`, section 1. **Then**, all night, everything in Grapevine that is sloppy. No new features, missions, places or models. When in doubt, take it out.
 
+## The test for everything, above all other rules
+Matthew: "Playing the game should feel extremely simple and intuitive in general, at basically every point."
+**Whoever has to stop and think what to press, where to go or what is going on: it is too complicated. Make it simpler or take it out.** For walking, driving, shooting, shops, police, menus, friends, not only for jobs. Ask at every point:
+1. Would somebody who has played GTA do the right thing here without reading? If not, make it work the way they would try first.
+2. Does one key do it? Two keys at the same time, holding and choosing, timing: only for shooting and driving.
+3. Is there more than one choice on the screen? Then the one most people want is the first, and E takes it.
+4. If somebody does the wrong thing, does the game help or punish? It helps.
+5. Can it be left out and nobody misses it? Then leave it out.
+
 ## What sloppy means
 1. **Broken**: does nothing, does it half, does it only the first time, stays when it should go.
 2. **Without a reason**: nobody can see why it is here, why now, why me.

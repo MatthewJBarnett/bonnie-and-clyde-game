@@ -1,6 +1,15 @@
 # Borrowed from GTA
 Matthew, 31 December 2026: "Borrow a bunch of general mechanics from GTA where the game is currently lacking clarity or ease of play."
 
+## The test for everything, above all other rules
+Matthew: "Playing the game should feel extremely simple and intuitive in general, at basically every point."
+**Whoever has to stop and think what to press, where to go or what is going on: it is too complicated. Make it simpler or take it out.** For walking, driving, shooting, shops, police, menus, friends, not only for jobs. Ask at every point:
+1. Would somebody who has played GTA do the right thing here without reading? If not, make it work the way they would try first.
+2. Does one key do it? Two keys at the same time, holding and choosing, timing: only for shooting and driving.
+3. Is there more than one choice on the screen? Then the one most people want is the first, and E takes it.
+4. If somebody does the wrong thing, does the game help or punish? It helps.
+5. Can it be left out and nobody misses it? Then leave it out.
+
 Ways of playing are borrowed, never names, pictures, sounds, words or maps of those games. What we have already and what works like this stays; what works differently gives way. This is the one exception from "no new features" tonight, and only for what makes the game clearer or easier. Each row: look first at what there is. States: **have** (by code, works like this), **changed**, **open**, **seen** (by a person or in a picture).
 
 | | How it works there | What it cures here | Who | State |

@@ -186,52 +186,6 @@
         }
        ]
       ]
-     },
-     {
-      "cam": {
-       "at": {
-        "x": -660,
-        "z": 41,
-        "ref": [
-         "front",
-         "grapevine_store",
-         0,
-         -1
-        ]
-       },
-       "from": [
-        6.1,
-        1.9,
-        9
-       ],
-       "look": {
-        "x": -660,
-        "z": 41,
-        "ref": [
-         "front",
-         "grapevine_store",
-         0,
-         -1
-        ],
-        "dy": 1.6
-       },
-       "fov": 42,
-       "move": [
-        -3,
-        -0.2,
-        -2
-       ]
-      },
-      "dur": 4,
-      "lines": [
-       [
-        "bonnie",
-        "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
-        {
-         "any": true
-        }
-       ]
-      ]
      }
     ],
     "music": "town",
@@ -335,7 +289,7 @@
      ]
     ],
     "with": "knuckles",
-    "objective": "Listen to Knuckles Doyle. He tells you about the bank",
+    "objective": "Listen to *Knuckles*",
     "spawn": [
      {
       "key": "knuckles",
@@ -394,8 +348,7 @@
        "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road."
       ]
      ]
-    },
-    "help": "Press {Jump} to go on when you have read a line."
+    }
    },
    {
     "type": "goto",
@@ -404,7 +357,7 @@
      "z": 65.7,
      "snap": "road"
     },
-    "objective": "Go to the yellow mark in Main Street and look at the bank from there",
+    "objective": "Go to the *bank*",
     "radius": 5,
     "checkpoint": true,
     "music": "town",
@@ -531,14 +484,13 @@
        "dillinger": "Is that the whole bank? That's good. One room, one counter, one door."
       }
      ]
-    ],
-    "help": "The bank is the brick house across the street from the store. The mark is in the street, a little to the side of it."
+    ]
    },
    {
     "type": "interact",
     "key": "frye",
-    "prompt": "Open an account with one dollar",
-    "objective": "Go into the bank and hold {Interact} at Mr. Frye to open an account",
+    "prompt": "Open account",
+    "objective": "Open an *account*",
     "hold": 2,
     "onFoot": true,
     "failIf": [
@@ -578,8 +530,7 @@
       "frye",
       "Yes. My lunch. It says \"lunch\" on the lid."
      ]
-    ],
-    "help": "The front door is in Main Street. Mr. Frye stands behind the counter. Don't take out a gun: today you only look around."
+    ]
    },
    {
     "type": "photograph",
@@ -595,7 +546,7 @@
      ],
      "mark": "safe"
     },
-    "objective": "Look straight at the safe behind the counter and stand still for two seconds",
+    "objective": "Look at the *safe*",
     "say": [
      [
       "bonnie",
@@ -608,14 +559,13 @@
       "loomis",
       "Mr. Frye kicks it. It won't open unless he hits the third rivet from the bottom."
      ]
-    ],
-    "help": "Stay inside the bank, on the customers' side. Turn until the yellow mark is in the middle of the screen, and don't walk."
+    ]
    },
    {
     "type": "interact",
     "key": "askew",
-    "prompt": "Talk to the guard",
-    "objective": "Hold {Interact} at the guard to talk to him. He sits to the right of the front door",
+    "prompt": "Talk",
+    "objective": "Talk to the *guard*",
     "hold": 1.5,
     "say": [
      [
@@ -633,8 +583,7 @@
       "askew",
       "All day and all night. I sleep from one to two. After dark I walk around the building with a lantern."
      ]
-    ],
-    "help": "His name is Dewey Askew. The yellow mark is over his head."
+    ]
    },
    {
     "type": "goto",
@@ -648,7 +597,7 @@
       3
      ]
     },
-    "objective": "Leave the bank and walk around it to the back door",
+    "objective": "Go around *back*",
     "radius": 5,
     "onFoot": true,
     "checkpoint": true,
@@ -692,16 +641,15 @@
        "any": true
       }
      ]
-    ],
-    "help": "Go out through the front door, then along the side of the building. The yellow mark is behind it."
+    ]
    },
    {
     "type": "choice",
-    "prompt": "There is only one road out of Grapevine, and that is where the police stop people. You have time to prepare one thing before you go in.",
+    "prompt": "Prepare one thing first.",
     "options": [
      {
       "id": "wire",
-      "text": "Cut the telephone wire, so nobody can call the police",
+      "text": "Cut the phone wire",
       "goto": "p_wire",
       "effects": {
        "flags": {
@@ -711,7 +659,7 @@
      },
      {
       "id": "car",
-      "text": "Leave a second car at Dove Road, so you can change cars",
+      "text": "Hide a second car",
       "goto": "p_car",
       "effects": {
        "flags": {
@@ -721,7 +669,7 @@
      },
      {
       "id": "hay",
-      "text": "Move the hay wagon to where the road is narrow, to block it behind you",
+      "text": "Block the road behind you",
       "goto": "p_hay",
       "effects": {
        "flags": {
@@ -747,8 +695,8 @@
       8
      ]
     },
-    "prompt": "Cut the wire",
-    "objective": "Hold {Interact} at the telephone pole behind the bank to cut the wire",
+    "prompt": "Cut wire",
+    "objective": "Cut the *phone wire*",
     "hold": 4,
     "cuts": "grapevine_bank",
     "say": [
@@ -777,8 +725,7 @@
      "opinions": {
       "abner_hobbs": -4
      }
-    },
-    "help": "The pole stands a few steps behind the back door, under the yellow mark. Keep the key down until the ring is full."
+    }
    },
    {
     "type": "jump",
@@ -792,7 +739,7 @@
     "type": "steal",
     "vehicle": "broom_car",
     "deliver": "grapevine_road",
-    "objective": "Get into the red-brown Chevrolet near the store and drive it to Dove Road",
+    "objective": "Take the *Chevrolet* to Dove Road",
     "say": [
      [
       "clyde",
@@ -815,8 +762,7 @@
        "any": true
       }
      ]
-    ],
-    "help": "Press {Interact} at its door to get in. Then follow the red line on the map, and stop at the yellow mark."
+    ]
    },
    {
     "type": "goto",
@@ -825,10 +771,9 @@
      "z": 65.7,
      "snap": "road"
     },
-    "objective": "Leave the Chevrolet there. Take your own car and drive back to the bank",
+    "objective": "Go back to the *bank*",
     "radius": 14,
-    "inVehicle": true,
-    "help": "Your car stands in the road close by. Press {Interact} at its door, then follow the red line on the map to the yellow mark in Main Street."
+    "inVehicle": true
    },
    {
     "type": "jump",
@@ -852,7 +797,7 @@
       0.3
      ]
     },
-    "objective": "Get on the hay wagon by the store and drive it to the yellow mark on the road out of town",
+    "objective": "Move the *hay wagon*",
     "say": [
      [
       "bonnie",
@@ -879,8 +824,7 @@
        "any": true
       }
      ]
-    ],
-    "help": "Press {Interact} at the wagon to get on. You drive it like a car. The red line on the map shows the way."
+    ]
    },
    {
     "type": "goto",
@@ -889,9 +833,8 @@
      "z": 65.7,
      "snap": "road"
     },
-    "objective": "Go back to the bank",
-    "radius": 5,
-    "help": "The red line on the map shows the way. Stop at the yellow mark in Main Street."
+    "objective": "Go back to the *bank*",
+    "radius": 5
    },
    {
     "type": "label",
@@ -899,11 +842,11 @@
    },
    {
     "type": "choice",
-    "prompt": "How do you want to do it?",
+    "prompt": "How do you rob the bank?",
     "options": [
      {
       "id": "door",
-      "text": "Go in the front door with guns. It is quick, but the guard is awake",
+      "text": "Go in with guns",
       "goto": "door",
       "effects": {
        "flags": {
@@ -913,7 +856,7 @@
      },
      {
       "id": "con",
-      "text": "Pretend to be the state bank examiner. It is slow, but nobody gets hurt",
+      "text": "Pretend to be bank inspectors",
       "goto": "con",
       "effects": {
        "flags": {
@@ -923,7 +866,7 @@
      },
      {
       "id": "dark",
-      "text": "Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye in the evening",
+      "text": "Break in at night, for less money",
       "goto": "dark",
       "effects": {
        "flags": {
@@ -950,7 +893,7 @@
       1
      ]
     },
-    "objective": "Walk to the front door of the bank. Don't take out your gun yet",
+    "objective": "Go to the *front door*",
     "radius": 5,
     "onFoot": true,
     "music": "tension",
@@ -974,13 +917,12 @@
        "floyd": "Yes, ma'am."
       }
      ]
-    ],
-    "help": "The yellow mark is in front of the door, in Main Street."
+    ]
    },
    {
     "type": "hold_up",
     "key": "askew",
-    "objective": "Go in and hold {Aim} to point your gun at the guard. Don't shoot",
+    "objective": "Aim at the *guard*",
     "failIf": [
      {
       "dead": "askew"
@@ -1013,15 +955,14 @@
       "frye",
       "Yes, Mrs. Loomis. Sit still and they won't hurt you. I've been through it before."
      ]
-    ],
-    "help": "He sits right behind the front door, under the yellow mark. {Aim} also takes your gun out. Keep it on him for one second and he gives up."
+    ]
    },
    {
     "type": "rob",
     "at": "grapevine_bank",
     "min": 340,
     "till": "Take the lunch pail",
-    "objective": "Point your gun at Mr. Frye and press {Interact}. He puts the money in your bag",
+    "objective": "Get the *money*",
     "failIf": [
      {
       "dead": "frye"
@@ -1064,28 +1005,27 @@
     ],
     "onDone": {
      "heat": 1.5
-    },
-    "help": "He empties the lunch pail and then the second drawer. Stay close to him and keep pointing the gun at him."
+    }
    },
    {
     "type": "choice",
-    "prompt": "You have the money from the drawer and the pail. The old safe is still shut, and somebody across the road is ringing a bell.",
+    "prompt": "The safe is still shut. The police are coming.",
     "options": [
      {
       "id": "safe",
-      "text": "Stay and open the safe",
+      "text": "Open the safe too",
       "goto": "door_safe",
       "effects": {}
      },
      {
       "id": "leave",
-      "text": "Leave now with what you have",
+      "text": "Leave now",
       "goto": "out",
       "effects": {}
      },
      {
       "id": "bye",
-      "text": "Leave now, and say goodbye to Mr. Frye",
+      "text": "Say goodbye and leave",
       "goto": "bye",
       "effects": {
        "flags": {
@@ -1118,8 +1058,8 @@
      ],
      "mark": "safe"
     },
-    "prompt": "Kick the safe where he shows you",
-    "objective": "Go behind the counter and hold {Interact} at the safe to kick it open",
+    "prompt": "Kick it open",
+    "objective": "Kick open the *safe*",
     "hold": 7,
     "failIf": [
      {
@@ -1156,8 +1096,7 @@
     "onDone": {
      "money": 180,
      "heat": 1
-    },
-    "help": "The door to the back is to the left of the counter. The safe is under the yellow mark. Keep the key down until the ring is full."
+    }
    },
    {
     "type": "jump",
@@ -1179,7 +1118,7 @@
       3
      ]
     },
-    "objective": "Leave the bank through the front door",
+    "objective": "Leave the *bank*",
     "radius": 5,
     "onFoot": true,
     "say": [
@@ -1194,8 +1133,7 @@
       "frye",
       "Goodbye! You're the second ones who ever said goodbye to me."
      ]
-    ],
-    "help": "The yellow mark is in the street in front of the bank."
+    ]
    },
    {
     "type": "jump",
@@ -1208,8 +1146,8 @@
    {
     "type": "interact",
     "key": "frye",
-    "prompt": "Introduce yourselves",
-    "objective": "Go into the bank and hold {Interact} at Mr. Frye. Say you are from the state",
+    "prompt": "Say hello",
+    "objective": "Talk to *Mr. Frye*",
     "hold": 2,
     "onFoot": true,
     "music": "tension",
@@ -1238,8 +1176,7 @@
       "frye",
       "But you were in here before, and opened an account. Oh, I see. You were testing me."
      ]
-    ],
-    "help": "He is behind the counter, under the yellow mark. Keep your gun put away."
+    ]
    },
    {
     "type": "choice",
@@ -1247,7 +1184,7 @@
     "options": [
      {
       "id": "quiet",
-      "text": "Say nothing and write something down",
+      "text": "Say nothing and take notes",
       "goto": "con_ok",
       "effects": {}
      },
@@ -1306,8 +1243,7 @@
      ]
     ],
     "with": "frye",
-    "objective": "Listen to Mr. Frye",
-    "help": "Press {Jump} to go on when you have read a line."
+    "objective": "Listen to *Mr. Frye*"
    },
    {
     "type": "label",
@@ -1334,7 +1270,7 @@
      ]
     ],
     "with": "frye",
-    "objective": "Wait while Mr. Frye opens the safe",
+    "objective": "Wait for *Mr. Frye*",
     "move": {
      "frye": {
       "x": -715,
@@ -1359,22 +1295,21 @@
        2
       ]
      }
-    },
-    "help": "Press {Jump} to go on when you have read a line."
+    }
    },
    {
     "type": "choice",
-    "prompt": "Behind you, Mr. Frye is opening the safe. In front of you, Mrs. Loomis is holding a jar of pennies and waiting for an answer.",
+    "prompt": "Mrs. Loomis wants to pay in her pennies.",
     "options": [
      {
       "id": "count",
-      "text": "\"We are counting all the money today, ma'am. May we count yours?\"",
+      "text": "\"May we count yours too, ma'am?\"",
       "goto": "con_jar_good",
       "effects": {}
      },
      {
       "id": "shush",
-      "text": "Put a finger to your lips and point at the safe",
+      "text": "Point at the safe and whisper",
       "goto": "con_jar_good",
       "effects": {}
      },
@@ -1412,7 +1347,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Listen to *Mrs. Loomis*",
     "onDone": {}
    },
    {
@@ -1439,7 +1374,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "Listen to *Mrs. Loomis*",
     "onDone": {
      "heat": 1
     }
@@ -1462,8 +1397,8 @@
      ],
      "mark": "safe"
     },
-    "prompt": "Turn round now",
-    "objective": "Go behind the counter and hold {Interact} at the safe to take the money",
+    "prompt": "Take the money",
+    "objective": "Take the *money*",
     "hold": 2,
     "failIf": [
      {
@@ -1490,26 +1425,24 @@
       "frye",
       "All of it? Well, if the state says so."
      ]
-    ],
-    "help": "The door to the back is to the left of the counter. The safe is under the yellow mark."
+    ]
    },
    {
     "type": "interact",
     "key": "frye",
-    "prompt": "Sign for it",
-    "objective": "Hold {Interact} at Mr. Frye to sign his receipt",
+    "prompt": "Sign",
+    "objective": "Sign the *receipt*",
     "hold": 1.5,
     "say": [
      [
       "frye",
       "Would you sign a receipt for it, please? I need one for my books."
      ]
-    ],
-    "help": "He is under the yellow mark."
+    ]
    },
    {
     "type": "choice",
-    "prompt": "He turns the receipt book around and gives you the pen.",
+    "prompt": "How do you sign?",
     "options": [
      {
       "id": "name",
@@ -1562,8 +1495,7 @@
      ]
     ],
     "with": "frye",
-    "objective": "Wait while Mr. Frye reads the receipt",
-    "help": "Press {Jump} to go on when you have read a line."
+    "objective": "Wait for *Mr. Frye*"
    },
    {
     "type": "label",
@@ -1592,7 +1524,7 @@
      "z": 65.2,
      "snap": "road"
     },
-    "objective": "Get in a car and park at the yellow mark down the road. You wait there until 11 at night",
+    "objective": "Park down the *road*",
     "radius": 14,
     "inVehicle": true,
     "hour": 23,
@@ -1646,8 +1578,7 @@
        "any": true
       }
      ]
-    ],
-    "help": "Press {Interact} at your Ford to get in. When you stop at the mark, the game asks if you want to wait."
+    ]
    },
    {
     "type": "sneak",
@@ -1665,20 +1596,19 @@
     "detectors": [
      "askew"
     ],
-    "objective": "Get to the back door of the bank. The guard must not see you",
+    "objective": "Sneak to the *back door*",
     "failIf": [
      {
       "detected": true
      }
     ],
-    "failMessage": "The guard saw you and called for help",
+    "failMessage": "The guard saw you",
     "say": [
      [
       "askew",
       "(to himself) Four robberies in four years. I ought to ask for more money."
      ]
-    ],
-    "help": "Wait until his lantern goes around the corner, then walk to the yellow mark. {Crouch} makes you harder to see."
+    ]
    },
    {
     "type": "minigame",
@@ -1698,8 +1628,7 @@
      "difficulty": 1,
      "label": "Back door"
     },
-    "objective": "Press {Interact} at the back door to pick the lock",
-    "help": "The door is under the yellow mark. The keys for the lock are written on the screen."
+    "objective": "Pick the *lock*"
    },
    {
     "type": "minigame",
@@ -1724,7 +1653,7 @@
      "difficulty": 2,
      "label": "The old safe"
     },
-    "objective": "Go in and press {Interact} at the safe to open it with the dial",
+    "objective": "Open the *safe*",
     "checkpoint": true,
     "say": [
      [
@@ -1749,13 +1678,12 @@
        "dillinger": "Slowly. Three turns to the left, and listen for the click."
       }
      ]
-    ],
-    "help": "The safe is behind the counter, under the yellow mark. Turn the dial slowly and listen for the click."
+    ]
    },
    {
     "type": "wait",
     "seconds": 2,
-    "objective": "Empty the safe",
+    "objective": "Empty the *safe*",
     "say": [
      [
       "bonnie",
@@ -1789,7 +1717,7 @@
    },
    {
     "type": "choice",
-    "prompt": "At the back of the safe is a cigar box. A label on the lid says \"Methodist Church roof, $61.40, please.\"",
+    "prompt": "A box says: \"Church roof, $61.40, please.\"",
     "options": [
      {
       "id": "leave",
@@ -1823,7 +1751,7 @@
      },
      {
       "id": "add",
-      "text": "Leave it, and put in five dollars",
+      "text": "Leave it and add five dollars",
       "effects": {
        "flags": {
         "gv_roof_left": true
@@ -1856,7 +1784,7 @@
       }
      ]
     ],
-    "objective": "Close the lid"
+    "objective": "Close the *box*"
    },
    {
     "type": "jump",
@@ -1895,7 +1823,7 @@
       }
      ]
     ],
-    "objective": "Pick up the box"
+    "objective": "Take the *box*"
    },
    {
     "type": "label",
@@ -1908,10 +1836,9 @@
    {
     "type": "enter",
     "vehicle": "any",
-    "objective": "Run to a car and get in with {Interact}",
+    "objective": "Get to the *car*",
     "checkpoint": true,
-    "music": "chase",
-    "help": "Any car will do. Your Ford is at the curb in Main Street."
+    "music": "chase"
    },
    {
     "type": "jump",
@@ -1940,7 +1867,7 @@
       0.3
      ]
     },
-    "objective": "Drive through the gap beside the hay wagon and stop behind it",
+    "objective": "Drive past the *hay wagon*",
     "radius": 14,
     "inVehicle": true,
     "say": [
@@ -1951,8 +1878,7 @@
        "any": true
       }
      ]
-    ],
-    "help": "Follow the red line on the map to the yellow mark. Go slowly."
+    ]
    },
    {
     "type": "interact",
@@ -1967,8 +1893,8 @@
       0.3
      ]
     },
-    "prompt": "Pull the wagon across",
-    "objective": "Get out and hold {Interact} at the hay wagon to pull it across the road",
+    "prompt": "Pull it across",
+    "objective": "Block the road with the *wagon*",
     "hold": 4,
     "onFoot": true,
     "across": "hay_wagon",
@@ -1990,14 +1916,12 @@
     ],
     "onDone": {
      "heat": -1.5
-    },
-    "help": "Press {ExitVehicle} to get out. Keep the key down until the ring is full."
+    }
    },
    {
     "type": "enter",
     "vehicle": "any",
-    "objective": "Get back in the car",
-    "help": "Press {Interact} at its door."
+    "objective": "Get back in the *car*"
    },
    {
     "type": "jump",
@@ -2020,7 +1944,7 @@
       0.3
      ]
     },
-    "objective": "Drive to the yellow mark on the road out of town",
+    "objective": "Drive out of *Grapevine*",
     "radius": 14,
     "inVehicle": true,
     "say": [
@@ -2048,8 +1972,7 @@
     ],
     "onDone": {
      "heat": -1
-    },
-    "help": "Follow the red line on the map."
+    }
    },
    {
     "type": "jump",
@@ -2062,7 +1985,7 @@
    {
     "type": "goto",
     "at": "grapevine_road",
-    "objective": "Drive to the Chevrolet you left at Dove Road",
+    "objective": "Drive to the *Chevrolet*",
     "radius": 14,
     "inVehicle": true,
     "say": [
@@ -2081,13 +2004,12 @@
        "kelly": "That's why we have the other car. Did they get my name too?"
       }
      ]
-    ],
-    "help": "Follow the red line on the map to the yellow mark."
+    ]
    },
    {
     "type": "enter",
     "vehicle": "broom_car",
-    "objective": "Get out, and get into the Chevrolet with {Interact}",
+    "objective": "Switch to the *Chevrolet*",
     "say": [
      [
       "bonnie",
@@ -2115,8 +2037,7 @@
     ],
     "onDone": {
      "heat": -1.5
-    },
-    "help": "Press {ExitVehicle} to get out. The Chevrolet is under the yellow mark. The police don't know this car."
+    }
    },
    {
     "type": "jump",
@@ -2144,7 +2065,7 @@
    {
     "type": "survive",
     "seconds": 40,
-    "objective": "Mr. Frye knows you lied. Stay alive until the clock runs out",
+    "objective": "Hold off the *police*",
     "spawn": [
      {
       "key": "law_car",
@@ -2189,8 +2110,7 @@
        "any": true
       }
      ]
-    ],
-    "help": "Keep driving, or get out and hide behind something. You don't have to kill anybody."
+    ]
    },
    {
     "type": "label",
@@ -2199,9 +2119,8 @@
    {
     "type": "escape",
     "heatBelow": 1,
-    "objective": "Get away from the police",
-    "checkpoint": true,
-    "help": "Leave their sight and keep going. The stars at the top of the screen go out when they stop looking for you."
+    "objective": "Lose the *police*",
+    "checkpoint": true
    },
    {
     "type": "goto",
@@ -2215,7 +2134,7 @@
       3
      ]
     },
-    "objective": "Drive to the Trinity Boxing Gym in Dallas and give Knuckles Doyle his share",
+    "objective": "Bring *Knuckles* his share",
     "radius": 5,
     "music": "explore",
     "spawn": [
@@ -2251,8 +2170,7 @@
        6
       ]
      },
-     "objective": "Go to Knuckles Doyle behind the store in Grapevine and give him ten percent of the money",
-     "help": "He waits where nobody sees him, a few steps from where he gave you the job. Follow the red line on the map to the yellow mark.",
+     "objective": "Bring *Knuckles* his share",
      "spawn": [
       {
        "key": "knuckles",
@@ -2274,8 +2192,7 @@
        "essential": true
       }
      ]
-    },
-    "help": "It is about a mile. Follow the red line on the map to the yellow mark."
+    }
    },
    {
     "type": "jump",
@@ -2311,11 +2228,10 @@
      ]
     ],
     "with": "knuckles",
-    "objective": "Listen to Knuckles Doyle",
+    "objective": "Listen to *Knuckles*",
     "onDone": {
      "money": -35
-    },
-    "help": "Press {Jump} to go on when you have read a line."
+    }
    },
    {
     "type": "jump",
@@ -2352,11 +2268,10 @@
      ]
     ],
     "with": "knuckles",
-    "objective": "Listen to Knuckles Doyle",
+    "objective": "Listen to *Knuckles*",
     "onDone": {
      "money": -61
-    },
-    "help": "Press {Jump} to go on when you have read a line."
+    }
    },
    {
     "type": "jump",
@@ -2397,11 +2312,10 @@
      ]
     ],
     "with": "knuckles",
-    "objective": "Listen to Knuckles Doyle",
+    "objective": "Listen to *Knuckles*",
     "onDone": {
      "money": -11
-    },
-    "help": "Press {Jump} to go on when you have read a line."
+    }
    },
    {
     "type": "jump",
@@ -2466,7 +2380,7 @@
   },
   "info": {
    "minutes": 15,
-   "pays": "$100 to $560, when Knuckles has taken his ten percent"
+   "pays": "$100 to $560"
   },
   "town": {
    "title": "The Grapevine bank"
@@ -10250,7 +10164,7 @@
     "at": "hoover_camp",
     "radius": 22,
     "onFoot": true,
-    "objective": "Go to the Hooverville, the camp by the river in Dallas, and talk to Cap Purdy",
+    "objective": "Find *Cap Purdy*",
     "checkpoint": true,
     "spawn": [
      {
@@ -10357,8 +10271,7 @@
        }
       }
      }
-    ],
-    "help": "Follow the red line on the map. Homeless people live there in huts. Cap Purdy stands under the yellow mark."
+    ]
    },
    {
     "type": "dialogue",
@@ -10419,7 +10332,7 @@
    },
    {
     "type": "choice",
-    "prompt": "You know why he asks. What do you tell the men in the line?",
+    "prompt": "What do you tell the men?",
     "options": [
      {
       "id": "two_dead_soup_0",
@@ -10430,7 +10343,7 @@
      },
      {
       "id": "two_dead_soup_1",
-      "text": "Nothing yet. He must not be warned",
+      "text": "Say nothing",
       "effects": {
        "fame": 1
       }
@@ -10444,7 +10357,7 @@
    {
     "type": "photograph",
     "key": "crisp",
-    "objective": "Look straight at Mr. Crisp and stand still for two seconds to photograph him",
+    "objective": "Photograph *Mr. Crisp*",
     "say": [
      [
       "crisp",
@@ -10455,8 +10368,7 @@
       "Teddy Wicks, sir. I'll take the job."
      ]
     ],
-    "friends": [],
-    "help": "He stands under the yellow mark. Turn until he is in the middle of the screen, and don't walk."
+    "friends": []
    },
    {
     "type": "follow",
@@ -10467,7 +10379,7 @@
     ],
     "min": 18,
     "max": 170,
-    "objective": "Follow Mr. Crisp's car to Grapevine, but not too close",
+    "objective": "Follow the *Hudson*",
     "checkpoint": true,
     "spawn": [
      {
@@ -10510,8 +10422,7 @@
      {
       "dead": "crisp"
      }
-    ],
-    "help": "Get into your car and stay far enough behind that he doesn't notice you. The yellow mark is on his car."
+    ]
    },
    {
     "type": "cutscene",
@@ -10693,16 +10604,15 @@
     "key": "rent_a",
     "radius": 60,
     "checkpoint": true,
-    "objective": "Look straight at the men in front of the bank and stand still for two seconds. Stay on this side of the street",
-    "help": "They are under the yellow mark. Turn until they are in the middle of the screen, and don't walk."
+    "objective": "Photograph the *deputies*"
    },
    {
     "type": "choice",
-    "prompt": "It is four minutes to eleven. How will you save the three men?",
+    "prompt": "How do you save the men?",
     "options": [
      {
       "id": "quiet",
-      "text": "Sneak to the bank door and send the men away",
+      "text": "Send the men away",
       "goto": "quiet"
      },
      {
@@ -10712,7 +10622,7 @@
      },
      {
       "id": "clock",
-      "text": "Climb up to the bank clock and stop it before it strikes eleven",
+      "text": "Stop the bank clock",
       "goto": "clock"
      }
     ]
@@ -10734,7 +10644,7 @@
      "rent_c"
     ],
     "timeLimit": 240,
-    "objective": "Walk to the man at the bank door before the clock strikes eleven. The deputies must not see you",
+    "objective": "Sneak to *Finn*",
     "checkpoint": true,
     "failIf": [
      {
@@ -10762,13 +10672,12 @@
        }
       ]
      }
-    ],
-    "help": "His name is Finn. He is one of the three men with a pistol of soap. {Crouch} makes you harder to see."
+    ]
    },
    {
     "type": "interact",
     "key": "finn",
-    "prompt": "Take the soap pistol out of his hand",
+    "prompt": "Take the pistol",
     "hold": 0,
     "say": [
      [
@@ -10796,7 +10705,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Hold Mr. Crisp at gunpoint",
+    "objective": "Aim at *Mr. Crisp*",
     "say": [
      [
       "clyde",
@@ -10830,7 +10739,7 @@
      "rent_c"
     ],
     "timeLimit": 200,
-    "objective": "Go behind the bank to the box of the clock before it strikes eleven",
+    "objective": "Sneak to the *clock*",
     "checkpoint": true,
     "failIf": [
      {
@@ -10858,8 +10767,7 @@
        }
       ]
      }
-    ],
-    "help": "Walk around the side of the building to the yellow mark. The deputies must not see you."
+    ]
    },
    {
     "type": "interact",
@@ -10869,9 +10777,9 @@
      "dz": -10,
      "side": "back"
     },
-    "prompt": "Open the clock box and hold back the wheel",
+    "prompt": "Stop clock",
     "hold": 7,
-    "objective": "Keep the clock from striking eleven",
+    "objective": "Stop the *clock*",
     "music": "tension",
     "say": [
      [
@@ -10896,7 +10804,7 @@
    {
     "type": "wait",
     "seconds": 9,
-    "objective": "Keep holding the clock hand",
+    "objective": "Hold the *clock*",
     "spawn": [
      {
       "key": "crisp",
@@ -10930,7 +10838,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Mr. Crisp is under the clock. Jump down and hold him at gunpoint",
+    "objective": "Aim at *Mr. Crisp*",
     "say": [
      [
       "crisp",
@@ -10957,7 +10865,7 @@
    {
     "type": "wait",
     "seconds": 4,
-    "objective": "The clock is striking",
+    "objective": "Wait for the *clock*",
     "music": "tension",
     "say": [
      [
@@ -10981,7 +10889,7 @@
      "rent_b",
      "rent_c"
     ],
-    "objective": "Stop the deputies before they kill the three men",
+    "objective": "Stop the *deputies*",
     "heat": 1,
     "music": "shootout",
     "checkpoint": true,
@@ -11005,7 +10913,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Catch Crisp before he gets away",
+    "objective": "Catch *Mr. Crisp*",
     "say": [
      [
       "crisp",
@@ -11023,7 +10931,7 @@
      "soap_gun",
      "blank_warrant"
     ],
-    "objective": "Collect the proof: a soap pistol, and a death warrant with no name on it",
+    "objective": "Pick up the *proof*",
     "spawn": [
      {
       "key": "soap_gun",
@@ -11053,7 +10961,7 @@
     "type": "goto",
     "at": "grapevine_road",
     "radius": 16,
-    "objective": "Leave town by Dove Road",
+    "objective": "Drive to *Dove Road*",
     "checkpoint": true,
     "spawn": [
      {
@@ -11210,11 +11118,11 @@
    },
    {
     "type": "choice",
-    "prompt": "Your photograph proves that policemen work for Crisp. Who will you give it to?",
+    "prompt": "Who gets the photograph?",
     "options": [
      {
       "id": "opal",
-      "text": "Give it to Opal Reeves, to print in the Dispatch",
+      "text": "Opal Reeves, for the newspaper",
       "goto": "print",
       "effects": {
        "flags": {
@@ -11228,7 +11136,7 @@
      },
      {
       "id": "teller",
-      "text": "Sell it to Captain Teller, whose men are in the picture",
+      "text": "Captain Teller, for money",
       "goto": "sell",
       "effects": {
        "flags": {
@@ -11249,7 +11157,7 @@
     "type": "deliver",
     "item": "blank_warrant",
     "at": "dallas_paper",
-    "objective": "Bring the photograph and the warrant to the Dispatch"
+    "objective": "Take the proof to *Opal Reeves*"
    },
    {
     "type": "dialogue",
@@ -11290,7 +11198,7 @@
     "type": "goto",
     "at": "dallas_boxing",
     "radius": 12,
-    "objective": "Meet Captain Teller behind the boxing gym",
+    "objective": "Meet *Captain Teller*",
     "spawn": [
      {
       "key": "roy_teller",

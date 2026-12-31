@@ -157,3 +157,20 @@ Read from the code of `next` on 31 December: places where somebody who doesn't k
 | E30 | Does nothing for a minute | 20 s: one hint. 60 s: maybe one more | Ideas come at least 45 seconds apart, and only if no job, no message and no police are there | `BCUIFirstSteps.cpp:341` | texts | **compiled**: the same line, and no hint sends anybody to Dallas before the bank is done |
 
 Struck on 31 December, because they lie outside of the smaller goal: E19 (keys for the view and the ears), E20 (buttons that nobody handles), E22 (buying with a gun in the hand), E23 (the wires of a stolen car; `BCMinigames` belongs to contributor 2), E24 (deep water), E26 (walking away from a talk). They come back when the goal grows.
+
+## Matthew, 31 December 2026, 13:20 in Hawaii, alone, the first person to play `play` = `5ba1846d92`
+MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. All **open**. The game had passed every check on the other Mac (5.8.2).
+
+| | In their words | Who |
+|---|---|---|
+| M1 | "The game was very laggy even with an M5 Max." | performance |
+| M2 | "A man was sitting on a bench that didn't render." | world |
+| M3 | "The sky was displaying text about a skydome rather than rendering." | environment, 5.9 |
+| M4 | "At one point all the buildings disappeared and I fell through the floor." | world, 5.9 |
+| M5 | "The people didn't move naturally." | animation |
+| M6 | "The intro scene was kind of messed up, with the camera pointed subtly in the wrong direction" | director |
+| M7 | "the start screen looked like there was something obstructing the camera" | director, interface |
+| M8 | "I didn't hear some people after I tried talking to them." | voices |
+| M9 | "The voices were at different volumes I think?" | voices |
+| M10 | The installation took hours; a window of Unreal looked like last night's game, so it was closed; the second start said "1 to 1 1/2 hours" again | installation |
+

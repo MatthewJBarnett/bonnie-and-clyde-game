@@ -43,6 +43,9 @@ namespace
 		{ EBCDeed::Kindness, 1, TEXT("OUTLAWS' MONEY PAYS FAMILY'S BILLS"), TEXT("People {where} say that {who} left money for a family there and asked for nothing. The pastor said it was still stolen money.") },
 		{ EBCDeed::Kindness, 2, TEXT("MONEY LEFT AT DOOR BY STRANGER"), TEXT("A sum of money was left {where} {day} by somebody who did not give a name. The sheriff is asking where the money came from.") },
 		{ EBCDeed::Escape, 1, TEXT("{who} [GETS|GET] AWAY AGAIN"), TEXT("Police lost {who} {where} {day} after a chase that cost the county two fenders and a mailbox. The search goes on.") },
+		{ EBCDeed::Escape, 2, TEXT("CAR OUTRUNS POLICE"), TEXT("Police chased a car {where} {day} and lost it. Nobody could read the license plate.") },
+		{ EBCDeed::Threat, 1, TEXT("{who} THREATENED <MAN|WOMAN|PEOPLE> WITH GUN"), TEXT("{victim} was threatened with a gun {where} {day}. Witnesses say that it was {who}.") },
+		{ EBCDeed::Threat, 2, TEXT("<MAN|WOMAN|PEOPLE> THREATENED WITH GUN"), TEXT("{victim} was threatened with a gun {where} {day}. The police do not know who did it.") },
 		{ EBCDeed::Arrest, 1, TEXT("{who} BEHIND BARS"), TEXT("{who} [was|were] locked up {day}. A crowd stood outside the jail until dark.") },
 		{ EBCDeed::Betrayal, 1, TEXT("POLICE ACT ON TIP, FIND {who} GONE"), TEXT("Officers went out {day} after a call from a citizen who asks not to be named. They searched {where}. {who} had left shortly before.") }
 	};

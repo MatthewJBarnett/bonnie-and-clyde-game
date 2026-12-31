@@ -440,6 +440,10 @@ class Builder:
             path = '/Game/Generated/Surfaces/MI_' + surface
             if path not in self.painted:
                 self.painted[path] = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+                if self.painted[path] and p['n'] == 'mark_damp':
+                    # The picture was made for ceilings and is yellow: on the ground water only makes the soil darker and smoother.
+                    from bc import materials
+                    self.painted[path] = materials.instance('/Game/Generated/World/Buildings/Materials/MI_Mark_Damp', path, vectors={'Tint': (.22, .3, .6)}, scalars={'RoughnessScale': .6})
                 if self.painted[path] is None:
                     unreal.log_warning('world_buildings: no surface %s, streets stay without it' % path)
             if self.painted[path] is None:

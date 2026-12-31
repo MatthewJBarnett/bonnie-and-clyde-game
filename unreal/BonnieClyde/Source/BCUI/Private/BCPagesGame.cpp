@@ -1025,7 +1025,7 @@ namespace
 			if (!bShown)
 			{
 				Chosen = NAME_None;
-				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded) ];
+				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			SetFirst(Chosen);
 

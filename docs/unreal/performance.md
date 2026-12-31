@@ -467,7 +467,7 @@ For 60 pictures a second on an M5 Max with thirty people in view, two of them in
 - **Paint brows, the line of the lashes and the scalp under the hair into the skin as well.** Then nobody turns bald or browless when the hairs go.
 - **Transparent:** nothing on townspeople; on the ten one film over the eye, close only.
 - **Shadows:** everybody casts them at all distances, with the triangles of the level that is drawn, so a lighter level saves twice. Brows, lashes, eyes and teeth need none. That is not switched off yet; I can do it at import.
-- **Levels:** townspeople bring their own two (`characters_lod/<id>/lod1.glb`, `lod2.glb`). For the ten the engine makes them, half of the triangles each time, so 250,000 become about 125,000 at 2.4 m and not 60,000. If the workshop makes levels for the ten as well, `cast_lod/<id>/lod1.glb` to `lod3.glb`, with the same slots, bones and names, the import has to learn to read them; it does not yet.
+- **Levels:** both workshops can bring their own, names and files at the top of `docs/ASSETS.md`. For the ten without them the engine halves the triangles each time, so 250,000 become about 125,000 at 2.4 m and not 60,000.
 - **Dearest first**, when something has to go: hair cards of Bonnie (159,000), brows and lashes, jackets, hands.
 
 ## Sources

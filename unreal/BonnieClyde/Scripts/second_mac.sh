@@ -52,7 +52,8 @@ unpack() { # commit, name
 # For whoever makes art on this computer: SKIP_ART=1 takes what is there.
 [ -z "${SKIP_ART:-}" ] || ART=""
 # The ground first, then what lies over it, whatever the order in the list.
-SORTED="$(echo "$ART" | while read -r name now; do case " $OVER " in *" $name "*) ;; *) echo "$name $now" ;; esac; done
+# (Bash 3.2 of the Mac takes the bracket after a pattern of `case` for the end of $( ), so there is none in here.)
+SORTED="$(echo "$ART" | while read -r name now; do echo " $OVER " | grep -qF " $name " || echo "$name $now"; done
 for one in $OVER; do echo "$ART" | grep "^$one "; done)"
 while read -r name now; do
 	[ -n "$name" ] || continue

@@ -16,18 +16,17 @@
    "nod": -5
   },
   "afraid": {
-   "brow_up": 0.75,
-   "brow_down": 0.15,
-   "eyes_wide": 0.6,
-   "lips_wide": 0.18,
-   "jaw_open": 0.08,
+   "brow_up": 0.4,
+   "frown": 0.35,
+   "eyes_wide": 0.75,
+   "lips_wide": 0.2,
+   "jaw_open": 0.1,
    "nod": 3,
    "tilt": -2
   },
   "sad": {
-   "brow_up": 0.5,
-   "brow_down": 0.12,
-   "frown": 0.6,
+   "frown": 0.85,
+   "brow_up": 0.1,
    "blink": 0.22,
    "nod": -8,
    "tilt": 4

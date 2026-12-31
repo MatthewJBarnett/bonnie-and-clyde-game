@@ -4,12 +4,13 @@ and the lines that are not calm, by the hash in the name of their recording (vo_
 Lines of the street have their mood from the voice sheet (street_lines.json). The story has none written down: words decide, and OWN below where they decide wrongly."""
 import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); REC = os.path.join(ROOT, 'assets-src', 'audio', 'recordings')
+# brow_up lifts the whole brow and most the outer end: alone it looks haughty. Only frown lifts the inner ends (figure.py, MORPHS), so grief and fear need it.
 FACES = {
     'calm': {},
     'tense': dict(brow_down=.42, frown=.16, blink=.07, nod=-2),
     'angry': dict(brow_down=.9, frown=.45, eyes_wide=.12, lips_wide=.16, nod=-5),
-    'afraid': dict(brow_up=.75, brow_down=.15, eyes_wide=.6, lips_wide=.18, jaw_open=.08, nod=3, tilt=-2),
-    'sad': dict(brow_up=.5, brow_down=.12, frown=.6, blink=.22, nod=-8, tilt=4),
+    'afraid': dict(brow_up=.4, frown=.35, eyes_wide=.75, lips_wide=.2, jaw_open=.1, nod=3, tilt=-2),
+    'sad': dict(frown=.85, brow_up=.1, blink=.22, nod=-8, tilt=4),
     'amused': dict(smile=.72, blink=.16, brow_up=.16, nod=3, tilt=3),
     'hurt': dict(brow_down=.8, blink=.5, lips_wide=.6, jaw_open=.2, nod=-4, tilt=4),
 }

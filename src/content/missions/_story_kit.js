@@ -110,13 +110,13 @@ export const crewText=(m,text,party)=>party.length===2&&party.includes('clyde')&
 const BELOW=new Set(['mine','tunnel','drain','cellar']),inHouse=(h,x,z)=>{const a=h[4]*Math.PI/180,n=-(z-h[1]),e=x-h[0];return Math.abs(n*Math.cos(a)+e*Math.sin(a))<h[3]&&Math.abs(-n*Math.sin(a)+e*Math.cos(a))<h[2]};
 const nearest=(ids,x,z)=>{let b;for(const id of ids)for(const p of TUNNELS[id]||[]){const d=Math.hypot(p[0]-x,p[1]-z);if(!b||d<b.d)b={d,p,id}}return b};
 const grounded=p=>{const deep=[p.layer,p.level].find(w=>BELOW.has(w)),loc=p.loc||p.ref?.[1],l=LOC[loc];if(p.spawn||(!l&&p.x==null))return p;
- const x=p.x??l.x+(p.dx||0),z=p.z??l.z+(p.dz||0);
- if(!deep){const h=p.loc&&HOUSES[p.loc];return h&&!p.ref&&!p.side&&!p.snap&&!p.indoor&&!p.layer&&!p.level&&(p.dx||p.dz)&&Math.hypot(p.dx||0,p.dz||0)<=7.2&&inHouse(h,x,z)?{...p,side:'in'}:p}
+ const o=p.loc&&HOUSES[p.loc],x=p.x??(o?o[0]:l.x)+(p.dx||0),z=p.z??(o?o[1]:l.z)+(p.dz||0); // as the game does: from the middle of the house, where there is one
+ if(!deep){const h=p.loc&&HOUSES[p.loc];return h&&!p.ref&&!p.side&&!p.snap&&!p.indoor&&!p.layer&&!p.level&&(p.dx||p.dz)&&(Math.hypot(p.dx||0,p.dz||0)<=7.2&&inHouse(h,x,z)||inHouse([h[0],h[1],h[2]-3,h[3]-3,h[4]],x,z))?{...p,side:'in'}:p}
  const mine=LOC.commerce_mine,off=Math.hypot(x-mine.x,z-mine.z);
  if(deep!=='drain'&&off<130){const T=TUNNELS.lead_mine,q=T[Math.min(T.length-1,1+Math.round(off/6))];return{x:q[0],z:q[1],level:'tunnel'}}
  if(deep==='drain'){const b=nearest(['storm_drain','elm_branch'],x,z);return b&&b.d>20?{x:b.p[0],z:b.p[1],level:'drain'}:p}
  const h=deep==='cellar'&&loc&&HOUSES[loc];if(!h||nearest(Object.keys(TUNNELS),x,z).d<60&&!inHouse(h,x,z))return p;
- const r=p.ref?p.ref[2]:p.dx||0,o=p.ref?p.ref[3]:p.dz||0,cap=(v,n)=>Math.max(-n,Math.min(n,v));return{x:h[0],z:h[1],indoor:true,level:'cellar',ref:['in',loc,r1(cap(r,Math.max(0,h[2]-1.5))),r1(cap(o,Math.max(0,h[3]-1.5)))]}};
+ const r=p.ref?p.ref[2]:p.dx||0,f=p.ref?p.ref[3]:p.dz||0,cap=(v,n)=>Math.max(-n,Math.min(n,v));return{x:h[0],z:h[1],indoor:true,level:'cellar',ref:['in',loc,r1(cap(r,Math.max(0,h[2]-1.5))),r1(cap(f,Math.max(0,h[3]-1.5)))]}};
 export const onGround=m=>{const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};

@@ -660,35 +660,72 @@ void SBCInstruments::PaintKeys(FBCPainter& P, float Top) const
 void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	if (Hud.Prompts.IsEmpty() || Hud.Condition != EBCCondition::Able || Hud.bWheel)
+	if (Hud.Condition != EBCCondition::Able || Hud.bWheel)
 	{
 		return;
 	}
-	const float Row = 38.f;
+	for (const FBCThingDot& Dot : Hud.Dots)
+	{
+		// A light middle in a dark ring: to be seen on snow and at night.
+		P.Opacity = Dot.Alpha;
+		P.Arc(Dot.Screen, 4.f, 0.f, 360.f, FLinearColor(0.02f, 0.015f, 0.01f, 0.85f), 9.f);
+		++P.Layer;
+		P.Arc(Dot.Screen, 2.f, 0.f, 360.f, Dot.bEnabled ? Cream : FLinearColor(0.45f, 0.43f, 0.40f), 4.f);
+		++P.Layer;
+	}
+	P.Opacity = 1.f;
+	if (Hud.Prompts.IsEmpty())
+	{
+		return;
+	}
+	const float KeyHeight = 40.f;
+	const float Row = 58.f;
+	const FSlateFontInfo Big = Font(EFace::Bold, 20.f);
+	const FSlateFontInfo Small = Font(EFace::Bold, 16.f);
+	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
+	const auto WordsOf = [](const FBCUIPrompt& Prompt) { return Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")); };
+	float Wide = 0.f;
+	for (int32 Index = 0; Index < Shown; ++Index)
+	{
+		const FBCUIPrompt& Prompt = Hud.Prompts[Index];
+		Wide = FMath::Max(Wide, FMath::Max(Measure(WordsOf(Prompt), Big).X, Measure(Prompt.Detail, Small).X) + (Prompt.bEnabled ? 80.f : 0.f) + (Prompt.bHold ? Measure(TEXT("Hold "), Big).X : 0.f));
+	}
 	FVector2f At(Size.X * 0.5f + 90.f, Size.Y * 0.56f);
 	if (Hud.bPromptAt)
 	{
-		At = FVector2f(FMath::Clamp(Hud.PromptScreen.X + 26.f, 60.f, Size.X - 420.f), FMath::Clamp(Hud.PromptScreen.Y - Row * 0.5f, 120.f, Size.Y - 260.f));
+		// The key stands on the thing itself, and never outside the screen.
+		At = Hud.PromptScreen - FVector2f(KeyHeight * 0.5f, KeyHeight * 0.5f);
 	}
-	if (!Hud.PromptName.IsEmpty())
+	At.X = FMath::Clamp(At.X, 60.f, FMath::Max(60.f, Size.X - Wide - 60.f));
+	At.Y = FMath::Clamp(At.Y, 150.f, FMath::Max(150.f, Size.Y - 90.f - Row * Shown));
+	if (!Hud.PromptName.IsEmpty() && Hud.PromptName != Hud.Prompts[0].Text)
 	{
-		P.Text(Hud.PromptName, At + FVector2f(2.f, -25.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
+		P.Text(Hud.PromptName, At + FVector2f(2.f, -30.f), Small, Cream, 0.f, true);
 	}
-	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
 	for (int32 Index = 0; Index < Shown; ++Index)
 	{
 		const FBCUIPrompt& Prompt = Hud.Prompts[Index];
 		const FVector2f Place = At + FVector2f(0.f, Row * Index);
-		Plate(P, Place, FVector2f(260.f, Row - 8.f));
-		const float X = P.Key(Owner->GetKeyLabel(Prompt.InputAction), Place + FVector2f(0.f, 1.f), 32.f) + 8.f;
-		if (Prompt.Progress >= 0.f)
+		const FLinearColor Colour = !Prompt.bEnabled ? FLinearColor(0.62f, 0.60f, 0.56f) : Prompt.bCrime ? FLinearColor(0.98f, 0.42f, 0.26f) : Cream;
+		Plate(P, Place, FVector2f(Wide, KeyHeight + 4.f));
+		float X = 0.f;
+		if (Prompt.bEnabled)
 		{
-			P.Arc(Place + FVector2f(16.f, 17.f), 20.f, 0.f, 360.f * FMath::Clamp(Prompt.Progress, 0.f, 1.f), FLinearColor(0.95f, 0.60f, 0.16f), 4.f);
-			++P.Layer;
+			// What cannot be done has no key: only the words, and why.
+			if (Prompt.bHold)
+			{
+				X = P.Text(TEXT("Hold "), Place + FVector2f(0.f, 5.f), Big, Colour, 0.f, true);
+			}
+			const float KeyWidth = P.Key(Owner->GetKeyLabel(Prompt.InputAction), Place + FVector2f(X, 0.f), KeyHeight);
+			if (Prompt.Progress >= 0.f)
+			{
+				P.Arc(Place + FVector2f(X + KeyWidth * 0.5f, KeyHeight * 0.5f), FMath::Max(KeyWidth, KeyHeight) * 0.5f + 5.f, 0.f, 360.f * FMath::Clamp(Prompt.Progress, 0.f, 1.f), FLinearColor(0.95f, 0.60f, 0.16f), 5.f);
+				++P.Layer;
+			}
+			X += KeyWidth + 12.f;
 		}
-		const FLinearColor Colour = !Prompt.bEnabled ? FLinearColor(0.55f, 0.52f, 0.46f) : Prompt.bCrime ? FLinearColor(0.95f, 0.36f, 0.20f) : Cream;
-		const float Width = P.Text(Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")) + (Prompt.bHold && Prompt.Progress < 0.f ? TEXT(" (hold)") : TEXT("")), Place + FVector2f(X, 5.f), Font(EFace::Bold, 15.f), Colour, 0.f, true);
-		P.Text(Prompt.Detail, Place + FVector2f(X + Width + 10.f, 8.f), Font(EFace::Bold, 13.f), Colour, 0.f, true);
+		P.Text(WordsOf(Prompt), Place + FVector2f(X, Prompt.Detail.IsEmpty() ? 5.f : -4.f), Big, Colour, 0.f, true);
+		P.Text(Prompt.Detail, Place + FVector2f(X, 25.f), Small, Prompt.bEnabled ? Cream : Colour, 0.f, true);
 	}
 }
 

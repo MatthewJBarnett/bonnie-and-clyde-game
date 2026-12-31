@@ -198,6 +198,25 @@ struct FBCPromptView
 	float Progress = 0.f;
 };
 
+/** Something near that can be used, or that says why it cannot. Local. */
+struct FBCThingView
+{
+	/** One of the two, as in FBCInteractTarget. */
+	TWeakObjectPtr<AActor> Actor;
+	uint32 Fixture = 0;
+	/** In the world; for an actor from its middle, so that it moves along. */
+	FVector Location = FVector::ZeroVector;
+	FText Name;
+	/** The first thing one can do there. */
+	FBCInteractOption First;
+	/** Centimetres from the person. */
+	double Distance = 0.0;
+	/** The key works from here. */
+	bool bInReach = false;
+
+	FVector GetPlace() const { return Actor.IsValid() ? Actor->GetActorLocation() + Location : Location; }
+};
+
 /** Local player: a line to show, and whether it is bad news. */
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBCNoticeEvent, const FText&, bool);
 
@@ -280,6 +299,8 @@ class IBCPromptInterface
 public:
 	virtual const FBCPromptView& GetPrompt() const = 0;
 	virtual FBCNoticeEvent& OnNotice() = 0;
+	/** Everything in view and not behind a wall within Radius that can be used, the best first. Not cheap: a few times a second. */
+	virtual void FindThings(double Radius, TArray<FBCThingView>& Out) const = 0;
 	/** Picks a line of the open list, for a mouse. */
 	virtual void ChooseOption(int32 Index) = 0;
 	/** What the person carries. */

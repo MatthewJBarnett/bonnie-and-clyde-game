@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/TimerHandle.h"
 #include "GameFramework/Actor.h"
 #include "BCBuildingPart.generated.h"
 
@@ -122,6 +124,8 @@ public:
 	/** Every machine: what the place has been through. */
 	void ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt);
 	const TArray<FBCBuildingLamp>& GetLamps() const { return Lamps; }
+	/** Lumens of a lamp once it has come up; its light may still be on the way there. */
+	float GetLumens(int32 Lamp) const { return LampFull.IsValidIndex(Lamp) ? LampFull[Lamp] : Lamps.IsValidIndex(Lamp) && Lamps[Lamp].Light ? Lamps[Lamp].Light->Intensity : 0.f; }
 	/** Whether the hour has these pieces of glass burning, for signs that flicker. */
 	bool IsGroupLit(const UInstancedStaticMeshComponent* Component) const;
 
@@ -133,7 +137,11 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	void SetGroupLight(UInstancedStaticMeshComponent* Component, bool bLit) const;
+	void SetGroupLight(UInstancedStaticMeshComponent* Component, float Glow) const;
+	/** The small town is always there as a whole, so its things need not vanish at fifty metres. */
+	void SeeFurther();
+	void SetLamp(int32 Index, bool bOn, bool bAtOnce);
+	void StepFades();
 
 	UPROPERTY(VisibleAnywhere, Category = "Building") TArray<FBCBuildingLamp> Lamps;
 
@@ -151,4 +159,10 @@ private:
 	bool bPlaceKnown = false;
 	/** Bit per entry of Grouped: lit at the last look. */
 	TBitArray<> GroupLit;
+	/** Brightness now, 0 to 1, of each group and each lamp; they go to what is wanted in most of a second. */
+	TArray<float> GroupGlow;
+	TArray<float> LampGlow;
+	TArray<float> LampFull;
+	TBitArray<> LampWanted;
+	FTimerHandle FadeTimer;
 };

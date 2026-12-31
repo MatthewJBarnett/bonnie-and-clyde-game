@@ -2222,6 +2222,7 @@ void UBCUISubsystem::GatherPrompt()
 	Hud.Prompts.Reset();
 	Hud.PromptName.Reset();
 	Hud.bPromptAt = false;
+	Hud.Dots.Reset();
 	APlayerController* Controller = GetController();
 
 	if (!PromptSource.IsValid())
@@ -2244,7 +2245,58 @@ void UBCUISubsystem::GatherPrompt()
 			// The list is a page of its own.
 			return;
 		}
-		if (!Seen.Target.IsValidTarget() || Seen.Options.IsEmpty())
+		const auto Place = [Controller](const FVector& World, FVector2f& OutScreen)
+		{
+			FVector2D Spot;
+			const bool bThere = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, World, Spot, false);
+			OutScreen = BCStyle::V2(Spot);
+			return bThere;
+		};
+		const bool bFree = Hud.bPlaying && !Hud.bHidden && !Hud.bInCar && !Hud.bWheel && Pages.IsEmpty() && Hud.Condition == EBCCondition::Able;
+		ThingWait -= GetPlayWorld()->GetDeltaSeconds();
+		if (!bFree)
+		{
+			Things.Reset();
+			ThingWait = 0.f;
+		}
+		else if (ThingWait <= 0.f)
+		{
+			ThingWait = 0.2f;
+			Source->FindThings(800.0, Things);
+		}
+		const bool bNothing = !Seen.Target.IsValidTarget() || Seen.Options.IsEmpty();
+		bool bCloser = false;
+		for (const FBCThingView& Thing : Things)
+		{
+			if ((Thing.Fixture == 0 && !Thing.Actor.IsValid()) || (!bNothing && Thing.Actor.Get() == Seen.Target.Actor.Get() && Thing.Fixture == Seen.Target.Fixture))
+			{
+				continue;
+			}
+			FVector2f Screen;
+			if (!Place(Thing.GetPlace(), Screen))
+			{
+				continue;
+			}
+			if (bNothing && !bCloser && Thing.Distance < 300.0 && !Thing.bInReach && SourcePrompts.IsEmpty())
+			{
+				// Three metres away one can read what it is, also where the hands do not reach it yet.
+				bCloser = true;
+				Hud.PromptName = Thing.Name.ToString();
+				Hud.bPromptAt = true;
+				Hud.PromptScreen = Screen;
+				FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
+				Prompt.Text = Thing.First.Label.ToString();
+				Prompt.Detail = Thing.First.Refusal.IsEmpty() ? FString(TEXT("Step closer")) : Thing.First.Refusal.ToString();
+				Prompt.bEnabled = false;
+				Prompt.bCrime = Thing.First.bCrime;
+				continue;
+			}
+			FBCThingDot& Dot = Hud.Dots.AddDefaulted_GetRef();
+			Dot.Screen = Screen;
+			Dot.bEnabled = Thing.First.Refusal.IsEmpty();
+			Dot.Alpha = (Hud.bAiming ? 0.3f : 1.f) * FMath::GetMappedRangeValueClamped(FVector2f(300.f, 800.f), FVector2f(1.f, 0.55f), static_cast<float>(Thing.Distance));
+		}
+		if (bNothing)
 		{
 			Hud.Prompts.Append(SourcePrompts);
 		}
@@ -2270,9 +2322,8 @@ void UBCUISubsystem::GatherPrompt()
 				Prompt.Text = Leading.Label.ToString();
 				Prompt.bHold = Leading.Hold > 0.f;
 				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
-				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = FString::Printf(TEXT("Something else (%d more)"), Seen.Options.Num() - 1);
-				More.bHold = Leading.Hold <= 0.f;
+				// One key, one button: the other way to use it is a line below.
+				Prompt.Detail = Prompt.bHold ? TEXT("Tap for more") : TEXT("Hold for more");
 			}
 			else
 			{
@@ -2291,6 +2342,27 @@ void UBCUISubsystem::GatherPrompt()
 		}
 	}
 	Hud.Prompts.Append(ProviderPrompts);
+	// Never two buttons for one key. A tap and a hold of the same thing become one, with the other in the line below.
+	for (int32 Index = Hud.Prompts.Num() - 1; Index > 0; --Index)
+	{
+		const FBCUIPrompt Later = Hud.Prompts[Index];
+		const int32 First = Hud.Prompts.IndexOfByPredicate([&Later](const FBCUIPrompt& One) { return One.InputAction == Later.InputAction; });
+		if (First >= Index)
+		{
+			continue;
+		}
+		FBCUIPrompt& Keep = Hud.Prompts[First];
+		if (Later.Progress >= 0.f)
+		{
+			// The second way is being held right now: that is what the button shows.
+			Keep = Later;
+		}
+		else if (Keep.Detail.IsEmpty() && Keep.Progress < 0.f && Keep.bHold != Later.bHold && Later.bEnabled)
+		{
+			Keep.Detail = (Later.bHold ? TEXT("Hold: ") : TEXT("Tap: ")) + Later.Text + (Later.bCrime ? TEXT(" (crime)") : TEXT(""));
+		}
+		Hud.Prompts.RemoveAt(Index);
+	}
 }
 
 void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar)

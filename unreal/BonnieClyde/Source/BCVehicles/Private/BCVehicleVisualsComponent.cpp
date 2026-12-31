@@ -55,7 +55,7 @@ namespace
 
 	/** From here on the lighter models, in cm. The third one shows cracks when seen closer than 250 m. */
 	constexpr float FarFrom[] = { 8000.f, 16000.f, 30000.f };
-	constexpr float NearTo = 4000.f;
+	constexpr float NearTo = 7000.f;
 	constexpr uint8 PaintedHole = 255;
 	constexpr uint8 FixedParts = 255;
 
@@ -1652,7 +1652,7 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 	}
 
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
-	const bool bWantLights = Glow > 0.02f && Distance < 14000.f;
+	const bool bWantLights = Glow > 0.02f && Distance < 15000.f;
 	if (bWantLights && HeadLights.IsEmpty())
 	{
 		const int32 Count = Spec.bBike ? 1 : 2;
@@ -1667,6 +1667,8 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 			Light->SetIntensityUnits(ELightUnits::Candelas);
 			Light->SetIntensity(0.f);
 			Light->SetAttenuationRadius(7500.f);
+			Light->MaxDrawDistance = 14500.f;
+			Light->MaxDistanceFadeRange = 4000.f;
 			Light->SetInnerConeAngle(7.f);
 			Light->SetOuterConeAngle(27.f);
 			Light->SetSourceRadius(9.f);
@@ -1709,7 +1711,7 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 
 	// A bulb of three candle power under a tin hood above the dials: from below and in front it finds chin, cheekbones and the brim of a hat.
 	const float Dash = 1.3f * Glow * FMath::Max(0.f, CVarDashLight.GetValueOnGameThread());
-	const bool bDash = Dash > 0.02f && Distance < 1800.f && !Spec.bBike && !Spec.SteerHub.IsZero() && Vehicle->HasOccupants();
+	const bool bDash = Dash > 0.02f && Distance < 2600.f && !Spec.bBike && !Spec.SteerHub.IsZero() && Vehicle->HasOccupants();
 	if (bDash && !DashLight)
 	{
 		DashLight = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
@@ -1718,6 +1720,8 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 		DashLight->SetRelativeLocation(FVector(Spec.SteerHub.X + 14.0, Spec.SteerHub.Y * 0.45, Spec.SteerHub.Z - 4.0));
 		DashLight->SetIntensityUnits(ELightUnits::Candelas);
 		DashLight->SetAttenuationRadius(170.f);
+		DashLight->MaxDrawDistance = 2500.f;
+		DashLight->MaxDistanceFadeRange = 900.f;
 		DashLight->SetSourceRadius(2.f);
 		DashLight->SetUseTemperature(true);
 		DashLight->SetTemperature(2150.f);
@@ -1737,7 +1741,7 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 		}
 	}
 
-	const bool bTail = TailGlow > 0.02f && Distance < 5000.f && (Shown.LampsOut & 12) != 12;
+	const bool bTail = TailGlow > 0.02f && Distance < 9000.f && (Shown.LampsOut & 12) != 12;
 	if (bTail && !TailLight)
 	{
 		TailLight = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
@@ -1746,6 +1750,8 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 		TailLight->SetRelativeLocation(FVector(Spec.Chassis.Min.X - 14.0, 0.0, 78.0));
 		TailLight->SetIntensityUnits(ELightUnits::Candelas);
 		TailLight->SetAttenuationRadius(420.f);
+		TailLight->MaxDrawDistance = 8500.f;
+		TailLight->MaxDistanceFadeRange = 3000.f;
 		TailLight->SetLightColor(FLinearColor(1.f, 0.05f, 0.015f));
 		TailLight->SetCastShadows(false);
 		TailLight->RegisterComponent();

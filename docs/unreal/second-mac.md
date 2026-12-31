@@ -21,7 +21,7 @@ Now, in this order (`FIRST` and `REST` in `Content/Python/build_all.py`):
 1. **What Grapevine needs:** materials, sky, about 520 of 2,040 models (worked out from the plan of the town), the ten players, one body of each kind and the people of Grapevine, cars, weapons, sounds, the voices of the first missions, the town.
 2. Everything else.
 
-**Nobody plays before all of it is there** (changed on 31 December: the first demo was started beside the import, and most of it seemed broken; see "What half a copy looks like"). `Play Grapevine.command` starts the game only when `Scripts/complete.sh` finds nothing missing: every step ended, none failed, the assets of `Content/Data/complete.txt` exist, the program is newer than the code, and nothing is being built. Otherwise it says what is missing and about how long that takes, builds it, and then starts. The first page of the game checks the single assets of the same list and lets nobody into half a game. **Whoever renames an asset of that list changes the list too, or nobody can play.**
+**Nobody plays before all of it is there** (changed on 31 December: the first demo was started beside the import, and most of it seemed broken; see "What half a copy looks like"). `Play Grapevine.command` starts the game only when `Scripts/complete.sh` finds nothing missing: every step ended, none failed, the assets of `Content/Data/complete.txt` exist, the program is newer than the code, and nothing is being built. Otherwise it says what is missing and about how long that takes, builds it, and then starts. The first page of the game checks the single assets of the same list and lets nobody into half a game. **Whoever renames an asset of that list changes the list too, or nobody can play.** `tools/all-checks.sh complete` compares the list with the import scripts. For developers: `INCOMPLETE=1 "./Play Grapevine.command"`, or `-BCIncomplete` for the game alone, starts what is there.
 
 Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group of six people; whoever was finished before is never made again. Tried with stand-ins for Unreal: stopped at the 20th of 34 people, the next start makes 16 (18 were on the disk), the third none; one changed file, one person.
 
@@ -51,7 +51,11 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 | no version has been released yet | the lead has to make the branch `play` |
 
 **From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 35 to 75 minutes** until the game starts. If the step for people never ended there, up to 55 more. Models that are imported and people that are dressed stay.
-`Update and Play.command` is not on a Mac that was set up from `main`: it needs the one line above, or Claude on that Mac.
+`Update and Play.command` is not on a Mac that was set up from `main`. **`tools/first-update/Get the game.zip`** brings it: send it, the owner opens it and double-clicks `Get the game.command` once. It finds the game's folder in the home folder, fetches that one file from `play` (or from `main` while there is no `play`) and starts it. Sent bare, without the zip, the file would lose the right to be started. After a change of `Get the game.command` make the zip anew, with that right kept.
+macOS stops a file from the internet once. From Apple's help and guides for macOS 15 to 27, which speak of apps; **not tried with a file like this one on macOS 27:**
+1. Double-click. A window says that Apple could not verify the file. Click **Done**, not Move to Trash.
+2. Apple menu, **System Settings**, **Privacy & Security**, scroll down to Security. Beside the name of the file click **Open Anyway** (it stays there for about an hour).
+3. **Open Anyway** once more, and the password of the Mac or the finger.
 
 ### What half a copy looks like
 Read in the code that was played on 31 December, step by step, when it has not run:

@@ -2,6 +2,7 @@
 
 #include "BCBuildingSubsystem.h"
 #include "BCSignSubsystem.h"
+#include "BCTestMap.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -9,7 +10,9 @@
 #include "Engine/DamageEvents.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
+#include "TimerManager.h"
 #include "UObject/UnrealType.h"
 #if WITH_EDITOR
 #include "Editor.h"
@@ -24,6 +27,7 @@ namespace
 	const TCHAR* const GNearPrefix = TEXT("BCNear.");
 	/** Furniture that is hidden this close needs no place in ray tracing and distance fields either. Centimetres. */
 	constexpr float GSmallThings = 4600.f;
+	TAutoConsoleVariable<int32> CVarNoPopHouses(TEXT("bc.NoPop.Houses"), 1, TEXT("1: lamps and lit windows come up and go down in 0.8 s, and in the small town furniture, small things and lamps are drawn at any distance. 0: as before. The distances are read when a map opens."), ECVF_Default);
 	/** Custom primitive data of the master materials, see docs/unreal/core.md. */
 	constexpr int32 GDataSheltered = 0;
 	constexpr int32 GDataDirt = 1;
@@ -217,6 +221,16 @@ void ABCBuildingPart::BeginPlay()
 		}
 	}
 	GroupLit.Init(false, Grouped.Num());
+	GroupGlow.Init(0.f, Grouped.Num());
+	LampWanted.Init(false, Lamps.Num());
+	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	{
+		const UPointLightComponent* Light = Lamps[Index].Light;
+		LampFull.Add(Light ? Light->Intensity : 0.f);
+		LampGlow.Add(Light && Light->GetVisibleFlag() ? 1.f : 0.f);
+		LampWanted[Index] = Light && Light->GetVisibleFlag();
+	}
+	SeeFurther();
 	if (UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>())
 	{
 		Buildings->AddPart(this);
@@ -242,9 +256,108 @@ bool ABCBuildingPart::IsGroupLit(const UInstancedStaticMeshComponent* Component)
 	return GroupLit.IsValidIndex(Index) && GroupLit[Index];
 }
 
-void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, bool bLit) const
+void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, float Glow) const
 {
-	Component->SetCustomPrimitiveDataFloat(GDataLight, bLit ? 1.f : 0.f);
+	Component->SetCustomPrimitiveDataFloat(GDataLight, Glow);
+}
+
+void ABCBuildingPart::SeeFurther()
+{
+	if (CVarNoPopHouses.GetValueOnGameThread() == 0 || !BCTestMap::IsTownGame(GetWorld()) || GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	TInlineComponentArray<UInstancedStaticMeshComponent*> Components(this);
+	for (UInstancedStaticMeshComponent* Component : Components)
+	{
+		// Panes are drawn one by one and keep their 180 m. Everything else is Nanite: what is hidden by a wall costs next to nothing.
+		if (Component->InstanceEndCullDistance > 0 && Component->InstanceEndCullDistance < 16000)
+		{
+			const bool bNanite = Component->GetStaticMesh() && Component->GetStaticMesh()->HasValidNaniteData();
+			Component->SetCullDistances(bNanite ? 0 : 13600, bNanite ? 0 : 16000);
+		}
+	}
+	for (const FBCBuildingLamp& Lamp : Lamps)
+	{
+		if (Lamp.Light && Lamp.Light->MaxDrawDistance > 0.f && Lamp.Light->MaxDrawDistance < 16000.f)
+		{
+			// Without a window it shows only through an open door.
+			const float Reach = Lamp.Light->MaxDrawDistance < 3000.f ? 7000.f : 16000.f;
+			Lamp.Light->MaxDrawDistance = Reach;
+			Lamp.Light->MaxDistanceFadeRange = Reach * 0.3f;
+			Lamp.Light->MarkRenderStateDirty();
+		}
+	}
+}
+
+void ABCBuildingPart::SetLamp(int32 Index, bool bOn, bool bAtOnce)
+{
+	UPointLightComponent* Light = Lamps.IsValidIndex(Index) ? Lamps[Index].Light.Get() : nullptr;
+	if (!Light)
+	{
+		return;
+	}
+	if (!LampGlow.IsValidIndex(Index) || bAtOnce || CVarNoPopHouses.GetValueOnGameThread() == 0)
+	{
+		if (LampGlow.IsValidIndex(Index))
+		{
+			LampWanted[Index] = bOn;
+			LampGlow[Index] = bOn ? 1.f : 0.f;
+			Light->SetIntensity(LampFull[Index]);
+		}
+		if (Light->GetVisibleFlag() != bOn)
+		{
+			Light->SetVisibility(bOn);
+		}
+		return;
+	}
+	if (LampWanted[Index] != bOn)
+	{
+		LampWanted[Index] = bOn;
+		if (bOn && !Light->GetVisibleFlag())
+		{
+			Light->SetIntensity(0.f);
+			Light->SetVisibility(true);
+		}
+		GetWorldTimerManager().SetTimer(FadeTimer, this, &ABCBuildingPart::StepFades, 1.f / 30.f, true);
+	}
+}
+
+void ABCBuildingPart::StepFades()
+{
+	constexpr float Step = 1.f / 30.f / 0.8f;
+	bool bBusy = false;
+	for (int32 Index = 0; Index < LampGlow.Num(); ++Index)
+	{
+		const float Goal = LampWanted[Index] ? 1.f : 0.f;
+		UPointLightComponent* Light = Lamps[Index].Light;
+		if (!Light || LampGlow[Index] == Goal)
+		{
+			continue;
+		}
+		LampGlow[Index] = FMath::FInterpConstantTo(LampGlow[Index], Goal, Step, 1.f);
+		// The eye takes equal shares and not equal steps for even.
+		Light->SetIntensity(LampFull[Index] * FMath::Square(LampGlow[Index]));
+		if (LampGlow[Index] <= 0.f)
+		{
+			Light->SetVisibility(false);
+		}
+		bBusy = true;
+	}
+	for (int32 Index = 0; Index < GroupGlow.Num(); ++Index)
+	{
+		const float Goal = GroupLit[Index] ? 1.f : 0.f;
+		if (GroupGlow[Index] != Goal && Grouped[Index])
+		{
+			GroupGlow[Index] = FMath::FInterpConstantTo(GroupGlow[Index], Goal, Step, 1.f);
+			SetGroupLight(Grouped[Index], FMath::Square(GroupGlow[Index]));
+			bBusy = true;
+		}
+	}
+	if (!bBusy)
+	{
+		GetWorldTimerManager().ClearTimer(FadeTimer);
+	}
 }
 
 void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce)
@@ -265,10 +378,7 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		const bool bGuest = GuestUntil.IsValidIndex(Index) && Now < GuestUntil[Index];
 		bAnyGuest |= bGuest;
 		const bool bOn = bGuest || (!bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift));
-		if (Lamp.Light->GetVisibleFlag() != bOn)
-		{
-			Lamp.Light->SetVisibility(bOn);
-		}
+		SetLamp(Index, bOn, bForce);
 	}
 	for (int32 Index = 0; Index < Grouped.Num(); ++Index)
 	{
@@ -301,7 +411,15 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		if (bForce || GroupLit[Index] != bOn)
 		{
 			GroupLit[Index] = bOn;
-			SetGroupLight(Component, bOn);
+			if (bForce || CVarNoPopHouses.GetValueOnGameThread() == 0)
+			{
+				GroupGlow[Index] = bOn ? 1.f : 0.f;
+				SetGroupLight(Component, GroupGlow[Index]);
+			}
+			else
+			{
+				GetWorldTimerManager().SetTimer(FadeTimer, this, &ABCBuildingPart::StepFades, 1.f / 30.f, true);
+			}
 		}
 	}
 }
@@ -322,10 +440,7 @@ void ABCBuildingPart::LightFor(const FVector& Guest)
 		if (To.SizeSquared2D() < FMath::Square(950.0) && To.Z > -150.0 && To.Z < 420.0)
 		{
 			GuestUntil[Index] = Now + 25.0;
-			if (!Light->GetVisibleFlag())
-			{
-				Light->SetVisibility(true);
-			}
+			SetLamp(Index, true, false);
 		}
 	}
 }

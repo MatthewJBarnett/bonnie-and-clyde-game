@@ -25,6 +25,7 @@
 namespace
 {
 	TAutoConsoleVariable<float> CVarGroundDistance(TEXT("bc.GroundCover.Distance"), 90.f, TEXT("Metres round the camera that grow grass, crops and litter."), ECVF_Scalability);
+	TAutoConsoleVariable<int32> CVarNoPop(TEXT("bc.NoPop.Grass"), 1, TEXT("1: all grass within 75 m is there and moves. 0: it fills up from the edge to a third of the distance, and is still beyond 50 m."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarGroundDensity(TEXT("bc.GroundCover.Density"), 1.f, TEXT("Share of the grass, crops and litter that is made, 0 to 1. foliage.DensityScale is applied on top."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarShadowHeight(TEXT("bc.GroundCover.ShadowHeight"), 35.f, TEXT("Centimetres a plant of the ground must stand up to cast a shadow."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarShadowDistance(TEXT("bc.GroundCover.ShadowDistance"), 300.f, TEXT("Metres round the camera within which grass and crops cast shadows."), ECVF_Scalability);
@@ -1163,7 +1164,7 @@ UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMes
 		Component = NewInstances(nullptr);
 		Component->bAffectDistanceFieldLighting = false;
 		Component->SetVisibleInRayTracing(false);
-		Component->SetWorldPositionOffsetDisableDistance(5000);
+		Component->SetWorldPositionOffsetDisableDistance(CVarNoPop.GetValueOnGameThread() != 0 ? 7000 : 5000);
 	}
 	// A static component only takes a new mesh while it is not registered.
 	Component->SetStaticMesh(Mesh);
@@ -1188,7 +1189,8 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		// In steps of a fifth, each too small to be seen as a square of forty metres that fills up; a tenth where they come up at the edge. A quarter of the square is
 		// added to the distance of its nearest corner, or large squares would hold a third more plants than small ones.
 		const double Away = Distance + CellSize * 0.25;
-		const double In = FMath::Clamp((Radius - Away) / (Radius * 0.65), 0.0, 1.0);
+		// All of it is there at 75 m: what stands nearer does not get company while one looks at it.
+		const double In = FMath::Clamp((Radius - Away) / (CVarNoPop.GetValueOnGameThread() != 0 ? FMath::Max(1000.0, Radius - 7500.0) : Radius * 0.65), 0.0, 1.0);
 		return Distance > Radius ? 0.f : Away > Radius * 0.92 ? Density * 0.1f : Density * static_cast<float>(FMath::RoundToDouble((0.2 + 0.8 * FMath::Pow(In, 1.8)) * 5.0) / 5.0);
 	};
 

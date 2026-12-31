@@ -16374,7 +16374,7 @@
 {"a":"logo:snuffles","x":-143779.7,"y":171081.7,"z":3375.0,"yaw":275.7,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"gibsland"},
 {"a":"logo:nuts_to_you","x":-143783.5,"y":170962.7,"z":3375.0,"yaw":272.6,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"gibsland"},
 {"a":"logo:mothers_ruin_tea","x":-7224.7,"y":-75055.1,"z":6091.0,"yaw":271.7,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"grapevine"},
-{"a":"logo:scarecrow_works","x":-7218.9,"y":-73311.3,"z":6072.0,"yaw":8.8,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"grapevine"},
+{"a":"logo:scarecrow_works","x":-7218.9,"y":-73311.3,"z":6075.6,"yaw":8.8,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"grapevine"},
 {"a":"globe:white_mule_gas","x":-7152.9,"y":-71311.9,"z":6334.1,"yaw":359.9,"w":42.0,"h":42.0,"d":2.0,"k":"globe","l":"street","t":"grapevine","g":"glow"},
 {"a":"globe:white_mule_gas.back","x":-7172.9,"y":-71311.8,"z":6334.1,"yaw":179.9,"w":42.0,"h":42.0,"d":2.0,"k":"globe","l":"street","t":"grapevine","g":"glow"},
 {"a":"logo:brekko","x":-5984.7,"y":-74055.5,"z":6082.0,"yaw":277.9,"w":32.0,"h":32.0,"d":0.3,"k":"crate","l":"small","t":"grapevine"},

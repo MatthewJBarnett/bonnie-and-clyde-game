@@ -738,7 +738,7 @@ UInstancedStaticMeshComponent* UBCSignSubsystem::AddLettering(USceneComponent& P
 	Piece->SetCastShadow(false);
 	Piece->SetReceivesDecals(false);
 	Piece->SetCanEverAffectNavigation(false);
-	Piece->SetCullDistances(0, Kind == EBCLettering::VanDoor ? 8000 : 25000);
+	Piece->SetCullDistances(0, Kind == EBCLettering::VanDoor ? 15000 : 40000);
 	Piece->SetupAttachment(&Parent);
 	Piece->SetRelativeTransform(Middle);
 	Piece->RegisterComponent();

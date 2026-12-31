@@ -24,6 +24,7 @@ public:
 	// ---- IBCPromptInterface
 	virtual const FBCPromptView& GetPrompt() const override { return View; }
 	virtual FBCNoticeEvent& OnNotice() override { return Notice; }
+	virtual void FindThings(double Radius, TArray<FBCThingView>& Out) const override;
 	virtual void ChooseOption(int32 Index) override;
 	virtual void GetCarried(TArray<AActor*>& Out) const override;
 	virtual void RequestDrop(bool bThrow) override;

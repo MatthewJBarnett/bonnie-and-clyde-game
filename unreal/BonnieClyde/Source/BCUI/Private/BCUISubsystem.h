@@ -63,6 +63,16 @@ struct FBCPingView
 	float Age = 0.f;
 };
 
+/** A dot at something that can be used, already placed on the screen. */
+struct FBCThingDot
+{
+	FVector2f Screen = FVector2f::ZeroVector;
+	/** 1 close by, less far away. */
+	float Alpha = 1.f;
+	/** Closed, locked, or not now. */
+	bool bEnabled = true;
+};
+
 /** A sign that floats in the world, already placed on the screen. */
 struct FBCWorldSign
 {
@@ -196,6 +206,7 @@ struct FBCHudData
 	bool bPromptAt = false;
 	FVector2f PromptScreen = FVector2f::ZeroVector;
 	TArray<FBCUIPrompt> Prompts;
+	TArray<FBCThingDot> Dots;
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
@@ -576,6 +587,9 @@ private:
 
 	TArray<FBCUIPrompt> ProviderPrompts;
 	TArray<FBCUIPrompt> SourcePrompts;
+	/** Things near that can be used, asked a few times a second. */
+	TArray<FBCThingView> Things;
+	float ThingWait = 0.f;
 	/** Beside Hud.Markers. */
 	TArray<TWeakObjectPtr<AActor>> MarkerActors;
 	TMap<int32, FVector> SmoothPlaces;

@@ -58,6 +58,8 @@ ABCTrafficVisual::ABCTrafficVisual()
 	Lamps->SetInnerConeAngle(9.f);
 	Lamps->SetOuterConeAngle(27.f);
 	Lamps->SetAttenuationRadius(4500.f);
+	Lamps->MaxDrawDistance = 12000.f;
+	Lamps->MaxDistanceFadeRange = 4000.f;
 	Lamps->SetCastShadows(false);
 	// The dust of the road shows its beam.
 	Lamps->VolumetricScatteringIntensity = 6.f;
@@ -427,7 +429,7 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	}
 	const bool bLights = (View.Flags & BCTrafficFlags::Lights) != 0 && (View.Flags & BCTrafficFlags::Breakdown) == 0;
 	SetLampGlow(bLights ? 1.f : 0.f);
-	Lamps->SetVisibility(bLights && DistanceToEye < 9000.0);
+	Lamps->SetVisibility(bLights && DistanceToEye < 12500.0);
 	const bool bSeen = bDriven && DistanceToEye < (bDriver ? 9500.0 : 8000.0);
 	if (bSeen != bDriver)
 	{

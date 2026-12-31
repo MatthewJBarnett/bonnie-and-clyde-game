@@ -53,6 +53,8 @@ private:
 	bool HudShows(bool bGun, bool bCar, FString& OutMissing) const;
 	/** Shot down beside the police: the cell, where one can walk and no page opens by itself; the page fetched by hand, which Esc closes for good; and the street within a minute. Nothing is paid and nothing chosen. */
 	EResult Shot();
+	/** Before twelve front doors of Main Street, once around at each: a list of everything within three metres with its button. Every calm person and every front door has one. */
+	EResult Street();
 	EResult Save();
 	EResult Load();
 	/** A key that does nothing says why, and nothing takes a key away for good. The last step: it ends in handcuffs. */
@@ -100,6 +102,9 @@ private:
 	int32 Count = 0;
 	/** Steps of the wheel on the page that is open, or -1 before it is. */
 	int32 Wheeled = -1;
+	/** Step street. */
+	TArray<uint32> Doors;
+	TSet<FString> SeenThings;
 	int64 Before = 0;
 	TWeakObjectPtr<APawn> Car;
 	TSharedPtr<FBCMoveStrip> Strip;

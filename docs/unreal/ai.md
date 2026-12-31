@@ -141,3 +141,16 @@ Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and th
 9. Six clients in six places: server frame below 16 ms, `net.` profile below 25 KB/s from this module each.
 
 **Bodies of the crowd.** `bc/ai.py` adds `DA_Body_<look>_2`, `_3` and so on as further dresses of a look, so the seed picks the body. Residents in `SourceArt/characters/catalog.json` get a look under their own id without a share of the crowd; `ABCNPCCharacter::Setup` prefers it to the look of their preset. Fronts of models are +Y, so `mesh_yaw` is -90.
+
+## Who answers when spoken to
+Read in the code on 31 December, not played. Every person with a body offers "Talk" on E within 2.1 m and always answers (`UBCBrainComponent::OnTalkedTo`, `BCBarks::Answer`): the lines of their own, else a greeting, else what their kind says, else a plain word. Recorded lines of the street that have rested come first.
+| Who | What E does |
+|---|---|
+| residents (114, all have a greeting) | their own talk with choices, `UBCLifeSubsystem::Talk` |
+| passers-by | the first time a greeting or where they are going, the second time a talk with choices |
+| clerks, guards, marshal, police, companions | one sentence. At a counter the goods can come first |
+| people with work to give | "Ask about work" first, then Talk |
+| the gang's helpers and crooks of a mission | were silent, because their kind has no greeting. Mended |
+| a passer-by beside you in a full street | was only a picture without a body, once the share of bodies was used up. Mended: whoever stands within 4.2 m gets one |
+
+No "Talk", on purpose: people who fight, run, hide or telephone; who have their hands up (they have other choices); who are held, down or dead; who sit in a car; people more than about 10 to 17 m away, who have no body yet; friends who play.

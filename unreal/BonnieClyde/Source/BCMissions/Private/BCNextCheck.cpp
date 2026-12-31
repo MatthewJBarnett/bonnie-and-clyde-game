@@ -155,7 +155,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 180.0;
 	}
-	if (Step == TEXT("cell") || Step == TEXT("hud"))
+	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street"))
 	{
 		return 220.0;
 	}
@@ -340,6 +340,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("save"))
 	{
 		return Save();
+	}
+	if (Step == TEXT("street"))
+	{
+		return Street();
 	}
 	Note = TEXT("there is no such step");
 	return EResult::No;
@@ -1859,6 +1863,128 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 			Wheeled = -1;
 			++Count;
 		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Street()
+{
+	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(World());
+	const IBCPromptInterface* Hands = BCInteract::Find<IBCPromptInterface>(Player());
+	const FBCPlace* Store = Buildings ? Buildings->FindPlace(BCNextCheck::Store) : nullptr;
+	if (!Buildings || !Hands || !Store)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		// The front doors around the store, twelve of them, whether one can go in or not.
+		Doors.Reset();
+		TArray<const FBCPlace*> Near;
+		const FVector Middle = Store->GetDoorLocation();
+		Buildings->GetPlacesNear(Middle, 9000.f, Near);
+		Near.Sort([Middle](const FBCPlace& A, const FBCPlace& B) { return FVector::DistSquared2D(A.GetDoorLocation(), Middle) < FVector::DistSquared2D(B.GetDoorLocation(), Middle); });
+		for (const FBCPlace* Place : Near)
+		{
+			const FBCDoorInfo* Front = Place->MainDoor();
+			if (Front && Front->bOutside && Doors.Num() < 12)
+			{
+				Doors.Add(Front->Id);
+			}
+		}
+		Count = 0;
+		Before = 0;
+		RunFaults.Reset();
+		Next();
+		return Doors.IsEmpty() ? EResult::No : EResult::Going;
+	}
+	const FBCDoorInfo* Door = Doors.IsValidIndex(Count) ? Buildings->FindDoor(Doors[Count]) : nullptr;
+	if (!Door)
+	{
+		Note = FString::Printf(TEXT("%d front doors, %lld things within 3 m, all listed above"), Doors.Num(), Before);
+		if (!RunFaults.IsEmpty())
+		{
+			Note += TEXT(". WRONG: ") + RunFaults;
+			return EResult::No;
+		}
+		return EResult::Yes;
+	}
+	const FBCPlace& House = Buildings->GetPlaces()[Door->Building];
+	if (Part == 1)
+	{
+		const FVector Out = House.Transform.GetUnitAxis(EAxis::X);
+		const FVector Side = FVector::DotProduct(Door->Location - House.Transform.GetLocation(), Out) >= 0.0 ? Out : -Out;
+		Put(Door->Location + Side * 180.0, Door->Location);
+		SeenThings.Reset();
+		Next();
+	}
+	else if (Part <= 5)
+	{
+		// Once around, a quarter at a time.
+		if (T() < 0.2)
+		{
+			const FVector Eyes = Me()->GetActorLocation();
+			Player()->SetControlRotation(FRotator(-8.0, (Door->Location - Eyes).Rotation().Yaw + 90.0 * (Part - 2), 0.0));
+		}
+		else if (T() > (Part == 2 ? 1.8 : 0.5))
+		{
+			TArray<FBCThingView> Near;
+			Hands->FindThings(300.0, Near);
+			for (const FBCThingView& One : Near)
+			{
+				bool bKnown = false;
+				SeenThings.Add(One.Fixture != 0 ? FString::Printf(TEXT("%u"), One.Fixture) : GetNameSafe(One.Actor.Get()), &bKnown);
+				if (bKnown)
+				{
+					continue;
+				}
+				++Before;
+				const FString Reason = One.First.Refusal.IsEmpty() ? FString() : TEXT(" [grey: ") + One.First.Refusal.ToString() + TEXT("]");
+				Write(FString::Printf(TEXT("  %s: %s%s: %s%s%s"), *House.Name, One.Fixture == Door->Id ? TEXT("(its door) ") : TEXT(""), *One.Name.ToString(), One.First.Hold > 0.f ? TEXT("Hold E ") : TEXT("E "), *One.First.Label.ToString(), *Reason));
+				if (One.First.Label.IsEmpty() || One.First.Action.IsNone())
+				{
+					RunFaults += House.Name + TEXT(": something without words; ");
+				}
+			}
+			// Who must have one: everybody who stands there calmly.
+			const FVector Here = Me()->GetActorLocation();
+			FVector Eye;
+			FRotator Looking;
+			Player()->GetPlayerViewPoint(Eye, Looking);
+			for (TActorIterator<APawn> It(World()); It; ++It)
+			{
+				const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
+				const FVector There = It->GetActorLocation();
+				if (!Person || !Person->IsAliveAndUp() || FVector::Dist(There, Here) > 270.0 || FVector::DotProduct((There - Eye).GetSafeNormal(), Looking.Vector()) < 0.75)
+				{
+					continue;
+				}
+				const EBCAIBehavior Does = Person->GetBehavior();
+				FHitResult Hit;
+				FCollisionQueryParams Query(SCENE_QUERY_STAT(BCStreetCheck), false, Me());
+				Query.AddIgnoredActor(*It);
+				if (Does == EBCAIBehavior::Combat || Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower || Does == EBCAIBehavior::Phone
+					|| World()->LineTraceSingleByChannel(Hit, Me()->GetPawnViewLocation(), There, ECC_Visibility, Query))
+				{
+					continue;
+				}
+				if (!SeenThings.Contains(GetNameSafe(*It)))
+				{
+					RunFaults += Person->GetPersonName() + TEXT(" cannot be talked to; ");
+				}
+			}
+			Next();
+		}
+	}
+	else
+	{
+		if (!SeenThings.Contains(FString::Printf(TEXT("%u"), Door->Id)))
+		{
+			RunFaults += House.Name + TEXT(": the front door shows nothing; ");
+		}
+		++Count;
+		Part = 1;
+		PartSince = FPlatformTime::Seconds();
 	}
 	return EResult::Going;
 }

@@ -604,6 +604,101 @@ void UBCInteractorComponent::RequestDrop(bool bThrow)
 
 // ---------------------------------------------------------------- local: what is in front of me
 
+void UBCInteractorComponent::FindThings(double Radius, TArray<FBCThingView>& Out) const
+{
+	Out.Reset();
+	const APawn* Person = GetPerson();
+	const UBCInteractionSubsystem* Service = GetService();
+	const APlayerController* Controller = GetController();
+	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	if (!Person || !Service || !Controller || (Character && Character->GetSeat().Vehicle) || !Service->CanUse(Person))
+	{
+		return;
+	}
+	FVector ViewLocation;
+	FRotator ViewRotation;
+	Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	const FVector Look = ViewRotation.Vector();
+	const FVector Body = Person->GetActorLocation();
+
+	struct FNear
+	{
+		FBCInteractTarget Target;
+		FVector Location = FVector::ZeroVector;
+		FText Name;
+		double Distance = 0.0;
+		double Score = 0.0;
+	};
+	TArray<FNear> Near;
+	const auto Consider = [&](const FBCInteractTarget& Target)
+	{
+		FNear One;
+		One.Target = Target;
+		if (!Service->DescribeTarget(Target, Person, One.Location, One.Name))
+		{
+			return;
+		}
+		One.Distance = FVector::Dist2D(One.Location, Body);
+		const double Facing = FVector::DotProduct((One.Location - ViewLocation).GetSafeNormal(), Look);
+		if (One.Distance > Radius || Facing < 0.6)
+		{
+			return;
+		}
+		One.Score = One.Distance / 250.0 + (1.0 - Facing) * 4.0;
+		Near.Add(One);
+	};
+	TArray<FOverlapResult> Overlaps;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCThings), false, Person);
+	GetWorld()->OverlapMultiByChannel(Overlaps, Body, FQuat::Identity, BCCollision::Interaction, FCollisionShape::MakeSphere(static_cast<float>(Radius)), Params);
+	TSet<const AActor*> Seen;
+	for (const FOverlapResult& Overlap : Overlaps)
+	{
+		AActor* Actor = Overlap.GetActor();
+		bool bKnown = false;
+		Seen.Add(Actor, &bKnown);
+		if (Actor && !bKnown && Actor != Person)
+		{
+			FBCInteractTarget Target;
+			Target.Actor = Actor;
+			Consider(Target);
+		}
+	}
+	TArray<uint32> Fixtures;
+	Service->GetFixturesNear(Body, static_cast<float>(Radius), Fixtures);
+	for (const uint32 Fixture : Fixtures)
+	{
+		FBCInteractTarget Target;
+		Target.Fixture = Fixture;
+		Consider(Target);
+	}
+	Near.Sort([](const FNear& A, const FNear& B) { return A.Score < B.Score; });
+
+	// A street full of people has more than anybody can read, and each costs a look through all modules.
+	constexpr int32 Most = 16;
+	for (const FNear& One : Near)
+	{
+		if (Out.Num() >= Most)
+		{
+			break;
+		}
+		TArray<FBCInteractOption> Options;
+		Service->BuildOptions(One.Target, Person, Options);
+		// A chair, and handing something to a friend, are no news from afar.
+		if (Options.IsEmpty() || (One.Distance > SearchRadius && Options[0].Order >= 9) || !Service->CanReach(One.Target, Person, static_cast<float>(Radius), 0.f))
+		{
+			continue;
+		}
+		FBCThingView& Thing = Out.AddDefaulted_GetRef();
+		Thing.Actor = One.Target.Actor.Get();
+		Thing.Fixture = One.Target.Fixture;
+		Thing.Location = One.Target.Actor ? One.Location - One.Target.Actor->GetActorLocation() : One.Location;
+		Thing.Name = One.Name;
+		Thing.First = Options[0];
+		Thing.Distance = One.Distance;
+		Thing.bInReach = Service->CanReach(One.Target, Person, Options[0].Range, 0.f);
+	}
+}
+
 void UBCInteractorComponent::Scan()
 {
 	const APawn* Person = GetPerson();

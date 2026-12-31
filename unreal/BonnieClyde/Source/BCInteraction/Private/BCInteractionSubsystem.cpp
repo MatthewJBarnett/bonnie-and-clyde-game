@@ -929,6 +929,11 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 			Extra->AddOptions(Target, By, Out);
 		}
 	}
+	for (FBCInteractOption& Option : Out)
+	{
+		// People, cars and things on the ground answer from three metres, like doors. What the hands do at a drawer or a safe keeps its own reach.
+		Option.Range = Option.Range >= 200.f ? FMath::Max(Option.Range, DoorRange) : Option.Range;
+	}
 	Out.StableSort([](const FBCInteractOption& A, const FBCInteractOption& B) { return A.Order < B.Order; });
 }
 
@@ -1086,7 +1091,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	if (Seat != INDEX_NONE)
 	{
 		const EBCSeatRole Role = Car->GetSeatRole(Seat);
-		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Role == EBCSeatRole::Driver ? TEXT("Drive") : Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
+		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
 		Enter.Payload = Seat;
 		Enter.Range = 260.f;
 	}

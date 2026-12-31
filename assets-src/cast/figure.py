@@ -8,8 +8,8 @@ nrm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 X = 'expression/units/caucasian/'
 MORPHS = {  # the nine shapes BCFaceComponent uses
  'blink': {X + 'eye-left-closure': 1, X + 'eye-right-closure': 1}, 'smile': {X + 'mouth-corner-puller': .85, X + 'mouth-elevation': .12, X + 'eye-left-slit': .25, X + 'eye-right-slit': .25},
- 'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .9, X + 'eyebrows-right-up': .9},
- 'brow_down': {X + 'eyebrows-left-down': 1, X + 'eyebrows-right-down': 1, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
+ 'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .7, X + 'eyebrows-right-up': .7},
+ 'brow_down': {X + 'eyebrows-left-down': .7, X + 'eyebrows-right-down': .7, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
  'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
 
 def linear_delta(p, names):
@@ -233,14 +233,35 @@ def plain(name, c, rough=.55, **k):
     if bpy.data.materials.get(name): return bpy.data.materials[name]
     s = NT(name); rng = np.random.default_rng(3); a = np.ones((16, 16, 4)); a[..., :3] = np.array(c) * rng.uniform(.80, 1.2, (16, 16, 1)); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = image(name + '_color', a); s.put(Base_Color=t.outputs[0], Roughness=rough, **k); return s.m
 
+CROWNS = {1: ((8.6, 10.2, 0.), (6.6, 9.0, .7), (7.6, 9.8, .0), (6.9, 8.2, .6), (6.7, 7.8, .8), (9.8, 7.2, 1.0)), -1: ((5.3, 8.6, 0.), (5.8, 8.6, .1), (6.8, 9.4, -.4), (6.9, 8.0, .5), (7.0, 7.6, .8), (10.5, 7.0, 1.0))}  # width, height, how much shorter than the front ones, mm: upper and lower, from the middle outwards
+def dental(p, up):
+    """a row of single teeth on an arch, and the gum they stand in. up: 1 upper, -1 lower. Returns two (points, faces)"""
+    k = p.height / 1.68; mm = .001 * k; M = p.L['mouth']; v = p.co[np.unique(np.array(p.G['helper-upper-teeth'][0]))]; front = v[:, 1].min() + (.4 if up > 0 else 3.2) * mm; a, D = (24.5 if up > 0 else 23.) * mm, 38 * mm; edge = M[2] + (-1.6 if up > 0 else -.6) * mm
+    xs = np.linspace(0, a, 400); ys = D * (xs / a) ** 2.3; run = np.r_[0, np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]; rng = np.random.default_rng(len(p.who) * 7 + up)
+    def at(l, sg): x, y = np.interp(l, run, xs), np.interp(l, run, ys); e = .0004; t = nrm(np.array([np.interp(l + e, run, xs) - np.interp(max(l - e, 0), run, xs), np.interp(l + e, run, ys) - np.interp(max(l - e, 0), run, ys)])); return np.array([sg * x, front + y]), np.array([sg * t[0], t[1]]), np.array([sg * t[1], -t[0]])
+    P, F, n = [], [], 10; ang = np.linspace(0, 2 * np.pi, n + 1)[:-1]; sq = lambda c: np.sign(c) * np.abs(c) ** .62; H = (0, .10, .42, .80, 1.12); WID = (.84, .96, .99, .88, .76); TH = (.20, .42, .66, .92, 1.)
+    for sg in (1, -1):
+        l = .05 * mm
+        for j, (w, h, less) in enumerate(CROWNS[up]):
+            c, t, o = at(l + w * mm / 2, sg); l += (w + .12) * mm; deep = (6.2 if j < 3 else 8.5) * mm; lean = rng.normal(0, .25) * mm; high = (less + rng.normal(0, .18)) * mm; b = len(P) * 1
+            for q, wi, th in zip(H, WID, TH):
+                r = sq(np.cos(ang))[:, None] * t * w * mm / 2 * wi; back = (1 - sq(np.sin(ang)))[:, None] / 2 * -o * deep * th; z = edge + up * (high + q * h * mm) + (up * .9 * mm * np.abs(np.cos(ang)) if j == 2 and q < .05 else 0); xy = c + o * (lean - (.5 if q < .05 else .0) * mm) + r + back; P += [np.array([*g, zz]) for g, zz in zip(xy, np.broadcast_to(z, n))]
+            F += [(b + i * n + m, b + i * n + (m + 1) % n, b + (i + 1) * n + (m + 1) % n, b + (i + 1) * n + m)[::sg * up] for i in range(len(H) - 1) for m in range(n)] + [tuple(range(b, b + n))[::-sg * up]]
+    G, GF = [], []; N = 73; ends = np.cumsum([0] + [w + .12 for w, _, _ in CROWNS[up]]) * mm; tall = CROWNS[up][0][1] * mm; ls = np.linspace(-ends[-1], ends[-1], N)
+    for l in ls:
+        sg = 1 if l >= 0 else -1; c, t, o = at(abs(l), sg); j = np.clip(np.searchsorted(ends, abs(l)) - 1, 0, 5); u = np.clip((abs(l) - ends[j]) / (ends[j + 1] - ends[j]), 0, 1); neck = (CROWNS[up][j][1] + CROWNS[up][j][2]) * mm * .86 - 1.7 * mm * abs(2 * u - 1) ** 2
+        for out, z in ((-.9, neck), (.45, neck + .7 * mm), (.9, tall + 2.5 * mm), (-1.0, tall + 8 * mm), (-9., tall + 9 * mm)): G.append([*(c + o * out * mm), edge + up * z])
+    GF = [(i * 5 + m, (i + 1) * 5 + m, (i + 1) * 5 + m + 1, i * 5 + m + 1)[::up] for i in range(N - 1) for m in range(4)]; return (np.array(P), F), (np.array(G), GF)
+
 def mouth(p):
     """teeth, gums and tongue. The lower ones hang on the jaw and follow the open mouth"""
-    out = []; gum = np.array([.42, .115, .105])
-    for g, bone, name in (('helper-upper-teeth', 'head', 'teeth'), ('helper-lower-teeth', 'jaw', 'teeth'), ('helper-tongue', 'jaw', 'tongue')):
-        F, TF = p.G[g]; ids = np.unique([i for f in F for i in f]); mp = {int(a): i for i, a in enumerate(ids)}; c = p.co[ids]; o = kit.mesh('mouth_' + g[7:], c.tolist(), [[mp[i] for i in f] for f in F]); me = o.data; me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([p.T[i] for f in TF for i in f], 'f4').ravel()); set_attr(me, 'rest', c); d = linear_delta(p, MORPHS['jaw_open']); d = np.tile(d[np.unique(np.array(p.G['helper-lower-teeth'][0]))].mean(0) * .92, (len(ids), 1)) if name == 'tongue' else d[ids]; rest = c  # the tongue goes down with the jaw
-        c0, r0 = ((.60, .52, .39), .16) if name == 'teeth' else (tuple(gum), .28)
-        o.data.materials.append(plain(name, c0, r0)); add_weights(o, {bone: np.ones(len(ids))}); keys(o, rest, {'jaw_open': rest + d}); me.shade_smooth(); out.append(o)
-    return out
+    out = []; gum = np.array([.42, .115, .105]); move = lambda g: linear_delta(p, MORPHS['jaw_open'])[np.unique(np.array(p.G[g][0]))]
+    for g, up, bone in (('upper-teeth', 1, 'head'), ('lower-teeth', -1, 'jaw')):
+        ids = np.unique(np.array(p.G['helper-' + g][0])); X = np.c_[p.co[ids], np.ones(len(ids))]; how = np.linalg.lstsq(X, move('helper-' + g), rcond=None)[0]
+        for part, (c, F), mat in zip(('', '_gum'), dental(p, up), (plain('teeth', (.60, .53, .41), .18), plain('teeth_gum', tuple(gum), .30))):
+            o = kit.mesh('mouth_' + g + part, c.tolist(), F, mat); o.data.uv_layers.new(name='UVMap'); set_attr(o.data, 'rest', c); add_weights(o, {bone: np.ones(len(c))}); keys(o, c, {'jaw_open': c + np.c_[c, np.ones(len(c))] @ how}); o.data.shade_smooth(); out.append(o)
+    F, TF = p.G['helper-tongue']; ids = np.unique([i for f in F for i in f]); mp = {int(a): i for i, a in enumerate(ids)}; c = p.co[ids]; o = kit.mesh('mouth_tongue', c.tolist(), [[mp[i] for i in f] for f in F]); me = o.data; me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([p.T[i] for f in TF for i in f], 'f4').ravel()); set_attr(me, 'rest', c)
+    me.materials.append(plain('tongue', tuple(gum), .28)); add_weights(o, {'jaw': np.ones(len(ids))}); keys(o, c, {'jaw_open': c + move('helper-lower-teeth').mean(0) * .92}); me.shade_smooth(); out.append(o); return out  # the tongue goes down with the jaw
 
 def eyes(p, col='brown', look=(0, 0)):
     out = []; n = 40; R = .0139; IR = .0060; m = NT('eye_ball'); rt = m.n('TexImage', 0, dict(image=image('eye_rough', eye_rough(), False))); sp = m.t.nodes.new('ShaderNodeSeparateColor'); m.t.links.new(rt, sp.inputs[0]); m.put(Base_Color=m.n('TexImage', 0, dict(image=image('eye_' + col, eyeball_tex(col)))), Roughness=sp.outputs[1], Metallic=sp.outputs[2], Specular_IOR_Level=.35, Subsurface_Weight=.15, Subsurface_Radius=(.6, .3, .2), Subsurface_Scale=.002)
@@ -290,7 +311,7 @@ def lashes(p, mat, long=1., seed=5):
     def build(co, down=0.):
         out = []
         for A, B, u, L, up, jit, fan, deep in spec:
-            a = along(co[A], u) * (1 - deep) + along(co[B], u) * deep; d = np.stack([fan * .95, -.92 + 0 * u, (-.16 - .30 * down if up > 0 else -.42) + 0 * u], 1) + jit; lift = np.stack([fan * .15, .16 * (1 - down) + 0 * u, (.78 - .70 * down if up > 0 else .10) + 0 * u], 1); t = np.linspace(0, 1, 6)[None, :, None]
+            a = along(co[A], u) * (1 - deep) + along(co[B], u) * deep; a[:, 1] -= .0009 * down * (up > 0); d = np.stack([fan * .95, -.92 + 0 * u, (-.16 - .52 * down if up > 0 else -.42) + 0 * u], 1) + jit; lift = np.stack([fan * .15, .16 * (1 - down) + 0 * u, (.78 - .74 * down if up > 0 else .10) + 0 * u], 1); t = np.linspace(0, 1, 6)[None, :, None]
             out.append(a[:, None] + (d[:, None] * t + lift[:, None] * t ** 2) * L[:, None, None])
         return np.concatenate(out)
     thick = np.concatenate([rng.uniform(.7, 1.2, len(x[2])) * (1. if x[4] > 0 else .75) for x in spec])[:, None]; w = np.array([[1, .92, .78, .58, .34, .06]]) * .000125 * thick; mk = lambda co, down=0.: (lambda P: ribbons(P, np.tile(nrm(np.array([0, -.75, .66])), (len(P), 1)), w))(build(co, down))
@@ -333,9 +354,9 @@ def hair_material(name, root=(.020, .012, .008), tip=(.060, .034, .020), rough=.
         col = (np.array(root) + (np.array(tip) - np.array(root)) * (.15 + .85 * y)[..., None]) * np.maximum(S, .6)[..., None] * tone; locks.append(np.concatenate([col, A[..., None]], 2))
     im = image(name, np.concatenate(locks, 1)); s = NT(name); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = im; s.put(Base_Color=t.outputs[0], Alpha=t.outputs[1], Roughness=rough, Specular_IOR_Level=.36); s.m.surface_render_method = 'DITHERED'; return s.m
 
-def moustache(p, surf, mat, dens=900, width=.00009, high=.0036, seed=11):
+def moustache(p, surf, mat, dens=1700, width=.000085, high=.0062, seed=11):
     """a clipped line along the upper lip, parted in the middle: single hairs, thinner and shorter towards its edges. high: how far up it reaches, metres"""
-    rng = np.random.default_rng(seed); m, w = p.L['mouth'], p.L['mouthw']; top = p.co[p.lipring == 7]; top = top[top[:, 2] > m[2]]; o = np.argsort(top[:, 0]); n = dens; t = (.05 + .95 * rng.beta(1.15, 1.35, n)) * rng.choice([-1, 1], n); e = np.abs(t); q = np.clip(rng.normal(.5, .25, n), -.15, 1.2); x = t * w * .96; z = np.interp(x, top[o, 0], top[o, 2]) + .0036 + q * high * (1 - .55 * e ** 2); R = surf.ray(x, z); D = np.stack([np.sign(t) * (.45 + .5 * e), 0 * t, -.85 + .3 * e], 1) + rng.normal(0, .20, (n, 3)); L = rng.uniform(.0024, .0050, n) * (1 - .45 * np.abs(q - .5)) * (1 - .3 * e); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = width * rng.uniform(.6, 1.3, (n, 1))
+    rng = np.random.default_rng(seed); m, w = p.L['mouth'], p.L['mouthw']; top = p.co[p.lipring == 7]; top = top[top[:, 2] > m[2]]; o = np.argsort(top[:, 0]); n = dens; t = (.015 + .985 * rng.beta(1.1, 1.4, n)) * rng.choice([-1, 1], n); e = np.abs(t); q = np.clip(rng.normal(.45, .30, n), -.2, 1.3); x = t * w * .96; z = np.interp(x, top[o, 0], top[o, 2]) + .0026 + q * high * (1 - .55 * e ** 2); R = surf.ray(x, z); D = np.stack([np.sign(t) * (.45 + .5 * e), 0 * t, -.85 + .3 * e], 1) + rng.normal(0, .20, (n, 3)); L = rng.uniform(.0030, .0062, n) * (1 - .45 * np.abs(q - .5)) * (1 - .3 * e); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = width * rng.uniform(.6, 1.3, (n, 1))
     def mk(co):
         r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * tt[None, :, None] * L[:, None, None] + N[:, None] * (.0002 + .0007 * np.sin(np.pi * tt * .9))[None, :, None]; return ribbons(P, N, np.array([.8, 1, .85, .6, .15])[None] * wide)
     return strand_object('hair_brows_lip', mk(p.co), mat, {'head': np.ones(n * 10)}, {k: mk(p.co + linear_delta(p, v)) for k, v in MORPHS.items()})

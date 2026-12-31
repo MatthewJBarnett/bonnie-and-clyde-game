@@ -1,5 +1,6 @@
 #include "BCVehicleUserComponent.h"
 
+#include "BCTestMap.h"
 #include "BCInputSubsystem.h"
 #include "BCTrain.h"
 #include "BCVehicleSubsystem.h"
@@ -120,7 +121,7 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 	// With the gun up the same key may shoot: nobody bandages a friend and aims.
 	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Person);
-	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f && !(Arms && Arms->IsAimingWeapon());
+	const bool bCare = Vehicle && !BCTestMap::IsLeftOut(GetWorld(), TEXT("car_care")) && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f && !(Arms && Arms->IsAimingWeapon());
 	if (bCare != bCareHeld)
 	{
 		bCareHeld = bCare;
@@ -165,7 +166,8 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		ServerExit();
 		return;
 	}
-	if (Pressed(BCInput::ChangeSeat))
+	// Not for whoever steers: on foot the same key crouches, and a car that nobody drives any more is no answer to that.
+	if (Pressed(BCInput::ChangeSeat) && Seat != 0)
 	{
 		ServerSeat(255);
 	}
@@ -480,7 +482,7 @@ void UBCVehicleUserComponent::GetUIPrompts(const APlayerController* Player, TArr
 	}
 	bool bDown = false;
 	const APawn* Patient = FindPatient(*Vehicle, Person, bDown);
-	if (!Patient || (!bDown && FindBandage().IsNone()))
+	if (!Patient || (!bDown && FindBandage().IsNone()) || BCTestMap::IsLeftOut(GetWorld(), TEXT("car_care")))
 	{
 		return;
 	}

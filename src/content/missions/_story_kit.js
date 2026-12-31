@@ -1,6 +1,6 @@
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
-import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';
+import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
 const r1=v=>Math.round(v*10)/10,HALF=2190,clampW=v=>Math.max(-HALF,Math.min(HALF,v));
 export const WANT=new Set(); // 'a>b' road routes the story asks for; the generator reads it
 // An unknown place stops the tools, but must never stop the game from loading.
@@ -36,8 +36,9 @@ export const L=s=>{const out=[];for(const l of s.trim().split('\n').map(l=>l.tri
 const lines=v=>v==null?undefined:typeof v==='string'?L(v):v;
 const clean=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
 // One camera shot. on = location id (offset turned to face its street) or '@key' (an actor; near = the location whose street frame to use).
+// The frame is the one of the house in the Unreal town (_unreal_headings.js).
 // off = [right, up, out] metres from the subject; look = location id, position or '@key'; to = camera travel over the shot, same frame.
-export const shot=(subj,off,look,dur,text,{fov=42,to,near,lookUp}={})=>{const act=typeof subj==='string'&&subj[0]==='@',id=act?near:typeof subj==='string'?subj:near,a=frame(id?own(id).h:0);
+export const shot=(subj,off,look,dur,text,{fov=42,to,near,lookUp}={})=>{const act=typeof subj==='string'&&subj[0]==='@',id=act?near:typeof subj==='string'?subj:near,a=frame(id?HEADINGS[id]??own(id).h:0);
  const turn=o=>[r1(a.r[0]*o[0]+a.f[0]*o[2]),o[1],r1(a.r[1]*o[0]+a.f[1]*o[2])],tgt=(q,up)=>typeof q==='string'?(q[0]==='@'?{spawn:q.slice(1)}:F(q,0,-1)):q;
  return clean({cam:clean({at:tgt(subj),from:turn(off),look:lookUp==null?tgt(look??subj):{...tgt(look??subj),dy:lookUp},fov,move:to&&turn(to)}),dur,lines:lines(text)})};
 export const cut=(title,shots,x={})=>({type:'cutscene',...(title?{title}:{}),shots,...x});

@@ -71,6 +71,10 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 - Heat: 0.5 is normal. Full throttle at walking pace boils the radiator in under a minute; a holed radiator does it sooner.
 - A tank lasts about 17 minutes of ordinary driving.
 
+## How a car comes into the world
+- A new car is put on its wheels at once, at the height and lean at which its springs are at rest (`ABCVehicle::StandOnWheels`), and an empty one sleeps until something is about to touch it. Before 31 December it fell: 12 cm from `SpawnVehicle`, and about 80 cm where a picture of the traffic became real, because the box of the picture passed for the ground.
+- `bc.Cars.Watch 1` writes a line `CARS WATCH yes` or `NO` for each new car: how far its body went up and down over the ground in its first two seconds.
+
 ## Check when compiling
 Checked against Epic's reference pages (which describe 5.9; names were the same): the members of the Chaos vehicle classes, `BoneName` left empty with `AdditionalOffset`, `GetStaticMesh()` in the vehicle component, custom primitive data, instanced meshes.
 1. **The largest risk**: a Chaos wheeled vehicle on a static mesh root whose body setup is our own (`UBCVehicleHullComponent::GetBodySetup`). If no car moves, look first at `UChaosWheeledVehicleMovementComponent::CanCreateVehicle` and `FixupSkeletalMesh`.

@@ -1191,13 +1191,20 @@ APawn* UBCTrafficSubsystem::PromoteCar(int32 Index)
 	}
 	if (UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Vehicle->GetRootComponent()))
 	{
-		Root->SetPhysicsLinearVelocity(Pose.GetUnitAxis(EAxis::X) * Car.Speed);
+		// The way it stands, not the way of the lane: two degrees of difference would throw it up or down.
+		Root->SetPhysicsLinearVelocity(Vehicle->GetActorForwardVector() * Car.Speed);
+	}
+	if (const TObjectPtr<ABCTrafficVisual>* Old = Visuals.Find(Car.Id); Old && IsValid(*Old))
+	{
+		// Shots make cars real before the pictures are looked at again. For one frame the two would push each other apart.
+		(*Old)->Retire();
 	}
 	for (FDriver& Driver : Drivers)
 	{
 		if (Driver.Vehicle.Get() == Vehicle)
 		{
 			Driver.bAmbient = true;
+			Driver.RealUntil = Now() + 4.f;
 			Driver.Id = Car.Id;
 			Driver.Paint = Car.Paint;
 			Driver.Pace = Car.Pace;
@@ -1368,7 +1375,10 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 		{
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Place));
 		}
-		if (Nearest < UBCAISettings::GetRealCarRadius() + 1500.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
+		const FVector Way = GetGraph()->GetParking()[Spot].Transform.GetUnitAxis(EAxis::X);
+		// Not while MakeReal would make it again at once.
+		const bool bWanted = Vehicle && Players.ContainsByPredicate([&](const FBCAIPlayer& Player) { return WantsReal(Player, Place, Way, 0.f); });
+		if (bWanted || Nearest < UBCAISettings::GetRealCarRadius() + 1500.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
 		{
 			continue;
 		}
@@ -1565,6 +1575,11 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 			{
 				Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Position));
 			}
+			if (Nearest > 9000.0 && Players.ContainsByPredicate([&](const FBCAIPlayer& Player) { return WantsReal(Player, Position, Forward, Speed); }))
+			{
+				// On its way towards somebody it is made real up to 120 m away. The next moment it was a picture again, and real again.
+				Driver.RealUntil = Now() + 4.f;
+			}
 			const IBCVehicleInterface* Marked = Nearest > 9000.0 ? Cast<IBCVehicleInterface>(Vehicle) : nullptr;
 			FBCVehicleReadout State;
 			if (Marked)
@@ -1572,7 +1587,7 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 				Marked->GetReadout(State);
 			}
 			// The picture is always a clean car. One with holes and dents stays real until it is beyond the last picture.
-			if (Nearest > (State.Health > 0.97f ? 9000.0 : 35000.0))
+			if (Now() > Driver.RealUntil && Nearest > (State.Health > 0.97f ? 9000.0 : 35000.0))
 			{
 				// Back to being a few numbers, on the same spot.
 				bool bStays = false;

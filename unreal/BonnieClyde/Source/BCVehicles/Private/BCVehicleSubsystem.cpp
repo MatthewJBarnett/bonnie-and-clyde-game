@@ -474,6 +474,28 @@ void UBCVehicleSubsystem::UnregisterTrain(ABCTrain* Train)
 	Trains.RemoveSwap(Train);
 }
 
+/** Whether a moving car, going on like this for a second, touches a standing one. With 30 cm of air: on Main Street the traffic passes the parked cars at 60. */
+static bool WillTouch(const ABCVehicle& Moving, const FVector& Velocity, const ABCVehicle& Standing)
+{
+	const FVector Way = Velocity.GetSafeNormal2D();
+	if (Way.IsNearlyZero())
+	{
+		return true;
+	}
+	const FBox Body = Moving.GetSpec().Chassis;
+	const FVector Half = Body.GetExtent();
+	// A car that slides sideways is as wide as it is long.
+	const double Straight = FMath::Min(1.0, FMath::Abs(FVector::DotProduct(Way, Moving.GetActorForwardVector().GetSafeNormal2D())));
+	const double Across = FMath::Sqrt(1.0 - Straight * Straight);
+	const FVector Nose = Way * (Straight * Half.X + Across * Half.Y);
+	const FVector Middle = Moving.GetActorTransform().TransformPosition(Body.GetCenter());
+	const double Wide = Across * Half.X + Straight * Half.Y + 30.0;
+	const FTransform Pose = Standing.GetActorTransform();
+	const FVector From = Pose.InverseTransformPositionNoScale(Middle - Nose);
+	const FVector To = Pose.InverseTransformPositionNoScale(Middle + Nose + Velocity);
+	return FMath::LineBoxIntersection(Standing.GetSpec().Chassis.ExpandBy(FVector(Wide, Wide, 200.0)), From, To, To - From);
+}
+
 bool UBCVehicleSubsystem::IsThreatened(const ABCVehicle& Vehicle) const
 {
 	const FVector Here = Vehicle.GetActorLocation();
@@ -487,7 +509,12 @@ bool UBCVehicleSubsystem::IsThreatened(const ABCVehicle& Vehicle) const
 		const FVector Near = FMath::ClosestPointOnSegment(Here, Mover.Location, Mover.Location + Mover.Velocity);
 		if (FVector::DistSquared(Near, Here) < FMath::Square(900.0))
 		{
-			return true;
+			// Every car that passed woke all the parked ones along its way.
+			const ABCVehicle* Car = Cast<ABCVehicle>(Mover.Actor.Get());
+			if (!Car || WillTouch(*Car, Mover.Velocity, Vehicle))
+			{
+				return true;
+			}
 		}
 	}
 	return false;
@@ -563,6 +590,7 @@ APawn* UBCVehicleSubsystem::SpawnVehicle(const FBCVehicleSpawn& Spawn)
 	}
 	FTransform Pose = Spawn.Transform;
 	Pose.SetScale3D(FVector::OneVector);
+	// Only for the case that there is no ground yet. Otherwise it stands on its wheels at once, see ABCVehicle::StandOnWheels.
 	Pose.AddToTranslation(FVector(0, 0, 12));
 	ABCVehicle* Vehicle = World->SpawnActorDeferred<ABCVehicle>(ABCVehicle::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (Vehicle)

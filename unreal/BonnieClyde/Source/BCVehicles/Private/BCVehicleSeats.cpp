@@ -1090,6 +1090,11 @@ void ABCVehicle::SetSeatOccupant(int32 Seat, APawn* Pawn)
 		SetFlag(BCVehicleFlag::Keys, true);
 		TakeWheel(Pawn);
 	}
+	if (bModelReady)
+	{
+		// Traffic gives a new car its speed at once; physics has to be there to take it.
+		UpdateMode();
+	}
 }
 
 bool ABCVehicle::SeatLawPawn(APawn* Pawn, int32 Seat)

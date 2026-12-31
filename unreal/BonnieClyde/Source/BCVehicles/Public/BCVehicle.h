@@ -254,8 +254,18 @@ private:
 	bool PutBack();
 	/** Something solid close under the car, and with a player in it or nobody the pieces of the map too. A standing car without it is not let go. */
 	bool HasGround() const;
-	/** Before it is let go: a car that was placed a little below the road is lifted onto it, or it would drop through. */
+	/** Before it is let go: a car that has not stood yet, or that the road has come up over, is put on its wheels, or it would fall or drop through. */
 	void RaiseOntoGround();
+	/** Height and lean at which the springs carry it, each wheel on its own ground. False: no ground close by, or it lies on its side. */
+	bool StandOnWheels();
+	/** Nobody has moved it since it was put on its wheels or came to rest. */
+	bool HasStood() const { return FVector::DistSquared(StoodAt, GetActorLocation()) < 25.0; }
+	FVector StoodAt = FVector(UE_BIG_NUMBER);
+	/** bc.Cars.Watch: writes down how far the body went up and down in its first two seconds. */
+	void WatchStart();
+	double WatchedFrom = 0.0;
+	/** Least and most height above the ground. */
+	FVector2D WatchedHeight = FVector2D::ZeroVector;
 	/** The computer of the driver: how fast it may go when the road ahead is not there yet. */
 	void MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComputer);
 	bool HasPlayer() const;

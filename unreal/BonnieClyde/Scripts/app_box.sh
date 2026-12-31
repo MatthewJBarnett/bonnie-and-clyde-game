@@ -4,8 +4,10 @@
 
 # app_box <app>: that folder, or nothing when the app runs without one.
 app_box() {
-	codesign -d --entitlements - "$1" 2>/dev/null | grep -q 'app-sandbox' || return 0
-	local name; name="$(plutil -extract CFBundleIdentifier raw "$1/Contents/Info.plist" 2>/dev/null)"
+	# First into a variable: under pipefail `grep -q` at the end of a pipe can end the program before it with an error.
+	local rights name; rights="$(codesign -d --entitlements - "$1" 2>/dev/null)"
+	case "$rights" in *app-sandbox*) ;; *) return 0 ;; esac
+	name="$(plutil -extract CFBundleIdentifier raw "$1/Contents/Info.plist" 2>/dev/null)"
 	[ -z "$name" ] || echo "$HOME/Library/Containers/$name/Data"
 }
 # app_log <app> <file>: the path for -abslog. file: the one that would be used without the box.

@@ -326,7 +326,7 @@ def cloud_material(noise, layered, rich):
         g.out(g.mask(cloud, 'a'), MP.MP_AMBIENT_OCCLUSION)
     if rich:
         # Silver linings forward, a weak lobe back; two extra bounces inside; light from the ground; the thin edges found with little work.
-        more = g.node('VolumetricAdvancedMaterialOutput', const_phase_g=.75, const_phase_g2=-.18, const_phase_blend=.32, multi_scattering_approximation_octave_count=2, const_multi_scattering_contribution=.55, const_multi_scattering_occlusion=.38, const_multi_scattering_eccentricity=.45, ground_contribution=True, ray_march_volume_shadow=True)
+        more = g.node('VolumetricAdvancedMaterialOutput', const_phase_g=.75, const_phase_g2=-.18, const_phase_blend=.32, multi_scattering_approximation_octave_count=2, const_multi_scattering_contribution=.72, const_multi_scattering_occlusion=.26, const_multi_scattering_eccentricity=.45, ground_contribution=True, ray_march_volume_shadow=True)
         g.link(g.mask(cloud, 'g'), more, 'Conservative Density')
     g.finish()
     return g.errors

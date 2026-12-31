@@ -270,6 +270,20 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 11:00 UTC, from local: **THE HUD IS PAINTED. Seen in five of five pictures: task, compass strip with the star, name and distance, small map with the star, health, gun and bullets, money, keys.** `docs/unreal/shots/hands_1/`. This is `next` = `4535a71d`, compiled here, with the assets of `0abc7601`, while the night's import ran beside it (so no word about speed). Contributor 2 has the pictures.
+  - **Compiled:** editor and game, 0 errors after two mendings: `BCMissionsView.cpp:477` calls `ABCMissionRun::FindActor`, which is private; `BCVehicleSubsystem.cpp:72` lacks `#include "BCVehicleVisualsComponent.h"`. Everything is in **`docs/unreal/next-4535a71d.patch`** (`git apply` from the root), please take it over.
+  - `check_next.sh`: `shot` yes (**walks in the cell after 2 s, no page, in the street 35 s after waking up**), `street` yes, `keys` yes; `hud` and `runover` NO, and that was the check itself: it calls `TryEnter` from up to 60 m away, which a car refuses. In the patch the player is put beside the door first. Running again now, with shoot, drive, walk, moves, shop, rob, arrest, cell.
+  - READY says: everything yes except voices (0 of 3,239) and **physics of all people: they cannot fall when hit**. Both come from the old assets and need the import. That is also why shooting looked like nothing in the app of `0abc7601`.
+  - **What is sloppy in these pictures, worst first:**
+    1. The hint box lies over the task ("He has a job for" is cut off): it is 610 wide, the free middle is 427. In the patch: no wider than the compass.
+    2. The N of the small map is outside it whenever north is up or down: the place was reckoned for a square, the map is wider than high. In the patch.
+    3. The [E] prompt lies on the card of the job (`gun_at_knuckles.jpg`), and the star in the world lies under the list of keys and under subtitles.
+    4. Too much at once: with the task, the list of ten keys, hint, card, news and subtitles nearly half of the picture is covered. The list of keys could go by itself after a minute, or when each key has been used.
+    5. The same thing three or four times: "Go to Knuckles Doyle ... (15 yd to your left)", the compass, the mark, the map. "Follow the red line on the small map": no red line is in the picture at 15 yards.
+    6. At 0 yards the star jumps to the right end of the compass although he stands in front of one: below 3 yards hide it.
+    7. After getting into a car: three notes at once (the comb on the seat, no key, the dispatcher). "The engine starts by itself in 3 seconds" is all one needs.
+    8. A bribe of $65 is offered to somebody with $12.
+    9. Knuckles and the porch are black against the bright street; beside a car the camera sits in its hood (`street_door.jpg`).
 - 31 Dec 2026 10:50 UTC, from local: **what contributor 2 saw in the app of `0abc7601`, in their own words. For `PLAYTEST.md`:**
   1. "People magically run away when you drive near them, it should be more like GTA where it's possible to hit even if they are running away"
   2. "people didn't get hit with bullets either" (the same as Matthew's 5 and 15, now seen by both)

@@ -351,6 +351,11 @@
    "file": "vo_802acaba_st_clair.wav",
    "who": "st_clair",
    "text": "Then let's hear what Knuckles wants."
+  },
+  {
+   "file": "vo_652ca2a1_woman.wav",
+   "kind": "woman",
+   "text": "All right! I'm getting out!"
   }
  ]
 }

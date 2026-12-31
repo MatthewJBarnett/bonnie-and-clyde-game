@@ -3,6 +3,8 @@ import json
 import os
 import unreal
 
+from bc import keep
+
 ROOT = '/Game/Generated/Audio'
 BUSES = ['music', 'effects', 'ambience', 'voice', 'interface', 'radio', 'narration']
 # The recorded story: a voice over the pictures is dry, everybody else speaks in the room they stand in.
@@ -52,7 +54,13 @@ def put(target, **values):
 
 
 def save(thing):
-    library.save_loaded_asset(thing, False)
+    keep.later(thing)
+
+
+def same(found, stamp, path, before=''):
+    """Is this the sound of that file? Earlier imports noted its date instead of what is in it."""
+    now = library.get_metadata_tag(found, 'BCStamp')
+    return now == stamp or now == before + '%d_%d' % (os.path.getsize(path), int(os.path.getmtime(path)))
 
 
 def import_waves(source, manifest):
@@ -63,10 +71,11 @@ def import_waves(source, manifest):
         for name in sound['files']:
             path = os.path.join(source, name)
             stem = 'S_' + os.path.splitext(name)[0]
-            stamp = '%d_%d' % (os.path.getsize(path), int(os.path.getmtime(path)))
+            stamp = keep.content(path)
             stamps[name] = (stem, stamp)
             found = library.load_asset(folder + '/' + stem) if library.does_asset_exist(folder + '/' + stem) else None
-            if found and library.get_metadata_tag(found, 'BCStamp') == stamp:
+            if found and same(found, stamp, path):
+                stamps[name] = (stem, library.get_metadata_tag(found, 'BCStamp'))
                 continue
             task = unreal.AssetImportTask()
             put(task, filename=path, destination_path=folder, destination_name=stem, automated=True, replace_existing=True, save=False)
@@ -85,7 +94,26 @@ def import_waves(source, manifest):
     return waves, stamps
 
 
-def import_voices(source, classes, shapes):
+def words_of(missions):
+    """The beginnings of the file names of everything that is said in these missions: vo_ and the hash of assets-src/audio/line-id.mjs."""
+    with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data', 'missions.json'), encoding='utf-8') as file:
+        todo = [mission for mission in json.load(file) if mission['id'] in missions]
+    names = set()
+    while todo:
+        thing = todo.pop()
+        if isinstance(thing, dict):
+            todo += thing.values()
+        elif isinstance(thing, list):
+            todo += thing
+        elif isinstance(thing, str):
+            value = 2166136261
+            for byte in thing.strip().encode():
+                value = (value ^ byte) * 16777619 & 0xffffffff
+            names.add('vo_%08x' % value)
+    return names
+
+
+def import_voices(source, classes, shapes, only=None):
     """The recorded lines of the story, SourceArt/audio/voices. Not in the bank, which is always in memory: the game loads those of one mission by their names."""
     folder, listed = ROOT + '/Voices', os.path.join(source, 'voices', 'voices.json')
     if not os.path.exists(listed):
@@ -94,20 +122,22 @@ def import_voices(source, classes, shapes):
     with open(listed, encoding='utf-8') as file:
         lines = json.load(file)['lines']
     wanted, tasks = [], []
+    if only is not None:
+        lines = [line for line in lines if line['id'][:11] in only]
     for line in lines:
         path, name = os.path.join(source, 'voices', line['id'] + '.wav'), 'S_' + line['id']
         if not os.path.exists(path):
             unreal.log_warning('audio: missing ' + path)
             continue
-        stamp = 'voice1_%d_%d' % (os.path.getsize(path), int(os.path.getmtime(path)))
+        stamp = 'voice1_' + keep.content(path)
         found = library.load_asset(folder + '/' + name) if library.does_asset_exist(folder + '/' + name) else None
-        if found and library.get_metadata_tag(found, 'BCStamp') == stamp:
+        if found and same(found, stamp, path, 'voice1_'):
             continue
         task = unreal.AssetImportTask()
         put(task, filename=path, destination_path=folder, destination_name=name, automated=True, replace_existing=True, save=False)
         tasks.append(task)
         wanted.append((name, stamp, line))
-    bad = 0
+    bad, far = 0, keep.Progress('Voices', len(tasks))
     with unreal.ScopedSlowTask(max(1, len(tasks) // 25 + 1), 'Importing voices') as slow:
         slow.make_dialog(True)
         for start in range(0, len(tasks), 25):
@@ -124,6 +154,7 @@ def import_voices(source, classes, shapes):
                     compression_quality=55, loading_behavior=unreal.SoundWaveLoadingBehavior.PRIME_ON_LOAD, virtualization_mode=unreal.VirtualizationMode.PLAY_WHEN_SILENT)
                 library.set_metadata_tag(wave, 'BCStamp', stamp)
                 save(wave)
+            far.step(25)
     unreal.log('audio: %d recorded lines, %d imported, %d failed' % (len(lines), len(tasks), bad))
     return len(lines)
 
@@ -267,14 +298,25 @@ def build_engine():
     return made
 
 
-def build():
+def first():
+    """Every sound, and the voices of the bank job and of the first evening."""
+    build(('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate'))
+
+
+def build(missions=None):
+    with keep.together():
+        _build(missions)
+    keep.remember_files()
+
+
+def _build(missions):
     source = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'SourceArt', 'audio')
     with open(os.path.join(source, 'manifest.json'), encoding='utf-8') as file:
         manifest = json.load(file)
     waves, stamps = import_waves(source, manifest)
     classes, shapes, spaces = build_classes(), build_shapes(manifest), build_spaces()
     try:
-        import_voices(source, classes, shapes)
+        import_voices(source, classes, shapes, words_of(missions) if missions else None)
     except Exception as error:  # noqa: BLE001: without them people murmur, but the bank of all other sounds has to be made
         unreal.log_error('audio: the recorded voices were not imported: %s' % error)
     fader, states = build_mixes(classes)

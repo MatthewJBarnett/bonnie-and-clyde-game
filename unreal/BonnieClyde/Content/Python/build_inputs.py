@@ -58,7 +58,7 @@ def plain(text):
     return ast.dump(tree)
 
 
-def data_files(texts, listed):
+def data_files(texts, listed, step=''):
     """Every file of Content/Data whose name stands in one of the scripts, with or without its ending. listed: all paths below Content/Data."""
     words = {w for text in texts for w in re.findall(r"""['"]([\w./-]+)['"]""", text)}
     words |= {w.rsplit('/', 1)[-1] for w in words}
@@ -68,6 +68,8 @@ def data_files(texts, listed):
         stem, _, end = name.rpartition('.')
         # A bare word counts only for the lists of the map: 'missions' or 'radio' are words of their own.
         if end in ('json', 'bcz') and (name in words or ('/World/' in path and stem in words)):
+            out.append(path)
+        elif step == 'ui' and '/UI/' in path:
             out.append(path)
     return sorted(out)
 
@@ -106,7 +108,7 @@ def key(step, read, listed, project):
     h = hashlib.sha1(art_of(step, project).encode())
     for name in sorted(texts):
         h.update((name + plain(texts[name])).encode())
-    for path in data_files(texts.values(), listed):
+    for path in data_files(texts.values(), listed, step_name(step)):
         h.update(path.encode() + hashlib.sha1(read(path) or b'').digest())
     return h.hexdigest()
 

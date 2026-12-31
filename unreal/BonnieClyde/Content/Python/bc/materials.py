@@ -8,10 +8,12 @@ import hashlib
 import importlib
 import json
 import os
+import time
 
 import unreal
 
 from bc import emptying
+from bc import keep
 from bc import material_hlsl as hlsl
 
 ROOT = '/Game/Generated/Materials'
@@ -104,7 +106,7 @@ def import_texture(file, folder, name, use, flip_green=False, group=None, max_si
     if not isinstance(tex, unreal.Texture2D):
         raise RuntimeError('could not import ' + file)
     configure_texture(tex, use, flip_green, max_size, group)
-    EAL.save_loaded_asset(tex, False)
+    keep.later(tex)
     return tex
 
 
@@ -140,23 +142,45 @@ def stamps():
 
 
 def _stamp(file):
+    return f'{VERSION}:{keep.content(file)}'
+
+
+def _dated(file):
+    """What stood there before 31 December 2026. The same date and size still count, so that nothing is imported again because of the new way."""
     s = os.stat(file)
     return f'{VERSION}:{s.st_size}:{int(s.st_mtime)}'
 
 
 def stamp_changed(key, file):
-    return stamps().get(key) != _stamp(file)
+    now, new = stamps().get(key), _stamp(file)
+    if now and now != new and now == _dated(file):
+        now = stamps()[key] = new
+    return now != new
 
 
 def stamp_done(key, file):
-    stamps()[key] = _stamp(file)
-    save_stamps()
+    """Written down when the asset itself is on the disk."""
+    note(key, _stamp(file))
 
 
-def save_stamps():
-    os.makedirs(os.path.dirname(STAMPS), exist_ok=True)
-    with open(STAMPS, 'w', encoding='utf-8') as f:
-        json.dump(stamps(), f, indent=0, sort_keys=True)
+def note(key, value):
+    def write():
+        stamps()[key] = value
+        save_stamps(False)
+    keep.after(write)
+
+
+_saved = 0.
+
+
+def save_stamps(now=True):
+    """now=False: once in five seconds is enough, there are thousands. Whoever ends a step calls it without."""
+    global _saved
+    if not now and time.time() - _saved < 5:
+        return
+    keep.write_json(STAMPS, stamps())
+    keep.remember_files()
+    _saved = time.time()
 
 
 # ================================================================ material graphs
@@ -924,7 +948,7 @@ def instance(path, parent, scalars=None, vectors=None, textures=None, switches=N
         mi.set_editor_property('override_phys_material', True)
     MEL.update_material_instance(mi)
     if save:
-        EAL.save_loaded_asset(mi, False)
+        keep.later(mi)
     return mi
 
 
@@ -1074,6 +1098,12 @@ NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landsc
 
 
 def build():
+    with keep.together():
+        _build()
+    save_stamps()
+
+
+def _build():
     importlib.reload(hlsl)
     core_textures()
     physical_materials()

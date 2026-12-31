@@ -20,9 +20,9 @@ EFFECTS = 'flags money sympathy fame heat opinions opinion places items unlock'.
 SPAWN = 'key type preset model prop item at snap heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
 STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
-         'cuts till across doors move '
+         'cuts till across doors move arriveLate noise amongPeople '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
-MISSION = ('id title date chapter crew theme blurb epilogue history kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
+MISSION = ('id title date chapter crew theme blurb epilogue history kind auto quiet news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
          'hold_up rescue buy plant switch label jump ending').split()
 # opts of a minigame: what UBCMinigameServiceComponent::ReadOptions and the runner understand
@@ -30,7 +30,9 @@ OPTIONS = ('difficulty time timeLimit stake hands rounds edge count tempo laps l
            'brawl words').split()
 GAMES = 'safecrack lockpick hotwire poker dice arm_wrestle race shooting_gallery fishing photo sax poem'.split()
 CLIPS = 'die_back die_front sleep sit dance crawl run walk cower talk wave point hands_up work write idle'.split()
-FAILS = 'dead vehicleDestroyed heatAbove distance detected kills character'.split()
+FAILS = 'dead vehicleDestroyed heatAbove distance detected kills character fragile'.split()
+# What may stand beside one of them: the name of the bar and the words when it is full.
+FAIL_WORDS = 'label message'.split()
 
 
 def check_mission(m, locations, cast, ids, encounter, known=None):
@@ -128,7 +130,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
             fields(i, 'wave', w, ['delay', 'spawn'])
             spawns(i, w.get('spawn'))
         for f in s.get('failIf') or []:
-            fields(i, 'failIf', f, FAILS)
+            fields(i, 'failIf', f, FAILS + FAIL_WORDS)
             for k in (f.get('dead'), (f.get('distance') or {}).get('key')):
                 if not is_key(k):
                     say(i, 'nothing makes the actor ' + k)

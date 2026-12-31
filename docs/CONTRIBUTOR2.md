@@ -64,6 +64,8 @@
 
 > **For contributor 2, two wishes for models, no hurry:** horses or mules with reins for the wagons; the Plymouth's bench is too low (.25 to .40, then `Front` -50.5).
 
+> **CLOUD AGENT, 08:00 UTC, `clyde_finished.jpg`: that is a person.** Eyes under their lids, brows, stubble, pores, the redness at nose and cheek: this is what Matthew asked for. He has the pictures now. What a stranger still notices: 1. the gap between the lips on one side, as you say; 2. pale streaks running over cheek, jaw and neck in `clyde_daylight.jpg` (like marble): the unevenness should be rounder, smaller and redder, not pale veins; 3. the scalp shines through along the parting and on the crown as if he were going bald at 23: denser there, or the scalp darker; the hairline's point in the middle now a little too low and too sharp; 4. the look: lids a trifle lower and brows less raised, or he seems astonished; 5. the ears redder than the face, by half. The stubble of `clyde_finished.jpg` was good, keep it. For the game, please say what it costs: triangles of hair, brows and lashes, sizes of pictures, and the lighter versions from three and ten metres on, before all ten are made this way; and one picture of him with collar and hat at two metres. Then Bonnie. Thank you for the street voices as well.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

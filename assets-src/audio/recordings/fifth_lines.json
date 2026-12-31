@@ -1,0 +1,3282 @@
+{
+ "released": false,
+ "lines": 352,
+ "characters": 18347,
+ "soon": 11427,
+ "most": 18961,
+ "waiting": [
+  {
+   "file": "vo_27a8f8c7_man.wav",
+   "kind": "man",
+   "who": "men of 30 to 57",
+   "text": "There isn't anymore. I swear it.",
+   "scene": "box: nobody did anything",
+   "how": "desperate, lies badly",
+   "group": "shop"
+  },
+  {
+   "file": "vo_27a8f8c7_woman.wav",
+   "kind": "woman",
+   "who": "women of 30 to 57",
+   "text": "There isn't anymore. I swear it.",
+   "scene": "box: nobody did anything",
+   "how": "desperate, lies badly",
+   "group": "shop"
+  },
+  {
+   "file": "vo_05febff5_man.wav",
+   "kind": "man",
+   "who": "men of 30 to 57",
+   "text": "There isn't anymore! That's everything!",
+   "scene": "A gun is pointed at the counter",
+   "how": "afraid, quick",
+   "group": "shop"
+  },
+  {
+   "file": "vo_05febff5_woman.wav",
+   "kind": "woman",
+   "who": "women of 30 to 57",
+   "text": "There isn't anymore! That's everything!",
+   "scene": "A gun is pointed at the counter",
+   "how": "afraid, quick",
+   "group": "shop"
+  }
+ ],
+ "left": [
+  "sm_law_costs",
+  "sm_law_file"
+ ],
+ "own": [
+  {
+   "who": "Deacon Shaw",
+   "text": "I still think about the night we played my song together. You kept to my time."
+  },
+  {
+   "who": "Deacon Shaw",
+   "text": "I play that song as my own now, and I tell people whose nine dollars bought it back."
+  },
+  {
+   "who": "Lonnie Tate",
+   "text": "Hazel wrote to me from Chicago! She's playing the piano every night. I've already saved four dollars for the train."
+  },
+  {
+   "who": "Cecil Monroe",
+   "text": "Mr. Raines had to walk home from the lake. He hasn't been drunk at my door since."
+  },
+  {
+   "who": "Cecil Monroe",
+   "text": "I told my wife that Mr. Raines apologized to me. She made me tell it twice."
+  },
+  {
+   "who": "Cecil Monroe",
+   "text": "You helped them bring Leo down from the fourth floor. The gentleman in room 412 is all right. I had somebody sit with him that night."
+  },
+  {
+   "who": "Tiny Mazur",
+   "text": "The men in the green Packard say you've paid your bill. They won't come after you for that one again."
+  },
+  {
+   "who": "Sister Odessa",
+   "text": "You stood behind me at the registrar's office. I went back last Thursday, and he turned me away again. I'm going back."
+  },
+  {
+   "who": "Sister Odessa",
+   "text": "What you wrote down is in Della's book now. She has eleven names, and she wants to show them to a judge."
+  },
+  {
+   "who": "Sister Odessa",
+   "text": "You meant well with that pistol, but now the registrar has a policeman at his door. Next time, stand beside me and put it away."
+  },
+  {
+   "who": "Big Stan Kowalski",
+   "text": "I told the union what you asked me about the bus. A mechanic looked at the axle, and it had been sawed."
+  },
+  {
+   "who": "Big Stan Kowalski",
+   "text": "The whole shift saw you bring those four men to the gate. The company had to write in its book that the roof came down."
+  },
+  {
+   "who": "Calvin Tate",
+   "text": "Mr. Rusk told the farmers the truth, and they didn't hang him. He even paid us for a week."
+  }
+ ],
+ "kinds": {
+  "man": [
+   "men of 30 to 57",
+   "about 40, plain, friendly"
+  ],
+  "young_man": [
+   "men under 30",
+   "20 to 25, quick, light"
+  ],
+  "old_man": [
+   "men from 58",
+   "about 68, slow, a little hoarse"
+  ],
+  "farmer": [
+   "farmers and moonshiners",
+   "about 50, dry, slow"
+  ],
+  "worker": [
+   "workers",
+   "about 35, rough, tired"
+  ],
+  "woman": [
+   "women of 30 to 57",
+   "about 40, warm, busy"
+  ],
+  "young_woman": [
+   "women under 30",
+   "20 to 25, clear, lively"
+  ],
+  "old_woman": [
+   "women from 58",
+   "about 68, soft, firm"
+  ],
+  "country_woman": [
+   "women from the country",
+   "about 45, shy, low"
+  ],
+  "preacher": [
+   "preachers",
+   "about 50, carries across a street"
+  ],
+  "hobo": [
+   "men without a home",
+   "about 45, quiet, ashamed"
+  ],
+  "policeman": [
+   "police under 42",
+   "about 30, correct, nervous when it gets loud"
+  ],
+  "deputy": [
+   "police from 42",
+   "about 50, low, calm"
+  ]
+ },
+ "people": {
+  "Man in the soup line": {
+   "lines": 1,
+   "in": [
+    "sm_bounty_dead_only"
+   ],
+   "name": "Man in the soup line",
+   "sex": "m",
+   "age": 50,
+   "how": "puzzled, slowly uneasy",
+   "voice": "Dale Brinley"
+  },
+  "Neck Hollis": {
+   "lines": 1,
+   "in": [
+    "sm_driving_01"
+   ],
+   "name": "Neck Hollis",
+   "sex": "m",
+   "age": 42,
+   "how": "bored",
+   "voice": "Ricky Johnson"
+  },
+  "augusta_bell": {
+   "lines": 1,
+   "in": [
+    "sm_dustbowl_lion"
+   ],
+   "name": "Augusta Bell",
+   "sex": "f",
+   "age": 61,
+   "how": "circus voice gone soft; proud of her old lion",
+   "voice": "Kim T. | Calm Guidance"
+  },
+  "clem_yoder": {
+   "lines": 1,
+   "in": [
+    "sm_robbery_yoder"
+   ],
+   "name": "Clem Yoder",
+   "sex": "m",
+   "age": 56,
+   "how": "gentle",
+   "voice": "Shaun G."
+  },
+  "sister_odessa": {
+   "lines": 2,
+   "in": [
+    "sm_people_burial",
+    "sm_bounty_bayou_keeps"
+   ],
+   "name": "Sister Odessa",
+   "sex": "f",
+   "age": 58,
+   "how": "calm, firm",
+   "voice": "Kim T. | Calm Guidance"
+  },
+  "hattie_yoder": {
+   "lines": 1,
+   "in": [
+    "sm_driving_02"
+   ],
+   "name": "Hattie Yoder",
+   "sex": "f",
+   "age": 53,
+   "how": "brisk, gives orders",
+   "voice": "Lemania"
+  },
+  "Market porter": {
+   "lines": 1,
+   "in": [
+    "sm_law_alibi"
+   ],
+   "name": "Market porter",
+   "sex": "m",
+   "age": 44,
+   "how": "thoughtful, low",
+   "voice": "Nick - Calm & Friendly"
+  },
+  "Fairgoer": {
+   "lines": 1,
+   "in": [
+    "sm_driving_04"
+   ],
+   "name": "Fairgoer",
+   "sex": "m",
+   "age": 38,
+   "how": "friendly, likes a bet",
+   "voice": "Clayton of Verified It Happened"
+  },
+  "anton_lindqvist": {
+   "lines": 1,
+   "in": [
+    "sm_gang_ray_suit"
+   ],
+   "name": "Anton Lindqvist",
+   "sex": "m",
+   "age": 63,
+   "how": "Swedish accent, precise. Fussy about clothes.",
+   "voice": "new: Swedish tailor, 63, precise, light accent"
+  },
+  "Professor Vane": {
+   "lines": 1,
+   "in": [
+    "sm_dustbowl_rain"
+   ],
+   "name": "Professor Vane",
+   "sex": "m",
+   "age": 57,
+   "how": "showman; honest at the end",
+   "voice": "Felix Lammardo - Persuasive & Engaging"
+  },
+  "Deacon Slats": {
+   "lines": 1,
+   "in": [
+    "sm_people_general_delivery"
+   ],
+   "name": "Deacon Slats",
+   "sex": "m",
+   "age": 58,
+   "how": "calm, watchful",
+   "voice": "Dale Brinley"
+  },
+  "Harp Mosley": {
+   "lines": 1,
+   "in": [
+    "sm_moonshine_jake"
+   ],
+   "name": "Harp Mosley",
+   "sex": "m",
+   "age": 49,
+   "how": "bitter, then determined",
+   "voice": "Bubba Marshal"
+  },
+  "Superintendent Amory Kell": {
+   "lines": 1,
+   "in": [
+    "sm_robbery_payday"
+   ],
+   "name": "Superintendent Amory Kell",
+   "sex": "m",
+   "age": 56,
+   "how": "used to being obeyed",
+   "voice": "Paul - Southern, Reassuring, Calm"
+  },
+  "cumie_barrow": {
+   "lines": 8,
+   "in": [
+    "sm_gang_letter"
+   ],
+   "name": "Cumie Barrow",
+   "sex": "f",
+   "age": 58,
+   "how": "short, plain",
+   "voice": "Lemania"
+  },
+  "emma_parker": {
+   "lines": 15,
+   "in": [
+    "sm_gang_letter",
+    "sm_gang_wheel"
+   ],
+   "name": "Emma Parker",
+   "sex": "f",
+   "age": 46,
+   "how": "tired, hard to him because she is afraid for her",
+   "voice": "as in the story"
+  },
+  "tully_banks": {
+   "lines": 3,
+   "in": [
+    "sm_gang_wheel"
+   ],
+   "name": "Tully Banks",
+   "sex": "m",
+   "age": 39,
+   "how": "quiet here, he remembers his brother",
+   "voice": "Fred's Professional Voice Clone"
+  },
+  "Man with a cash box": {
+   "lines": 2,
+   "in": [
+    "sm_gang_wheel"
+   ],
+   "name": "Man with a cash box",
+   "sex": "m",
+   "age": 61,
+   "how": "frightened, indignant",
+   "voice": "Dale Brinley"
+  },
+  "nell_ortega": {
+   "lines": 3,
+   "in": [
+    "sm_gang_third_floor"
+   ],
+   "name": "Nell Ortega",
+   "sex": "f",
+   "age": 42,
+   "how": "Texas flat with Spanish for counting and for swearing.",
+   "voice": "new: Mexican Texan, 41, warm, light accent"
+  },
+  "A guard inside": {
+   "lines": 2,
+   "in": [
+    "sm_gang_third_floor"
+   ],
+   "name": "A guard inside",
+   "sex": "m",
+   "age": 45,
+   "how": "shouts up a stairwell, then bored",
+   "voice": "Shaun G."
+  },
+  "A voice from the third floor": {
+   "lines": 2,
+   "in": [
+    "sm_gang_third_floor"
+   ],
+   "name": "A voice from the third floor",
+   "sex": "f",
+   "age": 21,
+   "how": "Bonnie, far away behind a window",
+   "voice": "bonnie"
+  },
+  "Guard in the alley": {
+   "lines": 1,
+   "in": [
+    "sm_gang_third_floor"
+   ],
+   "name": "Guard in the alley",
+   "sex": "m",
+   "age": 38,
+   "how": "shouts",
+   "voice": "David - Texan"
+  }
+ },
+ "missions": [
+  {
+   "mission": "marshal",
+   "title": "Marshal Tom Ledbetter",
+   "soon": true,
+   "note": "An old town marshal: slow, dry, friendly, a little breath in the voice",
+   "characters": 1066,
+   "lines": [
+    {
+     "file": "vo_603eb0be_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Good morning. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town.",
+     "scene": "He meets you",
+     "how": "friendly, but he means it"
+    },
+    {
+     "file": "vo_54e5e632_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Good afternoon. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town.",
+     "scene": "He meets you",
+     "how": "friendly, but he means it"
+    },
+    {
+     "file": "vo_5489225a_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Good evening. I'm Marshal Tom Ledbetter. Please don't carry a gun in your hand in my town.",
+     "scene": "He meets you",
+     "how": "friendly, but he means it"
+    },
+    {
+     "file": "vo_00173197_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Hello again. I hope you like Grapevine.",
+     "scene": "He meets you again",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_fa18e604_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "If you need help, I'm here on Main Street until nine.",
+     "scene": "He meets you again",
+     "how": "helpful"
+    },
+    {
+     "file": "vo_8281b10c_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Is everything all right?",
+     "scene": "He meets you again",
+     "how": "friendly, looks twice"
+    },
+    {
+     "file": "vo_ea29d714_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Hello. Have you had anything to eat? The cafe's good.",
+     "scene": "He meets you again",
+     "how": "fatherly"
+    },
+    {
+     "file": "vo_e9125857_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Watch your wallet. We've had a pickpocket here.",
+     "scene": "He meets you again",
+     "how": "low, a hint between friends"
+    },
+    {
+     "file": "vo_a45efd08_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Are you staying long in Grapevine?",
+     "scene": "He meets you again",
+     "how": "polite, he would like to know"
+    },
+    {
+     "file": "vo_c387a87d_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Please drive slowly on Main Street. Children play here.",
+     "scene": "He meets you again",
+     "how": "serious, kind"
+    },
+    {
+     "file": "vo_23514fea_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "I walk up and down this street all day, so I know everybody here.",
+     "scene": "He meets you again",
+     "how": "content, a little warning in it"
+    },
+    {
+     "file": "vo_ecfba9ed_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Tell me if you see anything strange, please.",
+     "scene": "He meets you again",
+     "how": "plain"
+    },
+    {
+     "file": "vo_5183c9e2_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Hello. I'm only checking the doors.",
+     "scene": "He meets you again",
+     "how": "busy"
+    },
+    {
+     "file": "vo_5d97d963_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "It's been a quiet day. I hope it stays that way.",
+     "scene": "He meets you again",
+     "how": "quiet, a small warning"
+    },
+    {
+     "file": "vo_6d0e7fd1_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "I've been marshal here for eleven years, and I like this town.",
+     "scene": "He meets you again",
+     "how": "proud, plain"
+    },
+    {
+     "file": "vo_3259557c_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Good coffee as always. Thank you.",
+     "scene": "On his round",
+     "how": "content"
+    },
+    {
+     "file": "vo_5495ca11_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Hello, Abner. How's your hen? Is she laying again?",
+     "scene": "On his round",
+     "how": "friendly, teasing"
+    },
+    {
+     "file": "vo_80a7117f_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "I need a shave, but not today.",
+     "scene": "On his round",
+     "how": "to himself"
+    },
+    {
+     "file": "vo_b02c2da4_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "I'll sit here for a moment. My feet hurt.",
+     "scene": "On his round",
+     "how": "sits down with a sigh"
+    },
+    {
+     "file": "vo_fc5a41a9_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "Did anybody call for me? No? Good.",
+     "scene": "On his round",
+     "how": "at the door, hopeful, then content"
+    },
+    {
+     "file": "vo_f7ec92ec_deputy.wav",
+     "kind": "deputy",
+     "who": "Marshal Tom Ledbetter",
+     "text": "That's the alarm! Everybody get off the street!",
+     "scene": "The alarm",
+     "how": "shouts down the street"
+    }
+   ]
+  },
+  {
+   "mission": "bank",
+   "title": "While a bank is robbed",
+   "soon": true,
+   "note": "Each happens once in a robbery; most of them only with two or more players",
+   "characters": 1852,
+   "lines": [
+    {
+     "file": "vo_5e4ae835_farmer.wav",
+     "kind": "farmer",
+     "who": "farmers and moonshiners",
+     "text": "Closed again? All right. I'll come back tomorrow.",
+     "scene": "farmer: you did the right thing",
+     "how": "annoyed, then shrugs"
+    },
+    {
+     "file": "vo_29d557d7_farmer.wav",
+     "kind": "farmer",
+     "who": "farmers and moonshiners",
+     "text": "What's going on here? Help! It's a robbery!",
+     "scene": "farmer: nobody did anything",
+     "how": "sees the guns, shouts"
+    },
+    {
+     "file": "vo_8202fad4_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "If we both run at the same time, they can't stop us.",
+     "scene": "whisper: it begins",
+     "how": "whispers"
+    },
+    {
+     "file": "vo_8202fad4_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "If we both run at the same time, they can't stop us.",
+     "scene": "whisper: it begins",
+     "how": "whispers"
+    },
+    {
+     "file": "vo_6a424d52_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right, all right. I'm quiet.",
+     "scene": "whisper: you did the right thing",
+     "how": "caught"
+    },
+    {
+     "file": "vo_6a424d52_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "All right, all right. I'm quiet.",
+     "scene": "whisper: you did the right thing",
+     "how": "caught"
+    },
+    {
+     "file": "vo_44649d5a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Now! Run!",
+     "scene": "whisper: nobody did anything",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_44649d5a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Now! Run!",
+     "scene": "whisper: nobody did anything",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_f0f674ff_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "It's very quiet over there. I'll go and have a look.",
+     "scene": "officer: it begins",
+     "how": "calm, curious"
+    },
+    {
+     "file": "vo_09fac27e_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Of course. Show me where it is.",
+     "scene": "officer: you did the right thing",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_67d479ac_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Drop your guns! This is a robbery!",
+     "scene": "officer: nobody did anything",
+     "how": "orders, loud"
+    },
+    {
+     "file": "vo_c256063a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I can't breathe. Please, I have a weak heart.",
+     "scene": "faint: it begins",
+     "how": "short of breath"
+    },
+    {
+     "file": "vo_c256063a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I can't breathe. Please, I have a weak heart.",
+     "scene": "faint: it begins",
+     "how": "short of breath"
+    },
+    {
+     "file": "vo_013607a1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Thank you. That's better.",
+     "scene": "faint: you did the right thing",
+     "how": "relieved"
+    },
+    {
+     "file": "vo_013607a1_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Thank you. That's better.",
+     "scene": "faint: you did the right thing",
+     "how": "relieved"
+    },
+    {
+     "file": "vo_8789f379_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I have to get out of here!",
+     "scene": "faint: nobody did anything",
+     "how": "panicking"
+    },
+    {
+     "file": "vo_8789f379_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I have to get out of here!",
+     "scene": "faint: nobody did anything",
+     "how": "panicking"
+    },
+    {
+     "file": "vo_f6cd4de1_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Oh. Then I'll buy my bread first.",
+     "scene": "widow: you did the right thing",
+     "how": "a little disappointed"
+    },
+    {
+     "file": "vo_c0f06224_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Oh, no! They have guns! Help!",
+     "scene": "widow: nobody did anything",
+     "how": "screams"
+    },
+    {
+     "file": "vo_d9d99761_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There are only a few of them. Somebody should do something.",
+     "scene": "hero: it begins",
+     "how": "half aloud, angry"
+    },
+    {
+     "file": "vo_d9d99761_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There are only a few of them. Somebody should do something.",
+     "scene": "hero: it begins",
+     "how": "half aloud, angry"
+    },
+    {
+     "file": "vo_03442d9c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You're right. It isn't my money.",
+     "scene": "hero: you did the right thing",
+     "how": "gives up"
+    },
+    {
+     "file": "vo_03442d9c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "You're right. It isn't my money.",
+     "scene": "hero: you did the right thing",
+     "how": "gives up"
+    },
+    {
+     "file": "vo_d3c5e29b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm going for help!",
+     "scene": "hero: nobody did anything",
+     "how": "shouts, running"
+    },
+    {
+     "file": "vo_d3c5e29b_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'm going for help!",
+     "scene": "hero: nobody did anything",
+     "how": "shouts, running"
+    },
+    {
+     "file": "vo_9de9c9b9_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "With pay? That's never happened before. Thank you!",
+     "scene": "clerk_late: you did the right thing",
+     "how": "very pleased"
+    },
+    {
+     "file": "vo_01c29a69_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Oh, no. Robbers! Help!",
+     "scene": "clerk_late: nobody did anything",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_ba0cc20b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please. I have a family.",
+     "scene": "Hands up",
+     "how": "low, begs"
+    },
+    {
+     "file": "vo_ba0cc20b_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please. I have a family.",
+     "scene": "Hands up",
+     "how": "low, begs"
+    },
+    {
+     "file": "vo_19138bc4_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Take the money. Just don't hurt anybody.",
+     "scene": "Hands up",
+     "how": "tries to stay calm"
+    },
+    {
+     "file": "vo_19138bc4_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Take the money. Just don't hurt anybody.",
+     "scene": "Hands up",
+     "how": "tries to stay calm"
+    },
+    {
+     "file": "vo_a809a8e9_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Don't shoot! I'm doing what you say.",
+     "scene": "Hands up",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_a809a8e9_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Don't shoot! I'm doing what you say.",
+     "scene": "Hands up",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_a48b5e03_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right! I'm not moving.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_a48b5e03_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "All right! I'm not moving.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_68efeed5_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "My hands are up. Please don't shoot.",
+     "scene": "Hands up",
+     "how": "afraid, slow"
+    },
+    {
+     "file": "vo_68efeed5_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "My hands are up. Please don't shoot.",
+     "scene": "Hands up",
+     "how": "afraid, slow"
+    },
+    {
+     "file": "vo_448cdef3_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'll open it. Please point that gun somewhere else.",
+     "scene": "The safe",
+     "how": "afraid, polite"
+    },
+    {
+     "file": "vo_5cdc2754_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "My hands are shaking. Give me a moment.",
+     "scene": "The safe",
+     "how": "close to tears"
+    },
+    {
+     "file": "vo_21104968_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "No. It isn't my money, so I can't give it to you.",
+     "scene": "The safe",
+     "how": "afraid, but firm"
+    },
+    {
+     "file": "vo_278f91e4_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I don't know the combination. Only the manager knows it.",
+     "scene": "The safe",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_b9aac56f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There's a clock in the lock. Nobody can open the safe before it lets us!",
+     "scene": "The safe",
+     "how": "desperate"
+    },
+    {
+     "file": "vo_c502657a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Of course, sir. This way.",
+     "scene": "The safe",
+     "how": "polite, suspects nothing"
+    },
+    {
+     "file": "vo_de14895d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You aren't from the state at all. Guard!",
+     "scene": "The safe",
+     "how": "understands, then shouts"
+    },
+    {
+     "file": "vo_7aadd0ab_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Help! We're being robbed!",
+     "scene": "Somebody runs",
+     "how": "screams, running"
+    },
+    {
+     "file": "vo_7aadd0ab_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Help! We're being robbed!",
+     "scene": "Somebody runs",
+     "how": "screams, running"
+    },
+    {
+     "file": "vo_43b8fe81_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Help! Somebody's robbing the store!",
+     "scene": "Somebody runs",
+     "how": "screams at the door"
+    },
+    {
+     "file": "vo_43b8fe81_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Help! Somebody's robbing the store!",
+     "scene": "Somebody runs",
+     "how": "screams at the door"
+    },
+    {
+     "file": "vo_ff780ea7_man.wav",
+     "kind": "man",
+     "who": "night watchman",
+     "text": "Who's there? Stop right there!",
+     "scene": "After dark",
+     "how": "startled, then hard"
+    },
+    {
+     "file": "vo_0ded9552_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I can't open it! The vault has a time lock!",
+     "scene": "At the vault",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_53915954_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please don't touch the bottom drawer! That sets off the alarm!",
+     "scene": "At the vault",
+     "how": "afraid"
+    }
+   ]
+  },
+  {
+   "mission": "shop",
+   "title": "While a shop is robbed",
+   "soon": true,
+   "note": "One thing happens in each hold-up from the second on (twists.js)",
+   "characters": 2894,
+   "lines": [
+    {
+     "file": "vo_c9cfb297_old_man.wav",
+     "kind": "old_man",
+     "who": "Abner Hobbs",
+     "text": "There are only a few dollars in the till. The rest is in the box under Judith, my hen.",
+     "scene": "hen: it begins",
+     "how": "afraid, but a little proud of the hen"
+    },
+    {
+     "file": "vo_edce7744_old_man.wav",
+     "kind": "old_man",
+     "who": "Abner Hobbs",
+     "text": "All right. Move, Judith. Here's the box with the rest of the money.",
+     "scene": "hen: you did the right thing",
+     "how": "talks to the hen, then relieved"
+    },
+    {
+     "file": "vo_2a077128_old_man.wav",
+     "kind": "old_man",
+     "who": "Abner Hobbs",
+     "text": "She pecks everybody but me, and my hands are shaking too much. Give me a moment.",
+     "scene": "hen: nobody did anything",
+     "how": "panicking"
+    },
+    {
+     "file": "vo_66af941c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+     "scene": "friend: it begins",
+     "how": "tired and bitter, almost friendly"
+    },
+    {
+     "file": "vo_66af941c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+     "scene": "friend: it begins",
+     "how": "tired and bitter, almost friendly"
+    },
+    {
+     "file": "vo_0884e907_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in, Mrs. Pruitt... No, wait! Don't come in!",
+     "scene": "visitor: it begins",
+     "how": "polite, then a sudden shout"
+    },
+    {
+     "file": "vo_0884e907_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Come in, Mrs. Pruitt... No, wait! Don't come in!",
+     "scene": "visitor: it begins",
+     "how": "polite, then a sudden shout"
+    },
+    {
+     "file": "vo_a778cc31_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "That's all there is in the till. Business is bad.",
+     "scene": "box: it begins",
+     "how": "frightened, resigned"
+    },
+    {
+     "file": "vo_a778cc31_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "That's all there is in the till. Business is bad.",
+     "scene": "box: it begins",
+     "how": "frightened, resigned"
+    },
+    {
+     "file": "vo_3072680e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right! It's in the cigar box, behind the coffee. Here, take it.",
+     "scene": "box: you did the right thing",
+     "how": "gives up at once"
+    },
+    {
+     "file": "vo_3072680e_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "All right! It's in the cigar box, behind the coffee. Here, take it.",
+     "scene": "box: you did the right thing",
+     "how": "gives up at once"
+    },
+    {
+     "file": "vo_1f33bd24_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Easy, now. I'm not doing anything. My hands are right here.",
+     "scene": "gun: it begins",
+     "how": "slow, much too calm"
+    },
+    {
+     "file": "vo_1f33bd24_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Easy, now. I'm not doing anything. My hands are right here.",
+     "scene": "gun: it begins",
+     "how": "slow, much too calm"
+    },
+    {
+     "file": "vo_bcc2ba52_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right, all right. There's a shotgun under there. Take it.",
+     "scene": "gun: you did the right thing",
+     "how": "gives up slowly"
+    },
+    {
+     "file": "vo_bcc2ba52_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "All right, all right. There's a shotgun under there. Take it.",
+     "scene": "gun: you did the right thing",
+     "how": "gives up slowly"
+    },
+    {
+     "file": "vo_71195661_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm not moving. You'll have to come and get me.",
+     "scene": "gun: nobody did anything",
+     "how": "stubborn"
+    },
+    {
+     "file": "vo_71195661_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'm not moving. You'll have to come and get me.",
+     "scene": "gun: nobody did anything",
+     "how": "stubborn"
+    },
+    {
+     "file": "vo_a2228150_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "That's the telephone. If I don't answer, the operator will send somebody to look.",
+     "scene": "ring: it begins",
+     "how": "nervous, quick"
+    },
+    {
+     "file": "vo_a2228150_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "That's the telephone. If I don't answer, the operator will send somebody to look.",
+     "scene": "ring: it begins",
+     "how": "nervous, quick"
+    },
+    {
+     "file": "vo_2febca19_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello? No, everything's all right here. I'm only busy with a customer. Goodbye.",
+     "scene": "ring: you did the right thing",
+     "how": "into the telephone, forced cheerfulness"
+    },
+    {
+     "file": "vo_2febca19_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello? No, everything's all right here. I'm only busy with a customer. Goodbye.",
+     "scene": "ring: you did the right thing",
+     "how": "into the telephone, forced cheerfulness"
+    },
+    {
+     "file": "vo_1eecec49_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello? I... I can't talk now. Please...",
+     "scene": "ring: nobody did anything",
+     "how": "into the telephone, voice breaking"
+    },
+    {
+     "file": "vo_1eecec49_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello? I... I can't talk now. Please...",
+     "scene": "ring: nobody did anything",
+     "how": "into the telephone, voice breaking"
+    },
+    {
+     "file": "vo_c59614cd_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "That's my dog in the back yard. He barks when he hears strangers, and the neighbors know it.",
+     "scene": "dog: it begins",
+     "how": "nervous, apologizes"
+    },
+    {
+     "file": "vo_da935b83_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Quiet, Duke! Quiet! ... There. Good dog.",
+     "scene": "dog: you did the right thing",
+     "how": "firm to the dog, then relieved"
+    },
+    {
+     "file": "vo_8ac7fc5b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "He won't listen to me when I'm scared!",
+     "scene": "dog: nobody did anything",
+     "how": "shouts, close to tears"
+    },
+    {
+     "file": "vo_ed957ecd_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I know you. Your picture was in the newspaper.",
+     "scene": "known: it begins",
+     "how": "quiet, shocked"
+    },
+    {
+     "file": "vo_ed957ecd_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I know you. Your picture was in the newspaper.",
+     "scene": "known: it begins",
+     "how": "quiet, shocked"
+    },
+    {
+     "file": "vo_cedaaf8b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Take the money, but please leave the account book! It shows who owes me!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_cedaaf8b_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Take the money, but please leave the account book! It shows who owes me!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_ffdcecf4_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There's only eleven dollars in the till. That's all we've made today.",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_ffdcecf4_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There's only eleven dollars in the till. That's all we've made today.",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_c6472761_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm trying to open it! The drawer's stuck!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_c6472761_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'm trying to open it! The drawer's stuck!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_fa13f08e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please don't hurt me! It's in the drawer!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_fa13f08e_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please don't hurt me! It's in the drawer!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_a6c25745_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Take it all! I won't try to stop you!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_a6c25745_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Take it all! I won't try to stop you!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_035a9fb0_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm opening it! Please point that gun somewhere else!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_035a9fb0_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'm opening it! Please point that gun somewhere else!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_1d9b66e7_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I only work here! It isn't my money!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_1d9b66e7_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I only work here! It isn't my money!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_0628ad18_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "My hands are shaking! Give me a second!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_0628ad18_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "My hands are shaking! Give me a second!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_7263aeff_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "They took everything in the till! Call the police!",
+     "scene": "The money is gone",
+     "how": "shaken, bitter"
+    },
+    {
+     "file": "vo_679ad09e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "That's the third time we've been robbed since spring.",
+     "scene": "The money is gone",
+     "how": "shaken, bitter"
+    },
+    {
+     "file": "vo_2b47b446_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Why did you have to rob us? We're poor too.",
+     "scene": "The money is gone",
+     "how": "shaken, bitter"
+    },
+    {
+     "file": "vo_47c21189_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'll have to pay for this out of my own wages.",
+     "scene": "The money is gone",
+     "how": "shaken, bitter"
+    },
+    {
+     "file": "vo_416902d7_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "We'll have to close the store if this happens again.",
+     "scene": "The money is gone",
+     "how": "shaken, bitter"
+    },
+    {
+     "file": "vo_06cbb4ca_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please take that mask off, sir. You're scaring the customers.",
+     "scene": "You come in with a mask",
+     "how": "nervous, polite"
+    }
+   ]
+  },
+  {
+   "mission": "clerks",
+   "title": "Clerks on an ordinary day",
+   "soon": true,
+   "note": "Only the kinds of shops that stand in Grapevine",
+   "characters": 3236,
+   "lines": [
+    {
+     "file": "vo_f7dd9bb5_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. What would you like?",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_50fafd79_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in. Have a look around, and ask me if you need anything.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_9753186e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "If you can't see what you want, I may have it in the back.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_2968e7a2_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. How can I help you today?",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_32ad99d5_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in. You're my first customer this hour.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_1cfb7b14_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Is there anything special you're looking for?",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_2a4c1c40_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. Are you paying cash, or do you want credit?",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_bd7afd88_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. Tell me if you can't reach something.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_96d28f89_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The prices are on the labels. Ask me if you can't read them.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_b379d5e0_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in, please. It's nice to have a customer.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_21991b2a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good morning. I've just opened.",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_7bc7665b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good morning. What can I get you?",
+     "scene": "You come in",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_0586b8d8_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good morning. Are you here to make a deposit?",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_f4899366_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The manager will be with you in a moment. Please take a seat.",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_332f9e66_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "This window's closed. Please go to the next one.",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_9ed17e1e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Do you have an account with us?",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_da2b0c1d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Do you want to put money in, or take some out?",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_22b67baf_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please wait your turn. There's a line.",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_446ba8f7_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please fill in this form first.",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_07a4e25b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You'll have to see the manager about a loan.",
+     "scene": "In a bank",
+     "how": "correct, a little bored"
+    },
+    {
+     "file": "vo_b716f858_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Flour's cheaper this week, if you buy a big sack.",
+     "scene": "In a store",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_a5f4a31d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The milk's fresh. It came in this morning.",
+     "scene": "In a store",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_224b6cb7_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Sit anywhere you like. I'll bring you a menu.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_24dd9924_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Would you like some coffee? I've just made it.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_1bd9006a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "We have apple pie today. The peach is all gone.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_13578fc9_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Sit down. The special today is meat loaf, for a quarter.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_9fb729c2_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello. Is it only you, or are you waiting for somebody?",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_bb5d69a2_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "We've run out of ham, but I can make you eggs.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_596e8e15_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "The coffee's a nickel, and I'll fill your cup again for free.",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_5fddcf8a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Do you want your pie warm?",
+     "scene": "In a cafe",
+     "how": "friendly, on her feet since six"
+    },
+    {
+     "file": "vo_54458c62_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in. I'm open a little longer tonight.",
+     "scene": "Late",
+     "how": "tired, friendly"
+    },
+    {
+     "file": "vo_f5ced5cc_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You may be my last customer today. What do you need?",
+     "scene": "Late",
+     "how": "tired, friendly"
+    },
+    {
+     "file": "vo_ad39bd08_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good evening. I'm nearly finished here, but come in.",
+     "scene": "Late",
+     "how": "tired, friendly"
+    },
+    {
+     "file": "vo_d6cb9a11_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good evening. You're out late.",
+     "scene": "Late",
+     "how": "tired, friendly"
+    },
+    {
+     "file": "vo_9599db62_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I didn't expect anybody else tonight. Come in.",
+     "scene": "Late",
+     "how": "tired, friendly"
+    },
+    {
+     "file": "vo_01d82308_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You can have it for half price today. Don't tell anybody.",
+     "scene": "They like you",
+     "how": "glad, low"
+    },
+    {
+     "file": "vo_2f00d3fb_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm glad you've come in. Take whatever you need, and pay me later.",
+     "scene": "They like you",
+     "how": "glad, low"
+    },
+    {
+     "file": "vo_56d73cf8_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You're always welcome in here.",
+     "scene": "They like you",
+     "how": "glad, low"
+    },
+    {
+     "file": "vo_9ae5cd04_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "If the police come in, there's a door at the back.",
+     "scene": "They like you",
+     "how": "glad, low"
+    },
+    {
+     "file": "vo_0fc1dd87_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'll sell you what you need, but then I want you to leave.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_5e37da72_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "We've been robbed before, so I keep my hand next to the alarm bell.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_1205595d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Buy something or leave, please.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_cd517068_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I don't want any trouble in here.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_53aaa5b1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm watching you, so don't put anything in your pocket.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_dfa79968_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Keep your hands out of your coat, please.",
+     "scene": "They have heard of you",
+     "how": "cold, careful"
+    },
+    {
+     "file": "vo_ccdb8479_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I put in an extra egg for you. Please don't tell the other customers.",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_834b004f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Thank you. Would you like a bag for that?",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_87989482_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Is there anything else you need?",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_c2485933_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "That's a good choice. We sell a lot of those.",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_de2d9680_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Take good care of it.",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_c2994d56_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Thank you. I hope we'll see you again.",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_6c93c3f5_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Be careful. It's heavier than it looks.",
+     "scene": "You have bought something",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_2d4fa3ee_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Thank you. Please come again.",
+     "scene": "You go",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_27abacca_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Goodbye. Come back soon.",
+     "scene": "You go",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_d0ed5347_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Goodbye, and thank you for coming in.",
+     "scene": "You go",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_7bba775a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Is that everything? Goodbye, then.",
+     "scene": "You go",
+     "how": "friendly"
+    },
+    {
+     "file": "vo_61cf7e5a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You're soaking wet. I'll put your things in a dry sack.",
+     "scene": "Rain",
+     "how": "plain"
+    },
+    {
+     "file": "vo_40e47c6b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in out of the rain. You can leave your umbrella by the door.",
+     "scene": "Rain",
+     "how": "plain"
+    },
+    {
+     "file": "vo_cb2f3dd1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hardly anybody comes in when it rains.",
+     "scene": "Rain",
+     "how": "plain"
+    },
+    {
+     "file": "vo_b6df6aec_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I have one cold Coca-Cola left. Would you like it?",
+     "scene": "Heat",
+     "how": "worn out"
+    },
+    {
+     "file": "vo_b460cca6_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I have the fan on, but it doesn't help much in this heat.",
+     "scene": "Heat",
+     "how": "worn out"
+    },
+    {
+     "file": "vo_5d20c006_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The butter's melting. I have to sell it today.",
+     "scene": "Heat",
+     "how": "worn out"
+    },
+    {
+     "file": "vo_298ecc80_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The bank wants its loan back, but my customers can't pay me what they owe.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_8b1c6547_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "A man came in asking about a couple in a gray car. I think he was a policeman.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_468e659e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The rent's gone up, and I have fewer customers every month.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_4142e35f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "People used to buy a pound of coffee. Now they buy a quarter of a pound.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_26ada033_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I had a boy working here, but I can't afford to pay him now.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_202383d8_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "A man tried to pay me with a false dollar bill this morning.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    },
+    {
+     "file": "vo_1247b135_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Half the town owes me money, and I know they can't pay.",
+     "scene": "You stay and talk",
+     "how": "low, over the counter"
+    }
+   ]
+  },
+  {
+   "mission": "guard",
+   "title": "Guards in banks",
+   "soon": true,
+   "note": "The bank in Grapevine has one from the start",
+   "characters": 1150,
+   "lines": [
+    {
+     "file": "vo_07f636af_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Can I help you?",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_87b864a5_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please don't stand in front of the door.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_af8d7059_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The manager's at his desk, if you want to see him.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_48df3fdd_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The line starts over there.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_d45d3958_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please put your cigarette out before you go in.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_b88c5dba_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Are you here on business?",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_848fcda2_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. I have to ask everybody what they're here for.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_f683d48d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "If you're carrying a gun, leave it with me, please.",
+     "scene": "You talk to him",
+     "how": "polite, bored"
+    },
+    {
+     "file": "vo_91913db1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "They've got guns! Call the police!",
+     "scene": "He sees the guns",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_267fe82e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Robbers! Ring the alarm!",
+     "scene": "He sees the guns",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_e71627ac_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Stop! Don't move, or I'll shoot!",
+     "scene": "He sees the guns",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_6c35c35f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Everybody get down! I'm going to shoot!",
+     "scene": "He sees the guns",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_4a0ace89_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Drop it! I'm armed too!",
+     "scene": "He sees the guns",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_8f598473_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Stop there. Customers aren't allowed past here.",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_c74405a0_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "This is private property. You have to leave.",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_6209af1c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Nobody's allowed in here without permission.",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_6245ce0c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You can't go in there. It's only for people who work here.",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_786a9246_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "What are you looking for? Tell me, or leave.",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_09e162f2_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Stop! I'll call the police!",
+     "scene": "You go where you may not",
+     "how": "firm"
+    },
+    {
+     "file": "vo_b1eaa195_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Who's there? Is that you, Albert?",
+     "scene": "He hears something",
+     "how": "uneasy, listens"
+    },
+    {
+     "file": "vo_9cb6f13f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I heard something. I'm coming to look!",
+     "scene": "He hears something",
+     "how": "uneasy, listens"
+    },
+    {
+     "file": "vo_81642e55_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Is somebody there? Answer me!",
+     "scene": "He hears something",
+     "how": "uneasy, listens"
+    },
+    {
+     "file": "vo_ef67914a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "What was that noise?",
+     "scene": "He hears something",
+     "how": "uneasy, listens"
+    },
+    {
+     "file": "vo_f958caba_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Don't shoot! It isn't my money!",
+     "scene": "He gives up",
+     "how": "afraid, throws the gun away"
+    },
+    {
+     "file": "vo_a29be9b6_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm not dying for eighteen dollars a week! Take it!",
+     "scene": "He gives up",
+     "how": "afraid, throws the gun away"
+    },
+    {
+     "file": "vo_aff1c9a7_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right! I've dropped my gun!",
+     "scene": "He gives up",
+     "how": "afraid, throws the gun away"
+    },
+    {
+     "file": "vo_f98d342a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "This bank took my farm, and then I had to take a job guarding it.",
+     "scene": "He stands about",
+     "how": "to himself, tired"
+    },
+    {
+     "file": "vo_a3681965_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "They pay me eighteen dollars a week to guard ninety thousand.",
+     "scene": "He stands about",
+     "how": "to himself, tired"
+    },
+    {
+     "file": "vo_45642685_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I have six more hours to stand here. I wish they'd give me a chair.",
+     "scene": "He stands about",
+     "how": "to himself, tired"
+    }
+   ]
+  },
+  {
+   "mission": "arrest",
+   "title": "Caught",
+   "soon": true,
+   "characters": 364,
+   "lines": [
+    {
+     "file": "vo_8c21e9a8_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Put your hands behind your back, and get in the car.",
+     "scene": "Under arrest",
+     "how": "firm"
+    },
+    {
+     "file": "vo_473ca22d_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "All right, I'll say that I didn't see you. Leave this county today.",
+     "scene": "In handcuffs",
+     "how": "low, looks around"
+    },
+    {
+     "file": "vo_273e690e_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "I don't take bribes. Now you're under arrest for that too.",
+     "scene": "In handcuffs",
+     "how": "cold"
+    },
+    {
+     "file": "vo_9c0d7e93_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Stop that! You're not getting away.",
+     "scene": "In handcuffs",
+     "how": "out of breath"
+    },
+    {
+     "file": "vo_ac564a53_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "All right, I didn't see this car. Drive on.",
+     "scene": "In handcuffs",
+     "how": "low, looks around"
+    },
+    {
+     "file": "vo_f0536ae6_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "I don't take bribes.",
+     "scene": "In handcuffs",
+     "how": "cold"
+    },
+    {
+     "file": "vo_ac25d81d_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "That's the state line! We have to stop here!",
+     "scene": "The state line",
+     "how": "shouts over the engine"
+    },
+    {
+     "file": "vo_8e7b7fe8_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "They've left the state! We can't follow them!",
+     "scene": "The state line",
+     "how": "shouts, angry"
+    }
+   ]
+  },
+  {
+   "mission": "deaf",
+   "title": "After gunfire",
+   "soon": true,
+   "characters": 246,
+   "lines": [
+    {
+     "file": "vo_aa27e92f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I can't hear you! My ears are ringing!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "much too loud"
+    },
+    {
+     "file": "vo_aa27e92f_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I can't hear you! My ears are ringing!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "much too loud"
+    },
+    {
+     "file": "vo_84b74e12_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please speak louder! I can't hear anything!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "much too loud"
+    },
+    {
+     "file": "vo_84b74e12_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please speak louder! I can't hear anything!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "much too loud"
+    },
+    {
+     "file": "vo_4522f470_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "The noise has hurt my ears! Wait a minute!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "loud, holds the ears"
+    },
+    {
+     "file": "vo_4522f470_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "The noise has hurt my ears! Wait a minute!",
+     "scene": "You talk to somebody whose ears ring",
+     "how": "loud, holds the ears"
+    }
+   ]
+  },
+  {
+   "mission": "two_soon",
+   "title": "Lines for two, the first jobs",
+   "soon": true,
+   "note": "Release only together with the fourth list",
+   "characters": 619,
+   "lines": [
+    {
+     "file": "vo_b3bad72f.wav",
+     "who": "soup_0",
+     "text": "He offered me five dollars a day, and he asked if I had any family. Why would he ask me that?",
+     "scene": "Five Thousand Dead",
+     "how": "puzzled, slowly uneasy",
+     "person": "Man in the soup line"
+    },
+    {
+     "file": "vo_4bef8ac8.wav",
+     "who": "bouncer",
+     "text": "That was a terrible joke. Tell me the end of it again, and I'll get you a free drink.",
+     "scene": "Tully's Shopping List",
+     "how": "bored",
+     "person": "Neck Hollis"
+    },
+    {
+     "file": "vo_7ec54b1c.wav",
+     "who": "clyde",
+     "text": "He let me keep the ring to show it to the family. It says \"Forever\" on the inside.",
+     "scene": "Paste",
+     "how": "amused"
+    },
+    {
+     "file": "vo_7ec54b1c_bonnie.wav",
+     "who": "bonnie",
+     "text": "He let me keep the ring to show it to the family. It says \"Forever\" on the inside.",
+     "scene": "Paste",
+     "how": "amused"
+    },
+    {
+     "file": "vo_d13fcf28.wav",
+     "who": "augusta",
+     "text": "She doesn't let strangers do that. The last one lost his hat, and he was lucky.",
+     "scene": "The Lion of Old Calico",
+     "how": "circus voice gone soft; proud of her old lion",
+     "person": "augusta_bell"
+    },
+    {
+     "file": "vo_9f85a366.wav",
+     "who": "clem",
+     "text": "One of you robs me, and the other one takes care of me. I never had such good customers.",
+     "scene": "Please Rob Us Quietly",
+     "how": "gentle",
+     "person": "clem_yoder"
+    },
+    {
+     "file": "vo_c694cc99.wav",
+     "who": "bonnie",
+     "text": "The bell rang. He's on the path, and he hasn't seen us.",
+     "scene": "The Broken Barrels",
+     "how": "whispers"
+    },
+    {
+     "file": "vo_c694cc99_clyde.wav",
+     "who": "clyde",
+     "text": "The bell rang. He's on the path, and he hasn't seen us.",
+     "scene": "The Broken Barrels",
+     "how": "whispers"
+    }
+   ]
+  },
+  {
+   "mission": "two_later",
+   "title": "Lines for two, later jobs",
+   "soon": false,
+   "note": "Release only together with the fourth list",
+   "characters": 1118,
+   "lines": [
+    {
+     "file": "vo_f8e0ea52.wav",
+     "who": "odessa",
+     "text": "You two have hymn books, so you will sing for us. Choose something Ennis liked.",
+     "scene": "The Man at His Own Funeral",
+     "how": "calm, firm",
+     "person": "sister_odessa"
+    },
+    {
+     "file": "vo_51719445.wav",
+     "who": "clyde",
+     "text": "The wood is ready over there! Stay at the cross and wave your arms!",
+     "scene": "Manna",
+     "how": "shouts across a field"
+    },
+    {
+     "file": "vo_51719445_bonnie.wav",
+     "who": "bonnie",
+     "text": "The wood is ready over there! Stay at the cross and wave your arms!",
+     "scene": "Manna",
+     "how": "shouts across a field"
+    },
+    {
+     "file": "vo_683ce9f3.wav",
+     "who": "bonnie",
+     "text": "I've got a letter as well. \"We know about the governor's dog. Two dollars.\"",
+     "scene": "The Book of Sins",
+     "how": "reads aloud, amused"
+    },
+    {
+     "file": "vo_683ce9f3_clyde.wav",
+     "who": "clyde",
+     "text": "I've got a letter as well. \"We know about the governor's dog. Two dollars.\"",
+     "scene": "The Book of Sins",
+     "how": "reads aloud, amused"
+    },
+    {
+     "file": "vo_ddc676f7.wav",
+     "who": "hattie",
+     "text": "One of you says left, and the other one says right. Clem and I have done that for thirty years.",
+     "scene": "Three O'Clock at Crane's",
+     "how": "brisk, gives orders",
+     "person": "hattie_yoder"
+    },
+    {
+     "file": "vo_9da39ff6.wav",
+     "who": "porters_0",
+     "text": "He always whistled on his round. That night he stopped whistling at the north dock.",
+     "scene": "Somewhere Else at the Time",
+     "how": "thoughtful, low",
+     "person": "Market porter"
+    },
+    {
+     "file": "vo_d9822076.wav",
+     "who": "crowd_0",
+     "text": "If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins.",
+     "scene": "The Magpie",
+     "how": "friendly, likes a bet",
+     "person": "Fairgoer"
+    },
+    {
+     "file": "vo_fd4584b4.wav",
+     "who": "tailor",
+     "text": "One of you is shaking your head, and the other one is nodding. What should I sew?",
+     "scene": "An Unidentified Youth",
+     "how": "Swedish accent, precise. Fussy about clothes.",
+     "person": "anton_lindqvist"
+    },
+    {
+     "file": "vo_f26d0fef.wav",
+     "who": "vane",
+     "text": "Don't open that box, please. It contains last Tuesday's weather, and it is still very angry.",
+     "scene": "The Rainmaker",
+     "how": "showman; honest at the end",
+     "person": "Professor Vane"
+    },
+    {
+     "file": "vo_a13a68c5.wav",
+     "who": "slats",
+     "text": "Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different.",
+     "scene": "General Delivery",
+     "how": "calm, watchful",
+     "person": "Deacon Slats"
+    },
+    {
+     "file": "vo_f2bd3105.wav",
+     "who": "harp",
+     "text": "Your friend reads well. Read them what is on this bottle, and tell them what it does to a man's legs.",
+     "scene": "The Poisoned Ginger",
+     "how": "bitter, then determined",
+     "person": "Harp Mosley"
+    },
+    {
+     "file": "vo_9b52f19f.wav",
+     "who": "kell",
+     "text": "Those are my own cigars! Forty dollars a box! Put them back!",
+     "scene": "Payday, Less Deductions",
+     "how": "shouts, outraged",
+     "person": "Superintendent Amory Kell"
+    },
+    {
+     "file": "vo_4fdcfee8.wav",
+     "who": "sister_odessa",
+     "text": "Two trails! Those dogs will not know which of you to bark at.",
+     "scene": "What the Bayou Keeps",
+     "how": "calm, firm",
+     "person": "sister_odessa"
+    }
+   ]
+  },
+  {
+   "mission": "remembered",
+   "title": "Remembered meetings",
+   "soon": false,
+   "note": "Said once, when you meet again; the people live in Dallas and farther away",
+   "characters": 2412,
+   "lines": [
+    {
+     "file": "vo_1524f409_man.wav",
+     "kind": "man",
+     "who": "Marco Bellini",
+     "text": "Hazel Quinn from the Palace took a job in Chicago. I made her six sandwiches for the train.",
+     "scene": "After enc_hazel_train",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_0cdd70eb_woman.wav",
+     "kind": "woman",
+     "who": "Opal Reeves",
+     "text": "My editor found the paper you pushed under the door. We printed it on the front page.",
+     "scene": "After enc_opal_followed",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_9686cb25_deputy.wav",
+     "kind": "deputy",
+     "who": "Sgt. Walt Dunning",
+     "text": "Ned Ferris says you got that trunk out of the lake for him. Thank you. That badge belonged to somebody I knew.",
+     "scene": "After enc_eleventh_thing",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_95637b4d_woman.wav",
+     "kind": "woman",
+     "who": "Constance Whitlock",
+     "text": "You helped me that night with the baby carriage. Please don't mention it here. Everybody at this house listens.",
+     "scene": "After enc_silver_pram",
+     "how": "low, grateful"
+    },
+    {
+     "file": "vo_50590a08_woman.wav",
+     "kind": "woman",
+     "who": "Constance Whitlock",
+     "text": "You took my silver. I can't even call the police, because then I'd have to say why I was carrying it.",
+     "scene": "After enc_silver_pram",
+     "how": "bitter"
+    },
+    {
+     "file": "vo_68d74820_woman.wav",
+     "kind": "woman",
+     "who": "Alma Reed",
+     "text": "Mrs. Whitlock paid me what she owed me. She says somebody helped her in the street one night, and I think it was you.",
+     "scene": "After enc_silver_pram",
+     "how": "low, grateful"
+    },
+    {
+     "file": "vo_c8705b61_woman.wav",
+     "kind": "woman",
+     "who": "Alma Reed",
+     "text": "Mrs. Whitlock can't pay me this month. Somebody robbed her in the street.",
+     "scene": "After enc_silver_pram",
+     "how": "bitter"
+    },
+    {
+     "file": "vo_791fc52c_woman.wav",
+     "kind": "woman",
+     "who": "Dr. Irene Voss",
+     "text": "A Professor Dent came to the hospital with a burned throat. He says somebody made him drink his own medicine. I wish I could do that to all of them.",
+     "scene": "After enc_wrong_medicine",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_c0766ffa_young_woman.wav",
+     "kind": "young_woman",
+     "who": "Hazel Quinn",
+     "text": "You're the one I told about Lonnie. I still play louder on Tuesdays.",
+     "scene": "After enc_hazel_lobby",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_988664ad_old_man.wav",
+     "kind": "old_man",
+     "who": "Ned Ferris",
+     "text": "Sergeant Dunning came for that trunk. He's checking the number on the badge.",
+     "scene": "After enc_eleventh_thing",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_4c209804_old_man.wav",
+     "kind": "old_man",
+     "who": "Ned Ferris",
+     "text": "Captain Teller sits by the lake on Saturdays now and watches me. I wish you hadn't told him about that trunk.",
+     "scene": "After enc_eleventh_thing",
+     "how": "uneasy, low"
+    },
+    {
+     "file": "vo_73e62044_farmer.wav",
+     "kind": "farmer",
+     "who": "Zeke Malloy",
+     "text": "I played at Verna Lusk's wedding. She was late. She said a stranger had to repair her tire.",
+     "scene": "After enc_bride_flat",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_6880befd_man.wav",
+     "kind": "man",
+     "who": "Jack Rusk",
+     "text": "The farmers let me go on drilling. We meet every Friday now, and I show them every bill.",
+     "scene": "After enc_six_sixteenths",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_a0ca2d8d_man.wav",
+     "kind": "man",
+     "who": "Jack Rusk",
+     "text": "Good morning, partner! Your sixteenth of the well is just as dry as everybody else's, but we're only getting started.",
+     "scene": "After enc_six_sixteenths",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_e63761a5_young_woman.wav",
+     "kind": "young_woman",
+     "who": "Dixie Rowe",
+     "text": "Here are my cousins again! That man came back the next day and brought me a flower. He was very polite.",
+     "scene": "After enc_dixie_walk",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_56a76e1a_man.wav",
+     "kind": "man",
+     "who": "Leland Frye",
+     "text": "You drove me to my own bank and didn't rob me. Nobody believes a word of it.",
+     "scene": "After enc_lunch_pail",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_133403de_man.wav",
+     "kind": "man",
+     "who": "Leland Frye",
+     "text": "You let me keep the sandwich. I told the police that you were polite, and nothing else.",
+     "scene": "After enc_lunch_pail",
+     "how": "dry, embarrassed"
+    },
+    {
+     "file": "vo_5fbd7c1e_man.wav",
+     "kind": "man",
+     "who": "Leland Frye",
+     "text": "I bought a plain lunch pail, as you told me to, and nobody has robbed it since.",
+     "scene": "After enc_lunch_pail",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_6985900a_old_woman.wav",
+     "kind": "old_woman",
+     "who": "Birdie Malone",
+     "text": "A prison guard and his wife came in with all their furniture on a truck. He said that you told him to quit. I gave them pie.",
+     "scene": "After enc_walking_guard",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_1910bb19_old_woman.wav",
+     "kind": "old_woman",
+     "who": "Birdie Malone",
+     "text": "Men who get out of Eastham tell me that one of the guards brings water to the field now. They say he's been punished twice for it.",
+     "scene": "After enc_walking_guard",
+     "how": "low, moved"
+    },
+    {
+     "file": "vo_47d22b55_old_woman.wav",
+     "kind": "old_woman",
+     "who": "Birdie Malone",
+     "text": "That man you sent to the brickyard came by. He paid for his own dinner, and he opened the door himself.",
+     "scene": "After enc_released_man",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_686f6eae_old_woman.wav",
+     "kind": "old_woman",
+     "who": "Birdie Malone",
+     "text": "I've got Aldous Rae on my list, thanks to you. A reporter from Dallas has asked to see it.",
+     "scene": "After enc_released_man",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_1d2ccd45_old_woman.wav",
+     "kind": "old_woman",
+     "who": "Miss Vesper Tull",
+     "text": "Good evening, dear. I can't hear a word, as you know.",
+     "scene": "After enc_tent_storm",
+     "how": "very loud and genteel, with a wink"
+    },
+    {
+     "file": "vo_bd024afc_worker.wav",
+     "kind": "worker",
+     "who": "Tully Banks",
+     "text": "I drove Curtis's car again on Sunday, once around the yard. It's easier now.",
+     "scene": "After enc_baby_blue",
+     "how": "friendly, remembers you"
+    },
+    {
+     "file": "vo_a92ce97a_hobo.wav",
+     "kind": "hobo",
+     "who": "Jeb Moon",
+     "text": "You listened to my sales talk to the end! Nobody has done that in two years. I still haven't reported you.",
+     "scene": "After enc_jeb_radio",
+     "how": "friendly, remembers you"
+    }
+   ]
+  },
+  {
+   "mission": "sm_gang_letter",
+   "title": "Two Cents",
+   "soon": false,
+   "note": "A small night while Bonnie is in jail",
+   "characters": 1419,
+   "lines": [
+    {
+     "file": "vo_cadb7d94.wav",
+     "who": "cumie",
+     "text": "You've been sitting there with that pencil for an hour, son.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_ea88fd50.wav",
+     "who": "clyde",
+     "text": "I'm writing to Bonnie, Mama. I don't know how to begin.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_6edb8d8a.wav",
+     "who": "cumie",
+     "text": "Begin with her name.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_a3e43482.wav",
+     "who": "clyde",
+     "text": "I've got that much.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_75f2d701.wav",
+     "who": "cumie",
+     "text": "That's a good beginning. She'll like that better than an excuse.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_5f386b9b_cumie.wav",
+     "who": "cumie",
+     "text": "Is that true?",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_a6dc33ba_clyde.wav",
+     "who": "clyde",
+     "text": "Yes, Mama.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_a0d22b69.wav",
+     "who": "cumie",
+     "text": "Then leave it in.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_925d9e98.wav",
+     "who": "cumie",
+     "text": "You went back there for her shoes? With all those men looking for you?",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_c371e954.wav",
+     "who": "clyde",
+     "text": "She only has the one pair.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_c96e2c5b.wav",
+     "who": "cumie",
+     "text": "They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_4d101ff9.wav",
+     "who": "clyde",
+     "text": "So I can't mail it.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_0b9bc16f.wav",
+     "who": "cumie",
+     "text": "No. Emma goes to see her on Sundays. But I don't think she wants to talk to you.",
+     "scene": "Two Cents",
+     "how": "short, plain",
+     "person": "cumie_barrow"
+    },
+    {
+     "file": "vo_a2ebfc2f.wav",
+     "who": "clyde",
+     "text": "I'll ask her.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_53d39094.wav",
+     "who": "emma",
+     "text": "You have some nerve to come to this door.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_6cc49f14.wav",
+     "who": "clyde",
+     "text": "Yes, ma'am. Would you give her this on Sunday, Mrs. Parker?",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_da109c20.wav",
+     "who": "emma",
+     "text": "They search me when I go in. They look in my hat and in my shoes. If they find a letter from you, she'll stay in there, and I'll never be allowed to visit her again.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_2f85c0dd.wav",
+     "who": "clyde",
+     "text": "Did she say anything about me?",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_1107d724.wav",
+     "who": "emma",
+     "text": "She asked if anybody had seen you. I said no.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_38357e86.wav",
+     "who": "clyde",
+     "text": "How is she?",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_058e112d.wav",
+     "who": "emma",
+     "text": "She's cold. She has no shoes, and they gave her a pair of slippers that belong to the county. What do you want me to say, Clyde? She's twenty-one, and she's in jail because of you.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_53e8505f.wav",
+     "who": "emma",
+     "text": "What did you write?",
+     "scene": "Burn the letter",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_3aa36b83.wav",
+     "who": "clyde",
+     "text": "It doesn't matter now.",
+     "scene": "Burn the letter",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_98be7472.wav",
+     "who": "emma",
+     "text": "No. Go home, Clyde. Use the back way.",
+     "scene": "Burn the letter",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_394e7d3f.wav",
+     "who": "emma",
+     "text": "She'll never get it. They'll keep it, if there's no name on it.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_a92d637f.wav",
+     "who": "clyde",
+     "text": "Then maybe somebody will read it to her.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_a29f6d31.wav",
+     "who": "emma",
+     "text": "Go home, Clyde. Use the back way.",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_2ba46f9c.wav",
+     "who": "emma",
+     "text": "Are you going to carry that around with you?",
+     "scene": "Two Cents",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_ef042b0b.wav",
+     "who": "clyde",
+     "text": "Until she can read it herself.",
+     "scene": "Two Cents",
+     "how": "quiet, alone without her"
+    }
+   ]
+  },
+  {
+   "mission": "sm_gang_wheel",
+   "title": "Nobody at the Wheel",
+   "soon": false,
+   "note": "A small night while Bonnie is in jail",
+   "characters": 1201,
+   "lines": [
+    {
+     "file": "vo_f2c11047.wav",
+     "who": "tully",
+     "text": "There's a man at the Farmers Market who counts the money every night. He's alone, and he's old.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet here, he remembers his brother",
+     "person": "tully_banks"
+    },
+    {
+     "file": "vo_9afa742a.wav",
+     "who": "clyde",
+     "text": "How many people do I need?",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_7cb70a62.wav",
+     "who": "tully",
+     "text": "Two. One goes in, and the other one stays at the wheel with the engine running. Where's your girl?",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet here, he remembers his brother",
+     "person": "tully_banks"
+    },
+    {
+     "file": "vo_6a4600bb.wav",
+     "who": "clyde",
+     "text": "She's away.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_0a3e30a0.wav",
+     "who": "tully",
+     "text": "Then wait until she's back.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet here, he remembers his brother",
+     "person": "tully_banks"
+    },
+    {
+     "file": "vo_d1b9ba39.wav",
+     "who": "clyde",
+     "text": "I can drive a car and rob a store, Tully. I'll just do one after the other.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_975b432a.wav",
+     "who": "clyde",
+     "text": "Left here, or straight ahead? Bonnie always... Straight ahead.",
+     "scene": "Drive to the Farmers Market and stop in front of the office",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_e76a5fdf.wav",
+     "who": "clyde",
+     "text": "Keep the engine running, honey. I'll be quick. Oh. There's nobody there.",
+     "scene": "Go to the office door",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_b2569de7.wav",
+     "who": "counter",
+     "text": "Don't shoot! It's only eleven dollars! It rained all week!",
+     "scene": "Hold up the man with the cash box",
+     "how": "frightened, indignant",
+     "person": "Man with a cash box"
+    },
+    {
+     "file": "vo_d155c41a.wav",
+     "who": "clyde",
+     "text": "Hold the sack open, Bonnie.",
+     "scene": "Hold up the man with the cash box",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_83b66198.wav",
+     "who": "counter",
+     "text": "Who are you talking to, mister?",
+     "scene": "Hold up the man with the cash box",
+     "how": "frightened, indignant",
+     "person": "Man with a cash box"
+    },
+    {
+     "file": "vo_de27615a.wav",
+     "who": "clyde",
+     "text": "Nobody. Put it in my hat.",
+     "scene": "Hold up the man with the cash box",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_36e226f8.wav",
+     "who": "clyde",
+     "text": "Drive, Bonnie! Go!",
+     "scene": "The man is shouting for the police. Run to the car",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_7fa25897.wav",
+     "who": "clyde",
+     "text": "Which way now? You had the map. I had the wheel, and you had the map.",
+     "scene": "Take the shortcut home. You think it is a shortcut",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_637e00c1.wav",
+     "who": "clyde",
+     "text": "This is the cement works. The road ends here. She would have said, \"Left, Clyde. I told you so a mile ago.\"",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_30fd239d.wav",
+     "who": "emma",
+     "text": "You're wet. What do you want?",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_3851f45f.wav",
+     "who": "clyde",
+     "text": "How is she, Mrs. Parker?",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_6d246ab2.wav",
+     "who": "emma",
+     "text": "She writes poems on the backs of old court papers. She's thin.",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_8eaffc95.wav",
+     "who": "clyde",
+     "text": "This is for her. For a lawyer.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_4a64ebca.wav",
+     "who": "emma",
+     "text": "Is it stolen?",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_7591c63d_clyde.wav",
+     "who": "clyde",
+     "text": "Yes, ma'am.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_df09ddc2.wav",
+     "who": "emma",
+     "text": "Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand in front of a jury in slippers.",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_2762c4b3.wav",
+     "who": "clyde",
+     "text": "She likes red ones.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_d039514c.wav",
+     "who": "emma",
+     "text": "They'll be brown, Clyde.",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    },
+    {
+     "file": "vo_2e31185f.wav",
+     "who": "clyde",
+     "text": "Good night, Mrs. Parker.",
+     "scene": "Nobody at the Wheel",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_73f13702.wav",
+     "who": "emma",
+     "text": "Good night. Don't come back until she's home.",
+     "scene": "Nobody at the Wheel",
+     "how": "tired, hard to him because she is afraid for her",
+     "person": "emma_parker"
+    }
+   ]
+  },
+  {
+   "mission": "sm_gang_third_floor",
+   "title": "The Third Floor",
+   "soon": false,
+   "note": "A small night while Bonnie is in jail",
+   "characters": 770,
+   "lines": [
+    {
+     "file": "vo_7b65abff.wav",
+     "who": "nell_ortega",
+     "text": "Emma was here. The jury meets on June seventeenth.",
+     "scene": "The Third Floor",
+     "how": "Texas flat with Spanish for counting and for swearing.",
+     "person": "nell_ortega"
+    },
+    {
+     "file": "vo_c2175add.wav",
+     "who": "clyde",
+     "text": "I know. I'm going to look at that jail again tonight.",
+     "scene": "The Third Floor",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_7de4541d.wav",
+     "who": "nell_ortega",
+     "text": "You have been there twice, Clyde. It has not changed.",
+     "scene": "The Third Floor",
+     "how": "Texas flat with Spanish for counting and for swearing.",
+     "person": "nell_ortega"
+    },
+    {
+     "file": "vo_41b27b19.wav",
+     "who": "clyde",
+     "text": "Maybe I missed something.",
+     "scene": "The Third Floor",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_2929fae7.wav",
+     "who": "nell_ortega",
+     "text": "And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home.",
+     "scene": "The Third Floor",
+     "how": "Texas flat with Spanish for counting and for swearing.",
+     "person": "nell_ortega"
+    },
+    {
+     "file": "vo_21166ee2.wav",
+     "who": "clyde",
+     "text": "Two at the front. One on the stairs, and one on every floor. It was the same the last time, and the time before.",
+     "scene": "Look at the front of the jail, and count the guards",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_dc9df08a.wav",
+     "who": "clyde",
+     "text": "That door was wood when I got out of here. Now it's steel. They changed it because of me.",
+     "scene": "Go into the alley behind the jail without the guards seeing you, and look at the back door",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_c6e332c9.wav",
+     "who": "clyde",
+     "text": "That's her. That's the song she sings when she's washing dishes.",
+     "scene": "Stand still. Somebody is singing behind a window on the third floor",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_856f920f.wav",
+     "who": "A guard inside",
+     "text": "Quiet up there! It's midnight!",
+     "scene": "Stand still. Somebody is singing behind a window on the third floor",
+     "how": "shouts up a stairwell, then bored",
+     "person": "A guard inside"
+    },
+    {
+     "file": "vo_1e0dad4a.wav",
+     "who": "A voice from the third floor",
+     "text": "It's only a song.",
+     "scene": "Stand still. Somebody is singing behind a window on the third floor",
+     "how": "Bonnie, far away behind a window",
+     "person": "A voice from the third floor"
+    },
+    {
+     "file": "vo_25f0067f.wav",
+     "who": "clyde",
+     "text": "Bonnie!",
+     "scene": "The Third Floor",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_a86a155e.wav",
+     "who": "Guard in the alley",
+     "text": "Who's there? Come out of there with your hands up!",
+     "scene": "The Third Floor",
+     "how": "shouts",
+     "person": "Guard in the alley"
+    },
+    {
+     "file": "vo_43b31e28.wav",
+     "who": "A voice from the third floor",
+     "text": "What was that?",
+     "scene": "The Third Floor",
+     "how": "Bonnie, far away behind a window",
+     "person": "A voice from the third floor"
+    },
+    {
+     "file": "vo_7a0dd60c.wav",
+     "who": "A guard inside",
+     "text": "Some drunk, Parker. Go to sleep.",
+     "scene": "The Third Floor",
+     "how": "shouts up a stairwell, then bored",
+     "person": "A guard inside"
+    },
+    {
+     "file": "vo_756873bb.wav",
+     "who": "clyde",
+     "text": "There isn't any way in. There never was one.",
+     "scene": "Stay until the light on the third floor goes out",
+     "how": "quiet, alone without her"
+    },
+    {
+     "file": "vo_b76235f9.wav",
+     "who": "clyde",
+     "text": "Good night, honey.",
+     "scene": "Stay until the light on the third floor goes out",
+     "how": "quiet, alone without her"
+    }
+   ]
+  }
+ ]
+}

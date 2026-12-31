@@ -87357,7 +87357,7 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 61,
+   "afterDay": 75,
    "beforeDay": 107,
    "cast": [
     "clyde"
@@ -119318,7 +119318,7 @@
     ],
     "friends": [
      {
-      "task": "Carry out the garbage, and see who is waiting behind the cafe",
+      "task": "Carry out the garbage, and sweep the step behind the cafe",
       "steps": [
        {
         "at": {
@@ -119351,21 +119351,23 @@
        },
        {
         "at": {
-         "x": 59,
-         "z": 574,
+         "x": 63,
+         "z": 577,
          "ref": [
           "back",
           "dallas_cafe",
-          4,
-          5
+          0,
+          2
          ]
         },
-        "prompt": "Give the old man there a roll",
-        "hold": 1.5
+        "prompt": "Sweep the step",
+        "hold": 3
        }
       ],
       "onDone": {
-       "sympathy": 1
+       "opinions": {
+        "marco_bellini": 2
+       }
       }
      }
     ]
@@ -119941,7 +119943,8 @@
       "clyde",
       "You can drive, if you like. It's a lot faster than that old Ford you came in."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "race",
@@ -121557,7 +121560,7 @@
     "radius": 5,
     "friends": [
      {
-      "task": "You are in jail. Get ready for tonight, or go along with Bonnie: only the scenes show you behind bars",
+      "task": "You are in jail. Get ready for tonight",
       "steps": [
        {
         "at": {
@@ -121781,7 +121784,7 @@
       4
      ]
     },
-    "objective": "Drive back to the jail before visiting time ends",
+    "objective": "Go back to the jail before visiting time ends",
     "radius": 5,
     "timeLimit": 300,
     "failMessage": "Visiting time is over, and the guards did not let you in.",
@@ -122579,7 +122582,7 @@
   ],
   "news": {
    "headline": "BABY DUMBBELLS CAUGHT",
-   "body": "Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove past the same policeman three times and waved to him."
+   "body": "Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove in a circle and waved to a policeman."
   },
   "epilogue": "Clyde was free for one week. Then he was sentenced to fourteen years at Eastham Prison Farm, the hardest prison in Texas."
  },
@@ -122599,7 +122602,7 @@
    "afterDay": 0
   },
   "history": "Clyde was let out of prison on 2 February 1932. A few days earlier two of his toes had been cut off with an axe, so that he would no longer have to work in the fields. Accounts do not agree on whether he did it himself or another prisoner did it for him. In the game it was another prisoner.",
-  "blurb": "Two years later Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.",
+  "blurb": "Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.",
   "setup": {
    "hour": 15,
    "weather": "clear",
@@ -124506,7 +124509,7 @@
     "options": [
      {
       "id": "wait",
-      "text": "Go with the woman, and hope Clyde sees it from the field",
+      "text": "Stand up with your hands raised, and hope Clyde sees it from the field",
       "effects": {
        "flags": {
         "st_looked_back": true
@@ -124624,7 +124627,7 @@
   "history": "John Bucher kept a store at Hillsboro, Texas. He was shot there during a robbery on 30 April 1932. In the game he is called Walter Priddy. Clyde said that he had waited in the car. Nobody knows for certain who fired, and the game does not say.",
   "blurb": "Bonnie is in the county jail. Clyde and Raymond need money. Raymond wants to rob an old couple who have a safe in their store.",
   "setup": {
-   "hour": 18.5,
+   "hour": 16.5,
    "weather": "clear",
    "heat": 0,
    "character": "clyde",
@@ -125495,7 +125498,7 @@
     ],
     "friends": [
      {
-      "task": "Scrub the inside of the car",
+      "task": "Wipe the fingerprints off the car",
       "steps": [
        {
         "at": {
@@ -125503,22 +125506,8 @@
          "z": 647.1,
          "snap": "road"
         },
-        "prompt": "Scrub the back seat",
+        "prompt": "Wipe the steering wheel and the doors",
         "hold": 4
-       },
-       {
-        "at": {
-         "x": -998,
-         "z": 655,
-         "ref": [
-          "front",
-          "west_dallas_scrap",
-          5,
-          5
-         ]
-        },
-        "prompt": "Pour out the bucket",
-        "hold": 1.5
        }
       ]
      }
@@ -126166,7 +126155,7 @@
     ],
     "friends": [
      {
-      "task": "Bring a glass to the policeman at the road as well",
+      "task": "Bring a glass to Mr. Lusby, the neighbor",
       "steps": [
        {
         "at": {
@@ -126185,9 +126174,16 @@
        },
        {
         "at": {
-         "spawn": "post_b"
+         "x": -691,
+         "z": 751,
+         "ref": [
+          "front",
+          "parker_house",
+          -14,
+          5
+         ]
         },
-        "prompt": "Give them the lemonade",
+        "prompt": "Put the glass on his fence",
         "hold": 1
        }
       ]
@@ -126504,7 +126500,6 @@
     "music": "tension",
     "objective": "Lead Clyde to the back door while the policemen are not looking",
     "failMessage": "The policemen have seen Clyde.",
-    "arriveLate": true,
     "onFail": {
      "flags": {
       "st_beans_again": true
@@ -128374,21 +128369,21 @@
       ]
      },
      {
-      "task": "Stop the dust that comes in under the door",
+      "task": "Keep the flies away from the cream",
       "steps": [
        {
         "at": {
          "x": -1911,
-         "z": -1344,
+         "z": -1346,
          "indoor": true,
          "ref": [
           "in",
           "dust_farm",
           0,
-          3
+          1
          ]
         },
-        "prompt": "Put a wet towel under the door",
+        "prompt": "Put a cloth over the cream",
         "hold": 2
        }
       ],
@@ -128480,7 +128475,7 @@
     "objective": "Talk to the deputy, so Clyde can leave the house by the back door",
     "friends": [
      {
-      "task": "Bring the guns out of the kitchen, so the deputy does not see them",
+      "task": "Hide the guns in the kitchen, so the deputy does not see them",
       "steps": [
        {
         "at": {
@@ -129850,7 +129845,7 @@
     },
     "friends": [
      {
-      "task": "Draw the policeman away from the door",
+      "task": "Draw the hotel detective away from the door",
       "distract": 9,
       "steps": [
        {
@@ -130192,7 +130187,7 @@
    "afterDay": 283
   },
   "history": "What Clyde tells Bonnie here is based on fact. In October 1931 he killed a prisoner named Ed Crowder at Eastham, who had attacked him many times. Another prisoner took the blame. Raymond Hamilton was arrested in Michigan in the first days of December 1932. The conversation between Clyde and Bonnie is invented.",
-  "blurb": "Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.",
+  "blurb": "Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Now he does.",
   "setup": {
    "hour": 5,
    "weather": "fog",
@@ -131753,15 +131748,15 @@
        },
        {
         "at": {
-         "spawn": "cumie"
+         "spawn": "emma"
         },
-        "prompt": "Bring Cumie a cup of coffee",
+        "prompt": "Bring Emma a cup of coffee",
         "hold": 1
        }
       ],
       "onDone": {
        "opinions": {
-        "cumie_barrow": 2
+        "emma_parker": 2
        }
       }
      },
@@ -131960,7 +131955,8 @@
     "objective": "It is time to leave. Drive away",
     "radius": 14,
     "inVehicle": true,
-    "music": "sorrow"
+    "music": "sorrow",
+    "friends": []
    },
    {
     "type": "dialogue",

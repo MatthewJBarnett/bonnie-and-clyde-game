@@ -2,6 +2,8 @@
 import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='1. West Dallas',WAIT=B('west_dallas_store',0,5);
 export default [
+// Two houses that are no place on the map: the one with the pistol, next to the Whitlocks', and Pierce Hardware ("A Screw Short") at the other end of Main Street from the Priddys.
+const SWISS='dallas_swiss_avenue_003',HARDWARE='grapevine_main_street_004';
 mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
  blurb:'Bonnie Parker is nineteen and works as a waitress in Dallas. This evening she meets Clyde Barrow.',
  setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:WAIT},
@@ -168,11 +170,11 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   pick('Clyde wants you to steal the pistol and bring it to him. He passes you the map.',[
    ['yes','"I\'ll do it."','',{st_gun_willing:true}],
    ['angry','"They could shoot you, Clyde. I don\'t want to do this."','',{st_gun_angry:true}]]),
-  go('dallas_mansion','Follow Clyde\'s map to the house on Swiss Avenue',{}),
-  st('collect',{keys:['pot_key'],objective:'The key to the house is under a flowerpot beside the front door. Take it',spawn:[{...thing('pot_key','skeleton_keys',F('dallas_mansion',2.5,1),'The key'),quest:true}]}),
-  st('sneak',{at:I('dallas_mansion',-3,-3),detectors:['housekeeper'],objective:'Get to the study without the housekeeper seeing you',checkpoint:true,spawn:[ped('housekeeper','woman_town',I('dallas_mansion',4,1),{name:'Housekeeper',behavior:'wander',essential:true}),thing('pistol','revolver',I('dallas_mansion',-4,-4),'Pistol in a sock drawer')],failIf:[{detected:true}]}),
+  go(F(SWISS,0,3),'Follow Clyde\'s map to the house on Swiss Avenue',{}),
+  st('collect',{keys:['pot_key'],objective:'The key to the house is under a flowerpot beside the front door. Take it',spawn:[{...thing('pot_key','skeleton_keys',F(SWISS,2.5,1),'The key'),quest:true}]}),
+  st('sneak',{at:I(SWISS,-3,-3),detectors:['housekeeper'],objective:'Get to the study without the housekeeper seeing you',checkpoint:true,spawn:[ped('housekeeper','woman_town',I(SWISS,4,1),{name:'Housekeeper',behavior:'wander',essential:true}),thing('pistol','revolver',I(SWISS,-4,-4),'Pistol in a sock drawer')],failIf:[{detected:true}]}),
   st('collect',{keys:['pistol'],objective:'Find the pistol in the drawer'}),
-  st('sneak',{at:F('dallas_mansion',10,16),detectors:['housekeeper'],objective:'Leave the house without being seen',failIf:[{detected:true}]}),
+  st('sneak',{at:F(SWISS,10,16),detectors:['housekeeper'],objective:'Leave the house without being seen',failIf:[{detected:true}]}),
   pick('The guards search every visitor. How will you hide the pistol?',[
    ['belt','Wear two belts under your dress, with the pistol between them','',{st_gun_belt:true}],
    ['pie','Bake it into one of your mother\'s pecan pies','',{st_gun_pie:true}]]),
@@ -292,14 +294,14 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    clyde: It's too dangerous, Bonnie.
    bonnie: Then I'll stay by the car. But I'm coming.`,{spawn:[parked('job_car','ford_model_a','west_dallas_store',12)]}),
   st('enter',{vehicle:'job_car',objective:'Get in the car'}),
-  go(R('grapevine_store',-70),'Drive to Grapevine and stop a little way before the store',{inVehicle:true,checkpoint:true}),
-  st('sneak',{at:B('grapevine_store',3,5),detectors:['watchman'],objective:'Reach the back door without the watchman noticing you',failIf:[{detected:true}],onFail:{},failGoto:'watchman_awake',spawn:[ped('watchman','farmer',F('grapevine_store',3,1),{name:'Night watchman',behavior:'guard',essential:true})],say:`raymond: I bought these shoes yesterday. If they get dirty, one of you is paying for them.`}),
+  go(R(HARDWARE,-70),'Drive to Grapevine and stop a little way before the store',{inVehicle:true,checkpoint:true}),
+  st('sneak',{at:B(HARDWARE,-3.8,4),detectors:['watchman'],objective:'Reach the back door without the watchman noticing you',failIf:[{detected:true}],onFail:{},failGoto:'watchman_awake',spawn:[ped('watchman','farmer',F(HARDWARE,3,1),{name:'Night watchman',behavior:'guard',essential:true})],say:`raymond: I bought these shoes yesterday. If they get dirty, one of you is paying for them.`}),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the back door'}),
   label('watchman_awake'),
-  cut('',[shot('grapevine_store',[10,3,14],'@watchman',4,`watchman: Hey! Who's there? Thieves! Thieves!`,{to:[-3,0,-3]}),
-   shot('grapevine_store',[-4,8,22],'grapevine_store',3,`raymond: Why is that church bell ringing?
+  cut('',[shot(HARDWARE,[10,3,14],'@watchman',4,`watchman: Hey! Who's there? Thieves! Thieves!`,{to:[-3,0,-3]}),
+   shot(HARDWARE,[-4,8,22],HARDWARE,3,`raymond: Why is that church bell ringing?
     clyde: The watchman is waking up the whole town. Back to the car!`,{lookUp:3})],{music:'chase'}),
-  st('lose',{key:'posse_0',distance:90,objective:'The car is stuck in the mud. Run into the fields',heat:1,spawn:[ped('posse','farmer',F('grapevine_store',-6,18),{name:'Townsman',count:4,spread:8,behavior:'hostile',weapon:'bat',faction:'civilian'})],failIf:[{kills:1}],say:`bonnie: My shoes are stuck in the mud, Clyde!
+  st('lose',{key:'posse_0',distance:90,objective:'The car is stuck in the mud. Run into the fields',heat:1,spawn:[ped('posse','farmer',F(HARDWARE,-6,18),{name:'Townsman',count:4,spread:8,behavior:'hostile',weapon:'bat',faction:'civilian'})],failIf:[{kills:1}],say:`bonnie: My shoes are stuck in the mud, Clyde!
    clyde: Leave them! We have to go!`}),
   st('collect',{keys:['ml_a','ml_b'],objective:'There are mules in the farmer\'s yard. Take two of them',spawn:[prop('hitch','fence',F('grapevine_store',-62,60)),{...thing('ml_a','rope',F('grapevine_store',-62,60),'Halter rope of the first mule'),quest:true},{...thing('ml_b','rope',F('grapevine_store',-56,63),'Halter rope of the second mule'),quest:true}],say:`raymond: I'm not riding a mule! Everybody will laugh at me!
    clyde: They're coming with lanterns, Raymond. Get on the mule or stay here.`}),

@@ -12,7 +12,10 @@ const r1=v=>Math.round(v*10)/10,HALF=2190,clampW=v=>Math.max(-HALF,Math.min(HALF
 export const WANT=new Set(); // 'a>b' road routes the story asks for; the generator reads it
 // An unknown place stops the tools, but must never stop the game from loading.
 const bad=m=>{if(typeof window==='undefined'&&!globalThis.__storyLoose)throw Error('story: '+m);console.error('story: '+m);return{x:0,z:0}};
-const own=id=>{const g=G.GEO?.[id],l=LOC[id]||bad('unknown location '+id);if(g&&Math.hypot((g.l?.[0]??g.x)-l.x,(g.l?.[1]??g.z)-l.z)<(l.radius||140))return g;
+// A house that is no place on the map goes by its id in buildings.json (HOMES in tools/mission-places.py puts it into _ground.js).
+const home=id=>{const q=!LOC[id]&&HOUSES[id];if(!q)return;const h=(180-q[4])*Math.PI/180,f=[Math.sin(h),Math.cos(h)],r=[-Math.cos(h),Math.sin(h)],R=ROADS[id];
+ return{x:q[0]+f[0]*q[6]+r[0]*q[7],z:q[1]+f[1]*q[6]+r[1]*q[7],w:q[2]*2,h,l:[q[0],q[1],q[2]*2,q[3]*2],r:R?.slice(2)??[[q[0],q[1]]],i:R?.[1]??0}};
+const own=id=>{const near=home(id);if(near)return near;const g=G.GEO?.[id],l=LOC[id]||bad('unknown location '+id);if(g&&Math.hypot((g.l?.[0]??g.x)-l.x,(g.l?.[1]??g.z)-l.z)<(l.radius||140))return g;
  return{x:l.x,z:l.z+14,w:8,h:0,l:[l.x,l.z,14,18],r:Array.from({length:19},(_,i)=>[l.x+(i-9)*10,l.z+22]),i:9}};
 const frame=h=>({f:[Math.sin(h),Math.cos(h)],r:[-Math.cos(h),Math.sin(h)]});
 const pt=(x,z,o)=>({x:r1(clampW(x)),z:r1(clampW(z)),...o});

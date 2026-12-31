@@ -488,12 +488,16 @@ def others(W, say):
     return n
 
 
+# Houses which are no place on the map, and in which a mission happens all the same: by their id in buildings.json.
+HOMES = {'dallas_swiss_avenue_003': 'house', 'grapevine_main_street_004': 'store'}
+
+
 def write(W):
     """src/content/missions/_ground.js: what the story kit has to know of the real ground to put points into houses and tunnels."""
     m = lambda v: round(v / 100, 1); houses = {}; tunnels = {}
-    for k in sorted(W.places):
+    for k in sorted([*W.places, *HOMES]):
         h = W.by.get(k)
-        if h and W.places[k]['type'] != 'town': houses[k] = [m(h.y), m(-h.x), m(h.hy), m(h.hx), h.b['yaw'], int(any(q['l'] < 0 for q in h.b.get('rooms', []))), m(h.entrance[0]), m(h.entrance[1]), round(h.entrance[2]), round(h.entrance[3]), int(bool(h.b.get('enter')))]
+        if h and (k in HOMES or W.places[k]['type'] != 'town'): houses[k] = [m(h.y), m(-h.x), m(h.hy), m(h.hx), h.b['yaw'], int(any(q['l'] < 0 for q in h.b.get('rooms', []))), m(h.entrance[0]), m(h.entrance[1]), round(h.entrance[2]), round(h.entrance[3]), int(bool(h.b.get('enter')))]
     for i, T in ((t['id'], t['pts']) for t in load('World/structures')['tunnels']):
         run, rows = 0, [T[0]]
         for a, b in zip(T, T[1:]):
@@ -518,8 +522,8 @@ def write(W):
             if not best or best[0] < -.2: break
             _, e, w, pts = best; seen.add(e['id'])
         return out
-    for k in sorted(W.places):
-        l = W.places[k]; h = W.by.get(k)
+    for k in sorted([*W.places, *HOMES]):
+        l = W.places.get(k, {'type': HOMES.get(k)}); h = W.by.get(k)
         if l['type'] == 'town': continue
         x, y = h.world(*h.entrance[:2]) if h else (l['ux'], l['uy']); q = W.roads.near(x, y, 16000)
         if not q: continue

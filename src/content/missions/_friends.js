@@ -23,7 +23,7 @@ st_01b_good_cup:[
  ['Clyde has left things',job('Sit down at the table and look as if you lived here',[I('parker_house',-1,1),'Sit down and read the newspaper',3],like('emma_parker'))],
  ['The policemen are getting out',job('Emma is frightened. Stay with her',['emma','Pour Emma some coffee',2],like('emma_parker'))]],
 st_02_borrowed_pistol:[
- ['Follow Clyde',job('You are in jail. Get ready for tonight',[I('dallas_court',6,-5),'Put your shoes on under the blanket',2],[I('dallas_court',4,-4),'Listen to the guard\'s keys',4],[I('dallas_court',6,-5),'Lie down as if you were asleep',4],{who:'clyde'}),watch('Stand at the corner of the garden and watch the house',F('dallas_mansion',-12,14),5)],
+ ['Follow Clyde',job('You are in jail. Get ready for tonight',[I('dallas_court',6,-5),'Put your shoes on under the blanket',2],[I('dallas_court',4,-4),'Listen to the guard\'s keys',4],[I('dallas_court',6,-5),'Lie down as if you were asleep',4],{who:'clyde'}),watch('Stand at the corner of the garden and watch the house',F('dallas_swiss_avenue_003',-9,14),5)],
  ['Go back to the jail',job('You are in jail. Wait for Bonnie by the bars',[I('dallas_court',6,-4),'Wait by the bars',4],{who:'clyde'})],
  ['Leave through the back',watch('Go ahead, and watch the guards from the corner',B('dallas_court',-10,14),5)],
  ['Steal the green'],
@@ -36,7 +36,7 @@ st_03_two_toes_short:[
  ['Start the engine',watch('Stand at the corner while the others start the car',F('dallas_jazz',-14,12),5)],
  ['Take the Buick']],
 st_04_mule_escape:[
- ['Reach the back door',watch('Stand at the corner of the store and watch the watchman',F('grapevine_store',-12,8),4),noise('Get the watchman to look the other way',F('grapevine_store',16,16),'Throw a stone at the sign',{party:3})],
+ ['Reach the back door',watch('Stand at the corner of the store and watch the watchman',F('grapevine_main_street_004',-8,7),4),noise('Get the watchman to look the other way',F('grapevine_main_street_004',10,13),'Throw a stone at the sign',{party:3})],
  ['The car is stuck'],
  ['Crawl along the ditch',noise('Get the men with the lanterns to look away from the ditch',F('grapevine_road',24,-12),'Throw a stone into the bushes'),watch('Stay down behind the fence and watch the lanterns',F('grapevine_road',14,22),4,{party:3})]],
 st_05_guitar_strings:[

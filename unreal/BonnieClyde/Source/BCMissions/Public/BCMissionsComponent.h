@@ -17,6 +17,7 @@ class APlayerState;
 class AStaticMeshActor;
 class FBCEncounterDirector;
 class UBCMissionPlayerComponent;
+struct FBCAISpawn;
 struct FBCMissionCheckpoint;
 
 /** The next chapter, waiting to begin by itself. */
@@ -93,6 +94,8 @@ public:
 	void OweWeapons(const FBCOwedWeapons& Weapons);
 	/** Cleaned up when nobody is near. */
 	void AddLeftover(AActor* Actor);
+	/** The giver of a job that has just begun, if they are who the job wants there: the same body goes on. */
+	APawn* TakeGiver(FName Mission, const FBCAISpawn& Wanted);
 	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved = nullptr);
 	/** Requirements, except those that can change within minutes: Refusal tells about these. */
 	bool IsAvailable(const FBCMissionDef& Def, const APlayerState* For, FString& OutRefusal) const;
@@ -211,6 +214,9 @@ private:
 	FName LastSide;
 	double LastSideHours = 0.0;
 	void UpdateGivers();
+	/** The small game: whoever shot the one with the job, or robbed the bank without a word to them. */
+	void GoOnWithoutGiver();
+	void CountOwnRobbery(const FBCEvent& Event);
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */
 	void UpdateOpening();
@@ -253,6 +259,8 @@ private:
 	TWeakObjectPtr<ABCMissionRun> WorldOwner;
 	TArray<FLeftover> Leftovers;
 	TArray<FGiver> Givers;
+	/** Offered the job that has just begun, and wait for the job to take them over. */
+	TArray<FGiver> Parting;
 	TSet<FName> EncounterBlocks;
 	int32 LastSerial = 0;
 	double NextSecond = 0.0;

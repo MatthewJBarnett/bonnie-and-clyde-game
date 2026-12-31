@@ -219,6 +219,8 @@ private:
 	// Events
 	void OnThreat(const FBCEvent& Event);
 	void OnBagTaken(const FBCEvent& Event);
+	/** Whoever has been arrested or shot in a robbery has not got away with it, however soon they are free again. */
+	void OnRespawned(const FBCEvent& Event);
 	void OnShot(const FBCEvent& Event);
 	void OnExplosion(const FBCEvent& Event);
 	void OnDeath(const FBCEvent& Event);

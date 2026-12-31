@@ -38,6 +38,8 @@ namespace
 
 	/** What the engine multiplies every step of a mouse with before GetInputMouseDelta (BaseInput.ini, AxisConfig). */
 	constexpr float EngineMouseScale = 0.07f;
+	/** Seconds: a shorter press of the key for aiming is a tap. */
+	constexpr float AimTap = 0.35f;
 }
 
 ABCPlayerController::ABCPlayerController()
@@ -521,6 +523,7 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 
 	BindCombat();
+	WatchClickAim(DeltaTime);
 	UpdateIntent();
 	UpdateSeatView(DeltaTime);
 	UpdateFade();
@@ -573,6 +576,7 @@ void ABCPlayerController::ReadSettings(float DeltaTime)
 	bAimToggles = UI->GetSetting(TEXT("input.aim_toggle"), 0.f) > 0.5f;
 	bCrouchToggles = UI->GetSetting(TEXT("input.crouch_toggle"), 1.f) > 0.5f;
 	bOneHand = FMath::RoundToInt32(UI->GetSetting(TEXT("input.play"), 0.f)) == 1;
+	bMouseNow = UI->GetSetting(TEXT("input.mouse_now"), 0.f) > 0.5f;
 	if (ABCPlayerCameraManager* Camera = GetBCCamera())
 	{
 		// 75 on that page is the lens this game was made for.
@@ -605,7 +609,11 @@ bool ABCPlayerController::AskHelpless(EBCHelplessAct Act)
 	{
 		return false;
 	}
-	ServerHelpless(Act, FVector_NetQuantizeNormal(GetControlRotation().Vector()));
+	if (!BCTestMap::IsTownGame(GetWorld()))
+	{
+		ServerHelpless(Act, FVector_NetQuantizeNormal(GetControlRotation().Vector()));
+	}
+	// In Grapevine the key does nothing here: a friend comes, or one gives up.
 	return true;
 }
 
@@ -723,13 +731,18 @@ void ABCPlayerController::UpdateFade()
 	{
 		return;
 	}
-	const bool bWant = HomeCharacter->GetCondition() == EBCCondition::Dead || HomeCharacter->IsHeldForGround();
+	// An arrest in the small game ends after five seconds before the jail (FBCLawCustody): black around that jump, or the street changes in one picture.
+	const IBCLawInterface* Law = BCTestMap::IsTownGame(GetWorld()) ? IBCLawInterface::Get(GetWorld()) : nullptr;
+	const bool bCuffed = Law && PlayerState && Law->GetCustody(PlayerState) == EBCCustody::Held;
+	CuffedFor = bCuffed ? CuffedFor + FMath::Min(GetWorld()->GetDeltaSeconds(), 0.1f) : 0.f;
+	const bool bJail = CuffedFor > 4.4f;
+	const bool bWant = HomeCharacter->GetCondition() == EBCCondition::Dead || HomeCharacter->IsHeldForGround() || bJail;
 	if (bWant != bFaded)
 	{
 		bFaded = bWant;
 		if (bWant)
 		{
-			PlayerCameraManager->StartCameraFade(0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.15f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
+			PlayerCameraManager->StartCameraFade(0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.15f : bJail ? 0.4f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
 		}
 		else
 		{
@@ -787,6 +800,10 @@ void ABCPlayerController::OnMove(const FInputActionValue& Value)
 		return;
 	}
 	const FVector2D Input = Value.Get<FVector2D>().GetSafeNormal() * FMath::Min(1.0, Value.Get<FVector2D>().Size());
+	if (!Input.IsNearlyZero())
+	{
+		HomeCharacter->EndStep();
+	}
 	// Walking is a third of a run, whichever device asks for it.
 	const FBCPlayStyle& Style = HomeCharacter->GetStyle();
 	const float Scale = bWalking && !HomeCharacter->bIsCrouched ? Style.Walk / FMath::Max(1.f, Style.Run) : 1.f;
@@ -832,8 +849,11 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 		float CountY = 0.f;
 		GetInputMouseDelta(CountX, CountY);
 		// A finger has eight centimetres where a mouse has a table: twice as far for the same way.
-		const float Degrees = (bOneHand ? 2.f : 1.f) * MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
-		Turn.Yaw = CountX * Degrees;
+		const float Degrees = (bOneHand && !bMouseNow ? 2.f : 1.f) * MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
+		// A quick swipe goes further, so that one turns round without lifting the finger three times. Slow ones, and aiming, stay exact.
+		const float Swipe = FVector2f(CountX, CountY).Size() / (EngineMouseScale * FMath::Max(DeltaTime, 0.004f));
+		const float Swift = bOneHand && !bMouseNow && !bAimHeld ? FMath::GetMappedRangeValueClamped(FVector2f(1000.f, 3500.f), FVector2f(1.f, 1.6f), Swipe) : 1.f;
+		Turn.Yaw = CountX * Degrees * Swift;
 		Turn.Pitch = CountY * Degrees * Upright;
 		// The arrow keys: slowly at first, so that a tap moves the sights by a little.
 		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
@@ -850,7 +870,7 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 			Turn.Yaw += Arrows.X * Speed;
 			Turn.Pitch += Arrows.Y * Speed * 0.6f * Upright;
 		}
-		if (IBCCombatantInterface* Combatant = bOneHand && bAimHeld ? GetCombatant() : nullptr)
+		if (IBCCombatantInterface* Combatant = bOneHand && !bMouseNow && bAimHeld ? GetCombatant() : nullptr)
 		{
 			// The same help as with a gamepad, and no more.
 			bStickLooks = true;
@@ -892,13 +912,21 @@ void ABCPlayerController::OnAimStart()
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
 	const FKey Trigger = Keys ? Keys->GetKey(BCInput::Aim, true) : FKey();
 	bPadAims = bOneHand && Trigger.IsValid() && IsInputKeyDown(Trigger);
-	bAimHeld = bPadAims || !bAimToggles || !bAimHeld;
+	// Raised by a shot: the key keeps it up.
+	const bool bWas = bAimHeld && !bClickAims;
+	bAimHeld = bPadAims || !bAimToggles || !bWas;
+	bClickAims = false;
+	AimDown = bOneHand ? 0.f : -1.f;
+	bAimTurnedOff = bWas && !bAimHeld;
 }
 
 void ABCPlayerController::OnAimStop()
 {
-	bAimHeld = bAimToggles && !bPadAims && bAimHeld;
+	// The right button of a mouse is held, F and two fingers are tapped. Both work, without a choice.
+	const bool bWasHeld = AimDown > AimTap;
+	bAimHeld = bAimToggles && !bPadAims && !bWasHeld && bAimHeld;
 	bPadAims = false;
+	AimDown = -1.f;
 }
 
 bool ABCPlayerController::IsListening() const
@@ -915,12 +943,58 @@ void ABCPlayerController::OnFireStart()
 		// Otherwise "next line" would be a blow in the face of whoever is speaking.
 		return;
 	}
+	AimByShooting();
 	bFireHeld = bFireTapped = true;
+}
+
+void ABCPlayerController::AimByShooting()
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	const FKey Trigger = Keys ? Keys->GetKey(BCInput::Fire, true) : FKey();
+	const IBCCombatantInterface* Arms = GetCombatant();
+	if (!bOneHand || bAimHeld || IsInputBlocked() || !Arms || Arms->IsHolstered() || (Trigger.IsValid() && IsInputKeyDown(Trigger)))
+	{
+		return;
+	}
+	// Whoever is aimed at puts their hands up: only for a click that also fires.
+	TArray<FBCLoadoutEntry> Loadout;
+	Arms->GetLoadout(Loadout);
+	const FName Gun = Arms->GetEquipped();
+	const FBCLoadoutEntry* Mine = Loadout.FindByPredicate([Gun](const FBCLoadoutEntry& Entry) { return Entry.Weapon == Gun; });
+	const EBCHoldStance Stance = ABCCharacter::StanceOf(Gun);
+	if ((Stance == EBCHoldStance::Pistol || Stance == EBCHoldStance::LongGun) && Mine && Mine->Clip > 0 && Arms->GetSight() != EBCSight::Spared)
+	{
+		bAimHeld = bClickAims = true;
+		ClickAimLeft = 1.5f;
+	}
+}
+
+void ABCPlayerController::WatchClickAim(float DeltaTime)
+{
+	if (AimDown >= 0.f)
+	{
+		AimDown += DeltaTime;
+		if (bAimTurnedOff && AimDown > AimTap)
+		{
+			bAimTurnedOff = false;
+			bAimHeld = true;
+		}
+	}
+	if (!bClickAims)
+	{
+		return;
+	}
+	ClickAimLeft = bFireHeld ? 1.5f : ClickAimLeft - DeltaTime;
+	if (!bAimHeld || ClickAimLeft <= 0.f)
+	{
+		bAimHeld = bClickAims = false;
+	}
 }
 
 bool ABCPlayerController::ShootWithSpace()
 {
-	if (!bOneHand || bPadAims || !bAimHeld || IsInputBlocked())
+	// While only a click holds the gun up, Space still jumps.
+	if (!bOneHand || bPadAims || !bAimHeld || bClickAims || IsInputBlocked())
 	{
 		return false;
 	}
@@ -1111,7 +1185,7 @@ bool ABCPlayerController::IsScrolling(FName Action) const
 void ABCPlayerController::OnNextWeapon()
 {
 	IBCCombatantInterface* Combatant = GetCombatant();
-	if (IsScrolling(BCInput::NextWeapon) && (bOneHand || !Combatant || Combatant->IsHolstered()))
+	if (IsScrolling(BCInput::NextWeapon) && ((bOneHand && !bMouseNow) || !Combatant || Combatant->IsHolstered()))
 	{
 		// A wheel or two fingers that slip do not draw a gun in the street. The number keys and Tab do.
 		return;
@@ -1125,7 +1199,7 @@ void ABCPlayerController::OnNextWeapon()
 void ABCPlayerController::OnPreviousWeapon()
 {
 	IBCCombatantInterface* Combatant = GetCombatant();
-	if (IsScrolling(BCInput::PreviousWeapon) && (bOneHand || !Combatant || Combatant->IsHolstered()))
+	if (IsScrolling(BCInput::PreviousWeapon) && ((bOneHand && !bMouseNow) || !Combatant || Combatant->IsHolstered()))
 	{
 		return;
 	}

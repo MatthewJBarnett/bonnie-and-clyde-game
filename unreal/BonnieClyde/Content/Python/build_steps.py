@@ -11,6 +11,8 @@ if HERE not in sys.path:
 try:
     import build_all
     build_all.run([q.strip() for q in os.environ.get('BC_STEPS', '').split(',') if q.strip()])
-except Exception:  # noqa: BLE001
-    unreal.log_error('build_steps:\n' + traceback.format_exc())
+except BaseException as stop:  # noqa: BLE001
+    # Again: this editor has done its part, Scripts/editor_until.sh opens the next one. bc/parts.py
+    if type(stop).__name__ != 'Again':
+        unreal.log_error('build_steps:\n' + traceback.format_exc())
 unreal.SystemLibrary.quit_editor()

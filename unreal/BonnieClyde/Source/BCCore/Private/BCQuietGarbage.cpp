@@ -14,9 +14,12 @@ namespace BCQuietGarbage
 {
 	TAutoConsoleVariable<int32> CVarQuiet(TEXT("bc.Gc.Quiet"), 1, TEXT("1: unused objects are thrown away while the player stands about or the game is paused. 0: only by the clock of the engine."), ECVF_Default);
 
-	/** Seconds between two rounds at least, and of standing about before one. */
-	constexpr double Between = 75.0;
+	/** Seconds between two rounds at least. A page that stops the game hides a long frame; somebody who only stands still sees it, so there it waits for nearly as long as the engine would. */
+	constexpr double BetweenPaused = 45.0;
+	constexpr double Between = 240.0;
+	/** Seconds of standing about, or of a page, before one. */
 	constexpr double Standing = 2.5;
+	constexpr double Reading = 0.4;
 
 	double LastRound = 0.0;
 	double StillSince = 0.0;
@@ -59,13 +62,20 @@ namespace BCQuietGarbage
 	{
 		static const FDelegateHandle Listening = FCoreUObjectDelegates::GetPostGarbageCollect().AddLambda([] { LastRound = FPlatformTime::Seconds(); After = 0.0; NextLook = LastRound + 20.0; });
 		LastRound = LastRound > 0.0 ? LastRound : Now;
-		if (!World || !GEngine || CVarQuiet.GetValueOnGameThread() == 0 || Now - LastRound < Between || (!IsQuiet(*World) && !IsFilling(Now)))
+		const bool bPaused = World && World->IsPaused();
+		if (!World || !GEngine || CVarQuiet.GetValueOnGameThread() == 0 || Now - LastRound < (bPaused ? BetweenPaused : 75.0))
+		{
+			StillSince = 0.0;
+			return;
+		}
+		const bool bFilling = IsFilling(Now);
+		if (!bFilling && (!IsQuiet(*World) || (!bPaused && Now - LastRound < Between)))
 		{
 			StillSince = 0.0;
 			return;
 		}
 		StillSince = StillSince > 0.0 ? StillSince : Now;
-		if (Now - StillSince > Standing || !IsQuiet(*World))
+		if (bFilling || Now - StillSince > (bPaused ? Reading : Standing))
 		{
 			// Not all at once: what was found is destroyed over the next frames, 2 ms in each.
 			GEngine->ForceGarbageCollection(false);

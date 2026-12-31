@@ -5,6 +5,7 @@
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
 #include "BCLifeSubsystem.h"
+#include "BCTestMap.h"
 #include "BCWord.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -28,6 +29,14 @@ namespace
 	}
 }
 
+float UBCLifeSubsystem::ShutUntilAfter(float Hours) const
+{
+	const float Time = Now();
+	const float Midnight = 24.f * FMath::FloorToFloat(Time / 24.f);
+	const float Morning = Midnight + (Time - Midnight < 6.f ? 6.f : 30.f);
+	return BCTestMap::IsTownGame(GetWorld()) ? FMath::Min(Time + Hours, Morning) : Time + Hours;
+}
+
 void UBCLifeSubsystem::Robbed(FName Place, bool bViolent)
 {
 	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
@@ -47,7 +56,12 @@ void UBCLifeSubsystem::Robbed(FName Place, bool bViolent)
 	Record.Robbed.RemoveAll([Time](float When) { return Time - When >= TenDays; });
 	Record.Robbed.Add(Time);
 	const int32 Times = Record.Robbed.Num();
-	Record.ShutUntil = FMath::Max(Record.ShutUntil, Time + Settings.ShutAfterRobbery * (bViolent ? 2.f : 1.f));
+	Record.ShutUntil = FMath::Max(Record.ShutUntil, ShutUntilAfter(Settings.ShutAfterRobbery * (bViolent ? 2.f : 1.f)));
+	if (BCTestMap::IsTownGame(GetWorld()))
+	{
+		// There are only a few stores. None is boarded up or ruined for good.
+		return;
+	}
 	if (bViolent || Times > 1)
 	{
 		Record.BoardedUntil = FMath::Max(Record.BoardedUntil, Time + Settings.BoardedHours);

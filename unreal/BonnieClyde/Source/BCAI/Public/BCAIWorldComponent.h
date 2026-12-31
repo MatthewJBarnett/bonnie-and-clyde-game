@@ -163,6 +163,7 @@ public:
 	virtual float GetLoyalty(FName CompanionId) const override;
 	virtual void AddLoyalty(FName CompanionId, float Delta) override;
 	virtual bool FindRoadPoint(const FVector& Near, float MaxDistance, FTransform& OutTransform) const override;
+	virtual bool IsStreetFull() const override;
 	virtual bool FindRoadRoute(const FVector& From, const FVector& To, TArray<FVector>& OutPoints) const override;
 	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const override;
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) override;

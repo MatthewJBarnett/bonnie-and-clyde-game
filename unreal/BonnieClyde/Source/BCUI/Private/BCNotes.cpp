@@ -142,9 +142,10 @@ public:
 	}
 	virtual bool HandleMouseButtonDownEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
 	{
-		// The third button and those for the thumb: no trackpad has them. A wheel and the second button can come from two fingers.
+		// The third button and those for the thumb, or the left one while the right one is down: no trackpad can do that. A wheel and the second button can come from two fingers.
 		const FKey Button = MouseEvent.GetEffectingButton();
-		const TSharedPtr<FBCNotes> Mine = Button == EKeys::MiddleMouseButton || Button == EKeys::ThumbMouseButton || Button == EKeys::ThumbMouseButton2 ? Notes.Pin() : nullptr;
+		const bool bBoth = Button == EKeys::LeftMouseButton && SlateApp.GetPressedMouseButtons().Contains(EKeys::RightMouseButton);
+		const TSharedPtr<FBCNotes> Mine = bBoth || Button == EKeys::MiddleMouseButton || Button == EKeys::ThumbMouseButton || Button == EKeys::ThumbMouseButton2 ? Notes.Pin() : nullptr;
 		if (Mine.IsValid())
 		{
 			Mine->NoteMouse();

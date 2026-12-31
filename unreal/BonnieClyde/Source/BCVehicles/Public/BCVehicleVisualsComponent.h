@@ -181,7 +181,11 @@ private:
 	float EffectDebt[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
 	/** Fire on the car, its smoke, sparks and light. Strength 0 to 1 comes from how far it has burnt, not from a clock. */
 	void TickFire(class ABCVehicleEffects& Effects, float DeltaSeconds, float Distance);
+	void ClearSoot();
+	void TickSoot(const FVector& Bay, double HoodTop, double Wide);
 	UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> FireLight;
+	/** Blackened paint round the gaps, on while the car is not burnt out. */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UDecalComponent>> Soot;
 	/** 0 to 1, follows what is wanted within seconds: no fire is there at once, and none goes out at once. */
 	float FireNow = 0.f;
 	float BurntSeconds = 0.f;

@@ -4,7 +4,9 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCTestMap.h"
+#include "Algo/Sort.h"
 #include "Camera/CameraActor.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -12,6 +14,7 @@
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "ShaderPipelineCache.h"
 #include "UObject/UObjectGlobals.h"
@@ -72,6 +75,37 @@ FString FBCPending::DescribeMachine()
 		Editors, Workers, Others);
 }
 
+FBCShowOnce& FBCPreparing::OnShow()
+{
+	static FBCShowOnce Event;
+	return Event;
+}
+
+void FBCPreparing::ChooseRooms(const UWorld* World, const FVector& Middle)
+{
+	const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(World);
+	if (!Houses)
+	{
+		return;
+	}
+	TArray<const FBCPlace*> Rooms;
+	Houses->GetPlacesNear(Middle, 45000.f, Rooms);
+	Rooms.RemoveAll([World](const FBCPlace* Place) { return !Place->bEnter || Place->bBoarded || !BCTestMap::IsSpotHere(World, Place->Transform.GetLocation()); });
+	Algo::Sort(Rooms, [&Middle](const FBCPlace* A, const FBCPlace* B)
+	{
+		const bool bBankA = A->Use == TEXT("bank");
+		const bool bBankB = B->Use == TEXT("bank");
+		return bBankA != bBankB ? bBankA : FVector::DistSquared2D(A->Transform.GetLocation(), Middle) < FVector::DistSquared2D(B->Transform.GetLocation(), Middle);
+	});
+	for (int32 Index = 0; Index < FMath::Min(Rooms.Num(), 5); ++Index)
+	{
+		const FBCPlace& Place = *Rooms[Index];
+		const double Yaw = Place.Transform.Rotator().Yaw;
+		Views.Add(FTransform(FRotator(-6.0, Yaw + 180.0, 0.0), Place.Transform.TransformPositionNoScale(FVector(Place.HalfSize.X * 0.75, 0.0, 165.0))));
+		Views.Add(FTransform(FRotator(-6.0, Yaw, 0.0), Place.Transform.TransformPositionNoScale(FVector(Place.HalfSize.X * -0.5, 0.0, 165.0))));
+	}
+}
+
 void FBCPreparing::Choose(const APlayerController& Player)
 {
 	FVector Eye;
@@ -83,6 +117,7 @@ void FBCPreparing::Choose(const APlayerController& Player)
 	{
 		Views.Add(FTransform(FRotator(-4.0, Quarter * 90.0, 0.0), Middle + FVector(0.0, 0.0, 140.0)));
 	}
+	ChooseRooms(Player.GetWorld(), Middle);
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(Player.GetWorld());
 	if (!Map || !Map->IsReady())
 	{
@@ -148,6 +183,7 @@ bool FBCPreparing::Step(APlayerController& Player)
 		}
 		Player.SetViewTarget(Camera.Get());
 		At = 0;
+		OnShow().Broadcast(*Player.GetWorld(), Views[0], Shown);
 		Since = Restless = Now;
 		return false;
 	}
@@ -195,4 +231,17 @@ void FBCPreparing::Finish(APlayerController* Player)
 		Lens->Destroy();
 	}
 	Camera.Reset();
+	for (const TWeakObjectPtr<AActor>& Thing : Shown)
+	{
+		if (AActor* Actor = Thing.Get())
+		{
+			Actor->Destroy();
+		}
+	}
+	Shown.Reset();
+	if (GEngine && At != INDEX_NONE)
+	{
+		// Still behind the curtain: what the start has left over is thrown away now, and not in the first minutes of play.
+		GEngine->ForceGarbageCollection(true);
+	}
 }

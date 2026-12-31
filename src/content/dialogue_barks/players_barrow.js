@@ -45,7 +45,6 @@ All right, you lead. I'll watch the street.
 I'm behind you.
 After you.
 > hold
-I'll wait in the car with the motor running.
 If you're not back in two minutes, I'm coming in after you.
 All right. I'll stay here and watch the road.
 Don't be long. I don't like standing still.
@@ -59,13 +58,10 @@ I filled her up last night, so we can go a long way.
 I know a back road out of here.
 Let me listen to the motor for a second. All right, she's fine.
 > cover
-Get behind the engine! Bullets go straight through the doors!
 Stay down! I'll tell you when to move!
 Get down and wait until they reload!
 > combat
 Get your heads down! They're shooting at us!
-They've brought rifles! Stay behind something!
-Shoot the radiator! Then they can't follow us!
 Everybody get to the car! We can't win this!
 > reload
 I'm empty! Give me ten seconds!
@@ -191,7 +187,6 @@ Get down behind this, quick!
 Get your head down, honey!
 Come over here! There's room behind this for two!
 > combat
-There are four of them on the left!
 They're trying to get around behind us!
 They nearly hit me! Shoot back!
 I'm scared, but I'm all right! Keep going!
@@ -305,7 +300,6 @@ Stay behind me and keep low!
 Come on, boys! I'm over here! Shoot at me!
 I've got this side! You watch the other one!
 You all go! I'll hold them here!
-Blanche, get down! They're shooting at you!
 > reload
 I'm out of bullets! Cover me!
 > hurt
@@ -397,7 +391,6 @@ Get down! Please, get down!
 Stay behind this wall with me!
 > combat
 Oh, Lord, they're shooting at us again!
-There's a man with a rifle on the roof!
 Please stop shooting! There are families living here!
 I can't shoot anybody! I'll watch the door for you!
 > reload
@@ -407,7 +400,6 @@ I've been shot! Buck, I'm bleeding!
 Oh! I've been hit!
 My hand! They shot my hand!
 > down
-There's something in my eyes! I can't see!
 Buck, please help me! I can't get up!
 > revive
 Hold still. I need to stop the bleeding before you stand up.

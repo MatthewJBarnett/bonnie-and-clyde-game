@@ -5,6 +5,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
@@ -15,6 +16,7 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "JsonObjectConverter.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -34,13 +36,31 @@ namespace
 	constexpr double FlashChance = 0.62;
 	constexpr int32 MaxForcedStrikes = 4;
 
+	/** The small town: no fronts, one weather for the whole sky. [TownGame] WeatherFronts, read when a world begins. */
+	bool GWholeSky = false;
+	/** Its first day, which stays dry. */
+	int32 GFirstDay = 0;
+
+	/** 0 to 1: how far the shower of a day in the small town has come, seldom and never on the first day. An hour to gather, an hour to go. */
+	double TownShower(uint32 Seed, double Hours)
+	{
+		const int32 Day = FMath::FloorToInt32(Hours / 24.0);
+		if (Day <= GFirstDay || BCClimate::Dice(Seed, static_cast<uint32>(Day), 0, 111) > 1.0 / 6.0)
+		{
+			return 0.0;
+		}
+		const double From = 12.0 + 4.0 * BCClimate::Dice(Seed, static_cast<uint32>(Day), 1, 111);
+		const double Hour = Hours - Day * 24.0;
+		return 0.85 * BCClimate::Smooth(From, From + 1.2, Hour) * BCClimate::Smooth(From + 4.5, From + 3.2, Hour);
+	}
+
 	double ForcedLead(EBCWeather Kind)
 	{
 		return Kind == EBCWeather::DustStorm ? 430.0 : 330.0;
 	}
 	bool ComesAsFront(const FBCForcedWeather& Weather)
 	{
-		return !Weather.bInstant && (Weather.Kind == EBCWeather::Rain || Weather.Kind == EBCWeather::Storm || Weather.Kind == EBCWeather::DustStorm);
+		return !GWholeSky && !Weather.bInstant && (Weather.Kind == EBCWeather::Rain || Weather.Kind == EBCWeather::Storm || Weather.Kind == EBCWeather::DustStorm);
 	}
 	uint8 PackShare(double Value)
 	{
@@ -87,6 +107,11 @@ void UBCEnvironmentComponent::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 void UBCEnvironmentComponent::BeginPlay()
 {
 	Super::BeginPlay();
+
+	bool bFronts = true;
+	GConfig->GetBool(TEXT("TownGame"), TEXT("WeatherFronts"), bFronts, GGameIni);
+	GConfig->GetInt(TEXT("TownGame"), TEXT("FirstDay"), GFirstDay, GGameIni);
+	GWholeSky = !bFronts && BCTestMap::IsTownGame(GetWorld());
 
 	if (GetOwner()->HasAuthority() && Seed == 0)
 	{
@@ -232,6 +257,18 @@ void UBCEnvironmentComponent::FindFronts(double Hours, double ServerSeconds, TAr
 	FBCFrontNow Sent;
 	bool bSent = false;
 	ForcedAt(ServerSeconds, OutForced, Sent, bSent);
+	if (GWholeSky)
+	{
+		// What a mission has sent goes first.
+		if (const double Shower = OutForced.bActive ? 0.0 : TownShower(Seed, Hours); Shower > 0.0)
+		{
+			OutForced.bActive = true;
+			OutForced.bEverywhere = true;
+			OutForced.Kind = EBCWeather::Rain;
+			OutForced.Weight = Shower;
+		}
+		return;
+	}
 	PlanFor(FMath::FloorToInt32(Hours / 24.0));
 	for (const FBCPlannedFront& Planned : Plan)
 	{

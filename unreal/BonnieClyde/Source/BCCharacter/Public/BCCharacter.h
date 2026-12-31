@@ -305,6 +305,9 @@ public:
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) override;
 	virtual void TurnTowards(const FVector& At, AActor* Whom = nullptr) override;
+	virtual void StepBefore(const FVector& Hand, const FVector& Front) override;
+	/** The player walks by themselves again. */
+	void EndStep() { StepUntil = 0.0; }
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
 	virtual void SetEmotion(EBCEmotion NewEmotion) override;
@@ -449,6 +452,10 @@ private:
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
 	void PlayTurned(FName Clip, float Yaw);
 	bool IsStandingUpWith() const { return GetWorld()->GetTimeSeconds() < PairUntil; }
+	/** The small step before a till, a safe or a door, see StepBefore. It is walked like any other, so the server follows by itself. */
+	void TickStep();
+	FVector StepPlace = FVector::ZeroVector;
+	double StepUntil = 0.0;
 	void StartReach(FName Clip, bool bLoop, const FVector& At, float Age);
 	bool PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds = 0.f);
 	void SetPersonCollision(bool bOn);

@@ -6,6 +6,7 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCSight.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
@@ -197,7 +198,7 @@ bool UBCStaffSubsystem::Place(const FPending& Item)
 		Spawn.Role = Trade->Kind;
 		Spawn.Faction = Trade->Kind == EBCAIRole::Guard ? EBCAIFaction::Guard : Trade->Kind == EBCAIRole::Police ? EBCAIFaction::Police : EBCAIFaction::Civilian;
 		// Not every barkeeper has something under the counter.
-		Spawn.Weapon = Trade->Weapon && (Trade->Kind != EBCAIRole::Clerk || FMath::FRand() < 0.35f) ? FName(Trade->Weapon) : NAME_None;
+		Spawn.Weapon = Trade->Weapon && !(Trade->Kind == EBCAIRole::Clerk && BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_surprises"))) && (Trade->Kind != EBCAIRole::Clerk || FMath::FRand() < 0.35f) ? FName(Trade->Weapon) : NAME_None;
 		Spawn.HomeRadius = Trade->Kind == EBCAIRole::Guard ? 150.f : 0.f;
 	}
 	ABCNPCCharacter* Person = People->Spawn(Spawn);
@@ -213,6 +214,73 @@ bool UBCStaffSubsystem::Place(const FPending& Item)
 	}
 	Staffed.FindOrAdd(Item.Building).People.Add(Person);
 	return true;
+}
+
+void UBCStaffSubsystem::ThinCounters()
+{
+	const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	struct FBehind
+	{
+		ABCNPCCharacter* Person = nullptr;
+		const FBCBuildingInfo* House = nullptr;
+	};
+	TArray<FBehind> Helpers;
+	TSet<FName> Served;
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Weak : GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPeople())
+	{
+		ABCNPCCharacter* Person = Weak.Get();
+		if (!Person || !Person->IsAliveAndUp())
+		{
+			continue;
+		}
+		const FBCBuildingInfo* House = Buildings->GetBuildingAt(Person->GetActorLocation());
+		if (!House || House->Use == TEXT("bank"))
+		{
+			continue;
+		}
+		const FName Owner = Life ? Life->GetKeeper(House->Location.IsNone() ? House->Id : House->Location) : NAME_None;
+		// Only when they really serve: an owner who has just come from home is nobody whom one could rob.
+		if (!Owner.IsNone() && Person->GetPersonId() == Owner && Person->GetAIRole() == EBCAIRole::Clerk)
+		{
+			Served.Add(House->Id);
+			continue;
+		}
+		const FName Trade = Person->GetSpawn().Trade;
+		// Cooks and waitresses are more than one, and nobody is moved out of a robbery or a story.
+		if (Person->GetAIRole() == EBCAIRole::Clerk && (Trade.IsNone() || Trade == TEXT("clerk") || Trade == TEXT("vendor")) && !Person->GetSpawn().bPersistent && !Person->GetHeldBy() && Person->GetBrain() && Person->GetBrain()->IsCalm())
+		{
+			FBehind& One = Helpers.AddDefaulted_GetRef();
+			One.Person = Person;
+			One.House = House;
+		}
+	}
+	for (const FBehind& One : Helpers)
+	{
+		bool bFirst = false;
+		if (!Leaving.Contains(One.Person))
+		{
+			bool bHad = false;
+			Served.Add(One.House->Id, &bHad);
+			bFirst = !bHad;
+		}
+		if (bFirst)
+		{
+			continue;
+		}
+		if (!IsWatched(One.Person->GetActorLocation() - FVector(0.0, 0.0, 92.0)))
+		{
+			One.Person->Destroy();
+		}
+		else if (!Leaving.Contains(One.Person))
+		{
+			// In plain sight nobody vanishes: out by the door.
+			Leaving.Add(One.Person);
+			const FVector Door = One.House->Entrance.GetLocation();
+			One.Person->CommandMove(Door + (Door - One.House->Transform.GetLocation()).GetSafeNormal2D() * 900.0, false, TFunction<void(bool)>());
+		}
+	}
+	Leaving.RemoveAll([](const TWeakObjectPtr<ABCNPCCharacter>& One) { return !One.IsValid(); });
 }
 
 void UBCStaffSubsystem::Tick(float DeltaTime)
@@ -248,6 +316,10 @@ void UBCStaffSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	Timer = 0.7f;
+	if (BCTestMap::IsTownGame(GetWorld()))
+	{
+		ThinCounters();
+	}
 	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
 	TArray<FBCAIPlayer> Players;
 	People->GetPlayers(Players);

@@ -156,6 +156,8 @@ private:
 	/** ABCMissionRun::LostParts when this step began. */
 	int32 LostSeen = 0;
 	bool bHelped = false;
+	/** The picture of the money going into the bag has been taken. */
+	bool bPictured = false;
 	bool bChecked = false;
 	FString Name;
 	FString Doubt;

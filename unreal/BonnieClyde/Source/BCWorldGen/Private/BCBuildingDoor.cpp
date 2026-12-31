@@ -14,6 +14,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
@@ -226,6 +227,7 @@ void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	GetWorldTimerManager().ClearTimer(CloseTimer);
 	GetWorldTimerManager().ClearTimer(CardTimer);
 	GetWorldTimerManager().ClearTimer(WaitTimer);
+	GetWorldTimerManager().ClearTimer(BlockTimer);
 	if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
 	{
 		if (bWouldClose)
@@ -485,6 +487,11 @@ float ABCBuildingDoor::ReceiveCombatDamage(const FBCDamageInfo& Info)
 void ABCBuildingDoor::OnSensorBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	const APawn* Person = Cast<APawn>(OtherActor);
+	if (Person && Person->IsPlayerControlled() && Setup.bOutside && !GetWorldTimerManager().IsTimerActive(BlockTimer))
+	{
+		BlockedFor = 0;
+		GetWorldTimerManager().SetTimer(BlockTimer, this, &ABCBuildingDoor::WatchCar, 1.f, true);
+	}
 	if (!Person || Person->IsPlayerControlled() || State.Pose != EBCDoorPose::Closed)
 	{
 		return;
@@ -493,6 +500,32 @@ void ABCBuildingDoor::OnSensorBegin(UPrimitiveComponent* OverlappedComponent, AA
 	{
 		// Without a mind yet, or it is locked just now: looked at again as long as they stand there.
 		WatchWaiting();
+	}
+}
+
+void ABCBuildingDoor::WatchCar()
+{
+	TArray<AActor*> People;
+	Sensor->GetOverlappingActors(People, APawn::StaticClass());
+	if (!People.ContainsByPredicate([](const AActor* One) { const APawn* Person = Cast<APawn>(One); return Person && Person->IsPlayerControlled(); }))
+	{
+		GetWorldTimerManager().ClearTimer(BlockTimer);
+		return;
+	}
+	// The street is on the side that has no room.
+	const FVector Out = GetActorForwardVector() * (Setup.RoomA.IsNone() || Setup.RoomA == TEXT("out") ? -1.0 : 1.0);
+	TArray<FOverlapResult> Found;
+	GetWorld()->OverlapMultiByObjectType(Found, GetActorLocation() + Out * 90.0 + FVector(0.0, 0.0, 90.0), GetActorQuat(), FCollisionObjectQueryParams(ECC_Vehicle), FCollisionShape::MakeBox(FVector(70.0, Setup.Width * 0.5, 60.0)));
+	IBCVehicleInterface* Car = nullptr;
+	for (const FOverlapResult& One : Found)
+	{
+		Car = Car ? Car : Cast<IBCVehicleInterface>(One.GetActor());
+	}
+	BlockedFor = Car ? BlockedFor + 1 : 0;
+	if (BlockedFor >= 5)
+	{
+		// Nobody is shut in by a car. Each second another push, about a metre, until there is room.
+		Car->PushAside(Out * 350.0);
 	}
 }
 

@@ -724,6 +724,15 @@ OutFuzz = Fuzz * (1 - mouth) * (1 - 0.7 * saturate(Wetness)) * lerp(1.0, 1.5, sa
 return c;
 """)
 
+# On an open street a face in the shade of an awning gets 5 to 10 percent of what one in the sun gets, measured in shots/hands_1/app1_mug.jpg: right for a street and too little for a story. Film
+# people hold a white board beside the camera. This is that board: a third of ordinary shade, only within five to eight metres, from the front, on skin and eyes alone, and hardly any at night.
+kind('FaceFill', dict(Albedo='float3', N='float3', V='float3', Depth='float', Eye='float', Night='float', On='float'), {}, """
+float front = 0.30 + 0.70 * saturate(dot(normalize(N), normalize(V)));
+float near = smoothstep(800.0, 500.0, Depth);
+// As a share of what the lens is set to, so that it is as weak in a cellar as at noon.
+return Albedo * front * near * lerp(0.34, 0.05, saturate(Night)) * On / max(Eye, 0.0000001);
+""")
+
 # ---------------------------------------------------------------- clothes of people
 kind('Garment', dict(
     Tex='float3', Tint='float3', RoughIn='float', AO='float', N='float3', UV='float2', UVX='float2', UVY='float2', Weave='Texture2D', WeaveN='Texture2D', Masks1='Texture2D',

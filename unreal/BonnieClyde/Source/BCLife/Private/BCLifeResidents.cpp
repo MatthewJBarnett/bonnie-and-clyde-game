@@ -954,7 +954,8 @@ void UBCLifeSubsystem::Die(FBCResidentState& Resident, AActor* By)
 	if (!Life.Work.GetId().IsNone() && KeeperOf(Life.Work.GetId()).IsNone())
 	{
 		FBCPlaceRecord& Record = Places.FindOrAdd(Life.Work.GetId());
-		Record.ShutUntil = FMath::Max(Record.ShutUntil, Now() + 60.f);
+		// Somebody else stands behind the counter then.
+		Record.ShutUntil = FMath::Max(Record.ShutUntil, ShutUntilAfter(60.f));
 		Record.KeeperDied = Now();
 	}
 	PublishDead();

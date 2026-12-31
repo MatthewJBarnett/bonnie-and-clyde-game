@@ -229,6 +229,11 @@ bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 	{
 		return false;
 	}
+	if (const FBCPlaceNote* Note = BCTestMap::IsTownGame(GetWorld()) && GetState() ? GetState()->FindNote(Place.Id) : nullptr; Note && Note->ClosedUntil > GetGameHours())
+	{
+		// Robbed today. The doors know it as well (UBCBuildingSubsystem::IsOpen).
+		return false;
+	}
 	for (const FBCDatedEvent& Event : BCEconomyTables::GetEvents(this))
 	{
 		bool bOther = false;
@@ -714,7 +719,7 @@ void UBCEconomySubsystem::ServerStaff()
 				if (Mark.Kind == TEXT("work") && Working.Contains(Mark.Role) && Clerks < WantClerks)
 				{
 					const bool bManager = bBank && Clerks == WantClerks - 1;
-					Spawn(Mark, EBCAIRole::Clerk, bBank ? FName(TEXT("banker")) : FName(TEXT("man_town")), Profile && Profile->bArmedClerk ? FName(TEXT("shotgun")) : NAME_None, bManager ? FString(TEXT("Bank manager")) : bBank ? FString(TEXT("Teller")) : Trade ? Trade->Keeper : FString(TEXT("Clerk")));
+					Spawn(Mark, EBCAIRole::Clerk, bBank ? FName(TEXT("banker")) : FName(TEXT("man_town")), Profile && Profile->bArmedClerk && !BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_surprises")) ? FName(TEXT("shotgun")) : NAME_None, bManager ? FString(TEXT("Bank manager")) : bBank ? FString(TEXT("Teller")) : Trade ? Trade->Keeper : FString(TEXT("Clerk")));
 					++Clerks;
 				}
 				else if (Mark.Kind == TEXT("guard") && Guards < WantGuards)
@@ -933,7 +938,8 @@ void UBCEconomySubsystem::UseMark(uint32 Fixture, uint8 Bits, float Days)
 	if (UBCInteractionServiceBase* Things = GetThings())
 	{
 		Things->SetMarkBits(Fixture, Things->GetMarkBits(Fixture) | Bits);
-		Used.Add(Fixture, (Game ? Game->Day : 0) + FMath::Max(1, FMath::CeilToInt32(Days)));
+		// In the small game a store has money again on the next morning.
+		Used.Add(Fixture, (Game ? Game->Day : 0) + (BCTestMap::IsTownGame(GetWorld()) ? 1 : FMath::Max(1, FMath::CeilToInt32(Days))));
 	}
 }
 

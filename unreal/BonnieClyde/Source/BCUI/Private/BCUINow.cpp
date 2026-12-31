@@ -43,7 +43,12 @@ void UBCUISubsystem::SayNow()
 		return;
 	}
 	const FBCUIMarker* Work = Hud.Markers.IsValidIndex(Hud.JobOf) ? &Hud.Markers[Hud.JobOf] : nullptr;
-	if (Work)
+	// The same order as in ChooseGoal, or the words and the line would lead to two places.
+	if (Hud.Markers.IsValidIndex(Hud.GoalOf) && Hud.Markers[Hud.GoalOf].Id == TEXT("run_store"))
+	{
+		Hud.Now = TEXT("Rob a *store*.");
+	}
+	else if (Work)
 	{
 		const FString Who = Work->Card.Giver.IsEmpty() ? FString(TEXT("the mark")) : Work->Card.Giver;
 		Hud.Now = (FVector::Dist2D(Work->Position, Hud.Place) < 600.0 ? TEXT("Talk to *") : TEXT("Go to *")) + Who + TEXT("*.");

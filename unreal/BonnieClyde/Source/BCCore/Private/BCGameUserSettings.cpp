@@ -221,6 +221,10 @@ void UBCGameUserSettings::ApplyFeatures() const
 	// Not a scalability variable in 5.8, so DefaultScalability.ini cannot set it.
 	constexpr float PixelsPerEdge[] = { 2.5f, PLATFORM_MAC ? 1.6f : 2.f, 1.4f, 1.f, 1.f };
 	SetConsoleVariable(TEXT("r.Nanite.MaxPixelsPerEdge"), PixelsPerEdge[FMath::Clamp(static_cast<int32>(Preset), 0, 4)]);
+	// What the rays can meet, not scalability variables either: nothing further than 120 m (74,000 instances at the bank of Dallas, 256,000 within 200 m), and nothing that looks smaller than
+	// 2 degrees. Things on the screen are found without them. BCFrameKeeper goes lower for a while.
+	SetConsoleVariable(TEXT("r.RayTracing.Culling.Radius"), Preset == EBCGraphicsPreset::Cinematic ? 30000.f : 12000.f);
+	SetConsoleVariable(TEXT("r.RayTracing.Culling.Angle"), Preset == EBCGraphicsPreset::Cinematic ? 1.f : Preset <= EBCGraphicsPreset::Medium ? 3.f : 2.f);
 	if (Preset != EBCGraphicsPreset::Cinematic)
 	{
 		// The light of the sky, taken anew in six parts of which two are made in a frame: it is three frames behind, which nobody sees.

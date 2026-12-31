@@ -160,3 +160,20 @@ Written on 31 December 2026, not compiled and not played.
 - In the small game a sentence is 35 s at most (`LongestSentence`).
 - **The guard for everything**, `ABCPlayerController::WatchStuck`: whoever blocks the keys says so in every frame; after about 10 s without that, or with locked feet and no reason, all is let go. The log says `Stuck: ...` and by whom.
 - Test: `Scripts/check_next.sh shot`.
+
+## What would look silly in a chase, 31 December 2026 (by code; not compiled, not seen)
+Line numbers are those before the change. Worst first.
+| | What a player would see | Where | State |
+|---|---|---|---|
+| 1 | Police cars mow down townspeople: people jump aside only for cars with a player at the wheel | `BCPerceptionSubsystem.cpp:667`, `UpdateCars` | changed |
+| 2 | A police car drives into the same house again and again for about eight seconds, because the player is behind it | `BCLawDirector.cpp:1626`, `Pursue`; `:1247` | changed: round by the road after the first bump; close by they get out after the second |
+| 3 | The stars are gone, and the police cars drive on to where the player hides | `BCLawDirector.cpp:1310`, `GoHome` | changed |
+| 4 | Officers get in and out of cars in one moment, from up to 2.6 m away: they vanish and sit | `BCLawMan.cpp:380`, `Board`; `BCNPCCharacter.cpp:488`, `SetVehicle` | open: needs the clips of the doors |
+| 5 | A police car leaves over the edge of the ground, where the town by itself ends | `BCLawDirector.cpp:1344`, `GoHome` | changed |
+| 6 | After the chase, or in a search, somebody walks against a wall on the spot | `BCLawMan.cpp:301`, `OffDuty`; `:331`, `Search` | changed |
+| 7 | Officers walk off and leave their car in the street, because it stands 50 m away | `BCLawDirector.cpp:1326`, `GoHome` | changed: 90 m |
+| 8 | In a long search they get in and out of the car every forty seconds | `BCLawDirector.cpp:1263`, `Run`, `Fmod(Unit.InState, 40.f)` | open |
+| 9 | Five cars come out of the same one or two streets and stand in a row, because Grapevine has only one road out | `BCLawDirector.cpp`, `FindSpawnRoad` | open: look at a picture first |
+| 10 | Two officers on foot appear from between the houses, though no car came | `BCLawDirector.cpp:746`, `SeeToIt` | left: better than nobody |
+
+**Right by code:** they arrive out of sight, 140 to 225 m away, on the road and in their lane; stop across the street 11 to 15 m away; take cover, fire in bursts and take turns. No shots through houses or through each other (`AttackTarget`, `bClear`, `bFriendInWay`). Sirens go off with the stars, and each unit is taken away once nobody sees it.

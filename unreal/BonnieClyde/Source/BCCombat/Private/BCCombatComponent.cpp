@@ -36,6 +36,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -168,6 +169,7 @@ void UBCCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCCombatComponent, WoundBits, All);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCCombatComponent, GrapplePartner, All);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCCombatComponent, bIsHeld, All);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCCombatComponent, WoundEcho, All);
 
 	FDoRepLifetimeParams Others;
 	Others.bIsPushBased = true;
@@ -253,6 +255,7 @@ void UBCCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		TickTrigger();
 		TickThrow();
 		TickRecoil(DeltaTime);
+		TickPutAway();
 	}
 	TickReload();
 	if (IsServer())
@@ -1580,6 +1583,60 @@ void UBCCombatComponent::SetDamageTakenScale(FName Source, float Scale)
 	}
 }
 
+void UBCCombatComponent::TellWound(const FBCDamageInfo& Info)
+{
+	++WoundEcho.Counter;
+	WoundEcho.At = Info.Location - GetOwner()->GetActorLocation();
+	WoundEcho.Way = Info.Direction.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	WoundEcho.By = Info.Instigator;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UBCCombatComponent, WoundEcho, this);
+	// The dead are sent only twice a second.
+	GetOwner()->ForceNetUpdate();
+}
+
+void UBCCombatComponent::OnRep_Wound()
+{
+	const bool bNew = WoundEcho.Counter != WoundSeen;
+	WoundSeen = WoundEcho.Counter;
+	const APawn* Shooter = Cast<APawn>(WoundEcho.By);
+	// The first value a newcomer receives is history. Whoever fired has seen it already.
+	if (!bNew || Now() - Born < 1.0 || !GetOwner() || (Shooter && Shooter->IsLocallyControlled()))
+	{
+		return;
+	}
+	if (UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this))
+	{
+		FX->Blood(GetOwner()->GetActorLocation() + FVector(WoundEcho.At), FVector(WoundEcho.Way), 1.f);
+	}
+}
+
+void UBCCombatComponent::TickPutAway()
+{
+	const APlayerController* Player = GetOwningPlayer();
+	if (!Player)
+	{
+		return;
+	}
+	constexpr double PutAwaySeconds = 20.0;
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	// Whoever fills sacks at the safe still holds up the bank.
+	const IBCEconomyInterface* Tills = IBCEconomyInterface::Get(this);
+	const bool bRobs = Tills && Tills->GetRobberies().ContainsByPredicate([Player](const FBCRobberyView& One)
+	{
+		return One.Phase == EBCRobberyPhase::Inside && One.Crew.ContainsByPredicate([Player](const FBCHeistMember& Member) { return Member.Player == Player->PlayerState; });
+	});
+	const bool bNeeded = bRobs || IsHolstered() || Condition != EBCCondition::Able || !FBCWeapons::Get(EquippedIndex()).IsGun() || bTrigger || HasBit(BCStateBit::Aiming) || IsReloading() || GrapplePartner || GetVehicle()
+		|| GetSuppression() > 0.f || Now() - LastShot < 1.0 || GetSight() == EBCSight::Person || (Law && Player->PlayerState && Law->GetHeat(Player->PlayerState) > 0.05f);
+	if (bNeeded)
+	{
+		UnusedSince = Now();
+	}
+	else if (Now() - UnusedSince > PutAwaySeconds)
+	{
+		SetHolstered(true);
+	}
+}
+
 float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 {
 	if (!IsServer() || Condition == EBCCondition::Dead || Condition == EBCCondition::Down || Info.Amount <= 0.f || !GetOwner())
@@ -1646,6 +1703,10 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		if (!bPlayer && (bBullet || bBlow) && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered))
 		{
 			// The story protects them, but nobody stands there as if nothing had happened.
+			if (bBullet)
+			{
+				TellWound(Info);
+			}
 			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 			if (Attacker && Attacker != this && Attacker->GetOwningPlayer())
 			{
@@ -1664,6 +1725,10 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	}
 
 	HurtAt = Now();
+	if (bBullet)
+	{
+		TellWound(Info);
+	}
 	const float Before = GetHealth();
 	const bool bFinishes = Amount >= Before;
 	const bool bHead = Info.Part == EBCBodyPart::Head;
@@ -1792,6 +1857,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 void UBCCombatComponent::ClientHurt_Implementation(FVector_NetQuantize From, float Amount)
 {
 	HurtEvent.Broadcast(From, Amount);
+	UnusedSince = Now();
 	if (!IsServer())
 	{
 		// The server has already played it on its own machine and on everybody else's.

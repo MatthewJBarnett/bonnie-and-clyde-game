@@ -61,13 +61,13 @@ All keys: [keys-card.md](keys-card.md), made from the table. The tables further 
 `Scripts/check_next.sh keys`, two minutes at most, last of the steps for one player: a tap where E must be held; a full, a moving and a burning car; a saved game loaded in the middle of the first scene, then E, Q and Enter; an officer's question over the open map, closed by somebody else. Not in it, for the hand: a gamepad, the list of E against a question, the chair at the card table.
 
 ## A MacBook without a mouse
-From the code, not tried by hand. The first page of the game asks once how somebody plays. "On a laptop, without a mouse" (`input.play` = 1, `UBCInputSubsystem::SetOneHand`) follows one rule: **the right hand only looks, on the trackpad or on the arrow keys; the left hand does the rest, and holds nothing down that it could tap.** Keys that somebody has changed stay changed.
+From the code, not tried by hand. On a Mac this is how the game begins, and a mouse works beside it without a choice: the key for aiming tapped (F, two fingers) stays on, held longer than 0.35 s (the right button) it aims until it is let go. What only a mouse can do, both buttons at once or a third one, brings its speed, its wheel and its words until the game ends. "Trackpad or keys only" (`input.play` = 1, `UBCInputSubsystem::SetOneHand`) follows one rule: **the right hand looks and clicks, on the trackpad or with the arrow keys and Return; the left hand does the rest, and nothing needs two fingers held at once.** Keys that somebody has changed stay changed.
 
 | | Mouse | Trackpad or keys only |
 |---|---|---|
-| Look, also in a car | move | one finger, twice as far as a mouse for the same way; or arrow keys: 33 degrees a second at first, 139 after half a second, stops at once, diagonal too |
-| Aim | right button, held | F: once to start, once to stop. Running, putting the gun away, falling, getting in or out stop it too. Two fingers do the same |
-| Shoot | left button | Space while aiming (at the wheel it stays the brake); a click; Return |
+| Look, also in a car | move | one finger, twice as far as a mouse for the same way, a quick swipe up to 1.6 times further still; or arrow keys: 33 degrees a second at first, 139 after half a second, stops at once, diagonal too |
+| Aim | right button, held | F: once to start, once to stop. Running, putting the gun away, falling, getting in or out stop it too. Two fingers do the same; held, they aim until let go |
+| Shoot | left button | A click (or Return): the gun comes up by itself, with help for the aim, and goes down 1.5 s after the last shot. After F, Space shoots too (at the wheel it stays the brake) |
 | Help for the aim | none | the same as with a gamepad, no more |
 | Strike | V | V |
 | View through the eyes (extra) | comma | comma |
@@ -86,11 +86,11 @@ From the code, not tried by hand. The first page of the game asks once how someb
 |---|---|---|---|
 | Walk, run, look | W A S D, Shift | looks | no |
 | Talk to Knuckles, choose | E, 1 to 4 | | no |
-| Shoot while walking | W A S D, F tapped, Space | looks | before: yes, two fingers held and one clicking, or Shift, Return and arrows with one hand |
+| Shoot while walking | W A S D | looks and clicks | before: yes, two fingers held and one clicking, or Shift, Return and arrows with one hand |
 | Threaten the clerk and empty the till | F tapped, then E held | keeps looking | before: yes, aim and E held together |
 | Weapon wheel | Tab held | points | no |
 | Drive, corner with the handbrake | W A D, Space | looks, or rests | no |
-| Shoot as a passenger | F tapped, Space | looks | before: yes |
+| Shoot as a passenger | | looks and clicks | before: yes |
 | Shoot at the wheel | W A D, F tapped | looks and clicks | tight: slow down first |
 | Bandage a friend in the car | Space held, gun down | | no |
 

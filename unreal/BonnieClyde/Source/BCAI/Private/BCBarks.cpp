@@ -28,10 +28,12 @@ namespace
 	constexpr double WordRest = 1500.0;
 	/** Small talk, and with it every joke: once in an evening. */
 	constexpr double ChatRest = 10800.0;
+	/** One of the ten in the Grapevine game: nothing twice in an hour. */
+	constexpr double PartnerRest = 3600.0;
 	/** Small talk of up to this many letters is only a word: "Good evening." */
 	constexpr int32 ShortLine = 24;
 
-	enum class ERest : uint8 { Urgent, Word, Chat };
+	enum class ERest : uint8 { Urgent, Word, Chat, Partner };
 
 	ERest RestFor(FName Event)
 	{
@@ -76,7 +78,7 @@ namespace
 		for (int32 Index = 0; Index < Lines.Num(); ++Index)
 		{
 			const double* At = BarksSaid.Find(GetTypeHash(Lines[Index]));
-			const double Pause = Rest == ERest::Urgent ? UrgentRest : Rest == ERest::Word || Lines[Index].Len() <= ShortLine ? WordRest : ChatRest;
+			const double Pause = Rest == ERest::Partner ? PartnerRest : Rest == ERest::Urgent ? UrgentRest : Rest == ERest::Word || Lines[Index].Len() <= ShortLine ? WordRest : ChatRest;
 			if (!At || Now - *At >= Pause)
 			{
 				Free.Add(Index);
@@ -214,7 +216,7 @@ namespace
 	{
 		const FTable& Table = GetTable(Person);
 		const FKeyOf Key(Role, Event);
-		const ERest Rest = RestFor(Event);
+		const ERest Rest = !Cast<ABCNPCCharacter>(Person) && BCTestMap::IsTownGame(Person->GetWorld()) ? ERest::Partner : RestFor(Event);
 		TArray<FString> Fitting;
 		if (const TArray<FSometimes>* Some = Table.Sometimes.Find(Key))
 		{

@@ -389,7 +389,7 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 			Threat.InputAction = BCInput::Aim;
 			// Without a mouse the key is tapped, and stays.
 			const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player);
-			Threat.bHold = !Screen || Screen->GetSetting(TEXT("input.aim_toggle"), 0.f) < 0.5f;
+			Threat.bHold = !Screen || Screen->GetSetting(TEXT("input.aim_toggle"), 0.f) < 0.5f || Screen->GetSetting(TEXT("input.mouse_now"), 0.f) > 0.5f;
 			// The mark and the goal say at whom.
 			Threat.Text = Run->Markers[0].Label.IsEmpty() ? FString(TEXT("Aim")) : TEXT("Aim at ") + Run->Markers[0].Label;
 			Threat.Priority = 5;
@@ -794,6 +794,11 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Title = Run->Words(Def->Title);
 		Out.Date = DateOf(*Def);
 		Out.Text = Run->Result.Text;
+		if (BCTestMap::IsTownGame(GetWorld()))
+		{
+			// One word, as everybody knows it.
+			Out.Text = Out.Text == TEXT("You were arrested.") ? FString(TEXT("Arrested")) : Out.Text == TEXT("You didn't make it.") || Out.Text == TEXT("Everybody was shot.") ? FString(TEXT("Dead")) : Out.Text;
+		}
 		Out.bFailed = true;
 		Out.bCanPass = Run->Ballot.Options.Num() > 2;
 		int32 Votes = 0;

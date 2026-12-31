@@ -10,7 +10,7 @@ Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy 
 | Compass: a thin line with N, NE ..., the mark of the goal | top middle | always | letters only |
 | Mark over the goal | in the world | while there is a goal | "120 yd" |
 | Goal | bottom middle | five seconds when new, again on H or after 60 s without progress (then mark and route light up once); the last half minute of a time limit all the time | two to six |
-| Button | at the thing itself | within 3 m, looking at it; one at a time | E and one to three |
+| Button | at the thing itself; beside one's own back when that is in front of it | within 3 m, looking at it; one at a time | E and one to three |
 | Why not | where the button was | two seconds, when what one just pressed did nothing; instead of the button | the reason, grey, two to seven words, no key |
 | Dot, cross while aiming | middle | gun in the hand | none |
 | Gun, "6 / 30" | top right | gun in the hand | numbers |

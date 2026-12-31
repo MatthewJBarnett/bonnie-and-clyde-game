@@ -6,7 +6,9 @@
 #include "BCTestMap.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
+#include "BCMissionRun.h"
 #include "BCMissionWorld.h"
+#include "BCMissionsComponent.h"
 #include "BCFall.h"
 #include "BCReady.h"
 #include "BCMoveStrip.h"
@@ -17,6 +19,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CollisionShape.h"
 #include "Camera/PlayerCameraManager.h"
@@ -63,6 +66,15 @@ namespace BCNextCheck
 {
 	const FName LawReason = TEXT("next_check");
 	const FName Store = TEXT("grapevine_store");
+	/** Whoever is hit by a bullet or a car lies no further off than this, cm. */
+	constexpr double FarthestFall = 1200.0;
+
+	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
+	bool IsLying(const APawn& Person)
+	{
+		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
+		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
+	}
 
 	FString Folder()
 	{
@@ -176,8 +188,8 @@ double FBCNextCheck::LimitOf(FName Step)
 	}
 	if (Step == TEXT("runover"))
 	{
-		// 21 meetings of up to nine seconds
-		return 260.0;
+		// 21 meetings of about four seconds, eight at most
+		return 200.0;
 	}
 	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
 }
@@ -206,7 +218,9 @@ bool FBCNextCheck::Tick()
 	if (!bBegun)
 	{
 		bBegun = true;
-		bReady = false;
+		bReady = bClean = bPictured = false;
+		CleanPart = 0;
+		Dirt.Reset();
 		Part = 0;
 		Count = 0;
 		for (double& One : Measured)
@@ -227,7 +241,7 @@ bool FBCNextCheck::Tick()
 	if (bNeedsGame && !bReady)
 	{
 		// Not on the account of the step: a world may have to be opened first.
-		if (IsReady())
+		if (IsReady() && Clean())
 		{
 			bReady = true;
 			StepSince = PartSince = Now;
@@ -253,8 +267,8 @@ bool FBCNextCheck::Tick()
 	}
 	AllUp();
 	Strip.Reset();
-	Write(FString::Printf(TEXT("%s %s: %s"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Note));
-	if (FApp::CanEverRender())
+	Write(FString::Printf(TEXT("%s %s: %s%s [%.0f s]"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Dirt, *Note, Now - StepSince));
+	if (FApp::CanEverRender() && (Result == EResult::No || !bPictured))
 	{
 		FScreenshotRequest::RequestScreenshot(BCNextCheck::Folder() / FString::Printf(TEXT("%s_%s.png"), *Step.ToString(), Result == EResult::Yes ? TEXT("yes") : TEXT("NO")), true, false);
 	}
@@ -456,6 +470,188 @@ bool FBCNextCheck::IsReady()
 	return Now - StepSince > 1.0 && FMath::Abs(Me()->GetVelocity().Z) < 10.0;
 }
 
+int32 FBCNextCheck::Sweep() const
+{
+	TArray<AActor*> Away;
+	for (TActorIterator<APawn> It(World()); It; ++It)
+	{
+		APawn* Other = *It;
+		const double Metres = FVector::Dist2D(Other->GetActorLocation(), Me()->GetActorLocation()) / 100.0;
+		if (Other == Me() || Metres > 150.0)
+		{
+			continue;
+		}
+		if (IBCAIPerson* Person = Cast<IBCAIPerson>(Other))
+		{
+			const EBCAIBehavior Does = Person->GetBehavior();
+			const bool bHostile = Person->GetEnemyActor() != nullptr || Does == EBCAIBehavior::Combat;
+			const bool bAfraid = Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower || Does == EBCAIBehavior::Surrender;
+			if (BCMissionWorld::VehicleOf(Other))
+			{
+				// Whoever sits in a car leaves with it.
+				continue;
+			}
+			if (Person->IsEssential() && Person->IsAliveAndUp())
+			{
+				if (bHostile)
+				{
+					Person->SetEnemy(nullptr);
+				}
+				continue;
+			}
+			if (!Person->IsAliveAndUp() || bHostile || (bAfraid && Metres < 40.0))
+			{
+				Away.Add(Other);
+			}
+		}
+		else if (Cast<IBCVehicleInterface>(Other) && Metres < 60.0 && BCMissionWorld::IsWrecked(Other) && BCMissionWorld::VehicleOf(Me()) != Other)
+		{
+			Away.Add(Other);
+		}
+	}
+	for (AActor* One : Away)
+	{
+		One->Destroy();
+	}
+	return Away.Num();
+}
+
+bool FBCNextCheck::Clean()
+{
+	const double Now = FPlatformTime::Seconds();
+	IBCCombatantInterface* Body = IBCCombatantInterface::Get(Me());
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	const APlayerState* Mine = Player()->PlayerState;
+	if (bClean || !Body || !Mine)
+	{
+		return bClean;
+	}
+	if (CleanPart == 0)
+	{
+		CleanSince = Now;
+		CleanPart = 1;
+	}
+	if (CleanPart == 1)
+	{
+		if (Law && Law->GetCustody(Mine) != EBCCustody::Free && Now - CleanSince < 20.0)
+		{
+			// Handcuffs from the step before: they come off by themselves.
+			return false;
+		}
+		if (UBCMissionsComponent* Work = UBCMissionsComponent::Get(World()))
+		{
+			if (const ABCMissionRun* Run = Work->FindRunOf(Mine))
+			{
+				Work->RunUIAction(Player(), TEXT("mission.quit"), Run->MissionId, 0);
+			}
+		}
+		if (Law)
+		{
+			Law->ClearHeat(Mine);
+		}
+		if (Body->GetCondition() != EBCCondition::Able)
+		{
+			Body->Revive(Body->GetMaxHealth());
+		}
+		Body->RestoreHealth(Body->GetMaxHealth());
+		Body->SetHolstered(true);
+		GEngine->Exec(World(), TEXT("BC.Weather Clear 600 now"));
+		if (ABCGameState* Clock = World()->GetGameState<ABCGameState>(); Clock && (Clock->Hour < 9.f || Clock->Hour > 12.f))
+		{
+			Clock->SetClock(Clock->Day, 10.f);
+		}
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+		if (const FBCPlace* Place = Things ? Things->FindPlace(BCNextCheck::Store) : nullptr)
+		{
+			if (IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World()))
+			{
+				// The step before may have robbed it, and then it is closed until the next morning.
+				Economy->ResetRobbery(BCNextCheck::Store);
+			}
+			const FVector Door = Place->GetDoorLocation();
+			Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 600.0, Door);
+		}
+		Sweep();
+		CleanPart = 2;
+		CleanSince = Now;
+		return false;
+	}
+	if (Now - CleanSince < 1.0)
+	{
+		return false;
+	}
+	const bool bWanted = Law && Law->GetHeat(Mine) > 0.05f;
+	const int32 Left = Sweep();
+	if ((Left > 0 || bWanted) && Now - CleanSince < 8.0)
+	{
+		return false;
+	}
+	if (bWanted)
+	{
+		Dirt = TEXT("(began with the police after the player) ");
+	}
+	else if (Left > 0)
+	{
+		Dirt = TEXT("(began with somebody hostile, afraid or dead near by) ");
+	}
+	bClean = true;
+	return true;
+}
+
+void FBCNextCheck::Moment()
+{
+	if (!bPictured && FApp::CanEverRender() && Steps.IsValidIndex(At))
+	{
+		bPictured = true;
+		FScreenshotRequest::RequestScreenshot(BCNextCheck::Folder() / Steps[At].ToString() + TEXT("_moment.png"), true, false);
+	}
+}
+
+bool FBCNextCheck::FindWay(double Length, FVector& OutWay) const
+{
+	const FVector Feet = Me()->GetActorLocation() - FVector(0.0, 0.0, 90.0);
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCFreeWay), false, Me());
+	for (int32 Turn = 0; Turn < 24; ++Turn)
+	{
+		const FVector Way = FRotator(0.0, Player()->GetControlRotation().Yaw + Turn * 15.0, 0.0).Vector();
+		FVector Spot = Feet + Way * Length;
+		FHitResult Hit;
+		// Four metres more, for the fall.
+		if (BCMissionWorld::HasFloor(World(), Spot) && FMath::Abs(Spot.Z - Feet.Z) < 120.0
+			&& !World()->LineTraceSingleByChannel(Hit, Feet + FVector(0.0, 0.0, 110.0), Feet + FVector(0.0, 0.0, 110.0) + Way * (Length + 400.0), ECC_Visibility, Query))
+		{
+			OutWay = Way;
+			return true;
+		}
+	}
+	return false;
+}
+
+APawn* FBCNextCheck::MakeStranger(double Ahead) const
+{
+	IBCAIService* People = IBCAIService::Get(World());
+	FVector Way;
+	if (!People || !FindWay(Ahead, Way))
+	{
+		return nullptr;
+	}
+	FVector Spot = Me()->GetActorLocation() - FVector(0.0, 0.0, 90.0) + Way * Ahead;
+	BCMissionWorld::HasFloor(World(), Spot);
+	FBCAISpawn One;
+	One.Transform = FTransform((-Way).Rotation(), Spot + FVector(0.0, 0.0, 95.0));
+	One.Seed = 7100 + At;
+	One.Bravery = 0.3f;
+	One.bPersistent = false;
+	return People->SpawnNPC(One);
+}
+
+FVector FBCNextCheck::BodyOf(const APawn& Person)
+{
+	const USkeletalMeshComponent* Mesh = Person.FindComponentByClass<USkeletalMeshComponent>();
+	static const FName Hips(TEXT("hips"));
+	return Mesh && Mesh->GetBoneIndex(Hips) != INDEX_NONE ? Mesh->GetBoneLocation(Hips) : Person.GetActorLocation();
+}
+
 // ---------------------------------------------------------------- the steps
 
 FBCNextCheck::EResult FBCNextCheck::Title()
@@ -644,10 +840,81 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
 		if (Clip < Before)
 		{
 			AllUp();
-			Arms->SetHolstered(true);
-			return EResult::Yes;
+			Next();
+			return EResult::Going;
 		}
 		return T() > 3.0 ? EResult::No : EResult::Going;
+	}
+	else if (Part == 4 && T() > 0.5)
+	{
+		// And now at somebody, seven metres away.
+		Clerk = MakeStranger(700.0);
+		if (!Clerk.IsValid())
+		{
+			Note = TEXT("there is no room for somebody to shoot at");
+			return T() > 5.0 ? EResult::No : EResult::Going;
+		}
+		Count = 0;
+		RunFalls = BCFall::GetLast().Falls;
+		RunStill = -1.0;
+		Next();
+	}
+	else if (Part == 5)
+	{
+		if (!Clerk.IsValid())
+		{
+			Note = TEXT("the one who was to be shot is gone");
+			return EResult::No;
+		}
+		LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 20.0));
+		Key(EKeys::RightMouseButton, true);
+		if (BCNextCheck::IsLying(*Clerk))
+		{
+			RunHitAt = BodyOf(*Clerk);
+			Key(EKeys::LeftMouseButton, false);
+			Next();
+		}
+		else if (T() > 6.0)
+		{
+			AllUp();
+			Note = FString::Printf(TEXT("%d shots at somebody seven metres away, and they do not fall"), Count);
+			return EResult::No;
+		}
+		else if (T() > 1.2)
+		{
+			const bool bPull = FMath::Fmod(T() - 1.2, 0.9) < 0.15;
+			Count += bPull && !Held.Contains(EKeys::LeftMouseButton) ? 1 : 0;
+			Key(EKeys::LeftMouseButton, bPull);
+		}
+	}
+	else if (Part == 6)
+	{
+		if (T() > 0.25)
+		{
+			Moment();
+		}
+		if (!Clerk.IsValid())
+		{
+			Note = TEXT("the body is gone before it lies still");
+			return EResult::No;
+		}
+		RunRest = FVector::Dist2D(BodyOf(*Clerk), RunHitAt);
+		if (RunStill < 0.0 && (BCFall::GetLast().Falls != RunFalls || !BCNextCheck::IsLying(*Clerk) || !FApp::CanEverRender()))
+		{
+			RunStill = T();
+		}
+		const bool bStill = RunStill >= 0.0 && T() > RunStill + 0.3;
+		if (bStill || T() > 6.0)
+		{
+			AllUp();
+			Arms->SetHolstered(true);
+			const bool bNear = RunRest <= BCNextCheck::FarthestFall;
+			Note = FString::Printf(TEXT("somebody seven metres away falls after %d shots and lies %.1f m from there%s. The gun is at the eye after %.2f s and kicks up by %.1f degrees"), Count, RunRest * 0.01,
+				!bNear ? TEXT(", which is too far") : bStill ? TEXT("") : TEXT(", but does not come to rest"), Measured[0], Measured[2]);
+			Clerk->Destroy();
+			Clerk = nullptr;
+			return bStill && bNear ? EResult::Yes : EResult::No;
+		}
 	}
 	return EResult::Going;
 }
@@ -778,13 +1045,6 @@ namespace BCNextCheck
 	/** So many who stand in the way are tried at each speed, one after another; of the other kinds one. */
 	constexpr int32 RunRounds = 4;
 	const TCHAR* const RunKinds[] = { TEXT("standing"), TEXT("sitting"), TEXT("in a scene"), TEXT("of the crowd") };
-
-	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
-	bool IsLying(const APawn& Person)
-	{
-		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
-		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
-	}
 }
 
 namespace BCNextCheck
@@ -999,6 +1259,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			{
 				MaxFPS->Set(60.f, ECVF_SetByCode);
 			}
+			// The next step wants a car as well.
+			Car->SetActorTransform(RunFrom, false, nullptr, ETeleportType::TeleportPhysics);
 			if (IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
 			{
 				Motor->TryExit(Me(), true);
@@ -1006,6 +1268,12 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			Note = FString::Printf(TEXT("who stood there: %d of %d at 20 km/h, %d of %d at 40, %d of %d at 90; all together %d of %d run over, %d got away%s%s"), RunOverOf[0], RunTried[0], RunOverOf[1], RunTried[1], RunOverOf[2], RunTried[2],
 				static_cast<int32>(Before), Count, static_cast<int32>(Measured[2]), RunFaults.IsEmpty() ? TEXT("") : TEXT(". WRONG: "), *RunFaults);
 			return RunFaults.IsEmpty() && RunOverOf[1] >= 3 && RunOverOf[2] >= BCNextCheck::RunRounds ? EResult::Yes : EResult::No;
+		}
+		// Friends of the last one must not shoot at the driver.
+		Sweep();
+		if (IBCCombatantInterface* Driver = IBCCombatantInterface::Get(Me()))
+		{
+			Driver->RestoreHealth(Driver->GetMaxHealth());
 		}
 		// The place where the car stood, turned until there is a free way of 24 m.
 		FVector Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
@@ -1067,6 +1335,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 		Hull->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 		bRunHit = bRunInside = false;
+		RunStill = -1.0;
+		RunRest = 0.0;
 		RunFalls = BCFall::GetLast().Falls;
 		Measured[0] = Measured[1] = 0.0;
 		if (MaxFPS)
@@ -1076,7 +1346,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		}
 		Next();
 	}
-	else if (Part == 3 && T() > 1.0)
+	else if (Part == 3 && T() > 0.5)
 	{
 		IBCAIPerson* Body = Cast<IBCAIPerson>(Clerk.Get());
 		if (Kind != 3 && !Body)
@@ -1121,11 +1391,22 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			if (bLies && !bRunHit)
 			{
 				bRunHit = true;
-				RunHitAt = Person->GetActorLocation();
+				RunHitAt = BodyOf(*Person);
+				RunHitWhen = T();
 			}
 			if (bRunHit)
 			{
-				Measured[0] = FMath::Max(Measured[0], FVector::Dist2D(Person->GetActorLocation(), RunHitAt));
+				RunRest = FVector::Dist2D(BodyOf(*Person), RunHitAt);
+				Measured[0] = FMath::Max(Measured[0], RunRest);
+				if (Kind == 0 && Count % NumSpeeds == 1 && T() > RunHitWhen + 0.3)
+				{
+					Moment();
+				}
+				if (RunStill < 0.0 && T() > RunHitWhen + 0.3 && (BCFall::GetLast().Falls != RunFalls || !bLies))
+				{
+					// Lies still, or stands again.
+					RunStill = T();
+				}
 			}
 			else
 			{
@@ -1142,7 +1423,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 				Measured[1] = FMath::Max(Measured[1], Person->GetVelocity().Size2D());
 			}
 		}
-		if (T() > 1400.0 / Speed + 5.0)
+		// Nobody waits for a body that lies still, or for a car that has gone past.
+		if (T() > 1400.0 / Speed + 5.0 || (bRunHit ? RunStill >= 0.0 && T() > RunStill + 0.2 && Along > 0.0 : Along > 700.0))
 		{
 			const FString Who = FString::Printf(TEXT("%s at %.0f km/h: "), BCNextCheck::RunKinds[Kind], Speed * 0.036);
 			if (Kind == 3 && !Clerk.IsValid())
@@ -1159,11 +1441,15 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			}
 			// Fallen by physics, and still again within four seconds.
 			const FBCFallReport& Last = BCFall::GetLast();
-			if (bRunHit && FApp::CanEverRender() && Last.Falls == RunFalls)
+			if (bRunHit && RunRest > FMath::Max(BCNextCheck::FarthestFall, Speed * 1.12))
+			{
+				RunFaults += Who + FString::Printf(TEXT("lies %.0f m from where they were hit; "), RunRest * 0.01);
+			}
+			if (bRunHit && FApp::CanEverRender() && RunStill < 0.0)
 			{
 				RunFaults += Who + TEXT("does not come to rest; ");
 			}
-			else if (bRunHit && Last.RestAfter > 4.0)
+			else if (bRunHit && Last.Falls != RunFalls && Last.RestAfter > 4.0)
 			{
 				RunFaults += Who + FString::Printf(TEXT("came to rest only after %.1f s; "), Last.RestAfter);
 			}
@@ -1186,7 +1472,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			}
 			Before += bRunHit ? 1 : 0;
 			Measured[2] += bRunHit ? 0.0 : 1.0;
-			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, at rest after %.1f s, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Last.Falls == RunFalls ? -1.0 : Last.RestAfter, Measured[1] * 0.01));
+			Write(FString::Printf(TEXT("  %s%s, lies %.1f m from there, at rest after %.1f s, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), RunRest * 0.01, Last.Falls == RunFalls ? -1.0 : Last.RestAfter, Measured[1] * 0.01));
 			Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 			if (Kind != 3 && Clerk.IsValid())
 			{
@@ -1520,6 +1806,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		if (Job && Job->Taken > 0)
 		{
 			Note = FString::Printf(TEXT("points a gun at the clerk, who puts $%.2f in the bag without any other key, after %.1f s"), Job->Taken / 100.0, T() - 1.0);
+			Moment();
 			AllUp();
 			Arms->SetHolstered(true);
 			return EResult::Yes;
@@ -1565,6 +1852,11 @@ FBCNextCheck::EResult FBCNextCheck::Mug()
 	if (Part == 0)
 	{
 		Clerk = FindStranger(9000.0);
+		if (!Clerk.IsValid() && T() > 3.0 && Asked.Num() < 4)
+		{
+			// The street may be empty for a while.
+			Clerk = MakeStranger(400.0);
+		}
 		if (!Clerk.IsValid() || Asked.Num() >= 4)
 		{
 			Note = Asked.IsEmpty() ? TEXT("nobody is in the street") : Note;
@@ -1575,6 +1867,8 @@ FBCNextCheck::EResult FBCNextCheck::Mug()
 		const FVector There = Clerk->GetActorLocation();
 		Put(There + Clerk->GetActorForwardVector() * 230.0 - FVector(0.0, 0.0, 90.0), There);
 		Before = Mine->Money;
+		Measured[0] = 0.0;
+		Thing = nullptr;
 		Note = TEXT("a gun pointed at somebody in the street does not raise their hands");
 		Next();
 	}
@@ -1591,15 +1885,29 @@ FBCNextCheck::EResult FBCNextCheck::Mug()
 		{
 			Key(EKeys::RightMouseButton, true);
 		}
-		if (Victim->GetBehavior() == EBCAIBehavior::Surrender && T() > 1.5)
+		if (Victim->GetBehavior() == EBCAIBehavior::Surrender)
 		{
-			// Up to them, with the gun still raised.
-			const FVector There = Clerk->GetActorLocation();
-			Put(There + (Me()->GetActorLocation() - There).GetSafeNormal2D() * 120.0 - FVector(0.0, 0.0, 90.0), There);
-			Note = TEXT("the hands are up, but E does not rob them");
-			Next();
+			Note = TEXT("the hands are up, but no wallet falls");
+			if (T() > Measured[0] + 0.25)
+			{
+				Measured[0] = T();
+				Thing = nullptr;
+				for (TActorIterator<AActor> It(World()); It; ++It)
+				{
+					if (It->GetClass()->GetFName() == TEXT("BCPickup") && FVector::Dist2D(It->GetActorLocation(), Clerk->GetActorLocation()) < 250.0)
+					{
+						Thing = *It;
+					}
+				}
+			}
+			if (Thing.IsValid())
+			{
+				Note = TEXT("the wallet lies on the ground, but walking over it does not take it");
+				Next();
+				return EResult::Going;
+			}
 		}
-		else if (T() > 10.0)
+		if (T() > 10.0)
 		{
 			AllUp();
 			Part = 0;
@@ -1608,14 +1916,18 @@ FBCNextCheck::EResult FBCNextCheck::Mug()
 	}
 	else if (Part == 2)
 	{
-		LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
-		if (T() > 1.0)
+		LookAt(Thing.IsValid() ? Thing->GetActorLocation() + FVector(0.0, 0.0, 80.0) : Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
+		if (T() > 0.4)
 		{
-			Key(EKeys::E, T() < 1.2);
+			Moment();
+		}
+		if (T() > 0.6)
+		{
+			Key(EKeys::W, true);
 		}
 		if (Mine->Money > Before)
 		{
-			Note = FString::Printf(TEXT("points a gun at somebody in the street, their hands go up, E takes $%.2f"), (Mine->Money - Before) / 100.0);
+			Note = FString::Printf(TEXT("points a gun at somebody in the street, they drop their wallet, and walking over it gives $%.2f"), (Mine->Money - Before) / 100.0);
 			AllUp();
 			Arms->SetHolstered(true);
 			return EResult::Yes;
@@ -1639,13 +1951,17 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
 		Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 9000.0);
 		Motor = Cast<IBCVehicleInterface>(Car.Get());
 		Clerk = FindStranger(9000.0);
+		if (!Clerk.IsValid() && T() > 3.0)
+		{
+			Clerk = MakeStranger(400.0);
+		}
 		if (!Motor || !Clerk.IsValid())
 		{
 			Note = Motor ? TEXT("nobody is there who could sit in the car") : TEXT("no empty car within 90 m");
 			return T() > 20.0 ? EResult::No : EResult::Going;
 		}
-		Motor->TryEnter(Clerk.Get(), 0);
 		Note = TEXT("nobody can be put at the wheel");
+		Count = 0;
 		Next();
 	}
 	else if (!Motor)
@@ -1663,7 +1979,32 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
 			Note = TEXT("E does not get the driver out");
 			Next();
 		}
-		else if (T() > 15.0)
+		else if (Count < 6 && T() > Count + 0.2 && Clerk.IsValid() && !Motor->GetOccupant(0))
+		{
+			// Nobody gets in from across the street: beside the door first. Tried once a second.
+			++Count;
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			FVector Feet = Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0;
+			BCMissionWorld::HasFloor(World(), Feet);
+			Clerk->TeleportTo(Feet + FVector(0.0, 0.0, 95.0), (Car->GetActorLocation() - Feet).GetSafeNormal2D().Rotation(), false, true);
+			Motor->TryEnter(Clerk.Get(), 0);
+		}
+		else if (Count == 6 && T() > 9.0)
+		{
+			// Then a car that comes with its driver.
+			++Count;
+			IBCAIService* People = IBCAIService::Get(World());
+			FTransform Road;
+			FBCAISpawn One;
+			One.Seed = 7301;
+			One.bPersistent = false;
+			if (APawn* Other = People && People->FindRoadPoint(Me()->GetActorLocation() + Me()->GetActorForwardVector() * 1500.0, 6000.f, Road) ? People->SpawnDrivenVehicle(TEXT("ford_model_a"), Road, One) : nullptr)
+			{
+				Car = Other;
+				Clerk = Cast<IBCVehicleInterface>(Other) ? Cast<IBCVehicleInterface>(Other)->GetOccupant(0) : nullptr;
+			}
+		}
+		else if (T() > 16.0)
 		{
 			return EResult::No;
 		}
@@ -1674,6 +2015,10 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
 		if (T() > 1.2)
 		{
 			Key(EKeys::E, T() < 1.35);
+		}
+		if (T() > 2.0)
+		{
+			Moment();
 		}
 		if (Motor->GetOccupant(0) == Me() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
 		{
@@ -1741,6 +2086,10 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 	}
 	else if (Part == 3)
 	{
+		if (T() > 0.8)
+		{
+			Moment();
+		}
 		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0 && !bWait)
 		{
 			Count = 1;
@@ -1882,6 +2231,10 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 	}
 	else if (Part == 2)
 	{
+		if (T() > 0.8)
+		{
+			Moment();
+		}
 		if (BCTestMap::IsTownGame(World()) && Body->GetCondition() == EBCCondition::Able && T() > 3.0 && Law->GetHeat(Mine) < 1.f)
 		{
 			AllUp();
@@ -2089,6 +2442,10 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 			Arms->SetHolstered(false);
 		}
 	}
+	else if (Part == 1 && T() > 1.2 && T() <= 1.5)
+	{
+		Moment();
+	}
 	else if (Part == 1 && T() > 1.5)
 	{
 		if (Judge(TEXT("with a gun in the hand"), true, false))
@@ -2200,7 +2557,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 		{
 			Key(EKeys::Escape, false);
 		}
-		if (Count > 0 && T() > 9.0)
+		if (Count == 2 || (Count > 0 && T() > 9.0))
 		{
 			AllUp();
 			if (bThere || Interface->GetPage() != EBCUIPage::None)

@@ -93,7 +93,7 @@ private:
 	{
 		bSprintHeld = !bSprintToggles || !bSprintHeld;
 		// Aiming that stays on after one press ends when somebody runs for it.
-		bAimHeld = bAimHeld && !bAimToggles;
+		bAimHeld = bAimHeld && !bAimToggles && !bClickAims;
 	}
 	void OnSprintStop() { bSprintHeld = bSprintToggles && bSprintHeld; }
 	void OnCrouch();
@@ -112,6 +112,9 @@ private:
 	/** Somebody of the job is talking: Space and a click go on to the next line (UBCMissionPlayerComponent), and nothing else. */
 	bool IsListening() const;
 	void OnFireStop() { bFireHeld = false; }
+	/** Trackpad: a shot raises the gun by itself, because one finger cannot hold a second button. A moment after the last shot it comes down again. */
+	void AimByShooting();
+	void WatchClickAim(float DeltaTime);
 	/** Space while the left hand aims: see UBCInputSubsystem::SetOneHand. */
 	bool ShootWithSpace();
 	bool IsScrolling(FName Action) const;
@@ -168,6 +171,15 @@ private:
 	bool bWalking = false;
 	bool bSprintHeld = false;
 	bool bAimHeld = false;
+	/** Raised by a shot and not by the key for aiming; seconds until it comes down. */
+	bool bClickAims = false;
+	/** Seconds that the key for aiming has been down, or -1. A tap turns aiming on or off, held it aims until it is let go. */
+	float AimDown = -1.f;
+	/** This press turned it off: held longer, it was meant to aim after all. */
+	bool bAimTurnedOff = false;
+	/** They play with the trackpad's keys, but there is a mouse in the hand: its speed, its wheel and no help for the aim. */
+	bool bMouseNow = false;
+	float ClickAimLeft = 0.f;
 	bool bFireHeld = false;
 	/** Pressed since the last look, even if it has been let go already: in a slow frame both happen before anybody asks. */
 	bool bFireTapped = false;
@@ -192,6 +204,8 @@ private:
 	float SettingsTimer = 0.f;
 	bool bVehicleContext = false;
 	bool bFaded = false;
+	/** Seconds in handcuffs, for the black before one stands in front of the jail. */
+	float CuffedFor = 0.f;
 	float MeleeHeld = -1.f;
 	float HolsterHeld = -1.f;
 	float GiveUpHeld = -1.f;

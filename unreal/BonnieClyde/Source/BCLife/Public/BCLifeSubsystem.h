@@ -418,6 +418,8 @@ private:
 
 	// BCLifePlaces.cpp
 	void Robbed(FName Place, bool bViolent);
+	/** How long a place stays shut that was to be shut for so many hours. In the small game never longer than until six the next morning. */
+	float ShutUntilAfter(float Hours) const;
 	void StepPlaces(float DeltaTime);
 	void StepGuard(FName Id, FBCPlaceRecord& Record);
 	void PublishPlaces();

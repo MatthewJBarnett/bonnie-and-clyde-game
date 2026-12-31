@@ -734,6 +734,10 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	}
 	EmptyFor = 0.f;
 
+	if (GoOnWithoutGiver())
+	{
+		return;
+	}
 	TickSlots(DeltaSeconds);
 	SeatRiders();
 	TickTrain();
@@ -988,6 +992,101 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 	return false;
 }
 
+bool ABCMissionRun::GoOnWithoutGiver()
+{
+	const FBCStageDef* Stage = GetStage();
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	if (!Stage || !Life || bTesting || Phase != EBCRunPhase::Playing || WaitingStage != INDEX_NONE || !BCTestMap::IsTownGame(GetWorld()) || Def->GiverResident.IsNone() || !Life->IsResidentDead(Def->GiverResident))
+	{
+		return false;
+	}
+	const FName Dead = Def->GiverResident;
+	for (FBCMissionSlot& Slot : Slots)
+	{
+		if (Slot.Def && Slot.Def->Resident == Dead && Slot.State == FBCMissionSlot::EState::Waiting)
+		{
+			// Nobody who looks like them comes in their place.
+			Slot.State = FBCMissionSlot::EState::Gone;
+		}
+	}
+	const FBCMissionSlot* With = Stage->Type == EBCStageType::Dialogue ? FindSlot(Stage->With) : nullptr;
+	const bool bTalk = With && With->Def && With->Def->Resident == Dead;
+	const bool bToThem = Stage->Type == EBCStageType::Goto && Stage->Spawns.ContainsByPredicate([Dead](const FBCSpawnDef& Spawn) { return Spawn.Resident == Dead; });
+	if (!bTalk && !bToThem)
+	{
+		return false;
+	}
+	if (StageIndex == 0)
+	{
+		StopTask();
+		StopSpeech();
+		bCheckpointNext = true;
+		GoTo(1);
+	}
+	else
+	{
+		Pass();
+	}
+	return true;
+}
+
+void ABCMissionRun::FindSacks(TArray<AActor*>& Out) const
+{
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	TArray<AActor*> All;
+	if (Things && Def)
+	{
+		Things->GetBags(All);
+	}
+	for (AActor* One : All)
+	{
+		const IBCBagInterface* Bag = Cast<IBCBagInterface>(One);
+		if (Bag && Bag->GetBagContents().Job != 0 && Def->Setup.Holds.Contains(Bag->GetBagContents().Source))
+		{
+			Out.Add(One);
+		}
+	}
+}
+
+void ABCMissionRun::BringSack(bool bArrested)
+{
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	APawn* Person = Members.Num() > 0 ? BCMissionWorld::PersonOf(Members[0]) : nullptr;
+	if (!Things || !Person || !bRobbed)
+	{
+		return;
+	}
+	TArray<AActor*> Sacks;
+	FindSacks(Sacks);
+	FBCBagContents Money;
+	for (AActor* Sack : Sacks)
+	{
+		IBCBagInterface* Bag = Cast<IBCBagInterface>(Sack);
+		const AActor* Holder = Bag ? Bag->GetBagHolder() : nullptr;
+		FBCBagContents Found;
+		if (Bag && !IsMember(BCMissionWorld::PlayerOf(Cast<APawn>(Holder))) && Bag->TakeBag(Found))
+		{
+			Money.Cents += Found.Cents;
+			Money.Weight += Found.Weight;
+			Money.Items.Append(Found.Items);
+			Money.Source = Found.Source;
+			Money.Job = Found.Job;
+		}
+	}
+	if (Sacks.IsEmpty() && bArrested && Checkpoint.SackCents > 0)
+	{
+		// The police took it with the guns. The guns come back as well.
+		Money.Cents = Checkpoint.SackCents;
+		Money.Weight = Checkpoint.SackWeight;
+		Money.Job = Checkpoint.SackJob;
+		Money.Source = Def->Setup.Holds[0];
+	}
+	if (Money.Job != 0)
+	{
+		Things->SpawnBag(Money, Person->GetActorLocation(), Person);
+	}
+}
+
 bool ABCMissionRun::TickGun()
 {
 	const FBCStageDef* Stage = GetStage();
@@ -1237,10 +1336,12 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 			FallenSince.AddUnique(TWeakObjectPtr<const APlayerState>(Fell));
 		}
 		const FBCStageDef* Running = GetStage();
-		bool bAllFell = Members.Num() > 1 && Running && Running->Type == EBCStageType::Escape;
+		bool bAllFell = Members.Num() > 1 && Running && (Running->Type == EBCStageType::Escape || (Running->Type == EBCStageType::Enter && bRobbed)) && Event.Target
+			&& Hunted.Contains(TWeakObjectPtr<const APlayerState>(BCMissionWorld::PlayerOf(Cast<APawn>(Event.Target))));
 		for (const APlayerState* Player : Members)
 		{
-			bAllFell &= FallenSince.Contains(TWeakObjectPtr<const APlayerState>(Player));
+			const TWeakObjectPtr<const APlayerState> One(Player);
+			bAllFell &= FallenSince.Contains(One) || !Hunted.Contains(One);
 		}
 		if (bTakenAll || bAllFell)
 		{
@@ -1429,6 +1530,11 @@ void ABCMissionRun::Pass()
 	else
 	{
 		// The sacks first: whoever gave ten percent has to have something in the pocket, and nobody should carry the money about after "Split the money".
+		if (BCTestMap::IsTownGame(GetWorld()))
+		{
+			// The sack of one who fell on the way lies somewhere in the street. It is shared as well.
+			BringSack(false);
+		}
 		if (IBCEconomyInterface* Till = IBCEconomyInterface::Get(this))
 		{
 			TArray<APlayerState*> Crew;
@@ -1557,6 +1663,18 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.FriendStage = FriendStage;
 	Checkpoint.Doors = DoorOrders;
 	Checkpoint.bRobbed = bRobbed;
+	if (bRobbed)
+	{
+		TArray<AActor*> Sacks;
+		FindSacks(Sacks);
+		for (AActor* Sack : Sacks)
+		{
+			const FBCBagContents& Inside = Cast<IBCBagInterface>(Sack)->GetBagContents();
+			Checkpoint.SackCents += Inside.Cents;
+			Checkpoint.SackWeight += Inside.Weight;
+			Checkpoint.SackJob = Inside.Job;
+		}
+	}
 	for (const APlayerState* Player : Members)
 	{
 		Checkpoint.Heat = FMath::Max(Checkpoint.Heat, BCMissionWorld::HeatOf(Player));
@@ -1645,12 +1763,14 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 		}
 	}
 	FallenSince.Reset();
+	Hunted.Reset();
 	Owning->OnCheckpoint(this);
 }
 
 void ABCMissionRun::Restore()
 {
 	FallenSince.Reset();
+	Hunted.Reset();
 	StopTask();
 	StopSpeech();
 	ReleaseEverything(true);
@@ -1685,6 +1805,7 @@ void ABCMissionRun::Restore()
 	AllDownFor = 0.f;
 	Slots = Checkpoint.Slots;
 	OpenFriends(Checkpoint.FriendStage);
+	const bool bArrested = Result.Text == TEXT("You were arrested.");
 	Result = FBCMissionResult();
 	OnRep_Music();
 
@@ -1822,6 +1943,7 @@ void ABCMissionRun::Restore()
 			Wish.Seat = FMath::Max(0, Mine->Seat);
 		}
 	}
+	BringSack(bArrested);
 	SetPhase(EBCRunPhase::Playing);
 	const int32 Index = Checkpoint.Stage;
 	// The snapshot stays as it is: starting the stage must not take it again from half-loaded surroundings.
@@ -2045,6 +2167,7 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
 	{
 		LostMembers.Remove(Member->CastId);
+		LeftByWish.Remove(Member->CastId);
 		// A copy of the character they play steps aside.
 		for (FBCMissionSlot& Slot : Slots)
 		{
@@ -2089,6 +2212,7 @@ void ABCMissionRun::RemoveMember(APlayerState* Player, bool bWished)
 		if (bWished)
 		{
 			LostMembers.Remove(Who);
+			LeftByWish.Add(Who);
 		}
 		else
 		{

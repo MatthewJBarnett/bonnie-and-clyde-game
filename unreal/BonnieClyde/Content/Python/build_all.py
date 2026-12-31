@@ -103,7 +103,7 @@ class Known:
 
 
 def run(names=None):
-    from bc import keep
+    from bc import keep, parts
     importlib.reload(build_inputs)
     build_inputs.content = keep.content
     keep.place('')
@@ -113,13 +113,18 @@ def run(names=None):
     known = Known()
     keep.remember_files()
     old = [] if asked or os.environ.get('BC_AGAIN') else [name for name in names if known.same(name)]
+    # What an editor before this one has done in the same import, see bc/parts.py.
+    last = parts.before()
+    had = [name for name in names if name in last.get('done', []) + last.get('broken', [])]
+    old += [name for name in had if name not in old]
     todo = [name for name in names if name not in old]
     if old:
         unreal.log('build_all: nothing new for ' + ', '.join(old))
     before = [] if asked else list(todo) if WHOLE else [name for name in todo if name in FIRST]
     if before and os.path.exists(READY):
         os.remove(READY)
-    done, failed, began = [], [], time.time()
+    done, failed, began = list(last.get('texts', [])), list(last.get('broken', [])), last.get('began') or time.time()
+    through = list(last.get('done', []))
 
     def ready():
         """Grapevine can be played: Play Grapevine.command waits for this file. When the town could not be written it would be the old one with the new program; then the game from before stays the one to play.
@@ -142,7 +147,7 @@ def run(names=None):
                 continue
             what = WORDS.get(name.split('.')[0], name)
             # Nobody plays beside an import any more (Scripts/complete.sh), so there is one count for everything.
-            keep.place('Step %d of %d. ' % (number, len(todo)))
+            keep.place('Step %d of %d. ' % (len(had) + number, len(had) + len(todo)))
             keep.say(what)
             start = time.time()
             try:
@@ -155,7 +160,18 @@ def run(names=None):
                     raise RuntimeError('%d assets could not be saved: %s' % (len(unsaved), ', '.join(unsaved[:8])))
                 done.append(f'{name} {time.time() - start:.0f} s')
                 known.done(name, not hasattr(module, 'first'))
+                through.append(name)
                 unreal.log(f'build_all: finished {done[-1]}')
+            except parts.Again as stop:
+                # Everything up to here is on the disk. The next editor leaves out what is finished.
+                keep.flush()
+                # What was noted in the last five seconds as well, or the last models are imported twice.
+                from bc import materials
+                materials.save_stamps()
+                keep.trouble()
+                parts.leave(done=through, broken=failed, texts=done, began=began)
+                unreal.log(f'build_all: {name}: {stop}')
+                raise
             except Exception:
                 failed.append(name)
                 keep.flush()
@@ -173,4 +189,8 @@ def run(names=None):
 
 
 if __name__ == '__main__':
-    run()
+    try:
+        run()
+    except BaseException as stop:  # noqa: BLE001
+        if type(stop).__name__ != 'Again':
+            raise

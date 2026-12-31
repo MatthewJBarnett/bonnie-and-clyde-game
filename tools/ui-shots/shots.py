@@ -96,7 +96,7 @@ class Game:
         self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., Saving=0., Refusal='', RefusalLife=0., bRefusalAt=False, RefusalScreen=V(0, 0), Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), Houses=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., Saving=0., Refusal='', RefusalLife=0., bRefusalAt=False, RefusalScreen=V(0, 0), Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -117,6 +117,7 @@ class Game:
     # ---- what the pages ask for
     def GetHud(self): return self.hud
     def NotePainted(self): pass
+    def NotePaper(self): pass
     def NoteMapPainted(self): pass
     def NoteGoal(self, where, at): pass
     def NoteStrip(self): pass
@@ -210,6 +211,8 @@ def with_map(g):
     g.hud.Markers = Arr([mark('run_1', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('story', 'mission_story', (-760, 20), 'Bonnie Parker'), mark('job', 'mission_side', (-640, 90), 'Hattie Bloom', card=card)])
     shops = json.load(open(f'{DATA}/buildings.json'))
     signs = dict(re.findall(r'\{ TEXT\("(\w+)"\), TEXT\("(i_\w+)"\) \}', open(UI + '/BCUISubsystem.cpp').read()))
+
+    g.hud.Houses = Arr([S(Middle=V(b['y']*.01,-b['x']*.01), Size=V(b['w']*.01,b['d']*.01), Yaw=float(b.get('yaw',0))) for b in shops if 'grapevine' in b['id']])
     g.hud.Shops = Arr([S(Place=V(b['x'], b['y'], b['z']), Icon=signs[b['use']], Name=b['name']) for b in shops if b.get('enter') and not b.get('loc') and b['use'] in signs and 'grapevine' in b['id']])
     who = lambda kind, at: S(Kind=kind, Actor=S(Get=lambda: S(GetActorLocation=lambda: point(at)), IsValid=lambda: True))
     g.hud.Blips = Arr([who('Enemy', (-735, 30)), who('Police', (-690, 40)), who('Police', (-680, 75)), who('Friend', (-742, 70))])

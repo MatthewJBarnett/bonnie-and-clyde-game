@@ -1,5 +1,6 @@
 #include "BCGameFramework.h"
 #include "BCNextCheck.h"
+#include "BCPairCheck.h"
 #include "Components/ActorComponent.h"
 #include "Containers/Ticker.h"
 #include "Modules/ModuleManager.h"
@@ -16,6 +17,10 @@ public:
 		if (const TSharedPtr<FBCNextCheck> Check = FBCNextCheck::Create())
 		{
 			CheckTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Check](float) { return Check->Tick(); }));
+		}
+		else if (const TSharedPtr<FBCPairCheck> Pair = FBCPairCheck::Create())
+		{
+			CheckTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Pair](float) { return Pair->Tick(); }));
 		}
 #endif
 	}

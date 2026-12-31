@@ -7,7 +7,9 @@
 
 GAME=unreal/BonnieClyde; LOG=Saved/Logs/update.txt
 BUILDERS='Scripts/(second_mac|by_time)\.sh'
-say() { echo; echo "$*"; }
+# LINE: the last line on the screen is the one that tell() writes over, so that the window stays calm.
+LINE=""
+say() { [ -z "$LINE" ] || echo; LINE=""; echo; echo "$*"; }
 # The last line of every run: what the person has to do.
 finish() { say "$1"; echo; exit "${2:-0}"; }
 busy() { pgrep -f "$BUILDERS" >/dev/null 2>&1; }
@@ -18,6 +20,8 @@ playable() { [ -f "$GAME/Content/Generated/Slice/L_Grapevine.umap" ] && ls "$GAM
 
 # Without anything new: what is here, if there is something.
 play_old() {
+	# What came before the first released version is the game that did not work. Nobody is led back to that.
+	if [ -z "$(ref refs/play/taken)" ] && ! old_game; then finish "$1 $2" 1; fi
 	playable || old_game || finish "$1 There is no finished game on this Mac yet, so there is nothing to start. $2" 1
 	say "$1 I start the version that is on this Mac."
 	bash "Play Grapevine.command"
@@ -31,9 +35,18 @@ tell() {
 	[ $((now - WHEN)) -ge 60 ] || return 0
 	WHEN=$now
 	[ -s "$GAME/Saved/BCImport/progress.txt" ] && pgrep -f 'build_steps.py' >/dev/null 2>&1 && line="$(head -n 1 "$GAME/Saved/BCImport/progress.txt")"
-	[ -n "$line" ] || line="$(grep '^== ' "$GAME/$LOG" 2>/dev/null | tail -n 1 | sed -E 's/^== //; s/  \([0-9:]+\)$//; s/\. .*$//')"
-	[ -n "$line" ] || line="Your Mac is building"
-	if [ "$line" = "$SAID" ]; then echo "$(date +%H:%M)  $line (still at it)"; else echo "$(date +%H:%M)  $line"; fi
+	if [ -z "$line" ]; then
+		case "$(grep '^== ' "$GAME/$LOG" 2>/dev/null | tail -n 1)" in
+			"== Fetching the art"*) line="Fetching new pictures, models and sounds" ;;
+			"== Making the assets"*) line="Unreal is starting" ;;
+			"== Is this Mac"*) line="Checking this Mac, then building the program (5 to 20 minutes)" ;;
+			*) line="Your Mac is building the program (5 to 20 minutes)" ;;
+		esac
+	fi
+	if [ -t 1 ]; then
+		# One line that is written over. Longer than the window it would become two.
+		printf '\r\033[K%s' "$(echo "$(date +%H:%M)  $line" | cut -c1-$(($(tput cols 2>/dev/null || echo 80) - 1)))"; LINE=yes
+	elif [ "$line" = "$SAID" ]; then echo "$(date +%H:%M)  $line (still at it)"; else echo "$(date +%H:%M)  $line"; fi
 	SAID="$line"
 }
 
@@ -210,9 +223,10 @@ update() {
 	# A copy with the whole history keeps it. Cut short, the next `git pull` of a contributor would not find what both sides have in common.
 	[ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" -gt 100 ] && depth=""
 	# A Mac that has just woken up has no network for some seconds.
-	for one in 1 2 3; do
-		git fetch -q $depth origin "$FOLLOW" 2>"$GAME/$LOG.git" && break
-		if grep -q "couldn't find remote ref" "$GAME/$LOG.git" || [ "$one" = 3 ]; then one=failed; break; fi
+	for one in $(seq 60); do
+		git fetch -q $depth origin "refs/heads/$FOLLOW" 2>"$GAME/$LOG.git" && break
+		if grep -q "couldn't find remote ref" "$GAME/$LOG.git" || [ "$one" = 60 ]; then one=failed; break; fi
+		[ "$one" != 3 ] || say "There is no internet connection. I keep trying for ten minutes."
 		sleep "${PAUSE:-10}"
 	done
 	if [ "$one" = failed ]; then
@@ -250,7 +264,7 @@ update() {
 				keep_old || git update-ref -d refs/play/before 2>/dev/null
 				save_game || echo "That was not possible. If the new one fails, there is no game to play until it is mended."
 			else
-				say "The game on this Mac was not complete, so I keep no copy of it. Missing: $(in_words "$none")."
+				# Half a game: no copy of it.
 				rm -rf "$OLD"; git update-ref -d refs/play/before 2>/dev/null
 			fi
 		fi
@@ -288,7 +302,7 @@ play_before() {
 }
 
 build() {
-	local was now line result none
+	local was now line result none one
 	# The files of the game open only in this version of Unreal or a newer one.
 	was="$(cat "$GAME/Saved/BCImport/engine" 2>/dev/null)"; now="$(engine)"
 	if [ -z "$now" ]; then finish "Unreal was not found: please install Unreal Engine 5.9 in the Epic Games Launcher, and then double-click this file again." 1; fi
@@ -300,8 +314,15 @@ build() {
 	fi
 	mkdir -p "$GAME/Saved/Logs" "$GAME/Saved/BCImport"
 	none="$(lack)"
-	say "Building what is new. The game starts by itself when everything is there; Unreal opens and closes in between, please leave its window alone.${none:+ To do: $(in_words "$none").}"
-	work grapevine; result=$?
+	if [ -s "$GAME/Saved/BCImport/engine" ]; then say "Your Mac now builds what is new, and then the game opens by itself."
+	else say "Your Mac now builds the game, which takes 2 to 3 hours, and then the game opens by itself. Unreal opens and closes in between; please leave its window alone."; fi
+	for one in 1 2 3 4 5 6; do
+		work grapevine; result=$?
+		# Pictures or models that did not arrive: the connection may come back while nobody sits here.
+		[ "$result" = 3 ] && [ "$one" != 6 ] || break
+		say "Some files did not arrive. I try again in five minutes; what is here already is kept."
+		sleep "${AGAIN:-300}"
+	done
 	none="$(lack)"
 	if [ "$result" = 0 ] && [ -z "$none" ]; then
 		echo "$now" > "$GAME/Saved/BCImport/engine"; git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
@@ -349,6 +370,8 @@ main() {
 	export GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 	mkdir -p "$GAME/Saved/Logs"
 	if [ "${UPDATED:-}" != 1 ]; then
+		# The Mac stays awake while this window works, as long as its lid is open.
+		command -v caffeinate >/dev/null && { caffeinate -ims -w $$ & }
 		wait_for_others
 		update
 		# The new version of this file knows how the new version of the game is built.

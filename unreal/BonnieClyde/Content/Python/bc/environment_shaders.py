@@ -135,11 +135,13 @@ struct FFront {
     float Roof = Size.z * (0.74 + 0.46 * Big) + (Mid - 0.45) * 160 + (Small - 0.45) * 40 - Q.z;
     float Ends = Size.x - abs(Q.y) + (Big - 0.5) * 500;
     return min(min(Face, Roof), min(Ends, Size.y - Q.x)); }
-  float Curtain(float3 Q) {
+  // T: metres from the eye, Up: how steeply it looks. Along the side of a front all of its soft edge lies in three degrees of the picture: so the edge grows with the way, and rain never hangs
+  // from the zenith.
+  float Curtain(float3 Q, float Away, float Up) {
     float T = Seconds / 3600;
     float Broad = Tex(float3(Q.xy / 1920, 0.2)).r;
     float Fine = Tex(float3(Q.x / 480 + 6 * T, Q.y / 480, Q.z / 4800 + 40 * T)).g;
-    float Soft = smoothstep(-200, 260, Q.x) * smoothstep(0, 500, Size.y - Q.x) * smoothstep(0, 350, Size.x - abs(Q.y)) * smoothstep(0, 120, Size.z - Q.z + 60);
+    float Soft = smoothstep(-200, 260, Q.x) * smoothstep(0, 500, Size.y - Q.x) * smoothstep(0, max(350, 0.42 * Away), Size.x - abs(Q.y)) * smoothstep(0.80, 0.12, Up) * smoothstep(0, 120, Size.z - Q.z + 60);
     return Soft * saturate(Broad * 1.5 - 0.35) * (0.35 + 1.1 * Fine); }
   float Funnel(float3 Q) {
     float K = saturate(Q.z / Size.z);
@@ -174,7 +176,7 @@ if (Look.x == 1)
   float Ds = (End - T) / Steps; T += Ds * Dither;
   LOOP for (int I = 0; I < Steps; ++I, T += Ds)
   {
-    float3 P = O + Q * T; float Den = 0.0024 * Look.y * F.Curtain(P);
+    float3 P = O + Q * T; float Den = 0.0024 * Look.y * F.Curtain(P, T, Rd.z);
     float Gone = 1 - exp(-Den * Ds); float K = saturate(P.z / Size.z);
     Light += Left * Gone * (SunColour.rgb * Phase * 0.5 * (0.3 + 0.7 * K) + SkyColour.rgb * (0.30 + 0.35 * (1 - K)));
     Left *= 1 - Gone;

@@ -7,6 +7,7 @@
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
+#include "BCTestMap.h"
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Controller.h"
@@ -856,14 +857,20 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 	case EBCStageType::Escape:
 	{
 		Clock += DeltaSeconds;
-		if (Clock < 3.f)
+		if (Clock < 3.f && !BCTestMap::IsTownGame(GetWorld()))
 		{
 			return false;
 		}
+		// In the small game at once: whoever has got away on foot already would read "Lose the police" for three seconds with nobody there.
 		float Worst = 0.f;
 		for (const APlayerState* Player : Members)
 		{
-			Worst = FMath::Max(Worst, BCMissionWorld::HeatOf(Player));
+			const float Heat = BCMissionWorld::HeatOf(Player);
+			Worst = FMath::Max(Worst, Heat);
+			if (Heat >= Stage.HeatBelow)
+			{
+				Hunted.AddUnique(TWeakObjectPtr<const APlayerState>(Player));
+			}
 		}
 		return Worst < Stage.HeatBelow;
 	}
@@ -1194,6 +1201,39 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 	if (Members.Num() > 1 && Wanted)
 	{
 		ParkSpareCars(Wanted);
+	}
+	if (!Car && !bTesting && Stage.Type == EBCStageType::Enter && Stage.Vehicle == TEXT("any") && BCTestMap::IsTownGame(GetWorld()))
+	{
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+		const FBCPlace* House = Things && Def->Setup.Holds.Num() > 0 ? Things->FindPlace(Def->Setup.Holds[0]) : nullptr;
+		for (const APlayerState* Player : Members)
+		{
+			if (BCMissionWorld::HeatOf(Player) >= 1.f)
+			{
+				Hunted.AddUnique(TWeakObjectPtr<const APlayerState>(Player));
+			}
+		}
+		const bool bWanted = Members.ContainsByPredicate([](const APlayerState* Player) { return BCMissionWorld::HeatOf(Player) >= 1.f; });
+		const bool bNear = !House || People.ContainsByPredicate([House](const APawn* Person) { return FVector::Dist2D(Person->GetActorLocation(), House->Transform.GetLocation()) < 60.0 * Metre; });
+		if (!bWanted && !bNear && !People.IsEmpty())
+		{
+			// Got away on foot. Nobody needs a car for that.
+			return true;
+		}
+		// Theirs has been burnt or stolen: another one, and the mark goes there.
+		Clock2 += DeltaSeconds;
+		const AActor* Marked = Markers.Num() > 0 ? Markers[0].Actor.Get() : nullptr;
+		if (Clock2 > 2.f && (!Marked || BCMissionWorld::IsWrecked(Marked)))
+		{
+			Clock2 = 0.f;
+			ClearMarkers();
+			EnsureCar(Stage);
+			if (APawn* Own = FindOwnCar())
+			{
+				MarkPlace(Own->GetActorLocation(), 0.f, EBCMarkerKind::Vehicle, FString());
+				Markers.Last().Actor = Own;
+			}
+		}
 	}
 	if (!Car)
 	{
@@ -2144,6 +2184,12 @@ bool ABCMissionRun::TickHoldUp(const FBCStageDef& Stage, float DeltaSeconds)
 	AActor* Target = FindActor(Stage.Key);
 	if ((Slot && (!IsSlotFine(*Slot) || Slot->State == FBCMissionSlot::EState::Gone)) || (!Slot && !Target))
 	{
+		return true;
+	}
+	if (const IBCEconomyInterface* Economy = BCTestMap::IsTownGame(GetWorld()) ? IBCEconomyInterface::Get(this) : nullptr;
+		Economy && Economy->GetRobberies().ContainsByPredicate([this](const FBCRobberyView& View) { return View.Taken > 0 && Def->Setup.Holds.Contains(View.Place); }))
+	{
+		// The clerk fills the bag already. Nobody is told to aim at the guard any more.
 		return true;
 	}
 	if (!Target)

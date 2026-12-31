@@ -15,6 +15,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -436,7 +437,9 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 			{
 				const FVector Away = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
 				Driver->KnockDownAt((Away * 2.3 + FVector(0.0, 0.0, 0.6)) * 70.0, 1.1f, FVector::ZeroVector, EBCFallHow::Plain);
-				Driver->Say(TEXT("Hey! That's my car!"));
+				const IBCCombatantInterface* Thief = IBCCombatantInterface::Get(Pawn);
+				const bool bGun = Thief && !Thief->IsHolstered();
+				Driver->SayOneOf(bGun ? TArray<FString>{ TEXT("Don't shoot! Take the car!"), TEXT("All right! I'm getting out!"), TEXT("Take it! Just let me go!") } : TArray<FString>{ TEXT("Hey! That's my car!"), TEXT("Take it! Just let me go!") }, true);
 			}
 			Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
 			if (IBCAIService* People = IBCAIService::Get(this))

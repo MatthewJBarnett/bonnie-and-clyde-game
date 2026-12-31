@@ -89,12 +89,17 @@ void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		}
 		return Count;
 	});
-	// With little memory each kind is loaded when the first of it comes.
-	if (InWorld.GetNetMode() != NM_DedicatedServer && FPlatformMemory::GetConstants().TotalPhysicalGB > 18)
+	// With little memory each kind is loaded when the first of it comes. Not the cars of the police: they come when the picture must not stand still. The marshal of a small town has a Model A.
+	const bool bAllKinds = FPlatformMemory::GetConstants().TotalPhysicalGB > 18;
+	if (InWorld.GetNetMode() != NM_DedicatedServer)
 	{
 		TArray<FSoftObjectPath> Bodies;
 		for (const FBCVehicleSpec& Spec : FBCVehicleSpec::All())
 		{
+			if (!bAllKinds && Spec.Id != TEXT("ford_model_a") && !Spec.Id.ToString().EndsWith(TEXT("_police")))
+			{
+				continue;
+			}
 			// As in UBCVehicleVisualsComponent::Build: the lighter car, or the full one.
 			for (const FString& Name : { Spec.Id.ToString() + TEXT("_lite"), Spec.Id.ToString() })
 			{

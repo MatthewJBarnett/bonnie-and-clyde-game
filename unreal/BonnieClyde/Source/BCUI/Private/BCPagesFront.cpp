@@ -15,12 +15,12 @@
 #include "Misc/App.h"
 #include "SBCPage.h"
 #include "Widgets/Images/SImage.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
-#include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
@@ -129,12 +129,12 @@ namespace
 			}
 			Line(TEXT("new"), TEXT("New game"), FString(), [Weak]()
 			{
-				// Alone. Friends come in through Esc, Friends.
+				// With a code from the beginning: a friend can come in at any time, and the world need not be opened again for it.
 				Weak->EnterGame();
 				if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 				{
 					Weak->DrawCurtain();
-					Online->StartGame(FString(), EBCJoinAccess::Solo);
+					Online->StartGame(FString(), EBCJoinAccess::Invited);
 				}
 			});
 			if (bSave)
@@ -358,30 +358,12 @@ namespace
 			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name"), EFace::Bold, 15.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 18.f)
-				[
-					SNew(SBox).HeightOverride(44.f)
-					[
-						SNew(SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Name)).Font(Font(EFace::Text, 17.f))
-						.OnTextChanged_Lambda([this](const FText& Text) { Name = Text.ToString().Left(24); })
-						.OnTextCommitted_Lambda([this, Weak](const FText& Text, ETextCommit::Type)
-						{
-							UBCOnlineServiceBase* Online = Weak.IsValid() ? Weak->GetOnline() : nullptr;
-							const FString Clean = Text.ToString().TrimStartAndEnd().Left(24);
-							if (Online && !Clean.IsEmpty())
-							{
-								Online->SetPlayerName(Clean);
-							}
-						})
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Code"), EFace::Bold, 15.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return !WeakPage.IsValid() || Wanted.IsEmpty() ? FString(TEXT("From another house")) : TEXT("Code of ") + Wanted; }, EFace::Bold, 16.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
 				[
-					SNew(SBox).HeightOverride(64.f)
+					SNew(SBox).HeightOverride(56.f)
 					[
-						SNew(SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Code)).Font(Font(EFace::Head, 32.f)).HintText(FText::FromString(TEXT("Type it here")))
+						SAssignNew(CodeBox, SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Code)).Font(Font(EFace::Head, 27.f)).HintText(FText::FromString(TEXT("Code")))
 						.OnTextChanged_Lambda([this](const FText& Text) { Code = Text.ToString().TrimStartAndEnd().Left(64); })
 						.OnTextCommitted_Lambda([this](const FText& Text, ETextCommit::Type How)
 						{
@@ -397,18 +379,40 @@ namespace
 				[
 					TextButton(TEXT("join"), bBusy ? TEXT("Joining...") : TEXT("Join"), [this]() { Join(Code); }, !bBusy, EBCButton::Block, 18.f)
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ];
+			const TSharedRef<SVerticalBox> Who = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name"), EFace::Bold, 15.f) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 				[
-					Words(FString::Printf(TEXT("Your friend finds the code under [%s], Friends."), *UI()->GetKeyLabel(FName(TEXT("Menu")))), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
+					SNew(SBox).HeightOverride(44.f)
+					[
+						SNew(SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Name)).Font(Font(EFace::Text, 17.f))
+						.OnTextChanged_Lambda([this](const FText& Text) { Name = Text.ToString().Left(24); })
+						.OnTextCommitted_Lambda([this, Weak](const FText& Text, ETextCommit::Type)
+						{
+							UBCOnlineServiceBase* Online = Weak.IsValid() ? Weak->GetOnline() : nullptr;
+							const FString Clean = Text.ToString().TrimStartAndEnd().Left(24);
+							if (Online && !Clean.IsEmpty())
+							{
+								Online->SetPlayerName(Clean);
+							}
+						})
+					]
 				];
 
-			SetFirst(TEXT("join"));
+			// The likely way first: a game that is there already takes one press.
+			SetFirst(Games.IsEmpty() ? FName(TEXT("join")) : FName(TEXT("game"), 1));
 
-			return Sheet(1040.f, 660.f, TEXT("Join a friend"), FString(),
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
-				+ SHorizontalBox::Slot().FillWidth(0.5f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ],
+			return Sheet(1000.f, 720.f, TEXT("Join a friend"), FString(),
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 16.f)[ Rule() ]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(0.56f).Padding(0.f, 0.f, 40.f, 0.f)[ Left ]
+					+ SHorizontalBox::Slot().FillWidth(0.44f)[ Who ]
+				],
 				KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
@@ -417,23 +421,37 @@ namespace
 		{
 			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TSharedRef<SScrollBox> List = Scroll();
-			List->AddSlot()[ Words(TEXT("Games on your home network"), EFace::Bold, 15.f) ];
+			List->AddSlot()[ Words(TEXT("On your home network"), EFace::Bold, 16.f) ];
 			if (Games.IsEmpty())
 			{
-				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("Looking for games..."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("Looking for games..."), EFace::Text, 20.f, Faded, ETextJustify::Left, true) ];
 			}
 			for (int32 Index = 0; Index < Games.Num(); ++Index)
 			{
 				const FBCUIGameEntry& Game = Games[Index];
 				const FString Id = Game.Id.ToString();
-				const FString Detail = FString::Printf(TEXT("%d of 6 players%s  %s"), Game.Players, Game.Ping >= 0 ? *FString::Printf(TEXT(", %d ms"), Game.Ping) : TEXT(""), *Game.Detail);
+				const FString Detail = FString::Printf(TEXT("%d of 6 players"), Game.Players);
+				const FString Whose = Game.bNeedsCode ? Game.Name : FString();
 				List->AddSlot().Padding(0.f, 4.f, 12.f, 0.f)
 				[
 					Button(FName(TEXT("game"), Index + 1),
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Game.Name, EFace::Bold, 16.f) ]
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Game.Name, EFace::Head, 27.f) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 13.f, Faded) ],
-						[this, Id]() { Join(Id); }, !bBusy && Game.Players < 6)
+						[this, Id, Whose]()
+						{
+							if (Whose.IsEmpty())
+							{
+								Join(Id);
+								return;
+							}
+							// The first time in this game: its code, and then never again.
+							Wanted = Whose;
+							if (CodeBox.IsValid())
+							{
+								FSlateApplication::Get().SetKeyboardFocus(CodeBox, EFocusCause::SetDirectly);
+							}
+						}, !bBusy && Game.Players < 6)
 				];
 			}
 			return List;
@@ -451,7 +469,7 @@ namespace
 				}
 				if (Online)
 				{
-					Missing = TEXT("Type in your friend's code first, or pick a game from the list.");
+					Missing = TEXT("Type in the code first.");
 				}
 				RebuildLater();
 				return;
@@ -480,6 +498,9 @@ namespace
 		/** What is happening while joining. */
 		FString ShownDoing;
 		TSharedPtr<SBox> ListBox;
+		TSharedPtr<SEditableTextBox> CodeBox;
+		/** The game from the list whose code is asked for. */
+		FString Wanted;
 		/** What is not filled in yet. */
 		FString Missing;
 		EBCOnlineState ShownState = EBCOnlineState::Offline;
@@ -597,6 +618,20 @@ namespace
 			Close();
 		}
 
+		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+		{
+			if (InKeyEvent.GetKey() == EKeys::E && !Shown.IsNone())
+			{
+				// The key that takes everything in the game takes a face as well.
+				if (!InKeyEvent.IsRepeat())
+				{
+					Choose(Shown);
+				}
+				return FReply::Handled();
+			}
+			return SBCPage::OnKeyDown(MyGeometry, InKeyEvent);
+		}
+
 		void Close()
 		{
 			UI()->CastDone();
@@ -632,58 +667,81 @@ namespace
 
 		virtual TSharedRef<SWidget> Build() override
 		{
-			const TSharedRef<SUniformGridPanel> Grid = SNew(SUniformGridPanel).SlotPadding(FMargin(5.f));
-			for (int32 Index = 0; Index < People.Num(); ++Index)
+			// Two rows of five faces. Bonnie and Clyde stand in the middle, larger than the others.
+			const auto Face = [this](const FCast& One, bool bLarge) -> TSharedRef<SWidget>
 			{
-				const FCast& One = People[Index];
 				const FName Id = One.Id;
 				const FString* By = Taken.Find(Id);
+				const float Wide = bLarge ? 228.f : 184.f;
 				const TSharedRef<SOverlay> Poster = SNew(SOverlay)
 					+ SOverlay::Slot()
 					[
-						SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(8.f)
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Picture(FName(*(TEXT("p_") + Id.ToString())), Wide, Wide * 1.25f, By ? FLinearColor(0.55f, 0.53f, 0.50f) : FLinearColor::White) ]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f).HAlign(HAlign_Center)
 						[
-							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("WANTED"), EFace::Head, 19.f, Ink, ETextJustify::Center) ]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 130.f, 162.f, By ? FLinearColor(0.55f, 0.53f, 0.50f) : FLinearColor::White) ]
-							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[ Words(One.Name, EFace::Bold, 13.f, Ink, ETextJustify::Center) ]
+							// The longest names a little smaller instead of cut off.
+							SNew(SBox).MaxDesiredWidth(Wide)[ SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[ Words(One.Name, EFace::Bold, bLarge ? 21.f : 16.f, Ink, ETextJustify::Center) ] ]
 						]
 					];
-				if (By || Id == Mine || Id == Asked)
+				if (By)
 				{
-					const FString Stamp = By ? (By->IsEmpty() ? FString(TEXT("TAKEN")) : TEXT("TAKEN BY ") + By->ToUpper()) : Id == Mine ? FString(TEXT("YOU")) : FString(TEXT("ASKING..."));
 					// Across the chest, in light letters: the face stays free, and it can be read.
-					Poster->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 36.f)
+					Poster->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 40.f)
 					[
-						SNew(SBorder).BorderImage(Brush(TEXT("block"))).BorderBackgroundColor(By ? Red : Green).Padding(FMargin(16.f, 6.f))
+						SNew(SBorder).BorderImage(Brush(TEXT("block"))).BorderBackgroundColor(Red).Padding(FMargin(16.f, 6.f))
 						[
-							SNew(SBox).MaxDesiredWidth(130.f)[ Words(Stamp, EFace::Bold, 13.f, Cream, ETextJustify::Center, true) ]
+							SNew(SBox).MaxDesiredWidth(Wide - 40.f)[ Words(By->IsEmpty() ? FString(TEXT("Taken")) : *By, EFace::Bold, 16.f, Cream, ETextJustify::Center, true) ]
 						]
 					];
 				}
-				Grid->AddSlot(Index % 5, Index / 5)
-				[
-					Button(Id, Poster, [this, Id]() { Choose(Id); }, true, EBCButton::Line, [this, Id]()
+				return Button(Id, Poster, [this, Id]() { Choose(Id); }, true, EBCButton::Line, [this, Id]()
+				{
+					if (Shown != Id)
 					{
-						if (Shown != Id)
-						{
-							Shown = Id;
-							RebuildLater();
-						}
-					}, Id == Shown)
-				];
+						Shown = Id;
+						RebuildLater();
+					}
+				}, Id == Shown);
+			};
+			TArray<const FCast*> Others;
+			const FCast* Middle[2] = { nullptr, nullptr };
+			for (const FCast& One : People)
+			{
+				const int32 Star = One.Id == TEXT("clyde") ? 0 : One.Id == TEXT("bonnie") ? 1 : INDEX_NONE;
+				if (Star != INDEX_NONE)
+				{
+					Middle[Star] = &One;
+				}
+				else
+				{
+					Others.Add(&One);
+				}
+			}
+			const TSharedRef<SHorizontalBox> Faces = SNew(SHorizontalBox);
+			for (int32 Column = 0; Column < 5; ++Column)
+			{
+				const TSharedRef<SVerticalBox> Pair = SNew(SVerticalBox);
+				for (int32 Line = 0; Line < 2; ++Line)
+				{
+					const int32 Place = Line * 4 + (Column > 2 ? Column - 1 : Column);
+					const FCast* One = Column == 2 ? Middle[Line] : Others.IsValidIndex(Place) ? Others[Place] : nullptr;
+					if (One)
+					{
+						Pair->AddSlot().AutoHeight().Padding(0.f, Column == 2 ? 0.f : 14.f)[ Face(*One, Column == 2) ];
+					}
+				}
+				Faces->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f)[ Pair ];
 			}
 			SetFirst(Shown);
 
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Grid ];
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Faces ];
 			if (!Message.IsEmpty())
 			{
 				Page->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[ Words(Message, EFace::Bold, 16.f, Red, ETextJustify::Center, true) ];
 			}
-			return Sheet(1060.f, 800.f, TEXT("Choose your character"), FString(), Page,
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play")) ]);
+			return Sheet(1290.f, 890.f, TEXT("Choose your character"), FString(), Page, SNullWidget::NullWidget);
 		}
 
 	private:

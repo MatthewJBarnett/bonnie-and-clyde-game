@@ -23,7 +23,7 @@ Somebody alone, with a mouse, who has never seen the game. Read from code and da
 | Back | "Go back to Knuckles", mark behind the store | new goal | drives | as above | |
 | Knuckles again, 12 s | his words, "Space Go on" | voices | Space | goes on by itself | |
 | Done | "The Grapevine bank" and the money, 3 s | the sound of a job that is done | nothing | | |
-| And then | after 6 s "The town is yours. Rob a store or steal a car.", later that one aims at the clerk, the marshal, the Packard | the street | what one likes | a hint every 45 s, four in all; then nothing any more | |
+| And then | goal "Rob a store" with mark and line at the nearest open one, until one has been robbed or one drives out of town; on the big map a $ at each store that has money. Later hints, 45 s apart | new goal, the street | walks, aims at the clerk | after 60 s the goal comes again | drives away: the goal goes, the town is free | 
 
 ## Mended on the way (changed, not compiled)
 | | What was wrong | Now | File, owner |
@@ -40,8 +40,7 @@ Somebody alone, with a mouse, who has never seen the game. Read from code and da
 ## Open, worst first
 | | What | For |
 |---|---|---|
-| 1 | **"And then" has hints, but no goal, mark or line.** The next thing to do is a sentence that is gone after seven seconds. One mark would do: the nearest store that has not been robbed | owners decide; ad8c |
-| 2 | Meetings after the bank: Mr. Frye stands on the road with his lunch pail, though he has just been robbed and the pail is out of the job; page with three answers, and he asks to be driven to the bank. The bride: page with three answers, two bars of 3 and 5 s. Both off until they are as short as the bank? (`Offers` in `DefaultGame.ini`) | a021 |
+| 2 | The bride with the flat tire: a page with three answers, two bars. As short as the bank, or off? Mr. Frye with his lunch pail is off | a021 |
 | 3 | In the bank "Aim at the guard" stays the goal while Mr. Frye fills the bag, when somebody aims at him first. Harmless, but the goal and the picture say different things | a021 |
 | 4 | Whoever gets away on foot still has "Get to the car", and then "Lose the police" for 3 s with nobody there. The step should be skipped without stars | a021 |
 | 5 | The marshal's greeting ("Good morning. I'm ...") can fall into Knuckles' talk: his stop is the same store. Only small talk keeps silent there; he does not ask | a7b5 |

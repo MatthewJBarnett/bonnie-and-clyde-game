@@ -629,6 +629,9 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 {
 	Plan = MoveTemp(NewPlan);
 	Plan.bInternet = Sessions.IsValid() && Sessions->IsAvailable() && (Plan.Access == EBCJoinAccess::Invited || Plan.Access == EBCJoinAccess::Friends);
+	// A new game waits for friends without a word: no sign-in in the browser for somebody who only wants to play. Choosing it on the page of the friends asks for it.
+	bQuietDoor = Plan.Access == EBCJoinAccess::Invited && Plan.Save.Sections.Num() == 0 && !Plan.bTakeover;
+	Plan.bInternet &= !bQuietDoor;
 	Recovery = ERecovery::None;
 	bConnecting = false;
 	SearchCode.Reset();
@@ -766,14 +769,19 @@ void UBCOnlineSubsystem::HostIsReady(ABCOnlineGameMode* Mode)
 {
 	const UWorld* World = GetWorld();
 	const ENetMode Net = World ? World->GetNetMode() : NM_Standalone;
-	if (Net == NM_Standalone && Mode->GetAccess() != EBCJoinAccess::Solo)
+	if (Net == NM_Standalone && Mode->GetAccess() != EBCJoinAccess::Solo && bQuietDoor)
+	{
+		// Nobody has asked for guests, so nobody has to hear that the port is taken.
+		Mode->SetAccess(EBCJoinAccess::Solo);
+	}
+	else if (Net == NM_Standalone && Mode->GetAccess() != EBCJoinAccess::Solo)
 	{
 		Mode->SetAccess(EBCJoinAccess::Solo);
 		Error = TEXT("This computer couldn't open the game to others. Another program may be using the network port. You can keep playing alone.");
 		OnNotice.Broadcast(Error, true);
 	}
 	bOwnGame |= Net != NM_Standalone;
-	if (Net == NM_ListenServer && Mode->GetAccess() != EBCJoinAccess::Solo && !bInternet && Beacon.IsValid())
+	if (Net == NM_ListenServer && Mode->GetAccess() != EBCJoinAccess::Solo && !bInternet && Beacon.IsValid() && !bQuietDoor)
 	{
 		// For a friend whose computer does not find the game by itself.
 		TArray<FString> Mine;
@@ -2104,11 +2112,13 @@ void UBCOnlineSubsystem::GetUIGames(TArray<FBCUIGameEntry>& Out) const
 	}
 	for (const FBCFoundGame& Game : Found)
 	{
-		if (Game.Access == EBCJoinAccess::Local && Game.bReady && Game.SessionIndex == INDEX_NONE)
+		if ((Game.Access == EBCJoinAccess::Local || Game.Access == EBCJoinAccess::Invited) && Game.bReady && Game.SessionIndex == INDEX_NONE)
 		{
 			FBCUIGameEntry& Entry = Out.AddDefaulted_GetRef();
 			Entry.Id = FName(*Game.GameId);
 			Entry.Name = Game.HostName;
+			// Whoever has played in it before is let in without the code.
+			Entry.bNeedsCode = Game.Access == EBCJoinAccess::Invited && FindKnownGame(Game.GameId) == nullptr;
 			Entry.Detail = Game.Version == BCOnline::GetVersion() ? FString::Printf(TEXT("%d of 6 players"), Game.Players) : FString(TEXT("A different version of the game"));
 			Entry.Players = Game.Players;
 		}

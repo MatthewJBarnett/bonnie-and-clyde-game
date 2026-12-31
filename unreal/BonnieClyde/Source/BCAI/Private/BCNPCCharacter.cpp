@@ -348,7 +348,14 @@ void ABCNPCCharacter::Say(const FString& Line)
 
 bool ABCNPCCharacter::SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer)
 {
-	const FString Line = HasAuthority() ? BCBarks::Fresh(Lines, bUrgent, bAnswer) : FString();
+	// What has a recording comes first; when all of that was said lately, the others.
+	const FName Kind = GetVoiceKind();
+	const TArray<FString> Heard = Lines.FilterByPredicate([Kind](const FString& One) { return BCVoiceLines::FindKind(One, Kind) != nullptr; });
+	FString Line = HasAuthority() && Heard.Num() > 0 ? BCBarks::Fresh(Heard, bUrgent, false) : FString();
+	if (Line.IsEmpty() && HasAuthority())
+	{
+		Line = BCBarks::Fresh(Lines, bUrgent, bAnswer);
+	}
 	Say(Line);
 	return !Line.IsEmpty();
 }
@@ -863,8 +870,21 @@ void ABCNPCCharacter::TickThrown(float DeltaSeconds)
 	{
 		return;
 	}
+	// Nobody gets up under a car: they wait until it has gone, and after a while they get up beside it.
+	FVector Place = GetActorLocation();
+	const FCollisionQueryParams Under(SCENE_QUERY_STAT(BCGetUp), false, this);
+	if (Now - ThrownAt < 14.0 && GetWorld()->OverlapAnyTestByObjectType(Place, FQuat::Identity, FCollisionObjectQueryParams(ECC_Vehicle), FCollisionShape::MakeCapsule(30.f, 60.f), Under))
+	{
+		KnockUntil = Now + 0.5;
+		return;
+	}
+	// The hips may lie closer to a wall than somebody can stand: then a step away from it, instead of being pushed out of it afterwards.
+	if (!GetWorld()->FindTeleportSpot(this, Place, GetActorRotation()) || FVector::DistSquared(Place, GetActorLocation()) > FMath::Square(90.0))
+	{
+		Place = GetActorLocation();
+	}
 	Knock.bUp = true;
-	Knock.At = GetActorLocation();
+	Knock.At = Place;
 	Knock.Yaw = static_cast<float>(GetActorRotation().Yaw);
 	Knock.bOnBack = true;
 	if (bFalls)

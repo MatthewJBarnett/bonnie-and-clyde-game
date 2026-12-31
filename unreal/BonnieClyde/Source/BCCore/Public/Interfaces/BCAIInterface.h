@@ -264,6 +264,8 @@ public:
 	virtual APawn* PromoteTrafficOnRay(const FVector& Start, const FVector& End) { return nullptr; }
 	/** Any machine. */
 	virtual int32 CountCrowd(const FVector& Position, float Radius) const = 0;
+	/** On this computer everybody who belongs in the street is drawn, and every car. The picture opens then. */
+	virtual bool IsStreetFull() const { return true; }
 
 	// ---- gang
 	virtual bool GiveOrder(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) = 0;

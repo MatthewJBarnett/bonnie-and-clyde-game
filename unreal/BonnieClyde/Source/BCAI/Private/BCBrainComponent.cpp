@@ -176,6 +176,11 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 		return;
 	}
 	bWasFallen = false;
+	if (WantedSpeed > 0.f)
+	{
+		// Whoever is hit while running slows down in that moment, and not with the next decision; and is quick again as soon as it is over.
+		SetSpeed(WantedSpeed);
+	}
 	if (TickDive(DeltaTime))
 	{
 		return;
@@ -480,6 +485,7 @@ void UBCBrainComponent::TickBehavior(float DeltaTime)
 
 void UBCBrainComponent::SetSpeed(float Speed)
 {
+	WantedSpeed = Speed;
 	const IBCCombatantInterface* Combatant = GetCombatant();
 	Person->GetCharacterMovement()->MaxWalkSpeed = Speed * (Combatant ? FMath::Clamp(Combatant->GetMoveScale(), 0.2f, 1.f) : 1.f);
 }

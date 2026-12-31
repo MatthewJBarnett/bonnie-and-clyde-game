@@ -213,6 +213,11 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		UI->NoteMapPainted();
 	}
+	else
+	{
+		// The big map has no paper of its own: it is the page.
+		UI->NotePaper();
+	}
 
 	P.Image(Brush(TEXT("paper")), FVector2f::ZeroVector, Size, bSmall ? FLinearColor(0.80f, 0.78f, 0.74f, 0.96f) : FLinearColor(0.95f, 0.93f, 0.88f));
 
@@ -232,6 +237,21 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		}
 	}
 
+	if (bOneTown && Scale > 2.f)
+	{
+		// From close up the printed picture is soft: the houses once more, sharp, over their print.
+		for (const FBCMapHouse& House : Hud.Houses)
+		{
+			const FVector2f At = ToLocal(House.Middle, Size);
+			const FVector2f Wide = House.Size * Scale;
+			if (At.X > -Wide.X && At.Y > -Wide.Y && At.X < Size.X + Wide.X && At.Y < Size.Y + Wide.Y)
+			{
+				P.Turned(Solid(), At, Wide + FVector2f(3.f, 3.f), House.Yaw - Turn, FLinearColor(0.13f, 0.035f, 0.025f));
+				P.Turned(Solid(), At, Wide - FVector2f(3.f, 3.f), House.Yaw - Turn, FLinearColor(0.60f, 0.28f, 0.19f));
+			}
+		}
+		++P.Layer;
+	}
 	if (bSmall)
 	{
 		// Quiet and darker, so that the yellow line and the marks are what one sees.
@@ -493,7 +513,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		for (const FBCShopSign& Shop : Hud.Shops)
 		{
 			const FVector2f At = ToLocal(FBCMapData::FromWorld(Shop.Place), Size);
-			if (bSmall || Scale < 0.3f || At.X < 0.f || At.Y < 0.f || At.X > Size.X || At.Y > Size.Y)
+			if (bSmall || Scale < 0.3f || At.X < 0.f || At.Y < 0.f || At.X > Size.X || At.Y > Size.Y
+				|| Hud.Tills.ContainsByPredicate([&Shop](const FBCShopSign& Till) { return Till.Place.Equals(Shop.Place, 10.0); }))
 			{
 				continue;
 			}
@@ -512,6 +533,21 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			{
 				P.Text(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, Print, 0.5f);
 			}
+		}
+		// Stores that can be robbed. The nearest come first and keep their place. Not on the small map: HUD.md.
+		TArray<FVector2f> Money;
+		for (const FBCShopSign& Till : Hud.Tills)
+		{
+			const FVector2f At = ToLocal(FBCMapData::FromWorld(Till.Place), Size);
+			const float Mark = FMath::Clamp(9.f + Scale * 8.f, 13.f, 19.f);
+			if (bSmall || At.X < Mark || At.Y < Mark || At.X > Size.X - Mark || At.Y > Size.Y - Mark
+				|| Money.ContainsByPredicate([&At, Mark](const FVector2f& Other) { return FMath::Abs(Other.X - At.X) < Mark + 3.f && FMath::Abs(Other.Y - At.Y) < Mark + 3.f; }))
+			{
+				continue;
+			}
+			Money.Add(At);
+			ShopSign(Till.Icon, At, Mark);
+			PointAt(Till.Name, At);
 		}
 		++P.Layer;
 	}
@@ -552,7 +588,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const bool bStory = Marker.Kind == TEXT("mission_story");
 		const bool bJob = bStory || Marker.Kind == TEXT("mission_side");
 		// One way to go, the same as on the strip and in the world. The other marks of the step are ordinary signs.
-		const bool bGoal = MarkerIndex == Hud.GoalOf;
+		// Without a job going on, the next job is the way to go, and then it has the sign of the goal here as well.
+		const bool bNext = Hud.GoalOf == INDEX_NONE && Hud.bWay && MarkerIndex == Hud.JobOf && Hud.Way3.Equals(Marker.Position, 1.0);
+		const bool bGoal = MarkerIndex == Hud.GoalOf || bNext;
 		if (bJob || bGoal)
 		{
 			// The three that matter: their own shape and colour, larger than all others, and with their name.

@@ -109,6 +109,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<USphereComponent> Touch;
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UStaticMeshComponent> Body;
+	/** Walking over it takes it, like a gun's rounds. Not what a job has put there: that has a name, and a button. */
+	UFUNCTION() void OnTouched(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	void LetTouch();
+
 	UPROPERTY(Replicated) FName PickupId;
 	UPROPERTY(ReplicatedUsing = OnRep_Item) FName Item;
 	UPROPERTY(Replicated) int32 Count = 1;
@@ -116,6 +120,7 @@ protected:
 
 private:
 	bool bTaken = false;
+	FTimerHandle TouchTimer;
 };
 
 /** A prompt in the air, for missions. */

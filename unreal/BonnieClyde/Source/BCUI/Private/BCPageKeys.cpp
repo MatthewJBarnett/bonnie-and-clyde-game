@@ -36,12 +36,13 @@ namespace
 		{ TEXT("Drive"), TEXT("Throttle Steer.Left Brake Steer.Right") },
 		{ TEXT("Handbrake"), TEXT("Handbrake") },
 		{ TEXT("Get out"), TEXT("ExitVehicle") },
+		{ TEXT("Look back (hold)"), TEXT("LookBack") },
 		{ TEXT("Horn, without a gun in your hand"), TEXT("Horn") },
 	};
 	const FKeyRow Anywhere[] = {
 		{ TEXT("Map"), TEXT("Map") },
 		{ TEXT("Menu, back"), TEXT("Menu") },
-		{ TEXT("Keys at the side of the screen"), TEXT("Help") },
+		{ TEXT("Show your goal again"), TEXT("Help") },
 	};
 	// Nobody needs these. The first column works all the time, the others only when they are turned on: IsExtra in BCInputSubsystem.cpp.
 	const FKeyRow AlwaysOn[] = {
@@ -70,7 +71,6 @@ namespace
 		{ TEXT("Talk into the microphone (hold)"), TEXT("PushToTalk") },
 		{ TEXT("Tell your partner what to do"), TEXT("OrderPartner") },
 		{ TEXT("Play as your partner"), TEXT("SwitchCharacter") },
-		{ TEXT("Look back in a car (hold)"), TEXT("LookBack") },
 		{ TEXT("Engine on or off"), TEXT("Engine") },
 		{ TEXT("Next radio station"), TEXT("RadioNext") },
 	};
@@ -88,9 +88,9 @@ namespace
 			const TSharedRef<SHorizontalBox> Card = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 40.f, 0.f)[ Column(TEXT("ON FOOT"), OnFoot, UE_ARRAY_COUNT(OnFoot)) ]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ Right ];
-			const bool bTrackpad = !UI()->IsGamepad() && FMath::RoundToInt32(UI()->GetSetting(TEXT("input.play"), 0.f)) == 1;
+			const bool bTrackpad = !UI()->IsGamepad() && FMath::RoundToInt32(UI()->GetSetting(TEXT("input.play"), 0.f)) == 1 && UI()->GetSetting(TEXT("input.mouse_now"), 0.f) < 0.5f;
 			return Sheet(1100.f, 820.f, TEXT("KEYS"), !bTrackpad ? FString()
-				: FString::Printf(TEXT("[%s] aims, then [%s] shoots."), *UI()->GetKeyLabel(FName(TEXT("Aim"))), *UI()->GetKeyLabel(FName(TEXT("Fire")))),
+				: FString::Printf(TEXT("[%s] starts and stops aiming."), *UI()->GetKeyLabel(FName(TEXT("Aim")))),
 				Card, KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 

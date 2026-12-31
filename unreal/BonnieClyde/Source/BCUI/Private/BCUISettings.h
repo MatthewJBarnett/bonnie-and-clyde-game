@@ -40,8 +40,12 @@ public:
 	static const FBCSettingDef* FindDef(FName Key);
 
 	float GetValue(FName Key, float Default) const;
-	/** A button that only a mouse has was pressed. True when the keys have to change for it. */
+	/**
+	 * Something was done that only a mouse can do. From then on, until the game ends, its speed and its words count, asked for as "input.mouse_now";
+	 * the keys are the same for both. True when that is new.
+	 */
 	bool NoteRealMouse();
+	bool bMouseNow = false;
 	/** Clamps, applies and saves. */
 	void SetValue(FName Key, float Value);
 	/** As shown: "High", "1920 x 1080", "80 %". */

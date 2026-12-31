@@ -42,11 +42,8 @@ Everybody comfortable? Good. Let's go.
 Keep the windows down, in case we have to shoot.
 Somebody sit in the back and watch the road behind us.
 > cover
-Heads down! Get away from that window!
 Stay low! They're aiming too high!
-Get behind that car, everybody!
 > combat
-Two of them behind the Hudson! Watch them!
 Keep moving! It's harder for them to hit you!
 There are more of them coming! Let's go out the side door!
 > reload
@@ -119,7 +116,6 @@ That's a fine barn.
 > switch
 Let me talk to them. I grew up on a farm too.
 > follow
-Go ahead. I'll shut the gate behind us.
 I'm coming, neighbor.
 You lead. I'll keep my eyes open.
 > hold
@@ -133,7 +129,6 @@ Watch out for the eggs on the back seat. A lady gave them to us.
 Let's go. I want to be out of town before dark.
 Close the door hard, or it opens on the corners.
 > cover
-Get down behind that trough!
 Keep down, neighbor! They're still shooting!
 Get behind that wall and stay there!
 > combat
@@ -231,8 +226,6 @@ Get your head down, stupid!
 Get over here! You're standing in the open!
 > combat
 Come on! Come out and fight me!
-Who shot my car? I'll kill him!
-He's running away! Get him!
 There are six of them! I'll take the three on the right!
 > reload
 I'm loading! Don't let them get away!
@@ -306,7 +299,6 @@ I know a good hotel.
 > switch
 Step aside. They've all come to see me.
 > follow
-You go first, and I'll follow with the machine gun.
 I'm right behind you. You first, please.
 All right. Are you sure it's safe?
 > hold
@@ -418,9 +410,6 @@ Heads down, all of you!
 Stay behind that wall, dear, and don't be brave!
 > combat
 You should be ashamed, shooting at a woman my age!
-There's one in the upstairs window, on the left!
-Go out the back door, the way we practiced!
-They're coming through the gate! Somebody stop them!
 > reload
 Wait a minute! I can't load this without my glasses!
 > hurt
@@ -507,14 +496,10 @@ I will sit in the back. You may drive.
 We are late. Let us go, please.
 Is there a blanket? This seat is not clean.
 > cover
-Get behind the marble! Bullets go through wood!
 Keep your head down, please!
 Come behind this wall, quickly!
 > combat
-Two of them are coming up the stairs!
 You there! Stop shooting at us at once!
-Do not hit the sergeant! He takes my money!
-They are on the left! Keep them back!
 > reload
 One moment, please! I must load this!
 > hurt

@@ -9,7 +9,9 @@
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
+#include "BCTestMap.h"
 #include "BCLog.h"
+#include "BCSight.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Engine/GameInstance.h"
@@ -185,7 +187,7 @@ void FBCLawDirector::Remove(FBCLawUnit& Unit)
 			{
 				if (bFallen)
 				{
-					Body->SetLifeSpan(120.f);
+					BCSight::TakeAway(Body, 120.f);
 				}
 				else
 				{
@@ -214,8 +216,8 @@ void FBCLawDirector::Remove(FBCLawUnit& Unit)
 		}
 		else if (Occupants.IsEmpty())
 		{
-			// Left standing. The engine removes it after a while instead of here, under somebody's eyes.
-			Car->SetLifeSpan(240.f);
+			// Left standing, until some minutes have gone by and nobody looks.
+			BCSight::TakeAway(Car, 240.f);
 		}
 	}
 	const int32 Id = Unit.Id;
@@ -1244,7 +1246,7 @@ void FBCLawDirector::Run(FBCLawUnit& Unit, float DeltaTime)
 			{
 				GetOutOfCar(Unit, Spec.bArmour);
 			}
-			else if (Unit.Mind.Jams > 4.f && Distance < 70.0)
+			else if ((Unit.Mind.Jams > 4.f && Distance < 70.0) || (Unit.Mind.Jams >= 2.f && Distance < 45.0))
 			{
 				Unit.Mind.Jams = 0.f;
 				GetOutOfCar(Unit, false);
@@ -1316,6 +1318,11 @@ void FBCLawDirector::GoHome(FBCLawUnit& Unit, float DeltaTime)
 		return;
 	}
 	Vehicle->SetSiren(false);
+	if (Unit.InState <= DeltaTime)
+	{
+		// Not on to the place where they were still looking a moment ago: that is where the player hides.
+		Unit.bHasBeat = false;
+	}
 	const APawn* Wheel = Vehicle->GetVehicleDriver();
 	const bool bUsable = Vehicle->IsVehicleDriveable() && (!Wheel || FindMan(Wheel));
 	bool bWaiting = false;
@@ -1323,8 +1330,8 @@ void FBCLawDirector::GoHome(FBCLawUnit& Unit, float DeltaTime)
 	{
 		if (Man->IsActive() && !Man->GetCar())
 		{
-			const bool bNear = BCLawDispatch::Metres(Man->GetActorLocation(), Car->GetActorLocation()) < 45.0;
-			Man->bBoarding = bUsable && bNear && Unit.InState < 30.f;
+			const bool bNear = BCLawDispatch::Metres(Man->GetActorLocation(), Car->GetActorLocation()) < 90.0;
+			Man->bBoarding = bUsable && bNear && Unit.InState < 45.f;
 			bWaiting |= Man->bBoarding;
 		}
 	}
@@ -1342,6 +1349,16 @@ void FBCLawDirector::GoHome(FBCLawUnit& Unit, float DeltaTime)
 		FBCRoadHit Hit;
 		Unit.bHasBeat = true;
 		Unit.Beat = Law.Roads().RandomNear(Car->GetActorLocation(), 42000.f, nullptr, Hit) ? Hit.Point : Car->GetActorLocation() + Car->GetActorForwardVector() * 30000.0;
+		// The map knows roads that the town by itself does not have. Nobody drives off the edge of the ground.
+		for (int32 Try = 0; Try < 16 && BCTestMap::IsTownGame(Law.GetWorld()); ++Try)
+		{
+			FHitResult Floor;
+			if (Law.GetWorld()->LineTraceSingleByObjectType(Floor, Unit.Beat + FVector(0.0, 0.0, 3000.0), Unit.Beat - FVector(0.0, 0.0, 3000.0), FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionQueryParams(SCENE_QUERY_STAT(BCLawHomeFloor), true)))
+			{
+				break;
+			}
+			Unit.Beat = Law.Roads().RandomNear(Car->GetActorLocation(), 40000.f - 2000.f * Try, nullptr, Hit) ? Hit.Point : Car->GetActorLocation();
+		}
 	}
 	if (DriveRoad(Unit, Unit.Beat, 15.f, DeltaTime, 15.f))
 	{
@@ -1623,7 +1640,8 @@ void FBCLawDirector::Pursue(FBCLawUnit& Unit, FBCOutlaw& Target, float DeltaTime
 		DriveRoad(Unit, Quarry, Approach, DeltaTime, 10.f);
 		return;
 	}
-	if (!bWasDirect && Distance > 26.0 && !Law.CanSee(Car, Target))
+	// Also once they have driven straight at them: with a house in between, the first bump sends them round by the road.
+	if ((!bWasDirect || Mind.Jams >= 1.f) && Distance > 26.0 && !Law.CanSee(Car, Target))
 	{
 		DriveRoad(Unit, Quarry, Approach, DeltaTime, 10.f);
 		return;

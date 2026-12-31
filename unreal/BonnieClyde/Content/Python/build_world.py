@@ -31,6 +31,10 @@ try:
     world.start(os.environ.get('STAGE', 'grapevine'), os.environ.get('TOWN') or None, only or None, finished)
 except SystemExit:
     pass
-except Exception:
-    unreal.log_error('world:\n' + traceback.format_exc())
-    finished(False)
+except BaseException as stop:  # noqa: BLE001
+    if type(stop).__name__ == 'Again':
+        # This editor has done its part, Scripts/editor_until.sh opens the next one. bc/parts.py
+        unreal.SystemLibrary.quit_editor()
+    else:
+        unreal.log_error('world:\n' + traceback.format_exc())
+        finished(False)

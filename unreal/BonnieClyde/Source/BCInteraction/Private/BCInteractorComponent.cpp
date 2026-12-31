@@ -11,6 +11,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -707,6 +708,29 @@ void UBCInteractorComponent::FindThings(double Radius, TArray<FBCThingView>& Out
 	}
 }
 
+namespace BCInteractorLocal
+{
+	/** Inside a place that this player is robbing right now. */
+	bool IsRobbing(const UWorld* World, const APlayerState* Player, const APawn* Person)
+	{
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World);
+		const FBCPlace* Here = Things && Person ? Things->FindPlaceAt(Person->GetActorLocation(), 0.f) : nullptr;
+		const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
+		return Economy && Player && Here && Economy->GetRobberies().ContainsByPredicate([Player, Here](const FBCRobberyView& View)
+		{
+			return View.Place == Here->Id && View.Phase == EBCRobberyPhase::Inside && View.Crew.ContainsByPredicate([Player](const FBCHeistMember& Member) { return Member.Player == Player; });
+		});
+	}
+
+	/** What has nothing to do with the money or the way out: during a hold-up it has no button. */
+	bool IsAsideOfRobbery(const FBCInteractOption& Option)
+	{
+		// Of a person: to talk (the first in the list of BCInteractionSubsystem) and to give.
+		static const TSet<FName> Aside = { TEXT("take_weapon"), TEXT("eco_shop"), TEXT("eco_give"), TEXT("eco_news"), TEXT("eco_sleep"), TEXT("eco_house"), TEXT("sit"), TEXT("use_mark"), TEXT("minigame.sit"), TEXT("film_look"), TEXT("film_off") };
+		return Aside.Contains(Option.Action) || (Option.Action == TEXT("person") && (Option.Payload == 0 || Option.Clip == TEXT("give")));
+	}
+}
+
 void UBCInteractorComponent::Scan()
 {
 	const APawn* Person = GetPerson();
@@ -782,6 +806,7 @@ void UBCInteractorComponent::Scan()
 		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
 
 		const bool bOneAction = BCTestMap::IsTownGame(GetWorld());
+		const bool bRobs = bOneAction && BCInteractorLocal::IsRobbing(GetWorld(), Controller->PlayerState, Person);
 		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
@@ -797,6 +822,14 @@ void UBCInteractorComponent::Scan()
 			if (Options.IsEmpty())
 			{
 				continue;
+			}
+			if (bRobs)
+			{
+				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsAsideOfRobbery(Option); });
+				if (Options.IsEmpty())
+				{
+					continue;
+				}
 			}
 			if (bOneAction)
 			{
@@ -931,6 +964,14 @@ void UBCInteractorComponent::StartClip(const FBCInteractTarget& Target, const FB
 	const bool bDoor = Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door");
 	const FName Clip = bDoor && Option.Clip.IsNone() ? FName(TEXT("reach")) : Option.Clip;
 	FVector At;
+	if (Target.Fixture != 0 && FindHandPoint(Target, At))
+	{
+		// Tills, counters, safes, doors: at arm's length and face to it, also when only a page opens.
+		const UBCInteractionSubsystem* Service = GetService();
+		const FBCMark* Mark = Service ? Service->FindMark(Target.Fixture) : nullptr;
+		Person->TurnTowards(At);
+		Person->StepBefore(At, Mark ? -FRotator(0.0, Mark->Yaw, 0.0).Vector() : FVector::ZeroVector);
+	}
 	if (Clip.IsNone())
 	{
 		return;

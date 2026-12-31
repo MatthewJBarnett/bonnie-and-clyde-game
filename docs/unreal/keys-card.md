@@ -25,6 +25,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 | Drive | W A S D | W A S D | RT L LT |
 | Handbrake | Space | Space | A |
 | Get out | E | E | Y |
+| Look back (hold) | Q | Q | RB |
 | Horn, without a gun in your hand | Left click | Left click | L3 |
 
 ## Anywhere
@@ -33,7 +34,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 |---|---|---|---|
 | Map | M | M | View |
 | Menu, back | Esc | Esc | Menu |
-| Keys at the side of the screen | H | H | none |
+| Show your goal again | H | H | none |
 
 ## Always on
 
@@ -70,8 +71,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 | Talk into the microphone (hold) | N | N | none |
 | Tell your partner what to do | Z | Z | ← |
 | Play as your partner | O | O | ↓ |
-| Look back in a car (hold) | Q | Q | RB |
 | Engine on or off | Y | Y | none |
 | Next radio station | Period | Period | ← |
 
-The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": F starts and stops aiming and is no key for cars, and while you aim, Space shoots. More in [keys.md](keys.md).
+The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": a click shoots, F starts and stops aiming and is no key for cars. More in [keys.md](keys.md).

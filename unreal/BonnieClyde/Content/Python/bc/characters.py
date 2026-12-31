@@ -13,7 +13,7 @@ import time
 import unreal
 
 import build_inputs
-from bc import emptying, keep, people_glb
+from bc import emptying, keep, people_glb, parts
 
 ROOT = '/Game/Generated/Characters'
 LIB = unreal.EditorAssetLibrary
@@ -1086,7 +1086,9 @@ def _build(first):
     from bc import ai
     order = sorted(undressed, key=lambda person: (person not in cast, person not in ai.LOOKS))
     order = [person for person in ([next(iter(everybody))] if everybody and skeleton is None else []) + ['default'] if person in undressed] + order
-    order = list(dict.fromkeys(order))
+    # Whoever could not be made by the editor before this one is named at the end, not tried again.
+    tried = parts.was_seen()
+    order = [person for person in dict.fromkeys(order) if 'person/' + person not in tried]
 
     def make(person, files, new_file):
         """1 when the person is ready. Nothing of what is written down counts before it is on the disk."""
@@ -1117,7 +1119,7 @@ def _build(first):
 
     # Minutes go by the size of the files: one of the ten is as much as four people of the town. Who is only dressed again is little.
     size = lambda path: sum(os.path.getsize(one) for one in [path] + list(ready_levels(path))) / 1e6
-    far, made = keep.Progress('People', len(order), [10. + (sum(map(size, everybody[person])) if person in fresh else 0.) for person in order]), 0
+    far, made = parts.Progress('People', len(order), [10. + (sum(map(size, everybody[person])) if person in fresh else 0.) for person in order]), 0
     log('%d of %d people are to be made: %d from new files, %d only dressed again' % (len(order), len(everybody), len(fresh), len(set(order) - fresh)))
     keep.spent()
     start = time.time()
@@ -1132,6 +1134,9 @@ def _build(first):
                 with keep.timed('clearing memory'):
                     unreal.SystemLibrary.collect_garbage()
             far.step()
+            parts.seen('person/' + person)
+            if number < len(order):
+                parts.done()
     keep.flush()
     save_stamps()
     if order:

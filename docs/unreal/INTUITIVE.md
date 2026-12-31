@@ -5,7 +5,7 @@ Judged as somebody who has played GTA, starts this for the first time and reads 
 
 **130 mechanics: 58 KEEP, 27 SIMPLER, 45 OFF. 24 seams: 10 KEEP, 9 SIMPLER, 5 OFF.**
 
-**State**: "changed" is written and linted, not compiled, not seen; "open" was not looked at again since the first reading, others may have changed it. The texts and lines in the rows describe the game before.
+**State**: "changed" is written and linted, not compiled, not seen; "second state" is written as a patch for the app after the first; "open" was not looked at again since the first reading, others may have changed it. The texts and lines in the rows describe the game before.
 
 **KEEP**: a GTA player does the right thing. **SIMPLER**: the thing is right, the way is not; how, in one line. **OFF**: out of Grapevine, code stays for the big game. In doubt OFF. Presumed wrong: hidden meters, two keys at once, holding longer than half a second, timing games, failing without a visible reason, whatever has to be explained.
 
@@ -52,15 +52,15 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | 15 | Pick a lock, pry a door | kicks it | needs a tool; picking is a game with pins, prying 3 s, `BCEconomySubsystem.cpp:2017`, `:2024` | game, or 3 s | button only with the tool | OFF; crowbar out of the stores | sense | changed |
 | 16 | Walk into any house, day and night | expects locked | homes are never closed, `BCBuildingSubsystem.cpp:653` | E | tries it | KEEP | |  |
 | 17 | Search shelves and drawers | does not try, or expects money | "Hold E Search", 1.6 s, a crime; what was found is not told, food and tools vanish into the pockets, `BCEconomySubsystem.cpp:1980`, `:2265` | hold 1.6 s | button | OFF, except money that lies there and is taken by walking over it | screen | changed |
-| 18 | Hold E at all | taps | tapping where one has to hold gives a sound without words, `BCInteractorComponent.cpp:292` | hold | "Hold E" | SIMPLER: a tap starts it and the bar fills by itself; exists as a setting (`input.interact_tap`), make it the rule | screen | open |
+| 18 | Hold E at all | taps | tapping where one has to hold gives a sound without words, `BCInteractorComponent.cpp:292` | hold | "Hold E" | SIMPLER: a tap starts it and the bar fills by itself; exists as a setting (`input.interact_tap`), make it the rule | screen | changed: one press starts it, except at a closed door |
 | 19 | List of E ("... or something else (3 more)") | presses E | a page, the street goes on behind it, `BCInteractorComponent.cpp:296` | E, number | text on the button | OFF | screen | changed |
 | 20 | Talk to anybody | walks up, E | one sentence, `BCBrainComponent.cpp:1074`, `BCMindTalk.cpp:296` | E | button | KEEP | |  |
 | 21 | Talk to a clerk | E | E is Buy; Talk only through the hidden list, `BCEconomySubsystem.cpp:2112` | hold E, choose | never | SIMPLER: the clerk says hello when one comes in; no Talk at a counter | talking | open |
 | 22 | "Put your gun away first" at a counter | does not see why | Buy is refused with the gun in the hand, `:2114` | B, then E | grey text | KEEP: aimed, it is a robbery | |  |
 | 23 | Step closer | walks on | the name in grey from 3 m, `BCUISubsystem.cpp:2446` | 0 | | KEEP | |  |
-| 24 | Pick up money and things | walks over them | "E Take", `BCCarryActors.cpp:550` | E | button | SIMPLER: by walking over them, as ammunition already is (`BCWeaponPickup.cpp:205`) | screen | open |
+| 24 | Pick up money and things | walks over them | "E Take", `BCCarryActors.cpp:550` | E | button | SIMPLER: by walking over them, as ammunition already is (`BCWeaponPickup.cpp:205`) | screen | second state |
 | 25 | Pick up a gun | walks over it, or E | ammunition by walking, a new gun with E, `BCWeaponPickup.cpp:151` | E | button | KEEP | |  |
-| 26 | Search a dead body | walks over it | hold 1.2 s, the gun only this way; the button says "or something else", `BCNPCCharacter.cpp:1523`, `BCInteractionSubsystem.cpp:1052` | hold 1.2 s | button | SIMPLER: money and gun lie beside the body, walk over them | police | open |
+| 26 | Search a dead body | walks over it | hold 1.2 s, the gun only this way; the button says "or something else", `BCNPCCharacter.cpp:1523`, `BCInteractionSubsystem.cpp:1052` | hold 1.2 s | button | SIMPLER: money and gun lie beside the body, walk over them | police | changed: one press |
 | 27 | Carry a body | never | hold 1 s, slow, puts the gun away, hold E to drop, look up to throw, `:1070`, `BCInteractorComponent.cpp:155` | hold 1 s | hidden list | OFF | screen | changed |
 | 28 | Give something to a friend | Esc or E | "E Give" at every friend, opens a page, `BCEconomySubsystem.cpp:2124` | E, page | button | OFF | screen | changed |
 | 29 | Cut the telephone wire, listen at it | never | hold 1.8 or 3 s; second offer Listen is not shown, `BCLawProps.cpp:186` | hold 3 s | button, red | OFF: the car and hiding are enough | police | open |
@@ -84,18 +84,18 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | 43 | Ears ring after shots | knows it from films | ringing and muffled sound, six seconds at most in the small game; nobody refuses Buy or Talk because of it, `BCHearingComponent.cpp` (`Strain`, `CanHear`) | waits | hears it | KEEP, decided by the owner: "gunfire should be able to deafen you" | | changed |
 | 44 | Shot in the leg or arm | expects only health | 14 s at two thirds of the pace, or a worse aim, `BCCombatComponent.cpp:1707`, `:560` | waits | sees a limp | OFF for the player | jobs | open |
 | 45 | Under fire the aim shakes | does not notice | `BCCombatShooting.cpp:1497` | 0 | never | OFF for the player | jobs | open |
-| 46 | Health comes back | waits | after 5 s, up to half, `BCCombatComponent.cpp:1921` | 0 | bar | SIMPLER: to the full, slower above half | jobs | open |
+| 46 | Health comes back | waits | after 5 s, up to half, `BCCombatComponent.cpp:1921` | 0 | bar | SIMPLER: to the full, slower above half | jobs | KEEP as it is: half, like GTA (`GTA.md` 11) |
 | 47 | Use a bandage | picks it up, it works | five steps through Esc, `BCPagesGame.cpp` (`SBCPocketsPage`) | 5 | never | SIMPLER: see worst, 8 | screen | changed: healed when bought |
 
 ### Cars
 | | Mechanic | A GTA player first | What happens (code) | Keys, seconds | How one learns of it | Verdict | Owner | State |
 |---|---|---|---|---|---|---|---|---|
 | 48 | Get in, also with a driver in it | F or E | both keys; the driver is pulled out, `BCVehicleSeats.cpp:359`; starts by itself within a second (`BCVehicleTypes.h:358`) | 1 | button | KEEP | |  |
-| 49 | A car that refuses | presses again | too fast, on fire, still loading: only a sound, `BCVehicleUserComponent.cpp:264` | | never | SIMPLER: see worst, 1; no button while it cannot work | cars | open |
+| 49 | A car that refuses | presses again | too fast, on fire, still loading: only a sound, `BCVehicleUserComponent.cpp:264` | | never | SIMPLER: see worst, 1; no button while it cannot work | cars | changed: the reason stands there for two seconds |
 | 50 | A car on its side | presses E | it is put back on its wheels, `BCVehicleSeats.cpp:378`; heavy ones refuse without a word | 1 | button | KEEP | |  |
 | 51 | Drive, brake, handbrake | W A S D, Space | the same, `BCVehicleUserComponent.cpp:201` | 1 | hint | KEEP | |  |
 | 52 | Get out | F or E | both, `:163` | 1 | hint | KEEP | |  |
-| 53 | Look back | C or a key | Q is among the extra keys and does nothing, `BCInputSubsystem.cpp:169`; `GTA.md` 22 says that it does | none | never | SIMPLER: Q always on in a car | screen | open |
+| 53 | Look back | C or a key | Q is among the extra keys and does nothing, `BCInputSubsystem.cpp:169`; `GTA.md` 22 says that it does | none | never | SIMPLER: Q always on in a car | screen | second state |
 | 54 | C: change seats | crouch or camera | the driver leaves the wheel at speed, see worst, 7 | 1 | never | OFF at the wheel; for a passenger KEEP while the wheel is free | cars |  |
 | 55 | Horn | E or H, left button | left button while the gun is away, `BCVehicleUserComponent.cpp:193` | 1 | finds it | KEEP | |  |
 | 56 | Lamps | expects them on | by themselves in the dark; L | 0 | | KEEP | |  |
@@ -124,16 +124,16 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | 75 | New clothes | buys, wears | worn at once, `:598`; ends the search | choose | tries it | KEEP | |  |
 | 76 | What you carry | never | page under Esc, More | 3 | never | OFF with worst, 8 | screen | open: nothing new to eat goes in, the page is still there |
 | 77 | Rob a store | aims at the clerk | they fill the bag, 3.6 s a drawer, half of it when frightened, `BCRobberySubsystem.cpp:1605`, `:1570`; the money is in the pocket at once, `:2290` | aim | hint after the bank | KEEP | |  |
-| 78 | Empty the till oneself | goes to it | hold 1.7 s, `:427` | hold 1.7 s | button | SIMPLER: a tap | police | open |
+| 78 | Empty the till oneself | goes to it | hold 1.7 s, `:427` | hold 1.7 s | button | SIMPLER: a tap | police | changed: one press |
 | 79 | Surprises in stores: hen, telephone, dog, second box, gun under the counter, visitor | does not see what is wanted | from the second robbery on, at Hobbs always; what to do is told in messages that are thrown away, `:1723`, `:1706` | list | never | OFF | police | open |
-| 80 | The same store again | aims again | nothing there for some days; the reason is thrown away, `:1031`, `:2515` | | never | SIMPLER: the drawer stands open and empty, the clerk says "You took it all" | police | open |
+| 80 | The same store again | aims again | nothing there for some days; the reason is thrown away, `:1031`, `:2515` | | never | SIMPLER: the drawer stands open and empty, the clerk says "You took it all" | police | second state: closed until the next morning |
 | 81 | "Close up" at the door in a hold-up | never | hold 1.4 s, wins against Open, `:418`: whoever wants out is offered to shut the door | hold 1.4 s | button | OFF | police | open |
 | 82 | Bluff a bank clerk | never | `:365`, only in fine clothes | hold 2 s | hidden | OFF | police | open |
 | 83 | Safe outside of the job | shoots at it, E | a game with a dial, `BCFeelGame.h:23`; dynamite 1.6 s | game | button | SIMPLER: E opens it, the bar fills by itself; no dial, no dynamite | police | open |
 | 84 | Break boxes, burn the books | never | 5 or 15 s; 2 s, `BCRobberySubsystem.cpp:485`, `:492` | hold 15 s | button | OFF | police | open |
 | 85 | Sack: take, load, share it out | carries it along | on the back; 2.5 s to open; not while the police look, `BCEconomySubsystem.cpp:2039`; shared by itself at the end of the job, `BCMissionRunServer.cpp:1367` | hold 2.5 s | button | SIMPLER: money counts at once, the sack is only seen on the back | police | changed in part: stays with one, "Share it out" is the first thing at a sack on the ground |
 | 86 | Tasks in a hold-up for two and more: stop the farmer, answer the telephone | does not see it | `BCRobberyTasks.cpp:50` | E, away from the crew | never | OFF | police | open |
-| 87 | Rob somebody in the street | aims, waits for money | see worst, 4. By the numbers about seven in ten raise their hands, the others run or crouch, `BCBrainComponent.cpp:1436` | aim, E, choose | never | SIMPLER: see worst, 4; close by nobody runs | police | open |
+| 87 | Rob somebody in the street | aims, waits for money | see worst, 4. By the numbers about seven in ten raise their hands, the others run or crouch, `BCBrainComponent.cpp:1436` | aim, E, choose | never | SIMPLER: see worst, 4; close by nobody runs | police | changed: they throw the wallet |
 | 88 | Hostage | never, or grabs | from the same page; a second way with aim and V | page | never | OFF | police | open |
 
 ### Police, hurt, dead
@@ -148,7 +148,7 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | 95 | Pay the desk to lose a file | never | only at a police station, none here | | never | OFF | police | open |
 | 96 | What each town knows, posters, memory of the police | never | runs behind everything; nobody sees it, `BCWord.cpp`, `BCLawCustody.cpp:295` | 0 | never | OFF where it changes prices, stars or what clerks do | police | open |
 | 97 | Shot down with a partner near by | waits for the doctor | 20 s on the ground; crawl, press the wound (Space), call (V), throw (G), give up (hold E 1.5 s), `BCCharacter.cpp:494`, `BCPlayerController.cpp:582`; none of it is told, the message is thrown away | five keys | never | SIMPLER: the partner helps or it is over in five seconds; the five keys OFF when alone | police | open |
-| 98 | Help a friend up | runs there, E | hold 4.4 s, order before all else, `BCInteractionSubsystem.cpp:1035` | hold 4.4 s | button, hint | SIMPLER: a tap starts it, 2 s | police | open |
+| 98 | Help a friend up | runs there, E | hold 4.4 s, order before all else, `BCInteractionSubsystem.cpp:1035` | hold 4.4 s | button, hint | SIMPLER: a tap starts it, 2 s | police | changed: one press starts it |
 | 99 | Drag a friend by the collar | never | second offer at the same body, hidden, `BCDragPrompts.cpp:20` | E | never | OFF | police | open |
 
 ### Jobs, pages, keys
@@ -158,14 +158,14 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | 101 | Next line in a talk | Space, click | the same, `BCMissionPlayerComponent.cpp:61`, `:91` | 1 | tries it | KEEP | |  |
 | 102 | Aim at the guard | aims | 0.7 s within 10 m, `BCMissionRunStages.cpp:2185` | aim | mark | KEEP | |  |
 | 103 | Kill the guard, the clerk or Mrs. Loomis | shoots first | the job fails, page "Try again" | E | red words | KEEP | |  |
-| 104 | Kick the safe, talk to Mr. Frye | taps | hold 3 s; hold 2 s | hold 3 s | "Hold E" | SIMPLER: a tap | jobs | open |
+| 104 | Kick the safe, talk to Mr. Frye | taps | hold 3 s; hold 2 s | hold 3 s | "Hold E" | SIMPLER: a tap | jobs | changed: the step is out |
 | 105 | As bank examiners | does not know what it is | talk, question with 14 s, more talk | page | reads | OFF | jobs | open |
 | 106 | Tonight, by the back | expects to break in now | "Wait until eleven?", black, sneak, failed when seen, dial, 2 s of waiting | page, game | reads | OFF | jobs | open |
 | 107 | Open the safe or leave; church money | runs | a page while the bell rings | page | reads | OFF | jobs | open |
 | 108 | Lose the police, share | knows it | `BCMissionRunStages.cpp:849` | 0 | goal | KEEP | |  |
 | 109 | Skip this part | hopes for it | after three failures | E | page | KEEP | |  |
-| 110 | The three jobs in Dallas | drives there | sneak, follow, photograph, pick a lock, write a poem, throw dice (`sm_showbiz_hour`, `sm_showbiz_box`, `sm_bounty_dead_only`) | games | list of jobs | OFF until each has been gone through like the bank; `Offers` in `DefaultGame.ini` | jobs | changed: off. `sm_bounty_dead_only` is shortened (`town` in `_steps.js`: Opal, camp, the man, his car, the soap pistols, the deputies, Opal) and comes back with one line in `[TownGame]` once it has been played; its people speak of eleven o'clock, so it still asks for its hour. `sm_showbiz_hour` cannot: a poem, dice, three questions, the roof, a story about things the player never did. `sm_showbiz_box` cannot yet: a goal between the theater seats, a hard lock, three questions, three things to find, one of them among seats |
-| 111 | Five meetings on the road | stops or not | begin by themselves after the bank; hold 3 to 5 s, questions, a game with a brush at the sign painter | E | sees them | OFF: the sign painter and what follows. Others SIMPLER: one E | jobs | open |
+| 110 | The three jobs in Dallas | drives there | sneak, follow, photograph, pick a lock, write a poem, throw dice (`sm_showbiz_hour`, `sm_showbiz_box`, `sm_bounty_dead_only`) | games | list of jobs | OFF until each has been gone through like the bank; `Offers` in `DefaultGame.ini` | jobs | changed: off |
+| 111 | Five meetings on the road | stops or not | begin by themselves after the bank; hold 3 to 5 s, questions, a game with a brush at the sign painter | E | sees them | OFF: the sign painter and what follows. Others SIMPLER: one E | jobs | changed: the painter is off; second state: the lunch pail too |
 | 112 | Things to collect | never | two of 110 lie here, `BCMissionsView.cpp:1085` | 0 | never | OFF | jobs | open |
 | 113 | Map, flag | M | the same | 1 | tries it | KEEP | |  |
 | 114 | Esc | Esc | seven lines, the rest under More | 1 | knows it | KEEP | |  |
@@ -195,10 +195,10 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 |---|---|---|---|---|---|---|
 | S1 | First start of all | a picture and a long sentence while the town is prepared, Space ends it, `BCUISubsystem.cpp:1220` | minutes, once | SIMPLER: a bar, no sentence | screen | open |
 | S2 | How do you play? | page, once, `BCPagesFront.cpp` (`SBCTitlePage`) | 1 click | OFF: notice it | screen | open |
-| S3 | New or saved game, who can join | page, `SBCHostPage` | 1 to 2 clicks | SIMPLER: New game starts alone | screen | open |
+| S3 | New or saved game, who can join | page, `SBCHostPage` | 1 to 2 clicks | SIMPLER: New game starts alone | screen | changed |
 | S4 | Curtain, then choose your character | black, then ten posters, `BCUISubsystem.cpp:1197` | 1 click | KEEP, decided by the owner: one page, "Anyone, any time" | |  |
 | S5 | Name of the town over the street | 4 s, one can walk meanwhile, `BCMissionPlayerComponent.cpp:244` | 0 | KEEP | |  |
-| S6 | First goal | nothing for up to 8 s after the title, `BCUIFirstSteps.cpp:285` | 8 | SIMPLER: goal and line at once | jobs | open |
+| S6 | First goal | nothing for up to 8 s after the title, `BCUIFirstSteps.cpp:285` | 8 | SIMPLER: goal and line at once | jobs | changed |
 | S7 | Knuckles talks | one stands and listens, can walk 12 m | 24 at most, Space | KEEP | |  |
 | S8 | Questions of the bank | page takes the keys, alone the game stands still | 2 to 4 pages | OFF, see worst, 6 | jobs | open |
 | S9 | "Wait until eleven?" | page, black, the clock jumps, `BCMissionRunServer.cpp:247`, `BCEnvironmentRig.cpp:600` | page and black | OFF with 106 | jobs | open |
@@ -206,14 +206,14 @@ One rule would mend 2, 3, 4 and 10 together: **`FindOption` never opens a list; 
 | S11 | Store | page, Esc closes it | 1 | KEEP | |  |
 | S12 | Getting into a car | about 1.2 s and up to 0.8 s for a car without a key, `BCVehicleTypes.h:374`, `:358` | 2 | KEEP | |  |
 | S13 | Drawing a gun, changing it | 0.35 s | 0.35 | KEEP | |  |
-| S14 | Hold bars | the key stays down until the bar is full; out of reach it ends | 0.5 to 15 | SIMPLER: none over 0.5 s, except helping a friend | screen | open |
+| S14 | Hold bars | the key stays down until the bar is full; out of reach it ends | 0.5 to 15 | SIMPLER: none over 0.5 s, except helping a friend | screen | changed: nothing has to be held, except at a closed door |
 | S15 | Dead | grey to black in 3 s, 5 s in all, then before the drugstore, `BCPlayerController.cpp:730`, `BCCharacter.cpp:529` | 5 | KEEP | |  |
 | S16 | Shot down with a partner near | 20 s on the ground, then S15 | 25 | SIMPLER: see 97 | police | open |
-| S17 | Arrested | 5 s without keys, then one stands before the jail **without any black between**: the fade is only for the dead and for ground that still loads, `BCPlayerController.cpp:724`, `BCLawCustody.cpp:825` | 5 and a jump | SIMPLER: black for half a second around the jump | police | open |
+| S17 | Arrested | 5 s without keys, then one stands before the jail **without any black between**: the fade is only for the dead and for ground that still loads, `BCPlayerController.cpp:724`, `BCLawCustody.cpp:825` | 5 and a jump | SIMPLER: black for half a second around the jump | police | second state |
 | S18 | Ground still loading after a jump | black, a line after half a second | unknown | KEEP | |  |
 | S19 | Job failed | page; Esc twice stops the job | E | KEEP | |  |
 | S20 | Job done | name and money, 3 s, the street goes on, `BCMissionsView.cpp:219` | 0 | KEEP | |  |
-| S21 | A question put away with Esc | does not come back; "A question is waiting: [Esc]" | 2 | SIMPLER: no questions, no line | jobs | open |
+| S21 | A question put away with Esc | does not come back; "A question is waiting: [Esc]" | 2 | SIMPLER: no questions, no line | jobs | changed: the bank asks nothing |
 | S22 | Weapon wheel | feet stop, time at a quarter | while held | SIMPLER: walking goes on | screen | open |
 | S23 | Sitting on a chair | only E gets up, every other key is dead, `BCInteractorComponent.cpp:221` | E | OFF with 7; until then any step gets up | bodies | changed |
 | S24 | I or J by accident | a page in the middle of a chase | Esc | SIMPLER: see 116 | screen | open |

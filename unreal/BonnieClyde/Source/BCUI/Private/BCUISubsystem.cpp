@@ -927,6 +927,7 @@ void UBCUISubsystem::Poll()
 		}
 	}
 	Hud.Markers = MoveTemp(Markers);
+	AddStoreGoal();
 	ChooseGoal();
 
 	FBCUIObjective Objective;
@@ -1394,8 +1395,9 @@ void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 		CurtainSeen += Step;
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		const bool bVeryFirst = BCTestMap::HasStory(GetPlayWorld()) && Story && GetPlayWorld()->GetNetMode() != NM_Client && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
-		// A saved game: as soon as the feet are on the ground. A new one: when the first scene has the camera.
-		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f)
+		const IBCAIService* Town = IBCAIService::Get(GetPlayWorld());
+		// A saved game: as soon as the feet are on the ground and the street has its people. A new one: when the first scene has the camera.
+		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f && (CurtainSeen > 14.f || !Town || Town->IsStreetFull()))
 		{
 			Curtain = 0.f;
 		}
@@ -1701,13 +1703,8 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	}
 	FBCSubtitleLine Line;
 	Line.Speaker = Speaker;
-	// Whoever reads along knows as much as whoever listens: after a shot beside the head the line has gaps. Scenes are always whole.
-	bool bScene = false;
-	for (const TPair<FName, bool>& Hider : Hiders)
-	{
-		bScene |= Hider.Value;
-	}
-	Line.Text = bScene ? Text : BCHearing::Broken(Text, GetDeafness() * (Actor && FVector::DistSquared(Actor->GetActorLocation(), Hud.Place) < FMath::Square(180.0) ? 0.75f : 1.f));
+	// Always whole, also when the ears ring after a shot: that is heard. A line with gaps looked like a mistake of the game.
+	Line.Text = Text;
 	Line.Actor = Actor;
 	Line.Left = FMath::Clamp(Seconds, 0.5f, 30.f);
 	Line.bAmbient = bAmbient;
@@ -1901,9 +1898,14 @@ FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 	{
 		return TEXT("?");
 	}
-	if (!bGamepad && Keys->IsOneHand())
+	if (!bGamepad && Keys->IsOneHand() && GetSetting(TEXT("input.mouse_now"), 0.f) < 0.5f)
 	{
-		InputAction = InputAction == BCInput::Aim ? FName(TEXT("Aim.Key")) : InputAction == BCInput::Fire ? BCInput::Jump : InputAction;
+		InputAction = InputAction == BCInput::Aim ? FName(TEXT("Aim.Key")) : InputAction;
+		if (InputAction == BCInput::Fire && Keys->GetKey(InputAction, false) == EKeys::LeftMouseButton)
+		{
+			// There is only one, on a trackpad.
+			return TEXT("Click");
+		}
 	}
 	if (InputAction == BCInput::Horn && !bGamepad && !Keys->GetKey(InputAction, false).IsValid())
 	{
@@ -1931,6 +1933,7 @@ void UBCUISubsystem::OnHit(bool bKilled, bool bHead, bool bVehicle)
 	Hud.HitAge = 0.f;
 	Hud.bHitKill = bKilled;
 	Hud.bHitHead = bHead;
+	Hud.bHitCar = bVehicle;
 }
 
 void UBCUISubsystem::OnHurt(FVector From, float Amount)
@@ -1941,8 +1944,12 @@ void UBCUISubsystem::OnHurt(FVector From, float Amount)
 	}
 	FBCHurtMark& Mark = Hud.Hurts.AddDefaulted_GetRef();
 	Mark.From = From;
-	Mark.Strength = FMath::Clamp(0.45f + Amount / 40.f, 0.45f, 1.f);
+	Mark.Strength = FMath::Clamp(0.75f + Amount / 60.f, 0.75f, 1.f);
+	// The same shooter again: one mark that lasts, not six on top of each other.
+	Hud.Hurts.RemoveAll([From](const FBCHurtMark& Old) { return Old.Age > 0.f && FVector::DistSquared2D(Old.From, From) < FMath::Square(150.0); });
 	SinceBodyChange = 0.f;
+	// Whoever fired is red on the small map at once.
+	BlipWait = 0.f;
 }
 
 void UBCUISubsystem::OnOnlineNotice(const FString& Text, bool bBad)
@@ -2411,6 +2418,7 @@ void UBCUISubsystem::GatherPrompt()
 	Hud.Prompts.Reset();
 	Hud.PromptName.Reset();
 	Hud.bPromptAt = false;
+	Hud.bPromptBody = false;
 	Hud.Dots.Reset();
 	APlayerController* Controller = GetController();
 
@@ -2441,50 +2449,47 @@ void UBCUISubsystem::GatherPrompt()
 			OutScreen = BCStyle::V2(Spot);
 			return bThere;
 		};
-		const bool bFree = Hud.bPlaying && !Hud.bHidden && !Hud.bInCar && !Hud.bWheel && Pages.IsEmpty() && Hud.Condition == EBCCondition::Able;
-		ThingWait -= GetPlayWorld()->GetDeltaSeconds();
-		if (!bFree)
+		if (const APawn* Self = Controller && !Hud.bInCar ? Controller->GetPawn() : nullptr; Self && Controller->PlayerCameraManager)
 		{
-			Things.Reset();
-			ThingWait = 0.f;
+			const FVector Eye = Controller->PlayerCameraManager->GetCameraLocation();
+			const FVector Middle = Self->GetActorLocation();
+			// From closer than that it is the first person, or their body is left out of the picture.
+			if (FVector::DistSquared2D(Eye, Middle) > FMath::Square(85.0))
+			{
+				const FVector Wide = FRotationMatrix(Controller->PlayerCameraManager->GetCameraRotation()).GetUnitAxis(EAxis::Y) * 32.0;
+				const FVector Half(0.0, 0.0, Self->GetSimpleCollisionHalfHeight());
+				FVector2f Top, Foot, Left, Right;
+				// All four, or a body half out of the picture has no edges.
+				const bool bTop = Place(Middle + Half, Top);
+				const bool bLeft = Place(Middle - Wide, Left);
+				const bool bRight = Place(Middle + Wide, Right);
+				Hud.bPromptBody = bTop && bLeft && bRight;
+				Hud.BodyTop = Top.Y;
+				Hud.BodyFoot = Place(Middle - Half, Foot) ? Foot.Y : UE_BIG_NUMBER;
+				Hud.BodyLeft = FMath::Min(Left.X, Right.X);
+				Hud.BodyRight = FMath::Max(Left.X, Right.X);
+			}
 		}
-		else if (ThingWait <= 0.f)
+		const auto Beside = [this, Controller](const FVector& Thing)
 		{
-			ThingWait = 0.2f;
-			Source->FindThings(300.0, Things);
-		}
+			const APawn* Self = Controller ? Controller->GetPawn() : nullptr;
+			if (!Hud.bPromptBody || !Self)
+			{
+				return;
+			}
+			// What lies nearer than the body is not behind it.
+			const FVector Eye = Controller->PlayerCameraManager->GetCameraLocation();
+			const FVector Look = Controller->PlayerCameraManager->GetCameraRotation().Vector();
+			Hud.bPromptBody = FVector::DotProduct(Thing - Eye, Look) > FVector::DotProduct(Self->GetActorLocation() - Eye, Look) - 20.0;
+			// The side on which the thing lies. In the middle it stays where it was, or it would jump to and fro.
+			const float Off = Hud.PromptScreen.X - (Hud.BodyLeft + Hud.BodyRight) * 0.5f;
+			if (FMath::Abs(Off) > (Hud.BodyRight - Hud.BodyLeft) * 0.15f)
+			{
+				Hud.PromptSide = Off > 0.f ? 1.f : -1.f;
+			}
+		};
+		// A button for what the hands reach, or nothing (docs/unreal/HUD.md).
 		const bool bNothing = !Seen.Target.IsValidTarget() || Seen.Options.IsEmpty();
-		bool bCloser = false;
-		for (const FBCThingView& Thing : Things)
-		{
-			if ((Thing.Fixture == 0 && !Thing.Actor.IsValid()) || (!bNothing && Thing.Actor.Get() == Seen.Target.Actor.Get() && Thing.Fixture == Seen.Target.Fixture))
-			{
-				continue;
-			}
-			FVector2f Screen;
-			if (!Place(Thing.GetPlace(), Screen))
-			{
-				continue;
-			}
-			if (bNothing && !bCloser && Thing.Distance < 300.0 && !Thing.bInReach && SourcePrompts.IsEmpty())
-			{
-				// Three metres away one can read what it is, also where the hands do not reach it yet.
-				bCloser = true;
-				Hud.PromptName = Thing.Name.ToString();
-				Hud.bPromptAt = true;
-				Hud.PromptScreen = Screen;
-				FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
-				Prompt.Text = Thing.First.Label.ToString();
-				Prompt.Detail = Thing.First.Refusal.IsEmpty() ? FString(TEXT("Step closer")) : Thing.First.Refusal.ToString();
-				Prompt.bEnabled = false;
-				Prompt.bCrime = Thing.First.bCrime;
-				continue;
-			}
-			FBCThingDot& Dot = Hud.Dots.AddDefaulted_GetRef();
-			Dot.Screen = Screen;
-			Dot.bEnabled = Thing.First.Refusal.IsEmpty();
-			Dot.Alpha = (Hud.bAiming ? 0.3f : 1.f) * FMath::GetMappedRangeValueClamped(FVector2f(300.f, 800.f), FVector2f(1.f, 0.55f), static_cast<float>(Thing.Distance));
-		}
 		if (bNothing)
 		{
 			Hud.Prompts.Append(SourcePrompts);
@@ -2495,6 +2500,7 @@ void UBCUISubsystem::GatherPrompt()
 			FVector2D Screen;
 			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
 			Hud.PromptScreen = BCStyle::V2(Screen);
+			Beside(Seen.Location);
 			const bool bTaps = GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f;
 			const bool bList = Seen.Options.Num() > 2 || (Seen.Options.Num() == 2 && (Seen.Options[0].Hold > 0.f) == (Seen.Options[1].Hold > 0.f));
 			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
@@ -2807,7 +2813,12 @@ void UBCUISubsystem::GatherBlips(float DeltaTime)
 			continue;
 		}
 		const EBCAIFaction Side = Person->GetFaction();
-		if (Side == EBCAIFaction::Police || Side == EBCAIFaction::Ranger)
+		if (Hud.Hurts.ContainsByPredicate([Pawn](const FBCHurtMark& Hurt) { return FVector::DistSquared2D(Hurt.From, Pawn->GetActorLocation()) < FMath::Square(150.0); }))
+		{
+			// They have just hit the player, whatever else they are.
+			Add(Pawn, FBCBlip::EKind::Enemy);
+		}
+		else if (Side == EBCAIFaction::Police || Side == EBCAIFaction::Ranger)
 		{
 			if (Hud.Heat > 0.05f)
 			{
@@ -2824,6 +2835,38 @@ void UBCUISubsystem::GatherBlips(float DeltaTime)
 			}
 		}
 	}
+}
+
+void UBCUISubsystem::AddStoreGoal()
+{
+	UWorld* World = GetPlayWorld();
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
+	if (First.bStoreDone || !Economy || !BCTestMap::IsTownGame(World) || !IsTownOpen())
+	{
+		return;
+	}
+	const FName Bank(TEXT("grapevine_bank"));
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
+	const FBCLocation* Middle = Data ? Data->FindLocation(Bank) : nullptr;
+	First.bStoreDone = Economy->GetPlaceNotes().ContainsByPredicate([Bank](const FBCPlaceNote& Note) { return Note.Place != Bank && Note.TimesRobbed > 0; })
+		|| Economy->GetRobberies().ContainsByPredicate([Bank](const FBCRobberyView& Job) { return Job.Place != Bank && Job.Taken > 0; })
+		|| (Middle && FVector::Dist2D(Middle->Position, Hud.Place) > 60000.0);
+	FVector Own;
+	if (First.bStoreDone || Hud.Hunt > 0 || Hud.Tills.IsEmpty() || bMission || GetWaypoint(Own))
+	{
+		// First one gets away; at night all stores are closed. A job that is going on, and a mark of one's own, come first.
+		return;
+	}
+	if (!Hud.Tills.ContainsByPredicate([this](const FBCShopSign& Till) { return Till.Place.Equals(First.StoreAt, 10.0); }))
+	{
+		First.StoreAt = Hud.Tills[0].Place;
+	}
+	FBCUIMarker& Goal = Hud.Markers.AddDefaulted_GetRef();
+	// "run": one of the marks among which ChooseGoal looks.
+	Goal.Id = TEXT("run_store");
+	Goal.Position = First.StoreAt;
+	Goal.bInWorld = Goal.bEdge = true;
+	MarkerActors.AddDefaulted();
 }
 
 void UBCUISubsystem::GatherShops(float DeltaTime)
@@ -2848,8 +2891,37 @@ void UBCUISubsystem::GatherShops(float DeltaTime)
 	TArray<const FBCPlace*> Near;
 	Houses->GetPlacesNear(Hud.Place, 60000.f, Near);
 	Hud.Shops.Reset();
+	Hud.Tills.Reset();
+	Hud.Houses.Reset();
+	// As in shops.json: each of these has a till worth a robbery.
+	static const TSet<FName> Robbed = { TEXT("general"), TEXT("bakery"), TEXT("butcher"), TEXT("cafe"), TEXT("drugs"), TEXT("dry"), TEXT("feed"), TEXT("hardware"), TEXT("parts"), TEXT("shoes"), TEXT("barber") };
+	const bool bFree = BCTestMap::IsTownGame(GetPlayWorld()) && IsTownOpen() && !Hud.bObjective;
+	const ABCGameState* Clock = GetPlayWorld()->GetGameState<ABCGameState>();
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(GetPlayWorld());
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(GetPlayWorld());
+	const auto HasMoney = [Clock, Economy, Life](const FBCPlace& House)
+	{
+		FBCPlaceState Now;
+		if (Life && Life->GetPlaceState(House.Id, Now) && (Now.bShut || Now.bBoarded || Now.bBurnt))
+		{
+			return false;
+		}
+		return Clock && Economy && House.bEnter && !House.bBoarded && Robbed.Contains(House.Use) && House.IsOpenAt(Clock->Hour)
+			&& !Economy->GetPlaceNotes().ContainsByPredicate([&House, Clock](const FBCPlaceNote& Note) { return Note.Place == House.Id && Note.ClosedUntil > Clock->GetTotalHours(); });
+	};
 	for (const FBCPlace* House : Near)
 	{
+		FBCMapHouse& Ground = Hud.Houses.AddDefaulted_GetRef();
+		Ground.Middle = FBCMapData::FromWorld(House->Transform.GetLocation());
+		Ground.Size = FVector2f(static_cast<float>(House->HalfSize.Y), static_cast<float>(House->HalfSize.X)) * 0.02f;
+		Ground.Yaw = static_cast<float>(House->Transform.Rotator().Yaw);
+		if (bFree && HasMoney(*House))
+		{
+			FBCShopSign& Till = Hud.Tills.AddDefaulted_GetRef();
+			Till.Place = House->GetDoorLocation();
+			Till.Icon = TEXT("i_money");
+			Till.Name = House->Name;
+		}
 		// The places of the map have a sign of their own, see SBCMap.
 		const FName* Icon = Signs.Find(House->Use);
 		if (Icon && House->bEnter && !House->bBoarded && House->LocationId.IsNone())
@@ -2860,6 +2932,8 @@ void UBCUISubsystem::GatherShops(float DeltaTime)
 			Sign.Name = House->Name;
 		}
 	}
+	const FVector Here = Hud.Place;
+	Hud.Tills.Sort([Here](const FBCShopSign& A, const FBCShopSign& B) { return FVector::DistSquared2D(A.Place, Here) < FVector::DistSquared2D(B.Place, Here); });
 }
 
 void UBCUISubsystem::GatherRing()
@@ -2939,26 +3013,177 @@ void UBCUISubsystem::GatherRoute()
 	{
 		return;
 	}
-	TArray<FVector> Path;
-	UWorld* World = GetPlayWorld();
-	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World);
-	bool bFound = Vehicles && Vehicles->FindRoute(Hud.Place, Goal, Path);
-	if (!bFound || Path.Num() < 2)
+	const FVector2f From = FBCMapData::FromWorld(Hud.Place);
+	const FVector2f To = FBCMapData::FromWorld(Goal);
+	const float Straight = FVector2f::Distance(From, To);
+	const bool bShortWalk = !Hud.bInCar && Straight < 150.f;
+	// The town's streets and the county's roads lie on one another without meeting, so a route can lead far out of the town and back. A wrong way is worse than none.
+	const float Most = bShortWalk ? Straight * 1.5f : Straight * 2.f + 100.f;
+	const auto LengthOf = [&From, &To](const TArray<FVector2f>& Way)
 	{
-		Path.Reset();
-		const IBCAIService* People = IBCAIService::Get(World);
-		bFound = People && People->FindRoadRoute(Hud.Place, Goal, Path);
-	}
-	if (bFound && Path.Num() > 1)
-	{
-		Hud.Route.Reserve(Path.Num());
-		for (const FVector& Point : Path)
+		float Length = FVector2f::Distance(From, Way[0]) + FVector2f::Distance(Way.Last(), To);
+		for (int32 Index = 1; Index < Way.Num(); ++Index)
 		{
-			Hud.Route.Add(FBCMapData::FromWorld(Point));
+			Length += FVector2f::Distance(Way[Index - 1], Way[Index]);
 		}
-		// From the road to the door.
-		Hud.Route.Add(FBCMapData::FromWorld(Goal));
+		return Length;
+	};
+	TArray<FVector2f> Best;
+	float Shortest = Most;
+	const auto Take = [&Best, &Shortest, &LengthOf](TArray<FVector2f>& Way)
+	{
+		const float Length = Way.Num() > 1 ? LengthOf(Way) : TNumericLimits<float>::Max();
+		if (Length <= Shortest)
+		{
+			Shortest = Length;
+			Best = MoveTemp(Way);
+		}
+	};
+	TArray<FVector2f> Way;
+	if (Straight < 800.f && FindStreetRoute(From, To, Way))
+	{
+		Take(Way);
 	}
+	if (Best.IsEmpty())
+	{
+		UWorld* World = GetPlayWorld();
+		const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World);
+		const IBCAIService* People = IBCAIService::Get(World);
+		for (int32 Asked = 0; Asked < 2; ++Asked)
+		{
+			TArray<FVector> Path;
+			const bool bFound = Asked == 0 ? Vehicles && Vehicles->FindRoute(Hud.Place, Goal, Path) : People && People->FindRoadRoute(Hud.Place, Goal, Path);
+			if (bFound)
+			{
+				Way.Reset();
+				for (const FVector& Point : Path)
+				{
+					Way.Add(FBCMapData::FromWorld(Point));
+				}
+				Take(Way);
+			}
+		}
+	}
+	if (Best.IsEmpty() && bShortWalk)
+	{
+		// Across the yard.
+		Best.Add(From);
+	}
+	if (!Best.IsEmpty())
+	{
+		Hud.Route = MoveTemp(Best);
+		// From the road to the door.
+		Hud.Route.Add(To);
+	}
+}
+
+bool UBCUISubsystem::FindStreetRoute(const FVector2f& From, const FVector2f& To, TArray<FVector2f>& Out) const
+{
+	Out.Reset();
+	const TSharedPtr<FBCMapData>& Sheet = GetMap();
+	if (!Sheet.IsValid())
+	{
+		return false;
+	}
+	// A knot every ten metres of road around the two places. Roads whose knots nearly touch meet there, also where the drawing has a gap.
+	constexpr float Step = 10.f;
+	constexpr float Meets = 9.f;
+	constexpr int32 MostKnots = 700;
+	const float Around = FVector2f::Distance(From, To) * 0.5f + 150.f;
+	const FVector2f Middle = (From + To) * 0.5f;
+	TArray<FVector2f> Knots;
+	TArray<int32> LineOf;
+	for (int32 Index = 0; Index < Sheet->Lines.Num(); ++Index)
+	{
+		const FBCMapLine& Line = Sheet->Lines[Index];
+		if (Line.Kind == EBCMapLine::River || Line.Kind == EBCMapLine::Rail || Line.Max.X < Middle.X - Around || Line.Min.X > Middle.X + Around || Line.Max.Y < Middle.Y - Around || Line.Min.Y > Middle.Y + Around)
+		{
+			continue;
+		}
+		// Another number for each piece inside the circle, so that a road that leaves it and comes back is not joined across.
+		int32 Piece = Index * 100;
+		bool bWasInside = false;
+		for (int32 Point = 1; Point < Line.Points.Num(); ++Point)
+		{
+			const FVector2f A = Line.Points[Point - 1];
+			const FVector2f B = Line.Points[Point];
+			const int32 Parts = FMath::Clamp(FMath::CeilToInt32(FVector2f::Distance(A, B) / Step), 1, 1000);
+			for (int32 Part = Point == 1 ? 0 : 1; Part <= Parts; ++Part)
+			{
+				const FVector2f At = FMath::Lerp(A, B, static_cast<float>(Part) / Parts);
+				const bool bInside = FVector2f::Distance(At, Middle) < Around;
+				if (bInside)
+				{
+					if (Knots.Num() >= MostKnots)
+					{
+						return false;
+					}
+					Piece += bWasInside ? 0 : 1;
+					Knots.Add(At);
+					LineOf.Add(Piece);
+				}
+				bWasInside = bInside;
+			}
+		}
+	}
+	int32 Start = INDEX_NONE;
+	int32 End = INDEX_NONE;
+	for (int32 Index = 0; Index < Knots.Num(); ++Index)
+	{
+		Start = Start == INDEX_NONE || FVector2f::DistSquared(Knots[Index], From) < FVector2f::DistSquared(Knots[Start], From) ? Index : Start;
+		End = End == INDEX_NONE || FVector2f::DistSquared(Knots[Index], To) < FVector2f::DistSquared(Knots[End], To) ? Index : End;
+	}
+	if (Start == INDEX_NONE || FVector2f::Distance(Knots[Start], From) > 90.f || FVector2f::Distance(Knots[End], To) > 90.f)
+	{
+		return false;
+	}
+	TArray<float> Cost;
+	TArray<int32> CameBy;
+	TArray<bool> Done;
+	Cost.Init(TNumericLimits<float>::Max(), Knots.Num());
+	CameBy.Init(INDEX_NONE, Knots.Num());
+	Done.Init(false, Knots.Num());
+	Cost[Start] = 0.f;
+	while (true)
+	{
+		int32 At = INDEX_NONE;
+		for (int32 Index = 0; Index < Knots.Num(); ++Index)
+		{
+			if (!Done[Index] && Cost[Index] < TNumericLimits<float>::Max() && (At == INDEX_NONE || Cost[Index] < Cost[At]))
+			{
+				At = Index;
+			}
+		}
+		if (At == INDEX_NONE)
+		{
+			return false;
+		}
+		if (At == End)
+		{
+			break;
+		}
+		Done[At] = true;
+		for (int32 Index = 0; Index < Knots.Num(); ++Index)
+		{
+			const bool bNext = FMath::Abs(Index - At) == 1 && LineOf[Index] == LineOf[At];
+			const float Gap = Done[Index] ? 0.f : FVector2f::Distance(Knots[Index], Knots[At]);
+			if (!Done[Index] && (bNext || Gap < Meets) && Cost[At] + Gap < Cost[Index])
+			{
+				Cost[Index] = Cost[At] + Gap;
+				CameBy[Index] = At;
+			}
+		}
+	}
+	for (int32 At = End; At != INDEX_NONE; At = CameBy[At])
+	{
+		Out.Insert(Knots[At], 0);
+	}
+	if (Out.Num() == 1)
+	{
+		// Both are at the same spot of the road.
+		Out.Insert(FVector2f(From), 0);
+	}
+	return true;
 }
 
 void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
@@ -3054,7 +3279,7 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	{
 		Hurt.Age += DeltaTime;
 	}
-	Hud.Hurts.RemoveAll([](const FBCHurtMark& Hurt) { return Hurt.Age > 1.6f; });
+	Hud.Hurts.RemoveAll([](const FBCHurtMark& Hurt) { return Hurt.Age > 1.5f; });
 	for (FBCSoundSign& Sound : Hud.Sounds)
 	{
 		Sound.Age += DeltaTime;

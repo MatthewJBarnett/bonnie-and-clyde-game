@@ -180,6 +180,8 @@ private:
 	bool bInternet = false;
 	/** A game was started on purpose, not just the world behind the title. */
 	bool bOwnGame = false;
+	/** A new game that friends may enter with the code, though nobody has asked for friends yet: no messages about it. */
+	bool bQuietDoor = false;
 	bool bParting = false;
 	/** Counts the worlds that were asked for: a late answer of Epic to an older one is not heard. */
 	int32 OpenSerial = 0;

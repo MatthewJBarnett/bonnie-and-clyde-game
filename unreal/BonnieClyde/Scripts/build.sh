@@ -60,7 +60,13 @@ compile() {
 
 assets() {
 	say "Making the generated assets. The first time takes hours; later only what changed is made again"
-	"$EDITOR_CMD" "$PROJECT" -run=pythonscript -script="$PWD/Content/Python/build_all.py" -unattended -nosplash -stdout -AllowCommandletRendering -abslog="$PWD/Saved/Logs/bc_assets.log" || true
+	# Several editors one after the other, so that none fills the memory: Content/Python/bc/parts.py.
+	local again=Saved/BCImport/again.json asked=""; rm -f "$again"
+	while :; do
+		asked="$(cksum "$again" 2>/dev/null || true)"
+		BC_RESTART=1 "$EDITOR_CMD" "$PROJECT" -run=pythonscript -script="$PWD/Content/Python/build_all.py" -unattended -nosplash -stdout -AllowCommandletRendering -abslog="$PWD/Saved/Logs/bc_assets.log" || true
+		[ ! -f Saved/BCImport/result.txt ] && [ -f "$again" ] && [ "$(cksum "$again")" != "$asked" ] || break
+	done
 	if [ ! -f Saved/BCImport/result.txt ]; then fail "The asset build stopped early. See Saved/Logs/bc_assets.log"; fi
 	cat Saved/BCImport/result.txt
 	grep -q '^failed: none' Saved/BCImport/result.txt || fail "Some steps failed. See Saved/Logs/bc_assets.log"

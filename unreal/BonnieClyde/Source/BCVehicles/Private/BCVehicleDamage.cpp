@@ -1238,8 +1238,8 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		// Loud before quiet: the law and the crowd hear of it before the victim may be gone.
 		Announce(TEXT("BC.Event.Vehicle.HitPerson"), Driver, Person, Look.Model, Meters);
 		// With the speed of the car, up over the hood, and out to the side on which they stood. 70 kg.
-		const FVector Out = GetActorRightVector() * (FMath::Clamp((Local.Y - Spec.Chassis.GetCenter().Y) / FMath::Max(Half, 1.0), -1.0, 1.0) * 0.25);
-		const FVector Throw = ((Relative.GetSafeNormal2D() + Out) * Meters * 0.92 + FVector(0.0, 0.0, FMath::Min(0.9f + Meters * 0.13f, 3.6f))) * 70.0;
+		const FVector Out = GetActorRightVector().GetSafeNormal2D() * (Local.Y >= Spec.Chassis.GetCenter().Y ? 1.0 : -1.0);
+		const FVector Throw = BCFall::ThrownByCar(Relative.GetSafeNormal2D(), Out, Meters) * 70.0;
 		const float Lies = FMath::Clamp(1.2f + Meters * 0.2f, 1.5f, 6.f);
 		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
 		{

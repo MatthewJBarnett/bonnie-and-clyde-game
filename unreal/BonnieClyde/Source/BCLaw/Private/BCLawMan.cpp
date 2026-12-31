@@ -282,7 +282,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 	}
 	else
 	{
-		Shout({ TEXT("Throw your guns down!"), TEXT("Give up! You're surrounded!"), TEXT("Come out with your hands up!"), TEXT("Somebody watch the left side!"), TEXT("Give yourselves up, and nobody gets shot!"), TEXT("Stay behind the cars, men!"), TEXT("We're not going away! Come out!"), TEXT("Don't let them reach their car!"), TEXT("This is your last chance to give up!"), TEXT("Has everybody got enough bullets?"), TEXT("Keep them where they are! More men are coming!"), TEXT("Put your guns down! It's over!"), TEXT("Watch the door!"), TEXT("Keep your heads down!"), TEXT("Careful! They'll shoot!"), TEXT("Stay back!"), TEXT("Give up now!"), TEXT("It's over! Come out!"), TEXT("Wait for the others!"), TEXT("Don't let them move!") }, Time, 9.0);
+		Shout({ TEXT("Throw your guns down!"), TEXT("Police! Put your hands up!"), TEXT("Police! Drop your gun!"), TEXT("They have guns! Be careful!"), TEXT("Stop right there, or I'll shoot!"), TEXT("Give up! You're surrounded!"), TEXT("Give yourselves up, and nobody gets shot!"), TEXT("This is your last chance to give up!") }, Time, 9.0);
 		Order(EBCManTask::Fight, Quarry->GetActorLocation(), Quarry);
 	}
 }
@@ -295,6 +295,12 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 		if (LeaveDirection.IsNearlyZero())
 		{
 			LeaveDirection = FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector();
+		}
+		if (Task == EBCManTask::Walk && Time - TaskTime > 2.5 && !Arrived(3.0) && Pawn->GetVelocity().Size2D() < 20.0)
+		{
+			// A wall or a fence: another way, instead of walking on the spot.
+			LeaveDirection = LeaveDirection.RotateAngleAxis(FMath::FRandRange(70.0, 200.0), FVector::UpVector);
+			Goal = GetActorLocation();
 		}
 		if (Arrived(3.0))
 		{
@@ -309,7 +315,7 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 			WanderAt = Time + FMath::FRandRange(4.0, 9.0);
 			const FVector Step = FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector() * FMath::FRandRange(300.0, 1800.0);
 			Order(EBCManTask::Walk, Unit.Post + Step, nullptr);
-			Shout({ TEXT("Did anybody here see which way they went?"), TEXT("Somebody look behind the building."), TEXT("Excuse me, what happened here?"), TEXT("Is anybody hurt?"), TEXT("How many of them were there?"), TEXT("What kind of car did they have?"), TEXT("Please stay back, everybody."), TEXT("What were they wearing? Try to remember."), TEXT("Did they take anything?"), TEXT("Who was the first person to see them?"), TEXT("Write down everybody's name."), TEXT("Don't touch anything, please."), TEXT("Step back, please."), TEXT("When was this?"), TEXT("Which way?"), TEXT("Did you see a car?"), TEXT("Stay calm, please."), TEXT("Who called us?") }, Time, 12.0);
+			Shout({ TEXT("Did anybody see which way they went?"), TEXT("Excuse me, what happened here?"), TEXT("Is anybody hurt?"), TEXT("What kind of car did they have?"), TEXT("What were they wearing? Try to remember."), TEXT("Did they take anything?"), TEXT("Please stay back, everybody.") }, Time, 12.0);
 		}
 		return;
 	}
@@ -327,8 +333,8 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 
 void FBCLawMan::Search(FBCOutlaw& Target, double Time)
 {
-	Shout({ TEXT("Where did they go?"), TEXT("Spread out. They can't be far away."), TEXT("Check that parked car."), TEXT("They may have changed their clothes, so look at every face."), TEXT("Knock on that door, and ask if they've seen anybody."), TEXT("Keep together. I don't want anybody to be alone."), TEXT("Somebody go back and watch the road."), TEXT("If you see them, don't go near. Call the rest of us."), TEXT("Look under that porch."), TEXT("Quiet! Listen!"), TEXT("Nothing here."), TEXT("Not here."), TEXT("Keep looking."), TEXT("Watch your step."), TEXT("Try the next street."), TEXT("Look over there."), TEXT("Go slowly."), TEXT("Anything?"), TEXT("Check again.") }, Time, 14.0);
-	if (!Arrived(2.5) && Time - TaskTime < 14.0)
+	Shout({ TEXT("Where did they go?"), TEXT("They can't have gone far. Spread out!"), TEXT("Look behind that wall."), TEXT("Look inside the cars too."), TEXT("Look down that alley."), TEXT("I can't see them anymore!"), TEXT("Keep looking."), TEXT("Somebody go back and watch the road.") }, Time, 14.0);
+	if (!Arrived(2.5) && Time - TaskTime < 14.0 && (Time - TaskTime < 2.5 || Pawn->GetVelocity().Size2D() > 20.0))
 	{
 		return;
 	}
@@ -399,7 +405,7 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 	}
 	else
 	{
-		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn around, and let me see your hands!"), TEXT("Don't try to run!"), TEXT("Hands up!"), TEXT("Don't move!"), TEXT("Stop! Police!"), TEXT("Turn around!"), TEXT("On your knees!"), TEXT("Nobody move!"), TEXT("Stand where you are!"), TEXT("Put it down!"), TEXT("Get your hands up!"), TEXT("Don't be stupid! Stop!"), TEXT("Halt!"), TEXT("Stop, or we'll shoot!") }, Time, 10.0);
+		Shout({ TEXT("Stop! Stay right there!"), TEXT("Stand still and show me your hands."), TEXT("Police! Put your hands up!"), TEXT("Stop right there, or I'll shoot!"), TEXT("You're under arrest!"), TEXT("Turn around, and let me see your hands!"), TEXT("Don't move!"), TEXT("Drop your gun, now!") }, Time, 10.0);
 	}
 	if (IBCCombatantInterface* Combatant = GetCombatant())
 	{

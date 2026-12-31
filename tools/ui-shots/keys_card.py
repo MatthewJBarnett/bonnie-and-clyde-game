@@ -32,7 +32,7 @@ def main():
             pad = [keys.label(n, True) for n in dict.fromkeys(pad) if n in pads]
             out.append(f'| {what} | {" ".join(keys.label(n) for n in names)} | {" ".join(keys.label(n, mac=False) for n in names)} | {" ".join(pad) or "none"} |')
         out.append('')
-    out += ['The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": F starts and stops aiming and is no key for cars, and while you aim, Space shoots. More in [keys.md](keys.md).', '']
+    out += ['The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": a click shoots, F starts and stops aiming and is no key for cars. More in [keys.md](keys.md).', '']
     new = '\n'.join(out)
     if '--check' in sys.argv:
         sys.exit(0 if os.path.exists(PAGE) and open(PAGE).read() == new else 'docs/unreal/keys-card.md is old: python3 tools/ui-shots/keys_card.py')

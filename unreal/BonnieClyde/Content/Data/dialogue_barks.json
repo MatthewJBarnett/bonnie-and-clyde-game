@@ -750,11 +750,9 @@
    "If you can't see what you want, I may have it in the back.",
    "Hello. I'll be with you in a minute.",
    "Hello. How can I help you today?",
-   "Come in. You're my first customer this hour.",
    "Take your time. I'm not busy.",
    "Is there anything special you're looking for?",
    "Hello. Are you paying cash, or do you want credit?",
-   "Hello. Tell me if you can't reach something.",
    "The prices are on the labels. Ask me if you can't read them.",
    "Come in, please. It's nice to have a customer.",
    "Come in.",
@@ -816,10 +814,7 @@
    "Thank you very much.",
    "Here's your change. Please count it.",
    "Is there anything else you need?",
-   "That's a good choice. We sell a lot of those.",
-   "Take good care of it.",
    "Thank you. I hope we'll see you again.",
-   "Be careful. It's heavier than it looks.",
    "Here you go.",
    "Thank you kindly.",
    "Come back soon.",
@@ -937,12 +932,8 @@
   "lines": [
    "Good morning. Are you here to make a deposit?",
    "The manager will be with you in a moment. Please take a seat.",
-   "This window's closed. Please go to the next one.",
    "Do you have an account with us?",
-   "Do you want to put money in, or take some out?",
-   "Please wait your turn. There's a line.",
-   "Please fill out this form first.",
-   "You'll have to see the manager about a loan."
+   "Do you want to put money in, or take some out?"
   ]
  },
  {
@@ -953,7 +944,6 @@
    "place_type": "bank"
   },
   "lines": [
-   "I can't open it! The vault has a time lock!",
    "Please don't touch the bottom drawer! That sets off the alarm!"
   ]
  },
@@ -1230,9 +1220,7 @@
   "role": "clerk",
   "event": "heat",
   "lines": [
-   "I have one cold Coca-Cola left. Would you like it?",
-   "I have the fan on, but it doesn't help much in this heat.",
-   "The butter's melting. I have to sell it today."
+   "I have the fan on, but it doesn't help much in this heat."
   ]
  },
  {
@@ -2242,7 +2230,6 @@
   "event": "greet",
   "lines": [
    "Are you folks just passing through?",
-   "Drive slowly through town, please. There's a school here.",
    "Is everything all right here?",
    "Hello. If you see anything strange, tell me about it.",
    "Don't leave your car unlocked. We've had three stolen this month.",
@@ -2295,7 +2282,6 @@
   "lines": [
    "They were here a minute ago. Search the street!",
    "Did anybody see which way they went?",
-   "We've lost them, Sergeant.",
    "I can't see them anymore!",
    "Where did they go?",
    "They can't have gone far. Spread out!",
@@ -2652,18 +2638,6 @@
  },
  {
   "role": "police",
-  "event": "greet.morning",
-  "base": "greet",
-  "when": {
-   "time": "morning"
-  },
-  "lines": [
-   "Good morning. Is everything all right here?",
-   "Good morning. I've just come on duty."
-  ]
- },
- {
-  "role": "police",
   "event": "greet_night",
   "lines": [
    "Good evening. What are you doing out so late?",
@@ -2697,11 +2671,7 @@
    "Can I help you?",
    "Please don't stand in front of the door.",
    "The manager's at his desk, if you want to see him.",
-   "The line starts over there.",
-   "Please put your cigarette out before you go in.",
-   "Are you here on business?",
-   "Hello. I have to ask everybody what they're here for.",
-   "If you're carrying a gun, leave it with me, please."
+   "Are you here on business?"
   ]
  },
  {
@@ -2710,7 +2680,6 @@
   "lines": [
    "Stop there. Customers aren't allowed past here.",
    "This is private property. You have to leave.",
-   "Nobody's allowed in here without permission.",
    "You can't go in there. It's only for people who work here.",
    "What are you looking for? Tell me, or leave.",
    "Stop! I'll call the police!"
@@ -2731,7 +2700,6 @@
   "role": "guard",
   "event": "gawk",
   "lines": [
-   "Who's there? Is that you, Albert?",
    "I heard something. I'm coming to look!",
    "Is somebody there? Answer me!",
    "What was that noise?"
@@ -2854,7 +2822,6 @@
   "role": "clyde",
   "event": "hold",
   "lines": [
-   "I'll wait in the car with the motor running.",
    "If you're not back in two minutes, I'm coming in after you.",
    "All right. I'll stay here and watch the road.",
    "Don't be long. I don't like standing still.",
@@ -2878,7 +2845,6 @@
   "role": "clyde",
   "event": "cover",
   "lines": [
-   "Get behind the engine! Bullets go straight through the doors!",
    "Stay down! I'll tell you when to move!",
    "Get down and wait until they reload!"
   ]
@@ -2888,8 +2854,6 @@
   "event": "combat",
   "lines": [
    "Get your heads down! They're shooting at us!",
-   "They've brought rifles! Stay behind something!",
-   "Shoot the radiator! Then they can't follow us!",
    "Everybody get to the car! We can't win this!"
   ]
  },
@@ -3195,7 +3159,6 @@
   "role": "bonnie",
   "event": "combat",
   "lines": [
-   "There are four of them on the left!",
    "They're trying to get around behind us!",
    "They nearly hit me! Shoot back!",
    "I'm scared, but I'm all right! Keep going!"
@@ -3479,8 +3442,7 @@
   "lines": [
    "Come on, boys! I'm over here! Shoot at me!",
    "I've got this side! You watch the other one!",
-   "You all go! I'll hold them here!",
-   "Blanche, get down! They're shooting at you!"
+   "You all go! I'll hold them here!"
   ]
  },
  {
@@ -3721,7 +3683,6 @@
   "event": "combat",
   "lines": [
    "Oh, Lord, they're shooting at us again!",
-   "There's a man with a rifle on the roof!",
    "Please stop shooting! There are families living here!",
    "I can't shoot anybody! I'll watch the door for you!"
   ]
@@ -3746,7 +3707,6 @@
   "role": "blanche",
   "event": "down",
   "lines": [
-   "There's something in my eyes! I can't see!",
    "Buck, please help me! I can't get up!"
   ]
  },
@@ -3953,16 +3913,13 @@
   "role": "dillinger",
   "event": "cover",
   "lines": [
-   "Heads down! Get away from that window!",
-   "Stay low! They're aiming too high!",
-   "Get behind that car, everybody!"
+   "Stay low! They're aiming too high!"
   ]
  },
  {
   "role": "dillinger",
   "event": "combat",
   "lines": [
-   "Two of them behind the Hudson! Watch them!",
    "Keep moving! It's harder for them to hit you!",
    "There are more of them coming! Let's go out the side door!"
   ]
@@ -4164,7 +4121,6 @@
   "role": "floyd",
   "event": "follow",
   "lines": [
-   "Go ahead. I'll shut the gate behind us.",
    "I'm coming, neighbor.",
    "You lead. I'll keep my eyes open."
   ]
@@ -4193,7 +4149,6 @@
   "role": "floyd",
   "event": "cover",
   "lines": [
-   "Get down behind that trough!",
    "Keep down, neighbor! They're still shooting!",
    "Get behind that wall and stay there!"
   ]
@@ -4450,8 +4405,6 @@
   "event": "combat",
   "lines": [
    "Come on! Come out and fight me!",
-   "Who shot my car? I'll kill him!",
-   "He's running away! Get him!",
    "There are six of them! I'll take the three on the right!"
   ]
  },
@@ -4659,7 +4612,6 @@
   "role": "kelly",
   "event": "follow",
   "lines": [
-   "You go first, and I'll follow with the machine gun.",
    "I'm right behind you. You first, please.",
    "All right. Are you sure it's safe?"
   ]
@@ -4944,10 +4896,7 @@
   "role": "ma_barker",
   "event": "combat",
   "lines": [
-   "You should be ashamed, shooting at a woman my age!",
-   "There's one in the upstairs window, on the left!",
-   "Go out the back door, the way we practiced!",
-   "They're coming through the gate! Somebody stop them!"
+   "You should be ashamed, shooting at a woman my age!"
   ]
  },
  {
@@ -5183,7 +5132,6 @@
   "role": "st_clair",
   "event": "cover",
   "lines": [
-   "Get behind the marble! Bullets go through wood!",
    "Keep your head down, please!",
    "Come behind this wall, quickly!"
   ]
@@ -5192,10 +5140,7 @@
   "role": "st_clair",
   "event": "combat",
   "lines": [
-   "Two of them are coming up the stairs!",
-   "You there! Stop shooting at us at once!",
-   "Do not hit the sergeant! He takes my money!",
-   "They are on the left! Keep them back!"
+   "You there! Stop shooting at us at once!"
   ]
  },
  {
@@ -6066,7 +6011,6 @@
    "Hello. I haven't seen you in town before.",
    "Hello there. Are you staying in town or passing through?",
    "Hello. Are you looking for somebody?",
-   "Hello. Nice to see a new face here.",
    "Hello. The cafe has good pie, if you're hungry.",
    "Hello. How are you today?",
    "If you're looking for work, there isn't any here. I've asked everywhere.",
@@ -6093,7 +6037,6 @@
    "Good evening.",
    "Good evening. It's late to be out walking.",
    "I always take a walk after supper.",
-   "If you want a train, the station's closed until morning.",
    "Good evening. I'm just locking up.",
    "Oh! You frightened me. I didn't see you there.",
    "Good evening. Do you know if the cafe's still open?",
@@ -6166,6 +6109,7 @@
   "role": "civilian",
   "event": "gossip",
   "lines": [
+   "The bank's open again, but I keep my money at home.",
    "My brother's been riding freight trains since June, looking for work.",
    "They closed the school at Easter, because the county can't pay the teacher.",
    "People here pay the doctor with chickens, because they have no money.",
@@ -6536,9 +6480,8 @@
   "role": "civilian",
   "event": "flee",
   "lines": [
-   "Leave the groceries, and run!",
+   "Somebody call the police!",
    "Run! Get inside!",
-   "Where are the children? Get the children inside!",
    "Don't stop! Keep running!",
    "Come with me! In here, quickly!",
    "Get behind that wall! Stay down!",
@@ -6575,7 +6518,6 @@
    "Somebody should call the police.",
    "What's happening over there? Is somebody hurt?",
    "Did you hear that? It came from over there.",
-   "Is that a fire, or an accident?",
    "Come back here! It could be dangerous!",
    "Can you see anything from there?",
    "Look at all those people! Something's happened.",
@@ -6632,6 +6574,8 @@
   "role": "civilian",
   "event": "plead",
   "lines": [
+   "All right! Here's my wallet!",
+   "Please don't shoot! That's all I have!",
    "That's the money for my wife's medicine. Please don't take it.",
    "You can have my watch, but it doesn't work.",
    "I only have a dime. Take it, and please let me go.",
@@ -6728,7 +6672,6 @@
    "I'm sorry. I wasn't looking where I was going.",
    "Excuse me.",
    "Please don't push me.",
-   "Please be careful! I'm carrying eggs!",
    "Watch your step, please.",
    "Ouch! That was my foot!",
    "You could say you're sorry.",
@@ -6769,7 +6712,6 @@
   "event": "rain",
   "lines": [
    "At last! It hasn't rained here in weeks.",
-   "The roof's leaking at home. I left buckets everywhere.",
    "This rain's good for the cotton.",
    "I forgot my umbrella, of course.",
    "Come and stand under the awning until it stops.",
@@ -6810,7 +6752,6 @@
    "There's a dust storm coming! Get indoors!",
    "I can't see the other side of the street!",
    "Cover your mouth, or you'll be coughing all night!",
-   "Hold on to me, so we don't lose each other!",
    "Close the windows! It gets into everything!",
    "I've got dust in my eyes. Can you lead me home?",
    "Turn your headlights on, or somebody will hit you!",
@@ -6837,8 +6778,6 @@
   "lines": [
    "The ice man's sold everything. There won't be any more until tomorrow.",
    "It's too hot to walk. I'm going to sit down for a while.",
-   "It was still ninety degrees at midnight.",
-   "Do you have any water? I feel dizzy.",
    "Don't touch that car. The metal will burn your hand.",
    "I've never known it as hot as this.",
    "The dogs are all asleep under the porch.",
@@ -7097,7 +7036,6 @@
   },
   "lines": [
    "Good morning.",
-   "Good morning. Did you sleep well?",
    "Good morning. You're up early.",
    "Good morning. If you're selling something, I don't need it.",
    "Good morning. It's been quiet here so far.",
@@ -7116,7 +7054,6 @@
   },
   "lines": [
    "I've walked all over town today, and nobody needs a carpenter.",
-   "Do you have a match? Mine are wet.",
    "I'm waiting for my wife. She said she'd be ten minutes.",
    "I used to have a job in an office. Now I dig ditches, when I can.",
    "My hat blew off just now. I had to chase it down the street."
@@ -7352,7 +7289,6 @@
    "who": "old"
   },
   "lines": [
-   "Hello. My knees hurt today, so I walk slowly.",
    "I've lived in this county for sixty years.",
    "I don't see very well now. Do I know you?",
    "My grandchildren are coming on Sunday.",

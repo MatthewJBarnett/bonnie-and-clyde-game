@@ -233,7 +233,7 @@ namespace
 			const FSign Signs[] = {
 				{ JobIcon(true), TEXT("Story"), true }, { JobIcon(false), TEXT("Job"), true }, { FName(TEXT("i_goal")), TEXT("Go here"), true },
 				{ FName(TEXT("i_safehouse")), TEXT("Bed"), false }, { FName(TEXT("i_bank")), TEXT("Bank"), false }, { FName(TEXT("i_shop")), TEXT("Shop"), false },
-				{ FName(TEXT("i_money")), TEXT("Sell"), false }, { FName(TEXT("i_doctor")), TEXT("Doctor"), false }, { FName(TEXT("i_police")), TEXT("Police"), false } };
+				{ FName(TEXT("i_money")), BCTestMap::IsTownGame(UI()->GetPlayWorld()) ? TEXT("Rob") : TEXT("Sell"), false }, { FName(TEXT("i_doctor")), TEXT("Doctor"), false }, { FName(TEXT("i_police")), TEXT("Police"), false } };
 			const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			for (const FSign& Sign : Signs)
 			{
@@ -1155,6 +1155,12 @@ namespace
 	class SBCCrewPage : public SBCPage
 	{
 	protected:
+		virtual void Prepare() override
+		{
+			// Now somebody wants friends, so now macOS may ask whether the game may look for them at home.
+			UI()->RunAction(TEXT("online.find"));
+		}
+
 		virtual void Refresh(float DeltaTime) override
 		{
 			Wait -= DeltaTime;
@@ -1484,6 +1490,20 @@ namespace
 					Weak->RunAction(Action, Id);
 				};
 			};
+			if (Mission.bFailed && BCTestMap::IsTownGame(UI()->GetPlayWorld()))
+			{
+				// One thing to do, and below it the way out.
+				const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ TextButton(TEXT("yes"), bIAmReady ? TEXT("Waiting for your friends") : TEXT("Try again"), Act(TEXT("mission.retry"), TEXT("ui_click")), Mission.bCanAnswer && !bIAmReady, EBCButton::Block, 22.f) ];
+				if (Mission.bCanPass)
+				{
+					Rows->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)[ TextButton(TEXT("pass"), TEXT("Skip this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), Mission.bCanAnswer && !bIAmReady, EBCButton::Line, 16.f) ];
+				}
+				Rows->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)[ TextButton(TEXT("no"), bStopShown ? TEXT("Leave it?") : TEXT("Leave it"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer, EBCButton::Line, 16.f) ];
+				SetFirst(TEXT("yes"));
+				// Room for the names of friends who are ready, and for larger letters.
+				return Sheet(620.f, (Mission.bCanPass ? 340.f : 300.f) + (Crew.Num() > 1 ? 50.f : 0.f) + 30.f * static_cast<float>(FMath::Max(0, FMath::DivideAndRoundUp(Mission.Text.Len(), 26) - 1)), FString(), FString(), Page, Rows, TEXT("newsprint"));
+			}
 			const TSharedRef<SHorizontalBox> Answers = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f)[ SNullWidget::NullWidget ];
 			const auto Answer = [this, &Answers](FName Key, const FString& Label, TFunction<void()> Press, bool bEnabled)
 			{
@@ -1513,6 +1533,21 @@ namespace
 			// As high as what stands on it: half a page of empty paper looks like something is missing.
 			const float Rows = 24.f * static_cast<float>(Mission.LineNames.Num()) + 32.f * static_cast<float>(Mission.Medals.Num()) + 28.f * static_cast<float>(FMath::DivideAndRoundUp(Mission.Text.Len(), 70));
 			return Sheet(860.f, Mission.bFailed ? 340.f : FMath::Clamp(410.f + Rows * GetTextScale(), 520.f, 860.f), FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
+		}
+
+		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+		{
+			if (InKeyEvent.GetKey() == EKeys::E && Mission.bFailed && Mission.bCanAnswer)
+			{
+				// The key for everything means "Try again". Whoever still held it when they fell has to press it once more.
+				if (!InKeyEvent.IsRepeat())
+				{
+					UI()->PlaySound(TEXT("ui_click"));
+					UI()->RunAction(TEXT("mission.retry"), Mission.Id);
+				}
+				return FReply::Handled();
+			}
+			return SBCPage::OnKeyDown(MyGeometry, InKeyEvent);
 		}
 
 	private:

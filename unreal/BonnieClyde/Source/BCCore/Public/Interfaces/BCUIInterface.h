@@ -381,6 +381,8 @@ struct BCCORE_API FBCUIGameEntry
 	UPROPERTY(BlueprintReadWrite, Category = "UI") int32 Ping = -1;
 	/** True for a saved game of this computer, false for somebody's open game. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bSave = false;
+	/** A game nearby that asks for its code the first time. */
+	UPROPERTY(BlueprintReadOnly, Category = "UI") bool bNeedsCode = false;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

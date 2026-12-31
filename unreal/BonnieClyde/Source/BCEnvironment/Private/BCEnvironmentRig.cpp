@@ -1001,7 +1001,8 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_MotionBlurAmount = true;
 	Settings.MotionBlurAmount = Tuning->MotionBlur;
 	Settings.bOverride_MotionBlurMax = true;
-	Settings.MotionBlurMax = 4.f;
+	// Percent of the width of the picture. With 4 the whole room was smeared as soon as somebody turned (shots/hands_1/app1_rob.jpg).
+	Settings.MotionBlurMax = 1.2f;
 
 	// ---- colour. Eyes half forgive lamplight, so the white point moves towards it after dark, and moonlight turns blue.
 	Settings.bOverride_WhiteTemp = true;

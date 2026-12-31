@@ -95,6 +95,8 @@ public:
 	float GetStayLeft(int32 Person) const;
 	/** Server time at which the current walk of this person is over. */
 	float GetTripEnd(int32 Person) const;
+	/** Everybody who should be seen on this computer has a figure. */
+	bool IsDrawn() const { return bDrawn; }
 	/** The doors of the walk this person is on. False while they are indoors. */
 	bool GetTripEnds(int32 Person, FVector& OutFrom, FVector& OutTo) const;
 
@@ -216,6 +218,9 @@ private:
 	uint8 StreetsTurn = 0;
 	/** Until then everybody may appear in sight: the clock has just jumped. */
 	float TurnedUntil = -1.f;
+	bool bDrawn = false;
+	/** The clock has jumped: the street changes at this time, when the picture is black. */
+	double TurnAt = -1.0;
 	uint32 Frame = 0;
 	float GridTimer = 0.f;
 	float PromoteTimer = 0.f;

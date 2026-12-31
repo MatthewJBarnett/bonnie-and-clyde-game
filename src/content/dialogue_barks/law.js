@@ -4,7 +4,6 @@ export default barks(`
 @police
 > greet
 Are you folks just passing through?
-Drive slowly through town, please. There's a school here.
 Is everything all right here?
 Hello. If you see anything strange, tell me about it.
 Don't leave your car unlocked. We've had three stolen this month.
@@ -42,7 +41,6 @@ Get down on the ground! Now!
 > lost
 They were here a minute ago. Search the street!
 Did anybody see which way they went?
-We've lost them, Sergeant.
 I can't see them anymore!
 Where did they go?
 They can't have gone far. Spread out!
@@ -197,9 +195,6 @@ I can hear a motor, but I can't see a car in this fog.
 Turn your headlights on, please. Nobody can see you in this fog.
 > recognise
 Don't look around. {o} is sitting at the counter.
-> greet time:morning
-Good morning. Is everything all right here?
-Good morning. I've just come on duty.
 > greet_night
 Good evening. What are you doing out so late?
 Go home, please. It's late.
@@ -218,15 +213,10 @@ There's a tree down on the road out of town. Go the other way.
 Can I help you?
 Please don't stand in front of the door.
 The manager's at his desk, if you want to see him.
-The line starts over there.
-Please put your cigarette out before you go in.
 Are you here on business?
-Hello. I have to ask everybody what they're here for.
-If you're carrying a gun, leave it with me, please.
 > challenge
 Stop there. Customers aren't allowed past here.
 This is private property. You have to leave.
-Nobody's allowed in here without permission.
 You can't go in there. It's only for people who work here.
 What are you looking for? Tell me, or leave.
 Stop! I'll call the police!
@@ -237,7 +227,6 @@ Stop! Don't move, or I'll shoot!
 Everybody get down! I'm going to shoot!
 Drop it! I'm armed too!
 > gawk
-Who's there? Is that you, Albert?
 I heard something. I'm coming to look!
 Is somebody there? Answer me!
 What was that noise?

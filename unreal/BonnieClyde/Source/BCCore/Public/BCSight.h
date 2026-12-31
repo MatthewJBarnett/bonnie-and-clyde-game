@@ -37,6 +37,9 @@ namespace BCSight
 	/** Call when something has just appeared or is about to go. What: "passer-by", "person", "car". A breach is written down once; at the start of a game nothing counts. */
 	BCCORE_API void Note(const UWorld* World, const TCHAR* What, const FVector& Feet, bool bAppears, const FAsk& Ask = FAsk());
 
+	/** Takes a person or a car away after so many seconds, as soon as no player sees it. Not a car that somebody has got into. */
+	BCCORE_API void TakeAway(AActor* Actor, float Seconds);
+
 	/** Breaches in this world so far. */
 	BCCORE_API int32 GetBreaches(const UWorld* World);
 

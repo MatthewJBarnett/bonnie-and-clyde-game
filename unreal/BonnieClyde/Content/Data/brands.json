@@ -11710,6 +11710,42 @@
   ]
  },
  {
+  "id": "running:blue_eagle",
+  "record": "running",
+  "title": "The Blue Eagle",
+  "about": "No joke: the sign of the National Recovery Administration, which hung in nearly every shop window from August 1933. Our own drawing, not the original (docs/HISTORY.md, \"Things\").",
+  "steps": [
+   {
+    "when": {},
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "(nothing)"
+   },
+   {
+    "when": {
+     "from": "1933-08"
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "N.R.A. WE DO OUR PART."
+   },
+   {
+    "when": {
+     "from": "1934-05"
+    },
+    "surface": "window_card",
+    "at": [
+     "all_towns"
+    ],
+    "text": "N.R.A. WE DO OUR PART. (Faded by the sun. Only every second shop still has one.)"
+   }
+  ]
+ },
+ {
   "id": "handbill:lost_cat",
   "record": "handbill",
   "style": "hand",
@@ -25248,6 +25284,27 @@
    "quietus"
   ],
   "joke": "Bought in quantity by every bank in Texas from October 1929."
+ },
+ {
+  "id": "window_card:blue_eagle",
+  "record": "window_card",
+  "uses": [
+   "grocery",
+   "store",
+   "general",
+   "cafe",
+   "drugs",
+   "barber",
+   "hardware",
+   "dry",
+   "shoes",
+   "tailor",
+   "radio",
+   "garage",
+   "hotel"
+  ],
+  "region": "all",
+  "text": "N.R.A. WE DO OUR PART"
  },
  {
   "id": "window_card:credit_dead",

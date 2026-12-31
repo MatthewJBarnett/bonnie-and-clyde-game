@@ -73,6 +73,8 @@ public:
 	/** Everything By can do with this target now. The same function runs for the prompt and for the server's check. */
 	void BuildOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const;
 	/** Where the prompt is, and the name on it. False when the target is gone. */
+	/** Any machine: the knob of this door, seen from there. False when the door has not been built here. */
+	bool FindHandle(uint32 Fixture, const FVector& From, FVector& Out) const;
 	bool DescribeTarget(const FBCInteractTarget& Target, const APawn* By, FVector& OutLocation, FText& OutName) const;
 	/** Is this person free to use things: standing, conscious, not in handcuffs. */
 	bool CanUse(const APawn* By) const;

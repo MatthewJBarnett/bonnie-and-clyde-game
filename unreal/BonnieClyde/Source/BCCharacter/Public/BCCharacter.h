@@ -67,6 +67,8 @@ struct FBCClipRep
 	UPROPERTY() bool bUpperBody = false;
 	UPROPERTY() bool bLoop = false;
 	UPROPERTY() bool bWarp = false;
+	/** WarpLocation is where the hands go. */
+	UPROPERTY() bool bReach = false;
 	UPROPERTY() float Rate = 1.f;
 	/** Server time. */
 	UPROPERTY() float StartTime = 0.f;
@@ -94,6 +96,17 @@ struct FBCHelplessRep
 	UPROPERTY() FVector_NetQuantize PointAt = FVector_NetQuantize(ForceInitToZero);
 	/** Who drags them by the collar. */
 	UPROPERTY() TObjectPtr<APawn> Dragger = nullptr;
+};
+
+/** Hands on their way to something, as this machine shows it. */
+struct FBCReach
+{
+	bool bActive = false;
+	bool bLoop = false;
+	FName Clip;
+	FVector At = FVector::ZeroVector;
+	/** World time on this machine. */
+	double Start = 0.0;
 };
 
 /** Getting into a car or out of it, as this machine shows it. Started by the replicated clip; the animation bends the clip between door and seat. */
@@ -172,6 +185,7 @@ public:
 	const FBCPlayStyle& GetStyle() const;
 	const FBCLook& GetLook() const { return Look; }
 	const FBCBoard& GetBoard() const { return Board; }
+	const FBCReach& GetReach() const { return Reach; }
 
 	virtual bool IsDowned() const override { return Condition == EBCCondition::Down; }
 	EBCCondition GetCondition() const { return Condition; }
@@ -272,6 +286,7 @@ public:
 	virtual void SetSpeedScale(FName Source, float Scale) override;
 	virtual void SetMovementLocked(FName Source, bool bLocked) override;
 	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) override;
+	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) override;
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
 	virtual void SetEmotion(EBCEmotion NewEmotion) override;
@@ -402,6 +417,7 @@ private:
 	/** The moment of getting out in which nobody can walk off yet. The same on the server and for the owner. */
 	bool IsClimbingOut() const;
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
+	void StartReach(FName Clip, bool bLoop, const FVector& At, float Age);
 	bool PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate, float StartAt, float Seconds = 0.f);
 	void SetPersonCollision(bool bOn);
 	void RefreshSpeedScale();
@@ -456,6 +472,7 @@ private:
 	float HitPhysicsTime = 0.f;
 	float TraverseStart = -100.f;
 	FName PlayingClip;
+	FBCReach Reach;
 	/** Started here before the server said so. */
 	FName PredictedClip;
 	double PredictedAt = -100.0;

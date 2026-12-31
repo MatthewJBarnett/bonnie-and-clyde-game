@@ -1246,6 +1246,963 @@
   }
  },
  {
+  "id": "radio_wdt_m3001",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Dallas Is Frozen",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "It is below zero in Dallas this morning. Nobody at this station can remember a colder day. Please bring your animals inside, and leave your taps running a little."
+   ]
+  ],
+  "when": {
+   "from": "1930-01-18",
+   "before": "1930-01-26"
+  }
+ },
+ {
+  "id": "radio_wdt_m3003",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "A New Planet",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Astronomers in Arizona have found a new planet, far behind Neptune. It has no name yet. You cannot see it from your porch, so please do not telephone us about it."
+   ]
+  ],
+  "when": {
+   "from": "1930-03-14",
+   "before": "1930-04"
+  }
+ },
+ {
+  "id": "radio_wdt_m3005",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Tornado at Frost",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "A tornado destroyed the center of Frost, a town south of Dallas, on Tuesday afternoon. More than twenty people are dead, and many families have lost their homes."
+   ],
+   [
+    "Prentiss Vane",
+    "The Red Cross is asking for blankets, clothes and food. You can leave them at the Union Terminal."
+   ]
+  ],
+  "when": {
+   "from": "1930-05-07",
+   "before": "1930-05-15"
+  }
+ },
+ {
+  "id": "radio_wdt_m3010",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Oil in East Texas",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Oil has been found near Henderson, in East Texas. The driller, Mr. C. M. Joiner, is about seventy years old. He had already drilled two wells there and found nothing."
+   ],
+   [
+    "Prentiss Vane",
+    "Thousands of people are driving to Henderson to buy land. If you are one of them, please look at the land before you pay for it."
+   ]
+  ],
+  "when": {
+   "from": "1930-10-06",
+   "before": "1930-11"
+  }
+ },
+ {
+  "id": "radio_wdt_m3102",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Film for Strong Nerves",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "The film \"Dracula\" is about a count who sleeps in a coffin and drinks blood. It is not for nervous people. I am very nervous, and I saw it twice."
+   ]
+  ],
+  "when": {
+   "from": "1931-02",
+   "before": "1931-03"
+  }
+ },
+ {
+  "id": "radio_wdt_m3105",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Tallest Building in the World",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "The Empire State Building in New York is open. It has one hundred and two floors. President Hoover pressed a button in Washington, and all its lights went on."
+   ]
+  ],
+  "when": {
+   "from": "1931-05-01",
+   "before": "1931-05-12"
+  }
+ },
+ {
+  "id": "radio_wdt_m3107",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Two Bridges Closed",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "There are two bridges over the Red River near Denison. One is old, and you pay to cross it. The other is new and free, and Texas Rangers have closed it, because a court told them to."
+   ],
+   [
+    "Prentiss Vane",
+    "Governor Murray of Oklahoma is angry, so he has closed the road to the old bridge. If you want to go to Oklahoma today, we suggest a boat."
+   ]
+  ],
+  "when": {
+   "from": "1931-07-18",
+   "before": "1931-07-26"
+  }
+ },
+ {
+  "id": "radio_wdt_m3108",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Soldiers in the Oil Fields",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Governor Sterling has sent the National Guard to the East Texas oil fields. All the wells there must stop. There has been so much oil that the price fell to a few cents a barrel."
+   ]
+  ],
+  "when": {
+   "from": "1931-08-17",
+   "before": "1931-09"
+  }
+ },
+ {
+  "id": "radio_wdt_m3111",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Thanksgiving Dinner",
+  "lines": [
+   [
+    "Dorothea Hume-Pryor",
+    "The church kitchen on Elm Street will give a Thanksgiving dinner to anybody who comes. Last year there were two hundred guests. This year they have borrowed nine hundred plates."
+   ]
+  ],
+  "when": {
+   "from": "1931-11",
+   "before": "1931-11-27"
+  }
+ },
+ {
+  "id": "radio_wdt_m3203",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Lindbergh Child",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "The little son of Colonel Charles Lindbergh, the flyer, was taken from his bed on Tuesday night in New Jersey. He is twenty months old. Police in every state are looking for him."
+   ]
+  ],
+  "when": {
+   "from": "1932-03-02",
+   "before": "1932-03-12"
+  }
+ },
+ {
+  "id": "radio_wdt_m3204",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The New Ford",
+  "lines": [
+   [
+    "Ted Mackey",
+    "The new Ford has eight cylinders, and it's faster than any cheap car has ever been! Thousands of people went to look at it this month. Most of them went on foot."
+   ]
+  ],
+  "when": {
+   "from": "1932-04",
+   "before": "1932-05"
+  }
+ },
+ {
+  "id": "radio_wdt_m3206",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "New Taxes",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "New taxes began today. You now pay one cent more for a gallon of gasoline, and two cents for every check that you write. There are also taxes on candy and on radios."
+   ]
+  ],
+  "when": {
+   "from": "1932-06-21",
+   "before": "1932-07"
+  }
+ },
+ {
+  "id": "radio_wdt_m3208",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Babe Didrikson of Dallas",
+  "lines": [
+   [
+    "Ted Mackey",
+    "Miss Babe Didrikson, who works for an insurance company here in Dallas, has won two gold medals at the Olympic Games in Los Angeles!"
+   ],
+   [
+    "Ted Mackey",
+    "She threw the javelin farther than any other woman, and she won the hurdles. In the high jump she came second."
+   ]
+  ],
+  "when": {
+   "from": "1932-08-08",
+   "before": "1932-09"
+  }
+ },
+ {
+  "id": "radio_wdt_m3209",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Mrs. Ferguson Beats the Governor",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Mrs. Miriam Ferguson has beaten Governor Sterling in the Democratic primary, by fewer than four thousand votes. She has been governor once before. Her husband was governor before that, and lost the post for misusing money."
+   ]
+  ],
+  "when": {
+   "from": "1932-09-01",
+   "before": "1932-09-20"
+  }
+ },
+ {
+  "id": "radio_wdt_m3302",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Twenty-Three Below Zero",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "It was twenty-three degrees below zero this morning at Seminole, in West Texas. That is as cold as it has ever been in this state. If you have a neighbor who lives alone, please knock on the door."
+   ]
+  ],
+  "when": {
+   "from": "1933-02-08",
+   "before": "1933-02-14"
+  }
+ },
+ {
+  "id": "radio_wdt_m3303",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The President on the Radio",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "President Roosevelt spoke to the whole country on the radio last night. He explained why the banks were closed, and said that your money is safer in a bank than under the mattress."
+   ]
+  ],
+  "when": {
+   "from": "1933-03-13",
+   "before": "1933-03-20"
+  }
+ },
+ {
+  "id": "radio_wdt_m3306",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "A Law for Savers",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "The president has signed a new banking law. From next year the government will insure the money in your bank account. If the bank fails, you will get back up to twenty-five hundred dollars."
+   ]
+  ],
+  "when": {
+   "from": "1933-06-17",
+   "before": "1933-07"
+  }
+ },
+ {
+  "id": "radio_wdt_m3309",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Hurricane at Brownsville",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "A hurricane has struck Brownsville and the valley of the Rio Grande. The wind took the roofs off whole streets, and there are many dead. The Red Cross needs blankets and clean water."
+   ]
+  ],
+  "when": {
+   "from": "1933-09-06",
+   "before": "1933-09-14"
+  }
+ },
+ {
+  "id": "radio_wdt_m3401",
+  "station": "wdt",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Mr. Whitlock and the Insurance",
+  "lines": [
+   [
+    "Harlan Whitlock",
+    "Good evening. Your savings in my bank are now insured by the government. I spoke against this law for a year. But if it makes you bring me your money, I am in favor of it."
+   ]
+  ],
+  "when": {
+   "from": "1934-01",
+   "before": "1934-02"
+  }
+ },
+ {
+  "id": "radio_wdt_m3402",
+  "station": "wdt",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Army and the Mail",
+  "lines": [
+   [
+    "Prentiss Vane",
+    "Army pilots have carried the air mail since Monday. Their planes are not made for flying at night in winter, and several pilots have been killed. Letters by train are slower, but they arrive."
+   ]
+  ],
+  "when": {
+   "from": "1934-02-24",
+   "before": "1934-03-10"
+  }
+ },
+ {
+  "id": "radio_lead_m3002",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Four Days a Week",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The price of lead has gone down again. From Monday the mine will work four days a week instead of six. The company says that this is only for a short time."
+   ]
+  ],
+  "when": {
+   "from": "1930-02",
+   "before": "1930-03"
+  }
+ },
+ {
+  "id": "radio_lead_m3006",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "He Won on the Floor",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Max Schmeling of Germany is the new heavyweight champion of the world. Jack Sharkey hit him below the belt, and that is against the rules. So Schmeling won, and he was lying on the floor at the time."
+   ]
+  ],
+  "when": {
+   "from": "1930-06-13",
+   "before": "1930-07"
+  }
+ },
+ {
+  "id": "radio_lead_m3007",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Boy in the Tree",
+  "lines": [
+   [
+    "Hap Purdom",
+    "A boy in Kansas City has been sitting in a tree for more than two hundred hours. He wants to be the champion of the world. His mother wants him to come down."
+   ]
+  ],
+  "when": {
+   "from": "1930-07-15",
+   "before": "1930-08"
+  }
+ },
+ {
+  "id": "radio_lead_m3012",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "Bring Your Broken Toys",
+  "lines": [
+   [
+    "Stan Kowalski",
+    "If you have a broken toy, bring it to the union hall. We mend it and paint it. Then every child on the hill gets one for Christmas."
+   ]
+  ],
+  "when": {
+   "from": "1930-12",
+   "before": "1930-12-25"
+  }
+ },
+ {
+  "id": "radio_lead_m3103",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The National Song",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Congress has chosen a national song. It is \"The Star-Spangled Banner\". We tried to sing it here this morning, and it is much higher than you think."
+   ]
+  ],
+  "when": {
+   "from": "1931-03-04",
+   "before": "1931-04"
+  }
+ },
+ {
+  "id": "radio_lead_m3110",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "One Minute for Mr. Edison",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Thomas Edison, who gave us the electric lamp, died on Sunday. On Wednesday evening people all over the country will turn off their lights for one minute. This station will be silent for that minute."
+   ]
+  ],
+  "when": {
+   "from": "1931-10-19",
+   "before": "1931-10-22"
+  }
+ },
+ {
+  "id": "radio_lead_m3112",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Company's Present",
+  "lines": [
+   [
+    "Mr. Kell",
+    "The company has always given each miner a turkey for Christmas. This year each miner gets a calendar. It has a picture of a turkey on it."
+   ]
+  ],
+  "when": {
+   "from": "1931-12",
+   "before": "1931-12-25"
+  }
+ },
+ {
+  "id": "radio_lead_m3202",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Paper That Is Not Money",
+  "lines": [
+   [
+    "Stan Kowalski",
+    "The company pays you with its own paper, and only its own store takes it. There a can of beans costs nineteen cents. In town it costs nine. Come to the union hall, and we count together what you lose."
+   ]
+  ],
+  "when": {
+   "from": "1932-02",
+   "before": "1932-03"
+  }
+ },
+ {
+  "id": "radio_lead_m3207",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Mr. Roosevelt Flies to Chicago",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The Democrats have chosen Governor Franklin Roosevelt. He flew to Chicago to thank them himself, and he promised the American people a new deal."
+   ],
+   [
+    "Stan Kowalski",
+    "That is what you say in a card game, Hap. I like it, if the cards are clean."
+   ]
+  ],
+  "when": {
+   "from": "1932-07-03",
+   "before": "1932-07-20"
+  }
+ },
+ {
+  "id": "radio_lead_m3304",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "Work in the Woods",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The government is looking for young men to plant trees and build roads. They must be single and out of work. The pay is thirty dollars a month, and twenty-five of it goes home to the family."
+   ]
+  ],
+  "when": {
+   "from": "1933-04-10",
+   "before": "1933-05"
+  }
+ },
+ {
+  "id": "radio_lead_m3307",
+  "station": "lead",
+  "kind": "show",
+  "genre": "talk",
+  "title": "The Best Against the Best",
+  "lines": [
+   [
+    "Hap Purdom",
+    "The best players of the two big leagues met in Chicago on Thursday, for the first time. The American League won, four to two, and Babe Ruth hit a home run. He is thirty-eight."
+   ]
+  ],
+  "when": {
+   "from": "1933-07-07",
+   "before": "1933-08"
+  }
+ },
+ {
+  "id": "radio_lead_m3308",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Blue Eagle",
+  "lines": [
+   [
+    "Hap Purdom",
+    "You will see a blue eagle in many shop windows now. It means that the owner has promised the government to pay fair wages and to work his people fewer hours."
+   ],
+   [
+    "Stan Kowalski",
+    "And if you work there, and he does not do it, come and tell me."
+   ]
+  ],
+  "when": {
+   "from": "1933-08",
+   "before": "1933-09"
+  }
+ },
+ {
+  "id": "radio_lead_m3312",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Prohibition Is Over",
+  "lines": [
+   [
+    "Hap Purdom",
+    "Prohibition ended yesterday, after nearly fourteen years. Missouri still has to write its own law about whiskey. Ruby Lamar says that she can wait, and that her customers can't."
+   ]
+  ],
+  "when": {
+   "from": "1933-12-06",
+   "before": "1933-12-20"
+  }
+ },
+ {
+  "id": "radio_lead_m3403",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "The Last Pay Day",
+  "lines": [
+   [
+    "Stan Kowalski",
+    "The C.W.A. stops on the last day of March. Four hundred men in this town built a school roof and two miles of road with it. Now they sit at home again, and there are still roads to build."
+   ]
+  ],
+  "when": {
+   "from": "1934-03",
+   "before": "1934-04"
+  }
+ },
+ {
+  "id": "radio_lead_m3405",
+  "station": "lead",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Strike on the West Coast",
+  "lines": [
+   [
+    "Stan Kowalski",
+    "The dock workers on the west coast are on strike, from San Diego to Seattle. They want to choose who gives out the work. We send them ten dollars. It is not much, but they know now that we heard."
+   ]
+  ],
+  "when": {
+   "from": "1934-05-10",
+   "before": "1934-06"
+  }
+ },
+ {
+  "id": "radio_plains_m3004",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "notice",
+  "title": "The Census Man",
+  "lines": [
+   [
+    "Hattie Yoder",
+    "The census man is in the county this week, and he will come to every house. Please tie up your dog, and tell him the truth, even about your age."
+   ]
+  ],
+  "when": {
+   "from": "1930-04",
+   "before": "1930-05"
+  }
+ },
+ {
+  "id": "radio_plains_m3008",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "Hay for Dry Counties",
+  "lines": [
+   [
+    "Clem Yoder",
+    "The railroads will carry hay and feed for less money to the counties that have had no rain. Ask at the depot. Hm. I think that we are one of them."
+   ]
+  ],
+  "when": {
+   "from": "1930-08",
+   "before": "1930-09"
+  }
+ },
+ {
+  "id": "radio_plains_m3106",
+  "station": "plains",
+  "kind": "show",
+  "genre": "farm",
+  "title": "The Biggest Harvest",
+  "lines": [
+   [
+    "Horace Pell",
+    "This is the biggest wheat harvest that I have ever seen. I've got wheat in the barn, wheat in the yard and wheat in the church. If I sell all of it, I can pay for the harvest."
+   ]
+  ],
+  "when": {
+   "from": "1931-06",
+   "before": "1931-08"
+  }
+ },
+ {
+  "id": "radio_plains_m3301",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "The Ten-Cent Sale",
+  "lines": [
+   [
+    "Clem Yoder",
+    "In Iowa and Nebraska, when a bank sells a farm, the neighbors come and bid ten cents for each cow. Nobody else dares to bid. Then they give everything back to the farmer. Hm."
+   ]
+  ],
+  "when": {
+   "from": "1933-01",
+   "before": "1933-02"
+  }
+ },
+ {
+  "id": "radio_plains_m3305",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "Paid to Grow Less",
+  "lines": [
+   [
+    "Horace Pell",
+    "The government has a new farm law. It will pay us if we plant less wheat. I've planted for forty years, and nobody ever paid me properly for that."
+   ]
+  ],
+  "when": {
+   "from": "1933-05-15",
+   "before": "1933-06"
+  }
+ },
+ {
+  "id": "radio_plains_m3310",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "Money for Corn",
+  "lines": [
+   [
+    "Clem Yoder",
+    "The government will lend you forty-five cents on each bushel of corn. If the price goes up, you sell the corn and pay the money back. If it doesn't, they keep the corn. Hm. I read that twice."
+   ]
+  ],
+  "when": {
+   "from": "1933-10-15",
+   "before": "1933-11"
+  }
+ },
+ {
+  "id": "radio_plains_m3311",
+  "station": "plains",
+  "kind": "bulletin",
+  "genre": "weather",
+  "title": "Dust From the North",
+  "lines": [
+   [
+    "June Hadley",
+    "The storm on Sunday began in the Dakotas, and its dust has fallen as far away as New York State. If you cough at night, hang a wet sheet over the window, and come and see me."
+   ]
+  ],
+  "when": {
+   "from": "1933-11-13",
+   "before": "1933-11-20"
+  }
+ },
+ {
+  "id": "radio_bayou_m3009",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "The Price of Cotton",
+  "lines": [
+   [
+    "Harmon Hale",
+    "Cotton is ten cents a pound this week. Last September it was eighteen. Pick it anyway, because the bank wants its money next month."
+   ]
+  ],
+  "when": {
+   "from": "1930-09",
+   "before": "1930-10"
+  }
+ },
+ {
+  "id": "radio_bayou_m3011",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Banks Closed in Arkansas",
+  "lines": [
+   [
+    "Harmon Hale",
+    "Dozens of banks in Arkansas closed their doors this week. If you have money in one of them, the examiner says that you must wait. He does not say how long."
+   ]
+  ],
+  "when": {
+   "from": "1930-11-18",
+   "before": "1930-12"
+  }
+ },
+ {
+  "id": "radio_bayou_m3101",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Hungry Farmers in Arkansas",
+  "lines": [
+   [
+    "Harmon Hale",
+    "In the town of England, Arkansas, several hundred farmers came in on Saturday and asked for food. The Red Cross had run out of the forms that they had to sign."
+   ],
+   [
+    "Harmon Hale",
+    "The storekeepers gave them food without a form, and everybody went home quietly."
+   ]
+  ],
+  "when": {
+   "from": "1931-01-05",
+   "before": "1931-02"
+  }
+ },
+ {
+  "id": "radio_bayou_m3109",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "What a Picker Earns",
+  "lines": [
+   [
+    "Harmon Hale",
+    "This fall a picker gets about thirty-five cents for a hundred pounds of cotton. A strong man can pick two hundred pounds, if he starts at sunrise and stops at sunset. That is seventy cents for the day."
+   ]
+  ],
+  "when": {
+   "from": "1931-09",
+   "before": "1931-11"
+  }
+ },
+ {
+  "id": "radio_bayou_m3201",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "A Lady in the Senate",
+  "lines": [
+   [
+    "Lucille Broussard",
+    "Arkansas has elected a lady to the Senate! Her name's Mrs. Hattie Caraway. I told Harmon that they should ask me next, and he's gone out to look at his mule."
+   ]
+  ],
+  "when": {
+   "from": "1932-01-13",
+   "before": "1932-02"
+  }
+ },
+ {
+  "id": "radio_bayou_m3404",
+  "station": "bayou",
+  "kind": "bulletin",
+  "genre": "farm",
+  "title": "The Cotton Law",
+  "lines": [
+   [
+    "Harmon Hale",
+    "There is a new cotton law. Each county may sell only so many bales, and each farmer gets a part of that number. If you sell more, you pay a tax of half the price. I have the forms, and there are nine of them."
+   ]
+  ],
+  "when": {
+   "from": "1934-04-22",
+   "before": "1934-05-20"
+  }
+ },
+ {
+  "id": "radio_elm_m3104",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Scottsboro",
+  "lines": [
+   [
+    "Lucius Bright",
+    "At Scottsboro, Alabama, eight Black boys and young men have been sentenced to death. They were taken off a freight train on the twenty-fifth of March. Their trials took four days."
+   ],
+   [
+    "Lucius Bright",
+    "They say that they did nothing, and a great many people believe them. My mother asked me if I'm safe on the trains. I work on the trains, and I didn't know what to tell her."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ],
+   "from": "1931-04-10",
+   "before": "1931-05"
+  }
+ },
+ {
+  "id": "radio_elm_m3205",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "Dr. Nixon of El Paso",
+  "lines": [
+   [
+    "Lucius Bright",
+    "Dr. L. A. Nixon of El Paso went to vote in the Democratic primary, and they sent him away because he's Black. On Monday the Supreme Court said that he was right and Texas was wrong."
+   ],
+   [
+    "Lucius Bright",
+    "The party is already looking for another way to keep us out. Dr. Nixon means to try again in July."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ],
+   "from": "1932-05-03",
+   "before": "1932-06"
+  }
+ },
+ {
+  "id": "radio_elm_m3210",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "A Song About a Dime",
+  "lines": [
+   [
+    "Lucius Bright",
+    "There's a new song from New York, about a man who built a railroad and now asks strangers for a dime. I see that man every night, at every station from here to St. Louis."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ],
+   "from": "1932-10-15",
+   "before": "1932-12"
+  }
+ },
+ {
+  "id": "radio_elm_m3211",
+  "station": "elm",
+  "kind": "bulletin",
+  "genre": "news",
+  "title": "A New Trial",
+  "lines": [
+   [
+    "Lucius Bright",
+    "The Supreme Court says that the Scottsboro boys must have a new trial, because nobody gave them a proper lawyer. They've been in prison for nineteen months. They're still in prison tonight."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ],
+   "from": "1932-11-13",
+   "before": "1932-12"
+  }
+ },
+ {
+  "id": "radio_elm_m3212",
+  "station": "elm",
+  "kind": "show",
+  "genre": "talk",
+  "title": "Come In and Get Warm",
+  "lines": [
+   [
+    "Pastor Greer",
+    "The chapel at Eagle Ford stays open all night until New Year. We have a stove, forty blankets and hot coffee. Nobody will ask you what you did to need them."
+   ]
+  ],
+  "when": {
+   "hours": [
+    22,
+    3
+   ],
+   "from": "1932-12",
+   "before": "1932-12-26"
+  }
+ },
+ {
   "kind": "station",
   "id": "elm",
   "call": "KELM",

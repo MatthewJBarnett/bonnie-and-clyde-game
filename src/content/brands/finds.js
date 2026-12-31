@@ -95,4 +95,9 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 [from=1932-11-12 before=1933-03-04] board @ dallas_court : HE LOST. HE WANTS TO TALK ABOUT IT.
 [from=1933-03-04 before=1934-03] board @ dallas_court : THE WINNERS HAVE FORGOTTEN WHAT THEY PROMISED.
 [from=1934-03] board @ dallas_court : SAME MEN. NEW HATS. PLEASE VOTE.
+
+== blue_eagle | The Blue Eagle | No joke: the sign of the National Recovery Administration, which hung in nearly every shop window from August 1933. Our own drawing, not the original (docs/HISTORY.md, "Things").
+[] window_card @ all_towns : (nothing)
+[from=1933-08] window_card @ all_towns : N.R.A. WE DO OUR PART.
+[from=1934-05] window_card @ all_towns : N.R.A. WE DO OUR PART. (Faded by the sun. Only every second shop still has one.)
 `)];

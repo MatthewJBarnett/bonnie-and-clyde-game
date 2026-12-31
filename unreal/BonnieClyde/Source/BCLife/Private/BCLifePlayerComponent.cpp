@@ -242,6 +242,15 @@ bool UBCLifePlayerComponent::RunUIAction(APlayerController* Player, FName Action
 	{
 		return false;
 	}
+	if (Action == TEXT("choice.leave") && Id == TalkChoice)
+	{
+		// Putting the page away ends the conversation, or it would open again by itself.
+		if (!Talk.Resident.IsNone())
+		{
+			RequestEndTalk();
+		}
+		return true;
+	}
 	if (Action == TEXT("choice.pick") && Id == TalkChoice)
 	{
 		if (Talk.Options.IsValidIndex(Amount))

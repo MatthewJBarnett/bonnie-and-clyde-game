@@ -49,6 +49,7 @@ private:
 	void FindStop(const ABCCharacter& Person, const FVector& Change, float DeltaSeconds);
 	void TraceFeet(const ABCCharacter& Person, float DeltaSeconds);
 	void FindHandTargets(const ABCCharacter& Person);
+	void FindReach(const ABCCharacter& Person);
 	void FindGaze(const ABCCharacter& Person, float DeltaSeconds);
 	/** Finds the model in the right hand, lays it into the fist and tells the graph how it lies. */
 	void FindWeapon(const ABCCharacter& Person);

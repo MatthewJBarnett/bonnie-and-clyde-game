@@ -807,8 +807,35 @@ void UBCMissionsComponent::AddPlayerComponents()
 	}
 }
 
+void UBCMissionsComponent::TellBegunAgain()
+{
+	UBCInteractionServiceBase* Things = BegunAgain.IsEmpty() ? nullptr : UBCInteractionServiceBase::Get(this);
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!Things || !State)
+	{
+		return;
+	}
+	bool bTold = false;
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		if (APawn* Person = Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr)
+		{
+			for (const FString& Title : BegunAgain)
+			{
+				Things->Notify(Person, FText::FromString(FString::Printf(TEXT("\"%s\" has changed since you saved. You will have to begin it again"), *Title)), false);
+			}
+			bTold = true;
+		}
+	}
+	if (bTold)
+	{
+		BegunAgain.Reset();
+	}
+}
+
 void UBCMissionsComponent::UpdateCrews()
 {
+	TellBegunAgain();
 	const AGameStateBase* State = GetWorld()->GetGameState();
 	for (APlayerState* Player : State->PlayerArray)
 	{
@@ -2111,6 +2138,7 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 	}
 
 	Resuming.Reset();
+	BegunAgain.Reset();
 	TArray<TSharedPtr<FJsonObject>> SavedRuns;
 	if (Root->TryGetArrayField(TEXT("runs"), Values))
 	{
@@ -2132,7 +2160,11 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 	{
 		const FBCMissionDef* Def = GetLibrary().Find(NameOf(Run, TEXT("id")));
 		const int32 Stage = static_cast<int32>(NumberOf(Run, TEXT("stage"), 0.0));
-		if (Def && static_cast<int32>(NumberOf(Run, TEXT("stages"), 0.0)) == Def->Stages.Num() && Def->Stages.IsValidIndex(Stage))
+		if (Def && (static_cast<int32>(NumberOf(Run, TEXT("stages"), 0.0)) != Def->Stages.Num() || !Def->Stages.IsValidIndex(Stage)))
+		{
+			BegunAgain.AddUnique(Def->Title);
+		}
+		else if (Def)
 		{
 			const TSharedPtr<FBCMissionCheckpoint> Point = MakeShared<FBCMissionCheckpoint>();
 			Point->bValid = true;

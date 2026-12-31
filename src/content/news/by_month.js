@@ -124,7 +124,7 @@ MONEY COMES BACK TO THE BANKS
 The banks that have been found sound are open again. Bankers feared that everybody would take money out. Instead people stood in line to bring it back. One lady had kept four hundred dollars in a flour tin.
 1933-04 dispatch
 GIANT APE CLIMBS HIGHEST BUILDING
-In the film "King Kong" a giant ape carries a lady to the top of the Empire State Building. The ape is really a small model, but the screams in the theater on Saturday were real.
+In the film "King Kong" a giant ape carries a lady to the top of the Empire State Building. The studio will not say how it was done. A lady in the third row on Saturday screamed louder than the one in the film.
 1933-05-28 argus
 WORLD'S FAIR OPENS IN CHICAGO
 A World's Fair has opened in Chicago. Its lights were switched on with the light of a star, which was caught in a telescope. The train from Joplin and one night in a hotel cost as much as a miner earns in a week.

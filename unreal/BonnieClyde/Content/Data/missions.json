@@ -134687,6 +134687,7 @@
     },
     "objective": "Carry Bonnie across the river, and through the cornfield to Mr. Kettler's farm",
     "checkpoint": true,
+    "failMessage": "The posse has caught up with you.",
     "timeLimit": 260,
     "onFoot": true,
     "weather": "fog",
@@ -136016,7 +136017,7 @@
      "z": 1342,
      "snap": "road"
     },
-    "objective": "Drive",
+    "objective": "Drive on to the cotton gin, where Cumie is waiting",
     "radius": 12,
     "inVehicle": true
    },
@@ -136596,15 +136597,27 @@
     ]
    },
    {
-    "type": "lose",
-    "key": "rider",
-    "distance": 60,
-    "objective": "Go back to the car while the guard is looking the other way",
+    "type": "sneak",
+    "at": {
+     "x": 91,
+     "z": 1700,
+     "snap": "road"
+    },
+    "radius": 7,
+    "onFoot": true,
+    "limp": true,
+    "checkpoint": true,
+    "detectors": [
+     "rider",
+     "kennel"
+    ],
+    "objective": "Go back to the car without the guard on the horse seeing you",
     "failIf": [
      {
       "detected": true
      }
-    ]
+    ],
+    "failMessage": "The guard on the horse has seen Bonnie."
    },
    {
     "type": "switch",
@@ -136687,7 +136700,14 @@
     "detectors": [
      "kennel"
     ],
-    "objective": "Hide the sedan near the prison farm. Then practise the escape route twice"
+    "objective": "Hide the sedan near the prison farm. Stay away from the man with the dogs",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The man with the dogs has seen the car.",
+    "checkpoint": true
    },
    {
     "type": "race",
@@ -136751,7 +136771,9 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 120,
-    "objective": "Drive the escape route in the dark in less than one hundred and twenty seconds",
+    "checkpoint": true,
+    "failMessage": "Too slow. On the day itself the guards would have closed the road.",
+    "objective": "Practise the escape route in the dark, before the time is up",
     "inVehicle": true
    },
    {
@@ -136975,7 +136997,13 @@
      "line_guard_0",
      "line_guard_1"
     ],
-    "objective": "Crawl to the ditch before the prisoners come to work",
+    "objective": "Crawl to the ditch without the guards seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen Clyde.",
     "spawn": [
      {
       "key": "line_guard",
@@ -138899,6 +138927,12 @@
      "hamer_w"
     ],
     "objective": "He has got out to look at an old car that you left behind. Go to his car while he is away",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Hamer has come back to his car.",
     "spawn": [
      {
       "key": "hamer_w",
@@ -139733,66 +139767,20 @@
     ]
    },
    {
-    "type": "collect",
-    "keys": [
-     "hat_lid",
-     "lettuce_leaf",
-     "sonny_loose"
-    ],
-    "objective": "The rabbit has jumped out of his box. Catch him together",
-    "spawn": [
-     {
-      "key": "hat_lid",
-      "type": "pickup",
-      "item": "cloche",
-      "at": {
-       "x": -519,
-       "z": -48,
-       "ref": [
-        "front",
-        "grapevine_road",
-        -3,
-        7
-       ]
-      },
-      "label": "Lid of the box",
-      "quest": true
-     },
-     {
-      "key": "lettuce_leaf",
-      "type": "pickup",
-      "item": "groceries",
-      "at": {
-       "x": -524,
-       "z": -45,
-       "ref": [
-        "front",
-        "grapevine_road",
-        2,
-        10
-       ]
-      },
-      "label": "Lettuce",
-      "quest": true
-     },
-     {
-      "key": "sonny_loose",
-      "type": "pickup",
-      "item": "rabbits",
-      "at": {
-       "x": -502,
-       "z": -31,
-       "ref": [
-        "front",
-        "grapevine_road",
-        -20,
-        24
-       ]
-      },
-      "label": "Sonny Boy, the rabbit",
-      "quest": true
-     }
-    ],
+    "type": "interact",
+    "at": {
+     "x": -508,
+     "z": -39,
+     "ref": [
+      "front",
+      "grapevine_road",
+      -14,
+      16
+     ]
+    },
+    "prompt": "Hold out a leaf of lettuce",
+    "objective": "The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes",
+    "hold": 7,
     "say": [
      [
       "henry_methvin",
@@ -143697,42 +143685,8 @@
     "music": "town"
    },
    {
-    "type": "follow",
-    "key": "henry_w",
-    "path": [
-     {
-      "x": 1287,
-      "z": 1315,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -8,
-       8
-      ]
-     },
-     {
-      "x": 1301,
-      "z": 1321,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -22,
-       14
-      ]
-     },
-     {
-      "x": 1319,
-      "z": 1327,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -40,
-       20
-      ]
-     }
-    ],
-    "min": 3,
-    "max": 45,
+    "type": "wait",
+    "seconds": 9,
     "objective": "Henry has gone into the shop to buy sandwiches. Wait for him",
     "spawn": [
      {
@@ -145783,7 +145737,7 @@
      "z": 1947,
      "snap": "road"
     },
-    "objective": "",
+    "objective": "Drive to the truck",
     "radius": 12,
     "inVehicle": true
    },
@@ -146737,6 +146691,340 @@
    {
     "type": "label",
     "name": "_b84_end"
+   },
+   {
+    "type": "jump",
+    "to": "nine_1",
+    "if": {
+     "flag": "st_kind_waitress"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "A man who travels on freight trains told this newspaper: \"I could have helped them to get away. But that waitress let a policeman take me for a slice of pie.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_1"
+   },
+   {
+    "type": "jump",
+    "to": "nine_2",
+    "if": {
+     "flag": "st_told_emma"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_2",
+    "if": {
+     "flag": "st_emma_truth"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Emma Parker told this newspaper: \"She lied to me about Houston. If she had told me the truth, I might have helped her.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_2"
+   },
+   {
+    "type": "jump",
+    "to": "nine_3",
+    "if": {
+     "flag": "st_returned_rattle"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "A widow in Temple told this newspaper: \"They took my husband and my baby's rattle. They never even brought back the rattle.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_3"
+   },
+   {
+    "type": "jump",
+    "to": "nine_4",
+    "if": {
+     "flag": "st_blanche_told"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_4",
+    "if": {
+     "flag": "st_read_blanche"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Blanche Barrow told this newspaper: \"Bonnie never told me the truth, so I told the police everything that I knew.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_4"
+   },
+   {
+    "type": "jump",
+    "to": "nine_5",
+    "if": {
+     "flag": "st_burned_negatives"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"Everybody in the country knew her face from the pictures. With a face like that you can't disappear.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_5"
+   },
+   {
+    "type": "jump",
+    "to": "nine_6",
+    "if": {
+     "flag": "st_undertaker_paid"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mr. Dell Purvis, undertaker, told this newspaper: \"They left us on a bridge in the rain. I didn't owe them a favor.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_6"
+   },
+   {
+    "type": "jump",
+    "to": "nine_7",
+    "if": {
+     "flag": "st_cory_gentle"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Sheriff Cory told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_7"
+   },
+   {
+    "type": "jump",
+    "to": "nine_8",
+    "if": {
+     "flag": "st_henry_welcomed"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Ava Methvin told this newspaper: \"My son had to beg them to take him along. If they had been kinder to him, I would have knocked.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_8"
+   },
+   {
+    "type": "jump",
+    "to": "said_9",
+    "if": {
+     "flag": "st_hamer_knew"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_9"
+   },
+   {
+    "type": "label",
+    "name": "said_9"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"In March they followed me, and I saw them. After that I expected tricks.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_9"
+   },
+   {
+    "type": "jump",
+    "to": "said_10",
+    "if": {
+     "flag": "st_took_decoy"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_10"
+   },
+   {
+    "type": "label",
+    "name": "said_10"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"They drove that tan Ford past seven police cars. After that I knew which car to look for.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_10"
+   },
+   {
+    "type": "jump",
+    "to": "nine_11",
+    "if": {
+     "flag": "st_hat_off"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "The foreman of the miners told this newspaper: \"They drove straight through us on the day that our friend was killed. So we told the police which way they went.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_11"
+   },
+   {
+    "type": "jump",
+    "to": "nine_12",
+    "if": {
+     "flag": "st_warned_clyde"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Sister Odessa told this newspaper: \"I warned that girl about the four strangers. I don't think she ever told her husband.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_12"
+   },
+   {
+    "type": "label",
+    "name": "nine_end"
    }
   ],
   "rewards": {
@@ -146757,7 +147045,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The story is over. You can keep exploring in any year before this one.",
+  "epilogue": "The story is over. The map stays open, with every job that you have not done yet.",
   "news": {
    "headline": "BARROW AND PARKER SLAIN IN LOUISIANA",
    "body": "Six policemen waited in the woods near Sailes for two nights. Thirteen people had been killed in two years. A half-eaten sandwich was found on the car seat."
@@ -147147,7 +147435,26 @@
      [
       "purvis_n",
       "I won't bury somebody else under your names. I'd never do that."
-     ],
+     ]
+    ],
+    "with": "purvis_n"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1524,
+     "z": 1460,
+     "ref": [
+      "back",
+      "gibsland_store",
+      6,
+      4
+     ]
+    },
+    "prompt": "Lift the lid",
+    "objective": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them",
+    "hold": 4,
+    "say": [
      [
       "bonnie",
       "You don't have to. The coffins will be empty. Nobody is going to die."
@@ -147168,8 +147475,7 @@
       "purvis_n",
       "Ruth never wanted to spend it."
      ]
-    ],
-    "with": "purvis_n"
+    ]
    },
    {
     "type": "goto",
@@ -147373,7 +147679,8 @@
     "timeLimit": 75,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver",
+    "objective": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver",
+    "failMessage": "The watch has changed, and a man with a lamp is coming along the ditch.",
     "say": [
      [
       "clyde",
@@ -148229,6 +148536,10 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+    "noise": {
+     "loud": 9,
+     "quiet": 6
+    },
     "failIf": [
      {
       "detected": true
@@ -148527,12 +148838,50 @@
       0.66
      ]
     },
-    "prompt": "Tie the steering wheel, set the gas, and light the rag",
-    "hold": 4,
-    "timeLimit": 16,
+    "prompt": "Tie the steering wheel",
+    "hold": 2,
+    "timeLimit": 8,
     "music": null,
-    "objective": "Bonnie has whistled. Do three things in the right order: tie the steering wheel, set the gas, and light the rag",
-    "failMessage": "The car rolled away before the steering wheel was tied.",
+    "objective": "Bonnie has whistled. First, tie the steering wheel",
+    "failMessage": "The truck on the road has gone, and the chance with it."
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1672.1,
+     "z": 1755.7,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.66
+     ]
+    },
+    "prompt": "Set the gas",
+    "hold": 1.2,
+    "timeLimit": 5,
+    "objective": "Now set the gas",
+    "failMessage": "The car stood still for too long."
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1672.1,
+     "z": 1755.7,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.66
+     ]
+    },
+    "prompt": "Light the rag",
+    "hold": 1.2,
+    "timeLimit": 5,
+    "objective": "Now light the rag",
+    "failMessage": "The car rolled away before the rag was burning.",
     "say": [
      [
       "clyde",
@@ -149305,8 +149654,21 @@
     ]
    },
    {
-    "type": "dialogue",
-    "lines": [
+    "type": "goto",
+    "at": {
+     "x": -496,
+     "z": 1040,
+     "ref": [
+      "front",
+      "hoover_camp",
+      16,
+      16
+     ]
+    },
+    "objective": "Walk with the man to the edge of the camp",
+    "radius": 5,
+    "onFoot": true,
+    "say": [
      [
       "clyde",
       "Can we go past the cement works, instead of past Bonnie's house?"
@@ -149318,7 +149680,12 @@
      [
       "pie_man",
       "But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more."
-     ],
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "bonnie",
       "Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home."
@@ -149326,7 +149693,16 @@
      [
       "clyde",
       "Then we won't go into the house. We'll walk past it, and we won't stop."
-     ],
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "beans_pot"
+    ],
+    "objective": "Neighbors are bringing food to Emma's house today. Go back and take the pot of beans",
+    "say": [
      [
       "bonnie",
       "But Mama thinks I'm dead! She has to know we're alive."
@@ -149336,13 +149712,6 @@
       "If I put a pot of red beans at her door, she'll understand. That was our signal."
      ]
     ]
-   },
-   {
-    "type": "collect",
-    "keys": [
-     "beans_pot"
-    ],
-    "objective": "Neighbours are bringing food to Emma's house today. Take the pot of beans"
    },
    {
     "type": "sneak",
@@ -149502,26 +149871,27 @@
     "objective": "Put the pot down quietly on the step"
    },
    {
-    "type": "race",
-    "checkpoints": [
-     {
-      "x": -661,
-      "z": 758,
-      "snap": "road"
-     },
-     {
-      "x": -681,
-      "z": 759,
-      "snap": "road"
-     }
-    ],
-    "laps": 1,
-    "rivals": [],
+    "type": "sneak",
+    "at": {
+     "x": -681,
+     "z": 759,
+     "snap": "road"
+    },
+    "radius": 5,
     "onFoot": true,
     "limp": false,
+    "amongPeople": true,
+    "detectors": [
+     "hamer"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
     "timeLimit": 80,
     "checkpoint": true,
-    "objective": "Walk into the street among the people. Hamer is looking for a couple, and for a woman who limps. So walk apart from each other, and do not limp",
+    "objective": "Walk into the street among the people. Hamer is looking for two people who hurry away, and for a woman who limps. Walk calmly past the house",
     "failMessage": "Hamer has recognised you, and he is getting out of his car.",
     "spawn": [
      {
@@ -150611,6 +150981,6 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The story is over. You can keep exploring in any year before this one."
+  "epilogue": "The story is over. The map stays open, with every job that you have not done yet."
  }
 ]

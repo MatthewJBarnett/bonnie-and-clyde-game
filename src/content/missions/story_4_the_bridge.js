@@ -303,7 +303,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    buck: You can't carry me, Clyde. Take Bonnie and run.
    buck: Tell Mama that I'm sorry.`),
   label('river'),
-  st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie across the river, and through the cornfield to Mr. Kettler\'s farm',checkpoint:true,timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
+  st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie across the river, and through the cornfield to Mr. Kettler\'s farm',checkpoint:true,failMessage:'The posse has caught up with you.',timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
   st('hold_up',{key:'feller2',remove:['farm_dog_man'],objective:'Ask Mr. Kettler for his car. Clyde\'s pistol is wet and cannot shoot',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Kettler',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
   talk(`feller2: You don't have to point that at me, son. I can see it's wet.
    clyde: I'm sorry, Mr. Kettler. She's been shot. I need your car.
@@ -412,7 +412,7 @@ mission(C,'st_24b_no_dogs','No Dogs','22 November 1933','st_24_cumies_birthday',
    bonnie: Then turn round!
    clyde: They'll shoot as soon as I turn, and my mother is standing right in front of them! I have to get past her first!`),
   label('in'),
-  go(R('cotton_gin',-34),'Drive',{inVehicle:true,radius:12}),
+  go(R('cotton_gin',-34),'Drive on to the cotton gin, where Cumie is waiting',{inVehicle:true,radius:12}),
   cut('',[shot('cotton_gin',[-9,1.2,14],'cotton_gin',2.4,`Voice in the dark: Police! Stop!`,{fov:44})],{flash:'gunburst',music:'chase'}),
   swap('clyde'),
   st('lose',{key:'ambusher_0',distance:220,objective:'You have both been hit in the legs. Keep driving',heat:3,checkpoint:true,spawn:[law('ambusher',R('cotton_gin',10,14),{count:4,spread:8,weapon:'thompson',name:'Sheriff\'s man'})],failIf:[{character:'dead'}],say:`bonnie: Your mother is still back there, Clyde!

@@ -22,14 +22,14 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
   st('sneak',{at:'eastham_culvert',detectors:['kennel'],objective:'Bonnie: crawl to the small bridge over the ditch without being seen',failIf:[{detected:true}],limp:true}),
   st('plant',{item:'tyre_kit',at:F('eastham_culvert',0,2),objective:'Hide the tube with the pistols under the bridge, on the left side'}),
   use(F('eastham_culvert',4,10),'Lie flat','Hide, a guard on a horse is coming',{hold:5,music:null,say:`rider: Is somebody there? No, it's only the fog.`,spawn:[ped('rider','guard',R('eastham_culvert',18,2),{name:'Rider',behavior:'wander',faction:'civilian',essential:true})]}),
-  st('lose',{key:'rider',distance:60,objective:'Go back to the car while the guard is looking the other way',failIf:[{detected:true}]}),
+  st('sneak',{at:R('eastham_culvert',-60),radius:7,onFoot:true,limp:true,checkpoint:true,detectors:['rider','kennel'],objective:'Go back to the car without the guard on the horse seeing you',failIf:[{detected:true}],failMessage:'The guard on the horse has seen Bonnie.'}),
   swap('clyde',{checkpoint:true}),
   st('escort',{key:'dolan',at:'huntsville_diner',objective:'Drive Kittredge back to town',inVehicle:true,say:`dolan: What if the guards already know about this, and it's a trap?
    clyde: If they knew, they'd have caught Bonnie tonight. Go home, Kittredge.`}),
   st('steal',{vehicle:'second_ford',objective:'You need a big car for seven people. A black sedan is standing at the church meeting',spawn:[parked('second_ford','ford_v8_sedan','revival_tent',10,{color:0x141414,locked:true}),ped('deacon','preacher',F('revival_tent',4,4),{name:'Deacon',behavior:'idle',essential:true})],say:`deacon: Good evening, brother! Have you come to pray with us?
    clyde: I'm sorry, but I need your car more than the church does.`}),
-  st('sneak',{at:R('eastham_culvert',-80),inVehicle:true,detectors:['kennel'],objective:'Hide the sedan near the prison farm. Then practise the escape route twice'}),
-  st('race',{checkpoints:way('eastham_farm','huntsville_diner',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:120,objective:'Drive the escape route in the dark in less than one hundred and twenty seconds',inVehicle:true}),
+  st('sneak',{at:R('eastham_culvert',-80),inVehicle:true,detectors:['kennel'],objective:'Hide the sedan near the prison farm. Stay away from the man with the dogs',failIf:[{detected:true}],failMessage:'The man with the dogs has seen the car.',checkpoint:true}),
+  st('race',{checkpoints:way('eastham_farm','huntsville_diner',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:120,checkpoint:true,failMessage:'Too slow. On the day itself the guards would have closed the road.',objective:'Practise the escape route in the dark, before the time is up',inVehicle:true}),
   cut('',[shot('eastham_farm',[-34,3,44],'eastham_farm',6,`bonnie: You're very quiet, Clyde. Are you afraid?
     clyde: Yes. I swore I'd never go near that place again.
     bonnie: We could still go away, and not do it.
@@ -45,7 +45,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    shot('eastham_culvert',[-12,2,16],'eastham_culvert',5,'',{to:[4,0,-3]}),
    shot('@bonnie',[.7,1.4,1.4],'@clyde',5,`bonnie: When I hear the first shot, I'll sound the horn, and I won't stop until you're back.
     clyde: Good. In this fog the horn is the only way that anybody can find the car.`,{near:'eastham_culvert',fov:28})],{music:'tension',spawn:[parked('raid_ford','ford_v8_sedan','eastham_culvert',-55,{color:0x141414})]}),
-  st('sneak',{at:F('eastham_culvert',-14,16),detectors:['line_guard_0','line_guard_1'],objective:'Crawl to the ditch before the prisoners come to work',spawn:[ped('line_guard','guard',R('eastham_culvert',34,3),{count:2,spread:9,name:'Line guard',behavior:'guard',weapon:'shotgun'}),RAY(R('eastham_culvert',40,2),{behavior:'scripted'}),HENRY(R('eastham_culvert',42,1),{behavior:'scripted'}),ped('palmer','drifter',R('eastham_culvert',44,2),{name:'Joe Palmer',faction:'gang',behavior:'scripted',essential:true}),ped('con','worker',R('eastham_culvert',47,3),{name:'Convict',count:4,spread:8,behavior:'work',essential:true})]}),
+  st('sneak',{at:F('eastham_culvert',-14,16),detectors:['line_guard_0','line_guard_1'],objective:'Crawl to the ditch without the guards seeing you',failIf:[{detected:true}],failMessage:'The guards have seen Clyde.',spawn:[ped('line_guard','guard',R('eastham_culvert',34,3),{count:2,spread:9,name:'Line guard',behavior:'guard',weapon:'shotgun'}),RAY(R('eastham_culvert',40,2),{behavior:'scripted'}),HENRY(R('eastham_culvert',42,1),{behavior:'scripted'}),ped('palmer','drifter',R('eastham_culvert',44,2),{name:'Joe Palmer',faction:'gang',behavior:'scripted',essential:true}),ped('con','worker',R('eastham_culvert',47,3),{name:'Convict',count:4,spread:8,behavior:'work',essential:true})]}),
   use(F('eastham_culvert',-14,16),'Wait, and do not move','Listen for the prisoners',{hold:6,say:`Guard: Stay together! Nobody leaves the line!
    clyde: That's Raymond coughing. It's our signal. They have the pistols.`}),
   cut('',[shot('@palmer',[1,1.5,1.8],'@rudd',4,`palmer: You whipped me on the first of August, Mr. Rudd. Do you remember?
@@ -171,7 +171,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    clyde: Then let's find out who he is. We'll follow him for once. But stay a long way back.
     clyde: If he notices us, he'll know all our tricks, and he'll never believe a false trail again.`),
   st('follow',{key:'gray_ford',path:way('cattle_ranch','red_river_bridge',[.2,.4,.6,.8,.95]),min:40,max:170,objective:'That is his car on the road. Follow it without being noticed',inVehicle:true,music:'tension',onFail:{flags:{st_hamer_knew:true}},spawn:[carOn('gray_ford','ford_v8_sedan','cattle_ranch','red_river_bridge',.12,{color:0x6d7072,driver:'hamer_d'}),ped('hamer_d','hamer',on('cattle_ranch','red_river_bridge',.1),{name:'Frank Hamer',faction:'civilian',behavior:'drive',essential:true})]}),
-  st('sneak',{at:R('red_river_bridge',-14,3),detectors:['hamer_w'],objective:'He has got out to look at an old car that you left behind. Go to his car while he is away',spawn:[ped('hamer_w','hamer',F('red_river_bridge',4,18),{name:'Frank Hamer',faction:'civilian',behavior:'idle',essential:true}),thing('file','road_map',R('red_river_bridge',-14,2),'Map with a circle on it')],checkpoint:true}),
+  st('sneak',{at:R('red_river_bridge',-14,3),detectors:['hamer_w'],objective:'He has got out to look at an old car that you left behind. Go to his car while he is away',failIf:[{detected:true}],failMessage:'Hamer has come back to his car.',spawn:[ped('hamer_w','hamer',F('red_river_bridge',4,18),{name:'Frank Hamer',faction:'civilian',behavior:'idle',essential:true}),thing('file','road_map',R('red_river_bridge',-14,2),'Map with a circle on it')],checkpoint:true}),
   st('collect',{keys:['file'],objective:'Look at the things on the seat'}),
   ...branch([['st_hamer_knew',talk(`henry_methvin: His car door was open, Mr. Barrow, and the window was down. Maybe he wanted us to look inside.
    clyde: Then he noticed we were following him.
@@ -224,7 +224,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    ['go','"No, it isn\'t far. Goodbye, ma\'am."','',{}]]),
   go('grapevine_road','Drive to Dove Road, where you will meet your families at four o\'clock',{inVehicle:true,checkpoint:true}),
   st('collect',{keys:['b1','b2','b3'],objective:'You are early. Pick flowers for the picnic while you wait',spawn:[thing('b1','apple',F('grapevine_road',-10,14),'Bluebonnets'),thing('b2','apple',F('grapevine_road',4,18),'Bluebonnets'),thing('b3','apple',F('grapevine_road',-14,5),'Bluebonnets')]}),
-  st('collect',{keys:['hat_lid','lettuce_leaf','sonny_loose'],objective:'The rabbit has jumped out of his box. Catch him together',spawn:[{...thing('hat_lid','cloche',F('grapevine_road',-3,7),'Lid of the box'),quest:true},{...thing('lettuce_leaf','groceries',F('grapevine_road',2,10),'Lettuce'),quest:true},{...thing('sonny_loose','rabbits',F('grapevine_road',-20,24),'Sonny Boy, the rabbit'),quest:true}],say:`henry_methvin: I've got him! No, that's only a stone!
+  use(F('grapevine_road',-14,16),'Hold out a leaf of lettuce','The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes',{hold:7,say:`henry_methvin: I've got him! No, that's only a stone!
    bonnie: You're laughing, Henry! I've never seen you laugh before!`}),
   talk(`clyde: I'm going to sleep for an hour. Wake me if somebody comes.`),
   cut('',[shot('grapevine_road',[-16,1.8,20],'@weldon',5,`weldon: There's a car standing by the road. Maybe they need help. Do you want to talk to them, Howard?

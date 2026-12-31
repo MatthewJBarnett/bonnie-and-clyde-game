@@ -58,7 +58,7 @@ Prentiss Vane: New taxes began today. You now pay one cent more for a gallon of 
 == m3208 show talk from:1932-08-08 before:1932-09
 Babe Didrikson of Dallas
 Ted Mackey: Miss Babe Didrikson, who works for an insurance company here in Dallas, has won two gold medals at the Olympic Games in Los Angeles!
-Ted Mackey: She threw the javelin farther than any other woman, and she won the hurdles. In the high jump she came second. The company has given her the week off.
+Ted Mackey: She threw the javelin farther than any other woman, and she won the hurdles. In the high jump she came second.
 
 == m3209 bulletin news from:1932-09-01 before:1932-09-20
 Mrs. Ferguson Beats the Governor
@@ -211,7 +211,7 @@ Lucius Bright: They say that they did nothing, and a great many people believe t
 == m3205 bulletin news hours:22-3 from:1932-05-03 before:1932-06
 Dr. Nixon of El Paso
 Lucius Bright: Dr. L. A. Nixon of El Paso went to vote in the Democratic primary, and they sent him away because he's Black. On Monday the Supreme Court said that he was right and Texas was wrong.
-Lucius Bright: The party is already looking for another way to keep us out. Dr. Nixon says that he'll go and vote anyway.
+Lucius Bright: The party is already looking for another way to keep us out. Dr. Nixon means to try again in July.
 
 == m3210 show talk hours:22-3 from:1932-10-15 before:1932-12
 A Song About a Dime

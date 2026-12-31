@@ -260,6 +260,9 @@ private:
 		double Since = 0.0;
 	};
 	TArray<FResuming> Resuming;
+	/** Missions of a saved game that have changed since: they begin again, and their players are told. */
+	TArray<FString> BegunAgain;
+	void TellBegunAgain();
 	TArray<FBCOwedWeapons> OwedWeapons;
 public:
 	/** The car that missions put at the kerb for a crew on foot. There is one for all of them, and it follows. */

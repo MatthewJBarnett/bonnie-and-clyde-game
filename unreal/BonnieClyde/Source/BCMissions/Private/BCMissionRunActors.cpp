@@ -3,6 +3,7 @@
 #include "BCMissionRun.h"
 
 #include "BCDataSubsystem.h"
+#include "BCCarYears.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCMissionProp.h"
@@ -551,7 +552,7 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	}
 	FBCVehicleSpawn Spawn;
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	Spawn.Model = State && State->GetDateDay() > 60 ? TEXT("ford_v8_sedan") : TEXT("ford_model_a");
+	Spawn.Model = State ? BCCarYears::Fit(TEXT("ford_v8_sedan"), State->GetDateDay()) : FName(TEXT("ford_model_a"));
 	Spawn.Transform = At;
 	Spawn.bPersistent = false;
 	APawn* Made = Vehicles->SpawnVehicle(Spawn);

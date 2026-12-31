@@ -28,11 +28,12 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    clyde: Ours. On Wednesday our car will burn and sink in the lake.
     clyde: They'll find our clothes and our things in it, but no bodies. And they'll ask you about it.
    purvis_n: I won't bury somebody else under your names. I'd never do that.
-   bonnie: You don't have to. The coffins will be empty. Nobody is going to die.
+`,{with:'purvis_n'}),
+  use(B('gibsland_store',6,4),'Lift the lid','Two empty coffins are standing in the shed. Help Mr. Purvis to close them',{hold:4,say:`bonnie: You don't have to. The coffins will be empty. Nobody is going to die.
    purvis_n: Then I can tell them, "What we found isn't fit to be seen, and the families want the coffins closed."
     purvis_n: That's true. I'll say it once, and nobody will ask again.
    purvis_n: You gave us five dollars that night, so that we could get home.
-    purvis_n: Ruth never wanted to spend it.`,{with:'purvis_n'}),
+    purvis_n: Ruth never wanted to spend it.`}),
   go('gibsland_church','Drive to the church. Sister Odessa, the old woman who warned Bonnie, can help you to get away',{checkpoint:true,spawn:[who('odessa','Sister Odessa','woman_town',F('gibsland_church',3,4),'sister_odessa'),parked('choir_truck','truck_flatbed','gibsland_church',12,{color:0x2f4a3a,locked:true})]}),
   talk(`odessa: Here are some old clothes, one suit and one dress. Nobody will look at you twice in these.
    odessa: On Wednesday at ten my truck drives to Shreveport with the choir's robes, and it'll stop at the camp by the lake.
@@ -46,7 +47,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    hamer: Then we'll wait another night.
    bank_1: They say Bonnie Parker is a very small woman. I don't like the idea of shooting at her.
    hamer: Nor do I. Be quiet now.`}),
-  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk along the road in the ditch without being seen, and find out where the car would roll without a driver',say:`clyde: The road is straight from the big pine tree down to the truck.
+  st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver',failMessage:'The watch has changed, and a man with a lamp is coming along the ditch.',say:`clyde: The road is straight from the big pine tree down to the truck.
     clyde: After that it goes down to the lake. The car would roll into the water by itself.
    bonnie: Is the lake deep enough?
    clyde: Yes. Nobody will get that car out in less than a day.`}),
@@ -117,7 +118,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    bonnie: Then I'll go behind the policemen. From up there I can see him, and I'll whistle.
    clyde: But you can hardly walk, Bonnie!
    bonnie: I'll crawl. When you hear me whistle, let the car go.`),
-  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet',failIf:[{detected:true}],onFail:{flags:{st_hill_heard:true}},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that noise?
+  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet',noise:{loud:9,quiet:6},failIf:[{detected:true}],onFail:{flags:{st_hill_heard:true}},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that noise?
    hamer: An animal. Probably an armadillo.
    hamer: Stay where you are, and watch the road.`}),
   ...branch([['st_hill_heard',[talk(`bank_3: There's somebody next to that tree stump!
@@ -137,7 +138,9 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    hamer: Be quiet, everybody. There's somebody on the hill.`,{music:'sorrow'}),jump('lost'),
   label('clear'),
   swap('clyde',{checkpoint:true}),
-  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the steering wheel, set the gas, and light the rag',hold:4,timeLimit:16,music:null,objective:'Bonnie has whistled. Do three things in the right order: tie the steering wheel, set the gas, and light the rag',failMessage:'The car rolled away before the steering wheel was tied.',say:`clyde: It's rolling, Bonnie! It's going straight!`}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Tie the steering wheel',hold:2,timeLimit:8,music:null,objective:'Bonnie has whistled. First, tie the steering wheel',failMessage:'The truck on the road has gone, and the chance with it.'}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Set the gas',hold:1.2,timeLimit:5,objective:'Now set the gas',failMessage:'The car stood still for too long.'}),
+  st('interact',{at:on('gibsland_cafe','ambush_site',.66),prompt:'Light the rag',hold:1.2,timeLimit:5,objective:'Now light the rag',failMessage:'The car rolled away before the rag was burning.',say:`clyde: It's rolling, Bonnie! It's going straight!`}),
   go(on('gibsland_cafe','ambush_site',.7),'Jump off the car and lie down in the ditch before the big pine tree',{onFoot:true,radius:7,timeLimit:12,failMessage:'Clyde did not jump off in time.'}),
   cut('',[
    shot('ambush_site',[-18,2.2,24],'@ivy',4,`ivy: It's them! Oh, Lord, forgive me! I'm sorry! I'm sorry!`,{fov:34}),
@@ -195,18 +198,17 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
     pie_man: You don't remember me, miss, do you? You once gave me coffee at Marco's Cafe, and stopped a policeman from arresting me.
     bonnie: I remember you. You had taken a slice of apple pie.`,{near:'hoover_camp',fov:32})],
    {music:'blues',outfit:{clyde:'work_clothes',bonnie:'cotton_dress_old'},spawn:[ped('pie_man','hobo',F('hoover_camp',2,5),{name:'Man by the fire',behavior:'idle',essential:true}),q('beans_pot','red_beans',F('hoover_camp',-3,7),'Pot of red beans')]}),
-  talk(`clyde: Can we go past the cement works, instead of past Bonnie's house?
+  go(F('hoover_camp',16,16),'Walk with the man to the edge of the camp',{onFoot:true,say:`clyde: Can we go past the cement works, instead of past Bonnie's house?
    pie_man: No, the police are watching every side road.
-    pie_man: But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more.
-   bonnie: Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home.
-   clyde: Then we won't go into the house. We'll walk past it, and we won't stop.
-   bonnie: But Mama thinks I'm dead! She has to know we're alive.
-    bonnie: If I put a pot of red beans at her door, she'll understand. That was our signal.`),
-  st('collect',{keys:['beans_pot'],objective:'Neighbours are bringing food to Emma\'s house today. Take the pot of beans'}),
+    pie_man: But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more.`}),
+  talk(`bonnie: Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home.
+   clyde: Then we won't go into the house. We'll walk past it, and we won't stop.`),
+  st('collect',{keys:['beans_pot'],objective:'Neighbors are bringing food to Emma\'s house today. Go back and take the pot of beans',say:`bonnie: But Mama thinks I'm dead! She has to know we're alive.
+    bonnie: If I put a pot of red beans at her door, she'll understand. That was our signal.`}),
   st('sneak',{at:B('parker_house',3,5),radius:3.5,onFoot:true,detectors:['st_det','st_opal','st_teller'],timeLimit:260,checkpoint:true,music:'tension',objective:'Put the pot on the back step of Emma\'s house without being seen. Do not knock, and do not look through the window',failIf:[{detected:true}],failMessage:'Somebody has recognised the way you walk.',
    spawn:[ped('st_det','deputy',B('parker_house',-9,9),{name:'Detective, off his feet',behavior:'guard',faction:'civilian',essential:true}),who('st_opal','Opal Reeves','woman_town',F('parker_house',-8,9),'opal_reeves',{behavior:'wander'}),who('st_teller','Capt. Roy Teller','deputy',R('parker_house',-20,4),'roy_teller',{behavior:'wander',faction:'civilian'}),ped('mourn','woman_town',F('parker_house',4,14),{name:'Somebody come to look',count:7,spread:14,behavior:'idle'}),who('emma','Emma Parker','woman_town',F('parker_house',0,2),'emma_parker'),who('cumie','Cumie Barrow','woman_town',F('parker_house',2,3),'cumie_barrow')]}),
   st('plant',{item:'red_beans',at:B('parker_house',2,3),objective:'Put the pot down quietly on the step'}),
-  st('race',{checkpoints:[R('parker_house',44,4),R('parker_house',24,5)],laps:1,rivals:[],onFoot:true,limp:false,timeLimit:80,checkpoint:true,objective:'Walk into the street among the people. Hamer is looking for a couple, and for a woman who limps. So walk apart from each other, and do not limp',failMessage:'Hamer has recognised you, and he is getting out of his car.',spawn:[HAMER(R('parker_house',6,-5),{behavior:'sit'}),parked('gray_car','ford_v8_sedan','parker_house',4,{color:0x6d7072,left:true,locked:true}),ped('hawker','man_town',R('parker_house',30,6),{name:'Man selling pieces of a car',behavior:'work',essential:true}),who('dunning','Sgt. Walt Dunning','deputy',R('parker_house',18,2),'walt_dunning',{behavior:'work',faction:'civilian'})],say:`hawker: Glass from Bonnie and Clyde's car! Only ten cents! There's real blood on it, miss!`}),
+  st('sneak',{at:R('parker_house',24,5),radius:5,onFoot:true,limp:false,amongPeople:true,detectors:['hamer'],failIf:[{detected:true}],timeLimit:80,checkpoint:true,objective:'Walk into the street among the people. Hamer is looking for two people who hurry away, and for a woman who limps. Walk calmly past the house',failMessage:'Hamer has recognised you, and he is getting out of his car.',spawn:[HAMER(R('parker_house',6,-5),{behavior:'sit'}),parked('gray_car','ford_v8_sedan','parker_house',4,{color:0x6d7072,left:true,locked:true}),ped('hawker','man_town',R('parker_house',30,6),{name:'Man selling pieces of a car',behavior:'work',essential:true}),who('dunning','Sgt. Walt Dunning','deputy',R('parker_house',18,2),'walt_dunning',{behavior:'work',faction:'civilian'})],say:`hawker: Glass from Bonnie and Clyde's car! Only ten cents! There's real blood on it, miss!`}),
   talk(`dunning: Please don't stand in the road, everybody. Please...
    dunning: Miss Parker? Go home before... You should go home before dark, miss.
    dunning: No, I'm sorry. I thought you were somebody I used to know. She's dead. Please walk on, miss.`,{with:'dunning'}),
@@ -304,5 +306,5 @@ mission(C,'st_37_two_cups','Two Cups','Another spring','st_36_red_beans_again',{
    shot('state_line_store',[-10,2.4,15],'state_line_store',9,'',{fov:36,to:[-8,3,12],lookUp:2})],{place:[act('clyde',I('state_line_store',-1,0),'bonnie'),act('bonnie',I('state_line_store',0,-3),'clyde')]}),
   st('ending',{id:'nobody',text:'Cumie Barrow died in 1942, and Emma Parker died in 1944. Their children read about it in the newspaper and could not go to the funerals. The gang had killed nine policemen and several other people, and nothing that Bonnie and Clyde did later could make up for that. In Dallas there are two graves with their names on them, and both are empty.'})],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{st_story_complete:true,st_nobody:true}}},medals:[{id:'quiet',text:'Have a quiet day',test:'noKills'}],
- epilogue:'The story is over. You can keep exploring in any year before this one.'}),
+ epilogue:'The story is over. The map stays open, with every job that you have not done yet.'}),
 ];

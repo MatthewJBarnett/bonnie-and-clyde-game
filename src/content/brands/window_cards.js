@@ -1,6 +1,7 @@
 // Cards propped in shop windows. id | building uses | town or all | text
 import {cards} from './_kit.js';
 export default cards(`
+blue_eagle|grocery store general cafe drugs barber hardware dry shoes tailor radio garage hotel|all|N.R.A. WE DO OUR PART
 credit_dead|grocery store general|all|NO CREDIT. Not even for you, Harold.
 back_five|office|all|BACK IN 5 MINUTES. I said that an hour ago.
 thumb_scale|butcher|all|WE DON'T PUT A THUMB ON THE SCALE. We charge for the thumb.

@@ -49,6 +49,8 @@ namespace
 
 	/** Hands that rest on a steering wheel, a fore-end, or hang. */
 	const FBCFingers RimFingers{ { 38.f, 52.f, 54.f, 54.f, 52.f } };
+	/** An open hand that offers something. */
+	const FBCFingers OpenFingers{ { 14.f, 16.f, 18.f, 20.f, 22.f } };
 	const FBCFingers ForeFingers{ { 24.f, 40.f, 44.f, 46.f, 46.f } };
 
 	/** Where a foot is in one walk cycle: x along the stride -0.5 to 0.5, y lift 0 to 1, z pitch -1 to 1. */
@@ -1060,9 +1062,12 @@ void FBCBodyNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		{
 			TargetAt[Side] = Frame->HandTarget[Side];
 			bWheelTarget = Frame->bOnWheel;
+			PalmNow = Frame->bReaching ? Frame->ReachPalm : 0;
 		}
 		TargetWeight[Side] = Ease(TargetWeight[Side], Frame->bHandTarget[Side] ? 1.f : 0.f, DeltaTime, 12.f);
 	}
+	ReachBend = Ease(ReachBend, Frame->bReaching ? Frame->ReachBend : 0.f, DeltaTime, 6.f);
+	ReachDrop = Ease(ReachDrop, Frame->bReaching ? Frame->ReachDrop : 0.f, DeltaTime, 6.f);
 	BreathClock = FMath::Fmod(BreathClock + DeltaTime * FMath::Lerp(1.5f, 4.6f, Frame->Exertion), 2.f * UE_PI);
 	Breath = FMath::Sin(BreathClock + Frame->Seed) * FMath::Lerp(0.5f, 2.6f, Frame->Exertion);
 	UpdateTurn(DeltaTime);
@@ -1409,6 +1414,18 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 	const FVector F = Frame->Forward;
 	const FVector R = Frame->Right;
 	const FVector Elbow = -UpAxis - F * 0.25f;
+	if (ReachDrop > 0.3f)
+	{
+		// Feet() puts the knees right afterwards.
+		Edit.Move(BCBone::Hips, UpAxis * -ReachDrop - F * (ReachDrop * 0.28f));
+	}
+	if (ReachBend > 0.3f)
+	{
+		// The back goes along, the eyes stay on the hands.
+		Edit.Turn(BCBone::Spine, Around(R, ReachBend * 0.55f));
+		Edit.Turn(BCBone::Chest, Around(R, ReachBend * 0.45f));
+		Edit.Turn(BCBone::Neck, Around(R, ReachBend * -0.45f));
+	}
 	// How far the wheel is turned, seen from the driver. Its rim leans away from him.
 	const FVector RimUp = F * 0.53 + UpAxis * 0.85;
 	float Steer = 0.f;
@@ -1436,6 +1453,14 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 		{
 			// Handlebars and reins: over them from above
 			Turn = Frame->Hands.Turn(Side, F * 0.9 - R * (0.15 * Out) - UpAxis * 0.1, -UpAxis);
+		}
+		else if (PalmNow == 1)
+		{
+			Turn = Frame->Hands.Turn(Side, F * 0.9 - R * (0.2 * Out) - UpAxis * 0.25, -UpAxis - F * 0.2);
+		}
+		else if (PalmNow == 2)
+		{
+			Turn = Frame->Hands.Turn(Side, F - R * (0.15 * Out), UpAxis - R * (0.35 * Out));
 		}
 		else
 		{
@@ -1494,8 +1519,9 @@ void FBCBodyNode::Hands(FBCPoseEdit& Edit)
 	const float Support = (Frame->Stance == EBCHoldStance::LongGun ? HoldWeight : AimWeight) * (1.f - ClipWeight);
 	Edit.Curl(0, ForeFingers, FMath::Max(Support, CarryWeight) * (1.f - TargetWeight[0]));
 	Edit.Curl(1, ForeFingers, CarryWeight);
-	Edit.Curl(0, RimFingers, TargetWeight[0]);
-	Edit.Curl(1, RimFingers, TargetWeight[1] * (1.f - FMath::Max(AimWeight, FistWeight * 0.5f)));
+	const FBCFingers& Closed = PalmNow == 2 ? OpenFingers : RimFingers;
+	Edit.Curl(0, Closed, TargetWeight[0]);
+	Edit.Curl(1, Closed, TargetWeight[1] * (1.f - FMath::Max(AimWeight, FistWeight * 0.5f)));
 }
 
 void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], const FTransform& ComponentToWorld)

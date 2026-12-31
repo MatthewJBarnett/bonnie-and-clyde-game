@@ -799,7 +799,8 @@ void UBCRippleSubsystem::CarryOut()
 		Web->Orders.Reset();
 		for (const FBCRippleOrder& Order : Orders)
 		{
-			if (!Do(Order))
+			// The same thing is asked for every hour until it is done: it waits once.
+			if (!Do(Order) && !Web->Waiting.ContainsByPredicate([&Order](const FBCRippleOrder& Old) { return Old.What == Order.What && Old.Index == Order.Index; }))
 			{
 				Web->Waiting.Add(Order);
 			}

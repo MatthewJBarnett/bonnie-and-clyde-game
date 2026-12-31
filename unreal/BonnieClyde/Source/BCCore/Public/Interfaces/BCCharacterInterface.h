@@ -162,6 +162,11 @@ public:
 	virtual void SetMovementLocked(FName Source, bool bLocked) = 0;
 	/** Plays a clip from the animation set for everyone, late joiners included if it loops. */
 	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) = 0;
+	/**
+	 * The hands go to At in the world: the knob of a door, a drawer, a dial, somebody's hand. With the clip of that name where there is one, and by itself where
+	 * there is none; "reach" is only a hand that goes there and back. A loop goes on until StopClip.
+	 */
+	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) { PlayClip(Clip, true, bLoop, 1.f); }
 	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;

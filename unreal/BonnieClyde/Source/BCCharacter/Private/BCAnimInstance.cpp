@@ -244,6 +244,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	FindWeapon(*Person);
 	WatchGears(*Person, DeltaSeconds);
 	FindHandTargets(*Person);
+	FindReach(*Person);
 	ReportSteps(*Person);
 }
 
@@ -356,6 +357,85 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	if (F.bClipHands)
 	{
 		F.bHandTarget[0] = F.bHandTarget[1] = false;
+	}
+}
+
+void UBCAnimInstance::FindReach(const ABCCharacter& Person)
+{
+	FBCAnimFrame& F = *Frame;
+	F.bReaching = false;
+	F.ReachBend = 0.f;
+	F.ReachDrop = 0.f;
+	const FBCReach& Reach = Person.GetReach();
+	const float Age = static_cast<float>(GetWorld()->GetTimeSeconds() - Reach.Start);
+	if (!Reach.bActive || !F.bNear || F.Mode != EBCPoseMode::Ground || F.bAiming || F.bDragging || F.Speed > 180.f || Person.GetCondition() != EBCCondition::Able)
+	{
+		return;
+	}
+	static const FName Give(TEXT("give"));
+	static const FName Feet[] = { TEXT("kick_door"), TEXT("revive"), TEXT("bandage"), TEXT("shout"), TEXT("eat"), TEXT("drink") };
+	static const FName Both[] = { TEXT("grab_money"), TEXT("search") };
+	static const FName Tools[] = { TEXT("pry"), TEXT("repair"), TEXT("work") };
+	static const FName Fine[] = { TEXT("crack_safe"), TEXT("pick_lock") };
+	const auto Is = [&Reach](TArrayView<const FName> Names) { return Names.Contains(Reach.Clip); };
+	// There by 0.1 s, back from 0.5 s on; the easing of the hands makes a movement of it.
+	const float Ends = Reach.Clip == Give ? 1.f : 0.48f;
+	if (Is(Feet) || (!Reach.bLoop && Age > Ends))
+	{
+		return;
+	}
+	const FTransform& ToWorld = GetSkelMeshComponent()->GetComponentTransform();
+	FVector At = ToWorld.InverseTransformPosition(Reach.At);
+	const double Ahead = FVector::DotProduct(At, F.Forward);
+	if (Ahead < -10.0 || At.SizeSquared2D() > FMath::Square(170.0))
+	{
+		// They have turned away or walked on.
+		return;
+	}
+	// As far as arms and a bent back reach.
+	At.Z = FMath::Max(At.Z, 25.0);
+	F.ReachDrop = FMath::Clamp(static_cast<float>(86.0 - At.Z) * 0.85f, 0.f, 40.f);
+	const FVector Shoulder = F.Forward * (4.0 - F.ReachDrop * 0.28) + FVector(0.0, 0.0, 138.0 - F.ReachDrop);
+	const double Far = FVector::Dist(At, Shoulder);
+	F.ReachBend = FMath::Clamp(static_cast<float>(Far - 58.0) * 0.9f + static_cast<float>(95.0 - At.Z) * 0.35f, 0.f, 38.f);
+	At = Shoulder + (At - Shoulder).GetClampedToMaxSize(72.0 + F.ReachBend * 0.8);
+	F.bReaching = true;
+	F.ReachPalm = Reach.Clip == Give ? 2 : Is(Both) ? 1 : 0;
+	F.bHandTarget[1] = true;
+	F.HandTarget[1] = At;
+	if (Is(Both))
+	{
+		// One hand after the other between the drawer and the bag at the left hip.
+		const FVector Bag = F.Forward * 20.0 - F.Right * 16.0 + FVector(0.0, 0.0, 96.0);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const float Beat = Age * 4.6f + (Side == 0 ? UE_PI : 0.f);
+			const float There = FMath::SmoothStep(0.f, 1.f, 0.5f + 0.65f * FMath::Cos(Beat));
+			const FVector Spot = At + F.Right * ((Side == 0 ? -9.0 : 9.0) + 4.0 * FMath::Sin(Age * 1.7f + Side)) + F.Forward * (3.0 * FMath::Sin(Age * 2.3f + Side * 2.f));
+			F.bHandTarget[Side] = true;
+			F.HandTarget[Side] = FMath::Lerp(Bag, Spot, static_cast<double>(There)) + FVector(0.0, 0.0, 7.0 * FMath::Sin(There * UE_PI));
+		}
+	}
+	else if (Is(Tools))
+	{
+		// The weight of the body on the bar, let go, again.
+		const float Push = FMath::Pow(0.5f + 0.5f * FMath::Sin(Age * 4.4f), 2.f);
+		F.HandTarget[1] = At + F.Forward * (-9.0 + 6.0 * Push) + FVector(0.0, 0.0, 5.0 - 9.0 * Push);
+		F.bHandTarget[0] = true;
+		F.HandTarget[0] = At - F.Right * 15.0 + F.Forward * (-13.0 + 8.0 * Push) + FVector(0.0, 0.0, 10.0 - 13.0 * Push);
+	}
+	else if (Is(Fine))
+	{
+		// Two fingers that turn a little and wait, the other hand flat beside it.
+		const float Turns = FMath::Sin(Age * 2.1f) * (0.4f + 0.6f * FMath::PerlinNoise1D(Age * 0.8f));
+		F.HandTarget[1] = At + F.Right * (1.8 * Turns) + FVector(0.0, 0.0, 1.2 * Turns);
+		F.bHandTarget[0] = true;
+		F.HandTarget[0] = At - F.Right * 19.0 + FVector(0.0, 0.0, 7.0);
+	}
+	if (F.GazeWeight < 0.95f && !Person.GetGazeTarget())
+	{
+		F.GazeDirection = (At - FVector(0.0, 0.0, 160.0)).GetSafeNormal();
+		F.GazeWeight = 0.8f;
 	}
 }
 

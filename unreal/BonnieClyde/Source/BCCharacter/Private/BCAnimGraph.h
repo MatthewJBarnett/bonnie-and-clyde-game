@@ -97,6 +97,12 @@ struct FBCAnimFrame
 	bool bHandTarget[2] = { false, false };
 	FVector HandTarget[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bOnWheel = false;
+	/** The targets are something that is used, with this palm: 0 a handle, 1 down on it, 2 up, an open hand. A clip does not take these hands away. */
+	bool bReaching = false;
+	int32 ReachPalm = 0;
+	/** Degrees the back bends to get there, and how far the knees take the hips down, cm. */
+	float ReachBend = 0.f;
+	float ReachDrop = 0.f;
 	/** Knob of the gear lever and how much the right hand is there, 0 to 1. */
 	FVector GearKnob = FVector::ZeroVector;
 	float GearWeight = 0.f;
@@ -377,6 +383,9 @@ private:
 	float TargetWeight[2] = { 0.f, 0.f };
 	FVector TargetAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bWheelTarget = false;
+	int32 PalmNow = 0;
+	float ReachBend = 0.f;
+	float ReachDrop = 0.f;
 	/** Turning on the spot: degrees each foot is behind the body, and the step that is under way. */
 	float FootYaw[2] = { 0.f, 0.f };
 	float FootLift[2] = { 0.f, 0.f };

@@ -720,6 +720,18 @@ bool UBCInteractionSubsystem::CanUse(const APawn* By) const
 	return !Law || !Player || Law->GetCustody(Player) != EBCCustody::Held;
 }
 
+bool UBCInteractionSubsystem::FindHandle(uint32 Fixture, const FVector& From, FVector& Out) const
+{
+	const FBCDoorInfo* Door = FindDoor(Fixture);
+	const IBCDoorInterface* Leaf = Door ? Cast<IBCDoorInterface>(FindDoorActor(*Door)) : nullptr;
+	if (!Leaf)
+	{
+		return false;
+	}
+	Out = Leaf->GetHandlePosition(From);
+	return true;
+}
+
 bool UBCInteractionSubsystem::DescribeTarget(const FBCInteractTarget& Target, const APawn* By, FVector& OutLocation, FText& OutName) const
 {
 	OutName = FText::GetEmpty();
@@ -986,7 +998,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 				Option.Payload = static_cast<int32>(&Entry - Known);
 				Option.bCrime = Entry.bCrime;
 				Option.Range = 210.f;
-				Option.Clip = Entry.Hold > 0.f ? FName(TEXT("search")) : NAME_None;
+				Option.Clip = FName(Entry.Id) == TEXT("give") ? FName(TEXT("give")) : Entry.Hold > 0.f ? FName(TEXT("search")) : NAME_None;
 			}
 		}
 	}

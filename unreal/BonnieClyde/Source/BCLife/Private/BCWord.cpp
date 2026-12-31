@@ -699,10 +699,16 @@ void FBCWord::WriteUp(const FBCWordBooking& Booking)
 	{
 		Base.Names = { Booking.CastId };
 	}
+	// These two stay in the drawer for good, so a new one takes the place of the old one. Otherwise a few arrests would push out every other paper: Clean.
+	const auto Replace = [this, &Booking](const FBCWordNote& New)
+	{
+		Notes.RemoveAll([&Booking, &New](const FBCWordNote& Old) { return Old.Kind == New.Kind && Old.Truth.Contains(Booking.CastId) && (Old.Names.IsEmpty() || !New.Names.IsEmpty()); });
+	};
 	if (Booking.bPhotograph)
 	{
 		FBCWordNote Picture = Base;
 		Picture.Kind = EBCWordKind::Photograph;
+		Replace(Picture);
 		Learn(Picture, Office, EBCWordChannel::Seen);
 	}
 	if (Booking.bPrints)
@@ -724,6 +730,7 @@ void FBCWord::WriteUp(const FBCWordBooking& Booking)
 				}
 			}
 		}
+		Replace(Card);
 		Learn(Card, Office, EBCWordChannel::Seen);
 	}
 	if (!Booking.FoundPlace.IsNone())

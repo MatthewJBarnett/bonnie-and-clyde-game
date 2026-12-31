@@ -59,7 +59,8 @@ namespace
 		{
 			return Default;
 		}
-		return FMath::Max(0, FMath::FloorToInt32((FDateTime(Year, Month, Day) - FDateTime(1932, 3, 1)).GetTotalDays()));
+		// Before the calendar, in the chapters of 1930, a day is negative.
+		return FMath::FloorToInt32((FDateTime(Year, Month, Day) - FDateTime(1932, 3, 1)).GetTotalDays());
 	}
 
 	FBCGate ReadGate(const FJsonObject& Json)

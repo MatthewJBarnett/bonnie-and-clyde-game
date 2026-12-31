@@ -18,7 +18,8 @@ namespace
 	constexpr float PassingLeft = 0.31f;
 
 	const TCHAR* const NPCBoneNames[] = { TEXT("hips"), TEXT("spine"), TEXT("chest"), TEXT("neck"), TEXT("head"), TEXT("eye_l"), TEXT("eye_r"), TEXT("shoulder_l"), TEXT("shoulder_r"),
-		TEXT("upper_leg_l"), TEXT("upper_leg_r"), TEXT("lower_leg_l"), TEXT("lower_leg_r"), TEXT("foot_l"), TEXT("foot_r") };
+		TEXT("upper_leg_l"), TEXT("upper_leg_r"), TEXT("lower_leg_l"), TEXT("lower_leg_r"), TEXT("foot_l"), TEXT("foot_r"),
+		TEXT("upper_arm_l"), TEXT("upper_arm_r"), TEXT("lower_arm_l"), TEXT("lower_arm_r"), TEXT("hand_l"), TEXT("hand_r") };
 
 	/** In the space of the body: models arrive with their front along +Y. */
 	const FVector NPCFront(0.0, 1.0, 0.0);
@@ -94,6 +95,28 @@ namespace
 			Turn(Shin, FQuat::FindBetweenVectors(Get(Foot).GetLocation() - Now, A + Along * Reach - Now));
 			const FCompactPoseBoneIndex Index(Bone[Foot]);
 			Pose[Index].SetRotation((Get(Pose.GetParentBoneIndex(Index)).GetRotation().Inverse() * FootTurn).GetNormalized());
+		}
+
+		/** Upper and lower arm bring the wrist there, the elbow down and out. */
+		void Arm(int32 Side, const FVector& Wrist)
+		{
+			const int32 High = BCNPCBone::UpperArmL + Side;
+			const int32 Low = BCNPCBone::LowerArmL + Side;
+			const int32 Hand = BCNPCBone::HandL + Side;
+			const FVector A = Get(High).GetLocation();
+			const FVector B = Get(Low).GetLocation();
+			const double Upper = FMath::Max(1.0, FVector::Dist(A, B));
+			const double Lower = FMath::Max(1.0, FVector::Dist(B, Get(Hand).GetLocation()));
+			const FVector Way = Wrist - A;
+			const double Reach = FMath::Clamp(Way.Size(), FMath::Abs(Upper - Lower) + 1.0, (Upper + Lower) * 0.995);
+			const FVector Along = Way.GetSafeNormal();
+			const FVector Out = NPCRight * (Side == 0 ? -0.8 : 0.8) - NPCUp - NPCFront * 0.35;
+			const FVector Elbow = (Out - Along * FVector::DotProduct(Out, Along)).GetSafeNormal();
+			const double Cos = FMath::Clamp((Upper * Upper + Reach * Reach - Lower * Lower) / (2.0 * Upper * Reach), -1.0, 1.0);
+			const FVector Joint = A + Along * (Upper * Cos) + Elbow * (Upper * FMath::Sqrt(FMath::Max(0.0, 1.0 - Cos * Cos)));
+			Turn(High, FQuat::FindBetweenVectors(B - A, Joint - A));
+			const FVector Now = Get(Low).GetLocation();
+			Turn(Low, FQuat::FindBetweenVectors(Get(Hand).GetLocation() - Now, A + Along * Reach - Now));
 		}
 	};
 }
@@ -397,6 +420,20 @@ void FBCNPCAnimProxy::Shape(FCompactPose& Pose)
 		Bend.Turn(Neck, TurnAbout(NPCRight, Forward * 0.35f) * TurnAbout(NPCFront, Frame.PainPart == 1 ? Side * -20.f : Sideways * -0.35f));
 	}
 
+	const float Clutch = FMath::SmoothStep(0.f, 1.f, Frame.Clutch) * (1.f - Frame.UpperWeight);
+	if (Clutch > 0.01f && Bend.Has(UpperArmL) && Bend.Has(UpperArmR) && Bend.Has(LowerArmL) && Bend.Has(LowerArmR) && Bend.Has(HandL) && Bend.Has(HandR) && Bend.Has(ThighL) && Bend.Has(ThighR) && Bend.Has(ShinL) && Bend.Has(ShinR))
+	{
+		// Belly and chest: the hand of that side. An arm: the other hand. A leg: as far down the thigh as it goes, and the back bends with it.
+		const int32 Hurt = Frame.PainSide > 0.f ? 1 : 0;
+		const int32 With = Frame.PainPart == 2 ? 1 - Hurt : Hurt;
+		Bend.Turn(Spine, TurnAbout(NPCRight, (Frame.PainPart == 3 ? 16.f : 9.f) * Clutch));
+		const FVector Outside = NPCRight * (Hurt == 1 ? 1.0 : -1.0);
+		const FVector Wound = Frame.PainPart == 2 ? FMath::Lerp(Bend.Get(UpperArmL + Hurt).GetLocation(), Bend.Get(LowerArmL + Hurt).GetLocation(), 0.6) + NPCFront * 8.0
+			: Frame.PainPart == 3 ? FMath::Lerp(Bend.Get(ThighL + Hurt).GetLocation(), Bend.Get(ShinL + Hurt).GetLocation(), 0.38) + NPCFront * 13.0 + Outside * 4.0
+			: FMath::Lerp(Bend.Get(Spine).GetLocation(), Bend.Get(Chest).GetLocation(), 0.7) + NPCFront * 17.0 + Outside * 9.0;
+		Bend.Arm(With, FMath::Lerp(Bend.Get(HandL + With).GetLocation(), Wound, static_cast<double>(Clutch)));
+	}
+
 	// A look takes neck and head first, and a little of the chest when it goes far to the side.
 	const float Far = FMath::Sign(Frame.HeadYaw) * FMath::Max(0.f, FMath::Abs(Frame.HeadYaw) - 35.f);
 	const float Chin = Frame.HeadPitch - Frame.Flinch * 7.f + (Frame.Stoop + Frame.Flinch * 4.f) * 0.85f + Frame.LeanForward * 0.8f;
@@ -528,6 +565,10 @@ void UBCNPCAnimInstance::Knock(const FVector2D& Way, float Strength, int32 Part)
 	Frame.Pain = FMath::Clamp(0.55f + 0.6f * Strength, 0.f, 1.f);
 	Frame.PainPart = Part;
 	Frame.PainSide = Way.Y < 0.0 ? 1.f : -1.f;
+	if (Part != 1)
+	{
+		HoldWound(2.6f);
+	}
 }
 
 void UBCNPCAnimInstance::UpdateGait(float DeltaSeconds)
@@ -570,6 +611,8 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	HitSpeed += (Frame.Hit * -130.0 - HitSpeed * 13.0) * Step;
 	Frame.Hit += HitSpeed * Step;
 	Frame.Pain = FMath::Max(0.f, Frame.Pain - DeltaSeconds * 1.5f);
+	ClutchLeft = FMath::Max(0.f, ClutchLeft - DeltaSeconds);
+	Frame.Clutch = FMath::FInterpTo(Frame.Clutch, ClutchLeft > 0.f && Motion.bOnFeet ? 1.f : 0.f, DeltaSeconds, ClutchLeft > 0.f ? 7.f : 2.5f);
 	Frame.bShape = Motion.bNear;
 	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
 	Frame.bPlant = Motion.bFeet && Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));

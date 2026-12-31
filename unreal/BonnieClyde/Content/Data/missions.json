@@ -2454,8 +2454,8 @@
    }
   ],
   "news": {
-   "headline": "GRAPEVINE BANK LOSES ITS LUNCH",
-   "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
+   "headline": "GRAPEVINE BANK ROBBED",
+   "body": "The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
   "turn": 14,
@@ -10250,7 +10250,7 @@
     "at": "hoover_camp",
     "radius": 22,
     "onFoot": true,
-    "objective": "Walk into the Riverbank Hooverville and find Cap Purdy",
+    "objective": "Go to the Hooverville, the camp by the river in Dallas, and talk to Cap Purdy",
     "checkpoint": true,
     "spawn": [
      {
@@ -10357,7 +10357,8 @@
        }
       }
      }
-    ]
+    ],
+    "help": "Follow the red line on the map. Homeless people live there in huts. Cap Purdy stands under the yellow mark."
    },
    {
     "type": "dialogue",
@@ -10443,7 +10444,7 @@
    {
     "type": "photograph",
     "key": "crisp",
-    "objective": "Photograph Mr. Crisp while he hires Teddy Wicks",
+    "objective": "Look straight at Mr. Crisp and stand still for two seconds to photograph him",
     "say": [
      [
       "crisp",
@@ -10454,7 +10455,8 @@
       "Teddy Wicks, sir. I'll take the job."
      ]
     ],
-    "friends": []
+    "friends": [],
+    "help": "He stands under the yellow mark. Turn until he is in the middle of the screen, and don't walk."
    },
    {
     "type": "follow",
@@ -10465,7 +10467,7 @@
     ],
     "min": 18,
     "max": 170,
-    "objective": "Follow Crisp's Hudson toward Grapevine, and do not get too close",
+    "objective": "Follow Mr. Crisp's car to Grapevine, but not too close",
     "checkpoint": true,
     "spawn": [
      {
@@ -10508,7 +10510,8 @@
      {
       "dead": "crisp"
      }
-    ]
+    ],
+    "help": "Get into your car and stay far enough behind that he doesn't notice you. The yellow mark is on his car."
    },
    {
     "type": "cutscene",
@@ -10690,7 +10693,8 @@
     "key": "rent_a",
     "radius": 60,
     "checkpoint": true,
-    "objective": "Photograph the deputies and the men with the soap pistols. Stay on this side of the street"
+    "objective": "Look straight at the men in front of the bank and stand still for two seconds. Stay on this side of the street",
+    "help": "They are under the yellow mark. Turn until they are in the middle of the screen, and don't walk."
    },
    {
     "type": "choice",
@@ -10730,7 +10734,7 @@
      "rent_c"
     ],
     "timeLimit": 240,
-    "objective": "Reach Finn before the clock strikes, without the deputies seeing you",
+    "objective": "Walk to the man at the bank door before the clock strikes eleven. The deputies must not see you",
     "checkpoint": true,
     "failIf": [
      {
@@ -10758,7 +10762,8 @@
        }
       ]
      }
-    ]
+    ],
+    "help": "His name is Finn. He is one of the three men with a pistol of soap. {Crouch} makes you harder to see."
    },
    {
     "type": "interact",
@@ -10825,7 +10830,7 @@
      "rent_c"
     ],
     "timeLimit": 200,
-    "objective": "Get behind the bank to the works of the clock before it strikes",
+    "objective": "Go behind the bank to the box of the clock before it strikes eleven",
     "checkpoint": true,
     "failIf": [
      {
@@ -10853,7 +10858,8 @@
        }
       ]
      }
-    ]
+    ],
+    "help": "Walk around the side of the building to the yellow mark. The deputies must not see you."
    },
    {
     "type": "interact",

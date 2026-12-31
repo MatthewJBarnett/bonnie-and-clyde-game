@@ -67,6 +67,9 @@ private:
 	void Tell(const FString& Line) const;
 	EResult Save();
 	EResult Load();
+	/** twice: a new game, and another. leave: by the menu to the first page and back into the saved game. die: five times in a row. job: saved and loaded in the middle of the job of this map. After each the page READY. BCNextCheckReturn.cpp */
+	EResult Return(FName Step);
+	bool OpenNewest();
 	/** A key that does nothing says why, and nothing takes a key away for good. The last step: it ends in handcuffs. */
 	EResult Keys();
 	/** The newest message on the screen has these words in it. */

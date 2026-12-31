@@ -12,7 +12,7 @@ namespace
 {
 	/** Every line of the page. A name that is here and that nobody answers is a No. */
 	const TCHAR* const GReadyNames[] = {
-		TEXT("HUD painted"), TEXT("small map"), TEXT("letters"), TEXT("HUD sources"), TEXT("keys bound"), TEXT("body"), TEXT("camera"), TEXT("ground"),
+		TEXT("HUD painted"), TEXT("small map"), TEXT("compass"), TEXT("job on the compass"), TEXT("job on the small map"), TEXT("job on the big map"), TEXT("job in the world"), TEXT("letters"), TEXT("HUD sources"), TEXT("keys bound"), TEXT("body"), TEXT("camera"), TEXT("ground"),
 		TEXT("gun"), TEXT("people can be shot"), TEXT("blood and flashes"), TEXT("sounds"), TEXT("engines"), TEXT("voices"), TEXT("surroundings"),
 		TEXT("people"), TEXT("streets"), TEXT("cars"), TEXT("prompts"), TEXT("jobs"), TEXT("law"), TEXT("sky"), TEXT("events"), TEXT("settings"), TEXT("nothing missing") };
 

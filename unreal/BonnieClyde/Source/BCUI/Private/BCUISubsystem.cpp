@@ -365,6 +365,10 @@ void UBCUISubsystem::Detach()
 	PingsSeen.Reset();
 	bCrewKnown = false;
 	bTitleShown = false;
+	// The first question of the next game has the same number as the one that was put away in this.
+	ChoicePutAway = StopAsked = NAME_None;
+	ChoiceAgain = 0.f;
+	MissionShownPhase = 0;
 	Subtitles.Reset();
 	Hiders.Reset();
 	HiderAge.Reset();
@@ -895,6 +899,7 @@ void UBCUISubsystem::Poll()
 		}
 	}
 	Hud.Markers = MoveTemp(Markers);
+	ChooseGoal();
 
 	FBCUIObjective Objective;
 	Hud.bObjective = VisitProviders([Controller, &Objective](IBCUIProvider& Provider) { return Provider.GetUIObjective(Controller, Objective); });
@@ -1127,6 +1132,11 @@ void UBCUISubsystem::PollPages()
 void UBCUISubsystem::OfferPages()
 {
 	UWorld* World = GetPlayWorld();
+	if (const UBCOnlineServiceBase* Failed = bTitleDone && !bCastOffered ? GetOnline() : nullptr; Failed && !Failed->IsRealGame() && Failed->GetState() == EBCOnlineState::Offline && !Failed->GetError().IsEmpty())
+	{
+		// The game that was asked for did not open. Without the first page one would stand in a town that is nobody's.
+		bTitleDone = bTitleShown = false;
+	}
 	if (!bTitleDone)
 	{
 		// Test sessions in the editor and machines that have already joined somebody go straight into the world.
@@ -2119,6 +2129,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 			Hud.Markers[Index].Position = Actor->GetActorLocation();
 		}
 	}
+	ChooseGoal();
 
 	GatherCrew();
 	GatherPrompt();
@@ -2428,7 +2439,7 @@ void UBCUISubsystem::GatherPrompt()
 	}
 }
 
-void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar)
+void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar, int32 Goal)
 {
 	const APlayerController* Controller = GetController();
 	const FVector2f Screen = BCStyle::V2(UWidgetLayoutLibrary::GetViewportSize(GetController())) / FMath::Max(0.01f, UWidgetLayoutLibrary::GetViewportScale(GetController()));
@@ -2441,6 +2452,13 @@ void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Te
 	Sign.Colour = Colour;
 	Sign.Alpha = Alpha;
 	Sign.Bar = Bar;
+	Sign.Goal = Goal;
+	// Not under the instruments: the strip and the task at the top, the small map, the gun and the dials of the car.
+	const auto KeepClear = [&Screen, this](FVector2f& At)
+	{
+		At.Y = FMath::Max(At.Y, At.X < Screen.X / 3.f || At.X > Screen.X * 2.f / 3.f ? 225.f : 125.f);
+		At.Y = FMath::Min(At.Y, Screen.Y - (At.X < 350.f ? 380.f : At.X < Screen.X - 340.f ? 170.f : Hud.bInCar ? 400.f : 240.f));
+	};
 
 	FVector ViewPlace;
 	FRotator View;
@@ -2452,6 +2470,10 @@ void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Te
 		Sign.Screen = BCStyle::V2(Spot);
 		if (Sign.Screen.X > Border && Sign.Screen.Y > Border && Sign.Screen.X < Screen.X - Border && Sign.Screen.Y < Screen.Y - Border)
 		{
+			if (bEdge)
+			{
+				KeepClear(Sign.Screen);
+			}
 			Hud.Signs.Add(Sign);
 			return;
 		}
@@ -2474,8 +2496,7 @@ void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Te
 	Sign.bEdge = true;
 	Sign.Angle = FMath::RadiansToDegrees(FMath::Atan2(Way.X, -Way.Y));
 	Sign.Screen = Screen * 0.5f + FVector2f(Way.X * (Screen.X * 0.5f - Border - 30.f), Way.Y * (Screen.Y * 0.5f - Border - 30.f));
-	// Not into the strip at the top.
-	Sign.Screen.Y = FMath::Max(Sign.Screen.Y, 170.f);
+	KeepClear(Sign.Screen);
 	Hud.Signs.Add(Sign);
 }
 
@@ -2505,18 +2526,21 @@ void UBCUISubsystem::GatherSigns()
 		AddSign(Member.Place + FVector(0.0, 0.0, Member.bInCar ? 150.0 : 115.0), bDown ? FName(TEXT("i_down")) : NAME_None, Member.Said.IsEmpty() ? Member.Name : Member.Name + TEXT(": ") + Member.Said, Distance > 2500.0 ? BCStyle::Distance(Distance) : FString(),
 			Colour, bDown || !Member.Said.IsEmpty(), Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
 	}
-	for (const FBCUIMarker& Marker : Hud.Markers)
+	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 	{
+		const FBCUIMarker& Marker = Hud.Markers[Index];
 		const double Distance = FVector::Dist(Marker.Position, Hud.Place);
 		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");
 		const bool bJob = Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side");
 		const bool bGoal = !bBad && Marker.Id.ToString().StartsWith(TEXT("run"));
 		if (bJob || bGoal)
 		{
-			// Far away the strip at the top shows the way. Close by the mark floats over the place itself.
-			if (Distance < 6000.0)
+			// Where the job goes on floats over the place from any distance and through all houses, with an arrow at the edge when one looks elsewhere. Always one, never two:
+			// the other marks of the same step are on the maps. A job that can be had floats there only close by.
+			const bool bTheOne = Index == Hud.GoalOf;
+			if (bTheOne || (bJob && Distance < 6000.0))
 			{
-				AddSign(Marker.Position + FVector(0.0, 0.0, 150.0), bGoal ? FName(TEXT("i_goal")) : BCStyle::JobIcon(Marker.Kind == TEXT("mission_story")), Marker.Label, BCStyle::Distance(Distance), FLinearColor::White, false, Hud.bAiming ? 0.45f : 1.f, -1.f);
+				AddSign(Marker.Position + FVector(0.0, 0.0, 150.0), bGoal ? FName(TEXT("i_goal")) : BCStyle::JobIcon(Marker.Kind == TEXT("mission_story")), Marker.Label, BCStyle::Distance(Distance), FLinearColor::White, bTheOne, Hud.bAiming ? (bTheOne ? 0.6f : 0.35f) : 1.f, -1.f, bTheOne ? Index : INDEX_NONE);
 			}
 			continue;
 		}
@@ -2556,6 +2580,28 @@ void UBCUISubsystem::GatherSigns()
 		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Mark.Position, Hud.Place)),
 			BCStyle::CrewColour(Mark.Slot), true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
 	}
+}
+
+void UBCUISubsystem::ChooseGoal()
+{
+	Hud.GoalOf = INDEX_NONE;
+	double Best = 0.0;
+	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
+	{
+		const FBCUIMarker& Marker = Hud.Markers[Index];
+		if (Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police") || !Marker.Id.ToString().StartsWith(TEXT("run")))
+		{
+			continue;
+		}
+		// The nearest. The one that was shown stays unless another is clearly nearer, or it would jump to and fro. What is done only "if there is time" comes last.
+		const double Away = FVector::Dist(Marker.Position, Hud.Place) * (Marker.Id == GoalId ? 0.75 : 1.0) + (Marker.bEdge ? 0.0 : 1.0e7);
+		if (Hud.GoalOf == INDEX_NONE || Away < Best)
+		{
+			Hud.GoalOf = Index;
+			Best = Away;
+		}
+	}
+	GoalId = Hud.GoalOf != INDEX_NONE ? Hud.Markers[Hud.GoalOf].Id : FName();
 }
 
 void UBCUISubsystem::GatherStrip()
@@ -2606,17 +2652,13 @@ void UBCUISubsystem::GatherStrip()
 			Add(Member.Place, Member.Condition == EBCCondition::Down ? FName(TEXT("i_down")) : FName(TEXT("i_partner")), BCStyle::CrewColour(Member.Slot), 22.f);
 		}
 	}
-	const FBCUIMarker* Goal = nullptr;
+	const FBCUIMarker* Goal = Hud.Markers.IsValidIndex(Hud.GoalOf) ? &Hud.Markers[Hud.GoalOf] : nullptr;
 	const FBCUIMarker* Job = nullptr;
 	double Closest = FMath::Square(1000.0);
 	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 	{
 		const FBCUIMarker& Marker = Hud.Markers[Index];
-		if (IsGoal(Marker))
-		{
-			Goal = IsBetter(Marker, Goal) ? &Marker : Goal;
-		}
-		else if (Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side"))
+		if (Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side"))
 		{
 			const bool bStory = Marker.Kind == TEXT("mission_story");
 			Add(Marker.Position, BCStyle::JobIcon(bStory), FLinearColor(1.f, 1.f, 1.f, Hud.bObjective ? 0.6f : 1.f), bStory ? 30.f : 26.f);
@@ -2651,6 +2693,7 @@ void UBCUISubsystem::GatherStrip()
 	if (Goal)
 	{
 		Add(Goal->Position, TEXT("i_goal"), FLinearColor::White, 32.f);
+		Hud.Strip.Last().bGoal = true;
 		Say(Goal->Label, Goal->Position);
 	}
 	else if (bFlag)
@@ -2703,9 +2746,9 @@ void UBCUISubsystem::GatherRoute()
 	}
 	if (!bGoal)
 	{
-		if (const FBCUIMarker* Marker = Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.Kind == TEXT("objective"); }))
+		if (Hud.Markers.IsValidIndex(Hud.GoalOf))
 		{
-			Goal = Marker->Position;
+			Goal = Hud.Markers[Hud.GoalOf].Position;
 			bGoal = true;
 		}
 		// Whatever the running job points at, a person or a car too; without one, the job that was chosen.

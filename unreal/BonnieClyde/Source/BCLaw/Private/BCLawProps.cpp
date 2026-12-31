@@ -7,6 +7,7 @@
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
 #include "BCModelAsset.h"
+#include "BCReady.h"
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -39,6 +40,10 @@ namespace BCLawProps
 		{
 			Model->CreateComponents(Owner, Parent, TEXT("NoCollision"));
 			return;
+		}
+		if (!Asset.IsNull())
+		{
+			BCReady::Silent(FName(*Asset.ToString()), TEXT("A telephone, a barrier or a board with nails is a plain grey shape."));
 		}
 		UStaticMeshComponent* Plain = NewObject<UStaticMeshComponent>(Owner);
 		Plain->SetupAttachment(Parent);

@@ -11,7 +11,8 @@ namespace BCNPCBone
 {
 	enum Type : int32
 	{
-		Hips, Spine, Chest, Neck, Head, EyeL, EyeR, ShoulderL, ShoulderR, ThighL, ThighR, ShinL, ShinR, FootL, FootR, Count
+		Hips, Spine, Chest, Neck, Head, EyeL, EyeR, ShoulderL, ShoulderR, ThighL, ThighR, ShinL, ShinR, FootL, FootR,
+		UpperArmL, UpperArmR, LowerArmL, LowerArmR, HandL, HandR, Count
 	};
 }
 
@@ -107,6 +108,8 @@ struct FBCNPCAnimFrame
 	float Pain = 0.f;
 	int32 PainPart = 0;
 	float PainSide = 1.f;
+	/** 0 to 1: a hand is on the wound. */
+	float Clutch = 0.f;
 	float Ground[2] = { 0.f, 0.f };
 	float Drop = 0.f;
 	float Sinks = 0.f;
@@ -183,6 +186,8 @@ public:
 	void Knock(const FVector2D& Way, float Strength, int32 Part);
 	/** From where the body lies now into the clip, instead of a jump. */
 	void StartFrom(const TArray<FTransform>& Pose, float Seconds);
+	/** A hand goes to where they were hit last, and stays there for a while. */
+	void HoldWound(float Seconds) { ClutchLeft = FMath::Max(ClutchLeft, Seconds); }
 	bool IsStepping() const { return Frame.GaitShare > 0.05f; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
@@ -215,6 +220,7 @@ private:
 	float GaitSpeed = 150.f;
 	float GaitTurned = 0.f;
 	float FlinchLeft = 0.f;
+	float ClutchLeft = 0.f;
 	float FlinchGoal = 0.f;
 	FVector2D HitSpeed = FVector2D::ZeroVector;
 	bool bGaitWanted = false;

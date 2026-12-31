@@ -6,6 +6,7 @@
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
 #include "BCModelAsset.h"
+#include "BCReady.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SphereComponent.h"
@@ -142,7 +143,7 @@ void ABCMissionProp::LoadLook()
 	if (Simple.IsNull())
 	{
 		// Without a model: a sack to pick up, a crate to use. A bare cube only when nothing at all has been imported.
-		UE_LOG(LogBC, Error, TEXT("Missions: there is no model of %s, something else is shown"), *Model.ToString());
+		BCReady::Silent(FName(*(TEXT("model of ") + Model.ToString())), TEXT("A sack or a crate stands in its place in a job."));
 		const FSoftObjectPath Other = Kind == EBCMissionPropKind::Pickup ? UBCModelAsset::MakePath(TEXT("furniture"), TEXT("good_sack_flour")) : UBCModelAsset::MakePath(TEXT("props"), TEXT("crate"));
 		if (FPackageName::DoesPackageExist(Other.GetLongPackageName()))
 		{
@@ -163,6 +164,10 @@ void ABCMissionProp::ShowModel(TSoftObjectPtr<UBCModelAsset> Asset)
 		Loaded->CreateComponents(this, Base, Kind == EBCMissionPropKind::Pickup ? FName(BCCollision::PickupProfile) : FName(BCCollision::Building));
 		OnRep_Broken();
 	}
+	else
+	{
+		BCReady::Silent(FName(*Asset.ToString()), TEXT("The model of a thing in a job did not load: there is a button and nothing to see."));
+	}
 }
 
 void ABCMissionProp::ShowMesh(TSoftObjectPtr<UStaticMesh> Asset)
@@ -170,6 +175,10 @@ void ABCMissionProp::ShowMesh(TSoftObjectPtr<UStaticMesh> Asset)
 	if (UStaticMesh* Loaded = Asset.Get())
 	{
 		Mesh->SetStaticMesh(Loaded);
+	}
+	else
+	{
+		BCReady::Silent(FName(*Asset.ToString()), TEXT("The model of a thing in a job did not load: there is a button and nothing to see."));
 	}
 }
 

@@ -1,7 +1,7 @@
 #!/bin/bash
-# The first check after compiling, without a person: is this build worth playing? Under 40 minutes, usually about 25.
+# The first check after compiling, without a person: is this build worth playing? Under 55 minutes, usually about 35.
 #   Scripts/check_next.sh                 everything
-#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again keys bank two
+#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again leave twice die keys job bank two
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
 # Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
@@ -18,13 +18,13 @@ done
 [ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
 
-SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again keys"
+SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again leave twice die keys job"
 ALL="$SOLO bank two"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "No such test: $name. There are: $ALL" >&2; exit 2 ;; esac; done
 OUT="$PWD/Saved/CheckNext"; STEPS="$OUT/steps.txt"; RESULTS="$OUT/results.txt"
 mkdir -p "$OUT" Saved/Logs
-BEGAN=$(date +%s); END=$((BEGAN + ${MINUTES:-38} * 60))
+BEGAN=$(date +%s); END=$((BEGAN + ${MINUTES:-54} * 60))
 # The results of the last time go into a folder of their own. Nothing is deleted.
 if [ -f "$OUT/send_back.txt" ] || [ -f "$RESULTS" ]; then
 	mkdir -p "$OUT/before_$BEGAN"
@@ -59,7 +59,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job) echo 480 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 

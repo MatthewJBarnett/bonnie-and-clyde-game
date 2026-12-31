@@ -1285,13 +1285,13 @@ def better(f, use, name, rnd):
                 if len(has(shelf)) > area / 11 or not f.put(s, shelf, front=0.7):
                     break
         rows = 0
-        for fx in (0.3, 0.52, 0.74):
-            for fy in (0.62, 0.36):
-                if len(has(shelf)) >= max(4, area / 16) or full() > 0.15:
+        for fx in (0.52, 0.74, 0.3):
+            for fy in (0.62, 0.72, 0.5, 0.36, 0.28):
+                if len(has(shelf)) >= max(6, area / 13) or full() > 0.16:
                     break
                 w, d, _, _ = ITEMS[shelf]
                 x, y = f.x0 + (f.x1 - f.x0) * fx, f.y0 + (f.y1 - f.y0) * fy
-                if f._free(f._box(x, y, w, d * 2, 90.0), 0.95):
+                if f._free(f._box(x, y, w, d * 2, 90.0), 0.8) and not any(m['t'] in ('work', 'register', 'stand', 'counter') and abs(m['x'] - x) < w / 2 + 0.3 and abs(m['y'] - y) < d + 0.3 for m in f.marks):
                     f.add(shelf, x, y + d / 2 + 0.01, 0, 90.0)
                     f.add(shelf, x, y - d / 2 - 0.01, 0, 270.0)
                     rows += 1
@@ -1300,7 +1300,7 @@ def better(f, use, name, rnd):
                 break
             if len(has(n)) >= floor.count(n) + (n in ('barrel', 'milk_can')):
                 continue
-            t = f.any(rnd.sample('lrbf', 4), n, front=0.5) if ITEMS[n][2] > 1.0 or n in ('workbench', 'bench_wood', 'trunk') or k % 2 else f.mid(n, rnd.uniform(0.25, 0.8), rnd.uniform(0.25, 0.75), rnd.choice((0.0, 90.0)), 0.8)
+            t = f.any(rnd.sample('lrbf', 4), n, front=0.5) if n not in ('sack_stack', 'table_display', 'tire_rack', 'engine_hoist', 'walking_plow') else f.mid(n, rnd.uniform(0.25, 0.8), rnd.uniform(0.25, 0.75), rnd.choice((0.0, 90.0)), 0.8)
             t = t or f.any('lrbf', n, front=0.5)
             if t and n == 'workbench':
                 f.on(t, 'clutter_workbench')

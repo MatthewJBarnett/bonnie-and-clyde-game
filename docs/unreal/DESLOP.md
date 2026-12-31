@@ -33,6 +33,7 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Picture: popping, light, materials | a477e4c9812f96cc5 |
 | Faces and clothes of the townspeople | a5c13ae9f740a18ec |
 | What does nothing and says nothing; whatever waits for ever | a286db6b6f020ba5e |
+| Police, being hunted, arrest, cell | a286db6b6f020ba5e |
 | Does it make sense; reads all states before they are compiled | a04f9c63fa39e51b8 |
 | Driving, cars, how they feel and sound | contributor 2's cloud agent |
 | Compiling, playing by the keyboard, pictures | contributor 2's local agent |
@@ -65,4 +66,17 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Words: the bank job: Clyde says "Leave your gun in the car", which nobody can do | Not said any more. With a gun in the hand the task says "Put your gun away first: 1" | Go to Mr. Frye with the gun out | changed |
 | Words: the hint about the newspaper led to a button that isn't there | "press Esc, then choose More and Newspaper" | Read the hint in the morning | changed |
 | Words: the page of the characters promised a skill whose key is off | It says where to turn the key on | New game, any poster | changed |
-| Words: what the newspaper itself prints about Grapevine | Not gone through yet | | open |
+| Words: the newspaper showed the papers of Joplin, Gibsland and Boise City too, and called Grapevine "Dallas" | One paper, the Dallas Dispatch. A robbery in Grapevine is printed as one in Grapevine. Five texts that claimed too much are plainer | Rob the bank, buy the paper the next day | changed |
+| Words: after the bank job the paper joked about a lunch | "Grapevine bank robbed": plain, nobody hurt | Buy the paper the day after the job | changed |
+| Words: a garage asked "Do you need gas?" and offered to check tires and oil, and neither exists | Both lines gone. Talk of Hamer starts only in 1934 | Speak to somebody at a garage | changed |
+| Words: the car radio sang a verse of the ballad about you, though that is switched off | Not sung any more. The radio's key is off until "More keys". A script comes again only after all the others that fit the hour; songs of 75 seconds come round in order | More keys on, sit in a car, change the station | changed |
+| Words: the three Dallas jobs: "photograph", "the grating", "the works of the clock" without saying how or where | Seven tasks say what to do and have a second sentence of help | Start "Five Thousand Dead" | changed |
+| Words: settings: "VSync", "Field of view", "Frame rate limit", "Switch shoulder", "First weapon" | "No torn pictures", "How wide you see", "Pictures per second, at most", "Look over the other shoulder", "Take your gun out, put it away" | Esc, Settings, Picture and Keys | changed |
+| Waiting: Host a game for friends, and the sign-in window of Epic never answers: "Opening the world" for ever | After 60 s the game opens without it and says so. A world that does not open within 90 s brings back the first page with a reason | Host for friends over the internet, close the window of Epic | changed |
+| Waiting: Open a running game to friends while the disk is full: a new, empty game opened and the old one was gone | The game goes on and says that it cannot be saved | By code only | changed |
+| Waiting: Cancel while a game opens: it could open later behind the first page | It is forgotten | Start a game for friends, leave at once | changed |
+| Failing: "Try again" while a friend or oneself sits in a cell: put back into the job, then hunted for breaking out | The answer counts when everybody is free | Two players, one arrested, job lost | changed |
+| New game: a question put away in the last game kept the first question of the next one away | Every game begins without old answers | Esc at a question, new game | changed |
+| Keys: give a key to something else, turn on "More keys": two things on one key, or a thing without any | The keys that are off are counted too | Settings, give X to Journal, then More keys | changed |
+| Things of a job whose model does not load: a button in the air, no word in the log | The same, but the log names it (`SILENT`) | `grep SILENT` in the log | changed |
+| Two new games, out to the first page and back, five deaths in a row, loading in the middle of the bank job: nobody had looked | `check_next.sh twice leave die job`, each with the page READY at the end; `soak.sh` writes it too | Run it | changed: test written, not run |

@@ -654,11 +654,18 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 		{
 			const FVector Right = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
 			const FVector Out = Right * FMath::FRandRange(170.f, 270.f) + FVector::UpVector * FMath::FRandRange(110.f, 210.f) - Direction * 40.0 + Carried;
-			const FVector From = GetEject(Weapon, Muzzle, Direction);
 			const int32 Casing = Weapon.Casing;
+			const FBCWeaponDef* Fired = &Weapon;
 			// A pump or a bolt throws the case out when it is worked, not when it fires.
 			FTimerHandle Later;
-			GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(FX, [FX, From, Out, Casing]() { FX->Casing(From, Out, Casing); }), Weapon.bCycled ? Weapon.Rate * 0.35f : 0.02f, false);
+			GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Fired, Muzzle, Direction, Out, Casing]()
+			{
+				// From where the gun is then, not from where it was when it fired.
+				if (UBCCombatFXSubsystem* Late = UBCCombatFXSubsystem::Get(this))
+				{
+					Late->Casing(GetEject(*Fired, Muzzle, Direction), Out, Casing);
+				}
+			}), Weapon.bCycled ? Weapon.Rate * 0.35f : 0.02f, false);
 		}
 	}
 	if (!bServer)
@@ -886,7 +893,15 @@ void UBCCombatComponent::ShowEcho(const FBCShotEcho& Echo, int32 Shots)
 	if (Weapon.Casing > 0)
 	{
 		const FVector Right = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
-		FX->Casing(GetEject(Weapon, Muzzle, Direction), Right * 220.0 + FVector(0.0, 0.0, 160.0) + Carried, Weapon.Casing);
+		const FBCWeaponDef* Fired = &Weapon;
+		FTimerHandle Later;
+		GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Fired, Muzzle, Direction, Right, Carried]()
+		{
+			if (UBCCombatFXSubsystem* Late = UBCCombatFXSubsystem::Get(this))
+			{
+				Late->Casing(GetEject(*Fired, Muzzle, Direction), Right * 220.0 + FVector(0.0, 0.0, 160.0) + Carried, Fired->Casing);
+			}
+		}), Weapon.bCycled ? Weapon.Rate * 0.35f : 0.02f, false);
 	}
 }
 

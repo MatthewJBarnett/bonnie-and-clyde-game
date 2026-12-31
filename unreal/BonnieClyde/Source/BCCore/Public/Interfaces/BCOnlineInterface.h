@@ -170,6 +170,8 @@ public:
 	virtual void Rejoin() PURE_VIRTUAL(UBCOnlineServiceBase::Rejoin, );
 	/** The host's game goes on with another player. */
 	virtual void Leave() PURE_VIRTUAL(UBCOnlineServiceBase::Leave, );
+	/** False in the world behind the first page, which is nobody's game. */
+	virtual bool IsRealGame() const { return true; }
 
 	/** Five letters. Empty when nobody can join. */
 	virtual FString GetCode() const PURE_VIRTUAL(UBCOnlineServiceBase::GetCode, return FString(););

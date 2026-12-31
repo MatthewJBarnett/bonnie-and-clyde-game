@@ -1,11 +1,12 @@
 // What somebody who knows nothing needs (PLAYTEST 29). For each step of a job: one sentence with what, where and how, and a second one that helps more and comes when nothing has happened for 30 seconds.
 // The key is the objective as its author wrote it, so nobody's file has to change. An entry that finds nothing is reported and lint-missions.mjs fails on it. {Interact} and the like become the player's key.
 // Not the words "any car" in an objective: ABCMissionRun::EnsureCar then brings none.
+// news: what the paper prints instead of the author's words.
 // unsaid: lines of the author that are left out, word for word.
 // town: what is different in the small game of Grapevine only (UBCMissionsComponent::GetLibrary puts it over the rest). leaveOut: beginnings of lines that are not said there.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
- bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.'],info:{minutes:15,pays:'$100 to $560, when Knuckles has taken his ten percent'},steps:{
+ bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560, when Knuckles has taken his ten percent'},steps:{
   'Hear about the bank from Knuckles Doyle':['Listen to Knuckles Doyle. He tells you about the bank','Press {Jump} to go on when you have read a line.'],
   'Stop near the bank and look at it':['Go to the yellow mark in Main Street and look at the bank from there','The bank is the brick house across the street from the store. The mark is in the street, a little to the side of it.'],
   'Go in as a customer and open an account':['Go into the bank and hold {Interact} at Mr. Frye to open an account','The front door is in Main Street. Mr. Frye stands behind the counter. Don\'t take out a gun: today you only look around.'],
@@ -46,7 +47,14 @@ export const STEPS={
   town:{title:'The Grapevine bank',leaveOut:['So look at the bank first. If you do it, bring me ten percent.'],
    stages:B=>({'Take Knuckles Doyle his ten percent':{at:B('grapevine_store',0,6),objective:'Go to Knuckles Doyle behind the store in Grapevine and give him ten percent of the money',
     help:'He waits where nobody sees him, a few steps from where he gave you the job. Follow the red line on the map to the yellow mark.',knuckles:B('grapevine_store',1,4)}})}},
- sm_bounty_dead_only:{info:{minutes:20}},
+ sm_bounty_dead_only:{info:{minutes:20},steps:{
+  'Walk into the Riverbank Hooverville and find Cap Purdy':['Go to the Hooverville, the camp by the river in Dallas, and talk to Cap Purdy','Follow the red line on the map. Homeless people live there in huts. Cap Purdy stands under the yellow mark.'],
+  'Photograph Mr. Crisp while he hires Teddy Wicks':['Look straight at Mr. Crisp and stand still for two seconds to photograph him','He stands under the yellow mark. Turn until he is in the middle of the screen, and don\'t walk.'],
+  'Follow Crisp\'s Hudson toward Grapevine, and do not get too close':['Follow Mr. Crisp\'s car to Grapevine, but not too close','Get into your car and stay far enough behind that he doesn\'t notice you. The yellow mark is on his car.'],
+  'Photograph the deputies and the men with the soap pistols. Stay on this side of the street':['Look straight at the men in front of the bank and stand still for two seconds. Stay on this side of the street','They are under the yellow mark. Turn until they are in the middle of the screen, and don\'t walk.'],
+  'Reach Finn before the clock strikes, without the deputies seeing you':['Walk to the man at the bank door before the clock strikes eleven. The deputies must not see you','His name is Finn. He is one of the three men with a pistol of soap. {Crouch} makes you harder to see.'],
+  'Get behind the bank to the works of the clock before it strikes':['Go behind the bank to the box of the clock before it strikes eleven','Walk around the side of the building to the yellow mark. The deputies must not see you.']}},
  sm_showbiz_hour:{info:{minutes:15}},
- sm_showbiz_box:{info:{minutes:15}}
+ sm_showbiz_box:{info:{minutes:15},steps:{
+  'Ask Mulvey about the grating':['Point your gun at Mulvey and make him talk about the grating. Don\'t shoot','Hold {Aim}. Mulvey is the stagehand, under the yellow mark. Keep the gun on him for one second.']}}
 };

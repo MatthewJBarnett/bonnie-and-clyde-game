@@ -164,6 +164,10 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 220.0;
 	}
+	if (Step == TEXT("twice") || Step == TEXT("leave") || Step == TEXT("die") || Step == TEXT("job"))
+	{
+		return 420.0;
+	}
 	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest") || Step == TEXT("talk"))
 	{
 		return 260.0;
@@ -289,6 +293,11 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("load"))
 	{
 		return Load();
+	}
+	if (Step == TEXT("twice") || Step == TEXT("leave") || Step == TEXT("die") || Step == TEXT("job"))
+	{
+		// Between two worlds there is nobody: they wait for that themselves.
+		return Return(Step);
 	}
 	if (!Me())
 	{

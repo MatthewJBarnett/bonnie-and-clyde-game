@@ -146,8 +146,6 @@ There's hot water until ten.
 The cabin at the end is the quietest.
 > greet place_type:garage
 What can I do for you? Is something wrong with your car?
-Hello. Do you need gas?
-I can check your tires and oil while you wait.
 I'm working on another car, but I can look at yours after that.
 > greet place_type:gunsmith
 Are you hunting rabbits, or something bigger?

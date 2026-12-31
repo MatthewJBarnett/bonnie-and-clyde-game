@@ -71,6 +71,8 @@ struct FBCStripMark
 	FName Icon;
 	FLinearColor Colour = FLinearColor::White;
 	float Size = 26.f;
+	/** Where the running job goes on. */
+	bool bGoal = false;
 };
 
 /** A dot at something that can be used, already placed on the screen. */
@@ -95,6 +97,8 @@ struct FBCWorldSign
 	FString Sub;
 	FLinearColor Colour = FLinearColor::White;
 	float Alpha = 1.f;
+	/** The way to go: a place in Markers, or -1. Larger, and on top of the instruments. */
+	int32 Goal = INDEX_NONE;
 	/** Bar under a name, or negative. */
 	float Bar = -1.f;
 };
@@ -223,6 +227,8 @@ struct FBCHudData
 	FString StripWords;
 	/** A job that one stands beside, or -1: a place in Markers. */
 	int32 CardOf = INDEX_NONE;
+	/** Where the running job goes on, or -1: a place in Markers. The one place for the strip, both maps, the red line, the words and the mark in the world. */
+	int32 GoalOf = INDEX_NONE;
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
@@ -311,6 +317,7 @@ public:
 	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const override;
 	virtual void SetFade(float Target, float Seconds) override;
 	virtual void GetOnScreen(TArray<FString>& Out) const override;
+	virtual bool GetGoalPainted(int32 Where, FVector& OutPlace, double& OutAge) const override;
 	virtual double GetPaperAge() const override { return PaperAt > 0.0 ? FPlatformTime::Seconds() - PaperAt : -1.0; }
 	virtual void SetWaypoint(const FVector& Position) override;
 	virtual void ClearWaypoint() override;
@@ -322,6 +329,9 @@ public:
 	/** The instruments say that they are really on the screen. */
 	void NotePainted() const { PaintedAt = FPlatformTime::Seconds(); }
 	void NoteMapPainted() const { MapPaintedAt = FPlatformTime::Seconds(); }
+	/** Where: see GetGoalPainted. */
+	void NoteGoal(int32 Where, const FVector& Place) const { GoalAt[Where] = Place; GoalPaintedAt[Where] = FPlatformTime::Seconds(); }
+	void NoteStrip() const { StripPaintedAt = FPlatformTime::Seconds(); }
 	void NotePaper() const { PaperAt = FPlatformTime::Seconds(); }
 	/** Null as long as no test has asked. */
 	TArray<FString>* GetWordSink() const { return bWordsWanted ? &PaintedWords : nullptr; }
@@ -422,6 +432,12 @@ private:
 	void GatherSigns();
 	/** The strip with the compass, and the card of a job close by. From the same marks as the maps. */
 	void GatherStrip();
+	/** Which of the marks of the running job is the way to go: Hud.GoalOf. */
+	void ChooseGoal();
+	FName GoalId;
+	mutable FVector GoalAt[4];
+	mutable double GoalPaintedAt[4] = { 0.0, 0.0, 0.0, 0.0 };
+	mutable double StripPaintedAt = 0.0;
 	/** A friend who bleeds calls, or points at somebody. */
 	void OnCall(const FBCEvent& Event);
 	void OnPoint(const FBCEvent& Event);
@@ -502,7 +518,7 @@ private:
 	bool SayWhatElse();
 	/** The big game: the date of the next chapter, once for each, and how to get there. */
 	bool SayWhenStoryGoesOn();
-	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
+	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar, int32 Goal = INDEX_NONE);
 	void UpdatePlaceName(float DeltaTime);
 	void UpdateTimers(float DeltaTime);
 	void UpdatePause();

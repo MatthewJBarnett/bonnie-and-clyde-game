@@ -245,6 +245,7 @@ bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
 	{
 		TickVoice();
 	}
+	WatchWaiting();
 	LookBack();
 	TickAnnouncement();
 	// With friends in the game nobody touches the keyboard for minutes, and somebody plays with a gamepad: that does not count as being there. A Mac that falls asleep takes the game with it.
@@ -638,13 +639,30 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 		// From now on whoever looks for this game hears that it is coming.
 		Beacon->Host(DescribeMyGame(Plan.Save, Plan.Access, 1, false), 0, Plan.Save.Secret);
 	}
+	const int32 Mine = ++OpenSerial;
 	if (!Plan.bInternet)
 	{
 		TravelAsHost();
 		return;
 	}
-	Sessions->Login([this](bool bOk, const FString& Problem)
+	// The window of Epic may be closed, lie behind another one or never come, and then no answer comes either.
+	After(60.0, [this, Mine]
 	{
+		if (Mine == OpenSerial && Plan.IsValid())
+		{
+			UE_LOG(LogBC, Warning, TEXT("Online: no answer from Epic Online Services for 60 s. Opening the game without them."));
+			++OpenSerial;
+			Plan.bInternet = false;
+			OnNotice.Broadcast(TEXT("The sign-in for games over the internet didn't answer. The game opens without it. Friends on the same network can still join."), true);
+			TravelAsHost();
+		}
+	});
+	Sessions->Login([this, Mine](bool bOk, const FString& Problem)
+	{
+		if (Mine != OpenSerial)
+		{
+			return;
+		}
 		if (!bOk)
 		{
 			Plan.bInternet = false;
@@ -653,8 +671,12 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 			return;
 		}
 		Sessions->ListenForInvites();
-		Sessions->Announce(DescribeMyGame(Plan.Save, Plan.Access, 1, false), [this](bool bAnnounced, const FString& Trouble)
+		Sessions->Announce(DescribeMyGame(Plan.Save, Plan.Access, 1, false), [this, Mine](bool bAnnounced, const FString& Trouble)
 		{
+			if (Mine != OpenSerial)
+			{
+				return;
+			}
 			if (!bAnnounced)
 			{
 				Plan.bInternet = false;
@@ -665,8 +687,31 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 	});
 }
 
+void UBCOnlineSubsystem::WatchWaiting()
+{
+	// Opening: the sign-in has a limit of its own, and a map that loads stops this clock. Connecting: neither a search nor a line, and nobody who will begin one.
+	const bool bOpening = State == EBCOnlineState::Opening;
+	const bool bNothing = State == EBCOnlineState::Connecting && !bConnecting && SearchCode.IsEmpty() && Recovery == ERecovery::None && !bParting;
+	if (!bOpening && !bNothing)
+	{
+		WaitingSince = -1.0;
+		return;
+	}
+	WaitingSince = WaitingSince < 0.0 ? Clock : WaitingSince;
+	if (Clock - WaitingSince > (bOpening ? 90.0 : 10.0))
+	{
+		WaitingSince = -1.0;
+		++OpenSerial;
+		Plan = FBCHostPlan();
+		Fail(bOpening ? TEXT("The game didn't open. Please try again.") : TEXT("The connection was never made. Please try again."));
+	}
+}
+
 void UBCOnlineSubsystem::TravelAsHost()
 {
+	// Whoever answers from now on answers too late.
+	++OpenSerial;
+	WaitingSince = -1.0;
 	UWorld* World = GetWorld();
 	if (!World || !GEngine || !Plan.IsValid())
 	{
@@ -848,7 +893,8 @@ void UBCOnlineSubsystem::SetAccess(EBCJoinAccess Access)
 		}
 		else
 		{
-			StartGame(FString(), Access);
+			// Opening it again would be another game, and this one would be lost.
+			OnNotice.Broadcast(TEXT("The game couldn't be saved, so it can't be opened to others now. Is the disk full? You can keep playing."), true);
 		}
 		return;
 	}
@@ -1422,6 +1468,9 @@ void UBCOnlineSubsystem::Leave()
 void UBCOnlineSubsystem::GoToTitle()
 {
 	Forget();
+	// A world that was still being asked for must not open behind the first page.
+	++OpenSerial;
+	Plan = FBCHostPlan();
 	bOwnGame = false;
 	bInternet = false;
 	Link.Reset();
@@ -1710,6 +1759,18 @@ void UBCOnlineSubsystem::OnTravelFailure(UWorld* World, ETravelFailure::Type Typ
 			{
 				StopConnecting();
 				ConnectionFailed(Words);
+			}
+		});
+	}
+	else if (State == EBCOnlineState::Opening)
+	{
+		After(0.0, [this]
+		{
+			if (State == EBCOnlineState::Opening)
+			{
+				++OpenSerial;
+				Plan = FBCHostPlan();
+				Fail(TEXT("The game didn't open. Please try again."));
 			}
 		});
 	}

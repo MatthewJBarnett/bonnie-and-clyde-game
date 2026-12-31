@@ -203,6 +203,27 @@ for file in files:
     # Unreal checks the format while compiling, so it has to be one literal: next-compile-6, 31 December.
     for m in re.finditer(r'(?:Printf|Appendf|UE_LOG)\((?:\s*\w+\s*,\s*\w+\s*,)?\s*[^";,()]*\?\s*TEXT\("', file.raw):
         report(file.module, 'lesson', file.path, line_of(file.raw, m.start()), 'the format is chosen with a ? b : c: one literal text, and choose the values')
+    for m in re.finditer(r'\b(Printf|Appendf|UE_LOG|UE_CLOG|checkf|ensureMsgf|ensureAlwaysMsgf|verifyf)\s*\(', file.code):
+        # The same for a format that is a variable or a call, and as many values as the text has places for.
+        first = {'UE_LOG': 2, 'UE_CLOG': 3, 'checkf': 1, 'ensureMsgf': 1, 'ensureAlwaysMsgf': 1, 'verifyf': 1}.get(m.group(1), 0)
+        end = match(file.code, m.end() - 1, '(', ')') - 1
+        parts, depth, at = [], 0, m.end()
+        for i in range(m.end(), end + 1):
+            c = file.code[i]
+            depth += (c in '([{') - (c in ')]}' and i < end)
+            if i == end or (c == ',' and depth == 0):
+                parts.append((at, i)); at = i + 1
+        if len(parts) <= first or re.search(r'#define[^\n]*$', file.code[:m.start()]):
+            continue
+        text = file.raw[parts[first][0]:parts[first][1]].strip()
+        if not re.match(r'(?:TEXT\s*\(\s*)?"', text):
+            report(file.module, 'lesson', file.path, line_of(file.code, m.start()), f'{m.group(1)}: the format has to be one literal text')
+        elif re.fullmatch(r'(?:\s*(?:TEXT\s*\(\s*"(?:\\.|[^"\\])*"\s*\)|"(?:\\.|[^"\\])*"))+', text):
+            words = ''.join(re.findall(r'"((?:\\.|[^"\\])*)"', text)).replace('%%', '')
+            wants = len(re.findall(r'%[^a-zA-Z%]*(?:l{1,2}|h|z)?[a-zA-Z]', words)) + len(re.findall(r'%[^a-zA-Z%]*\*', words))
+            has = sum(1 for one in parts[first + 1:] if file.code[one[0]:one[1]].strip())
+            if wants != has:
+                report(file.module, 'lesson', file.path, line_of(file.code, m.start()), f'{m.group(1)}: {wants} places in the text, {has} values')
     if 'EPathFollowingRe' in file.code and 'Navigation/PathFollowingComponent.h' not in file.raw:
         report(file.module, 'lesson', file.path, 1, 'path-following results need Navigation/PathFollowingComponent.h')
 

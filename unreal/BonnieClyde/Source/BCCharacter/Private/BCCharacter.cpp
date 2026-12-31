@@ -1345,7 +1345,21 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 	switch (Action)
 	{
 	case EBCCombatAction::Fire:
-		AddRecoilPose(HoldStance == EBCHoldStance::LongGun ? 0.9f : 0.6f);
+	{
+		// How hard each of them kicks the one who holds it. A burst adds up, a single round of the Thompson hardly moves a man.
+		struct FKick
+		{
+			const TCHAR* Gun;
+			float Strength;
+		};
+		static const FKick Kicks[] = { { TEXT("revolver"), 0.7f }, { TEXT("colt45"), 0.65f }, { TEXT("sawed_off"), 1.4f }, { TEXT("shotgun"), 1.35f }, { TEXT("rifle"), 1.2f }, { TEXT("lever_rifle"), 0.95f }, { TEXT("bar"), 0.6f }, { TEXT("thompson"), 0.3f } };
+		float Strength = 0.7f;
+		for (const FKick& Entry : Kicks)
+		{
+			Strength = Weapon == Entry.Gun ? Entry.Strength : Strength;
+		}
+		AddRecoilPose(Strength);
+	}
 		LastShotDown = Condition == EBCCondition::Down ? GetWorld()->GetTimeSeconds() : LastShotDown;
 		break;
 	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;

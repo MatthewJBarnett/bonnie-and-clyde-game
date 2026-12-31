@@ -507,14 +507,17 @@ FName UBCInputSubsystem::SetKey(FName Binding, bool bGamepad, FKey Key)
 
 	// Two actions that are possible at the same time cannot share a key. The other one takes the key that is being given up.
 	FName Swapped;
-	const FKey Old = ResolveKey(Target);
+	// The keys that are turned off count as well: turned on later, two things would lie on one key.
+	const FKey Old = ResolveKey(Target, true);
 	for (int32 Index = 0; Index < Rows().Num(); ++Index)
 	{
 		const FRow& Row = Rows()[Index];
-		if (Index != Target && Row.bGamepad == bGamepad && AreActiveTogether(Row.Context, Rows()[Target].Context) && CanChange(Row) && ResolveKey(Index) == Key)
+		if (Index != Target && Row.bGamepad == bGamepad && AreActiveTogether(Row.Context, Rows()[Target].Context) && CanChange(Row) && ResolveKey(Index, true) == Key)
 		{
-			Swapped = BindingName(Row);
-			Store(Swapped, Old);
+			const FName Other = BindingName(Row);
+			// Nobody has to hear of a key that does nothing now.
+			Swapped = ResolveKey(Index).IsValid() ? Other : FName();
+			Store(Other, Old);
 			break;
 		}
 	}

@@ -44,6 +44,7 @@ public:
 	virtual bool CanRejoin() const override;
 	virtual void Rejoin() override;
 	virtual void Leave() override;
+	virtual bool IsRealGame() const override { return bOwnGame || State == EBCOnlineState::Joined; }
 	virtual FString GetCode() const override;
 	virtual FString GetJoinLine(bool bPrivateNetwork) const override;
 	virtual void CopyJoinLine(bool bPrivateNetwork) override;
@@ -120,6 +121,8 @@ private:
 	void PartFromGuests(EBCFarewell Kind, TFunction<void()> Then);
 	void OpenWorld(FBCHostPlan&& NewPlan);
 	void TravelAsHost();
+	/** Nobody waits for ever: a world that does not open, or a search that has nothing left to do. */
+	void WatchWaiting();
 	void GoToTitle();
 	void UseNetDriver(bool bInternet);
 	FBCFoundGame DescribeMyGame(const FBCWorldSave& Save, EBCJoinAccess Access, int32 Players, bool bReady) const;
@@ -175,6 +178,9 @@ private:
 	/** A game was started on purpose, not just the world behind the title. */
 	bool bOwnGame = false;
 	bool bParting = false;
+	/** Counts the worlds that were asked for: a late answer of Epic to an older one is not heard. */
+	int32 OpenSerial = 0;
+	double WaitingSince = -1.0;
 	double NextAnnouncement = 0.0;
 	FString AnnouncedSign;
 

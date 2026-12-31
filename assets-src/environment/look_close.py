@@ -41,8 +41,11 @@ def glassy():
         if m.name.split('.')[0] in ('glass',):
             p = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); p.inputs['Alpha'].default_value = .10; p.inputs['Roughness'].default_value = .02; p.inputs['Base Color'].default_value = (.5, .55, .5, 1)
 def car(out, name):
-    s = world(); s.view_settings.exposure = 1.0; load('%s/vehicles/%s.glb' % (ART, name)); glassy(); hip = bpy.data.objects['seat_0'].matrix_world.translation; eye = hip + V((0, -.10, .69))
-    shoot(out + '_1st.jpg', eye, eye + V((0, -1, -.16)), 92); shoot(out + '_right.jpg', eye, eye + V((-1, -.75, -.35)), 92); shoot(out + '_dials.jpg', eye, eye + V((-.18, -1, -.75)), 55); shoot(out + '_back.jpg', eye, eye + V((-.5, 1, -.3)), 92)
+    name, _, high = name.partition('/')   # high: centimetres of the eye over the hips
+    s = world(); s.view_settings.exposure = .3; load('%s/vehicles/%s.glb' % (ART, name)); glassy(); hip = bpy.data.objects['seat_0'].matrix_world.translation; eye = hip + V((0, -.13, float(high or 69) * .01))
+    shoot(out + '_1st.jpg', eye, eye + V((0, -1, -.09 if high else -.16)), 92)
+    if high: return
+    shoot(out + '_right.jpg', eye, eye + V((-1, -.75, -.35)), 92); shoot(out + '_dials.jpg', eye, eye + V((-.18, -1, -.75)), 55); shoot(out + '_back.jpg', eye, eye + V((-.5, 1, -.3)), 92)
 
 def person(path, clip, t=.4):
     p = load(path); arm = next(o for o in p if o.type == 'ARMATURE'); q = load('%s/characters/anim/%s.glb' % (ART, clip)); a2 = next(o for o in q if o.type == 'ARMATURE'); act = a2.animation_data.action

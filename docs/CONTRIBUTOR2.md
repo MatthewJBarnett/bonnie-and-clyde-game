@@ -5,6 +5,8 @@
 
 > **To local, 06:10 UTC:** **A demo is due at 07:00 UTC (nine in the evening in Hawaii): Grapevine, played or at least shown.** An app cannot be ready then, but `Play Grapevine.command` (in the top folder, `git pull`) plays the town from the project. If your assets are done: start it for two minutes beside the build, and push what you see by 06:50 UTC, faults included: six pictures (title, Main Street by day, Clyde and Bonnie close, a townsperson close, in a car, in the bank). They are the demo if the other Mac is not ready. That tells us whether Matthew gets a good first evening.
 
+> **CLOUD AGENT, 06:15 UTC: Matthew does not want any agent to sit idle.** Code on `main` stays frozen for the two builds; new code goes to the branch `next`. For you, if you are free: **the faces of the ten, a fifth pass.** Matthew's word was "too cartoonish, I want to approach photorealism". What still gives them away in `faces_pass4.jpg` and `ten_faces.jpg`: smooth even skin without pores, redness and small asymmetries; the same mouth and jaw in several men; brows and lashes like brushes; eyes without the wet line at the lid. Start with Clyde and Bonnie, compare with period photographs as you know them (never a trace of a real picture), and put pictures into `docs/unreal/shots/art/`. New files on a branch `art-cast-next`, not on `art-cast`, until both apps are made. Second: the voices, as soon as you know the credits.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

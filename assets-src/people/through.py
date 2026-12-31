@@ -43,9 +43,11 @@ class Whole:
     def place(s, q, P, M):
         v, nr, jo, we = q; R = M @ np.transpose(s.b.restM, (0, 2, 1)); t = P - np.einsum('kij,kj->ki', R, s.b.rest); X = np.einsum('vq,vqij->vij', we, R[jo]); return np.einsum('vij,vj->vi', X, v) + np.einsum('vq,vqi->vi', we, t[jo]), np.einsum('vij,vj->vi', X, nr)
     @staticmethod
-    def depth(pts, V, N, reach):
-        """cm that points are below a surface (above: negative); far from it: nan"""
-        d, i = cKDTree(V).query(pts, k=6, distance_upper_bound=reach); g = np.isfinite(d); i = np.where(g, i, 0); u = N[i] / np.maximum(np.linalg.norm(N[i], axis=2, keepdims=True), 1e-6); h = -((pts[:, None] - V[i]) * u).sum(2); h[~g] = np.nan; ok = g.sum(1) >= 5; out = np.full(len(pts), np.nan); out[ok] = np.nanmedian(h[ok], 1) * 100; return out
+    def depth(pts, V, N, reach, over=False):
+        """cm that points are below a surface (above: negative); far from it: nan. over: only what is straight above or below it, not beside its edge"""
+        d, i = cKDTree(V).query(pts, k=6, distance_upper_bound=reach); g = np.isfinite(d); i = np.where(g, i, 0); u = N[i] / np.maximum(np.linalg.norm(N[i], axis=2, keepdims=True), 1e-6); h = -((pts[:, None] - V[i]) * u).sum(2); h[~g] = np.nan; ok = g.sum(1) >= 5; out = np.full(len(pts), np.nan); out[ok] = np.nanmedian(h[ok], 1) * 100
+        if over: side = np.sqrt(np.maximum(d[:, 0] ** 2 - np.nan_to_num(h[:, 0]) ** 2, 0)); out[~(side < .012)] = np.nan
+        return out
     def layers(s, P, M):
         out = np.zeros(len(P)); s.what = [''] * len(P)
         for f in range(len(P)):
@@ -53,7 +55,7 @@ class Whole:
                 V, N = s.place(q, P[f], M[f])
                 for iu, (mu, w) in enumerate(s.under):
                     if mu == mo or ('vest' in mo and 'vest' in mu): continue
-                    p, _ = s.place(w, P[f], M[f]); d = -s.depth(p, V, N, .05); base = s.base.get((io, iu)) if hasattr(s, 'base') else None
+                    p, _ = s.place(w, P[f], M[f]); d = -s.depth(p, V, N, .05, True); base = s.base.get((io, iu)) if hasattr(s, 'base') else None
                     if base is None: s.first = getattr(s, 'first', {}); s.first[(io, iu)] = d; x = np.nan_to_num(d, nan=-9); x = x[x < 4]
                     else: x = np.where(np.nan_to_num(base, nan=9) < .3, np.nan_to_num(d, nan=-9), -9)
                     v = float(np.sort(x)[-max(3, len(x) // 400)]) if len(x) > 3 else 0

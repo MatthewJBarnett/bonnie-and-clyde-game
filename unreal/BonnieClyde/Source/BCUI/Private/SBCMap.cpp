@@ -13,7 +13,7 @@ namespace
 {
 	/** Metres from the middle of the world to its edge, which is also the edge of roadmap.png (tools/worldgen/roadmap.py). */
 	constexpr float WorldHalf = 2520.f;
-	constexpr float LargestScale = 4.f;
+	constexpr float LargestScale = 8.f;
 
 	float SmallestScale(const FVector2f& Size)
 	{
@@ -70,6 +70,27 @@ void SBCMap::Construct(const FArguments& Args, UBCUISubsystem& InOwner)
 	// In the game of one town the big map opens on that town, not on the county.
 	Scale = bSmall ? SmallScale : BCTestMap::IsTownGame(InOwner.GetPlayWorld()) ? 1.7f : 0.42f;
 	Centre = FBCMapData::FromWorld(InOwner.GetHud().Place);
+	bOneTown = !bSmall && BCTestMap::IsTownGame(InOwner.GetPlayWorld());
+	if (bOneTown && InOwner.GetHud().Shops.Num() > 2)
+	{
+		// The middle of the town is where its shops are. The one farm shop outside does not pull it away.
+		TArray<float> X;
+		TArray<float> Y;
+		for (const FBCShopSign& Shop : InOwner.GetHud().Shops)
+		{
+			const FVector2f At = FBCMapData::FromWorld(Shop.Place);
+			X.Add(At.X);
+			Y.Add(At.Y);
+		}
+		X.Sort();
+		Y.Sort();
+		const FVector2f Town(X[X.Num() / 2], Y[Y.Num() / 2]);
+		if (FVector2f::Distance(Town, Centre) < 160.f)
+		{
+			Centre = Town;
+			Scale = 4.6f;
+		}
+	}
 }
 
 FVector2f SBCMap::ToLocal(const FVector2f& Map, const FVector2f& Size) const
@@ -358,7 +379,21 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	bMarkerNamed.Init(false, Hud.Markers.Num());
 	TArray<bool> bFriendNamed;
 	bFriendNamed.Init(false, Hud.Crew.Num());
-	if (!bSmall)
+	FString PointedName;
+	FVector2f PointedAt = FVector2f::ZeroVector;
+	float PointedFar = 24.f;
+	const FVector2f PointsAt = UI->IsGamepad() || Pointer.X < 0.f ? Size * 0.5f : Pointer;
+	const auto PointAt = [this, &PointedName, &PointedAt, &PointedFar, &PointsAt](const FString& Name, const FVector2f& At)
+	{
+		const float Far = FVector2f::Distance(At, PointsAt);
+		if (bOneTown && !Name.IsEmpty() && Far < PointedFar)
+		{
+			PointedFar = Far;
+			PointedName = Name;
+			PointedAt = At;
+		}
+	};
+	if (!bSmall && !bOneTown)
 	{
 		const FSlateFontInfo Letters = Printed(EFace::Bold, 13.f);
 		for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
@@ -375,7 +410,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 
 	if (Map.IsValid())
 	{
-		if (!bSmall && Scale > 1.1f)
+		if (!bSmall && !bOneTown && Scale > 1.1f)
 		{
 			// Street names along the street
 			const FSlateFontInfo Small = Printed(EFace::Text, 13.f);
@@ -448,7 +483,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			{
 				P.Box(At - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Print);
 			}
-			if (!bSmall && Scale > 0.34f && Claim(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, false))
+			PointAt(Place.Name, At);
+			if (!bOneTown && Scale > 0.34f && Claim(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, false))
 			{
 				P.Text(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, Print, 0.5f);
 			}
@@ -471,7 +507,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			}
 			Signs.Add(At);
 			ShopSign(Shop.Icon, At, Mark);
-			if (!bSmall && Scale > 2.4f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
+			PointAt(Shop.Name, At);
+			if (!bOneTown && Scale > 2.4f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
 			{
 				P.Text(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, Print, 0.5f);
 			}
@@ -537,6 +574,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			}
 			continue;
 		}
+		PointAt(Marker.Label, At);
 		const FName Sign(*(TEXT("i_") + Marker.Kind.ToString()));
 		const float Mark = bSmall ? 16.f : 20.f;
 		P.Opacity = 0.75f * InWidgetStyle.GetColorAndOpacityTint().A;
@@ -663,6 +701,15 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		{
 			const FBCUIMarker& Job = Hud.Markers[CardOf];
 			PaintJobCard(P, Job.Card, BCStyle::Distance(FVector::Dist2D(Job.Position, Hud.Place)), CardAt, Size);
+		}
+		else if (!PointedName.IsEmpty())
+		{
+			const FSlateFontInfo Letters = Printed(EFace::Bold, 14.f);
+			const FVector2f Extent = Measure(PointedName, Letters);
+			const float Half = Extent.X * 0.5f + 12.f;
+			const FVector2f Top(FMath::Clamp(PointedAt.X, Half, FMath::Max(Half, Size.X - Half)), FMath::Max(4.f, PointedAt.Y - 22.f - Extent.Y));
+			P.Box(Top - FVector2f(Extent.X * 0.5f + 8.f, 3.f), Extent + FVector2f(16.f, 6.f), FLinearColor(0.93f, 0.87f, 0.74f, 0.95f));
+			P.Text(PointedName, Top, Letters, Ink, 0.5f);
 		}
 	}
 	return P.Layer;

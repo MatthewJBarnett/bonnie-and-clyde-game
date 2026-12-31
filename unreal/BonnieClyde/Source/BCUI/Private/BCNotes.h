@@ -44,7 +44,7 @@ public:
 	void Tick(float DeltaTime);
 	/** F9: the last minute as one small text on the desktop, without a word asked. */
 	void Report();
-	/** Somebody turned the wheel of a mouse. */
+	/** Somebody pressed a button that only a mouse has. */
 	void NoteMouse();
 	/** Takes the picture, then opens the page. */
 	void Begin();

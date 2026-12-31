@@ -53,7 +53,7 @@ namespace
 
 namespace
 {
-	/** Until something else is noticed (UBCUISettings::NoteMouseWheel): a Mac is a laptop with a trackpad. A test plays with the plain keys. */
+	/** Until something else is noticed (UBCUISettings::NoteRealMouse): a Mac is a laptop with a trackpad. A test plays with the plain keys. */
 	float UsualHands()
 	{
 		return PLATFORM_MAC && !FApp::IsUnattended() ? 1.f : 0.f;
@@ -242,7 +242,7 @@ void UBCUISettings::SetValue(FName Key, float Value)
 	SaveConfig();
 }
 
-bool UBCUISettings::NoteMouseWheel()
+bool UBCUISettings::NoteRealMouse()
 {
 	static const FName Play(TEXT("input.play"));
 	if (FMath::RoundToInt32(GetValue(Play, 0.f)) != 1 || Values.ContainsByPredicate([](const FBCUIValue& Item) { return Item.Key == Play; }))

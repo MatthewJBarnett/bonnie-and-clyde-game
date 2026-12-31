@@ -36,9 +36,9 @@ Read by code on 31 December 2026, for two and for six, from the first page to th
 | | What two brothers meet | Where | Better |
 |---|---|---|---|
 | 1 | **From two houses nobody gets in without preparing**: a program for a private network on both Macs, or a port in the router, or ids from Epic; then the guest types code, @ and address. The code alone works only at home | "Two brothers in two houses" below; `BCSessionService.cpp` | Epic's ids once, then the code is enough. An owner has to do that part |
-| 2 | **The host has to know that a new game is closed**: New game, Esc, Friends, a line "Who can join (click to change)" that does not look like a button. Then the world is saved and loaded once more | `BCPagesFront.cpp`, "new"; `BCPagesGame.cpp`, "door"; `BCOnlineSubsystem.cpp`, `SetAccess` | On the first page: "Play with a friend", open from the start, no second loading |
+| 2 | **The host has to know that a new game is closed**: New game, Esc, Friends, then a line "Who can join (click to change)" that does not look like a button. (Corrected: nothing is loaded again. Every world is opened ready for guests, `TravelAsHost`; only with ids from Epic it opens once more) | `BCPagesFront.cpp`, "new"; `BCPagesGame.cpp`, "door" | Open with the code from the start, without a word about it |
 | 3 | The page "Join a friend" asks for a name, a code and explains addresses, although at home one click on the list does it | `BCPagesFront.cpp`, `Build` of that page | The list first and large; code and name under "From another house" |
-| 4 | Friends hurt each other from the start: one careless shot and the brother lies there | `BCCombatWorldComponent.h`, `bFriendlyFire = true` | Off in Grapevine. Changes the feel, so an owner decides |
+| 4 | Friends can shoot each other. **Decided by the owner: that stays** | `BCCombatWorldComponent.h`, `bFriendlyFire = true` | |
 | 5 | Somebody who is wanted, hurt or in handcuffs when the job begins stays outside of it, without goal or marks. The way in is a page | `BCMissionsComponent.cpp`, the loop over `Crew`, and `UpdateCrews`: only new players are taken in | Take them in as soon as they are free, except whoever left the job by their own will |
 | 6 | One of them reaches the goal: the step is done for both, also when the other is far behind | `BCMissionRunServer.cpp`, `IsArrived`; `TickEnter` waits 8 s for people within 25 m | Good for speed. Watch whether the second one feels left behind |
 | 7 | After a death or an arrest one stands at City Drug or the little jail, not beside the friend | `BCPartyComponent.cpp`, `Respawn` | Beside the friend when that one is calm and has no stars |
@@ -114,12 +114,14 @@ bHasVoiceEnabled=true
 Push to talk uses the engine's voice channel; mouths move for whoever talks. Better voice (positional, noise suppression) can replace `SetTalking` and `SetMuted` alone.
 
 ### Two brothers in two houses
+**The simplest way, for the two of you.** One of you signs up at tailscale.com, invites the other by e-mail, and both of you install the Tailscale app on your Macs and sign in; that is needed only once and takes about fifteen minutes. The personal plan costs nothing and is meant for up to six people who don't use it for business (found by a search of their website on 31 December 2026, so look at the price once more when you sign up). After that, the one who starts the game opens Esc, Friends, copies the line under "From another house" and sends it, and the other one pastes it under "Join a friend".
+
 Read in the code and in Epic's documentation on 31 December 2026; nothing tried on a real line yet. Three ways, all over the same page "Join a friend". The host always starts with **"People with the code"**. Best for a start: **A**.
 
 | | A. Private network between the Macs | B. A port opened in the router | C. Epic Online Services |
 |---|---|---|---|
 | Works today | yes, nothing to change in our code | yes | written up to the ids, never run |
-| Needs | a small program on both Macs (for example Tailscale or ZeroTier) and an account with its maker. Look at the maker's prices and terms; they could not be checked from here | access to the host's router, and an internet line with a public address. Lines without one cannot do it | an Epic account for each, and once some work on Epic's website |
+| Needs | a small program on both Macs (for example Tailscale or ZeroTier) and an account with its maker. Tailscale's personal plan is free for up to six people without a business, by a search of their website; the page itself could not be opened from here | access to the host's router, and an internet line with a public address. Lines without one cannot do it | an Epic account for each, and once some work on Epic's website |
 | Who can knock | only the Macs of that network | the whole internet; the code and ten tries stand in between | players of this product; they need the code too |
 | On the way | encrypted by the program | not encrypted | over Epic's peer-to-peer connection |
 | Address of your home | the program shows the other Mac its private address | known to everybody you give it to | Epic warns that player addresses can be visible in peer-to-peer sessions |

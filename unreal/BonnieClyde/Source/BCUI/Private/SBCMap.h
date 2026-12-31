@@ -45,6 +45,8 @@ private:
 
 	TWeakObjectPtr<UBCUISubsystem> Owner;
 	bool bSmall = false;
+	/** The big map of the game with one town: names only for the goal and for what one points at. */
+	bool bOneTown = false;
 	/** Map metres in the middle. */
 	FVector2f Centre = FVector2f::ZeroVector;
 	/** Pixels to a metre. */

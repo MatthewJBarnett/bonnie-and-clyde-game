@@ -9,6 +9,7 @@
 #include "BCLawPlayerComponent.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
+#include "BCTestMap.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -464,7 +465,7 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 		const UBCLawPlayerComponent* Friend = FindPlayer(Target.Actor);
 		if (Friend && Friend != Mine && Friend->Custody == EBCCustody::Held)
 		{
-			Add(TEXT("law_free"), LOCTEXT("Free", "Free them"), 3.f, true).Order = -5;
+			Add(TEXT("law_free"), LOCTEXT("Free", "Free them"), BCTestMap::IsTownGame(GetWorld()) ? 1.f : 3.f, true).Order = -5;
 			return;
 		}
 		const IBCAIPerson* Person = Cast<IBCAIPerson>(Target.Actor.Get());

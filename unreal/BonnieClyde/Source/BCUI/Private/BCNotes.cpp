@@ -140,10 +140,11 @@ public:
 		}
 		return true;
 	}
-	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication& SlateApp, const FPointerEvent& InWheelEvent, const FPointerEvent* InGestureEvent) override
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
 	{
-		// Two fingers on a trackpad come as a gesture, a mouse wheel does not.
-		const TSharedPtr<FBCNotes> Mine = InGestureEvent ? nullptr : Notes.Pin();
+		// The third button and those for the thumb: no trackpad has them. A wheel and the second button can come from two fingers.
+		const FKey Button = MouseEvent.GetEffectingButton();
+		const TSharedPtr<FBCNotes> Mine = Button == EKeys::MiddleMouseButton || Button == EKeys::ThumbMouseButton || Button == EKeys::ThumbMouseButton2 ? Notes.Pin() : nullptr;
 		if (Mine.IsValid())
 		{
 			Mine->NoteMouse();
@@ -488,7 +489,7 @@ void FBCNotes::NoteLong(double Now, float Seconds)
 
 void FBCNotes::NoteMouse()
 {
-	if (UBCUISettings::Get()->NoteMouseWheel())
+	if (UBCUISettings::Get()->NoteRealMouse())
 	{
 		Owner.SettingsChanged();
 	}

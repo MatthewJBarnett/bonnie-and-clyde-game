@@ -361,7 +361,7 @@ namespace
 					Button(Id,
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Mark + Entry.Title, EFace::Bold, 15.f, Entry.State == EBCUIJournalState::Done ? Faded : Ink, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.State == EBCUIJournalState::Done || Entry.Card.Title.IsEmpty() ? Entry.Date : !Entry.Card.WhyNot.IsEmpty() ? Entry.Card.WhyNot : Entry.Card.Pay.IsEmpty() ? Entry.Card.Giver : Entry.Card.Giver + TEXT(", ") + Entry.Card.Pay, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.State == EBCUIJournalState::Done || Entry.Card.Title.IsEmpty() ? (bTown ? FString() : Entry.Date) : !Entry.Card.WhyNot.IsEmpty() ? Entry.Card.WhyNot : Entry.Card.Pay.IsEmpty() ? Entry.Card.Giver : Entry.Card.Giver + TEXT(", ") + Entry.Card.Pay, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
 						[this, Id]() { Track(Id); }, true, EBCButton::Line, [this, Id]()
 						{
 							if (Shown != Id)
@@ -392,7 +392,7 @@ namespace
 			{
 				const FName Id = Open->Id;
 				Right->AddSlot()[ Words(Open->Title, EFace::Head, 27.f, Ink, ETextJustify::Left, true) ];
-				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(Open->Card.Title.IsEmpty() ? Open->Date : FString(), EFace::Bold, 14.f, Faded) ];
+				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(Open->Card.Title.IsEmpty() && !bTown ? Open->Date : FString(), EFace::Bold, 14.f, Faded) ];
 				if (!Open->Card.Title.IsEmpty())
 				{
 					const FBCUIJobCard& Card = Open->Card;
@@ -480,6 +480,10 @@ namespace
 						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : TEXT("Go there"), [this, Id]() { Track(Id); })
 					];
 				}
+			}
+			if (bTown && !Open)
+			{
+				return Sheet(760.f, 460.f, TEXT("Jobs"), FString(), List, KeyHint(TEXT("MenuBack"), TEXT("Back")));
 			}
 			return Sheet(1240.f, 820.f, TEXT("Jobs"), FString(),
 				SNew(SVerticalBox)
@@ -819,8 +823,33 @@ namespace
 			}
 		}
 
+		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+		{
+			const FKey Key = InKeyEvent.GetKey();
+			if (IsOneList() && (Key == EKeys::E || Key == EKeys::Q))
+			{
+				// The key that opened the shop buys.
+				if (Key == EKeys::E && !InKeyEvent.IsRepeat() && Goods.IsValidIndex(Row))
+				{
+					Use(Goods[Row].Id, Goods[Row].bEnabled && (Goods[Row].Price <= 0 || Goods[Row].Price <= Purse));
+				}
+				return FReply::Handled();
+			}
+			return SBCPage::OnKeyDown(MyGeometry, InKeyEvent);
+		}
+
+		/** One town: everything a shop has in one list, without pages. */
+		bool IsOneList() const
+		{
+			return BCTestMap::IsTownGame(UI()->GetPlayWorld());
+		}
+
 		virtual void Step(int32 Direction) override
 		{
+			if (IsOneList())
+			{
+				return;
+			}
 			const int32 Num = FMath::Max(1, UI()->GetShop().Tabs.Num());
 			Tab = (Tab + Num + Direction % Num) % Num;
 			Row = 0;
@@ -840,8 +869,16 @@ namespace
 			{
 				Names.Add(One.Name);
 			}
-			static const TArray<FBCUIShopRow> None;
-			const TArray<FBCUIShopRow>& Rows = Shop.Tabs.IsValidIndex(Tab) ? Shop.Tabs[Tab].Rows : None;
+			const bool bOneList = IsOneList();
+			Goods.Reset();
+			for (int32 Index = 0; Index < Shop.Tabs.Num(); ++Index)
+			{
+				if (bOneList || Index == Tab)
+				{
+					Goods.Append(Shop.Tabs[Index].Rows);
+				}
+			}
+			const TArray<FBCUIShopRow>& Rows = Goods;
 			Row = FMath::Clamp(Row, 0, FMath::Max(0, Rows.Num() - 1));
 
 			const TSharedRef<SScrollBox> List = Scroll(FName(TEXT("shop"), Tab + 1));
@@ -890,16 +927,28 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Names.Num() > 1 ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : SNullWidget::NullWidget ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Names.Num() > 1 && !bOneList ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : SNullWidget::NullWidget ]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(Money(Purse), EFace::Head, 24.f) ]
 				]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ List ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), Verb) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ ShopHint(bOneList && !UI()->IsGamepad(), Verb) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave")) ]);
 		}
 
 	private:
+		/** KeyHint for the key E would turn a page when clicked, so its cap is made here. */
+		TSharedRef<SWidget> ShopHint(bool bLetter, const FString& Verb)
+		{
+			if (!bLetter)
+			{
+				return KeyHint(TEXT("MenuAccept"), Verb);
+			}
+			return SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ KeyCap(UBCUISubsystem::GetKeyLabel(EKeys::E)) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(7.f, 0.f, 22.f, 0.f)[ Words(Verb, EFace::Text, 14.f) ];
+		}
+
 		TSharedRef<SWidget> IconBox(const FBCUIShopRow& One, float Size, const FLinearColor& Colour) const
 		{
 			const FName Icon = IconFor(One);
@@ -923,6 +972,7 @@ namespace
 		int64 Purse = 0;
 		int32 Tab = 0;
 		int32 Row = 0;
+		TArray<FBCUIShopRow> Goods;
 	};
 
 	// ---------------------------------------------------------------- pockets
@@ -1267,15 +1317,12 @@ namespace
 							]
 						];
 					};
-					if (!AtHome.IsEmpty())
+					// The address reaches where the code does not: another house first, else this one.
+					const FString& Address = Between.IsEmpty() ? AtHome : Between;
+					if (!Address.IsEmpty())
 					{
-						Side->AddSlot().AutoHeight()[ Words(TEXT("On the home network"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
-						AddLine(TEXT("line"), AtHome, false);
-					}
-					if (!Between.IsEmpty())
-					{
-						Side->AddSlot().AutoHeight()[ Words(TEXT("From another house"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
-						AddLine(TEXT("line_private"), Between, true);
+						Side->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("If the code does not work"), EFace::Text, 13.f, Faded) ];
+						AddLine(TEXT("line"), Address, !Between.IsEmpty());
 					}
 					// The list of friends belongs to a game over the internet, and these lines to one without.
 					if (AtHome.IsEmpty() && Between.IsEmpty())

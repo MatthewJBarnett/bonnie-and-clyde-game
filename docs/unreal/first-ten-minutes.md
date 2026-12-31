@@ -36,7 +36,6 @@ Somebody alone, with a mouse, who has never seen the game. Read from code and da
 | 6 | Hints with keys that no longer do this: "If it says hold, keep it down", "Hold E at your friend", "Space to bandage somebody", "sleep at the Barrow filling station" (West Dallas) | one press; the last two gone | the same, `BCUIStill.cpp` |
 | 7 | At the guard: "Hold Right click Aim at them", for one man, and "Hold" also for hands whose key stays down by itself | "Aim"; the mark says at whom | `BCMissionsView.cpp`, a021 |
 | 8 | First start: 35 words about minutes, seconds and stuttering | ten | `BCUISubsystem.cpp`, a2f8 |
-| 9 | Store, not hurt: the whole first page grey, since food heals at once | what one can have now comes first | `BCCounters.cpp` |
 
 ## Open, worst first
 | | What | For |
@@ -54,9 +53,9 @@ Somebody alone, with a mouse, who has never seen the game. Read from code and da
 |---|---|---|---|---|---|
 | Any car | "E Get in", red when it is a crime | driver: "Hey! That's my car!" | E | | burning, too fast: two seconds of why, no key |
 | Driving about | keys once; after 25 s handbrake and horn | engine | W A S D | stands | a hit: people fall, stars only if somebody tells the police |
-| Store, to buy | "E Buy", a page, what one can have now first | clerk says hello | E, choose; food heals at once | the page waits | with the gun in the hand: "Put your gun away first" |
+| Store, to buy | "E Buy", a page; **who isn't hurt sees all food in grey** | clerk says hello | E, choose; food heals at once | the page waits | with the gun in the hand: "Put your gun away first" |
 | Store, to rob | nothing; "+ $..." with each drawer, about 4 s each, half of it when badly frightened | clerk begs | aims at the clerk | gun down: the clerk stops | shoots the clerk: E at the till, "Take money" |
 | Out of the store | stars soon after | "Wanted: you ..." | drives | police come | the same store again within some days: hands go up, nothing in it, **and nobody says so** |
 | Somebody in the street | "E Rob" while the hands are up | they beg | aims; after a second the wallet lies on the ground, walk over it, or E | they run off 1.2 s later, the wallet stays | aims from beyond 9 m: hands up, no wallet until one comes nearer |
 
-**Open there:** the empty store that says nothing (a286: a sentence of the clerk, "You took it all."); the wallet lies there without a mark, small and brown on a brown road, so it needs a glint (ad8c or a477); two ways to the same money, E and walking, are one too many, the button could go (a286).
+**Open there:** the store that begins with a page of grey food for whoever is healthy (ad8c: other goods first, in an order that stays while the page is open); the empty store that says nothing (a286: a sentence of the clerk, "You took it all."); the wallet lies there without a mark, small and brown on a brown road, so it needs a glint (ad8c or a477); two ways to the same money, E and walking, are one too many, the button could go (a286).

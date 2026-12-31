@@ -50,7 +50,7 @@ namespace
 	{
 		// Picking, prying and searching shelves are out of the small game (LeftOut), and lamps and crowbars with them.
 		static const TSet<FName> Tools = { TEXT("listen"), TEXT("ears") };
-		static const TSet<FName> Asked = { TEXT("newspaper"), TEXT("tow_chain"), TEXT("hacksaw"), TEXT("whole_pie") };
+		static const TSet<FName> Asked = { TEXT("newspaper"), TEXT("tow_chain"), TEXT("whole_pie") };
 		const FBCItemEffect& Effect = Def.Effect;
 		return Effect.Heal > 0.f || Effect.Armor > 0.f || Effect.Carry > 0.f || Effect.bMask || Effect.bTyres || Effect.bPlates || !Effect.Outfit.IsNone() || !Effect.Ammo.IsNone() || Tools.Contains(Effect.Tool) || Asked.Contains(Def.Id);
 	}
@@ -515,11 +515,6 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 	{
 		// In the small game one sells to a fence and to nobody else.
 		GoodsRows(Place, *Trade, Wallet, By, Out);
-	}
-	if (bTown)
-	{
-		// What one can have now comes first. Else somebody who isn't hurt opens a store and sees a page of grey food.
-		Out.StableSort([](const FBCCounterRow& A, const FBCCounterRow& B) { return A.Refusal.IsEmpty() && !B.Refusal.IsEmpty(); });
 	}
 }
 

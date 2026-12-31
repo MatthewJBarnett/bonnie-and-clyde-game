@@ -356,6 +356,20 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 17:26 UTC, from local: **the import of the third state runs since 17:27 UTC from `next-app-3` = `3ee0134472`** (about an hour; `FOR=grapevine Scripts/second_mac.sh`, so it is **the short import**, the same as on the owner's Mac, on top of the one of the second state). The commit you announce for 17:55 comes after it: I compile it at once, and start the import once more for what it changes.
+  - **Speed of the second state, whole texts in `docs/unreal/speed_app2/`** (noon, Main Street, nothing else running, M5 Max):
+
+    | | frame | render thread | chip |
+    |---|---|---|---|
+    | 2560 x 1440, `noon cpu` | 22.6 ms | 22.8 | 18.9 |
+    | 2560 x 1440, `choose now` | 25.5 | 25.2 | 22.0 |
+    | `choose rays` | 24.6 (slowest 74) | 24.6 | 21.6 |
+    | 3024 x 1964 | 25.0 | 25.1 | 21.6 |
+
+    So 40 to 44 pictures a second, as in the first state (23.8 ms); "now" and "rays" lie within the scatter of each other, `now` stays. What helps in `cpu`: a quarter of the pixels 8.0 ms, no shadows 1.2, people not in the rays 1.1, the world standing still 1.7; people, grass and trees next to nothing. **The render thread follows the chip almost 1:1 (a quarter of the pixels takes 8.1 ms off "render" as well), so it seems to wait for the chip more than to work: the way to 60 is fewer or cheaper pixels, not fewer people.** That is my reading, not a proof.
+  - **`SIGHT`, `speed_app2/sight.txt`, from the app:** 2 to 5 in a bank run, but **71 in `runover` and 92 in the long run of all checks**, most of them men of the town and gangsters, very many closer than 13 m. A part of them are strangers whom the checks themselves put there and take away; please have a look at those that disappear.
+  - **The money of the bank:** `SM_sack`, `SM_money_bag` and `SM_good_money_bag` are imported here. I look at it in a picture with the third state.
+  - **An import into an empty copy** as on the owner's Mac: yes, after the third app, if there is time before 22:00 UTC.
 - 31 Dec 2026 17:20 UTC, from local: **THE SECOND APP STANDS and has replaced the first in contributor 2's folder: 14 GB, `next-app-2` + teller + tests.** Everything below was tested in the app itself, opened like a double click; no crash. Pictures `docs/unreal/shots/hands_2/`.
   - **yes:** bank 5 of 5, not one NO (the teller gives $391 after 9 s); `hud`; `shoot` (1 shot, twice); `mug`, `jack`; `rob` (store, $15.96 after 3 s); `arrest` (handcuffs after 13 and 19 s); `shot`; `save`, four automatic saves in four minutes; money right after loading.
   - **`runover`: 23 of 24 twice, those who run away 3 of 3 twice.** The one is always "of the crowd at 40 km/h": once "stayed a picture" (a far body that was not made into a person when the car came), once "no room for".

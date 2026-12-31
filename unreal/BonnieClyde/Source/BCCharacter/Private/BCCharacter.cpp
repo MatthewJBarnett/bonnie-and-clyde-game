@@ -1362,6 +1362,14 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 	}
 		LastShotDown = Condition == EBCCondition::Down ? GetWorld()->GetTimeSeconds() : LastShotDown;
 		break;
+	case EBCCombatAction::None:
+		// Running, a jump or a car door has stopped the reload.
+		if (UAnimInstance* Playing = ReloadMontage.IsValid() ? GetMesh()->GetAnimInstance() : nullptr)
+		{
+			Playing->Montage_Stop(0.15f, ReloadMontage.Get());
+			ReloadMontage = nullptr;
+		}
+		break;
 	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;
 	case EBCCombatAction::ReloadRound: Try(TEXT("reload_round_") + WeaponName, TEXT("reload_round"), true); break;
 	case EBCCombatAction::Equip:
@@ -1455,6 +1463,10 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 	{
 		UAnimMontage* Begun = Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
 		PlainTalk = Clip == TEXT("talk") ? Begun : nullptr;
+		if (Clip.ToString().StartsWith(TEXT("reload")))
+		{
+			ReloadMontage = Begun;
+		}
 	}
 	return true;
 }

@@ -499,6 +499,7 @@ private:
 	/** Gestures of talk, and the plain talking arm that the missions ask for: they may replace each other, nothing else. */
 	TWeakObjectPtr<UAnimMontage> TalkMontage;
 	TWeakObjectPtr<UAnimMontage> PlainTalk;
+	TWeakObjectPtr<UAnimMontage> ReloadMontage;
 	double TalkUntil = 0.0;
 	FBCReach Reach;
 	/** Hand in hand with somebody until then: nobody walks away with the arm of the other. */

@@ -949,6 +949,10 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 	case EBCCombatAction::Throw:
 		Clip = TEXT("throw");
 		break;
+	case EBCCombatAction::None:
+		// The reload was broken off.
+		ActionClipUntil = ActionClip == TEXT("reload") ? 0.f : ActionClipUntil;
+		return;
 	default:
 		return;
 	}

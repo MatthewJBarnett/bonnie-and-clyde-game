@@ -1,6 +1,7 @@
 #include "BCPlayerCameraManager.h"
 
 #include "BCAppearanceComponent.h"
+#include "BCCarRoofs.h"
 #include "BCCharacter.h"
 #include "BCFeel.h"
 #include "BCPlayerController.h"
@@ -260,6 +261,25 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 		FeetZ = bFresh || Movement.IsFalling() || FMath::Abs(Feet - FeetZ) > 60.0 ? Feet : FMath::Lerp(FeetZ, Feet, static_cast<double>(Follow(13.f, DeltaTime)));
 		Calm.Z += FeetZ - Feet;
 		Want = FMath::Lerp(Calm, Want, 0.33);
+	}
+	if (Car)
+	{
+		if (RoofOf.Get() != Car)
+		{
+			RoofOf = Car;
+			FBCVehicleReadout Readout;
+			if (const IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Car))
+			{
+				Metal->GetReadout(Readout);
+			}
+			Roof = BCCarRoofs::GetHeight(Readout.Model);
+		}
+		if (Roof > 0.f)
+		{
+			// Below the visor of a low car, or one sees only the hood and no street. The head is hidden, nobody notices that it is higher.
+			static const FName HipsBone(TEXT("hips"));
+			Want.Z = FMath::Min(Want.Z, Person.GetMesh()->GetSocketLocation(HipsBone).Z + Roof - 22.0);
+		}
 	}
 	const FVector Neck = HeadAt - Yaw * 4.f;
 	Want = FMath::Lerp(Neck, Want, static_cast<double>(Clear(Neck, Want, 7.f, Person)));

@@ -168,6 +168,8 @@ struct FBCAnimFrame
 	int32 PainPart = 0;
 	float PainSide = 1.f;
 	float LandDip = 0.f;
+	/** Seen through these eyes: the sights belong before them. From behind the gun must not hide behind the hat. */
+	bool bFirstPerson = false;
 	/** All steps that the capsule has jumped up (and down) so far, cm: the body follows them, it does not jump along. */
 	float StepSum = 0.f;
 	/** 1 just after getting up from a ragdoll, 0 half a second later. */

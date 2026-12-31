@@ -71,6 +71,9 @@ private:
 	FVector Pivot = FVector::ZeroVector;
 	/** Height of the feet as the eyes in the head take it. */
 	double FeetZ = 0.0;
+	/** From the hips to the metal of the car they sit in; 0: high enough. */
+	TWeakObjectPtr<const AActor> RoofOf;
+	float Roof = 0.f;
 	TWeakObjectPtr<AActor> TalkWith;
 	float TalkLeft = 0.f;
 	/** The way in or out of a car, not to another person. */

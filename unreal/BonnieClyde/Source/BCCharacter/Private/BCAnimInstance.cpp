@@ -200,7 +200,10 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.Traverse = Person->GetTraverseKind();
 	F.TraverseAlpha = Person->GetTraverseAlpha();
 	F.bCrouched = Person->bIsCrouched;
-	F.bAiming = (Person->IsAimingNow() && Person->GetCondition() == EBCCondition::Able) || Person->IsShootingDown();
+	const IBCCombatantInterface* Arms = Person->GetCombatant();
+	// A friend stands before the muzzle: down with it, until the player means it.
+	const bool bSpares = Arms && Arms->GetSight() == EBCSight::Spared;
+	F.bAiming = (Person->IsAimingNow() && !bSpares && Person->GetCondition() == EBCCondition::Able) || Person->IsShootingDown();
 	F.bSprinting = Person->IsSprintingNow();
 	F.bLowCover = Movement.State.bLowCover;
 	F.CoverSide = Movement.State.CoverSide;
@@ -264,6 +267,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.HitLean = HitLean * (28.0 / FMath::Max(28.0, HitLean.Size()));
 	LandDip = FMath::FInterpTo(LandDip, 0.f, DeltaSeconds, 5.f);
 	F.LandDip = LandDip;
+	F.bFirstPerson = Person->GetAppearance()->IsHeadHidden();
 	GetUpTime = FMath::Max(0.f, GetUpTime - DeltaSeconds);
 	F.GetUpWeight = GetUpTime / GetUpSeconds;
 

@@ -1404,7 +1404,7 @@ void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 	}
 
 	// The cheek goes down to the stock.
-	const float Cheek = Frame->Grip && Frame->Grip->Stock > 0.f ? AimWeight * HoldWeight * (1.f - ClipWeight) : 0.f;
+	const float Cheek = Frame->Grip && Frame->Grip->Stock > 0.f ? AimWeight * HoldWeight * (1.f - ClipWeight) * (Frame->bFirstPerson ? 1.f : 0.45f) : 0.f;
 	if (Cheek > 0.001f)
 	{
 		Edit.Turn(Neck, Around(R, 9.f * Cheek) * Around(F, -10.f * Cheek));
@@ -1478,7 +1478,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	else
 	{
 		const FVector Eye = Edit.At(Head) + F * 8.0 + UpAxis * 4.0;
-		Aimed = Eye + Aim * (ArmLength * 0.80 - Kick * 6.0) + AimRight * 2.0 - AimUp * (6.0 - Kick * 3.0);
+		Aimed = Eye + Aim * (ArmLength * 0.80 - Kick * 6.0) + AimRight * (Frame->bFirstPerson ? 2.0 : 11.0) - AimUp * ((Frame->bFirstPerson ? 6.0 : 10.0) - Kick * 3.0);
 	}
 	// Ready: across the body, muzzle low and to the left. A pistol simply hangs from the arm.
 	const FVector Ready = Edit.At(Spine) + F * 20.0 + R * 13.0 + UpAxis * 13.0;

@@ -36,6 +36,7 @@ public:
 	const TArray<TObjectPtr<USkeletalMeshComponent>>& GetFaceParts() const { return FaceParts; }
 	/** The owner no longer sees his own head, hair and hat; everybody else and the shadows do. */
 	void SetFirstPerson(bool bFirstPerson);
+	bool IsHeadHidden() const { return bHeadHidden; }
 	/** Taken off for a while: under a low roof. Each machine by itself. */
 	void SetHatOff(bool bOff);
 

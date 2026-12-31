@@ -1,0 +1,48 @@
+# Borrowed from GTA
+Matthew, 31 December 2026: "Borrow a bunch of general mechanics from GTA where the game is currently lacking clarity or ease of play."
+
+Ways of playing are borrowed, never names, pictures, sounds, words or maps of those games. What we have already and what works like this stays; what works differently gives way. This is the one exception from "no new features" tonight, and only for what makes the game clearer or easier. Each row: look first at what there is. States: **have** (by code, works like this), **changed**, **open**, **seen** (by a person or in a picture).
+
+| | How it works there | What it cures here | Who | State |
+|---|---|---|---|---|
+| **Finding one's way** | | | | |
+| 1 | A line on the small map and big map along the roads to the goal, also to a mark one sets | getting lost | ad8c | |
+| 2 | Colours: goal yellow, enemies red, friends blue, police red and blue blinking, shops small and white | who is who | ad8c | |
+| 3 | A soft pillar or ring of light at the goal on the ground; one walks or drives into it | "where exactly?" | ad8c, a021 | |
+| 4 | Shops, gun store, doctor, garage as small signs on the map from the start | finding things | ad8c, ab57 | |
+| **Missions** | | | | |
+| 5 | Walk into the mark, a short scene, it begins | how to begin | a021 | |
+| 6 | One goal at a time, two to six words | what to do | a2f8 | |
+| 7 | Failed: "Try again" from the last checkpoint, at once, with the car, health and ammunition of that moment | repeating everything | a021 | |
+| 8 | After three failures at the same place: "Skip this part" | being stuck | a021 | |
+| 9 | The car one needs stands there; if it is lost, another one | being stuck | a021 | |
+| 10 | Leaving somebody behind: "Go back to Knuckles", with a mark, before it fails | failing without knowing why | a021 | |
+| **Health and death** | | | | |
+| 11 | Health comes back by itself to half when nobody has hit one for a few seconds; food or a bandage for the rest | dying at once, looking for a doctor | a021 | |
+| 12 | Dead: the picture goes grey, a word, five seconds, one stands in front of the nearest doctor in Grapevine, a small sum less, weapons kept | waiting, Dallas, a cell nobody understands | a286 | |
+| 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | |
+| **Police** | | | | |
+| 14 | One to five stars, each does something one can see: 1 arrest, 2 they shoot, 3 road blocks, 4 and 5 more and better armed | "why are they shooting?" | a286 | |
+| 15 | Out of sight the stars blink, on the small map one sees the officers and the area in which they look; stay out until the stars are gone | how to get away | a286, ad8c | |
+| 16 | A new coat, another car or a paint job out of sight ends the search | the same | a286 | |
+| **Shooting** | | | | |
+| 17 | Right click aims and draws; with trackpad or gamepad it catches the nearest target softly; the head is one flick up | hitting anything | a021 | |
+| 18 | The wheel of weapons slows time while it is open | dying while choosing | a021 | |
+| 19 | Enemies fall after a few hits; a red mark shows where one is hit from | "did I hit?", "who is it?" | a021 | |
+| **Cars** | | | | |
+| 20 | One key at any car: get in, also when somebody sits in it (they are pulled out); it starts by itself | stealing cars | a7b5, cloud | |
+| 21 | Cars forgive: grip, hard brakes, handbrake for sharp turns, they turn upright again when one steers, small bumps cost nothing | driving is work | cloud | |
+| 22 | The camera follows behind by itself, higher and further back at speed; one key looks back | seeing where one drives | cloud, aa18 | |
+| **Town** | | | | |
+| 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | |
+| 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |
+| 25 | Talking to anybody: E, one sentence; nothing else has to be known | how to talk | a7b5 | |
+| **Everything** | | | | |
+| 26 | Saves by itself after each job and step, a small sign turns for two seconds | losing progress | a04f | |
+| 27 | Help box top left: ten words, the first time one can do something | keys | ad8c, a2f8 | |
+| 28 | Short sounds that always mean the same: goal reached, new goal, money, stars, failed | what is happening | a04f | |
+| 29 | Wait or sleep until a time at one's own bed; nothing needs a certain hour without saying so | being too early | a021 | |
+
+**Not borrowed**: buying property, gyms, stocks, planes, radio wheel, cell phone: they make nothing clearer in Grapevine.
+
+**What gives way, by order of the owner's points**: the cell for 35 seconds (13), waiting for help for 45 seconds when alone (12), "waves" stay as the owner asked: police go on as long as they are after somebody, with pauses (15 is how one ends it).

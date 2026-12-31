@@ -206,7 +206,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   label('by_foot'),st('sneak',{at:F('dallas_station',6,20),onFoot:true,amongPeople:true,radius:9,detectors:['waver2','beat_a','beat_b'],objective:'Walk to the freight yard. If you run, people will look at you',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('waver2','deputy',R('dallas_court',-22,5),{name:'The same policeman',behavior:'wander',faction:'civilian'}),ped('beat_a','deputy',R('dallas_paper',0,4),{name:'Patrolman',behavior:'wander',faction:'civilian'}),ped('beat_b','deputy',R('dallas_station',-30,4),{name:'Railway policeman',behavior:'guard',faction:'civilian'})]}),
   label('yard'),
   go(R('dallas_station',-10),'Go to the freight yard behind the train station'),
-  go(F('dallas_station',4,40),'The freight train to the north is leaving. Run beside it and jump on',{onFoot:true,radius:9,timeLimit:70,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,onFail:{flags:{st_missed_freight:true}}}),
+  go(B('dallas_station',4,12),'The freight train to the north is leaving. Run beside it and jump on',{onFoot:true,radius:9,timeLimit:70,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,onFail:{flags:{st_missed_freight:true}}}),
   ...branch([['st_missed_freight',talk(`Cellmate: We've missed the train, Clyde. What do we do now?
    clyde: We'll hide here. There's another one at midnight.`)]],[talk(`clyde: This train goes north. Nobody knows us in Ohio.`)]),
   cut('',[

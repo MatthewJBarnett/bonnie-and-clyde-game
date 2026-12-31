@@ -158,6 +158,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Words: about 1,000 words in the first ten minutes | About 567. Townspeople say one sentence of ten words at most, the paper has two sentences. Counted and limited by `tools/words.py`, `WORDS.md` | Talk to anybody three times | changed; counted, not heard |
 | Words: the map had a card of seven lines and a legend of twenty lines beside it (seen, `hands_1/big_map.jpg`) | Words for a card of three lines and a row of signs with one word each: `ui.md` | Press M | open: words written, page not built |
 | Words: talks that had been cut answered nothing or spoke of a lunch pail and a share that nobody had mentioned | Read aloud in the order of the short job and of the three Dallas jobs; whole lines back where the sense hung on them | Do the bank job and listen | changed |
+| Words: people in the street moved their lips and only murmured | Whoever has a recorded line says that one; small talk without a recording is left out. `tools/voice-check.mjs`, `VOICES.md` | Say hello to five people | changed |
 | Words: hints of up to 45 words | Ten words at most, about 30 hints | Draw the gun, get in a car | changed |
 | Words: the first scene ended with "Let's go and hear what he wants", though it had just said what he wants | Gone: the scene is 6 s shorter, about 30 s. It says who you are, the place and the bank; Space skips it | New game | changed |
 | Words: "The car is on fire" | "Your car is on fire. Get out!" | Shoot at the hood | changed |

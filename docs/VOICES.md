@@ -510,3 +510,22 @@ Not to be recorded now. The bank job may have no line over 15 words, and these 1
 | Bonnie and others | There's only a hundred and twelve dollars | 18 | There's only a hundred and twelve dollars in here, and a drawing of footprints. |
 | Knuckles | I heard about it on the police radio | 18 | The police radio says it was five men with a machine gun. |
 
+## Grapevine: what has a voice
+Counted by names with `node tools/voice-check.mjs`; nobody has listened. 31 December 2026, art `918fa78a`.
+
+| Where | Lines and speakers | Heard | File missing in the art | No recording, only written and murmured | Characters of these | No recording, therefore not said |
+|---|---|---|---|---|---|---|
+| first scene | 21 | 21 | 0 | 0 | 0 | 0 |
+| bank job | 93 | 93 | 0 | 0 | 0 | 0 |
+| meetings | 23 | 0 | 0 | 23 | 1813 | 0 |
+| street and stores | 977 | 224 | 62 | 221 | 8505 | 470 |
+| police | 547 | 66 | 79 | 324 | 8970 | 78 |
+| remarks of the ten | 466 | 0 | 0 | 196 | 7198 | 270 |
+| people with a name | 32 | 4 | 0 | 28 | 1294 | 0 |
+
+- **The bank job and the first scene are recorded for all ten, in both roles.** The new intro of the director is not counted yet.
+- **"File missing in the art"**: `voices.json` knows these recordings, their files are only on contributor 2's branch `voices` (`a7b209a3`). `node tools/voice-check.mjs --files` names them. Best take the whole branch: elsewhere in the big game a scene with a missing file is silent.
+- On `origin/voices` lie 48 files that `voices.json` does not know, so the game never plays them.
+- **Changed, not compiled**: in the Grapevine game whoever has a recorded line for a moment says that one; small talk without a recording is left out, and of the ten only what a friend needs to hear is said without one.
+- A line without a recording is murmured and written; the words stand for 1.2 s and 0.055 s for each letter, so "Where are you folks staying?" stays 2.7 s. That is long enough to read.
+- **To record, when the owners want it** (`--record` prints every file name and text, most heard first): police: 162 recordings, 4485 characters; street and stores: 221 recordings, 8505 characters; people with a name: 28 recordings, 1294 characters; remarks of the ten: 196 recordings, 7198 characters; meetings: 23 recordings, 1813 characters; together: 630 recordings, 23295 characters. The police first: they shout most, and one voice does for all of them. **Nothing of this is ordered.**

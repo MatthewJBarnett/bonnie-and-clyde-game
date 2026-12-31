@@ -96,7 +96,7 @@ FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 				return Short[FMath::RandHelper(Short.Num())];
 			}
 		}
-		return TEXT("Hello.");
+		return TEXT("Hello. How are you today?");
 	}
 	TArray<const FString*, TInlineAllocator<8>> Newer;
 	for (const FBCLaterLine& Later : Resident.Data->Later)
@@ -471,7 +471,7 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 		FString Said = Mine.PlainTimes == 1 ? Greeting(*Resident, *Player) : Mine.PlainTimes < 4 ? News(*Resident, *Player) : FString();
 		if (Said.IsEmpty() || !IsShortLine(Said))
 		{
-			Said = Mine.PlainTimes == 1 ? TEXT("Hello.") : TEXT("I have to get back to work. Goodbye.");
+			Said = Mine.PlainTimes == 1 ? TEXT("Hello. How are you today?") : TEXT("I have to get back to work. Goodbye.");
 		}
 		// StepTalks lets them go after a few seconds. The player's screen hears nothing of it.
 		FBCLifeDealings& Live = Dealings.FindOrAdd(Player->CastId);

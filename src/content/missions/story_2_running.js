@@ -123,7 +123,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  rewards:{money:6,sympathy:2,fame:0,items:{bandage:2},unlock:{safehouses:['ozark_cabin'],flags:{st_birthday:true}}},medals:[{id:'gent',text:'Do not shoot at anybody',test:'noKills'},{id:'unseen',text:'Do not attract attention',test:'stealth'}]}),
 
 mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthday',{
- blurb:'Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.',
+ blurb:'Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Now he does.',
  setup:{hour:5,weather:'fog',heat:0,character:'clyde',teleport:'huntsville_diner'},
  stages:[
   cut('9 December 1932',[

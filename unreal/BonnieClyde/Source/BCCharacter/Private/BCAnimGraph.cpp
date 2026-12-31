@@ -1229,7 +1229,6 @@ void FBCBodyNode::Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2])
 
 void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 {
-	// A curve presses people outwards, the brake throws them forward, and the head follows a little more.
 	if (Frame->Duck > 0.01f)
 	{
 		// Down and ahead on the seat, back against it, chin in; the knees come up, so that the feet stay on the floor.
@@ -1249,6 +1248,7 @@ void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 			}
 		}
 	}
+	// A curve presses people outwards, the brake throws them forward, and the head follows a little more.
 	const float Side = FMath::Clamp(static_cast<float>(Frame->Acceleration.Y) * 0.008f, -8.f, 8.f);
 	const float Nod = FMath::Clamp(static_cast<float>(-Frame->Acceleration.X) * 0.007f, -4.f, 8.f);
 	// Shoulders go with a wheel that is turned far.

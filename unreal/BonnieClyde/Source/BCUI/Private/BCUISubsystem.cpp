@@ -2242,7 +2242,7 @@ void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
 		return;
 	}
 	DayShown = Day;
-	ShowTitleCard(Date, Passed >= 700 && Passed < 760 ? FString(TEXT("Two years later. Clyde came home from prison four weeks ago.")) : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
+	ShowTitleCard(Date, Passed >= 700 && Passed < 760 ? FString(TEXT("Two years later")) : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
 }
 
 void UBCUISubsystem::UpdatePlaceName(float DeltaTime)

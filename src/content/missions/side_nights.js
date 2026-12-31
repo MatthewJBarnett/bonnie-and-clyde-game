@@ -68,7 +68,7 @@ const letter=base('sm_gang_letter','Two Cents','22 April 1932',{theme:'gang',
  rewards:{money:0,sympathy:1,opinions:{cumie_barrow:4},unlock:{flags:{nights_letter_done:true}}}});
 
 const wheel=base('sm_gang_wheel','Nobody at the Wheel','May 1932',{theme:'gang',
- giver:giver('Tully Banks','worker','west_dallas_scrap','tully_banks'),requires:{missions:['st_05_guitar_strings'],flags:{},heatMax:1,afterDay:61,beforeDay:107},
+ giver:giver('Tully Banks','worker','west_dallas_scrap','tully_banks'),requires:{missions:['st_05_guitar_strings'],flags:{},heatMax:1,afterDay:75,beforeDay:107},
  blurb:'At night a man at the Farmers Market counts the money of the day, alone. It is a job for two people. Clyde goes by himself.',
  setup:{hour:21,weather:'rain',solo:true,weapons:{revolver:12}},
  stages:[

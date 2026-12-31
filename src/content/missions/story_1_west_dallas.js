@@ -176,7 +176,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   pick('The guards search every visitor. How will you hide the pistol?',[
    ['belt','Wear two belts under your dress, with the pistol between them','',{st_gun_belt:true}],
    ['pie','Bake it into one of your mother\'s pecan pies','',{st_gun_pie:true}]]),
-  go(F('dallas_court',0,4),'Drive back to the jail before visiting time ends',{timeLimit:300,failMessage:'Visiting time is over, and the guards did not let you in.',checkpoint:true}),
+  go(F('dallas_court',0,4),'Go back to the jail before visiting time ends',{timeLimit:300,failMessage:'Visiting time is over, and the guards did not let you in.',checkpoint:true}),
   jump('pie','st_gun_pie'),
   talk(`turnkey: Lift your arms, please, miss. Why are you shaking?
    bonnie: I'm cold. I walked here in the rain.
@@ -217,11 +217,11 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
     emma: Did you have something to do with it?
     bonnie: Yes, Mama. He might be on that train.`,{near:'parker_house',fov:30,to:[0,0,-.3]})],{music:'sorrow',swap:'bonnie',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,1),'emma_parker')],place:[act('bonnie',F('parker_house',1,2),null,'sit')]})],
  rewards:{money:0,sympathy:0,fame:3,items:{lockpick:1},unlock:{flags:{st_broke_jail:true}}},medals:[{id:'ghost',text:'Never be seen',test:'stealth'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
- news:{headline:'BABY DUMBBELLS CAUGHT',body:'Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove past the same policeman three times and waved to him.'},
+ news:{headline:'BABY DUMBBELLS CAUGHT',body:'Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove in a circle and waved to a policeman.'},
  epilogue:'Clyde was free for one week. Then he was sentenced to fourteen years at Eastham Prison Farm, the hardest prison in Texas.'}),
 
 mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed_pistol',{
- blurb:'Two years later Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.',
+ blurb:'Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.',
  setup:{hour:15,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
  stages:[
   cut('1 March 1932',[
@@ -318,7 +318,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    bonnie: I'm waiting for somebody. He said he would come back for me.
    Deacon's wife: If you come out with me now, I'll make sure nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
   pick('The men are searching the field. If Clyde comes back for you now, they will catch him too.',[
-   ['wait','Go with the woman, and hope Clyde sees it from the field','',{st_looked_back:true}],
+   ['wait','Stand up with your hands raised, and hope Clyde sees it from the field','',{st_looked_back:true}],
    ['call','Shout, "Go home!", as if you were calling a dog, so Clyde knows not to come','',{st_called_him_off:true},{sympathy:1}]]),
   ...branch([['st_called_him_off',talk(`lantern_1: Who are you shouting at?
    bonnie: At a dog. It followed me here.`)]],[talk(`lantern_1: What are you doing in this field at night, miss?
@@ -329,7 +329,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
 mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_04_mule_escape',{
  giver:giver('Raymond Hamilton','raymond','wd_camp'),
  blurb:'Bonnie is in the county jail. Clyde and Raymond need money. Raymond wants to rob an old couple who have a safe in their store.',
- setup:{hour:18.5,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
+ setup:{hour:16.5,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
  stages:[
   talk(`raymond: An old couple called Priddy have a store in Grapevine. They keep all their money in a safe, and there's jewelry too.
    clyde: I know Mr. Priddy, Raymond. I've been in his store, and he knows my brother Buck.
@@ -432,7 +432,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
   st('collect',{keys:['wind_a','wind_b'],timeLimit:40,checkpoint:true,music:'tension',objective:'The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him',failMessage:'The policemen have seen Clyde behind the line.',spawn:[{...thing('wind_a','bandage',B('parker_house',-3,19),'A sheet in the grass'),quest:true},{...thing('wind_b','bandage',B('parker_house',-9,11),'A sheet by the fence'),quest:true}],say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),
   label('cross'),
-  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',arriveLate:true,onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
+  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
    bonnie: Not now, Clyde. Go inside.`}),
   ...branch([['st_beans_again',[talk(`post_c: There's a hat in that bean field! Is there somebody in there?
    emma: That's only the scarecrow, Officer!`),go(B('parker_house',-15,32),'Clyde is hiding in the beans again. Take the basket and go to him, as if you were picking beans',{onFoot:true,radius:4,say:`bonnie: I'm only picking beans for supper, Officer!`})]]]),

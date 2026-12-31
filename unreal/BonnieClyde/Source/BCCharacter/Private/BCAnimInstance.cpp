@@ -703,7 +703,13 @@ void UBCAnimInstance::FindRoof(ABCCharacter& Person, float DeltaSeconds)
 
 	FBCAnimFrame& F = *Frame;
 	const AActor* Car = F.Mode == EBCPoseMode::Seat && (F.SeatPose == EBCSeatPose::Drive || F.SeatPose == EBCSeatPose::Passenger) ? Person.GetSeat().Vehicle.Get() : nullptr;
-	if (RoofOf.Get() != Car)
+	if (!Car)
+	{
+		// Also when the car was destroyed under them: then the pointer is empty by itself.
+		RoofOf = nullptr;
+		Roof = 0.f;
+	}
+	else if (RoofOf.Get() != Car)
 	{
 		RoofOf = Car;
 		Roof = 0.f;
@@ -711,6 +717,11 @@ void UBCAnimInstance::FindRoof(ABCCharacter& Person, float DeltaSeconds)
 		{
 			FBCVehicleReadout Readout;
 			Vehicle->GetReadout(Readout);
+			if (Readout.Model.IsNone())
+			{
+				// The look of the car has not arrived on this machine yet: asked again.
+				RoofOf = nullptr;
+			}
 			for (const FRoof& Entry : LowRoofs)
 			{
 				Roof = Readout.Model == FName(Entry.Model) ? Entry.Height : Roof;

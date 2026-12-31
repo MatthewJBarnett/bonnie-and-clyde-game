@@ -558,7 +558,7 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
       > any`,{objective:'Head for home',onDone:{flags:{bk_gibsland_done:true}}})])],
  rewards:{money:0,sympathy:0,fame:5,items:{},unlock:{flags:{bk_gibsland_done:true}},places:{gibsland_bank:{guarded:true}}},
  medals:[{id:'gb_kind',text:'Not one shot fired in Gibsland',test:'noKills'},{id:'gb_soft',text:'The sheriff never woke',test:'stealth'},{id:'gb_whole',text:'Not a scratch on you',test:'noDamage'}],
- news:{headline:'PARISH BANK STRUCK DURING BAD WEATHER',body:'The Bienville Parish Bank was robbed on Friday. Mr. A. Lemoine, president, was not hurt. Sheriff Kern asks the people of Gibsland to put their shotguns away.'},
+ news:{headline:'PARISH BANK STRUCK DURING BAD WEATHER',body:'The Bienville Parish Bank was robbed yesterday. Mr. A. Lemoine, president, was not hurt. Sheriff Kern asks the people of Gibsland to put their shotguns away.'},
  epilogue:'It thundered again that Friday. Mr. Lemoine did not hide in the vault. He took his umbrella and went for a walk.' };
 
 // ---------------------------------------------------------------- 3. BOISE CITY: the banker who wants to be robbed
@@ -915,7 +915,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
   st('wait',{seconds:1,objective:'Go home',onDone:{flags:{bk_kilgore_done:true}}})],
  rewards:{money:0,sympathy:0,fame:7,items:{},unlock:{flags:{bk_kilgore_done:true}}},
  medals:[{id:'kb_none',text:'Nobody is killed on payday',test:'noKills'},{id:'kb_egg',text:'In and out through the hatch',test:'stealth'},{id:'kb_clean',text:'Not a scratch on you',test:'noDamage'}],
- news:{headline:'DRILLERS BANK ROBBED ON PAYDAY',body:'The Kilgore Drillers Bank was robbed on Thursday. Mr. J. Rusk says that the money was his. The workers say that it was theirs. Mr. L. Frye, manager, has asked the directors for a better door.'},
+ news:{headline:'DRILLERS BANK ROBBED ON PAYDAY',body:'The Kilgore Drillers Bank was robbed yesterday. Mr. J. Rusk says that the money was his. The workers say that it was theirs. Mr. L. Frye, manager, has asked the directors for a better door.'},
  epilogue:'The hatch was nailed shut on Friday. On Saturday Mr. Frye opened it again, so that the hen could get in.' };
 
 // ---------------------------------------------------------------- 5. JOPLIN: company money, a brave teller, and the police chief at lunch
@@ -1069,7 +1069,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
      stan: So I ask you. Did you take our pay?`,{with:'stan',objective:'Give him the ledger',onDone:{flags:{bk_joplin_done:true}}})])],
  rewards:{money:0,sympathy:0,fame:7,items:{},unlock:{flags:{bk_joplin_done:true}},places:{joplin_bank:{guarded:true}}},
  medals:[{id:'jb_none',text:'Nobody is hurt',test:'noKills'},{id:'jb_clean',text:'Not a scratch on you',test:'noDamage'},{id:'jb_line',text:'Over the line inside fifteen minutes',test:'time<900'}],
- news:{headline:'MINERS BANK ROBBED ON A FRIDAY',body:'The Miners State Bank was robbed on Friday. Chief O. Maddox was in the building at the time, eating his lunch. He has asked us not to print this. Miss E. Maddox, head teller, was not hurt.'},
+ news:{headline:'MINERS BANK ROBBED IN BROAD DAYLIGHT',body:'The Miners State Bank was robbed yesterday. Chief O. Maddox was in the building at the time, eating his lunch. He has asked us not to print this. Miss E. Maddox, head teller, was not hurt.'},
  epilogue:'On Tuesday Big Stan read the book aloud at the miners\' meeting. It took two hours. Miss Maddox sat in the last row.' };
 
 // ---------------------------------------------------------------- 6. DALLAS: the morning the banks opened
@@ -1269,7 +1269,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
      moses: You got what you came for. The people in that line are the ones who paid.`,{with:'moses',objective:'Hear how it ended',onDone:{flags:{bk_dallas_done:true}}})])],
  rewards:{money:0,sympathy:0,fame:15,items:{},unlock:{flags:{bk_dallas_done:true,bk_all_done:true}},places:{dallas_bank:{guarded:true}}},
  medals:[{id:'db_none',text:'Nobody dies for it',test:'noKills'},{id:'db_clean',text:'Not a scratch on you',test:'noDamage'},{id:'db_shot',text:'Three shots in five find their mark',test:'accuracy>60'}],
- news:{headline:'MERCHANTS BANK ROBBED IN FIRST HOUR',body:'The Merchants & Optimists Bank was robbed on Monday, five minutes after it opened. Mr. H. Whitlock says that no customer will lose any money. He would not answer questions about a missing box. Captain R. Teller could not be reached.'},
+ news:{headline:'MERCHANTS BANK ROBBED IN FIRST HOUR',body:'The Merchants & Optimists Bank was robbed yesterday, five minutes after it opened. Mr. H. Whitlock says that no customer will lose any money. He would not answer questions about a missing box. Captain R. Teller could not be reached.'},
  epilogue:'The next day the Bankers\' Association raised the reward for the robbers. Mr. Whitlock had asked for it.' };
 
 export default withCrew([grapevine,gibsland,boise,kilgore,joplin,dallas],{

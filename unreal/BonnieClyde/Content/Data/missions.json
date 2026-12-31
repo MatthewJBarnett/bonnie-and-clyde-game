@@ -104534,7 +104534,7 @@
      ],
      [
       "ruthanne2",
-      "But he says that there'd be a rope in most of the halls. You're famous. What's it like? Should I do it?"
+      "But he says that there'd be a rope in most of the halls. You've seen more of the country than I have. Should I do it?"
      ]
     ],
     "music": "sorrow"
@@ -104545,7 +104545,7 @@
     "options": [
      {
       "id": "truth",
-      "text": "\"Everybody knows your face, and you can't live at home any more. I'd stay here.\"",
+      "text": "\"Everybody would know your face, and you could never live here in peace again. I'd stay.\"",
       "goto": "truth",
       "effects": {
        "flags": {

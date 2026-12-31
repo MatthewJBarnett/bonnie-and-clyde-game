@@ -1061,14 +1061,14 @@
      "file": "vo_0d06d50c.wav",
      "who": "bonnie",
      "text": "A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread.",
-     "scene": "Hot Chocolate",
+     "scene": "You are Bonnie. Walk past the chapel and along the road",
      "over": true
     },
     {
      "file": "vo_0be5061d.wav",
      "who": "bonnie",
      "text": "That's the Barrow family's gas station. I walk past it every day, but I've never met them.",
-     "scene": "Hot Chocolate",
+     "scene": "Walk on to the gas station",
      "over": true
     },
     {
@@ -2482,13 +2482,13 @@
      "file": "vo_345a1253.wav",
      "who": "clyde",
      "text": "Bonnie, it's me.",
-     "scene": "Hang up more sheets, nearer to the house. Clyde is walking along behind them"
+     "scene": "The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him"
     },
     {
      "file": "vo_52f7a7d0.wav",
      "who": "bonnie",
      "text": "Keep your head down, and stay behind the sheets.",
-     "scene": "Hang up more sheets, nearer to the house. Clyde is walking along behind them"
+     "scene": "The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him"
     },
     {
      "file": "vo_6f5047dc.wav",

@@ -12550,7 +12550,7 @@
   "uses": [
    "bank"
   ],
-  "look": "man_farmer",
+  "look": "farmer",
   "ask": "\"The bank is closed today. Come back tomorrow.\"",
   "good": "Closed again? All right. I'll come back tomorrow.",
   "bad": "What's going on here? Help! It's a robbery!",

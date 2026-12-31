@@ -115,7 +115,7 @@
  },
  "story": {
   "source": "ElevenLabs, model eleven_v4, 31 December 2026",
-  "note": "The spoken lines of the main story, of the opening in Grapevine and of the Grapevine job, 1685 files on the branch voices, with 45 of older wordings that main still says. Library voices only. Several lines of one voice were made in one generation and cut at the pauses. Letters are read by whoever wrote them.",
+  "note": "The spoken lines of the main story, of the opening in Grapevine and of the Grapevine job, 1697 files on the branch voices, with 45 of older wordings that main still says. Library voices only. Several lines of one voice were made in one generation and cut at the pauses. Letters are read by whoever wrote them.",
   "voices": {
    "5xZj4vEjtKaYKe3vCreA": {
     "name": "Leah",
@@ -453,7 +453,8 @@
    "z6nya9tNSDOrSsRVOEo2": ["4b30d19c"],
    "R4GUMDmMKg6kCiULyxQ5": ["528e60d2"],
    "N8Koa2EfauR88JKUmrjd": ["ac615a88"],
-   "rPbaBg0y9DxIqxWjn6Ml": ["cef732b8", "d79a7ec0", "98a2c49f", "d6bcffe4", "1721414d", "8dfa7592", "a02234d7"]
+   "rPbaBg0y9DxIqxWjn6Ml": ["cef732b8", "d79a7ec0", "98a2c49f", "d6bcffe4", "1721414d", "8dfa7592", "a02234d7"],
+   "vfYKiwKWShq6ruEw0PH9": ["19b5f05d", "9e02f442", "b6067a50", "ee4d3f24", "707a3389", "1148f3b8", "ad262546", "4059bf46", "dbeb51fb", "bbb5dfe2", "0413980a", "c6d78bda"]
   }
  }
 }

@@ -93,8 +93,8 @@ public:
 	virtual void SpeakStory(const FBCStoryLine& Line) PURE_VIRTUAL(UBCAudioServiceBase::SpeakStory, );
 	/** Skipped, failed, over: the voice stops at once. */
 	virtual void StopStory() PURE_VIRTUAL(UBCAudioServiceBase::StopStory, );
-	/** Loads the recordings of these lines in the background and lets go of the ones before. No mission: lets go of all. */
-	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines) PURE_VIRTUAL(UBCAudioServiceBase::PrepareStory, );
+	/** Loads the recordings of these lines, in the voices of these players, in the background and lets go of the ones before. No mission: lets go of all. */
+	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party) PURE_VIRTUAL(UBCAudioServiceBase::PrepareStory, );
 	/** 0 to 1: how loud the recording is that this person speaks right now. Negative when none is playing: the mouth then goes by the letters. Cheap, and the same on every machine. */
 	virtual float GetVoiceLevel(const AActor* Speaker) const PURE_VIRTUAL(UBCAudioServiceBase::GetVoiceLevel, return -1.f;);
 

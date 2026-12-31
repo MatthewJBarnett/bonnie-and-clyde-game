@@ -318,7 +318,9 @@ void ABCVehicleAIController::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	if (!Car->GetOccupant(0) || !Car->IsVehicleDriveable())
+	// Pulled from the wheel in one step, the seat is never empty: a player who sits there now drives alone.
+	const APawn* Hand = Car->GetOccupant(0);
+	if (!Hand || Hand->IsPlayerControlled() || !Car->IsVehicleDriveable())
 	{
 		StopDriving(false);
 		return;

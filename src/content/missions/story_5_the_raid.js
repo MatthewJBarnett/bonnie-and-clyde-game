@@ -89,7 +89,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
 
 mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
  giver:giver('Raymond Hamilton','raymond','kilgore_saloon'),
- blurb:'Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary. An angry Raymond could tell the police a lot.',
+ blurb:'Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary.',
  setup:{hour:11.5,weather:'cloudy',heat:0,character:'bonnie',companions:['raymond','henry_methvin'],teleport:'kilgore_saloon',weapons:{colt45:42,shotgun:20}},
  stages:[
   talk(`raymond: This is my girl, Mary. She wants a share of the money too, Clyde.
@@ -121,7 +121,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: Give it back to her, Henry. We don't rob customers.`}),
   label('street'),
   st('enter',{vehicle:'bank_ford',objective:'Run to the car. Bonnie is waiting with the engine running',onDone:{places:{kilgore_bank:{guarded:true}},opinions:{jack_rusk:-4}}}),
-  st('lose',{key:'oil_cops',distance:200,heat:2,objective:'Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror',music:'chase',spawn:[parked('oil_cops','ford_police','kilgore_bank',-40,{driver:'oil_cop'}),ped('oil_cop','deputy',R('kilgore_bank',-42,4),{behavior:'drive',faction:'police'})],say:`raymond: Two for you, and one for me. I'm only counting it, Clyde!
+  st('lose',{key:'oil_cops',distance:200,heat:2,objective:'Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror. An angry Raymond could tell the police a lot',music:'chase',spawn:[parked('oil_cops','ford_police','kilgore_bank',-40,{driver:'oil_cop'}),ped('oil_cop','deputy',R('kilgore_bank',-42,4),{behavior:'drive',faction:'police'})],say:`raymond: Two for you, and one for me. I'm only counting it, Clyde!
    bonnie: Then why is your other hand inside your coat, Raymond?
    raymond: Because my hand is cold!`}),
   cut('',[shot('white_rock',[-9,1.8,13],'@clyde',4,'',{fov:36}),

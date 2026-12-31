@@ -12699,17 +12699,19 @@
      "gun_c",
      "gun_d"
     ],
+    "objective": "Circle behind the old livery without being seen",
     "checkpoint": true,
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "dead": "teddy"
      },
      {
       "dead": "mae"
      }
-    ],
-    "failMessage": "They have seen you behind the livery.",
-    "objective": "Circle behind the old livery without being seen"
+    ]
    },
    {
     "type": "plant",
@@ -13733,14 +13735,14 @@
      "picket_b",
      "picket_c"
     ],
-    "checkpoint": true,
     "failIf": [
      {
       "detected": true
      }
     ],
     "failMessage": "The guards have seen you.",
-    "objective": "Go back down the ditch without being seen"
+    "objective": "Go back down the ditch without being seen",
+    "checkpoint": true
    },
    {
     "type": "wait",
@@ -31662,7 +31664,6 @@
     "detectors": [
      "prather"
     ],
-    "checkpoint": true,
     "failIf": [
      {
       "detected": true
@@ -31670,6 +31671,7 @@
     ],
     "failMessage": "He has seen you and run away.",
     "objective": "A man with a sack is at the well. Get close to him without being seen",
+    "checkpoint": true,
     "spawn": [
      {
       "key": "prather",
@@ -51371,6 +51373,7 @@
    {
     "type": "escort",
     "objective": "Drive Jack Rusk to the Dallas Dispatch before midnight",
+    "failMessage": "It is midnight, and the newspaper has been printed without him.",
     "key": "jack_rusk",
     "at": "dallas_paper",
     "timeLimit": 540,
@@ -51556,6 +51559,13 @@
    {
     "type": "sneak",
     "objective": "Get to the back door of Police Headquarters without being seen",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "A policeman has seen you.",
     "at": {
      "loc": "dallas_police",
      "dx": -3,
@@ -55025,6 +55035,7 @@
    {
     "type": "deliver",
     "objective": "Take the bill of sale to the county clerk at the Crystal Hotel before he closes at one o'clock, so that the sale is legal",
+    "failMessage": "It is one o'clock, and the clerk has closed.",
     "item": "bill",
     "at": {
      "loc": "boise_hotel",
@@ -55288,6 +55299,7 @@
    {
     "type": "rescue",
     "objective": "Bring the sheriff back to the hotel",
+    "failMessage": "The sheriff came too late.",
     "key": "stroud_lost",
     "at": "boise_hotel",
     "timeLimit": 420
@@ -57806,6 +57818,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 110,
+    "failMessage": "The light has gone. The director wants to film it again.",
     "music": "chase",
     "say": [
      [
@@ -61833,6 +61846,7 @@
     "type": "rescue",
     "objective": "Get Mr. Whipple away from the cement works",
     "key": "whipple",
+    "failMessage": "The police have reached the cement works.",
     "at": {
      "loc": "cement_works",
      "dx": -40,
@@ -62353,6 +62367,12 @@
    {
     "type": "sneak",
     "objective": "While Hamer eats, get to the window of cabin nine without being seen",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Hamer has looked up from his plate.",
     "at": {
      "loc": "red_crown",
      "dx": -4,
@@ -62735,6 +62755,7 @@
    {
     "type": "interact",
     "objective": "Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you",
+    "failMessage": "Hamer has come out to his car.",
     "at": {
      "spawn": "hamer_car"
     },
@@ -85351,6 +85372,7 @@
     "radius": 5,
     "onFoot": true,
     "objective": "The shift whistle has gone. Run to the old tunnel",
+    "failMessage": "The company's men have closed the tunnel.",
     "timeLimit": 90,
     "heat": 1,
     "music": "chase",
@@ -89614,6 +89636,7 @@
     },
     "radius": 7,
     "onFoot": true,
+    "failMessage": "The police have reached the camp first.",
     "objective": "Go to the storm drain by the river",
     "timeLimit": 300,
     "checkpoint": true
@@ -90325,6 +90348,7 @@
     "timeLimit": 260,
     "heat": 2,
     "checkpoint": true,
+    "failMessage": "The police have turned back to the camp.",
     "objective": "Sixty people are leaving the camp on foot. Make the police chase you instead, and do not lose them too early",
     "music": "chase",
     "say": [
@@ -110152,6 +110176,7 @@
    "missions": [],
    "rememberedDay": -781
   },
+  "history": "Bonnie Parker and Clyde Barrow met in January 1930 at the house of a friend in West Dallas. One story says that Bonnie was making hot chocolate in the kitchen. Marco's Cafe was a real place, but it had closed a few weeks before, and Bonnie was out of work. The stolen car and the evening drive are invented.",
   "blurb": "Bonnie Parker is nineteen and works as a waitress in Dallas. This evening she meets Clyde Barrow.",
   "setup": {
    "hour": 16.5,
@@ -112178,6 +112203,7 @@
    ],
    "rememberedDay": -748
   },
+  "history": "Clyde was arrested in February 1930, a few weeks after he had met Bonnie. He was wanted for burglaries and for stealing cars. Captain Teller and Sergeant Dunning are invented.",
   "blurb": "The police want to arrest Clyde for stealing cars. This morning they have found out that he is at Bonnie's house.",
   "setup": {
    "hour": 6.5,
@@ -112869,6 +112895,7 @@
    ],
    "rememberedDay": -721
   },
+  "history": "This happened in the jail at Waco, not in Dallas. Bonnie smuggled in a pistol, and on 11 March 1930 Clyde escaped with two other prisoners. They were caught a week later in Ohio, and Clyde was sent to prison for fourteen years. The house on Swiss Avenue is invented.",
   "blurb": "Clyde has been sentenced to two years. He asks Bonnie to bring a pistol into the jail, so that he can escape.",
   "setup": {
    "hour": 17,
@@ -113946,6 +113973,7 @@
    ],
    "afterDay": 0
   },
+  "history": "Clyde was let out of prison on 2 February 1932. A few days earlier two of his toes had been cut off with an axe, so that he would no longer have to work in the fields. Most accounts say that he did it himself. In the game he says that another prisoner did it for him.",
   "blurb": "Two years later Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.",
   "setup": {
    "hour": 15,
@@ -114975,6 +115003,7 @@
    ],
    "afterDay": 49
   },
+  "history": "The burglary, the flight on mules and the arrest of Bonnie are true. They happened near Kaufman, Texas, in April 1932. The man who was caught with her was Ralph Fults, who had been in prison with Clyde. The game puts Raymond Hamilton in his place.",
   "blurb": "Clyde wants money for a garage of his own. Raymond Hamilton, a young thief, knows a hardware store that sells guns.",
   "setup": {
    "hour": 21.5,
@@ -115777,6 +115806,7 @@
    ],
    "afterDay": 60
   },
+  "history": "John Bucher kept a store at Hillsboro, Texas. He was shot there during a robbery on 30 April 1932. In the game he is called Walter Priddy. Clyde said that he had waited in the car. Nobody knows for certain who fired, and the game does not say.",
   "blurb": "Bonnie is in the county jail. Clyde and Raymond need money. Raymond wants to rob an old couple who have a safe in their store.",
   "setup": {
    "hour": 18.5,
@@ -116804,6 +116834,7 @@
    ],
    "afterDay": 108
   },
+  "history": "Bonnie was in jail at Kaufman for about two months. In June 1932 the grand jury decided that she did not have to stand trial, and she went home. The lemonade, the guests and Clyde in the bean field are invented.",
   "blurb": "Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she must stand trial.",
   "setup": {
    "hour": 15,
@@ -117699,6 +117730,7 @@
    ],
    "afterDay": 157
   },
+  "history": "Deputy Eugene Moore was shot dead at a dance in Stringtown, Oklahoma, on 5 August 1932. He left a wife and three children. Sheriff C.G. Maxwell was badly wounded. In the game they are called Elias Cobb and Lloyd Tranter. Oklahoma's records name both Clyde Barrow and Raymond Hamilton as the men who fired.",
   "blurb": "Clyde and Raymond are on their way through Oklahoma. Raymond wants to stop at a country dance. Both of them are wanted for murder.",
   "setup": {
    "hour": 20.5,
@@ -118918,6 +118950,7 @@
    ],
    "afterDay": 166
   },
+  "history": "Bonnie's aunt lived near Carlsbad, New Mexico. A deputy named Joe Johns came to her house, and he was taken along as a prisoner. It was reported that he was dead, but he was set free in Texas, unhurt. The game moves all this to Oklahoma and adds the dust storm.",
   "blurb": "Clyde and Bonnie need a place to rest. Bonnie's aunt Dora has a farm far from Dallas, and she does not know that they are wanted.",
   "setup": {
    "hour": 9,
@@ -119591,6 +119624,7 @@
    ],
    "afterDay": 214
   },
+  "history": "Bonnie was born on 1 October 1910, so she was twenty-two on this day. We found no record of how she spent it. The hotel, the card game and the presents are invented.",
   "blurb": "Today Bonnie is twenty-two. She and Clyde have been sleeping in the car for weeks, and Clyde wants to give her a good day.",
   "setup": {
    "hour": 8,
@@ -120615,6 +120649,7 @@
    ],
    "afterDay": 283
   },
+  "history": "What Clyde tells Bonnie here is based on fact. In October 1931 he killed a prisoner named Ed Crowder at Eastham, who had attacked him many times. Another prisoner took the blame. Raymond Hamilton was arrested in Michigan in the first days of December 1932. The conversation between Clyde and Bonnie is invented.",
   "blurb": "Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.",
   "setup": {
    "hour": 5,
@@ -121535,6 +121570,7 @@
    ],
    "afterDay": 284
   },
+  "history": "Bonnie and Clyde met their families again and again, although the police were looking for them. To say where, they threw a soda bottle with a note in it from the car as they passed the Barrows' filling station. This particular evening is invented.",
   "blurb": "Bonnie and Clyde want to see their families before Christmas. The police are watching both houses and listening to the telephone.",
   "setup": {
    "hour": 16.5,
@@ -122271,6 +122307,7 @@
    ],
    "afterDay": 299
   },
+  "history": "W.D. Jones was sixteen when he joined Bonnie and Clyde on Christmas Eve 1932. The next day Doyle Johnson was shot at Temple, Texas, when he tried to stop them from taking his car. He was twenty-seven and had a small child. In the game he is called Dale Jessup. Nobody knows for certain who fired.",
   "blurb": "W.D. Jones is sixteen. As a child he lived next to the Barrows, and he admires Clyde. On Christmas morning he asks to come along.",
   "setup": {
    "hour": 5.5,
@@ -123044,6 +123081,7 @@
    ],
    "afterDay": 311
   },
+  "history": "Deputy Malcolm Davis was shot dead in West Dallas on the night of 6 January 1933. The police were waiting in a house for another man when Clyde came to the door. Clyde fired and escaped. In the game the deputy is called Martin Oakes.",
   "blurb": "A lamp in Nell's window tells Clyde that it is safe to visit her. He wants to ask her for news of Raymond.",
   "setup": {
    "hour": 23,
@@ -123811,6 +123849,7 @@
    ],
    "afterDay": 386
   },
+  "history": "Buck Barrow had escaped from prison in 1930 and married Blanche while he was in hiding. She persuaded him to go back and serve his time. Governor Miriam Ferguson pardoned him in March 1933. The race and the photographer are invented.",
   "blurb": "Clyde's older brother Buck has been pardoned and let out of prison. He has promised his wife Blanche that he will never steal again. Clyde wants to see him.",
   "setup": {
    "hour": 10,
@@ -124954,6 +124993,7 @@
    ],
    "afterDay": 402
   },
+  "history": "Five people really lived in this apartment above a garage in Joplin: Bonnie, Clyde, Buck, Blanche and W.D. Jones. Beer became legal again on 7 April 1933. The dance with the police chief is invented. The House of Lords was a real saloon, but it had closed more than ten years before.",
   "blurb": "The five of you have rented an apartment in Joplin, where nobody knows you. Today beer is legal again after thirteen years. Blanche has made rules for the house.",
   "setup": {
    "hour": 17.5,
@@ -125796,6 +125836,7 @@
    ],
    "afterDay": 406
   },
+  "history": "The gang often took photographs of each other, and these pictures still exist. They were taken on different days, beside the road. Bonnie smoked cigarettes. The cigar belonged to W.D. Jones, who later said that he had handed it to her for the picture. The jewelry store is invented.",
   "blurb": "The rent for the apartment is due, and there is no money left. There is a jewelry store in the next town.",
   "setup": {
    "hour": 11.5,
@@ -126727,6 +126768,7 @@
    ],
    "afterDay": 408
   },
+  "history": "Constable Wes Harryman and Detective Harry McGinnis were killed at this house in Joplin on 13 April 1933. The police had come because they thought that somebody there was selling liquor. They did not know who lived in the apartment. In the game the two men are called Wiley Dunmore and Arthur Lyle.",
   "blurb": "You are leaving Joplin tomorrow. The police chief's men think that somebody in your house is selling alcohol, and this afternoon they come to look.",
   "setup": {
    "hour": 15.8,
@@ -127636,6 +127678,7 @@
    ],
    "afterDay": 412
   },
+  "history": "The police had the film from Joplin developed, and newspapers all over the country printed the pictures. Bonnie became known as a woman who smokes cigars, and that made her angry. Her visit to the newspaper in Dallas is invented.",
   "blurb": "The police found the camera in Joplin. Now every newspaper prints the picture of Bonnie with a cigar. Bonnie is angry and goes to the newspaper in Dallas.",
   "setup": {
    "hour": 20,
@@ -128848,6 +128891,7 @@
    ],
    "afterDay": 422
   },
+  "history": "The undertaker was called H.D. Darby. The gang stole his car at Ruston, Louisiana, and he followed it with his neighbor, Sophia Stone. Both were taken along and let out in Arkansas. In the game they are called Purvis and Lane, and they are a couple.",
   "blurb": "You need a new car. In Ruston, Louisiana, you steal one from an undertaker, and he follows you.",
   "setup": {
    "hour": 12.5,
@@ -129587,6 +129631,7 @@
    ],
    "afterDay": 466
   },
+  "history": "Clyde missed a closed bridge near Wellington, Texas, on 10 June 1933, and the car crashed. Bonnie's leg was badly burned. A farm family cared for her, and one of the gang shot the farmer's daughter. Accounts do not agree on who it was. Two officers were taken away and tied to trees.",
   "blurb": "Clyde, Bonnie and W.D. are late for a meeting with Buck. Clyde is driving much too fast, and the bridge ahead has been closed.",
   "setup": {
    "hour": 21.5,
@@ -130727,6 +130772,7 @@
    ],
    "afterDay": 471
   },
+  "history": "The gang hid in a tourist camp at Fort Smith, Arkansas, and Bonnie's sister Billie came to nurse her. On 23 June 1933 Buck and W.D. robbed a store, and Marshal Henry Humphrey was shot when he met them on the road. He died three days later. In the game he is called Ira Samms, and he dies at once.",
   "blurb": "Bonnie has had a high fever for five days because of her burned leg. You are hiding in a cabin in Arkansas, and she needs help.",
   "setup": {
    "hour": 4.5,
@@ -131954,6 +132000,7 @@
    ],
    "afterDay": 493
   },
+  "history": "An armory at Enid, Oklahoma, was robbed in July 1933. Forty-six pistols and several rifles were taken, and the robbery is put down to the Barrow gang. The two soldiers on guard and everything they say are invented.",
   "blurb": "The gang needs better guns. Buck knows an armory in Oklahoma where the National Guard keeps its weapons, and only two soldiers are there at night.",
   "setup": {
    "hour": 22.5,
@@ -132695,6 +132742,7 @@
    ],
    "afterDay": 505
   },
+  "history": "The Red Crown was a tavern with two brick cabins near Platte City, Missouri. The gang drew attention there because they paid with coins and ordered more meals than there were guests. On the night of 19 July 1933 officers came with an armored car. Buck was shot in the head, and glass flew into Blanche's eyes. All five got away.",
   "blurb": "Bonnie cannot walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.",
   "setup": {
    "hour": 19.5,
@@ -133925,6 +133973,7 @@
    ],
    "afterDay": 510
   },
+  "history": "On the morning of 24 July 1933 a large crowd of armed men surrounded the camp in Dexfield Park, Iowa. Buck and Blanche were caught. Bonnie, Clyde and W.D. escaped in a farmer's car. Buck died in a hospital five days later. The farmer's plates are invented.",
   "blurb": "Buck has been shot in the head and is dying. The gang is hiding in an empty amusement park in Iowa. A farmer nearby has sold you food on his own plates.",
   "setup": {
    "hour": 4,
@@ -135093,6 +135142,7 @@
    ],
    "afterDay": 630
   },
+  "history": "Cumie Barrow was born on 21 November 1874. W.D. Jones had left the gang, and he had been arrested in Houston five days before her birthday. The cake is invented, and so is what Sergeant Dunning does.",
   "blurb": "W.D. has gone home and has been arrested, and Buck is dead. Tonight Clyde wants to see his mother on her birthday. The police know that he may come.",
   "setup": {
    "hour": 17,
@@ -135948,6 +135998,7 @@
    ],
    "afterDay": 631
   },
+  "history": "On the evening of 22 November 1933 Sheriff Smoot Schmid and three deputies waited beside the road near Sowers, Texas. They fired while the families were close by. Bonnie and Clyde were both hit in the legs, and they escaped.",
   "blurb": "Clyde has promised his mother to meet her again at the same place as last night. The new sheriff, Smoot Schmid, has found out about it.",
   "setup": {
    "hour": 18.5,
@@ -136485,6 +136536,7 @@
    ],
    "afterDay": 684
   },
+  "history": "Pistols were hidden at the Eastham prison farm in January 1934, wrapped in an inner tube. Two men did this: James Mullen, who had been a prisoner there, and Floyd Hamilton, Raymond's brother. In the game Mullen is called Mace Kittredge, and Bonnie does the work.",
   "blurb": "Clyde wants to free the prisoners at the Eastham prison farm. Mace Kittredge, who was let out of there last week, brings a message from Raymond Hamilton.",
   "setup": {
    "hour": 22,
@@ -137014,6 +137066,7 @@
    ],
    "afterDay": 686
   },
+  "history": "The raid on Eastham took place on the morning of 16 January 1934. Raymond Hamilton, Joe Palmer, Henry Methvin and two other prisoners escaped. The guard Major Crowson was shot and died eleven days later. \"Major\" was his first name. In the game he is called Ellis Rudd, and he dies on the same day.",
   "blurb": "This morning Clyde frees the prisoners. The pistols are in place. The prisoners cannot see the car in the fog, so Bonnie will sound the horn to show them the way.",
   "setup": {
    "hour": 6.2,
@@ -137880,7 +137933,8 @@
    ],
    "afterDay": 728
   },
-  "blurb": "Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary. An angry Raymond could tell the police a lot.",
+  "history": "The bank was at Lancaster, Texas, not at Kilgore. It was robbed on 27 February 1934. Clyde is said to have seen Raymond Hamilton put some of the money into his own pocket. The boathouse and the man who works there are invented.",
+  "blurb": "Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary.",
   "setup": {
    "hour": 11.5,
    "weather": "cloudy",
@@ -138233,7 +138287,7 @@
     "key": "oil_cops",
     "distance": 200,
     "heat": 2,
-    "objective": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror",
+    "objective": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror. An angry Raymond could tell the police a lot",
     "music": "chase",
     "spawn": [
      {
@@ -138621,6 +138675,7 @@
    ],
    "afterDay": 739
   },
+  "history": "Frank Hamer had been a captain of the Texas Rangers. Lee Simmons, the head of the Texas prisons, hired him in February 1934 to find Bonnie and Clyde. He noticed that they always drove the same great circle through several states. The scenes between Hamer and Bonnie in this chapter are invented.",
   "blurb": "The State of Texas has hired Frank Hamer, a former Texas Ranger, to find Bonnie and Clyde. He has been following them for weeks, and they have just noticed it.",
   "setup": {
    "hour": 7,
@@ -139562,6 +139617,7 @@
    ],
    "afterDay": 761
   },
+  "history": "Patrolmen E.B. Wheeler and H.D. Murphy were shot dead beside a road near Grapevine on Easter Sunday 1934. Wheeler was twenty-six. Murphy was twenty-two and was to be married twelve days later. In the game they are called Tom Weldon and Howard Lusk. A farmer said that he had seen Bonnie shoot, but this is doubted today. Nobody knows for certain who fired which shot.",
   "blurb": "It is Easter Sunday. Bonnie wants to meet her mother for a picnic, and she has a white rabbit for her. Henry Methvin is with you.",
   "setup": {
    "hour": 9,
@@ -140624,6 +140680,7 @@
    ],
    "afterDay": 766
   },
+  "history": "Constable Cal Campbell was shot dead near Commerce, Oklahoma, on 6 April 1934. He was about sixty years old. Police Chief Percy Boyd was taken along and set free. In the game they are called Ned Abbott and Warren Ingram. Bonnie did ask Boyd to tell the public that she did not smoke cigars.",
   "blurb": "It has rained all night in Oklahoma, and the car is stuck in the mud near a lead mine. Somebody has seen you sleeping in it and called the police.",
   "setup": {
    "hour": 6.5,
@@ -141699,6 +141756,7 @@
    ],
    "afterDay": 796
   },
+  "history": "Bonnie and Clyde met their families near Dallas on 6 May 1934, and Bonnie gave her mother a long poem about the two of them. That poem still exists. The verses in this chapter are not hers. We wrote them. Sergeant Dunning and Tully Banks are invented, too.",
   "blurb": "Bonnie and Clyde want to see their families, but the police are watching both houses. First they need a car that nobody knows.",
   "setup": {
    "hour": 16,
@@ -142936,6 +142994,7 @@
    ],
    "afterDay": 811
   },
+  "history": "Bonnie and Clyde spent these weeks near Gibsland, Louisiana, where Henry Methvin's parents lived. They slept in empty houses in the woods. Henry walked away from them in Shreveport. The work on the house and the talks in the evening are invented.",
   "blurb": "Henry's parents have found you an empty house in the woods of Louisiana. Clyde would like to buy it. Nobody seems to be looking for you here.",
   "setup": {
    "hour": 9,
@@ -144984,6 +145043,7 @@
    },
    "afterDay": 813
   },
+  "history": "Bonnie Parker and Clyde Barrow were shot dead on a road near Sailes, Louisiana, on 23 May 1934, at about a quarter past nine in the morning. She was twenty-three and he was twenty-four. Six officers fired from the trees. Some said later that they had called out a warning. Other accounts say that there was none. Crowds came to see the car and took pieces of it home. Emma Parker did not want her daughter to be buried beside Clyde, so they lie in different cemeteries.",
   "blurb": "Wednesday.",
   "setup": {
    "hour": 8,
@@ -147283,6 +147343,7 @@
    },
    "afterDay": 812
   },
+  "history": "This chapter is invented. Henry Methvin's parents were real people, but we know of no source which says that his mother warned Bonnie and Clyde.",
   "blurb": "Ava Methvin has warned you about the trap. If you do not come on Wednesday, the police will know that she talked, and her son Henry will die for it. If you come, they will shoot you. Bonnie has an idea.",
   "setup": {
    "hour": 21,
@@ -148344,6 +148405,7 @@
    },
    "afterDay": 813
   },
+  "history": "This chapter is invented. The real Bonnie Parker and Clyde Barrow drove down this road themselves on 23 May 1934. At about a quarter past nine in the morning six officers fired at the car, and both of them died there.",
   "blurb": "It is Wednesday. People must see Bonnie and Clyde at breakfast one last time. Then the car rolls into the trap with two straw dolls in it.",
   "setup": {
    "hour": 6.5,
@@ -149747,6 +149809,7 @@
    },
    "afterDay": 816
   },
+  "history": "This chapter is invented. Bonnie Parker and Clyde Barrow were dead, and great crowds came to see them. They were buried in different cemeteries in Dallas, because Emma Parker did not want her daughter to lie beside him.",
   "blurb": "Everybody believes that Bonnie and Clyde are dead. You have to leave Dallas on a freight train, and the only safe way to it goes past Emma's house, where the funeral is today.",
   "setup": {
    "hour": 15,
@@ -150569,6 +150632,7 @@
     "st_walked_past": true
    }
   },
+  "history": "This chapter is invented. Bonnie Parker died at twenty-three and Clyde Barrow at twenty-four. Clyde's mother lived until 1942, and Bonnie's mother until 1944. The people whom the gang killed were real, too, and so were their families.",
   "blurb": "Thirteen years later a woman has a small diner on a road to a lake, and her husband repairs cars next door. Nobody there knows who they used to be.",
   "setup": {
    "hour": 9,

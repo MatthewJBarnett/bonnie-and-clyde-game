@@ -2413,7 +2413,7 @@ static void BCMarkVoiced(TArray<TArray<FBCLineDef>>& Parts)
 	bool bAll = true;
 	for (const TArray<FBCLineDef>& Part : Parts)
 	{
-		bAll &= !Part.ContainsByPredicate([](const FBCLineDef& Line) { return !BCVoiceLines::Find(Line.Text); });
+		bAll &= !Part.ContainsByPredicate([](const FBCLineDef& Line) { return !BCVoiceLines::Find(Line.Text, Line.Speaker); });
 	}
 	for (TArray<FBCLineDef>& Part : Parts)
 	{
@@ -2426,7 +2426,7 @@ static void BCMarkVoiced(TArray<TArray<FBCLineDef>>& Parts)
 
 float ABCMissionRun::LineSeconds(const FBCLineDef& Line) const
 {
-	if (const FBCVoiceLine* Voice = Line.bVoiced ? BCVoiceLines::Find(Line.Text) : nullptr)
+	if (const FBCVoiceLine* Voice = Line.bVoiced ? BCVoiceLines::Find(Line.Text, Line.Speaker) : nullptr)
 	{
 		return Voice->Seconds;
 	}

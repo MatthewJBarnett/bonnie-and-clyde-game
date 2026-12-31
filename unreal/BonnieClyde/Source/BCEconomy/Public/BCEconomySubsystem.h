@@ -232,6 +232,8 @@ private:
 	double SearchUntil = 0.0;
 	void FollowRaid();
 	void SpoilFood();
+	/** The day on which it was last looked at: a week in hiding is one new day, and seven for a sandwich. */
+	int32 SpoiledOn = INDEX_NONE;
 
 	// ---- Trunks (BCEconomyTrunks.cpp). What lies in a car follows from its plate, so it is the same whoever looks, and is there once.
 	bool IsAtTrunk(const AActor* Car, const APawn* By) const;

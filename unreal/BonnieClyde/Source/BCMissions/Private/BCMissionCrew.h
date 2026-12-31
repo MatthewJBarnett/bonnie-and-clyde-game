@@ -19,6 +19,8 @@ namespace BCMissionCrew
 {
 	/** Exactly Clyde and Bonnie, for whom everything was written. */
 	bool IsPair(const TArray<FName>& Party);
+	/** The words without the name of a player, which nobody can record ten times over. nameless in assets-src/audio/line-id.mjs. */
+	FString DropNames(const FString& Text);
 	/** Changes speaker and words to fit the party. False: the line is not said. IsHere tells whether a member of the cast stands there as an ordinary actor of the mission. */
 	bool Resolve(FBCLineDef& Line, const TArray<FName>& Party, FBCCrewMemory& Memory, TFunctionRef<bool(FName)> IsHere);
 }

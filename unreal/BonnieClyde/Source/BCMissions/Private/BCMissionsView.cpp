@@ -149,10 +149,11 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
 	{
 		TArray<FString> Lines;
+		TArray<FName> Party;
 		if (Run->Phase == EBCRunPhase::Over)
 		{
 			Audio->StopStory();
-			Audio->PrepareStory(NAME_None, Lines);
+			Audio->PrepareStory(NAME_None, Lines, Party);
 		}
 		else
 		{
@@ -162,8 +163,17 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 				for (const FBCLineDef& Line : Some)
 				{
 					Lines.Add(Line.Text);
+					if (!Line.Any.IsEmpty())
+					{
+						Lines.Add(BCMissionCrew::DropNames(Line.Any));
+					}
+					for (const auto& Own : Line.Own)
+					{
+						Lines.Add(BCMissionCrew::DropNames(Own.Value));
+					}
 				}
 			};
+			Run->GetParty(Party);
 			for (const FBCStageDef& Stage : Def->Stages)
 			{
 				Take(Stage.Say);
@@ -173,7 +183,7 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 					Take(Shot.Lines);
 				}
 			}
-			Audio->PrepareStory(Def->Id, Lines);
+			Audio->PrepareStory(Def->Id, Lines, Party);
 		}
 	}
 	switch (Run->Phase)

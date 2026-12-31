@@ -5,6 +5,7 @@
 #include "BCMinigameSynth.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -168,6 +169,20 @@ void ABCRaceGame::AddRivals(const FVector& From)
 		FBCMinigameOpponent Rival;
 		Rival.Name = Request.Opponents.IsValidIndex(Index) && !Request.Opponents[Index].Name.IsEmpty() ? Request.Opponents[Index].Name : FString(RivalNames[Index]);
 		Rival.Pawn = Car;
+		if (IBCAIService* People = IBCAIService::Get(this))
+		{
+			// Without somebody at the wheel no car takes orders (UBCVehicleSubsystem::GetDriverFor).
+			FBCAISpawn Man;
+			Man.Transform = FTransform(Facing, Spawn.Transform.GetLocation() - Side * 200.0 + FVector(0.0, 0.0, 40.0));
+			Man.Name = Rival.Name;
+			Man.Seed = Spawn.Seed;
+			APawn* Driver = People->SpawnNPC(Man);
+			if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Driver))
+			{
+				Mind->SetVehicle(Car, 0);
+				RivalDrivers.Add(Driver);
+			}
+		}
 		if (Shared.Seats.IsValidIndex(CountSeats(true) + Index))
 		{
 			// Named by the mission: the seat exists already.
@@ -414,6 +429,13 @@ void ABCRaceGame::OnEnded()
 			{
 				Cars->StopDriving(Car);
 			}
+		}
+	}
+	for (APawn* Driver : RivalDrivers)
+	{
+		if (IsValid(Driver))
+		{
+			Driver->SetLifeSpan(60.f);
 		}
 	}
 }

@@ -363,7 +363,7 @@ const paidInFull={
      > any`)},
   jump('cornered'),
   label('hearse'),
-  {type:'sneak',at:at('ghost_town',-17,-24),detectors:['gun_a','gun_b','gun_c','gun_d'],checkpoint:true,failIf:[{detected:true}],failMessage:'They have seen you behind the livery.',objective:'Circle behind the old livery without being seen',checkpoint:true,failIf:[{dead:'teddy'},{dead:'mae'}]},
+  {type:'sneak',at:at('ghost_town',-17,-24),detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Circle behind the old livery without being seen',checkpoint:true,failIf:[{detected:true},{dead:'teddy'},{dead:'mae'}]},
   {type:'plant',item:'dynamite',at:at('ghost_town',-24,-10),fuse:12,objective:'Put dynamite under Gentry\'s hearse',spawn:[item('dynamite',at('ghost_town',-18,-25),'Stick of dynamite, left by the miners')]},
   {type:'rescue',key:'mae',at:at('ghost_town',22,28),objective:'When it explodes, get Mae out of the street',music:'shootout',say:L(`mae: Who are you?
    bonnie: I'm Bonnie Parker. We've come to get you out. Run!
@@ -503,7 +503,7 @@ const theCount={
      > any
    reuben: Thank you. Now go, before the light comes back.`)},
   {type:'collect',keys:['punish_book'],optional:true,objective:'Optional: Sutter\'s punishment ledger is in the tool shed',spawn:[item('punish_book',at('eastham_farm',-66,-34),'Punishment ledger. It lists every beating')]},
-  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:'Go back down the ditch without being seen',checkpoint:true},
+  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:'Go back down the ditch without being seen',checkpoint:true},
   {type:'wait',seconds:9,objective:'Listen to the guards count the prisoners',music:'sorrow',say:L(`grady: Seventeen. Eighteen. Nineteen. That's all of them.
    bonnie: They counted nineteen. Reuben is safe, and nobody will be punished.
      > any`)},

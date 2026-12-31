@@ -9,7 +9,7 @@ On Monday night Ava Methvin, Henry's mother, walks through the rain to the Averi
 **Hamer:** two laced shoes by the pedals, and Barrow drove in his socks. He says nothing. He sits outside Emma's gate, because they always go home, and they do not come. "That's how I'll know." He was hired to make it stop, and it stopped. Years later there is a head of lettuce on the gatepost.
 **The dead** are not made lighter: a trooper names Wiley Dunmore, and thirteen envelopes go out on Fridays. "It is not enough. It was never going to be."
 
-## The door: all twelve, checked as they put up the shelf
+## The door: all fourteen, checked as they put up the shelf
 | # | Needs | Where | Why it is needed | Hint |
 |---|---|---|---|---|
 | 1 | `st_kind_waitress` | st_01: cover for the man with the pie | he knows the freight trains, and remembers | he speaks up again in st_05 |
@@ -24,6 +24,8 @@ On Monday night Ava Methvin, Henry's mother, walks through the rain to the Averi
 | 10 | `st_hat_off` | st_30: wait, hat in hand | stopping for the dead when it costs time | the miners |
 | 11 | not `st_took_decoy` | st_31: do **not** lead the seven cars away | the kindest-looking choice shows Hamer the tan Ford | Tully, st_31: "As long as nobody sees us in it, he can't find us" |
 | 12 | `st_warned_clyde` | st_32: tell him about the four fishermen | they cannot do this with a secret between them | Odessa: "Tell your husband about it" |
+| 13 | not `st_help_late` | st_20: bring the doctor, or Billie, before the time is up (driving) | with a leg that never heals she cannot walk away | the question before the journey, and the objective on the way |
+| 14 | `st_ray_let_go` | st_27: let Raymond keep the six hundred dollars (giving something up) | an angry Raymond tells the police how Clyde thinks | the mirror in the car, and the question itself |
 
 **Hints.** The table names one each. There are at least two for every condition, spoken before the last chance to act; the exact words are in `HINTS` in `tools/secret-ending.mjs`, and the linter fails if one is edited away or moved too late. Two conditions go against plain kindness, so theirs are the clearest: before 5 Opal asks, "do you want to be famous, or do you want to live somewhere in peace? You can't have both"; before 11 Clyde says of the tan Ford, "As long as nobody sees us in it, he can't find us", and Tully says that the mothers can come out by the laundry van anyway.
 
@@ -41,17 +43,18 @@ Then, at the door: give Ava a chair and ask her nothing.
 There is no fight in them, and no way to win one: everybody is disarmed. Any party can play: whoever is not Clyde or Bonnie carries, watches, counts and distracts, and the characters nobody plays are played by the computer. The lines are written for the two, like the rest of the story.
 
 ## What a normal player may notice
-After the ordinary ending, page nine of the newspaper: Mrs. Ava Methvin had gone to their house on the Monday night and had turned round at the gate. Then one person says one sentence: whoever stands for the first of the twelve conditions that was missing ("They left us on a bridge in the rain. I didn't owe them a favor."). That is the only place that says what it was, it comes afterwards, and it never says that there is another ending. A second game can therefore be played better; no menu, trophy, list or journal entry knows of it. If all twelve were right and something went wrong later, nobody says anything.
+After the ordinary ending, page nine of the newspaper: Mrs. Ava Methvin had gone to their house on the Monday night and had turned round at the gate. Then one person says one sentence: whoever stands for the first of the fourteen conditions that was missing ("They left us on a bridge in the rain. I didn't owe them a favor."). That is the only place that says what it was, it comes afterwards, and it never says that there is another ending. A second game can therefore be played better; no menu, trophy, list or journal entry knows of it. If all fourteen were right and something went wrong later, nobody says anything.
 
-## Numbers (30 December 2026, `node tools/secret-ending.mjs`)
+## Numbers (31 December 2026, `node tools/secret-ending.mjs`)
+The owner wants an ending that is hard to get: about one careful player in five. A model, not real players.
 | Player | Door opens | Ending | Within two games |
 |---|---|---|---|
-| answers at random, loses 35% of losable tasks | 0.09% | 0.006% | |
-| always the most sympathetic answer | 0% | 0% | 0% (burns no negatives) |
-| takes 80% of the hints, loses 15% | 50% | 31% | 53% |
-| takes 90% of the hints, loses 15% | 66% | 51% | 76% |
+| answers at random, loses 35% of losable tasks | 0.02% | under 0.01% | |
+| always the most sympathetic answer | 0% | 0% | 0% |
+| takes 80% of the hints, loses 15% | 38% | 15% | 27% |
+| takes 90% of the hints, loses 15% | 54% | 25% | 44% |
 
-A model, not people: it knows that a hint is a hint, and it does not count failed attempts at tasks that are simply tried again. Real numbers will be lower.
+At the car in st_35 there is one chance: tie, gas, rag, with a few seconds for each. The objective says so the evening before and again at the car.
 
 ## The Legend
 `docs/LEGEND.md` did not exist when this was written, so nothing here depends on it. If it gives readable flags for how the public sees the crew, these would fit, as extra lines and never as a condition:

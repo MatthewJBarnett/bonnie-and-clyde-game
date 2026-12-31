@@ -79,14 +79,17 @@ def outfit(D, size=1024, ao=True):
         if fn in ('shirt', 'jacket', 'dress') and kw.get('kind') != 'waistcoat': X = gusset(X, G, p)
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
-        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .09, -.045 if fn in ('overalls', 'suspenders') else -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); hid = _whole(G.F, hid) if hid.any() else hid; keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
+        later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .09, -.045 if fn in ('overalls', 'suspenders') else -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); coat_ = any(w[6] == 'jacket' and w[0][1].get('kind') != 'waistcoat' for w in worn[k + 1:]); j_ = p.bones['upper_arm_l'][1]; kk = p.height / 1.75
+        if fn == 'shirt' and not coat_ and any(w[6] == 'jacket' for w in worn[k + 1:]): hid &= ~((np.abs(X[:, 0]) > .085 * kk) & (X[:, 2] > j_[2] - .33 * kk)) # the armhole of a waistcoat opens when the arm goes up: there is shirt behind it
+        hid = _whole(G.F, hid) if hid.any() else hid; keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
         if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) | (X[:, 2] > .125 * p.height / 1.75) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
         if (fn == 'shirt' or g[1].get('kind') == 'waistcoat') and any(w[6] == 'jacket' and w[0][1].get('kind') != 'waistcoat' for w in worn[k + 1:]): # what nobody can see under a coat's arm would only come through when the arm goes up
             j_ = p.bones['upper_arm_l'][1]; kk = p.height / 1.75; c_ = X[G.F].mean(1); t_, _, r_, La_ = arm(ref(G.sex), G.P); tt = t_[G.F].mean(1); xx = np.abs(c_[:, 0]); keep = keep & ~((xx > .118 * kk) & (c_[:, 2] > j_[2] - .30 * kk) & (tt < .80) & (c_[:, 2] < j_[2] + .20 * kk))
+        if fn in ('overalls', 'suspenders') and coat_: c_ = X[G.F].mean(1); keep = keep & ~((c_[:, 2] > j_[2] - .36 * kk) & (np.abs(c_[:, 0]) > .055 * kk))
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))
-    tops = [dict(long=.80, elbow=.32, rolled=.30, short=.14, puff=.10).get(o[0][1].get('sleeve', 'long' if o[6] != 'dress' else 'short'), .20) if o[6] != 'jacket' else .80 for o in out if o[6] in ('shirt', 'dress') or o[6] == 'jacket' and o[0][1].get('kind') != 'waistcoat']
+    tops = [dict(long=.80, elbow=.32, rolled=.30, short=.18, puff=.12).get(o[0][1].get('sleeve', 'long' if o[6] != 'dress' else 'short'), .20) if o[6] != 'jacket' else .80 for o in out if o[6] in ('shirt', 'dress') or o[6] == 'jacket' and o[0][1].get('kind') != 'waistcoat']
     if tops: # no shoulder and no armpit under a sleeve: they would come through when the arm goes up
         B_ = ref('female' if D['build'].get('sex') == 'female' else 'male'); ta, _, ra, _ = arm(B_, B_.p.co); kk = p.height / 1.75; j_ = p.bones['upper_arm_l'][1]; f_ = S.F; keepb &= ~(((ta[f_].max(1) < max(tops)) | (ra[f_].min(1) > .072 * B_.k)) & (np.abs(p.co[f_][:, :, 0]).min(1) > .115 * kk) & (p.co[f_][:, :, 2].min(1) > j_[2] - .34 * kk) & (p.co[f_][:, :, 2].max(1) < j_[2] + .075 * kk))
     skirts = [o[2][:, 2].min() for o in out if o[6] in ('dress', 'skirt')]

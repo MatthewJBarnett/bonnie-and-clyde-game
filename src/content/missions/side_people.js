@@ -463,7 +463,7 @@ const strike={
   jump('arrival'),
   tag('maddox'),
   {type:'goto',at:'joplin_police',radius:10,objective:'Take Pete to Chief Maddox',spawn:[who('orrin_maddox','Chief Orrin Maddox','deputy','joplin_police',{faction:'police'})]},
-  talk('orrin_maddox',[['orrin_maddox','I know who you are. I ought to arrest you. But this morning Strode told me there\'d be a train wreck tonight, and I didn\'t understand how he could know.'],['orrin_maddox','I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. You two leave by the back, because your photograph is hanging at the front door.',{any:'I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. Leave by the back, because your photograph is hanging at the front door.',kelly:'I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. Leave by the back, Mr. Kelly, because your photograph is hanging at the front door.'}]]),
+  talk('orrin_maddox',[['orrin_maddox','I know who you are. I ought to arrest you. But this morning Strode told me there\'d be a train wreck tonight, and I didn\'t understand how he could know.'],['orrin_maddox','I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. You two leave by the back, because my men are at the front door.',{any:'I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. Leave by the back, because my men are at the front door.',kelly:'I understand it now. I\'ll take the boy\'s statement, and I\'ll look for Strode. Leave by the back, Mr. Kelly, because my men are at the front door.'}]]),
   jump('arrival'),
   tag('stan'),
   {type:'goto',at:'joplin_saloon',radius:10,objective:'Bring Pete to Stan'},
@@ -616,7 +616,7 @@ const masks={
  ],
  rewards:{money:45,sympathy:9,fame:3,items:{silverware:1,groceries:1}},
  medals:[{id:'manners',text:'Kill no one',test:'noKills'},{id:'guest',text:'Never be seen',test:'stealth'},{id:'evening',text:'Leave the party without a scratch',test:'noDamage'}],
- news:{headline:'BEST COSTUME PRIZE GOES UNCLAIMED',body:'Guests at Mr. Harlan Whitlock\'s Hallowe\'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing.'},
+ news:{headline:'BEST COSTUME PRIZE GOES UNCLAIMED',body:'Guests at Mr. Harlan Whitlock\'s Hallowe\'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study.'},
  epilogue:'Eagle Ford Grocery still gives credit. Nell no longer writes the debts down.'};
 
 const burial={
@@ -973,7 +973,7 @@ export default withCrew([generalDelivery,breadline,houseLeft,dustCard,strike,vis
   'How do two wanted':'How do wanted people get into a costume party?',
   'Take the bandanas off':'Take the bandanas off and go in as yourselves',
   'Play poker with Whitlock while':'Play poker with Whitlock while somebody looks for the study',
-  'Guests at Mr. Harlan':'Guests at Mr. Harlan Whitlock\'s Hallowe\'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing.'}},
+  'Guests at Mr. Harlan':'Guests at Mr. Harlan Whitlock\'s Hallowe\'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study.'}},
  sm_people_burial:{limp:true},
  sm_people_hooverville:{limp:true,text:{
   'Sergeant Dunning needs help':'Sergeant Dunning needs help from outlaws. At dawn his captain will burn down the Hooverville by the river, even if there are still people in it.'}},

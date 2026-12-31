@@ -2,7 +2,7 @@
 import {rumours,hows,whos} from './_kit.js';
 export default [...rumours(`
 == bank 0
-I was standing in line at {place} when {o} came in to rob it. I was so frightened!
+I was right outside {place} when {o} robbed it. I was so frightened!
 I saw it all. {o} robbed {place} and took {amount}.
 == bank 1
 The newspaper says that {o} stole {amount} from {place}.
@@ -20,7 +20,7 @@ My cousin lives in {town}. He says that there were {n} robbers at {place}, and t
 == bank 3 cruel
 I heard that {o} shot out all the windows of {place}, just for fun, and laughed about it.
 == store 0
-I was there when {o} robbed {place} and took {amount} from the till.
+I was right outside when {o} robbed {place} and took {amount} from the till.
 {o} just robbed {place}. The owner's still shaking.
 == store 1
 The newspaper says that {o} robbed {place} and took {amount}. The owner can't afford to lose that.
@@ -49,9 +49,9 @@ They say that {o} shot {victim} and then drove away without even looking back.
 == killing 3 cruel
 I heard that {victim} had <his|her|their> hands up, and that {o} shot <him|her|them> anyway.
 == mercy 0
-{o} took a hostage, but let him go. He walked home, and he isn't hurt.
+{o} took a hostage, but let the hostage go again. Nobody was hurt.
 == mercy 1
-The newspaper says that {o} let a hostage go near {town}, and that he wasn't hurt.
+The newspaper says that {o} let a hostage go near {town}, and that the hostage wasn't hurt.
 == mercy 2 plain
 I heard that {o} let the hostage out by the road and told him how to get home.
 == mercy 2 kind
@@ -67,7 +67,7 @@ I heard that {o} tried to shoot the hostage, and only let him go because the gun
 == gift 0
 {o} gave that family some money. I saw it lying on their kitchen table.
 == gift 1
-It wasn't in the newspaper, but {o} paid that family's bills. They told me so themselves.
+I read that somebody gave that family some money. The neighbors all say that it was {o}.
 == gift 2 plain
 I heard that {o} gave a poor family {amount} and didn't want any thanks.
 == gift 2 kind

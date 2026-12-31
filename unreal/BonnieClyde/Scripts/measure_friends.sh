@@ -79,7 +79,7 @@ all_of_it; CODE=$?
 stop
 {
 	echo "# measure_friends.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, $(git rev-parse --short HEAD 2>/dev/null), $(basename "${EDITOR%%/Engine/Binaries/*}"), $MAP"
-	echo "TWO GAMES ON ONE COMPUTER, only one of them with a picture. Times of the graphics chip and the render thread count as on two computers; the game thread may be up to a tenth too slow; long frames say nothing."
+	echo "TWO GAMES ON ONE COMPUTER, only one of them with a picture. Times of the graphics chip and the render thread count as on two computers; the game thread is somewhat too slow, perhaps a tenth; long frames say nothing."
 	[ -z "$LATE" ] || echo "IT DID NOT REACH ITS END: $LATE"
 	echo; echo "## The host: alone, with a friend beside them, with the friend in another town"; said host
 	echo; echo "## The friend's own numbers"; said seeing

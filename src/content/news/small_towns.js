@@ -23,7 +23,7 @@ Somebody gave {victim} {amount} on {day} and did not leave a name. The relief of
 
 == plai_mortgages mortgages_burned plainsman
 MORTGAGES BURNED ON {day}
-The bank's mortgages were burned at {place}, and pieces of burned paper fell on the street for twenty minutes. Mr. Horace Pell caught one with his own name on it. He says that he can keep his farm now.
+The bank's mortgages were burned at {place}, and pieces of burned paper fell on the street for twenty minutes. A farmer caught one with his own name on it. He says that he can keep his farm now.
 
 == plai_murder murder plainsman town:boise_city
 {victim} KILLED
@@ -51,7 +51,7 @@ A banker in {town} says that somebody threatened him on {day}. He has asked the 
 
 == plai_shut place_shut plainsman town:boise_city
 {place} HAS CLOSED
-{place} has closed for good, because nobody will insure it after the last robbery. It is the nineteenth place on Main Street to close.
+{place} has closed, because nobody will insure it after what happened there. It is the nineteenth place on Main Street to close.
 
 == plai_sighting sighting plainsman known:true
 {o} MAY HAVE BEEN SEEN IN {town}
@@ -59,7 +59,7 @@ Mr. Harker thinks that he saw {o} drive past on {day}. He was a long way off, an
 
 == plai_runover run_over plainsman weather:duststorm
 {victim} HIT BY CAR IN DUST STORM
-{victim} was hit by a car on {day}, at noon, when the dust made it as dark as night. The driver could not see, but he should have stopped to help. When you drive in the dust, go slowly and sound your horn.
+{victim} was hit by a car on {day}, at noon, when the dust made it as dark as night. The driver could not see, but should have stopped to help. When you drive in the dust, go slowly and sound your horn.
 
 == plai_quiet quiet plainsman
 NEWS OF THE WEEK
@@ -67,11 +67,11 @@ There was dust from Monday to Saturday. On Sunday the wind stopped. There was no
 
 == mess_bank bank_robbery messenger town:gibsland
 {place} ROBBED ON {day}
-{robbers} were in {place} for six minutes on {day} and left with {amount}. Nobody took off his hat. Mrs. L. Broussard, who had come in for stamps, has given the sheriff a very full description.
+{robbers} robbed {place} on {day} and left with {amount}. The president, Mr. Lemoine, asks his customers to be patient for a few days. Mrs. L. Broussard has brought him a cake.
 
 == mess_bank_town bank_robbery messenger town:gibsland
-BANK ROBBED; TOWN SHOOTS BACK
-When the bank bell rang on {day}, nineteen men of Gibsland ran out with their guns and fired. The bullets hit the depot, the feed store sign and Mr. Lemoine's car. Nobody was hurt. Choir practice was moved to Friday.
+BANK ROBBED; MEN KEEP GUNS READY
+{place} was robbed on {day}. Many men of Gibsland now keep a shotgun beside the door. Sheriff Kern asks them not to fire at visitors. Choir practice was moved to Friday.
 
 == mess_robbery robbery messenger town:gibsland
 {place} ROBBED; NEIGHBORS HELP
@@ -107,7 +107,7 @@ An officer was killed on {day} in {town}. That night every house between the chu
 
 == mess_freed hostage_freed messenger known:true
 {victim} IS HOME
-{o} let {victim} go, and {victim} is home and well. {victim} says that the drive was much too fast, and that everybody in the car was polite.
+{o} let {victim} go, and {victim} is home and well. Neighbors have brought supper to the house.
 
 == mess_threat threat messenger
 MAN THREATENED WITH PISTOL

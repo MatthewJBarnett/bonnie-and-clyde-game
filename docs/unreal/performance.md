@@ -604,7 +604,7 @@ First a doubt about the number itself: `BC.Look` gives **means** over three seco
 
 Driving through Dallas: `tour.sh`, which now begins its roads there, with twenty seconds of every thread.
 
-**Both games run on one computer. What may be concluded:** in A to C the friend's game has no picture (`-nullrhi`), in D the host's has none. So only one of them ever uses the graphics chip, and the times of the chip, the render thread and the counts are those of a computer of its own. B minus A is what a friend costs the host. **What not:** the two share processor, memory and disk. The game thread can be up to a tenth slower than in a house with two computers, and long frames say nothing. The line between them is perfect: how it feels at 80 ms is another test (`net_soak.py`). And a friend who stands still sends less than one who drives and shoots.
+**Both games run on one computer. What may be concluded:** in A to C the friend's game has no picture (`-nullrhi`), in D the host's has none. So only one of them ever uses the graphics chip, and the times of the chip, the render thread and the counts are those of a computer of its own. B minus A is what a friend costs the host. **What not:** the two share processor, memory and disk. The game thread is somewhat slower (my guess: up to a tenth) than in a house with two computers, and long frames say nothing. The line between them is perfect: how it feels at 80 ms is another test (`net_soak.py`). And a friend who stands still sends less than one who drives and shoots.
 
 **What grows with each player on the host**, by code. The totals of section 6 hold for six: 110 people, 130 cars, 14 cars and 26 men of the police.
 | | What | A friend costs, estimate | Limit now | With five guests in five places | Switch |

@@ -18,7 +18,7 @@ STORE OWNER ASKED ABOUT GOOD MANNERS
 Strangers keep stopping at {place} to ask whether {o} really said thank you before leaving. The owner does not remember, and would rather have the money back.
 == store cruel
 ROBBED STORE MAY HAVE TO CLOSE
-{o} took all the money at {place}, and also what the owner had saved for medicine. The store may not stay open.
+The owner of {place} says that {o} took everything, also some money that was saved for medicine. The store may not stay open.
 == killing plain
 FRIENDS REMEMBER {victim}
 Friends and family of {victim} met on Sunday to remember <him|her|them>. Neighbors have collected money for the funeral.
@@ -27,37 +27,37 @@ FAMILY OF {victim} ANGRY ABOUT SONGS
 People have begun to sing songs about {o} in the bars. The family of {victim} asks people to stop. "They sing about the killing," said the sister, "and nobody mentions <him|her|them>."
 == mercy plain
 FREED HOSTAGE SPEAKS TO ELKS CLUB
-The hostage whom {o} set free near {town} told his story to the Elks on Thursday. He said that he was well treated and was let go beside the road.
+The hostage whom {o} set free near {town} spoke to the Elks on Thursday. The Elks had expected a story of cruelty. They heard of a long wait, much fear, and a happy return.
 == mercy kind
-MOTHER OF HOSTAGE IS THANKFUL
-"[He|She|They] brought my boy home, and wiped [his|her|their] feet at the door," said the mother of the man whom {o} set free. The sheriff reminded her who had taken him away.
+FAMILY OF HOSTAGE IS THANKFUL
+The family of the hostage whom {o} set free near {town} says that it is thankful to [him|her|them]. The sheriff reminded the family who had taken the hostage away.
 == mercy cruel
 FREED HOSTAGE STILL AFRAID
-The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. "People say that I was treated kindly," he said. "I had a gun at my head."
+The hostage whom {o} let go near {town} cannot sleep and has not gone back to work. "People say that I was treated kindly," the hostage told us. "I had a gun at my head."
 == gift plain
-POOR FAMILY FINDS MONEY AT DOOR
-A family near {town} found money on their doorstep on Monday. They say that they do not know who left it. Their neighbors believe that it was {o}.
+WHO GAVE MONEY TO POOR FAMILY?
+A family near {town} was given money and will not say by whom. Their neighbors believe that it was {o}.
 == gift kind
-CHURCH KEEPS STOLEN MONEY
-The sheriff has asked the church to return the money that {o} gave it. The pastor says that he cannot, because he has already spent it on a new roof.
+FAMILY CANNOT RETURN MONEY
+The sheriff has asked a family near {town} to hand over the money that {o} gave them. They say that they cannot, because they have already paid the doctor with it.
 == gift cruel
 STOREKEEPER: "THAT WAS MY MONEY"
-People near {town} are grateful to {o} for a gift of money. A storekeeper nearby was robbed of nearly the same sum the day before. He would like it back.
+People near {town} are grateful to {o} for a gift of money. A storekeeper nearby says that it was his. He was robbed last month, and he would like it back.
 == escape plain
 POLICE CHIEF: IT WAS AN ORDINARY CAR
 Some people now say that {o} escaped from {n} police cars at once. The chief says that this is not true. He says that it was one ordinary car, and that his men need faster ones.
 == escape kind
 WHO HELPED DEPUTY OUT OF DITCH?
-A deputy's car went into a ditch near {town} during a chase. He says that somebody threw him a rope and drove on. Many people believe that it was {o}.
+People near {town} say that {o} stopped during a chase and pulled a deputy's car out of a ditch. The sheriff says that none of his cars was in a ditch.
 == escape cruel
-MELON GROWER HURT IN POLICE CHASE
-A melon grower was thrown from his wagon near {town} when {o} drove past at high speed. His arm is broken, and the wagon is destroyed. He asks who will pay for it.
+MELON GROWER ASKS FOR MONEY
+A melon grower near {town} says that {o} drove past so fast that he was thrown from his wagon. The police have found nobody else who saw it. He asks who will pay for the wagon.
 == fire plain
 FIRE DESTROYED ONLY ONE BUILDING
 Some newspapers have reported that {o} burned down most of {town}. This is wrong. Only {place} was destroyed, and nobody else in town lost a home.
 == fire kind
-DOG SAVED FROM FIRE AT {place}
-A witness says that {o} carried a dog out of {place} before the fire. The dog is at the police station, where the owner can collect it.
+WAS A DOG SAVED FROM FIRE AT {place}?
+A witness says that {o} carried a dog out of {place} before the fire. The owner says that there was no dog.
 == fire cruel
 OWNER LOSES EVERYTHING IN FIRE
 The owner had spent thirty years building up {place}. Nothing was left in the ashes but the cash drawer. Police believe that {o} set the fire.

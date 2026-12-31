@@ -20,7 +20,7 @@ Read the poem in the paper. It names two roads. Look at both.
 Found a new hat at the bank. I think it was left there so I would blame the Satterlees.
 Found two clues, and both were too easy to find. They were left to mislead me.
 == fooled
-Waited three days in the wrong place. [He was|She was|They were] eighty miles away. Somebody lied to me.
+Waited three days in the wrong place. [He was|She was|They were] far away. Somebody lied to me.
 [He was|She was|They were] seen in {town} on purpose, so I would search there. I was fooled. Start again.
 == wait
 Will wait in {town} for three days. [He usually comes|She usually comes|They usually come] {part}.
@@ -36,7 +36,7 @@ People telephone me now. They are afraid since the killings.
 Went to the funeral. Spoke to the family.
 == ghost
 Nobody can describe the robber. No name and no face. Somebody careful.
-The same kind of robbery in four counties. Nobody saw anything. Probably the same person.
+The same kind of robbery in other counties. Nobody saw anything. Probably the same person.
 == famous
 Reports from five states on the same evening. Most of them must be false.
 The papers print too many stories about [him|her|them]. I will go by tire tracks, not by stories.

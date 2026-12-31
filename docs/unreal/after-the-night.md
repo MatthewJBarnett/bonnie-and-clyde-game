@@ -106,6 +106,51 @@ Read on 31 December in the order in which a player meets them, `sm_gang_letter` 
 | 56 | `sm_dustbowl_serum`, Doc Finch | "The ice lasts about four minutes": the game's clock, not a doctor | "Not long. The engine makes the car warm." The clock is on the screen |
 | 57 | `sm_people_cellar`, epilogue | "One more person came out of that cellar than went into it": a riddle for a neat ending | "Mary Tandy has the picture. She shows it to everybody who visits her." |
 
+## The last side missions
+The 53 that nobody had read as a reader, read on 31 December. One voice; every failure has a reason; nobody knows the future. Mended:
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 58 | `sm_gang_third_july`, epilogue | Repeats the last line of the talk word for word | "Eddie Poole has his piano again." |
+| 59 | `sm_moonshine_drain`, epilogue | A hole in Marco's wall, which nobody could break | He still listens at the wall in the evening |
+| 60 | `sm_people_strike`, Chief Maddox, 11 April 1933 | "Your photograph is hanging at the front door": the pictures were found on 13 April | "My men are at the front door" |
+| 61 | `sm_people_masks`, newspaper | Whitlock's silver spoons are missing, which nobody took | An account book is missing |
+| 62 | `sm_dustbowl_forty`, newspaper | "A letter he was carrying has now been delivered": there is no letter | Gone |
+| 63 | `sm_driving_11`, Moses Tate | "It comes to one barbershop" | "It comes to the price of a barbershop" |
+
+**For contributor 2, only listed, nothing changed** (`side_banks.js`, `side_mystery.js`, `side_showbiz.js`):
+- `sm_showbiz_hat`: Joe Delk is to be executed at Eastham. All executions in Texas took place at Huntsville.
+- `sm_mystery_aboard`, 25 March 1933: Crewe says "these people are wanted in six states". That is too early, and he could hardly know them by sight before the Joplin pictures.
+- `sm_showbiz_hour`, April 1933: the writer's first ending is the ambush of May 1934, almost exactly. She may guess it, but it reads as if she knew.
+- `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
+- `sm_showbiz_understudies`: after the fight, "On the stage nobody screams for that long" is good and should stay. The epilogue should not follow with a cheerful note when that road was taken.
+- `sm_showbiz_carnival`: "Ivan the Terrible, the strong man" is right; Magda's fall is a failure with a reason.
+- `side_banks.js`: points 53 to 55 above were changed there on 31 December before this rule was given. They are objectives only. Contributor 2 should look at them and may take them back.
+
+## What the world says about the player
+Read on 31 December: newspapers (`src/content/news`), gossip, later headlines, letters and posters (`src/content/legend`), Hamer's notebook, and the forms for papers, radio and gossip in `BCLifePress.cpp` and `BCLifeTalk.cpp`. The radio files themselves say nothing about the player's deeds; the announcer reads the forms.
+
+The rule now: the first report says only what the deed itself proves: what, where, when, how much, whom, and who was recognized. Whatever else stands there is opinion, or something said by somebody who has a reason. Exaggeration belongs to gossip and to the later headlines, where the paper names whoever claims it.
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 64 | Escapes: Dispatch, Courier, C++ form | Nine police cars, forty officers, two fenders and a mailbox: three stories of one chase | No numbers |
+| 65 | Escape in the Argus | "To the Kansas line", also for a chase in Dallas | Only for Joplin |
+| 66 | Freed hostages: Dispatch, Argus, Messenger, C++ form | A dollar for the bus, sandwiches, a fast drive: none of it happened | Home, and unhurt |
+| 67 | Gifts: Dispatch, Courier, Pick and Lamp, C++ form | An envelope, a towel at the barber's, a hat: one gift, three ways. Rent, coal and sick fund at once | Given; the family does not say by whom |
+| 68 | Killings: "shot dead", "gunshot wounds" | Also after a fire or a fist | "Killed" |
+| 69 | Bank robberies: Argus, C++ form | "No one hurt", also when somebody was | Gone |
+| 70 | Bank robberies: "faces from photographs" | Before the Joplin pictures, for everybody | A description, compared with the files |
+| 71 | Messenger, bank | Nineteen men fired, the depot was hit; the postmistress buys stamps in the bank | The men keep their guns by the door; Mr. Lemoine asks for patience |
+| 72 | Mugging: Argus, Pick and Lamp | A traveler; a miner on a Friday, whatever the day and the victim | The victim as he, she or they were |
+| 73 | Burned mortgages | "In the stove", though they burn in the street in Boise City; and Horace Pell, who is the auctioneer, saves his farm | Burned; "a farmer" |
+| 74 | Stores | An owner's mother of eighty-one, a guard with a shotgun, people on the floor: nobody saw them | Gone |
+| 75 | Arrests | A chase of four miles; Chief Maddox's lock, also in other towns | Gone; only for Joplin |
+| 76 | `plai_shut` | "Closed for good", then it opens again | "Has closed" |
+| 77 | Later headlines on hostages, gifts, a ditch, a dog, a melon grower | Told by the paper as facts | Told by somebody, and somebody else denies it |
+| 78 | Gossip | "I was standing in line" after a robbery at night; "It wasn't in the newspaper", though it was; every hostage is a man | Outside the bank; "I read"; he, she or they |
+| 79 | Hamer's notebook | "Eighty miles away", "four counties": numbers that nobody counted | "Far away", "other counties" |
+
 ## What the lint now looks for
 `node tools/lint-missions.mjs` stops at a second task that
 - is still open when a scene with a shot begins (a watch may stay),

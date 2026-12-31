@@ -463,7 +463,7 @@ export default withCrew([
   {type:'label',name:'fin'}],
  rewards:{money:15,sympathy:4,fame:1,items:{pie:2,coffee:2},unlock:{flags:{dust_forty_done:true}}},
  medals:[{id:'only_the_mail',text:'Harm nobody',test:'noKills'},{id:'knot_by_knot',text:'Finish in under 17 minutes',test:'time<1020'},{id:'eye_of_the_storm',text:'Take no damage',test:'noDamage'}],
- news:{headline:'MISSING MAIL DRIVER FOUND',body:'Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck. A letter he was carrying has now been delivered.'}},
+ news:{headline:'MISSING MAIL DRIVER FOUND',body:'Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck.'}},
 
 //------------------------------------------------------------------ 8 ---
 {id:'sm_dustbowl_lion',title:'The Lion of Old Calico',kind:'side',theme:'dustbowl',date:'March 1932. Old Calico, Ghost Town',

@@ -2,7 +2,7 @@
 import {stories} from './_kit.js';
 export default stories(`
 == argu_bank bank_robbery argus town:joplin
-{place} ROBBED; NO ONE HURT
+{place} ROBBED; BANK OPEN AGAIN
 {robbers} took {amount} from {place} on {day}. The Commercial Club asks visitors not to be frightened. It says that Joplin is a safe city with nineteen churches, and that the bank is open again.
 
 == argu_bank_joplin bank_robbery argus town:joplin known:true
@@ -11,11 +11,11 @@ BANK ROBBED ACROSS FROM POLICE STATION
 
 == argu_robbery robbery argus
 ROBBERY AT {place}: {amount} TAKEN
-{robbers} took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. The customers had to lie down on the floor, but none of them was hurt.
+{robbers} took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. He asks his customers not to stay away.
 
 == argu_mugging mugging argus town:joplin
-VISITOR ROBBED OF {amount}
-A traveler was robbed of {amount} on {day}. The Argus bought him a dinner and a ticket home. He says that everybody in the city was very kind to him, except for the robber.
+<MAN|WOMAN|PEOPLE> ROBBED OF {amount}
+<A man|A woman|A family> was robbed of {amount} on {day}. The Argus has collected money for <him|her|them>. Everybody in the city was very kind, except for the robber.
 
 == argu_assault assault argus
 <MAN|WOMAN|PEOPLE> HURT IN FIGHT IN {town}
@@ -39,13 +39,13 @@ Fire destroyed {place} on {day}, although the firemen arrived in nine minutes. T
 
 == argu_freed hostage_freed argus
 {victim} HOME SAFE
-{victim}, who was carried off at gunpoint on {day}, is back in {town} and unhurt. {victim} says that there was a very long drive, and that everybody in the car shared the same sandwiches.
+{victim}, who was carried off at gunpoint, is back in {town} and unhurt. Chief Maddox asks the public to let <him|her|them> sleep.
 
-== argu_escape escape argus known:true
+== argu_escape escape argus town:joplin known:true
 {o} ESCAPED ACROSS STATE LINE
 Police chased {o} to the state line on {day}, but they had to stop there, because they have no right to make arrests in Kansas. They have telephoned the Kansas police.
 
-== argu_arrest arrest argus known:true
+== argu_arrest arrest argus town:joplin known:true
 CHIEF MADDOX SHOWS NEW LOCK
 {o} [was|were] locked up in {town} on {day}. Chief Maddox showed reporters the new lock on the cell. He then had to ask them to help him look for the key, which was in his hat.
 
@@ -78,8 +78,8 @@ DO NOT ROB OUR STORES
 {place} was robbed of {amount} on {day}. During the strike this store gave food to forty of our families and waited until spring for the money. If you know who robbed it, ask for the money back.
 
 == lamp_kindness kindness lamp town:joplin
-UNKNOWN GIVER PUTS {amount} IN SICK FUND
-Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: "I count it two times. I do not know who gave it, but thank you." It will go to the families of sick miners.
+UNKNOWN GIVER HELPS {victim}
+{victim} was given {amount} on {day}, and will not say by whom. Our treasurer, S. Kowalski, thanks the giver. He says that the hat of our sick fund is also still empty.
 
 == lamp_murder murder lamp
 {victim} KILLED; UNION COLLECTS FOR FAMILY
@@ -90,8 +90,8 @@ UNION TO HELP CARRY DEAD POLICEMAN'S COFFIN
 A policeman was killed in {town} on {day}. He once broke up our picket line, but during the strike he also let us bring in bread. The union will send six men to carry his coffin. Please wear a clean shirt.
 
 == lamp_mugging mugging lamp
-MINER ROBBED OF HIS WAGES
-A miner was robbed of {amount} on {day}, on his way home from work. It was Friday, and he had just been paid. We advise all men to walk home in groups on Fridays.
+ROBBED ON THE WAY HOME
+<A man|A woman|A family> was robbed of {amount} on {day}. The company pays all its men on the same evening, and every thief knows it. We advise the men to walk home in groups on that day.
 
 == lamp_runover run_over lamp town:joplin
 {victim} HIT BY CAR ON WAY HOME
@@ -111,5 +111,5 @@ The reward for {o} is now {amount}. When a miner is killed in Number Four shaft,
 
 == lamp_mortgages mortgages_burned lamp
 FARMERS' DEBTS BURNED AT {place}
-During the robbery on {day}, the mortgages were burned in a stove. Farmers stood outside and watched the smoke. Many of them hope that they can keep their farms now.
+During the robbery on {day}, the mortgages were burned. Many farmers hope that they can keep their farms now. The bank has not said what it will do.
 `);

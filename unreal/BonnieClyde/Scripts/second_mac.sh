@@ -55,7 +55,7 @@ fi
 # In the full editor and not as a commandlet: the step for people and traffic needs it. A crash costs one start; finished pieces are kept.
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
 # What the assets were made from: the steps and the art. After a `git pull` with something new they are made again; what did not change is kept.
-FROM="$(git rev-parse HEAD:./Content/Python 2>/dev/null) $(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
+FROM="$(git rev-parse HEAD:./Content/Python HEAD:./Content/Data 2>/dev/null | tr '\n' ' ')$(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
 if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again. An hour or two the first time; please leave its window alone"

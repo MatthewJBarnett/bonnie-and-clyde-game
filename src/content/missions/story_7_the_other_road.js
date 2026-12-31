@@ -54,7 +54,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
   label('count'),...branch([['st_count_wrong',talk(`bonnie: I counted five policemen.
    clyde: Ava said there are six.`)]],[talk(`bonnie: I counted six policemen, as Ava said. One of them hasn't moved for an hour.
    clyde: That's Hamer.`)]),
-  go('cole_house','Drive home to the Cole house',{inVehicle:true,checkpoint:true}),
+  go('cole_house','Drive home to the Averill house',{inVehicle:true,checkpoint:true}),
   swap('bonnie'),
   st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe that you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',3,-1),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
   ...branch([['st_gift_shoes',talk(`bonnie: The red shoes have to go into the car too. Everybody knows Bonnie Parker would never leave them behind.
@@ -84,7 +84,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    clyde: We'll drive to Sailes on Wednesday and look for Henry. Maybe Ava was wrong.`,{music:'sorrow'}),
   label('end')],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{st_tuesday:true}}},medals:[{id:'none',text:'Do not hurt anybody',test:'noKills'}],
- epilogue:'You have left almost nothing in the Cole house. Only the shelf and the coffee can with the flowers are still there.'}),
+ epilogue:'You have left almost nothing in the Averill house. Only the shelf and the coffee can with the flowers are still there.'}),
 
 // ---------------------------------------------------------------- Wednesday, before and after a quarter past nine
 mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_wheel',{...open('st_34_the_wheel','23 May 1934',{st_way_out:true}),

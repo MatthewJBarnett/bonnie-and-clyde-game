@@ -113447,6 +113447,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 130,
+    "failMessage": "The police have found the stolen Ford.",
     "inVehicle": true,
     "objective": "Drive out of downtown. It is dark, and in this rain every street looks the same",
     "heat": 1,
@@ -117770,9 +117771,9 @@
    {
     "type": "interact",
     "key": "vera",
-    "prompt": "Ask her to dance",
-    "objective": "Dance with somebody, so that you do not look out of place",
-    "hold": 1
+    "prompt": "Dance with her",
+    "objective": "Ask Vera, the woman beside the band, to dance, so that you do not look out of place",
+    "hold": 4
    },
    {
     "type": "dialogue",
@@ -118190,6 +118191,7 @@
     "vehicle": "dance_car",
     "objective": "You and Raymond have shot the deputy and the sheriff. Run to the car",
     "timeLimit": 60,
+    "failMessage": "The men from the dance have caught you.",
     "heat": 3,
     "music": "shootout"
    },
@@ -118203,7 +118205,8 @@
     "objective": "Drive away from the dance",
     "radius": 14,
     "inVehicle": true,
-    "timeLimit": 60
+    "timeLimit": 60,
+    "failMessage": "The men from the dance have caught you."
    },
    {
     "type": "cutscene",
@@ -118438,6 +118441,7 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 60,
+    "failMessage": "The police have closed the road behind the wagon.",
     "objective": "Drive round the wagon on the right, through the melon field, and back onto the road"
    },
    {
@@ -120291,7 +120295,7 @@
     "type": "escort",
     "key": "clyde",
     "at": "stringtown_dance",
-    "objective": "Clyde wants to stop at one more place",
+    "objective": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown",
     "inVehicle": true,
     "checkpoint": true,
     "say": [
@@ -147446,7 +147450,7 @@
    {
     "type": "goto",
     "at": "cole_house",
-    "objective": "Drive home to the Cole house",
+    "objective": "Drive home to the Averill house",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true
@@ -147789,7 +147793,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "You have left almost nothing in the Cole house. Only the shelf and the coffee can with the flowers are still there."
+  "epilogue": "You have left almost nothing in the Averill house. Only the shelf and the coffee can with the flowers are still there."
  },
  {
   "id": "st_35_sixteen_seconds",

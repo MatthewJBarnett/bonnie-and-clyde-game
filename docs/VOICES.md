@@ -90,7 +90,17 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 | `radio_lead_commerce` | Hap Purdom | `vo_9f8d0a82.wav` | Ned was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him. |
 | `radio_wdt_stringtown` | Prentiss Vane | `vo_14d10938.wav` | Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Lloyd Tranter is badly wounded. They had asked two young men to put away a jar of liquor. |
 | `radio_wdt_last_news` | Prentiss Vane | `vo_904239d8.wav` | Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-four years old, and she was twenty-three. |
+| `bayou.js`, Swap and Trade | Lucille Broussard | `vo_03610b2a.wav` | Here are today's swaps. Mr. Averill has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones. |
+| `bayou.js`, hymn | Harmon Hale | `vo_a57e9b23.wav` | We now bring you the hymn "New Britain", from Mount Zion church. The wire from the church runs along Mr. Averill's fence, so you may also hear a cow. |
 
 Side missions are not on this list: their texts are still being changed by the mission director.
 
 No longer said: `vo_9ee82ca5.wav`, `vo_1b2ad6dd.wav`, `vo_8357941c.wav`, `vo_c58daba7.wav`, `vo_1eec932f.wav`, `vo_f14f47ac.wav`, `vo_c7b21f49.wav`, `vo_2d1a0027.wav`, `vo_bf661541.wav`, `vo_ba499d82.wav`, `vo_ac24fa9f.wav`, `vo_45b94806.wav`, `vo_b6129949.wav`, `vo_41ef2f68.wav`, `vo_2b6f88a3.wav`, `vo_b1f4ff91.wav`, `vo_9c895579.wav`, `vo_31e27d96.wav`, `vo_ccac5bc8.wav`, `vo_f7a97767.wav`, `vo_2dacaa13.wav`, `vo_62441786.wav`, `vo_9668b630.wav`, `vo_5dace4b2.wav`, `vo_2930669e.wav`, `vo_8d1162db.wav`, `vo_ec40155c.wav`, `vo_ea0defaa.wav`, `vo_071012c5.wav`, `vo_834bd0e0.wav`, `vo_51e763c2.wav`, `vo_f796d2e1.wav`, `vo_82a58293.wav`, `vo_c21666a0.wav`, `vo_b0e3e86c.wav`, `vo_e881d2f2.wav`, `vo_c2dc455d.wav`, `vo_07740f51.wav`, `vo_93a8e277.wav`, `vo_b7701d2a.wav`, `vo_1ecd557d.wav`, `vo_fa11774b.wav`, `vo_eb515b8a.wav`, `vo_b7758e2c.wav`, `vo_529fe1b5.wav`, `vo_3a3fee97.wav`, `vo_c754a5d4.wav`, `vo_35aa1fa6.wav`, `vo_519d1bdd.wav`, `vo_36ff98f4.wav`, `vo_6c55c0dc.wav`.
+
+**At the next recording.** These two are recorded and stay in the game as they are. Change the text only together with a new recording:
+| Mission | Who | File now | New text | New file |
+|---|---|---|---|---|
+| `story_6_the_net.js` | rosa | `vo_7b31f3ef.wav` | Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh. | `vo_528e60d2.wav` |
+| `story_2_running.js` | bonnie | `vo_0a378164.wav` | I'm sorry, Aunt Dora. I should have told you the truth. | `vo_e9e672f1.wav` |
+
+With the second line, change "Aunt Nettie" to "Aunt Dora" in `story_2_running.js` and `story_5_the_raid.js`.

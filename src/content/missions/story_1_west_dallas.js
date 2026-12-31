@@ -192,7 +192,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
    clyde: I don't want to hurt you, Mr. Aldous. Just give me the keys.`)]),
   st('sneak',{at:B('dallas_court',4,8),detectors:['night_guard_0','night_guard_1'],objective:'Leave through the back of the jail, past the guards',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{kills:1}]}),
   st('steal',{vehicle:'green_ford',objective:'Steal the green Ford in the side street',spawn:[parked('green_ford','ford_model_a','dallas_court',45,{color:0x2f4a38,locked:false})],onDone:{places:{dallas_court:{guarded:true}}}}),
-  st('race',{checkpoints:[R('dallas_cafe',0),R('dallas_bank',0),R('dallas_police',0),R('dallas_court',-15)],laps:1,rivals:[],timeLimit:130,inVehicle:true,objective:'Drive out of downtown. It is dark, and in this rain every street looks the same',heat:1,music:'chase',checkpoint:true,say:`Cellmate: We need to get to the freight yard and jump on a train! Turn left!
+  st('race',{checkpoints:[R('dallas_cafe',0),R('dallas_bank',0),R('dallas_police',0),R('dallas_court',-15)],laps:1,rivals:[],timeLimit:130,failMessage:'The police have found the stolen Ford.',inVehicle:true,objective:'Drive out of downtown. It is dark, and in this rain every street looks the same',heat:1,music:'chase',checkpoint:true,say:`Cellmate: We need to get to the freight yard and jump on a train! Turn left!
    clyde: I can't see the street signs. I thought the yard was the other way.
    Cellmate: There's a policeman! Wave at him, so that he thinks we're nobody.
    clyde: He waved back. But I think we've driven in a circle.`}),
@@ -451,7 +451,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    shot('@raymond',[1.2,1.5,2],'@raymond',5,`raymond: Listen, they're having a dance! Let's stop for an hour. Nobody knows us here.
     clyde: Five minutes, Raymond. The police of two states are looking for us.`,{near:'stringtown_dance',fov:34})],
    {music:'town',spawn:[parked('dance_car','ford_v8_sedan','stringtown_dance',26),ped('dancer','woman_town',F('stringtown_dance',-5,6),{count:3,spread:6,behavior:'wander'}),ped('dancer_m','farmer',F('stringtown_dance',5,8),{count:3,spread:6,behavior:'wander'}),ped('fiddler','farmer',F('stringtown_dance',0,-2),{name:'Fiddler',behavior:'work',essential:true}),ped('vera','woman_town',F('stringtown_dance',3,4),{name:'Vera Lusby',essential:true})]}),
-  use('@vera','Ask her to dance','Dance with somebody, so that you do not look out of place',{hold:1}),
+  use('@vera','Dance with her','Ask Vera, the woman beside the band, to dance, so that you do not look out of place',{hold:4}),
   talk(`vera: You dance well, but you keep looking at the road. Are you waiting for somebody?
    clyde: No, ma'am. I just want to get home tonight. My girl is waiting for me in Dallas.
    vera: Then finish this dance, and drive home to her.`,{with:'vera'}),
@@ -477,8 +477,8 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    shot('stringtown_dance',[-9,1.4,16],'@raymond',4,`raymond: He was reaching for his gun! He knew who we are!
     clyde: The sheriff has his gun out, Raymond! Keep shooting!`,{fov:34}),
    shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl'),act('raymond',F('stringtown_dance',5,14),'deputy_cobb','fire'),act('clyde',F('stringtown_dance',2,14),'sheriff','fire')]}),
-  st('enter',{vehicle:'dance_car',objective:'You and Raymond have shot the deputy and the sheriff. Run to the car',timeLimit:60,heat:3,music:'shootout'}),
-  go(R('stringtown_dance',80),'Drive away from the dance',{inVehicle:true,timeLimit:60}),
+  st('enter',{vehicle:'dance_car',objective:'You and Raymond have shot the deputy and the sheriff. Run to the car',timeLimit:60,failMessage:'The men from the dance have caught you.',heat:3,music:'shootout'}),
+  go(R('stringtown_dance',80),'Drive away from the dance',{inVehicle:true,timeLimit:60,failMessage:'The men from the dance have caught you.'}),
   cut('',[shot('@dance_car',[-4,2,-6],'@dance_car',3,`clyde: We're going too fast! Hold on!`,{to:[1,-.6,2]})],{flash:'crash'}),
   st('lose',{key:'hunter_0',distance:110,objective:'The car is in the ditch and will not start. Escape on foot through the bushes',checkpoint:true,spawn:[ped('hunter','farmer',R('stringtown_dance',30),{name:'Armed citizen',count:4,spread:10,behavior:'hostile',weapon:'shotgun',faction:'civilian'})]}),
   st('hold_up',{key:'motorist',objective:'Stop a car on the highway',spawn:[ped('motorist','man_town',on('stringtown_dance','state_line_store',.42),{name:'Travelling salesman',behavior:'idle'}),carOn('salesman_car','plymouth','stringtown_dance','state_line_store',.45)],say:`motorist: Don't shoot! You can have the car!`}),
@@ -486,7 +486,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
   go(R('state_line_store',0),'The police have telephoned ahead, and an old man is blocking the road at the state line with his hay wagon. Get there before the road is closed',{inVehicle:true,music:'chase',timeLimit:62,radius:16,checkpoint:true,onFail:{flags:{st_line_shut:true}},spawn:[ped('hay_man','farmer',R('state_line_store',4,5),{name:'Storekeeper',behavior:'work',essential:true}),carOn('hay_wagon','wagon','state_line_store','stringtown_dance',.04,{locked:true})]}),
   ...branch([['st_line_shut',[talk(`hay_man: Stop! The police told me not to let you through!
    raymond: I'll shoot him.
-   clyde: No, you won't! Nobody else gets shot tonight! I'll drive round his wagon.`,{with:'hay_man'}),st('race',{checkpoints:[R('state_line_store',-20,14),R('state_line_store',-55,16),R('state_line_store',-90)],laps:1,rivals:[],inVehicle:true,timeLimit:60,objective:'Drive round the wagon on the right, through the melon field, and back onto the road'})]]],[talk(`hay_man: Stop! I'm supposed to hold you here!
+   clyde: No, you won't! Nobody else gets shot tonight! I'll drive round his wagon.`,{with:'hay_man'}),st('race',{checkpoints:[R('state_line_store',-20,14),R('state_line_store',-55,16),R('state_line_store',-90)],laps:1,rivals:[],inVehicle:true,timeLimit:60,failMessage:'The police have closed the road behind the wagon.',objective:'Drive round the wagon on the right, through the melon field, and back onto the road'})]]],[talk(`hay_man: Stop! I'm supposed to hold you here!
    clyde: Keep your head down, Raymond.`)]),
   talk(`raymond: The deputy was reaching for his gun, Clyde.
    clyde: He was reaching for his hat. He wanted to say good night.

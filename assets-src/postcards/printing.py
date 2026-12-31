@@ -1,10 +1,10 @@
 """Prints the raw pictures of cards.py as photographs of the thirties. Needs numpy and Pillow: python3 assets-src/postcards/printing.py [id ..]
-Orthochromatic film sees no red (brick and lips go dark, skies white), an uncoated lens lets light bleed, the paper has a white border, a warm black, dust and a bent corner."""
+Orthochromatic film sees no red (brick and lips go dark, skies white), an uncoated lens lets light bleed, the paper has a warm black, dust and yellowed edges."""
 import glob, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); RAW = os.path.join(REPO, '.tmp', 'postcards'); OUT = os.path.join(REPO, 'unreal', 'BonnieClyde', 'Content', 'Data', 'Postcards')
-W, H, EDGE = 1536, 1024, 46
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); RAW = os.path.join(REPO, '.tmp', 'postcards'); OUT = os.path.join(REPO, 'unreal', 'BonnieClyde', 'Content', 'Data', 'UI')
+W, H, EDGE = 1536, 1024, 0      # the page cuts the picture at the edges of the screen, so there is no white border
 
 
 def blur(a, r):
@@ -41,9 +41,7 @@ def paper(p, seed):
         q.line(pts, fill=95, width=2)
     x = r.uniform(.2, .8) * W * 2; q.line([(x + r.normal(0, 3), i * H * 2 / 8) for i in range(9)], fill=26, width=2)
     s = s + (1 - s) * np.asarray(m.resize((W, H), Image.LANCZOS)) / 255.
-    c = Image.new('L', (W, H), 0); q = ImageDraw.Draw(c); cx, cy = (W, H) if seed % 2 else (0, H); n = r.uniform(60, 120); q.line([(cx - n if cx else n, cy), (cx, cy - n * r.uniform(.8, 1.3))], fill=150, width=2)       # a bent corner
-    s = s + .22 * np.asarray(c.filter(ImageFilter.GaussianBlur(.8))) / 255. - .16 * np.asarray(c.filter(ImageFilter.GaussianBlur(4))) / 255.
-    yy, xx = np.mgrid[:H, :W]; e = np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)); s = s * (1 - .05 * np.exp(-e / 9.) - .05 * np.exp(-e / 120.))         # yellowed towards the edge
+    yy, xx = np.mgrid[:H, :W]; e = np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)); s = s * (1 - .06 * np.exp(-e / 120.))         # yellowed towards the edge
     s = np.clip(s, 0, 1); warm = np.stack([np.interp(s, [0, .5, 1], v) for v in ([.085, .545, .955], [.072, .505, .925], [.060, .445, .845])], -1); age = np.exp(-e / 60.)[..., None] * np.array([0, .012, .045]); return np.clip(warm - age, 0, 1)
 
 
@@ -52,4 +50,6 @@ if __name__ == '__main__':
     for i, f in enumerate(sorted(glob.glob(os.path.join(RAW, 'postcard_*.jpg')))):
         n = os.path.basename(f)[9:-4]
         if want and n not in want: continue
-        a = paper(develop(f, i + 5), i + 5); Image.fromarray((a * 255 + .5).astype('u1')).save(os.path.join(OUT, n + '.jpg'), quality=88, optimize=True); print(n, os.path.getsize(os.path.join(OUT, n + '.jpg')) // 1024, 'kB')
+        a = paper(develop(f, i + 5), i + 5); o = os.path.join(OUT, 'still_' + n + '.png')
+        # Every tone has one colour, so 128 of them are a palette without loss to the eye, and a file a third as large.
+        Image.fromarray((a * 255 + .5).astype('u1')).quantize(128, Image.MEDIANCUT, dither=Image.NONE).convert('RGB').save(o, optimize=True); print(n, os.path.getsize(o) // 1024, 'kB')

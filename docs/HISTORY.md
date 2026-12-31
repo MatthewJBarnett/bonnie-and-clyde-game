@@ -49,7 +49,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 | st_34 to st_37 | They were dead | They live | invented on purpose. Cumie died in 1942 and Emma in 1944, as the last text says | yes | [FG-C], [FG-E] |
 
 ### The number of the dead
-"Nine policemen" is right: Moore, Davis, Harryman, McGinnis, Humphrey, Crowson, Wheeler, Murphy, Campbell. "Thirteen" is the number usually given. The game shows eleven of them, and Crowder in prison. The missing one is Howard Hall, a grocery clerk killed at Sherman, Texas, on 11 October 1932. It was put down to Clyde, but local historians say that he was not there ([Sher]). Say "believed to have killed thirteen people", as the radio already does.
+"Nine policemen" is right: Moore, Davis, Harryman, McGinnis, Humphrey, Crowson, Wheeler, Murphy, Campbell. "Thirteen" is the number usually given. The game shows eleven of them, and Crowder in prison. The missing one is Howard Hall, a grocery clerk killed at Sherman, Texas, on 11 October 1932. It was put down to Clyde, but local historians say that he was not there ([Sher]). Say "believed to have killed thirteen people", as the radio already does. Witnesses named Clyde, but local historians later found that he was not there (a report of 2012 quoted in [Sher]).
 
 ## 2. The people
 A sentence without a link here is from general knowledge of the literature and was not looked up today: heights, manners, prison terms, birth dates.
@@ -117,15 +117,21 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 >
 > We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there.
 >
-> Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They mostly robbed small stores and gas stations, and the people who worked there were poor as well.
+> Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They robbed small family stores and gas stations far more often than banks.
 >
-> The gang is believed to have killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:
+> The FBI believed that they had killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:
 >
 > Eugene Moore, Malcolm Davis, Wes Harryman, Harry McGinnis, Henry Humphrey, Major Crowson, E.B. Wheeler, H.D. Murphy and Cal Campbell.
 >
 > John Bucher kept a store. Doyle Johnson was trying to save his car.
 >
 > In 1935 both mothers went to jail for thirty days, because they had helped their children.
+
+**Where each claim comes from** (searched on 31 December 2026; excerpts only, no page was opened):
+- *No cigars; the photograph a joke:* [Sm]. *Raymond Hamilton convicted, doubted:* [RH].
+- *Not robbers of the rich for the poor:* Jeff Guinn in [CBS]. *Small stores and gas stations more often than banks:* [K10], [W]. The sentence that the people who worked there were poor had no source and is gone.
+- *Thirteen killed:* [FBI]. *Nine of them officers:* [Yah], and one page for each man in section 1 where one was found. Other counts exist (eleven, twelve), so the page says whose number it is.
+- *John Bucher, Doyle Johnson:* section 1. *Thirty days for both mothers in 1935:* [Cum], [Hays], [HF].
 
 ## 4. Corrected in the story
 | Mission | Before | Now | Spoken? |
@@ -167,7 +173,7 @@ Also corrected: "Buck's cigar" in `side_law.js` and `items/quest.js`, and Clyde'
 | police chief at Commerce | Percy Boyd | Percy Boyle | Warren Ingram |
 
 Different enough already: Priddy (Bucher), Cobb (Moore), Jessup (Johnson), Oakes (Davis), Dunmore (Harryman), Lyle (McGinnis), Samms (Humphrey), Rudd (Crowson), Weldon (Wheeler), Lusk (Murphy), Purvis (Darby).
-**Not victims, so left for the owner:** Rosa Canfield (the real cafe belonged to the Canfields), John Cole (the real house belonged to the Coles), Aunt Nettie (Bonnie's aunt is called Nettie, Nellie or Millie in different sources).
+**Private persons, decided on 31 December:** Rosa Canfield is now Rosa Pomeroy (the real cafe belonged to the Canfields, [Meal]), John Cole is now John Averill (the real house belonged to the Coles). The keys stay (`rosa_canfield`, `john_cole`, `cole_house`). Rosa's recorded line still says "the old Cole house", which passes as the name of an earlier owner. **Aunt Nettie** (called Nettie, Nellie or Millie in different sources) is spoken in a recorded line, so she keeps her name everywhere until that line is recorded again; then she becomes Aunt Dora. Both lines: `docs/VOICES.md`, "At the next recording".
 Names painted into finished map files change only when those are made again: "Feller Farm" and "Feller Pond".
 
 ## 6. Fame and the world around them
@@ -175,11 +181,17 @@ Names painted into finished map files change only when those are made again: "Fe
 - **Corrected in the radio:** Election night 1932 now says why Black neighbours could not vote: the poll tax, and a Democratic primary for white people only ([Poll]). The low cotton price ends in May 1933. A haircut costs the same everywhere.
 - **Corrected in residents:** four men from Texas near Gibsland, not six; the other two of the six were the parish sheriff and his deputy. Kern no longer foretells that there will be no warning, because that is disputed. Two balcony seats cost what the shop asks.
 - **Looked at and right, from memory:** wheat 25 cents and corn 10 cents in 1932, nearly a dollar in Chicago in summer 1933; the cotton plow-up; C.W.A. at 15 dollars a week; dust over New York on 11 May 1934; Amelia Earhart, Wiley Post, the vote of Utah; porters called "George"; Black attendants in bathhouses they could not use; balconies for Black visitors; weak beer in Missouri; Texas and Oklahoma still dry in December 1933; insured deposits from 1934.
-- **Not right, reported and not changed:** `src/systems/law/hunter.js` has "Hamer's car to all units": police cars in Texas could receive radio but not answer. The same file calls one man "Deputy Jordan". The border station has a Mexican call sign but stands in Oklahoma. The miners' strike at Joplin in 1933 is two years early. A Black radio hour in Dallas in 1932 that names a corrupt captain is a wish; it is good, but it is ours.
-- **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Films, brands and shop prices were not checked one by one.
+- **Not right, reported and not changed:** The border station has a Mexican call sign but stands in Oklahoma. The miners' strike at Joplin in 1933 is two years early. A Black radio hour in Dallas in 1932 that names a corrupt captain is a wish; it is good, but it is ours.
+- **Radio cars** (`src/systems/law/hunter.js`): the message now goes by telephone to headquarters, which calls all cars. Detroit's one-way radio of 1928 and Dallas' station KVP are in [ETHW] and [KVP]; that Texas cars could not answer in 1934 is from memory. The fifth man in the posse is Prentiss Oakley, not "Deputy Jordan".
+- **Read on 31 December:** brands, films, items, shops, collectibles, ripples, legend. Corrected:
+  - *Weapons:* sawed-off shotgun, Thompson and Browning were called illegal. The federal law is of 26 June 1934 ([NFA]); Texas made machine guns a crime in a session that ended on 13 October 1933 ([Duke]). The Thompson says so from February 1934.
+  - *Drink:* beer in Texas shops from 15 September 1933 and in Oklahoma from 11 July, no longer from April (exact days from memory). Whiskey is not "legal now": Texas stayed dry until August 1935 ([TxDry]), Oklahoma until 1959 ([OkDry]).
+  - *Too early:* beret, cigar, burn salve, "They slept here" and other signs that name the couple, W.D.'s carving at Joplin; a young man on his way to a government tree camp, which began in April 1933 ([CCC]), now goes to cut timber. "Gingham Style" was a joke of 2012.
+- **Left as it is:** the dime chain letter (1933) is two years early, the craze began at Denver in April 1935 ([Chain]); it is an invented brand and harms nobody. Chicago wheat was about 40 cents and Kansas wheat 20 in autumn 1932, which fits; for corn at 10 cents only 25 was found. C.W.A. pay: 13 to 14 dollars a week found for Arkansas, 15 not confirmed. The first electric chair in Texas, 1924, and the dust over New York are confirmed.
+- **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Shop prices were compared with each other and read for plain mistakes, not looked up one by one.
 
 ## 7. Still open for the owner
-1. The names Canfield, Cole and Nettie (section 5).
+1. **Real trade names.** Titche was a real Dallas department store. It is a place on the map (`dallas_tailor`), in the radio, in side missions and in a poem, and the radio makes fun of it. Brands should be invented, so it needs a new name, which also changes the map sign. Coca-Cola, Stetson and Camel are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 [W]: https://en.wikipedia.org/wiki/Bonnie_and_Clyde
@@ -263,3 +275,16 @@ Names painted into finished map files change only when those are made again: "Fe
 [StC]: https://themobmuseum.org/notable_names/stephanie-st-clair/
 [Rep]: https://texashistory.unt.edu/ark:/67531/metapth78888/
 [Poll]: https://en.wikipedia.org/wiki/White_primary
+[CBS]: https://www.cbsnews.com/news/love-and-bullets-the-real-bonnie-clyde
+[K10]: https://www.history.com/articles/10-things-you-may-not-know-about-bonnie-and-clyde
+[Yah]: https://news.yahoo.com/happened-during-shootout-bonnie-clyde-035900903.html
+[Hays]: https://www.haysfreepress.com/article/24948,bonnie-and-clyde-the-rest-of-the-story
+[Meal]: https://www.mashed.com/1571562/bonnie-clyde-last-meal
+[ETHW]: https://ethw.org/Milestones%3AOne-Way_Police_Radio_Communication%2C_1928
+[KVP]: https://dallasnews.com/news/from-the-archives/2021/03/18/dallas-radio-detectives-once-policed-the-air-and-fended-off-wavelength-criminals
+[NFA]: https://www.atf.gov/rules-and-regulations/national-firearms-act
+[Duke]: https://firearmslaw.duke.edu/laws/1933-tex-gen-laws-219-20-1st-called-sess-an-act-defining-machine-gun-and-person-making-it-an-offense-to-possess-or-use-machine-guns-ch-82-c2a7
+[TxDry]: https://paperspast.natlib.govt.nz/newspapers/EP19350827.2.75
+[OkDry]: https://www.okhistory.org/publications/enc/entry?entry=PR018
+[CCC]: https://www.nps.gov/parkhistory/online_books/ccc/ccc1a.htm
+[Chain]: https://carryiton.net/chain-letter/TOOMCL.html

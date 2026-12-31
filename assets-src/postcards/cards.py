@@ -1,5 +1,5 @@
 """Pictures for waiting: our own houses, cars and trees photographed in Blender, then printed like a snapshot of the thirties (printing.py).
-Run: BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py [id ..] [quick]     raw pictures go to .tmp/postcards, prints to Content/Data/Postcards
+Run: BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py [id ..] [quick]     raw pictures go to .tmp/postcards, prints to Content/Data/UI/still_<id>.png
 BC_ART_ROOT: the checkout that holds SourceArt, when this one does not."""
 import math, os, random, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); ROOT = os.environ.get('BC_ART_ROOT', REPO)
@@ -20,7 +20,7 @@ def model(path):
         bpy.context.view_layer.update(); parts = [(o.data, o.matrix_world.copy()) for o in new if o.type == 'MESH' and not o.name.startswith('UCX')]
         if path.startswith('nature'):                                         # their vertex colours hold wind and shade for the game, no paint
             for data, _ in parts:
-                while data.color_attributes: data.color_attributes.remove(data.color_attributes[0])
+                for q in data.color_attributes: q.data.foreach_set('color', [1.] * (len(q.data) * 4))
         for o in new: bpy.data.objects.remove(o, do_unlink=True)
         _models[path] = parts
     return _models[path]
@@ -75,6 +75,12 @@ def weeds(names, n, area, seed=4, keep=None):
         if not keep or keep(x, y): put('nature/' + r.choice(names), x, y, r.uniform(0, 360), size=r.uniform(.7, 1.3))
 
 
+def across(T, houses, x, y=-18.5, z=0.):
+    """The other side of the street, so that it does not end in a plain. y: its fronts."""
+    for a in houses: T(a, x + a.W / 2, y - a.D / 2, z, 180); x += a.W
+    return x
+
+
 def row(T, S, houses, road='tar', slot='concrete', steps=None):
     x = 0
     for i, a in enumerate(houses): dz = (steps or [0] * 9)[i]; T(a, x + a.W / 2, a.D / 2, dz); x += a.W
@@ -84,8 +90,9 @@ def row(T, S, houses, road='tar', slot='concrete', steps=None):
 # ---------------------------------------------------------------- the cards: each sets a scene and returns eye, look, lens
 def dallas(S, T):
     w = row(T, S, [A.dallas_dry_goods(), A.dallas_hardware(), A.dallas_drugs(), A.dallas_palace(), A.dallas_hotel()]); A.walk(S, -3, w + 3); S.light((38, 215))
-    for n, x, y, t in (('ford_v8_b400', 13.5, -5.7, 90), ('ford_model_a', 20.5, -5.7, 90), ('plymouth', 34, -5.7, 90), ('truck_flatbed', 27, -9.6, 90), ('ford_model_t', 9, -13, -90)): put('vehicles/' + n, x, y, t, -.15)
-    return (1.5, -16.5, 2.1), (27, -1, 6.6), 26
+    for n, x, y, t in (('ford_v8_b400', 13.5, -5.7, 90), ('ford_model_a', 20.5, -5.7, 90), ('plymouth', 34, -5.7, 90), ('truck_flatbed', 27, -9.6, 90), ('ford_model_t', 16, -12, -90)): put('vehicles/' + n, x, y, t, -.15)
+    e = across(T, [A.joplin_saloon(), A.dallas_bank(), A.dallas_hardware(), A.dallas_hotel(), A.dallas_dry_goods()], 14, -20.5); across(T, [A.dallas_hotel()], w + 16, -4); A.walk(S, w + 14, w + 40)
+    return (1.5, -14.2, 2.1), (27, -4.5, 6.4), 25
 
 def west_dallas(S, T):
     for i, (f, x, y) in enumerate(((A.shack_house, 0, 0), (A.shotgun_house, 11, 1), (A.shack_house, 21, 0), (A.shotgun_house, 32, 2))): T(f(), x, y)
@@ -95,7 +102,8 @@ def west_dallas(S, T):
 def joplin(S, T):
     x = 0
     for a, dz in ((A.joplin_white(), 0), (A.joplin_drugs(), .5), (A.joplin_saloon(), 1.0), (A.joplin_bank(), 1.6)): T(a, x + a.W / 2, a.D / 2, dz); A.walk(S, x, x + a.W, z=dz, road='brick_road', deep=1.8, lane=dz == 0); x += a.W
-    S.light((36, 232)); put('vehicles/chevrolet_confederate', 9, -6.2, 90, -.15); put('vehicles/ford_model_a', 17.5, -6.2, 90, -.15); return (-8, -13.5, 2.0), (18, -.5, 5.4), 26
+    S.light((36, 232)); put('vehicles/chevrolet_confederate', 9, -6.2, 90, -.15); put('vehicles/ford_model_a', 17.5, -6.2, 90, -.15); put('vehicles/plymouth', 13, -11.5, -90, -.15)
+    across(T, [A.dallas_dry_goods(), A.joplin_drugs(), A.dallas_hardware(), A.joplin_white()], 6, -19.5); belt(['tree_post_oak_mature', 'tree_pecan_mature'], -20, x + 6, x + 40, 6, 24); return (-8, -13.0, 2.0), (18, -4.2, 5.0), 25
 
 def gibsland(S, T):
     T(A.church()); earth((.36, .17, .09), hills=6, ruts=[-11.]); S.light((40, 228)); belt(['tree_loblolly_mature', 'tree_loblolly_old', 'tree_loblolly_young'], 17, -46, 52, 5.5, 16); trees(['tree_live_oak_old'], [(-16, 5)]); put('vehicles/ford_model_a', 8.6, -6, 25)
@@ -107,7 +115,8 @@ def boise_city(S, T):
 
 def grapevine(S, T):
     w = row(T, S, [A.joplin_drugs(), A.joplin_white(), A.dallas_hardware()]); A.walk(S, -3, w + 3, road='dirt', slot='concrete'); earth((.42, .31, .20), -.17); S.light((33, 225)); trees(['tree_pecan_mature', 'tree_live_oak_mature'], [(-8, 7), (w + 9, 6)])
-    put('vehicles/ford_model_a', 6.5, -6, 78, -.15); put('vehicles/ford_model_t', 13, -6, 82, -.15); put('vehicles/truck_flatbed', 20, -6.2, 86, -.15); return (-7.5, -14, 1.9), (13, -1, 4.6), 27
+    put('vehicles/ford_model_a', 6.5, -6, 78, -.15); put('vehicles/ford_model_t', 13, -6, 82, -.15); put('vehicles/truck_flatbed', 20, -6.2, 86, -.15); put('vehicles/ford_model_a', 17, -12, -88, -.15)
+    across(T, [A.joplin_white(), A.dallas_dry_goods(), A.joplin_drugs()], 8, -20); belt(['tree_pecan_mature', 'tree_live_oak_mature'], -16, w + 14, w + 44, 7, 22); return (-7.5, -13.2, 1.8), (13, -4.4, 4.4), 26
 
 def the_road(S, T):
     T(A.tourist_court(), 0, 4); earth((.42, .32, .21), hills=9, ruts=[-9.]); S.light((28, 240)); put('vehicles/ford_v8_b400', -1.5, -7.5, 72); trees(['tree_cottonwood_mature', 'tree_post_oak_old'], [(-15, 9), (17, 12), (24, 3)]); weeds(['grass_bluestem_a', 'grass_dust', 'sunflower_wild'], 120, (-26, -4, 30, 14), keep=lambda x, y: abs(x) > 12)

@@ -958,6 +958,8 @@ void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 {
 	if (Curtain <= 0.f)
 	{
+		// The photograph goes with the curtain, and does not come back with the next black of a scene.
+		bStill &= Hud.Fade > 0.01f && FadeTarget < 0.5f;
 		return;
 	}
 	// A long frame while a map loads is not time that somebody has waited.

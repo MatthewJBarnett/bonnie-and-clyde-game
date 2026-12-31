@@ -177,6 +177,10 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	if (Hud.Fade > 0.001f)
 	{
 		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.f, 0.f, 0.f, Hud.Fade));
+		if (const FBCStill* Still = UI->GetStill())
+		{
+			PaintStill(P, Size, *Still);
+		}
 	}
 	PaintSubtitles(P, Size);
 	PaintConnection(P, Size);
@@ -797,6 +801,28 @@ void SBCInstruments::PaintSubtitles(FBCPainter& P, const FVector2f& Size) const
 		}
 		Bottom -= Height + 16.f;
 	}
+	P.Opacity = 1.f;
+}
+
+void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCStill& Still) const
+{
+	P.Opacity = Owner->GetHud().Fade;
+	if (!Still.Picture.IsNone())
+	{
+		// Three to two, as large as the screen is wide: what does not fit is cut off above and below, or at the sides.
+		const float Wide = FMath::Max(Size.X, Size.Y * 1.5f);
+		const FVector2f Print(Wide, Wide / 1.5f);
+		P.Image(Brush(Still.Picture), (Size - Print) * 0.5f, Print, FLinearColor::White);
+	}
+	const float Width = 560.f;
+	const FSlateFontInfo Letters = Font(EFace::Bold, 17.f);
+	const float High = (Wrap(Still.Caption, Width, Letters).Num() + Wrap(Owner->FillKeys(Still.Help), Width, Letters).Num()) * Measure(TEXT("Ag"), Letters).Y + 78.f;
+	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
+	P.Box(At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(0.f, 0.f, 0.f, 0.72f));
+	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), FLinearColor(0.95f, 0.70f, 0.30f), 0.f, true);
+	float Y = At.Y + 40.f;
+	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Cream, 0.f, true) + 12.f;
+	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Cream, 0.f, true);
 	P.Opacity = 1.f;
 }
 

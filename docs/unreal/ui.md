@@ -90,3 +90,12 @@ Look at when it runs:
 - Default keys that differ from older notes: weapon wheel Tab, other character O, photograph P. Caps Lock cannot be held on a Mac.
 - Subtitles: `subtitles.letters` 0 small, 1 medium, 2 large. They move up while a question is on the screen.
 - Not seen on a screen yet: all of this section. Look first at the title, the pause page and the settings at 1512x982, and at a subtitle while driving.
+
+## Pictures while a map opens
+`UBCUISubsystem::PickStill` (`BCUIStill.cpp`) chooses one of `Content/Data/UI/stills.json`, never the same twice in a row. Without the file there are words on black.
+```json
+{"stills": [{"picture": "still_main_street", "caption": "Main Street in Grapevine, Texas, 1933.", "help": "Press {Map} to see where you are.", "right": false, "top": false}]}
+```
+- `picture`: three to two, at least 1536x1024, as `Content/Data/UI/<picture>.png` (lower case) or imported as `/Game/Generated/UI/T_UI_<picture>`. It is cut off at the edges of the screen, so keep the outer tenth free of anything important.
+- `right`, `top`: the corner in which the words stand, 610 units wide and about 200 high. The default is at the bottom left.
+- `help`: one plain sentence; keys in braces.

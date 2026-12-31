@@ -13,13 +13,14 @@ done
 # The town first, then the ten main characters. After twenty minutes without them it starts all the same, with plain figures.
 FIRST=1
 for _ in $(seq 120); do
+	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || break
 	ls Content/Generated/Characters/DA_Body_clyde* >/dev/null 2>&1 && break
 	[ "$FIRST" = 1 ] && { FIRST=0; echo "The town stands. Waiting for Bonnie and Clyde..."; }
 	sleep 10
 done
 if ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then echo; echo "DEMO: your Mac is still importing, so some people, cars or sounds can be missing or plain."; fi
 mkdir -p Saved/Logs
-echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first."
-"$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1920 -ResY=1080 -nosplash -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1
+echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first. What your Mac finishes later appears when you start the game again."
+"$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1
 echo; echo "The game has ended."
 grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log | head -5

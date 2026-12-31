@@ -210,6 +210,19 @@ struct FBCHudData
 };
 
 /** The interface of one person at this machine. Lives as long as they do, across worlds. */
+/** A printed photograph for the time a map needs to open: Content/Data/UI/stills.json, written by the look director. */
+struct FBCStill
+{
+	/** As BCStyle::Brush finds it: T_UI_<name> or Data/UI/<name>.png. None: words on black. */
+	FName Picture;
+	FString Caption;
+	/** One line of help, with keys in braces. */
+	FString Help;
+	/** Where the words stand. */
+	bool bRight = false;
+	bool bTop = false;
+};
+
 UCLASS()
 class UBCUISubsystem : public UBCUIServiceBase
 {
@@ -277,7 +290,9 @@ public:
 	/** Leaves the title page for good and starts playing here. */
 	void EnterGame();
 	/** Dark until there is something to see: a body in the world, and in a new story the first scene. */
-	void DrawCurtain() { Curtain = 45.f; CurtainSeen = 0.f; CurtainWorld = GetPlayWorld(); }
+	void DrawCurtain();
+	/** The photograph over the curtain while a map opens. Null when none is shown. */
+	const FBCStill* GetStill() const { return bStill ? &Still : nullptr; }
 	/** Leaves the game with others and comes back to the title page. */
 	void LeaveGame();
 	/** The person has chosen a character, or keeps the one they have. */
@@ -364,7 +379,12 @@ private:
 		TSet<FName> Jobs;
 	};
 	FFirstSteps First;
+	FBCStill Still;
+	bool bStill = false;
+	FName LastStill;
 	void GatherRoute();
+	/** Another photograph than the last time. BCUIStill.cpp */
+	void PickStill();
 	/** The small game, when nothing goes on: what else can be done here. True when something was said. */
 	bool SayWhatElse();
 	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);

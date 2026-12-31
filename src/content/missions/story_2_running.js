@@ -111,7 +111,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('sneak',{at:R('hot_springs',14,4),detectors:['teasdale'],radius:8,objective:'Run to the car',failIf:[{detected:true}],onFail:{flags:{st_robe_run:true},heat:1}}),
   ...branch([['st_robe_run',[talk(`teasdale: Stop! You haven't paid, and those are our bathrobes!`),st('enter',{vehicle:'any',timeLimit:30,objective:'Get away in a car. Any car will do',music:'chase',onFail:{fame:3}})]]],[talk(`clyde: Nobody saw us. You can put your dress on in the car.`)]),
   label('dressed'),
-  st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde wants to stop at one more place',inVehicle:true,checkpoint:true,say:`clyde: I was at a dance here in August, and I wished you were with me. I wanted to give you your present here. But I keep thinking about that deputy.
+  st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde wants to stop at one more place. Drive to the dance platform at Stringtown',inVehicle:true,checkpoint:true,say:`clyde: I was at a dance here in August, and I wished you were with me. I wanted to give you your present here. But I keep thinking about that deputy.
    bonnie: Is this where you and Raymond shot him?
    clyde: Yes. He was just saying good night to us.
    bonnie: Then let's stop for a minute and think of him. You can give me my present afterwards.`}),

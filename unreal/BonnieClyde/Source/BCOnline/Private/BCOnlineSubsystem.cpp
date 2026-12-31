@@ -92,11 +92,14 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
-#if WITH_EDITOR
-	FString Base = FPaths::ProjectSavedDir() / TEXT("Online");
-#else
 	// In a packaged game the saved folder may lie inside the app: gone with the next version, and not always writable.
 	FString Base = FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Online"));
+#if WITH_EDITOR
+	// "Play Grapevine.command" asks for the saves of the app, so that a game begun there goes on in the app. Tests never do.
+	if (!FParse::Param(FCommandLine::Get(), TEXT("BCAppSaves")))
+	{
+		Base = FPaths::ProjectSavedDir() / TEXT("Online");
+	}
 #endif
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())

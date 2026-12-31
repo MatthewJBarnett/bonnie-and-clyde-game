@@ -1,0 +1,74 @@
+{
+ "stills": [
+  {
+   "picture": "still_dallas",
+   "caption": "Elm Street in Dallas, Texas, 1932.",
+   "help": "Press {Map} to see where you are and where the next job is.",
+   "right": true,
+   "top": true
+  },
+  {
+   "picture": "still_west_dallas",
+   "caption": "West Dallas, 1932. The road is dirt and the houses have no water.",
+   "help": "Neighbours in West Dallas do not like to call the police. Be good to them and it stays that way.",
+   "right": false,
+   "top": false
+  },
+  {
+   "picture": "still_joplin",
+   "caption": "Main Street in Joplin, Missouri, 1933.",
+   "help": "Somebody has to see a crime and get to a telephone before the police come. Watch who is looking.",
+   "right": true,
+   "top": true
+  },
+  {
+   "picture": "still_gibsland",
+   "caption": "A church near Gibsland, Louisiana.",
+   "help": "People tell each other what they have seen. What you did in one town is known in the next a little later.",
+   "right": false,
+   "top": false
+  },
+  {
+   "picture": "still_boise_city",
+   "caption": "A farm near Boise City, Oklahoma, 1933.",
+   "help": "When a brown wall stands on the horizon, get indoors or drive slowly. Nobody can see far in the dust.",
+   "right": false,
+   "top": false
+  },
+  {
+   "picture": "still_grapevine",
+   "caption": "Main Street in Grapevine, Texas, 1933.",
+   "help": "Press {Interact} to do what the line on the screen says. If it is red, it is a crime.",
+   "right": true,
+   "top": true
+  },
+  {
+   "picture": "still_the_road",
+   "caption": "A tourist court in Missouri, 1933. A cabin and a garage cost two dollars a night.",
+   "help": "Cars need gasoline, and water when the engine steams. Fill up before a long road.",
+   "right": false,
+   "top": true
+  },
+  {
+   "picture": "still_hideout",
+   "caption": "A stone house over two garages. Joplin, Missouri, spring of 1933.",
+   "help": "Sleep in a hideout to heal and to let the hours pass.",
+   "right": false,
+   "top": false
+  },
+  {
+   "picture": "still_depot",
+   "caption": "The depot, a while before the train.",
+   "help": "A train cannot stop for you. Look both ways before you drive over the rails.",
+   "right": false,
+   "top": false
+  },
+  {
+   "picture": "still_courthouse",
+   "caption": "A county courthouse, Texas.",
+   "help": "If a policeman has hold of you, you can run, give up or offer money.",
+   "right": false,
+   "top": false
+  }
+ ]
+}

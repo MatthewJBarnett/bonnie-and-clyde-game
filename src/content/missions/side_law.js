@@ -1086,8 +1086,8 @@ const stories={
      > any: Knuckles, Clyde and Bonnie are meeting their mothers tonight at nine, at Love Field. Can they have your car again?
      > clyde: Knuckles, we're meeting our mothers tonight at nine, at Love Field. Can they have your car again?
    knuckles_doyle: Love Field at nine. Sure, they can have it.
-   bonnie: That's a new suit. And you've got a new roof on the gym. Where did the money come from?
-     > kelly: That's a good suit, Mr. Doyle, and I know about suits. And you've got a new roof on the gym. Where did the money come from?
+   bonnie: That's a new hat. And you've got a new roof on the gym. Where did the money come from?
+     > kelly: That's a good hat, Mr. Doyle, and I know about clothes. And you've got a new roof on the gym. Where did the money come from?
      > any
    knuckles_doyle: That's my own business. I don't ask you where you get yours.`),
   go(front('west_dallas_store',1,3),6,'Tell Nell Ortega that you will meet at the cement works at nine',{spawn:[who('nell_ortega','Nell Ortega','woman_town',inn('west_dallas_store',1,1)),ped('peck','banker','Man with a little book',front('west_dallas_store',3,3),'idle',{essential:true})]}),

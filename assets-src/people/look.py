@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import check_clips as c
 ART = os.path.join(os.environ.get('BC_ART_ROOT', os.path.join(HERE, '..', '..')), 'unreal', 'BonnieClyde', 'SourceArt'); W, H, UP = 420, 620, 2
+def thin(F, name): return F[::max(1, len(F) // 12000)] if 'hair' in name else F  # strands: enough to see the head
 def body(path):
     B = c.Body(path); j, d = c.load(path); out = []
     for n in j['nodes']:
@@ -14,7 +15,7 @@ def body(path):
             if any(w in m['name'].lower() for w in ('wet', 'lash')): continue
             img = None
             if t: v = j['bufferViews'][j['images'][j['textures'][t['index']]['source']]['bufferView']]; o = v.get('byteOffset', 0); img = np.asarray(Image.open(io.BytesIO(d[o:o + v['byteLength']])).convert('RGBA').resize((512, 512))) / 255.
-            uv = c.read(j, d, a['TEXCOORD_0']) if 'TEXCOORD_0' in a else np.zeros((j['accessors'][a['POSITION']]['count'], 2)); out.append((c.read(j, d, a['POSITION']), c.read(j, d, a['JOINTS_0']).astype(int), c.read(j, d, a['WEIGHTS_0']), uv, c.read(j, d, p['indices']).astype(int).reshape(-1, 3), img, f))
+            uv = c.read(j, d, a['TEXCOORD_0']) if 'TEXCOORD_0' in a else np.zeros((j['accessors'][a['POSITION']]['count'], 2)); out.append((c.read(j, d, a['POSITION']), c.read(j, d, a['JOINTS_0']).astype(int), c.read(j, d, a['WEIGHTS_0']), uv, thin(c.read(j, d, p['indices']).astype(int).reshape(-1, 3), m['name']), img, f))
     return B, out
 def draw(B, parts, clip, t, yaw):
     p = next(q for q in (os.path.join(ART, x, 'anim', clip + '.glb') for x in ('characters', 'people', 'cast')) if os.path.exists(q)); P, M, T = c.clip(p, B); f = min(len(P) - 1, int(round(t / T * (len(P) - 1)))); R = M[f] @ np.transpose(B.restM, (0, 2, 1)); o = P[f] - np.einsum('kij,kj->ki', R, B.rest)

@@ -6,7 +6,7 @@ December 31, 2026, for both of you. Written at 2:40 a.m. in Hawaii. *(open)*: no
 **How you will get it** *(open: nobody has tried any of this from start to end, the times are calculated, and it only works once we tell you that it is ready)*
 - **Mac where the game is built:** open the app in the Finder.
 - **The other Mac:** open "Get the game.zip" and double-click "Get the game.command". Allow it once under System Settings, Privacy & Security. The game should open by itself after an hour to an hour and a half. It could also take two to three hours.
-- **If you are in the same place:** sending the app to the other Mac by AirDrop may be much quicker.
+- **Quickest for the other Mac:** get the finished app from the Mac that built it. The steps are at the end of this page.
 
 **So far only a test has played it, with the real keys. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 
@@ -36,3 +36,18 @@ A second version with repairs for most of this is planned for the morning.
 2. **The songs about you, Hamer and filming are off in Grapevine. Do you want them back?** We propose to wait.
 
 To play together from two houses, see [these steps](unreal/online.md). Nobody has tried them yet.
+
+## Passing the app to the other Mac
+*(open: nobody has tried this app on a second Mac, the times are calculated, and the windows may look a little different)*
+
+The other Mac doesn't need Unreal and has nothing to import. It needs an Apple chip, about 30 GB of free space and probably macOS 14.5 or newer.
+
+1. On the Mac that has the app, right-click **BonnieClyde** in the Finder and choose **Compress**. The zip will be about 12 to 14 GB.
+2. **If you are in the same room, use AirDrop.** Turn on Wi-Fi and Bluetooth on both Macs. If they don't see each other, choose "Everyone for 10 Minutes" under AirDrop in the Finder. It should take about 5 to 10 minutes.
+3. On the other Mac, close the old game. Double-click the zip, drag the app into Applications and open it. macOS will say that Apple could not verify it. Click **Done**, not Move to Trash.
+4. Open System Settings, **Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once. The first start takes a few minutes longer.
+5. Start a **new game**. Old saved games may be in the list, but they may not work.
+
+If macOS says that the app **is damaged**, it broke on the way. Please send the zip again.
+
+**If you are not in the same place, you decide how to send it:** on a drive, over a private Tailscale connection (perhaps an hour and a half), or through your own private cloud account. We don't upload it anywhere.

@@ -4,6 +4,7 @@
 #   SKIP_BUILD=1 Scripts/package_mac.sh the program is built already
 #   AGAIN=1 Scripts/package_mac.sh      cook only what changed since the last time
 #   STRICT=1 Scripts/package_mac.sh     stop at an asset that does not cook, instead of leaving it out
+#   ZIP=1 Scripts/package_mac.sh        also a zip beside the app, ready for AirDrop or a drive (needs as much room again)
 # Before: compile the editor, import the art, build L_Grapevine (bc/slice.py). Close the Unreal editor. Nothing is uploaded, no account is used.
 # How to open the app on another Mac: docs/unreal/packaging.md
 set -uo pipefail
@@ -79,6 +80,8 @@ fi
 find "$APP" \( -name '*.utoc' -o -name '*.pak' \) -size +1M 2>/dev/null | grep -q . || echo "NOTE: the game data lies beside the app and not in it. Give away the whole folder $(dirname "$APP"), never the app alone."
 BINARY="$(find "$APP/Contents/MacOS" -type f -perm -u+x | head -1)"
 lipo -archs "$BINARY" 2>/dev/null | grep -q arm64 || stop "$BINARY is not for Apple chips."
+# What Finder and the internet hang on files does not belong into a signature.
+xattr -cr "$APP" 2>/dev/null
 # Apple chips start only signed programs. "-" signs for nobody: no account, no certificate.
 if ! codesign --verify --deep "$APP" 2>/dev/null; then
 	echo "Signing without an account"
@@ -92,6 +95,17 @@ case "$RIGHTS" in
 	*) echo "The app has other rights than Build/Mac/Resources/Sandbox.Server.entitlements: signing it with them"
 		codesign --force --entitlements "$PROJECT/Build/Mac/Resources/Sandbox.Server.entitlements" --sign - "$APP" || stop "$APP could not be signed." ;;
 esac
+
+# After the last signing. A seal that is broken here says "is damaged" on the other Mac, and there is no Open Anyway for that.
+codesign --verify --deep "$APP" || stop "The signature of $APP is not whole, so another Mac would call it damaged."
+# Stricter rules, for example about where files lie: worth knowing, but no reason to throw away an hour of cooking.
+codesign --verify --deep --strict "$APP" || echo "NOTE: the strict check of the signature complains, see above. Try the app on the other Mac before you rely on it."
+if [ -n "${ZIP:-}" ]; then
+	# As the Finder packs it: links and rights inside of the app stay as they are signed.
+	rm -f "$OUT/Grapevine.zip"
+	ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUT/Grapevine.zip" || stop "The zip could not be made. Is there enough room?"
+	echo "For the other Mac: $OUT/Grapevine.zip, $(du -sh "$OUT/Grapevine.zip" | cut -f1)"
+fi
 
 COOK_ERRORS=$(grep -cE "Log[A-Za-z]+: Error:" "$LOG" || true)
 if [ "$COOK_ERRORS" -gt 0 ]; then

@@ -3,13 +3,13 @@ tools/blender.sh assets-src/cast/cast.py <id|all> final          textures, skele
 Views: studio.py. Settings: BARE=1 (head only), HAT=0, MORPH=smile, SIZE=460x560, SAMPLES=20, OUT=name, TEX=.25 (quick, small textures)."""
 import sys, os, copy, numpy as np, bpy, kit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import base, figure as fig, studio, looks
+import base, figure as fig, studio, looks, hands
 from figure import ss, nrm
 A = np.array; NECK = 1.4210  # height of Clyde's neck joint: clothes are cut at his size and scaled to the wearer
 
 CUTS = {  # how each man's jacket is cut (fitting.py)
- 'clyde': dict(corner=0.028, pad=0.078, sleeve=(.062, .054, .049, .046), waist=.075), 'buck': dict(corner=0.034, pad=0.074, sleeve=(.066, .059, .054, .049), waist=.03, slope=.018), 'dillinger': dict(corner=0.038, pad=0.082, sleeve=(.064, .056, .051, .047), waist=.085),
- 'floyd': dict(corner=0.048, pad=0.084, sleeve=(.068, .060, .054, .048), waist=.07), 'nelson': dict(corner=0.022, pad=0.079, sleeve=(.059, .051, .047, .044), waist=.09), 'kelly': dict(corner=0.046, pad=0.084, sleeve=(.070, .062, .056, .050), waist=.015)}
+ 'clyde': dict(corner=0.035, pad=0.098, sleeve=(.062, .054, .049, .046), waist=0.000), 'buck': dict(corner=0.041, pad=0.094, sleeve=(.066, .059, .054, .049), waist=-0.045, slope=.018), 'dillinger': dict(corner=0.045, pad=0.102, sleeve=(.064, .056, .051, .047), waist=0.010),
+ 'floyd': dict(corner=0.055, pad=0.104, sleeve=(.068, .060, .054, .048), waist=-0.005), 'nelson': dict(corner=0.029, pad=0.099, sleeve=(.059, .051, .047, .044), waist=0.015), 'kelly': dict(corner=0.053, pad=0.104, sleeve=(.070, .062, .056, .050), waist=-0.060)}
 
 class Round:
     """closest points with a normal that turns evenly from face to face: on flat faces combed hair breaks into zigzags at every edge"""
@@ -108,6 +108,7 @@ def head(p, K, final=False):
     p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * (.95 if K['beard'] else 1.5)), blotch=K.get('blotch'), freckles=K.get('freckles', 0.), age=(K.get('sculpt') or {}).get('age', 0.)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones, mE=p.lipzones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
+    if final: p.coarse = [fig.piece('head_' + str(n), p, sel, ts, fig.plain('coarse', (.5, .5, .5)), n, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones, mE=p.lipzones), uvs, relief=lambda o, rest: relief(p, K, o, rest)) for n in (1, 0)]  # for levels.py
     if os.environ.get('CLAY'): return o + fig.mouth(p)  # the bones alone
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .80 + A(tip) * .44) if K['beard'] else tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
     line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick), soft=.0 if not K['beard'] else 1.)))
@@ -128,7 +129,7 @@ def body(p, K, bare=None):
     for s in 'lr':
         for q in ['thumb3_' + s] + [f'finger{i}_3_{s}' for i in (1, 2, 3, 4)]:
             _, h, t = p.bones[q]; d = nrm(t - h); up = p.co[p.weights[q] > .5]; sx = 1 if s == 'l' else -1; bk = A([.6 * sx, 0, .8]) if q[0] == 'f' else A([.2 * sx, -.85, .5]); bk = nrm(bk - d * (bk @ d)); sd = np.cross(d, bk); L = ((up - h) @ d).max(); v = p.co - h; a = (v @ d - L + .0065 * hs) / (.0062 * hs); b = (v @ sd) / (.0056 * hs); nail = np.maximum(nail, ss(1.15, .75, np.hypot(a, b)) * ss(.0010, .0030, v @ bk) * (p.weights[q] > .5))
-    M[:, 1] = kn; M[:, 3] = nail; return fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 1, None, dict(mA=M, mB=np.zeros((len(p.co), 4))))
+    M[:, 1] = kn; M[:, 3] = nail; o = fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 2, None, dict(mA=M, mB=np.zeros((len(p.co), 4))), relief=lambda o, rest: hands.relief(p, o, rest, K.get('hands', (1. if K['beard'] else .4) + .022 * max(0, K['build']['age'] - 25)))); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .42; kit.apply_modifiers(o); o.data.shade_smooth(); return o
 
 def at_size(p, k):
     q = copy.copy(p); q.co = p.co / k; q.height = p.height / k; q.k = p.k / k; q.bones = {n: (a, h / k, t / k) for n, (a, h, t) in p.bones.items()}; q.L = {n: v / k for n, v in p.L.items()}; q.eartop = p.eartop / k; return q
@@ -151,8 +152,8 @@ def dressed(p):
      'nelson': lambda: (S('wool_suit', (.085, .062, .036), (.170, .128, .080), ((.060, .030, .018), .0220, .55), scale=1.3), (.70, .67, .58), ((.030, .055, .030), (.150, .130, .060)), True, None),
      'kelly': lambda: (S('wool_suit', (.215, .200, .170), (.330, .312, .270), ((.13, .10, .08), .0140, .35)), (.20, .27, .40), ((.110, .012, .016), (.260, .200, .120)), False, ((.110, .050, .020), (.240, .125, .055)))}
     if w in suits:
-        cloth, sh, ti, vest, lea = suits[w](); wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea, cut=CUTS[w])
-        hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band()), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.104, tilt=(.05, -.10)),
+        cloth, sh, ti, vest, lea = suits[w](); dirt = {'clyde': .8, 'buck': 1., 'dillinger': .25, 'floyd': .6, 'nelson': .45, 'kelly': 0.}[w]; wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh, dirt), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea, cut=CUTS[w], dirt=dirt)
+        hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band(), tilt=(.11, .09)), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.104, tilt=(.05, -.10)),
                'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.062, crown=.116, tilt=(.02, .09)),
                'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.068, crown=.114, tilt=(.10, .03))}[w]()
     else:
@@ -191,7 +192,7 @@ if __name__ == '__main__':
     for who in ids:
         s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])), {o.name: kit.tris([o]) // 1000 for o in parts + ([hat] if hat else []) if kit.tris([o]) > 3000})
         if mode == 'final':
-            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
+            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; by['_coarse'] = p.coarse; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
         studio.setup(s)
         for o in parts:
             for q in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): q.value = float(q.name in env('MORPH', '').split(','))

@@ -681,6 +681,10 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 			const FVector Way = GetActorTransform().InverseTransformVectorNoScale(Hit.Way);
 			Anim->Knock(FVector2D(Way.X, Way.Y), 0.5f, static_cast<int32>(Hit.Part));
 		}
+		if (Life.IsValid())
+		{
+			Life->HurtUntil = LastBlowTime + 0.9;
+		}
 		// Close by the body itself shows from where it came; the clip knows only one way.
 		if (bSeenNear)
 		{
@@ -982,6 +986,8 @@ void ABCNPCCharacter::SpeakLine(const FString& Line, float Seconds)
 {
 	if (Life.IsValid())
 	{
+		Life->LineMood = BCMood::OfLine(Line);
+		BCMood::Say(Life->LineMood);
 		Life->Mouth.Say(Line, Seconds);
 	}
 }
@@ -991,6 +997,11 @@ void ABCNPCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
 	if (bSeenNear && Life.IsValid() && Speaker && Speaker != this)
 	{
 		Life->Notice(*this, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), Seconds + 0.5f, 0.f);
+		if (BCMood::Heard() == EBCMood::Amused)
+		{
+			// A laugh is catching.
+			Life->AmusedUntil = GetWorld()->GetTimeSeconds() + Seconds + 1.2;
+		}
 	}
 }
 

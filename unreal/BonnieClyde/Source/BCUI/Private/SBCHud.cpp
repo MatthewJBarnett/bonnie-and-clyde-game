@@ -28,7 +28,7 @@ namespace BCWeapons
 			{ TEXT("sawed_off"), { TEXT("Sawed-off shotgun"), 2, 1 } }, { TEXT("shotgun"), { TEXT("Pump shotgun"), 2, 1 } },
 			{ TEXT("rifle"), { TEXT("Springfield rifle"), 3, 1 } }, { TEXT("lever_rifle"), { TEXT("Lever-action carbine"), 3, 1 } }, { TEXT("bar"), { TEXT("Browning automatic rifle"), 4, 1 } },
 			{ TEXT("thompson"), { TEXT("Thompson gun"), 5, 1 } }, { TEXT("dynamite"), { TEXT("Dynamite"), 6, 2 } },
-			{ TEXT("molotov"), { TEXT("Bottle of petrol"), 7, 2 } }, { TEXT("tear_gas"), { TEXT("Tear gas"), 7, 2 } } };
+			{ TEXT("molotov"), { TEXT("Bottle of gasoline"), 7, 2 } }, { TEXT("tear_gas"), { TEXT("Tear gas"), 7, 2 } } };
 		return Table.Find(Weapon);
 	}
 
@@ -60,6 +60,8 @@ namespace BCWeapons
 namespace
 {
 	const FLinearColor Shade(0.f, 0.f, 0.f, 0.55f);
+	/** Room between the small map and the lower edge of the screen: health, the street, the day and the hour. */
+	const float UnderMap = 108.f;
 
 	FLinearColor ToneColour(EBCUITone Tone)
 	{
@@ -92,7 +94,7 @@ void SBCHud::Construct(const FArguments& Args, UBCUISubsystem& InOwner)
 		[
 			SNew(SBCInstruments, InOwner)
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(38.f, 0.f, 0.f, 66.f))
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(38.f, 0.f, 0.f, UnderMap))
 		[
 			SNew(SBox).WidthOverride(268.f).HeightOverride(200.f).Visibility(this, &SBCHud::GetMapVisibility)
 			[
@@ -320,7 +322,7 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	const FVector2f Foot(38.f, Size.Y - 50.f);
+	const FVector2f Foot(38.f, Size.Y - UnderMap + 12.f);
 	if (Hud.HealthShown > 0.01f)
 	{
 		P.Opacity = Hud.HealthShown;
@@ -341,13 +343,13 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		// In words as well: the colour of a bar is not for every eye.
 		P.Text(Hud.Breath < 0.4f ? TEXT("Almost out of air") : TEXT("Badly hurt"), Foot + FVector2f(280.f, -36.f), Font(EFace::Bold, 15.f), FLinearColor(1.f, 0.62f, 0.42f), 0.f, true);
 	}
-	const float Street = P.Text(Hud.Street, Foot + FVector2f(0.f, 22.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
-	const float Date = Measure(Hud.ClockText, Font(EFace::Text, 13.f)).X;
-	P.Text(Hud.ClockText, Foot + FVector2f(FMath::Max(268.f - Date, Street + 16.f), 22.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
+	// Two lines, the whole of them well above the lower edge of the screen
+	P.Text(Hud.Street, Foot + FVector2f(0.f, 20.f), Font(EFace::Bold, 14.f), Cream, 0.f, true);
+	P.Text(Hud.ClockText, Foot + FVector2f(0.f, 20.f + Measure(TEXT("Ag"), Font(EFace::Bold, 14.f)).Y), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	if (Hud.Bags > 0)
 	{
-		P.Image(Brush(TEXT("i_loot")), FVector2f(318.f, Size.Y - 60.f), FVector2f(24.f, 24.f), Cream);
-		P.Text(FString::Printf(TEXT("%d"), Hud.Bags), FVector2f(346.f, Size.Y - 59.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
+		P.Image(Brush(TEXT("i_loot")), FVector2f(318.f, Foot.Y - 10.f), FVector2f(24.f, 24.f), Cream);
+		P.Text(FString::Printf(TEXT("%d"), Hud.Bags), FVector2f(346.f, Foot.Y - 9.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	}
 
 	const FVector2f C(Size.X * 0.5f, Size.Y * 0.64f);
@@ -493,7 +495,7 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 		// The three things one can do about it, each at its time.
 		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take a different one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get farther away") : TEXT("They have lost you. Stay out of sight"),
 			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
-		Y += 24.f;
+		Y += 30.f;
 		if (Hud.Hunt > 1)
 		{
 			P.Bar(FVector2f(X - 170.f, Y), FVector2f(170.f, 5.f), Hud.HuntOver, FLinearColor(0.82f, 0.74f, 0.56f));
@@ -525,7 +527,7 @@ void SBCInstruments::PaintCrew(FBCPainter& P, const FVector2f& Size) const
 	{
 		return;
 	}
-	float Y = Size.Y - 66.f - 200.f - 26.f;
+	float Y = Size.Y - UnderMap - 200.f - 26.f;
 	for (int32 Index = Hud.Crew.Num() - 1; Index >= 0; --Index)
 	{
 		const FBCCrewView& Member = Hud.Crew[Index];
@@ -564,7 +566,6 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	const FVector2f At(40.f, 32.f);
 	const float Width = 460.f;
 	Plate(P, At, FVector2f(Width, 90.f));
-	P.Opacity = FMath::Lerp(0.72f, 1.f, FMath::Min(1.f, Hud.ObjectiveShown));
 	float Y = At.Y;
 	if (Hud.ObjectiveShown > 0.f && !Task.Title.IsEmpty())
 	{
@@ -681,7 +682,7 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Opacity = Show(Hud.PlaceAge, 5.f);
 		// Above the subtitles, beside the small map
-		const FVector2f At(326.f, Size.Y - 276.f);
+		const FVector2f At(326.f, Size.Y - UnderMap - 210.f);
 		P.Text(Hud.PlaceName, At, Font(EFace::Head, 28.f), Cream, 0.f, true);
 		P.Text(Hud.PlaceSub, At + FVector2f(1.f, 42.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
 		P.Opacity = 1.f;
@@ -855,11 +856,11 @@ void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCS
 	const FSlateFontInfo Letters = Font(EFace::Bold, 17.f);
 	const float High = (Wrap(Still.Caption, Width, Letters).Num() + Wrap(Owner->FillKeys(Still.Help), Width, Letters).Num()) * Measure(TEXT("Ag"), Letters).Y + 78.f;
 	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
-	P.Box(At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(0.f, 0.f, 0.f, 0.72f));
-	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), FLinearColor(0.95f, 0.70f, 0.30f), 0.f, true);
+	P.Image(Brush(TEXT("newsprint")), At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(1.f, 0.97f, 0.90f, 0.96f));
+	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), Red);
 	float Y = At.Y + 40.f;
-	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Cream, 0.f, true) + 12.f;
-	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Cream, 0.f, true);
+	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Ink) + 12.f;
+	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Ink);
 	P.Opacity = 1.f;
 }
 

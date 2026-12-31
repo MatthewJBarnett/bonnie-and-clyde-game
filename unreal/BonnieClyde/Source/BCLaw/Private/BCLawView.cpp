@@ -210,7 +210,7 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 			return true;
 		}
 		Out.Speaker = Cell.bWindow ? TEXT("At the window") : TEXT("In the cell");
-		Out.Question = Cell.Words + (Cell.Words.IsEmpty() ? TEXT("") : TEXT("  ")) + FString::Printf(TEXT("The lock: %d of %d pins are open. "), Cell.PinsSet, Cell.PinsTotal)
+		Out.Question = Cell.Words + (Cell.Words.IsEmpty() ? TEXT("") : TEXT("\n")) + FString::Printf(TEXT("The lock: %d of %d pins are open. "), Cell.PinsSet, Cell.PinsTotal)
 			+ (Steps <= 5 ? TEXT("The jailer is coming. Stop picking the lock!") : (Cell.bWatched ? TEXT("A friend is keeping watch for you.") : TEXT("Nobody is near.")));
 		Out.Revision = static_cast<int32>(FCrc::StrCrc32(*Cell.Words) % 100000) * 64 + Cell.PinsSet * 8 + (Cell.bPicking ? 4 : 0) + (Steps <= 5 ? 2 : 0) + (Cell.bWatched ? 1 : 0);
 		return true;

@@ -21,8 +21,10 @@
 //  letter   {what,label,headline,body}
 //  rival    {group,place,cents}  what the other gang does
 //  turn     {flag, place?,how?, photo?,cast?, claim?}  what a flag of a mission means for the story
+//  said     {text}  id said_<place>: how a place is called in the middle of a sentence, where "the" and its name on the map would be wrong
 //  dead     {name,trade}  whoever is killed and has no name yet gets one of these, for good
 // TOKENS {o} who they think it was: one, two, or a gang, so use the past tense only  {one} the one who did it  {place} {town} {amount} as told  {n} how many as told, in words  {victim} {part} mornings..  {car} {from} {to} {time} {who}
+//  [one|several] or [he|she|they] for those who did it, <he|she|they> for the victim: tools/pressroom.mjs reads whole pages as the game puts them together
 // SOURCE: "== word word ..." begins a group with its keys, then one text per line. In verses and rhymes a blank line ends a stanza.
 export const problems=[];
 export const GROUPS=['bank','store','killing','mercy','gift','escape','fire','arrest'],TWISTS=['plain','kind','cruel'],MOODS=['hero','butcher','famous','ghost'],HOWS=['door','con','dark','wages','notes'];
@@ -30,8 +32,12 @@ export const TOPICS=['town','part','car','bed','letter','clue','fooled','wait','
 export const CHANNELS=['seen','call','phone','telegram','teletype','car','mail','paper','radio','talk','tip','hamer','poster'],AWAYS=['jail','crook','left','visit','released','back'],BILLS=['where','car','plate','coat','mask','face','noface',...MOODS],DESK=['report','bulletin','sighting','tip','wrong','question','empty','take','change','plant','back','missing','suspect','photograph','prints','statement','exposed','torn','pouch_keep','pouch_change','pouch_back'];
 const T='o place town amount n victim'.split(' ');
 export const TOKENS={rumour:T,headline:T,verse:T,how:['place'],who:['one','place','victim'],greet:['o'],rhyme:[],poster:['o','bounty'],sign:[],note:['o','town','part','car','place'],look:['car','plate','coat'],letter:['o','place','victim','town'],why:['from','to','time','who'],away:['who','place'],bill:['place','time','car','plate','coat','who'],desk:['o','place','car','plate','who','time','from','town']};
+// Kinds whose [one|several] and [he|she|they] are chosen in the game (BCLife::Speak). The first is for one, the last for several; a gang takes [is] and [they].
+const SPOKEN=['rumour','how','who','headline','verse','poster','note','letter','away','bill','desk'];
 const bad=m=>problems.push('legend '+m),slug=(...a)=>a.join('_');
-export function check(kind,id,text){for(const m of text.matchAll(/\{(\w+)\}/g))if(!TOKENS[kind].includes(m[1]))bad(`${id}: token ${m[0]}`);if(/[^\x20-\x7e]/.test(text))bad(`${id}: unusual character`);if(/\{o\} (are|is|have|has|were|was|write|deny|want)\b/i.test(text))bad(`${id}: {o} may be one or several: use the past tense`);return text}
+export function check(kind,id,text){for(const m of text.matchAll(/\{(\w+)\}/g))if(!TOKENS[kind].includes(m[1]))bad(`${id}: token ${m[0]}`);if(/[^\x20-\x7e]/.test(text))bad(`${id}: unusual character`);if(/\{o\} (are|is|have|has|were|was|write|deny|want)\b/i.test(text))bad(`${id}: {o} may be one or several: use the past tense, or [is|are]`);
+ for(const m of text.matchAll(/([[<])([^\]>]*)[\]>]/g)){const n=m[2].split('|').length;if(n<2||n>3)bad(`${id}: ${m[0]} needs [one|several] or [he|she|they]`);if(m[1]==='['&&!SPOKEN.includes(kind))bad(`${id}: nothing chooses among ${m[0]} in a ${kind}`);if(m[1]==='<'&&!['rumour','headline','verse','how','who','letter'].includes(kind))bad(`${id}: ${m[0]} has no victim`)}
+ return text}
 const blocks=t=>t.split(/^== /m).slice(1).map(b=>{const i=b.indexOf('\n');return[b.slice(0,i).trim().split(/\s+/),b.slice(i+1)]});
 const list=b=>b.split('\n').map(s=>s.trim()).filter(Boolean),want=(set,v,w)=>set.includes(v)||bad(`${w}: unknown ${v}`);
 const count={},next=k=>`${k}_${count[k]=(count[k]||0)+1}`;
@@ -47,3 +53,4 @@ export const aways=t=>blocks(t).map(([[what],b])=>{const[headline,...rest]=list(
 const keyed=(kind,key,set)=>t=>blocks(t).flatMap(([[k],b])=>{want(set,k,kind);return list(b).map(text=>{const id=next(slug(kind,k));return{id,kind,[key]:k,text:check(kind,id,text)}})});
 export const greets=keyed('greet','mood',MOODS),posters=keyed('poster','mood',MOODS),signs=keyed('sign','mood',MOODS),notes=keyed('note','topic',TOPICS),looks=keyed('look','clue',CLUES),whys=keyed('why','channel',CHANNELS),desks=keyed('desk','what',DESK),bills=keyed('bill','part',BILLS);
 export const dead=t=>list(t).map(l=>{const[name,trade]=l.split(/\s*\|\s*/);if(!trade)bad('dead: '+l);return{id:'dead_'+name.toLowerCase().replace(/[^a-z]+/g,'_'),kind:'dead',name,trade}});
+export const said=t=>list(t).map(l=>{const[place,text]=l.split(/\s*\|\s*/);if(!text)bad('said: '+l);return{id:'said_'+place,kind:'said',text}});

@@ -186,6 +186,16 @@ def washtub_yard(b):
     b.at(.03, .10, .56, rx=-.35); b.mat('oldwood'); [b.box((s * .15, 0, .16), (.03, .025, .62), ch=.003) for s in (-1, 1)]; b.box((0, 0, .42), (.30, .02, .10), ch=.003); b.mat('galv').grid(lambda u, v: ((u - .5) * .28, -.008 - .006 * math.sin(v * 2 * pi * 14), .02 + .34 * v), 2, 110, two=True, wu=.28, wv=.4); b.pop()
     b.mat('galv').lathe([(0, .01), (.10, 0), (.14, .25), (.147, .25), (.147, .262), (.134, .255), (.097, .012), (0, .02)], (.74, -.12, 0), Z, seg=22); b.mat('railside').tube([(.60, -.12, .25), (.62, -.16, .12), (.74, -.27, .06), (.86, -.16, .12), (.88, -.12, .25)], .004)
 
+def cotton_bale(b):
+    """Five hundred pounds of cotton in jute, held by six iron bands; the ends burst a little."""
+    def skin(u, v):
+        t = u * 2 * pi; c, s = math.cos(t), math.sin(t); k = 1 / (abs(c) ** 7 + abs(s) ** 7) ** (1 / 7); y = (v - .5) * .80; belly = 1 + .035 * abs(math.cos(y / .80 * pi * 6)) - .10 * abs(y / .40) ** 7
+        return c * k * .69 * belly + .008 * math.sin(y * 31 + t * 5), y, .40 + s * k * .385 * belly
+    b.mat('canvasbag').grid(lambda u, v: skin(1 - u, v), 90, 34, wu=4.2, wv=.8)
+    for y in (-1, 1): b.mat('white').grid(lambda p, q, y=y: ((p - .5) * y * -1.26, y * (.375 + .035 * math.sin(p * 17 + q * 9) * math.sin(q * 13) * math.sin(p * pi) * math.sin(q * pi) + .03 * math.sin(p * pi) * math.sin(q * pi)), .05 + .70 * q), 26, 16, wu=1.3, wv=.7)
+    for i in range(6): y = -.333 + i * .1333; b.mat('rusty').tube([V(skin(j / 28, y / .80 + .5)) * 1. + V((0, 0, 0)) for j in range(29)], .007, curve=False)
+    b.col((0, 0, .4), (1.38, .8, .8))
+
 def flag_48(b):
     """The flag of forty-eight stars, for the poles of public houses: origin at the foot of kit piece flag_pole_roof, wind from the south."""
     L, H, z0 = 2.5, 1.5, 4.35; g = lambda x, z: V((.06 + x * .97, .16 * math.sin(x * 2.6) * min(1, x * 1.4) + .03 * math.sin(x * 7 + z * 3), z0 + H * z - .10 * x * x))
@@ -206,5 +216,6 @@ ITEMS = dict(
     court_gable=(court_gable, dict(views=[((-8, -16, 4), (0, 0, 6.5), 36)], target=60000, surfaces='buildings/materials.json', tags=['building'], notes='Entrance and gable of the Dallas courthouse, 1.15 m deep.')),
     mud_ruts=(mud_ruts, dict(views=[((-3, -7, 2.2), (0, 0, 0), 36)], target=24000, mud=.05, dust=.1, ground=None, tags=['ground', 'modular'], notes='Wheel tracks, 10 m along Y.')),
     washtub_yard=(washtub_yard, dict(views=[((-1.3, -2.4, 1.4), (.1, 0, .45), 40)], target=26000, mud=.3, tags=['yard', 'metal'], notes='Tub, bench, washboard, bucket.')),
+    cotton_bale=(cotton_bale, dict(views=[((-1.6, -2.6, 1.3), (0, 0, .4), 42)], target=16000, tags=['farm', 'railway'], notes='1.38 x 0.8 x 0.79 m.')),
     laundry_line=(laundry_line, dict(views=[((-2.2, -5.2, 1.7), (0, 0, 1.2), 34)], target=24000, mud=.3, dust=.2, surfaces='buildings/materials.json', tags=['yard', 'cloth'], notes='5 m, washing on two ropes.')),
     flag_48=(flag_48, dict(views=[((-2, -6, 4.6), (1.2, 0, 5.0), 45)], target=8000, mud=.1, dust=.1, ground=None, surfaces='buildings/materials.json', tags=['civic', 'cloth'], notes='Stands with flag_pole_roof.')))

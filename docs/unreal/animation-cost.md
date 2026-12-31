@@ -33,7 +33,7 @@ At most six and the partner, with the full graph within 40 m, less to 120 m. No 
 
 ## Before a build with new clips
 `python3 assets-src/people/check_clips.py --strict` (needs numpy and scipy, no Unreal, two minutes). It moves three real bodies, small, average and tall, through every clip and lists feet in the ground, hands in the body, hands off their things, loops that do not close, sudden turns, steps against speed, and joints beyond what people can do. `--strict` ends with an error above twice a limit.
-31 December: 133 clips, 1,431 values; 87 were over the limit, now 27, none above twice. A part of the gain is wider limits where a touch or a quick turn is meant (`TOUCH`, `QUICK`, `MAY` in the file, each with its clip); the poses that were wrong were mended.
+31 December: 133 clips, 1,431 values; 87 were over the limit, now 16, none above twice and the largest 1.1 cm or 6 degrees over. A part of the gain is wider limits where a touch or a quick turn is meant (`TOUCH`, `QUICK`, `MAY` in the file, each with its clip); the poses that were wrong were mended.
 
 | Clip | Before | After | What |
 |---|---|---|---|
@@ -46,6 +46,6 @@ At most six and the partner, with the full graph within 40 m, less to 120 m. No 
 | reload_rifle, reload_shotgun, reload_round | 8 cm | below limit | hand in the hip at the cartridge pouch |
 | idle_2, equip, pickup | 6 to 7 cm | below limit | hand in the belly, hip and thigh |
 | hang_line | 18 cm | below limit | mostly the check: it had counted the hand on its way |
-| **climb** | 6 cm, 115 degrees | below limit, 112 degrees | hand on the edge; the wrist is still open |
-| **die_back, death, death_back** | 2.8 cm | the same | heel in the ground for a moment: open |
-| **crouch_walk** and its three directions | 66 to 84 degrees | the same | ankle, small people only: open |
+| **climb** | 6 cm, 115 degrees | below limit | hand on the edge; over the hands they press on it with the heel of the hand |
+| **die_back, death, death_back** | 2.8 cm | below limit | heel in the ground for a moment on the way down |
+| **crouch_walk** and its three directions | 66 to 84 degrees | below limit; backward 64 degrees | ankle, small people: heels rise earlier |

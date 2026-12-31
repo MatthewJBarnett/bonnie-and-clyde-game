@@ -58,7 +58,7 @@ namespace
 				[
 					SNew(SBox).HeightOverride(52.f)
 					[
-						SAssignNew(Box, SEditableTextBox).Text(FText::FromString(Said)).Font(Font(EFace::Text, 19.f)).HintText(FText::FromString(TEXT("Type here, then press Enter")))
+						SAssignNew(Box, SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Said)).Font(Font(EFace::Text, 19.f)).HintText(FText::FromString(TEXT("Type here, then press Enter")))
 						.OnTextChanged_Lambda([this](const FText& Text) { Said = Text.ToString().Left(600); })
 						.OnTextCommitted_Lambda([this, Weak](const FText& Text, ETextCommit::Type How)
 						{
@@ -82,7 +82,7 @@ namespace
 						: TEXT("The game adds a picture, where you are and what just happened. The note stays on your computer, on the desktop, in the folder Grapevine notes. Nothing is sent."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 			SetFirst(TEXT("keep"));
-			return Sheet(820.f, 400.f, bCrash ? TEXT("THE GAME STOPPED LAST TIME") : TEXT("TELL US WHAT'S WRONG HERE"), FString(), Body, KeyHint(TEXT("MenuBack"), TEXT("Never mind")));
+			return Sheet(860.f, 460.f, bCrash ? TEXT("THE GAME STOPPED LAST TIME") : TEXT("TELL US WHAT'S WRONG HERE"), FString(), Body, KeyHint(TEXT("MenuBack"), TEXT("Never mind")));
 		}
 
 	private:

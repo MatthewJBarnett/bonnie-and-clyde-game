@@ -41,6 +41,9 @@ struct FBCNPCMotion
 	/** Small quick movements of the eyes. */
 	float DartYaw = 0.f;
 	float DartPitch = 0.f;
+	/** Chin up and head aside, degrees: the mood. */
+	float MoodNod = 0.f;
+	float MoodTilt = 0.f;
 	/** Height of the ground under each foot against the ground under the middle. */
 	float Ground[2] = { 0.f, 0.f };
 };

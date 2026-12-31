@@ -17,6 +17,7 @@ const people=Object.values((await import('../residents/_ids.js')).IDS).map(p=>p[
 const REAL='bucher moore davis johnson humphrey mcginnis harryman persell wheeler murphy campbell crowson hall ellis boyd darby stone hardy kaufman'.split(' ');
 for(const d of K('dead')){const last=d.name.split(' ').at(-1).toLowerCase();need(!lasts.has(last),'dead: a resident is called '+d.name);need(!REAL.includes(last),'dead: a real victim was called '+last)}need(K('dead').length>=40,'dead: too few names');
 for(const c of [...K('rival'),...K('turn')])need(!c.place||LOC[c.place],c.id+': place '+c.place);need(!lasts.has('satterlee'),'the other gang has the name of a resident');for(const c of K('rival'))need(GROUPS.includes(c.group)&&c.group!=='killing',c.id+': group');
+for(const s of K('said'))need(LOC[s.id.slice(5)],s.id+': no such place');
 for(const n of K('node')){need(LOC[n.at],n.id+': place '+n.at);need(TOWNS.some(t=>t.id===n.town),n.id+': town '+n.town);need(['office','paper','radio','town'].includes(n.use),n.id+': use '+n.use)}for(const t of TOWNS)need(K('node').some(n=>n.use==='town'&&n.town===t.id),'no talk in '+t.id);
 // flags must be set by some mission
 const src=fs.readdirSync(path.join(dir,'../missions')).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(path.join(dir,'../missions',f),'utf8')).join('\n');for(const t of K('turn'))need(src.includes(t.flag)||(/^bk_/.test(t.flag)&&src.includes(t.flag.split('_').slice(0,2).join('_'))),t.id+': no mission sets it');

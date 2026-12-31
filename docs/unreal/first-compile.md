@@ -30,6 +30,35 @@ Paths are below `unreal/BonnieClyde/Source`.
 | `BCOnline/Private/BCLanBeacon.cpp` | `undefined symbol ... FUdpSocketBuilder` or `ISocketSubsystem` | `Networking` and `Sockets` in `BCOnline.Build.cs`. They are there; look whether a merge has lost them |
 | `BCLaw/Public/BCLawPlayerComponent.h`, `Kept` | UnrealHeaderTool complains about the default value of `FVector_NetQuantize` | Leave out ` = FVector_NetQuantize(ForceInitToZero)`. `FVector_NetQuantize` begins as zero when the component is made |
 
+## Engine names that are new since `d85c45a`, by file
+Everything else that `8aa563f2` calls in the engine was called by `d85c45a` already, and that compiled with 5.8.2. What can be left out costs the player nothing.
+
+**Seen, not remembered:** on 31 December 2026 the names below were looked up in Epic's reference pages of 5.8 and of 5.9. All of them are there in both, with the same arguments, and our calls fit. So an error at one of them is more likely a missing include than a wrong name. The pages do not say everything about `const`. **No page could be found, so still from memory:** `TMap::ValueSort`, `FCriticalSection::TryLock` (the class behind it on a Mac, `FPThreadsRecursiveMutex`, has it), and `SBorder` with `OnMouseButtonDown_Lambda` (the pages leave out what Slate macros make). The engine's source could not be reached.
+
+| File | New here | If it fails |
+|---|---|---|
+| `BCAI/BCMarshalSubsystem.cpp` | `FParse::Bool` | The target must be a `bool` and not a bit field: read into a local one |
+| `BCAI/BCNPCCharacter.cpp`, `BCCharacter/BCCharacter.cpp` | `SetAllUseCCD`, `GetComponentTickInterval`, `GetCurrentAcceleration` | Leave out the line with `SetAllUseCCD` |
+| `BCAI/BCPeopleSubsystem.cpp` | `FStreamableHandle::WasCanceled` | Leave out this one condition, `LongestWait` covers it |
+| `BCCore/BCFrameKeeper.cpp` | `FCoreDelegates::OnGetOnScreenMessages`, `FSeverityMessageMap`, `FApp::HasFocus`, `IConsoleVariable::GetFlags` | The messages are only a line in the log: empty that function |
+| `BCCore/BCLocalPlayer.cpp` | `UOnlineEngineInterface::CreateUniquePlayerIdWrapper`, `Net/OnlineEngineInterface.h`, `FUniqueNetIdRepl::GetType` | Do not simply return `Real`: this keeps the computer's name from other players. Ask for the declaration in the header |
+| `BCCore/BCPerfPasses.cpp` | `GetStatUnitData`, `GetNumSections`, `GetSkinnedAsset`, `TMap::ValueSort`, `Engine/SkinnedAsset.h` | Only measuring: leave the number out |
+| `BCCore/BCPerfSoak.cpp` | `FCoreDelegates::OnSyncLoadPackage`, `OnEnginePreExit`, `FWorldDelegates::LevelAddedToWorld`, `GetPreGarbageCollectDelegate`, `ELogVerbosity::VerbosityMask`, `ForceGarbageCollection` | Only measuring: leave out the line that adds and the one that removes the listener |
+| `BCCore/BCQuietGarbage.cpp` | `GetPostGarbageCollect`, `ForceGarbageCollection`, `IsPaused` | Let the engine clean up by itself: make the tick return at once |
+| `BCEditor/BCEditorLibrary.cpp` | `FindAssetInPackage`, `HasAnyPackageFlags`, `TryConvertLongPackageNameToFilename`, `SetDirtyFlag` | See the first two rows above |
+| `BCEnvironment/BCEnvironmentRig.cpp` | `SetMieScattering`, `SetLayerHeight` | Set the property and call `MarkRenderStateDirty()` |
+| `BCMinigames/BCPokerGame.cpp` | `FMath::CountBits64` | It stands in `FGenericPlatformMath`: `FPlatformMath::CountBits64` |
+| `BCMissions/BCSliceTest.cpp`, `BCStoryTest.cpp` | `GetUnpausedTimeSeconds`, `AWorldSettings::SetTimeDilation` | Only tests |
+| `BCOnline/BCLanBeacon.cpp` | `GetLocalAdapterAddresses` | The list is `TArray<TSharedPtr<FInternetAddr>>` |
+| `BCOnline/BCOnlineTypes.cpp`, `BCOnlineGameMode.cpp` | `FEngineVersion::Current().ToString(EVersionComponent::Minor)`, `UWorld::RemovePIEPrefix` | `ENGINE_MAJOR_VERSION` and `ENGINE_MINOR_VERSION`; `UGameplayStatics::GetCurrentLevelName` with its path does not do for the second: cut the prefix off by hand |
+| `BCOnline/BCSessionService.cpp` | `GConfig->SetString`, `SetBool`, `SetArray`, `UObject::LoadConfig` | The arguments: section, key, value, file name. For the list in braces: a `TArray<FString>` of its own |
+| `BCUI/BCNotes.cpp` | `FOutputDeviceHelper::FormatLogLine`, `IsApplicationRunning`, `IsScreenshotRequested`, `RegisterInputPreProcessor`, `FRegexMatcher`, `FCriticalSection::TryLock` | `FormatLogLine`: build the line from category and text by hand |
+| `BCUI/SBCMap.cpp` | `FSlateRect::DoRectanglesIntersect` | Compare the four sides by hand |
+| `BCUI/SBCPage.cpp`, `BCPagesFront.cpp` | `SScaleBox` with `StretchDirection`, `OnMouseButtonDown_Lambda` | Leave out `.StretchDirection(...)` |
+| `BCVehicles/BCVehicle.cpp`, `BCVehicleSeats.cpp`, `BCVehicleVisualsComponent.cpp` | `FBase64::Encode` and `Decode` with a `TArray<uint8>`, `FRotationMatrix::MakeFromYZ`, `SetVolumetricScatteringIntensity` | For the light: set `VolumetricScatteringIntensity` before it is registered |
+
+The largest new files, where errors of our own are most likely: `BCStoryTest` (1774 lines), `BCNextCheck` (1092) and `BCPerfSoak` (930), which are only tests and may be cut out for a first program; then `BCNPCLife` (779), `BCVehicleVisualsComponent` (771), `BCNotes` (664), `BCRobberyTasks` (611), `BCMissionsComponent` (570), `BCLawBooking` (546).
+
 ## Patterns
 | Text | What it means | Correction |
 |---|---|---|

@@ -1,5 +1,6 @@
 #include "BCUISubsystem.h"
 
+#include "BCDates.h"
 #include "BCTestMap.h"
 
 #include "BCCoreTags.h"
@@ -1510,10 +1511,10 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 		{ EKeys::Gamepad_LeftShoulder, TEXT("LB") }, { EKeys::Gamepad_RightShoulder, TEXT("RB") }, { EKeys::Gamepad_LeftTrigger, TEXT("LT") }, { EKeys::Gamepad_RightTrigger, TEXT("RT") },
 		{ EKeys::Gamepad_LeftTriggerAxis, TEXT("LT") }, { EKeys::Gamepad_RightTriggerAxis, TEXT("RT") }, { EKeys::Gamepad_LeftThumbstick, TEXT("L3") }, { EKeys::Gamepad_RightThumbstick, TEXT("R3") },
 		{ EKeys::Gamepad_DPad_Up, TEXT("\u2191") }, { EKeys::Gamepad_DPad_Down, TEXT("\u2193") }, { EKeys::Gamepad_DPad_Left, TEXT("\u2190") }, { EKeys::Gamepad_DPad_Right, TEXT("\u2192") },
-		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
+		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_LeftX, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
 		{ EKeys::LeftMouseButton, TEXT("Left click") }, { EKeys::RightMouseButton, TEXT("Right click") }, { EKeys::MiddleMouseButton, TEXT("Middle click") }, { EKeys::Mouse2D, TEXT("Mouse") },
 		{ EKeys::MouseScrollUp, TEXT("Wheel up") }, { EKeys::MouseScrollDown, TEXT("Wheel down") }, { EKeys::Escape, TEXT("Esc") }, { EKeys::SpaceBar, TEXT("Space") },
-		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::RightShift, TEXT("Right Shift") }, { EKeys::Enter, PLATFORM_MAC ? TEXT("Return") : TEXT("Enter") }, { EKeys::LeftAlt, PLATFORM_MAC ? TEXT("Option") : TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, PLATFORM_MAC ? TEXT("Delete") : TEXT("Backspace") }, { EKeys::Comma, TEXT(",") }, { EKeys::Period, TEXT(".") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
+		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::RightShift, TEXT("Right Shift") }, { EKeys::Enter, PLATFORM_MAC ? TEXT("Return") : TEXT("Enter") }, { EKeys::LeftAlt, PLATFORM_MAC ? TEXT("Option") : TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, PLATFORM_MAC ? TEXT("Delete") : TEXT("Backspace") }, { EKeys::Comma, TEXT(",") }, { EKeys::Period, TEXT("Period") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
 		{ EKeys::Up, TEXT("\u2191") }, { EKeys::Down, TEXT("\u2193") }, { EKeys::Left, TEXT("\u2190") }, { EKeys::Right, TEXT("\u2192") } };
 	if (const FString* Found = Short.Find(Key))
 	{
@@ -2257,8 +2258,8 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 	if (State)
 	{
 		const FDateTime Date = State->GetDate();
-		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
+		const FString TimeNow = BCDates::TimeText(Date.GetHour(), Date.GetMinute() / 5 * 5);
+		Hud.ClockText = BCDates::LongText(Date) + TEXT(", ") + TimeNow;
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		if (const FString Note = Story && State->IsDateWaiting() ? Story->GetDateNote() : FString(); !Note.IsEmpty())
 		{
@@ -2267,9 +2268,9 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		}
 		if (const FString Outside = Story ? Story->GetRememberedDate() : FString(); !Outside.IsEmpty())
 		{
-			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Outside, Date.GetHour(), Date.GetMinute() / 5 * 5);
+			Hud.ClockText = Outside + TEXT(", ") + TimeNow;
 		}
-		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()));
+		TellNewDate(State->GetDateDay(), BCDates::Text(Date));
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{

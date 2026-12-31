@@ -1,4 +1,26 @@
 # Assets
+## People: names, files and lighter versions (for both workshops)
+Limits of triangles, materials and pictures for each distance: section 16 of `docs/unreal/performance.md`.
+
+| | The ten (`assets-src/cast`) | Everybody else (`assets-src/characters`) |
+|---|---|---|
+| Near | `SourceArt/cast/<id>/body.glb`, hats beside it as `hat_<name>.glb` | `SourceArt/characters/<id>/body.glb` |
+| Lighter | `SourceArt/cast_lod/<id>/lod1.glb` from 3 m, `lod2.glb` from 10 m, if wanted `lod3.glb` from 18 m (written by `assets-src/cast/finish.py`) | `SourceArt/characters_lod/<id>/lod1.glb` from 4 m, `lod2.glb` from 17 m, if wanted `lod3.glb` from 36 m |
+| In the game | pieces, because clothes change | one mesh |
+
+Rules for the lighter files:
+1. **At least `lod1` and `lod2`, without a gap.** Otherwise the engine makes the levels as before. Making them again counts as a change of the person.
+2. **The same names** of nodes and materials as in `body.glb`: `body`, `head`, `hair_<id>`, `outfit_<name>_<piece>`; numbers such as `.001` do not matter. Two more nodes are allowed in the lighter files of the ten: `facehair` (brows, lashes and moustache, which are part of `head` in the near file; leaving them in `head` works too), and `hairlevel1` in `lod1`, `hairlevel2` in `lod2`: hair made differently for a distance, instead of `hair_<id>`. Materials that only they have, such as `cloth_shell`, bring their plain colour. The same skeleton of 56 bones, and all of it in every file. No pictures.
+3. **What is not seen is simply left out**: a piece, or a material inside of `head`. The order, first to go first: tongue and teeth, lashes, brows, gloss film of the eye; then thinner hair with wider strands; then coarser clothes; the shape of head and shoulders last. Before brows and lashes go, they have to be painted into the skin, and the scalp in the colour of the hair.
+4. **Shapes** (face) in `lod1` and `lod2` of the ten and in `lod1` of the others, with the same names; none after that. Fewer than in the near file is allowed, others are not.
+5. Each level has fewer points than the one before, in every piece.
+
+All pieces of a person change together: the body decides, by its size on the screen.
+**Materials without a picture** take the colour from the file: `hair_brow_lip` (a moustache, no strands cut into it), `cloth_shell`. `teeth`, `teeth_gum`, `tongue`, leather and metal stay as they are in the file. The first word of a name says what it is made of: `skin`, `eye`, `hair`, `cloth`, `felt`, `leather`, `teeth`.
+**Shapes:** `blink smile frown brow_up brow_down eyes_wide jaw_open lips_round lips_wide` for the ten; teeth, gums and tongue need only `jaw_open`.
+
+With levels of their own the ten get no thinned hair from the import. If the engine refuses a level, the log says "the ready-made levels were not taken", and it makes them itself. Tried on 31 December 2026 with today's Clyde, thinned by Blender to 61,000 / 25,000 / 12,000 triangles, and stand-ins for Unreal; not in the engine yet.
+
 All models, textures, rigs, animations and sounds are made by this project's contributors, in Blender or in code. The scripts in `assets-src/` are the source;
 the files in `public/assets/` are their output. No outside assets are used, with the exceptions below. The only third-party code shipped in the game is three.js (MIT).
 

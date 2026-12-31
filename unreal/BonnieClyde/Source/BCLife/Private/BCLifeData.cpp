@@ -435,7 +435,7 @@ void FBCLifeData::ReadNews(UBCDataSubsystem& Data)
 				Story.Town = ReadName(**When, TEXT("town"));
 				Story.PlaceType = ReadName(**When, TEXT("place_type"));
 				Story.bDust = ReadName(**When, TEXT("weather")) == TEXT("duststorm");
-				Story.FromDay = ReadDay(**When, TEXT("from"), 0);
+				Story.FromDay = ReadDay(**When, TEXT("from"), MIN_int32);
 				Story.BeforeDay = ReadDay(**When, TEXT("before"), MAX_int32);
 				Story.After = ReadName(**When, TEXT("after"));
 			}

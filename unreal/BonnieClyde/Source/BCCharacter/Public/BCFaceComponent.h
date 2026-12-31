@@ -2,10 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "BCLipSync.h"
+#include "BCMood.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "BCFaceComponent.generated.h"
 
+class ABCCharacter;
 class USkeletalMeshComponent;
 
 /**
@@ -23,6 +25,12 @@ public:
 	/** Mouth movement for a line of this length. */
 	void Speak(float Seconds);
 	void SpeakLine(const FString& Line, float Seconds);
+	/** Somebody near says a line. Called after SpeakLine of the one who says it. */
+	void HearLine(float Seconds);
+	/** A blow: the face shows it for a moment. */
+	void Wince(float Seconds);
+	/** How the mood holds the head, degrees: x is chin up, y is to one side. */
+	FVector2D GetHeadMood() const { return HeadMood; }
 	/** Loudness of the real voice, for as long as somebody keeps saying it. */
 	void SetVoiceLevel(float Level);
 	/** Small movements of the eyes, degrees: x is yaw, y is pitch. */
@@ -33,7 +41,8 @@ public:
 private:
 	enum EMorph { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide, Count };
 
-	void GetExpression(EBCEmotion Emotion, float (&Out)[Count]) const;
+	/** Of all that moves this person now, what shows. */
+	EBCMood ChooseMood(const ABCCharacter& Person, float DeltaTime);
 	/** Adds the speaking mouth to the goals. */
 	void Talk(float DeltaTime, float (&Goal)[Count]);
 
@@ -50,4 +59,11 @@ private:
 	float BlinkTime = -1.f;
 	float NextGlance = 1.f;
 	float SpeakClock = 0.f;
+	/** Of the line that is being said. */
+	EBCMood LineMood = EBCMood::Calm;
+	double AmusedUntil = -1.0;
+	double HurtUntil = -1.0;
+	float NextAimCheck = 0.f;
+	bool bAimedAt = false;
+	FVector2D HeadMood = FVector2D::ZeroVector;
 };

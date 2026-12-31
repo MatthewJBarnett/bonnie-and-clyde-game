@@ -2,7 +2,7 @@
 # One night on the build computer: compiles a branch, makes what is new, checks, photographs and measures it. In a folder of its own beside this checkout, which stays as it is.
 #   Scripts/night.sh                     everything; started again it goes on where it stopped
 #   BRANCH=next Scripts/night.sh         another branch than next-compile-1
-#   Scripts/night.sh look measure        only these parts, again: get compile game assets import check look measure
+#   Scripts/night.sh look measure        only these parts, again: get compile game assets import check look measure tour
 #   NIGHT=/Volumes/Disk/night Scripts/night.sh   another folder; it has to be on the same APFS disk as this one
 # Start it when nothing else builds and Unreal is closed. It needs the screen: hands off while it runs. Expected are two to three hours; every part has a limit of its own.
 # The assets of this checkout are borrowed by copy-on-write (cp -c): no space, no time, and nothing done to them there is seen here. It installs nothing and uploads nothing.
@@ -13,14 +13,14 @@ cd "$(dirname "$0")/.." || exit 2
 MAIN="$PWD"; TOP="$(git rev-parse --show-toplevel)" || exit 2
 BRANCH="${BRANCH:-next-compile-1}"; NIGHT="${NIGHT:-$(dirname "$TOP")/bonnie-night}"
 GAME="$NIGHT/repo/unreal/BonnieClyde"; BACK="$NIGHT/send_back"; STATE="$NIGHT/state"; LOGS="$NIGHT/logs"
-PARTS="get compile game assets import check look measure"
+PARTS="get compile game assets import check look measure tour"
 VIEWS="street_dawn street_noon street_sunset street_night street_dust street_rain bank_inside face hands_gun figure car_close crowd"
 case "$MAIN" in "$NIGHT"/*) echo "Please start this from the ordinary checkout, not from the one of the night."; exit 2 ;; esac
 WANTED="${*:-$PARTS}"
 for part in $WANTED; do case " $PARTS " in *" $part "*) ;; *) echo "There is no part $part. There are: $PARTS"; exit 2 ;; esac; done
 if [ -e "$NIGHT" ] && [ ! -f "$NIGHT/.bonnie-night" ]; then echo "$NIGHT is there already and was not made by this script. Set NIGHT to another folder."; exit 2; fi
 # Only the programs themselves: not a shell in whose text one of these names stands, such as the one that started this.
-OTHERS="$(pgrep -f '^([^ ]*/)?(ba)?sh [^ ]*(second_mac|by_time|world|check_next|measure_new)\.sh|^/[^-]*/UnrealEditor .*BonnieClyde.uproject' | head -n 1)"
+OTHERS="$(pgrep -f '^([^ ]*/)?(ba)?sh [^ ]*(second_mac|by_time|world|check_next|measure_new|tour)\.sh|^/[^-]*/UnrealEditor .*BonnieClyde.uproject' | head -n 1)"
 if [ -n "$OTHERS" ]; then
 	echo "Something still builds, or Unreal is open: $(ps -o command= -p "$OTHERS" | cut -c1-120). Please start this again when it has ended."; exit 2
 fi
@@ -168,18 +168,27 @@ measure() {
 	[ -s "$BACK/measure.txt" ] || { line measure FAILED "no numbers"; return 1; }
 	line measure "$([ "$code" = 0 ] && echo ok || echo "ok, but")" "measure.txt, $(took)"
 }
-# At most 40 pictures of 300 KB, the twelve views first. Those of an earlier start are written over or go aside.
+# The whole map, when the ordinary checkout has built it: it is borrowed with the other assets, so new places of this branch are not in it.
+tour() {
+	[ -f "$GAME/Content/Generated/World/BC_World.umap" ] || { line tour "left out" "the whole map is not built"; return 0; }
+	limit 25 "$LOGS/tour.txt" env MINUTES=24 bash "$GAME/Scripts/tour.sh"; local code=$? from="$GAME/Saved/Profiling/BCPerf/Tour"
+	[ "$code" = 2 ] && { line tour FAILED "it could not begin: $(tail -n 1 "$LOGS/tour.txt" | clean)"; return 1; }
+	if [ -f "$from/send_back/tour.txt" ]; then clean < "$from/send_back/tour.txt" > "$BACK/tour.txt"; else clean < "$from/tour.txt" 2>/dev/null > "$BACK/tour.txt"; fi
+	[ -s "$BACK/tour.txt" ] || { line tour FAILED "no table"; return 1; }
+	line tour "$([ "$code" = 0 ] && echo ok || echo "ok, but")" "tour.txt, the worst place first, $(took)"
+}
+# At most 40 pictures of 300 KB, the twelve views first, then those of the tour. Those of an earlier start are written over or go aside.
 pictures() {
 	local file to count=0 q new="$NIGHT/pictures.new"
 	aside "$new"; mkdir -p "$new"
 	while IFS= read -r file; do
 		[ "$count" -lt 40 ] || break
-		case "$file" in */look/*) to="look_$(basename "${file%.*}").jpg" ;; *) to="check_$(basename "${file%.*}").jpg" ;; esac
+		case "$file" in */look/*) to="look_$(basename "${file%.*}").jpg" ;; */Tour/*) to="$(basename "${file%.*}").jpg" ;; *) to="check_$(basename "${file%.*}").jpg" ;; esac
 		for q in 75 60 45 30; do
 			sips -s format jpeg -s formatOptions "$q" -Z 1600 "$file" --out "$new/$to" >/dev/null 2>&1 || break
 			[ "$(wc -c < "$new/$to")" -gt 307200 ] || { count=$((count + 1)); break; }
 		done
-	done < <(find "$NIGHT/repo/docs/unreal/shots/look/night_${COMMIT:0:8}" -name '*.jpg' ! -name 'sheet*' 2>/dev/null | sort; find "$GAME/Saved/CheckNext" -maxdepth 1 \( -name '*.png' -o -name '*.jpg' \) 2>/dev/null | sort)
+	done < <(find "$NIGHT/repo/docs/unreal/shots/look/night_${COMMIT:0:8}" -name '*.jpg' ! -name 'sheet*' 2>/dev/null | sort; find "$GAME/Saved/Profiling/BCPerf/Tour/send_back" -name '*.jpg' 2>/dev/null | sort; find "$GAME/Saved/CheckNext" -maxdepth 1 \( -name '*.png' -o -name '*.jpg' \) 2>/dev/null | sort)
 	aside "$BACK/pictures"; mkdir -p "$BACK/pictures"
 	find "$new" -name '*.jpg' -size -601 -exec mv {} "$BACK/pictures/" \;
 	find "$BACK/pictures" -name '*.jpg' | wc -l | tr -d ' '

@@ -77,7 +77,7 @@ class Obj:
 
 class Class:
     def __init__(self, name, base):
-        self.name, self.base, self.fields, self.methods, self.args = name, base, [], {}, {}
+        self.name, self.base, self.fields, self.methods, self.args, self.promised = name, base, [], {}, {}, {}
 
 
 TYPES = {'int32', 'int64', 'uint8', 'uint32', 'float', 'double', 'bool', 'auto', 'void', 'TCHAR', 'int'}
@@ -155,7 +155,7 @@ class Parser:
                 i = j
             else:
                 break
-        while i < len(t) and t[i] in (('op', '*'), ('op', '&'), ('op', '&&'), ('id', 'const')):
+        while i < len(t) and t[i] in (('op', '*'), ('op', '&'), ('id', 'const')):
             i += 1
         return i
 
@@ -167,7 +167,7 @@ class Parser:
         if e is None or e >= len(self.t) or self.t[e][0] != 'id' or e == self.i:
             return None
         after = self.t[e + 1] if e + 1 < len(self.t) else ('end', None)
-        return e if after in (('op', '='), ('op', ';'), ('op', '('), ('op', '['), ('op', '{'), ('op', ','), ('op', ':'), ('op', ')'), ('end', None)) else None
+        return e if after in (('op', '='), ('op', ';'), ('op', '('), ('op', '['), ('op', '{'), ('op', ','), ('op', ':')) else None
 
     # ---- statements
     def block(self):
@@ -277,24 +277,26 @@ class Parser:
             return ('do', self.expression())
         type_ = self.t[self.i:name]
         ref = ('op', '&') in type_ or ('op', '*') in type_
-        words = [x[1] for x in type_ if x[1] not in ('const', 'static', 'constexpr', '&', '*', 'inline', 'mutable')]
+        words = [x[1] for x in type_ if x[0] == 'id' and x[1] not in ('const', 'static', 'constexpr', 'inline', 'mutable')]
         self.i = name
         rows = []
         while True:
             n = self.next()[1]
             array = False
             while self.at('['):
-                self.skip('[', ']')
-                array = True
+                inside = self.skip('[', ']')
+                array = inside[0][1] if len(inside) == 1 and inside[0][0] == 'num' else True
             if self.eat('='):
                 value = self.braced() if self.at('{') else self.expression()
+                if array and value[0] == 'list':
+                    value = ('rows', value[1])
             elif self.at('{'):
                 value = ('make', words, self.braced()[1])
             elif self.at('('):
                 self.need('(')
                 value = ('make', words, self.arguments(')'))
             else:
-                value = ('array',) if array else ('null',) if ('op', '*') in type_ else ('make', words, [])
+                value = ('array', 0 if array is True else array) if array else ('null',) if [x for x in type_ if x != ('id', 'const')][-1] == ('op', '*') else ('make', words, [])
             rows.append((n, value, ref, words))
             if not self.eat(','):
                 break
@@ -439,7 +441,16 @@ class Parser:
 
 
 def parameters(toks):
-    out, p = [], Parser(toks)
+    # "(&Column)[3]" is a whole row of things: only its name counts here.
+    plain, i = [], 0
+    while i < len(toks):
+        if toks[i:i + 2] == [('op', '('), ('op', '&')] and toks[i + 3:i + 5] == [('op', ')'), ('op', '[')]:
+            plain.append(toks[i + 2])
+            i += 7
+        else:
+            plain.append(toks[i])
+            i += 1
+    out, p = [], Parser(plain)
     while p.peek()[0] != 'end':
         e = p.type_end(p.i)
         name = p.t[e][1] if e is not None and e < len(p.t) and p.t[e][0] == 'id' else None
@@ -528,10 +539,19 @@ class Program:
                         continue
                     cls = self.classes.get(path[-2])
                     if cls:
-                        cls.methods.setdefault(path[-1], []).append((args, body))
-                    else:
-                        self.late.setdefault(path[-2], {}).setdefault(path[-1], []).append((args, body)) if hasattr(self, 'late') else None
+                        # Values that are left out stand where the function was promised.
+                        mine = parameters(args)
+                        for row in map(parameters, cls.promised.get(path[-1], [])):
+                            if len(row) == len(mine):
+                                mine = [(n, v if v is not None else row[i][1]) for i, (n, v) in enumerate(mine)]
+                        cls.methods.setdefault(path[-1], []).append([mine, None, body])
                 else:
+                    # A constant made with brackets looks like a function without a body.
+                    try:
+                        if args and args[0][0] != 'id':
+                            self.run(Parser(p.t[start:p.i + 1]).init_declaration(), self.globals, None)
+                    except Exception:
+                        pass
                     p.eat(';')
             elif p.at('='):
                 p.i = start
@@ -572,6 +592,10 @@ class Program:
                     else:
                         q.next()
                 continue
+            if p.at('using') or p.at('typedef') or p.at('friend') or p.at('enum'):
+                while not p.eat(';'):
+                    p.next()
+                continue
             if p.at('GENERATED_BODY') or p.at('UPROPERTY') or p.at('UFUNCTION'):
                 p.next()
                 p.skip('(', ')')
@@ -601,6 +625,8 @@ class Program:
                     p.i += 1
                 if p.at('{'):
                     c.methods.setdefault(n, []).append((args, p.skip('{', '}')))
+                else:
+                    c.promised.setdefault(n, []).append(args)
             elif p.at('{'):
                 p.skip('{', '}')
             p.eat(';')
@@ -730,7 +756,8 @@ class Program:
         name = path[-1]
         if len(path) == 1:
             home = env.find(name)
-            if home is not None:
+            # What a class has goes before what stands at the top of a file.
+            if home is not None and not (home is self.globals.names and isinstance(this, Obj) and name in this.__dict__):
                 return home[name]
             if this is not None:
                 if hasattr(this, name) and name not in ('cls',):
@@ -743,6 +770,8 @@ class Program:
         if found is not self.world.nothing:
             return found
         full = '::'.join(path)
+        if len(path) > 1 and name in self.globals.names:
+            return self.globals.names[name]
         if len(path) > 1 and isinstance(this, Obj) and path[0] in self.classes:
             m, c = self.classes[path[0]].methods.get(name), None
             if m:
@@ -756,7 +785,7 @@ class Program:
         raise NameError(full)
 
     def member(self, o, name):
-        if isinstance(o, Obj):
+        if isinstance(o, Obj) and not self.world.waits(o, name):
             if name in o.__dict__:
                 return o.__dict__[name]
             m, c = self.method(o, name)
@@ -768,7 +797,7 @@ class Program:
         """Where a value is kept: (get, put)."""
         if e[0] == 'name':
             home, name = env.find(e[1][-1]), e[1][-1]
-            if home is not None:
+            if home is not None and not (home is self.globals.names and isinstance(this, Obj) and name in this.__dict__):
                 return (lambda: home[name]), (lambda v: home.__setitem__(name, v))
             return (lambda: getattr(this, name)), (lambda v: setattr(this, name, v))
         if e[0] == 'member':
@@ -776,6 +805,10 @@ class Program:
             return (lambda: self.member(o, name)), (lambda v: setattr(o, name, v))
         if e[0] == 'at':
             o, i = self.value(e[1], env, this), self.value(e[2], env, this)
+            if isinstance(o, str):
+                # A letter of a text: the text is written anew.
+                get, put = self.place(e[1], env, this)
+                return (lambda: o[i]), (lambda v: put(o[:i] + v + o[i + 1:]))
             return (lambda: o[i]), (lambda v: o.__setitem__(i, v))
         if e[0] == 'one' and e[1] in '*&':
             return self.place(e[2], env, this)
@@ -795,9 +828,11 @@ class Program:
         if k == 'null':
             return None
         if k == 'array':
-            return w.array([])
+            return w.array([None] * e[1])
         if k == 'list':
             return w.make(wanted or [], [self.value(x, env, this) for x in e[1]], self)
+        if k == 'rows':
+            return w.array([self.value(x, env, this, wanted) for x in e[1]])
         if k == 'make':
             return w.make(e[1], [self.value(x, env, this, e[1][1:]) for x in e[2]], self)
         if k == 'cast':
@@ -820,6 +855,8 @@ class Program:
             if isinstance(fn, Class):
                 o = self.new(fn)
                 return o
+            if not callable(fn):
+                raise TypeError(f'{name} is no function but {fn!r}')
             return fn(*args)
         if k == 'member':
             return self.member(self.value(e[1], env, this), e[2])

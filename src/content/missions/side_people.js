@@ -321,7 +321,7 @@ const dustCard={
    {spawn:[who('stan_kowalski','Big Stan Kowalski','worker','joplin_saloon'),who('ruby_lamar','Ruby Lamar','woman_town',S('joplin_saloon',3,14))],checkpoint:true}),
   {type:'goto',at:S('commerce_mine',46,34),radius:14,objective:'Drive to the Lead & Zinc Mine'},
   {type:'sneak',at:S('commerce_mine',14,8),radius:4,detectors:['night_a','night_b','night_c'],objective:'Reach the mine office without being seen',checkpoint:true,music:'tension',failIf:[{detected:true}],onFail:{flags:f('people_mine_alarm')},
-   spawn:[watch('night_a',S('commerce_mine',26,16),{weapon:'shotgun'}),watch('night_b',S('commerce_mine',-16,20),{weapon:'shotgun'}),watch('night_c',S('commerce_mine',10,-20),{weapon:'revolver'})]},
+   spawn:[watch('night_a',S('commerce_mine',28,23),{weapon:'shotgun'}),watch('night_b',S('commerce_mine',-16,20),{weapon:'shotgun'}),watch('night_c',S('commerce_mine',10,-20),{weapon:'revolver'})]},
   jump('loud','people_mine_alarm'),
   {type:'minigame',game:'safecrack',opts:{difficulty:2},objective:'Open the safe'},
   jump('cards'),
@@ -346,7 +346,7 @@ const dustCard={
    {id:'shield',text:'You will, but cut his name off the cards. The town needs a doctor',goto:'hand',effects:{sympathy:-1,flags:f('people_finch_shielded')}},
    {id:'speak',text:'Make Doc Finch tell them himself',effects:{sympathy:4,flags:f('people_finch_testified')}}]},
   {type:'escort',key:'hollis_finch',at:'joplin_saloon',objective:'Walk Doc Finch to the union men at the House of Lords. The company\'s men want to stop him',failIf:[{dead:'hollis_finch'}],music:'tension',checkpoint:true,
-   spawn:[thug('goon',S('joplin_saloon',24,18),'bat',{name:'Company man',count:3,spread:4})],say:[['hollis_finch','I should have done this years ago. Don\'t let me turn back.']]},
+   spawn:[thug('goon',S('joplin_saloon',13,14),'bat',{name:'Company man',count:3,spread:4})],say:[['hollis_finch','I should have done this years ago. Don\'t let me turn back.']]},
   talk('hollis_finch',[
    ['hollis_finch','Gentlemen, the X-rays show that many of you are sick. I knew it and didn\'t tell you. I\'m going to read the names.'],
    ['hollis_finch','Abbott, James. Second stage. I\'m sorry, James.'],

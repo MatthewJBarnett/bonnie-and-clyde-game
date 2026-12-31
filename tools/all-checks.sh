@@ -19,6 +19,7 @@ c_lint() { python3 tools/unreal-lint.py; }
 c_content() { node tools/check-content.mjs; }
 c_missions() { node tools/lint-missions.mjs; }
 c_fields() { python3 $BC/missions.py; }                      # the same missions as the game reads them
+c_pressroom() { node tools/pressroom.mjs; }                   # newspapers, rumors, songs, police files, put together from pieces
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
 c_buildings() { python3 $BC/world_buildings_check.py; }
@@ -42,6 +43,18 @@ c_scripts() {
 		# A .command without this right does not open in the Finder.
 		[ -x "$file" ] || { echo "$file may not be executed: chmod +x"; bad=$((bad + 1)); }
 	done < <(git ls-files -co --exclude-standard '*.sh' '*.command')
+	# Bash 3.2, which every Mac has, counts brackets in a command substitution and stumbles over the one after a pattern of case; newer ones do not, so bash -n here says nothing.
+	git ls-files -co --exclude-standard '*.sh' '*.command' | python3 -c '
+import re, sys
+bad = 0
+for name in (l.rstrip("\n") for l in sys.stdin):
+    try: s = open(name, encoding="utf-8").read()
+    except FileNotFoundError: continue
+    for m in re.finditer(r"\$\((?!\()", s):
+        depth, i = 1, m.end()
+        while i < len(s) and depth: depth += (s[i] == "(") - (s[i] == ")"); i += 1
+        if re.search(r"(^|[;&|]|do|then)\s*case\s[^;]*\sin\s", s[m.end():i]): bad += 1; print("%s:%d: case inside of a command substitution" % (name, s.count("\n", 0, m.start()) + 1))
+sys.exit(bool(bad))' || bad=$((bad + 1))
 	echo "$n scripts, $bad with a fault"; [ "$bad" = 0 ]
 }
 # Is Content/Data what tools/export-data.mjs would write now? Tried in a copy, so that nothing here changes.
@@ -62,7 +75,7 @@ print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint content missions fields timeline voices buildings towns places shaders data json art python scripts merge"
+ALL="lint content missions fields timeline pressroom voices buildings towns places shaders data json art python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

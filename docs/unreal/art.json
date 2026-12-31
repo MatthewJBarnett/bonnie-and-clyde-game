@@ -1,5 +1,6 @@
 {
  "about": "The art that belongs to this version of the code: branch art-<name> -> commit. Read by unreal/BonnieClyde/Scripts/second_mac.sh, changed with tools/art-list.sh take <name>. One branch a line.",
+ "over": "next-plymouth people-anim places",
  "branches": {
   "core": "c3cc67f27477a224bfc5685bab1af248f30e535d",
   "voices": "918fa78a51db70dc9d6d9dd3994b53af147661a5",
@@ -26,7 +27,8 @@
   "cars-light": "319724d3b008459cfe336d88737f569e44f4daf6",
   "cars-damage-1": "59b05e4e9777732d50681958600178de30edd2d6",
   "cars-damage-2": "02b795187b510868865c6db6cb76c695c32a4a61",
-  "people-anim": "29a2ae9d836a843952e9d72c8241b14000d37dc2",
-  "places": "0d124168b54157c612af67fe0db72acd04890353"
+  "people-anim": "18d0417aa1707a8722aa291fe17cda2a12af69c8",
+  "places": "d45fcbada150c3bf850b781d1b2329161fd9c5c5",
+  "next-plymouth": "f2a5a6dcf11ddc81bea18359015989e25f62ef70"
  }
 }

@@ -21,8 +21,8 @@
   "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. We sat together on the 12:15 train from Dallas on 4 May, and you gave me half of your orange. I fell asleep, and when I woke up you had left the train. Please write to TWELVE-FIFTEEN, care of this newspaper.\"\n\nSomebody had pushed it into a crack in the ticket window to keep the draught out.",
   "at": {
    "loc": "dallas_station",
-   "dx": 20.9,
-   "dz": -37,
+   "dx": 4,
+   "dz": -3,
    "side": "in"
   },
   "reward": {
@@ -250,8 +250,8 @@
   "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there had found them on a train last year, and she gave them back to him.\"",
   "at": {
    "loc": "joplin",
-   "dx": 26,
-   "dz": -50
+   "dx": 28.5,
+   "dz": -66
   },
   "reward": {
    "money": 4
@@ -263,8 +263,8 @@
   "title": "18. Situations Wanted",
   "text": "JOPLIN MORNING LEDGER, May 1931:\n\"TYPESETTER, thirty years' experience, looks for work. Made one mistake. Write to A. Bly, Dallas.\"\n\nA letter is pinned to it: \"Dear Mr. Bly, we know that it was you who printed our message in the right newspaper. Thank you. My uncle has a printing shop in Neosho, and he will give you a job and a house. The air there will be good for your wife. Yours, C. and W.\"\n\nThe letter was in an old jacket at the mouth of the drain, with a used train ticket.",
   "at": {
-   "x": -448,
-   "z": 710,
+   "x": -385,
+   "z": 804,
    "layer": "drain"
   },
   "reward": {
@@ -349,7 +349,7 @@
   "at": {
    "loc": "dallas_theatre",
    "dx": -2,
-   "dz": -22.5,
+   "dz": -4,
    "side": "in"
   },
   "reward": {
@@ -647,8 +647,8 @@
   "text": "Thirty miners stand in a row, gray with dust. At the end of the row there is a thirty-first man, who has turned his head away.\n\nOn the back, in white ink: \"No. 5. Every man asked for a picture, so I printed all night. Nine of them are for wives who have never seen where their husbands work.\"",
   "at": {
    "loc": "commerce_mine",
-   "dx": 22,
-   "dz": 16
+   "dx": 28.5,
+   "dz": 24
   },
   "reward": {
    "money": 3,
@@ -801,8 +801,8 @@
   "text": "A pilot in goggles stands with one foot on the wing. In the shiny propeller you can see the photographer, and a man standing next to her.\n\nOn the back, in white ink: \"No. 14. He was standing right beside me! I did not see him, because I had my head under the black cloth.\"",
   "at": {
    "loc": "enid_airfield",
-   "dx": 34.1,
-   "dz": 18.4,
+   "dx": 1,
+   "dz": 1,
    "side": "in"
   },
   "reward": {
@@ -1163,8 +1163,8 @@
   "text": "The plate hangs in a frame in the office of the scrapyard. Tully Banks has written on a card:\n\"I paid eight dollars for this Ford and was going to take it apart. Then I started it, and it still ran after sixteen years. So I sold it to Henry Barrow instead, for a load of old radiators.\"",
   "at": {
    "loc": "west_dallas_scrap",
-   "dx": 9,
-   "dz": -28.4,
+   "dx": 1,
+   "dz": -1,
    "side": "in"
   },
   "reward": {
@@ -1330,8 +1330,8 @@
   "text": "She sews as if the light were cash\nAnd she had just enough to spend.\nShe'll sew me into something yet.\nShe bites the thread off at the end.\nI said, \"You'll ruin both your eyes.\"\nShe said, \"I've had the use of two.\"\nShe's never asked me where I go.\nShe only lets the hem down, too.\n\nOn the front of the slip: 1 cup tea, weak, for a lady who only wanted to sit down.\nIn pencil, another hand: I think that she wrote this for her mother and was too proud to show it to her. So I have left it as near her mother's house as I dared. J.R.",
   "at": {
    "loc": "parker_house",
-   "dx": 2.7,
-   "dz": 12.6,
+   "dx": 2,
+   "dz": 1.5,
    "side": "in"
   },
   "reward": {
@@ -1691,8 +1691,8 @@
   "text": "MERIDIAN 5025. Miss H. Quinn, piano, formerly of the Palace\n\nFast piano music for a chase in a silent movie, with horses.\n\nIn the run-out, after the music: \"Doesn't the theater need a pianist any more?\" \"No, sir. The movies have sound now.\" \"I'm sorry, Miss Quinn.\" Nobody speaks for a while, and then a woman begins to hum the tune.",
   "at": {
    "loc": "dallas_theatre",
-   "dx": 7.1,
-   "dz": -22.5,
+   "dx": 4,
+   "dz": -3,
    "side": "in"
   },
   "reward": {
@@ -1762,8 +1762,8 @@
   "text": "MERIDIAN 5036. I. Booker, Lay Reader\n\nThere is no music on this record. Isaiah Booker reads for three minutes from a speech by Frederick Douglass against slavery.\n\nIn the run-out, after the music: \"I'm afraid that the company won't sell this one, Mr. Booker.\" \"I know,\" says Isaiah Booker. \"But you've heard it now, and so has she.\" This time nobody hums.",
   "at": {
    "loc": "sharecropper_row",
-   "dx": -12.3,
-   "dz": -36.7,
+   "dx": 1,
+   "dz": 1,
    "side": "in"
   },
   "reward": {

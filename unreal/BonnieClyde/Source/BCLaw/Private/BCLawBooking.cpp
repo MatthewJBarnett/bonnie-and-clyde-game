@@ -78,11 +78,11 @@ namespace BCLawDesk
 		return UBCDataSubsystem::Get(Law.GetWorld());
 	}
 
+	/** As it is said in a sentence, with its article. */
 	FString PlaceName(const UBCLawSubsystem& Law, FName Id)
 	{
-		const UBCDataSubsystem* Data = DataOf(Law);
-		const FBCLocation* Place = Data ? Data->FindLocation(Id) : nullptr;
-		return Place ? Place->Name : FString();
+		UBCDataSubsystem* Data = UBCDataSubsystem::Get(Law.GetWorld());
+		return Data ? Data->GetPlaceText(Id) : FString();
 	}
 
 	/** "clyde" to "Clyde", "ma_barker" to "Ma Barker". */
@@ -318,7 +318,7 @@ void FBCLawCustody::AskQuestion(FBCOutlaw& Outlaw)
 		if (!Where.IsEmpty() && (Note.Names.Contains(Outlaw.Id) || Note.Names.IsEmpty()))
 		{
 			Asked = Note.Place;
-			About = Note.Who.IsEmpty() ? FString::Printf(TEXT("There was trouble at %s. "), *Where) : FString::Printf(TEXT("%s told us about %s. "), *Note.Who, *Where);
+			About = Note.Who.IsEmpty() ? FString::Printf(TEXT("There was trouble near %s. "), *Where) : FString::Printf(TEXT("%s told us about %s. "), *Note.Who, *Where);
 		}
 	}
 	Desk.Words += About;
@@ -406,7 +406,7 @@ void FBCLawCustody::Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		{
 			// The map lies on the table between them.
 			Time = 1.15f;
-			Desk.Words = FString::Printf(TEXT("He put a finger on the cross. \"%s is somewhere else, friend.\" It is written down as a lie."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
+			Desk.Words = FString::Printf(TEXT("He put a finger on the cross. \"That isn't %s, friend.\" He writes it down as a lie."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
 		}
 		else
 		{
@@ -415,8 +415,8 @@ void FBCLawCustody::Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 			Papers.bFalseName = !Desk.bKnown;
 			// They still have to drive out and look, but nobody gets time off for it twice.
 			Time = Desk.bCaughtLying ? 1.f : 0.75f;
-			Desk.Words = Desk.bCaughtLying ? FString::Printf(TEXT("\"%s,\" he wrote. \"We'll look. You stay here until we know.\""), *BCLawDesk::PlaceName(Law, Desk.FalsePlace))
-				: FString::Printf(TEXT("\"%s,\" he wrote. Somebody will drive out there. Be gone when he comes back."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
+			Desk.Words = Desk.bCaughtLying ? FString::Printf(TEXT("He wrote down %s. \"We'll look. You stay here until we know.\""), *BCLawDesk::PlaceName(Law, Desk.FalsePlace))
+				: FString::Printf(TEXT("He wrote down %s. Somebody will drive out there. Be gone when he comes back."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
 		}
 		break;
 	case EBCJailChoice::NameSomebody:
@@ -1045,7 +1045,7 @@ void FBCLawCustody::TalkToNeighbour(FBCOutlaw& Outlaw)
 			}
 			if (Yours > 0)
 			{
-				Tell(FString::Printf(TEXT("They have %d sheets with your name on them%s. The turnkey reads them out loud when he is bored."), Yours, Where.IsEmpty() ? TEXT("") : *(TEXT(", the last about ") + Where)));
+				Tell(FString::Printf(TEXT("They have %d %s about you%s. The turnkey reads out loud from the file when he is bored."), Yours, Yours == 1 ? TEXT("page") : TEXT("pages"), Where.IsEmpty() ? TEXT("") : *(TEXT(", the last about ") + Where)));
 				return;
 			}
 		}

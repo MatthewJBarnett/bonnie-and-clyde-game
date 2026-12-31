@@ -249,7 +249,7 @@ namespace
 				{ TEXT("MenuMove.Right"), TEXT("Right") },
 				{ TEXT("MenuAccept"), TEXT("Choose") },
 				{ TEXT("MenuBack"), TEXT("Back") },
-				{ TEXT("MenuPrevious"), TEXT("Page before") },
+				{ TEXT("MenuPrevious"), TEXT("Previous page") },
 				{ TEXT("MenuNext"), TEXT("Next page") },
 				{ TEXT("WatchScene"), TEXT("Watch the scene again") } };
 			if (const FString* Found = Plain.Find(Binding))
@@ -294,7 +294,7 @@ namespace
 				}
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(250.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
+					SNew(SBox).WidthOverride(230.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
 				];
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
 				[
@@ -434,7 +434,7 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(0.32f)[ Side ]
 				],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}

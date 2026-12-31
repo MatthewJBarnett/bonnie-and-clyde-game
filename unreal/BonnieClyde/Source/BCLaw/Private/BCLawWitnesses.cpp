@@ -662,7 +662,7 @@ bool FBCLawWitnesses::TickTeller(FBCLawIncident& Incident, FBCTeller& Teller, fl
 		else if (!Incident.bToldUnknown)
 		{
 			Incident.bToldUnknown = true;
-			Law.Say(TEXT("Operator"), FString::Printf(TEXT("There's been a crime at %s. Nobody saw who did it."), *Law.PlaceName(Incident.Location)));
+			Law.Say(TEXT("Operator"), FString::Printf(TEXT("There's been a crime near %s. Nobody saw who did it."), *Law.PlaceName(Incident.Location)));
 			Law.Director().Investigate(Incident.Location, 5.f);
 		}
 	}
@@ -697,7 +697,7 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 					{
 						// A wire tells where, not who.
 						Incident.bToldUnknown = true;
-						Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("The alarm's ringing at %s."), *Law.PlaceName(Incident.Location)));
+						Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("The alarm is ringing near %s."), *Law.PlaceName(Incident.Location)));
 						Law.Director().Investigate(Incident.Location, 3.f);
 					}
 				}

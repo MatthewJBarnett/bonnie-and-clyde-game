@@ -48,11 +48,15 @@ ALONG = {'track_open': (10.0, 0.28), 'bumper_post': (2.4, 0.28), 'boxcar': (13.7
 _ground = []
 
 
-def lie(p):
-    """Rails and pipes follow the ground instead of the height of their lot."""
+def lie_ground():
     if not _ground:
         _ground.append(Ground())
-    if _ground[0].raw is not None:
+    return _ground[0].raw is not None
+
+
+def lie(p):
+    """Rails and pipes follow the ground instead of the height of their lot."""
+    if lie_ground():
         length, up = ALONG[p['n']]
         dx, dy = rot(length / 2, 0, p['yaw'])
         a, b = _ground[0].at(p['x'] + dx, p['y'] + dy), _ground[0].at(p['x'] - dx, p['y'] - dy)
@@ -123,6 +127,9 @@ def place(lot, enter):
         yard.append(dict(n=name, lot=lot['id'], x=lot['x'] + dx, y=lot['y'] + dy, z=lot['z'], yaw=(lot['yaw'] + yaw) % 360, hand=bool(lot['loc'])))
         if name in ALONG:
             lie(yard[-1])
+        elif lot['id'] in lots_.SITES and lie_ground():
+            # Nobody has levelled the ground of these: each thing stands on its own spot.
+            yard[-1]['z'] = _ground[0].at(yard[-1]['x'], yard[-1]['y'])
     return out, yard
 
 

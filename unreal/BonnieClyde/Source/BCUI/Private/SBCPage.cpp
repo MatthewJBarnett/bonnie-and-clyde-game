@@ -38,7 +38,8 @@ void SBCButton::Construct(const FArguments& Args)
 			SNew(SBorder)
 			.BorderImage(BCStyle::Brush(TEXT("block")))
 			.BorderBackgroundColor(this, &SBCButton::GetBack)
-			.Padding(Args._Padding)
+			// The rough edge of a printed block takes some of the room.
+			.Padding(Look == EBCButton::Block ? FMargin(24.f, 10.f) : Args._Padding)
 			.VAlign(VAlign_Center)
 			[
 				Args._Content.Widget
@@ -212,12 +213,12 @@ FReply SBCPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEve
 		}
 		return FReply::Handled();
 	}
-	if (Key == EKeys::PageUp || Key == EKeys::Comma || Key == EKeys::Gamepad_LeftShoulder)
+	if (Key == EKeys::PageUp || Key == EKeys::Q || Key == EKeys::Gamepad_LeftShoulder)
 	{
 		Step(-1);
 		return FReply::Handled();
 	}
-	if (Key == EKeys::PageDown || Key == EKeys::Period || Key == EKeys::Gamepad_RightShoulder)
+	if (Key == EKeys::PageDown || Key == EKeys::E || Key == EKeys::Gamepad_RightShoulder)
 	{
 		Step(1);
 		return FReply::Handled();
@@ -336,6 +337,19 @@ TSharedRef<SWidget> SBCPage::TextButton(FName Key, const FString& Label, TFuncti
 	return Button(Key, Words(Label, Look == EBCButton::Line ? EFace::Text : EFace::Bold, Size, Colour, Look == EBCButton::Block ? ETextJustify::Center : ETextJustify::Left), MoveTemp(Press), bEnabled, Look);
 }
 
+TSharedRef<SWidget> SBCPage::KeyCap(const FString& Label)
+{
+	// One letter sits in a round key. A word needs room to the left and right of it, or it runs into the ring.
+	const bool bRound = Label.Len() < 2;
+	return SNew(SBox).MinDesiredWidth(bRound ? 32.f : 0.f).MinDesiredHeight(32.f)
+		[
+			SNew(SBorder).BorderImage(BCStyle::Brush(bRound ? TEXT("key_round") : TEXT("key_wide"))).Padding(FMargin(bRound ? 6.f : 20.f, 5.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				Words(Label, EFace::Bold, 13.f)
+			]
+		];
+}
+
 TSharedRef<SWidget> SBCPage::KeyHint(FName InputAction, const FString& Label)
 {
 	const bool bBack = InputAction == BCInput::MenuBack;
@@ -349,10 +363,7 @@ TSharedRef<SWidget> SBCPage::KeyHint(FName InputAction, const FString& Label)
 	const TSharedRef<SWidget> Hint = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBorder).BorderImage(BCStyle::Brush(TEXT("key_wide"))).Padding(FMargin(13.f, 6.f))
-			[
-				Words(Key, EFace::Bold, 12.f)
-			]
+			KeyCap(Key)
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(7.f, 0.f, 22.f, 0.f)
 		[
@@ -475,6 +486,10 @@ TSharedRef<SBCPage> BCPages::Make(EBCUIPage Page, UBCUISubsystem& Owner)
 	if (!Made.IsValid())
 	{
 		Made = MakeNote(Page, Owner);
+	}
+	if (!Made.IsValid())
+	{
+		Made = MakeKeys(Page, Owner);
 	}
 	checkf(Made.IsValid(), TEXT("No page %d"), static_cast<int32>(Page));
 	return Made.ToSharedRef();

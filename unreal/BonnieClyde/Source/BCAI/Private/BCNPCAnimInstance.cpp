@@ -551,14 +551,14 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	const float Off = FMath::FindDeltaAngleDegrees(GaitTurned, Motion.Direction);
 	Ease(Frame.Warp, Motion.bOnFeet && Motion.Speed > 25.f ? FMath::Clamp(Off, -50.f, 50.f) : 0.f, 9.f);
 	Ease(Frame.Stoop, Motion.bOnFeet ? Habit.Stoop : Habit.Stoop * 0.5f, 4.f);
-	Ease(Frame.Tilt, Habit.Tilt, 4.f);
+	Ease(Frame.Tilt, Habit.Tilt + Motion.MoodTilt, 4.f);
 	Ease(Frame.AimPitch, FMath::Clamp(Motion.AimPitch, -50.f, 50.f), 14.f);
 
 	// The eyes jump, the head follows and never quite arrives: the eyes keep the rest.
 	const float Yaw = Motion.bLook ? FMath::Clamp(Motion.LookYaw, -95.f, 95.f) : 0.f;
 	const float Pitch = Motion.bLook ? FMath::Clamp(Motion.LookPitch, -35.f, 40.f) : 0.f;
 	const float HeadYaw = FMath::Clamp(Yaw * 0.82f, -76.f, 76.f);
-	const float HeadPitch = FMath::Clamp(Pitch * 0.7f, -24.f, 26.f);
+	const float HeadPitch = FMath::Clamp(Pitch * 0.7f + Motion.MoodNod, -24.f, 26.f);
 	const float Speed = Motion.bLook ? 6.5f : 3.f;
 	Ease(Frame.HeadYaw, HeadYaw, Speed);
 	Ease(Frame.HeadPitch, HeadPitch, Speed);

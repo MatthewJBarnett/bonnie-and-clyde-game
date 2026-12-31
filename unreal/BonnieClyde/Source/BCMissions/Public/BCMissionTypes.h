@@ -210,6 +210,8 @@ struct FBCMissionResult
 	UPROPERTY() uint8 Kills = 0;
 	/** One bit per medal in the data. */
 	UPROPERTY() uint8 Medals = 0;
+	/** Who was hurt: "unhurt" is a medal for each of them alone. */
+	UPROPERTY() TArray<FName> Hurt;
 	UPROPERTY() FString Text;
 };
 

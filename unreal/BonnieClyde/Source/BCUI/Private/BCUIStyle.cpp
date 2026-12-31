@@ -11,6 +11,7 @@
 #include "Misc/Paths.h"
 #include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateTypes.h"
 #include "UObject/UObjectGlobals.h"
 
 namespace
@@ -90,6 +91,15 @@ namespace BCStyle
 	{
 		static const FSlateBrush& White = *new FSlateColorBrush(FLinearColor::White);
 		return &White;
+	}
+
+	const FEditableTextBoxStyle& TypeBox()
+	{
+		static const FSlateBrush& Page = *new FSlateColorBrush(FLinearColor(0.93f, 0.87f, 0.74f));
+		static const FEditableTextBoxStyle& Style = *new FEditableTextBoxStyle(FEditableTextBoxStyle(FCoreStyle::Get().GetWidgetStyle<FEditableTextBoxStyle>("NormalEditableTextBox"))
+			.SetBackgroundImageNormal(Page).SetBackgroundImageHovered(Page).SetBackgroundImageFocused(Page).SetBackgroundImageReadOnly(Page)
+			.SetForegroundColor(FSlateColor(Ink)).SetFocusedForegroundColor(FSlateColor(Ink)).SetPadding(FMargin(12.f, 4.f)));
+		return Style;
 	}
 
 	const FSlateBrush* Brush(FName Name)
@@ -223,17 +233,13 @@ float FBCPainter::Text(const FString& Words, FVector2f Position, const FSlateFon
 	}
 	const FVector2f Size = BCStyle::Measure(Words, Font);
 	Position.X -= Size.X * Align;
+	FSlateFontInfo Edged = Font;
 	if (bShadow)
 	{
-		// A soft double edge keeps cream letters readable on snow and at noon.
-		const FLinearColor Dark = Tint(FLinearColor(0.f, 0.f, 0.f, 0.75f * Colour.A));
-		for (const FVector2f Offset : { FVector2f(1.5f, 1.5f), FVector2f(-1.f, 1.f), FVector2f(0.f, -1.f) })
-		{
-			FSlateDrawElement::MakeText(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Position + Offset)), Words, Font, ESlateDrawEffect::None, Dark);
-		}
-		++Layer;
+		// An even dark edge keeps cream letters readable on snow and against a white evening sky. In one go: letters over their own shadow look grey as soon as they are a little transparent.
+		Edged.OutlineSettings = FFontOutlineSettings(2, Tint(FLinearColor(0.f, 0.f, 0.f, Colour.A)));
 	}
-	FSlateDrawElement::MakeText(Out, Layer++, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Position)), Words, Font, ESlateDrawEffect::None, Tint(Colour));
+	FSlateDrawElement::MakeText(Out, Layer++, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Position)), Words, Edged, ESlateDrawEffect::None, Tint(Colour));
 	return Size.X;
 }
 
@@ -282,7 +288,7 @@ float FBCPainter::Key(const FString& Label, FVector2f Position, float Height)
 	const FSlateFontInfo Letters = Font(EFace::Bold, Height * 0.36f / GetTextScale());
 	const FVector2f Size = Measure(Label, Letters);
 	const bool bRound = Size.X < Height * 0.55f;
-	const float Width = bRound ? Height : Size.X + Height * 0.7f;
+	const float Width = bRound ? Height : Size.X + Height * 1.2f;
 	Image(Brush(bRound ? TEXT("key_round") : TEXT("key_wide")), Position, FVector2f(Width, Height), FLinearColor::White);
 	Text(Label, Position + FVector2f(Width * 0.5f, (Height - Size.Y) * 0.5f), Letters, Ink, 0.5f);
 	return Width;

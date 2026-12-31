@@ -405,7 +405,7 @@ void FBCSessionService::Join(int32 SessionIndex, FDone Done)
 {
 	if (!SearchState.IsValid() || !SearchState->SearchResults.IsValidIndex(SessionIndex))
 	{
-		Done(false, TEXT("That game is no longer there."));
+		Done(false, TEXT("That game is gone."));
 		return;
 	}
 	const FOnlineSessionSearchResult Result = SearchState->SearchResults[SessionIndex];
@@ -445,12 +445,12 @@ void FBCSessionService::JoinResult(const FOnlineSessionSearchResult& Result, FDo
 			}
 			else
 			{
-				Finished(false, TEXT("That game is no longer there."));
+				Finished(false, TEXT("That game is gone."));
 			}
 		}));
 		if (!Current->JoinSession(0, NAME_GameSession, Result))
 		{
-			Done(false, TEXT("That game could not be joined."));
+			Done(false, TEXT("You couldn't join that game."));
 		}
 	};
 
@@ -491,7 +491,7 @@ void FBCSessionService::FinishJoin(FDone Done)
 	}
 	else
 	{
-		Done(false, TEXT("The host could not be reached."));
+		Done(false, TEXT("The host couldn't be reached."));
 	}
 }
 

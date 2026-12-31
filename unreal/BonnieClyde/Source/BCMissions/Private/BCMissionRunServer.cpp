@@ -242,7 +242,7 @@ void ABCMissionRun::OpenStage(int32 Index)
 		// This goes on at another hour. The crew decides whether to let the time pass; the clock never jumps by itself.
 		AskedHour = Index;
 		WaitingStage = Index;
-		OpenBallot(EBCBallotKind::Wait, FString::Printf(TEXT("It is %s. Wait until %s?"), *BCMissionWorld::HourText(GetWorld()->GetGameState<ABCGameState>()->Hour), *BCMissionWorld::HourText(Stage.Hour)),
+		OpenBallot(EBCBallotKind::Wait, FString::Printf(TEXT("It's %s. Wait until %s?"), *BCMissionWorld::HourText(GetWorld()->GetGameState<ABCGameState>()->Hour), *BCMissionWorld::HourText(Stage.Hour)),
 			{ TEXT("Wait"), TEXT("Go on now") }, Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f);
 		return;
 	}
@@ -942,7 +942,7 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 		}
 		if (Things)
 		{
-			Things->Notify(Person, FText::FromString(FString(TEXT("The job is where you left it"))), false);
+			Things->Notify(Person, FText::FromString(FString(TEXT("You can continue the job where you left off"))), false);
 		}
 	}
 	RefreshMarkers();
@@ -970,7 +970,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 		AllDownFor = IsAnyoneAble() ? 0.f : AllDownFor + DeltaSeconds;
 		if (AllDownFor > 2.5f)
 		{
-			Fail(Members.Num() > 1 ? TEXT("Nobody is left standing.") : TEXT("You did not make it."), true);
+			Fail(Members.Num() > 1 ? TEXT("Everybody was shot.") : TEXT("You didn't make it."), true);
 			return true;
 		}
 	}
@@ -1006,7 +1006,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			{
 				if (BCMissionWorld::HeatOf(Player) > Condition.Value + 0.01f)
 				{
-					return FailWith(TEXT("You brought the whole county down on this."));
+					return FailWith(TEXT("Too many police came, and the job is off."));
 				}
 			}
 			break;
@@ -1118,7 +1118,7 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		// An arrest only stops it for a while.
 		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{
-			Fail(Event.Amount > 0.f ? TEXT("You were taken in.") : TEXT("You did not make it."), true);
+			Fail(Event.Amount > 0.f ? TEXT("You were arrested.") : TEXT("You didn't make it."), true);
 		}
 	}
 	else if (const FBCStageDef* Stage = GetStage())
@@ -1204,7 +1204,7 @@ void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 	if (LostTimes >= 3)
 	{
 		// Nobody is locked out of the rest of a story by one task. It costs the medals, which are gone by now anyway.
-		Ways.Add(TEXT("Go past this part"));
+		Ways.Add(TEXT("Skip this part"));
 	}
 	OpenBallot(EBCBallotKind::Retry, Reason, Ways, Members.Num() > 1 ? UBCMissionSettings::Get().RetrySeconds : 0.f);
 }

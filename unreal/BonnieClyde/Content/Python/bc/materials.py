@@ -958,13 +958,15 @@ def instance(path, parent, scalars=None, vectors=None, textures=None, switches=N
     return mi
 
 
-def sign_page(page, color_texture, orm_texture=None, painted=False, wear=None, texels=4096):
-    """The material of a page of signs, where bc/world_buildings.py looks for it: the plan calls it 'atlas:<page>'. Textures: assets or paths. painted: straight on the wall, alpha is paint."""
+def sign_page(page, color_texture, orm_texture=None, painted=False, wear=None, texels=4096, moving=False):
+    """The material of a page of signs, where bc/world_buildings.py looks for it: the plan calls it 'atlas:<page>'. Textures: assets or paths. painted: straight on the wall, alpha is paint.
+    moving: for cars and trains, whose dirt has to travel with them; MI_Signs_<page>_Moving."""
     textures = {'BaseColor': color_texture}
     if orm_texture:
         textures['ORM'] = orm_texture
-    return instance(f'/Game/Generated/World/Buildings/Materials/MI_Signs_{page}', 'SignsPainted' if painted else 'Signs', textures=textures,
-                    scalars={'Wear': wear if wear is not None else .55 if painted else .35, 'PageTexels': texels}, phys='Brick' if painted else 'Metal')
+    return instance(f'/Game/Generated/World/Buildings/Materials/MI_Signs_{page}' + ('_Moving' if moving else ''), 'SignsPainted' if painted else 'Signs', textures=textures,
+                    scalars={'Wear': wear if wear is not None else .55 if painted else .35, 'PageTexels': texels}, phys='Metal' if moving or not painted else 'Brick',
+                    switches={'ObjectSpace': True} if moving else None)
 
 
 def face_place(files):

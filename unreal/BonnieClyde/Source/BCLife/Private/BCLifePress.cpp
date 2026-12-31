@@ -22,27 +22,27 @@ namespace
 
 	/** For the first paper of a town when news.json has nothing that fits. {Who} {who} the doers, {Place} {Town} {Victim} {Amount} {Count} {Day}. Written the way small papers of 1932 wrote. */
 	const FStoryForm StoryForms[] = {
-		{ EBCDeed::BankRobbery, 1, TEXT("{Who} TAKE {Amount} FROM {Place}"), TEXT("{who} walked into {place} {day} and walked out with {amount}. A teller who was made to lie on the floor said the bandits were civil, and that this made it worse. Officers have the description and little else.") },
-		{ EBCDeed::BankRobbery, 1, TEXT("{Place} LOOTED; {Who} NAMED BY WITNESSES"), TEXT("Witnesses picked {who} from photographs after the robbery of {place} {day}. The loss is put at {amount}. A line of depositors formed before noon. The bank has asked them to be patient, a thing it has not always been with them.") },
-		{ EBCDeed::BankRobbery, 2, TEXT("MASKED BANDITS EMPTY {Place}"), TEXT("Persons unknown robbed {place} {day} of {amount}. Nobody saw a face. Several saw the guns. The sheriff asks anyone who noticed a strange car to telephone, and asks the rest not to.") },
-		{ EBCDeed::Robbery, 1, TEXT("{Who} HOLD UP {Place}"), TEXT("{who} held up {place} {day} and drove off with {amount}. The keeper says it was not much and that it was all there was.") },
-		{ EBCDeed::Robbery, 2, TEXT("HOLD-UP AT {Place}"), TEXT("Somebody took {amount} from {place} {day} at the point of a gun. The keeper has engaged a man with a shotgun and regrets that prices will go up to pay him.") },
-		{ EBCDeed::Mugging, 0, TEXT("ROBBED IN BROAD STREET"), TEXT("{victim} was relieved of money {where} {day}. The police advise citizens to carry less, which most already do.") },
-		{ EBCDeed::Assault, 0, TEXT("{Victim} BEATEN"), TEXT("{victim} was set upon {where} {day}. Neighbours have sent soup.") },
-		{ EBCDeed::Murder, 1, TEXT("{Victim} SLAIN; {Who} SOUGHT"), TEXT("{victim} was killed {where} {day}. Those who were there name {who}. There was coffee still warm on the table. The county has offered a reward, and the family has asked to be left alone.") },
-		{ EBCDeed::Murder, 2, TEXT("{Victim} FOUND DEAD"), TEXT("{victim} was found dead of gunshot wounds {where} {day}. Nobody has come forward. Somebody knows, the coroner said, and he looked at the crowd for some time.") },
+		{ EBCDeed::BankRobbery, 1, TEXT("{Who} TAKE {Amount} FROM {Place}"), TEXT("{who} walked into {place} {day} and walked out with {amount}. A teller, who was made to lie on the floor, said the bandits were polite. Officers have a description of them.") },
+		{ EBCDeed::BankRobbery, 1, TEXT("{Place} LOOTED; {Who} NAMED BY WITNESSES"), TEXT("Witnesses picked {who} from photographs after the robbery of {place} {day}. The loss is put at {amount}. A line of depositors formed before noon. The bank has asked them to be patient.") },
+		{ EBCDeed::BankRobbery, 2, TEXT("MASKED BANDITS EMPTY {Place}"), TEXT("Persons unknown robbed {place} {day} of {amount}. Nobody saw a face. Several saw the guns. The sheriff asks anyone who noticed a strange car to telephone him.") },
+		{ EBCDeed::Robbery, 1, TEXT("{Who} HOLD UP {Place}"), TEXT("{who} held up {place} {day} and drove off with {amount}. The owner said it was all the money he had in the store.") },
+		{ EBCDeed::Robbery, 2, TEXT("HOLD-UP AT {Place}"), TEXT("Somebody took {amount} from {place} {day} at the point of a gun. The owner has hired a guard with a shotgun.") },
+		{ EBCDeed::Mugging, 0, TEXT("ROBBED IN BROAD STREET"), TEXT("{victim} was robbed of money {where} {day}. The police advise citizens not to carry much money.") },
+		{ EBCDeed::Assault, 0, TEXT("{Victim} BEATEN"), TEXT("{victim} was beaten up {where} {day}. Neighbors are helping the family.") },
+		{ EBCDeed::Murder, 1, TEXT("{Victim} SLAIN; {Who} SOUGHT"), TEXT("{victim} was killed {where} {day}. Those who were there name {who}. The county has offered a reward, and the family has asked to be left alone.") },
+		{ EBCDeed::Murder, 2, TEXT("{Victim} FOUND DEAD"), TEXT("{victim} was found dead of gunshot wounds {where} {day}. Nobody has come forward. The coroner asks anyone who saw something to come forward.") },
 		{ EBCDeed::OfficerKilled, 1, TEXT("OFFICER SHOT DOWN; {Who} HUNTED IN FOUR STATES"), TEXT("An officer of the law was shot {where} {day}. {who} are named in the warrant. He had eleven years of service and a boy who wanted to be a policeman. Every county on the road has been wired.") },
-		{ EBCDeed::OfficerKilled, 2, TEXT("OFFICER KILLED, SLAYER UNKNOWN"), TEXT("An officer was killed {where} {day}. The department will bury him on Saturday. Shops along the route have been asked to close, and have said they would have done so without being asked.") },
-		{ EBCDeed::Arson, 0, TEXT("{Place} BURNS"), TEXT("Fire gutted {place} {day}. The engine came when the roof was already in the cellar. The marshal found a can that did not belong there.") },
-		{ EBCDeed::Explosion, 0, TEXT("BLAST AT {Place}"), TEXT("A charge of dynamite went off at {place} {day}. Windows are out for two streets. A hen that was thought dead has been seen walking.") },
-		{ EBCDeed::RunOver, 0, TEXT("STRUCK BY SPEEDING CAR"), TEXT("{victim} was struck by an automobile {where} {day}. The driver did not stop. Witnesses agree on the speed and on nothing else.") },
-		{ EBCDeed::HostageTaken, 0, TEXT("TAKEN AT GUNPOINT"), TEXT("{victim} was carried off at the point of a gun {where} {day}. Officers followed as far as the county line.") },
-		{ EBCDeed::HostageFreed, 0, TEXT("HOSTAGE HOME, UNHARMED"), TEXT("{victim} came home on foot {day} without a scratch, and with money for the bus that the kidnappers had pressed on them. The sheriff calls this a trick. He was not able to say what the trick was.") },
-		{ EBCDeed::Kindness, 1, TEXT("BANDITS PAY POOR FAMILY'S BILLS"), TEXT("People {where} tell of money left by {who}, and of nothing asked for it. The pastor will not say from the pulpit what he thinks of that. He was seen to smile.") },
-		{ EBCDeed::Kindness, 2, TEXT("MONEY LEFT AT DOOR BY STRANGER"), TEXT("A sum of money was left {where} {day} by somebody who did not give a name. The sheriff would like to know where it came from. The family would not.") },
-		{ EBCDeed::Escape, 1, TEXT("{Who} SLIP THE NET AGAIN"), TEXT("Police lost {who} {where} {day} after a chase that cost the county two fenders and a mailbox. A search goes on. It has been going on for some time.") },
-		{ EBCDeed::Arrest, 1, TEXT("{Who} BEHIND BARS"), TEXT("{who} was locked up {day}. The jailer has bought a second padlock. A crowd stood in the street until dark, and it was not clear which side it was on.") },
-		{ EBCDeed::Betrayal, 1, TEXT("LAW ACTS ON TIP; NEST OF {Who} RAIDED"), TEXT("Officers went {where} {day} on the word of a citizen who asks not to be named. {who} had been there. The stove was warm.") }
+		{ EBCDeed::OfficerKilled, 2, TEXT("OFFICER KILLED, SLAYER UNKNOWN"), TEXT("An officer was killed {where} {day}. The department will bury him on Saturday. Stores along the route will close during the funeral.") },
+		{ EBCDeed::Arson, 0, TEXT("{Place} BURNS"), TEXT("Fire gutted {place} {day}. The roof had already fallen in when the fire engine arrived. The marshal found a gasoline can and believes the fire was set.") },
+		{ EBCDeed::Explosion, 0, TEXT("BLAST AT {Place}"), TEXT("A charge of dynamite went off at {place} {day}. Windows were broken for two blocks. Nobody was killed.") },
+		{ EBCDeed::RunOver, 0, TEXT("STRUCK BY SPEEDING CAR"), TEXT("{victim} was struck by an automobile {where} {day}. The driver did not stop. Witnesses say the car was going very fast.") },
+		{ EBCDeed::HostageTaken, 0, TEXT("TAKEN AT GUNPOINT"), TEXT("{victim} was kidnapped at gunpoint {where} {day}. Officers followed as far as the county line.") },
+		{ EBCDeed::HostageFreed, 0, TEXT("HOSTAGE HOME, UNHARMED"), TEXT("{victim} came home unhurt {day}. The kidnappers had even given them money for the bus.") },
+		{ EBCDeed::Kindness, 1, TEXT("BANDITS PAY POOR FAMILY'S BILLS"), TEXT("People {where} say that {who} left money for them and asked for nothing. The pastor said it was still stolen money.") },
+		{ EBCDeed::Kindness, 2, TEXT("MONEY LEFT AT DOOR BY STRANGER"), TEXT("A sum of money was left {where} {day} by somebody who did not give a name. The sheriff is asking where the money came from.") },
+		{ EBCDeed::Escape, 1, TEXT("{Who} SLIP THE NET AGAIN"), TEXT("Police lost {who} {where} {day} after a chase that cost the county two fenders and a mailbox. The search goes on.") },
+		{ EBCDeed::Arrest, 1, TEXT("{Who} BEHIND BARS"), TEXT("{who} was locked up {day}. A crowd stood outside the jail until dark.") },
+		{ EBCDeed::Betrayal, 1, TEXT("LAW ACTS ON TIP; NEST OF {Who} RAIDED"), TEXT("Officers went {where} {day} after a call from a citizen who asks not to be named. {who} had left shortly before.") }
 	};
 
 	FString Capitals(const FString& Text)
@@ -343,27 +343,27 @@ FString UBCLifeStateComponent::ComposeRadio(const FBCPublicFact& Fact) const
 	case EBCDeed::BankRobbery:
 		return FString::Printf(TEXT("The robbery %s. The bank gives the loss as %s. %s."), *Where, Fact.Amount > 0 ? *BCLife::Money(Fact.Amount) : TEXT("still being counted"), Fact.Names.Num() > 0 ? *(TEXT("Police are looking for ") + Who) : TEXT("Nobody saw a face"));
 	case EBCDeed::Robbery:
-		return FString::Printf(TEXT("A hold-up %s by %s. Keep your doors locked, friends, and your radio on."), *Where, *Who);
+		return FString::Printf(TEXT("There was a hold-up %s by %s. Keep your doors locked, friends."), *Where, *Who);
 	case EBCDeed::Murder:
-		return FString::Printf(TEXT("We are sorry to report that %s has been killed %s. %s"), *Victim, *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("Officers want to speak to %s."), *Who) : TEXT("There is no name yet."));
+		return FString::Printf(TEXT("We are sorry to report that %s has been killed %s. %s"), *Victim, *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("Officers want to speak to %s."), *Who) : TEXT("The police don't know yet who did it."));
 	case EBCDeed::OfficerKilled:
-		return FString::Printf(TEXT("An officer has been shot dead %s. %s"), *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("The names on the wire are %s. Do not go near them."), *Who) : TEXT("Every road is being watched."));
+		return FString::Printf(TEXT("An officer has been shot dead %s. %s"), *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("The police are looking for %s. Don't go near them."), *Who) : TEXT("The police are watching every road."));
 	case EBCDeed::Arson:
-		return FString::Printf(TEXT("Fire tonight %s. The smoke can be seen from the highway."), *Where);
+		return FString::Printf(TEXT("There's a big fire tonight %s. The smoke can be seen from the highway."), *Where);
 	case EBCDeed::Explosion:
-		return FString::Printf(TEXT("If that was your window: it was dynamite, %s."), *Where);
+		return FString::Printf(TEXT("If you heard an explosion, that was dynamite, %s."), *Where);
 	case EBCDeed::HostageTaken:
-		return FString::Printf(TEXT("%s has been taken by armed persons %s. If you see them, do nothing, and then telephone."), *Victim, *Where);
+		return FString::Printf(TEXT("%s has been taken by armed persons %s. If you see them, don't go near them. Call the police."), *Victim, *Where);
 	case EBCDeed::HostageFreed:
-		return FString::Printf(TEXT("Good news for once. %s is home and unharmed."), *Victim);
+		return FString::Printf(TEXT("Here's some good news. %s is home and isn't hurt."), *Victim);
 	case EBCDeed::Escape:
-		return FString::Printf(TEXT("The police have lost %s again, %s. You did not hear me laugh."), *Who, *Where);
+		return FString::Printf(TEXT("The police have lost %s again, %s. The search goes on."), *Who, *Where);
 	case EBCDeed::Arrest:
-		return FString::Printf(TEXT("%s, arrested. It is official, and we shall see for how long."), *Who);
+		return FString::Printf(TEXT("%s has been arrested. The police have confirmed it."), *Who);
 	case EBCDeed::Kindness:
 		return FString::Printf(TEXT("And somebody has been paying other people's bills %s. This next song is for them, whoever they are."), *Where);
 	case EBCDeed::Betrayal:
-		return FString::Printf(TEXT("A citizen's word sent the law out %s, after %s. The bed was still warm."), *Where, *Who);
+		return FString::Printf(TEXT("After a call from a citizen, the police went %s to arrest %s. They got there too late."), *Where, *Who);
 	case EBCDeed::Mission:
 	{
 		const FBCNewsStory Story = MissionStory(Fact);

@@ -191,7 +191,7 @@ void UBCLegendStateComponent::OnRep_Look()
 	{
 		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
 		{
-			Screen->ShowHint(TEXT("legend_look"), TEXT("They all saw something. When nobody is after you, open the journal and take one last look."), 9.f);
+			Screen->ShowHint(TEXT("legend_look"), TEXT("All these people saw what you did. When the police aren't after you, open the journal and read what they say."), 9.f);
 		}
 	}
 }
@@ -621,7 +621,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 	GetBallad(Song);
 	if (Song.Num() > 0)
 	{
-		Add(TEXT("legend_song"), TEXT("A song that is going round"), FString::Join(Song, TEXT("\n\n")));
+		Add(TEXT("legend_song"), TEXT("A song people are singing about you"), FString::Join(Song, TEXT("\n\n")));
 	}
 	// What they say, and beside it what happened.
 	const FBCLegendTruth* All = Truth.FindByPredicate([](const FBCLegendTruth& One) { return One.Id == GangId; });
@@ -721,7 +721,7 @@ bool UBCLegendStateComponent::RunUIAction(APlayerController* Player, FName Actio
 	{
 		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player))
 		{
-			Screen->ShowToast(TEXT("Not now. Lose them first."), EBCUITone::Bad);
+			Screen->ShowToast(TEXT("Not now. Lose the police first."), EBCUITone::Bad);
 		}
 		return true;
 	}

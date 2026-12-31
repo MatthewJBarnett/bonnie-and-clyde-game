@@ -1005,7 +1005,8 @@ float3 size = max(float3(length(AX), length(AY), length(AZ)), 0.0001);
 float3 off = L.x * AX + L.y * AY + L.z * AZ;
 // Right and up as somebody sees them who stands in front of this face.
 bool flat_ = abs(VN.z) > 0.9;
-float3 up = flat_ ? AX / size.x : float3(0, 0, 1);
+// The box's own up, so that the name on a door leans with its car.
+float3 up = flat_ ? AX / size.x : AZ / size.z;
 float3 right = normalize(cross(up, -VN));
 up = cross(-VN, right);
 float wide = 100 * (abs(dot(AX, right)) + abs(dot(AY, right)) + abs(dot(AZ, right)));

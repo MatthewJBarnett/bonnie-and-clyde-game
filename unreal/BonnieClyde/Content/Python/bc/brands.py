@@ -52,6 +52,12 @@ def page_file(page):
     return os.path.join(mat.SOURCE, 'brands', 'signs', 'T_%s_%s_BC.%s' % (family, number, 'png' if painted else 'jpg')), painted
 
 
+def fleet_pages():
+    """Pages with names for the doors of vans, for engines and boxcars."""
+    data = read()
+    return {data['art'][r['a']]['page'] for rows in data.get('fleet', {}).values() for r in rows if r['a'] in data['art']}
+
+
 def material(page):
     """MI_Signs_<page>, made when it is asked for the first time. None when the picture has not been drawn on this computer."""
     if page in _made:
@@ -66,7 +72,10 @@ def material(page):
             mat.stamp_done('brands/' + page, file)
         # Paper and iron are whole; paint on brick has gone in places, and the drawings show that already.
         wear = 0.12 if painted else 0.05 if page.startswith(('bb_', 'films', 'elections', 'bills', 'handbills', 'windowcards', 'labels', 'calendars', 'pictures', 'cards', 'money', 'matchbooks', 'ads', 'comics')) else 0.2
-        out = mat.sign_page(page, have, painted=painted, wear=wear, texels=max(1024, have.blueprint_get_size_x()))
+        size = max(1024, have.blueprint_get_size_x())
+        out = mat.sign_page(page, have, painted=painted, wear=wear, texels=size)
+        if page in fleet_pages():
+            mat.sign_page(page, have, painted=painted, wear=wear, texels=size, moving=True)
     else:
         unreal.log_warning('brands: no picture %s; render jobs 10 and 11 of docs/RENDER_JOBS.md make it' % file)
     _made[page] = out

@@ -83,7 +83,7 @@ bool ABCFeelGame::Setup()
 	{
 		Request.TimeLimit *= GetMod(Seat, TEXT("vaultSpeed"));
 	}
-	Say(IsSafe() ? TEXT("Ear to the door. The wheels talk to those who are patient.") : TEXT("Light on the wrench. One pin always binds before the others."));
+	Say(IsSafe() ? TEXT("Put your ear to the safe. Turn slowly and listen for the click.") : TEXT("Turn the lock gently. One pin always gets stuck first. Lift that one."));
 	SendFeel(Seat, true);
 	return true;
 }
@@ -222,11 +222,11 @@ void ABCFeelGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 			const float Seconds = static_cast<float>(GetNow() - Shared.StartTime);
 			Shared.Seats[Seat].Score = FMath::Clamp(1.05f - 0.07f * State.Strain - 0.3f * Seconds / (25.f * State.NumTracks), 0.1f, 1.f);
 			Shared.Seats[Seat].bWon = true;
-			Say(IsSafe() ? TEXT("The bolt draws. It is open.") : TEXT("The plug turns. It is open."));
+			Say(IsSafe() ? TEXT("The bolt moves. It's open.") : TEXT("The lock turns. It's open."));
 			Finish(true);
 			return;
 		}
-		Say(IsSafe() ? TEXT("That wheel is home. Next.") : TEXT("Set. Another one binds now."));
+		Say(IsSafe() ? TEXT("That number is right. Now the next one.") : TEXT("That pin is set. Now find the next one."));
 		if (IsSafe())
 		{
 			State.Track = static_cast<uint8>(GetNext());
@@ -246,11 +246,11 @@ void ABCFeelGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 		{
 			State.Set &= ~(1 << (Track - 1));
 			State.Track = static_cast<uint8>(Track - 1);
-			Say(TEXT("No. The wheel before it has slipped too."));
+			Say(TEXT("That's wrong. You lost the number before it too."));
 		}
 		else
 		{
-			Say(TEXT("No. That was only a burr."));
+			Say(TEXT("That's wrong. Listen again."));
 		}
 	}
 	else
@@ -270,10 +270,10 @@ void ABCFeelGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 			}
 		}
 		State.Position = 0;
-		Say(bOver ? TEXT("Too far. It jams, and the pick bends.") : TEXT("It springs back."));
+		Say(bOver ? TEXT("That's too far. The pick is bending.") : TEXT("It springs back."));
 		if (State.Strain >= State.MaxStrain)
 		{
-			Say(TEXT("The pick snaps off in the lock."));
+			Say(TEXT("The pick broke off in the lock."));
 			Finish(false);
 			return;
 		}

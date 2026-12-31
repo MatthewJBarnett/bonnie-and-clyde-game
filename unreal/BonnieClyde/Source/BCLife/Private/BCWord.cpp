@@ -1181,7 +1181,7 @@ void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
 	if (Choice == TEXT("keep"))
 	{
 		Lose(Car);
-		Life.TellPlayer(Player, TEXT("They will wait for this. By tomorrow somebody will ask"), false);
+		Life.TellPlayer(Player, TEXT("People are waiting for this. By tomorrow somebody will ask about it"), false);
 		return;
 	}
 	if (Choice == TEXT("change"))
@@ -1197,7 +1197,7 @@ void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
 				Notes.Add(MoveTemp(Copy));
 			}
 		}
-		Life.TellPlayer(Player, TEXT("He saw nothing. He says so twice"), false);
+		Life.TellPlayer(Player, TEXT("He promises that he didn't see anything"), false);
 	}
 	LetGo(Car);
 }
@@ -1730,7 +1730,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			RemoveFrom(Id, Node);
 			// Somebody misses it, sooner or later, and asks those who had a copy.
 			Gaps.Add(FGap{ Node, Id, Now() + Book.Rule(TEXT("word.missing"), 30.f) });
-			Life.TellPlayer(Player, TEXT("The page is in your coat"), false);
+			Life.TellPlayer(Player, TEXT("You put the page in your coat"), false);
 		}
 	}
 	else if (Choice == TEXT("change"))
@@ -1755,7 +1755,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			}
 			Notes.Add(Copy);
 		}
-		Life.TellPlayer(Player, TEXT("They are looking for a different car now"), false);
+		Life.TellPlayer(Player, TEXT("The police are looking for a different car now"), false);
 	}
 	else if (Choice == TEXT("plant"))
 	{
@@ -1777,7 +1777,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			{
 				Law->Misdirect(Player.CastId, Town->Position, 0.8f);
 			}
-			Life.TellPlayer(Player, TEXT("It looks as if it had always been there"), false);
+			Life.TellPlayer(Player, TEXT("Nobody will notice that you changed it"), false);
 		}
 	}
 }

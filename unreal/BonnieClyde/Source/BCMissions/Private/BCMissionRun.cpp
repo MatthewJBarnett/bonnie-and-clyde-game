@@ -234,7 +234,7 @@ FString ABCMissionRun::GetObjectiveText() const
 	}
 	if (bHeld)
 	{
-		return TEXT("The job waits. Get free first: pay, talk, or work on the lock");
+		return TEXT("The job can wait. Get out of jail first: pay, talk, or pick the lock");
 	}
 	if (!Stage->Objective.IsEmpty())
 	{

@@ -195,11 +195,11 @@ FString UBCPartyComponent::GetSwitchProblem(const APlayerState* Player, bool bSt
 	// Their file, their stars and their handcuffs belong to the name. Under another name the cuffs would stay for ever and the stars would be gone.
 	switch (Law->GetCustodyState())
 	{
-	case EBCCustody::Held: return TEXT("You are in handcuffs. You cannot become somebody else now.");
-	case EBCCustody::Jailed: return TEXT("You are in a cell. You cannot become somebody else until you are out.");
+	case EBCCustody::Held: return TEXT("You're in handcuffs. You can't switch characters now.");
+	case EBCCustody::Jailed: return TEXT("You're in a cell. You can't switch characters until you get out.");
 	default: break;
 	}
-	return !bStory && Law->GetStars() >= 1.f ? FString(TEXT("The police are looking for you. Lose them first, then you can become somebody else.")) : FString();
+	return !bStory && Law->GetStars() >= 1.f ? FString(TEXT("The police are looking for you. Lose them first, and then you can switch characters.")) : FString();
 }
 
 bool UBCPartyComponent::MaySwitch(ABCPlayerController* Player, bool bStory) const

@@ -41,7 +41,7 @@ namespace
 		Item(TEXT("red_beans"), TEXT("Cumie's red beans"), EBCItemKind::Food, 0, 0, 0.32f, TEXT("Mrs. Barrow's own, in a mason jar. Puts you right."), Heal(80.f));
 		Item(TEXT("coffee"), TEXT("Cup of coffee"), EBCItemKind::Drink, 5, 0, 0.32f, TEXT("Hot, black, refilled."), Heal(5.f));
 		Item(TEXT("coca_cola"), TEXT("Bottle of cola"), EBCItemKind::Drink, 5, 1, 0.32f, TEXT("Ice cold. The empty bottle carries notes to family."), Heal(6.f));
-		Item(TEXT("buttermilk"), TEXT("Glass of buttermilk"), EBCItemKind::Drink, 5, 0, 0.32f, TEXT("Bonnie's favourite cure for a hard night."), Heal(12.f));
+		Item(TEXT("buttermilk"), TEXT("Glass of buttermilk"), EBCItemKind::Drink, 5, 0, 0.32f, TEXT("Bonnie drinks this when she's had a hard night."), Heal(12.f));
 		Item(TEXT("whiskey"), TEXT("Pint of rye"), EBCItemKind::Drink, 250, 120, 0.32f, TEXT("Prescription stock, or so the label claims."), Heal(15.f));
 		Item(TEXT("moonshine"), TEXT("Jar of moonshine"), EBCItemKind::Drink, 80, 140, 0.32f, TEXT("Ozark corn. Buy it at the still, sell it in town."), Heal(10.f));
 		Item(TEXT("cigarettes"), TEXT("Pack of cigarettes"), EBCItemKind::Gift, 15, 5, 0.32f, TEXT("Bonnie smokes these. She never smoked the cigar."));
@@ -129,18 +129,18 @@ namespace
 			float Amount;
 		};
 		static const FKnown Known[] = {
-			{ "heal", TEXT("Have it seen to"), TEXT("Everything that bleeds or aches."), -1, 1000.f },
-			{ "room", TEXT("A room for the night"), TEXT("Any name will do. Then find a bed."), 150, 60.f },
-			{ "rumour", TEXT("What are people saying?"), TEXT("A dollar loosens the tongue."), 100, 0.f },
-			{ "bath", TEXT("Hot spring bath"), TEXT("An hour in the water does as much as a day in bed."), 50, 45.f },
-			{ "calm", TEXT("Shave and a haircut"), TEXT("You look less like your picture. The heat dies down a little."), 75, 0.5f },
-			{ "donate", TEXT("Put five dollars on the plate"), TEXT("It buys soup for the whole street."), 500, 0.f },
-			{ "bribe", TEXT("A word with the captain"), TEXT("On the day, his cars will be somewhere else for a while."), -1, 0.f },
-			{ "fuel", TEXT("Fill the tank"), TEXT("Checked and wiped as well."), -1, 1.f },
-			{ "fix", TEXT("Put it right"), TEXT("Engine, glass, tyres, dents and bullet holes."), -1, 1.f },
-			{ "wash_car", TEXT("Wash the car"), TEXT("A clean car is a respectable car."), 25, 0.f },
-			{ "paint", TEXT("Paint"), TEXT("Two coats, and nobody writes anything down."), 1200, 0.f },
-			{ "plates", TEXT("Other plates"), TEXT("From a wreck in Arkansas."), 400, 0.f },
+			{ "heal", TEXT("Get treated"), TEXT("The doctor takes care of all your wounds."), -1, 1000.f },
+			{ "room", TEXT("A room for the night"), TEXT("You can use any name. Then go find a bed."), 150, 60.f },
+			{ "rumour", TEXT("What are people saying?"), TEXT("For a dollar they'll tell you what they've heard."), 100, 0.f },
+			{ "bath", TEXT("Hot spring bath"), TEXT("An hour in the hot water makes you feel a lot better."), 50, 45.f },
+			{ "calm", TEXT("Shave and a haircut"), TEXT("You look less like your picture, so the police look for you a little less."), 75, 0.5f },
+			{ "donate", TEXT("Give five dollars to the church"), TEXT("It buys soup for poor people."), 500, 0.f },
+			{ "bribe", TEXT("Bribe the captain"), TEXT("On the day of the robbery, his police cars will come later."), -1, 0.f },
+			{ "fuel", TEXT("Fill the tank"), TEXT("They check the oil and clean the windows too."), -1, 1.f },
+			{ "fix", TEXT("Repair the car"), TEXT("Engine, windows, tires, dents and bullet holes."), -1, 1.f },
+			{ "wash_car", TEXT("Wash the car"), TEXT("People notice a clean car less."), 25, 0.f },
+			{ "paint", TEXT("Paint"), TEXT("A new color, and nobody writes anything down."), 1200, 0.f },
+			{ "plates", TEXT("Other plates"), TEXT("They come from a wrecked car in Arkansas."), 400, 0.f },
 			{ "sell_car", TEXT("Sell the car"), TEXT("No questions."), 0, 0.22f }
 		};
 		FBCServiceOffer Offer;
@@ -205,33 +205,33 @@ namespace
 		Add(MakeTrade(TEXT("store"), TEXT("Storekeeper"), TEXT("Cash only this year. No more credit."), General, { "revolver" }));
 		Add(MakeTrade(TEXT("grocery"), TEXT("Grocer"), TEXT("What can I get you folks?"), { { "apple", 24 }, { "sandwich", 8 }, { "canned_beans", 16 }, { "jerky", 8 }, { "groceries", 6 }, { "coca_cola", 12 }, { "cigarettes", 10 }, { "flowers", 4 } }));
 		Add(MakeTrade(TEXT("bakery"), TEXT("Baker"), TEXT("Yesterday's loaves are half price."), { { "pie", 14 }, { "sandwich", 10 }, { "coffee", 40 } }));
-		Add(MakeTrade(TEXT("dry"), TEXT("Draper"), TEXT("Good cloth, and it will not run."), { { "dress_cloth", 6 }, { "bandana", 10 }, { "satchel", 2 }, { "rope", 3 } }, {}, { "outfits" }));
-		Add(MakeTrade(TEXT("hardware"), TEXT("Ironmonger"), TEXT("If it is made of iron, I have it."), { { "crowbar", 3 }, { "rope", 6 }, { "wire_cutters", 3 }, { "flashlight", 4 }, { "jerrycan", 3 } }, { "knife", "bat", "lever_rifle" }));
-		Add(MakeTrade(TEXT("drugs"), TEXT("Druggist"), TEXT("Do you have a prescription? Never mind."), Drugs));
-		Add(MakeTrade(TEXT("radio"), TEXT("Radio man"), TEXT("Six tubes. You can hear Chicago at night."), { { "radio_set", 2 }, { "camera_film", 6 } }));
-		Add(MakeTrade(TEXT("cafe"), TEXT("Counterman"), TEXT("Sit anywhere. Coffee is fresh."), { { "blue_plate", 60 }, { "pie", 12 }, { "coffee", 90 }, { "sandwich", 10 }, { "coca_cola", 12 }, { "buttermilk", 12 } }, {}, { "rumour" }));
-		Add(MakeTrade(TEXT("bar"), TEXT("Barkeep"), TEXT("Quiet night. Keep it so."), { { "whiskey", 10 }, { "moonshine", 8 }, { "cigar", 8 }, { "cigarettes", 10 }, { "lockpick", 2 }, { "blue_plate", 10 } }, {}, { "rumour", "sell_moonshine" }, false, 1.4f));
-		Add(MakeTrade(TEXT("dancehall"), TEXT("Barkeep"), TEXT("Lemonade in front, the rest behind."), { { "coca_cola", 20 }, { "pie", 10 }, { "whiskey", 4 }, { "cigarettes", 10 } }, {}, { "rumour" }));
-		Add(MakeTrade(TEXT("guns"), TEXT("Gunsmith"), TEXT("Hunting, or something else?"), { { "wire_cutters", 3 }, { "flashlight", 3 }, { "crowbar", 2 }, { "rope", 4 }, { "vest", 1 } }, { "knife", "bat", "revolver", "colt45", "shotgun", "rifle", "lever_rifle" }));
-		Add(MakeTrade(TEXT("garage"), TEXT("Mechanic"), TEXT("She burning oil?"), Garage, {}, { "fuel", "fix", "wash_car", "paint" }));
-		Add(MakeTrade(TEXT("filling"), TEXT("Attendant"), TEXT("Fill her up?"), Garage, {}, { "fuel", "fix", "wash_car" }));
-		Add(MakeTrade(TEXT("fence"), TEXT("The fence"), TEXT("I never saw it, you never sold it."), { { "lockpick", 4 }, { "stethoscope", 1 }, { "wire_cutters", 2 }, { "spare_plates", 4 }, { "bank_sack", 1 }, { "vest", 1 }, { "bandana", 4 } },
+		Add(MakeTrade(TEXT("dry"), TEXT("Dry goods man"), TEXT("This is good cloth. The color won't run."), { { "dress_cloth", 6 }, { "bandana", 10 }, { "satchel", 2 }, { "rope", 3 } }, {}, { "outfits" }));
+		Add(MakeTrade(TEXT("hardware"), TEXT("Hardware man"), TEXT("If it's made of iron, I have it."), { { "crowbar", 3 }, { "rope", 6 }, { "wire_cutters", 3 }, { "flashlight", 4 }, { "jerrycan", 3 } }, { "knife", "bat", "lever_rifle" }));
+		Add(MakeTrade(TEXT("drugs"), TEXT("Druggist"), TEXT("What do you need today?"), Drugs));
+		Add(MakeTrade(TEXT("radio"), TEXT("Radio man"), TEXT("This radio has six tubes. You can hear Chicago on it at night."), { { "radio_set", 2 }, { "camera_film", 6 } }));
+		Add(MakeTrade(TEXT("cafe"), TEXT("Counterman"), TEXT("Sit anywhere. The coffee's fresh."), { { "blue_plate", 60 }, { "pie", 12 }, { "coffee", 90 }, { "sandwich", 10 }, { "coca_cola", 12 }, { "buttermilk", 12 } }, {}, { "rumour" }));
+		Add(MakeTrade(TEXT("bar"), TEXT("Barkeep"), TEXT("It's a quiet night. Please don't start any trouble."), { { "whiskey", 10 }, { "moonshine", 8 }, { "cigar", 8 }, { "cigarettes", 10 }, { "lockpick", 2 }, { "blue_plate", 10 } }, {}, { "rumour", "sell_moonshine" }, false, 1.4f));
+		Add(MakeTrade(TEXT("dancehall"), TEXT("Barkeep"), TEXT("We sell lemonade out here. If you want whiskey, ask me in the back."), { { "coca_cola", 20 }, { "pie", 10 }, { "whiskey", 4 }, { "cigarettes", 10 } }, {}, { "rumour" }));
+		Add(MakeTrade(TEXT("guns"), TEXT("Gunsmith"), TEXT("What do you need the gun for?"), { { "wire_cutters", 3 }, { "flashlight", 3 }, { "crowbar", 2 }, { "rope", 4 }, { "vest", 1 } }, { "knife", "bat", "revolver", "colt45", "shotgun", "rifle", "lever_rifle" }));
+		Add(MakeTrade(TEXT("garage"), TEXT("Mechanic"), TEXT("What's wrong with your car?"), Garage, {}, { "fuel", "fix", "wash_car", "paint" }));
+		Add(MakeTrade(TEXT("filling"), TEXT("Attendant"), TEXT("Fill it up?"), Garage, {}, { "fuel", "fix", "wash_car" }));
+		Add(MakeTrade(TEXT("fence"), TEXT("The fence"), TEXT("I won't ask where you got it. What are you selling?"), { { "lockpick", 4 }, { "stethoscope", 1 }, { "wire_cutters", 2 }, { "spare_plates", 4 }, { "bank_sack", 1 }, { "vest", 1 }, { "bandana", 4 } },
 			{ "sawed_off", "thompson", "dynamite", "molotov", "tear_gas", "bar" }, { "sell_goods", "sell_car", "plates", "outfits" }, true, 1.15f));
-		Add(MakeTrade(TEXT("pawn"), TEXT("Pawnbroker"), TEXT("Half of what it is worth. That is the business."), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "radio_set", 1 }, { "satchel", 1 } }, { "revolver", "lever_rifle" }, { "sell_goods" }, true));
-		Add(MakeTrade(TEXT("doctor"), TEXT("Doctor"), TEXT("Who did this? No, do not tell me."), { { "bandage", 12 }, { "laudanum", 6 }, { "salve", 8 }, { "doctor_bag", 2 } }, {}, { "heal" }));
-		Add(MakeTrade(TEXT("hospital"), TEXT("Doctor"), TEXT("Name? Smith again. Very well."), { { "bandage", 12 }, { "laudanum", 4 } }, {}, { "heal" }));
-		Add(MakeTrade(TEXT("jeweler"), TEXT("Jeweller"), TEXT("Something for the lady?"), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "brooch", 2 }, { "necklace", 1 }, { "gold_watch", 1 }, { "diamond_ring", 1 } }));
-		Add(MakeTrade(TEXT("tailor"), TEXT("Tailor"), TEXT("A new suit makes a new man."), { { "bandana", 4 }, { "dress_cloth", 3 } }, {}, { "outfits" }));
-		Add(MakeTrade(TEXT("hotel"), TEXT("Desk clerk"), TEXT("One room? Sign here. Any name will do."), { { "coffee", 20 }, { "cigarettes", 6 } }, {}, { "room", "rumour" }));
-		Add(MakeTrade(TEXT("motel"), TEXT("Manager"), TEXT("Cabin's a dollar. Pay before you park."), { { "sandwich", 6 }, { "coca_cola", 10 } }, {}, { "room", "fuel" }));
+		Add(MakeTrade(TEXT("pawn"), TEXT("Pawnbroker"), TEXT("I'll pay you half of what it's worth."), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "radio_set", 1 }, { "satchel", 1 } }, { "revolver", "lever_rifle" }, { "sell_goods" }, true));
+		Add(MakeTrade(TEXT("doctor"), TEXT("Doctor"), TEXT("Sit down. Where are you hurt?"), { { "bandage", 12 }, { "laudanum", 6 }, { "salve", 8 }, { "doctor_bag", 2 } }, {}, { "heal" }));
+		Add(MakeTrade(TEXT("hospital"), TEXT("Doctor"), TEXT("Come in. What name should I write down?"), { { "bandage", 12 }, { "laudanum", 4 } }, {}, { "heal" }));
+		Add(MakeTrade(TEXT("jeweler"), TEXT("Jeweler"), TEXT("Something for the lady?"), { { "pocket_watch", 2 }, { "wedding_ring", 2 }, { "brooch", 2 }, { "necklace", 1 }, { "gold_watch", 1 }, { "diamond_ring", 1 } }));
+		Add(MakeTrade(TEXT("tailor"), TEXT("Tailor"), TEXT("Do you need a new suit?"), { { "bandana", 4 }, { "dress_cloth", 3 } }, {}, { "outfits" }));
+		Add(MakeTrade(TEXT("hotel"), TEXT("Desk clerk"), TEXT("One room? Please sign here."), { { "coffee", 20 }, { "cigarettes", 6 } }, {}, { "room", "rumour" }));
+		Add(MakeTrade(TEXT("motel"), TEXT("Manager"), TEXT("A cabin's a dollar. Please pay first."), { { "sandwich", 6 }, { "coca_cola", 10 } }, {}, { "room", "fuel" }));
 		Add(MakeTrade(TEXT("station"), TEXT("Ticket agent"), TEXT("Where to?"), { { "sandwich", 6 }, { "cigarettes", 10 }, { "road_map", 6 }, { "coca_cola", 10 } }));
-		Add(MakeTrade(TEXT("theatre"), TEXT("Box office"), TEXT("Feature starts on the hour."), { { "coca_cola", 10 }, { "chocolates", 4 } }));
-		Add(MakeTrade(TEXT("barber"), TEXT("Barber"), TEXT("Shave, haircut, or just the news?"), { { "cigar", 6 } }, {}, { "calm", "rumour" }));
+		Add(MakeTrade(TEXT("theatre"), TEXT("Box office"), TEXT("The movie starts on the hour."), { { "coca_cola", 10 }, { "chocolates", 4 } }));
+		Add(MakeTrade(TEXT("barber"), TEXT("Barber"), TEXT("Do you want a shave or a haircut?"), { { "cigar", 6 } }, {}, { "calm", "rumour" }));
 		Add(MakeTrade(TEXT("bath"), TEXT("Attendant"), TEXT("Towels are extra."), { { "cigar", 6 } }, {}, { "bath", "rumour" }));
-		Add(MakeTrade(TEXT("still"), TEXT("Moonshiner"), TEXT("Mind the mash. How many jars?"), { { "moonshine", 60 } }));
-		Add(MakeTrade(TEXT("church"), TEXT("Preacher"), TEXT("The plate is by the door, friend."), {}, {}, { "donate" }));
-		Add(MakeTrade(TEXT("police"), TEXT("Desk sergeant"), TEXT("State your business."), {}, {}, { "bribe" }));
-		Add(MakeTrade(TEXT("docks"), TEXT("Dock boss"), TEXT("You buying or selling?"), { { "rope", 6 }, { "moonshine", 12 } }, {}, { "sell_goods" }, true));
+		Add(MakeTrade(TEXT("still"), TEXT("Moonshiner"), TEXT("How many jars do you want?"), { { "moonshine", 60 } }));
+		Add(MakeTrade(TEXT("church"), TEXT("Preacher"), TEXT("Come in. The collection plate's by the door, if you want to give something."), {}, {}, { "donate" }));
+		Add(MakeTrade(TEXT("police"), TEXT("Desk sergeant"), TEXT("What can I do for you?"), {}, {}, { "bribe" }));
+		Add(MakeTrade(TEXT("docks"), TEXT("Dock boss"), TEXT("Are you buying or selling?"), { { "rope", 6 }, { "moonshine", 12 } }, {}, { "sell_goods" }, true));
 		return T;
 	}
 
@@ -522,10 +522,10 @@ namespace BCEconomyTables
 	{
 		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
 		static const TArray<FBCHideout> Places = {
-			{ TEXT("barrow_station"), 0, 0, TEXT("Henry Barrow's filling station. The first place the law looks, and still home."), NAME_None },
+			{ TEXT("barrow_station"), 0, 0, TEXT("Henry Barrow's filling station. It's home, but it's the first place the police look."), NAME_None },
 			{ TEXT("cole_house"), 14000, 0, TEXT("An empty farmhouse off the Sailes road. Pines on three sides."), NAME_None },
 			{ TEXT("ozark_cabin"), 22000, 0, TEXT("One road in, and you can hear a car coming for two miles."), NAME_None },
-			{ TEXT("joplin_hideout"), 18000, 0, TEXT("Two rooms over a double garage. The neighbours notice things."), NAME_None }
+			{ TEXT("joplin_hideout"), 18000, 0, TEXT("Two rooms over a double garage. The neighbors notice things."), NAME_None }
 		};
 		return Content.Hideouts.IsEmpty() ? Places : Content.Hideouts;
 	}
@@ -536,12 +536,12 @@ namespace BCEconomyTables
 		// The order is the order of BCHideoutBits, in the content too.
 		static const TArray<FBCUpgrade> Upgrades = {
 			{ TEXT("bed"), TEXT("Feather beds"), 2200, TEXT("A night here heals everything.") },
-			{ TEXT("medicine"), TEXT("Medicine shelf"), 3000, TEXT("Dress wounds here for nothing.") },
-			{ TEXT("floor"), TEXT("False floor"), 4500, TEXT("The stash holds four times as much.") },
+			{ TEXT("medicine"), TEXT("Medicine shelf"), 3000, TEXT("Bandage wounds here for free.") },
+			{ TEXT("floor"), TEXT("False floor"), 4500, TEXT("You can hide four times as much here.") },
 			{ TEXT("bench"), TEXT("Reloading bench"), 6000, TEXT("Load your own ammunition at half price.") },
-			{ TEXT("garage"), TEXT("Covered garage"), 8500, TEXT("Room for four cars. Repair out of sight.") },
-			{ TEXT("lookout"), TEXT("A good dog"), 5500, TEXT("Heat falls away faster while you sleep.") },
-			{ TEXT("radio"), TEXT("Police-band radio"), 7000, TEXT("On a job the crew hears when the cars leave the station.") },
+			{ TEXT("garage"), TEXT("Covered garage"), 8500, TEXT("Room for four cars. You can repair them here.") },
+			{ TEXT("lookout"), TEXT("A good dog"), 5500, TEXT("The police lose interest in you faster while you sleep.") },
+			{ TEXT("radio"), TEXT("Police-band radio"), 7000, TEXT("During a robbery you'll hear when the police cars leave the station.") },
 			{ TEXT("pantry"), TEXT("Stocked pantry"), 1800, TEXT("Something to eat every morning.") }
 		};
 		return Content.Upgrades.Num() == 12 ? Content.Upgrades : Upgrades;
@@ -551,12 +551,12 @@ namespace BCEconomyTables
 	{
 		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
 		static const TArray<FBCOutfitOffer> Outfits = {
-			{ TEXT("default"), TEXT("Travelling clothes"), 0, TEXT("What the posters show."), TEXT("plain"), false },
-			{ TEXT("work"), TEXT("Work clothes"), 400, TEXT("Denim and sweat. Nobody looks twice."), TEXT("work"), false },
-			{ TEXT("farm"), TEXT("Farm clothes"), 300, TEXT("Straw hat and patched knees. The countryside looks after its own."), TEXT("poor"), false },
-			{ TEXT("coat"), TEXT("Long overcoat"), 1600, TEXT("Hides a shotgun, and most of a rifle."), TEXT("plain"), false },
-			{ TEXT("suit"), TEXT("Three-piece suit"), 2400, TEXT("Grey worsted. Bank managers stand up for it."), TEXT("rich"), false },
-			{ TEXT("fancy"), TEXT("Evening clothes"), 3800, TEXT("For the Jazz Hall and other sins."), TEXT("rich"), false },
+			{ TEXT("default"), TEXT("Travelling clothes"), 0, TEXT("The clothes on the wanted posters."), TEXT("plain"), false },
+			{ TEXT("work"), TEXT("Work clothes"), 400, TEXT("Work clothes. Nobody will notice you."), TEXT("work"), false },
+			{ TEXT("farm"), TEXT("Farm clothes"), 300, TEXT("A straw hat and patched pants. People in the country will trust you more."), TEXT("poor"), false },
+			{ TEXT("coat"), TEXT("Long overcoat"), 1600, TEXT("A long coat that hides a shotgun."), TEXT("plain"), false },
+			{ TEXT("suit"), TEXT("Three-piece suit"), 2400, TEXT("A gray suit. Bank managers will take you seriously."), TEXT("rich"), false },
+			{ TEXT("fancy"), TEXT("Evening clothes"), 3800, TEXT("For a night at the Jazz Hall."), TEXT("rich"), false },
 			{ TEXT("uniform"), TEXT("Stolen uniform"), 5500, TEXT("Good at a distance."), TEXT("law"), true }
 		};
 		const auto Same = [Id](const FBCOutfitOffer& Outfit) { return Outfit.Id == Id; };
@@ -577,16 +577,16 @@ namespace BCEconomyTables
 	{
 		static const TCHAR* const Rumours[] = {
 			TEXT("The Drillers Bank in Kilgore takes the oil payroll on Thursdays."),
-			TEXT("Joplin's Miners Bank is fat on a Friday. The station house is close, mind."),
-			TEXT("They keep Browning rifles in the armoury and one old sergeant awake."),
-			TEXT("Poor folks will hide you if you treat them right. Banks never did."),
-			TEXT("Cut the wire at the box and a bank can ring all it likes."),
-			TEXT("In Gibsland the whole street owns a shotgun. Remember that."),
-			TEXT("The still in the Ozarks wants eighty cents a jar. Dallas pays more."),
-			TEXT("Stay two nights in one place, never three."),
-			TEXT("The Dallas vault opens by the clock, at ten and at three. No man can hurry it."),
-			TEXT("They say in Boise City somebody ought to burn the bank's books, not just its money."),
-			TEXT("A manager will show his vault to a man in a good suit.")
+			TEXT("The Miners Bank in Joplin has the most money on Fridays. But the police station is close by."),
+			TEXT("They keep Browning rifles in the armory, and only one old sergeant guards them."),
+			TEXT("Poor people will hide you if you treat them right."),
+			TEXT("If you cut the telephone line at the box, the bank can't call the police."),
+			TEXT("In Gibsland, everybody on the street owns a shotgun. Be careful there."),
+			TEXT("The still in the Ozarks sells whiskey for eighty cents a jar. You can sell it for more in Dallas."),
+			TEXT("Never stay in one place for more than two nights."),
+			TEXT("The vault in the Dallas bank has a clock in it. It only opens at ten and at three."),
+			TEXT("People in Boise City want somebody to burn the bank's books, so it can't take their farms."),
+			TEXT("If you wear a good suit, a bank manager will show you his vault.")
 		};
 		return Rumours[static_cast<uint32>(Seed) % UE_ARRAY_COUNT(Rumours)];
 	}

@@ -125,7 +125,7 @@ bool UBCLegendPlayerComponent::GetUIChoice(const APlayerController* Player, FBCU
 		return false;
 	}
 	Out.Id = PapersChoice;
-	Out.Question = Papers.Kind == LetterKind ? TEXT("Two sheets of paper and a pencil on a string") : Papers.Kind == TEXT("hamer") ? TEXT("A small black book, a pencil through the spine. It is all in your journal now.") : Papers.Kind == TEXT("word_pouch") ? TEXT("A canvas pouch, county property, and a man who would like to go home.") : TEXT("The file on you. What it says is in your journal now.");
+	Out.Question = Papers.Kind == LetterKind ? TEXT("Paper and a pencil") : Papers.Kind == TEXT("hamer") ? TEXT("A small black notebook. What it says is in your journal now.") : Papers.Kind == TEXT("word_pouch") ? TEXT("A bag of police papers. A messenger is carrying it.") : TEXT("The file on you. What it says is in your journal now.");
 	for (const FBCLifeOption& Option : Papers.Options)
 	{
 		Out.Options.Add(Option.bEnabled ? Option.Label : FString::Printf(TEXT("(%s)"), *Option.Label));

@@ -32,7 +32,7 @@ namespace BCStyle
 	inline const FLinearColor Blue(0.040f, 0.110f, 0.230f);
 
 	// On the maps and the strip, always the same: the goal yellow, enemies red, friends blue, police blinking, shops small and white. Each has a shape of its own as well.
-	inline const FLinearColor GoalYellow(1.f, 0.72f, 0.05f);
+	inline const FLinearColor GoalYellow(1.f, 0.61f, 0.045f);
 	inline const FLinearColor EnemyRed(0.80f, 0.03f, 0.02f);
 	inline const FLinearColor FriendBlue(0.06f, 0.30f, 0.85f);
 	inline FLinearColor PoliceBlink(bool bRed) { return bRed ? FLinearColor(0.85f, 0.04f, 0.03f) : FLinearColor(0.04f, 0.16f, 0.85f); }

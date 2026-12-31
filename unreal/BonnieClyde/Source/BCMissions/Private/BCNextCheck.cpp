@@ -532,6 +532,12 @@ FBCNextCheck::EResult FBCNextCheck::Opening()
 		{
 			Screen->ClosePage(EBCUIPage::Cast);
 		}
+		if (BCTestMap::IsLeftOut(World(), TEXT("intro")))
+		{
+			// Without a scene: the title, and then one plays.
+			Note = bScene ? TEXT("a scene plays, and there should be none") : TEXT("the game does not begin");
+			return bScene ? EResult::No : Work && Work->IsMissionDone(TEXT("gv_opening")) && T() > 6.0 ? EResult::Yes : EResult::Going;
+		}
 		Note = TEXT("no scene begins");
 		if (bScene && Mission == TEXT("gv_opening"))
 		{
@@ -933,6 +939,12 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 	{
 		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
 		IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+		if (Motor)
+		{
+			// Nobody gets in from across the street.
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		}
 		if (!Motor || !Motor->TryEnter(Me(), 0))
 		{
 			Note = TEXT("no car to sit in within 60 m");
@@ -1873,11 +1885,9 @@ bool FBCNextCheck::HudShows(bool bGun, bool bCar, FString& OutMissing) const
 		}
 	};
 	Want(bMap, TEXT("the small map"));
-	Want(Has(TEXT("$")), TEXT("the money"));
 	const int32 Pieces = Screen->GetTextPieces();
 	Want(Pieces <= 3, *FString::Printf(TEXT("only three pieces of text: there are %d"), Pieces));
 	Want(!bGun || Has(TEXT("/ ")), TEXT("the ammunition"));
-	Want(!bCar || (Has(TEXT("30")) && Has(TEXT("90"))), TEXT("the speed"));
 	return OutMissing.IsEmpty();
 }
 
@@ -1920,6 +1930,12 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 		{
 			Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 6000.0);
 			IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+			if (Motor)
+			{
+				// Nobody gets in from across the street.
+				const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+				Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+			}
 			if (!Motor || !Motor->TryEnter(Me(), 0))
 			{
 				Note = TEXT("no car within 60 m to sit in");
@@ -2041,7 +2057,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 		static const EBCUIPage Papers[] = { EBCUIPage::Pause, EBCUIPage::Map, EBCUIPage::Journal, EBCUIPage::Newspaper, EBCUIPage::Crew, EBCUIPage::Settings, EBCUIPage::Pockets, EBCUIPage::Keys, EBCUIPage::MoreKeys, EBCUIPage::About };
 		if (Count >= UE_ARRAY_COUNT(Papers))
 		{
-			Note += TEXT("map, money, what to do and the keys are painted on foot, with a gun, at the wheel, after a scene and after death; nothing stays without an owner; the paper of every page stays while the wheel turns, and Esc closes each");
+			Note += TEXT("the map is painted on foot, with a gun, at the wheel, after a scene and after death; nothing stays without an owner; the paper of every page stays while the wheel turns, and Esc closes each");
 			return EResult::Yes;
 		}
 		FSlateApplication& Slate = FSlateApplication::Get();

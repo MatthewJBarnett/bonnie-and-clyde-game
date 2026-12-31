@@ -1,6 +1,5 @@
 #include "SBCHud.h"
 
-#include "BCTestMap.h"
 #include "BCInputSubsystem.h"
 #include "BCUIStyle.h"
 #include "BCUISubsystem.h"
@@ -190,6 +189,10 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 void SBCInstruments::PaintHurt(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
+	if (Hud.Condition == EBCCondition::Dead)
+	{
+		return;
+	}
 	float Dark = 0.f;
 	FLinearColor Colour(0.24f, 0.01f, 0.005f);
 	if (Hud.Condition == EBCCondition::Down)
@@ -479,19 +482,25 @@ void SBCInstruments::PaintCorner(FBCPainter& P, const FVector2f& Size) const
 			Y += High + 10.f;
 		}
 	}
+	const auto Round = [](int64 Cents)
+	{
+		return Money(Cents).Replace(TEXT(".00"), TEXT(""));
+	};
 	if (Hud.MoneyShown > 0.f)
 	{
 		P.Opacity = FMath::Min(1.f, Hud.MoneyShown * 2.f);
-		P.Text(Money(Hud.Money), FVector2f(Right, Y), Numbers, Cream, 1.f, true);
+		P.Text(Round(Hud.Money), FVector2f(Right, Y), Numbers, Cream, 1.f, true);
 		Y += High;
 		if (Hud.MoneyChange != 0)
 		{
-			P.Text((Hud.MoneyChange > 0 ? TEXT("+ ") : TEXT("- ")) + Money(FMath::Abs(Hud.MoneyChange)), FVector2f(Right, Y), Numbers, Hud.MoneyChange > 0 ? FLinearColor(0.22f, 0.62f, 0.16f) : EnemyRed, 1.f, true);
+			P.Text((Hud.MoneyChange > 0 ? TEXT("+ ") : TEXT("- ")) + Round(FMath::Abs(Hud.MoneyChange)), FVector2f(Right, Y), Numbers, Hud.MoneyChange > 0 ? FLinearColor(0.22f, 0.62f, 0.16f) : EnemyRed, 1.f, true);
 			Y += High;
 		}
 		Y += 10.f;
 		P.Opacity = 1.f;
 	}
+	// Always at the same height, with or without a gun.
+	Y = FMath::Max(Y, 146.f);
 	if (Hud.Heat >= 1.f)
 	{
 		// Whole ones only: each is something that the police do. Out of their sight they blink.
@@ -536,12 +545,12 @@ float SBCInstruments::PaintKeyWords(FBCPainter& P, FName Key, bool bHold, const 
 	At.X -= Whole * Align;
 	P.Text(Before, FVector2f(At.X, Line), Letters, Colour, 0.f, true);
 	const FVector2f Corner(At.X + First, At.Y);
-	P.Box(Corner - FVector2f(2.f, 2.f), FVector2f(CapWide + 4.f, High + 4.f), FLinearColor(0.f, 0.f, 0.f, 0.75f));
-	P.Box(Corner, FVector2f(CapWide, High), Cream);
+	P.Image(Brush(TEXT("i_key")), Corner - FVector2f(2.f, 2.f), FVector2f(CapWide + 4.f, High + 4.f), FLinearColor(0.f, 0.f, 0.f, 0.75f));
+	P.Image(Brush(TEXT("i_key")), Corner, FVector2f(CapWide, High), Cream);
 	if (Progress >= 0.f)
 	{
 		// The key fills up while it is held.
-		P.Box(Corner, FVector2f(CapWide * FMath::Clamp(Progress, 0.f, 1.f), High), GoalYellow);
+		P.Box(Corner + FVector2f(0.f, High - 7.f), FVector2f(CapWide * FMath::Clamp(Progress, 0.f, 1.f), 7.f), GoalYellow);
 	}
 	P.Text(Label, FVector2f(Corner.X + CapWide * 0.5f, Line), Letters, Ink, 0.5f);
 	P.Text(Words, FVector2f(Corner.X + CapWide + 11.f, Line), Letters, Colour, 0.f, true);
@@ -602,7 +611,7 @@ void SBCInstruments::PaintMarked(FBCPainter& P, const FString& Text, const FVect
 		for (int32 Index = First; Index < End; ++Index)
 		{
 			X += Index > First && !Words[Index].bGlued ? Space : 0.f;
-			X += P.Text(Words[Index].Words, FVector2f(X, Y), Letters, Words[Index].bLit ? FLinearColor(1.f, 0.72f, 0.05f) : Cream, 0.f, true);
+			X += P.Text(Words[Index].Words, FVector2f(X, Y), Letters, Words[Index].bLit ? GoalYellow : Cream, 0.f, true);
 		}
 		Y += High;
 		First = End;

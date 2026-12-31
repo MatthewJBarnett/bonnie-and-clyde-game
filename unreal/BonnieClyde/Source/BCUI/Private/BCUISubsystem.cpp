@@ -2670,7 +2670,12 @@ void UBCUISubsystem::ChooseGoal()
 
 	const FBCCrewView* Guide = nullptr;
 	Hud.bWay = true;
-	if (Hud.GoalOf != INDEX_NONE)
+	if (Hud.Hunt > 0 && Hud.GoalOf == INDEX_NONE)
+	{
+		// First one gets away. There is no place for that.
+		Hud.bWay = false;
+	}
+	else if (Hud.GoalOf != INDEX_NONE)
 	{
 		Hud.Way3 = Hud.Markers[Hud.GoalOf].Position;
 	}

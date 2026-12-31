@@ -1428,6 +1428,9 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	const float Free = 1.f - ClipWeight;
 	/** A person with short arms has the butt a little further back. */
 	float Back = 0.f;
+	// Through the sights the comb lies at the cheek. From behind one sees whether the butt is in the hollow of the shoulder or goes through the collar.
+	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 7.5;
+	const double ButtUp = Frame->bFirstPerson ? 11.0 : 7.0;
 
 	const FVector Aim = Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FVector AimRight = FVector::CrossProduct(UpAxis, Aim).GetSafeNormal(UE_SMALL_NUMBER, R);
@@ -1445,7 +1448,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		Edit.Turn(Head, Around(UpAxis, More * -0.5f));
 		// Where the other hand belongs may still be too far for a short arm: round a little more, until it is there and not beside the wood.
 		const FVector Hold = (bLong ? Frame->ForeGrip : Grip.Fore) - FVector(Grip.ForeBack, 0.0, 0.0);
-		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * 5.0 + Aim * (3.0 + Grip.Stock + Hold.X) + AimUp * (11.0 + Hold.Z);
+		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock + Hold.X) + AimUp * (ButtUp + Hold.Z);
 		const double Arm = FVector::Dist(Edit.At(UpperArmL), Edit.At(LowerArmL)) + FVector::Dist(Edit.At(LowerArmL), Edit.At(HandL));
 		const float Short = static_cast<float>(FVector::Dist(Edit.At(UpperArmL), ForeAt) - Arm * 0.97 - 5.0);
 		const float Extra = FMath::Clamp(Short * 2.f, 0.f, 24.f) * AimWeight * HoldWeight * Free;
@@ -1464,7 +1467,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	FVector Aimed;
 	if (Grip.Stock > 0.f)
 	{
-		Aimed = Shoulder - AimRight * 5.0 + Aim * (3.0 + Grip.Stock - Back - Kick * 4.5) + AimUp * 11.0;
+		Aimed = Shoulder - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock - Back - Kick * 4.5) + AimUp * ButtUp;
 	}
 	else if (bLong)
 	{
@@ -1489,7 +1492,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	const FTransform Gun(FRotationMatrix::MakeFromXZ(Barrel, UpAxis).ToQuat(), FMath::Lerp(Ready, Aimed, Up));
 	const FTransform Wrist = Frame->GunInHand.Inverse() * Gun;
 	const float Weight = FMath::Clamp((bLong ? HoldWeight : AimWeight) * Free, 0.f, 1.f);
-	Edit.ReachArm(1, Wrist.GetLocation(), Elbow + R * (Grip.Stock > 0.f ? 0.9f : 0.5f), Weight);
+	Edit.ReachArm(1, Wrist.GetLocation(), Elbow + R * (Grip.Stock > 0.f && Frame->bFirstPerson ? 0.9f : 0.5f), Weight);
 	Edit.TurnHand(1, Wrist.GetRotation(), Weight);
 
 	if (bLong && ClipWeight > 0.01f)

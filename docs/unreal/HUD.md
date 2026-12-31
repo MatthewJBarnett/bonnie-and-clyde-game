@@ -9,7 +9,7 @@ Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy 
 | Health, one thin bar | under the map | always | none |
 | Compass: a thin line with N, NE ..., the mark of the goal | top middle | always | letters only |
 | Mark over the goal | in the world | while there is a goal | "120 yd" |
-| Goal | bottom middle | five seconds when new, again on H or after 60 s without progress | two to six |
+| Goal | bottom middle | five seconds when new, again on H or after 60 s without progress (then mark and route light up once); the last half minute of a time limit all the time | two to six |
 | Button | at the thing itself | within 3 m, looking at it; one at a time | E and one to three |
 | Dot, cross while aiming | middle | gun in the hand | none |
 | Gun, "6 / 30" | top right | gun in the hand | numbers |
@@ -24,3 +24,4 @@ Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy 
 **Letters**: goal 38, button 27, numbers 30, small ones 21 at 900 lines, with a dark edge of 3. **Colours**: goal yellow, danger red, friends blue, all else cream.
 **The pages** (map, jobs, shop, settings, Esc) follow the same: one glance, one thing to do, the likely answer first and marked, no introduction.
 **Test**: somebody looks at a picture for two seconds and can say what to do.
+**As the code paints it**: `shots/art/hud_now.jpg`, made by `python3 tools/ui-shots/hud_sheet.py`. Not in the list, but there: the small turning ring at the lower right while the game saves, and a friend's call for help as a mark without words.

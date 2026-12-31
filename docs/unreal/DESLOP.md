@@ -196,3 +196,9 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Talking: Partner in the car: E is "get out" there, so nobody can be spoken to | Not changed: they speak by themselves | Drive for a minute | changed |
 | Talking: Somebody who saw you shoot, or a clerk you robbed or aimed at: "Hello. What would you like?" | Afraid or angry: "Please leave me alone." | Rob the store, put the gun away, E at the clerk | changed |
 | Talking: Visitors in the store (a cotton gin owner, a widow by a river) spoke of a gin and a bridge that are not here | They talk like anybody in town | 12:00 to 14:00 in the store | changed |
+| From behind, the hat hides the revolver; the butt of a long gun goes through the collar | The revolver is held beside the head, the butt in front of the shoulder, the elbow lower | Aim, look at your own back | changed |
+| The gun stays up when a friend steps before it | It goes down until you mean it | Aim at your partner | changed |
+| In the Ford with the eyes of the driver: hood and visor, no street | The eye is below the visor | V in a Ford sedan | changed |
+| The camera goes into parked cars, and into the heads of people behind you | It stops before a car; who is around the lens is not drawn | Stand with your back to a car, turn | changed |
+| People leap away from every car | Half do not see it; they need a moment; who runs keeps running | `tools/car-meeting.py`; drive down Main Street at 30 | changed |
+| Bank job: ten errands before one was inside | Three steps: Knuckles, the bank, one question. Then the guard, the money, the car, the police, the share (`town` in `_steps.js`; the long job stays in the big game) | Start a new game and count the goals | changed |

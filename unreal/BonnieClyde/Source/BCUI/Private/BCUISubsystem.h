@@ -165,13 +165,6 @@ struct FBCWheelItem
 };
 
 /** Everything the HUD draws, gathered once a frame so that drawing only reads. */
-/** One line of the list of keys at the side. */
-struct FBCKeyLine
-{
-	FString What;
-	TArray<FString> Keys;
-};
-
 struct FBCHudData
 {
 	bool bPlaying = false;
@@ -242,8 +235,6 @@ struct FBCHudData
 	TArray<FBCThingDot> Dots;
 	/** The last one is painted on top. */
 	TArray<FBCStripMark> Strip;
-	/** Name and distance of what one is on the way to. */
-	FString StripWords;
 	/** Where the running job goes on, or -1: a place in Markers. The one place for the strip, both maps, the red line, the words and the mark in the world. */
 	int32 GoalOf = INDEX_NONE;
 	/** The job to begin next, when none is running: the chosen one, else the nearest. A place in Markers, or -1. */

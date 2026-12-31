@@ -1999,6 +1999,22 @@ void UBCMissionsComponent::UpdateOpening()
 			bOpeningSettled = true;
 			return;
 		}
+		if (BCTestMap::IsLeftOut(GetWorld(), TEXT("intro")))
+		{
+			// No scene: the name of the town over the street for four seconds, for everybody, and then one plays. Counts as seen, so that a saved game does not begin with it.
+			bOpeningSettled = true;
+			Done.AddDefaulted_GetRef().Id = Opening;
+			for (const APlayerState* Member : State->PlayerArray)
+			{
+				if (UBCMissionPlayerComponent* Component = Member ? GetPlayerComponent(Member->GetPlayerController()) : nullptr)
+				{
+					Component->ClientTownTitle();
+				}
+			}
+			TellTowns();
+			UpdateOffers();
+			return;
+		}
 		if (StartMission(Opening, Player))
 		{
 			bOpeningSettled = true;

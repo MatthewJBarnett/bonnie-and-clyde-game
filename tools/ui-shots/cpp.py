@@ -441,7 +441,16 @@ class Parser:
 
 
 def parameters(toks):
-    out, p = [], Parser(toks)
+    # "(&Column)[3]" is a whole row of things: only its name counts here.
+    plain, i = [], 0
+    while i < len(toks):
+        if toks[i:i + 2] == [('op', '('), ('op', '&')] and toks[i + 3:i + 5] == [('op', ')'), ('op', '[')]:
+            plain.append(toks[i + 2])
+            i += 7
+        else:
+            plain.append(toks[i])
+            i += 1
+    out, p = [], Parser(plain)
     while p.peek()[0] != 'end':
         e = p.type_end(p.i)
         name = p.t[e][1] if e is not None and e < len(p.t) and p.t[e][0] == 'id' else None

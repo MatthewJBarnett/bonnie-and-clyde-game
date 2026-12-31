@@ -1107,7 +1107,14 @@ namespace
 			const FBCHudData& Hud = UI()->GetHud();
 			const bool bHost = Online && Online->GetState() == EBCOnlineState::Hosting;
 
+			// The page is built anew every second and must not jump back to the top.
+			const TSharedPtr<SScrollBox> Before = People.Pin();
 			const TSharedRef<SScrollBox> List = Scroll();
+			if (Before.IsValid())
+			{
+				List->SetScrollOffset(Before->GetScrollOffset());
+			}
+			People = List;
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
@@ -1283,6 +1290,7 @@ namespace
 		float Wait = 1.f;
 		int32 Sending = -1;
 		bool bCopied = false;
+		TWeakPtr<SScrollBox> People;
 	};
 
 	// ---------------------------------------------------------------- missions

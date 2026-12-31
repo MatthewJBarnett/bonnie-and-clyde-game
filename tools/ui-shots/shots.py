@@ -273,8 +273,8 @@ def newspaper(g):
     rows = [n for n in bucket('news') if n.get('paperName') == 'The Dallas Dispatch' and n.get('body')]
     pick = [n for n in rows if n['id'] == 'news_disp_bank_crowd'] + [n for n in rows if n['event'] == 'quiet' and (n.get('when') or {}).get('from', '1930') <= '1933-05' < (n.get('when') or {}).get('before', '1940')][:6]
     words = lambda t: re.sub(r'\{(\w+)\}', lambda m: fill.get(m[1], m[1]), t)
-    news = Arr(S(Headline=words(n['headline']), Body=words(n['body'])[:1].upper() + words(n['body'])[1:], Paper=n['paperName'], Day=455) for n in pick)
-    news.append(S(Headline='Yesterday', Body='A quiet day.', Paper='The Dallas Dispatch', Day=454))
+    news = Arr(S(Headline=words(n['headline']), Body=words(n['body'])[:1].upper() + words(n['body'])[1:], Paper=n['paperName'], Picture='', Day=455) for n in pick)
+    news.append(S(Headline='Yesterday', Body='A quiet day.', Paper='The Dallas Dispatch', Picture='', Day=454))
     g.services['IBCLifeInterface'] = S(GetNews=lambda paper, most, out: out.extend(news))
 
 

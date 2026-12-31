@@ -300,7 +300,11 @@ class World:
     def copy(self, v, words):
         if isinstance(v, (V, Colour, Font)):
             return copying.copy(v)
-        return Arr(v) if type(v) is Arr and words and words[0] == 'TArray' else v
+        if type(v) is Arr and words and words[0] == 'TArray':
+            out = Arr(v)
+            out.of = v.of
+            return out
+        return v
 
     def array(self, v):
         return Arr(v)
@@ -558,7 +562,7 @@ class World:
         up = lambda v: int(math.floor(v + .5))
         fmath = {
             'Max': max, 'Min': min, 'Abs': abs, 'Clamp': lambda v, a, b: max(a, min(b, v)), 'RoundToInt32': up, 'RoundToInt': up, 'CeilToInt32': math.ceil, 'FloorToInt32': math.floor, 'RoundToFloat': up,
-            'Sin': math.sin, 'Cos': math.cos, 'Tan': math.tan, 'Atan2': math.atan2, 'Atan': math.atan, 'Sqrt': math.sqrt, 'Pow': pow, 'Fmod': math.fmod, 'Frac': lambda v: v - math.floor(v), 'Loge': math.log, 'Exp': math.exp,
+            'Sin': math.sin, 'Cos': math.cos, 'Tan': math.tan, 'Atan2': math.atan2, 'Atan': math.atan, 'DivideAndRoundUp': lambda a, b: -(-a // b), 'Sqrt': math.sqrt, 'Pow': pow, 'Fmod': math.fmod, 'Frac': lambda v: v - math.floor(v), 'Loge': math.log, 'Exp': math.exp,
             'DegreesToRadians': math.radians, 'RadiansToDegrees': math.degrees, 'Lerp': lambda a, b, t: a + (b - a) * t, 'Square': lambda v: v * v, 'IsNearlyEqual': lambda a, b: abs(a - b) < 1e-4, 'FInterpTo': lambda a, b, d, s: b,
             'GetMappedRangeValueClamped': lambda i, o, v: o.X + (o.Y - o.X) * max(0, min(1, (v - i.X) / (i.Y - i.X))), 'SinCos': sincos}
         n = {'FMath::' + k: f for k, f in fmath.items()}

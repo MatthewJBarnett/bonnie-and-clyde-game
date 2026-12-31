@@ -1,0 +1,198 @@
+{
+ "light_cigarette": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 4.4,
+  "loop": false,
+  "hips": 94.1
+ },
+ "help_up": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "helped_up": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "fan_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 8.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "read_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 9.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "doze_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 8.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "play_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 9.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "sew_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.6,
+  "loop": true,
+  "hips": 94.1
+ },
+ "wipe_brow": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 3.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "tip_hat": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 1.6,
+  "loop": false,
+  "hips": 94.1
+ },
+ "lean_wall": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 10.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "wash_board": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.2,
+  "loop": true,
+  "hips": 94.1
+ },
+ "hang_line": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 5.4,
+  "loop": true,
+  "hips": 94.1
+ },
+ "fix_wheel": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 4.6,
+  "loop": true,
+  "hips": 94.1
+ },
+ "skip_rope": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 1.133,
+  "loop": true,
+  "hips": 94.1
+ },
+ "stir": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 4.8,
+  "loop": true,
+  "hips": 94.1
+ },
+ "unlock": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 3.1,
+  "loop": false,
+  "hips": 94.1
+ },
+ "cuffed_sit": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 8.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "count": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 4.0,
+  "loop": true,
+  "hips": 94.1
+ },
+ "sketch": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 4.6,
+  "loop": true,
+  "hips": 94.1
+ },
+ "get_in_l": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.1,
+  "loop": false,
+  "hips": 94.1
+ },
+ "get_in_r": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.1,
+  "loop": false,
+  "hips": 94.1
+ },
+ "get_out_l": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 1.9,
+  "loop": false,
+  "hips": 94.1
+ },
+ "get_out_r": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 1.9,
+  "loop": false,
+  "hips": 94.1
+ },
+ "drag_out_l": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "drag_out_r": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "dragged_out_l": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ },
+ "dragged_out_r": {
+  "speed": 0,
+  "cycles": 1,
+  "seconds": 2.0,
+  "loop": false,
+  "hips": 94.1
+ }
+}

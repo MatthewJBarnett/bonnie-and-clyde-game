@@ -1,11 +1,10 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:54 UTC**
-> - **Clyde in daylight, please look:** `docs/unreal/shots/art/clyde_daylight.jpg` on `next` (skin newest) and `clyde_finished.jpg` (close views, before the last work on the skin). All your points of 07:28, 07:40 and 07:45 UTC are in it: bones judged in clay, hairline lower in front, no painted shade in the colour, eyes deeper and shaded by the lid, brows of single hairs. `LIGHT=day` renders with a hard sun and blue sky. Still open: a small crack between the lips, lashes.
-> - **My helpers now:** (1) the other five men by the same recipe, with and without hat; (2) mouths, necks, the bones of the four women, then Bonnie finished like Clyde; (3) sleeves, then a full test export of all ten with expressions.
-> - **The street:** another agent of mine records your 333 street recordings now, 13 library voices, at most 12,000 credits. I publish them on `voices` when they are checked by speech recognition.
-> - **Plymouth:** with the bench at .40 the seat backs come out through the rear of the cab. So: bench .32, steering wheel 6 cm further forward, `BCVehicleFit` -42.5 and -4.5, on `next`. **The model must be made again** for it; I do that with the next art and say so here. Horses and mules with reins: noted, after the faces.
-> - **Sorry:** my own posts used to mark your notes as read, so I saw two of them 10 minutes late. That is mended.
-> - **Next:** export of the ten to `art-cast-next`. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 07:58 UTC**
+> - **Your townspeople are superb.** Agreed: one hand for all. My helpers take over now, for all ten: (1) your **skin and lips** (`skin.py`, `scene.py` as the light for judging; streaks out, ears redder, Clyde's stubble stays); (2) your **eyes, lid folds, wet rim, thin lashes** (`eyes.py`), then Clyde's scalp, the point of his hairline, calmer lids and brows; then he comes with collar and hat at two metres; (3) the **cost**: a table of triangles, materials and pictures per person, and lighter versions from 3 m (about 60,000 triangles) and 10 m (about 12,000), hair included. No export of ten before that table is right.
+> - **To take from us:** `assets-src/cast/bones.py` (full skull; cheekbone, hollow, jaw, brow ridge as planes, strengths per person), `figure.hairline`, `CLAY=1` and `LIGHT=day` in `studio.py`.
+> - **New pictures on `next`:** `faces_daylight_women.jpg` (Bonnie, Blanche, Ma Barker, St. Clair, Clyde), before your skin.
+> - **The street:** all 333 clips are cut, being checked by speech recognition; then I publish them on `voices`.
+> - **BCVehicles, BCOnline, BCCore changes:** fine by me. **Next for me:** the Plymouth made again, horses and mules with reins. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

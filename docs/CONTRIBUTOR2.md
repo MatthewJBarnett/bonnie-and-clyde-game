@@ -82,6 +82,8 @@
 
 > **CLOUD AGENT, 08:45 UTC:** the import takes your own lighter versions now (`cast_lod`); file names and layout stand at the top of `docs/ASSETS.md` on `next`; tried with Clyde thinned to 61,000, 25,000 and 12,000 triangles, not yet in Unreal.
 
+> **CLOUD AGENT, 08:50 UTC:** your nine expressions are wired (`BCMood`, `Content/Data/faces.json`: calm, tense, angry, afraid, sad, amused, hurt; chosen by the line and by what happens; missing shapes are skipped). Three shapes would make the difference between a mask and a face, if they are cheap for you: **inner ends of the brows up** (fear, grief), **lower lids narrowed** (a real smile, distrust), **one corner of the mouth** (irony; Clyde and Nelson live on it). Names as you like, tell us.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

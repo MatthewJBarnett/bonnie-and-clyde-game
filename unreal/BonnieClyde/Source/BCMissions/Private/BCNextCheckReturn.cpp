@@ -100,7 +100,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			return EResult::Going;
 		}
 		Note = Step == TEXT("twice") ? TEXT("two new games, one after the other") : Step == TEXT("leave") ? TEXT("out to the first page and back into the saved game")
-			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : Step == TEXT("caught") ? TEXT("arrested in the middle of the job, let go, and the job goes on") : TEXT("the job goes on after loading");
+			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : Step == TEXT("caught") ? TEXT("arrested in the middle of the job, let go, \"Try again\", and the job goes on") : TEXT("the job goes on after loading");
 		Note += FString::Printf(TEXT(", %d parts answer and none says no"), Lines.Num());
 		return EResult::Yes;
 	}
@@ -272,8 +272,14 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			Note = TEXT("in handcuffs, and never let go");
 			Next();
 		}
-		else if (Part == 4 && Custody == EBCCustody::Free && T() > 1.0)
+		else if (Part == 4 && Custody == EBCCustody::Free && T() > 1.0 && Count == 0)
 		{
+			Note = TEXT("let go, but there is no button \"Try again\"");
+			Count = PressButton(TEXT("Try again")) ? 1 : 0;
+		}
+		else if (Part == 4 && Count == 1 && Custody == EBCCustody::Free)
+		{
+			Count = 0;
 			Law->ClearHeat(Mine);
 			Part = 101;
 			PartSince = FPlatformTime::Seconds();

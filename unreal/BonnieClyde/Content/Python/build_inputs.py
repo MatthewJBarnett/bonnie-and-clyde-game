@@ -15,9 +15,9 @@ import time
 
 PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
-NOT_ART = {'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'reference'}
-ART = dict(materials=['core'], characters=['cast', 'cast_lod', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
-           combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
+NOT_ART = {'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'reference', 'effects'}
+ART = dict(materials=['core'], characters=['cast', 'cast_lod', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles', 'effects'], environment=['environment'],
+           combat=['weapons', 'effects'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
 BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'places': ['props'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'cast_lod', 'characters']}

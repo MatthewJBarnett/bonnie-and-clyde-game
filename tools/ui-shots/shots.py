@@ -96,7 +96,7 @@ class Game:
         self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., Saving=0., Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., Saving=0., Refusal='', RefusalLife=0., bRefusalAt=False, RefusalScreen=V(0, 0), Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -395,6 +395,7 @@ SCENES = {
     'hud_money': (scene(MoneyShown=2., MoneyChange=2000, Money=3200), STREET),
     'hud_friend': (scene('Meet *Walter*', at=(700, 300), far='30 yd', friend=(560, 350)), STREET),
     'hud_night': (scene('Get back in the *car*', at=(700, 330), far='15 yd', bHolstered=False, Clip=0), NIGHT),
+    'hud_why': (scene('Go to the *bank*', Refusal="You can't carry any more", RefusalLife=1.5, bRefusalAt=True, RefusalScreen=V(640, 420)), STREET),
     'hud_dead': (scene(Condition='Dead', Health=0.), STREET)}
 
 

@@ -422,7 +422,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		}
 		const FSlateFontInfo PlaceLetters = Printed(EFace::Text, 13.f);
 		/** Small and white on dark, so that they are never taken for a goal. */
-		const auto ShopSign = [&P, &InWidgetStyle](FName Icon, const FVector2f& At, float Mark)
+		const auto ShopSign = [&P](FName Icon, const FVector2f& At, float Mark)
 		{
 			P.Box(At - FVector2f(Mark, Mark) * 0.5f - FVector2f(2.f, 2.f), FVector2f(Mark + 4.f, Mark + 4.f), FLinearColor(0.03f, 0.025f, 0.02f, 0.88f));
 			P.Image(Brush(Icon), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), FLinearColor(0.95f, 0.93f, 0.88f));

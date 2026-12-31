@@ -3,6 +3,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCPreparing.h"
+#include "BCUISettings.h"
 #include "BCUIStyle.h"
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"

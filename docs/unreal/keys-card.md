@@ -41,7 +41,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 |---|---|---|---|
 | Get into a car, second key | F | F | none |
 | Hit | V | V | RB |
-| Put the gun away (hold: mask) | B | B | none |
+| Put the gun away | B | B | none |
 | Something to throw | G | G | none |
 | Change seats | C | C | none |
 | Headlights | L | L | B |

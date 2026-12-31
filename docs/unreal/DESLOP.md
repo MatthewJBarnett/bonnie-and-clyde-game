@@ -76,11 +76,11 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Picture: Front of the store and all wood of the houses: posts, door jambs, table legs with the grain across, like piles of slices (hitching rail in `app1_street_sunset.jpg`, opening in `app1_bank_inside.jpg`) | The grain runs along every board and post | Stand before a porch post | changed |
 | Picture: Bank from across the street and at the door: at night a green flare, the front nearly white, pale dashes between bricks | Lamps a sixth as bright, side walls keep their bricks | 22:00, opposite the bank | changed before tonight; cause of the dashes inferred |
 | Picture: Counter: bald patches on the panels, stains and spots on walls and ceiling, marble without joints | Beadboard with a rail, quiet plaster, slabs with joints | Stand at the counter | changed before tonight |
-| Picture: Teller at arm's length: pale, in the dark | Exposure changed; the face itself was not looked at tonight | The same | open: needs a picture |
-| Picture: Gun in the hand | Nothing changed. In Blender the revolver is sound; no picture from the game shows it in a hand | Draw it | open: needs a picture |
+| Picture: Teller and Knuckles Doyle at 1.5 m, talking: teeth like a comb, jacket and waistcoat like a balloon, collar off the neck; skin, eyes, hat good | Told to the makers of the faces. Blender, not the game: `shots/art/close_1.jpg` | Talk to both | open |
+| Picture: Gun in the hand | Rendered by aa184a9a003cd1fff with the poses of the game; first person and Bonnie not looked at | Draw it | open |
 | Picture: Ford at the curb: brown dust hides paint, lamps and plate; the whole street has the same brown car (`grapevine_car_close.jpg`) | Dry dust at 55%, mud at 90%: the paint shows | Compare three parked cars | changed |
-| Picture: The Ford inside | Not judged, there is no picture | Sit in it | open: needs a picture |
-| Picture: A face while one talks | Not judged; the pictures we have are older than the new faces | Talk to Knuckles Doyle | open: needs a picture |
+| Picture: The Ford inside, first person: the eye is behind the sun visor, one sees hood and ground and no street | At 56 cm over the hips instead of 69 the street, horizon and dials are there (`shots/art/close_1.jpg`); asked of aa184a9a003cd1fff, whose file it is. Cloth, dials, handles are sound | Sit in it, V | requested |
+| Picture: Sack, bundles, coins on a table | Sound in Blender: size, print and seams; the open drawer of the counter was not looked at | Rob the bank | seen in Blender |
 | Picture: Sky at noon: heavy grey undersides, one flock of clouds, the picture too dark | Lighter undersides, clear lanes, one stop brighter | 12:00, look up | changed before tonight |
 | Picture: Street at night: one lamp blinds, the rest is brown | Lamp globes weaker, night a quarter of a stop darker | 22:00, walk to the bank | changed before tonight |
 | Words: Knuckles in front of the store in Grapevine said "this is my gym" and "Watch his feet!" | He says that he runs a gym in Dallas; eight of his lines fit wherever he stands | Hold E at Knuckles, Talk, three times | changed |
@@ -207,3 +207,4 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | The camera goes into parked cars, and into the heads of people behind you | It stops before a car; who is around the lens is not drawn | Stand with your back to a car, turn | changed |
 | People leap away from every car | Half do not see it; they need a moment; who runs keeps running | `tools/car-meeting.py`; drive down Main Street at 30 | changed |
 | Bank job: ten errands and four pages of questions | Knuckles, the bank, guard, money, car, police, Knuckles. No page. A gun drawn in the bank goes straight to the money (`town` in `_steps.js`, `ABCMissionRun::TickGun`) | Start a new game, walk into the bank with the gun out | changed |
+| Picture: Burning car: round puffs, a white blot at night | Tongues, black smoke, sparks, flickering light; calculated: `shots/art/fire_before_after.jpg` | Shoot at a hood until it burns | changed |

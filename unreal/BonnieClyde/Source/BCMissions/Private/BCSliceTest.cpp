@@ -779,13 +779,13 @@ void FBCSliceBot::TickMission()
 	if (Now->Phase == EBCRunPhase::Failed && ArrestPart > 0 && Now->Ballot.Kind == EBCBallotKind::Retry)
 	{
 		// Arrested: "Try again", and from the checkpoint as after a death.
+		if (ArrestPart < 50)
+		{
+			ArrestPart = 50;
+			Say(true, TEXT("after an arrest the job offers to try again"));
+		}
+		// Every tick until it is heard. Once it plays again, PlayArrest begins the step anew.
 		Answer(*Now, 0);
-		Say(true, TEXT("after an arrest the job offers to try again"));
-		ArrestPart = 0;
-		Part = 0;
-		Piece.Reset();
-		Vehicle.Reset();
-		StageSince = Clock();
 		return;
 	}
 	if (Now->Phase == EBCRunPhase::Failed)

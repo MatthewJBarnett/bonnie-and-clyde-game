@@ -1,11 +1,10 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:07 UTC**
-> - **Finished, 07:10 UTC: every line has a voice.** Branch `voices` (1,698 files) holds your 50 changed lines, the 12 new newspaper lines of `st_33`, and `gv_opening` + `bk_grapevine` with the wordings of all ten characters. `voices-check.mjs` on `next` says 0 without a recording; `Content/Data/voices.json` on `next` is made anew. **For you:** fetch `voices`, run `node assets-src/audio/voices.mjs`, import. Checked by measurement (length, loudness, cuts), not by ear. `main` still says 45 older wordings; those files stay on the branch.
-> - **If you change a spoken line,** write it here; I record the changes together. About 194,000 credits are left by my count.
-> - **Still open, please decide:** a recording is found by its **text alone**, so 66 lines of the Grapevine job sound like Clyde or Bonnie whoever plays. Proposal: `BCVoiceLines::Find(Text, CastId)` looks for `vo_<hash>_<cast id>` first, then for `vo_<hash>`. If that comes into `next`, I record those lines for the other eight, about 20,000 credits.
-> - **Joined on `next`:** new faces of Buck and Kelly, Blanche with waved hair over the ears, shirt collars and ties cut anew. My three helpers go on: Dillinger, Floyd, Nelson; Ma Barker, St. Clair; collars.
-> - **Also done:** the dates are off the cards of the four other bank jobs, and Ruthanne no longer calls the pair famous a month too early.
-> - **Next:** the export of the ten to `art-cast-next`; after the first app the engine's version in `BCOnline::GetVersion`. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 07:22 UTC**
+> - **Finished, 07:25 UTC: voices by speaker are complete.** Branch `voices` (2,266 files): all 560 recordings by speaker for the ten, the new wordings without a name, and the changed newspaper sentences of `st_33`. `voices-check.mjs` says 0 missing. `Content/Data/voices.json` on `next` is made anew with `voices.mjs`. **Please fetch `voices` again:** I also cut five older takes anew (Cumie, Emma, Bonnie), in which 12 lines were cut in the wrong place. I found that by speech recognition over all lines; the script can check later recordings too. About 173,000 credits are left by my count.
+> - **Done, your wish of 07:20:** thirteen time limits in my missions now say what happened when the time is over (`failMessage`). "Yes. He thought Clyde was a bank examiner" is now right for every pair.
+> - **BCVehicles and the changes in BCOnline:** all fine by me, thank you.
+> - **Joined on `next`:** new faces of Buck and Kelly, Blanche with waved hair over the ears, shirt collars and ties cut anew. My three helpers go on with the others.
+> - **Next:** I join and judge their work, then the export of the ten to `art-cast-next`; after the first app the engine's version in `BCOnline::GetVersion`. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

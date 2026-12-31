@@ -649,6 +649,33 @@ UAudioComponent* UBCAudioSubsystem::MakeVoice(const FBCSoundEntry& Entry, USound
 	return Voice;
 }
 
+UAudioComponent* UBCAudioSubsystem::MakeSpeech(FName Recording, const FVector* At, FName Bus, bool bToMe, bool bCry)
+{
+	FBCSoundEntry Entry;
+	Entry.Bus = TEXT("voice");
+	// Cries carry further than talk.
+	Entry.Shape = bCry ? TEXT("medium") : TEXT("small");
+	// Before every engine (8). When more sounds are wanted than the machine plays, words are the last to go.
+	Entry.Priority = bToMe ? 10.f : 9.f;
+	UAudioComponent* Voice = MakeVoice(Entry, FindRecording(Recording), At, NAME_None, Bus, true);
+	if (Voice && Voice->AttenuationSettings)
+	{
+		// One post or barrel between the camera and the mouth took five decibels and all high notes: two people who speak side by side sounded like two different rooms.
+		FSoundAttenuationSettings Air = Voice->AttenuationSettings->Attenuation;
+		Air.bEnableOcclusion = !bToMe;
+		Air.OcclusionVolumeAttenuation = 0.75f;
+		Air.OcclusionLowPassFilterFrequency = 2600.f;
+		Voice->bOverrideAttenuation = true;
+		Voice->AttenuationOverrides = Air;
+	}
+	if (Voice)
+	{
+		// The same for everybody who speaks. How far away they stand does the rest.
+		Voice->SetVolumeMultiplier(At ? 1.25f : 1.f);
+	}
+	return Voice;
+}
+
 void UBCAudioSubsystem::Start(const FBCSoundEntry& Entry, const FVector* At, float Volume, float Pitch, float LowPass)
 {
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -1079,7 +1106,11 @@ FVector UBCAudioSubsystem::MouthOf(const AActor& Speaker)
 bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName Kind)
 {
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
-	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || (bStoryVoiced && (IsMixState(EBCMixState::Cutscene) || (Story.bOn && GetMetres(Speaker->GetActorLocation()) > 5.f))))
+	const IBCAIPerson* Answering = Cast<IBCAIPerson>(Speaker);
+	const bool bToMe = Answering && Answering->WasSaidTo(Cast<APawn>(Person.Get()));
+	// Whoever is spoken to answers aloud, also while somebody of the job is still talking. A silent mouth looks like a fault.
+	const bool bHushed = bStoryVoiced && (IsMixState(EBCMixState::Cutscene) || (Story.bOn && !bToMe));
+	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || bHushed)
 	{
 		// Whoever stands before the player is heard while somebody of a job speaks. Speak knows what to do with all of these.
 		return false;
@@ -1108,6 +1139,7 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 	Said.Speaker = Speaker;
 	Said.Line = Recorded;
 	Said.Start = GetWorld()->GetTimeSeconds();
+	Said.bToMe = bToMe;
 	Said.Loaded = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(Package + TEXT(".") + Short));
 	SpeechDuck = FMath::Max(SpeechDuck, Recorded->Seconds);
 	return true;
@@ -1131,21 +1163,26 @@ void UBCAudioSubsystem::UpdateStreet()
 			Street.RemoveAt(Index);
 			continue;
 		}
-		const FVector Mouth = MouthOf(*Speaker);
+		const EBCAIBehavior Does = Someone ? Someone->GetBehavior() : EBCAIBehavior::Idle;
+		const bool bCry = Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower;
+		const FVector Mouth = PlaceStreet(Said);
 		if (UAudioComponent* Voice = Said.Voice.Get())
 		{
-			Voice->SetWorldLocation(Place(Mouth));
+			Voice->SetWorldLocation(Mouth);
+		}
+		else if (!Said.bWaits && Now < Said.Start + Said.Line->Seconds - 0.5)
+		{
+			// Pushed out by too many other sounds: go on in the middle of the sentence.
+			if (UAudioComponent* Again = MakeSpeech(Said.Line->Name, &Mouth, NAME_None, Said.bToMe, bCry))
+			{
+				Again->Play(static_cast<float>(Now - Said.Start));
+				Said.Voice = Again;
+			}
 		}
 		else if (Said.bWaits && (!Said.Loaded.IsValid() || Said.Loaded->HasLoadCompleted()))
 		{
 			Said.bWaits = false;
-			FBCSoundEntry Entry;
-			Entry.Bus = TEXT("voice");
-			// Cries carry further than talk.
-			const EBCAIBehavior Does = Someone ? Someone->GetBehavior() : EBCAIBehavior::Idle;
-			Entry.Shape = Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower ? TEXT("medium") : TEXT("small");
-			Entry.Priority = 7.f;
-			if (UAudioComponent* New = MakeVoice(Entry, FindRecording(Said.Line->Name), &Mouth, NAME_None, NAME_None, true))
+			if (UAudioComponent* New = MakeSpeech(Said.Line->Name, &Mouth, NAME_None, Said.bToMe, bCry))
 			{
 				// It took a moment to load: from the beginning all the same, unless that was long.
 				const float Late = static_cast<float>(Now - Said.Start);
@@ -1157,6 +1194,13 @@ void UBCAudioSubsystem::UpdateStreet()
 	}
 }
 
+FVector UBCAudioSubsystem::PlaceStreet(const FStreet& Said) const
+{
+	const FVector Mouth = MouthOf(*Said.Speaker);
+	// Who answers the player is never further from the ears than across a counter, wherever the camera hangs.
+	return Place(Said.bToMe ? Ears.Location + (Mouth - Ears.Location).GetClampedToMaxSize(400.0) : Mouth);
+}
+
 FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
 {
 	const FVector Mouth = MouthOf(Speaker);
@@ -1164,7 +1208,8 @@ FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
 	const AActor* Ride = Someone ? Someone->GetSeat().Vehicle.Get() : Speaker.GetAttachParentActor();
 	const bool bSameCar = Ride && Ride == Vehicle.Get();
 	// A film has its microphone at the actors and not at the camera. In the same car nobody is behind a window. And what the story says is never quite out of hearing.
-	const double Longest = bSameCar ? 130.0 : IsMixState(EBCMixState::Cutscene) ? 450.0 : 2200.0;
+	// Ten metres are 6 dB. At the 22 of before a task was 17 dB softer than the same person beside you, and nobody understood it.
+	const double Longest = bSameCar ? 130.0 : IsMixState(EBCMixState::Cutscene) ? 450.0 : 1000.0;
 	const FVector Way = Mouth - Ears.Location;
 	return Place(Ears.Location + Way.GetClampedToMaxSize(Longest));
 }
@@ -1179,15 +1224,10 @@ void UBCAudioSubsystem::UpdateStory(float DeltaTime)
 		const float From = static_cast<float>(Now - Story.Start);
 		if (Story.Line)
 		{
-			FBCSoundEntry Entry;
-			Entry.Bus = TEXT("voice");
-			Entry.Shape = TEXT("small");
-			Entry.Priority = 9.5f;
 			const FVector At = Speaker ? PlaceStory(*Speaker) : Ears.Location;
 			const FName Bus = Speaker || !Bank->Classes.Contains(TEXT("narration")) ? FName(TEXT("voice")) : FName(TEXT("narration"));
-			if (UAudioComponent* Voice = MakeVoice(Entry, FindRecording(Story.Line->Name), Speaker ? &At : nullptr, NAME_None, Bus, true))
+			if (UAudioComponent* Voice = MakeSpeech(Story.Line->Name, Speaker ? &At : nullptr, Bus, true))
 			{
-				Voice->SetVolumeMultiplier(Speaker ? 1.25f : 1.f);
 				Voice->Play(From < 0.06f ? 0.f : From);
 				Story.Voice = Voice;
 			}
@@ -1773,7 +1813,9 @@ void UBCAudioSubsystem::UpdateContext(float DeltaTime)
 			}
 			RingLevel = FMath::Clamp(UI->GetSetting(TEXT("audio.ringing"), 40.f) * 0.01f, 0.f, 1.f);
 			bMono = UI->GetSetting(TEXT("audio.mono"), 0.f) > 0.5f;
-			SetMixState(EBCMixState::Menu, TEXT("page"), UI->GetPage() != EBCUIPage::None);
+			// The same rule as in UBCUISubsystem::PagesChanged. While a question is open somebody is talking: as a menu it made just that voice soft and dull.
+			const EBCUIPage Page = UI->GetPage();
+			SetMixState(EBCMixState::Menu, TEXT("page"), Page != EBCUIPage::None && Page != EBCUIPage::Choice && Page != EBCUIPage::Photo);
 		}
 	}
 }
@@ -1832,8 +1874,63 @@ void UBCAudioSubsystem::Duck(float Amount, float Seconds, bool bMusicToo)
 	DuckFall = 1.f / FMath::Max(Seconds, 0.05f);
 }
 
+// Every change of the sound ends again. Each reason for less sound is of the moment and is worked out anew here; whatever keeps the voices or the street below half for long although nothing explains it
+// is told in the log, with its name, and taken back. The first person who played got out of a police car and heard almost nothing for the rest of the game.
+void UBCAudioSubsystem::WatchMix(const float* Goal, float DeltaTime)
+{
+	const auto Left = [this, Goal](EBCVolume Bus)
+	{
+		const float Wanted = FMath::Pow(Volumes[static_cast<int32>(Bus)], 1.6f);
+		return Wanted > 0.01f ? Goal[static_cast<int32>(Bus)] / Wanted : 1.f;
+	};
+	const float Least = FMath::Min3(Left(EBCVolume::Voice), Left(EBCVolume::Ambience), Left(EBCVolume::Effects));
+	const bool bFilter = bMixPushed[static_cast<int32>(EBCMixState::Focus)] || bMixPushed[static_cast<int32>(EBCMixState::Underwater)] || bMixPushed[static_cast<int32>(EBCMixState::Concussed)];
+	// A page that is open, a scene and a dive last as long as they last.
+	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(this);
+	const bool bPage = UI && UI->GetPage() != EBCUIPage::None;
+	const bool bRight = bPage || IsMixState(EBCMixState::Cutscene) || Space.bUnderwater;
+	SoftFor = !bRight && (Least < 0.5f || bFilter || IsMixState(EBCMixState::Menu)) ? SoftFor + DeltaTime : 0.f;
+	if (SoftFor < 12.f)
+	{
+		return;
+	}
+	SoftFor = 0.f;
+	FString Why = FString::Printf(TEXT("voices %.2f, street %.2f, effects %.2f; duck %.2f, deaf %.2f, concussion %.2f, story %.2f, speech %.1f s"), Left(EBCVolume::Voice), Left(EBCVolume::Ambience),
+		Left(EBCVolume::Effects), DuckNow, Deafness, Concussion, StoryHush, SpeechDuck);
+	for (int32 At = 0; At < static_cast<int32>(EBCMixState::Count); ++At)
+	{
+		for (const FName Source : MixSources[At])
+		{
+			Why += FString::Printf(TEXT(", %s by %s"), StateNames[At], *Source.ToString());
+		}
+	}
+	UE_LOG(LogBCAudio, Warning, TEXT("SOUND: soft for 12 seconds without a reason, taken back: %s"), *Why);
+	for (int32 At = 0; At < static_cast<int32>(EBCMixState::Count); ++At)
+	{
+		for (const FName Source : TSet<FName>(MixSources[At]))
+		{
+			SetMixState(static_cast<EBCMixState>(At), Source, false);
+		}
+	}
+	DuckNow = DuckMusic = Concussion = Deafness = StoryHush = SpeechDuck = 0.f;
+	for (float& One : Applied)
+	{
+		// Every fader is set anew, whatever the engine believes it to be.
+		One = -1.f;
+	}
+}
+
 void UBCAudioSubsystem::UpdateMix(float DeltaTime)
 {
+	for (float* One : { &DuckNow, &DuckMusic, &DuckFall, &SpeechDuck, &Deafness, &Concussion, &StoryHush, &Gunfire })
+	{
+		// A number that is none stays none in every sum after it, and no fader would ever move again.
+		if (!FMath::IsFinite(*One))
+		{
+			UE_LOG(LogBCAudio, Warning, TEXT("SOUND: a loudness was no number"));
+			*One = One == &DuckFall ? 1.f : 0.f;
+		}
+	}
 	DuckNow = FMath::Max(0.f, DuckNow - DeltaTime * DuckFall);
 	DuckMusic = FMath::Max(0.f, DuckMusic - DeltaTime * DuckFall * 0.6f);
 	SpeechDuck = FMath::Max(0.f, SpeechDuck - DeltaTime);
@@ -1869,6 +1966,7 @@ void UBCAudioSubsystem::UpdateMix(float DeltaTime)
 		Scale(EBCVolume::Music, 1.f - 0.6f * Deafness);
 	}
 
+	WatchMix(Goal, DeltaTime);
 	if (!Bank->FaderMix)
 	{
 		return;

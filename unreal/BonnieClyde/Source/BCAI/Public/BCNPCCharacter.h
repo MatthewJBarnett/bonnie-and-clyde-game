@@ -162,6 +162,7 @@ public:
 	virtual bool SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer = false) override;
 	virtual FString GetLastLine() const override { return Speech.Line; }
 	virtual FName GetLastVoice() const override { return Speech.Voice; }
+	virtual bool WasSaidTo(const APawn* By) const override { return By && Speech.To == By; }
 	virtual const APawn* GetLastAsker() const override { return Speech.To; }
 	/** Server. The next line, if it comes at once, is the answer to this player: always with a voice, and before whatever else is said near by. */
 	void AnswerTo(APawn* By);

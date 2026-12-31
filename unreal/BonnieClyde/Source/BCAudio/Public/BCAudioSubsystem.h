@@ -177,6 +177,7 @@ private:
 	void UpdateLoops();
 	void UpdateBody(float DeltaTime);
 	void UpdateMix(float DeltaTime);
+	void WatchMix(const float* Goal, float DeltaTime);
 	void UpdateStory(float DeltaTime);
 	/** Where to put the voice of the story, so that it is where the speaker is and can still be understood. */
 	FVector PlaceStory(const AActor& Speaker) const;
@@ -246,8 +247,13 @@ private:
 		/** World time. */
 		double Start = 0.0;
 		bool bWaits = true;
+		/** Answers the player of this machine: heard as well as the story. */
+		bool bToMe = false;
 	};
 	TArray<FStreet> Street;
+	FVector PlaceStreet(const FStreet& Said) const;
+	/** A voice. Walls between dull it, less than other sounds, and not at all when somebody speaks to the player. */
+	UAudioComponent* MakeSpeech(FName Recording, const FVector* At, FName Bus, bool bToMe, bool bCry = false);
 	/** The line of the moment, or the last one, was recorded. */
 	bool bStoryVoiced = false;
 	/** 1 while a recording is heard, gliding: the world steps back. */
@@ -307,6 +313,8 @@ private:
 	float RingIn = 0.f;
 	float RingLevel = 0.4f;
 	float SpeechDuck = 0.f;
+	/** Seconds in which the world was softer than it should be, see WatchMix. */
+	float SoftFor = 0.f;
 	float SettingsIn = 0.f;
 	bool bMono = false;
 	bool bReady = false;

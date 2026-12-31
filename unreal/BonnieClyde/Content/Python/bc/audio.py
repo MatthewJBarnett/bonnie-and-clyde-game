@@ -123,7 +123,8 @@ def import_voices(source, classes, shapes, only=None):
         lines = json.load(file)['lines']
     wanted, tasks = [], []
     if only is not None:
-        lines = [line for line in lines if line['id'][:11] in only]
+        # The few short lines of the street are heard from the first minute.
+        lines = [line for line in lines if line['id'][:11] in only or line.get('street')]
     for line in lines:
         path, name = os.path.join(source, 'voices', line['id'] + '.wav'), 'S_' + line['id']
         if not os.path.exists(path):

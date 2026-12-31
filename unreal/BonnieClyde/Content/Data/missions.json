@@ -10469,7 +10469,7 @@
    {
     "type": "photograph",
     "key": "rent_a",
-    "range": 60,
+    "radius": 60,
     "checkpoint": true,
     "objective": "Photograph the deputies and the men with the soap pistols. Stay on this side of the street"
    },
@@ -68190,9 +68190,9 @@
        ]
       },
       "behavior": "sit",
-      "resident": "walt_dunning,_in_his_brother's_hat",
+      "faction": "civilian",
       "essential": true,
-      "faction": "civilian"
+      "resident": "walt_dunning"
      },
      {
       "key": "lan_a",

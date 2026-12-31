@@ -24,7 +24,8 @@ except ImportError:
     import world_buildings_lots as lots_
     import world_buildings_plan as plan_
 
-ART = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'SourceArt'))
+# BC_SOURCEART: the models of another checkout, for work in a second worktree.
+ART = os.environ.get('BC_SOURCEART') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'SourceArt'))
 SOLID = 'BCBuilding'
 
 PAINT = dict(white='ece7d9', white_old='d9d2bf', cream='e2d3a8', green_old='7f9078', blue_old='8a9aa3', yellow_old='cdb06a', brown='7a5a40', grey_bare='9a9184', red='8c3a2a', barn_red='7a2a20')

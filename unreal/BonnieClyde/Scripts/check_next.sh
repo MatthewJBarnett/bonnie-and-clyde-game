@@ -34,8 +34,10 @@ fi
 # This check plays as a user of its own, new each time, so that no saved game is there at the start and nobody's own is touched.
 WHO="check$BEGAN"
 if [ "${SCREEN:-1}" = 0 ]; then LOOK=(-nullrhi); else LOOK=(-windowed -ResX=1280 -ResY=720); fi
-PID=""
-stop_game() { # only the program that this script has started
+PID=""; GUEST=""
+stop_game() { # only the program that this script has started, and the second player whom that program has started
+	[ -z "$GUEST" ] || kill $GUEST 2>/dev/null
+	GUEST=""
 	[ -n "$PID" ] || return 0
 	kill "$PID" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$PID" 2>/dev/null || break; sleep "${NAP:-1}"; done
 	kill -9 "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; PID=""
@@ -119,6 +121,7 @@ bank() { # name, test, longest time in seconds
 	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCSkipTitle -unattended -nosound -nosplash "${LOOK[@]}" -abslog="$log" -ExecCmds="Automation RunTests BC.Slice.$test;Quit" >/dev/null 2>&1 &
 	PID=$!; since=$(date +%s)
 	while kill -0 "$PID" 2>/dev/null; do
+		GUEST="$(pgrep -P "$PID" -f -- -BCGuest | tr '\n' ' ')"
 		if grep -q "SLICE .* result:" "$log" 2>/dev/null; then sleep "${NAP:-10}"; break; fi
 		if [ $(($(date +%s) - since)) -gt "$limit" ]; then why="longer than $((limit / 60)) minutes"; break; fi
 		sleep "${NAP:-1}"

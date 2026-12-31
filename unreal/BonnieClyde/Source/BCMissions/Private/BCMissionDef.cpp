@@ -857,6 +857,7 @@ namespace
 		Def->Chapter = Reader.String(TEXT("chapter"));
 		Def->Theme = Reader.Name(TEXT("theme"));
 		Def->Blurb = Reader.String(TEXT("blurb"));
+		Def->Alike = Reader.Names(TEXT("alike"));
 		Def->Epilogue = Reader.String(TEXT("epilogue"));
 		Def->History = Reader.String(TEXT("history"));
 		Def->bStory = Reader.String(TEXT("kind")) == TEXT("story");

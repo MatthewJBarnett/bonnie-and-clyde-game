@@ -127,3 +127,21 @@ Project Settings, BC Missions (`UBCMissionSettings`): all numbers above, encount
 ## Playing a finished mission again
 Journal, "Play this again" (host only, `journal.replay`). `UBCOnlineServiceBase::StartReplay` saves the game and opens a copy of the save with a section `replay` in it, guests included. A world with that section is never written to disk. `UBCMissionsComponent::UpdateReplay` waits for the crew (45 s at most), forgets the flags that this mission itself sets, puts the calendar on its day and starts it. Nothing is paid or remembered. When it is over or given up, `EndReplay` opens the game itself again from the disk, and `TakeReplayMedals` adds the medals and the best time; the ending stays the one of the story.
 If the host leaves in the middle, whoever takes over can finish the mission and is then told that the game itself is on the host's computer. Not compiled, not played. To test: alone; with a guest; giving up; leaving to the title page in the middle; money, date and flags before and after.
+
+## Captain Teller, one line of story
+Each mission stands alone, and each tells one thing that was not known before.
+| Mission | New | How it is played |
+|---|---|---|
+| *Tully's Shopping List*, March 1932 | he takes envelopes every Tuesday; half of it goes to "H.W." | drive his round in his own car |
+| *The Receipt Book*, October 1932 | forty dollars for each signature, "half to H.W." | cards, a safe, a flooded drain |
+| *Two Cups of Flour*, November 1932 | "Half to H.W., Merchants Bank" | serve the line |
+| *Whorls and Loops*, December 1932 | H.W. is Harlan Whitlock, and he denies knowing him | arrested in a towel |
+| *The Man in the Storm Drain*, May 1933 | he is a debtor himself: five years of paying, and he owes more than at the start | barman for one glass, or a race of newspapers |
+| *The Capture of Bonnie and Clyde*, September 1933 | even his fame is borrowed | his mistakes on the screen |
+| *Inventory*, January 1934 | the debt makes him sell rifles | move while the hammers are loud |
+| *Thirty Minutes to Daylight*, February 1934 | he cannot say no to Whitlock | sixty people and a fire |
+| *The Dawn Run*, April 1934 | the end: it is Tuesday, he dips his lamps, and nobody comes out. Then a man comes for his envelope | the round of the first mission, backwards |
+
+## Alike
+`_alike.js` puts side missions that feel the same into groups. For one lived day after one is done, the others of its group say "Come back tomorrow." (`IsTooAlike`). Not in the small game, and forgotten when a game is loaded.
+

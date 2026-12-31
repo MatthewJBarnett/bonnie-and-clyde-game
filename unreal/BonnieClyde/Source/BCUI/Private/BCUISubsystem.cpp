@@ -2123,6 +2123,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	GatherCrew();
 	GatherPrompt();
 	GatherSigns();
+	GatherStrip();
 	RouteWait -= DeltaTime;
 	if (RouteWait <= 0.f)
 	{
@@ -2473,6 +2474,8 @@ void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Te
 	Sign.bEdge = true;
 	Sign.Angle = FMath::RadiansToDegrees(FMath::Atan2(Way.X, -Way.Y));
 	Sign.Screen = Screen * 0.5f + FVector2f(Way.X * (Screen.X * 0.5f - Border - 30.f), Way.Y * (Screen.Y * 0.5f - Border - 30.f));
+	// Not into the strip at the top.
+	Sign.Screen.Y = FMath::Max(Sign.Screen.Y, 170.f);
 	Hud.Signs.Add(Sign);
 }
 
@@ -2500,16 +2503,28 @@ void UBCUISubsystem::GatherSigns()
 		// Close friends need no arrow. The names fade behind the sights.
 		const float Alpha = (Hud.bAiming ? 0.35f : 1.f) * (Member.bAway ? 0.5f : 1.f);
 		AddSign(Member.Place + FVector(0.0, 0.0, Member.bInCar ? 150.0 : 115.0), bDown ? FName(TEXT("i_down")) : NAME_None, Member.Said.IsEmpty() ? Member.Name : Member.Name + TEXT(": ") + Member.Said, Distance > 2500.0 ? BCStyle::Distance(Distance) : FString(),
-			Colour, bDown || Distance > 2500.0 || !Member.Said.IsEmpty(), Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
+			Colour, bDown || !Member.Said.IsEmpty(), Alpha, bDown ? (Member.Revive > 0.f ? Member.Revive : Member.BleedOut) : Member.Health < 0.99f ? Member.Health : -1.f);
 	}
 	for (const FBCUIMarker& Marker : Hud.Markers)
 	{
+		const double Distance = FVector::Dist(Marker.Position, Hud.Place);
+		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");
+		const bool bJob = Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side");
+		const bool bGoal = !bBad && Marker.Id.ToString().StartsWith(TEXT("run"));
+		if (bJob || bGoal)
+		{
+			// Far away the strip at the top shows the way. Close by the mark floats over the place itself.
+			if (Distance < 6000.0)
+			{
+				AddSign(Marker.Position + FVector(0.0, 0.0, 150.0), bGoal ? FName(TEXT("i_goal")) : BCStyle::JobIcon(Marker.Kind == TEXT("mission_story")), Marker.Label, BCStyle::Distance(Distance), FLinearColor::White, false, Hud.bAiming ? 0.45f : 1.f, -1.f);
+			}
+			continue;
+		}
 		if (Marker.bInWorld)
 		{
 			const FName Icon(*(TEXT("i_") + Marker.Kind.ToString()));
-			const double Distance = FVector::Dist(Marker.Position, Hud.Place);
 			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), Marker.Label, Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
-				FLinearColor(0.95f, 0.55f, 0.16f), Marker.bEdge, Hud.bAiming ? 0.45f : 1.f, -1.f);
+				FLinearColor(0.95f, 0.55f, 0.16f), false, Hud.bAiming ? 0.35f : 0.75f, -1.f);
 		}
 	}
 	const double Clock = GetPlayWorld()->GetTimeSeconds();
@@ -2524,19 +2539,132 @@ void UBCUISubsystem::GatherSigns()
 	{
 		// The map does not know heights: at the height of the eyes far away, on the ground close by.
 		Flag.Z = Hud.Place.Z + 100.0;
-		AddSign(Flag, TEXT("i_waypoint"), FString(), BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), FLinearColor(0.95f, 0.86f, 0.62f), false, 0.8f, -1.f);
+		if (FVector::Dist2D(Flag, Hud.Place) < 6000.0)
+		{
+			AddSign(Flag, TEXT("i_waypoint"), FString(), BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), FLinearColor(0.95f, 0.86f, 0.62f), false, 0.8f, -1.f);
+		}
 	}
 	else if (const FBCCrewView* Guide = FindGuide())
 	{
 		Flag = Guide->Waypoint;
 		Flag.Z = Hud.Place.Z + 100.0;
-		AddSign(Flag, TEXT("i_waypoint"), Guide->Name, BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), BCStyle::CrewColour(Guide->Slot), true, 0.8f, -1.f);
+		AddSign(Flag, TEXT("i_waypoint"), Guide->Name, BCStyle::Distance(FVector::Dist2D(Flag, Hud.Place)), BCStyle::CrewColour(Guide->Slot), false, 0.8f, -1.f);
 	}
 	static const FName PingIcons[] = { TEXT("i_ping"), TEXT("i_danger"), TEXT("i_loot"), TEXT("i_car") };
 	for (const FBCPingView& Mark : Hud.Pings)
 	{
 		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), BCStyle::Distance(FVector::Dist(Mark.Position, Hud.Place)),
 			BCStyle::CrewColour(Mark.Slot), true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
+	}
+}
+
+void UBCUISubsystem::GatherStrip()
+{
+	Hud.Strip.Reset();
+	Hud.StripWords.Reset();
+	Hud.CardOf = INDEX_NONE;
+	if (!Hud.bPlaying || Hud.bHidden)
+	{
+		return;
+	}
+	const auto Add = [this](const FVector& To, FName Icon, const FLinearColor& Colour, float Size)
+	{
+		const FVector D = To - Hud.Place;
+		FBCStripMark& Mark = Hud.Strip.AddDefaulted_GetRef();
+		Mark.Side = FMath::FindDeltaAngleDegrees(Hud.ViewYaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))));
+		Mark.Icon = Icon;
+		Mark.Colour = Colour;
+		Mark.Size = Size;
+	};
+	const auto Say = [this](const FString& Name, const FVector& Where)
+	{
+		const FString Far = BCStyle::Distance(FVector::Dist2D(Where, Hud.Place));
+		Hud.StripWords = Name.IsEmpty() ? Far : Name + TEXT(", ") + Far;
+	};
+	const auto IsGoal = [](const FBCUIMarker& Marker) { return Marker.Kind != TEXT("danger") && Marker.Kind != TEXT("police") && Marker.Id.ToString().StartsWith(TEXT("run")); };
+	// The one with an edge is the one that was chosen, then the nearest.
+	const auto IsBetter = [this](const FBCUIMarker& One, const FBCUIMarker* Than)
+	{
+		return !Than || (One.bEdge != Than->bEdge ? One.bEdge : FVector::DistSquared2D(One.Position, Hud.Place) < FVector::DistSquared2D(Than->Position, Hud.Place));
+	};
+
+	// From the least to the most important: the later ones lie on top.
+	if (Hud.Heat > 0.05f)
+	{
+		for (const FBCUIMarker& Marker : Hud.Markers)
+		{
+			if (Marker.Kind == TEXT("police"))
+			{
+				Add(Marker.Position, TEXT("i_police"), FLinearColor(0.45f, 0.62f, 0.95f), 20.f);
+			}
+		}
+	}
+	for (const FBCCrewView& Member : Hud.Crew)
+	{
+		if (!Member.bLocal && Member.bHasPlace)
+		{
+			Add(Member.Place, Member.Condition == EBCCondition::Down ? FName(TEXT("i_down")) : FName(TEXT("i_partner")), BCStyle::CrewColour(Member.Slot), 22.f);
+		}
+	}
+	const FBCUIMarker* Goal = nullptr;
+	const FBCUIMarker* Job = nullptr;
+	double Closest = FMath::Square(1000.0);
+	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
+	{
+		const FBCUIMarker& Marker = Hud.Markers[Index];
+		if (IsGoal(Marker))
+		{
+			Goal = IsBetter(Marker, Goal) ? &Marker : Goal;
+		}
+		else if (Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side"))
+		{
+			const bool bStory = Marker.Kind == TEXT("mission_story");
+			Add(Marker.Position, BCStyle::JobIcon(bStory), FLinearColor(1.f, 1.f, 1.f, Hud.bObjective ? 0.6f : 1.f), bStory ? 30.f : 26.f);
+			Job = IsBetter(Marker, Job) ? &Marker : Job;
+			const double Away = FVector::DistSquared2D(Marker.Position, Hud.Place);
+			if (Away < Closest && Marker.bInWorld && !Marker.Card.Title.IsEmpty() && !Hud.bObjective && !Hud.bAiming && !Hud.bInCar)
+			{
+				Closest = Away;
+				Hud.CardOf = Index;
+			}
+		}
+	}
+	for (const FBCUIMarker& Marker : Hud.Markers)
+	{
+		if (IsGoal(Marker) && &Marker != Goal)
+		{
+			Add(Marker.Position, TEXT("i_goal"), FLinearColor(1.f, 1.f, 1.f, 0.7f), 24.f);
+		}
+	}
+	// What the player is on the way to: the running job, a flag of their own, a friend's flag, the job they have chosen, else the job nearest to them.
+	FVector Flag;
+	const bool bFlag = GetWaypoint(Flag);
+	const FBCCrewView* Guide = bFlag ? nullptr : FindGuide();
+	if (bFlag)
+	{
+		Add(Flag, TEXT("i_waypoint"), FLinearColor(0.95f, 0.86f, 0.62f), 26.f);
+	}
+	else if (Guide)
+	{
+		Add(Guide->Waypoint, TEXT("i_waypoint"), BCStyle::CrewColour(Guide->Slot), 26.f);
+	}
+	if (Goal)
+	{
+		Add(Goal->Position, TEXT("i_goal"), FLinearColor::White, 32.f);
+		Say(Goal->Label, Goal->Position);
+	}
+	else if (bFlag)
+	{
+		Say(TEXT("Your flag"), Flag);
+	}
+	else if (Guide)
+	{
+		Say(Guide->Name + TEXT("'s flag"), Guide->Waypoint);
+	}
+	else if (Job)
+	{
+		Add(Job->Position, BCStyle::JobIcon(Job->Kind == TEXT("mission_story")), FLinearColor::White, 34.f);
+		Say(Job->Label, Job->Position);
 	}
 }
 

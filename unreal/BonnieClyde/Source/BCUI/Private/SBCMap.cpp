@@ -454,6 +454,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		return At;
 	};
 
+	int32 CardOf = INDEX_NONE;
+	FVector2f CardAt = FVector2f::ZeroVector;
 	for (int32 MarkerIndex = 0; MarkerIndex < Hud.Markers.Num(); ++MarkerIndex)
 	{
 		const FBCUIMarker& Marker = Hud.Markers[MarkerIndex];
@@ -469,11 +471,33 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			P.Box(At - FVector2f(2.5f, 2.5f), FVector2f(5.f, 5.f), Print);
 			continue;
 		}
-		const FName Sign(*(TEXT("i_") + Marker.Kind.ToString()));
-		const float Mark = bSmall ? 21.f : 26.f;
 		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");
+		const bool bStory = Marker.Kind == TEXT("mission_story");
+		const bool bJob = bStory || Marker.Kind == TEXT("mission_side");
+		const bool bGoal = !bBad && Marker.Id.ToString().StartsWith(TEXT("run"));
+		if (bJob || bGoal)
+		{
+			// The three that matter: their own shape and colour, larger than all others, and with their name.
+			const float Big = (bGoal || bStory ? 32.f : 28.f) * (bSmall ? 0.85f : 1.f);
+			P.Image(Brush(bGoal ? FName(TEXT("i_goal")) : JobIcon(bStory)), At - FVector2f(Big, Big) * 0.5f, FVector2f(Big, Big), FLinearColor::White);
+			if (!bSmall && (bMarkerNamed[MarkerIndex] || bGoal))
+			{
+				const FString Far = bGoal ? BCStyle::Distance(FVector::Dist2D(Marker.Position, Hud.Place)) : FString();
+				P.Text(Marker.Label.IsEmpty() ? Far : bGoal ? Marker.Label + TEXT(", ") + Far : Marker.Label, At + FVector2f(0.f, Big * 0.55f), Printed(EFace::Bold, 14.f), Ink, 0.5f);
+			}
+			if (!bSmall && !Marker.Card.Title.IsEmpty() && FVector2f::Distance(At, UI->IsGamepad() || Pointer.X < 0.f ? Size * 0.5f : Pointer) < 22.f)
+			{
+				CardOf = MarkerIndex;
+				CardAt = At + FVector2f(24.f, 12.f);
+			}
+			continue;
+		}
+		const FName Sign(*(TEXT("i_") + Marker.Kind.ToString()));
+		const float Mark = bSmall ? 16.f : 20.f;
+		P.Opacity = 0.75f * InWidgetStyle.GetColorAndOpacityTint().A;
 		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f + FVector2f(1.f, 1.f), FVector2f(Mark, Mark), FLinearColor(0.f, 0.f, 0.f, 0.6f));
-		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? FLinearColor(0.10f, 0.14f, 0.32f) : FLinearColor(0.60f, 0.05f, 0.02f));
+		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? FLinearColor(0.10f, 0.14f, 0.32f) : FLinearColor(0.42f, 0.10f, 0.06f));
+		P.Opacity = InWidgetStyle.GetColorAndOpacityTint().A;
 		if (bMarkerNamed[MarkerIndex])
 		{
 			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Printed(EFace::Bold, 13.f), Red, 0.5f);
@@ -559,6 +583,11 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			P.Lines({ C + FVector2f(0.f, 4.f), C + FVector2f(0.f, 13.f) }, Ink, 2.f);
 		}
 		P.Image(Brush(TEXT("vignette")), FVector2f::ZeroVector, Size, FLinearColor(0.12f, 0.07f, 0.03f, 0.45f));
+		if (CardOf != INDEX_NONE)
+		{
+			const FBCUIMarker& Job = Hud.Markers[CardOf];
+			PaintJobCard(P, Job.Card, UI->FillKeys(Job.Card.How), BCStyle::Distance(FVector::Dist2D(Job.Position, Hud.Place)) + TEXT(" away"), CardAt, Size);
+		}
 	}
 	return P.Layer;
 }

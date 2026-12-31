@@ -74,7 +74,7 @@ In all about three and a quarter minutes of talk with the wire, whichever way on
 **Open:**
 | | What | Who |
 |---|---|---|
-| 1 | `JobIcon` is used three times in `BCPagesGame.cpp`, and nothing in the source declares it: it can't compile. The picture `i_goal` in the same list doesn't exist | jobs, interface |
+| 1 | `JobIcon` is used three times in `BCPagesGame.cpp`, and nothing in the source declares it: it can't compile. Somebody may be adding it just now | jobs, interface |
 | 2 | Texts say "yellow mark". Over things it is light orange; on the map every mark is dark red (`SBCMap.cpp`) | interface |
 | 3 | The special skill on the character page has no key until "More keys" is on | controls |
 | 4 | "Leave your gun in the car": a recorded line that asks for something nobody can do. Only a new recording helps | texts |

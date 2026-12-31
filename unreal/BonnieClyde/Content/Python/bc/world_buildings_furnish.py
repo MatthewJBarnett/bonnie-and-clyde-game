@@ -34,6 +34,10 @@ ITEMS = {
     'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.73, 0.39, 2.25, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.2, 0.6, 0.9, 1),
     'tack_wall': (1.2, 0.25, 1.2, 0), 'plough': (1.5, 0.8, 0.9, 1), 'still_pot': (1.6, 1.2, 1.9, 1), 'mash_barrels': (1.4, 0.7, 1.0, 1), 'jug_row': (0.9, 0.25, 0.3, 0), 'coal_heap': (1.5, 1.2, 0.7, 1), 'furnace': (1.2, 1.2, 1.9, 1),
     'gin_stand': (2.2, 1.4, 2.2, 1), 'saw_table': (3.0, 1.4, 1.1, 1), 'ammo_crates': (1.2, 0.6, 0.7, 1), 'locker': (0.9, 0.5, 1.9, 1), 'rifle_rack': (1.8, 0.45, 1.5, 1), 'coffin': (0.7, 2.0, 0.55, 1),
+    # models with a name of their own, used where a trade has them (world_buildings_furnish.better)
+    'tire_rack': (2.0, 0.75, 0.97, 1), 'gas_welder': (0.74, 0.55, 1.46, 1), 'oil_cabinet': (0.56, 0.5, 1.27, 1), 'tool_wall': (1.62, 0.09, 0.9, 0), 'clutter_workbench': (1.52, 0.85, 0.34, 0), 'milk_can': (0.42, 0.34, 0.63, 1), 'grindstone': (0.55, 0.74, 0.93, 1),
+    'sack_flour': (0.5, 0.8, 0.23, 1), 'crate_small': (0.55, 0.34, 0.28, 0), 'crate_large': (1.15, 0.82, 0.82, 1), 'clock_mantel': (0.4, 0.13, 0.23, 0), 'radio_cathedral': (0.43, 0.36, 0.49, 0), 'sofa_leather': (1.93, 0.93, 0.92, 1), 'desk_mahogany': (1.88, 1.0, 0.78, 1),
+    'paper_tirechart': (0.42, 0.02, 0.59, 0), 'picture_diploma': (0.43, 0.02, 0.34, 0), 'walking_plow': (0.63, 2.4, 0.9, 1), 'newspapers': (0.74, 0.5, 0.17, 0), 'clutter_dresser': (0.7, 0.39, 0.17, 0), 'chair_ladder': (0.47, 0.46, 1.06, 0), 'phonograph_horn': (0.57, 0.67, 0.91, 0),
     # public
     'pew': (2.25, 0.67, 0.95, 1), 'pulpit': (1.04, 0.95, 1.24, 1), 'altar_table': (1.52, 0.66, 1.28, 1), 'judge_bench': (2.6, 1.1, 1.6, 1), 'witness_stand': (1.1, 1.1, 1.1, 1), 'jury_box': (3.2, 1.6, 1.0, 1), 'rail_low': (2.0, 0.12, 0.85, 1),
     'theatre_seats': (2.19, 0.63, 0.97, 1), 'movie_screen': (6.0, 0.2, 3.6, 1), 'projector': (0.51, 0.92, 1.85, 1), 'ticket_window': (1.5, 0.8, 2.2, 1), 'waiting_bench': (1.82, 0.6, 0.94, 1), 'departures_board': (2.2, 0.15, 1.4, 0),
@@ -245,7 +249,8 @@ class Furnisher:
             x, y = table['x'] + math.cos(r) * reach, table['y'] + math.sin(r) * reach
             if self.x0 + 0.2 < x < self.x1 - 0.2 and self.y0 + 0.2 < y < self.y1 - 0.2:
                 c = self.add(chair, x, y, 0, math.degrees(r) + 180 + self.rnd.uniform(-9, 9), block=0)
-                self.mark(kind, x=x, y=y, z=0.45, yaw=c['r'], **data)
+                c['at'] = id(table)
+                self.mark(kind, x=x, y=y, z=0.45, yaw=c['r'], of=id(c), **data)
 
     def lamp(self, name, x=None, y=None, z=None, on=None):
         if not self.power and name not in ('oil',):
@@ -1206,7 +1211,233 @@ def room_windows(plan, room):
     return any(w['room'] == room.id for w in plan.windows)
 
 
-def furnish(plan, room, rnd, power=True, wear=0.3):
+# ---- a second look, for houses that a person walks through one after another -----------------------------------------------------------
+# A plain block without a model of its own, or something that belongs elsewhere.
+PLAIN = {'rack_clothes', 'dress_form', 'mirror_tall', 'departures_board', 'hand_truck', 'gun_rack', 'icebox_soda', 'desk_front', 'switchboard', 'type_case', 'printing_press', 'linotype', 'phonograph_shelf', 'tool_board', 'locker', 'coffee_urn', 'pie_case', 'flag_stand'}
+# What a shop of each trade has: shelves for its walls, things for its floor in this order, what lies on its counter, what is kept in its back room, what hangs there.
+TRADE = {
+    'general': ('shelf_goods', ['barrel_goods', 'sack_stack', 'milk_can', 'barrel', 'chair_ladder', 'chair_ladder', 'crate_large'], 'candy_jars', ['shelf_storage', 'sack_stack', 'barrel', 'crate_stack', 'milk_can', 'milk_can'], None),
+    'bakery': ('shelf_goods', ['counter_glass', 'counter_glass', 'sack_stack', 'table_kitchen', 'milk_can', 'milk_can'], 'scale_counter', ['sack_stack', 'sack_stack', 'table_kitchen', 'stove_kitchen', 'milk_can', 'milk_can', 'barrel'], None),
+    'feed': ('shelf_goods', ['sack_stack', 'sack_stack', 'feed_bin', 'sack_stack', 'milk_can', 'walking_plow', 'barrel'], 'scale_counter', ['sack_stack', 'sack_stack', 'sack_stack', 'feed_bin', 'barrel', 'milk_can'], None),
+    'hardware': ('shelf_tools', ['barrel', 'barrel', 'workbench', 'grindstone', 'walking_plow', 'crate_large', 'oil_drum'], 'scale_counter', ['crate_large', 'shelf_storage', 'barrel', 'barrel', 'workbench', 'crate_stack'], 'tool_wall'),
+    'parts': ('shelf_tools', ['tire_rack', 'tire_rack', 'workbench', 'engine_hoist', 'gas_welder', 'oil_cabinet', 'oil_drum', 'tyre_stack', 'oil_drum', 'tyre_stack'], None, ['tyre_stack', 'tyre_stack', 'oil_drum', 'oil_drum', 'shelf_storage', 'crate_large'], 'paper_tirechart'),
+    'butcher': ('shelf_goods', ['meat_case', 'icebox', 'icebox', 'barrel', 'milk_can', 'table_kitchen'], 'scale_counter', ['icebox', 'icebox', 'icebox', 'barrel', 'table_kitchen'], None),
+    'laundry': ('shelf_dry', ['washing_machine', 'washing_machine', 'ironing_table', 'ironing_table', 'washing_machine', 'stove_pot', 'chair_ladder'], None, ['washing_machine', 'washing_machine', 'stove_pot', 'shelf_storage', 'barrel'], None),
+    'drugs': ('shelf_drugs', ['counter_glass', 'counter_glass', 'medicine_cabinet', 'table_round', 'bench_wood'], 'scale_counter', ['shelf_drugs', 'medicine_cabinet', 'crate_large', 'sink_kitchen', 'table_kitchen'], None),
+    'dry': ('shelf_dry', ['table_display', 'counter_glass', 'sewing_table', 'table_display', 'chair_ladder', 'trunk'], None, ['shelf_storage', 'trunk', 'trunk', 'crate_large', 'sewing_table'], None),
+    'shoes': ('shelf_shoes', ['bench_wood', 'counter_glass', 'workbench', 'sewing_table', 'bench_wood', 'chair_ladder', 'chair_ladder'], None, ['shelf_storage', 'workbench', 'crate_large', 'trunk'], None),
+    'barber': (None, ['chair_ladder', 'chair_ladder', 'chair_ladder', 'stove_pot'], None, ['sink_kitchen', 'shelf_storage', 'washing_machine', 'stove_pot', 'cot'], None),
+    'cafe': (None, [], None, ['icebox', 'sack_stack', 'barrel', 'milk_can', 'shelf_storage'], None),
+    'bank': (None, [], None, ['shelf_storage', 'table_square', 'chair_ladder'], None),
+    'train_station': (None, [], None, ['trunk', 'crate_large', 'trunk', 'milk_can', 'milk_can', 'barrel'], None),
+    'home': (None, [], None, ['shelf_storage', 'trunk'], None),
+}
+
+
+def better(f, use, name, rnd):
+    """Fills what stayed empty, takes out what makes no sense here, and gives each trade its own things. Has dice of its own, so that the first plan of the house does not change."""
+    kind, area = f.room.kind, f.room.w * f.room.d
+    old, f.rnd = f.rnd, rnd
+    has = lambda n: [i for i in f.items if i['n'] == n]
+
+    def take(item):
+        f.items[:] = [i for i in f.items if i is not item and i.get('at') != id(item) and not (i['z'] > 0.3 and i['z'] < 1.35 and not i.get('side') and math.hypot(i['x'] - item['x'], i['y'] - item['y']) < 0.75 and not i.get('b') and item.get('b'))]
+        f.blocks[:] = [b for b in f.blocks if b[5] in f.items]
+        ids = {id(i) for i in f.items}
+        f.marks = [m for m in f.marks if m.get('of') is None or m['of'] in ids]
+        f.lights = [l for l in f.lights if l.get('of') is None or l['of'] in ids]
+
+    for i in [i for i in f.items if i['n'] in PLAIN]:
+        take(i)
+    shelf, floor, on_counter, store, wall = TRADE.get(use, TRADE['general' if kind == 'shop' else 'home'])
+    full = lambda: sum(ITEMS[b[5]['n']][0] * ITEMS[b[5]['n']][1] for b in f.blocks) / max(1.0, area)
+    if kind == 'shop':
+        if use not in ('dry', 'general', 'tailor', 'laundry'):
+            for i in has('table_display'):
+                take(i)
+        if use in ('hardware', 'parts', 'feed'):
+            for i in has('barrel_goods') + has('coffee_grinder') + has('candy_jars'):
+                take(i)
+        # Shelves along the walls where no window is, then in rows down the middle, back to back, with room to walk.
+        for s in 'lrbf':
+            for _ in range(6):
+                if len(has(shelf)) > area / 11 or not f.put(s, shelf, front=0.7):
+                    break
+        rows = 0
+        for fx in (0.3, 0.52, 0.74):
+            for fy in (0.62, 0.36):
+                if len(has(shelf)) >= max(4, area / 16) or full() > 0.15:
+                    break
+                w, d, _, _ = ITEMS[shelf]
+                x, y = f.x0 + (f.x1 - f.x0) * fx, f.y0 + (f.y1 - f.y0) * fy
+                if f._free(f._box(x, y, w, d * 2, 90.0), 0.95):
+                    f.add(shelf, x, y + d / 2 + 0.01, 0, 90.0)
+                    f.add(shelf, x, y - d / 2 - 0.01, 0, 270.0)
+                    rows += 1
+        for k, n in enumerate(floor):
+            if full() > 0.19:
+                break
+            if len(has(n)) >= floor.count(n) + (n in ('barrel', 'milk_can')):
+                continue
+            t = f.any(rnd.sample('lrbf', 4), n, front=0.5) if ITEMS[n][2] > 1.0 or n in ('workbench', 'bench_wood', 'trunk') or k % 2 else f.mid(n, rnd.uniform(0.25, 0.8), rnd.uniform(0.25, 0.75), rnd.choice((0.0, 90.0)), 0.8)
+            t = t or f.any('lrbf', n, front=0.5)
+            if t and n == 'workbench':
+                f.on(t, 'clutter_workbench')
+                f.mark('work', t, role='mechanic' if use == 'parts' else 'clerk')
+            if t and n in ('bench_wood', 'chair_ladder'):
+                f.seat(t, role='customer')
+        for c in has('counter_shop'):
+            if on_counter and not any(abs(i['x'] - c['x']) + abs(i['y'] - c['y']) < 0.7 and i['z'] > 0.5 for i in f.items):
+                f.on(c, on_counter)
+                break
+        if wall:
+            f.hang(rnd.choice('lrb'), wall, 1.3)
+    elif kind in ('back', 'storage', 'store', 'closet', 'records'):
+        keep = [m for m in f.marks if m['t'] == 'stash']
+        for i in [i for i in f.items if i.get('b')]:
+            take(i)
+        if kind == 'records':
+            store = ['filing_cabinet', 'filing_cabinet', 'filing_cabinet', 'bookcase', 'table_square', 'filing_cabinet']
+        most = max(1, int(area / 3.2))
+        for n in store[:most]:
+            t = f.any(rnd.sample('blrf', 4), n, front=0.5)
+            if t and n == 'table_square':
+                f.on(t, 'clutter_papers')
+            if t and n == 'workbench':
+                f.on(t, 'clutter_workbench')
+        first = next((i for i in f.items if i['n'] in ('shelf_storage', 'trunk', 'crate_large', 'icebox', 'filing_cabinet', 'sack_stack') and i.get('b')), None)
+        if keep and first:
+            f.mark('stash', first, item=keep[0].get('item', 'stock'))
+    elif kind in ('office', 'manager', 'library'):
+        desk_ = next((i for i in f.items if i['n'].startswith('desk')), None)
+        if not desk_:
+            for i in has('chair_office') + has('clutter_papers') + has('filing_cabinet')[1:]:
+                take(i)
+            desk_ = desk(f, 'b', phone=True, at=0.5) or desk(f, 'l', phone=True) or desk(f, 'r', phone=True)
+            if not desk_:
+                desk_ = f.any('blrf', 'desk_plain', front=0.7)
+                if desk_:
+                    f.on(desk_, 'clutter_papers')
+                    c = f.before(desk_, 'chair_office', 0.0)
+                    f.seat(c, role='office')
+        # Three cabinets, a bookcase and a coat stand in every back office of the street: now one or two cabinets and one thing that says whose office it is.
+        for i in has('filing_cabinet')[1 + rnd.randrange(2):]:
+            take(i)
+        if use not in ('bank', 'office') and rnd.random() < 0.6:
+            for i in has('bookcase'):
+                take(i)
+        own = {'parts': ['tyre_stack', 'oil_cabinet'], 'hardware': ['crate_large', 'stove_pot'], 'butcher': ['icebox', 'chair_ladder'], 'bakery': ['sack_stack', 'cot'], 'feed': ['sack_stack', 'armchair'], 'shoes': ['sewing_table', 'trunk'], 'home': ['bookcase', 'armchair'], 'bank': ['bookcase'],
+               'train_station': ['trunk', 'bench_wood'], 'general': ['cot', 'sack_stack'], 'office': ['sofa_leather', 'bookcase']}.get(use, ['armchair', 'trunk'])
+        for n in own:
+            t = f.any(rnd.sample('lrf', 3), n, front=0.5)
+            if t and n in ('armchair', 'sofa_leather', 'bench_wood', 'chair_ladder'):
+                f.seat(t)
+            if t and n == 'cot':
+                f.mark('bed', x=t['x'], y=t['y'], z=0.5, yaw=t['r'])
+        f.hang(rnd.choice('lr'), 'picture_diploma', 1.6)
+    elif kind == 'kitchen' and f.room.label not in ('restaurant', 'hotel'):
+        need = [n for n in ('stove_kitchen', 'sink_kitchen') if not has(n)]
+        if need:
+            for i in has('icebox') + has('cupboard') + has('table_kitchen'):
+                take(i)
+            for n, role in ((n, n) for n in need):
+                t = f.any('blrf', n, front=0.5) or (n == 'stove_kitchen' and f.any('blrf', 'stove_pot', front=0.4)) or None
+                if t:
+                    f.mark('stove' if role == 'stove_kitchen' else 'work', t, role='cook')
+            t = f.any('rlbf', 'table_kitchen', front=0.5)
+            if t:
+                f.on(t, 'clutter_kitchen')
+                f.seat(f.before(t, 'chair_wood', 0.02))
+            c = f.any('lrfb', 'cupboard', front=0.5) or f.any('lrfb', 'icebox', front=0.5)
+            if c:
+                f.mark('stash', c, item='flour_tin')
+        if area > 35:
+            t = f.mid('table_dining', 0.7, 0.5, 90.0, 0.8)
+            f.chairs(t, 4)
+            if t:
+                f.on(t, 'clutter_plates')
+            f.any('lrbf', rnd.choice(('washing_machine', 'milk_can')), front=0.5)
+    elif kind == 'living' and area > 30:
+        for n in rnd.sample(('piano_upright', 'sewing_table', 'bookcase', 'rocking_chair', 'trunk'), 3):
+            t = f.any(rnd.sample('lrbf', 4), n, front=0.6)
+            if t and n == 'piano_upright':
+                f.mark('piano', t)
+            if t and n == 'rocking_chair':
+                f.seat(t)
+        t = f.mid('table_square', 0.72, 0.5, 0, 0.8)
+        f.chairs(t, 2 + 2 * rnd.randrange(2))
+        if t:
+            f.on(t, rnd.choice(('clutter_plates', 'newspapers')))
+    elif kind == 'living':
+        # Something in each parlour that the next one does not have.
+        t = f.any(rnd.sample('lrbf', 4), rnd.choice(('sewing_table', 'bookcase', 'trunk', 'rocking_chair', 'nightstand')), front=0.45)
+        if t and t['n'] == 'rocking_chair':
+            f.seat(t)
+        if t and t['n'] == 'nightstand':
+            f.on(t, rnd.choice(('radio_cathedral', 'phonograph_horn') if f.power else ('clock_mantel',)))
+    elif kind == 'bed' and not any(m['t'] == 'bed' for m in f.marks):
+        for n in ('bed_single', 'cot'):
+            b = f.any('blrf', n, front=0.0)
+            if b:
+                f.mark('bed', x=b['x'], y=b['y'], z=0.5, yaw=b['r'])
+                break
+        else:
+            t = f.any('blrf', 'trunk', front=0.3)
+            if t:
+                f.mark('stash', t, item='clothes')
+    elif kind == 'waiting' and use == 'office':
+        # An office and no railway station: desks where people work, a bench for those who wait.
+        for n in ('ticket_window', 'luggage'):
+            for i in has(n):
+                take(i)
+        for i in has('waiting_bench')[1:]:
+            take(i)
+        f.marks = [m for m in f.marks if m['t'] not in ('counter', 'register', 'work')]
+        c = f.mid('counter_shop', 0.62, 0.5, 0.0, 0.8)
+        if c:
+            c['fixed'] = 1
+            f.on(c, 'cash_register')
+            f.mark('counter', c)
+            f.mark('register', c, out=-0.4, turn=0.0, item='till')
+            f.mark('work', c, out=-0.45, turn=0.0, role='clerk')
+        phones = 'TELEPHONE' in (name or '').upper()
+        for i in range(3):
+            for fy in (0.22, 0.78):
+                t = f.mid('desk_plain', 0.14 + 0.17 * i, fy, 0.0, 0.45)
+                if t:
+                    f.on(t, 'telephone_desk' if phones else 'typewriter' if (i + (fy > 0.5)) % 2 else 'newspapers', 0.1)
+                    f.seat(f.before(t, 'chair_office', 0.0), role='reporter')
+        if not phones:
+            for n in ('newspapers', 'newspapers'):
+                t = f.any('lrb', 'crate_large', front=0.5)
+                f.on(t, n)
+        f.any('lrb', 'bookcase', front=0.6)
+    elif kind == 'barber':
+        for i in has('barber_station')[3:]:
+            take(i)
+        for i in has('barber_chair')[3:]:
+            take(i)
+        for n in floor:
+            t = f.any('rf', n, front=0.5)
+            if t and n == 'chair_ladder':
+                f.seat(t, role='customer')
+        f.hang('b', 'picture_diploma', 1.6)
+    elif kind == 'cell' and not has('cell_bunk'):
+        for i in has('side_table'):
+            pass
+        b = f.any('lrbf', 'cell_bunk', front=0.0) or f.any('lrbf', 'cot', front=0.0) or f.any('lrbf', 'bench_wood', front=0.0)
+        if b:
+            f.mark('bed', x=b['x'], y=b['y'], z=0.5, yaw=b['r'], role='prisoner')
+    elif kind in ('teller', 'vault'):
+        for n in ('desk_plain', 'table_square'):
+            for t in has(n):
+                f.on(t, 'clutter_papers')
+    elif kind in ('hall', 'landing') and area > 6 and not any(i.get('b') for i in f.items):
+        t = f.any('lrbf', rnd.choice(('trunk', 'bookcase', 'nightstand', 'coat_stand')), front=0.6)
+    f.rnd = old
+
+
+def furnish(plan, room, rnd, power=True, wear=0.3, use=None, name=None, again=None):
     """Fills one room. Returns (markers, lights, removed pieces, flaws that are left)."""
     f = Furnisher(plan, room, rnd, power, wear)
     if room.kind not in ('stair', 'ladder', 'porch', 'tunnel'):
@@ -1214,6 +1445,17 @@ def furnish(plan, room, rnd, power=True, wear=0.3):
     if not f.lights:
         f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
     gone = f.settle()
+    for i in [i for i in f.items if i.get('at') and not any(id(t) == i['at'] for t in f.items)]:
+        # The table had to go, and its chairs stood round nothing.
+        f.items.remove(i)
+        f.marks = [m for m in f.marks if m.get('of') != id(i)]
+    if again:
+        better(f, use, name, again)
+        if not f.lights:
+            f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
+        gone += f.settle()
+    for i in f.items:
+        i.pop('at', None)
     f.bright()
     f.cover()
     lost = {i for k, i in f.flaws() if k == 'mark' and f.marks[i]['t'] == 'cover'}

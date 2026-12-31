@@ -151,6 +151,7 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	{
 		PaintHurt(P, Size);
 		PaintSigns(P, Size);
+		PaintStrip(P, Size);
 		if (!Hud.bWheel)
 		{
 			PaintReticle(P, Size);
@@ -290,6 +291,62 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 }
 
 // ---------------------------------------------------------------- signs in the world
+
+void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
+{
+	const FBCHudData& Hud = Owner->GetHud();
+	const float Half = Size.X / 6.f;
+	const float Middle = Size.X * 0.5f;
+	const float Top = 24.f;
+	const float High = 34.f;
+	// Half a turn is on the strip: a quarter to the left and a quarter to the right.
+	constexpr float Reach = 90.f;
+	const float Step = Half / Reach;
+	P.Box(FVector2f(Middle - Half, Top), FVector2f(Half * 2.f, High), FLinearColor(0.f, 0.f, 0.f, 0.42f));
+	P.Box(FVector2f(Middle - Half, Top), FVector2f(Half * 2.f, 1.5f), FLinearColor(0.91f, 0.83f, 0.66f, 0.55f));
+	P.Box(FVector2f(Middle - Half, Top + High), FVector2f(Half * 2.f, 1.5f), FLinearColor(0.91f, 0.83f, 0.66f, 0.55f));
+	static const TCHAR* const Winds[] = { TEXT("N"), TEXT("NE"), TEXT("E"), TEXT("SE"), TEXT("S"), TEXT("SW"), TEXT("W"), TEXT("NW") };
+	for (int32 Tick = 0; Tick < 24; ++Tick)
+	{
+		const float Side = FMath::FindDeltaAngleDegrees(Hud.ViewYaw, Tick * 15.f);
+		if (FMath::Abs(Side) > Reach - 4.f)
+		{
+			continue;
+		}
+		const float X = Middle + Side * Step;
+		// Paler towards the ends, as if the strip went around.
+		P.Opacity = FMath::Clamp((Reach - FMath::Abs(Side)) / 25.f, 0.2f, 1.f);
+		if (Tick % 3 == 0)
+		{
+			const FSlateFontInfo Letters = Font(EFace::Bold, Tick % 6 == 0 ? 18.f : 14.f);
+			P.Text(Winds[Tick / 3], FVector2f(X, Top + (High - Measure(TEXT("N"), Letters).Y) * 0.5f), Letters, Tick == 0 ? FLinearColor(0.98f, 0.42f, 0.26f) : Cream, 0.5f, true);
+		}
+		else
+		{
+			P.Box(FVector2f(X - 1.f, Top + High - 9.f), FVector2f(2.f, 8.f), Cream);
+		}
+	}
+	P.Opacity = 1.f;
+	++P.Layer;
+	for (const FBCStripMark& Mark : Hud.Strip)
+	{
+		// What is behind waits at the end on the side one has to turn to.
+		const float X = Middle + FMath::Clamp(Mark.Side, -Reach, Reach) * Step;
+		const FVector2f Square(Mark.Size, Mark.Size);
+		const FVector2f Corner(X - Mark.Size * 0.5f, Top + (High - Mark.Size) * 0.5f);
+		P.Image(Brush(TEXT("glow")), Corner - Square * 0.35f, Square * 1.7f, FLinearColor(0.f, 0.f, 0.f, 0.6f));
+		P.Image(Brush(Mark.Icon), Corner, Square, Mark.Colour);
+	}
+	if (!Hud.StripWords.IsEmpty())
+	{
+		P.Text(Hud.StripWords, FVector2f(Middle, Top + High + 6.f), Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+	}
+	if (Hud.Markers.IsValidIndex(Hud.CardOf) && Owner->GetPage() == EBCUIPage::None && Hud.Condition == EBCCondition::Able)
+	{
+		const FBCUIMarker& Job = Hud.Markers[Hud.CardOf];
+		PaintJobCard(P, Job.Card, Owner->FillKeys(Job.Card.How), FString(), FVector2f(Size.X - BCStyle::JobCardWidth - 40.f, Size.Y * 0.40f), Size);
+	}
+}
 
 void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 {
@@ -789,7 +846,8 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 		const float Wide = FMath::Min(570.f, Measure(Hud.Hint, Words).X);
 		const int32 Lines = Wrap(Hud.Hint, 570.f, Words).Num();
 		const float High = Lines * Measure(TEXT("Ag"), Words).Y;
-		const FVector2f At(Size.X * 0.5f - Wide * 0.5f, 40.f);
+		// Below the strip with the compass.
+		const FVector2f At(Size.X * 0.5f - Wide * 0.5f, 118.f);
 		P.Image(Brush(TEXT("newsprint")), At - FVector2f(20.f, 13.f), FVector2f(Wide + 40.f, High + 26.f), FLinearColor(1.f, 0.97f, 0.90f, 0.94f));
 		P.Paragraph(Hud.Hint, At, Wide + 2.f, Words, Ink, 0.5f);
 		P.Opacity = 1.f;

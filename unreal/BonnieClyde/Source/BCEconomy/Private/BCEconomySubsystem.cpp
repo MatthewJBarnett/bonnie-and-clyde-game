@@ -1923,8 +1923,8 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const UBCInteractionServiceBase* Things = GetThings();
 	const bool bRobbed = State->FindRobbery(Place.Id) != nullptr;
 	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
-	// An office and a shoe store have nothing on the counter that does anything in the small game.
-	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("shoes")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
+	// An office and a barber have nothing on the counter that does anything in the small game.
+	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("barber")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 	if (Trade && !bEmpty && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
 		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
@@ -2102,7 +2102,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 	{
 		const UBCInteractionServiceBase* Things = GetThings();
 		const FBCPlace* Place = Person->GetAIRole() == EBCAIRole::Clerk ? Things->FindPlaceAt(Actor->GetActorLocation(), 0.f) : nullptr;
-		const bool bEmpty = Place && (Place->Use == TEXT("office") || Place->Use == TEXT("shoes")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
+		const bool bEmpty = Place && (Place->Use == TEXT("office") || Place->Use == TEXT("barber")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 		const FBCTrade* Trade = Place && !bEmpty && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{

@@ -212,6 +212,11 @@ def solve(b, others=()):
     return b
 
 
+# Towns whose rooms get a second look, trade by trade: world_buildings_furnish.better.
+SECOND_LOOK = {'grapevine'}
+USE = {'mercantile': 'general', 'shop': 'general', 'grocery': 'general', 'tailor': 'dry'}
+
+
 def furnish(b):
     if b.spec.get('boarded') and b.lot['town']:
         # Boards before the windows, and the door is locked. Whoever wants to go in picks the lock or kicks the door.
@@ -225,7 +230,8 @@ def furnish(b):
     for room in b.plan.rooms:
         if room.kind == 'solid':
             continue
-        marks, lights, gone, flaws = furnish_.furnish(b.plan, room, rnd, b.spec.get('power', True), b.spec.get('wear', 0.3))
+        marks, lights, gone, flaws = furnish_.furnish(b.plan, room, rnd, b.spec.get('power', True), b.spec.get('wear', 0.3),
+                                                    USE.get(b.spec.get('use'), b.spec.get('use')), b.spec.get('name'), lots_.seeded('better', b.id, room.id) if b.lot['town'] in SECOND_LOOK else None)
         for m in marks:
             m['id'] = '%s_%d' % (m['t'], sum(k['t'] == m['t'] for k in keep) + 1)
             keep.append(m)

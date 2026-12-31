@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.setrecursionlimit(20000)
 import keys
 from cpp import Program
-from slate import S, V, Arr, Map, Key, Painter, World, ROOT, SOURCE, UI, DATA
+from slate import Colour, S, V, Arr, Map, Key, Painter, World, ROOT, SOURCE, UI, DATA
 
 OUT = ROOT + '/docs/unreal/shots/art'
 BACK = ROOT + '/docs/unreal/shots/grapevine_street_noon.jpg'
@@ -160,7 +160,7 @@ class Game:
             m = pick.get(id_)
             if m:
                 giver = m.get('giver') or {}
-                rows.append(S(Id=id_, Kind='Side', State=state, Title=m['title'], Date=date, Body=m.get('blurb', ''), History=history, LocationId=giver.get('at') or 'grapevine_store', bTracked=state == 'Active', bCanReplay=False, Medals=Arr()))
+                rows.append(S(Id=id_, Kind='Side', State=state, Title=m['title'], Date=date, Body=m.get('blurb', ''), History=history, LocationId=giver.get('at') or 'grapevine_store', bTracked=state == 'Active', bCanReplay=False, Medals=Arr(), Card=S(Title='', bStory=False, Giver='', Where='', About='', Length='', Pay='', How='', WhyNot='')))
         return rows
 
     # ---- the map, from the same files as BCMapData.cpp
@@ -201,7 +201,11 @@ def objective(g, text, title='Lunch', extra=()):
 def with_map(g):
     g.read_map()
     mark = lambda i, kind, at, label, **k: S(Id=i, Kind=kind, Position=point(at), Radius=k.get('radius', 0.), Label=label, bInWorld=False, bEdge=k.get('edge', False), Actor=None, Card=k.get('card') or S(Title='', bStory=False, Giver='', Where='', About='', Length='', Pay='', How='', WhyNot=''))
-    g.hud.Markers = Arr([mark('goal', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('job', 'mission_side', (-640, 90), 'The Outlaw Hour')])
+    card = S(Title='The Outlaw Hour', bStory=False, Giver='Hattie Bloom', Where='at the radio store in Main Street', About='Bring her a record that nobody else in Texas can play on the air.', Length='about 10 minutes', Pay='$60', How='Walk up to Hattie Bloom and press {Interact}.', WhyNot='')
+    g.hud.Markers = Arr([mark('run_1', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('story', 'mission_story', (-760, 20), 'Bonnie Parker'), mark('job', 'mission_side', (-640, 90), 'Hattie Bloom', card=card)])
+    strip = lambda side, icon, size=26., c=None: S(Side=side, Icon=icon, Size=size, Colour=c or Colour(1, 1, 1))
+    g.hud.Strip = Arr([strip(130, 'i_partner', 22., Colour(.10, .36, .62)), strip(-52, 'i_job_story', 30.), strip(64, 'i_job_side'), strip(14, 'i_goal', 32.)])
+    g.hud.StripWords, g.hud.CardOf = 'Home Bank of Grapevine, 40 yd', -1
 
 
 # ---------------------------------------------------------------- what is drawn: (page or None for the instruments, preparation, picture behind)
@@ -246,6 +250,11 @@ def wanted(g):
     g.toasts = Arr([S(Text="Dispatcher: Two people with guns at the bank in Grapevine. A dark Ford V8.", Tone='Law', Icon='police', Key='', Age=1., Life=6., Waited=0., bShown=True)])
     h.Prompts = Arr([prompt('Interact', 'Get in', detail='1932 Ford V8 Sedan')])
     h.PromptName = ''
+
+
+def card(g):
+    with_map(g)
+    g.hud.CardOf, g.hud.StripWords = 3, 'Hattie Bloom, 5 yd'
 
 
 def first(g):
@@ -343,10 +352,10 @@ def epilogue(g):
 
 
 # What a page looks like after somebody did something on it: its own variables, before it is built once more
-LATER = {'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
+LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
 PAGES = {
     'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
-    'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
+    'card': (None, card, BACK), 'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
     'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
     'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}
 

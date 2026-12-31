@@ -6,6 +6,7 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/SlateBrush.h"
 
+struct FBCUIJobCard;
 struct FEditableTextBoxStyle;
 struct FScrollBarStyle;
 struct FScrollBoxStyle;
@@ -41,6 +42,8 @@ namespace BCStyle
 	/** Where one types: light paper and ink. The engine's own box is black. */
 	const FEditableTextBoxStyle& TypeBox();
 	bool HasPicture(FName Name);
+	/** The mark of a job that can be had, the same on every map, in the street and in lists: a gold star, or blue and round with a dollar sign. Paint it white: the colours are in the picture. */
+	FName JobIcon(bool bStory);
 	/** A list on paper: no shadows, and a bar that is always seen where there is more. */
 	const FScrollBoxStyle& ListStyle();
 	const FScrollBarStyle& BarStyle();
@@ -94,4 +97,8 @@ struct FBCPainter
 namespace BCStyle
 {
 	TArray<FString> Wrap(const FString& Text, float Width, const FSlateFontInfo& Font);
+
+	inline constexpr float JobCardWidth = 380.f;
+	/** What a job is, who gives it and how to get it. How: with the keys filled in. Kept inside of Size; At is its upper left corner. */
+	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& How, const FString& Far, FVector2f At, const FVector2f& Size);
 }

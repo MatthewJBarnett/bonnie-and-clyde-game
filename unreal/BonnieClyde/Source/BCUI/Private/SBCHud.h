@@ -23,6 +23,8 @@ private:
 	void PaintHurt(FBCPainter& P, const FVector2f& Size) const;
 	void PaintReticle(FBCPainter& P, const FVector2f& Size) const;
 	void PaintSigns(FBCPainter& P, const FVector2f& Size) const;
+	/** The strip with the compass in the middle of the top. Nothing else stands there. */
+	void PaintStrip(FBCPainter& P, const FVector2f& Size) const;
 	void PaintBody(FBCPainter& P, const FVector2f& Size) const;
 	void PaintWeapon(FBCPainter& P, const FVector2f& Size) const;
 	void PaintCar(FBCPainter& P, const FVector2f& Size) const;

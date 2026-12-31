@@ -63,6 +63,16 @@ struct FBCPingView
 	float Age = 0.f;
 };
 
+/** A mark on the strip with the compass. */
+struct FBCStripMark
+{
+	/** Degrees to the right of where one looks, -180 to 180. */
+	float Side = 0.f;
+	FName Icon;
+	FLinearColor Colour = FLinearColor::White;
+	float Size = 26.f;
+};
+
 /** A dot at something that can be used, already placed on the screen. */
 struct FBCThingDot
 {
@@ -207,6 +217,12 @@ struct FBCHudData
 	FVector2f PromptScreen = FVector2f::ZeroVector;
 	TArray<FBCUIPrompt> Prompts;
 	TArray<FBCThingDot> Dots;
+	/** The last one is painted on top. */
+	TArray<FBCStripMark> Strip;
+	/** Name and distance of what one is on the way to. */
+	FString StripWords;
+	/** A job that one stands beside, or -1: a place in Markers. */
+	int32 CardOf = INDEX_NONE;
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
@@ -404,6 +420,8 @@ private:
 	void GatherWheel();
 	void GatherPrompt();
 	void GatherSigns();
+	/** The strip with the compass, and the card of a job close by. From the same marks as the maps. */
+	void GatherStrip();
 	/** A friend who bleeds calls, or points at somebody. */
 	void OnCall(const FBCEvent& Event);
 	void OnPoint(const FBCEvent& Event);

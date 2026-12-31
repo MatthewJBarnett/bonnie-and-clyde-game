@@ -1635,6 +1635,12 @@ def picture_screen(o, x, y, z, yaw, size, layer):
 
 def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=False):
     cat = o.cat
+    if name == 'crate_stack' and cat.has('crate'):
+        # Two beside each other and one across them.
+        a = math.radians(yaw)
+        for along, up, turn in ((-0.37, 0.0, 90.0), (0.37, 0.0, 87.0), (0.05, 0.655, 4.0)):
+            thing(o, 'crate', x - math.sin(a) * along, y + math.cos(a) * along, z + up, yaw + turn, (0.9, 0.7, 0.65), layer, group)
+        return
     if name == 'movie_screen' and not cat.has('movie_screen'):
         return picture_screen(o, x, y, z, yaw, size, layer)
     found = cat.find('thing ' + name, re.escape(name), re.escape(name) + r'_[a-z0-9]+', *ALIAS.get(name, []), area=None, pick=o.rnd.randrange(4))

@@ -64,11 +64,11 @@ class Cut:
         if s.kind != 'loose': return np.zeros(len(R))
         k = s.k; fore = s.ez + s.p.hairline['fore']; at = np.maximum.reduce([np.exp(-((R[:, 0] - x * k) / (w * k)) ** 2) for x, w in s.LOCKS]); return ((at > .45) & (R[:, 2] < fore + .024 * k) & (R[:, 1] < -.05)).astype(float)
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
-    def density(s, P): return (1 + 3.5 * s.inknot(P)) * (1 + 2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) * s.long) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
+    def density(s, P): return (1 + 3.5 * s.inknot(P)) * (1 + (2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) if s.long else 4.2 * np.exp(-((P[:, 0] - s.part) / (.012 + .012 * ss(-.045, -.085, P[:, 1]))) ** 2) * (P[:, 1] < .03) * ss(s.ez + .030, s.ez + .045, P[:, 2]))) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
     def size(s, R):
         L, v = s.size_(R); return L, np.maximum(v * (1 - (.62 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, R[:, 2])), .0011)  # flat where a hat sits
     def size_(s, R):
-        d = s.side(R); near = np.exp(-((R[:, 0] - s.part) / .006) ** 2) * (R[:, 1] < .02)
+        d = s.side(R); near = np.exp(-((R[:, 0] - s.part) / (.006 if s.long else .0032)) ** 2) * (R[:, 1] < .02)
         if s.set:
             ear = s.L['ear'][2]; end = {'waves': s.L['mouth'][2] - .006, 'bob': s.L['mouth'][2] + .008, 'curls': ear - .030, 'pinned': ear - .045}[s.kind]; most = {'waves': .100, 'bob': .115, 'curls': .072, 'pinned': .100}[s.kind]; L = np.clip((R[:, 2] - end) * 1.15 + .012, .016, most); L = np.where((s.kind == 'pinned') & (R[:, 1] < s.L['ear'][1] + .022) & (R[:, 2] < s.p.eartop + .012), np.minimum(L, .022), L); L = np.where(s.inknot(R) > .3, .034, L); edge = ss(.0, .014, R[:, 2] - s.ez - s.p.hairline['fore'] + .002 + .05 * d) * .6 + .4
             v = {'waves': .0085 + .0085 * d, 'bob': .0085 + .0095 * d, 'curls': .0095 + .0075 * d, 'pinned': .0065 + .0020 * d}[s.kind]; return L, v * (1 - .45 * near) * edge + .0012
@@ -101,7 +101,7 @@ def head(p, K, final=False):
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
     if os.environ.get('CLAY'): return o + fig.mouth(p)  # the bones alone
-    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .72 + A(tip) * .36) if K['beard'] else tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
+    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .80 + A(tip) * .44) if K['beard'] else tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
     line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick), soft=.0 if not K['beard'] else 1.)))
     if K.get('moustache'): u = K['moustache']; o.append(fig.moustache(p, surf, fig.plain('hair_brow_lip', u.get('tone', tuple(A(root) * .6 + A(tip) * .6)), .7), **{n: v for n, v in u.items() if n != 'tone'}))
     cut = Cut(p, K['cut']); hs = surf

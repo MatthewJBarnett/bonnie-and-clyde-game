@@ -13,6 +13,7 @@
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -202,6 +203,7 @@ void UBCVehicleVisualsComponent::Build()
 			Far->DestroyComponent();
 		}
 	}
+	ClearSoot();
 	FarMeshes.Reset();
 	FarArt.Reset();
 	FarArt.SetNum(FarLevels);
@@ -1788,6 +1790,70 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 	}
 }
 
+void UBCVehicleVisualsComponent::ClearSoot()
+{
+	for (UDecalComponent* Mark : Soot)
+	{
+		if (Mark)
+		{
+			Mark->DestroyComponent();
+		}
+	}
+	Soot.Reset();
+}
+
+void UBCVehicleVisualsComponent::TickSoot(const FVector& Bay, double HoodTop, double Wide)
+{
+	// The paint blackens round the gaps the fire comes out of, before the whole part does: on the hood from above, on its sides from outside.
+	if (Soot.IsEmpty() && !bBurnt)
+	{
+		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Generated/Combat/Decals/M_Decal_scorch.M_Decal_scorch"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		const FVector At[] = { FVector(Bay.X - 50.0, 0.0, HoodTop), FVector(Bay.X - 15.0, Wide * 0.5, Bay.Z), FVector(Bay.X - 15.0, Wide * -0.5, Bay.Z), FVector(Bay.X - 85.0, Wide * 0.95, Bay.Z), FVector(Bay.X - 85.0, Wide * -0.95, Bay.Z) };
+		const FRotator Way[] = { FRotator(-90.0, 0.0, 0.0), FRotator(0.0, -90.0, 0.0), FRotator(0.0, 90.0, 0.0), FRotator(0.0, -90.0, 0.0), FRotator(0.0, 90.0, 0.0) };
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(At); ++Index)
+		{
+			UDecalComponent* Mark = NewObject<UDecalComponent>(GetOwner(), NAME_None, RF_Transient);
+			Mark->SetupAttachment(GetVehicle()->GetVisualRoot());
+			Mark->SetRelativeLocationAndRotation(At[Index], Way[Index]);
+			Mark->SetDecalMaterial(Material);
+			Mark->DecalSize = FVector(22.0, 10.0, 10.0);
+			Mark->SetFadeScreenSize(0.004f);
+			Mark->RegisterComponent();
+			Soot.Add(Mark);
+		}
+		// Cars take no decals otherwise, because what lies on the ground would climb up on them.
+		for (const FPiece& Piece : Pieces)
+		{
+			if (UStaticMeshComponent* Mesh = Piece.Mesh.Get())
+			{
+				Mesh->SetReceivesDecals(true);
+			}
+		}
+	}
+	static const float From[] = { 0.f, 0.08f, 0.2f, 0.5f, 0.55f };
+	for (int32 Index = 0; Index < Soot.Num(); ++Index)
+	{
+		UDecalComponent* Mark = Soot[Index];
+		if (!Mark)
+		{
+			continue;
+		}
+		// Soot stays when the fire goes out: it only grows. The burnt model has its own.
+		const float Grown = FMath::Clamp((FireNow - From[Index]) / 0.5f, 0.f, 1.f);
+		const FVector Size(22.0, 12.0 + 40.0 * Grown, 12.0 + 40.0 * Grown);
+		if (Size.Y > Mark->DecalSize.Y + 1.0)
+		{
+			Mark->DecalSize = Size;
+			Mark->MarkRenderStateDirty();
+		}
+		const bool bShow = !bBurnt && FarLevel == 0 && Mark->DecalSize.Y > 13.0;
+		if (Mark->GetVisibleFlag() != bShow)
+		{
+			Mark->SetVisibility(bShow);
+		}
+	}
+}
+
 void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float DeltaSeconds, float Distance)
 {
 	const ABCVehicle* Vehicle = GetVehicle();
@@ -1802,6 +1868,11 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 	FireNow = FMath::FInterpConstantTo(FireNow, Wanted, DeltaSeconds, bBurning ? 0.35f : BurntSeconds > 0.f && BurntSeconds < 3.f ? 3.f : 0.25f);
 	if (FireNow <= 0.01f || Distance > 40000.f)
 	{
+		if (Shown.Burn == 0 && Soot.Num() > 0)
+		{
+			// Somebody has put it right again.
+			ClearSoot();
+		}
 		if (FireLight && FireLight->GetVisibleFlag())
 		{
 			FireLight->SetVisibility(false);
@@ -1817,21 +1888,29 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 	// Lower edge of the windows.
 	const double Sill = Bay.Z + 30.0;
 
-	// Where fire comes out, and how far the car has burnt when it does: seams of the hood and its louvers, the arches of the front wheels, the front of the roof, windows, the back.
+	// Where fire comes out, and how far the car has burnt when it does: the seam between hood and cowl, louvers, grille, the arches of the front wheels, from under the car, the foot of the
+	// windshield, windows, the back. Each place lies a little inside the metal, so that only what has got out is seen. Out: away from the gap.
+	const double HoodTop = Spec.Chassis.Max.Z;
+	const double Axle = Spec.Wheels.Num() > 0 ? Spec.Wheels[0].X : Bay.X * 1.18;
+	const double Seam = Bay.X - 62.0;
 	struct FTongue
 	{
 		FVector At;
 		float From;
 		float Width;
+		FVector Out;
 	};
 	const FTongue Tongues[] = {
-		{ Bay + FVector(8.0, 30.0, 26.0), 0.f, 42.f }, { Bay + FVector(-22.0, -30.0, 28.0), 0.1f, 44.f }, { Bay + FVector(28.0, -14.0, 24.0), 0.22f, 46.f },
-		{ FVector(Bay.X, Wide * 0.62, Bay.Z + 4.0), 0.3f, 38.f }, { FVector(Bay.X, Wide * -0.62, Bay.Z + 4.0), 0.36f, 38.f },
-		{ FVector(Front * 0.72, Wide * 0.85, 48.0), 0.45f, 46.f }, { FVector(Front * 0.72, Wide * -0.85, 48.0), 0.5f, 46.f },
-		{ Bay + FVector(-62.0, 18.0, 36.0), 0.55f, 62.f }, { Bay + FVector(-62.0, -22.0, 36.0), 0.6f, 62.f },
-		{ FVector(Bay.X - 105.0, Wide * 0.8, Sill), 0.72f, 58.f }, { FVector(Bay.X - 105.0, Wide * -0.8, Sill), 0.75f, 58.f },
-		{ FVector(Back * 0.42, Wide * 0.8, Sill), 0.86f, 60.f }, { FVector(Back * 0.42, Wide * -0.8, Sill), 0.88f, 60.f }, { FVector(Back * 0.8, 0.0, Sill * 0.9), 0.93f, 64.f }
+		{ FVector(Seam, 20.0, HoodTop - 3.0), 0.f, 38.f, FVector::ZeroVector }, { FVector(Bay.X - 15.0, Wide * 0.45, Bay.Z - 2.0), 0.08f, 34.f, FVector(0.0, 0.8, 0.0) },
+		{ FVector(Seam, -24.0, HoodTop - 3.0), 0.12f, 42.f, FVector::ZeroVector }, { FVector(Bay.X - 15.0, Wide * -0.45, Bay.Z - 2.0), 0.2f, 34.f, FVector(0.0, -0.8, 0.0) },
+		{ FVector(Axle + 14.0, 0.0, Bay.Z - 22.0), 0.34f, 38.f, FVector(0.7, 0.0, 0.0) }, { FVector(Axle, Wide * 0.8, 54.0), 0.44f, 40.f, FVector(0.0, 0.5, 0.0) },
+		{ FVector(Axle, Wide * -0.8, 54.0), 0.48f, 40.f, FVector(0.0, -0.5, 0.0) }, { FVector(Bay.X - 28.0, Wide * 0.5, 24.0), 0.5f, 46.f, FVector(0.0, 0.9, 0.0) },
+		{ FVector(Bay.X - 28.0, Wide * -0.5, 24.0), 0.54f, 46.f, FVector(0.0, -0.9, 0.0) }, { FVector(Seam - 12.0, 22.0, HoodTop + 6.0), 0.6f, 58.f, FVector::ZeroVector },
+		{ FVector(Seam - 12.0, -26.0, HoodTop + 6.0), 0.62f, 58.f, FVector::ZeroVector }, { FVector(Bay.X - 105.0, Wide * 0.74, Sill), 0.74f, 54.f, FVector(0.0, 0.5, 0.0) },
+		{ FVector(Bay.X - 105.0, Wide * -0.74, Sill), 0.76f, 54.f, FVector(0.0, -0.5, 0.0) }, { FVector(Back * 0.42, Wide * 0.74, Sill), 0.86f, 56.f, FVector(0.0, 0.5, 0.0) },
+		{ FVector(Back * 0.42, Wide * -0.74, Sill), 0.88f, 56.f, FVector(0.0, -0.5, 0.0) }, { FVector(Back * 0.7, 0.0, 30.0), 0.92f, 60.f, FVector(-0.8, 0.0, 0.0) }
 	};
+	TickSoot(Bay, HoodTop, Wide);
 	const float Detail = Distance < 6000.f ? 1.f : 0.5f;
 	int32 Alight = 0;
 	for (const FTongue& Tongue : Tongues)
@@ -1845,9 +1924,9 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 		// Three cards lie over each other at each place; by chance and not in turn, so that it never pulses.
 		if (FMath::FRand() < 2.4f * Detail * DeltaSeconds * FMath::Lerp(0.7f, 1.2f, Here))
 		{
-			const FVector At = Tongue.At + FVector(FMath::FRandRange(-16.f, 16.f), FMath::FRandRange(-9.f, 9.f), FMath::FRandRange(-6.f, 4.f));
-			const float Width = Tongue.Width * FMath::Lerp(0.45f, 1.25f, Here) * FMath::Lerp(0.8f, 1.25f, FireNow) * FMath::FRandRange(0.75f, 1.3f) / FMath::Sqrt(Detail);
-			Effects.Flame(Pose.TransformPosition(At), Velocity, Width, FMath::FRandRange(0.8f, 1.6f), FMath::Lerp(0.75f, 1.f, Here));
+			const FVector At = Tongue.At + FVector(FMath::FRandRange(-14.f, 14.f), FMath::FRandRange(-7.f, 7.f), FMath::FRandRange(-5.f, 3.f));
+			const float Width = Tongue.Width * FMath::Lerp(0.55f, 1.45f, Here) * FMath::Lerp(0.8f, 1.25f, FireNow) * FMath::FRandRange(0.75f, 1.3f) / FMath::Sqrt(Detail);
+			Effects.Flame(Pose.TransformPosition(At), Velocity, Width, FMath::FRandRange(0.8f, 1.6f), FMath::Lerp(0.75f, 1.f, Here), Pose.TransformVectorNoScale(Tongue.Out));
 		}
 	}
 
@@ -1859,11 +1938,12 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 		return Count;
 	};
 	// Petrol, oil and rubber burn black. At first it is hardly more than smoke; later the smoke is lit red from below.
-	for (int32 i = Due(3, FMath::Lerp(5.f, 16.f, FireNow)); i > 0; --i)
+	for (int32 i = Due(3, FMath::Lerp(9.f, 28.f, FireNow)); i > 0; --i)
 	{
 		const FTongue& Tongue = Tongues[FMath::RandRange(0, FMath::Max(1, Alight) - 1)];
-		const FVector At = Pose.TransformPosition(Tongue.At + FVector(0.0, 0.0, 45.0 + 45.0 * FireNow));
-		Effects.Smoke(At, Velocity * 0.35 + FVector(FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(-30.f, 30.f), 190.0 + 90.0 * FireNow), FLinearColor(0.02f, 0.018f, 0.017f), FMath::Lerp(0.4f, 0.95f, FireNow), 90.f, FMath::Lerp(220.f, 520.f, FireNow), FMath::Lerp(2.6f, 5.2f, FireNow), 38.f, 0.8f * FireNow);
+		// It begins thin in the upper half of the flame.
+		const FVector At = Pose.TransformPosition(Tongue.At + Tongue.Out * 30.0 + FVector(0.0, 0.0, 25.0 + 50.0 * FireNow));
+		Effects.Smoke(At, Velocity * 0.35 + FVector(FMath::FRandRange(-25.f, 25.f), FMath::FRandRange(-25.f, 25.f), 200.0 + 90.0 * FireNow), FLinearColor(0.02f, 0.018f, 0.017f), FMath::Lerp(0.4f, 0.95f, FireNow), 34.f + 26.f * FireNow, FMath::Lerp(190.f, 450.f, FireNow), FMath::Lerp(2.4f, 4.6f, FireNow), 38.f, FMath::Max(0.02f, 0.5f * FireNow));
 	}
 	if (Distance < 5000.f)
 	{
@@ -1892,7 +1972,7 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 		FireLight->RegisterComponent();
 	}
 	const float Time = static_cast<float>(GetWorld()->GetTimeSeconds()) + static_cast<float>(GetUniqueID() % 61);
-	const float Flicker = 1.f + 0.24f * FMath::PerlinNoise1D(Time * 5.3f) + 0.16f * FMath::PerlinNoise1D(Time * 13.7f + 31.f);
+	const float Flicker = 1.f + 0.2f * FMath::PerlinNoise1D(Time * 2.3f + 7.f) + 0.2f * FMath::PerlinNoise1D(Time * 6.1f) * (1.f + FMath::PerlinNoise1D(Time * 0.7f + 50.f)) + 0.08f * FMath::PerlinNoise1D(Time * 14.3f + 31.f);
 	// It stands above the hood at first and moves back with the fire. A petrol fire of a whole car gives some thousand candela.
 	FireLight->SetRelativeLocation(FVector(FMath::Lerp(Bay.X, Bay.X * 0.3, static_cast<double>(FireNow)) + 14.0 * FMath::PerlinNoise1D(Time * 3.1f), 18.0 * FMath::PerlinNoise1D(Time * 3.7f + 9.f), Bay.Z + 70.0 + 60.0 * FireNow));
 	FireLight->SetIntensity(3200.f * FMath::Square(0.12f + 0.88f * FireNow) * Flicker);

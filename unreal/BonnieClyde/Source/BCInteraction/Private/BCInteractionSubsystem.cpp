@@ -26,6 +26,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -929,6 +930,13 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 			Extra->AddOptions(Target, By, Out);
 		}
 	}
+	const IBCAIPerson* Other = Cast<IBCAIPerson>(Target.Actor.Get());
+	const IBCMissionsInterface* Jobs = Other && Other->IsAliveAndUp() ? IBCMissionsInterface::Get(this) : nullptr;
+	if (Jobs && Jobs->IsListening(By->GetPlayerState()))
+	{
+		// Somebody is telling them something. Whoever pressed E at a passer-by meanwhile had two people talk at once, and only one of them could be read.
+		Out.Reset();
+	}
 	// Buttons that the small game does without, whoever added them.
 	Out.RemoveAll([this](const FBCInteractOption& Option) { return BCTestMap::IsLeftOut(GetWorld(), Option.Action); });
 	for (FBCInteractOption& Option : Out)
@@ -979,6 +987,19 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 		return;
 	}
 	const bool bTown = BCTestMap::IsTownGame(GetWorld());
+	if (const IBCEconomyInterface* Tills = bTown && Door.bOutside ? IBCEconomyInterface::Get(this) : nullptr)
+	{
+		const ABCGameState* Clock = GetWorld()->GetGameState<ABCGameState>();
+		const FBCPlaceNote* Note = Tills->GetPlaceNotes().FindByPredicate([&Place](const FBCPlaceNote& One) { return One.Place == Place.Id; });
+		if (Note && Clock && Note->ClosedUntil > Clock->GetTotalHours())
+		{
+			// Robbed today, and nothing left to kick a door in for.
+			FBCInteractOption& Robbed = Add(Out, TEXT("locked"), TEXT("Closed"), 0.f, -5);
+			Robbed.Range = DoorRange;
+			Robbed.Refusal = Say(TEXT("Closed until tomorrow"));
+			return;
+		}
+	}
 	const bool bKick = Actor->CanBeKicked() && Door.Kind != TEXT("cell");
 	if (bKick)
 	{

@@ -10,6 +10,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "TimerManager.h"
 #include "UObject/WeakObjectPtrTemplates.h"
 
@@ -186,6 +187,37 @@ void BCSight::Note(const UWorld* World, const TCHAR* What, const FVector& Feet, 
 	{
 		UE_LOG(LogBC, Warning, TEXT("SIGHT %d: a %s %s before the eyes of a player, %.0f m away, at (%.0f, %.0f, %.0f)"), Now.Sum, What, bAppears ? TEXT("appears") : TEXT("disappears"), Metres, Feet.X, Feet.Y, Feet.Z);
 	}
+}
+
+void BCSight::TakeAway(AActor* Actor, float Seconds)
+{
+	UWorld* World = Actor ? Actor->GetWorld() : nullptr;
+	if (!World)
+	{
+		return;
+	}
+	const TSharedRef<FTimerHandle> Handle = MakeShared<FTimerHandle>();
+	// Bound to the actor: the timer ends with it.
+	World->GetTimerManager().SetTimer(*Handle, FTimerDelegate::CreateWeakLambda(Actor, [Actor, Handle]()
+	{
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Actor);
+		for (int32 Seat = 0; Car && Seat < Car->GetNumSeats(); ++Seat)
+		{
+			if (Car->GetOccupant(Seat))
+			{
+				Actor->GetWorldTimerManager().ClearTimer(*Handle);
+				return;
+			}
+		}
+		FAsk Ask;
+		Ask.Ignore = Actor;
+		Ask.Radius = Car ? 200.0 : 45.0;
+		Ask.Range = Car ? 26000.0 : 12000.0;
+		if (!IsSeen(Actor->GetWorld(), Actor->GetActorLocation() - FVector(0.0, 0.0, Car ? 0.0 : 92.0), Ask))
+		{
+			Actor->Destroy();
+		}
+	}), 1.f, true, FMath::Max(Seconds, 0.1f));
 }
 
 int32 BCSight::GetBreaches(const UWorld* World)

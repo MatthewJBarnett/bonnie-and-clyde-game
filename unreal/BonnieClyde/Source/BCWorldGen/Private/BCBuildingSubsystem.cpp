@@ -5,6 +5,7 @@
 #include "BCBuildingPart.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -21,6 +22,7 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -641,6 +643,17 @@ bool UBCBuildingSubsystem::IsOpen(FName BuildingId) const
 	if (!Info || !Info->bEnterable || Info->bDerelict || BCIsHome(*Info) || !BCInHours(*Info, GetHour()))
 	{
 		return false;
+	}
+	if (const IBCEconomyInterface* Tills = BCTestMap::IsTownGame(GetWorld()) ? IBCEconomyInterface::Get(this) : nullptr)
+	{
+		// Robbed today: closed until the next morning.
+		const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+		const FName Known = Info->Lot.IsNone() ? BuildingId : Info->Lot;
+		const FBCPlaceNote* Note = Tills->GetPlaceNotes().FindByPredicate([Known](const FBCPlaceNote& One) { return One.Place == Known; });
+		if (Note && Game && Note->ClosedUntil > Game->GetTotalHours())
+		{
+			return false;
+		}
 	}
 	FBCPlaceState Place;
 	const IBCLifeInterface* Life = Info->Lot.IsNone() ? nullptr : IBCLifeInterface::Get(this);

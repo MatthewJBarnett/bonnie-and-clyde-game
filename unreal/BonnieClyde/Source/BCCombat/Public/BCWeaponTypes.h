@@ -199,6 +199,20 @@ struct FBCShotEcho
 	UPROPERTY() FVector_NetQuantize End = FVector::ZeroVector;
 };
 
+/** The last bullet that struck this person, so that every machine shows the blood on them, whoever fired. */
+USTRUCT()
+struct FBCWoundEcho
+{
+	GENERATED_BODY()
+
+	UPROPERTY() uint8 Counter = 0;
+	/** From the middle of the person: they may stand a little elsewhere on another machine. */
+	UPROPERTY() FVector_NetQuantize At = FVector::ZeroVector;
+	UPROPERTY() FVector_NetQuantizeNormal Way = FVector::ForwardVector;
+	/** They have been told with ClientHit. */
+	UPROPERTY() TObjectPtr<AActor> By = nullptr;
+};
+
 /** What the body is doing. A late joiner sees a reload halfway because the start time is included. */
 USTRUCT()
 struct FBCActionState

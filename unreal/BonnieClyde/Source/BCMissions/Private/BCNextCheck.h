@@ -81,6 +81,18 @@ private:
 	/** The newest message on the screen has these words in it. */
 	bool WasTold(const TCHAR* Words) const;
 
+	/** Every step begins the same way: whole, in the street before the store, ten in the morning, dry, no stars, no job, and nobody near who is dead, afraid or hostile. True when it is so. */
+	bool Clean();
+	/** Takes away the dead, the frightened, whoever fights and the wrecks. How many there were. */
+	int32 Sweep() const;
+	/** The picture of the moment that matters, once in a step. Without one the end of the step is the picture. */
+	void Moment();
+	/** A way of this length without a wall and with ground at its end. */
+	bool FindWay(double Length, FVector& OutWay) const;
+	/** Somebody ordinary, so far ahead of the player on a free way. */
+	APawn* MakeStranger(double Ahead) const;
+	/** Where the body is: the capsule may stay behind when somebody flies. */
+	static FVector BodyOf(const APawn& Person);
 	/** A running game with a person in it, no page open and no scene. Starts one where there is none. */
 	bool IsReady();
 	static double LimitOf(FName Step);
@@ -108,6 +120,12 @@ private:
 	double NextSkip = 0.0;
 	bool bBegun = false;
 	bool bReady = false;
+	bool bClean = false;
+	bool bPictured = false;
+	int32 CleanPart = 0;
+	double CleanSince = 0.0;
+	/** What could not be cleared away. It goes before the words of the step. */
+	FString Dirt;
 	FString Note;
 	TArray<FKey> Held;
 	FVector From = FVector::ZeroVector;
@@ -117,6 +135,11 @@ private:
 	FVector RunHitAt = FVector::ZeroVector;
 	bool bRunHit = false;
 	bool bRunInside = false;
+	/** When they were hit, and when they lay still or stood again. Seconds of this part. */
+	double RunHitWhen = 0.0;
+	double RunStill = -1.0;
+	/** From where they were hit to where they lie, cm. */
+	double RunRest = 0.0;
 	FString RunFaults;
 	/** For each speed: how many who stood there were tried, and how many were run over. */
 	int32 RunTried[3] = {};

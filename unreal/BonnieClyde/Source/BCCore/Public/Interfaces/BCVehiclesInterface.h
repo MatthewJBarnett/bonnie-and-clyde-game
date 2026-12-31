@@ -206,6 +206,8 @@ public:
 	virtual void FixTyre(int32 Wheel) = 0;
 	virtual void PopTyre(int32 Wheel, AActor* By) = 0;
 	virtual void Wash() = 0;
+	/** Server. An empty car that stands in somebody's way gives way, as if it had been pushed. cm/s. */
+	virtual void PushAside(const FVector& Velocity) {}
 	virtual void Explode(AActor* By) = 0;
 	/** More power and grip for a while: "Floor It". 1 is no change. */
 	virtual void Boost(float Power, float Grip, float Seconds) = 0;

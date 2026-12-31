@@ -38,6 +38,8 @@ public:
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float Distance = 335.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimDistance = 165.f;
+	/** Inside a house: near behind the shoulder. */
+	UPROPERTY(EditDefaultsOnly, Category = "BC") float RoomDistance = 175.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float Shoulder = 42.f;
 	UPROPERTY(EditDefaultsOnly, Category = "BC") float AimShoulder = 56.f;
 	/** Horizontal, degrees. */
@@ -84,6 +86,10 @@ private:
 	float PivotHeight = 62.f;
 	float SideNow = 42.f;
 	float DistanceNow = 335.f;
+	/** 0 outdoors, 1 in a room; in between at the door. */
+	float Room = 0.f;
+	/** The eye is so near that their own body would fill the picture. */
+	bool bBodyInWay = false;
 	float Aim = 0.f;
 	float Sprint = 0.f;
 	float Lens = 82.f;

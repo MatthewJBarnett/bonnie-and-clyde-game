@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 
+class AActor;
 class ACameraActor;
 class APlayerController;
 class UWorld;
@@ -22,6 +23,9 @@ struct BCCORE_API FBCPending
 	static FString DescribeMachine();
 };
 
+/** Behind the curtain, once: put everything that only appears in play, such as flashes and holes, before this eye. What is added to the list is taken away again when the curtain opens. */
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FBCShowOnce, UWorld&, const FTransform&, TArray<TWeakObjectPtr<AActor>>&);
+
 /**
  * Before the first page of a start: a camera goes from house to house behind the black screen, and at each place waits until everything that is seen there has been made.
  * What Unreal prepares at first sight, shaders and models above all, then does not stop the game later. When nothing has to be made it is over in three seconds.
@@ -29,6 +33,7 @@ struct BCCORE_API FBCPending
 class BCCORE_API FBCPreparing
 {
 public:
+	static FBCShowOnce& OnShow();
 	/** Every frame. True when it is done. */
 	bool Step(APlayerController& Player);
 	/** Gives the camera back. */
@@ -39,8 +44,11 @@ public:
 private:
 	void Choose(const APlayerController& Player);
 	void Show();
+	/** The bank, and the houses near by that one can enter: from the street wall and from the back. */
+	void ChooseRooms(const UWorld* World, const FVector& Middle);
 
 	TArray<FTransform> Views;
+	TArray<TWeakObjectPtr<AActor>> Shown;
 	TWeakObjectPtr<ACameraActor> Camera;
 	FString Text;
 	int32 At = INDEX_NONE;

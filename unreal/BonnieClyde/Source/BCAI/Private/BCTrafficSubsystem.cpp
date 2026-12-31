@@ -2039,6 +2039,7 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 	int32 Fresh = 0;
 	const bool bDressed = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
 	const double Start = FPlatformTime::Seconds();
+	bDrawn = bDressed;
 	for (const FBCCarView& View : Views)
 	{
 		Present.Add(View.Key);
@@ -2050,6 +2051,7 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 			// A handful a frame, and none after two milliseconds: the first look at a street fills in within a second.
 			if (!bDressed || ++Fresh > 5 || (Fresh > 1 && FPlatformTime::Seconds() - Start > 0.002))
 			{
+				bDrawn = false;
 				continue;
 			}
 			if (Pool.Num() > 0)

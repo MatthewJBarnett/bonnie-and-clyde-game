@@ -171,6 +171,10 @@ private:
 	FTimerHandle CloseTimer;
 	FTimerHandle WaitTimer;
 	FTimerHandle CardTimer;
+	FTimerHandle BlockTimer;
+	/** Server: seconds for which a player has stood here with a car before the door. */
+	int32 BlockedFor = 0;
+	void WatchCar();
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> CardText;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CardPaint;
 	/** -1: nothing written yet. */

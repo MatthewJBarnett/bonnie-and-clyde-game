@@ -9,12 +9,15 @@
 #include "BCEconomyTags.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCSight.h"
 #include "BCWalletComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCHearingInterface.h"
@@ -26,6 +29,27 @@
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWordInterface.h"
+
+/** Where somebody who comes to this door can begin to walk without a player seeing them appear. On the ground; Else when there is no such place. Skip: for each of several people another one. */
+static FVector BCHiddenNear(const UWorld* World, const FVector& Door, const FVector& Out, const FVector& Else, int32 Skip)
+{
+	const UBCBuildingService* Houses = UBCBuildingService::Get(World);
+	const FVector Side(-Out.Y, Out.X, 0.0);
+	for (const double Away : { 750.0, 1500.0, 2400.0 })
+	{
+		for (const double Along : { 900.0, -900.0, 1800.0, -1800.0, 3000.0, -3000.0 })
+		{
+			const FVector Spot = Door + Out * Away + Side * Along;
+			FHitResult Hit;
+			if (World->LineTraceSingleByChannel(Hit, Spot + FVector(0.0, 0.0, 250.0), Spot - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && !Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.7
+				&& !(Houses && Houses->GetBuildingAt(Hit.ImpactPoint + FVector(0.0, 0.0, 20.0))) && !BCSight::IsSeen(World, Hit.ImpactPoint) && --Skip < 0)
+			{
+				return Hit.ImpactPoint;
+			}
+		}
+	}
+	return Else;
+}
 
 namespace
 {
@@ -87,6 +111,7 @@ void UBCRobberySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		Listen(TEXT("BC.Event.Combat.Threatened"), &UBCRobberySubsystem::OnThreat);
 		Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCRobberySubsystem::OnBagTaken);
+		Listen(TEXT("BC.Event.Character.Respawned"), &UBCRobberySubsystem::OnRespawned);
 		Listen(TEXT("BC.Event.Combat.Shot"), &UBCRobberySubsystem::OnShot);
 		Listen(TEXT("BC.Event.Combat.Explosion"), &UBCRobberySubsystem::OnExplosion);
 		Listen(TEXT("BC.Event.Combat.Death"), &UBCRobberySubsystem::OnDeath);
@@ -425,7 +450,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
-		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Take money"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
+		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Take money"), (BCTestMap::IsTownGame(GetWorld()) ? 0.5f : 1.7f) / Quick, View ? -10 : -7); // -10: wins over the teller beside it
 		if (View && !View->Till.IsEmpty())
 		{
 			// The first one of the building is what the story talks about.
@@ -450,14 +475,15 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		Out.RemoveAll([](const FBCInteractOption& Option) { return Option.Action == TEXT("locked"); });
 		if (Safe == EBCSafeState::Locked)
 		{
-			if (IBCMinigameService::Get(this))
+			const bool bPlain = BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_crack_game"));
+			if (IBCMinigameService::Get(this) && !bPlain)
 			{
 				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open safe"), 0.f, -5).Range = 170.f;
 			}
 			else
 			{
 				const bool bListen = !UBCEconomySubsystem::WalletOf(By) ? false : !UBCEconomySubsystem::WalletOf(By)->FindTool(TEXT("listen")).IsNone();
-				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open safe"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
+				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open safe"), bPlain ? 4.f : (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
 				Crack.Clip = TEXT("crack_safe");
 				Crack.Range = 170.f;
 			}
@@ -1215,6 +1241,7 @@ void UBCRobberySubsystem::Join(FBCRobbery& Robbery, APawn* By)
 	FBCHeistMember* Member = Robbery.Crew.FindByPredicate([CastId](const FBCHeistMember& M) { return M.CastId == CastId; });
 	if (Member)
 	{
+		Member->bFell = false;
 		Member->Player = Player;
 		return;
 	}
@@ -1371,7 +1398,7 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 		}
 		const APawn* Pawn = UBCEconomySubsystem::PersonOf(Member.Player);
 		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (Pawn && IsAble(Pawn) && !(Law && Law->GetCustody(Member.Player) != EBCCustody::Free))
+		if (!Member.bFell && Pawn && IsAble(Pawn) && !(Law && Law->GetCustody(Member.Player) != EBCCustody::Free))
 		{
 			bAnybodyLeft = true;
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Pawn->GetActorLocation(), Place->GetDoorLocation()));
@@ -1449,6 +1476,8 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 				{
 					FBCAISpawn Friend;
 					Friend.Transform = FTransform(FRotator(0.f, Place->Transform.Rotator().Yaw + 180.f, 0.f), Place->GetDoorLocation() + Place->Transform.GetUnitAxis(EAxis::X) * (500.f + 120.f * Index) + Place->Transform.GetUnitAxis(EAxis::Y) * (Index - 1) * 180.f + FVector(0.f, 0.f, 95.f));
+					const FVector Outward = (Place->GetDoorLocation() - Place->Transform.GetLocation()).GetSafeNormal2D();
+					Friend.Transform.SetLocation(BCHiddenNear(GetWorld(), Place->GetDoorLocation(), Outward, Friend.Transform.GetLocation(), Index));
 					Friend.Role = EBCAIRole::Gunman;
 					Friend.Faction = EBCAIFaction::Criminal;
 					Friend.Look = TEXT("gangster");
@@ -1609,6 +1638,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			// The gun points at them: they know what is wanted, and nobody has to press a key for it.
 			Person.Work = TEXT("till");
 			Person.Boss = Closest;
+			Say(Pawn, TEXT("Please don't shoot! I'll give you what's in the till!"));
 			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
 			continue;
 		}
@@ -1830,6 +1860,7 @@ void UBCRobberySubsystem::TickTwist(FBCRobbery& Robbery, float DeltaTime)
 				const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
 				FBCAISpawn Guest;
 				Guest.Transform = FTransform((-Out).Rotation(), Door + Out * 750.0 + FVector(-Out.Y, Out.X, 0.0) * 420.0 + FVector(0.0, 0.0, 95.0));
+				Guest.Transform.SetLocation(BCHiddenNear(GetWorld(), Door, Out, Guest.Transform.GetLocation(), 0));
 				Guest.Role = EBCAIRole::Civilian;
 				Guest.Faction = EBCAIFaction::Civilian;
 				Guest.Look = TEXT("woman_town");
@@ -2522,7 +2553,29 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 		Note.Level = static_cast<uint8>(FMath::Min(3, (Note.LastRobbed >= 0.f && Hours - Note.LastRobbed < 24.f * 30.f ? Note.Level : 0) + 1));
 		Note.TimesRobbed = static_cast<uint8>(FMath::Min(255, Note.TimesRobbed + 1));
 		Note.LastRobbed = Hours;
-		Note.ClosedUntil = Hours + Robbery.Profile->CooldownDays * 24.f;
+		if (BCTestMap::IsTownGame(GetWorld()))
+		{
+			// Closed until six the next morning, and then as if nothing had happened. The drawers fill up at midnight (UBCEconomySubsystem::UseMark).
+			const float Midnight = 24.f * FMath::FloorToFloat(Hours / 24.f);
+			TArray<APawn*> Crew;
+			GetCrewPawns(Crew);
+			// Never with one of them still in there: in a closed store a gun would begin a burglary, not a hold-up. The drawers are empty all the same.
+			const bool bInside = Place && Crew.ContainsByPredicate([this, Place](const APawn* Pawn) { return IsInside(*Place, Pawn); });
+			Note.ClosedUntil = bInside ? 0.f : Midnight + (Hours - Midnight < 6.f ? 6.f : 30.f);
+			UBCInteractionServiceBase* Things = GetThings();
+			for (int32 Index = 0; Place && Things && Index < Place->Doors.Num(); ++Index)
+			{
+				const FBCDoorInfo& Door = Place->Doors[Index];
+				if (Door.bOutside && Things->IsDoorOpen(Door.Id))
+				{
+					Things->SetDoorOpen(Door.Id, false, nullptr);
+				}
+			}
+		}
+		else
+		{
+			Note.ClosedUntil = Hours + Robbery.Profile->CooldownDays * 24.f;
+		}
 		Note.Facts &= ~(BCHeistFact::Guards | BCHeistFact::Manager | BCHeistFact::Wary); // people change after such a day
 		State->MarkNotes();
 	}
@@ -2639,6 +2692,18 @@ void UBCRobberySubsystem::OnThreat(const FBCEvent& Event)
 	{
 		FText Unused;
 		Start(Place->Id, Robber, GetEconomy()->IsPlaceOpen(*Place) || Prepared.Contains(Place->Id) ? EBCRobberyMode::HoldUp : EBCRobberyMode::Burglary, 0, false, Unused);
+	}
+}
+
+void UBCRobberySubsystem::OnRespawned(const FBCEvent& Event)
+{
+	const ABCPlayerState* Player = UBCEconomySubsystem::PlayerOf(Event.Target);
+	for (const TSharedPtr<FBCRobbery>& One : Active)
+	{
+		for (FBCHeistMember& Member : One->Crew)
+		{
+			Member.bFell |= Player && Member.CastId == Player->CastId;
+		}
 	}
 }
 

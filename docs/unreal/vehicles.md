@@ -248,3 +248,23 @@ Everything here is worked out on each machine from what is replicated anyway (`D
 **How a car burns** (31 December, not compiled; numbers in `UBCVehicleSettings`, "Fire"). About thirty rounds of a revolver into the engine, forty into the rest, a crash above 14 m/s with a leaking tank, or fire itself. Then 16 s of smoke, white to black, in which it still drives; 14 s of small flames under the hood with "Get out!" on the screen; then it burns inside and hurts whoever stays (14 a second). `Condition.Burn` grows evenly from 0 to 250 in 45 s and is the one value for flames, soot and sound; 255 is the wreck. Three in ten blow up, from second 25 on (six with a leaking tank, a tank truck always); the others burn out without a blast. A grenade still blows it up at once.
 
 **To look at:** shoot a car from the side with a rifle (holes in and out), drive it into a wall twice, shoot a tyre and a lamp, set it on fire, then have a second player join and compare. Walk away past 40, 80, 160 and 300 m.
+
+## Somebody is hit: how far, how high, dead or alive (31 December 2026)
+Calculated, not measured: a body of 70 kg, thrown from 95 cm, friction 0.75, with the brake. `BCFall::ThrownByCar`, `Strike` and `Tick` in `BCFall.cpp`; damage in `ABCVehicle::TickPeople`, `(m/s - 2.5)^1.45 * 3.2` for a car of 1,200 kg.
+| km/h | Before, by itself | Before, pushed on by the car | Now, whole way | Now, to the side | Lies still after | Damage of 100 | The car loses |
+|---|---|---|---|---|---|---|---|
+| 15 | 1 m | 2 m | **3 m** | 1.3 m | 0.8 s | 7 | 0.2 m/s |
+| 25 | 2 m | 5 m | **5 m** | 1.7 m | 1.1 s | 28 | 0.3 m/s |
+| 30 | 3 m | 7 m | **6 m** | 2.0 m | 1.2 s | 41 | 0.4 m/s |
+| 40 | 5 m | 12 m | **8 m** | 2.5 m | 1.4 s | 73 | 0.5 m/s |
+| 50 | 7 m | 18 m | **10 m** | 2.8 m | 1.6 s | 100 | 0.6 m/s |
+| 65 | 11 m | 29 m | **15 m** | 3.3 m | 2.0 s | 100 | 0.8 m/s |
+| 90 | 18 m | 53 m | **24 m** | 4.3 m | 2.5 s | 100 | 1.2 m/s |
+**Checked against the Mac:** the column "pushed on by the car" gives 53 m at 90 km/h; 48 m were measured there on 31 December. So the car carried them. One throw of 46 m at 40 km/h is not explained by it. With the first brake (`485b056b8`) the running game gave 2 to 19 m at 20 km/h, 11 to 32 at 40 and 40 to 48 at 90, most of them not at rest.
+
+**Rest, since then:** 0.9 s after the hit, once they lie on the ground, at least 9 m/s are gone every second, whatever the road is made of; four seconds after the hit they lie in any case, asleep and without muscles. Calculated for friction from 0.75 down to 0.1: 3 to 6 m at 20 km/h, 6 to 11 at 40, 18 to 26 at 90, at rest after 1.2 to 2.9 s. A car that pushes them on is not in these numbers. Not measured.
+- **Not carried along:** the metal stays solid all the time, because nobody may go through a car. Whoever is still before the bumper gets a push to the nearer side and a little up, twenty times a second for up to three seconds (`PushAside`). The column "Now" is without a car that pushes; how far it goes with one has to be measured.
+- **Dead or alive:** up to 30 km/h they lose less than half of their health and get up. From about 48 km/h they die; a heavy car kills at 42, a light one at 53.
+- **The driver** loses 5 percent of the speed.
+- **Getting up:** the clips begin with the hips within 10 cm of where they lay, and the pose is blended for 0.45 s. New: not under a car, and with a step away from a wall.
+- **On a slope** the feet are set by the ground under the hips; the clip itself is flat. Not looked at in a picture.

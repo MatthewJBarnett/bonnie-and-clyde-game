@@ -181,6 +181,20 @@ void ABCVehicle::RightItself(float DeltaSeconds)
 	HideJump(Before);
 }
 
+void ABCVehicle::PushAside(const FVector& Velocity)
+{
+	if (!HasAuthority() || HasOccupants())
+	{
+		return;
+	}
+	ShoveUntil = GetWorld()->GetTimeSeconds() + 1.5;
+	UpdateMode();
+	if (Mode == EBCVehicleMode::Simulate)
+	{
+		Hull->SetPhysicsLinearVelocity(Velocity);
+	}
+}
+
 void ABCVehicle::UpdateMode()
 {
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -201,7 +215,7 @@ void ABCVehicle::UpdateMode()
 				MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, NetState, this);
 			}
 		}
-		else if (!HasOccupants() && !WantsPhysicsWhileParked())
+		else if (!HasOccupants() && Now >= ShoveUntil && !WantsPhysicsWhileParked())
 		{
 			Want = EBCVehicleMode::Frozen;
 		}

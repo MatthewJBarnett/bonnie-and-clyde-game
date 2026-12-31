@@ -79,6 +79,15 @@ struct FBCShopSign
 	FString Name;
 };
 
+/** The ground a house stands on, for the big map from close up. */
+struct FBCMapHouse
+{
+	/** Map metres: the middle, and how wide and deep. */
+	FVector2f Middle = FVector2f::ZeroVector;
+	FVector2f Size = FVector2f::ZeroVector;
+	float Yaw = 0.f;
+};
+
 /** A mark on the strip with the compass. */
 struct FBCStripMark
 {
@@ -236,6 +245,13 @@ struct FBCHudData
 	FString PromptName;
 	bool bPromptAt = false;
 	FVector2f PromptScreen = FVector2f::ZeroVector;
+	/** Where the player's own body is in the picture, when it stands between the eye and the thing. The button goes beside it: 1 right, -1 left. */
+	bool bPromptBody = false;
+	float BodyLeft = 0.f;
+	float BodyRight = 0.f;
+	float BodyTop = 0.f;
+	float BodyFoot = 0.f;
+	float PromptSide = 1.f;
 	TArray<FBCUIPrompt> Prompts;
 	TArray<FBCThingDot> Dots;
 	/** The last one is painted on top. */
@@ -253,6 +269,9 @@ struct FBCHudData
 	float Saving = 0.f;
 	TArray<FBCBlip> Blips;
 	TArray<FBCShopSign> Shops;
+	TArray<FBCMapHouse> Houses;
+	/** Stores that can be robbed now: open, and not robbed today. Only once the town is free and no job is going on. The nearest first. */
+	TArray<FBCShopSign> Tills;
 	/** The ring of light on the ground at the goal, on the screen: its foot, and its upper edge. Empty when it is far away or behind something. */
 	TArray<FVector2f> Ring;
 	TArray<FVector2f> RingTop;
@@ -280,6 +299,8 @@ struct FBCHudData
 	TArray<FVector2f> Route;
 
 	float HitAge = 10.f;
+	/** The last hit was only a car. */
+	bool bHitCar = false;
 	bool bHitKill = false;
 	bool bHitHead = false;
 	TArray<FBCHurtMark> Hurts;
@@ -473,6 +494,8 @@ private:
 	void GatherBlips(float DeltaTime);
 	/** The shops of the town, from the first minute on. */
 	void GatherShops(float DeltaTime);
+	/** After the bank: the nearest store that can be robbed is the goal, with mark and line like any other, until it has been done once. */
+	void AddStoreGoal();
 	void GatherRing();
 	float BlipWait = 0.f;
 	float ShopWait = 0.f;
@@ -550,6 +573,10 @@ private:
 		/** Seconds of play in this world, for the opening scene of Grapevine to begin before anything else is said. */
 		float Played = 0.f;
 		int32 Lines = 0;
+		/** One store has been robbed, or one has left town: the goal "Rob a store" does not come again. */
+		bool bStoreDone = false;
+		/** The store that has the mark, so that it does not jump from door to door. */
+		FVector StoreAt = FVector::ZeroVector;
 		/** Jobs that were pointed out in this world. */
 		TSet<FName> Jobs;
 		/** Seconds until the next idea of what else there is to do. Not Rest: news that matters does not wait for it. */
@@ -560,6 +587,8 @@ private:
 	bool bStill = false;
 	FName LastStill;
 	void GatherRoute();
+	/** Along the streets on the map between two places near each other, in map metres. False when they do not lead there. */
+	bool FindStreetRoute(const FVector2f& From, const FVector2f& To, TArray<FVector2f>& Out) const;
 	/** Sets the flag for a hint. */
 	void Point(const FVector& Position);
 	/** At the wheel, wanted, with a gun in the hand or just hurt: nothing opens by itself now. */

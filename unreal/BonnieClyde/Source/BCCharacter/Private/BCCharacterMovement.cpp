@@ -3,6 +3,7 @@
 #include "BCCharacter.h"
 #include "BCCharacterSettings.h"
 #include "BCCollision.h"
+#include "BCNetCount.h"
 #include "BCPlayStyle.h"
 #include "BCTestMap.h"
 #include "Components/CapsuleComponent.h"
@@ -196,6 +197,7 @@ void UBCCharacterMovement::ClientHandleMoveResponse(const FCharacterMoveResponse
 	bool bAskedForCover = false;
 	if (!InResponse.IsGoodMove())
 	{
+		++BCNetCount::Corrections();
 		if (const FNetworkPredictionData_Client_Character* Data = GetPredictionData_Client_Character())
 		{
 			// A move that is no longer kept has been dealt with: the engine ignores the answer, and so must we.
@@ -1231,8 +1233,9 @@ void UBCCharacterMovement::PhysicsRotation(float DeltaTime)
 		MoveUpdatedComponent(FVector::ZeroVector, FRotator(0.f, Yaw, 0.f), false);
 		return;
 	}
-	if (Mode == EBCMoveMode::None && UpdatedComponent && MovementMode == MOVE_Walking && !bWantsAim && Acceleration.IsNearlyZero(1.0) && GetWorld()->GetTimeSeconds() < TurnUntil)
+	if (Mode == EBCMoveMode::None && UpdatedComponent && MovementMode == MOVE_Walking && !bWantsAim && Acceleration.SizeSquared2D() < FMath::Square(GetMaxAcceleration() * 0.36f) && GetWorld()->GetTimeSeconds() < TurnUntil)
 	{
+		// The small step of StepBefore is as slow as this, and goes sideways or back with the face to the thing.
 		// To whoever they speak to, or to the handle of a door. The last bit is left to the neck.
 		const FVector To = TurnAt - UpdatedComponent->GetComponentLocation();
 		const float Yaw = static_cast<float>(UpdatedComponent->GetComponentRotation().Yaw);

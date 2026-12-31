@@ -112,6 +112,8 @@ private:
 
 	void Add(EBCParticle Kind, const FBCParticle& Particle);
 	void MakePools(UWorld& World);
+	/** Every gun, scrap, cloud, hole and one flash before the camera behind the curtain: what the first shot needs is made then. */
+	void ShowOnce(UWorld& World, const FTransform& Eye, TArray<TWeakObjectPtr<AActor>>& Out);
 	void UpdatePool(EBCParticle Kind, float DeltaTime, const FVector& Eye, const FVector& Ahead);
 	void Decal(FName Kind, const FVector& Location, const FVector& Normal, float Size, USceneComponent* AttachTo, float Life);
 	void Flash(const FVector& Location, float Candela, float Radius, float Seconds, const FLinearColor& Color, int32 Key);

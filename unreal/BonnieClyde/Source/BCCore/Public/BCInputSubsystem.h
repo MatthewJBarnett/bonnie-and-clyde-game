@@ -157,8 +157,8 @@ public:
 	bool AreMoreKeysOn() const;
 
 	/**
-	 * For a trackpad, or for the arrow keys: the right hand looks and does nothing else. The left hand aims with a tap on F, and Space shoots while it aims
-	 * (ABCPlayerController); so F is no key for cars there. Keys that somebody has changed stay as they are.
+	 * For a trackpad, or for the arrow keys: the right hand looks, and a click shoots with the gun raised by itself. A tap on F keeps it raised, and Space shoots
+	 * as well while it is (ABCPlayerController); so F is no key for cars there. Keys that somebody has changed stay as they are.
 	 */
 	void SetOneHand(bool bNew);
 	bool IsOneHand() const { return bOneHand; }

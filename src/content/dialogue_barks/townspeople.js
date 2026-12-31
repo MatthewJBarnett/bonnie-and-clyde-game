@@ -6,7 +6,6 @@ export default barks(`
 Hello. I haven't seen you in town before.
 Hello there. Are you staying in town or passing through?
 Hello. Are you looking for somebody?
-Hello. Nice to see a new face here.
 Hello. The cafe has good pie, if you're hungry.
 Hello. How are you today?
 If you're looking for work, there isn't any here. I've asked everywhere.
@@ -28,7 +27,6 @@ Busy day today.
 Good evening.
 Good evening. It's late to be out walking.
 I always take a walk after supper.
-If you want a train, the station's closed until morning.
 Good evening. I'm just locking up.
 Oh! You frightened me. I didn't see you there.
 Good evening. Do you know if the cafe's still open?
@@ -77,6 +75,7 @@ I don't trust you, and I don't want you near my house.
 I've heard bad things about you.
 My cousin's a deputy, and he's just across the street.
 > gossip
+The bank's open again, but I keep my money at home.
 My brother's been riding freight trains since June, looking for work.
 They closed the school at Easter, because the county can't pay the teacher.
 People here pay the doctor with chickens, because they have no money.
@@ -216,9 +215,8 @@ Please, I haven't done anything to you!
 Be careful with that! Somebody could get killed!
 Is this a robbery? Take what you want!
 > flee
-Leave the groceries, and run!
+Somebody call the police!
 Run! Get inside!
-Where are the children? Get the children inside!
 Don't stop! Keep running!
 Come with me! In here, quickly!
 Get behind that wall! Stay down!
@@ -245,7 +243,6 @@ When will the police get here?
 Somebody should call the police.
 What's happening over there? Is somebody hurt?
 Did you hear that? It came from over there.
-Is that a fire, or an accident?
 Come back here! It could be dangerous!
 Can you see anything from there?
 Look at all those people! Something's happened.
@@ -277,6 +274,8 @@ I was a soldier! I'm not afraid of you!
 Drop that gun!
 Somebody has to stop you!
 > plead
+All right! Here's my wallet!
+Please don't shoot! That's all I have!
 That's the money for my wife's medicine. Please don't take it.
 You can have my watch, but it doesn't work.
 I only have a dime. Take it, and please let me go.
@@ -343,7 +342,6 @@ Stop! Stop!
 I'm sorry. I wasn't looking where I was going.
 Excuse me.
 Please don't push me.
-Please be careful! I'm carrying eggs!
 Watch your step, please.
 Ouch! That was my foot!
 You could say you're sorry.
@@ -369,7 +367,6 @@ Look at that mask! Go and tell the police!
 Take that mask off! You're scaring people!
 > rain
 At last! It hasn't rained here in weeks.
-The roof's leaking at home. I left buckets everywhere.
 This rain's good for the cotton.
 I forgot my umbrella, of course.
 Come and stand under the awning until it stops.
@@ -387,7 +384,6 @@ If this rain doesn't stop, the bayou will flood the road.
 There's a dust storm coming! Get indoors!
 I can't see the other side of the street!
 Cover your mouth, or you'll be coughing all night!
-Hold on to me, so we don't lose each other!
 Close the windows! It gets into everything!
 I've got dust in my eyes. Can you lead me home?
 Turn your headlights on, or somebody will hit you!
@@ -400,8 +396,6 @@ My whole garden's blown away. There's only hard ground left.
 > heat
 The ice man's sold everything. There won't be any more until tomorrow.
 It's too hot to walk. I'm going to sit down for a while.
-It was still ninety degrees at midnight.
-Do you have any water? I feel dizzy.
 Don't touch that car. The metal will burn your hand.
 I've never known it as hot as this.
 The dogs are all asleep under the porch.
@@ -527,7 +521,6 @@ That woman in the newsreel isn't Bonnie Parker. It's an actress.
 Half the people in the movie house clapped for Bonnie and Clyde.
 > greet time:morning
 Good morning.
-Good morning. Did you sleep well?
 Good morning. You're up early.
 Good morning. If you're selling something, I don't need it.
 Good morning. It's been quiet here so far.
@@ -537,7 +530,6 @@ Good morning to you.
 You're up early.
 > greet who:man
 I've walked all over town today, and nobody needs a carpenter.
-Do you have a match? Mine are wet.
 I'm waiting for my wife. She said she'd be ten minutes.
 I used to have a job in an office. Now I dig ditches, when I can.
 My hat blew off just now. I had to chase it down the street.
@@ -602,7 +594,6 @@ My daughter's two years old, and she's never seen rain before.
 > vendor from:1933-05
 Another robbery by the Barrow gang! Read about it here!
 > greet who:old
-Hello. My knees hurt today, so I walk slowly.
 I've lived in this county for sixty years.
 I don't see very well now. Do I know you?
 My grandchildren are coming on Sunday.

@@ -8,6 +8,7 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCReady.h"
+#include "BCSight.h"
 #include "BCMissionPlayerComponent.h"
 #include "BCMissionRun.h"
 #include "BCMissionSettings.h"
@@ -21,7 +22,9 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "TimerManager.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -294,6 +297,10 @@ void UBCMissionsComponent::OnEvent(const FBCEvent& Event)
 		}
 		return;
 	}
+	if (Event.Id.GetTagName() == TEXT("BC.Event.Robbery.Done"))
+	{
+		CountOwnRobbery(Event);
+	}
 	// A copy: what happens may end a run.
 	for (ABCMissionRun* Run : GetRuns())
 	{
@@ -410,7 +417,8 @@ bool UBCMissionsComponent::HoldsPlace(FName Place) const
 bool UBCMissionsComponent::KeepsOpen(FName Place) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	return (State && State->Hour >= 7.f && State->Hour < 20.f && HoldsPlace(Place)) || Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->LeadsInside(Place); });
+	// In the small game a minute is an hour: whoever looks round first would stand before a locked bank with "Go to the bank".
+	return (State && ((State->Hour >= 7.f && State->Hour < 20.f) || BCTestMap::IsTownGame(GetWorld())) && HoldsPlace(Place)) || Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->LeadsInside(Place); });
 }
 
 bool UBCMissionsComponent::WantsRobbery(FName Place) const
@@ -499,7 +507,8 @@ bool UBCMissionsComponent::StartMission(FName MissionId, APlayerState* By)
 		}
 		// Nobody is pulled out of a chase, a cell or their own blood. They are invited, and can follow.
 		const IBCLawInterface* Law = IBCLawInterface::Get(this);
-		if (!BCMissionWorld::IsAble(Friend) || BCMissionWorld::HeatOf(Player) >= 1.f || (Law && Law->GetCustody(Player) != EBCCustody::Free))
+		// In Grapevine everybody is in the same job, however they are just now.
+		if (!BCTestMap::IsTownGame(GetWorld()) && (!BCMissionWorld::IsAble(Friend) || BCMissionWorld::HeatOf(Player) >= 1.f || (Law && Law->GetCustody(Player) != EBCCustody::Free)))
 		{
 			continue;
 		}
@@ -947,6 +956,7 @@ void UBCMissionsComponent::ServerSecond()
 	TakeReplayMedals();
 	UpdateOffers();
 	UpdateGivers();
+	GoOnWithoutGiver();
 	UpdateDate();
 	UpdateOpening();
 	UpdateChapter();
@@ -1035,7 +1045,8 @@ void UBCMissionsComponent::UpdateCrews()
 				const APawn* Friend = BCMissionWorld::PersonOf(Other);
 				bBesideFriend |= Friend && Person && FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < 8000.0;
 			}
-			if (Run->WantsBack(Member->CastId) || (bNew && !bExpected && !Def->bEncounter && (Def->bStory || bBesideFriend || BCTestMap::IsTownGame(GetWorld()))))
+			const bool bTogether = BCTestMap::IsTownGame(GetWorld()) && !bExpected && !Def->bEncounter && !Run->HasLeft(Member->CastId);
+			if (Run->WantsBack(Member->CastId) || bTogether || (bNew && !bExpected && !Def->bEncounter && (Def->bStory || bBesideFriend || BCTestMap::IsTownGame(GetWorld()))))
 			{
 				Run->AddMember(Player);
 				break;
@@ -1700,7 +1711,21 @@ void UBCMissionsComponent::ReleaseGivers(FName Mission)
 			// The mission brings its own people: a stranger would stand there twice.
 			if (Givers[Index].Resident.IsNone() && Givers[Index].Actor.IsValid())
 			{
-				Givers[Index].Actor->Destroy();
+				// The job takes them over when it needs the same person, see TakeGiver. Otherwise they go after a moment, as before.
+				Parting.Add(Givers[Index]);
+				FTimerHandle Handle;
+				GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Left = Givers[Index].Actor]()
+				{
+					const int32 Still = Parting.IndexOfByPredicate([&Left](const FGiver& One) { return One.Actor == Left; });
+					if (Still != INDEX_NONE)
+					{
+						Parting.RemoveAt(Still);
+						if (Left.IsValid())
+						{
+							Left->Destroy();
+						}
+					}
+				}), 1.f, false);
 			}
 			else
 			{
@@ -1709,6 +1734,21 @@ void UBCMissionsComponent::ReleaseGivers(FName Mission)
 			Givers.RemoveAt(Index);
 		}
 	}
+}
+
+APawn* UBCMissionsComponent::TakeGiver(FName Mission, const FBCAISpawn& Wanted)
+{
+	const FBCMissionDef* Def = GetLibrary().Find(Mission);
+	const int32 Index = Parting.IndexOfByPredicate([Mission](const FGiver& One) { return One.Mission == Mission; });
+	APawn* Person = Parting.IsValidIndex(Index) ? Cast<APawn>(Parting[Index].Actor.Get()) : nullptr;
+	// The same person, without a gun, who stands where the job wants them.
+	if (!Def || !Person || Wanted.Look != Def->GiverPreset || Wanted.Name != Def->GiverName || Wanted.Role != EBCAIRole::Civilian || !Wanted.Weapon.IsNone() || !BCMissionWorld::IsAble(Person)
+		|| FVector::Dist2D(Person->GetActorLocation(), Wanted.Transform.GetLocation()) > 400.0)
+	{
+		return nullptr;
+	}
+	Parting.RemoveAt(Index);
+	return Person;
 }
 
 void UBCMissionsComponent::UpdateGivers()
@@ -1753,6 +1793,27 @@ void UBCMissionsComponent::UpdateGivers()
 			continue;
 		}
 		Where = BCMissionWorld::FreeSpot(GetWorld(), Where, nullptr);
+		// Somebody looks there already: they come out of the nearest house and walk over.
+		const FVector Stands = Where;
+		if (!BCSight::IsStarting(GetWorld()) && BCSight::IsSeen(GetWorld(), Where))
+		{
+			TArray<const FBCBuildingInfo*> Houses;
+			if (const UBCBuildingService* Buildings = UBCBuildingService::Get(this))
+			{
+				Buildings->GetBuildingsNear(Where, 5000.f, Houses);
+			}
+			double Nearest = FMath::Square(5000.0);
+			for (const FBCBuildingInfo* House : Houses)
+			{
+				FVector Doorstep = House->Entrance.GetLocation();
+				const double Away = FVector::DistSquared(Doorstep, Stands);
+				if (Away < Nearest && BCMissionWorld::HasFloor(GetWorld(), Doorstep))
+				{
+					Nearest = Away;
+					Where = Doorstep;
+				}
+			}
+		}
 		FGiver Giver;
 		Giver.Mission = Def->Id;
 		IBCLifeInterface* Life = IBCLifeInterface::Get(this);
@@ -1766,11 +1827,11 @@ void UBCMissionsComponent::UpdateGivers()
 			}
 			Giver.Resident = Def->GiverResident;
 			Giver.Actor = Resident;
-			if (FVector::Dist2D(Resident->GetActorLocation(), Where) > 1500.0)
+			if (FVector::Dist2D(Resident->GetActorLocation(), Stands) > (Stands == Where ? 1500.0 : 150.0))
 			{
 				if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Resident))
 				{
-					Mind->CommandMove(Where, false, TFunction<void(bool)>());
+					Mind->CommandMove(Stands, false, TFunction<void(bool)>());
 				}
 			}
 		}
@@ -1803,6 +1864,11 @@ void UBCMissionsComponent::UpdateGivers()
 				Giver.Greeting = Heir.Line;
 			}
 			Giver.Actor = AI->SpawnNPC(Spawn);
+			IBCAIPerson* Mind = Stands != Where ? Cast<IBCAIPerson>(Giver.Actor.Get()) : nullptr;
+			if (Mind)
+			{
+				Mind->CommandMove(Stands, false, TFunction<void(bool)>());
+			}
 		}
 		if (Giver.Actor.IsValid())
 		{
@@ -1813,6 +1879,46 @@ void UBCMissionsComponent::UpdateGivers()
 	if (Made > 0)
 	{
 		UpdateOffers();
+	}
+}
+
+void UBCMissionsComponent::CountOwnRobbery(const FBCEvent& Event)
+{
+	const FName Id = IsServer() && BCTestMap::IsTownGame(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
+	const FBCMissionDef* Def = Id.IsNone() ? nullptr : GetLibrary().Find(Id);
+	if (!Def || IsReplay() || IsMissionDone(Id) || IsRunning(Id) || Event.Name.IsNone() || !Def->Setup.Holds.Contains(Event.Name))
+	{
+		return;
+	}
+	// The bank is robbed, and nobody had to be asked first. To be sent there once more would make no sense.
+	RecordDone(*Def, NAME_None, 0, 600.f, nullptr);
+	for (const TPair<FName, FString>& Pair : Def->Rewards.Flags)
+	{
+		SetFlag(Pair.Key, Pair.Value);
+	}
+	UpdateOffers();
+	if (UBCOnlineServiceBase* Keeper = UBCOnlineServiceBase::Get(this))
+	{
+		Keeper->SaveSoon();
+	}
+}
+
+void UBCMissionsComponent::GoOnWithoutGiver()
+{
+	const FName Id = BCTestMap::IsTownGame(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
+	const FBCMissionDef* Def = Id.IsNone() ? nullptr : GetLibrary().Find(Id);
+	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
+	if (!Def || !Life || Def->GiverResident.IsNone() || !Life->IsResidentDead(Def->GiverResident) || IsMissionDone(Id) || IsRunning(Id) || Flags.Contains(TEXT("town_open")))
+	{
+		return;
+	}
+	// Nobody is left who could speak of the bank. As soon as the police are off, "Go to the bank" is the goal all the same.
+	for (APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		if (Player && !Player->IsInactive() && !FindRunOf(Player) && StartMission(Id, Player))
+		{
+			return;
+		}
 	}
 }
 

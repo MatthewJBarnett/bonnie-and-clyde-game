@@ -40,6 +40,9 @@ private:
 	void Plan(const FBCBuildingInfo& Building);
 	bool Place(const FPending& Item);
 	bool IsWatched(const FVector& Position) const;
+	/** The small game: one person behind the counter of a store. Whoever stood in for the owner leaves when the owner is back. */
+	void ThinCounters();
+	TArray<TWeakObjectPtr<ABCNPCCharacter>> Leaving;
 
 	TMap<FName, FStaffed> Staffed;
 	/** After a robbery or a death nobody works there for a while. */

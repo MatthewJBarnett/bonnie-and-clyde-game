@@ -1019,7 +1019,8 @@ AActor* ABCMissionRun::WakePerson(FBCMissionSlot& Slot, const FTransform& Where)
 			Spawn.Name = Next.Name;
 			Spawn.Seed = Next.Seed;
 		}
-		Person = AI->SpawnNPC(Spawn);
+		Person = Owning ? Owning->TakeGiver(MissionId, Spawn) : nullptr;
+		Person = Person ? Person : AI->SpawnNPC(Spawn);
 	}
 	if (Person && Slot.Def && !Slot.Def->Outfit.IsNone())
 	{

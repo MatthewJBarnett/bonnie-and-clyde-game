@@ -272,6 +272,7 @@ private:
 	UPROPERTY(Replicated) uint16 WoundBits = 0;
 	UPROPERTY(Replicated) TObjectPtr<AActor> GrapplePartner = nullptr;
 	UPROPERTY(Replicated) bool bIsHeld = false;
+	UPROPERTY(ReplicatedUsing = OnRep_Wound) FBCWoundEcho WoundEcho;
 	// ---- To everyone but the owner, who predicts them
 	UPROPERTY(Replicated) uint16 InputBits = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Echo) FBCShotEcho ShotEcho;
@@ -369,6 +370,14 @@ private:
 	double NextThreat = 0.0;
 	/** When this person was last hurt, and when they feel better again. */
 	double HurtAt = -100.0;
+	uint8 WoundSeen = 0;
+	/** Whoever sits at this machine: since when the gun in the hand has been of no use. */
+	double UnusedSince = 0.0;
+	/** Server. Blood on every other machine. */
+	void TellWound(const FBCDamageInfo& Info);
+	/** A gun that nobody needs any more goes away by itself. */
+	void TickPutAway();
+	UFUNCTION() void OnRep_Wound();
 	double NextMend = 0.0;
 	double NextNoise = 0.0;
 	float Choke = 0.f;

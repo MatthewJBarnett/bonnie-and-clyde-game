@@ -15,7 +15,7 @@ import sys
 
 import unreal
 
-from bc import keep
+from bc import keep, parts
 from bc import materials as mat
 
 ART = '/Game/Generated/Art'
@@ -930,6 +930,9 @@ def _build(only, first):
     if not os.path.isdir(mat.SOURCE):
         raise RuntimeError('no SourceArt folder')
     failed = [] if only else build_surfaces(first is not None)
+    # Broken ones that an editor before this one has tried: named at the end, not tried again.
+    broken = {} if only else parts.failures('model/')
+    failed += broken.values()
     todo, stay, places, total = [], [], [], 0
     for area in areas(mat.SOURCE):
         if only and only.split('/')[0] != area.name:
@@ -961,6 +964,8 @@ def _build(only, first):
                 continue
             total += 1
             key = f'model/{area.name}/{name}'
+            if key in broken:
+                continue
             exists = EAL.does_asset_exist(f'{area.assets}/DA_{safe(name)}') or EAL.does_directory_exist(f'{area.assets}/{safe(name)}')
             mark, have = signature(area, row, file), mat.stamps().get(key)
             if have and have != mark and have == signature(area, row, file, True):
@@ -969,28 +974,37 @@ def _build(only, first):
     # Pictures that several models share may have been painted again although no model has changed.
     # That belongs to the whole round, not to the hurried first one.
     looks = {} if only or first is not None else {area.name: pictures(area) for area in places}
-    again = [item for item in stay if item[0].name in looks and looks[item[0].name] != mat.stamps().get('pictures/' + item[0].name)]
+    looked = parts.was_seen()
+    again = [item for item in stay if item[0].name in looks and looks[item[0].name] != mat.stamps().get('pictures/' + item[0].name) and item[4] not in looked]
     log(f'{len(todo)} of {total} models are new or changed, {len(again)} are looked through for changed pictures')
-    done, far = 0, keep.Progress('Buildings, cars and things' if not only else only, len(todo))
+    done, far = 0, parts.Progress('Buildings, cars and things' if not only else only, len(todo))
     with unreal.ScopedSlowTask(max(len(todo) + len(again), 1), 'Importing models') as task:
         for number, (area, row, file, name, key, mark) in enumerate(todo + again):
             task.enter_progress_frame(1, f'{area.name}: {name}')
             try:
                 if number >= len(todo):
                     refresh_materials(area, row, file)
+                    parts.seen(key)
                     continue
                 import_model(area, row, file)
                 mat.note(key, mark)
                 done += 1
             except Exception as e:
                 failed.append(f'{area.name}/{name}: {e}')
+                if number < len(todo):
+                    parts.failed(key, failed[-1])
+                else:
+                    parts.seen(key)
                 unreal.log_error('import_art: ' + failed[-1])
             finally:
                 if number < len(todo):
                     far.step()
-            if done % 20 == 19:
+            if number % 20 == 19:
                 # Hundreds of large meshes do not fit in memory together.
                 unreal.SystemLibrary.collect_garbage()
+            if number + 1 < len(todo) + len(again):
+                # Collecting is not enough: something in the editor keeps hold of what was imported.
+                parts.done()
     for area in places:
         if area.name == 'buildings' and not (only and '/' in only):
             failed += whole_table(area)

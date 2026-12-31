@@ -8,11 +8,9 @@ Come in. Have a look around, and ask me if you need anything.
 If you can't see what you want, I may have it in the back.
 Hello. I'll be with you in a minute.
 Hello. How can I help you today?
-Come in. You're my first customer this hour.
 Take your time. I'm not busy.
 Is there anything special you're looking for?
 Hello. Are you paying cash, or do you want credit?
-Hello. Tell me if you can't reach something.
 The prices are on the labels. Ask me if you can't read them.
 Come in, please. It's nice to have a customer.
 Come in.
@@ -49,10 +47,7 @@ Thank you. Would you like a bag for that?
 Thank you very much.
 Here's your change. Please count it.
 Is there anything else you need?
-That's a good choice. We sell a lot of those.
-Take good care of it.
 Thank you. I hope we'll see you again.
-Be careful. It's heavier than it looks.
 Here you go.
 Thank you kindly.
 Come back soon.
@@ -101,14 +96,9 @@ I think this is stolen, but I'll give you eight dollars for it.
 > greet place_type:bank
 Good morning. Are you here to make a deposit?
 The manager will be with you in a moment. Please take a seat.
-This window's closed. Please go to the next one.
 Do you have an account with us?
 Do you want to put money in, or take some out?
-Please wait your turn. There's a line.
-Please fill out this form first.
-You'll have to see the manager about a loan.
 > plead place_type:bank
-I can't open it! The vault has a time lock!
 Please don't touch the bottom drawer! That sets off the alarm!
 > greet place_type:store
 We have fresh bread today, and canned beans for a nickel.
@@ -199,9 +189,7 @@ You're soaking wet. I'll put your things in a dry sack.
 Come in out of the rain. You can leave your umbrella by the door.
 Hardly anybody comes in when it rains.
 > heat
-I have one cold Coca-Cola left. Would you like it?
 I have the fan on, but it doesn't help much in this heat.
-The butter's melting. I have to sell it today.
 > cold
 Come and stand by the stove. It's freezing outside.
 Shut the door, please. I'm trying to keep the store warm.

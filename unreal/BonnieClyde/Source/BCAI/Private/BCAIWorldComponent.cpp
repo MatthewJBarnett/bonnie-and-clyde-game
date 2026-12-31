@@ -310,6 +310,13 @@ void UBCAIWorldComponent::SetWeather(float Rain, float Dust, float Cold)
 	}
 }
 
+bool UBCAIWorldComponent::IsStreetFull() const
+{
+	const UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
+	const UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>();
+	return (!Crowd || Crowd->IsDrawn()) && (!Traffic || Traffic->IsDrawn());
+}
+
 APawn* UBCAIWorldComponent::SpawnNPC(const FBCAISpawn& Spawn)
 {
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();

@@ -39,7 +39,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1., FaceFill=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
                      # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
                      Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
@@ -789,6 +789,14 @@ def body_space(g):
     return out
 
 
+def face_fill(g, albedo, share=1.):
+    """The white board that film people hold beside the camera. BC.Look.Set FaceFill 0 takes it away."""
+    if not all(hasattr(unreal, 'MaterialExpression' + n) for n in ('EyeAdaptation', 'VertexNormalWS')):
+        unreal.log_warning('materials: this engine lacks a node for the light on faces; they stay dark in the shade')
+        return g.constant((0, 0, 0))
+    return g.code('FaceFill', Albedo=albedo, N=g.node('VertexNormalWS'), V=g.node('CameraVectorWS'), Depth=g.node('PixelDepth'), Eye=g.node('EyeAdaptation'), Night=g.world('Night'), On=g.math('Multiply', g.world('FaceFill'), share))
+
+
 def skin():
     """Faces and hands. The numbers of the object are those of UBCAppearanceComponent. Eyes says where the face is, see face_place(); without it there are no zones and lines."""
     p = profile('SP_BC_Skin', (.91, .55, .43), .12, (1., .37, .2))
@@ -805,7 +813,7 @@ def skin():
                Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .16, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'), Relief=g.world('Pores'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .28, 'Skin'),
-                       SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.1), FuzzRoughness=g.constant(.55))
+                       SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.1), FuzzRoughness=g.constant(.55), EmissiveColor=face_fill(g, k))
     g.finish(slab, ao=(k, 'OutAO'), usage=PEOPLE)
 
 
@@ -833,7 +841,7 @@ def eye():
     k = g.code('Eye', Tex=g.texture('BaseColor', 'White', 'color'), UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), ViewT=view, IrisRadius=g.scalar('IrisRadius', .16, 'Eye'), IrisDepth=g.scalar('IrisDepth', .05, 'Eye'),
                PupilScale=g.scalar('PupilScale', 1., 'Eye'), Limbus=g.scalar('Limbus', .12, 'Eye'), IrisTint=g.vector('IrisTint', (1, 1, 1), 'Eye'), ScleraTint=g.vector('ScleraTint', (.94, .89, .85), 'Eye'), LidShade=g.scalar('LidShade', .28, 'Eye'), TearLine=g.scalar('TearLine', .8, 'Eye'), TearAt=g.scalar('TearAt', .95, 'Eye'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
-                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')))
+                       DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFPScale=g.math('Subtract', 1., (k, 'OutIris')), EmissiveColor=face_fill(g, k, .5))
     g.finish(slab, usage=PEOPLE)
 
 

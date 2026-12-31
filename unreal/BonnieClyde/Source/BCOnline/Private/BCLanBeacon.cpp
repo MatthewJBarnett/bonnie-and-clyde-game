@@ -248,7 +248,9 @@ void FBCLanBeacon::Answer(const FString& Text, const FInternetAddr& From)
 	{
 		return;
 	}
-	const bool bAnybody = Parts[2] == TEXT("*") && Hosted.Access == EBCJoinAccess::Local && BCOnline::IsHomeAddress(From.ToString(false));
+	// At home the name of a game with a code can be seen as well. The code itself is told to nobody who does not know it.
+	const bool bAnybody = Parts[2] == TEXT("*") && (Hosted.Access == EBCJoinAccess::Local || Hosted.Access == EBCJoinAccess::Invited) && BCOnline::IsHomeAddress(From.ToString(false));
+	const bool bKeepsCode = Hosted.Access != EBCJoinAccess::Local && Parts[2] != Hosted.Code;
 	if (!bAnybody && Parts[2] != Hosted.Code)
 	{
 		return;
@@ -264,7 +266,7 @@ void FBCLanBeacon::Answer(const FString& Text, const FInternetAddr& From)
 	{
 		return;
 	}
-	const FString Reply = FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%d|%d|%d|%s|%s"), AnswerTag, *Parts[1], *BCOnline::Prove(HostedSecret, Parts[1]), *Hosted.GameId, *Hosted.Code,
+	const FString Reply = FString::Printf(TEXT("%s|%s|%s|%s|%s|%d|%d|%d|%d|%s|%s"), AnswerTag, *Parts[1], *BCOnline::Prove(HostedSecret, Parts[1]), *Hosted.GameId, bKeepsCode ? TEXT("") : *Hosted.Code,
 		Hosted.Generation, HostedPort, Hosted.Players, static_cast<int32>(Hosted.Access), *Hosted.Version, *BCOnline::EncodeName(Hosted.HostName));
 	Send(AnswerSocket, Reply, From);
 }

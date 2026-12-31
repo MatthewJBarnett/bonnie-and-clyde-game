@@ -49,8 +49,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	};
 	// Whoever holds a gun needs its keys now: before the job, in trouble, and while others speak.
 	const bool bGun = !Hud.bHolstered && !Hud.bInCar && BCWeapons::HasRounds(Hud.Weapon);
-	const bool bAimStays = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1;
-	if (bGun && (Hud.HintLife <= 0.f || Hud.HintAge >= 1.5f) && Teach(TEXT("gun"), bAimStays ? TEXT("{Aim} to aim, {Fire} to shoot, {Reload} to reload.")
+	const bool bAimStays = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1 && GetSetting(TEXT("input.mouse_now"), 0.f) < 0.5f;
+	if (bGun && (Hud.HintLife <= 0.f || Hud.HintAge >= 1.5f) && Teach(TEXT("gun"), bAimStays ? TEXT("{Fire} to shoot, {Reload} to reload, {Aim} to aim.")
 		: TEXT("Hold {Aim} to aim. {Fire} to shoot, {Reload} to reload.")))
 	{
 		return;
@@ -137,8 +137,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (!bGamepad && !Hud.bHolstered && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1 && UBCUISettings::Get()->WasHintSeen(TEXT("gun"))
-		&& Teach(TEXT("trackpad"), TEXT("{Aim} starts and stops aiming. {Fire} shoots.")))
+	if (bAimStays && Hud.bAiming && UBCUISettings::Get()->WasHintSeen(TEXT("gun"))
+		&& Teach(TEXT("trackpad"), TEXT("Press {Aim} again to stop aiming.")))
 	{
 		return;
 	}
@@ -203,9 +203,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	// Soon after the job: there is no goal and no mark any more, and in the small game no other job either.
-	const bool bTownGame = BCTestMap::IsTownGame(GetPlayWorld());
-	if (First.Free > (bTownGame ? 6.f : 30.f) && IsTownOpen() && Teach(TEXT("free"), bTownGame ? TEXT("The town is yours. Rob a store or steal a car.") : TEXT("You are free now. {Journal} shows all jobs.")))
+	// In the small game the line of the goal says it: "Rob a store" (SayNow).
+	if (First.Free > 30.f && !BCTestMap::IsTownGame(GetPlayWorld()) && Teach(TEXT("free"), TEXT("You are free now. {Journal} shows all jobs.")))
 	{
 		return;
 	}
@@ -279,6 +278,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 	{
 		First.Told = World;
 		First.Lines = 0;
+		First.bStoreDone = false;
 		First.Played = 0.f;
 		First.Jobs.Reset();
 		First.NextIdea = 0.f;
@@ -345,7 +345,7 @@ bool UBCUISubsystem::SayWhatElse()
 	};
 	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
 	{
-		if (Tell(TEXT("gv_shops"), TEXT("Every store has a cash register. Aim at the clerk.")))
+		if (Tell(TEXT("gv_shops"), TEXT("To rob a store, aim at the clerk with {Aim}.")))
 		{
 			return true;
 		}

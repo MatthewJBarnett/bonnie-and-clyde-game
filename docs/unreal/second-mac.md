@@ -31,9 +31,22 @@ Assets are written without a picture for the content browser (`UBCEditorLibrary:
 **Back to the slow ways**, if one of the short ones is ever at fault, in front of `second_mac.sh`: `BC_BATCH=1` writes each asset at once, `BC_ORDER=whole` makes everything before one can play, `ASSETS=again` makes everything anew.
 **Not done:** several Unreal editors at the same time, each for a part of the people. It might take a third of the time with 64 GB of memory, but all people hang on one skeleton file, and two programs would write it. Rather hand the finished people over, below.
 
+### The first time without typing, step by step
+For a Mac that has an old copy of `main` and Unreal. By the files, tried only with a stand-in for Unreal on Linux, never on a Mac.
+1. Open **Get the game.zip**, then double-click **Get the game.command**. macOS stops it once: click **Done**, not Move to Trash.
+2. System Settings, Privacy & Security, scroll down, **Open Anyway**, and confirm with the password or the finger.
+3. If macOS asks whether **Terminal** may open files in Downloads, Desktop or Documents: **Allow**.
+4. If the game or Unreal is open, the window asks to close it. That comes in the first minute, so stay until it says "Your Mac now builds the game".
+5. Then go away for **2 to 3 hours**: an estimate, measured on no Mac. The Mac is plugged in, its lid is open. Unreal opens and closes by itself.
+6. The game opens by itself and prepares the town for some more minutes. If macOS asks about the **local network** or **incoming connections**: Allow.
+
+**What stops it, and what does not:** a closed lid only pauses. Without internet it tries again for ten minutes at the beginning and for about half an hour while it fetches pictures and models. After that, or after a restart, a double click on **Update and Play** goes on. It needs 30 GB of free disk. What was imported before stays; only what has changed is made again. If the first update fails, the old game is not started, because that is the one that did not work.
+
+**The shorter way is the app** ([packaging.md](packaging.md)), because it needs no Unreal, no import and no waiting. But it has to come from the other Mac: by AirDrop or a stick when both are in one place, otherwise over the private network, which takes as long as the slower of the two connections needs for several gigabytes (not measured). It needs Open Anyway as well.
+
 ### Without typing: `Update and Play.command`
 Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine when all of it is there. `Play Grapevine.command` plays without looking for anything new. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
-A Mac whose copy is older than this file gets it once by pasting: `cd ~/bonnie-and-clyde-game && git fetch --depth 1 origin main && git checkout FETCH_HEAD -- "Update and Play.command"`.
+A Mac whose copy is older than this file gets it once by pasting: `cd ~/bonnie-and-clyde-game && git fetch --depth 1 origin play && git checkout FETCH_HEAD -- "Update and Play.command"`.
 When a version does not compile on this Mac all the same (5.8 and 5.9 differ), everything goes back to the version that ran before, which is started at once; the errors are on the clipboard for Claude. That version is not tried again, only the next one. What went before is kept as `refs/play/before` and in `Saved/Before update`.
 
 **The game from before.** If it was complete, the update keeps a copy in `Saved/Old game` (copy-on-write, it takes room only for what the new version changes). It is started when the new version does not compile, cannot be made completely or crashes within five minutes. While something is being built, no game runs. If the game on this Mac was only half there, no copy is kept.
@@ -45,14 +58,14 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 | still making the large map and the app | wait, or press Return; the update goes on with it afterwards |
 | the game or Unreal is open | close it, or press Return when there is no such window |
 | Unreal has not written anything for ten minutes | press Return; it is not closed without that |
-| could not reach GitHub; art did not arrive | check the internet, double-click again. After the lid was closed it tries again by itself first |
+| could not reach GitHub; art did not arrive | check the internet, double-click again. It has tried again by itself before it says this |
 | only .. GB left | make room |
 | this Mac still needs: .. | a click in Xcode or in the Epic Games Launcher, described there |
 | does not compile; not complete | Command + V in the chat with Claude |
 | no version has been released yet | the lead has to make the branch `play` |
 
-**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 1 to 1 1/2 hours** with some reserve until the game starts. If the step for people never ended there, up to 55 minutes more. A break does no harm: closing the window stops nothing, a closed lid only pauses, and after a restart of the Mac a second double click goes on; a half-finished compile keeps its files, an import loses at most the last group. Models that are imported and people that are dressed stay.
-`Update and Play.command` is not on a Mac that was set up from `main`. **`tools/first-update/Get the game.zip`** brings it: send it, the owner opens it and double-clicks `Get the game.command` once. It finds the game's folder in the home folder, fetches that one file from `play` (or from `main` while there is no `play`) and starts it. Sent bare, without the zip, the file would lose the right to be started. After a change of `Get the game.command` make the zip anew, with that right kept.
+**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 1 to 1 1/2 hours** when nothing goes wrong, so say 2 to 3 hours to whoever waits. If the step for people never ended there, up to 55 minutes more. A break does no harm: closing the window stops nothing, a closed lid only pauses, and after a restart of the Mac a second double click goes on; a half-finished compile keeps its files, an import loses at most the last group. Models that are imported and people that are dressed stay.
+`Update and Play.command` is not on a Mac that was set up from `main`. **`tools/first-update/Get the game.zip`** brings it: send it, the owner opens it and double-clicks `Get the game.command` once. It finds the game's folder in the home folder, or with Spotlight elsewhere, fetches that one file from `play`, never from `main`, and starts it. So the branch `play` has to be there **before** the zip is opened. Sent bare, without the zip, the file would lose the right to be started. After a change of `Get the game.command` make the zip anew, with that right kept.
 macOS stops a file from the internet once. From Apple's help and guides for macOS 15 to 27, which speak of apps; **not tried with a file like this one on macOS 27:**
 1. Double-click. A window says that Apple could not verify the file. Click **Done**, not Move to Trash.
 2. Apple menu, **System Settings**, **Privacy & Security**, scroll down to Security. Beside the name of the file click **Open Anyway** (it stays there for about an hour).
@@ -89,7 +102,7 @@ Read in the code that was played on 31 December, step by step, when it has not r
 4. `git push origin HEAD:refs/heads/play`. The first time this makes the branch.
 5. Back to an earlier version when something is wrong: `git push --force-with-lease origin <commit>:refs/heads/play`. The Macs follow back as well. Saved games of the newer version may then not open.
 
-Never commit on `play` itself. Until the branch exists, `Update and Play.command` says that nothing has been released and starts what is there.
+Never commit on `play` itself. Until the branch exists, `Update and Play.command` says that nothing has been released, and starts a version that was released before, if there is one.
 
 ### Which art belongs to which code
 `docs/unreal/art.json` names one commit for each branch `art-*`. `second_mac.sh` fetches exactly these, so nobody has new code with old art or the other way round. Whoever pushes art that the code needs: `tools/art-list.sh take cast people`, in the same commit as the code. `tools/art-list.sh` alone says what is newer on GitHub. If something does not arrive, `second_mac.sh` stops before it compiles, and `Update and Play.command` starts the version that ran before. Whoever makes art on this computer: `SKIP_ART=1`.

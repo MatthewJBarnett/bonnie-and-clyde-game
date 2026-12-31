@@ -191,6 +191,8 @@ private:
 	void ClearFacing();
 	void TurnTo(float Yaw, float DeltaTime);
 	void SetSpeed(float Speed);
+	/** As last asked for, before wounds. */
+	float WantedSpeed = 0.f;
 	IBCCombatantInterface* GetCombatant() const;
 	ABCNPCController* GetMind() const;
 	float Now() const;

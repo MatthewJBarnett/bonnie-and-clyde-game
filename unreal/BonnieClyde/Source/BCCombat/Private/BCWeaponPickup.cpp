@@ -152,7 +152,7 @@ void ABCWeaponPickup::GetInteractOptions(const APawn* By, TArray<FBCInteractOpti
 {
 	FBCInteractOption& Option = Out.AddDefaulted_GetRef();
 	Option.Action = FName(TEXT("take_weapon"));
-	Option.Label = FText::Format(NSLOCTEXT("BCCombat", "TakeWeapon", "Take {0}"), GetInteractName());
+	Option.Label = FText::Format(NSLOCTEXT("BCCombat", "TakeWeapon", "Take {0}"), Weapon == FBCWeapons::Find(TEXT("shotgun")) ? FText::FromString(TEXT("shotgun")) : GetInteractName());
 	Option.Range = 230.f;
 }
 

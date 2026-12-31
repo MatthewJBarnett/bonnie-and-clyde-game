@@ -25,6 +25,7 @@
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -537,6 +538,32 @@ void ABCPickup::BeginPlay()
 {
 	Super::BeginPlay();
 	OnRep_Item();
+	if (HasAuthority() && PickupId.IsNone())
+	{
+		// A moment on the ground first, so that one sees it fall.
+		GetWorldTimerManager().SetTimer(TouchTimer, this, &ABCPickup::LetTouch, 0.5f, false);
+	}
+}
+
+void ABCPickup::LetTouch()
+{
+	// The capsules of people do not feel the channel "Pickup".
+	Touch->SetCollisionObjectType(ECC_WorldDynamic);
+	Touch->OnComponentBeginOverlap.AddDynamic(this, &ABCPickup::OnTouched);
+	Touch->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	Touch->SetGenerateOverlapEvents(true);
+	// Last: whoever stands there already is found by this.
+	Touch->SetSphereRadius(60.f, true);
+}
+
+void ABCPickup::OnTouched(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	APawn* Person = Cast<APawn>(OtherActor);
+	if (Person && Person->GetPlayerState() && !IsHelpless(Person))
+	{
+		FText Unused;
+		OnInteract(Person, TEXT("take"), 0, Unused);
+	}
 }
 
 void ABCPickup::OnRep_Item()

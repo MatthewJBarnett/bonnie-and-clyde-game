@@ -218,6 +218,7 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		ServerTick(DeltaSeconds);
 	}
 	TickGroundHold();
+	TickStep();
 
 	const bool bWantRagdoll = !ActiveSeat.Vehicle && GetMesh()->GetSkeletalMeshAsset()
 		&& (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || GetServerTime() < Knock.Until || GetWorld()->GetTimeSeconds() < LimpUntil);
@@ -492,6 +493,11 @@ void ABCCharacter::WatchCondition()
 		}
 		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and five seconds later they stand at the doctor's.
 		Down.End = Now + (bTown ? (Helpers > 0 ? 20.f : 0.f) : Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
+		if (bTown && !IsPlayerControlled())
+		{
+			// The partner of somebody who plays alone: eight seconds, or a hand.
+			Down.End = Now + 8.f;
+		}
 		SetEmotion(EBCEmotion::Pain);
 		ResetHelpless();
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
@@ -566,6 +572,14 @@ void ABCCharacter::TickDown()
 			}
 			BCPair::StandUp(this, By);
 			RaiseEvent(BCCharacterTags::Revived, By, this, Look.CastId, 0.f);
+		}
+	}
+	else if (bPlayerSide && Now >= Down.End && !IsPlayerControlled() && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// Never dead, and nobody waits for them: they get up and come after.
+		if (IBCCombatantInterface* Combatant = GetCombatant())
+		{
+			Combatant->Revive(Combatant->GetMaxHealth() * 0.5f);
 		}
 	}
 	else if (bPlayerSide && Now >= Down.End)
@@ -1608,6 +1622,66 @@ void ABCCharacter::TurnTowards(const FVector& At, AActor* Whom)
 	{
 		Lens->TakeIn(Whom);
 	}
+}
+
+void ABCCharacter::StepBefore(const FVector& Hand, const FVector& Front)
+{
+	StepUntil = 0.0;
+	if (!IsLocallyControlled() || ActiveSeat.Vehicle || Dragging || !CanAct() || BCMovement->bWantsAim || BCMovement->MovementMode != MOVE_Walking || !BCMovement->IsBCMode(EBCMoveMode::None))
+	{
+		return;
+	}
+	const FVector From = GetActorLocation();
+	const FVector Off = FVector(From.X - Hand.X, From.Y - Hand.Y, 0.0);
+	FVector Side = Off.GetSafeNormal();
+	// From the front one stands straight before it. Whoever reaches over the counter stays on their side of it.
+	if (!Front.IsNearlyZero() && (Side.IsNearlyZero() || FVector::DotProduct(Side, Front) > 0.3))
+	{
+		Side = Front;
+	}
+	if (Side.IsNearlyZero())
+	{
+		return;
+	}
+	const double Arm = 62.0 * GetMesh()->GetRelativeScale3D().Z;
+	FVector Place = FVector(Hand.X, Hand.Y, From.Z) + Side * Arm;
+	const double Far = FVector::Dist2D(From, Place);
+	if (Far < 10.0 || Far > 110.0)
+	{
+		return;
+	}
+	// Up to whatever stands in between, no further.
+	const UCapsuleComponent& Capsule = *GetCapsuleComponent();
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule.GetScaledCapsuleRadius() * 0.9f, Capsule.GetScaledCapsuleHalfHeight() * 0.8f);
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCStep), false, this);
+	FHitResult Hit;
+	if (GetWorld()->SweepSingleByChannel(Hit, From, Place, FQuat::Identity, ECC_Pawn, Shape, Params))
+	{
+		if (Hit.bStartPenetrating || Hit.Time * Far < 10.0)
+		{
+			return;
+		}
+		Place = FMath::Lerp(From, Place, static_cast<double>(Hit.Time));
+	}
+	StepPlace = Place;
+	StepUntil = GetWorld()->GetTimeSeconds() + 0.65;
+}
+
+void ABCCharacter::TickStep()
+{
+	if (StepUntil <= 0.0)
+	{
+		return;
+	}
+	const FVector To = FVector(StepPlace.X - GetActorLocation().X, StepPlace.Y - GetActorLocation().Y, 0.0);
+	const double Far = To.Size();
+	if (Far < 5.0 || GetWorld()->GetTimeSeconds() > StepUntil || !CanAct() || ActiveSeat.Vehicle || BCMovement->bWantsAim || BCMovement->MovementMode != MOVE_Walking)
+	{
+		StepUntil = 0.0;
+		return;
+	}
+	// At a walk, slower at the end.
+	AddMovementInput(To / Far, static_cast<float>(FMath::Clamp(Far / 80.0, 0.12, 0.34)));
 }
 
 void ABCCharacter::StartReach(FName Clip, bool bLoop, const FVector& At, float Age)

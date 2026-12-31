@@ -1,6 +1,7 @@
 #!/bin/bash
 # The first check after compiling, without a person: is this build worth playing? Under 60 minutes, usually about 38.
 #   Scripts/check_next.sh                 everything
+#   Scripts/check_next.sh short           is the short game fit to be given away? The bank and twelve more, in 15 minutes at most. Table and pictures: Saved/CheckNext/morning
 #   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught bank two
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
@@ -20,6 +21,10 @@ done
 
 SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught"
 ALL="$SOLO bank two"
+# What the short game is made of. People are talked to and robbed before anybody is shot, or the street would be empty.
+SHORT="start title newgame hud talk rob mug jack shoot runover arrest shot save load"
+ORDER="$SOLO"; IS_SHORT=0
+if [ "${1:-}" = short ]; then IS_SHORT=1; ORDER="$SHORT"; set -- $SHORT bank; MINUTES="${MINUTES:-15}"; BANK_SECONDS="${BANK_SECONDS:-300}"; fi
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "No such test: $name. There are: $ALL" >&2; exit 2 ;; esac; done
 OUT="$PWD/Saved/CheckNext"; STEPS="$OUT/steps.txt"; RESULTS="$OUT/results.txt"
@@ -64,7 +69,8 @@ limit_of() { # seconds without news from this step: its own limit, and the time 
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 
 # ---------------------------------------------------------------- one player, one program, step after step
-TODO=""; for name in $SOLO; do case " $WANTED " in *" $name "*) TODO="$TODO $name" ;; esac; done
+alone() {
+TODO=""; for name in $ORDER; do case " $WANTED " in *" $name "*) TODO="$TODO $name" ;; esac; done
 TODO="${TODO# }"; STARTS=0; TITLE=1
 case " $TODO " in *" title "*|*" newgame "*) ;; *) TITLE=0 ;; esac
 while [ -n "$TODO" ]; do
@@ -108,6 +114,7 @@ while [ -n "$TODO" ]; do
 	# Whatever is left after a clean end would only be asked for again.
 	if [ "$FINISHED" = 1 ] && [ -n "$TODO" ]; then for name in $TODO; do result "not run" "$name" "the program did not begin it"; done; TODO=""; fi
 done
+}
 
 # ---------------------------------------------------------------- the bank job, alone and with a second program that joins
 bank() { # name, test, longest time in seconds
@@ -141,9 +148,47 @@ bank() { # name, test, longest time in seconds
 	{ echo "== $name"; grep -o "SLICE .*" "$log" 2>/dev/null | awk '!seen[$0]++'; [ "$test" = TwoPlayers ] && grep -o "SLICE .*" "$guest" 2>/dev/null | awk '!seen[$0]++'; } >>"$OUT/bank_steps.txt"
 }
 touch "$RESULTS.mark"
+# In the short check the bank comes first: it matters most, and the time may run out.
+[ "$IS_SHORT" = 1 ] || alone
 case " $WANTED " in *" bank "*) bank bank Alone "${BANK_SECONDS:-540}" ;; esac
+[ "$IS_SHORT" = 0 ] || alone
 case " $WANTED " in *" two "*) bank two TwoPlayers "${TWO_SECONDS:-720}" ;; esac
 [ -d Saved/Screenshots ] && find Saved/Screenshots -name 'Slice*.png' -newer "$RESULTS.mark" -exec cp {} "$OUT/" \;
+
+# ---------------------------------------------------------------- a table for docs/MORNING.md, with a picture of each
+label_of() {
+	case "$1" in
+		start) echo "The game starts" ;; title) echo "First page" ;; newgame) echo "New game" ;; hud) echo "Map, compass and gun on the screen" ;; talk) echo "Talking to people" ;;
+		bank) echo "The bank job, from start to pay" ;; rob) echo "Robbing the store" ;; mug) echo "Robbing somebody in the street" ;; jack) echo "Taking a car from its driver" ;;
+		shoot) echo "Shooting somebody" ;; runover) echo "Hitting people with a car" ;; arrest) echo "Being arrested" ;; shot) echo "Dying" ;; save) echo "Saving" ;; load) echo "Loading" ;; *) echo "$1" ;;
+	esac
+}
+picture_of() { # the moment that matters, or how the step ended
+	local found="" file
+	if [ "$1" = bank ]; then set -- SliceEnd_Alone_host SliceMoney_host; else set -- "$1_yes" "$1_moment" "$1_NO"; fi
+	for file in "$@"; do [ -f "$OUT/$file.png" ] && found="$OUT/$file.png"; done
+	echo "$found"
+}
+MORNING="$OUT/morning"
+if [ -d "$MORNING" ]; then mkdir -p "$OUT/before_$BEGAN"; mv "$MORNING" "$OUT/before_$BEGAN/"; fi
+mkdir -p "$MORNING"
+{
+	echo "| What | Works | What happened | Picture |"
+	echo "|---|---|---|---|"
+	for name in bank $ORDER; do
+		ROW="$(awk -F'\t' -v name="$name" '$2 == name {print $1 "\t" $3; exit}' "$RESULTS")"
+		[ -n "$ROW" ] || continue
+		STATE="${ROW%%$'\t'*}"; SAID="${ROW#*$'\t'}"; SAID="${SAID%% | *}"; SAID="$(printf '%s' "$SAID" | tr '|' '/')"
+		[ "$name" != bank ] || SAID="the whole job is played with the keys, step by step: $SAID"
+		case "$STATE" in passed) STATE=yes ;; failed) STATE="**no**" ;; *) STATE="not tried" ;; esac
+		LINK=""; FROM="$(picture_of "$name")"
+		if [ -n "$FROM" ]; then
+			if command -v sips >/dev/null && sips -s format jpeg "$FROM" --out "$MORNING/$name.jpg" >/dev/null 2>&1; then FILE="$name.jpg"; else cp "$FROM" "$MORNING/$name.png"; FILE="$name.png"; fi
+			LINK="[picture](unreal/shots/check/$FILE)"
+		fi
+		echo "| $(label_of "$name") | $STATE | $SAID | $LINK |"
+	done
+} >"$MORNING/table.md"
 
 # ---------------------------------------------------------------- one short file
 count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS"; }
@@ -154,7 +199,8 @@ count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS
 		[ "$(count "$what")" = 0 ] || { echo; echo "$what" | tr '[:lower:]' '[:upper:]'; awk -F'\t' -v what="$what" '$1 == what {printf "  %-8s %s\n", $2, $3}' "$RESULTS"; }
 	done
 	grep -h "SLICE measured" "$OUT/bank_steps.txt" 2>/dev/null | sed 's/^SLICE measured/  police  /' | sort -u
-	echo; echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Every line of the conversations: talk.txt. Logs: *.log"
+	echo; echo "For docs/MORNING.md: Saved/CheckNext/morning/table.md. Its pictures lie beside it and belong into docs/unreal/shots/check."
+	echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Every line of the conversations: talk.txt. Logs: *.log"
 } | sed "s#$HOME#~#g" >"$OUT/send_back.txt"
 echo; cat "$OUT/send_back.txt"
 [ "$(count failed)" = 0 ] && [ "$(count 'not run')" = 0 ]

@@ -72,6 +72,22 @@ Weapon table: `BCWeaponTypes.cpp`. **Its order is part of the network protocol; 
 Players take 36% of bullet, 42% of pellet and 55% of blast damage. Head x3 (x1.7 on players), limbs x0.55. A leg wound slows to 68% for 14 s, an arm wound widens the cone x1.7. Fists, bat, gun butt and choking knock out for 16 to 45 s. Parry window 0.22 s. Fires spread to wood, hay, grass, cloth and paper, six steps at most, faster downwind, not when wetter than 0.65.
 Cast multipliers used: `weaponSpread driveByAccuracy magazine suppression meleeDamage damageTaken`, and the shooting skill for cone, recoil and reload.
 
+## What makes shooting feel good
+Compared with GTA by reading the code, 31 December. "Added" is written and not compiled.
+
+| What | Here | State |
+|---|---|---|
+| A hit | red marks around the cross for 0.3 s, longer for the head; a car: white | red added |
+| A kill | the same, thicker, with a ring, and a deeper sound | was there |
+| Sound and flash | in the frame of the click: the controller reads it before physics, the gun fires after it. The first click with the gun away only draws, 0.35 s | was there |
+| Recoil | 35 % is a jolt of the picture that springs back. The rest turns the gun, and 60 % of that comes back from 0.14 s after the last shot (half of it in 0.1 s) | was there |
+| Empty | loads by itself after 0.35 s, or the time between two shots if that is longer | was there |
+| Camera while aiming | 165 cm behind instead of 335, lens 62 degrees instead of 82 | was there |
+| Shooting out of a run | the run ends in the same frame, no pause | was there |
+| Gun away by itself | after 20 s without aiming, shooting, loading, a person under the cross, bullets near by, a wound or the police. Not in a car | added |
+| Blood of somebody else's shot, for a guest | `WoundEcho` on whoever was hit | added |
+| Running people who are hit | 35 % of their speed for 0.7 s, at once (`WantedSpeed`) | added |
+
 ## Check when compiling
 Compared with Epic's 5.8 API pages on 30 December 2026 and found right: `UDynamicMeshComponent` (`SetMesh`, `SetSimpleCollisionShapes`, `CollisionType`), `FMeshNormals::InitializeOverlayToPerTriangleNormals`, the overloads used on instanced meshes, `EGameplayModOp` value 0 (`AddBase`), `FOverlapResult::ItemIndex`, `GetPingInMilliseconds`, `SetNetUpdateFrequency`, `EAllowShrinking`, `LineTraceComponent`, the ability system calls, decals, Niagara, lights. The pages tell signatures, not behaviour.
 

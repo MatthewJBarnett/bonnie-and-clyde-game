@@ -1,7 +1,10 @@
 #include "BCFall.h"
 
 #include "BCLog.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -267,15 +270,28 @@ namespace
 		const double Now = Body.GetWorld()->GetTimeSeconds();
 		State.Most = FMath::Max(State.Most - 500.0 * FMath::Max(0.0, Now - State.Struck), Speed);
 		State.Struck = Now;
+		State.Slide = -1.0;
+		State.bCounted = false;
 	}
 
 	/**
 	 * A car pushes whoever lies half in it, and at 90 km/h they went on for 50 m without coming to rest (31 December).
 	 * To the sides and up no part is faster than what sent them over, a third more for the arms; and a body that slides on a road loses at least 5 m/s every second. Down it falls as it likes.
 	 */
-	void Brake(USkeletalMeshComponent& Body, const FBCFallState& State)
+	void Brake(USkeletalMeshComponent& Body, FBCFallState& State, float DeltaSeconds)
 	{
 		const double Since = Body.GetWorld()->GetTimeSeconds() - State.Struck;
+		const FVector Hips = Body.GetPhysicsLinearVelocity(FName(TEXT("hips")));
+		FVector Less = FVector::ZeroVector;
+		// Not while a bumper pushes them to the side: held back, they would stay before it.
+		if (State.Most > 600.0 && Since > 0.9 && FMath::Abs(Hips.Z) < 200.0 && Body.GetWorld()->GetTimeSeconds() - State.PushedAt > 0.3)
+		{
+			// Whatever the road is made of, 9 m/s are gone every second, and after four seconds they lie. All parts together, so that arms and legs still fall as they like.
+			const double Pace = Hips.Size2D();
+			State.Slide = FMath::Max(0.0, (State.Slide < 0.0 ? Pace : FMath::Min(State.Slide, Pace)) - 900.0 * DeltaSeconds);
+			const double Allowed = FMath::Min(State.Slide, Since > 2.5 ? FMath::Max(0.0, 4.0 - Since) * 530.0 : 2600.0);
+			Less = Pace > Allowed + 1.0 ? FVector(Hips.X, Hips.Y, 0.0) * (1.0 - Allowed / Pace) : FVector::ZeroVector;
+		}
 		const double Most = Since < 8.0 ? FMath::Max(400.0, State.Most * 1.3 + 150.0 - 500.0 * FMath::Max(0.0, Since - 0.3)) : 2600.0;
 		for (FBodyInstance* One : Body.Bodies)
 		{
@@ -284,12 +300,54 @@ namespace
 				continue;
 			}
 			const FVector Speed = One->GetUnrealWorldVelocity();
-			const FVector Flat = FVector(Speed.X, Speed.Y, 0.0).GetClampedToMaxSize(Most);
+			const FVector Flat = FVector(Speed.X - Less.X, Speed.Y - Less.Y, 0.0).GetClampedToMaxSize(Most);
 			const FVector Kept(Flat.X, Flat.Y, FMath::Clamp(Speed.Z, -3500.0, Most));
 			if (!Kept.Equals(Speed, 1.0))
 			{
 				One->SetLinearVelocity(Kept, false);
 			}
+		}
+	}
+
+	/** A car that drives on would push whoever lies before its bumper along for 50 m. They slide off it, to the side they are nearer to and a little up. The metal stays solid. */
+	void PushAside(USkeletalMeshComponent& Body, FBCFallState& State)
+	{
+		const UWorld* World = Body.GetWorld();
+		const double Now = World->GetTimeSeconds();
+		if (Now - State.Struck > 3.0)
+		{
+			State.bByCar = false;
+			return;
+		}
+		if (Now < State.AsideAt)
+		{
+			return;
+		}
+		constexpr double Step = 0.05;
+		State.AsideAt = Now + Step;
+		const FVector Here = Body.GetBoneLocation(FName(TEXT("hips")));
+		TArray<FOverlapResult> Found;
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCFallAside), false, Body.GetOwner());
+		World->OverlapMultiByObjectType(Found, Here, FQuat::Identity, FCollisionObjectQueryParams(ECC_Vehicle), FCollisionShape::MakeSphere(60.f), Query);
+		for (const FOverlapResult& One : Found)
+		{
+			const AActor* Car = One.GetActor();
+			const FVector Drives = Car ? Car->GetVelocity() * FVector(1.0, 1.0, 0.0) : FVector::ZeroVector;
+			const FVector Ahead = Drives.GetSafeNormal();
+			// Only one that comes on, and only before it.
+			if (Drives.SizeSquared() < FMath::Square(200.0) || FVector::DotProduct(Here - Car->GetActorLocation(), Ahead) < 0.0)
+			{
+				continue;
+			}
+			State.PushedAt = Now;
+			State.Slide = -1.0;
+			const FVector Right(-Ahead.Y, Ahead.X, 0.0);
+			const FVector Off = FVector::DotProduct(Here - Car->GetActorLocation(), Right) >= 0.0 ? Right : -Right;
+			if (FVector::DotProduct(Body.GetPhysicsLinearVelocity(FName(TEXT("hips"))), Off) < 450.0)
+			{
+				Body.SetAllPhysicsLinearVelocity((Off * 1400.0 + FVector(0.0, 0.0, 500.0)) * Step, true);
+			}
+			return;
 		}
 	}
 
@@ -395,12 +453,14 @@ void BCFall::Strike(USkeletalMeshComponent& Body, FBCFallState& State, const FVe
 	Allow(Body, State, How == EBCFallHow::Bullet ? FMath::Max(Whole.Size(), 450.0) : Whole.Size());
 	if (How == EBCFallHow::Car)
 	{
+		State.bByCar = true;
 		double Floor = TNumericLimits<double>::Max();
 		ForEachPart(Body, [&Floor](int32, FName, const FVector& Place) { Floor = FMath::Min(Floor, Place.Z); });
 		ForEachPart(Body, [&Body, &Whole, Floor](int32, FName Bone, const FVector& Place)
 		{
 			// Below the edge of the hood they go with the car at once. The chest and the head stay behind and come down on it.
-			const double Share = FMath::GetMappedRangeValueClamped(FVector2D(60.0, 125.0), FVector2D(1.0, 0.35), Place.Z - Floor);
+			// Not much: with a third of the speed the car drove into them and pushed them along for 48 m.
+			const double Share = FMath::GetMappedRangeValueClamped(FVector2D(60.0, 125.0), FVector2D(1.0, 0.7), Place.Z - Floor);
 			Body.SetPhysicsLinearVelocity(FVector(Whole.X * Share, Whole.Y * Share, Whole.Z * (0.5 + 0.5 * Share)), false, Bone);
 		});
 	}
@@ -438,13 +498,22 @@ void BCFall::Strike(USkeletalMeshComponent& Body, FBCFallState& State, const FVe
 	}
 }
 
+FVector BCFall::ThrownByCar(const FVector& Ahead, const FVector& Aside, float Metres)
+{
+	// By numbers, with the shares of Strike and 0.75 of friction: 3 m at 15 km/h, 8 at 40, 15 at 65, 22 at 90. The table is in docs/unreal/vehicles.md.
+	const double Speed = FMath::Max(0.f, Metres);
+	const double Along = FMath::Min(3.6 + 0.6 * Speed, 1.4 * Speed);
+	const double Up = FMath::GetMappedRangeValueClamped(FVector2D(4.0, 25.0), FVector2D(1.2, 4.6), Speed);
+	const double Across = FMath::GetMappedRangeValueClamped(FVector2D(3.0, 11.0), FVector2D(2.6, 3.4), Speed);
+	return Ahead * Along + Aside * Across + FVector(0.0, 0.0, Up);
+}
+
 void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float DeltaSeconds, bool bAlive)
 {
 	if (!Body.IsSimulatingPhysics())
 	{
 		return;
 	}
-	Brake(Body, State);
 	const FName Hips(TEXT("hips"));
 	const double Pace = Body.GetPhysicsLinearVelocity(Hips).Size();
 	if (State.bResting)
@@ -457,7 +526,16 @@ void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float Delta
 		State.bResting = false;
 		State.StillFor = 0.f;
 		State.Since = Body.GetWorld()->GetTimeSeconds() - 1.0;
+		// A second and a half, and they lie again.
+		State.Struck = Body.GetWorld()->GetTimeSeconds() - 2.5;
+		State.Slide = -1.0;
 		GFalling.AddUnique(&Body);
+	}
+	// Not before this: whoever lies is left alone.
+	Brake(Body, State, DeltaSeconds);
+	if (State.bByCar)
+	{
+		PushAside(Body, State);
 	}
 	const double Age = Body.GetWorld()->GetTimeSeconds() - State.Since;
 	if ((State.WaterIn -= DeltaSeconds) <= 0.f)
@@ -488,17 +566,33 @@ void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float Delta
 		State.bHeavy = true;
 		SetFallDamping(Body, 1.5f, 8.f);
 	}
-	State.StillFor = Age > 0.6 && Pace < 12.0 && Body.GetPhysicsLinearVelocity(FName(TEXT("head"))).SizeSquared() < 625.0 ? State.StillFor + DeltaSeconds : 0.f;
+	const FName Head(TEXT("head"));
+	const FVector HeadSpeed = Body.GetPhysicsLinearVelocity(Head);
+	// Whoever lies flat only has to be slow. Whoever sits or leans has to be quite still, or they would stop halfway down.
+	const bool bFlat = Body.GetBoneLocation(Head).Z - Body.GetBoneLocation(Hips).Z < 40.0;
+	const bool bStill = Pace < 12.0 && HeadSpeed.SizeSquared() < 625.0;
+	State.StillFor = Age > 0.6 && (bStill || (bFlat && Pace < 60.0 && HeadSpeed.SizeSquared() < FMath::Square(90.0))) ? State.StillFor + DeltaSeconds : 0.f;
 	// Whoever is caught in a door or between two cars never lies quite still. Not while they fall or are dragged along.
-	const bool bEnough = (Age > 6.0 && Pace < 60.0) || (Age > 12.0 && Pace < 250.0);
-	if (State.StillFor < 0.5f && !bEnough)
+	const double Struck = Body.GetWorld()->GetTimeSeconds() - State.Struck;
+	const bool bEnough = (Struck > 4.0 && FMath::Abs(Body.GetPhysicsLinearVelocity(Hips).Z) < 150.0) || (Age > 12.0 && Pace < 250.0);
+	if (State.StillFor < 0.4f && !bEnough)
 	{
 		return;
 	}
 	State.bResting = true;
-	Body.PutAllRigidBodiesToSleep();
+	SetMuscles(Body, State, 0.f);
 	Body.SetAllUseCCD(false);
+	// Without this they would go on with their old speed when something wakes them. Last of all the sleep: each of these wakes them.
+	Body.SetAllPhysicsLinearVelocity(FVector::ZeroVector);
+	Body.SetAllPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+	Body.PutAllRigidBodiesToSleep();
 	GFalling.Remove(&Body);
+	if (State.bCounted)
+	{
+		// Pushed a little and at rest again: the same fall.
+		return;
+	}
+	State.bCounted = true;
 	GFallReport.Who = GetNameSafe(Body.GetOwner());
 	GFallReport.Metres = FVector::Dist2D(Body.GetBoneLocation(Hips), State.From) / 100.0;
 	GFallReport.RestAfter = Age - State.StillFor;

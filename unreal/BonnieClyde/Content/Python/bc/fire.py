@@ -25,31 +25,33 @@ struct FBCSheet
 		float next = round_ ? fmod(i + 1, 64) : min(i + 1, 63);
 		return lerp(Cell(p, dx.yx, dy.yx, i), Cell(p, dx.yx, dy.yx, next), frame - i);
 	}
-	// Dark red where it is nearly burnt, orange, yellow at the root. Never white.
-	float3 Fire(float heat)
+	// Dark red where it is nearly burnt, orange, yellow at the root. Never white. Before a bright sky dark red would be violet: there it is pale orange all through.
+	float3 Fire(float heat, float day)
 	{
+		float3 pale = lerp(float3(0.62, 0.20, 0.05), float3(0.95, 0.43, 0.09), heat);
 		float3 c = lerp(float3(0.30, 0.012, 0.001), float3(1.0, 0.165, 0.012), saturate(heat * 2));
-		return lerp(c, float3(1.0, 0.56, 0.11), saturate(heat * 2 - 1));
+		return lerp(lerp(c, float3(1.0, 0.56, 0.11), saturate(heat * 2 - 1)), pale, day);
 	}
 };
 FBCSheet Q; Q.T = Sheet; Q.S = SheetSampler;
 // Fire has some 40,000 candela a square metre, which at night, to an eye that has got used to the dark, would be a white hole. A photographer exposes for the fire.
 float level = min(42000.0, 2.4 / max(Eye, 0.0000001));
+float day = smoothstep(1500.0, 24000.0, level);
 '''
 FLAME = SHEET + '''
-float3 s = Q.Read(UV, ddx(UV), ddy(UV), fmod(Seed * 64 + Seconds * 30, 64), frac(Seed * 7.31), true);
+float3 s = Q.Read(UV, ddx(UV), ddy(UV), fmod(Seed * 64 + Seconds * 36, 64), frac(Seed * 7.31), true);
 // Comes up from the root and burns away from the tip, instead of fading like a picture.
 float open_ = saturate(Life * 5) * saturate((1 - Life) * 3) * saturate(Opacity);
 float left = saturate((s.r + 0.6 * s.g - 1.5 * (1 - open_)) * 3);
 float light = s.r * left;
-return float4(Q.Fire(s.g) * light * level * Soft, saturate(0.8 * s.b + 0.25 * light) * left * Soft);
+return float4(Q.Fire(s.g, day) * light * level * Soft, saturate((0.8 - 0.35 * day) * s.b + 0.25 * light) * left * Soft);
 '''
 # Smoke: Out rgb light of its own, a cover. The colour that the sun lights comes from SMOKE_SHADE.
 SMOKE = SHEET + '''
 float3 s = Q.Read(UV, ddx(UV), ddy(UV), saturate(Life) * 62.9, frac(Seed * 7.31), false);
 // Lit from below by the flames it comes out of; above 1 the whole ball burns.
 float hot = saturate(Glow * (0.55 * s.b * s.r * s.r + 0.45 * saturate(Glow - 1) * (0.4 + s.r)));
-return float4(Q.Fire(hot) * hot * min(level, 6000.0) * 0.4 * s.r, saturate(s.r * 1.5) * Opacity);
+return float4(Q.Fire(hot, day) * hot * min(level, 6000.0) * 0.4 * s.r, saturate(s.r * 1.5) * Opacity);
 '''
 SMOKE_SHADE = SHEET + '''
 float3 s = Q.Read(UV, ddx(UV), ddy(UV), saturate(Life) * 62.9, frac(Seed * 7.31), false);

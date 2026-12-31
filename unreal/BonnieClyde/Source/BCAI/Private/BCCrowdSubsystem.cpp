@@ -4,6 +4,7 @@
 #include "Animation/AnimBank.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
+#include "BCBrainComponent.h"
 #include "BCCrowdFragments.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
@@ -468,6 +469,12 @@ void UBCCrowdSubsystem::WriteStreets()
 		const float Away = FMath::Abs(FMath::Fmod(Hour - Expected + 36.f, 24.f) - 12.f);
 		if (Away > 0.75f)
 		{
+			// The picture takes half a second to go black and stays black for 0.9 s, see ABCEnvironmentRig::WaitForBlack.
+			TurnAt = Time + 0.6;
+		}
+		if (TurnAt > 0.0 && Time >= TurnAt)
+		{
+			TurnAt = -1.0;
 			LastEpoch = MIN_int32;
 			Shared->TurnStreets();
 		}
@@ -656,12 +663,13 @@ void UBCCrowdSubsystem::PlanTrips(float Budget)
 			Trip.Cycle = MIN_int32;
 			Trip.bOut = false;
 		}
-		TurnedUntil = GetTime() + 1.5f;
+		TurnedUntil = GetTime() + 0.7f;
 		bFirstRound = false;
 		PlanCursor = Number - 1;
 		Budget = 25.f;
 	}
 	const double Until = FPlatformTime::Seconds() + Budget * 0.001;
+	const bool bPlanned = bFirstRound;
 	for (int32 Step = 0; Step < Number; ++Step)
 	{
 		PlanCursor = (PlanCursor + 1) % Number;
@@ -676,6 +684,11 @@ void UBCCrowdSubsystem::PlanTrips(float Budget)
 				break;
 			}
 		}
+	}
+	if (!bPlanned && bFirstRound)
+	{
+		// Everybody has a walk now. They may stand in the street already, however long the loading took.
+		TurnedUntil = FMath::Max(TurnedUntil, GetTime() + 0.7f);
 	}
 	for (int32 Person = 0; Person < Number; ++Person)
 	{
@@ -1229,6 +1242,11 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 	const bool bFemale = Population->Looks.IsValidIndex(Resident.Look) && Population->Looks[Resident.Look].bFemale;
 	Spawn.Weapon = BCAI::Hash01(Resident.Seed, 55) < (bFemale ? 0.02f : 0.08f) ? FName(TEXT("revolver")) : NAME_None;
 	ABCNPCCharacter* Character = People->SpawnFromCrowd(Spawn, Person, FRotator(0.0, Sample.Yaw, 0.0).Vector() * Sample.Speed);
+	if (Character && Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit) && Character->GetBrain())
+	{
+		// Seated from the first thought on, or the figure on the bench would jump up and sit down again.
+		Character->GetBrain()->SitAt(FTransform(FRotator(0.0, Sample.Yaw, 0.0), Sample.Position), FMath::Max(4.f, GetStayLeft(Person)));
+	}
 	if (Character)
 	{
 		Shared->SetException(Person, EBCCrowdState::Promoted, 0.f);
@@ -1543,6 +1561,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 	const double Draw = UBCAISettings::Get().DrawDistance * FMath::Lerp(0.65, 1.0, static_cast<double>(UBCAISettings::GetShare()));
 	TSet<int32> TouchedStatic;
 	bool bMayMake = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
+	bDrawn = bMayMake && bFirstRound;
 	for (int32 Person = 0; Person < Current.Num(); ++Person)
 	{
 		const FBCCrowdSample& Sample = Current[Person];
@@ -1585,6 +1604,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			const int32 Found = FindBatch(Resident, bMayMake);
 			if (Found == INDEX_NONE)
 			{
+				bDrawn = false;
 				continue;
 			}
 			bMayMake = bMayMake && Batches.Num() == Before;

@@ -529,3 +529,51 @@ Counted by names with `node tools/voice-check.mjs`; nobody has listened. 31 Dece
 - **Changed, not compiled**: in the Grapevine game whoever has a recorded line for a moment says that one; small talk without a recording is left out, and of the ten only what a friend needs to hear is said without one.
 - A line without a recording is murmured and written; the words stand for 1.2 s and 0.055 s for each letter, so "Where are you folks staying?" stays 2.7 s. That is long enough to read.
 - **To record, when the owners want it** (`--record` prints every file name and text, most heard first): police: 162 recordings, 4485 characters; street and stores: 221 recordings, 8505 characters; people with a name: 28 recordings, 1294 characters; remarks of the ten: 196 recordings, 7198 characters; meetings: 23 recordings, 1813 characters; together: 630 recordings, 23295 characters. The police first: they shout most, and one voice does for all of them. **Nothing of this is ordered.**
+
+## Forty lines to decide
+For moments of the short Grapevine game in which nobody has a recorded voice, or fewer than four lines. **Not ordered.** The lines marked "yes" are not in the game yet and go in only together with their recording.
+
+| When | Voice | Line | New text | File |
+|---|---|---|---|---|
+| Car taken | man | Don't shoot! Take the car! |  | vo_7cec44f4_man.wav |
+| Car taken | woman | Don't shoot! Take the car! |  | vo_7cec44f4_woman.wav |
+| Car taken | man | Take it! Just let me go! |  | vo_3bd4cd34_man.wav |
+| Car taken | woman | Take it! Just let me go! |  | vo_3bd4cd34_woman.wav |
+| Car taken | man | All right! I'm getting out! |  | vo_652ca2a1_man.wav |
+| Robbed in the street | man | I've been robbed! Somebody stop them! |  | vo_66d749ba_man.wav |
+| Robbed in the street | woman | I've been robbed! Somebody stop them! |  | vo_66d749ba_woman.wav |
+| Robbed in the street | man | I worked all week for that money. |  | vo_0ca757af_man.wav |
+| Robbed in the street | woman | I worked all week for that money. |  | vo_0ca757af_woman.wav |
+| Robbed in the street | man | I'm going straight to the police! |  | vo_8427d43f_man.wav |
+| Robbed in the street | woman | I'm going straight to the police! |  | vo_8427d43f_woman.wav |
+| Hands up | man | All right! Here's my wallet! | yes | vo_9c4ce3d7_man.wav |
+| Hands up | woman | All right! Here's my wallet! | yes | vo_9c4ce3d7_woman.wav |
+| Hands up | man | Please don't shoot! That's all I have! | yes | vo_03d24625_man.wav |
+| Hands up | woman | Please don't shoot! That's all I have! | yes | vo_03d24625_woman.wav |
+| Running away | man | I'm getting out of here! |  | vo_d2aa317c_man.wav |
+| Running away | woman | I'm getting out of here! |  | vo_d2aa317c_woman.wav |
+| Running away | man | Somebody call the police! | yes | vo_4bd72edd_man.wav |
+| Running away | woman | Somebody call the police! | yes | vo_4bd72edd_woman.wav |
+| Somebody with a gun warns you | man | Drop the gun! |  | vo_fb1c51bc_man.wav |
+| Somebody with a gun warns you | woman | Drop the gun! |  | vo_fb1c51bc_woman.wav |
+| Somebody with a gun warns you | man | Stop, or I'll shoot! |  | vo_c9977dde_man.wav |
+| Somebody with a gun warns you | woman | Stop, or I'll shoot! |  | vo_c9977dde_woman.wav |
+| Clerk, your gun out | man | Please don't shoot! I'll give you what's in the till! |  | vo_6f21ac09_man.wav |
+| Clerk, your gun out | woman | Please don't shoot! I'll give you what's in the till! |  | vo_6f21ac09_woman.wav |
+| Police | deputy | You're under arrest! |  | vo_f000ab3a_deputy.wav |
+| Police | deputy | Don't move! |  | vo_cd59d43d_deputy.wav |
+| Police | deputy | Put that gun away! |  | vo_38e51cfc_deputy.wav |
+| Police | deputy | Throw your guns down! |  | vo_053cbc5e_deputy.wav |
+| Police | deputy | Hands behind your back. You're coming with me. |  | vo_eaad7f9b_deputy.wav |
+| Police | deputy | Give up! You're surrounded! |  | vo_e1e1132b_deputy.wav |
+| Police | deputy | Excuse me, what happened here? |  | vo_fce9e8aa_deputy.wav |
+| Police | deputy | Is anybody hurt? |  | vo_48468d65_deputy.wav |
+| Police | deputy | What kind of car did they have? |  | vo_df85a008_deputy.wav |
+| Police, one is hit | policeman | I've been shot! |  | vo_8749ead1_policeman.wav |
+| Police, one is hit | policeman | There's an officer down! Get a doctor! |  | vo_0a78af62_policeman.wav |
+| Marshal | deputy | Hello again. I hope you like Grapevine. |  | vo_00173197_deputy.wav |
+| Marshal | deputy | That's the alarm! Everybody get off the street! |  | vo_f7ec92ec_deputy.wav |
+| Spoken to a second time | man | The bank's open again, but I keep my money at home. | yes | vo_4841e7c9_man.wav |
+| Spoken to a second time | woman | My son wrote from California. He's found work picking oranges. |  | vo_8002f7ea_woman.wav |
+
+40 recordings, 1207 characters

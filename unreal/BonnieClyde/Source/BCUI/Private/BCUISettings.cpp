@@ -53,7 +53,7 @@ namespace
 
 namespace
 {
-	/** Until something else is noticed (UBCUISettings::NoteRealMouse): a Mac is a laptop with a trackpad. A test plays with the plain keys. */
+	/** A Mac is a laptop with a trackpad, and a mouse works beside it (UBCUISettings::NoteRealMouse). A test plays with the plain keys. */
 	float UsualHands()
 	{
 		return PLATFORM_MAC && !FApp::IsUnattended() ? 1.f : 0.f;
@@ -86,7 +86,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("access.deafness"), TEXT("Sound"), TEXT("Deafness after shots"), TEXT("Loud bangs muffle the world for a while and leave gaps in the subtitles. 0 turns both off for you. People in the game still can't hear well."), 0, 100, 10, 100, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For players who hear with one ear."), 0, 1, 1, 0, OffOn },
 
-		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. One key starts and stops aiming, and the jump key shoots while you aim. The menu has a list of the keys."), 0, 2, 1, UsualHands(), TEXT("Mouse|Trackpad or keys only|Gamepad") },
+		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: a click shoots, and one key starts and stops aiming. The menu has a list of the keys."), 0, 2, 1, UsualHands(), TEXT("Mouse|Trackpad|Gamepad") },
 		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse and trackpad speed"), TEXT("How far the view turns when you move the mouse or a finger on the trackpad."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_pad"), TEXT("Controls"), TEXT("Stick and arrow key speed"), TEXT("How fast the view turns with a gamepad or with the arrow keys."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_aim"), TEXT("Controls"), TEXT("Speed while aiming"), TEXT("How fast the view turns while you aim, compared to the normal speed."), 20, 150, 5, 70, nullptr },
@@ -149,6 +149,11 @@ float UBCUISettings::GetMax(const FBCSettingDef& Def) const
 
 float UBCUISettings::GetValue(FName Key, float Default) const
 {
+	if (Key == TEXT("input.mouse_now"))
+	{
+		// No setting: what is in the hand.
+		return bMouseNow ? 1.f : 0.f;
+	}
 	const FBCSettingDef* Def = FindDef(Key);
 	if (!Def)
 	{
@@ -244,14 +249,9 @@ void UBCUISettings::SetValue(FName Key, float Value)
 
 bool UBCUISettings::NoteRealMouse()
 {
-	static const FName Play(TEXT("input.play"));
-	if (FMath::RoundToInt32(GetValue(Play, 0.f)) != 1 || Values.ContainsByPredicate([](const FBCUIValue& Item) { return Item.Key == Play; }))
-	{
-		// Chosen by hand, or right already.
-		return false;
-	}
-	SetValue(Play, 0.f);
-	return true;
+	const bool bNew = !bMouseNow && FMath::RoundToInt32(GetValue(TEXT("input.play"), 0.f)) == 1;
+	bMouseNow = true;
+	return bNew;
 }
 
 FString UBCUISettings::Describe(const FBCSettingDef& Def) const

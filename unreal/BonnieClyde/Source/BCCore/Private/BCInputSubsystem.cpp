@@ -166,7 +166,7 @@ namespace
 	bool IsExtra(const FRow& Row)
 	{
 		using namespace BCInput;
-		static const TSet<FName> Extra = { PhotoMode, PushToTalk, Ping, CameraMode, SwitchCharacter, CoverEars, Walk, Cover, Special, HandsUp, OrderPartner, ShoulderSwap, FireMode, LookBack, RadioNext, BCInput::Engine };
+		static const TSet<FName> Extra = { PhotoMode, PushToTalk, Ping, CameraMode, SwitchCharacter, CoverEars, Walk, Cover, Special, HandsUp, OrderPartner, ShoulderSwap, FireMode, RadioNext, BCInput::Engine };
 		return Extra.Contains(Row.Action) || (Row.Action == Horn && !Row.bGamepad);
 	}
 

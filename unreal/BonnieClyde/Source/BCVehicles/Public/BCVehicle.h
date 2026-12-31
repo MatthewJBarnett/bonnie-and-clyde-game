@@ -97,6 +97,7 @@ public:
 	virtual void FixTyre(int32 Wheel) override;
 	virtual void PopTyre(int32 Wheel, AActor* By) override;
 	virtual void Wash() override;
+	virtual void PushAside(const FVector& Velocity) override;
 	virtual void Explode(AActor* By) override;
 	virtual void Boost(float Power, float Grip, float Seconds) override;
 	virtual void SetProtected(bool bInProtected) override;

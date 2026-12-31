@@ -5,7 +5,7 @@ import os, sys, glob, json, struct, argparse, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from scipy import sparse
 import check_clips
-AROUND, EVEN = .17, 100  # m round the armhole, rounds of evening out
+AROUND, EVEN = .15, 60  # m round the armhole, rounds of evening out
 CT = {5121: 'u1', 5123: 'u2', 5125: 'u4', 5126: 'f4'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def view(j, b, i):
@@ -27,6 +27,8 @@ def store(G, q, w, k):
 def drape(path, out, spread=.10, follow=.90, add=.026, back=.033, long=.090):
     """leg_weights, room and off_arm of assets-src/cast/wardrobe.py (contributor 2), by place alone, for a body that is finished. Theirs is .06 from the middle; the coarser cloth here needs .10, or single rows of points are drawn out"""
     raw = bytearray(open(path, 'rb').read()); n = struct.unpack('<I', raw[12:16])[0]; j = json.loads(raw[20:20 + n]); b = memoryview(raw)[28 + n:]
+    if j['asset'].get('extras', {}).get('drape'): raise SystemExit(path + ' has been through this already')
+    j['asset'].setdefault('extras', {})['drape'] = 1
     B = check_clips.Body(path); ix, R, K = B.ix, B.rest, len(B.names); hip, knee = R[ix['upper_leg_l'], 1], R[ix['lower_leg_l'], 1]; size = hip / .871
     ul, ur, ll, lr = (ix[k] for k in ('upper_leg_l', 'upper_leg_r', 'lower_leg_l', 'lower_leg_r')); legs = [ul, ur, ll, lr] + [ix[k + e] for k in ('foot', 'toe') for e in ('_l', '_r') if k + e in ix]; arms = [i for i, s in enumerate(B.names) if s.startswith(('hand', 'lower_arm', 'upper_arm', 'finger', 'thumb'))]; core = [ix[k] for k in ('chest', 'spine', 'hips')]
     P = list(pieces(j, b)); S = []; cloth = lambda m: not (m.startswith(('skin', 'hair', 'eye', 'leather', 'teeth')) or 'shoes' in m); done = [0, 0]
@@ -53,8 +55,8 @@ def drape(path, out, spread=.10, follow=.90, add=.026, back=.033, long=.090):
             for e, k in (('_l', x[:, 0] > 0), ('_r', x[:, 0] <= 0)): G[:, ix['shoulder' + e]] += (took - to) * k
             # round the armhole neighbours had very different shares and were torn apart by a raised arm: evened out along the cloth, seams welded
             near = np.zeros(len(x))
-            for e in ('_l', '_r'): u = R[ix['upper_arm' + e]] + np.array([.02 * (1 if e == '_l' else -1), -.10, 0]) * size; near = np.maximum(near, ss(AROUND * size, AROUND * .5 * size, np.linalg.norm(x - u, axis=1)))
-            near *= ss(top + .05 * size, top - .03 * size, y)
+            for e, sg in (('_l', 1), ('_r', -1)): # only the underside: on top of the arm the sleeve stays with the arm
+                u = R[ix['upper_arm' + e]]; ax = R[ix['lower_arm' + e]] - u; over = np.array([-ax[1] * sg, ax[0] * sg, 0]); over /= np.linalg.norm(over); near = np.maximum(near, ss(AROUND * size, AROUND * .5 * size, np.linalg.norm(x - u - np.array([.02 * sg, -.10, 0]) * size, axis=1)) * ss(-.02 * size, -.07 * size, (x - u) @ over))
             if near.max() > 0:
                 _, at = np.unique((x / .0005).round().astype(int), axis=0, return_inverse=True); at = at.ravel(); c = at.max() + 1; e = at[np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])]; A = sparse.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (c, c)).tocsr(); A = sparse.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; I = sparse.csr_matrix((np.ones(len(at)), (at, np.arange(len(at)))), (c, len(at))); I = sparse.diags(1 / np.asarray(I.sum(1)).ravel()) @ I; Q = I @ G; m_ = (I @ near)[:, None]
                 for _ in range(EVEN): Q += (A @ Q - Q) * m_ * .8

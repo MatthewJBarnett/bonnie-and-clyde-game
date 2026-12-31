@@ -71,6 +71,8 @@ The marshal, the opening, other jobs and meetings are left out in these tests (`
 | `StoryTwo` | the same while a second program joins during the first scene, as Clyde: he is in the story, there is one Clyde, he rides along |
 | `Cell` | the guest puts the hands up, is arrested, searched and asked, talks to the next cell, looks out of the window; the host opens the cell |
 
+Two players without a person: `Scripts/check_two.sh` starts two games on one computer and compares what both see (walking, clothes, a shot, a ride, the bank, an arrest, leaving and coming back, ping and corrections). At most ten minutes; pictures of both screens and the answers are in `Saved/CheckTwo`. Written, not yet compiled or run.
+
 ```
 SLICE alone 09 yes  use: Go in as a customer and open an account
 SLICE alone 10 NO   look at: Get a good look at the safe  [not done after 50 s, no prompt. ]

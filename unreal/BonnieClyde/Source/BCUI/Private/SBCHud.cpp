@@ -197,19 +197,19 @@ void SBCInstruments::PaintHurt(FBCPainter& P, const FVector2f& Size) const
 	FLinearColor Colour(0.24f, 0.01f, 0.005f);
 	if (Hud.Condition == EBCCondition::Down)
 	{
-		Dark = 0.92f;
+		Dark = 0.45f;
 	}
 	else if (Hud.Health < 0.35f)
 	{
 		// Breathes slowly instead of flashing.
-		Dark = (0.35f - Hud.Health) / 0.35f * (0.72f + 0.12f * FMath::Sin(Hud.Time * 3.4f));
+		Dark = (0.35f - Hud.Health) / 0.35f * (0.33f + 0.07f * FMath::Sin(Hud.Time * 3.4f));
 	}
 	if (Hud.Breath < 0.6f)
 	{
 		Dark = FMath::Max(Dark, (0.6f - Hud.Breath) * 1.4f);
 		Colour = FLinearColor(0.f, 0.02f, 0.04f);
 	}
-	Dark = FMath::Max(Dark, Hud.Suppression * 0.45f);
+	Dark = FMath::Max(Dark, Hud.Suppression * 0.25f);
 	if (Dark > 0.01f)
 	{
 		Colour.A = FMath::Min(Dark, 0.95f);
@@ -218,8 +218,17 @@ void SBCInstruments::PaintHurt(FBCPainter& P, const FVector2f& Size) const
 	for (const FBCHurtMark& Hurt : Hud.Hurts)
 	{
 		const FVector D = Hurt.From - Hud.Place;
+		if (D.SizeSquared2D() < FMath::Square(40.0))
+		{
+			// Fire on the own body comes from no side.
+			continue;
+		}
 		const float Angle = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))) - Hud.ViewYaw;
-		P.Turned(Brush(TEXT("hurt")), Size * 0.5f, FVector2f(430.f, 430.f), Angle, FLinearColor(0.75f, 0.03f, 0.015f, Hurt.Strength * FMath::Clamp(1.f - Hurt.Age / 1.6f, 0.f, 1.f)));
+		// Near the edge of the picture, on the side from which it came. Clear for a second, then half a second to fade.
+		const FVector2f Round(Size.Y * 0.84f, Size.Y * 0.84f);
+		const float Shown = Hurt.Strength * FMath::Clamp((1.5f - Hurt.Age) * 2.f, 0.f, 1.f);
+		P.Turned(Brush(TEXT("hurt")), Size * 0.5f, Round * 1.02f, Angle, FLinearColor(0.f, 0.f, 0.f, Shown * 0.6f));
+		P.Turned(Brush(TEXT("hurt")), Size * 0.5f, Round, Angle, FLinearColor(0.85f, 0.02f, 0.01f, Shown));
 	}
 	for (const FBCSoundSign& Sound : Hud.Sounds)
 	{
@@ -289,7 +298,7 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 	{
 		const float A = 1.f - Hud.HitAge / 0.3f;
 		const float R = 7.f + 8.f * (1.f - A);
-		const FLinearColor Mark = (Hud.bHitKill ? FLinearColor(0.80f, 0.05f, 0.02f) : FLinearColor(1.f, 0.95f, 0.85f)) * FLinearColor(1.f, 1.f, 1.f, A);
+		const FLinearColor Mark = (Hud.bHitCar ? FLinearColor(1.f, 0.95f, 0.85f) : FLinearColor(0.90f, 0.04f, 0.02f)) * FLinearColor(1.f, 1.f, 1.f, A);
 		for (const FVector2f& D : { FVector2f(1.f, 1.f), FVector2f(-1.f, 1.f), FVector2f(1.f, -1.f), FVector2f(-1.f, -1.f) })
 		{
 			P.Lines({ C + D * R, C + D * (R + (Hud.bHitHead ? 12.f : 7.f)) }, Mark, Hud.bHitKill ? 3.f : 2.f);
@@ -310,7 +319,7 @@ void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
 	const FBCHudData& Hud = Owner->GetHud();
 	const float Half = Size.X * 0.15f;
 	const float Middle = Size.X * 0.5f;
-	const float Line = 40.f;
+	const float Line = 48.f;
 	// A quarter turn to the left and a quarter to the right.
 	constexpr float Reach = 90.f;
 	const float Step = Half / Reach;
@@ -326,7 +335,7 @@ void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
 			// Paler towards the ends, as if the line went around.
 			P.Opacity = FMath::Clamp((Reach - FMath::Abs(Side)) / 25.f, 0.2f, 1.f);
 			const FSlateFontInfo Letters = Font(EFace::Bold, Wind % 2 == 0 ? 18.f : 13.f);
-			P.Text(Winds[Wind], FVector2f(Middle + Side * Step, Line - 4.f - Measure(TEXT("N"), Letters).Y), Letters, Cream, 0.5f, true);
+			P.Text(Winds[Wind], FVector2f(Middle + Side * Step, Line - 15.f - Measure(TEXT("N"), Letters).Y), Letters, Cream, 0.5f, true);
 		}
 	}
 	P.Opacity = 1.f;
@@ -636,6 +645,14 @@ void SBCInstruments::PaintButton(FBCPainter& P, const FVector2f& Size) const
 	const FSlateFontInfo Letters = Font(EFace::Bold, ButtonLetters);
 	const float Wide = Measure(Words, Letters).X + (Prompt.bEnabled ? 50.f + (Prompt.bHold ? Measure(TEXT("Hold "), Letters).X : 0.f) : 0.f);
 	FVector2f At = (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) ? (bWhy ? Hud.RefusalScreen : Hud.PromptScreen) - FVector2f(18.f, 18.f) : FVector2f(Size.X * 0.5f + 60.f, Size.Y * 0.52f);
+	if (Hud.bPromptBody && (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) && At.X < Hud.BodyRight + 14.f && At.X + Wide > Hud.BodyLeft - 14.f && At.Y + 36.f > Hud.BodyTop && At.Y < Hud.BodyFoot)
+	{
+		// Not on their own back: beside it, on the side of the thing, unless there is no room for the words.
+		const float ToRight = Hud.BodyRight + 14.f;
+		const float ToLeft = Hud.BodyLeft - 14.f - Wide;
+		const bool bRight = Hud.PromptSide > 0.f ? ToRight + Wide + 60.f <= Size.X || ToLeft < 40.f : ToLeft < 40.f;
+		At.X = bRight ? ToRight : ToLeft;
+	}
 	At.X = FMath::Clamp(At.X, 40.f, FMath::Max(40.f, Size.X - Wide - 60.f));
 	At.Y = FMath::Clamp(At.Y, 100.f, FMath::Max(100.f, Size.Y * GoalAt - 60.f));
 	if (At.X < MapLeft + MapSize.X + 20.f)

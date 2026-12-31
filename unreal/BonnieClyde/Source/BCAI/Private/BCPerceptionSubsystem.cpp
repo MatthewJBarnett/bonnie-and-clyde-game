@@ -669,6 +669,25 @@ void UBCPerceptionSubsystem::UpdateCars()
 	TArray<FBCAIPlayer> Players;
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
 	People->GetPlayers(Players);
+	// A police car that hunts is as good a reason to jump aside as a player at the wheel.
+	TArray<FBCAIPlayer> Hunters;
+	for (const FBCAIPlayer& Player : Players)
+	{
+		TArray<ABCNPCCharacter*> Around;
+		People->FindNear(Player.Position, 12000.f, Around);
+		for (const ABCNPCCharacter* Officer : Around)
+		{
+			APawn* Patrol = Officer->GetFaction() == EBCAIFaction::Police || Officer->GetFaction() == EBCAIFaction::Ranger ? Officer->GetRide() : nullptr;
+			if (Patrol && !Hunters.ContainsByPredicate([Patrol](const FBCAIPlayer& One) { return One.Vehicle == Patrol; }))
+			{
+				FBCAIPlayer& One = Hunters.AddDefaulted_GetRef();
+				One.Vehicle = Patrol;
+				One.Position = Patrol->GetActorLocation();
+				One.Velocity = Patrol->GetVelocity();
+			}
+		}
+	}
+	Players.Append(Hunters);
 	for (const FBCAIPlayer& Player : Players)
 	{
 		const double Speed = Player.Vehicle ? Player.Velocity.Size2D() : 0.0;

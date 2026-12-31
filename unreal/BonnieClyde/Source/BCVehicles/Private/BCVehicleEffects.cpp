@@ -2,6 +2,7 @@
 
 #include "BCModelAsset.h"
 
+#include "BCPreparing.h"
 #include "BCVehicleEffectsAsset.h"
 #include "BCVehicleTypes.h"
 #include "Camera/PlayerCameraManager.h"
@@ -92,6 +93,19 @@ void ABCVehicleEffects::BeginPlay()
 	Fill(SmokeMesh, SmokePool, SmokeCount);
 	Fill(FlameMesh, FlamePool, FlameCount);
 	Fill(BitsMesh, BitsPool, BitsCount);
+	FBCPreparing::OnShow().AddUObject(this, &ABCVehicleEffects::ShowOnce);
+}
+
+void ABCVehicleEffects::ShowOnce(UWorld& World, const FTransform& Eye, TArray<TWeakObjectPtr<AActor>>& Out)
+{
+	if (&World != GetWorld())
+	{
+		return;
+	}
+	const FVector Front = Eye.TransformPosition(FVector(190.0, 0.0, -20.0));
+	Smoke(Front, FVector::ZeroVector, FLinearColor(0.3f, 0.3f, 0.3f), 0.5f, 30.f, 40.f, 6.f, 0.f);
+	Flame(Front, FVector::ZeroVector, 25.f, 6.f);
+	Bits(Front, FVector::ZeroVector, 4.f, FLinearColor(0.4f, 0.4f, 0.4f), 2.f, 3, 6.f, 0.5f);
 }
 
 void ABCVehicleEffects::Fill(UInstancedStaticMeshComponent* Component, FPool& Pool, int32 Count)
@@ -129,7 +143,7 @@ void ABCVehicleEffects::Smoke(const FVector& Location, const FVector& Velocity, 
 	P.Glow = Glow;
 }
 
-void ABCVehicleEffects::Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity)
+void ABCVehicleEffects::Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity, const FVector& Out)
 {
 	if (FlamePool.Items.IsEmpty())
 	{
@@ -140,7 +154,8 @@ void ABCVehicleEffects::Flame(const FVector& Root, const FVector& Velocity, floa
 	P.Velocity = Velocity;
 	P.Opacity = Opacity;
 	P.Size = Width;
-	P.EndSize = Width * FMath::FRandRange(1.7f, 2.4f);
+	P.EndSize = Width * FMath::FRandRange(1.7f, 2.5f);
+	P.Out = Out;
 	P.Life = FMath::Max(0.05f, Life);
 }
 
@@ -286,7 +301,7 @@ void ABCVehicleEffects::TickClouds(UInstancedStaticMeshComponent* Component, FPo
 		if (bFlame)
 		{
 			// Up, bent by the wind and by the way of the car. Low at first, then it stretches. The picture has its root at the lower edge.
-			const FVector Up = (FVector(0.0, 0.0, 330.0) + (Wind - P.Velocity).GetClampedToMaxSize(900.0)).GetSafeNormal();
+			const FVector Up = (FVector(0.0, 0.0, 330.0) + P.Out * 130.0 + (Wind * 0.7 - P.Velocity).GetClampedToMaxSize(900.0)).GetSafeNormal();
 			const double Tall = P.EndSize * FMath::Lerp(0.55f, 1.f, FMath::SmoothStep(0.f, 0.5f, T));
 			// The card turns round its own upright axis only, or from above one would see it lying down.
 			const FQuat Turn = FRotationMatrix::MakeFromXZ(Up, ToEye).ToQuat();
@@ -300,7 +315,8 @@ void ABCVehicleEffects::TickClouds(UInstancedStaticMeshComponent* Component, FPo
 			Pool.Poses[i] = FTransform(Facing, P.Location, FVector(Size / 100.0));
 			// In quickly, out slowly.
 			// The black smoke of a fire stays thick for longer than dust.
-			Fade = FMath::Clamp(T * 9.f, 0.f, 1.f) * (P.Glow > 0.f ? 1.f - T * T : FMath::Square(1.f - T));
+			// It begins thin at the tip of the flame, without a gap, and thickens as it widens.
+			Fade = P.Glow > 0.f ? FMath::Clamp(T * 30.f, 0.f, 1.f) * FMath::Lerp(0.35f, 1.f, FMath::SmoothStep(0.f, 0.25f, T)) * (1.f - T * T) : FMath::Clamp(T * 9.f, 0.f, 1.f) * FMath::Square(1.f - T);
 		}
 		const float Data[8] = { P.Color.R, P.Color.G, P.Color.B, P.Opacity * Fade, P.Seed, T, P.Age, P.Glow * FMath::Cube(1.f - T) };
 		Component->SetCustomData(i, MakeArrayView(Data, 8), false);

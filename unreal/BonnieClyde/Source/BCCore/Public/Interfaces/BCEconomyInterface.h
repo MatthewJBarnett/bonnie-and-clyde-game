@@ -105,6 +105,8 @@ struct BCCORE_API FBCHeistMember
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") uint8 Share = 0;
 	/** Agrees with the plan as it stands. Any change of roles or shares takes this back for everybody. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bAgreed = false;
+	/** Server. Arrested or shot since they were last in the place. */
+	bool bFell = false;
 };
 
 /** The plan on the table. One for the whole game: everybody who joins sees it and may take part. */

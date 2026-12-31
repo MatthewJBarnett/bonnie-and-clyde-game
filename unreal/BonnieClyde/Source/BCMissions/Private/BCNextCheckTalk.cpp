@@ -6,6 +6,7 @@
 
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "BCMissionRun.h"
 #include "BCMissionsComponent.h"
 #include "Engine/Engine.h"
@@ -122,6 +123,11 @@ APawn* FBCNextCheck::FindSpeaker() const
 		{
 			continue;
 		}
+		if (TalkKind != 4 && (Person->GetPersonId() == TEXT("knuckles_doyle") || Person->GetPersonName().Contains(TEXT("Doyle"))))
+		{
+			// E at him begins the job, and then his words are on the screen in every talk after it.
+			continue;
+		}
 		const bool bResident = Life && Life->IsResident(Person->GetPersonId());
 		const bool bRight = TalkKind == 0 ? bResident && Person->GetAIRole() != EBCAIRole::Police : TalkKind == 1 ? !bResident && Person->GetAIRole() == EBCAIRole::Civilian && Person->GetFaction() == EBCAIFaction::Civilian
 			: TalkKind == 2 ? Person->GetAIRole() == EBCAIRole::Police : TalkKind == 3 ? Person->GetAIRole() == EBCAIRole::Companion : Person->GetPersonName().Contains(TEXT("Doyle"));
@@ -186,6 +192,13 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 
 	if (Part == 0)
 	{
+		if (TalkKind < 4 && Work && Run)
+		{
+			// A job goes on that nobody wanted. Its words would lie over those of the others.
+			Work->RunUIAction(Player(), TEXT("mission.quit"), Run->MissionId, 0);
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
 		if (TalkTimes == 0 && T() < 0.2)
 		{
 			Arms->SetHolstered(true);
@@ -281,6 +294,7 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 	}
 	else if (Part == 3 && T() > 0.7)
 	{
+		Moment();
 		const FString Page = bPage ? PageText() : FString();
 		const FString Words = Spoken(*Screen);
 		const FVector To = (Me()->GetActorLocation() - Other->GetActorLocation()).GetSafeNormal2D();
@@ -435,7 +449,13 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 	}
 	else if (Part == 21)
 	{
-		if (bPage)
+		if (BCTestMap::IsTownGame(World()))
+		{
+			// The job of the short game asks nothing.
+			Part = 23;
+			PartSince = FPlatformTime::Seconds();
+		}
+		else if (bPage)
 		{
 			const FString Page = PageText();
 			Tell(TEXT("  question. Screen: ") + Page);

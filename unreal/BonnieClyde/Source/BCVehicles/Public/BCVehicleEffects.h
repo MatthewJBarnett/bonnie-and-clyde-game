@@ -21,8 +21,8 @@ public:
 
 	/** A soft cloud that grows from Size to EndSize (cm across) and fades. Rise is its upward acceleration. */
 	void Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise, float Glow = 0.f);
-	/** Tongues of fire that stand on Root and lick upwards, Width cm across and twice as high. They lean with the wind. Velocity is that of what burns. */
-	void Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity = 1.f);
+	/** Tongues of fire that come out at Root and lick upwards, Width cm across and twice as high. They lean with the wind, and by Out away from the gap they come from. Velocity is that of what burns. */
+	void Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity = 1.f, const FVector& Out = FVector::ZeroVector);
 	/** One glowing flake that goes up with the hot air. */
 	void Ember(const FVector& Location, const FVector& Velocity, float Size, float Life);
 	/** Falling solid bits. Glow makes sparks of them. */
@@ -36,6 +36,9 @@ public:
 	const UBCModelAsset* GetHoleArt() const { return HoleArt; }
 
 private:
+	/** Behind the curtain: one cloud, one flame, a few bits, so that the first car does not have to wait for them. */
+	void ShowOnce(UWorld& World, const FTransform& Eye, TArray<TWeakObjectPtr<AActor>>& Out);
+
 	struct FParticle
 	{
 		FVector Location = FVector::ZeroVector;
@@ -51,6 +54,7 @@ private:
 		float Seed = 0.f;
 		/** Smoke: light of the fire below it. 0 to 1, above 1 the whole ball burns. */
 		float Glow = 0.f;
+		FVector Out = FVector::ZeroVector;
 		FQuat Spin = FQuat::Identity;
 	};
 

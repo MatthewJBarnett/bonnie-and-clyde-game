@@ -940,6 +940,8 @@ void UBCCombatComponent::ShowEcho(const FBCShotEcho& Echo, int32 Shots)
 		const float Wander = Weapon.Pellets > 1 ? Weapon.Spread : Shots > 0 ? 0.8f : 0.f;
 		FBCBulletPath Path;
 		FBCBallistics::Trace(*World, Muzzle, Wander > 0.f ? FBCBallistics::Scatter(Direction, Wander, Random) : Direction, Weapon, -1.0, Ignore, Path);
+		// People may stand a little elsewhere on this machine: their blood comes with WoundEcho.
+		Path.Hits.RemoveAll([](const FBCBulletHit& Hit) { return Hit.Surface == EBCSurface::Flesh; });
 		FX->Bullet(Muzzle, Path, Weapon, Index % 3 == 0 && (!Weapon.bAutomatic || (Echo.Counter + Shots) % 3 == 0), false);
 	}
 	if (Weapon.Casing > 0)

@@ -10,6 +10,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 namespace
@@ -154,8 +155,13 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 	{
 		ThirdPerson(*Person, DeltaTime, View);
 	}
-	// Also when the wall behind leaves no room for the camera.
-	const bool bHide = bFirst || (!Car && DistanceNow < 55.f && !IsSweeping());
+	// The wall behind leaves no room: their own body goes from this eye alone, with what it carries. Not as in the first person, which moves the gun as well.
+	bBodyInWay = !bFirst && !Car && !IsSweeping() && DistanceNow < (bBodyInWay ? 85.f : 70.f);
+	// In a room one looks down at the floor, not from the ceiling. The gun may point anywhere.
+	const float Lowest = bFirst || Car ? -72.f : FMath::Lerp(-72.f, -38.f, Room * (1.f - Aim));
+	// Whoever looks lower than that already, after aiming at somebody on the floor, is not turned up again.
+	ViewPitchMin = PCOwner ? FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(PCOwner->GetControlRotation().Pitch)), -72.f, Lowest) : Lowest;
+	const bool bHide = bFirst;
 	if (bHide != bHeadHidden)
 	{
 		bHeadHidden = bHide;
@@ -195,6 +201,21 @@ void ABCPlayerCameraManager::HideWhatWeAreIn(const ABCCharacter& Person, const F
 		PCOwner->HiddenActors.Remove(Old.Get());
 	}
 	InsideOf.Reset();
+	if (bBodyInWay)
+	{
+		AActor* Self = const_cast<ABCCharacter*>(&Person);
+		TArray<AActor*> Mine;
+		Self->GetAttachedActors(Mine, true, true);
+		Mine.Add(Self);
+		for (AActor* One : Mine)
+		{
+			if (One && !PCOwner->HiddenActors.Contains(One))
+			{
+				PCOwner->HiddenActors.Add(One);
+				InsideOf.Add(One);
+			}
+		}
+	}
 	// Nobody sees the inside of a head, a hat or the car behind: for this eye alone they are not there while it is in them.
 	TArray<FOverlapResult> Found;
 	FCollisionObjectQueryParams Kinds(ECC_Pawn);
@@ -256,9 +277,14 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 		}
 	}
 
+	const UBCBuildingService* Houses = UBCBuildingService::Get(this);
+	const float Indoors = Houses && Houses->GetBuildingAt(Person.GetActorLocation()) ? 1.f : 0.f;
+	Room = bFresh ? Indoors : FMath::Lerp(Room, Indoors, Follow(4.f, DeltaTime));
+	const bool bLies = Person.IsDowned() || Person.IsRagdoll();
+
 	// Feet do not jerk the camera when the capsule shrinks.
 	const float Half = Person.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const float Eye = Person.IsDowned() || Person.IsRagdoll() ? 70.f : bSwim ? 155.f : Person.bIsCrouched ? 112.f : 152.f;
+	const float Eye = Person.IsDowned() || Person.IsRagdoll() ? 70.f : bSwim ? 155.f : Person.bIsCrouched ? 112.f : FMath::Lerp(152.f, 134.f, Room);
 	PivotHeight = bFresh ? Eye : FMath::Lerp(PivotHeight, Eye, Follow(9.f, DeltaTime));
 	const FVector Base = Person.IsRagdoll() ? Person.GetMesh()->GetBoneLocation(TEXT("hips")) - FVector(0.f, 0.f, 20.f) : Person.GetMesh()->GetComponentLocation();
 	const FVector Want = (Person.IsRagdoll() ? Base : Person.GetActorLocation() - FVector(0.f, 0.f, Half)) + FVector(0.f, 0.f, PivotHeight);
@@ -280,27 +306,33 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 	{
 		Rotation.Pitch = FMath::Min(FRotator::NormalizeAxis(Rotation.Pitch), -30.0);
 	}
-	const FVector Forward = Rotation.Vector();
 	const FVector Right = FRotationMatrix(FRotator(0.f, Rotation.Yaw, 0.f)).GetUnitAxis(EAxis::Y);
 
-	SideNow = FMath::Lerp(SideNow, FMath::Lerp(Shoulder, AimShoulder, Aim) * Side, Follow(bAiming ? 16.f : 9.f, DeltaTime));
+	// Without room behind it looks over the shoulder, further out, so that the back is not in the way.
+	const float Tight = Room * FMath::GetMappedRangeValueClamped(FVector2f(80.f, 140.f), FVector2f(1.f, 0.f), DistanceNow);
+	SideNow = FMath::Lerp(SideNow, FMath::Lerp(Shoulder, AimShoulder, FMath::Max(Aim, Tight)) * Side, Follow(bAiming ? 16.f : 9.f, DeltaTime));
 	FVector Arm = Pivot + Right * SideNow + FVector(0.f, 0.f, 6.f + 6.f * Aim);
 	Arm = FMath::Lerp(Pivot, Arm, static_cast<double>(Clear(Pivot, Arm, 14.f, Person)));
 
 	const IBCCombatantInterface* Combatant = Person.GetCombatant();
 	const float Zoom = Combatant ? FMath::Max(1.f, Combatant->GetAimZoom()) : 1.f;
-	float Length = FMath::Lerp(Distance * DistanceShare + 70.f * Sprint + (bCover ? 35.f : 0.f) + (Person.IsDowned() ? 90.f : 0.f), AimDistance, Aim);
+	const float Outdoors = Distance * DistanceShare + 70.f * Sprint + (bCover ? 35.f : 0.f) + (Person.IsDowned() ? 90.f : 0.f);
+	float Length = FMath::Lerp(FMath::Lerp(Outdoors, RoomDistance * FMath::Clamp(DistanceShare, 0.8f, 1.15f), Room), AimDistance, Aim);
 	const float Pitch = static_cast<float>(FRotator::NormalizeAxis(Rotation.Pitch));
 	if (Pitch > 6.f && !bAiming)
 	{
 		// Looking up from close to the ground
 		Length *= 1.f - 0.35f * FMath::Clamp(Pitch / 57.f, 0.f, 1.f);
 	}
-	const float Free = Length * Clear(Arm, Arm - Forward * Length, 13.f, Person);
+	// In a room the eye stays at the height of the shoulders, whichever way it looks: never up under the ceiling, never down on the boards.
+	FRotator Boom = Rotation;
+	Boom.Pitch = FMath::Lerp(Pitch, FMath::Clamp(Pitch, -10.f, 8.f), bLies ? 0.f : Room);
+	const FVector Back = Boom.Vector();
+	const float Free = Length * Clear(Arm, Arm - Back * Length, 13.f, Person);
 	// In at once, out gently.
 	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 12.f) : FMath::Lerp(DistanceNow, Free, Follow(5.f, DeltaTime));
 
-	View.Location = Arm - Forward * DistanceNow;
+	View.Location = Arm - Back * DistanceNow;
 	View.Rotation = Rotation;
 	View.FOV = FMath::Lerp(BaseFov + FovOffset + (SprintFov - BaseFov) * Sprint, AimFov / Zoom, Aim);
 }

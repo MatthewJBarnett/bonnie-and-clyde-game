@@ -7,6 +7,7 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCSight.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
@@ -212,11 +213,11 @@ void UBCGangSubsystem::Leave(int32 Index, bool bBetrays)
 			{
 				if (Weak.IsValid())
 				{
-					Weak->SetLifeSpan(20.f);
+					BCSight::TakeAway(Weak.Get(), 20.f);
 				}
 			});
 			// Even when no way is found, nobody stands in the road for ever.
-			Person->SetLifeSpan(180.f);
+			BCSight::TakeAway(Person, 180.f);
 		}
 		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 		{

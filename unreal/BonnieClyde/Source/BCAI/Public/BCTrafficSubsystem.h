@@ -44,6 +44,8 @@ class BCAI_API UBCTrafficSubsystem : public UTickableWorldSubsystem
 public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 	virtual void Tick(float DeltaTime) override;
+	/** Every car that should be seen on this computer is drawn. */
+	bool IsDrawn() const { return bDrawn; }
 	virtual TStatId GetStatId() const override;
 
 	void SetWeather(float InRain, float InDust) { Rain = InRain; Dust = InDust; }
@@ -194,6 +196,7 @@ private:
 	// Everywhere there is a screen
 	void GatherViews(TArray<FBCCarView>& Out);
 	void UpdateVisuals(float DeltaTime);
+	bool bDrawn = false;
 	void PoseOnLane(int32 Lane, int32 NextLane, float Distance, float Lateral, float HalfLength, FTransform& Out) const;
 	static bool Extrapolate(const TArray<FBCLane>& Lanes, int32& Lane, int32& NextLane, float& Distance);
 

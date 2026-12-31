@@ -707,7 +707,16 @@ void FBCSliceBot::TickOffer()
 	const AActor* Giver = Offer ? Offer->Giver.Get() : nullptr;
 	if (Part == 0)
 	{
-		if ((Giver && Offer->Refusal.IsEmpty()) || T > 30.0)
+		if (Offer && !Giver && T > 1.0 && Clock() - Moved > 8.0)
+		{
+			// Whoever offers a job is made when somebody comes within 140 m. The mark leads there; the test goes at once.
+			FVector Place = Offer->Position;
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(World(), Place, EBCPlaceSlot::Open, Yaw, false);
+			MoveAll(Place + FVector(300.0, 300.0, 0.0), Place);
+		}
+		// Where a player looks they come walking out of a house: first they have to stand where they wait.
+		if ((Giver && Offer->Refusal.IsEmpty() && Giver->GetVelocity().Size2D() < 10.0) || T > 45.0)
 		{
 			Say(Offer != nullptr, TEXT("the job is offered"));
 			Say(Giver != nullptr, TEXT("the one who offers it is there ") + (Offer ? Offer->Refusal : FString()));
@@ -843,6 +852,11 @@ void FBCSliceBot::TickMission()
 		return;
 	}
 	Play(*Now, *Def);
+	if (Def->Type == EBCStageType::Rob && !bPictured && Clock() - StageSince > 4.0 && FApp::CanEverRender())
+	{
+		bPictured = true;
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("SliceMoney_%s.png"), bGuest ? TEXT("guest") : TEXT("host")), true, false);
+	}
 	const double Limit = LimitOf(*Def);
 	if (Clock() - StageSince > Limit && Now->Phase == EBCRunPhase::Playing && Now->StageIndex == Stage)
 	{

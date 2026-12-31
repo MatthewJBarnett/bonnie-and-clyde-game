@@ -117,6 +117,10 @@ struct FBCMissionCheckpoint
 	TMap<FName, FName> Doors;
 	/** The robbery of this mission is behind them: trying again must not fill the drawers. */
 	bool bRobbed = false;
+	/** What was in the sacks then: cents, whose job, and how heavy. */
+	int64 SackCents = 0;
+	int32 SackJob = 0;
+	float SackWeight = 0.f;
 };
 
 /**
@@ -199,6 +203,12 @@ public:
 	APawn* FindOwnCar() const;
 	/** Somebody has drawn a gun before the job asked for it. True when it went on from there. */
 	bool TickGun();
+	/** The small game. Whoever gives the job has been shot: at the beginning it goes on without them, at the end there is nobody to go back to. */
+	bool GoOnWithoutGiver();
+	/** The money of this job lies where somebody fell, or the police have it: whoever tries again has it on the back. */
+	void BringSack(bool bArrested);
+	/** Sacks of the places that this job is about. */
+	void FindSacks(TArray<AActor*>& Out) const;
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCMissionSpeech Speech;
 	UPROPERTY(Replicated) FBCMissionBallot Ballot;
 	UPROPERTY(Replicated) FBCMissionScene Scene;
@@ -238,6 +248,8 @@ public:
 	bool Owns(const AActor* Actor) const;
 	/** Somebody with this character dropped out and may take their place again. */
 	bool WantsBack(FName CastId) const { return LostMembers.Contains(CastId); }
+	/** By their own will, with "Leave this job": nobody is put back into it. */
+	bool HasLeft(FName CastId) const { return LeftByWish.Contains(CastId); }
 	/** The guns are put aside for this stage. */
 	bool IsDisarmed() const { return bDisarmed; }
 	/** For a saved game. */
@@ -424,6 +436,8 @@ private:
 	bool WaitOutArrest(float DeltaSeconds);
 	/** With friends in Grapevine: who has been arrested or shot since the checkpoint. */
 	TArray<TWeakObjectPtr<const APlayerState>> FallenSince;
+	/** Whom the police were after in this escape. The others have nothing to get away from. */
+	TArray<TWeakObjectPtr<const APlayerState>> Hunted;
 	void OrderTail(FBCMissionSlot& Slot, AActor* Whom);
 	void OrderPath(FBCMissionSlot& Slot, const TArray<FBCPlaceDef>& Path, float Pace, bool bWaitForUs);
 	void OrderHold(FBCMissionSlot& Slot);
@@ -607,6 +621,7 @@ private:
 	TMap<TWeakObjectPtr<APlayerState>, FName> CastOf;
 	/** Players who dropped out and may come back, by character. */
 	TSet<FName> LostMembers;
+	TSet<FName> LeftByWish;
 	TArray<FName> Dressed;
 	TMap<FName, FName> DoorOrders;
 	bool bRobbed = false;

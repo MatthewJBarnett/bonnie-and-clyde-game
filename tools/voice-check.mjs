@@ -3,7 +3,7 @@
 //   node tools/voice-check.mjs --all       every line without a voice, with its number of characters
 //   node tools/voice-check.mjs --record    the shortest list to record: one policeman or deputy for each line of the police (they lend each other their voices), a man and a woman for the street
 //   node tools/voice-check.mjs --files     recordings that this game needs, that voices.json knows and that are not in the art (art.json, "voices"): there the mouth moves and nothing is heard
-//   node tools/voice-check.mjs --art REV   as if the art were the branch at REV
+//   node tools/voice-check.mjs --art REV   as if the art were the branch at REV; several with commas, @file is a list of names
 // Reads names only (git ls-tree); no person or machine has listened here.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { CAST, lineId, personOf, wordings } from '../assets-src/audio/line-id.mjs';
@@ -11,7 +11,8 @@ import { kindOf } from '../assets-src/audio/voice-kinds.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..'), BC = path.join(ROOT, 'unreal/BonnieClyde'), read = n => JSON.parse(fs.readFileSync(path.join(BC, 'Content/Data', n + '.json')));
 const arg = process.argv.slice(2), rev = arg.includes('--art') ? arg[arg.indexOf('--art') + 1] : JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/unreal/art.json'))).branches.voices;
 const known = new Map(read('voices').map(v => [v.id, v]));
-const art = new Set(execFileSync('git', ['ls-tree', '-r', '--name-only', rev], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split('\n').filter(f => f.endsWith('.wav')).map(f => path.basename(f, '.wav')));
+const names = r => r.startsWith('@') ? fs.readFileSync(r.slice(1), 'utf8') : execFileSync('git', ['ls-tree', '-r', '--name-only', r], { cwd: ROOT, maxBuffer: 1 << 26 }).toString();
+const art = new Set(String(rev).split(',').map(names).join('\n').split('\n').filter(f => f.endsWith('.wav')).map(f => path.basename(f, '.wav')));
 
 // ---- the rules of the game
 const slug = who => personOf(who);

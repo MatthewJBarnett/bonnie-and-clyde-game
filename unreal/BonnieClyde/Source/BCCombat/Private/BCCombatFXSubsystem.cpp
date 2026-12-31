@@ -4,6 +4,7 @@
 #include "BCCombatVisuals.h"
 #include "BCEventSubsystem.h"
 #include "BCGrowth.h"
+#include "BCPreparing.h"
 #include "BCReady.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DecalComponent.h"
@@ -11,6 +12,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -105,6 +107,7 @@ void UBCCombatFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		BCReady::Silent(TEXT("/Game/Generated/Combat/DA_CombatVisuals"), TEXT("Guns are boxes, and there is no smoke, no holes and no blood but plain scraps. build_all.py, step combat."));
 	}
 	MakePools(InWorld);
+	FBCPreparing::OnShow().AddUObject(this, &UBCCombatFXSubsystem::ShowOnce);
 	BCReady::Watch(TEXT("blood and flashes"), this, [this](FString& Words)
 	{
 		int32 Whole = 0;
@@ -212,8 +215,95 @@ void UBCCombatFXSubsystem::MakePools(UWorld& World)
 	}
 }
 
+void UBCCombatFXSubsystem::ShowOnce(UWorld& World, const FTransform& Eye, TArray<TWeakObjectPtr<AActor>>& Out)
+{
+	if (&World != GetWorld() || !Visuals)
+	{
+		return;
+	}
+	FActorSpawnParameters Spawn;
+	Spawn.ObjectFlags |= RF_Transient;
+	Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Shelf = World.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Spawn);
+	if (!Shelf)
+	{
+		return;
+	}
+	Out.Add(Shelf);
+	USceneComponent* Root = NewObject<USceneComponent>(Shelf, TEXT("Root"));
+	Shelf->SetRootComponent(Root);
+	Root->RegisterComponent();
+	// Close by, so that no wall hides them: what is hidden is not drawn, and then nothing is made.
+	int32 Count = 0;
+	const auto Next = [&Eye, &Count]()
+	{
+		const int32 At = Count++;
+		return Eye.TransformPosition(FVector(150.0, (At % 12 - 5.5) * 16.0, 40.0 - (At / 12) * 16.0));
+	};
+	const auto Place = [Root](UStaticMeshComponent& Mesh, UStaticMesh* Shape)
+	{
+		Mesh.SetStaticMesh(Shape);
+		Mesh.SetMobility(EComponentMobility::Movable);
+		Mesh.SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mesh.SetCanEverAffectNavigation(false);
+		Mesh.SetupAttachment(Root);
+	};
+	for (const TPair<FName, TObjectPtr<UStaticMesh>>& Pair : Visuals->WeaponMeshes)
+	{
+		if (Pair.Value)
+		{
+			UStaticMeshComponent* Gun = NewObject<UStaticMeshComponent>(Shelf);
+			Place(*Gun, Pair.Value);
+			Gun->SetRelativeTransform(FTransform(FRotator::ZeroRotator, Next(), FVector(0.3)));
+			Gun->RegisterComponent();
+		}
+	}
+	for (const FPool& Pool : Pools)
+	{
+		const UInstancedStaticMeshComponent* Usual = Pool.Mesh.Get();
+		if (!Usual || !Usual->GetStaticMesh())
+		{
+			continue;
+		}
+		UInstancedStaticMeshComponent* Scrap = NewObject<UInstancedStaticMeshComponent>(Shelf);
+		Place(*Scrap, Usual->GetStaticMesh());
+		Scrap->SetCastShadow(Usual->CastShadow != 0);
+		Scrap->SetNumCustomDataFloats(GFloats);
+		Scrap->SetMaterial(0, Usual->GetMaterial(0));
+		Scrap->RegisterComponent();
+		Scrap->AddInstance(FTransform(Eye.GetRotation(), Next(), FVector(0.1)), true);
+		for (int32 Index = 0; Index < GFloats; ++Index)
+		{
+			Scrap->SetCustomDataValue(0, Index, 0.5f, Index == GFloats - 1);
+		}
+	}
+	for (const TPair<FName, TObjectPtr<UMaterialInterface>>& Pair : Visuals->Decals)
+	{
+		if (Pair.Value)
+		{
+			UDecalComponent* Hole = NewObject<UDecalComponent>(Shelf);
+			Hole->SetDecalMaterial(Pair.Value);
+			Hole->DecalSize = FVector(300.0, 30.0, 30.0);
+			Hole->SetupAttachment(Root);
+			Hole->SetRelativeTransform(FTransform(Eye.GetRotation(), Next()));
+			Hole->RegisterComponent();
+		}
+	}
+	// By day it is the first lamp of all.
+	UPointLightComponent* Lamp = NewObject<UPointLightComponent>(Shelf);
+	Lamp->SetMobility(EComponentMobility::Movable);
+	Lamp->SetIntensityUnits(ELightUnits::Candelas);
+	Lamp->SetSourceRadius(4.f);
+	Lamp->SetIntensity(300.f);
+	Lamp->SetAttenuationRadius(1200.f);
+	Lamp->SetupAttachment(Root);
+	Lamp->SetRelativeLocation(Next());
+	Lamp->RegisterComponent();
+}
+
 void UBCCombatFXSubsystem::Deinitialize()
 {
+	FBCPreparing::OnShow().RemoveAll(this);
 	for (FPool& Pool : Pools)
 	{
 		Pool.Live.Reset();

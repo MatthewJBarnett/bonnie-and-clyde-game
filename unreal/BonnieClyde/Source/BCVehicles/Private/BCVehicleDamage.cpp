@@ -934,7 +934,8 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 		}
 	}
 
-	const float Points = FMath::Pow(Hard, 1.3f) * 1.05f / FMath::Sqrt(Spec.Armor);
+	// Cars forgive: a wall at 30 km/h takes a tenth of the car, not a sixth.
+	const float Points = FMath::Pow(Hard, 1.3f) * 0.7f / FMath::Sqrt(Spec.Armor);
 	if (Hard > 1.2f && !bProtected)
 	{
 		AddDent(Local, FMath::Clamp(Hard * 1.7f, 2.f, 26.f), FMath::Clamp(32.f + Hard * 4.f, 30.f, 105.f));
@@ -945,7 +946,7 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 		const bool bFront = bEnd && Towards.X > 0;
 		if (bFront)
 		{
-			EngineHealth = FMath::Max(0.f, EngineHealth - Points * 0.011f);
+			EngineHealth = FMath::Max(0.f, EngineHealth - Points * 0.007f);
 			if (Hard > 9.5f && FMath::FRand() < 0.45f)
 			{
 				SetFlag(BCVehicleFlag::WaterLeak, true);

@@ -446,9 +446,12 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	Pivot.Z = FMath::Lerp(Pivot.Z, Want.Z, static_cast<double>(Follow(9.f, DeltaTime)));
 
 	// Smoothed, because an open door makes the car wider and a crash takes all its speed, both from one frame to the next.
-	const float Length = FMath::Lerp((Size * 1.75f + 190.f) * DistanceShare + FMath::Clamp(Speed * 0.03f, 0.f, 120.f), 240.f, Aim);
+	const float Close = (Size * 1.75f + 190.f) * DistanceShare;
+	// Further back the faster it goes, two metres more at 80 km/h, and higher with it: one sees the next corner over the roof.
+	const float Length = FMath::Lerp(Close + FMath::Clamp(Speed * 0.09f, 0.f, 210.f), 240.f, Aim);
 	ArmNow = bFresh ? Length : FMath::Lerp(ArmNow, Length, Follow(5.f, DeltaTime));
-	const FVector End = Pivot - Forward * ArmNow + FVector(0.f, 0.f, 25.f);
+	const FVector Rise(0.f, 0.f, 25.f + 0.24f * FMath::Clamp(ArmNow - Close, 0.f, 210.f));
+	const FVector End = Pivot - Forward * ArmNow + Rise;
 	float Way = Clear(Pivot, End, 20.f, Person);
 	if (Way < 1.f && Speed > 200.f)
 	{
@@ -459,7 +462,7 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	const float Free = ArmNow * Way;
 	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 60.f) : FMath::Lerp(DistanceNow, Free, Follow(3.5f, DeltaTime));
 
-	View.Location = Pivot - Forward * DistanceNow + FVector(0.f, 0.f, 25.f);
+	View.Location = Pivot - Forward * DistanceNow + Rise;
 	View.Rotation = Rotation;
 	View.FOV = FMath::Lerp(BaseFov + FovOffset + FMath::Clamp((Speed - 1200.f) * 0.006f, 0.f, 10.f), AimFov, Aim);
 	SideNow = 0.f;

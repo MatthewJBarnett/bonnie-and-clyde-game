@@ -39,9 +39,9 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 18 | The wheel of weapons slows time while it is open | dying while choosing | a021 | changed: a quarter of the speed, alone only (`UBCUISubsystem::SlowTime`) |
 | 19 | Enemies fall after a few hits; a red mark shows where one is hit from | "did I hit?", "who is it?" | a021 | have: two shots in the body from a pistol, `BCCombatShooting.cpp`; red mark `PaintHurt` |
 | **Cars** | | | | |
-| 20 | One key at any car: get in, also when somebody sits in it (they are pulled out); it starts by itself | stealing cars | a7b5, cloud | |
-| 21 | Cars forgive: grip, hard brakes, handbrake for sharp turns, they turn upright again when one steers, small bumps cost nothing | driving is work | cloud | |
-| 22 | The camera follows behind by itself, higher and further back at speed; one key looks back | seeing where one drives | cloud, aa18 | |
+| 20 | One key at any car: get in, also when somebody sits in it (they are pulled out); it starts by itself | stealing cars | a7b5, cloud | changed: E at any car below 11 km/h, the driver is pulled out and runs, the street reacts, a car without a key starts by itself after 3 s. The words of the prompt are with the screen |
+| 21 | Cars forgive: grip, hard brakes, handbrake for sharp turns, they turn upright again when one steers, small bumps cost nothing | driving is work | cloud | changed: holds its lane at full key, brakes 2.4 m shorter from 50, handbrake turns 109 degrees, stands up by itself after 1.2 s, gets free when wedged; below 3 m/s a bump costs nothing, 30 km/h into a wall a tenth of the car |
+| 22 | The camera follows behind by itself, higher and further back at speed; one key looks back | seeing where one drives | cloud, aa18 | changed: behind by itself 0.9 s after the last look about, 2 m further back and 50 cm higher at 80 km/h, calm at poles; Q looks back |
 | **Town** | | | | |
 | 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | changed: gun at the clerk, the drawer goes into the bag by itself; a shot makes it twice as fast. **have**: stars afterwards |
 | 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |

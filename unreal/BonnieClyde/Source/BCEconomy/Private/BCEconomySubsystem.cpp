@@ -1,5 +1,6 @@
 #include "BCEconomySubsystem.h"
 
+#include "BCCsv.h"
 #include "BCEconomySettings.h"
 #include "BCEconomyStateComponent.h"
 #include "BCEconomyTables.h"
@@ -527,6 +528,7 @@ bool UBCEconomySubsystem::IsHideout(FName Place) const
 
 void UBCEconomySubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Economy);
 	Super::Tick(DeltaTime);
 	if (!IsServer() || !GetState())
 	{

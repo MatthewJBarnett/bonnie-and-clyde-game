@@ -673,6 +673,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			++Person->Refused;
 			Person->Fear = FMath::Min(100.f, Person->Fear + 12.f);
 			Robbery->Trust -= 25.f;
+			bOutWorked = true; // they said no, and everybody heard it
 			return true;
 		}
 		Say(Pawn, Robbery->Mode == EBCRobberyMode::Con ? TEXT("Of course, sir. This way.") : PickLine(VaultLines, Random));

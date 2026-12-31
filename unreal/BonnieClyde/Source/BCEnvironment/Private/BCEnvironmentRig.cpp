@@ -1,5 +1,6 @@
 #include "BCEnvironmentRig.h"
 
+#include "BCCsv.h"
 #include "BCEnvironmentComponent.h"
 #include "BCEnvironmentSettings.h"
 #include "BCGameFramework.h"
@@ -481,6 +482,7 @@ void ABCEnvironmentRig::SetScalar(FName Name, double Value)
 
 void ABCEnvironmentRig::Tick(float DeltaSeconds)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Weather);
 	Super::Tick(DeltaSeconds);
 	UBCEnvironmentComponent* Environment = UBCEnvironmentComponent::Get(this);
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();

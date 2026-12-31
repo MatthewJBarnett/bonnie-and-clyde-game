@@ -303,7 +303,7 @@ mission(C,'st_37_two_cups','Two Cups','Another spring','st_36_red_beans_again',{
    shot('@clyde',[-.4,1.55,2.1],'@clyde',5,`bonnie: Come in, Clyde. You're wet.
     clyde: Is that hot chocolate? You made that for me on our first evening.
     bonnie: Yes. Now come in and shut the door. You're letting the heat out.`,{near:'state_line_store',fov:32,to:[0,0,-.4]}),
-   shot('state_line_store',[-10,2.4,15],'state_line_store',9,'',{fov:36,to:[-8,3,12],lookUp:2})],{place:[act('clyde',I('state_line_store',-1,0),'bonnie'),act('bonnie',I('state_line_store',0,-3),'clyde')]}),
+   shot('state_line_store',[-10,2.4,15],'state_line_store',9,'',{fov:36,to:[-8,3,12],lookUp:2})],{place:[act('clyde',I('state_line_store',-1,1.6),'bonnie'),act('bonnie',I('state_line_store',.3,.7),'clyde')]}),
   st('ending',{id:'nobody',text:'Cumie Barrow died in 1942, and Emma Parker died in 1944. Their children read about it in the newspaper and could not go to the funerals. The gang had killed nine policemen and several other people, and nothing that Bonnie and Clyde did later could make up for that. In Dallas there are two graves with their names on them, and both are empty.'})],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{st_story_complete:true,st_nobody:true}}},medals:[{id:'quiet',text:'Have a quiet day',test:'noKills'}],
  epilogue:'The story is over. The map stays open, with every job that you have not done yet.'}),

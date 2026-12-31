@@ -211,9 +211,10 @@ void UBCInteractorComponent::OnPress()
 	bKeyDown = true;
 	bKeySpent = false;
 	KeyTime = 0.f;
-	if (View.bListOpen)
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(GetController());
+	if (View.bListOpen || (Controls && Controls->IsInputBlocked()))
 	{
-		bKeySpent = true; // the page has the word
+		bKeySpent = true; // the page, the scene or the game at the table has the word
 	}
 	else if (IsOnChair())
 	{
@@ -282,6 +283,11 @@ void UBCInteractorComponent::OnRelease()
 	else if (View.Options.Num() > 1)
 	{
 		SetListOpen(true);
+	}
+	else if (View.Options.Num() == 1)
+	{
+		// Tapped where only holding does something.
+		Tell(View.Options[0].Refusal.IsEmpty() ? FText::Format(NSLOCTEXT("BCInteraction", "HoldIt", "Hold the key down: {0}"), View.Options[0].Label) : View.Options[0].Refusal, true);
 	}
 }
 
@@ -412,9 +418,15 @@ bool UBCInteractorComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 
 bool UBCInteractorComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
-	if (Action != TEXT("choice.pick") || Id != TEXT("interact") || Player != GetController())
+	if ((Action != TEXT("choice.pick") && Action != TEXT("choice.leave")) || Id != TEXT("interact") || Player != GetController())
 	{
 		return false;
+	}
+	if (Action == TEXT("choice.leave"))
+	{
+		// The page closes itself. The key is free again at once.
+		View.bListOpen = false;
+		return true;
 	}
 	if (View.bListOpen)
 	{
@@ -538,6 +550,11 @@ void UBCInteractorComponent::ClientDone_Implementation(uint32 Serial, bool bWork
 	if (!Message.IsEmpty())
 	{
 		Tell(Message, !bWorked);
+	}
+	else if (!bWorked && Serial == Pending && GetService() && GetService()->CanUse(GetPerson()))
+	{
+		// Nobody has said why. A key that does nothing and says nothing looks broken. Whoever let go too early has no Pending any more.
+		Tell(NSLOCTEXT("BCInteraction", "NotNow", "That didn't work. Try again."), true);
 	}
 	if (Serial == Pending)
 	{

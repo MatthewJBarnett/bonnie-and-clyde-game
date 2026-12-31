@@ -377,7 +377,8 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		const bool bOffer = OfferedSession.IsValid() || !OfferedSpot.IsNone();
 		// One key, one thing: whatever the interaction module points at comes first.
 		const IBCPromptInterface* Prompts = BCInteract::Find<IBCPromptInterface>(Controller);
-		const bool bBusy = Prompts && Prompts->GetPrompt().Target.IsValidTarget();
+		const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Controller);
+		const bool bBusy = (Prompts && Prompts->GetPrompt().Target.IsValidTarget()) || (Controls && Controls->IsInputBlocked());
 		if (bOffer && !bBusy && Keys && UBCMinigameSettings::Get().bOwnInteractKey)
 		{
 			const FKey Hand = Keys->GetKey(BCInput::Interact, false);

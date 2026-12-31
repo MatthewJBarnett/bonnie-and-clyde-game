@@ -1,5 +1,6 @@
 #include "BCVehicleSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDataSubsystem.h"
 #include "BCModelAsset.h"
 #include "BCTestMap.h"
@@ -147,6 +148,7 @@ void UBCVehicleSubsystem::SpawnTrains()
 
 void UBCVehicleSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Cars);
 	Super::Tick(DeltaTime);
 	UWorld* World = GetWorld();
 	if (!bReady || !World)

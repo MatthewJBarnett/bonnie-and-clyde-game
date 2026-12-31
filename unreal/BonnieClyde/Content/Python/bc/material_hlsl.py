@@ -854,6 +854,10 @@ float tree = frac(InstanceRandom * 13.7);
 c *= lerp(float3(1, 1, 1), lerp(float3(0.89, 0.97, 1.02), float3(1.12, 1.03, 0.86), tree) * lerp(float3(0.84, 0.88, 0.96), float3(1.12, 1.08, 0.86), saturate(VC.b * (0.5 + own))), saturate(Hue));
 c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
 float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
+// In May last year's straw stands in new grass. Only what has the colour of straw turns, no petal and no green leaf; by July it is all straw again.
+float2 hue = c.gb / max(c.r, 0.001);
+float straw = smoothstep(0.62, 0.76, hue.x) * smoothstep(1.02, 0.94, hue.x) * smoothstep(0.12, 0.24, hue.y);
+c = lerp(c, grey * float3(0.86, 1.14, 0.42), straw * 0.65 * saturate(1.4 - Season) * saturate(1 - Dry) * saturate(Hue));
 float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2) * Deciduous;
 c = lerp(c, AutumnColor * grey * 4.5, turn * 0.85);
 c = lerp(c, DryColor * grey * 4.0, saturate(Dry + max(Season - 2.4, 0) * 0.8 * own * Deciduous) * 0.8);

@@ -151,7 +151,6 @@ private:
 
 	static constexpr int32 FarTiles = 8;
 	static constexpr int32 NearTiles = 2;
-	static constexpr double GroundCell = 2000.0;
 
 	bool InRegion(double X, double Y) const { return RegionMax.X <= RegionMin.X || (X >= RegionMin.X && X <= RegionMax.X && Y >= RegionMin.Y && Y <= RegionMax.Y); }
 	bool IsFarSpecies(int32 Species) const;
@@ -179,8 +178,10 @@ private:
 
 	UInstancedStaticMeshComponent* NewInstances(UStaticMesh* Mesh);
 	UInstancedStaticMeshComponent* TakeGroundComponent(UStaticMesh* Mesh);
+	/** Gives the components of a cell back to the pool. */
+	void EmptyCell(FGroundCell& Cell);
 
-	static TSharedPtr<FGroundResult> GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount);
+	static TSharedPtr<FGroundResult> GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount, double Side);
 
 	UPROPERTY(Replicated) FBCFelledArray Felled;
 
@@ -205,6 +206,8 @@ private:
 	float SinceSlow = 0.f;
 	/** What bc.Trees.WindDistance said when the trees were told. */
 	int32 WindTold = 0;
+	/** Side of a square of grass, cm: bc.GroundCover.Cell. */
+	double CellSize = 4000.0;
 	float SinceSweep = 0.f;
 	float SinceEdge = 0.f;
 };

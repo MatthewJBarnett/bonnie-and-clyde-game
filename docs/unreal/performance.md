@@ -499,7 +499,7 @@ Two things in these numbers: outdoors 4 to 9 ms lie between chip and frame, so t
 **What we know** is one row of numbers: outdoors the frame takes 4 to 9 ms longer than the chip, in the bank 1.6. Which thread is behind has not been measured. The threads work beside each other, so only the longest counts: taking 3 ms from the game thread helps nothing while the render thread needs 25.
 
 **Three explanations, most likely first** (my judgement, not measured):
-1. **The render thread is behind.** Outdoors has what the bank has not: people, cars and grass without Nanite, each drawn for the picture, for several rings of sun shadow and rebuilt for the rays.
+1. **The render thread is behind.** Outdoors has what the bank has not: people without Nanite, drawn for the picture, for several rings of sun shadow and rebuilt for the rays, and thousands of separate pieces of grass and trees.
 2. **The game thread is behind.** People, crowd, traffic, in a Development build with all its checks.
 3. **Nobody is: the frames wait for the screen.** A screen of 120 Hz has a step every 8.33 ms, and 25.0 is exactly three of them. `BC.Look` turns VSync off, so this should not happen, but in a window it is not certain. Then only the chip decides.
 
@@ -510,7 +510,7 @@ Two things in these numbers: outdoors 4 to 9 ms lie between chip and frame, so t
 | 2 | Ticks of people: movement, clips, thinking, combat, face | game | 3 to 5 | unseen calm people 20 times a second (alone only) | `bc.AI.Unseen` | **mended**, 0.3 to 0.8 |
 | 3 | What the rays meet: gathered each frame; skinned people rebuilt when they move | render | 2 to 4 | people only within 30 m, the crowd never | `bc.AI.RayDistance`, `r.RayTracing.Geometry.SkeletalMeshes 0` | **mended**, 0.5 to 1.5 |
 | 4 | Sun shadows: all pages anew while the sun moves | render | 1 to 4 | sun in steps | `bc.Sun.Step` | on since section 17 |
-| 5 | Grass and crops, not Nanite: found, drawn, drawn for shadows | render | 1 to 3 | shadows to 60 m; distance 140 m | `bc.GroundCover.Density 0`, `.Distance` | shadows on since section 17 |
+| 5 | Grass and crops: with Nanite, but 2,600 pieces to look through (section 20) | render | 1 to 3 | shadows to 60 m; distance 140 m | `bc.GroundCover.Density 0`, `.Distance` | shadows on since section 17 |
 | 6 | Bones of people | workers, the game thread waits for the last one | 1 to 2 | by size and only when seen: is so already | `a.URO.Enable` | nothing to do |
 | 7 | Real cars: up to forty parts each, 10 times a second when parked | game, render | 1 to 2 | fewer parts beyond 40 m: is so already | `bc.AI.Share` | measure |
 | 8 | Trees moving in the wind, their shadows with them | render, chip | 0.5 to 2 | to 140 m instead of 200. The switch only reached new trees, so a step of `BCFrameKeeper` did nothing | `bc.Trees.WindDistance` | **mended** |
@@ -562,7 +562,7 @@ So: whoever only stands, sits or strolls is a person **of the crowd** with a pla
 | 2 | The land in what the rays meet: its own shapes, made anew when the camera moves | 0.3 to 1, and render thread | the small map has plain sheets | `r.RayTracing.Geometry.Landscape 0` |
 | 3 | Road meshes over the land, fences, water, everything within 600 m | 0.3 to 1 | drawn over each other, more shadow pages | "no shadows" |
 
-**The country road**: about 45,000 plants of the ground within 140 m, 31,500 at noon on Main Street (counted by density, both maps). They are found and drawn on the render thread as well: that fits the 8 ms.
+**The country road**: about 45,000 plants of the ground within 140 m, 31,500 at noon on Main Street (counted by density, both maps). What they cost the processor: section 20.
 
 **What our switches do there**: steps 1 and 2 for 60 (rays, fog, shadows, 56 percent) work as in town, 3.5 to 6 ms of the chip: 24.8 becomes about 19 to 21, **not 16.7**. Grass shadows to 60 m help the road. The sun in steps saves in play only.
 **Mended on `next`:** kinds of ground under six percent on a spot are left out and the rest filled up: perhaps a third of the reads, 0.5 to 1.5 ms, edges between kinds a little crisper. Every material is made anew for it.
@@ -571,6 +571,25 @@ So: whoever only stands, sits or strolls is a person **of the crowd** with a pla
 **Measuring:** `Scripts/tour.sh` now begins with `BC.Perf.Passes noon field map`: six switches at noon and on the country road, five minutes at most. In a running game the same line.
 
 **Frames of 206 ms** in the tour of the app: it jumps from town to town, so all pieces of the map within 600 m come at once, and most of a jump is never played. The tour did not write what loaded. `tour.sh` now does, for each place and each road: garbage, files waited for with the first name, pieces of the map, new actors, chip. **Only long frames on the roads count**; at 80 km/h they are what a player feels.
+
+## 20. The country road and the processor, 31 December 2026: 31.6 ms a frame, 23.4 of the chip
+Hardly a person is in sight, so people are not it. **Counted** from the map data with the rules of the code (kinds of plant by their models, so about right); the milliseconds are estimates.
+
+First a doubt about the number itself: `BC.Look` gives **means** over three seconds, ten seconds after a jump. The grass of a new place needs 6 to 8 seconds to be made, at 1.5 ms a frame and more, and one long frame lifts a mean. `BC.Perf.Passes field` waits 25 seconds and gives medians: only what is left there is the price of standing.
+
+| | What | Standing | At 80 km/h | Now | Switch |
+|---|---|---|---|---|---|
+| 1 | **Grass in squares of 20 m, a component for each kind of plant**: about 2,630 on the country road, 45,000 plants. Each is looked at for the picture, for each ring of shadow and for the rays | 1 to 2 render | 15 new squares a second, some 700 changes of components: 2 to 3 game, as much on the render thread | **squares of 40 m: about 1,000 components**; making them stops at the budget after each kind of plant and not after each square; at most two old squares go in a frame | `bc.GroundCover.Cell 20` is as before |
+| 2 | Trees: all 179,187 of the country in 2,390 components, and 230 of bushes near by | 0.5 to 1 render | the same, and 0.2 for bushes | looked at and left: larger squares would put more trees into the shadows and rays | "cpu 8" |
+| 3 | The land: 1,600 pieces; for the rays the shape of a piece is made anew whenever its fineness changes by anything at all | 0.3 to 0.6 | 1 to 2 render | **only after a change of a fifth** | `r.RayTracing.Geometry.Landscape.FractionalLODUpdateThreshold 0`, "map 2" |
+| 4 | Pieces of the map that come and go within 600 m | 0.1 to 0.3 | up to 2 to 3, limited in `DefaultEngine.ini` | left: it is spread over frames already | |
+| 5 | The people of all towns, up to 4,000, asked in each frame whether they are out | 0.2 to 0.4 game | the same | left: small | `BC/Crowd` |
+
+**Not it:** wind is worked out on the chip; bodies of trees are made ten times a second, two squares at a time; traffic lives only round the player; the horizon is four meshes. Nothing here explains 8 ms standing still by itself. If `BC.Perf.Passes field` still shows them, the lines below name the reason.
+
+**How it is proved.** Our own work now has columns of its own in every csv: `BC/Grass`, `BC/Trees`, `BC/TreeBodies`, `BC/Crowd`, `BC/Traffic`, `BC/Weather`, `BC/Signs`, `BC/Houses`, `BC/Law`, `BC/Interface` and so on (`BCCsv.h`; a line `CSV_SCOPED_TIMING_STAT(BC, Name);` adds one). `Scripts/tour.sh`:
+1. **Standing**: the switches at noon and on the country road, with "map 7, old: grass in squares of 20 m" and "map 8: the world stands still". A negative saving for map 7 is what the change brought.
+2. **Driving**: twenty seconds of each road at speed, median and worst hundredth of each thread and of its ten dearest parts. `BC/Grass` below 1.5, worst below 2.5, is as meant.
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

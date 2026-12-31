@@ -42,7 +42,7 @@ for number, name in enumerate(files, 1):
     middle = lambda list: sorted(list)[len(list) // 2]
     costs = sorted(((middle(v), k) for k, v in values.items() if v and k), reverse=True)
     times = [(v, k) for v, k in costs if k in ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime", "GPUTime") or k.endswith("CriticalPath")]
-    parts = [(v, k) for v, k in costs if k.startswith(("GPU/", "Exclusive/")) and .15 <= v < 200]
+    parts = [(v, k) for v, k in costs if k.startswith(("GPU/", "Exclusive/", "BC/")) and (.03 if k.startswith("BC/") else .15) <= v < 200]
     counts = [(v, k) for v, k in costs if k.startswith(("RHI/DrawCalls", "RHI/Primitives", "DrawCalls", "RayTracing"))]
     print("\n# Place %d in the order above, medians in ms (%s)" % (number, os.path.basename(name)))
     for v, k in times + parts[:60] + counts[:8]:

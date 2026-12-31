@@ -1,5 +1,6 @@
 #include "BCPlaceDressing.h"
 
+#include "BCCsv.h"
 #include "BCLifeSettings.h"
 #include "BCLifeStateComponent.h"
 #include "CollisionQueryParams.h"
@@ -105,6 +106,7 @@ bool UBCPlaceDressingSubsystem::FindFront(FName Place, FTransform& Out) const
 
 void UBCPlaceDressingSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Dressing);
 	Super::Tick(DeltaTime);
 	UWorld* World = GetWorld();
 	if (!World || World->GetNetMode() == NM_DedicatedServer || (LookIn -= DeltaTime) > 0.f)

@@ -302,6 +302,8 @@ void ABCPlayerController::UpdateContexts()
 		Keys->SetContextActive(Local, BCInput::ContextWeapon, true);
 		// Left over when the last world ended in the middle of a scene.
 		Keys->SetContextActive(Local, BCInput::ContextScene, false);
+		// The keys of a scene come before all others: left over, they would take E, Q and Enter away for good.
+		Keys->SetContextActive(Local, BCInput::ContextMenu, false);
 	}
 	else if (bInCar == bVehicleContext)
 	{

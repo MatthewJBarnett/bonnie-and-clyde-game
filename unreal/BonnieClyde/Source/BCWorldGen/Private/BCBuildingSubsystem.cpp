@@ -1,5 +1,6 @@
 #include "BCBuildingSubsystem.h"
 
+#include "BCCsv.h"
 #include "Async/Async.h"
 #include "BCBuildingPart.h"
 #include "BCGameFramework.h"
@@ -633,6 +634,7 @@ void UBCBuildingSubsystem::RemovePart(ABCBuildingPart* Part)
 // ---------------------------------------------------------------- what is solid only close by
 void UBCBuildingSubsystem::StepNear()
 {
+	CSV_SCOPED_TIMING_STAT(BC, Houses);
 	const UWorld* World = GetWorld();
 	if (!World || NearSets.Num() == 0)
 	{

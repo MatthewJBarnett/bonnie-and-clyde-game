@@ -1,5 +1,6 @@
 #include "BCFoliageManager.h"
 
+#include "BCCsv.h"
 #include "BCCollision.h"
 #include "BCEventSubsystem.h"
 #include "BCFoliageSet.h"
@@ -26,6 +27,7 @@ namespace
 	TAutoConsoleVariable<float> CVarGroundDensity(TEXT("bc.GroundCover.Density"), 1.f, TEXT("Share of the grass, crops and litter that is made, 0 to 1. foliage.DensityScale is applied on top."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarShadowHeight(TEXT("bc.GroundCover.ShadowHeight"), 35.f, TEXT("Centimetres a plant of the ground must stand up to cast a shadow."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarShadowDistance(TEXT("bc.GroundCover.ShadowDistance"), 300.f, TEXT("Metres round the camera within which grass and crops cast shadows."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarGroundCell(TEXT("bc.GroundCover.Cell"), 40.f, TEXT("Side of a square of grass in metres, 20 to 80. Each square has one component for each kind of plant: on a prairie about 2,600 with 20 m and 1,000 with 40."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarWindDistance(TEXT("bc.Trees.WindDistance"), 140.f, TEXT("Metres from the camera within which trees move in the wind."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarBudget(TEXT("bc.Foliage.BudgetMs"), 1.5f, TEXT("Milliseconds a frame for making plants."), ECVF_Scalability);
 
@@ -495,6 +497,7 @@ void ABCFoliageManager::DropSquare(FSquare& Square)
 
 void ABCFoliageManager::UpdatePlants(const TArray<FVector>& Cameras)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Trees);
 	const double Size = static_cast<double>(Data->TileSize) * NearTiles;
 	TArray<FVector> Local;
 	for (const FVector& Camera : Cameras)
@@ -574,6 +577,7 @@ void ABCFoliageManager::UpdatePlants(const TArray<FVector>& Cameras)
 
 void ABCFoliageManager::UpdateCollision(const TArray<FVector>& Players)
 {
+	CSV_SCOPED_TIMING_STAT(BC, TreeBodies);
 	const double Size = Data->TileSize;
 	TArray<FVector> Local;
 	for (const FVector& Player : Players)
@@ -759,6 +763,7 @@ int32 ABCFoliageManager::FellInCircle(const FVector& Origin, float Radius, AActo
 
 void ABCFoliageManager::ServerSweep()
 {
+	CSV_SCOPED_TIMING_STAT(BC, TreeFalls);
 	const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
 	if (!Service)
 	{
@@ -1013,17 +1018,18 @@ float ABCFoliageManager::GetBushCover(const FVector2D& Location) const
 
 // ---------------------------------------------------------------- ground cover
 
-TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount)
+TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const TSharedRef<const FBCWorldData, ESPMode::ThreadSafe>& InData, const TSharedRef<const FGroundPalette, ESPMode::ThreadSafe>& InPalette, FIntPoint Key, int32 MeshCount, double Side)
 {
 	TArray<TArray<FTransform>> ByMesh;
 	ByMesh.SetNum(MeshCount);
-	const double MinX = Key.X * GroundCell;
-	const double MinY = Key.Y * GroundCell;
+	const double MinX = Key.X * Side;
+	const double MinY = Key.Y * Side;
 
 	TArray<uint8, TInlineAllocator<16>> Classes;
-	for (int32 X = 0; X <= 20; ++X)
+	const int32 Metres = FMath::RoundToInt32(Side / 100.0);
+	for (int32 X = 0; X <= Metres; ++X)
 	{
-		for (int32 Y = 0; Y <= 20; ++Y)
+		for (int32 Y = 0; Y <= Metres; ++Y)
 		{
 			Classes.AddUnique(InData->CoverAt(MinX + X * 100.0, MinY + Y * 100.0));
 		}
@@ -1095,9 +1101,9 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 				const double MinAcross = bEastWest ? MinX : MinY;
 				const double MinAlong = bEastWest ? MinY : MinX;
 				const bool bDrilled = Item.Rows < 70.f;
-				for (int32 Row = FMath::CeilToInt32(MinAcross / Item.Rows); Row * Item.Rows < MinAcross + GroundCell; ++Row)
+				for (int32 Row = FMath::CeilToInt32(MinAcross / Item.Rows); Row * Item.Rows < MinAcross + Side; ++Row)
 				{
-					for (int32 Step = FMath::CeilToInt32(MinAlong / Along); Step * Along < MinAlong + GroundCell; ++Step)
+					for (int32 Step = FMath::CeilToInt32(MinAlong / Along); Step * Along < MinAlong + Side; ++Step)
 					{
 						const double Across = Row * Item.Rows + Random.FRandRange(-4.f, 4.f);
 						const double AlongRow = Step * Along + Random.FRandRange(-0.12f, 0.12f) * Along;
@@ -1112,12 +1118,12 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 			}
 			else
 			{
-				const double Expected = Item.PerSquareMetre * GroundCell * GroundCell * 1.e-4;
+				const double Expected = Item.PerSquareMetre * Side * Side * 1.e-4;
 				const int32 Count = FMath::FloorToInt32(Expected) + (Random.FRand() < FMath::Frac(Expected) ? 1 : 0);
 				for (int32 Index = 0; Index < Count; ++Index)
 				{
-					const double X = MinX + Random.FRand() * GroundCell;
-					const double Y = MinY + Random.FRand() * GroundCell;
+					const double X = MinX + Random.FRand() * Side;
+					const double Y = MinY + Random.FRand() * Side;
 					Place(X, Y, Random.FRand() * 360.f, false);
 				}
 			}
@@ -1167,6 +1173,7 @@ UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMes
 
 void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Grass);
 	static const IConsoleVariable* EngineScale = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DensityScale"));
 	const float Density = FMath::Clamp(CVarGroundDensity.GetValueOnGameThread() * (EngineScale ? EngineScale->GetFloat() : 1.f), 0.f, 1.f);
 	const double Radius = Density > 0.01f ? FMath::Clamp(CVarGroundDistance.GetValueOnGameThread(), 0.f, 300.f) * 100.0 : 0.0;
@@ -1181,21 +1188,30 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 
 	const float ShadowHeight = CVarShadowHeight.GetValueOnGameThread();
 	const double ShadowReach = CVarShadowDistance.GetValueOnGameThread() * 100.0;
+	if (const double Side = FMath::Clamp(FMath::RoundToDouble(CVarGroundCell.GetValueOnGameThread()), 20.0, 80.0) * 100.0; Side != CellSize)
+	{
+		for (TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
+		{
+			// Tasks still running keep what they read, and nobody asks for their result any more.
+			EmptyCell(Pair.Value);
+		}
+		GroundCells.Reset();
+		CellSize = Side;
+	}
+	int32 Emptied = 0;
 	for (auto It = GroundCells.CreateIterator(); It; ++It)
 	{
-		const double Distance = ClosestToSquare(Cameras, It.Key(), GroundCell);
+		const double Distance = ClosestToSquare(Cameras, It.Key(), CellSize);
 		FGroundCell& Cell = It.Value();
 		if (Distance > Radius + 1000.0 && (Cell.bReady || !Cell.Task.IsValid() || Cell.Task.IsCompleted()))
 		{
-			for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Weak : Cell.Components)
+			// Two squares go now, the rest in the next frames: driving fast leaves a dozen behind at once.
+			if (++Emptied > 2)
 			{
-				if (UInstancedStaticMeshComponent* Component = Weak.Get())
-				{
-					Component->ClearInstances();
-					Component->UnregisterComponent();
-					GroundPool.Add(Component);
-				}
+				Cell.Wanted = 0.f;
+				continue;
 			}
+			EmptyCell(Cell);
 			It.RemoveCurrent();
 			continue;
 		}
@@ -1218,7 +1234,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 	}
 
 	// New cells, the closest first, a few at a time.
-	const int32 Reach = FMath::CeilToInt32(Radius / GroundCell);
+	const int32 Reach = FMath::CeilToInt32(Radius / CellSize);
 	TArray<TPair<double, FIntPoint>> Missing;
 	for (const FVector& Camera : Cameras)
 	{
@@ -1227,14 +1243,14 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		{
 			continue;
 		}
-		const FIntPoint Center(FMath::FloorToInt32(Camera.X / GroundCell), FMath::FloorToInt32(Camera.Y / GroundCell));
+		const FIntPoint Center(FMath::FloorToInt32(Camera.X / CellSize), FMath::FloorToInt32(Camera.Y / CellSize));
 		for (int32 X = Center.X - Reach; X <= Center.X + Reach; ++X)
 		{
 			for (int32 Y = Center.Y - Reach; Y <= Center.Y + Reach; ++Y)
 			{
 				const FIntPoint Key(X, Y);
-				const double Distance = DistanceToSquare(Camera, Key, GroundCell);
-				if (Distance <= Radius && !GroundCells.Contains(Key) && InRegion((X + 0.5) * GroundCell, (Y + 0.5) * GroundCell))
+				const double Distance = DistanceToSquare(Camera, Key, CellSize);
+				if (Distance <= Radius && !GroundCells.Contains(Key) && InRegion((X + 0.5) * CellSize, (Y + 0.5) * CellSize))
 				{
 					Missing.Emplace(Distance, Key);
 				}
@@ -1259,9 +1275,9 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		}
 		FGroundCell& Cell = GroundCells.Add(Entry.Value);
 		Cell.Wanted = Share(Entry.Key);
-		Cell.Task = UE::Tasks::Launch(UE_SOURCE_LOCATION, [SharedData = Data.ToSharedRef(), SharedPalette = Palette.ToSharedRef(), Key = Entry.Value, MeshCount = GroundMeshes.Num()]()
+		Cell.Task = UE::Tasks::Launch(UE_SOURCE_LOCATION, [SharedData = Data.ToSharedRef(), SharedPalette = Palette.ToSharedRef(), Key = Entry.Value, MeshCount = GroundMeshes.Num(), Side = CellSize]()
 		{
-			return GrowCell(SharedData, SharedPalette, Key, MeshCount);
+			return GrowCell(SharedData, SharedPalette, Key, MeshCount, Side);
 		}, UE::Tasks::ETaskPriority::BackgroundNormal);
 		++Running;
 	}
@@ -1291,12 +1307,15 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		{
 			continue;
 		}
-		if (FPlatformTime::Seconds() - Start > Budget)
-		{
-			break;
-		}
+		bool bDone = true;
 		for (int32 Index = 0; Index < Cell.Shown.Num(); ++Index)
 		{
+			// Asked for each kind of plant and not only for each square: a square is several milliseconds. What is missing comes in the next frame.
+			if (FPlatformTime::Seconds() - Start > Budget)
+			{
+				bDone = false;
+				break;
+			}
 			const FGroundBatch& Batch = (*Cell.Result)[Index];
 			UInstancedStaticMeshComponent* Component = Cell.Components[Index].Get();
 			if (!Component)
@@ -1305,12 +1324,12 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 				Cell.Components[Index] = Component;
 				Cell.Shown[Index] = 0;
 			}
-			if (bThin && Cell.Shown[Index] > 0)
+			const int32 Target = FMath::Clamp(FMath::CeilToInt32(Batch.Transforms.Num() * Cell.Wanted), 0, Batch.Transforms.Num());
+			if (bThin && Cell.Shown[Index] > Target)
 			{
 				Component->ClearInstances();
 				Cell.Shown[Index] = 0;
 			}
-			const int32 Target = FMath::Clamp(FMath::CeilToInt32(Batch.Transforms.Num() * Cell.Wanted), 0, Batch.Transforms.Num());
 			if (Target > Cell.Shown[Index])
 			{
 				const TArray<FTransform> More(Batch.Transforms.GetData() + Cell.Shown[Index], Target - Cell.Shown[Index]);
@@ -1318,6 +1337,26 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 				Cell.Shown[Index] = Target;
 			}
 		}
+		if (!bDone)
+		{
+			// Half made counts as something, so that it is thinned like the others when it is wanted no more.
+			Cell.Built = bGrow ? FMath::Max(Cell.Built, Cell.Wanted * 0.5f) : Cell.Built;
+			break;
+		}
 		Cell.Built = Cell.Wanted;
 	}
+}
+
+void ABCFoliageManager::EmptyCell(FGroundCell& Cell)
+{
+	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Weak : Cell.Components)
+	{
+		if (UInstancedStaticMeshComponent* Component = Weak.Get())
+		{
+			Component->ClearInstances();
+			Component->UnregisterComponent();
+			GroundPool.Add(Component);
+		}
+	}
+	Cell.Components.Reset();
 }

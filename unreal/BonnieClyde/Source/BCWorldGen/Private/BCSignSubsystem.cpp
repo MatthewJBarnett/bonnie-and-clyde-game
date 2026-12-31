@@ -1,5 +1,6 @@
 #include "BCSignSubsystem.h"
 
+#include "BCCsv.h"
 #include "Async/Async.h"
 #include "BCBuildingPart.h"
 #include "BCGameFramework.h"
@@ -586,6 +587,7 @@ bool UBCSignSubsystem::Show(UInstancedStaticMeshComponent& Piece, FName ArtId, c
 
 void UBCSignSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Signs);
 	Super::Tick(DeltaTime);
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();

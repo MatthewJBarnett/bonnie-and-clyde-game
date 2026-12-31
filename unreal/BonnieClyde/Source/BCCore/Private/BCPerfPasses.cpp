@@ -154,6 +154,8 @@ namespace BCPerfPasses
 		{ TEXT("map 4: pictures of the ground less sharp at a slant"), TEXT("r.MaxAnisotropy=4") },
 		{ TEXT("map 5: no shadows"), TEXT("ShowFlag.DynamicShadows=0") },
 		{ TEXT("map 6: no hardware rays"), TEXT("r.Lumen.HardwareRayTracing=0") },
+		{ TEXT("map 7, old: grass in squares of 20 m"), TEXT("bc.GroundCover.Cell=20"), 10.0 },
+		{ TEXT("map 8: the world stands still"), TEXT("still=1") },
 		{ TEXT("cpu 1: the world stands still"), TEXT("still=1") },
 		{ TEXT("cpu 2: nothing is drawn"), TEXT("ShowFlag.Rendering=0") },
 		{ TEXT("cpu 3: people not drawn"), TEXT("ShowFlag.SkeletalMeshes=0") },

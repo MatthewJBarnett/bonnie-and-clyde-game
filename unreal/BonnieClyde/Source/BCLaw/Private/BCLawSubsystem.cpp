@@ -1,5 +1,6 @@
 #include "BCLawSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -132,6 +133,7 @@ void UBCLawSubsystem::Deinitialize()
 
 void UBCLawSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Law);
 	Super::Tick(DeltaTime);
 	if (!IsAuthority())
 	{

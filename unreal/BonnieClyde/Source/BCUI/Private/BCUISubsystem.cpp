@@ -1,5 +1,6 @@
 #include "BCUISubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDates.h"
 #include "BCTestMap.h"
 
@@ -164,6 +165,7 @@ UBCOnlineServiceBase* UBCUISubsystem::GetOnline() const
 
 bool UBCUISubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Interface);
 	APlayerController* Controller = GetController();
 	UWorld* World = Controller ? Controller->GetWorld() : nullptr;
 	const bool bUsable = World && World->IsGameWorld() && World->HasBegunPlay() && !World->bIsTearingDown && Controller->IsLocalController();
@@ -304,6 +306,11 @@ void UBCUISubsystem::Detach()
 		}
 	}
 	bPausedByUs = false;
+	if (IBCPlayerInterface* Player = Pages.IsEmpty() ? nullptr : Cast<IBCPlayerInterface>(Bound.Get()))
+	{
+		// The pages go without a word, and the controller may stay.
+		Player->SetInputBlocked(UISource, false);
+	}
 	EventHandles.Reset();
 	if (UBCOnlineServiceBase* Online = OnlineSource.Get())
 	{
@@ -911,9 +918,10 @@ void UBCUISubsystem::PollPages()
 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
-		else if (ChoiceShown != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
+		else if (ChoiceShown != Choice.Id || !bChoicePutAway || (ChoiceAgain <= 0.f && !Choice.bAdvice))
 		{
 			ChoiceShown = Choice.Id;
+			bChoicePutAway = false;
 			ChoiceAgain = 20.f;
 			OpenPage(EBCUIPage::Choice);
 		}
@@ -922,6 +930,16 @@ void UBCUISubsystem::PollPages()
 	{
 		ChoiceShown = Choice.Id;
 		ChoiceAgain = 20.f;
+		bChoicePutAway = false;
+	}
+	else if (Hud.Custody == EBCCustody::Held)
+	{
+		// An officer asks, and his patience has an end: no map, paper or shop lies over that question.
+		const EBCUIPage Top = GetPage();
+		if (Top == EBCUIPage::Shop || Top == EBCUIPage::Map || Top == EBCUIPage::Journal || Top == EBCUIPage::Newspaper || Top == EBCUIPage::Pockets)
+		{
+			PageClosed(Top);
+		}
 	}
 
 	FBCUIShop NewShop;
@@ -1187,6 +1205,7 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 		}
 		RunAction(TEXT("choice.leave"), Choice.Id);
 		ChoiceAgain = 20.f;
+		bChoicePutAway = true;
 		break;
 	case EBCUIPage::Briefing:
 		RunAction(TEXT("mission.decline"), Mission.Id);

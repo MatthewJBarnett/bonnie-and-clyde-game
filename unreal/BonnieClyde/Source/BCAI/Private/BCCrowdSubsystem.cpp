@@ -1,5 +1,6 @@
 #include "BCCrowdSubsystem.h"
 
+#include "BCCsv.h"
 #include "Animation/AnimBank.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
@@ -100,6 +101,7 @@ bool UBCCrowdSubsystem::IsServer() const
 
 void UBCCrowdSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Crowd);
 	Super::Tick(DeltaTime);
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);

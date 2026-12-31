@@ -503,6 +503,8 @@ private:
 	bool bOurFlag = false;
 	FName ChoiceShown;
 	float ChoiceAgain = 0.f;
+	/** By the player. Closed by anybody else, the question comes back at once. */
+	bool bChoicePutAway = false;
 	FName ShopShown;
 
 	float ProviderWait = 0.f;

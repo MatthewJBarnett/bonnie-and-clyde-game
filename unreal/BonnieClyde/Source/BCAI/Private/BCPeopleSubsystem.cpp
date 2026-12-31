@@ -1,5 +1,6 @@
 #include "BCPeopleSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCBrainComponent.h"
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -635,6 +636,7 @@ bool UBCPeopleSubsystem::FindNearestPlayer(const FVector& Position, FBCAIPlayer&
 
 void UBCPeopleSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, People);
 	Super::Tick(DeltaTime);
 	HearHorns(DeltaTime);
 	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay())

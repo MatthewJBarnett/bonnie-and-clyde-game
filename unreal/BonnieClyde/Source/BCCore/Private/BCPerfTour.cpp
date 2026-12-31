@@ -98,6 +98,8 @@ namespace BCPerfTour
 		double Longest = 0.0;
 		FString LongestWhy;
 		double LastAny = 0.0;
+		double RecordAt = 0.0;
+		bool bRecording = false;
 		TArray<FVector> Route;
 		TMap<int32, FHouse> Houses;
 		TMap<TWeakObjectPtr<APawn>, FVector> Standing;
@@ -424,8 +426,21 @@ namespace BCPerfTour
 
 	// ---- driving
 
+	void StopRecording(FTour& Tour)
+	{
+		if (Tour.bRecording)
+		{
+			Tour.bRecording = false;
+			// Not again on this road.
+			Tour.RecordAt = TNumericLimits<double>::Max();
+			Order(Tour.World.Get(), TEXT("CsvProfile Stop"));
+		}
+	}
+
 	void CloseLeg(FTour& Tour)
 	{
+		StopRecording(Tour);
+		Tour.RecordAt = 0.0;
 		const double Hours = FMath::Max(0.001, Tour.DroveFor / 3600.0);
 		Add(Tour.Row.Notes, FString::Printf(TEXT("%.1f km at %.0f km/h"), Tour.Driven / 100000.0, Tour.Driven / 100000.0 / Hours));
 		if (Tour.NearestHole > 0.0)
@@ -803,6 +818,10 @@ namespace BCPerfTour
 				Tour.StuckSince = Now + 4.0;
 				ShowThreads(Tour, World, true);
 				Go(Tour, EDoing::Drive);
+				if (Tour.RecordAt <= 0.0)
+				{
+					Tour.RecordAt = Now + 12.0;
+				}
 			}
 			else if (!Tour.Car.IsValid() || T > 30.0)
 			{
@@ -842,6 +861,18 @@ namespace BCPerfTour
 				break;
 			}
 			Measure(Tour, Now);
+			// Twenty seconds of each road with every thread and part, when the car is at speed.
+			if (!Tour.bRecording && Tour.RecordAt > 0.0 && Now > Tour.RecordAt)
+			{
+				Tour.bRecording = true;
+				Tour.RecordAt = Now + 20.0;
+				Order(World, TEXT("CsvProfile Start"));
+				UE_LOG(LogBC, Display, TEXT("BC.Perf.Tour: csv of %s"), *Tour.Row.Name);
+			}
+			else if (Tour.bRecording && Now > Tour.RecordAt)
+			{
+				StopRecording(Tour);
+			}
 			Player->SetControlRotation(FRotator(-4.0, Car->GetActorRotation().Yaw, 0.0));
 			Drive(Tour, *Service, *Car, Now);
 			if (Car->GetVelocity().Size2D() > 100.0 && Now > Tour.BackUntil)

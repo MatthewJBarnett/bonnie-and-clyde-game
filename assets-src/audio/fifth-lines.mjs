@@ -16,7 +16,7 @@ const side = list('side'), first = new Map(), taken = new Set(list('street').lin
 for (const m of [...list('story').missions, ...side.missions]) for (const l of m.lines) { taken.add(l.file); if (!first.has(l.file)) first.set(l.file, personOf(l.who)); }
 
 /** Known to be wrong in the game: they are corrected first. */
-const WAITING = [/There isn't anymore\b/];
+const WAITING = [];
 const waiting = [];
 const group = (id, title, soon, note) => { const g = { mission: id, title, soon, ...(note && { note }), characters: 0, lines: [] }; groups.push(g); return g; };
 const put = (g, l) => {

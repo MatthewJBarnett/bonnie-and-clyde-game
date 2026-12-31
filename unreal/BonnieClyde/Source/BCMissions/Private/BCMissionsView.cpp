@@ -362,7 +362,8 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	}
 	const bool bScene = Stage->Type == EBCStageType::Cutscene && Run->IsViewer(State);
 	const bool bTalk = Stage->Type == EBCStageType::Dialogue;
-	if (bScene || bTalk)
+	// In a car the key for "Go on" is the handbrake: nothing is promised there.
+	if (bScene || (bTalk && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(State))))
 	{
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
 		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;

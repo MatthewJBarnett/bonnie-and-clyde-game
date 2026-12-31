@@ -12,6 +12,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 UBCVehicleUserComponent::UBCVehicleUserComponent()
 {
@@ -129,6 +130,23 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		return;
 	}
 
+	const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
+	FBCMissionView Watching;
+	if (Story && Story->GetMissionView(Player->PlayerState, Watching) && Watching.bInCutscene)
+	{
+		// Whoever watches a scene neither gets out nor drives on blind. The weapon wheel and the pages do not stop a car.
+		Held.Add(BCInput::ExitVehicle, true);
+		if (bHornHeld)
+		{
+			bHornHeld = false;
+			ServerHorn(false);
+		}
+		if (Vehicle->FindSeatOf(Person) == 0)
+		{
+			Vehicle->SetDriverInput(FBCDriveInput());
+		}
+		return;
+	}
 	const int32 Seat = Vehicle->FindSeatOf(Person);
 	if (Pressed(BCInput::ExitVehicle))
 	{
@@ -213,10 +231,22 @@ void UBCVehicleUserComponent::ServerEnter_Implementation(ABCVehicle* Vehicle, ui
 		return;
 	}
 	const int32 Chosen = Seat == 255 ? Vehicle->FindSeatNear(Person->GetActorLocation(), true) : Seat;
-	if (!Vehicle->TryEnter(Person, Chosen) && Seat != 255)
+	// Two friends reached for the same door: the second one gets the next seat.
+	if (!Vehicle->TryEnter(Person, Chosen) && (Seat == 255 || !Vehicle->TryEnter(Person, Vehicle->FindSeatNear(Person->GetActorLocation(), false))))
 	{
-		// Two friends reached for the same door: the second one gets the next seat.
-		Vehicle->TryEnter(Person, Vehicle->FindSeatNear(Person->GetActorLocation(), false));
+		const FString Why = Vehicle->WhyShut(Person);
+		if (!Why.IsEmpty())
+		{
+			ClientRefused(Why);
+		}
+	}
+}
+
+void UBCVehicleUserComponent::ClientRefused_Implementation(const FString& Why)
+{
+	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(GetPlayer()))
+	{
+		Screen->ShowToast(Why, EBCUITone::Bad, NAME_None, TEXT("interaction"));
 	}
 }
 

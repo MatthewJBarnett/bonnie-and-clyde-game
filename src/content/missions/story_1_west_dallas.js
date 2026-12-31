@@ -370,7 +370,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   cut('',[shot('@priddy',[1.6,2.2,2],'@priddy',5,`mrs_priddy: You killed him! He was only getting change for you!
     raymond: The gun went off by itself! We didn't mean to shoot him!
     clyde: Get in the car, both of you.`,{near:'grapevine_store',fov:36}),
-    shot('@mrs_priddy',[-.6,1.4,1.5],'@mrs_priddy',4,`mrs_priddy: I know you! You were in our store this afternoon. You bought guitar strings from Walter!`,{near:'grapevine_store',fov:28})],{place:[act('priddy',I('grapevine_store',2,-3),null,'die_back')]}),jump('leave'),
+    shot('@mrs_priddy',[-.6,1.4,1.5],'@mrs_priddy',4,`mrs_priddy: I know you! You were in our store this afternoon. You bought guitar strings from Walter!`,{near:'grapevine_store',fov:28})],{place:[act('priddy',I('grapevine_store',1.4,.2),null,'die_back'),act('mrs_priddy',I('grapevine_store',.2,-.6),'raymond'),act('raymond',I('grapevine_store',-.6,1.6),'mrs_priddy'),act('clyde',I('grapevine_store',-1.6,2.6),'mrs_priddy')]}),jump('leave'),
   label('stayed'),talk(`raymond: Drive, Clyde! The gun went off by itself! We didn't mean to shoot him!
    clyde: Is Mr. Priddy dead?
    raymond: I think so! Drive!`),
@@ -438,12 +438,12 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
    bonnie: Not now, Clyde. Go inside.`}),
   ...branch([['st_beans_again',[talk(`post_c: There's a hat in that bean field! Is there somebody in there?
    emma: That's only the scarecrow, Officer!`),go(B('parker_house',-15,32),'Clyde is hiding in the beans again. Take the basket and go to him, as if you were picking beans',{onFoot:true,radius:4,say:`bonnie: I'm only picking beans for supper, Officer!`})]]]),
-  cut('',[shot('parker_house',[7,1.7,10],'@bean_clyde',6,`clyde: I tried to come back for you that night, Bonnie, but there were too many of them.
+  cut('',[shot('@bean_clyde',[1.8,1.5,-1],'@bean_clyde',6,`clyde: I tried to come back for you that night, Bonnie, but there were too many of them.
     bonnie: I sat in that jail for eight weeks and thought you had forgotten me.
     clyde: I went to the jail three times, to find a way to get you out. I couldn't.
     clyde: I'm sorry, Bonnie. I'll never leave you behind again.
     bonnie: I wanted to tell you that it's over between us. But I can't.
-    emma: Eat something, both of you. Then he has to leave, before those men look through the window.`,{fov:36,to:[-2,0,-2]})],{music:'romance',place:[act('bean_clyde',I('parker_house',0,1),'bonnie'),act('bonnie',I('parker_house',1,2),'bean_clyde')]})],
+    emma: Eat something, both of you. Then he has to leave, before those men look through the window.`,{near:'parker_house',fov:36,to:[-.3,0,.2]})],{music:'romance',place:[act('bean_clyde',I('parker_house',-1.2,1.5),'bonnie'),act('bonnie',I('parker_house',-.3,2.4),'bean_clyde'),act('emma',I('parker_house',-2.2,2.9),'bonnie')]})],
  rewards:{money:0,sympathy:2,fame:1,items:{},unlock:{flags:{st_no_bill:true}}},medals:[{id:'cool',text:'Nobody hurt',test:'noKills'},{id:'unseen',text:'Never seen by a single post',test:'stealth'}],
  news:{headline:'PARKER GIRL NO-BILLED',body:'Bonnie Parker, 21, was released on Friday after eight weeks in jail. Fourteen policemen watched her mother\'s house all day, but Clyde Barrow was not seen.'}}),
 

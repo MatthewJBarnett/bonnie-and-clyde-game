@@ -1,5 +1,6 @@
 #include "BCLifeSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
@@ -156,6 +157,7 @@ void UBCLifeSubsystem::Raise(const TCHAR* Tag, AActor* Instigator, AActor* Targe
 
 void UBCLifeSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Life);
 	Super::Tick(DeltaTime);
 	if (!GetWorld() || GetWorld()->GetNetMode() == NM_Client)
 	{

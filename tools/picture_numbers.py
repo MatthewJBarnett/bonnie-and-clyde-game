@@ -119,7 +119,7 @@ def hour_of(name):
     for key, hour in HOUR.items():
         if key in n:
             return hour
-    for words, hour in ((('night',), 'night'), (('inside', 'room', 'interior'), 'room'), (('dusk',), 'dusk'), (('title', 'sunset', 'dawn', 'morning', 'evening'), 'low')):
+    for words, hour in ((('night',), 'night'), (('inside', 'room', 'interior', 'cinema'), 'room'), (('dusk',), 'dusk'), (('title', 'sunset', 'dawn', 'morning', 'evening', 'field'), 'low')):
         if any(w in n for w in words):
             return hour
     return 'noon'

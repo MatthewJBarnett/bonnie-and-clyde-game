@@ -34,7 +34,7 @@ public:
 	/** Server. */
 	void SetHomeCharacter(ABCCharacter* NewHome);
 	ABCPlayerCameraManager* GetBCCamera() const;
-	bool IsInputBlocked() const { return InputBlocks.Num() > 0; }
+	virtual bool IsInputBlocked() const override { return InputBlocks.Num() > 0; }
 
 	// IBCPlayerInterface
 	virtual APawn* GetPlayerCharacter() const override;

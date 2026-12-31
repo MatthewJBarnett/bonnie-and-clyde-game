@@ -1,5 +1,6 @@
 #include "BCNPCCharacter.h"
 
+#include "BCCsv.h"
 #include "Animation/AnimSequence.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
@@ -718,6 +719,7 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 
 void ABCNPCCharacter::Tick(float DeltaSeconds)
 {
+	CSV_SCOPED_TIMING_STAT(BC, PersonEach);
 	Super::Tick(DeltaSeconds);
 	if (!bCombatBound)
 	{

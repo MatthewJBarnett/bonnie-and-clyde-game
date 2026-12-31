@@ -1,5 +1,6 @@
 #include "BCMindSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -163,6 +164,7 @@ double UBCMindSubsystem::Seconds() const
 
 void UBCMindSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Minds);
 	if (!bReady)
 	{
 		// The game state may arrive after this system.

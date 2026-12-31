@@ -1,5 +1,6 @@
 #include "BCAudioSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAudioLog.h"
 #include "BCAudioParts.h"
 #include "BCAudioPlayerComponent.h"
@@ -351,6 +352,7 @@ void UBCAudioSubsystem::Listen(const TCHAR* Tag, void (UBCAudioSubsystem::*Handl
 
 void UBCAudioSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Sound);
 	Super::Tick(DeltaTime);
 	if (!bReady || !Rig || !GetPlayer())
 	{

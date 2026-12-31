@@ -48,6 +48,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerCare(bool bOn);
 	/** After loading: where the car stands that this player drove last. */
 	UFUNCTION(Client, Reliable) void ClientLeftCar(FVector_NetQuantize Where);
+	/** The door stayed shut, and why. */
+	UFUNCTION(Client, Reliable) void ClientRefused(const FString& Why);
 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
 
 private:

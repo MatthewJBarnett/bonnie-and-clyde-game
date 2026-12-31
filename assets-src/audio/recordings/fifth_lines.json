@@ -1,47 +1,10 @@
 {
  "released": false,
- "lines": 352,
- "characters": 18347,
- "soon": 11427,
+ "lines": 356,
+ "characters": 18493,
+ "soon": 11573,
  "most": 18961,
- "waiting": [
-  {
-   "file": "vo_27a8f8c7_man.wav",
-   "kind": "man",
-   "who": "men of 30 to 57",
-   "text": "There isn't anymore. I swear it.",
-   "scene": "box: nobody did anything",
-   "how": "desperate, lies badly",
-   "group": "shop"
-  },
-  {
-   "file": "vo_27a8f8c7_woman.wav",
-   "kind": "woman",
-   "who": "women of 30 to 57",
-   "text": "There isn't anymore. I swear it.",
-   "scene": "box: nobody did anything",
-   "how": "desperate, lies badly",
-   "group": "shop"
-  },
-  {
-   "file": "vo_05febff5_man.wav",
-   "kind": "man",
-   "who": "men of 30 to 57",
-   "text": "There isn't anymore! That's everything!",
-   "scene": "A gun is pointed at the counter",
-   "how": "afraid, quick",
-   "group": "shop"
-  },
-  {
-   "file": "vo_05febff5_woman.wav",
-   "kind": "woman",
-   "who": "women of 30 to 57",
-   "text": "There isn't anymore! That's everything!",
-   "scene": "A gun is pointed at the counter",
-   "how": "afraid, quick",
-   "group": "shop"
-  }
- ],
+ "waiting": [],
  "left": [
   "sm_law_costs",
   "sm_law_file"
@@ -989,7 +952,7 @@
    "title": "While a shop is robbed",
    "soon": true,
    "note": "One thing happens in each hold-up from the second on (twists.js)",
-   "characters": 2894,
+   "characters": 3040,
    "lines": [
     {
      "file": "vo_c9cfb297_old_man.wav",
@@ -1078,6 +1041,22 @@
      "text": "All right! It's in the cigar box, behind the coffee. Here, take it.",
      "scene": "box: you did the right thing",
      "how": "gives up at once"
+    },
+    {
+     "file": "vo_4f17a70b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There isn't any more. I swear it.",
+     "scene": "box: nobody did anything",
+     "how": "desperate, lies badly"
+    },
+    {
+     "file": "vo_4f17a70b_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There isn't any more. I swear it.",
+     "scene": "box: nobody did anything",
+     "how": "desperate, lies badly"
     },
     {
      "file": "vo_1f33bd24_man.wav",
@@ -1340,6 +1319,22 @@
      "kind": "woman",
      "who": "women of 30 to 57",
      "text": "My hands are shaking! Give me a second!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_e505ee71_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There isn't any more! That's everything!",
+     "scene": "A gun is pointed at the counter",
+     "how": "afraid, quick"
+    },
+    {
+     "file": "vo_e505ee71_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There isn't any more! That's everything!",
      "scene": "A gun is pointed at the counter",
      "how": "afraid, quick"
     },

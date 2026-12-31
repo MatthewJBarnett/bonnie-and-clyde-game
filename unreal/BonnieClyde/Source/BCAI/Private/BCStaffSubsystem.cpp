@@ -1,5 +1,6 @@
 #include "BCStaffSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCBrainComponent.h"
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
@@ -226,6 +227,7 @@ bool UBCStaffSubsystem::Place(const FPending& Item)
 
 void UBCStaffSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Staff);
 	Super::Tick(DeltaTime);
 	UBCBuildingService* Buildings = UBCBuildingService::Get(this);
 	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay() || !Buildings)

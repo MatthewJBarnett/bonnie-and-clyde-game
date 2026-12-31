@@ -87,10 +87,8 @@ namespace
 	/** What marks do when nobody else gives them a meaning. */
 	const TCHAR* PlainLabel(FName Kind)
 	{
-		static const TMap<FName, const TCHAR*> Labels = {
-			{ TEXT("radio"), TEXT("Turn the radio dial") }, { TEXT("dance"), TEXT("Dance") }, { TEXT("wash"), TEXT("Wash up") },
-			{ TEXT("stove"), TEXT("Warm your hands") }, { TEXT("phone"), TEXT("Use the telephone") }, { TEXT("hide"), TEXT("Hide here") }
-		};
+		// Only what somebody answers: a telephone, a radio and a hiding place promised something and did nothing. The telephone has its prompt from BCLife.
+		static const TMap<FName, const TCHAR*> Labels = { { TEXT("wash"), TEXT("Wash up") }, { TEXT("stove"), TEXT("Warm your hands") } };
 		const TCHAR* const* Found = Labels.Find(Kind);
 		return Found ? *Found : nullptr;
 	}
@@ -1212,6 +1210,7 @@ bool UBCInteractionSubsystem::RunMark(const FBCMark& Mark, APawn* By, const FBCI
 	if (Option.Action == TEXT("use_mark"))
 	{
 		Raise(BCInteractionTags::Used, By, nullptr, Mark.Location, Mark.Kind, static_cast<float>(Mark.Id));
+		OutMessage = Mark.Kind == TEXT("wash") ? Say(TEXT("You wash your hands and your face")) : Say(TEXT("You warm your hands at the stove"));
 		return true;
 	}
 	return false;

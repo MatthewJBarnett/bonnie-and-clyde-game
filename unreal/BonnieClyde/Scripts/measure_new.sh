@@ -65,7 +65,7 @@ for number, name in enumerate(files, 1):
             except ValueError:
                 pass
     middle = {k: sorted(v)[len(v) // 2] for k, v in values.items() if v and k}
-    for start in ("Exclusive/GameThread/", "Exclusive/RenderThread/", "GPU/"):
+    for start in ("Exclusive/GameThread/", "Exclusive/RenderThread/", "BC/", "GPU/"):
         top = sorted(((v, k[len(start):]) for k, v in middle.items() if k.startswith(start)), reverse=True)[:10]
         if top:
             print("place %d, %s %s" % (number, start.rstrip("/"), ", ".join("%s %.1f" % (k, v) for v, k in top)))

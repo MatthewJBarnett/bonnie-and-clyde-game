@@ -1,5 +1,6 @@
 #include "BCRippleSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
@@ -607,6 +608,7 @@ void UBCRippleSubsystem::OnMission(const FBCEvent& Event)
 
 void UBCRippleSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Ripples);
 	Super::Tick(DeltaTime);
 	SecondsLeft -= DeltaTime;
 	if (SecondsLeft > 0.f || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)

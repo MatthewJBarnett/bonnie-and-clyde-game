@@ -1,5 +1,6 @@
 #include "BCTrafficSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
 #include "BCBarks.h"
@@ -80,6 +81,7 @@ const UBCLaneGraphSubsystem* UBCTrafficSubsystem::GetGraph() const
 
 void UBCTrafficSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Traffic);
 	Super::Tick(DeltaTime);
 	const UBCLaneGraphSubsystem* Graph = GetGraph();
 	if (!GetWorld()->HasBegunPlay() || !Graph || !Graph->IsReady() || GetAsset()->Vehicles.Num() == 0)

@@ -22,7 +22,7 @@ done
 mkdir -p "$BACK" Saved/Logs; rm -f "$LOG"
 command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 
-GAME=""; WHY=""
+GAME=""; WHY=""; mkdir -p Saved/Profiling/CSV; touch "$OUT/.start"; sleep 1
 trap '[ -z "$GAME" ] || kill "$GAME" 2>/dev/null; exit 130' INT TERM
 play() { # log, minutes, orders: only the program that is started here is ever stopped
 	local end; end=$(($(date +%s) + $2 * ${MINUTE:-60})); WHY=""
@@ -62,6 +62,31 @@ done
 		echo "Last lines:"; tail -n 15 "$LOG" 2>/dev/null
 	fi
 	if [ -f "$SWITCHLOG" ]; then echo; echo "# Switches at noon and on the country road"; grep -o "BC.Perf: .*" "$SWITCHLOG" | grep -vE "PROFILE|written to" | sed 's/^BC.Perf: //' | awk '/^    / {if (++kinds > 5) next} !/^    / {kinds = 0} {print}'; fi
+	echo; echo "# Where the time goes, medians in ms: first the places of the switches, then the roads (20 seconds each, at speed). BC is our own work, on the game thread"
+	grep -o "csv of .*" "$LOG" 2>/dev/null
+	find Saved/Profiling/CSV -name '*.csv*' -newer "$OUT/.start" -print0 | python3 -c '
+import csv, gzip, os, sys
+files = sorted((f for f in sys.stdin.read().split("\0") if f), key=os.path.getmtime)
+for number, name in enumerate(files, 1):
+    try:
+        with (gzip.open if name.endswith(".gz") else open)(name, "rt", errors="replace") as file:
+            rows = list(csv.reader(file))
+    except OSError:
+        continue
+    values = {}
+    for row in rows[1:]:
+        for key, cell in zip(rows[0], row):
+            try:
+                values.setdefault(key, []).append(float(cell))
+            except ValueError:
+                pass
+    middle = {k: (sorted(v)[len(v) // 2], sorted(v)[int(len(v) * .99)]) for k, v in values.items() if v and k}
+    print("recording %d: %s" % (number, ", ".join("%s %.1f" % (k, middle[k][0]) for k in ("FrameTime", "GameThreadTime", "GameThreadTime_CriticalPath", "RenderThreadTime", "RenderThreadTime_CriticalPath", "RHIThreadTime", "GPUTime") if k in middle)))
+    for start in ("BC/", "Exclusive/GameThread/", "Exclusive/RenderThread/", "GPU/"):
+        top = sorted(((v, k[len(start):]) for k, v in middle.items() if k.startswith(start)), reverse=True)[:9]
+        if top:
+            print("  %-24s %s" % (start.rstrip("/"), ", ".join("%s %.2f (worst %.1f)" % (k, *v) for v, k in top)))
+'
 	echo; echo "Errors in the log, each kind once:"
 	grep -oE "Log[A-Za-z]+: Error: .*" "$LOG" 2>/dev/null | sort | uniq -c | sort -rn | head -25
 } | sed -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" | cut -c1-420 > "$BACK/tour.txt"

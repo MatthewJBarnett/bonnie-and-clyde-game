@@ -1,0 +1,3 @@
+#include "BCCsv.h"
+
+CSV_DEFINE_CATEGORY_MODULE(BCCORE_API, BC, true);

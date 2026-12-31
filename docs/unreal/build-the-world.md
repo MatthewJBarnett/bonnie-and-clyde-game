@@ -29,13 +29,13 @@ Not every step has to run again. This says which, by comparing what each part of
 
     python3 tools/worldgen/changed.py <commit of the finished map> --new-art catalog_places.json
 
-**From `main` at `d38ad1e5` (the map of 111 minutes) to `next`, 31 December: 32 steps again, 11 stay.** Roads, rail, bridges, tunnels, fences, water, plants, horizon, navigation, partition and distant towns stay as they are. The landscape runs once more, because seven new cellars need holes in the ground. All fifteen towns and their signs have changed. In this order, editor closed:
+**From `main` at `d38ad1e5` (the map of 111 minutes) to `next`, 31 December: 33 steps again, 10 stay.** Rail, bridges, tunnels, fences, water, plants, horizon, navigation, partition and distant towns stay as they are. The landscape runs once more, because seven new cellars need holes in the ground, and the roads, because 33 roads that simply end stood as a step of up to 20 cm in the air: they now run out into the ground (`python3 tools/worldgen/seams.py --all` lists them). This needs the compiled code of `next`. All fifteen towns and their signs have changed. In this order, editor closed:
 
 1. `Scripts/build_mac.sh editor`
 2. `Scripts/world.sh art` (only new models are imported)
 3. this line, about 80 minutes by the times of the first run, plus the landscape:
 
-    KEEP_DONE=1 ONLY="landscape,signs joplin,signs dallas_se,signs dallas_ne,signs gibsland,signs dallas_nw,signs dallas_sw,signs boise_city,signs kilgore,signs west_dallas,signs grapevine,signs stringtown,signs country_ne,town joplin,signs country_se,town dallas_se,town dallas_ne,signs country_sw,town dallas_sw,signs country_nw,town country_se,town dallas_nw,town country_sw,town boise_city,town country_ne,town gibsland,town kilgore,town country_nw,town west_dallas,town grapevine,town stringtown,populate environment" Scripts/world.sh all
+    KEEP_DONE=1 ONLY="landscape,roads,signs joplin,signs dallas_se,signs dallas_ne,signs gibsland,signs dallas_nw,signs dallas_sw,signs boise_city,signs kilgore,signs west_dallas,signs grapevine,signs stringtown,signs country_ne,town joplin,signs country_se,town dallas_se,town dallas_ne,signs country_sw,town dallas_sw,signs country_nw,town country_se,town dallas_nw,town country_sw,town boise_city,town country_ne,town gibsland,town kilgore,town country_nw,town west_dallas,town grapevine,town stringtown,populate environment" Scripts/world.sh all
 
 A town by itself is about 5 minutes, and the map is saved after every step, so it may be stopped in between: the same line starts all listed steps again, so take out what is done. The finished steps stay valid for the other version of the code; do not play an old map with new `buildings.json`, doors and cellars would not fit. **Later changes of single houses are minutes:** the script then names only their towns.
 

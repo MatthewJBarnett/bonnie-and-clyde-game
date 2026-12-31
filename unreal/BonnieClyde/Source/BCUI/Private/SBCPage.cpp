@@ -234,6 +234,13 @@ FReply SBCPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEve
 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
 }
 
+FReply SBCPage::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	const TSharedPtr<SWidget> Target = FindFocus();
+	const TSharedRef<SWidget> Ear = Target.IsValid() ? Target.ToSharedRef() : StaticCastSharedRef<SWidget>(AsShared());
+	return FReply::Handled().SetUserFocus(Ear, EFocusCause::Mouse);
+}
+
 void SBCPage::Back()
 {
 	if (UI())

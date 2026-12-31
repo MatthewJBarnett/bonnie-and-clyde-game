@@ -254,29 +254,28 @@ The banks belong to contributor 2 and are not on the list: they take 7,000 chara
 ## Fifth list: written since the last recording (NOT RELEASED, do not record yet)
 The list is `assets-src/audio/recordings/fifth_lines.json`, made by `node assets-src/audio/fifth-lines.mjs` (`count` prints every line), in the form of the fourth. It says `"released": false` until the coordinator releases it. Each line has `file`, `who`, `text`, `scene` and `how` (the mood). `kind` is a voice of the street (`voice-kinds.mjs`); where it is missing, `person` names somebody in `people`. A group with `soon` can be heard in the first two hours.
 
-**352 recordings, 18,347 characters, about 14,127 credits.** 11,427 characters of them can be heard in the first two hours. The two hours are worked out from the code, the data and a model (`tools/first-hours.mjs`); nobody has played them.
+**356 recordings, 18,493 characters, about 14,240 credits.** 11,573 characters of them can be heard in the first two hours. The two hours are worked out from the code, the data and a model (`tools/first-hours.mjs`); nobody has played them.
 | Group, in the order of recording | Recordings | Characters | Added up | Voices | First two hours | Who hears it |
 |---|---|---|---|---|---|---|
 | 1. Marshal Tom Ledbetter | 21 | 1066 | 1066 | `deputy` | yes | who walks up and down Main Street |
 | 2. While a bank is robbed | 51 | 1852 | 2918 | `man`, `woman`, `farmer`, `deputy` | yes | who robs the bank in Grapevine; most of it with a friend |
-| 3. While a shop is robbed | 50 | 2894 | 5812 | `man`, `woman`, Abner Hobbs as `old_man` | yes | who robs a shop, from the second one on |
-| 4. Clerks on an ordinary day | 69 | 3236 | 9048 | `man`; in a cafe `woman` | yes | who goes into a shop on Main Street |
-| 5. Guards in banks | 29 | 1150 | 10198 | `man` | yes | who goes into the bank |
-| 6. Caught | 8 | 364 | 10562 | `policeman` | yes | who is caught, or drives over the state line |
-| 7. After gunfire | 6 | 246 | 10808 | `man`, `woman` | yes | who talks to somebody after shooting |
-| 8. Lines for two, the first jobs | 8 | 619 | 11427 | four people of the jobs, Clyde, Bonnie | yes | who plays the first six jobs with a friend |
-| 9. Lines for two, later jobs | 14 | 1118 | 12545 | people of the jobs, Clyde, Bonnie | no | the same in later jobs |
-| 10. Remembered meetings | 25 | 2412 | 14957 | by the kind of the resident | no | who had the meeting and comes back to that person |
-| 11. Two Cents | 29 | 1419 | 16376 | Clyde, Cumie Barrow, Emma Parker | no | at about minute 175 |
-| 12. Nobody at the Wheel | 26 | 1201 | 17577 | Clyde, Tully Banks, Emma Parker, a man | no | at about minute 180 |
-| 13. The Third Floor | 16 | 770 | 18347 | Clyde, Nell Ortega, two guards, Bonnie behind a window | no | after that |
+| 3. While a shop is robbed | 54 | 3040 | 5958 | `man`, `woman`, Abner Hobbs as `old_man` | yes | who robs a shop, from the second one on |
+| 4. Clerks on an ordinary day | 69 | 3236 | 9194 | `man`; in a cafe `woman` | yes | who goes into a shop on Main Street |
+| 5. Guards in banks | 29 | 1150 | 10344 | `man` | yes | who goes into the bank |
+| 6. Caught | 8 | 364 | 10708 | `policeman` | yes | who is caught, or drives over the state line |
+| 7. After gunfire | 6 | 246 | 10954 | `man`, `woman` | yes | who talks to somebody after shooting |
+| 8. Lines for two, the first jobs | 8 | 619 | 11573 | four people of the jobs, Clyde, Bonnie | yes | who plays the first six jobs with a friend |
+| 9. Lines for two, later jobs | 14 | 1118 | 12691 | people of the jobs, Clyde, Bonnie | no | the same in later jobs |
+| 10. Remembered meetings | 25 | 2412 | 15103 | by the kind of the resident | no | who had the meeting and comes back to that person |
+| 11. Two Cents | 29 | 1419 | 16522 | Clyde, Cumie Barrow, Emma Parker | no | at about minute 175 |
+| 12. Nobody at the Wheel | 26 | 1201 | 17723 | Clyde, Tully Banks, Emma Parker, a man | no | at about minute 180 |
+| 13. The Third Floor | 16 | 770 | 18493 | Clyde, Nell Ortega, two guards, Bonnie behind a window | no | after that |
 
 **What fits.** About 163,000 credits are left. 30,000 stay as the reserve, 117,400 belong to the fourth list and about 1,000 to "To record again, with the next recording". That leaves about 14,600 credits, or 18,961 characters. It is tight: if the fourth list costs one percent more than expected, stop here before the last group. Groups 1 to 7 need nothing else. Groups 8 to 10 are worth recording only together with the fourth list, because they belong to its jobs and meetings.
 
 **Who speaks.** A clerk in a shop is always a man in the game, in a cafe there is a waitress (`UBCStaffSubsystem`), so most lines need one recording. Others lend a voice to each other (`FindKind`). Tom Ledbetter has the voice `deputy`, like other policemen of his age.
 
 **Left out, and why**
-- "There isn't anymore. I swear it." and "There isn't anymore! That's everything!" have a mistake: it must be "any more". Four recordings, 142 characters, for which there is room. When the texts in `twists.js` and in the barks of the clerks are corrected, delete the entry in `WAITING` and run the script again. Until then the scene `box` has one line without a voice.
 - `sm_law_file`: about 8,000 characters, because all ten players speak in it, and it comes at about the eighth hour. Its line for two is left out too, and so is the one of `sm_law_costs`, which is not on the fourth list.
 - Remembered meetings whose meeting is not on the fourth list, and those of people with an accent of their own (Deacon Shaw, Cecil Monroe, Lonnie Tate, Calvin Tate, Tiny Mazur and others): the voice of their kind would be the wrong one.
 - What the game only shows and nobody says: greetings on the page of a shop (`shops.json`), the desk sergeant, the jailer, the dispatcher, the parts of friends (`_friends.js`).

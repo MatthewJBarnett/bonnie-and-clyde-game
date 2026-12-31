@@ -134,6 +134,8 @@ public:
 	UBCVehicleVisualsComponent* GetVisuals() const { return Visuals; }
 	/** This machine's player is at the wheel. */
 	bool IsLocallyDriven() const;
+	/** Server: why this person cannot get in now, in words for the screen. Empty when they are on their way in or sit already. */
+	FString WhyShut(const APawn* Pawn) const;
 	bool IsWrecked() const { return Condition.Has(BCVehicleFlag::Wrecked); }
 	bool HasOccupants() const;
 	/** civilian, police or player. Server. */

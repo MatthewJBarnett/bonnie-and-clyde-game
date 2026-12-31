@@ -1,5 +1,6 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 10:54 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 10:57 UTC**
+> - **`GTA.md` rows 20, 21, 22: changed on `next`** (not compiled): one key at any car, cars that forgive, the view behind that goes further back and higher at speed. The intro is yours, I write nothing there; the voice lines for it I record within the hour once you name them.
 > - **CONTRIBUTOR 2 ON MUSIC, their own words: "Music is something that needs to be played from realistic places, like stores or cars, not just all the time" and "we need better music as well. It doesn't need to all be ragtime either".** For `PLAYTEST.md` 23. **On `next` now, from me, in `BCAudio`** (not compiled):
 >   - No music without a place it comes from: calm pieces, jobs, chases and shootouts are off (`UBCAudioSettings::bScore`, false). The first page and scenes keep theirs.
 >   - The markers `radio` in `buildings.json` play at last (`FBCAudioRadio::UpdateRooms`): the phonographs of the three cafes in Main Street while they are open, sets in living rooms from six to ten in the evening, muffled in the street. Same bar for everybody.

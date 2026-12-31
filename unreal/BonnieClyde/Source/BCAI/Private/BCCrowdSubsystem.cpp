@@ -9,6 +9,7 @@
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCSight.h"
 #include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedSkinnedMeshComponent.h"
@@ -150,7 +151,8 @@ void UBCCrowdSubsystem::Tick(float DeltaTime)
 		Populate();
 	}
 
-	PlanTrips(UBCAISettings::Get().PlanMilliseconds);
+	// At the start everybody gets a walk at once, behind the loading picture. Later they would step out of nothing in the middle of theirs.
+	PlanTrips(bFirstRound ? UBCAISettings::Get().PlanMilliseconds : 25.f);
 	RefreshHidden();
 	MoveEntities(DeltaTime);
 	if (IsServer())
@@ -374,6 +376,9 @@ void UBCCrowdSubsystem::Populate()
 	Instances.SetNum(Number);
 	Hidden.Init(false, Number);
 	HideAt.Init(-1.f, Number);
+	Veiled.Init(false, Number);
+	Welcome.Init(false, Number);
+	NextLook.Init(0.f, Number);
 	Fear.Init(0.f, Towns.Num());
 
 	UMassEntitySubsystem* Mass = GetWorld()->GetSubsystem<UMassEntitySubsystem>();
@@ -645,15 +650,20 @@ void UBCCrowdSubsystem::PlanTrips(float Budget)
 	if (Shared->GetStreetsTurn() != StreetsTurn)
 	{
 		StreetsTurn = Shared->GetStreetsTurn();
-		for (FBCTrip& Trip : Trips)
+		// Whoever is being looked at finishes the walk they are on.
+		for (int32 Person = 0; Person < Trips.Num(); ++Person)
 		{
-			Trip.Cycle = MIN_int32;
-			Trip.bOut = false;
+			if (!Current[Person].bVisible || !BCSight::IsSeen(GetWorld(), Current[Person].Position))
+			{
+				Trips[Person].Cycle = MIN_int32;
+				Trips[Person].bOut = false;
+			}
 		}
 	}
 	for (int32 Step = 0; Step < Number; ++Step)
 	{
 		PlanCursor = (PlanCursor + 1) % Number;
+		bFirstRound |= PlanCursor == Number - 1;
 		const FBCResident& Resident = Residents[PlanCursor];
 		const int32 Cycle = FMath::FloorToInt32((GetTime() + Resident.Phase) / Resident.Period);
 		if (Trips[PlanCursor].Cycle != Cycle)
@@ -728,6 +738,7 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	Out.bPanicked = false;
 	Out.Spot = INDEX_NONE;
 	Out.Speed = 0.f;
+	Out.ToEnd = 0.f;
 	if (!Trip.bOut || AtTime < Trip.Start)
 	{
 		return false;
@@ -770,6 +781,7 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	{
 		return false;
 	}
+	Out.ToEnd = bBack ? Distance : Trip.Path.Length - Distance;
 	FVector Direction;
 	Trip.Path.Sample(Distance, Out.Position, Direction);
 	// Turn over the last and first step of a bend instead of on the spot.
@@ -875,9 +887,29 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 			}
 			const float StepTime = WorkedOutAt[Person] >= 0.f ? FMath::Clamp(Now - WorkedOutAt[Person], DeltaTime, 1.f) : DeltaTime;
 			WorkedOutAt[Person] = Now;
-			const bool bWasVisible = Motion.bVisible;
+			bool bWasVisible = Motion.bVisible;
+			if (Welcome[Person])
+			{
+				// The full character has just gone: go on from its place.
+				const FVector* Place = RealAt.Find(Person);
+				if (Place)
+				{
+					Motion.Position = *Place;
+					bWasVisible = true;
+				}
+			}
 			const FVector Before = Motion.Position;
 			EvaluateTrip(Trips[Person], Residents[Person], Now, Sample);
+			if (!Hidden[Person])
+			{
+				MindEyes(Person, bWasVisible, Before, Motion.Yaw, Sample);
+			}
+			else
+			{
+				Veiled[Person] = false;
+				Lingering.Remove(Person);
+			}
+			Welcome[Person] = false;
 			if (Hidden[Person])
 			{
 				Sample.bVisible = false;
@@ -948,6 +980,74 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 	}
 }
 
+bool UBCCrowdSubsystem::HasFriends() const
+{
+	const AGameStateBase* GameState = GetWorld()->GetGameState();
+	return IsServer() && GameState && GameState->PlayerArray.Num() > 1;
+}
+
+void UBCCrowdSubsystem::MindEyes(int32 Person, bool bWasVisible, const FVector& Before, float YawBefore, FBCCrowdSample& Sample)
+{
+	const float Now = GetTime();
+	const auto IsDue = [this, Person, Now]()
+	{
+		if (Now < NextLook[Person] && NextLook[Person] < Now + 1.f)
+		{
+			return false;
+		}
+		NextLook[Person] = Now + 0.2f + 0.01f * (Person % 10);
+		return true;
+	};
+	const bool bStarting = !bFirstRound || BCSight::IsStarting(GetWorld());
+	if (bWasVisible && !Veiled[Person])
+	{
+		// Through the door in the next step, or the plan has them somewhere else altogether.
+		const bool bGoes = !Sample.bVisible || (Sample.Speed > 0.f && Sample.ToEnd < Sample.Speed * 0.4f) || FVector::DistSquared2D(Before, Sample.Position) > FMath::Square(900.0);
+		const bool bStood = Lingering.Contains(Person);
+		if (bGoes && !bStarting && (bStood && !IsDue() ? true : BCSight::IsSeen(GetWorld(), Before)))
+		{
+			// Somebody is looking: they stop, turn to the street and wait.
+			Sample.Yaw = bStood ? Lingering[Person] : Lingering.Add(Person, FRotator::NormalizeAxis(YawBefore + 180.f));
+			Sample.Position = Before;
+			Sample.Speed = 0.f;
+			Sample.Clip = static_cast<uint8>((Person & 1) != 0 ? EBCCrowdClip::Look : EBCCrowdClip::Idle);
+			Sample.Spot = INDEX_NONE;
+			Sample.bPanicked = false;
+			Sample.bVisible = true;
+			return;
+		}
+		Lingering.Remove(Person);
+		if (bGoes && !bStarting && !Welcome[Person])
+		{
+			BCSight::Note(GetWorld(), TEXT("passer-by"), Before, false);
+			// Not to the other place in one jump: they come back there when nobody looks.
+			Veiled[Person] = Sample.bVisible;
+			NextLook[Person] = 0.f;
+		}
+	}
+	else if (Sample.bVisible && !bWasVisible)
+	{
+		Lingering.Remove(Person);
+		Veiled[Person] = !bStarting;
+		NextLook[Person] = Veiled[Person] && BCSight::IsSeen(GetWorld(), Sample.Position) ? Now + 0.25f : 0.f;
+	}
+	if (!Sample.bVisible)
+	{
+		Veiled[Person] = false;
+	}
+	else if (Veiled[Person] && IsDue() && !BCSight::IsSeen(GetWorld(), Sample.Position))
+	{
+		Veiled[Person] = false;
+		BCSight::Note(GetWorld(), TEXT("passer-by"), Sample.Position, true);
+	}
+	if (Veiled[Person] && !HasFriends())
+	{
+		// Nobody shows them, so they are not there: no car brakes for them and no bullet meets them.
+		Sample.bVisible = false;
+		Veiled[Person] = false;
+	}
+}
+
 void UBCCrowdSubsystem::RefreshHidden()
 {
 	constexpr float Never = -1.f;	// no exception
@@ -957,6 +1057,7 @@ void UBCCrowdSubsystem::RefreshHidden()
 	const APlayerController* Local = GetWorld()->GetFirstPlayerController();
 	const FVector Eye = Local && Local->PlayerCameraManager ? Local->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	const bool bServer = IsServer();
+	const TBitArray<> Before = Hidden;
 	Hidden.SetRange(0, Hidden.Num(), false);
 	for (const FBCCrowdException& Exception : Shared->GetExceptions())
 	{
@@ -992,6 +1093,23 @@ void UBCCrowdSubsystem::RefreshHidden()
 		{
 			Hidden[Person] = true;
 			HideAt[Person] = Seen;
+			RealAt.Add(Person, Character->GetActorLocation() - FVector(0.0, 0.0, 92.0));
+		}
+	}
+	for (auto It = RealAt.CreateIterator(); It; ++It)
+	{
+		const int32 Person = It.Key();
+		if (!Hidden[Person])
+		{
+			if (Before[Person])
+			{
+				// Read in MoveEntities, later in this frame, and forgotten in the next.
+				Welcome[Person] = true;
+			}
+			else if (!Welcome[Person])
+			{
+				It.RemoveCurrent();
+			}
 		}
 	}
 	if ((Frame & 31) == 0)
@@ -1165,6 +1283,13 @@ void UBCCrowdSubsystem::PromoteInRadius(const FVector& Position, float Radius, i
 	}
 }
 
+bool UBCCrowdSubsystem::CanHandOver(const ABCNPCCharacter* Character)
+{
+	const int32 Person = Character ? Character->GetCrowdPerson() : INDEX_NONE;
+	FBCCrowdSample Sample;
+	return Residents.IsValidIndex(Person) && Evaluate(Person, GetTime(), Sample) && FVector::DistSquared2D(Sample.Position, Character->GetActorLocation()) < FMath::Square(260.0);
+}
+
 void UBCCrowdSubsystem::Demote(ABCNPCCharacter* Character)
 {
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
@@ -1236,6 +1361,11 @@ void UBCCrowdSubsystem::UpdatePromotions()
 			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 1 || !People->HasRoom())
 			{
 				break;
+			}
+			if (Veiled[Person])
+			{
+				// Only a friend's computer shows them yet. A bullet or a car makes them real all the same.
+				continue;
 			}
 			if (Promote(Person))
 			{
@@ -1383,7 +1513,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 	EnsureVisuals();
 	const FVector Eye = Local->PlayerCameraManager->GetCameraLocation();
 	// Less far while the computer is too slow.
-	const double Draw = UBCAISettings::Get().DrawDistance * FMath::Lerp(0.5, 1.0, static_cast<double>(UBCAISettings::GetShare()));
+	const double Draw = UBCAISettings::Get().DrawDistance * FMath::Lerp(0.65, 1.0, static_cast<double>(UBCAISettings::GetShare()));
 	TSet<int32> TouchedStatic;
 	bool bMayMake = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->IsDressed();
 	for (int32 Person = 0; Person < Current.Num(); ++Person)
@@ -1392,7 +1522,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		FInstance& Instance = Instances[Person];
 		const double Squared = Sample.bVisible ? FVector::DistSquared(Sample.Position, Eye) : TNumericLimits<double>::Max();
 		// A little slack stops people at the limit from flickering.
-		if (Squared > FMath::Square(Draw * (Instance.Batch == INDEX_NONE ? 0.95 : 1.0)))
+		if (Squared > FMath::Square(Draw * (Instance.Batch == INDEX_NONE ? 0.95 : 1.0)) || (Veiled[Person] && Sample.bVisible))
 		{
 			RemoveInstance(Person);
 			continue;

@@ -8,7 +8,10 @@
 #include "BCMissionWorld.h"
 #include "BCMoveStrip.h"
 #include "Engine/Engine.h"
+#include "CollisionQueryParams.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/HitResult.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -159,7 +162,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("runover") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -304,6 +307,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("moves"))
 	{
 		return Moves();
+	}
+	if (Step == TEXT("runover"))
+	{
+		return RunOver();
 	}
 	if (Step == TEXT("shop"))
 	{
@@ -705,6 +712,240 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 		{
 			Note = FString::Printf(TEXT("sits at the wheel after %.1f s, drives %.0f m in four seconds, brakes from %.0f km/h in %.0f m, is out after %.1f s, %s"), Measured[0], Before * 0.01, Measured[1] * 0.036, Measured[2] * 0.01, Measured[3], bOut ? TEXT("and gets out") : TEXT("but does not get out"));
 			return bOut && Before >= 200 ? EResult::Yes : EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+namespace BCNextCheck
+{
+	const double RunSpeeds[] = { 15.0, 40.0, 90.0 };
+	const TCHAR* const RunKinds[] = { TEXT("standing"), TEXT("sitting"), TEXT("in a scene"), TEXT("of the crowd") };
+
+	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
+	bool IsLying(const APawn& Person)
+	{
+		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
+		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
+	}
+}
+
+FBCNextCheck::EResult FBCNextCheck::RunOver()
+{
+	constexpr int32 NumSpeeds = UE_ARRAY_COUNT(BCNextCheck::RunSpeeds);
+	constexpr int32 NumKinds = UE_ARRAY_COUNT(BCNextCheck::RunKinds);
+	IBCAIService* People = IBCAIService::Get(World());
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	IConsoleVariable* MaxFPS = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"));
+	if (!People || !Vehicles)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
+		IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+		if (!Motor || !Motor->TryEnter(Me(), 0))
+		{
+			Note = TEXT("no car to sit in within 60 m");
+			return EResult::No;
+		}
+		RunFrom = Car->GetActorTransform();
+		RunFaults.Reset();
+		Count = 0;
+		Before = 0;
+		Next();
+		return EResult::Going;
+	}
+	UPrimitiveComponent* Hull = Car.IsValid() ? Cast<UPrimitiveComponent>(Car->GetRootComponent()) : nullptr;
+	if (!Hull)
+	{
+		Note = TEXT("the car is gone");
+		return EResult::No;
+	}
+	const int32 Kind = Count / NumSpeeds;
+	const double Speed = BCNextCheck::RunSpeeds[Count % NumSpeeds] / 0.036;
+	if (Part == 1)
+	{
+		if (T() < 3.0)
+		{
+			return EResult::Going;
+		}
+		if (!Hull->IsSimulatingPhysics())
+		{
+			Note = TEXT("the car does not wake up with somebody at the wheel");
+			return T() > 10.0 ? EResult::No : EResult::Going;
+		}
+		Next();
+	}
+	else if (Part == 2)
+	{
+		if (Kind >= NumKinds)
+		{
+			if (MaxFPS)
+			{
+				MaxFPS->Set(60.f, ECVF_SetByCode);
+			}
+			if (IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
+			{
+				Motor->TryExit(Me());
+			}
+			Note = FString::Printf(TEXT("%d of %d run over, %d got away%s%s"), static_cast<int32>(Before), Count, static_cast<int32>(Measured[2]), RunFaults.IsEmpty() ? TEXT("") : TEXT(". WRONG: "), *RunFaults);
+			return RunFaults.IsEmpty() && Before >= Count / 3 ? EResult::Yes : EResult::No;
+		}
+		// The place where the car stood, turned until there is a free way of 24 m.
+		FVector Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
+		FVector Start = RunFrom.GetLocation();
+		FVector Spot = FVector::ZeroVector;
+		bool bPlace = false;
+		for (int32 Turn = 0; Turn < 24 && !bPlace; ++Turn)
+		{
+			const FVector Way = Ahead.RotateAngleAxis(Turn * 15.0, FVector::UpVector);
+			const FVector Eye = RunFrom.GetLocation() + FVector(0.0, 0.0, 60.0);
+			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCRunOver), false, Car.Get());
+			Query.AddIgnoredActor(Me());
+			if (Kind == 3)
+			{
+				// Only a picture: nobody has made a person of them yet.
+				if (!People->FindCrowdOnRay(Eye, Eye + Way * 9000.0, 250.f, Spot))
+				{
+					continue;
+				}
+				const FVector To = (Spot - RunFrom.GetLocation()).GetSafeNormal2D();
+				Start = Spot - To * 1400.0;
+				Start.Z = RunFrom.GetLocation().Z;
+				Ahead = To;
+			}
+			else
+			{
+				Spot = Start + Way * 1400.0;
+				Ahead = Way;
+			}
+			FHitResult Hit;
+			const FVector Low = Start + FVector(0.0, 0.0, 60.0);
+			bPlace = BCMissionWorld::HasFloor(World(), Spot) && FMath::Abs(Spot.Z - Start.Z) < 160.0 && !World()->LineTraceSingleByChannel(Hit, Low, Low + Ahead * 2400.0, ECC_WorldStatic, Query);
+			if (!bPlace)
+			{
+				Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
+				Start = RunFrom.GetLocation();
+			}
+		}
+		if (!bPlace)
+		{
+			RunFaults += FString::Printf(TEXT("no room for %s at %.0f km/h; "), BCNextCheck::RunKinds[Kind], Speed * 0.036);
+			++Count;
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		Clerk = nullptr;
+		if (Kind != 3)
+		{
+			FBCAISpawn One;
+			One.Transform = FTransform((-Ahead).Rotation(), Spot);
+			One.Seed = 7000 + Count;
+			One.Bravery = 0.5f;
+			One.bPersistent = false;
+			Clerk = People->SpawnNPC(One);
+		}
+		RunWay = Ahead;
+		RunSpot = Spot;
+		Car->SetActorLocationAndRotation(Start + FVector(0.0, 0.0, 12.0), Ahead.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Hull->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+		bRunHit = bRunInside = false;
+		Measured[0] = Measured[1] = 0.0;
+		if (MaxFPS)
+		{
+			// At 90 km/h with long frames, two and a half metres each.
+			MaxFPS->Set(Count % NumSpeeds == NumSpeeds - 1 ? 10.f : 60.f, ECVF_SetByCode);
+		}
+		Next();
+	}
+	else if (Part == 3 && T() > 1.0)
+	{
+		IBCAIPerson* Body = Cast<IBCAIPerson>(Clerk.Get());
+		if (Kind != 3 && !Body)
+		{
+			Note = TEXT("nobody can be put there");
+			return EResult::No;
+		}
+		if (Body && Kind > 0)
+		{
+			Body->PlayPairClip(Kind == 1 ? TEXT("sit") : TEXT("talk"), static_cast<float>((-RunWay).Rotation().Yaw), true);
+		}
+		Next();
+	}
+	else if (Part == 4)
+	{
+		const double Along = FVector::DotProduct(Car->GetActorLocation() - RunSpot, RunWay);
+		if (!bRunHit && Along < 500.0)
+		{
+			Hull->SetPhysicsLinearVelocity(RunWay * Speed + FVector(0.0, 0.0, FMath::Min(Hull->GetPhysicsLinearVelocity().Z, 0.0)));
+		}
+		if (Kind == 3 && !Clerk.IsValid())
+		{
+			// Whoever has become a person before the bumper.
+			for (TActorIterator<APawn> It(World()); It; ++It)
+			{
+				if (Cast<IBCAIPerson>(*It) && FVector::Dist2D(It->GetActorLocation(), RunSpot) < 260.0)
+				{
+					Clerk = *It;
+					break;
+				}
+			}
+		}
+		if (APawn* Person = Clerk.Get())
+		{
+			const FVector Local = Car->GetActorTransform().InverseTransformPosition(Person->GetActorLocation());
+			const bool bLies = BCNextCheck::IsLying(*Person);
+			// Well inside the outline of every car, and on their feet
+			bRunInside |= !bLies && FMath::Abs(Local.X) < 140.0 && FMath::Abs(Local.Y) < 55.0;
+			if (bLies && !bRunHit)
+			{
+				bRunHit = true;
+				RunHitAt = Person->GetActorLocation();
+			}
+			if (bRunHit)
+			{
+				Measured[0] = FMath::Max(Measured[0], FVector::Dist2D(Person->GetActorLocation(), RunHitAt));
+			}
+			else
+			{
+				// How fast anybody gets out of the way
+				Measured[1] = FMath::Max(Measured[1], Person->GetVelocity().Size2D());
+			}
+		}
+		if (T() > 1400.0 / Speed + 2.0)
+		{
+			const FString Who = FString::Printf(TEXT("%s at %.0f km/h: "), BCNextCheck::RunKinds[Kind], Speed * 0.036);
+			if (Kind == 3 && !Clerk.IsValid())
+			{
+				RunFaults += Who + TEXT("stayed a picture; ");
+			}
+			if (bRunInside)
+			{
+				RunFaults += Who + TEXT("stands in the car; ");
+			}
+			if (Measured[1] > 620.0)
+			{
+				RunFaults += Who + FString::Printf(TEXT("jumped aside at %.1f m/s; "), Measured[1] * 0.01);
+			}
+			if (bRunHit && Speed > 1000.0 && Measured[0] < 150.0)
+			{
+				RunFaults += Who + FString::Printf(TEXT("thrown only %.1f m; "), Measured[0] * 0.01);
+			}
+			Before += bRunHit ? 1 : 0;
+			Measured[2] += bRunHit ? 0.0 : 1.0;
+			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Measured[1] * 0.01));
+			Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
+			if (Kind != 3 && Clerk.IsValid())
+			{
+				Clerk->Destroy();
+			}
+			Clerk = nullptr;
+			++Count;
+			Part = 2;
+			PartSince = FPlatformTime::Seconds();
 		}
 	}
 	return EResult::Going;

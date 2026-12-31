@@ -33,6 +33,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "NavigationInvokerComponent.h"
@@ -618,12 +619,10 @@ void ABCNPCCharacter::OnConditionChanged(EBCCondition NewCondition, AActor* By)
 	}
 	else if (NewCondition == EBCCondition::Able && bRagdoll && !bThrown)
 	{
-		bRagdoll = false;
-		GetMesh()->SetSimulatePhysics(false);
-		GetMesh()->SetCollisionProfileName(BCCollision::CharacterMesh);
-		GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::KeepWorldTransform);
-		GetMesh()->SetRelativeLocationAndRotation(GetBaseTranslationOffset(), GetBaseRotationOffset());
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		// Awake again: the server lets them get up from where they lie, as after a fall.
+		bThrown = true;
+		ThrownAt = KnockUntil = GetWorld()->GetTimeSeconds();
+		ThrowSpeed = FVector::ZeroVector;
 	}
 	if (!HasAuthority())
 	{
@@ -753,7 +752,7 @@ void ABCNPCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
 	const double Now = GetWorld()->GetTimeSeconds();
 	KnockUntil = Now + FMath::Clamp(Seconds, 0.8f, 10.f);
 	// A person of 70 kg; newton seconds to cm/s.
-	Knock.Speed = (ImpulseNs * (100.0 / 70.0)).GetClampedToMaxSize(1500.0);
+	Knock.Speed = (ImpulseNs * (100.0 / 70.0)).GetClampedToMaxSize(2600.0);
 	Knock.bUp = false;
 	++Knock.Serial;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Knock, this);
@@ -771,6 +770,11 @@ void ABCNPCCharacter::OnRep_Knock()
 	{
 		StandUp();
 		return;
+	}
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+	{
+		// On every machine: metal or not, a body makes a dull sound.
+		Audio->PlayAt(TEXT("body_fall"), GetActorLocation(), FMath::Clamp(static_cast<float>(Knock.Speed.Size()) / 900.f, 0.5f, 1.4f), 0.85f);
 	}
 	GetUpUntil = 0.0;
 	ThrownAt = GetWorld()->GetTimeSeconds();

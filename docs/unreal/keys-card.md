@@ -16,7 +16,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 | Shoot | Left click | Left click | RT |
 | Reload | R | R | → |
 | Choose a weapon | Tab | Tab | LB |
-| Put the gun away (hold: mask) | H | H | none |
+| Put the gun away (hold: mask) | B | B | none |
 | Put your hands up | U | U | none |
 
 ## At the wheel

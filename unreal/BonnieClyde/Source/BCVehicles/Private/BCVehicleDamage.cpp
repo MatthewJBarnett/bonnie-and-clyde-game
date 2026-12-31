@@ -1022,7 +1022,7 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 
 	const FBCVehicleSpec& Spec = GetSpec();
 	// All of the way since the last time and that of the next frame: at 90 km/h and ten frames a second these are five metres.
-	const double Behind = Came.SizeSquared() < FMath::Square(1500.0) ? FMath::Max(Came.Size(), 0.0) : 0.0;
+	const double Behind = Came.SizeSquared() < FMath::Square(1500.0) ? Came.Size() : 0.0;
 	const double Next = Speed * FMath::Min(DeltaSeconds, 0.2f);
 	const FVector Way = Velocity / Speed;
 	const FVector Extent = Spec.Chassis.GetExtent() + FVector(8.0 + (Behind + Next) * 0.5, 4.0, 25.0);
@@ -1040,6 +1040,13 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		}
 		Done.Add(Person);
 		const FVector Local = GetActorTransform().InverseTransformPosition(Person->GetActorLocation());
+		const FVector Was = Local + GetActorTransform().InverseTransformVectorNoScale(Behind > 0.0 ? Came : FVector::ZeroVector);
+		const bool bBackwards = FVector::DotProduct(Velocity, GetActorForwardVector()) < 0.0;
+		if (bBackwards ? Was.X > Spec.Chassis.Max.X : Was.X < Spec.Chassis.Min.X)
+		{
+			// The car goes away from them.
+			continue;
+		}
 		if (Local.Z > Spec.Chassis.Max.Z + 60.0)
 		{
 			// Standing on it.
@@ -1054,7 +1061,7 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		const double Across = FMath::Abs(Local.Y - Spec.Chassis.GetCenter().Y);
 		const double Half = Spec.Chassis.GetExtent().Y;
 		// Along the flank it only brushes them. Whoever is before the bumper or already within its outline is hit, however they came there.
-		const bool bFlank = Across > Half - 6.0 && Local.X < Spec.Chassis.Max.X - 30.0;
+		const bool bFlank = Across > Half - 6.0 && (bBackwards ? Was.X > Spec.Chassis.Min.X + 30.0 : Was.X < Spec.Chassis.Max.X - 30.0);
 		const float Meters = static_cast<float>(Relative.Size()) / 100.f * (Across > Half ? 0.6f : 1.f);
 		if (Meters < 2.6f || bFlank)
 		{

@@ -65,6 +65,8 @@ struct FBCCrowdSample
 	bool bPanicked = false;
 	/** Staying there now, or none. */
 	int32 Spot = INDEX_NONE;
+	/** cm to the door at which this walk ends. */
+	float ToEnd = 0.f;
 };
 
 /**
@@ -108,6 +110,8 @@ public:
 	int32 FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const;
 	void PromoteInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople);
 	void Demote(ABCNPCCharacter* Character);
+	/** Would walk on as a passer-by from the same place, so nobody can notice the change. */
+	bool CanHandOver(const ABCNPCCharacter* Character);
 	/** The person will not be on the street for this long. */
 	void SendAway(int32 Person, float Seconds);
 	void Frighten(const FVector& Position, float Radius, float Severity);
@@ -129,6 +133,10 @@ private:
 	void UpdateGrid();
 	void UpdatePromotions();
 	void RefreshHidden();
+	/** BCSight's rule for one person: who would step out of nothing waits until nobody looks, who would vanish stands at the door until then. bEnd: is on the way in. */
+	void MindEyes(int32 Person, bool bWasVisible, const FVector& Before, float YawBefore, FBCCrowdSample& Sample);
+	/** A friend's computer shows somebody whom the host may not show to its own player. */
+	bool HasFriends() const;
 	void UpdateVisuals(float DeltaTime);
 	void EnsureVisuals();
 	void RemoveInstance(int32 Person);
@@ -181,6 +189,18 @@ private:
 	TMap<FIntPoint, int32> BatchOf;
 	TBitArray<> Hidden;
 	TArray<float> HideAt;
+	/** Not shown yet, because they would appear before somebody's eyes. */
+	TBitArray<> Veiled;
+	/** Was a full character until now, and walks on from there: nothing appears. */
+	TBitArray<> Welcome;
+	/** Where the full characters of these people were last. */
+	TMap<int32, FVector> RealAt;
+	/** At the end of their walk, but somebody is looking: the way they face while they stand there. */
+	TMap<int32, float> Lingering;
+	/** When to look again who sees them. */
+	TArray<float> NextLook;
+	/** Everybody has been given a first walk. */
+	bool bFirstRound = false;
 	TMap<FIntPoint, TArray<int32>> Grid;
 	TSharedPtr<FMassEntityQuery> Query;
 

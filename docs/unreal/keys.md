@@ -63,6 +63,9 @@ From the code, not tried by hand. The first page of the game asks once how someb
 | View through the eyes | V | comma |
 | Next gun | wheel, 1 to 4, Tab | 1 to 4, Tab. Two fingers that slide change nothing |
 | Horn | Z | Z |
+| List of keys on the screen | H | H |
+| Put the gun away (hold: mask) | B | B |
+| Single shot or automatic | 6 | 6 |
 
 **What macOS keeps for itself.** The horn was Ctrl: with an arrow key macOS changes the desktop; now Z, for everybody. Option (walk slowly) with Return (shoot) changed the window; switched off. No first key needs Fn, an F key or a number block. Cmd-Q closes the game at once; it saves on the way out.
 

@@ -9,11 +9,11 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
-#include "Interfaces/BCPlayerInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "TimerManager.h"
 #include "UObject/ObjectKey.h"
 
-namespace
+namespace BCSightParts
 {
 	TAutoConsoleVariable<int32> CVarSightRule(TEXT("bc.Sight.Rule"), 1, TEXT("Nobody appears or disappears before the eyes of a player nearer than 120 m. 0: as before, breaches are still counted."));
 
@@ -103,7 +103,7 @@ namespace
 			const IBCPlayerInterface* Interface = Cast<IBCPlayerInterface>(Player);
 			const AActor* Body = Interface ? Interface->GetPlayerCharacter() : ToRawPtr(Player->GetPawn());
 			const IBCAITarget* Target = Cast<IBCAITarget>(Body);
-			const AActor* Car = Target ? ToRawPtr(Target->GetCurrentVehicle()) : nullptr;
+			const AActor* Car = Target ? Target->GetCurrentVehicle() : nullptr;
 			// The network keeps the direction of a guest's camera a little behind, so the cone is wider than the picture.
 			const double Around = Car ? FMath::Max(Ask.Around, 6000.0) : Ask.Around;
 			if (Distance > Around && FVector::DotProduct(To / FMath::Max(Distance, 1.0), View.Vector()) < 0.45)
@@ -158,7 +158,7 @@ namespace
 bool BCSight::IsSeen(const UWorld* World, const FVector& Feet, const FAsk& Ask)
 {
 	double Metres = 0.0;
-	return CVarSightRule.GetValueOnGameThread() != 0 && Look(World, Feet, Ask, Metres);
+	return BCSightParts::CVarSightRule.GetValueOnGameThread() != 0 && BCSightParts::Look(World, Feet, Ask, Metres);
 }
 
 bool BCSight::IsStarting(const UWorld* World)
@@ -174,11 +174,11 @@ bool BCSight::IsStarting(const UWorld* World)
 void BCSight::Note(const UWorld* World, const TCHAR* What, const FVector& Feet, bool bAppears, const FAsk& Ask)
 {
 	double Metres = 0.0;
-	if (IsStarting(World) || World->bIsTearingDown || !Look(World, Feet, Ask, Metres))
+	if (IsStarting(World) || World->bIsTearingDown || !BCSightParts::Look(World, Feet, Ask, Metres))
 	{
 		return;
 	}
-	FCounts& Now = CountsOf(World);
+	BCSightParts::FCounts& Now = BCSightParts::CountsOf(World);
 	++Now.Sum;
 	++(bAppears ? Now.Appeared : Now.Went).FindOrAdd(What);
 	// A fault in every frame must not fill the log.
@@ -190,5 +190,5 @@ void BCSight::Note(const UWorld* World, const TCHAR* What, const FVector& Feet, 
 
 int32 BCSight::GetBreaches(const UWorld* World)
 {
-	return World ? CountsOf(World).Sum : 0;
+	return World ? BCSightParts::CountsOf(World).Sum : 0;
 }

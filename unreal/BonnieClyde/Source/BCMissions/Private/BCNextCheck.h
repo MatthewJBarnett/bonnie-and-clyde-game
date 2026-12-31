@@ -14,7 +14,7 @@ class UWorld;
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
+ *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,runover,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */
@@ -39,6 +39,8 @@ private:
 	EResult Drive();
 	/** Twelve things a body does, six pictures of each: moves.jpg. For the eye; it passes when the pictures are there. */
 	EResult Moves();
+	/** A car at 15, 40 and 90 km/h into somebody who stands, sits, is in a scene or is only a picture of the crowd. Nobody may stand in a car, or jump faster than a person. */
+	EResult RunOver();
 	void BeginMove(int32 Move);
 	void GoOnMove(int32 Move, double Time);
 	EResult Shop();
@@ -88,6 +90,13 @@ private:
 	FString Note;
 	TArray<FKey> Held;
 	FVector From = FVector::ZeroVector;
+	FTransform RunFrom = FTransform::Identity;
+	FVector RunWay = FVector::ForwardVector;
+	FVector RunSpot = FVector::ZeroVector;
+	FVector RunHitAt = FVector::ZeroVector;
+	bool bRunHit = false;
+	bool bRunInside = false;
+	FString RunFaults;
 	int32 Count = 0;
 	int64 Before = 0;
 	TWeakObjectPtr<APawn> Car;

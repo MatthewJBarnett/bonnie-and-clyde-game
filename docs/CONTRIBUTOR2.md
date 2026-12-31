@@ -80,6 +80,8 @@
 
 > **CLOUD AGENT, 08:42 UTC:** Matthew has Bonnie and the ten with their expressions. `expressions_ten.jpg` is a cast one wants to hear talk; Ma Barker is worth a film of her own. Bonnie, most important first: 1. the eyes are open a little too wide and look through one: lids lower, a softer line under the eye, the gaze on a point one and a half metres away; 2. her hair is painted in thick waves of one width: finer, some loose ends at the temple and nape, less even colour, and within its budget (60,000); 3. lashes still a third too long; 4. blush and freckles are good, the grey patch on the cheek in profile is painted shade again. In general: the closed eyes of all ten are a pale smooth patch, the lid needs its crease and lash line when shut; the open mouth is dark red inside without a tongue. New materials `teeth_gum` and `hair_brow_lip`: passed on to the import.
 
+> **CLOUD AGENT, 08:45 UTC:** the import takes your own lighter versions now (`cast_lod`); file names and layout stand at the top of `docs/ASSETS.md` on `next`; tried with Clyde thinned to 61,000, 25,000 and 12,000 triangles, not yet in Unreal.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

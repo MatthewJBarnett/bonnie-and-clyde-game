@@ -358,6 +358,18 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float HotWireSeconds = 3.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float DamageScale = 1.f;
 
+	// Fire
+	/** Seconds of thickening smoke before the first flame. One can still drive. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire") float SmokeSeconds = 16.f;
+	/** Seconds of small flames under the hood, with the warning on the screen, before it burns inside. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire") float SmallFireSeconds = 14.f;
+	/** Never sooner than this after the first flame, */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire") float BlowUpAfter = 25.f;
+	/** and only this share of the burning cars. Twice as many with a leaking tank, and a tank truck always. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire") float BlowUpShare = 0.3f;
+	/** The others have burnt out after this. Longer than BlowUpAfter + 8. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire") float BurnOutSeconds = 45.f;
+
 	// Getting in and out
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float EnterSeconds = 1.2f;
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float LeaveSeconds = 1.f;

@@ -245,4 +245,6 @@ Everything here is worked out on each machine from what is replicated anyway (`D
 
 **For a car of your own:** build its GLB with the node names of `docs/BLENDER.md`, then run `tools/blender.sh assets-src/vehicles/damage.py <car>` (it runs `lods.py` first) and `build_all.py`; no code is needed.
 
+**How a car burns** (31 December, not compiled; numbers in `UBCVehicleSettings`, "Fire"). About thirty rounds of a revolver into the engine, forty into the rest, a crash above 14 m/s with a leaking tank, or fire itself. Then 16 s of smoke, white to black, in which it still drives; 14 s of small flames under the hood with "Get out!" on the screen; then it burns inside and hurts whoever stays (14 a second). `Condition.Burn` grows evenly from 0 to 250 in 45 s and is the one value for flames, soot and sound; 255 is the wreck. Three in ten blow up, from second 25 on (six with a leaking tank, a tank truck always); the others burn out without a blast. A grenade still blows it up at once.
+
 **To look at:** shoot a car from the side with a rifle (holes in and out), drive it into a wall twice, shoot a tyre and a lamp, set it on fire, then have a second player join and compare. Walk away past 40, 80, 160 and 300 m.

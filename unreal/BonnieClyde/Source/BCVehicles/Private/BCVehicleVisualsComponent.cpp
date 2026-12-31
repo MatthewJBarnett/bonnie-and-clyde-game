@@ -974,8 +974,12 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 		if (Shown.Has(BCVehicleFlag::Wrecked) && !Old.Has(BCVehicleFlag::Wrecked))
 		{
 			BurntSeconds = 0.01f;
-			Effects->Explosion(Vehicle->GetActorLocation() + FVector(0, 0, 70), Vehicle->GetSpec().bFuelCargo ? 1.7f : 1.f);
-			Sound(TEXT("BC.Event.VehicleFX.Explosion"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
+			// A fire that has come to its end leaves a wreck without a blast, see ABCVehicle::TickFire.
+			if (!Old.Has(BCVehicleFlag::Burning) || Old.Burn < 235)
+			{
+				Effects->Explosion(Vehicle->GetActorLocation() + FVector(0, 0, 70), Vehicle->GetSpec().bFuelCargo ? 1.7f : 1.f);
+				Sound(TEXT("BC.Event.VehicleFX.Explosion"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
+			}
 		}
 		if (Shown.Has(BCVehicleFlag::Horn) && !Old.Has(BCVehicleFlag::Horn))
 		{
@@ -1820,7 +1824,7 @@ void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
 		const float Bad = 1.f - Shown.Engine / 95.f;
 		for (int32 i = Due(2, 5.f + 14.f * Bad); i > 0; --i)
 		{
-			Effects->Smoke(Bay + FMath::VRand() * 18.0, Velocity * 0.6 + FVector(0, 0, 95), FMath::Lerp(FLinearColor(0.2f, 0.2f, 0.2f), FLinearColor(0.02f, 0.02f, 0.02f), Bad), 0.25f + 0.4f * Bad, 26.f, 190.f, 2.2f, 45.f);
+			Effects->Smoke(Bay + FMath::VRand() * 18.0, Velocity * 0.6 + FVector(0, 0, 95), Bad < 0.5f ? FMath::Lerp(FLinearColor(0.7f, 0.71f, 0.72f), FLinearColor(0.2f, 0.2f, 0.2f), Bad * 2.f) : FMath::Lerp(FLinearColor(0.2f, 0.2f, 0.2f), FLinearColor(0.02f, 0.02f, 0.02f), Bad * 2.f - 1.f), 0.25f + 0.4f * Bad, 26.f, 190.f, 2.2f, 45.f);
 		}
 	}
 
@@ -1832,7 +1836,7 @@ void UBCVehicleVisualsComponent::TickEffects(float DeltaSeconds, float Distance)
 	const bool bWreckFire = BurntSeconds > 0.f && BurntSeconds < 40.f;
 	if (bBurning || bWreckFire)
 	{
-		const float Strength = bBurning ? 0.4f + 0.6f * FMath::Min(1.f, Shown.Burn / 130.f) : FMath::Clamp(1.2f - BurntSeconds / 40.f, 0.15f, 1.f);
+		const float Strength = bBurning ? FMath::Lerp(0.15f, 1.f, FMath::SmoothStep(60.f, 120.f, static_cast<float>(Shown.Burn))) : FMath::Clamp(1.2f - BurntSeconds / 40.f, 0.15f, 1.f);
 		for (int32 i = Due(3, 40.f * Strength); i > 0; --i)
 		{
 			const FVector Spread = bWreckFire ? FVector(FMath::FRandRange(-0.75f, 0.6f) * Spec.Chassis.Max.X, FMath::FRandRange(-0.7f, 0.7f) * Spec.Chassis.Max.Y, FMath::FRandRange(55.f, 120.f)) : Spec.Engine3D + FVector(FMath::FRandRange(-40.f, 40.f), FMath::FRandRange(-32.f, 32.f), 12.0);

@@ -234,6 +234,7 @@ void ABCVehicle::Repair(float Amount, bool bFull)
 	Health = FMath::Min(100.f, Health + 100.f * FMath::Max(0.f, Amount));
 	EngineHealth = FMath::Min(1.f, EngineHealth + FMath::Max(0.f, Amount));
 	FireSeconds = 0.f;
+	SmokeFor = 0.f;
 	SetFlag(BCVehicleFlag::Burning | BCVehicleFlag::FuelLeak | BCVehicleFlag::WaterLeak, false);
 	if (bFull)
 	{
@@ -482,9 +483,9 @@ void ABCVehicle::Hurt(float Points, AActor* By, bool bCanKill)
 	Points *= UBCVehicleSettings::Get().DamageScale;
 	if (Points >= Health && !bCanKill)
 	{
-		// It burns before it goes up, which leaves time to run.
+		// First smoke, then fire: time to drive somewhere and to run.
 		Health = 0.5f;
-		SetFire(By);
+		StartSmoke(By);
 		PushCondition();
 		return;
 	}
@@ -516,6 +517,18 @@ void ABCVehicle::NoteAttacker(AActor* By)
 	}
 }
 
+void ABCVehicle::StartSmoke(AActor* By)
+{
+	if (bProtected || SmokeFor > 0.f || Condition.Has(BCVehicleFlag::Burning) || IsWrecked() || GetSpec().bHorse)
+	{
+		return;
+	}
+	NoteAttacker(By);
+	SmokeFor = 0.01f;
+	// The smoke is drawn from the state of the engine: grey first, black at the end.
+	EngineHealth = FMath::Min(EngineHealth, 0.2f);
+}
+
 void ABCVehicle::SetFire(AActor* By)
 {
 	if (bProtected || Condition.Has(BCVehicleFlag::Burning) || IsWrecked())
@@ -523,7 +536,11 @@ void ABCVehicle::SetFire(AActor* By)
 		return;
 	}
 	NoteAttacker(By);
+	SmokeFor = 0.f;
 	FireSeconds = 0.01f;
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	const float Share = GetSpec().bFuelCargo ? 1.f : Settings.BlowUpShare * (Condition.Has(BCVehicleFlag::FuelLeak) ? 2.f : 1.f);
+	BlowsAt = FMath::FRand() < Share ? Settings.BlowUpAfter + FMath::FRandRange(0.f, 8.f) : 0.f;
 	SetFlag(BCVehicleFlag::Burning, true);
 	Announce(TEXT("BC.Event.Vehicle.Fire"), LastAttacker.Get(), this);
 }
@@ -682,7 +699,8 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 		}
 		else if (bEngineBay)
 		{
-			EngineHealth = FMath::Max(0.f, EngineHealth - Info.Amount * 0.0045f / Spec.Armor);
+			// About thirty rounds of a revolver into the engine and it begins to smoke. At 0.0045 it took six, and the car burnt under whoever was shot at.
+			EngineHealth = FMath::Max(0.f, EngineHealth - Info.Amount * 0.0008f / Spec.Armor);
 			if (FMath::FRand() < 0.16f / Spec.Armor)
 			{
 				SetFlag(BCVehicleFlag::WaterLeak, true);
@@ -742,11 +760,17 @@ float ABCVehicle::TakeBullet(const FBCDamageInfo& Info)
 			AddHole(Exit.ImpactPoint, Exit.ImpactNormal, Far == EBCPart::Other ? EBCPart::Body : Far, bHeavy ? 2.6f : 1.9f, EBCHoleKind::Exit);
 		}
 	}
-	Hurt(Info.Amount * 0.15f / Spec.Armor, Info.Instigator, false);
+	// Holes in sheet steel stop no car: some forty rounds of a revolver. It was seventeen.
+	Hurt(Info.Amount * 0.06f / Spec.Armor, Info.Instigator, false);
 	return Before - Health;
 }
 
 void ABCVehicle::Explode(AActor* By)
+{
+	BecomeWreck(By, true);
+}
+
+void ABCVehicle::BecomeWreck(AActor* By, bool bBlast)
 {
 	if (!HasAuthority() || IsWrecked() || bProtected || !bModelReady)
 	{
@@ -759,6 +783,7 @@ void ABCVehicle::Explode(AActor* By)
 	EngineHealth = 0.f;
 	Fuel = 0.f;
 	FireSeconds = 0.f;
+	SmokeFor = 0.f;
 	Condition.Flags = static_cast<uint16>((Condition.Flags & BCVehicleFlag::Stolen) | BCVehicleFlag::Wrecked);
 	Condition.Burn = 255;
 	Condition.Glass = 0xAA;
@@ -771,18 +796,28 @@ void ABCVehicle::Explode(AActor* By)
 	EjectAll();
 	for (const EBCPart Part : { EBCPart::Hood, EBCPart::Trunk, FMath::RandBool() ? EBCPart::DoorFL : EBCPart::DoorFR, EBCPart::DoorRL, EBCPart::BumperF, EBCPart::Spare })
 	{
-		if (FMath::FRand() < 0.8f)
+		if (bBlast && FMath::FRand() < 0.8f)
 		{
 			DropPart(Part);
 		}
 	}
-	for (int32 i = 0; i < 5; ++i)
+	for (int32 i = 0; i < (bBlast ? 5 : 0); ++i)
 	{
 		const FVector Extent = Spec.Chassis.GetExtent();
 		const FVector Direction = FMath::VRand();
 		AddDent(Spec.Chassis.GetCenter() + FVector(Direction.X * Extent.X, FMath::Sign(Direction.Y) * Extent.Y, Direction.Z * Extent.Z * 0.6), FMath::FRandRange(9.f, 20.f), FMath::FRandRange(60.f, 110.f));
 	}
 	PushCondition();
+	if (!bBlast)
+	{
+		// Burnt out where it stands. The flames on it are drawn for another 40 seconds, and it is still hot to stand on.
+		Announce(TEXT("BC.Event.Vehicle.Destroyed"), Blame, this, Look.Model);
+		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
+		{
+			Combat->StartFire(GetActorLocation() + FVector(0, 0, 70), 150.f, 24.f, Blame);
+		}
+		return;
+	}
 
 	if (Mode == EBCVehicleMode::Follow || Mode == EBCVehicleMode::Frozen)
 	{
@@ -960,6 +995,10 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 		}
 	}
 	Hurt(Points, Other, false);
+	if (Hard > 14.f && Condition.Has(BCVehicleFlag::FuelLeak))
+	{
+		StartSmoke(Other);
+	}
 	Announce(TEXT("BC.Event.Vehicle.Crash"), DriverActor(), this, NAME_None, Meters);
 
 	// People inside; seat belts are thirty years away.
@@ -1243,6 +1282,57 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 	}
 }
 
+void ABCVehicle::TickFire(float DeltaSeconds)
+{
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	const float Before = FireSeconds;
+	FireSeconds += DeltaSeconds;
+	// Grows evenly from the first flame to the burnt-out wreck; the size of the flames, the soot and the sound follow it. 255 is the wreck.
+	const uint8 Burn = static_cast<uint8>(FMath::Min(250.f, FireSeconds / Settings.BurnOutSeconds * 250.f));
+	if (Burn > Condition.Burn + 4)
+	{
+		Condition.Burn = Burn;
+		PushCondition();
+	}
+	if (FMath::FloorToInt32(Before) != FMath::FloorToInt32(FireSeconds))
+	{
+		const bool bBig = FireSeconds > Settings.SmallFireSeconds;
+		IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld());
+		for (int32 Seat = Seats.Num() - 1; Seat >= 0; --Seat)
+		{
+			APawn* Pawn = GetOccupant(Seat);
+			if (!Pawn)
+			{
+				continue;
+			}
+			if (!Pawn->IsPlayerControlled() && FireSeconds > 2.5f && (bBig || GetVelocity().Size() < 400.0))
+			{
+				// Nobody waits in a burning car for a player to say so.
+				TryExit(Pawn, true);
+			}
+			else if (bBig && Combat)
+			{
+				// The small flames under the hood only warn. Now it burns inside.
+				FBCDamageInfo Info;
+				Info.Amount = 14.f;
+				Info.Kind = EBCDamageKind::Fire;
+				Info.Weapon = TEXT("fire");
+				Info.Location = Pawn->GetActorLocation();
+				Info.Instigator = LastAttacker.Get();
+				Combat->DealDamage(Pawn, Info);
+			}
+		}
+	}
+	if (BlowsAt > 0.f && FireSeconds > BlowsAt)
+	{
+		Explode(LastAttacker.Get());
+	}
+	else if (FireSeconds > Settings.BurnOutSeconds)
+	{
+		BecomeWreck(LastAttacker.Get(), false);
+	}
+}
+
 // ---------------------------------------------------------------------------------------------------------------- every frame
 
 void ABCVehicle::TickServer(float DeltaSeconds)
@@ -1261,18 +1351,21 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 		}
 	}
 
+	if (SmokeFor > 0.f)
+	{
+		SmokeFor += DeltaSeconds;
+		// From grey to black, evenly, while the engine still pulls.
+		EngineHealth = FMath::Min(EngineHealth, FMath::Lerp(0.2f, 0.03f, FMath::Min(1.f, SmokeFor / UBCVehicleSettings::Get().SmokeSeconds)));
+		if (SmokeFor > UBCVehicleSettings::Get().SmokeSeconds)
+		{
+			SetFire(nullptr);
+		}
+	}
 	if (FireSeconds > 0.f)
 	{
-		FireSeconds += DeltaSeconds;
-		const uint8 Burn = static_cast<uint8>(FMath::Min(140.f, FireSeconds * 20.f));
-		if (Burn > Condition.Burn + 9)
+		TickFire(DeltaSeconds);
+		if (IsWrecked())
 		{
-			Condition.Burn = Burn;
-			PushCondition();
-		}
-		if (FireSeconds > 6.5f)
-		{
-			Explode(LastAttacker.Get());
 			return;
 		}
 	}
@@ -1450,13 +1543,13 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	{
 		bOverheatTold = false;
 	}
+	if (bEngine && EngineHealth < 0.06f)
+	{
+		StartSmoke(nullptr);
+	}
 	if (bEngine && (EngineHealth <= 0.02f || (Heat >= 0.995f && FMath::FRand() < 0.12f)))
 	{
 		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Engine);
-	}
-	if (bEngine && EngineHealth < 0.06f && FMath::FRand() < 0.02f)
-	{
-		SetFire(nullptr);
 	}
 
 	// Deep water drowns the engine.
@@ -1469,6 +1562,7 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 			Condition.Flags &= static_cast<uint16>(~(BCVehicleFlag::Engine | BCVehicleFlag::Cranking | BCVehicleFlag::Burning | BCVehicleFlag::Lights));
 			CrankSeconds = 0.f;
 			FireSeconds = 0.f;
+			SmokeFor = 0.f;
 			EngineHealth = FMath::Max(0.f, EngineHealth - DeltaSeconds * 0.03f);
 			Dirt = FMath::Max(0.f, Dirt - DeltaSeconds * 0.05f);
 		}

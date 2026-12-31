@@ -5,7 +5,7 @@ Safe to run again: it rebuilds /Game/Generated/Combat. Runs after import_art, wh
 """
 import unreal
 
-from bc import emptying
+from bc import emptying, fire
 
 ROOT = '/Game/Generated/Combat'
 MEL = unreal.MaterialEditingLibrary
@@ -358,7 +358,7 @@ def build():
         'dust': particle('dust', PUFF, 'soft'),
         'gas': particle('gas', PUFF, 'soft'),
         'blood': particle('blood', MIST, 'soft'),
-        'flame': fire.flame(FLAME_PATH, seed=1, life=0, opacity=2, seconds=3) or particle('flame', FLAME, 'glow'),
+        'flame': fire.flame(ROOT + '/Materials/M_FX_flame', seed=1, life=0, opacity=2, seconds=3) or particle('flame', FLAME, 'glow'),
         'flash': particle('flash', FLASH, 'glow'),
         'spark': particle('spark', STREAK, 'glow'),
         'tracer': particle('tracer', STREAK, 'glow'),

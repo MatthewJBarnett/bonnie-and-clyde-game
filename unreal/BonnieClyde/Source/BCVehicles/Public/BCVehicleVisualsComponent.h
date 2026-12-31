@@ -176,7 +176,12 @@ private:
 	bool bMarking[4] = { false, false, false, false };
 	float Glow = 0.f;
 	float TailGlow = 0.f;
-	float EffectDebt[6] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	float EffectDebt[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	/** Fire on the car, its smoke, sparks and light. Strength 0 to 1 comes from how far it has burnt, not from a clock. */
+	void TickFire(class ABCVehicleEffects& Effects, float DeltaSeconds, float Distance);
+	UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> FireLight;
+	/** 0 to 1, follows what is wanted within seconds: no fire is there at once, and none goes out at once. */
+	float FireNow = 0.f;
 	float BurntSeconds = 0.f;
 
 	TArray<TSharedPtr<FStreamableHandle>> Fetching;

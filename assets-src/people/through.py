@@ -48,16 +48,16 @@ class Whole:
     def layers(s, P, M):
         out = np.zeros(len(P)); s.what = [''] * len(P)
         for f in range(len(P)):
-            for mo, q in s.over:
+            for io, (mo, q) in enumerate(s.over):
                 V, N = s.place(q, P[f], M[f])
-                for mu, w in s.under:
+                for iu, (mu, w) in enumerate(s.under):
                     if mu == mo or ('vest' in mo and 'vest' in mu): continue
-                    p, _ = s.place(w, P[f], M[f]); d = -s.depth(p, V, N, .05); base = s.base.get((mo, mu)) if hasattr(s, 'base') else None
-                    if base is None: s.first = getattr(s, 'first', {}); s.first[(mo, mu)] = d; x = np.nan_to_num(d, nan=-9); x = x[x < 4]
+                    p, _ = s.place(w, P[f], M[f]); d = -s.depth(p, V, N, .05); base = s.base.get((io, iu)) if hasattr(s, 'base') else None
+                    if base is None: s.first = getattr(s, 'first', {}); s.first[(io, iu)] = d; x = np.nan_to_num(d, nan=-9); x = x[x < 4]
                     else: x = np.where(np.nan_to_num(base, nan=9) < .3, np.nan_to_num(d, nan=-9), -9)
                     v = float(np.sort(x)[-max(3, len(x) // 400)]) if len(x) > 3 else 0
                     if v > out[f]: out[f] = v; s.what[f] = mu.split('_')[1 if '_' in mu else 0] + ' through ' + mo.split('_')[1 if '_' in mo else 0]
-        if not hasattr(s, 'base'): s.base = s.first
+        if not hasattr(s, 'base'): s.base = getattr(s, 'first', {})
         return out
     def hands(s, P, M):
         out = np.zeros(len(P))

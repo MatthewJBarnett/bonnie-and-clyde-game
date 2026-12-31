@@ -8,7 +8,7 @@ import os
 
 import unreal
 
-from bc import emptying, materials
+from bc import emptying, fire, materials
 
 ROOT = '/Game/Generated/Vehicles'
 ART = '/Game/Generated/Art/vehicles'

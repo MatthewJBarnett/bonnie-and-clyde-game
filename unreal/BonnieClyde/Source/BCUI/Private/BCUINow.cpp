@@ -20,46 +20,6 @@
 #include "Misc/Paths.h"
 #include "SBCHud.h"
 
-namespace
-{
-	constexpr uint8 SideFoot = 1;
-	constexpr uint8 SideGun = 2;
-	constexpr uint8 SideWheel = 4;
-	constexpr uint8 SideGuest = 8;
-
-	struct FSideKey
-	{
-		const TCHAR* What;
-		/** Bindings of BCInputSubsystem.cpp, with a space between them. */
-		const TCHAR* Bindings;
-		uint8 When;
-	};
-
-	// What a player has to know and no more, as on the page of the keys (BCPageKeys.cpp). At most eleven at the same time.
-	const FSideKey SideKeys[] = {
-		{ TEXT("Walk"), TEXT("Move.Forward Move.Left Move.Back Move.Right"), SideFoot | SideGun },
-		{ TEXT("Drive"), TEXT("Throttle Steer.Left Brake Steer.Right"), SideWheel },
-		{ TEXT("Look around"), TEXT("Look"), SideFoot | SideGun | SideWheel | SideGuest },
-		{ TEXT("Talk, doors, take, use, get in"), TEXT("Interact"), SideFoot | SideGun },
-		{ TEXT("Run"), TEXT("Sprint"), SideFoot },
-		{ TEXT("Jump"), TEXT("Jump"), SideFoot },
-		{ TEXT("Crouch"), TEXT("Crouch"), SideFoot },
-		{ TEXT("Aim"), TEXT("Aim"), SideGun | SideGuest },
-		{ TEXT("Shoot"), TEXT("Fire"), SideGun | SideGuest },
-		{ TEXT("Reload"), TEXT("Reload"), SideGun },
-		{ TEXT("Take your gun out, put it away"), TEXT("Weapon1"), SideFoot | SideGun },
-		{ TEXT("Handbrake"), TEXT("Handbrake"), SideWheel },
-		{ TEXT("Horn"), TEXT("Horn"), SideWheel },
-		{ TEXT("Get out"), TEXT("ExitVehicle"), SideWheel | SideGuest },
-		{ TEXT("Map"), TEXT("Map"), SideFoot | SideWheel | SideGuest },
-		{ TEXT("Menu, settings"), TEXT("Menu"), SideFoot | SideWheel | SideGuest } };
-
-	FName UsedName(const FString& Binding)
-	{
-		return FName(*(TEXT("used_") + Binding));
-	}
-}
-
 // ---------------------------------------------------------------- what to do now
 
 void UBCUISubsystem::SayNow()
@@ -92,45 +52,64 @@ void UBCUISubsystem::SayNow()
 
 void UBCUISubsystem::ShareScreen(float DeltaTime)
 {
+	constexpr float Large = 5.f;
 	const bool bAnswer = !Hud.Now.IsEmpty();
 	const FString Words = Hud.bObjective && !bAnswer ? Hud.Objective.Text : Hud.Now;
 	if (Words != LastLine)
 	{
 		LastLine = Words;
 		Hud.LineAge = 0.f;
+		WayStuck = 0.f;
+		WayBest = 1.0e9;
 	}
-	const bool bTitle = Hud.TitleLife > 0.f;
-	Hud.LineAge += Hud.bHidden || bTitle ? 0.f : DeltaTime;
 	Hud.Line = Words;
-	if (Hud.bObjective && !bAnswer && Hud.Objective.Needed > 0 && !Words.IsEmpty())
+	const bool bCounts = Hud.bObjective && !bAnswer && !Words.IsEmpty();
+	if (bCounts && Hud.Objective.Needed > 1)
 	{
-		Hud.Line += FString::Printf(TEXT("  %d of %d"), Hud.Objective.Count, Hud.Objective.Needed);
+		Hud.Line += FString::Printf(TEXT("  %d / %d"), Hud.Objective.Count, Hud.Objective.Needed);
 	}
+	// The last half minute stands there all the time.
+	const bool bHurry = bCounts && Hud.Objective.TimeLeft >= 0.f && Hud.Objective.TimeLeft < 30.f;
+	if (bCounts && Hud.Objective.TimeLeft >= 0.f)
+	{
+		Hud.Line += TEXT("  *") + BCStyle::Clock(Hud.Objective.TimeLeft) + TEXT("*");
+	}
+	// A minute without getting on: said once more, and the mark lights up. A job knows that itself.
+	const double Away = Hud.bWay ? FVector::Dist2D(Hud.Way3, Hud.Place) : 0.0;
+	const bool bNearer = Away < WayBest - 500.0;
+	WayBest = bNearer ? Away : WayBest;
+	WayStuck = Hud.bHidden || bNearer || Hud.bObjective ? 0.f : WayStuck + DeltaTime;
+	const bool bNudge = Hud.bObjective && Hud.Objective.bNudge;
+	if (WayStuck > 60.f || (bNudge && !bNudged))
+	{
+		WayStuck = 0.f;
+		WayBest = Away;
+		Hud.LineAge = 0.f;
+		Hud.WayPulse = 1.f;
+	}
+	bNudged = bNudge;
+	Hud.WayPulse = FMath::Max(0.f, Hud.WayPulse - DeltaTime / 1.5f);
+	Hud.Saving = FMath::Max(0.f, Hud.Saving - DeltaTime);
 	if (Hud.Hunter != LastHunter)
 	{
 		LastHunter = Hud.Hunter;
 		if (Hud.Hunter >= 3)
 		{
-			static const TCHAR* const Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
-			ShowToast(Lines[FMath::Clamp(Hud.Hunter - 3, 0, 2)], EBCUITone::Law, TEXT("police"), TEXT("hamer"));
+			ShowToast(TEXT("Frank Hamer is after you"), EBCUITone::Law, NAME_None, TEXT("hamer"));
 		}
 	}
 
-	// In the order of how much one needs them.
-	constexpr int32 Most = 3;
-	const bool bMiddle = Hud.Condition != EBCCondition::Able || Hud.Custody != EBCCustody::Free || Hud.bBeingHeld || Hud.Arriving > 0.5f;
-	Hud.Pieces = (bMiddle ? 1 : 0) + (Hud.Line.IsEmpty() || bTitle ? 0 : 1) + (Hud.Prompts.IsEmpty() || bMiddle ? 0 : 1) + FMath::Min(Subtitles.Num(), 1) + (bTitle ? 1 : 0);
-	const auto Room = [this](bool bWants)
-	{
-		const bool bGets = bWants && Hud.Pieces < Most;
-		Hud.Pieces += bGets ? 1 : 0;
-		return bGets;
-	};
-	Hud.bHintShown = Room(Hud.HintLife > 0.f);
-	Hud.bNewsShown = Room(Toasts.Num() > 0);
-	Hud.bPlaceShown = Room(Hud.PlaceAge < 5.f && !Hud.PlaceName.IsEmpty());
-	Hud.bAllKeys = KeyList == EKeyList::All;
-	Hud.bKeysShown = Hud.bAllKeys || Room(Hud.KeyLines.Num() > 0 && !bMiddle);
+	// At most three: what is said or what to do, a button or one word, and the box at the top left.
+	const bool bMiddle = Hud.Condition != EBCCondition::Able || Hud.Custody != EBCCustody::Free || Hud.bBeingHeld;
+	const bool bTalk = Subtitles.Num() > 0;
+	const bool bTitle = Hud.TitleLife > 0.f;
+	Hud.bLineShown = !Hud.Line.IsEmpty() && !bTalk && !bTitle && !bMiddle && (Hud.LineAge < Large || bHurry);
+	Hud.LineAge += Hud.bHidden || bTalk || bTitle || bMiddle ? 0.f : DeltaTime;
+	const bool bButton = !Hud.Prompts.IsEmpty() && !bMiddle;
+	Hud.Pieces = (Hud.bLineShown ? 1 : 0) + (bTalk ? 1 : 0) + (bTitle ? 1 : 0) + (bMiddle || bButton ? 1 : 0);
+	Hud.bHintShown = Hud.HintLife > 0.f && Hud.Pieces < 3 && !bMiddle;
+	Hud.bNewsShown = Toasts.Num() > 0 && !Hud.bHintShown && Hud.Pieces < 3;
+	Hud.Pieces += Hud.bHintShown || Hud.bNewsShown ? 1 : 0;
 	// Advice that finds no room for a quarter of a minute is late.
 	HintWaited = Hud.HintLife > 0.f && !Hud.bHintShown && !Hud.bHidden ? HintWaited + DeltaTime : 0.f;
 	if (HintWaited > 15.f)
@@ -159,112 +138,9 @@ void UBCUISubsystem::OnHelpKey()
 {
 	if (CanUseGameKeys())
 	{
-		KeyList = KeyList == EKeyList::All ? EKeyList::Unknown : EKeyList::All;
-		ListKeys();
+		// What was it I had to do?
+		Hud.LineAge = 0.f;
 		PlaySound(TEXT("ui_hover"));
-	}
-}
-
-void UBCUISubsystem::ListKeys()
-{
-	Hud.KeyLines.Reset();
-	if (KeyList == EKeyList::Off || !Hud.bPlaying)
-	{
-		return;
-	}
-	const bool bGun = !Hud.bHolstered && !Hud.Weapon.IsNone() && BCWeapons::HasRounds(Hud.Weapon);
-	const uint8 When = Hud.bDriving ? SideWheel : Hud.bInCar ? SideGuest : bGun ? SideGun : SideFoot;
-	const UBCUISettings* Settings = UBCUISettings::Get();
-	const bool bTrackpad = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1;
-	for (const FSideKey& Row : SideKeys)
-	{
-		TArray<FString> Names;
-		FString(Row.Bindings).ParseIntoArray(Names, TEXT(" "), true);
-		if ((Row.When & When) == 0 || (KeyList != EKeyList::All && Hud.KeyLines.Num() >= 3) || (KeyList != EKeyList::All && Settings->WasHintSeen(UsedName(Names[0]))))
-		{
-			continue;
-		}
-		FBCKeyLine& Line = Hud.KeyLines.AddDefaulted_GetRef();
-		Line.What = Row.What;
-		for (const FString& Name : Names)
-		{
-			FString Base;
-			FString Direction;
-			if (bTrackpad && Name == TEXT("Look"))
-			{
-				Line.Keys.Add(TEXT("Trackpad"));
-			}
-			else if (bGamepad && Name.Split(TEXT("."), &Base, &Direction))
-			{
-				// A stick is one thing, four keys are four.
-				Line.Keys.AddUnique(GetKeyLabel(FName(*Base)));
-			}
-			else
-			{
-				Line.Keys.Add(GetKeyLabel(FName(*Name)));
-			}
-		}
-	}
-	if (KeyList == EKeyList::All)
-	{
-		FBCKeyLine& Last = Hud.KeyLines.AddDefaulted_GetRef();
-		Last.What = TEXT("Close");
-		Last.Keys.Add(GetKeyLabel(BCInput::Help));
-	}
-}
-
-void UBCUISubsystem::WatchKeys(float DeltaTime)
-{
-	const APlayerController* Controller = GetController();
-	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
-	const float Turned = FMath::Abs(FMath::FindDeltaAngleDegrees(LastYaw, Hud.ViewYaw));
-	LastYaw = Hud.ViewYaw;
-	if (!Controller || !Keys || !CanUseGameKeys() || Hud.Condition != EBCCondition::Able)
-	{
-		return;
-	}
-	UBCUISettings* Settings = UBCUISettings::Get();
-	for (const FSideKey& Row : SideKeys)
-	{
-		TArray<FString> Names;
-		FString(Row.Bindings).ParseIntoArray(Names, TEXT(" "), true);
-		const FName Used = UsedName(Names[0]);
-		if (Settings->WasHintSeen(Used))
-		{
-			continue;
-		}
-		bool bDown = false;
-		if (Names[0] == TEXT("Look"))
-		{
-			bDown = Turned > 0.2f;
-		}
-		else if (Names[0] == TEXT("Aim"))
-		{
-			bDown = Hud.bAiming;
-		}
-		else if (Names[0] == TEXT("Fire"))
-		{
-			// The gun says it best: a click on a page is no shot.
-			bDown = SinceWeaponChange < 0.1f && !Hud.bReloading && !Hud.bHolstered;
-		}
-		else
-		{
-			for (const FString& Name : Names)
-			{
-				const FKey Key = Keys->GetKey(FName(*Name), false);
-				const FKey Pad = Keys->GetKey(FName(*Name), true);
-				bDown |= (Key.IsValid() && Controller->IsInputKeyDown(Key)) || (Pad.IsValid() && Controller->IsInputKeyDown(Pad));
-			}
-		}
-		FKeyUse& Use = KeyUse.FindOrAdd(Used);
-		Use.Presses += bDown && !Use.bDown ? 1 : 0;
-		Use.Held += bDown ? DeltaTime : 0.f;
-		Use.bDown = bDown;
-		// Known: done three times, or for a good while.
-		if (!bDown && (Use.Presses >= 3 || Use.Held > 4.f))
-		{
-			Settings->MarkHintSeen(Used);
-		}
 	}
 }
 

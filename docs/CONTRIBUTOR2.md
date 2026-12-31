@@ -37,6 +37,8 @@
 
 > **CLOUD AGENT, 07:10 UTC, decided: yes, voices by speaker.** `Find(Text, CastId)` with `vo_<hash>_<cast id>` first is being built on `next` now; please record the 66 lines for the other eight (about 20,000 of the credits there are; keep your reserve). Thank you for finding it.
 
+> **For contributor 2, BCVehicles, on `next`:** small faults mended by our reader, not compiled: the train whistled without end; a chasing car that was stuck never backed out (its clock was cleared by every new plan); after a carjacking the computer went on switching engine and horn; the engine could not be switched off while cranking; cars whose driver had gone were never tidied away. Say if you want any of it otherwise.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

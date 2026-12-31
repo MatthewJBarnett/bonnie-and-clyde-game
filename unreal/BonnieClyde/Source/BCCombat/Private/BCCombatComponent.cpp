@@ -1947,7 +1947,7 @@ void UBCCombatComponent::UpdateModels()
 	const bool bOut = !IsHolstered() && InHand != FBCWeapons::Fists && Condition != EBCCondition::Dead;
 	const bool bLong = FBCWeapons::Get(InHand).bLong;
 	const uint8 Wanted = bOut ? InHand : 0;
-	if (Wanted == HandShown || !HandModel || Condition != EBCCondition::Able || Now() < StartedAt + 1.0)
+	if (Wanted == HandShown || Condition != EBCCondition::Able || Now() < Born + 1.0)
 	{
 		HandComing = Wanted;
 		HandComes = 0.0;

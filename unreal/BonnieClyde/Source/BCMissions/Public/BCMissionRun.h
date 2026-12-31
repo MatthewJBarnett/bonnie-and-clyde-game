@@ -343,6 +343,7 @@ private:
 	bool IsSkipped(int32 ForSerial) const;
 	/** One press, one line. True when the last one is over. */
 	bool TickTalk();
+	void AskChoice(const FBCStageDef& Stage);
 	/** Whoever is dead, down or gone says nothing more. */
 	bool IsSilenced(FName Speaker);
 	void Gesture(AActor* Actor, FName Clip, AActor* Facing);

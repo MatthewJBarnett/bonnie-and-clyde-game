@@ -131,9 +131,9 @@ void UBCUISubsystem::SayNow()
 		{
 			NowJob = Work->Id;
 			NowNear = Near;
-			NowSince = Hud.Time;
+			NowSince = GetPlayWorld()->GetTimeSeconds();
 		}
-		if (Hud.Time - NowSince > 30.0)
+		if (GetPlayWorld()->GetTimeSeconds() - NowSince > 30.0)
 		{
 			Hud.Now += TEXT("\n") + (Near < 600.0 ? FillKeys(Card.How) : FString(TEXT("Follow the red line on the small map. It leads to the mark.")));
 		}

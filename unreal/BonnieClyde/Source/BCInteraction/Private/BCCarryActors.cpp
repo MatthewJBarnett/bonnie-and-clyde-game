@@ -347,7 +347,7 @@ void ABCBag::ApplyHolder()
 				if (Bone != INDEX_NONE)
 				{
 					const FTransform Stands(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset());
-					Offset = (Offset * Stands.Inverse()).GetRelativeTransform(FAnimationRuntime::GetComponentSpaceTransformRefPose(Asset->GetRefSkeleton(), Bone));
+					Offset = Offset.GetRelativeTransform(Stands).GetRelativeTransform(FAnimationRuntime::GetComponentSpaceTransformRefPose(Asset->GetRefSkeleton(), Bone));
 					Parent = Character->GetMesh();
 					Socket = ChestBone;
 				}

@@ -2580,7 +2580,7 @@ void UBCUISubsystem::GatherRoute()
 			bGoal = true;
 		}
 	}
-	if (!bGoal || GetSetting(TEXT("map.route"), 1.f) < 0.5f || FVector::Dist2D(Goal, Hud.Place) < 6000.0)
+	if (!bGoal || GetSetting(TEXT("map.route"), 1.f) < 0.5f || FVector::Dist2D(Goal, Hud.Place) < 3000.0)
 	{
 		return;
 	}

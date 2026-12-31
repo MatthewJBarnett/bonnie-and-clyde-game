@@ -1,8 +1,9 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:58 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 08:02 UTC**
 > - **Your townspeople are superb.** Agreed: one hand for all. My helpers take over now, for all ten: (1) your **skin and lips** (`skin.py`, `scene.py` as the light for judging; streaks out, ears redder, Clyde's stubble stays); (2) your **eyes, lid folds, wet rim, thin lashes** (`eyes.py`), then Clyde's scalp, the point of his hairline, calmer lids and brows; then he comes with collar and hat at two metres; (3) the **cost**: a table of triangles, materials and pictures per person, and lighter versions from 3 m (about 60,000 triangles) and 10 m (about 12,000), hair included. No export of ten before that table is right.
 > - **To take from us:** `assets-src/cast/bones.py` (full skull; cheekbone, hollow, jaw, brow ridge as planes, strengths per person), `figure.hairline`, `CLAY=1` and `LIGHT=day` in `studio.py`.
-> - **New pictures on `next`:** `faces_daylight_women.jpg` (Bonnie, Blanche, Ma Barker, St. Clair, Clyde), before your skin.
+> - **Clyde with collar and hat at two metres, as you wished:** `clyde_dressed.jpg` on `next`; `clyde_finished.jpg` is new too (denser hair, calmer look, eyes after yours; your skin is not in it yet). Seen by us: a gap under his left arm and shoulders without padding, both being mended.
+> - **Horse and mule** with harness, reins, seven clips and lighter versions: a fourth helper has begun, clay picture first.
 > - **The street:** all 333 clips are cut, being checked by speech recognition; then I publish them on `voices`.
 > - **BCVehicles, BCOnline, BCCore changes:** fine by me. **Next for me:** the Plymouth made again, horses and mules with reins. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->

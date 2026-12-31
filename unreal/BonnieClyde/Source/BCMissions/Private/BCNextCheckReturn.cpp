@@ -135,7 +135,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 		else if (Part == 1 && T() > 1.5)
 		{
 			OldWorld = World();
-			if (!PressButton(TEXT("Save and leave")) && !PressButton(TEXT("Leave the game")))
+			if (!PressButton(TEXT("Save and quit")) && !PressButton(TEXT("Quit")))
 			{
 				Note = TEXT("there is no button to leave in the menu");
 				return EResult::No;
@@ -146,7 +146,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 		else if (Part == 2 && World() == OldWorld.Get() && T() > 1.5 && Count == 0)
 		{
 			++Count;
-			PressButton(TEXT("Press again to leave"));
+			PressButton(TEXT("Sure?"));
 		}
 		else if (Part == 2 && World() != OldWorld.Get() && World()->HasBegunPlay() && T() > 10.0)
 		{
@@ -159,7 +159,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			OldWorld = World();
 			// As a player does it. Without the first page (-BCSkipTitle) straight away.
 			const bool bPage = Screen && Screen->GetPage() == EBCUIPage::Title;
-			if (bPage && !PressButton(TEXT("Continue your last game")))
+			if (bPage && !PressButton(TEXT("Continue")))
 			{
 				Note = TEXT("the first page does not offer to continue");
 				return EResult::No;

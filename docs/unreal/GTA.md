@@ -44,7 +44,7 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 22 | The camera follows behind by itself, higher and further back at speed; one key looks back | seeing where one drives | cloud, aa18 | changed: behind by itself 0.9 s after the last look about, 2 m further back and 50 cm higher at 80 km/h, calm at poles; Q looks back |
 | **Town** | | | | |
 | 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | changed: gun at the clerk is enough, twice as fast when badly frightened; no prompts in shops; the police hear of it when the robbers are out of the door or somebody runs out. In the bank job the clerk does the same (`BCRobberySubsystem.cpp`) |
-| 30 | Rob somebody in the street: point the gun, hands go up, they throw the wallet down, one walks over it | "will robbing people be intuitive?" | a286 | open. Have, by code: hands go up, then hold E for "Take the wallet" |
+| 30 | Rob somebody in the street: point the gun, hands go up, they throw the wallet down, one walks over it | "will robbing people be intuitive?" | a286 | changed: aim within 9 m, hands up, after a second the wallet lies there, walk over it. "Rob" is the one button. Once per person, never children |
 | 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |
 | 25 | Talking to anybody: E, one sentence; nothing else has to be known | how to talk | a7b5 | |
 | **Everything** | | | | |

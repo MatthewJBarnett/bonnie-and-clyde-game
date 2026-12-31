@@ -36,6 +36,8 @@
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "NavigationInvokerComponent.h"
@@ -1534,7 +1536,8 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 	}
 	if (Behavior == EBCAIBehavior::Surrender)
 	{
-		if (!(Taken & 1))
+		// Behind a counter the drawer is what is robbed, and the gun alone does it.
+		if (!(Taken & 1) && !IsChild() && Identity.Role != EBCAIRole::Clerk)
 		{
 			OutActions.Add(TEXT("rob"));
 		}
@@ -1551,6 +1554,53 @@ void ABCNPCCharacter::GetActions(const APawn* By, TArray<FName>& OutActions) con
 			OutActions.Add(TEXT("give"));
 		}
 	}
+}
+
+int32 ABCNPCCharacter::PurseCents() const
+{
+	// In cents. Richer people carry more; the dead of the Depression carry little.
+	const uint32 Purse = BCAI::Hash(static_cast<uint32>(Identity.Seed), 71);
+	const FString Dress = Identity.Look.ToString();
+	const int32 Rich = Dress.Contains(TEXT("banker")) || Dress.Contains(TEXT("gangster")) ? 3400 : Dress.Contains(TEXT("hobo")) ? 40 : Dress.Contains(TEXT("farmer")) || Dress.Contains(TEXT("worker")) ? 420 : 850;
+	const int32 Usual = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
+	// Somebody with a life of their own has what they have saved, but not all of it in the pocket.
+	const UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>();
+	return FMath::Min(Minds && Minds->IsReady() ? Minds->PurseOf(this, Usual) : Usual, 3400);
+}
+
+bool ABCNPCCharacter::IsChild() const
+{
+	return GetVoiceKind() == TEXT("child");
+}
+
+bool ABCNPCCharacter::ThrowWallet(APawn* By)
+{
+	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	if (!HasAuthority() || !By || !Events || !Things || !Perception || (Taken & 1) || IsChild() || (Missions && Missions->IsMissionActor(this)))
+	{
+		return false;
+	}
+	const int32 Cents = PurseCents();
+	// On the ground a step towards whoever holds the gun, never on their own feet.
+	const FVector Toward = (By->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+	const FVector Ground = GetActorLocation() + Toward * 110.0 - FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 8.0);
+	AActor* Wallet = Things->SpawnPickup(NAME_None, NAME_None, Cents, Ground, FText::FromString(TEXT("Wallet")));
+	if (!Wallet)
+	{
+		return false;
+	}
+	MarkTaken(1);
+	Perception->WatchWallet(Wallet);
+	Say(BCBarks::Pick(this, TEXT("robbed")));
+	Events->Broadcast(BCAITags::Robbed, By, this, GetActorLocation(), Identity.Id, static_cast<float>(Cents));
+	if (UBCBrainComponent* Brain = GetBrain())
+	{
+		Brain->AddGrudge();
+	}
+	return true;
 }
 
 void ABCNPCCharacter::MarkTaken(uint8 Bits)
@@ -1570,15 +1620,7 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 	}
 	ABCPlayerState* Player = By->GetPlayerState<ABCPlayerState>();
 	UBCBrainComponent* Brain = GetBrain();
-	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-	// In cents. Richer people carry more; the dead of the Depression carry little.
-	const uint32 Purse = BCAI::Hash(static_cast<uint32>(Identity.Seed), 71);
-	const FString Look = Identity.Look.ToString();
-	const int32 Rich = Look.Contains(TEXT("banker")) || Look.Contains(TEXT("gangster")) ? 3400 : Look.Contains(TEXT("hobo")) ? 40 : Look.Contains(TEXT("farmer")) || Look.Contains(TEXT("worker")) ? 420 : 850;
-	const int32 Usual = 15 + static_cast<int32>(Purse % static_cast<uint32>(Rich));
-	// Somebody with a life of their own has what they have saved.
-	const UBCMindSubsystem* Minds = GetWorld()->GetSubsystem<UBCMindSubsystem>();
-	const int32 Cents = Minds && Minds->IsReady() ? Minds->PurseOf(this, Usual) : Usual;
+	const int32 Cents = PurseCents();
 
 	if (Action == TEXT("talk") && Brain)
 	{
@@ -1612,13 +1654,11 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 		{
 			Say(BCBarks::Pick(this, TEXT("robbed")));
 			Events->Broadcast(BCAITags::Robbed, By, this, GetActorLocation(), Identity.Id, static_cast<float>(Cents));
-			if (Perception)
-			{
-				Perception->ReportCrime(TEXT("mugging"), By, this, GetActorLocation(), 0.6f);
-			}
 			if (Brain)
 			{
+				// They run, and tell it when they are a few steps away.
 				Brain->AddGrudge();
+				Brain->RunRobbed(By);
 			}
 		}
 		return true;

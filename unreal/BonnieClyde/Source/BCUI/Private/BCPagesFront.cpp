@@ -119,18 +119,17 @@ namespace
 						FocusLater(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
 					};
 				};
-				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("HOW DO YOU PLAY?"), EFace::Head, 25.f, Red) ];
-				Line(TEXT("play_mouse"), TEXT("With a mouse"), TEXT("The mouse looks around, its right button aims, its left button shoots."), Choose(0.f));
-				Line(TEXT("play_trackpad"), TEXT("On a laptop, without a mouse"), TEXT("Trackpad or arrow keys look around. F aims, then Space shoots."), Choose(1.f));
-				Line(TEXT("play_pad"), TEXT("With a gamepad"), TEXT("Connect it now. The game shows its buttons as soon as you use it."), Choose(2.f));
-				List->AddSlot().Padding(8.f, 8.f, 12.f, 0.f)[ Words(TEXT("You can change this at any time: Settings, Controls, How you play."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("How do you play?"), EFace::Head, 25.f, Red) ];
+				Line(TEXT("play_mouse"), TEXT("Mouse"), FString(), Choose(0.f));
+				Line(TEXT("play_trackpad"), TEXT("Trackpad"), FString(), Choose(1.f));
+				Line(TEXT("play_pad"), TEXT("Gamepad"), FString(), Choose(2.f));
 				SetFirst(PLATFORM_MAC ? TEXT("play_trackpad") : TEXT("play_mouse"));
 			}
 			else
 			{
 			if (bRejoin)
 			{
-				Line(TEXT("rejoin"), TEXT("Go back to your friends"), TEXT("You lost the connection. Their game is still going."), [Weak]()
+				Line(TEXT("rejoin"), TEXT("Back to your friends"), FString(), [Weak]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -144,8 +143,7 @@ namespace
 			{
 				const FString Id = LastSave.Id;
 				const EBCJoinAccess Access = LastSave.Access;
-				const FString Friends = Access == EBCJoinAccess::Solo ? FString() : Access == EBCJoinAccess::Local ? FString(TEXT(". Friends on your home network can join again")) : FString(TEXT(". Friends can join again with the code"));
-				Line(TEXT("continue"), TEXT("Continue your last game"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place + Friends, [Weak, Id, Access]()
+				Line(TEXT("continue"), TEXT("Continue"), FString(), [Weak, Id, Access]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -157,38 +155,22 @@ namespace
 					}
 				});
 			}
-			Line(TEXT("new"), TEXT("New or saved game"), TEXT("Play alone or with up to five friends."), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
-			Line(TEXT("join"), TEXT("Join a friend"), TEXT("Type in your friend's code, or pick a game on your home network."), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
-			Line(TEXT("settings"), TEXT("Settings"), TEXT("Graphics, sound, controls, text size and subtitles."), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
-			Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
+			Line(TEXT("new"), bSave ? TEXT("New or saved game") : TEXT("New game"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
+			Line(TEXT("join"), TEXT("Join a friend"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
+			Line(TEXT("settings"), TEXT("Settings"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
+			Line(TEXT("quit"), TEXT("Quit"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 			SetFirst(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
 			}
 
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Vol. I, No. 1"), EFace::Text, 13.f, Faded) ]
-					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("Dallas, Texas"), EFace::Text, 13.f, Faded) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Price two cents"), EFace::Text, 13.f, Faded, ETextJustify::Right) ]
-				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)[ Rule(true) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("BONNIE & CLYDE"), EFace::Head, 66.f, Ink, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)[ Rule(true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[ Picture(TEXT("p_clyde"), 192.f, 240.f) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f, 18.f, 0.f)[ Picture(TEXT("p_bonnie"), 192.f, 240.f) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)
-					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("PAIR SOUGHT IN FIVE STATES"), EFace::Head, 24.f, Ink, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
-						[
-							Words(TEXT("Officers ask the public to watch for a fast Ford and a young couple of good manners. Do not approach them. Those who have met them say they were polite, tired and in a hurry."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
-						]
-					]
+					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right)[ Picture(TEXT("p_clyde"), 192.f, 240.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Left).Padding(12.f, 0.f, 0.f, 0.f)[ Picture(TEXT("p_bonnie"), 192.f, 240.f) ]
 				];
 			if (!ShownError.IsEmpty())
 			{
@@ -196,7 +178,6 @@ namespace
 			}
 			Page->AddSlot().AutoHeight()[ Rule() ];
 			Page->AddSlot().FillHeight(1.f).Padding(0.f, 8.f, 0.f, 0.f)[ List ];
-			Page->AddSlot().AutoHeight()[ Words(TEXT("A story from the years 1930 to 1934. Officers and townspeople have invented names."), EFace::Text, 13.f, Faded) ];
 			const UBCOnlineServiceBase* Service = System->GetOnline();
 			const FString Version = Service ? Service->GetVersionText() : FString();
 			if (!Version.IsEmpty())

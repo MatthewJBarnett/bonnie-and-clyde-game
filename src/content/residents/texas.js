@@ -199,7 +199,7 @@ abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cau
 * 0-5 home sleep; 5-6 home sweep; 6-12 work serve; 12-14 work talk; 14-19 work serve; 19-21 home porch; 21-24 home sleep; 8-10 grapevine_bank talk mon; 9-12 home pray sun
 & cora_pritchard trades her eggs, sweet on her 45; royce_caldwell holds his money, wishes he didn't 10; ellis_grover wholesale 35; leland_frye branch keys 30; hank_dillard beef and grievances 40; walt_dunning old confidences 40; nell_ortega sends her what he can't sell 30
 g Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.
-g Are you driving to Dallas? There's only one road, and it's about a mile.
+g Are you driving to Dallas? There's only one road.
 w You left something here last time. I put it behind the lamp oil, where nobody will find it.
 c I don't want you in my store. Buy what you need and go.
 m The coffee's fresh now. By noon it'll be too strong to drink.

@@ -139,6 +139,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Words: about 77 kinds of messages could come over the picture | Ten, five words at most; the rest is said by money, stars, marks or a sound. `ui.md`, "Messages" | Take a car, pay a fine, reload a full gun: no words | changed |
 | Words: "Go into the general store", "Steal this motorcycle", "Close the door and turn the sign to Closed", "Get them back on their feet" | One verb for one kind of thing: Open, Get in, Close up, Help up. `ui.md`, "Buttons at things" | Walk up to a door, a car, a person | changed; two in a car still long (contributor 2) |
 | Words: pages with introductions, help texts and up to 20 lines | A table with the words of every page, `ui.md`, "Words of the pages" | Open Esc | open: words written, pages not built yet |
+| Words: about 1,000 words in the first ten minutes | About 907. Townspeople say one sentence of ten words at most, the paper has two sentences. Counted and limited by `tools/words.py`, `WORDS.md` | Talk to anybody three times | changed; counted, not heard |
 | Words: hints of up to 45 words | Ten words at most, about 30 hints | Draw the gun, get in a car | changed |
 | Words: the first scene ended with "Let's go and hear what he wants", though it had just said what he wants | Gone: the scene is 6 s shorter, about 30 s. It says who you are, the place and the bank; Space skips it | New game | changed |
 | Words: "The car is on fire" | "Your car is on fire. Get out!" | Shoot at the hood | changed |
@@ -180,6 +181,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Shot: ten seconds on the ground, then a cell or the store, and the police came again | Five seconds, in front of City Drug, a tenth of the money, no stars, weapons kept | `check_next.sh shot` | changed |
 | Getting away: the searched area only showed in a car; a new coat only shortened the wait | The area is always on the map; coat, other car or new paint, four seconds unseen, and it is over | Shoot, run, change the coat | changed |
 | Robbing a store: point the gun, then find the key that orders the clerk to the drawer | He goes by himself | Point the gun at the clerk | changed |
+| Robbing somebody in the street: hold a key for "Take the wallet", among four buttons | Point the gun, they throw it down, walk over it; one button "Rob". They run and tell the police | Aim at somebody on Main Street | changed |
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
 | Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, let go, the job goes on | Run it | changed: test written, not run |

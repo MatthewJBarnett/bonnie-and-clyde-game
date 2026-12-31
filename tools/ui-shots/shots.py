@@ -387,14 +387,14 @@ def scene(line='', at=None, far='', route=((-716, 60), (-690, 62), (-662, 20)), 
 
 button = lambda words, at, **k: dict(Prompts=Arr([prompt('Interact', words, **k)]), bPromptAt=True, PromptScreen=V(*at))
 SCENES = {
-    'hud_walk': (scene('Go to the *bank*.', at=(845, 262), far='120 yd'), STREET),
+    'hud_walk': (scene('Go to the *bank*', at=(845, 262), far='120 yd'), STREET),
     'hud_talk': (scene(at=(845, 262), far='20 yd', talk=S(Speaker='', Text="Ruth! I've been waiting for you. That bank has one guard.", Actor=S(IsValid=lambda: True), Side=0., Left=3., bAmbient=False), **button('Talk', (640, 400))), STREET),
-    'hud_gun': (scene('Take the *money*.', at=(420, 330), bHolstered=False, **button('Take money', (640, 420), hold=True)), BANK),
-    'hud_drive': (scene('Drive to the *hideout*.', edge=((1210, 400), 90.), far='1.2 mi', side=130., bInCar=True, bDriving=True, bHintShown=True, Hint='Hold [Space] to brake hard.', HintAge=1., HintLife=5.), FIELD),
-    'hud_wanted': (scene('Lose the *police*.', police=((-735, 30), (-690, 78)), Heat=2.4, Hunt=1, Health=.55, bInCar=True), FIELD),
+    'hud_gun': (scene('Take the *money*', at=(420, 330), bHolstered=False, **button('Take money', (640, 420), hold=True)), BANK),
+    'hud_drive': (scene('Drive to the *hideout*', edge=((1210, 400), 90.), far='1.2 mi', side=130., bInCar=True, bDriving=True, bHintShown=True, Hint='Hold [Space] to brake hard.', HintAge=1., HintLife=5.), FIELD),
+    'hud_wanted': (scene('Lose the *police*', police=((-735, 30), (-690, 78)), Heat=2.4, Hunt=1, Health=.55, bInCar=True), FIELD),
     'hud_money': (scene(MoneyShown=2., MoneyChange=2000, Money=3200), STREET),
-    'hud_friend': (scene('Meet *Walter*.', at=(700, 300), far='30 yd', friend=(560, 350)), STREET),
-    'hud_night': (scene('Get back in the *car*.', at=(700, 330), far='15 yd', bHolstered=False, Clip=0), NIGHT),
+    'hud_friend': (scene('Meet *Walter*', at=(700, 300), far='30 yd', friend=(560, 350)), STREET),
+    'hud_night': (scene('Get back in the *car*', at=(700, 330), far='15 yd', bHolstered=False, Clip=0), NIGHT),
     'hud_dead': (scene(Condition='Dead', Health=0.), STREET)}
 
 

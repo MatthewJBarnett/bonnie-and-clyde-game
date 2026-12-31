@@ -394,7 +394,7 @@ knuckles_doyle|Knuckles Doyle|gangster|50|m|dallas_boxing|dallas_boxing|brave gr
 # Runs the boxing gym in Dallas. He takes bets, lends money at high interest and trains poor boys for nothing. Former boxer who lost his big fight in 1911.
 * 0-7 home sleep; 7-8 work eat; 8-13 work train; 13-14 dallas_cafe eat; 14-19 work train; 19-20 dallas_speakeasy talk; 20-24 dallas_speakeasy drink; 9-11 home sleep sun; 13-18 kansas_racetrack watch sat
 & marco_bellini friend 45; tiny_mazur trained him as a boxer 40; lonnie_tate Lonnie owes him money -5; roy_teller sells him information 5; mags_holloway bets against her 30; roscoe_finn shares the money from fights at the fair 30; sol_adler pawns his trophies there 15; hazel_quinn niece 70; irene_voss patches up his boxers 45
-g I'm Knuckles Doyle. I run the boxing gym in Dallas. Do you want to box or to bet?
+g I'm Knuckles Doyle. I run the gym in Dallas.
 g If you need money, I can lend you some. It's twenty percent a week.
 w You can train at my gym whenever you like. You don't have to pay.
 c You owe me money. Until I get it, stay out of my gym.

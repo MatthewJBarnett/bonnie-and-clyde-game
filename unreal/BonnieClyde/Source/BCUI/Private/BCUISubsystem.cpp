@@ -1553,9 +1553,9 @@ namespace
 	bool ShortenForTown(FString& Words, FName Key)
 	{
 		static const TPair<const TCHAR*, const TCHAR*> Kept[] = {
-			{ TEXT("A friend can still free you"), TEXT("A friend can free you") }, { TEXT("enough money"), TEXT("Not enough money") }, { TEXT("Silent alarm"), TEXT("Silent alarm!") },
-			{ TEXT("Your things are at the police station"), TEXT("The police have your things") }, { TEXT("saved on your desktop"), TEXT("Saved on your desktop") }, { TEXT("saved in the game's folder"), TEXT("Saved in the game's folder") },
-			{ TEXT("couldn't be written"), TEXT("Not saved") }, { TEXT("Waiting for your friend"), TEXT("Waiting for your friend") } };
+			TPair<const TCHAR*, const TCHAR*>(TEXT("A friend can still free you"), TEXT("A friend can free you")), TPair<const TCHAR*, const TCHAR*>(TEXT("enough money"), TEXT("Not enough money")), TPair<const TCHAR*, const TCHAR*>(TEXT("Silent alarm"), TEXT("Silent alarm!")),
+			TPair<const TCHAR*, const TCHAR*>(TEXT("Your things are at the police station"), TEXT("The police have your things")), TPair<const TCHAR*, const TCHAR*>(TEXT("saved on your desktop"), TEXT("Saved on your desktop")), TPair<const TCHAR*, const TCHAR*>(TEXT("saved in the game's folder"), TEXT("Saved in the game's folder")),
+			TPair<const TCHAR*, const TCHAR*>(TEXT("couldn't be written"), TEXT("Not saved")), TPair<const TCHAR*, const TCHAR*>(TEXT("Waiting for your friend"), TEXT("Waiting for your friend")) };
 		if (Words.StartsWith(TEXT("Wanted: ")) || Words.StartsWith(TEXT("A question is waiting")) || Key.GetPlainNameString() == TEXT("shout"))
 		{
 			return true;
@@ -2500,7 +2500,7 @@ void UBCUISubsystem::GatherPrompt()
 					Prompt.Text = Option.Label.ToString();
 					Prompt.Detail = Option.Refusal.ToString();
 					Prompt.bEnabled = Option.Refusal.IsEmpty();
-					Prompt.bHold = Option.Hold > 0.f && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
+					Prompt.bHold = Option.Hold > 0.f && Seen.Options.Num() > 1 && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
 					Prompt.bCrime = Option.bCrime;
 					Prompt.Progress = Seen.Holding == Index ? Seen.Progress : -1.f;
 				}

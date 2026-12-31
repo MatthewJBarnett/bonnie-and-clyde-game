@@ -125,7 +125,7 @@ namespace BCStyle
 			New->DrawAs = ESlateBrushDrawType::Image;
 			static const TSet<FName> Tiled = { TEXT("paper"), TEXT("newsprint"), TEXT("ink") };
 			static const TMap<FName, FMargin> Stretched = {
-				{ TEXT("i_key"), FMargin(0.16f) }, { TEXT("sheet"), FMargin(0.125f) }, { TEXT("block"), FMargin(0.1f, 0.2f) }, { TEXT("frame"), FMargin(0.1f, 0.2f) }, { TEXT("stamp"), FMargin(0.1f, 0.2f) }, { TEXT("key_wide"), FMargin(0.33f, 0.49f) } };
+				{ TEXT("i_key"), FMargin(0.08f) }, { TEXT("sheet"), FMargin(0.125f) }, { TEXT("block"), FMargin(0.1f, 0.2f) }, { TEXT("frame"), FMargin(0.1f, 0.2f) }, { TEXT("stamp"), FMargin(0.1f, 0.2f) }, { TEXT("key_wide"), FMargin(0.33f, 0.49f) } };
 			if (Tiled.Contains(Name))
 			{
 				New->Tiling = ESlateBrushTileType::Both;

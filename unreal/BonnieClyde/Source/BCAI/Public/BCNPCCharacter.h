@@ -143,6 +143,11 @@ public:
 	virtual void SetCommandSoft() override;
 	virtual void SetEnemy(AActor* Enemy) override;
 	virtual AActor* GetEnemyActor() const override;
+	bool IsChild() const;
+	/** Any machine. Their money is gone; nobody is robbed twice. */
+	bool IsRobbed() const { return (Taken & 1) != 0; }
+	/** Server. Held at gunpoint: the wallet falls on the ground, and whoever walks over it has it. */
+	bool ThrowWallet(APawn* By);
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;
@@ -248,6 +253,7 @@ private:
 	/** Server: set down in a room or on a bridge that is not there yet, they stay where they are until it is. */
 	bool bWaitsForGround = false;
 	void MarkTaken(uint8 Bits);
+	int32 PurseCents() const;
 	bool MayAct(const APawn* By) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UStaticMeshComponent> StandIn;

@@ -27,6 +27,7 @@ c_about() { node src/content/about/_check.mjs; }              # names of fonts, 
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
 c_buildings() { python3 $BC/world_buildings_check.py; }
+c_words() { python3 tools/words.py; }                         # a limit for the words of each place in Grapevine
 c_doors() { node tools/doors-check.mjs; }                     # what can be entered says so, what cannot has no open door
 c_towns() { python3 $BC/slice.py; }                          # the small maps
 c_places() { has numba || { echo "needs: tools/all-checks.sh setup"; return 99; }; "$VENV" tools/worldgen/agree.py; }
@@ -74,7 +75,7 @@ c_stars() { python3 tools/goal-stars.py; }                   # the yellow word o
 c_menu() { python3 tools/menu-check.py; }                    # nothing in the Esc menu that does not belong there
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art complete python scripts merge"
+ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors words towns places shaders data json art complete python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

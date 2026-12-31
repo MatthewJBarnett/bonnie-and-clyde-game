@@ -1637,6 +1637,23 @@ def picture_screen(o, x, y, z, yaw, size, layer):
         put('curtain', -d / 2 + 0.16, y0, top - 0.42 - 0.03 * (i % 2), -d / 2 + 0.25 + 0.03 * (i % 2), y0 + 0.15, top, '6a1a1c')
 
 
+# Where the middle of a model's box lies from its origin (forward, to the right, lowest point), metres, where that is more than a centimetre. The rooms are planned with the middle of
+# the box: without this a cupboard stood 7 cm in the wall beside it. Measured by tools/worldgen/pierce.py --middles.
+MIDDLE = {
+    'bar_counter': (0.09, 0, 0), 'barber_chair': (0.077, -0.039, 0), 'bed_cot': (0, 0, -0.012), 'bed_hospital': (0.049, 0, 0), 'bench': (-0.011, 0, -0.01), 'bucket': (0.013, 0, 0), 'cabinet_hoosier': (0.06, -0.07, 0),
+    'cabinet_instruments': (0.021, 0, 0), 'cash_register': (0.006, -0.04, 0), 'cell_bunk': (-0.02, 0, 0), 'chair_bentwood': (-0.035, 0, -0.003), 'chair_ladder': (-0.027, 0, -0.001), 'chair_office': (-0.045, 0, -0),
+    'check_desk': (0, -0.025, -0), 'clutter_desk': (-0.027, 0.001, -0.012), 'clutter_dresser': (-0.027, -0.063, -0.008), 'clutter_kitchen': (-0.02, 0.007, -0.001), 'clutter_meal': (0.005, 0, -0.016),
+    'clutter_workbench': (0.165, -0.041, -0.003), 'coat_rack': (-0.014, -0.001, 0), 'coffee_grinder': (0, -0.033, -0), 'engine_hoist': (0, 0, -0.012), 'fireplace': (0.21, 0, -0.02), 'gas_welder': (-0.019, 0, 0),
+    'grindstone': (0, -0.067, -0.007), 'icebox': (0.017, 0, 0), 'lantern_barn': (0.016, 0, 0), 'market_stall': (0.167, 0, -0), 'pew': (-0.082, 0, 0), 'phone_candlestick': (-0.01, -0.018, 0),
+    'phonograph_cabinet': (-0.025, -0.044, -0.007), 'phonograph_horn': (0.085, -0.006, 0), 'pulpit': (-0.02, 0, -0), 'radio_cathedral': (-0.037, -0.01, -0.003), 'rocking_chair': (-0.039, 0, -0.004), 'sack_flour': (-0.018, 0.001, 0),
+    'sack_stack': (-0.019, -0.001, 0), 'safe': (0.056, 0.001, -0), 'safe_small': (0.056, 0.001, -0), 'screen_folding': (-0.002, 0.043, 0), 'sewing_machine': (0.016, 0, -0.005), 'slot_machine': (0.04, -0.03, 0),
+    'stove_wood': (0.038, -0.064, -0.014), 'suitcase': (0, 0, -0.012), 'table_exam': (0.08, 0.003, 0), 'teller_cage': (0.02, 0, -0), 'theatre_seats': (-0.055, 0, 0), 'tire_rack': (0.18, 0, -0.28), 'toilet': (-0.045, -0.067, 0),
+    'typewriter': (0.001, 0.014, 0), 'walking_plow': (-0.148, -0.01, -0.001), 'wardrobe': (0.028, 0, 0), 'washtub_yard': (0, -0.18, -0.003), 'workbench': (0.117, 0, -0),
+}
+# Longer from front to back than from side to side, against what the plan says.
+ACROSS = {'sack_stack'}
+
+
 def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=False):
     cat = o.cat
     if name == 'crate_stack' and cat.has('crate'):
@@ -1654,6 +1671,12 @@ def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=Fals
         s = cat.rows[found].get('size') or [size[0], size[1], size[2]]
         fit = min(1.0, (size[0] * 1.12) / max(0.01, s[0]), (size[1] * 1.15) / max(0.01, s[1])) if layer == 'interior' else 1.0
         fit = max(0.8, fit)
+        if layer == 'interior':
+            if found in ACROSS:
+                yaw, fit = yaw + 90.0, 1.0
+            fx, fy, low = MIDDLE.get(found, (0.0, 0.0, 0.0))
+            a = math.radians(yaw)
+            x, y, z = x - (math.cos(a) * fx - math.sin(a) * fy) * fit, y - (math.sin(a) * fx + math.cos(a) * fy) * fit, z - low * fit
         o.rows.append(dict(m='art:' + found, x=x, y=y, z=z, yaw=yaw, pitch=0.0, roll=0.0, s=(fit, fit, fit), c=collision, layer=layer, g=group, shadow=True))
         return
     if layer == 'interior' and joinery(o, name, x, y, z, yaw, size, layer, collision):

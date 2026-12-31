@@ -3524,7 +3524,7 @@
   },
   "barks": {
    "greet": [
-    "I'm Knuckles Doyle. I run the boxing gym in Dallas. Do you want to box or to bet?",
+    "I'm Knuckles Doyle. I run the gym in Dallas.",
     "If you need money, I can lend you some. It's twenty percent a week."
    ],
    "warm": [
@@ -21583,7 +21583,7 @@
   "barks": {
    "greet": [
     "Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.",
-    "Are you driving to Dallas? There's only one road, and it's about a mile."
+    "Are you driving to Dallas? There's only one road."
    ],
    "warm": [
     "You left something here last time. I put it behind the lamp oil, where nobody will find it."

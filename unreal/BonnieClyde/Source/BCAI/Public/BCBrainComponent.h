@@ -102,6 +102,8 @@ public:
 	bool TakeHostage(APawn* By);
 	void ReleaseHostage(bool bKindly);
 	void SendAway(APawn* By);
+	/** Robbed: away from here, and once out of reach they tell it. */
+	void RunRobbed(APawn* By);
 	void OrderQuiet(APawn* By);
 	void AddGrudge() { Sympathy -= 0.6f; }
 	void AddThanks() { Sympathy += 0.4f; }
@@ -210,6 +212,10 @@ private:
 	EBCAIBehavior Current = EBCAIBehavior::Idle;
 	uint32 Facts = 0;
 	bool bHasTree = false;
+	/** Robbed: who did it, and when they begin to tell. 0: nothing to tell. */
+	TWeakObjectPtr<APawn> Robber;
+	float TellAt = 0.f;
+	float RunAt = 0.f;
 	/** Told a player to drop the gun. Then putting it away ends the fight. */
 	bool bToldGun = false;
 	bool bStarted = false;

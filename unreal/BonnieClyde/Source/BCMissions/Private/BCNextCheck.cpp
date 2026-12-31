@@ -474,7 +474,7 @@ FBCNextCheck::EResult FBCNextCheck::NewGame()
 	{
 		if (Page == EBCUIPage::Title && T() > 1.0)
 		{
-			Note = PressButton(TEXT("New or saved game")) ? TEXT("the first page does not open the next one") : TEXT("there is no button \"New or saved game\"");
+			Note = PressButton(TEXT("New or saved game")) || PressButton(TEXT("New game")) ? TEXT("the first page does not open the next one") : TEXT("there is no button \"New or saved game\"");
 			Next();
 		}
 	}

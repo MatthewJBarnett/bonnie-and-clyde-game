@@ -135,6 +135,10 @@ void UBCBrainComponent::Start(const FBCAISpawn& Spawn)
 	HomeYaw = static_cast<float>(Person->GetActorRotation().Yaw);
 	NextSmallLife = Now() + FMath::FRandRange(4.f, 25.f);
 	NextSeatSearch = Now() + FMath::FRandRange(5.f, 60.f);
+	Robber = nullptr;
+	TellAt = 0.f;
+	RunAt = 0.f;
+	bToldGun = false;
 	bStarted = true;
 	bHasTree = GetMind() && GetMind()->StartTree(GetTreeName(Role));
 	GatherFacts();
@@ -231,6 +235,15 @@ void UBCBrainComponent::Think(float DeltaTime)
 		return;
 	}
 	NoticeBump();
+	if (TellAt > 0.f && Now() > TellAt)
+	{
+		TellAt = 0.f;
+		if (Robber.IsValid() && Person->IsAliveAndUp())
+		{
+			// With the hands down, so that they count as a witness: the law asks who saw it, the victim too.
+			GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->ReportCrime(TEXT("mugging"), Robber.Get(), Person.Get(), Person->GetActorLocation(), 0.6f);
+		}
+	}
 	TickBehavior(DeltaTime);
 }
 
@@ -1395,6 +1408,15 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 		return;
 	}
 	NextThreatRoll = Now() + 2.5f;
+	if (Role == EBCAIRole::Civilian && !Person->GetRide() && (Person->IsRobbed() || Person->IsChild()))
+	{
+		// Nothing to be had here: they run.
+		Fright = By;
+		FrightPosition = By->GetActorLocation();
+		PanicUntil = Now() + 14.f;
+		ThinkTimer = 0.f;
+		return;
+	}
 	Fright = By;
 	FrightPosition = By->GetActorLocation();
 	if (Person->GetRide())
@@ -1418,7 +1440,7 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	case EBCAIRole::Clerk:
 		// Whose own store it is may reach for the gun. In the street nobody shoots because of a gun they see.
 		Fight = Role == EBCAIRole::Clerk && bArmed && !IsAnotherFighting() ? Bravery * 0.45f : 0.f;
-		Run = Role == EBCAIRole::Clerk ? 0.05f : 0.14f + 0.12f * (1.f - Bravery);
+		Run = Role == EBCAIRole::Clerk ? 0.05f : 0.08f;
 		break;
 	case EBCAIRole::Guard:
 		Fight = 0.25f + Bravery * 0.4f;
@@ -1442,7 +1464,7 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	{
 		PanicUntil = Now() + 14.f;
 	}
-	else if (Role == EBCAIRole::Civilian && FMath::FRand() < 0.12f)
+	else if (Role == EBCAIRole::Civilian && DistanceTo(By->GetActorLocation()) > 800.f && FMath::FRand() < 0.12f)
 	{
 		CowerUntil = Now() + FMath::FRandRange(8.f, 16.f);
 	}
@@ -1602,6 +1624,20 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 	{
 		Person->AddMovementInput(BackWay, 1.f);
 	}
+	if (Role == EBCAIRole::Civilian && !bCommanded && !bSeatFear && !Person->GetHeldBy())
+	{
+		APawn* Gunman = Cast<APawn>(Fright.Get());
+		if (RunAt > 0.f && Now() > RunAt)
+		{
+			RunRobbed(Gunman);
+			return;
+		}
+		if (RunAt <= 0.f && BehaviorTime > 1.f && bPlayer && Player.bGunOut && Gunman && Player.Character == Gunman && Distance < 900.f && Person->ThrowWallet(Gunman))
+		{
+			// No key, no menu: the money lies there.
+			RunAt = Now() + 1.2f;
+		}
+	}
 	const float Patience = Distance < 1400.f ? 14.f : 6.f;
 	if (Now() - CalmSince > Patience && !bCommanded)
 	{
@@ -1682,6 +1718,15 @@ void UBCBrainComponent::SendAway(APawn* By)
 	}
 	Fright = By;
 	PanicUntil = Now() + 20.f;
+}
+
+void UBCBrainComponent::RunRobbed(APawn* By)
+{
+	Robber = By;
+	RunAt = 0.f;
+	TellAt = Now() + 2.f;
+	SendAway(By);
+	ThinkTimer = 0.f;
 }
 
 void UBCBrainComponent::OrderQuiet(APawn* By)

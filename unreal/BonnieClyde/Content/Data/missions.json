@@ -235,7 +235,7 @@
    "heatMax": 1,
    "afterDay": 122
   },
-  "blurb": "Grapevine has a small bank with one guard, one clerk and one road out of town. The clerk brings the money with him in his lunch pail.",
+  "blurb": "Rob the bank in Grapevine.",
   "setup": {
    "weather": "clear",
    "weapons": {
@@ -10885,7 +10885,7 @@
    "heatMax": 1,
    "afterDay": 3
   },
-  "blurb": "The bankers pay five thousand dollars for a dead bank robber and not one cent for a live one. Opal Reeves thinks somebody is having innocent men shot to collect the money.",
+  "blurb": "Prove that innocent men are being shot.",
   "setup": {
    "hour": 10
   },
@@ -11012,18 +11012,7 @@
       "spread": 4
      }
     ],
-    "say": [
-     [
-      "bonnie",
-      "Cap Purdy is in charge here. Opal says he talks to everybody who comes into the camp.",
-      {
-       "floyd": "Take your hats off. These folks live here. We're looking for Cap Purdy, who's in charge.",
-       "ma_barker": "Be polite, now. This is where these people live. We're looking for Cap Purdy, who's in charge here.",
-       "blanche": "I brought a loaf of bread, because you don't visit people with nothing. We're looking for Cap Purdy, who's in charge here.",
-       "any": true
-      }
-     ]
-    ],
+    "say": [],
     "friends": [
      {
       "task": "Stand in the soup line and listen",
@@ -11068,18 +11057,6 @@
      [
       "cap_purdy",
       "That's Mr. Crisp, the man in the good shoes. He pays two dollars for a night-watch job. Eight of our boys went with him, and none of them came back."
-     ],
-     [
-      "bonnie",
-      "Did you tell the police?",
-      {
-       "nelson": "And you let them go with him? Did you tell anybody?",
-       "any": true
-      }
-     ],
-     [
-      "cap_purdy",
-      "I told four different policemen, and not one of them did anything. Crisp is here again today. He's over there, hiring Teddy Wicks."
      ]
     ],
     "with": "cap_purdy"
@@ -11943,18 +11920,6 @@
      [
       "opal_reeves",
       "This is what I needed. It shows Crisp, the deputies and the soap pistols. It'll be on the front page tomorrow."
-     ],
-     [
-      "bonnie",
-      "What will happen to Gentry?",
-      {
-       "kelly": "Will the paper say I helped? And what will happen to Gentry?",
-       "any": true
-      }
-     ],
-     [
-      "opal_reeves",
-      "Nothing yet, because he isn't in the picture. But he'll lose a lot of money, and he knows who did it. Be careful."
      ]
     ],
     "with": "opal_reeves"
@@ -115884,7 +115849,7 @@
    "location": "dallas_theatre",
    "resident": "hazel_quinn"
   },
-  "blurb": "On Saturday a magician made his assistant disappear on stage in Dallas, and nine hundred people clapped. But she never came back, and he does not know where she is. The police think he killed her.",
+  "blurb": "Find the magician's missing assistant.",
   "requires": {
    "missions": [],
    "flags": {},
@@ -117298,7 +117263,7 @@
    "location": "dallas_hotel",
    "resident": "opal_reeves"
   },
-  "blurb": "Every Thursday there is a radio play about a gang of outlaws. For three weeks it has described where you will hide, one day before you do it. The police are listening.",
+  "blurb": "A radio play knows where you hide.",
   "requires": {
    "missions": [],
    "flags": {},
@@ -117543,13 +117508,6 @@
       "These are receipts from places where we've been. \"Gas in Grapevine. Eggs at Stringtown. The waitress says they looked tired.\" Somebody's following us, one day behind.",
       {
        "any": "These are receipts from places where I've been. \"Gas in Grapevine. Eggs at Stringtown. The waitress says they looked tired.\" Somebody's following me, one day behind."
-      }
-     ],
-     [
-      "clyde",
-      "And there's a map with our route on it. Then this person works out where we'll go next. That's not an informer. That's a writer.",
-      {
-       "any": true
       }
      ]
     ]

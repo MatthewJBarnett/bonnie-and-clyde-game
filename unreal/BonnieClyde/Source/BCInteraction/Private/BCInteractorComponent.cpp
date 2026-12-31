@@ -247,6 +247,13 @@ void UBCInteractorComponent::OnPress()
 			Begin(0);
 		}
 	}
+	else if (View.Options.Num() == 1 && View.Options[0].Hold > 0.f && View.Options[0].Refusal.IsEmpty())
+	{
+		// Only one thing to do here: one press starts it, the key fills by itself, another press lets go.
+		bKeySpent = true;
+		bLatched = true;
+		Begin(0);
+	}
 	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE && !HasList())
 	{
 		// Only a tap is possible, so there is nothing to wait for.

@@ -87,18 +87,35 @@ namespace
 				Line(TEXT("resume"), TEXT("Continue"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
 				if (UI()->HasChoice())
 				{
-					Line(TEXT("answer"), UI()->GetChoice().bOnlyAsked ? TEXT("Ways out of jail") : TEXT("Answer the question"), Open(EBCUIPage::Choice));
+					Line(TEXT("answer"), UI()->GetChoice().bOnlyAsked ? TEXT("Ways out of jail") : TEXT("Answer"), Open(EBCUIPage::Choice));
 				}
 				if (UI()->HasOffer())
 				{
-					Line(TEXT("offer"), TEXT("Look at the new job"), Open(EBCUIPage::Briefing));
+					Line(TEXT("offer"), TEXT("New job"), Open(EBCUIPage::Briefing));
 				}
-				Line(TEXT("journal"), TEXT("Jobs"), Open(EBCUIPage::Journal));
 				Line(TEXT("map"), TEXT("Map"), Open(EBCUIPage::Map));
+				Line(TEXT("journal"), TEXT("Jobs"), Open(EBCUIPage::Journal));
+				Line(TEXT("crew"), TEXT("Friends"), Open(EBCUIPage::Crew));
 				Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
-				Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
+				const IBCMissionsInterface* Work = IBCMissionsInterface::Get(UI()->GetPlayWorld());
+				FBCMissionView Job;
+				if (Work && Work->GetMissionView(UI()->GetLocalState(), Job) && !Job.Id.IsNone() && !Job.bEncounter)
+				{
+					const FName JobId = Job.Id;
+					Line(TEXT("stopjob"), bSureJob ? TEXT("Sure?") : UI()->IsAlone() ? TEXT("Stop this job") : TEXT("Leave this job"), [this, Weak, JobId]()
+					{
+						if (!bSureJob)
+						{
+							bSureJob = true;
+							RebuildLater();
+							return;
+						}
+						Weak->ClosePage(EBCUIPage::None);
+						Weak->RunAction(TEXT("mission.quit"), JobId);
+					});
+				}
 				Line(TEXT("more"), TEXT("More"), [this]() { Turn(true); });
-				Line(TEXT("leave"), !bSure ? (bHost ? TEXT("Save and leave") : TEXT("Leave the game")) : Saved < 0 ? TEXT("Couldn't save. Leave anyway?") : TEXT("Press again to leave"), [this, Weak, bHost]()
+				Line(TEXT("leave"), !bSure ? (bHost ? TEXT("Save and quit") : TEXT("Quit")) : Saved < 0 ? TEXT("Not saved. Quit anyway?") : TEXT("Sure?"), [this, Weak, bHost]()
 				{
 					if (!bSure)
 					{
@@ -121,13 +138,12 @@ namespace
 			else
 			{
 				Line(TEXT("back"), TEXT("Back"), [this]() { Turn(false); });
-				Line(TEXT("crew"), TEXT("Friends and game code"), Open(EBCUIPage::Crew));
 				Line(TEXT("pockets"), TEXT("What you carry"), Open(EBCUIPage::Pockets));
 				const IBCWalletInterface* Pockets = IBCWalletInterface::Get(UI()->GetLocalState());
 				if (!BCTestMap::IsTownGame(UI()->GetPlayWorld()) || (Pockets && Pockets->CountItem(TEXT("newspaper")) > 0))
 				{
 					// In the small game one has to buy it first.
-					Line(TEXT("news"), TEXT("Read your newspaper"), Open(EBCUIPage::Newspaper));
+					Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
 				}
 				const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
 				if (Economy && !Economy->GetPlan().Place.IsNone())
@@ -141,28 +157,11 @@ namespace
 						}
 					});
 				}
-				const IBCMissionsInterface* Work = IBCMissionsInterface::Get(UI()->GetPlayWorld());
-				FBCMissionView Job;
-				if (Work && Work->GetMissionView(UI()->GetLocalState(), Job) && !Job.Id.IsNone() && !Job.bEncounter)
-				{
-					const FName JobId = Job.Id;
-					Line(TEXT("stopjob"), bSureJob ? TEXT("Press again to stop") : UI()->IsAlone() ? TEXT("Stop this job") : TEXT("Leave this job"), [this, Weak, JobId]()
-					{
-						if (!bSureJob)
-						{
-							bSureJob = true;
-							RebuildLater();
-							return;
-						}
-						Weak->ClosePage(EBCUIPage::None);
-						Weak->RunAction(TEXT("mission.quit"), JobId);
-					});
-				}
 				const IBCLawInterface* Law = IBCLawInterface::Get(UI()->GetPlayWorld());
 				const IBCCombatantInterface* Body = IBCCombatantInterface::Get(UI()->GetPerson());
 				if (Law && Body && Law->GetHeat(UI()->GetLocalState()) >= 1.f && Body->GetCondition() == EBCCondition::Able)
 				{
-					Line(TEXT("surrender"), TEXT("Put your hands up for the police"), [Weak]()
+					Line(TEXT("surrender"), TEXT("Hands up"), [Weak]()
 					{
 						Weak->ClosePage(EBCUIPage::None);
 						if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Weak->GetPerson()))
@@ -178,7 +177,7 @@ namespace
 				});
 				if (bHost)
 				{
-					Line(TEXT("save"), Saved == 0 ? TEXT("Save the game now") : Saved > 0 ? TEXT("The game is saved") : TEXT("The game couldn't be saved"), [this, Weak]()
+					Line(TEXT("save"), Saved == 0 ? TEXT("Save now") : Saved > 0 ? TEXT("Saved") : TEXT("Not saved"), [this, Weak]()
 					{
 						UBCOnlineServiceBase* Service = Weak->GetOnline();
 						Saved = Service && Service->SaveGame() ? 1 : -1;
@@ -186,8 +185,9 @@ namespace
 						RebuildLater();
 					});
 				}
+				Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
 				Line(TEXT("morekeys"), TEXT("More keys"), Open(EBCUIPage::MoreKeys));
-				Line(TEXT("note"), TEXT("Tell us what's wrong here"), [Weak]()
+				Line(TEXT("note"), TEXT("Tell us"), [Weak]()
 				{
 					const TSharedPtr<FBCNotes> Notes = Weak->GetNotes();
 					// The picture is of the game, not of this page.
@@ -200,32 +200,8 @@ namespace
 			}
 			SetFirst(TEXT("resume"));
 
-			const FBCHudData& Hud = UI()->GetHud();
-			const TSharedRef<SVerticalBox> Facts = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(Hud.ClockText, EFace::Bold, 16.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(Hud.Street.IsEmpty() ? Hud.PlaceName : Hud.Street, EFace::Text, 14.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(TEXT("Money: ") + Money(Hud.Money), EFace::Text, 14.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f)[ Rule() ];
-			if (const IBCMissionsInterface* Missions = BCTestMap::IsLeftOut(UI()->GetPlayWorld(), TEXT("fame")) ? nullptr : IBCMissionsInterface::Get(UI()->GetPlayWorld()))
-			{
-				Facts->AddSlot().AutoHeight()[ Words(FString::Printf(TEXT("Fame: %d of 100. This is how well known you are.\nSympathy: %d of 100. This is how much ordinary people like you."), FMath::RoundToInt32(Missions->GetFame()), FMath::RoundToInt32(Missions->GetSympathy())), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
-			}
-			if (Hud.bObjective)
-			{
-				Facts->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("What to do next"), EFace::Text, 13.f, Faded) ];
-				Facts->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[ Words(Hud.Objective.Title, EFace::Head, 18.f, Red, ETextJustify::Left, true) ];
-				Facts->AddSlot().AutoHeight()[ Words(Plain(Hud.Objective.Text), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
-			}
-			const FString Code = Online ? Online->GetCode() : FString();
-			if (!Code.IsEmpty())
-			{
-				Facts->AddSlot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[ Words(TEXT("Friends type this code to join you"), EFace::Text, 13.f, Faded) ];
-				Facts->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 34.f) ];
-			}
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
-			const TSharedRef<SScrollBox> Side = Scroll(TEXT("facts"));
-			Side->AddSlot()[ Facts ];
-			return Sheet(1020.f, 720.f, bMore ? TEXT("MORE") : bStopped ? TEXT("PAUSED") : TEXT("MENU"), FString(), Columns(List, Side, 0.52f), KeyHint(TEXT("MenuBack"), bMore ? TEXT("Back") : TEXT("Back to the game")));
+			return Sheet(560.f, 720.f, bMore ? TEXT("More") : bStopped ? TEXT("Paused") : TEXT("Menu"), FString(), List, KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
@@ -1511,8 +1487,17 @@ namespace
 				Mission = UI()->GetMission();
 			}
 			const bool bOffer = !Mission.bFinished && !Mission.bFailed;
-			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(bOffer ? TEXT("A JOB FOR YOU") : Mission.bFailed ? TEXT("THE JOB FAILED") : TEXT("JOB DONE"), EFace::Bold, 15.f, Red, ETextJustify::Center) ]
+			if (Mission.bFailed)
+			{
+				// Why, and again.
+				Mission.LineNames.Reset();
+				Mission.LineValues.Reset();
+				Mission.Medals.Reset();
+			}
+			const TSharedRef<SVerticalBox> Page = Mission.bFailed ? SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 24.f, 0.f, 0.f)[ Words(Mission.Text.IsEmpty() ? FString(TEXT("The job failed")) : Mission.Text, EFace::Head, 34.f, Ink, ETextJustify::Center, true) ]
+				: SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[ Words(bOffer ? TEXT("New job") : TEXT("Job done"), EFace::Bold, 15.f, Red, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(Mission.Title.ToUpper(), EFace::Head, 42.f, Ink, ETextJustify::Center, true) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Words(Mission.Giver.IsEmpty() ? Mission.Date : Mission.Date + TEXT(".  ") + Mission.Giver, EFace::Text, 13.f, Faded, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f)[ Rule(true) ]
@@ -1578,7 +1563,7 @@ namespace
 			const bool bOpen = Mission.bCanAnswer && !bIAmReady;
 			if (bOffer)
 			{
-				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for your friends") : TEXT("Accept the job"), Act(TEXT("mission.accept"), TEXT("ui_stamp")), bOpen);
+				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for your friends") : TEXT("Start"), Act(TEXT("mission.accept"), TEXT("ui_stamp")), bOpen);
 				Answer(TEXT("no"), TEXT("Not now"), [Weak]() { Weak->PageClosed(EBCUIPage::Briefing); }, true);
 			}
 			else if (Mission.bFailed)
@@ -1588,7 +1573,7 @@ namespace
 				{
 					Answer(TEXT("pass"), TEXT("Skip this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
 				}
-				Answer(TEXT("no"), bStopShown ? TEXT("Press again to stop") : TEXT("Stop this job"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
+				Answer(TEXT("no"), bStopShown ? TEXT("Sure?") : TEXT("Stop"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
 			}
 			else
 			{
@@ -1598,7 +1583,7 @@ namespace
 			SetFirst(TEXT("yes"));
 			// As high as what stands on it: half a page of empty paper looks like something is missing.
 			const float Rows = 24.f * static_cast<float>(Mission.LineNames.Num()) + 32.f * static_cast<float>(Mission.Medals.Num()) + 28.f * static_cast<float>(FMath::DivideAndRoundUp(Mission.Text.Len(), 70));
-			return Sheet(860.f, FMath::Clamp(410.f + Rows * GetTextScale(), 520.f, 860.f), FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
+			return Sheet(860.f, Mission.bFailed ? 340.f : FMath::Clamp(410.f + Rows * GetTextScale(), 520.f, 860.f), FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
 		}
 
 	private:

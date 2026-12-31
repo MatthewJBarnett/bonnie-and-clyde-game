@@ -70,6 +70,8 @@ public:
 	bool MayPoliceFireAt(const AActor* Outlaw) const;
 	/** One of the crew has hit somebody with a bullet in these last seconds. */
 	bool HasShotSomebody(const AActor* Shooter, float Seconds) const;
+	/** Server. Whoever of the players walks over it has it. */
+	void WatchWallet(AActor* Wallet);
 	/** The office that looks after this point has something on them, by name or by description. True while there is no word system. */
 	bool OfficeKnows(const FVector& Where, const AActor* Outlaw) const;
 	float GetPublicSympathy(const FVector& Position) const;
@@ -137,6 +139,9 @@ private:
 	int32 MoodHeat = 0;
 	/** The last shot of each person, so that a burst is one noise. */
 	TMap<TWeakObjectPtr<AActor>, float> LastNoise;
+	void UpdateWallets();
+	/** Thrown down at gunpoint, and since when. */
+	TArray<TPair<TWeakObjectPtr<AActor>, float>> Wallets;
 	/** When one of the crew last hit a person with a bullet. */
 	TMap<TWeakObjectPtr<const AActor>, float> LastHit;
 };

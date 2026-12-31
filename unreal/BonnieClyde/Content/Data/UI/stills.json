@@ -3,14 +3,14 @@
   {
    "picture": "still_dallas",
    "caption": "Elm Street in Dallas, Texas, 1932.",
-   "help": "Press {Map} to see where you are and where the next job is.",
+   "help": "{Map} opens the map.",
    "right": true,
    "top": true
   },
   {
    "picture": "still_west_dallas",
-   "caption": "West Dallas, 1932. The road is dirt and the houses have no water.",
-   "help": "People in West Dallas don't like to call the police. Be good to them, and they won't call them on you.",
+   "caption": "West Dallas, Texas, 1932.",
+   "help": "The police only come if somebody sees you.",
    "right": false,
    "top": false
   },
@@ -38,7 +38,7 @@
   {
    "picture": "still_grapevine",
    "caption": "Main Street in Grapevine, Texas, 1933.",
-   "help": "Press {Interact} to do what you're offered on the screen. If it says (crime), somebody may call the police.",
+   "help": "{Interact} does what the button says.",
    "right": true,
    "top": true
   },
@@ -66,7 +66,7 @@
   {
    "picture": "still_courthouse",
    "caption": "The Dallas County courthouse, Texas.",
-   "help": "If a policeman grabs you, you can run, give up or offer him money.",
+   "help": "A policeman grabs you? Run!",
    "right": false,
    "top": false
   }

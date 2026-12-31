@@ -21,6 +21,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCWordInterface.h"
@@ -110,6 +111,7 @@ void UBCPerceptionSubsystem::Tick(float DeltaTime)
 	{
 		CarTimer = 0.1f;
 		UpdateCars();
+		UpdateWallets();
 	}
 	if ((TidyTimer -= DeltaTime) <= 0.f)
 	{
@@ -923,6 +925,46 @@ bool UBCPerceptionSubsystem::MayPoliceFireAt(const AActor* Outlaw) const
 		}
 	}
 	return GetHeat(Outlaw) >= 2.f;
+}
+
+void UBCPerceptionSubsystem::WatchWallet(AActor* Wallet)
+{
+	if (Wallet)
+	{
+		Wallets.Emplace(Wallet, static_cast<float>(GetWorld()->GetTimeSeconds()));
+	}
+}
+
+void UBCPerceptionSubsystem::UpdateWallets()
+{
+	if (Wallets.IsEmpty())
+	{
+		return;
+	}
+	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	for (int32 Index = Wallets.Num() - 1; Index >= 0; --Index)
+	{
+		AActor* Wallet = Wallets[Index].Key.Get();
+		IBCInteractableInterface* Thing = Cast<IBCInteractableInterface>(Wallet);
+		bool bGone = !Thing;
+		// Half a second on the ground, so that one sees it fall.
+		for (int32 Who = 0; Who < Players.Num() && !bGone && Now - Wallets[Index].Value > 0.5f; ++Who)
+		{
+			const FBCAIPlayer& Player = Players[Who];
+			if (Player.Character && !Player.Vehicle && !Player.bDown && FVector::Dist2D(Player.Character->GetActorLocation(), Wallet->GetActorLocation()) < 90.0 && FMath::Abs(Player.Character->GetActorLocation().Z - Wallet->GetActorLocation().Z) < 200.0)
+			{
+				// The same as pressing the key at it: it pays once and goes away.
+				FText Unused;
+				bGone = Thing->OnInteract(Player.Character, TEXT("take"), 0, Unused);
+			}
+		}
+		if (bGone)
+		{
+			Wallets.RemoveAtSwap(Index);
+		}
+	}
 }
 
 bool UBCPerceptionSubsystem::HasShotSomebody(const AActor* Shooter, float Seconds) const

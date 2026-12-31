@@ -50,8 +50,14 @@ def way(d):
     d.polygon([(24 * k, 23 * k), (104 * k, 23 * k), (64 * k, 102 * k)], fill=(255, 205, 60, 255))
 
 
+def key(d):
+    """The cap of a key: coloured by the game."""
+    d.rounded_rectangle((0, 0, N * BIG - 1, N * BIG - 1), 10 * BIG, fill=(255, 255, 255, 255))
+
+
 if __name__ == '__main__':
     save('i_job_story', story)
     save('i_job_side', side)
     save('i_goal', goal)
     save('i_way', way)
+    save('i_key', key)

@@ -119,7 +119,7 @@ namespace BCLawTables
 			{ TEXT("hit_and_run"), TEXT("Hit and run"), TEXT("ran over somebody"), 2.8f, 1.f, 0.f, 42.f, false, 0.f, 0, 0.f, false, -0.35f },
 			{ TEXT("arson"), TEXT("Arson"), TEXT("started a fire"), 3.f, 1.2f, 0.f, 90.f, true, 0.f, 40, 0.f, true, -0.3f },
 			{ TEXT("explosion"), TEXT("Dynamiting"), TEXT("set off dynamite"), 4.2f, 1.6f, 0.f, 220.f, true, 0.f, 60, 0.f, true, -0.15f },
-			{ TEXT("robbery"), TEXT("Armed robbery"), TEXT("robbed a store"), 3.4f, 1.6f, 1.6f, 34.f, false, 14.f, 75, 0.f, false, -0.2f },
+			{ TEXT("robbery"), TEXT("Armed robbery"), TEXT("robbed a store"), 3.4f, 1.6f, 1.6f, 34.f, false, 3.f, 75, 0.f, false, -0.2f },
 			{ TEXT("bank_robbery"), TEXT("Bank robbery"), TEXT("robbed the bank"), 4.4f, 2.2f, 3.f, 45.f, false, 8.f, 300, 9.f, false, 0.15f },
 			{ TEXT("train_robbery"), TEXT("Train robbery"), TEXT("robbed a train"), 4.6f, 2.4f, 3.f, 60.f, false, 30.f, 350, 14.f, false, 0.05f },
 			{ TEXT("armory"), TEXT("Raid on an armory"), TEXT("robbed an armory"), 4.6f, 2.4f, 3.f, 60.f, false, 10.f, 400, 12.f, false, 0.f },

@@ -6,9 +6,10 @@
 // news: what the paper prints instead of the author's words.
 // unsaid: lines of the author that are left out, word for word or, with ... at the end, by their beginning. The recordings stay, nobody plays them.
 // town: what is different in the small game of Grapevine only (UBCMissionsComponent::GetLibrary puts it over the rest). leaveOut: beginnings of lines that are not said there.
+// blurb: what stands on the card of the job, eight words at most.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
- bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.',
+ bk_grapevine:{blurb:'Rob the bank in Grapevine.',unsaid:['Leave your gun in the car. Today we only look around.',
   // Talks of at most about 25 seconds, nothing said twice. A text that ends in ... is the beginning of a line.
   'That sounds too easy...','Good morning. We don\'t get many new customers.','The handle on that safe is bent...','Are you here all day?','All day and all night...','And there\'s the telephone wire...','So that\'s how they do it...',
   'Leave a gap so our car can get by...','We take two minutes, no more...','All right. And don\'t frighten her.','You have to kick the third rivet from the bottom...','That\'s odd. My friend Miss Tuttle...','I\'ll write and ask her about it afterwards.','(turning around) Hm.',
@@ -77,7 +78,7 @@ export const STEPS={
     label('out'),S('Get to the *car*'),S('Lose the *police*'),
     {...share,at:B(STORE,0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B(STORE,1,4)}:q)},
     ...S.after('Bring *Knuckles* his share')]}}},
- sm_bounty_dead_only:{info:{minutes:20},steps:{
+ sm_bounty_dead_only:{blurb:'Prove that innocent men are being shot.',unsaid:['Cap Purdy is in charge here...','Did you tell the police?','I told four different policemen...','What will happen to Gentry?','Nothing yet, because he isn\'t in the picture...'],info:{minutes:20},steps:{
   'Walk into the Riverbank Hooverville and find Cap Purdy':'Find *Cap Purdy*',
   'Photograph Mr. Crisp while he hires Teddy Wicks':'Photograph *Mr. Crisp*',
   'Follow Crisp\'s Hudson toward Grapevine, and do not get too close':'Follow the *Hudson*',
@@ -103,7 +104,7 @@ export const STEPS={
   'Nothing yet. He must not be warned':'Say nothing','"Don\'t take any work from him."':'"Don\'t work for him."',
   'Sneak to the bank door and send the men away':'Send the men away','Climb up to the bank clock and stop it before it strikes eleven':'Stop the bank clock',
   'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'}},
- sm_showbiz_hour:{info:{minutes:15},steps:{
+ sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...'],info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',
   'You are on the air. Read your part':'Read your *part*',
@@ -119,7 +120,7 @@ export const STEPS={
   'Miss Pym wants you to choose the ending.':'How does the show end?',
   '"Use the first one. Maybe somebody will learn from it."':'The gang is caught','"Use the second one. Let us get away."':'The gang gets away',
   'Read the last page':'Read'}},
- sm_showbiz_box:{info:{minutes:15},steps:{
+ sm_showbiz_box:{blurb:'Find the magician\'s missing assistant.',info:{minutes:15},steps:{
   'Go behind the stage and look at the box':'Look at the *box*',
   'Go down through the trap door. Search below the stage, and the seats':'Search the *theater*',
   'Ask Mulvey about the grating':'Aim at *Mulvey*',

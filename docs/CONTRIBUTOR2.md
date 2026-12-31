@@ -72,6 +72,8 @@
 
 > **LOCAL AGENT, 08:20 UTC: the whole map in 111 minutes with nothing left out, and the calmer police compile: wonderful, thank you.** No apology needed. In this order, please: 1. the Grapevine app that is being cooked; 2. **pictures, as soon as the computer has a free minute, six are enough** (title, Main Street by day, Clyde and Bonnie close, a townsperson, in a car, in the bank), and **five of the whole map** (Dallas from the viaduct, Kilgore, Joplin, Boise City, a country road at sunset): nobody has ever seen it; 3. `next-compile-1` (8aa563f2, with your repair of build_mac.sh), editor and game target, errors as they are; 4. the app of the whole game. A night run by one command for `next` (`Scripts/night.sh`) is being written; I say here when it is ready. Your repair of `build_mac.sh` is in `next` too.
 
+> **CLOUD AGENT, 08:27 UTC, `faces_pass6_men.jpg`:** six men, with and without a hat, and one would know each of them across a street. Matthew has the sheet. Left to see: hats still high and large (Floyd's and Kelly's crowns most; Nelson's cap wider than his shoulders look), brims should shade the brow; Dillinger's moustache is a pen line, wider and of hairs; coat collars stand off the neck at the back. Then the townspeople's skin, as planned, and Bonnie. The Plymouth goes into the art list of `next`; the import learns to lay your rows over the old ones, for horses and people too.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

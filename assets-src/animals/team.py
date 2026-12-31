@@ -12,7 +12,7 @@ def place(name, at, clip, frame):
     arm.animation_data.action = act; arm.animation_data.action_slot = act.slots[0]; arm.location = V(at); return arm
 if __name__ == '__main__':
     clip, frame, names, views, out = sys.argv[1], int(sys.argv[2]), sys.argv[3].split(','), sys.argv[4].split(','), sys.argv[5]; s = clay.scene(day=True); s.render.fps = 30; w, _ = load(os.path.join(SA, 'vehicles', 'wagon.glb')); by = {o.name: o for o in w}; bpy.context.view_layer.update(); arms = []
-    for o in w: o.hide_render = o.name.startswith('UCX')
+    for o in w: o.hide_render = o.name.startswith(('UCX', 'chains'))
     for n, h in zip(names, ('hitch_l', 'hitch_r')): p = by[h].matrix_world.translation; arms.append((h, p.copy(), place(n, (p.x, p.y - FORWARD, 0), clip, frame)))
     y, _ = load(os.path.join(SA, 'animals', 'neck_yoke.glb')); y[0].location = V((0, -4.12, .725))
     seat = by['seat_0'].matrix_world.translation; s.frame_set(frame + 1 if False else frame); bpy.context.view_layer.update()

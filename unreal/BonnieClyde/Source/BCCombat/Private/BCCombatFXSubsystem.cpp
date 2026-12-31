@@ -423,9 +423,16 @@ void UBCCombatFXSubsystem::UpdatePool(EBCParticle Kind, float DeltaTime, const F
 		}
 		else
 		{
-			const FVector Up = Kind == EBCParticle::Flame ? FVector::UpVector : FVector::UpVector.RotateAngleAxis(P.Seed * 360.f + P.Age * (P.Seed - 0.5f) * 40.f, ToEye);
+			if (Kind == EBCParticle::Flame)
+			{
+				// Its root stays where it burns, its tip bends with the wind. It turns round its own upright axis only.
+				const FVector Up = (FVector(0.f, 0.f, 330.f) + Wind).GetSafeNormal();
+				Transforms.Emplace(FRotationMatrix::MakeFromXZ(Up, ToEye).ToQuat(), P.Location + Up * Size * 0.94f, FVector(Size * 0.02f, Size * 0.01f, 1.f));
+				continue;
+			}
+			const FVector Up = FVector::UpVector.RotateAngleAxis(P.Seed * 360.f + P.Age * (P.Seed - 0.5f) * 40.f, ToEye);
 			const FQuat Turn = FRotationMatrix::MakeFromZX(ToEye, Up).ToQuat();
-			Transforms.Emplace(Turn, P.Location, FVector(Size * 0.01f * (Kind == EBCParticle::Flame ? 1.7f : 1.f), Size * 0.01f, 1.f));
+			Transforms.Emplace(Turn, P.Location, FVector(Size * 0.01f, Size * 0.01f, 1.f));
 		}
 	}
 
@@ -893,12 +900,12 @@ void UBCCombatFXSubsystem::Break(const FVector& Location, const FVector& Extent,
 
 void UBCCombatFXSubsystem::Flames(const FVector& Location, float Size, float Strength)
 {
+	// Tongues that stand where it burns; the picture itself rises. Small ones on clothes and on a rag live short, because what they stand on moves.
 	FBCParticle Flame;
-	Flame.Location = Location + FVector(Random.FRandRange(-0.3f, 0.3f), Random.FRandRange(-0.3f, 0.3f), 0.25f) * Size;
-	Flame.Velocity = FVector(0.f, 0.f, Random.FRandRange(70.f, 190.f)) + Wind * 0.25f;
-	Flame.Life = Random.FRandRange(0.35f, 0.85f);
-	Flame.SizeStart = Size * 0.75f;
-	Flame.SizeEnd = Size * 0.35f;
+	Flame.Location = Location + FVector(Random.FRandRange(-0.25f, 0.25f), Random.FRandRange(-0.25f, 0.25f), 0.f) * Size;
+	Flame.Life = Size < 40.f ? Random.FRandRange(0.3f, 0.55f) : Random.FRandRange(0.8f, 1.6f);
+	Flame.SizeStart = Size * 0.8f;
+	Flame.SizeEnd = Size * Random.FRandRange(0.9f, 1.3f);
 	Flame.Alpha = Strength;
 	Flame.Color = FLinearColor(1.f, 0.46f, 0.14f);
 	Add(EBCParticle::Flame, Flame);

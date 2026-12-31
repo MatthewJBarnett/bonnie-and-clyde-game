@@ -655,7 +655,7 @@ void UBCCombatWorldComponent::Draw(float DeltaTime, double Time)
 		if (Hazard.Kind == EBCHazardKind::Fire)
 		{
 			const float Size = FMath::Clamp(Hazard.Radius * 0.55f, 40.f, 150.f);
-			Debt = FMath::Min(Debt + DeltaTime * FMath::Clamp(Hazard.Radius * 0.22f, 14.f, 60.f) * (0.35f + 0.65f * Strength), 12.f);
+			Debt = FMath::Min(Debt + DeltaTime * FMath::Clamp(Hazard.Radius * 0.11f, 8.f, 26.f) * (0.35f + 0.65f * Strength), 12.f);
 			while (Debt >= 1.f)
 			{
 				Debt -= 1.f;

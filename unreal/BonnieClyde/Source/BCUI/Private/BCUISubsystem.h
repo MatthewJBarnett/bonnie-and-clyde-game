@@ -248,6 +248,13 @@ struct FBCHudData
 	int32 GoalOf = INDEX_NONE;
 	/** The job to begin next, when none is running: the chosen one, else the nearest. A place in Markers, or -1. */
 	int32 JobOf = INDEX_NONE;
+	/** The one place to go to now: where the running job goes on, else a flag of one's own or of a friend, else the next job. For the line at the top, both maps, the route and the mark in the world. */
+	bool bWay = false;
+	FVector Way3 = FVector::ZeroVector;
+	/** 1 when nobody has got on for a while, and fades: the mark and the route light up once. */
+	float WayPulse = 0.f;
+	/** Seconds that the small sign for saving still turns. */
+	float Saving = 0.f;
 	TArray<FBCBlip> Blips;
 	TArray<FBCShopSign> Shops;
 	/** The ring of light on the ground at the goal, on the screen: its foot, and its upper edge. Empty when it is far away or behind something. */
@@ -266,12 +273,8 @@ struct FBCHudData
 	/** Never more than three pieces of text while one plays: what has no room waits. */
 	bool bHintShown = false;
 	bool bNewsShown = false;
-	bool bPlaceShown = false;
-	bool bKeysShown = false;
-	/** The whole list was asked for. */
-	bool bAllKeys = false;
+	bool bLineShown = false;
 	int32 Pieces = 0;
-	TArray<FBCKeyLine> KeyLines;
 	float ObjectiveShown = 0.f;
 
 	TArray<FBCUIMarker> Markers;
@@ -482,6 +485,10 @@ private:
 	void ShareScreen(float DeltaTime);
 	FString LastLine;
 	float HintWaited = 0.f;
+	/** How near one has come to the goal, and for how long not nearer. */
+	double WayBest = 0.0;
+	float WayStuck = 0.f;
+	bool bNudged = false;
 	int32 LastHunter = 0;
 	FName GoalId;
 	mutable FVector GoalAt[4];
@@ -650,21 +657,10 @@ private:
 	bool IsTownOpen() const;
 	/** How near the player has come to the job, and since when nothing has changed. */
 	/** Which keys stand at the side: those that count now and that the player has not used yet. */
-	void ListKeys();
-	void WatchKeys(float DeltaTime);
 	/** The instruments must be on the screen. If they are not, says so in the log and puts them there again. */
 	void WatchHud(float DeltaTime);
 	/** Its lines of the page READY, see BCReady.h. */
 	void AnswerReady();
-	enum class EKeyList : uint8 { Unknown, All, Off };
-	EKeyList KeyList = EKeyList::Unknown;
-	struct FKeyUse
-	{
-		int32 Presses = 0;
-		float Held = 0.f;
-		bool bDown = false;
-	};
-	TMap<FName, FKeyUse> KeyUse;
 	float LastYaw = 0.f;
 	float Unpainted = 0.f;
 	float TitleGone = 0.f;

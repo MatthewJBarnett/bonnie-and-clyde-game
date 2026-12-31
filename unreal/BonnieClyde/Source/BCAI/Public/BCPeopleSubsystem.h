@@ -3,6 +3,7 @@
 #include "BCAITypes.h"
 #include "BCAISettings.h"
 #include "GameplayTagContainer.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCPeopleSubsystem.generated.h"
 
@@ -78,13 +79,14 @@ public:
 	static bool IsCrew(const AActor* Actor);
 	/** Any machine, for the eye only: heads turn to a voice. */
 	void NoticeVoice(AActor* Speaker, float Seconds);
+	/** Any machine: every bang that makes people start, for horses. */
+	FBCBangHeard Bangs;
 
 private:
 	void GatherPlayers();
 	/** Shots and explosions as each machine hears them: people near the camera start and look. */
 	void OnBang(const FBCEvent& Event);
 	void Bang(const FVector& Where, float Reach, float Loud, const AActor* Source);
-	FBCBangHeard Bangs;
 	/** Horns of ambient cars, which raise no event. */
 	void HearHorns(float DeltaTime);
 	void Tidy();

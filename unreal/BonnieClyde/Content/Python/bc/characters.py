@@ -604,12 +604,41 @@ def dress(mesh, folder, masters, who):
     return materials
 
 
+def plain_slot(name):
+    """The name of a slot without the number that Blender or an import has put behind it: skin_head.001."""
+    return re.sub(r'([._]\d{3})+$', '', str(name).lower())
+
+
+def new_slots(mesh, files, materials):
+    """Slots that only the lighter files have, such as cloth_shell, the closed hair for a distance: nobody has made a material for them, and they would be grey."""
+    known = {plain_slot(slot.get_editor_property('material_slot_name')) for slot in materials}
+    out, folder = [], mesh.get_path_name().rsplit('/', 1)[0]
+    for slot in mesh.get_editor_property('materials'):
+        name = plain_slot(slot.get_editor_property('material_slot_name'))
+        if name in known:
+            continue
+        colour = next((found for found in (people_glb.colour_named(file, name) for file in files) if found), None)
+        kind = kind_of(name)
+        made = living(kind, folder + '/MI_' + re.sub(r'\W', '_', name), {}, unreal.LinearColor(*colour), name, {'id': '', 'files': (), 'cast': True}) if colour and kind in ('cloth', 'hair') else None
+        if not made:
+            # A wrong colour far away is better than grey.
+            warn('%s: the lighter versions have a material %s that nobody knows' % (mesh.get_name(), name))
+            made = materials[0].get_editor_property('material_interface') if materials else None
+        slot.set_editor_property('material_interface', made)
+        out.append(slot)
+        known.add(name)
+    return out
+
+
 def wear(mesh, materials):
     """By the names of the slots, whatever an import has done to them since. Not touched when everything is there already."""
-    ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
+    ours = {}
+    for slot in materials:
+        ours.setdefault(plain_slot(slot.get_editor_property('material_slot_name')), slot.get_editor_property('material_interface'))
+    ours.update({str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials})
     slots, changed = list(mesh.get_editor_property('materials')), False
     for slot in slots:
-        kept = ours.get(str(slot.get_editor_property('material_slot_name')))
+        kept = ours.get(str(slot.get_editor_property('material_slot_name'))) or ours.get(plain_slot(slot.get_editor_property('material_slot_name')))
         if kept and kept != slot.get_editor_property('material_interface'):
             slot.set_editor_property('material_interface', kept)
             changed = True
@@ -661,7 +690,7 @@ def steps_of(mesh, name):
     return []
 
 
-# The ten with levels of their own: about 3 and 10 m, and 18 for a third (assets-src/cast/levels.py).
+# The ten with only two levels of their own: about 3 and 10 m. With three, as assets-src/cast/levels.py makes them, SCREEN.
 CAST_SCREEN = [0.6, 0.18, 0.1]
 
 
@@ -697,9 +726,9 @@ def import_levels(editor, mesh, name, files, materials):
     if name != PERSON:
         log('%s: own levels, triangles %s' % (mesh.get_name(), ' '.join('gone' if size == 0 else str(size) for size in sizes)))
     # The files have no pictures: only now each slot gets its material.
-    wear(mesh, materials)
+    wear(mesh, materials if name == PERSON else [*materials, *new_slots(mesh, files, materials)])
     if ok:
-        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else CAST_SCREEN)[:len(files)], False)
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else SCREEN if len(files) > 2 else CAST_SCREEN)[:len(files)], False)
     return ok
 
 

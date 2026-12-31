@@ -5,7 +5,7 @@ Limits of triangles, materials and pictures for each distance: section 16 of `do
 | | The ten (`assets-src/cast`) | Everybody else (`assets-src/characters`) |
 |---|---|---|
 | Near | `SourceArt/cast/<id>/body.glb`, hats beside it as `hat_<name>.glb` | `SourceArt/characters/<id>/body.glb` |
-| Lighter | `SourceArt/cast_lod/<id>/lod1.glb` from 3 m, `lod2.glb` from 10 m, if wanted `lod3.glb` from 18 m (written by `assets-src/cast/finish.py`) | `SourceArt/characters_lod/<id>/lod1.glb` from 4 m, `lod2.glb` from 17 m, if wanted `lod3.glb` from 36 m |
+| Lighter | `SourceArt/cast_lod/<id>/lod1.glb` from 2.4 m, `lod2.glb` from 5 m, `lod3.glb` from 13 m; with only two: from 3 and 10 m (written by `assets-src/cast/finish.py`) | `SourceArt/characters_lod/<id>/lod1.glb` from 4 m, `lod2.glb` from 17 m, if wanted `lod3.glb` from 36 m |
 | In the game | pieces, because clothes change | one mesh |
 
 Rules for the lighter files:
@@ -17,9 +17,9 @@ Rules for the lighter files:
 
 All pieces of a person change together: the body decides, by its size on the screen.
 **Materials without a picture** take the colour from the file: `hair_brow_lip` (a moustache, no strands cut into it), `cloth_shell`. `teeth`, `teeth_gum`, `tongue`, leather and metal stay as they are in the file. The first word of a name says what it is made of: `skin`, `eye`, `hair`, `cloth`, `felt`, `leather`, `teeth`.
-**Shapes:** `blink smile frown brow_up brow_down eyes_wide jaw_open lips_round lips_wide` for the ten; teeth, gums and tongue need only `jaw_open`.
+**Shapes:** `blink smile frown brow_up brow_down eyes_wide jaw_open lips_round lips_wide brow_sad lids_narrow mouth_corner_l mouth_corner_r` for the ten; teeth, gums and tongue need only `jaw_open`.
 
-With levels of their own the ten get no thinned hair from the import. If the engine refuses a level, the log says "the ready-made levels were not taken", and it makes them itself. Tried on 31 December 2026 with today's Clyde, thinned by Blender to 61,000 / 25,000 / 12,000 triangles, and stand-ins for Unreal; not in the engine yet.
+With levels of their own the ten get no thinned hair from the import. If the engine refuses a level, the log says "the ready-made levels were not taken", and it makes them itself. **To check files before they are pushed**, without Unreal: `python3 unreal/BonnieClyde/Scripts/check_people.py <folder with cast and cast_lod>`. Tried on 31 December 2026 with today's Clyde, thinned by Blender to 61,000 / 25,000 / 12,000 triangles, and stand-ins for Unreal; not in the engine yet.
 
 All models, textures, rigs, animations and sounds are made by this project's contributors, in Blender or in code. The scripts in `assets-src/` are the source;
 the files in `public/assets/` are their output. No outside assets are used, with the exceptions below. The only third-party code shipped in the game is three.js (MIT).

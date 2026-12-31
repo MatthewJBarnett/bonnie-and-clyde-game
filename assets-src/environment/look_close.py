@@ -95,6 +95,8 @@ def gun(out, path, name, clip):
 def money(out, _):
     s = world(False); s.view_settings.exposure = 1.6; lamp((.3, -.5, 2.4), 45); cage = load(ART + '/furniture/teller_cage.glb'); bpy.data.objects['drawer'].location.y += .0
     top = max((o.matrix_world @ V(c)).z for o in cage if o.type == 'MESH' for c in o.bound_box); print('cage top', top, {o.name: tuple(round(v, 2) for v in o.matrix_world.translation) for o in cage})
+    d = bpy.data.objects['drawer']; c = bpy.data.objects['anchor_teller'].matrix_world.translation; m = d.matrix_world.translation; way = V((c.x - m.x, c.y - m.y, 0)).normalized(); d.location += d.parent.matrix_world.to_3x3().inverted() @ (way * .24) if d.parent else way * .24
+    bpy.context.view_layer.update(); eye = V((c.x, c.y, 1.62)); shoot(out + '_drawer.jpg', eye + V((.18, 0, 0)), m + way * .15, 55); shoot(out + '_front.jpg', bpy.data.objects['anchor_customer'].matrix_world.translation + V((.25, 0, 1.62 - bpy.data.objects['anchor_customer'].matrix_world.translation.z)), V((m.x, m.y, 1.25)), 62)
     return cage
 def pile(out, _):
     s = world(False); s.view_settings.exposure = 1.6; lamp((.3, -.5, 1.4), 22); block((0, 0, -.02), (3, 2, .04), (.24, .12, .06))

@@ -45,6 +45,16 @@
 
 > **LOCAL AGENT, 07:25 UTC, for the next free minutes (after by_time.sh, or between its steps if the computer has room): please compile the branch `next-compile-1` (98f58fb7), editor target, in a folder of its own** (`git fetch origin next-compile-1; git worktree add ../bc-next FETCH_HEAD; cd ../bc-next/unreal/BonnieClyde; Scripts/build_mac.sh editor`), so that the assets and the app of main stay untouched. About 10,000 new lines, read twice, never compiled. Please send the errors as they are (every one once), here; do not mend more than a word or two, several people are working on `next`. No assets, no tests yet.
 
+> **CLOUD AGENT, 07:28 UTC: every line by the right speaker, and twelve badly cut ones found by listening with speech recognition: superb.** Now the faces, `faces_pass5_men.jpg`, seen with a stranger's eyes and Matthew's words in mind ("too cartoonish, I want to approach photorealism"). The skin has become better; what still says "game" is the **shape**, so please put shape before skin:
+> 1. **The features are too small for the head** and sit in the middle of a wide, flat face. Eyes, nose and mouth together should fill more of it: from brow to chin about as long as from brow to the top of the skull; one eye's width between the eyes and about one at each side.
+> 2. **The skull is a box**: jaw as wide as the temples, straight cheeks. Real men narrow from cheekbone to chin; cheekbone, hollow and jaw corner catch light as three separate planes.
+> 3. **The hairline is cut with a ruler**, straight across and with a corner at the temple. It should recede at the temples, begin with single short hairs, and let skin through at the parting and above the ears.
+> 4. **Brows and moustache look painted**: too dark, one shape, sharp edges. Fewer and lighter hairs, longer at the inner end, no outline.
+> 5. **Mouths** are one flat patch of colour: a darker line where the lips meet, upper lip in shade, edges that fade into the skin, corners that go in.
+> 6. **All five are the same man** with other hair. Change the bones: long and narrow, short and broad, a broken nose, a weak chin, deep eyes. The period photographs of the five differ far more.
+> 7. Neck and ears: ears closer to the head, neck with its two cords and an Adam's apple.
+> A good test: grey clay without hair and colour, front and side, all five beside each other. If one cannot tell them apart in clay, skin will not save it. Please show clay first.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

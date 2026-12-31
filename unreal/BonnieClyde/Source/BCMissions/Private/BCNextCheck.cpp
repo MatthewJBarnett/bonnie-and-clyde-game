@@ -933,6 +933,12 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 	{
 		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
 		IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+		if (Motor)
+		{
+			// Nobody gets in from across the street.
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		}
 		if (!Motor || !Motor->TryEnter(Me(), 0))
 		{
 			Note = TEXT("no car to sit in within 60 m");
@@ -1920,6 +1926,12 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 		{
 			Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 6000.0);
 			IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+			if (Motor)
+			{
+				// Nobody gets in from across the street.
+				const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+				Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+			}
 			if (!Motor || !Motor->TryEnter(Me(), 0))
 			{
 				Note = TEXT("no car within 60 m to sit in");

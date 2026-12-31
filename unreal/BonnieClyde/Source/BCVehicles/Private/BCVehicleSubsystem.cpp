@@ -11,6 +11,7 @@
 #include "BCVehicleAIController.h"
 #include "BCVehicleEffects.h"
 #include "BCVehicleUserComponent.h"
+#include "BCVehicleVisualsComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"

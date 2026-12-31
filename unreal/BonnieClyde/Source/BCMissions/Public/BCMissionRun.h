@@ -375,7 +375,10 @@ private:
 	/** All members of a group for its key, or the one slot. */
 	void FindSlots(FName Key, TArray<FBCMissionSlot*>& Out);
 	/** The actor behind a key: a slot, a player by character, the partner. Null when it does not exist (yet). */
+public:
 	AActor* FindActor(FName Key) const;
+
+private:
 	AActor* FindCast(FName CastId) const;
 	/** Somebody has to stand there in a scene, although nobody plays them. */
 	AActor* StandIn(FName CastId, const FVector& Near);

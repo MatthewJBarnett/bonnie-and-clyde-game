@@ -348,7 +348,7 @@ FString ABCVehicle::WhyShut(const APawn* Pawn) const
 	{
 		return TEXT("The car is moving too fast.");
 	}
-	if (GetActorUpVector().Z < 0.35)
+	if (GetActorUpVector().Z < 0.5)
 	{
 		return TEXT("The car is lying on its side, and you can't turn it over.");
 	}
@@ -383,7 +383,7 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		return false;
 	}
 
-	if (GetActorUpVector().Z < 0.35)
+	if (GetActorUpVector().Z < 0.5)
 	{
 		// Lying on its side or roof: heave it back onto its wheels first.
 		if (HasOccupants() || Speed > 60.f || Spec.Mass > 2400.f)
@@ -724,20 +724,26 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 	// The near side first, then the other side, then behind: the first place with room.
 	const FTransform Door = GetDoorTransform(Seat);
 	const FVector Centre = GetActorLocation();
-	FVector Candidates[4] = {
+	FVector Candidates[9] = {
 		Door.GetLocation(),
 		GetActorTransform().TransformPosition(FVector(Spec.Seats[Seat].Hip.X, -Spec.Seats[Seat].Side * (Spec.Chassis.Max.Y + 65.0), 0.0)),
 		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Min.X - 80.0, 0.0, 0.0)),
+		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Max.X + 80.0, 0.0, 0.0)),
+		// Between a wall and a pole: at the four corners. On the roof only when there is nothing else; under a porch one would be stuck there.
+		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Min.X - 50.0, -Spec.Chassis.Max.Y - 65.0, 0.0)),
+		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Min.X - 50.0, Spec.Chassis.Max.Y + 65.0, 0.0)),
+		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Max.X + 50.0, -Spec.Chassis.Max.Y - 65.0, 0.0)),
+		GetActorTransform().TransformPosition(FVector(Spec.Chassis.Max.X + 50.0, Spec.Chassis.Max.Y + 65.0, 0.0)),
 		Centre + FVector(0.0, 0.0, 190.0)
 	};
-	FVector Out = Candidates[3];
+	FVector Out = Candidates[8];
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleExit), false, this);
 	Params.AddIgnoredActor(Pawn);
 	if (Puller)
 	{
 		Params.AddIgnoredActor(Puller);
 	}
-	for (int32 i = 0; i < 3; ++i)
+	for (int32 i = 0; i < 8; ++i)
 	{
 		FHitResult Ground;
 		const FVector Top(Candidates[i].X, Candidates[i].Y, Centre.Z + 180.0);

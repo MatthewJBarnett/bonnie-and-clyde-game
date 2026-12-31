@@ -2284,6 +2284,16 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 	{
 		// "E Take picture", as soon as they are in sight and near enough. The button hangs in the air before whoever looks, and goes with them.
 		Clock = bFramed ? 0.4f : FMath::Max(0.f, Clock - DeltaSeconds);
+		if (const APawn* Ride = bFramed ? BCMissionWorld::VehicleOf(UsedBy.Get()) : nullptr)
+		{
+			// In a car E gets out, and there is no button for anything else: from a car that stands the picture takes itself.
+			if (BCMissionWorld::SpeedOf(Ride) < 100.f)
+			{
+				MulticastPicture(UsedBy.Get());
+				UseDone = 1;
+			}
+			return false;
+		}
 		if (const APawn* Photographer = bFramed ? UsedBy.Get() : nullptr)
 		{
 			const FVector Ahead = Photographer->GetBaseAimRotation().Vector().GetSafeNormal2D();

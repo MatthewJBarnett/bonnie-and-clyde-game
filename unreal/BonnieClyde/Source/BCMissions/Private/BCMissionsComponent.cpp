@@ -1938,15 +1938,17 @@ void UBCMissionsComponent::GoOnWithoutGiver()
 	const FName Id = BCTestMap::IsTownGame(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
 	const FBCMissionDef* Def = Id.IsNone() ? nullptr : GetLibrary().Find(Id);
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
-	if (!Def || !Life || Def->GiverResident.IsNone() || !Life->IsResidentDead(Def->GiverResident) || IsMissionDone(Id) || IsRunning(Id) || Flags.Contains(TEXT("town_open")))
+	if (!Def || !Life || Def->GiverResident.IsNone() || !Life->IsResidentDead(Def->GiverResident) || IsMissionDone(Id) || IsRunning(Id) || Flags.Contains(TEXT("town_alone")))
 	{
 		return;
 	}
-	// Nobody is left who could speak of the bank. As soon as the police are off, "Go to the bank" is the goal all the same.
+	// Nobody is left who could speak of the bank. As soon as the police are off, "Go to the bank" is the goal all the same, also for somebody who once walked away from him.
+	// Only once: whoever leaves it then has said no.
 	for (APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
 	{
 		if (Player && !Player->IsInactive() && !FindRunOf(Player) && StartMission(Id, Player))
 		{
+			SetFlag(TEXT("town_alone"), TEXT("true"));
 			return;
 		}
 	}

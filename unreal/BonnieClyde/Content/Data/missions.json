@@ -11606,7 +11606,8 @@
         ]
        },
        "behavior": "idle",
-       "heading": 0
+       "heading": 0,
+       "essential": true
       },
       {
        "key": "teddy",

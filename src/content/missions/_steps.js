@@ -104,7 +104,7 @@ export const STEPS={
   // Left out whole: the camp, following Crisp, and every line that speaks of the camp, the camera or eleven o'clock. Not played yet.
   town:{title:'The fake deputies',info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
    const opal=S('"The police have shot three men').spawn.map(q=>({...q,at:BEHIND_PAPER,behavior:'scripted'})),bank=(right,out,o)=>({at:F('grapevine_bank',right,out),...o});
-   const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading}),...(key.startsWith('rent')?{weapon:'revolver',health:40}:{})});
+   const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading}),...(key.startsWith('rent')?{weapon:'revolver',health:40}:key==='finn'?{essential:true}:{})});
    const plan=S('"Hold these pistols.').shots.flatMap(q=>q.lines).find(q=>q[0]==='rent_a'),fight=S('Stop the *deputies*'),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *men at the bank*';
    // One line instead of three: what is wrong, what she wants, what she pays. Its recording is vo_5da706ca.wav; without it she murmurs.
    return[{...S('"The police have shot three men'),lines:[['opal_reeves',"A man named Crisp takes homeless men to the bank and has fake deputies shoot them as robbers to collect the reward. Photograph the men at the bank for me, and I'll pay you a hundred dollars."]],spawn:opal},

@@ -216,10 +216,16 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	Vehicle->SetDriverInput(Input);
 	// Whoever steps on the pedal wants to drive. An engine that boiled, ran dry or was switched off would else be a dead car without a word.
 	const bool bPedal = FMath::Abs(Input.Throttle) > 0.5f && Vehicle->GetSeatPhase(0) == EBCSeatPhase::Seated && !Vehicle->GetCondition().Has(BCVehicleFlag::Engine | BCVehicleFlag::Cranking);
-	WantsEngine = bPedal ? WantsEngine + DeltaTime : 0.f;
+	const bool bTurned = FMath::Abs(Input.Throttle) > 0.5f && Vehicle->GetActorUpVector().Z < 0.5 && Vehicle->GetVelocity().SizeSquared() < FMath::Square(150.0);
+	WantsEngine = bPedal || bTurned ? WantsEngine + DeltaTime : 0.f;
 	if (WantsEngine > 0.4f)
 	{
 		WantsEngine = -4.f;
+		if (bTurned)
+		{
+			ClientRefused_Implementation(TEXT("Get out, and get in again to turn the car over."));
+			return;
+		}
 		ServerEngine(true);
 	}
 }

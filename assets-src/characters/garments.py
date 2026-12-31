@@ -127,6 +127,13 @@ def finish(B, main, *more, turn=True, mode='top'):
     elif 'hem' not in main: main.hem = edge_cm(main.P, main.F)
     for m in more: ps += m if isinstance(m, list) else [m]
     J = join([main] + orient(B, ps)); J.sex = B.sex; fasten(B, J, legs=mode == 'leg')
+    if mode == 'top': # the cloth under the arm shares its movement softly between chest and sleeve, or it folds into a flap when the arm hangs
+        from scipy.spatial import cKDTree
+        j = B.pl['upper_arm_l']; k = B.k; X = J.P; w = np.exp(-((np.abs(X[:, 0]) - j[0] - .005) / (.055 * k)) ** 2 - ((X[:, 2] - j[2] + .085 * k) / (.075 * k)) ** 2); i = np.where(w > .02)[0]
+        if len(i) > 30:
+            q, _ = cKDTree(X[i]).query(X[i], 13)[1], 0; V = np.array(J.W)[i]; V0 = V.copy()
+            for _ in range(9): V = V[q].mean(1)
+            J.W = np.array(J.W); J.W[i] = mix(V0, V, np.minimum(w[i] * 1.5, 1)[:, None]); J.W = rig.limit(J.W)
     if 'pad' in main:
         nm = rig.names(); m = np.zeros(len(J.P)); q = np.resize(main.pad, len(main.pad)); m[:len(q)] = q; J.W = np.array(J.W)
         if len(main.P) > len(q): pass
@@ -217,7 +224,7 @@ def _tailor(B, G, strong=1.):
 def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=None):
     """suit: single breasted. double. work: buttoned to the neck. waistcoat, cardigan. uniform: tunic. coat: long"""
     B = ref(sex); k = B.k; vest = kind in ('waistcoat',); L = dict(suit=.17, double=.17, work=.13, waistcoat=.02, cardigan=.10, uniform=.17, coat=.52, tails=.5, lab=.46, leather=.05)[kind] if long_ is None else long_; stance = dict(suit=B.waist + .055 * k, double=B.waist + .02 * k, waistcoat=B.waist + .20 * k, cardigan=B.waist + .20 * k, coat=B.waist + .05 * k, tails=B.waist + .05 * k, lab=B.waist + .13 * k, uniform=9, work=9, leather=B.waist + .24 * k)[kind] if stance is None else stance
-    closed = stance > 3; full = dict(waistcoat=.011, cardigan=.018, coat=.032, work=.026, leather=.022, uniform=.018).get(kind, full); bottom = B.hip + .02 * k; rows = int(round(L / .02)) if not vest else 0; B, G = panel(sex, 1.0, bottom if not vest else B.hip + .035 * k, full, .0145 if kind != 'coat' else .021, sleeveless=vest, rows=rows, flare=lambda d: .02 + (.10 if kind not in ('coat', 'lab', 'tails') else .16) * d if d > 0 else 0, smooth=40, drop=.004, fit=.35, pad=0 if kind in ('waistcoat', 'cardigan', 'work') else .016)
+    closed = stance > 3; full = dict(waistcoat=.011, cardigan=.018, coat=.032, work=.026, leather=.022, uniform=.018).get(kind, full); bottom = B.hip + .02 * k; rows = int(round(L / .02)) if not vest else 0; B, G = panel(sex, 1.0, bottom if not vest else B.hip + .035 * k, full, .0175 if kind != 'coat' else .024, sleeveless=vest, rows=rows, flare=lambda d: .02 + (.10 if kind not in ('coat', 'lab', 'tails') else .16) * d if d > 0 else 0, smooth=40, drop=.004, fit=.35, pad=0 if kind in ('waistcoat', 'cardigan', 'work') else .016)
     zl = bottom - .02 * k if not vest else B.waist - .01 * k; vee = (.060 if not closed else 0) * k; cw = 0 if kind in ('double', 'coat', 'lab', 'work', 'leather', 'cardigan') else (.012 if kind == 'uniform' else .055); fr = _front(B, stance if not closed else 8, zl, vee, cw); trim(G, fr); z = G.P[:, 2]; w = np.zeros(len(G.P)); b = np.unique(bound(G.F, 0)); bp = G.P[b]; w[b[(np.abs(bp[:, 0]) < .12 * k) & (bp[:, 1] < B.neck[1] + .02) & (bp[:, 2] > zl - .03)]] = 1; w[b[is_neck(B)(bp)]] = 1; w[b[is_cuff(B)(bp)]] = .9
     if vest: w[b] = 1
     G.cutP = G.P.copy(); G.gap = .010; settle(B, G, w, slack(B, 1.012, 1.004), gap=.011 if not vest else .007, steps=90, K=(.95, .5, .28 if kind != 'cardigan' else .12))

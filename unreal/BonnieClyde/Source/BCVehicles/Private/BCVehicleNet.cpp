@@ -82,9 +82,51 @@ bool ABCVehicle::WantsPhysicsWhileParked() const
 bool ABCVehicle::HasGround() const
 {
 	const FVector Here = GetActorLocation();
-	FHitResult Ground;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleGround), false, this);
-	return GetWorld()->LineTraceSingleByObjectType(Ground, Here + FVector(0, 0, 120), Here - FVector(0, 0, 400), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+	if (!BCGroundRescue::IsSolid(GetWorld(), Here, 120.0, 400.0, this))
+	{
+		return false;
+	}
+	// The land is there everywhere. A car driven by the computer far from everybody makes do with it, or it would never arrive.
+	const bool bPlayer = Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Occupant && Seat.Occupant->IsPlayerControlled(); });
+	return (HasOccupants() && !bPlayer) || BCGroundRescue::IsLoaded(GetWorld(), Here);
+}
+
+void ABCVehicle::RaiseOntoGround()
+{
+	const FVector Here = GetActorLocation();
+	FVector Floor;
+	if (GetActorUpVector().Z > 0.9 && BCGroundRescue::IsSolid(GetWorld(), Here, 60.0, 50.0, this, &Floor) && Floor.Z > Here.Z + 10.0)
+	{
+		SetActorLocation(FVector(Here.X, Here.Y, Floor.Z + 8.0), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+}
+
+void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input)
+{
+	const FVector Here = GetActorLocation();
+	const FVector Velocity = GetVelocity();
+	const double Speed = Velocity.Size2D();
+	const float Way = GetForwardSpeed() < -100.f || (Speed < 100.0 && Input.Throttle < 0.f) ? -1.f : 1.f;
+	GapTimer -= DeltaSeconds;
+	if (GapTimer <= 0.f)
+	{
+		GapTimer = 0.25f;
+		bGap = BCGroundRescue::FindGap(GetWorld(), Here, Speed > 100.0 ? Velocity : GetActorForwardVector() * Way, this, GapAt);
+	}
+	GapFor = bGap ? GapFor + DeltaSeconds : 0.f;
+	if (!bGap)
+	{
+		return;
+	}
+	// What a gentle stop of 4 m/s2 allows, ending eight metres before the gap. When the piece does not come, it goes on at a walk.
+	const double Free = FMath::Max(0.0, FVector::Dist2D(GapAt, Here) - 800.0);
+	const double Allowed = FMath::Max(FMath::Sqrt(2.0 * 400.0 * Free), GapFor > 12.f ? 300.0 : 0.0);
+	const float Room = static_cast<float>(FMath::Clamp((Allowed - Speed) / 300.0, 0.0, 1.0));
+	if (Input.Throttle * Way > 0.f)
+	{
+		Input.Throttle *= Room;
+	}
+	Input.Brake = FMath::Max(Input.Brake, static_cast<float>(FMath::Clamp((Speed - Allowed) / 400.0, 0.0, 0.7)));
 }
 
 void ABCVehicle::UpdateMode()
@@ -123,9 +165,17 @@ void ABCVehicle::UpdateMode()
 	}
 
 	// Somebody may already sit in a car whose road has not streamed in, on the server or on the machine of the driver.
-	if (Want == EBCVehicleMode::Simulate && (Mode == EBCVehicleMode::Frozen || (Mode == EBCVehicleMode::Follow && !HasAuthority() && FollowVelocity.SizeSquared() < 2500.0)) && !HasGround())
+	bool bWait = false;
+	if (Want == EBCVehicleMode::Simulate && Mode != EBCVehicleMode::Simulate)
 	{
-		Want = Mode;
+		const bool bStands = Mode == EBCVehicleMode::Frozen || (!HasAuthority() && FollowVelocity.SizeSquared() < 2500.0);
+		// Also a guest's car that this computer takes over because the line went quiet.
+		bWait = bStands ? !HasGround() : !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation());
+	}
+	GroundWait = bWait ? GroundWait + GetWorld()->GetDeltaSeconds() : 0.f;
+	if (bWait && (GroundWait < 6.f || !BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 120.0, 400.0, this)))
+	{
+		Want = HasAuthority() ? EBCVehicleMode::Frozen : Mode;
 	}
 
 	if (Want != Mode)
@@ -156,6 +206,10 @@ void ABCVehicle::SetMode(EBCVehicleMode NewMode)
 	if (NewMode == Mode)
 	{
 		return;
+	}
+	if (Mode == EBCVehicleMode::Frozen && NewMode == EBCVehicleMode::Simulate && HasAuthority())
+	{
+		RaiseOntoGround();
 	}
 	const FVector Velocity = GetVelocity();
 	const FVector Spin = Mode == EBCVehicleMode::Simulate ? Hull->GetPhysicsAngularVelocityInRadians() : FollowSpin;
@@ -232,6 +286,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 	if (bLocal)
 	{
 		Input = DriverInput;
+		MindTheGap(DeltaSeconds, Input);
 	}
 	else if (HasAuthority() && Driver && GetSeatPhase(0) == EBCSeatPhase::Seated)
 	{

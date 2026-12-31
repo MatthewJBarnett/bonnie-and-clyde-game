@@ -710,6 +710,9 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 		return;
 	}
 	const float Time = Now();
+	// Both are there before the first is held: a new entry may move the others.
+	Person(Player.CastId);
+	Person(Gang);
 	FPerson& Who = Person(Player.CastId);
 	FPerson& All = Person(Gang);
 	const FName Town = Life.Word().TownAt(Player.Position);
@@ -823,9 +826,10 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 		FString Body = Lines[2];
 		for (FString* Text : { &Head, &Body })
 		{
-			const auto Put = [Text, &Head](const TCHAR* Token, const FString& Word) { BCLegend::Put(*Text, Token, Text == &Head ? Word.ToUpper() : Word); };
+			const auto Put = [Text, &Head](const TCHAR* Token, const FString& Word) { BCLife::PutWord(*Text, Token, Word, Text == &Head); };
+			BCLife::Speak(*Text, BCLife::VoiceOf({ Player.CastId }), BCLife::VoiceOfName(&Life, Victim));
 			Put(TEXT("{o}"), BCLife::CastName(&Life, Player.CastId));
-			Put(TEXT("{place}"), BCLife::PlaceName(&Life, Place));
+			Put(TEXT("{place}"), BCLife::PlaceText(&Life, Place));
 			Put(TEXT("{town}"), BCLife::PlaceName(&Life, Town));
 			Put(TEXT("{victim}"), Victim);
 		}

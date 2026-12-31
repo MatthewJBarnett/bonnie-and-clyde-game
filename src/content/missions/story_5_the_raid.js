@@ -114,7 +114,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: Raymond! Be quiet, and come on!`),
   jump('street'),
   label('loud'),swap('clyde',{checkpoint:true}),
-  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:0}),
+  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:1.5}),
   label('drawers'),
   st('rob',{at:'kilgore_bank',min:600,objective:'Rob the bank and leave within four minutes',timeLimit:240,music:'shootout',onFail:{flags:{st_overstayed:true},heat:3},say:`raymond: This is a robbery! We only want the bank's money! Nobody will get hurt!
    henry_methvin: We've got that lady's purse, Mr. Barrow, and she's crying.
@@ -184,7 +184,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    ['west','To Boise City, in the west','west',{st_trail_west:true}],
    ['north','To the Ozark mountains. Granny Fitch, who makes whiskey there, will lie for you','north',{st_trail_north:true}]]),
   label('west'),go('boise_store','Drive to Boise City',{inVehicle:true,weather:'duststorm',checkpoint:true}),
-  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
+  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognize you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
    bonnie: Yes. We like it here. We're going to stay for the whole spring.
    hattie: If a policeman asks me, I'll have to tell him that.`}),
   st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so it looks as if you were living there'}),jump('laid'),
@@ -195,11 +195,11 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   swap('bonnie'),
   st('minigame',{game:'poem',opts:{theme:'to_a_lawman',lines:2},objective:'Leave things in the camp for the hunter to find',music:'blues'}),
   swap('clyde'),
-  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,36),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Travelling man',behavior:'idle',essential:true})]}),
+  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,25),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Traveling man',behavior:'idle',essential:true})]}),
   cut('',[shot('state_line_store',[-24,4,30],'@hamer_c',6,`bonnie: He's stopped where the road divides. Now he has to decide which way to go.
     bonnie: He's lifting his hat to us, Clyde. He knows we're here.`,{fov:30}),
    shot('@hamer_c',[1,1.6,2],'@hamer_c',5,`hamer: They want me to think they've gone away for the spring.
-    hamer: But at Easter Bonnie Parker will want to see her mother. I'll wait for them near Dallas.`,{near:'state_line_store',fov:26,to:[0,0,-.4]})],{teleport:F('state_line_store',-30,36),music:'sorrow',grade:'noir',spawn:[ped('hamer_c','hamer',R('state_line_store',0,3),{name:'Frank Hamer',faction:'civilian',essential:true})]})],
+    hamer: But at Easter Bonnie Parker will want to see her mother. I'll wait for them near Dallas.`,{near:'state_line_store',fov:26,to:[0,0,-.4]})],{teleport:F('state_line_store',-30,25),music:'sorrow',grade:'noir',spawn:[ped('hamer_c','hamer',R('state_line_store',0,3),{name:'Frank Hamer',faction:'civilian',essential:true})]})],
  rewards:{money:0,sympathy:0,fame:4,items:{road_map:1},unlock:{flags:{st_hamer_hunting:true}}},medals:[{id:'card',text:'Do not let him see you',test:'stealth'},{id:'cool',text:'Do not shoot',test:'noKills'}]}),
 
 mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
@@ -213,16 +213,16 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   st('collect',{keys:['rabbit'],objective:'Put the rabbit back in his box'}),
   st('buy',{item:'flowers',count:1,at:'grapevine_store',objective:'Buy flowers for your mother at the store in Grapevine',spawn:[ped('mrs_priddy','woman_town',I('grapevine_store',0,-2),{name:'Mrs. Priddy',behavior:'work',essential:true})]}),
   ...branch([['st_went_in',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot.
-   clyde: It's the only store that's open today. But I can't look her in the face.`)],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.
-   clyde: I sounded the horn that night, and the gun went off. I think about it every day.`)]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.`)]),
+   clyde: It's the only store that's open today. But I can't look her in the face.`,{music:'sorrow'})],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.
+   clyde: I sounded the horn that night, and the gun went off. I think about it every day.`,{music:'sorrow'})]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.`,{music:'sorrow'})]),
   talk(`mrs_priddy: Good morning, dear. I look after the store alone since my husband died. The lilies are fifteen cents.
    bonnie: They're beautiful. They're for my mother.
    mrs_priddy: That's nice. Do you have far to go?`,{with:'mrs_priddy'}),
-  pick('Mrs. Priddy is not wearing her glasses, and she does not recognise Bonnie from the newspapers.',[
+  pick('Mrs. Priddy is not wearing her glasses, and she does not recognize Bonnie from the newspapers.',[
    ['tell','"I\'m sorry about your husband, Mrs. Priddy."','',{st_priddy_sorry:true},{sympathy:2}],
    ['overpay','Secretly leave twenty dollars for her on the counter','',{st_priddy_paid:true},{money:-20,sympathy:2}],
    ['go','"No, it isn\'t far. Goodbye, ma\'am."','',{}]]),
-  go('grapevine_road','Drive to Dove Road, where you will meet your families at four o\'clock',{inVehicle:true,checkpoint:true}),
+  go('grapevine_road','Drive to Dove Road, where you will meet your families at four o\'clock',{inVehicle:true,checkpoint:true,music:'romance'}),
   st('collect',{keys:['b1','b2','b3'],objective:'You are early. Pick flowers for the picnic while you wait',spawn:[thing('b1','apple',F('grapevine_road',-10,14),'Bluebonnets'),thing('b2','apple',F('grapevine_road',4,18),'Bluebonnets'),thing('b3','apple',F('grapevine_road',-14,5),'Bluebonnets')]}),
   use(F('grapevine_road',-14,16),'Hold out a leaf of lettuce','The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes',{hold:7,say:`henry_methvin: I've got him! No, that's only a stone!
    bonnie: You're laughing, Henry! I've never seen you laugh before!`}),
@@ -255,7 +255,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
     Newspaper: One of them, Howard Lusk, was going to be married in twelve days. His bride will wear her wedding dress to his funeral.
     bonnie: That isn't true! I never laughed!
     bonnie: But everybody will believe it. People used to like us, and now they'll hate us.`,{to:[-4,4,8]})],{teleport:'red_river_bridge',music:'sorrow',place:[act('henry_methvin',F('red_river_bridge',3,20),'clyde')]}),
-  use(F('red_river_bridge',0,22),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:0})],
+  use(F('red_river_bridge',0,27),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:0})],
  rewards:{money:0,sympathy:-25,fame:25,items:{},unlock:{flags:{st_easter:true}}},medals:[{id:'nomore',text:'Do not hurt anybody else',test:'noKills'},{id:'away',text:'Finish in under fourteen minutes',test:'time<840'}],
  news:{headline:'BRIDE-TO-BE MOURNS PATROLMAN',body:'Tom Weldon, 26, and Howard Lusk, 22, had stopped to help people in a parked car, and were shot dead. Many people in Dallas used to admire Bonnie and Clyde. Since Sunday nobody does.'},
  epilogue:'The Governor of Texas offered a reward for Bonnie and Clyde, dead or alive. The rabbit went to live with Bonnie\'s mother.'}),

@@ -14,9 +14,13 @@
 #include "InputCoreTypes.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
+#include "WorldPartition/WorldPartitionStreamingSource.h"
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarGuestRange(TEXT("bc.Net.GuestRange"), 0.6f, TEXT("How much of the map the host keeps loaded round each guest, as a part of what a player sees: 0.6 is 360 m. The host only needs the ground, walls and doors there; the guest loads all of it on their own computer. 1: as much as for the host."), ECVF_Default);
+
 	uint8 ToByte(double Degrees)
 	{
 		return static_cast<uint8>(FMath::RoundToInt32(FRotator::ClampAxis(Degrees) * 256.0 / 360.0) & 255);
@@ -57,6 +61,27 @@ void ABCPlayerController::BeginPlay()
 	{
 		SetInputMode(FInputModeGameOnly());
 	}
+	else if (HasAuthority())
+	{
+		ApplyGuestRange();
+		// So that the switch also works in a running game.
+		FTimerHandle Again;
+		GetWorldTimerManager().SetTimer(Again, this, &ABCPlayerController::ApplyGuestRange, 1.f, true);
+	}
+}
+
+void ABCPlayerController::ApplyGuestRange()
+{
+	const float Share = FMath::Clamp(CVarGuestRange.GetValueOnGameThread(), 0.35f, 1.f);
+	if (StreamingSourceShapes.Num() == 1 && StreamingSourceShapes[0].LoadingRangeScale == Share)
+	{
+		return;
+	}
+	FStreamingSourceShape Shape;
+	Shape.bUseGridLoadingRange = true;
+	Shape.LoadingRangeScale = Share;
+	StreamingSourceShapes.Reset();
+	StreamingSourceShapes.Add(Shape);
 }
 
 void ABCPlayerController::SetHomeCharacter(ABCCharacter* NewHome)
@@ -300,6 +325,10 @@ void ABCPlayerController::UpdateContexts()
 		bContextsReady = true;
 		Keys->SetContextActive(Local, BCInput::ContextCommon, true);
 		Keys->SetContextActive(Local, BCInput::ContextWeapon, true);
+		// Left over when the last world ended in the middle of a scene.
+		Keys->SetContextActive(Local, BCInput::ContextScene, false);
+		// The keys of a scene come before all others: left over, they would take E, Q and Enter away for good.
+		Keys->SetContextActive(Local, BCInput::ContextMenu, false);
 	}
 	else if (bInCar == bVehicleContext)
 	{
@@ -646,6 +675,21 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 		const float Degrees = MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
 		Turn.Yaw = CountX * Degrees;
 		Turn.Pitch = CountY * Degrees * Upright;
+		// The arrow keys: slowly at first, so that a tap moves the sights by a little.
+		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+		const auto Held = [this, Keys](const TCHAR* Binding)
+		{
+			const FKey Key = Keys ? Keys->GetKey(Binding, false) : FKey();
+			return Key.IsValid() && IsInputKeyDown(Key) ? 1.f : 0.f;
+		};
+		const FVector2D Arrows(Held(TEXT("Look.Right")) - Held(TEXT("Look.Left")), Held(TEXT("Look.Up")) - Held(TEXT("Look.Down")));
+		if (!Arrows.IsZero())
+		{
+			StickHeld = FMath::Min(1.f, StickHeld + DeltaTime / 0.45f);
+			const float Speed = StickSensitivity * StickShare * BCFeel::Get(BCFeel::Stick) * FMath::Lerp(0.18f, 0.75f, StickHeld) * DeltaTime * Zoom;
+			Turn.Yaw += Arrows.X * Speed;
+			Turn.Pitch += Arrows.Y * Speed * 0.6f * Upright;
+		}
 	}
 	RotationInput += Turn;
 	if (Camera)

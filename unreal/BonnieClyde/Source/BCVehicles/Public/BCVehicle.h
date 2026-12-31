@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BCGroundRescue.h"
 #include "BCVehicleTypes.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
@@ -49,6 +50,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FVector GetVelocity() const override;
 	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -134,6 +136,8 @@ public:
 	UBCVehicleVisualsComponent* GetVisuals() const { return Visuals; }
 	/** This machine's player is at the wheel. */
 	bool IsLocallyDriven() const;
+	/** Server: why this person cannot get in now, in words for the screen. Empty when they are on their way in or sit already. */
+	FString WhyShut(const APawn* Pawn) const;
 	bool IsWrecked() const { return Condition.Has(BCVehicleFlag::Wrecked); }
 	bool HasOccupants() const;
 	/** civilian, police or player. Server. */
@@ -232,10 +236,21 @@ private:
 	// Damage and upkeep: BCVehicleDamage.cpp
 	void TickServer(float DeltaSeconds);
 	void TickUpkeep(float DeltaSeconds);
-	/** Server: a car that has fallen through the ground stands on the nearest road again. */
+	/** Server: a car that has fallen through the ground stands on the last good ground again, or on the road, with everybody in it. */
 	void WatchGround();
-	/** Something solid close under the car. A standing car without it is not let go: its road is still loading. */
+	bool PutBack();
+	/** Something solid close under the car, and with a player in it or nobody the pieces of the map too. A standing car without it is not let go. */
 	bool HasGround() const;
+	/** Before it is let go: a car that was placed a little below the road is lifted onto it, or it would drop through. */
+	void RaiseOntoGround();
+	/** The computer of the driver: how fast it may go when the road ahead is not there yet. */
+	void MindTheGap(float DeltaSeconds, FBCDriveInput& Input);
+	FBCGoodGround GoodGround;
+	FVector GapAt = FVector::ZeroVector;
+	bool bGap = false;
+	float GapTimer = 0.f;
+	float GapFor = 0.f;
+	float GroundWait = 0.f;
 	float NoGroundFor = 0.f;
 	void TickPeople();
 	void WatchForCrash(float DeltaSeconds);

@@ -40,6 +40,8 @@ public:
 
 	void SetWeather(float InRain, float InDust) { Rain = InRain; Dust = InDust; }
 	void CloseRoad(const FVector& Position, float Radius, float Seconds);
+	/** See IBCAIService. */
+	void KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching);
 	/** Shots and blasts: drivers put their foot down. */
 	void Frighten(const FVector& Position, float Radius);
 
@@ -118,7 +120,8 @@ private:
 		FVector Position;
 		FVector Velocity;
 		float Radius;
-		const AActor* Actor;
+		/** Weak: the list is up to a tenth of a second old, and passers-by come and go. */
+		TWeakObjectPtr<const AActor> Actor;
 		/** Something long: from its middle to the middle of the round end. Zero for a circle. */
 		FVector Axis = FVector::ZeroVector;
 	};

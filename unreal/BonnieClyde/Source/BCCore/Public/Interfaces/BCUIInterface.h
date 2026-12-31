@@ -48,7 +48,12 @@ enum class EBCUIPage : uint8
 	/** What the player carries. */
 	Pockets,
 	/** After the last chapter: what came of it all. */
-	Epilogue
+	Epilogue,
+	/** "Tell us what's wrong here": one line for the people who make the game. */
+	Note,
+	/** The card with the keys. */
+	Keys,
+	About
 };
 
 UENUM(BlueprintType)
@@ -284,7 +289,9 @@ struct BCCORE_API FBCUIChoice
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<int32> Votes;
 	/** Negative: no hurry. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") float TimeLeft = -1.f;
-	/** Somebody else decides; the player only watches. */
+	/** Somebody else decides: it opens once and does not come back by itself. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bAdvice = false;
+	/** False: somebody else decides; the player only watches. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanAnswer = true;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") int32 Revision = 0;
 };
@@ -412,6 +419,8 @@ public:
 
 	/** A line of news at the side: found an item, lost the law. The same Key replaces the older one. */
 	virtual void ShowToast(const FString& Text, EBCUITone Tone = EBCUITone::Plain, FName Icon = NAME_None, FName Key = NAME_None) PURE_VIRTUAL(UBCUIServiceBase::ShowToast, );
+	/** The newest of these lines, also when it is no longer on the screen. For tests. */
+	virtual FString GetLastToast() const { return FString(); }
 	/** Large letters in the middle: chapter titles, "Busted". */
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds = 4.f) PURE_VIRTUAL(UBCUIServiceBase::ShowTitleCard, );
 	/** Speaker may be empty; the actor points the reader to who is talking when that person is out of view. Seconds 0 works it out from the length. */

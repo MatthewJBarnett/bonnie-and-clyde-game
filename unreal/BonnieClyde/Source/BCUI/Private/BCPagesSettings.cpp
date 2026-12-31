@@ -200,7 +200,13 @@ namespace
 				{ TEXT("Menu"), TEXT("Pause and menu") },
 				{ TEXT("PhotoMode"), TEXT("Take a photograph") },
 				{ TEXT("PushToTalk"), TEXT("Talk to your friends (hold)") },
+				{ TEXT("Look.Up"), TEXT("Look up") },
+				{ TEXT("Look.Down"), TEXT("Look down") },
+				{ TEXT("Look.Left"), TEXT("Look left") },
+				{ TEXT("Look.Right"), TEXT("Look right") },
 				{ TEXT("Ping"), TEXT("Point at something (hold: say something)") },
+				{ TEXT("Ping.Mouse"), TEXT("Point at something, with the mouse") },
+				{ TEXT("TellUs"), TEXT("Tell us what's wrong") },
 				{ TEXT("CameraMode"), TEXT("Change the camera") },
 				{ TEXT("SwitchCharacter"), TEXT("Change to your partner") },
 				{ TEXT("CoverEars"), TEXT("Cover your ears") },
@@ -219,6 +225,8 @@ namespace
 				{ TEXT("HandsUp"), TEXT("Put your hands up") },
 				{ TEXT("OrderPartner"), TEXT("Tell your partner what to do") },
 				{ TEXT("Fire"), TEXT("Shoot") },
+				{ TEXT("Fire.Key"), TEXT("Shoot, without a mouse") },
+				{ TEXT("Aim.Key"), TEXT("Aim, without a mouse") },
 				{ TEXT("Holster"), TEXT("Put the gun away (hold: mask)") },
 				{ TEXT("ShoulderSwap"), TEXT("Switch shoulder") },
 				{ TEXT("FireMode"), TEXT("Single shot or automatic") },
@@ -241,8 +249,9 @@ namespace
 				{ TEXT("MenuMove.Right"), TEXT("Right") },
 				{ TEXT("MenuAccept"), TEXT("Choose") },
 				{ TEXT("MenuBack"), TEXT("Back") },
-				{ TEXT("MenuPrevious"), TEXT("Page before") },
-				{ TEXT("MenuNext"), TEXT("Next page") } };
+				{ TEXT("MenuPrevious"), TEXT("Previous page") },
+				{ TEXT("MenuNext"), TEXT("Next page") },
+				{ TEXT("WatchScene"), TEXT("Watch the scene again") } };
 			if (const FString* Found = Plain.Find(Binding))
 			{
 				return *Found;
@@ -285,7 +294,7 @@ namespace
 				}
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(250.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
+					SNew(SBox).WidthOverride(230.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
 				];
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
 				[
@@ -317,7 +326,7 @@ namespace
 				if (Binding.Context != Section)
 				{
 					Section = Binding.Context;
-					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : TEXT("At all times");
+					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : Section == BCInput::ContextScene ? TEXT("Beside a scene") : TEXT("At all times");
 					List->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
 				}
 				const FName Key(*FString::Printf(TEXT("key%d"), Index));
@@ -425,7 +434,7 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(0.32f)[ Side ]
 				],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}

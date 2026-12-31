@@ -115,6 +115,7 @@ public:
 	virtual FString GetPersonName() const override { return Identity.Name; }
 	virtual bool IsAliveAndUp() const override;
 	virtual FName GetWeaponId() const override;
+	virtual bool IsEssential() const override { return Spawned.bEssential; }
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
 	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
 	virtual void ReleaseCommand() override;
@@ -167,6 +168,8 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
+	/** Server, twice a second: lets go when the ground has come, and puts back whoever fell. */
+	void WatchGround();
 
 protected:
 	UFUNCTION() void OnRep_Identity();
@@ -202,6 +205,8 @@ private:
 	void StartRagdoll(const AActor* By);
 	/** A body that lies must not lie in the floor. */
 	void LiftOutOfGround();
+	/** Server: set down in a room or on a bridge that is not there yet, they stay where they are until it is. */
+	bool bWaitsForGround = false;
 	void MarkTaken(uint8 Bits);
 	bool MayAct(const APawn* By) const;
 
@@ -243,4 +248,6 @@ private:
 	mutable IBCCombatantInterface* CombatantFound = nullptr;
 	/** Movement of somebody on the move: 0 near a player. */
 	float MoveInterval = 0.f;
+	/** Part of what the rays for light and reflections meet, on this machine. */
+	bool bInRays = true;
 };

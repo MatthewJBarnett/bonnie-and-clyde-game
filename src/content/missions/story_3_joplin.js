@@ -42,7 +42,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   label('told'),talk(`blanche: Thank you for telling me the truth, Bonnie. Nobody else has.
    blanche: But Buck wants to go with his brother, and I won't leave Buck. So I'm coming too.`),
   label('go'),
-  cut('',[shot('ghost_town',[-26,6,30],'@tuttle',5,`wd_jones: Clyde! A man in a Model T is coming! He has something big with three legs on the back seat!
+  cut('',[shot('ghost_town',[-17,5,28],'@tuttle',5,`wd_jones: Clyde! A man in a Model T is coming! He has something big with three legs on the back seat!
     tuttle: Buck Barrow? I'm Lemuel Tuttle, from the Cimarron Sentinel.
     tuttle: The Governor wants a photograph in the newspaper of a prisoner whom she has pardoned.`,{lookUp:2,fov:36}),
    shot('@buck',[.8,1.5,1.6],'@buck',5,`buck: That's me. Where do you want me to stand?
@@ -60,7 +60,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    blanche: It was standing there when we came, Mr. Tuttle. We don't know whose it is.`)]],[talk(`tuttle: I've got it! Just the two of you, and the empty town behind you. It's a very good picture.`)]),jump('farewell'),
   label('flash'),talk(`clyde: Shall I hold that lamp for you, Mr. Tuttle?
    tuttle: Yes, please, young man! Hold it as high as you can!`,{with:'tuttle'}),
-  use('@clyde_ford','Take off the brake of the Ford','Your Ford is in the picture, and its number plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes',{hold:4,timeLimit:26,music:'tension',onFail:{flags:{st_plate_noted:true}},say:`tuttle: Eight, nine... Did something move behind that wall?
+  use('@clyde_ford','Take off the brake of the Ford','Your Ford is in the picture, and its license plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes',{hold:4,timeLimit:26,music:'tension',onFail:{flags:{st_plate_noted:true}},say:`tuttle: Eight, nine... Did something move behind that wall?
    clyde: I didn't see anything, sir.`}),
   ...branch([['st_plate_noted',talk(`tuttle: And ten! Oh dear. You moved the lamp, young man. Your arm is in the picture, and there's a car as well.
    tuttle: And that was my last plate. We'll have to print this one.`)]],[talk(`tuttle: And ten! That's a very good picture. You held the lamp very still, young man.`)]),
@@ -163,7 +163,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   label('front'),st('rob',{at:'joplin_jeweler',min:40,timeLimit:90,objective:'Take the money for the rent and leave before he can telephone the police. Do not hurt him',onFail:{heat:1.5},failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
   label('out'),
   go('joplin_quarry','Drive to the quarry for a picnic with the others',{inVehicle:true,checkpoint:true,music:'romance'}),
-  cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd_jones: This camera was in the car, Bonnie. There are eight pictures left in it.
+  cut('',[shot('joplin_quarry',[10,3,17],'joplin_quarry',5,`wd_jones: This camera was in the car, Bonnie. There are eight pictures left in it.
     bonnie: Then let's take some, W.D.! I want pictures of all of us together.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),thing('cigar','cigar',F('joplin_quarry',4,8),'W.D.\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, not loaded')],place:[act('wd_jones',F('joplin_quarry',-3,10),'bonnie')]}),
   st('photograph',{key:'clyde',objective:'First picture: Clyde with his car'}),
   st('collect',{keys:['prop_gun'],objective:'Second picture: take the shotgun, and pretend that you are robbing Clyde'}),
@@ -176,15 +176,15 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   st('minigame',{game:'photo',opts:{subject:'bonnie',difficulty:1},objective:'Hold still for the picture'}),
 cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bonnie! You look like a real gangster!
     bonnie: Don't show it to anybody, W.D.! My mother would be horrified!`,{near:'joplin_quarry',fov:36}),
-   shot('joplin_quarry',[-30,10,38],'joplin_quarry',5,`blanche: Did you hear that whistle? What does it mean?
-    buck: This is a quarry, honey. They blow a whistle before... Everybody run! They're going to blow up the rock!`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-6,12)),BLANCHE(F('joplin_quarry',-8,12))]}),
-  st('collect',{keys:['the_camera','gun_bag','hamper'],timeLimit:35,checkpoint:true,music:'chase',objective:'The workers are going to blow up the rock behind you. Take the camera and the guns, and run',onFail:{flags:{st_picnic_buried:true}},spawn:[{...thing('the_camera','camera_film',F('joplin_quarry',-3,10),'The camera'),quest:true},{...thing('gun_bag','satchel',F('joplin_quarry',12,16),'Bag of guns'),quest:true},{...thing('hamper','sandwich',F('joplin_quarry',-13,17),'Lunch'),quest:true}],say:`bonnie: I need the camera!
+   shot('joplin_quarry',[-15,9,26],'joplin_quarry',5,`blanche: Did you hear that whistle? What does it mean?
+    buck: This is a quarry, honey. They blow a whistle before... Everybody run! They're going to blow up the rock!`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-4,10)),BLANCHE(F('joplin_quarry',-6,10))]}),
+  st('collect',{keys:['the_camera','gun_bag','hamper'],timeLimit:35,checkpoint:true,music:'chase',objective:'The workers are going to blow up the rock behind you. Take the camera and the guns, and run',onFail:{flags:{st_picnic_buried:true}},spawn:[{...thing('the_camera','camera_film',F('joplin_quarry',-3,10),'The camera'),quest:true},{...thing('gun_bag','satchel',F('joplin_quarry',12,16),'Bag of guns'),quest:true},{...thing('hamper','sandwich',F('joplin_quarry',-9,15),'Lunch'),quest:true}],say:`bonnie: I need the camera!
    clyde: Leave it! Take the guns!`}),
   st('enter',{vehicle:'photo_ford',failMessage:'The rock came down on you.',objective:'Hide behind something',timeLimit:25}),
   ...branch([['st_picnic_buried',talk(`wd_jones: I saved the camera and the guns, Bonnie. But our lunch is under the rocks.`)]]),
   cut('',[shot('joplin_quarry',[10,3,14],'joplin_quarry',4,`buck: Clyde, you're white from head to foot!
     bonnie: Let's take a picture of all of us like this, before we wash!`,{fov:40}),
-   shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
+   shot('joplin_quarry',[0,6,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
     blanche: Take it without me, please. If the police ever find that picture, I want to be able to say that I wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
   use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:0}),
   go(F('joplin_quarry',-3,10),'You have ten seconds. Stand with the others',{onFoot:true,radius:3,timeLimit:10,onFail:{flags:{st_last_blurred:true}}}),
@@ -250,16 +250,16 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    shot('dallas_station',[-12,2,18],'dallas_station',4,`Newsboy: Newspaper! See Bonnie Parker, the gangster woman who smokes cigars! Bonnie and Clyde, with pictures!`,{to:[4,0,-4]}),
    shot('@bonnie',[.5,1.4,1.3],'@bonnie',5,`bonnie: I don't even smoke cigars! That was a joke. And now my mother will see this.`,{near:'dallas_station',fov:28,to:[0,0,-.2]})],{music:'blues',spawn:[thing('paper','road_map',F('dallas_station',5,8),'Newspaper'),ped('newsboy','man_town',F('dallas_station',3,8),{name:'News-seller',behavior:'work',essential:true})]}),
   st('collect',{keys:['paper'],objective:'Take a newspaper'}),
-  go('dallas_theatre','Walk to the Palace cinema, where they are showing the pictures too',{}),
+  go('dallas_theatre','Walk to the Palace movie theater, where they are showing the pictures too',{}),
   cut('Palace Movie House',[
    shot('dallas_theatre',[5,3,11],'dallas_theatre',5,`Newsreel: The police in Joplin, Missouri, have found these pictures of the criminals Bonnie and Clyde!
     Newsreel: This is Clyde Barrow, the killer, and this is his girlfriend with her cigar!`,{lookUp:5}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',4,`woman_row: She's so small! She doesn't look dangerous at all.
-    man_row: She helped to kill two policemen, Mildred. Of course she's dangerous.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',3,2),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',4,2),{name:'Her husband',behavior:'sit',essential:true})]}),
-  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The cinema has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[5,3,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
+    man_row: She helped to kill two policemen, Mildred. Of course she's dangerous.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',2,6),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',3,6),{name:'Her husband',behavior:'sit',essential:true})]}),
+  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The theater has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[7,7,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
   ...branch([['st_seen_palace',[talk(`woman_row: Harold, that's her! That's Bonnie Parker! She was sitting right next to me!
    usher: Miss! Put those pictures back! They belong to the cinema!
-   bonnie: It's my face! Nobody asked me!`),go(R('dallas_theatre',-60),'The people in the cinema have recognised you. Run away with the pictures',{onFoot:true,timeLimit:45,music:'chase',onFail:{heat:1}})]]],[talk(`usher: Miss, where are all the pictures of Bonnie Parker?
+   bonnie: It's my face! Nobody asked me!`),go(R('dallas_theatre',-60),'The people in the theater have recognized you. Run away with the pictures',{onFoot:true,timeLimit:45,music:'chase',onFail:{heat:1}})]]],[talk(`usher: Miss, where are all the pictures of Bonnie Parker?
    bonnie: I'm sorry, I didn't notice any pictures.`)]),
   go(B('dallas_paper',0,4),'Go to the back door of the Dallas Dispatch, the newspaper'),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the back door'}),
@@ -305,12 +305,12 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   go('dallas_boxing','Deliver the newspapers. Clyde is waiting for you behind the boxing gym',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'news_truck'}]}),
   cut('',[shot('@clyde',[1.1,1.5,1.8],'@clyde',6,`clyde: Did they promise to write that you don't smoke cigars?
     bonnie: The reporter did. We'll see if her editor prints it.`,{near:'dallas_boxing',fov:32})],{music:'romance',place:[act('clyde',F('dallas_boxing',4,6),'bonnie')]})],
- rewards:{money:0,sympathy:2,fame:15,items:{},unlock:{flags:{st_famous:true}}},medals:[{id:'phantom',text:'Do not be recognised',test:'stealth'},{id:'gentle',text:'Harm nobody',test:'noKills'}],
+ rewards:{money:0,sympathy:2,fame:15,items:{},unlock:{flags:{st_famous:true}}},medals:[{id:'phantom',text:'Do not be recognized',test:'stealth'},{id:'gentle',text:'Harm nobody',test:'noKills'}],
  news:{headline:'"I DO NOT SMOKE CIGARS"',body:'Bonnie Parker came to this newspaper on Monday night to correct a mistake. She says she does not smoke cigars, and that the picture was a joke.'}}),
 
 mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_developed',{
  giver:giver('Remy Thibodeaux','man_town','shreveport_docks','remy_thibodeaux'),
- blurb:'You need a new car. In Ruston, Louisiana, you steal one from an undertaker, and he follows you.',
+ blurb:'You need a new car. In Gibsland, Louisiana, you steal one from an undertaker, and he follows you.',
  setup:{hour:12.5,weather:'clear',heat:0,character:'clyde',teleport:'gibsland_store',companions:['wd_jones','buck','blanche']},
  stages:[
   talk(`remy: I know where you can get a car. A black Chevrolet is standing at the corner next to the feed store. The owner always leaves the key in it.

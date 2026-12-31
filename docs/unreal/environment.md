@@ -84,7 +84,7 @@ Lumens from lamp makers' lists of 1930 to 1934 and later measurements, rounded. 
 | `globe_300` `flood_500` | 4300, 9000 | 2850, 2950 | bank lobby, garage, yard |
 | `street_1000 street_2500 street_4000 street_6000` | 1000 to 6000 | 2650 to 2850 | side street, small town, city, Elm Street |
 | `marquee_bulb` | 75 | 2400 | theatre edge, 25 cm apart |
-| `neon_red neon_blue neon_green` | 300, 150, 220 a metre | colour | tube 15 mm, about 5000 cd/m2 for red. No yellow or white neon in 1933 |
+| `neon_red neon_blue neon_green` | 300, 150, 220 a metre | colour | tube 15 mm, about 5000 cd/m2 for red. White and other colors need coated tubes, which came about 1933; we use none |
 | `headlamp` `spot_lamp` | 400, 420 | 2800 | inside a reflector, for spot lights: the beam reaches 20,000 candela |
 | `tail_lamp` `signal_red` | 10, 25 | red glass | |
 | `searchlight` `locomotive` | 20,000, 3500 | 3000, 2900 | prison towers, engines |

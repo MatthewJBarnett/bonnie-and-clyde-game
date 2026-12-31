@@ -1,5 +1,7 @@
 #include "BCUISubsystem.h"
 
+#include "BCCsv.h"
+#include "BCDates.h"
 #include "BCTestMap.h"
 
 #include "BCCoreTags.h"
@@ -8,6 +10,7 @@
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
+#include "BCNotes.h"
 #include "BCUISettings.h"
 #include "BCUIStyle.h"
 #include "BCUIWidgets.h"
@@ -65,13 +68,63 @@ void UBCUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		return;
 	}
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UBCUISubsystem::Tick), 0.f);
+	Notes = MakeShared<FBCNotes>(*this);
 }
 
 void UBCUISubsystem::Deinitialize()
 {
 	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	Notes.Reset();
 	Detach();
 	Super::Deinitialize();
+}
+
+void UBCUISubsystem::HideNames()
+{
+	TArray<TPair<FString, FString>> Swaps;
+	for (FBCCrewView& Member : Hud.Crew)
+	{
+		const APlayerState* Player = Member.Player.Get();
+		const FString Real = Player ? Player->GetPlayerName() : Member.Name;
+		if (!Real.IsEmpty())
+		{
+			Swaps.Emplace(Real, Member.CastId.IsNone() ? FString(TEXT("A friend")) : GetCastName(Member.CastId));
+		}
+	}
+	const auto Swap = [&Swaps](FString& Text)
+	{
+		for (const TPair<FString, FString>& Pair : Swaps)
+		{
+			Text.ReplaceInline(*Pair.Key, *Pair.Value);
+		}
+	};
+	for (FBCCrewView& Member : Hud.Crew)
+	{
+		Swap(Member.Name);
+	}
+	for (FBCUIMarker& Marker : Hud.Markers)
+	{
+		Swap(Marker.Label);
+	}
+	for (FBCWorldSign& Sign : Hud.Signs)
+	{
+		Swap(Sign.Text);
+		Swap(Sign.Sub);
+	}
+	for (FBCUIPrompt& Prompt : Hud.Prompts)
+	{
+		Swap(Prompt.Text);
+	}
+	Swap(Hud.PromptName);
+	Swap(Hud.Objective.Text);
+	for (FBCToast& Toast : Toasts)
+	{
+		Swap(Toast.Text);
+	}
+	for (FBCSubtitleLine& Line : Subtitles)
+	{
+		Swap(Line.Speaker);
+	}
 }
 
 APlayerController* UBCUISubsystem::GetController() const
@@ -112,6 +165,7 @@ UBCOnlineServiceBase* UBCUISubsystem::GetOnline() const
 
 bool UBCUISubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Interface);
 	APlayerController* Controller = GetController();
 	UWorld* World = Controller ? Controller->GetWorld() : nullptr;
 	const bool bUsable = World && World->IsGameWorld() && World->HasBegunPlay() && !World->bIsTearingDown && Controller->IsLocalController();
@@ -159,6 +213,10 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	UpdateCurtain(DeltaTime);
 	TeachFirstSteps(DeltaTime);
 	UpdatePause();
+	if (Notes.IsValid())
+	{
+		Notes->Tick(DeltaTime);
+	}
 	return true;
 }
 
@@ -248,6 +306,11 @@ void UBCUISubsystem::Detach()
 		}
 	}
 	bPausedByUs = false;
+	if (IBCPlayerInterface* Player = Pages.IsEmpty() ? nullptr : Cast<IBCPlayerInterface>(Bound.Get()))
+	{
+		// The pages go without a word, and the controller may stay.
+		Player->SetInputBlocked(UISource, false);
+	}
 	EventHandles.Reset();
 	if (UBCOnlineServiceBase* Online = OnlineSource.Get())
 	{
@@ -312,6 +375,7 @@ void UBCUISubsystem::BindInput(APlayerController* Controller)
 	Input->BindAction(Keys->GetAction(BCInput::Map), ETriggerEvent::Started, this, &UBCUISubsystem::OnMapKey);
 	Input->BindAction(Keys->GetAction(BCInput::Journal), ETriggerEvent::Started, this, &UBCUISubsystem::OnJournalKey);
 	Input->BindAction(Keys->GetAction(BCInput::PhotoMode), ETriggerEvent::Started, this, &UBCUISubsystem::OnPhotoKey);
+	Input->BindAction(Keys->GetAction(BCInput::TellUs), ETriggerEvent::Started, this, &UBCUISubsystem::OnTellKey);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingStart);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Completed, this, &UBCUISubsystem::OnPingStop);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnPingStop);
@@ -361,6 +425,15 @@ void UBCUISubsystem::OnJournalKey()
 	if (CanUseGameKeys())
 	{
 		OpenPage(EBCUIPage::Journal);
+	}
+}
+
+void UBCUISubsystem::OnTellKey()
+{
+	// Also in a scene. On a page the letter belongs to whoever types; there F8 and the pause page do the same.
+	if (Notes.IsValid() && Pages.IsEmpty() && bTitleDone)
+	{
+		Notes->Begin();
 	}
 }
 
@@ -817,14 +890,53 @@ bool UBCUISubsystem::AreHandsFull() const
 	return Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able;
 }
 
+void UBCUISubsystem::AskChoice()
+{
+	// One page for all questions. The one that was put away waits behind every other: whoever holds E at a till gets the list of the till.
+	const APlayerController* Controller = GetController();
+	FBCUIChoice NewChoice;
+	FBCUIChoice Waiting;
+	bool bWaiting = false;
+	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting](IBCUIProvider& Provider)
+	{
+		FBCUIChoice One;
+		if (!Provider.GetUIChoice(Controller, One))
+		{
+			return false;
+		}
+		if (One.Id == ChoicePutAway)
+		{
+			Waiting = MoveTemp(One);
+			bWaiting = true;
+			return false;
+		}
+		NewChoice = MoveTemp(One);
+		return true;
+	});
+	if (!bChoice && bWaiting)
+	{
+		bChoice = true;
+		NewChoice = MoveTemp(Waiting);
+	}
+	else if (!bChoice)
+	{
+		ChoicePutAway = NAME_None;
+	}
+	Choice = MoveTemp(NewChoice);
+}
+
 void UBCUISubsystem::PollPages()
 {
 	const APlayerController* Controller = GetController();
 
-	FBCUIChoice NewChoice;
-	bChoice = VisitProviders([Controller, &NewChoice](IBCUIProvider& Provider) { return Provider.GetUIChoice(Controller, NewChoice); });
-	Choice = MoveTemp(NewChoice);
+	const FName TillList = TEXT("interact");
+	AskChoice();
 	const bool bChoiceOpen = Pages.ContainsByPredicate([](const FOpenPage& Open) { return Open.Page == EBCUIPage::Choice; });
+	if (bChoice && ChoiceShown == TillList && Choice.Id != TillList)
+	{
+		// The other way round: a question of the mission or of an officer takes the page, and the list is over instead of coming back later under somebody's finger.
+		RunAction(TEXT("choice.leave"), TillList);
+	}
 	if (!bChoice)
 	{
 		ChoiceShown = NAME_None;
@@ -845,17 +957,27 @@ void UBCUISubsystem::PollPages()
 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
-		else if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
+		else if (ChoicePutAway != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
 		{
 			ChoiceShown = Choice.Id;
-			ChoiceAgain = 20.f;
+			ChoicePutAway = NAME_None;
 			OpenPage(EBCUIPage::Choice);
 		}
 	}
 	else if (bChoiceOpen)
 	{
 		ChoiceShown = Choice.Id;
-		ChoiceAgain = 20.f;
+		// Fetched back by hand from the pause page.
+		ChoicePutAway = ChoicePutAway == Choice.Id ? FName() : ChoicePutAway;
+	}
+	else if (Hud.Custody == EBCCustody::Held)
+	{
+		// An officer asks, and his patience has an end: no map, paper or shop lies over that question.
+		const EBCUIPage Top = GetPage();
+		if (Top == EBCUIPage::Shop || Top == EBCUIPage::Map || Top == EBCUIPage::Journal || Top == EBCUIPage::Newspaper || Top == EBCUIPage::Pockets)
+		{
+			PageClosed(Top);
+		}
 	}
 
 	FBCUIShop NewShop;
@@ -1000,6 +1122,11 @@ void UBCUISubsystem::OpenPage(EBCUIPage Page)
 		CloseDownTo(Already + 1);
 		return;
 	}
+	if (Page == EBCUIPage::Choice)
+	{
+		// Whoever opens it has just got a question, and the page must not begin with an older one.
+		AskChoice();
+	}
 	if (UBCPageWidget* Widget = Layout->PushPage(Page))
 	{
 		FOpenPage& Open = Pages.AddDefaulted_GetRef();
@@ -1050,7 +1177,9 @@ bool UBCUISubsystem::IsInTitle() const
 
 bool UBCUISubsystem::IsBusy() const
 {
-	return Curtain > 0.f || Hud.TitleLife > 0.f || Hud.HintLife > 0.f || Hud.bHidden
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetPlayWorld());
+	const APawn* Me = GetPerson();
+	return Curtain > 0.f || Hud.TitleLife > 0.f || Hud.HintLife > 0.f || Hud.bHidden || (Missions && Me && Missions->IsHushed(Me->GetActorLocation()))
 		|| Subtitles.ContainsByPredicate([](const FBCSubtitleLine& Line) { return !Line.bAmbient; })
 		|| Toasts.ContainsByPredicate([](const FBCToast& Toast) { return Toast.Age < 2.5f; });
 }
@@ -1120,7 +1249,11 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 			Life->RequestEndTalk();
 		}
 		RunAction(TEXT("choice.leave"), Choice.Id);
-		ChoiceAgain = 20.f;
+		if (Choice.Id != TEXT("interact"))
+		{
+			ChoiceAgain = 20.f;
+			ChoicePutAway = Choice.Id;
+		}
 		break;
 	case EBCUIPage::Briefing:
 		RunAction(TEXT("mission.decline"), Mission.Id);
@@ -1198,6 +1331,11 @@ void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, 
 	if (Text.IsEmpty())
 	{
 		return;
+	}
+	LastToast = Text;
+	if (Notes.IsValid())
+	{
+		Notes->Remember(TEXT("message: ") + Text);
 	}
 	// The same words again only stay longer. A newer one of the same kind takes the place of one that has been read, never of one that has just come.
 	FBCToast* Toast = Toasts.FindByPredicate([Key, &Text](const FBCToast& Item) { return Item.Text == Text || (!Key.IsNone() && Item.Key == Key && Item.Age > 1.6f); });
@@ -1441,10 +1579,10 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 		{ EKeys::Gamepad_LeftShoulder, TEXT("LB") }, { EKeys::Gamepad_RightShoulder, TEXT("RB") }, { EKeys::Gamepad_LeftTrigger, TEXT("LT") }, { EKeys::Gamepad_RightTrigger, TEXT("RT") },
 		{ EKeys::Gamepad_LeftTriggerAxis, TEXT("LT") }, { EKeys::Gamepad_RightTriggerAxis, TEXT("RT") }, { EKeys::Gamepad_LeftThumbstick, TEXT("L3") }, { EKeys::Gamepad_RightThumbstick, TEXT("R3") },
 		{ EKeys::Gamepad_DPad_Up, TEXT("\u2191") }, { EKeys::Gamepad_DPad_Down, TEXT("\u2193") }, { EKeys::Gamepad_DPad_Left, TEXT("\u2190") }, { EKeys::Gamepad_DPad_Right, TEXT("\u2192") },
-		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
+		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_LeftX, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
 		{ EKeys::LeftMouseButton, TEXT("Left click") }, { EKeys::RightMouseButton, TEXT("Right click") }, { EKeys::MiddleMouseButton, TEXT("Middle click") }, { EKeys::Mouse2D, TEXT("Mouse") },
 		{ EKeys::MouseScrollUp, TEXT("Wheel up") }, { EKeys::MouseScrollDown, TEXT("Wheel down") }, { EKeys::Escape, TEXT("Esc") }, { EKeys::SpaceBar, TEXT("Space") },
-		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::LeftAlt, TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, TEXT("Backspace") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
+		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::RightShift, TEXT("Right Shift") }, { EKeys::Enter, PLATFORM_MAC ? TEXT("Return") : TEXT("Enter") }, { EKeys::LeftAlt, PLATFORM_MAC ? TEXT("Option") : TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, PLATFORM_MAC ? TEXT("Delete") : TEXT("Backspace") }, { EKeys::Comma, TEXT(",") }, { EKeys::Period, TEXT("Period") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
 		{ EKeys::Up, TEXT("\u2191") }, { EKeys::Down, TEXT("\u2193") }, { EKeys::Left, TEXT("\u2190") }, { EKeys::Right, TEXT("\u2192") } };
 	if (const FString* Found = Short.Find(Key))
 	{
@@ -2162,7 +2300,10 @@ void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
 		DayShown = Day;
 		return;
 	}
-	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty())
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
+	const APawn* Me = GetPerson();
+	// Nor over a death: "3 weeks later" can wait a minute.
+	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty() || (Missions && Me && Missions->IsHushed(Me->GetActorLocation())))
 	{
 		// When there is nothing in front of it. The title of a chapter says the date itself.
 		if (Hud.TitleLife > 0.f && Hud.TitleSub == Date)
@@ -2172,7 +2313,7 @@ void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
 		return;
 	}
 	DayShown = Day;
-	ShowTitleCard(Date, Passed >= 700 && Passed < 760 ? FString(TEXT("Two years later. Clyde came home from prison four weeks ago.")) : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
+	ShowTitleCard(Date, Passed >= 700 && Passed < 760 ? FString(TEXT("Two years later")) : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
 }
 
 void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
@@ -2188,8 +2329,8 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 	if (State)
 	{
 		const FDateTime Date = State->GetDate();
-		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
+		const FString TimeNow = BCDates::TimeText(Date.GetHour(), Date.GetMinute() / 5 * 5);
+		Hud.ClockText = BCDates::LongText(Date) + TEXT(", ") + TimeNow;
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		if (const FString Note = Story && State->IsDateWaiting() ? Story->GetDateNote() : FString(); !Note.IsEmpty())
 		{
@@ -2198,9 +2339,9 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		}
 		if (const FString Outside = Story ? Story->GetRememberedDate() : FString(); !Outside.IsEmpty())
 		{
-			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Outside, Date.GetHour(), Date.GetMinute() / 5 * 5);
+			Hud.ClockText = Outside + TEXT(", ") + TimeNow;
 		}
-		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()));
+		TellNewDate(State->GetDateDay(), BCDates::Text(Date));
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{
@@ -2277,7 +2418,10 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 		if (Hud.HintLife > 0.f)
 		{
 			Hud.HintAge += DeltaTime;
-			if (Hud.HintAge > Hud.HintLife)
+			const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetPlayWorld());
+			const APawn* Me = GetPerson();
+			// Advice goes when somebody dies in front of it.
+			if (Hud.HintAge > Hud.HintLife || (Missions && Me && Missions->IsHushed(Me->GetActorLocation())))
 			{
 				Hud.HintLife = 0.f;
 			}

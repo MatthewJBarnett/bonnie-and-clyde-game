@@ -1,5 +1,7 @@
 #include "BCOnlineSubsystem.h"
 
+#include "BCSaveFolder.h"
+
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLanBeacon.h"
@@ -94,18 +96,21 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
 	// In a packaged game the saved folder may lie inside the app: gone with the next version, and not always writable.
-	FString Base = FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Online"));
+	FString Base = BCSaveFolder::Root() / TEXT("Online");
+	bool bShared = true;
 #if WITH_EDITOR
 	// "Play Grapevine.command" asks for the saves of the app, so that a game begun there goes on in the app. Tests never do.
 	if (!FParse::Param(FCommandLine::Get(), TEXT("BCAppSaves")))
 	{
 		Base = FPaths::ProjectSavedDir() / TEXT("Online");
+		bShared = false;
 	}
 #endif
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
 	{
 		Base += TEXT("_") + FPaths::MakeValidFileName(User).Left(20);
+		bShared = false;
 	}
 	IPlatformFile& Disk = FPlatformFileManager::Get().GetPlatformFile();
 	for (int32 Copy = 1; Copy <= 8 && !FolderLock; ++Copy)
@@ -114,6 +119,11 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		Folder = Copy == 1 ? Base : FString::Printf(TEXT("%s_%d"), *Base, Copy);
 		Disk.CreateDirectoryTree(*Folder);
 		FolderLock = Disk.OpenWrite(*(Folder / TEXT("in_use")), false, false);
+	}
+	if (bShared && FolderLock && Folder == Base)
+	{
+		// Only the copy that holds the folder: two at the same time would both bring the same games.
+		BCSaveFolder::TakeOver(Folder);
 	}
 	LoadProfile();
 
@@ -435,6 +445,37 @@ FString UBCOnlineSubsystem::GetCode() const
 	return Crew ? Crew->GetCode() : FString();
 }
 
+FString UBCOnlineSubsystem::GetJoinLine(bool bPrivateNetwork) const
+{
+	const FString Code = GetCode();
+	const UWorld* World = GetWorld();
+	if (Code.IsEmpty() || bInternet || !World || World->GetNetMode() != NM_ListenServer || GetAccess() == EBCJoinAccess::Solo)
+	{
+		return FString();
+	}
+	TArray<FString> Mine;
+	FBCLanBeacon::GetOwnAddresses(Mine);
+	const FString* Usable = Mine.FindByPredicate([bPrivateNetwork](const FString& One) { return One.StartsWith(TEXT("100.")) == bPrivateNetwork; });
+	if (!Usable)
+	{
+		return FString();
+	}
+	// The usual port goes without saying. The engine takes the next one when another program has it.
+	UNetDriver* Driver = World->GetNetDriver();
+	const TSharedPtr<const FInternetAddr> Local = Driver ? Driver->GetLocalAddr() : nullptr;
+	const int32 Port = Local.IsValid() ? Local->GetPort() : 0;
+	return Code + TEXT("@") + *Usable + (Port > 0 && Port != UBCOnlineSettings::Get().GamePort ? FString::Printf(TEXT(":%d"), Port) : FString());
+}
+
+void UBCOnlineSubsystem::CopyJoinLine(bool bPrivateNetwork)
+{
+	const FString Line = GetJoinLine(bPrivateNetwork);
+	if (!Line.IsEmpty())
+	{
+		FPlatformApplicationMisc::ClipboardCopy(*Line);
+	}
+}
+
 void UBCOnlineSubsystem::CopyInvite()
 {
 	const FString Code = GetCode();
@@ -575,7 +616,7 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 	Recovery = ERecovery::None;
 	bConnecting = false;
 	SearchCode.Reset();
-	SetState(Plan.bTakeover ? EBCOnlineState::Migrating : EBCOnlineState::Opening, Plan.bTakeover ? TEXT("You are the new host. The others will follow.") : TEXT("Opening the world"));
+	SetState(Plan.bTakeover ? EBCOnlineState::Migrating : EBCOnlineState::Opening, Plan.bTakeover ? TEXT("You are the new host: the game now runs on your computer. The others will follow.") : TEXT("Opening the world"));
 
 	if (Plan.Access != EBCJoinAccess::Solo && Beacon.IsValid())
 	{
@@ -1512,7 +1553,7 @@ void UBCOnlineSubsystem::TakeOver()
 	}
 	BCSave::WriteFile(GetSavePath(Next.Save.GameId), Next.Save);
 	SavedCacheAt = -1000.0;
-	OnNotice.Broadcast(TEXT("You are the host now."), false);
+	OnNotice.Broadcast(TEXT("You are the host now. The game runs on your computer."), false);
 	OldTicket = Ticket;
 	OldAddress = CurrentAddress;
 	bBlindTakeover = bHostLost;
@@ -1786,6 +1827,10 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 				Entry.HoursPlayed = static_cast<float>(Save.Seconds / 3600.0);
 				Entry.Players = Save.Players;
 				Entry.bFromAnotherHost = Save.bFromAnotherHost;
+				if (const FBCSaveSection* Door = Save.bFromAnotherHost ? nullptr : Save.Sections.Find(BCSave::AccessSection))
+				{
+					Entry.Access = static_cast<EBCJoinAccess>(FMath::Clamp(FCString::Atoi(*Door->Text), 0, 3));
+				}
 			}
 			else
 			{
@@ -1808,7 +1853,7 @@ bool UBCOnlineSubsystem::SaveGame()
 	}
 	if (int32 Crew = 0; !GetReplay(Crew).IsNone())
 	{
-		OnNotice.Broadcast(TEXT("Replayed missions aren't saved. Your own game is safe."), false);
+		OnNotice.Broadcast(TEXT("The game isn't saved while you replay something. Your own game is safe."), false);
 		return false;
 	}
 	Mode->Capture();
@@ -1841,7 +1886,7 @@ bool UBCOnlineSubsystem::StartReplay(FName Mission)
 	Mode->Capture();
 	if (!Mode->SaveToDisk())
 	{
-		OnNotice.Broadcast(TEXT("Your game couldn't be saved, so you can't replay the mission right now."), true);
+		OnNotice.Broadcast(TEXT("Your game couldn't be saved, so you can't replay anything right now."), true);
 		return false;
 	}
 	SavedCacheAt = -1000.0;

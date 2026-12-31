@@ -7,6 +7,7 @@
 
 #include "BCGameFramework.h"
 #include "BCGameUserSettings.h"
+#include "BCQuiet.h"
 #include "BCLog.h"
 #include "BCTestMap.h"
 #include "Camera/CameraActor.h"
@@ -54,6 +55,17 @@ namespace BCLook
 	/** Seconds over which the time of a frame is averaged, before the picture. */
 	constexpr double MeasureSeconds = 3.0;
 	constexpr double LongestWait = 240.0;
+	/** Seconds after the usual ones that a place may take to come to rest. */
+	constexpr double LongestRest = 45.0;
+
+	/** Pictures and times are those of the level itself, without the steps that BCFrameKeeper takes for 60 a second. */
+	void KeepLevel(bool bOn)
+	{
+		if (IConsoleVariable* Keeper = IConsoleManager::Get().FindConsoleVariable(TEXT("bc.FrameKeeper")))
+		{
+			Keeper->Set(bOn ? 0 : 1, ECVF_SetByConsole);
+		}
+	}
 
 	enum class EStage : uint8
 	{
@@ -70,6 +82,9 @@ namespace BCLook
 		FString Id;
 		double Ms = 0.0;
 		double GpuMs = 0.0;
+		/** The longest frame of the measurement, and the seconds until the place was quiet. */
+		double Worst = 0.0;
+		double Waited = 0.0;
 		FString Note;
 		TArray<FColor> Thumb;
 	};
@@ -95,9 +110,9 @@ namespace BCLook
 		EStage Stage = EStage::WaitForGame;
 		double StageStart = 0.0;
 		double LastFrame = 0.0;
-		double SumMs = 0.0;
-		double SumGpu = 0.0;
-		int32 Frames = 0;
+		TArray<double> Frames;
+		TArray<double> Gpu;
+		FBCQuiet Quiet;
 		int32 View = INDEX_NONE;
 		int32 Width = 0;
 		int32 Height = 0;
@@ -345,6 +360,7 @@ namespace BCLook
 		Json->WriteValue(TEXT("width"), Run.Width);
 		Json->WriteValue(TEXT("height"), Run.Height);
 		Json->WriteValue(TEXT("weather"), Run.bWeather);
+		Json->WriteValue(TEXT("times"), TEXT("medians of three seconds, taken when the place was quiet; until 31 December 2026 09:20 UTC they were means, ten seconds after a jump"));
 		Json->WriteValue(TEXT("notes"), Run.Notes);
 		Json->WriteArrayStart(TEXT("views"));
 		for (const FShot& Shot : Run.Shots)
@@ -353,6 +369,8 @@ namespace BCLook
 			Json->WriteValue(TEXT("id"), Shot.Id);
 			Json->WriteValue(TEXT("frame_ms"), Shot.Ms);
 			Json->WriteValue(TEXT("gpu_ms"), Shot.GpuMs);
+			Json->WriteValue(TEXT("longest_ms"), Shot.Worst);
+			Json->WriteValue(TEXT("quiet_after_s"), Shot.Waited);
 			Json->WriteValue(TEXT("notes"), Shot.Note);
 			Json->WriteObjectEnd();
 		}
@@ -374,6 +392,7 @@ namespace BCLook
 		Active.Reset();
 		FTSTicker::GetCoreTicker().RemoveTicker(Done->Ticker);
 		UGameViewportClient::OnScreenshotCaptured().Remove(Done->Captured);
+		KeepLevel(false);
 		SaveSheet(*Done);
 		SaveReport(*Done);
 		if (UWorld* World = Done->World.Get())
@@ -768,6 +787,7 @@ namespace BCLook
 				else
 				{
 					SendWeather(Run, World, TextOf(View, TEXT("weather")));
+					Run.Quiet.Reset();
 					Enter(EStage::Settle);
 				}
 			}
@@ -776,17 +796,23 @@ namespace BCLook
 			if (!Run.bWeather || InStage > Number(View, TEXT("soak"), 0.0))
 			{
 				SendWeather(Run, World, TextOf(View, TEXT("weather")));
+				Run.Quiet.Reset();
 				Enter(EStage::Settle);
 			}
 			break;
 		case EStage::Settle:
 			// Shaders, textures, exposure and bounced light need time. Then the camera is set once more, on a body that has come to rest.
-			if (InStage > Number(View, TEXT("settle"), 10.0))
+			// And as long as grass, pieces of the map or shaders are still being made, longer; not for ever.
+			if (const FString Busy = Run.Quiet.Ask(World); InStage > Number(View, TEXT("settle"), 10.0) && (Busy.IsEmpty() || InStage > Number(View, TEXT("settle"), 10.0) + LongestRest))
 			{
+				Run.Shots.Last().Waited = InStage;
+				if (!Busy.IsEmpty())
+				{
+					Note(Run, FString::Printf(TEXT("WAITED IN VAIN, %.0f s, the times are too long: %s"), InStage, *Busy));
+				}
 				Aim(Run, World, *Player, *Camera);
-				Run.SumMs = 0.0;
-				Run.SumGpu = 0.0;
-				Run.Frames = 0;
+				Run.Frames.Reset();
+				Run.Gpu.Reset();
 				Run.LastFrame = 0.0;
 				Enter(EStage::Measure);
 			}
@@ -794,16 +820,19 @@ namespace BCLook
 		case EStage::Measure:
 			if (Run.LastFrame > 0.0)
 			{
-				Run.SumMs += (Now - Run.LastFrame) * 1000.0;
-				Run.SumGpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles());
-				++Run.Frames;
+				Run.Frames.Add((Now - Run.LastFrame) * 1000.0);
+				Run.Gpu.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 			}
 			Run.LastFrame = Now;
 			if (InStage > MeasureSeconds)
 			{
 				FShot& Shot = Run.Shots.Last();
-				Shot.Ms = Run.SumMs / FMath::Max(1, Run.Frames);
-				Shot.GpuMs = Run.SumGpu / FMath::Max(1, Run.Frames);
+				Run.Frames.Sort();
+				Run.Gpu.Sort();
+				Shot.Ms = Run.Frames.Num() ? Run.Frames[Run.Frames.Num() / 2] : 0.0;
+				Shot.GpuMs = Run.Gpu.Num() ? Run.Gpu[Run.Gpu.Num() / 2] : 0.0;
+				Shot.Worst = Run.Frames.Num() ? Run.Frames.Last() : 0.0;
+				UE_LOG(LogBC, Display, TEXT("BC.Look: %s: frame %.1f ms, GPU %.1f, longest %.0f, quiet after %.0f s%s%s"), *Shot.Id, Shot.Ms, Shot.GpuMs, Shot.Worst, Shot.Waited, Shot.Note.IsEmpty() ? TEXT("") : TEXT(". "), *Shot.Note);
 				Enter(EStage::Picture);
 				FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Look_%s.png"), *Shot.Id), false, false);
 			}
@@ -872,6 +901,7 @@ namespace BCLook
 		Active->Folder = (IFileManager::Get().DirectoryExists(*Docs) ? Docs / TEXT("look") : FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Look"))) / Active->Round;
 		IFileManager::Get().MakeDirectory(*Active->Folder, true);
 		Active->StageStart = FPlatformTime::Seconds();
+		KeepLevel(true);
 		Active->Captured = UGameViewportClient::OnScreenshotCaptured().AddStatic(&OnPicture);
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 		UE_LOG(LogBC, Display, TEXT("BC.Look: %d views, pictures go to %s"), Active->Views.Num(), *Active->Folder);

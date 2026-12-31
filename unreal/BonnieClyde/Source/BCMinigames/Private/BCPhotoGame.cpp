@@ -65,7 +65,7 @@ float ABCPhotoGame::GetView(const UBCMinigamePlayerComponent& Me) const
 
 FString ABCPhotoGame::GetHelp(bool bGamepad) const
 {
-	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click: flash powder   Click: shutter");
+	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click or Shift: flash powder   Click: shutter");
 }
 
 bool ABCPhotoGame::Setup()
@@ -476,7 +476,7 @@ void ABCPhotoGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComp
 		Painter.Line(FVector2D(0.0, -34.0), FVector2D(0.0, 0.0), BCInk::Paper, 4.f);
 		Painter.Line(FVector2D(Apart, 0.0), FVector2D(Apart, 34.0), FLinearColor(0.9f, 0.6f, 0.15f, 0.9f), 4.f);
 	}
-	Painter.Text(FVector2D(0.0, 62.0), Focus < 10.f ? FString::Printf(TEXT("%.1f m"), Focus) : FString::Printf(TEXT("%.0f m"), Focus), 18.f, BCInk::Paper);
+	Painter.Text(FVector2D(0.0, 62.0), FString::Printf(TEXT("%.0f ft"), Focus * 3.2808f), 18.f, BCInk::Paper);
 
 	for (int32 Plate = 0; Plate < (State.bOwn ? UBCFilmComponent::Exposures : 6); ++Plate)
 	{

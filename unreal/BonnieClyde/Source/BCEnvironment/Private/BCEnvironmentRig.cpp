@@ -1,5 +1,6 @@
 #include "BCEnvironmentRig.h"
 
+#include "BCCsv.h"
 #include "BCEnvironmentComponent.h"
 #include "BCEnvironmentSettings.h"
 #include "BCGameFramework.h"
@@ -37,6 +38,7 @@ namespace
 		TEXT("With a step r.Shadow.Virtual.ResolutionLodBiasDirectional must be the same as ...DirectionalMoving, or shadows get sharper and softer in turns."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarPlaces(TEXT("bc.Places"), 1, TEXT("1: every part of the country has its own dirt, air and wear (DefaultBCEnvironment.ini, Places). 0: the same everywhere."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarGroundDust(TEXT("bc.GroundDust"), 1.f, TEXT("Dust that wheels, hooves and wind keep in the lowest metres over dry ground, so that a street gets depth. 0: none."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarNoon(TEXT("bc.Noon"), 1.f, TEXT("Under a high sun the picture is exposed for walls and faces as well as for the ground. 0: for the ground alone, which prints noon like evening."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarShelterDry(TEXT("bc.Shelter.Dry"), 1, TEXT("1: while nothing falls and nothing is wet the map of the roofs is made anew after 55 m and not after 35."), ECVF_Default);
 
 	// How much of the finer surfaces is worked out: DefaultScalability.ini, EffectsQuality. The names are those of MPC_BC_World.
@@ -480,6 +482,7 @@ void ABCEnvironmentRig::SetScalar(FName Name, double Value)
 
 void ABCEnvironmentRig::Tick(float DeltaSeconds)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Weather);
 	Super::Tick(DeltaSeconds);
 	UBCEnvironmentComponent* Environment = UBCEnvironmentComponent::Get(this);
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
@@ -815,7 +818,15 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	// a third below OutdoorEV. The histogram looks at the bright half of the picture, so in the open it always rests on this limit. With a low sun one looks into the light: there
 	// the old limit stays, or the sky would burn out.
 	const double HighSun = Smooth(11.0, 14.5, OutdoorEV);
-	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + FMath::Lerp(0.4, -0.33, HighSun), 7.5));
+	// That meter lies flat on the road. At noon in May the sun stands at 79 degrees: the road gets 114,000 lux, a wall on average 27,000. Whoever photographs a street holds the
+	// meter upright; halfway between the two the road is bright without burning out, and houses and faces are to be seen.
+	const double Through = BCClimate::LightThrough(Clean);
+	const double Altitude = FMath::DegreesToRadians(FMath::Clamp(Sky.SunAltitude, 5.0, 90.0));
+	const double Flat = FMath::Max(1.0, (SunPart * Left.Beam + SkyPart * Left.Sky) * Through);
+	// Mean over all directions a wall can face; half the sky; half of a ground that sends back a quarter.
+	const double Upright = (SunPart * Left.Beam / FMath::Tan(Altitude) / UE_DOUBLE_PI + 0.5 * SkyPart * Left.Sky) * Through + 0.125 * Flat;
+	const double Noon = FMath::Clamp(0.5 * FMath::LogX(2.0, Upright / Flat), -1.1, 0.0) * HighSun * FMath::Clamp(1.0 - Scene.Snow, 0.0, 1.0) * FMath::Clamp(static_cast<double>(CVarNoon.GetValueOnGameThread()), 0.0, 1.5);
+	Settings.AutoExposureMaxBrightness = static_cast<float>(FMath::Max(OutdoorEV + FMath::Lerp(0.4, -0.33, HighSun) + Noon, 7.5));
 	Settings.bOverride_AutoExposureLowPercent = true;
 	// At night most of the picture is black. Measured there, every lamp is eight stops too bright and burns out; the eye goes by the lit places.
 	Settings.AutoExposureLowPercent = FMath::Lerp(55.f, 78.f, Night);
@@ -827,7 +838,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.AutoExposureSpeedDown = 1.1f;
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
-	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.45 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
+	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.70 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;
 
 	// ---- lens and film: an uncoated 1930s lens and a fine-grained modern print, kept below what one would notice
 	const float Look = bNewsreel ? 1.f : FMath::Clamp(Tuning->FilmLook, 0.f, 1.f);

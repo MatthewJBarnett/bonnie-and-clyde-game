@@ -17,7 +17,7 @@ const DRAIN=road('dallas_boxing',-70,30);
 const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'driving',date:'March 1932',
  giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:0,heatMax:2},
  blurb:'A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.',
- setup:{hour:21,weather:'clear'},
+ setup:{hour:22,weather:'clear'},
  spawn:[res('tully','worker','Tully Banks','tully_banks',at('west_dallas_scrap',2,1),{behavior:'work'})],
  stages:[
   {type:'dialogue',with:'tully',lines:[
@@ -62,9 +62,9 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
   {type:'dialogue',lines:[['bonnie',"That driver was a policeman, Clyde. I think this is a police captain's car.",{any:"That driver was a policeman. I think this is a police captain's car.",bonnie:"That driver was a policeman, {other}. I think this is a police captain's car.",nelson:"That driver was a cop, so this must be a captain's car. Now I want to steal it even more."}],['clyde',"Tully should have told us that. We'll take it anyway.",{any:true,if:{party:2},dillinger:"Good. The police won't stop a car that belongs to their own captain.",ma_barker:"Tully should have told us that. I'll have a word with that man when we get back."}]]},
   {type:'minigame',game:'hotwire',opts:{difficulty:2,vehicle:'packard'},objective:'Wire the Packard'},
   {type:'enter',vehicle:'packard',objective:'Get in the Packard',onDone:{heat:1.6}},
-  {type:'lose',key:'beatcar',distance:150,objective:'Lose the police car that is following you',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('beatcop','deputy','Patrolman',road('dallas_speakeasy',-40,-14),{behavior:'drive'}),car('beatcar','ford_police',road('dallas_speakeasy',-42,-14),{driver:'beatcop'})],
+  {type:'lose',key:'beatcar',distance:150,objective:'Lose the police car that is following you',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('beatcop','deputy','Patrolman',road('dallas_speakeasy',-40,-14),{behavior:'drive'}),car('beatcar','ford_police',road('dallas_speakeasy',-64,-14),{driver:'beatcop'})],
    say:[['bonnie','That policeman keeps saluting us. He must think the captain is in the car.',{any:true,kelly:'That policeman is saluting us. Do you think he has recognized me?'}],['clyde',"Then he'll stop saluting when he gets close enough to see us.",{any:true,if:{party:2}}],['A voice from the back',"Please help me! I'm locked under the back seat!"]]},
-  {type:'interact',at:DRAIN,prompt:'Lift out the back seat',hold:0,objective:'Somebody is hidden under the back seat. Stop at the mouth of the storm drain and let him out',music:'tension'},
+  {type:'interact',at:DRAIN,prompt:'Lift out the back seat',hold:2,objective:'Somebody is hidden under the back seat. Stop at the mouth of the storm drain and let him out',music:'tension'},
   {type:'dialogue',with:'arlo',checkpoint:true,spawn:[ped('arlo','man_town','Arlo Finney',road('dallas_boxing',-66,26),{essential:true,behavior:'follow',resident:'arlo_finney'})],lines:[
    ['arlo',"Thank you. My name is Arlo Finney, and I'm the bookkeeper at the Blue Lantern. Captain Roy Teller of the Dallas police locked me in here. He was going to drown me in the river tonight."],
    ['clyde',"So this is Captain Teller's car? Why does he want to kill you?",{any:true,st_clair:"So this is Captain Teller's car? I told the newspapers in New York about captains like him. Why does he want to kill you?",ma_barker:'Captain Teller did this to you? You poor man! Why does he want to kill you?',nelson:"So this is Captain Teller's car? I hate cops like that. Why does he want to kill you?"}],
@@ -94,16 +94,16 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
   label('opal'),
   {type:'escort',key:'arlo',at:'dallas_paper',objective:'Take Arlo to the Dallas Dispatch',failIf:[{dead:'arlo'}],spawn:[res('opal','woman_town','Opal Reeves','opal_reeves','dallas_paper')]},
   {type:'dialogue',with:'opal',lines:[
-   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
+   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on January fourteenth?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
    ['opal',"That's good enough for me. Sit down at my desk, Mr. Finney, and tell me everything. You'll be safe here."]]},
   jump('home'),
   label('dunning'),
-  {type:'escort',key:'arlo',at:'dallas_barber',objective:"Bring Arlo to Moses Tate's back room to meet Sergeant Dunning",failIf:[{dead:'arlo'}],spawn:[res('dunning','deputy','Sgt. Walt Dunning','walt_dunning',at('dallas_barber',1,-2),{behavior:'sit',weapon:'revolver'}),res('moses','man_town','Moses Tate','moses_tate',at('dallas_barber',-1,1),{behavior:'work'})]},
+  {type:'escort',key:'arlo',at:'dallas_barber',objective:"Bring Arlo to Moses Tate's back room to meet Sergeant Dunning",failIf:[{dead:'arlo'}],spawn:[res('dunning','deputy','Sgt. Walt Dunning','walt_dunning',at('dallas_barber',1,-2),{behavior:'sit',weapon:'revolver'}),res('moses','man_town','Moses Tate','moses_tate',{...at('dallas_barber',-1,1),side:'in'},{behavior:'work'})]},
   {type:'dialogue',with:'dunning',lines:[
    ['moses',"I've closed the shop so you can talk. Sergeant Dunning is waiting for you in the back."],
    ['dunning','You stole a police car, Barrow. I ought to arrest you.',{any:'You stole a police car. I ought to arrest you.'}],['clyde','First listen to Mr. Finney, Sergeant. Captain Teller has been taking bribes, and he can prove it.',{any:true,st_clair:"First listen to Mr. Finney, Sergeant. I've known police captains who took bribes, so I believe him. And he can prove it."}],
-   ['arlo','On the ninth of February Captain Teller broke this shop\'s window himself. Then he made Moses Tate pay him two dollars and a quarter for it.'],
-   ['dunning',"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, Barrow. I won't arrest you tonight.",{any:"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, all of you. I won't arrest you tonight."}]]},
+   ['arlo','On February ninth Captain Teller broke this shop\'s window himself. Then he made Moses Tate pay him two dollars and a quarter for it.'],
+   ['dunning',"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, Barrow. I won't arrest you tonight.",{any:"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, all of you. I won't arrest you tonight."}]]},
   jump('home'),
   label('freight'),
   {type:'escort',key:'arlo',at:'dallas_station',objective:'Get Arlo to the freight yard behind Union Terminal',failIf:[{dead:'arlo'}],spawn:[ped('bull','guard','Railroad bull',at('dallas_station',24,12),{behavior:'wander',weapon:'bat'})]},
@@ -388,7 +388,7 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
    ['stan','A big explosion will blow out the fire. For this we use nitroglycerin. We call it soup. I need you to drive two crates of it to Kilgore. Do not drop it, and do not brake hard.'],
    ['bonnie','What happens if we hit a bump?',{any:true,kelly:"I'm not frightened, I'm only asking. What happens if we hit a bump?"}],['stan','It can explode and kill you. Little Josef will go with you. He has driven nitroglycerin for six years.'],
    ['josef',"There were three of us who did this job. The other two are dead. So please drive as I tell you."]]},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where did that dog go?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
+  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,34),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where did that dog go?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
   {type:'enter',vehicle:'truck',objective:'Get behind the wheel of the truck',checkpoint:true},
   {type:'choice',prompt:'There are two ways to Kilgore. The men have been trapped since four this morning.',options:[
    {id:'hills',text:'The mountain road by Hot Springs: shorter, but full of curves',goto:'hills'},
@@ -443,7 +443,7 @@ josef: Take your foot off the gas, and let the truck roll until it stops. Do not
   label('blow'),
   {type:'plant',item:'dynamite',at:at('kilgore_field',-10,-8),fuse:9,objective:'Put the nitroglycerin at the wellhead and run',music:'tension'},
   {type:'survive',seconds:11,objective:'Take cover and wait for the explosion'},
-  {type:'cutscene',title:'Quiet',shots:[shot(at('kilgore_field',20,20),[5,1.6,6],at('kilgore_field',-10,-8),6,[['rusk',"The fire is out! You've saved the well!"]],{fov:48,move:[-1,.4,-1]})]},
+  {type:'cutscene',title:'Quiet',shots:[shot(at('kilgore_field',20,20),[5,1.6,6],at('kilgore_field',14,14),6,[['rusk',"The fire is out! You've saved the well!"]],{fov:48,move:[-1,.4,-1]})]},
   jump('mourn','dr_well_blown'),
   jump('one','dr_ansel_lost'),
   {type:'dialogue',with:'rusk',lines:[['rusk',"I would have let those two men die to save my well. I'm glad you didn't let me."],['josef','In six years this is the first time that everybody goes home alive.'],['rusk','Clem Yoder owns a sixteenth of this well. It\'s worth a lot of money now. I\'ll go to Boise City and tell him myself.']],onDone:{flags:{dr_yoders_rich:true}}},
@@ -467,7 +467,7 @@ const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side'
  giver:{name:'Moses Tate',preset:'man_town',location:'dallas_barber',resident:'moses_tate'},requires:{afterDay:275,heatMax:2},
  blurb:"At midnight Lila Fontaine will sing one song on the border radio station, live. The police have arrested her saxophone player, and she needs somebody to drive her there.",
  setup:{hour:22.5,weather:'clear'},
- spawn:[res('moses','man_town','Moses Tate','moses_tate',at('dallas_barber',1,1),{behavior:'work'})],
+ spawn:[res('moses','man_town','Moses Tate','moses_tate',{...at('dallas_barber',1,1),side:'in'},{behavior:'work'})],
  stages:[
   {type:'dialogue',with:'moses',lines:[
    ['moses',"Do you know Lila Fontaine, the singer at the Jazz Hall? Tonight at midnight the border radio station will let her sing one song. People can hear that station from Canada to Cuba."],
@@ -698,7 +698,7 @@ maddox: Stand still, son. You're under arrest.`),spawn:[res('maddox','deputy','C
   {type:'lose',key:'copcar',distance:160,objective:"Shake Chief Maddox's patrol car",music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
    say:[['virgil',"I'm going to be sick!"],['hollis',"Take your mask off first, Virgil!"],['clyde',"Be quiet, both of you! I'm trying to drive!",{any:true,nelson:"Be QUIET, both of you! It's hard enough to drive with the police behind me!"}]]},
   {type:'goto',at:'commerce_mine',radius:28,inVehicle:true,objective:'Hide the car in the old mine tunnel',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
-   spawn:[car('milk','truck_flatbed',at('commerce_mine',18,14),{color:0xe8e8e2})],say:[['clyde',"The police know this car now, so we'll leave it here. We'll drive back in that white truck.",{any:true}]]},
+   spawn:[car('milk','truck_flatbed',at('commerce_mine',16,25),{color:0xe8e8e2})],say:[['clyde',"The police know this car now, so we'll leave it here. We'll drive back in that white truck.",{any:true}]]},
   {type:'escape',heatBelow:1,objective:'Wait in the dark until the police stop looking',music:'tension'},
   {type:'interact',at:at('commerce_mine',14,12),prompt:'Open the sack by lantern light',hold:0,objective:'Open the sack and look at the jewels'},
   {type:'dialogue',with:'hollis',lines:[
@@ -904,7 +904,7 @@ Capt. Roy Teller: They're going through the hangar! Drive around it and stop the
   label('dawn'),
   {type:'dialogue',with:'mag3',lines:[['mag3',"Do you know what day it is? It's Tuesday. Captain Teller has nobody to show for his nine police cars, so he'll want his envelopes more than ever. He begins in Deep Ellum, at nine o'clock."]]},
   {type:'goto',at:road('dallas_pawn',4,14),radius:14,checkpoint:true,music:'town',objective:"Captain Teller always begins his round at Sol Adler's pawn shop in Deep Ellum. Drive there",spawn:[res('sol_tue','banker','Sol Adler','sol_adler',at('dallas_pawn',1,14)),res('moses_tue','man_town','Moses Tate','moses_tate',at('dallas_pawn',3,15))]},
-  {type:'dialogue',with:'moses_tue',lines:[['sol_tue',"He telephoned at seven. This week he wants double."],['moses_tue',"I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."],
+  {type:'dialogue',with:'moses_tue',lines:[['sol_tue',"He telephoned at seven. This week he wants double."],['moses_tue',"I have paid him every Tuesday for nine years. I added it up last night. It comes to the price of a barbershop."],
    ['clyde',"What happens if nobody comes out?",{any:true}],['sol_tue',"If one of us does not come out, he breaks a window."],['moses_tue',"And if none of us comes out? He has only the one stick."]]},
   {type:'collect',keys:['tue_a','tue_b','tue_c','tue_d'],timeLimit:200,checkpoint:true,music:'tension',objective:"The envelopes are already lying on four doorsteps. Pick them up, push the money back under the doors, and tell everybody to stay inside before Captain Teller comes",failMessage:'Captain Teller has taken the first envelope, and the others have lost their courage.',
    spawn:[pick('tue_a','registered_mail',road('dallas_pawn',4,14),'Envelope from the pawn shop: $30'),pick('tue_b','registered_mail',road('dallas_barber',4,14),'Envelope from the barber: $24.50'),pick('tue_c','registered_mail',road('dallas_market',6,24),'Envelope from the market: $40'),pick('tue_d','registered_mail',road('dallas_jazz',4,16),'Envelope from the Jazz Hall: $50')].map(p=>({...p,quest:true})),

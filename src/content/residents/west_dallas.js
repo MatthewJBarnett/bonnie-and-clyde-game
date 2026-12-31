@@ -37,7 +37,7 @@ cumie_barrow|Cumie Barrow|woman_town|58|f|barrow_station|barrow_station|loyal pi
 & henry_barrow husband 85; emma_parker the other mother 35; eli_greer pastor 65; walt_dunning fair, for a policeman 35; bessie_tate trades eggs 45; tully_banks feeds him, scolds him 25; roy_teller hates the ground he parks on -75; cole_sutter what he did to her boy -95; nell_ortega neighbor 55; jeb_moon chases him out of the hen house -10; frank_hamer prays about him -30
 g There are red beans on the stove. Sit down and eat some.
 g Wipe your feet before you come in. I just washed that floor.
-w You can sleep here whenever you need to. In return you'll help me with the washing and the hens.
+w You can sleep here whenever you need to. In return you'll help me with the wash and the hens.
 c You're not welcome here. Get off my land.
 m I'm feeding the hens. If you want breakfast, bring me the eggs from the shed.
 n Keep your voice down. The police drive past the station two or three times a night, and they listen.
@@ -138,7 +138,7 @@ q I keep two account books. One shows what people owe me. The other shows what I
 + sm_driving_08 The county tried to send my brother Tomás to Mexico on that bus, and he was born here. Thank you for bringing him home.
 > clem_yoder Clem Yoder has a grocery in Boise City. We write to each other about prices, and he gives his customers credit too.
 > harlan_whitlock I asked Mr. Whitlock's bank for a loan of twelve dollars, and they refused me.
-! lore search:west_dallas_store | The room behind the flour sleeps six. People who hid here have pencilled their names on the wall since 1914: union men, a deserter, two sisters, a priest. The last two entries are only initials: C.B. and B.P.
+! lore search:west_dallas_store | The room behind the flour sleeps six. People who hid here have penciled their names on the wall since 1914: union men, a deserter, two sisters, a priest. The last two entries are only initials: C.B. and B.P.
 ? item groceries 2 | The delivery truck didn't come, and eleven families get their food from me on credit. If you bring me two baskets of groceries, I can open tomorrow. | Thank you. That is enough to feed all eleven families tomorrow.
 
 lupe_ortega|Lupe Ortega|woman_town|33|f|wd_camp|wd_camp|poor kind gossip brave
@@ -154,7 +154,7 @@ c Go away. I have work to do, and I don't want you near my children.
 m The river is very cold in the morning, but the hotel wants its sheets by noon, so I start early.
 n Please be quiet. My little boy just fell asleep.
 o This one has lipstick on it and this one has blood on it. I wash for hotels, so I see everything.
-r Help me take the washing down! Start with the big sheets!
+r Help me take the wash down! Start with the big sheets!
 h The sheets dry in an hour today. I can wash twice as many.
 d The dust got on six dozen clean sheets. Now I have to wash them all again.
 x Nobody in this camp has any money, and you still stole from us.
@@ -205,7 +205,7 @@ g I can take a car apart in ninety minutes, and nobody will ever recognize it.
 w For you I'll do new plates, new paint and forged papers, and I'll do the papers free.
 c The yard's closed. Get out, or I'll let the dog loose.
 m I open at seven. If your car's stolen, bring it before that, while the street's empty.
-n Come in by the back gate with your lights off, and don't rev the engine.
+n Come in through the back gate with your lights off, and don't rev the engine.
 o Don't look at the welding flame! It'll hurt your eyes!
 r Rain rusts everything in this yard. Help me get a tarpaulin over those engines!
 h Don't sit on the cars today. The metal's hot enough to burn you.
@@ -219,6 +219,7 @@ q I've got a blue Ford back there, and I tell buyers the axle's broken. It isn't
 ! stash west_dallas_scrap+-9,7 $34 trust:30 | I don't trust banks, so I bury my money. It's in a coffee can in the back corner of the yard, under the dead Hudson.
 ! lore overhear:barrow_station | The car Tully will not sell is a light blue Ford that belonged to his brother. The brother died in it in Oklahoma. Tully starts the engine every Christmas.
 ? item wire_cutters 1 | I steal scrap from the cement works at night, and they've put up a new wire fence. Get me a good pair of wire cutters. | These will go right through that fence. Thanks.
++ enc_tully_drove I drove Curtis's car again on Sunday, once around the yard. It's easier now.
 
 wiley_tubbs|Wiley Tubbs|worker|57|m|home:west_dallas:south|cement_works|honest timid pious poor
 @ Gray all over with cement, thin coat, knotted handkerchief, looks at the ground as if he had dropped something.
@@ -274,7 +275,7 @@ q That Dr. Voss wants to listen to my lungs. If she asks for me, tell her you ha
 jeb_moon|Jeb Moon|drifter|36|m|hoover_camp|dallas_station|poor greedy gossip bitter
 @ Hollow-cheeked, good shoes gone through, an auctioneer's smile with nothing left to sell.
 ~ 1.02 1.1 Salesman's patter worn down to begging, and he can hear it himself.
-# Sold radios on instalments until his customers stopped paying. Sells names to the police for two dollars each.
+# Sold radios on installments until his customers stopped paying. Sells names to the police for two dollars each.
 * 0-6 home sleep; 6-7 home eat; 7-10 work beg; 10-14 dallas_market beg; 14-16 dallas walk; 16-20 home sit; 20-22 home sing; 22-24 home sleep; 9-12 west_dallas_church sit sun
 & ida_moon wife 55; cap_purdy camp law 20; henry_barrow lets him in the lean-to 35; roy_teller sells him names -10; gus_halloran moves him along 5; tully_banks buys his copper 15; opal_reeves nickel a story 20
 g Can you spare a nickel? I can tell you some news for it.
@@ -295,6 +296,7 @@ q Captain Teller pays for names. I've sold him some. I'm not proud of it.
 > cap_purdy Captain Purdy makes the rules in this camp. He doesn't trust me, because I have tobacco and no job.
 ! blackmail about:jeb_moon overhear:hoover_camp | Somebody at the Riverbank camp sells names to Captain Teller for two dollars each. It is Jeb Moon. He keeps the money in a sock, eight dollars for four names, and has not spent any of it.
 ? money 5 | If you lend me five dollars, I can buy a case of samples and work as a salesman again. I was good at it. Will you? | Thank you. I bought sixty brushes. I'm going to start selling them on Friday.
++ enc_jeb_sold You listened to my sales talk to the end! Nobody has done that in two years. I still haven't reported you.
 
 ida_moon|Ida Moon|woman_town|34|f|hoover_camp|hoover_camp|poor kind brave honest
 @ Freckled, rope belt, sleeves of a good silk blouse cut off and hemmed, a wedding ring on a string.
@@ -347,6 +349,7 @@ q I go to the station every day to meet the 10:05 train. I am waiting for my dau
 > gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so our people can climb on.
 ! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.
 ? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
++ enc_bull_turned A young man named Roy came through our camp. He was a railroad guard until he met you. He's looking for his father.
 
 mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|proud brave stubborn kind
 @ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a wrench she points with.
@@ -357,9 +360,9 @@ mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|prou
 g Is that your car? You brake too hard. The left front brake is worn out.
 g Watch where you step. I've got an engine in pieces all over this floor.
 w Sit down, Texas. Not on that chair, the leg's broken.
-c Get out of my workshop. This wrench is heavy and I'll use it.
+c Get out of my shop. This wrench is heavy and I'll use it.
 m Don't start a cold engine and drive straight off. Give it ten minutes, or you'll wreck it.
-n Hear that car out past the gin? It's a Ford V8 with a bad valve. I can tell from here.
+n Hear that car out past the gin? It's a Ford V-8 with a bad valve. I can tell from here.
 o Pass me the seven-sixteenths wrench. No, that's the half-inch. The smaller one.
 r Slow down before the corners in this rain, not in them. That's how people end up in the river.
 h Your fuel boils in this heat and the engine dies. Put a wet rag on the fuel pump and wait.
@@ -367,10 +370,10 @@ d Don't drive into that dust. It'll strip your paint and choke the engine.
 x You stole my tools. It took me twelve years to buy them, and I can't work without them.
 t You helped me out. Bring me your car any time and I'll fix it for nothing.
 k I killed a man once, in an accident on the track. I never got over it, and I didn't even mean to.
-p The police are on the levee road. Take the river track instead, and ease off the gas before the elm, because the bend is sharp.
+p The police are on the levee road. Take the river track instead, and ease off the gas before the elm, because the curve is sharp.
 q People ask why the best driver in Texas lives in a shack. All my money goes to my sister Lou.
 + sm_driving_04 There's a gap in the fence at turn two, where my car went through. Dr. Voss saved the leg, but the knee still hurts.
-+ sm_driving_11 I'm teaching people to drive now. My first pupil was my sister Lou, and she's already good.
++ sm_driving_11 I'm teaching people to drive now. My first student was my sister Lou, and she's already good.
 > lou_holloway My sister Lou says she sells brushes, but I've never seen one in our house. I'm worried about how she really makes money.
 > knuckles_doyle Knuckles Doyle has bet against me nine times and lost every time. I think he'll try to fix the next race.
 ! lore trust:40 | I'm almost blind in my left eye. It's been two years. That's why I only pass on the right. Nobody knows, not even Lou, and they'd ban me if they found out.

@@ -92,8 +92,8 @@ const deadOnly={
      > any`)},
   jump('after'),
   label('clock'),
-  {type:'sneak',at:at('grapevine_bank',-3,-2,'roof'),radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Climb up behind the bank to the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
-  {type:'interact',at:at('grapevine_bank',0,4,'roof'),prompt:'Hold back the minute hand',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
+  {type:'sneak',at:{loc:'grapevine_bank',dx:0,dz:-11,side:'back'},radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Get behind the bank to the works of the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
+  {type:'interact',at:{loc:'grapevine_bank',dx:0,dz:-10,side:'back'},prompt:'Open the clock box and hold back the wheel',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
    rent_b: We have to wait for the clock. Crisp said nobody shoots before it strikes.
    clyde: This hand is heavy! I can't hold it for long!
      > nelson: This hand is heavy! But I'm stronger than I look!
@@ -220,7 +220,7 @@ const receipts={
   {type:'eliminate',keys:['stair_man'],timeLimit:70,onFail:{heat:1.5},objective:'Gentry won, so his man is still on the fire escape. Put him to sleep with your fists before he calls down',checkpoint:true,music:'tension',
    spawn:[foe('stair_man','Gentry\'s man on the stairs',at('dallas_hotel',-3,-17,'back'),'bat')],say:L(`stair_man: Mr. Gentry said somebody would come up here tonight. Get back down!`)},
   label('climb'),
-  {type:'interact',at:at('dallas_hotel',0,-16,'roof'),prompt:'Force the service window off the fire escape',hold:0,objective:'Climb the fire escape behind the Annex and force the window',checkpoint:true},
+  {type:'interact',at:{loc:'dallas_hotel',dx:0,dz:-16,side:'back'},prompt:'Force the service window',hold:2,objective:'Go behind the Annex and force the service window',checkpoint:true},
   {type:'minigame',game:'safecrack',opts:{difficulty:3,time:75},objective:'Open Gentry\'s wall safe',say:L(`clyde: Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > blanche: He folds his clothes just like I do. That frightens me. Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > any
@@ -396,7 +396,7 @@ const paidInFull={
    {id:'camp',text:'Give him to Teddy and the men of the Hooverville',goto:'camp',effects:{flags:{bounty_gentry_worked:true},sympathy:5}},
    {id:'shoot',text:'Shoot him for the hundred and six men he had killed',goto:'shoot',effects:{flags:{bounty_gentry_dead:true},sympathy:-5}}]},
   label('hamer'),
-  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:0,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
+  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:1.5,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
      > any
    gentry: They'll hang me.
    bonnie: That's for a judge to decide.
@@ -447,12 +447,12 @@ const theCount={
      > dillinger: He's out. I know prisons, and nobody goes back into one. Why would he want to?
      > any
    moses_tate: Because of the other men. If one man in a squad runs, the warden punishes all of them. There are nineteen men in Reuben's squad, and he will not let them be beaten for him.
-   clyde: I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back.
+   clyde: I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back.
      > buck: I walked out of a Texas prison once, Moses, and my wife talked me into going back. So I understand him. But why are you asking us?
      > dillinger: I was in prison for nine years in Indiana, and even there we were afraid of Eastham. Why are you asking us?
      > floyd: I've done time myself, and men there said Eastham was the worst prison of all. Why are you asking us?
      > any: People say it's the worst prison in Texas. Why are you asking us?
-     > clyde: I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back.
+     > clyde: I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back.
    moses_tate: I am asking you because you know the way in. Will you drive him there tonight?
      > any: I am asking you because you can drive, and you are not afraid of the guards. Will you take him there tonight?
      > clyde: I am asking you because you know the way in. Will you drive him there tonight?`),
@@ -481,7 +481,7 @@ const theCount={
      > dillinger: It smells like the prison in Michigan City. The guards walk along both sides of the ditch. Stay low, Reuben, and don't talk.
      > any
    reuben: The light has gone past. Go now!`)},
-  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:0,objective:'Open the crawl space under the laundry'},
+  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:2,objective:'Open the crawl space under the laundry'},
   {type:'wait',seconds:10,objective:'Hold still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
    grady: I didn't report it, because I heard your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
@@ -707,7 +707,7 @@ const nobodyDown={
    bonnie: Did he say where he was taking them?
      > any
    ruby_lamar: No, but there was lead dust on his boots. And he told me to cut the crusts off one sandwich. That's how Joe likes it. He's very polite to a man he kidnapped.`),{with:'ruby_lamar',objective:'Talk to Ruby in the back room'}),
-  {type:'goto',at:'commerce_mine',radius:25,objective:'Drive out to the Lead and Zinc Mine',checkpoint:true,spawn:[foe('watch_a','Harbin lookout',at('commerce_mine',24,20),'rifle'),foe('watch_b','Harbin lookout',at('commerce_mine',-22,18),'shotgun',{behavior:'wander'}),car('harker_truck','truck_flatbed',at('commerce_mine',30,27),0,{color:0x5a3a2a})]},
+  {type:'goto',at:'commerce_mine',radius:25,objective:'Drive out to the Lead and Zinc Mine',checkpoint:true,spawn:[foe('watch_a','Harbin lookout',at('commerce_mine',32,32),'rifle'),foe('watch_b','Harbin lookout',at('commerce_mine',-22,18),'shotgun',{behavior:'wander'}),car('harker_truck','truck_flatbed',at('commerce_mine',30,27),0,{color:0x5a3a2a})]},
   {type:'choice',prompt:'You are carrying a box of dynamite, and one of the Harbins\' guards is coming to stop you. What do you tell him?',timeLimit:20,checkpoint:true,options:[
    {id:'powder',text:'"We work for the mine company. We have to blow up the old air tunnel."',goto:'powder'},
    {id:'maddox',text:'"The police are at the front of the mine. You should go and look."',goto:'maddox'},
@@ -738,7 +738,7 @@ const nobodyDown={
      > any
      > if party 2`)},
   {type:'goto',at:at('commerce_mine',-27,-36,'mine'),radius:7,onFoot:true,objective:'Follow the tunnel toward the lantern light',checkpoint:true,
-   spawn:[ped('wendt','man_town','Joe Wendt',at('commerce_mine',-30,-42),'sit',{essential:true}),foe('cobb','Cobb Harbin',at('commerce_mine',-24,-45),'sawed_off',{health:170,behavior:'idle'}),foe('jonah','Jonah Harbin',at('commerce_mine',-34,-39),'revolver',{behavior:'idle',essential:true})]},
+   spawn:[ped('wendt','man_town','Joe Wendt',at('commerce_mine',-30,-42,'mine'),'sit',{essential:true}),foe('cobb','Cobb Harbin',at('commerce_mine',-24,-45,'mine'),'sawed_off',{health:170,behavior:'idle'}),foe('jonah','Jonah Harbin',at('commerce_mine',-34,-39),'revolver',{behavior:'idle',essential:true})]},
   {type:'cutscene',title:'The hostage',shots:[near('wendt',[2.3,1.3,2.5],7,L(`wendt: Don't ask the union for two thousand dollars. There are only nineteen hundred and fifty in the fund. I know, because I keep the books.
    cobb: All right, Joe. We'll ask for nineteen hundred and fifty.`),{fov:36}),
     near('wendt',[-1.5,1.5,1.8],5,L(`bonnie: He isn't tied up. And he's telling them how much money to ask for.
@@ -817,7 +817,7 @@ const nobodyDown={
   label('done')],
  rewards:{money:110,sympathy:4,fame:4,items:{whiskey:1},unlock:{weapons:['dynamite']}},
  medals:[{id:'shift',text:'Finish in under 14 minutes',test:'time<840'},{id:'hardhat',text:'Finish unhurt',test:'noDamage'},{id:'steady',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
+ news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said nobody was in the mine.'},
  epilogue:'The miners kept their strike fund, and their children had milk.'};
 
 const blueCypress={
@@ -871,7 +871,7 @@ const blueCypress={
    lila_fontaine: He's at the Red River Docks, loading liquor. I'm coming with you.`),{with:'lila_fontaine'}),
   {type:'deliver',ped:'lila_fontaine',at:'shreveport_docks',objective:'Drive Lila to the Red River Docks',checkpoint:true,failIf:[{dead:'lila_fontaine'}],weather:'fog',
    spawn:[foe('rafferty','Nails Rafferty',at('shreveport_docks',-10,8),'colt45',{health:150}),foe('dock_a','Rafferty\'s loader',at('shreveport_docks',-20,14),'shotgun'),foe('dock_b','Rafferty\'s loader',at('shreveport_docks',-14,-15),'revolver'),foe('dock_c','Rafferty\'s loader',at('shreveport_docks',-26,-4),'thompson'),
-    car('rum_truck','truck_moonshine',at('shreveport_docks',-24,6),0),car('raff_buick','buick_roadster',at('shreveport_docks',-32,16),0,{color:0x6b1420})],
+    car('rum_truck','truck_moonshine',at('shreveport_docks',-24,6),0),car('raff_buick','buick_roadster',at('shreveport_docks',-26,31),0,{color:0x6b1420})],
    say:L(`lila_fontaine: When Charles hummed me the song, it had no ending. He must have finished it in that car. The old man was humming a part I'd never heard.`)},
   {type:'choice',prompt:'Rafferty is on the dock with three armed men. How will you get to him?',options:[
    {id:'sing',text:'Lila sings from the levee, to draw his men away. You sneak in behind them',goto:'sing'},
@@ -889,7 +889,7 @@ const blueCypress={
   label('clear'),
   {type:'eliminate',keys:['dock_a','dock_b','dock_c'],objective:'Fight Rafferty\'s men on the dock',checkpoint:true,failIf:[{dead:'lila_fontaine'},{dead:'rafferty'}]},
   label('run'),
-  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-32,16),'kilgore_field'],objective:'Catch Rafferty alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
+  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-26,31),'kilgore_field'],objective:'Catch Rafferty alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
      > nelson: Rafferty is running for the oil field! I can drive faster than he can!
      > any
    lila_fontaine: Don't shoot him! I want to talk to him first!`)},
@@ -924,7 +924,7 @@ const blueCypress={
   label('done')],
  rewards:{money:90,sympathy:3,fame:4,items:{gold_watch:1,cigarettes:3}},
  medals:[{id:'tempo',text:'Finish in under 15 minutes',test:'time<900'},{id:'tone',text:'Accuracy over 60%',test:'accuracy>60'},{id:'ride',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks last night. Its owner, a man named Rafferty, had left in a hurry. Fishermen heard shouting and a car driving away.'},
+ news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks last night. It belonged to a man named Rafferty. Fishermen heard shouting and a car driving away.'},
  epilogue:'Linus Ott died in November. Lila paid for his funeral, because he had told her the truth.'};
 
 const bayouKeeps={
@@ -981,7 +981,7 @@ const bayouKeeps={
    earl: It isn't mine!
    amos_kern: Your name is on the price tag, Earl. You stole that gun, and you blamed an innocent man.
    earl: You'll have to catch me first!`)},
-  {type:'chase',key:'earl',distance:12,path:[at('shreveport_fence',30,26),'shreveport_docks','kilgore_field'],objective:'Earl Tolbert is getting away in a truck with the machine gun. Catch him for the sheriff',music:'chase',checkpoint:true,failIf:[{dead:'earl'}],spawn:[foe('earl','Earl Tolbert',at('shreveport_fence',28,25),'sawed_off',{behavior:'drive',health:150,essential:true}),car('earl_truck','truck_flatbed',at('shreveport_fence',28,25),0,{driver:'earl'})]},
+  {type:'chase',key:'earl',distance:12,path:[at('shreveport_fence',30,26),'shreveport_docks','kilgore_field'],objective:'Earl Tolbert is getting away in a truck with the machine gun. Catch him for the sheriff',music:'chase',checkpoint:true,failIf:[{dead:'earl'}],spawn:[foe('earl','Earl Tolbert',at('shreveport_fence',25,30),'sawed_off',{behavior:'drive',health:150,essential:true}),car('earl_truck','truck_flatbed',at('shreveport_fence',25,30),0,{driver:'earl'})]},
   {type:'hold_up',key:'earl',objective:'Hold Earl at gunpoint for the sheriff',say:L(`earl: Let me go! I'll give you half of what I get for the gun!
    clyde: No. You wanted an innocent man to go to prison for it. We're waiting for the sheriff.
      > any`)},
@@ -1052,7 +1052,7 @@ const bayouKeeps={
   ending('river','The sheriff never found Nate Broussard. He lives in Remy\'s cabin across the bayou and helps him with the traps.'),
   label('done')],
  rewards:{money:15,sympathy:4,fame:3,items:{jerky:4,moonshine:2}},
- medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Accuracy over 60%',test:'accuracy>60'}],
+ medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Kill nobody',test:'noKills'}],
  news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said he could not explain it.'},
  epilogue:'Remy paid you fifteen dollars, as he had promised.'};
 
@@ -1076,7 +1076,7 @@ const wrongMan={
   ...recall('granny','ms_granny_friend',L(`granny_fitch: You were fair with me about my barrels, so I know I can trust you.`),null),
   {type:'goto',at:'stringtown_dance',radius:22,objective:'Drive to the dance platform at Stringtown, across from the jail',checkpoint:true,spawn:[ped('jailer','deputy','Jailer Orval Stubbs',at('stringtown_jail',-2,1),'sit',{weapon:'revolver',faction:'police',essential:true,resident:'orval_stubbs'}),ped('night_dep','deputy','Night deputy',at('stringtown_jail',18,15),'wander',{weapon:'shotgun',faction:'police'}),
     ped('crade','drifter','The prisoner',at('stringtown_jail',2,-3),'sit',{health:180})]},
-  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:0,objective:'Cut the telephone line behind the jail, so nobody can call for help'},
+  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:1.5,objective:'Cut the telephone line behind the jail, so nobody can call for help'},
   {type:'interact',key:'night_dep',prompt:'Take his ladder away',hold:3,checkpoint:true,failIf:[{kills:1}],objective:'The night deputy is climbing up to repair the line. Take his ladder away while he is up there',
    say:L(`night_dep: Hello down there! The telephone is dead. Hold the ladder for me, will you?
    clyde: Sure. Go on up.
@@ -1128,7 +1128,7 @@ const wrongMan={
    crade: The boy did me a favor. And Orrie Dace owes me money.`)},
   jump('quarry'),
   label('tie'),
-  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:0,say:L(`crade: You're making a mistake. I'll remember it.`)},
+  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:1.5,say:L(`crade: You're making a mistake. I'll remember it.`)},
   {type:'interact',at:at('state_line_store',4,3),prompt:'Ask about the Dace gang',hold:0,objective:'Ask the man in the store if he has seen the Dace gang',spawn:[ped('pump_man','worker','Counter man',at('state_line_store',4,1),'work')],
    say:L(`pump_man: The Daces? Yes, they were here an hour ago, three of them, with a young man in a cardigan. He told me he was a famous killer. They bought rope, and asked how to get to the Reddings Mill quarry.
    clyde: That was Hob. He's still pretending to be Crade. We have to get to that quarry.
@@ -1149,7 +1149,7 @@ const wrongMan={
    bonnie: You don't have a gun.
      > any
    crade: I'll take one of theirs.`)},
-  {type:'rescue',key:'hob',at:at('joplin_quarry',30,34),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
+  {type:'rescue',key:'hob',at:at('joplin_quarry',32,48),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
    say:L(`Orrie Dace: Who put out that light? Boys, where are you?
    crade: "And the light shineth in darkness." Good evening, Orrie. I'm Eulis Crade.
    Orrie Dace: That's him! That's the real one! Shoot him!
@@ -1235,14 +1235,14 @@ const belleRive={
    bonnie: That was a mistake.
      > any
      > blanche: That was a mistake. I pray about it every Sunday.`),null),
-  {type:'collect',keys:['clue_glass','clue_case','clue_book'],objective:'Search the house before supper is served, and find out who the detective is',timeLimit:200,failGoto:'toast',checkpoint:true,spawn:[item('clue_glass',at('plantation_house',-4,-3),'Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest\'s name'),item('clue_case',at('plantation_house',4,3),'Lou Marchetti\'s cigarette case, with a photograph of his three daughters and a bus ticket home'),item('clue_book',at('plantation_house',-3,3),'Guest book. Dr. Quarles has signed it with his left hand, very badly')],
+  {type:'collect',keys:['clue_glass','clue_case','clue_book'],objective:'Search the house before supper is served, and find out who the detective is',timeLimit:200,failGoto:'toast',checkpoint:true,spawn:[item('clue_glass',at('plantation_house',-4,-3),'Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest\'s name'),item('clue_case',at('plantation_house',4,3),'Lou Marchetti\'s cigarette case, with a photograph of his three daughters and a bus ticket home'),item('clue_book',at('plantation_house',-5,-1.2),'Guest book. Dr. Quarles has signed it with his left hand, very badly')],
    say:L(`bonnie: Somebody has taken fingerprints from our wine glasses, here in the pantry.
      > any
      > st_clair: There's powder on these glasses. Somebody has taken our fingerprints. The New York police used to do that to me.
    clyde: That must be the detective. Who can go in and out of the pantry without being noticed?
      > any
      > if party 2`)},
-  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon around it.
+  {type:'interact',at:at('plantation_house',3.8,-5.2,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon around it.
      > any
    bonnie: There's a police report with it. "Louisa Varner, maid. Last seen in the house of A. Rook, Natchez, 1930." The detective thinks Rook killed her.
      > any

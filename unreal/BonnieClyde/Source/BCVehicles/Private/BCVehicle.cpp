@@ -1,5 +1,6 @@
 #include "BCVehicle.h"
 
+#include "BCCsv.h"
 #include "BCEventSubsystem.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleMovementComponent.h"
@@ -416,6 +417,7 @@ void ABCVehicle::OnRep_Dents()
 
 void ABCVehicle::Tick(float DeltaSeconds)
 {
+	CSV_SCOPED_TIMING_STAT(BC, CarEach);
 	Super::Tick(DeltaSeconds);
 	if (!bModelReady)
 	{

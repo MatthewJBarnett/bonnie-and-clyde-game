@@ -861,7 +861,7 @@
    "I'm opening it! Please point that gun somewhere else!",
    "I only work here! It isn't my money!",
    "My hands are shaking! Give me a second!",
-   "There isn't anymore! That's everything!"
+   "There isn't any more! That's everything!"
   ]
  },
  {
@@ -3596,7 +3596,7 @@
   "role": "blanche",
   "event": "cover",
   "lines": [
-   "Get down here! Mind the broken glass!",
+   "Get down here! Watch out for the broken glass!",
    "Get down! Please, get down!",
    "Stay behind this wall with me!"
   ]
@@ -4053,7 +4053,7 @@
   "lines": [
    "Get in, folks. This car's old, but she runs fine.",
    "Is everybody in? Then I'll take the farm road.",
-   "Mind the eggs on the back seat. A lady gave them to us.",
+   "Watch out for the eggs on the back seat. A lady gave them to us.",
    "Let's go. I want to be out of town before dark.",
    "Close the door hard, or it opens on the corners."
   ]
@@ -7081,7 +7081,7 @@
    "town": "joplin"
   },
   "lines": [
-   "Hello. Mind the hill. It's steeper than it looks.",
+   "Hello. Watch out for the hill. It's steeper than it looks.",
    "Hello. Are you here about work at the mine?"
   ]
  },

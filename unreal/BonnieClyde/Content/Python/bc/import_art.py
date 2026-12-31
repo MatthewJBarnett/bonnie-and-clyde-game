@@ -2,6 +2,7 @@
 
 Reads   SourceArt/<area>/*.glb with catalog*.json, materials.json and textures/;  SourceArt/materials/<name>/<name>.json (tileable surfaces)
 Writes  /Game/Generated/Art/<area>/DA_<model>, SM_<model>, SM_<model>_<part>, Materials/, Textures/;  /Game/Generated/Surfaces/
+Animals get DA_<model> too (UBCAnimalAsset: the mesh, its clips and their speeds). Their _far1 and _far2 become levels of the same mesh.
 People (SourceArt/cast, SourceArt/characters) are imported by characters.py. Conventions for artists: docs/unreal/core.md.
 Safe to run again: only files that changed are imported. Force one with:  from bc import import_art; import_art.build(only='props/crate')"""
 import hashlib
@@ -23,7 +24,7 @@ VERSION = 2
 EAL = unreal.EditorAssetLibrary
 WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 
-SKIP = {'core', 'audio', 'cast', 'characters', 'materials', 'reference'}
+SKIP = {'core', 'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'materials', 'reference'}
 # Areas whose vertex colours are age (R random, G cavity, B grime, A wear), a tint, or wind.
 PAINT = {'buildings': 'kit', 'rail': 'kit', 'props': 'kit', 'furniture': 'tint', 'nature': 'wind'}
 # Tables that say so themselves in "_about" win over this.
@@ -287,6 +288,9 @@ def material(area, glb, gltf, row):
             return found, False
     painted = any('COLOR_0' in p.get('attributes', {}) for m in glb.list('meshes') for p in m.get('primitives', []))
     master, transparent = choose_master(area.name, name, slot, gltf, row, painted)
+    if master == 'Surface' and getattr(glb, 'skinned', False):
+        # Dust and grime are laid over the resting body, or they would swim over the coat with every step.
+        master = 'SurfaceSkinned'
     folder = area.assets
     largest = LARGEST.get(area.name, 2048)
     pbr = gltf.get('pbrMetallicRoughness', {})
@@ -354,7 +358,8 @@ def only_known(master, scalars, vectors, textures, switches):
 
 
 # Candela a square metre of what shines in the kits. Their own numbers are only relative. Sources: "Lamps" in docs/unreal/environment.md.
-SHINE = dict(bulb=9000., milk=2500., shade=400., window_lit=100., stained=40., neon=1800.)
+# An opal globe of 25 cm with 900 lumens in it has 1500 nits. As bright as a bare bulb it flared green (shots/app2_street_night.jpg).
+SHINE = dict(bulb=9000., milk=1500., shade=220., window_lit=100., stained=40., neon=1800.)
 
 
 def slot_values(slot, tint, master, scalars, vectors, switches, textures, pbr, road=False, name=''):
@@ -531,8 +536,22 @@ def surface_textures(name):
     return out
 
 
+def let_stream(textures):
+    """For one evening 35 ground pictures stayed in memory whole, 530 MB, because streets got the smallest ones. The cause is mended (bc/slice.py, Sheet.vertex): back to normal."""
+    for t in textures.values():
+        try:
+            if t and t.get_editor_property('never_stream'):
+                t.set_editor_property('never_stream', False)
+                t.set_editor_property('max_texture_size', 4096)
+                keep.later(t)
+        except Exception as e:
+            unreal.log_warning('ground pictures: %s' % e)
+
+
 def build_surface(name, d):
     t = surface_textures(name)
+    if name in ground_names():
+        let_stream({k: v for k, v in t.items() if k != 'Height'})
     t.pop('Height', None)
     decal = d.get('kind') == 'decal' or name.startswith('decal')
     if not decal:
@@ -610,7 +629,7 @@ def import_model(area, row, file):
     glb = Glb(file)
     name = safe(row.get('name') or os.path.splitext(os.path.basename(file))[0])
     if glb.skinned:
-        import_skinned(area, glb, name, row)
+        import_skinned(area, glb, name, row, lighter(row, file))
         return
     slots, transparent = {}, []
     for g in glb.list('materials'):
@@ -672,8 +691,114 @@ def refresh_materials(area, row, file):
             material(area, glb, g, row)
 
 
-def import_skinned(area, glb, name, row):
-    """Animals. Every species has one skeleton, which its variants share: horse_bay and horse_grey are both 'horse'."""
+# Screen sizes (1 = as tall as the picture) from which the lighter versions of an animal are shown: from about 12 m and from about 35 m at 90 degrees.
+ANIMAL_SCREEN = [0.31, 0.11]
+
+
+def lighter(row, file):
+    """The lighter versions that the catalog names for a skinned model, in order: levels of the near mesh, not models of their own."""
+    there = []
+    for name in (row or {}).get('lods') or []:
+        path = os.path.join(os.path.dirname(file), f'{name}.glb')
+        if not os.path.exists(path):
+            warn(f'{name}.glb is in the catalog but not on disk; the animal has fewer levels')
+            break
+        there.append(path)
+    return there
+
+
+def level_slot(gltf, level):
+    """Each level is unwrapped anew and has pictures of its own, so it needs slots of its own too: under the same name the engine would put the near pictures on it."""
+    return f"{gltf.get('name') or 'default'}_level{level}"
+
+
+def take_levels(area, name, row, mesh, files):
+    """Hangs the lighter files on the near mesh, in the way of the cast (characters.import_levels). Returns slot -> material, or {} when the engine refused: then the near mesh is as it was."""
+    from bc import people_glb
+    editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
+    if not files or not editor:
+        return {}
+
+    def only_near():
+        if editor.get_lod_count(mesh) > 1:
+            editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
+
+    slots = {}
+    try:
+        only_near()
+        for level, file in enumerate(files, 1):
+            full = Glb(file)
+            for g in full.list('materials'):
+                slots[level_slot(g, level)] = material(area, full, dict(g, name=level_slot(g, level)), row)[0]
+            # For the engine a copy without pictures and clips: it would make assets of them that nobody needs.
+            plain = people_glb.Glb(file)
+            for m in plain.json.get('materials', []):
+                m['name'] = level_slot(m, level)
+                for owner in (m, m.get('pbrMetallicRoughness', {})):
+                    for key in [k for k in owner if k.endswith('Texture')]:
+                        del owner[key]
+            for key in ('images', 'textures', 'samplers', 'animations'):
+                plain.json.pop(key, None)
+            os.makedirs(WORK, exist_ok=True)
+            part = os.path.join(WORK, f'{name}_level{level}.glb')
+            plain.write(part)
+            if editor.import_lod(mesh, level, part) != level:
+                raise RuntimeError(f'level {level} was refused')
+        vertices = [editor.get_num_verts(mesh, level) for level in range(editor.get_lod_count(mesh))]
+        if len(vertices) != len(files) + 1 or vertices != sorted(set(vertices), reverse=True):
+            raise RuntimeError(f'the levels have {vertices} vertices')
+        if not unreal.BCCharacterTools.set_lod_steps(mesh, [], ANIMAL_SCREEN[:len(files)], False):
+            warn(f'{name}: the lighter versions keep the distances of the engine')
+        log(f'{name}: levels with {vertices} vertices')
+        return slots
+    except Exception as e:
+        warn(f'{name}: NO LIGHTER VERSIONS, the near mesh is used at every distance ({e})')
+        try:
+            only_near()
+        except Exception as again:
+            warn(f'{name}: what was imported of them could not be removed ({again})')
+        return {}
+
+
+def write_animal(area, name, row, mesh, sequences):
+    """DA_<name>: what the game loads. The speeds of the clips come from the catalog, in metres a second there and centimetres here."""
+    wanted = row.get('clips') or {}
+    if not wanted:
+        return
+    if not hasattr(unreal, 'BCAnimalAsset'):
+        warn(f'{name}: this build has no BCAnimalAsset; build the C++ and import animals again')
+        return
+    factory = unreal.DataAssetFactory()
+    factory.set_editor_property('data_asset_class', unreal.BCAnimalAsset)
+    asset = mat.create(f'{area.assets}/DA_{name}', unreal.BCAnimalAsset, factory)
+    clips = {}
+    for clip, about in wanted.items():
+        # The importer may put the name of the file or of the skeleton in front, or "Anim" behind.
+        sequence = next((s for s in sequences if re.search(rf'(^|_){re.escape(clip)}(_(anim|animation|sequence))?$', s.get_name().lower())), None)
+        if not sequence:
+            warn(f'{name}: no clip {clip} came out of the import')
+            continue
+        # On the spot: the wagon moves them, not the clip.
+        sequence.set_editor_property('enable_root_motion', False)
+        sequence.set_editor_property('force_root_lock', False)
+        keep.later(sequence)
+        entry = unreal.BCAnimalClip()
+        entry.set_editor_property('animation', sequence)
+        entry.set_editor_property('speed', float(about.get('speed', 0.)) * 100.)
+        entry.set_editor_property('loops', bool(about.get('loop', True)))
+        clips[clip] = entry
+    asset.set_editor_property('mesh', mesh)
+    asset.set_editor_property('clips', clips)
+    asset.set_editor_property('tags', [unreal.Name(str(t)) for t in row.get('tags', [])])
+    forward = (row.get('hitch') or {}).get('forward')
+    if forward:
+        asset.set_editor_property('ahead_of_hitch', float(forward) * 100.)
+    keep.later(asset)
+    log(f'{name}: {len(clips)} of {len(wanted)} clips')
+
+
+def import_skinned(area, glb, name, row, levels=()):
+    """Animals. Every species has one skeleton, which its variants share: horse_bay and horse_grey are both 'horse'. levels: the lighter files."""
     folder = area.assets
     species = safe(row.get('skeleton') or name.split('_')[0])
     skeleton_path = f'{folder}/SKEL_{species}'
@@ -699,25 +824,33 @@ def import_skinned(area, glb, name, row):
     target = f'{folder}/{name}'
     unreal.InterchangeManager.get_interchange_manager_scripted().import_asset(target, unreal.InterchangeManager.create_source_data(glb.path), p)
     slots = {g.get('name') or 'default': material(area, glb, g, row)[0] for g in glb.list('materials')}
-    count = 0
+    meshes, sequences = [], []
     for path in EAL.list_assets(folder, recursive=True, include_folder=False):
         if path in before and not path.startswith(target + '/'):
             continue
         asset = EAL.load_asset(path)
         if isinstance(asset, unreal.SkeletalMesh):
-            count += 1
-            rows = list(asset.get_editor_property('materials'))
-            for m in rows:
-                found = slots.get(str(m.get_editor_property('material_slot_name')))
-                if found:
-                    m.set_editor_property('material_interface', found)
-            asset.set_editor_property('materials', rows)
-            keep.later(asset)
+            meshes.append(asset)
+        elif isinstance(asset, unreal.AnimSequence):
+            sequences.append(asset)
         elif isinstance(asset, unreal.Skeleton) and not skeleton:
             EAL.rename_asset(path.split('.')[0], skeleton_path)
             skeleton = mat.load(skeleton_path)
-    if not count:
+    if not meshes:
         raise RuntimeError(f'{name}: no skinned mesh came out of the import')
+    if len(meshes) == 1:
+        slots.update(take_levels(area, name, row, meshes[0], levels))
+    elif levels:
+        warn(f'{name}: {len(meshes)} meshes instead of one, so its lighter versions have nowhere to go')
+    for mesh in meshes:
+        rows = list(mesh.get_editor_property('materials'))
+        for m in rows:
+            found = slots.get(str(m.get_editor_property('material_slot_name')))
+            if found:
+                m.set_editor_property('material_interface', found)
+        mesh.set_editor_property('materials', rows)
+        keep.later(mesh)
+    write_animal(area, name, row, meshes[0], sequences)
     # Everything, not only what is marked as changed: a skeleton that came along is otherwise gone after a restart.
     keep.later_folder(folder)
 
@@ -732,7 +865,8 @@ REVISION = dict(vehicles=2)
 
 def loose(area, row):
     """Walls of separate bricks. Nanite drops small loose pieces first when it simplifies, and the pale mortar behind them shows as white lines and blocks. It has to keep their area, as with leaves."""
-    return area == 'buildings' and 'brick' in (row or {}).get('tags', [])
+    # 'brickside' too: the 21 pieces of side walls were left out, so every seam beside them showed as a row of pale dashes (shots/app2_street_night.jpg).
+    return area == 'buildings' and any(t in ('brick', 'brickside') for t in (row or {}).get('tags', []))
 
 
 def signature(area, row, file, dated=False):
@@ -741,6 +875,9 @@ def signature(area, row, file, dated=False):
     table = area.table(row)
     tables = json.dumps(table.slots, sort_keys=True, default=str)
     which = f'{s.st_size}|{int(s.st_mtime)}' if dated else keep.content(file)
+    if (row or {}).get('clips'):
+        # The levels are part of the animal, and its asset needs a class of the C++.
+        which += ' '.join(map(keep.content, lighter(row, file))) + ('' if hasattr(unreal, 'BCAnimalAsset') else 'no asset')
     return hashlib.sha1(f'{VERSION}|{which}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}{"loose" if loose(area.name, row) else ""}'.encode()).hexdigest()
 
 
@@ -804,6 +941,9 @@ def _build(only, first):
             # Most catalogs write "props/crate.glb", some only "crate.glb".
             file = next((p for p in (os.path.join(mat.SOURCE, f), os.path.join(area.dir, f)) if os.path.exists(p)), os.path.join(mat.SOURCE, f))
             seen.add(os.path.normcase(file))
+            if row.get('lod_of'):
+                # Comes in with the animal it belongs to.
+                continue
             if os.path.exists(file):
                 rows.append((row, file))
             elif row.get('build'):

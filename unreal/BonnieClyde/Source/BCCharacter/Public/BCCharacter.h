@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BCGroundRescue.h"
 #include "CoreMinimal.h"
 #include "BCCharacterMovement.h"
 #include "BCPlayStyle.h"
@@ -12,6 +13,7 @@
 #include "BCCharacter.generated.h"
 
 class ABCPlayerController;
+class UAnimMontage;
 class UBCAnimInstance;
 class UBCAppearanceComponent;
 class UBCFaceComponent;
@@ -116,6 +118,8 @@ struct FBCBoard
 	bool bLeaving = false;
 	/** By the door on the left of the car. */
 	bool bLeftSide = true;
+	/** Down from the bench of a wagon. */
+	bool bFromBench = false;
 	FName Clip;
 	TWeakObjectPtr<AActor> Vehicle;
 	int32 Seat = 0;
@@ -204,6 +208,12 @@ public:
 	bool HasFreeVault() const { return bFreeVault; }
 	AActor* GetGazeTarget() const { return GazeTarget; }
 	EBCEmotion GetEmotion() const { return Emotion; }
+	/** Stands with nothing in the hands and nothing to do with them, as this machine sees it. */
+	bool HasFreeHands() const;
+	/** This machine only: a gesture beside the words. Gives way to every other clip. */
+	void PlayGesture(FName Clip, float Seconds, bool bHold);
+	/** When its time is over, or at once: when bNow, or when the hands are needed. */
+	void EndGesture(bool bNow);
 	USceneComponent* GetLeftHandGrip(FName& OutSocket) const { OutSocket = LeftGripSocket; return LeftGrip.Get(); }
 	/** World direction of the head and the gun, right for every kind of controller and seat. */
 	FRotator GetViewDirection() const;
@@ -331,6 +341,7 @@ public:
 	virtual void PreInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
 	virtual void Landed(const FHitResult& Hit) override;
 	virtual void OnMovementModeChanged(EMovementMode PreviousMode, uint8 PreviousCustomMode) override;
 	virtual void PossessedBy(AController* NewController) override;
@@ -406,7 +417,9 @@ private:
 	void WatchFooting(float DeltaSeconds);
 	bool IsUnderGround(const FVector& Point) const;
 	/** Server: the only rescue for people out of the world; a car does it for those who sit in it. */
-	void RescueFromBelow();
+	bool RescueFromBelow();
+	/** Server: stays where it is until there is ground, here and on the computer of the owner. */
+	void HoldForGround();
 	void TickRagdoll(float DeltaSeconds);
 	void TickHitPhysics(float DeltaSeconds);
 	void ReactToHit(const FVector& From, float Amount, EBCBodyPart Part = EBCBodyPart::Torso);
@@ -443,10 +456,8 @@ private:
 	float FootingTime = 0.f;
 	float LostTime = 0.f;
 	/** Server: where this person last stood on something. */
-	FVector SafePlace = FVector::ZeroVector;
-	bool bSafeKnown = false;
-	/** World time of the last rescue, and until when nobody tries again because there was nowhere to go. */
-	double LastRescue = -100.0;
+	FBCGoodGround GoodGround;
+	/** World time until when nobody tries again because there was nowhere to go. */
 	double NoRescueUntil = 0.0;
 
 	/** The seat that was left last. */
@@ -480,6 +491,10 @@ private:
 	float HitPhysicsTime = 0.f;
 	float TraverseStart = -100.f;
 	FName PlayingClip;
+	/** Gestures of talk, and the plain talking arm that the missions ask for: they may replace each other, nothing else. */
+	TWeakObjectPtr<UAnimMontage> TalkMontage;
+	TWeakObjectPtr<UAnimMontage> PlainTalk;
+	double TalkUntil = 0.0;
 	FBCReach Reach;
 	/** Hand in hand with somebody until then: nobody walks away with the arm of the other. */
 	double PairUntil = 0.0;

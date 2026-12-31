@@ -217,6 +217,8 @@ public:
 	virtual APawn* GetPlayerCharacter() const = 0;
 	/** Local. Menus and cutscenes: the character ignores input while any Source blocks it. */
 	virtual void SetInputBlocked(FName Source, bool bBlocked) = 0;
+	/** Local. Whoever reads keys of their own asks this first: a page, a scene or a wheel has them. */
+	virtual bool IsInputBlocked() const { return false; }
 	/** Local. Degrees; recovers by itself. */
 	virtual void AddCameraRecoil(float Pitch, float Yaw) = 0;
 	/** Local. 0 to 1. */

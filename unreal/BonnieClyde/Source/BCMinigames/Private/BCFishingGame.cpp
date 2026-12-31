@@ -575,7 +575,7 @@ void ABCFishingGame::Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerCo
 		const float Angle = FMath::DegreesToRadians(-80.f + 160.f * FMath::Clamp(Line.Tension / 110.f, 0.f, 1.f));
 		Painter.Line(Middle, Middle + FVector2D(FMath::Sin(Angle), -FMath::Cos(Angle)) * 116.0, BCInk::Paper, 5.f);
 		Painter.Disc(Middle, 9.f, BCInk::Brass);
-		Painter.Text(Middle + FVector2D(0.0, 34.0), FString::Printf(TEXT("%.0f m"), Line.Out / 4.f), 22.f, BCInk::Paper);
+		Painter.Text(Middle + FVector2D(0.0, 34.0), FString::Printf(TEXT("%.0f yd"), Line.Out / 4.f * 1.0936f), 22.f, BCInk::Paper);
 		if (Line.Run != 0)
 		{
 			// An arrow the way it runs: lean the other way.

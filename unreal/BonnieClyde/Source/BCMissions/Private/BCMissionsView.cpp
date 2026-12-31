@@ -1,5 +1,6 @@
 // What this machine shows and hears of missions. Everything is read from replicated state, so somebody who has just joined sees the same.
 
+#include "BCDates.h"
 #include "BCMissionsComponent.h"
 
 #include "BCEventSubsystem.h"
@@ -328,10 +329,11 @@ bool UBCMissionsComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
 			{
 				Run->HandleUse(Target.Actor, By);
 				bOutWorked = true;
-				break;
+				return true;
 			}
 		}
-		return true;
+		// A place, a thing to pick up or the task of a friend (ABCMissionProp) has the same action and answers itself.
+		return false;
 	}
 	if (Action == ActionOffer)
 	{
@@ -360,19 +362,33 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	}
 	const bool bScene = Stage->Type == EBCStageType::Cutscene && Run->IsViewer(State);
 	const bool bTalk = Stage->Type == EBCStageType::Dialogue;
-	if (bScene || bTalk)
+	// In a car the key for "Go on" is the handbrake: nothing is promised there.
+	if (bScene || (bTalk && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(State))))
 	{
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
 		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;
 		const bool bMine = Run->SkipVotes.Contains(State);
 		Prompt.Text = bMine ? TEXT("Waiting for the others") : (bScene ? TEXT("Skip") : TEXT("Go on"));
-		const int32 Voters = bScene ? Run->Scene.Viewers.Num() : Run->Members.Num();
+		const int32 Voters = bScene ? Run->Scene.Viewers.Num() - Run->Scene.Away.Num() : Run->Members.Num();
 		if (Voters > 1 && Run->SkipVotes.Num() > 0)
 		{
 			Prompt.Detail = FString::Printf(TEXT("%d of %d"), Run->SkipVotes.Num(), Voters / 2 + 1);
 		}
 		Prompt.bEnabled = !bMine;
 		Prompt.Priority = -5;
+	}
+	if (Run->Members.Num() < 2)
+	{
+		return;
+	}
+	const bool bAway = Run->IsAway(State);
+	if (bAway || ((bScene || bTalk) && !Run->IsInScene(State)))
+	{
+		// Whoever has nothing to say need not stand still.
+		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
+		Prompt.InputAction = bAway ? BCInput::WatchScene : bScene ? BCInput::MenuBack : NAME_None;
+		Prompt.Text = bAway ? TEXT("Watch the scene") : bScene ? TEXT("Walk around while they talk") : TEXT("You can walk around while they talk");
+		Prompt.Priority = -6;
 	}
 }
 
@@ -385,9 +401,7 @@ FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
 	}
 	// Side jobs can be taken long after the month they were written for, and the small game begins on 29 May 1933. One card with another date, and nobody knows when this is:
 	// so a job is dated on the day it is done. A chapter keeps the date of history.
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->GetDateDay());
-	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+	return BCDates::Text(BCDates::OfDay(State->GetDateDay()));
 }
 
 bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const
@@ -443,6 +457,15 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	if (Run->Members.Num() > 1 && !Run->Star.IsNone() && Me && Me->CastId == Run->Star)
 	{
 		Out.Extra.Add(TEXT("This part is yours"));
+	}
+	if (Stage->Type == EBCStageType::Minigame && Run->Members.Num() > 1)
+	{
+		const bool bSeats = Stage->Game == TEXT("poker") || Stage->Game == TEXT("dice") || Stage->Game == TEXT("sax");
+		const bool bHelp = Stage->Game == TEXT("safecrack") || Stage->Game == TEXT("lockpick") || Stage->Game == TEXT("poem");
+		if (bSeats || bHelp)
+		{
+			Out.Extra.Add(bSeats ? TEXT("There's room for you as well. Go up to them and press {Interact}.") : TEXT("One of you does it. Go up to them to help."));
+		}
 	}
 	int32 Shown = 0;
 	for (const FBCMissionFriendJob& Job : Run->FriendJobs)
@@ -556,9 +579,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		Entry.Body = Def->Blurb;
 		if (bEarly)
 		{
-			const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Def->AfterDay);
-			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			Entry.Body = FString::Printf(TEXT("Opens on %d %s %d. A hideout is a good place to wait for it."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear());
+			Entry.Body = FString::Printf(TEXT("Opens on %s. A hideout is a good place to wait for it."), *BCDates::Text(BCDates::OfDay(Def->AfterDay)));
 		}
 		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
 		{
@@ -633,7 +654,9 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		{
 			FBCUIMedal& Medal = Out.Medals.AddDefaulted_GetRef();
 			Medal.Text = Def->Medals[Index].Text;
-			Medal.bWon = (Run->Result.Medals & (1 << Index)) != 0;
+			const ABCPlayerState* Me = Cast<ABCPlayerState>(State);
+			const bool bHurtMe = Def->Medals[Index].Kind == EBCMedalKind::NoDamage && Me && Run->Result.Hurt.Contains(Me->CastId);
+			Medal.bWon = (Run->Result.Medals & (1 << Index)) != 0 && !bHurtMe;
 		}
 		Out.LineNames.Add(TEXT("Cash"));
 		Out.LineValues.Add(Dollars(Run->Result.Cents));
@@ -801,6 +824,14 @@ bool UBCMissionsComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 	// A vote may be changed until everybody has decided.
 	Out.bCanAnswer = true;
 	Out.Speaker = Mine != INDEX_NONE ? FString::Printf(TEXT("You chose %d"), Mine + 1) : FString();
+	if (const APlayerState* Decider = Ballot.Decider)
+	{
+		const ABCPlayerState* Known = Cast<ABCPlayerState>(Decider);
+		const bool bPart = Known && !Run->Star.IsNone() && Known->CastId == Run->Star;
+		Out.bAdvice = Decider != State;
+		Out.Speaker = !Out.bAdvice ? (bPart ? TEXT("You decide, because this part is yours. The numbers show what the others would do.") : TEXT("You decide, because you began this. The numbers show what the others would do."))
+			: Decider->GetPlayerName() + (bPart ? TEXT(" decides, because this part is theirs.") : TEXT(" decides, because they began this.")) + (Mine != INDEX_NONE ? FString::Printf(TEXT(" Your advice: %d"), Mine + 1) : FString(TEXT(" Choose one to give advice.")));
+	}
 	Out.Revision = Ballot.Serial * 1000 + Sum % 1000;
 	return true;
 }
@@ -847,7 +878,7 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 		}
 		if (!IsServer())
 		{
-			Online->OnNotice.Broadcast(TEXT("Only the host can start a mission again. Everybody plays it together."), false);
+			Online->OnNotice.Broadcast(TEXT("Only the host can start this again. Everybody plays it together."), false);
 			return true;
 		}
 		for (const APlayerState* Friend : GetWorld()->GetGameState()->PlayerArray)

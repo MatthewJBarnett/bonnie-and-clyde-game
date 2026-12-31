@@ -100,6 +100,8 @@ namespace BCMind
 	{
 		FName Id;
 		FString Name;
+		/** In the middle of a sentence, with its article. */
+		FString Said;
 		FName Type;
 		FName Town;
 		double X = 0.0;

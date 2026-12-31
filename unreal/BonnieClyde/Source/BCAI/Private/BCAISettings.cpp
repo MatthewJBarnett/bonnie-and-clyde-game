@@ -9,6 +9,13 @@
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
 
+UBCAISettings::UBCAISettings()
+{
+	PeoplePerKm.Add(TEXT("grapevine"), 124.f);
+	PeoplePerKm.Add(TEXT("kilgore"), 110.f);
+	PeoplePerKm.Add(TEXT("boise_city"), 45.f);
+}
+
 static TAutoConsoleVariable<float> CVarBCAIShare(TEXT("bc.AI.Share"), 1.f, TEXT("Part of the usual traffic, full passers-by and the distance to the last person drawn, 0.2 to 1. BCFrameKeeper lowers it while the processor is too slow."), ECVF_Default);
 
 float UBCAISettings::GetShare()

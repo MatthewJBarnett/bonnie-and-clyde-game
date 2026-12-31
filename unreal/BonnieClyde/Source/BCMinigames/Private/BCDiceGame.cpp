@@ -66,7 +66,7 @@ bool ABCDiceGame::Setup()
 		Seat.Stack = State.Unit * 5;
 	}
 	StartBets(FirstPlayer());
-	Say(Shared.Seats.Num() > 1 ? TEXT("Seven or eleven wins. Two, three or twelve is craps.") : TEXT("Shake the dice, and somebody will come and play."));
+	Say(Shared.Seats.Num() > 1 ? TEXT("Seven or eleven wins. Two, three or twelve loses.") : TEXT("Shake the dice, and somebody will come and play."));
 	return true;
 }
 
@@ -273,7 +273,7 @@ void ABCDiceGame::Land()
 		}
 		else if (Sum == 2 || Sum == 3 || Sum == 12)
 		{
-			Say(FString::Printf(TEXT("%d. Craps. %s pays."), Sum, *Name));
+			Say(FString::Printf(TEXT("%d. %s loses."), Sum, *Name));
 			Settle(false);
 		}
 		else

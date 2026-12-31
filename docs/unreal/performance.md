@@ -443,5 +443,210 @@ A minute of play is an hour of the game, so four hours are ten days. Everything 
 **Is the road there before the car?** Yes, by reckoning: in Dallas about 170 parts of houses a second must be registered, 8 to 17 ms of work; 2 ms of each frame are allowed, 60 to 120 a second, so there are at least three to seven times as much. If the disk stands still, the engine waits with the whole picture as soon as something is missing within 150 m (`wp.Runtime.BlockOnSlowStreaming`), and a car without ground under it is held, or put back on the road (`WatchGround`). On a host that waiting stops all six, also when it is for a guest.
 **A guest far from the host** costs the host (estimate): 1.4 ms of the game thread, 0.3 GB in the country to 1 GB in Dallas, nothing of the graphics chip, 33 KB/s. The engine loads the surroundings of every player on the host (`wp.Runtime.EnableServerStreaming`) and lets them go again (`...StreamingOut`). Both are on; without them the host would hold the whole map.
 
+## 16. What a face may cost: for whoever makes people (31 December 2026)
+For 60 pictures a second on an M5 Max with thirty people in view, two of them in close talk: about 3.5 ms of the graphics chip and 3 ms of the game thread. Limits, reckoned from one measurement (ten players at 560,000 to 710,000 triangles: +5.8 ms of the chip, +2.0 with lighter ones) and from the files of today; nothing measured with the new faces. "Now": Clyde 390,000, Bonnie 437,000, Abner Hobbs 59,600 / 22,000 / 6,800. Distances at 90 degrees, a person of 1.80 m.
+
+| | The ten, close: to 2.4 m | to 5 m | to 13 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
+|---|---|---|---|---|---|---|---|
+| **Triangles, whole person** | 240,000 with a hat | 60,000 | 25,000 | 10,000 | 65,000 | 20,000 | 6,000 |
+| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 8,000 | 3,500 | 20,000 | 7,000 | 2,000 |
+| brows, lashes: single hairs | 20,000 | 4,000 | painted | painted | 5,000 | 1,200 | painted |
+| hair of the head, beard, moustache | 60,000, cards | 15,000, cards on a closed shell | 3,500, closed shell | 1,500, closed shell | 10,000, cards | 3,000 | 1,000 |
+| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 11,000 | 5,000 | 30,000 | 9,000 | 3,000 |
+| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 14 | 11 | 11 | 10 | 8 | 5 |
+| **Shapes**, on head and teeth only | 13, at most 20 | the same | the same | none | 17, at most 20 | the same | none |
+| **Bones** | 56 for everybody, never another one |  |  |  | 56 | | |
+| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it |  |  | 2048 | by itself | |
+| face, roughness; body and hands | 2048 |  |  |  | 1024 | | |
+| large clothes / shoes, belt, tie, hat | 2048 / 1024 |  |  |  | 1024 / 512 | | |
+| hair / iris | 1024 / 1024 |  |  |  | 1024 / 512 | | |
+| **Memory for pictures, one person** | 140 MB | 35 | 20 | 9 | 40 MB | 10 | 2 |
+
+**Why the ten may have 14, 11 and 11 materials in the lighter levels** and not 12, 8 and 6: their clothes are pieces of their own, because they change, and each piece has its own picture. Two pieces are drawn separately even with the same material, so joining materials across pieces saves nothing; within a piece there is nothing left to join. At most ten of them are ever in view, three more draws each. It would only pay with one mesh for the whole person from 5 m on, one for each outfit: later, if `cpu 3` of section 18 points at it.
+
+- **Hair is cards** for everybody. Strands only for the ten, one or two heads in a close talk, 1.5 to 2.5 ms: later, and the cards stay for all other distances. At most three cards over each other: what is cut out costs again for each layer.
+- **Painted, always:** pores, wrinkles, freckles, stubble, veins, the folds and seams of clothes. **Geometry** only where the outline shows it: nose, lids and their rims, lips, ears, collar, lapels, the shoulders of a padded jacket.
+- **Paint brows, the line of the lashes and the scalp under the hair into the skin as well.** Then nobody turns bald or browless when the hairs go.
+- **Transparent:** nothing on townspeople; on the ten one film over the eye, close only.
+- **Shadows:** everybody casts them at all distances, with the triangles of the level that is drawn, so a lighter level saves twice. Brows, lashes, eyes and teeth need none. That is not switched off yet; I can do it at import.
+- **Levels:** both workshops can bring their own, names and files at the top of `docs/ASSETS.md`. For the ten without them the engine halves the triangles each time, so 250,000 become about 125,000 at 2.4 m and not 60,000.
+- **Dearest first**, when something has to go: hair cards of Bonnie (159,000), brows and lashes, jackets, hands.
+
+## 17. From 25 to 16.7 ms, 31 December 2026
+**Measured** in the first app (`main` at d38ad1e5, M5 Max, Ultra, 2560x1440, `BC.Look`, frame / chip): noon 25.0 / 19.5, sunset 29.0 / 20.2, bank 20.7 / 19.1, face 27.9 / 21.6, figure 22.9 / 19.5, car close 21.5 / 17.4. **Everything below is an estimate**; nothing of it has run.
+
+Two things in these numbers: outdoors 4 to 9 ms lie between chip and frame, so there the processor (or shaders of a first visit: these are means) has to get faster as well; and `BC.Look` stops the clock. In play the sun moves and all its shadows were drawn anew in each frame: 2 to 5 ms more on the chip than here.
+
+| Order | Switch | Saves | Seen | On `next` |
+|---|---|---|---|---|
+| 1 | `bc.Sun.Step 0.1` | 2 to 5 chip, 1 to 4 render thread, **only in play**, not in the numbers above | no; look for one longer frame in 25 | **on**, Low to Ultra |
+| 2 | sky light in thirds | 0.3 to 0.8 chip | no | **on**, Low to Ultra |
+| 3 | no people, glass, grass in coarse shadow pages; shadows of grass to 60 m (High 40) | 0.5 to 2 render thread, 0.2 to 0.5 chip | hardly | **on** |
+| 4 | first step for 60: rays to 80 m, stored light slower, half the sun rays, fog 16 | 1.0 to 2.0 chip | hardly | **by itself**, only where a place stays over 18 ms |
+| 5 | second step: reflections at half width, shadows half a step coarser, 56 percent drawn | 2.5 to 4 chip | wet streets and paint less sharp | **by itself**, the same |
+| 6 | processor: three quarters of cars and passers-by, wind in trees to 100 m | 1 to 3 frame | emptier streets | **by itself**, only when the processor is behind |
+| 7 | people one level simpler in rays and shadows | 0.5 to 2 | specks on faces at night? look first | off |
+| 8 | `r.Shadow.Virtual.AsyncProjection`, `ProjectionResolutionScale` (5.9) | 0.5 to 1 | softer edges | off, measure |
+
+**What that promises.** 2560x1440 at noon: chip 19.5, less 0.5 to 1.3 for 2 and 3, less 3.5 to 6 for 4 and 5: **12 to 15.5**. So the chip can be there, with step 5; the processor has not been shown to be. **1512x982** (the MacBook's own window) has 40 percent of the pixels. If about half of the work depends on them, the chip needs **about 14 at Ultra** without steps 4 and 5. Then the processor decides: `BC.Perf.Passes noon sunset` in the app names the thread.
+
+**Default on a MacBook with an M5 Max: Ultra, 62 percent, in a window of 1512x982, limit 60.** Not High: the steps give up less, only where it is needed, and come back. If it still stays over 17 ms there, High in the menu is the quick way. A base M5: Medium, as before.
+`BC.Look`, `BC.Perf.Passes` and the flight turn the steps off, so their numbers can be compared with the older ones. Soak and tour leave them on, as in play.
+
+**Cars**: a car nearer than 70 m to the camera gets its model in the same frame, if need be with a hitch, which the log names ("waited ... ms"); further off its boxes are hidden. With more than 18 GB all kinds of cars are loaded once at the start (perhaps 200 to 400 MB), so that this wait should not happen.
+
+## 18. The processor outdoors, 31 December 2026: 25 ms a frame, 19.5 of the chip
+**What we know** is one row of numbers: outdoors the frame takes 4 to 9 ms longer than the chip, in the bank 1.6. Which thread is behind has not been measured. The threads work beside each other, so only the longest counts: taking 3 ms from the game thread helps nothing while the render thread needs 25.
+
+**Three explanations, most likely first** (my judgement, not measured):
+1. **The render thread is behind.** Outdoors has what the bank has not: people without Nanite, drawn for the picture, for several rings of sun shadow and rebuilt for the rays, and thousands of separate pieces of grass and trees.
+2. **The game thread is behind.** People, crowd, traffic, in a Development build with all its checks.
+3. **Nobody is: the frames wait for the screen.** A screen of 120 Hz has a step every 8.33 ms, and 25.0 is exactly three of them. `BC.Look` turns VSync off, so this should not happen, but in a window it is not certain. Then only the chip decides.
+
+**The ten largest, noon on Main Street**, 25 full people, 15 cars, a player alone. Milliseconds are estimates from the code; they do not add up, because they lie on different threads.
+| | What | Thread | Costs | Rarer, beside or gone | Switch | State |
+|---|---|---|---|---|---|---|
+| 1 | People drawn without Nanite, once for the picture and once for each ring of shadow | render | 3 to 6 | fewer full people; artists' lighter levels | `ShowFlag.SkeletalMeshes 0`, `r.SkeletalMeshLODBias 1` | budget below |
+| 2 | Ticks of people: movement, clips, thinking, combat, face | game | 3 to 5 | unseen calm people 20 times a second (alone only) | `bc.AI.Unseen` | **mended**, 0.3 to 0.8 |
+| 3 | What the rays meet: gathered each frame; skinned people rebuilt when they move | render | 2 to 4 | people only within 30 m, the crowd never | `bc.AI.RayDistance`, `r.RayTracing.Geometry.SkeletalMeshes 0` | **mended**, 0.5 to 1.5 |
+| 4 | Sun shadows: all pages anew while the sun moves | render | 1 to 4 | sun in steps | `bc.Sun.Step` | on since section 17 |
+| 5 | Grass and crops: with Nanite, but 2,600 pieces to look through (section 20) | render | 1 to 3 | shadows to 60 m; distance 140 m | `bc.GroundCover.Density 0`, `.Distance` | shadows on since section 17 |
+| 6 | Bones of people | workers, the game thread waits for the last one | 1 to 2 | by size and only when seen: is so already | `a.URO.Enable` | nothing to do |
+| 7 | Real cars: up to forty parts each, 10 times a second when parked | game, render | 1 to 2 | fewer parts beyond 40 m: is so already | `bc.AI.Share` | measure |
+| 8 | Trees moving in the wind, their shadows with them | render, chip | 0.5 to 2 | to 140 m instead of 200. The switch only reached new trees, so a step of `BCFrameKeeper` did nothing | `bc.Trees.WindDistance` | **mended** |
+| 9 | Surface pictures of Lumen, light of the sky, fog | render | 1 to 2 | sky in thirds | section 17 | on |
+| 10 | Checks and counters of a Development app | all | 10 to 20 percent | gone in a Shipping app, which has no console and cannot be measured with this | `-clientconfig=Shipping` | last |
+
+**Smaller, read and left**: physics (parked cars are fixed, two or three simulate: 0.3 to 0.8, three part steps in a frame of 25 ms), Iris (nobody to send to when alone), interface (gathered each frame, 0.3 to 0.8), perception, minds, law and weather (timers), crowd by instances (0.2 to 0.5), Nanite streaming (own threads), doors and lamps.
+
+### What a person may cost on Main Street
+Twenty people more lie on the two threads that may be behind. **Budget: 2.5 ms on the game thread and 2.5 on the render thread, for all of them.**
+| | Near, to 12 m | Middle, to 30 m | Far, beyond |
+|---|---|---|---|
+| At most at once | 6 | 8 | the rest |
+| What they are | full character | full character, calm | instance of the crowd (`UInstancedSkinnedMeshComponent`), beyond 17 to 26 m by itself |
+| Game thread each | 0.20 ms | 0.10 | 0.01 |
+| Render thread each | 0.25 ms | 0.10 | 0.01 |
+| Meshes / materials | 1 / 10 (a hat or a broom is one more) | 1 / 8 | 1 / 5 |
+| Triangles | 65,000 to 4 m, then 20,000 | 20,000 | 6,000 |
+| Face, looks, gestures | yes | none beyond 15 m (8 m for faces) | none |
+| Lights of their own | none by day | none | none |
+| Ticks | own actor, movement, thinking; no timer below 0.1 s, no trace in every frame | stands: 10 times a second | none |
+
+So: whoever only stands, sits or strolls is a person **of the crowd** with a place and a clip, and becomes a full character by itself when a player comes near. Not persistent, no light, no second mesh for clothes, no path search while standing. More than 14 full characters at once at noon is over the budget; `busy:` counts them.
+
+### What decides it tomorrow
+`Scripts/perf_passes.sh noon sunset cpu`, about six minutes, or `night.sh`, whose part `measure` begins with it. `check_next.sh` measures no times and needs no change. Lines to read, in this order:
+1. **`SLOWEST: render thread, ... ms of a frame of ... (game .., render .., RHI .., chip ..)`**. Game and render are the engine's critical paths. Over 50 percent "in step with a screen of 120 Hz": explanation 3.
+2. **`cpu 1: the world stands still`** saves what our own ticks cost, **`cpu 2: nothing is drawn`** leaves mostly the game thread. If 1 changes nothing, work on people's ticks does not help.
+3. **`busy:`** and **`ticks:`**: how many full people, how far, how many in the picture; the classes that work in every frame.
+4. `cpu 3` to `cpu 12`: people, cars, shadows, grass, trees, rays, sun. `cpu 13` and `14` switch today's changes off again: what they "save" is negative when the changes help.
+
+| When | Then next |
+|---|---|
+| render thread, and `cpu 3` saves over 3 ms | fewer full people: `bc.AI.FullRadius 0.7`; lighter levels sooner |
+| render thread, and `cpu 6` or `7` saves over 3 | grass to 80 m, no shadow under 60 cm |
+| game thread, and `cpu 1` saves over 5 | the first five classes of `ticks:` to 20 a second beyond 12 m |
+| game thread, and `cpu 1` saves little | interface, preparing of drawing: the csv names it, `Exclusive/GameThread` |
+| the chip, or the screen | steps of section 17 |
+
+## 19. The whole map against Grapevine by itself, 31 December 2026
+**Measured** in the app of the whole map (`main`, M5 Max, 2560x1440, Ultra, `BC.Look`, frame / chip): noon 28.5 / 24.8, sunset 31.4 / 24.8, night 25.7 / 20.9, bank 19.9 / 18.2, country road 31.6 / 23.4. Grapevine by itself: noon 25.0 / 19.5, sunset 29.0 / 20.2, bank 20.7 / 19.1. So on the street the whole map costs the chip 5 ms more, in the bank nothing. The country road costs the longest frame, not the most of the chip: there the processor is 8 ms behind. It has not been measured on the small map, so how much of it is the map and how much the place is open.
+
+**What is the same on both maps** (counted from the data and `bc/stage.py`): all 179,187 trees of the country at every distance, the horizon, grass, houses of the street, sky, fog and lamps. So trees, distant hills, weather and fog explain nothing of the 5 ms.
+
+**What only the whole map has, by expected cost** (estimates):
+| | What | Chip | Why | Switch |
+|---|---|---|---|---|
+| 1 | The land itself: twelve kinds of ground instead of the three of the small map | 2 to 4 ms, most where one looks along the ground | each kind that lies on a spot costs up to 27 reads of a picture (colour, relief, roughness; three shifts; up to three sides), each at a slant with up to 16 more | `ShowFlag.Landscape 0`, `r.MaxAnisotropy 4` |
+| 2 | The land in what the rays meet: its own shapes, made anew when the camera moves | 0.3 to 1, and render thread | the small map has plain sheets | `r.RayTracing.Geometry.Landscape 0` |
+| 3 | Road meshes over the land, fences, water, everything within 600 m | 0.3 to 1 | drawn over each other, more shadow pages | "no shadows" |
+
+**The country road**: about 45,000 plants of the ground within 140 m, 31,500 at noon on Main Street (counted by density, both maps). What they cost the processor: section 20.
+
+**What our switches do there**: steps 1 and 2 for 60 (rays, fog, shadows, 56 percent) work as in town, 3.5 to 6 ms of the chip: 24.8 becomes about 19 to 21, **not 16.7**. Grass shadows to 60 m help the road. The sun in steps saves in play only.
+**Mended on `next`:** kinds of ground under six percent on a spot are left out and the rest filled up: perhaps a third of the reads, 0.5 to 1.5 ms, edges between kinds a little crisper. Every material is made anew for it.
+**Next, if "map 1" is large:** one shift instead of three for relief and roughness; sharpness 8 instead of 16 for the ground. Not without the numbers, the ground is most of the picture.
+
+**Measuring:** `Scripts/tour.sh` now begins with `BC.Perf.Passes noon field map`: six switches at noon and on the country road, five minutes at most. In a running game the same line.
+
+**Frames of 206 ms** in the tour of the app: it jumps from town to town, so all pieces of the map within 600 m come at once, and most of a jump is never played. The tour did not write what loaded. `tour.sh` now does, for each place and each road: garbage, files waited for with the first name, pieces of the map, new actors, chip. **Only long frames on the roads count**; at 80 km/h they are what a player feels.
+
+## 20. The country road and the processor, 31 December 2026: 31.6 ms a frame, 23.4 of the chip
+Hardly a person is in sight, so people are not it. **Counted** from the map data with the rules of the code (kinds of plant by their models, so about right); the milliseconds are estimates.
+
+First a doubt about the number itself: `BC.Look` gives **means** over three seconds, ten seconds after a jump. The grass of a new place needs 6 to 8 seconds to be made, at 1.5 ms a frame and more, and one long frame lifts a mean. `BC.Perf.Passes field` waits 25 seconds and gives medians: only what is left there is the price of standing. **Since then** both wait until no plants, pieces of the map, files or shaders are on their way and frames are even for two seconds, at most 45 seconds longer, and give medians. When that was not enough, the line says `WAITED IN VAIN` and what was still going on. New numbers of `BC.Look` are therefore lower than old ones without anything having got faster.
+
+| | What | Standing | At 80 km/h | Now | Switch |
+|---|---|---|---|---|---|
+| 1 | **Grass in squares of 20 m, a component for each kind of plant**: about 2,630 on the country road, 45,000 plants. Each is looked at for the picture, for each ring of shadow and for the rays | 1 to 2 render | 15 new squares a second, some 700 changes of components: 2 to 3 game, as much on the render thread | **squares of 40 m: about 1,000 components**; density in steps of a fifth, so that no square fills up at once, and about 10 percent more plants than before; making them stops at the budget after each kind of plant and not after each square; at most two old squares go in a frame | `bc.GroundCover.Cell 20` is as before |
+| 2 | Trees: all 179,187 of the country in 2,390 components, and 230 of bushes near by | 0.5 to 1 render | the same, and 0.2 for bushes | looked at and left: larger squares would put more trees into the shadows and rays | "cpu 8" |
+| 3 | The land: 1,600 pieces; for the rays the shape of a piece is made anew whenever its fineness changes by anything at all | 0.3 to 0.6 | 1 to 2 render | **only after a change of a fifth** | `r.RayTracing.Geometry.Landscape.FractionalLODUpdateThreshold 0`, "map 2" |
+| 4 | Pieces of the map that come and go within 600 m | 0.1 to 0.3 | up to 2 to 3, limited in `DefaultEngine.ini` | left: it is spread over frames already | |
+| 5 | The people of all towns, up to 4,000, asked in each frame whether they are out | 0.2 to 0.4 game | the same | left: small | `BC/Crowd` |
+
+**Not it:** wind is worked out on the chip; bodies of trees are made ten times a second, two squares at a time; traffic lives only round the player; the horizon is four meshes. Nothing here explains 8 ms standing still by itself. If `BC.Perf.Passes field` still shows them, the lines below name the reason.
+
+**How it is proved.** Our own work now has columns of its own in every csv: `BC/Grass`, `BC/Trees`, `BC/TreeBodies`, `BC/Crowd`, `BC/Traffic`, `BC/Weather`, `BC/Signs`, `BC/Houses`, `BC/Law`, `BC/Interface` and so on (`BCCsv.h`; a line `CSV_SCOPED_TIMING_STAT(BC, Name);` adds one). `Scripts/tour.sh`:
+1. **Standing**: the switches at noon and on the country road, with "map 7, old: grass in squares of 20 m" and "map 8: the world stands still". A negative saving for map 7 is what the change brought.
+2. **Driving**: twenty seconds of each road at speed, median and worst hundredth of each thread and of its ten dearest parts. `BC/Grass` below 1.5, worst below 2.5, is as meant.
+
+## 21. Dallas, and a friend in the game, 31 December 2026 (prepared; nothing measured)
+`V1.md` asks for 30 pictures a second everywhere: 33.3 ms for the slowest thread.
+
+**One night answers it**: `Scripts/measure_friends.sh`, 24 minutes at most, part `friends` of `night.sh`. On the whole map when it is built, else in Grapevine. Result: `Saved/Profiling/BCPerf/friends_send_back.txt`.
+| | Who | Where |
+|---|---|---|
+| A | one player alone | Elm Street in Dallas at noon and at dusk, the bank of Grapevine, Main Street |
+| B | the same with a friend beside them | the same four |
+| C | the friend in Dallas, the host in Grapevine | the bank, and there each of the three limits below taken away once |
+| D | the friend's own numbers | where they stand, near the bank |
+
+Driving through Dallas: `tour.sh`, which now begins its roads there, with twenty seconds of every thread.
+
+**Both games run on one computer. What may be concluded:** in A to C the friend's game has no picture (`-nullrhi`), in D the host's has none. So only one of them ever uses the graphics chip, and the times of the chip, the render thread and the counts are those of a computer of its own. B minus A is what a friend costs the host. **What not:** the two share processor, memory and disk. The game thread is somewhat slower (my guess: up to a tenth) than in a house with two computers, and long frames say nothing. The line between them is perfect: how it feels at 80 ms is another test (`net_soak.py`). And a friend who stands still sends less than one who drives and shoots.
+
+**What grows with each player on the host**, by code. The totals of section 6 hold for six: 110 people, 130 cars, 14 cars and 26 men of the police.
+| | What | A friend costs, estimate | Limit now | With five guests in five places | Switch |
+|---|---|---|---|---|---|
+| 1 | The map round a guest was loaded on the host as for the host: 600 m, pieces that come and go while the guest drives | 1 to 1.5 ms game and render, 0.3 to 1 GB | **360 m**: the host needs ground, walls and doors there, nobody looks at it | 1.8 surroundings instead of 5 | `bc.Net.GuestRange 1` |
+| 2 | Poses of the last moments, 45 times a second, for looking back when a guest shoots: of all people, wherever they are | 0.5 to 1 game | **only of people within 60 m of a guest**, 150 m when they aim; bones that nobody sees move only there too | those near the guests, at most 110 | `bc.Net.WatchedOnly 0` |
+| 3 | People round the guest, in every frame, though the host does not see them | 1 to 2 game | **calm ones 30 times a second**; the guest hears of them 20 times | shared total of 66 from the crowd | `bc.AI.Unseen 0` |
+
+Smaller: voices are streamed on each computer for itself; what is sent, about 33 KB/s for each guest, budget 1.5 ms for all.
+
+**What Dallas may still get** (limits for whoever fills its streets, reckoned from section 10; at the bank 74,000 pieces stand within 120 m, and Epic warns above 100,000 in the rays):
+| | At most |
+|---|---|
+| New pieces within 120 m of any spot, of models that are there already | 8,000 |
+| New pieces within 400 m | 40,000 |
+| New kinds of models in one street / new materials | 30 / 10. Each kind is a component for each 64 or 128 m |
+| Things under 45 cm | not in the rays, gone beyond 80 m |
+| Lamps by night | 6 more within 50 m, one of them with shadow. None by day |
+| People of the crowd in sight / as full characters | 60 / 14 as before |
+| Cars parked / moving | 90 nearest are drawn / 24, as before |
+| Anything that ticks, or is sent to guests | none |
+
+## 22. The ground: nobody falls out of the world, 31 December 2026 (by code; not compiled, not played)
+**The rule**, in one place, `BCGroundRescue` in BCCore: nobody is let go before the ground answers, a car slows down before a road that is not there, and whoever falls all the same is put back. Switch: `bc.Ground.Wait 0` takes the waiting away, never the rescue.
+
+**The likely cause at step 19, not proven:** a waiting car asked whether anything solid lay between 1.2 m over and 4 m under it. A road *above* its wheels counted as well. A car that was set down a little below the road was let go there and dropped through. The question also found things that stop nobody, because it asked by kind of object. Now the car is lifted onto the road first, up to 60 cm, and only what stops a body counts.
+
+| Who | Before | Now |
+|---|---|---|
+| A player who is placed: start, save, jail, mission, friend | waited for any ground: the land under a room, or a roof, was enough | waits until the pieces of the map at that place are there. After 8 s any ground will do, after 12 s without any the road |
+| Getting out of a car | nothing | waits in the same way when the piece is missing, if the car is slow |
+| A parked or loaded car, a car somebody gets into | any ground, see above | the pieces too, at most 6 s; then any ground |
+| The car of a guest whose line went quiet, taken over by the host | let go at once | stands until the host has the piece |
+| A person of the story in a room or on a bridge that is not there | fell onto the land and stayed under the floor | stays in place until it is there |
+| A car faster than the map | drove on: a hand lower on the bare land, or into the river where a bridge was missing | the computer of the driver looks 200 m ahead four times a second, and brakes gently (4 m/s2) so that it would stop 8 m before the gap. After 12 s it goes on at a walk |
+| Cars driven by the computer | drive on the bare land, which is always there | the same, or they would never arrive. A missing bridge can still stop or drop them |
+
+**Whoever still falls**, 2 m below the land: a person is looked at every 0.15 s, a car every 0.25 s, other people every 0.5 s. By reckoning that is about 1 s for player and car, 1.5 s for the others. Player and car go back to where they last stood well, at least a second earlier (at most 30 m away on foot, 100 m by car). If that place failed within the last 20 s, to the road. Everybody stays in the car; no damage is dealt and neither money nor job is touched. The engine's own end of the world, which removes the body, now does the same.
+
+**The log**: `Fell through the ground: who, where, put back where. Why: ...` The reasons are: the piece is not there yet; the piece is there but has a hole; the ground is solid, so it went through or started below it; no map data. Then the last good ground and the longest frame since.
+
+**To try in the app:** `BC.Perf.Tour` drives the whole map and must name no fall; the chapter `Opening` past step 25; then the same with a guest. If cars brake on open road for no reason, `bc.Ground.Wait 0` tells whether it is this.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

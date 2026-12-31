@@ -59,8 +59,8 @@ namespace
 		Item(TEXT("camera_film"), TEXT("Roll of film"), EBCItemKind::Tool, 40, 10, 0.91f, TEXT("Eight exposures."));
 		Item(TEXT("road_map"), TEXT("Filling-station road map"), EBCItemKind::Tool, 10, 2, 0.91f, TEXT("Every back road from Texas to Iowa."), Tool(TEXT("map")));
 		Item(TEXT("jerrycan"), TEXT("Can of gasoline"), EBCItemKind::Part, 90, 30, 0.32f, TEXT("Two gallons. Refuels a dry tank at the roadside."), Fuel(0.35f));
-		Item(TEXT("tyre_kit"), TEXT("Tyre patch kit"), EBCItemKind::Part, 65, 20, 0.32f, TEXT("Rubber, glue and patience."), Tyres());
-		Item(TEXT("spare_plates"), TEXT("Stolen licence plates"), EBCItemKind::Part, 250, 100, 0.32f, TEXT("One swap. The law looks for the old number."), Plates());
+		Item(TEXT("tyre_kit"), TEXT("Tire patch kit"), EBCItemKind::Part, 65, 20, 0.32f, TEXT("Rubber, glue and patience."), Tyres());
+		Item(TEXT("spare_plates"), TEXT("Stolen license plates"), EBCItemKind::Part, 250, 100, 0.32f, TEXT("Change your license plates, and the police will look for the wrong car."), Plates());
 		Item(TEXT("bandana"), TEXT("Bandanna"), EBCItemKind::Wear, 10, 3, 0.32f, TEXT("Pull it up before you walk in."), Mask());
 		Item(TEXT("satchel"), TEXT("Canvas satchel"), EBCItemKind::Wear, 220, 80, 0.32f, TEXT("Carries 30 pounds more loot."), Carry(14.f));
 		Item(TEXT("bank_sack"), TEXT("Pair of bank sacks"), EBCItemKind::Wear, 600, 200, 0.32f, TEXT("Stencilled and strong. Carries 70 pounds more loot."), Carry(32.f));
@@ -100,8 +100,8 @@ namespace
 	{
 		// id, name, price, rounds with it, box price, rounds in a box, one at a time, unlawful
 		return {
-			{ TEXT("knife"), TEXT("Hunting knife"), 150, 0, 0, 0, false, false },
-			{ TEXT("bat"), TEXT("Baseball bat"), 120, 0, 0, 0, false, false },
+			{ TEXT("knife"), TEXT("Bowie knife"), 150, 0, 0, 0, false, false },
+			{ TEXT("bat"), TEXT("Ash bat"), 120, 0, 0, 0, false, false },
 			{ TEXT("revolver"), TEXT(".38 revolver"), 1800, 24, 90, 24, false, false },
 			{ TEXT("colt45"), TEXT("Colt .45 automatic"), 2800, 21, 130, 21, false, false },
 			{ TEXT("shotgun"), TEXT("Pump shotgun"), 3200, 15, 100, 15, false, false },
@@ -111,7 +111,7 @@ namespace
 			{ TEXT("bar"), TEXT("Browning automatic rifle"), 36000, 60, 500, 40, false, true },
 			{ TEXT("dynamite"), TEXT("Stick of dynamite"), 220, 1, 0, 0, true, true },
 			{ TEXT("molotov"), TEXT("Bottle of gasoline"), 50, 1, 0, 0, true, true },
-			{ TEXT("tear_gas"), TEXT("Tear-gas grenade"), 700, 1, 0, 0, true, true },
+			{ TEXT("tear_gas"), TEXT("Tear-gas bomb"), 700, 1, 0, 0, true, true },
 			{ TEXT("lever_rifle"), TEXT("Lever-action carbine"), 3000, 20, 130, 20, false, false }
 		};
 	}
@@ -551,7 +551,7 @@ namespace BCEconomyTables
 	{
 		const FBCEconomyContent& Content = FBCEconomyContent::Get(WorldContext);
 		static const TArray<FBCOutfitOffer> Outfits = {
-			{ TEXT("default"), TEXT("Travelling clothes"), 0, TEXT("The clothes on the wanted posters."), TEXT("plain"), false },
+			{ TEXT("default"), TEXT("Traveling clothes"), 0, TEXT("The clothes on the wanted posters."), TEXT("plain"), false },
 			{ TEXT("work"), TEXT("Work clothes"), 400, TEXT("Work clothes. Nobody will notice you."), TEXT("work"), false },
 			{ TEXT("farm"), TEXT("Farm clothes"), 300, TEXT("A straw hat and patched pants. People in the country will trust you more."), TEXT("poor"), false },
 			{ TEXT("coat"), TEXT("Long overcoat"), 1600, TEXT("A long coat that hides a shotgun."), TEXT("plain"), false },
@@ -567,8 +567,8 @@ namespace BCEconomyTables
 	const TArray<FBCPaintOffer>& GetPaints()
 	{
 		static const TArray<FBCPaintOffer> Paints = {
-			{ TEXT("Cordoba grey"), FColor(0x77, 0x74, 0x6a) }, { TEXT("Washington blue"), FColor(0x1c, 0x2b, 0x45) }, { TEXT("Brewster green"), FColor(0x1f, 0x33, 0x27) }, { TEXT("Winterleaf brown"), FColor(0x4b, 0x3a, 0x2a) },
-			{ TEXT("Black"), FColor(0x0c, 0x0c, 0x0d) }, { TEXT("Desert sand"), FColor(0xa8, 0x94, 0x6c) }, { TEXT("Maroon"), FColor(0x4a, 0x1a, 0x1c) }, { TEXT("Dove grey"), FColor(0x9a, 0x9c, 0x99) }, { TEXT("Cream"), FColor(0xcf, 0xc3, 0xa0) }
+			{ TEXT("Cordoba gray"), FColor(0x77, 0x74, 0x6a) }, { TEXT("Washington blue"), FColor(0x1c, 0x2b, 0x45) }, { TEXT("Brewster green"), FColor(0x1f, 0x33, 0x27) }, { TEXT("Winterleaf brown"), FColor(0x4b, 0x3a, 0x2a) },
+			{ TEXT("Black"), FColor(0x0c, 0x0c, 0x0d) }, { TEXT("Desert sand"), FColor(0xa8, 0x94, 0x6c) }, { TEXT("Maroon"), FColor(0x4a, 0x1a, 0x1c) }, { TEXT("Dove gray"), FColor(0x9a, 0x9c, 0x99) }, { TEXT("Cream"), FColor(0xcf, 0xc3, 0xa0) }
 		};
 		return Paints;
 	}
@@ -595,7 +595,10 @@ namespace BCEconomyTables
 	{
 		const int64 Size = FMath::Abs(Cents);
 		const TCHAR* Sign = Cents < 0 ? TEXT("-") : TEXT("");
-		return Size % 100 == 0 || Size >= 100000 ? FString::Printf(TEXT("%s$%lld"), Sign, static_cast<long long>(Size / 100)) : FString::Printf(TEXT("%s$%lld.%02d"), Sign, static_cast<long long>(Size / 100), static_cast<int32>(Size % 100));
+		const int64 Whole = Size / 100;
+		const FString Dollars = Whole >= 1000000 ? FString::Printf(TEXT("%lld,%03d,%03d"), static_cast<long long>(Whole / 1000000), static_cast<int32>(Whole / 1000 % 1000), static_cast<int32>(Whole % 1000))
+			: Whole >= 1000 ? FString::Printf(TEXT("%lld,%03d"), static_cast<long long>(Whole / 1000), static_cast<int32>(Whole % 1000)) : FString::Printf(TEXT("%lld"), static_cast<long long>(Whole));
+		return Size % 100 == 0 || Size >= 100000 ? FString::Printf(TEXT("%s$%s"), Sign, *Dollars) : FString::Printf(TEXT("%s$%s.%02d"), Sign, *Dollars, static_cast<int32>(Size % 100));
 	}
 
 	void AddStack(TArray<FBCItemStack>& Stacks, FName Item, int32 Count)

@@ -26,10 +26,10 @@ hazel_quinn|Betty Quinn|f|her sister|I'm Betty, Hazel Quinn's sister. She died, 
 otto_brandt|Karl Brandt|m|his brother|I'm Karl Brandt. My brother Otto is dead, and the garage is mine now. Leave the motor running so I can listen to it.
 amory_sloane|Judge Leonard Pruitt|m|who was the clerk of the court|I'm Judge Pruitt. I was Judge Sloane's clerk until he died. He ruled as Mr. Whitlock's bank told him to. I won't.
 tiny_mazur|Little Stash Mazur|m|his cousin|I'm Stash Mazur, Tiny's cousin. He's dead, and I guard this door now. What's the password?
-ned_ferris|Willa Ferris|f|his daughter|I'm Willa, Ned Ferris's daughter. My father's dead, and I rent out the boats now. It's twenty-five cents an hour.
+ned_ferris|Willa Ferris|f|his daughter|I'm Willa, Ned Ferris's daughter. My father's dead, and I rent out the boats now. It's fifteen cents an hour.
 arlo_finney|Morton Finney|m|his brother|I'm Morton Finney. My brother Arlo is dead. He wrote down every bribe that the Blue Lantern paid, and I have his papers now.
 clem_yoder|Amos Yoder|m|his brother|I'm Amos Yoder. My brother Clem is dead, and I run the store now. I'll keep his prices.
-hattie_yoder|Leah Yoder|f|her sister|I'm Leah, Hattie's sister. She died, and I do her cooking here now. Sit down, she told me you'd be hungry.
+hattie_yoder|Leah Stauffer|f|her sister|I'm Leah, Hattie's sister. She died, and I do her cooking here now. Sit down, she told me you'd be hungry.
 silas_crane|Mr. Lowell Crane|m|his cousin|I'm Lowell Crane. My cousin Silas is dead, and the bank is mine now. He gave people too much time to pay. I won't.
 prudence_tuttle|Grace Tuttle|f|her sister|I'm Grace, Prudence Tuttle's sister. She's dead. She left me her notes about the bank's books, and I'm working through them.
 josiah_pike|Brother Amiel Stroud|m|who led the singing|I'm Brother Stroud. I led the singing here until Brother Pike died. I preach now, and I don't shout as he did.
@@ -37,7 +37,7 @@ june_hadley|Nurse Olive Cass|f|sent by the county|I'm Nurse Cass. June Hadley's 
 wes_tolliver|Buzz Tolliver|m|his brother|I'm Buzz Tolliver. Wes was my brother, and he's dead. I always repaired his plane, and now I fly it too.
 dell_harker|Joe Harker|m|his brother|I'm Joe Harker. My brother Dell is dead, and I'm trying to keep his farm. I dig the fence out every morning, as he did.
 lon_beecham|Deputy Clyde Rasmus|m|who had the next county|I'm Deputy Rasmus. Lon Beecham's dead, so I have to look after two counties now. What do you want?
-mary_beecham|Edith Vance|f|a teacher from Enid|I'm Edith Vance. I teach the children here since Mrs. Beecham died. They'd got as far as the nine times table.
+mary_beecham|Edith Vance|f|a teacher from Enid|I'm Edith Vance. I've taught the children here since Mrs. Beecham died. They'd gotten as far as the nine times table.
 minna_vogel|Greta Vogel|f|her husband's sister|I'm Greta Vogel. My brother's wife Minna is dead, and I will keep the farm for her. I am looking for water now.
 orpha_teel|Dovie Teel|f|her granddaughter|I'm Dovie. Orpha Teel was my grandmother, and she's dead. I can find water with a stick too, as she could.
 adele_winslow|Ruth Winslow|f|her sister|I'm Ruth Winslow. My sister Adele is dead. She made a copy of the bank's true accounts, and I have it.
@@ -68,7 +68,7 @@ septimus_clore|Everard Clore|m|his brother|I'm Everard Clore. My brother Septimu
 hiram_stokes|Dale Stokes|m|his son|I'm Dale Stokes. My father Hiram is dead, and I sell the cars now. We only sell honest ones here.
 viola_crabtree|Myrtle Crabtree|f|her sister|I'm Myrtle, Viola's sister. She's dead, and I rent out the rooms now. Don't cover the windows with newspaper. That was her rule.
 slim_dawkins|Junior Dawkins|m|his brother|I'm Junior Dawkins. My brother Slim is dead, and I run the station and the cabins now. Gas is eighteen cents.
-granny_fitch|Aunt Tempe Fitch|f|her sister|I'm Tempe, Granny Fitch's sister. She's dead, and I make the medicines now. Sit down and tell me where it hurts.
+granny_fitch|Aunt Tempe Fitch|f|her husband's sister|I'm Tempe, Granny Fitch's sister-in-law. She's dead, and I make the medicines now. Sit down and tell me where it hurts.
 hob_fitch|Lum Fitch|m|his cousin|I'm Lum Fitch. My cousin Hob is dead, and I run his still now. Do you want to buy a jar?
 nora_lyle|Ellen Lyle|f|her husband's sister|I'm Ellen Lyle. My brother's wife Nora is dead, and I live here now. She waited at that window every day for him to come home.
 dot_kimball|Peg Kimball|f|her sister|I'm Peg Kimball. My sister Dot is dead. She wrote down everything she saw in nine notebooks, and you're in the fourth one.
@@ -100,7 +100,7 @@ pearl_washington|Minnie Washington|f|her cousin|I'm Minnie, Pearl's cousin. She'
 vesper_tull|Miss Delphine Tull|f|her sister|I'm Delphine Tull. My sister Vesper is dead. She only pretended to be deaf, and she told me everything she heard.
 eli_greer|Pastor Noah Greer|m|his brother|I'm Pastor Noah Greer. My brother Eli is dead, and I preach here now. The church door still has no lock.
 nell_ortega|Rosario Ortega|f|her cousin|I'm Rosario, Nell's cousin. She's dead, and the store is mine now. I'll give you credit, as she did.
-lupe_ortega|Carmen Ortega|f|her sister|I'm Carmen, Lupe's sister. She's dead, and I do her washing now. Mind the clotheslines, please.
+lupe_ortega|Carmen Ortega|f|her sister|I'm Carmen, Lupe's sister. She's dead, and I do her wash now. Watch out for the clotheslines, please.
 tomas_ortega|Felix Ortega|m|his cousin|I'm Felix Ortega. My cousin Tomás is dead, and I have his job at the mine. I ride home on the freight on Sundays, as he did.
 tully_banks|Dub Banks|m|his brother|I'm Dub Banks. My brother Tully is dead, and the scrapyard is mine now. I'll change a stolen car for you, but I'm slower than he was.
 wiley_tubbs|Cletus Tubbs|m|his cousin|I'm Cletus Tubbs. My cousin Wiley is dead, and I load the sacks now. He was the most honest man I ever knew.
@@ -114,4 +114,4 @@ lou_holloway|Jo Emmons|f|who drove with her|I'm Jo Emmons. I drove with Lou Holl
 // The third, and the thirtieth. {n} is a name made of these; the words are the same for all of a trade.
 rec('newcomer','names',{men:'Abel Burl Carl Dewey Elmer Floyd Grady Homer Ira Jess Kermit Leroy Milo Neal Orson Perry Quill Rufus Silas Troy Upton Vester Wade Zeb'.split(' '),women:'Addie Blanch Cleo Daisy Eula Flossie Goldie Hester Iva Jewel Katie Lorene Mavis Nettie Olga Pansy Queenie Rhoda Stella Thelma Una Velma Willa Zelda'.split(' '),
  family:'Abbott Bascom Crain Dobbs Eads Fowler Grimes Hale Ives Jarrett Kyle Lamb Mercer Nash Oakley Poole Ragsdale Sample Tibbets Usher Varner Wicks Yancey Ziegler'.split(' '),
- kin:'who answered the advertisement',lines:["I'm new here. The person before me was killed, and the shop advertised for somebody.","I started this week. I don't know anybody here yet.","I'm sorry about the person who worked here before me. Were you friends?","I came here from another county, because there was a job free.","The last one left a hat on that hook. I don't know who I should give it to.","I sleep in the back room until I find a place of my own. Do you know of one?"]})];
+ kin:'who answered the advertisement',lines:["I'm new here. The person before me was killed, and the shop advertised for somebody.","I started this week. I don't know anybody here yet.","I'm sorry about the person who worked here before me. Were you friends?","I came here from another county, because there was a job open.","The last one left a hat on that hook. I don't know who I should give it to.","I sleep in the back room until I find a place of my own. Do you know of one?"]})];

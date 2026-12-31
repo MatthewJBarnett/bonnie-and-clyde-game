@@ -47,7 +47,7 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
   pick('There are two roads again: past the church, or across the covered bridge. The chief says in a friendly voice, "That\'s a pretty church."',[
    ['church','He wants to send us to the church, because the police are there. Take the bridge','fork_done',{st_read_boyle_twice:true}],
    ['bridge','He only likes the church. Take the road past the church','fork_two_wrong',{st_church_supper:true}]],{timeLimit:16}),
-  label('fork_two_wrong'),use('@ladies_0','Take the food, and thank them','Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food',{hold:2,heat:0,inVehicle:false,failIf:[{dead:'boyle'}],spawn:[ped('ladies','woman_town',on('commerce_mine','drive_diner',.68),{name:'Lady of the church, with eggs',count:2,spread:7,behavior:'work',faction:'civilian',essential:true}),ped('posse_cook','farmer',on('commerce_mine','drive_diner',.7),{name:'Man with a rifle and a plate',behavior:'guard',faction:'civilian',essential:true})],say:`ladies_0: Good morning! Have you had breakfast? We've made enough for everybody.
+  label('fork_two_wrong'),use('@ladies_0','Take the food, and thank them','Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food',{hold:2,heat:0,inVehicle:false,failIf:[{dead:'boyle'}],spawn:[ped('ladies','woman_town',on('commerce_mine','drive_diner',.68),{name:'Lady of the church, with eggs',count:2,spread:7,behavior:'work',faction:'civilian',essential:true}),ped('posse_cook','farmer',on('commerce_mine','drive_diner',.71),{name:'Man with a rifle and a plate',behavior:'guard',faction:'civilian',essential:true})],say:`ladies_0: Good morning! Have you had breakfast? We've made enough for everybody.
    bonnie: No, ma'am. That's very kind of you.
    posse_cook: We're looking for a black Ford with two men and a woman in it. Have you seen it?
    clyde: No, sir, we haven't.
@@ -85,9 +85,9 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    bonnie: Yes. He loves cars.`,{with:'gardener',objective:'There is a new tan Ford V8 in the driveway on Swiss Avenue. Bonnie talks to the gardener while Clyde steals the car',music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','dallas_mansion',18,{color:0xb9a98a,locked:true}),ped('gardener','worker',F('dallas_mansion',-8,8),{name:'Gardener',behavior:'work',essential:true})]}),
   st('minigame',{game:'hotwire',opts:{difficulty:2},objective:'Start her'}),
   st('enter',{vehicle:'tan_ford',objective:'Get in the Ford'}),
-  go('west_dallas_scrap','Drive to Tully\'s scrapyard for new number plates',{inVehicle:true,checkpoint:true,say:`clyde: Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford.
+  go('west_dallas_scrap','Drive to Tully\'s scrapyard for new license plates',{inVehicle:true,checkpoint:true,say:`clyde: Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford.
    bonnie: Then we can finally visit our mothers.`}),
-  use('@tully','Trade plates','Tully has number plates from Arkansas. Put them on the car',{hold:0,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
+  use('@tully','Trade plates','Tully has license plates from Arkansas. Put them on the car',{hold:0,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
    tully: He asked me what car you're driving now.
    tully: I said I've only ever seen you in the black Ford. That was true yesterday.
    clyde: Then he knows nothing about this car. As long as nobody sees us in it, he can't find us.
@@ -159,7 +159,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: Not tonight, Pop. Bonnie's mother is crying.`)]],[st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'Play a song on your old saxophone for your families',music:'romance'})]),
   go(R('sharecropper_row',60),'It is late. Say goodbye, and get in the car',{inVehicle:true,music:'sorrow',radius:16}),
   cut('',[shot('sharecropper_row',[-6,1.6,10],'@emma',7,`emma: She waved until I couldn't see the car any more. She has always said it's bad luck to look back, but tonight she did.`,{to:[0,2,6],fov:32})])],
- rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognise the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
+ rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognize the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
 
 mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_end',{
  giver:giver('John Averill','farmer','gibsland_store','john_cole'),
@@ -171,9 +171,9 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    shot('@clyde',[1,1.5,2],'@clyde',5,`clyde: The roof has holes in it, and it's going to rain.
     bonnie: Then we'd better mend it! Henry, come and help us!`,{near:'cole_house',fov:34})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('broom','rope',B('cole_house',3,4),'Broom'),thing('shutter','crowbar',F('cole_house',-7,5),'Hammer and nails')]}),
   st('collect',{keys:['broom','shutter','sh1','sh2','sh3','sh4'],timeLimit:110,checkpoint:true,objective:'It will start to rain in a few minutes. Find a hammer, nails and boards for the roof',onFail:{flags:{st_roof_leaks:true}},onDone:{flags:{st_roof_whole:true}},spawn:[['sh1','Wooden shingles from the henhouse',B('cole_house',-9,9)],['sh2','Wooden shingles under the table',I('cole_house',-3,2)],['sh3','Metal sign',R('cole_house',26,6)],['sh4','Metal lid',B('cole_house',8,12)]].map(([k,l,at])=>({...thing(k,'lumber_load',at,l),quest:true}))}),
-  use({...F('cole_house',0,-3),layer:'roof'},'Hammer','Climb onto the roof, and nail down the shingles',{hold:4,timeLimit:50,weather:'cloudy',onFail:{flags:{st_roof_leaks:true,st_roof_whole:false}},say:`bonnie: When you've finished the roof, could you make me a shelf?
+  use(F('cole_house',2.6,.7),'Hammer','Climb on the crate, and nail the shingles to the edge of the roof',{hold:4,spawn:[prop('roof_crate','crate',F('cole_house',3.4,.7))],timeLimit:50,weather:'cloudy',onFail:{flags:{st_roof_leaks:true,st_roof_whole:false}},say:`bonnie: When you've finished the roof, could you make me a shelf?
    clyde: Yes. I'll buy screws for it in Gibsland.`}),
-  st('photograph',{at:R('cole_house',85,3),objective:'From the roof you can see the whole road. Look who is coming',music:'tension',spawn:[parked('ivy_truck','truck_flatbed','cole_house',84,{driver:'ivy'}),who('ivy','Ivy Methvin','farmer',R('cole_house',83,3),'ivy_methvin',{behavior:'drive'}),who('ava','Ava Methvin','woman_town',R('cole_house',86,3),'ava_methvin')],say:`bonnie: That's Henry's father, Ivy. It's the second time today that he's driven past. He always waves, but he never stops.
+  st('photograph',{at:R('cole_house',85,3),objective:'From up here you can see the whole road. Look who is coming',music:'tension',spawn:[parked('ivy_truck','truck_flatbed','cole_house',84,{driver:'ivy'}),who('ivy','Ivy Methvin','farmer',R('cole_house',83,3),'ivy_methvin',{behavior:'drive'}),who('ava','Ava Methvin','woman_town',R('cole_house',86,3),'ava_methvin')],say:`bonnie: That's Henry's father, Ivy. It's the second time today that he's driven past. He always waves, but he never stops.
    clyde: Look at his front wheel. It's loose! It's going to come off!`}),
   st('collect',{keys:['loose_wheel'],timeLimit:38,objective:'The front wheel has come off Ivy\'s truck, and it is rolling down to the lake. Stop it',music:'town',onFail:{flags:{st_wheel_swam:true}},spawn:[{...thing('loose_wheel','tyre_new',B('cole_house',4,30),'Stop the wheel'),quest:true}]}),
   ...branch([['st_wheel_swam',talk(`bonnie: The wheel has rolled into the lake, Clyde.
@@ -188,7 +188,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   swap('bonnie',{checkpoint:true}),
   cut('',[shot('cole_house',[-9,2,13],'cole_house',4,'',{to:[3,0,-4],lookUp:3})],{weather:'rain',music:'romance'}),
   ...branch([['st_roof_leaks',[
-   st('collect',{keys:['pt1','pt2','pt3','pt4','pt5'],timeLimit:60,objective:'The rain is still coming in through the roof. Put a pot under every leak',onFail:{flags:{st_wet_bed:true}},spawn:[['pt1','stew_pot','Cooking pot',-3,-2],['pt2','coffee_tin','Coffee can with flowers in it',2,1],['pt3','tin_cup','Tin cup',4,-3],['pt4','fedora','Clyde\'s hat',-4,3],['pt5','milk_can','Milk can',0,5]].map(([k,i,l,r,o])=>({...thing(k,i,I('cole_house',r,o),l),quest:true}))}),
+   st('collect',{keys:['pt1','pt2','pt3','pt4','pt5'],timeLimit:60,objective:'The rain is still coming in through the roof. Put a pot under every leak',onFail:{flags:{st_wet_bed:true}},spawn:[['pt1','stew_pot','Cooking pot',-3,-2],['pt2','coffee_tin','Coffee can with flowers in it',2,1],['pt3','tin_cup','Tin cup',2.5,-1.6],['pt4','fedora','Clyde\'s hat',-4,3],['pt5','milk_can','Milk can',0,5]].map(([k,i,l,r,o])=>({...thing(k,i,I('cole_house',r,o),l),quest:true}))}),
    talk(`bonnie: The roof leaks, and I'm happier than I've been for years.`)]]],
    [talk(`bonnie: It's raining so hard out there, and we're dry in here.
    bonnie: This is the life that I wanted, Clyde.
@@ -301,7 +301,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   cut('Wednesday, 23 May 1934',[
    shot('cole_house',[-16,5,24],'cole_house',5,'',{to:[6,-2,-6],lookUp:2}),
    shot('@bonnie',[.7,1.4,1.4],'@clyde',5,`clyde: You're awake early, Bonnie.
-    bonnie: I couldn't sleep, so I watched the sun come up. It was beautiful.`,{near:'cole_house',fov:30})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('sax','satchel',I('cole_house',-3,-2),'Saxophone case'),thing('sheets','road_map',I('cole_house',3,-1),'Sheet music'),thing('magazine','road_map',I('cole_house',2,2),'Magazine')]}),
+    bonnie: I couldn't sleep, so I watched the sun come up. It was beautiful.`,{near:'cole_house',fov:30})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('sax','satchel',I('cole_house',-3,-2),'Saxophone case'),thing('sheets','road_map',I('cole_house',-1,3),'Sheet music'),thing('magazine','road_map',I('cole_house',2,2),'Magazine')]}),
   pick('Today Bonnie and Clyde will meet Henry at his father\'s house. What does Bonnie wear?',[
    ['red','Her red dress','',{st_wore_red:true}],
    ['blue','The blue dress that she wore when she came out of jail','',{st_wore_blue:true}]]),

@@ -4,17 +4,18 @@
 #include "BCCharacter.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 
 namespace
 {
-	const FName MorphNames[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
+	const FName MorphNames[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide"), TEXT("brow_sad"), TEXT("lids_narrow"), TEXT("mouth_corner_l"), TEXT("mouth_corner_r") };
 }
 
 UBCFaceComponent::UBCFaceComponent()
 {
-	static_assert(UE_ARRAY_COUNT(MorphNames) == Count, "One name for each morph");
+	static_assert(UE_ARRAY_COUNT(MorphNames) == Count && static_cast<int32>(Count) == static_cast<int32>(FBCMoodFace::Shapes), "One name for each morph, in the order of FBCMoodFace");
 	PrimaryComponentTick.bCanEverTick = true;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
@@ -35,7 +36,11 @@ void UBCFaceComponent::SetVoiceLevel(float Level)
 
 void UBCFaceComponent::SpeakLine(const FString& Line, float Seconds)
 {
+	Saying = BCMood::Read(Line);
+	BCMood::Say(Saying.Mood);
 	Lips.Say(Line, Seconds);
+	const ABCCharacter* Speaker = Cast<ABCCharacter>(GetOwner());
+	Hands.Say(Line, Saying, Line.IsEmpty() ? 0.f : Seconds, Speaker ? GetTypeHash(Speaker->GetCastId().ToString()) : 0u);
 }
 
 void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
@@ -53,22 +58,67 @@ void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
 	Goal[Smile] *= 1.f - 0.4f * Lips.Open;
 }
 
-void UBCFaceComponent::GetExpression(EBCEmotion Emotion, float (&Out)[Count]) const
+void UBCFaceComponent::HearLine(float Seconds)
 {
-	for (float& Value : Out)
+	if (const ABCCharacter* Listener = Cast<ABCCharacter>(GetOwner()))
 	{
-		Value = 0.f;
+		// Whoever speaks is busy with that.
+		Hands.Listen(Seconds, GetTypeHash(Listener->GetCastId().ToString()));
+	}
+	if (BCMood::Heard() == EBCMood::Amused && GetWorld())
+	{
+		// The one who says it as well: the smile stays a moment after the words.
+		AmusedUntil = GetWorld()->GetTimeSeconds() + Seconds + 1.2;
+	}
+}
+
+void UBCFaceComponent::Wince(float Seconds)
+{
+	if (GetWorld())
+	{
+		HurtUntil = GetWorld()->GetTimeSeconds() + Seconds;
+	}
+}
+
+EBCMood UBCFaceComponent::ChooseMood(const ABCCharacter& Person, float DeltaTime)
+{
+	const EBCEmotion Emotion = Person.GetEmotion();
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Emotion == EBCEmotion::Pain || Now < HurtUntil)
+	{
+		return EBCMood::Hurt;
+	}
+	NextAimCheck -= DeltaTime;
+	if (NextAimCheck <= 0.f)
+	{
+		NextAimCheck = 0.3f;
+		bAimedAt = BCMood::IsAimedAt(Person);
+	}
+	if (Lips.IsSpeaking() && Saying.Mood != EBCMood::Calm)
+	{
+		return Saying.Mood;
+	}
+	if (Emotion == EBCEmotion::Afraid || Emotion == EBCEmotion::Surprised)
+	{
+		return EBCMood::Afraid;
+	}
+	if (bAimedAt)
+	{
+		// They have seen guns before.
+		return EBCMood::Tense;
+	}
+	if (Now < AmusedUntil)
+	{
+		return EBCMood::Amused;
 	}
 	switch (Emotion)
 	{
-	case EBCEmotion::Happy: Out[Smile] = 0.75f; Out[Blink] = 0.12f; Out[BrowUp] = 0.15f; break;
-	case EBCEmotion::Angry: Out[BrowDown] = 0.9f; Out[Frown] = 0.45f; Out[LipsWide] = 0.2f; break;
-	case EBCEmotion::Afraid: Out[BrowUp] = 0.8f; Out[EyesWide] = 0.7f; Out[JawOpen] = 0.18f; break;
-	case EBCEmotion::Pain: Out[BrowDown] = 0.8f; Out[Blink] = 0.5f; Out[LipsWide] = 0.7f; Out[JawOpen] = 0.22f; break;
-	case EBCEmotion::Sad: Out[BrowUp] = 0.45f; Out[Frown] = 0.65f; Out[Blink] = 0.18f; break;
-	case EBCEmotion::Determined: Out[BrowDown] = 0.45f; Out[Frown] = 0.12f; break;
-	case EBCEmotion::Surprised: Out[BrowUp] = 1.f; Out[EyesWide] = 0.85f; Out[JawOpen] = 0.35f; break;
-	default: break;
+	case EBCEmotion::Angry: return EBCMood::Angry;
+	case EBCEmotion::Sad: return EBCMood::Sad;
+	case EBCEmotion::Determined: return EBCMood::Tense;
+	// The server smiles at every loud line; the list of lines knows better.
+	case EBCEmotion::Happy: return Lips.IsSpeaking() ? EBCMood::Calm : EBCMood::Amused;
+	default: return Person.IsAimingNow() ? EBCMood::Tense : EBCMood::Calm;
 	}
 }
 
@@ -76,7 +126,16 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	const ABCCharacter* Person = Cast<ABCCharacter>(GetOwner());
+	ABCCharacter* Person = Cast<ABCCharacter>(GetOwner());
+	if (Person && GetNetMode() != NM_DedicatedServer)
+	{
+		Person->EndGesture(false);
+		float Lasts = 0.f;
+		if (const FBCGesture* Move = !Hands.IsActive() ? nullptr : Hands.Tick(*Person, DeltaTime, Person->HasFreeHands(), Lasts))
+		{
+			Person->PlayGesture(Move->Clip, Lasts, Move->bHold);
+		}
+	}
 	USkeletalMeshComponent* Mesh = Person ? Person->GetAppearance()->GetFaceMesh() : nullptr;
 	if (!Mesh || GetNetMode() == NM_DedicatedServer || !Mesh->WasRecentlyRendered(0.3f))
 	{
@@ -92,12 +151,20 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	// A face is a few pixels wide beyond 25 m: often enough is ten times a second.
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
-	const bool bFar = Viewer && Viewer->PlayerCameraManager && FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), Mesh->GetComponentLocation()) > FMath::Square(2500.0);
+	const double Away = Viewer && Viewer->PlayerCameraManager ? FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), Mesh->GetComponentLocation()) : 0.0;
+	const bool bFar = Away > FMath::Square(2500.0);
 	SetComponentTickInterval(bFar ? 0.1f : 0.f);
 
-	if (LastMesh.Get() != Mesh)
+	USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (LastMesh.Get() != Mesh || LastAsset.Get() != Asset)
 	{
 		LastMesh = Mesh;
+		LastAsset = Asset;
+		bAllShapes = Asset != nullptr;
+		for (int32 Index = BrowSad; Index < Count && bAllShapes; ++Index)
+		{
+			bAllShapes = Asset->FindMorphTarget(MorphNames[Index]) != nullptr;
+		}
 		for (float& Value : Sent)
 		{
 			Value = -1.f;
@@ -106,13 +173,21 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	const bool bDead = Person->GetCondition() == EBCCondition::Dead;
 	const bool bAsleep = Person->GetCondition() == EBCCondition::KnockedOut;
+	EBCMood Mood = bDead || bAsleep || Away > FMath::Square(BCMood::Reach) ? EBCMood::Calm : ChooseMood(*Person, DeltaTime);
+	const int32 WrySide = Mood == EBCMood::Amused && (!Lips.IsSpeaking() || Saying.Stress < 6) ? BCMood::GetWrySide(Person->GetCastId()) : 0;
+	Mood = WrySide != 0 ? EBCMood::Wry : Mood;
+	const FBCMoodFace& Shown = BCMood::GetFace(Mood, bAllShapes);
+	const float Much = Lips.IsSpeaking() && Mood == Saying.Mood ? Saying.GetStrength() : 1.f;
+	HeadMood = FMath::Vector2DInterpTo(HeadMood, FVector2D(Shown.Nod, Shown.Tilt), DeltaTime, 6.f);
 	float Goal[Count];
-	EBCEmotion Emotion = Person->GetEmotion();
-	if (Emotion == EBCEmotion::Neutral && Person->IsAimingNow())
+	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Emotion = EBCEmotion::Determined;
+		Goal[Index] = Shown.Shape[Index] * Much;
 	}
-	GetExpression(bDead || bAsleep ? EBCEmotion::Neutral : Emotion, Goal);
+	if (WrySide > 0)
+	{
+		Swap(Goal[CornerL], Goal[CornerR]);
+	}
 	if (bAsleep)
 	{
 		Goal[Blink] = 1.f;
@@ -138,7 +213,7 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		const float Rate = Index >= JawOpen ? 22.f : 6.f;
+		const float Rate = Index >= JawOpen && Index <= LipsWide ? 22.f : 6.f;
 		Values[Index] = FMath::FInterpTo(Values[Index], FMath::Clamp(Goal[Index], 0.f, 1.f), DeltaTime, Rate);
 	}
 
@@ -181,7 +256,7 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	// The lids go along with the eyes: down with a look at the ground, up with one at the sky.
 	const float LookDown = FMath::Clamp(static_cast<float>(-EyeOffset.Y) * 0.03f, 0.f, 0.25f);
-	for (int32 Index = 0; Index < Count; ++Index)
+	for (int32 Index = 0; Index < (bAllShapes ? static_cast<int32>(Count) : static_cast<int32>(BrowSad)); ++Index)
 	{
 		const float Value = Index == Blink ? FMath::Max(Values[Index] + LookDown * (1.f - Values[Index]), FMath::Clamp(Lid, 0.f, 1.f)) : Values[Index];
 		if (!FMath::IsNearlyEqual(Value, Sent[Index], 0.004f))

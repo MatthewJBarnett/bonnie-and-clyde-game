@@ -6,6 +6,8 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/SlateBrush.h"
 
+struct FEditableTextBoxStyle;
+
 /** Type, ink and pictures. Pictures come from /Game/Generated/UI when bc/ui.py has run, else straight from the PNG files in Content/Data/UI. */
 namespace BCStyle
 {
@@ -34,6 +36,8 @@ namespace BCStyle
 	/** Never null. The same pointer every time. */
 	const FSlateBrush* Brush(FName Name);
 	const FSlateBrush* Solid();
+	/** Where one types: light paper and ink. The engine's own box is black. */
+	const FEditableTextBoxStyle& TypeBox();
 	bool HasPicture(FName Name);
 	/** Loads what every session needs, so that nothing hitches later. */
 	void Preload();

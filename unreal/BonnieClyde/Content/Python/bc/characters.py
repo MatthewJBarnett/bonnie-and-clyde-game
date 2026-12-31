@@ -80,9 +80,18 @@ ONE = ' one mesh'  # at the end of the stamp; raise it to 'one mesh 2' to import
 
 
 def ready_levels(path):
-    """The lighter versions that assets-src/characters writes beside a person: SourceArt/characters_lod/<id>/lod1.glb and lod2.glb. [] when there are none."""
-    found = [os.path.join(source_root(), 'characters_lod', os.path.basename(os.path.dirname(path)), 'lod%d.glb' % level) for level in (1, 2)]
-    return found if os.path.basename(path) == 'body.glb' and os.path.basename(os.path.dirname(os.path.dirname(path))) == 'characters' and all(map(os.path.exists, found)) else []
+    """The lighter versions that the artists have made of a person: SourceArt/characters_lod/<id>/ and SourceArt/cast_lod/<id>/, lod1.glb and lod2.glb, and lod3.glb if there is one.
+    [] when there are none: then the engine makes them. The layout stands at the top of docs/ASSETS.md."""
+    area = os.path.basename(os.path.dirname(os.path.dirname(path)))
+    if os.path.basename(path) != 'body.glb' or area not in ('characters', 'cast'):
+        return []
+    found = [os.path.join(source_root(), area + '_lod', os.path.basename(os.path.dirname(path)), 'lod%d.glb' % level) for level in (1, 2, 3)]
+    there = [file for file in found if os.path.exists(file)]
+    return there if len(there) >= 2 and there == found[:len(there)] else []
+
+
+def is_cast(path):
+    return os.path.basename(os.path.dirname(os.path.dirname(path))) == 'cast'
 
 
 # Townspeople are one skinned mesh each, with two lighter levels: a dozen meshes a person were the largest single cost outdoors. The ten players keep
@@ -91,7 +100,7 @@ ONE_MESH = True
 
 
 def is_one(path):
-    return ONE_MESH and bool(ready_levels(path))
+    return ONE_MESH and not is_cast(path) and bool(ready_levels(path))
 
 
 def stamp_of(path, dated=False):
@@ -120,7 +129,7 @@ def prepared(path, folder, cast):
     os.makedirs(place, exist_ok=True)
     target = os.path.join(place, os.path.basename(path))
     try:
-        text, problems = people_glb.prepare(path, target, cast)
+        text, problems = people_glb.prepare(path, target, cast, ready_levels(path))
         log('%s: %s' % (os.path.basename(folder), text))
         for problem in problems:
             warn('%s WILL LOOK BALD AT A DISTANCE: %s' % (os.path.basename(folder), problem))
@@ -144,7 +153,8 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
         warn('could not import ' + path)
         return False
     if not only_animation:
-        path = prepared(path, folder, cast)
+        with keep.timed('preparing the file'):
+            path = prepared(path, folder, cast)
     if run_import(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
         keep.later_folder(folder)
         note(marker, stamp)
@@ -154,6 +164,11 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
 
 
 def run_import(path, folder, pipe):
+    with keep.timed('Unreal reads the file'):
+        return _run_import(path, folder, pipe)
+
+
+def _run_import(path, folder, pipe):
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     data = unreal.InterchangeManager.create_source_data(path)
     parameters = unreal.ImportAssetParameters()
@@ -595,12 +610,41 @@ def dress(mesh, folder, masters, who):
     return materials
 
 
+def plain_slot(name):
+    """The name of a slot without the number that Blender or an import has put behind it: skin_head.001."""
+    return re.sub(r'([._]\d{3})+$', '', str(name).lower())
+
+
+def new_slots(mesh, files, materials):
+    """Slots that only the lighter files have, such as cloth_shell, the closed hair for a distance: nobody has made a material for them, and they would be grey."""
+    known = {plain_slot(slot.get_editor_property('material_slot_name')) for slot in materials}
+    out, folder = [], mesh.get_path_name().rsplit('/', 1)[0]
+    for slot in mesh.get_editor_property('materials'):
+        name = plain_slot(slot.get_editor_property('material_slot_name'))
+        if name in known:
+            continue
+        colour = next((found for found in (people_glb.colour_named(file, name) for file in files) if found), None)
+        kind = kind_of(name)
+        made = living(kind, folder + '/MI_' + re.sub(r'\W', '_', name), {}, unreal.LinearColor(*colour), name, {'id': '', 'files': (), 'cast': True}) if colour and kind in ('cloth', 'hair') else None
+        if not made:
+            # A wrong colour far away is better than grey.
+            warn('%s: the lighter versions have a material %s that nobody knows' % (mesh.get_name(), name))
+            made = materials[0].get_editor_property('material_interface') if materials else None
+        slot.set_editor_property('material_interface', made)
+        out.append(slot)
+        known.add(name)
+    return out
+
+
 def wear(mesh, materials):
     """By the names of the slots, whatever an import has done to them since. Not touched when everything is there already."""
-    ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
+    ours = {}
+    for slot in materials:
+        ours.setdefault(plain_slot(slot.get_editor_property('material_slot_name')), slot.get_editor_property('material_interface'))
+    ours.update({str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials})
     slots, changed = list(mesh.get_editor_property('materials')), False
     for slot in slots:
-        kept = ours.get(str(slot.get_editor_property('material_slot_name')))
+        kept = ours.get(str(slot.get_editor_property('material_slot_name'))) or ours.get(plain_slot(slot.get_editor_property('material_slot_name')))
         if kept and kept != slot.get_editor_property('material_interface'):
             slot.set_editor_property('material_interface', kept)
             changed = True
@@ -629,9 +673,10 @@ def ready_hat(mesh):
 
 # What a townsperson of one mesh is called here, whatever name the importer gave.
 PERSON = 'person'
-# Their two levels, for the whole height: from about 4 m and from about 17 m at 90 degrees.
-PERSON_SCREEN = [0.45, 0.11]
-# Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown. The engine's own steps make 50, 25 and 12 percent.
+# Their two levels, for the whole height: from about 4 m and from about 17 m at 90 degrees; a third, if there is one, from about 36 m.
+PERSON_SCREEN = [0.45, 0.11, 0.05]
+# Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown: about 2.4, 5 and 13 m. The engine's own steps make 50, 25 and 12 percent.
+# The body decides for all pieces of a person (they follow its pose), so every piece needs the same number of levels.
 SCREEN = [0.75, 0.35, 0.14]
 
 
@@ -651,8 +696,12 @@ def steps_of(mesh, name):
     return []
 
 
-# Set to False after the engine has refused one: then nobody tries another two thousand times.
-READY = {'works': True}
+# The ten with only two levels of their own: about 3 and 10 m. With three, as assets-src/cast/levels.py makes them, SCREEN.
+CAST_SCREEN = [0.6, 0.18, 0.1]
+
+
+# Whose levels the engine has refused, townspeople (True) or pieces of the ten (False): then nobody tries another two thousand times.
+REFUSED = set()
 
 
 def squares_of(level):
@@ -662,31 +711,43 @@ def squares_of(level):
 
 
 def import_levels(editor, mesh, name, files, materials):
-    """Takes the two ready-made levels of one part. False when that did not work, and the mesh is as it was."""
-    before = editor.get_num_verts(mesh, 0)
-    ok = True
+    """Takes the ready-made levels of one part. False when that did not work, and the mesh is as it was."""
+    ok, sizes = True, []
     for level, source in enumerate(files, 1):
+        who = os.path.basename(os.path.dirname(source))
         part = os.path.join(os.path.dirname(stamp_file()), 'BCPeople', 'lod%d.glb' % level)
         os.makedirs(os.path.dirname(part), exist_ok=True)
-        if ONE_MESH:
+        if name == PERSON:
             people_glb.joined(source, part, squares_of(source))  # the same slots as the full person
-        ok = ok and (name == PERSON or people_glb.single(part if ONE_MESH else source, name, part))
-        ok = ok and editor.import_lod(mesh, level, part) == level
-    ok = ok and editor.get_lod_count(mesh) == 3 and editor.get_num_verts(mesh, 2) <= editor.get_num_verts(mesh, 1) < before
+        else:
+            size = people_glb.level_part(source, name, os.path.join(os.path.dirname(stamp_file()), 'BCPeople', who, 'body.glb'), part)
+            ok = ok and size is not None
+            sizes.append(size)
+        if ok and editor.import_lod(mesh, level, part) != level:
+            ok = False
+            REFUSED.add(name == PERSON)  # the engine, and not something in this one file
+    vertices = [editor.get_num_verts(mesh, level) for level in range(editor.get_lod_count(mesh))]
+    # A small piece that is the same at two distances is no fault; a whole person that does not get lighter is one.
+    ok = ok and len(vertices) == len(files) + 1 and (name != PERSON or vertices[1] < vertices[0]) and vertices == sorted(vertices, reverse=True)
+    if name != PERSON:
+        log('%s: own levels, triangles %s' % (mesh.get_name(), ' '.join('gone' if size == 0 else str(size) for size in sizes)))
     # The files have no pictures: only now each slot gets its material.
-    wear(mesh, materials)
+    wear(mesh, materials if name == PERSON else [*materials, *new_slots(mesh, files, materials)])
     if ok:
-        unreal.BCCharacterTools.set_lod_steps(mesh, [], PERSON_SCREEN if name == PERSON else [0.5, 0.17], False)
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else SCREEN if len(files) > 2 else CAST_SCREEN)[:len(files)], False)
     return ok
 
 
 def thin_out(mesh, name, files, materials):
     """Lighter versions for people farther away: the ready-made ones when there are any, else one pass of the reducer for most, two for heads and hats."""
     editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
+    if name.startswith('hairlevel') or name.startswith('hair') and not all(people_glb.has_piece(file, name) for file in files):
+        # The lighter hair is a mesh of its own, and the game changes from one to the other with the level of the body.
+        files = ()
     if not editor or editor.get_lod_count(mesh) > 1:
         wear(mesh, materials)
         return
-    if files and READY['works']:
+    if files and (name == PERSON) not in REFUSED:
         try:
             if import_levels(editor, mesh, name, files, materials):
                 keep.later(mesh)
@@ -694,8 +755,8 @@ def thin_out(mesh, name, files, materials):
             warn('%s: the ready-made levels were not taken' % mesh.get_name())
         except Exception as error:  # noqa: BLE001
             warn('%s: the ready-made levels cannot be imported (%s)' % (mesh.get_name(), error))
-        READY['works'] = False
-        warn('from here on the engine makes the lighter versions of townspeople itself')
+        if (name == PERSON) in REFUSED:
+            warn('from here on the engine makes the lighter versions of %s itself' % ('townspeople' if name == PERSON else 'the ten'))
         if editor.get_lod_count(mesh) > 1:
             editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
     wear(mesh, materials)
@@ -936,7 +997,7 @@ def build_body(person, folder, anim_set, masters, who):
 
 
 # So many people are finished together: their pictures are compressed side by side, and then all is written.
-GROUP = 6
+GROUP = 6 if keep.MOST > 1 else 1
 # Who is in the missions that everybody plays first.
 FIRST_MISSIONS = ('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate')
 
@@ -991,12 +1052,12 @@ def _build(first):
     before = build_inputs.load(os.path.join(source_root(), '..')) or {}
     lost = [person for person in everybody if not LIB.does_directory_exist(ROOT + '/' + person)]
     fresh = {person for person, files in everybody.items() if person in lost or not all([is_done(ROOT + '/' + person, path) for path in files])}
-    if before.get('dress') in (look, *build_inputs.SAME_LOOK.get(look, ())):
-        # Dressed before there were such notes, by functions that are the same as now.
-        for person in everybody:
-            old = STAMPS.get('dressed|' + person)
-            if old and old != look and '.' in old:
-                STAMPS['dressed|' + person] = look
+    same = build_inputs.SAME_LOOK.get(look, ())
+    for person in everybody:
+        old = STAMPS.get('dressed|' + person)
+        # Dressed by an older version that makes people look exactly the same. Or before there were such numbers (then it is a date), by functions that are the same as now.
+        if old in same or old and '.' in old and before.get('dress') in (look, *same):
+            STAMPS['dressed|' + person] = look
     undressed = {person for person in everybody if person in fresh or 'default' in fresh or STAMPS.get('dressed|' + person) != look or not LIB.does_asset_exist(ROOT + '/DA_Body_' + person)}
     shared = get_or_create('DA_AnimSet', ROOT, unreal.BCAnimSet, data_factory(unreal.BCAnimSet))
 
@@ -1005,11 +1066,13 @@ def _build(first):
     order = sorted(undressed, key=lambda person: (person not in cast, person not in ai.LOOKS))
     order = [person for person in ([next(iter(everybody))] if everybody and skeleton is None else []) + ['default'] if person in undressed] + order
     order = list(dict.fromkeys(order))
-    far, made = keep.Progress('People', len(order)), 0
-    for number, person in enumerate(order, 1):
-        folder, files = ROOT + '/' + person, everybody[person]
+
+    def make(person, files, new_file):
+        """1 when the person is ready. Nothing of what is written down counts before it is on the disk."""
+        nonlocal skeleton
+        folder = ROOT + '/' + person
         try:
-            if person in fresh:
+            if new_file:
                 forget_old(files, folder)
                 for path in files:
                     import_file(path, folder, skeleton, cast=person in cast)
@@ -1018,19 +1081,40 @@ def _build(first):
                     if meshes:
                         skeleton = meshes[0].get_editor_property('skeleton')
             STAMPS.pop('dressed|' + person, None)
-            if build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast}):
-                made += 1
+            with keep.timed('clothes, materials and lighter versions'):
+                body = build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast})
+            if body:
                 note('dressed|' + person, look)
             # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
             keep.later_folder(folder)
+            # The list itself goes to the disk in the same moment as what it speaks of: after a break only this one group is made again.
+            keep.after(save_stamps)
+            return 1 if body else 0
         except Exception as error:  # noqa: BLE001  one person must not cost all the others their bodies
             unreal.log_error('characters: %s: %s' % (person, error))
-        if number % GROUP == 0:
-            keep.flush()
-            save_stamps()
-            unreal.SystemLibrary.collect_garbage()
-        far.step()
+            return 0
+
+    # Minutes go by the size of the files: one of the ten is as much as four people of the town. Who is only dressed again is little.
+    size = lambda path: sum(os.path.getsize(one) for one in [path] + list(ready_levels(path))) / 1e6
+    far, made = keep.Progress('People', len(order), [10. + (sum(map(size, everybody[person])) if person in fresh else 0.) for person in order]), 0
+    log('%d of %d people are to be made: %d from new files, %d only dressed again' % (len(order), len(everybody), len(fresh), len(set(order) - fresh)))
+    keep.spent()
+    start = time.time()
+    # Without a bar of its own the bar of Unreal stood still for an hour.
+    with unreal.ScopedSlowTask(max(len(order), 1), 'People') as bar:
+        for number, person in enumerate(order, 1):
+            bar.enter_progress_frame(1, far.text() + '. Now: ' + person)
+            made += make(person, everybody[person], person in fresh)
+            if number % GROUP == 0:
+                keep.flush()
+                save_stamps()
+                with keep.timed('clearing memory'):
+                    unreal.SystemLibrary.collect_garbage()
+            far.step()
     keep.flush()
+    save_stamps()
+    if order:
+        log('%d people in %.0f s, %.1f s each: %s' % (len(order), time.time() - start, (time.time() - start) / len(order), keep.spent()))
 
     clips, new = ROOT + '/Clips', 0
     todo = []

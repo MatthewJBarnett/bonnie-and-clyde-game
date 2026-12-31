@@ -18,6 +18,8 @@ enum class EBCPlaceSlot : uint8
 	Road,
 	/** On a floor with a ceiling over it. */
 	Inside,
+	/** In a room of the highest storey. */
+	Top,
 	Roof,
 	/** Cellar, tunnel, drain, mine. */
 	Below,
@@ -207,11 +209,14 @@ struct FBCFriendDef
 	FString Task;
 	/** Only for this character. None: for anybody. */
 	FName Who;
+	FName Not;
 	/** From how many players on. */
 	int32 Party = 2;
 	/** A post: whoever stands within Radius metres of the first place is not seen, and the people of a sneak notice the others more slowly. */
 	bool bWatch = false;
 	float Radius = 4.f;
+	/** The people of a sneak look the other way for so many seconds. Can be done again after a while. */
+	float Distract = 0.f;
 	TArray<FBCFriendStepDef> Steps;
 	FBCEffectsDef OnDone;
 	/** Seconds that the main task gains, when it has a clock. */
@@ -283,6 +288,8 @@ struct FBCStageDef
 	FName Ambient;
 	FName Fade;
 	bool bSilence = false;
+	/** Somebody dies here: see ABCMissionRun::HushUntil. */
+	bool bHush = false;
 	FName With;
 	TArray<FBCLineDef> Lines;
 	FString Prompt;

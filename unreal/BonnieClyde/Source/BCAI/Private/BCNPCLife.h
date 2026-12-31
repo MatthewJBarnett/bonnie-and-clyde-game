@@ -1,11 +1,14 @@
 #pragma once
 
 #include "BCLipSync.h"
+#include "BCMood.h"
+#include "BCTalk.h"
 #include "BCNPCActs.h"
 #include "BCNPCAnimInstance.h"
 #include "Interfaces/BCAIInterface.h"
 
 class ABCNPCCharacter;
+class IBCVehicleInterface;
 class UPointLightComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
@@ -32,6 +35,9 @@ struct FBCNPCLife
 {
 	void Begin(const ABCNPCCharacter& Me, float Age);
 	/** Near: the camera is close enough for bent backs and looks. Face: close enough for lids and lips. */
+	/** The parts that are on, for measuring: bc.AI.LifeParts. */
+	enum EPart : int32 { Feet = 1, Looks = 2, Faces = 4, Things = 8, Gestures = 16 };
+	static bool Has(EPart Part);
 	void Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace);
 
 	/** Something worth a look. Of two things the greater wins. */
@@ -44,8 +50,39 @@ struct FBCNPCLife
 	/** A short movement of the arms over whatever else they do: a finger to the hat, sweat off the brow, a nod while somebody else speaks. */
 	FName GetGesture(const ABCNPCCharacter& Me) const;
 
+	/** What the driver of a wagon does with the reins now: off with a flick, slower with a pull. */
+	FName ChooseRein(const IBCVehicleInterface& Wagon, double Now);
+	float TeamSpeed = 0.f;
+	double TeamAsked = 0.0;
+	double FlickUntil = 0.0;
+	double PullUntil = 0.0;
+
+	/** What fear looks like, none two alike: what to play instead of Base, which is what they did before while they have not understood yet. */
+	FName ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips, FName Calm, float& Rate, bool& bLoop, float& Blend);
+	/** The hands of somebody who gives up, also while walking. */
+	FName GetFearHands() const { return FearHands; }
+	/** What lasted before: getting up from the floor takes longer than letting the arms down. */
+	bool bWasAfraid = false;
+	FName FearHands = TEXT("hands_up");
+	FName LastCalm;
+	EBCAIBehavior FearOf = EBCAIBehavior::Idle;
+	double FearSince = -100.0;
+	bool bToFloor = false;
+	/** They have just come from a chair with their hands up: that was the start. */
+	void AfterSeat();
+	/** The roof of the car they sit in. */
+	void FindRoof(ABCNPCCharacter& Me, FBCNPCMotion& Motion);
+	TWeakObjectPtr<const AActor> RoofOf;
+	float Roof = 0.f;
+
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;
+	/** Of the line they are saying. */
+	FBCSaid Saying;
+	/** Hands and body beside the words. */
+	FBCTalk Hands;
+	double AmusedUntil = -1.0;
+	double HurtUntil = -1.0;
 	FBCNPCHabit Habit;
 	/** 0 to 1, from twenty to eighty years. */
 	float Old = 0.35f;
@@ -54,6 +91,11 @@ private:
 	void Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds);
 	void Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds, bool bNear);
 	void Face(ABCNPCCharacter& Me, float DeltaSeconds);
+	/** Of all that moves them now, what shows. */
+	EBCMood ChooseMood(const ABCNPCCharacter& Me, float DeltaSeconds);
+	EBCMood Mood = EBCMood::Calm;
+	float NextAimCheck = 0.f;
+	bool bAimedAt = false;
 	/** Out of sight of the camera the mouth is shut and the eyes are open. */
 	void RestFace();
 
@@ -88,6 +130,14 @@ private:
 	bool bKnown = false;
 	float NextFeet = 0.f;
 	float Ground[2] = { 0.f, 0.f };
+	/** Where each foot was when the ground was last asked, and until when the answer counts while it stays there. */
+	FVector GroundAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	double GroundUntil = 0.0;
+	/** To the camera, cm. */
+	double FromCamera = 0.0;
+	/** Since the face was last worked out. */
+	float FaceWaits = 0.f;
+	float FacePause() const;
 
 	/** Cigarette and match, while one is smoked close to the camera. */
 	void Smoke(ABCNPCCharacter& Me, bool bSeen);
@@ -123,6 +173,6 @@ private:
 	/** The mesh with the expressions, and what it was last told. */
 	TWeakObjectPtr<USkeletalMeshComponent> FaceMesh;
 	bool bFaceSought = false;
-	float Told[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
-	float Shown[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	float Told[9] = {};
+	float Shown[9] = {};
 };

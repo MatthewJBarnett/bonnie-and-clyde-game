@@ -22,7 +22,8 @@ const YARD=new Set(['camp','mine','house','roadside','ranch','ruin','cave']); //
 const cap=(v,m)=>Math.max(-m,Math.min(m,v));
 // Beside a place. In a street: along the pavement in front (out>0) or in the alley behind (out<0), never inside a wall or across the road.
 const near=(loc,right,out)=>YARD.has(LOC[loc].type)?bare(middle(loc,right,out)):out<0?bare(behind(loc,cap(right,8),4)):bare(front(loc,right,Math.max(1,Math.min(3,out))));
-const bare=({x,z})=>({x,z});
+// ref: what the point means, so that it follows the real house (docs/unreal/missions.md).
+const bare=({x,z,ref})=>ref?{x,z,ref}:{x,z};
 const inside=(loc,right=0,out=0)=>({...bare(middle(loc,cap(right,5),cap(out,8))),indoor:true});
 const level=name=>(loc,right=0,out=0)=>({...bare(middle(loc,right,out)),level:name});
 const cellar=level('cellar'),roof=level('top'),drain=level('drain'),mine=level('tunnel'),back=level('back');
@@ -100,7 +101,7 @@ export default withCrew([
     opal: Yes. Get him out of there. If you manage it, bring him to me, and I'll give him a real interview.`),{with:'opal'}),
    { type:'interact', key:'plain_0', prompt:'"Peppermint, sir?"', hold:0, checkpoint:true, objective:"Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and offer the man at the stairs a peppermint. You have to get past him to the projection room",
      spawn:[ped('plain','deputy','Man reading a program',near('dallas_theatre',4,2),'wander',{count:3,spread:7,weapon:'revolver',faction:'police'}),
-      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,3),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',3,-7),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
+      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,7),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',0,11),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
       bonnie: Five cents, sir. You're holding your program upside down.
       > any
       plain_1: Quiet. Is Hamilton still in the third row?
@@ -116,7 +117,7 @@ export default withCrew([
      {id:'alvin',text:'Stop the picture. Alvin puts on the suit and leads the police away',goto:'swap',effects:{flags:{gang_alvin_suit:true},sympathy:1}},
      {id:'bell',text:'Ring the fire bell and take Raymond out with the crowd',goto:'bell',effects:{sympathy:-1}} ]},
    label('swap'),
-   { type:'interact', at:roof('dallas_theatre',3,-7), prompt:'Stop the projector', hold:0, checkpoint:true, objective:'Stop the projector, so Raymond and Alvin can change clothes in the dark',
+   { type:'interact', at:roof('dallas_theatre',-1,10.4), prompt:'Stop the projector', hold:0, checkpoint:true, objective:'Stop the projector, so Raymond and Alvin can change clothes in the dark',
      say:L(`ray: I'm not giving him my suit. I only got it an hour ago!
       bonnie: The police know the suit, Ray. Take it off, or they'll arrest you.
       > any
@@ -388,7 +389,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
    jump('school'),
 
    label('mine'),
-   { type:'collect', keys:['stick'], checkpoint:true, objective:'Take a stick of dynamite from the box by the mine office', spawn:[{key:'stick',type:'pickup',item:'dynamite',at:near('commerce_mine',22,-20),label:'Stick of mine dynamite'}] },
+   { type:'collect', keys:['stick'], checkpoint:true, objective:'Take a stick of dynamite from the box by the mine office', spawn:[{key:'stick',type:'pickup',item:'dynamite',at:near('commerce_mine',30,-20),label:'Stick of mine dynamite'}] },
    { type:'goto', at:mine('commerce_mine',0,14), radius:6, onFoot:true, heat:0, objective:'Let Slocum see you, and run into the tunnel',
      say:L(`clyde: Vern Slocum! Here I am! Come and get your reward!
       > any
@@ -739,7 +740,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
      say:L(`girl: Here's your bill, Warden. Please sign here, and on the next page, too.
       sutter: There. Is there any more of that cornbread?
       girl: One more piece, sir. I'll get it.`) },
-   { type:'goto', at:inside('huntsville_diner',5,-7), radius:3, onFoot:true, timeLimit:14, music:'tension', objective:'A guard is coming into the kitchen. Hide behind the flour sacks', onFail:{flags:{gang_kitchen_seen:true}} },
+   { type:'goto', at:inside('huntsville_diner',2,-3), radius:3, onFoot:true, timeLimit:14, music:'tension', objective:'A guard is coming into the kitchen. Hide behind the flour sacks', onFail:{flags:{gang_kitchen_seen:true}} },
    ...[jump('seen_k','gang_kitchen_seen'),talk(L(`escort_0: That bread smells like the bread we had on the prison farm. Who's cooking tonight?
     girl: My uncle. He's too shy to come out.
     escort_0: Tell him it's good. I'll take my pie outside.`)),jump('home'),label('seen_k'),talk(L(`escort_0: Stay where you are. I know you. You're Buck Barrow. I was your guard for two years.
@@ -972,7 +973,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
   rewards:{money:20,sympathy:3,fame:3,items:{flowers:1,chocolates:1},unlock:{flags:{loyal_buck:true,loyal_blanche:true,loyal_wd_jones:true,gang_met_lila:true}}},
   medals:[tidy,clean,quick(20)],
   news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake last night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
-  epilogue:'The dance came two years late, but Buck had kept his promise.' },
+  epilogue:'Eddie Poole has his piano again.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934
 { id:'sm_gang_ray_marker', title:'Short Count', kind:'side', theme:'gang', chapter:5, date:'Dallas, mid-February 1934',
@@ -1000,7 +1001,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
     > any
      > st_clair: Captain Teller doesn't want his money back. When somebody buys a debt like that, he wants to own the man. Why Raymond?
     moses: So Mr. Hamilton will have to do what he says. I think he wants Mr. Hamilton to lead you into a trap. He is at the Hotel Adolphus this morning. You could follow him.`),{with:'moses'}),
-   { type:'goto', at:near('dallas_hotel',26,2), radius:14, checkpoint:true, objective:'Wait for Raymond across the street from the Hotel Adolphus Annex',
+   { type:'goto', at:near('dallas_hotel',14,2), radius:14, checkpoint:true, objective:'Wait for Raymond across the street from the Hotel Adolphus Annex',
      spawn:[ped('ray','raymond','Raymond Hamilton','dallas_hotel','idle',{faction:'gang',essential:true})] },
    { type:'follow', key:'ray', path:['dallas_hotel','dallas_paper','dallas_station','dallas_boxing'], min:9, max:50, checkpoint:true, objective:'Follow Raymond and see where he goes', failIf:[{distance:{key:'ray',m:90}}],
      say:L(`clyde: He told me he'd saved up for that new coat. Now I know where the money came from.
@@ -1009,7 +1010,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
       > any
       > if party 2
      > kelly: He looked at himself in every store window, and I do that too. But now he's walked around the station twice. I think he's scared to go where he's going.`) },
-   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
+   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Go up the stairs and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
      spawn:[who('doyle',inside('dallas_boxing',2,-4),'sit'),ped('door_man','gangster',"Doyle's doorman",near('dallas_boxing',4,2),'guard',{weapon:'bat',faction:'criminal'}),ped('boxer','gangster','Kid Slattery',near('dallas_boxing',-6,-5),'wander',{faction:'criminal'}),ped('third','gangster',"Doyle's cashier",inside('dallas_boxing',-3,-3),'guard',{weapon:'bat',faction:'criminal'})] },
    talk(L(`doyle: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask Clyde Barrow to meet you at the Farmers Market at noon today.
     > any: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask your friends to meet you at the Farmers Market at noon.

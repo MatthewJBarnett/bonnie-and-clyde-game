@@ -47,7 +47,7 @@ FString ABCPokerGame::GetHelp(bool bGamepad) const
 {
 	if (State.Stage == EBCPokerStage::Draw)
 	{
-		return bGamepad ? TEXT("Left stick: choose a card   A: discard or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: discard or keep   Right click: done");
+		return bGamepad ? TEXT("Left stick: choose a card   A: discard or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: discard or keep   Right click or Shift: done");
 	}
 	return bGamepad ? TEXT("Left stick: choose   A: do it") : TEXT("A, D or wheel: choose   Click: do it");
 }
@@ -71,7 +71,7 @@ bool ABCPokerGame::Setup()
 	Hands.SetNum(Shared.Seats.Num());
 	State.Dealer = static_cast<uint8>(Random.RandRange(0, Shared.Seats.Num() - 1));
 	StageEnds = GetNow() + 2.0;
-	Say(FString::Printf(TEXT("Five card draw. %s to sit, raises of %s."), *Money(Stake), *Money(State.Unit)));
+	Say(FString::Printf(TEXT("Five-card draw. It costs %s to play. Every raise is %s."), *Money(Stake), *Money(State.Unit)));
 	return true;
 }
 
@@ -313,7 +313,7 @@ void ABCPokerGame::Bet(int32 Seat, EMove Move)
 		State.Price = FMath::Max(State.Price, Who.Bet);
 		++State.Raises;
 		++Hands[Seat].Raises;
-		Say(FString::Printf(TEXT("%s makes it %s."), *Name, *Money(State.Price)));
+		Say(FString::Printf(TEXT("%s raises to %s."), *Name, *Money(State.Price)));
 		break;
 	default:
 		return;
@@ -347,7 +347,7 @@ void ABCPokerGame::Exchange(int32 Seat, uint8 Discards)
 		Data.Append(Hand.Cards, 5);
 		Tell(Seat, SecretHand, Data);
 	}
-	Say(Count == 0 ? FString::Printf(TEXT("%s stands pat."), *GetSeatName(Seat)) : FString::Printf(TEXT("%s takes %d."), *GetSeatName(Seat), Count));
+	Say(Count == 0 ? FString::Printf(TEXT("%s keeps all five cards."), *GetSeatName(Seat)) : FString::Printf(TEXT("%s swaps %d."), *GetSeatName(Seat), Count));
 	Advance(Seat);
 }
 
@@ -385,8 +385,8 @@ void ABCPokerGame::Showdown()
 	if (Winner != INDEX_NONE)
 	{
 		++Shared.Seats[Winner].Count;
-		Say(bShow ? FString::Printf(TEXT("%s takes %s with %s."), *GetSeatName(Winner), *Money(Won[Winner]), *BCCards::Describe(Ratings[Winner]))
-			: FString::Printf(TEXT("%s takes %s."), *GetSeatName(Winner), *Money(Won[Winner])));
+		Say(bShow ? FString::Printf(TEXT("%s wins %s with %s."), *GetSeatName(Winner), *Money(Won[Winner]), *BCCards::Describe(Ratings[Winner]))
+			: FString::Printf(TEXT("%s wins %s."), *GetSeatName(Winner), *Money(Won[Winner])));
 	}
 	StageEnds = GetNow() + (bShow ? 6.0 : 2.5);
 }
@@ -425,8 +425,8 @@ void ABCPokerGame::EndGame()
 	if (Best != INDEX_NONE)
 	{
 		const int64 Net = Shared.Seats[Best].Stack - Stake;
-		Say(Net > 0 ? FString::Printf(TEXT("%s gets up %s ahead."), *GetSeatName(Best), *Money(Net))
-			: Net < 0 ? FString::Printf(TEXT("%s gets up %s lighter."), *GetSeatName(Best), *Money(-Net)) : FString::Printf(TEXT("%s gets up even."), *GetSeatName(Best)));
+		Say(Net > 0 ? FString::Printf(TEXT("%s leaves with %s more."), *GetSeatName(Best), *Money(Net))
+			: Net < 0 ? FString::Printf(TEXT("%s leaves with %s less."), *GetSeatName(Best), *Money(-Net)) : FString::Printf(TEXT("%s leaves with the same money as before."), *GetSeatName(Best)));
 	}
 	Finish(bAny);
 }
@@ -488,6 +488,28 @@ void ABCPokerGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 	{
 		Exchange(Seat, static_cast<uint8>(Act.A & 31));
 	}
+}
+
+float ABCPokerGame::OnHelped(const FString& Name)
+{
+	// The strongest of the computer players who are still in. The sign says only whether to be careful, and never the cards.
+	int32 Best = INDEX_NONE;
+	const int32 Mine = FirstPlayer();
+	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)
+	{
+		if (IsLive(Seat) && Shared.Seats[Seat].bComputer && Hands.IsValidIndex(Seat) && (Best == INDEX_NONE || BCCards::Rate(Hands[Seat].Cards) > BCCards::Rate(Hands[Best].Cards)))
+		{
+			Best = Seat;
+		}
+	}
+	if (Best == INDEX_NONE || !IsLive(Mine) || !Hands.IsValidIndex(Mine))
+	{
+		return 0.f;
+	}
+	// One time in four the face lies.
+	const bool bStrong = (BCCards::Rate(Hands[Best].Cards) > BCCards::Rate(Hands[Mine].Cards)) != (Random.FRand() < 0.25f);
+	Say(bStrong ? FString::Printf(TEXT("%s scratches an ear. That means: be careful with %s."), *Name, *GetSeatName(Best)) : FString::Printf(TEXT("%s yawns. That means: %s has nothing."), *Name, *GetSeatName(Best)));
+	return 25.f;
 }
 
 void ABCPokerGame::Think(int32 Seat)

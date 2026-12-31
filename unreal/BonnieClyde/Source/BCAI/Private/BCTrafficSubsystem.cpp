@@ -1,5 +1,6 @@
 #include "BCTrafficSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
 #include "BCBarks.h"
@@ -19,6 +20,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -80,6 +82,7 @@ const UBCLaneGraphSubsystem* UBCTrafficSubsystem::GetGraph() const
 
 void UBCTrafficSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Traffic);
 	Super::Tick(DeltaTime);
 	const UBCLaneGraphSubsystem* Graph = GetGraph();
 	if (!GetWorld()->HasBegunPlay() || !Graph || !Graph->IsReady() || GetAsset()->Vehicles.Num() == 0)
@@ -183,7 +186,7 @@ float UBCTrafficSubsystem::GetDensity(const FVector& Position) const
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	const float Hour = State ? State->Hour : 12.f;
 	const FBCTown& Town = Graph->GetTowns()[Graph->FindTown(Position)];
-	const float Place = Town.bCity ? 1.f : Town.Radius > 0.f ? 0.55f : 0.34f;
+	const float Place = Town.bCity ? 1.f : Town.Radius > 14000.f ? 0.55f : Town.Radius > 0.f ? 0.42f : 0.34f;
 	const float Time = Hour < 5.f ? 0.12f : Hour < 7.f ? 0.5f : Hour < 19.f ? 1.f : Hour < 23.f ? 0.6f : 0.25f;
 	float Wet = Rain;
 	float Soil = Dust;
@@ -193,7 +196,9 @@ float UBCTrafficSubsystem::GetDensity(const FVector& Position) const
 		Wet = Weather.Rain;
 		Soil = Weather.Dust;
 	}
-	return Place * Time * (1.f - 0.35f * Wet) * (1.f - 0.85f * Soil);
+	// Saturday is the day on which everybody drives to town.
+	const float Day = State && State->GetWeekday() == 6 && Hour > 8.f && Hour < 19.f ? 1.25f : 1.f;
+	return Place * Time * Day * (1.f - 0.35f * Wet) * (1.f - 0.85f * Soil);
 }
 
 bool UBCTrafficSubsystem::AddCar(int32 Lane, float Distance)
@@ -531,7 +536,8 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 	const FVector Right(-Forward.Y, Forward.X, 0.0);
 	for (const FObstacle& Obstacle : Obstacles)
 	{
-		if (Self && (Obstacle.Actor == Self || (Obstacle.Actor && Obstacle.Actor->GetAttachParentActor() == Self)))
+		const AActor* Thing = Self ? Obstacle.Actor.Get() : nullptr;
+		if (Thing && (Thing == Self || Thing->GetAttachParentActor() == Self))
 		{
 			continue;
 		}
@@ -564,7 +570,7 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 
 float UBCTrafficSubsystem::PatienceWith(const FObstacle& Thing, const FVector& Forward) const
 {
-	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Thing.Actor);
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Thing.Actor.Get());
 	if (!Vehicle || Thing.Velocity.SizeSquared2D() > FMath::Square(60.0))
 	{
 		return -1.f;
@@ -591,7 +597,7 @@ bool UBCTrafficSubsystem::IsWayFree(const FVector& Position, const FVector& Forw
 	{
 		const double Long = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Forward));
 		const double Wide = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Right));
-		if ((!Self || Thing.Actor != Self) && Blocks(Thing.Position, Long, Wide, Thing.Velocity.SizeSquared2D() > 2500.0))
+		if ((!Self || Thing.Actor.Get() != Self) && Blocks(Thing.Position, Long, Wide, Thing.Velocity.SizeSquared2D() > 2500.0))
 		{
 			return false;
 		}
@@ -1072,6 +1078,91 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 		RealParked.Add(Spot, Vehicle);
 		TakenUntil.Add(Spot, Now() + 1200.f);
 		Shared->SetParkingTaken(Spot, true);
+	}
+}
+
+void UBCTrafficSubsystem::KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching)
+{
+	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
+	const UBCLaneGraphSubsystem* Graph = GetGraph();
+	const UBCPopulationAsset* Asset = GetAsset();
+	if (!IsServer() || !Shared || !Graph || !Asset || Asset->Vehicles.IsEmpty() || Seconds <= 0.f)
+	{
+		return;
+	}
+	// A friend who is not in the scene must not see a car vanish.
+	const auto IsSeen = [this, &Watching](const FVector& Where, const AActor* Car)
+	{
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APlayerController* Friend = It->Get();
+			if (!Friend || !Friend->GetPawnOrSpectator() || Watching.Contains(Friend->PlayerState))
+			{
+				continue;
+			}
+			FVector Eye;
+			FRotator View;
+			Friend->GetPlayerViewPoint(Eye, View);
+			const FVector Middle = Where + FVector(0.0, 0.0, 100.0);
+			const double Away = FVector::Dist(Eye, Middle);
+			if (Away < 1500.0)
+			{
+				return true;
+			}
+			if (Away > UBCAISettings::Get().ParkedDrawDistance || FVector::DotProduct((Middle - Eye) / Away, View.Vector()) < 0.4)
+			{
+				continue;
+			}
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCParkingSeen), false, Friend->GetPawnOrSpectator());
+			Params.AddIgnoredActor(Car);
+			FHitResult Hit;
+			// What stops the look right beside it may be the drawn car itself.
+			if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Middle, ECC_Visibility, Params) || FVector::DistSquared(Hit.ImpactPoint, Middle) < FMath::Square(350.0))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	const TArray<FBCParkingSpot>& Parking = Graph->GetParking();
+	for (int32 Spot = 0; Spot < Parking.Num(); ++Spot)
+	{
+		const FVector Where = Parking[Spot].Transform.GetLocation();
+		if (FVector::DistSquared2D(Where, Position) > FMath::Square(static_cast<double>(Radius)) || (Shared->IsParkingTaken(Spot) && !RealParked.FindRef(Spot).IsValid())
+			|| IsSeen(Where, RealParked.FindRef(Spot).Get()))
+		{
+			continue;
+		}
+		if (APawn* Vehicle = RealParked.FindRef(Spot).Get())
+		{
+			// The same test as in ReturnParked: only a car that nobody has touched.
+			const FVector Stood = OriginOf(Asset->Vehicles[ParkedModelOf(GetWorld(), *Asset, Parking[Spot].Seed)], Parking[Spot].Transform).GetLocation();
+			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
+			FBCVehicleReadout Readout;
+			if (!Car || FVector::Dist2D(Vehicle->GetActorLocation(), Stood) > 80.0)
+			{
+				continue;
+			}
+			Car->GetReadout(Readout);
+			bool bEmpty = true;
+			for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+			{
+				bEmpty &= Car->GetOccupant(Seat) == nullptr;
+			}
+			if (!bEmpty || Readout.bWrecked || Readout.Health < 0.97f)
+			{
+				continue;
+			}
+			Vehicle->Destroy();
+			RealParked.Remove(Spot);
+		}
+		else if (Shared->IsParkingTaken(Spot))
+		{
+			// Driven away, or kept free already.
+			continue;
+		}
+		Shared->SetParkingTaken(Spot, true);
+		TakenUntil.Add(Spot, Now() + Seconds);
 	}
 }
 

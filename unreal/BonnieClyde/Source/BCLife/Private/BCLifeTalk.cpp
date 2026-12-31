@@ -225,6 +225,37 @@ FString UBCLifeSubsystem::Greeting(FBCResidentState& Resident, const FBCLifePlay
 	return Line(Resident, TEXT("greet"));
 }
 
+namespace
+{
+	struct FGossipForm
+	{
+		EBCDeed Deed;
+		const TCHAR* Text;
+	};
+
+	/** What people tell each other, after "They say that"; {when} is " yesterday" or nothing. tools/pressroom.mjs reads this table. */
+	const FGossipForm GossipForms[] = {
+		{ EBCDeed::Robbery, TEXT("{who} held up {place}{when}") },
+		{ EBCDeed::BankRobbery, TEXT("{who} robbed {place}{when}") },
+		{ EBCDeed::Mugging, TEXT("{who} robbed {whom} in the street{when}") },
+		{ EBCDeed::Assault, TEXT("{who} beat up {whom} {where}{when}") },
+		{ EBCDeed::Murder, TEXT("{who} killed {whom} {where}{when}") },
+		{ EBCDeed::OfficerKilled, TEXT("{who} killed an officer {where}{when}") },
+		{ EBCDeed::Arson, TEXT("{who} burned down {place}{when}") },
+		{ EBCDeed::Explosion, TEXT("{who} set off dynamite {where}{when}") },
+		{ EBCDeed::RunOver, TEXT("{who} ran over {whom} {where}{when} and didn't stop") },
+		{ EBCDeed::HostageTaken, TEXT("{who} took a hostage {where}{when}") },
+		{ EBCDeed::HostageFreed, TEXT("{who} let a hostage go{when}, and the hostage wasn't hurt") },
+		{ EBCDeed::Kindness, TEXT("{who} gave money to {whom}{when} and didn't want anything for it") },
+		{ EBCDeed::Favour, TEXT("{who} helped {whom}{when}") },
+		{ EBCDeed::Threat, TEXT("{who} pulled a gun on {whom}{when}") },
+		{ EBCDeed::Escape, TEXT("{who} got away from the police{when}") },
+		{ EBCDeed::Arrest, TEXT("the police arrested {who}{when}") },
+		{ EBCDeed::Betrayal, TEXT("somebody told the police where to look for {who}{when}") },
+		{ EBCDeed::Informer, TEXT("{whom} called the police{when}") }
+	};
+}
+
 FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& Known) const
 {
 	const FBCPublicFact& Public = Fact.Public;
@@ -238,48 +269,44 @@ FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& K
 		}
 	}
 	const FBCResidentData* Victim = Data().Find(Public.Victim);
-	const FString Whom = !Public.DeadName.IsEmpty() ? Public.DeadName : Victim ? Victim->Name : FString(TEXT("a man"));
-	const FString PlaceText = BCLife::PlaceName(this, Public.Place);
-	const FString Where = PlaceText.IsEmpty() ? FString(TEXT("out on the road")) : TEXT("at ") + PlaceText;
+	const FString Whom = !Public.DeadName.IsEmpty() ? Public.DeadName : Victim ? Victim->Name : FString(Public.Deed == EBCDeed::Kindness || Public.Deed == EBCDeed::Favour ? TEXT("a poor family") : TEXT("a man"));
+	const FString Place = BCLife::PlaceText(this, Public.Place);
 	FString What;
-	switch (Public.Deed)
+	for (const FGossipForm& Form : GossipForms)
 	{
-	case EBCDeed::Robbery:
-	case EBCDeed::BankRobbery: What = FString::Printf(TEXT("%s held up %s"), *Who, PlaceText.IsEmpty() ? TEXT("a store") : *PlaceText); break;
-	case EBCDeed::Mugging: What = FString::Printf(TEXT("%s robbed %s in the street"), *Who, *Whom); break;
-	case EBCDeed::Assault: What = FString::Printf(TEXT("%s beat %s %s"), *Who, *Whom, *Where); break;
-	case EBCDeed::Murder: What = FString::Printf(TEXT("%s killed %s %s"), *Who, *Whom, *Where); break;
-	case EBCDeed::OfficerKilled: What = FString::Printf(TEXT("%s shot an officer %s"), *Who, *Where); break;
-	case EBCDeed::Arson: What = FString::Printf(TEXT("%s burned down %s"), *Who, PlaceText.IsEmpty() ? TEXT("a house") : *PlaceText); break;
-	case EBCDeed::Explosion: What = FString::Printf(TEXT("%s set off dynamite %s"), *Who, *Where); break;
-	case EBCDeed::RunOver: What = FString::Printf(TEXT("%s ran over %s %s and didn't stop"), *Who, *Whom, *Where); break;
-	case EBCDeed::HostageTaken: What = FString::Printf(TEXT("%s took a hostage %s"), *Who, *Where); break;
-	case EBCDeed::HostageFreed: What = FString::Printf(TEXT("%s let a hostage go %s, and the hostage wasn't hurt"), *Who, *Where); break;
-	case EBCDeed::Kindness: What = FString::Printf(TEXT("%s gave money to %s and didn't want anything for it"), *Who, Victim ? *Whom : TEXT("folks who had none")); break;
-	case EBCDeed::Favour: What = FString::Printf(TEXT("%s did right by %s"), *Who, *Whom); break;
-	case EBCDeed::Threat: What = FString::Printf(TEXT("%s pulled a gun on %s"), *Who, *Whom); break;
-	case EBCDeed::Escape: What = FString::Printf(TEXT("%s got clean away from the police"), *Who); break;
-	case EBCDeed::Arrest: What = FString::Printf(TEXT("they locked up %s"), *Who); break;
-	case EBCDeed::Betrayal: What = FString::Printf(TEXT("the police knew just where to look for %s"), *Who); break;
-	case EBCDeed::Informer: What = FString::Printf(TEXT("%s called the police"), *Whom); break;
-	default: What = Public.Headline.IsEmpty() ? FString(TEXT("there has been some trouble")) : Public.Headline.ToLower(); break;
+		if (Form.Deed == Public.Deed)
+		{
+			What = Form.Text;
+			break;
+		}
+	}
+	if (What.IsEmpty())
+	{
+		// A story of the paper: people repeat its headline.
+		return Public.Headline.IsEmpty() ? FString(TEXT("There's been some trouble, but I don't know what happened.")) : FString::Printf(TEXT("Have you seen the newspaper? \"%s.\""), *Public.Headline);
 	}
 	const float Ago = Now() - Public.Hours;
 	const FString When = Ago < 5.f ? TEXT(" just now") : Ago < 20.f ? TEXT(" today") : Ago < 44.f ? TEXT(" yesterday") : TEXT("");
 	FString Source;
 	if (Known.From == TEXT("paper"))
 	{
-		Source = TEXT("The paper says ");
+		Source = TEXT("The paper says that ");
 	}
 	else if (const FBCResidentData* Teller = Data().Find(Known.From))
 	{
-		Source = Teller->Name + TEXT(" says ");
+		Source = Teller->Name + TEXT(" says that ");
 	}
 	else
 	{
-		Source = Known.Hops == 0 ? TEXT("I saw it myself: ") : TEXT("They say ");
+		Source = Known.Hops == 0 ? TEXT("I saw it myself: ") : TEXT("They say that ");
 	}
-	return Source + What + When + TEXT(".");
+	// Capitals come right only when the sentence is whole.
+	What = Source + What.Replace(TEXT("{when}"), *When) + TEXT(".");
+	BCLife::PutWord(What, TEXT("{who}"), Who);
+	BCLife::PutWord(What, TEXT("{whom}"), Whom);
+	BCLife::PutWord(What, TEXT("{place}"), !Place.IsEmpty() ? Place : FString(Public.Deed == EBCDeed::Arson ? TEXT("a house") : TEXT("a store")));
+	BCLife::PutWord(What, TEXT("{where}"), Place.IsEmpty() ? FString(TEXT("out on the road")) : BCLife::WhereText(this, Public.Place));
+	return What;
 }
 
 FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& Player)
@@ -308,7 +335,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 	if (!Lodging.IsNone() && Opinion >= 0.f && !Resident.SaidAbout.Contains(Room) && Word().TownAt(DoorOf(Lodging)) == Word().TownAt(Resident.Position))
 	{
 		Resident.SaidAbout.Add(Room);
-		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceName(this, Lodging));
+		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceText(this, Lodging));
 	}
 	const FString Tale = FMath::FRand() < 0.4f ? LegendState()->GetRumour(Word().TownAt(Resident.Position), FMath::Rand()) : FString();
 	if (!Tale.IsEmpty())
@@ -451,7 +478,10 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	}
 	const FBCResidentFavour& Favour = Person.Favour;
 	const bool bItemFavour = Favour.Kind == TEXT("item");
-	if (!Favour.Kind.IsNone() && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
+	// Nobody writes to the Palace when she has gone to Chicago.
+	const FBCResidentState* Reader = Favour.Kind == TEXT("letter") ? Find(Favour.To) : nullptr;
+	const bool bReader = Favour.Kind != TEXT("letter") || Resident.Favour != EBCFavourStage::None || (Reader && Reader->IsAlive() && IsHere(*Reader));
+	if (!Favour.Kind.IsNone() && bReader && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
 	{
 		if (Resident.Favour == EBCFavourStage::None && Opinion > -10.f)
 		{
@@ -715,8 +745,9 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 	{
 		Answer = Line(*Resident, Opinion < -10.f ? TEXT("cold") : TEXT("greet"));
 	}
-	// Threats and gifts raise events, and an event may have ended the talk.
-	if (Resident->Mode == EBCBodyMode::Talking && Resident->Body.IsValid() && Mine->Talk.Resident == Person.Id)
+	// Threats and gifts raise events, and an event may have ended the talk, or made an entry for somebody new, which moves the others.
+	Mine = Dealings.Find(Player.CastId);
+	if (Mine && Resident->Mode == EBCBodyMode::Talking && Resident->Body.IsValid() && Mine->Talk.Resident == Person.Id)
 	{
 		Offer(*Resident, Player, Answer);
 	}

@@ -4,7 +4,8 @@ In the Python console, one step:  import build_all; build_all.run(['materials', 
 Result: Saved/BCImport/result.txt
 
 What is needed to play Grapevine is made first (FIRST); then Saved/BCImport/grapevine_ready appears and one can play while the rest (REST) follows.
-A step whose scripts, data and art are the same as last time is left out, see build_inputs.py. Everything once more: BC_AGAIN=1. A step that is asked for by name always runs."""
+A step whose scripts, data and art are the same as last time is left out, see build_inputs.py. Everything once more: BC_AGAIN=1. A step that is asked for by name always runs.
+Back to the slow ways, should a short one be at fault: BC_ORDER=whole (no early play), BC_BATCH=1 (every asset written at once)."""
 import importlib
 import os
 import re
@@ -50,7 +51,13 @@ def rest():
     return [name for name in REST if there(name)] + extra
 
 
+# BC_ORDER=whole: every step once and completely, and one can play at the end. As before 31 December 2026.
+WHOLE = os.environ.get('BC_ORDER') == 'whole'
+
+
 def steps():
+    if WHOLE:
+        return list(dict.fromkeys(name.split('.')[0] for name in FIRST if there(name) if name != 'slice.first')) + [name for name in rest() if name.split('.')[0] not in {n.split('.')[0] for n in FIRST}] + ['slice']
     return [name for name in FIRST if there(name)] + rest()
 
 
@@ -108,7 +115,7 @@ def run(names=None):
     todo = [name for name in names if name not in old]
     if old:
         unreal.log('build_all: nothing new for ' + ', '.join(old))
-    before = [name for name in todo if name in FIRST] if not asked else []
+    before = [] if asked else list(todo) if WHOLE else [name for name in todo if name in FIRST]
     if before and os.path.exists(READY):
         os.remove(READY)
     done, failed = [], []

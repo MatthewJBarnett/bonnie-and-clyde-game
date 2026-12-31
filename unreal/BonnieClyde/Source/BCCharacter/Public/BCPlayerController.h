@@ -34,7 +34,7 @@ public:
 	/** Server. */
 	void SetHomeCharacter(ABCCharacter* NewHome);
 	ABCPlayerCameraManager* GetBCCamera() const;
-	bool IsInputBlocked() const { return InputBlocks.Num() > 0; }
+	virtual bool IsInputBlocked() const override { return InputBlocks.Num() > 0; }
 
 	// IBCPlayerInterface
 	virtual APawn* GetPlayerCharacter() const override;
@@ -60,6 +60,8 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	/** Server, for a guest: bc.Net.GuestRange. */
+	void ApplyGuestRange();
 	virtual void SetupInputComponent() override;
 	virtual void OnPossess(APawn* InPawn) override;
 

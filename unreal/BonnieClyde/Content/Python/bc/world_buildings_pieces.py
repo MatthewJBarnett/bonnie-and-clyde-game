@@ -298,8 +298,8 @@ def panels(lo, hi, z0, z1, holes):
 
 
 FLOORS = dict(rich='oakfloor', plain='oakfloor', poor='rawwood')
-FLOOR_OF = dict(banking='marble', public='marble', lobby='hextile', bath='hextile', wc='hextile', kitchen='lino', surgery='hextile', ward='lino', bathhouse='hextile', barber='hextile', garage='concrete', warehouse='concrete', work='concrete', cellar='concrete', tunnel='concrete', vault='concrete', cell='concrete', cellblock='concrete', guard='concrete', stable='dirt', barn='dirt',
-                armoury='concrete', store='rawwood', storage='rawwood', still='dirt', hidden='concrete', waiting='hextile', court='oakfloor', teller='marble', press='concrete')
+FLOOR_OF = dict(banking='marblefloor', public='marblefloor', lobby='hextile', bath='hextile', wc='hextile', kitchen='lino', surgery='hextile', ward='lino', bathhouse='hextile', barber='hextile', garage='concrete', warehouse='concrete', work='concrete', cellar='concrete', tunnel='concrete', vault='concrete', cell='concrete', cellblock='concrete', guard='concrete', stable='dirt', barn='dirt',
+                armoury='concrete', store='rawwood', storage='rawwood', still='dirt', hidden='concrete', waiting='hextile', court='oakfloor', teller='marblefloor', press='concrete')
 TIN = {'shop', 'cafe', 'bar', 'banking', 'lobby', 'barber', 'pool', 'waiting', 'court', 'auditorium', 'floor', 'casino'}
 
 
@@ -568,7 +568,7 @@ def inside(o, thick):
             strips = [(fx0, fy0, fx1, fy1)]
         for a, c, e, f in strips:
             o.box(floor, a, c, z - 0.04, e, f, z)
-            o.box('concrete' if floor in ('concrete', 'marble', 'hextile') else 'rawwood', a, c, z - plan_.SLAB + 0.03, e, f, z - 0.04)
+            o.box('concrete' if floor in ('concrete', 'marble', 'marblefloor', 'hextile') else 'rawwood', a, c, z - plan_.SLAB + 0.03, e, f, z - 0.04)
         if 'up' not in way:
             o.box(ceiling, x0, y0, z + h, x1, y1, z + h + 0.03, c=None, tint='d8d0ba' if ceiling == 'plaster' else None)
         elif room.kind == 'ladder':
@@ -618,7 +618,11 @@ def inside(o, thick):
             if wainscot:
                 for u0, z0, u1, z1 in panels(lo, hi, 0.16, 1.05, [q for q in holes if q[2] < 1.05]):
                     n0, n1 = sorted((face + sign * 0.02, face + sign * 0.034))
-                    o.box('darkwood', *((n0, u0, z + z0, n1, u1, z + z1) if axis == 'y' else (u0, n0, z + z0, u1, n1, z + z1)), c=None)
+                    o.box('wainscot', *((n0, u0, z + z0, n1, u1, z + z1) if axis == 'y' else (u0, n0, z + z0, u1, n1, z + z1)), c=None)
+                    if z1 > 1.0:
+                        # The rail that keeps chairs off the plaster.
+                        n0, n1 = sorted((face + sign * 0.02, face + sign * 0.052))
+                        o.box('darkwood', *((n0, u0, z + z1 - 0.03, n1, u1, z + z1 + 0.035) if axis == 'y' else (u0, n0, z + z1 - 0.03, u1, n1, z + z1 + 0.035)), c=None)
             # Casing round the inner doors.
             for u, w, _, q in gaps:
                 for u0, z0, u1, z1 in ((u - w / 2 - 0.1, 0, u - w / 2, q + 0.1), (u + w / 2, 0, u + w / 2 + 0.1, q + 0.1), (u - w / 2, q, u + w / 2, q + 0.1)):
@@ -1529,8 +1533,33 @@ def furniture(o):
 HUNG = re.compile(r'picture|mirror_wall|clock_wall|calendar|map_wall|poster|wanted|telephone_wall|shelf_wall|key_rack|tool_board|tack_wall|cue_rack|newspapers|departures')
 
 
+def picture_screen(o, x, y, z, yaw, size, layer):
+    """The end wall of a picture house: the white sheet in its black border, red curtains drawn aside in folds, and a valance over it all."""
+    d, w, top = size[1], size[0], size[2]
+    a = math.radians(yaw)
+
+    def put(mat, x0, y0, z0, x1, y1, z1, tint, c=None):
+        lx, ly = (x0 + x1) / 2, (y0 + y1) / 2
+        o.box(mat, x0, y0, z0, x1, y1, z1, c=c, layer=layer, tint=tint, yaw=yaw, about=(x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a), z + (z0 + z1) / 2))
+
+    put('curtain', -d / 2, -w / 2, 0.0, -d / 2 + 0.06, w / 2, top, '0b0a0a', SOLID)
+    put('curtain', -d / 2 + 0.06, -w / 2 + 0.75, 0.75, -d / 2 + 0.075, w / 2 - 0.75, top - 0.45, 'f0ece2')
+    folds = 9
+    for s in (-1, 1):
+        for i in range(folds):
+            # The folds are uneven, as cloth hangs.
+            deep = 0.05 * (i % 2) + 0.012 * math.sin(i * 2.3 + s)
+            y0 = s * (w / 2 - 0.105 * i) - 0.0525
+            put('curtain', -d / 2 + 0.085, y0, 0.03, -d / 2 + 0.15 + deep, y0 + 0.105, top - 0.02, '5a1418')
+    for i in range(int(w / 0.15)):
+        y0 = -w / 2 + 0.15 * i
+        put('curtain', -d / 2 + 0.16, y0, top - 0.42 - 0.03 * (i % 2), -d / 2 + 0.25 + 0.03 * (i % 2), y0 + 0.15, top, '6a1a1c')
+
+
 def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=False):
     cat = o.cat
+    if name == 'movie_screen' and not cat.has('movie_screen'):
+        return picture_screen(o, x, y, z, yaw, size, layer)
     found = cat.find('thing ' + name, re.escape(name), re.escape(name) + r'_[a-z0-9]+', *ALIAS.get(name, []), area=None, pick=o.rnd.randrange(4))
     collision = None if small else ('BCBuilding' if layer == 'interior' or size[2] > 1.2 else 'BCBuilding')
     if found:
@@ -1649,7 +1678,10 @@ def outdoors(props, wires, cat, seed):
         if (plant or p['n'] in compile_.UNDER) and p['n'] not in cat.rows:
             # A box is no weed, and a plate of boards no mud.
             continue
-        if p['n'] in ('litter_leaves_sparse', 'straw_scatter'):
+        if p['n'] in town_.MARKS:
+            # Painted onto the ground: Builder.marks() in world_buildings.py.
+            continue
+        if p['n'] in town_.FLAT:
             if p['n'] in cat.rows:
                 o.rows.append(dict(m='art:' + p['n'], x=p['x'], y=p['y'], z=p['z'], yaw=p['yaw'], pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='yard', g=None, shadow=False))
             continue
@@ -1686,7 +1718,12 @@ def outdoors(props, wires, cat, seed):
         length = math.hypot(dx, dy)
         names = sorted((abs(float(n[5:]) - length), n) for n in cat.rows if re.fullmatch(r'wire_\d+', n))
         yaw = math.degrees(math.atan2(dy, dx))
-        if names:
+        six = sorted((abs(float(n[10:]) - length), n) for n in cat.rows if re.fullmatch(r'wire_line_\d+', n)) if w.get('line') else ()
+        if six:
+            # From insulator to insulator: they stand 13 cm in front of the pole and 9 cm above its mark.
+            name = six[0][1]
+            o.kit(name, w['x'] + dx / length * 0.135, w['y'] + dy / length * 0.135, w['z'] + 0.095, yaw + 180, s=(length / float(name[10:]), 1, 1), c=None, layer='yard', pitch=-math.degrees(math.atan2(dz, length)))
+        elif names:
             # The kit's wire runs along its +Y in Blender, which is backwards here.
             name = names[0][1]
             o.kit(name, w['x'], w['y'], w['z'], yaw + 180, s=(length / float(name[5:]), 1, 1), c=None, layer='yard', pitch=-math.degrees(math.atan2(dz, length)))

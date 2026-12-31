@@ -1,6 +1,8 @@
 #include "BCVehicleSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDataSubsystem.h"
+#include "BCModelAsset.h"
 #include "BCTestMap.h"
 #include "BCTrain.h"
 #include "BCVehicle.h"
@@ -8,12 +10,16 @@
 #include "BCVehicleEffects.h"
 #include "BCVehicleUserComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformMemory.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Misc/PackageName.h"
 
 UBCVehicleSubsystem* UBCVehicleSubsystem::Get(const UObject* WorldContext)
 {
@@ -53,6 +59,28 @@ void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Effects = InWorld.SpawnActor<ABCVehicleEffects>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	}
 	bReady = true;
+	// With little memory each kind is loaded when the first of it comes.
+	if (InWorld.GetNetMode() != NM_DedicatedServer && FPlatformMemory::GetConstants().TotalPhysicalGB > 18)
+	{
+		TArray<FSoftObjectPath> Bodies;
+		for (const FBCVehicleSpec& Spec : FBCVehicleSpec::All())
+		{
+			// As in UBCVehicleVisualsComponent::Build: the lighter car, or the full one.
+			for (const FString& Name : { Spec.Id.ToString() + TEXT("_lite"), Spec.Id.ToString() })
+			{
+				const FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Name);
+				if (FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+				{
+					Bodies.Add(Path);
+					break;
+				}
+			}
+		}
+		if (Bodies.Num() > 0)
+		{
+			Stock = UAssetManager::GetStreamableManager().RequestAsyncLoad(Bodies, FStreamableDelegate());
+		}
+	}
 	if (InWorld.GetNetMode() != NM_Client && UBCVehicleSettings::Get().bRunTrains)
 	{
 		SpawnTrains();
@@ -63,6 +91,11 @@ void UBCVehicleSubsystem::Deinitialize()
 {
 	Vehicles.Reset();
 	Trains.Reset();
+	if (Stock.IsValid())
+	{
+		Stock->ReleaseHandle();
+		Stock.Reset();
+	}
 	Effects = nullptr;
 	WaterProvider = nullptr;
 	Super::Deinitialize();
@@ -115,6 +148,7 @@ void UBCVehicleSubsystem::SpawnTrains()
 
 void UBCVehicleSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Cars);
 	Super::Tick(DeltaTime);
 	UWorld* World = GetWorld();
 	if (!bReady || !World)

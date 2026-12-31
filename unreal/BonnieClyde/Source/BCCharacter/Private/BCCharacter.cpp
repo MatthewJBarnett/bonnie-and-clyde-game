@@ -1164,6 +1164,7 @@ bool ABCCharacter::IsUnderGround(const FVector& Point) const
 void ABCCharacter::WatchFooting(float DeltaSeconds)
 {
 	FootingTime += DeltaSeconds;
+	GoodGround.Watch(DeltaSeconds);
 	// Somebody who falls is ten metres down after a second and a half, so they are looked at more often.
 	if (FootingTime < (BCMovement->IsFalling() || bRagdoll ? 0.15f : 0.4f))
 	{
@@ -1220,56 +1221,53 @@ void ABCCharacter::WatchFooting(float DeltaSeconds)
 	}
 	else if (!bLost && BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
 	{
-		SafePlace = Here;
-		bSafeKnown = true;
+		GoodGround.Note(GetActorTransform(), GetWorld()->GetTimeSeconds());
 	}
 }
 
-void ABCCharacter::RescueFromBelow()
+bool ABCCharacter::RescueFromBelow()
 {
 	const FVector From = GetActorLocation();
 	const double Time = GetWorld()->GetTimeSeconds();
 	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRescue), false, this);
-	FHitResult Floor;
-	FTransform Road;
+	FTransform Found;
 	FVector Place;
 	float Yaw = static_cast<float>(GetActorRotation().Yaw);
-	const TCHAR* Where = TEXT("where they stood last");
-	// Not twice to the same place: the hole may be right there.
-	if (bSafeKnown && Time - LastRescue > 20.0 && FVector::DistSquared2D(SafePlace, From) < FMath::Square(3000.0) && !BCGroundRescue::IsLost(GetWorld(), SafePlace)
-		&& GetWorld()->LineTraceSingleByChannel(Floor, SafePlace, SafePlace - FVector(0.0, 0.0, Half + 150.0), ECC_Pawn, Params))
+	const TCHAR* Where = TEXT("on the ground above");
+	if (BCGroundRescue::FindPlace(GetWorld(), From, GoodGround, 3000.0, false, Found, Where))
 	{
-		Place = SafePlace;
+		Place = Found.GetLocation() + FVector(0.0, 0.0, Half + 5.0);
+		Yaw = static_cast<float>(Found.Rotator().Yaw);
 	}
-	else if (BCGroundRescue::FindRoad(GetWorld(), From, Road))
-	{
-		Place = Road.GetLocation() + FVector(0.0, 0.0, Half + 5.0);
-		Yaw = static_cast<float>(Road.Rotator().Yaw);
-		Where = TEXT("on the road");
-	}
-	else if (IsUnderGround(From) && FindGround(From + FVector(0.0, 0.0, 30000.0), Place))
-	{
-		Where = TEXT("on the ground above");
-	}
-	else
+	else if (!IsUnderGround(From) || !FindGround(From + FVector(0.0, 0.0, 30000.0), Place))
 	{
 		// A test yard of its own height, or a town that is not there yet.
 		NoRescueUntil = Time + 5.0;
-		return;
+		return false;
 	}
-	LastRescue = Time;
 	if (Helpless.Dragger)
 	{
 		SetDraggedBy(Helpless.Dragger, false);
 	}
-	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back %s at %s. Movement %d, limp %d, left a car: %s."), *Look.CastId.ToString(), *From.ToCompactString(), Where, *Place.ToCompactString(),
-		static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get()));
+	BCGroundRescue::Report(GetWorld(), FString::Printf(TEXT("%s (movement %d, limp %d, left a car: %s)"), *Look.CastId.ToString(), static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get())),
+		From, Place, Where, GoodGround);
 	TeleportCharacter(Place, FRotator(0.f, Yaw, 0.f));
+	return true;
+}
+
+void ABCCharacter::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// The engine would remove the body, and the player with it.
+	if (HasAuthority() && (ActiveSeat.Vehicle || RescueFromBelow()))
+	{
+		return;
+	}
+	Super::FellOutOfWorld(DamageType);
 }
 
 void ABCCharacter::ReactToHit(const FVector& From, float Amount, EBCBodyPart Part)
 {
+	Face->Wince(0.5f + 0.7f * FMath::Clamp(Amount, 0.f, 1.f));
 	LastBlow = From.GetSafeNormal2D();
 	LastBlowTime = GetWorld()->GetTimeSeconds();
 	if (bRagdoll || !bPhysicsReady)
@@ -1424,9 +1422,53 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 	}
 	else
 	{
-		Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+		UAnimMontage* Begun = Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+		PlainTalk = Clip == TEXT("talk") ? Begun : nullptr;
 	}
 	return true;
+}
+
+bool ABCCharacter::HasFreeHands() const
+{
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	if (!Anim || Condition != EBCCondition::Able || bRagdoll || Seat.Vehicle || bCarrying || Dragging || LeftGrip.IsValid() || Reach.bActive || IsCrouched() || IsGunOut() || IsAimingNow() || GetVelocity().SizeSquared() > FMath::Square(60.0))
+	{
+		return false;
+	}
+	const UAnimMontage* Active = Anim->GetCurrentActiveMontage();
+	return !Active || Active == TalkMontage.Get() || Active == PlainTalk.Get();
+}
+
+void ABCCharacter::PlayGesture(FName Clip, float Seconds, bool bHold)
+{
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
+	const FBCClip* Found = Set ? Set->Find(Clip) : nullptr;
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	const UAnimMontage* Active = Anim ? Anim->GetCurrentActiveMontage() : nullptr;
+	if (!Found || !Found->Animation || Cast<UAnimMontage>(Found->Animation) || !Anim || (Active && Active != TalkMontage.Get() && Active != PlainTalk.Get()) || !GetMesh()->WasRecentlyRendered(0.5f))
+	{
+		return;
+	}
+	const float Soft = bHold ? 0.45f : 0.22f;
+	TalkMontage = Anim->PlaySlotAnimationAsDynamicMontage(Found->Animation, UpperBodySlot, Soft, Soft, 1.f, bHold ? 100 : 1);
+	TalkUntil = GetWorld()->GetTimeSeconds() + Seconds;
+}
+
+void ABCCharacter::EndGesture(bool bNow)
+{
+	UAnimMontage* Talking = TalkMontage.Get();
+	UAnimInstance* Anim = Talking ? GetMesh()->GetAnimInstance() : nullptr;
+	if (!Anim || !Anim->Montage_IsPlaying(Talking))
+	{
+		TalkMontage = nullptr;
+		return;
+	}
+	const bool bNeeded = bNow || !HasFreeHands();
+	if (bNeeded || GetWorld()->GetTimeSeconds() > TalkUntil)
+	{
+		Anim->Montage_Stop(bNeeded ? 0.15f : 0.45f, Talking);
+		TalkMontage = nullptr;
+	}
 }
 
 void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
@@ -1662,7 +1704,11 @@ void ABCCharacter::StartBoard(float Age)
 	const EBCSeatRole Role = Vehicle->GetSeatRole(ClipRep.VehicleSeat);
 	const double Way = FVector::Dist2D(DoorAt.GetLocation(), SeatAt);
 	const double Height = SeatAt.Z - DoorAt.GetLocation().Z;
-	if ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0)
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
+	const FName ClimbClip = Name.EndsWith(TEXT("_r")) ? FName(TEXT("climb_down_r")) : FName(TEXT("climb_down_l"));
+	// From the bench of a wagon there is a clip of its own; up it goes without one.
+	const bool bFromBench = bLeaving && Vehicle->IsTeam() && Set && Set->Find(ClimbClip) && Way > 70.0 && Way < 240.0 && Height < 230.0;
+	if (!bFromBench && ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0))
 	{
 		// Saddles, truck beds and running boards are not reached through a car door.
 		EndBoard();
@@ -1671,7 +1717,8 @@ void ABCCharacter::StartBoard(float Age)
 	Board.bActive = true;
 	Board.bLeaving = bLeaving;
 	Board.bLeftSide = !Name.EndsWith(TEXT("_r"));
-	Board.Clip = ClipRep.Clip;
+	Board.Clip = bFromBench ? ClimbClip : ClipRep.Clip;
+	Board.bFromBench = bFromBench;
 	Board.Vehicle = ClipRep.Vehicle.Get();
 	Board.Seat = ClipRep.VehicleSeat;
 	// The latency itself is not worth skipping frames for.
@@ -1814,6 +1861,10 @@ void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
 	if (CarVelocity.SizeSquared() > FMath::Square(700.f))
 	{
 		KnockDown(CarVelocity * BCMovement->Mass * 0.01f, 1.5f + static_cast<float>(CarVelocity.Size()) * 0.0006f);
+	}
+	else if (!BCGroundRescue::IsLoaded(World, Spot))
+	{
+		HoldForGround();
 	}
 }
 
@@ -2075,6 +2126,7 @@ void ABCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
 	{
 		Anim->NotifyVoice(Speaker, Seconds);
 	}
+	Face->HearLine(Seconds);
 }
 
 void ABCCharacter::NoticeBang(const FVector& Where, float Strength)
@@ -2114,6 +2166,11 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 			Player->ClientSetRotation(FRotator(0.f, Rotation.Yaw, 0.f));
 		}
 	}
+	HoldForGround();
+}
+
+void ABCCharacter::HoldForGround()
+{
 	bOwnerHasGround = false;
 	GroundHoldTime = 0.f;
 	bHoldForGround = true;
@@ -2174,7 +2231,8 @@ void ABCCharacter::TickGroundHold()
 		return;
 	}
 	FVector Ground;
-	const bool bHere = FindGround(GetActorLocation(), Ground);
+	// What is found before the pieces are there may be the land under a room, or a roof. After eight seconds any ground will do.
+	const bool bHere = (GroundHoldTime > 8.f || BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation())) && FindGround(GetActorLocation(), Ground);
 
 	ABCPlayerController* Player = Cast<ABCPlayerController>(GetController());
 	if (!HasAuthority())
@@ -2202,6 +2260,11 @@ void ABCCharacter::TickGroundHold()
 			{
 				SetActorLocation(FVector(Here.X, Here.Y, Height), false, nullptr, ETeleportType::TeleportPhysics);
 			}
+		}
+		if (GroundHoldTime > 12.f && GetWorld()->GetTimeSeconds() >= NoRescueUntil)
+		{
+			// It will not come: a hole.
+			RescueFromBelow();
 		}
 		return;
 	}

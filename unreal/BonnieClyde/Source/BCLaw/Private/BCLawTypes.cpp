@@ -121,7 +121,7 @@ namespace BCLawTables
 			{ TEXT("robbery"), TEXT("Armed robbery"), 3.4f, 1.6f, 1.6f, 34.f, false, 14.f, 75, 0.f, false, -0.2f },
 			{ TEXT("bank_robbery"), TEXT("Bank robbery"), 4.4f, 2.2f, 3.f, 45.f, false, 8.f, 300, 9.f, false, 0.15f },
 			{ TEXT("train_robbery"), TEXT("Train robbery"), 4.6f, 2.4f, 3.f, 60.f, false, 30.f, 350, 14.f, false, 0.05f },
-			{ TEXT("armory"), TEXT("Raid on an armoury"), 4.6f, 2.4f, 3.f, 60.f, false, 10.f, 400, 12.f, false, 0.f },
+			{ TEXT("armory"), TEXT("Raid on an armory"), 4.6f, 2.4f, 3.f, 60.f, false, 10.f, 400, 12.f, false, 0.f },
 			{ TEXT("kidnap"), TEXT("Kidnapping"), 4.f, 1.6f, 2.f, 40.f, false, 0.f, 200, 15.f, true, -0.5f },
 			{ TEXT("resisting"), TEXT("Resisting arrest"), 2.6f, 0.6f, 1.5f, 30.f, false, 0.f, 10, 0.f, false, 0.05f },
 			{ TEXT("murder"), TEXT("Murder"), 4.f, 1.6f, 2.f, 45.f, false, 0.f, 250, 2.f, true, -0.8f },

@@ -112,11 +112,11 @@ def rawwood():
 def oakfloor():
     """Varnished oak and pine for floors and millwork, worn. Tintable is off. Tile 1.6 m, grain along x."""
     ring, fib, mid = _grain('ok', 1.2); lo = noise('ol', 1.8, 1, 40); pore = sm(1.3, 2.2, noise('op', .5, 100, 1024, .03, 1)); worn = sm(.5, 1.9, noise('ow', 1.6, 2, 120, .6, 1)); scr = cracks('os', 60, step=.02, length=.25, width=.4, branch=0)
-    c = mix(flat('856443'), C('553b28'), np.clip(.5 * ring + .16 * fib + .2, 0, 1)); c = mul(c, .95 + .08 * mid); c = mix(c, C('2a1a10'), pore * .6); c = mix(c, C('8a7259'), worn * .42); c = mix(c, C('c0a27c'), scr * .3); c = mix(c, C('33241a'), sm(1.2, 2.6, lo) * .4)
-    save('oakfloor', c, -pore * .00025 + ring * .00004 - scr * .0001, .34 + .36 * worn + .1 * pore, tile=1.6)
+    c = mix(flat('856443'), C('553b28'), np.clip(.5 * ring + .16 * fib + .2, 0, 1)); c = mul(c, .95 + .08 * mid); c = mix(c, C('2a1a10'), pore * .6); c = mix(c, C('8a7259'), worn * .18); c = mix(c, C('c0a27c'), scr * .3); c = mix(c, C('33241a'), sm(1.2, 2.6, lo) * .4)
+    save('oakfloor', c, -pore * .00025 + ring * .00004 - scr * .0001, .34 + .12 * worn + .1 * pore, tile=1.6)
 def plaster():
     """Interior lime plaster, painted, with trowel marks, hairlines, damp. Tintable. Tile 2.5 m."""
-    lo = noise('q1', 2., 1, 30); tr = noise('q2', 1.6, 6, 120, .5, 1); fine = noise('q3', .7, 60); cr = cracks('qc', 9, length=.7, width=.6, branch=.03); st = sm(1., 2.2, noise('qs', 1.8, 1, 200, 1, .5)); fl = sm(2.35, 2.42, noise('qf', 1.3, 6, 500) + .2 * fine)
+    lo = noise('q1', 2., 1, 30); tr = noise('q2', 1.6, 6, 120, .5, 1); fine = noise('q3', .7, 60); cr = cracks('qc', 9, length=.7, width=.6, branch=.03); st = sm(1., 2.2, noise('qs', 1.8, 1, 200, 1, .5)); fl = 0 * lo                                          # no broken places here: a tile repeats and they stood on every wall like the spots of a leopard
     c = mul(flat('dfd8c8'), .975 + .02 * lo + .012 * tr + .01 * fine); c = mix(c, C('a08a63'), st * .08); c = mix(c, C('6f6555'), cr * .6); c = mix(c, mul(flat('bcb3a3'), .95 + .06 * fine), fl)
     save('plaster', c, lo * .0009 + tr * .0004 + fine * .00008 - cr * .0012 - fl * .0012, .8 + .1 * fl - .06 * st, tile=2.5, alpha=1 - fl * .9)
 def stucco():
@@ -129,6 +129,10 @@ def paintmetal():
     lo = noise('i1', 1.8, 1, 50); peel = blur(noise('i2', .5, 60, 400), 1.5); fine = noise('i3', .6, 60); n = noise('i4', 1.35, 5, 600) + .25 * fine; chip = sm(1.95, 2.03, n); halo = sm(1.35, 2., n); run = sm(.7, 2.2, noise('i5', 1.3, 5, 500, 1, .06)) * sm(.2, 1.5, noise('i6', 1.6, 2, 60))
     rust = mix(flat('6d3a1f'), C('32201a'), u01(noise('i7', 1.2, 10, 500), .3)); rust = mix(rust, C('a5622f'), sm(.8, 2., noise('i8', .9, 30)) * .6)
     c = mul(flat('dcd9d2'), .97 + .03 * lo + .01 * fine); c = mix(c, C('a86f45'), halo * .4 + run * .4); c = mix(c, rust, chip); save('paintmetal', c, lo * .0002 + peel * .00005 + halo * .00012 - chip * (.0003 - .0001 * fine), .42 + .1 * u01(lo) + .45 * chip + .15 * run, tile=1.2, alpha=(1 - chip) * (1 - .35 * run))
+def tinceiling():
+    """Pressed tin under many coats of oil paint: brush marks and a dull skin, no rust and no chips. Tintable. Tile 1.2 m."""
+    lo = noise('ti1', 1.8, 1, 50); peel = blur(noise('ti2', .5, 60, 400), 1.5); brush = noise('ti3', .7, 60, 900, .08, 1); c = mul(flat('dcd9d2'), .975 + .02 * lo + .012 * brush)
+    save('tinceiling', c, lo * .0002 + peel * .00005 + brush * .00004, .46 + .08 * u01(lo), tile=1.2, alpha=np.ones((N, N), 'f4'), size=1024)
 def galv():
     """Galvanised sheet gone dull, with spangle, white rust and red rust. Tile 1.5 m."""
     q = seed('gv'); m = 900; pts = np.stack([q.random(m), q.random(m)], 1); from_ = np.zeros((N, N), 'f4')
@@ -191,7 +195,7 @@ def wallpaper():
     save('wallpaper', a, lo * .0008 + ed * .0006 + fine * .00002, .82 + 0 * lo, tile=1.04)
 def curtain():
     f = 220; wv = np.sin(X * f * 6.283) * .5 + np.sin(Y * f * 6.283) * .5; lo = noise('k1', 1.6, 1, 60); c = mul(flat('d8cfba'), .94 + .05 * wv + .04 * lo); save('curtain', c, wv * .0001, .92 + 0 * lo, tile=.6, alpha=np.ones((N, N), 'f4'), size=1024)
-ALL = [brick, mortar, limestone, fieldstone, terracotta, concrete, paintwood, paintwood_new, rawwood, oakfloor, plaster, stucco, paintmetal, galv, rusttin, copper, bronze, tar, asphalt, cedar, claytile, marble, hextile, lino, canvas, wallpaper, curtain]
+ALL = [brick, mortar, limestone, fieldstone, terracotta, concrete, paintwood, paintwood_new, rawwood, oakfloor, plaster, stucco, paintmetal, tinceiling, galv, rusttin, copper, bronze, tar, asphalt, cedar, claytile, marble, hextile, lino, canvas, wallpaper, curtain]
 if __name__ == '__main__':
     pick = sys.argv[1:]; os.makedirs(OUT, exist_ok=True)
     for f in ALL:

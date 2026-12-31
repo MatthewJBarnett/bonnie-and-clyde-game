@@ -84,7 +84,9 @@ struct FBCMissionFriendJob
 
 	UPROPERTY() FString Task;
 	UPROPERTY() FName Who;
-	UPROPERTY() FVector_NetQuantize Place = FVector::ZeroVector;
+	/** Not for whoever plays this one: Clyde does not wash cups for people he has not met yet. */
+	UPROPERTY() FName Not;
+	UPROPERTY() FVector_NetQuantize Place = FVector_NetQuantize(ForceInitToZero);
 	UPROPERTY() uint8 Party = 2;
 	UPROPERTY() bool bWatch = false;
 	UPROPERTY() bool bDone = false;
@@ -144,6 +146,8 @@ struct FBCMissionScene
 	UPROPERTY() TArray<FBCMissionShot> Shots;
 	/** Who sees it through the camera. Others keep playing and only hear it. */
 	UPROPERTY() TArray<TObjectPtr<APlayerState>> Viewers;
+	/** Of these, who has nothing to say in it and would rather walk about beside it. They hear it, and nobody can hurt them. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Away;
 	UPROPERTY() FString Title;
 	UPROPERTY() FName Flash;
 	UPROPERTY() FName Fade;
@@ -188,6 +192,8 @@ struct FBCMissionBallot
 	UPROPERTY() EBCBallotKind Kind = EBCBallotKind::None;
 	/** Votes for an older question are thrown away. */
 	UPROPERTY() uint16 Serial = 0;
+	/** Choice: whose answer counts. The others give advice, which decides only when the time is up. */
+	UPROPERTY() TObjectPtr<APlayerState> Decider = nullptr;
 	UPROPERTY() FString Question;
 	UPROPERTY() TArray<FString> Options;
 	UPROPERTY() TArray<FBCMissionVote> Votes;
@@ -206,6 +212,8 @@ struct FBCMissionResult
 	UPROPERTY() uint8 Kills = 0;
 	/** One bit per medal in the data. */
 	UPROPERTY() uint8 Medals = 0;
+	/** Who was hurt: "unhurt" is a medal for each of them alone. */
+	UPROPERTY() TArray<FName> Hurt;
 	UPROPERTY() FString Text;
 };
 

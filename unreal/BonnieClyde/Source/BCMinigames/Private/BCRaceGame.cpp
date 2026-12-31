@@ -249,7 +249,7 @@ void ABCRaceGame::Track(int32 Seat)
 	if (Racer.Passed >= GetGoal())
 	{
 		Racer.Time = FMath::Max(0.01f, static_cast<float>(GetNow() - State.StartAt));
-		Say(FString::Printf(TEXT("%s is in: %d:%04.1f."), *GetSeatName(Seat), FMath::FloorToInt32(Racer.Time / 60.f), FMath::Fmod(Racer.Time, 60.f)));
+		Say(FString::Printf(TEXT("%s finishes: %d:%04.1f."), *GetSeatName(Seat), FMath::FloorToInt32(Racer.Time / 60.f), FMath::Fmod(Racer.Time, 60.f)));
 		if (WaitUntil == 0.0)
 		{
 			WaitUntil = GetNow() + 25.0;

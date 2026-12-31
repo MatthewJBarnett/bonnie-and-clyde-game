@@ -1,6 +1,7 @@
 #include "BCLegendBook.h"
 
 #include "BCDataSubsystem.h"
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -160,6 +161,7 @@ void FBCLegendBook::Load(UBCDataSubsystem& Files)
 			FDead& Somebody = Dead.AddDefaulted_GetRef();
 			Somebody.Name = ReadString(Json, TEXT("name"));
 			Somebody.Trade = ReadString(Json, TEXT("trade"));
+			Somebody.bFamily = ReadFlag(Json, TEXT("family"));
 		}
 		else if (Kind == TEXT("rumour"))
 		{
@@ -243,8 +245,7 @@ FString BCLegend::TimeText(const UObject* Context, float Hours)
 	const UWorld* World = Context ? Context->GetWorld() : nullptr;
 	const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
 	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Calendar ? Calendar->GetDateHours(Hours) : Hours);
-	const int32 Hour = Date.GetHour();
-	return FString::Printf(TEXT("%d:%02d %s, %d/%d"), Hour % 12 == 0 ? 12 : Hour % 12, Date.GetMinute(), Hour < 12 ? TEXT("a.m.") : TEXT("p.m."), Date.GetMonth(), Date.GetDay());
+	return BCDates::TimeText(Date.GetHour(), Date.GetMinute()) + TEXT(" on ") + BCDates::ShortText(Date);
 }
 
 FString BCLegend::CarText(FName Model)
@@ -258,8 +259,34 @@ FString BCLegend::CarText(FName Model)
 	return Text.Replace(TEXT("V8"), TEXT("V-8"), ESearchCase::IgnoreCase);
 }
 
+FString BCLegend::CoatText(const UObject* Context, FName Outfit)
+{
+	if (Outfit.IsNone())
+	{
+		return TEXT("a plain coat");
+	}
+	if (UBCDataSubsystem* Files = UBCDataSubsystem::Get(Context))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : Files->GetBucket(TEXT("items")))
+		{
+			const TSharedPtr<FJsonObject>* Item = nullptr;
+			const TSharedPtr<FJsonObject>* Effect = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(Item) && (*Item)->TryGetObjectField(TEXT("effect"), Effect) && ReadId(**Effect, TEXT("outfit")) == Outfit)
+			{
+				FString Name = ReadString(**Item, TEXT("name"));
+				if (Name.Len() > 1 && !Name.StartsWith(TEXT("National")))
+				{
+					Name[0] = FChar::ToLower(Name[0]);
+				}
+				return Name;
+			}
+		}
+	}
+	return Outfit.ToString().Replace(TEXT("_"), TEXT(" "));
+}
+
 const TCHAR* BCLegend::PartText(int32 Part)
 {
-	static const TCHAR* const Parts[] = { TEXT("Mornings"), TEXT("Afternoons"), TEXT("Evenings"), TEXT("Nights") };
+	static const TCHAR* const Parts[] = { TEXT("in the morning"), TEXT("in the afternoon"), TEXT("in the evening"), TEXT("at night") };
 	return Parts[FMath::Clamp(Part, 0, 3)];
 }

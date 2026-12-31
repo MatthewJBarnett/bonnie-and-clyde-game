@@ -57,7 +57,7 @@ A man who'll change his mind.
 A bed with four good legs to it.
 A town where I'm not known.
 To be looked at by everyone
-And also left alone.`,'I slept in a rowing boat. The old man who owns it saw me and brought me a blanket. J.R.')],
+And also left alone.`,'I slept in a rowboat. The old man who owns it saw me and brought me a blanket. J.R.')],
 ['Four in the Morning',out('dallas_market',-19,14),p('1 tomato soup. It was for a man with a toothache.',
 `There's no one up but me and God,
 And God is on the late shift too.
@@ -76,7 +76,7 @@ And if they get to Kansas both,
 The rich man, stepping down, will find
 He's in the place he meant to be.
 Poor soul. I hope he doesn't mind.`,'She wrote this one for me, because I told her about riding the freight trains. I read it out loud to eleven men in a boxcar. J.R.')],
-['Mama Sewing',inn('parker_house',2.7,12.6),p('1 cup tea, weak, for a lady who only wanted to sit down.',
+['Mama Sewing',inn('parker_house',2,1.5),p('1 cup tea, weak, for a lady who only wanted to sit down.',
 `She sews as if the light were cash
 And she had just enough to spend.
 She'll sew me into something yet.

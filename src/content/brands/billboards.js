@@ -31,7 +31,7 @@ brek_hear|brekko|dallas>stringtown_dance|THE LOUDEST BREAKFAST IN AMERICA|Brek-O
 percolator_eyes|percolator_pete|joplin>commerce_mine|PETE HAS NOT SLEPT SINCE 1919|Percolator Pete's Coffee|Two eyes, lit from behind at night, twelve feet apart|-
 contrition_bank|nice_and_clean|dallas>love_field|WASHES OFF ALMOST ANY CRIME|Contrition Soap|Two hands washing. Someone has leased the board directly facing the Merchants & Optimists Bank's|-
 blizzard_white|wash_powder|boise_city>kansas_racetrack|WASHES WHITE. PLEASE DRY INDOORS.|Blizzard Washing Powder|A white sheet on a line, one small dark cloud in the corner|[from=1933-05] (the cloud has been painted larger by a hand unknown) [from=1933-11] CLOSE ENOUGH TO WHITE
-bonny_scrape|sharpish|joplin>commerce_mine|ONLY THREE CUTS PER SHAVE|Bonny Blade Razors|A chin with three small cuts|[from=1933-04-20] (someone has pencilled a cigar on the chin) [from=1934-04] RAZORS (the name and the joke are painted out)
+bonny_scrape|sharpish|joplin>commerce_mine|ONLY THREE CUTS PER SHAVE|Bonny Blade Razors|A chin with three small cuts|[from=1933-04-20] (someone has penciled a cigar on the chin) [from=1934-04] RAZORS (the name and the joke are painted out)
 overalls_steer|overalls|cattle_ranch>red_river_bridge|TOUGHER THAN THE MAN INSIDE|Bulldogger Overalls|An empty pair of overalls throwing a steer|-
 dapper_two|mr_dapper|dallas>west_dallas|WEAR ONE PAIR. PAWN THE OTHER.|Mr. Dapper's Two-Pants Suit|A man in half a suit entering a loan office with dignity|-
 splendide_was|hotel_splendide|dallas>huntsville_diner|IT WAS A GREAT HOTEL ONCE|Hotel Splendide, Dallas. The door still works.|A doorman, holding a door that is the only thing standing|-
@@ -57,7 +57,7 @@ ott_left|ott_east|dallas>huntsville_diner|MY BROTHER'S BURGERS ARE WORSE|Ott's H
 ott_right|ott_west|dallas>huntsville_diner|MY BROTHER PUTS SAWDUST IN HIS|The Other Ott's Hamburgers, 4c|The same hamburger, facing right|[from=1933-09] MY BROTHER RAN OUT OF SAWDUST [from=1934-02] EAT AT MY BROTHER'S TOO
 eventually_bb|tt_and_e|dallas>stringtown_dance|YOUR TRAIN IS SOMEWHERE|Texas, Tulsa & Eventually Railroad|A railwayman pointing kindly at the horizon|-
 comet_bus|pickwickle|joplin>red_crown|SLEEP WITH FORTY STRANGERS|Comet Night Bus to Chicago|Thirty people asleep on each other's shoulders, and Mr. Hanks|-
-noah_sale|noah_umbrellas|enid_armory>boise_city|IT WILL RAIN ONE DAY|Noah & Co. Umbrellas, Boise City|An umbrella with a drift against it|[from=1934-04] PLEASE BUY ONE
+noah_sale|noah_umbrellas|enid_armory>boise_city|IT WILL RAIN SOMEDAY|Noah & Co. Umbrellas, Boise City|An umbrella with a drift against it|[from=1934-04] PLEASE BUY ONE
 seed_stand|seed_catalog|boise_city>kansas_racetrack|TOO BIG FOR THIS SIGN|Goliath Seeds. Giant vegetables.|A vegetable, in part. The board is not large enough|-
 mad_marathon|marathon_joy|shreveport_docks>kilgore_field|DANCING FOR 611 HOURS|Dance Marathon, Kilgore. They hate this song.|Two dancers holding each other up|[from=1932-11] DANCING FOR 1,204 HOURS [from=1933-04] DANCING FOR 1,722 HOURS [from=1933-08] THEY SAT DOWN AT LAST
 second_ball_bb|second_ball|joplin>red_crown|SEE THE SECOND LARGEST BALL OF STRING!|Don't expect much.|A ball. Beside it, a slightly larger ball, crossed out|[from=1934-03] SEE THE LARGEST BALL OF STRING! WE ADDED SOME

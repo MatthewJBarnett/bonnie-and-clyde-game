@@ -2731,12 +2731,13 @@ namespace BCMind
 			const FName Love = M.Love.IsNone() ? M.Spouse : M.Love;
 			Out = Out.Replace(TEXT("{a}"), *(!M.Lost.IsEmpty() ? M.Lost : Love.IsNone() ? FString(TEXT("someone")) : NameOf(Love.ToString())));
 		}
-		Out = Out.Replace(TEXT("{n}"), *M.Name).Replace(TEXT("{a}"), *NameOf(E.Other)).Replace(TEXT("{p}"), P ? *P->Name : TEXT("home")).Replace(TEXT("{m}"), *Money(E.M)).Replace(TEXT("{m2}"), *FString::FromInt(E.M));
+		Out = Out.Replace(TEXT("{n}"), *M.Name).Replace(TEXT("{a}"), *NameOf(E.Other)).Replace(TEXT("{p}"), P ? *P->Said : TEXT("home")).Replace(TEXT("{m}"), *Money(E.M)).Replace(TEXT("{m2}"), *FString::FromInt(E.M));
 		Out = Out.Replace(TEXT("{he2}"), Other ? (Other->bFemale ? TEXT("she") : TEXT("he")) : TEXT("they")).Replace(TEXT("{him2}"), Other ? (Other->bFemale ? TEXT("her") : TEXT("him")) : TEXT("them"));
 		// FString::Replace does not mind capitals unless told to.
 		Out = Out.Replace(TEXT("{he}"), M.bFemale ? TEXT("she") : TEXT("he"), ESearchCase::CaseSensitive).Replace(TEXT("{He}"), M.bFemale ? TEXT("She") : TEXT("He"), ESearchCase::CaseSensitive);
 		Out = Out.Replace(TEXT("{his}"), M.bFemale ? TEXT("her") : TEXT("his"), ESearchCase::CaseSensitive).Replace(TEXT("{His}"), M.bFemale ? TEXT("Her") : TEXT("His"), ESearchCase::CaseSensitive);
 		Out = Out.Replace(TEXT("{him}"), M.bFemale ? TEXT("her") : TEXT("him"), ESearchCase::CaseSensitive);
+		Out = Out.Left(1).ToUpper() + Out.Mid(1);
 		const TCHAR Last = Out.IsEmpty() ? TEXT('.') : Out[Out.Len() - 1];
 		return Last == TEXT('.') || Last == TEXT('!') || Last == TEXT('?') || Last == TEXT('"') ? Out : Out + TEXT(".");
 	}

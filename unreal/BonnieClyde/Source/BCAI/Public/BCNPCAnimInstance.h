@@ -32,6 +32,8 @@ struct FBCNPCMotion
 	bool bNear = false;
 	/** Stands or walks on their own feet. */
 	bool bOnFeet = false;
+	/** Feet hold their place and follow uneven ground. */
+	bool bFeet = true;
 	bool bLook = false;
 	/** To what they look at, from where they face. */
 	float LookYaw = 0.f;
@@ -39,6 +41,11 @@ struct FBCNPCMotion
 	/** Small quick movements of the eyes. */
 	float DartYaw = 0.f;
 	float DartPitch = 0.f;
+	/** Chin up and head aside, degrees: the mood. */
+	float MoodNod = 0.f;
+	float MoodTilt = 0.f;
+	/** Deeper in the seat, under a low roof, cm. */
+	float Sinks = 0.f;
 	/** Height of the ground under each foot against the ground under the middle. */
 	float Ground[2] = { 0.f, 0.f };
 };
@@ -102,6 +109,7 @@ struct FBCNPCAnimFrame
 	float PainSide = 1.f;
 	float Ground[2] = { 0.f, 0.f };
 	float Drop = 0.f;
+	float Sinks = 0.f;
 };
 
 USTRUCT()

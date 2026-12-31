@@ -24,7 +24,13 @@ Now, in this order (`FIRST` and `REST` in `Content/Python/build_all.py`):
 
 **Estimate, not measured: about 30 minutes until Grapevine can be played**, after the art has been fetched and the code compiled. The terminal says once a minute how far it is: "Before you can play, step 4 of 13. People: 21 of 45, about 6 minutes left".
 
-Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group.
+Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group of six people; whoever was finished before is never made again. Tried with stand-ins for Unreal: stopped at the 20th of 34 people, the next start makes 16 (18 were on the disk), the third none; one changed file, one person.
+
+**Where the 11.6 seconds a person went** in the old second round. Measured is one number: the editor's own saving, with a picture for the content browser, took 0.29 s for one small material. The rest is read from the scripts: some eight materials and pictures of a person, 2 to 3 s; the mesh changed and saved up to three times, and built anew by the engine each time, 3 to 5; the engine's own thinning, twice, 2 to 4; clearing memory, under 1. Reading the file was the first round, 3.9 s. Shaders are no part of it: people share a few master materials.
+**Now** there is one round, one change of the mesh, no pictures, and the artists' own lighter versions where they exist. The log says it in numbers after each run, so nobody has to guess again: `characters: 45 people in ... s, ... s each: Unreal reads the file ... s, clothes, materials and lighter versions ... s, writing files ... s, ...`.
+**The bar of Unreal** now counts people as well: "People: 21 of 45, about 6 minutes for the rest of them. Now: dot_kimball". The minutes go by the size of the files and the last twelve people, because the ten come first and are four times as large.
+**Back to the slow ways**, if one of the short ones is ever at fault, in front of `second_mac.sh`: `BC_BATCH=1` writes each asset at once, `BC_ORDER=whole` makes everything before one can play, `ASSETS=again` makes everything anew.
+**Not done:** several Unreal editors at the same time, each for a part of the people. It might take a third of the time with 64 GB of memory, but all people hang on one skeleton file, and two programs would write it. Rather hand the finished people over, below.
 
 ### Without typing: `Update and Play.command`
 Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine. `Play Grapevine.command` only plays. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
@@ -40,6 +46,41 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 5. Back to an earlier version when something is wrong: `git push --force-with-lease origin <commit>:refs/heads/play`. The Macs follow back as well. Saved games of the newer version may then not open.
 
 Never commit on `play` itself. Until the branch exists, `Update and Play.command` says that nothing has been released and starts what is there.
+
+### Which art belongs to which code
+`docs/unreal/art.json` names one commit for each branch `art-*`. `second_mac.sh` fetches exactly these, so nobody has new code with old art or the other way round. Whoever pushes art that the code needs: `tools/art-list.sh take cast people`, in the same commit as the code. `tools/art-list.sh` alone says what is newer on GitHub. If something does not arrive, `second_mac.sh` stops before it compiles, and `Update and Play.command` starts the version that ran before. Whoever makes art on this computer: `SKIP_ART=1`.
+**Rows over rows:** a branch named in `"over"` lies over the older ones, in that order, the last one wins. Its files replace those of the same name; the rows of its `catalog_<name>.json` replace the rows of the same name in whichever catalog they stand (`Scripts/art_rows.py`), and a file in pieces replaces all old pieces. When something below is fetched anew, what lies over it is laid again. To add one: `tools/art-list.sh over next-horses`. So a new car, horse or person needs only its own files, not the whole old branch.
+
+### The day `next` becomes `main`
+Rehearsed on 31 December, 07:55 UTC, with `c39c569e` (main) and `bc6c246c` (next) in a copy: four conflicts, nothing lost, nothing to export anew.
+1. `tools/all-checks.sh` on `next`: 0 failed. Art that follows: `tools/art-list.sh take <names>`.
+2. In the folder of `next`: `git merge origin/main`. Then `git checkout --ours -- "Play Grapevine.command" assets-src/audio/recordings/elevenlabs.json unreal/BonnieClyde/Source/BCLaw/Public/BCLawTypes.h`: `next` contains all that `main` has there, the waves of the police and the 1,471 recordings too. In `docs/unreal/NIGHT.md` both sides stay. Before the merge look with `git diff --name-only $(git merge-base next origin/main) origin/main` whether `main` has changed anything else since.
+3. `node tools/export-data.mjs`, `tools/all-checks.sh` once more, commit. A Mac compiles **this** commit.
+4. `git push origin next:main`, then `play` as above.
+
+**What each Mac needs then.** Estimates for an M5 Max, measured nowhere:
+| | Unreal 5.9, everything built from `main` | Unreal 5.8, the same |
+|---|---|---|
+| fetch the new art, without the ten and the people | 2 to 10, by the line | the same |
+| compile the editor | 5 to 20 | 5 to 20 |
+| until Grapevine can be played | 15 to 25 | 15 to 25 |
+| the rest of the import, while one plays | 10 to 20 | the same |
+| in addition when `art-cast` is new | 2 to 5, before one can play | the same |
+| in addition when `art-people` is new (204 people) | 25 to 55, a quarter of it before one can play | the same |
+| in addition when the logs of the old import are gone | up to 40: everybody is dressed again | more likely here, if the assets were made in several rounds |
+
+Each keeps its own assets. The two cannot join each other's game before both have the same Unreal, or the same app.
+
+### A night on the build computer
+`unreal/BonnieClyde/Scripts/night.sh`, started from the ordinary checkout when `by_time.sh` has ended and Unreal is closed. It works in a folder of its own beside it, `bonnie-night`, and changes nothing here: it only reads. The parts, each with a time limit and one line: `get` (the branch `next-compile-1`; `BRANCH=` for another), `compile`, `game`, `assets` (borrowed from this checkout by copy-on-write, no space, no time), `import` (what is new), `check` (`check_next.sh`), `look` (twelve views in Grapevine), `measure` (`measure_new.sh`). When it does not compile, it stops there with every error once.
+Started again it goes on where it stopped; `night.sh look measure` does single parts again. It needs the screen for the last five parts. `friends` is `Scripts/measure_friends.sh`: Dallas at noon and at dusk, and what a friend costs the host, 24 minutes at most. The last one, `tour`, is `Scripts/tour.sh`: fifteen places of the whole map at noon and at sunset and the main roads once at 80 km/h, at most 25 minutes, only when the ordinary checkout has built the whole map. It also runs alone, on `main` too: that needs only `Scripts/tour.sh` and `Source/BCCore/Private/BCPerfTour.cpp` from `next`, and a new compile of the editor program. Result: `bonnie-night/send_back`, texts and at most 40 pictures of 300 KB, to be committed as `docs/unreal/shots/night_<date>/`; look at the pictures first, the repository is public. What was in the way lies in `bonnie-night/aside`. The whole folder may be thrown away by hand at any time.
+
+### New people: import once, hand over
+The 25 to 55 minutes for new people are worth handing over **only from Mac to Mac**, and only after they have been measured once with the new import (the line `import` of `night.sh`, and "characters" in `Saved/BCImport/result.txt`): the finished people are several gigabytes (an estimate), too much for GitHub.
+- **What:** the three together, never single persons, because all hang on one skeleton: `Content/Generated/Characters`, `Content/Generated/AI`, `Saved/bc_characters.json`. The last one says what is done, by the content of the files, so the other Mac imports nobody again.
+- **Which way:** from Unreal **5.8 to 5.9**. Assets saved by 5.9 do not open in 5.8. Both need the same commit of the code and the art of its `art.json`.
+- **How:** Unreal closed on both. Giver, in `unreal/BonnieClyde`: `tar -cf ~/Desktop/people.tar Content/Generated/Characters Content/Generated/AI Saved/bc_characters.json`. By AirDrop or a stick, see [packaging.md](packaging.md). Receiver: rename the three old ones, unpack in the same folder with `tar -xf ~/Downloads/people.tar`, then `Update and Play.command`.
+- **What stays:** every Mac compiles pictures and shaders for itself at the first start. Nothing more of the work can be done on a computer without Unreal: preparing the files takes a tenth of a second a person, the lighter versions are made beforehand already. Not tried yet.
 
 ### Two brothers, one version
 Both need the same build. The first page of the game shows it at the bottom, "Version of 31 December, 8:05 (8E4EA3)": time (Greenwich) and first letters of the commit that was compiled. The same text on both Macs means the same version. If not, joining is refused with a sentence: "Your friend has a newer version of the game. Both of you: close the game and double-click Update and Play." The text comes from `Content/Data/build.txt`, which `build_mac.sh` writes and Git ignores.

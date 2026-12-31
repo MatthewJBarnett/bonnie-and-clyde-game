@@ -2,13 +2,43 @@
 
 #include "CoreMinimal.h"
 
+class AActor;
 class UWorld;
 
-/** For whoever has fallen through the ground, wherever the hole came from. Server; needs the map data of BCWorldGen. */
+/** Where somebody or something last stood on solid ground. The place given back is at least a second old, so that it is not the edge of the hole. */
+struct BCCORE_API FBCGoodGround
+{
+	/** In every frame, so that the log can name a long one. */
+	void Watch(float DeltaSeconds) { Slowest = FMath::Max(Slowest, DeltaSeconds); }
+	/** It stands well here, now. */
+	void Note(const FTransform& Here, double Time);
+
+	FTransform Place;
+	FTransform Newest;
+	double NewestAt = -100.0;
+	double LastRescue = -100.0;
+	float Slowest = 0.f;
+	bool bKnown = false;
+};
+
+/**
+ * The one rule about the ground, for people and cars: nobody is let go before the ground answers, and whoever falls all the same is put back.
+ * docs/unreal/performance.md, section 22. The switch is bc.Ground.Wait. Needs the map data of BCWorldGen.
+ */
 namespace BCGroundRescue
 {
+	/** The pieces of the map at this very place are there, on this computer. Always true on a map without pieces. */
+	BCCORE_API bool IsLoaded(const UWorld* World, const FVector& Location);
+	/** Something solid between these heights over and under the place, of the kind that cars and people stand on. */
+	BCCORE_API bool IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor = nullptr);
+	/** The first place on the road ahead, at most 200 m, whose piece of road or bridge is not there yet. */
+	BCCORE_API bool FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, FVector& OutGap);
 	/** More than two metres below the land, and in no cellar and no tunnel. */
 	BCCORE_API bool IsLost(const UWorld* World, const FVector& Location);
 	/** A solid place on the nearest road, facing along it. False when there is none: then nobody is moved. */
 	BCCORE_API bool FindRoad(const UWorld* World, const FVector& Location, FTransform& Out);
+	/** Where to put somebody who fell: the last good ground, or the road when that is too far, gone, or was used a moment ago. OutWhere is for the log. */
+	BCCORE_API bool FindPlace(const UWorld* World, const FVector& From, FBCGoodGround& Good, double Reach, bool bCar, FTransform& Out, const TCHAR*& OutWhere);
+	/** One line in the log: who, where and why. */
+	BCCORE_API void Report(const UWorld* World, const FString& Who, const FVector& From, const FVector& To, const TCHAR* Where, const FBCGoodGround& Good);
 }

@@ -36,7 +36,7 @@ Brother Pike: Then I heard Hattie Yoder's voice. She was going from house to hou
 == sermon_debt show sermon weekday:sun
 Brother Pike on Forgive Us Our Debts
 Brother Pike: You have all prayed, "Forgive us our debts, as we forgive our debtors!" But one man in the front pew prays it on Sunday, and on Monday he takes his neighbor's farm!
-Brother Pike: I will not say his name! The collection plate is coming round now, and last week that man put a button in it!
+Brother Pike: I will not say his name! The collection plate is coming around now, and last week that man put a button in it!
 
 == sermon_dance show sermon weekday:sat hours:17-22
 Brother Pike Against Dancing
@@ -106,7 +106,7 @@ Hattie Yoder: Clem will ring the church bell until the storm's over. If you're l
 
 == after_storm bulletin weather months:2-6
 Count Off
-Hattie Yoder: The storm's over. I'm going to read your names. When you hear yours, light a lamp in your window, so that I can see you're all right. Harker. Good. Vogel. Good. Beecham. Good. Pell.
+Hattie Yoder: The storm's over. I'm going to read your names. When you hear yours, light a lamp in your window, so I can see you're all right. Harker. Good. Vogel. Good. Beecham. Good. Pell.
 Hattie Yoder: Horace Pell, light your lamp, please. Horace? There it is. You frightened me, Horace. Teel.
 
 == rain bulletin weather weather:rain

@@ -28,10 +28,13 @@ private:
 		/** Cars and people stand on this, not on the ground below. */
 		bool bBridge = false;
 		bool bWater = false;
+		/** A named place in a town: its houses have to arrive as well. */
+		bool bHouses = false;
 	};
 	void Plan();
 	void Arrive(const FStop& Stop);
 	void Judge(const FStop& Stop);
+	int32 PartsNear(const FVector& Place) const;
 
 	TArray<FStop> Stops;
 	int32 Current = INDEX_NONE;
@@ -40,4 +43,5 @@ private:
 	double Slowest = 0.0;
 	double LongestFrame = 0.0;
 	double GroundAfter = -1.0;
+	double HousesAfter = -1.0;
 };

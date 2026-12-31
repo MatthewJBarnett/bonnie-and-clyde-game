@@ -136,7 +136,11 @@ public:
 	/** Null before it starts and after the last stage. */
 	const FBCStageDef* GetStage() const;
 	bool IsMember(const APlayerState* Player) const;
-	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player); }
+	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player) && !Scene.Away.Contains(Player); }
+	/** They have stepped out of the camera of the scene that is on. */
+	bool IsAway(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Away.Contains(Player); }
+	/** Any machine: they speak or are looked at in this scene or talk. */
+	bool IsInScene(const APlayerState* Player) const;
 	/** What to do now, with a default for stages without a text. */
 	FString GetObjectiveText() const;
 	/** Any machine: cast ids of everybody who plays along, in the order they joined, the computer's partner last. */
@@ -144,6 +148,7 @@ public:
 	/** A text of this mission as this party reads it. */
 	FString Words(const FString& Text) const;
 	float GetServerTime() const;
+	bool IsHushed() const { return HushUntil > 0.f && GetServerTime() < HushUntil; }
 	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
 	/** Any machine: this second task is open for this player. The one whose part it is has enough to do. */
@@ -188,6 +193,8 @@ public:
 	UPROPERTY(Replicated) TArray<TObjectPtr<APlayerState>> SkipVotes;
 	UPROPERTY(Replicated) uint16 SkipSerial = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Music) FName Music;
+	/** Server time. Somebody has died, or it is sad: until then nobody near them chats, and no advice appears. */
+	UPROPERTY(Replicated) float HushUntil = 0.f;
 	/** color, sepia, newsreel, noir or none. */
 	UPROPERTY(Replicated) FName Grade;
 	UPROPERTY(Replicated) FBCMissionResult Result;
@@ -209,6 +216,8 @@ public:
 	void RemoveMember(APlayerState* Player, bool bWished = false);
 	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
 	void VoteSkip(APlayerState* Player, int32 ForSerial);
+	/** Out of the camera of a scene, or back into it. Whoever is part of the scene stays. */
+	void StepOut(APlayerState* Player, bool bOut);
 	/** A member used a person, a car or a thing of this run. */
 	void HandleUse(AActor* Thing, APawn* By);
 	void HandleEvent(const FBCEvent& Event);
@@ -310,6 +319,10 @@ private:
 	void BeLate(const FBCStageDef& Stage);
 	void SetHidePartner(bool bOn);
 	void LockViewers(bool bOn);
+	/** Whoever has gone too far from the scene to hear it sees it again. */
+	void KeepNear();
+	/** Whose choice it is: the one whose part this is, else whoever began the mission. */
+	APlayerState* PickDecider() const;
 
 	// ---- speech
 	void QueueLines(const TArray<FBCLineDef>& Lines);
@@ -380,6 +393,8 @@ private:
 	TWeakObjectPtr<AActor> LastCar;
 	int32 LostStage = INDEX_NONE;
 	int32 LostTimes = 0;
+	/** Tasks that were lost and went on all the same (onFail, failGoto). For the tests: such a task is not one that was done. */
+	int32 LostParts = 0;
 	int32 PassUntil = INDEX_NONE;
 	bool bSpareCars = false;
 	/** With the right height. */
@@ -445,6 +460,9 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<ABCMissionProp>> FriendPoints;
 	TArray<int32> FriendSteps;
 	double NextFriendLook = 0.0;
+	/** World time until which the people of a sneak look the other way, and from which on it can be tried again. */
+	double DistractedUntil = 0.0;
+	double NextDistraction = 0.0;
 	/** Stage: the one that brings them, or -1 for none. */
 	void OpenFriends(int32 Stage);
 	void TickFriends();
@@ -487,6 +505,8 @@ private:
 	int32 Hits = 0;
 	float CarHealth = 1.f;
 	bool bHurt = false;
+	/** Cast ids of the members who were hurt. */
+	TArray<FName> HurtOnes;
 	bool bDetected = false;
 	/** A guard was sure during the current stage. */
 	bool bSeenNow = false;
@@ -546,6 +566,9 @@ private:
 	TArray<TWeakObjectPtr<APawn>> Locked;
 	/** Players in a scene, whom the law does not see. */
 	TArray<TWeakObjectPtr<APlayerState>> Unseen;
+	/** Came into the game while a scene was running: they see the rest of it as soon as they have chosen a character. */
+	TArray<TWeakObjectPtr<APlayerState>> LateViewers;
+	void SeatLateViewers(float SecondsLeft);
 	/** Members who sat in a car at the checkpoint and take their seats again. */
 	struct FSeatWish
 	{

@@ -163,6 +163,15 @@ void UBCMinigamePlayerComponent::ServerJoin_Implementation(ABCMinigameSession* W
 	}
 }
 
+void UBCMinigamePlayerComponent::ServerHelp_Implementation(ABCMinigameSession* Which)
+{
+	const APawn* Person = GetPerson(GetPlayer());
+	if (IsValid(Which) && Person && AllowStart() && !(IsValid(Session) && Session->IsPlaying()) && FVector::DistSquared(Person->GetActorLocation(), Which->GetActorLocation()) < FMath::Square(600.0))
+	{
+		Which->Help(GetPlayer());
+	}
+}
+
 void UBCMinigamePlayerComponent::ServerSpot_Implementation(FName SpotId)
 {
 	UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this);
@@ -292,8 +301,8 @@ void UBCMinigamePlayerComponent::ReadInput(FBCMinigameInput& Out, float DeltaTim
 	Out.bPrimary = Down(EKeys::LeftMouseButton) || Down(AcceptKey) || Down(EKeys::SpaceBar) || Down(AcceptPad) || Down(EKeys::Gamepad_RightTrigger);
 	Out.bPrimaryPressed = Pressed(EKeys::LeftMouseButton) || Pressed(AcceptKey) || Pressed(EKeys::SpaceBar) || Pressed(AcceptPad) || Pressed(EKeys::Gamepad_RightTrigger);
 	Out.bPrimaryReleased = !Out.bPrimary && (Released(EKeys::LeftMouseButton) || Released(AcceptKey) || Released(EKeys::SpaceBar) || Released(AcceptPad) || Released(EKeys::Gamepad_RightTrigger));
-	Out.bSecondary = Down(EKeys::RightMouseButton) || Down(EKeys::Gamepad_FaceButton_Left) || Down(EKeys::Gamepad_LeftTrigger);
-	Out.bSecondaryPressed = Pressed(EKeys::RightMouseButton) || Pressed(EKeys::Gamepad_FaceButton_Left) || Pressed(EKeys::Gamepad_LeftTrigger);
+	Out.bSecondary = Down(EKeys::RightMouseButton) || Down(EKeys::LeftShift) || Down(EKeys::RightShift) || Down(EKeys::Gamepad_FaceButton_Left) || Down(EKeys::Gamepad_LeftTrigger);
+	Out.bSecondaryPressed = Pressed(EKeys::RightMouseButton) || Pressed(EKeys::LeftShift) || Pressed(EKeys::RightShift) || Pressed(EKeys::Gamepad_FaceButton_Left) || Pressed(EKeys::Gamepad_LeftTrigger);
 	Out.bCancel = Down(Key(BCInput::MenuBack, false)) || Down(Key(BCInput::MenuBack, true));
 	Out.bPrevious = Pressed(Key(BCInput::MenuPrevious, false)) || Pressed(Key(BCInput::MenuPrevious, true)) || Out.Wheel < 0.f;
 	Out.bNext = Pressed(Key(BCInput::MenuNext, false)) || Pressed(Key(BCInput::MenuNext, true)) || Out.Wheel > 0.f;
@@ -354,6 +363,7 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		Now->LocalTick(*this, Input, DeltaTime);
 		OfferedSession = nullptr;
 		OfferedSpot = NAME_None;
+		Watched = nullptr;
 	}
 	else
 	{
@@ -367,7 +377,8 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		const bool bOffer = OfferedSession.IsValid() || !OfferedSpot.IsNone();
 		// One key, one thing: whatever the interaction module points at comes first.
 		const IBCPromptInterface* Prompts = BCInteract::Find<IBCPromptInterface>(Controller);
-		const bool bBusy = Prompts && Prompts->GetPrompt().Target.IsValidTarget();
+		const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Controller);
+		const bool bBusy = (Prompts && Prompts->GetPrompt().Target.IsValidTarget()) || (Controls && Controls->IsInputBlocked());
 		if (bOffer && !bBusy && Keys && UBCMinigameSettings::Get().bOwnInteractKey)
 		{
 			const FKey Hand = Keys->GetKey(BCInput::Interact, false);
@@ -376,7 +387,14 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 			{
 				if (ABCMinigameSession* Which = OfferedSession.Get())
 				{
-					ServerJoin(Which);
+					if (bOfferHelp)
+					{
+						ServerHelp(Which);
+					}
+					else
+					{
+						ServerJoin(Which);
+					}
 				}
 				else
 				{
@@ -397,6 +415,8 @@ void UBCMinigamePlayerComponent::FindOffer()
 	OfferedSpot = NAME_None;
 	OfferText.Reset();
 	OfferDetail.Reset();
+	bOfferHelp = false;
+	Watched = nullptr;
 	APlayerState* Player = GetPlayer();
 	const APawn* Person = GetPerson(Player);
 	const APlayerController* Controller = GetController();
@@ -418,8 +438,28 @@ void UBCMinigamePlayerComponent::FindOffer()
 			OfferDetail = It->Shared.BuyIn > 0 ? FString::Printf(TEXT("$%.2f"), It->Shared.BuyIn / 100.0) : FString();
 		}
 	}
+	// Over the shoulder: what happens there, and one thing to help with.
+	const ABCPlayerState* Purse = Cast<ABCPlayerState>(Player);
+	const bool bPoor = OfferedSession.IsValid() && OfferedSession->Shared.BuyIn > 0 && Purse && Purse->Money < OfferedSession->Shared.BuyIn;
+	double Closest = FMath::Square(450.0);
+	for (TActorIterator<ABCMinigameSession> It(GetWorld()); It; ++It)
+	{
+		const double Distance = FVector::DistSquared(It->GetActorLocation(), Here);
+		if (Distance < Closest && It->IsPlaying())
+		{
+			Closest = Distance;
+			Watched = *It;
+		}
+	}
+	if (Watched.IsValid() && (!OfferedSession.IsValid() || bPoor) && Watched->CanHelp(Player))
+	{
+		OfferedSession = Watched;
+		bOfferHelp = true;
+		OfferText = Watched->GetHelpPrompt();
+		OfferDetail.Reset();
+	}
 	const UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this);
-	if (!OfferedSession.IsValid() && Service)
+	if (!OfferedSession.IsValid() && !Watched.IsValid() && Service)
 	{
 		if (const FBCMinigameSpot* Spot = Service->FindSpot(Here))
 		{
@@ -427,6 +467,16 @@ void UBCMinigamePlayerComponent::FindOffer()
 			OfferText = Spot->Prompt;
 			OfferDetail = Spot->Request.Stake > 0 ? FString::Printf(TEXT("$%.2f"), Spot->Request.Stake / 100.0) : FString();
 		}
+	}
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	if (Body && Body->GetSeat().Vehicle)
+	{
+		// On a chair the key means "Stand up" and nothing else. Watching goes on.
+		OfferedSession = nullptr;
+		OfferedSpot = NAME_None;
+		OfferText.Reset();
+		OfferDetail.Reset();
+		bOfferHelp = false;
 	}
 }
 
@@ -573,6 +623,12 @@ void UBCMinigamePlayerComponent::GetUIPrompts(const APlayerController* Player, T
 		Prompt.Text = OfferText;
 		Prompt.Detail = OfferDetail;
 		Prompt.Priority = -5;
+	}
+	if (Player == GetOwner() && Watched.IsValid() && Watched->IsPlaying() && !Watched->Shared.Notice.IsEmpty())
+	{
+		FBCUIPrompt& Seen = Out.AddDefaulted_GetRef();
+		Seen.Text = Watched->Shared.Notice;
+		Seen.Priority = -7;
 	}
 }
 

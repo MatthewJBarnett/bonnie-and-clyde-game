@@ -1,0 +1,123 @@
+[
+ {
+  "id": "about_game",
+  "part": "game",
+  "title": "About this game",
+  "text": [
+   "This is a game about Bonnie Parker and Clyde Barrow, who robbed stores, gas stations and banks between 1932 and 1934. One to six people can play it.",
+   "The game is not finished. Some things are missing, and some do not work yet."
+  ]
+ },
+ {
+  "id": "about_dead",
+  "part": "dead",
+  "title": "The dead were real",
+  "text": [
+   "Bonnie and Clyde were real, and so were the people who were killed. Many of them were police officers with families. Nothing here is meant to make fun of them or to praise the killings."
+  ]
+ },
+ {
+  "id": "about_invented",
+  "part": "invented",
+  "title": "What is invented",
+  "text": [
+   "Most conversations, townspeople and side jobs are invented, and the victims have other names.",
+   "At the end of the game you can read what really happened."
+  ]
+ },
+ {
+  "id": "about_engine",
+  "part": "engine",
+  "title": "Unreal Engine",
+  "text": [
+   "Bonnie and Clyde uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.",
+   "Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved."
+  ],
+  "exact": true
+ },
+ {
+  "id": "about_bodies",
+  "part": "bodies",
+  "title": "Bodies and faces",
+  "text": [
+   "The people in the game were shaped from the base body of MakeHuman (makehumancommunity.org), which its makers gave to everybody under CC0 1.0. Clothes, hair and the finished faces are our own work. No face was copied from a photograph."
+  ]
+ },
+ {
+  "id": "about_voices",
+  "part": "voices",
+  "title": "Voices",
+  "text": [
+   "The recorded voices were made with ElevenLabs (elevenlabs.io), from the voices in its library. None of them imitates a real person."
+  ]
+ },
+ {
+  "id": "about_fonts",
+  "part": "fonts",
+  "title": "Lettering on posters and labels",
+  "text": [
+   "Posters, labels and small print use these fonts, which are free under the SIL Open Font License 1.1 (openfontlicense.org):"
+  ],
+  "names": [
+   "Abril Fatface",
+   "Alfa Slab One",
+   "Anton",
+   "Bevan",
+   "Big Shoulders",
+   "Bowlby One",
+   "Cabin Sketch",
+   "Caveat Brush",
+   "Chango",
+   "Cinzel",
+   "Covered By Your Grace",
+   "Crimson Pro",
+   "Erica One",
+   "Federo",
+   "Fredericka the Great",
+   "Gloock",
+   "Goudy Bookletter 1911",
+   "Gravitas One",
+   "Holtwood One SC",
+   "Homemade Apple",
+   "IM Fell Double Pica",
+   "IM Fell English",
+   "IM Fell Great Primer SC",
+   "Kaushan Script",
+   "League Gothic",
+   "Leckerli One",
+   "Lilita One",
+   "Limelight",
+   "Nothing You Could Do",
+   "Old Standard TT",
+   "Oleo Script",
+   "Pinyon Script",
+   "Poiret One",
+   "Reenie Beanie",
+   "Rock Salt",
+   "Rye",
+   "Sancreek",
+   "Six Caps",
+   "Sorts Mill Goudy",
+   "Special Elite",
+   "Stardos Stencil",
+   "Ultra",
+   "UnifrakturCook",
+   "UnifrakturMaguntia",
+   "Yesteryear"
+  ]
+ },
+ {
+  "id": "about_ours",
+  "part": "ours",
+  "title": "Everything else",
+  "text": [
+   "Models, pictures, sounds and all other texts were made for this game."
+  ]
+ },
+ {
+  "id": "about_people",
+  "part": "people",
+  "title": "Made by",
+  "text": []
+ }
+]

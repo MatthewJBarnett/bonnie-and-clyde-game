@@ -1,5 +1,6 @@
 #include "BCMindSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -22,6 +23,7 @@
 #include "Interfaces/BCRecordInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCWordInterface.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -70,6 +72,7 @@ void UBCMindSubsystem::StartUp()
 		CastIds.Append(Data->GetCastIds());
 	}
 	Begin(static_cast<uint32>(FMath::Rand()) + 1u, Hours());
+	GarbageHandle = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddUObject(this, &UBCMindSubsystem::ForgetGone);
 	Listen(TEXT("BC.Event.AI"), &UBCMindSubsystem::OnPeople);
 	Listen(TEXT("BC.Event.Combat.Death"), &UBCMindSubsystem::OnDeath);
 	Listen(TEXT("BC.Event.Robbery.Done"), &UBCMindSubsystem::OnRobbed);
@@ -123,6 +126,7 @@ void UBCMindSubsystem::Deinitialize()
 		}
 	}
 	Handles.Reset();
+	FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(GarbageHandle);
 	if (IBCRecordInterface* Book = Cast<IBCRecordInterface>(DeedSource.Get()))
 	{
 		Book->OnDeed().Remove(DeedHandle);
@@ -163,6 +167,7 @@ double UBCMindSubsystem::Seconds() const
 
 void UBCMindSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Minds);
 	if (!bReady)
 	{
 		// The game state may arrive after this system.
@@ -255,6 +260,11 @@ void UBCMindSubsystem::HourPassed()
 }
 
 // ---- players
+
+void UBCMindSubsystem::ForgetGone()
+{
+	Players.RemoveAll([](const FBCMindPlayer& Player) { return !IsValid(Player.State) || !IsValid(Player.Pawn); });
+}
 
 void UBCMindSubsystem::RefreshPlayers()
 {
@@ -809,7 +819,7 @@ void UBCMindSubsystem::Print(const FBCMindReport& Report, FName PaperTown, const
 	{
 		const FString Who = Name.IsEmpty() ? FString(TEXT("somebody nobody knew")) : Name;
 		return From.Replace(TEXT("{d}"), *Report.Dead, ESearchCase::CaseSensitive).Replace(TEXT("{m}"), *BCMind::Money(Report.Cents), ESearchCase::CaseSensitive).Replace(TEXT("{a}"), *Who, ESearchCase::CaseSensitive).Replace(TEXT("{A}"), *Who, ESearchCase::CaseSensitive)
-			.Replace(TEXT("{P}"), Place ? *Place->Name : TEXT("the County Jail"), ESearchCase::CaseSensitive);
+			.Replace(TEXT("{P}"), Place ? *Place->Name : TEXT("County Jail"), ESearchCase::CaseSensitive).Replace(TEXT("{p}"), Place ? *Place->Said : TEXT("the county jail"), ESearchCase::CaseSensitive);
 	};
 	const FName Sort = Report.Kind;
 	const int32 Weight = Sort == TEXT("bank") ? 72 : Sort == TEXT("killing") || Sort == TEXT("shot") ? 66 : Sort == TEXT("arrest") ? 40 : 34;

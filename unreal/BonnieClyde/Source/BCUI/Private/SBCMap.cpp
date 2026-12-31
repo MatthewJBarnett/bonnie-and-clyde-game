@@ -341,13 +341,20 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	};
 	TArray<bool> bMarkerNamed;
 	bMarkerNamed.Init(false, Hud.Markers.Num());
+	TArray<bool> bFriendNamed;
+	bFriendNamed.Init(false, Hud.Crew.Num());
 	if (!bSmall)
 	{
 		const FSlateFontInfo Letters = Printed(EFace::Bold, 12.f);
 		for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 		{
 			const FBCUIMarker& Marker = Hud.Markers[Index];
-			bMarkerNamed[Index] = !Marker.Label.IsEmpty() && Claim(Marker.Label, ToLocal(FBCMapData::FromWorld(Marker.Position), Size) + FVector2f(0.f, 26.f * 0.55f), Letters, Marker.bEdge);
+			bMarkerNamed[Index] = !Marker.Label.IsEmpty() && Claim(Marker.Label, ToLocal(FBCMapData::FromWorld(Marker.Position), Size) + FVector2f(0.f, 26.f * 0.55f), Letters, Marker.Kind == TEXT("objective"));
+		}
+		for (int32 Index = 0; Index < Hud.Crew.Num(); ++Index)
+		{
+			const FBCCrewView& Member = Hud.Crew[Index];
+			bFriendNamed[Index] = Member.bHasPlace && !Member.bLocal && Claim(Member.Name, ToLocal(FBCMapData::FromWorld(Member.Place), Size) + FVector2f(0.f, 14.f), Letters, false);
 		}
 	}
 
@@ -466,8 +473,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	// Everybody in the crew, wherever they are; ourselves last, on top.
 	for (int32 Pass = 0; Pass < 2; ++Pass)
 	{
-		for (const FBCCrewView& Member : Hud.Crew)
+		for (int32 Index = 0; Index < Hud.Crew.Num(); ++Index)
 		{
+			const FBCCrewView& Member = Hud.Crew[Index];
 			if (Member.bLocal != (Pass == 1))
 			{
 				continue;
@@ -501,7 +509,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			if (!Member.bLocal)
 			{
 				// The number tells friends apart without colour.
-				P.Text(bSmall ? FString::FromInt(Member.Slot + 1) : Member.Name, At + FVector2f(0.f, Mark * 0.6f), Font(EFace::Bold, bSmall ? 9.f : 12.f), Ink, 0.5f);
+				P.Text(!bFriendNamed[Index] ? FString::FromInt(Member.Slot + 1) : Member.Name, At + FVector2f(0.f, Mark * 0.6f), Font(EFace::Bold, bSmall ? 9.f : 12.f), Ink, 0.5f);
 			}
 		}
 	}
@@ -644,7 +652,7 @@ FReply SBCMap::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEven
 		SetWaypointAt(Size * 0.5f, Size);
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Delete)
+	if (Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Delete || Key == EKeys::X)
 	{
 		if (UBCUISubsystem* UI = Owner.Get())
 		{
@@ -652,7 +660,7 @@ FReply SBCMap::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEven
 		}
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Home || Key == EKeys::Gamepad_RightThumbstick)
+	if (Key == EKeys::Home || Key == EKeys::H || Key == EKeys::Gamepad_RightThumbstick)
 	{
 		if (UBCUISubsystem* UI = Owner.Get())
 		{

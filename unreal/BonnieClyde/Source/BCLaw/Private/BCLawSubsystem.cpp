@@ -1,5 +1,6 @@
 #include "BCLawSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -132,6 +133,7 @@ void UBCLawSubsystem::Deinitialize()
 
 void UBCLawSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Law);
 	Super::Tick(DeltaTime);
 	if (!IsAuthority())
 	{
@@ -826,7 +828,7 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 	{
 		if (!DirectWitness)
 		{
-			Say(TEXT("Operator"), FString::Printf(TEXT("Somebody has reported a crime. %s, at %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
+			Say(TEXT("Operator"), FString::Printf(TEXT("Somebody has reported a crime. %s, near %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
 		}
 		Raise(TEXT("BC.Event.Law.Report"), Principals.Num() > 0 ? Principals[0]->GetPawn() : nullptr, DirectWitness, Incident.Location, WorstCrime->Id, static_cast<float>(Principals.Num()));
 	}
@@ -1509,9 +1511,14 @@ FName UBCLawSubsystem::PlaceId(const FVector& Where) const
 {
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	const UBCDataSubsystem* Files = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	if (!Files)
+	{
+		return NAME_None;
+	}
 	const FBCLocation* Best = nullptr;
 	double BestDistance = 9000.0;
-	for (const TPair<FName, FBCLocation>& Pair : Files ? Files->GetLocations() : TMap<FName, FBCLocation>())
+	// Not "Files ? GetLocations() : TMap()": that copies the whole map, and Best then points into the copy, which is gone after the loop.
+	for (const TPair<FName, FBCLocation>& Pair : Files->GetLocations())
 	{
 		const double Distance = FVector::Dist2D(Pair.Value.Position, Where);
 		if (Pair.Value.Radius <= 0.f && Distance < BestDistance)
@@ -1537,7 +1544,7 @@ void UBCLawSubsystem::Misdirect(FName OutlawId, const FVector& Where, float Trus
 FString UBCLawSubsystem::PlaceName(const FVector& Where) const
 {
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
-	const UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
 	const FBCLocation* Best = nullptr;
 	double BestDistance = 9000.0;
 	if (Data)
@@ -1559,7 +1566,7 @@ FString UBCLawSubsystem::PlaceName(const FVector& Where) const
 			}
 		}
 	}
-	return Best ? Best->Name : FString::Printf(TEXT("the %s back roads"), *BCLawTables::GetRegionName(BCLawTables::GetRegion(Where)));
+	return Best ? Data->GetPlaceText(Best->Id) : FString::Printf(TEXT("the %s back roads"), *BCLawTables::GetRegionName(BCLawTables::GetRegion(Where)));
 }
 
 // ---- Entry points

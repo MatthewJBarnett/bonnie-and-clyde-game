@@ -1,6 +1,7 @@
 // What teaches the game: a line at the moment it is needed, once, and never to somebody who already does it. And the marks of friends who call for help.
 
 #include "BCDataSubsystem.h"
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCTestMap.h"
@@ -120,6 +121,16 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			First.Rest = 16.f;
 			return;
 		}
+	}
+
+	if (!bWanted && First.Played > 100.f && Teach(TEXT("tell_us"), TEXT("Something wrong, or something that bothers you? Press {TellUs} and tell us in a few words. It stays on this computer.")))
+	{
+		return;
+	}
+	if (PLATFORM_MAC && !bGamepad && !Hud.bHolstered && UBCUISettings::Get()->WasHintSeen(TEXT("gun"))
+		&& Teach(TEXT("trackpad"), TEXT("On a trackpad, click with two fingers to aim. Without one, {Aim.Key} aims, {Fire.Key} shoots and the arrow keys look around. In the settings under Controls, Aim can stay on after one press.")))
+	{
+		return;
 	}
 
 	// ---- what one can do
@@ -243,9 +254,7 @@ bool UBCUISubsystem::SayWhenStoryGoesOn()
 	{
 		return false;
 	}
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-	const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do whatever you want. If you don't want to wait, go to bed in a hideout and choose to stay hidden until there's news."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
+	PutHint(Id, FString::Printf(TEXT("The next important day is %s. Until then you can take jobs or do whatever you want. If you don't want to wait, go to bed in a hideout and choose to stay hidden until there's news."), *BCDates::Text(BCDates::OfDay(Day))), 11.f);
 	First.Rest = 20.f;
 	return true;
 }
@@ -378,7 +387,8 @@ bool UBCUISubsystem::SayWhatElse()
 	}
 	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
-	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : TArray<FBCItemStack>())
+	static const TArray<FBCItemStack> Nothing;
+	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : Nothing)
 	{
 		FBCItemInfo What;
 		if (Economy->GetItemInfo(Stack.Item, What) && What.Kind == EBCItemKind::Valuable && Tell(TEXT("gv_sell"), TEXT("You have things you can sell. Tully Banks at the scrap yard in West Dallas buys stolen goods and cars. {Map} shows where it is.")))

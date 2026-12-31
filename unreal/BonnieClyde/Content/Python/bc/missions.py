@@ -4,6 +4,7 @@ In the editor: build(). Outside of it, python3 Content/Python/bc/missions.py che
 unknown fields, unknown places, people nobody makes, jumps to nowhere, paths that never end."""
 import json
 import os
+import re
 import sys
 
 try:
@@ -15,14 +16,56 @@ ROOT = '/Game/Generated/Missions'
 TEST_MAP = ROOT + '/L_MissionTest'
 
 # ================================================================ the data
-PLACE = 'loc spawn x z dx dy dz indoor side snap level layer ref mark door'.split()
-EFFECTS = 'flags money sympathy fame heat opinions opinion places items unlock'.split()
-SPAWN = 'key type preset model prop item at snap heading count spread name label behavior weapon faction resident outfit role driver health essential gender locked quest color'.split()
-STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMessage teleport music weather grade weapons outfit timeLimit heat hour checkpoint optional onFoot inVehicle limp disarm '
-         'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
-         'cuts till across doors move arriveLate noise amongPeople '
-         'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
-MISSION = ('id title date chapter crew theme blurb epilogue history kind auto quiet news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
+# The names of all fields stand in one place only, the reader of the game. A new one is known here as soon as the game reads it.
+READER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'Source', 'BCMissions', 'Private', 'BCMissionDef.cpp')
+# In the data on purpose, and not read by the game: for people, for the browser version and for the checks in tools/.
+UNREAD = dict(setup='freezeTime')
+
+
+def read_fields(path=READER):
+    """What BCMissionDef.cpp asks for: 'stage', 'spawn' and so on -> names. Empty where the source is not at hand: then no field counts as unknown."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return {}
+
+    def function(name):
+        """Every function of that name, each up to the bracket at its own depth."""
+        return '\n'.join(m.group(0) for m in re.finditer(r'^\t[^\s/][^\n;]*\b' + name + r'\([^\n;]*\)\n\t\{.*?^\t\}', text, re.M | re.S))
+
+    def names(body, reader):
+        return set(re.findall(r'\b' + reader + r'\.\w+\(TEXT\("(\w+)"\)', body)) | set(re.findall(r'\b' + reader + r', TEXT\("(\w+)"\)', body))
+
+    def inside(body, field):
+        """The fields of the object or the list that stands in this field."""
+        m = re.search(r'^(\t+)[^\n]*\b\w+\.(?:Child|Array)\(TEXT\("' + field + r'"\)\)[^\n]*\n(?:\1if [^\n]*\n)?\1\{\n(.*?)^\1\}', body, re.M | re.S)
+        reader = m and re.search(r'\bFReader (\w+)\(', m.group(2))
+        if not reader:
+            raise RuntimeError(f'BCMissionDef.cpp reads "{field}" in another way than bc/missions.py understands: mend read_fields()')
+        return names(m.group(2), reader.group(1))
+    stage, mission, effects, fails = function('ReadStage'), function('ReadMission'), function('ReadEffects'), function('ReadFails')
+    out = dict(place=names(function('ReadPlace'), 'Reader'), effects=names(effects, 'Reader'), spawn=names(function('ReadSpawns'), 'Reader'), fail=names(fails, 'Fail'),
+               stage=names(stage, 'Reader') | names(fails, 'Reader'), mission=names(mission, 'Reader') | names(function('ReadMedals'), 'Reader'))
+    # Two fields of the same kind, read in one loop
+    for some in re.findall(r'Field : \{([^}]*)\}\)\s*\{\s*for \([^\n]*Reader\.Array\(Field\)', stage):
+        out['stage'] |= set(re.findall(r'"(\w+)"', some))
+    out['unlock'] = inside(effects, 'unlock')
+    out['distance'] = inside(fails, 'distance')
+    for field in ('friends', 'steps', 'noise', 'if', 'train', 'shots', 'cam', 'place', 'options', 'waves'):
+        out['of ' + field] = inside(stage, field)
+    for field in ('giver', 'requires', 'setup', 'where', 'crew'):
+        out[field] = inside(mission, field)
+    out['medals'] = inside(function('ReadMedals'), 'medals')
+    for kind, more in UNREAD.items():
+        out[kind] |= set(more.split())
+    small = [kind for kind, found in out.items() if not found]
+    if small:
+        raise RuntimeError('BCMissionDef.cpp reads nothing for ' + ', '.join(small) + ': mend read_fields() in bc/missions.py')
+    return out
+
+
+FIELDS = read_fields()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
          'hold_up rescue buy plant switch label jump ending').split()
 # opts of a minigame: what UBCMinigameServiceComponent::ReadOptions and the runner understand
@@ -30,9 +73,9 @@ OPTIONS = ('difficulty time timeLimit stake hands rounds edge count tempo laps l
            'brawl words').split()
 GAMES = 'safecrack lockpick hotwire poker dice arm_wrestle race shooting_gallery fishing photo sax poem'.split()
 CLIPS = 'die_back die_front sleep sit dance crawl run walk cower talk wave point hands_up work write idle'.split()
-FAILS = 'dead vehicleDestroyed heatAbove distance detected kills character fragile'.split()
-# What may stand beside one of them: the name of the bar and the words when it is full.
-FAIL_WORDS = 'label message'.split()
+
+
+houses = set()  # ids in buildings.json: the game finds a house by its own id as well as by its place on the map (UBCBuildingSubsystem::FindBuilding)
 
 
 def check_mission(m, locations, cast, ids, encounter, known=None):
@@ -41,9 +84,10 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
     who = m.get('id', '?')
     say = lambda i, text: bad.append(f'{who}[{i}]: {text}')
 
-    def fields(i, what, o, known):
-        for k in o:
-            if k not in known:
+    def fields(i, what, o, kind):
+        names = FIELDS.get(kind) if isinstance(kind, str) else kind
+        for k in o if names else ():
+            if k not in names:
                 say(i, f'unknown field "{k}" in {what}')
 
     companions = (m.get('setup') or {}).get('companions') or []
@@ -62,9 +106,9 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
             if at not in locations:
                 say(i, 'unknown location ' + at)
             return
-        fields(i, 'a place', at, PLACE)
+        fields(i, 'a place', at, 'place')
         ref = at.get('ref')
-        if ref is not None and (not isinstance(ref, list) or len(ref) != 4 or ref[0] not in ('front', 'in', 'back', 'way') or ref[1] not in locations or (ref[0] == 'way' and ref[2] not in locations)):
+        if ref is not None and (not isinstance(ref, list) or len(ref) != 4 or ref[0] not in ('front', 'in', 'back', 'way') or ref[1] not in locations and (ref[0] == 'way' or ref[1] not in houses) or (ref[0] == 'way' and ref[2] not in locations)):
             say(i, f'bad ref {ref}')
         if 'loc' in at and at['loc'] not in locations:
             say(i, 'unknown location ' + at['loc'])
@@ -75,29 +119,33 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
 
     def effects(i, e):
         if e:
-            fields(i, 'effects', e, EFFECTS)
-            fields(i, 'unlock', e.get('unlock') or {}, ['safehouses', 'weapons', 'vehicles', 'flags'])
+            fields(i, 'effects', e, 'effects')
+            fields(i, 'unlock', e.get('unlock') or {}, 'unlock')
 
     def spawns(i, group):
         for s in group or []:
-            fields(i, 'spawn ' + str(s.get('key')), s, SPAWN)
+            fields(i, 'spawn ' + str(s.get('key')), s, 'spawn')
             if s.get('at') is None and not encounter:
                 say(i, f"{s.get('key')} has no place")
             place(i, s.get('at'))
             if not is_key(s.get('driver')):
                 say(i, 'nothing makes the driver ' + s['driver'])
 
-    fields('', 'the mission', m, MISSION)
+    fields('', 'the mission', m, 'mission')
     for need in (m.get('requires') or {}).get('missions') or []:
         if need not in ids:
             say('', 'requires a mission that does not exist: ' + need)
-    fields('', 'giver', m.get('giver') or {}, ['name', 'preset', 'resident', 'location'])
+    fields('', 'giver', m.get('giver') or {}, 'giver')
     place('', (m.get('giver') or {}).get('location'))
-    fields('', 'setup', m.get('setup') or {}, 'hour weather heat character weapons teleport companions freezeTime solo disarm limp holds'.split())
+    fields('', 'setup', m.get('setup') or {}, 'setup')
     place('', (m.get('setup') or {}).get('teleport'))
     for held in (m.get('setup') or {}).get('holds') or []:
         place('', held)
-    fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay rememberedDay active cast'.split())
+    fields('', 'requires', m.get('requires') or {}, 'requires')
+    fields('', 'where', m.get('where') or {}, 'where')
+    fields('', 'crew', m.get('crew') or {}, 'crew')
+    for medal in m.get('medals') or []:
+        fields('', 'a medal', medal, 'medals')
     effects('', m.get('rewards'))
     spawns('', m.get('spawn'))
 
@@ -107,7 +155,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
         kind = s.get('type')
         if kind not in TYPES:
             say(i, f'unknown stage type {kind}')
-        fields(i, kind, s, STAGE)
+        fields(i, kind, s, 'stage')
         for k in ('at', 'deliver', 'teleport'):
             place(i, s.get(k))
         for k, at in (s.get('move') or {}).items():
@@ -127,19 +175,30 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
         effects(i, s.get('onDone'))
         effects(i, s.get('onFail'))
         for w in s.get('waves') or []:
-            fields(i, 'wave', w, ['delay', 'spawn'])
+            fields(i, 'wave', w, 'of waves')
             spawns(i, w.get('spawn'))
         for f in s.get('failIf') or []:
-            fields(i, 'failIf', f, FAILS + FAIL_WORDS)
+            fields(i, 'failIf', f, 'fail')
             for k in (f.get('dead'), (f.get('distance') or {}).get('key')):
                 if not is_key(k):
                     say(i, 'nothing makes the actor ' + k)
         for k in (s.get('keys') or []) + (s.get('detectors') or []) + [s.get('key'), s.get('ped')]:
             if not is_key(k):
                 say(i, 'nothing makes the actor ' + k)
+        for k in ('noise', 'train', 'if'):
+            if isinstance(s.get(k), dict):
+                fields(i, k, s[k], 'of ' + k)
+        for friend in s.get('friends') or []:
+            fields(i, 'a second task', friend, 'of friends')
+            effects(i, friend.get('onDone'))
+            if not friend.get('steps'):
+                say(i, 'a second task needs a place')
+            for part in friend.get('steps') or []:
+                fields(i, 'a step of a second task', part, 'of steps')
+                place(i, part.get('at'))
         for shot in s.get('shots') or []:
-            fields(i, 'shot', shot, ['cam', 'dur', 'lines'])
-            fields(i, 'cam', shot.get('cam') or {}, ['at', 'look', 'from', 'move', 'fov'])
+            fields(i, 'shot', shot, 'of shots')
+            fields(i, 'cam', shot.get('cam') or {}, 'of cam')
             place(i, (shot.get('cam') or {}).get('at'))
             place(i, (shot.get('cam') or {}).get('look'))
         if kind == 'minigame':
@@ -158,7 +217,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
         for mark in s.get('place') or []:
             if mark.get('clip') and mark['clip'] not in CLIPS:
                 say(i, 'no movement called ' + mark['clip'])
-            fields(i, 'place', mark, ['key', 'at', 'face', 'clip'])
+            fields(i, 'place', mark, 'of place')
             place(i, mark.get('at'))
             place(i, mark.get('face'))
             if not is_key(mark.get('key')):
@@ -178,7 +237,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
                 go.add(i + 1)
         elif kind == 'choice':
             for o in s.get('options') or []:
-                fields(i, 'option', o, ['id', 'text', 'goto', 'effects'])
+                fields(i, 'option', o, 'of options')
                 effects(i, o.get('effects'))
                 jump(o['goto']) if o.get('goto') else go.add(i + 1)
             go = go or {i + 1}
@@ -219,6 +278,8 @@ def check_data(folder):
         path = os.path.join(folder, name + '.json')
         return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
     locations = {l['id'] for l in read('locations')}
+    built = read('buildings')
+    houses.update(b['id'] for b in (built if isinstance(built, list) else built['buildings']))
     cast = {c['id'] for c in read('cast')}
     missions, encounters = read('missions'), read('encounters')
     ids = {m.get('id') for m in missions}

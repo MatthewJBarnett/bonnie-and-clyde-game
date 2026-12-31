@@ -52,6 +52,7 @@ public:
 
 	// ---- Requests
 	UFUNCTION(Server, Reliable) void ServerJoin(ABCMinigameSession* Which);
+	UFUNCTION(Server, Reliable) void ServerHelp(ABCMinigameSession* Which);
 	UFUNCTION(Server, Reliable) void ServerSpot(FName SpotId);
 	UFUNCTION(Server, Reliable) void ServerStart(EBCMinigame Game, AActor* Target);
 	UFUNCTION(Server, Reliable) void ServerLeave();
@@ -82,6 +83,10 @@ private:
 
 	/** What the Interact key would do here. */
 	TWeakObjectPtr<ABCMinigameSession> OfferedSession;
+	/** Not to sit down there, but to help. */
+	bool bOfferHelp = false;
+	/** The game they stand beside and look at. */
+	TWeakObjectPtr<ABCMinigameSession> Watched;
 	FName OfferedSpot;
 	FString OfferText;
 	FString OfferDetail;

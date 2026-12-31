@@ -48,7 +48,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    clyde: Tell them the truth, Deputy. We'll be far away by then.
    nance: Thank you. And I'll give you some advice. Sell that car. People don't remember your face, but everybody remembers a new Ford V8.`),jump('done'),
   label('tied'),go('boise_church','Stop behind the church',{inVehicle:true}),
-  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:0,say:`nance: I'll have this knot open in ten minutes.
+  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:1.5,say:`nance: I'll have this knot open in ten minutes.
    clyde: That's all we need. Thank you for your help in the storm.`}),
   label('done'),
   cut('',[shot('boise_store',[-14,5,22],'boise_store',5,`bonnie: I liked Deputy Nance. We kidnapped him, and he still helped us.
@@ -72,10 +72,10 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
    ['typewriter','A typewriter, because she writes her poems with a pencil','type',{st_gift_typewriter:true}],
    ['shoes','Red shoes, because she lost hers in the mud','shoes',{st_gift_shoes:true}]]),
   label('type'),go('fayetteville_store','Drive to Brown\'s Grocery. There is a typewriter in the office',{checkpoint:true}),
-  st('sneak',{at:I('fayetteville_store',3,-5),detectors:['brown'],failMessage:'The shop assistant has seen you.',objective:'Get into the office behind the store',spawn:[ped('brown','man_town',I('fayetteville_store',-2,-2),{name:'Shop assistant',behavior:'work',essential:true}),thing('gift_t','typewriter',I('fayetteville_store',3,-6),'Portable typewriter')],failIf:[{detected:true},{kills:1}]}),
+  st('sneak',{at:I('fayetteville_store',3,-5),detectors:['brown'],failMessage:'The clerk has seen you.',objective:'Get into the office behind the store',spawn:[ped('brown','man_town',I('fayetteville_store',-2,-2),{name:'Clerk',behavior:'work',essential:true}),thing('gift_t','typewriter',I('fayetteville_store',3,-6),'Portable typewriter')],failIf:[{detected:true},{kills:1}]}),
   st('collect',{keys:['gift_t'],objective:'Take the typewriter, and leave ten dollars on the desk for it',onDone:{money:-10}}),jump('spa'),
   label('shoes'),go('fayetteville_store','Drive to Brown\'s Grocery, where they sell shoes',{checkpoint:true}),
-  use('@clerk','Ask about the red shoes','Buy the red shoes in the window',{hold:0,spawn:[ped('clerk','woman_town',I('fayetteville_store',0,-2),{name:'Shop girl',behavior:'work',essential:true}),thing('gift_s','flowers',I('fayetteville_store',2,-3),'Red shoes, size three')]}),
+  use('@clerk','Ask about the red shoes','Buy the red shoes in the window',{hold:0,spawn:[ped('clerk','woman_town',I('fayetteville_store',0,-2),{name:'Salesgirl',behavior:'work',essential:true}),thing('gift_s','flowers',I('fayetteville_store',2,-3),'Red shoes, size three')]}),
   talk(`clerk: These are size three. Are they for a child?
    clyde: No, ma'am. They're for my girl. She's very small, and it's her birthday.`,{with:'clerk'}),
   st('collect',{keys:['gift_s'],objective:'Take the shoes and pay for them',onDone:{money:-6}}),
@@ -123,7 +123,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  rewards:{money:6,sympathy:2,fame:0,items:{bandage:2},unlock:{safehouses:['ozark_cabin'],flags:{st_birthday:true}}},medals:[{id:'gent',text:'Do not shoot at anybody',test:'noKills'},{id:'unseen',text:'Do not attract attention',test:'stealth'}]}),
 
 mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthday',{
- blurb:'Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.',
+ blurb:'Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Now he does.',
  setup:{hour:5,weather:'fog',heat:0,character:'clyde',teleport:'huntsville_diner'},
  stages:[
   cut('9 December 1932',[
@@ -149,7 +149,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
   st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Bring the water to the boy without being seen',failIf:[{detected:true}],onFail:{flags:{st_took_the_bat:true}}}),
   use('@fell_boy','Hold his head up','Give the boy the water',{hold:0,say:`fell_boy: They'll whip you if they see you helping me.
    clyde: They whip us anyway. Drink.`}),
-  ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow! Put that cup down and come here! Everybody else, stop working and watch what happens to a man who disobeys me!`,{near:'eastham_farm',fov:32}),shot('eastham_farm',[-30,12,50],'eastham_farm',4,`old_aubrey: Look at his hat, son. Just keep looking at his hat.`,{lookUp:1})],{flash:'white',music:'sorrow'})]]),
+  ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow! Put that cup down and come here! Everybody else, stop working and watch what happens to a man who disobeys me!`,{near:'eastham_farm',fov:32}),shot('@old_aubrey',[1.1,1.5,2.2],'@old_aubrey',4,`old_aubrey: Look at his hat, son. Just keep looking at his hat.`,{near:'eastham_farm',fov:34})],{flash:'white',music:'sorrow'})]]),
   jump('night'),
   label('cotton'),use('@fell_boy','Fill the boy\'s sack','Give the boy some of your cotton',{hold:0,say:`fell_boy: But that's yours. Now you don't have enough.
    clyde: You need it more than I do. I know what the whip feels like.`}),

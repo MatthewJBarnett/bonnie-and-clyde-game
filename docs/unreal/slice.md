@@ -56,7 +56,7 @@ What comes before the chosen chapter counts as done. A chapter without a giver b
 With friends: everybody picks a character; whoever plays Clyde is Clyde and no second one appears. If the crew has more people than the car has seats, another car stands behind it.
 
 ## The first check after a build
-`Scripts/check_next.sh`: starts, first page, new game, opening, walk, shoot, drive, shop, robbery, arrest, save, load, the bank alone, and the bank with two. A time limit for each, a picture of each, and a crash costs one test only. The result is `Saved/CheckNext/send_back.txt`. The player is `BCMissions/Private/BCNextCheck.cpp`; unlike the tests below it plays the real small game, with the opening and the marshal.
+`Scripts/check_next.sh`: starts, first page, new game, opening, walk, shoot, drive, twelve movements as a strip of pictures (`moves.jpg`), shop, robbery, arrest, save, load, keys (`keys.md`), the bank alone, and the bank with two. A time limit for each, a picture of each, and a crash costs one test only. The result is `Saved/CheckNext/send_back.txt`. The player is `BCMissions/Private/BCNextCheck.cpp`; unlike the tests below it plays the real small game, with the opening and the marshal. What a failure means, and who mends it: `night-reading.md`.
 
 ## The automatic test
 The marshal, the opening, other jobs and meetings are left out in these tests (`GIsAutomationTesting`). Measurements (`perf_passes.sh`, `measure_new.sh`, `soak.sh`) leave out the opening with `-BCNoOpening`.

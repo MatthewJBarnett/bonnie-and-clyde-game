@@ -51,7 +51,35 @@ A hair mesh above 20,000 triangles that gets no levels is reported with WILL LOO
 Cast, townspeople and all clips have the same 56 bones, parents and rest turns (checked in the files), so there is one skeleton asset. No clip has root motion, because the first bone is the hips.
 Everybody but `default` uses the physics of `default` (at least eight bodies with `hips`); without it people do not fall over. `WatchFooting` puts a body back on its capsule and a person back on the ground.
 
+### What to look at first: twelve seconds of movement
+`Scripts/check_next.sh moves` (in the full check too) makes `Saved/CheckNext/moves.jpg`: twelve rows of six pictures, seen from the side. Not run in Unreal yet. A film of the same by hand says more, in this order:
+| | Row | Every | Right when | Wrong, and what it means |
+|---|---|---|---|---|
+| 1 | walk | 0.18 s | the standing foot keeps its place on the ground | slides: size of the steps, `clips.json` not imported |
+| 2 | turn | 0.18 s | head first, then chest, then hips | all at once like a statue: gaze has no weight |
+| 3 | stop | 0.12 s | one last step, then the weight settles | feet skate or hop |
+| 4 | draw | 0.14 s | the gun lies in the hand | floats beside it: grips |
+| 5 | aim | 0.10 s | eye, sights and barrel in one line | the arm goes through the hat or the collar |
+| 6 | hit | 0.08 s | that shoulder goes back, face winces | nothing for 0.3 s: the blow does not arrive |
+| 7 | fall | 0.16 s | knees first, limp | stiff, or through the ground |
+| 8 | get up | 0.32 s | hands push, no jump at the start | jumps to a standing pose |
+| 9 | talk | 0.50 s | lips, brows, one hand on the word that counts | mouth only: `faces.json`, or shapes lost in the lighter version |
+| 10 | door | 0.30 s | hand on the knob | hand in the wood |
+| 11 | car | 0.34 s | steps in, turns, sits | a jump into the seat |
+| 12 | wheel | 0.40 s | hands change on the rim, head under the roof | hands beside the wheel, hat through the metal |
+
+**Low roofs.** The models of eight closed cars leave 70 to 79 cm from the hips to the metal, people with a hat need 77 to 83 (`check_clips.py --cast`). So the ten sink and lean back in them, and in the four lowest (`ford_v8_b400`, `plymouth`, `chevrolet_confederate`, `hudson_police`) the hat comes off. Townspeople do the same, without a hat in all eight. Better in the long run: seats 5 cm lower in the models.
+
 ### Faces
+**A face means what it says** (31 December, not compiled). `BCMood` (BCCore) reads `Content/Data/faces.json`: calm, tense, angry, afraid, sad, amused, and hurt for a blow, each as weights of the nine shapes and the way the head is held. The file is written by `python3 assets-src/people/moods.py`: change faces, gestures and lines there, and run it after new lines (`moods.py list sad`, `moods.py read 50` to judge). Words and recording decide together: `voice_numbers.py` measures pitch, effort, pace and tone of each file (run it first after new recordings), and a line counts as raised or low only against the usual way of the same speaker. Two of three recorded lines are calm; `OWN` corrects by hand. A soft line shows less of its face than a shouted one. First wins, players and partners: hurt, mood of the line, afraid by the scene, a gun pointed at them (tense), somebody's joke within 5.5 m, the scene, own aiming. Townspeople: hurt, afraid by what they do, mood of the line, fighting (tense), a gun pointed at them (afraid), a joke. In and out over half a second, off beyond 12 m, nothing is sent. Wry (irony) is what Clyde, Nelson and Dillinger make of a quiet joke, with one corner of the mouth; wary is distrust. The ten get four more shapes in their next files: `brow_sad`, `lids_narrow`, `mouth_corner_l`, `mouth_corner_r`. A head without all four, and all townspeople, show the same face with frown, upper lids and smile instead.
+**Wagons and horses, the side of the people** (31 December, not compiled). A vehicle that says `IsTeam()` (by itself: high seat and no steering wheel) has reins: `wagon_drive`, `wagon_go` (a flick when it starts), `wagon_stop` (a pull when it slows down), `wagon_sit` for the passenger, `climb_down_l` and `_r` from the bench. Read from the speed of the wagon, so everybody sees it with nothing sent. Up onto the bench there is no clip yet. Acts for `ShowAct`: `horse_hold` (on the left of its head, facing the same way; bridle 37 cm to the right, 27 ahead, 1.24 m up), `horse_pet` (facing the neck, 47 cm away), `hitch` (facing the rail, 47 cm away, rail 1.0 m high). They are for standing people; nobody chooses them alone before there are horses. Horses hear what people hear: `IBCAIService::Get(this)->GetBangs()->AddUObject(...)`, with place, reach, loudness and source, for shots, explosions and horns.
+Test: drive the wagon off, let it stop, get down on both sides: no jump of the hips, hands at one height with the reins.
+
+**Hands and body in talk** (31 December, not compiled). `FBCTalk` (BCCore) makes a few gestures at the beginnings of the sentences: open hand right or left, both hands, hand beating down, pointing, shrug, leaning in, turning away, hand on hip, arms crossed, laugh, nod, shake of the head. Mood and stress choose, words can ask for one ("no" shakes the head, "over there" points), listeners nod now and then. Nobody makes a gesture that somebody within 9 m is making. Hands stay down with a gun out, while aiming, carrying, reaching, crouching, sitting, in a car or walking faster than a stroll; with a wall, door, counter or person within 72 cm only the head moves. Each machine for itself, nothing is sent. New clips: `say_open say_left say_both say_down say_near say_away` (`clips.py`); without them everything is as before. Needs `characters.py`, then `ai.py`.
+Test: a scene of three people for a minute: never two with the same gesture at once, no jerk between two gestures; draw a gun in the middle of a line: the arm obeys at once; talk to a clerk over the counter: no hand in the wood.
+
+Test: stand 3 m in front of a clerk and aim: wide eyes, brows; lower the gun: gone after a second. Shoot a partner in the arm: a wince. "The Man at His Own Funeral": Ennis, Remy and you smile at the fish.
+
 Nine shapes on every part that has them, teeth included; the jaw is a shape, the bone `jaw` is not turned. `Speak(seconds)` moves the lips by length alone. `SpeakLine(text, seconds)` follows the letters and `SetVoiceLevel(0..1)` the loudness of a recording. **Nobody calls these two yet:** in `UBCAudioSubsystem::Speak`, replace `Character->Speak(Seconds)` by `Character->SpeakLine(Line, Seconds)`.
 
 ### Motion matching

@@ -229,6 +229,33 @@ def _strip(ax, ay, bx, by, half):
 KIND_OF = {'country_oil_derrick_%s' % n: 'windmill' for n in ('017', '021', '024', '085', '097', '182')}
 # Gibsland had thirteen feed stores in one village.
 KIND_OF.update(gibsland_main_street_008='hardware', gibsland_main_street_020='drygoods', gibsland_church_street_002='doctor_office', gibsland_church_street_005='sawmill_office', gibsland_church_street_010='livery', gibsland_depot_lane_004='cotton_house')
+# The weakest stretches of the main streets (tools/worldgen/streets.py --weak): among houses that all look alike there is a corner shop now, as there was.
+_n = lambda street, **kinds: {'%s_%s' % (street, k[1:]): v for k, v in kinds.items()}
+KIND_OF.update({
+    **_n('dallas_harwood_street', _003='drugstore'), **_n('dallas_akard_street', _001='cafe', _005='grocer', _008='barber', _010='bakery', _012='laundry'), **_n('dallas_houston_street', _001='grocer', _003='barber', _005='cafe'),
+    **_n('dallas_elm_street', _015='watchmaker'), **_n('dallas_commerce_street', _003='garage', _013='cafe', _027='cafe'),
+    **_n('gibsland_depot_lane', _001='cafe', _002='laundry'), **_n('gibsland_bayou_street', _003='grocer', _004='shoeshine', _006='hardware'), **_n('gibsland_main_street', _022='butcher', _024='cafe', _025='grocer'), **_n('grapevine_dooley_street', _003='shoeshine'),
+    **_n('west_dallas_eagle_ford_road', _001='grocer', _005='cafe', _008='barber', _010='garage', _012='grocer', _013='laundry', _016='cafe', _015='shoeshine', _020='feed_store', _026='garage', _027='grocer', _029='cafe', _032='barber', _037='pool_hall'),
+    **_n('boise_city_main_street', _020='office', _023='cafe', _022='house'), **_n('boise_city_railroad_avenue', _003='office', _004='barber', _006='pool_hall', _007='garage', _010='cafe', _011='garage'),
+})
+# Houses of the city that can be entered besides those the dice choose (`enter` in DISTRICTS); in other towns shops that have not failed.
+OPENED = {
+    *_n('dallas_harwood_street', _001=1, _003=1, _005=1, _007=1, _011=1), *_n('dallas_akard_street', _001=1, _002=1, _005=1, _007=1, _008=1, _010=1, _012=1, _017=1, _028=1, _036=1, _040=1, _049=1, _050=1, _051=1),
+    *_n('dallas_houston_street', _001=1, _003=1, _005=1, _006=1, _017=1), *_n('dallas_elm_street', _014=1, _015=1), *_n('dallas_commerce_street', _001=1, _002=1, _003=1, _006=1, _007=1, _010=1, _012=1, _013=1, _015=1, _019=1, _027=1, _038=1, _041=1, _042=1, _045=1),
+    *_n('dallas_good_street', _031=1), *_n('boise_city_dust_street', _003=1), *_n('boise_city_main_street', _012=1, _015=1, _016=1, _018=1, _019=1, _020=1, _023=1, _022=1), *_n('boise_city_railroad_avenue', _002=1, _003=1, _004=1, _005=1, _006=1, _007=1, _010=1, _012=1, _013=1), *_n('gibsland_main_street', _014=1),
+}
+# More to see and to use on the pavement of these streets (edges of network.json that begin so) and in the gaps between their houses: (at the kerb, in the gaps). bc/world_buildings_town.py
+# puts them where nothing is in the way.
+_city, _poor, _village = ('news_stand', 'sandwich_board', 'bench_wood', 'phone_booth', 'crate', 'milk_can', 'letter_box'), ('barrel', 'crate', 'oil_drum', 'bench_wood', 'tire_stack'), ('barrel', 'milk_can', 'bench_wood', 'crate', 'sandwich_board')
+LIVELIER = {
+    **{'dallas_harwood_street_%02d' % i: (('bench_wood', 'letter_box', 'milk_can', 'news_stand'), ('garden_bench', 'iron_fence', 'hedge')) for i in (1, 2, 3)}, **{'dallas_akard_street_%02d' % i: (_city, ('garden_bench', 'picket_fence', 'market_stall_b')) for i in (1, 2, 3)},
+    **{'dallas_houston_street_%02d' % i: (_city, ('garden_bench', 'picket_fence', 'market_stall_b')) for i in (1, 2)}, 'dallas_akard_street_08': (_city, ('market_stall', 'crate_stack')), **{'dallas_elm_street_%02d' % i: (_city, ('market_stall_b',)) for i in (3, 4, 5, 6)},
+    'dallas_commerce_street_01': (_city, ('crate_stack', 'market_stall_b')), 'dallas_commerce_street_03': (_city, ('crate_stack', 'market_stall_b')), 'dallas_akard_street_06': (_city, ('market_stall_b',)),
+    'gibsland_depot_lane': (_village, ('farm_wagon', 'market_stall', 'picket_fence', 'wood_pile')), 'gibsland_bayou_street': (_village, ('rowboat', 'market_stall_b', 'picket_fence', 'wood_pile')), 'gibsland_main_street_03': (_village, ('market_stall', 'picket_fence', 'farm_wagon')),
+    'grapevine_dooley_street': (_village, ('market_stall_b', 'wood_pile', 'picket_fence')), 'boise_city_main_street_04': (_village, ('dust_drift_wall', 'farm_wagon', 'fence_rail')), 'boise_city_railroad_avenue': (_village, ('dust_drift_wall', 'farm_wagon', 'crate_stack')),
+    'west_dallas_eagle_ford_road': (_poor, ('jalopy_camp', 'market_stall', 'fence_rail', 'wagon_old', 'wood_pile', 'market_stall_b')), 'kilgore_main_street': ((), ('market_stall_b', 'pipe_stack', 'crate_stack')), 'kilgore_drillers_row': ((), ('market_stall', 'pipe_stack', 'crate_stack')),
+    'kilgore_derrick_street': ((), ('market_stall_b', 'crate_stack')), 'joplin_main_street': ((), ('market_stall_b', 'crate_stack')), 'joplin_second_street': ((), ('market_stall', 'crate_stack')), 'stringtown': ((), ('farm_wagon', 'market_stall', 'fence_rail', 'wood_pile')),
+}
 # Lots that history needs otherwise than the generator dealt them: metres on the map (x east, z south). None: the ground has gone to the neighbour.
 CHANGED = {
     # The Magnolia Building takes the corner of Akard and Commerce Street and the lot beside it.
@@ -253,13 +280,27 @@ SITES = {
     'kilgore_well_09': ('kilgore_well', 1037, 879, 0, 16.0, 16.0, 'kilgore'),
     'kilgore_well_10': ('kilgore_well', 996, 738, 0, 16.0, 16.0, 'kilgore'),
     'kilgore_well_11': ('kilgore_well', 1024, 737, 180, 16.0, 16.0, 'kilgore'),
-    'kilgore_well_12': ('kilgore_well', 1001, 917, 270, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_12': ('kilgore_well', 1005, 917, 270, 16.0, 16.0, 'kilgore'),
     'kilgore_camp_01': ('tent_camp', 906, 790, 0, 14.0, 13.0, 'kilgore'), 'kilgore_camp_02': ('tent_camp', 908, 888, 90, 14.0, 13.0, 'kilgore'), 'kilgore_camp_03': ('tent_camp', 1022, 893, 180, 14.0, 13.0, 'kilgore'),
     'kilgore_camp_04': ('tent_camp', 1042, 810, 270, 14.0, 13.0, 'kilgore'),
+    # One sight each for the long empty stretches of road (SIGHTS in world_buildings_design.py), clear of every place of the missions.
+    'road_melon_stand': ('melon_stand', -1081, 370, 178, 17.0, 15.0, None),
+    'road_camp_meeting': ('camp_meeting', -1261, 248, 342, 19.0, 15.0, None),
+    'road_farm_sale': ('farm_sale', -903, 108, 336, 18.0, 16.0, None),
+    'road_burnt_farm': ('burnt_farm', -923, 1913, 270, 16.0, 14.0, None),
+    'road_loading_pens': ('loading_pens', -880, 1607, 135, 26.0, 19.0, None),
+    'road_barnstormer': ('barnstormer', -1377, 626, 343, 23.0, 20.0, None),
+    'road_going_west': ('going_west', -1706, 707, 341, 15.0, 13.0, None),
+    'road_caboose_home': ('caboose_home', 436, -773, 342, 24.0, 12.0, None),
+    'road_cotton_queue': ('cotton_queue', -230, 1202, 204, 25.0, 11.0, None),
+    'road_old_watch': ('old_watch', 827, 1795, 180, 28.0, 14.0, None),
+    'road_prison_graves': ('prison_graves', 396, 1997, 85, 15.0, 14.0, None),
+    'road_sand_wagon': ('sand_wagon', -988, -934, 354, 17.0, 12.0, None),
+    'road_pipeline_crew': ('pipeline_crew', 442, 1264, 354, 28.0, 20.0, None),
     # The smallest jail in the game, of 1909, and the depot of the Cotton Belt, by which Grapevine lived.
-    'grapevine_calaboose': ('calaboose', -622, 80, 0, 4.0, 5.5, 'grapevine'), 'grapevine_depot': ('cotton_belt', -612, 104, 0, 76.0, 36.0, 'grapevine'),
+    'grapevine_calaboose': ('calaboose', -618, 78, 0, 4.0, 5.5, 'grapevine'), 'grapevine_depot': ('cotton_belt', -612, 122, 0, 76.0, 36.0, 'grapevine'),
     # Two railroads crossed at Gibsland and made the town.
-    'gibsland_depot': ('rail_crossing', 1663, 1562, 0, 76.0, 76.0, 'gibsland'),
+    'gibsland_depot': ('rail_crossing', 1663, 1565, 90, 76.0, 76.0, 'gibsland'),
     'kilgore_flare_01': ('gas_flare', 896, 772, 0, 8.0, 8.0, 'kilgore'), 'kilgore_flare_02': ('gas_flare', 1052, 846, 0, 8.0, 8.0, 'kilgore'),
     'kilgore_tanks_01': ('oil_yard', 902, 748, 90, 14.0, 10.0, 'kilgore'), 'kilgore_tanks_02': ('oil_yard', 1050, 898, 90, 14.0, 10.0, 'kilgore'),
 }

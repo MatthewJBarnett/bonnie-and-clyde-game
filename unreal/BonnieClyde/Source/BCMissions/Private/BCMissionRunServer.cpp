@@ -310,6 +310,11 @@ void ABCMissionRun::OpenStage(int32 Index)
 		Music = Stage.Music;
 		OnRep_Music();
 	}
+	if (Stage.bHush || Music == TEXT("sorrow"))
+	{
+		// Each sad stage begins the minute again. A chase right after a death does not end it.
+		HushUntil = GetServerTime() + 60.f;
+	}
 	if (!Stage.Grade.IsNone())
 	{
 		Grade = Stage.Grade;
@@ -1119,7 +1124,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		}
 		if (Event.Target && IsMember(BCMissionWorld::PlayerOf(Event.Target)) && Event.Amount > 0.f)
 		{
+			// From a saved game it is known that somebody was hurt, but not who. Then the list stays empty, and nobody gets the medal.
+			const ABCPlayerState* Victim = !bHurt || HurtOnes.Num() > 0 ? Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)) : nullptr;
 			bHurt = true;
+			if (Victim)
+			{
+				HurtOnes.AddUnique(Victim->CastId);
+			}
 		}
 	}
 	else if (Tag == TEXT("BC.Event.Character.Respawned"))
@@ -1173,6 +1184,7 @@ void ABCMissionRun::LoseStage()
 		return;
 	}
 	bClosing = true;
+	++LostParts;
 	const int32 Index = StageIndex;
 	const FBCStageDef& Stage = Def->Stages[Index];
 	StopTask();
@@ -1252,7 +1264,15 @@ void ABCMissionRun::Pass()
 		{
 		case EBCMedalKind::Time: bWon = Seconds < Medal.Value; break;
 		case EBCMedalKind::NoKills: bWon = Kills == 0; break;
-		case EBCMedalKind::NoDamage: bWon = !bHurt; break;
+		case EBCMedalKind::NoDamage:
+			// Each for themselves. The journal, which belongs to all, remembers it when one of them managed it.
+			bWon = !bHurt || (HurtOnes.Num() > 0 && Members.ContainsByPredicate([this](const APlayerState* Player)
+			{
+				const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+				return Member && !HurtOnes.Contains(Member->CastId);
+			}));
+			Result.Hurt = HurtOnes;
+			break;
 		case EBCMedalKind::Stealth: bWon = !bDetected; break;
 		case EBCMedalKind::Accuracy: bWon = Shots > 0 && Accuracy > Medal.Value; break;
 		case EBCMedalKind::VehicleHealth: bWon = CarHealth * 100.f > Medal.Value; break;
@@ -1525,6 +1545,7 @@ void ABCMissionRun::Restore()
 	Hits = Checkpoint.Hits;
 	CarHealth = Checkpoint.CarHealth;
 	bHurt = Checkpoint.bHurt;
+	HurtOnes.Reset();
 	bDetected = Checkpoint.bDetected;
 	Music = Checkpoint.Music;
 	Grade = Checkpoint.Grade;
@@ -1689,10 +1710,24 @@ void ABCMissionRun::OpenBallot(EBCBallotKind Kind, const FString& Question, cons
 	Ballot = FBCMissionBallot();
 	Ballot.Kind = Kind;
 	Ballot.Serial = static_cast<uint16>(++LastSerial);
+	Ballot.Decider = Kind == EBCBallotKind::Choice && Members.Num() > 1 ? PickDecider() : nullptr;
 	Ballot.Question = Question;
 	Ballot.Options = Options;
 	Ballot.End = Limit > 0.f ? GetServerTime() + Limit : 0.f;
 	Dirty();
+}
+
+APlayerState* ABCMissionRun::PickDecider() const
+{
+	for (APlayerState* Player : Members)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		if (Member && !Star.IsNone() && Member->CastId == Star)
+		{
+			return Player;
+		}
+	}
+	return IsMember(Leader) ? Leader.Get() : Members.Num() > 0 ? Members[0].Get() : nullptr;
 }
 
 void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Option)
@@ -1709,9 +1744,14 @@ void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Opt
 	}
 	Mine->Option = static_cast<uint8>(Option);
 	const float Soon = GetServerTime() + UBCMissionSettings::Get().VoteSeconds;
-	if (Members.Num() > 1 && (Ballot.End <= 0.f || Ballot.End > Soon))
+	if (Members.Num() > 1 && !Ballot.Decider && (Ballot.End <= 0.f || Ballot.End > Soon))
 	{
 		Ballot.End = Soon;
+	}
+	// Advice hurries nobody. But when all the others have spoken, one who has gone from the keyboard must not stop the mission for ever.
+	else if (Ballot.Decider && Player != Ballot.Decider && Ballot.End <= 0.f && Ballot.Votes.Num() >= Members.Num() - 1)
+	{
+		Ballot.End = GetServerTime() + 4.f * UBCMissionSettings::Get().VoteSeconds;
 	}
 	Dirty();
 }
@@ -1724,6 +1764,23 @@ int32 ABCMissionRun::CountBallot()
 	}
 	Ballot.Votes.RemoveAll([this](const FBCMissionVote& Vote) { return !IsMember(Vote.Player); });
 	const bool bTimeUp = Ballot.End > 0.f && GetServerTime() > Ballot.End;
+	if (Ballot.Decider && !IsMember(Ballot.Decider))
+	{
+		// They have left: the next one decides.
+		Ballot.Decider = PickDecider();
+		Dirty();
+	}
+	if (Ballot.Decider)
+	{
+		if (const FBCMissionVote* Word = Ballot.Votes.FindByPredicate([this](const FBCMissionVote& Vote) { return Vote.Player == Ballot.Decider; }))
+		{
+			return Word->Option;
+		}
+		if (!bTimeUp)
+		{
+			return INDEX_NONE;
+		}
+	}
 	if (Ballot.Votes.Num() < Members.Num() && !bTimeUp)
 	{
 		return INDEX_NONE;
@@ -1774,6 +1831,46 @@ void ABCMissionRun::VoteSkip(APlayerState* Player, int32 ForSerial)
 	}
 }
 
+void ABCMissionRun::StepOut(APlayerState* Player, bool bOut)
+{
+	APawn* Person = BCMissionWorld::PersonOf(Player);
+	IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	if (Phase != EBCRunPhase::Playing || Scene.Serial == 0 || !Character || !Scene.Viewers.Contains(Player) || Scene.Away.Contains(Player) == bOut)
+	{
+		return;
+	}
+	if (bOut)
+	{
+		const bool bActor = Scene.Shots.ContainsByPredicate([Person](const FBCMissionShot& Shot) { return Shot.At == Person || Shot.Look == Person; });
+		if (bActor || IsInScene(Player) || BCMissionWorld::VehicleOf(Person))
+		{
+			return;
+		}
+		Scene.Away.Add(Player);
+		SkipVotes.Remove(Player);
+	}
+	else
+	{
+		Scene.Away.Remove(Player);
+	}
+	// Only the feet: they stay unseen by the law and unhurt, like everybody in the scene.
+	Character->SetMovementLocked(LockSource, !bOut);
+	Dirty();
+}
+
+void ABCMissionRun::KeepNear()
+{
+	const TArray<TObjectPtr<APlayerState>> Out = Scene.Away;
+	for (APlayerState* Player : Out)
+	{
+		const APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (Person && Scene.Shots.Num() > 0 && FVector::Dist2D(Person->GetActorLocation(), Scene.Shots[0].AtPosition) > UBCMissionSettings::Get().SceneDistance * 100.0)
+		{
+			StepOut(Player, false);
+		}
+	}
+}
+
 bool ABCMissionRun::IsSkipped(int32 ForSerial) const
 {
 	if (ForSerial == 0 || ForSerial != SkipSerial)
@@ -1785,7 +1882,7 @@ bool ABCMissionRun::IsSkipped(int32 ForSerial) const
 	int32 For = 0;
 	for (const APlayerState* Player : Voters)
 	{
-		if (IsMember(Player))
+		if (IsMember(Player) && !Scene.Away.Contains(Player))
 		{
 			++Present;
 			For += SkipVotes.Contains(Player) ? 1 : 0;
@@ -1803,6 +1900,10 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 		return false;
 	}
 	Members.Add(Player);
+	if (Scene.Serial != 0)
+	{
+		LateViewers.AddUnique(TWeakObjectPtr<APlayerState>(Player));
+	}
 	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
 	{
 		LostMembers.Remove(Member->CastId);
@@ -1885,6 +1986,7 @@ void ABCMissionRun::RemoveMember(APlayerState* Player, bool bWished)
 	}
 	Members.RemoveAt(Index);
 	Scene.Viewers.Remove(Player);
+	Scene.Away.Remove(Player);
 	SkipVotes.Remove(Player);
 	Dirty();
 	OnRep_Members();
@@ -2403,7 +2505,8 @@ void ABCMissionRun::LockViewers(bool bOn)
 			}
 			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
 			{
-				Character->SetMovementLocked(LockSource, true);
+				// Called again when somebody comes late: whoever walks about beside the scene goes on walking.
+				Character->SetMovementLocked(LockSource, !Scene.Away.Contains(Player));
 			}
 			if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 			{

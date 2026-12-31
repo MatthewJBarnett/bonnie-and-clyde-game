@@ -55,7 +55,7 @@ Aunt Dorcas: If a gentleman comes to the door before the cake is ready, turn off
 == dorcas_letters show talk hours:16-17
 Aunt Dorcas Answers
 Aunt Dorcas: Mrs. T., of Dodge City, writes that her biscuits were as hard as stone. Use more lard, dear, and take them out sooner.
-Aunt Dorcas: A nephew in the Ozarks asks why his molasses hasn't come. It's waiting at the bridge, dear, and there are gentlemen on the bridge. Send your truck round by the other one.
+Aunt Dorcas: A nephew in the Ozarks asks why his molasses hasn't come. It's waiting at the bridge, dear, and there are gentlemen on the bridge. Send your truck around by the other one.
 
 == dorcas_christmas show talk hours:16-17 months:12-12
 A Christmas Cake From Auntie
@@ -131,7 +131,7 @@ Sparks Delgado: I'm glad to hear it, fellows. Here's another tune for you.
 
 == signoff bulletin news after:st_33_sailes_road hours:21-4
 The Night After
-Sparks Delgado: This is Sparks. Bonnie Parker and Clyde Barrow are dead. I had to read it out at six o'clock, between the prices for hogs and the weather.
+Sparks Delgado: This is Sparks. Bonnie Parker and Clyde Barrow are dead. I had to read it on the air at six o'clock, between the prices for hogs and the weather.
 Sparks Delgado: They once asked me for a song. I still have the note. "Something for driving." I don't want to play it tonight. I'm going to open the window and let you hear the wind instead.
 sound: wind in the guy wires, a full minute
 `);

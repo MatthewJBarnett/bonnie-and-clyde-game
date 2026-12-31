@@ -78,3 +78,11 @@ Uses, walls, storeys and share of enterable buildings per district: `DISTRICTS`.
 6. Leave a place by 1 km and come back: the broken door is still broken. Save, quit, load: the same.
 7. Board, burn and restore a place with `BC.Life.Place`: boards, soot and dark windows on every machine.
 8. `stat unit` and `stat gpu` in Elm Street at night on the M5, with and without MegaLights.
+
+## Places of history
+What docs/HISTORY.md asked for stands without a change of the terrain, so `Content/Data/World` and a landscape that is built already stay valid:
+- `world_buildings_lots.py`: `KIND_OF` gives a lot another trade, `CHANGED` another size, `SITES` adds things on ground without a lot (wells, camps, depots). After an edit: `world_buildings_check.py --write`, `_assign.mjs --write`, `brands.py`, `agree.py`.
+- Models: `assets-src/places/models.py`, built without Blender by `make.py` into `SourceArt/props` with a list of their own, `catalog_places.json`. A missing model is a box, as everywhere.
+- A spec may have `stone` (another colour of stone), `turrets`, `gable`, and `landmark`: models that stand on the roof and are always loaded, such as the Magnolia Building's upper 26 floors.
+- Rails, pipes and wheel tracks in `ALONG` (`world_buildings_compile.py`) follow the slope of the ground.
+- Work in a second checkout: `BC_SOURCEART=<other checkout>/unreal/BonnieClyde/SourceArt`.

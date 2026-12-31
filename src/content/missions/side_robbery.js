@@ -180,7 +180,7 @@ clyde: Then walk to the car. Don't run, or they'll look at us.
   label('snap'),
   {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: This picture shows Mr. Fenn breaking his own window. I will mail it to his insurance company.`)},
   label('birds'),
-  {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: Yes, this is Miriam's clasp. One of the birds is missing an eye.
+  {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: Yes, this is Miriam's clasp. One of the birds has lost its eye.
      bonnie: Harlan Whitlock has the pearls now, Mr. Adler. They're in his house on Swiss Avenue.
      > any
      sol: Whitlock! So he took them for himself.
@@ -495,7 +495,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      bonnie: Follow the fence. It goes all the way to the camp.
      > any
      > floyd: I grew up on a farm, and we had dust like this. Follow the fence. It goes all the way to the camp.
-     clem: April the ninth! That's Hattie's birthday!`)},
+     clem: April ninth! That's Hattie's birthday!`)},
    {type:'dialogue',with:'june',spawn:[who('hattie',F('relief_camp',4,3))],lines:[
      ...L(`june: It's his heart, but you got him here in time. He'll be all right if he rests.
      hattie: Clem! They tell me that you paid a man from the fairground to rob us!
@@ -510,7 +510,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      {with:'hattie',lines:L(`hattie: You promised to bring that money back. Now we've lost it, just as if the bank had taken it.
      clem: Let them go, Hattie. They did save my life.`)})],
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
-  medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
+  medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
   news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says the money was owed to him.'},
   epilogue:'The Yoders kept their store that spring. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 
@@ -636,11 +636,11 @@ bonnie: Sing, and keep your head down.
 
 // ---------------------------------------------------------------- 6. TRAIN (chain 3)
 { id:'sm_robbery_express', title:'Registered Mail', kind:'side', theme:'robbery', giver:giver('opal','dallas_paper'), requires:{missions:['sm_robbery_coat'],flags:{},heatMax:1,afterDay:368,beforeDay:369}, date:'5 March 1933',
-  blurb:'The new President will close every bank in America tomorrow. Tonight Harlan Whitlock is leaving Dallas by train, with his customers\' money and Sol Adler\'s pearls.',
+  blurb:'People say that the new President is about to close every bank in America. Tonight Harlan Whitlock is leaving Dallas by train, with his customers\' money and Sol Adler\'s pearls.',
   setup:{hour:19,weather:'rain'},
   stages:[
    {type:'dialogue',with:'opal',objective:'Meet Opal Reeves at the Dispatch',spawn:[who('opal',In('dallas_paper')),who('sol',In('dallas_paper',3,3))],lines:[
-     ...L(`opal: I'm Opal Reeves, from the Dispatch. Harlan Whitlock is taking the night train north, one way. I think he has his customers' money in his trunk. Tomorrow the President closes all the banks, and by the time they open again, Whitlock will be gone.
+     ...L(`opal: I'm Opal Reeves, from the Dispatch. Harlan Whitlock is taking the night train north, one way. I think he has his customers' money in his trunk. People say that the new President is about to close all the banks. By the time they open again, Whitlock will be gone.
      sol: And he has my wife's pearls in his traveling case.
      bonnie: What do you need from us?
      > any
@@ -655,8 +655,8 @@ bonnie: Sing, and keep your head down.
    {type:'goto',at:'stringtown_dance',radius:22,inVehicle:true,timeLimit:330,checkpoint:true,failMessage:'The train has gone through Stringtown.',objective:'Drive to Stringtown and get there before the train',music:'tension',say:[['clyde','The train goes in a straight line, and we have to take the road. We\'ll need to drive fast.',{nelson:'The train goes in a straight line, and we have to take the road. I can still beat it.',any:true}]]},
    {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:2,timeLimit:25,failMessage:'The train has gone through without stopping.',objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
    {type:'cutscene',title:'Stringtown, 9:40 p.m.',shots:[
-     {cam:{at:F('stringtown_dance',22,4),from:[-10,1.8,12],look:F('stringtown_dance',22,4),fov:34,move:[2,0,-3]},dur:4,lines:[['bonnie','It\'s stopping!',{any:true}]]},
-     {cam:{at:F('stringtown_dance',25,5),from:[6,2.4,8],look:F('stringtown_dance',25,5),fov:42,move:[-1.5,.2,0]},dur:4,lines:[['teague','What\'s wrong with the track? Oh. This is a robbery.']]}],
+     {cam:{at:F('stringtown_dance',22,4),from:[-7,1.8,-11],look:F('stringtown_dance',22,4),fov:34,move:[2,0,-3]},dur:4,lines:[['bonnie','It\'s stopping!',{any:true}]]},
+     {cam:{at:F('stringtown_dance',25,5),from:[4,2.4,-8],look:F('stringtown_dance',25,5),fov:42,move:[-1.5,.2,0]},dur:4,lines:[['teague','What\'s wrong with the track? Oh. This is a robbery.']]}],
      spawn:[ped('teague','guard','Ezra Loomis, express messenger',F('stringtown_dance',25,5),{behavior:'idle',faction:'civilian'})]},
    {type:'hold_up',key:'teague',checkpoint:true,objective:'Hold up the express messenger',failIf:[{dead:'teague'}],say:[
      ...L(`teague: Please don't shoot. I'm Ezra Loomis, the express messenger. I retire in June.
@@ -680,7 +680,7 @@ bonnie: Sing, and keep your head down.
      > blanche: Sol Adler's pearls. They belonged to his wife, and she's dead. You ought to be ashamed.
      > st_clair: Sol Adler's pearls. He gave them to your bank for a loan, and you kept them for yourself. I have lent money, too, and I never did that.
      whitlock2: Adler? I don't remember any Adler. Take the case!`)]},
-   {type:'collect',keys:['pearls'],checkpoint:true,objective:'Take Miriam Adler\'s pearls',spawn:[pick('pearls','necklace',{spawn:'whitlock2'},'Pearls with a dove clasp')],say:[['bonnie','These are the right ones. One of the birds on the clasp is missing an eye.',{any:true}]]},
+   {type:'collect',keys:['pearls'],checkpoint:true,objective:'Take Miriam Adler\'s pearls',spawn:[pick('pearls','necklace',{spawn:'whitlock2'},'Pearls with a dove clasp')],say:[['bonnie','These are the right ones. One of the birds on the clasp has lost its eye.',{any:true}]]},
    {type:'choice',prompt:'A deputy has stopped you on the road. He has a telegram about the robbery and is searching every bag for a pearl necklace. Where do you hide the pearls?',timeLimit:25,checkpoint:true,options:[
      {id:'neck',text:'Wear them, as if they were yours',goto:'neck',effects:{flags:{rob_pearls_worn:true}}},
      {id:'lunch',text:'Hide them in a sandwich',goto:'lunch',effects:{flags:{rob_pearls_lunch:true}}},
@@ -755,7 +755,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      watch_1: Go ahead. But don't make any noise.`)},
    {type:'goto',at:B('kansas_grain',8,4),radius:6,onFoot:true,objective:'Go quietly to the boxcar behind the elevator'},
-   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:0,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
+   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:2,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
    {type:'cutscene',title:'Downhill',shots:[
      {cam:{at:B('kansas_grain',14,4),from:[-9,1.4,7],look:B('kansas_grain',14,4),fov:32,move:[1,0,0]},dur:4,lines:[['bonnie','It\'s moving! We have to get to Stringtown before it does.',{any:true}]]},
      {cam:{at:B('kansas_grain',14,4),from:[12,16,24],look:B('kansas_grain',14,4),fov:48,move:[10,3,-4]},dur:4.5,lines:[['clyde','There\'s a switch there. If we don\'t throw it, the boxcar will roll all the way to Dallas.',{any:true,if:{party:2}}]]}]},
@@ -787,7 +787,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      > st_clair: These are gold coins. I count a thousand dollars. And he told his man that it was sheet music.
      oakes: Gold? Why would he hide it behind my piano?
-     bonnie: It's been against the law to own gold since the first of May. That's why he was hiding it.
+     bonnie: It's been against the law to own gold since May first. That's why he was hiding it.
      > any
      oakes: Then he can't tell the police that you took it. That money belongs to the people whose farms he sold.
      clyde: You're not scared of us at all, are you, ma'am?
@@ -862,7 +862,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      {id:'tools',text:'The label says "Farm tools". So send the company farm tools',goto:'tools',effects:{opinions:{wes_tolliver:20,stan_kowalski:20},flags:{rob_guns_drowned:true},sympathy:10}},
      {id:'keep',text:'Sell one crate to Tully Banks in West Dallas',goto:'sell',effects:{opinions:{tully_banks:10,wes_tolliver:-20},flags:{rob_guns_sold:true},money:340,sympathy:-5}}]},
    label('river'),
-   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:0,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
+   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:3,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
    jump('close'),
    label('tools'),
    {type:'goto',at:'boise_store',radius:8,checkpoint:true,objective:'Ask Clem Yoder at the Cimarron Mercantile for old farm tools',spawn:[who('clem',In('boise_store',0,2))]},
@@ -992,7 +992,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    {type:'sneak',at:In('dallas_armory',0,-6,'drain'),detectors:['trooper_0','trooper_1'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have heard you.',objective:'Climb up into the armory without being heard',
      spawn:[ped('trooper','guard','Guardsman',In('dallas_armory',-6,6),{count:2,spread:8,behavior:'guard',weapon:'rifle',faction:'guard'}),ped('nix','guard','Cpl. Horace Nix, quartermaster',In('dallas_armory',5,-3),{behavior:'work',faction:'civilian'})]},
    {type:'minigame',game:'lockpick',opts:{difficulty:3,label:'Gun cage'},objective:'Open the gun cage',checkpoint:true},
-   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:0,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
+   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:2,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
    {type:'hold_up',key:'nix',objective:'Make the quartermaster tell you where the rifles are',failIf:[{dead:'nix'}],say:[
      ...L(`nix: You're too early! You were supposed to step on the alarm wire on your way out!
      clyde: What do you mean, supposed to? Who told you we were coming?
@@ -1023,7 +1023,7 @@ bonnie: Corporal Nix.
   jump('wire2','rob_inv_loud'),
   jump('out'),
   label('drain'),
-  {type:'goto',at:deep({loc:'dallas_armory',dx:-52,dz:4},'drain'),radius:6,onFoot:true,limp:true,timeLimit:50,checkpoint:true,weather:'storm',music:'chase',failMessage:'The water has filled the drain.',objective:'Water is rushing into the drain. Get past the bend before it fills up',
+  {type:'goto',at:deep({loc:'dallas_armory',dx:-52,dz:4},'drain'),radius:6,onFoot:true,limp:true,timeLimit:110,checkpoint:true,weather:'storm',music:'chase',failMessage:'The water has filled the drain.',objective:'Water is rushing into the drain. Get past the bend before it fills up',
     say:L(`bonnie: The water's up to my waist!
 > any
 clyde: Hold on to the wall, and keep going!
@@ -1159,7 +1159,7 @@ delphine: Hobbs is the overseer. He's coming to the yard door. Please don't shoo
      {id:'copy',text:'Help Delphine change it, so it says the families owe nothing',goto:'copy',effects:{opinions:{sister_odessa:10},flags:{rob_delphine_safe:true},sympathy:8}},
      {id:'burn',text:'Burn it, and take Delphine away before Mrs. Thorne finds out',goto:'burn',effects:{places:{plantation_house:{boarded:true}},flags:{rob_delphine_gone:true},sympathy:5}}]},
    label('copy'),
-   {type:'minigame',game:'poem',opts:{difficulty:2,label:'Copy the hand',text:'Paid in full, the first of November, and nothing owing.'},checkpoint:true,timeLimit:140,onFail:{flags:{rob_ledger_short:true}},objective:'Copy Mrs. Thorne\'s handwriting and help Delphine change the book',say:[
+   {type:'minigame',game:'poem',opts:{difficulty:2,label:'Copy the hand',text:'Paid in full, November 1, and nothing owing.'},checkpoint:true,timeLimit:140,onFail:{flags:{rob_ledger_short:true}},objective:'Copy Mrs. Thorne\'s handwriting and help Delphine change the book',say:[
      ...L(`delphine: There are thirty-one families. For each one, write "Paid in full" and the date. Make it look like the writing on the other pages.
      bonnie: I'll do the first ten, and you do the next.
      > any

@@ -17,7 +17,8 @@ import unreal
 EAL = unreal.EditorAssetLibrary
 WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 # So many assets are written together. More would be faster and need more memory: pictures of 4096 pixels wait here before they are compressed.
-MOST = 48
+# BC_BATCH=1 writes each asset at once, as before 31 December 2026: slower, but a crash costs nothing.
+MOST = max(1, int(os.environ.get('BC_BATCH') or 48))
 
 _waiting, _folders, _after = {}, {}, []
 # Whatever could not be written since somebody asked for it with trouble().
@@ -83,6 +84,11 @@ def _alive(asset):
 
 def flush():
     """Writes everything that waits. Notes are only made when all of it was written."""
+    with timed('writing files'):
+        return _flush()
+
+
+def _flush():
     assets, folders, notes = [a for a in _waiting.values() if _alive(a)], dict(_folders), list(_after)
     _waiting.clear()
     _folders.clear()
@@ -182,23 +188,64 @@ def say(text):
 
 
 class Progress:
-    """total: only what really has to be made, or the guess is wrong."""
+    """total: only what really has to be made, or the guess is wrong. work: how much each of them is, in any unit, when they differ much; in the order in which they come."""
 
-    def __init__(self, what, total):
-        self.what, self.total, self.done, self.start, self.last = what, total, 0, time.time(), 0.0
+    def __init__(self, what, total, work=None):
+        self.what, self.total, self.done, self.last = what, total, 0, 0.0
+        self.work = [max(float(w), .001) for w in work] if work and len(work) == total else [1.] * total
+        # When each step ended, and how much was done by then.
+        self.ends = [(time.time(), 0.)]
         if total:
             self.show()
 
     def step(self, count=1):
-        self.done = min(self.done + count, self.total)
+        before, self.done = self.done, min(self.done + count, self.total)
+        self.ends.append((time.time(), self.ends[-1][1] + sum(self.work[before:self.done])))
         if time.time() - self.last > 3 or self.done == self.total:
             self.show()
 
+    def left(self):
+        """Seconds for the rest, or None when it is too early to say. Only the last steps count: the first ones are often of another kind."""
+        steps = len(self.ends) - 1
+        if self.done >= self.total or steps < min(3, self.total):
+            return None
+        then, was = self.ends[-1 - min(steps, max(12, self.total // 10))]
+        now, have = self.ends[-1]
+        # Since the last step ended time has gone on as well.
+        return max((now - then) / max(have - was, .001) * sum(self.work[self.done:]) - (time.time() - now), 0.)
+
+    def text(self):
+        text, left = '%s: %d of %d' % (self.what, self.done, self.total), self.left()
+        if left is not None:
+            minutes = int(left // 60) + 1  # rather a little too much than too little
+            text += ', less than a minute for the rest of them' if left < 45 else ', about %d minute%s for the rest of them' % (minutes, '' if minutes == 1 else 's')
+        return text
+
     def show(self):
         self.last = time.time()
-        text = '%s: %d of %d' % (self.what, self.done, self.total)
-        # The first few say nothing about the rest.
-        if self.done >= max(2, self.total // 50) and self.done < self.total:
-            minutes = (self.last - self.start) / self.done * (self.total - self.done) / 60
-            text += ', less than a minute left' if minutes < 1 else ', about %d minute%s left' % (round(minutes), '' if round(minutes) == 1 else 's')
-        say(text)
+        say(self.text())
+
+
+# ================================================================ where the time goes
+_spent, _inside = {}, []
+
+
+@contextlib.contextmanager
+def timed(what):
+    """Adds up seconds. What is timed inside of it counts there and not here as well."""
+    start = time.time()
+    _inside.append(0.)
+    try:
+        yield
+    finally:
+        whole = time.time() - start
+        _spent[what] = _spent.get(what, 0.) + whole - _inside.pop()
+        if _inside:
+            _inside[-1] += whole
+
+
+def spent():
+    """One line with what was timed since the last time this was asked, the most first."""
+    text = ', '.join('%s %.0f s' % (what, seconds) for what, seconds in sorted(_spent.items(), key=lambda row: -row[1]) if seconds >= .5)
+    _spent.clear()
+    return text or 'nothing that takes time'

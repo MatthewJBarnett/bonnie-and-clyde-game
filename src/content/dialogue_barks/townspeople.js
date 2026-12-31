@@ -575,7 +575,7 @@ Hello. Have you had anything to drink today? You should, in summer.
 Hello. Be careful when you cross. The streetcar won't stop for you.
 Are you lost? Everybody gets lost downtown the first time.
 > greet town:joplin
-Hello. Mind the hill. It's steeper than it looks.
+Hello. Watch out for the hill. It's steeper than it looks.
 Hello. Are you here about work at the mine?
 > greet town:gibsland
 Hello. Whose family do you belong to? I know everybody here.

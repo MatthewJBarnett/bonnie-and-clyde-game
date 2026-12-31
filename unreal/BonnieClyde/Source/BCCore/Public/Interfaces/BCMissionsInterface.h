@@ -68,6 +68,8 @@ public:
 	virtual bool KeepsOpen(FName Place) const { return false; }
 	/** The mission is at, or leads straight up to, the moment when this place is robbed. Until then a place it holds cannot be robbed. */
 	virtual bool WantsRobbery(FName Place) const { return false; }
+	/** Somebody has just died there, or it is a sad moment: nobody chats, and no advice appears. Warnings are still called. */
+	virtual bool IsHushed(const FVector& Where) const { return false; }
 
 	// ---- Server
 	/** Starts it for By and the friends close to them. False when it is not available now. */

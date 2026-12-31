@@ -10,6 +10,7 @@ class ABCTrain;
 class ABCVehicle;
 class ABCVehicleAIController;
 class ABCVehicleEffects;
+struct FStreamableHandle;
 
 /** Keeps track of every vehicle and train on this machine; makes and routes them on the server. Other modules use UBCVehicleServiceBase. */
 UCLASS()
@@ -98,5 +99,7 @@ private:
 	float TidyTimer = 0.f;
 	/** When somebody last sat in it, by server time. */
 	TMap<TWeakObjectPtr<ABCVehicle>, double> LastUsed;
+	/** Keeps the bodies of all kinds of cars, so that a new car never waits for one. */
+	TSharedPtr<FStreamableHandle> Stock;
 	bool bReady = false;
 };

@@ -6,6 +6,7 @@
 #include "BCEventSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCPerceptionSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
@@ -101,6 +102,7 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	{
 		return false;
 	}
+	const bool bShocked = Now < Known.ShockedUntil;
 	const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
 	const EBCCondition Condition = Combatant ? Combatant->GetCondition() : EBCCondition::Able;
 	if (Condition != EBCCondition::Able && !(Condition == EBCCondition::Down && Event == TEXT("down")))
@@ -110,6 +112,12 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
 	FBCMissionView View;
 	if (Missions && Missions->GetMissionView(Person->GetPlayerState(), View) && View.bInCutscene)
+	{
+		return false;
+	}
+	// Chance words wait while somebody lies dead. What a friend needs to hear is still said.
+	static const TSet<FName> Needed = { TEXT("down"), TEXT("revived"), TEXT("hurt"), TEXT("recognised"), TEXT("combat"), TEXT("cover"), TEXT("follow"), TEXT("hold"), TEXT("heat") };
+	if (!Needed.Contains(Event) && (bShocked || (Missions && Missions->IsHushed(Person->GetActorLocation()))))
 	{
 		return false;
 	}
@@ -193,6 +201,34 @@ void UBCCrewVoice::OnEvent(const FBCEvent& Event)
 			const EBCAIFaction Side = Victim->GetFaction();
 			const bool bFighter = Side == EBCAIFaction::Police || Side == EBCAIFaction::Ranger || Side == EBCAIFaction::Guard || Side == EBCAIFaction::Criminal;
 			Say(FindCrew(Event.Instigator.Get()), bFighter ? TEXT("kill") : TEXT("civkilled"), bFighter ? 0.2f : 0.9f);
+			// Whoever saw it, and only they, has nothing to chat about for a while. The rest of the town goes on.
+			constexpr double Shock = 20.0;
+			UBCPerceptionSubsystem* Sight = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+			const UBCPeopleSubsystem* Street = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+			const FVector Where = Event.Target->GetActorLocation() + FVector(0.0, 0.0, 40.0);
+			const double Now = GetWorld()->GetTimeSeconds();
+			if (Sight && Street)
+			{
+				TArray<ABCNPCCharacter*> Near;
+				Street->FindNear(Where, 3000.f, Near);
+				for (ABCNPCCharacter* Person : Near)
+				{
+					if (Person && Person != Event.Target.Get() && Person->GetBrain() && Sight->CanSeePoint(Person, Where, 3000.f, -0.4f))
+					{
+						Person->GetBrain()->Shock(Shock);
+					}
+				}
+				TArray<APawn*> Crew;
+				GetCrew(Crew);
+				for (APawn* Friend : Crew)
+				{
+					if (Friend && Sight->CanSeePoint(Friend, Where, 3000.f, -0.4f))
+					{
+						FPerson& Known = People.FindOrAdd(Friend);
+						Known.ShockedUntil = FMath::Max(Known.ShockedUntil, Now + Shock);
+					}
+				}
+			}
 		}
 	}
 	else if (Tag == TEXT("BC.Event.Combat.Damage") && Event.Amount > 12.f)

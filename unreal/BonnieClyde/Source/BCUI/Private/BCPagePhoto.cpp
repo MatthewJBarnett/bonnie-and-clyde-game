@@ -78,7 +78,7 @@ namespace
 		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
 		{
 			const FKey Key = InKeyEvent.GetKey();
-			static const TSet<FKey> Moves = { EKeys::W, EKeys::A, EKeys::S, EKeys::D, EKeys::Q, EKeys::E, EKeys::LeftShift, EKeys::Z, EKeys::C, EKeys::Gamepad_LeftShoulder, EKeys::Gamepad_RightShoulder };
+			static const TSet<FKey> Moves = { EKeys::W, EKeys::A, EKeys::S, EKeys::D, EKeys::Q, EKeys::E, EKeys::LeftShift, EKeys::Z, EKeys::C, EKeys::I, EKeys::J, EKeys::K, EKeys::L, EKeys::Gamepad_LeftShoulder, EKeys::Gamepad_RightShoulder };
 			if (Moves.Contains(Key))
 			{
 				Held.Add(Key);
@@ -196,8 +196,8 @@ namespace
 			LastTime = Now;
 
 			const auto Down = [this](const FKey& Key) { return Held.Contains(Key) ? 1.f : 0.f; };
-			Yaw += Look.X * 80.f * DeltaTime * Fov / 60.f;
-			Pitch = FMath::Clamp(Pitch + Look.Y * 60.f * DeltaTime * Fov / 60.f, -80.f, 80.f);
+			Yaw += (Look.X + Down(EKeys::L) - Down(EKeys::J)) * 80.f * DeltaTime * Fov / 60.f;
+			Pitch = FMath::Clamp(Pitch + (Look.Y + Down(EKeys::I) - Down(EKeys::K)) * 60.f * DeltaTime * Fov / 60.f, -80.f, 80.f);
 			Roll = FMath::Clamp(Roll + (Down(EKeys::C) + Down(EKeys::Gamepad_RightShoulder) - Down(EKeys::Z) - Down(EKeys::Gamepad_LeftShoulder)) * 25.f * DeltaTime, -45.f, 45.f);
 
 			const FRotator Level(0.0, Yaw, 0.0);
@@ -368,7 +368,7 @@ namespace
 			Notes->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)
 			[
 				Words(UI()->IsGamepad() ? TEXT("Sticks move and turn, triggers go up and down, bumpers tilt. The D-pad changes the lines. A takes the picture, Y hides this, B goes back.")
-					: TEXT("W A S D, Q and E move. Hold the right mouse button to turn, use the wheel to zoom, Z and C tilt. Arrow keys change the lines. Enter takes the picture, H hides this, Esc goes back."), EFace::Text, 12.f, Cream, ETextJustify::Left, true)
+					: TEXT("W A S D, Q and E move. Hold the right mouse button or press I J K L to turn, use the wheel to zoom, Z and C tilt. Arrow keys change the lines. Enter takes the picture, H hides this, Esc goes back."), EFace::Text, 12.f, Cream, ETextJustify::Left, true)
 			];
 			Notes->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 			[

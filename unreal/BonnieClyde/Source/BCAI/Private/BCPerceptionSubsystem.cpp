@@ -1,5 +1,6 @@
 #include "BCPerceptionSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCAISettings.h"
 #include "BCBrainComponent.h"
 #include "BCCollision.h"
@@ -77,6 +78,7 @@ void UBCPerceptionSubsystem::Deinitialize()
 
 void UBCPerceptionSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Perception);
 	Super::Tick(DeltaTime);
 	if (!IsServer() || !GetWorld()->HasBegunPlay())
 	{

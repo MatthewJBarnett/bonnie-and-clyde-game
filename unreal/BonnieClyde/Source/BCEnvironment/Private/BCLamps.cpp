@@ -1,5 +1,6 @@
 #include "BCLamps.h"
 
+#include "BCCsv.h"
 #include "BCClimate.h"
 #include "BCEnvironmentComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -258,6 +259,7 @@ void UBCLampSubsystem::OnLightning(const FBCLightningStrike& Strike)
 
 void UBCLampSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Lamps);
 	Super::Tick(DeltaTime);
 	UBCEnvironmentComponent* Environment = UBCEnvironmentComponent::Get(this);
 	if (!Environment || Lamps.Num() == 0)

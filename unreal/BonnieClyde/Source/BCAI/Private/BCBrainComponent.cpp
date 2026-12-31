@@ -14,12 +14,14 @@
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Engine/HitResult.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationSystem.h"
 #include "SmartObjectRequestTypes.h"
@@ -100,6 +102,8 @@ void UBCBrainComponent::SetPerson(ABCNPCCharacter* InPerson)
 {
 	if (!InPerson)
 	{
+		bOnChair = false;
+		RiseAge = -1.f;
 		LeaveSeat();
 		if (CommandDone)
 		{
@@ -151,6 +155,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	{
 		return;
 	}
+	TickRise(DeltaTime);
 	ThinkTimer -= DeltaTime;
 	ThinkElapsed += DeltaTime;
 	if (ThinkTimer <= 0.f)
@@ -166,7 +171,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	}
 	const bool bDodges = Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy();
 	// Walking along with the crowd and jumping aside are steered in every frame. A calm person who does neither only has to think now and then.
-	SetComponentTickInterval(IsCalm() && !bDodges && Effective() != EBCAIBehavior::Stroll ? 0.1f : 0.f);
+	SetComponentTickInterval(IsCalm() && !bDodges && RiseAge < 0.f && Effective() != EBCAIBehavior::Stroll ? 0.1f : 0.f);
 	if (bDodges)
 	{
 		SetSpeed(DodgeSpeed);
@@ -197,6 +202,12 @@ void UBCBrainComponent::Think(float DeltaTime)
 	}
 	BehaviorTime += DeltaTime;
 	StageTime += DeltaTime;
+	if (RiseAge >= 0.f)
+	{
+		// First out of the chair.
+		StageTime = 0.f;
+		return;
+	}
 	NoticeBump();
 	TickBehavior(DeltaTime);
 }
@@ -336,6 +347,13 @@ void UBCBrainComponent::EndBehavior(EBCAIBehavior Old)
 	case EBCAIBehavior::Cower:
 		Person->UnCrouch();
 		break;
+	case EBCAIBehavior::Gawk:
+		if (Person->GetAct() == TEXT("know_him"))
+		{
+			// Back to the broom, or to nothing.
+			Person->ShowAct(ActBefore);
+		}
+		break;
 	case EBCAIBehavior::Revive:
 		if (IBCCharacterInterface* Friend = Cast<IBCCharacterInterface>(FriendInNeed.Get()))
 		{
@@ -357,6 +375,12 @@ void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
 	EndBehavior(Current);
 	Halt();
 	ClearFacing();
+	if (bSeatFear)
+	{
+		bSeatFear = false;
+		Person->ShowAct(NAME_None);
+		bGetsUp = Next != EBCAIBehavior::Sit;
+	}
 	if (LeanUntil > 0.f)
 	{
 		LeanUntil = 0.f;
@@ -511,6 +535,17 @@ void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
 
 bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
 {
+	// Small talk of the street and of companions; everything else has a reason to be said at once.
+	static const TSet<FName> Idle = { TEXT("idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust"), TEXT("preach"), TEXT("vendor"),
+		TEXT("beg"), TEXT("sale"), TEXT("cheer"), TEXT("kill"), TEXT("calm") };
+	if (Idle.Contains(Event) && Person.IsValid())
+	{
+		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+		if (Now() < ShockedUntil || (Missions && Missions->IsHushed(Person->GetActorLocation())))
+		{
+			return false;
+		}
+	}
 	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get()))
 	{
 		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
@@ -583,6 +618,11 @@ void UBCBrainComponent::OnSold()
 
 void UBCBrainComponent::SmallLife()
 {
+	if (Now() > GawkUntil && Person->GetAct() == TEXT("know_him"))
+	{
+		// Something else came between.
+		Person->ShowAct(ActBefore);
+	}
 	if (LeanUntil > 0.f)
 	{
 		if (Now() > LeanUntil)
@@ -720,10 +760,46 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		}
 		const FVector Way = (Ahead.Position - Person->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
 		const double Length = Way.Size();
-		if (Here.Speed <= 0.f && Length < 45.0)
+		const TArray<FBCStreetSpot>& Spots = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots();
+		// A bench keeps the body away from its middle.
+		const bool bBench = Spots.IsValidIndex(Here.Spot) && Spots[Here.Spot].Kind == EBCSpotKind::Sit;
+		if (Here.Speed <= 0.f && Length < (bBench ? 110.0 : 45.0))
 		{
 			TurnTo(Here.Yaw, DeltaTime);
+			if (Spots.IsValidIndex(Here.Spot))
+			{
+				const EBCSpotKind Kind = Spots[Here.Spot].Kind;
+				if (Kind == EBCSpotKind::Sit)
+				{
+					// What they do there, the paper, the fan or a nap, is chosen by who they are and the hour.
+					SitAt(FTransform(FRotator(0.0, Here.Yaw, 0.0), FVector(Here.Position.X, Here.Position.Y, Person->GetActorLocation().Z - 90.0)), FMath::Max(4.f, Crowd->GetStayLeft(CrowdPerson)));
+				}
+				else if (Kind == EBCSpotKind::Horse)
+				{
+					if (GetWorld()->GetTimeSeconds() > NextHorseLook)
+					{
+						NextHorseLook = GetWorld()->GetTimeSeconds() + 2.0;
+						TArray<FOverlapResult> Near;
+						FCollisionObjectQueryParams Bodies;
+						Bodies.AddObjectTypesToQuery(ECC_Pawn);
+						Bodies.AddObjectTypesToQuery(ECC_WorldDynamic);
+						Bodies.AddObjectTypesToQuery(ECC_Vehicle);
+						GetWorld()->OverlapMultiByObjectType(Near, Person->GetActorLocation() + Person->GetActorForwardVector() * 60.0, FQuat::Identity, Bodies, FCollisionShape::MakeSphere(110.f));
+						const bool bHorse = Near.ContainsByPredicate([](const FOverlapResult& Entry) { return Entry.GetActor() && Entry.GetActor()->ActorHasTag(TEXT("Horse")); });
+						Person->ShowAct(bHorse ? Spots[Here.Spot].Act : FName());
+					}
+				}
+				else if (Kind == EBCSpotKind::Lean || (Kind == EBCSpotKind::Door && !Person->IsFemale()))
+				{
+					const float Clock = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
+					Person->ShowAct(Kind == EBCSpotKind::Lean ? FName(TEXT("lean")) : Clock < 10.f ? FName(TEXT("sweep")) : FName());
+				}
+			}
 			return;
+		}
+		if (!Person->GetAct().IsNone())
+		{
+			Person->ShowAct(NAME_None);
 		}
 		SetSpeed(FMath::Clamp(static_cast<float>(Length / 0.8), 60.f, 260.f));
 		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);
@@ -856,6 +932,16 @@ void UBCBrainComponent::LeaveSeat()
 	bHasSeat = false;
 	if (Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy() && Person->GetCharacterMovement()->MovementMode == MOVE_None && Person->IsAliveAndUp())
 	{
+		if (RiseAge >= 0.f)
+		{
+			return;
+		}
+		if (bOnChair)
+		{
+			// How, is decided when it is known what comes next: TickRise.
+			bGetsUp = true;
+			return;
+		}
 		Person->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	}
 }
@@ -872,6 +958,7 @@ void UBCBrainComponent::TickSit(float DeltaTime)
 			Stage = 1;
 			StageTime = 0.f;
 			Person->GetCharacterMovement()->SetMovementMode(MOVE_None);
+			bOnChair = true;
 			Person->SetActorLocationAndRotation(Seat + FVector(0.0, 0.0, 90.0), FRotator(0.0, SeatTransform.Rotator().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 		else if (!bMoving && StageTime < 1.f)
@@ -972,6 +1059,12 @@ void UBCBrainComponent::TickGawk(float DeltaTime)
 		if (CommandFocus.IsValid() && bCommanded)
 		{
 			FaceActor(CommandFocus.Get());
+		}
+		else if (Person->GetAct() == TEXT("know_him"))
+		{
+			// Not a step towards them, and no staring.
+			ClearFacing();
+			return;
 		}
 		else
 		{
@@ -1246,6 +1339,98 @@ void UBCBrainComponent::GiveUp(AActor* To)
 	}
 }
 
+void UBCBrainComponent::TickRise(float DeltaTime)
+{
+	constexpr float RiseSeconds = 1.3f;
+	// The same in _rise of assets-src/characters/clips.py: from the chair to the place where the feet are.
+	constexpr double RiseWay = 55.0;
+	UCharacterMovementComponent* Legs = Person->GetCharacterMovement();
+	const bool bCannot = !Person->IsAliveAndUp() || Person->GetRide() || Person->GetHeldBy();
+	if (bCannot || (bOnChair && Legs->MovementMode != MOVE_None))
+	{
+		// Shot, taken as a shield or put somewhere else: that has its own way.
+		if (RiseAge >= 0.f || bSeatFear)
+		{
+			Person->ShowAct(NAME_None);
+			if (!bCannot || (Person->GetHeldBy() && Legs->MovementMode == MOVE_None))
+			{
+				Legs->SetMovementMode(MOVE_Walking);
+			}
+		}
+		bOnChair = bGetsUp = bSeatFear = false;
+		RiseAge = -1.f;
+		return;
+	}
+	if (bGetsUp)
+	{
+		bGetsUp = false;
+		if (!bOnChair)
+		{
+			return;
+		}
+		const EBCAIBehavior Next = Effective();
+		const bool bHands = Next == EBCAIBehavior::Surrender || Next == EBCAIBehavior::Held;
+		const bool bDown = Next == EBCAIBehavior::Cower;
+		const FVector Here = Person->GetActorLocation();
+		const FVector Ahead = Person->GetActorForwardVector();
+		// Knees and chest: a table, the row in front, the back of another chair.
+		bool bRoom = true;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRise), false, Person.Get());
+		for (const double Height : { -38.0, 0.0, 35.0 })
+		{
+			FHitResult Hit;
+			const FVector From = Here + FVector(0.0, 0.0, Height);
+			bRoom = bRoom && !GetWorld()->LineTraceSingleByChannel(Hit, From, From + Ahead * (RiseWay + 32.0), ECC_Visibility, Params);
+		}
+		FBCAIPlayer Player;
+		const bool bClose = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Here, Player) && DistanceTo(Player.Position) < 350.f;
+		// With the gun before their nose most get up; across the room nobody wants to be the first.
+		if ((bHands || bDown) && (!bRoom || (bHands && FMath::FRand() < (bClose ? 0.3f : 0.65f))))
+		{
+			bSeatFear = true;
+			Person->ShowAct(TEXT("seat_fear"));
+			return;
+		}
+		if (!bRoom)
+		{
+			// Past the table, as before.
+			bOnChair = false;
+			Legs->SetMovementMode(MOVE_Walking);
+			return;
+		}
+		const FName Word = bDown ? TEXT("seat_drop") : bHands || Next == EBCAIBehavior::Flee ? TEXT("seat_rise") : TEXT("seat_up");
+		const BCNPCActs::FStaged* Staged = BCNPCActs::FindStaged(Word);
+		RiseAge = 0.f;
+		RiseRate = Staged ? Staged->Rate : 1.f;
+		RiseWord = Word;
+		RiseFrom = Here;
+		RiseTo = Here + Ahead * RiseWay;
+		ActBefore = Person->GetAct();
+		Person->ShowAct(Word);
+	}
+	// Whoever gives them another order clears what they show, but not the chair.
+	const FName Shows = bSeatFear ? FName(TEXT("seat_fear")) : RiseAge >= 0.f ? RiseWord : FName();
+	if (!Shows.IsNone() && Person->GetAct() != Shows)
+	{
+		Person->ShowAct(Shows);
+	}
+	if (RiseAge < 0.f)
+	{
+		return;
+	}
+	RiseAge += DeltaTime * RiseRate;
+	const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp((static_cast<double>(RiseAge) - 0.30) / 0.75, 0.0, 1.0));
+	Person->SetActorLocation(FMath::Lerp(RiseFrom, RiseTo, Share));
+	if (RiseAge >= RiseSeconds)
+	{
+		RiseAge = -1.f;
+		bOnChair = false;
+		Legs->SetMovementMode(MOVE_Walking);
+		Person->ShowAct(IsCalm() ? ActBefore : FName());
+		ActBefore = NAME_None;
+	}
+}
+
 void UBCBrainComponent::TickSurrender(float DeltaTime)
 {
 	FBCAIPlayer Player;
@@ -1253,11 +1438,32 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 	const float Distance = bPlayer ? DistanceTo(Player.Position) : 1.0e6f;
 	if (bPlayer && Distance < 1400.f)
 	{
-		FaceActor(Player.Character);
+		if (!bSeatFear)
+		{
+			FaceActor(Player.Character);
+		}
 		if (Player.bGunOut)
 		{
 			CalmSince = Now();
 		}
+	}
+	if (bPlayer && !bSeatFear && Player.bGunOut && Distance < 240.f && Role == EBCAIRole::Civilian && !Person->GetHeldBy() && Now() > NextBackStep)
+	{
+		// A gun that comes closer: a step or two back, if there is room behind. A bad knee or a good nerve stays.
+		NextBackStep = Now() + FMath::FRandRange(3.f, 8.f);
+		const FVector Back = (Person->GetActorLocation() - Player.Position).GetSafeNormal2D();
+		FHitResult Hit;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCBackStep), false, Person.Get());
+		if (FMath::FRand() > 0.25f + 0.3f * Bravery && !GetWorld()->LineTraceSingleByChannel(Hit, Person->GetActorLocation(), Person->GetActorLocation() + Back * 130.0, ECC_Visibility, Params))
+		{
+			BackWay = Back;
+			BackUntil = Now() + FMath::FRandRange(0.6f, 1.2f);
+			SetSpeed(80.f);
+		}
+	}
+	if (Now() < BackUntil)
+	{
+		Person->AddMovementInput(BackWay, 1.f);
 	}
 	const float Patience = Distance < 1400.f ? 14.f : 6.f;
 	if (Now() - CalmSince > Patience && !bCommanded)
@@ -1392,6 +1598,14 @@ void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float Public
 	}
 	Say(TEXT("recognise"), 1.f, Words);
 	GawkUntil = Now() + 3.f;
+	if ((Current == EBCAIBehavior::Idle || Current == EBCAIBehavior::Stroll || Current == EBCAIBehavior::Talk) && !bCommanded && !bHasSeat && !Person->GetRide())
+	{
+		// Eyes on the ground, one look, a hand at the collar: they hope that nobody has noticed.
+		GawkUntil = Now() + FMath::FRandRange(5.f, 7.5f);
+		ActBefore = LeanUntil > 0.f ? FName() : Person->GetAct();
+		LeanUntil = 0.f;
+		Person->ShowAct(TEXT("know_him"));
+	}
 	if (Warm < 0.4f && Nosiness > 0.45f)
 	{
 		Fright = Outlaw;

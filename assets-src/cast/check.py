@@ -4,7 +4,7 @@ tools/blender.sh assets-src/cast/check.py lineup                     everybody w
 import sys, os, math, bpy, kit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio; from mathutils import Matrix, Vector, Quaternion
-env = os.environ.get; ART = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
+env = os.environ.get; ART = env('CAST_OUT') or os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
 P = {'stand': dict(ual=(.16, -.02, -1), lal=(.06, -.22, -1), uar=(-.16, .02, -1), lar=(-.05, -.28, -1), ull=(.05, -.02, -1), lll=(.03, .04, -1), ulr=(-.07, .04, -1), llr=(-.05, .06, -1)),
      'walk': dict(ual=(.16, .38, -1), lal=(.08, -.10, -1), uar=(-.16, -.42, -1), lar=(-.02, -.80, -1), ull=(.05, -.48, -1), lll=(.03, .02, -1), ulr=(-.05, .25, -1), llr=(-.04, .75, -1)),
      'aim': dict(ual=(.25, -.85, -.55), lal=(-.55, -1, .28), uar=(-.55, -.55, -.55), lar=(.45, -1, .35), ull=(.10, -.25, -1), lll=(.06, .10, -1), ulr=(-.14, .18, -1), llr=(-.10, .22, -1)),

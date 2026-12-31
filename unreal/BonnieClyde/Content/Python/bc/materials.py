@@ -39,7 +39,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
                      # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
                      Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
@@ -324,8 +324,8 @@ class Graph:
             self.params[name] = n
         return self.params[name]
 
-    def uv(self, tiling='Tiling'):
-        base = self.node('TextureCoordinate')
+    def uv(self, tiling='Tiling', channel=0):
+        base = self.node('TextureCoordinate', coordinate_index=channel)
         return self.math('Multiply', base, self.scalar(tiling, 1., 'Textures')) if tiling else base
 
     # ---- shader code
@@ -597,7 +597,7 @@ def layered(name, kind, weights, defaults, puddle):
     share = [weights(g, i) for i in range(len(defaults))]
     road = None
     if name == 'Layered':
-        uv = g.uv(None)  # metres, without any tiling
+        uv = g.uv(None, 1)  # metres across the road: bc/slice.py, Sheet
         road = g.code('Road', UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), P=s['P'], DX=s['DX'], DY=s['DY'], B=share[1], C=share[2], Place=g.scalar('RoadPlace', 0., 'Road'), Relief=g.scalar('RutDepth', .035, 'Road'), Masks1=pins['Masks1'])
         share[1] = g.switch('Road', g.one('ComponentMask', road, r=True, g=False, b=False, a=False), share[1])
         share[2] = g.switch('Road', (road, 'OutC'), share[2])
@@ -618,7 +618,12 @@ def layered(name, kind, weights, defaults, puddle):
     if road:
         # What wheels have ground and polished is paler, closer and a little smoother than the rest.
         rut = (road, 'OutRut')
-        worn = g.math('Multiply', c, g.math('Add', 1., g.math('Multiply', rut, .16)))
+        # The picture of the dirt road is orange, which few roads are, and its light colours every wall beside it. SoilGain brings it to the soil of the place.
+        soil = g.node('LinearInterpolate')
+        g.link(g.constant((1, 1, 1)), soil, 'A')
+        g.link(g.vector('SoilGain', (1, 1, 1), 'Road'), soil, 'B')
+        g.link(g.world('RoadSoil'), soil, 'Alpha')
+        worn = g.math('Multiply', g.math('Multiply', c, soil), g.math('Add', 1., g.math('Multiply', rut, .42)))
         bent = g.switch('Road', g.one('Normalize', g.math('Add', bent, (road, 'OutN'))), bent)
         color_ = g.switch('Road', worn, c)
         rough = g.switch('Road', g.math('Multiply', rough, g.math('Subtract', 1., g.math('Multiply', rut, .1))), rough)

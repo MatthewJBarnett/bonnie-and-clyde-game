@@ -100,6 +100,17 @@ void UBCMissionCinema::Tick(float DeltaTime)
 	{
 		Film(*Player, *Run, DeltaTime);
 	}
+	// Whoever walks about beside a scene keeps the gun in the coat: nobody shoots into it.
+	const bool bBeside = Run && Run->IsAway(Player->PlayerState);
+	if (bBeside != bUnarmed)
+	{
+		bUnarmed = bBeside;
+		if (const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(World))
+		{
+			Keys->SetContextActive(Player->GetLocalPlayer(), BCInput::ContextWeapon, !bBeside);
+			Keys->SetContextActive(Player->GetLocalPlayer(), BCInput::ContextScene, bBeside);
+		}
+	}
 
 	// Between two places the screen is dark until the scene is ready, but never for long.
 	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;

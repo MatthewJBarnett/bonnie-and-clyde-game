@@ -1,5 +1,6 @@
 #include "BCStaffSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCBrainComponent.h"
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
@@ -139,7 +140,14 @@ void UBCStaffSubsystem::Plan(const FBCBuildingInfo& Building)
 	const ABCGameState* Clock = GetWorld()->GetGameState<ABCGameState>();
 	const float Hour = Clock ? Clock->Hour : 12.f;
 	const bool bMeal = (Hour > 11.5f && Hour < 14.f) || (Hour > 17.5f && Hour < 21.f);
-	const int32 Wanted = FMath::RandRange(0, bMeal ? 5 : 3);
+	// A shop that is open has a customer, on Saturday two. Not where there are many people with a body already.
+	const bool bSaturday = Clock && Clock->GetWeekday() == 6;
+	int32 Bodies = Pending.Num();
+	for (const TPair<FName, FStaffed>& Other : Staffed)
+	{
+		Bodies += Other.Value.People.Num();
+	}
+	const int32 Wanted = Bodies > 14 ? 1 : FMath::RandRange(bSaturday ? 2 : 1, bMeal ? 4 : 3);
 	int32 Seated = 0;
 	for (int32 Index = 0; Index < Markers.Num() && Seated < Wanted; ++Index)
 	{
@@ -219,6 +227,7 @@ bool UBCStaffSubsystem::Place(const FPending& Item)
 
 void UBCStaffSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Staff);
 	Super::Tick(DeltaTime);
 	UBCBuildingService* Buildings = UBCBuildingService::Get(this);
 	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay() || !Buildings)

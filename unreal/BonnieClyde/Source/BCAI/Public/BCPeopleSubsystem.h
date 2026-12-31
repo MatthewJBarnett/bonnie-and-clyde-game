@@ -3,6 +3,7 @@
 #include "BCAITypes.h"
 #include "BCAISettings.h"
 #include "GameplayTagContainer.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCPeopleSubsystem.generated.h"
 
@@ -52,6 +53,8 @@ public:
 	UBCPopulationAsset* GetPopulation() const;
 	const FBCPersonLook* FindLook(FName Id) const;
 	/** Any machine. Puts the clothes chosen by Seed on Leader and on components that follow it. False when there is no body for this look. */
+	/** On this machine: under a low roof. The hat is a slot of the mesh whose name begins with felt_hat. */
+	void TakeHat(USkeletalMeshComponent& Mesh, bool bOff) const;
 	bool Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const;
 	void HideCovered(USkinnedMeshComponent& Mesh, const FBCPersonDress& Dress) const;
 
@@ -78,6 +81,8 @@ public:
 	static bool IsCrew(const AActor* Actor);
 	/** Any machine, for the eye only: heads turn to a voice. */
 	void NoticeVoice(AActor* Speaker, float Seconds);
+	/** Any machine: every bang that makes people start, for horses. */
+	FBCBangHeard Bangs;
 
 private:
 	void GatherPlayers();

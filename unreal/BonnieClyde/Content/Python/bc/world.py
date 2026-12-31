@@ -150,6 +150,9 @@ def build_materials():
             loose = 0. if found and re.search('brick|board', found) else 1.
             vectors[f'{L} Tile'] = (m.get('size', size), loose, 1.)
             vectors[f'{L} Tint'] = m.get(layer + '_tint', (1, 1, 1) if found else (.35, .29, .22))
+        if name == 'Road_Dirt':
+            # The same soil as in the streets of bc/stage.py. BC.Look.Set RoadSoil 0 shows the orange picture as it is.
+            vectors['SoilGain'] = (.95, 1.02, 1.22)
         make(f'{FOLDER}/Materials/MI_World_{name}', 'Layered', (.2, .16, .11, .95), textures=textures, vectors=vectors, scalars={'A Amount': .35, 'B Amount': m['b_amount'], 'C Amount': m['c_amount']}, phys=m['phys'])
     for name, m in SURFACE.items():
         found, maps, size = surface(m['use'])
@@ -498,7 +501,7 @@ def land(region):
     water = {'sheets': [('sheets', water_sheets)]}.get(os.environ.get('WATER', ''), [('plugin', lambda: lib.build_water(water_materials())), ('sheets', water_sheets)])
     steps = [
         Step('landscape', text_digest(digest('height.bcz', 'hole.bcz', *layers), cellar_squares()), *ground, check=ground_is_right),
-        Step('roads', digest('network.json', 'structures.json'), ('roads', lib.build_roads)),
+        Step('roads', digest('network.json', 'structures.json') + ' ends', ('roads', lib.build_roads)),
         Step('rail', digest('network.json', 'structures.json', 'height.bcz'), ('rail', lib.build_rail)),
         Step('bridges', digest('structures.json', 'height.bcz'), ('bridges', lib.build_bridges)),
         Step('fences', digest('network.json', 'height.bcz'), ('fences', lib.build_fences)),

@@ -15,9 +15,9 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   cut('10 June 1933',[
    shot('red_river_bridge',[-26,7,30],'red_river_bridge',3,`bonnie: Clyde, stop! The bridge is gone!`,{to:[4,0,4]}),
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
-   shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:-3})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
+   shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:1})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
   st('wait',{seconds:5,objective:'You are hurt. Wait until you can stand',music:'sorrow',say:`wd_jones: Clyde! Bonnie is still in the car! She can't get out!`}),
-  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{failMessage:'The car has caught fire.',hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
+  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{failMessage:'The car has caught fire.',hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-9,26),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-11,27),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
    clyde: I can't lift it alone! W.D., pull with me!
    pritch: I live at the farm up there, and I heard the crash! I'll lift this side!`}),
   st('rescue',{key:'bonnie',at:'pritchard_farm',objective:'Carry Bonnie to the farmhouse',checkpoint:true,onFoot:true,weather:'clear',say:`clyde: Stay awake, Bonnie. We're almost at the house.`}),
@@ -42,7 +42,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
     clyde: One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her.
     mrs_pritch: We took you in and bandaged that girl's leg, and now you've done this to us.
     clyde: You were good to us, ma'am. I'm sorry.`,{near:'pritchard_farm',fov:36})],{flash:'gunshot',music:'sorrow',spawn:[parked('farm_truck','truck_flatbed','pritchard_farm',-10,{locked:true}),ped('pritch_daughter','woman_town',F('pritchard_farm',-4,6),{name:'The Hollisters\' daughter',essential:true})],place:[act('pritch_daughter',F('pritchard_farm',-4,6),null,'cower'),act('mrs_pritch',F('pritchard_farm',-3,5),'pritch_daughter'),act('wd_jones',F('pritchard_farm',3,10),'clyde'),act('clyde',F('pritchard_farm',0,9),'mrs_pritch')]}),
-  st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
+  st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})],remove:['law_car','law_car2']}),
   go(R('enid_armory',-60),'Drive north to Buck. Drive gently, because every bump hurts Bonnie',{inVehicle:true,checkpoint:true,failIf:[{fragile:'their_car',label:'Pain'},{vehicleDestroyed:'their_car'}],failMessage:'Bonnie cannot bear such a drive.',music:'tension',say:`sheriff_cory: She has a high fever, Barrow. She needs a hospital.
    clyde: I know that, Sheriff. But if I take her to a hospital, they'll arrest her and put her in the electric chair.
    bonnie: You're holding my head very gently, Sheriff. Thank you.
@@ -51,7 +51,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   pick('You have reached Buck. He has his gun out and asks, "What do we do with these two policemen, Clyde?"',[
    ['gentle','"They looked after Bonnie. Tie them up near the road, where somebody will find them soon."','',{st_cory_gentle:true},{sympathy:4}],
    ['wire','"Tie them to the tree with fence wire, so they can\'t get loose."','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Marlowe',faction:'civilian',essential:true})]}),
-  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:0}),
+  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:1.5}),
   cut('',[shot('@bonnie',[.8,1.3,1.4],'@bonnie',5,`bonnie: Clyde, will I lose my leg?
     clyde: No, Bonnie. I won't let that happen.`,{near:'enid_armory',fov:28}),
    shot('enid_armory',[-26,10,34],'enid_armory',5,'',{to:[-6,4,8]})],{music:'sorrow'})],
@@ -151,7 +151,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   label('ford'),st('enter',{vehicle:'v8',objective:'Get in the Ford'}),
   label('ride'),
   go(R('enid_armory',-35),'Drive to the armory',{inVehicle:true,checkpoint:true}),
-  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:0}),
+  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:1.5}),
   talk(`sentry: Stop! Who are you?
    clyde: I'm Captain Jackson. This is a test, soldier. How long have we been standing here?
    sentry: I... I don't know, sir. I only saw you now.
@@ -181,7 +181,7 @@ use(on('enid_armory','kansas_grain',.4),'Throw the boxes off','The soldier has r
  news:{headline:'GUARD ARMORY EMPTIED',body:'Thieves emptied the National Guard armory on Friday night. The sergeant on duty helped them, because he believed it was a test.'}}),
 
 mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
- blurb:'Bonnie cannot walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.',
+ blurb:'Bonnie can hardly walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.',
  setup:{hour:19.5,weather:'heat',heat:0,character:'bonnie',teleport:'red_crown',weapons:{colt45:28}},
  stages:[
   cut('19 July 1933',[
@@ -197,7 +197,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
    bonnie: He also said I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
   label('shop'),
-  go('platte_store','Bonnie needs new bandages. Walk across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
+  go('platte_store','Bonnie needs new bandages, and she wants to fetch them herself. Walk across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Take bandages and burn salve'}),
   talk(`slim: Has somebody been hurt, miss?
    bonnie: Yes, I spilled hot coffee on my leg.`,{with:'slim'}),

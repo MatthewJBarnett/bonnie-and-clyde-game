@@ -589,7 +589,7 @@
    ],
    [
     650,
-    "a new Ford V8"
+    "a new Ford V-8"
    ],
    [
     1150,
@@ -10616,7 +10616,7 @@
      "carry": "hamper"
     },
     "secret": "viola_crabtree_secret",
-    "text": "The tavern's money for the day. At closing time somebody carries it across the yard in a laundry basket, under the peach-coloured towels."
+    "text": "The tavern's money for the day. At closing time somebody carries it across the yard in a laundry basket, under the peach-colored towels."
    }
   ],
   "notes": [
@@ -13175,7 +13175,7 @@
  {
   "record": "service",
   "id": "service:letter",
-  "name": "Post a letter",
+  "name": "Mail a letter",
   "price": 0.03,
   "hours": 0.05,
   "effect": {
@@ -15620,7 +15620,7 @@
   "say": "That's all there is in the till. Business is bad.",
   "ask": "Where is the rest of the money?",
   "good": "All right! It's in the cigar box, behind the coffee. Here, take it.",
-  "bad": "There isn't anymore. I swear it.",
+  "bad": "There isn't any more. I swear it.",
   "tell": "The till was nearly empty, and the clerk keeps looking at a shelf."
  },
  {
@@ -18752,7 +18752,7 @@
  {
   "record": "vehicle",
   "id": "car:ford_v8_b400",
-  "name": "Ford V8 B-400",
+  "name": "Ford V-8 B-400",
   "new": 650,
   "used": 430,
   "strip": 78,
@@ -18763,7 +18763,7 @@
  {
   "record": "vehicle",
   "id": "car:ford_v8_sedan",
-  "name": "Ford V8 sedan",
+  "name": "Ford V-8 sedan",
   "new": 590,
   "used": 390,
   "strip": 74,

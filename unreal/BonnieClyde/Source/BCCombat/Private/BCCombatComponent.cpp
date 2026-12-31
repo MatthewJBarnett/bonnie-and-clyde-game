@@ -13,6 +13,7 @@
 #include "BCCombatVisuals.h"
 #include "BCCombatWorldComponent.h"
 #include "BCDataSubsystem.h"
+#include "BCLog.h"
 #include "BCModelAsset.h"
 #include "BCThrownItem.h"
 #include "BCWeaponPickup.h"
@@ -1375,10 +1376,26 @@ void UBCCombatComponent::Revive(float NewHealth)
 	SetCondition(EBCCondition::Able, nullptr);
 }
 
+namespace
+{
+	FString NameForLog(const AActor* Who)
+	{
+		const IBCAIPerson* Mind = Cast<IBCAIPerson>(Who);
+		return Mind && !Mind->GetPersonName().IsEmpty() ? FString::Printf(TEXT("%s (%s)"), *Mind->GetPersonName(), *Who->GetName()) : GetNameSafe(Who);
+	}
+
+	/** One line for every end of a person, so that a failed job can be explained from the log. */
+	void LogEnd(const TCHAR* What, const AActor* Who, const AActor* By, const FString& Weapon, float Amount)
+	{
+		UE_LOG(LogBC, Display, TEXT("Combat: %s %s at %s, by %s with %s (%.0f)"), *NameForLog(Who), What, Who ? *Who->GetActorLocation().ToCompactString() : TEXT("?"), *NameForLog(By), *Weapon, Amount);
+	}
+}
+
 void UBCCombatComponent::Kill(AActor* By)
 {
 	if (IsServer() && Condition != EBCCondition::Dead)
 	{
+		LogEnd(TEXT("is dead"), GetOwner(), By, TEXT("no weapon, by order"), 0.f);
 		if (UAbilitySystemComponent* System = GetAbilities())
 		{
 			System->SetNumericAttributeBase(UBCAttributeSet::GetHealthAttribute(), 0.f);
@@ -1582,7 +1599,16 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	const float Before = GetHealth();
 	const bool bFinishes = Amount >= Before;
 	const bool bHead = Info.Part == EBCBodyPart::Head;
-	if (bFinishes && Info.bNonLethal && !bPlayer)
+	// The story does not end by somebody else's stray bullet: a guard, or whoever has given up, goes down for a while. A player's own shot kills.
+	const IBCAIPerson* Mind = bPlayer ? nullptr : Cast<IBCAIPerson>(GetOwner());
+	const EBCAIBehavior Doing = Mind ? Mind->GetBehavior() : EBCAIBehavior::Idle;
+	const bool bSpared = bFinishes && Mind && Mind->IsEssential() && !(Attacker && Attacker->GetOwningPlayer())
+		&& (Mind->GetFaction() == EBCAIFaction::Guard || Condition == EBCCondition::Surrendered || Doing == EBCAIBehavior::Surrender || Doing == EBCAIBehavior::Held || Doing == EBCAIBehavior::Cower);
+	if (bFinishes)
+	{
+		LogEnd(bPlayer ? TEXT("is down") : bSpared || Info.bNonLethal ? TEXT("is knocked out") : TEXT("is dead"), GetOwner(), Info.Instigator, Info.Weapon.ToString(), Amount);
+	}
+	if (bFinishes && (Info.bNonLethal || bSpared) && !bPlayer)
 	{
 		ApplyHealth(false, Before - 1.f);
 		KnockOut(FMath::FRandRange(16.f, 30.f), Info.Instigator);

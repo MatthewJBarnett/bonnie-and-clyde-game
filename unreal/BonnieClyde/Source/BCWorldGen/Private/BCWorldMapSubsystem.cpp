@@ -371,6 +371,12 @@ void UBCWorldMapSubsystem::SetFoliageManager(ABCFoliageManager* Manager)
 	Foliage = Manager;
 }
 
+int32 UBCWorldMapSubsystem::GetPlantsWaiting() const
+{
+	const ABCFoliageManager* Manager = Foliage.Get();
+	return Manager ? Manager->CountWaiting() : 0;
+}
+
 int32 UBCWorldMapSubsystem::FellPlants(const FVector& Origin, float Radius)
 {
 	ABCFoliageManager* Manager = Foliage.Get();

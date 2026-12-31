@@ -124,6 +124,7 @@ public:
 	virtual bool HoldsPlace(FName Place) const override;
 	virtual bool KeepsOpen(FName Place) const override;
 	virtual bool WantsRobbery(FName Place) const override;
+	virtual bool IsHushed(const FVector& Where) const override;
 	virtual bool StartMission(FName MissionId, APlayerState* By) override;
 	virtual void AddFame(float Points) override;
 	virtual void AddSympathy(float Points) override;
@@ -249,6 +250,8 @@ private:
 	double ChapterReady = 0.0;
 	/** Seen, or not wanted: a saved game. */
 	bool bOpeningSettled = false;
+	/** A saved game: only when they never saw it, and still stand where it begins. */
+	bool bOpeningAgain = false;
 	/** Since when only a friend is missing who still chooses a character; 0: nobody is waited for. */
 	double OpeningWaits = 0.0;
 	double NextWaitLine = 0.0;
@@ -257,6 +260,9 @@ private:
 	bool bPostponedForHour = false;
 	/** No chapter begins by itself before this. */
 	double QuietUntil = 0.0;
+	/** The run that ended here was sad: its minute goes on. On the server only. */
+	double HushedUntil = 0.0;
+	FVector HushedAt = FVector::ZeroVector;
 	/** They have been told when it goes on. */
 	FName ToldHourOf;
 	void CallWait(FName Mission, APlayerState* By);

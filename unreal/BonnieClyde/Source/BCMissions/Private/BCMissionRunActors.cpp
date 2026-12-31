@@ -509,11 +509,22 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	}
 	TArray<APawn*> Cars;
 	Vehicles->GetVehicles(Cars);
+	const auto IsTheirs = [](const IBCVehicleInterface& Known)
+	{
+		if (!Known.GetLastDriver().IsNone())
+		{
+			return true;
+		}
+		// The Fords at the curb of a new game are theirs as well, also before anybody has sat in one.
+		FBCVehicleRecord Record;
+		Known.WriteRecord(Record);
+		return Record.Owner == TEXT("player");
+	};
 	for (const APawn* Car : Cars)
 	{
 		// Their own, left at the kerb.
 		const IBCVehicleInterface* Known = Cast<IBCVehicleInterface>(Car);
-		if (Known && !Known->GetLastDriver().IsNone() && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)
+		if (Known && IsTheirs(*Known) && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)
 		{
 			return;
 		}
@@ -742,6 +753,19 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 		const ABCMissionProp* Prop = Cast<ABCMissionProp>(Actor);
 		if (!Actor || (bPerson && BCMissionWorld::IsDead(Actor)) || (Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && BCMissionWorld::IsWrecked(Actor)) || (Prop && Prop->IsBroken()))
 		{
+			if (bPerson && !Actor)
+			{
+				// Not killed: taken off the map by something else. Whoever the story needs comes back where they last were.
+				const bool bBack = Slot.Def && Slot.Def->bEssential && !Slot.bHostile;
+				UE_LOG(LogBC, Warning, TEXT("%s: %s vanished without having died%s"), *MissionId.ToString(), *Slot.Key.ToString(), bBack ? TEXT(" and comes back") : TEXT(""));
+				if (bBack)
+				{
+					Slot.State = FBCMissionSlot::EState::Waiting;
+					Slot.bExact = false;
+					Slot.NextThink = Now + 3.0;
+					continue;
+				}
+			}
 			Slot.State = FBCMissionSlot::EState::Lost;
 			continue;
 		}

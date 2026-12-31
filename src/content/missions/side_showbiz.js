@@ -268,7 +268,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   > any
   > st_clair: Why did you think of us?
   dixie_rowe: Because you look like bank robbers. I mean, in a good way.`,{...cp,spawn:[who('dixie_rowe',front('kilgore_saloon',2,3))]}),
- go(front('kilgore_bank',0,12),10,'Go to the director outside the Kilgore Drillers Bank',{...cp,spawn:[soul('orr','man_town','Maximilian Orr, director',front('kilgore_bank',3,10),'work'),soul('heavy','gangster','First Bandit',front('kilgore_bank',-3,11)),prop('tripod','crate',front('kilgore_bank',5,12)),ped('crowd','woman_town','Kilgore resident',front('kilgore_bank',12,14),'idle',{count:6,spread:6}),cop('bguard','Bank guard',front('kilgore_bank',1,2),{preset:'guard',faction:'guard',essential:true}),who('dixie_rowe',front('kilgore_bank',7,10))]}),
+ go(road('kilgore_bank',0),10,'Go to the director outside the Kilgore Drillers Bank',{...cp,spawn:[soul('orr','man_town','Maximilian Orr, director',road('kilgore_bank',4,1),'work'),soul('heavy','gangster','First Bandit',road('kilgore_bank',-4,1)),prop('tripod','crate',road('kilgore_bank',7,-1)),ped('crowd','woman_town','Kilgore resident',front('kilgore_bank',12,14),'idle',{count:6,spread:6}),cop('bguard','Bank guard',road('kilgore_bank',1,3),{preset:'guard',faction:'guard',essential:true}),who('dixie_rowe',front('kilgore_bank',7,10))]}),
  talk('orr',`orr: Are you the new bandits? You look too friendly. Can you look angry for me?
   clyde: Like this?
   > any
@@ -280,7 +280,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   > any
   bguard: The movie people took them away, for safety. All the guards had to give them up.`),
  st('minigame','Rehearsal. Shoot at some bottles for Mr. Orr',{game:'shooting_gallery',opts:{difficulty:1,label:'Shoot the bottles'},say:`orr: Stop, stop! You hit every one of them. Actors don't shoot that well.`}),
- st('collect','Something is wrong here. Split up and look at the camera, the van and the script',{keys:['reel','bags','script'],...cp,spawn:[thing('reel',front('kilgore_bank',5,12),'Film magazine, empty'),thing('bags',back('kilgore_bank',3,5),'Twelve mail sacks, folded'),thing('script',front('kilgore_bank',-5,12),'"Oil and Bullets", 1 page')],
+ st('collect','Something is wrong here. Split up and look at the camera, the van and the script',{keys:['reel','bags','script'],...cp,spawn:[thing('reel',road('kilgore_bank',8,-1),'Film magazine, empty'),thing('bags',back('kilgore_bank',3,5),'Twelve mail sacks, folded'),thing('script',road('kilgore_bank',-6,-1),'"Oil and Bullets", 1 page')],
   say:`bonnie: The script is only one page long. "They go in. They come out. They drive east."
   > any
   clyde: There's no film in that camera.
@@ -296,7 +296,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   ['steal','Let them carry the money out to the van. Then steal the van','steal','show_picture_stolen',{sympathy:-3}],
   ['film','Dixie\'s friend is a photographer with a real camera. Film the robbers\' faces as evidence','film','show_picture_filmed',{sympathy:3,fame:4}]],cp),
  lab('stop'),
- st('eliminate','Stop the bandits. The guards only have blanks, so nobody else can',{keys:['band_0','band_1','band_2'],heat:1,music:'shootout',spawn:[foe('band','Bandit',front('kilgore_bank',0,6),'revolver',{count:3,spread:5})],
+ st('eliminate','Stop the bandits. The guards only have blanks, so nobody else can',{keys:['band_0','band_1','band_2'],heat:1,music:'shootout',spawn:[foe('band','Bandit',road('kilgore_bank',0,2),'revolver',{count:3,spread:5})],
   say:`Kilgore resident: Look at that! It looks so real!
   dixie_rowe: (screaming) Was that right? Do I faint now?`}),
  jump('orr'),
@@ -305,7 +305,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   > any
   > kelly: Hold the sacks up a little! And look over here! Thank you!
   heavy: Wait a minute. That camera has film in it! Get it!`}),
- st('eliminate','They want the camera. Do not let them take it',{keys:['band_0','band_1'],heat:1,music:'shootout',spawn:[foe('band','Bandit',front('kilgore_bank',0,8),'bat',{count:2,spread:5})]}),
+ st('eliminate','They want the camera. Do not let them take it',{keys:['band_0','band_1'],heat:1,music:'shootout',spawn:[foe('band','Bandit',road('kilgore_bank',2),'bat',{count:2,spread:5})]}),
  lab('orr'),
  st('chase','Mr. Orr is escaping in the van with the first four sacks. Follow him',{key:'van',distance:12,path:[road('kilgore_bank',70),'kilgore_field','shreveport_docks'],...cp,music:'chase',failIf:[{dead:'orr_d'}],spawn:[soul('orr_d','man_town','Maximilian Orr, director',road('kilgore_bank',30),'drive'),car('van','truck_mail','kilgore_bank',30,{driver:'orr_d'})]}),
  st('hold_up','Catch Mr. Orr',{key:'orr_d',say:`orr_d: You two are very good. Please don't shoot me. I could make you famous.
@@ -466,15 +466,15 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
  setup:{hour:14,weather:'cloudy'},
  rewards:{money:200,sympathy:4,fame:3,items:{championship_belt:1},unlock:{flags:{show_river_done:true}}},
  medals:[{id:'clean',text:'A clean fight: no killing',test:'noKills'},{id:'ring',text:'Bring the ring there in one piece: truck above 70%',test:'vehicleHealth>70'}],
- epilogue:'The barge is still tied up under the Wellington Bridge. Boys from both sides of the tracks practice boxing on it.'},[
+ epilogue:'There is still a square of canvas nailed to the middle of the Wellington Bridge. On Sundays boys from both sides of the tracks practice boxing on it.'},[
  talk('knuckles_doyle',`knuckles_doyle: Irish Eddie Corrigan is boxing champion of the South. But he's never fought Solomon Reese, and Reese is better.
   clyde: Why haven't they fought?
   > any
   > nelson: Why haven't they fought?
   knuckles_doyle: Because Reese is black and Corrigan is white, and in Texas that fight is a crime. You go to jail for a year. So Eddie is the champion, and Solomon carries bags at the train station.
   knuckles_doyle: I trained them both. In 1929 they had one fight in my gym, in secret, with the blinds down. Solomon knocked him out in the fourth round. Nobody knows about it but us.
-  knuckles_doyle: The river is the border between Texas and Oklahoma, and neither sheriff thinks it belongs to him. So I'm going to put a boxing ring on a barge in the middle. I'll pay you two hundred dollars to bring it there by dark.`,{...cp,spawn:[who('knuckles_doyle',front('dallas_boxing',1,3)),car('ring_truck','truck_flatbed','dallas_boxing',10)]}),
- go(front('dallas_station',0,4),8,'Ask Solomon Reese if he will do it',{...cp,spawn:[soul('solomon','worker','Solomon Reese',front('dallas_station',2,4),'work'),who('gus_halloran',front('dallas_station',5,4))]}),
+  knuckles_doyle: The river is the border between Texas and Oklahoma, and neither sheriff thinks it belongs to him. So I'm going to put a boxing ring in the middle of the bridge. I'll pay you two hundred dollars to bring it there by dark.`,{...cp,spawn:[who('knuckles_doyle',front('dallas_boxing',1,3)),car('ring_truck','truck_flatbed','dallas_boxing',10)]}),
+ go(front('dallas_station',0,4),8,'Ask Solomon Reese if he will do it',{...cp,spawn:[soul('solomon','worker','Solomon Reese',front('dallas_station',2,4),'work'),who('gus_halloran',front('dallas_station',-1,4))]}),
  talk('solomon',`solomon: Can I carry your bag? Oh. Doyle sent you.
   solomon: I'm thirty-four. I've beaten Eddie once, and nobody was allowed to know. What do I get this time?
   bonnie: Half of the prize money, the same as him.
@@ -488,9 +488,9 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
  st('deliver','Drive Solomon Reese and the boxing ring north to the Wellington Bridge',{vehicle:'ring_truck',at:road('red_river_bridge',-20),...cp,failIf:[{vehicleDestroyed:'ring_truck'}],
   say:`solomon: Drive carefully. The ring's coming loose.
   > any`}),
- use(open('red_river_bridge',14,18),'Set up the ring','Carry the ropes, posts and lamps onto the barge',{hold:6,hour:18,...cp,spawn:[prop('ringpost','crate',open('red_river_bridge',14,20)),who('knuckles_doyle',open('red_river_bridge',10,16)),soul('eddie','man_town','Irish Eddie Corrigan',open('red_river_bridge',20,18)),soul('morrow','gangster','Lucky Morrow, manager',open('red_river_bridge',22,15)),ped('crowd','worker','Fight fan',open('red_river_bridge',2,26),'idle',{count:8,spread:9}),soul('solomon','worker','Solomon Reese',open('red_river_bridge',12,22))],
-  say:`knuckles_doyle: A man asked me where the white people have to stand. I told him it's a barge, and he can stand where he likes.`}),
- st('collect','Eddie\'s manager has been alone with the gloves. Check both corners and the water bucket',{keys:['glove','bucket'],spawn:[thing('glove',open('red_river_bridge',21,19),'Eddie\'s left glove. It is too heavy'),thing('bucket',open('red_river_bridge',12,23),'Reese\'s water. It smells of medicine')],
+ use(road('red_river_bridge',0),'Set up the ring','Carry the ropes, posts and lamps to the middle of the bridge',{hold:6,hour:18,...cp,spawn:[prop('ringpost','crate',road('red_river_bridge',1,1)),who('knuckles_doyle',road('red_river_bridge',-2,1)),soul('eddie','man_town','Irish Eddie Corrigan',road('red_river_bridge',5,1)),soul('morrow','gangster','Lucky Morrow, manager',road('red_river_bridge',7,-1)),ped('crowd','worker','Fight fan',road('red_river_bridge',-12),'idle',{count:8,spread:5}),soul('solomon','worker','Solomon Reese',road('red_river_bridge',-5,-1))],
+  say:`knuckles_doyle: A man asked me where the white people have to stand. I told him it's a bridge, and he can stand where he likes.`}),
+ st('collect','Eddie\'s manager has been alone with the gloves. Check both corners and the water bucket',{keys:['glove','bucket'],spawn:[thing('glove',road('red_river_bridge',6,1),'Eddie\'s left glove. It is too heavy'),thing('bucket',road('red_river_bridge',-6,-1),'Reese\'s water. It smells of medicine')],
   say:`bonnie: This glove's too heavy. There's a piece of lead sewn into it.
   > any
   > dillinger: This glove's too heavy. There's a piece of lead sewn into it.
@@ -505,7 +505,7 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
   eddie: Solomon beat me in 1929, and nobody knows. I've been ashamed of it ever since. I want to fight him fairly. Take that glove off me and give me a real one.`),
  jump('bell'),
  lab('swap'),
- st('plant','Swap the buckets while Morrow is not looking',{item:'laudanum',at:open('red_river_bridge',22,16),say:`morrow: That's good water. I feel so tired all of a sudden.`}),
+ st('plant','Swap the buckets while Morrow is not looking',{item:'laudanum',at:road('red_river_bridge',8,-1),say:`morrow: That's good water. I feel so tired all of a sudden.`}),
  lab('bell'),
  st('minigame','Help in Reese\'s corner. Give him water and ice, and tell him what you see',{game:'arm_wrestle',opts:{difficulty:3,rounds:8,label:'Rounds one to eight'},...cp,music:'shootout',
   say:`solomon: He's good. He's much better than he was in 1929.
@@ -513,16 +513,16 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
   > any
   > ma_barker: He drops his left hand before he hits. Watch for it.
   solomon: So do I. Doyle taught us both.`}),
- st('defend','Morrow\'s friends have bet on Eddie, and they are on the bridge with rifles. Stop them',{at:road('red_river_bridge',0),seconds:55,music:'shootout',waves:[{delay:3,spawn:[foe('bet_a','Gambler',road('red_river_bridge',24),'rifle'),foe('bet_b','Gambler',road('red_river_bridge',-24),'bat')]},{delay:28,spawn:[foe('bet_c','Gambler',road('red_river_bridge',30),'revolver'),foe('bet_d','Gambler',road('red_river_bridge',-30),'bat')]}],
+ st('defend','Morrow\'s friends have bet on Eddie, and they are coming from both ends of the bridge with rifles. Stop them',{at:road('red_river_bridge',0),seconds:55,music:'shootout',waves:[{delay:3,spawn:[foe('bet_a','Gambler',road('red_river_bridge',24),'rifle'),foe('bet_b','Gambler',road('red_river_bridge',-24),'bat')]},{delay:28,spawn:[foe('bet_c','Gambler',road('red_river_bridge',30),'revolver'),foe('bet_d','Gambler',road('red_river_bridge',-30),'bat')]}],
   say:`Fight fan: Ninth round! Eddie's down! He's down!
   knuckles_doyle: One! Two! Three!`}),
  cut('Nine',[{cam:{at:{spawn:'eddie'},from:[1.8,.8,2.6],look:{spawn:'eddie'},fov:34},dur:6,lines:L(`knuckles_doyle: Eight! Nine!
   eddie: Say it, Knuckles. Say it out loud this time.`)},{cam:{at:{spawn:'solomon'},from:[-2,1.6,3.4],look:{spawn:'solomon'},fov:36},dur:7,lines:L(`knuckles_doyle: Ten! Solomon Reese wins!
   solomon: I won. And everybody saw it.`)}],{...cp,music:null}),
  st('photograph','Eddie Corrigan is holding up Solomon\'s arm. Photograph it',{key:'solomon',say:`Texas sheriff: This fight is illegal in the State of Texas!
-  Oklahoma sheriff: This is Texas water! It's your job to arrest them!
+  Oklahoma sheriff: This half of the bridge is Texas! It's your job to arrest them!
   Texas sheriff: No, it's yours! The river belongs to Oklahoma!
-  Oklahoma sheriff: I'm not going to swim out there!`}),
+  Oklahoma sheriff: Not this end of it, it doesn't!`}),
  st('escape','Now both sheriffs are coming after you. Get away',{heatBelow:1,heat:2,music:'chase',...cp}),
  talk('solomon2',`solomon2: No newspaper will print that I won. I knew that before I came.
   bonnie: We have a photograph of it.
@@ -596,15 +596,15 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  talk('eudora',`eudora: The last show is in June, and the sponsor wants to know how it ends. He says the gang has to be punished.
   bonnie: How does it end?
   > any
-  eudora: I've written two endings. In the first one the police wait for you on a road, early in the morning, and shoot you both.
+  eudora: I've written two endings. In the first one the gang robs one bank too many. The police are waiting inside, and nobody gets away.
   eudora: In the second one you drive away, and nobody ever finds you.`,{...cp,music:'sorrow'}),
  pick('Miss Pym wants you to choose the ending.',[
   ['road','"Use the first one. Maybe somebody will learn from it."','road','show_hour_true',{sympathy:2}],
   ['lose','"Use the second one. Let us get away."','lose','show_hour_lost',{sympathy:2}]]),
  lab('road'),
- use(roof('dallas_hotel',2,-3),'Read the last page','Read the ending',{hold:4,music:'sorrow',say:`clyde: She even knows what we had for breakfast.
+ use(roof('dallas_hotel',2,-3),'Read the last page','Read the ending',{hold:4,music:'sorrow',say:`clyde: I would never have walked into that bank. But it's a good ending.
   > any`}),
- end('road','It was broadcast on the first of June. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
+ end('road','It was broadcast on June 1. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
  lab('lose'),
  end('lose','In the last show the gang drives away, and nobody finds them. Listeners said it was the best one of all.'),
  lab('leave'),
@@ -695,7 +695,7 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   clyde: Then the same man was there every time, and left his hat?
   > any
   > kelly: Then the same man was there every time, and left his hat?
-  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it.
+  opal_reeves: That's what I have to find out, and quickly. At midnight tonight they take Joe Delk to the electric chair in Huntsville for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it.
   bonnie: That's a common size. It would fit thousands of men.
   > any
   opal_reeves: Yes. And I printed the photograph that convicted him. All eleven were taken by the same man, Ansel Kettering. He's always there before anybody else. Please find out why.`,{...cp,spawn:[who('opal_reeves',front('dallas_paper',2,3))]}),
@@ -725,30 +725,30 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   > any
   > floyd: And you didn't say anything?
   kettering: If I admit that one photograph is false, then all eleven are. Four of those men really are murderers, and they'd go free. And I'd lose my job. I kept hoping they'd let Delk go without it.`,{...cp,music:'sorrow',spawn:[soul('kettering','man_town','Ansel Kettering',back('dallas_speakeasy',0,5)),who('opal_reeves',back('dallas_speakeasy',3,6))]}),
- pick('It is ten o\'clock. Joe Delk will be executed in two hours. What do you do?',[
+ pick('It is ten o\'clock. In two hours they take Joe Delk from Eastham to the electric chair in Huntsville. What do you do?',[
   ['plate','Take only the photograph of the Delk room. That saves him, and nobody learns about the other ten','plate','show_hat_one',{sympathy:2}],
   ['all','Take all eleven, and make Kettering confess. All the cases will be opened again','all','show_hat_all',{sympathy:3}]]),
  lab('plate'),
- st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp}),
+ st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,failMessage:'It is past midnight, and Joe Delk is on his way to the electric chair.',music:'chase',hour:23,...cp}),
  jump('gate'),
  lab('all'),
- st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
+ st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,failMessage:'It is past midnight, and Joe Delk is on his way to the electric chair.',music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
   clyde: Maybe. But Joe Delk won't die for it.
   > any`}),
  lab('gate'),
  st('rob','The prison\'s telephone line is dead, so nobody can call the governor. Get past the guards at the gate',{at:road('eastham_farm',-10),heat:1.5,music:'tension',spawn:[cop('gate_a','Gate guard',road('eastham_farm',-6),{preset:'guard',faction:'guard'}),cop('gate_b','Gate guard',road('eastham_farm',4),{preset:'guard',faction:'guard'})]}),
- talk('cole_sutter',`cole_sutter: I'm the warden. The execution is in eight minutes. What do you want?
+ talk('cole_sutter',`cole_sutter: I'm the warden. In eight minutes the car takes Delk to Huntsville, to the electric chair. What do you want?
   bonnie: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it.
   > any
-  > st_clair: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If you kill him now, it'll be in the newspaper tomorrow.
+  > st_clair: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If they kill him tonight, it'll be in the newspaper tomorrow.
   cole_sutter: There's no hat.
   clyde: No, sir. The photographer put it there afterward. Joe Delk is innocent.
   > any
-  cole_sutter: Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
+  cole_sutter: Then he isn't going to Huntsville tonight. Stop that car, and fix the telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
  st('survive','Wait for the governor\'s answer',{seconds:20,at:road('eastham_farm',-20),say:`opal_reeves: What if nobody answers?
   > any
-  Guard: It's midnight, sir.
-  cole_sutter: Then we wait. Nobody touches that man until I've spoken to the governor.`}),
+  Guard: It's midnight, sir. They're waiting for him in Huntsville.
+  cole_sutter: Then they can wait. Delk stays here until I've spoken to the governor.`}),
  st('escape','The governor has stopped the execution. Now get away, before they arrest you',{heatBelow:1,heat:2.5,music:'chase'}),
  ...either('show_hat_all',[end('all','All eleven cases were opened again. Three innocent men went home. Four guilty ones were set free as well, and one of them killed again in August. Opal Reeves printed all of it.')],
   [end('plate','Joe Delk is free, and works as a plasterer again. Nobody ever heard about the other ten photographs. Opal Reeves keeps them in her desk, and it troubles her.')])]);

@@ -82,7 +82,7 @@ $ Welcome to the Red Crown. How many of you are staying? I charge for each perso
 + coffee*30 blue_plate*18 fried_chicken_box*8 eggs_and_ham*16 beer_legal*30@1933-04-07 coca_cola*20 cigarettes*10 newspaper*10 soap_bar*8
 * cabin_night=2.00 store_car wash_clothes phone_local
 ! till=14-38 alarm=100 guards=0 customers=5 armed=.5 hard=1 cooldown=9 severity=1.4 fame=2 bounty=15 sympathy=-3
-? peach_towels|130-240|any 23-24|carry=hamper|viola_crabtree_secret|The tavern's money for the day. At closing time somebody carries it across the yard in a laundry basket, under the peach-coloured towels.
+? peach_towels|130-240|any 23-24|carry=hamper|viola_crabtree_secret|The tavern's money for the day. At closing time somebody carries it across the yard in a laundry basket, under the peach-colored towels.
 ~ Two dollars a cabin, garage between. She counts the dinners that go across and tells the man who asks.
 
 dexfield_park|camp|-|always|-|1

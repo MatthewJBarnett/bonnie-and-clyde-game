@@ -324,6 +324,35 @@ bool ABCVehicle::CanUse(const APawn* Pawn) const
 	return !Fighter || (Fighter->GetCondition() == EBCCondition::Able && !Fighter->IsBeingHeld());
 }
 
+FString ABCVehicle::WhyShut(const APawn* Pawn) const
+{
+	if (!CanUse(Pawn) || FindSeatOf(Pawn) != INDEX_NONE)
+	{
+		return FString();
+	}
+	if (!bModelReady)
+	{
+		return TEXT("This car isn't ready yet. Try again in a moment.");
+	}
+	if (IsWrecked() || Condition.Has(BCVehicleFlag::Burning))
+	{
+		return IsWrecked() ? TEXT("This car is wrecked.") : TEXT("This car is on fire.");
+	}
+	if (GetVelocity().Size() > 320.0)
+	{
+		return TEXT("The car is moving too fast.");
+	}
+	if (GetActorUpVector().Z < 0.35)
+	{
+		return TEXT("The car is lying on its side, and you can't turn it over.");
+	}
+	if (FindSeatNear(Pawn->GetActorLocation(), false) == INDEX_NONE)
+	{
+		return TEXT("There's no free seat in this car.");
+	}
+	return TEXT("You can't get in from here. Go closer to a door.");
+}
+
 bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 {
 	const FBCVehicleSpec& Spec = GetSpec();

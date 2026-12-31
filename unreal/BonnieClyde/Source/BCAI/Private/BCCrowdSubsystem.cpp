@@ -1,5 +1,6 @@
 #include "BCCrowdSubsystem.h"
 
+#include "BCCsv.h"
 #include "Animation/AnimBank.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
@@ -100,6 +101,7 @@ bool UBCCrowdSubsystem::IsServer() const
 
 void UBCCrowdSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Crowd);
 	Super::Tick(DeltaTime);
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
@@ -231,6 +233,29 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 	{
 		return;
 	}
+	const bool bCountry = Town == Graph->GetTowns().Num() - 1;
+	const bool bCity = Place.bCity;
+	// The places to stay in this town. Each belongs to one person, so that nobody ever sits on somebody's lap.
+	const TArray<FBCStreetSpot>& Spots = Graph->GetSpots();
+	TArray<int32> Stays;
+	TArray<int32> Corners;
+	for (int32 Index = 0; Index < Spots.Num(); ++Index)
+	{
+		const FBCStreetSpot& Spot = Spots[Index];
+		const bool bHere = Places.IsEmpty() || Places.ContainsByPredicate([&Spot](const FVector& Near) { return FVector::DistSquared2D(Near, Spot.Place.Position) < FMath::Square(20000.0); });
+		if (Spot.Place.Link == INDEX_NONE || Spot.Place.Town != Town || !bHere)
+		{
+			continue;
+		}
+		if (Spot.Kind != EBCSpotKind::Talk)
+		{
+			Stays.Add(Index);
+		}
+		else if (Spot.Mate > Index && Spots.IsValidIndex(Spot.Mate))
+		{
+			Corners.Add(Index);
+		}
+	}
 	if (!Places.IsEmpty())
 	{
 		Count = FMath::Min(FMath::CeilToInt32(static_cast<float>(Count) * Homes.Num() / Place.Doors.Num()), 700);
@@ -243,7 +268,8 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 		const float Roll = BCAI::Hash01(Resident.Seed, 4);
 		Resident.Routine = Roll < 0.42f ? EBCRoutine::Worker : Roll < 0.65f ? EBCRoutine::Shopper : Roll < 0.77f ? EBCRoutine::Homebody : Roll < 0.89f ? EBCRoutine::NightOwl : EBCRoutine::Loafer;
 		Resident.Look = PickLook(Resident.Seed, Town, BCAI::Hash01(Resident.Seed, 5) < 0.45f);
-		Resident.Period = BCAI::HashRange(Resident.Seed, 6, 190.f, 400.f);
+		// In a small town the ways are short, and the street follows the hour more closely.
+		Resident.Period = bCity || bCountry ? BCAI::HashRange(Resident.Seed, 6, 190.f, 400.f) : BCAI::HashRange(Resident.Seed, 6, 140.f, 250.f);
 		Resident.Phase = BCAI::Hash01(Resident.Seed, 7) * Resident.Period;
 		// As fast as one of the four walks of the crowd carries somebody of this height, or the feet would slide.
 		Resident.WalkSpeed = BCCrowdStep * BCCrowdWalks[BCAI::Hash(Resident.Seed, 8) % BCCrowdVariants] * BCAI::HashRange(Resident.Seed, 41, 0.95f, 1.05f);
@@ -259,12 +285,24 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 			Resident.WalkSpeed = Leader.WalkSpeed;
 			Resident.Routine = Leader.Routine;
 			Resident.Doors = Leader.Doors;
+			Resident.Spot = Leader.Spot != INDEX_NONE ? Spots[Leader.Spot].Mate : INDEX_NONE;
 			Residents.Add(MoveTemp(Resident));
 			continue;
 		}
 
 		const int32 Home = Homes[BCAI::Hash(Resident.Seed, 9) % Homes.Num()];
 		Resident.Doors.Add(Home);
+		// Those who are followed by a friend get a corner for two, the others a bench, a wall or a door of their own, all within 90 m.
+		TArray<int32>& Left = Number % 4 == 2 && Number + 1 < Count ? Corners : Stays;
+		for (int32 Try = 0; Try < 12 && Left.Num() > 0 && Resident.Spot == INDEX_NONE; ++Try)
+		{
+			const int32 Pick = BCAI::Hash(Resident.Seed, 300 + Try) % Left.Num();
+			if (FVector::DistSquared2D(Spots[Left[Pick]].Place.Position, Doors[Home].Position) < FMath::Square(9000.0))
+			{
+				Resident.Spot = Left[Pick];
+				Left.RemoveAtSwap(Pick);
+			}
+		}
 		// Ordinary doors close by, and the lively ones a bit further off.
 		for (int32 Try = 0; Try < 60 && Resident.Doors.Num() < 7; ++Try)
 		{
@@ -312,7 +350,8 @@ void UBCCrowdSubsystem::Populate()
 	{
 		const bool bCountry = Town == Towns.Num() - 1;
 		const float Length = bCountry ? Graph->GetEdges().Num() * 25000.f : Towns[Town].PavementLength;
-		const float PerKm = Towns[Town].bCity ? Settings.CityPeoplePerKm : bCountry ? Settings.CountryPeoplePerKm : Settings.TownPeoplePerKm;
+		const float* Own = Settings.PeoplePerKm.Find(Towns[Town].Id);
+		const float PerKm = Towns[Town].bCity ? Settings.CityPeoplePerKm : bCountry ? Settings.CountryPeoplePerKm : Own ? *Own : Settings.TownPeoplePerKm;
 		Counts.Add(FMath::RoundToInt32(Length / 100000.f * PerKm));
 		Total += Counts.Last();
 	}
@@ -366,6 +405,26 @@ float UBCCrowdSubsystem::GetActivityWanted(int32 Town, float Hour) const
 	const float Evening = InHours(Hour, 19.f, bCity ? 23.5f : 21.f);
 	const float Base = bCountry ? 0.02f : bCity ? 0.05f : 0.015f;
 	float Activity = Base + Day * 0.55f + Rush * 0.25f + Evening * (bCity ? 0.5f : 0.2f) * (1.f - Day);
+	const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>();
+	const int32 Weekday = Calendar ? Calendar->GetWeekday() : 1;
+	if (!bCity && !bCountry)
+	{
+		// A small town: busiest before noon, at supper by five, dark by nine. The part of its people who set out at that hour.
+		static const FVector2f Hours[] = { { 0.f, 0.04f }, { 4.5f, 0.04f }, { 5.5f, 0.15f }, { 7.f, 0.55f }, { 8.5f, 0.6f }, { 10.f, 0.64f }, { 11.5f, 0.7f }, { 12.5f, 0.66f }, { 14.f, 0.5f }, { 15.5f, 0.4f }, { 17.f, 0.22f }, { 18.f, 0.16f }, { 19.5f, 0.1f }, { 21.f, 0.08f }, { 22.5f, 0.05f }, { 24.f, 0.04f } };
+		for (int32 Index = 1; Index < UE_ARRAY_COUNT(Hours); ++Index)
+		{
+			if (Hour <= Hours[Index].X)
+			{
+				Activity = FMath::GetMappedRangeValueClamped(FVector2f(Hours[Index - 1].X, Hours[Index].X), FVector2f(Hours[Index - 1].Y, Hours[Index].Y), Hour);
+				break;
+			}
+		}
+	}
+	if (!bCountry && Hour > 8.f && Hour < 19.f)
+	{
+		// On Saturday the farmers come to town. On Sunday the shops are shut and people go to church and home again.
+		Activity *= Weekday == 6 ? (bCity ? 1.12f : 1.4f) : Weekday == 0 ? (Hour < 13.f ? 0.7f : 0.45f) : 1.f;
+	}
 	float Wet = Rain;
 	float Soil = Dust;
 	float Chill = Cold;
@@ -394,13 +453,26 @@ float UBCCrowdSubsystem::GetActivityWanted(int32 Town, float Hour) const
 void UBCCrowdSubsystem::WriteStreets()
 {
 	const int32 Epoch = FMath::FloorToInt32(Time / UBCAIWorldComponent::EpochSeconds);
+	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const float Hour = State ? State->Hour : 12.f;
+	if (LastHour >= 0.f && LastEpoch != MIN_int32)
+	{
+		// After a night's sleep the street belongs to the morning at once, and not to the evening before for another five minutes.
+		const float Expected = LastHour + static_cast<float>(Time - LastHourTime) * (State ? State->TimeScale : 60.f) / 3600.f;
+		const float Away = FMath::Abs(FMath::Fmod(Hour - Expected + 36.f, 24.f) - 12.f);
+		if (Away > 0.75f)
+		{
+			LastEpoch = MIN_int32;
+			Shared->TurnStreets();
+		}
+	}
+	LastHour = Hour;
+	LastHourTime = Time;
 	if (Epoch == LastEpoch)
 	{
 		return;
 	}
-	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
-	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	const float Hour = State ? State->Hour : 12.f;
 	const int32 Towns = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetTowns().Num();
 	Fear.SetNum(Towns);
 	TArray<float> Activity;
@@ -473,6 +545,7 @@ void UBCCrowdSubsystem::PlanTrip(int32 Person, int32 Cycle)
 	Trip.ScareTime = -1.f;
 	Trip.ScareRevision = -1;
 	Trip.Path = FBCPath();
+	Trip.Spot = INDEX_NONE;
 	float Activity = Shared->GetActivity(CycleStart, Resident.Town);
 	const float Clock = Shared->GetHourAt(CycleStart);
 	const TArray<FBCTown>& Towns = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetTowns();
@@ -495,6 +568,10 @@ void UBCCrowdSubsystem::PlanTrip(int32 Person, int32 Cycle)
 	const int32 From = PickDoor(Resident, Cycle, Shared->GetHourAt(CycleStart - Resident.Period));
 	const int32 To = PickDoor(Resident, Cycle + 1, Shared->GetHourAt(CycleStart));
 	const float WaitBefore = BCAI::Hash01(Resident.Seed, 9000 + Cycle) * 0.12f * Resident.Period;
+	if (Residents[Person].Spot != INDEX_NONE && BCAI::Hash01(Resident.Seed, 14000 + Cycle) < 0.8f && PlanStay(Person, Resident, Cycle, From, To, Clock, WaitBefore))
+	{
+		return;
+	}
 	const float MaxLength = Resident.WalkSpeed * Resident.Period * 0.78f;
 	if (!GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->FindWalk(From, To, MaxLength, Trip.Path))
 	{
@@ -509,6 +586,52 @@ void UBCCrowdSubsystem::PlanTrip(int32 Person, int32 Cycle)
 	Trip.PauseFor = bPauses ? FMath::Clamp(Spare * BCAI::Hash01(Resident.Seed, 13000 + Cycle), 0.f, 75.f) : 0.f;
 }
 
+bool UBCCrowdSubsystem::PlanStay(int32 Person, const FBCResident& Leader, int32 Cycle, int32 From, int32 To, float Hour, float WaitBefore)
+{
+	const UBCLaneGraphSubsystem* Graph = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>();
+	const int32 Index = Residents[Person].Spot;
+	const FBCStreetSpot& Spot = Graph->GetSpots()[Index];
+	const bool bShop = Spot.Kind == EBCSpotKind::Door || Spot.Kind == EBCSpotKind::Look;
+	if (bShop && (Hour < 7.5f || Hour > 18.2f))
+	{
+		return false;
+	}
+	const TArray<FBCDoor>& Doors = Graph->GetDoors();
+	if (Spot.Kind == EBCSpotKind::Door)
+	{
+		// Out of the shop, and in again.
+		const int32 Own = Graph->FindNearestDoor(Spot.Place.Position, 1500.f);
+		From = Own != INDEX_NONE ? Own : From;
+		To = Own != INDEX_NONE ? Own : To;
+	}
+	const float MaxLength = Leader.WalkSpeed * Leader.Period * 0.39f;
+	FBCPath There;
+	FBCPath Back;
+	if (!Doors.IsValidIndex(From) || !Doors.IsValidIndex(To) || !Graph->FindWay(Doors[From], Spot.Place, MaxLength, There) || !Graph->FindWay(Spot.Place, Doors[To], MaxLength, Back))
+	{
+		return false;
+	}
+	const float Spare = Leader.Period - WaitBefore - (There.Length + Back.Length) / Leader.WalkSpeed - 4.f;
+	if (Spare < 12.f)
+	{
+		return false;
+	}
+	FBCTrip& Trip = Trips[Person];
+	Trip.PauseAt = There.Length;
+	Trip.Path = MoveTemp(There);
+	for (int32 Point = 1; Point < Back.Points.Num(); ++Point)
+	{
+		Trip.Path.Points.Add(Back.Points[Point]);
+	}
+	Trip.Path.Finish();
+	Trip.bOut = true;
+	Trip.Spot = Index;
+	Trip.Start = Cycle * Leader.Period - Leader.Phase + WaitBefore;
+	Trip.Speed = Leader.WalkSpeed;
+	Trip.PauseFor = Spare * BCAI::HashRange(Leader.Seed, 15000 + Cycle, 0.75f, 1.f);
+	return true;
+}
+
 void UBCCrowdSubsystem::PlanTrips(float Budget)
 {
 	const int32 Number = Residents.Num();
@@ -519,6 +642,15 @@ void UBCCrowdSubsystem::PlanTrips(float Budget)
 	const double Until = FPlatformTime::Seconds() + Budget * 0.001;
 	const UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const int32 Revision = Shared->GetScareRevision();
+	if (Shared->GetStreetsTurn() != StreetsTurn)
+	{
+		StreetsTurn = Shared->GetStreetsTurn();
+		for (FBCTrip& Trip : Trips)
+		{
+			Trip.Cycle = MIN_int32;
+			Trip.bOut = false;
+		}
+	}
 	for (int32 Step = 0; Step < Number; ++Step)
 	{
 		PlanCursor = (PlanCursor + 1) % Number;
@@ -594,6 +726,7 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 {
 	Out.bVisible = false;
 	Out.bPanicked = false;
+	Out.Spot = INDEX_NONE;
 	Out.Speed = 0.f;
 	if (!Trip.bOut || AtTime < Trip.Start)
 	{
@@ -623,6 +756,7 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 		else if (Elapsed < PauseStart + Trip.PauseFor)
 		{
 			Distance = Trip.PauseAt;
+			Out.Spot = Trip.Spot;
 			Out.Clip = static_cast<uint8>(Resident.Friend != INDEX_NONE ? EBCCrowdClip::Talk : BCAI::Hash01(Resident.Seed, Trip.Cycle) < 0.5f ? EBCCrowdClip::Idle : EBCCrowdClip::Look);
 		}
 		else
@@ -645,7 +779,8 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	const FVector Facing = (Smooth.IsNearlyZero() ? Direction : Smooth) * (bBack ? -1.0 : 1.0);
 	const FVector Right(-Smooth.Y, Smooth.X, 0.0);
 	// Keep right, everybody in a place of their own; friends side by side. Nothing at the doors.
-	const float Edge = FMath::Clamp(FMath::Min(Distance, Trip.Path.Length - Distance) / 250.f, 0.f, 1.f);
+	const float ToSpot = Trip.Spot != INDEX_NONE ? FMath::Abs(Distance - Trip.PauseAt) : Trip.Path.Length;
+	const float Edge = FMath::Clamp(FMath::Min3(Distance, Trip.Path.Length - Distance, ToSpot) / 250.f, 0.f, 1.f);
 	const float Side = Resident.Friend != INDEX_NONE ? -35.f : BCAI::HashRange(Resident.Seed, 31, 20.f, 75.f);
 	Out.Position += Right * (Side * Edge + FMath::Sin(Distance * 0.004f + Resident.Phase) * 9.f * Edge);
 	Out.Yaw = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Facing.Y, Facing.X)));
@@ -653,6 +788,13 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	{
 		// Friends turn to each other, others to the street.
 		Out.Yaw += Out.bPanicked ? 0.f : Resident.Friend != INDEX_NONE ? 90.f : -90.f;
+	}
+	if (Out.Spot != INDEX_NONE)
+	{
+		const FBCStreetSpot& Spot = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots()[Out.Spot];
+		Out.Yaw = Spot.Yaw;
+		Out.Clip = static_cast<uint8>(Spot.Kind == EBCSpotKind::Sit ? EBCCrowdClip::Sit : Spot.Kind == EBCSpotKind::Lean ? EBCCrowdClip::Lean : Spot.Kind == EBCSpotKind::Talk ? EBCCrowdClip::Talk
+			: Spot.Kind == EBCSpotKind::Door && (Resident.Seed & 1u) ? EBCCrowdClip::Look : EBCCrowdClip::Idle);
 	}
 	Out.bVisible = true;
 	return true;
@@ -672,6 +814,12 @@ bool UBCCrowdSubsystem::GetTripEnds(int32 Person, FVector& OutFrom, FVector& Out
 	OutFrom = Trips[Person].Path.Points[0];
 	OutTo = Trips[Person].Path.Points.Last();
 	return true;
+}
+
+float UBCCrowdSubsystem::GetStayLeft(int32 Person) const
+{
+	const FBCTrip* Trip = Trips.IsValidIndex(Person) && Trips[Person].bOut ? &Trips[Person] : nullptr;
+	return Trip ? FMath::Max(0.f, Trip->Start + Trip->PauseAt / Trip->Speed + Trip->PauseFor - GetTime()) : 0.f;
 }
 
 float UBCCrowdSubsystem::GetTripEnd(int32 Person) const
@@ -754,7 +902,8 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 				}
 				Motion.Yaw = bWasVisible ? FMath::FInterpTo(Motion.Yaw, Motion.Yaw + FMath::FindDeltaAngleDegrees(Motion.Yaw, Sample.Yaw), StepTime, 7.f) : Sample.Yaw;
 				Motion.Position = Sample.Position;
-				if (Motion.bGroundKnown)
+				// Whoever sits has the floor under the bench from the file: a look from above would find the seat.
+				if (Motion.bGroundKnown && Sample.Clip != static_cast<uint8>(EBCCrowdClip::Sit))
 				{
 					Motion.Position.Z = Motion.GroundZ;
 				}
@@ -940,6 +1089,10 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 	if (!GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->SnapToGround(Ground))
 	{
 		return nullptr;	// Nothing is loaded there to stand on.
+	}
+	if (Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit))
+	{
+		Ground.Z = Sample.Position.Z;
 	}
 	Spawn.Transform = FTransform(FRotator(0.0, Sample.Yaw, 0.0), Ground);
 	Spawn.Look = Population->Looks.IsValidIndex(Resident.Look) ? Population->Looks[Resident.Look].Id : FName(TEXT("man_town"));
@@ -1158,6 +1311,7 @@ int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident, bool bMake)
 	if (Look && Look->Dresses.IsValidIndex(DressIndex))
 	{
 		const FBCPersonDress& Dress = Look->Dresses[DressIndex];
+		Batch.Clips = Dress.CrowdClips;
 		for (int32 Piece = 0; Piece < Dress.Pieces.Num(); ++Piece)
 		{
 			USkeletalMesh* Mesh = Dress.Pieces[Piece].LoadSynchronous();
@@ -1171,6 +1325,8 @@ int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident, bool bMake)
 			Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Component->SetSkinnedAssetAndUpdate(Mesh);
 			Component->SetTransformProvider(Bank);
+			// These people are never close. In a shop window they are found on the screen, as everything far away.
+			Component->SetVisibleInRayTracing(false);
 			Component->SetNumCustomDataFloats(5);
 			Component->SetCullDistances(static_cast<int32>(Draw * 0.9f), static_cast<int32>(Draw));
 			Component->RegisterComponent();
@@ -1235,7 +1391,11 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 				Variant = FMath::Abs(BCCrowdWalks[Other] - Rate) < FMath::Abs(BCCrowdWalks[Variant] - Rate) ? Other : Variant;
 			}
 		}
-		const int32 Animation = Sample.Clip * BCCrowdVariants + Variant;
+		if (Instance.Batch != INDEX_NONE && Sample.Speed <= 0.f && Instance.Clip == Sample.Clip && FMath::Abs(FMath::FindDeltaAngleDegrees(Instance.Yaw, Sample.Yaw)) < 0.3f && FVector::DistSquared(Instance.At, Sample.Position) < 0.25)
+		{
+			// Whoever sits, leans or talks costs nothing here.
+			continue;
+		}
 		if (Instance.Batch == INDEX_NONE)
 		{
 			// A new kind of clothes is a set of components: one in a frame, so that a street fills over some frames and not in one long one.
@@ -1251,9 +1411,10 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			// Dirt, then two colours for the cloth and a free number for the clothing material: the order of custom data 0 and 16 to 19 of a full character.
 			const TArray<float> Tint = {BCAI::HashRange(Resident.Seed, 63, 0.05f, 0.45f), BCAI::Hash01(Resident.Seed, 61), BCAI::Hash01(Resident.Seed, 62), BCAI::Hash01(Resident.Seed, 63), BCAI::Hash01(Resident.Seed, 64)};
 			const FTransform Transform(FRotator(0.0, Sample.Yaw + Fresh.Yaw, 0.0), Sample.Position, FVector(Height));
+			const int32 First = (Sample.Clip < Fresh.Clips ? Sample.Clip : static_cast<int32>(EBCCrowdClip::Idle)) * BCCrowdVariants + Variant;
 			for (const TWeakObjectPtr<UInstancedSkinnedMeshComponent>& Skinned : Fresh.Skinned)
 			{
-				const FPrimitiveInstanceId Id = Skinned->AddInstance(Transform, Animation, true);
+				const FPrimitiveInstanceId Id = Skinned->AddInstance(Transform, First, true);
 				Skinned->SetCustomData(Id, Tint);
 				Instance.Pieces.Add(Id);
 			}
@@ -1263,6 +1424,8 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			}
 		}
 		const FBatch& Batch = Batches[Instance.Batch];
+		// Banks from before people sat and leaned do not have these clips.
+		const int32 Animation = (Sample.Clip < Batch.Clips ? Sample.Clip : static_cast<int32>(EBCCrowdClip::Idle)) * BCCrowdVariants + Variant;
 		const FTransform Transform(FRotator(0.0, Sample.Yaw + Batch.Yaw, 0.0), Sample.Position, FVector(Height));
 		for (int32 Piece = 0; Piece < Instance.Pieces.Num(); ++Piece)
 		{
@@ -1278,6 +1441,8 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			TouchedStatic.Add(Instance.Batch);
 		}
 		Instance.Clip = Sample.Clip;
+		Instance.At = Sample.Position;
+		Instance.Yaw = Sample.Yaw;
 	}
 	for (const int32 BatchIndex : TouchedStatic)
 	{

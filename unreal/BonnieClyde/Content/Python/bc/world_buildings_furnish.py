@@ -51,7 +51,7 @@ LAMPS = {
 ROOM_LAMP = dict(shop='schoolhouse100', cafe='fan60', bar='pendant75', banking='globe150', public='globe150', lobby='chandelier', living='floor60', dining='pendant75', kitchen='bulb60', bed='table40', office='schoolhouse100', manager='table40',
                  garage='work200', warehouse='work200', work='work200', nave='schoolhouse100', court='globe150', waiting='globe150', ward='schoolhouse100', gym='work200', casino='pendant75', stage='stage', barn='oil', stable='oil',
                  cellar='bulb40', storage='bulb40', back='bulb40', store='bulb40', hall='bulb40', landing='bulb40', stair='bulb40', bath='bulb40', wc='bulb40', cell='bulb40', cellblock='bulb60', guard='pendant75', teller='pendant75', vault='bulb60',
-                 press='work200', records='bulb60', armoury='bulb60', hidden='oil', tunnel='bulb40', dressing='bulb60', bunk='bulb60', booth='bulb40', floor='schoolhouse100', surgery='globe150', library='table40')
+                 press='work200', records='bulb60', armoury='bulb60', hidden='oil', tunnel='bulb40', dressing='bulb60', bunk='bulb60', booth='bulb40', floor='schoolhouse100', auditorium='schoolhouse100', surgery='globe150', library='table40')
 # Side walls in building space: yaw of something that stands with its back to the wall.
 FACING = {'b': 0.0, 'l': 90.0, 'f': 180.0, 'r': 270.0}
 
@@ -602,6 +602,18 @@ def r_banking(f):
         f.seat(f.put(s, 'bench_wood'), role='customer')
     f.put('f', 'flag_stand')
     f.hang('l', 'clock_wall', 2.6)
+    # The wall towards the offices is twelve metres long and was bare. Nothing below the reach of a hand but the calendar and the notices.
+    for q in f.plan.rooms:
+        if q.kind == 'teller' and q.level == f.room.level:
+            # Open above the panelling: nothing can hang there.
+            f.hung.append(('b', (q.y0 + q.y1) / 2, q.y1 - q.y0, 0.0, 4.0))
+    for at, name, z in ((0.05, 'picture_frame', 1.75), (0.14, 'calendar_wall', 1.5), (0.23, 'picture_frame', 1.75), (0.86, 'map_wall', 1.45), (0.96, 'picture_frame', 1.75)):
+        f.hang('b', name, z, at)
+    for s, at in (('l', 0.25), ('r', 0.25), ('r', 0.8)):
+        f.hang(s, 'picture_frame', 1.75, at)
+    f.put('b', 'bench_wood', at=0.08)
+    for s in 'lr':
+        f.put(s, 'spittoon')
     f.mark('guard', x=f.x1 - 0.8, y=f.y0 + 0.8, yaw=225, role='guard')
     f.mark('hostage', x=f.room.cx, y=f.y0 + 1.0, yaw=0)
     f.mark('hostage', x=f.room.cx, y=f.y1 - 1.0, yaw=0)
@@ -1004,6 +1016,13 @@ def r_auditorium(f):
                 f.add('theatre_seats', px, py, 0, 180)
                 f.mark('seat', x=px, y=py - 0.6, z=0.45, yaw=180, role='audience')
                 f.mark('seat', x=px, y=py + 0.6, z=0.45, yaw=180, role='audience')
+    if f.power:
+        # Opal globes along both walls, turned down while the picture runs.
+        for x in (f.x0 + 4.5 + 4.5 * i for i in range(int((f.x1 - f.x0 - 5.0) / 4.5) + 1)):
+            for y, s, yaw in ((f.y0 + 0.02, 1, 90.0), (f.y1 - 0.02, -1, 270.0)):
+                f.add('lamp_globe_wall', x, y, 2.3, yaw, block=0)
+                f.lights.append(dict(x=round(x, 3), y=round(y + s * 0.42, 3), z=2.35, lm=230, k=2350, r=6.0, f=None, room=f.room.id))
+        f.lamps(ROOM_LAMP['auditorium'])
 
 
 def r_booth(f):

@@ -73,6 +73,20 @@ namespace BCLife
 	/** "Clyde Barrow", from cast.json; the id with capitals if it is not there. */
 	BCLIFE_API FString CastName(const UObject* WorldContext, FName CastId);
 	BCLIFE_API FString PlaceName(const UObject* WorldContext, FName PlaceId);
+	/** The place in the middle of a sentence: "the Miners State Bank", but "Marco's Cafe". See UBCDataSubsystem::GetPlaceText. */
+	BCLIFE_API FString PlaceText(const UObject* WorldContext, FName PlaceId);
+	/** "at the Miners State Bank", "in Joplin", "on Dove Road"; "on the open road" for no place at all. */
+	BCLIFE_API FString WhereText(const UObject* WorldContext, FName PlaceId);
+
+	/** Of whom a sentence speaks. Somebody: one person or one gang, of whom nothing more is known, "somebody was seen, and they..." */
+	enum class EVoice : uint8 { He, She, Several, Somebody };
+	BCLIFE_API EVoice VoiceOf(const TArray<FName>& CastIds);
+	/** The same for a name in print: a resident by their record, else a man, as all names on the list of the dead are. */
+	BCLIFE_API EVoice VoiceOfName(const UObject* WorldContext, const FString& Name);
+	/** Chooses among the words of a text. For those who did it [one|several] or [he|she|they], for whom it happened to <one|several> or <he|she|they>. */
+	BCLIFE_API void Speak(FString& Text, EVoice Doers, EVoice Victim = EVoice::He);
+	/** Puts a word in place of its token. Capital letter at the beginning of a sentence, "an" before a vowel; in a headline all capitals and no article. */
+	BCLIFE_API void PutWord(FString& Text, const TCHAR* Token, const FString& Word, bool bHeadline = false);
 	/** The bit of a town in FBCPublicFact::Papers. */
 	inline uint8 PaperBit(FName Town) { return Town == TEXT("joplin") ? 2 : Town == TEXT("gibsland") ? 4 : Town == TEXT("boise_city") ? 8 : 1; }
 	/** Stories that reach an editor like any other news. The rest is written by us. */

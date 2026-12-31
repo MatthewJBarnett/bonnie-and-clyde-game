@@ -11,6 +11,8 @@
 
 namespace
 {
+	const TCHAR* const CountWords[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
+
 	struct FStoryForm
 	{
 		EBCDeed Deed;
@@ -20,34 +22,66 @@ namespace
 		const TCHAR* Body;
 	};
 
-	/** For the first paper of a town when news.json has nothing that fits. {Who} {who} the doers, {Place} {Town} {Victim} {Amount} {Count} {Day}. Written the way small papers of 1932 wrote. */
+	/** For the first paper of a town when news.json has nothing that fits. {who} the doers, {where} {place} {victim} {amount} {day}, [one|several] and <he|she|they> as in BCLife::Speak. tools/pressroom.mjs reads this table. */
 	const FStoryForm StoryForms[] = {
-		{ EBCDeed::BankRobbery, 1, TEXT("{Who} TAKE {Amount} FROM {Place}"), TEXT("{who} walked into {place} {day} and walked out with {amount}. A teller, who was made to lie on the floor, said the bandits were polite. Officers have a description of them.") },
-		{ EBCDeed::BankRobbery, 1, TEXT("{Place} LOOTED; {Who} NAMED BY WITNESSES"), TEXT("Witnesses picked {who} from photographs after the robbery of {place} {day}. The loss is put at {amount}. A line of depositors formed before noon. The bank has asked them to be patient.") },
-		{ EBCDeed::BankRobbery, 2, TEXT("MASKED BANDITS EMPTY {Place}"), TEXT("Persons unknown robbed {place} {day} of {amount}. Nobody saw a face. Several saw the guns. The sheriff asks anyone who noticed a strange car to telephone him.") },
-		{ EBCDeed::Robbery, 1, TEXT("{Who} HOLD UP {Place}"), TEXT("{who} held up {place} {day} and drove off with {amount}. The owner said it was all the money he had in the store.") },
-		{ EBCDeed::Robbery, 2, TEXT("HOLD-UP AT {Place}"), TEXT("Somebody took {amount} from {place} {day} at the point of a gun. The owner has hired a guard with a shotgun.") },
-		{ EBCDeed::Mugging, 0, TEXT("ROBBED IN BROAD STREET"), TEXT("{victim} was robbed of money {where} {day}. The police advise citizens not to carry much money.") },
-		{ EBCDeed::Assault, 0, TEXT("{Victim} BEATEN"), TEXT("{victim} was beaten up {where} {day}. Neighbors are helping the family.") },
-		{ EBCDeed::Murder, 1, TEXT("{Victim} SLAIN; {Who} SOUGHT"), TEXT("{victim} was killed {where} {day}. Those who were there name {who}. The county has offered a reward, and the family has asked to be left alone.") },
-		{ EBCDeed::Murder, 2, TEXT("{Victim} FOUND DEAD"), TEXT("{victim} was found dead of gunshot wounds {where} {day}. Nobody has come forward. The coroner asks anyone who saw something to come forward.") },
-		{ EBCDeed::OfficerKilled, 1, TEXT("OFFICER SHOT DOWN; {Who} HUNTED IN FOUR STATES"), TEXT("An officer of the law was shot {where} {day}. {who} are named in the warrant. He had eleven years of service and a boy who wanted to be a policeman. Every county on the road has been wired.") },
-		{ EBCDeed::OfficerKilled, 2, TEXT("OFFICER KILLED, SLAYER UNKNOWN"), TEXT("An officer was killed {where} {day}. The department will bury him on Saturday. Stores along the route will close during the funeral.") },
-		{ EBCDeed::Arson, 0, TEXT("{Place} BURNS"), TEXT("Fire gutted {place} {day}. The roof had already fallen in when the fire engine arrived. The marshal found a gasoline can and believes the fire was set.") },
-		{ EBCDeed::Explosion, 0, TEXT("BLAST AT {Place}"), TEXT("A charge of dynamite went off at {place} {day}. Windows were broken for two blocks. Nobody was killed.") },
-		{ EBCDeed::RunOver, 0, TEXT("STRUCK BY SPEEDING CAR"), TEXT("{victim} was struck by an automobile {where} {day}. The driver did not stop. Witnesses say the car was going very fast.") },
-		{ EBCDeed::HostageTaken, 0, TEXT("TAKEN AT GUNPOINT"), TEXT("{victim} was kidnapped at gunpoint {where} {day}. Officers followed as far as the county line.") },
-		{ EBCDeed::HostageFreed, 0, TEXT("HOSTAGE HOME, UNHARMED"), TEXT("{victim} came home unhurt {day}. The kidnappers had even given them money for the bus.") },
-		{ EBCDeed::Kindness, 1, TEXT("BANDITS PAY POOR FAMILY'S BILLS"), TEXT("People {where} say that {who} left money for them and asked for nothing. The pastor said it was still stolen money.") },
-		{ EBCDeed::Kindness, 2, TEXT("MONEY LEFT AT DOOR BY STRANGER"), TEXT("A sum of money was left {where} {day} by somebody who did not give a name. The sheriff is asking where the money came from.") },
-		{ EBCDeed::Escape, 1, TEXT("{Who} SLIP THE NET AGAIN"), TEXT("Police lost {who} {where} {day} after a chase that cost the county two fenders and a mailbox. The search goes on.") },
-		{ EBCDeed::Arrest, 1, TEXT("{Who} BEHIND BARS"), TEXT("{who} was locked up {day}. A crowd stood outside the jail until dark.") },
-		{ EBCDeed::Betrayal, 1, TEXT("LAW ACTS ON TIP; NEST OF {Who} RAIDED"), TEXT("Officers went {where} {day} after a call from a citizen who asks not to be named. {who} had left shortly before.") }
+		{ EBCDeed::BankRobbery, 1, TEXT("{who} [TAKES|TAKE] {amount} FROM {place}"), TEXT("{who} robbed {place} {day} and took {amount}. Officers have a description.") },
+		{ EBCDeed::BankRobbery, 1, TEXT("{place} ROBBED; POLICE NAME {who}"), TEXT("{place} was robbed {day}. From what witnesses told them, the police believe that it was {who}. The loss is put at {amount}. The bank has asked its customers to be patient.") },
+		{ EBCDeed::BankRobbery, 2, TEXT("{place} ROBBED; NOBODY SAW A FACE"), TEXT("Somebody robbed {place} of {amount} {day}. Nobody saw a face. The sheriff asks anyone who noticed a strange car to telephone him.") },
+		{ EBCDeed::Robbery, 1, TEXT("{who} [HOLDS|HOLD] UP {place}"), TEXT("{who} held up {place} {day} and drove off with {amount}. The owner said it was all the money there was.") },
+		{ EBCDeed::Robbery, 2, TEXT("HOLDUP AT {place}"), TEXT("Somebody with a gun took {amount} from {place} {day}. The sheriff asks anyone who noticed a strange car to telephone him.") },
+		{ EBCDeed::Mugging, 0, TEXT("<MAN|WOMAN|PEOPLE> ROBBED IN THE STREET"), TEXT("{victim} was robbed {where} {day}. The police advise people not to carry much money.") },
+		{ EBCDeed::Assault, 0, TEXT("{victim} BEATEN"), TEXT("{victim} was beaten {where} {day}. Neighbors are helping the family.") },
+		{ EBCDeed::Murder, 1, TEXT("{victim} KILLED; {who} SOUGHT"), TEXT("{victim} <was|were> killed {where} {day}. Those who were there name {who}. The county has offered a reward, and the family has asked to be left alone.") },
+		{ EBCDeed::Murder, 2, TEXT("{victim} FOUND DEAD"), TEXT("{victim} <was|were> found dead {where} {day}. The coroner asks anyone who saw something to come forward.") },
+		{ EBCDeed::OfficerKilled, 1, TEXT("OFFICER KILLED; {who} HUNTED"), TEXT("An officer of the law was killed {where} {day}. {who} [is|are] named in the warrant. Every county on the road has been wired.") },
+		{ EBCDeed::OfficerKilled, 2, TEXT("OFFICER KILLED; NOBODY KNOWS BY WHOM"), TEXT("An officer was killed {where} {day}. The department will bury him on Saturday. Stores along the route will close during the funeral.") },
+		{ EBCDeed::Arson, 0, TEXT("FIRE {where}"), TEXT("There was a fire {where} {day}. The roof had already fallen in when the fire engine arrived. The marshal found a gasoline can and believes the fire was set.") },
+		{ EBCDeed::Explosion, 0, TEXT("EXPLOSION {where}"), TEXT("A charge of dynamite went off {where} {day}. Windows were broken in the houses nearby.") },
+		{ EBCDeed::RunOver, 0, TEXT("{victim} STRUCK BY CAR"), TEXT("{victim} was struck by a car {where} {day}. The driver did not stop. Witnesses say the car was going very fast.") },
+		{ EBCDeed::HostageTaken, 0, TEXT("{victim} TAKEN AT GUNPOINT"), TEXT("{victim} was taken away at gunpoint {where} {day}. The police ask anyone who saw the car to telephone them.") },
+		{ EBCDeed::HostageFreed, 0, TEXT("HOSTAGE HOME, UNHARMED"), TEXT("{victim} came home unhurt {day}. The family has asked to be left alone.") },
+		{ EBCDeed::Kindness, 1, TEXT("OUTLAWS' MONEY HELPS FAMILY"), TEXT("People {where} say that {who} gave money to a family there and asked for nothing. The pastor said it was still stolen money.") },
+		{ EBCDeed::Kindness, 2, TEXT("MONEY FROM A STRANGER"), TEXT("Somebody gave money away {where} {day} and did not give a name. The sheriff is asking where the money came from.") },
+		{ EBCDeed::Escape, 1, TEXT("{who} [GETS|GET] AWAY AGAIN"), TEXT("Police lost {who} {where} {day} after a chase. The search goes on.") },
+		{ EBCDeed::Escape, 2, TEXT("CAR OUTRUNS POLICE"), TEXT("Police chased a car {where} {day} and lost it. Nobody could read the license plate.") },
+		{ EBCDeed::Threat, 1, TEXT("{who} THREATENED <MAN|WOMAN|PEOPLE> WITH GUN"), TEXT("{victim} was threatened with a gun {where} {day}. Witnesses say that it was {who}.") },
+		{ EBCDeed::Threat, 2, TEXT("<MAN|WOMAN|PEOPLE> THREATENED WITH GUN"), TEXT("{victim} was threatened with a gun {where} {day}. The police do not know who did it.") },
+		{ EBCDeed::Arrest, 1, TEXT("{who} BEHIND BARS"), TEXT("{who} [was|were] locked up {day}. A crowd stood outside the jail until dark.") },
+		{ EBCDeed::Betrayal, 1, TEXT("POLICE ACT ON TIP, FIND {who} GONE"), TEXT("Officers went out {day} after a call from a citizen who asks not to be named. They searched {where}. {who} had left shortly before.") }
 	};
 
-	FString Capitals(const FString& Text)
+	struct FRadioForm
 	{
-		return Text.ToUpper();
+		EBCDeed Deed;
+		/** As in FStoryForm. */
+		int32 Known;
+		const TCHAR* Text;
+	};
+
+	/** What the announcer reads, with the same tokens. tools/pressroom.mjs reads this table too. */
+	const FRadioForm RadioForms[] = {
+		{ EBCDeed::BankRobbery, 1, TEXT("There was a bank robbery {where}. The bank has lost {amount}. Police are looking for {who}.") },
+		{ EBCDeed::BankRobbery, 2, TEXT("There was a bank robbery {where}. The bank has lost {amount}. Nobody saw a face.") },
+		{ EBCDeed::Robbery, 1, TEXT("There was a holdup {where}. Witnesses say it was {who}. Keep your doors locked, friends.") },
+		{ EBCDeed::Robbery, 2, TEXT("There was a holdup {where}. The police don't know yet who did it. Keep your doors locked, friends.") },
+		{ EBCDeed::Murder, 1, TEXT("We are sorry to report that {victim} has been killed {where}. Officers want to speak to {who}.") },
+		{ EBCDeed::Murder, 2, TEXT("We are sorry to report that {victim} has been killed {where}. The police don't know yet who did it.") },
+		{ EBCDeed::OfficerKilled, 1, TEXT("An officer has been killed {where}. The police are looking for {who}. If you see [him|her|them], stay away and call the police.") },
+		{ EBCDeed::OfficerKilled, 2, TEXT("An officer has been killed {where}. The police are watching every road.") },
+		{ EBCDeed::Arson, 0, TEXT("There has been a big fire {where}. The smoke could be seen from the highway.") },
+		{ EBCDeed::Explosion, 0, TEXT("If you heard an explosion, that was dynamite. It went off {where}.") },
+		{ EBCDeed::HostageTaken, 0, TEXT("{victim} was taken away at gunpoint {where}. If you see <him|her|them>, don't go near the car. Call the police.") },
+		{ EBCDeed::HostageFreed, 0, TEXT("Here's some good news. {victim} is home and isn't hurt.") },
+		{ EBCDeed::Escape, 1, TEXT("The police have lost {who} again. It happened {where}. The search goes on.") },
+		{ EBCDeed::Arrest, 1, TEXT("{who} [has|have] been arrested. The police have confirmed it.") },
+		{ EBCDeed::Kindness, 0, TEXT("Somebody has been paying other people's bills {where}. This next song is for whoever it was.") },
+		{ EBCDeed::Betrayal, 1, TEXT("After a call from a citizen, the police went out to arrest {who}. They searched {where} and got there too late.") }
+	};
+
+	/** Those whose names are in the story, or as many as were seen. */
+	BCLife::EVoice DoersOf(const FBCPublicFact& Fact)
+	{
+		return Fact.Names.Num() > 0 ? BCLife::VoiceOf(Fact.Names) : Fact.Doers > 1 ? BCLife::EVoice::Several : BCLife::EVoice::Somebody;
 	}
 }
 
@@ -132,24 +166,26 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 		}
 	}
 	static const TCHAR* const Weekdays[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
-	static const TCHAR* const Numbers[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
 	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
 	Story.Headline = Chosen->Headline;
 	Story.Body = Chosen->Body;
+	const BCLife::EVoice Doers = DoersOf(Fact);
+	const BCLife::EVoice Whom = BCLife::VoiceOfName(this, !Fact.DeadName.IsEmpty() ? Fact.DeadName : GetResidentName(Fact.Victim));
 	for (FString* Text : { &Story.Headline, &Story.Body })
 	{
 		const bool bHead = Text == &Story.Headline;
 		const auto Put = [Text, bHead](const TCHAR* Key, const FString& Value)
 		{
-			const FString Word = bHead ? Capitals(Value) : Value;
-			Text->ReplaceInline(Key, *Word, ESearchCase::CaseSensitive);
+			BCLife::PutWord(*Text, Key, Value, bHead);
 		};
+		BCLife::Speak(*Text, Doers, Whom);
 		Put(TEXT("{o}"), WhoText(Fact));
-		Put(TEXT("{place}"), BCLife::PlaceName(this, Fact.Place));
+		Put(TEXT("{place}"), BCLife::PlaceText(this, Fact.Place));
 		Put(TEXT("{town}"), BCLife::PlaceName(this, Fact.Town.IsNone() ? FName(TEXT("dallas")) : Fact.Town));
 		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
 		Put(TEXT("{victim}"), !Fact.DeadName.IsEmpty() ? Fact.DeadName : GetResidentName(Fact.Victim));
-		Put(TEXT("{n}"), Numbers[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
+		Put(TEXT("{robbers}"), Fact.Doers > 1 ? FString(TEXT("robbers")) : FString(TEXT("a robber")));
+		Put(TEXT("{n}"), CountWords[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
 		Put(TEXT("{day}"), Weekdays[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)]);
 	}
 	return Story;
@@ -170,8 +206,9 @@ void UBCLifeStateComponent::ReadPaper(const FBCPaper& Paper, bool bFirstPaper, T
 		int32 Day = Fact.PrintDay + (bHere ? 0 : 1);
 		if (Paper.bWeekly && !bFirstPaper)
 		{
-			// Out on Fridays. Day 0 was a Tuesday, so Fridays are days 3, 10, 17...
-			Day += (3 - Day % 7 + 7) % 7;
+			// Out on Fridays. 1 March 1932 was a Tuesday, so Fridays are days 3, 10, 17 of the calendar, also counted backwards.
+			const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+			Day += ((3 - (Calendar ? Calendar->GetDateOfDay(Day) : Day)) % 7 + 7) % 7;
 		}
 		if (Day > Today)
 		{
@@ -280,10 +317,10 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 		if (Fits.Num() > 0)
 		{
 			const FStoryForm& Form = *Fits[BCLife::Hash(static_cast<uint32>(Fact.Id), 77) % static_cast<uint32>(Fits.Num())];
-			const FString Place = BCLife::PlaceName(this, Fact.Place);
+			const FString Place = BCLife::PlaceText(this, Fact.Place);
 			const FString Who = WhoText(Fact);
 			const bool bVictimKnown = !Fact.Victim.IsNone();
-			const FString Victim = !Fact.DeadName.IsEmpty() && (bVictimKnown || Fact.Amount <= 1) ? Fact.DeadName : bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString::Printf(TEXT("%d people"), Fact.Amount) : FString(TEXT("a citizen"));
+			const FString Victim = !Fact.DeadName.IsEmpty() && (bVictimKnown || Fact.Amount <= 1) ? Fact.DeadName : bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString(Fact.Amount < 7 ? CountWords[Fact.Amount - 1] : TEXT("many")) + TEXT(" people") : FString(TEXT("a man"));
 			// The day of the week, as it stood in the first line.
 			const ABCGameState* Clock = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
 			const int32 Lived = FMath::FloorToInt32(Fact.Hours / 24.f);
@@ -291,7 +328,7 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 			static const TCHAR* const Days[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
 			const int32 Hour = Date.GetHour();
 			const FString Day = FString::Printf(TEXT("on %s %s"), Days[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)], Hour < 5 ? TEXT("before dawn") : Hour < 12 ? TEXT("morning") : Hour < 18 ? TEXT("afternoon") : TEXT("night"));
-			const FString Amount = Fact.Amount > 0 ? BCLife::Money(Fact.Amount) : FString(TEXT("an amount that was not given out"));
+			const FString Amount = Fact.Amount > 0 ? BCLife::Money(Fact.Amount) : FString(TEXT("an unknown amount"));
 
 			Story.Headline = Form.Headline;
 			Story.Body = Form.Body;
@@ -300,27 +337,15 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 				const bool bHead = Text == &Story.Headline;
 				const auto Put = [Text, bHead](const TCHAR* Key, const FString& Value)
 				{
-					const FString Word = bHead ? Capitals(Value) : Value;
-					Text->ReplaceInline(Key, *Word, ESearchCase::IgnoreCase);
+					BCLife::PutWord(*Text, Key, Value, bHead);
 				};
+				BCLife::Speak(*Text, DoersOf(Fact), Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 && !bVictimKnown ? BCLife::EVoice::Several : BCLife::VoiceOfName(this, Victim));
 				Put(TEXT("{who}"), Who);
-				Put(TEXT("{where}"), Place.IsEmpty() ? FString(TEXT("on the open road")) : TEXT("at ") + Place);
+				Put(TEXT("{where}"), BCLife::WhereText(this, Fact.Place));
 				Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a roadside store")) : Place);
 				Put(TEXT("{victim}"), Victim);
 				Put(TEXT("{amount}"), bHead && Fact.Amount <= 0 ? FString(TEXT("cash")) : Amount);
 				Put(TEXT("{day}"), Day);
-				if (!bHead && Text->Len() > 0)
-				{
-					(*Text)[0] = FChar::ToUpper((*Text)[0]);
-				}
-			}
-			// One bandit takes, two take.
-			if (Fact.Names.Num() == 1)
-			{
-				Story.Headline.ReplaceInline(TEXT(" TAKE "), TEXT(" TAKES "), ESearchCase::CaseSensitive);
-				Story.Headline.ReplaceInline(TEXT(" HOLD UP "), TEXT(" HOLDS UP "), ESearchCase::CaseSensitive);
-				Story.Headline.ReplaceInline(TEXT(" SLIP THE "), TEXT(" SLIPS THE "), ESearchCase::CaseSensitive);
-				Story.Body.ReplaceInline(TEXT(" are named in the warrant"), TEXT(" is named in the warrant"), ESearchCase::CaseSensitive);
 			}
 		}
 	}
@@ -334,44 +359,29 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 
 FString UBCLifeStateComponent::ComposeRadio(const FBCPublicFact& Fact) const
 {
-	const FString Place = BCLife::PlaceName(this, Fact.Place);
-	const FString Where = Place.IsEmpty() ? FString(TEXT("on the open road")) : TEXT("at ") + Place;
-	const FString Who = WhoText(Fact);
-	const FString Victim = !Fact.DeadName.IsEmpty() ? Fact.DeadName : Fact.Victim.IsNone() ? FString(TEXT("a man")) : GetResidentName(Fact.Victim);
-	switch (Fact.Deed)
-	{
-	case EBCDeed::BankRobbery:
-		return FString::Printf(TEXT("The robbery %s. The bank gives the loss as %s. %s."), *Where, Fact.Amount > 0 ? *BCLife::Money(Fact.Amount) : TEXT("still being counted"), Fact.Names.Num() > 0 ? *(TEXT("Police are looking for ") + Who) : TEXT("Nobody saw a face"));
-	case EBCDeed::Robbery:
-		return FString::Printf(TEXT("There was a hold-up %s by %s. Keep your doors locked, friends."), *Where, *Who);
-	case EBCDeed::Murder:
-		return FString::Printf(TEXT("We are sorry to report that %s has been killed %s. %s"), *Victim, *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("Officers want to speak to %s."), *Who) : TEXT("The police don't know yet who did it."));
-	case EBCDeed::OfficerKilled:
-		return FString::Printf(TEXT("An officer has been shot dead %s. %s"), *Where, Fact.Names.Num() > 0 ? *FString::Printf(TEXT("The police are looking for %s. Don't go near them."), *Who) : TEXT("The police are watching every road."));
-	case EBCDeed::Arson:
-		return FString::Printf(TEXT("There's a big fire tonight %s. The smoke can be seen from the highway."), *Where);
-	case EBCDeed::Explosion:
-		return FString::Printf(TEXT("If you heard an explosion, that was dynamite, %s."), *Where);
-	case EBCDeed::HostageTaken:
-		return FString::Printf(TEXT("%s has been taken by armed persons %s. If you see them, don't go near them. Call the police."), *Victim, *Where);
-	case EBCDeed::HostageFreed:
-		return FString::Printf(TEXT("Here's some good news. %s is home and isn't hurt."), *Victim);
-	case EBCDeed::Escape:
-		return FString::Printf(TEXT("The police have lost %s again, %s. The search goes on."), *Who, *Where);
-	case EBCDeed::Arrest:
-		return FString::Printf(TEXT("%s has been arrested. The police have confirmed it."), *Who);
-	case EBCDeed::Kindness:
-		return FString::Printf(TEXT("And somebody has been paying other people's bills %s. This next song is for them, whoever they are."), *Where);
-	case EBCDeed::Betrayal:
-		return FString::Printf(TEXT("After a call from a citizen, the police went %s to arrest %s. They got there too late."), *Where, *Who);
-	case EBCDeed::Mission:
+	if (Fact.Deed == EBCDeed::Mission)
 	{
 		const FBCNewsStory Story = MissionStory(Fact);
 		return Story.Body.IsEmpty() ? Story.Headline : Story.Body;
 	}
-	case EBCDeed::Story:
+	if (Fact.Deed == EBCDeed::Story)
+	{
 		return Fact.Body.IsEmpty() ? Fact.Headline : Fact.Body;
-	default:
-		return FString();
 	}
+	const FString Victim = !Fact.DeadName.IsEmpty() ? Fact.DeadName : Fact.Victim.IsNone() ? FString(TEXT("a man")) : GetResidentName(Fact.Victim);
+	for (const FRadioForm& Form : RadioForms)
+	{
+		if (Form.Deed != Fact.Deed || (Form.Known != 0 && (Form.Known == 1) != (Fact.Names.Num() > 0)))
+		{
+			continue;
+		}
+		FString Text = Form.Text;
+		BCLife::Speak(Text, DoersOf(Fact), BCLife::VoiceOfName(this, Victim));
+		BCLife::PutWord(Text, TEXT("{who}"), WhoText(Fact));
+		BCLife::PutWord(Text, TEXT("{where}"), BCLife::WhereText(this, Fact.Place));
+		BCLife::PutWord(Text, TEXT("{victim}"), Victim);
+		BCLife::PutWord(Text, TEXT("{amount}"), Fact.Amount > 0 ? BCLife::Money(Fact.Amount) : FString(TEXT("an unknown amount")));
+		return Text;
+	}
+	return FString();
 }

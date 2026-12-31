@@ -308,6 +308,20 @@ void FBCNPCAnimProxy::Shape(FCompactPose& Pose)
 		return;
 	}
 
+	if (Frame.Sinks > 0.1f)
+	{
+		// Down and ahead, back against the seat; the knees come up.
+		const float Share = Frame.Sinks / 9.f;
+		Bend.Move(Hips, NPCUp * -Frame.Sinks + NPCFront * (Frame.Sinks * 0.6));
+		Bend.Turn(Spine, TurnAbout(NPCRight, -14.f * Share));
+		Bend.Turn(Neck, TurnAbout(NPCRight, 13.f * Share));
+		for (int32 Side = 0; Side < 2 && Bend.Has(ThighL) && Bend.Has(ThighR) && Bend.Has(ShinL) && Bend.Has(ShinR); ++Side)
+		{
+			Bend.Turn(ThighL + Side, TurnAbout(NPCRight, -10.f * Share));
+			Bend.Turn(ShinL + Side, TurnAbout(NPCRight, 10.f * Share));
+		}
+	}
+
 	// The legs go where the person goes, the chest looks where they look.
 	const FQuat Lean = TurnAbout(NPCFront, -Frame.LeanSide) * TurnAbout(NPCRight, Frame.LeanForward);
 	if (FMath::Abs(Frame.Warp) > 0.5f || FMath::Abs(Frame.LeanSide) > 0.2f || FMath::Abs(Frame.LeanForward) > 0.2f)
@@ -537,7 +551,7 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	Frame.Pain = FMath::Max(0.f, Frame.Pain - DeltaSeconds * 1.5f);
 	Frame.bShape = Motion.bNear;
 	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
-	Frame.bPlant = Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
+	Frame.bPlant = Motion.bFeet && Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
 	if (!Motion.bNear)
 	{
 		return;
@@ -551,14 +565,15 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	const float Off = FMath::FindDeltaAngleDegrees(GaitTurned, Motion.Direction);
 	Ease(Frame.Warp, Motion.bOnFeet && Motion.Speed > 25.f ? FMath::Clamp(Off, -50.f, 50.f) : 0.f, 9.f);
 	Ease(Frame.Stoop, Motion.bOnFeet ? Habit.Stoop : Habit.Stoop * 0.5f, 4.f);
-	Ease(Frame.Tilt, Habit.Tilt, 4.f);
+	Ease(Frame.Tilt, Habit.Tilt + Motion.MoodTilt, 4.f);
+	Ease(Frame.Sinks, Motion.Sinks, 5.f);
 	Ease(Frame.AimPitch, FMath::Clamp(Motion.AimPitch, -50.f, 50.f), 14.f);
 
 	// The eyes jump, the head follows and never quite arrives: the eyes keep the rest.
 	const float Yaw = Motion.bLook ? FMath::Clamp(Motion.LookYaw, -95.f, 95.f) : 0.f;
 	const float Pitch = Motion.bLook ? FMath::Clamp(Motion.LookPitch, -35.f, 40.f) : 0.f;
 	const float HeadYaw = FMath::Clamp(Yaw * 0.82f, -76.f, 76.f);
-	const float HeadPitch = FMath::Clamp(Pitch * 0.7f, -24.f, 26.f);
+	const float HeadPitch = FMath::Clamp(Pitch * 0.7f + Motion.MoodNod, -24.f, 26.f);
 	const float Speed = Motion.bLook ? 6.5f : 3.f;
 	Ease(Frame.HeadYaw, HeadYaw, Speed);
 	Ease(Frame.HeadPitch, HeadPitch, Speed);

@@ -22,11 +22,13 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "InputKeyEventArgs.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/App.h"
@@ -260,6 +262,13 @@ void FBCSliceBot::CloseWrongPage() const
 {
 	// E may have opened something else than the mission wanted. An open page would swallow every key from then on.
 	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
+	const ABCMissionRun* Now = Run();
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	if (Screen && Screen->GetPage() == EBCUIPage::Choice && Now && (Now->Ballot.Kind == EBCBallotKind::Choice || Now->Ballot.Kind == EBCBallotKind::Wait))
+	{
+		// The question of the next step. Put away, it would come back only after 20 seconds, and its number key would seem dead.
+		return;
+	}
 	if (Window.IsValid() && FindTopPage(Window.ToSharedRef(), 0).IsValid())
 	{
 		UE_LOG(LogBC, Display, TEXT("Slice: a page was open that nobody asked for, closed. %s"), *Seen);
@@ -439,7 +448,7 @@ APawn* FBCSliceBot::BringCar(const FVector& Near) const
 	}
 	APawn* Close = Vehicles->FindVehicle(Near, 2500.f);
 	const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Close);
-	if (Car && !BCMissionWorld::IsWrecked(Close) && !Car->GetOccupant(0))
+	if (Car && !BCMissionWorld::IsWrecked(Close) && !Car->GetOccupant(0) && !Car->IsTeam())
 	{
 		return Close;
 	}
@@ -453,6 +462,30 @@ APawn* FBCSliceBot::BringCar(const FVector& Near) const
 }
 
 // ---------------------------------------------------------------- the course
+
+void FBCSliceBot::MeasurePolice()
+{
+	const APlayerState* Me = Player() ? ToRawPtr(Player()->PlayerState) : nullptr;
+	const IBCLawPlayerInterface* File = Me ? IBCLawPlayerInterface::Get(Me) : nullptr;
+	if (!File)
+	{
+		return;
+	}
+	const double Now = Clock();
+	float Metres = 0.f;
+	float Bearing = 0.f;
+	if (File->GetStars() >= 1.f)
+	{
+		StarsAt = StarsAt > 0.0 ? StarsAt : Now;
+		OfficerAt = OfficerAt <= 0.0 && File->GetLawWarning(Metres, Bearing) ? Now : OfficerAt;
+	}
+	else if (StarsAt > 0.0)
+	{
+		// No verdict: numbers only.
+		UE_LOG(LogBC, Display, TEXT("SLICE measured: the stars fell %.0f s after they came, the first officer was near after %.0f s"), Now - StarsAt, OfficerAt > 0.0 ? OfficerAt - StarsAt : -1.0);
+		StarsAt = OfficerAt = 0.0;
+	}
+}
 
 bool FBCSliceBot::Tick()
 {
@@ -494,6 +527,7 @@ bool FBCSliceBot::Tick()
 		else
 		{
 			TickMission();
+			MeasurePolice();
 		}
 		break;
 	case EPhase::Drive:
@@ -796,6 +830,13 @@ void FBCSliceBot::TickMission()
 void FBCSliceBot::CloseStep()
 {
 	ReleaseAll();
+	if (const ABCMissionRun* Now = Run(); Now && Stage != INDEX_NONE && Now->LostParts > LostSeen)
+	{
+		// The time ran out, and the story went on another way. That is not done.
+		bHelped = true;
+		Doubt += TEXT("lost, and the story goes on without it. ") + Seen;
+	}
+	LostSeen = Run() ? Run()->LostParts : 0;
 	if (Stage != INDEX_NONE && bHelped)
 	{
 		CloseWrongPage();
@@ -1308,7 +1349,16 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 	{
 		Say(bEnough, FString::Printf(TEXT("the drawers give the money: $%.2f of $%.2f, "), Robbery ? Robbery->Taken / 100.0 : 0.0, static_cast<double>(Def.MinMoney)) + Seen);
 		const FVector Door = Place->GetDoorLocation();
-		MoveAll(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 1500.0, Door);
+		// 15 m along the street and not across it: over there stands the next house.
+		const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+		const FVector Along(-Out.Y, Out.X, 0.0);
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(World());
+		FVector Spot = Door + Out * 600.0 + Along * 1350.0;
+		if (Buildings && Buildings->GetBuildingAt(Spot + FVector(0.0, 0.0, 100.0)))
+		{
+			Spot = Door + Out * 600.0 - Along * 1350.0;
+		}
+		MoveAll(Spot, Door);
 		Part = 3;
 	}
 	else if (bLast)

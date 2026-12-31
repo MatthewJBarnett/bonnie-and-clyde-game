@@ -49,6 +49,8 @@ public:
 	{
 		FString Name;
 		FString Trade;
+		/** Earns for a family of the ripples: named only through them. */
+		bool bFamily = false;
 	};
 
 	void Load(UBCDataSubsystem& Files);
@@ -84,11 +86,13 @@ private:
 namespace BCLegend
 {
 	/** Puts the words in place of {tokens}. */
-	inline void Put(FString& Text, const TCHAR* Token, const FString& Word) { Text.ReplaceInline(Token, *Word, ESearchCase::CaseSensitive); }
+	inline void Put(FString& Text, const TCHAR* Token, const FString& Word) { BCLife::PutWord(Text, Token, Word); }
 	/** "ten past four in the afternoon" is for novelists: "4:10 p.m., Tuesday". */
 	FString TimeText(const UObject* Context, float Hours);
 	/** ford_v8_b400 as people say it. */
 	FString CarText(FName Model);
+	/** The clothes as a witness says them: "work clothes", from items.json. */
+	FString CoatText(const UObject* Context, FName Outfit);
 	/** 0 mornings from five, 1 afternoons from eleven, 2 evenings from five, 3 nights from eleven. */
 	inline int32 PartOf(float Hours) { return FMath::Clamp(FMath::FloorToInt32(FMath::Fmod(FMath::Fmod(Hours, 24.f) + 19.f, 24.f) / 6.f), 0, 3); }
 	const TCHAR* PartText(int32 Part);

@@ -154,6 +154,39 @@ namespace
 		Local.Y = FMath::Clamp(Local.Y, Room->Bounds.Min.Y + Y, Room->Bounds.Max.Y - Y);
 	}
 
+	/** The same for the highest storey: into the room there that is nearest, with the height of its floor. In a house with one storey it is that one. */
+	void MoveIntoTopRoom(const FBCBuildingInfo& Building, FVector& Local)
+	{
+		const FBCBuildingRoom* Best = nullptr;
+		double BestGap = 0.0;
+		for (const FBCBuildingRoom& Room : Building.Rooms)
+		{
+			if (Room.Level <= 0 || !Room.Bounds.IsValid || IsBackRoom(Room.Kind) || (Best && Room.Level < Best->Level))
+			{
+				continue;
+			}
+			const FVector Middle = Room.Bounds.GetCenter();
+			const FVector Half = Room.Bounds.GetExtent();
+			const double Gap = FMath::Max(FMath::Abs(Local.X - Middle.X) - Half.X, 0.0) + FMath::Max(FMath::Abs(Local.Y - Middle.Y) - Half.Y, 0.0);
+			if (!Best || Room.Level > Best->Level || Gap < BestGap)
+			{
+				Best = &Room;
+				BestGap = Gap;
+			}
+		}
+		if (!Best)
+		{
+			MoveIntoRoom(Building, Local);
+			return;
+		}
+		const FVector Extent = Best->Bounds.GetExtent();
+		const double X = FMath::Min(80.0, Extent.X);
+		const double Y = FMath::Min(80.0, Extent.Y);
+		Local.X = FMath::Clamp(Local.X, Best->Bounds.Min.X + X, Best->Bounds.Max.X - X);
+		Local.Y = FMath::Clamp(Local.Y, Best->Bounds.Min.Y + Y, Best->Bounds.Max.Y - Y);
+		Local.Z = Best->Bounds.Min.Z;
+	}
+
 	/** Where a place is in this town, by what it means. False: use the measured point. */
 	bool FromMeaning(const UWorld* World, const FBCPlaceDef& Place, FVector& Out)
 	{
@@ -576,7 +609,7 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 			return false;
 		}
 	}
-	else if (Slot == EBCPlaceSlot::Inside || Slot == EBCPlaceSlot::Roof)
+	else if (Slot == EBCPlaceSlot::Inside || Slot == EBCPlaceSlot::Top || Slot == EBCPlaceSlot::Roof)
 	{
 		// The data was measured on an older town plan: a point just outside the walls means the building beside it.
 		if (const FBCBuildingInfo* Building = FindFootprint(World, InOut, 1800.0))
@@ -590,6 +623,10 @@ bool BCMissionWorld::Ground(const UWorld* World, FVector& InOut, EBCPlaceSlot Sl
 			if (Slot == EBCPlaceSlot::Inside)
 			{
 				MoveIntoRoom(*Building, Local);
+			}
+			else if (Slot == EBCPlaceSlot::Top)
+			{
+				MoveIntoTopRoom(*Building, Local);
 			}
 			InOut = Building->Transform.TransformPositionNoScale(Local);
 			FVector Hit;

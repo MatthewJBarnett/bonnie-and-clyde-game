@@ -1,6 +1,7 @@
 #include "BCMissionDef.h"
 
 #include "BCCoordinates.h"
+#include "BCDates.h"
 #include "BCLog.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -146,7 +147,8 @@ namespace
 	{
 		if (Word == TEXT("road")) { return EBCPlaceSlot::Road; }
 		if (Word == TEXT("in") || Word == TEXT("inside")) { return EBCPlaceSlot::Inside; }
-		if (Word == TEXT("roof") || Word == TEXT("top")) { return EBCPlaceSlot::Roof; }
+		if (Word == TEXT("top")) { return EBCPlaceSlot::Top; }
+		if (Word == TEXT("roof")) { return EBCPlaceSlot::Roof; }
 		if (Word == TEXT("cellar") || Word == TEXT("tunnel") || Word == TEXT("drain") || Word == TEXT("mine")) { return EBCPlaceSlot::Below; }
 		return Default;
 	}
@@ -487,7 +489,7 @@ namespace
 			Spawn.Yaw = static_cast<float>(BCCoordinates::YawFromData(Reader.Number(TEXT("heading"), 0.0)));
 			Spawn.Count = Reader.Int(TEXT("count"), 0);
 			Spawn.Spread = Reader.Float(TEXT("spread"), 4.f);
-			Spawn.Name = Spawn.Type == EBCSpawnType::Pickup ? Reader.String(TEXT("label")) : Reader.String(TEXT("name"));
+			Spawn.Name = Spawn.Type == EBCSpawnType::Pickup ? BCDates::American(Reader.String(TEXT("label"))) : Reader.String(TEXT("name"));
 			Spawn.Behavior = Reader.Name(TEXT("behavior"));
 			Spawn.Weapon = Reader.Name(TEXT("weapon"));
 			Spawn.Faction = Reader.Name(TEXT("faction"));
@@ -627,10 +629,12 @@ namespace
 			FBCFriendDef& Friend = Stage.Friends.AddDefaulted_GetRef();
 			Friend.Task = Inner.String(TEXT("task"));
 			Friend.Who = Inner.Name(TEXT("who"));
+			Friend.Not = Inner.Name(TEXT("not"));
 			Friend.Party = FMath::Max(2, Inner.Int(TEXT("party"), 2));
 			Friend.bWatch = Inner.Bool(TEXT("watch"));
 			Friend.Radius = Inner.Float(TEXT("radius"), 4.f);
 			Friend.Time = Inner.Float(TEXT("time"), 0.f);
+			Friend.Distract = Inner.Float(TEXT("distract"), 0.f);
 			Friend.OnDone = ReadEffects(Inner.Child(TEXT("onDone")), Inner.Where + TEXT(".onDone"), Problems);
 			for (const TSharedPtr<FJsonValue>& Part : Inner.Array(TEXT("steps")))
 			{
@@ -678,12 +682,13 @@ namespace
 		Stage.At = ReadPlace(Reader, TEXT("at"));
 		Stage.Radius = Reader.Float(TEXT("radius"), 0.f);
 		Stage.bStealth = Reader.Bool(TEXT("stealth"));
-		Stage.Title = Reader.String(TEXT("title"));
+		Stage.Title = BCDates::American(Reader.String(TEXT("title")));
 		Stage.Swap = Reader.Name(TEXT("swap"));
 		Stage.Flash = Reader.Name(TEXT("flash"));
 		Stage.Ambient = Reader.Name(TEXT("ambient"));
 		Stage.Fade = Reader.Name(TEXT("fade"));
 		Stage.bSilence = Reader.Bool(TEXT("silence"));
+		Stage.bHush = Reader.Bool(TEXT("hush"));
 		Stage.With = Reader.Name(TEXT("with"));
 		Stage.Lines = ReadLines(Reader, TEXT("lines"));
 		Stage.Prompt = Reader.String(TEXT("prompt"));
@@ -880,14 +885,14 @@ namespace
 		}
 		Reader.Where = Def->Id.ToString();
 		Def->Title = Reader.String(TEXT("title"));
-		Def->Date = Reader.String(TEXT("date"));
+		Def->Date = BCDates::American(Reader.String(TEXT("date")));
 		Def->Chapter = Reader.String(TEXT("chapter"));
 		Def->Theme = Reader.Name(TEXT("theme"));
 		Def->Blurb = Reader.String(TEXT("blurb"));
 		Def->Alike = Reader.Names(TEXT("alike"));
 		Def->Turn = Reader.Int(TEXT("turn"), 0);
 		Def->Epilogue = Reader.String(TEXT("epilogue"));
-		Def->History = Reader.String(TEXT("history"));
+		Def->History = BCDates::American(Reader.String(TEXT("history")));
 		Def->bStory = Reader.String(TEXT("kind")) == TEXT("story");
 		Def->bAuto = Reader.Bool(TEXT("auto"));
 		Def->bEncounter = bEncounter;
@@ -1562,7 +1567,7 @@ void FBCMissionLibrary::Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)>
 		Reader.Where = Def.Id.ToString();
 		Def.Set = Reader.Name(TEXT("set"));
 		Def.Title = Reader.String(TEXT("title"));
-		Def.Text = Reader.String(TEXT("text"));
+		Def.Text = BCDates::American(Reader.String(TEXT("text")));
 		Def.At = ReadPlace(Reader, TEXT("at"));
 		Def.Reward = ReadEffects(Reader.Child(TEXT("reward")), Reader.Where + TEXT(".reward"), Problems);
 		if (!Def.Id.IsNone() && Def.At.IsSet())

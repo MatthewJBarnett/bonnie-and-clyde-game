@@ -1,0 +1,344 @@
+--- a/unreal/BonnieClyde/Source/BCCharacter/Private/BCPlayerController.cpp
++++ b/unreal/BonnieClyde/Source/BCCharacter/Private/BCPlayerController.cpp
+@@ -302,6 +302,8 @@
+ 		Keys->SetContextActive(Local, BCInput::ContextWeapon, true);
+ 		// Left over when the last world ended in the middle of a scene.
+ 		Keys->SetContextActive(Local, BCInput::ContextScene, false);
++		// The keys of a scene come before all others: left over, they would take E, Q and Enter away for good.
++		Keys->SetContextActive(Local, BCInput::ContextMenu, false);
+ 	}
+ 	else if (bInCar == bVehicleContext)
+ 	{
+--- a/unreal/BonnieClyde/Source/BCCharacter/Public/BCPlayerController.h
++++ b/unreal/BonnieClyde/Source/BCCharacter/Public/BCPlayerController.h
+@@ -34,7 +34,7 @@
+ 	/** Server. */
+ 	void SetHomeCharacter(ABCCharacter* NewHome);
+ 	ABCPlayerCameraManager* GetBCCamera() const;
+-	bool IsInputBlocked() const { return InputBlocks.Num() > 0; }
++	virtual bool IsInputBlocked() const override { return InputBlocks.Num() > 0; }
+ 
+ 	// IBCPlayerInterface
+ 	virtual APawn* GetPlayerCharacter() const override;
+--- a/unreal/BonnieClyde/Source/BCCore/Public/Interfaces/BCCharacterInterface.h
++++ b/unreal/BonnieClyde/Source/BCCore/Public/Interfaces/BCCharacterInterface.h
+@@ -217,6 +217,8 @@
+ 	virtual APawn* GetPlayerCharacter() const = 0;
+ 	/** Local. Menus and cutscenes: the character ignores input while any Source blocks it. */
+ 	virtual void SetInputBlocked(FName Source, bool bBlocked) = 0;
++	/** Local. Whoever reads keys of their own asks this first: a page, a scene or a wheel has them. */
++	virtual bool IsInputBlocked() const { return false; }
+ 	/** Local. Degrees; recovers by itself. */
+ 	virtual void AddCameraRecoil(float Pitch, float Yaw) = 0;
+ 	/** Local. 0 to 1. */
+--- a/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
+@@ -673,6 +673,7 @@
+ 			++Person->Refused;
+ 			Person->Fear = FMath::Min(100.f, Person->Fear + 12.f);
+ 			Robbery->Trust -= 25.f;
++			bOutWorked = true; // they said no, and everybody heard it
+ 			return true;
+ 		}
+ 		Say(Pawn, Robbery->Mode == EBCRobberyMode::Con ? TEXT("Of course, sir. This way.") : PickLine(VaultLines, Random));
+--- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractionSubsystem.cpp
+@@ -87,10 +87,8 @@
+ 	/** What marks do when nobody else gives them a meaning. */
+ 	const TCHAR* PlainLabel(FName Kind)
+ 	{
+-		static const TMap<FName, const TCHAR*> Labels = {
+-			{ TEXT("radio"), TEXT("Turn the radio dial") }, { TEXT("dance"), TEXT("Dance") }, { TEXT("wash"), TEXT("Wash up") },
+-			{ TEXT("stove"), TEXT("Warm your hands") }, { TEXT("phone"), TEXT("Use the telephone") }, { TEXT("hide"), TEXT("Hide here") }
+-		};
++		// Only what somebody answers: a telephone, a radio and a hiding place promised something and did nothing. The telephone has its prompt from BCLife.
++		static const TMap<FName, const TCHAR*> Labels = { { TEXT("wash"), TEXT("Wash up") }, { TEXT("stove"), TEXT("Warm your hands") } };
+ 		const TCHAR* const* Found = Labels.Find(Kind);
+ 		return Found ? *Found : nullptr;
+ 	}
+@@ -1212,6 +1210,7 @@
+ 	if (Option.Action == TEXT("use_mark"))
+ 	{
+ 		Raise(BCInteractionTags::Used, By, nullptr, Mark.Location, Mark.Kind, static_cast<float>(Mark.Id));
++		OutMessage = Mark.Kind == TEXT("wash") ? Say(TEXT("You wash your hands and your face")) : Say(TEXT("You warm your hands at the stove"));
+ 		return true;
+ 	}
+ 	return false;
+--- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
+@@ -211,9 +211,10 @@
+ 	bKeyDown = true;
+ 	bKeySpent = false;
+ 	KeyTime = 0.f;
+-	if (View.bListOpen)
++	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(GetController());
++	if (View.bListOpen || (Controls && Controls->IsInputBlocked()))
+ 	{
+-		bKeySpent = true; // the page has the word
++		bKeySpent = true; // the page, the scene or the game at the table has the word
+ 	}
+ 	else if (IsOnChair())
+ 	{
+@@ -283,6 +284,11 @@
+ 	{
+ 		SetListOpen(true);
+ 	}
++	else if (View.Options.Num() == 1)
++	{
++		// Tapped where only holding does something.
++		Tell(View.Options[0].Refusal.IsEmpty() ? FText::Format(NSLOCTEXT("BCInteraction", "HoldIt", "Hold the key down: {0}"), View.Options[0].Label) : View.Options[0].Refusal, true);
++	}
+ }
+ 
+ void UBCInteractorComponent::SetListOpen(bool bOpen)
+@@ -412,10 +418,16 @@
+ 
+ bool UBCInteractorComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
+ {
+-	if (Action != TEXT("choice.pick") || Id != TEXT("interact") || Player != GetController())
++	if ((Action != TEXT("choice.pick") && Action != TEXT("choice.leave")) || Id != TEXT("interact") || Player != GetController())
+ 	{
+ 		return false;
+ 	}
++	if (Action == TEXT("choice.leave"))
++	{
++		// The page closes itself. The key is free again at once.
++		View.bListOpen = false;
++		return true;
++	}
+ 	if (View.bListOpen)
+ 	{
+ 		ChooseOption(Amount);
+@@ -539,6 +551,11 @@
+ 	{
+ 		Tell(Message, !bWorked);
+ 	}
++	else if (!bWorked && Serial == Pending && GetService() && GetService()->CanUse(GetPerson()))
++	{
++		// Nobody has said why. A key that does nothing and says nothing looks broken. Whoever let go too early has no Pending any more.
++		Tell(NSLOCTEXT("BCInteraction", "NotNow", "That didn't work. Try again."), true);
++	}
+ 	if (Serial == Pending)
+ 	{
+ 		if (!bWorked)
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp
+@@ -362,7 +362,8 @@
+ 	}
+ 	const bool bScene = Stage->Type == EBCStageType::Cutscene && Run->IsViewer(State);
+ 	const bool bTalk = Stage->Type == EBCStageType::Dialogue;
+-	if (bScene || bTalk)
++	// In a car the key for "Go on" is the handbrake: nothing is promised there.
++	if (bScene || (bTalk && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(State))))
+ 	{
+ 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
+ 		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;
+--- a/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.cpp
+@@ -304,6 +304,11 @@
+ 		}
+ 	}
+ 	bPausedByUs = false;
++	if (IBCPlayerInterface* Player = Pages.IsEmpty() ? nullptr : Cast<IBCPlayerInterface>(Bound.Get()))
++	{
++		// The pages go without a word, and the controller may stay.
++		Player->SetInputBlocked(UISource, false);
++	}
+ 	EventHandles.Reset();
+ 	if (UBCOnlineServiceBase* Online = OnlineSource.Get())
+ 	{
+@@ -911,9 +916,10 @@
+ 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
+ 			}
+ 		}
+-		else if (ChoiceShown != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
++		else if (ChoiceShown != Choice.Id || !bChoicePutAway || (ChoiceAgain <= 0.f && !Choice.bAdvice))
+ 		{
+ 			ChoiceShown = Choice.Id;
++			bChoicePutAway = false;
+ 			ChoiceAgain = 20.f;
+ 			OpenPage(EBCUIPage::Choice);
+ 		}
+@@ -922,6 +928,16 @@
+ 	{
+ 		ChoiceShown = Choice.Id;
+ 		ChoiceAgain = 20.f;
++		bChoicePutAway = false;
++	}
++	else if (Hud.Custody == EBCCustody::Held)
++	{
++		// An officer asks, and his patience has an end: no map, paper or shop lies over that question.
++		const EBCUIPage Top = GetPage();
++		if (Top == EBCUIPage::Shop || Top == EBCUIPage::Map || Top == EBCUIPage::Journal || Top == EBCUIPage::Newspaper || Top == EBCUIPage::Pockets)
++		{
++			PageClosed(Top);
++		}
+ 	}
+ 
+ 	FBCUIShop NewShop;
+@@ -1187,6 +1203,7 @@
+ 		}
+ 		RunAction(TEXT("choice.leave"), Choice.Id);
+ 		ChoiceAgain = 20.f;
++		bChoicePutAway = true;
+ 		break;
+ 	case EBCUIPage::Briefing:
+ 		RunAction(TEXT("mission.decline"), Mission.Id);
+--- a/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.h
++++ b/unreal/BonnieClyde/Source/BCUI/Private/BCUISubsystem.h
+@@ -503,6 +503,8 @@
+ 	bool bOurFlag = false;
+ 	FName ChoiceShown;
+ 	float ChoiceAgain = 0.f;
++	/** By the player. Closed by anybody else, the question comes back at once. */
++	bool bChoicePutAway = false;
+ 	FName ShopShown;
+ 
+ 	float ProviderWait = 0.f;
+--- a/unreal/BonnieClyde/Source/BCUI/Private/SBCPage.cpp
++++ b/unreal/BonnieClyde/Source/BCUI/Private/SBCPage.cpp
+@@ -234,6 +234,13 @@
+ 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+ }
+ 
++FReply SBCPage::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
++{
++	const TSharedPtr<SWidget> Target = FindFocus();
++	const TSharedRef<SWidget> Ear = Target.IsValid() ? Target.ToSharedRef() : StaticCastSharedRef<SWidget>(AsShared());
++	return FReply::Handled().SetUserFocus(Ear, EFocusCause::Mouse);
++}
++
+ void SBCPage::Back()
+ {
+ 	if (UI())
+--- a/unreal/BonnieClyde/Source/BCUI/Private/SBCPage.h
++++ b/unreal/BonnieClyde/Source/BCUI/Private/SBCPage.h
+@@ -81,6 +81,8 @@
+ 	virtual bool SupportsKeyboardFocus() const override { return true; }
+ 	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override;
+ 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
++	/** Beside every button. Without this the click takes the keys away from the page. */
++	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+ 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
+ 
+ protected:
+--- a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSeats.cpp
++++ b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleSeats.cpp
+@@ -324,6 +324,35 @@
+ 	return !Fighter || (Fighter->GetCondition() == EBCCondition::Able && !Fighter->IsBeingHeld());
+ }
+ 
++FString ABCVehicle::WhyShut(const APawn* Pawn) const
++{
++	if (!CanUse(Pawn) || FindSeatOf(Pawn) != INDEX_NONE)
++	{
++		return FString();
++	}
++	if (!bModelReady)
++	{
++		return TEXT("This car isn't ready yet. Try again in a moment.");
++	}
++	if (IsWrecked() || Condition.Has(BCVehicleFlag::Burning))
++	{
++		return IsWrecked() ? TEXT("This car is wrecked.") : TEXT("This car is on fire.");
++	}
++	if (GetVelocity().Size() > 320.0)
++	{
++		return TEXT("The car is moving too fast.");
++	}
++	if (GetActorUpVector().Z < 0.35)
++	{
++		return TEXT("The car is lying on its side, and you can't turn it over.");
++	}
++	if (FindSeatNear(Pawn->GetActorLocation(), false) == INDEX_NONE)
++	{
++		return TEXT("There's no free seat in this car.");
++	}
++	return TEXT("You can't get in from here. Go closer to a door.");
++}
++
+ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
+ {
+ 	const FBCVehicleSpec& Spec = GetSpec();
+--- a/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleUserComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCVehicles/Private/BCVehicleUserComponent.cpp
+@@ -12,6 +12,7 @@
+ #include "Interfaces/BCCharacterInterface.h"
+ #include "Interfaces/BCCombatInterface.h"
+ #include "Interfaces/BCEconomyInterface.h"
++#include "Interfaces/BCMissionsInterface.h"
+ 
+ UBCVehicleUserComponent::UBCVehicleUserComponent()
+ {
+@@ -129,6 +130,23 @@
+ 		return;
+ 	}
+ 
++	const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
++	FBCMissionView Watching;
++	if (Story && Story->GetMissionView(Player->PlayerState, Watching) && Watching.bInCutscene)
++	{
++		// Whoever watches a scene neither gets out nor drives on blind. The weapon wheel and the pages do not stop a car.
++		Held.Add(BCInput::ExitVehicle, true);
++		if (bHornHeld)
++		{
++			bHornHeld = false;
++			ServerHorn(false);
++		}
++		if (Vehicle->FindSeatOf(Person) == 0)
++		{
++			Vehicle->SetDriverInput(FBCDriveInput());
++		}
++		return;
++	}
+ 	const int32 Seat = Vehicle->FindSeatOf(Person);
+ 	if (Pressed(BCInput::ExitVehicle))
+ 	{
+@@ -213,10 +231,22 @@
+ 		return;
+ 	}
+ 	const int32 Chosen = Seat == 255 ? Vehicle->FindSeatNear(Person->GetActorLocation(), true) : Seat;
+-	if (!Vehicle->TryEnter(Person, Chosen) && Seat != 255)
++	// Two friends reached for the same door: the second one gets the next seat.
++	if (!Vehicle->TryEnter(Person, Chosen) && (Seat == 255 || !Vehicle->TryEnter(Person, Vehicle->FindSeatNear(Person->GetActorLocation(), false))))
++	{
++		const FString Why = Vehicle->WhyShut(Person);
++		if (!Why.IsEmpty())
++		{
++			ClientRefused(Why);
++		}
++	}
++}
++
++void UBCVehicleUserComponent::ClientRefused_Implementation(const FString& Why)
++{
++	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(GetPlayer()))
+ 	{
+-		// Two friends reached for the same door: the second one gets the next seat.
+-		Vehicle->TryEnter(Person, Vehicle->FindSeatNear(Person->GetActorLocation(), false));
++		Screen->ShowToast(Why, EBCUITone::Bad, NAME_None, TEXT("interaction"));
+ 	}
+ }
+ 
+--- a/unreal/BonnieClyde/Source/BCVehicles/Public/BCVehicle.h
++++ b/unreal/BonnieClyde/Source/BCVehicles/Public/BCVehicle.h
+@@ -134,6 +134,8 @@
+ 	UBCVehicleVisualsComponent* GetVisuals() const { return Visuals; }
+ 	/** This machine's player is at the wheel. */
+ 	bool IsLocallyDriven() const;
++	/** Server: why this person cannot get in now, in words for the screen. Empty when they are on their way in or sit already. */
++	FString WhyShut(const APawn* Pawn) const;
+ 	bool IsWrecked() const { return Condition.Has(BCVehicleFlag::Wrecked); }
+ 	bool HasOccupants() const;
+ 	/** civilian, police or player. Server. */
+--- a/unreal/BonnieClyde/Source/BCVehicles/Public/BCVehicleUserComponent.h
++++ b/unreal/BonnieClyde/Source/BCVehicles/Public/BCVehicleUserComponent.h
+@@ -48,6 +48,8 @@
+ 	UFUNCTION(Server, Reliable) void ServerCare(bool bOn);
+ 	/** After loading: where the car stands that this player drove last. */
+ 	UFUNCTION(Client, Reliable) void ClientLeftCar(FVector_NetQuantize Where);
++	/** The door stayed shut, and why. */
++	UFUNCTION(Client, Reliable) void ClientRefused(const FString& Why);
+ 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
+ 
+ private:

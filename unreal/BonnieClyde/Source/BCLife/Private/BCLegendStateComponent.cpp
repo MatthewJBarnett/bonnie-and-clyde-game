@@ -285,6 +285,10 @@ FString UBCLegendStateComponent::WhoText(const TArray<FName>& Names, bool bRival
 		}
 	}
 	FString Before;
+	if (Names[0] == TEXT("st_clair"))
+	{
+		return TEXT("the St. Clair gang");
+	}
 	FString Last = BCLife::CastName(this, Names[0]);
 	Last.Split(TEXT(" "), &Before, &Last, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
 	return TEXT("the ") + Last + TEXT(" gang");
@@ -292,15 +296,18 @@ FString UBCLegendStateComponent::WhoText(const TArray<FName>& Names, bool bRival
 
 FString UBCLegendStateComponent::Fill(FString Text, const FBCLegendTale& Tale, bool bCapitals) const
 {
-	const auto Put = [&Text, bCapitals](const TCHAR* Token, const FString& Word) { BCLegend::Put(Text, Token, bCapitals ? Word.ToUpper() : Word); };
-	const FString Place = BCLife::PlaceName(this, Tale.Place);
+	const auto Put = [&Text, bCapitals](const TCHAR* Token, const FString& Word) { BCLife::PutWord(Text, Token, Word, bCapitals); };
+	const FString Place = BCLife::PlaceText(this, Tale.Place);
 	const FString Town = BCLife::PlaceName(this, Tale.Town);
 	const bool bOther = Tale.Names.IsEmpty() && !Tale.bRivals && !Tale.Suspect.IsEmpty();
+	// A gang is one thing with a verb, and several people with a pronoun.
+	const BCLife::EVoice Doers = Text.Contains(TEXT("{n} of them")) || Text.Contains(TEXT("{n} robbers")) ? BCLife::EVoice::Several : bOther ? BCLife::VoiceOfName(this, Tale.Suspect) : Tale.Names.IsEmpty() ? (Tale.bRivals ? BCLife::EVoice::Several : BCLife::EVoice::Somebody) : Tale.Names.Num() > 2 ? BCLife::EVoice::Somebody : BCLife::VoiceOf(Tale.Names);
+	BCLife::Speak(Text, Doers, BCLife::VoiceOfName(this, Tale.Victim));
 	Put(TEXT("{o}"), bOther ? Tale.Suspect : WhoText(Tale.Names, Tale.bRivals));
 	Put(TEXT("{one}"), Tale.Names.Num() > 0 ? BCLife::CastName(this, Tale.Names[0]) : bOther ? Tale.Suspect : FString(TEXT("one of them")));
 	Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a place out on the road")) : Place);
 	Put(TEXT("{town}"), Town.IsEmpty() ? FString(TEXT("the next county")) : Town);
-	Put(TEXT("{amount}"), Tale.Amount > 0 ? BCLife::Money(Tale.Amount) : FString(TEXT("all there was")));
+	Put(TEXT("{amount}"), Tale.Amount > 0 ? BCLife::Money(Tale.Amount) : FString(Tale.Group == TEXT("gift") ? TEXT("some money") : TEXT("everything")));
 	Put(TEXT("{n}"), NumberText(Tale.Count));
 	Put(TEXT("{victim}"), Tale.Victim.IsEmpty() ? FString(TEXT("a man")) : Tale.Victim);
 	StartHigh(Text);
@@ -327,7 +334,8 @@ FString UBCLegendStateComponent::GetRumour(FName Town, int32 Seed) const
 	// At home they were there. Further away it has grown.
 	const int32 Stage = bHome ? FMath::Min<int32>(Tale.Stage, 1) : Tale.Stage;
 	FString Text = GetBook().Pick(FString::Printf(TEXT("rumour/%s/%d/%s"), *Tale.Group.ToString(), Stage, Stage < 2 ? TEXT("plain") : TwistText(Tale.Twist)), Dice);
-	if (!Tale.How.IsNone() && BCLife::Hash01(Dice, 11) < 0.55f)
+	// Whoever stood in line has seen for themselves, and says no more. The rest have heard how it was done.
+	if (Stage > 0 && !Tale.How.IsNone() && BCLife::Hash01(Dice, 11) < 0.55f)
 	{
 		Text += TEXT(" ") + GetBook().Pick(FString::Printf(TEXT("how/%s/%s"), *Tale.How.ToString(), bHome || !Tale.Told.IsNone() ? TEXT("true") : TEXT("false")), Dice);
 	}
@@ -368,7 +376,8 @@ void UBCLegendStateComponent::GetBallad(TArray<FString>& OutVerses) const
 		return;
 	}
 	const FBCLegendStanding All = GetStanding(GangId);
-	const FString Mood = All.Kind == EBCLegendKind::Nobody ? FString(TEXT("famous")) : FString(MoodText(All.Kind));
+	// Without a name it is the song about nobody.
+	const FString Mood = Sung.Last()->Names.IsEmpty() ? FString(TEXT("ghost")) : All.Kind == EBCLegendKind::Nobody ? FString(TEXT("famous")) : FString(MoodText(All.Kind));
 	const uint32 Seed = static_cast<uint32>(Sung[0]->Id);
 	FBCLegendTale Everybody = *Sung.Last();
 	OutVerses.Add(Fill(GetBook().Pick(TEXT("verse/open/") + Mood, Seed), Everybody));
@@ -490,19 +499,19 @@ FBCLegendBill UBCLegendStateComponent::MakeBill(const FBCWordNote& Note, const F
 	{
 		for (const FName Name : Note.Names)
 		{
-			Who += (Who.IsEmpty() ? TEXT("") : TEXT(" and ")) + BCLife::CastName(this, Name);
+			Who += (Who.IsEmpty() ? TEXT("") : Name == Note.Names.Last() ? TEXT(" and ") : TEXT(", ")) + BCLife::CastName(this, Name);
 		}
 	}
 	Bill.Name = Who.IsEmpty() ? FString(TEXT("NAME NOT KNOWN")) : Who.ToUpper();
 	const auto Add = [&](const TCHAR* Part)
 	{
 		FString Text = GetBook().Pick(FString(TEXT("bill/")) + Part, Seed);
-		const FString Place = BCLife::PlaceName(this, Note.Place);
+		const FString Place = BCLife::PlaceText(this, Note.Place);
 		BCLegend::Put(Text, TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a county road")) : Place);
 		BCLegend::Put(Text, TEXT("{time}"), BCLegend::TimeText(this, Note.Hours));
-		BCLegend::Put(Text, TEXT("{car}"), (Note.Look.CarColour.IsNone() ? FString() : Note.Look.CarColour.ToString().Replace(TEXT("_"), TEXT(" ")) + TEXT(" ")) + BCLegend::CarText(Note.Look.CarModel));
+		BCLegend::Put(Text, TEXT("{car}"), (Note.Look.CarColour.IsNone() ? FString() : Note.Look.CarColour.ToString().Replace(TEXT("_"), TEXT(" ")).Replace(TEXT("grey"), TEXT("gray")) + TEXT(" ")) + BCLegend::CarText(Note.Look.CarModel));
 		BCLegend::Put(Text, TEXT("{plate}"), Note.Look.Plate.ToString());
-		BCLegend::Put(Text, TEXT("{coat}"), Note.Look.Outfit.ToString().Replace(TEXT("_"), TEXT(" ")));
+		BCLegend::Put(Text, TEXT("{coat}"), BCLegend::CoatText(this, Note.Look.Outfit));
 		BCLegend::Put(Text, TEXT("{who}"), Note.Who.IsEmpty() ? FString(TEXT("a citizen")) : Note.Who);
 		StartHigh(Text);
 		Bill.Lines.Add(Text);
@@ -528,6 +537,7 @@ FBCLegendBill UBCLegendStateComponent::MakeBill(const FBCWordNote& Note, const F
 	Bill.Reward = FString::Printf(TEXT("$%d REWARD"), Dollars);
 	const FBCLegendStanding Known = Note.Names.Num() > 0 ? GetReputation(Note.Names[0]) : FBCLegendStanding();
 	Bill.Pencil = Known.Kind == EBCLegendKind::Nobody ? FString() : GetBook().Pick(FString(TEXT("bill/")) + MoodText(Known.Kind), Seed);
+	BCLife::Speak(Bill.Pencil, Note.Names.Num() > 0 ? BCLife::VoiceOf(Note.Names) : BCLife::EVoice::Somebody);
 	return Bill;
 }
 
@@ -535,6 +545,7 @@ FString UBCLegendStateComponent::GetPosterText(FName CastId, int32 BountyDollars
 {
 	const FBCLegendStanding Who = GetStanding(CastId);
 	FString Text = GetBook().Pick(FString(TEXT("poster/")) + (Who.Kind == EBCLegendKind::Nobody ? TEXT("famous") : MoodText(Who.Kind)), BCLife::HashName(CastId));
+	BCLife::Speak(Text, BCLife::VoiceOf({ CastId }));
 	BCLegend::Put(Text, TEXT("{o}"), BCLife::CastName(this, CastId).ToUpper());
 	BCLegend::Put(Text, TEXT("{bounty}"), BCLife::Money(BountyDollars * 100));
 	return Text;
@@ -564,9 +575,11 @@ FString UBCLegendStateComponent::NoteText(const FBCWordNote& Note) const
 		const FName Clue = !Note.Look.Plate.IsNone() ? FName(TEXT("plate")) : Note.Look.HasCar() ? FName(TEXT("car")) : Note.bFace ? FName(TEXT("face")) : Note.Look.bMasked ? FName(TEXT("mask")) : !Note.Look.Outfit.IsNone() ? FName(TEXT("coat")) : FName(TEXT("nothing"));
 		Text += TEXT(" \"") + GetBook().Pick(TEXT("look/") + Clue.ToString(), Seed) + TEXT("\"");
 	}
-	const FString Place = BCLife::PlaceName(this, Note.Place);
+	const FString Place = BCLife::PlaceText(this, Note.Place);
+	const bool bBulletin = FCString::Strcmp(What, TEXT("bulletin")) == 0;
+	BCLife::Speak(Text, !Note.Suspect.IsEmpty() ? BCLife::VoiceOfName(this, Note.Suspect) : Note.Names.Num() > 2 || Note.Names.IsEmpty() ? BCLife::EVoice::Somebody : BCLife::VoiceOf(Note.Names));
 	const auto Put = [&Text](const TCHAR* Token, const FString& Word) { BCLegend::Put(Text, Token, Word); };
-	Put(TEXT("{o}"), !Note.Suspect.IsEmpty() ? Note.Suspect : Note.Names.IsEmpty() ? FString(TEXT("name not known")) : WhoText(Note.Names, false));
+	Put(TEXT("{o}"), !Note.Suspect.IsEmpty() ? Note.Suspect : Note.Names.IsEmpty() ? FString(bBulletin ? TEXT("name not known") : TEXT("somebody")) : WhoText(Note.Names, false));
 	Put(TEXT("{who}"), Note.Who.IsEmpty() ? FString(TEXT("a citizen")) : Note.Who);
 	Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("the road")) : Place);
 	Put(TEXT("{town}"), Place);
@@ -574,7 +587,7 @@ FString UBCLegendStateComponent::NoteText(const FBCWordNote& Note) const
 	Put(TEXT("{from}"), From ? From->Name : FString(TEXT("the next county")));
 	Put(TEXT("{car}"), Note.Look.HasCar() ? BCLegend::CarText(Note.Look.CarModel) : FString(TEXT("No car seen")));
 	Put(TEXT("{plate}"), Note.Look.Plate.IsNone() ? FString(TEXT("not read")) : Note.Look.Plate.ToString());
-	Put(TEXT("{coat}"), Note.Look.Outfit.IsNone() ? FString(TEXT("a plain coat")) : Note.Look.Outfit.ToString().Replace(TEXT("_"), TEXT(" ")));
+	Put(TEXT("{coat}"), BCLegend::CoatText(this, Note.Look.Outfit));
 	StartHigh(Text);
 	return Text;
 }
@@ -582,7 +595,17 @@ FString UBCLegendStateComponent::NoteText(const FBCWordNote& Note) const
 FString UBCLegendStateComponent::LineText(const FBCWordLine& Line) const
 {
 	FString Text = GetBook().Pick(TEXT("note/") + Line.Topic.ToString(), static_cast<uint32>(FMath::FloorToInt32(Line.Hours)));
-	const FString About = BCLife::PlaceName(this, Line.About);
+	const FString About = BCLife::PlaceText(this, Line.About);
+	// He writes of everybody he is after. That can be one person.
+	TArray<FName> Wanted;
+	for (const FBCLegendTruth& One : Truth)
+	{
+		if (One.Id != GangId && One.Robberies + One.Killed > 0)
+		{
+			Wanted.Add(One.Id);
+		}
+	}
+	BCLife::Speak(Text, Wanted.IsEmpty() ? BCLife::EVoice::Several : BCLife::VoiceOf(Wanted));
 	BCLegend::Put(Text, TEXT("{town}"), About);
 	BCLegend::Put(Text, TEXT("{place}"), About);
 	BCLegend::Put(Text, TEXT("{car}"), BCLegend::CarText(Line.About));
@@ -610,7 +633,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 			FString Line = GetBook().Pick(TEXT("look/") + View.Clue.ToString(), static_cast<uint32>(Look.Id));
 			BCLegend::Put(Line, TEXT("{car}"), BCLegend::CarText(View.Detail));
 			BCLegend::Put(Line, TEXT("{plate}"), View.Detail.ToString());
-			BCLegend::Put(Line, TEXT("{coat}"), View.Detail.IsNone() ? FString(TEXT("a plain coat")) : View.Detail.ToString().Replace(TEXT("_"), TEXT(" ")));
+			BCLegend::Put(Line, TEXT("{coat}"), BCLegend::CoatText(this, View.Detail));
 			Body += TEXT("\n") + View.Who + TEXT(": ") + Line;
 		}
 		Add(TEXT("legend_look"), TEXT("One last look: ") + BCLife::PlaceName(this, Look.Place), Body, EBCUIJournalState::Active).LocationId = Look.Place;
@@ -618,6 +641,8 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 	if (!Desk.Node.IsNone())
 	{
 		const FBCLegendBook::FNode* Node = GetBook().FindNode(Desk.Node);
+		FString Title = Node ? Node->Name : FString(TEXT("Hamer's notebook"));
+		StartHigh(Title);
 		FString Body;
 		for (const FBCWordLine& Line : Desk.Lines)
 		{
@@ -631,7 +656,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 		{
 			Body = GetBook().Pick(TEXT("desk/empty"), 0);
 		}
-		Add(TEXT("word_desk"), Node ? Node->Name : FString(TEXT("Hamer's notebook")), Body).Date = TEXT("Read ") + BCLegend::TimeText(this, Desk.Hours);
+		Add(TEXT("word_desk"), Title, Body).Date = TEXT("Read ") + BCLegend::TimeText(this, Desk.Hours);
 	}
 	TArray<FString> Song;
 	GetBallad(Song);
@@ -649,7 +674,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 			const FString Line = GetRumour(NAME_None, Index * 977 + Tales.Num());
 			Body += Line.IsEmpty() || Body.Contains(*Line) ? FString() : Line + TEXT("\n");
 		}
-		Body += FString::Printf(TEXT("\nWhat happened\n%d robberies. %s taken, %s given away. %d let go."), All->Robberies, *BCLife::Money(All->TakenCents), *BCLife::Money(All->GivenCents), All->Spared);
+		Body += FString::Printf(TEXT("\nWhat happened\n%d %s. %s taken, %s given away. %d let go."), All->Robberies, All->Robberies == 1 ? TEXT("robbery") : TEXT("robberies"), *BCLife::Money(All->TakenCents), *BCLife::Money(All->GivenCents), All->Spared);
 		for (const FBCLegendTruth& One : Truth)
 		{
 			if (One.Id != GangId && One.Killed > 0)
@@ -715,7 +740,7 @@ void UBCLegendStateComponent::GetUIMarkers(const APlayerController* Player, TArr
 			Marker.Id = FName(*FString::Printf(TEXT("word_pin_%d"), Note.Id));
 			Marker.Kind = Note.Kind == EBCWordKind::Question ? FName(TEXT("safehouse")) : FName(TEXT("news"));
 			Marker.Position = Note.Position;
-			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Their question mark, ") : TEXT("Their pin, ")) + BCLegend::TimeText(this, Note.Hours);
+			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Question mark on the police map, ") : TEXT("Pin on the police map, ")) + BCLegend::TimeText(this, Note.Hours);
 		}
 	}
 }
@@ -747,7 +772,7 @@ bool UBCLegendStateComponent::RunUIAction(APlayerController* Player, FName Actio
 		FString Line = GetBook().Pick(TEXT("look/") + View.Clue.ToString(), static_cast<uint32>(Look.Id));
 		BCLegend::Put(Line, TEXT("{car}"), BCLegend::CarText(View.Detail));
 		BCLegend::Put(Line, TEXT("{plate}"), View.Detail.ToString());
-		BCLegend::Put(Line, TEXT("{coat}"), View.Detail.IsNone() ? FString(TEXT("a plain coat")) : View.Detail.ToString().Replace(TEXT("_"), TEXT(" ")));
+		BCLegend::Put(Line, TEXT("{coat}"), BCLegend::CoatText(this, View.Detail));
 		Lines.Add(Line);
 	}
 	FActorSpawnParameters Params;

@@ -1,6 +1,6 @@
 // The recorded lines of the story, made ready for the game: even in loudness, the radio through a radio, 32 kHz.
 //   node assets-src/audio/voices.mjs [folder with the vo_*.wav] [folder to write to]
-// Reads recordings/vo_*.wav (branch `voices`; never in git on main), recordings/story_lines.json, street_lines.json and side_lines.json. Writes
+// Reads recordings/vo_*.wav (branch `voices`; never in git on main), recordings/story_lines.json, street_lines.json, side_lines.json and fifth_lines.json. Writes
 //   unreal/BonnieClyde/SourceArt/audio/voices/vo_*.wav and voices.json   for Content/Python/bc/audio.py (not in git, goes with the art)
 //   unreal/BonnieClyde/Content/Data/voices.json                          length and loudness of each line, for every machine of a game, also one without sound
 import fs from 'node:fs';
@@ -47,6 +47,9 @@ if (fs.existsSync(STREET)) for (const l of JSON.parse(fs.readFileSync(STREET)).l
 // Side jobs and meetings, from side-lines.mjs. Not missed until they are released.
 const SIDE = path.join(here, 'recordings/side_lines.json'), side = fs.existsSync(SIDE) ? JSON.parse(fs.readFileSync(SIDE)) : { missions: [] };
 for (const l of side.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!side.released) street.add(l.file.slice(0, -4)); }
+// What was written after the last recording, from fifth-lines.mjs. The same rule.
+const FIFTH = path.join(here, 'recordings/fifth_lines.json'), fifth = fs.existsSync(FIFTH) ? JSON.parse(fs.readFileSync(FIFTH)) : { missions: [] };
+for (const l of fifth.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!fifth.released || l.kind) street.add(l.file.slice(0, -4)); }
 // Without a single take only the table of the game is brought up to date.
 const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
 if (TAKES) fs.mkdirSync(OUT, { recursive: true });

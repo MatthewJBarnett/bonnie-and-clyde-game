@@ -1,5 +1,6 @@
 #include "BCPeopleSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCBrainComponent.h"
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -232,6 +233,24 @@ void UBCPeopleSubsystem::HideCovered(USkinnedMeshComponent& Mesh, const FBCPerso
 	}
 }
 
+void UBCPeopleSubsystem::TakeHat(USkeletalMeshComponent& Mesh, bool bOff) const
+{
+	UMaterialInterface* Nothing = bOff && GetPopulation() ? GetPopulation()->Nothing.LoadSynchronous() : nullptr;
+	if (bOff && !Nothing)
+	{
+		return;
+	}
+	const TArray<FName> Slots = Mesh.GetMaterialSlotNames();
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		if (Slots[Index].ToString().StartsWith(TEXT("felt_hat")))
+		{
+			// Null: back to what the mesh itself wears.
+			Mesh.SetMaterial(Index, Nothing);
+		}
+	}
+}
+
 bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const
 {
 	for (const TObjectPtr<USkeletalMeshComponent>& Old : Followers)
@@ -429,6 +448,7 @@ void UBCPeopleSubsystem::NoticeVoice(AActor* Speaker, float Seconds)
 
 void UBCPeopleSubsystem::Bang(const FVector& Where, float Reach, float Loud, const AActor* Source)
 {
+	Bangs.Broadcast(Where, Reach, Loud, Source);
 	for (const TWeakObjectPtr<ABCNPCCharacter>& Item : People)
 	{
 		ABCNPCCharacter* Person = Item.Get();
@@ -634,6 +654,7 @@ bool UBCPeopleSubsystem::FindNearestPlayer(const FVector& Position, FBCAIPlayer&
 
 void UBCPeopleSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, People);
 	Super::Tick(DeltaTime);
 	HearHorns(DeltaTime);
 	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay())
@@ -711,6 +732,7 @@ void UBCPeopleSubsystem::Tidy()
 			}
 			continue;
 		}
+		Person->WatchGround();
 		if (Person->GetSpawn().bPersistent || Person->GetHeldBy() || Person->GetRide() || Condition != EBCCondition::Able)
 		{
 			continue;

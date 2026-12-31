@@ -122,7 +122,7 @@ crull_satchel|Jasper Crull's satchel|case|2.4|sm_mystery_pond/satchel|There are 
 crown_key_two|Key to cabin two|trinket|.1|sm_mystery_pond/key_two|The key to cabin two at the Red Crown Tourist Court.
 crull_jug|Empty stone jug|jar|1.8|sm_mystery_pond/jug|A jug that once had whiskey in it.
 ghost_footprint|Tracing of a bare foot|paper|.02|sm_mystery_ghost/print|A copy of a bare footprint. It is broad, and the toes turn out.
-ghost_button|Waistcoat button|trinket|.01|sm_mystery_ghost/button|An old button from a man's waistcoat.
+ghost_button|Vest button|trinket|.01|sm_mystery_ghost/button|An old button from a man's vest.
 prudence_pencils|Three sharp pencils|bunch|.03|sm_mystery_ghost/matches|Somebody dropped them on the back stairs of the hotel.
 crane_second_book|Silas Crane's second book|book|1.2|sm_mystery_ghost/second_book|It shows how much the banker really paid for each farm.
 lamp_tag_88|Lamp tag, number 88|coin|.02|sm_mystery_cave/tag|Every miner hands in his tag when he comes up. The owner of this one never did.
@@ -134,8 +134,8 @@ moses_list|Thirty-two names|paper|.02|sm_mystery_glove/glove_list|People who hav
 calico_assay|Assay book, May 1884|book|1.1|sm_mystery_calico/assay|It says that there was arsenic in the town's water, and that the mine kept it secret.
 calico_plate|Supper from 1884|plate|.4|sm_mystery_calico/plate|Somebody left this supper in 1884 and never came back to eat it.
 calico_bell_rope|Cut bell rope|coil|.9|sm_mystery_calico/bell_rope|Somebody has cut it from above.
-loomis_hat|Mr. Loomis's hat|hat|.2|sm_mystery_short/hat|There is a list of names hidden inside it.
-loomis_photographs|Eleven photographs|envelope|.1|sm_mystery_short/plates_s|There is a price on the back of each one. Mr. Loomis was blackmailing these people.
+loomis_hat|Mr. Lorimer's hat|hat|.2|sm_mystery_short/hat|There is a list of names hidden inside it.
+loomis_photographs|Eleven photographs|envelope|.1|sm_mystery_short/plates_s|There is a price on the back of each one. Mr. Lorimer was blackmailing these people.
 loomis_cufflink|Single cufflink, L|trinket|.01|sm_mystery_short/gravel|A cufflink with the letter L, found on the hotel roof.
 cypress_hook|Sharpened spoon handle|tool|.04|sm_mystery_tree/spoon|A prisoner used it to open the lock on his chain.
 mallory_collar|Dog collar|coil|.2|sm_mystery_tree/collar|The collar of a prison dog. The man it was hunting buried the dog.

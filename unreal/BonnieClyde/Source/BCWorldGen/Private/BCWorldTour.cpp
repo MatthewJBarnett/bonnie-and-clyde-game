@@ -52,6 +52,7 @@ void UBCWorldTour::Plan()
 		FStop& Stop = Stops.AddDefaulted_GetRef();
 		Stop.Name = Lot.Location.ToString();
 		Stop.Place = FVector(At.X, At.Y, Data->HeightAt(At.X, At.Y));
+		Stop.bHouses = true;
 	}
 	for (const FBCBridgeData& Bridge : Data->Bridges)
 	{
@@ -86,17 +87,23 @@ void UBCWorldTour::Arrive(const FStop& Stop)
 	}
 	Since = FPlatformTime::Seconds();
 	GroundAfter = -1.0;
+	HousesAfter = -1.0;
 	LongestFrame = 0.0;
+}
+
+int32 UBCWorldTour::PartsNear(const FVector& Place) const
+{
+	int32 Parts = 0;
+	for (TActorIterator<ABCBuildingPart> It(GetWorld()); It; ++It)
+	{
+		Parts += FVector::Dist2D(It->GetActorLocation(), Place) < 12000.0 ? 1 : 0;
+	}
+	return Parts;
 }
 
 void UBCWorldTour::Judge(const FStop& Stop)
 {
-	UWorld* World = GetWorld();
-	int32 Parts = 0;
-	for (TActorIterator<ABCBuildingPart> It(World); It; ++It)
-	{
-		Parts += FVector::Dist2D(It->GetActorLocation(), Stop.Place) < 12000.0 ? 1 : 0;
-	}
+	const int32 Parts = PartsNear(Stop.Place);
 	FString Deep;
 	bool bGood = GroundAfter >= 0.0;
 	if (Stop.bWater)
@@ -105,6 +112,12 @@ void UBCWorldTour::Judge(const FStop& Stop)
 		const bool bWet = FBCWorldData::Get()->WaterAt(Stop.Place.X, Stop.Place.Y, Water);
 		Deep = bWet ? FString::Printf(TEXT(", water %.1f m deep"), (Water.SurfaceZ - Stop.Place.Z) / 100.0) : FString(TEXT(", no water"));
 		bGood &= bWet && Water.SurfaceZ > Stop.Place.Z;
+	}
+	if (Stop.bHouses)
+	{
+		// The ground of a far town may stand before its houses do.
+		Deep = HousesAfter >= 0.0 ? FString::Printf(TEXT(", houses after %.1f s"), HousesAfter) : FString(TEXT(", NO HOUSES"));
+		bGood &= HousesAfter >= 0.0;
 	}
 	Wrong += bGood ? 0 : 1;
 	Slowest = FMath::Max(Slowest, GroundAfter);
@@ -168,7 +181,12 @@ void UBCWorldTour::Tick(float DeltaTime)
 			}
 		}
 	}
-	const bool bThrough = GroundAfter >= 0.0 ? Now - Since > GroundAfter + TourStay : Now - Since > TourPatience;
+	if (Stop.bHouses && HousesAfter < 0.0 && PartsNear(Stop.Place) > 0)
+	{
+		HousesAfter = Now - Since;
+	}
+	const bool bArrived = GroundAfter >= 0.0 && (!Stop.bHouses || HousesAfter >= 0.0);
+	const bool bThrough = bArrived ? Now - Since > FMath::Max(GroundAfter, HousesAfter) + TourStay : Now - Since > TourPatience;
 	if (!bThrough)
 	{
 		return;

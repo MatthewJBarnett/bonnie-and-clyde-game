@@ -373,6 +373,7 @@ void UBCWalletComponent::RefreshCounter()
 void UBCWalletComponent::ClientCounter_Implementation(const FBCCounterView& View)
 {
 	const bool bWasOpen = Counter.Session != 0;
+	const bool bAnother = Counter.Session != View.Session;
 	Counter = View;
 	++Revision;
 	for (FBCCounterRow& Row : Counter.Rows)
@@ -386,7 +387,8 @@ void UBCWalletComponent::ClientCounter_Implementation(const FBCCounterView& View
 	CounterChanged.Broadcast();
 	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(this))
 	{
-		if (Counter.Session != 0 && !bWasOpen)
+		// Asked for once more while the page was put away by somebody else: it opens again.
+		if (Counter.Session != 0 && bAnother)
 		{
 			UI->OpenPage(EBCUIPage::Shop);
 		}

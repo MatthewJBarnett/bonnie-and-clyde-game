@@ -15,6 +15,7 @@
 | `BCVehicleSubsystem` | The service: spawn, find, routes, scripted drivers |
 | `BCVehicleRoads` | Roads and rails from `Data/World/network.json` |
 | `BCVehicleAIController` | Scripted driver: `DriveAlong`, `Chase` |
+| `BCTeamComponent` `BCTeamAnimInstance` `BCAnimalAsset` | The two horses or mules of the wagon |
 | `BCTrain` | Steam trains you can walk on |
 | `bc/vehicles.py` | Effect materials, `DA_VehicleEffects`, dents in the car materials |
 
@@ -158,6 +159,29 @@ Two clients, then six, `Net PktLag=100` and `Net PktLoss=2`.
 - **Art**: vehicles and rail cars under the names above; tag the body paint slot so that `import_art.py` gives it `M_BC_CarPaint`.
 
 **Doors and clips.** `enter_car` closes the door at 1.15 s of the clip (0.92 s as played), `exit_car` opens it at 0.15 s (`DoorPull`, `DoorPush` in `BCVehicleSeats.cpp`); a seat stays taken for 1.2 s after somebody left. How people move between door and seat: `character.md`, "Movement of the body".
+
+## The team
+Two animals in front of `wagon`, 31 December. **Not compiled, nothing of it seen in Unreal.** The placing and the choice of clips were run against stand-ins for the engine: hitch, yoke and traces come out where `assets-src/animals/README.md` has them.
+
+**What is there**
+- `UBCTeamComponent`, made by the visuals of a vehicle with `bHorse` on every machine with a screen. It reads speed, steering and driver of the wagon, so nothing is sent. Bay and grey, or two mules, by the seed of the look: the same for everybody.
+- The wagon still drives on its own wheels. The tongue now turns with the front axle, slowly while standing, and rises and falls with the road; the animals stand 1.22 m ahead of `hitch_l` and `hitch_r`, each with its hooves on the ground below it (traces within 70 m, beyond that the plane of the wagon).
+- Clips by speed: `idle`, `pull` (starting, uphill, five or more people), `walk`, `trot` from 8.6 km/h. The steps go as fast as the ground (0.6 to 1.9 times the clip; slower than that they get shorter). The second one is 0.4 of a cycle behind. `head_toss` now and then while standing.
+- `UBCTeamAnimInstance` plays them without an animation Blueprint and puts the bones `trace_*`, `yoke`, `rein_*` where they belong: reins to `hand_l` and `hand_r` of whoever sits on `seat_0`, else on the front of the bench.
+- A shot within about 36 m, an explosion within 55 m or a horn within 7 m frightens them (`IBCAIService::GetBangs`): clip `shy`, or `head_toss` as long as there is none. On the move only neck and head.
+- Every frame to 80 m, then less often, gone from 360 m on. They cast shadows like the cars. Gone as well when the wagon has burnt or lies on its side.
+- `import_art.py`: `DA_<animal>` (`UBCAnimalAsset`: mesh, clips, their speeds from the catalog); `_far1` and `_far2` become levels 1 and 2 of the near mesh, with slots of their own because their pictures are laid out anew. When the engine refuses them a warning says so and the near mesh stays.
+- Without the models the component switches itself off, and tongue and wagon are as before.
+
+**What is missing**
+- The short trace chains of older wagon models are part of the mesh `tongue`: there chains and traces both show. A model with a node `chains` of its own (`wagon()` in `assets-src/vehicles/trucks3.py`) loses them while a team is hitched.
+- They are scenery: bullets, people and walls go through them, and the hull of the wagon ends where the tongue begins.
+- `stop` and `graze` are not used; no hooves, snorts or jingling are heard; a fright does not move the wagon.
+- The actor has no tag `Horse`, and `bHorses` of BCAI stays false. `BCBrainComponent` looks for bodies that collide within 1.1 m of a point 60 cm in front of somebody at a hitching rail, and takes the tag of the whole actor: people would stroke the wheels of a wagon, and never find the animals, which do not collide. The rails need horses of their own that stand there.
+
+**Check when compiling:** `BoundsScale` set before `RegisterComponent`; `SkeletalMeshEditorSubsystem.import_lod` with a GLB (as for the cast); one `AnimSequence` for each clip of a GLB that also brings the mesh.
+
+**To test:** import `animals` (`import_art.build(only='animals')`), look for "levels with" and "7 of 7 clips" in the log. `BC.Mission.Start bk_grapevine` has a hay wagon parked in Grapevine, `st_06_stringtown` another: a team is 3 m longer than the wagon was, so look whether it stands in a wall or a car. Then a wagon from the side, 6 m away: hooves on the ground and not sliding at walk and trot; the harness closed at yoke and singletree; reins in both hands. Full lock while standing: they step aside. A hill, a ditch. Fire a gun beside it. Walk away to 15, 45 and 360 m. A second player sees the same pair. Then rename `animals` in the generated art: the wagon drives as before, without errors.
 
 ## Damage, dirt and distance
 Everything here is worked out on each machine from what is replicated anyway (`Dents`, `Holes`, `Condition`), so whoever joins later sees the same car. A missing file means the old behaviour, part by part.

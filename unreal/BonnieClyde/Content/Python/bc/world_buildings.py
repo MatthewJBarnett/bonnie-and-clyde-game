@@ -140,6 +140,9 @@ class Assets:
             tint = None
         out = None
         row = self.slots.get(slot)
+        if row is None and slot in LIKE:
+            # The art on this computer is older than the code.
+            return self.tiled(LIKE[slot], tint, instanced)
         if slot.startswith('atlas:'):
             # A page of signs, see "Signs" in docs/unreal/performance.md.
             page = slot.partition(':')[2]
@@ -223,6 +226,7 @@ class Assets:
         return out if any_ else []
 
 
+LIKE = dict(wainscot='darkwood', marblefloor='marble')
 EVEN = {'plaster', 'stucco', 'concrete', 'tar', 'asphalt'}
 PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', brick_white='Brick', mortar='Stone', stone='Stone', stone_dark='Stone', fieldstone='Stone', terracotta='Brick', concrete='Stone', plaster='Plaster', wallpaper='Plaster', stucco='Plaster', marble='Stone', hextile='Stone', lino='Wood',
                 iron='Metal', galv='Metal', rusttin='Metal', copper='Metal', metal_trim='Metal', tin_ceiling='Metal', tar='Asphalt', asphalt='Asphalt', claytile='Brick', canvas='Cloth', canvas_b='Cloth', curtain='Cloth')
@@ -361,7 +365,14 @@ class Batch:
             if floats:
                 o.set_editor_property('piece_floats', floats)
                 o.set_editor_property('piece_data', data)
-            part.add_pieces(mesh, transforms, o, materials)
+            component = part.add_pieces(mesh, transforms, o, materials)
+            if component and mesh == self.assets.cube:
+                # A box is a metre wide to the engine, and a wall of eight metres gets the pictures of one metre. The pattern on it repeats every two.
+                try:
+                    size = sorted(max(abs(t.scale3d.x), abs(t.scale3d.y), abs(t.scale3d.z)) for t in transforms)
+                    component.set_editor_property('streaming_distance_multiplier', max(1.0, min(4.0, size[len(size) * 9 // 10] / 2.0)))
+                except Exception:
+                    pass
         return len(self.groups)
 
 
@@ -378,6 +389,7 @@ class Builder:
         self.actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.count = dict(parts=0, doors=0, lamps=0, instances=0, components=0)
         self.pools = {}
+        self.painted = {}
         self.pooling = True
         # The chunk that is being raised, part of labels and tags.
         self.chunk = None
@@ -429,6 +441,34 @@ class Builder:
         self.count['lamps'] += len(lamps)
         self.count['parts'] += 1
         return actor
+
+    def marks(self, props, label):
+        """Oil, damp and dragged soil on the ground: decals, one actor each, because the engine draws no instances of them. They fade out where they are a few pixels wide.
+        Compare in the game with r.Decal.FadeScreenSizeMult 0."""
+        made = 0
+        for i, p in enumerate(props):
+            surface, along, across = world_buildings_town.MARKS[p['n']]
+            path = '/Game/Generated/Surfaces/MI_' + surface
+            if path not in self.painted:
+                self.painted[path] = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+                if self.painted[path] and p['n'] == 'mark_damp':
+                    # The picture was made for ceilings and is yellow: on the ground water only makes the soil darker and smoother.
+                    from bc import materials
+                    self.painted[path] = materials.instance('/Game/Generated/World/Buildings/Materials/MI_Mark_Damp', path, vectors={'Tint': (.22, .3, .6)}, scalars={'RoughnessScale': .6})
+                if self.painted[path] is None:
+                    unreal.log_warning('world_buildings: no surface %s, streets stay without it' % path)
+            if self.painted[path] is None:
+                continue
+            # A decal looks along its own +X, here straight down; its Z then lies along the street.
+            at = unreal.Transform(location=unreal.Vector(p['x'] * 100.0, p['y'] * 100.0, p['z'] * 100.0), rotation=unreal.Rotator(roll=0.0, pitch=-90.0, yaw=p['yaw']))
+            actor = self.spawn(unreal.DecalActor, at, '%s_%s_%d' % (label, p['n'], i), 'yards')
+            decal = actor.get_editor_property('decal')
+            decal.set_decal_material(self.painted[path])
+            k = p.get('size', 1.0)
+            decal.set_editor_property('decal_size', unreal.Vector(25.0, across * k * 50.0, along * k * 50.0))
+            decal.set_editor_property('fade_screen_size', 0.012)
+            made += 1
+        self.count['marks'] = self.count.get('marks', 0) + made
 
     def door(self, b, d, at, folder):
         """The moving leaves of one door. Its frame goes back to the caller as a piece of the shell."""
@@ -653,10 +693,17 @@ def populate(ctx=None, only=None, chunk=None, area=None):
             task.enter_progress_frame(1, 'streets')
             x, y = (key[0] + 0.5) * CELL, (key[1] + 0.5) * CELL
             z = props[0]['z'] if props else spans[0]['z']
+            marks = [p for p in props if p['n'] in world_buildings_town.MARKS]
             rows, lamps = world_buildings_pieces.outdoors(props, spans, assets.catalog, key)
             for r in rows + lamps:
                 r['x'], r['y'], r['z'] = r['x'] - x, r['y'] - y, r['z'] - z
             maker.part(rows, lamps, _transform(x, y, z), '%s_yard_%d_%d' % (label, *key) if label else 'Yard_%d_%d' % key, 'yards', 'YARD', lamp_habit='street')
+            if marks:
+                try:
+                    maker.marks(marks, '%s_%d_%d' % (label or 'Street', *key))
+                except Exception as e:
+                    # Never worth a town.
+                    unreal.log_warning('world_buildings: stains of a street: %s' % e)
     log('%(parts)d parts with %(components)d components and %(instances)d pieces, %(doors)d doors, %(lamps)d lamps' % maker.count)
     if assets.lost:
         unreal.log_warning('world_buildings: not imported: ' + ', '.join('%s (%d)' % q for q in sorted(assets.lost.items())[:60]))

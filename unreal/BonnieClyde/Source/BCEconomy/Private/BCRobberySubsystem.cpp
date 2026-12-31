@@ -326,7 +326,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 			const FBCPlace* Bank = Things->FindPlace(Plan.Place);
 			if ((Plan.Chosen & BCHeistSetup::HiddenCar) && Plan.HiddenCar != Actor && Plan.FastCar != Actor && Bank)
 			{
-				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Leave it here for the switch"), 1.f, 16);
+				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Leave it here, to change cars later"), 1.f, 16);
 				Hide.Range = 280.f;
 				Hide.bCrime = false;
 				const double Away = FVector::Dist2D(Bank->GetDoorLocation(), Actor->GetActorLocation());
@@ -412,7 +412,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
-		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, -7);
+		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
 		if (View && !View->Till.IsEmpty())
 		{
 			// The first one of the building is what the story talks about.
@@ -673,6 +673,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			++Person->Refused;
 			Person->Fear = FMath::Min(100.f, Person->Fear + 12.f);
 			Robbery->Trust -= 25.f;
+			bOutWorked = true; // they said no, and everybody heard it
 			return true;
 		}
 		Say(Pawn, Robbery->Mode == EBCRobberyMode::Con ? TEXT("Of course, sir. This way.") : PickLine(VaultLines, Random));
@@ -1513,6 +1514,11 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 		++Count;
 
 		const EBCAIBehavior Behavior = Other->GetBehavior();
+		if (Person.Role == EBCAIRole::Guard && Behavior == EBCAIBehavior::Surrender)
+		{
+			// The gun lies on the floor, also when the mission made them give up before the robbery began. They do not start again.
+			Person.bArmed = false;
+		}
 		if (Behavior == EBCAIBehavior::Held)
 		{
 			Person.Mood = EBCRobbedMood::Quiet; // a hostage does nothing by himself
@@ -1563,6 +1569,10 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			if (!Boss || Next == 0 || !TakeDrawer(Robbery, Boss, Next) || Robbery.DrawersLeft <= 0)
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
+			}
+			else if (IBCAIPerson* Clerk = Cast<IBCAIPerson>(Pawn))
+			{
+				Clerk->ShowAct(TEXT("counter_bag"));
 			}
 			continue;
 		}
@@ -1980,6 +1990,7 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 	{
 		return;
 	}
+	Other->ShowAct(NAME_None); // what the hands did belonged to the mood before
 	switch (Mood)
 	{
 	case EBCRobbedMood::Quiet:
@@ -1988,6 +1999,7 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 		break;
 	case EBCRobbedMood::Reaching:
 		Other->CommandBehavior(EBCAIBehavior::Work, Focus);
+		Other->ShowAct(TEXT("counter_alarm")); // 3.2 s, as long as it takes them here
 		break;
 	case EBCRobbedMood::Running:
 		Other->CommandBehavior(EBCAIBehavior::Flee, Focus);
@@ -2000,7 +2012,16 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 			const FBCMark* Till = Place->Marks.FindByPredicate([this, Place](const FBCMark& Mark) { return IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); });
 			Goal = Till ? Till->Location : Person.Pawn->GetActorLocation();
 		}
-		Other->CommandMove(Goal, false, [](bool) {});
+		const bool bTill = Person.Work == TEXT("till");
+		Other->CommandMove(Goal, false, [Body = Person.Pawn, Boss = TWeakObjectPtr<AActor>(Focus), bTill](bool bThere)
+		{
+			IBCAIPerson* Clerk = Cast<IBCAIPerson>(Body.Get());
+			if (Clerk && bThere && bTill)
+			{
+				Clerk->CommandBehavior(EBCAIBehavior::Work, Boss.Get());
+				Clerk->ShowAct(TEXT("counter_drawer"));
+			}
+		});
 		break;
 	}
 	default:

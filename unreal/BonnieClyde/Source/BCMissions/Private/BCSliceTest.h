@@ -132,9 +132,15 @@ private:
 	// The step of the moment
 	int32 Stage = INDEX_NONE;
 	double StageSince = 0.0;
+	/** When the stars came, when an officer was first within 90 metres, for docs/unreal/tuning.md. Seconds of the world, 0 for not yet. */
+	double StarsAt = 0.0;
+	double OfficerAt = 0.0;
+	void MeasurePolice();
 	double Moved = 0.0;
 	int32 Tries = 0;
 	int32 Drawer = INDEX_NONE;
+	/** ABCMissionRun::LostParts when this step began. */
+	int32 LostSeen = 0;
 	bool bHelped = false;
 	bool bChecked = false;
 	FString Name;

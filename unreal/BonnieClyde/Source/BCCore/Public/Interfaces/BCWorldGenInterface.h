@@ -151,6 +151,8 @@ public:
 	/** The tunnel this point is inside, or null. Weather, sky light and police radio stop there. */
 	virtual const FBCTunnel* FindTunnelAt(const FVector& Location) const PURE_VIRTUAL(UBCWorldMapBase::FindTunnelAt, return nullptr;);
 	/** Inside the 4.4 km playfield. Past it the land goes on for 300 m, then an invisible wall. */
+	/** Squares of grass and trees round the camera that are still being made. 0: all there. */
+	virtual int32 GetPlantsWaiting() const { return 0; }
 	virtual bool IsInPlayfield(const FVector& Location) const PURE_VIRTUAL(UBCWorldMapBase::IsInPlayfield, return true;);
 
 	// ---- Server. Clients see the result.

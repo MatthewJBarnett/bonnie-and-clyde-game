@@ -306,7 +306,7 @@ Please drive carefully. I felt sick last time.
 Move that gun off the seat, please, so I can sit down.
 How long will we be driving?
 > cover
-Get down here! Mind the broken glass!
+Get down here! Watch out for the broken glass!
 Get down! Please, get down!
 Stay behind this wall with me!
 > combat

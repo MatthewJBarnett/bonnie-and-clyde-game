@@ -8,12 +8,13 @@
 
 class APawn;
 class APlayerController;
+class FBCMoveStrip;
 class SWidget;
 class UWorld;
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,shop,rob,arrest,save,load
+ *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,moves,shop,rob,arrest,cell,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */
@@ -36,11 +37,20 @@ private:
 	EResult Walk();
 	EResult Shoot();
 	EResult Drive();
+	/** Twelve things a body does, six pictures of each: moves.jpg. For the eye; it passes when the pictures are there. */
+	EResult Moves();
+	void BeginMove(int32 Move);
+	void GoOnMove(int32 Move, double Time);
 	EResult Shop();
 	EResult Rob();
-	EResult Arrest();
+	/** With bWait nobody is sent for and nothing is paid: hands up, the whole sentence, and in the street again within three minutes. */
+	EResult Arrest(bool bWait);
 	EResult Save();
 	EResult Load();
+	/** A key that does nothing says why, and nothing takes a key away for good. The last step: it ends in handcuffs. */
+	EResult Keys();
+	/** The newest message on the screen has these words in it. */
+	bool WasTold(const TCHAR* Words) const;
 
 	/** A running game with a person in it, no page open and no scene. Starts one where there is none. */
 	bool IsReady();
@@ -75,8 +85,14 @@ private:
 	int32 Count = 0;
 	int64 Before = 0;
 	TWeakObjectPtr<APawn> Car;
+	TSharedPtr<FBCMoveStrip> Strip;
 	TWeakObjectPtr<APawn> Clerk;
+	/** Steps keys: something to hold E at. */
+	TWeakObjectPtr<AActor> Thing;
 	TWeakObjectPtr<const UWorld> OldWorld;
+	/** Measured on the way, for docs/unreal/tuning.md: seconds, centimetres, degrees. */
+	double Measured[4] = { 0.0, 0.0, 0.0, 0.0 };
+	FRotator Sight = FRotator::ZeroRotator;
 	/** The money in the saved game, to know it again. */
 	int64 SavedMoney = 0;
 };

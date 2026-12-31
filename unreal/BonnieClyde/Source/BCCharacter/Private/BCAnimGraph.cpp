@@ -40,6 +40,8 @@ namespace
 	constexpr float SlowestStep = 0.7f;
 	/** The seat of enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
 	const FVector ClipSeat(12.0, 121.0, 82.0);
+	/** The same of climb_down, from the bench of a wagon. */
+	const FVector ClipBench(0.0, 125.0, 179.0);
 
 	const int32 ArmChains[2][4] =
 	{
@@ -474,13 +476,23 @@ void FBCLocomotionNode::Choose()
 	case EBCPoseMode::Seat:
 		switch (Frame->SeatPose)
 		{
-		case EBCSeatPose::Drive: Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
+		case EBCSeatPose::Drive:
+			if (Frame->bTeam && Has(TEXT("wagon_drive")))
+			{
+				const float Pull = Has(TEXT("wagon_stop")) ? Frame->ReinPull : 0.f;
+				const bool bFlick = Frame->bReinFlick && Has(TEXT("wagon_go"));
+				Want(TEXT("wagon_go"), bFlick ? 1.f : 0.f);
+				Want(TEXT("wagon_stop"), bFlick ? 0.f : Pull);
+				Want(TEXT("wagon_drive"), bFlick ? 0.f : 1.f - Pull);
+				break;
+			}
+			Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
 		case EBCSeatPose::Stand: Want(TEXT("idle"), 1.f); break;
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;
 		// In a car the legs reach ahead, the floor is close below the seat.
-		default: Want(Has(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit"), 1.f); break;
+		default: Want(Frame->bTeam && Has(TEXT("wagon_sit")) ? TEXT("wagon_sit") : Has(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit"), 1.f); break;
 		}
 		break;
 	case EBCPoseMode::Down: Want(Frame->Speed > 10.f && Has(TEXT("crawl")) ? TEXT("crawl") : TEXT("down"), 1.f); break;
@@ -618,8 +630,9 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 		// Getting in runs away from the origin to the seat, getting out from the seat behind it to the origin. The nose of the car is on the
 		// left of somebody who faces the left door.
 		const double Ahead = Board.bLeaving ? -1.0 : 1.0;
-		const FVector Made(ClipSeat.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, ClipSeat.Y * Ahead, ClipSeat.Z);
-		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / ClipSeat.Y, 0.0, 1.0));
+		const FVector& From = Board.bFromBench ? ClipBench : ClipSeat;
+		const FVector Made(From.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, From.Y * Ahead, From.Z);
+		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / From.Y, 0.0, 1.0));
 		Now.SetLocation(FMath::Lerp(Raw * Size, Raw + Board.Seat - Made, Share));
 		Now = Now * Board.ToComponent;
 	}
@@ -1216,6 +1229,25 @@ void FBCBodyNode::Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2])
 
 void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 {
+	if (Frame->Duck > 0.01f)
+	{
+		// Down and ahead on the seat, back against it, chin in; the knees come up, so that the feet stay on the floor.
+		const float Duck = Frame->Duck;
+		Edit.Move(BCBone::Hips, Frame->Forward * (4.0 * Duck) - UpAxis * (6.0 * Duck));
+		Edit.Turn(BCBone::Spine, Around(Frame->Right, -9.f * Duck));
+		Edit.Turn(BCBone::Chest, Around(Frame->Right, -9.f * Duck));
+		Edit.Turn(BCBone::Neck, Around(Frame->Right, 16.f * Duck));
+		const int32 Thighs[2] = { BCBone::UpperLegL, BCBone::UpperLegR };
+		const int32 Shins[2] = { BCBone::LowerLegL, BCBone::LowerLegR };
+		for (int32 Leg = 0; Leg < 2; ++Leg)
+		{
+			if (Bones->Has(Thighs[Leg]) && Bones->Has(Shins[Leg]))
+			{
+				Edit.Turn(Thighs[Leg], Around(Frame->Right, -8.f * Duck));
+				Edit.Turn(Shins[Leg], Around(Frame->Right, 8.f * Duck));
+			}
+		}
+	}
 	// A curve presses people outwards, the brake throws them forward, and the head follows a little more.
 	const float Side = FMath::Clamp(static_cast<float>(Frame->Acceleration.Y) * 0.008f, -8.f, 8.f);
 	const float Nod = FMath::Clamp(static_cast<float>(-Frame->Acceleration.X) * 0.007f, -4.f, 8.f);
@@ -1349,10 +1381,11 @@ void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 		const float DoneYaw = FMath::Clamp(AimYaw, -70.f, 70.f) * 0.9f * AimWeight;
 		const float DonePitch = FMath::Clamp(AimPitch, -65.f, 65.f) * 0.56f * AimWeight;
 		const float HeadYaw = FMath::Clamp(Slow.X - DoneYaw, -68.f, 68.f) * Weight * 0.9f;
-		const float HeadPitch = FMath::Clamp(Slow.Y - DonePitch, -38.f, 42.f) * Weight * 0.9f;
+		const float Free = 1.f - AimWeight;
+		const float HeadPitch = FMath::Clamp(Slow.Y - DonePitch, -38.f, 42.f) * Weight * 0.9f + static_cast<float>(Frame->HeadMood.X) * Free;
 		Edit.Turn(Neck, Around(UpAxis, HeadYaw * 0.4f) * Around(R, -HeadPitch * 0.4f));
 		// A head that turns also tips a little.
-		Edit.Turn(Head, Around(F, HeadYaw * -0.07f) * Around(UpAxis, HeadYaw * 0.6f) * Around(R, -HeadPitch * 0.6f));
+		Edit.Turn(Head, Around(F, HeadYaw * -0.07f + static_cast<float>(Frame->HeadMood.Y) * Free) * Around(UpAxis, HeadYaw * 0.6f) * Around(R, -HeadPitch * 0.6f));
 		const float EyeYaw = FMath::Clamp((Quick.X - DoneYaw) * Weight - HeadYaw + static_cast<float>(Frame->EyeOffset.X), -28.f, 28.f);
 		const float EyePitch = FMath::Clamp((Quick.Y - DonePitch) * Weight - HeadPitch + static_cast<float>(Frame->EyeOffset.Y), -18.f, 16.f);
 		const FQuat Eyes = Around(UpAxis, EyeYaw) * Around(R, -EyePitch);

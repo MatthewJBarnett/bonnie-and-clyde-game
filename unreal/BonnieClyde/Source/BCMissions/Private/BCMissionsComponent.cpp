@@ -483,8 +483,39 @@ void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
 	UE_LOG(LogBC, Verbose, TEXT("%s: checkpoint at stage %d"), *Run->MissionId.ToString(), Run->GetCheckpoint().Stage);
 }
 
+bool UBCMissionsComponent::IsHushed(const FVector& Where) const
+{
+	constexpr double Reach = 6000.0;
+	if (GetWorld()->GetTimeSeconds() < HushedUntil && FVector::DistSquared(Where, HushedAt) < FMath::Square(Reach))
+	{
+		return true;
+	}
+	for (const ABCMissionRun* Run : Runs)
+	{
+		if (!IsValid(Run) || !Run->IsHushed())
+		{
+			continue;
+		}
+		for (const APlayerState* Player : Run->Members)
+		{
+			const APawn* Person = Player ? BCMissionWorld::PersonOf(Player) : nullptr;
+			if (Person && FVector::DistSquared(Where, Person->GetActorLocation()) < FMath::Square(Reach))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 {
+	const APawn* Mourner = Run->IsHushed() && Run->Members.Num() > 0 && Run->Members[0] ? BCMissionWorld::PersonOf(Run->Members[0]) : nullptr;
+	if (Mourner)
+	{
+		HushedUntil = GetWorld()->GetTimeSeconds() + 60.0;
+		HushedAt = Mourner->GetActorLocation();
+	}
 	if (IsReplay())
 	{
 		// Finished or given up: back to the game itself.
@@ -722,7 +753,14 @@ void UBCMissionsComponent::SetFlag(FName Flag, const FString& Value)
 	}
 	else
 	{
+		const bool bNew = !Flags.Contains(Flag);
 		Flags.Add(Flag, Value);
+		// What was chosen in a chance meeting is remembered by the people it concerns, as a finished mission is.
+		IBCLifeInterface* Life = bNew && Flag.ToString().StartsWith(TEXT("enc_")) ? IBCLifeInterface::Get(this) : nullptr;
+		if (Life)
+		{
+			Life->NotifyMissionDone(Flag, NAME_None);
+		}
 	}
 }
 
@@ -1597,7 +1635,9 @@ void UBCMissionsComponent::UpdateGivers()
 		}
 	}
 	int32 Made = 0;
-	for (const FBCMissionOffer& Offer : Offers)
+	// A copy: a giver who appears raises events, and the end of a chance meeting makes the list anew.
+	const TArray<FBCMissionOffer> Known = Offers;
+	for (const FBCMissionOffer& Offer : Known)
 	{
 		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
 		if (Made > 0 || !Def || !Def->bHasGiver || FindGiver(Offer.Id))
@@ -1836,6 +1876,14 @@ void UBCMissionsComponent::UpdateOpening()
 			bOpeningSettled = true;
 			return;
 		}
+		const UBCDataSubsystem* Data = bOpeningAgain ? UBCDataSubsystem::Get(this) : nullptr;
+		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+		if (Bank && FVector::Dist2D(Bank->Position, Person->GetActorLocation()) > 15000.0)
+		{
+			// An older save, from before there was an opening: they have been on their way for long.
+			bOpeningSettled = true;
+			return;
+		}
 		if (StartMission(Opening, Player))
 		{
 			bOpeningSettled = true;
@@ -2000,7 +2048,8 @@ void UBCMissionsComponent::UpdateChapter()
 			UpdateOffers();
 			return;
 		}
-		if (!Done.IsEmpty() && Now < QuietUntil)
+		// The title of the next chapter never appears while the minute after a death lasts.
+		if (!Done.IsEmpty() && (Now < QuietUntil || Now < HushedUntil))
 		{
 			return;
 		}
@@ -2300,7 +2349,9 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 		return bValue;
 	};
 
-	bOpeningSettled = true;
+	// Whoever left before its end gets it again: UpdateOpening looks whether anything has been done, or is going on, in this game.
+	bOpeningSettled = false;
+	bOpeningAgain = true;
 	const TSharedPtr<FJsonObject>* Child = nullptr;
 	Flags.Reset();
 	if (Root->TryGetObjectField(TEXT("state"), Child))

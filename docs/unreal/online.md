@@ -22,7 +22,7 @@ Hosting, joining, reconnecting, changing hosts, saving. **Written, not compiled.
 | Different versions | at once, before connecting: whose copy is older and which way to copy it. Unreal 5.8 and 5.9 count as different |
 | Let in | the page stands still while the map loads, then black with one line, until there is a body to stand in |
 | Bad line 2.5 s, lost line 14 s | "The connection to the host is bad. Hold on.", then "The connection was lost. Trying to get back" |
-| Host leaves | "The host left. Another player takes over", and for the first guest "You are the host now." The map loads once |
+| Host leaves | "The host left. Another player takes over", and for the first guest "You are the host now. The game runs on your computer." The map loads once |
 
 ### Two computers in one house
 The question goes to everybody, to each network this computer is in (cable and Wi-Fi), and to where friends were found before. The host's notice names an address to type if all that fails. **macOS 15 and later** ask each person once whether the game may use the local network; without a yes neither questions nor answers leave the Mac, and the host's Mac has to say yes too. So the host's game calls out once when it opens, while somebody sits there. The text of that question is in `Build/Mac/Resources/Info.Template.plist`. The app is signed for nobody, so a new build may be asked again (Apple, TN3179).
@@ -93,7 +93,7 @@ bHasVoiceEnabled=true
 Push to talk uses the engine's voice channel; mouths move for whoever talks. Better voice (positional, noise suppression) can replace `SetTalking` and `SetMuted` alone.
 
 ### Two brothers in two houses
-Read in the code and in Epic's documentation on 31 December 2026; nothing tried on a real line yet. Three ways, all over the same page "Join a friend". The host always starts with **"People I give the code to"**. Best for a start: **A**.
+Read in the code and in Epic's documentation on 31 December 2026; nothing tried on a real line yet. Three ways, all over the same page "Join a friend". The host always starts with **"People with the code"**. Best for a start: **A**.
 
 | | A. Private network between the Macs | B. A port opened in the router | C. Epic Online Services |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Read in the code and in Epic's documentation on 31 December 2026; nothing tried 
 **A, in five steps**
 1. Both install the same program from its maker's website and sign in there. One invites the other into their network.
 2. In the program, each Mac now has a private address, with Tailscale one that begins with 100. The host copies theirs.
-3. The host starts the game with "People I give the code to". When macOS asks about incoming connections: Allow.
+3. The host starts the game with "People with the code". When macOS asks about incoming connections: Allow.
 4. The host sends code, @ and address, such as `KDRMP@100.101.2.3`. The code is under Esc, Friends and game code. For addresses that begin with 100 a message in the game shows the whole line.
 5. The other one chooses Join a friend, types exactly that and joins.
 
@@ -114,7 +114,7 @@ Read in the code and in Epic's documentation on 31 December 2026; nothing tried 
 1. The host opens the settings page of the router and looks for "Port forwarding".
 2. New rule: **UDP**, port **7777**, to the host's Mac. Nothing else, and never "all ports" or "DMZ".
 3. The host reads the internet address ("WAN") on the same page. If it begins with 10, 192.168, 172.16 to 172.31 or 100.64 to 100.127, nobody can reach it from outside: take A.
-4. The host starts the game with "People I give the code to" and sends code@address, such as `KDRMP@203.0.113.5`, to the friend only.
+4. The host starts the game with "People with the code" and sends code@address, such as `KDRMP@203.0.113.5`, to the friend only.
 5. After playing, the host deletes the rule. The address can change, so look it up again next time.
 
 **C, once on the website** (dev.epicgames.com/portal). Epic calls these services free, and the guides we read ask for no payment.
@@ -131,7 +131,7 @@ DeploymentId=
 ClientId=
 ClientSecret=
 ```
-A game for "People I give the code to" then goes over Epic: a browser asks each player to sign in the first time, and after that the code alone is enough. **The file never goes into git**: this repository is public. For the editor `unreal/BonnieClyde/Config/UserEngine.ini`, which git ignores, takes the same lines. The log names the file and how many ids it holds, never a value.
+A game for "People with the code" then goes over Epic: a browser asks each player to sign in the first time, and after that the code alone is enough. **The file never goes into git**: this repository is public. For the editor `unreal/BonnieClyde/Config/UserEngine.ini`, which git ignores, takes the same lines. The log names the file and how many ids it holds, never a value.
 
 **What was missing until 31 December** (`BCSessionService.cpp`): the plugin `OnlineSubsystemEOS` was not switched on in the project (now, as optional); `bUseEAS` and `bUseEOSConnect` were not set; the key was called `EncryptionKey`, which packaged games remove, and is `ClientEncryptionKey` (engine reference of 5.9, not seen for 5.8); a packaged app had no place for the ids.
 **Only real ids can show:** whether the network driver works although Epic is not the first service of the project (`DefaultPlatformService=Null`), and whether Epic's list accepts our own attributes. The driver is `NetDriverEOSBase`, as in the documentation of 5.8 and 5.9. A and B do not depend on any of it. Opening a solo game to the internet saves and loads the world once, because the driver is chosen when the world opens.

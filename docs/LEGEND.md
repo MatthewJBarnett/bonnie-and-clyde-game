@@ -128,6 +128,8 @@ Missions pay fame and sympathy into the legend. It sets, for any mission, line o
 
 ## What the simulation shows
 `node tools/legend-sim.mjs`. It uses the same `rules.js`, and fails when `BCLawHunter.cpp` has other numbers. It is a model of the rules, not of the game: how often players meet witnesses or heed a warning is assumed.
+
+`node tools/pressroom.mjs [--read=40] [--kind=rumor]` puts newspapers, radio news, rumors, songs, posters, police files and letters together as the game does, for 120 made-up courses, and gossip, small talk, life stories, ripples, prices and pins for 330 samples, and looks for broken sentences. In a text, `[is|are]` or `[he|she|they]` is chosen for those who did it, `<he|she|they>` for the victim; `{place}` brings its own article, with exceptions in `said` (word.js).
 - By day the wire beats a car on all 20 roads between offices; at night the car wins on 18; with the line cut on all 20.
 - Recognised in the next town: careless crew 94%, average crew 49%, careful crew 3%. Of the times the average crew is recognised, 97% have a cause it can name: its face (59%) or its car (39%). The rest is a wrong or thin paper that fitted by chance.
 - After 813 days: showman hero, butcher butcher, ghost ghost, random mostly famous, quiet thief a small hero or nobody. Jailed by Hamer: ghost 0.4 times, creature of habit 6.7, the same player who changes habits after meeting him 2.5.

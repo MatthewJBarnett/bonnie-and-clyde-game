@@ -192,8 +192,8 @@ int32 UBCInteractorComponent::FindOption(bool bHold) const
 	{
 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
 	}
-	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap or a slip.
-	if (Count > 1 && !View.Options[0].bCrime && View.Options[0].Refusal.IsEmpty())
+	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap; holding the key is no slip.
+	if (Count > 1 && (!View.Options[0].bCrime || (bHold && View.Options[0].Hold > 0.f)) && View.Options[0].Refusal.IsEmpty())
 	{
 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
 	}
@@ -211,9 +211,10 @@ void UBCInteractorComponent::OnPress()
 	bKeyDown = true;
 	bKeySpent = false;
 	KeyTime = 0.f;
-	if (View.bListOpen)
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(GetController());
+	if (View.bListOpen || (Controls && Controls->IsInputBlocked()))
 	{
-		bKeySpent = true; // the page has the word
+		bKeySpent = true; // the page, the scene or the game at the table has the word
 	}
 	else if (IsOnChair())
 	{
@@ -282,6 +283,11 @@ void UBCInteractorComponent::OnRelease()
 	else if (View.Options.Num() > 1)
 	{
 		SetListOpen(true);
+	}
+	else if (View.Options.Num() == 1)
+	{
+		// Tapped where only holding does something.
+		Tell(View.Options[0].Refusal.IsEmpty() ? FText::Format(NSLOCTEXT("BCInteraction", "HoldIt", "Hold the key down: {0}"), View.Options[0].Label) : View.Options[0].Refusal, true);
 	}
 }
 
@@ -412,9 +418,15 @@ bool UBCInteractorComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 
 bool UBCInteractorComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
-	if (Action != TEXT("choice.pick") || Id != TEXT("interact") || Player != GetController())
+	if ((Action != TEXT("choice.pick") && Action != TEXT("choice.leave")) || Id != TEXT("interact") || Player != GetController())
 	{
 		return false;
+	}
+	if (Action == TEXT("choice.leave"))
+	{
+		// The page closes itself. The key is free again at once.
+		View.bListOpen = false;
+		return true;
 	}
 	if (View.bListOpen)
 	{
@@ -539,6 +551,11 @@ void UBCInteractorComponent::ClientDone_Implementation(uint32 Serial, bool bWork
 	{
 		Tell(Message, !bWorked);
 	}
+	else if (!bWorked && Serial == Pending && GetService() && GetService()->CanUse(GetPerson()))
+	{
+		// Nobody has said why. A key that does nothing and says nothing looks broken. Whoever let go too early has no Pending any more.
+		Tell(NSLOCTEXT("BCInteraction", "NotNow", "That didn't work. Try again."), true);
+	}
 	if (Serial == Pending)
 	{
 		if (!bWorked)
@@ -652,8 +669,15 @@ void UBCInteractorComponent::Scan()
 		}
 		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
 
+		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
+			// Behind a door, a car or a counter only a job of the mission is looked for, and only when it is nearly as near.
+			const bool bThing = !BestOptions.IsEmpty() && BestOptions[0].Order < 9 && !(Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get()));
+			if (bThing && Candidate.Score > BestScore + 0.6)
+			{
+				break;
+			}
 			TArray<FBCInteractOption> Options;
 			Service->BuildOptions(Candidate.Target, Person, Options);
 			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
@@ -669,11 +693,11 @@ void UBCInteractorComponent::Scan()
 			if (bFirst || bJob || (BestOptions[0].Order >= 9 && Options[0].Order < 9))
 			{
 				Best = Candidate.Target;
+				BestScore = Candidate.Score;
 				BestOptions = MoveTemp(Options);
 				Service->DescribeTarget(Best, Person, BestLocation, BestName);
 			}
-			const bool bPerson = Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get());
-			if (bJob || !(BestOptions[0].Order >= 9 || (bPerson && BestOptions[0].Order > -10)))
+			if (bJob || BestOptions[0].Order <= -10)
 			{
 				break;
 			}

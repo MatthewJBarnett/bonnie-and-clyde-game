@@ -29,30 +29,65 @@ need "$(yes_if test "${FREE:-0}" -ge "$ROOM")" "$ROOM GB of free space (there ar
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
-ART="core voices people-anim places surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2 cars-light cars-damage-1 cars-damage-2"
-mkdir -p SourceArt Saved/Logs; NEW=0
+# Which art belongs to this version of the code: name and commit of each branch art-<name> (tools/art-list.sh).
+ART_LIST=../../docs/unreal/art.json
+ART="$(sed -nE 's/^ *"([a-z0-9-]+)": "([0-9a-f]{40})",?$/\1 \2/p' "$ART_LIST" 2>/dev/null)"
+[ -n "$ART" ] || { echo "ART MISSING: $ART_LIST cannot be read"; exit 3; }
+# Those that lie over older ones, in this order: their files replace files of the same name, and their rows rows of the same name in the catalogs (art_rows.py).
+OVER="$(sed -nE 's/^ *"over": "([a-z0-9 -]*)",?$/\1/p' "$ART_LIST")"
+mkdir -p SourceArt Saved/Logs; NEW=0; LOST=""
 # Only files that are really different take the place of the old ones. The others keep their date, and Unreal does not import them again.
-unpack() {
-	local from=SourceArt/.new; rm -rf "$from"; mkdir -p "$from"
-	git -C "$(git rev-parse --show-toplevel)" archive FETCH_HEAD | tar -x -C "$from" || return 1
+unpack() { # commit, name
+	local from=SourceArt/.new one; rm -rf "$from"; mkdir -p "$from"
+	git -C "$(git rev-parse --show-toplevel)" archive "$1" | tar -x -C "$from" || return 1
+	case " $OVER " in *" $2 "*) python3 Scripts/art_rows.py "$from" SourceArt || return 1 ;; esac
+	# A file in pieces replaces all pieces of the old one, also when that had more.
+	(cd "$from" && find . -name '*.part_aa') | while IFS= read -r one; do rm -f "SourceArt/${one%.part_aa}".part_*; done
 	(cd "$from" && find . -type f) | while IFS= read -r one; do
 		cmp -s "$from/$one" "SourceArt/$one" && continue
 		mkdir -p "SourceArt/$(dirname "$one")" && mv -f "$from/$one" "SourceArt/$one" || exit 1
 	done || return 1
 	rm -rf "$from"
 }
-for name in $ART; do
+# For whoever makes art on this computer: SKIP_ART=1 takes what is there.
+[ -z "${SKIP_ART:-}" ] || ART=""
+# The ground first, then what lies over it, whatever the order in the list.
+# (Bash 3.2 of the Mac takes the bracket after a pattern of `case` for the end of $( ), so there is none in here.)
+SORTED="$(echo "$ART" | while read -r name now; do echo " $OVER " | grep -qF " $name " || echo "$name $now"; done
+for one in $OVER; do echo "$ART" | grep "^$one "; done)"
+while read -r name now; do
+	[ -n "$name" ] || continue
 	mark="SourceArt/.fetched-$name"
-	now=$(git ls-remote origin "refs/heads/art-$name" | cut -f1)
-	[ -n "$now" ] || { echo "art-$name is not on GitHub, going on without it"; continue; }
 	[ -f "$mark" ] && [ "$(cat "$mark")" = "$now" ] && continue
 	say "Fetching the art: $name"
-	if git fetch -q --depth 1 origin "refs/heads/art-$name" && unpack; then echo "$now" > "$mark"; NEW=1; else echo "art-$name did not arrive, going on without it" >&2; fi
-done
+	# Whatever lies over this one has to be laid again afterwards, also when this is interrupted: so their marks go first.
+	AFTER=no; case " $OVER " in *" $name "*) ;; *) AFTER=yes ;; esac
+	for one in $OVER; do [ "$AFTER" = no ] || rm -f "SourceArt/.fetched-$one"; [ "$one" != "$name" ] || AFTER=yes; done
+	got="$now"
+	if git cat-file -e "$now^{tree}" 2>/dev/null; then
+		: # It has been fetched before.
+	elif ! git fetch -q --depth 1 origin "$now" < /dev/null; then
+		# The branch was written over since, or there is no network. Its newest version is better than none.
+		git fetch -q --depth 1 origin "refs/heads/art-$name" < /dev/null || { LOST="$LOST $name"; continue; }
+		got="$(git rev-parse FETCH_HEAD)"
+		echo "The version of art-$name that belongs to this code is not on GitHub any more, so the newest one is taken"
+	fi
+	if unpack "$got" "$name" < /dev/null; then echo "$now" > "$mark"; NEW=1; else LOST="$LOST $name"; fi
+done <<< "$SORTED"
+if [ -n "$LOST" ]; then
+	# Code without its art shows boxes and plain people. What has arrived is kept.
+	echo "ART MISSING:$LOST. Please check the internet connection and the free space, then run this again."; exit 3
+fi
 
 # Some files were too large for GitHub and come in pieces.
 for one in SourceArt/vehicles/*.glb.sha256; do [ ! -f "$one" ] || [ -f "${one%.sha256}" ] || NEW=1; done
 [ "$NEW" = 1 ] && [ -f SourceArt/vehicles/join.sh ] && bash SourceArt/vehicles/join.sh
+for one in SourceArt/vehicles/*.glb.sha256; do
+	[ -f "$one" ] || continue
+	# The pieces did not fit together. Without the marks they are fetched again.
+	rm -f SourceArt/.fetched-*damage*; for name in $OVER; do rm -f "SourceArt/.fetched-$name"; done
+	echo "ART MISSING: $(basename "$one" .sha256) did not arrive whole. Please run this again."; exit 3
+done
 
 # The small test map lies in Git LFS. Without LFS there is only a note in its place, which Unreal cannot open; the first asset step makes the map anew.
 find Content/Generated -type f \( -name '*.umap' -o -name '*.uasset' \) -size -2k 2>/dev/null | while read -r file; do

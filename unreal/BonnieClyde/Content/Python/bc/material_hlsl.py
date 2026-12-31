@@ -131,9 +131,11 @@ float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
 	float2 wide2 = float2(dot(plan, float2(0.423, -0.906)), dot(plan, float2(0.906, 0.423)));
 	float3 wide = F.Read(Masks1, Masks1Sampler, wide1 / 1700.0, (step_ / 1700.0).xx * float2(1, 0), (step_ / 1700.0).xx * float2(0, 1)).rgb;
 	float3 vast = F.Read(Masks1, Masks1Sampler, wide2 / 5900.0, (step_ / 5900.0).xx * float2(1, 0), (step_ / 5900.0).xx * float2(0, 1)).rgb;
-	shade += 0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5);
+	// Rain and sun make these patches, and neither comes into a room: there they looked like a flood behind the paint.
+	float outside = lerp(1 - 0.75 * RoomWear, 1, open);
+	shade += (0.55 * (wide.r - 0.5) + 0.8 * (vast.r - 0.5)) * outside;
 	// Drier here, damper there: a little of the hue moves as well.
-	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro));
+	c *= lerp(float3(1, 1, 1), lerp(float3(0.95, 1.0, 1.05), float3(1.06, 1.0, 0.9), saturate(0.5 + 1.4 * (vast.g - 0.5) + 0.5 * (wide.b - 0.5))), saturate(Macro) * outside);
 }
 // A whole wall: broad, faint runs of forty summers of rain, and paint and brick bleached on the side of the sun. North is +X.
 [branch] if (moves < 0.5 && wall * WallAge * Macro > 0.01)
@@ -201,7 +203,7 @@ float lived = Reach > 0 ? RoomWear * (1 - open) * (1 - moves) : 0;
 	else if (UpN.z < -0.9)
 	{
 		// Forty years of stoves, lamps and cigars.
-		c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.58), lived * (0.35 + 0.65 * smoothstep(0.3, 0.8, 0.7 * big.r + 0.3 * mid.r)));
+		c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.58), lived * (0.60 + 0.30 * smoothstep(0.1, 0.9, big.r)));
 	}
 	else if (Rise.y > 210 && Rise.y < 700)
 	{
@@ -444,6 +446,9 @@ float rough2 = F.Read(Masks1, Masks1Sampler, q / 411.0 + 0.5, qx / 411.0, qy / 4
         code += f'float Weight{i} = pow(saturate(Weight{i}In * (0.55 + 0.9 * {"rough1" if i % 2 else "(1 - rough1)"} * 0.7 + 0.35 * {"rough2" if i % 3 else "(1 - rough2)"})), Contrast);\n'
     total = ' + '.join(f'Weight{i}' for i in range(count))
     code += f'float total = max({total}, 0.0001);\n' + ''.join(f'Weight{i} /= total;\n' for i in range(count))
+    if count > 3:
+        # Of twelve kinds of ground four or five lie on one spot with a few hundredths each, and each costs up to 27 reads of a picture. What is under 6 percent goes, the rest is full again.
+        code += ''.join(f'Weight{i} = max(Weight{i} - 0.06, 0);\n' for i in range(count)) + f'total = max({total}, 0.0001);\n' + ''.join(f'Weight{i} /= total;\n' for i in range(count))
     code += 'float3 color = 0; float3 orm = 0; float3 bend = 0;\n' + ''.join(LAYER.format(i=i) for i in range(count))
     code += """
 OutORM = orm;
@@ -515,7 +520,9 @@ if (Place < 0.5)
 	float sweptAt = (abs(x) - 0.71) / 0.5; float swept = exp(-sweptAt * sweptAt);
 	float loose = saturate((0.10 + 0.45 * smoothstep(0.45, 0.95, patch.b) + 0.85 * ridge) * (1 - 0.9 * rut) * (1 - 0.6 * swept));
 	b = lerp(b, 1.25 * loose, on);
-	c = lerp(c, 0.55 * rut * smoothstep(0.35, 0.8, patch.r) + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
+	// Between the wheels a strip of oil and dung, dark and trodden; in the ruts fine pale dust.
+	float middle = exp(-x * x / 0.10) * (0.35 + 0.65 * patch.g);
+	c = lerp(c, 0.25 * rut * smoothstep(0.35, 0.8, patch.r) + 0.75 * middle + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
 	OutRut = rut;
 	// From metres across the road to the axes of the world.
 	float2 du = float2(UVX.x, UVY.x);
@@ -847,6 +854,10 @@ float tree = frac(InstanceRandom * 13.7);
 c *= lerp(float3(1, 1, 1), lerp(float3(0.89, 0.97, 1.02), float3(1.12, 1.03, 0.86), tree) * lerp(float3(0.84, 0.88, 0.96), float3(1.12, 1.08, 0.86), saturate(VC.b * (0.5 + own))), saturate(Hue));
 c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
 float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
+// In May last year's straw stands in new grass. Only what has the colour of straw turns, no petal and no green leaf; by July it is all straw again.
+float2 hue = c.gb / max(c.r, 0.001);
+float straw = smoothstep(0.62, 0.76, hue.x) * smoothstep(1.02, 0.94, hue.x) * smoothstep(0.12, 0.24, hue.y);
+c = lerp(c, grey * float3(0.86, 1.14, 0.42), straw * 0.65 * saturate(1.4 - Season) * saturate(1 - Dry) * saturate(Hue));
 float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2) * Deciduous;
 c = lerp(c, AutumnColor * grey * 4.5, turn * 0.85);
 c = lerp(c, DryColor * grey * 4.0, saturate(Dry + max(Season - 2.4, 0) * 0.8 * own * Deciduous) * 0.8);

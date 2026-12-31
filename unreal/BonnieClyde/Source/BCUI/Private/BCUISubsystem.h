@@ -16,6 +16,7 @@
 #include "BCUISubsystem.generated.h"
 
 class APlayerState;
+class FBCNotes;
 class UBCPageWidget;
 class UBCRootLayout;
 struct FInputActionValue;
@@ -252,6 +253,7 @@ public:
 	virtual EBCUIPage GetPage() const override;
 	virtual bool IsInTitle() const override;
 	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
+	virtual FString GetLastToast() const override { return LastToast; }
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
 	virtual void ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor) override;
 	virtual void ClearSubtitles() override;
@@ -315,6 +317,10 @@ public:
 	void PageClosed(EBCUIPage Page);
 	/** Photo mode takes the camera; the HUD then stays away. */
 	void SetPhotoMode(bool bOn) { bPhoto = bOn; }
+	/** "Tell us what's wrong here". Null on a server without a screen. */
+	const TSharedPtr<FBCNotes>& GetNotes() const { return Notes; }
+	/** For the picture of a note: friends appear under the names of their parts, for this frame. */
+	void HideNames();
 
 private:
 	struct FOpenPage
@@ -329,6 +335,8 @@ private:
 	void BindInput(APlayerController* Controller);
 	void FindProviders();
 	void Poll();
+	/** Which question the page shows now. */
+	void AskChoice();
 	void PollPages();
 	void Gather(float DeltaTime);
 	void GatherCrew();
@@ -423,6 +431,7 @@ private:
 	void OnMapKey();
 	void OnJournalKey();
 	void OnPhotoKey();
+	void OnTellKey();
 	/** A short press points at something, a long one opens the wheel of calls. */
 	void OnPingStart();
 	void OnPingStop();
@@ -497,6 +506,9 @@ private:
 	bool bOurFlag = false;
 	FName ChoiceShown;
 	float ChoiceAgain = 0.f;
+	/** The question that the player has put away. Closed by anybody else, a question comes back at once. Until its time comes every other question goes first. */
+	FName ChoicePutAway;
+	FString LastToast;
 	FName ShopShown;
 
 	float ProviderWait = 0.f;
@@ -531,4 +543,5 @@ private:
 	bool bPhoto = false;
 	bool bPausedByUs = false;
 	FTSTicker::FDelegateHandle TickHandle;
+	TSharedPtr<FBCNotes> Notes;
 };

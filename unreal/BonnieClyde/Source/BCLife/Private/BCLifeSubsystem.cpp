@@ -1,5 +1,6 @@
 #include "BCLifeSubsystem.h"
 
+#include "BCCsv.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
@@ -25,6 +26,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Stats/Stats.h"
+#include "UObject/UObjectGlobals.h"
 
 bool UBCLifeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -99,6 +101,7 @@ void UBCLifeSubsystem::StartUp()
 	}
 	Scenes = MakeShared<FBCLifeScenes>(*this);
 
+	GarbageHandle = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddUObject(this, &UBCLifeSubsystem::ForgetGone);
 	Listen(TEXT("BC.Event.Combat"), &UBCLifeSubsystem::OnCombat);
 	Listen(TEXT("BC.Event.Combat.Death"), &UBCLifeSubsystem::OnDeath);
 	Listen(TEXT("BC.Event.AI"), &UBCLifeSubsystem::OnAI);
@@ -137,6 +140,7 @@ void UBCLifeSubsystem::Deinitialize()
 		}
 	}
 	Handles.Reset();
+	FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(GarbageHandle);
 	Scenes.Reset();
 	bReady = false;
 	LegendDesk.Reset();
@@ -156,6 +160,7 @@ void UBCLifeSubsystem::Raise(const TCHAR* Tag, AActor* Instigator, AActor* Targe
 
 void UBCLifeSubsystem::Tick(float DeltaTime)
 {
+	CSV_SCOPED_TIMING_STAT(BC, Life);
 	Super::Tick(DeltaTime);
 	if (!GetWorld() || GetWorld()->GetNetMode() == NM_Client)
 	{
@@ -220,6 +225,11 @@ void UBCLifeSubsystem::Tick(float DeltaTime)
 			}
 		}
 	}
+}
+
+void UBCLifeSubsystem::ForgetGone()
+{
+	Players.RemoveAll([](const FBCLifePlayer& Player) { return !IsValid(Player.State) || !IsValid(Player.Pawn); });
 }
 
 void UBCLifeSubsystem::RefreshPlayers()

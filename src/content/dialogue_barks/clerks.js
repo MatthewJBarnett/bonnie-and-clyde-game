@@ -69,7 +69,7 @@ Take it all! I won't try to stop you!
 I'm opening it! Please point that gun somewhere else!
 I only work here! It isn't my money!
 My hands are shaking! Give me a second!
-There isn't anymore! That's everything!
+There isn't any more! That's everything!
 > robbed
 They took everything in the till! Call the police!
 That's the third time we've been robbed since spring.

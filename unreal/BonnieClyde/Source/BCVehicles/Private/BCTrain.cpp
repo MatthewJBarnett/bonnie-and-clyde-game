@@ -541,8 +541,8 @@ FTransform ABCTrain::GetFloorTransform(int32 Car) const
 int32 ABCTrain::FindCarOf(const AActor* Actor) const
 {
 	const ACharacter* Person = Cast<ACharacter>(Actor);
-	const UPrimitiveComponent* Base = Person ? Person->GetMovementBase() : nullptr;
-	const UBoxComponent* Box = Base && Base->GetOwner() == this ? Cast<UBoxComponent>(Base) : nullptr;
+	const UBoxComponent* Under = Person ? Cast<UBoxComponent>(Person->GetMovementBaseObject()) : nullptr;
+	const UBoxComponent* Box = Under && Under->GetOwner() == this ? Under : nullptr;
 	const int32 Index = Box ? Boxes.IndexOfByPredicate([Box](const TObjectPtr<UBoxComponent>& Item) { return Item.Get() == Box; }) : INDEX_NONE;
 	return Index != INDEX_NONE ? Index / BoxesPerCar : INDEX_NONE;
 }

@@ -24,11 +24,11 @@ import {LOC} from '../../data/locations.js';
 import {F,I,B,R,RH,L,shot,withCrew} from './_story_kit.js';
 
 const r1=v=>Math.round(v*10)/10;
-const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...x});
+const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...(p.ref?{ref:p.ref}:{}),...x}); // ref: so that the point follows the real house
 const front=(id,right=0,out=3,x)=>rel(id,F(id,right,out),{side:'front',...x});
 const inn=(id,right=0,out=0,x)=>rel(id,I(id,right,out),{side:'in',...x});
 const back=(id,right=0,out=4,x)=>rel(id,B(id,right,out),{side:'back',...x});
-const road=(id,d=0,side=0)=>rel(id,R(id,d,side),{side:'road',snap:'road'});
+const road=(id,d=0,side=0)=>R(id,d,side);
 const open=(loc,dx=0,dz=0,x)=>({loc,dx,dz,...x});
 
 const ped=(key,preset,name,at,behavior='idle',x={})=>({key,type:'ped',preset,name,at,behavior,faction:'civilian',...x});
@@ -104,8 +104,8 @@ const alibi={
    bonnie: Then Sprague called the police while Mr. Bligh was still alive. Sprague must have planned the murder himself.
      > any
      > if party 2`}),
-  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',31,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',33,-28))]}),
-  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',33,-28),onDone:{flags:{law_market_photo:true}},
+  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',21,-33),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',20,-32))]}),
+  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',20,-32),onDone:{flags:{law_market_photo:true}},
    say:`bonnie: These crates under the cabbages say STATE GUARD. Those are army rifles.
      > any
    clyde: Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot.
@@ -349,7 +349,7 @@ const costs={
      > any
      > if party 2`}),
   pick('Twelve men are chained in the shed, and court opens again at eight. What will you do?',[
-   ['swear','Wait for court, and have Judge Strait sworn in in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
+   ['swear','Wait for court, and see Judge Strait take the oath in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
    ['burn','Burn the court records and drive all the men out tonight','burn',{flags:{law_tibbs_burned:true},heat:2,sympathy:4}]],{checkpoint:true}),
   label('swear'),
   st('hold_up','Stop Tibbs at gunpoint in the middle of court',{key:'tibbs',say:`tibbs: Smith! You still have thirty-nine days to work!
@@ -822,7 +822,7 @@ const everybody={
      > any
    irene_voss: Do it. When the police cars leave to look for them, come and get me.`,
    {spawn:[who('irene_voss','Dr. Irene Voss','doctor',back('dallas_hospital',3,4))],checkpoint:true,music:'tension'}),
-  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',8,4),prompt:'Telephone your friends',hold:0,spawn:[prop('booth','telephone_booth',front('dallas_station',8,4))]}),
+  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',5,3),prompt:'Telephone your friends',hold:0,spawn:[prop('booth','telephone_booth',front('dallas_station',5,3))]}),
   cut('Long distance',[
    shot('joplin_saloon',[7,3,14],'joplin_saloon',5,`Ruby Lamar: You want me to dress up as Bonnie Parker, here in Joplin? Sure, honey. I'll make sure the police see me.`,{to:[-2,0,-2]}),
    shot('boise_store',[7,2.5,13],'boise_store',6,`Hattie Yoder: Clyde, I'm fifty-three years old. Nobody will believe I'm Bonnie. But if it helps her, I'll do it. What does she wear?`,{fov:36}),
@@ -998,17 +998,17 @@ const picture={
    clyde: If the police see that film, they'll know exactly what we look like now. We have to destroy it.
      > dillinger: The police have my picture already. If they see that film, they'll know how we walk, too. We have to destroy it.
      > any
-   vane: I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Theater.
+   vane: I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Movie House.
    bonnie: When will anybody look at it?
      > nelson: Who's going to look at it, and when? Tell me!
      > any
    vane: Tonight at eight. The captain has invited people to a first showing at the Palace.`),
-  go(road('dallas_theatre',-24,4),8,'Drive to the Palace Theater in Dallas, where the film will be shown at eight',{checkpoint:true}),
+  go(road('dallas_theatre',-24,4),8,'Drive to the Palace Movie House in Dallas, where the film will be shown at eight',{checkpoint:true}),
   st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),
-  st('interact','The picture has started. Go up the fire escape to the projection room of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:0,checkpoint:true,
-   spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',0,5,{layer:'roof'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
+  st('interact','The picture has started. Go up the stairs to the projection room of the Palace',{at:inn('dallas_theatre',0,10,{level:'top'}),prompt:'Open the door of the projection room',hold:0,checkpoint:true,
+   spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',1.5,11,{level:'top'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: The projection room is through this door. The film of us must be in there.
      > kelly: The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.
      > any`}),
@@ -1024,7 +1024,7 @@ const picture={
    ['burn','Burn all of it, so the police can never use it','burn',{flags:{law_reel_burned:true},sympathy:1}],
    ['keep','Keep the twelve seconds where you laugh, and burn the rest','keep',{flags:{law_reel_kept:true},sympathy:2}]],{checkpoint:true}),
   label('burn'),
-  st('interact','Burn the reel on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Light it',hold:0,say:`bonnie: Did I look all right in it?
+  st('interact','Burn the reel behind the theater',{at:back('dallas_theatre',4,3),prompt:'Light it',hold:0,say:`bonnie: Did I look all right in it?
      > kelly: Tell me the truth. Did I look all right in it?
      > any
    clyde: You looked happy. I wish we could keep it.
@@ -1032,13 +1032,13 @@ const picture={
      > if party 2`}),
   jump('out'),
   label('keep'),
-  st('interact','Cut out twelve seconds of the film, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:0,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
+  st('interact','Cut out twelve seconds of the film, and burn the rest behind the theater',{at:back('dallas_theatre',4,3),prompt:'Cut, then light it',hold:0,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
      > any
    bonnie: That's all right. I only want to know they exist.
      > any
      > if party 2`}),
   label('out'),
-  st('interact','Captain Teller is coming to the projection room. Turn the projector on him, so the crowd stops him',{at:inn('dallas_theatre',1,5,{layer:'roof'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the balcony: Look, there's Captain Teller! He's the man in the picture!
+  st('interact','Captain Teller is coming to the projection room. Turn the projector on him, so the crowd stops him',{at:inn('dallas_theatre',.5,11,{level:'top'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the balcony: Look, there's Captain Teller! He's the man in the picture!
    roy_teller: Get out of my way, madam! Somebody is in the projection room!
    Woman in the balcony: Captain, will you sign my program?`}),
   go(back('dallas_theatre',4,6),6,'Get away down the fire escape',{onFoot:true}),
@@ -1750,5 +1750,5 @@ export default withCrew([alibi,costs,prints,penny,dime,everybody,picture,stories
  sm_law_pins:{cast:['clyde','bonnie'],limp:true,text:{
   'Pick up Bonnie and get away':'Get everybody out, and away from Hamer\'s partner'}},
  sm_law_penny:{text:{
-  'Bonnie asks for a lift':'Ask for a ride, and give him wrong directions'}},
+  'Bonnie asks for a ride':'Ask for a ride, and give him wrong directions'}},
 });

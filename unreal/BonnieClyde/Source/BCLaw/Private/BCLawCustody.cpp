@@ -10,6 +10,7 @@
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
+#include "BCLog.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -86,7 +87,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	{
 		Man->Order(EBCManTask::Hold, FVector::ZeroVector, Outlaw.Pawn.Get());
 	}
-	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("We've been looking for you for a long time. Turn round.") : TEXT("Hands behind your back. You're coming with me."));
+	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("We've been looking for you for a long time. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
 	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
 }
@@ -100,14 +101,14 @@ void FBCLawCustody::Release(FBCOutlaw& Outlaw)
 	SetState(Outlaw, EBCCustody::Free);
 }
 
-bool FBCLawCustody::Carry(FBCOutlaw& Outlaw)
+bool FBCLawCustody::Carry(FBCOutlaw& Outlaw, bool bOfficersThere)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn || !Outlaw.bPlayer || Outlaw.Custody != EBCCustody::Free || Outlaw.Shown < 1.f || Outlaw.IsAway())
 	{
 		return false;
 	}
-	if (!Law.Director().OfficersNear(Pawn->GetActorLocation(), 120.f) || NearestJail(Outlaw).IsNone())
+	if ((bOfficersThere && !Law.Director().OfficersNear(Pawn->GetActorLocation(), 120.f)) || NearestJail(Outlaw).IsNone())
 	{
 		return false;
 	}
@@ -407,6 +408,8 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	Outlaw.PinProgress = 0.f;
 	Outlaw.bPicking = false;
 	Outlaw.RoundIn = 20.f;
+	// The way to the cell counts from here: until the ground there has loaded they are far from it, and that is no escape.
+	Outlaw.HeldSince = Law.Now();
 	if (Outlaw.bPlayer)
 	{
 		StartBooking(Outlaw);
@@ -842,6 +845,23 @@ void FBCLawCustody::Tick(float DeltaTime)
 				// Hands up, and then running: that is resisting.
 				Outlaw->bGaveUp = false;
 				Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("resisting")), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.f, NAME_None);
+			}
+			else if (Outlaw->bGaveUp && !Law.IsSuppressed() && Law.Now() - Outlaw->GaveUpAt > GetDefault<UBCLawSettings>()->HandsUpSeconds + (Outlaw->ArrestProgress > 0.f ? 10.f : 0.f))
+			{
+				// The officers are dead, stuck or never came. Nobody has to stand there for good.
+				UE_LOG(LogBC, Log, TEXT("Law: %s had the hands up for %.0f s and nobody came: taken to the cell."), *Outlaw->Id.ToString(), Law.Now() - Outlaw->GaveUpAt);
+				if (!Carry(*Outlaw, false) && Outlaw->bPlayer && !Outlaw->IsAway() && Outlaw->Pawn.IsValid() && Outlaw->Shown >= 1.f)
+				{
+					// No jail anywhere near: they give it up.
+					if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Outlaw->Pawn.Get()))
+					{
+						Combatant->EndSurrender();
+					}
+					Outlaw->SafeUntil = Law.Now() + 20.0;
+					Law.ClearOutlaw(*Outlaw, false, false);
+					Law.Say(FString(), TEXT("Nobody is coming to arrest you. You can go."), Outlaw->Id);
+				}
+				Outlaw->GaveUpAt = Law.Now();
 			}
 			break;
 		}

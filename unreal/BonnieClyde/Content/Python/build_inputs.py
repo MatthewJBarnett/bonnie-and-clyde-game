@@ -15,12 +15,12 @@ import time
 
 PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
-NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference'}
-ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
+NOT_ART = {'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'reference'}
+ART = dict(materials=['core'], characters=['cast', 'cast_lod', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
            combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
-BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
+BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'places': ['props'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'cast_lod', 'characters']}
 # Lists that a script puts together from pieces of names, so that data_files() does not see them.
 ALSO = dict(missions=['items.json', 'missions.json', 'encounters.json'], life=['residents.json'])
 # What proves that a step has left something. Without it the step runs, whatever the list says.
@@ -113,7 +113,9 @@ def marks(project, folders):
     out = []
     for mark in sorted(glob.glob(os.path.join(project, 'SourceArt', '.fetched-*'))):
         name = os.path.basename(mark)[len('.fetched-'):]
-        if set(BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))) & set(folders):
+        touches = BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))
+        # A branch whose folders are not known here, such as next-plymouth, may have changed anything.
+        if set(touches) & set(folders) or not any(os.path.isdir(os.path.join(project, 'SourceArt', d)) for d in touches):
             out.append(mark)
     return out
 
@@ -182,14 +184,14 @@ def save(project, steps):
 
 # ================================================================ how a person is dressed
 # These functions decide what a person looks like. As long as they stay the same nobody is dressed again, whatever else changes in the two files.
-DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'allow_on_people', 'instance_for', 'living', 'dress', 'ready_hat', 'steps_of', 'import_levels', 'wear', 'thin_out', 'part_name', 'build_body',
+DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'allow_on_people', 'instance_for', 'living', 'dress', 'ready_hat', 'steps_of', 'CAST_SCREEN', 'import_levels', 'wear', 'new_slots', 'plain_slot', 'thin_out', 'part_name', 'build_body',
                          'FACES', 'PERSON', 'PERSON_SCREEN', 'SCREEN', 'ONE_MESH'],
              materials=['person', 'face_place'])
 
 
 # Older versions whose people look exactly like those of the newer one on the left. Whoever changes a function of DRESS gets a new number, and everybody is dressed again:
 # forty minutes. When only the way changed and not the look, write the old number behind the new one:  python3 Content/Python/build_inputs.py look
-SAME_LOOK = {'9296886f3041d1ad': ('8a518dc7b9074b50',)}
+SAME_LOOK = {'340dd98641ce4061': ('e5575d55a6822476', '9417627043535825', 'fde0226f02bd5298', '9296886f3041d1ad', '8a518dc7b9074b50')}
 
 
 def dress_key(read):
@@ -229,12 +231,14 @@ def runs(project):
 
 def from_history(project):
     """The list for a computer that has none. Empty when git or the logs do not say enough."""
+    # Scripts/night.sh works in a copy with borrowed assets: what they were made from stands in the git of the other folder.
+    home = os.environ.get('BC_HISTORY') or project
     past = []
-    for line in (git(project, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
+    for line in (git(home, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
         m = re.match(r'(\w+) .*@\{(\d+)\}', line)
         if m:
             past.append((int(m.group(2)), m.group(1)))
-    top = (git(project, 'rev-parse', '--show-prefix') or b'').decode().strip()
+    top = (git(home, 'rev-parse', '--show-prefix') or b'').decode().strip()
     steps, seen = {}, {}
 
     def commit(when):
@@ -247,9 +251,9 @@ def from_history(project):
 
             def read(path):
                 if path not in kept:
-                    kept[path] = git(project, 'show', f'{c}:{top}{path}')
+                    kept[path] = git(home, 'show', f'{c}:{top}{path}')
                 return kept[path]
-            names = (git(project, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
+            names = (git(home, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
             seen[c] = read, sorted(names)
         return seen[c]
     for step, (start, end) in runs(project).items():

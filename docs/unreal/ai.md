@@ -53,6 +53,24 @@ Written, not compiled. All C++ passes a type check with clang against a hand-mad
 ## Tuning
 Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours in `GetActivityWanted` and `DoorAppeal`; traffic `CarsPerPlayer ParkedSpacing BreakdownPerMinute`, shares per model in `bc/ai.py`; guns in `BCAITypes.cpp`; lines in the data bucket `dialogue_barks` `{role,event,lines}`.
 
+## How many people are in the street (31 December 2026, written, not compiled)
+**Why Main Street was empty.** Grapevine is not in the list of towns (`locations.json` has five), so the crowd took it for open country: 1.5 people for a kilometre, 13 residents in all, two in sight at noon. Of the 114 people with names only three are in Grapevine at noon, all inside the store. Nobody ever stayed anywhere: they walked from door to door. The drawing distance (220 m) and the limits were not the reason, and `BC.Look` switches no people off; but it puts the clock forward, and the crowd went on for three to six minutes by the hour before, as after every sleep in the game.
+
+**Now.** Grapevine, Stringtown and Kilgore are towns (found in `lots.json`). `tools/street-spots.py` writes 4,054 places to stay from the real houses and street furniture (`World/street_spots.json`; run it again when those change): benches, chairs, walls, shop doors, corners for two; the game adds the near side of parked cars. Each belongs to one resident, who goes there four times out of five and stays a minute or two. Small towns have a day of their own, Saturday times 1.4, Sunday less. When the clock is put forward the street is planned anew at once.
+
+| Main Street, in sight from the place of `street_noon` (computed, mean and range) | Before | Now | Most within 17 m |
+|---|---|---|---|
+| Weekday 9:00 | 2 | 12 (6 to 18) | 6 |
+| Weekday 12:30 | 2 | 23 (14 to 34) | 10 |
+| Weekday 18:50 | 2 | 7 (3 to 13) | 2 |
+| Weekday 21:30, 2:00 | 1, 0 | 2, 1 | 2 |
+| Saturday 12:30 | 2 | 30 (19 to 41) | 11 |
+| Cars past the bank in a minute, day (Saturday) | 4 | 4 to 5 (5 to 6) | |
+| Out on 100 m of street at 12:30: Dallas / Joplin / Boise City | 6 / 3 / 2 | 8 / 5 / 3 | |
+
+**Cost** (estimate): the people of the crowd 0.01 ms each and nothing while they stay; three to five more full characters at noon than before, at most 14 as always: 1 to 1.5 ms. Two more clips in each crowd bank (`ai.py` must run again; until then they stand at the bench). Numbers: `PeoplePerKm`, `TownPeoplePerKm`, the table `Hours` in `GetActivityWanted`. There is no wagon among the vehicles, so only cars pass.
+**Look at first:** do people sit on the bench and not in it, do backs meet the wall, does anybody stand on an awning; more witnesses at the bank than before.
+
 ## What others must provide
 - **Core**: `DefaultEngine.ini`: `[/Script/NavigationSystem.NavigationSystemV1] bGenerateNavigationOnlyAroundNavigationInvokers=True`, `[/Script/NavigationSystem.RecastNavMesh] RuntimeGeneration=Dynamic`.
 - **World**: a `NavMeshBoundsVolume` over the whole map in `BC_World`. Without navigation people walk straight lines and slide along walls. Ground must block `ECC_WorldStatic`.
@@ -77,8 +95,25 @@ Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and th
 - **By themselves:** on a chair by age, sex, hour and season they doze, fan themselves (May to September), read, sew. Men lean at a wall for one to two minutes. Heat: sweat off the brow. Men touch the hat to a player who comes near. Nothing of that while a command is active or for 40 s after a bang (sitting ones).
 - **Talk in twos and threes:** who speaks follows from the server clock and the group, 3.8 s a turn; the others look at the speaker, nod, shrug, laugh. Not when a player stands with them.
 - **Things in the hands** (`SourceArt/people/act_*.glb`): one static mesh for each acting person within 42 m, placed from the palms in every frame, loaded with the clothes. Gone when the act ends or they fall.
+- **Fear** (31 December, not compiled; `ChooseFear` in `BCNPCLife.cpp`). How it was and what it is now:
+
+  | Moment | Before | Now |
+  |---|---|---|
+  | Hands up | `hands_up` in a quarter of a second, everybody at once and alike | they understand after 0.06 to 0.7 s, start (`fear_start`), then high, half high (`fear_low`) or behind the head (`fear_head`), each at their own pace |
+  | A gun comes closer than 2.4 m | nothing | a step or two back if there is room; looks at the door |
+  | Down | `cower` for all | nearly half lie down (`fear_down`, `fear_floor`) where 1.25 m before them are free; getting up takes a second |
+  | Has seen a shooting | looked left and right like a visitor | many stand with a hand before the mouth (`fear_shock`) |
+  | Recognises you and calls nobody a friend | turned round and stared for 3 s | eyes on the ground, one look, a hand at the collar (`fear_hide`), no turn |
+  | Taken as a shield | hands up | `held`, both hands on the arm |
+
+  Still open: people who sit stand up at once for a gun; clerks have no hands on the counter; nobody helps somebody else down.
+  Test: aim at five customers at once: no two arms together; walk up to one in the open; shoot outside of a store and look at the faces across the street.
+- **Low cars**: townspeople sit up to 9 cm deeper and without a hat in the eight cars of `BCCarRoofs.h`, as passers-by at the wheel too.
+- **Rails for horses**: `street_spots.json` has 30 rows `hitch` and `horse_pet` at the rails of four towns. Left out until `bHorses` is true in the settings of BCAI; then people act only while an actor with the tag `Horse` stands before them.
 - **Clips**: `assets-src/people/acts.py`; sheet: `assets-src/people/sheet.py`. After a change: `characters.py`, art import of area `people`, then `ai.py`.
-- **Not done:** two people carrying one crate; nobody calls `unlock`, `tyre` and `hang` yet; dominoes have a tile but no table of their own; lips move without sound in silent talks; `cuffed_walk` is `cuffed` on the arms over the walk.
+- **By the place** (`FitToPlace`): `wash` becomes `hang` every other time under the open sky with room for a line of 3 m (the line is part of the act; the yards have no marks for theirs); `wrench` becomes `tyre` at a car, always when it has a flat; dominoes only where a table stands before the knees. The first to come to work between 5 and 11 turns the key. Tub and line stay until nobody sees them.
+- **Cost and check of the clips:** `animation-cost.md`.
+- **Not done:** two people carrying one crate; lips move without sound in silent talks; `cuffed_walk` is `cuffed` on the arms over the walk.
 - **Look at first:** does the broom reach the floor, does the paper face the reader, does the rope pass under the feet, do seated people meet the chair; `stat anim` and `stat game` in Main Street at noon.
 
 ## Check when compiling

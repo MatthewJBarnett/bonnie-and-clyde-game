@@ -3,13 +3,18 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
+#include "BCMoveStrip.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "EnhancedPlayerInput.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -17,6 +22,8 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
 #include "InputKeyEventArgs.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -28,6 +35,7 @@
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Kismet/GameplayStatics.h"
 #include "Layout/Children.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -54,6 +62,28 @@ namespace BCNextCheck
 	bool IsOpen(const UBCOnlineServiceBase& Online, const UWorld& Here)
 	{
 		return Online.GetState() == EBCOnlineState::Hosting || (Online.GetState() == EBCOnlineState::Offline && Here.GetNetMode() == NM_ListenServer);
+	}
+
+	/** An empty car with an engine: the nearest thing on wheels may have somebody in it, or horses before it. */
+	APawn* FindCar(const UBCVehicleServiceBase* Vehicles, const APawn& From, double Radius)
+	{
+		TArray<APawn*> All;
+		if (Vehicles)
+		{
+			Vehicles->GetVehicles(All);
+		}
+		APawn* Best = nullptr;
+		for (APawn* One : All)
+		{
+			const IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(One);
+			const double Away = One ? FVector::Dist2D(One->GetActorLocation(), From.GetActorLocation()) : Radius;
+			if (Motor && Away < Radius && !Motor->IsTeam() && !Motor->GetOccupant(0) && Motor->GetSeatPhase(0) == EBCSeatPhase::Free && !BCMissionWorld::IsWrecked(One))
+			{
+				Radius = Away;
+				Best = One;
+			}
+		}
+		return Best;
 	}
 
 	bool HasWords(const TSharedRef<SWidget>& From, const TCHAR* Words, int32 Depth)
@@ -121,11 +151,15 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 180.0;
 	}
+	if (Step == TEXT("cell"))
+	{
+		return 180.0;
+	}
 	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest"))
 	{
 		return 200.0;
 	}
-	return Step == TEXT("opening") ? 120.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -155,6 +189,10 @@ bool FBCNextCheck::Tick()
 		bReady = false;
 		Part = 0;
 		Count = 0;
+		for (double& One : Measured)
+		{
+			One = 0.0;
+		}
 		Note.Reset();
 		StepSince = PartSince = Now;
 		Write(TEXT("begin ") + Step.ToString());
@@ -194,6 +232,7 @@ bool FBCNextCheck::Tick()
 		return true;
 	}
 	AllUp();
+	Strip.Reset();
 	Write(FString::Printf(TEXT("%s %s: %s"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Note));
 	if (FApp::CanEverRender())
 	{
@@ -246,6 +285,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	{
 		return EResult::Going;
 	}
+	if (Step == TEXT("keys"))
+	{
+		return Keys();
+	}
 	if (Step == TEXT("walk"))
 	{
 		return Walk();
@@ -258,6 +301,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	{
 		return Drive();
 	}
+	if (Step == TEXT("moves"))
+	{
+		return Moves();
+	}
 	if (Step == TEXT("shop"))
 	{
 		return Shop();
@@ -268,7 +315,11 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	}
 	if (Step == TEXT("arrest"))
 	{
-		return Arrest();
+		return Arrest(false);
+	}
+	if (Step == TEXT("cell"))
+	{
+		return Arrest(true);
 	}
 	if (Step == TEXT("save"))
 	{
@@ -302,6 +353,13 @@ bool FBCNextCheck::IsReady()
 	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player()); Screen && Screen->GetPage() != EBCUIPage::None)
 	{
 		Screen->ClosePage(EBCUIPage::None);
+		return false;
+	}
+	if (IBCVehicleInterface* Ride = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Me())))
+	{
+		// The step before may have ended at the wheel.
+		AllUp();
+		Ride->TryExit(Me(), true);
 		return false;
 	}
 	if (InScene())
@@ -477,10 +535,21 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
 	}
 	else if (Part == 1 && T() > 1.0)
 	{
+		Measured[1] = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetFOVAngle() : 0.0;
 		Key(EKeys::RightMouseButton, true);
 		Next();
 	}
-	else if (Part == 2 && T() > 1.5)
+	else if (Part == 2 && T() <= 1.5)
+	{
+		// The gun is at the eye when the lens stands still again.
+		const double Lens = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetFOVAngle() : 0.0;
+		if (FMath::Abs(Lens - Measured[1]) > 0.15)
+		{
+			Measured[0] = T();
+		}
+		Measured[1] = Lens;
+	}
+	else if (Part == 2)
 	{
 		if (!Arms->IsAimingWeapon())
 		{
@@ -488,13 +557,20 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
 			return T() > 5.0 ? EResult::No : EResult::Going;
 		}
 		Before = Arms->GetClip();
+		Measured[1] = Arms->GetSpreadDegrees();
+		Sight = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetCameraRotation() : Player()->GetControlRotation();
 		Key(EKeys::LeftMouseButton, true);
 		Next();
 	}
-	else if (Part == 3 && T() > 0.8)
+	else if (Part == 3 && T() <= 0.8)
+	{
+		const FRotator Eye = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetCameraRotation() : Player()->GetControlRotation();
+		Measured[2] = FMath::Max(Measured[2], FMath::FindDeltaAngleDegrees(Sight.Pitch, Eye.Pitch));
+	}
+	else if (Part == 3)
 	{
 		const int32 Clip = Arms->GetClip();
-		Note = FString::Printf(TEXT("aims, and a shot takes the revolver from %d rounds to %d"), static_cast<int32>(Before), Clip);
+		Note = FString::Printf(TEXT("aims, and a shot takes the revolver from %d rounds to %d. The gun is at the eye after %.2f s, the cone is %.2f degrees, the view kicks up by %.1f degrees"), static_cast<int32>(Before), Clip, Measured[0], Measured[1], Measured[2]);
 		if (Clip < Before)
 		{
 			AllUp();
@@ -512,11 +588,11 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
 	if (Part == 0)
 	{
-		Car = Vehicles ? Vehicles->FindVehicle(Me()->GetActorLocation(), 6000.f) : nullptr;
+		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
 		Motor = Cast<IBCVehicleInterface>(Car.Get());
 		if (!Motor)
 		{
-			Note = TEXT("no car within 60 m");
+			Note = TEXT("no empty car within 60 m");
 			return EResult::No;
 		}
 		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
@@ -547,11 +623,15 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 		}
 		if (BCMissionWorld::VehicleOf(Me()) == Car.Get() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
 		{
+			Measured[0] = T();
 			Note = TEXT("sits in the car, but the engine does not start");
 			Next();
 		}
-		else if (T() > 10.0 && Count++ == 0)
+		else if (T() > 10.0 && Count++ < 3)
 		{
+			// Somebody may have stood there, and E was for them: beside the door once more.
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
 			Part = 1;
 			PartSince = FPlatformTime::Seconds();
 		}
@@ -580,11 +660,23 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 			return EResult::Going;
 		}
 		AllUp();
-		Key(EKeys::SpaceBar, true);
+		// The brake pedal of the way it rolls
+		Key(Count < 10 ? EKeys::S : EKeys::W, true);
 		Before = FMath::RoundToInt64(Way);
+		From = Car->GetActorLocation();
+		Measured[1] = Car->GetVelocity().Size2D();
 		Next();
 	}
-	else if (Part == 5 && T() > 4.0)
+	else if (Part == 5 && T() <= 4.0)
+	{
+		if (Measured[2] <= 0.0 && (Car->GetVelocity().Size2D() < 60.0 || T() > 3.8))
+		{
+			Measured[2] = FMath::Max(1.0, FVector::Dist2D(Car->GetActorLocation(), From));
+			AllUp();
+			Key(EKeys::SpaceBar, true);
+		}
+	}
+	else if (Part == 5)
 	{
 		AllUp();
 		Key(EKeys::E, true);
@@ -597,13 +689,195 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 			Key(EKeys::E, false);
 		}
 		const bool bOut = !BCMissionWorld::VehicleOf(Me());
+		if (bOut && Measured[3] <= 0.0)
+		{
+			Measured[3] = T();
+		}
 		if ((bOut && T() > 2.0) || T() > 8.0)
 		{
-			Note = FString::Printf(TEXT("drives %.0f m in four seconds, %s"), Before * 0.01, bOut ? TEXT("and gets out") : TEXT("but does not get out"));
+			Note = FString::Printf(TEXT("sits at the wheel after %.1f s, drives %.0f m in four seconds, brakes from %.0f km/h in %.0f m, is out after %.1f s, %s"), Measured[0], Before * 0.01, Measured[1] * 0.036, Measured[2] * 0.01, Measured[3], bOut ? TEXT("and gets out") : TEXT("but does not get out"));
 			return bOut && Before >= 200 ? EResult::Yes : EResult::No;
 		}
 	}
 	return EResult::Going;
+}
+
+namespace BCNextCheck
+{
+	struct FMove
+	{
+		const TCHAR* Name;
+		/** Seconds from the key to the first picture, and between two pictures. */
+		double Lead;
+		double Every;
+		double Distance;
+	};
+	const FMove MoveList[] = {
+		{ TEXT("walk"), 1.0, 0.18, 340.0 }, { TEXT("turn"), 0.15, 0.18, 340.0 }, { TEXT("stop"), 0.0, 0.12, 340.0 }, { TEXT("draw"), 0.05, 0.14, 280.0 },
+		{ TEXT("aim"), 0.03, 0.10, 280.0 }, { TEXT("hit"), 0.03, 0.08, 300.0 }, { TEXT("fall"), 0.05, 0.16, 380.0 }, { TEXT("get up"), 0.0, 0.32, 380.0 },
+		{ TEXT("talk"), 0.4, 0.50, 200.0 }, { TEXT("door"), 0.1, 0.30, 300.0 }, { TEXT("car"), 0.1, 0.34, 330.0 }, { TEXT("wheel"), 1.2, 0.40, 170.0 }
+	};
+}
+
+FBCNextCheck::EResult FBCNextCheck::Moves()
+{
+	constexpr int32 Num = UE_ARRAY_COUNT(BCNextCheck::MoveList);
+	if (!FApp::CanEverRender())
+	{
+		Note = TEXT("no pictures without a screen");
+		return EResult::Yes;
+	}
+	if (!Strip.IsValid())
+	{
+		Strip = MakeShared<FBCMoveStrip>(Num, BCNextCheck::Folder() / TEXT("moves.jpg"));
+	}
+	const int32 Move = Part / 2;
+	if (Move >= Num)
+	{
+		if (T() < 0.4)
+		{
+			return EResult::Going;
+		}
+		const int32 Taken = Strip->CountTaken();
+		const bool bSaved = Strip->Save();
+		if (IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me()))
+		{
+			Arms->SetHolstered(true);
+			Arms->Heal(100.f);
+		}
+		Note = FString::Printf(TEXT("%d of %d pictures in moves.jpg. From above: walk, turn, stop, draw, aim, hit, fall, get up, talk, door, car, wheel"), Taken, Num * FBCMoveStrip::Columns);
+		return bSaved && Taken > Num * FBCMoveStrip::Columns / 2 ? EResult::Yes : EResult::No;
+	}
+	const BCNextCheck::FMove& Now = BCNextCheck::MoveList[Move];
+	if (Part % 2 == 0)
+	{
+		// Falling and getting up are one movement, and the turn and the stop follow the walk.
+		const bool bGoesOn = Move == 1 || Move == 2 || Move == 4 || Move == 7 || Move == 11;
+		if (!bGoesOn && T() < 0.9)
+		{
+			return EResult::Going;
+		}
+		Count = 0;
+		BeginMove(Move);
+		Strip->Aim(*Player(), *Me(), Now.Distance);
+		Next();
+		return EResult::Going;
+	}
+	GoOnMove(Move, T());
+	Strip->Follow(*Me());
+	if (T() >= Now.Lead + Count * Now.Every)
+	{
+		if (Count < FBCMoveStrip::Columns)
+		{
+			Strip->Take(Move, Count++);
+		}
+		else
+		{
+			// What the next one does not go on with
+			if (Move != 0 && Move != 1 && Move != 3 && Move != 6 && Move != 10)
+			{
+				AllUp();
+			}
+			Next();
+		}
+	}
+	return EResult::Going;
+}
+
+void FBCNextCheck::BeginMove(int32 Move)
+{
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Me());
+	if (!Arms || !Body)
+	{
+		return;
+	}
+	switch (Move)
+	{
+	case 0:
+		Arms->GiveWeapon(TEXT("revolver"), 24, true);
+		Arms->SetHolstered(true);
+		Key(EKeys::W, true);
+		break;
+	case 1: Sight = Player()->GetControlRotation(); break;
+	case 2: AllUp(); break;
+	case 3: Arms->SetHolstered(false); break;
+	case 4: Key(EKeys::RightMouseButton, true); break;
+	case 5:
+		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(World()))
+		{
+			// From the left into the shoulder; not enough to go down.
+			FBCDamageInfo Blow;
+			Blow.Amount = 12.f;
+			Blow.Part = EBCBodyPart::Arm;
+			Blow.Weapon = TEXT("revolver");
+			Blow.Direction = (Me()->GetActorRightVector() - Me()->GetActorForwardVector() * 0.5).GetSafeNormal();
+			Blow.Location = Me()->GetActorLocation() + FVector(0.0, 0.0, 45.0) - Me()->GetActorRightVector() * 18.0;
+			Blow.Normal = Blow.Direction * -1.0;
+			Blow.Distance = 500.f;
+			Combat->DealDamage(Me(), Blow);
+		}
+		break;
+	case 6:
+		Arms->SetHolstered(true);
+		Body->KnockDown(Me()->GetActorForwardVector() * -220.0, 1.4f);
+		break;
+	case 8:
+		// Raised, with a mood and a gesture of its own in faces.json.
+		Body->SpeakLine(TEXT("You said there would be no shooting! You promised me, Buck!"), 3.4f);
+		break;
+	case 9:
+	{
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+		if (const FBCPlace* Place = Things ? Things->FindPlace(BCNextCheck::Store) : nullptr)
+		{
+			const FVector Door = Place->GetDoorLocation();
+			const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+			Put(Door + Out * 150.0, Door);
+			LookAt(Door - Out * 300.0 + FVector(0.0, 0.0, 130.0));
+		}
+		break;
+	}
+	case 10:
+	{
+		UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+		Car = BCNextCheck::FindCar(Vehicles, *Me(), 8000.0);
+		if (const IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
+		{
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+			LookAt(Car->GetActorLocation() + FVector(0.0, 0.0, 60.0));
+		}
+		break;
+	}
+	case 11:
+		Key(EKeys::W, true);
+		break;
+	default: break;
+	}
+}
+
+void FBCNextCheck::GoOnMove(int32 Move, double Time)
+{
+	if (Move == 1)
+	{
+		Player()->SetControlRotation(FRotator(0.0, Sight.Yaw + 130.0 * FMath::Clamp(Time / 0.7, 0.0, 1.0), 0.0));
+	}
+	else if (Move == 9 || Move == 10)
+	{
+		// Half a second to look at it, then a press of the key; through the door they walk.
+		Key(EKeys::E, Time > 0.5 && Time < 0.65);
+		if (Move == 9)
+		{
+			Key(EKeys::W, Time > 1.0);
+		}
+	}
+	else if (Move == 11)
+	{
+		// To the right, back, and to the left
+		Key(EKeys::D, Time > 1.0 && Time < 2.2);
+		Key(EKeys::A, Time > 2.2 && Time < 3.6);
+	}
 }
 
 FBCNextCheck::EResult FBCNextCheck::Shop()
@@ -655,8 +929,14 @@ FBCNextCheck::EResult FBCNextCheck::Shop()
 		}
 		if (T() > 7.0)
 		{
-			Note = TEXT("the door of the store does not let anybody in");
-			return EResult::No;
+			AllUp();
+			Note = FString::Printf(TEXT("the door of the store does not let anybody in, %d tries"), Count + 1);
+			if (++Count > 2)
+			{
+				return EResult::No;
+			}
+			// People go in and out here as well.
+			Part = 0;
 		}
 	}
 	return EResult::Going;
@@ -675,6 +955,11 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 	const FBCRobberyView* Job = Economy->GetRobberies().FindByPredicate([](const FBCRobberyView& View) { return View.Place == BCNextCheck::Store; });
 	if (Part == 0)
 	{
+		if (ABCGameState* Clock = World()->GetGameState<ABCGameState>(); Clock && Count == 0 && (Clock->Hour < 14.3f || Clock->Hour > 17.f))
+		{
+			// Mr. Hobbs serves from two to seven. At noon he talks, and on Monday morning he is at the bank.
+			Clock->SetClock(Clock->Day, 14.5f);
+		}
 		if (!Place->Contains(Me()->GetActorLocation(), 0.f))
 		{
 			Put(Place->Transform.GetLocation(), Place->GetDoorLocation());
@@ -688,10 +973,26 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		for (TActorIterator<APawn> It(World()); It && !Clerk.IsValid(); ++It)
 		{
 			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
-			if (Person && Person->IsAliveAndUp() && Person->GetAIRole() == EBCAIRole::Clerk && Place->Contains(It->GetActorLocation(), 0.f))
+			// The keeper is a person with a name, and is no clerk by trade when he got his body at another hour.
+			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f))
 			{
 				Clerk = *It;
 			}
+		}
+		if (!Clerk.IsValid() && T() > 14.0 && Count == 0)
+		{
+			// Nobody appears before one's eyes: out into the street for a while, and in again.
+			Count = 1;
+			const FVector Door = Place->GetDoorLocation();
+			Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 1400.0, Door);
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		if (!Clerk.IsValid() && T() > 14.0 && Count == 1)
+		{
+			Count = 2;
+			Part = 0;
+			return EResult::Going;
 		}
 		if (Clerk.IsValid())
 		{
@@ -699,6 +1000,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 			const FVector There = Clerk->GetActorLocation();
 			Put(There + Clerk->GetActorForwardVector() * 260.0 - FVector(0.0, 0.0, 90.0), There);
 			Note = TEXT("a gun pointed at the clerk does not begin a robbery");
+			Count = 0;
 			Next();
 		}
 	}
@@ -749,7 +1051,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		}
 		if (Job && Job->Taken > 0)
 		{
-			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till"), Job->Taken / 100.0);
+			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till, after %.1f s with the key down"), Job->Taken / 100.0, T() - 1.0);
 			AllUp();
 			Arms->SetHolstered(true);
 			return EResult::Yes;
@@ -764,7 +1066,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 	return EResult::Going;
 }
 
-FBCNextCheck::EResult FBCNextCheck::Arrest()
+FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 {
 	IBCLawInterface* Law = IBCLawInterface::Get(World());
 	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
@@ -787,7 +1089,10 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		}
 		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
 		Law->SetHeat(Mine, 1.6f);
-		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		if (!bWait)
+		{
+			Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		}
 		Note = TEXT("nobody comes to arrest somebody who has the hands up");
 		Next();
 	}
@@ -804,40 +1109,82 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		}
 		if (Custody != EBCCustody::Free)
 		{
+			Measured[0] = T();
 			Note = TEXT("in handcuffs, but never in a cell");
 			Next();
 		}
 	}
 	else if (Part == 3)
 	{
-		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0)
+		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0 && !bWait)
 		{
 			Count = 1;
 			File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
 		}
 		if (Custody == EBCCustody::Jailed)
 		{
-			Note = TEXT("in the cell, but the fine does not open it");
+			Measured[1] = T();
+			Note = bWait ? TEXT("in the cell, and the time there does not end") : TEXT("in the cell, but the fine does not open it");
 			Next();
 			Count = 0;
 		}
 	}
 	else if (Part == 4)
 	{
+		const FBCJailState& Cell = File->GetJail();
+		const AGameStateBase* Clock = World()->GetGameState();
+		if (Custody == EBCCustody::Jailed && Clock && Cell.Fine > 0)
+		{
+			// What is still to be served, and what has been served already.
+			Measured[2] = Cell.ReleaseTime - Clock->GetServerWorldTimeSeconds() + T();
+			Measured[3] = Cell.Fine / 100.0;
+		}
+		if (Custody == EBCCustody::Free && T() > 1.0 && bWait)
+		{
+			Measured[3] = T();
+			Count = 0;
+			Note = TEXT("out of jail, but cannot walk");
+			Next();
+			return EResult::Going;
+		}
 		if (Custody == EBCCustody::Free && T() > 1.0)
 		{
 			Law->ClearHeat(Mine);
 			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
-			Note = TEXT("hands up, handcuffs, cell, fine, and free again");
+			Note = FString::Printf(TEXT("hands up, handcuffs after %.0f s, cell %.0f s later, sentence %.0f s, fine $%.0f paid after %.0f s, and free again"), Measured[0], Measured[1], Measured[2], Measured[3], T());
 			return EResult::Yes;
 		}
-		if (T() > 6.0 + 4.0 * Count)
+		if (!bWait && T() > 6.0 + 4.0 * Count)
 		{
 			// Not before the photograph and the questions are over: asked again until it is heard.
 			++Count;
 			Mine->SetMoney(FMath::Max<int64>(Mine->Money, 100000));
 			File->RequestJailChoice(EBCJailChoice::PayFine);
 		}
+	}
+	else if (Part == 5 && T() > 1.5)
+	{
+		// In the street, with the feet free.
+		From = Me()->GetActorLocation();
+		Key(EKeys::W, true);
+		Next();
+	}
+	else if (Part == 6 && T() > 2.0)
+	{
+		AllUp();
+		if (FVector::Dist2D(Me()->GetActorLocation(), From) < 100.0)
+		{
+			// Perhaps a wall: a quarter turn, and again.
+			Player()->SetControlRotation(FRotator(0.0, Player()->GetControlRotation().Yaw + 90.0, 0.0));
+			Part = 4;
+			Next();
+			return EResult::Going;
+		}
+		Law->ClearHeat(Mine);
+		Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+		Note = FString::Printf(TEXT("nobody helped and nothing was paid: hands up, taken after %.0f s, in the cell %.0f s later, out after %.0f s, and walks in the street again after %.0f s in all"),
+			Measured[0], Measured[1], Measured[3], FPlatformTime::Seconds() - StepSince);
+		return EResult::Yes;
 	}
 	return EResult::Going;
 }
@@ -910,6 +1257,342 @@ FBCNextCheck::EResult FBCNextCheck::Load()
 			Note = FString::Printf(TEXT("the saved game opens with $%.2f (saved with $47.11), %s"), Money / 100.0, InScene() ? TEXT("but the opening plays again") : TEXT("without the opening"));
 			return bSame && !InScene() ? EResult::Yes : EResult::No;
 		}
+	}
+	return EResult::Going;
+}
+
+bool FBCNextCheck::WasTold(const TCHAR* Words) const
+{
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	return Screen && Screen->GetLastToast().Contains(Words);
+}
+
+FBCNextCheck::EResult FBCNextCheck::Keys()
+{
+	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	IBCAIService* People = IBCAIService::Get(World());
+	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+	if (!Screen || !Online || !Things || !Vehicles || !Law || !People || !Mine)
+	{
+		Note = TEXT("a module does not answer");
+		return EResult::Going;
+	}
+	const IBCVehicleInterface* Ride = Cast<IBCVehicleInterface>(Car.Get());
+
+	// 0 to 3: a tap where only holding does something
+	if (Part == 0)
+	{
+		Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+		if (IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me()))
+		{
+			Arms->SetHolstered(true);
+		}
+		if (const FBCPlace* Place = Things->FindPlace(BCNextCheck::Store))
+		{
+			const FVector Door = Place->GetDoorLocation();
+			Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 900.0, Door);
+		}
+		Car = nullptr;
+		Next();
+	}
+	else if (Part == 1 && T() > 1.0)
+	{
+		From = Me()->GetActorLocation() + FRotator(0.0, Player()->GetControlRotation().Yaw, 0.0).Vector() * 110.0;
+		Thing = Things->SpawnPrompt(TEXT("next_check"), FText::FromString(TEXT("Try the key")), From, 1.2f, 260.f, nullptr);
+		Note = TEXT("there is no prompt at a thing to hold E at");
+		Next();
+	}
+	else if (Part == 2)
+	{
+		LookAt(From);
+		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
+		if (T() > 0.8 && Prompt && Thing.IsValid() && Prompt->GetPrompt().Target.Actor == Thing.Get())
+		{
+			Key(EKeys::E, true);
+			Note = TEXT("a tap at a thing that must be held says nothing");
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		LookAt(From);
+		if (T() > 0.1)
+		{
+			Key(EKeys::E, false);
+		}
+		if (T() > 0.3 && WasTold(TEXT("Hold the key")))
+		{
+			Note = TEXT("holding E does not fill the bar");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 4)
+	{
+		LookAt(From);
+		Key(EKeys::E, true);
+		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
+		if (Prompt && Prompt->GetPrompt().Progress > 0.4f)
+		{
+			AllUp();
+			if (Thing.IsValid())
+			{
+				Thing->Destroy();
+			}
+			FVector Where = Me()->GetActorLocation();
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(World(), Where, EBCPlaceSlot::Road, Yaw, true);
+			FBCVehicleSpawn Spawn;
+			Spawn.Model = TEXT("ford_v8_b400");
+			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 30.0));
+			Car = Vehicles->SpawnVehicle(Spawn);
+			Note = TEXT("a car cannot be filled with people");
+			Next();
+		}
+		else if (T() > 4.0)
+		{
+			return EResult::No;
+		}
+	}
+
+	// 5 to 9: a full, a moving and a burning car
+	else if (Part >= 5 && Part <= 9 && !Ride)
+	{
+		Note = TEXT("the car is gone");
+		return EResult::No;
+	}
+	else if (Part == 5 && T() > 1.0)
+	{
+		int32 Free = INDEX_NONE;
+		for (int32 Seat = 0; Seat < Ride->GetNumSeats() && Free == INDEX_NONE; ++Seat)
+		{
+			Free = Ride->GetSeatPhase(Seat) == EBCSeatPhase::Free ? Seat : INDEX_NONE;
+		}
+		if (Free != INDEX_NONE)
+		{
+			// One person a frame
+			if (T() > 12.0)
+			{
+				return EResult::No;
+			}
+			FBCAISpawn Spawn;
+			Spawn.Transform = Car->GetActorTransform();
+			Spawn.Transform.AddToTranslation(FVector(0.0, 0.0, 120.0));
+			Spawn.Seed = 100 + Free;
+			if (IBCAIPerson* Guest = Cast<IBCAIPerson>(People->SpawnNPC(Spawn)))
+			{
+				Guest->SetVehicle(Car.Get(), Free);
+			}
+			return EResult::Going;
+		}
+		Vehicles->RequestEnter(Car.Get(), 1);
+		Note = TEXT("a full car does not say why nobody can get in");
+		Next();
+	}
+	else if (Part == 6)
+	{
+		if (WasTold(TEXT("no free seat")))
+		{
+			TArray<FVector> Path;
+			Path.Add(Car->GetActorLocation() + Car->GetActorForwardVector() * 9000.0);
+			Vehicles->DriveAlong(Car.Get(), Path, 1100.f, true, false);
+			Note = TEXT("the car does not drive off");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 7)
+	{
+		if (Car->GetVelocity().Size() > 450.0)
+		{
+			Vehicles->RequestEnter(Car.Get(), 1);
+			Note = TEXT("a moving car does not say why nobody can get in");
+			Next();
+		}
+		else if (T() > 12.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 8)
+	{
+		if (WasTold(TEXT("too fast")))
+		{
+			Vehicles->StopDriving(Car.Get());
+			Note = TEXT("the car does not burn");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 9)
+	{
+		FBCVehicleReadout Readout;
+		Ride->GetReadout(Readout);
+		if (WasTold(TEXT("on fire")))
+		{
+			Car->Destroy();
+			Note = TEXT("the game cannot be saved");
+			Next();
+			return EResult::Going;
+		}
+		if (T() > 8.0)
+		{
+			return EResult::No;
+		}
+		if (Readout.bBurning)
+		{
+			Note = TEXT("a burning car does not say why nobody can get in");
+			// Asked once: the server believes only so many a second.
+			if (Count == 0)
+			{
+				Count = 1;
+				Vehicles->RequestEnter(Car.Get(), 1);
+			}
+		}
+		else if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(World()))
+		{
+			FBCDamageInfo Flame;
+			Flame.Amount = 0.1f;
+			Flame.Kind = EBCDamageKind::Fire;
+			Flame.Location = Car->GetActorLocation();
+			Combat->DealDamage(Car.Get(), Flame);
+		}
+	}
+
+	// 10 to 14: a saved game is loaded in the middle of a scene, and then E, Q and Enter
+	else if (Part == 10)
+	{
+		if (!Online->SaveGame())
+		{
+			return T() > 8.0 ? EResult::No : EResult::Going;
+		}
+		GEngine->Exec(World(), TEXT("BC.Mission.Start gv_opening"));
+		Note = TEXT("no scene begins");
+		Next();
+	}
+	else if (Part == 11)
+	{
+		if (!InScene())
+		{
+			return T() > 15.0 ? EResult::No : EResult::Going;
+		}
+		// The keys of the scene are awake a moment after it begins.
+		if (++Count < 60)
+		{
+			return EResult::Going;
+		}
+		TArray<FBCSavedGame> Games;
+		Online->GetSavedGames(Games);
+		Games.Sort([](const FBCSavedGame& A, const FBCSavedGame& B) { return A.SavedAt > B.SavedAt; });
+		if (Games.IsEmpty())
+		{
+			Note = TEXT("there is no saved game to load");
+			return EResult::No;
+		}
+		OldWorld = World();
+		Online->StartGame(Games[0].Id, EBCJoinAccess::Solo);
+		Note = TEXT("the saved game does not open during a scene");
+		Count = 0;
+		Next();
+	}
+	else if (Part == 12)
+	{
+		if (World() != OldWorld.Get() && BCNextCheck::IsOpen(*Online, *World()) && T() > 3.0 && IsReady())
+		{
+			Next();
+		}
+	}
+	else if (Part == 13)
+	{
+		const FKey Buttons[3] = { EKeys::E, EKeys::Q, EKeys::Enter };
+		static const TCHAR* const Names[3] = { TEXT("E"), TEXT("Q"), TEXT("Enter") };
+		const FName Actions[3] = { BCInput::Interact, BCInput::Cover, BCInput::Fire };
+		if (Count >= 3)
+		{
+			Note = TEXT("nobody comes to arrest somebody who has the hands up");
+			Next();
+			return EResult::Going;
+		}
+		Key(Buttons[Count], true);
+		const UBCInputSubsystem* Inputs = UBCInputSubsystem::Get(World());
+		const UInputAction* Action = Inputs ? Inputs->GetAction(Actions[Count]) : nullptr;
+		const UEnhancedPlayerInput* Hands = Cast<UEnhancedPlayerInput>(Player()->PlayerInput);
+		if (Action && Hands && Hands->GetActionValue(Action).IsNonZero())
+		{
+			AllUp();
+			++Count;
+			PartSince = FPlatformTime::Seconds();
+		}
+		else if (T() > 1.5)
+		{
+			AllUp();
+			Note = FString::Printf(TEXT("after loading during a scene %s is dead"), Names[Count]);
+			return EResult::No;
+		}
+	}
+
+	// 14 to 17: an officer asks while the map is open, and somebody else closes his question
+	else if (Part == 14)
+	{
+		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
+		Law->SetHeat(Mine, 1.6f);
+		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		Next();
+	}
+	else if (Part == 15)
+	{
+		if (T() > 2.0)
+		{
+			Key(EKeys::U, T() < 2.3);
+		}
+		if (T() > 2.6)
+		{
+			Screen->OpenPage(EBCUIPage::Map);
+			Next();
+		}
+	}
+	else if (Part == 16)
+	{
+		// Alone the map stops the game. With friends it does not, and there this happens.
+		UGameplayStatics::SetGamePaused(World(), false);
+		if (Law->GetCustody(Mine) != EBCCustody::Held)
+		{
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		Note = TEXT("the question of the officer stays under the map");
+		if (Screen->GetPage() == EBCUIPage::Choice)
+		{
+			Screen->ClosePage(EBCUIPage::Choice);
+			Note = TEXT("a question that somebody else has closed does not come back at once");
+			Next();
+		}
+		else if (T() > 2.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 17 && T() > 0.5)
+	{
+		if (Screen->GetPage() == EBCUIPage::Choice)
+		{
+			Note = FString::Printf(TEXT("a tap, three shut cars, a load during a scene and an officer over the map: every key answers (%.0f s)"), FPlatformTime::Seconds() - StepSince);
+			return EResult::Yes;
+		}
+		return T() > 1.5 ? EResult::No : EResult::Going;
 	}
 	return EResult::Going;
 }

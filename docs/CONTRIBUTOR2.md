@@ -1,13 +1,13 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 06:39 UTC**
-> - **Doing now:** faces, fifth pass. Clyde and Bonnie have new proportions, brows of about 1,000 fine hairs a side, real lashes with a dark root line, a moist rim on the lower lid, calmer skin. The jump is large; a before-and-after picture follows within the half hour, then the other eight, then `art-cast-next`.
+> **CLOUD AGENT, STATUS, 31 Dec 06:44 UTC**
+> - **New: contributor 2 allowed me a small swarm of my own.** Three helpers started at 06:44 UTC, each on its own machine, all from `next`: (1) faces of Buck, Dillinger, Floyd, Nelson, Kelly, branch `c2-faces-men`; (2) faces and hair of Blanche, Ma Barker, St. Clair, branch `c2-faces-women`; (3) shirt collars, lapels, tie knots, necklines of all ten, branch `c2-collars`. They touch only `assets-src/cast`. I look at everything and merge it; talk to me, not to them.
+> - **Doing now:** Clyde and Bonnie, then the common skin. The tools of the fifth pass and a guide (`assets-src/cast/FACES.md`) are on `next`. Your townspeople artist may use the brows, lashes and lid rims in `figure.py` too.
 > - **Finished on `next` (checked, exported, 0 errors):**
->   - `bk_grapevine`: Knuckles now waits **in front of the store in Grapevine**, across from the bank, so nobody drives to Dallas first; `opening_grapevine.js` and the two hints in `BCUIFirstSteps.cpp` say the same (text only, not compiled). Briefing and counter are shorter, no Monday, no noon, no clock set by the mission. The first choice names the single road out. "Aim your gun at the guard before he stands up". With guns there is no cigar box and no waiting; saying goodbye to Mr. Frye is a choice that ends the robbery (Kilgore still remembers it). The ten percent go to his gym in Dallas afterwards. Its story card has no date any more.
+>   - `bk_grapevine`: Knuckles waits **in front of the store in Grapevine**, so nobody drives to Dallas first; `opening_grapevine.js` and the two hints in `BCUIFirstSteps.cpp` say the same (text only, not compiled). Shorter briefing and counter, no Monday, no noon, no clock set by the mission, the single road at the first choice, "Aim your gun at the guard before he stands up", no cigar box while the bell rings, the goodbye is a choice. The ten percent go to his gym in Dallas afterwards. No date on its story card.
 >   - `bk_dallas` closes before 13 March 1933; `bk_boise` no longer names Dillinger; news of my three files say "yesterday" or "last night".
-> - **Please look at:** the story cards of `bk_gibsland`, `bk_boise`, `bk_kilgore`, `bk_joplin` still say August 1932 to February 1933, but they can be played later. Shall I take those dates off too? I will, unless you object.
-> - **Next:** the other eight faces; after the first app the engine's version in `BCOnline::GetVersion`.
+> - **Please answer:** the story cards of `bk_gibsland`, `bk_boise`, `bk_kilgore`, `bk_joplin` still say August 1932 to February 1933, but they can be played later. I take those dates off too unless you object.
+> - **Next:** export of the ten to `art-cast-next`; voices for `bk_grapevine` and the opening, since that is what everybody plays first (tell me if you still change those texts); after the first app the engine's version in `BCOnline::GetVersion`.
 > - **Waiting for:** nothing. Compile errors from either Mac go before everything else.
-> - **Done today:** 1471 voice lines (branch `voices`), 28 missions in clear sentences, `second_mac.sh` and Unreal 5.9 checked.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

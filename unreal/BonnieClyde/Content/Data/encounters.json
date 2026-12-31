@@ -891,7 +891,7 @@
      ],
      [
       "cap",
-      "She may have caught the influenza that is going round. I expect she has stayed at home."
+      "She may have caught the influenza that is going around. I expect she has stayed at home."
      ],
      [
       "cap",
@@ -1165,7 +1165,7 @@
      ],
      [
       "cecil",
-      "This is Mr. Raines. He is drunk, and he does this every week. If I answer him back, the hotel will dismiss me."
+      "This is Mr. Raines. He is drunk, and he does this every week. If I answer him back, the hotel will fire me."
      ],
      [
       "cecil",
@@ -3057,7 +3057,7 @@
     "say": [
      [
       "guest_a",
-      "My cousin is the judge who closes these places. He must not hear that I was here."
+      "My cousin is the judge who closes these places. If he hears that I was here, I'm in trouble."
      ]
     ]
    },
@@ -3073,7 +3073,7 @@
     "say": [
      [
       "guest_b",
-      "I sing at the First Baptist Church on Sundays. They would dismiss me for this."
+      "I sing at the First Baptist Church on Sundays. They would fire me for this."
      ]
     ]
    },
@@ -6648,7 +6648,7 @@
      ],
      [
       "agent",
-      "We're looking for a Mrs. Fitch, who makes moonshine. We've been driving round this mountain for three hours, and everybody sends us the wrong way. Do you know where she lives?"
+      "We're looking for a Mrs. Fitch, who makes moonshine. We've been driving around this mountain for three hours, and everybody sends us the wrong way. Do you know where she lives?"
      ]
     ]
    },
@@ -6940,7 +6940,7 @@
      ],
      [
       "kid",
-      "Take the gun, please. I don't want it any more. I'll go and ask Mrs. Brown if she has any work."
+      "Take the gun, please. I don't want it anymore. I'll go and ask Mrs. Brown if she has any work."
      ]
     ]
    },
@@ -7195,7 +7195,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Mr. Teasdale is walking round with a lamp.",
+    "prompt": "Mr. Teasdale is walking around with a lamp.",
     "options": [
      {
       "id": "guard",
@@ -8198,7 +8198,7 @@
      ],
      [
       "zeke",
-      "You've guessed that I can't hear any more. Please don't tell my daughter Cricket. She'd make me give up playing."
+      "You've guessed that I can't hear anymore. Please don't tell my daughter Cricket. She'd make me give up playing."
      ]
     ]
    },
@@ -8573,7 +8573,7 @@
      ],
      [
       "hattie",
-      "Three people went out before the storm hit, and they haven't come back. They could choke to death out there. Please go and find them, and turn back if you can't hear me any more."
+      "Three people went out before the storm hit, and they haven't come back. They could choke to death out there. Please go and find them, and turn back if you can't hear me anymore."
      ]
     ]
    },
@@ -8605,7 +8605,7 @@
     "say": [
      [
       "lost_b",
-      "My horse got loose and I went after it. Then I couldn't see the road any more."
+      "My horse got loose and I went after it. Then I couldn't see the road anymore."
      ]
     ]
    },
@@ -9393,7 +9393,7 @@
      ],
      [
       "dell",
-      "I haven't had company at dinner since my wife left. She couldn't stand the dust any more."
+      "I haven't had company at dinner since my wife left. She couldn't stand the dust anymore."
      ]
     ]
    },
@@ -11813,7 +11813,7 @@
      ],
      [
       "anton",
-      "I am not even angry with those robbers any more. I would only like to know what they spent our money on."
+      "I am not even angry with those robbers anymore. I would only like to know what they spent our money on."
      ]
     ]
    },
@@ -12542,7 +12542,7 @@
      ],
      [
       "anton",
-      "Could you hold this door straight for me? I must put in the last hinge."
+      "Could you hold this door straight for me? I have to put in the last hinge."
      ]
     ]
    },
@@ -13193,7 +13193,7 @@
     "lines": [
      [
       "ted",
-      "Good day. Come back tomorrow, if you like them."
+      "Goodbye. Come back tomorrow, if you like them."
      ]
     ]
    },
@@ -13479,7 +13479,7 @@
      ],
      [
       "edna",
-      "You have a loose button, there on the left. Shall I sew it on for you?"
+      "You have a loose button, there on the left. Do you want me to sew it on for you?"
      ]
     ]
    },
@@ -16913,7 +16913,7 @@
     "lines": [
      [
       "emil",
-      "Then I'll go to the police. Somebody must believe me."
+      "Then I'll go to the police. Somebody has to believe me."
      ]
     ]
    },
@@ -17230,7 +17230,7 @@
      ],
      [
       "tim",
-      "When I don't need the coat any more, I'm going to give it to somebody else who's cold. I promised my father."
+      "When I don't need the coat anymore, I'm going to give it to somebody else who's cold. I promised my father."
      ]
     ]
    },
@@ -17516,7 +17516,7 @@
      ],
      [
       "nurse",
-      "Our medicine cupboard was robbed. They took all the morphine. There's a man on the second floor who fell off an oil derrick, and I have nothing to give him for the pain."
+      "Our medicine cabinet was robbed. They took all the morphine. There's a man on the second floor who fell off an oil derrick, and I have nothing to give him for the pain."
      ]
     ]
    },
@@ -17526,7 +17526,7 @@
     "options": [
      {
       "id": "money",
-      "text": "Give her the money to fill the cupboard again",
+      "text": "Give her the money to fill the cabinet again",
       "goto": "money_79",
       "effects": {
        "money": -45,
@@ -17580,7 +17580,7 @@
     "lines": [
      [
       "nurse",
-      "These have our own stamp on them. They were stolen from this cupboard."
+      "These have our own stamp on them. They were stolen from this cabinet."
      ],
      [
       "nurse",
@@ -17889,7 +17889,7 @@
     "lines": [
      [
       "sis",
-      "Sixty dollars! That will buy a bell and a rope! What name shall we put on it?"
+      "Sixty dollars! That will buy a bell and a rope! What name should we put on it?"
      ],
      [
       "sis",
@@ -18681,7 +18681,7 @@
     "lines": [
      [
       "agent",
-      "Good day! I'm J. Alvah Prine, and I sell insurance against robbery. It costs forty cents a week. Would you like some?"
+      "Hello! I'm J. Alvah Prine, and I sell insurance against robbery. It costs forty cents a week. Would you like some?"
      ],
      [
       "agent",
@@ -18726,7 +18726,7 @@
     "lines": [
      [
       "agent",
-      "What name shall I write? Smith? I've sold to four people called Smith today."
+      "What name should I put down? Smith? I've sold to four people called Smith today."
      ]
     ]
    },
@@ -18825,7 +18825,7 @@
      ],
      [
       "g",
-      "Then the bandits stopped coming, so the owner said he didn't need us any more. Now I have no job and no place to sleep."
+      "Then the bandits stopped coming, so the owner said he didn't need us anymore. Now I have no job and no place to sleep."
      ],
      [
       "g",
@@ -21920,7 +21920,7 @@
      ],
      [
       "percy",
-      "The company will dismiss me for it, but I don't care. I'm tired of lying for them."
+      "The company will fire me for it, but I don't care. I'm tired of lying for them."
      ]
     ]
    },
@@ -22130,7 +22130,7 @@
     "lines": [
      [
       "percy",
-      "The liniment company dismissed me because of that sign. But then a turpentine company saw it, and they hired me for more money!"
+      "The liniment company fired me because of that sign. But then a turpentine company saw it, and they hired me for more money!"
      ],
      [
       "percy",
@@ -22595,7 +22595,7 @@
      ],
      [
       "dolly",
-      "Take me home, Eugene. I don't want to do this any more."
+      "Take me home, Eugene. I don't want to do this anymore."
      ]
     ]
    },
@@ -23789,7 +23789,7 @@
     "lines": [
      [
       "prof",
-      "I would rather not. It is only for people who are sick. Oh, very well."
+      "I'd rather not. It's only for people who are sick. Oh, very well."
      ],
      [
       "prof",
@@ -24128,7 +24128,7 @@
     "say": [
      [
       "man",
-      "Could you drive a little slower? I'm not used to it any more."
+      "Could you drive a little slower? I'm not used to it anymore."
      ],
      [
       "man",
@@ -24368,7 +24368,7 @@
     "lines": [
      [
       "man",
-      "I don't wait for anybody any more. I just open it."
+      "I don't wait for anybody anymore. I just open it."
      ],
      [
       "man",

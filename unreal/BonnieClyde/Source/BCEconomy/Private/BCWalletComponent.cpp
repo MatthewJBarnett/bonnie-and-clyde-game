@@ -456,7 +456,7 @@ bool UBCWalletComponent::GetUIShop(const APlayerController* Player, FBCUIShop& O
 	if (const FString Card = Legend ? Legend->GetSignText(static_cast<int32>(GetTypeHash(Counter.Title) & 0xFFFF)) : FString(); !Card.IsEmpty())
 	{
 		// What the shop thinks of the gang, on a card.
-		Out.Footer = FString::Printf(TEXT("A card in the shop window says: %s"), *Card);
+		Out.Footer = FString::Printf(TEXT("A card in the store window says: %s"), *Card);
 	}
 	Out.Revision = Revision;
 	TArray<FName> Names;

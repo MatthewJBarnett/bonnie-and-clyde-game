@@ -422,19 +422,19 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	}
 	if (Run->bLate)
 	{
-		Out.Extra.Add(TEXT("You are too late, but go on."));
+		Out.Extra.Add(TEXT("You're late, but you can keep going."));
 	}
 	// Tasks that no prompt explains. The interface puts the keys in.
 	switch (Stage->Type)
 	{
 	case EBCStageType::HoldUp:
-		Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Do not shoot."));
+		Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Don't shoot."));
 		break;
 	case EBCStageType::Photograph:
 		Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
 		break;
 	case EBCStageType::Sneak:
-		Out.Extra.Add(Stage->NoiseLoud > 0.f ? TEXT("Walk while it is loud. Stand still while it is quiet.") : Stage->bAmongPeople ? TEXT("They may see you. Do not hurry, and nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("{Crouch} crouches. Stay out of sight."));
+		Out.Extra.Add(Stage->NoiseLoud > 0.f ? TEXT("Walk while it's loud. Stand still while it's quiet.") : Stage->bAmongPeople ? TEXT("They can see you, but if you don't rush, nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("Press {Crouch} to crouch. Stay out of sight."));
 		break;
 	default:
 		break;
@@ -534,7 +534,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		}
 		else if (!Record && Def->bStory && Calendar && Calendar->IsDateWaiting())
 		{
-			Entry.Body += TEXT("\n\nThe date will not move on until you have played this chapter.");
+			Entry.Body += TEXT("\n\nThe date won't change until you've played this chapter.");
 		}
 		if (Record)
 		{
@@ -702,7 +702,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		{
 			Out.LineNames.Add(TEXT("Begins around"));
 			Out.LineValues.Add(BCMissionWorld::HourText(Chapter->Setup.Hour));
-			Out.Text += TEXT("\n\nSay yes to wait for the hour. Everybody has to agree.");
+			Out.Text += TEXT("\n\nSay yes to wait until then. Everybody has to agree.");
 		}
 		Out.bCanAnswer = !Next.Later.Contains(State);
 		Out.Revision = FMath::CeilToInt32(Left / 5.f);
@@ -719,7 +719,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 			Out.Title = OtherDef->Title;
 			Out.Date = DateOf(*OtherDef);
 			Out.Giver = Other->Leader ? Other->Leader->GetPlayerName() : FString();
-			Out.Text = TEXT("Your friends are in the middle of this. There is room for one more.");
+			Out.Text = TEXT("Your friends are in the middle of this. There's room for one more.");
 			Out.Revision = Other->Serial;
 			return true;
 		}
@@ -823,7 +823,7 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 			const ABCMissionRun* Theirs = Friend && !Friend->IsInactive() ? FindRunOf(Friend) : nullptr;
 			if (Friend && !Friend->IsInactive() && (Theirs || !BCMissionWorld::IsAtLarge(Friend) || BCMissionWorld::HeatOf(Friend) >= 1.f))
 			{
-				Online->OnNotice.Broadcast(TEXT("Not now. Finish what you are all doing, and lose the police first."), false);
+				Online->OnNotice.Broadcast(TEXT("Not now. Finish what you're doing and lose the police first."), false);
 				return true;
 			}
 		}

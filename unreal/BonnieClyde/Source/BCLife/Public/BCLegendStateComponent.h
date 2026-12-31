@@ -71,6 +71,9 @@ public:
 	virtual FString Explain(const FVector& Where, FName CastId) const override;
 	virtual void Remember(FName CastId, const FVector& Where) override;
 	virtual const FBCWordDesk& GetDesk() const override { return Desk; }
+	virtual bool GetDeskPlace(FName Office, FVector& Out) const override;
+	/** The newest pages of the file that was read last, in words. */
+	FString GetDeskText(int32 Most) const;
 	virtual FBCWordChanged& OnWordChanged() override { return WordChanged; }
 
 	// ---- IBCUIProvider: the file and the notebook as last read, the song, what they say beside what happened

@@ -984,7 +984,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 			bool bCrime;
 		};
 		static const FKnown Known[] = {
-			{ TEXT("talk"), TEXT("Talk"), 0.f, 0, false }, { TEXT("rob"), TEXT("Take the wallet"), 0.8f, 5, true }, { TEXT("hostage"), TEXT("Take along as a hostage"), 0.8f, 15, true },
+			{ TEXT("talk"), TEXT("Talk"), 0.f, 0, false }, { TEXT("rob"), TEXT("Take the wallet"), 0.8f, 5, true }, { TEXT("hostage"), TEXT("Take them hostage"), 0.8f, 15, true },
 			{ TEXT("release"), TEXT("Let go"), 0.f, 0, false }, { TEXT("send_away"), TEXT("Tell them to run"), 0.f, 16, false }, { TEXT("revive"), TEXT("Get them back on their feet"), 4.f, -10, false },
 			{ TEXT("loot"), TEXT("Search the body"), 1.2f, 5, true }, { TEXT("give"), TEXT("Give a dollar"), 0.f, 10, false }, { TEXT("order_quiet"), TEXT("Keep quiet!"), 0.f, 4, true }
 		};
@@ -1050,7 +1050,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 		Load.Range = 280.f;
 		if (Theirs.Num() >= 9)
 		{
-			Load.Refusal = Say(TEXT("There is no room left"));
+			Load.Refusal = Say(TEXT("There's no room left"));
 		}
 	}
 	else if (!Theirs.IsEmpty())
@@ -1257,7 +1257,7 @@ bool UBCInteractionSubsystem::RunVehicle(AActor* Vehicle, APawn* By, const FBCIn
 	}
 	if (!bLoad && !CanTakeBag(By, Bag->GetBagContents().Weight))
 	{
-		OutMessage = Say(TEXT("You cannot carry any more"));
+		OutMessage = Say(TEXT("You can't carry any more"));
 		return false;
 	}
 	Bag->SetHolder(bLoad ? Vehicle : By);

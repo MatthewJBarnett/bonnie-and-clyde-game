@@ -27,6 +27,8 @@ public:
 
 	// ---- IBCUIProvider: what somebody beside the driver can do
 	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
+	/** Where they left their car: after a cell, a doctor or a long walk nobody should have to look for it. */
+	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
 
 	bool IsHornHeld() const { return bHornHeld; }
 
@@ -44,6 +46,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerEngine(bool bOn);
 	/** The handbrake key of everybody but the driver: help whoever is down in the same car as long as it is held, or put a bandage on somebody who is hurt. */
 	UFUNCTION(Server, Reliable) void ServerCare(bool bOn);
+	/** After loading: where the car stands that this player drove last. */
+	UFUNCTION(Client, Reliable) void ClientLeftCar(FVector_NetQuantize Where);
 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
 
 private:
@@ -65,6 +69,14 @@ private:
 	uint64 OverrideFrame = 0;
 	TMap<FName, bool> Held;
 	bool bWasInVehicle = false;
+	/** On this machine: the car they sat in last, and where it was when last seen. What becomes of it afterwards they do not know until they are back there. */
+	TWeakObjectPtr<const ABCVehicle> LeftCar;
+	FVector LeftAt = FVector::ZeroVector;
+	bool bLeftCar = false;
+	/** Server: this player knows where the car is, or has sat in one since. */
+	bool bToldCar = false;
+	double NextCarLook = 0.0;
+	void TellCar();
 	bool bHornHeld = false;
 	bool bCareHeld = false;
 	/** Server: who is being helped up. */

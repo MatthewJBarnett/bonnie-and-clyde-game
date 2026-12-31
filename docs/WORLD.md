@@ -1,4 +1,6 @@
 # The world: large enough to explore, dense and connected
+
+> **Do not run `tools/worldgen/gen.py` for a small change.** The streets were renamed on 31 December 2026 (docs/HISTORY.md, "Places"). Lots are dealt street by street in the order of the names, so a new run deals part of West Dallas and Stringtown differently from the data in Content/Data/World, by which missions, houses and maps already built were made. Do not run it for small changes: a house, a trade or a thing in a yard goes into CHANGED, KIND_OF and SITES of Content/Python/bc/world_buildings_lots.py. After a real change of the land, rebuild everything named in docs/unreal/build-the-world.md, "The data".
 One seamless 4.4 x 4.4 km map (about 19 square km), compressed and inspired by real places, the way GTA compresses real cities. No loading screens, no
 separate areas. **Depth beats size.** It should feel big, with real countryside to explore, but never larger than we can fill. Do not add towns or enlarge it until every place here is rich.
 

@@ -30,7 +30,7 @@ I'm looking for my cat. She's black, so it isn't easy.
 Good night. I'm going home to bed.
 Listen. You can hear the train from here at night.
 Good evening. Can you smell bread? The baker starts work at night.
-I only came out to post a letter.
+I only came out to mail a letter.
 Good evening. Did you enjoy your day?
 I'm waiting for the last bus.
 Good evening. Can I walk with you? I don't like going alone.
@@ -208,7 +208,7 @@ Be careful with that! Somebody could get killed!
 Is this a robbery? Take what you want!
 > flee
 They've got guns! Run!
-Leave the shopping, and run!
+Leave the groceries, and run!
 Run! Get inside!
 Somebody's shooting! Get away from here!
 Where are the children? Get the children inside!
@@ -398,7 +398,7 @@ My whole garden's blown away. There's only hard ground left.
 The ice man's sold everything. There won't be any more until tomorrow.
 It's too hot to walk. I'm going to sit down for a while.
 It was still ninety degrees at midnight.
-Have you got any water? I feel dizzy.
+Do you have any water? I feel dizzy.
 Don't touch that car. The metal will burn your hand.
 I've never known it as hot as this.
 The dogs are all asleep under the porch.
@@ -533,7 +533,7 @@ Good morning. It's been quiet here so far.
 Good morning. I'm on my way to work.
 > greet who:man
 I've walked all over town today, and nobody needs a carpenter.
-Would you have a match? Mine are wet.
+Do you have a match? Mine are wet.
 I'm waiting for my wife. She said she'd be ten minutes.
 I used to have a job in an office. Now I dig ditches, when I can.
 My hat blew off just now. I had to chase it down the street.
@@ -554,9 +554,9 @@ They've cut our hours again, so I'm only working three days a week.
 Don't shake my hand. It's covered in grease.
 I'm on my lunch break. I have ten minutes left.
 > greet who:banker
-Good day. I'm sorry, I'm late for a meeting.
-People here won't say hello to me any more. I work at a bank.
-Good day. Do you own property in this town?
+I'm sorry, I'm late for a meeting.
+People here won't say hello to me anymore. I work at a bank.
+Do you own property in this town?
 > greet who:waitress
 My feet hurt. I have to stand all day in this job.
 I get off work at nine, and then I have to walk home.

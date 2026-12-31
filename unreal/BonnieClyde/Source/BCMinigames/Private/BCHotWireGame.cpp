@@ -62,11 +62,11 @@ bool ABCHotWireGame::Setup()
 	if (GetMod(FirstPlayer(), TEXT("hotwireSpeed")) > 1.5f)
 	{
 		State.First = static_cast<int8>(Roles.IndexOfByKey(ERole::Battery));
-		Say(FString::Printf(TEXT("The %s one is live. He can tell by the smell."), WireNames[State.Wires[State.First]]));
+		Say(FString::Printf(TEXT("You found it. The %s wire is live."), WireNames[State.Wires[State.First]]));
 	}
 	else
 	{
-		Say(TEXT("One of these comes from the battery. The coil wants it."));
+		Say(TEXT("One of these wires comes from the battery. Connect it to the ignition."));
 	}
 	Choke = Random.FRandRange(0.2f, 0.85f);
 	return true;
@@ -127,26 +127,26 @@ void ABCHotWireGame::Touch(int32 Seat, int32 First, int32 Second)
 	if (A != ERole::Battery && B != ERole::Battery)
 	{
 		State.Mistakes = static_cast<uint8>(FMath::Min(250, State.Mistakes + 1));
-		Answer(EBCWireResult::Nothing, TEXT("Nothing. Neither of them is live."));
+		Answer(EBCWireResult::Nothing, TEXT("Nothing happened. Neither wire is live."));
 		return;
 	}
 	switch (A == ERole::Battery ? B : A)
 	{
 	case ERole::Coil:
 		State.bIgnition = true;
-		Answer(EBCWireResult::Ignition, TEXT("The needle jumps. Ignition. Now the starter."));
+		Answer(EBCWireResult::Ignition, TEXT("The ignition is on. Now use the starter."));
 		break;
 	case ERole::Lamps:
-		Answer(EBCWireResult::Lamps, TEXT("The headlamps flare. One of the two is live."));
+		Answer(EBCWireResult::Lamps, TEXT("The headlights came on. One of those two wires is live."));
 		break;
 	case ERole::Horn:
 		State.Mistakes = static_cast<uint8>(FMath::Min(250, State.Mistakes + 1));
 		MakeNoise(Seat, 45.f);
-		Answer(EBCWireResult::Horn, TEXT("The horn! Half the street heard that."));
+		Answer(EBCWireResult::Horn, TEXT("That was the horn! People heard it."));
 		break;
 	default:
 		State.Mistakes = static_cast<uint8>(FMath::Min(250, State.Mistakes + 1));
-		Answer(EBCWireResult::Spark, TEXT("A fat spark. One is live, the other goes nowhere."));
+		Answer(EBCWireResult::Spark, TEXT("It sparked. One of those wires is live."));
 		break;
 	}
 }
@@ -167,11 +167,11 @@ void ABCHotWireGame::Crank(int32 Seat, float Pulled)
 	MakeNoise(Seat, 12.f);
 	if (Off > 0.f)
 	{
-		Answer(EBCWireResult::Flooded, bNear ? TEXT("Coughs black smoke. A touch too much choke.") : TEXT("Flooded. You can smell it. Much less choke."));
+		Answer(EBCWireResult::Flooded, bNear ? TEXT("Black smoke. Use a little less choke.") : TEXT("The engine is flooded. Use a lot less choke."));
 	}
 	else
 	{
-		Answer(EBCWireResult::TooLean, bNear ? TEXT("Nearly. A little more choke.") : TEXT("Dry as a sermon. It wants a lot more choke."));
+		Answer(EBCWireResult::TooLean, bNear ? TEXT("It almost started. Use a little more choke.") : TEXT("It isn't getting enough gas. Use a lot more choke."));
 	}
 }
 

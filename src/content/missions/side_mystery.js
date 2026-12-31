@@ -458,7 +458,7 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
  setup:{hour:18,weather:'windy'},
  rewards:{money:70,sympathy:5,fame:1,items:{candlesticks:1},unlock:{flags:{mys_ghost_done:true}}},
  medals:[{id:'soft',text:'Nobody dies: no killing',test:'noKills'},{id:'unhurt',text:'Come down off the roof without a scratch',test:'noDamage'}],
- news:{headline:'CRYSTAL HOTEL IS HAUNTED NO LONGER',body:'Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel any more. Room fourteen costs one dollar a night again.'}},[
+ news:{headline:'CRYSTAL HOTEL IS HAUNTED NO LONGER',body:'Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel anymore. Room fourteen costs one dollar a night again.'}},[
  talk('lena_ostrander',`lena_ostrander: Thank goodness you're here. My hotel has a ghost, and it's driving my guests away.
   clyde: You believe in ghosts?
   lena_ostrander: Of course not! I had a false one. An actor walked around in a sheet for two dollars a night, and the guests loved it. On Tuesday he took another job. But on Wednesday, at ten past three in the morning, something walked through the hall again.
@@ -491,7 +491,7 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
  talk('prudence_tuttle',`prudence_tuttle: Please don't shout! I'm not the ghost! I only copy Mr. Crane's books at night, as evidence. Oh no. He's heard you.
   Mr. Crane: Miss Tuttle? What are you doing with my cash book at this hour?
   bonnie: Her shoes are far too small. The footprint was a man's. It wasn't her.
-  prudence_tuttle: He's going to dismiss me now. I wasn't finished.`,{onDone:{sympathy:-2,opinions:{prudence_tuttle:-10}}}),
+  prudence_tuttle: He's going to fire me now. I wasn't finished.`,{onDone:{sympathy:-2,opinions:{prudence_tuttle:-10}}}),
  jump('roof'),
  lab('crane'),
  talk('lena_ostrander',`clyde: Mr. Crane's door is locked from the inside, and I can hear him snoring. It isn't him.
@@ -699,7 +699,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
   bonnie: What does it say?
   augusta_bell: "Do not drink. H. Lowe." H. Lowe is the schoolteacher! And I've been drinking the water here for three years. Please find out what happened.`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
  st('collect','Split up. Search the assay office, the saloon and the school',{keys:['assay','plate','bell_rope'],...cp,spawn:[thing('assay',open('ghost_town',-16,6),'Mine record book: arsenic, May 1884'),thing('plate',open('ghost_town',18,-4),'Tin plate with supper on it, never eaten'),thing('bell_rope',open('ghost_town',-4,-32),'Bell rope, cut short'),prop('bell','barrel',open('ghost_town',-4,-34))],
-  say:`bonnie: This is the mine's record book. "May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we must keep it secret, or the mine will be closed." And Miss Lowe signed it too.
+  say:`bonnie: This is the mine's record book. "May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed." And Miss Lowe signed it too.
   clyde: There's food on all the plates, but every cup is turned upside down. Somebody went from house to house and stopped people from drinking.
   bonnie: The bell rope has been cut. It was cut from above, with a knife.`}),
  st('photograph','Photograph the writing on the assay office wall',{at:open('ghost_town',-17,4),say:`clyde: It's written in red ink. A teacher would have that.`}),
@@ -772,7 +772,7 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  talk('mabel_dunning',`mabel_dunning: Number, please. Oh, it's you. Room 812? He made one telephone call on Tuesday night, to the elevator. I thought that was strange.
   clyde: Who else was here that night?
   mabel_dunning: The orchestra, Ted Vance and his Silver Nine. One man carried the bass case in, and it took two men to carry it out. Then Mr. Cobley, the hotel detective. He went up at ten, and he's had a new watch since then.
-  mabel_dunning: And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come any more.`,{...cp,spawn:[who('mabel_dunning',inn('dallas_hotel',-2,1))]}),
+  mabel_dunning: And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come anymore.`,{...cp,spawn:[who('mabel_dunning',inn('dallas_hotel',-2,1))]}),
  use(back('dallas_hotel',4,5),'Open the bass fiddle case','The Silver Nine are loading their car in the alley. Look into the bass case',{hold:3,spawn:[soul('vance','man_town','Ted Vance',back('dallas_hotel',6,6)),prop('bass','crate',back('dallas_hotel',4,6))],
   say:`bonnie: It's full of beer. Forty-eight bottles, from the hotel.
   vance: Please don't tell anybody! They pay us so badly that we take the beer!`}),

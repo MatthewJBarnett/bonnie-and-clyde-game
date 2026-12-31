@@ -86,7 +86,7 @@ bool ABCPhotoGame::Setup()
 	{
 		FindSubject();
 	}
-	Say(TEXT("Bring the two images together, then hold your breath."));
+	Say(TEXT("Turn until the two images line up, and then take the picture."));
 	return true;
 }
 
@@ -233,7 +233,7 @@ FBCPhotoJudgement ABCPhotoGame::Judge(const APawn* Photographer, const FVector& 
 	const AActor* Subject = Result.Subject.Get();
 	if (!Subject)
 	{
-		Result.Remark = TEXT("Nothing in it but weather.");
+		Result.Remark = TEXT("There's nobody in the picture.");
 		return Result;
 	}
 	const float Blur = FMath::Loge(FMath::Max(0.3f, Focus) / FMath::Max(0.3f, static_cast<float>(Result.Distance * 0.01)));
@@ -254,12 +254,12 @@ FBCPhotoJudgement ABCPhotoGame::Judge(const APawn* Photographer, const FVector& 
 	Result.Score = FMath::Clamp((0.3f * Result.Framing + 0.25f * Result.Size + 0.45f * Result.Sharpness) * Result.Light * Result.Face * (Result.Sharpness < 0.2f ? 0.6f : 1.f), 0.f, 1.f);
 
 	Result.Remark = bMoved && Result.Sharpness < 0.6f ? TEXT("Somebody moved.")
-		: Result.Sharpness < 0.5f ? TEXT("Soft as butter. Mind the focus.")
-		: Result.Light < 0.6f ? TEXT("Too dark. It wanted powder.")
-		: Result.Size < 0.5f ? TEXT("Sharp, but who is it? Get closer.")
-		: Result.Framing < 0.5f ? TEXT("Half of them is outside the picture.")
-		: Result.Face < 0.75f ? TEXT("A fine study of the back of a head.")
-		: Result.Score > 0.85f ? TEXT("That one will outlive everybody in it.") : TEXT("Good. That will print.");
+		: Result.Sharpness < 0.5f ? TEXT("It's blurry. Check the focus.")
+		: Result.Light < 0.6f ? TEXT("It's too dark. Use flash powder.")
+		: Result.Size < 0.5f ? TEXT("It's sharp, but too far away. Get closer.")
+		: Result.Framing < 0.5f ? TEXT("Part of the person is outside the picture.")
+		: Result.Face < 0.75f ? TEXT("You can only see the back of their head.")
+		: Result.Score > 0.85f ? TEXT("That's a great picture.") : TEXT("That's a good picture.");
 	return Result;
 }
 
@@ -304,7 +304,7 @@ void ABCPhotoGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 	{
 		MakeNoise(Seat, 15.f);
 	}
-	Say(!State.bOwn ? FString(Result.Remark) : Camera.Film == 0 ? FString(TEXT("Wound to the end. Now somebody has to stand in the dark with it.")) : FString::Printf(TEXT("%d left on the roll."), static_cast<int32>(Camera.Film)));
+	Say(!State.bOwn ? FString(Result.Remark) : Camera.Film == 0 ? FString(TEXT("The film is full. Now you have to get it developed.")) : FString::Printf(TEXT("%d left on the roll."), static_cast<int32>(Camera.Film)));
 	AActor* Subject = Result.Subject.Get();
 	RaiseEvent(TEXT("BC.Event.Minigame.Photograph"), Seat, Subject, IdOf(Subject), Result.Score);
 

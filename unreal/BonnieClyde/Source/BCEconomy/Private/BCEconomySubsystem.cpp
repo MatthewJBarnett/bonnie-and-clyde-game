@@ -262,6 +262,31 @@ bool UBCEconomySubsystem::IsHideoutFree(const FBCHideout& House) const
 	return Missions && Missions->IsMissionDone(House.Mission);
 }
 
+int64 UBCEconomySubsystem::GetHiddenMoney() const
+{
+	int64 All = 0;
+	for (const TPair<FName, FBCStash>& Pair : Stashes)
+	{
+		All += FMath::Max<int64>(0, Pair.Value.Cents);
+	}
+	return All;
+}
+
+bool UBCEconomySubsystem::TakeHiddenMoney(int64 Cents)
+{
+	if (Cents < 0 || GetHiddenMoney() < Cents)
+	{
+		return false;
+	}
+	for (TPair<FName, FBCStash>& Pair : Stashes)
+	{
+		const int64 Part = FMath::Clamp<int64>(Pair.Value.Cents, 0, Cents);
+		Pair.Value.Cents -= Part;
+		Cents -= Part;
+	}
+	return true;
+}
+
 void UBCEconomySubsystem::CollectRent()
 {
 	UBCEconomyStateComponent* State = GetState();
@@ -313,7 +338,7 @@ void UBCEconomySubsystem::CollectRent()
 			Stash->PaidUntil += 7 * Weeks;
 			if (Left > 0)
 			{
-				TellEverybody(FString::Printf(TEXT("We still owe %s in rent. It is due next week."), *BCEconomyTables::Money(Left)), true);
+				TellEverybody(FString::Printf(TEXT("We still owe %s in rent. It's due next week."), *BCEconomyTables::Money(Left)), true);
 			}
 			continue;
 		}
@@ -325,7 +350,7 @@ void UBCEconomySubsystem::CollectRent()
 		{
 			if (UBCWalletComponent* Wallet = WalletOf(Player))
 			{
-				Wallet->SendReceipt(TEXT("rent"), false, TEXT("The rent was not paid. We have lost a hideout, not what is under its floor"), 0);
+				Wallet->SendReceipt(TEXT("rent"), false, TEXT("The rent wasn't paid, so we lost a hideout. What we hid under the floor is still ours."), 0);
 			}
 		}
 	}
@@ -448,7 +473,7 @@ bool UBCEconomySubsystem::UseHouse(UBCWalletComponent& Wallet, const FBCPlace& P
 		{
 			Sounds->StartWorldSound(FName(*(TEXT("piano_") + Place.Id.ToString())), TEXT("mus_romance"), By->GetActorLocation(), nullptr, 75.f, 0.8f);
 		}
-		OutText = TEXT("Two keys stick. Nobody minds");
+		OutText = TEXT("You play a song on the piano. Two of the keys stick.");
 		int32& Last = Played.FindOrAdd(Place.Id, -1);
 		if (Last != GetToday())
 		{
@@ -470,22 +495,22 @@ bool UBCEconomySubsystem::UseHouse(UBCWalletComponent& Wallet, const FBCPlace& P
 		// "Red beans" is all right to eat. The family reads you what came over the wireless about you, and nothing it cannot know.
 		if (!Wallet.GetPlayer()->AddMoney(-5))
 		{
-			OutText = TEXT("You do not have a nickel");
+			OutText = TEXT("You don't have a nickel for the call");
 			return false;
 		}
 		const IBCLawPlayerInterface* File = IBCLawPlayerInterface::Get(Wallet.GetPlayer());
 		const FBCLawBulletin* Told = File ? &File->GetBulletin() : nullptr;
 		if (Told && Told->Cars.Num() > 0 && !Told->Cars[0].Plate.IsNone())
 		{
-			OutText = FString::Printf(TEXT("\"No beans today.\" They read out the plate %s on the wireless"), *Told->Cars[0].Plate.ToString());
+			OutText = FString::Printf(TEXT("\"No beans today.\" That means don't come home. The radio told everybody your license plate: %s"), *Told->Cars[0].Plate.ToString());
 		}
 		else if (Told && Told->bFace)
 		{
-			OutText = TEXT("\"No beans today.\" They have a description of you");
+			OutText = TEXT("\"No beans today.\" That means don't come home. The police have a description of you");
 		}
 		else
 		{
-			OutText = TEXT("\"Red beans on the stove.\" Nobody has asked for you");
+			OutText = TEXT("\"I'm cooking red beans.\" That means it's safe. Nobody has asked about you");
 		}
 		return true;
 	}
@@ -568,7 +593,7 @@ void UBCEconomySubsystem::ServerPlayers()
 		if (Person && OwedTo.RemoveAndCopyValue(Player->CastId, Waiting) && Waiting > 0)
 		{
 			Player->AddMoney(Waiting);
-			Wallet->SendReceipt(TEXT("share"), true, FString::Printf(TEXT("Your share was kept for you: %s"), *BCEconomyTables::Money(Waiting)), Waiting);
+			Wallet->SendReceipt(TEXT("share"), true, FString::Printf(TEXT("Your share was saved for you: %s"), *BCEconomyTables::Money(Waiting)), Waiting);
 		}
 
 		// Walking away closes the counter.
@@ -755,7 +780,7 @@ void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested, bool bG
 	}
 	else
 	{
-		Wallet.SendReceipt(TEXT("sleep"), false, TEXT("You have slept not long ago. It does you no more good yet"), 0);
+		Wallet.SendReceipt(TEXT("sleep"), false, TEXT("You slept a short time ago. Sleeping again won't help yet"), 0);
 	}
 	IBCCombatantInterface* Combatant = bGood ? IBCCombatantInterface::Get(Person) : nullptr;
 	if (Combatant)
@@ -895,7 +920,7 @@ void UBCEconomySubsystem::OnDamage(const FBCEvent& Event)
 		if (Wallet->Vest <= 0.f && Combatant)
 		{
 			Combatant->SetArmor(0.f);
-			Wallet->SendReceipt(TEXT("vest"), false, TEXT("The vest is shot through"), 0);
+			Wallet->SendReceipt(TEXT("vest"), false, TEXT("Your bulletproof vest is ruined"), 0);
 		}
 	}
 }
@@ -975,7 +1000,7 @@ void UBCEconomySubsystem::SpoilFood()
 		}
 		if (!Gone.IsEmpty())
 		{
-			Wallet->SendReceipt(TEXT("spoiled"), true, FString::Printf(TEXT("Gone off and thrown away: %s"), *Gone), 0);
+			Wallet->SendReceipt(TEXT("spoiled"), true, FString::Printf(TEXT("Spoiled and thrown away: %s"), *Gone), 0);
 		}
 	}
 }
@@ -1049,12 +1074,12 @@ void UBCEconomySubsystem::PlanRaid()
 		if (House.Upgrades & BCHideoutBits::Lookout)
 		{
 			RaidAt += 45.0;
-			TellEverybody(TEXT("The dog at the hideout is barking. Two cars on the road"), true);
+			TellEverybody(TEXT("The dog at the hideout is barking. Two cars are coming"), true);
 		}
 		else if (House.Upgrades & BCHideoutBits::Radio)
 		{
 			RaidAt += 20.0;
-			TellEverybody(TEXT("Police band: they are going to look at the hideout"), true);
+			TellEverybody(TEXT("On the police radio: they're going to search the hideout"), true);
 		}
 		return;
 	}
@@ -1160,7 +1185,7 @@ void UBCEconomySubsystem::TickRaid()
 							OutBack.Add(Inside);
 						}
 					}
-					TellEverybody(TEXT("Out by the back, now! They have not seen you"), true);
+					TellEverybody(TEXT("Go out the back door, now! They haven't seen you"), true);
 				}
 				TellEverybody(FString::Printf(TEXT("Raid on %s!"), *Place->Name), true);
 			}
@@ -1248,7 +1273,7 @@ void UBCEconomySubsystem::SearchHideout(FName Name)
 	{
 		TakePictures(*Film, *Place, (House->Upgrades & BCHideoutBits::Floor) ? nullptr : Stash);
 	}
-	FString Text = FString::Printf(TEXT("The law has searched %s"), *Place->Name);
+	FString Text = FString::Printf(TEXT("The police searched %s"), *Place->Name);
 	if (Cents == 0 && Guns == 0 && Cars == 0)
 	{
 		Text += TEXT(" and found nothing");
@@ -1468,7 +1493,7 @@ FString UBCEconomySubsystem::GetOtherDriver(const APawn* Vehicle, const APawn* B
 		const ABCPlayerState* Player = Cast<ABCPlayerState>(Other);
 		if (Player && Player != Mine && !Player->IsInactive() && Player->CastId == Last)
 		{
-			return FString::Printf(TEXT("That is the car of %s"), *BCEconomyTables::GetName(this, Last));
+			return FString::Printf(TEXT("That's %s's car"), *BCEconomyTables::GetName(this, Last));
 		}
 	}
 	return FString();
@@ -1514,7 +1539,7 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 	{
 		// The same two plugs, in and out, for as long as they last.
 		IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
-		OutText = Hearing && Hearing->ToggleCotton(Wallet.GetPlayer()) ? TEXT("The street steps back a little") : TEXT("Everything is loud again");
+		OutText = Hearing && Hearing->ToggleCotton(Wallet.GetPlayer()) ? TEXT("You put cotton in your ears. Everything sounds quieter") : TEXT("You took the cotton out of your ears");
 		return Hearing != nullptr;
 	}
 	if (Effect.Heal > 0.f)
@@ -1537,7 +1562,7 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 	{
 		if (Wallet.Vest > 0.f)
 		{
-			OutText = TEXT("You are wearing one");
+			OutText = TEXT("You're already wearing one");
 			return false;
 		}
 		if (!Wallet.RemoveItem(Item, 1))
@@ -1546,7 +1571,7 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 		}
 		Wallet.SetVest(170.f);
 		Combatant->SetArmor(Effect.Armor);
-		OutText = TEXT("Heavy, and worth it");
+		OutText = TEXT("You put on the bulletproof vest. It's heavy, but it stops bullets");
 		return true;
 	}
 	if (Effect.bMask)
@@ -1560,7 +1585,7 @@ bool UBCEconomySubsystem::UseItem(UBCWalletComponent& Wallet, FName Item, FStrin
 		FText Message;
 		if (!Car)
 		{
-			OutText = TEXT("There is no car here");
+			OutText = TEXT("There's no car here");
 			return false;
 		}
 		const bool bWorked = RunActor(Car, Person, Wallet, Effect.Fuel > 0.f ? TEXT("eco_can") : Effect.bTyres ? TEXT("eco_tyre") : TEXT("eco_plates"), Message);
@@ -1588,7 +1613,7 @@ bool UBCEconomySubsystem::HandOver(UBCWalletComponent& From, APlayerState* To, F
 	// First into the other pocket: if it does not fit, nothing has moved.
 	if (!Give(Friend, Item, Count))
 	{
-		OutText = TEXT("Their pockets are full");
+		OutText = TEXT("Your friend's pockets are full");
 		return false;
 	}
 	From.RemoveItem(Item, Count);
@@ -1613,7 +1638,7 @@ bool UBCEconomySubsystem::HandMoney(UBCWalletComponent& From, APlayerState* To, 
 	}
 	if (!From.GetPlayer()->AddMoney(-Cents))
 	{
-		OutText = TEXT("You do not have that much");
+		OutText = TEXT("You don't have that much");
 		return false;
 	}
 	Friend->AddMoney(Cents);
@@ -1648,8 +1673,8 @@ namespace
 	FString NowEnoughFor(int64 Before, int64 After)
 	{
 		static const TPair<int64, const TCHAR*> Steps[] = {
-			{ 260000, TEXT("forty-three farms, bought back") }, { 115000, TEXT("Emma's house, paid off") }, { 65000, TEXT("a new Ford V8") }, { 22500, TEXT("a Thompson") },
-			{ 8500, TEXT("a covered garage for a hideout") }, { 4500, TEXT("a bulletproof vest") }, { 2500, TEXT("a new color for your car") }, { 1475, TEXT("a good suit") } };
+			TPair<int64, const TCHAR*>(260000, TEXT("forty-three farms, bought back")), TPair<int64, const TCHAR*>(115000, TEXT("Emma's house, paid off")), TPair<int64, const TCHAR*>(65000, TEXT("a new Ford V8")), TPair<int64, const TCHAR*>(22500, TEXT("a Thompson")),
+			TPair<int64, const TCHAR*>(8500, TEXT("a covered garage for a hideout")), TPair<int64, const TCHAR*>(4500, TEXT("a bulletproof vest")), TPair<int64, const TCHAR*>(2500, TEXT("a new color for your car")), TPair<int64, const TCHAR*>(1475, TEXT("a good suit")) };
 		for (const TPair<int64, const TCHAR*>& Step : Steps)
 		{
 			if (After >= Step.Key)
@@ -1816,7 +1841,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
 	if (Trade && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
-		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what there is"), 0.f, -8);
+		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
 		Shop.Range = 200.f;
 	}
 	if (IsHideout(Place.Id))
@@ -1834,7 +1859,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 			const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
 			if (!Story || Story->GetNextStoryDay() == INDEX_NONE)
 			{
-				News.Refusal = FText::FromString(TEXT("The story is not waiting for a later date now"));
+				News.Refusal = FText::FromString(TEXT("You can play the next part of the story now"));
 			}
 		}
 		return;
@@ -1882,7 +1907,7 @@ void UBCEconomySubsystem::AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace
 		if (Offer && (Offer->Price > 0 || IsHideoutFree(*Offer)))
 		{
 			const int32 Price = IsHideoutFree(*Offer) ? 0 : FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices")));
-			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), Price == 0 ? FString(TEXT("Move in")) : Offer->Rent > 0 ? FString::Printf(TEXT("Rent it: %s now, %s a week"), *BCEconomyTables::Money(Price), *BCEconomyTables::Money(Offer->Rent)) : FString::Printf(TEXT("Take the place for %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
+			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), Price == 0 ? FString(TEXT("Move in")) : Offer->Rent > 0 ? FString::Printf(TEXT("Rent it: %s now, %s a week"), *BCEconomyTables::Money(Price), *BCEconomyTables::Money(Offer->Rent)) : FString::Printf(TEXT("Buy it for %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
 			const ABCPlayerState* Player = PlayerOf(By);
 			if (!Player || Player->Money < Price)
 			{
@@ -1975,7 +2000,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			{
 				FBCInteractOption& Tyre = Add(Out, TEXT("eco_tyre"), TEXT("Patch the tyres"), 5.f / Style(By, TEXT("repairSpeed")), 11);
 				Tyre.Range = 280.f;
-				Tyre.Clip = TEXT("repair");
+				Tyre.Clip = TEXT("fix_wheel");
 			}
 		}
 		return;
@@ -1993,7 +2018,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		const FBCTrade* Trade = Place && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{
-			Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what there is"), 0.f, -8).Range = 260.f;
+			Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8).Range = 260.f;
 		}
 		const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 		if (Life && Life->IsResident(Person->GetPersonId()) && Person->GetBehavior() != EBCAIBehavior::Combat && Person->GetBehavior() != EBCAIBehavior::Flee)
@@ -2062,7 +2087,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 		const IBCLawInterface* Law = IBCLawInterface::Get(this);
 		if (Law && Law->IsWanted(By) && Law->GetHeat(PlayerOf(By)) >= 2.f && IsKnownHere(By))
 		{
-			OutMessage = FText::FromString(TEXT("Nobody sleeps with the law this close"));
+			OutMessage = FText::FromString(TEXT("You can't sleep with the police this close"));
 			return false;
 		}
 		const bool bLong = Action != TEXT("eco_sleep");
@@ -2091,7 +2116,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 		const int64 Price = FMath::Max<int64>(1, FMath::RoundToInt64(Part * Full));
 		if (Part < 0.02f || !Player->AddMoney(-Price))
 		{
-			OutMessage = FText::FromString(Readout.Fuel > 0.97f ? TEXT("She is full") : TEXT("You cannot pay for it"));
+			OutMessage = FText::FromString(Readout.Fuel > 0.97f ? TEXT("She is full") : TEXT("You can't afford it"));
 			return false;
 		}
 		Vehicle->AddFuel(Part);
@@ -2307,7 +2332,7 @@ bool UBCEconomySubsystem::RunActor(AActor* Actor, APawn* By, UBCWalletComponent&
 		}
 		static const TCHAR* const States[] = { TEXT("TX"), TEXT("LA"), TEXT("AR"), TEXT("OK"), TEXT("MO"), TEXT("KS") };
 		Car->SetPlate(FString::Printf(TEXT("%s %d-%d"), States[Random.RandHelper(6)], Random.RandRange(100, 999), Random.RandRange(100, 999)));
-		OutMessage = FText::FromString(TEXT("The law is looking for the old number"));
+		OutMessage = FText::FromString(TEXT("The police are looking for the old number"));
 		return true;
 	}
 	return false;

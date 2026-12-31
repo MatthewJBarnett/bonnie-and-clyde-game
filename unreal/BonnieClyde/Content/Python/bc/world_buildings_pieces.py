@@ -1057,7 +1057,10 @@ def roof_clutter(o, z):
     if spec.get('flag') and not spec.get('clock_tower'):
         n = 'flag_pole_roof' if cat.has('flag_pole_roof') else None
         if n:
-            o.kit(n, hd - 0.4, 0, z)
+            back = 3.6 if spec.get('gable') else 0.4
+            o.kit(n, hd - back, 0, z)
+            if cat.has('flag_48'):
+                o.rows.append(dict(m='art:flag_48', x=hd - back, y=0, z=z, yaw=90 if b.yaw % 180 < 45 or b.yaw % 180 > 135 else 0, pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='shell', g=None, shadow=True))
         else:
             o.box('metal_trim', hd + 0.56, -0.04, z, hd + 0.64, 0.04, z + 6.5, c=None)
 
@@ -1446,7 +1449,7 @@ def sign(o, tint):
                     write(o, ch, hd + 0.6, y + side * 1.15, z0 + (n - i - 0.3) * s * 1.15, yaw, s, 'neon_red', deep=0.02, bold=0.06, g='neon')
         return
     if kind == 'carved':
-        x = hd + (1.0 if spec.get('columns') and not p else p)
+        x = hd + (1.0 if spec.get('columns') and not p else p) + (1.42 if spec.get('gable') else 0.0)
         z = (min(plan.top, 2 * first if spec.get('grand') else first) if spec.get('columns') else first) + (0.3 if spec.get('columns') else -0.36)
         size = min(0.4, size)
         if spec.get('wall') != 'stone' and not spec.get('columns'):
@@ -1660,7 +1663,7 @@ def outdoors(props, wires, cat, seed):
         if p['n'] == 'billboard' and cat.replaced:
             # bc/brands.py builds the boards with what is on them.
             continue
-        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'mud_ground', 'pipe_line', 'bucket', 'spittoon', 'log_firewood'))
+        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'mud_ground', 'mud_ruts', 'pipe_line', 'bucket', 'spittoon', 'log_firewood'))
         if p.get('pitch'):
             o.rows[-1]['pitch'] = p['pitch']
         a = math.radians(p['yaw'])
@@ -1708,6 +1711,9 @@ def coloured(b, rows):
 def turrets(o):
     """Round towers at the corners, as the old red courthouse of Dallas has them."""
     hd, hw = o.b.plan.d / 2, o.b.plan.w / 2
+    if o.b.spec.get('gable') in o.cat.rows:
+        main = next((d for d in o.b.plan.doors if d.get('main')), None)
+        o.rows.append(dict(m='art:' + o.b.spec['gable'], x=hd, y=main['y'] if main else 0.0, z=0.0, yaw=0.0, pitch=0.0, roll=0.0, s=(1, 1, 1), c=SOLID, layer='shell', g=None, shadow=True))
     if o.b.spec.get('turrets') and 'court_turret' in o.cat.rows:
         for x, y, yaw in ((hd, -hw, -45), (hd, hw, 45), (-hd, hw, 135), (-hd, -hw, -135)):
             o.rows.append(dict(m='art:court_turret', x=x - math.copysign(0.35, x), y=y - math.copysign(0.35, y), z=0.0, yaw=yaw, pitch=0.0, roll=0.0, s=(1, 1, 1), c=SOLID, layer='shell', g=None, shadow=True))

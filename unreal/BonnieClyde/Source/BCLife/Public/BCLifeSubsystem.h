@@ -108,6 +108,8 @@ struct FBCResidentState
 	FVector Target = FVector::ZeroVector;
 	float TargetYaw = 0.f;
 	bool bTargetInside = false;
+	/** The day on which they last turned the key of the place they work at. */
+	int32 KeyDay = -1;
 	int32 PlanKey = -1;
 	EBCMotion Motion = EBCMotion::There;
 	FVector Position = FVector::ZeroVector;
@@ -333,6 +335,8 @@ private:
 	void Release(FBCResidentState& Resident);
 	void StepBody(FBCResidentState& Resident);
 	void WalkOn(FBCResidentState& Resident);
+	/** The first to come to work in the morning unlocks the door. */
+	bool BringsKey(const FBCResidentState& Resident) const;
 	void Alarm(const FVector& Where, float Radius);
 	/** So that BCAI does not seat a customer on the same chair. */
 	void ReserveSpot(const FBCResidentState& Resident) const;

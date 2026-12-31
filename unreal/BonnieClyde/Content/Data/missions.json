@@ -2353,7 +2353,7 @@
    "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
-  "turn": 11,
+  "turn": 14,
   "crew": {
    "text": {
     "Sign it \"Clyde Barrow\"": "Sign it with your own name"
@@ -3935,7 +3935,7 @@
    "body": "The Bienville Parish Bank was robbed yesterday. Mr. A. Lemoine, president, was not hurt. Sheriff Kern asks the people of Gibsland to put their shotguns away."
   },
   "epilogue": "It thundered again that Friday. Mr. Lemoine did not hide in the vault. He took his umbrella and went for a walk.",
-  "turn": 17,
+  "turn": 20,
   "crew": {
    "text": {
     "Bonnie hums \"Abide with Me\", slowly, against the wall": "Hum \"Abide with Me\", slowly, against the wall"
@@ -5366,7 +5366,7 @@
    "body": "Mr. S. Crane, president, says that robbers took forty thousand dollars, and that the bank was insured. He would not open the vault for this newspaper. The insurance company is sending a man."
   },
   "epilogue": "The insurance company's man had the vault opened, and it was empty. The company paid Mr. Crane nothing, but nobody could prove that he had taken the money, so he kept his bank. Forty-one families planted wheat that month, on land nobody could take from them.",
-  "turn": 28
+  "turn": 32
  },
  {
   "id": "bk_kilgore",
@@ -11113,7 +11113,7 @@
   "alike": [
    "loud"
   ],
-  "turn": 6
+  "turn": 7
  },
  {
   "id": "sm_bounty_receipts",
@@ -12176,7 +12176,7 @@
   "alike": [
    "teller"
   ],
-  "turn": 32
+  "turn": 36
  },
  {
   "id": "sm_bounty_paid_in_full",
@@ -17055,7 +17055,7 @@
    "loud",
    "chase"
   ],
-  "turn": 26,
+  "turn": 30,
   "crew": {
    "text": {
     "Play the saxophone while Lila watches the audience": "Pick up a saxophone and play for Lila while she watches the audience"
@@ -17211,9 +17211,9 @@
      ],
      [
       "clyde",
-      "We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+      "We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
       {
-       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
        "any": true
       }
      ],
@@ -17299,10 +17299,10 @@
      ],
      [
       "clyde",
-      "Keep dragging the coat, or they'll lose the smell and go back to the church!",
+      "Keep dragging the coat, or they'll lose the scent and go back to the church!",
       {
-       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!",
-       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!",
+       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the scent and go back to the church!",
+       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the scent and go back to the church!",
        "any": true
       }
      ]
@@ -17849,7 +17849,7 @@
      ],
      [
       "sister_odessa",
-      "They want to know why you came to a church with a shotgun. Will you tell them, or shall I?"
+      "They want to know why you came to a church with a shotgun. Will you tell them, or should I?"
      ],
      [
       "Earl Tolbert",
@@ -18216,7 +18216,7 @@
    "body": "A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said he could not explain it."
   },
   "epilogue": "Remy paid you fifteen dollars, as he had promised.",
-  "turn": 20
+  "turn": 24
  },
  {
   "id": "sm_bounty_wrong_man_out",
@@ -18951,7 +18951,7 @@
      ],
      [
       "bonnie",
-      "You haven't got a gun.",
+      "You don't have a gun.",
       {
        "any": true
       }
@@ -20580,7 +20580,7 @@
     "say": [
      [
       "clyde",
-      "I can't see the road any more!",
+      "I can't see the road anymore!",
       {
        "any": true
       }
@@ -21546,8 +21546,8 @@
        "ma_barker": "Young man, bring me the key to my son's car. It's the cream one. He's sick, and I have to take him home.",
        "as": "owner",
        "dillinger": "Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's sick, and his wife asked me to drive him home.",
-       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",
-       "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent round."
+       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody I was here.",
+       "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent over."
       }
      ],
      [
@@ -21647,7 +21647,7 @@
     "type": "goto",
     "at": "dallas_speakeasy",
     "radius": 40,
-    "objective": "Go to the Blue Lantern and park a little way off",
+    "objective": "Go to the Blue Lantern and park a short distance away",
     "checkpoint": true,
     "spawn": [
      {
@@ -21705,7 +21705,7 @@
      },
      {
       "id": "wash",
-      "text": "Pretend that you were hired to wash the car",
+      "text": "Pretend you were hired to wash the car",
       "goto": "wash",
       "effects": {
        "flags": {
@@ -21750,7 +21750,7 @@
      "pk_bucket",
      "pk_rag"
     ],
-    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
     "spawn": [
      {
       "key": "pk_bucket",
@@ -21974,7 +21974,7 @@
      ],
      [
       "arlo",
-      "No, he was just about to start. He never gets out of the car. He dips the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
+      "No, he was just about to start. He never gets out of the car. He flashes the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
      ]
     ]
    },
@@ -21994,7 +21994,7 @@
       "vehicleDestroyed": "packard"
      }
     ],
-    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
     "onFail": {
      "flags": {
       "dr_teller_taxi": true
@@ -22057,11 +22057,11 @@
     "say": [
      [
       "arlo",
-      "Dip the headlights twice. That's his signal. Now somebody will bring out the envelope."
+      "Flash the headlights twice. That's his signal. Now somebody will bring out the envelope."
      ],
      [
       "A voice in a doorway",
-      "This is all that I can pay you this week, Captain. My son has been sick."
+      "This is all I can pay you this week, Captain. My son has been sick."
      ],
      [
       "bonnie",
@@ -22480,7 +22480,7 @@
     "inVehicle": true,
     "timeLimit": 260,
     "failMessage": "Teller's men have come for the money.",
-    "objective": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
+    "objective": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope",
     "music": "town",
     "say": [
      [
@@ -22534,7 +22534,7 @@
      ],
      [
       "tully",
-      "I know. The word that I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
+      "I know. The word I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
      ],
      [
       "bonnie",
@@ -22781,7 +22781,7 @@
     "radius": 16,
     "inVehicle": true,
     "timeLimit": 240,
-    "failMessage": "You are too late. Nobody can be there before three any more.",
+    "failMessage": "You are too late. Nobody can be there before three anymore.",
     "objective": "Drive Hattie over the viaduct and north to Grapevine",
     "music": "chase",
     "failIf": [
@@ -22978,7 +22978,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 125,
-    "failMessage": "You are too late. Nobody can be there before three any more.",
+    "failMessage": "You are too late. Nobody can be there before three anymore.",
     "objective": "Cross the Red River and drive north past Enid",
     "checkpoint": true,
     "failIf": [
@@ -23134,7 +23134,7 @@
     "say": [
      [
       "clyde",
-      "If the radio announces the right time, Mr. Crane can't lie about it any more.",
+      "If the radio announces the right time, Mr. Crane can't lie about it anymore.",
       {
        "any": true,
        "nelson": "If the people at that radio station won't help us, I'll make them help us."
@@ -23459,7 +23459,7 @@
    "body": "Mr. S. Crane, of the Cimarron State Bank, says that passing trucks shook the clock and made it run fast. It has since been set right."
   },
   "epilogue": "In September Sol Adler sent Hattie her organ back from his pawnshop in Dallas. He did not ask for the money.",
-  "turn": 10
+  "turn": 13
  },
  {
   "id": "sm_driving_03",
@@ -23771,7 +23771,7 @@
       "lines": [
        [
         "clyde",
-        "I can't hear the engine any more.",
+        "I can't hear the engine anymore.",
         {
          "any": true
         }
@@ -24574,7 +24574,7 @@
    "body": "W. Tolliver, a crop-duster, came down at Enid after dark with an empty fuel tank. He was not badly hurt. He says he will buy proper lamps for the field."
   },
   "epilogue": "The three oil pots are still on the airfield. Somebody fills them every evening, so Wes can find his way down.",
-  "turn": 24
+  "turn": 28
  },
  {
   "id": "sm_driving_04",
@@ -24592,7 +24592,7 @@
    "afterDay": 122,
    "heatMax": 2
   },
-  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come second on purpose.",
+  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come in second on purpose.",
   "setup": {
    "hour": 14,
    "weather": "clear"
@@ -24634,14 +24634,14 @@
      ],
      [
       "doyle",
-      "I want you to come second. If you do, I'll pay you a hundred and twenty dollars."
+      "I want you to come in second. If you do, I'll pay you a hundred and twenty dollars."
      ],
      [
       "bonnie",
       "Who is going to win?",
       {
        "any": true,
-       "ma_barker": "If my driver comes second, then who is going to win?"
+       "ma_barker": "If my driver comes in second, then who is going to win?"
       }
      ],
      [
@@ -24756,7 +24756,7 @@
      ],
      [
       "clyde",
-      "You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",
+      "You're the Magpie, aren't you? I hear nobody has ever beaten you here.",
       {
        "any": true,
        "as": "driver",
@@ -24887,7 +24887,7 @@
      ],
      [
       "lyle",
-      "He lied to you. He has bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
+      "He lied to you. He bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
      ],
      [
       "bonnie",
@@ -24921,7 +24921,7 @@
      },
      {
       "id": "quiet",
-      "text": "Say nothing, and come second for Doyle's money",
+      "text": "Say nothing, and come in second for Doyle's money",
       "goto": "quiet",
       "effects": {
        "flags": {
@@ -25062,20 +25062,20 @@
     "lines": [
      [
       "mag",
-      "I won, and you came second. But Doyle bet on Eddie Vale, so he has lost all his money."
+      "I won, and you came in second. But Doyle bet on Eddie Vale, so he lost all his money."
      ],
      [
       "clyde",
-      "You beat me fairly.",
+      "You beat me fair and square.",
       {
-       "any": "You beat us fairly.",
+       "any": "You beat us fair and square.",
        "nelson": "I hate losing. But you beat me fairly.",
        "as": "driver"
       }
      ],
      [
       "mag",
-      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again some time."
+      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again sometime."
      ]
     ],
     "onDone": {
@@ -25362,7 +25362,7 @@
      ],
      [
       "voss",
-      "No. She'll need a stick to walk."
+      "No. She'll need a cane to walk."
      ]
     ]
    },
@@ -25404,8 +25404,8 @@
    "headline": "SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR",
    "body": "The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says a friend had told him he was sure to win."
   },
-  "epilogue": "Nobody has mended the gap in the fence at turn two.",
-  "turn": 13
+  "epilogue": "Nobody has fixed the gap in the fence at turn two.",
+  "turn": 16
  },
  {
   "id": "sm_driving_05",
@@ -25673,7 +25673,7 @@
     "say": [
      [
       "josef",
-      "The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We must stop and cool it."
+      "The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We have to stop and cool it."
      ]
     ]
    },
@@ -26427,7 +26427,7 @@
   "alike": [
    "sad"
   ],
-  "turn": 33
+  "turn": 37
  },
  {
   "id": "sm_driving_06",
@@ -27152,7 +27152,7 @@
    "body": "So many listeners telephoned the border station after a midnight song that its switchboard broke down. Some complained that they had heard gunfire. Most asked for the song to be played again."
   },
   "epilogue": "The Jazz Hall has bought a radio for the bar, so people can hear Lila's song.",
-  "turn": 37
+  "turn": 41
  },
  {
   "id": "sm_driving_07",
@@ -30801,7 +30801,7 @@
     "lines": [
      [
       "josef",
-      "Stop for a minute! I'm giving all the drivers something to eat. But I must also tell you something important. This race is a trap."
+      "Stop for a minute! I'm giving all the drivers something to eat. But I have to also tell you something important. This race is a trap."
      ],
      [
       "bonnie",
@@ -31432,7 +31432,7 @@
       {
        "any": true,
        "as": "driver",
-       "nelson": "I know I can't mend your knee. Have you forgiven me?"
+       "nelson": "I know I can't fix your knee. Have you forgiven me?"
       }
      ],
      [
@@ -31633,7 +31633,7 @@
       "lines": [
        [
         "Capt. Roy Teller",
-        "(He dips his headlamps twice.) Adler! It's Tuesday!"
+        "(He flashes his headlights twice.) Adler! It's Tuesday!"
        ],
        [
         "Sol Adler",
@@ -32873,7 +32873,7 @@
    "body": "Mr. Silas Crane of the Cimarron State Bank has bought land that was reported to stand on plenty of water. Neighbors say there has never been any water on it."
   },
   "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbors use it.",
-  "turn": 29
+  "turn": 33
  },
  {
   "id": "sm_dustbowl_serum",
@@ -33353,7 +33353,7 @@
      ],
      [
       "beecham",
-      "There's another post! Keep straight on!"
+      "There's another post! Keep straight ahead!"
      ]
     ]
    },
@@ -33810,7 +33810,7 @@
       "lines": [
        [
         "vane",
-        "Look at that sky! There isn't a cloud in it. But there will be, when I've finished with it!"
+        "Look at that sky! There isn't a cloud in it. But there will be, when I'm done with it!"
        ]
       ]
      },
@@ -33880,7 +33880,7 @@
     "say": [
      [
       "vane",
-      "Yes, in Amarillo. It rained there for a week. Please stand further back!"
+      "Yes, in Amarillo. It rained there for a week. Please stand farther back!"
      ]
     ]
    },
@@ -33983,7 +33983,7 @@
      ],
      [
       "pike",
-      "Nobody is hurt, but the choir was frightened to death. Tell the Professor that he has to pay for the roof."
+      "Nobody is hurt, but the choir was scared to death. Tell the Professor that he has to pay for the roof."
      ]
     ]
    },
@@ -34078,7 +34078,7 @@
      ],
      [
       "clyde",
-      "All of them are brown, as far as Nebraska.",
+      "All of them are brown, all the way up to Nebraska.",
       {
        "any": true
       }
@@ -34121,7 +34121,7 @@
       "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it's going to rain, and then he comes to that town a day early and sells it.",
       {
        "any": true,
-       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers in the same way."
+       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers the same way."
       }
      ],
      [
@@ -34375,7 +34375,7 @@
     "say": [
      [
       "bonnie",
-      "Clem, that man can't make rain. He's a cheat. Wait a minute, was that a raindrop?",
+      "Clem, that man can't make rain. He's a crook. Wait a minute, was that a raindrop?",
       {
        "any": true
       }
@@ -34656,7 +34656,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 15
+  "turn": 18
  },
  {
   "id": "sm_dustbowl_pike",
@@ -35707,7 +35707,7 @@
      ],
      [
       "bonnie",
-      "A present from whom?",
+      "Who's the present from?",
       {
        "any": true,
        "as": "examiner"
@@ -37929,7 +37929,7 @@
      ],
      [
       "enoch",
-      "I had a wife and four children in there. I was afraid the dust would come in and kill them. In the morning I found him, and I couldn't stay in that house any more. I still dream about it."
+      "I had a wife and four children in there. I was afraid the dust would come in and kill them. In the morning I found him, and I couldn't stay in that house anymore. I still dream about it."
      ]
     ]
    },
@@ -38969,7 +38969,7 @@
      {
       "fragile": "lion_truck",
       "label": "Duchess is nervous",
-      "message": "Duchess was thrown about and has hurt herself."
+      "message": "Duchess was thrown around and got hurt."
      },
      {
       "vehicleDestroyed": "lion_truck"
@@ -40141,7 +40141,7 @@
    "headline": "DEAF ORGANIST CAN HEAR",
    "body": "Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say she can hear. The Reverend Fairweather did not wish to talk about it."
   },
-  "turn": 9,
+  "turn": 12,
   "crew": {
    "text": {
     "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What will Bonnie confess?": "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What do you confess?",
@@ -41218,7 +41218,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 21
+  "turn": 25
  },
  {
   "id": "sm_dustbowl_sky",
@@ -42328,7 +42328,7 @@
       {
        "any": true,
        "nelson": "You want a name in the paper? They call me \"Baby Face\" in there. You can have it.",
-       "dillinger": "Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street any more.",
+       "dillinger": "Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street anymore.",
        "kelly": "I know how you feel, Raymond. I'd hate it if they left my name out. But the police don't know who you are, and that's worth something."
       }
      ],
@@ -42918,7 +42918,7 @@
    "body": "The six o'clock showing at the Palace was stopped in the second reel last night while police searched the house. Capt. Roy Teller says nobody was arrested. The management will not refund twelve policemen, one of whom came in on a child's ticket."
   },
   "epilogue": "Raymond's own letter turned up at the Dispatch a week later. It is nine pages long, and he confesses in it to four robberies he had nothing to do with.",
-  "turn": 14
+  "turn": 17
  },
  {
   "id": "sm_gang_wd_nickel",
@@ -43911,7 +43911,7 @@
    }
   ],
   "epilogue": "Mrs. Jones paid Sol Adler five cents a month for nine years, for a watch that he had lent six dollars on.",
-  "turn": 40
+  "turn": 44
  },
  {
   "id": "sm_gang_wd_thursday",
@@ -49421,9 +49421,9 @@
      ],
      [
       "clyde",
-      "You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you any more. Here's your share.",
+      "You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you anymore. Here's your share.",
       {
-       "any": "You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you any more. Here's your share."
+       "any": "You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you anymore. Here's your share."
       }
      ],
      [
@@ -52558,7 +52558,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 12
+  "turn": 15
  },
  {
   "id": "sm_law_costs",
@@ -52752,7 +52752,7 @@
     "lines": [
      [
       "renfro",
-      "You there. Have you got any money?"
+      "You there. Do you have any money?"
      ],
      [
       "clyde",
@@ -52764,7 +52764,7 @@
      ],
      [
       "renfro",
-      "Have you got a job?"
+      "Do you have a job?"
      ],
      [
       "clyde",
@@ -53683,7 +53683,7 @@
    "body": "A dispute over the 1930 election of a Justice of the Peace was reopened this week. The missing certificate was found in the cash box of the losing candidate, Homer Tibbs."
   },
   "epilogue": "Henry Barrow came home without the scrap iron. He never went back to Caldwell.",
-  "turn": 19,
+  "turn": 23,
   "crew": {
    "text": {
     "Leave the car and your gun with Bonnie. Stand at the crossroads until the deputy arrests you": "Leave the car and your gun with somebody you trust. Stand at the crossroads until the deputy arrests you"
@@ -54605,7 +54605,7 @@
      ],
      [
       "farris",
-      "Then where's your badge? You haven't got one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow."
+      "Then where's your badge? You don't have one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow."
      ],
      [
       "roy_teller",
@@ -54721,10 +54721,10 @@
     "say": [
      [
       "bonnie",
-      "Now Washington will have your real fingerprints. You can't use a false name any more.",
+      "Now Washington will have your real fingerprints. You can't use a false name anymore.",
       {
-       "any": "Now Washington will have the real fingerprints. Clyde can't use a false name any more.",
-       "bonnie": "Now Washington will have your real fingerprints. You can't use a false name any more.",
+       "any": "Now Washington will have the real fingerprints. Clyde can't use a false name anymore.",
+       "bonnie": "Now Washington will have your real fingerprints. You can't use a false name anymore.",
        "if": {
         "party": 2
        }
@@ -54829,7 +54829,7 @@
    "teller",
    "worker"
   ],
-  "turn": 39,
+  "turn": 43,
   "crew": {
    "text": {
     "Put your own ten fingerprints on a confession and sign it \"Clyde Barrow\"": "Send a confession that has Clyde's real fingerprints on it",
@@ -59473,7 +59473,7 @@
     "say": [
      [
       "bonnie",
-      "The first car is going straight on, to the cement works. So it was Nell.",
+      "The first car is going straight ahead, to the cement works. So it was Nell.",
       {
        "any": true
       }
@@ -61877,7 +61877,7 @@
     "lines": [
      [
       "whipple",
-      "At least Captain Teller doesn't come here any more. Since he got into trouble over the rifles, he has left me alone."
+      "At least Captain Teller doesn't come here anymore. Since he got into trouble over the rifles, he has left me alone."
      ]
     ]
    },
@@ -63900,7 +63900,7 @@
     "lines": [
      [
       "hermit",
-      "Please don't shoot. I have no gun, and with this foot I can't run any more."
+      "Please don't shoot. I have no gun, and with this foot I can't run anymore."
      ],
      [
       "bonnie",
@@ -64398,7 +64398,7 @@
    }
   ],
   "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.",
-  "turn": 8
+  "turn": 11
  },
  {
   "id": "sm_moonshine_jake",
@@ -64438,7 +64438,7 @@
      ],
      [
       "voss",
-      "There are nine of them, all laborers. One morning they woke up and could not move their feet any more. They call it jake leg, and there is no cure for it."
+      "There are nine of them, all laborers. One morning they woke up and could not move their feet anymore. They call it jake leg, and there is no cure for it."
      ],
      [
       "bonnie",
@@ -64699,7 +64699,7 @@
      ],
      [
       "nell",
-      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to fetch the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
+      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to pick up the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
      ]
     ],
     "objective": "Tell Nell what is in the ginger extract",
@@ -65192,14 +65192,14 @@
      ],
      [
       "harp",
-      "No. I can't dance any more, and I used to teach people on Saturdays. You're going to come here every Saturday and help me. You'll fetch water, too, and carry the men who can't walk."
+      "No. I can't dance anymore, and I used to teach people on Saturdays. You're going to come here every Saturday and help me. You'll fetch water, too, and carry the men who can't walk."
      ],
      [
       "clyde",
-      "I thought you'd want to hit him at least.",
+      "I thought you'd at least want to hit him.",
       {
-       "any": "I thought you'd want to hit him at least.",
-       "dillinger": "I thought you'd want to hit him at least.",
+       "any": "I thought you'd at least want to hit him.",
+       "dillinger": "I thought you'd at least want to hit him.",
        "nelson": "You're not even going to HIT him?"
       }
      ],
@@ -65226,7 +65226,7 @@
      ],
      [
       "quill",
-      "I'm standing on your feet! Doesn't it hurt?"
+      "I'm stepping on your feet! Doesn't it hurt?"
      ],
      [
       "harp",
@@ -65288,7 +65288,7 @@
    "worker",
    "sad"
   ],
-  "turn": 18
+  "turn": 21
  },
  {
   "id": "sm_moonshine_hearse",
@@ -65859,7 +65859,7 @@
      ],
      [
       "Collector",
-      "Where is it? Or shall we look in the coffin?"
+      "Where is it? Or do we have to look in the coffin?"
      ],
      [
       "samson",
@@ -66049,7 +66049,7 @@
    "body": "Chief Maddox escorted the funeral of the late Horace Pettibone through Joplin yesterday. Nobody in town remembers Mr. Pettibone. On the same day armed men disturbed the funeral of Anton Novak, the Human Cannonball, at the County Fairground."
   },
   "epilogue": "Chief Maddox had a wreath put on Horace Pettibone's grave. Nobody has told him the truth.",
-  "turn": 27
+  "turn": 31
  },
  {
   "id": "sm_moonshine_sugar",
@@ -66081,7 +66081,7 @@
     "lines": [
      [
       "rosa",
-      "I can't bake any more. Nine hundred pounds of sugar came into this town last month, and it was sold before I could buy any."
+      "I can't bake anymore. Nine hundred pounds of sugar came into this town last month, and it was sold before I could buy any."
      ],
      [
       "bonnie",
@@ -66648,7 +66648,7 @@
      ],
      [
       "remy",
-      "I'll hide it for Sister Odessa. She must give me one jar out of ten."
+      "I'll hide it for Sister Odessa. She has to give me one jar out of ten."
      ]
     ],
     "spawn": [
@@ -66888,7 +66888,7 @@
    }
   ],
   "epilogue": "Mount Zion Church has paid its debt to the bank. There is sugar in the store again, and Rosa bakes pies.",
-  "turn": 34
+  "turn": 38
  },
  {
   "id": "sm_moonshine_recipe",
@@ -67081,7 +67081,7 @@
       "So you send the pilot to the wrong place, and your own people take the rum.",
       {
        "any": true,
-       "st_clair": "So you send the pilot to the wrong place, and your own people take the rum. That's clever."
+       "st_clair": "So you send the pilot to the wrong place, and your own people take the rum. That's smart."
       }
      ],
      [
@@ -69456,7 +69456,7 @@
     "lines": [
      [
       "pike",
-      "The organ is empty, and I have nobody to pay for it any more. But now I can preach with a clear conscience."
+      "The organ is empty, and I have nobody to pay for it anymore. But now I can preach with a clear conscience."
      ],
      [
       "pike",
@@ -73943,7 +73943,7 @@
     "lines": [
      [
       "slim",
-      "I'm through with Grimes, Fern. I'm sorry I ever signed with him. If you sell the whiskey here, people will need a place to sleep, and I have beds. Shall we be partners?"
+      "I'm through with Grimes, Fern. I'm sorry I ever signed with him. If you sell the whiskey here, people will need a place to sleep, and I have beds. Do you want to be partners?"
      ],
      [
       "fern",
@@ -78168,7 +78168,7 @@
   ],
   "news": {
    "headline": "CRYSTAL HOTEL IS HAUNTED NO LONGER",
-   "body": "Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel any more. Room fourteen costs one dollar a night again."
+   "body": "Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel anymore. Room fourteen costs one dollar a night again."
   },
   "stages": [
    {
@@ -78521,7 +78521,7 @@
      ],
      [
       "prudence_tuttle",
-      "He's going to dismiss me now. I wasn't finished."
+      "He's going to fire me now. I wasn't finished."
      ]
     ],
     "onDone": {
@@ -80866,7 +80866,7 @@
     "say": [
      [
       "bonnie",
-      "This is the mine's record book. \"May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we must keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
+      "This is the mine's record book. \"May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
       {
        "any": true
       }
@@ -81594,7 +81594,7 @@
      ],
      [
       "mabel_dunning",
-      "And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come any more."
+      "And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come anymore."
      ]
     ],
     "checkpoint": true,
@@ -83098,6 +83098,2007 @@
   ]
  },
  {
+  "id": "sm_gang_letter",
+  "title": "Two Cents",
+  "kind": "side",
+  "date": "22 April 1932",
+  "theme": "gang",
+  "giver": {
+   "name": "Cumie Barrow",
+   "preset": "woman_town",
+   "location": "barrow_station",
+   "resident": "cumie_barrow"
+  },
+  "requires": {
+   "missions": [
+    "st_04_mule_escape"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 52,
+   "beforeDay": 107,
+   "cast": [
+    "clyde"
+   ]
+  },
+  "blurb": "Bonnie is in the county jail. Clyde wants to write to her, and does not know how to begin.",
+  "setup": {
+   "hour": 19,
+   "weather": "cloudy",
+   "solo": true
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "You've been sitting there with that pencil for an hour, son."
+     ],
+     [
+      "clyde",
+      "I'm writing to Bonnie, Mama. I don't know how to begin."
+     ],
+     [
+      "cumie",
+      "Begin with her name."
+     ],
+     [
+      "clyde",
+      "I've got that much."
+     ]
+    ],
+    "with": "cumie",
+    "music": "sorrow",
+    "spawn": [
+     {
+      "key": "cumie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -850,
+       "z": 623,
+       "indoor": true,
+       "ref": [
+        "in",
+        "barrow_station",
+        1,
+        -1
+       ]
+      },
+      "behavior": "idle",
+      "name": "Cumie Barrow",
+      "resident": "cumie_barrow",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "\"Dear Bonnie.\" What do you write next?",
+    "options": [
+     {
+      "id": "sorry",
+      "text": "\"I am sorry that I left you in that ditch.\"",
+      "goto": "first_sorry",
+      "effects": {}
+     },
+     {
+      "id": "back",
+      "text": "\"I came back for you, but there were too many of them.\"",
+      "goto": "first_back",
+      "effects": {}
+     },
+     {
+      "id": "shoes",
+      "text": "\"I went back to the field and looked for your shoes. I only found one.\"",
+      "goto": "first_shoes",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "first_sorry"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "That's a good beginning. She'll like that better than an excuse."
+     ]
+    ],
+    "with": "cumie"
+   },
+   {
+    "type": "jump",
+    "to": "second"
+   },
+   {
+    "type": "label",
+    "name": "first_back"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "Is that true?"
+     ],
+     [
+      "clyde",
+      "Yes, Mama."
+     ],
+     [
+      "cumie",
+      "Then leave it in."
+     ]
+    ],
+    "with": "cumie"
+   },
+   {
+    "type": "jump",
+    "to": "second"
+   },
+   {
+    "type": "label",
+    "name": "first_shoes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "You went back there for her shoes? With all those men looking for you?"
+     ],
+     [
+      "clyde",
+      "She only has the one pair."
+     ]
+    ],
+    "with": "cumie"
+   },
+   {
+    "type": "label",
+    "name": "second"
+   },
+   {
+    "type": "choice",
+    "prompt": "And then?",
+    "options": [
+     {
+      "id": "miss",
+      "text": "\"Nobody reads the map for me now, and I keep getting lost.\"",
+      "effects": {}
+     },
+     {
+      "id": "think",
+      "text": "\"I think about you all the time.\"",
+      "effects": {}
+     },
+     {
+      "id": "raymond",
+      "text": "\"Raymond says hello. He is still angry about his shoes.\"",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "How do you sign it?",
+    "options": [
+     {
+      "id": "name",
+      "text": "\"Clyde\"",
+      "goto": "signed",
+      "effects": {}
+     },
+     {
+      "id": "friend",
+      "text": "\"A friend\"",
+      "goto": "signed",
+      "effects": {}
+     },
+     {
+      "id": "none",
+      "text": "Do not sign it at all",
+      "goto": "signed",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "signed"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "cumie",
+      "They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury."
+     ],
+     [
+      "clyde",
+      "So I can't mail it."
+     ],
+     [
+      "cumie",
+      "No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you."
+     ],
+     [
+      "clyde",
+      "I'll ask her."
+     ]
+    ],
+    "with": "cumie"
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": -707,
+     "z": 719,
+     "ref": [
+      "back",
+      "parker_house",
+      2,
+      4
+     ]
+    },
+    "radius": 4,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "tension",
+    "detectors": [
+     "watch_man"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The policeman in front of the house has seen you.",
+    "objective": "A policeman is sitting in a car in front of the Parkers' house. Go to the back door without him seeing you",
+    "spawn": [
+     {
+      "key": "watch_car",
+      "type": "vehicle",
+      "model": "ford_police",
+      "at": {
+       "x": -691,
+       "z": 756.6,
+       "snap": "road"
+      },
+      "heading": 1.571
+     },
+     {
+      "key": "watch_man",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -693,
+       "z": 759,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "name": "Policeman",
+      "faction": "civilian"
+     },
+     {
+      "key": "emma",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -705,
+       "z": 729,
+       "indoor": true,
+       "ref": [
+        "in",
+        "parker_house",
+        0,
+        -3
+       ]
+      },
+      "behavior": "idle",
+      "name": "Emma Parker",
+      "resident": "emma_parker",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emma",
+      "You have some nerve to come to this door."
+     ],
+     [
+      "clyde",
+      "Yes, ma'am. Would you give her this on Sunday, Mrs. Parker?"
+     ],
+     [
+      "emma",
+      "They search me when I go in. They look in my hat and in my shoes. If they find a letter from you, she'll stay in there, and I'll never be allowed to visit her again."
+     ],
+     [
+      "clyde",
+      "Did she say anything about me?"
+     ],
+     [
+      "emma",
+      "She asked if anybody had seen you. I said no."
+     ],
+     [
+      "clyde",
+      "How is she?"
+     ],
+     [
+      "emma",
+      "She's cold. She has no shoes, and they gave her a pair of slippers that belong to the county. What do you want me to say, Clyde? She's twenty-one, and she's in jail because of you."
+     ]
+    ],
+    "with": "emma",
+    "music": "sorrow"
+   },
+   {
+    "type": "choice",
+    "prompt": "Emma will not take the letter. What do you do with it?",
+    "options": [
+     {
+      "id": "burn",
+      "text": "Burn it in Emma's stove",
+      "goto": "burn",
+      "effects": {
+       "flags": {
+        "nights_letter_burned": true
+       }
+      }
+     },
+     {
+      "id": "mail",
+      "text": "Mail it without a name. A stamp costs two cents",
+      "goto": "mail",
+      "effects": {
+       "flags": {
+        "nights_letter_mailed": true
+       },
+       "money": -0.02
+      }
+     },
+     {
+      "id": "keep",
+      "text": "Put it back in your coat",
+      "goto": "keep",
+      "effects": {
+       "flags": {
+        "nights_letter_kept": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "burn"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -703,
+     "z": 729,
+     "indoor": true,
+     "ref": [
+      "in",
+      "parker_house",
+      -2,
+      -3
+     ]
+    },
+    "prompt": "Put the letter in the stove",
+    "objective": "Burn the letter",
+    "hold": 0,
+    "say": [
+     [
+      "emma",
+      "What did you write?"
+     ],
+     [
+      "clyde",
+      "It doesn't matter now."
+     ],
+     [
+      "emma",
+      "No. Go home, Clyde. Use the back way."
+     ]
+    ]
+   },
+   {
+    "type": "ending",
+    "id": "burned",
+    "text": "The letter burned in Emma Parker's stove. She did not tell Bonnie about it."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "mail"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emma",
+      "She'll never get it. They'll keep it, if there's no name on it."
+     ],
+     [
+      "clyde",
+      "Then maybe somebody will read it to her."
+     ],
+     [
+      "emma",
+      "Go home, Clyde. Use the back way."
+     ]
+    ],
+    "with": "emma"
+   },
+   {
+    "type": "ending",
+    "id": "mailed",
+    "text": "The jailer read the letter, found no name in it, and put it in a drawer. He did not tell Bonnie about it."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "keep"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emma",
+      "Are you going to carry that around with you?"
+     ],
+     [
+      "clyde",
+      "Until she can read it herself."
+     ],
+     [
+      "emma",
+      "Go home, Clyde. Use the back way."
+     ]
+    ],
+    "with": "emma"
+   },
+   {
+    "type": "ending",
+    "id": "kept",
+    "text": "He carried the letter in his coat. Whenever it rained, some of the words were lost."
+   },
+   {
+    "type": "label",
+    "name": "done"
+   }
+  ],
+  "epilogue": "On Sunday Emma told Bonnie that nobody had seen him.",
+  "rewards": {
+   "money": 0,
+   "sympathy": 1,
+   "opinions": {
+    "cumie_barrow": 4
+   },
+   "unlock": {
+    "flags": {
+     "nights_letter_done": true
+    }
+   }
+  },
+  "turn": 6
+ },
+ {
+  "id": "sm_gang_wheel",
+  "title": "Nobody at the Wheel",
+  "kind": "side",
+  "date": "May 1932",
+  "theme": "gang",
+  "giver": {
+   "name": "Tully Banks",
+   "preset": "worker",
+   "location": "west_dallas_scrap",
+   "resident": "tully_banks"
+  },
+  "requires": {
+   "missions": [
+    "st_05_guitar_strings"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 61,
+   "beforeDay": 107,
+   "cast": [
+    "clyde"
+   ]
+  },
+  "blurb": "At night a man at the Farmers Market counts the money of the day, alone. It is a job for two people. Clyde goes by himself.",
+  "setup": {
+   "hour": 21,
+   "weather": "rain",
+   "solo": true,
+   "weapons": {
+    "revolver": 12
+   }
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "tully",
+      "There's a man at the Farmers Market who counts the money every night. He's alone, and he's old."
+     ],
+     [
+      "clyde",
+      "How many people do I need?"
+     ],
+     [
+      "tully",
+      "Two. One goes in, and the other one stays at the wheel with the engine running. Where's your girl?"
+     ],
+     [
+      "clyde",
+      "She's away."
+     ],
+     [
+      "tully",
+      "Then wait until she's back."
+     ],
+     [
+      "clyde",
+      "I can drive a car and rob a store, Tully. I'll just do one after the other."
+     ]
+    ],
+    "with": "tully",
+    "spawn": [
+     {
+      "key": "tully",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -995,
+       "z": 653,
+       "ref": [
+        "front",
+        "west_dallas_scrap",
+        2,
+        3
+       ]
+      },
+      "behavior": "idle",
+      "name": "Tully Banks",
+      "resident": "tully_banks",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 361,
+     "z": 1035,
+     "snap": "road"
+    },
+    "objective": "Drive to the Farmers Market and stop in front of the office",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "say": [
+     [
+      "clyde",
+      "Left here, or straight ahead? Bonnie always... Straight ahead."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 373,
+     "z": 1030,
+     "ref": [
+      "front",
+      "dallas_market",
+      2,
+      3
+     ]
+    },
+    "objective": "Go to the office door",
+    "radius": 5,
+    "onFoot": true,
+    "music": "tension",
+    "say": [
+     [
+      "clyde",
+      "Keep the engine running, honey. I'll be quick. Oh. There's nobody there."
+     ]
+    ],
+    "spawn": [
+     {
+      "key": "counter",
+      "type": "ped",
+      "preset": "banker",
+      "at": {
+       "x": 375,
+       "z": 1011,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_market",
+        0,
+        -2
+       ]
+      },
+      "behavior": "work",
+      "name": "Man with a cash box",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "counter",
+    "checkpoint": true,
+    "objective": "Hold up the man with the cash box",
+    "say": [
+     [
+      "counter",
+      "Don't shoot! It's only eleven dollars! It rained all week!"
+     ],
+     [
+      "clyde",
+      "Hold the sack open, Bonnie."
+     ],
+     [
+      "counter",
+      "Who are you talking to, mister?"
+     ],
+     [
+      "clyde",
+      "Nobody. Put it in my hat."
+     ]
+    ]
+   },
+   {
+    "type": "enter",
+    "vehicle": "any",
+    "timeLimit": 45,
+    "onFail": {
+     "heat": 1
+    },
+    "heat": 1,
+    "music": "chase",
+    "objective": "The man is shouting for the police. Run to the car",
+    "say": [
+     [
+      "clyde",
+      "Drive, Bonnie! Go!"
+     ]
+    ]
+   },
+   {
+    "type": "minigame",
+    "game": "hotwire",
+    "opts": {
+     "difficulty": 1,
+     "label": "Cold engine"
+    },
+    "objective": "Nobody has kept the engine running. Start it"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -1150,
+     "z": 882,
+     "snap": "road"
+    },
+    "objective": "Drive home by the short way. You think that it is the short way",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "say": [
+     [
+      "clyde",
+      "Which way now? You had the map. I had the wheel, and you had the map."
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "This is the cement works. The road ends here. She would have said, \"Left, Clyde. I told you so a mile ago.\""
+     ]
+    ]
+   },
+   {
+    "type": "lose",
+    "key": "market_cops",
+    "distance": 180,
+    "heat": 1.5,
+    "music": "chase",
+    "objective": "The road ends at the cement works, and a police car has followed you. Turn the car around and lose it",
+    "spawn": [
+     {
+      "key": "market_cops",
+      "type": "vehicle",
+      "model": "ford_police",
+      "at": {
+       "x": -1220,
+       "z": 884.6,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "driver": "market_cop"
+     },
+     {
+      "key": "market_cop",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -1220,
+       "z": 886,
+       "snap": "road"
+      },
+      "behavior": "drive",
+      "faction": "police"
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -707,
+     "z": 719,
+     "ref": [
+      "back",
+      "parker_house",
+      2,
+      4
+     ]
+    },
+    "objective": "Go to the back door of the Parkers' house",
+    "radius": 5,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": "sorrow",
+    "spawn": [
+     {
+      "key": "emma",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -706,
+       "z": 721,
+       "ref": [
+        "back",
+        "parker_house",
+        1,
+        2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Emma Parker",
+      "resident": "emma_parker",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "emma",
+      "You're wet. What do you want?"
+     ],
+     [
+      "clyde",
+      "How is she, Mrs. Parker?"
+     ],
+     [
+      "emma",
+      "She writes poems on the backs of old court papers. She's thin."
+     ]
+    ],
+    "with": "emma"
+   },
+   {
+    "type": "choice",
+    "prompt": "You have eleven dollars in your hat.",
+    "options": [
+     {
+      "id": "give",
+      "text": "Give all of it to Emma, for Bonnie",
+      "goto": "give",
+      "effects": {
+       "flags": {
+        "nights_shoes": true
+       },
+       "money": -11,
+       "opinions": {
+        "emma_parker": 6
+       }
+      }
+     },
+     {
+      "id": "keep",
+      "text": "Say good night and keep it for gasoline",
+      "goto": "keep",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "give"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "This is for her. For a lawyer."
+     ],
+     [
+      "emma",
+      "Is it stolen?"
+     ],
+     [
+      "clyde",
+      "Yes, ma'am."
+     ],
+     [
+      "emma",
+      "Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand before a jury in slippers."
+     ],
+     [
+      "clyde",
+      "She likes red ones."
+     ],
+     [
+      "emma",
+      "They'll be brown, Clyde."
+     ]
+    ],
+    "with": "emma"
+   },
+   {
+    "type": "ending",
+    "id": "shoes",
+    "text": "Bonnie got a pair of brown shoes on Sunday. Emma said that they were from an aunt."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "keep"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Good night, Mrs. Parker."
+     ],
+     [
+      "emma",
+      "Good night. Don't come back until she's home."
+     ]
+    ],
+    "with": "emma"
+   },
+   {
+    "type": "ending",
+    "id": "gasoline",
+    "text": "Eleven dollars buy sixty gallons of gasoline. He used some of it to get lost again."
+   },
+   {
+    "type": "label",
+    "name": "done"
+   }
+  ],
+  "epilogue": "The man at the market told the police that the robber had been talking to somebody who was not there.",
+  "rewards": {
+   "money": 11,
+   "fame": 1,
+   "opinions": {
+    "tully_banks": 2
+   },
+   "unlock": {
+    "flags": {
+     "nights_wheel_done": true
+    }
+   }
+  },
+  "medals": [
+   {
+    "id": "nobody",
+    "text": "Hurt nobody",
+    "test": "noKills"
+   }
+  ],
+  "turn": 8
+ },
+ {
+  "id": "sm_gang_third_floor",
+  "title": "The Third Floor",
+  "kind": "side",
+  "date": "May 1932",
+  "theme": "gang",
+  "giver": {
+   "name": "Nell Ortega",
+   "preset": "woman_town",
+   "location": "west_dallas_store",
+   "resident": "nell_ortega"
+  },
+  "requires": {
+   "missions": [
+    "st_05_guitar_strings"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 61,
+   "beforeDay": 107,
+   "cast": [
+    "clyde"
+   ]
+  },
+  "blurb": "On June 17 a jury decides about Bonnie. Clyde has been at the jail twice to find a way in. Tonight he goes again.",
+  "setup": {
+   "hour": 23,
+   "weather": "clear",
+   "solo": true
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "nell_ortega",
+      "Emma was here. The jury meets on June seventeenth."
+     ],
+     [
+      "clyde",
+      "I know. I'm going to look at that jail again tonight."
+     ],
+     [
+      "nell_ortega",
+      "You have been there twice, Clyde. It has not changed."
+     ],
+     [
+      "clyde",
+      "Maybe I missed something."
+     ],
+     [
+      "nell_ortega",
+      "And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home."
+     ]
+    ],
+    "with": "nell_ortega",
+    "spawn": [
+     {
+      "key": "nell_ortega",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -777,
+       "z": 562,
+       "indoor": true,
+       "ref": [
+        "in",
+        "west_dallas_store",
+        0,
+        -2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Nell Ortega",
+      "resident": "nell_ortega",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 120,
+     "z": 535,
+     "snap": "road"
+    },
+    "objective": "Drive to the county jail, and stop across the street with your lamps off",
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "music": null
+   },
+   {
+    "type": "photograph",
+    "at": {
+     "x": 150,
+     "z": 533,
+     "ref": [
+      "front",
+      "dallas_court",
+      0,
+      6
+     ]
+    },
+    "objective": "Look at the front of the jail, and count the guards",
+    "spawn": [
+     {
+      "key": "jail_front",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 146,
+       "z": 530,
+       "ref": [
+        "front",
+        "dallas_court",
+        4,
+        3
+       ]
+      },
+      "behavior": "guard",
+      "name": "Guard",
+      "count": 2,
+      "spread": 6
+     },
+     {
+      "key": "jail_back",
+      "type": "ped",
+      "preset": "guard",
+      "at": {
+       "x": 145,
+       "z": 497,
+       "ref": [
+        "back",
+        "dallas_court",
+        5,
+        7
+       ]
+      },
+      "behavior": "wander",
+      "name": "Guard"
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Two at the front. One on the stairs, and one on every floor. It was the same the last time, and the time before."
+     ]
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 156,
+     "z": 495,
+     "ref": [
+      "back",
+      "dallas_court",
+      -6,
+      9
+     ]
+    },
+    "radius": 4,
+    "onFoot": true,
+    "checkpoint": true,
+    "detectors": [
+     "jail_front_0",
+     "jail_front_1",
+     "jail_back"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "A guard has seen you.",
+    "music": "tension",
+    "objective": "Go into the alley behind the jail without the guards seeing you, and look at the back door",
+    "say": [
+     [
+      "clyde",
+      "That door was wood when I got out of here. Now it's steel. They changed it because of me."
+     ]
+    ]
+   },
+   {
+    "type": "wait",
+    "seconds": 13,
+    "music": null,
+    "objective": "Stand still. Somebody is singing behind a window on the third floor",
+    "say": [
+     [
+      "clyde",
+      "That's her. That's the song she sings when she's washing dishes."
+     ],
+     [
+      "A guard inside",
+      "Quiet up there! It's midnight!"
+     ],
+     [
+      "A voice from the third floor",
+      "It's only a song."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The window is open a hand wide. The guard in the alley would hear you as well.",
+    "options": [
+     {
+      "id": "call",
+      "text": "Call her name",
+      "goto": "call",
+      "effects": {}
+     },
+     {
+      "id": "quiet",
+      "text": "Say nothing, and stay until the light goes out",
+      "goto": "quiet",
+      "effects": {}
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "call"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Bonnie!"
+     ],
+     [
+      "Guard in the alley",
+      "Who's there? Come out of there with your hands up!"
+     ],
+     [
+      "A voice from the third floor",
+      "What was that?"
+     ],
+     [
+      "A guard inside",
+      "Some drunk, Parker. Go to sleep."
+     ]
+    ],
+    "music": "chase"
+   },
+   {
+    "type": "escape",
+    "heatBelow": 1,
+    "heat": 1.5,
+    "checkpoint": true,
+    "objective": "Get away from the jail"
+   },
+   {
+    "type": "ending",
+    "id": "called",
+    "text": "She heard somebody shout in the alley. Nobody told her who it was."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "quiet"
+   },
+   {
+    "type": "wait",
+    "seconds": 9,
+    "objective": "Stay until the light on the third floor goes out",
+    "say": [
+     [
+      "clyde",
+      "There isn't any way in. There never was one."
+     ],
+     [
+      "clyde",
+      "Good night, honey."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 120,
+     "z": 535,
+     "snap": "road"
+    },
+    "objective": "Go back to the car",
+    "radius": 9
+   },
+   {
+    "type": "ending",
+    "id": "quiet",
+    "text": "The light on the third floor went out at twenty to one. He told nobody where he had been."
+   },
+   {
+    "type": "label",
+    "name": "done"
+   }
+  ],
+  "epilogue": "The guards at the county jail changed at one o'clock. Nobody had seen anything.",
+  "rewards": {
+   "money": 0,
+   "unlock": {
+    "flags": {
+     "nights_window_done": true
+    }
+   }
+  },
+  "turn": 9
+ },
+ {
+  "id": "sm_law_file",
+  "title": "What They Have on You",
+  "kind": "side",
+  "date": "October 1932",
+  "theme": "law",
+  "giver": {
+   "name": "Mabel Dunning",
+   "preset": "woman_town",
+   "location": "dallas_hotel",
+   "resident": "mabel_dunning"
+  },
+  "requires": {
+   "missions": [
+    "st_08_birthday"
+   ],
+   "flags": {},
+   "heatMax": 1,
+   "afterDay": 215
+  },
+  "blurb": "Mabel Dunning, a telephone operator, connects the calls of the Dallas police at night. She has heard them read aloud from a file, and she says that the file is about you.",
+  "setup": {
+   "hour": 1,
+   "weather": "clear"
+  },
+  "stages": [
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "mabel",
+      "Close the door, dear. I'm going to do something that I've never done in thirty years. I'm going to repeat what I heard on the line."
+     ],
+     [
+      "clyde",
+      "What did you hear?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mabel",
+      "Every night a man at Police Headquarters calls the other towns and reads to them from a file. It's a file on you."
+     ],
+     [
+      "bonnie",
+      "What does it say?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mabel",
+      "I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he drove the wrong car. He had two children with him, and they nearly shot him."
+     ],
+     [
+      "clyde",
+      "And you want us to correct it?",
+      {
+       "any": "And you want me to correct it?"
+      }
+     ],
+     [
+      "mabel",
+      "I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file lies in the room behind him."
+     ]
+    ],
+    "with": "mabel",
+    "spawn": [
+     {
+      "key": "mabel",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 253,
+       "z": 735,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        -3,
+        -3
+       ]
+      },
+      "behavior": "idle",
+      "name": "Mabel Dunning",
+      "resident": "mabel_dunning",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 321,
+     "z": 545,
+     "ref": [
+      "back",
+      "dallas_police",
+      4,
+      9
+     ]
+    },
+    "objective": "Go to the yard behind Police Headquarters",
+    "radius": 5,
+    "checkpoint": true
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 322,
+     "z": 560,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_police",
+      3,
+      -3
+     ]
+    },
+    "radius": 3,
+    "onFoot": true,
+    "checkpoint": true,
+    "music": null,
+    "detectors": [
+     "typist",
+     "night_cop"
+    ],
+    "noise": {
+     "loud": 8,
+     "quiet": 5
+    },
+    "failIf": [
+     {
+      "detected": true
+     },
+     {
+      "kills": 1
+     }
+    ],
+    "failMessage": "The night officer has heard you.",
+    "objective": "The night officer is typing. Go past him while he types, and stand still while he looks for a letter",
+    "spawn": [
+     {
+      "key": "typist",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 328,
+       "z": 566,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_police",
+        -3,
+        3
+       ]
+      },
+      "behavior": "work",
+      "name": "Night officer",
+      "faction": "police",
+      "essential": true
+     },
+     {
+      "key": "night_cop",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 322,
+       "z": 580,
+       "ref": [
+        "front",
+        "dallas_police",
+        3,
+        3
+       ]
+      },
+      "behavior": "guard",
+      "name": "Policeman at the door",
+      "faction": "police"
+     }
+    ],
+    "say": [
+     [
+      "typist",
+      "\"The... sus... pect...\" Where is the P? Who has moved the P?"
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 322,
+     "z": 559,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_police",
+      3,
+      -4
+     ]
+    },
+    "desk": "dallas",
+    "prompt": "Read the file",
+    "hold": 2.5,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Read the file on you. You can take one page, change it, leave a false one, or leave everything as it is"
+   },
+   {
+    "type": "jump",
+    "to": "_b12_0",
+    "if": {
+     "flag": "file_empty"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b12_1",
+    "if": {
+     "flag": "file_took"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b12_2",
+    "if": {
+     "flag": "file_changed"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b12_3",
+    "if": {
+     "flag": "file_planted"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "You're putting it all back?",
+      {
+       "any": true,
+       "if": {
+        "party": 2
+       }
+      }
+     ],
+     [
+      "clyde",
+      "I only wanted to know.",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b12_end"
+   },
+   {
+    "type": "label",
+    "name": "_b12_0"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "Is that all? There's hardly anything about us in here.",
+      {
+       "any": "Is that all? There's hardly anything in here."
+      }
+     ],
+     [
+      "clyde",
+      "Then he reads them the same half page every night.",
+      {
+       "any": true,
+       "if": {
+        "party": 2
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b12_end"
+   },
+   {
+    "type": "label",
+    "name": "_b12_1"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "They'll miss that page.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "clyde",
+      "Tomorrow or the day after. Then they'll have to ask everybody who had a copy.",
+      {
+       "any": true,
+       "if": {
+        "party": 2
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b12_end"
+   },
+   {
+    "type": "label",
+    "name": "_b12_2"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "Now they'll look for a car that we've never driven.",
+      {
+       "any": "Now they'll look for a car that I've never driven."
+      }
+     ],
+     [
+      "bonnie",
+      "I hope that nobody drives one like it.",
+      {
+       "any": true,
+       "if": {
+        "party": 2
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b12_end"
+   },
+   {
+    "type": "label",
+    "name": "_b12_3"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "By breakfast they'll all be driving to the wrong town.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "bonnie",
+      "And whoever looks like us there will have a bad day.",
+      {
+       "any": "And whoever looks like me there will have a bad day."
+      }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b12_end"
+   },
+   {
+    "type": "label",
+    "name": "_b12_end"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 319,
+     "z": 559,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_police",
+      6,
+      -4
+     ]
+    },
+    "objective": "Somebody is coming down the corridor. Get behind the filing cabinets",
+    "radius": 2.5,
+    "onFoot": true,
+    "timeLimit": 14,
+    "failMessage": "Captain Teller has found you at his desk.",
+    "spawn": [
+     {
+      "key": "teller_night",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 325,
+       "z": 566,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_police",
+        0,
+        3
+       ]
+      },
+      "behavior": "idle",
+      "name": "Captain Roy Teller",
+      "resident": "roy_teller",
+      "essential": true,
+      "faction": "civilian"
+     }
+    ]
+   },
+   {
+    "type": "survive",
+    "seconds": 24,
+    "checkpoint": true,
+    "objective": "Stay behind the cabinets until Captain Teller has gone",
+    "say": [
+     [
+      "teller_night",
+      "Write this down. \"The robbery on Worth Street on Tuesday was the work of the Barrow gang.\""
+     ],
+     [
+      "typist",
+      "But the storekeeper didn't describe anybody from the Barrow gang, Captain."
+     ],
+     [
+      "teller_night",
+      "Then leave out the storekeeper."
+     ],
+     [
+      "typist",
+      "Were there any other witnesses on Worth Street, sir?"
+     ],
+     [
+      "teller_night",
+      "Two of my men. They were there first. Type it, Plumb, and put it in the file."
+     ]
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 326,
+     "z": 567,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_police",
+      -1,
+      4
+     ]
+    },
+    "prompt": "Take a police hat from the rack",
+    "objective": "The late shift is going home. Take a police hat from the rack beside the door",
+    "hold": 0
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": 351,
+     "z": 590,
+     "snap": "road"
+    },
+    "radius": 5,
+    "onFoot": true,
+    "amongPeople": true,
+    "checkpoint": true,
+    "music": "town",
+    "detectors": [
+     "typist",
+     "night_cop"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     },
+     {
+      "kills": 1
+     }
+    ],
+    "failMessage": "Policemen who are going home do not run. They have looked at your face.",
+    "objective": "Walk out by the front door among the policemen who are going home, and do not hurry",
+    "spawn": [
+     {
+      "key": "shift",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": 327,
+       "z": 578,
+       "ref": [
+        "front",
+        "dallas_police",
+        -2,
+        1
+       ]
+      },
+      "behavior": "wander",
+      "name": "Policeman going home",
+      "faction": "civilian",
+      "count": 4,
+      "spread": 5
+     }
+    ],
+    "say": [
+     [
+      "shift_0",
+      "Good night, Plumb. Who's the new one?"
+     ],
+     [
+      "typist",
+      "No idea. Nobody tells me anything."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": 250,
+     "z": 755,
+     "ref": [
+      "front",
+      "dallas_hotel",
+      0,
+      3
+     ]
+    },
+    "objective": "Go back to Mabel Dunning at the hotel",
+    "radius": 5,
+    "checkpoint": true
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "mabel",
+      "Well? Did you find the mistakes?"
+     ],
+     [
+      "bonnie",
+      "Yes. Captain Teller was putting in a new one while we stood there.",
+      {
+       "any": "Yes. Captain Teller was putting in a new one while I stood there."
+      }
+     ]
+    ],
+    "with": "mabel",
+    "spawn": [
+     {
+      "key": "mabel",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 249,
+       "z": 754,
+       "ref": [
+        "front",
+        "dallas_hotel",
+        1,
+        2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Mabel Dunning",
+      "resident": "mabel_dunning",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "lied",
+    "if": {
+     "flag": "file_changed"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "lied",
+    "if": {
+     "flag": "file_planted"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "took",
+    "if": {
+     "flag": "file_took"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "mabel",
+      "And you left it all as it was?"
+     ],
+     [
+      "clyde",
+      "Yes, ma'am. If I change it, they stop somebody else.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mabel",
+      "Then you're better than your file, dear. When I hear your names on the line again, I'll have some trouble with the connection."
+     ]
+    ],
+    "with": "mabel",
+    "onDone": {
+     "opinions": {
+      "mabel_dunning": 12
+     },
+     "sympathy": 2
+    }
+   },
+   {
+    "type": "ending",
+    "id": "left",
+    "text": "For a week the Dallas police complained about the telephone line. It was worst whenever they read from a certain file."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "took"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "mabel",
+      "You took a page. They'll call the other towns tomorrow and ask for it."
+     ],
+     [
+      "clyde",
+      "Will they get it?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "mabel",
+      "Not every town keeps things as well as I do. I'll be slow, but I can't be deaf."
+     ]
+    ],
+    "with": "mabel",
+    "onDone": {
+     "opinions": {
+      "mabel_dunning": 4
+     }
+    }
+   },
+   {
+    "type": "ending",
+    "id": "took",
+    "text": "The police missed the page after a day. Some of the other towns had kept their copy, and some had not."
+   },
+   {
+    "type": "jump",
+    "to": "done"
+   },
+   {
+    "type": "label",
+    "name": "lied"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "mabel",
+      "You put something in it that isn't true, didn't you? I can hear it in your voice. That's my work."
+     ],
+     [
+      "clyde",
+      "They'll leave us alone for a few days.",
+      {
+       "any": "They'll leave me alone for a few days."
+      }
+     ],
+     [
+      "mabel",
+      "Yes. And they'll stop somebody else. I connect those calls, too."
+     ]
+    ],
+    "with": "mabel",
+    "onDone": {
+     "opinions": {
+      "mabel_dunning": -10
+     },
+     "sympathy": -2
+    }
+   },
+   {
+    "type": "ending",
+    "id": "lied",
+    "text": "The police believed the false page until somebody went to look. Mabel Dunning connected all the calls."
+   },
+   {
+    "type": "label",
+    "name": "done"
+   }
+  ],
+  "rewards": {
+   "money": 0,
+   "fame": 1,
+   "unlock": {
+    "flags": {
+     "law_file_done": true
+    }
+   }
+  },
+  "news": {
+   "headline": "POLICE HAT MISSING AT HEADQUARTERS",
+   "body": "A hat was taken from the rack at Dallas Police Headquarters on the night shift. Captain Roy Teller says that nobody can walk into that building without being noticed."
+  },
+  "medals": [
+   {
+    "id": "quiet",
+    "text": "Not seen by anybody",
+    "test": "stealth"
+   },
+   {
+    "id": "nobody",
+    "text": "Hurt nobody",
+    "test": "noKills"
+   }
+  ],
+  "turn": 22
+ },
+ {
   "id": "sm_people_general_delivery",
   "title": "General Delivery",
   "kind": "side",
@@ -83150,7 +85151,7 @@
      ],
      [
       "moses_tate",
-      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle, because he is easily frightened since the war."
+      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle with him. He has been easily frightened since the war."
      ]
     ],
     "spawn": [
@@ -83441,7 +85442,7 @@
      ],
      [
       "slats",
-      "Don't pull at him! Talk to him quietly, and he'll walk with you!"
+      "Don't pull on him! Talk to him quietly, and he'll walk with you!"
      ]
     ]
    },
@@ -84026,7 +86027,7 @@
   "alike": [
    "sad"
   ],
-  "turn": 16
+  "turn": 19
  },
  {
   "id": "sm_people_breadline",
@@ -84946,7 +86947,7 @@
    "teller",
    "worker"
   ],
-  "turn": 36,
+  "turn": 40,
   "crew": {
    "text": {
     "\"I drove the truck. I'm Clyde Barrow.\"": "\"I drove the truck. I'm the one you want.\""
@@ -89757,7 +91758,7 @@
      ],
      [
       "remy_thibodeaux",
-      "The coffin has only bricks in it. But the society is sending Mr. Weems today, and he wants to weigh it and look inside. He must not find bricks."
+      "The coffin has only bricks in it. But the society is sending Mr. Weems today, and he wants to weigh it and look inside. We can't let him find bricks."
      ]
     ]
    },
@@ -89767,7 +91768,7 @@
     "lines": [
      [
       "clyde",
-      "Then we need something that weighs as much as a man and smells as if it had been dead for four days.",
+      "Then we need something that weighs as much as a man and smells like it had been dead for four days.",
       {
        "any": true
       }
@@ -89782,7 +91783,7 @@
      ],
      [
       "remy_thibodeaux",
-      "Yes. And we must be quick, because the truck leaves at two."
+      "Yes. And we have to hurry, because the truck leaves at two."
      ]
     ]
    },
@@ -89843,7 +91844,7 @@
      ],
      [
       "bonnie",
-      "Slow down in the corners. The fish are sliding about.",
+      "Slow down on the curves. The fish are sliding around.",
       {
        "any": true,
        "if": {
@@ -89925,7 +91926,7 @@
      ],
      [
       "amos_kern",
-      "I've never seen so much catfish. Take it round to the kitchen, at the back. Were you friends of Ennis's?"
+      "I've never seen so much catfish. Take it around to the kitchen, at the back. Were you friends of Ennis's?"
      ],
      [
       "bonnie",
@@ -89974,7 +91975,7 @@
      "dz": 15
     },
     "radius": 9,
-    "objective": "Fetch Ennis from the trapper camp"
+    "objective": "Get Ennis from the trapper camp"
    },
    {
     "type": "dialogue",
@@ -90839,7 +92840,7 @@
     "lines": [
      [
       "slats",
-      "What are you doing here so early? They're going to burn down the camp? Then we must wake everybody."
+      "What are you doing here so early? They're going to burn down the camp? Then we have to wake everybody."
      ],
      [
       "slats",
@@ -92110,7 +94111,7 @@
     "prompt": "Hold the cellar door open",
     "hold": 11,
     "timeLimit": 30,
-    "failMessage": "Nobody in the cellar can breathe any more.",
+    "failMessage": "Nobody in the cellar can breathe anymore.",
     "objective": "Let in air, and do not let the wind tear the door away",
     "weather": "duststorm",
     "music": "tension",
@@ -92287,7 +94288,7 @@
      ],
      [
       "silas_crane",
-      "Give me the pen. And you are dismissed, Tandy."
+      "Give me the pen. And you're fired, Tandy."
      ],
      [
       "mary",
@@ -92316,7 +94317,7 @@
       "It belongs to your daughter now.",
       {
        "any": true,
-       "nelson": "Not any more. It belongs to the kid now."
+       "nelson": "Not anymore. It belongs to the kid now."
       }
      ],
      [
@@ -93456,7 +95457,7 @@
        "any": true,
        "as": "buyer",
        "kelly": "Hold them up to the light, my good man. I want a picture for my wife.",
-       "ma_barker": "Hold them up higher, young man. I haven't got my good glasses."
+       "ma_barker": "Hold them up higher, young man. I don't have my good glasses."
       }
      ]
     ]
@@ -94468,7 +96469,7 @@
      ],
      [
       "moses",
-      "He says not. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
+      "He says he has the money. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
      ],
      [
       "bonnie",
@@ -94898,7 +96899,7 @@
     "checkpoint": true,
     "music": "chase",
     "failMessage": "The airplane is out of sight.",
-    "objective": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
+    "objective": "You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field",
     "spawn": [
      {
       "key": "calvin",
@@ -95625,7 +97626,7 @@
    "body": "Laborers at the Kilgore field say their pay sacks, dropped by airplane for five weeks, held only cut-up copies of this newspaper. Mr. Jack Rusk calls it \"a bookkeeping delay\"."
   },
   "epilogue": "Jack Rusk did not strike oil until November.",
-  "turn": 7
+  "turn": 10
  },
  {
   "id": "sm_robbery_payday",
@@ -95802,7 +97803,7 @@
     "say": [
      [
       "clyde",
-      "He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.",
+      "He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.",
       {
        "any": true
       }
@@ -95884,7 +97885,7 @@
       "clyde",
       "There are two guards with shotguns. Keep behind the tower.",
       {
-       "floyd": "There are two guards with shotguns. The miners haven't got a dollar, and the company is still scared of them. I've seen that before.",
+       "floyd": "There are two guards with shotguns. The miners don't have a dollar, and the company is still scared of them. I've seen that before.",
        "any": true
       }
      ]
@@ -96167,7 +98168,7 @@
     "lines": [
      [
       "leo",
-      "Don't shoot! I haven't got a gun!"
+      "Don't shoot! I don't have a gun!"
      ],
      [
       "clyde",
@@ -96704,7 +98705,7 @@
      ],
      [
       "stan",
-      "You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I mended them."
+      "You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I fixed them."
      ],
      [
       "bonnie",
@@ -96774,7 +98775,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 22
+  "turn": 26
  },
  {
   "id": "sm_robbery_yoder",
@@ -97068,7 +99069,7 @@
      ],
      [
       "clem",
-      "(Whispers.) There were, until March. I've been meaning to mend them."
+      "(Whispers.) There were, until March. I've been meaning to fix them."
      ],
      [
       "rooker",
@@ -97083,7 +99084,7 @@
     "options": [
      {
       "id": "sheriff",
-      "text": "\"Boss, the sheriff's at the front door! Get out at the back!\"",
+      "text": "\"Boss, the sheriff's at the front door! Get out the back way!\"",
       "goto": "rook_flour"
      },
      {
@@ -97106,7 +99107,7 @@
      ],
      [
       "clem",
-      "(Loudly.) Straight on, boss, and pull the big handle!"
+      "(Loudly.) Straight ahead, boss, and pull the big handle!"
      ],
      [
       "rooker",
@@ -106540,7 +108541,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The Kilgore Drillers Bank does not allow cameras inside any more.",
+  "epilogue": "The Kilgore Drillers Bank does not allow cameras inside anymore.",
   "stages": [
    {
     "type": "dialogue",
@@ -107271,7 +109272,7 @@
     "test": "time<900"
    }
   ],
-  "epilogue": "The Dove Players have a new play, and they do not use real names in it any more.",
+  "epilogue": "The Dove Players have a new play, and they do not use real names in it anymore.",
   "stages": [
    {
     "type": "dialogue",
@@ -108340,7 +110341,7 @@
      },
      {
       "id": "leave",
-      "text": "\"Don't go back. There's a train tonight. Start again somewhere else.\"",
+      "text": "\"Don't go back. There's a train tonight. Start over somewhere else.\"",
       "goto": "leave",
       "effects": {
        "flags": {
@@ -111069,7 +113070,7 @@
      ],
      [
       "cole_sutter",
-      "Then I can't do this tonight. Stop everything, and mend that telephone! I need to speak to the governor!"
+      "Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!"
      ]
     ],
     "checkpoint": true,
@@ -111305,7 +113306,7 @@
     "say": [
      [
       "magda",
-      "Augusta sent you? No. I don't walk on the wire any more. I fell once. I'm a window cleaner now."
+      "Augusta sent you? No. I don't walk on the wire anymore. I fell once. I'm a window cleaner now."
      ],
      [
       "bonnie",
@@ -111660,7 +113661,7 @@
      ],
      [
       "augusta_bell",
-      "It's true. It wasn't enough to pay everybody, and I didn't know whom to pay first. So I hid it and said nothing. I'm ashamed of it."
+      "It's true. It wasn't enough to pay everybody, and I didn't know who to pay first. So I hid it and said nothing. I'm ashamed of it."
      ]
     ],
     "checkpoint": true,
@@ -112690,18 +114691,18 @@
    },
    {
     "type": "jump",
-    "to": "_b12_0",
+    "to": "_b13_0",
     "if": {
      "flag": "st_slow_plates"
     }
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b12_0"
+    "name": "_b13_0"
    },
    {
     "type": "dialogue",
@@ -112714,11 +114715,11 @@
    },
    {
     "type": "jump",
-    "to": "_b12_end"
+    "to": "_b13_end"
    },
    {
     "type": "label",
-    "name": "_b12_end"
+    "name": "_b13_end"
    },
    {
     "type": "interact",
@@ -113672,7 +115673,7 @@
    },
    {
     "type": "jump",
-    "to": "_b13_0",
+    "to": "_b14_0",
     "if": {
      "flag": "st_returned_loud"
     }
@@ -113700,11 +115701,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b13_0"
+    "name": "_b14_0"
    },
    {
     "type": "dialogue",
@@ -113731,11 +115732,11 @@
    },
    {
     "type": "jump",
-    "to": "_b13_end"
+    "to": "_b14_end"
    },
    {
     "type": "label",
-    "name": "_b13_end"
+    "name": "_b14_end"
    },
    {
     "type": "label",
@@ -114238,7 +116239,7 @@
    },
    {
     "type": "jump",
-    "to": "_b14_0",
+    "to": "_b15_0",
     "if": {
      "flag": "st_teller_at_door"
     }
@@ -114254,11 +116255,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b14_0"
+    "name": "_b15_0"
    },
    {
     "type": "dialogue",
@@ -114275,11 +116276,11 @@
    },
    {
     "type": "jump",
-    "to": "_b14_end"
+    "to": "_b15_end"
    },
    {
     "type": "label",
-    "name": "_b14_end"
+    "name": "_b15_end"
    },
    {
     "type": "choice",
@@ -114316,14 +116317,14 @@
    },
    {
     "type": "jump",
-    "to": "_b15_0",
+    "to": "_b16_0",
     "if": {
      "flag": "st_lied_teller"
     }
    },
    {
     "type": "jump",
-    "to": "_b15_1",
+    "to": "_b16_1",
     "if": {
      "flag": "st_read_warrant"
     }
@@ -114339,11 +116340,11 @@
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b15_0"
+    "name": "_b16_0"
    },
    {
     "type": "dialogue",
@@ -114356,11 +116357,11 @@
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b15_1"
+    "name": "_b16_1"
    },
    {
     "type": "dialogue",
@@ -114377,33 +116378,33 @@
    },
    {
     "type": "jump",
-    "to": "_b15_end"
+    "to": "_b16_end"
    },
    {
     "type": "label",
-    "name": "_b15_end"
+    "name": "_b16_end"
    },
    {
     "type": "jump",
-    "to": "_b16_0",
+    "to": "_b17_0",
     "if": {
      "flag": "st_tools_found"
     }
    },
    {
     "type": "jump",
-    "to": "_b16_1",
+    "to": "_b17_1",
     "if": {
      "flag": "st_took_car_back"
     }
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b17_end"
    },
    {
     "type": "label",
-    "name": "_b16_0"
+    "name": "_b17_0"
    },
    {
     "type": "dialogue",
@@ -114416,11 +116417,11 @@
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b17_end"
    },
    {
     "type": "label",
-    "name": "_b16_1"
+    "name": "_b17_1"
    },
    {
     "type": "dialogue",
@@ -114437,11 +116438,11 @@
    },
    {
     "type": "jump",
-    "to": "_b16_end"
+    "to": "_b17_end"
    },
    {
     "type": "label",
-    "name": "_b16_end"
+    "name": "_b17_end"
    },
    {
     "type": "cutscene",
@@ -115139,7 +117140,7 @@
    },
    {
     "type": "jump",
-    "to": "_b17_0",
+    "to": "_b18_0",
     "if": {
      "flag": "st_gun_pie"
     }
@@ -115159,11 +117160,11 @@
    },
    {
     "type": "jump",
-    "to": "_b17_end"
+    "to": "_b18_end"
    },
    {
     "type": "label",
-    "name": "_b17_0"
+    "name": "_b18_0"
    },
    {
     "type": "dialogue",
@@ -115180,11 +117181,11 @@
    },
    {
     "type": "jump",
-    "to": "_b17_end"
+    "to": "_b18_end"
    },
    {
     "type": "label",
-    "name": "_b17_end"
+    "name": "_b18_end"
    },
    {
     "type": "sneak",
@@ -115503,7 +117504,7 @@
    },
    {
     "type": "jump",
-    "to": "_b18_0",
+    "to": "_b19_0",
     "if": {
      "flag": "st_missed_freight"
     }
@@ -115519,11 +117520,11 @@
    },
    {
     "type": "jump",
-    "to": "_b18_end"
+    "to": "_b19_end"
    },
    {
     "type": "label",
-    "name": "_b18_0"
+    "name": "_b19_0"
    },
    {
     "type": "dialogue",
@@ -115540,11 +117541,11 @@
    },
    {
     "type": "jump",
-    "to": "_b18_end"
+    "to": "_b19_end"
    },
    {
     "type": "label",
-    "name": "_b18_end"
+    "name": "_b19_end"
    },
    {
     "type": "cutscene",
@@ -116140,18 +118141,18 @@
    },
    {
     "type": "jump",
-    "to": "_b19_0",
+    "to": "_b20_0",
     "if": {
      "flag": "st_glass_broken"
     }
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_0"
+    "name": "_b20_0"
    },
    {
     "type": "deliver",
@@ -116170,11 +118171,11 @@
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_end"
+    "name": "_b20_end"
    },
    {
     "type": "jump",
@@ -116328,18 +118329,18 @@
    },
    {
     "type": "jump",
-    "to": "_b20_0",
+    "to": "_b21_0",
     "if": {
      "flag": "st_glass_broken"
     }
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_0"
+    "name": "_b21_0"
    },
    {
     "type": "dialogue",
@@ -116352,11 +118353,11 @@
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_end"
+    "name": "_b21_end"
    },
    {
     "type": "goto",
@@ -116596,7 +118597,7 @@
    },
    {
     "type": "jump",
-    "to": "_b21_0",
+    "to": "_b22_0",
     "if": {
      "flag": "st_cop_won"
     }
@@ -116616,11 +118617,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_0"
+    "name": "_b22_0"
    },
    {
     "type": "dialogue",
@@ -116637,11 +118638,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_end"
+    "name": "_b22_end"
    },
    {
     "type": "cutscene",
@@ -117353,7 +119354,7 @@
    },
    {
     "type": "jump",
-    "to": "_b22_0",
+    "to": "_b23_0",
     "if": {
      "flag": "st_ditch_seen"
     }
@@ -117401,11 +119402,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_0"
+    "name": "_b23_0"
    },
    {
     "type": "dialogue",
@@ -117422,11 +119423,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_end"
+    "name": "_b23_end"
    },
    {
     "type": "choice",
@@ -117443,7 +119444,7 @@
      },
      {
       "id": "call",
-      "text": "Shout, \"Go home!\", as if you were calling a dog, so Clyde knows he must not come",
+      "text": "Shout, \"Go home!\", as if you were calling a dog, so Clyde knows not to come",
       "effects": {
        "flags": {
         "st_called_him_off": true
@@ -117455,7 +119456,7 @@
    },
    {
     "type": "jump",
-    "to": "_b23_0",
+    "to": "_b24_0",
     "if": {
      "flag": "st_called_him_off"
     }
@@ -117475,11 +119476,11 @@
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_0"
+    "name": "_b24_0"
    },
    {
     "type": "dialogue",
@@ -117496,11 +119497,11 @@
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_end"
+    "name": "_b24_end"
    }
   ],
   "rewards": {
@@ -118169,18 +120170,18 @@
    },
    {
     "type": "jump",
-    "to": "_b24_0",
+    "to": "_b25_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b24_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b24_0"
+    "name": "_b25_0"
    },
    {
     "type": "dialogue",
@@ -118201,11 +120202,11 @@
    },
    {
     "type": "jump",
-    "to": "_b24_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b24_end"
+    "name": "_b25_end"
    },
    {
     "type": "deliver",
@@ -118237,7 +120238,7 @@
    },
    {
     "type": "jump",
-    "to": "_b26_0",
+    "to": "_b27_0",
     "if": {
      "flag": "st_kind_waitress"
     }
@@ -118303,18 +120304,18 @@
    },
    {
     "type": "jump",
-    "to": "_b25_0",
+    "to": "_b26_0",
     "if": {
      "flag": "st_river_home"
     }
    },
    {
     "type": "jump",
-    "to": "_b25_end"
+    "to": "_b26_end"
    },
    {
     "type": "label",
-    "name": "_b25_0"
+    "name": "_b26_0"
    },
    {
     "type": "goto",
@@ -118330,19 +120331,19 @@
    },
    {
     "type": "jump",
-    "to": "_b25_end"
-   },
-   {
-    "type": "label",
-    "name": "_b25_end"
-   },
-   {
-    "type": "jump",
     "to": "_b26_end"
    },
    {
     "type": "label",
-    "name": "_b26_0"
+    "name": "_b26_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b27_end"
+   },
+   {
+    "type": "label",
+    "name": "_b27_0"
    },
    {
     "type": "dialogue",
@@ -118359,11 +120360,11 @@
    },
    {
     "type": "jump",
-    "to": "_b26_end"
+    "to": "_b27_end"
    },
    {
     "type": "label",
-    "name": "_b26_end"
+    "name": "_b27_end"
    },
    {
     "type": "interact",
@@ -118499,18 +120500,18 @@
    },
    {
     "type": "jump",
-    "to": "_b27_0",
+    "to": "_b28_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_0"
+    "name": "_b28_0"
    },
    {
     "type": "dialogue",
@@ -118527,11 +120528,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_end"
+    "name": "_b28_end"
    }
   ],
   "rewards": {
@@ -118578,7 +120579,7 @@
    "afterDay": 108
   },
   "history": "Bonnie was in jail at Kaufman for about two months. In June 1932 the grand jury decided that she did not have to stand trial, and she went home. The lemonade, the guests and Clyde in the bean field are invented.",
-  "blurb": "Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she must stand trial.",
+  "blurb": "Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she has to stand trial.",
   "setup": {
    "hour": 15,
    "weather": "heat",
@@ -118737,14 +120738,14 @@
    },
    {
     "type": "jump",
-    "to": "_b28_0",
+    "to": "_b29_0",
     "if": {
      "flag": "st_jury_true"
     }
    },
    {
     "type": "jump",
-    "to": "_b28_1",
+    "to": "_b29_1",
     "if": {
      "flag": "st_jury_lied"
     }
@@ -118760,11 +120761,11 @@
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_0"
+    "name": "_b29_0"
    },
    {
     "type": "dialogue",
@@ -118781,11 +120782,11 @@
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_1"
+    "name": "_b29_1"
    },
    {
     "type": "dialogue",
@@ -118798,11 +120799,11 @@
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_end"
+    "name": "_b29_end"
    },
    {
     "type": "goto",
@@ -119277,18 +121278,18 @@
    },
    {
     "type": "jump",
-    "to": "_b29_0",
+    "to": "_b30_0",
     "if": {
      "flag": "st_beans_again"
     }
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_0"
+    "name": "_b30_0"
    },
    {
     "type": "dialogue",
@@ -119327,11 +121328,11 @@
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_end"
+    "name": "_b30_end"
    },
    {
     "type": "cutscene",
@@ -120255,7 +122256,7 @@
    },
    {
     "type": "jump",
-    "to": "_b30_0",
+    "to": "_b31_0",
     "if": {
      "flag": "st_line_shut"
     }
@@ -120275,11 +122276,11 @@
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_0"
+    "name": "_b31_0"
    },
    {
     "type": "dialogue",
@@ -120327,11 +122328,11 @@
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_end"
+    "name": "_b31_end"
    },
    {
     "type": "dialogue",
@@ -120912,18 +122913,18 @@
    },
    {
     "type": "jump",
-    "to": "_b31_0",
+    "to": "_b32_0",
     "if": {
      "flag": "st_ice_melted"
     }
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_0"
+    "name": "_b32_0"
    },
    {
     "type": "dialogue",
@@ -120940,11 +122941,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_end"
+    "name": "_b32_end"
    },
    {
     "type": "minigame",
@@ -121865,14 +123866,14 @@
    },
    {
     "type": "jump",
-    "to": "_b32_0",
+    "to": "_b33_0",
     "if": {
      "flag": "st_vivian"
     }
    },
    {
     "type": "jump",
-    "to": "_b32_1",
+    "to": "_b33_1",
     "if": {
      "flag": "st_honeymoon"
     }
@@ -121908,11 +123909,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_0"
+    "name": "_b33_0"
    },
    {
     "type": "dialogue",
@@ -121947,11 +123948,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_1"
+    "name": "_b33_1"
    },
    {
     "type": "dialogue",
@@ -122002,11 +124003,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_end"
+    "name": "_b33_end"
    },
    {
     "type": "jump",
@@ -122126,7 +124127,7 @@
    },
    {
     "type": "jump",
-    "to": "_b33_0",
+    "to": "_b34_0",
     "if": {
      "flag": "st_robe_run"
     }
@@ -122142,11 +124143,11 @@
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_0"
+    "name": "_b34_0"
    },
    {
     "type": "dialogue",
@@ -122169,11 +124170,11 @@
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_end"
+    "name": "_b34_end"
    },
    {
     "type": "label",
@@ -122842,18 +124843,18 @@
    },
    {
     "type": "jump",
-    "to": "_b34_0",
+    "to": "_b35_0",
     "if": {
      "flag": "st_took_the_bat"
     }
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_0"
+    "name": "_b35_0"
    },
    {
     "type": "cutscene",
@@ -122925,11 +124926,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_end"
+    "name": "_b35_end"
    },
    {
     "type": "jump",
@@ -123516,14 +125517,14 @@
    },
    {
     "type": "jump",
-    "to": "_b35_0",
+    "to": "_b36_0",
     "if": {
      "flag": "st_note_plain"
     }
    },
    {
     "type": "jump",
-    "to": "_b35_1",
+    "to": "_b36_1",
     "if": {
      "flag": "st_note_hymn"
     }
@@ -123543,11 +125544,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_0"
+    "name": "_b36_0"
    },
    {
     "type": "dialogue",
@@ -123564,11 +125565,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_1"
+    "name": "_b36_1"
    },
    {
     "type": "dialogue",
@@ -123585,11 +125586,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_end"
+    "name": "_b36_end"
    },
    {
     "type": "lose",
@@ -124911,7 +126912,7 @@
     "options": [
      {
       "id": "back",
-      "text": "Go round to the back of the house and look",
+      "text": "Go around to the back of the house and look",
       "goto": "alley",
       "effects": {
        "flags": {
@@ -125130,7 +127131,7 @@
    },
    {
     "type": "jump",
-    "to": "_b36_0",
+    "to": "_b37_0",
     "if": {
      "flag": "st_lamp_alley"
     }
@@ -125170,11 +127171,11 @@
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_0"
+    "name": "_b37_0"
    },
    {
     "type": "survive",
@@ -125189,11 +127190,11 @@
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_end"
+    "name": "_b37_end"
    },
    {
     "type": "sneak",
@@ -125349,18 +127350,18 @@
    },
    {
     "type": "jump",
-    "to": "_b37_0",
+    "to": "_b38_0",
     "if": {
      "flag": "st_fog_slow"
     }
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_0"
+    "name": "_b38_0"
    },
    {
     "type": "dialogue",
@@ -125381,11 +127382,11 @@
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_end"
+    "name": "_b38_end"
    },
    {
     "type": "cutscene",
@@ -125925,7 +127926,7 @@
    },
    {
     "type": "jump",
-    "to": "_b38_0",
+    "to": "_b39_0",
     "if": {
      "flag": "st_buck_won"
     }
@@ -125941,11 +127942,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_0"
+    "name": "_b39_0"
    },
    {
     "type": "dialogue",
@@ -125958,11 +127959,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_end"
+    "name": "_b39_end"
    },
    {
     "type": "cutscene",
@@ -126356,7 +128357,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Mr. Tuttle must not photograph anything that shows that Clyde and Bonnie are here. While his head is under the camera cloth, he only sees what is in front of the camera.",
+    "prompt": "Do not let Mr. Tuttle photograph anything that shows that Clyde and Bonnie are here. While his head is under the camera cloth, he only sees what is in front of the camera.",
     "options": [
      {
       "id": "trust",
@@ -126418,7 +128419,7 @@
    },
    {
     "type": "jump",
-    "to": "_b39_0",
+    "to": "_b40_0",
     "if": {
      "flag": "st_plates_counted"
     }
@@ -126434,11 +128435,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_0"
+    "name": "_b40_0"
    },
    {
     "type": "dialogue",
@@ -126463,11 +128464,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_end"
+    "name": "_b40_end"
    },
    {
     "type": "jump",
@@ -126517,7 +128518,7 @@
    },
    {
     "type": "jump",
-    "to": "_b40_0",
+    "to": "_b41_0",
     "if": {
      "flag": "st_plate_noted"
     }
@@ -126533,11 +128534,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_0"
+    "name": "_b41_0"
    },
    {
     "type": "dialogue",
@@ -126554,11 +128555,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_end"
+    "name": "_b41_end"
    },
    {
     "type": "label",
@@ -126921,7 +128922,7 @@
       "st_shirts_counted": true
      }
     },
-    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. She must not see how many people live here",
+    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. Do not let her see how many people live here",
     "spawn": [
      {
       "key": "w1",
@@ -126975,7 +128976,7 @@
    },
    {
     "type": "jump",
-    "to": "_b41_0",
+    "to": "_b42_0",
     "if": {
      "flag": "st_shirts_counted"
     }
@@ -126996,11 +128997,11 @@
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_0"
+    "name": "_b42_0"
    },
    {
     "type": "dialogue",
@@ -127018,11 +129019,11 @@
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_end"
+    "name": "_b42_end"
    },
    {
     "type": "choice",
@@ -128269,18 +130270,18 @@
    },
    {
     "type": "jump",
-    "to": "_b42_0",
+    "to": "_b43_0",
     "if": {
      "flag": "st_picnic_buried"
     }
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_0"
+    "name": "_b43_0"
    },
    {
     "type": "dialogue",
@@ -128293,11 +130294,11 @@
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_end"
+    "name": "_b43_end"
    },
    {
     "type": "cutscene",
@@ -128429,18 +130430,18 @@
    },
    {
     "type": "jump",
-    "to": "_b43_0",
+    "to": "_b44_0",
     "if": {
      "flag": "st_last_blurred"
     }
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_0"
+    "name": "_b44_0"
    },
    {
     "type": "dialogue",
@@ -128453,11 +130454,11 @@
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_end"
+    "name": "_b44_end"
    },
    {
     "type": "dialogue",
@@ -129231,25 +131232,25 @@
    },
    {
     "type": "jump",
-    "to": "_b44_0",
+    "to": "_b45_0",
     "if": {
      "flag": "st_plate_noted"
     }
    },
    {
     "type": "jump",
-    "to": "_b44_1",
+    "to": "_b45_1",
     "if": {
      "flag": "st_danced_maddox"
     }
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_0"
+    "name": "_b45_0"
    },
    {
     "type": "dialogue",
@@ -129270,11 +131271,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_1"
+    "name": "_b45_1"
    },
    {
     "type": "dialogue",
@@ -129295,11 +131296,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_end"
+    "name": "_b45_end"
    },
    {
     "type": "jump",
@@ -129818,7 +131819,7 @@
    },
    {
     "type": "jump",
-    "to": "_b45_0",
+    "to": "_b46_0",
     "if": {
      "flag": "st_seen_palace"
     }
@@ -129838,11 +131839,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_0"
+    "name": "_b46_0"
    },
    {
     "type": "dialogue",
@@ -129879,11 +131880,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_end"
+    "name": "_b46_end"
    },
    {
     "type": "goto",
@@ -130095,14 +132096,14 @@
    },
    {
     "type": "jump",
-    "to": "_b46_0",
+    "to": "_b47_0",
     "if": {
      "flag": "st_pose_rose"
     }
    },
    {
     "type": "jump",
-    "to": "_b46_1",
+    "to": "_b47_1",
     "if": {
      "flag": "st_pose_laugh"
     }
@@ -130122,11 +132123,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_0"
+    "name": "_b47_0"
    },
    {
     "type": "dialogue",
@@ -130143,11 +132144,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_1"
+    "name": "_b47_1"
    },
    {
     "type": "dialogue",
@@ -130164,11 +132165,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_end"
+    "name": "_b47_end"
    },
    {
     "type": "dialogue",
@@ -130482,7 +132483,7 @@
    },
    {
     "type": "jump",
-    "to": "_b47_0",
+    "to": "_b48_0",
     "if": {
      "flag": "st_dock_seen"
     }
@@ -130498,11 +132499,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_0"
+    "name": "_b48_0"
    },
    {
     "type": "dialogue",
@@ -130519,11 +132520,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_end"
+    "name": "_b48_end"
    },
    {
     "type": "enter",
@@ -132797,7 +134798,7 @@
    },
    {
     "type": "jump",
-    "to": "_b48_0",
+    "to": "_b49_0",
     "if": {
      "flag": "st_fever_word_lost"
     }
@@ -132813,11 +134814,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_0"
+    "name": "_b49_0"
    },
    {
     "type": "dialogue",
@@ -132834,11 +134835,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_end"
+    "name": "_b49_end"
    },
    {
     "type": "interact",
@@ -133033,7 +135034,7 @@
    },
    {
     "type": "jump",
-    "to": "_b49_0",
+    "to": "_b50_0",
     "if": {
      "flag": "st_seen_at_finch"
     }
@@ -133059,11 +135060,11 @@
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_0"
+    "name": "_b50_0"
    },
    {
     "type": "dialogue",
@@ -133108,11 +135109,11 @@
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_end"
+    "name": "_b50_end"
    },
    {
     "type": "escort",
@@ -133307,18 +135308,18 @@
    },
    {
     "type": "jump",
-    "to": "_b50_0",
+    "to": "_b51_0",
     "if": {
      "flag": "st_help_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_0"
+    "name": "_b51_0"
    },
    {
     "type": "dialogue",
@@ -133331,11 +135332,11 @@
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_end"
+    "name": "_b51_end"
    },
    {
     "type": "jump",
@@ -133406,7 +135407,7 @@
    },
    {
     "type": "jump",
-    "to": "_b51_0",
+    "to": "_b52_0",
     "if": {
      "flag": "st_returned_rattle"
     }
@@ -133422,11 +135423,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_0"
+    "name": "_b52_0"
    },
    {
     "type": "dialogue",
@@ -133443,11 +135444,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_end"
+    "name": "_b52_end"
    },
    {
     "type": "defend",
@@ -135126,7 +137127,7 @@
    },
    {
     "type": "jump",
-    "to": "_b52_0",
+    "to": "_b53_0",
     "if": {
      "flag": "st_warned_crown"
     }
@@ -135289,11 +137290,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_0"
+    "name": "_b53_0"
    },
    {
     "type": "defend",
@@ -135342,11 +137343,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_end"
+    "name": "_b53_end"
    },
    {
     "type": "cutscene",
@@ -135550,7 +137551,7 @@
    },
    {
     "type": "jump",
-    "to": "_b53_0",
+    "to": "_b54_0",
     "if": {
      "flag": "st_sparks_seen"
     }
@@ -135570,11 +137571,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_0"
+    "name": "_b54_0"
    },
    {
     "type": "dialogue",
@@ -135591,11 +137592,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_end"
+    "name": "_b54_end"
    },
    {
     "type": "cutscene",
@@ -136107,7 +138108,7 @@
    },
    {
     "type": "jump",
-    "to": "_b54_0",
+    "to": "_b55_0",
     "if": {
      "flag": "st_plates_rang"
     }
@@ -136132,11 +138133,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_0"
+    "name": "_b55_0"
    },
    {
     "type": "dialogue",
@@ -136154,11 +138155,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_end"
+    "name": "_b55_end"
    },
    {
     "type": "dialogue",
@@ -136251,7 +138252,7 @@
    },
    {
     "type": "jump",
-    "to": "_b55_0",
+    "to": "_b56_0",
     "if": {
      "flag": "st_ring_woke"
     }
@@ -136278,7 +138279,7 @@
      "snap": "road"
     },
     "timeLimit": 80,
-    "objective": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody must lead her",
+    "objective": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her",
     "checkpoint": true,
     "arriveLate": true,
     "onFail": {
@@ -136388,11 +138389,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_0"
+    "name": "_b56_0"
    },
    {
     "type": "cutscene",
@@ -136510,11 +138511,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_end"
+    "name": "_b56_end"
    },
    {
     "type": "destroy",
@@ -137201,7 +139202,7 @@
    },
    {
     "type": "jump",
-    "to": "_b56_0",
+    "to": "_b57_0",
     "if": {
      "flag": "st_nine_minutes_up"
     }
@@ -137217,11 +139218,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_0"
+    "name": "_b57_0"
    },
    {
     "type": "dialogue",
@@ -137270,11 +139271,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_end"
+    "name": "_b57_end"
    },
    {
     "type": "goto",
@@ -137458,7 +139459,7 @@
    },
    {
     "type": "jump",
-    "to": "_b57_0",
+    "to": "_b58_0",
     "if": {
      "flag": "st_candle_out"
     }
@@ -137474,11 +139475,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_0"
+    "name": "_b58_0"
    },
    {
     "type": "dialogue",
@@ -137495,11 +139496,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_end"
+    "name": "_b58_end"
    },
    {
     "type": "interact",
@@ -137520,7 +139521,7 @@
    },
    {
     "type": "jump",
-    "to": "_b58_0",
+    "to": "_b59_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -137550,11 +139551,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_0"
+    "name": "_b59_0"
    },
    {
     "type": "dialogue",
@@ -137590,11 +139591,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_end"
+    "name": "_b59_end"
    },
    {
     "type": "jump",
@@ -138410,7 +140411,7 @@
      },
      {
       "id": "plain",
-      "text": "Put in no note. If the guards find it, they must not learn anything",
+      "text": "Put in no note. If the guards find it, they will learn nothing",
       "effects": {
        "flags": {}
       }
@@ -139184,25 +141185,25 @@
    },
    {
     "type": "jump",
-    "to": "_b59_0",
+    "to": "_b60_0",
     "if": {
      "flag": "st_gave_water"
     }
    },
    {
     "type": "jump",
-    "to": "_b59_1",
+    "to": "_b60_1",
     "if": {
      "flag": "st_gave_cotton"
     }
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_0"
+    "name": "_b60_0"
    },
    {
     "type": "dialogue",
@@ -139215,11 +141216,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_1"
+    "name": "_b60_1"
    },
    {
     "type": "dialogue",
@@ -139232,11 +141233,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_end"
+    "name": "_b60_end"
    },
    {
     "type": "switch",
@@ -139479,7 +141480,7 @@
    },
    {
     "type": "jump",
-    "to": "_b60_0",
+    "to": "_b61_0",
     "if": {
      "flag": "st_road_forgotten"
     }
@@ -139495,11 +141496,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_0"
+    "name": "_b61_0"
    },
    {
     "type": "dialogue",
@@ -139516,11 +141517,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_end"
+    "name": "_b61_end"
    },
    {
     "type": "buy",
@@ -140570,25 +142571,25 @@
    },
    {
     "type": "jump",
-    "to": "_b61_0",
+    "to": "_b62_0",
     "if": {
      "flag": "st_cory_gentle"
     }
    },
    {
     "type": "jump",
-    "to": "_b61_1",
+    "to": "_b62_1",
     "if": {
      "flag": "st_cory_wire"
     }
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_0"
+    "name": "_b62_0"
    },
    {
     "type": "dialogue",
@@ -140605,11 +142606,11 @@
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_1"
+    "name": "_b62_1"
    },
    {
     "type": "dialogue",
@@ -140626,11 +142627,11 @@
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_end"
+    "name": "_b62_end"
    },
    {
     "type": "photograph",
@@ -140901,18 +142902,18 @@
    },
    {
     "type": "jump",
-    "to": "_b62_0",
+    "to": "_b63_0",
     "if": {
      "flag": "st_hamer_knew"
     }
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_0"
+    "name": "_b63_0"
    },
    {
     "type": "dialogue",
@@ -140933,11 +142934,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_end"
+    "name": "_b63_end"
    },
    {
     "type": "dialogue",
@@ -141502,14 +143503,14 @@
    },
    {
     "type": "jump",
-    "to": "_b63_0",
+    "to": "_b64_0",
     "if": {
      "flag": "st_went_in"
     }
    },
    {
     "type": "jump",
-    "to": "_b63_1",
+    "to": "_b64_1",
     "if": {
      "flag": "st_touched_horn"
     }
@@ -141525,11 +143526,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_0"
+    "name": "_b64_0"
    },
    {
     "type": "dialogue",
@@ -141546,11 +143547,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_1"
+    "name": "_b64_1"
    },
    {
     "type": "dialogue",
@@ -141567,11 +143568,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_end"
+    "name": "_b64_end"
    },
    {
     "type": "dialogue",
@@ -142022,7 +144023,7 @@
    },
    {
     "type": "jump",
-    "to": "_b64_0",
+    "to": "_b65_0",
     "if": {
      "flag": "st_emma_saw_road"
     }
@@ -142058,11 +144059,11 @@
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_0"
+    "name": "_b65_0"
    },
    {
     "type": "dialogue",
@@ -142095,11 +144096,11 @@
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_end"
+    "name": "_b65_end"
    },
    {
     "type": "follow",
@@ -143256,18 +145257,18 @@
    },
    {
     "type": "jump",
-    "to": "_b65_0",
+    "to": "_b66_0",
     "if": {
      "flag": "st_read_boyle_twice"
     }
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_0"
+    "name": "_b66_0"
    },
    {
     "type": "dialogue",
@@ -143285,11 +145286,11 @@
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_end"
+    "name": "_b66_end"
    },
    {
     "type": "dialogue",
@@ -143644,25 +145645,25 @@
    },
    {
     "type": "jump",
-    "to": "_b66_0",
+    "to": "_b67_0",
     "if": {
      "flag": "st_trail_west"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_1",
+    "to": "_b67_1",
     "if": {
      "flag": "st_trail_north"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_0"
+    "name": "_b67_0"
    },
    {
     "type": "dialogue",
@@ -143675,11 +145676,11 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_1"
+    "name": "_b67_1"
    },
    {
     "type": "dialogue",
@@ -143692,33 +145693,33 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_end"
+    "name": "_b67_end"
    },
    {
     "type": "jump",
-    "to": "_b67_0",
+    "to": "_b68_0",
     "if": {
      "flag": "st_ray_confronted"
     }
    },
    {
     "type": "jump",
-    "to": "_b67_1",
+    "to": "_b68_1",
     "if": {
      "flag": "st_ray_let_go"
     }
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_0"
+    "name": "_b68_0"
    },
    {
     "type": "dialogue",
@@ -143739,11 +145740,11 @@
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_1"
+    "name": "_b68_1"
    },
    {
     "type": "dialogue",
@@ -143756,11 +145757,11 @@
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_end"
+    "name": "_b68_end"
    },
    {
     "type": "dialogue",
@@ -144187,18 +146188,18 @@
    },
    {
     "type": "jump",
-    "to": "_b68_0",
+    "to": "_b69_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_0"
+    "name": "_b69_0"
    },
    {
     "type": "dialogue",
@@ -144211,26 +146212,26 @@
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_end"
+    "name": "_b69_end"
    },
    {
     "type": "jump",
-    "to": "_b69_0",
+    "to": "_b70_0",
     "if": {
      "flag": "st_farmer_fed"
     }
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_0"
+    "name": "_b70_0"
    },
    {
     "type": "dialogue",
@@ -144251,11 +146252,11 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_end"
+    "name": "_b70_end"
    },
    {
     "type": "photograph",
@@ -144401,18 +146402,18 @@
    },
    {
     "type": "jump",
-    "to": "_b71_0",
+    "to": "_b72_0",
     "if": {
      "flag": "st_lied_emma"
     }
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b71_0"
+    "name": "_b72_0"
    },
    {
     "type": "choice",
@@ -144441,18 +146442,18 @@
    },
    {
     "type": "jump",
-    "to": "_b70_0",
+    "to": "_b71_0",
     "if": {
      "flag": "st_emma_truth"
     }
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b71_end"
    },
    {
     "type": "label",
-    "name": "_b70_0"
+    "name": "_b71_0"
    },
    {
     "type": "dialogue",
@@ -144481,19 +146482,19 @@
    },
    {
     "type": "jump",
-    "to": "_b70_end"
-   },
-   {
-    "type": "label",
-    "name": "_b70_end"
-   },
-   {
-    "type": "jump",
     "to": "_b71_end"
    },
    {
     "type": "label",
     "name": "_b71_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b72_end"
+   },
+   {
+    "type": "label",
+    "name": "_b72_end"
    },
    {
     "type": "interact",
@@ -144590,7 +146591,7 @@
    },
    {
     "type": "jump",
-    "to": "_b72_0",
+    "to": "_b73_0",
     "if": {
      "flag": "st_emma_truth"
     }
@@ -144607,11 +146608,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_0"
+    "name": "_b73_0"
    },
    {
     "type": "dialogue",
@@ -144628,11 +146629,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_end"
+    "name": "_b73_end"
    },
    {
     "type": "goto",
@@ -145090,7 +147091,7 @@
    },
    {
     "type": "jump",
-    "to": "_b73_0",
+    "to": "_b74_0",
     "if": {
      "flag": "st_wheel_swam"
     }
@@ -145106,11 +147107,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_0"
+    "name": "_b74_0"
    },
    {
     "type": "dialogue",
@@ -145127,11 +147128,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_end"
+    "name": "_b74_end"
    },
    {
     "type": "switch",
@@ -145140,7 +147141,7 @@
    {
     "type": "interact",
     "key": "ivy_truck",
-    "prompt": "Get down in the dirt and mend the hub",
+    "prompt": "Get down in the dirt and fix the hub",
     "objective": "Repair the wheel. The others lift the truck while Clyde works under it",
     "hold": 6,
     "say": [
@@ -145228,7 +147229,7 @@
    },
    {
     "type": "jump",
-    "to": "_b74_0",
+    "to": "_b75_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -145252,11 +147253,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_0"
+    "name": "_b75_0"
    },
    {
     "type": "collect",
@@ -145378,11 +147379,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_end"
+    "name": "_b75_end"
    },
    {
     "type": "goto",
@@ -145713,7 +147714,7 @@
    },
    {
     "type": "jump",
-    "to": "_b75_0",
+    "to": "_b76_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -145730,11 +147731,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_0"
+    "name": "_b76_0"
    },
    {
     "type": "dialogue",
@@ -145748,11 +147749,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_end"
+    "name": "_b76_end"
    },
    {
     "type": "race",
@@ -145874,7 +147875,7 @@
    },
    {
     "type": "jump",
-    "to": "_b76_0",
+    "to": "_b77_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -145899,11 +147900,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_0"
+    "name": "_b77_0"
    },
    {
     "type": "dialogue",
@@ -145925,11 +147926,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_end"
+    "name": "_b77_end"
    },
    {
     "type": "label",
@@ -146084,18 +148085,18 @@
    },
    {
     "type": "jump",
-    "to": "_b77_0",
+    "to": "_b78_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_0"
+    "name": "_b78_0"
    },
    {
     "type": "dialogue",
@@ -146116,11 +148117,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_end"
+    "name": "_b78_end"
    },
    {
     "type": "interact",
@@ -146187,7 +148188,7 @@
    },
    {
     "type": "jump",
-    "to": "_b78_0",
+    "to": "_b79_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -146207,11 +148208,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_0"
+    "name": "_b79_0"
    },
    {
     "type": "dialogue",
@@ -146224,11 +148225,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_end"
+    "name": "_b79_end"
    },
    {
     "type": "jump",
@@ -146597,7 +148598,7 @@
    },
    {
     "type": "jump",
-    "to": "_b79_0",
+    "to": "_b80_0",
     "if": {
      "flag": "st_way_out"
     }
@@ -146621,11 +148622,11 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_0"
+    "name": "_b80_0"
    },
    {
     "type": "dialogue",
@@ -146663,11 +148664,11 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_end"
+    "name": "_b80_end"
    },
    {
     "type": "label",
@@ -147288,25 +149289,25 @@
    },
    {
     "type": "jump",
-    "to": "_b80_0",
+    "to": "_b81_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b80_1",
+    "to": "_b81_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_0"
+    "name": "_b81_0"
    },
    {
     "type": "dialogue",
@@ -147335,11 +149336,11 @@
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_1"
+    "name": "_b81_1"
    },
    {
     "type": "dialogue",
@@ -147364,26 +149365,26 @@
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_end"
+    "name": "_b81_end"
    },
    {
     "type": "jump",
-    "to": "_b81_0",
+    "to": "_b82_0",
     "if": {
      "flag": "st_ava_came"
     }
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_0"
+    "name": "_b82_0"
    },
    {
     "type": "dialogue",
@@ -147400,11 +149401,11 @@
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_end"
+    "name": "_b82_end"
    },
    {
     "type": "jump",
@@ -147926,25 +149927,25 @@
    },
    {
     "type": "jump",
-    "to": "_b82_0",
+    "to": "_b83_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_1",
+    "to": "_b83_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_0"
+    "name": "_b83_0"
    },
    {
     "type": "dialogue",
@@ -147957,11 +149958,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_1"
+    "name": "_b83_1"
    },
    {
     "type": "dialogue",
@@ -147974,11 +149975,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_end"
+    "name": "_b83_end"
    },
    {
     "type": "jump",
@@ -148089,32 +150090,32 @@
    },
    {
     "type": "jump",
-    "to": "_b83_0",
+    "to": "_b84_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b83_1",
+    "to": "_b84_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b83_2",
+    "to": "_b84_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_0"
+    "name": "_b84_0"
    },
    {
     "type": "dialogue",
@@ -148127,11 +150128,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_1"
+    "name": "_b84_1"
    },
    {
     "type": "dialogue",
@@ -148152,11 +150153,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_2"
+    "name": "_b84_2"
    },
    {
     "type": "dialogue",
@@ -148169,11 +150170,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_end"
+    "name": "_b84_end"
    },
    {
     "type": "jump",
@@ -148597,7 +150598,7 @@
    },
    {
     "type": "jump",
-    "to": "_b84_0",
+    "to": "_b85_0",
     "if": {
      "flag": "st_ava_came"
     }
@@ -148618,11 +150619,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_0"
+    "name": "_b85_0"
    },
    {
     "type": "dialogue",
@@ -148640,11 +150641,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_end"
+    "name": "_b85_end"
    },
    {
     "type": "jump",
@@ -149261,7 +151262,7 @@
     "timeLimit": 150,
     "music": "tension",
     "checkpoint": true,
-    "objective": "Go to Mr. Purvis's house behind the feed store. The three strangers on the hotel porch are policemen, and they must not see you",
+    "objective": "Go to Mr. Purvis's house behind the feed store. The three strangers on the hotel porch are policemen. Stay out of their sight",
     "failIf": [
      {
       "detected": true
@@ -149349,18 +151350,18 @@
    },
    {
     "type": "jump",
-    "to": "_b85_0",
+    "to": "_b86_0",
     "if": {
      "flag": "st_lamp_up"
     }
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_0"
+    "name": "_b86_0"
    },
    {
     "type": "dialogue",
@@ -149401,11 +151402,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_end"
+    "name": "_b86_end"
    },
    {
     "type": "jump",
@@ -149730,7 +151731,7 @@
    },
    {
     "type": "jump",
-    "to": "_b86_0",
+    "to": "_b87_0",
     "if": {
      "flag": "st_count_wrong"
     }
@@ -149750,11 +151751,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_0"
+    "name": "_b87_0"
    },
    {
     "type": "dialogue",
@@ -149771,11 +151772,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_end"
+    "name": "_b87_end"
    },
    {
     "type": "goto",
@@ -149894,7 +151895,7 @@
    },
    {
     "type": "jump",
-    "to": "_b87_0",
+    "to": "_b88_0",
     "if": {
      "flag": "st_gift_shoes"
     }
@@ -149918,11 +151919,11 @@
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_0"
+    "name": "_b88_0"
    },
    {
     "type": "dialogue",
@@ -149943,11 +151944,11 @@
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_end"
+    "name": "_b88_end"
    },
    {
     "type": "choice",
@@ -150300,18 +152301,18 @@
    },
    {
     "type": "jump",
-    "to": "_b88_0",
+    "to": "_b89_0",
     "if": {
      "flag": "st_straw_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_0"
+    "name": "_b89_0"
    },
    {
     "type": "dialogue",
@@ -150328,11 +152329,11 @@
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_end"
+    "name": "_b89_end"
    },
    {
     "type": "dialogue",
@@ -150424,7 +152425,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Rosa must not notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?",
+    "prompt": "Do not let Rosa notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?",
     "options": [
      {
       "id": "sure",
@@ -150549,7 +152550,7 @@
     "timeLimit": 210,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+    "objective": "Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
     "noise": {
      "loud": 9,
      "quiet": 6
@@ -150639,18 +152640,18 @@
    },
    {
     "type": "jump",
-    "to": "_b89_0",
+    "to": "_b90_0",
     "if": {
      "flag": "st_hill_heard"
     }
    },
    {
     "type": "jump",
-    "to": "_b89_end"
+    "to": "_b90_end"
    },
    {
     "type": "label",
-    "name": "_b89_0"
+    "name": "_b90_0"
    },
    {
     "type": "dialogue",
@@ -150694,11 +152695,11 @@
    },
    {
     "type": "jump",
-    "to": "_b89_end"
+    "to": "_b90_end"
    },
    {
     "type": "label",
-    "name": "_b89_end"
+    "name": "_b90_end"
    },
    {
     "type": "jump",

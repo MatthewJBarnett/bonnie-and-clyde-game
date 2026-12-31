@@ -130,6 +130,22 @@ UBCLifeSubsystem* UBCLegendStateComponent::GetServer() const
 	return Life && Life->IsReady() ? Life : nullptr;
 }
 
+bool UBCLegendStateComponent::GetDeskPlace(FName Office, FVector& Out) const
+{
+	const UBCLifeSubsystem* Life = GetServer();
+	return Life && const_cast<UBCLifeSubsystem*>(Life)->Word().GetDeskPlace(Office, Out);
+}
+
+FString UBCLegendStateComponent::GetDeskText(int32 Most) const
+{
+	FString Text;
+	for (int32 Index = 0; Index < FMath::Min(Most, Desk.Notes.Num()); ++Index)
+	{
+		Text += (Text.IsEmpty() ? TEXT("") : TEXT("\n\n")) + NoteText(Desk.Notes[Index]);
+	}
+	return Text.IsEmpty() ? GetBook().Pick(TEXT("desk/empty"), 0) : Text;
+}
+
 // ---------------------------------------------------------------- replicated state
 
 void UBCLegendStateComponent::SetLegend(const TArray<FBCLegendStanding>& NewStandings, const TArray<FBCLegendTale>& NewTales, const TArray<FBCLegendTruth>& NewTruth, const TArray<FBCLegendDead>& NewDead)
@@ -191,7 +207,7 @@ void UBCLegendStateComponent::OnRep_Look()
 	{
 		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
 		{
-			Screen->ShowHint(TEXT("legend_look"), TEXT("They all saw something. When nobody is after you, open the journal and take one last look."), 9.f);
+			Screen->ShowHint(TEXT("legend_look"), TEXT("All these people saw what you did. When the police aren't after you, open the journal and read what they say."), 9.f);
 		}
 	}
 }
@@ -621,7 +637,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 	GetBallad(Song);
 	if (Song.Num() > 0)
 	{
-		Add(TEXT("legend_song"), TEXT("A song that is going round"), FString::Join(Song, TEXT("\n\n")));
+		Add(TEXT("legend_song"), TEXT("A song people are singing about you"), FString::Join(Song, TEXT("\n\n")));
 	}
 	// What they say, and beside it what happened.
 	const FBCLegendTruth* All = Truth.FindByPredicate([](const FBCLegendTruth& One) { return One.Id == GangId; });
@@ -721,7 +737,7 @@ bool UBCLegendStateComponent::RunUIAction(APlayerController* Player, FName Actio
 	{
 		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player))
 		{
-			Screen->ShowToast(TEXT("Not now. Lose them first."), EBCUITone::Bad);
+			Screen->ShowToast(TEXT("Not now. Lose the police first."), EBCUITone::Bad);
 		}
 		return true;
 	}

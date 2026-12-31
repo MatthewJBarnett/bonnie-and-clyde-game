@@ -100,6 +100,9 @@ Read from the code, not played.
 | `sm_robbery_yoder` | 4 Mar 1932 | open |  | the season of dust storms |
 | `sm_robbery_manna` | 18 Mar 1932 | open |  | a Friday: the payroll |
 | `sm_dustbowl_sins` | 8 Mar 1932 | open |  |  |
+| `sm_gang_letter` | 22 Apr 1932 | 16 Jun 1932 | `st_04_mule_escape` | Bonnie is in jail |
+| `sm_gang_wheel` | 1 May 1932 | 16 Jun 1932 | `st_05_guitar_strings` | Bonnie is in jail |
+| `sm_gang_third_floor` | 1 May 1932 | 16 Jun 1932 | `st_05_guitar_strings` | Bonnie is in jail; Clyde's third time at the jail, as `st_05b` says |
 | `sm_driving_02` | 19 Jun 1932 | open |  |  |
 | `bk_grapevine` (contributor 2) | 1 Jul 1932 | open |  |  |
 | `sm_law_alibi` | 1 Jul 1932 | open |  |  |
@@ -120,6 +123,7 @@ Read from the code, not played.
 | `bk_boise` (contributor 2) | 1 Oct 1932 | open | `bk_grapevine` |  |
 | `sm_dustbowl_witch` | 1 Oct 1932 | open |  |  |
 | `sm_moonshine_hearse` | 1 Oct 1932 | open |  |  |
+| `sm_law_file` | 2 Oct 1932 | open | `st_08_birthday` |  |
 | `sm_mystery_limited` (contributor 2) | 14 Oct 1932 | open |  |  |
 | `sm_showbiz_picture` (contributor 2) | 20 Oct 1932 | open |  |  |
 | `sm_bounty_receipts` | 27 Oct 1932 | open | `sm_bounty_dead_only` |  |

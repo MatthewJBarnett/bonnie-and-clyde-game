@@ -8,7 +8,7 @@ enc('released_man','Released from Eastham',W('road',TX,{near:['eastham_farm','ea
  say('man: Afternoon. I\'m not an escaped prisoner. They released me this morning, and I have a paper to prove it.','man: I was in Eastham for eleven years. They gave me this suit and five dollars, and I\'m walking to Huntsville.'),
  act('man','Offer him a ride','Offer him a ride to the diner in Huntsville',1),
  say('man: Thank you. I was standing here waiting for a guard to open the car door. I haven\'t opened a door myself for eleven years.'),
- talk(take('man','huntsville_diner','Drive him to Birdie\'s diner. Released prisoners get a free meal there'),'man: Could you drive a little slower? I\'m not used to it any more.','man: I had a friend in there. Every night he told us what he\'d order when he got out. He died last winter, and they buried him behind the hog pen without a name.'),
+ talk(take('man','huntsville_diner','Drive him to Birdie\'s diner. Released prisoners get a free meal there'),'man: Could you drive a little slower? I\'m not used to it anymore.','man: I had a friend in there. Every night he told us what he\'d order when he got out. He died last winter, and they buried him behind the hog pen without a name.'),
  st('dialogue',{spawn:[res('birdie','waitress','Birdie Malone','birdie_malone',L('huntsville_diner',2,2))],lines:[['birdie','Sit down, hon. The first meal is free for every man who gets out of Eastham. I write down each name.'],['birdie','You\'re the twenty-first this year. The State says it released thirty-two. I\'d like to know what happened to the other eleven.'],['man','I don\'t know what to order. Nobody has asked me for eleven years.'],['birdie','Then I\'ll bring you a bit of everything.']]}),
  ...fork('He has finished his plate and is looking at the pie.',
   ['pie','Buy him a whole pie',{money:-1,sympathy:2,opinion:{birdie_malone:6}},[say('man: A whole pie? I can\'t eat all that today.','birdie: Then I\'ll wrap the rest up, and you can have it tomorrow.')]],
@@ -19,7 +19,7 @@ enc('released_after','The Released Man\'s New Life',W('road',TX,{near:['cotton_g
  go('man','Talk to the man in the brown suit. You have met him before'),
  say('man: It\'s me! You took me to the diner, and you told me about the brickyard. I drive a wagon for them now, and I have a room with a window.','man: Do you remember that I couldn\'t open a car door? Watch me now.'),
  act('mule','Watch him','Watch him open the gate by himself',2),
- on(say('man: I don\'t wait for anybody any more. I just open it.','man: There were men on horses at the crossroads, looking for you. I told them you went to the river, so don\'t go that way.'),{heat:-1,sympathy:1})],{once:true,requires:{flags:{enc_released_job:true}}}),
+ on(say('man: I don\'t wait for anybody anymore. I just open it.','man: There were men on horses at the crossroads, looking for you. I told them you went to the river, so don\'t go that way.'),{heat:-1,sympathy:1})],{once:true,requires:{flags:{enc_released_job:true}}}),
 enc('dogs_in_corn','The Escaped Prisoner',W('road',TX,{near:['eastham_culvert','eastham_farm'],hours:[4,7],weather:['fog','rain','cloudy']}),
  [ped('runner','drifter','Man in a striped prison uniform',null,{behavior:'cower'}),prop('pipe','barrel',n('runner',1,0))],[
  go('runner','Find the person who is hiding in the culvert. You can hear hounds a mile away',{onFoot:true}),

@@ -70,7 +70,7 @@ win bought a garage
 lose gave up the idea of owning a garage
 
 straight|.9 own late|send_home shopkeeper sweetheart racer west|tally:straight:14 fortnight;tally:straight:40 forty
-say I used to be a thief, but I'm not any more.
+say I used to be a thief, but I'm not anymore.
 tell I've stopped stealing. I want to stay honest for forty days, and then for good.
 win stayed honest for forty days and never went back to crime
 lose could not make an honest living and gave up trying

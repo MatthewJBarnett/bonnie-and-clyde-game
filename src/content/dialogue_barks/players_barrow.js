@@ -100,7 +100,7 @@ I'm writing a poem about us. Do you know a word that rhymes with Oklahoma?
 When I was little, I wanted to be an actress in New York.
 I'd pay forty dollars for a hot bath right now.
 Mama will ask if I'm eating properly, so I'd better have some supper.
-I love wearing this hat, but people remember it. I should change it.
+I love wearing this hat, but people remember it. I ought to change it.
 > idle from:1933-05
 Do I look like my picture in the newspaper? I think I'm prettier.
 > idle mood:hunted
@@ -137,7 +137,7 @@ Get your head down, honey!
 Come over here! There's room behind this for two!
 > combat
 There are four of them on the left!
-They're trying to get round behind us!
+They're trying to get around behind us!
 They nearly hit me! Shoot back!
 I'm scared, but I'm all right! Keep going!
 > reload
@@ -171,7 +171,7 @@ We killed somebody who never did anything to us. I feel sick.
 Someday I want us to sleep in a house of our own.
 Look at all the stars! You never see that many in Dallas.
 > arrive town:dallas
-I used to wait tables at Marco's cafe, just round that corner.
+I used to wait tables at Marco's cafe, just around that corner.
 > arrive town:west_dallas
 My mother lives near here. I want to see her, if the police aren't watching.
 > arrive town:boise_city

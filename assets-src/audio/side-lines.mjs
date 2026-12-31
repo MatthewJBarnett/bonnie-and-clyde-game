@@ -7,8 +7,8 @@ const RELEASED = false;
 /** The small Grapevine game: everybody plays these, as any of the ten. */
 const ALL_TEN = ['sm_bounty_dead_only', 'sm_showbiz_hour', 'sm_showbiz_box'];
 /** With the voices of Clyde and Bonnie; the scenes of the other eight murmur. In the order in which players meet them (docs/unreal/first-hour.md). */
-const PAIR = ['sm_driving_01', 'sm_robbery_paste', 'sm_people_burial', 'sm_robbery_yoder', 'sm_driving_02', 'sm_moonshine_corn', 'sm_dustbowl_sins', 'sm_law_alibi', 'sm_driving_04', 'sm_gang_ray_suit',
-  'sm_people_general_delivery', 'sm_robbery_manna', 'sm_dustbowl_rain', 'sm_dustbowl_scarecrow', 'sm_dustbowl_lion', 'sm_showbiz_five_dollars', 'sm_driving_03'];
+const PAIR = ['sm_driving_01', 'sm_robbery_paste', 'sm_dustbowl_lion', 'sm_robbery_yoder', 'sm_moonshine_corn', 'sm_people_burial', 'sm_robbery_manna', 'sm_dustbowl_sins', 'sm_driving_02', 'sm_law_alibi', 'sm_driving_04',
+  'sm_gang_ray_suit', 'sm_dustbowl_rain', 'sm_people_general_delivery', 'sm_moonshine_jake', 'sm_robbery_payday', 'sm_bounty_bayou_keeps'];
 /** Waiting for their last words or for the order. */
 export const WAITING = [];
 /** Meetings have no lines of the players, so everybody hears them. First those of the Grapevine game, then those a player can meet in Texas in the first months. */

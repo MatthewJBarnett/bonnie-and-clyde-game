@@ -783,10 +783,10 @@ void ABCVehicle::TickBoards()
 		if (Was < 0.5f && BoardStrain[Board] >= 0.5f && Things && Time > NextBoardWarning)
 		{
 			NextBoardWarning = Time + 5.0;
-			Things->Notify(Person, FText::FromString(TEXT("You are losing your hold on the car!")), true);
+			Things->Notify(Person, FText::FromString(TEXT("You're losing your grip on the car!")), true);
 			if (const APawn* Driver = GetOccupant(0))
 			{
-				Things->Notify(Driver, FText::FromString(TEXT("Somebody on the running board is losing their hold. Drive more gently!")), true);
+				Things->Notify(Driver, FText::FromString(TEXT("Somebody on the running board is losing their grip. Drive more gently!")), true);
 			}
 		}
 		if (BoardStrain[Board] > 1.5f)

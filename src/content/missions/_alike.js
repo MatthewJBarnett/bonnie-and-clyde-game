@@ -17,10 +17,10 @@ for(const [group,ids] of Object.entries(GROUPS))for(const id of ids.split(' '))(
 
 // At most six side jobs are offered at once (UBCMissionSettings::MaxOffers). When more are open, these come first, in this order; then the others by the day on which they open. A job that is tied to a day always comes before them.
 // The order goes from quiet to loud and from sad to funny, and brings something new each time. Shown by the quarter of an hour in docs/unreal/first-hour.md, checked by tools/first-hours.mjs.
-const FIRST=`driving_01 dustbowl_lion robbery_yoder people_burial robbery_paste bounty_dead_only robbery_manna moonshine_corn dustbowl_sins
+const FIRST=`driving_01 dustbowl_lion robbery_yoder people_burial robbery_paste gang_letter bounty_dead_only gang_wheel gang_third_floor robbery_manna moonshine_corn dustbowl_sins
  driving_02 bk_grapevine law_alibi driving_04
  gang_ray_suit dustbowl_rain people_general_delivery bk_gibsland moonshine_jake
- law_costs bounty_bayou_keeps dustbowl_scarecrow robbery_payday showbiz_five_dollars driving_03 mystery_pond bounty_blue_cypress
+ law_file law_costs bounty_bayou_keeps dustbowl_scarecrow robbery_payday showbiz_five_dollars driving_03 mystery_pond bounty_blue_cypress
  moonshine_hearse bk_boise dustbowl_witch showbiz_picture mystery_limited bounty_receipts driving_05 moonshine_sugar mystery_vim people_breadline driving_06 showbiz_box law_prints gang_wd_nickel`;
 export const TURN={};
 FIRST.split(/\s+/).forEach((id,i)=>{TURN[id.startsWith('bk_')?id:'sm_'+id]=i+1});

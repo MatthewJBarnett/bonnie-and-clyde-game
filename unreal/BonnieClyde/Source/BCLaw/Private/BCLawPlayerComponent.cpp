@@ -278,7 +278,7 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	Law.Custody().FillJail(Outlaw, NewJail);
 	const bool bJailSame = NewJail.JailId == Jail.JailId && NewJail.Fine == Jail.Fine && NewJail.TurnkeyPrice == Jail.TurnkeyPrice && NewJail.PinsSet == Jail.PinsSet && NewJail.PinProgress == Jail.PinProgress
 		&& NewJail.Step == Jail.Step && NewJail.Words == Jail.Words && NewJail.Truth == Jail.Truth && NewJail.Lie == Jail.Lie && NewJail.Friend == Jail.Friend && NewJail.bOffer == Jail.bOffer && NewJail.bWindow == Jail.bWindow
-		&& NewJail.bWatched == Jail.bWatched && NewJail.bCar == Jail.bCar && NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
+		&& NewJail.bWatched == Jail.bWatched && NewJail.bCar == Jail.bCar && NewJail.Helper == Jail.Helper && NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
 	if (!bJailSame)
 	{
 		Jail = NewJail;

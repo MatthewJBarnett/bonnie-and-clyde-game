@@ -23,6 +23,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCSignInterface.h"
 #include "Misc/PackageName.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -950,6 +951,14 @@ void ABCTrain::AddParts(int32 Car, const UBCModelAsset* Art)
 			{
 				Item.Moving.Add(Part);
 			}
+		}
+		// The name of the engine under the number on its cab, and on some boxcars an advertisement low on the wall, clear of the numbers. Measured in the models.
+		const bool bBoxcar = Layout.Cars[Car] == TEXT("boxcar") && (Layout.Seed + Car) % 3 != 0;
+		UBCSignServiceBase* Signs = GetNetMode() != NM_DedicatedServer && (Car == 0 || bBoxcar) ? UBCSignServiceBase::Get(this) : nullptr;
+		for (int32 Side = -1; Signs && Side <= 1; Side += 2)
+		{
+			const FVector Middle = Car == 0 ? FVector(-505.0, 150.4 * Side, 196.0) : FVector(345.0 * Side, 131.2 * Side, 178.0);
+			Signs->AddLettering(*Root, FTransform(FRotator(0.0, 90.0 * Side, 0.0), Middle), Car == 0 ? FVector2D(140.0, 27.0) : FVector2D(400.0, 78.0), Car == 0 ? EBCLettering::Train : EBCLettering::Boxcar, Layout.Seed + (Car == 0 ? 0 : Car * 7));
 		}
 		return;
 	}

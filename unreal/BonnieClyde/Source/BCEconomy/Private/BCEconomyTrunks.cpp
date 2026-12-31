@@ -29,28 +29,28 @@ namespace
 	};
 
 	const FBCCarOwner TownOwners[] = {
-		{ TEXT("An order book. Whoever drives this sells hymnals, and has not sold one since March."), TEXT("business_card chewing_gum prayer_book") },
-		{ TEXT("A school register, with stars beside the names of those who came without breakfast."), TEXT("notebook apple peppermints") },
+		{ TEXT("An order book. The driver sells hymnals, but hasn't sold one since March."), TEXT("business_card chewing_gum prayer_book") },
+		{ TEXT("A teacher's class list. Some names are marked \"no breakfast\"."), TEXT("notebook apple peppermints") },
 		{ TEXT("Two tickets for Saturday, and a comb."), TEXT("chocolates flowers") },
-		{ TEXT("A list in a careful hand: rent, coal, shoes for Ada. Coal is crossed out."), TEXT("canned_beans bread_day_old blanket") },
-		{ TEXT("Sheet music, a reed, and a cough drop stuck to both."), TEXT("sheet_music harmonica whiskey") },
-		{ TEXT("Racing slips. All of them lost."), TEXT("marked_cards cigar hip_flask") },
-		{ TEXT("A tin of worms, for the love of God, on the seat."), TEXT("bait_worms fishing_rod sandwich") },
-		{ TEXT("Everything they own, by the look of it, and a doll belted into the back."), TEXT("quilt rag_doll alarm_clock canned_peaches") },
-		{ TEXT("Insurance forms. He insures against hail."), TEXT("fountain_pen umbrella aspirin") } };
+		{ TEXT("A list of things to pay for: rent, coal, shoes for Ada. Coal is crossed out."), TEXT("canned_beans bread_day_old blanket") },
+		{ TEXT("Sheet music and a reed for a saxophone."), TEXT("sheet_music harmonica whiskey") },
+		{ TEXT("Betting slips from the racetrack. All of them lost."), TEXT("marked_cards cigar hip_flask") },
+		{ TEXT("A can of worms for fishing, on the front seat."), TEXT("bait_worms fishing_rod sandwich") },
+		{ TEXT("A family's clothes and blankets, and a doll on the back seat."), TEXT("quilt rag_doll alarm_clock canned_peaches") },
+		{ TEXT("Forms for insurance against hail."), TEXT("fountain_pen umbrella aspirin") } };
 	const FBCCarOwner RichOwners[] = {
-		{ TEXT("Gloves, a silver cigarette case with somebody else's initials, and a cheque that has come back."), TEXT("cigarette_case gloves scotch") },
-		{ TEXT("A doctor's bag of peppermints, and the bills he has not sent."), TEXT("bandage_roll aspirin peppermints laudanum") },
-		{ TEXT("Bank letters, unopened. Eleven of them."), TEXT("fountain_pen bonds cigar_box") },
+		{ TEXT("Gloves, a silver cigarette case, and a check that the bank wouldn't pay."), TEXT("cigarette_case gloves scotch") },
+		{ TEXT("A doctor's peppermints, and bills that he never sent to his patients."), TEXT("bandage_roll aspirin peppermints laudanum") },
+		{ TEXT("Eleven letters from a bank. Nobody has opened them."), TEXT("fountain_pen bonds cigar_box") },
 		{ TEXT("A lady's hat, a man's shoe, and a map of Mexico."), TEXT("perfume champagne road_map") } };
 	const FBCCarOwner TruckOwners[] = {
-		{ TEXT("Seed catalogues, and a dog hair on everything."), TEXT("rope gloves_work eggs_dozen") },
-		{ TEXT("A way bill for twelve crates of canned goods. There is a note: count them twice."), TEXT("canned_tomatoes sardines crowbar") },
-		{ TEXT("It smells of corn, and not of the kind one eats."), TEXT("moonshine moonshine sugar_sack") },
-		{ TEXT("A foreman's whistle and half a week's wages in a sock, mostly sock."), TEXT("hammer nails sandwich work_boots") } };
+		{ TEXT("Seed catalogs, covered with dog hair."), TEXT("rope gloves_work eggs_dozen") },
+		{ TEXT("A shipping list for twelve crates of canned goods."), TEXT("canned_tomatoes sardines crowbar") },
+		{ TEXT("It smells like corn whiskey."), TEXT("moonshine moonshine sugar_sack") },
+		{ TEXT("A foreman's whistle, and a little money in a sock."), TEXT("hammer nails sandwich work_boots") } };
 	const FBCCarOwner PoliceOwners[] = {
-		{ TEXT("A list of plates, a thermos, and three wanted bills nobody has put up."), TEXT("wanted_poster flashlight handcuffs") },
-		{ TEXT("A report, two lines long, begun four times."), TEXT("flashlight rope bandage") } };
+		{ TEXT("A list of license plates, a thermos, and three wanted posters."), TEXT("wanted_poster flashlight handcuffs") },
+		{ TEXT("A police report that nobody has finished."), TEXT("flashlight rope bandage") } };
 }
 
 // ---------------------------------------------------------------- trunks
@@ -147,7 +147,7 @@ bool UBCEconomySubsystem::SearchTrunk(AActor* Car, APawn* By, UBCWalletComponent
 	{
 		TrunksSeen.RemoveAt(0);
 	}
-	OutMessage = FText::FromString(FString::Join(Found, TEXT(", ")) + (Full > 0 ? TEXT(". The rest does not fit") : TEXT("")));
+	OutMessage = FText::FromString(FString::Join(Found, TEXT(", ")) + (Full > 0 ? TEXT(". The rest doesn't fit") : TEXT("")));
 	if (!Record.bStolen)
 	{
 		if (IBCLawInterface* Law = IBCLawInterface::Get(this))

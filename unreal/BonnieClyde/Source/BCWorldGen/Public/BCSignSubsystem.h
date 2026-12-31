@@ -33,6 +33,8 @@ public:
 	void AddPart(ABCBuildingPart* Part);
 	virtual void GetPress(const FString& Paper, int32 Day, int32 MaxAds, TArray<FBCSignPicture>& Out) const override;
 
+	virtual UInstancedStaticMeshComponent* AddLettering(USceneComponent& Parent, const FTransform& Middle, const FVector2D& Room, EBCLettering Kind, int32 Seed) override;
+
 	/** For the console. */
 	FString Describe(float Radius) const;
 
@@ -56,7 +58,18 @@ private:
 		bool bBright = true;
 	};
 
+	/** A name on a vehicle that waits for its page. */
+	struct FLetter
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Piece;
+		FVector2D Room = FVector2D::ZeroVector;
+		EBCLettering Kind = EBCLettering::VanDoor;
+		int32 Seed = 0;
+	};
+
 	bool HasBook();
+	/** True when it is painted or cannot be. */
+	bool Paint(const FLetter& Letter);
 	void Read(ABCBuildingPart& Part);
 	bool Holds(const FBCSignWhen& When, const FVector& Where, int32 Day, float Hour) const;
 	int32 Choose(const TArray<FBCSignState>& States, int32 Rotate, bool bSober, const FVector& Where, int32 Day, float Hour) const;
@@ -69,9 +82,11 @@ private:
 	TArray<TWeakObjectPtr<ABCBuildingPart>> Waiting;
 	TArray<FHung> Hung;
 	TArray<FTube> Tubes;
+	TArray<FLetter> Letters;
 	/** Pages on their way, by name; a null handle is a page that does not exist here. */
 	TMap<FName, TSharedPtr<FStreamableHandle>> Pages;
 	int32 Cursor = 0;
+	int32 LetterCursor = 0;
 	float LookIn = 0.f;
 	float FlickerIn = 0.f;
 };

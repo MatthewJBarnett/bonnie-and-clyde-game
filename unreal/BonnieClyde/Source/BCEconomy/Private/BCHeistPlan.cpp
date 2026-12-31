@@ -25,12 +25,12 @@ namespace
 	};
 
 	const FFactText Facts[] = {
-		{ BCHeistFact::Guards, TEXT("guards"), TEXT("The guard"), TEXT("Where he stands and when he yawns. He is slower to understand."), TEXT("Look at the guard for a while.") },
-		{ BCHeistFact::Safe, TEXT("safe"), TEXT("The vault"), TEXT("The maker of the lock. The dial is easier, and you know if there is a clock on it."), TEXT("Find a way to see the vault door.") },
+		{ BCHeistFact::Guards, TEXT("guards"), TEXT("The guard"), TEXT("You know where he stands. He'll take longer to notice what's going on."), TEXT("Watch the guard for a while.") },
+		{ BCHeistFact::Safe, TEXT("safe"), TEXT("The vault"), TEXT("You know who made the lock, so it's easier to open. You also know if it has a time lock."), TEXT("Find a way to see the vault door.") },
 		{ BCHeistFact::Hours, TEXT("hours"), TEXT("The busy hours"), TEXT(""), TEXT("Watch the counter.") },
-		{ BCHeistFact::BackDoor, TEXT("back"), TEXT("The back door"), TEXT("It will be off the latch on the day."), TEXT("Find the back door, from inside or from the alley.") },
-		{ BCHeistFact::PhoneLine, TEXT("line"), TEXT("The wire"), TEXT("You will know at once when somebody touches it."), TEXT("Look for the telephone.") },
-		{ BCHeistFact::Manager, TEXT("manager"), TEXT("The manager"), TEXT("A nervous man with a family. He will open it."), TEXT("See the manager in his office.") }
+		{ BCHeistFact::BackDoor, TEXT("back"), TEXT("The back door"), TEXT("It will be unlocked on the day of the robbery."), TEXT("Find the back door, from the inside or from the alley.") },
+		{ BCHeistFact::PhoneLine, TEXT("line"), TEXT("The wire"), TEXT("You'll know right away if somebody uses the telephone."), TEXT("Look for the telephone.") },
+		{ BCHeistFact::Manager, TEXT("manager"), TEXT("The manager"), TEXT("He's nervous and has a family. He'll open the vault for you."), TEXT("See the manager in his office.") }
 	};
 
 	struct FSetupText
@@ -42,12 +42,12 @@ namespace
 	};
 
 	const FSetupText Setups[] = {
-		{ BCHeistSetup::FastCar, TEXT("fast"), TEXT("A fast car"), TEXT("Steal one, change its plates, and mark it. It will be full and running right.") },
-		{ BCHeistSetup::HiddenCar, TEXT("hidden"), TEXT("A second car"), TEXT("Leave one 250 metres or more from the bank. Changing into it halves the heat.") },
-		{ BCHeistSetup::PhoneLine, TEXT("line"), TEXT("Cut the telephone line"), TEXT("At the box on the wall. The law hears of it nearly twice as late.") },
-		{ BCHeistSetup::Dynamite, TEXT("dynamite"), TEXT("Dynamite"), TEXT("From a fence. Opens anything, burns some of it, and wakes the town.") },
-		{ BCHeistSetup::Bribe, TEXT("bribe"), TEXT("Pay the captain"), TEXT("At a police station desk. His cars start late.") },
-		{ BCHeistSetup::Disguise, TEXT("disguise"), TEXT("Disguises"), TEXT("A mask, or clothes you do not usually wear, for everybody. The manager believes you longer.") }
+		{ BCHeistSetup::FastCar, TEXT("fast"), TEXT("A fast car"), TEXT("Steal one, change its license plates, and mark it. It will be ready with a full tank.") },
+		{ BCHeistSetup::HiddenCar, TEXT("hidden"), TEXT("A second car"), TEXT("Leave one at least 270 yards from the bank. If you switch to it, the police will lose interest in you twice as fast.") },
+		{ BCHeistSetup::PhoneLine, TEXT("line"), TEXT("Cut the telephone line"), TEXT("At the box on the wall. It takes the police almost twice as long to find out.") },
+		{ BCHeistSetup::Dynamite, TEXT("dynamite"), TEXT("Dynamite"), TEXT("Buy it from a fence. It opens any vault, but it burns some of the money and everybody hears it.") },
+		{ BCHeistSetup::Bribe, TEXT("bribe"), TEXT("Pay the captain"), TEXT("At the desk in a police station. His police cars will come later.") },
+		{ BCHeistSetup::Disguise, TEXT("disguise"), TEXT("Disguises"), TEXT("Everybody wears a mask or different clothes. The manager will believe you longer.") }
 	};
 
 	struct FRoleText
@@ -60,10 +60,10 @@ namespace
 
 	const FRoleText Roles[] = {
 		{ EBCHeistRole::Driver, TEXT("driver"), TEXT("Driver"), TEXT("Keeps the car ready and drives.") },
-		{ EBCHeistRole::Vault, TEXT("vault"), TEXT("Vault"), TEXT("Drawers and safe. The dial is one step easier.") },
-		{ EBCHeistRole::Crowd, TEXT("crowd"), TEXT("Crowd"), TEXT("Keeps people calm and on the floor. A quarter more respect.") },
-		{ EBCHeistRole::Door, TEXT("door"), TEXT("Door"), TEXT("Holds off the first police.") },
-		{ EBCHeistRole::Lookout, TEXT("lookout"), TEXT("Lookout"), TEXT("Knows of a silent alarm at once, and how long is left.") },
+		{ EBCHeistRole::Vault, TEXT("vault"), TEXT("Vault"), TEXT("Empties the drawers and opens the safe. The dial is a little easier.") },
+		{ EBCHeistRole::Crowd, TEXT("crowd"), TEXT("Crowd"), TEXT("Keeps people calm and on the floor. They obey a little better.") },
+		{ EBCHeistRole::Door, TEXT("door"), TEXT("Door"), TEXT("Holds off the first police who come.") },
+		{ EBCHeistRole::Lookout, TEXT("lookout"), TEXT("Lookout"), TEXT("Knows right away if there's a silent alarm, and how much time is left.") },
 		{ EBCHeistRole::Fixer, TEXT("fixer"), TEXT("Fixer"), TEXT("Wires, disguises, the manager, bribes.") }
 	};
 
@@ -256,7 +256,7 @@ void UBCRobberySubsystem::TickCasing(float DeltaTime)
 			One.CastId = CastId;
 			One.Outfit = Record.Outfit;
 			One.Until = Economy->GetGameHours() + WaryHours;
-			GetThings()->Notify(By, FText::FromString(TEXT("The teller is looking at you. Come back another day")), true);
+			GetThings()->Notify(By, FText::FromString(TEXT("The teller is getting suspicious. Come back another day")), true);
 		}
 	}
 }
@@ -343,7 +343,7 @@ void UBCRobberySubsystem::TickPlan()
 				bUsed = true;
 				if (UBCWalletComponent* Wallet = UBCEconomySubsystem::WalletOf(Player))
 				{
-					Wallet->SendReceipt(TEXT("switch"), true, TEXT("They are looking for the other car"), 0);
+					Wallet->SendReceipt(TEXT("switch"), true, TEXT("The police are looking for the other car"), 0);
 				}
 			}
 		}
@@ -482,7 +482,7 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 	if (!Bank)
 	{
 		Out.Title = TEXT("The plan");
-		Out.Line = TEXT("Nothing on the table. Pick a bank.");
+		Out.Line = TEXT("You aren't planning anything yet. Pick a bank.");
 		for (const FBCPlace& Place : Things->GetPlaces())
 		{
 			if (Place.Use != TEXT("bank") || Place.LocationId.IsNone())
@@ -490,10 +490,10 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 				continue;
 			}
 			const FBCPlaceNote* Note = State->FindNote(Place.Id);
-			FBCCounterRow& Row = PlanRow(Out, TEXT("pick:") + Place.Id.ToString(), TEXT("Banks"), Place.Name, Note && Note->Facts ? TEXT("You have looked around in there.") : TEXT("You know nothing about it yet."));
+			FBCCounterRow& Row = PlanRow(Out, TEXT("pick:") + Place.Id.ToString(), TEXT("Banks"), Place.Name, Note && Note->Facts ? TEXT("You've looked around in there.") : TEXT("You don't know anything about it yet."));
 			if (Note && Note->ClosedUntil > GetEconomy()->GetGameHours())
 			{
-				Row.Refusal = TEXT("Shut since the last time");
+				Row.Refusal = TEXT("Closed since the last robbery");
 			}
 		}
 		return;
@@ -505,7 +505,7 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 	const int32 Payday = Profile ? Profile->Payday : -1;
 	const float TimeLock = Profile ? Profile->TimeLock : -1.f;
 	Out.Title = Bank->Name;
-	Out.Line = (Known & BCHeistFact::Wary) ? TEXT("Somebody in there remembers your face.") : FString::Printf(TEXT("There is time for %d preparations."), Plan.Slots);
+	Out.Line = (Known & BCHeistFact::Wary) ? TEXT("Somebody in there remembers your face.") : FString::Printf(TEXT("You have time for %d preparations."), Plan.Slots);
 
 	for (const FFactText& Fact : Facts)
 	{
@@ -513,11 +513,11 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 		FString Text = bKnown ? Fact.Known : Fact.Unknown;
 		if (bKnown && Fact.Bit == BCHeistFact::Hours)
 		{
-			Text = Payday >= 0 ? FString::Printf(TEXT("Open from %d to %d. The big money comes on %s."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour), DayName(Payday)) : FString::Printf(TEXT("Open from %d to %d, and never very full."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour));
+			Text = Payday >= 0 ? FString::Printf(TEXT("Open from %d to %d. It has the most money on %s."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour), DayName(Payday)) : FString::Printf(TEXT("Open from %d to %d. It never has much money."), FMath::FloorToInt32(Bank->OpenHour), FMath::FloorToInt32(Bank->CloseHour));
 		}
 		if (bKnown && Fact.Bit == BCHeistFact::Safe && TimeLock >= 0.f)
 		{
-			Text = FString::Printf(TEXT("A time lock. It opens at %d and at %d, for an hour."), FMath::FloorToInt32(TimeLock), FMath::FloorToInt32(TimeLock) + 5);
+			Text = FString::Printf(TEXT("It has a time lock. It opens for an hour at %d and at %d."), FMath::FloorToInt32(TimeLock), FMath::FloorToInt32(TimeLock) + 5);
 		}
 		PlanRow(Out, FString(TEXT("fact:")) + Fact.Id, TEXT("What we know"), Fact.Name, Text).Refusal = bKnown ? TEXT("Known") : TEXT("Go and look");
 	}
@@ -534,7 +534,7 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 		Row.Owned = bOn ? 1 : 0;
 		if (!bOn && Chosen >= Plan.Slots)
 		{
-			Row.Refusal = TEXT("There is no time for more. Drop something first");
+			Row.Refusal = TEXT("There's no time for more. Take something else off the list first");
 		}
 	}
 
@@ -560,17 +560,17 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 	}
 	if (Plan.Crew.Num() > 1)
 	{
-		PlanRow(Out, TEXT("share:more"), TEXT("Shares"), TEXT("Ask for five more"), TEXT("The others divide the rest equally."));
-		PlanRow(Out, TEXT("share:less"), TEXT("Shares"), TEXT("Take five less"), TEXT("The others divide the rest equally."));
-		PlanRow(Out, TEXT("share:even"), TEXT("Shares"), TEXT("The same for everybody"), TEXT("What is paid out if anybody does not agree."));
+		PlanRow(Out, TEXT("share:more"), TEXT("Shares"), TEXT("Ask for five more"), TEXT("The others split the rest equally."));
+		PlanRow(Out, TEXT("share:less"), TEXT("Shares"), TEXT("Take five less"), TEXT("The others split the rest equally."));
+		PlanRow(Out, TEXT("share:even"), TEXT("Shares"), TEXT("The same for everybody"), TEXT("This is what happens if somebody doesn't agree."));
 	}
-	FBCCounterRow& Agree = PlanRow(Out, TEXT("me:agree"), TEXT("Crew"), TEXT("Agreed"), TEXT("Any change to the jobs or shares asks everybody again."));
+	FBCCounterRow& Agree = PlanRow(Out, TEXT("me:agree"), TEXT("Crew"), TEXT("Agreed"), TEXT("If you change the jobs or the shares, everybody has to agree again."));
 	if (Mine->bAgreed)
 	{
 		Agree.Refusal = TEXT("You have agreed");
 	}
 	PlanRow(Out, TEXT("me:leave"), TEXT("Crew"), TEXT("Count me out"), FString());
-	PlanRow(Out, TEXT("drop:plan"), TEXT("Crew"), TEXT("Forget this bank"), TEXT("Clears the table. What you know is kept."));
+	PlanRow(Out, TEXT("drop:plan"), TEXT("Crew"), TEXT("Forget this bank"), TEXT("Cancels the plan. You keep what you know about the bank."));
 }
 
 bool UBCRobberySubsystem::RunPlanRow(UBCWalletComponent& Wallet, const FString& Verb, FName What, FString& OutText)
@@ -630,7 +630,7 @@ bool UBCRobberySubsystem::RunPlanRow(UBCWalletComponent& Wallet, const FString& 
 	}
 	if (Mine == INDEX_NONE)
 	{
-		OutText = TEXT("Say that you are in first");
+		OutText = TEXT("Say you're in first");
 		return false;
 	}
 	if (Verb == TEXT("me") && What == TEXT("agree"))

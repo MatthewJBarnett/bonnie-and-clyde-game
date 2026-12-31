@@ -150,7 +150,7 @@ void UBCFilmComponent::AddOptions(const FBCInteractTarget& Target, const APawn* 
 			const ABCPlayerState* Player = PlayerOf(By);
 			if (!Player || Player->Money < 200)
 			{
-				Buy.Refusal = FText::FromString(TEXT("You do not have two dollars"));
+				Buy.Refusal = FText::FromString(TEXT("You don't have two dollars"));
 			}
 			FBCInteractOption& Grab = Offer(Out, TEXT("film_grab"), TEXT("Take the film out of his camera"), 1.2f, 7);
 			Grab.bCrime = true;
@@ -266,11 +266,11 @@ bool UBCFilmComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FNa
 		}
 		if (Good == 0)
 		{
-			Text = TEXT("There is nothing on these that would print");
+			Text = TEXT("None of these pictures can be printed");
 		}
 		else if (!Player->AddMoney(-static_cast<int64>(Good * Lab->Print)))
 		{
-			Text = TEXT("You do not have that much");
+			Text = TEXT("You don't have that much");
 		}
 		else
 		{
@@ -302,7 +302,7 @@ bool UBCFilmComponent::HandIn(const FBCPlace& Place, APawn* By, FString& OutText
 	}
 	if (!Roll || Roll->Frames.IsEmpty())
 	{
-		OutText = TEXT("There is nothing on it yet");
+		OutText = TEXT("There's nothing on it yet");
 		return false;
 	}
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
@@ -315,7 +315,7 @@ bool UBCFilmComponent::HandIn(const FBCPlace& Place, APawn* By, FString& OutText
 	const int32 Price = bTrusted ? 0 : Lab->Price;
 	if (Price > 0 && Player->Money < Price)
 	{
-		OutText = TEXT("You do not have that much");
+		OutText = TEXT("You don't have that much");
 		return false;
 	}
 	if (!Take(Player, BCFilm::Numbered(FilmItem, Number), 1))
@@ -1078,9 +1078,9 @@ void UBCFilmComponent::OptionsFor(const ABCPlayerState* Player, FName Item, TArr
 	{
 		if (Economy && Economy->CountItem(Player, Opener) > 0 && Economy->CountItem(Player, Tubes) > 0)
 		{
-			Add(TEXT("develop"), IsDark(Person) ? TEXT("Develop it here, by the red lamp") : TEXT("Develop it here (too much light: a cellar, a closet, or wait for night)"));
+			Add(TEXT("develop"), IsDark(Person) ? TEXT("Develop it here in the red light") : TEXT("Develop it here (too much light: a cellar, a closet, or wait for night)"));
 		}
-		Add(TEXT("light"), TEXT("Pull it out into the light. Then nobody ever sees it"));
+		Add(TEXT("light"), TEXT("Pull the film out into the light, so nobody can ever see the pictures"));
 	}
 	else if (Base == PrintItem)
 	{
@@ -1096,11 +1096,11 @@ void UBCFilmComponent::OptionsFor(const ABCPlayerState* Player, FName Item, TArr
 		}
 		if (Place && Place->Use == TEXT("newspaper"))
 		{
-			Add(TEXT("sell"), TEXT("Sell it to the paper, names on the back"));
+			Add(TEXT("sell"), TEXT("Sell it to the newspaper, with names on the back"));
 		}
 		else if (TakesMail(Place))
 		{
-			Add(TEXT("paper"), TEXT("Post it to the newspaper, names on the back, 3c"));
+			Add(TEXT("paper"), TEXT("Mail it to the newspaper, with names on the back, 3c"));
 		}
 		if (TakesMail(Place) && Player && (Player->CastId == TEXT("clyde") || Player->CastId == TEXT("buck") || Player->CastId == TEXT("blanche") || Player->CastId == TEXT("bonnie")))
 		{
@@ -1173,7 +1173,7 @@ bool UBCFilmComponent::Blackmail(ABCPlayerState* Player, FName Item)
 		if (Take(Player, Item, 1))
 		{
 			Life->AddOpinion(Id, Player->CastId, 5.f);
-			Notify(Player, FString::Printf(TEXT("%s asks whether they may keep it, and you let them"), *Man->GetPersonName()), false);
+			Notify(Player, FString::Printf(TEXT("%s asks to keep the picture, and you say yes"), *Man->GetPersonName()), false);
 		}
 		return true;
 	}
@@ -1247,11 +1247,11 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 		IBCMinigameService* Games = IBCMinigameService::Get(this);
 		if (!IsDark(Person))
 		{
-			Notify(Player, TEXT("Too much light. It would be black before you had the lid off"), true);
+			Notify(Player, TEXT("There's too much light here. The film would be ruined"), true);
 		}
 		else if (!Roll || Roll->Frames.IsEmpty())
 		{
-			Notify(Player, TEXT("There is nothing on it yet"), true);
+			Notify(Player, TEXT("There's nothing on it yet"), true);
 		}
 		else if (Games)
 		{
@@ -1268,7 +1268,7 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 	{
 		if (Take(Player, Item, 1))
 		{
-			Notify(Player, Option == TEXT("burn") ? TEXT("It curls up, and for a moment one can see the faces the wrong way round") : TEXT("Grey, then nothing. Eight times nothing"), false);
+			Notify(Player, Option == TEXT("burn") ? TEXT("You pull out the film, and the light ruins the pictures") : TEXT("The film turns gray. All eight pictures are gone"), false);
 		}
 	}
 	else if (Option == TEXT("pin") || Option == TEXT("drop"))
@@ -1288,7 +1288,7 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 			{
 				Life->AddOpinion(Player->CastId == TEXT("bonnie") ? FName(TEXT("emma_parker")) : FName(TEXT("cumie_barrow")), Player->CastId, 8.f);
 			}
-			Notify(Player, TEXT("Three cents, no return address. She will know the hand"), false);
+			Notify(Player, TEXT("You mail it for three cents, without a return address"), false);
 		}
 	}
 	else if (Option == TEXT("paper") || Option == TEXT("sell"))
@@ -1302,7 +1302,7 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 		}
 		if (Faces.IsEmpty())
 		{
-			Notify(Player, TEXT("No face on it that anybody would pay two cents to see"), true);
+			Notify(Player, TEXT("The newspaper doesn't want it. Nobody on it is famous"), true);
 			return;
 		}
 		const bool bSell = Option == TEXT("sell");
@@ -1325,6 +1325,6 @@ void UBCFilmComponent::Choose(ABCPlayerState* Player, FName Item, FName Option)
 			Story->AddFame(2.f);
 			Story->AddSympathy(bGun ? -1.f : 1.5f);
 		}
-		Notify(Player, bSell ? FString::Printf(TEXT("%s, cash. It will be in the paper, and on every wall after that"), *Dollars(Cents)) : FString(TEXT("Posted. Now everybody will know the faces")), false);
+		Notify(Player, bSell ? FString::Printf(TEXT("They paid you %s. It will be in the newspaper, and the police will use it too"), *Dollars(Cents)) : FString(TEXT("You mailed it. Now everybody will know those faces")), false);
 	}
 }

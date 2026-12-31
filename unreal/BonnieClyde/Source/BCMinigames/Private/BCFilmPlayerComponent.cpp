@@ -865,7 +865,7 @@ void UBCFilmPlayerComponent::SaveCopy()
 			UBCFilmPlayerComponent* Hands = Weak.Get();
 			if (Hands && Hands->Sheet.IsValid() && Hands->LastPrint == Print)
 			{
-				Hands->Sheet->SetWords(Words, bDone ? TEXT("Kept in ") + File : FString(TEXT("It could not be written to the disk")));
+				Hands->Sheet->SetWords(Words, bDone ? TEXT("Kept in ") + File : FString(TEXT("It couldn't be saved to the disk")));
 			}
 		});
 	});

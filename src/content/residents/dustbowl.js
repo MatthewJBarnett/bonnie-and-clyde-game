@@ -20,7 +20,7 @@ h The hens have stopped laying in this heat, so I have no eggs to sell.
 s The children at the camp have no coats. If you have any to spare, I'll take them over there.
 x You didn't have to rob me, son. If you'd asked me for food, I'd have given it to you.
 t I know what you did for us. You can have anything you need from this store.
-k [sm_bounty_dollar_posse] I bought a tin badge and went out to arrest you, because I thought it would be exciting. Now a man's dead, and I don't want the badge any more.
+k [sm_bounty_dollar_posse] I bought a tin badge and went out to arrest you, because I thought it would be exciting. Now a man's dead, and I don't want the badge anymore.
 k I closed the store for an hour today, because of the man you killed. I didn't even know him.
 p Deputy Beecham's out front, buying cough drops. I'll ask him about his wife. Go out the back while he's talking.
 q I've bought something, and my wife Hattie doesn't know. It isn't another oil well. I'll tell you about it some day.
@@ -127,10 +127,10 @@ josiah_pike|Brother Josiah Pike|preacher|49|m|boise_church|boise_church|pious pr
 & silas_crane front pew, on purpose 25; adele_winslow hides her, fears her opinion of soup 60; june_hadley argues with her 35; hattie_yoder corrects his scripture 50; wes_tolliver sinner, punctual 35; eli_greer debated him once, lost, enjoyed it 40; roscoe_finn preaches at his ticket booth -10; maud_ketchum listens to the cookery, privately 30; minna_vogel buried her husband 45; lena_ostrander contralto, overrules him 40
 g God has sent these storms because of our sins! Repent! And good morning to you.
 g Come to the service on Sunday! I shall preach against whiskey!
-w Come down to the cellar and have some soup. I made it, so I must warn you that it is not very good.
+w Come down to the cellar and have some soup. I made it, so I have to warn you that it is not very good.
 c I will pray for you, but I do not want you in my church.
 m Another half inch of sand on the pews this morning. Take a broom, there are three behind the door.
-n I must go now. There are people in my cellar who have not eaten today.
+n I have to go now. There are people in my cellar who have not eaten today.
 o Woman in the third row, your child is eating the hymn book!
 r Brothers and sisters, leave your pews and go outside! The Lord has sent us rain!
 d This is NOT the end of the world! Go down to the cellar and stay calm!
@@ -140,8 +140,8 @@ t I preached against you in three sermons, and I was wrong. I shall say so on Su
 k I once shouted at a sick man about hell, and he died terrified. I thought I was saving him. Sit down here and talk to me before you do any more harm.
 p There is a ring in the floor under the third pew. Lift it and climb down. The people in the cellar will not betray you.
 q Everyone in this county wears patched shoes, but Mr. Crane sits in my front pew with new ones. I wonder who paid for them.
-+ sm_dustbowl_pike I feed people upstairs now, and I need not hide them any more. The soup is still bad.
-+ sm_moonshine_dry That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself.
++ sm_dustbowl_pike I feed people upstairs now, and I need not hide them anymore. The soup is still bad.
++ sm_moonshine_dry That new organ was full of whiskey bottles. I sold it, so I have to lead the singing myself.
 > silas_crane Mr. Crane sings in my church every Sunday, and on Monday he puts families out of their homes.
 > wes_tolliver Wes Tolliver flew his airplane over my church upside down during the sermon. Everybody ran outside to look.
 ! lore overhear:boise_church | At three in the morning there are voices under the tabernacle floor. A woman says, "You have put sugar in the soup again, Brother Pike."
@@ -157,7 +157,7 @@ g Half the people in this tent have dust pneumonia. Wash your hands before you t
 g Are you sick, or can you help me? If it's neither, please get out of the way.
 w Hold her head up while I give her the medicine. That's right. You're good at this.
 c I don't like you being here, but that cut needs cleaning. Sit down.
-m I go round every tent at dawn to make sure everybody is still breathing.
+m I go around every tent at dawn to make sure everybody is still breathing.
 n The man in tent four has stopped coughing. Come with me, I have to check on him.
 o Put this Vaseline in your nose. It keeps the dust out of your lungs.
 r You can take your masks off, everybody! The rain has cleaned the air!
@@ -230,7 +230,7 @@ q The wind uncovers things out there. I saw a piece of a truck sticking out of a
 > silas_crane I sit outside Mr. Crane's bank every day, so he has to look at me. He's started walking home another way.
 > clem_yoder Clem Yoder sells me dented cans cheap. I think he dents them himself, so I can afford them.
 ! lore trust:35 | My wife took our girls to California. She writes and asks me to come. I tell her I'll come when it rains, but I don't want to leave my land.
-? item canned_beans 4 | I haven't got any food left. I don't like to ask, but could you bring me four cans of beans? I'll work for them. | I'm obliged to you. That'll last me two weeks.
+? item canned_beans 4 | I don't have any food left. I don't like to ask, but could you bring me four cans of beans? I'll work for them. | I'm obliged to you. That'll last me two weeks.
 
 lon_beecham|Deputy Lon Beecham|deputy|34|m|home:boise_city:north|boise_city|lawful kind honest poor
 @ Jug-eared, sunburnt, goggles on his hat, star held on with a safety pin, always patting his pockets.
@@ -286,7 +286,7 @@ q My husband says the county's paying him. I taught arithmetic for nine years, a
 > lon_beecham Lon sold his mother's clock to buy my medicine. He told me it was broken. It wasn't.
 > june_hadley June Hadley, our nurse, has started coughing. She hides it, but I've had the same cough, and I know what it is.
 ! lore trust:35 | I know Lon hasn't been paid since April. I haven't told him I know, because he's trying so hard to keep me from worrying.
-? letter lon_beecham | Would you take this letter to my husband Lon at the jail? I can't walk that far any more, and I want to tell him that I'm proud of him. | He put it in his pocket with his badge? I'm glad. Thank you.
+? letter lon_beecham | Would you take this letter to my husband Lon at the jail? I can't walk that far anymore, and I want to tell him that I'm proud of him. | He put it in his pocket with his badge? I'm glad. Thank you.
 
 minna_vogel|Minna Vogel|woman_town|58|f|dust_farm|dust_farm|stubborn poor brave honest
 @ Iron-grey plaits pinned over the crown, man's coat tied with binder twine, dirt in every line, laughs easily.
@@ -307,7 +307,7 @@ h In Germany we had trees, and you could sit under them. There is not one tree o
 s This is good. The snow will hold the soil down.
 x You should be ashamed. But you look hungry, so sit down and eat first.
 t I have no money to thank you with. Take this bread.
-k It is hard work to dig a grave in this ground. I dug my husband's. Now somebody must dig one for the man you killed.
+k It is hard work to dig a grave in this ground. I dug my husband's. Now somebody has to dig one for the man you killed.
 p Hide in the well house. If the police ask me, I will speak only German.
 q I paid the bank my last dollar in March, and Mr. Crane shook my hand. Now he says I never paid.
 + sm_dustbowl_witch We found water sixty feet down, and it is sweet. The bank could not take my farm.
@@ -364,9 +364,9 @@ t I have written down what you did for us. I keep a record of good deeds as well
 k You have killed a man, and nothing you do can put that right.
 p Stand behind that cabinet and keep still. I shall tell them I am alone.
 q If I had to hide a ledger, I should put it where nobody would open it, and file it under its proper letter. W, for instance.
-+ sm_dustbowl_pike I can walk about in the open now. I keep the books at Nell Ortega's grocery, and on some afternoons I work at the newspaper.
++ sm_dustbowl_pike I can walk around in the open now. I keep the books at Nell Ortega's grocery, and on some afternoons I work at the newspaper.
 > silas_crane Mr. Crane used to bring me a flower on the day of the audit. He was a decent man once, and then he began to cheat the farmers.
-> prudence_tuttle Miss Tuttle has my old job at the bank. I trained her, and she is clever, so she will soon see that the figures are false.
+> prudence_tuttle Miss Tuttle has my old job at the bank. I trained her, and she's smart, so she'll soon see that the figures are false.
 ! blackmail about:silas_crane search:kansas_grain | Crane's true ledger is in the weigh house of the grain elevator, filed under W. It shows that forty-three farmers paid the bank and that Crane wrote down that they had not.
 ^ sm_dustbowl_pike | home:west_dallas:north | west_dallas_store | 0-6 home sleep; 6-7 home eat; 7-12 work write; 12-13 work eat; 13-15 dallas_paper write; 15-18 work write; 18-22 home read; 22-24 home sleep; 9-12 west_dallas_church sing sun
 

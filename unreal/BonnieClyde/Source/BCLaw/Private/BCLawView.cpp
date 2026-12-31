@@ -81,6 +81,10 @@ namespace
 				Add(EBCJailChoice::TieRope, TEXT("Tie the bars to your friend's car with a rope"));
 			}
 			Add(EBCJailChoice::BribeTurnkey, FString::Printf(TEXT("Bribe the jailer with %s"), *LawDollars(Jail.TurnkeyPrice)));
+			if (!Jail.Helper.IsEmpty())
+			{
+				Add(EBCJailChoice::StayAway, FString::Printf(TEXT("Send word to %s: \"Stay away.\""), *Jail.Helper));
+			}
 		}
 		// The front door is always there for whoever can pay.
 		Add(EBCJailChoice::PayFine, FString::Printf(TEXT("Pay the fine of %s and go free"), *LawDollars(Jail.Fine)));

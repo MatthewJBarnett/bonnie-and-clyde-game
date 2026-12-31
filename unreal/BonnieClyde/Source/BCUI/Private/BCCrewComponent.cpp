@@ -29,7 +29,7 @@ const TArray<FString>& UBCCrewComponent::Lines()
 		TEXT("Come to me."), TEXT("Wait here."), TEXT("Bring the car here."), TEXT("Get in."), TEXT("The police are coming!"),
 		TEXT("Cover me."), TEXT("I need help."), TEXT("Take the money."), TEXT("Let's go."), TEXT("Thank you."),
 		// From 10 on: what somebody beside the driver says.
-		TEXT("Drive straight on."), TEXT("Turn right."), TEXT("Turn left."), TEXT("Stop the car."), TEXT("The police are behind us."), TEXT("Drive faster!"), TEXT("We need another car."),
+		TEXT("Drive straight on."), TEXT("Turn right."), TEXT("Turn left."), TEXT("Stop the car."), TEXT("The police are behind us."), TEXT("Drive faster!"), TEXT("We need a different car."),
 		TEXT("Yes."), TEXT("No."),
 		// From 19 on: from one car to the other.
 		TEXT("Follow me."), TEXT("Let's split up."), TEXT("I'll draw the police away."), TEXT("Meet me at my flag.") };

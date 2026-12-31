@@ -92,7 +92,7 @@ void UBCOnlineStateComponent::Tell(const TArray<FBCCrewMember>& Old)
 			}
 			else if (Member.bAway && !Before->bAway)
 			{
-				Online->OnNotice.Broadcast(Member.Name + TEXT(" lost the connection. The place is kept for a minute."), true);
+				Online->OnNotice.Broadcast(Member.Name + TEXT(" lost the connection. Their spot is saved for a minute."), true);
 			}
 			else if (!Member.bAway && Before->bAway)
 			{

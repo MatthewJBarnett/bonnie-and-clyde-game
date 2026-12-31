@@ -5,6 +5,7 @@
 #include "HAL/FileManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
+#include "Misc/DateTime.h"
 #include "Misc/EngineVersion.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -144,6 +145,26 @@ FString BCOnline::DecodeName(const FString& Text)
 	return CleanName(Out);
 }
 
+namespace
+{
+	/** Time of the commit in seconds since 1970, and its first six letters. */
+	const TPair<int64, FString>& GetBuild()
+	{
+		static const TPair<int64, FString> Build = []
+		{
+			FString Text;
+			FString Time;
+			FString Name;
+			if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectContentDir() / TEXT("Data/build.txt")), FFileHelper::EHashOptions::None, FILEREAD_Silent) && Text.TrimStartAndEnd().Split(TEXT(" "), &Time, &Name) && Time.IsNumeric())
+			{
+				return TPair<int64, FString>(FCString::Atoi64(*Time), Name.Left(6).ToUpper());
+			}
+			return TPair<int64, FString>(static_cast<int64>(0), FString(TEXT("none")));
+		}();
+		return Build;
+	}
+}
+
 const FString& BCOnline::GetVersion()
 {
 	static const FString Version = []
@@ -172,37 +193,58 @@ const FString& BCOnline::GetVersion()
 				Crc = FCrc::MemCrc32(Bytes.GetData(), Bytes.Num(), Crc);
 			}
 		}
-		// Unreal 5.8 and 5.9 do not understand each other either. Here it is said before anybody tries.
-		return FString::Printf(TEXT("%s-%d-%s-%08X"), *GetDefault<UGeneralProjectSettings>()->ProjectVersion, UBCOnlineSettings::Get().Protocol, *FEngineVersion::Current().ToString(EVersionComponent::Minor), Crc);
+		// Unreal 5.8 and 5.9 do not understand each other either: the engine itself refuses, with a number nobody understands. Here it is said before anybody tries.
+		return FString::Printf(TEXT("%s-%d-%s-%08X-%lld-%s"), *GetDefault<UGeneralProjectSettings>()->ProjectVersion, UBCOnlineSettings::Get().Protocol, *FEngineVersion::Current().ToString(EVersionComponent::Minor), Crc,
+			GetBuild().Key, *GetBuild().Value);
 	}();
 	return Version;
 }
 
+FString BCOnline::GetVersionText()
+{
+	const TPair<int64, FString>& Build = GetBuild();
+	if (Build.Key <= 0)
+	{
+		return FString();
+	}
+	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+	const FDateTime Time = FDateTime::FromUnixTimestamp(Build.Key);
+	return FString::Printf(TEXT("%d %s, %d:%02d (%s)"), Time.GetDay(), Months[Time.GetMonth() - 1], Time.GetHour(), Time.GetMinute(), *Build.Value);
+}
+
 FString BCOnline::ExplainVersions(const FString& Guest, const FString& Host)
 {
-	const auto Protocol = [](const FString& Version)
+	TArray<FString> Mine;
+	TArray<FString> Theirs;
+	Guest.ParseIntoArray(Mine, TEXT("-"), false);
+	Host.ParseIntoArray(Theirs, TEXT("-"), false);
+	const auto Part = [](const TArray<FString>& Of, int32 Index) { return Of.IsValidIndex(Index) ? Of[Index] : FString(); };
+#if WITH_EDITOR
+	const FString Cure = TEXT("Both of you: close the game and double-click Update and Play.");
+#else
+	const FString Cure = TEXT("Copy the app from the computer with the newer one to the other, so that both have the same.");
+#endif
+	if (Part(Mine, 2) != Part(Theirs, 2))
 	{
-		TArray<FString> Parts;
-		Version.ParseIntoArray(Parts, TEXT("-"), false);
-		return Parts.Num() > 1 ? FCString::Atoi(*Parts[1]) : 0;
-	};
-	if (Protocol(Guest) < Protocol(Host))
-	{
-		return TEXT("Your copy of the game is older than the host's, so you cannot play together yet. Copy the game from the host's computer to this one and start it again.");
+		return FString::Printf(TEXT("Your game was made with Unreal %s and your friend's with %s, and those can't play together. Both computers need the same one, or the same app."), *Part(Mine, 2).Left(8), *Part(Theirs, 2).Left(8));
 	}
-	if (Protocol(Guest) > Protocol(Host))
+	// The time of the commit; for copies from before it was in there, the protocol.
+	int64 Me = FCString::Atoi64(*Part(Mine, 4));
+	int64 Friend = FCString::Atoi64(*Part(Theirs, 4));
+	if (Me == Friend)
 	{
-		return TEXT("The host's copy of the game is older than yours, so you cannot play together yet. Copy the game from this computer to the host's and start it again there.");
+		Me = FCString::Atoi64(*Part(Mine, 1));
+		Friend = FCString::Atoi64(*Part(Theirs, 1));
 	}
-	return TEXT("Your copy of the game is not the same as the host's, so you cannot play together yet. Copy the game from one computer to the other, so that both have the same one.");
+	return (Me < Friend ? TEXT("Your friend has a newer version of the game. ") : Me > Friend ? TEXT("Your friend has an older version of the game. ") : TEXT("Your friend's game isn't quite the same as yours. ")) + Cure;
 }
 
 FString BCOnline::ExplainBlocked()
 {
 #if PLATFORM_MAC
-	return TEXT("This Mac does not let the game reach other computers. Check that Wi-Fi is on. Then open System Settings, Privacy & Security, Local Network, and switch this game on.");
+	return TEXT("This Mac isn't letting the game reach other computers. Check that Wi-Fi is on. Then open System Settings, Privacy & Security, Local Network, and switch this game on.");
 #else
-	return TEXT("This computer cannot reach the home network. Check the cable or the Wi-Fi, and that the firewall lets the game through.");
+	return TEXT("This computer can't reach the home network. Check the cable or the Wi-Fi, and that the firewall lets the game through.");
 #endif
 }
 

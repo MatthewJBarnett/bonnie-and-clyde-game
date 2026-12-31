@@ -58,7 +58,7 @@ class ABCSaxGame : public ABCMinigameSession
 
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	virtual FString GetJoinPrompt() const override { return TEXT("Sit in with your horn"); }
+	virtual FString GetJoinPrompt() const override { return TEXT("Play with the band"); }
 	virtual int32 GetMaxPlayers() const override { return 6; }
 	virtual FString GetHelp(bool bGamepad) const override;
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;

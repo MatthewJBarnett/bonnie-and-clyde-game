@@ -16,7 +16,7 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
   st('collect',{keys:['meat','tube'],objective:'Get liver from the diner, and a bicycle tube from the scrapyard'}),
   pick('The two pistols go into the bicycle tube, so they stay dry. Does Bonnie put in a letter as well?',[
    ['note','Put in a note for Raymond, so he knows the day and the place','',{st_note_in_tube:true}],
-   ['plain','Put in no note. If the guards find it, they must not learn anything','',{}]]),
+   ['plain','Put in no note. If the guards find it, they will learn nothing','',{}]]),
   go(R('eastham_culvert',-60),'Drive to the prison farm with your lights off',{inVehicle:true,checkpoint:true,music:'tension'}),
   use(R('eastham_culvert',-38,7),'Throw the liver to the dogs','Two guard dogs are tied to a long wire. Give them the meat, so they do not bark',{hold:0,spawn:[ped('kennel','guard',F('eastham_culvert',16,14),{name:'Dog sergeant',behavior:'wander'})]}),
   st('sneak',{at:'eastham_culvert',detectors:['kennel'],objective:'Bonnie: crawl to the small bridge over the ditch without being seen',failIf:[{detected:true}],limp:true}),

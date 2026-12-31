@@ -68,7 +68,7 @@ export default withCrew([
     clyde: Be glad they don't know your name, Ray. The police don't know it either.
     > any
     > nelson: You want a name in the paper? They call me "Baby Face" in there. You can have it.
-     > dillinger: Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street any more.
+     > dillinger: Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street anymore.
      > kelly: I know how you feel, Raymond. I'd hate it if they left my name out. But the police don't know who you are, and that's worth something.
     ray: I want people to know it. So I wrote to the Dispatch, and a reporter named Opal Reeves answered. "Interveiw. Palace Movie House, six o'clock, third row. Wear something we will know you by."
     bonnie: You told a newspaper who you are and where to write to you?
@@ -1093,8 +1093,8 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    jump('teller'),
    label('split'),
    talk(L(`ray: You're throwing me out?
-    clyde: You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you any more. Here's your share.
-    > any: You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you any more. Here's your share.
+    clyde: You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you anymore. Here's your share.
+    > any: You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you anymore. Here's your share.
     ray: I wouldn't have done it. I came down here this morning and I knew I couldn't.
     bonnie: I hope that's true, Ray.
     > any`),{with:'ray'}),

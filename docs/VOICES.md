@@ -232,63 +232,70 @@ The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-
 **What fits.** 134,153 characters of the story and Grapevine took about 104,000 credits, so 0.77 a character, with the second takes. Of 170,000 credits, 30,000 stay as the reserve and 14,000 go to the street. That leaves 126,000 credits, about 160,000 characters.
 | | Characters | About credits | Who hears it |
 |---|---|---|---|
-| 1. The three jobs of the Grapevine game, all ten characters | 31030 | 23900 | everybody |
-| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40862 | 31500 | everybody, because no player speaks in them |
-| 3. Side jobs in the order of the first five hours, with Clyde and Bonnie. Ready: `sm_robbery_paste`, `sm_driving_02` | 9939 | 7700 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
-| Still free, for about 16 more jobs of the third kind | about 78169 | about 60200 | |
+| 1. The three jobs of the Grapevine game, all ten characters | 30942 | 23800 | everybody |
+| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40733 | 31400 | everybody, because no player speaks in them |
+| 3. 17 side jobs in the order of the first ten hours (`docs/unreal/first-hour.md`), with Clyde and Bonnie | 80738 | 62200 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
+| Together | 152413 | 117400 | |
 
-**Waiting:** `sm_driving_01`, `sm_robbery_yoder`, `sm_people_burial`, `sm_dustbowl_scarecrow` are still being changed, and the order of the first five hours is not fixed (`docs/unreal/first-hour.md`). The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone.
+The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone. If the credits run out sooner, stop after a whole job.
 
-**Voice sheet.** 132 people. 118 share 37 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, Raymond, W.D. or Henry. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
+**Voice sheet.** 205 people. 186 share 39 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, W.D. or Henry; Raymond keeps his own. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
 | Voice | People (age: manner) |
 |---|---|
-| Alex Southern Calm | Leland Frye (38: worried, resigned); A listener (38: doubts it); Eugene Tarrant (31: freezing, embarrassed) |
-| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie) |
-| Brother Wayne Hudson | Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice) |
-| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Ice man (50: out of breath, generous); Pump man (45: suddenly polite) |
-| Clayton of Verified It Happened | Man in the crowd (35: excited); Mr. Lionel Tweed (41: confidential, oily); Shareholder 2 (40: stern, fair) |
-| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Elbert Nance (33: tired after the night shift) |
-| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared) |
-| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Churchgoer 1 (35: frightened, shouts) |
-| Dale Brinley | Emil Wendt (64: indignant, near tears); A third listener (62: dry); Mr. Ambrose Pettibone (62: grave, out of breath from work); Clovis Hartnett (63: stubborn, fair) |
-| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); Joplin policeman (45: shouts) |
-| Dusty - Southern American Male | Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts) |
-| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); Hank Dillard (58: rumbles, slow) |
+| Alex Southern Calm | Leland Frye (38: worried, resigned); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Arlo Finney (36: exact, frightened, brave in the end); Man with an umbrella (39: cowardly) |
+| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie); Neighbor with a lamp 2 (38: whispers) |
+| Brother Wayne Hudson | Pike Mulvey, stagehand (55: grumbling, then bursts out); Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice); Brother Josiah Pike (49: loud, angry) |
+| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Gil Sprague, night foreman (46: defensive, then beaten); Harp Mosley (49: bitter, then determined); Pump man (45: suddenly polite) |
+| Clayton of Verified It Happened | Man in the crowd (35: excited); Dwight Ashlock (44: moved, holds it back); A rider from the Double R (48: quiet, sad); Dutch Renner (44: excited, false); Man in the first bed (40: weak, furious); Shareholder 2 (40: stern, fair) |
+| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Dean Nance (27: in a hurry); Officer Burl Stacey (31: dutiful); Man in a striped prison uniform (30: out of breath, whispers) |
+| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared); Night hand (24: whispers); Fairground tough 2 (24: frightened); Sawdust Ames (28: scared); Boy in the second bed (14: hopeful); Leo Marsh (21: scared, then brave); Nate Broussard (23: tired, honest); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
+| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Dr. Irene Voss (38: short, tired, exact); Cora Bell (34: relief and anger); Neighbor with a lamp 1 (50: whispers); Churchgoer 1 (35: frightened, shouts) |
+| Dale Brinley | Colonel Thaddeus Dade (58: market crier; whispers when found out); Emil Wendt (64: indignant, near tears); A third listener (62: dry); Clovis Hartnett (63: stubborn, fair); Deacon Slats (58: calm, watchful) |
+| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); A man from the city (40: sure of himself, then not); Virgil Amos (46: bitter, ashamed of it); Mr. Lionel Tweed (41: confidential, oily); Man reading a program 1 (41: whispers); Levee patrolman (44: shouts); Company guard (38: shouts) |
+| Dusty - Southern American Male | Finn (45: slow, puzzled); Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts); Fairground tough 1 (30: whispers); Collector (40: cold); Creditor (38: furious); Loader (33: busy) |
+| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A neighbor with a rope (55: calm threat); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); A voice in a doorway (60: ashamed); Hank Dillard (58: rumbles, slow); Miner (58: cannot believe it) |
 | Elliot Quick - Fast and Clear | Mr. J. Alvah Prine (29: eager, fast); Cyril Stope (36: fairground voice, then ashamed); Sparks Delgado (28: fast, delighted); Jeb Moon (36: salesman's voice, worn out under it) |
-| Felix Lammardo - Persuasive & Engaging | Colonel Thaddeus Dade (58: market crier; whispers when found out); Professor Alonzo Dent (55: grand, false); Mr. Loomis, auctioneer (50: auctioneer's speed); Ernest Pickard (45: boasts) |
+| Felix Lammardo - Persuasive & Engaging | Mr. Crisp (43: friendly, false; whines when caught); Professor Alonzo Dent (55: grand, false); Ernest Pickard (45: boasts); Bandleader (44: shouts over a band); Professor Vane (57: showman; honest at the end) |
 | Fred's Professional Voice Clone | Ted Mackey, announcer (40: big radio voice; small and frightened off the air); Leopold Fisk (39: cheerful, a little worried); Tully Banks (39: quiet here, he remembers his brother) |
-| Gravelly Charm | Released man (48: unused to speaking, slow) |
-| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); A neighbor with a rope (55: calm threat); A rider from the Double R (48: quiet, sad); Shareholder 1 (50: angry) |
-| John, A Southerner | The Great Orsini (48: grand on the stage, lost without it); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Mr. Silas Crane (58: cold and correct, then caught out) |
-| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); Dixie Rowe (25: friendly, dead tired) |
-| Kim T. / Calm Guidance | Mabel Dunning (55: on the telephone: bright, firm, hurried); A lady of the church (57: cheerful, bossy); A woman with a hat in her hands (56: very quiet); Birdie Malone (59: rough, kind) |
-| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Hattie Yoder (53: brisk, gives orders) |
-| Money Mike | Mr. Crisp (43: friendly, false; whines when caught); Jack Rusk (40: out of breath, then ashamed) |
-| Nana Margaret - Little Old Lady, Clear | Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
-| Nick - Calm & Friendly | Dean Nance (27: in a hurry); Another listener (30: impressed); Man in a striped prison uniform (30: out of breath, whispers); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
-| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Virgil Amos (46: bitter, ashamed of it) |
-| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Lucian Fenn (55: silky, then shrill); Mr. Buford Raines (56: drunk, loud, then small) |
-| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Man with an umbrella (39: cowardly) |
-| Rain - Warm Southern Storyteller | Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
-| Ricky Johnson | Finn (45: slow, puzzled); Man in the gallery (40: shouts from far); A man from the city (40: sure of himself, then not); Man with a radio (44: drunk, then sorry) |
-| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Dell Roy Mapes (29: exhausted, ashamed) |
-| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); Edna Kessler (47: exact, dignified); Nurse Colley (39: worn out, exact); Constance Whitlock (44: careful, polite, ashamed) |
-| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow) |
-| Shaun G. | Pike Mulvey, stagehand (55: grumbling, then bursts out); Mr. Walter Ives (54: fussy, reads aloud); Clem Yoder (56: gentle) |
-| Shelton | Capt. Roy Teller (49: smooth, smiling, a threat under it); A judge's cousin (50: frightened for his name); Man in grey gloves (47: soft, very polite, means it); Homer Boatright (52: low, hungry, shy) |
-| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); A soprano (35: trained voice, frightened); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
-| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); Dwight Ashlock (44: moved, holds it back) |
+| Gravelly Charm | Knuckles Doyle (50: gravelly, a little Irish); Alvin Stubb (52: nervous about fire); Released man (48: unused to speaking, slow) |
+| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); Mr. Loomis, auctioneer (50: auctioneer's speed); Homer Boatright (52: low, hungry, shy); Worshipper (50: shocked); Ice man (50: out of breath, generous); Shareholder 1 (50: angry) |
+| John, A Southerner | Capt. Roy Teller (49: smooth, smiling, a threat under it); Mr. Walter Ives (54: fussy, reads aloud); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Reverend Lucius Fairweather (50: grand, false); Mr. Buford Raines (56: drunk, loud, then small) |
+| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); June Hadley (27: kind, practical); A voice in the pipe (27: crying, far away); Dixie Rowe (25: friendly, dead tired) |
+| Kim T. / Calm Guidance | A lady of the church (57: cheerful, bossy); Augusta Bell (61: circus voice gone soft; proud of her old lion); Sister Odessa (58: calm, firm); Birdie Malone (59: rough, kind) |
+| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Duchess (60: a lioness: recorded as an animal sound, or left out); Hattie Yoder (53: brisk, gives orders); Mrs. Ottoline Krebs, first prize (55: very proud) |
+| Miranda Cajun Accent | Celeste Fontenot (32: grief, then fury) |
+| Modern Alpha Texan | Raymond Hamilton (20: vain, then alarmed) |
+| Money Mike | Jack Rusk (40: out of breath, then ashamed) |
+| Nana Margaret - Little Old Lady, Clear | Granny Fitch (74: sharp, dry); Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
+| Nick - Calm & Friendly | Elbert Nance (33: tired after the night shift); Another listener (30: impressed); Taxi driver (35: pleased); Ennis Fontenot (35: sheepish, warm); Roughneck 1 (34: shouts); Luther Bell (37: wakes from bad dreams; ashamed) |
+| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Joplin policeman (45: shouts); Sheriff Amos Kern (53: slow, suspicious, fair); Oil field constable (50: dry); Man reading a program 2 (47: whispers) |
+| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Mr. Ambrose Pettibone (62: grave, out of breath from work); Lucian Fenn (55: silky, then shrill); Mr. Alonzo Weems (54: correct, cold); Superintendent Amory Kell (56: used to being obeyed) |
+| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); A listener (38: doubts it); Ellery Quill (39: whining, guilty) |
+| Rain - Warm Southern Storyteller | Mabel Dunning (55: on the telephone: bright, firm, hurried); Edna Kessler (47: exact, dignified); A woman with a hat in her hands (56: very quiet); Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
+| Ricky Johnson | Man in the gallery (40: shouts from far); Neck Hollis (42: bored); Dell Rooker (41: nasty, then lost in the dark); Eben Fitch (47: has not spoken to anybody for years); Doyle bookmaker (40: suspicious); Man at the checkers table (42: cheerful, slow to understand); Earl Tolbert (45: loud, a coward); Man with a radio (44: drunk, then sorry) |
+| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Eugene Tarrant (31: freezing, embarrassed); Roughneck 2 (28: furious); Usher with a rope (30: polite); Dell Roy Mapes (29: exhausted, ashamed) |
+| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); A soprano (35: trained voice, frightened); Nurse Colley (39: worn out, exact); Mags "Magpie" Holloway (33: quick, fearless); Constance Whitlock (44: careful, polite, ashamed) |
+| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow); Mr. Tuttle, the foreman (48: hard, bored) |
+| Shaun G. | Clem Yoder (56: gentle) |
+| Shelton | The Great Orsini (48: grand on the stage, lost without it); A judge's cousin (50: frightened for his name); Man in gray gloves (47: soft, very polite, means it); Kansas City Man (45: polite threat); Mr. Silas Crane (58: cold and correct, then caught out); Virgil Odom (51: frightened) |
+| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
+| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); A voice from the back (45: muffled, panicking); Remy Thibodeaux (43: easy, Louisiana, enjoys a trick); Wes Tolliver (32: cheerful, shouts over an engine); Townsman (48: overjoyed) |
 | Wallace Midwest Older Conversational | Cap Purdy (71: announces the trains; quiet when he speaks of his daughter); Ned Ferris (67: almost whispers) |
 
-14 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
+19 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
 | Person | Look for | Lines |
 |---|---|---|
 | Tiny Mazur | very deep, very polite, 33 | 5 |
 | Lupe Ortega | Mexican Texan, 33, quick, light accent | 3 |
 | Doña Chavela | Mexican Texan, 72, light accent | 1 |
 | Lonnie Tate | Black Texan, 22, talks fast | 4 |
-| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 10 |
-| Cecil Monroe | Black Texan, very deep, formal, precise | 5 |
+| Cecil Monroe | Black Texan, very deep, formal, precise | 9 |
+| Moses Tate | Black Texan, 58, soft, amused | 15 |
+| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 13 |
+| Calvin Tate | Black Texan, 27, slow and sunny | 7 |
+| Anton Lindqvist | Swedish tailor, 63, precise, light accent | 1 |
+| Nell Ortega | Mexican Texan, 41, warm, light accent | 2 |
+| Big Stan Kowalski | Polish miner, 45, deep, light accent, no comedy | 9 |
 | Deacon Shaw | Black Texan, deep, slow, church voice | 6 |
 | Isaiah Booker | Black farmer, a schoolteacher's patience | 11 |
 | Mae Caldwell | Black Texan, low, says it once | 4 |
@@ -297,3 +304,145 @@ The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-
 | Ophelia Grant | Black bandleader, 38, proud, trained voice | 8 |
 | Trombone | Black musician, 30, dry | 1 |
 | Drums | Black musician, 22, light | 1 |
+
+## To record again, with the next recording: American wording
+Sixteen recorded lines of the story say "turn round" or "round the block". Record them in the new words below, under the new file names. **The text in the game stays the old one until then**, or their scenes would murmur: when the takes lie in `recordings/`, run `node assets-src/audio/reword.mjs apply`, then `export-data.mjs`, `story-lines.mjs`, `voices.mjs` and `voices-check.mjs`. This list is not part of the final 50.
+| File | Who | New text |
+|---|---|---|
+| `vo_853312cc.wav` | emma | Don't turn around, Bonnie. There are fourteen policemen around our house. They think Clyde will come to see you today. |
+| `vo_b5b47c3f.wav` | clyde | No, you won't! Nobody else gets shot tonight! I'll drive around his wagon. |
+| `vo_4d7768e8.wav` | bonnie | You've been driving out there at night, Clyde. You go down that road, and you always turn around before you get to the gate. Why? |
+| `vo_a8d7397b.wav` | clyde | There's a baby's rattle under the seat, with a ribbon around it. It was a Christmas present. |
+| `vo_cf5f4728.wav` | clyde | I want to ask Nell if there's any news of Raymond. Bonnie, drive around the block with W.D., and pick me up here in five minutes. |
+| `vo_23938612.wav` | wd_jones | Clyde told us to keep driving around the block! |
+| `vo_1724e4c8.wav` | clyde | One of the policemen came around the house toward me. I thought he had a gun in his hand, and I shot him. It was only his hat. |
+| `vo_744c4fdf.wav` | slim | Don't turn around, miss. He's a policeman. He asked me about you, and about your car. |
+| `vo_dfdc9ee2.wav` | clyde | I know, W.D. Put a bandage around it, so Blanche doesn't have to see it. |
+| `vo_445d2ff5.wav` | farm_dog_man | They're in the woods now, all around your camp. If you've got friends in there, get them out. |
+| `vo_f35fe41f.wav` | clyde | W.D., wake up, and be very quiet. There are about a hundred policemen all around us, and they're waiting until it gets light. |
+| `vo_e92a08ed.wav` | bonnie | Then turn around! |
+| `vo_d48e3aa0.wav` | bonnie | Please turn around, Mama. Go home, quickly. |
+| `vo_b8b17cde.wav` | clyde | There's a police car. I'll drive around the block, and then we'll pick Henry up. |
+| `vo_68b1ece9.wav` | Newspaper, page nine | Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned around at the gate. |
+| `vo_7df310ea.wav` | clyde | Don't turn around, Bonnie. |
+
+Only the spelling is British in 9 more (neighbour, practised, licence, afterwards, towards). The voice is right; it shows in the subtitles.
+
+## Night list: not recorded yet
+The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, and the police file. Not part of the final list of 50 or of any other list.
+| Mission | Who | Text |
+|---|---|---|
+| `sm_gang_letter` | Cumie Barrow | You've been sitting there with that pencil for an hour, son. |
+| `sm_gang_letter` | Clyde | I'm writing to Bonnie, Mama. I don't know how to begin. |
+| `sm_gang_letter` | Cumie Barrow | Begin with her name. |
+| `sm_gang_letter` | Clyde | I've got that much. |
+| `sm_gang_letter` | Cumie Barrow | That's a good beginning. She'll like that better than an excuse. |
+| `sm_gang_letter` | Cumie Barrow | Is that true? |
+| `sm_gang_letter` | Clyde | Yes, Mama. |
+| `sm_gang_letter` | Cumie Barrow | Then leave it in. |
+| `sm_gang_letter` | Cumie Barrow | You went back there for her shoes? With all those men looking for you? |
+| `sm_gang_letter` | Clyde | She only has the one pair. |
+| `sm_gang_letter` | Cumie Barrow | They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury. |
+| `sm_gang_letter` | Clyde | So I can't mail it. |
+| `sm_gang_letter` | Cumie Barrow | No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you. |
+| `sm_gang_letter` | Clyde | I'll ask her. |
+| `sm_gang_letter` | Emma Parker | You have some nerve to come to this door. |
+| `sm_gang_letter` | Clyde | Yes, ma'am. Would you give her this on Sunday, Mrs. Parker? |
+| `sm_gang_letter` | Emma Parker | They search me when I go in. They look in my hat and in my shoes. If they find a letter from you, she'll stay in there, and I'll never be allowed to visit her again. |
+| `sm_gang_letter` | Clyde | Did she say anything about me? |
+| `sm_gang_letter` | Emma Parker | She asked if anybody had seen you. I said no. |
+| `sm_gang_letter` | Clyde | How is she? |
+| `sm_gang_letter` | Emma Parker | She's cold. She has no shoes, and they gave her a pair of slippers that belong to the county. What do you want me to say, Clyde? She's twenty-one, and she's in jail because of you. |
+| `sm_gang_letter` | Emma Parker | What did you write? |
+| `sm_gang_letter` | Clyde | It doesn't matter now. |
+| `sm_gang_letter` | Emma Parker | No. Go home, Clyde. Use the back way. |
+| `sm_gang_letter` | Emma Parker | She'll never get it. They'll keep it, if there's no name on it. |
+| `sm_gang_letter` | Clyde | Then maybe somebody will read it to her. |
+| `sm_gang_letter` | Emma Parker | Go home, Clyde. Use the back way. |
+| `sm_gang_letter` | Emma Parker | Are you going to carry that around with you? |
+| `sm_gang_letter` | Clyde | Until she can read it herself. |
+| `sm_gang_letter` | Emma Parker | Go home, Clyde. Use the back way. |
+| `sm_gang_wheel` | Tully Banks | There's a man at the Farmers Market who counts the money every night. He's alone, and he's old. |
+| `sm_gang_wheel` | Clyde | How many people do I need? |
+| `sm_gang_wheel` | Tully Banks | Two. One goes in, and the other one stays at the wheel with the engine running. Where's your girl? |
+| `sm_gang_wheel` | Clyde | She's away. |
+| `sm_gang_wheel` | Tully Banks | Then wait until she's back. |
+| `sm_gang_wheel` | Clyde | I can drive a car and rob a store, Tully. I'll just do one after the other. |
+| `sm_gang_wheel` | Clyde | Left here, or straight ahead? Bonnie always... Straight ahead. |
+| `sm_gang_wheel` | Clyde | Keep the engine running, honey. I'll be quick. Oh. There's nobody there. |
+| `sm_gang_wheel` | Man with a cash box | Don't shoot! It's only eleven dollars! It rained all week! |
+| `sm_gang_wheel` | Clyde | Hold the sack open, Bonnie. |
+| `sm_gang_wheel` | Man with a cash box | Who are you talking to, mister? |
+| `sm_gang_wheel` | Clyde | Nobody. Put it in my hat. |
+| `sm_gang_wheel` | Clyde | Drive, Bonnie! Go! |
+| `sm_gang_wheel` | Clyde | Which way now? You had the map. I had the wheel, and you had the map. |
+| `sm_gang_wheel` | Clyde | This is the cement works. The road ends here. She would have said, "Left, Clyde. I told you so a mile ago." |
+| `sm_gang_wheel` | Emma Parker | You're wet. What do you want? |
+| `sm_gang_wheel` | Clyde | How is she, Mrs. Parker? |
+| `sm_gang_wheel` | Emma Parker | She writes poems on the backs of old court papers. She's thin. |
+| `sm_gang_wheel` | Clyde | This is for her. For a lawyer. |
+| `sm_gang_wheel` | Emma Parker | Is it stolen? |
+| `sm_gang_wheel` | Clyde | Yes, ma'am. |
+| `sm_gang_wheel` | Emma Parker | Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand before a jury in slippers. |
+| `sm_gang_wheel` | Clyde | She likes red ones. |
+| `sm_gang_wheel` | Emma Parker | They'll be brown, Clyde. |
+| `sm_gang_wheel` | Clyde | Good night, Mrs. Parker. |
+| `sm_gang_wheel` | Emma Parker | Good night. Don't come back until she's home. |
+| `sm_gang_third_floor` | Nell Ortega | Emma was here. The jury meets on June seventeenth. |
+| `sm_gang_third_floor` | Clyde | I know. I'm going to look at that jail again tonight. |
+| `sm_gang_third_floor` | Nell Ortega | You have been there twice, Clyde. It has not changed. |
+| `sm_gang_third_floor` | Clyde | Maybe I missed something. |
+| `sm_gang_third_floor` | Nell Ortega | And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home. |
+| `sm_gang_third_floor` | Clyde | Two at the front. One on the stairs, and one on every floor. It was the same the last time, and the time before. |
+| `sm_gang_third_floor` | Clyde | That door was wood when I got out of here. Now it's steel. They changed it because of me. |
+| `sm_gang_third_floor` | Clyde | That's her. That's the song she sings when she's washing dishes. |
+| `sm_gang_third_floor` | A guard inside | Quiet up there! It's midnight! |
+| `sm_gang_third_floor` | A voice from the third floor | It's only a song. |
+| `sm_gang_third_floor` | Clyde | Bonnie! |
+| `sm_gang_third_floor` | Guard in the alley | Who's there? Come out of there with your hands up! |
+| `sm_gang_third_floor` | A voice from the third floor | What was that? |
+| `sm_gang_third_floor` | A guard inside | Some drunk, Parker. Go to sleep. |
+| `sm_gang_third_floor` | Clyde | There isn't any way in. There never was one. |
+| `sm_gang_third_floor` | Clyde | Good night, honey. |
+| `sm_law_file` | Mabel Dunning | Close the door, dear. I'm going to do something that I've never done in thirty years. I'm going to repeat what I heard on the line. |
+| `sm_law_file` | Clyde | What did you hear? |
+| `sm_law_file` | Mabel Dunning | Every night a man at Police Headquarters calls the other towns and reads to them from a file. It's a file on you. |
+| `sm_law_file` | Bonnie | What does it say? |
+| `sm_law_file` | Mabel Dunning | I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he drove the wrong car. He had two children with him, and they nearly shot him. |
+| `sm_law_file` | Clyde | And you want us to correct it? |
+| `sm_law_file` | whoever is there | And you want me to correct it? |
+| `sm_law_file` | Mabel Dunning | I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file lies in the room behind him. |
+| `sm_law_file` | Night officer | "The... sus... pect..." Where is the P? Who has moved the P? |
+| `sm_law_file` | Bonnie | You're putting it all back? |
+| `sm_law_file` | Clyde | I only wanted to know. |
+| `sm_law_file` | Bonnie | Is that all? There's hardly anything about us in here. |
+| `sm_law_file` | whoever is there | Is that all? There's hardly anything in here. |
+| `sm_law_file` | Clyde | Then he reads them the same half page every night. |
+| `sm_law_file` | Bonnie | They'll miss that page. |
+| `sm_law_file` | Clyde | Tomorrow or the day after. Then they'll have to ask everybody who had a copy. |
+| `sm_law_file` | Clyde | Now they'll look for a car that we've never driven. |
+| `sm_law_file` | whoever is there | Now they'll look for a car that I've never driven. |
+| `sm_law_file` | Bonnie | I hope that nobody drives one like it. |
+| `sm_law_file` | Clyde | By breakfast they'll all be driving to the wrong town. |
+| `sm_law_file` | Bonnie | And whoever looks like us there will have a bad day. |
+| `sm_law_file` | whoever is there | And whoever looks like me there will have a bad day. |
+| `sm_law_file` | Captain Roy Teller | Write this down. "The robbery on Worth Street on Tuesday was the work of the Barrow gang." |
+| `sm_law_file` | Night officer | But the storekeeper didn't describe anybody from the Barrow gang, Captain. |
+| `sm_law_file` | Captain Roy Teller | Then leave out the storekeeper. |
+| `sm_law_file` | Night officer | Were there any other witnesses on Worth Street, sir? |
+| `sm_law_file` | Captain Roy Teller | Two of my men. They were there first. Type it, Plumb, and put it in the file. |
+| `sm_law_file` | Policeman going home | Good night, Plumb. Who's the new one? |
+| `sm_law_file` | Night officer | No idea. Nobody tells me anything. |
+| `sm_law_file` | Mabel Dunning | Well? Did you find the mistakes? |
+| `sm_law_file` | Bonnie | Yes. Captain Teller was putting in a new one while we stood there. |
+| `sm_law_file` | whoever is there | Yes. Captain Teller was putting in a new one while I stood there. |
+| `sm_law_file` | Mabel Dunning | And you left it all as it was? |
+| `sm_law_file` | Clyde | Yes, ma'am. If I change it, they stop somebody else. |
+| `sm_law_file` | Mabel Dunning | Then you're better than your file, dear. When I hear your names on the line again, I'll have some trouble with the connection. |
+| `sm_law_file` | Mabel Dunning | You took a page. They'll call the other towns tomorrow and ask for it. |
+| `sm_law_file` | Clyde | Will they get it? |
+| `sm_law_file` | Mabel Dunning | Not every town keeps things as well as I do. I'll be slow, but I can't be deaf. |
+| `sm_law_file` | Mabel Dunning | You put something in it that isn't true, didn't you? I can hear it in your voice. That's my work. |
+| `sm_law_file` | Clyde | They'll leave us alone for a few days. |
+| `sm_law_file` | whoever is there | They'll leave me alone for a few days. |
+| `sm_law_file` | Mabel Dunning | Yes. And they'll stop somebody else. I connect those calls, too. |

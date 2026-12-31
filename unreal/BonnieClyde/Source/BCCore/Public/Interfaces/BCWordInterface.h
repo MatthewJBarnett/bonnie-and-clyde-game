@@ -239,6 +239,8 @@ public:
 	virtual FName TownAt(const FVector& Where) const = 0;
 	/** The notes in one place, oldest first. */
 	virtual void GetFile(FName Node, TArray<FBCWordNote>& Out) const = 0;
+	/** Where the file of an office can be read now. False while nobody is near, or when the building has no desk. */
+	virtual bool GetDeskPlace(FName Office, FVector& Out) const { return false; }
 	/** How the office that looks after this point came to know somebody, step by step, in words. Empty when it does not. For telling players afterwards. */
 	virtual FString Explain(const FVector& Where, FName CastId) const = 0;
 	/** The same, kept for this player to read once they are safe. */

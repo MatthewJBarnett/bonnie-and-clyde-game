@@ -3,18 +3,18 @@ import {barks} from './_kit.js';
 export default barks(`
 @police
 > greet
-Good day. Are you folks just passing through?
+Are you folks just passing through?
 Drive slowly through town, please. There's a school here.
-Good day. Is everything all right?
+Is everything all right here?
 Hello. If you see anything strange, tell me about it.
 Don't leave your car unlocked. We've had three stolen this month.
 Do you live here, or are you visiting?
 Please keep moving. Don't block the sidewalk.
 Hello. I'm on duty until ten tonight.
 We've had some trouble with thieves, so watch your wallet.
-You can't park in front of the bank any more. It's a new rule.
+You can't park in front of the bank anymore. It's a new rule.
 Can I help you with something?
-Good day. Where are you staying?
+Where are you folks staying?
 > challenge
 Stop there. Take your hand out of your coat, slowly.
 Stop! I want to talk to you.
@@ -45,7 +45,7 @@ Get down on the ground! Now!
 They were here a minute ago. Search the street!
 Did anybody see which way they went?
 We've lost them, Sergeant.
-I can't see them any more!
+I can't see them anymore!
 Where did they go?
 They can't have gone far. Spread out!
 Which way did they go? Did you see?
@@ -76,7 +76,7 @@ My gun's empty!
 Give me a few seconds! I'm loading!
 > flank
 Go around the side and get behind them!
-I'll go round to the left!
+I'll go around to the left!
 I'm going around the back!
 You keep them here! I'll go behind them!
 Two of you, go around the other side!
@@ -217,10 +217,10 @@ Get indoors, please. There's lightning.
 There's a tree down on the road out of town. Go the other way.
 @guard
 > greet
-Good day. Can I help you?
-Good day. Please don't stand in front of the door.
+Can I help you?
+Please don't stand in front of the door.
 The manager's at his desk, if you want to see him.
-Good day. The line starts over there.
+The line starts over there.
 Please put your cigarette out before you go in.
 Are you here on business?
 Hello. I have to ask everybody what they're here for.

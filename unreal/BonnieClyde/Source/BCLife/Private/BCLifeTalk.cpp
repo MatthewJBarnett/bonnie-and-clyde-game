@@ -250,18 +250,18 @@ FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& K
 	case EBCDeed::Assault: What = FString::Printf(TEXT("%s beat %s %s"), *Who, *Whom, *Where); break;
 	case EBCDeed::Murder: What = FString::Printf(TEXT("%s killed %s %s"), *Who, *Whom, *Where); break;
 	case EBCDeed::OfficerKilled: What = FString::Printf(TEXT("%s shot an officer %s"), *Who, *Where); break;
-	case EBCDeed::Arson: What = FString::Printf(TEXT("%s burnt down %s"), *Who, PlaceText.IsEmpty() ? TEXT("a house") : *PlaceText); break;
+	case EBCDeed::Arson: What = FString::Printf(TEXT("%s burned down %s"), *Who, PlaceText.IsEmpty() ? TEXT("a house") : *PlaceText); break;
 	case EBCDeed::Explosion: What = FString::Printf(TEXT("%s set off dynamite %s"), *Who, *Where); break;
-	case EBCDeed::RunOver: What = FString::Printf(TEXT("%s ran down %s %s and never slowed"), *Who, *Whom, *Where); break;
+	case EBCDeed::RunOver: What = FString::Printf(TEXT("%s ran over %s %s and didn't stop"), *Who, *Whom, *Where); break;
 	case EBCDeed::HostageTaken: What = FString::Printf(TEXT("%s took a hostage %s"), *Who, *Where); break;
-	case EBCDeed::HostageFreed: What = FString::Printf(TEXT("%s let a hostage go %s, without a scratch"), *Who, *Where); break;
-	case EBCDeed::Kindness: What = FString::Printf(TEXT("%s gave money to %s, and asked for nothing"), *Who, Victim ? *Whom : TEXT("folks who had none")); break;
+	case EBCDeed::HostageFreed: What = FString::Printf(TEXT("%s let a hostage go %s, and the hostage wasn't hurt"), *Who, *Where); break;
+	case EBCDeed::Kindness: What = FString::Printf(TEXT("%s gave money to %s and didn't want anything for it"), *Who, Victim ? *Whom : TEXT("folks who had none")); break;
 	case EBCDeed::Favour: What = FString::Printf(TEXT("%s did right by %s"), *Who, *Whom); break;
 	case EBCDeed::Threat: What = FString::Printf(TEXT("%s pulled a gun on %s"), *Who, *Whom); break;
 	case EBCDeed::Escape: What = FString::Printf(TEXT("%s got clean away from the police"), *Who); break;
 	case EBCDeed::Arrest: What = FString::Printf(TEXT("they locked up %s"), *Who); break;
 	case EBCDeed::Betrayal: What = FString::Printf(TEXT("the police knew just where to look for %s"), *Who); break;
-	case EBCDeed::Informer: What = FString::Printf(TEXT("%s has been on the telephone to the law"), *Whom); break;
+	case EBCDeed::Informer: What = FString::Printf(TEXT("%s called the police"), *Whom); break;
 	default: What = Public.Headline.IsEmpty() ? FString(TEXT("there has been some trouble")) : Public.Headline.ToLower(); break;
 	}
 	const float Ago = Now() - Public.Hours;
@@ -298,7 +298,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 				Mine.Warned.Add(Fact->Public.Victim);
 				Raise(TEXT("BC.Event.Life.Warned"), Player.Pawn, Resident.Body.Get(), Resident.Position, Fact->Public.Victim);
 				const bool bStillTime = Tips.ContainsByPredicate([&](const FBCTip& Tip) { return Tip.Fact == Known.Fact; });
-				return FString::Printf(TEXT("Listen to me. %s has been on the telephone, and it was about you. %s"), Informer ? *Informer->Name : TEXT("Somebody"), bStillTime ? TEXT("Do not be here when they come.") : TEXT("Mind what you say there."));
+				return FString::Printf(TEXT("Listen to me. %s called the police and told them about you. %s"), Informer ? *Informer->Name : TEXT("Somebody"), bStillTime ? TEXT("Leave before they get here.") : TEXT("Be careful what you say there."));
 			}
 		}
 	}
@@ -308,7 +308,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 	if (!Lodging.IsNone() && Opinion >= 0.f && !Resident.SaidAbout.Contains(Room) && Word().TownAt(DoorOf(Lodging)) == Word().TownAt(Resident.Position))
 	{
 		Resident.SaidAbout.Add(Room);
-		return FString::Printf(TEXT("There's a quiet man taken a room at %s. Pays in advance. He doesn't ask about people. He asks what they drive."), *BCLife::PlaceName(this, Lodging));
+		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceName(this, Lodging));
 	}
 	const FString Tale = FMath::FRand() < 0.4f ? LegendState()->GetRumour(Word().TownAt(Resident.Position), FMath::Rand()) : FString();
 	if (!Tale.IsEmpty())
@@ -384,7 +384,7 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 	}
 	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Body))
 	{
-		SayAloud(*Resident, TEXT("WHAT? SPEAK UP! MY EARS ARE RINGING!"));
+		SayAloud(*Resident, TEXT("I can't hear you! My ears are still ringing!"));
 		return true;
 	}
 	const bool bFirst = !Resident->Met.Contains(Player->CastId);
@@ -463,7 +463,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 			FBCItemInfo Info;
 			Economy->GetItemInfo(Favour.Item, Info);
 			const FString Wish = Favour.Count > 1 ? FString::Printf(TEXT("%d x %s"), Favour.Count, *Info.Name) : Info.Name;
-			Add(TEXT("give"), Have >= Favour.Count ? FString::Printf(TEXT("Here: %s"), *Wish) : FString::Printf(TEXT("I am still looking for it: %s"), *Wish), Have >= Favour.Count);
+			Add(TEXT("give"), Have >= Favour.Count ? FString::Printf(TEXT("Here: %s"), *Wish) : FString::Printf(TEXT("I'm still looking for it: %s"), *Wish), Have >= Favour.Count);
 		}
 		else if (Resident.Favour == EBCFavourStage::Asked && Favour.Kind == TEXT("money"))
 		{
@@ -475,7 +475,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 			return Secret.Find == EBCSecretFind::Trust && IsOpen(Secret.Gate) && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
 		}))
 	{
-		Add(TEXT("secret"), TEXT("Something is on your mind"));
+		Add(TEXT("secret"), TEXT("You look worried. What's wrong?"));
 	}
 	Add(TEXT("news"), TEXT("What have you heard?"));
 	if (Person.Traits.Need >= 0.6f && !Resident.SaidAbout.Contains(TEXT("alms")))
@@ -494,16 +494,16 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	});
 	if (Hold)
 	{
-		Add(TEXT("blackmail"), TEXT("I know what you did, and what it is worth"));
+		Add(TEXT("blackmail"), TEXT("I know what you did. Pay me, or I'll tell everybody"));
 	}
 	if (Resident.SilentUntil < Time && (Player.Heat >= 1.f || bHarm) && Opinion < 40.f)
 	{
 		if (Person.PriceCents > 0 || Person.Traits.Lawful < 0.7f)
 		{
 			const int32 Price = PriceOfSilence(Person);
-			Add(TEXT("silence"), FString::Printf(TEXT("You never saw me (%s)"), *BCLife::Money(Price)), Purse >= Price);
+			Add(TEXT("silence"), FString::Printf(TEXT("Don't tell anybody you saw me (%s)"), *BCLife::Money(Price)), Purse >= Price);
 		}
-		Add(TEXT("threaten"), TEXT("You never saw me. Understand?"));
+		Add(TEXT("threaten"), TEXT("Don't tell anybody you saw me, or you'll be sorry"));
 	}
 	if (const IBCMindInterface* Minds = IBCMindInterface::Get(this))
 	{
@@ -641,7 +641,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 	{
 		Resident->SaidAbout.Add(FName(*(TEXT("sorry_") + Player.CastId.ToString())));
 		Shift(*Resident, Player.CastId, 16.f + 16.f * Person.Traits.Kind);
-		Answer = Person.Traits.Proud > 0.55f ? TEXT("I will take it, because it is mine. Do not think it makes us even.") : TEXT("Well. Most of them never come back. I will not forget that either.");
+		Answer = Person.Traits.Proud > 0.55f ? TEXT("I'll take it, because it's mine. But I haven't forgiven you.") : TEXT("I didn't think you'd come back and pay. Thank you. I'll remember it.");
 	}
 	else if (Option == TEXT("silence"))
 	{
@@ -649,7 +649,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 		{
 			Resident->SilentUntil = Now() + 60.f;
 			Tips.RemoveAll([&](const FBCTip& Tip) { return Tip.Resident == Person.Id && Tip.CastId == Player.CastId; });
-			Answer = TEXT("Saw who? I have been looking at this wall all day.");
+			Answer = TEXT("Don't worry. I didn't see you.");
 		}
 	}
 	else if (Option == TEXT("threaten"))
@@ -678,7 +678,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 				Shift(*Resident, Player.CastId, -40.f);
 				if (Person.Traits.Brave > 0.7f && Person.Traits.Lawful > 0.5f)
 				{
-					Answer = TEXT("Tell them. Tell all of them. I would rather have it said than pay you for it.");
+					Answer = TEXT("Then tell everybody. I won't pay you.");
 				}
 				else
 				{
@@ -686,7 +686,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 					Player.State->AddMoney(Cents);
 					Resident->SilentUntil = Now() + 30.f;
 					Tell(Player, FString::Printf(TEXT("%s, for silence"), *BCLife::Money(Cents)), false);
-					Answer = TEXT("Take it. Take it and do not come back with another story.");
+					Answer = TEXT("All right, take the money. But don't ever ask me again.");
 				}
 				break;
 			}
@@ -700,7 +700,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 		{
 			Combatant->Heal(Combatant->GetMaxHealth());
 			Raise(TEXT("BC.Event.Life.Tended"), Player.Pawn, Resident->Body.Get(), Resident->Position, Person.Id, static_cast<float>(Price));
-			Answer = TEXT("Hold still. There. Keep it dry, keep it clean, and I never saw you.");
+			Answer = TEXT("Hold still. There, it's bandaged. Keep it dry and clean. I won't tell anybody you were here.");
 		}
 	}
 	else if (Option == TEXT("hide"))
@@ -709,7 +709,7 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 		{
 			return;
 		}
-		Answer = TEXT("Not here. Not now. They are looking this way.");
+		Answer = TEXT("Not now. Somebody's watching us.");
 	}
 	if (Answer.IsEmpty())
 	{
@@ -759,7 +759,7 @@ void UBCLifeSubsystem::EndTalk(FName CastId, bool bSayGoodbye)
 		Person->ReleaseCommand();
 		if (bSayGoodbye && FMath::FRand() < 0.5f)
 		{
-			SayAloud(*Resident, OpinionOf(*Resident, CastId) > UBCLifeSettings::Get().FriendAt ? TEXT("Mind how you go. I mean it.") : TEXT("Well. Good day to you."));
+			SayAloud(*Resident, OpinionOf(*Resident, CastId) > UBCLifeSettings::Get().FriendAt ? TEXT("Goodbye. Please be careful.") : TEXT("Goodbye."));
 		}
 	}
 }
@@ -811,7 +811,7 @@ bool UBCLifeSubsystem::Hide(FBCResidentState& Resident, const FBCLifePlayer& Pla
 		}
 	}
 	EndTalk(Player.CastId, false);
-	SayAloud(Resident, TEXT("In here. Down, and not a sound until I say."));
+	SayAloud(Resident, TEXT("Come in here and get down. Don't make a sound until I tell you."));
 	FBCLifeDealings& Mine = Dealings.FindOrAdd(Player.CastId);
 	Mine.HiddenBy = Resident.Data->Id;
 	Mine.HiddenSince = Seconds();
@@ -918,7 +918,7 @@ void UBCLifeSubsystem::StepHidden(float DeltaTime)
 		else if (Player->Heat > 0.f)
 		{
 			TheLaw->ClearHeat(Player->State);
-			Tell(*Player, TEXT("They have gone. You can come out."), false);
+			Tell(*Player, TEXT("They're gone. You can come out."), false);
 		}
 	}
 	for (const FName CastId : Out)

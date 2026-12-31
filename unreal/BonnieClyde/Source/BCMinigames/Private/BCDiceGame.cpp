@@ -66,7 +66,7 @@ bool ABCDiceGame::Setup()
 		Seat.Stack = State.Unit * 5;
 	}
 	StartBets(FirstPlayer());
-	Say(Shared.Seats.Num() > 1 ? TEXT("Seven or eleven wins. Two, three or twelve is craps.") : TEXT("Rattle them and somebody will come."));
+	Say(Shared.Seats.Num() > 1 ? TEXT("Seven or eleven wins. Two, three or twelve is craps.") : TEXT("Shake the dice, and somebody will come and play."));
 	return true;
 }
 
@@ -279,7 +279,7 @@ void ABCDiceGame::Land()
 		else
 		{
 			State.Point = static_cast<uint8>(Sum);
-			Say(FString::Printf(TEXT("%d is the point. %s needs it again before a seven."), Sum, *Name));
+			Say(FString::Printf(TEXT("The point is %d. %s has to roll it again before a seven."), Sum, *Name));
 			Hand(EBCDiceStage::Shoot, 20.0);
 		}
 		return;
@@ -291,7 +291,7 @@ void ABCDiceGame::Land()
 	}
 	else if (Sum == 7)
 	{
-		Say(FString::Printf(TEXT("Seven out. %s pays and passes the dice."), *Name));
+		Say(FString::Printf(TEXT("Seven out. %s loses and passes the dice."), *Name));
 		Settle(false);
 	}
 	else

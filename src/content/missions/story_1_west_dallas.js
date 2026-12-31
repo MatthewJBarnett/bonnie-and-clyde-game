@@ -299,8 +299,8 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the back door'}),
   label('watchman_awake'),
   cut('',[shot(HARDWARE,[10,3,14],'@watchman',4,`watchman: Hey! Who's there? Thieves! Thieves!`,{to:[-3,0,-3]}),
-   shot(HARDWARE,[-4,8,22],HARDWARE,3,`raymond: Why is that church bell ringing?
-    clyde: The watchman is waking up the whole town. Back to the car!`,{lookUp:3})],{music:'chase'}),
+   shot('@clyde',[2.4,1.7,-3.2],'@clyde',3,`raymond: Why is that church bell ringing?
+    clyde: The watchman is waking up the whole town. Back to the car!`,{near:HARDWARE,fov:36})],{music:'chase',place:[act('raymond',B(HARDWARE,-4.6,3.6),'clyde'),act('clyde',B(HARDWARE,-3.2,4.2),'raymond')]}),
   st('lose',{key:'posse_0',distance:90,objective:'The car is stuck in the mud. Run into the fields',heat:1,spawn:[ped('posse','farmer',R(HARDWARE,20),{name:'Townsman',count:4,spread:8,behavior:'hostile',weapon:'bat',faction:'civilian'})],failIf:[{kills:1}],say:`bonnie: My shoes are stuck in the mud, Clyde!
    clyde: Leave them! We have to go!`}),
   st('collect',{keys:['ml_a','ml_b'],objective:'There are mules in the farmer\'s yard. Take two of them',spawn:[prop('hitch','fence',B(HARDWARE,-60,44)),{...thing('ml_a','rope',B(HARDWARE,-60,44),'Halter rope of the first mule'),quest:true},{...thing('ml_b','rope',B(HARDWARE,-54,47),'Halter rope of the second mule'),quest:true}],say:`raymond: I'm not riding a mule! Everybody will laugh at me!

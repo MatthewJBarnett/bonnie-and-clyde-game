@@ -50,7 +50,7 @@ sm_bounty_dead_only:{tasks:[
  ['Walk into the Riverbank',job('two_dead_soup','Stand in the soup line and listen',['soup_0','Hold out a bowl',2],['soup_1','Ask who the man in the good coat is',2])],
  ['Photograph Mr. Crisp'],
  ['Reach Finn before',watch('Stand across the street, and watch the deputies',F('grapevine_bank',-14,18),5)],
- ['Climb up behind',watch('Stand across the street, and watch the deputies',F('grapevine_bank',-14,18),5)]],
+ ['Get behind the bank to the works',watch('Stand across the street, and watch the deputies',F('grapevine_bank',-14,18),5)]],
  then:[['Photograph Mr. Crisp','two_dead_soup',`soup_0: He offered me five dollars a day, and he asked if I had any family. Why would he ask me that?`,'You know why he asks. What do you tell the men in the line?',[
   ['"Don\'t take any work from him."',{sympathy:2}],['Nothing yet. He must not be warned',{fame:1}]]]]},
 sm_robbery_manna:{tasks:[

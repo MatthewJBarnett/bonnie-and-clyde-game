@@ -125,9 +125,10 @@ class Scene:
         for k in (0., 1.) if c['cam'].get('move') else (0.,):
             cam = s.camera(n, f, k)
             if cam is None: return 0, []
+            wide = n == 0 and not s.spots(n)[2] and len(who) == 1      # a view of the place while one person tells: the voice is enough
             words = [f'{cam.wall} is in the way'] if cam.share < .6 else []; points = 9 * len(words)
             for w in who:
-                p, t = judge(s.W, cam, w, s.pos, s.facing, s.talk, s.cars); points += p
+                p, t = (0, '') if wide else judge(s.W, cam, w, s.pos, s.facing, s.talk, s.cars); points += p
                 if p: words.append(f'{w} {t}')
             if points > worst[0]: worst = (points, words)
         return worst

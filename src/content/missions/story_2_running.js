@@ -149,7 +149,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
   st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Bring the water to the boy without being seen',failIf:[{detected:true}],onFail:{flags:{st_took_the_bat:true}}}),
   use('@fell_boy','Hold his head up','Give the boy the water',{hold:0,say:`fell_boy: They'll whip you if they see you helping me.
    clyde: They whip us anyway. Drink.`}),
-  ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow! Put that cup down and come here! Everybody else, stop working and watch what happens to a man who disobeys me!`,{near:'eastham_farm',fov:32}),shot('eastham_farm',[-30,12,50],'eastham_farm',4,`old_aubrey: Look at his hat, son. Just keep looking at his hat.`,{lookUp:1})],{flash:'white',music:'sorrow'})]]),
+  ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow! Put that cup down and come here! Everybody else, stop working and watch what happens to a man who disobeys me!`,{near:'eastham_farm',fov:32}),shot('@old_aubrey',[1.1,1.5,2.2],'@old_aubrey',4,`old_aubrey: Look at his hat, son. Just keep looking at his hat.`,{lookUp:1})],{flash:'white',music:'sorrow'})]]),
   jump('night'),
   label('cotton'),use('@fell_boy','Fill the boy\'s sack','Give the boy some of your cotton',{hold:0,say:`fell_boy: But that's yours. Now you don't have enough.
    clyde: You need it more than I do. I know what the whip feels like.`}),

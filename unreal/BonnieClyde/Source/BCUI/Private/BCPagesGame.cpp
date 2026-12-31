@@ -1560,7 +1560,7 @@ namespace
 			{
 				Page->AddSlot().AutoHeight().Padding(0.f, 1.f)
 				[
-					Button(TEXT("leave"), Words(FString::Printf(TEXT("%d.  Close this page and walk about"), Choice.Options.Num() + 1), EFace::Bold, 16.f, Cream, ETextJustify::Left, true), [this]() { Back(); }, true, EBCButton::Dark)
+					Button(TEXT("leave"), Words(FString::Printf(TEXT("%d.  Close this page and walk about"), Choice.Options.Num() + 1), EFace::Bold, 16.f, Cream, ETextJustify::Left, true), [this]() { WalkAbout(); }, true, EBCButton::Dark)
 				];
 			}
 			Page->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
@@ -1591,7 +1591,18 @@ namespace
 			}
 			else if (Choice.bOnlyAsked && Index == Choice.Options.Num())
 			{
-				Back();
+				WalkAbout();
+			}
+		}
+
+		void WalkAbout()
+		{
+			// It was opened from the menu, which would be left behind it.
+			const TWeakObjectPtr<UBCUISubsystem> Whole = UI();
+			Back();
+			if (Whole.IsValid())
+			{
+				Whole->ClosePage(EBCUIPage::None);
 			}
 		}
 

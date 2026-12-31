@@ -85,6 +85,13 @@ Still open:
 - Attaching a held person to the holder with movement disabled.
 - Directions of the moving pieces (`BCWeaponParts.cpp`): bolt handle up, barrels down, lever loop down and forward, magazine out. They follow from the notes of the artist and were not seen.
 
+## Everybody shows a hit
+- **Figures of the crowd** have no collision. `GetAimDirection` asks `FindCrowdOnRay`, and `Shoot` makes real up to three who stand in the line (`PromoteCrowdOnRay`) and a passing car with its driver (`PromoteTrafficOnRay`). `Equip` then calls `IBCAIPerson::CombatReady`, so that health and reactions exist before the bullet and not a frame later.
+- Every bullet and blow sends `HitReact`, also to people who take no damage (`SetDamageTakenScale` 0); the shooter gets the mark and the sound. An ordinary person falls at the first bullet in body or leg and gets up again; buckshot from under 7 m throws anybody over.
+- The dead are struck too (`TracePeople(..., bFallen)`) and are pushed. Orders and eyes still pass over them.
+- Without `DA_CombatVisuals` blood, dust, tracer, flash and sparks are plain coloured scraps instead of nothing. The own tracer is brighter and lasts at least 0.03 s.
+- Tests: `BC.Sandbox.ShootEveryone` (ten kinds of people at 5, 20 and 50 m, a tenth of a second) and `BC.Sandbox.ShootCrowd` (six passers-by of Grapevine, from the hip). Neither has run yet.
+
 ## Test plan
 Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.
 1. Shoot a running man at 40 m, and the driver of a passing car: hits land where they were seen. Repeat with lag 300: hits need a lead (350 ms limit).

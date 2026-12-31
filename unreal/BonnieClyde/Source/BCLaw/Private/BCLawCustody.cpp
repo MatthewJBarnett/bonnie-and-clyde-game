@@ -430,8 +430,8 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw, bool bShot)
 	Outlaw.Memory.Remove(Outlaw.Region);
 	Law.Courts().Spread(Outlaw.Id, TEXT("arrest"), 0.05f, 0.4f + Stars * 0.2f, Outlaw.LastSeen);
 	Law.Raise(TEXT("BC.Event.Law.Jailed"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, Outlaw.Id, Outlaw.SentenceLeft);
-	const FString Cost = FString::Printf(TEXT("You are free in %d seconds, or at once if you pay $%d."), FMath::CeilToInt32(Outlaw.SentenceLeft), Outlaw.Fine / 100);
-	Law.Say(bShot ? FString() : FString(TEXT("Jailer")), bShot ? TEXT("You were shot and passed out. The police took you to jail and took your guns. ") + Cost : FString::Printf(TEXT("%s arrested you. "), *Officer) + Cost, Outlaw.Id);
+	const FString Cost = FString::Printf(TEXT("You are free in %d seconds, or at once if you pay $%d. %s"), FMath::CeilToInt32(Outlaw.SentenceLeft), Outlaw.Fine / 100, *Outlaw.Booking.Taken);
+	Law.Say(bShot ? FString() : FString(TEXT("Jailer")), bShot ? TEXT("You were shot and passed out. The police took you to jail. ") + Cost : FString::Printf(TEXT("%s arrested you. "), *Officer) + Cost, Outlaw.Id);
 	PutInCell(Outlaw);
 }
 

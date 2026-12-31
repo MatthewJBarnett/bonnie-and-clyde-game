@@ -1692,12 +1692,17 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 		}
 	}
-	if (Info.Kind == EBCDamageKind::Pellet && Info.Distance < 700.f && Amount > 35.f && !bFinishes && !bPlayer && !GetVehicle())
+	if (bBullet && !bFinishes && !bPlayer && !bIsHeld && !GetVehicle())
 	{
 		if (IBCAIPerson* Struck = Cast<IBCAIPerson>(GetOwner()))
 		{
-			// A load of buckshot from a few steps away throws a man over.
-			Struck->KnockDown(Info.Direction * 260.0, 2.5f);
+			// Buckshot from a few steps away throws anybody over. An ordinary person falls at the first bullet in the body or the leg, and gets up again to run.
+			const bool bOrdinary = Struck->GetAIRole() == EBCAIRole::Civilian || Struck->GetAIRole() == EBCAIRole::Clerk;
+			const bool bClose = Info.Kind == EBCDamageKind::Pellet && Info.Distance < 700.f && Amount > 35.f;
+			if (bClose || (bOrdinary && Before > GetMaxHealth() * 0.95f && Amount > 12.f && (Info.Part == EBCBodyPart::Torso || Info.Part == EBCBodyPart::Leg)))
+			{
+				Struck->KnockDown(Info.Direction * (bClose ? 260.0 : 90.0), bClose ? 2.5f : 1.8f);
+			}
 		}
 	}
 	if (Info.Kind == EBCDamageKind::Explosion && Info.Distance < 320.f && Condition != EBCCondition::Dead)

@@ -149,3 +149,11 @@ Written on 31 December 2026, not compiled and not played.
 - **Shot down.** Whoever is not helped in time and has officers within 120 metres wakes up in the cell (`IBCLawInterface::CarryToCell`), and a job waits instead of failing. With no police near it is the doctor, as before, and alone the job has failed.
 - **A friend in handcuffs** can be freed for 24 seconds instead of 14 when more than one person plays. Hints say how to free a friend from handcuffs and from a cell.
 - **To measure:** alone after the bank, three stars: how many cars in five minutes (by calculation at most 48 before and 22 now, if every car is beaten at once), and whether 22 seconds are enough to reach a car.
+
+## In the cell nobody is held by a page, 31 December 2026 (by code; not compiled)
+**The likely cause of what the first player met:** the list of the cell counted as a question. It opened by itself, took the feet and the view, stayed after every answer, and came back 20 s after Esc, until the sentence was over.
+- Now only two things are questions: the officer's (8 s) and "Where is your hideout?" (15 s). Esc gives the harmless answer: go along, say nothing. Search, photograph and prints open no page.
+- The list of the cell (`law_cell`, `FBCUIChoice::bOnlyAsked`) opens only from the menu, "Ways out of jail". Its last line closes it. The screen says how long it still takes and what it costs.
+- In the small game a sentence is 35 s at most (`LongestSentence`).
+- **The guard for everything**, `ABCPlayerController::WatchStuck`: whoever blocks the keys says so in every frame; after about 10 s without that, or with locked feet and no reason, all is let go. The log says `Stuck: ...` and by whom.
+- Test: `Scripts/check_next.sh shot`.

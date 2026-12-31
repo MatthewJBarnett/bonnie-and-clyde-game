@@ -10,7 +10,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 2 | "It felt like I didn't know what was happening." | interface | open |
 | 3 | "It felt laggy, but maybe that was because I was loading multiple games at once." | speed | open |
 | 4 | "When I tried running my car into someone, they suddenly moved out of the way and then one person clipped through my car." | movement | open |
-| 5 | "When I shot someone, nothing happened." | shooting | open |
+| 5 | "When I shot someone, nothing happened." | shooting | mended on `next`, not compiled. Probable causes, from the code of `main`: beyond about 17 m passers-by are only figures without collision. Fired without aiming first, the bullet was aimed at the wall behind them and could pass beside them; and whoever became real through the bullet was set up one frame after it, which healed the wound and showed no jerk. Without imported combat pictures there was no blood and no track of the bullet; without a physics asset the dead stayed upright. The mark of a hit was missing with the HUD |
 | 6 | "When I died, I think I went to a jail but I couldn't move" | law | open |
 | 7 | "and then I had a dialogue tree that was impossible to get past and I couldn't do anything." | law | open |
 | 8 | "Lots more than this was broken. The whole game definitely felt janky in practically every place." | all | open |

@@ -1236,7 +1236,7 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 		bool bNear = false;
 		for (TActorIterator<APawn> It(World()); It && !bNear; ++It)
 		{
-			const IBCLawWitnessInterface* Badge = Cast<IBCLawWitnessInterface>(*It);
+			const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(*It);
 			bNear = Badge && Badge->IsLawman() && FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation()) < 8000.0;
 		}
 		if (bNear || Body->GetCondition() == EBCCondition::Down)
@@ -1315,7 +1315,7 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 		}
 		if (Count == -1 && T() > 3.0)
 		{
-			if (Screen->GetPage() != EBCUIPage::None || File->GetJail().Step == EBCBookStep::Question)
+			if (Screen->GetPage() == EBCUIPage::Choice || File->GetJail().Step == EBCBookStep::Question)
 			{
 				return EResult::No;
 			}
@@ -1326,7 +1326,7 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 	}
 	else if (Part == 6)
 	{
-		if (Screen->GetPage() != EBCUIPage::None)
+		if (Screen->GetPage() == EBCUIPage::Choice)
 		{
 			return EResult::No;
 		}

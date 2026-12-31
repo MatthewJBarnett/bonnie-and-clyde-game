@@ -577,7 +577,8 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 	const UWorld* World = GetWorld();
 	const FVector At = Place.GetLocation();
 	FHitResult Floor;
-	if (!World->LineTraceSingleByChannel(Floor, At + FVector(0.0, 0.0, 200.0), At - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) || Floor.bStartPenetrating || Floor.ImpactNormal.Z < 0.85)
+	// By the kind of object: the hull of a car blocks the channel as well, and its roof would pass for a floor.
+	if (!World->LineTraceSingleByObjectType(Floor, At + FVector(0.0, 0.0, 200.0), At - FVector(0.0, 0.0, 400.0), FCollisionObjectQueryParams(ECC_WorldStatic)) || Floor.bStartPenetrating || Floor.ImpactNormal.Z < 0.85)
 	{
 		return false;
 	}

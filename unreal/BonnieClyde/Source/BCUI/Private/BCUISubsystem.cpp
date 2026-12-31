@@ -1219,7 +1219,7 @@ bool UBCUISubsystem::PrepareTown()
 		}
 		bPreparing = true;
 		PickStill();
-		Still.Help = FString::Printf(TEXT("The first start takes a few minutes. [%s] skips the wait."), *GetKeyLabel(EKeys::SpaceBar));
+		Still.Help = FString::Printf(TEXT("Only the first start takes this long. [%s] skips the wait."), *GetKeyLabel(EKeys::SpaceBar));
 	}
 	const bool bDone = Preparing.Step(*Player) || Player->IsInputKeyDown(EKeys::SpaceBar);
 	if (bDone)

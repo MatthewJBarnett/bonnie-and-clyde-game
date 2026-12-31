@@ -847,14 +847,14 @@ void FBCLawWitnesses::Settle(FName OutlawId)
 void FBCLawWitnesses::Sighting(FBCOutlaw& Outlaw)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Pawn || Law.Match(Outlaw) < 0.5f || (BCTestMap::IsTownGame(Law.GetWorld()) && Law.Now() - Outlaw.SeenTime > 40.0))
+	if (!Pawn || Law.Match(Outlaw) < 0.5f || (BCTestMap::IsTownGame(Law.GetWorld()) && Law.Now() - FMath::Max(Outlaw.SeenTime, Outlaw.PursuitStart) > 40.0))
 	{
 		// In a small town somebody always sees them: after a while the calls stop, or nobody would ever get away.
 		return;
 	}
 	const FVector Where = Pawn->GetActorLocation();
 	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
-	if (Word && !Word->TownKnows(Word->TownAt(Where), Outlaw.Id) && Law.Now() - Outlaw.SeenTime > 20.0)
+	if (Word && !Word->TownKnows(Word->TownAt(Where), Outlaw.Id) && Law.Now() - FMath::Max(Outlaw.SeenTime, Outlaw.PursuitStart) > 20.0)
 	{
 		// Nobody here has heard of them, and the chase went by some other street.
 		return;

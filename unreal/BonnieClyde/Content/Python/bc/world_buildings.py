@@ -38,7 +38,11 @@ NEAR_POOL = 64
 TINT_SLOT = dict(siding=0, trim=1, metal_trim=1, stucco=2, door_paint=3, canvas=4, curtain=5)
 # What shines. Their lamps are switched by ABCBuildingPart, not by the night of the material collection.
 SHINING = {'window_lit', 'bulb', 'shade', 'neon_red', 'neon_blue', 'neon_gold', 'neon_green', 'glass_amber', 'stained'}
-GLASS = {'glass', 'glass_prism', 'glass_amber'}
+GLASS = {'glass', 'glass_prism', 'glass_amber', 'glass_shop', 'glass_shut'}
+# The panes of shops: whoever keeps one washes them, and a closed one is blind with dust. Mirror: share of the reflection of a sheet of glass; at noon the whole of it, 8 percent of a street in the sun, is brighter than any room.
+PANES = {'glass_shop': {'GlassDirt': 0.0, 'Smears': 0.1, 'Mirror': 0.2}, 'glass_shut': {'GlassDirt': 0.75, 'Smears': 1.0, 'Mirror': 0.6},
+         # Glass and shades of lamps. The kit's materials read chips and dirt from the colours of the vertices, and models of furniture have none: every globe was a lump of rust.
+         'milk_lamp': {'Wear': 0.0, 'KitGrime': 0.0, 'Vary': 0.0, 'FollowNight': 0.0}, 'shade_lamp': {'Wear': 0.0, 'KitGrime': 0.0, 'Vary': 0.0, 'FollowNight': 0.0}}
 
 EAL = unreal.EditorAssetLibrary
 # How towns are seen from beyond the loaded map: 'hlod' (distant models made afterwards), 'grid' (walls and roofs load up to 5 km), or None. Set by bc/world.py.
@@ -184,6 +188,17 @@ class Assets:
         room = None if slot in SHINING or slot in GLASS or not self.by_instance['Kit'] else room
         key = ('painted', slot, tint, room)
         if key in self.made:
+            return self.made[key]
+        if slot in PANES:
+            base = mat.load('%s/buildings/Materials/MI_%s' % (ART, slot.partition('_')[0]))
+            self.made[key] = base
+            # The second try is for a master material that has no Mirror yet.
+            for scalars in (PANES[slot], {k: v for k, v in PANES[slot].items() if k != 'Mirror'}) if base else ():
+                try:
+                    self.made[key] = mat.instance('%s/Materials/MI_%s' % (OWN, slot), base, scalars=scalars)
+                    break
+                except RuntimeError as e:
+                    unreal.log_warning('world_buildings: %s: %s' % (slot, e))
             return self.made[key]
         base = mat.load('%s/buildings/Materials/MI_%s' % (ART, slot))
         out = base
@@ -498,7 +513,7 @@ class Builder:
                     side = 1.0 if towards.y < 0 else -1.0
                 else:
                     side = 1.0 if hinge.y < 0 else -1.0
-                actor.add_leaf(mesh, here, hinge, side, self.assets.overrides(mesh, None, d['tint']))
+                actor.add_leaf(mesh, here, hinge, side, self.assets.overrides(mesh, d.get('swap'), d['tint']))
                 leaves += 1
         if not leaves:
             wood = self.assets.tiled('iron' if d['kind'] in ('vault', 'steel', 'cell') else 'rawwood' if b.spec.get('wear', 0) > 0.7 or d['slides'] else 'door_paint', None if d['kind'] in ('vault', 'steel', 'cell') else d['tint'].get('door_paint'))

@@ -294,7 +294,7 @@ def small_depot(name):
 
 def cotton_belt(lot):
     """Grapevine: a wooden depot between Main Street and a siding, with one boxcar that nobody has fetched."""
-    yard = [('track_open', -14.5, y, 90) for y in (-30, -20, -10, 0, 10, 20)] + [('bumper_post', -14.5, 26.2, 90), ('bumper_post', -14.5, -36.2, 270), ('boxcar', -14.5, 16, 90), ('baggage_cart', -9.4, 5.0, 80), ('cotton_bale', -9.2, -4.4, 0), ('cotton_bale', -9.2, -5.9, 0), ('switch_stand', -11.6, -27.0, 90)]
+    yard = [('track_open', -14.5, y, 90) for y in (-30, -20, -10, 0, 10, 20)] + [('bumper_post', -14.5, 26.2, 90), ('bumper_post', -14.5, -36.2, 270), ('boxcar', -14.5, 16, 90), ('baggage_cart', -9.4, 5.0, 80), ('cotton_bale', -9.2, -6.5, 0), ('cotton_bale', -9.2, -8.0, 0), ('switch_stand', -11.6, -27.0, 90)]
     return dict(parts=[('', 1.0, 0, 180, small_depot('Grapevine Depot'))], yard=yard)
 
 
@@ -992,7 +992,7 @@ def bungalow_lot(lot, rnd, dist, enter):
     if rnd.random() < 0.5:
         yard += [('fence_rail' if poor else 'picket_fence', d / 2 - 0.3, side * y, 0) for side in (-1, 1) for y in [2.4 + 2.5 * i for i in range(int((w / 2 - 2.4) // 2.5) + 1)] if y + 1.25 <= w / 2]
     if rnd.random() < 0.4:
-        yard.append(('mailbox', d / 2 - 0.4, 1.0, 0))
+        yard.append(('mailbox', d / 2 - 0.8, 1.5, 0))
     if poor and rnd.random() < 0.5 and w / 2 - h['w'] / 2 > 1.6:
         yard.append((rnd.choice(['oil_drum', 'crate', 'tyre_stack', 'barrel']), back + 1.0, -s * (h['w'] / 2 + 0.8), 0))
     if dist == 'boise_city':

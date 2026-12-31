@@ -201,6 +201,20 @@ TFuture<TSharedPtr<FBCMapData>> FBCMapData::Load(UBCDataSubsystem* Data)
 			Place.Position = FromWorld(Pair.Value.Position);
 			Place.Radius = Pair.Value.Radius * 0.01f;
 		}
+		// The sign of a house stands at its door. The place is a point somewhere on the lot: the bank and the store of Grapevine had theirs on the empty ground behind them.
+		const TSharedPtr<FJsonObject> Made = ReadFile(TEXT("place_doors.json"));
+		const TSharedPtr<FJsonObject>* Doors = nullptr;
+		if (Made.IsValid() && Made->TryGetObjectField(TEXT("doors"), Doors))
+		{
+			for (FBCMapPlace& Place : Map->Places)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* Door = nullptr;
+				if (Place.Radius <= 0.f && (*Doors)->TryGetArrayField(Place.Id.ToString(), Door) && Door->Num() == 2)
+				{
+					Place.Position = FromWorld(FVector((*Door)[0]->AsNumber() * 100.0, (*Door)[1]->AsNumber() * 100.0, 0.0));
+				}
+			}
+		}
 		// Three small towns are no location of the game's data, but no map would leave them out. Map metres.
 		struct FHamlet { const TCHAR* Id; const TCHAR* Name; float X; float Y; float Radius; };
 		static const FHamlet Hamlets[] = { { TEXT("grapevine"), TEXT("Grapevine"), -683.f, 71.f, 114.f }, { TEXT("stringtown"), TEXT("Stringtown"), 41.f, -432.f, 105.f }, { TEXT("kilgore"), TEXT("Kilgore"), 972.f, 831.f, 118.f } };

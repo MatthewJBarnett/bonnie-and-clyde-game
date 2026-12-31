@@ -47,6 +47,14 @@ WEEDS_OF = dict(
     stringtown=['grass_bluestem_a', 'litter_oak', 'weed_dock', 'shrub_sumac', 'grass_dust'])
 FLOWERS = ['hollyhock', 'hollyhock', 'sunflower_garden', 'rose_bush']
 
+# From the middle to the tip of the longest leaf, metres: half of the grass of a town grew through its walls into the rooms.
+HALF = {
+    'bramble_a': 1.45, 'bramble_b': 1.64, 'fern_lady': 0.63, 'fern_small': 0.29, 'fern_sword': 0.7, 'grass_bluestem_a': 0.56, 'grass_dust': 0.38, 'grass_johnson': 0.76, 'grass_meadow_a': 0.7, 'grass_sedge': 0.8,
+    'grass_short_a': 0.52, 'hollyhock': 0.38, 'ivy_ground': 0.98, 'litter_leaves_sparse': 0.89, 'litter_oak': 0.89, 'litter_pine': 0.82, 'oxeye_daisy': 0.24, 'palmetto': 0.94, 'rose_bush': 0.79, 'shrub_dead': 0.78,
+    'shrub_sumac': 1.42, 'straw_scatter': 0.95, 'sunflower_garden': 0.34, 'tumbleweed_a': 0.38, 'tumbleweed_b': 0.26, 'weed_dead_stalks': 0.77, 'weed_dock': 0.51, 'weed_milkweed': 0.23, 'weed_pigweed': 0.39,
+    'weed_ragweed': 0.61, 'weed_thistle': 0.3, 'yucca': 0.6,
+}
+
 
 def use_of(b):
     use = str(b.spec.get('use') or '')
@@ -127,6 +135,7 @@ def lived_in(data, clear_doors):
         rnd = lots_.seeded('lived', b.id)
         hd, hw = b.plan.d / 2, b.plan.w / 2
         porch = b.spec.get('porch') or 0
+        mine = len(out)
         doors = [d for d in b.plan.doors if 'out' in (d['a'], d['b'])]
 
         def put(name, x, y, z, turn):
@@ -170,7 +179,7 @@ def lived_in(data, clear_doors):
                 if free('f', u, w / 2) and all(abs(u - v) > (w + o) / 2 + 0.08 for v, o in taken) and clear_doors(*b.world(hd + 0.4, u), 0.3):
                     taken.append((u, w))
                     lazy = name.startswith(('chair', 'rocking'))
-                    put(name, hd + d / 2 + 0.07 + rnd.uniform(0, 0.08), u, floor_, rnd.uniform(-25, 25) if lazy else 0 if name == 'bench_wood' else rnd.uniform(-9, 9) + (90 * rnd.randrange(4) if name in ('crate', 'barrel', 'milk_can', 'oil_drum') else 0))
+                    put(name, hd + d / 2 + 0.07 + (0.08 if lazy else 0) + rnd.uniform(0, 0.08), u, floor_, rnd.uniform(-25, 25) if lazy else 0 if name == 'bench_wood' else rnd.uniform(-9, 9) + (90 * rnd.randrange(4) if name in ('crate', 'barrel', 'milk_can', 'oil_drum') else 0))
                     break
         if main:
             used = []
@@ -192,11 +201,16 @@ def lived_in(data, clear_doors):
             while u < long / 2:
                 if rnd.random() < chance * thick and free(side, u, 0.6):
                     name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS_OF.get(b.lot['town'], WEEDS))
-                    off = across + rnd.uniform(0.12, 0.4)
+                    # Leaves may touch the wall and no more; the foundation stands out a little.
+                    off = across + (0.92 * HALF.get(name, 0.4) if name not in FLAT else HALF.get(name, 0.9)) + rnd.uniform(0.1, 0.3)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
                     turn = rnd.uniform(0, 360)
                     if side == 'f' and not home and not b.spec.get('boarded') and b.lot['town'] in SETTLED:
                         # Whoever keeps a shop pulls up what grows at its door.
+                        name = None
+                    wx, wy = b.world(x, y)
+                    if any(math.hypot(q['x'] - wx, q['y'] - wy) < HALF.get(name, 0.4) * 0.8 + 0.3 for q in out[mine:] if q['n'] not in HALF):
+                        # Something stands there already.
                         name = None
                     if name:
                         put(name, x, y, b.z - 0.03, turn)

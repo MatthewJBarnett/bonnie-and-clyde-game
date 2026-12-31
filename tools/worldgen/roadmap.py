@@ -1,6 +1,6 @@
 """The ground of the map screen: the whole world as a sheet of a printed road map of the 1930s, without names and without roads, which the game draws over it.
 .venv/bin/python tools/worldgen/roadmap.py [preview.jpg]      after every change of the map; about 15 seconds
-Writes Content/Data/UI/roadmap.png, 4096 x 4096 for the 5040 m of the height grid: north is up, the middle of the picture is the middle of the world.
+Writes Content/Data/World/place_doors.json and Content/Data/UI/roadmap.png, 4096 x 4096 for the 5040 m of the height grid: north is up, the middle of the picture is the middle of the world.
 BCUI (SBCMap.cpp) relies on exactly that; bc/ui.py imports it."""
 import json, os, struct, sys, zlib
 import numpy as np
@@ -91,7 +91,14 @@ def main(preview=None):
         return [tuple(np.array((px, py)) + f * i * hd + g * j * hw) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
     wide = [l for l in lots if l['w'] * l['d'] > 3e7]
     ink(c, WALL, plate(lambda d: [d.polygon(block(l, 2), fill=255) for l in wide]) * .6); ink(c, OPEN, plate(lambda d: [d.polygon(block(l), fill=255) for l in wide]))
-    shapes = [dict(pos=(b['x'], b['y']), yaw=b['yaw'], w=b['w'], d=b['d']) for b in json.load(open(D + 'buildings.json'))]
+    houses = json.load(open(D + 'buildings.json')); shapes = [dict(pos=(b['x'], b['y']), yaw=b['yaw'], w=b['w'], d=b['d']) for b in houses]
+    # Where the sign of a place belongs: at the door of its house. The place itself is a point somewhere on the lot.
+    doors = {}
+    for b in houses:
+        door = next((q for q in b.get('doors', ()) if q.get('main')), None)
+        if b.get('loc') and door and b['loc'] not in doors:
+            an = np.radians(b['yaw']); doors[b['loc']] = [round(float(v) / 100, 1) for v in (b['x'] + np.cos(an) * door['x'] - np.sin(an) * door['y'], b['y'] + np.sin(an) * door['x'] + np.cos(an) * door['y'])]
+    json.dump({'about': 'Made by tools/worldgen/roadmap.py: the main door of the house of each place, metres, Unreal axes.', 'doors': doors}, open(D + 'World/place_doors.json', 'w'), indent=0)
     ink(c, WALL, plate(lambda d: [d.polygon(block(l, 1.5), fill=255) for l in shapes]) * .9); ink(c, HOUSE, plate(lambda d: [d.polygon(block(l, -1.), fill=255) for l in shapes]))
 
     # Old paper: uneven, folded three times each way.

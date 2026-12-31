@@ -439,7 +439,7 @@ def _rise(t, end, hands, low=0.):
     z = sit + (-.012 - .50 * low - sit) * up - (.02 * math.sin(math.pi * up) if low else 0); p = Pose((0, .10 * low * up, z), rx(-8 + 8 * up + 30 * ln + 26 * low * up)); p.trunk(rx(6 * (1 - up) + 9 * ln + 24 * low * up), rx(4 + 9 * ln + 20 * low * up), look=rx(3 + 8 * ln + 38 * low * up))
     for k, m in S2: a = A(.13 * m + (.115 * m - .13 * m) * up, -.49 + .03 * m + go, 0) if not low else A(.13 * m, (-.49 + .03 * m + go) * (1 - up) + (-.10 if m > 0 else .04) * up, 0); p.foot(k, (a[0], a[1]), (24 if m > 0 else 40) * low * up + 6 * ln, 9 * m + 5 * m * low * up, pole=(.2 * m, -1 if up > .3 else -.3 - 2 * up, 1 - up + .3 * low))
     hands(p, up); return p
-def _knee_hands(p, w=0., curl=20): return [(p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(0, 0, .130)) for k, m in S2]
+def _knee_hands(p, w=0., curl=20): return [(p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(0, 0, .142)) for k, m in S2]
 @clip(1.35, False)
 def sit_up(t, T): # no hurry: hands push on the thighs, and hang
     def hands(p, u):

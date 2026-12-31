@@ -710,6 +710,9 @@ void UBCLawSubsystem::RefreshHeat()
 			Outlaw.bGaveUp = false;
 			Outlaw.Recognition = 0.f;
 			Outlaw.SeenTime = -1.0e9;
+			// The next chase begins anew: no pause left over from this one, and no search in the direction of this car.
+			Outlaw.NextUnitAt = 0.0;
+			Outlaw.LastVelocity = FVector::ZeroVector;
 			Outlaw.Peak = 0.f;
 			Outlaw.DispatchAt = 0.0;
 			Outlaw.WaveSize = Outlaw.WaveLeft = 0;
@@ -1252,7 +1255,7 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 		// Other clothes, another car, new paint: they are looking for somebody else.
 		Rate *= 1.7f;
 		const bool bChanged = CarOf(Outlaw) ? Outlaw.Bulletin.Cars.Num() > 0 : !Outlaw.Bulletin.Outfit.IsNone();
-		if (bChanged && BCTestMap::IsTownGame(GetWorld()) && Time - Outlaw.SeenTime > 4.0 && !Dispatch->OfficersNear(Pawn->GetActorLocation(), 38.f))
+		if (bChanged && BCTestMap::IsTownGame(GetWorld()) && Time - FMath::Max(Outlaw.SeenTime, Outlaw.PursuitStart) > 4.0 && !Dispatch->OfficersNear(Pawn->GetActorLocation(), 38.f))
 		{
 			// In Grapevine that is the end of it, as soon as nobody has seen them for a moment.
 			ClearOutlaw(Outlaw, true, false);
@@ -1267,9 +1270,14 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		Rate *= 0.2f;
 	}
+	if (BCTestMap::IsTownGame(GetWorld()) && Outlaw.SeenTime < Outlaw.PursuitStart && !Outlaw.bWaveCame && Time - Outlaw.PursuitStart < 35.0)
+	{
+		// Nobody gets away from police who have not come yet.
+		Rate = 0.f;
+	}
 	Outlaw.SearchTime += DeltaTime * Rate;
 	// Two minutes without being seen are enough in Grapevine, wherever one hides.
-	if (Outlaw.SearchTime >= Outlaw.SearchNeed || (BCTestMap::IsTownGame(GetWorld()) && Time - Outlaw.SeenTime > 110.0))
+	if (Outlaw.SearchTime >= Outlaw.SearchNeed || (BCTestMap::IsTownGame(GetWorld()) && Time - FMath::Max(Outlaw.SeenTime, Outlaw.PursuitStart) > 110.0))
 	{
 		ClearOutlaw(Outlaw, true, false);
 		return;

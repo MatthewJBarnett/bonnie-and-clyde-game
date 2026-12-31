@@ -31,7 +31,7 @@ ITEMS = {
     'clutter_plates': (0.7, 0.45, 0.12, 0), 'trunk': (1.04, 0.56, 0.55, 1), 'shelf_wall': (1.0, 0.25, 0.4, 0), 'bookshelf_low': (1.1, 0.3, 1.1, 1), 'washtub': (0.65, 0.65, 0.35, 1), 'curtain_line': (2.0, 0.05, 1.9, 0), 'newspapers_wall': (2.0, 0.02, 2.0, 0),
     # work and storage
     'workbench': (2.02, 0.95, 1.21, 1), 'tool_board': (1.6, 0.1, 1.1, 0), 'tyre_stack': (0.83, 0.8, 0.45, 1), 'oil_drum': (0.6, 0.6, 0.9, 1), 'engine_hoist': (2.42, 1.36, 2.2, 1), 'crate': (0.9, 0.7, 0.65, 1), 'crate_stack': (1.5, 1.0, 1.5, 1),
-    'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.73, 0.39, 2.25, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.2, 0.6, 0.9, 1),
+    'barrel': (0.62, 0.62, 0.9, 1), 'shelf_storage': (1.73, 0.39, 2.25, 1), 'hand_truck': (0.5, 0.5, 1.3, 1), 'cotton_bale': (1.4, 0.8, 0.8, 1), 'hay_stack': (1.6, 1.1, 1.2, 1), 'stall': (2.4, 0.15, 1.5, 1), 'feed_bin': (1.05, 0.74, 0.8, 1),
     'tack_wall': (1.2, 0.25, 1.2, 0), 'plough': (1.5, 0.8, 0.9, 1), 'still_pot': (1.6, 1.2, 1.9, 1), 'mash_barrels': (1.4, 0.7, 1.0, 1), 'jug_row': (0.9, 0.25, 0.3, 0), 'coal_heap': (1.5, 1.2, 0.7, 1), 'furnace': (1.2, 1.2, 1.9, 1),
     'gin_stand': (2.2, 1.4, 2.2, 1), 'saw_table': (3.0, 1.4, 1.1, 1), 'ammo_crates': (1.2, 0.6, 0.7, 1), 'locker': (0.9, 0.5, 1.9, 1), 'rifle_rack': (1.8, 0.45, 1.5, 1), 'coffin': (0.7, 2.0, 0.55, 1),
     # models with a name of their own, used where a trade has them (world_buildings_furnish.better)
@@ -52,7 +52,7 @@ ITEMS = {
 # 1930s lamps give about 11 lumens per watt. name: lumens, kelvin, reach in metres, drop below the ceiling, fixture
 LAMPS = {
     'bulb40': (430, 2550, 7.0, 0.55, 'lamp_bulb_bare'), 'bulb60': (680, 2650, 8.0, 0.55, 'lamp_bulb_bare'), 'pendant75': (900, 2700, 9.0, 0.9, 'lamp_pendant_enamel'), 'schoolhouse100': (1250, 2750, 11.0, 0.8, 'lamp_schoolhouse'),
-    'globe150': (2000, 2800, 13.0, 0.7, 'lamp_globe'), 'chandelier': (3600, 2700, 14.0, 1.1, 'lamp_chandelier'), 'work200': (3000, 2800, 15.0, 0.8, 'lamp_warehouse'), 'fan60': (680, 2650, 8.0, 0.6, 'ceiling_fan_lamp'),
+    'globe150': (2000, 2800, 13.0, 0.7, 'lamp_schoolhouse'), 'chandelier': (3600, 2700, 14.0, 1.1, 'lamp_chandelier'), 'work200': (3000, 2800, 15.0, 0.8, 'lamp_warehouse'), 'fan60': (680, 2650, 8.0, 0.6, 'ceiling_fan_lamp'),
     'oil': (170, 1950, 5.0, None, 'lamp_oil'), 'table40': (330, 2500, 5.0, None, 'lamp_table'), 'floor60': (560, 2600, 6.0, None, 'lamp_floor'), 'red25': (160, 2000, 5.0, 0.7, 'lamp_pendant_red'), 'stage': (2400, 3000, 12.0, 0.4, 'lamp_stage'),
 }
 ROOM_LAMP = dict(shop='schoolhouse100', cafe='fan60', bar='pendant75', banking='globe150', public='globe150', lobby='chandelier', living='floor60', dining='pendant75', kitchen='bulb60', bed='table40', office='schoolhouse100', manager='table40',
@@ -74,6 +74,9 @@ class Furnisher:
             return 0.33 if abs(abs(v) - edge) < 0.01 else 0.08
         self.x0, self.y0 = room.x0 + inset(room.x0, hd), room.y0 + inset(room.y0, hw)
         self.x1, self.y1 = room.x1 - inset(room.x1, hd), room.y1 - inset(room.y1, hw)
+        if room.x1 > hd - 0.01 and any(w['room'] == room.id and w['side'] == 'f' and w.get('kind') == 'shop' for w in plan.windows):
+            # The floor of a show window reaches 70 cm into the shop.
+            self.x1 = room.x1 - 0.74
         self.blocks, self.keeps, self.marks, self.lights, self.hung, self.entries = [], [], [], [], [], []
         self.items = room.items
         for d in plan.doors:
@@ -1285,7 +1288,7 @@ def better(f, use, name, rnd):
         def go(*a, **k):
             before = len(f.flaws())
             t = place(*a, **k)
-            if t and t.get('b') and len(f.flaws()) > before:
+            if t and t.get('b') and (len(f.flaws()) > before or any(q is not t and not q.get('b') and q['z'] < 0.1 and q['n'].startswith(('chair', 'bar_stool')) and abs(q['x'] - t['x']) < 0.24 + (ITEMS[t['n']][1] if t['r'] % 180 < 1 else ITEMS[t['n']][0]) / 2 and abs(q['y'] - t['y']) < 0.24 + (ITEMS[t['n']][0] if t['r'] % 180 < 1 else ITEMS[t['n']][1]) / 2 for q in f.items)):
                 f.items[:] = [i for i in f.items if i is not t]
                 f.blocks[:] = [b for b in f.blocks if b[5] is not t]
                 return None
@@ -1294,10 +1297,11 @@ def better(f, use, name, rnd):
     def clear(side, name, **k):
         if side == 'f' and kind in ('shop', 'barber'):
             # The show window has a sill inside.
-            k['gap'] = 0.22
+            k['gap'] = 0.02
         # Not before a telephone, a clock or a picture that hangs there already.
         t = put(side, name, **k)
-        if t and any(s == side and abs(u - t['u']) < (w + ITEMS[name][0]) / 2 and z0 < ITEMS[name][2] + 0.4 * (z1 - z0 > 0.6) for s, u, w, z0, z1 in f.hung):
+        leaf = lambda d: side == 'f' and d['axis'] == 'y' and d['x'] > f.room.cx and f.room.id in (d['a'], d['b']) and abs(d['y'] - t['u']) < (d['w'] + ITEMS[name][0]) / 2 + 0.25
+        if t and any(leaf(d) for d in f.plan.doors) or t and any(s == side and abs(u - t['u']) < (w + ITEMS[name][0]) / 2 and z0 < ITEMS[name][2] + 0.4 * (z1 - z0 > 0.6) for s, u, w, z0, z1 in f.hung):
             f.items[:] = [i for i in f.items if i is not t]
             f.blocks[:] = [b for b in f.blocks if b[5] is not t]
             return None

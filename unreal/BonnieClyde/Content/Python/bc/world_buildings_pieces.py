@@ -432,7 +432,7 @@ def window(o, plan, bay, name, x, y, z, yaw, code, holes, ks, tint, swap):
     shopwindow = code == 'shop' and bool(name)
     if shopwindow and b.enter and bay['level'] == 0 and not any(q.get('window') for q in b.lights):
         # One lamp over the goods. It burns until ten, long after the door is locked: a street of dark shops looks dead.
-        b.lights.append(dict(window=True, x=x - math.cos(a) * 0.85, y=y - math.sin(a) * 0.85, z=z + min(2.9, 0.72 * plan.floor(0).h), lm=900, k=2700, r=7.0, f=0, sw='shop', shift=0.2))
+        b.lights.append(dict(window=True, x=x - math.cos(a) * 0.85, y=y - math.sin(a) * 0.85, z=z + min(2.9, 0.72 * plan.floor(0).h), lm=2200, k=2700, r=7.0, f=0, sw='shop', shift=0.2))
     size = (cat.rows[name].get('hole') if name else None) or OPENING.get(code, code)
     variant = str((cat.rows.get(name) or {}).get('variant') or '')
     if not shopwindow:
@@ -1078,6 +1078,24 @@ def roof_clutter(o, z):
             o.box('metal_trim', hd + 0.56, -0.04, z, hd + 0.64, 0.04, z + 6.5, c=None)
 
 
+def wooden_steps(o, plan, side, u, out, ph, n):
+    """Closed steps of boards, nailed to the porch: a tread and a riser for each, and the sides boarded up. The treads of the kit's flight stuck out through its sides, and it stood there like a loose ladder."""
+    tall, run, half = ph / n, 0.28, 0.80
+
+    def board(x0, y0, z0, x1, y1, z1, c=None):
+        # x away from the wall, y along it.
+        x, y = along(plan, side, u, out + (x0 + x1) / 2)
+        a = math.radians(SIDE_YAW[side])
+        v = (y0 + y1) / 2
+        o.box('rawwood', x0, y0, z0, x1, y1, z1, about=(x - math.sin(a) * v, y + math.cos(a) * v, (z0 + z1) / 2), yaw=SIDE_YAW[side], c=c)
+    for k in range(1, n + 1):
+        top, back, front_ = -tall * k, run * (k - 1), run * k
+        board(back - 0.01, -half, top - 0.035, front_ + 0.025, half, top, SOLID)
+        board(front_ - 0.022, -half + 0.03, -ph - 0.25 if k == n else top - tall, front_, half - 0.03, top - 0.035)
+        for s in (-1, 1):
+            board(back, s * (half - 0.015) - 0.012, -ph - 0.25, front_ - 0.022, s * (half - 0.015) + 0.012, top - 0.035)
+
+
 def front(o, tint, swap):
     """Porch, steps, awnings, signs, canopy, columns, fire escape, lamps at the door."""
     b, plan, spec, cat, rnd = o.b, o.b.plan, o.b.spec, o.cat, o.rnd
@@ -1146,12 +1164,10 @@ def front(o, tint, swap):
         flight = 'steps_%s_%d' % ('stone' if spec.get('wall') in ('stone', 'brick', 'stucco') else 'wood', max(1, min(4, n17)))
         if 0.12 < ph and n17 <= 4 and cat.has(flight):
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out)
-            tall = ph / max(1, n17)
-            o.kit(flight, x, y, 0, SIDE_YAW[side], s=(1, 1, tall / 0.17))
-            for k in range(2, n17 + 1) if 'wood' in flight else ():
-                # A board behind every tread. Open steps looked like a loose ladder that somebody had leant against the porch.
-                x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + 0.28 * (k - 1) - 0.01)
-                o.box('rawwood', 0, 0, 0, 0.02, 1.5, tall - 0.035, about=(x, y, -tall * k + (tall - 0.035) / 2), yaw=SIDE_YAW[side])
+            if 'wood' in flight:
+                wooden_steps(o, plan, side, d['y'] if side in 'fb' else d['x'], out, ph, max(1, n17))
+            else:
+                o.kit(flight, x, y, 0, SIDE_YAW[side], s=(1, 1, ph / (max(1, n17) * 0.17)))
             continue
         for i in range(max(0, n) + 1):
             top = -ph + (n - i) * 0.19 if n > 0 else -ph + 0.0
@@ -1172,7 +1188,8 @@ def front(o, tint, swap):
                 n = o.look.setdefault('awning', rnd.choice(['awning_stripe', 'awning_plain', 'awning_stripe'])) if spec.get('wear', 0) < 0.8 else 'awning_torn'
                 if cat.has(n):
                     rail = 3.44 if first > 4 else 2.85
-                    o.kit(n, hd + 0.01, bay['u'], rail, tint=tint, c=None)
+                    # The pavement of Grapevine is 1.80 m wide, and lamps and poles stand on its edge.
+                    o.kit(n, hd + 0.01, bay['u'], rail, s=(0.6 if b.lot['town'] == 'grapevine' else 1, 1, 1), tint=tint, c=None)
                 else:
                     o.box('canvas', 0, 0, 0, 1.75, 2.5, 0.02, about=(hd + 0.8, bay['u'], 2.75), pitch=-28, c=None, tint=tint['canvas'])
                     o.box('canvas', hd + 1.56, bay['u'] - 1.25, 2.1, hd + 1.58, bay['u'] + 1.25, 2.36, c=None, tint=tint['canvas'])
@@ -1535,6 +1552,11 @@ def furniture(o):
         if l.get('f'):
             # Hanging lamps have their origin where they are screwed to the ceiling. The light sits at the bottom of the model.
             n = len(o.rows)
+            if l['f'] == 'lamp_oil_hanging' and cat.has('lantern_barn'):
+                # A barn lantern stands on its foot: it hangs from a wire, with its handle and not its foot at the ceiling.
+                thing(o, 'lantern_barn', l['x'], l['y'], l['z'] - 0.17, 0.0, (0.3, 0.3, 0.35, 0), 'interior', 'glow', small=True)
+                o.box('iron', l['x'] - 0.004, l['y'] - 0.004, l['z'] + 0.16, l['x'] + 0.004, l['y'] + 0.004, l['top'], c=None, layer='interior')
+                continue
             thing(o, l['f'], l['x'], l['y'], l['top'], 0.0, (0.3, 0.3, 0.25, 0), 'interior', 'glow', small=True, hang=True)
             for r in o.rows[n:]:
                 if r['m'] == 'box':
@@ -1661,6 +1683,10 @@ MIDDLE = {
 ACROSS = {'sack_stack'}
 
 
+# What shines in a lamp of the furniture: opal glass, or the cloth of a shade.
+LAMP_GLASS = dict(lamp_ceiling='milk_lamp', lamp_pendant='milk_lamp', lamp_bare='milk_lamp', lamp_banker='milk_lamp', lamp_table='shade_lamp', lamp_floor='shade_lamp')
+
+
 def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=False):
     cat = o.cat
     if name == 'crate_stack' and cat.has('crate'):
@@ -1685,6 +1711,8 @@ def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=Fals
             a = math.radians(yaw)
             x, y, z = x - (math.cos(a) * fx - math.sin(a) * fy) * fit, y - (math.sin(a) * fx + math.cos(a) * fy) * fit, z - low * fit
         o.rows.append(dict(m='art:' + found, x=x, y=y, z=z, yaw=yaw, pitch=0.0, roll=0.0, s=(fit, fit, fit), c=collision, layer=layer, g=group, shadow=True))
+        if found in LAMP_GLASS:
+            o.rows[-1]['swap'] = {'window_lit': LAMP_GLASS[found]}
         return
     if layer == 'interior' and joinery(o, name, x, y, z, yaw, size, layer, collision):
         return
@@ -1765,7 +1793,7 @@ def door_rows(o, tint):
             scale = (1.0, 1.0, d['h'] / fits[1])
         lock = 3 if kind == 'vault' else 2 if kind in ('steel', 'cell') or use in ('bank', 'police', 'armory', 'prison', 'jeweler') and out else 1
         rows.append(dict(i=i, kind=kind, model=model, scale=scale, whole=bool(whole), x=x, y=y, z=z, yaw=yaw, w=d['w'], h=d['h'], a=behind.id if behind else None, b=ahead.id if ahead else None, lock=lock, locked=bool(d.get('locked')), outside=out, slides=kind in ('barn', 'dock') or (kind == 'garage' and not found),
-                         tint=tint, size=size))
+                         tint=tint, size=size, swap=dict(glass='glass_shut' if b.spec.get('boarded') else 'glass_shop') if out and o.b.enter and kind in ('front', 'double') and not home else None))
     return rows
 
 
@@ -1900,8 +1928,54 @@ def assemble(b, cat):
     roof(o, tint, swap, thick)
     front(o, tint, swap)
     turrets(o)
+    show_windows(o)
     bodies(o)
     return coloured(b, o.rows), door_rows(o, tint)
+
+
+# What stands in the show window, by trade: name, size (across, front to back, height). Beside the stacks of tins, which bc/brands.py puts in the middle of the pane.
+SHOWN = dict(general=['bucket', 'lantern_barn', 'milk_can', 'cartons', 'scale_counter'], hardware=['bucket', 'lantern_barn', 'cartons', 'bucket'], feed=['milk_can', 'bucket', 'good_sack_flour', 'good_sack_flour'], bakery=['good_jar_candy', 'cartons', 'good_sack_flour', 'scale_counter'],
+             butcher=['scale_counter', 'milk_can', 'good_sack_flour'], cafe=['good_jar_candy', 'coffee_grinder', 'milk_can'], parts=['good_bottle_oil', 'lantern_barn', 'cartons', 'bucket'], drugs=['good_jar_candy', 'cartons', 'scale_counter'], dry=['cartons', 'cartons', 'suitcase_up', 'cartons'],
+             shoes=['cartons', 'cartons', 'cartons'], laundry=['cartons', 'bucket', 'good_box_soap'], barber=['good_bottle_tonic'], bar=['good_bottle_rye'])
+
+
+def show_windows(o):
+    """What one can enter must look open from across the street: clean panes, and right behind them goods before a pale board, which the daylight falls on. A closed shop has dusty panes and its blinds down."""
+    b, plan, cat = o.b, o.b.plan, o.cat
+    shut = bool(b.spec.get('boarded')) or not b.enter
+    fronts = [r for r in o.rows if r['m'].startswith('kit:shop') and r['layer'] == 'shell']
+    if not b.enter:
+        return
+    use = {'mercantile': 'general', 'shop': 'general', 'grocery': 'general', 'store': 'general', 'tailor': 'dry'}.get(b.spec.get('use'), b.spec.get('use'))
+    # No window like the one beside it.
+    shown, turn_ = list(SHOWN.get(use) or ()), 0
+    lots_.seeded('shown', b.id).shuffle(shown)
+    for r in fronts:
+        r['swap'] = dict(r.get('swap') or {}, glass='glass_shut' if shut else 'glass_shop')
+        if '_win_' not in r['m'] or abs(r['yaw']) > 1 or r['z'] > 0.1:
+            continue
+        x, y, top = r['x'], r['y'], min(2.75, 0.76 * plan.floor(0).h)
+        if shut:
+            o.box('curtain', x - 0.20, y - 1.08, 0.95, x - 0.19, y + 1.08, top, c=None, layer='shell', tint='4a4233')
+            continue
+        # The board behind the goods: one looks over it into the room.
+        o.box('trim', x - 0.70, y - 1.10, 0.60, x - 0.68, y + 1.10, 1.22, c=None, layer='shell', tint='ddd3bb')
+        rnd = lots_.seeded('window', b.id, round(y, 1))
+        for i, at in enumerate((-0.90, 0.92)) if shown else ():
+            if abs(y + at) > plan.w / 2 - 0.62:
+                # The side wall is there.
+                continue
+            name = shown[turn_ % len(shown)]
+            turn_ += 1
+            n, turn = (name[:-3], 90.0) if name.endswith('_up') else (name, 0.0)
+            size = {'cartons': (0.32, 0.18, 0.22)}.get(n) or (cat.rows.get(n) or {}).get('size')
+            if not size:
+                continue
+            if n == 'cartons':
+                for k in range(3):
+                    thing(o, n, x - 0.44 - 0.02 * (k % 2), y + at, 0.62 + 0.22 * k, 6.0 * (k - 1), (*size, 0), 'interior', small=True)
+            else:
+                thing(o, n, x - 0.42, y + at, 0.62, turn + rnd.uniform(-12, 12), (*size, 0), 'interior', small=True)
 
 
 def aprons(o):

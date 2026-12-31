@@ -10,3 +10,5 @@ Third state, the 37 of Grapevine as published on 31 December (`publish_37_arms`)
 - **Aprons stand 12 cm in front of the skirt** and fly up like a board when sitting or running: `waitress`, `cora_pritchard`, `cumie_barrow`, `nurse`; `marco_bellini` a little. In `publish_fix22` the aprons of the women lie on the skirt, but the lower edge still curls up when sitting, and `cumie_barrow` shows a dark patch on the apron when running. `marco_bellini` still has the stiff edge when sitting.
 
 Not mended, everybody: a dark gap in the armhole of a waistcoat when aiming; long coats are hollow in front when somebody sits; in `throw_wallet` the right forearm goes through a closed coat (that is the clip); collars open in the lightest level.
+
+`publish_fix22` was built when the residents' texts had just gone over to American spelling, which `story.py` did not understand: `walt_dunning` has brown hair there instead of grey, `cumie_barrow` is 8 cm too tall, `marco_bellini` lost his moustache. Right again in `publish_fix3`. Since then people are made from `looks.json`, not from the game's texts.

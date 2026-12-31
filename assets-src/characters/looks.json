@@ -1,0 +1,800 @@
+{
+"marco_bellini": {
+"name": "Marco Bellini",
+"preset": "man_town",
+"age": 47,
+"sex": "male",
+"text": "Broad, bald, flour to the elbows, a waxed moustache, apron over a good waistcoat."
+},
+"opal_reeves": {
+"name": "Opal Reeves",
+"preset": "woman_town",
+"age": 31,
+"sex": "female",
+"text": "Sharp bob, ink on two fingers, a man's wristwatch, a grey suit she can run in."
+},
+"walt_dunning": {
+"name": "Sgt. Walt Dunning",
+"preset": "deputy",
+"age": 52,
+"sex": "male",
+"text": "Heavy, grey, tired-eyed, uniform brushed thin, a pocket watch."
+},
+"roy_teller": {
+"name": "Capt. Roy Teller",
+"preset": "deputy",
+"age": 49,
+"sex": "male",
+"text": "Handsome but heavy, tailored uniform, cavalry boots, a ring he turns when he lies."
+},
+"lila_fontaine": {
+"name": "Lila Fontaine",
+"preset": "woman_town",
+"age": 29,
+"sex": "female",
+"text": "Black, tall, sequins at night and a plain blue coat by day."
+},
+"deacon_shaw": {
+"name": "Deacon Shaw",
+"preset": "man_town",
+"age": 51,
+"sex": "male",
+"text": "Black, thin, bow tie, one gold tooth, wears gloves by day to protect his hands."
+},
+"moses_tate": {
+"name": "Moses Tate",
+"preset": "man_town",
+"age": 58,
+"sex": "male",
+"text": "Black, silver-haired, immaculate white jacket, spectacles low on the nose, a very steady hand."
+},
+"bessie_tate": {
+"name": "Bessie Tate",
+"preset": "woman_town",
+"age": 54,
+"sex": "female",
+"text": "Black, round and quick, straw hat with peach blossom, sleeves rolled, a cash box under her stool."
+},
+"lonnie_tate": {
+"name": "Lonnie Tate",
+"preset": "worker",
+"age": 22,
+"sex": "male",
+"text": "Black, skinny, a loud tie, nervous."
+},
+"sol_adler": {
+"name": "Sol Adler",
+"preset": "man_town",
+"age": 55,
+"sex": "male",
+"text": "Small, stooped, a loupe on a ribbon, sleeve garters, a black armband for his wife."
+},
+"harlan_whitlock": {
+"name": "Harlan Whitlock",
+"preset": "banker",
+"age": 61,
+"sex": "male",
+"text": "Tall, silver-haired, morning coat, a walking stick with a gold knob."
+},
+"constance_whitlock": {
+"name": "Constance Whitlock",
+"preset": "woman_town",
+"age": 44,
+"sex": "female",
+"text": "Fair, pearls that may be glass, gloves at all hours, very straight back."
+},
+"alma_reed": {
+"name": "Alma Reed",
+"preset": "woman_town",
+"age": 46,
+"sex": "female",
+"text": "Black, tall, starched grey uniform, burn scars on both forearms, reading glasses in the apron."
+},
+"irene_voss": {
+"name": "Dr. Irene Voss",
+"preset": "doctor",
+"age": 38,
+"sex": "female",
+"text": "Cropped dark hair, white coat with a torn pocket, sleeves up, walks fast."
+},
+"knuckles_doyle": {
+"name": "Knuckles Doyle",
+"preset": "gangster",
+"age": 50,
+"sex": "male",
+"text": "Broken nose, cauliflower ears, cardigan, a towel round his neck."
+},
+"gus_halloran": {
+"name": "Gus Halloran",
+"preset": "worker",
+"age": 44,
+"sex": "male",
+"text": "Barrel chest, porter's cap, one shoulder lower than the other, a harmonica in the bib pocket."
+},
+"anton_lindqvist": {
+"name": "Anton Lindqvist",
+"preset": "man_town",
+"age": 63,
+"sex": "male",
+"text": "Very thin, tape measure round his neck, white eyebrows, three-piece suit in any weather."
+},
+"mabel_dunning": {
+"name": "Mabel Dunning",
+"preset": "woman_town",
+"age": 55,
+"sex": "female",
+"text": "Stout, cardigan, marks of a headset in her grey hair, knitting, a shotgun in an umbrella case."
+},
+"cecil_monroe": {
+"name": "Cecil Monroe",
+"preset": "man_town",
+"age": 48,
+"sex": "male",
+"text": "Black, six foot three, burgundy greatcoat with brass buttons, white gloves."
+},
+"ellis_grover": {
+"name": "Ellis Grover",
+"preset": "man_town",
+"age": 60,
+"sex": "male",
+"text": "Pear-shaped, leather apron, half-moon glasses, eight fingers."
+},
+"hazel_quinn": {
+"name": "Hazel Quinn",
+"preset": "woman_town",
+"age": 24,
+"sex": "female",
+"text": "Auburn curls, usher's jacket with a missing button, drums on things with her fingers."
+},
+"otto_brandt": {
+"name": "Otto Brandt",
+"preset": "worker",
+"age": 41,
+"sex": "male",
+"text": "Square, oily to the hairline, one brown eye and one glass eye, a St. Christopher medal on his cap."
+},
+"amory_sloane": {
+"name": "Judge Amory Sloane",
+"preset": "banker",
+"age": 66,
+"sex": "male",
+"text": "Thick white hair, black robe over a golfing pullover."
+},
+"tiny_mazur": {
+"name": "Tiny Mazur",
+"preset": "gangster",
+"age": 33,
+"sex": "male",
+"text": "Six foot six, dinner jacket mended at the shoulder, a daisy in the buttonhole."
+},
+"ned_ferris": {
+"name": "Ned Ferris",
+"preset": "man_town",
+"age": 67,
+"sex": "male",
+"text": "Leathery, canvas hat stuck with fishing flies, rolled trousers."
+},
+"arlo_finney": {
+"name": "Arlo Finney",
+"preset": "man_town",
+"age": 36,
+"sex": "male",
+"text": "Small, short-sighted, celluloid collar, ledger under his arm, jumps at noises."
+},
+"clem_yoder": {
+"name": "Clem Yoder",
+"preset": "man_town",
+"age": 56,
+"sex": "male",
+"text": "Stooped, sleeve bands, a pencil behind each ear, spectacles with a cracked left lens full of dust."
+},
+"hattie_yoder": {
+"name": "Hattie Yoder",
+"preset": "woman_town",
+"age": 53,
+"sex": "female",
+"text": "Square little woman, flour-sack mask pushed up on her brow like a bonnet, a wooden spoon that has been used on a deputy."
+},
+"silas_crane": {
+"name": "Mr. Silas Crane",
+"preset": "banker",
+"age": 58,
+"sex": "male",
+"text": "Long, dry, black alpaca coat, galoshes over new shoes, a way of blowing dust off you before he speaks."
+},
+"prudence_tuttle": {
+"name": "Prudence Tuttle",
+"preset": "woman_town",
+"age": 29,
+"sex": "female",
+"text": "Neat, colourless on purpose, three pencils, a cardigan buttoned one wrong, inkstained at the lip."
+},
+"josiah_pike": {
+"name": "Brother Josiah Pike",
+"preset": "preacher",
+"age": 49,
+"sex": "male",
+"text": "Prophet's beard, black coat bleached green by the sun, voice arrives before he does, big raw kitchen-burned hands."
+},
+"june_hadley": {
+"name": "June Hadley",
+"preset": "doctor",
+"age": 27,
+"sex": "female",
+"text": "Sun-peeled nose, relief-service cape, hair tied in a strip of bandage, boots two sizes up with newspaper in them."
+},
+"wes_tolliver": {
+"name": "Wes Tolliver",
+"preset": "worker",
+"age": 32,
+"sex": "male",
+"text": "Oil-spotted scarf, sunburnt goggle marks, a leather jacket with somebody else's squadron on it, always looks slightly up."
+},
+"dell_harker": {
+"name": "Dell Harker",
+"preset": "farmer",
+"age": 45,
+"sex": "male",
+"text": "Tall, burnt hollow, bib overalls more patch than cloth, eyes the pale of the sky, always a shovel."
+},
+"lon_beecham": {
+"name": "Deputy Lon Beecham",
+"preset": "deputy",
+"age": 34,
+"sex": "male",
+"text": "Jug-eared, sunburnt, goggles on his hat, star held on with a safety pin, always patting his pockets."
+},
+"mary_beecham": {
+"name": "Mary Beecham",
+"preset": "woman_town",
+"age": 30,
+"sex": "female",
+"text": "Thin as a lath, bright-cheeked, quilt round her shoulders, laughs and pays for it in coughing."
+},
+"minna_vogel": {
+"name": "Minna Vogel",
+"preset": "woman_town",
+"age": 58,
+"sex": "female",
+"text": "Iron-grey plaits pinned over the crown, man's coat tied with binder twine, dirt in every line, laughs easily."
+},
+"orpha_teel": {
+"name": "Orpha Teel",
+"preset": "woman_town",
+"age": 72,
+"sex": "female",
+"text": "Bent like her willow, black straw hat with a dead bird on it, pale odd eyes, wet hems on dry ground."
+},
+"adele_winslow": {
+"name": "Adele Winslow",
+"preset": "woman_town",
+"age": 41,
+"sex": "female",
+"text": "Severe bun, hat pin like a rapier, ink-proof cuffs, dusted with cellar whitewash, absolute posture."
+},
+"horace_pell": {
+"name": "Horace Pell",
+"preset": "farmer",
+"age": 52,
+"sex": "male",
+"text": "Round, damp, best suit worn shiny, hat turning in his hands like a steering wheel."
+},
+"lena_ostrander": {
+"name": "Lena Ostrander",
+"preset": "woman_town",
+"age": 47,
+"sex": "female",
+"text": "Statuesque, wet-towel turban against the dust, rings on every finger from husbands and one from a bet."
+},
+"sparks_delgado": {
+"name": "Sparks Delgado",
+"preset": "worker",
+"age": 28,
+"sex": "male",
+"text": "Mexican-American, lanky, headphones round his neck like a collar, singed fingertips, shirt pocket full of valves."
+},
+"maud_ketchum": {
+"name": "Maud Ketchum",
+"preset": "woman_town",
+"age": 62,
+"sex": "female",
+"text": "Grandmotherly to the last pin: lavender cardigan, reading chain, dimples, a ten-gauge behind the flour."
+},
+"roscoe_finn": {
+"name": "Roscoe Finn",
+"preset": "man_town",
+"age": 54,
+"sex": "male",
+"text": "Checked suit in three yellows, straw boater, gold tooth, ballyhoo cane."
+},
+"homer_stiles": {
+"name": "Homer Stiles",
+"preset": "guard",
+"age": 62,
+"sex": "male",
+"text": "Bugler's cheeks, puttees, a Rough Rider hat with a bite out of it, medals on his nightshirt after nine."
+},
+"rosa_canfield": {
+"name": "Rosa Canfield",
+"preset": "waitress",
+"age": 36,
+"sex": "female",
+"text": "Plump, dimpled, order pad on a ribbon, hair coming down by noon."
+},
+"john_cole": {
+"name": "John Cole",
+"preset": "farmer",
+"age": 48,
+"sex": "male",
+"text": "Slope-shouldered, straw hat, shirt buttoned to the neck, an old hound beside him."
+},
+"ivy_methvin": {
+"name": "Ivy Methvin",
+"preset": "farmer",
+"age": 50,
+"sex": "male",
+"text": "Gaunt, tobacco-stained, squints with one eye, never sits with his back to anything."
+},
+"ava_methvin": {
+"name": "Ava Methvin",
+"preset": "woman_town",
+"age": 47,
+"sex": "female",
+"text": "Worn feed-sack dress with a cornflower print, barefoot, wrings her apron when a car passes."
+},
+"amos_kern": {
+"name": "Sheriff Amos Kern",
+"preset": "deputy",
+"age": 53,
+"sex": "male",
+"text": "Heavy-lidded, linen jacket, star pinned inside the lapel."
+},
+"remy_thibodeaux": {
+"name": "Remy Thibodeaux",
+"preset": "moonshiner",
+"age": 43,
+"sex": "male",
+"text": "Slight, brown, muskrat cap, red kerchief, a gap in his teeth."
+},
+"sister_odessa": {
+"name": "Sister Odessa",
+"preset": "woman_town",
+"age": 58,
+"sex": "female",
+"text": "Black, small, white head wrap, choir robe, a hickory stick, two widow's rings."
+},
+"lucille_broussard": {
+"name": "Lucille Broussard",
+"preset": "woman_town",
+"age": 51,
+"sex": "female",
+"text": "Corseted, cameo brooch, opera glasses on a stick, brass-coloured hair."
+},
+"della_bright": {
+"name": "Della Bright",
+"preset": "woman_town",
+"age": 37,
+"sex": "female",
+"text": "Black, tall, yellow dress with a mourning band, a scrapbook under her arm."
+},
+"auguste_lemoine": {
+"name": "Auguste Lemoine",
+"preset": "banker",
+"age": 59,
+"sex": "male",
+"text": "White goatee, pince-nez, a black silk umbrella, always bows a little."
+},
+"axel_larsen": {
+"name": "Axel Larsen",
+"preset": "worker",
+"age": 59,
+"sex": "male",
+"text": "Very big, two fingers missing, sawdust in his beard, an old silver watch."
+},
+"ada_pruitt": {
+"name": "Ada Pruitt",
+"preset": "woman_town",
+"age": 63,
+"sex": "female",
+"text": "Hairnet, housecoat, reading glasses on top of her distance glasses, a rent book on a chain."
+},
+"stan_kowalski": {
+"name": "Big Stan Kowalski",
+"preset": "worker",
+"age": 41,
+"sex": "male",
+"text": "Vast, blue scars, a lamp burn on the forehead, holds a teacup by the whole cup."
+},
+"josef_nowak": {
+"name": "Little Josef Nowak",
+"preset": "worker",
+"age": 38,
+"sex": "male",
+"text": "Five foot one, big forearms, no eyebrows left, moves as if somebody were asleep in the room."
+},
+"orrin_maddox": {
+"name": "Chief Orrin Maddox",
+"preset": "deputy",
+"age": 54,
+"sex": "male",
+"text": "Thick, buttoned to the chin, moustache dyed a shade too dark, a polished Plymouth."
+},
+"effie_maddox": {
+"name": "Effie Maddox",
+"preset": "woman_town",
+"age": 50,
+"sex": "female",
+"text": "Her brother's jaw, a grey bob, lace jabot, teller's visor."
+},
+"ruby_lamar": {
+"name": "Ruby Lamar",
+"preset": "woman_town",
+"age": 45,
+"sex": "female",
+"text": "Hennaed, green satin that has been let out twice, a bung mallet for a gavel, reading glasses on a garter clip."
+},
+"hollis_finch": {
+"name": "Doc Hollis Finch",
+"preset": "doctor",
+"age": 57,
+"sex": "male",
+"text": "Dapper, bow tie, a tremor in the left hand he hides in a pocket, peppermint over something else."
+},
+"josie_kemp": {
+"name": "Josie Kemp",
+"preset": "woman_town",
+"age": 31,
+"sex": "female",
+"text": "Headset dent in chestnut hair, sensible shoes, a whistle on a cord for obscene callers."
+},
+"septimus_clore": {
+"name": "Septimus Clore",
+"preset": "banker",
+"age": 52,
+"sex": "male",
+"text": "Damp, dove-grey spats, loupe, soft white hands, a flower that is always too big."
+},
+"hiram_stokes": {
+"name": "Hiram Stokes",
+"preset": "worker",
+"age": 46,
+"sex": "male",
+"text": "Long, solemn, spotless overalls, a square of chamois over one shoulder, a prayer card on the lift."
+},
+"viola_crabtree": {
+"name": "Viola Crabtree",
+"preset": "woman_town",
+"age": 49,
+"sex": "female",
+"text": "Peach-coloured clothes, clipboard, a ring of cabin keys, spectacles."
+},
+"slim_dawkins": {
+"name": "Slim Dawkins",
+"preset": "man_town",
+"age": 35,
+"sex": "male",
+"text": "Six foot four, thin, straw boater, sleeve garters, a paper crown on Saturdays."
+},
+"granny_fitch": {
+"name": "Granny Fitch",
+"preset": "moonshiner",
+"age": 74,
+"sex": "female",
+"text": "Corncob pipe, man's hat pinned with a turkey feather, pale fierce eyes, a shotgun mended with fishing line."
+},
+"hob_fitch": {
+"name": "Hob Fitch",
+"preset": "farmer",
+"age": 29,
+"sex": "male",
+"text": "Gangling, one eyebrow, coat too short in the sleeve, always carrying something."
+},
+"nora_lyle": {
+"name": "Nora Lyle",
+"preset": "waitress",
+"age": 38,
+"sex": "female",
+"text": "Dark hair scraped back, straight spine, a wedding ring she turns, a very clean apron."
+},
+"dot_kimball": {
+"name": "Dot Kimball",
+"preset": "waitress",
+"age": 26,
+"sex": "female",
+"text": "Ponytail, chewing gum, two pencils, notes in shorthand on her cuff."
+},
+"fern_ottley": {
+"name": "Fern Ottley",
+"preset": "waitress",
+"age": 28,
+"sex": "female",
+"text": "Sunburnt, square hands, trucker's cap, a cash-box key on a bootlace round her neck."
+},
+"cricket_malloy": {
+"name": "Cricket Malloy",
+"preset": "woman_town",
+"age": 26,
+"sex": "female",
+"text": "Small, freckled, driving gauntlets, a man's cap on backwards, sits on two telephone directories to see over the wheel."
+},
+"zeke_malloy": {
+"name": "Zeke Malloy",
+"preset": "farmer",
+"age": 68,
+"sex": "male",
+"text": "Thin, snow-white moustache, fiddle inside his coat, one foot always tapping."
+},
+"orval_stubbs": {
+"name": "Orval Stubbs",
+"preset": "deputy",
+"age": 50,
+"sex": "male",
+"text": "Pear-shaped, slippers, a very large key ring, soup on the badge."
+},
+"otto_feller": {
+"name": "Otto Feller",
+"preset": "farmer",
+"age": 46,
+"sex": "male",
+"text": "Straw-blond gone white, braces, a carpenter's pencil behind each ear."
+},
+"oma_feller": {
+"name": "Oma Feller",
+"preset": "woman_town",
+"age": 81,
+"sex": "female",
+"text": "Tiny, black shawl, usually in her rocking chair, knitting something very long."
+},
+"wilbur_teague": {
+"name": "Wilbur Teague",
+"preset": "farmer",
+"age": 60,
+"sex": "male",
+"text": "Stooped, white stubble, coat fastened with a horseshoe nail, always puts out a spare chair."
+},
+"grace_brown": {
+"name": "Grace Brown",
+"preset": "woman_town",
+"age": 45,
+"sex": "female",
+"text": "Clear-skinned, honey-coloured plait, a beekeeper's veil thrown back over a sun hat, a revolver in the biscuit tin."
+},
+"ola_benton": {
+"name": "Ola Benton",
+"preset": "woman_town",
+"age": 40,
+"sex": "female",
+"text": "Black, strong-shouldered, crisp white attendant's dress, a towel over the arm, slow smile."
+},
+"earl_dunaway": {
+"name": "Earl Dunaway",
+"preset": "worker",
+"age": 24,
+"sex": "male",
+"text": "Pink ears, bow tie on elastic, a tyre iron down one trouser leg, half asleep."
+},
+"frank_hamer": {
+"name": "Frank Hamer",
+"preset": "hamer",
+"age": 50,
+"sex": "male",
+"text": "Six foot three, grey hat, plain suit, many old wounds. Drives a Ford V8."
+},
+"wade_corley": {
+"name": "Wade Corley",
+"preset": "ranger",
+"age": 37,
+"sex": "male",
+"text": "New hat, new boots, new notebook, sunburn, a photograph of his twins in his hatband."
+},
+"isaiah_booker": {
+"name": "Isaiah Booker",
+"preset": "farmer",
+"age": 49,
+"sex": "male",
+"text": "Black, spare, steel spectacles mended with fuse wire, overalls ironed with a crease, pencil stub on a string."
+},
+"mae_caldwell": {
+"name": "Mae Caldwell",
+"preset": "woman_town",
+"age": 39,
+"sex": "female",
+"text": "Black, slight, headscarf the blue of old bottles, broom always in hand, needles stuck in her collar."
+},
+"royce_caldwell": {
+"name": "Royce Caldwell",
+"preset": "banker",
+"age": 50,
+"sex": "male",
+"text": "Seersucker, sweat-through collar, pink neck, a silver flask with someone else's initials."
+},
+"jack_rusk": {
+"name": "Jack Rusk",
+"preset": "man_town",
+"age": 40,
+"sex": "male",
+"text": "Sunburnt grin, white hat with an oil thumbprint, snakeskin boots with cardboard in them."
+},
+"calvin_tate": {
+"name": "Calvin Tate",
+"preset": "worker",
+"age": 27,
+"sex": "male",
+"text": "Black, big-shouldered, burnt eyebrows, hard hat with a tiny barber pole painted on it."
+},
+"dixie_rowe": {
+"name": "Dixie Rowe",
+"preset": "woman_town",
+"age": 25,
+"sex": "female",
+"text": "Yellow finger-waves, paper flower, dancing shoes resoled so often they're mostly sole, a roll of ten-cent tickets in her garter."
+},
+"leland_frye": {
+"name": "Leland Frye",
+"preset": "banker",
+"age": 38,
+"sex": "male",
+"text": "Sleeve guards, a green eyeshade, a shotgun he has never loaded, eyebrows that go up when he is pleased."
+},
+"abner_hobbs": {
+"name": "Abner Hobbs",
+"preset": "man_town",
+"age": 64,
+"sex": "male",
+"text": "Suspenders over a union suit, cracker-barrel belly, a pet hen that rides on the till."
+},
+"cora_pritchard": {
+"name": "Cora Pritchard",
+"preset": "woman_town",
+"age": 43,
+"sex": "female",
+"text": "Rawboned, man's boots, a bandaged-looking garden hat, left hand scarred from a stove door."
+},
+"hank_dillard": {
+"name": "Hank Dillard",
+"preset": "farmer",
+"age": 58,
+"sex": "male",
+"text": "Bow-legged, moustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news."
+},
+"augusta_bell": {
+"name": "Augusta Bell",
+"preset": "woman_town",
+"age": 61,
+"sex": "female",
+"text": "Frogged scarlet jacket, whip-straight, crimson lipstick, three fingers on the right hand, a scent of lion."
+},
+"cole_sutter": {
+"name": "Warden Cole Sutter",
+"preset": "guard",
+"age": 55,
+"sex": "male",
+"text": "Pressed khaki in a mud country, silver watch chain, spotless boots a convict cleans twice daily, no eyebrows to speak of."
+},
+"birdie_malone": {
+"name": "Birdie Malone",
+"preset": "waitress",
+"age": 59,
+"sex": "female",
+"text": "Beehive the colour of iron, cat-eye specs, a spatula in her belt, slippers."
+},
+"pearl_washington": {
+"name": "Pearl Washington",
+"preset": "woman_town",
+"age": 56,
+"sex": "female",
+"text": "Black, broad, gold hoops, a flowered housecoat over a derringer, laughs with her whole back."
+},
+"vesper_tull": {
+"name": "Miss Vesper Tull",
+"preset": "woman_town",
+"age": 66,
+"sex": "female",
+"text": "Tiny, black bombazine, an ear trumpet decorated with ribbon, extremely sharp eyes."
+},
+"emma_parker": {
+"name": "Emma Parker",
+"preset": "woman_town",
+"age": 46,
+"sex": "female",
+"text": "Upright, fine-boned, darned lace collar, hands that never stop sewing. Bonnie's eyes, thirty years more tired."
+},
+"cumie_barrow": {
+"name": "Cumie Barrow",
+"preset": "woman_town",
+"age": 58,
+"sex": "female",
+"text": "Weathered, spectacles, sun bonnet, a Bible with a telephone cord wrapped round it to keep it shut."
+},
+"henry_barrow": {
+"name": "Henry Barrow",
+"preset": "worker",
+"age": 59,
+"sex": "male",
+"text": "Lean, sun-cured, one gallus, hat pushed back, squints at every car as if reading its mind."
+},
+"eli_greer": {
+"name": "Pastor Eli Greer",
+"preset": "preacher",
+"age": 51,
+"sex": "male",
+"text": "Black, tall, shiny-elbowed suit, one shoe resoled with tyre rubber, a carpenter's hands."
+},
+"nell_ortega": {
+"name": "Nell Ortega",
+"preset": "woman_town",
+"age": 42,
+"sex": "female",
+"text": "Mexican-American, strong-jawed, pencil through a dark bun, apron with a ledger-sized pocket."
+},
+"lupe_ortega": {
+"name": "Lupe Ortega",
+"preset": "woman_town",
+"age": 33,
+"sex": "female",
+"text": "Mexican-American, sunburnt, a man's shirt knotted at the waist, clothes pegs clipped along her sleeve."
+},
+"tomas_ortega": {
+"name": "Tomás Ortega",
+"preset": "worker",
+"age": 36,
+"sex": "male",
+"text": "Mexican-American, wiry, coal-blue scar across the cheekbone, carries his birth certificate in oilcloth round his neck."
+},
+"tully_banks": {
+"name": "Tully Banks",
+"preset": "worker",
+"age": 39,
+"sex": "male",
+"text": "Rangy, welding goggles on a bald head, a waistcoat made of upholstery, singed eyebrows."
+},
+"wiley_tubbs": {
+"name": "Wiley Tubbs",
+"preset": "worker",
+"age": 57,
+"sex": "male",
+"text": "Grey all over with cement, thin coat, knotted handkerchief, looks at the ground as if he had dropped something."
+},
+"mick_dolan": {
+"name": "Mick Dolan",
+"preset": "worker",
+"age": 53,
+"sex": "male",
+"text": "Broad, ash-white eyebrows, tin whistle on a bootlace, handkerchief always folded away quickly."
+},
+"jeb_moon": {
+"name": "Jeb Moon",
+"preset": "drifter",
+"age": 36,
+"sex": "male",
+"text": "Hollow-cheeked, good shoes gone through, an auctioneer's smile with nothing left to sell."
+},
+"ida_moon": {
+"name": "Ida Moon",
+"preset": "woman_town",
+"age": 34,
+"sex": "female",
+"text": "Freckled, rope belt, sleeves of a good silk blouse cut off and hemmed, a wedding ring on a string."
+},
+"cap_purdy": {
+"name": "Cap Purdy",
+"preset": "hobo",
+"age": 71,
+"sex": "male",
+"text": "White beard, conductor's cap with the badge polished, frock coat over long johns, a dead man's watch that keeps railroad time."
+},
+"mags_holloway": {
+"name": "Mags \"Magpie\" Holloway",
+"preset": "woman_town",
+"age": 33,
+"sex": "female",
+"text": "Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a spanner she points with."
+},
+"lou_holloway": {
+"name": "Lou Holloway",
+"preset": "woman_town",
+"age": 24,
+"sex": "female",
+"text": "Same black hair as her sister, no streak, sample case of brushes held like a shield, goggle marks she powders over."
+}
+}

@@ -41,6 +41,29 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 
 Never commit on `play` itself. Until the branch exists, `Update and Play.command` says that nothing has been released and starts what is there.
 
+### Which art belongs to which code
+`docs/unreal/art.json` names one commit for each branch `art-*`. `second_mac.sh` fetches exactly these, so nobody has new code with old art or the other way round. Whoever pushes art that the code needs: `tools/art-list.sh take cast people`, in the same commit as the code. `tools/art-list.sh` alone says what is newer on GitHub. If something does not arrive, `second_mac.sh` stops before it compiles, and `Update and Play.command` starts the version that ran before. Whoever makes art on this computer: `SKIP_ART=1`.
+
+### The day `next` becomes `main`
+Rehearsed on 31 December, 07:55 UTC, with `c39c569e` (main) and `bc6c246c` (next) in a copy: four conflicts, nothing lost, nothing to export anew.
+1. `tools/all-checks.sh` on `next`: 0 failed. Art that follows: `tools/art-list.sh take <names>`.
+2. In the folder of `next`: `git merge origin/main`. Then `git checkout --ours -- "Play Grapevine.command" assets-src/audio/recordings/elevenlabs.json unreal/BonnieClyde/Source/BCLaw/Public/BCLawTypes.h`: `next` contains all that `main` has there, the waves of the police and the 1,471 recordings too. In `docs/unreal/NIGHT.md` both sides stay. Before the merge look with `git diff --name-only $(git merge-base next origin/main) origin/main` whether `main` has changed anything else since.
+3. `node tools/export-data.mjs`, `tools/all-checks.sh` once more, commit. A Mac compiles **this** commit.
+4. `git push origin next:main`, then `play` as above.
+
+**What each Mac needs then.** Estimates for an M5 Max, measured nowhere:
+| | Unreal 5.9, everything built from `main` | Unreal 5.8, the same |
+|---|---|---|
+| fetch the new art, without the ten and the people | 2 to 10, by the line | the same |
+| compile the editor | 5 to 20 | 5 to 20 |
+| until Grapevine can be played | 15 to 25 | 15 to 25 |
+| the rest of the import, while one plays | 10 to 20 | the same |
+| in addition when `art-cast` is new | 2 to 5, before one can play | the same |
+| in addition when `art-people` is new (204 people) | 25 to 55, a quarter of it before one can play | the same |
+| in addition when the logs of the old import are gone | up to 40: everybody is dressed again | more likely here, if the assets were made in several rounds |
+
+Each keeps its own assets. The two cannot join each other's game before both have the same Unreal, or the same app.
+
 ### Two brothers, one version
 Both need the same build. The first page of the game shows it at the bottom, "Version of 31 December, 8:05 (8E4EA3)": time (Greenwich) and first letters of the commit that was compiled. The same text on both Macs means the same version. If not, joining is refused with a sentence: "Your friend has a newer version of the game. Both of you: close the game and double-click Update and Play." The text comes from `Content/Data/build.txt`, which `build_mac.sh` writes and Git ignores.
 

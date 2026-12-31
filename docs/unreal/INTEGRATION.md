@@ -11,7 +11,7 @@ All open boxes of this page were checked and stand only here now. What is not he
 - [ ] (Build computer) `characters` again: the models of the 14 named people who live or work here are on the art branches now. If a person or clip cannot be made, the step counts as failed, the log names them, and only they are tried again next time.
 - [ ] (Whoever plays first) Look once: signs, people who pass goods on the walk, doors of safes and wardrobes. Read in the scripts so far: all walls use the same turn as the front of the bank, which is right, and safes and wardrobes are furniture with a collision of their own, not doors.
 - [ ] (Slice engineer, later) Walks and streets are painted on the ground, without kerbs. Not only wiring: the ground is a grid of squares, so a kerb needs a mesh along the edge of each road. Only looks.
-- [ ] (Water and materials, agent a477e4c9) The river was black in a picture: line "water" in `world_report.txt`, and a new picture.
+- [ ] (Contributor 2, then look director) The river was black; the colour of the water was corrected since. Please send the line "water" of `world_report.txt` and the view `twelve_11_river` (`BC.Look <round> twelve_11 quit`). It should be brown like coffee with milk, paler where it is shallow.
 
 **2. The whole map or the story needs it**
 - [x] BCWorldGen `StepNear`: `bc.Building.NearBudgetMs` is 0.7 instead of 1.5. An estimate, not measured; look at it when Dallas is measured.
@@ -24,9 +24,9 @@ All open boxes of this page were checked and stand only here now. What is not he
 
 **3. Later**
 - [ ] (Nobody now) Voice between friends (`BC_ENGINE_VOICE`) stays switched off; calls and pings do. Before it is switched on: try it on two computers, then `SetSpeakerMix` muffles for the deafened.
-- [ ] (Water and materials, agent a477e4c9) Vehicle materials: torn paint. Alpha of the vertex colour, 1 = sound: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal), in `CarPaint` and `Surface`.
+- [x] Vehicle materials: torn paint (not compiled). Switch `TornPaint` in `CarPaint` and `Surface`; `bc/vehicles.py` turns it on for paint, trim and detail of `_damage` parts only. Look once at a badly bent wing: primer round the fold, steel in it, no whole panel of steel.
 - [ ] (Contributor 2) Vehicle art: the bench of `plymouth` (`cars_specs.py`, .25) is 15 cm too near to the wheel: about .40, then `Front` in `BCVehicleFit.inl` from -45.5 to -50.5.
-- [ ] (Agent a477e4c9) BCVehicles: names on the doors of vans and trucks (`fleet.doors`), on train cabs (`fleet.trains`) and boxcars.
+- [x] Names on vehicles (not compiled): `UBCSignServiceBase::AddLettering`. The whiskey truck gets a firm on its doors (the other trucks have one in the model), every engine its name under the number, two of three boxcars an advertisement. Needs `bc/brands.py` once more for `MI_Signs_<page>_Moving`. Look: straight, not mirrored on either side, no flicker at 50 m.
 - [ ] BCCharacter: the hat id `none` is Unreal's empty name and gives the default hat. Nothing asks for a bare head yet; use the word `bare` when it does.
 - [ ] BCAudio: a loop for the ringing ears, a graded filter for `concussed`.
 - [ ] (Animation engineer, agent aa184a9a) Clips for `cuffed`, `cuffed_sit`, `count` and `sketch`: the code asks for them, the clips are being made. `lean_wall`, `cover_ears`, `ears_ring`, `read` and `write` are there.

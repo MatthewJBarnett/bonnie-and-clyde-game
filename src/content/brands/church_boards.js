@@ -2,7 +2,7 @@
 import {churchBoards} from './_kit.js';
 export default churchBoards(`
 sc_back|second_chance_church|dallas|-|YOU AGAIN? COME IN / 11 A.M.
-fc_time|first_chance_church|dallas|-|CHURCH STARTS AT 10.30 / SO DO THE STARES
+fc_time|first_chance_church|dallas|-|CHURCH STARTS AT 10:30 / SO DO THE STARES
 sc_time|second_chance_church|dallas|-|LATE? COME IN ANYWAY / GOD IS UP ALL DAY
 fc_piano|first_chance_church|dallas|-|COME AND HEAR OUR PIANO / IT DROWNS OUT THE CHOIR
 sc_piano|second_chance_church|dallas|-|THOU SHALT NOT STEAL / WE WANT OUR PIANO BACK

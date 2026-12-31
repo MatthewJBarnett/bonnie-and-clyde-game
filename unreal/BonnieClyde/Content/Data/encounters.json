@@ -12243,7 +12243,7 @@
      ],
      [
       "pete",
-      "I work on the oil field. Robbers got our payroll, so the boss paid us in shares instead. But no store will take them, and I haven't eaten since yesterday."
+      "I work in the oil field. Robbers got our payroll, so the boss paid us in shares instead. But no store will take them, and I haven't eaten since yesterday."
      ]
     ]
    },
@@ -12986,7 +12986,7 @@
      ],
      [
       "orrin",
-      "No? Then I'll go on digging. That's all the money I have."
+      "No? Then I'll keep digging. That's all the money I have."
      ]
     ]
    },
@@ -13085,7 +13085,7 @@
      ],
      [
       "ted",
-      "I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, as the bank's rules say I must."
+      "I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, the way the bank's rules say to."
      ],
      [
       "ted",
@@ -13383,7 +13383,7 @@
      ],
      [
       "lise",
-      "Tell them that the F key sticks."
+      "Tell them the F key sticks."
      ]
     ]
    },
@@ -13642,7 +13642,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Nobody told you which drawer it was. You saw it through the shop window.",
+    "prompt": "Nobody told you which drawer it was. You saw it through the store window.",
     "options": [
      {
       "id": "tell",
@@ -14179,7 +14179,7 @@
      },
      {
       "id": "flag",
-      "text": "Help him to stop cars",
+      "text": "Help him stop cars",
       "goto": "flag_62",
       "effects": {
        "sympathy": 2,
@@ -14337,7 +14337,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the people standing round a coffin"
+    "objective": "Talk to the people standing around a coffin"
    },
    {
     "type": "dialogue",
@@ -14362,7 +14362,7 @@
     "options": [
      {
       "id": "carry",
-      "text": "Help to carry the coffin",
+      "text": "Help carry the coffin",
       "goto": "carry_63",
       "effects": {
        "sympathy": 2
@@ -14550,7 +14550,7 @@
     "options": [
      {
       "id": "round",
-      "text": "Help him to deliver the ice",
+      "text": "Help him deliver the ice",
       "goto": "round_64",
       "effects": {
        "sympathy": 3
@@ -14792,7 +14792,7 @@
     "say": [
      [
       "merle",
-      "For a month I looked at every stranger and wondered if it was him who killed Elbert. I had to stop. I have work to do."
+      "For a month I looked at every stranger and wondered if he was the one who killed Elbert. I had to stop. I have work to do."
      ]
     ]
    },
@@ -14827,7 +14827,7 @@
      ],
      [
       "merle",
-      "You don't want to say. Then I'll tell them that they're from Elbert."
+      "You don't want to say. Then I'll tell them they're from Elbert."
      ]
     ]
    },
@@ -15433,7 +15433,7 @@
      ],
      [
       "lee",
-      "You look as if you know about guns. I haven't hit one can yet. What am I doing wrong?"
+      "You look like you know about guns. I haven't hit one can yet. What am I doing wrong?"
      ]
     ]
    },
@@ -15647,7 +15647,7 @@
     "options": [
      {
       "id": "try",
-      "text": "Help her to try the keys",
+      "text": "Help her try the keys",
       "goto": "try_70",
       "effects": {
        "sympathy": 3
@@ -16103,7 +16103,7 @@
     "lines": [
      [
       "reuben",
-      "They let us in at the front door. We always had to use the back one."
+      "They let us in through the front door. We always had to use the back one."
      ],
      [
       "reuben",
@@ -16499,7 +16499,7 @@
  },
  {
   "id": "enc_rip_ebersole_wheel",
-  "title": "The Big Wheel",
+  "title": "The Ferris Wheel",
   "weight": 60,
   "where": {
    "kind": "road",
@@ -16562,7 +16562,7 @@
      ],
      [
       "carl",
-      "The big wheel at the fairground was broken. We needed eleven dollars for a new bearing, and nobody had it. With no wheel we had no customers, so none of us got paid."
+      "The Ferris wheel at the fairground was broken. We needed eleven dollars for a new bearing, and nobody had it. With no wheel we had no customers, so none of us got paid."
      ],
      [
       "carl",
@@ -17171,14 +17171,14 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the young man who is waiting for a lift"
+    "objective": "Talk to the young man who is looking for a ride"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "tim",
-      "Could you give me a lift north? I have a job cutting timber in the north. It's a dollar a day."
+      "Could you give me a lift north? I have a job cutting timber up there. It's a dollar a day."
      ],
      [
       "tim",
@@ -17385,7 +17385,7 @@
     "say": [
      [
       "doc",
-      "Faster, please! The first baby is the wrong way around!"
+      "Faster, please! The first baby is turned the wrong way!"
      ],
      [
       "doc",
@@ -17522,7 +17522,7 @@
    },
    {
     "type": "choice",
-    "prompt": "You robbed the medicine cupboard.",
+    "prompt": "You robbed the medicine cabinet.",
     "options": [
      {
       "id": "money",
@@ -17763,7 +17763,7 @@
     "lines": [
      [
       "man",
-      "There are four hundred numbers. The robbers are spending the money all over the state, so we ask every shopkeeper to check large bills. You should be careful too."
+      "There are four hundred numbers. The robbers are spending the money all over the state, so we ask every storekeeper to check large bills. You should be careful too."
      ]
     ]
    },
@@ -18471,7 +18471,7 @@
  },
  {
   "id": "enc_rip_owner_joplin",
-  "title": "Bertha Nagle's Shop",
+  "title": "Bertha Nagle's Store",
   "weight": 60,
   "where": {
    "kind": "town",
@@ -18526,7 +18526,7 @@
      ],
      [
       "ola",
-      "My cousin had a shop here. After the robbery he was too frightened to open it again, so I took it over. I've been a widow for nineteen years, and I wanted something to do."
+      "My cousin had a store here. After the robbery he was too frightened to open it again, so I took it over. I've been a widow for nineteen years, and I wanted something to do."
      ],
      [
       "ola",
@@ -18573,7 +18573,7 @@
     "say": [
      [
       "ola",
-      "You're strong. Did you ever work in a shop?"
+      "You're strong. Did you ever work in a store?"
      ]
     ]
    },
@@ -19826,7 +19826,7 @@
      ],
      [
       "voice",
-      "Not until those strangers have gone!"
+      "Not until those strangers are gone!"
      ]
     ]
    },
@@ -19843,7 +19843,7 @@
     "lines": [
      [
       "voice",
-      "They've gone. All right, Arthur, you can come back in."
+      "They're gone. All right, Arthur, you can come back in."
      ]
     ]
    },
@@ -20231,7 +20231,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the shopkeeper on the porch"
+    "objective": "Talk to the storekeeper on the porch"
    },
    {
     "type": "dialogue",

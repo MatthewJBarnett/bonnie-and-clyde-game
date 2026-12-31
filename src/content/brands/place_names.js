@@ -23,7 +23,7 @@ cr_argue|creek|Argument Branch|state_line_store|Both states say that it belongs 
 cr_boot|creek|Lost Boot Creek|red_river_bridge|Somebody is still looking.
 cr_found|creek|Found Boot Creek|enid_armory|It did not fit.
 cr_preacher|creek|Splash Creek|revival_tent|Baptisms on Sunday.
-cr_cousin|creek|Too Many Cousins Creek|ozark_still|Everybody on it is called Fitch.
+cr_cousin|creek|Too Many Cousins Creek|ozark_still|Everybody on it is named Fitch.
 cr_mind|creek|Wrong Way Creek|shreveport_docks|The river changed its mind.
 cr_quiet|creek|Tell Nobody Spring|ozark_cabin|It is on two maps.
 cr_moss|bayou|Bayou Excuse Me|bayou_camp|You will say it when you step in it.

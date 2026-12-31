@@ -29,7 +29,7 @@ find_cellar_door|paint|the landlord|all_towns|-|THIS IS NOT A DOOR. IT IS A WALL
 find_cellar_empty|paint|the landlord|all_towns|before=1933-12-05|THIS CELLAR IS EMPTY. KEEP OUT. IT IS VERY EMPTY|-
 find_cellar_peach|pencil|a housewife|all_towns|-|PEACHES 1929. DON'T EAT THEM NOW|-
 find_cellar_fuse|pencil|the janitor|all_towns|-|IF THE FUSE SPARKS, IT IS WORKING|-
-find_cellar_boiler|chalk|the janitor|all_towns|-|THE BOILER IS CALLED GERTRUDE. BE NICE TO HER|by the furnace
+find_cellar_boiler|chalk|the janitor|all_towns|-|THE BOILER IS NAMED GERTRUDE. BE NICE TO HER|by the furnace
 find_cellar_meter|pencil|the landlord|all_towns|-|DEAR METER MAN: SORRY ABOUT THE WIRES|-
 find_cellar_flood|paint|the janitor|all_towns|-|IF YOUR FEET ARE WET, GO BACK UP|low down
 find_cellar_coal|chalk|the coal man|all_towns|-|HE SAYS 2 TONS OF COAL. I SAY 1|-
@@ -62,7 +62,7 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 == react_shop | The Shop Learns | A card beside the till of every shop that can be robbed.
 [] card @ all_towns : NO CREDIT. MR. PRUITT PAYS CASH, SO CAN YOU.
 [deed=robbery] card @ all_towns : WE WERE ROBBED. THEY DID NOT TAKE THE CABBAGE. BUY CABBAGE.
-[deed=robbery count=2] card @ all_towns : NO CASH IN THE TILL. JUST A VERY ANGRY CAT.
+[deed=robbery count=2] card @ all_towns : NO CASH IN THE DRAWER. JUST A VERY ANGRY CAT.
 [deed=robbery count=4] card @ all_towns : ROBBERS, PLEASE TAKE A NUMBER.
 
 == react_fire | After the Fire | What a burned shop paints on its own boards.

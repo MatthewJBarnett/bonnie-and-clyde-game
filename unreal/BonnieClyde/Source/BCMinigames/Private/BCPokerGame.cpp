@@ -490,6 +490,28 @@ void ABCPokerGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 	}
 }
 
+float ABCPokerGame::OnHelped(const FString& Name)
+{
+	// The strongest of the computer players who are still in. The sign says only whether to be careful, and never the cards.
+	int32 Best = INDEX_NONE;
+	const int32 Mine = FirstPlayer();
+	for (int32 Seat = 0; Seat < Shared.Seats.Num(); ++Seat)
+	{
+		if (IsLive(Seat) && Shared.Seats[Seat].bComputer && Hands.IsValidIndex(Seat) && (Best == INDEX_NONE || BCCards::Rate(Hands[Seat].Cards) > BCCards::Rate(Hands[Best].Cards)))
+		{
+			Best = Seat;
+		}
+	}
+	if (Best == INDEX_NONE || !IsLive(Mine) || !Hands.IsValidIndex(Mine))
+	{
+		return 0.f;
+	}
+	// One time in four the face lies.
+	const bool bStrong = (BCCards::Rate(Hands[Best].Cards) > BCCards::Rate(Hands[Mine].Cards)) != (Random.FRand() < 0.25f);
+	Say(bStrong ? FString::Printf(TEXT("%s scratches an ear. That means: be careful with %s."), *Name, *GetSeatName(Best)) : FString::Printf(TEXT("%s yawns. That means: %s has nothing."), *Name, *GetSeatName(Best)));
+	return 25.f;
+}
+
 void ABCPokerGame::Think(int32 Seat)
 {
 	FHand& Hand = Hands[Seat];

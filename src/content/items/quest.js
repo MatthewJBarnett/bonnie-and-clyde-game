@@ -122,7 +122,7 @@ crull_satchel|Jasper Crull's satchel|case|2.4|sm_mystery_pond/satchel|There are 
 crown_key_two|Key to cabin two|trinket|.1|sm_mystery_pond/key_two|The key to cabin two at the Red Crown Tourist Court.
 crull_jug|Empty stone jug|jar|1.8|sm_mystery_pond/jug|A jug that once had whiskey in it.
 ghost_footprint|Tracing of a bare foot|paper|.02|sm_mystery_ghost/print|A copy of a bare footprint. It is broad, and the toes turn out.
-ghost_button|Waistcoat button|trinket|.01|sm_mystery_ghost/button|An old button from a man's waistcoat.
+ghost_button|Vest button|trinket|.01|sm_mystery_ghost/button|An old button from a man's vest.
 prudence_pencils|Three sharp pencils|bunch|.03|sm_mystery_ghost/matches|Somebody dropped them on the back stairs of the hotel.
 crane_second_book|Silas Crane's second book|book|1.2|sm_mystery_ghost/second_book|It shows how much the banker really paid for each farm.
 lamp_tag_88|Lamp tag, number 88|coin|.02|sm_mystery_cave/tag|Every miner hands in his tag when he comes up. The owner of this one never did.

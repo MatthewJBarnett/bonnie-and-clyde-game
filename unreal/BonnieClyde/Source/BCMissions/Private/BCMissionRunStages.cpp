@@ -1404,6 +1404,7 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		return false;
 	}
 
+	KeepNear();
 	const float Elapsed = GetServerTime() - Scene.Start;
 	float From = 0.f;
 	int32 Current = Scene.Shots.Num();

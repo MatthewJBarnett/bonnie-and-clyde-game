@@ -11,11 +11,29 @@ Written, not compiled as a whole (an early state of the headers went through con
 Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective mission_story mission_side shop bank safehouse garage car police danger loot person station church doctor gun food drink tool wear valuable gift part bed money news poem horse phone fuel star medal waypoint`. An unknown kind shows as a star. Shop pictures: a weapon id, one of these, or a guess from the id.
 
 ### "Tell us what's wrong here" (`BCNotes`, `BCPageNote.cpp`; not compiled)
-F8 anywhere (on most Macs fn and F8), or the pause page. The game takes the picture first, then opens one line to type in: Enter keeps, Esc throws away. Alone the game pauses, with friends it goes on, and everybody writes their own on their own computer.
+I, on foot and at the wheel; F8 also works on a page (on most Macs fn and F8); or the pause page. The game takes the picture first, then opens one line to type in: Enter keeps, Esc throws away. Alone the game pauses, with friends it goes on, and everybody writes their own on their own computer.
 - **Where**: `Grapevine notes` on the desktop: `notes.html` to read, `note_001.json` and `note_001.png` for each. If the desktop refuses (macOS asks once), the same folder in `Saved`. Nothing is sent.
 - **In it**: words, picture, place, date and time in the game, character, mission and task, health, stars, car, frames a second and the slowest frame, version, what happened to or near the player in the last 30 s, the last 40 lines of the log.
 - **Left out**: names of players, the user and the computer, home folders, network addresses, mail addresses, long ids. In the picture friends carry the names of their parts; on pages with names or the game code only the world behind is taken. What somebody types is kept as typed.
 - **After a crash**: every 5 s the game writes `Saved/Notes/run_<number>.json` and deletes it when it ends properly. A left one makes the next start ask once, without a picture. Not in runs with `-unattended`, `-BCGuest` or in the editor. A game stopped by force counts as a crash.
+
+### Keys on a MacBook, and without a mouse (not tried yet)
+The first key of every action is one that a MacBook has without fn: no F key, Caps Lock, Insert, Home, Page up, number pad or middle button. The table is in `BCInputSubsystem.cpp`; every key can be changed in the settings.
+
+| | Mouse | Trackpad | Keys alone |
+|---|---|---|---|
+| Look, also at the wheel | move | one finger | arrow keys: a tap moves a little, holding turns faster |
+| Aim | right button | click with two fingers; settings, Controls, Aim: Press makes it stay on | right Shift |
+| Shoot | left button | click | Return |
+| Weapon wheel, calls to friends | Tab or 5, move | the same | Tab or 5, arrow keys |
+| Point at something, calls | 5 or the middle button | 5 | 5 |
+| Choose a weapon | wheel | 1 to 4, Tab | 1 to 4, Tab |
+| Small games: second button | right button | two fingers | Shift |
+| Pages: next, previous | click | click | . and , |
+| Map: zoom, where am I, remove the flag | wheel, H, click | two fingers, H, click | + and -, H, X |
+| Photograph: turn the camera | right button and move | I J K L | I J K L |
+
+While driving nobody has to look: after 0.9 s without a look the camera swings behind the car. On a trackpad holding two fingers down to aim and clicking with one does not work at the same time, so set Aim to Press.
 
 ### Settings other modules must read
 `GetSetting(Key, Default)`; listen to `OnSettingsChanged`. Shares are in per cent (100 = normal).

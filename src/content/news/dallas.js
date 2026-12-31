@@ -6,7 +6,7 @@ export default stories(`
 Armed robbers took {amount} from the {place} on {day}. The manager says that the bank will pay every customer back in full. Some customers lost their savings in another bank last year, and they told this paper that they will believe it when they see the money.
 
 == disp_bank_names bank_robbery dispatch known:true min:2
-TELLER RECOGNISED {place} ROBBERS
+TELLER RECOGNIZED {place} ROBBERS
 Police have named the robbers of the {place}: {o}. They took {amount} on {day}. The police showed photographs from their files to a teller, who knew the faces at once.
 
 == disp_bank_crowd bank_robbery dispatch min:4
@@ -51,7 +51,7 @@ DRIVER HIT {victim} AND DROVE ON
 
 == disp_hostage hostage_taken dispatch
 {victim} KIDNAPED AT GUNPOINT
-{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family ask the robbers to let {victim} go. The police have been told not to shoot at the car.
+{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family asks the robbers to let {victim} go. The police have been told not to shoot at the car.
 
 == disp_freed hostage_freed dispatch known:true
 {victim} FREED AND UNHURT
@@ -111,7 +111,7 @@ Robbers held up {place} on {day}. We are told that such people steal because tim
 
 == ledg_vault vault_blown ledger
 VAULT OF {place} BLOWN OPEN
-Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bank notes in the street. The bank asks their parents to return them.
+Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bills in the street. The bank asks their parents to return them.
 
 == ledg_officer officer_killed ledger known:true
 OFFICER KILLED; {o} STILL FREE

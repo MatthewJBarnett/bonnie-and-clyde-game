@@ -62,6 +62,8 @@ struct BCMINIGAMES_API FBCMinigameShared
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") double Deadline = 0.0;
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") uint8 Difficulty = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") bool bOpen = false;
+	/** Server world time from which a friend can help again. */
+	UPROPERTY(BlueprintReadOnly, Category = "Minigame") double HelpAt = 0.0;
 	/** Cents each player puts down. */
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") int64 BuyIn = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Minigame") uint8 Chairs = 8;

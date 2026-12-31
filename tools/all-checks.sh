@@ -3,14 +3,16 @@
 #   tools/all-checks.sh                 everything; exit code 0 when nothing failed
 #   tools/all-checks.sh lint missions   only these
 #   tools/all-checks.sh setup           once: makes .tmp/checks (about 700 MB, not in git) with what `places` and `shaders` need, from PyPI
-# "--" means that a check could not run here; that is no failure, but no proof either. The whole text of each check: .tmp/checks-out/<name>.txt
+# "--" means that a check could not run here; that is no failure, but no proof either. The whole text of each check: .tmp/checks-out/<run>/<name>.txt
 cd "$(dirname "$0")/.." || exit 2
-OUT="$PWD/.tmp/checks-out"; GAME=unreal/BonnieClyde; BC=$GAME/Content/Python/bc; VENV="${CHECKS_PYTHON:-$PWD/.tmp/checks/bin/python}"
+GAME=unreal/BonnieClyde; BC=$GAME/Content/Python/bc; VENV="${CHECKS_PYTHON:-$PWD/.tmp/checks/bin/python}"
 if [ "${1:-}" = setup ]; then
 	python3 -m venv .tmp/checks && .tmp/checks/bin/pip install -q -r tools/worldgen/requirements.txt slangpy && echo "Ready."; exit
 fi
 export PYTHONDONTWRITEBYTECODE=1
-rm -rf "$OUT"; mkdir -p "$OUT"
+# Several people may check at the same time.
+mkdir -p .tmp/checks-out; find .tmp/checks-out -mindepth 1 -maxdepth 1 -mmin +600 -exec rm -rf {} +
+OUT="$(mktemp -d "$PWD/.tmp/checks-out/XXXXXX")"
 has() { [ -x "$VENV" ] && "$VENV" -c "import $1" 2>/dev/null; }
 
 c_lint() { python3 tools/unreal-lint.py; }
@@ -76,5 +78,5 @@ for name in $WANTED; do
 	case "$code" in 0|99) ;; *) grep -v '^[[:space:]]*$' "$OUT/$name.txt" | head -n 5 | cut -c1-200 | sed 's/^/       /' ;; esac
 done
 wait
-echo "$FAILED failed, $(($(date +%s) - BEGAN)) s"
+echo "$FAILED failed, $(($(date +%s) - BEGAN)) s. Everything they said: ${OUT#"$PWD/"}"
 [ "$FAILED" = 0 ]

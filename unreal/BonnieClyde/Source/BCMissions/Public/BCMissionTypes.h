@@ -144,6 +144,8 @@ struct FBCMissionScene
 	UPROPERTY() TArray<FBCMissionShot> Shots;
 	/** Who sees it through the camera. Others keep playing and only hear it. */
 	UPROPERTY() TArray<TObjectPtr<APlayerState>> Viewers;
+	/** Of these, who has nothing to say in it and would rather walk about beside it. They hear it, and nobody can hurt them. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> Away;
 	UPROPERTY() FString Title;
 	UPROPERTY() FName Flash;
 	UPROPERTY() FName Fade;
@@ -188,6 +190,8 @@ struct FBCMissionBallot
 	UPROPERTY() EBCBallotKind Kind = EBCBallotKind::None;
 	/** Votes for an older question are thrown away. */
 	UPROPERTY() uint16 Serial = 0;
+	/** Choice: whose answer counts. The others give advice, which decides only when the time is up. */
+	UPROPERTY() TObjectPtr<APlayerState> Decider = nullptr;
 	UPROPERTY() FString Question;
 	UPROPERTY() TArray<FString> Options;
 	UPROPERTY() TArray<FBCMissionVote> Votes;

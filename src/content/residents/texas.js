@@ -20,11 +20,11 @@ d Get inside. That is good topsoil blowing away, and nothing will grow where it 
 x That money was a whole season's pay for the families on this road.
 t I wrote in our minutes that a friend helped us. I left your name out, so nobody can use it against you.
 k Our union says that every man's life has the same worth. That includes the man you killed.
-p Lie down in the cotton rows and keep still. I will go on hoeing and say I have seen nobody.
+p Lie down in the cotton rows and keep still. I will keep hoeing and say I have seen nobody.
 q Forty of our members know the accounts by heart. If the landlord burns our books, we can write them again.
 + sm_dustbowl_scarecrow Our union has a hundred and four members now. People are less afraid since the riders were stopped.
 > royce_caldwell Mr. Caldwell at the gin knows his scale is wrong. He will not check it, because then he would have to pay us.
-> mae_caldwell Mae Caldwell cannot read, but she remembers every name and number that she hears in the gin office.
+> mae_caldwell Mae Caldwell cannot read, but she remembers every name and number she hears in the gin office.
 ! lore search:sharecropper_row | The union's member list is a quilt on Isaiah's bed. Every square stands for a family, and the color shows what the gin owes them. Mae sewed it. Caldwell's wife has seen it and praised it.
 ? item typewriter 1 | We write to the Governor by hand, and his office answers that it cannot read the letters. Could you find us a typewriter? | The letter E sticks, but we can use it. We will write to the Governor tonight.
 
@@ -45,7 +45,7 @@ r The roof of my house leaks. Put your things on the bed, it's dry there.
 h The cotton dust gets in your lungs in this heat. Tie a rag over your mouth if you go inside the gin.
 x You took money from the gin. Mr. Caldwell will take it out of our pay.
 t You helped me, so let me do something for you. Bring me your coat, and I'll mend the lining.
-k They read out the dead man's name in the office today and went straight back to work. I stopped sweeping and said a prayer.
+k They read the dead man's name out loud in the office today and went straight back to work. I stopped sweeping and said a prayer.
 p Hide in the lint room. Hold a rag to your nose, because the lint will make you sneeze.
 q Mr. Caldwell and I have the same last name, because his grandfather owned my grandmother. He was also her child's father.
 + sm_dustbowl_scarecrow Isaiah is teaching me to write. I can spell my name now: M, A, E.
@@ -78,7 +78,7 @@ q My grandfather had a set of false weights made for this scale. I should throw 
 > mae_caldwell Mae Caldwell sweeps my office and never says a word. I think she knows what my family did to hers.
 > isaiah_booker Isaiah Booker wants to check my scale. I can't let him, because it's set wrong.
 ! blackmail about:royce_caldwell search:cotton_gin | In the desk drawer are two sets of brass weights, one true and one false, and a deed from 1871. It gives forty acres to Mae Ellen, the Colonel's daughter and Mae's family. Royce Caldwell has always known.
-? item laudanum 1 | I've a terrible toothache, and whiskey doesn't help. Could you get me some laudanum? | The pain's going already. Thank you.
+? item laudanum 1 | I've got a terrible toothache, and whiskey doesn't help. Could you get me some laudanum? | The pain's going already. Thank you.
 
 jack_rusk|Jack Rusk|man_town|40|m|kilgore_field|kilgore_field|greedy brave proud talkative crooked
 @ Sunburnt grin, white hat with an oil thumbprint, snakeskin boots with cardboard in them.
@@ -104,7 +104,7 @@ q I keep two sets of books on this well. The investors only see one of them.
 > clem_yoder I sold Clem Yoder, the grocer in Boise City, a share in a dry well. Then he sent me plums for Christmas, and I felt terrible.
 > leland_frye Play poker with Leland Frye, the banker. He raises his eyebrows whenever he has a good hand.
 ! robbery kilgore_bank trust:30 | Thursday is payday for the oil field. By noon the Drillers Bank is holding the wages for four rigs, and the building used to be a chicken coop.
-! lore search:kilgore_field | There is no cash in Rusk's strongbox. It holds letters from all two hundred and twelve shareholders, and his answers, which he never posted. Every answer begins "I am ashamed to say".
+! lore search:kilgore_field | There is no cash in Rusk's strongbox. It holds letters from all two hundred and twelve shareholders, and his answers, which he never mailed. Every answer begins "I am ashamed to say".
 ? item cigar 1 | I'm meeting an investor from Tulsa, and I have to look rich. Can you get me a good cigar? | That's perfect. He'll think I own half of Texas.
 
 calvin_tate|Calvin Tate|worker|27|m|kilgore_field|kilgore_field|honest loyal poor stubborn
@@ -148,7 +148,7 @@ n We've already had three fights tonight. If you want a quiet table, sit by the 
 o One, two, three. Ow! That was my foot, honey. Let's try again.
 r The men bring in mud from the whole oil field when it rains. I have to sweep it up after closing.
 h It's too hot to dance. Buy me a lemonade instead.
-x You robbed the till, and the boss took the money out of our wages.
+x You robbed the cash drawer, and the boss took the money out of our wages.
 t This dance is free. You helped me, and I don't forget that.
 k I danced with the man you killed. He was here on Saturday, and he bought eleven tickets.
 p The police are at the door. Dance with me and pretend you're drunk, and keep your hat over your face.
@@ -156,7 +156,7 @@ q The men talk to me while we dance, and they forget I'm listening. Buy a ticket
 > royce_caldwell Mr. Caldwell, who owns the cotton gin, comes here on Saturdays and cries. He says his family got rich by cheating people.
 > tiny_mazur Tiny Mazur's the doorman at the Blue Lantern in Dallas. He bought ten tickets and only wanted to talk. I hope he comes back.
 ! robbery kilgore_saloon trust:30 | The boss here doesn't put his money in the bank. He hides it in the band's bass drum.
-! lore overhear:kilgore_saloon | Dixie has saved four hundred and ten dollars and sewn it into a petticoat. She wants to open a shoe shop in Dallas under her own name.
+! lore overhear:kilgore_saloon | Dixie has saved four hundred and ten dollars and sewn it into a petticoat. She wants to open a shoe store in Dallas under her own name.
 ? letter tiny_mazur | Would you take this letter to Tiny Mazur? He's the big doorman at the Blue Lantern in Dallas. Tell him I'd like an answer. | He kept it in his pocket? Then he likes me too! I'll write him another one.
 
 leland_frye|Leland Frye|banker|38|m|kilgore_bank|kilgore_bank|timid lawful honest nosy
@@ -166,7 +166,7 @@ leland_frye|Leland Frye|banker|38|m|kilgore_bank|kilgore_bank|timid lawful hones
 * 0-6 home sleep; 6-7 home eat; 7-8 kilgore_field walk; 8-12 work write; 12-13 kilgore_saloon eat; 13-17 work write; 17-19 home write; 19-22 kilgore_saloon play; 22-24 home sleep; 10-12 grapevine_bank write mon; 9-14 white_rock walk sun
 & jack_rusk poker, against advice 30; dixie_rowe would like to learn to waltz 55; royce_caldwell had to say no 5; harlan_whitlock wrote to him, no answer 10; auguste_lemoine correspondence chess 45; prudence_tuttle has compared notes on examiners 40; abner_hobbs shares the Grapevine branch keys 30
 g Good morning. Would you like to open an account?
-g This bank used to be a chicken coop, so mind the ramp and lower your head.
+g This bank used to be a chicken coop, so watch the ramp and lower your head.
 w Come in! You're my only visitor today who hasn't asked for a loan.
 c I have a shotgun under this counter. Please don't make me use it.
 m I open at eight. Please have your papers ready, because I'm the only clerk.
@@ -182,7 +182,7 @@ q On Thursdays I have fourteen thousand dollars in here for the oil field wages.
 > royce_caldwell Mr. Caldwell of the cotton gin asked me for a third mortgage. I had to refuse, because he can't pay the first two.
 > jack_rusk Jack Rusk plays poker badly. I've won his watch from him, and I would like to give it back.
 ! robbery grapevine_bank trust:35 | On Mondays I carry cash to our branch in Grapevine. I put it in a lunch pail, so nobody notices it.
-! lore search:kilgore_bank | In Frye's waistcoat is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.
+! lore search:kilgore_bank | In Frye's vest is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.
 ? item vest 1 | I've been held up four times, and I think the next robber may shoot me. Could you find me a bulletproof vest? | It's heavy, but I feel much safer. Thank you.
 
 abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cautious honest nosy
@@ -191,7 +191,7 @@ abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cau
 # Keeps the Grapevine General Store at the fork of four roads, and sees who drives which way. Has a pet hen, Judith, who sits on the till.
 * 0-5 home sleep; 5-6 home sweep; 6-12 work serve; 12-14 work talk; 14-19 work serve; 19-21 home porch; 21-24 home sleep; 8-10 grapevine_bank talk mon; 9-12 home pray sun
 & cora_pritchard trades her eggs, sweet on her 45; royce_caldwell holds his money, wishes he didn't 10; ellis_grover wholesale 35; leland_frye branch keys 30; hank_dillard beef and grievances 40; walt_dunning old confidences 40; nell_ortega sends her what he can't sell 30
-g Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the till.
+g Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.
 g Which road are you taking? The river road's bad, but the police don't often use it.
 w You left something here last time. I put it behind the lamp oil, where nobody will find it.
 c I don't want you in my store. Buy what you need and go.
@@ -233,7 +233,7 @@ x I pull people out of that river and never take a cent for it. And you come her
 t Somebody put new boards on that bridge, and I heard it was you. Now I can drive to church. Thank you.
 k Lay the man you killed in my barn. I'll sit with him until his family comes.
 p There's a ledge under the bridge that nobody can see from the road. Hide there.
-q [1933-06] A car went into the river one night in June. I tell people that I got two men out of it. That isn't the whole truth.
+q [1933-06] A car went into the river one night in June. I tell people I got two men out of it. That isn't the whole truth.
 q The county says it has no money for a sign at the bridge. But somebody keeps taking down the ones I paint.
 > hank_dillard Hank Dillard and I share a creek, and he says it's all his. We've argued about it for twelve years.
 > abner_hobbs Abner Hobbs wants to ask me to marry him. He's been trying to say it for years, and he always talks about eggs instead.
@@ -265,7 +265,7 @@ q I saw a map in Crane's bank with a red line around my ranch. He means to take 
 + sm_dustbowl_lion I was wrong about that lion. Rustlers took my cattle, and she never touched one of them.
 + sm_dustbowl_green I rode to the relief camp with nine men to punish them, and they hadn't done anything. I told them I was sorry.
 > augusta_bell [sm_dustbowl_lion] Augusta Bell invited me to supper and put her head in the lion's mouth to show me how tame it is. I couldn't finish my soup.
-> silas_crane Silas Crane, the banker, came out here and looked at my land as if it was already his.
+> silas_crane Silas Crane, the banker, came out here and looked at my land like it was already his.
 > augusta_bell A woman named Augusta Bell keeps a lion in the ghost town at Calico. I've been losing cattle, and I think that lion's eating them.
 ! robbery cattle_ranch trust:45 | I keep the cattle money in the house on Friday nights, until the bank opens. I sit up with it all night, playing cards, with a shotgun.
 ! lore search:cattle_ranch | In the tack room is a branding iron that was never used, marked "J+H". Hank had it made in 1918, for when his son came home from the war to be married. The telegram about the son's death is wrapped around the handle.
@@ -350,7 +350,7 @@ q I give a free meal to every man they release from Eastham prison. There should
 > cole_sutter Warden Sutter eats here every evening. I burn his napkin afterward, because I know what he does to those men.
 > ned_ferris Ned Ferris asks me to marry him every April. He's asked nine times now. I'll say yes if he asks again.
 ! blackmail about:cole_sutter trust:35 | Every man released from Eastham stops here for his free meal. The State says that thirty-one were released last year, and I only served twenty. I think the other eleven are dead, and the warden is hiding it.
-? item coffee 2 | Tomorrow is visiting Sunday at the prison. The women walk nine miles to get there, and I've run out of coffee. Can you bring me two tins? | Thank you, hon. Now I can give them all a hot cup when they come in.
+? item coffee 2 | Tomorrow is visiting Sunday at the prison. The women walk nine miles to get there, and I've run out of coffee. Can you bring me two cans? | Thank you, hon. Now I can give them all a hot cup when they come in.
 
 pearl_washington|Pearl Washington|woman_town|56|f|juke_joint|juke_joint|brave kind proud gossip
 @ Black, broad, gold hoops, a flowered housecoat over a derringer, laughs with her whole back.
@@ -387,7 +387,7 @@ vesper_tull|Miss Vesper Tull|woman_town|66|f|home:west_dallas:east|revival_tent|
 & eli_greer sits in his front row, trumpet aimed 55; wiley_tubbs hears him through the canvas, aches for him 50; birdie_malone tea, corner table 45; cole_sutter her brother went in and did not come out -85; mabel_dunning knitting circle 45; emma_parker thinks she shouts 40; oma_feller Bible by post, in two languages 25
 g WHAT did you say? You have to speak LOUDER, dear. I am DEAF.
 g Do speak into the trumpet, dear. I can't hear you otherwise.
-w Sit by me. I'll pretend that I can't hear you, and you can tell me your news.
+w Sit by me. I'll pretend I can't hear you, and you can tell me your news.
 c I CAN'T HEAR YOU! Please go AWAY!
 m I am going to the revival tent. They always give me a seat in FRONT, because I'm deaf.
 n I heard two men at the tent say that... No, I couldn't have. I'm deaf.
@@ -401,6 +401,6 @@ q People talk in front of me as if I weren't there. I once heard a man at the di
 + sm_dustbowl_sins Everybody knows now that I can hear. Nobody has told me a secret in weeks.
 > wiley_tubbs Poor Wiley Tubbs went to the tent to confess that he stole some coal. I heard him through the canvas. He cried about it.
 > cole_sutter I heard Warden Sutter tell a friend that my brother is buried in the bean field at Eastham. I had still been sending my brother socks.
-! lore trust:35 | I'm not deaf, dear. I had a bad cold in 1915, and people went on talking in front of me after my hearing came back. I heard so much that I never told them.
+! lore trust:35 | I'm not deaf, dear. I had a bad cold in 1915, and people kept on talking in front of me after my hearing came back. I heard so much that I never told them.
 ? letter birdie_malone | My brother died in Eastham prison, and the warden denies it. Birdie Malone at the diner keeps a list of the prisoners. Please take her this paper with his name and the date. | She wrote him on her list? Thank you. Now somebody knows he was there.
 `);

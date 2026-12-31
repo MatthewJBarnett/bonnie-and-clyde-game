@@ -48,6 +48,10 @@ public:
 	FName GetGameName() const;
 
 	virtual FString GetJoinPrompt() const;
+	/** What a friend who only stands beside it can do, or empty. */
+	virtual FString GetHelpPrompt() const { return FString(); }
+	/** They stand beside it, do not play, and somebody plays whom they can help now. */
+	bool CanHelp(const APlayerState* Player) const;
 	virtual int32 GetMaxPlayers() const { return 1; }
 	/** Players and computer players together. */
 	virtual int32 GetMaxSeats() const { return 8; }
@@ -75,6 +79,7 @@ public:
 	/** False when it cannot be played here. */
 	bool Open(const FBCMinigameRequest& InRequest, FBCMinigameDone InDone);
 	bool Join(APlayerState* Player);
+	bool Help(APlayerState* Player);
 	void Leave(APlayerState* Player);
 	void Break();
 	void ReceiveAct(APlayerState* Player, const FBCMinigameAct& Act);
@@ -91,6 +96,8 @@ protected:
 	virtual void OnJoined(int32 Seat) {}
 	/** Called before the seat is emptied and its stack paid out. */
 	virtual void OnLeft(int32 Seat) {}
+	/** A friend helps. Returns the seconds until somebody can do it again, or 0 when it was not possible. */
+	virtual float OnHelped(const FString& Name) { return 0.f; }
 	/** Time ran out. */
 	virtual void OnDeadline() { Finish(false); }
 	/** Always called once: put back what was lent. */

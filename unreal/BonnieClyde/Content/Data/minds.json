@@ -1619,7 +1619,7 @@
   "id": "tale:bought_gun",
   "key": "bought_gun",
   "weight": 45,
-  "text": "{n} bought a gun and told the shopkeeper it was for snakes"
+  "text": "{n} bought a gun and told the storekeeper it was for snakes"
  },
  {
   "kind": "tale",
@@ -2747,7 +2747,7 @@
   "kind": "talk",
   "id": "say:buy_gun",
   "lines": [
-   "I'm buying a gun. If the shopkeeper asks, I'll say it's for snakes."
+   "I'm buying a gun. If the storekeeper asks, I'll say it's for snakes."
   ]
  },
  {

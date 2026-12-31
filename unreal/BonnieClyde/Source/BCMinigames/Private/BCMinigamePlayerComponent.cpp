@@ -163,6 +163,15 @@ void UBCMinigamePlayerComponent::ServerJoin_Implementation(ABCMinigameSession* W
 	}
 }
 
+void UBCMinigamePlayerComponent::ServerHelp_Implementation(ABCMinigameSession* Which)
+{
+	const APawn* Person = GetPerson(GetPlayer());
+	if (IsValid(Which) && Person && AllowStart() && !(IsValid(Session) && Session->IsPlaying()) && FVector::DistSquared(Person->GetActorLocation(), Which->GetActorLocation()) < FMath::Square(600.0))
+	{
+		Which->Help(GetPlayer());
+	}
+}
+
 void UBCMinigamePlayerComponent::ServerSpot_Implementation(FName SpotId)
 {
 	UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this);
@@ -354,6 +363,7 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		Now->LocalTick(*this, Input, DeltaTime);
 		OfferedSession = nullptr;
 		OfferedSpot = NAME_None;
+		Watched = nullptr;
 	}
 	else
 	{
@@ -376,7 +386,14 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 			{
 				if (ABCMinigameSession* Which = OfferedSession.Get())
 				{
-					ServerJoin(Which);
+					if (bOfferHelp)
+					{
+						ServerHelp(Which);
+					}
+					else
+					{
+						ServerJoin(Which);
+					}
 				}
 				else
 				{
@@ -397,6 +414,8 @@ void UBCMinigamePlayerComponent::FindOffer()
 	OfferedSpot = NAME_None;
 	OfferText.Reset();
 	OfferDetail.Reset();
+	bOfferHelp = false;
+	Watched = nullptr;
 	APlayerState* Player = GetPlayer();
 	const APawn* Person = GetPerson(Player);
 	const APlayerController* Controller = GetController();
@@ -418,8 +437,28 @@ void UBCMinigamePlayerComponent::FindOffer()
 			OfferDetail = It->Shared.BuyIn > 0 ? FString::Printf(TEXT("$%.2f"), It->Shared.BuyIn / 100.0) : FString();
 		}
 	}
+	// Over the shoulder: what happens there, and one thing to help with.
+	const ABCPlayerState* Purse = Cast<ABCPlayerState>(Player);
+	const bool bPoor = OfferedSession.IsValid() && OfferedSession->Shared.BuyIn > 0 && Purse && Purse->Money < OfferedSession->Shared.BuyIn;
+	double Closest = FMath::Square(450.0);
+	for (TActorIterator<ABCMinigameSession> It(GetWorld()); It; ++It)
+	{
+		const double Distance = FVector::DistSquared(It->GetActorLocation(), Here);
+		if (Distance < Closest && It->IsPlaying())
+		{
+			Closest = Distance;
+			Watched = *It;
+		}
+	}
+	if (Watched.IsValid() && (!OfferedSession.IsValid() || bPoor) && Watched->CanHelp(Player))
+	{
+		OfferedSession = Watched;
+		bOfferHelp = true;
+		OfferText = Watched->GetHelpPrompt();
+		OfferDetail.Reset();
+	}
 	const UBCMinigameServiceComponent* Service = UBCMinigameServiceComponent::Find(this);
-	if (!OfferedSession.IsValid() && Service)
+	if (!OfferedSession.IsValid() && !Watched.IsValid() && Service)
 	{
 		if (const FBCMinigameSpot* Spot = Service->FindSpot(Here))
 		{
@@ -573,6 +612,12 @@ void UBCMinigamePlayerComponent::GetUIPrompts(const APlayerController* Player, T
 		Prompt.Text = OfferText;
 		Prompt.Detail = OfferDetail;
 		Prompt.Priority = -5;
+	}
+	if (Player == GetOwner() && Watched.IsValid() && Watched->IsPlaying() && !Watched->Shared.Notice.IsEmpty())
+	{
+		FBCUIPrompt& Seen = Out.AddDefaulted_GetRef();
+		Seen.Text = Watched->Shared.Notice;
+		Seen.Priority = -7;
 	}
 }
 

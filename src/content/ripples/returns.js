@@ -264,7 +264,7 @@ back('ebersole_wheel','gift','warm',2,'house:ebersole:lifted',60,'The Ferris Whe
  say("carl: Wait! You gave me money a while back, and you left before I could tell you what it was for.","carl: The Ferris wheel at the fairground was broken. We needed eleven dollars for a new bearing, and nobody had it. With no wheel we had no customers, so none of us got paid.","carl: I bought the bearing with your money, and the wheel's running again. I just have to grease it."),
  on(act('wheel','Grease the bearing with him','Help Carl grease the bearing',5),{sympathy:3,items:{coca_cola:2}}),
  say("carl: Thank you. Here are two cold sodas. And you two ride the wheel for free, any time you like.")],
- 'The big wheel at the fairground had stood still, because nobody had eleven dollars to repair it.');
+ 'The Ferris wheel at the fairground had stood still, because nobody had eleven dollars to repair it.');
 
 // ------------------------------------------------------------ things that went on without you
 back('watch_wrist','object','mixed',3,'trace:watch:2',90,'The Gold Watch',['dallas_boxing','dallas_speakeasy','joplin_saloon','kilgore_saloon','juke_joint'],EVE,
@@ -315,11 +315,11 @@ back('medicine_nurse','object','grim',3,'trace:medicine:1',30,'The Empty Cupboar
  [ped('nurse','waitress','Nurse Colley'),prop('box','crate',n('nurse',1,0))],[
  go('nurse','Talk to the nurse who is cutting tablets in half'),
  say("nurse: Please don't bump my arm. I'm cutting these pills in half, because there aren't enough for all my patients.","nurse: Our medicine cabinet was robbed. They took all the morphine. There's a man on the second floor who fell off an oil derrick, and I have nothing to give him for the pain."),
- ...fork('You robbed the medicine cupboard.',
+ ...fork('You robbed the medicine cabinet.',
   ['money','Give her the money to fill the cabinet again',{money:-45,sympathy:4,flags:MEND},[say("nurse: Forty-five dollars! That will buy the morphine and almost everything else. He'll be able to sleep tonight. Thank you.")]],
   ['give','Give her your bandages',{sympathy:2},[say("nurse: These have our own stamp on them. They were stolen from this cabinet.","nurse: I won't ask how you got them. I need them too badly.")]],
   ['sit','Sit with the injured man for a while',{sympathy:3},[actAt(n('nurse',4,3),'Talk to him','Sit under his window and talk to him',8),say("nurse: Thank you. He said that talking to you took his mind off the pain.")]])],
- 'After the medicine cupboard was robbed, there was no morphine for a man with broken bones.');
+ 'After the medicine cabinet was robbed, there was no morphine for a man with broken bones.');
 back('bill_waitress','object','mixed',2,'trace:bills:1',60,'The Marked Bill',['drive_diner','dallas_cafe','gibsland_cafe','huntsville_diner'],{hours:[7,21]},
  [ped('may','waitress','May Dollar'),ped('man','man_town','A bank detective',n('may',2.5,1))],[
  go('may','Talk to the waitress who is arguing with a man'),
@@ -459,7 +459,7 @@ back('postcards','blood','mixed',2,'blood:any',40,'The Bullet Hole',['dallas_hot
 // ------------------------------------------------------------ a county that has stopped keeping money
 back('dear_sirs','care','warm',3,'care:any',20,'A Letter to the Robbers',['grapevine_store','boise_store','gibsland_store','west_dallas_store','state_line_store','dallas_market','fayetteville_store'],DAY,
  [ped('k','man_town','Mr. Walter Ives'),prop('till','crate',n('k',1.5,0))],[
- go('k','Talk to the shopkeeper on the porch'),
+ go('k','Talk to the storekeeper on the porch'),
  say("k: There have been so many robberies here that I've written a letter to the robbers. I pinned it to my cash drawer. Listen to this.","k: \"Dear Sirs. There are ten dollars in this drawer, and there is no other money in the shop. Please take it and do not break the window. I have had to replace it twice.\"","k: Do you think they'll read it?"),
  ...fork('You are the robbers he means. He has left a pencil beside the letter.',
   ['reply','Write an answer',{sympathy:3,fame:1},[act('till','Write','Write an answer under his letter',5),say("k: \"Dear Sir. Thank you for your letter. We will not take the ten dollars, and we are sorry about the window.\"","k: That's just what I'd like them to say! Wait. Did you write this for them, or are you...")]],

@@ -77,6 +77,9 @@ private:
 	TWeakObjectPtr<APawn> Car;
 	TWeakObjectPtr<APawn> Clerk;
 	TWeakObjectPtr<const UWorld> OldWorld;
+	/** Measured on the way, for docs/unreal/tuning.md: seconds, centimetres, degrees. */
+	double Measured[4] = { 0.0, 0.0, 0.0, 0.0 };
+	FRotator Sight = FRotator::ZeroRotator;
 	/** The money in the saved game, to know it again. */
 	int64 SavedMoney = 0;
 };

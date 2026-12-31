@@ -43,6 +43,8 @@ private:
 	int32 Showing = 0;
 	int32 ShowingRun = 0;
 	int32 ShotIndex = INDEX_NONE;
+	/** The weapon keys are off: they walk about beside a scene. */
+	bool bUnarmed = false;
 	bool bBlack = false;
 	float BlackFor = 0.f;
 	FVector Stand = FVector::ZeroVector;

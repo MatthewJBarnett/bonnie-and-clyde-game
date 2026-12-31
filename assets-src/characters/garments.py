@@ -123,7 +123,7 @@ def neckerchief(G, B, kind=1, size=1.):
     for a in np.linspace(0, 2 * np.pi, 9): rr = .012 * (1 + .25 * np.sin(f * 7 + a * 2)); R.append(r + o * (.004 + rr * np.cos(a))[:, None] + A(0, 0, 1) * (.018 + rr * 1.3 * np.sin(a))[:, None])
     P = [grid(np.stack(R), 41, 9, kind, name='scarf')]; q = r[0]
     P.append(patch(G, -.11 * size, .11 * size, q[2] - .15 * size, q[2] + .012, kind, off=.006, nu=15, nv=11, shape=lambda u, v: ((.5 - u) * .22 * size * (1 - v) * .95, 0 * u), name='scarf', bag=.006)); return P
-SPREAD = .15
+SPREAD = .15; import os as _o; SLV = float(_o.environ.get("SLV", .155))
 def finish(B, main, *more, turn=True, mode='top'):
     """hem, grain and all parts together, fastened to the average body"""
     if 'st' not in main: grain(B, main, mode)
@@ -131,7 +131,7 @@ def finish(B, main, *more, turn=True, mode='top'):
     if turn: turned(main)
     elif 'hem' not in main: main.hem = edge_cm(main.P, main.F)
     for m in more: ps += m if isinstance(m, list) else [m]
-    J = join([main] + orient(B, ps)); J.sex = B.sex; fasten(B, J, legs=mode == 'leg')
+    J = join([main] + orient(B, ps)); J.sex = B.sex; fasten(B, J, legs=mode == 'leg'); W00 = np.array(J.W)
     if mode == 'top': # the cloth under the arm shares its movement softly between chest and sleeve, or it folds into a flap when the arm hangs
         from scipy.spatial import cKDTree
         j = B.pl['upper_arm_l']; k = B.k; X = J.P; w = np.exp(-((np.abs(X[:, 0]) - j[0] - .005) / (.055 * k)) ** 2 - ((X[:, 2] - j[2] + .085 * k) / (.075 * k)) ** 2); i = np.where(w > .02)[0]
@@ -160,11 +160,15 @@ def finish(B, main, *more, turn=True, mode='top'):
     if mode == 'top': # last: under the arm the weights change slowly along the cloth itself; what is sewn on does as the cloth below it
         from scipy.spatial import cKDTree
         j = B.pl['upper_arm_l']; k = B.k; X = J.P; n0 = len(main.P) if J.get('nmain', 0) else 0
-        if n0:
-            X0 = X[:n0]; w = np.exp(-((np.abs(X0[:, 0]) - j[0] - .010) / (.085 * k)) ** 4 - ((X0[:, 2] - j[2] + .085 * k) / (.105 * k)) ** 4)[:, None]; fa = J.F[(J.F < n0).all(1)]; L = lap(fa, n0); V = np.array(J.W)[:n0]
-            for _ in range(60): V = V + (L @ V - V) * (.7 * w)
-            J.W = np.array(J.W); J.W[:n0] = rig.limit(V); near = np.abs(np.abs(X[n0:, 0]) - j[0]) < .16 * k; q = np.where(near & (X[n0:, 2] > j[2] - .24 * k))[0] + n0
-            if len(q) and 'pad' not in main: J.W[q] = J.W[cKDTree(X0).query(X[q])[1]]
+        if n0 and not main.get('noarm'):
+            from scipy.sparse.linalg import factorized
+            X0 = X[:n0]; t_, a_, r_, La = arm(B, X0); along = t_ * La; ax = np.abs(X0[:, 0]); W0 = W00[:n0]; V = np.array(J.W)[:n0]
+            sleeve_ = (along > SLV * k) & (r_ < .13 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .20 * k); V[sleeve_] = W0[sleeve_]
+            fa = J.F[(J.F < n0).all(1)]; e = adj(fa, n0); ln = np.maximum(np.linalg.norm(X0[e[:, 0]] - X0[e[:, 1]], axis=1), .003); C_ = sp.coo_matrix((np.r_[1 / ln, 1 / ln], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n0, n0)).tocsr(); K_ = sp.diags(np.asarray(C_.sum(1)).ravel() + 1e-6) - C_; f_ = np.where(free)[0]; o_ = np.where(~free)[0]
+            solve = factorized(K_[f_][:, f_].tocsc()); rhs = -(K_[f_][:, o_] @ V[o_]); cols = np.where(np.abs(rhs).sum(0) > 0)[0]; N_ = np.zeros((len(f_), V.shape[1]))
+            for c_ in cols: N_[:, c_] = solve(rhs[:, c_]) # as even as the cloth allows between sleeve, shoulder and waist
+            V[f_] = np.clip(N_, 0, None); V = V / np.maximum(V.sum(1, keepdims=True), 1e-9); J.W = np.array(J.W); J.W[:n0] = rig.limit(V); near = np.abs(np.abs(X[n0:, 0]) - j[0]) < .20 * k; q = np.where(near & (X[n0:, 2] < j[2] + .012 * k) & (X[n0:, 2] > j[2] - .27 * k))[0] + n0
+            if len(q): J.W[q] = J.W[cKDTree(X0).query(X[q])[1]]
     return J
 # ---- garments
 @once

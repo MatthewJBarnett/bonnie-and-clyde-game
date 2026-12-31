@@ -76,10 +76,13 @@ def outfit(D, size=1024, ao=True):
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
         sho = [w[2] for w in worn if w[6] == 'shoes']
         if fn in ('trousers', 'overalls') and sho and not opt.get('boots'): X = rest_on(X, G, sho[0])
+        if fn in ('shirt', 'jacket', 'dress') and kw.get('kind') != 'waistcoat': X = gusset(X, G, p)
         worn.append((g, G, Tree(X, G.F), vnormals(X, G.F), X, opt, fn))
     for k, (g, G, t, N, X, opt, fn) in enumerate(worn): # what lies under later layers goes
         later = [w[2] for w in worn[k + 1:] if w[6] not in ('shoes', 'suspenders', 'gunbelt')]; hid = _hidden(X, N, later, .09, -.045 if fn in ('overalls', 'suspenders') else -.022) if later and fn != 'shoes' else np.zeros(len(X), bool); hid = _whole(G.F, hid) if hid.any() else hid; keep = _keep(G.F, hid, len(X)) if hid.any() else np.ones(len(G.F), bool)
         if fn == 'shoes': tr = [w[2] for w in worn if w[6] in ('trousers', 'overalls')]; hid = _hidden(X, N, tr, .06) | (X[:, 2] > .125 * p.height / 1.75) if tr else hid; keep = _keep(G.F, hid, len(X), 1) if hid.any() else keep
+        if (fn == 'shirt' or g[1].get('kind') == 'waistcoat') and any(w[6] == 'jacket' and w[0][1].get('kind') != 'waistcoat' for w in worn[k + 1:]): # what nobody can see under a coat's arm would only come through when the arm goes up
+            j_ = p.bones['upper_arm_l'][1]; kk = p.height / 1.75; c_ = X[G.F].mean(1); t_, _, r_, La_ = arm(ref(G.sex), G.P); tt = t_[G.F].mean(1); xx = np.abs(c_[:, 0]); keep = keep & ~((xx > .118 * kk) & (c_[:, 2] > j_[2] - .30 * kk) & (tt < .80) & (c_[:, 2] < j_[2] + .20 * kk))
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))

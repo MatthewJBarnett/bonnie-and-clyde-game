@@ -161,6 +161,18 @@ Struck on 31 December, because they lie outside of the smaller goal: E19 (keys f
 ## Matthew, 31 December 2026, 13:20 in Hawaii, alone, the first person to play `play` = `5ba1846d92`
 MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. All **open**. The game had passed every check on the other Mac (5.8.2).
 
+**How to read these points (Matthew, 31 December, about our first mend for M13): "only addresses the narrow thing I said. I said something broader. Extrapolate."** Every sentence is an example of a kind of fault. Before anybody mends one: name the principle behind it, look for every other place in the game where the same principle is broken, mend the principle, and leave a check that finds the next case. A mend that only makes the example go away is not a mend.
+
+| Point | The principle behind it |
+|---|---|
+| M2, M3, M4 | Nothing one sees or stands on may ever be missing, and the game says so to us, never to the player |
+| M5, M14 | Nobody and nothing changes place, pose or speed from one picture to the next: everything has a beginning, a way and an end |
+| M6, M7 | Every camera shows what it is there to show, on every shape of screen |
+| M8, M9, M12, M15 | What happens is heard, as loud as it is important, from where it happens, and every change of the sound ends again |
+| M11 | Whatever comes into sight has been there already, at rest and finished |
+| M13 | The player decides, the game offers: everything in reach can be done from where one stands |
+| M10 | Whoever waits knows for what and how long, and nobody has to wait for hours |
+
 | | In their words | Who |
 |---|---|---|
 | M1 | "The game was very laggy even with an M5 Max." | performance |

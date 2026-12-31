@@ -187,8 +187,8 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
 		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
 		First.Lines = bAtBank ? 1 : 2;
-		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. Drive to the Trinity Boxing Gym in Dallas and talk to him. The way is marked.")
-			: TEXT("Knuckles Doyle has a job for you. Drive to the Trinity Boxing Gym in Dallas and talk to him. The way is marked."), 9.f);
+		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. He is waiting in front of the store in Grapevine. The way is marked.")
+			: TEXT("Knuckles Doyle has a job for you. He is waiting in front of the store in Grapevine. The way is marked."), 9.f);
 	}
 	else
 	{

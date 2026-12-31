@@ -12,7 +12,7 @@
    "flags": {},
    "afterDay": 454
   },
-  "blurb": "Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.",
+  "blurb": "Knuckles Doyle has a plan to rob the bank in Grapevine. He is waiting in front of the store.",
   "stages": [
    {
     "type": "cutscene",
@@ -190,43 +190,43 @@
      {
       "cam": {
        "at": {
-        "x": -212,
-        "z": 776,
+        "x": -660,
+        "z": 41,
         "ref": [
          "front",
-         "dallas_boxing",
+         "grapevine_store",
          0,
          -1
         ]
        },
        "from": [
-        -13,
-        2.2,
-        7
+        6.1,
+        1.9,
+        9
        ],
        "look": {
-        "x": -212,
-        "z": 776,
+        "x": -660,
+        "z": 41,
         "ref": [
          "front",
-         "dallas_boxing",
+         "grapevine_store",
          0,
          -1
         ],
-        "dy": 2
+        "dy": 1.6
        },
        "fov": 42,
        "move": [
-        3,
+        -3,
         -0.2,
-        -4
+        -2
        ]
       },
       "dur": 4,
       "lines": [
        [
         "bonnie",
-        "Knuckles runs a boxing gym in Dallas. Let's take the Ford and go and see him.",
+        "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
         {
          "any": true
         }
@@ -272,7 +272,7 @@
   "giver": {
    "name": "Knuckles Doyle",
    "preset": "gangster",
-   "location": "dallas_boxing",
+   "location": "grapevine_store",
    "resident": "knuckles_doyle"
   },
   "requires": {
@@ -281,10 +281,8 @@
    "heatMax": 1,
    "afterDay": 122
   },
-  "date": "July 1932",
-  "blurb": "Grapevine has a small bank that is open two hours a week, on Monday mornings. There is one guard, one clerk and one road out of town. The clerk brings the money with him in his lunch pail.",
+  "blurb": "Grapevine has a small bank with one guard, one clerk and one road out of town. The clerk brings the money with him in his lunch pail.",
   "setup": {
-   "hour": 8.5,
    "weather": "clear",
    "weapons": {
     "revolver": 24
@@ -299,7 +297,7 @@
     "lines": [
      [
       "knuckles",
-      "I've got a bank for you two, if you want the work. Have you ever robbed one?"
+      "I've got a bank for you two. Have you ever robbed one?"
      ],
      [
       "clyde",
@@ -316,18 +314,7 @@
      ],
      [
       "knuckles",
-      "Then start with a small one, the Home Bank of Grapevine. It's open from ten to twelve on Mondays, and shut the rest of the week."
-     ],
-     [
-      "bonnie",
-      "Who works there?",
-      {
-       "any": true
-      }
-     ],
-     [
-      "knuckles",
-      "A clerk named Frye. He's been held up four times and he never fights back. There's one old guard who sits in a chair. The safe is older than the town."
+      "Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town."
      ],
      [
       "clyde",
@@ -340,11 +327,11 @@
      ],
      [
       "knuckles",
-      "There's only one road into Grapevine, and it's the same road out. The last men who robbed that bank got the money, and the police stopped them on the road."
+      "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road."
      ],
      [
       "knuckles",
-      "So go and look at it first. If you do it, I want ten percent."
+      "So look at the bank first. If you do it, bring me ten percent. I'll be at my gym in Dallas."
      ]
     ],
     "with": "knuckles",
@@ -355,14 +342,13 @@
       "type": "ped",
       "preset": "gangster",
       "at": {
-       "x": -212,
-       "z": 761,
-       "indoor": true,
+       "x": -658,
+       "z": 44,
        "ref": [
-        "in",
-        "dallas_boxing",
-        0,
-        -2
+        "front",
+        "grapevine_store",
+        -2,
+        2
        ]
       },
       "behavior": "idle",
@@ -379,9 +365,8 @@
      "z": 65,
      "snap": "road"
     },
-    "objective": "Drive to Grapevine and stop short of the bank",
-    "radius": 14,
-    "inVehicle": true,
+    "objective": "Stop near the bank and look at it",
+    "radius": 5,
     "checkpoint": true,
     "music": "town",
     "doors": {
@@ -532,11 +517,7 @@
     "say": [
      [
       "frye",
-      "Good morning. Is it a deposit? Oh, good. We don't get many new customers."
-     ],
-     [
-      "frye",
-      "I need your name, your address and your job. You may leave out the job if you like."
+      "Good morning. We don't get many new customers."
      ],
      [
       "bonnie",
@@ -551,7 +532,7 @@
      ],
      [
       "frye",
-      "Perfectly safe. I bring the money over from Kilgore myself every Monday, and nobody knows how I carry it."
+      "Perfectly safe. I bring the money over from Kilgore myself every morning, and nobody knows how I carry it."
      ],
      [
       "clyde",
@@ -680,7 +661,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The bank closes at noon, and Mr. Frye takes the money home with him. You have time to prepare one thing.",
+    "prompt": "There is only one road out of Grapevine, and that is where the police stop people. You have time to prepare one thing before you go in.",
     "options": [
      {
       "id": "wire",
@@ -877,7 +858,7 @@
    },
    {
     "type": "choice",
-    "prompt": "It is ten minutes to twelve. How do you want to do it?",
+    "prompt": "How do you want to do it?",
     "options": [
      {
       "id": "door",
@@ -901,7 +882,7 @@
      },
      {
       "id": "dark",
-      "text": "Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye at noon",
+      "text": "Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye in the evening",
       "goto": "dark",
       "effects": {
        "flags": {
@@ -910,8 +891,7 @@
       }
      }
     ],
-    "checkpoint": true,
-    "hour": 11.8
+    "checkpoint": true
    },
    {
     "type": "label",
@@ -958,7 +938,7 @@
    {
     "type": "hold_up",
     "key": "askew",
-    "objective": "Get the drop on the guard before he stands up",
+    "objective": "Aim your gun at the guard before he stands up",
     "failIf": [
      {
       "dead": "askew"
@@ -1056,8 +1036,22 @@
      {
       "id": "leave",
       "text": "Leave now with what you have",
-      "goto": "box",
+      "goto": "out",
       "effects": {}
+     },
+     {
+      "id": "bye",
+      "text": "Leave now, and say goodbye to Mr. Frye",
+      "goto": "bye",
+      "effects": {
+       "flags": {
+        "gv_goodbye": true
+       },
+       "sympathy": 2,
+       "opinions": {
+        "leland_frye": 12
+       }
+      }
      }
     ]
    },
@@ -1121,7 +1115,44 @@
    },
    {
     "type": "jump",
-    "to": "box"
+    "to": "out"
+   },
+   {
+    "type": "label",
+    "name": "bye"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -715,
+     "z": 60,
+     "ref": [
+      "front",
+      "grapevine_bank",
+      0,
+      3
+     ]
+    },
+    "objective": "Get out of the bank",
+    "radius": 5,
+    "onFoot": true,
+    "say": [
+     [
+      "bonnie",
+      "Goodbye, Mr. Frye. I'm sorry for the trouble.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "frye",
+      "Goodbye! You're the second ones who ever said goodbye to me."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "out"
    },
    {
     "type": "label",
@@ -1158,7 +1189,7 @@
      ],
      [
       "frye",
-      "But you were here this morning, and opened an account. Oh, I see. You were testing me."
+      "But you were in here before, and opened an account. Oh, I see. You were testing me."
      ]
     ]
    },
@@ -1347,7 +1378,7 @@
     "lines": [
      [
       "loomis",
-      "You're not open tomorrow! It's only Mondays! I'm going across to ask Abner what's going on here."
+      "Closed? In the middle of the day? I'm going across to ask Abner what's going on here."
      ],
      [
       "bonnie",
@@ -1814,68 +1845,6 @@
     "name": "part"
    },
    {
-    "type": "jump",
-    "to": "out",
-    "if": {
-     "flag": "bk_grapevine_dark"
-    }
-   },
-   {
-    "type": "jump",
-    "to": "out",
-    "if": {
-     "flag": "bk_grapevine_con"
-    }
-   },
-   {
-    "type": "choice",
-    "prompt": "Mr. Frye is standing behind the counter, waiting for you to leave.",
-    "options": [
-     {
-      "id": "bye",
-      "text": "Say goodbye",
-      "goto": "said",
-      "effects": {
-       "flags": {
-        "gv_goodbye": true
-       },
-       "sympathy": 2,
-       "opinions": {
-        "leland_frye": 12
-       }
-      }
-     },
-     {
-      "id": "go",
-      "text": "Just go",
-      "goto": "out",
-      "effects": {}
-     }
-    ]
-   },
-   {
-    "type": "label",
-    "name": "said"
-   },
-   {
-    "type": "dialogue",
-    "lines": [
-     [
-      "bonnie",
-      "Goodbye, Mr. Frye. I'm sorry for the trouble.",
-      {
-       "any": true
-      }
-     ],
-     [
-      "frye",
-      "Goodbye! You're the second ones who ever said goodbye to me."
-     ]
-    ],
-    "with": "frye",
-    "objective": "Say goodbye"
-   },
-   {
     "type": "label",
     "name": "out"
    },
@@ -2309,7 +2278,7 @@
      ],
      [
       "knuckles",
-      "I told you, he takes the money home at noon in the lunch pail. You went there at night, so you missed it."
+      "He takes the money home with him every evening, in the lunch pail. You went there at night, so you missed it."
      ],
      [
       "clyde",
@@ -2381,9 +2350,9 @@
   ],
   "news": {
    "headline": "GRAPEVINE BANK LOSES ITS LUNCH",
-   "body": "The Home Bank of Grapevine was robbed on Monday. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
+   "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
   },
-  "epilogue": "The next Monday, Mr. Frye carried the money to Grapevine in a hat box.",
+  "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
   "crew": {
    "text": {
     "Sign it \"Clyde Barrow\"": "Sign it with your own name"
@@ -5334,7 +5303,7 @@
       {
        "any": true,
        "kelly": "If they believe I took forty thousand dollars, I'd be the most famous robber in the country.",
-       "nelson": "If they believe I took forty thousand dollars, I'd be bigger than Dillinger. Let him say it."
+       "nelson": "If they believe I took forty thousand dollars, I'd be the most famous bank robber in the country. Let him say it."
       }
      ],
      [
@@ -8310,7 +8279,8 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 372
+   "afterDay": 372,
+   "beforeDay": 377
   },
   "date": "March 1933",
   "blurb": "All the banks in America have been closed for a week. On Monday morning they open again, and for one hour the vault of the biggest bank in Dallas will be open while the new money is brought in. It has six guards, a time lock, and three hundred customers waiting outside.",

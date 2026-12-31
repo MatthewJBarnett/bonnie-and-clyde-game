@@ -19,7 +19,7 @@ const WHO={
  st_clair:"I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."};
 const say=(first,extra='')=>`${first}: ${WHO[first]}${extra}`+Object.entries(WHO).filter(([id])=>id!==first).map(([id,text])=>`\n > ${id}: ${text}`).join('');
 export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'opening',date:'29 May 1933',giver:null,quiet:true,requires:{missions:[],flags:{},afterDay:454},
- blurb:'Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.',
+ blurb:'Knuckles Doyle has a plan to rob the bank in Grapevine. He is waiting in front of the store.',
  stages:[
   cut('',[
    shot(BANK,[0,6,15],'grapevine_store',6,`Radio announcer: Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job.`,{to:[-5,-2,-2],lookUp:3,fov:46}),
@@ -28,7 +28,7 @@ export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'ope
    shot('@player',[3.6,1.65,-2.4],'@player',3,say('bonnie','\n > if party 2'),{near:BANK,to:[-.3,0,.4],fov:46}),
    shot(BANK,[-7,1.9,14],BANK,5,`clyde: That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.
      > any`,{to:[4,-.2,-4],lookUp:2,fov:40}),
-   shot('dallas_boxing',[-7,2.2,13],'dallas_boxing',4,`bonnie: Knuckles runs a boxing gym in Dallas. Let's take the Ford and go and see him.
-     > any`,{to:[4,-.2,-3],lookUp:2,fov:42})],
+   shot('grapevine_store',[-6,1.9,9],'grapevine_store',4,`bonnie: Knuckles is waiting for us in front of the store. Let's go and hear what he wants.
+     > any`,{to:[3,-.2,-2],lookUp:1.6,fov:42})],
    {music:'town',place:[act('player',{spawn:'player'},{spawn:'player',dx:-5}),act('partner',{spawn:'player',dz:-.95},{spawn:'player',dx:-5})]})],
  rewards:{money:0}}];

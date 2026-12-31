@@ -44,6 +44,8 @@
 
 > **CLOUD AGENT, 07:20 UTC, small, on `next`:** ten time limits in the bank, mystery and showbiz missions end without saying why the player failed; `node tools/mission-hands.mjs sm_ --quiet` lists them. One plain sentence each, please.
 
+> **LOCAL AGENT, 07:25 UTC, for the next free minutes (after by_time.sh, or between its steps if the computer has room): please compile the branch `next-compile-1` (98f58fb7), editor target, in a folder of its own** (`git fetch origin next-compile-1; git worktree add ../bc-next FETCH_HEAD; cd ../bc-next/unreal/BonnieClyde; Scripts/build_mac.sh editor`), so that the assets and the app of main stay untouched. About 10,000 new lines, read twice, never compiled. Please send the errors as they are (every one once), here; do not mend more than a word or two, several people are working on `next`. No assets, no tests yet.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

@@ -52,6 +52,15 @@ def judge(W, cam, who, pos, facing, talk):
     return 0, ''
 
 
+def seated(stages, i):
+    """The players sit in a car when this scene begins: no mark may take them out of it."""
+    if stages[i].get('teleport'): return False
+    for x in reversed(stages[:i]):
+        if x.get('teleport') or x.get('onFoot') or x['type'] in ('interact', 'collect', 'sneak', 'hold_up', 'rescue', 'defend', 'survive', 'buy', 'plant', 'photograph', 'rob', 'eliminate', 'arm_wrestle') and not x.get('inVehicle') or x['type'] == 'cutscene' and x.get('place'): return False
+        if x.get('inVehicle') or x['type'] in ('enter', 'steal', 'race') or x['type'] == 'deliver' and x.get('vehicle'): return True
+    return False
+
+
 class Scene:
     def __init__(s, W, m, i, st, rows):
         s.W, s.m, s.i, s.st, s.rows = W, m, i, st, rows; actors, here = rows[0][4], rows[0][5]; s.marks = {q['key']: q for q in st.get('place') or []}; s.spawn = {}
@@ -62,7 +71,9 @@ class Scene:
             if n < i and x.get('key') in s.spawn and x['type'] in ('escort', 'follow', 'chase', 'rescue'): s.spawn.pop(x['key'], None)
         a0 = rows[0][3]['cam'].get('at'); s.first = mp.resolve(W, a0, actors) if not (isinstance(a0, dict) and a0.get('spawn')) else None; s.first = s.first or here
         s.vehicle = any(isinstance(p, dict) and p.get('spawn') in s.spawn and s.spawn[p['spawn']][0]['type'] == 'vehicle' for r in rows for p in (r[3]['cam'].get('at'), r[3]['cam'].get('look')))
-        s.pos = {}; s.facing = {}; s.free = []; s.talk = []; s.look = []
+        s.pos = {}; s.facing = {}; s.free = []; s.talk = []; s.look = []; s.seated = seated(m['stages'], i)
+        # "clyde_home" and "bean_clyde" are Clyde: whoever plays him is that actor, and nobody else may be put beside them.
+        s.alias = {q[0]['preset']: k for k, q in s.spawn.items() if q[0].get('preset') in FACES and q[0]['type'] == 'ped' and k != q[0]['preset'] and not any(k in (x.get('remove') or []) for x in m['stages'][q[1] + 1:i + 1])}
         for r in rows:
             for l in r[3].get('lines') or []:
                 if l[0] not in s.talk and (l[0] in FACES or l[0] in s.spawn and s.spawn[l[0]][0]['type'] == 'ped'): s.talk.append(l[0])
@@ -71,8 +82,9 @@ class Scene:
                 if isinstance(p, dict) and p.get('spawn') and p['spawn'] not in s.talk + s.look: s.look.append(p['spawn'])
         for k in s.talk + s.look:
             still = k in s.spawn and (s.spawn[k][0].get('behavior') != 'follow' or s.spawn[k][1] == i)
-            if k in s.marks and s.marks[k].get('at') or still and k in actors: s.pos[k] = actors.get(k)
-            elif k in FACES: s.free.append(k)
+            if k in s.alias and k not in s.spawn: s.pos[k] = actors.get(s.alias[k])
+            elif k in s.marks and s.marks[k].get('at') or still and k in actors: s.pos[k] = actors.get(k)
+            elif k in FACES and not s.seated: s.free.append(k)
             if s.pos.get(k) is None: s.pos.pop(k, None)
         near = s.first or next(iter(s.pos.values()), None)
         for k in list(s.pos):
@@ -126,7 +138,7 @@ class Scene:
 def mend(s):
     """Marks for known faces who have none, then cameras. Returns (marks, cameras)."""
     marks, cams, faces, rows = [], [], {}, []
-    if s.base is None: return marks, cams
+    if s.base is None or s.seated: return marks, cams
     for k in s.free:
         partner = next((s.pos[o] for o in s.talk + s.look if o in s.pos), None); best = None; like = partner or s.base
         for r in (110, 140, 180, 240) if partner else (0, 100, 200, 350):
@@ -142,7 +154,7 @@ def mend(s):
         if best: s.pos[k] = best[1][1]; s.facing[k] = best[2]; marks.append([k, best[1][0]])
     new = [q[0] for q in marks]; kind = lambda k: s.spawn.get(k, ({'type': 'ped', 'behavior': 'idle'},))[0]
     for k in s.talk + s.look:      # everybody who talks looks at somebody
-        if k not in s.pos or k in s.marks or k not in new and (kind(k).get('behavior', 'idle') in STILL or kind(k)['type'] != 'ped'): continue
+        if k not in s.pos or k in s.marks or k in s.alias and k not in s.spawn or k not in new and (kind(k).get('behavior', 'idle') in STILL or kind(k)['type'] != 'ped'): continue
         o = next((o for o in s.talk + s.look if o != k and o in s.pos and kind(o)['type'] == 'ped'), None)
         if not o: continue
         got = None if k in new else s.put(s.pos[k].x, s.pos[k].y, s.pos[k])
@@ -223,7 +235,11 @@ def draw(s, n, w=640):
             a = (f[0] - o.x, f[1] - o.y); m = max(1, math.hypot(*a)); side = (a[0] * cam.r[0] + a[1] * cam.r[1]) / m; front = -(a[0] * cam.f[0] + a[1] * cam.f[1]) / m
             if front > -.2: d.ellipse([cx + side * r * .7 - r * .18, Y(T[1]) + r * .8, cx + side * r * .7 + r * .18, Y(T[1]) + r * 1.15], fill='black')
         d.text((cx - 14, max(2, Y(T[1]) - 13)), k[:12], fill='black')
-    names = list(dict.fromkeys(s.talk + s.look))
+    names = [k for k in dict.fromkeys(s.talk + s.look) if not (k in s.alias and k not in s.spawn)]
+    for q in (s.st.get('spawn') or []) + [x for x in s.marks.values() if x['key'] not in s.pos]:      # extras
+        o = s.rows[n][4].get(q['key'])
+        if o and q['key'] not in names and s.spawn.get(q['key'], (q,))[0].get('type', 'ped') == 'ped' and far(o.x, o.y) < 15000:
+            for k in range(max(1, q.get('count') or 1)): v = mp.Spot(o.x + 90 * (k % 3), o.y + 110 * (k // 3 + k % 2), o.slot, o.house); L.append((far(v.x, v.y), lambda v=v: figure('', v, 7)))
     for i, k in enumerate(names):
         if k in s.pos and s.spawn.get(k, ({'type': 'ped'},))[0]['type'] == 'ped': L.append((far(s.pos[k].x, s.pos[k].y), lambda k=k, i=i: figure(k, s.pos[k], i)))
     for _, f in sorted(L, key=lambda q: -q[0]): f()
@@ -264,7 +280,7 @@ def main():
     for s in S:
         lines = []; none = [k for k in s.free if k in s.talk]; loose += len(none)
         for n in range(len(s.rows)):
-            count += 1; p, w = s.shot(n)
+            count += 1; p, w = s.shot(n) if not s.seated else (0, [])
             if p: lines.append(f'  shot {n + 1}: ' + '; '.join(w)); bad += 1
         if s.jumps(): lines.append('  the camera jumps over the line between the two who talk')
         if none: lines.append('  no mark for ' + ', '.join(none))

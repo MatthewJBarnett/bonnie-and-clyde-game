@@ -140,6 +140,9 @@ class Assets:
             tint = None
         out = None
         row = self.slots.get(slot)
+        if row is None and slot in LIKE:
+            # The art on this computer is older than the code.
+            return self.tiled(LIKE[slot], tint, instanced)
         if slot.startswith('atlas:'):
             # A page of signs, see "Signs" in docs/unreal/performance.md.
             page = slot.partition(':')[2]
@@ -223,6 +226,7 @@ class Assets:
         return out if any_ else []
 
 
+LIKE = dict(wainscot='darkwood', marblefloor='marble')
 EVEN = {'plaster', 'stucco', 'concrete', 'tar', 'asphalt'}
 PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', brick_white='Brick', mortar='Stone', stone='Stone', stone_dark='Stone', fieldstone='Stone', terracotta='Brick', concrete='Stone', plaster='Plaster', wallpaper='Plaster', stucco='Plaster', marble='Stone', hextile='Stone', lino='Wood',
                 iron='Metal', galv='Metal', rusttin='Metal', copper='Metal', metal_trim='Metal', tin_ceiling='Metal', tar='Asphalt', asphalt='Asphalt', claytile='Brick', canvas='Cloth', canvas_b='Cloth', curtain='Cloth')
@@ -364,8 +368,8 @@ class Batch:
             component = part.add_pieces(mesh, transforms, o, materials)
             if component and mesh == self.assets.cube:
                 # A box is a metre wide to the engine, and a wall of eight metres gets the pictures of one metre. The pattern on it repeats every two.
-                size = sorted(max(abs(t.scale3d.x), abs(t.scale3d.y), abs(t.scale3d.z)) for t in transforms)
                 try:
+                    size = sorted(max(abs(t.scale3d.x), abs(t.scale3d.y), abs(t.scale3d.z)) for t in transforms)
                     component.set_editor_property('streaming_distance_multiplier', max(1.0, min(4.0, size[len(size) * 9 // 10] / 2.0)))
                 except Exception:
                     pass

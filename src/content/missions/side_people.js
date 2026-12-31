@@ -492,14 +492,14 @@ const visiting={
  stages:[
   talk('cumie_barrow',[
    ['cumie_barrow','You remember the mothers\' bus to Eastham, Clyde. I went down on it every month while you were in that prison.'],
-   ['cumie_barrow','I have no son there now. But nine of us still go, and today we have no driver. He\'s quit.'],
+   ['cumie_barrow','I have no son there now. But nine of us still go, and today we have no driver. He quit.'],
    ['clyde','I swore I\'d never go back to that place, Mama.'],
    ['cumie_barrow','I know, and I wouldn\'t ask you if it weren\'t important. Ola Grady wrote two letters to her son Carl, and both came back unopened. She has to find out what\'s wrong.'],
    ['ola','I\'m sure it\'s only a mistake at the post office. I\'ve baked him a lemon cake.']],
    {spawn:[who('cumie_barrow','Cumie Barrow','woman_town','barrow_station'),ped('ola','Ola Grady','woman_town',S('barrow_station',3,14),{essential:true}),ped('mothers','Convict\'s mother','woman_town',S('barrow_station',10,14),{count:5,spread:3})],checkpoint:true}),
   {type:'enter',vehicle:'mothers_bus',objective:'Get into the mothers\' bus',spawn:[car('mothers_bus','bus',St('barrow_station',20,4),{heading:RH('barrow_station',20),color:0x6b2a22})],onDone:{flags:f('people_drove_bus')}},
   {type:'deliver',vehicle:'mothers_bus',at:'eastham_farm',objective:'Drive the mothers to the Eastham prison farm',failIf:[{vehicleDestroyed:'mothers_bus'}],
-   say:[['cumie_barrow','Go into second gear, son.',{any:true}],['clyde','This bus hasn\'t got a second gear, Mama.'],['ola','My Carl plays the harmonica. The guards let him keep it. He\'s twenty-three.'],['bonnie','Clyde, your hands are shaking.',{any:'Your hands are shaking.',bonnie:'Clyde, your hands are shaking.',if:{party:2}}],['clyde','I was in that place for two years. I\'ll be all right.',{if:{party:2}}]]},
+   say:[['cumie_barrow','Go into second gear, son.',{any:true}],['clyde','This bus doesn\'t have a second gear, Mama.'],['ola','My Carl plays the harmonica. The guards let him keep it. He\'s twenty-three.'],['bonnie','Clyde, your hands are shaking.',{any:'Your hands are shaking.',bonnie:'Clyde, your hands are shaking.',if:{party:2}}],['clyde','I was in that place for two years. I\'ll be all right.',{if:{party:2}}]]},
   {type:'dialogue',with:'cole_sutter',checkpoint:true,music:'tension',spawn:[who('cole_sutter','Warden Cole Sutter','guard','eastham_farm',{behavior:'idle'}),ped('yancey','Toby Yancey','guard',S('eastham_farm',5,14),{essential:true,behavior:'idle'}),
      ped('gate','Convict\'s mother','woman_town',S('eastham_farm',12,14),{count:5,spread:3}),ped('ola_gate','Ola Grady','woman_town',S('eastham_farm',9,14),{essential:true}),who('cumie_gate','Cumie Barrow','woman_town',S('eastham_farm',10,14),{resident:'cumie_barrow'})],lines:[
    ['cole_sutter','There are no visits today, ladies. We have measles in the building.'],
@@ -583,7 +583,7 @@ const masks={
    {id:'cellar',text:'Go around the back and through the coal cellar',goto:'cellar',effects:{}}]},
   {type:'dialogue',with:'harlan_whitlock',lines:[
    ['door_a','Names, please?'],['clyde','Clyde Barrow and Bonnie Parker.',{any:'{crew}.',clyde:'{crew}.',bonnie:'{crew}.',kelly:'MACHINE GUN KELLY! And friends.',as:'guest'}],['door_a','Very good costumes, sir! You\'re the third Bonnie and Clyde tonight.',{any:'Very good costumes! You\'re the third gang tonight.'}],
-   ['harlan_whitlock','Marvelous! Look, everybody, they even have the cheap shoes! But you\'re much too short for Barrow, my dear fellow.',{any:'Marvelous! Look, everybody, they even have the cheap shoes! But you don\'t look at all like the photographs.',clyde:'Marvelous! Look, everybody, they even have the cheap shoes! But you\'re much too short for Barrow, my dear fellow.',nelson:'Marvelous! Look at the shoes, everybody! But you\'re much too short for Nelson, my dear boy.',kelly:'Marvelous! Look, everybody, they even have the cheap shoes! But the real Kelly looks much more dangerous, my dear fellow.',ma_barker:'Marvelous! Look at the shoes, everybody! But the real Ma Barker is much bigger, dear lady.',st_clair:'Marvelous! Look at the gloves, everybody! But the real one would never come in by the front door, madam.'}],
+   ['harlan_whitlock','Marvelous! Look, everybody, they even have the cheap shoes! But you\'re much too short for Barrow, my dear fellow.',{any:'Marvelous! Look, everybody, they even have the cheap shoes! But you don\'t look at all like the photographs.',clyde:'Marvelous! Look, everybody, they even have the cheap shoes! But you\'re much too short for Barrow, my dear fellow.',nelson:'Marvelous! Look at the shoes, everybody! But you\'re much too short for Nelson, my dear boy.',kelly:'Marvelous! Look, everybody, they even have the cheap shoes! But the real Kelly looks much more dangerous, my dear fellow.',ma_barker:'Marvelous! Look at the shoes, everybody! But the real Ma Barker is much bigger, dear lady.',st_clair:'Marvelous! Look at the gloves, everybody! But the real one would never come in through the front door, madam.'}],
    ['clyde','People have told me that before.',{any:true,nelson:'Say "short" again. Go on. Say it again.',kelly:'People tell me I look VERY like him.',as:'guest'}],
    ['harlan_whitlock','Come and play a hand of poker with me.']],music:'town'},
   {type:'minigame',game:'poker',opts:{stake:5,opponent:'Harlan Whitlock'},optional:true,objective:'Play poker with Whitlock while Bonnie looks for the study',say:[['harlan_whitlock','I bought the debts of a whole slum this week, from a grocer, for ninety dollars. The poor always pay in the end. They\'re afraid of losing their furniture.']]},
@@ -591,9 +591,9 @@ const masks={
   tag('cellar'),
   {type:'collect',keys:['sc_a','sc_b'],objective:'The house needs coal. Pick up two coal scuttles and pretend to be the coal boy',music:'town',spawn:[{key:'sc_a',type:'pickup',item:'coal_sack',label:'Coal scuttle',at:S('dallas_mansion',-12,-10),quest:true},{key:'sc_b',type:'pickup',item:'coal_sack',label:'Coal scuttle',at:S('dallas_mansion',-15,-13),quest:true}],say:[['yard_a','There you are! They need coal upstairs. What are you dressed as?'],['bonnie','As the coal boy.',{any:true}],['yard_a','That\'s a good costume. Go on in.']]},
   {type:'minigame',game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the cellar door'},
-  {type:'wait',seconds:4,say:[['bonnie','There\'s more food in this cellar than on the whole of Eagle Ford Road.',{any:true,floyd:'There\'s more food in this cellar than on all of Eagle Ford Road, and half of it\'s going bad.'}],['clyde','We\'re here for the book. All right, take one ham.',{any:true,floyd:'We\'re here for the book. All right, hand me that ham.',ma_barker:'We\'re here for the book. But I\'m taking that ham.'}]],onDone:{sympathy:0}},
+  {type:'wait',seconds:4,say:[['bonnie','There\'s more food in this cellar than on all of Eagle Ford Road.',{any:true,floyd:'There\'s more food in this cellar than on all of Eagle Ford Road, and half of it\'s going bad.'}],['clyde','We\'re here for the book. All right, take one ham.',{any:true,floyd:'We\'re here for the book. All right, hand me that ham.',ma_barker:'We\'re here for the book. But I\'m taking that ham.'}]],onDone:{sympathy:0}},
   tag('study'),
-  {type:'dialogue',with:'door_a',checkpoint:true,music:'speakeasy',objective:'Nell\'s book is on show in the study. Talk to the man at the study door',lines:[['door_a','Good costumes. That\'s the fifth Bonnie and Clyde tonight.',{any:'Good costumes. That\'s the fifth gang tonight.'}],['clyde','May we look at the study?',{any:true}],['door_a','Yes, go in. All the guests want to see the book. But don\'t take it off the stand.'],...[['bonnie','He has put Nell\'s book on a stand, and his guests read the debts out loud and laugh at them.',{any:true,st_clair:'He has put Nell\'s book on a stand, and his guests read the debts out loud and laugh at them.'}],['clyde','Then let\'s take it.',{any:true,nelson:'They LAUGH at them? Give me that book.',if:{party:2}}]]]},
+  {type:'dialogue',with:'door_a',checkpoint:true,music:'speakeasy',objective:'Nell\'s book is on display in the study. Talk to the man at the study door',lines:[['door_a','Good costumes. That\'s the fifth Bonnie and Clyde tonight.',{any:'Good costumes. That\'s the fifth gang tonight.'}],['clyde','May we look at the study?',{any:true}],['door_a','Yes, go in. All the guests want to see the book. But don\'t take it off the stand.'],...[['bonnie','He has put Nell\'s book on a stand, and his guests read the debts out loud and laugh at them.',{any:true,st_clair:'He has put Nell\'s book on a stand, and his guests read the debts out loud and laugh at them.'}],['clyde','Then let\'s take it.',{any:true,nelson:'They LAUGH at them? Give me that book.',if:{party:2}}]]]},
   {type:'collect',keys:['book'],objective:'Take Nell\'s credit book',spawn:[paper('book','Nell Ortega\'s credit book','dallas_mansion')],
    say:[['bonnie','There\'s a receipt in it. "Sold to H. Whitlock, one ledger of accounts, ninety dollars. Signed, N. Ortega." Nobody stole the book. Nell sold it to him.',{any:true,st_clair:'There\'s a receipt in it. "Sold to H. Whitlock, one ledger of accounts, ninety dollars. Signed, N. Ortega." Nobody stole the book. Nell sold it to him.'}],['clyde','That\'s why she didn\'t want us to read it.',{any:true,if:{party:2}}],['bonnie','Your father\'s on page six, Clyde. He owes her fourteen dollars and twenty cents. She\'s written "Do not ask him for it."',{any:'Henry Barrow is on page six. He owes her fourteen dollars and twenty cents. She\'s written "Do not ask him for it."',clyde:'My father\'s on page six. He owes her fourteen dollars and twenty cents. She\'s written "Do not ask him for it."',bonnie:'Clyde\'s father is on page six. He owes her fourteen dollars and twenty cents. She\'s written "Do not ask him for it."',buck:'My father\'s on page six. He owes her fourteen dollars and twenty cents. She\'s written "Do not ask him for it."'}]]},
   {type:'goto',at:S('dallas_mansion',44,30),radius:9,onFoot:true,objective:'Walk out of the house with the book. Do not start a fight',failIf:[{kills:3}],say:[['harlan_whitlock','Are you leaving already? You\'ve won the prize for the best costume!']]},
@@ -601,8 +601,8 @@ const masks={
    spawn:[who('eli_greer','Pastor Eli Greer','preacher',S('west_dallas_store',3,15)),who('henry_barrow','Henry Barrow','man_town',S('west_dallas_store',6,16)),ped('folk','Neighbor','worker',S('west_dallas_store',12,16),{count:6,spread:4})]},
   talk('nell_ortega',[
    ['nell_ortega','You found the receipt.'],
-   ['nell_ortega','It\'s true, I sold him the book. The wholesaler had stopped my credit, and I needed ninety dollars to buy food for the shop. I thought he only wanted to see what people buy here. I didn\'t know he could collect the debts himself.'],
-   ['nell_ortega','The neighbors are outside. They think I was robbed. What shall I tell them?']]),
+   ['nell_ortega','It\'s true, I sold him the book. The wholesaler had stopped my credit, and I needed ninety dollars to buy food for the store. I thought he only wanted to see what people buy here. I didn\'t know he could collect the debts himself.'],
+   ['nell_ortega','The neighbors are outside. They think I was robbed. What should I tell them?']]),
   {type:'choice',prompt:'The stove is lit, and the neighbors are waiting at the door.',options:[
    {id:'keep',text:'Burn the receipt and the book, and say it was stolen',goto:'burn',effects:{sympathy:3,flags:f('people_nell_secret')}},
    {id:'tell',text:'Make her tell the neighbors the truth',effects:{sympathy:2,flags:f('people_nell_exposed')}}]},
@@ -734,7 +734,7 @@ const hooverville={
    {spawn:[ped('jakob','Jakob Kettler','drifter',S('hoover_camp',16,8),{essential:true})],onDone:{flags:f('people_jakob_home')}}),
   tag('pell'),
   jump('amos_here','people_amos_spared'),
-  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Old Mrs. Sayre will not leave her hut. Bring her out',timeLimit:150,onFail:{flags:f('people_sayre_burned')},say:[['pell','They\'ve put me out of a farm, a flat and a tent. I won\'t let them put me out of here too.'],['bonnie','They\'ll burn it with you inside, Mrs. Sayre. Please come with me. You can tell the captain yourself what you think of him.',{any:true,ma_barker:'They\'ll burn it with you inside, dear. Come with me. You can tell that captain yourself what you think of him.'}]]},
+  {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Old Mrs. Sayre will not leave her hut. Bring her out',timeLimit:150,onFail:{flags:f('people_sayre_burned')},say:[['pell','They\'ve put me out of a farm, an apartment and a tent. I won\'t let them put me out of here too.'],['bonnie','They\'ll burn it with you inside, Mrs. Sayre. Please come with me. You can tell the captain yourself what you think of him.',{any:true,ma_barker:'They\'ll burn it with you inside, dear. Come with me. You can tell that captain yourself what you think of him.'}]]},
   jump('line'),
   tag('amos_here'),
   {type:'rescue',key:'pell',at:S('hoover_camp',32,12),objective:'Old Mrs. Sayre will not leave her hut. Help Lester Dill bring her out',timeLimit:180,onFail:{flags:f('people_sayre_burned')},spawn:[ped('amos','Lester Dill','worker',S('hoover_camp',20,8),{essential:true})],
@@ -756,7 +756,7 @@ const hooverville={
   {type:'choice',prompt:'Sergeant Dunning is holding the burning torch. Everybody is looking at him.',options:[
    {id:'dunning',text:'Leave the decision to Sergeant Dunning',effects:{sympathy:4,flags:f('people_dunning_refused','people_hoover_stands')}},
    {id:'picture',text:'Tell Captain Teller that you have a photograph of him burning the camp',goto:'picture',effects:{sympathy:3,flags:f('people_hoover_stands','people_teller_photo')}},
-   {id:'burn',text:'Everybody has got out. Let him burn the empty camp',goto:'moved',effects:{sympathy:1,flags:f('people_hoover_moved')}}]},
+   {id:'burn',text:'Everybody is out. Let him burn the empty camp',goto:'moved',effects:{sympathy:1,flags:f('people_hoover_moved')}}]},
   talk('walt_dunning',[
    ['walt_dunning','I\'ve been a policeman for twenty-six years, Captain.'],
    ['walt_dunning','I won\'t do it, sir.'],
@@ -764,7 +764,7 @@ const hooverville={
    ['roy_teller','You\'re dismissed, Dunning! The rest of you, arrest Barrow and his people!']]),
   jump('run'),
   tag('picture'),
-  talk('roy_teller',[['roy_teller','No newspaper will print a picture that comes from you.'],['bonnie','They printed the one of me with the cigar. They\'ll print this one too.',{any:'They\'ll if there\'s a police captain with a torch in it.',bonnie:'They printed the one of me with the cigar. They\'ll print this one too.',dillinger:'They print everything about me, Captain. They\'ll print this too.',st_clair:'They print my letters regularly, Captain. They\'ll print this too.'}],['roy_teller','All right. The camp can stay for now.'],['roy_teller','But I can still arrest the two of you!',{any:'But I can still arrest all of you!'}]]),
+  talk('roy_teller',[['roy_teller','No newspaper will print a picture that comes from you.'],['bonnie','They printed the one of me with the cigar. They\'ll print this one too.',{any:'They will if there\'s a police captain with a torch in it.',bonnie:'They printed the one of me with the cigar. They\'ll print this one too.',dillinger:'They print everything about me, Captain. They\'ll print this too.',st_clair:'They print my letters regularly, Captain. They\'ll print this too.'}],['roy_teller','All right. The camp can stay for now.'],['roy_teller','But I can still arrest the two of you!',{any:'But I can still arrest all of you!'}]]),
   jump('run'),
   tag('moved'),
   {type:'cutscene',shots:[{cam:{at:S('hoover_camp',30,24),from:[6,3,8],look:'hoover_camp',fov:46,move:[0,2,0]},dur:9,lines:[['pell','That was my home. I found every board of it myself.'],['slats','I\'ve counted them, ma\'am. All sixty people got out.']]}],onDone:{heat:1}},
@@ -778,7 +778,7 @@ const hooverville={
   tag('no_roofs'),
   {type:'goto',at:'west_dallas_church',radius:12,objective:'Drive to Eagle Ford Chapel, where the camp people have gone',heat:0,music:'sorrow',spawn:[who('eli_greer','Pastor Eli Greer','preacher','west_dallas_church'),ped('pell2','Mrs. Sayre','woman_town',S('west_dallas_church',12,14),{essential:true,behavior:'sit'})]},
   talk('eli_greer',[
-   ['eli_greer','All sixty of them are here, and Nell is bringing food from her shop. Your mother is helping in the kitchen, Clyde. She was very worried about you.',{any:'All sixty of them are here, and Nell is bringing food from her shop. Cumie Barrow is helping in the kitchen.',clyde:'All sixty of them are here, and Nell is bringing food from her shop. Your mother is helping in the kitchen, Clyde. She was very worried about you.',buck:'All sixty of them are here, and Nell is bringing food from her shop. Your mother is helping in the kitchen, Buck. She was very worried about you.'}],
+   ['eli_greer','All sixty of them are here, and Nell is bringing food from her store. Your mother is helping in the kitchen, Clyde. She was very worried about you.',{any:'All sixty of them are here, and Nell is bringing food from her store. Cumie Barrow is helping in the kitchen.',clyde:'All sixty of them are here, and Nell is bringing food from her store. Your mother is helping in the kitchen, Clyde. She was very worried about you.',buck:'All sixty of them are here, and Nell is bringing food from her store. Your mother is helping in the kitchen, Buck. She was very worried about you.'}],
    ['pell2','It\'s warm in here. Is there any coffee left?']]),
   jump('hands','people_sayre_burned'),
   jump('bye'),
@@ -786,7 +786,7 @@ const hooverville={
   {type:'interact',key:'pell2',prompt:'Hold the cup for Mrs. Sayre',hold:0,objective:'Mrs. Sayre has burned her hands. Help her drink',say:[['pell2','A little higher, please. Thank you. At least I saved my window. The Pastor says he\'ll put it in the chapel.']]},
   tag('bye'),
   talk('eli_greer',[
-   ['clyde','We have to go, Pastor. The police will look for us here.',{any:true,blanche:'We have to go, Pastor. The police will look for us here. I wish we could stay and help.'}],['eli_greer','Then go quickly. I won\'t tell anybody that you were here.']]),
+   ['clyde','We have to go, Pastor. The police will look for us here.',{any:true,blanche:'We have to go, Pastor. The police will look for us here. I wish we could stay and help.'}],['eli_greer','Then go quickly. I won\'t tell anybody you were here.']]),
  ],
  rewards:{money:0,sympathy:12,fame:5,items:{coffee:3,sandwich:3,red_beans:1}},
  medals:[{id:'badge',text:'Kill no one',test:'noKills'},{id:'dawn',text:'Finish within fifteen minutes',test:'time<900'},{id:'steady',text:'Take no damage',test:'noDamage'}],
@@ -886,9 +886,9 @@ const widow={
   {type:'interact',key:'woodpile',prompt:'Split the wood',hold:0,objective:'Split the wood',say:[['lottie','You haven\'t split much wood before, have you?'],['bonnie','No, ma\'am. I used to be a waitress.']]},
   {type:'interact',key:'pump',prompt:'Prime the pump',hold:0,objective:'Repair the pump',say:[['lottie','Number, please. One moment, Sheriff. I\'m connecting you.']]},
   talk('lottie',[
-   ['lottie','My husband Martin was a deputy. We were married for twenty-six years, and he hummed all day long. It used to drive me mad.'],
+   ['lottie','My husband Martin was a deputy. We were married for twenty-six years, and he hummed all day long. It used to drive me crazy.'],
    ['lottie','Now it\'s too quiet here. I bought an old icebox, only because it hums.'],
-   ['lottie','You\'ve got blisters on your hands. I\'ll fetch some salve. Please sit at the switchboard while I\'m gone. When a light comes on, put the cord in and say "Number, please."']],{checkpoint:true}),
+   ['lottie','You\'ve got blisters on your hands. I\'ll get some salve. Please sit at the switchboard while I\'m gone. When a light comes on, put the cord in and say "Number, please."']],{checkpoint:true}),
   {type:'interact',at:S('grapevine_store',27,18),prompt:'Put in the cord and say "Number, please"',hold:0,objective:'A light has come on. Answer the call',
    say:[['A boy, on the line','Mrs. Oakes? Mama\'s having the baby, and Daddy isn\'t home! I don\'t know the number! Please hurry!']]},
   {type:'choice',timeLimit:20,prompt:'There are three names on the board that could be right. Where do you put the other cord?',options:[
@@ -906,7 +906,7 @@ const widow={
    say:[['The sheriff, on the line','Lottie? Get me the Dallas police. A boy at the pump house has seen a Ford V8 with false plates, a mile from your house. I think it\'s the Barrow gang.'],['The sheriff, on the line','Lottie? Are you there?']]},
   {type:'choice',timeLimit:25,prompt:'The sheriff is waiting. Mrs. Oakes is still in the kitchen.',options:[
    {id:'connect',text:'Connect him to the Dallas police',effects:{heat:1.5,flags:f('people_widow_connected')}},
-   {id:'cut',text:'Tell him that the line is busy, and pull out the cord',effects:{flags:f('people_widow_cut')}}]},
+   {id:'cut',text:'Tell him the line is busy, and pull out the cord',effects:{flags:f('people_widow_cut')}}]},
   talk('lottie',[
    ['lottie','Give me your hand. This will sting for a moment.'],
    ['lottie','My grandson was here this morning. He\'s six. He asked me if the people who killed his grandfather have a mother, and if she\'s sad too. I didn\'t know what to say to him.']]),
@@ -915,16 +915,16 @@ const widow={
    {id:'listen',text:'Ask her to tell you more about her husband',goto:'listen',effects:{flags:f('people_widow_listened')}},
    {id:'money',text:'Leave two hundred dollars under the flowers and go',goto:'money',effects:{money:-200,flags:f('people_widow_money')}}]},
   talk('lottie',[
-   ['lottie','I know who you are. You wrote "B. Thornton" in my book, and that\'s your married name. I connect the sheriff\'s calls, so I hear everything that they say about you.'],
+   ['lottie','I know who you are. You wrote "B. Thornton" in my book, and that\'s your married name. I connect the sheriff\'s calls, so I hear everything they say about you.'],
    ['bonnie','Then why did you let me stay?'],
    ['lottie','I wanted to see what you would do.'],
    ['lottie','Did you shoot my husband?'],['bonnie','No. I was in the car.'],['lottie','But you were with them.'],['bonnie','Yes. I was with them, and I stayed with them afterward. I\'m not here to make excuses. I\'m sorry.'],
    ['lottie','I can\'t forgive you.']]),
   jump('through','people_widow_connected'),
-  talk('lottie',[['lottie','I heard you tell the sheriff that the line was busy. That was a lie, to save yourself.']]),
+  talk('lottie',[['lottie','I heard you tell the sheriff the line was busy. That was a lie, to save yourself.']]),
   jump('board'),
   tag('through'),
-  talk('lottie',[['lottie','You put the sheriff through to Dallas, although he was calling about you. Why did you do that?'],['bonnie','It\'s your switchboard. I didn\'t want to lie to you again.'],['lottie','I see.']]),
+  talk('lottie',[['lottie','You put the sheriff through to Dallas, even though he was calling about you. Why did you do that?'],['bonnie','It\'s your switchboard. I didn\'t want to lie to you again.'],['lottie','I see.']]),
   tag('board'),
   jump('letter','st_unsent_letter'),jump('letter_end'),tag('letter'),
   talk('lottie',[

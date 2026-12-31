@@ -41,7 +41,7 @@ def _(rig):  # the one on the ground: sits up on the left hand, is pulled over t
 # Seated ones sit exactly where the clip "sit" does (hips .55 above the floor), so that a person changes between them without a jump.
 SW = lambda t, hz, ph=0.: math.sin(2 * math.pi * (hz * t + ph))
 def sat(rig, **k):
-    g = dict(hips=(0, -.01, .55), turn=(0, -6, 0), spine=(0, 5, 0), look=(0, 4, 0), foot_l=(.11, -.33, rig.ankle), foot_r=(-.12, -.38, rig.ankle), knee_l=(.12, -1, .7), knee_r=(-.12, -1, .7), hand_l=(.13, -.17, .615), hand_r=(-.13, -.17, .615), elbow_l=(.9, .5, -.4), elbow_r=(-.9, .5, -.4), point_l=(-.18, -.95, -.2), point_r=(.18, -.95, -.2), palm_l=(0, .1, -1), palm_r=(0, .1, -1), curl_l=(24, 14), curl_r=(24, 14)); g.update(k); return stand(rig, **g)
+    g = dict(hips=(0, -.01, .55), turn=(0, -6, 0), spine=(0, 5, 0), look=(0, 4, 0), foot_l=(.11, -.33, rig.ankle), foot_r=(-.12, -.38, rig.ankle), knee_l=(.12, -1, .7), knee_r=(-.12, -1, .7), hand_l=(.13, -.17, .665), hand_r=(-.13, -.17, .665), elbow_l=(.9, .5, -.4), elbow_r=(-.9, .5, -.4), point_l=(-.18, -.95, -.2), point_r=(.18, -.95, -.2), palm_l=(0, .1, -1), palm_r=(0, .1, -1), curl_l=(24, 14), curl_r=(24, 14)); g.update(k); return stand(rig, **g)
 def breathe(rate=.25, k=1.): return lambda t, g: anim.breath(t, g, rate, k)
 
 @clip('fan_sit', True)
@@ -100,7 +100,7 @@ def _(rig):  # out of the basket, up to the line, a peg on the left, a peg on th
 @clip('fix_wheel', True)
 def _(rig):  # on one knee before the wheel: the spanner round, back, round, a hand over the brow of the tyre
     f = lambda hx, hz, look=4, tip=16, tw=0, **k: stand(rig, **dict(dict(hips=(-.015, .07, .515), turn=(tw * .4, 7, 0), spine=(tw * .6, 13, 0), look=(look, tip, 0), foot_l=(.135, -.235, rig.ankle), foot_r=(-.115, .455, .190), toes_l=(10, 0), toes_r=(-6, 60), knee_l=(.15, -1, .5), knee_r=(-.1, -.4, -1), hand_l=(.245, -.475, .700), elbow_l=(.9, .3, -.3), point_l=(-.35, -.85, .1), palm_l=(-.35, -.3, -.8), curl_l=(34, 20), hand_r=(hx, -.44, hz), elbow_r=(-.9, .4, -.2), point_r=(.25, -.9, .1), palm_r=(.5, 0, -.85), curl_r=(66, 44)), **k))
-    return play([(0, f(-.215, .60)), (.45, f(-.13, .425, tw=9)), (.85, f(-.215, .60)), (1.3, f(-.13, .425, tw=9)), (1.75, f(-.215, .60)), (2.25, f(-.12, .40, tw=11, tip=20)), (2.9, f(-.17, .52, look=14, tip=12)), (3.7, f(-.20, .56, look=16, tip=6, hand_l=(.16, -.47, .800))), (4.6, f(-.215, .60))], True, breathe(.33, 1.3))
+    return play([(0, f(-.245, .62)), (.45, f(-.205, .465, tw=5)), (.85, f(-.245, .62)), (1.3, f(-.205, .465, tw=5)), (1.75, f(-.245, .62)), (2.25, f(-.20, .45, tw=6, tip=20)), (2.9, f(-.22, .54, look=14, tip=12)), (3.7, f(-.235, .58, look=16, tip=6, hand_l=(.16, -.47, .800))), (4.6, f(-.245, .62))], True, breathe(.33, 1.3))
 
 @clip('skip_rope', True)
 def _(rig):  # one turn of the rope in .56 s; the rope itself is turned by the game (Phase 0: under the feet at .28 s)

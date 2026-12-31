@@ -691,7 +691,13 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now."
+  "desc": "A soft wool hat. Bonnie likes to wear one.",
+  "later": [
+   {
+    "from": "1933-04-20",
+    "desc": "A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now."
+   }
+  ]
  },
  {
   "id": "cloche",
@@ -1165,7 +1171,7 @@
   "as": "sandwich",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Rosa Canfield makes these at her cafe. Bigger than an ordinary sandwich."
+  "desc": "Rosa Pomeroy makes these at her cafe. Bigger than an ordinary sandwich."
  },
  {
   "id": "canned_beans",
@@ -2597,7 +2603,13 @@
   "from": "1933-04-07",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Weak beer. It has been legal again since April 1933."
+  "desc": "Weak beer. It is legal again in Missouri and Louisiana, but not yet in Texas.",
+  "later": [
+   {
+    "from": "1933-09-15",
+    "desc": "Weak beer. It is legal again, in Texas too."
+   }
+  ]
  },
  {
   "id": "beer_wildcat",
@@ -2646,7 +2658,7 @@
     "from": "1933-12-06",
     "price": 1.6,
     "sell": 0.6,
-    "desc": "A pint of whiskey with a tax stamp. It is legal now, and cheaper."
+    "desc": "A pint of whiskey with a tax stamp. It is cheaper now that Prohibition is over, but still illegal in Texas and Oklahoma."
    }
   ]
  },
@@ -2810,7 +2822,7 @@
     "from": "1933-12-06",
     "price": 0.6,
     "sell": 0.95,
-    "desc": "Homemade corn whiskey. Other whiskey is legal now, so people pay less for this. It is still illegal, because nobody pays tax on it."
+    "desc": "Homemade corn whiskey. Prohibition is over, so people pay less for this. It is still illegal, because nobody pays tax on it."
    }
   ]
  },
@@ -2894,7 +2906,13 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Bonnie held one for a photograph as a joke. She does not smoke them."
+  "desc": "A cheap cigar. Give it to somebody who smokes them.",
+  "later": [
+   {
+    "from": "1933-04-20",
+    "desc": "Bonnie held one for a photograph as a joke. She does not smoke them."
+   }
+  ]
  },
  {
   "id": "cigar_box",
@@ -4254,7 +4272,13 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Cools a burn and helps it heal. Bonnie needs it for her leg."
+  "desc": "Cools a burn and helps it heal.",
+  "later": [
+   {
+    "from": "1933-06-11",
+    "desc": "Cools a burn and helps it heal. Bonnie needs it for her leg."
+   }
+  ]
  },
  {
   "id": "petroleum_jelly",
@@ -13087,7 +13111,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "A shotgun with a short barrel. It fits under a coat. Illegal and very loud."
+  "desc": "A shotgun with a short barrel. It fits under a coat. Very loud, and no honest person carries one."
  },
  {
   "id": "rifle",
@@ -13152,7 +13176,13 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Fires fifty shots without reloading. Illegal, and hard to aim when you hold the trigger down."
+  "desc": "Fires fifty shots without reloading. Hard to aim when you hold the trigger down. Mostly police and gangsters have one.",
+  "later": [
+   {
+    "from": "1934-02-01",
+    "desc": "Fires fifty shots without reloading. Hard to aim when you hold the trigger down. A new law in Texas sends people to prison for owning one."
+   }
+  ]
  },
  {
   "id": "bar",
@@ -13175,7 +13205,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "An army machine gun that shoots through cars. Heavy and illegal. You can only steal it from an armory."
+  "desc": "An army machine gun that shoots through cars. Very heavy. You can only steal it from an armory."
  },
  {
   "id": "dynamite",
@@ -13196,7 +13226,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "roll",
-  "desc": "Blows open a safe, or anything else. Light it, throw it, and get away. Illegal."
+  "desc": "Blows open a safe, or anything else. Light it, throw it, and get away."
  },
  {
   "id": "molotov",
@@ -13214,7 +13244,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "bottle",
-  "desc": "Throw it to start a fire. It burns whatever it hits, so stand back. Illegal."
+  "desc": "Throw it to start a fire. It burns whatever it hits, so stand back."
  },
  {
   "id": "tear_gas",

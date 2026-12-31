@@ -3383,7 +3383,7 @@
     "sub": "AIM FOR THE HAY"
    },
    {
-    "text": "WHO'S FENDER WAS THIS",
+    "text": "WHOSE FENDER WAS THIS",
     "sub": "AUTO PARTS"
    },
    {
@@ -4580,7 +4580,7 @@
     "sub": "BOTH HANDS"
    },
    {
-    "text": "GINGHAM STYLE",
+    "text": "GINGHAM GALORE",
     "sub": "DRESSES"
    },
    {
@@ -11504,6 +11504,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "escape",
      "count": 1
     },
@@ -11515,6 +11516,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "escape",
      "count": 3
     },
@@ -11526,6 +11528,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "escape",
      "count": 6
     },
@@ -11563,6 +11566,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "escape",
      "count": 2
     },
@@ -11574,6 +11578,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "escape",
      "count": 5
     },
@@ -13172,6 +13177,7 @@
    "joplin_hideout"
   ],
   "when": {
+   "from": "1933-04-01",
    "before": "1933-04-13"
   },
   "text": "W D J WAS HEAR. (and beneath, in a neat slanting hand) HERE, HONEY",
@@ -19091,6 +19097,7 @@
    },
    {
     "when": {
+     "from": "1933-04-20",
      "deed": "robbery",
      "count": 10
     },

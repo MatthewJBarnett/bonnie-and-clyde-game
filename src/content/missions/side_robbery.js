@@ -516,7 +516,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      > floyd: I've carried bricks for a living, mister, and I never dropped one.
      marco: Good. Then drive slowly, because they break easily. When you get there, take them to Mr. Pym, the butler.`)]},
    {type:'enter',vehicle:'catering',objective:'Take Marco\'s catering truck'},
-   {type:'deliver',vehicle:'catering',at:'dallas_mansion',checkpoint:true,objective:'Drive the food to Whitlock\'s house on Swiss Avenue. Drive gently',failIf:[{vehicleDestroyed:'catering'},{heatAbove:1}],
+   {type:'deliver',vehicle:'catering',at:'dallas_mansion',checkpoint:true,objective:'Drive the food to Whitlock\'s house on Swiss Avenue. Drive gently',failIf:[{fragile:'catering'},{vehicleDestroyed:'catering'},{heatAbove:1}],
      spawn:[ped('butler','man_town','Mr. Pym, butler',In('dallas_mansion',3,2),{behavior:'work'}),ped('houseguard','guard','House detective',In('dallas_mansion',-4,-3),{behavior:'guard',weapon:'revolver',faction:'guard'}),
        ped('guests','man_town','Guest',In('dallas_mansion',2,5),{count:3,spread:3}),who('lila',In('dallas_mansion',-2,4))],
      say:[['clyde','I\'ve driven with the police shooting at me, and that was easier than this. How are the cannoli?',{kelly:'I used to drive whiskey out of Memphis, and I never had to be as careful as this. How are the cannoli?',nelson:'I\'m doing nine miles an hour! I never drove this slowly in my life! How are the cannoli?',any:'I\'m going as slowly as I can. How are the cannoli?',if:{party:2}}],['bonnie','None broken so far. Watch that bump.',{any:true,if:{party:2}}]]},
@@ -964,7 +964,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
     {id:'drain',text:'Go back through the storm drain. The water has been rising for hours',goto:'drain'},
     {id:'wire',text:'Set off the alarm yourselves, and fight your way out when they come in',goto:'wire'}]},
   label('coats'),
-  {type:'sneak',at:R('dallas_armory',46,4),radius:6,detectors:['teller','tellerman_0','tellerman_1','tellerman_2'],checkpoint:true,music:'tension',objective:'Walk past Captain Teller and his men in your soldiers\' coats. Do not run',failIf:[{detected:true}],onFail:{flags:{rob_inv_loud:true},heat:2},
+  {type:'sneak',at:R('dallas_armory',46,4),radius:6,detectors:['teller','tellerman_0','tellerman_1','tellerman_2'],checkpoint:true,music:'tension',objective:'Walk past Captain Teller and his men in your soldiers\' coats. Do not run',amongPeople:true,failIf:[{detected:true}],onFail:{flags:{rob_inv_loud:true},heat:2},
     spawn:[who('teller',F('dallas_armory',-6,14),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),ped('tellerman','deputy','Teller\'s man',F('dallas_armory',6,12),{count:3,spread:9,behavior:'guard',weapon:'shotgun',faction:'police'}),ped('snapper','man_town','Photographer',F('dallas_armory',0,13))],
     say:L(`snapper: Hold still, soldier! I need a picture for the morning paper!
 teller: Never mind that soldier! Watch the drain! The Barrow gang will come out there!

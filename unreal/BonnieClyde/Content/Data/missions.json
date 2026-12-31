@@ -13089,6 +13089,7 @@
      ]
     },
     "inVehicle": true,
+    "amongPeople": true,
     "radius": 16,
     "detectors": [
      "hamer_road"
@@ -25521,6 +25522,9 @@
     "checkpoint": true,
     "objective": "Drive to Hot Springs. Go gently through the bends",
     "failIf": [
+     {
+      "fragile": "truck"
+     },
      {
       "vehicleDestroyed": "truck"
      }
@@ -45168,6 +45172,7 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "The police are arresting Slocum. Walk away without being noticed. Do not run",
+    "amongPeople": true,
     "failIf": [
      {
       "detected": true
@@ -47521,6 +47526,9 @@
     "objective": "Drive the piano to the White Rock Lake Boathouse. Drive gently",
     "failIf": [
      {
+      "fragile": "piano"
+     },
+     {
       "vehicleDestroyed": "piano"
      }
     ],
@@ -47770,6 +47778,9 @@
     "music": "romance",
     "objective": "Drive to the Trinity River Camp with the band playing on the back of the truck. Buck and Blanche are dancing, so drive gently",
     "failIf": [
+     {
+      "fragile": "piano"
+     },
      {
       "vehicleDestroyed": "piano"
      }
@@ -49549,7 +49560,7 @@
       "key": "rosa",
       "type": "ped",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "x": 1579,
        "z": 1424,
@@ -49732,7 +49743,7 @@
     "at": "cole_house",
     "radius": 16,
     "checkpoint": true,
-    "objective": "Go back to the empty Cole house"
+    "objective": "Go back to the empty Averill house"
    },
    {
     "type": "dialogue",
@@ -56453,7 +56464,7 @@
       "dur": 5,
       "lines": [
        [
-        "Rosa Canfield",
+        "Rosa Pomeroy",
         "I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north."
        ]
       ]
@@ -59839,7 +59850,7 @@
       "type": "ped",
       "resident": "rosa_canfield",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "loc": "gibsland_cafe",
        "dx": -1,
@@ -65285,7 +65296,7 @@
   "title": "The Church Still",
   "date": "November 1932",
   "giver": {
-   "name": "Rosa Canfield",
+   "name": "Rosa Pomeroy",
    "preset": "waitress",
    "location": "gibsland_cafe",
    "resident": "rosa_canfield"
@@ -65342,7 +65353,7 @@
       "key": "rosa",
       "type": "ped",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "x": 1580,
        "z": 1425,
@@ -65355,7 +65366,7 @@
        ]
       },
       "behavior": "work",
-      "resident": "rosa_canfield",
+      "resident": "rosa_pomeroy",
       "essential": true
      }
     ]
@@ -96134,6 +96145,9 @@
     "objective": "Drive the food to Whitlock's house on Swiss Avenue. Drive gently",
     "failIf": [
      {
+      "fragile": "catering"
+     },
+     {
       "vehicleDestroyed": "catering"
      },
      {
@@ -100909,6 +100923,7 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "Walk past Captain Teller and his men in your soldiers' coats. Do not run",
+    "amongPeople": true,
     "failIf": [
      {
       "detected": true
@@ -110557,64 +110572,8 @@
         -6
        ]
       },
-      "dur": 4,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "I work here, at Marco's Cafe. I'm a waitress."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "bonnie"
-       },
-       "from": [
-        -2,
-        1.55,
-        0.9
-       ],
-       "look": {
-        "spawn": "bonnie"
-       },
-       "fov": 34,
-       "move": [
-        0.4,
-        0,
-        -0.4
-       ]
-      },
-      "dur": 6.5,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "My husband left me a year ago, so my mother and I have to live on what I earn."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "marco"
-       },
-       "from": [
-        -2.3,
-        1.55,
-        -0.3
-       ],
-       "look": {
-        "spawn": "marco"
-       },
-       "fov": 36
-      },
-      "dur": 4,
-      "lines": [
-       [
-        "marco",
-        "Bonnie! The customer by the window is waiting for his coffee."
-       ]
-      ]
+      "dur": 2.5,
+      "lines": []
      }
     ],
     "teleport": "dallas_cafe",
@@ -110750,19 +110709,18 @@
       "key": "bonnie",
       "at": {
        "x": 63,
-       "z": 587,
+       "z": 591,
        "indoor": true,
        "ref": [
         "in",
         "dallas_cafe",
         0,
-        -1
+        3
        ]
       },
       "face": {
        "spawn": "marco"
-      },
-      "clip": "talk"
+      }
      },
      {
       "key": "bank_man",
@@ -110815,12 +110773,44 @@
     ]
    },
    {
-    "type": "collect",
+    "type": "interact",
+    "at": {
+     "x": 60.5,
+     "z": 585,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_cafe",
+      2.5,
+      -3
+     ]
+    },
+    "prompt": "Put on your apron",
+    "objective": "You have come to work. Put on your apron at the counter",
+    "hold": 1,
     "checkpoint": true,
     "remove": [
      "bank_man",
      "bank_lady"
     ],
+    "say": [
+     [
+      "Bonnie Parker",
+      "I work here, at Marco's Cafe. I'm a waitress."
+     ],
+     [
+      "Bonnie Parker",
+      "My husband left me a year ago, so my mother and I have to live on what I earn."
+     ],
+     [
+      "marco",
+      "Bonnie! The customer by the window is waiting for his coffee."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "checkpoint": true,
     "keys": [
      "pot",
      "plate"
@@ -110902,7 +110892,7 @@
     "type": "interact",
     "key": "laidoff",
     "prompt": "Pour his coffee",
-    "objective": "Take coffee to the man at the window table",
+    "objective": "Take the coffee to the man at the window table",
     "hold": 1.2,
     "say": [
      [
@@ -112985,7 +112975,7 @@
    {
     "type": "goto",
     "at": "dallas_mansion",
-    "objective": "Follow Clyde's map to the house on Swiss Avenue. The key is under a flowerpot",
+    "objective": "Follow Clyde's map to the house on Swiss Avenue",
     "radius": 5
    },
    {
@@ -112993,7 +112983,7 @@
     "keys": [
      "pot_key"
     ],
-    "objective": "There are nine flowerpots. Find the one with the key",
+    "objective": "The key to the house is under a flowerpot beside the front door. Take it",
     "spawn": [
      {
       "key": "pot_key",
@@ -113144,6 +113134,7 @@
     "objective": "Drive back to the jail before visiting time ends",
     "radius": 5,
     "timeLimit": 300,
+    "failMessage": "Visiting time is over, and the guards did not let you in.",
     "checkpoint": true
    },
    {
@@ -113565,6 +113556,7 @@
      ]
     },
     "onFoot": true,
+    "amongPeople": true,
     "radius": 9,
     "detectors": [
      "waver2",
@@ -114150,7 +114142,7 @@
       0.48
      ]
     },
-    "objective": "Drive the glass across the bridge. Slowly, so that it does not break",
+    "objective": "Drive the glass across the bridge to downtown Dallas",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true,
@@ -114271,11 +114263,13 @@
      "z": 750,
      "snap": "road"
     },
-    "timeLimit": 100,
     "heat": 1,
     "music": "chase",
-    "objective": "He has cut the rope, and the glass is coming loose. Drive to Commerce Street, and turn gently",
+    "objective": "He has cut the rope, and the glass is slipping. Drive to Commerce Street without sharp turns and hard braking",
     "failIf": [
+     {
+      "fragile": "glass_truck"
+     },
      {
       "vehicleDestroyed": "glass_truck"
      }
@@ -114299,6 +114293,44 @@
       "The glass is sliding off, Clyde! I'll climb in the back and hold it!"
      ]
     ]
+   },
+   {
+    "type": "jump",
+    "to": "_b19_0",
+    "if": {
+     "flag": "st_glass_broken"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b19_end"
+   },
+   {
+    "type": "label",
+    "name": "_b19_0"
+   },
+   {
+    "type": "deliver",
+    "vehicle": "glass_truck",
+    "at": {
+     "x": 413,
+     "z": 750,
+     "snap": "road"
+    },
+    "objective": "Some of the glass is broken. Take the rest to Commerce Street",
+    "failIf": [
+     {
+      "vehicleDestroyed": "glass_truck"
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b19_end"
+   },
+   {
+    "type": "label",
+    "name": "_b19_end"
    },
    {
     "type": "jump",
@@ -114452,18 +114484,18 @@
    },
    {
     "type": "jump",
-    "to": "_b19_0",
+    "to": "_b20_0",
     "if": {
      "flag": "st_glass_broken"
     }
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_0"
+    "name": "_b20_0"
    },
    {
     "type": "dialogue",
@@ -114476,11 +114508,11 @@
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_end"
+    "name": "_b20_end"
    },
    {
     "type": "goto",
@@ -114720,7 +114752,7 @@
    },
    {
     "type": "jump",
-    "to": "_b20_0",
+    "to": "_b21_0",
     "if": {
      "flag": "st_cop_won"
     }
@@ -114740,11 +114772,11 @@
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_0"
+    "name": "_b21_0"
    },
    {
     "type": "dialogue",
@@ -114761,11 +114793,11 @@
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_end"
+    "name": "_b21_end"
    },
    {
     "type": "cutscene",
@@ -114959,7 +114991,14 @@
     "detectors": [
      "watchman"
     ],
-    "objective": "Reach the back door without the watchman hearing you",
+    "objective": "Reach the back door without the watchman noticing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {},
+    "failGoto": "watchman_awake",
     "spawn": [
      {
       "key": "watchman",
@@ -114994,6 +115033,10 @@
      "difficulty": 2
     },
     "objective": "Pick the lock of the back door"
+   },
+   {
+    "type": "label",
+    "name": "watchman_awake"
    },
    {
     "type": "cutscene",
@@ -115465,7 +115508,7 @@
    },
    {
     "type": "jump",
-    "to": "_b21_0",
+    "to": "_b22_0",
     "if": {
      "flag": "st_ditch_seen"
     }
@@ -115513,11 +115556,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_0"
+    "name": "_b22_0"
    },
    {
     "type": "dialogue",
@@ -115534,11 +115577,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_end"
+    "name": "_b22_end"
    },
    {
     "type": "choice",
@@ -115567,7 +115610,7 @@
    },
    {
     "type": "jump",
-    "to": "_b22_0",
+    "to": "_b23_0",
     "if": {
      "flag": "st_called_him_off"
     }
@@ -115587,11 +115630,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_0"
+    "name": "_b23_0"
    },
    {
     "type": "dialogue",
@@ -115608,11 +115651,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_end"
+    "name": "_b23_end"
    }
   ],
   "rewards": {
@@ -116205,6 +116248,7 @@
      "snap": "road"
     },
     "inVehicle": true,
+    "amongPeople": true,
     "radius": 14,
     "detectors": [
      "porch_a",
@@ -116279,18 +116323,18 @@
    },
    {
     "type": "jump",
-    "to": "_b23_0",
+    "to": "_b24_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_0"
+    "name": "_b24_0"
    },
    {
     "type": "dialogue",
@@ -116311,11 +116355,11 @@
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_end"
+    "name": "_b24_end"
    },
    {
     "type": "deliver",
@@ -116347,7 +116391,7 @@
    },
    {
     "type": "jump",
-    "to": "_b25_0",
+    "to": "_b26_0",
     "if": {
      "flag": "st_kind_waitress"
     }
@@ -116413,18 +116457,18 @@
    },
    {
     "type": "jump",
-    "to": "_b24_0",
+    "to": "_b25_0",
     "if": {
      "flag": "st_river_home"
     }
    },
    {
     "type": "jump",
-    "to": "_b24_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b24_0"
+    "name": "_b25_0"
    },
    {
     "type": "goto",
@@ -116440,19 +116484,19 @@
    },
    {
     "type": "jump",
-    "to": "_b24_end"
-   },
-   {
-    "type": "label",
-    "name": "_b24_end"
-   },
-   {
-    "type": "jump",
     "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b25_0"
+    "name": "_b25_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b26_end"
+   },
+   {
+    "type": "label",
+    "name": "_b26_0"
    },
    {
     "type": "dialogue",
@@ -116469,11 +116513,11 @@
    },
    {
     "type": "jump",
-    "to": "_b25_end"
+    "to": "_b26_end"
    },
    {
     "type": "label",
-    "name": "_b25_end"
+    "name": "_b26_end"
    },
    {
     "type": "interact",
@@ -116609,18 +116653,18 @@
    },
    {
     "type": "jump",
-    "to": "_b26_0",
+    "to": "_b27_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b26_end"
+    "to": "_b27_end"
    },
    {
     "type": "label",
-    "name": "_b26_0"
+    "name": "_b27_0"
    },
    {
     "type": "dialogue",
@@ -116637,11 +116681,11 @@
    },
    {
     "type": "jump",
-    "to": "_b26_end"
+    "to": "_b27_end"
    },
    {
     "type": "label",
-    "name": "_b26_end"
+    "name": "_b27_end"
    }
   ],
   "rewards": {
@@ -116846,14 +116890,14 @@
    },
    {
     "type": "jump",
-    "to": "_b27_0",
+    "to": "_b28_0",
     "if": {
      "flag": "st_jury_true"
     }
    },
    {
     "type": "jump",
-    "to": "_b27_1",
+    "to": "_b28_1",
     "if": {
      "flag": "st_jury_lied"
     }
@@ -116869,11 +116913,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_0"
+    "name": "_b28_0"
    },
    {
     "type": "dialogue",
@@ -116890,11 +116934,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_1"
+    "name": "_b28_1"
    },
    {
     "type": "dialogue",
@@ -116907,11 +116951,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_end"
+    "name": "_b28_end"
    },
    {
     "type": "goto",
@@ -117353,18 +117397,18 @@
    },
    {
     "type": "jump",
-    "to": "_b28_0",
+    "to": "_b29_0",
     "if": {
      "flag": "st_beans_again"
     }
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_0"
+    "name": "_b29_0"
    },
    {
     "type": "dialogue",
@@ -117403,11 +117447,11 @@
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_end"
+    "name": "_b29_end"
    },
    {
     "type": "cutscene",
@@ -118156,7 +118200,7 @@
      "z": -445,
      "snap": "road"
     },
-    "objective": "Drive!",
+    "objective": "Drive away from the dance",
     "radius": 14,
     "inVehicle": true,
     "timeLimit": 60
@@ -118327,7 +118371,7 @@
    },
    {
     "type": "jump",
-    "to": "_b29_0",
+    "to": "_b30_0",
     "if": {
      "flag": "st_line_shut"
     }
@@ -118347,11 +118391,11 @@
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_0"
+    "name": "_b30_0"
    },
    {
     "type": "dialogue",
@@ -118398,11 +118442,11 @@
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_end"
+    "name": "_b30_end"
    },
    {
     "type": "dialogue",
@@ -118981,18 +119025,18 @@
    },
    {
     "type": "jump",
-    "to": "_b30_0",
+    "to": "_b31_0",
     "if": {
      "flag": "st_ice_melted"
     }
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_0"
+    "name": "_b31_0"
    },
    {
     "type": "dialogue",
@@ -119009,11 +119053,11 @@
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_end"
+    "name": "_b31_end"
    },
    {
     "type": "minigame",
@@ -119929,14 +119973,14 @@
    },
    {
     "type": "jump",
-    "to": "_b31_0",
+    "to": "_b32_0",
     "if": {
      "flag": "st_vivian"
     }
    },
    {
     "type": "jump",
-    "to": "_b31_1",
+    "to": "_b32_1",
     "if": {
      "flag": "st_honeymoon"
     }
@@ -119972,11 +120016,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_0"
+    "name": "_b32_0"
    },
    {
     "type": "dialogue",
@@ -120011,11 +120055,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_1"
+    "name": "_b32_1"
    },
    {
     "type": "dialogue",
@@ -120066,11 +120110,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_end"
+    "name": "_b32_end"
    },
    {
     "type": "jump",
@@ -120190,7 +120234,7 @@
    },
    {
     "type": "jump",
-    "to": "_b32_0",
+    "to": "_b33_0",
     "if": {
      "flag": "st_robe_run"
     }
@@ -120206,11 +120250,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_0"
+    "name": "_b33_0"
    },
    {
     "type": "dialogue",
@@ -120233,11 +120277,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_end"
+    "name": "_b33_end"
    },
    {
     "type": "label",
@@ -120904,18 +120948,18 @@
    },
    {
     "type": "jump",
-    "to": "_b33_0",
+    "to": "_b34_0",
     "if": {
      "flag": "st_took_the_bat"
     }
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_0"
+    "name": "_b34_0"
    },
    {
     "type": "cutscene",
@@ -120987,11 +121031,11 @@
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_end"
+    "name": "_b34_end"
    },
    {
     "type": "jump",
@@ -121570,14 +121614,14 @@
    },
    {
     "type": "jump",
-    "to": "_b34_0",
+    "to": "_b35_0",
     "if": {
      "flag": "st_note_plain"
     }
    },
    {
     "type": "jump",
-    "to": "_b34_1",
+    "to": "_b35_1",
     "if": {
      "flag": "st_note_hymn"
     }
@@ -121597,11 +121641,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_0"
+    "name": "_b35_0"
    },
    {
     "type": "dialogue",
@@ -121618,11 +121662,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_1"
+    "name": "_b35_1"
    },
    {
     "type": "dialogue",
@@ -121639,11 +121683,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_end"
+    "name": "_b35_end"
    },
    {
     "type": "lose",
@@ -123171,7 +123215,7 @@
    },
    {
     "type": "jump",
-    "to": "_b35_0",
+    "to": "_b36_0",
     "if": {
      "flag": "st_lamp_alley"
     }
@@ -123211,11 +123255,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_0"
+    "name": "_b36_0"
    },
    {
     "type": "survive",
@@ -123230,11 +123274,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_end"
+    "name": "_b36_end"
    },
    {
     "type": "sneak",
@@ -123382,18 +123426,18 @@
    },
    {
     "type": "jump",
-    "to": "_b36_0",
+    "to": "_b37_0",
     "if": {
      "flag": "st_fog_slow"
     }
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_0"
+    "name": "_b37_0"
    },
    {
     "type": "dialogue",
@@ -123414,11 +123458,11 @@
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_end"
+    "name": "_b37_end"
    },
    {
     "type": "cutscene",
@@ -123953,7 +123997,7 @@
    },
    {
     "type": "jump",
-    "to": "_b37_0",
+    "to": "_b38_0",
     "if": {
      "flag": "st_buck_won"
     }
@@ -123969,11 +124013,11 @@
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_0"
+    "name": "_b38_0"
    },
    {
     "type": "dialogue",
@@ -123986,11 +124030,11 @@
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_end"
+    "name": "_b38_end"
    },
    {
     "type": "cutscene",
@@ -124446,7 +124490,7 @@
    },
    {
     "type": "jump",
-    "to": "_b38_0",
+    "to": "_b39_0",
     "if": {
      "flag": "st_plates_counted"
     }
@@ -124462,11 +124506,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_0"
+    "name": "_b39_0"
    },
    {
     "type": "dialogue",
@@ -124491,11 +124535,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_end"
+    "name": "_b39_end"
    },
    {
     "type": "jump",
@@ -124545,7 +124589,7 @@
    },
    {
     "type": "jump",
-    "to": "_b39_0",
+    "to": "_b40_0",
     "if": {
      "flag": "st_plate_noted"
     }
@@ -124561,11 +124605,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_0"
+    "name": "_b40_0"
    },
    {
     "type": "dialogue",
@@ -124582,11 +124626,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_end"
+    "name": "_b40_end"
    },
    {
     "type": "label",
@@ -125002,7 +125046,7 @@
    },
    {
     "type": "jump",
-    "to": "_b40_0",
+    "to": "_b41_0",
     "if": {
      "flag": "st_shirts_counted"
     }
@@ -125023,11 +125067,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_0"
+    "name": "_b41_0"
    },
    {
     "type": "dialogue",
@@ -125045,11 +125089,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_end"
+    "name": "_b41_end"
    },
    {
     "type": "choice",
@@ -126282,18 +126326,18 @@
    },
    {
     "type": "jump",
-    "to": "_b41_0",
+    "to": "_b42_0",
     "if": {
      "flag": "st_picnic_buried"
     }
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_0"
+    "name": "_b42_0"
    },
    {
     "type": "dialogue",
@@ -126306,11 +126350,11 @@
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_end"
+    "name": "_b42_end"
    },
    {
     "type": "cutscene",
@@ -126442,18 +126486,18 @@
    },
    {
     "type": "jump",
-    "to": "_b42_0",
+    "to": "_b43_0",
     "if": {
      "flag": "st_last_blurred"
     }
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_0"
+    "name": "_b43_0"
    },
    {
     "type": "dialogue",
@@ -126466,11 +126510,11 @@
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_end"
+    "name": "_b43_end"
    },
    {
     "type": "dialogue",
@@ -127241,25 +127285,25 @@
    },
    {
     "type": "jump",
-    "to": "_b43_0",
+    "to": "_b44_0",
     "if": {
      "flag": "st_plate_noted"
     }
    },
    {
     "type": "jump",
-    "to": "_b43_1",
+    "to": "_b44_1",
     "if": {
      "flag": "st_danced_maddox"
     }
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_0"
+    "name": "_b44_0"
    },
    {
     "type": "dialogue",
@@ -127280,11 +127324,11 @@
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_1"
+    "name": "_b44_1"
    },
    {
     "type": "dialogue",
@@ -127305,11 +127349,11 @@
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_end"
+    "name": "_b44_end"
    },
    {
     "type": "jump",
@@ -127827,7 +127871,7 @@
    },
    {
     "type": "jump",
-    "to": "_b44_0",
+    "to": "_b45_0",
     "if": {
      "flag": "st_seen_palace"
     }
@@ -127847,11 +127891,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_0"
+    "name": "_b45_0"
    },
    {
     "type": "dialogue",
@@ -127888,11 +127932,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_end"
+    "name": "_b45_end"
    },
    {
     "type": "goto",
@@ -128104,14 +128148,14 @@
    },
    {
     "type": "jump",
-    "to": "_b45_0",
+    "to": "_b46_0",
     "if": {
      "flag": "st_pose_rose"
     }
    },
    {
     "type": "jump",
-    "to": "_b45_1",
+    "to": "_b46_1",
     "if": {
      "flag": "st_pose_laugh"
     }
@@ -128131,11 +128175,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_0"
+    "name": "_b46_0"
    },
    {
     "type": "dialogue",
@@ -128152,11 +128196,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_1"
+    "name": "_b46_1"
    },
    {
     "type": "dialogue",
@@ -128173,11 +128217,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_end"
+    "name": "_b46_end"
    },
    {
     "type": "dialogue",
@@ -128491,7 +128535,7 @@
    },
    {
     "type": "jump",
-    "to": "_b46_0",
+    "to": "_b47_0",
     "if": {
      "flag": "st_dock_seen"
     }
@@ -128507,11 +128551,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_0"
+    "name": "_b47_0"
    },
    {
     "type": "dialogue",
@@ -128528,11 +128572,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_end"
+    "name": "_b47_end"
    },
    {
     "type": "enter",
@@ -130843,7 +130887,7 @@
    },
    {
     "type": "jump",
-    "to": "_b47_0",
+    "to": "_b48_0",
     "if": {
      "flag": "st_fever_word_lost"
     }
@@ -130859,11 +130903,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_0"
+    "name": "_b48_0"
    },
    {
     "type": "dialogue",
@@ -130880,11 +130924,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_end"
+    "name": "_b48_end"
    },
    {
     "type": "interact",
@@ -131072,7 +131116,7 @@
    },
    {
     "type": "jump",
-    "to": "_b48_0",
+    "to": "_b49_0",
     "if": {
      "flag": "st_seen_at_finch"
     }
@@ -131098,11 +131142,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_0"
+    "name": "_b49_0"
    },
    {
     "type": "dialogue",
@@ -131147,11 +131191,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_end"
+    "name": "_b49_end"
    },
    {
     "type": "escort",
@@ -131332,18 +131376,18 @@
    },
    {
     "type": "jump",
-    "to": "_b49_0",
+    "to": "_b50_0",
     "if": {
      "flag": "st_help_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_0"
+    "name": "_b50_0"
    },
    {
     "type": "dialogue",
@@ -131356,11 +131400,11 @@
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_end"
+    "name": "_b50_end"
    },
    {
     "type": "jump",
@@ -131431,7 +131475,7 @@
    },
    {
     "type": "jump",
-    "to": "_b50_0",
+    "to": "_b51_0",
     "if": {
      "flag": "st_returned_rattle"
     }
@@ -131447,11 +131491,11 @@
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_0"
+    "name": "_b51_0"
    },
    {
     "type": "dialogue",
@@ -131468,11 +131512,11 @@
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_end"
+    "name": "_b51_end"
    },
    {
     "type": "defend",
@@ -133144,7 +133188,7 @@
    },
    {
     "type": "jump",
-    "to": "_b51_0",
+    "to": "_b52_0",
     "if": {
      "flag": "st_warned_crown"
     }
@@ -133307,11 +133351,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_0"
+    "name": "_b52_0"
    },
    {
     "type": "defend",
@@ -133360,11 +133404,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_end"
+    "name": "_b52_end"
    },
    {
     "type": "cutscene",
@@ -133566,7 +133610,7 @@
    },
    {
     "type": "jump",
-    "to": "_b52_0",
+    "to": "_b53_0",
     "if": {
      "flag": "st_sparks_seen"
     }
@@ -133586,11 +133630,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_0"
+    "name": "_b53_0"
    },
    {
     "type": "dialogue",
@@ -133607,11 +133651,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_end"
+    "name": "_b53_end"
    },
    {
     "type": "cutscene",
@@ -134122,7 +134166,7 @@
    },
    {
     "type": "jump",
-    "to": "_b53_0",
+    "to": "_b54_0",
     "if": {
      "flag": "st_plates_rang"
     }
@@ -134147,11 +134191,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_0"
+    "name": "_b54_0"
    },
    {
     "type": "dialogue",
@@ -134169,11 +134213,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_end"
+    "name": "_b54_end"
    },
    {
     "type": "dialogue",
@@ -134266,7 +134310,7 @@
    },
    {
     "type": "jump",
-    "to": "_b54_0",
+    "to": "_b55_0",
     "if": {
      "flag": "st_ring_woke"
     }
@@ -134402,11 +134446,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_0"
+    "name": "_b55_0"
    },
    {
     "type": "cutscene",
@@ -134524,11 +134568,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_end"
+    "name": "_b55_end"
    },
    {
     "type": "destroy",
@@ -135211,7 +135255,7 @@
    },
    {
     "type": "jump",
-    "to": "_b55_0",
+    "to": "_b56_0",
     "if": {
      "flag": "st_nine_minutes_up"
     }
@@ -135227,11 +135271,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_0"
+    "name": "_b56_0"
    },
    {
     "type": "dialogue",
@@ -135280,11 +135324,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_end"
+    "name": "_b56_end"
    },
    {
     "type": "goto",
@@ -135468,7 +135512,7 @@
    },
    {
     "type": "jump",
-    "to": "_b56_0",
+    "to": "_b57_0",
     "if": {
      "flag": "st_candle_out"
     }
@@ -135484,11 +135528,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_0"
+    "name": "_b57_0"
    },
    {
     "type": "dialogue",
@@ -135505,11 +135549,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_end"
+    "name": "_b57_end"
    },
    {
     "type": "interact",
@@ -135530,7 +135574,7 @@
    },
    {
     "type": "jump",
-    "to": "_b57_0",
+    "to": "_b58_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -135560,11 +135604,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_0"
+    "name": "_b58_0"
    },
    {
     "type": "dialogue",
@@ -135600,11 +135644,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_end"
+    "name": "_b58_end"
    },
    {
     "type": "jump",
@@ -137180,25 +137224,25 @@
    },
    {
     "type": "jump",
-    "to": "_b58_0",
+    "to": "_b59_0",
     "if": {
      "flag": "st_gave_water"
     }
    },
    {
     "type": "jump",
-    "to": "_b58_1",
+    "to": "_b59_1",
     "if": {
      "flag": "st_gave_cotton"
     }
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_0"
+    "name": "_b59_0"
    },
    {
     "type": "dialogue",
@@ -137211,11 +137255,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_1"
+    "name": "_b59_1"
    },
    {
     "type": "dialogue",
@@ -137228,11 +137272,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_end"
+    "name": "_b59_end"
    },
    {
     "type": "switch",
@@ -137473,7 +137517,7 @@
    },
    {
     "type": "jump",
-    "to": "_b59_0",
+    "to": "_b60_0",
     "if": {
      "flag": "st_road_forgotten"
     }
@@ -137489,11 +137533,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_0"
+    "name": "_b60_0"
    },
    {
     "type": "dialogue",
@@ -137510,11 +137554,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_end"
+    "name": "_b60_end"
    },
    {
     "type": "buy",
@@ -138561,25 +138605,25 @@
    },
    {
     "type": "jump",
-    "to": "_b60_0",
+    "to": "_b61_0",
     "if": {
      "flag": "st_cory_gentle"
     }
    },
    {
     "type": "jump",
-    "to": "_b60_1",
+    "to": "_b61_1",
     "if": {
      "flag": "st_cory_wire"
     }
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_0"
+    "name": "_b61_0"
    },
    {
     "type": "dialogue",
@@ -138596,11 +138640,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_1"
+    "name": "_b61_1"
    },
    {
     "type": "dialogue",
@@ -138617,11 +138661,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_end"
+    "name": "_b61_end"
    },
    {
     "type": "photograph",
@@ -138886,18 +138930,18 @@
    },
    {
     "type": "jump",
-    "to": "_b61_0",
+    "to": "_b62_0",
     "if": {
      "flag": "st_hamer_knew"
     }
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_0"
+    "name": "_b62_0"
    },
    {
     "type": "dialogue",
@@ -138918,11 +138962,11 @@
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_end"
+    "name": "_b62_end"
    },
    {
     "type": "dialogue",
@@ -139486,14 +139530,14 @@
    },
    {
     "type": "jump",
-    "to": "_b62_0",
+    "to": "_b63_0",
     "if": {
      "flag": "st_went_in"
     }
    },
    {
     "type": "jump",
-    "to": "_b62_1",
+    "to": "_b63_1",
     "if": {
      "flag": "st_touched_horn"
     }
@@ -139509,11 +139553,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_0"
+    "name": "_b63_0"
    },
    {
     "type": "dialogue",
@@ -139530,11 +139574,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_1"
+    "name": "_b63_1"
    },
    {
     "type": "dialogue",
@@ -139551,11 +139595,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_end"
+    "name": "_b63_end"
    },
    {
     "type": "dialogue",
@@ -140050,7 +140094,7 @@
    },
    {
     "type": "jump",
-    "to": "_b63_0",
+    "to": "_b64_0",
     "if": {
      "flag": "st_emma_saw_road"
     }
@@ -140086,11 +140130,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_0"
+    "name": "_b64_0"
    },
    {
     "type": "dialogue",
@@ -140123,11 +140167,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_end"
+    "name": "_b64_end"
    },
    {
     "type": "follow",
@@ -141282,18 +141326,18 @@
    },
    {
     "type": "jump",
-    "to": "_b64_0",
+    "to": "_b65_0",
     "if": {
      "flag": "st_read_boyle_twice"
     }
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_0"
+    "name": "_b65_0"
    },
    {
     "type": "dialogue",
@@ -141311,11 +141355,11 @@
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_end"
+    "name": "_b65_end"
    },
    {
     "type": "dialogue",
@@ -141669,25 +141713,25 @@
    },
    {
     "type": "jump",
-    "to": "_b65_0",
+    "to": "_b66_0",
     "if": {
      "flag": "st_trail_west"
     }
    },
    {
     "type": "jump",
-    "to": "_b65_1",
+    "to": "_b66_1",
     "if": {
      "flag": "st_trail_north"
     }
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_0"
+    "name": "_b66_0"
    },
    {
     "type": "dialogue",
@@ -141700,11 +141744,11 @@
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_1"
+    "name": "_b66_1"
    },
    {
     "type": "dialogue",
@@ -141717,33 +141761,33 @@
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_end"
+    "name": "_b66_end"
    },
    {
     "type": "jump",
-    "to": "_b66_0",
+    "to": "_b67_0",
     "if": {
      "flag": "st_ray_confronted"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_1",
+    "to": "_b67_1",
     "if": {
      "flag": "st_ray_let_go"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_0"
+    "name": "_b67_0"
    },
    {
     "type": "dialogue",
@@ -141764,11 +141808,11 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_1"
+    "name": "_b67_1"
    },
    {
     "type": "dialogue",
@@ -141781,11 +141825,11 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_end"
+    "name": "_b67_end"
    },
    {
     "type": "dialogue",
@@ -142212,18 +142256,18 @@
    },
    {
     "type": "jump",
-    "to": "_b67_0",
+    "to": "_b68_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_0"
+    "name": "_b68_0"
    },
    {
     "type": "dialogue",
@@ -142236,26 +142280,26 @@
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_end"
+    "name": "_b68_end"
    },
    {
     "type": "jump",
-    "to": "_b68_0",
+    "to": "_b69_0",
     "if": {
      "flag": "st_farmer_fed"
     }
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_0"
+    "name": "_b69_0"
    },
    {
     "type": "dialogue",
@@ -142276,11 +142320,11 @@
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_end"
+    "name": "_b69_end"
    },
    {
     "type": "photograph",
@@ -142426,18 +142470,18 @@
    },
    {
     "type": "jump",
-    "to": "_b70_0",
+    "to": "_b71_0",
     "if": {
      "flag": "st_lied_emma"
     }
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b71_end"
    },
    {
     "type": "label",
-    "name": "_b70_0"
+    "name": "_b71_0"
    },
    {
     "type": "choice",
@@ -142466,18 +142510,18 @@
    },
    {
     "type": "jump",
-    "to": "_b69_0",
+    "to": "_b70_0",
     "if": {
      "flag": "st_emma_truth"
     }
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_0"
+    "name": "_b70_0"
    },
    {
     "type": "dialogue",
@@ -142506,19 +142550,19 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
-   },
-   {
-    "type": "label",
-    "name": "_b69_end"
-   },
-   {
-    "type": "jump",
     "to": "_b70_end"
    },
    {
     "type": "label",
     "name": "_b70_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b71_end"
+   },
+   {
+    "type": "label",
+    "name": "_b71_end"
    },
    {
     "type": "interact",
@@ -142615,7 +142659,7 @@
    },
    {
     "type": "jump",
-    "to": "_b71_0",
+    "to": "_b72_0",
     "if": {
      "flag": "st_emma_truth"
     }
@@ -142632,11 +142676,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b71_0"
+    "name": "_b72_0"
    },
    {
     "type": "dialogue",
@@ -142653,11 +142697,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b71_end"
+    "name": "_b72_end"
    },
    {
     "type": "goto",
@@ -142746,7 +142790,7 @@
   "theme": "story",
   "date": "21 May 1934",
   "giver": {
-   "name": "John Cole",
+   "name": "John Averill",
    "preset": "farmer",
    "location": "gibsland_store",
    "resident": "john_cole"
@@ -143114,7 +143158,7 @@
    },
    {
     "type": "jump",
-    "to": "_b72_0",
+    "to": "_b73_0",
     "if": {
      "flag": "st_wheel_swam"
     }
@@ -143130,11 +143174,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_0"
+    "name": "_b73_0"
    },
    {
     "type": "dialogue",
@@ -143151,11 +143195,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_end"
+    "name": "_b73_end"
    },
    {
     "type": "switch",
@@ -143252,7 +143296,7 @@
    },
    {
     "type": "jump",
-    "to": "_b73_0",
+    "to": "_b74_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -143276,11 +143320,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_0"
+    "name": "_b74_0"
    },
    {
     "type": "collect",
@@ -143402,11 +143446,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_end"
+    "name": "_b74_end"
    },
    {
     "type": "goto",
@@ -143433,7 +143477,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -143771,7 +143815,7 @@
    },
    {
     "type": "jump",
-    "to": "_b74_0",
+    "to": "_b75_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -143788,11 +143832,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_0"
+    "name": "_b75_0"
    },
    {
     "type": "dialogue",
@@ -143806,11 +143850,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_end"
+    "name": "_b75_end"
    },
    {
     "type": "race",
@@ -143931,7 +143975,7 @@
    },
    {
     "type": "jump",
-    "to": "_b75_0",
+    "to": "_b76_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -143956,11 +144000,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_0"
+    "name": "_b76_0"
    },
    {
     "type": "dialogue",
@@ -143982,11 +144026,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_end"
+    "name": "_b76_end"
    },
    {
     "type": "label",
@@ -144141,18 +144185,18 @@
    },
    {
     "type": "jump",
-    "to": "_b76_0",
+    "to": "_b77_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_0"
+    "name": "_b77_0"
    },
    {
     "type": "dialogue",
@@ -144173,11 +144217,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_end"
+    "name": "_b77_end"
    },
    {
     "type": "interact",
@@ -144244,7 +144288,7 @@
    },
    {
     "type": "jump",
-    "to": "_b77_0",
+    "to": "_b78_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -144264,11 +144308,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_0"
+    "name": "_b78_0"
    },
    {
     "type": "dialogue",
@@ -144281,11 +144325,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_end"
+    "name": "_b78_end"
    },
    {
     "type": "jump",
@@ -144632,7 +144676,7 @@
    },
    {
     "type": "jump",
-    "to": "_b78_0",
+    "to": "_b79_0",
     "if": {
      "flag": "st_way_out"
     }
@@ -144656,11 +144700,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_0"
+    "name": "_b79_0"
    },
    {
     "type": "dialogue",
@@ -144698,11 +144742,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_end"
+    "name": "_b79_end"
    },
    {
     "type": "label",
@@ -145112,7 +145156,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -145322,25 +145366,25 @@
    },
    {
     "type": "jump",
-    "to": "_b79_0",
+    "to": "_b80_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b79_1",
+    "to": "_b80_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_0"
+    "name": "_b80_0"
    },
    {
     "type": "dialogue",
@@ -145369,11 +145413,11 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_1"
+    "name": "_b80_1"
    },
    {
     "type": "dialogue",
@@ -145398,26 +145442,26 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_end"
+    "name": "_b80_end"
    },
    {
     "type": "jump",
-    "to": "_b80_0",
+    "to": "_b81_0",
     "if": {
      "flag": "st_ava_came"
     }
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_0"
+    "name": "_b81_0"
    },
    {
     "type": "dialogue",
@@ -145434,11 +145478,11 @@
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_end"
+    "name": "_b81_end"
    },
    {
     "type": "jump",
@@ -145960,25 +146004,25 @@
    },
    {
     "type": "jump",
-    "to": "_b81_0",
+    "to": "_b82_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b81_1",
+    "to": "_b82_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_0"
+    "name": "_b82_0"
    },
    {
     "type": "dialogue",
@@ -145991,11 +146035,11 @@
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_1"
+    "name": "_b82_1"
    },
    {
     "type": "dialogue",
@@ -146008,11 +146052,11 @@
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_end"
+    "name": "_b82_end"
    },
    {
     "type": "jump",
@@ -146123,32 +146167,32 @@
    },
    {
     "type": "jump",
-    "to": "_b82_0",
+    "to": "_b83_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_1",
+    "to": "_b83_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_2",
+    "to": "_b83_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_0"
+    "name": "_b83_0"
    },
    {
     "type": "dialogue",
@@ -146161,11 +146205,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_1"
+    "name": "_b83_1"
    },
    {
     "type": "dialogue",
@@ -146186,11 +146230,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_2"
+    "name": "_b83_2"
    },
    {
     "type": "dialogue",
@@ -146203,11 +146247,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_end"
+    "name": "_b83_end"
    },
    {
     "type": "jump",
@@ -146631,7 +146675,7 @@
    },
    {
     "type": "jump",
-    "to": "_b83_0",
+    "to": "_b84_0",
     "if": {
      "flag": "st_ava_came"
     }
@@ -146652,11 +146696,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_0"
+    "name": "_b84_0"
    },
    {
     "type": "dialogue",
@@ -146674,11 +146718,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_end"
+    "name": "_b84_end"
    }
   ],
   "rewards": {
@@ -146990,18 +147034,18 @@
    },
    {
     "type": "jump",
-    "to": "_b84_0",
+    "to": "_b85_0",
     "if": {
      "flag": "st_lamp_up"
     }
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_0"
+    "name": "_b85_0"
    },
    {
     "type": "dialogue",
@@ -147042,11 +147086,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_end"
+    "name": "_b85_end"
    },
    {
     "type": "jump",
@@ -147352,7 +147396,7 @@
    },
    {
     "type": "jump",
-    "to": "_b85_0",
+    "to": "_b86_0",
     "if": {
      "flag": "st_count_wrong"
     }
@@ -147372,11 +147416,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_0"
+    "name": "_b86_0"
    },
    {
     "type": "dialogue",
@@ -147393,11 +147437,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_end"
+    "name": "_b86_end"
    },
    {
     "type": "goto",
@@ -147516,7 +147560,7 @@
    },
    {
     "type": "jump",
-    "to": "_b86_0",
+    "to": "_b87_0",
     "if": {
      "flag": "st_gift_shoes"
     }
@@ -147540,11 +147584,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_0"
+    "name": "_b87_0"
    },
    {
     "type": "dialogue",
@@ -147565,11 +147609,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_end"
+    "name": "_b87_end"
    },
    {
     "type": "choice",
@@ -147921,18 +147965,18 @@
    },
    {
     "type": "jump",
-    "to": "_b87_0",
+    "to": "_b88_0",
     "if": {
      "flag": "st_straw_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_0"
+    "name": "_b88_0"
    },
    {
     "type": "dialogue",
@@ -147949,11 +147993,11 @@
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_end"
+    "name": "_b88_end"
    },
    {
     "type": "dialogue",
@@ -147997,7 +148041,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -148256,18 +148300,18 @@
    },
    {
     "type": "jump",
-    "to": "_b88_0",
+    "to": "_b89_0",
     "if": {
      "flag": "st_hill_heard"
     }
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_0"
+    "name": "_b89_0"
    },
    {
     "type": "dialogue",
@@ -148311,11 +148355,11 @@
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_end"
+    "name": "_b89_end"
    },
    {
     "type": "jump",

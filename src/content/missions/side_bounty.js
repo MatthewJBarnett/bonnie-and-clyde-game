@@ -418,7 +418,7 @@ const paidInFull={
      > any`)),
   label('leave'),
   {type:'enter',vehicle:'any',objective:'Get in a car before Hamer comes'},
-  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
+  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,amongPeople:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
      > nelson: That gray Ford is Hamer! That cop lied to me! He said twenty minutes, and it's only been eighteen!
      > any
    clyde: Don't turn round. If we drive past him slowly, he'll think we're farmers.

@@ -2082,7 +2082,7 @@
    {
     "item": "beer_legal",
     "count": 36,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "steak_dinner",
@@ -2683,7 +2683,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "whiskey",
@@ -3194,7 +3194,7 @@
   "record": "house",
   "id": "house:cole_house",
   "place": "cole_house",
-  "name": "John Cole's empty house",
+  "name": "John Averill's empty house",
   "rent": 5,
   "deposit": 15,
   "beds": 4,
@@ -12253,7 +12253,7 @@
    {
     "item": "beer_legal",
     "count": 40,
-    "from": "1933-04-07"
+    "from": "1933-07-11"
    }
   ],
   "buys": [
@@ -12599,7 +12599,7 @@
   },
   "where": "bench",
   "seconds": 20,
-  "desc": "Cut a shotgun short, so that it fits under a coat. This is illegal."
+  "desc": "Cut a shotgun short, so that it fits under a coat."
  },
  {
   "record": "recipe",
@@ -12776,7 +12776,7 @@
    "recognised": -0.25,
    "days": 6
   },
-  "desc": "The posters show you with a moustache, so people recognize you less easily without one."
+  "desc": "If the police know you with a moustache, people recognize you less easily without one."
  },
  {
   "record": "service",
@@ -13636,7 +13636,7 @@
   "effect": {
    "swap": "shotgun:sawed_off"
   },
-  "desc": "Cuts your shotgun short, so that it fits under a coat. Illegal."
+  "desc": "Cuts your shotgun short, so that it fits under a coat."
  },
  {
   "record": "service",
@@ -14468,7 +14468,7 @@
    {
     "item": "beer_legal",
     "count": 48,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "coca_cola",
@@ -14960,7 +14960,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "whiskey",
@@ -15315,7 +15315,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "moonshine",

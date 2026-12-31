@@ -1037,7 +1037,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 				{
 					// Sharp turns, hard brakes and blows. What an easy driver does, up to 600 cm/s2, costs nothing.
 					const float Force = static_cast<float>((Velocity - LoadVelocity).Size2D()) / DeltaSeconds;
-					LoadStrain += FMath::Clamp((Force - 600.f) / 600.f, 0.f, 40.f) * DeltaSeconds * 0.5f;
+					LoadStrain = FMath::Max(0.f, LoadStrain + (FMath::Clamp((Force - 600.f) / 600.f, 0.f, 40.f) * 0.5f - 0.02f) * DeltaSeconds);
 				}
 				LoadVelocity = Velocity;
 				bLoadKnown = true;

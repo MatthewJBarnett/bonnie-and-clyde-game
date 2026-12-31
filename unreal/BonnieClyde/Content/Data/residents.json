@@ -10453,7 +10453,7 @@
  },
  {
   "id": "rosa_canfield",
-  "name": "Rosa Canfield",
+  "name": "Rosa Pomeroy",
   "preset": "waitress",
   "age": 36,
   "gender": "f",
@@ -10654,7 +10654,7 @@
    {
     "id": "rosa_canfield_secret",
     "kind": "lore",
-    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.",
+    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.",
     "from": "1934-03",
     "find": {
      "by": "overhear",
@@ -10693,7 +10693,7 @@
  },
  {
   "id": "john_cole",
-  "name": "John Cole",
+  "name": "John Averill",
   "preset": "farmer",
   "age": 48,
   "gender": "m",
@@ -12747,7 +12747,7 @@
   "rumours": [
    {
     "about": "john_cole",
-    "text": "Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.",
+    "text": "Somebody told me not to ask John Averill for his money in May. In thirty years I have never had such an order.",
     "from": "1934-03"
    },
    {
@@ -12759,7 +12759,7 @@
    {
     "id": "auguste_lemoine_secret",
     "kind": "blackmail",
-    "text": "I have seen the letters. Texas will pay John Cole's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.",
+    "text": "I have seen the letters. Texas will pay John Averill's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -12786,7 +12786,7 @@
    },
    {
     "event": "hint",
-    "text": "The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.",
+    "text": "The State of Texas has bought the debts of two farmers here, John Averill and Ivy Methvin. I cannot think why.",
     "from": "1934-03"
    }
   ],

@@ -598,7 +598,7 @@ slocum: What? No! I'm not Barrow! I'm trying to catch the Barrows!
 corner_0: Drop the rifle, Barrow! Hands up!
 clyde: That was quick thinking, Blanche. Let's go before they look at him closely.
 > any`)),
-  { type:'sneak', at:road('platte_doctor',-46), radius:7, detectors:['corner_0','corner_1'], timeLimit:70, checkpoint:true, music:'tension', objective:'The police are arresting Slocum. Walk away without being noticed. Do not run', failIf:[{detected:true}], onFail:{flags:{gang_blanche_chased:true},heat:1.5} },
+  { type:'sneak', at:road('platte_doctor',-46), radius:7, detectors:['corner_0','corner_1'], timeLimit:70, checkpoint:true, music:'tension', objective:'The police are arresting Slocum. Walk away without being noticed. Do not run', amongPeople:true,failIf:[{detected:true}], onFail:{flags:{gang_blanche_chased:true},heat:1.5} },
   jump('hot','gang_blanche_chased'),
   { type:'enter', vehicle:'any', objective:'Get to a car' },
   jump('diner'),
@@ -911,7 +911,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
       minder: I haven't eaten since noon. All right. Don't let anybody else touch it.`)] },
    { type:'minigame', game:'hotwire', opts:{difficulty:2}, objective:'Start the truck' },
    label('piano'),
-   { type:'steal', vehicle:'piano', deliver:'white_rock', checkpoint:true, objective:'Drive the piano to the White Rock Lake Boathouse. Drive gently', failIf:[{vehicleDestroyed:'piano'}],
+   { type:'steal', vehicle:'piano', deliver:'white_rock', checkpoint:true, objective:'Drive the piano to the White Rock Lake Boathouse. Drive gently', failIf:[{fragile:'piano'},{vehicleDestroyed:'piano'}],
      spawn:[ped('blanche','blanche','Blanche Barrow',near('white_rock',5,2),'idle',{faction:'gang',essential:true}),who('lila',near('white_rock',-5,2),'idle'),ped('eddie','man_town','Eddie Poole',near('white_rock',-8,2),'idle',{essential:true})],
      say:L(`wd_jones: I'm in the back, holding on to the piano! Go easy on the bumps!
       buck: Ask Eddie to play "Star Dust" first. That's Blanche's favorite.`) },
@@ -949,7 +949,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
      {id:'dance',text:'Put the piano on the truck and let Buck and Blanche finish their dance while you drive away',goto:'dance',effects:{flags:{gang_last_dance:true},heat:2.5}},
      {id:'go',text:'Stop the music and get everybody out at once',goto:'go',effects:{heat:1.5}} ]},
    label('dance'),
-   { type:'deliver', vehicle:'piano', at:'wd_camp', radius:18, checkpoint:true, music:'romance', objective:'Drive to the Trinity River Camp with the band playing on the back of the truck. Buck and Blanche are dancing, so drive gently', failIf:[{vehicleDestroyed:'piano'}],
+   { type:'deliver', vehicle:'piano', at:'wd_camp', radius:18, checkpoint:true, music:'romance', objective:'Drive to the Trinity River Camp with the band playing on the back of the truck. Buck and Blanche are dancing, so drive gently', failIf:[{fragile:'piano'},{vehicleDestroyed:'piano'}],
      spawn:[ped('teller_drv','deputy',"Teller's man",road('white_rock',-70),'drive',{faction:'police'}),car('teller_car','ford_police','white_rock',-72,{driver:'teller_drv'})],
      say:L(`Eddie Poole: There's a police car right behind us!
       lila: Keep playing, Eddie!

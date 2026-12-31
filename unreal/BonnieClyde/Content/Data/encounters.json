@@ -4505,7 +4505,7 @@
     "key": "rosa",
     "type": "ped",
     "preset": "waitress",
-    "name": "Rosa Canfield",
+    "name": "Rosa Pomeroy",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "rosa_canfield",
@@ -5844,7 +5844,7 @@
  },
  {
   "id": "enc_cole_truck",
-  "title": "John Cole's Warning",
+  "title": "John Averill's Warning",
   "weight": 7,
   "where": {
    "kind": "road",
@@ -5876,7 +5876,7 @@
     "key": "cole",
     "type": "ped",
     "preset": "farmer",
-    "name": "John Cole",
+    "name": "John Averill",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "john_cole",
@@ -5902,7 +5902,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to John Cole, who has stopped beside the road"
+    "objective": "Talk to John Averill, who has stopped beside the road"
    },
    {
     "type": "dialogue",
@@ -5923,7 +5923,7 @@
    },
    {
     "type": "choice",
-    "prompt": "John Cole looks at the dog, not at you.",
+    "prompt": "John Averill looks at the dog, not at you.",
     "options": [
      {
       "id": "ask",
@@ -6015,7 +6015,7 @@
     "type": "interact",
     "key": "truck",
     "prompt": "Turn the crank",
-    "objective": "Start John Cole's truck",
+    "objective": "Start John Averill's truck",
     "hold": 3
    },
    {
@@ -17154,7 +17154,7 @@
     "lines": [
      [
       "tim",
-      "Could you give me a lift north? I have a job planting trees in a government camp. It's a dollar a day for six months."
+      "Could you give me a lift north? I have a job cutting timber in the north. It's a dollar a day."
      ],
      [
       "tim",
@@ -19895,7 +19895,7 @@
      ],
      [
       "w",
-      "The Coles lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."
+      "The Abbeys lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."
      ]
     ]
    },

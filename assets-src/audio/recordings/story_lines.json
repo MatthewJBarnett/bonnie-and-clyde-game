@@ -70,21 +70,21 @@
      "file": "vo_b40b4ccd.wav",
      "who": "bonnie",
      "text": "I work here, at Marco's Cafe. I'm a waitress.",
-     "scene": "Hot Chocolate",
+     "scene": "You have come to work. Put on your apron at the counter",
      "over": true
     },
     {
      "file": "vo_9ce333b8.wav",
      "who": "bonnie",
      "text": "My husband left me a year ago, so my mother and I have to live on what I earn.",
-     "scene": "Hot Chocolate",
+     "scene": "You have come to work. Put on your apron at the counter",
      "over": true
     },
     {
      "file": "vo_dfdb7ae4.wav",
      "who": "marco",
      "text": "Bonnie! The customer by the window is waiting for his coffee.",
-     "scene": "Hot Chocolate"
+     "scene": "You have come to work. Put on your apron at the counter"
     },
     {
      "file": "vo_ea939c01.wav",
@@ -102,13 +102,13 @@
      "file": "vo_4671c513.wav",
      "who": "marco",
      "text": "That man has no money and nowhere to go, Bonnie. Give him some coffee. I won't charge him for it.",
-     "scene": "Take coffee to the man at the window table"
+     "scene": "Take the coffee to the man at the window table"
     },
     {
      "file": "vo_4fd3d64c.wav",
      "who": "laidoff",
      "text": "Thank you, miss. I came here on a freight train to look for work, but nobody is hiring. I'll remember that you were kind to me.",
-     "scene": "Take coffee to the man at the window table"
+     "scene": "Take the coffee to the man at the window table"
     },
     {
      "file": "vo_1dd9c7a5.wav",
@@ -723,13 +723,13 @@
      "file": "vo_fd7cdc8b.wav",
      "who": "bonnie",
      "text": "What was prison like, Clyde? You never talk about it.",
-     "scene": "Drive the glass across the bridge. Slowly, so that it does not break"
+     "scene": "Drive the glass across the bridge to downtown Dallas"
     },
     {
      "file": "vo_f4a80619.wav",
      "who": "clyde",
      "text": "They beat us, and they made us work until men fell down. I'll never go back there, Bonnie. I'd rather die.",
-     "scene": "Drive the glass across the bridge. Slowly, so that it does not break"
+     "scene": "Drive the glass across the bridge to downtown Dallas"
     },
     {
      "file": "vo_c510db18.wav",
@@ -747,7 +747,7 @@
      "file": "vo_8779c203.wav",
      "who": "bonnie",
      "text": "The glass is sliding off, Clyde! I'll climb in the back and hold it!",
-     "scene": "He has cut the rope, and the glass is coming loose. Drive to Commerce Street, and turn gently"
+     "scene": "He has cut the rope, and the glass is slipping. Drive to Commerce Street without sharp turns and hard braking"
     },
     {
      "file": "vo_403b7a3c.wav",
@@ -952,7 +952,7 @@
      "file": "vo_2e0878ae.wav",
      "who": "raymond",
      "text": "I bought these shoes yesterday. If they get dirty, one of you is paying for them.",
-     "scene": "Reach the back door without the watchman hearing you"
+     "scene": "Reach the back door without the watchman noticing you"
     },
     {
      "file": "vo_7ca20dc3.wav",

@@ -26,7 +26,7 @@
     "gender": "m",
     "note": "Cajun trapper; everything alive is \"she\""
    },
-   "Rosa Canfield": {
+   "Rosa Pomeroy": {
     "gender": "f",
     "note": "cafe, warm, has customers waiting"
    },
@@ -76,7 +76,7 @@
   "lines": [
    [
     "Lucille Broussard",
-    "Here are today's swaps. Mr. Cole has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones."
+    "Here are today's swaps. Mr. Averill has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones."
    ],
    [
     "Lucille Broussard",
@@ -167,11 +167,11 @@
   "title": "Rosa's Kitchen",
   "lines": [
    [
-    "Rosa Canfield",
+    "Rosa Pomeroy",
     "This is Rosa, from the cafe. To make a good gumbo, cook the flour slowly in the fat, and keep stirring until it's as brown as an old penny. If you stop stirring, it burns, and you have to start again."
    ],
    [
-    "Rosa Canfield",
+    "Rosa Pomeroy",
     "I burned mine twice this week, because hungry people came to the back door and I went to feed them. So there's no gumbo at the cafe today. There's ham."
    ]
   ],
@@ -346,7 +346,7 @@
   "lines": [
    [
     "Harmon Hale",
-    "We now bring you the hymn \"New Britain\", from Mount Zion church. The wire from the church runs along Mr. Cole's fence, so you may also hear a cow."
+    "We now bring you the hymn \"New Britain\", from Mount Zion church. The wire from the church runs along Mr. Averill's fence, so you may also hear a cow."
    ]
   ],
   "when": {
@@ -463,11 +463,11 @@
   "title": "Rosa's Cafe",
   "lines": [
    [
-    "Rosa Canfield",
+    "Rosa Pomeroy",
     "Come and eat at Rosa's Cafe. A plate lunch is a quarter, and coffee's a nickel. The second cup's free."
    ],
    [
-    "Rosa Canfield",
+    "Rosa Pomeroy",
     "The pie's fig today, because my neighbor has too many figs."
    ]
   ],

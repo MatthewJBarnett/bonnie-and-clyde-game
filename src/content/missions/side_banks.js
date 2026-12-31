@@ -12,12 +12,12 @@ const folk=(key,preset,name,at,x={})=>ped(key,preset,at,{name,faction:'civilian'
 // A use point of the building instead of a distance from its middle: safe, work:teller, seat:customer, guard... docs/unreal/missions.md
 const on_=(at,mark)=>({...at,mark});
 
-const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', giver:giver('Knuckles Doyle','gangster','dallas_boxing','knuckles_doyle'),
- requires:{missions:[],flags:{},heatMax:1,afterDay:122}, date:'July 1932',
- blurb:'Grapevine has a small bank that is open two hours a week, on Monday mornings. There is one guard, one clerk and one road out of town. The clerk brings the money with him in his lunch pail.',
- setup:{hour:8.5,weather:'clear',weapons:{revolver:24},holds:[BANK]},
+const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', giver:giver('Knuckles Doyle','gangster','grapevine_store','knuckles_doyle'),
+ requires:{missions:[],flags:{},heatMax:1,afterDay:122},
+ blurb:'Grapevine has a small bank with one guard, one clerk and one road out of town. The clerk brings the money with him in his lunch pail.',
+ setup:{weather:'clear',weapons:{revolver:24},holds:[BANK]},
  stages:[
-  talk(`knuckles: I've got a bank for you two, if you want the work. Have you ever robbed one?
+  talk(`knuckles: I've got a bank for you two. Have you ever robbed one?
    clyde: No. Filling stations and one grocery.
       > any
       > dillinger: Not since the grocery store that got me nine years in prison.
@@ -26,19 +26,16 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       > ma_barker: No. My boys have. I know how it's done.
       > st_clair: No. I ran a numbers bank in Harlem, so I know how money is kept.
       > floyd: A payroll in St. Louis. I got caught.
-   knuckles: Then start with a small one, the Home Bank of Grapevine. It's open from ten to twelve on Mondays, and shut the rest of the week.
-   bonnie: Who works there?
-      > any
-   knuckles: A clerk named Frye. He's been held up four times and he never fights back. There's one old guard who sits in a chair. The safe is older than the town.
+   knuckles: Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town.
    clyde: That sounds too easy. What's the trouble with it?
       > any
       > st_clair: Then why are you selling it to us? What is wrong with it?
       > ma_barker: If it's that easy, why hasn't somebody done it? What's wrong with it?
-   knuckles: There's only one road into Grapevine, and it's the same road out. The last men who robbed that bank got the money, and the police stopped them on the road.
-   knuckles: So go and look at it first. If you do it, I want ten percent.`,{with:'knuckles',objective:'Hear about the bank from Knuckles Doyle',spawn:[who('knuckles','Knuckles Doyle','gangster',I('dallas_boxing',0,-2),'knuckles_doyle')]}),
+   knuckles: There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road.
+   knuckles: So look at the bank first. If you do it, bring me ten percent. I'll be at my gym in Dallas.`,{with:'knuckles',objective:'Hear about the bank from Knuckles Doyle',spawn:[who('knuckles','Knuckles Doyle','gangster',F(STORE,-2,2),'knuckles_doyle')]}),
 
   // ---- 1. case it
-  go(R(BANK,-45),'Drive to Grapevine and stop short of the bank',{inVehicle:true,checkpoint:true,music:'town',doors:{'grapevine_bank/vault':'open'},
+  go(R(BANK,-45),'Stop near the bank and look at it',{checkpoint:true,music:'town',doors:{'grapevine_bank/vault':'open'},
    spawn:[who('frye','Leland Frye','banker',on_(I(BANK,0,-3),'work:teller'),'leland_frye',{behavior:'work'}),folk('askew','guard','Dewey Askew',on_(I(BANK,3,1),'seat:customer'),{behavior:'sit',weapon:'shotgun',faction:'guard',essential:true}),
     who('abner','Abner Hobbs','man_town',F(STORE,1,2),'abner_hobbs'),folk('loomis','woman_town','Mrs. Loomis',on_(I(BANK,-1,1),'stand:customer'),{behavior:'idle',essential:true}),parked('broom_car','chevrolet_confederate',STORE,14,{color:'#5a2a22'}),car('hay_wagon','wagon',R(STORE,-30,5),RH(STORE,-30))],
    say:`bonnie: Is that the whole bank? It's just one room.
@@ -50,15 +47,14 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     clyde: Leave your gun in the car. Today we only look around.
       > any
       > ma_barker: Leave the guns in the car. Today we only look around.`}),
-  use('@frye','Open an account with one dollar','Go in as a customer and open an account',{onFoot:true,hold:2,failIf:[{kills:1}],say:`frye: Good morning. Is it a deposit? Oh, good. We don't get many new customers.
-    frye: I need your name, your address and your job. You may leave out the job if you like.
+  use('@frye','Open an account with one dollar','Go in as a customer and open an account',{onFoot:true,hold:2,failIf:[{kills:1}],say:`frye: Good morning. We don't get many new customers.
     bonnie: Is my money safe here, Mr. Frye?
       > any
       > ma_barker: Is my money safe here, young man?
       > st_clair: Is my money safe here, Mr. Frye? I have lost money in a bank before.
       > nelson: Is it safe in here? It don't look safe.
       > floyd: Is it safe here, Mr. Frye? My daddy's bank said it was, and then it closed.
-    frye: Perfectly safe. I bring the money over from Kilgore myself every Monday, and nobody knows how I carry it.
+    frye: Perfectly safe. I bring the money over from Kilgore myself every morning, and nobody knows how I carry it.
     clyde: Is that your lunch in that pail?
       > any
       > ma_barker: Is that your lunch in that pail?
@@ -79,7 +75,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       > any`}),
 
   // ---- 2. prepare one thing
-  pick('The bank closes at noon, and Mr. Frye takes the money home with him. You have time to prepare one thing.',[
+  pick('There is only one road out of Grapevine, and that is where the police stop people. You have time to prepare one thing before you go in.',[
    ['wire','Cut the telephone wire, so nobody can call the police','p_wire',{gv_wire:true}],
    ['car','Leave a second car at Dove Road, so you can change cars','p_car',{gv_car:true}],
    ['hay','Move the hay wagon to where the road is narrow, to block it behind you','p_hay',{gv_hay:true}]]),
@@ -116,10 +112,10 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
   label('plan'),
 
   // ---- 3. the way in
-  pick('It is ten minutes to twelve. How do you want to do it?',[
+  pick('How do you want to do it?',[
    ['door','Go in the front door with guns. It is quick, but the guard is awake','door',{bk_grapevine_door:true}],
    ['con','Pretend to be the state bank examiner. It is slow, but nobody gets hurt','con',{bk_grapevine_con:true}],
-   ['dark','Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye at noon','dark',{bk_grapevine_dark:true}]],{checkpoint:true,hour:11.8}),
+   ['dark','Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye in the evening','dark',{bk_grapevine_dark:true}]],{checkpoint:true}),
 
   // ---- 3a. the front door
   label('door'),
@@ -132,7 +128,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       > any
       > nelson: Nobody has to get shot. They're old.
       > floyd: Yes, ma'am.`}),
-  st('hold_up',{key:'askew',objective:'Get the drop on the guard before he stands up',failIf:[{dead:'askew'},{dead:'loomis'}],music:'shootout',say:`clyde: Morning. Put your gun on the floor.
+  st('hold_up',{key:'askew',objective:'Aim your gun at the guard before he stands up',failIf:[{dead:'askew'},{dead:'loomis'}],music:'shootout',say:`clyde: Morning. Put your gun on the floor.
       > any
       > ma_barker: Put your gun on the floor, please, before somebody gets hurt.
       > kelly: This is a stickup! Put your gun on the floor!
@@ -153,7 +149,8 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     frye: That one really is my lunch.`,onDone:{heat:1.5}}),
   pick('You have the money from the drawer and the pail. The old safe is still shut, and somebody across the road is ringing a bell.',[
    ['safe','Stay and open the safe','door_safe'],
-   ['leave','Leave now with what you have','box']]),
+   ['leave','Leave now with what you have','out'],
+   ['bye','Leave now, and say goodbye to Mr. Frye','bye',{gv_goodbye:true},{sympathy:2,opinions:{leland_frye:12}}]]),
   label('door_safe'),
   use(on_(I(BANK,0,-5),'safe'),'Kick the safe where he shows you','Open the safe. It sticks',{hold:7,failIf:[{dead:'frye'},{dead:'loomis'}],say:`frye: You have to kick the third rivet from the bottom. Harder than that.
     loomis: I always say sorry to it. It's only a habit.
@@ -163,7 +160,12 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       > dillinger: Let me try. I've opened worse than this.
       > floyd: Let me try. My daddy's stove was the same.
     frye: There. It's open.`,onDone:{money:180,heat:1}}),
-  jump('box'),
+  jump('out'),
+  label('bye'),
+  go(F(BANK,0,3),'Get out of the bank',{onFoot:true,say:`bonnie: Goodbye, Mr. Frye. I'm sorry for the trouble.
+      > any
+    frye: Goodbye! You're the second ones who ever said goodbye to me.`}),
+  jump('out'),
 
   // ---- 3b. the con
   label('con'),
@@ -174,7 +176,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     clyde: Hm.
       > as: examiner
       > any
-    frye: But you were here this morning, and opened an account. Oh, I see. You were testing me.`}),
+    frye: But you were in here before, and opened an account. Oh, I see. You were testing me.`}),
   pick('Mr. Frye picks up a pencil. "Which form will you need, Mr. Penhallow, the short one or the long one?"',[
    ['quiet','Say nothing and write something down','con_ok'],
    ['long','"The long form, Mr. Frye."','con_ok'],
@@ -202,7 +204,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
     bonnie: Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.
       > as: secretary
       > any`,
-   `loomis: You're not open tomorrow! It's only Mondays! I'm going across to ask Abner what's going on here.
+   `loomis: Closed? In the middle of the day? I'm going across to ask Abner what's going on here.
     bonnie: (quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.
       > as: secretary
       > any`,{heat:1}),
@@ -274,14 +276,6 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
       > any: They need it to mend their roof, {other}.
       > blanche: They need it to mend their roof. My father's church kept a box just like that.`,{objective:'Pick up the box'}),
   label('part'),
-  jump('out','bk_grapevine_dark'),jump('out','bk_grapevine_con'), // at night nobody is there, and the examiner has already said his goodbyes
-  pick('Mr. Frye is standing behind the counter, waiting for you to leave.',[
-   ['bye','Say goodbye','said',{gv_goodbye:true},{sympathy:2,opinions:{leland_frye:12}}],
-   ['go','Just go','out']]),
-  label('said'),
-  talk(`bonnie: Goodbye, Mr. Frye. I'm sorry for the trouble.
-      > any
-   frye: Goodbye! You're the second ones who ever said goodbye to me.`,{with:'frye',objective:'Say goodbye'}),
 
   // ---- 5. one road out
   label('out'),
@@ -335,7 +329,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    ['bk_grapevine_dark',[talk(`knuckles: A hundred and twelve dollars? That's all?
      bonnie: Nobody woke up. That was the idea.
       > any
-     knuckles: I told you, he takes the money home at noon in the lunch pail. You went there at night, so you missed it.
+     knuckles: He takes the money home with him every evening, in the lunch pail. You went there at night, so you missed it.
      clyde: Nobody got hurt, either.
       > any
      knuckles: Fine. Then my ten percent is eleven dollars.`,{with:'knuckles',objective:'Split the money',onDone:{money:-11}})]]],
@@ -345,8 +339,8 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
      knuckles: The next time, they'll say ten. It makes people scared of you, and that's good for business.`,{with:'knuckles',objective:'Split the money',onDone:{money:-35}})])],
  rewards:{money:0,sympathy:0,fame:4,items:{},unlock:{flags:{bk_grapevine_done:true}},opinions:{knuckles_doyle:6},places:{grapevine_bank:{guarded:true}}},
  medals:[{id:'gv_quiet',text:'Nobody sees a thing',test:'stealth'},{id:'gv_gentle',text:'Nobody is hurt',test:'noKills'},{id:'gv_clean',text:'Not a scratch on you',test:'noDamage'},{id:'gv_quick',text:'Done inside fifteen minutes',test:'time<900'}],
- news:{headline:'GRAPEVINE BANK LOSES ITS LUNCH',body:'The Home Bank of Grapevine was robbed on Monday. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof.'},
- epilogue:'The next Monday, Mr. Frye carried the money to Grapevine in a hat box.' };
+ news:{headline:'GRAPEVINE BANK LOSES ITS LUNCH',body:'The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof.'},
+ epilogue:'The next morning, Mr. Frye carried the money to Grapevine in a hat box.' };
 
 
 // ---------------------------------------------------------------- 2. GIBSLAND: a banker who is afraid of thunder, and a town that shoots back
@@ -745,7 +739,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
   talk(`clyde: If they believe we took forty thousand dollars, we'd be the most famous robbers in the country.
       > any
       > kelly: If they believe I took forty thousand dollars, I'd be the most famous robber in the country.
-      > nelson: If they believe I took forty thousand dollars, I'd be bigger than Dillinger. Let him say it.
+      > nelson: If they believe I took forty thousand dollars, I'd be the most famous bank robber in the country. Let him say it.
    bonnie: They'd also believe we took it from poor farmers. And we didn't.
       > any
    clyde: Yeah. I don't like that part.
@@ -1082,7 +1076,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
 // Follows sm_robbery_express and sm_dustbowl_crane in time, needs neither. Monday 13 March 1933: the holiday ends and people queue to put their money BACK.
 const DAL='dallas_bank';
 const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side', theme:'bank', giver:giver('Moses Tate','man_town','dallas_barber','moses_tate'),
- requires:{missions:['bk_gibsland','bk_boise','bk_kilgore','bk_joplin'],flags:{},heatMax:1,afterDay:372}, date:'March 1933',
+ requires:{missions:['bk_gibsland','bk_boise','bk_kilgore','bk_joplin'],flags:{},heatMax:1,afterDay:372,beforeDay:377}, date:'March 1933',
  blurb:'All the banks in America have been closed for a week. On Monday morning they open again, and for one hour the vault of the biggest bank in Dallas will be open while the new money is brought in. It has six guards, a time lock, and three hundred customers waiting outside.',
  setup:{hour:16,weather:'cloudy',weapons:{revolver:36,shotgun:12}},
  stages:[

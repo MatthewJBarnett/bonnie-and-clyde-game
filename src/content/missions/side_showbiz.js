@@ -596,13 +596,13 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  talk('eudora',`eudora: The last show is in June, and the sponsor wants to know how it ends. He says the gang has to be punished.
   bonnie: How does it end?
   > any
-  eudora: I've written two endings. In the first one the police wait for you on a road, early in the morning, and shoot you both.
+  eudora: I've written two endings. In the first one the gang robs one bank too many. The police are waiting inside, and nobody gets away.
   eudora: In the second one you drive away, and nobody ever finds you.`,{...cp,music:'sorrow'}),
  pick('Miss Pym wants you to choose the ending.',[
   ['road','"Use the first one. Maybe somebody will learn from it."','road','show_hour_true',{sympathy:2}],
   ['lose','"Use the second one. Let us get away."','lose','show_hour_lost',{sympathy:2}]]),
  lab('road'),
- use(roof('dallas_hotel',2,-3),'Read the last page','Read the ending',{hold:4,music:'sorrow',say:`clyde: She even knows what we had for breakfast.
+ use(roof('dallas_hotel',2,-3),'Read the last page','Read the ending',{hold:4,music:'sorrow',say:`clyde: I would never have walked into that bank. But it's a good ending.
   > any`}),
  end('road','It was broadcast on June 1. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
  lab('lose'),
@@ -695,7 +695,7 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   clyde: Then the same man was there every time, and left his hat?
   > any
   > kelly: Then the same man was there every time, and left his hat?
-  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it.
+  opal_reeves: That's what I have to find out, and quickly. At midnight tonight they take Joe Delk to the electric chair in Huntsville for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it.
   bonnie: That's a common size. It would fit thousands of men.
   > any
   opal_reeves: Yes. And I printed the photograph that convicted him. All eleven were taken by the same man, Ansel Kettering. He's always there before anybody else. Please find out why.`,{...cp,spawn:[who('opal_reeves',front('dallas_paper',2,3))]}),
@@ -725,30 +725,30 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   > any
   > floyd: And you didn't say anything?
   kettering: If I admit that one photograph is false, then all eleven are. Four of those men really are murderers, and they'd go free. And I'd lose my job. I kept hoping they'd let Delk go without it.`,{...cp,music:'sorrow',spawn:[soul('kettering','man_town','Ansel Kettering',back('dallas_speakeasy',0,5)),who('opal_reeves',back('dallas_speakeasy',3,6))]}),
- pick('It is ten o\'clock. Joe Delk will be executed in two hours. What do you do?',[
+ pick('It is ten o\'clock. In two hours they take Joe Delk from Eastham to the electric chair in Huntsville. What do you do?',[
   ['plate','Take only the photograph of the Delk room. That saves him, and nobody learns about the other ten','plate','show_hat_one',{sympathy:2}],
   ['all','Take all eleven, and make Kettering confess. All the cases will be opened again','all','show_hat_all',{sympathy:3}]]),
  lab('plate'),
- st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp}),
+ st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,failMessage:'It is past midnight, and Joe Delk is on his way to the electric chair.',music:'chase',hour:23,...cp}),
  jump('gate'),
  lab('all'),
- st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
+ st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,failMessage:'It is past midnight, and Joe Delk is on his way to the electric chair.',music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
   clyde: Maybe. But Joe Delk won't die for it.
   > any`}),
  lab('gate'),
  st('rob','The prison\'s telephone line is dead, so nobody can call the governor. Get past the guards at the gate',{at:road('eastham_farm',-10),heat:1.5,music:'tension',spawn:[cop('gate_a','Gate guard',road('eastham_farm',-6),{preset:'guard',faction:'guard'}),cop('gate_b','Gate guard',road('eastham_farm',4),{preset:'guard',faction:'guard'})]}),
- talk('cole_sutter',`cole_sutter: I'm the warden. The execution is in eight minutes. What do you want?
+ talk('cole_sutter',`cole_sutter: I'm the warden. In eight minutes the car takes Delk to Huntsville, to the electric chair. What do you want?
   bonnie: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it.
   > any
-  > st_clair: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If you kill him now, it'll be in the newspaper tomorrow.
+  > st_clair: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If they kill him tonight, it'll be in the newspaper tomorrow.
   cole_sutter: There's no hat.
   clyde: No, sir. The photographer put it there afterward. Joe Delk is innocent.
   > any
-  cole_sutter: Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
+  cole_sutter: Then he isn't going to Huntsville tonight. Stop that car, and fix the telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
  st('survive','Wait for the governor\'s answer',{seconds:20,at:road('eastham_farm',-20),say:`opal_reeves: What if nobody answers?
   > any
-  Guard: It's midnight, sir.
-  cole_sutter: Then we wait. Nobody touches that man until I've spoken to the governor.`}),
+  Guard: It's midnight, sir. They're waiting for him in Huntsville.
+  cole_sutter: Then they can wait. Delk stays here until I've spoken to the governor.`}),
  st('escape','The governor has stopped the execution. Now get away, before they arrest you',{heatBelow:1,heat:2.5,music:'chase'}),
  ...either('show_hat_all',[end('all','All eleven cases were opened again. Three innocent men went home. Four guilty ones were set free as well, and one of them killed again in August. Opal Reeves printed all of it.')],
   [end('plate','Joe Delk is free, and works as a plasterer again. Nobody ever heard about the other ten photographs. Opal Reeves keeps them in her desk, and it troubles her.')])]);

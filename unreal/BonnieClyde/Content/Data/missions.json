@@ -1363,7 +1363,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {}
    },
    {
@@ -1390,7 +1390,7 @@
       }
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "heat": 1
     }
@@ -3176,7 +3176,7 @@
       "You have a lovely voice, miss. It worked."
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {}
    },
    {
@@ -3207,7 +3207,7 @@
       "(through the wall) All right. Then keep the noise down."
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "heat": 0.5
     }
@@ -4849,7 +4849,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {}
    },
    {
@@ -4879,7 +4879,7 @@
       "I'll have to report this. But I didn't see your faces."
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "heat": 1
     }
@@ -6010,7 +6010,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "sympathy": 2
     }
@@ -6046,7 +6046,7 @@
       "Hey. Who is that at the window? That isn't Frye."
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6107,7 +6107,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "sympathy": 3
     }
@@ -6143,7 +6143,7 @@
       }
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6204,7 +6204,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "sympathy": 4
     }
@@ -6233,7 +6233,7 @@
       }
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6295,7 +6295,7 @@
    {
     "type": "hold_up",
     "key": "overcoat_0",
-    "objective": "They know that you do not work here. Get the drop on them before they reach the window",
+    "objective": "They know that you do not work here. Point your guns at them before they reach the window",
     "music": "shootout",
     "timeLimit": 25,
     "onFail": {
@@ -7509,7 +7509,7 @@
       "No. They never even told us what killed him. My sister Effie has worked in this bank ever since."
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "money": 205
     }
@@ -7534,7 +7534,7 @@
       "A gentleman with a great many pennies, Orrin. Eat your lunch."
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7593,7 +7593,7 @@
       "He works for the state now. Collecting taxes."
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "money": 205
     }
@@ -7625,7 +7625,7 @@
       "Why does he keep his back to me?"
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7691,7 +7691,7 @@
       }
      ]
     ],
-    "objective": "Keep it going",
+    "objective": "That was the right answer. Go on",
     "onDone": {
      "money": 200
     }
@@ -7723,7 +7723,7 @@
       "You've got a bad cough there. You should see a doctor."
      ]
     ],
-    "objective": "That went badly",
+    "objective": "That was the wrong answer. Listen",
     "onDone": {
      "money": 90,
      "heat": 1
@@ -8774,7 +8774,7 @@
    {
     "type": "hold_up",
     "key": "dguard_0",
-    "objective": "Take the lobby before the guards know it is taken",
+    "objective": "Get control of the lobby before the guards notice you",
     "music": "shootout",
     "failIf": [
      {
@@ -9897,7 +9897,7 @@
      ]
     ],
     "with": "moses",
-    "objective": "Feed the stove"
+    "objective": "Burn the papers in the stove"
    },
    {
     "type": "jump",
@@ -80527,7 +80527,7 @@
     "lines": [
      [
       "crewe",
-      "What does that have to do with it? This man ran past his orders! Deputy, these people are wanted in six states. Arrest them!"
+      "What does that have to do with it? This man ran past his orders! Deputy, nobody invited these people. Arrest them!"
      ],
      [
       "zeke_malloy",
@@ -85767,11 +85767,11 @@
      ],
      [
       "cecil_monroe",
-      "Mr. Loomis, from room 812. I went up to look. His bed is made, and his suitcase is gone. But his hat is still there, and it was raining that night. A gentleman doesn't go out in the rain without his hat."
+      "Mr. Lorimer, from room 812. I went up to look. His bed is made, and his suitcase is gone. But his hat is still there, and it was raining that night. A gentleman doesn't go out in the rain without his hat."
      ],
      [
       "cecil_monroe",
-      "The hotel detective, Mr. Cobley, says I counted wrong. I don't believe him. Will you go up and look for Mr. Loomis?"
+      "The hotel detective, Mr. Cobley, says I counted wrong. I don't believe him. Will you go up and look for Mr. Lorimer?"
      ]
     ],
     "checkpoint": true,
@@ -85816,7 +85816,7 @@
        "indoor": true,
        "level": "top"
       },
-      "label": "Mr. Loomis's hat, with a list hidden inside",
+      "label": "Mr. Lorimer's hat, with a list hidden inside",
       "quest": true
      },
      {
@@ -85994,7 +85994,7 @@
      ],
      [
       "bonnie",
-      "Emmett Rudge, the elevator man. So Loomis had a photograph of his daughter, and he wanted all of Rudge's money.",
+      "Emmett Rudge, the elevator man. So Lorimer had a photograph of his daughter, and he wanted all of Rudge's money.",
       {
        "any": true,
        "if": {
@@ -86004,7 +86004,7 @@
      ],
      [
       "clyde",
-      "I've found Loomis. He's dead. He's lying down there, on top of the elevator's counterweight.",
+      "I've found Lorimer. He's dead. He's lying down there, on top of the elevator's counterweight.",
       {
        "any": true
       }
@@ -86013,7 +86013,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Loomis fell down the elevator shaft from the ninth floor. He had telephoned the elevator that night. He was blackmailing eleven people. Who met him up there?",
+    "prompt": "Lorimer fell down the elevator shaft from the ninth floor. He had telephoned the elevator that night. He was blackmailing eleven people. Who met him up there?",
     "options": [
      {
       "id": "vance",
@@ -86059,7 +86059,7 @@
      ],
      [
       "cobley",
-      "And if you find any photographs that belong to Loomis, bring them to me."
+      "And if you find any photographs that belong to Lorimer, bring them to me."
      ],
      [
       "bonnie",
@@ -86131,7 +86131,7 @@
     "say": [
      [
       "cobley",
-      "Mr. Loomis gave me the watch! He paid me not to ask what he was doing here. But he was alive when I left him, I swear!"
+      "Mr. Lorimer gave me the watch! He paid me not to ask what he was doing here. But he was alive when I left him, I swear!"
      ]
     ]
    },
@@ -86194,7 +86194,7 @@
     "lines": [
      [
       "rudge",
-      "Loomis had a photograph of my daughter Nora. She was seventeen, and somebody tricked her into it. I'd already paid him two hundred dollars. On Tuesday he called me up here, and he wanted all my wages, for the rest of my life."
+      "Lorimer had a photograph of my daughter Nora. She was seventeen, and somebody tricked her into it. I'd already paid him two hundred dollars. On Tuesday he called me up here, and he wanted all my wages, for the rest of my life."
      ],
      [
       "rudge",
@@ -86314,11 +86314,11 @@
     "lines": [
      [
       "cecil_monroe",
-      "Did you find Mr. Loomis?"
+      "Did you find Mr. Lorimer?"
      ],
      [
       "clyde",
-      "You counted right, Cecil. He never left the building. He fell down the elevator shaft, and Emmett Rudge let it happen. Loomis was blackmailing him.",
+      "You counted right, Cecil. He never left the building. He fell down the elevator shaft, and Emmett Rudge let it happen. Lorimer was blackmailing him.",
       {
        "any": true
       }
@@ -86329,7 +86329,7 @@
      ],
      [
       "cecil_monroe",
-      "The police will ask to see my book. I could write in it that Mr. Loomis left at ten o'clock on Tuesday. Then they would never look here. But I have written that book for nineteen years, and there isn't one false word in it."
+      "The police will ask to see my book. I could write in it that Mr. Lorimer left at ten o'clock on Tuesday. Then they would never look here. But I have written that book for nineteen years, and there isn't one false word in it."
      ]
     ],
     "checkpoint": true,
@@ -86359,7 +86359,7 @@
     "options": [
      {
       "id": "line",
-      "text": "Write that Mr. Loomis left at ten o'clock, and protect Emmett",
+      "text": "Write that Mr. Lorimer left at ten o'clock, and protect Emmett",
       "goto": "line",
       "effects": {
        "flags": {
@@ -86406,7 +86406,7 @@
       "key": "loomis",
       "type": "ped",
       "preset": "man_town",
-      "name": "Mr. Loomis, deceased",
+      "name": "Mr. Lorimer, deceased",
       "at": {
        "loc": "dallas_hotel",
        "dx": -2,
@@ -86423,7 +86423,7 @@
    {
     "type": "ending",
     "id": "line",
-    "text": "The police looked for Mr. Loomis in Kansas City and never found him. Cecil Monroe's book says that two hundred and fourteen people left on Tuesday."
+    "text": "The police looked for Mr. Lorimer in Kansas City and never found him. Cecil Monroe's book says that two hundred and fourteen people left on Tuesday."
    },
    {
     "type": "jump",
@@ -117029,7 +117029,7 @@
      ],
      [
       "eudora",
-      "I've written two endings. In the first one the police wait for you on a road, early in the morning, and shoot you both."
+      "I've written two endings. In the first one the gang robs one bank too many. The police are waiting inside, and nobody gets away."
      ],
      [
       "eudora",
@@ -117086,7 +117086,7 @@
     "say": [
      [
       "clyde",
-      "She even knows what we had for breakfast.",
+      "I would never have walked into that bank. But it's a good ending.",
       {
        "any": true
       }
@@ -117838,7 +117838,7 @@
      ],
      [
       "opal_reeves",
-      "That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it."
+      "That's what I have to find out, and quickly. At midnight tonight they take Joe Delk to the electric chair in Huntsville for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it."
      ],
      [
       "bonnie",
@@ -118143,7 +118143,7 @@
    },
    {
     "type": "choice",
-    "prompt": "It is ten o'clock. Joe Delk will be executed in two hours. What do you do?",
+    "prompt": "It is ten o'clock. In two hours they take Joe Delk from Eastham to the electric chair in Huntsville. What do you do?",
     "options": [
      {
       "id": "plate",
@@ -118202,7 +118202,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
-    "failMessage": "It is past midnight, and Joe Delk has been executed.",
+    "failMessage": "It is past midnight, and Joe Delk is on his way to the electric chair.",
     "music": "chase",
     "hour": 23,
     "checkpoint": true
@@ -118227,7 +118227,7 @@
      "snap": "road"
     },
     "timeLimit": 210,
-    "failMessage": "It is past midnight, and Joe Delk has been executed.",
+    "failMessage": "It is past midnight, and Joe Delk is on his way to the electric chair.",
     "music": "chase",
     "hour": 23,
     "checkpoint": true,
@@ -118307,14 +118307,14 @@
     "lines": [
      [
       "cole_sutter",
-      "I'm the warden. The execution is in eight minutes. What do you want?"
+      "I'm the warden. In eight minutes the car takes Delk to Huntsville, to the electric chair. What do you want?"
      ],
      [
       "bonnie",
       "Look at this photograph, Warden. It's the room where the murder was, before anybody touched it.",
       {
        "any": true,
-       "st_clair": "Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If you kill him now, it'll be in the newspaper tomorrow."
+       "st_clair": "Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If they kill him tonight, it'll be in the newspaper tomorrow."
       }
      ],
      [
@@ -118330,7 +118330,7 @@
      ],
      [
       "cole_sutter",
-      "Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!"
+      "Then he isn't going to Huntsville tonight. Stop that car, and fix the telephone! I need to speak to the governor!"
      ]
     ],
     "checkpoint": true,
@@ -118375,11 +118375,11 @@
      ],
      [
       "Guard",
-      "It's midnight, sir."
+      "It's midnight, sir. They're waiting for him in Huntsville."
      ],
      [
       "cole_sutter",
-      "Then we wait. Nobody touches that man until I've spoken to the governor."
+      "Then they can wait. Delk stays here until I've spoken to the governor."
      ]
     ]
    },

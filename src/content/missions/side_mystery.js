@@ -279,7 +279,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
   ['ledger','The ledger. It shows that Crewe never bought two hundred lamps.','stumble'],
   ['lens','The painted glass from the signal lamp.','stumble']]),
  lab('stumble'),
- talk('crewe',`crewe: What does that have to do with it? This man ran past his orders! Deputy, these people are wanted in six states. Arrest them!
+ talk('crewe',`crewe: What does that have to do with it? This man ran past his orders! Deputy, nobody invited these people. Arrest them!
   zeke_malloy: The train was on the siding! I was here! Look at the rails!
   bonnie: He's right. Look at the rails you're standing on. The siding is the track that burned. The Limited was where the order told it to be.
    > buck: He's right. Look at the rails you're standing on. The siding is the track that burned. The Limited was where the order told it to be.`,{heat:1,onDone:{flags:f('mys_stumbled'),sympathy:-1}}),
@@ -762,9 +762,9 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
   cecil_monroe: I'm the doorman here, and I count everybody who goes in and out. On Tuesday two hundred and fourteen people went in, and only two hundred and thirteen came out. I have never made a mistake.
   clyde: Who's missing?
    > dillinger: Who's missing?
-  cecil_monroe: Mr. Loomis, from room 812. I went up to look. His bed is made, and his suitcase is gone. But his hat is still there, and it was raining that night. A gentleman doesn't go out in the rain without his hat.
-  cecil_monroe: The hotel detective, Mr. Cobley, says I counted wrong. I don't believe him. Will you go up and look for Mr. Loomis?`,{...cp,spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
- st('collect','Search room 812, the laundry chute and the ninth floor, which is closed. Take one each',{keys:['hat','plates_s','gravel'],...cp,spawn:[thing('hat',inn('dallas_hotel',4,-3,{level:'top'}),'Mr. Loomis\'s hat, with a list hidden inside'),thing('plates_s',inn('dallas_hotel',-4,-3,{level:'top'}),'Eleven photographs, each with a price'),thing('gravel',roof('dallas_hotel',3,2),'A cufflink with an L, from the roof')],
+  cecil_monroe: Mr. Lorimer, from room 812. I went up to look. His bed is made, and his suitcase is gone. But his hat is still there, and it was raining that night. A gentleman doesn't go out in the rain without his hat.
+  cecil_monroe: The hotel detective, Mr. Cobley, says I counted wrong. I don't believe him. Will you go up and look for Mr. Lorimer?`,{...cp,spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
+ st('collect','Search room 812, the laundry chute and the ninth floor, which is closed. Take one each',{keys:['hat','plates_s','gravel'],...cp,spawn:[thing('hat',inn('dallas_hotel',4,-3,{level:'top'}),'Mr. Lorimer\'s hat, with a list hidden inside'),thing('plates_s',inn('dallas_hotel',-4,-3,{level:'top'}),'Eleven photographs, each with a price'),thing('gravel',roof('dallas_hotel',3,2),'A cufflink with an L, from the roof')],
   say:`bonnie: These are photographs of eleven people, with a price for each. He was blackmailing them.
    > st_clair: These are photographs of eleven people, with a price for each. He was blackmailing them.
   clyde: I found his cufflink on the roof, next to the elevator housing. There's blood on the ladder. He met somebody up there.
@@ -778,26 +778,26 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
   vance: Please don't tell anybody! They pay us so badly that we take the beer!`}),
  use(inn('dallas_hotel',0,-4,{level:'top'}),'Pry open the elevator doors on nine','The dial over the elevator has been stuck at nine since Tuesday. Find out why',{hold:4,
   say:`clyde: I've read the whole list now. The last name is "E. Rudge. Daughter. Everything he has."
-  bonnie: Emmett Rudge, the elevator man. So Loomis had a photograph of his daughter, and he wanted all of Rudge's money.
+  bonnie: Emmett Rudge, the elevator man. So Lorimer had a photograph of his daughter, and he wanted all of Rudge's money.
    > if party 2
-  clyde: I've found Loomis. He's dead. He's lying down there, on top of the elevator's counterweight.`}),
- pick('Loomis fell down the elevator shaft from the ninth floor. He had telephoned the elevator that night. He was blackmailing eleven people. Who met him up there?',[
+  clyde: I've found Lorimer. He's dead. He's lying down there, on top of the elevator's counterweight.`}),
+ pick('Lorimer fell down the elevator shaft from the ninth floor. He had telephoned the elevator that night. He was blackmailing eleven people. Who met him up there?',[
   ['vance','The orchestra. They carried something heavy out','vance','mys_short_band',{sympathy:-2}],
   ['cobley','Mr. Cobley, the hotel detective. He has a new watch','cobley'],
   ['rudge','Emmett Rudge, the elevator man. He was on the list, and he runs the elevator','rudge','mys_short_solved']],cp),
  lab('vance'),
  talk('cobley',`cobley: The band did it? Good. I'll have them all arrested. Thank you for your help.
-  cobley: And if you find any photographs that belong to Loomis, bring them to me.
+  cobley: And if you find any photographs that belong to Lorimer, bring them to me.
   bonnie: He didn't ask why they did it. He only wants the photographs, so he can keep up the blackmail.
   clyde: And the band only had beer in that case. They never went up to the ninth floor. It wasn't them.`,{spawn:[soul('cobley','guard','Mr. Cobley, house detective',inn('dallas_hotel',2,2))],onDone:{sympathy:-1}}),
  jump('rudge'),
  lab('cobley'),
- st('hold_up','Ask Mr. Cobley about the watch',{key:'cobley',spawn:[soul('cobley','guard','Mr. Cobley, house detective',inn('dallas_hotel',2,2))],say:`cobley: Mr. Loomis gave me the watch! He paid me not to ask what he was doing here. But he was alive when I left him, I swear!`}),
+ st('hold_up','Ask Mr. Cobley about the watch',{key:'cobley',spawn:[soul('cobley','guard','Mr. Cobley, house detective',inn('dallas_hotel',2,2))],say:`cobley: Mr. Lorimer gave me the watch! He paid me not to ask what he was doing here. But he was alive when I left him, I swear!`}),
  lab('rudge'),
  st('wait','Ride up in the elevator with Emmett Rudge',{seconds:5,at:inn('dallas_hotel',0,1),...cp,music:'sorrow',spawn:[soul('rudge','worker','Emmett Rudge',inn('dallas_hotel',0,0))],say:`rudge: Which floor?
   clyde: The ninth floor.
   rudge: The ninth floor's closed. You know, don't you?`}),
- talk('rudge',`rudge: Loomis had a photograph of my daughter Nora. She was seventeen, and somebody tricked her into it. I'd already paid him two hundred dollars. On Tuesday he called me up here, and he wanted all my wages, for the rest of my life.
+ talk('rudge',`rudge: Lorimer had a photograph of my daughter Nora. She was seventeen, and somebody tricked her into it. I'd already paid him two hundred dollars. On Tuesday he called me up here, and he wanted all my wages, for the rest of my life.
   rudge: I begged him to give it back. He laughed at me, and stepped back to light a cigar. I'd left the elevator doors open behind him. He fell.
   bonnie: Did you push him?
    > floyd: Did you push him, Mr. Rudge?
@@ -808,16 +808,16 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  lab('burn'),
  st('sneak','Go down the service stairs to the boiler, without meeting Mr. Cobley',{at:cellar('dallas_hotel',-3,-3),radius:4,detectors:['cobley2','clerk_n'],...cp,music:'tension',spawn:[cop('cobley2','Mr. Cobley, house detective',inn('dallas_hotel',2,3),{preset:'guard'}),cop('clerk_n','Night clerk',inn('dallas_hotel',-2,4),{preset:'man_town',faction:'guard',weapon:undefined})]}),
  st('plant','Burn the photographs in the boiler',{item:'matches',at:cellar('dallas_hotel',-3,-3),fuse:3}),
- talk('cecil_monroe',`cecil_monroe: Did you find Mr. Loomis?
-  clyde: You counted right, Cecil. He never left the building. He fell down the elevator shaft, and Emmett Rudge let it happen. Loomis was blackmailing him.
+ talk('cecil_monroe',`cecil_monroe: Did you find Mr. Lorimer?
+  clyde: You counted right, Cecil. He never left the building. He fell down the elevator shaft, and Emmett Rudge let it happen. Lorimer was blackmailing him.
   cecil_monroe: Emmett? He's my friend. When I started here, he was the only one who spoke to me.
-  cecil_monroe: The police will ask to see my book. I could write in it that Mr. Loomis left at ten o'clock on Tuesday. Then they would never look here. But I have written that book for nineteen years, and there isn't one false word in it.`,{...cp,music:'sorrow',spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
+  cecil_monroe: The police will ask to see my book. I could write in it that Mr. Lorimer left at ten o'clock on Tuesday. Then they would never look here. But I have written that book for nineteen years, and there isn't one false word in it.`,{...cp,music:'sorrow',spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
  pick('Cecil is holding the pen. He wants you to tell him what to do.',[
-  ['line','Write that Mr. Loomis left at ten o\'clock, and protect Emmett','line','mys_short_line',{sympathy:2,opinions:{cecil_monroe:10}}],
+  ['line','Write that Mr. Lorimer left at ten o\'clock, and protect Emmett','line','mys_short_line',{sympathy:2,opinions:{cecil_monroe:10}}],
   ['law','Do not write it. Emmett goes to Sergeant Dunning and tells him everything','law','mys_short_law',{opinions:{walt_dunning:10,cecil_monroe:15}}]]),
  lab('line'),
- st('rescue','Take the body out through the laundry and into the alley, before the morning staff comes',{key:'loomis',at:back('dallas_hotel',0,8),spawn:[ped('loomis','man_town','Mr. Loomis, deceased',cellar('dallas_hotel',2,-2),'scripted',{essential:true})]}),
- end('line','The police looked for Mr. Loomis in Kansas City and never found him. Cecil Monroe\'s book says that two hundred and fourteen people left on Tuesday.'),jump('done'),
+ st('rescue','Take the body out through the laundry and into the alley, before the morning staff comes',{key:'loomis',at:back('dallas_hotel',0,8),spawn:[ped('loomis','man_town','Mr. Lorimer, deceased',cellar('dallas_hotel',2,-2),'scripted',{essential:true})]}),
+ end('line','The police looked for Mr. Lorimer in Kansas City and never found him. Cecil Monroe\'s book says that two hundred and fourteen people left on Tuesday.'),jump('done'),
  lab('law'),
  st('escort','Go with Emmett Rudge to Police Headquarters',{key:'rudge',at:front('dallas_police',0,4),spawn:[soul('rudge','worker','Emmett Rudge',front('dallas_hotel',0,3)),who('walt_dunning',front('dallas_police',1,3))]}),
  talk('walt_dunning',`walt_dunning: The doors were open, he stepped back, and you did not catch him. Is that what you want to say?

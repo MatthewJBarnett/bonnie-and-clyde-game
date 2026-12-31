@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152422,
+ "characters": 152671,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -3882,7 +3882,7 @@
    "mission": "sm_showbiz_hour",
    "title": "The Outlaw Hour",
    "voices": "all ten",
-   "characters": 8290,
+   "characters": 8539,
    "lines": [
     {
      "file": "vo_79e9fad0.wav",
@@ -4606,9 +4606,9 @@
      "like": "vo_f48e66fb.wav"
     },
     {
-     "file": "vo_2b110d0e.wav",
+     "file": "vo_90a7e391.wav",
      "who": "eudora",
-     "text": "I've written two endings. In the first one the police wait for you on a road, early in the morning, and shoot you both.",
+     "text": "I've written two endings. In the first one the gang robs one bank too many. The police are waiting inside, and nobody gets away.",
      "scene": "The Outlaw Hour",
      "person": "Miss Eudora Pym"
     },
@@ -4620,73 +4620,73 @@
      "person": "Miss Eudora Pym"
     },
     {
-     "file": "vo_287b9450.wav",
+     "file": "vo_94ed690f.wav",
      "who": "clyde",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending"
     },
     {
-     "file": "vo_287b9450_bonnie.wav",
+     "file": "vo_94ed690f_bonnie.wav",
      "who": "bonnie",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_buck.wav",
+     "file": "vo_94ed690f_buck.wav",
      "who": "buck",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_blanche.wav",
+     "file": "vo_94ed690f_blanche.wav",
      "who": "blanche",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_dillinger.wav",
+     "file": "vo_94ed690f_dillinger.wav",
      "who": "dillinger",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_floyd.wav",
+     "file": "vo_94ed690f_floyd.wav",
      "who": "floyd",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_nelson.wav",
+     "file": "vo_94ed690f_nelson.wav",
      "who": "nelson",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_kelly.wav",
+     "file": "vo_94ed690f_kelly.wav",
      "who": "kelly",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_ma_barker.wav",
+     "file": "vo_94ed690f_ma_barker.wav",
      "who": "ma_barker",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
-     "file": "vo_287b9450_st_clair.wav",
+     "file": "vo_94ed690f_st_clair.wav",
      "who": "st_clair",
-     "text": "She even knows what we had for breakfast.",
+     "text": "I would never have walked into that bank. But it's a good ending.",
      "scene": "Read the ending",
-     "like": "vo_287b9450.wav"
+     "like": "vo_94ed690f.wav"
     },
     {
      "file": "vo_9dc11ca4.wav",

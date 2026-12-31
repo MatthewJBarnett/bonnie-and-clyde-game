@@ -218,6 +218,8 @@ private:
 	double SkipTook = -1.0;
 	/** Since when the page of the characters is open; 0 when it is not. */
 	double CastSince = 0.0;
+	/** The world in which the page of the characters was seen already. */
+	TWeakObjectPtr<UWorld> CastWorld;
 	/** Step talk. */
 	int32 TalkKind = 0;
 	int32 TalkTimes = 0;

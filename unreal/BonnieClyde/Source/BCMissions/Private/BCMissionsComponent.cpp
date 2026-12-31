@@ -321,6 +321,11 @@ void UBCMissionsComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		NextSecond = Now + 1.0;
 		ServerSecond();
 	}
+	else if (IsServer() && !IsReplay() && IsOpeningDue())
+	{
+		// It is dark until the first scene: not up to a second more.
+		UpdateOpening();
+	}
 	if (GetNetMode() != NM_DedicatedServer && Now >= NextLocal)
 	{
 		if (Next.Id.IsNone())
@@ -2094,7 +2099,7 @@ void UBCMissionsComponent::UpdateOpening()
 	if (Screen && Screen->GetPage() != EBCUIPage::None)
 	{
 		// The host is still choosing who to be. ChapterReady was last pushed on by the title page: a moment for the next page to open.
-		ChapterReady = FMath::Max(ChapterReady, Now + 1.0);
+		ChapterReady = FMath::Max(ChapterReady, Now + 0.3);
 		return;
 	}
 	if (Now < ChapterReady)

@@ -250,10 +250,21 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 			Measured[0] = FPlatformTime::Seconds();
 			return EResult::Going;
 		}
+		if (Me() && !Run && !Screen->IsInTitle() && Screen->GetPage() == EBCUIPage::None && CastWorld.Get() != World())
+		{
+			// Without the title page the game does not show the page of the characters, and a player always sees it: the world loads behind it.
+			TArray<FBCCrewMember> Crew;
+			Online->GetCrew(Crew);
+			if (Crew.Num() > 0)
+			{
+				Screen->OpenPage(EBCUIPage::Cast);
+			}
+		}
 		if (!Me() || Screen->IsInTitle() || Screen->GetPage() != EBCUIPage::None)
 		{
 			if (Screen->GetPage() == EBCUIPage::Cast)
 			{
+				CastWorld = World();
 				// Nobody chooses a character in no time: two seconds, as a quick player. The dark is measured from there.
 				CastSince = CastSince > 0.0 ? CastSince : FPlatformTime::Seconds();
 				if (FPlatformTime::Seconds() - CastSince > 2.0)
@@ -275,7 +286,7 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 			const double Dark = FPlatformTime::Seconds() - Measured[0];
 			if (Dark > LongestDark)
 			{
-				Add(TalkFaults, FString::Printf(TEXT("it is dark for %.1f s before the first picture"), Dark));
+				Add(TalkFaults, FString::Printf(TEXT("%s game: it is dark for %.1f s before the first picture"), Part == 0 ? TEXT("first") : TEXT("second"), Dark));
 			}
 			Measured[2] = FMath::Max(Measured[2], Dark);
 			Note = TEXT("the scene does not end");

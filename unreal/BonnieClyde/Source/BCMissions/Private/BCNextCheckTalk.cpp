@@ -335,6 +335,11 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 		const IBCPromptInterface* Hands = BCInteract::Find<IBCPromptInterface>(Player());
 		const FBCPromptView* Seen = Hands ? &Hands->GetPrompt() : nullptr;
 		const bool bSells = Seen && Seen->Target.Actor.Get() == Other && !Seen->Options.IsEmpty() && Seen->Options[0].Action == TEXT("eco_shop");
+		if (!bSells && !Actions.Contains(FName(TEXT("talk"))) && T() < 4.0)
+		{
+			// The button is away while they finish a sentence, three seconds at most.
+			return EResult::Going;
+		}
 		if (bSells || !Actions.Contains(FName(TEXT("talk"))))
 		{
 			TalkTried.Add(Talker);

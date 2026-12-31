@@ -160,7 +160,8 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 		const bool bCora = Resident.Data->Id == TEXT("cora_pritchard");
 		if (bCora || (Resident.Data->Id == TEXT("royce_caldwell") && At == AtWork))
 		{
-			At = bCora ? TEXT("grapevine_store") : TEXT("grapevine");
+			// The drugstore opposite, by the name of its house: the town itself is no place in locations.json, and nobody can be put there.
+			At = bCora ? TEXT("grapevine_store") : TEXT("grapevine_main_street_013");
 			// Out of doors, and in one spot: whoever walks looks for a new corner every ten seconds of play.
 			Do = TEXT("smoke");
 			// Unseen they are simply there, and do not come by car from outside the town.

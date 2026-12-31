@@ -66,7 +66,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; sound) echo 660 ;; intro) echo 440 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; sound) echo 660 ;; intro) echo 440 ;; runover) echo 390 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 

@@ -200,8 +200,8 @@ double FBCNextCheck::LimitOf(FName Step)
 	}
 	if (Step == TEXT("runover"))
 	{
-		// 24 meetings of about four seconds, eight at most, and up to 15 s until somebody of the crowd comes along
-		return 300.0;
+		// 24 meetings of about four seconds, eight at most, and up to 25 s until somebody of the crowd comes along
+		return 330.0;
 	}
 	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
 }
@@ -1367,7 +1367,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		bool bPlace = false;
 		for (int32 Turn = 0; Turn < 24 && !bPlace; ++Turn)
 		{
-			const FVector Way = Ahead.RotateAngleAxis(Turn * 15.0, FVector::UpVector);
+			// At 90 m there are 23 m between two directions: for the crowd each look is turned a little further, or most people are never seen.
+			const FVector Way = Ahead.RotateAngleAxis(Turn * 15.0 + (Kind == 3 ? (GFrameCounter / 20 % 5) * 3.0 : 0.0), FVector::UpVector);
 			const FVector Eye = RunFrom.GetLocation() + FVector(0.0, 0.0, 60.0);
 			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCRunOver), false, Car.Get());
 			Query.AddIgnoredActor(Me());
@@ -1414,7 +1415,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 				Start = RunFrom.GetLocation();
 			}
 		}
-		if (!bPlace && Kind == 3 && T() < 15.0)
+		if (!bPlace && Kind == 3 && T() < 25.0)
 		{
 			return EResult::Going;
 		}

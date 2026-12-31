@@ -127,9 +127,11 @@ public:
 	/** What is left of a friend who is out of earshot. 0: strictly by distance. */
 	UPROPERTY(Config, EditAnywhere, Category = "Chat") float ChatFloor = 0.35f;
 
-	/** Seconds of quiet between two calm pieces, least and most. */
 	/** Engines through the MetaSound that bc/audio.py makes, instead of plain loops. Only when somebody has heard that it works. */
 	UPROPERTY(Config, EditAnywhere, Category = "Cars") bool bEngineMixer = false;
+	/** Music without a place it comes from, while one plays: calm pieces, jobs, chases, shootouts. Off since 31 December 2026: people who played want music only from radios, phonographs, bands and cars. The first page and scenes keep theirs. */
+	UPROPERTY(Config, EditAnywhere, Category = "Music") bool bScore = false;
+	/** Seconds of quiet between two calm pieces, least and most. */
 	UPROPERTY(Config, EditAnywhere, Category = "Music") FVector2D MusicSilence = FVector2D(480.0, 900.0);
 	/** Murmur when there is no recording of a line. */
 	UPROPERTY(Config, EditAnywhere, Category = "Voices") bool bMurmur = true;

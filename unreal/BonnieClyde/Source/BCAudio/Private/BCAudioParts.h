@@ -184,6 +184,21 @@ private:
 		FBCLoopVoice Static;
 		bool bSeen = false;
 	};
+	/** A phonograph in a cafe, or a set in a living room: the markers `radio` of the buildings. */
+	struct FRoomSet
+	{
+		FBCLoopVoice Voice;
+		FVector At = FVector::ZeroVector;
+		/** As FBCSpace names the building. */
+		FName Building;
+		bool bHome = false;
+		bool bNear = false;
+	};
+	void UpdateRooms(UBCAudioSubsystem& Audio, float DeltaTime);
+	/** Which record turns at this second, and how far it is. False in the pause between two. */
+	bool FindRecord(const UBCAudioSubsystem& Audio, uint32 Seed, float Time, FName& OutSound, float& OutFrom) const;
+	TMap<FName, FRoomSet> Rooms;
+	float LookIn = 0.f;
 	/** What a station plays at this second. */
 	bool Tune(const UBCAudioSubsystem& Audio, FName Station, float Time, FName& OutSound, float& OutFrom) const;
 	void Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound, float From);

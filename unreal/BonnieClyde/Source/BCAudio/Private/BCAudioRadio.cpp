@@ -11,6 +11,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
@@ -214,9 +215,124 @@ void FBCAudioRadio::Read(UBCAudioSubsystem& Audio, FName Script, float From)
 	}
 }
 
+bool FBCAudioRadio::FindRecord(const UBCAudioSubsystem& Audio, uint32 Seed, float Time, FName& OutSound, float& OutFrom) const
+{
+	static const FName Records[] = { TEXT("mus_rec_blues"), TEXT("mus_rec_stringband"), TEXT("mus_rec_hotjazz"), TEXT("mus_rec_foxtrot"), TEXT("mus_rec_duet"), TEXT("mus_rec_boogie"), TEXT("mus_rec_waltz"),
+		TEXT("mus_rec_gospel"), TEXT("mus_rec_conjunto"), TEXT("mus_rec_steelguitar"), TEXT("mus_rec_torch") };
+	/** Somebody has to get up, choose the next one and wind it. */
+	constexpr float Pause = 25.f;
+	TArray<TPair<FName, float>, TInlineAllocator<12>> There;
+	float Whole = 0.f;
+	for (const FName& Record : Records)
+	{
+		if (const FBCSoundEntry* Entry = Audio.Find(Record))
+		{
+			There.Emplace(Record, Entry->Seconds);
+			Whole += Entry->Seconds + Pause;
+		}
+	}
+	if (There.IsEmpty() || Whole < 1.f)
+	{
+		return false;
+	}
+	// By the server's clock and the number of the house: two players at one table hear the same bar, and two cafes not the same record.
+	const int32 First = static_cast<int32>(Seed % static_cast<uint32>(There.Num()));
+	float At = FMath::Fmod(FMath::Max(Time, 0.f) + static_cast<float>(Seed % 977u), Whole);
+	for (int32 Index = 0; Index < There.Num(); ++Index)
+	{
+		const TPair<FName, float>& Record = There[(First + Index) % There.Num()];
+		if (At < Record.Value)
+		{
+			OutSound = Record.Key;
+			OutFrom = At;
+			return true;
+		}
+		At -= Record.Value + Pause;
+		if (At < 0.f)
+		{
+			return false;
+		}
+	}
+	return false;
+}
+
+void FBCAudioRadio::UpdateRooms(UBCAudioSubsystem& Audio, float DeltaTime)
+{
+	const UBCBuildingService* Buildings = UBCBuildingService::Get(&Audio);
+	if (!Buildings)
+	{
+		return;
+	}
+	const FVector Ears = Audio.GetEars().Location;
+	LookIn -= DeltaTime;
+	if (LookIn <= 0.f)
+	{
+		LookIn = 1.f;
+		for (TPair<FName, FRoomSet>& Pair : Rooms)
+		{
+			Pair.Value.bNear = false;
+		}
+		TArray<const FBCBuildingInfo*> Near;
+		Buildings->GetBuildingsNear(Ears, 4000.f, Near);
+		for (const FBCBuildingInfo* Info : Near)
+		{
+			if (!Info || !Info->bPower || Info->bDerelict)
+			{
+				continue;
+			}
+			if (FRoomSet* Known = Rooms.Find(Info->Id))
+			{
+				Known->bNear = true;
+				continue;
+			}
+			TArray<FBCBuildingMarker> Marks;
+			Buildings->GetMarkers(Info->Id, TEXT("radio"), Marks);
+			if (Marks.Num() > 0)
+			{
+				FRoomSet& Set = Rooms.Add(Info->Id);
+				Set.At = Marks[0].Transform.GetLocation() + FVector(0.0, 0.0, 90.0);
+				Set.Building = Info->Location.IsNone() ? Info->Id : Info->Location;
+				Set.bHome = Info->Use == TEXT("home") || Marks[0].Room.ToString().StartsWith(TEXT("living"));
+				Set.bNear = true;
+			}
+		}
+	}
+	for (auto It = Rooms.CreateIterator(); It; ++It)
+	{
+		FRoomSet& Set = It.Value();
+		const float Hour = Audio.GetHour();
+		// People listen at home in the evening; a cafe has its phonograph going as long as it is open.
+		const bool bPlays = Set.bNear && (Set.bHome ? Hour >= 18.f && Hour < 22.f : Buildings->IsOpen(It.Key())) && !Audio.IsMixState(EBCMixState::Cutscene);
+		FName Record;
+		float From = 0.f;
+		if (!bPlays || !FindRecord(Audio, GetTypeHash(It.Key().ToString()), Audio.GetServerTime(), Record, From))
+		{
+			Set.Voice.Stop(0.6f);
+			if (!Set.bNear)
+			{
+				It.RemoveCurrent();
+			}
+			continue;
+		}
+		const bool bHere = Audio.GetSpace().Building == Set.Building;
+		FBCDrive How;
+		How.Sound = Record;
+		How.At = &Set.At;
+		How.From = From;
+		How.Shape = TEXT("small");
+		How.Bus = TEXT("radio");
+		How.Volume = (bHere ? 0.75f : 0.5f) * (Set.bHome ? 0.6f : 1.f);
+		// The horn of a phonograph; through the wall only what is low comes out.
+		How.LowPass = bHere ? 4200.f : 800.f;
+		Set.Voice.Drive(Audio, How);
+		bHeard |= bHere;
+	}
+}
+
 void FBCAudioRadio::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 {
 	bHeard = false;
+	UpdateRooms(Audio, DeltaTime);
 	for (TPair<FName, FSource>& Pair : Sources)
 	{
 		Pair.Value.bSeen = false;

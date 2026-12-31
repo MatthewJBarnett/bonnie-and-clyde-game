@@ -22659,6 +22659,13 @@
   ],
   "stages": [
    {
+    "type": "jump",
+    "to": "again",
+    "if": {
+     "flag": "rob_yoder_done"
+    }
+   },
+   {
     "type": "dialogue",
     "with": "hattie",
     "lines": [
@@ -22697,6 +22704,50 @@
       }
      ]
     ]
+   },
+   {
+    "type": "jump",
+    "to": "money"
+   },
+   {
+    "type": "label",
+    "name": "again"
+   },
+   {
+    "type": "dialogue",
+    "with": "hattie",
+    "lines": [
+     [
+      "sol",
+      "Here is three hundred and sixty dollars for your organ, Mrs. Yoder. I hope that it's enough to save your store."
+     ],
+     [
+      "hattie",
+      "It has to be. Oh, it's you! Thank God! You robbed my store in March, and now you can save it. Do you still have that fast car?"
+     ],
+     [
+      "bonnie",
+      "Yes. What's the matter, Mrs. Yoder?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "hattie",
+      "Mr. Crane has found another paper. We owe the bank this money, and it's due at three o'clock today. If I'm late, he takes the store. I had a bus ticket, but the bus has caught fire."
+     ],
+     [
+      "clyde",
+      "It's half past one now, so we have an hour and a half. We can do it if we leave at once. Get in, ma'am.",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "money"
    },
    {
     "type": "collect",

@@ -137,12 +137,22 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
  setup:{hour:14,weather:'heat'},
  spawn:[res('hattie','woman_town','Hattie Yoder','hattie_yoder',at('dallas_pawn',2,2),{behavior:'follow'}),res('sol','man_town','Sol Adler','sol_adler',at('dallas_pawn',1,-1),{behavior:'work'})],
  stages:[
+  jump('again','rob_yoder_done'),
   {type:'dialogue',with:'hattie',lines:[
    ['sol',"Here is three hundred and sixty dollars for your organ, Mrs. Yoder. I hope that it's enough to save your store."],
    ['hattie','It has to be. You two, do you have a fast car? I need help, and I need it now.',{any:'It has to be. You there, do you have a fast car? I need help, and I need it now.'}],
    ['bonnie',"Yes, we do. What's the matter?",{any:"Yes. What's the matter?",nelson:"I've got the fastest car in Texas. What's the matter, lady?",floyd:"Yes, ma'am. I come from a farm, and I know what it is to owe a bank money. What's the matter?",ma_barker:"Yes, but I don't drive it myself. I'll see that you get there. What's the matter, dear?"}],
    ['hattie',"My husband and I have a store in Boise City. We owe the bank this money, and it's due at three o'clock today. If I'm late, Mr. Silas Crane, the banker, will take the store. I had a bus ticket, but the bus has caught fire."],
    ['clyde',"It's half past one now, so we have an hour and a half. We can do it if we leave at once. Get in, ma'am.",{any:true,nelson:"It's half past one now, so we have an hour and a half. I can do it in an hour and ten minutes. Get in!",floyd:"It's half past one now, so we have an hour and a half. I won't let a bank take your store, ma'am. Get in."}]]},
+  jump('money'),
+  label('again'),
+  {type:'dialogue',with:'hattie',lines:[
+   ['sol',"Here is three hundred and sixty dollars for your organ, Mrs. Yoder. I hope that it's enough to save your store."],
+   ['hattie',"It has to be. Oh, it's you! Thank God! You robbed my store in March, and now you can save it. Do you still have that fast car?"],
+   ['bonnie',"Yes. What's the matter, Mrs. Yoder?",{any:true}],
+   ['hattie',"Mr. Crane has found another paper. We owe the bank this money, and it's due at three o'clock today. If I'm late, he takes the store. I had a bus ticket, but the bus has caught fire."],
+   ['clyde',"It's half past one now, so we have an hour and a half. We can do it if we leave at once. Get in, ma'am.",{any:true}]]},
+  label('money'),
   {type:'collect',keys:['money'],objective:'Pick up the envelope with Hattie\'s money',spawn:[pick('money','yoder_money',at('dallas_pawn',-1,1),"The Yoders' $360")]},
   {type:'enter',vehicle:'any',objective:'Get Hattie into a fast car',checkpoint:true},
   {type:'goto',at:'grapevine_store',radius:16,inVehicle:true,timeLimit:240,failMessage:'You are too late. Nobody can be there before three any more.',objective:'Drive Hattie over the viaduct and north to Grapevine',music:'chase',failIf:[{dead:'hattie'}],

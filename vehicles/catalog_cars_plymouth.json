@@ -1,0 +1,79 @@
+[
+ {
+  "name": "plymouth",
+  "file": "SourceArt/vehicles/plymouth.glb",
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tris": 746602,
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "nodes": [
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "build": "tools/blender.sh assets-src/vehicles/cars.py plymouth final",
+  "notes": "1933 Plymouth PD coupe with rumble seat. Doors, hood_l/hood_r (children of hood), fenders, boards, lamps, bumpers, spare, engine and glass are separate nodes with their origin at the hinge or mount. Repaint: lerp(BaseColor, BaseColor / default_paint * new_paint, mask.r); mask.g is dust, mask.b is wear. Normal maps in the glb use the glTF convention."
+ }
+]

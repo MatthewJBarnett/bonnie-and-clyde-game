@@ -1,0 +1,245 @@
+[
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far1",
+  "file": "vehicles/plymouth_far1.glb",
+  "tris": 59992,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far2",
+  "file": "vehicles/plymouth_far2.glb",
+  "tris": 17993,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_far3",
+  "file": "vehicles/plymouth_far3.glb",
+  "tris": 7179,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "size": [
+   1.717,
+   4.551,
+   1.642
+  ],
+  "tags": [
+   "car",
+   "coupe",
+   "1933",
+   "common"
+  ],
+  "sockets": [
+   "exhaust",
+   "seat_0",
+   "seat_1"
+  ],
+  "materials": [
+   "paint",
+   "trim",
+   "cabin",
+   "glass",
+   "light_head",
+   "light_tail",
+   "plate"
+  ],
+  "paint_mask": "SourceArt/vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "default_paint": "#4a141a",
+  "colors": [
+   "#5a1c22",
+   "#274034",
+   "#23304d",
+   "#6c6858"
+  ],
+  "wheelbase": 2.845,
+  "track": 1.42,
+  "wheel_radius": 0.352,
+  "mask": "vehicles/textures/T_plymouth_paint_MASK.jpg",
+  "paint_color": "4a141a",
+  "dirt": "vehicles/plymouth_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py plymouth",
+  "name": "plymouth_lite",
+  "file": "vehicles/plymouth_lite.glb",
+  "tris": 389914,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "board_l",
+   "board_r",
+   "body",
+   "bumper_f",
+   "bumper_r",
+   "door_fl",
+   "door_fr",
+   "engine",
+   "fender_fl",
+   "fender_fr",
+   "fender_rl",
+   "fender_rr",
+   "glass_front",
+   "glass_l",
+   "glass_r",
+   "glass_rear",
+   "hood",
+   "hood_l",
+   "hood_r",
+   "interior",
+   "lamp_l",
+   "lamp_r",
+   "plate",
+   "plate_f",
+   "spare",
+   "steering_wheel",
+   "tail_l",
+   "tail_r",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ }
+]

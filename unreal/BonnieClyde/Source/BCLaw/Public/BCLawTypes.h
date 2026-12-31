@@ -134,6 +134,10 @@ struct FBCLawBooking
 	bool bBlade = false;
 	bool bWindow = false;
 	double LastCall = -1.0e9;
+	/** An earlier statement of this prisoner has been checked, and nobody was there. */
+	bool bCaughtLying = false;
+	/** A friend's car with a rope to the bars of the window. */
+	TWeakObjectPtr<AActor> RopeCar;
 	/** Locked up while they were not here: the pockets are emptied when they are. */
 	bool bSearchDue = false;
 };
@@ -225,6 +229,10 @@ struct FBCOutlaw
 	float RoundIn = 20.f;
 	double LastBribe = -1.0e9;
 	FBCLawBooking Booking;
+	/** The sack with what was taken from them. It lies in the station until somebody picks it up. */
+	TWeakObjectPtr<AActor> Evidence;
+	/** After loading: where that sack lay. Zero once it is found again. */
+	FVector EvidenceAt = FVector::ZeroVector;
 
 	/** Seconds at the wheel with a wanted passenger while officers watch. */
 	float SharedCarTime = 0.f;

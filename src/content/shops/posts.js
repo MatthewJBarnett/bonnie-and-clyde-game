@@ -9,7 +9,7 @@ car|You are the driver. Keep the engine running: a warm car starts faster. The h
 door|You are at the door. Close it and turn the sign, so that no customers come in.
 safe|You are at the safe. Your friends have to watch the people while you work.
 people|You are watching the people. Keep your gun on them, because somebody who is not watched will run or call for help.
-quiet|Nobody knows that you belong to the robbers. Tell people to stay calm. Do not show a gun, and the police will not look for you.
+quiet|Nobody knows you belong to the robbers. Tell people to stay calm. Do not show a gun, and the police will not look for you.
 `);
 // TASKS  what happens while the robbery goes on, one after the other in this order, each once per robbery.
 // kind   guest   somebody walks up to the door. Told in time, they turn round; a closed door does the same

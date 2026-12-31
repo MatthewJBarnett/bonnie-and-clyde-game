@@ -1,6 +1,6 @@
 """For all asset scripts: saving many assets together and without pictures for the content browser, knowing files by their content, and one line about how far it is.
 
-    with keep.together():            what is saved in here is written in one go now and then, all textures and models being compiled side by side
+    with keep.together():            what is saved in here is written in one go now and then, while pictures and models are compiled side by side in the background
         keep.later(asset)            to be saved; outside of together() it is saved at once
         keep.later_folder(folder)    everything below it that is new or changed, also what an importer made without telling
         keep.after(function)         runs once all of this is on the disk: for notes such as "this model is done"
@@ -19,7 +19,9 @@ WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.proj
 # So many assets are written together. More would be faster and need more memory: pictures of 4096 pixels wait here before they are compressed.
 MOST = 48
 
-_waiting, _folders, _after = {}, [], []
+_waiting, _folders, _after = {}, {}, []
+# Whatever could not be written since somebody asked for it with trouble().
+_bad = []
 _depth = 0
 
 
@@ -53,9 +55,15 @@ def later(asset):
         flush()
 
 
-def later_folder(folder):
-    if folder not in _folders:
-        _folders.append(folder)
+def now(asset):
+    """At once, whatever else waits."""
+    quiet = _ours('save_quietly')
+    return not quiet([asset]) if quiet else EAL.save_loaded_asset(asset, False)
+
+
+def later_folder(folder, light=False):
+    """light: a large folder, of which only what has changed is looked at, also with C++ that is older than this script."""
+    _folders[folder] = light and _folders.get(folder, True)
     if not _depth:
         flush()
 
@@ -75,7 +83,7 @@ def _alive(asset):
 
 def flush():
     """Writes everything that waits. Notes are only made when all of it was written."""
-    assets, folders, notes = [a for a in _waiting.values() if _alive(a)], list(_folders), list(_after)
+    assets, folders, notes = [a for a in _waiting.values() if _alive(a)], dict(_folders), list(_after)
     _waiting.clear()
     _folders.clear()
     _after.clear()
@@ -86,17 +94,25 @@ def flush():
             bad += [str(name) for name in quiet(assets)]
         else:
             bad += [a.get_path_name() for a in assets if not EAL.save_loaded_asset(a, False)]
-    for folder in folders:
+    for folder, light in folders.items():
         if changed:
             bad += [str(name) for name in changed(folder)]
-        elif EAL.does_directory_exist(folder) and not EAL.save_directory(folder, False, True):
+        elif EAL.does_directory_exist(folder) and not EAL.save_directory(folder, light, True):
             bad.append(folder)
     if bad:
+        _bad.extend(bad)
         warn('%d could not be saved, they are made again next time: %s' % (len(bad), ', '.join(bad[:8])))
         return False
     for note in notes:
         note()
     return True
+
+
+def trouble():
+    """Names of all that could not be saved since the last time this was asked."""
+    out = list(_bad)
+    _bad.clear()
+    return out
 
 
 # ================================================================ what is in a file

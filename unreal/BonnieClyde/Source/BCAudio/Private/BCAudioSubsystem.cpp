@@ -362,6 +362,7 @@ void UBCAudioSubsystem::Tick(float DeltaTime)
 	UpdateLoops();
 	UpdateBody(DeltaTime);
 	UpdateStory(DeltaTime);
+	UpdateStreet();
 	Cars->Update(*this, DeltaTime);
 	Ambience->Update(*this, DeltaTime);
 	Radio->Update(*this, DeltaTime);
@@ -878,12 +879,95 @@ void UBCAudioSubsystem::SpeakStory(const FBCStoryLine& Line)
 	UpdateStory(0.f);
 }
 
-FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
+FVector UBCAudioSubsystem::MouthOf(const AActor& Speaker)
 {
 	static const FName Head(TEXT("head"));
 	const ACharacter* Body = Cast<ACharacter>(&Speaker);
 	const USkeletalMeshComponent* Mesh = Body ? Body->GetMesh() : nullptr;
-	const FVector Mouth = Mesh && Mesh->DoesSocketExist(Head) ? Mesh->GetSocketLocation(Head) : Speaker.GetActorLocation() + FVector(0.0, 0.0, 60.0);
+	return Mesh && Mesh->DoesSocketExist(Head) ? Mesh->GetSocketLocation(Head) : Speaker.GetActorLocation() + FVector(0.0, 0.0, 60.0);
+}
+
+bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName Kind)
+{
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
+	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || (bStoryVoiced && (Story.bOn || IsMixState(EBCMixState::Cutscene))))
+	{
+		// Speak knows what to do with all of these.
+		return false;
+	}
+	const FString Short = TEXT("S_") + Recorded->Name.ToString().ToLower();
+	const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
+	if (!FPackageName::DoesPackageExist(Package))
+	{
+		return false;
+	}
+	// One person says one thing at a time.
+	for (int32 Index = Street.Num() - 1; Index >= 0; --Index)
+	{
+		if (Street[Index].Speaker == Speaker)
+		{
+			if (UAudioComponent* Voice = Street[Index].Voice.Get())
+			{
+				Voice->FadeOut(0.06f, 0.f);
+			}
+			Street.RemoveAt(Index);
+		}
+	}
+	Pending.RemoveAll([Speaker](const FPending& Item) { return Item.bFollow && Item.Follow.Get() == Speaker && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
+	FStreet& Said = Street.AddDefaulted_GetRef();
+	Said.Speaker = Speaker;
+	Said.Line = Recorded;
+	Said.Start = GetWorld()->GetTimeSeconds();
+	Said.Loaded = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(Package + TEXT(".") + Short));
+	SpeechDuck = FMath::Max(SpeechDuck, Recorded->Seconds);
+	return true;
+}
+
+void UBCAudioSubsystem::UpdateStreet()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 Index = Street.Num() - 1; Index >= 0; --Index)
+	{
+		FStreet& Said = Street[Index];
+		AActor* Speaker = Said.Speaker.Get();
+		// Nobody goes on talking who has been shot.
+		const IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker);
+		if (!Speaker || Now > Said.Start + Said.Line->Seconds + 0.1 || (Someone && !Someone->IsAliveAndUp()))
+		{
+			if (UAudioComponent* Voice = Said.Voice.Get())
+			{
+				Voice->FadeOut(0.06f, 0.f);
+			}
+			Street.RemoveAt(Index);
+			continue;
+		}
+		const FVector Mouth = MouthOf(*Speaker);
+		if (UAudioComponent* Voice = Said.Voice.Get())
+		{
+			Voice->SetWorldLocation(Place(Mouth));
+		}
+		else if (Said.bWaits && (!Said.Loaded.IsValid() || Said.Loaded->HasLoadCompleted()))
+		{
+			Said.bWaits = false;
+			FBCSoundEntry Entry;
+			Entry.Bus = TEXT("voice");
+			Entry.Shape = TEXT("small");
+			Entry.Priority = 7.f;
+			if (UAudioComponent* New = MakeVoice(Entry, FindRecording(Said.Line->Name), &Mouth, NAME_None, NAME_None, true))
+			{
+				// It took a moment to load: from the beginning all the same, unless that was long.
+				const float Late = static_cast<float>(Now - Said.Start);
+				Said.Start = Late < 0.4f ? Now : Said.Start;
+				New->Play(Late < 0.4f ? 0.f : Late);
+				Said.Voice = New;
+			}
+		}
+	}
+}
+
+FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
+{
+	const FVector Mouth = MouthOf(Speaker);
 	const IBCCharacterInterface* Someone = Cast<IBCCharacterInterface>(&Speaker);
 	const AActor* Ride = Someone ? Someone->GetSeat().Vehicle.Get() : Speaker.GetAttachParentActor();
 	const bool bSameCar = Ride && Ride == Vehicle.Get();
@@ -947,7 +1031,8 @@ float UBCAudioSubsystem::GetVoiceLevel(const AActor* Speaker) const
 {
 	if (!Speaker || !Story.bOn || Story.bWaits || !Story.Line || Story.Speaker.Get() != Speaker)
 	{
-		return -1.f;
+		const FStreet* Said = Speaker ? Street.FindByPredicate([Speaker](const FStreet& One) { return One.Speaker == Speaker && One.Voice.IsValid(); }) : nullptr;
+		return Said ? Said->Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Said->Start)) : -1.f;
 	}
 	return Story.Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Story.Start));
 }
@@ -957,7 +1042,11 @@ void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
 	AActor* Speaker = Event.Instigator;
 	if (const IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker))
 	{
-		Speak(Speaker, Someone->GetLastLine(), Someone->GetPersonId());
+		const FName Kind = Someone->GetLastVoice();
+		if (!Kind.IsNone() && !SpeakStreet(Speaker, Someone->GetLastLine(), Kind))
+		{
+			Speak(Speaker, Someone->GetLastLine(), Someone->GetPersonId());
+		}
 	}
 	else if (Speaker)
 	{

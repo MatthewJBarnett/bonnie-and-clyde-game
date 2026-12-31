@@ -14,3 +14,6 @@ Goal, in Matthew's words: "too cartoonish, I want to approach photorealism". Our
 - Asymmetry small (.1 to .25), or a mouth looks like a smirk. Lips of men: hardly fuller than nothing, little red.
 - Hair a little darker and less saturated than you think; brows as dark as the roots.
 - Everyone must differ in the shape of head, jaw, nose and mouth, not only in hair and hat.
+
+## Clay first
+`CLAY=1 BC_THREADS=4 tools/blender.sh assets-src/cast/cast.py clyde,buck,kelly draft front,side` renders the heads in grey clay, without hair, brows and colour, all in one picture (`shots/blender/clay.jpg`). Judge the bones there before any work on skin: can the people be told apart, do the features fill the head, are cheekbone, hollow and jaw three planes? What does not work in clay is not saved by skin.

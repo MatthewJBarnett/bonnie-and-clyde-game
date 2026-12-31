@@ -87,7 +87,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	}
 	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("We've been looking for you for a long time. Turn round.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
-	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
+	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
 }
 
 void FBCLawCustody::Release(FBCOutlaw& Outlaw)
@@ -178,6 +178,11 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 			Officer->Say(TEXT("Stop that! You're not getting away."));
 		}
 		Outlaw.Fine += 1000;
+	}
+	if (!HelpIsNear(Outlaw))
+	{
+		// It is settled, and nobody is coming: no reason to stand there any longer.
+		Outlaw.HeldSince = FMath::Min(Outlaw.HeldSince, Law.Now() - GetDefault<UBCLawSettings>()->HeldSeconds + 2.5);
 	}
 }
 
@@ -485,6 +490,10 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	// The papers of the arrest lie in this very house. Without a day of grace the first officer at the door would take them back inside.
 	Outlaw.SettledUntilDay = bEscaped ? -1.0 : Law.Day() + 1.0;
 	Law.Say(bEscaped ? FString() : FString(TEXT("Jailer")), Words, Outlaw.Id);
+	if (Outlaw.bPlayer && Outlaw.Evidence.IsValid())
+	{
+		Law.Say(FString(), TEXT("The things the police took from you are still in the station. They are marked on your map."), Outlaw.Id);
+	}
 	APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn)
 	{
@@ -627,6 +636,8 @@ void FBCLawCustody::FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const
 		Out.WindowAt = Window;
 	}
 	Out.bWatched = Outlaw.bPicking && FriendAt(Outlaw, 800.0) != nullptr;
+	FBCOutlaw* Driver = nullptr;
+	Out.bCar = Desk.bWindow && !Desk.RopeCar.IsValid() && CarAtWindow(Outlaw, Driver) != nullptr;
 }
 
 // ---- Friends
@@ -706,8 +717,7 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 		Outlaw.bChoiceMade = true;
 	}
 	// Friends get a little longer: they have to understand it, turn round and come.
-	const AGameStateBase* Everybody = Law.GetWorld()->GetGameState();
-	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds + (Everybody && Everybody->PlayerArray.Num() > 1 ? 10.0 : 0.0))
+	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds + (HelpIsNear(Outlaw) ? 10.0 : 0.0))
 	{
 		SendToJail(Outlaw);
 	}
@@ -727,6 +737,10 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 		return;
 	}
 	TickBooking(Outlaw, DeltaTime);
+	if (TickRope(Outlaw))
+	{
+		return;
+	}
 	Outlaw.SentenceLeft -= DeltaTime;
 	if (Outlaw.SentenceLeft <= 0.f)
 	{
@@ -776,6 +790,24 @@ void FBCLawCustody::Tick(float DeltaTime)
 	}
 	for (FBCOutlaw* Outlaw : People)
 	{
+		if (!Outlaw->EvidenceAt.IsZero())
+		{
+			// The sacks of a saved game come back by themselves, a little earlier or later than this.
+			TArray<AActor*> Sacks;
+			if (const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld()))
+			{
+				Houses->GetBags(Sacks);
+			}
+			for (AActor* Sack : Sacks)
+			{
+				if (Sack && FVector::Dist2D(Sack->GetActorLocation(), Outlaw->EvidenceAt) < 80.0)
+				{
+					Outlaw->Evidence = Sack;
+					Outlaw->EvidenceAt = FVector::ZeroVector;
+					break;
+				}
+			}
+		}
 		switch (Outlaw->Custody)
 		{
 		case EBCCustody::Held:

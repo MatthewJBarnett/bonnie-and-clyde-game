@@ -77,6 +77,10 @@ struct FBCAISpawn
 	/** Stays when nobody is near. */
 	UPROPERTY(BlueprintReadWrite, Category = "AI") bool bPersistent = true;
 	UPROPERTY(BlueprintReadWrite, Category = "AI") int32 Seed = 0;
+	/** Years, for the voice. 0: not known, then the body decides. */
+	UPROPERTY(BlueprintReadWrite, Category = "AI") float Age = 0.f;
+	/** Somebody who calls out what they sell: vendor. */
+	UPROPERTY(BlueprintReadWrite, Category = "AI") FName Trade;
 };
 
 /** A car of the ambient traffic, which is not an actor anybody else can find. For engine sound, horns and steam on this machine. */
@@ -135,6 +139,8 @@ public:
 	virtual void Say(const FString& Line) = 0;
 	/** Any machine. The line belonging to the latest BC.Event.AI.Speech of this person. */
 	virtual FString GetLastLine() const = 0;
+	/** Any machine. The kind of voice of that line, see BCVoiceLines::FindKind. None: too many talk at once, it can only be read. */
+	virtual FName GetLastVoice() const { return NAME_None; }
 	/** Any machine, called by the audio: the lips follow the letters for Seconds. An empty line shuts the mouth. */
 	virtual void SpeakLine(const FString& Line, float Seconds) {}
 	/** Server. One half of a scene for two, see BCPair.h. Without bPlay only the answer whether it could be played now. */

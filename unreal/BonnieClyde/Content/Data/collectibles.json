@@ -330,7 +330,7 @@
   "id": "col_coins_04",
   "set": "coins",
   "title": "4. No. 140, Peter Malone",
-  "text": "A round brass check, 140, with a hole through it. He had worn it round his neck.\n\nOn a paper tag, in careful capitals: PETE MALONE SAW ONE MOVIE IN HIS LIFE. IT SHOWED A TRAIN. HE TALKED ABOUT IT EVERY DAY AND WANTED TO SEE ANOTHER ONE.",
+  "text": "A round brass check, 140, with a hole through it. He had worn it around his neck.\n\nOn a paper tag, in careful capitals: PETE MALONE SAW ONE MOVIE IN HIS LIFE. IT SHOWED A TRAIN. HE TALKED ABOUT IT EVERY DAY AND WANTED TO SEE ANOTHER ONE.",
   "at": {
    "loc": "dallas_theatre",
    "dx": -5.8,
@@ -644,7 +644,7 @@
   "id": "col_photos_05",
   "set": "photos",
   "title": "5. Lead Miners, Coming Off",
-  "text": "Thirty miners stand in a row, grey with dust. At the end of the row there is a thirty-first man, who has turned his head away.\n\nOn the back, in white ink: \"No. 5. Every man asked for a picture, so I printed all night. Nine of them are for wives who have never seen where their husbands work.\"",
+  "text": "Thirty miners stand in a row, gray with dust. At the end of the row there is a thirty-first man, who has turned his head away.\n\nOn the back, in white ink: \"No. 5. Every man asked for a picture, so I printed all night. Nine of them are for wives who have never seen where their husbands work.\"",
   "at": {
    "loc": "commerce_mine",
    "dx": 22,
@@ -714,7 +714,7 @@
   "id": "col_photos_09",
   "set": "photos",
   "title": "9. Moss",
-  "text": "A swamp with moss and grey water. There is a man in a boat, and another man stands among the trees behind him.\n\nOn the back, in white ink: \"No. 9. I needed four minutes for this picture. The man in the trees stood still for three of them, and then he left.\"",
+  "text": "A swamp with moss and gray water. There is a man in a boat, and another man stands among the trees behind him.\n\nOn the back, in white ink: \"No. 9. I needed four minutes for this picture. The man in the trees stood still for three of them, and then he left.\"",
   "at": {
    "loc": "bayou_camp",
    "dx": -18,
@@ -1178,7 +1178,7 @@
   "id": "col_plates_18",
   "set": "plates",
   "title": "18. Texas, 1932",
-  "text": "This plate is still on the Ford, which stands behind the Barrows' filling station with grass growing round it. Hiram Stokes has left his card under the wiper:\n\"Engine 641,208. This is the first car I ever sold. I have followed it through eighteen owners, and today I found it. Mr. Barrow says that his boys learned to drive in it, and that he will keep it. H. Stokes, Commerce Motor Co.\"",
+  "text": "This plate is still on the Ford, which stands behind the Barrows' filling station with grass growing around it. Hiram Stokes has left his card under the wiper:\n\"Engine 641,208. This is the first car I ever sold. I have followed it through eighteen owners, and today I found it. Mr. Barrow says that his boys learned to drive in it, and that he will keep it. H. Stokes, Commerce Motor Co.\"",
   "at": {
    "loc": "barrow_station",
    "dx": -14,

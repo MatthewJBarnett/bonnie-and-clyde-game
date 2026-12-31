@@ -235,7 +235,7 @@ What did they leave when they went away?
 One dollar, two dollars, three dollars, stay.
 
 Lamp in the window, bread on the sill,
-Car with no headlamps came over the hill.
+Car with no headlights came over the hill.
 How many pennies fell out on the floor?
 Ten, twenty, thirty, and shut the door.
 

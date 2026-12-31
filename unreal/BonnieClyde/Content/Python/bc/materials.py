@@ -8,10 +8,13 @@ import hashlib
 import importlib
 import json
 import os
+import time
 
 import unreal
 
+import build_inputs
 from bc import emptying
+from bc import keep
 from bc import material_hlsl as hlsl
 
 ROOT = '/Game/Generated/Materials'
@@ -104,7 +107,7 @@ def import_texture(file, folder, name, use, flip_green=False, group=None, max_si
     if not isinstance(tex, unreal.Texture2D):
         raise RuntimeError('could not import ' + file)
     configure_texture(tex, use, flip_green, max_size, group)
-    EAL.save_loaded_asset(tex, False)
+    keep.later(tex)
     return tex
 
 
@@ -140,23 +143,45 @@ def stamps():
 
 
 def _stamp(file):
+    return f'{VERSION}:{keep.content(file)}'
+
+
+def _dated(file):
+    """What stood there before 31 December 2026. The same date and size still count, so that nothing is imported again because of the new way."""
     s = os.stat(file)
     return f'{VERSION}:{s.st_size}:{int(s.st_mtime)}'
 
 
 def stamp_changed(key, file):
-    return stamps().get(key) != _stamp(file)
+    now, new = stamps().get(key), _stamp(file)
+    if now and now != new and now == _dated(file):
+        now = stamps()[key] = new
+    return now != new
 
 
 def stamp_done(key, file):
-    stamps()[key] = _stamp(file)
-    save_stamps()
+    """Written down when the asset itself is on the disk."""
+    note(key, _stamp(file))
 
 
-def save_stamps():
-    os.makedirs(os.path.dirname(STAMPS), exist_ok=True)
-    with open(STAMPS, 'w', encoding='utf-8') as f:
-        json.dump(stamps(), f, indent=0, sort_keys=True)
+def note(key, value):
+    def write():
+        stamps()[key] = value
+        save_stamps(False)
+    keep.after(write)
+
+
+_saved = 0.
+
+
+def save_stamps(now=True):
+    """now=False: once in five seconds is enough, there are thousands. Whoever ends a step calls it without."""
+    global _saved
+    if not now and time.time() - _saved < 5:
+        return
+    keep.write_json(STAMPS, stamps())
+    keep.remember_files()
+    _saved = time.time()
 
 
 # ================================================================ material graphs
@@ -380,7 +405,7 @@ class Graph:
         errors = MEL.recompile_material(self.m)
         if errors:
             raise RuntimeError(f'{self.name} does not compile: ' + '; '.join(str(e) for e in list(errors)[:4]))
-        EAL.save_loaded_asset(self.m, False)
+        keep.now(self.m)
         unreal.log(f'materials: {self.name}, {self.count} nodes')
         return self.m
 
@@ -528,6 +553,10 @@ def surface(name='Surface', masked=False, two_sided=False, skinned=False):
     base = g.switch('VertexTint', painted, base)
     rough = g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.)))
     metal = g.one('Saturate', g.math('Multiply', (orm, 'B'), g.scalar('MetalScale', 1.)))
+    # TornPaint: bent metal of cars (bc/vehicles.py switches it on). The alpha of the vertex colour is 1 where the paint is sound.
+    t = g.code('Torn', Base=base, RoughIn=rough, MetalIn=metal, Sound=g.one('ComponentMask', vc, r=False, g=False, b=False, a=True), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
+               Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'))
+    base, rough, metal = g.switch('TornPaint', t, base), g.switch('TornPaint', (t, 'OutRough'), rough), g.switch('TornPaint', (t, 'OutMetal'), metal)
     w = weather(g, s, base, rough, metal, (orm, 'R'), n)
     off = g.constant((0, 0, 0))
     light = g.switch('Glows', glow(g, uv), off)
@@ -645,7 +674,8 @@ def car_paint():
                RoughIn=(orm, 'G'), AO=(orm, 'R'), N=n, Mask=g.sample('Mask', 'WhiteMask', 'masks', uv), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'), PeelN=g.texture('PeelNormal', 'PeelN', 'normal', 'Shared'),
                Fade=g.scalar('SunFade', .35, 'Paint'), Scratches=g.scalar('Scratches', .25, 'Paint'), Damage=g.data('Damage'), Peel=g.scalar('OrangePeel', .35, 'Paint'),
-               RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'))
+               RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'),
+               Sound=g.switch('TornPaint', g.one('ComponentMask', vertex_color(g), r=False, g=False, b=False, a=True), g.constant(1.)))
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=0., Porous=.15, Macro=.12)
     # Pigment gives the broad first highlight, the gloss of the binder the sharp second one. Dust and mud hide the gloss: the more the first got rougher, the less is left.
     clean = g.one('Saturate', g.math('Subtract', 1.75, g.math('Multiply', (w, 'OutRough'), 1.9)))
@@ -924,7 +954,7 @@ def instance(path, parent, scalars=None, vectors=None, textures=None, switches=N
         mi.set_editor_property('override_phys_material', True)
     MEL.update_material_instance(mi)
     if save:
-        EAL.save_loaded_asset(mi, False)
+        keep.later(mi)
     return mi
 
 
@@ -1074,6 +1104,12 @@ NAMES = ('Surface', 'SurfaceMasked', 'SurfaceSkinned', 'Kit', 'Layered', 'Landsc
 
 
 def build():
+    with keep.together():
+        _build()
+    save_stamps()
+
+
+def _build():
     importlib.reload(hlsl)
     core_textures()
     physical_materials()
@@ -1083,7 +1119,7 @@ def build():
     sources = [os.path.join(here, f) for f in ('materials.py', 'material_hlsl.py')]
     # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed. Each master is remembered by itself, so a crash loses one and not all.
     # Which one is being made is written down first: if the editor dies on it, the next run leaves it out, says so, and goes on with the rest.
-    code = hashlib.sha1(b''.join(open(f, 'rb').read() for f in sources)).hexdigest()[:12]
+    code = hashlib.sha1(''.join(build_inputs.plain(open(f, encoding='utf-8').read()) for f in sources).encode()).hexdigest()[:12]
     notes, failed = stamps(), []
     if notes.get('master/trying', '').endswith(code):
         name = notes['master/trying'].split('|')[0]

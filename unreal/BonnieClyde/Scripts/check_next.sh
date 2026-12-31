@@ -1,0 +1,159 @@
+#!/bin/bash
+# The first check after compiling, without a person: is this build worth playing? Under 40 minutes, usually about 25.
+#   Scripts/check_next.sh                 everything
+#   Scripts/check_next.sh walk shoot      only these: start title newgame opening walk shoot drive shop rob arrest save load bank two
+#   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
+#   SCREEN=0 Scripts/check_next.sh        without windows and pictures
+# Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
+# Every test has its own time limit. A crash or a hang costs that test alone: the program is started again with the rest.
+# Result: Saved/CheckNext/send_back.txt, and a picture of every test beside it. Exit code 0: all passed. 1: something failed or did not run. 2: it could not begin.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 2
+EDITOR=""
+for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
+		if [ -z "$EDITOR" ] && [ -n "$place" ] && [ -x "$place/Engine/Binaries/$binary" ]; then EDITOR="$place/Engine/Binaries/$binary"; fi
+	done
+done
+[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
+[ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
+
+SOLO="start title newgame opening walk shoot drive shop rob arrest save load"
+ALL="$SOLO bank two"
+WANTED="${*:-$ALL}"
+for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "No such test: $name. There are: $ALL" >&2; exit 2 ;; esac; done
+OUT="$PWD/Saved/CheckNext"; STEPS="$OUT/steps.txt"; RESULTS="$OUT/results.txt"
+mkdir -p "$OUT" Saved/Logs
+BEGAN=$(date +%s); END=$((BEGAN + ${MINUTES:-38} * 60))
+# The results of the last time go into a folder of their own. Nothing is deleted.
+if [ -f "$OUT/send_back.txt" ] || [ -f "$RESULTS" ]; then
+	mkdir -p "$OUT/before_$BEGAN"
+	find "$OUT" -maxdepth 1 -type f -exec mv {} "$OUT/before_$BEGAN/" \;
+fi
+: >"$RESULTS"
+# This check plays as a user of its own, new each time, so that no saved game is there at the start and nobody's own is touched.
+WHO="check$BEGAN"
+if [ "${SCREEN:-1}" = 0 ]; then LOOK=(-nullrhi); else LOOK=(-windowed -ResX=1280 -ResY=720); fi
+PID=""; GUEST=""
+stop_game() { # only the program that this script has started, and the second player whom that program has started
+	[ -z "$GUEST" ] || kill $GUEST 2>/dev/null
+	GUEST=""
+	[ -n "$PID" ] || return 0
+	kill "$PID" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$PID" 2>/dev/null || break; sleep "${NAP:-1}"; done
+	kill -9 "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; PID=""
+}
+trap 'stop_game' EXIT; trap 'exit 130' INT TERM
+if command -v caffeinate >/dev/null; then caffeinate -dims -w $$ & fi
+
+left() { echo $((END - $(date +%s))); }
+result() { # passed, failed or "not run", name, words
+	printf '%s\t%s\t%s\n' "$1" "$2" "$3" >>"$RESULTS"
+	printf '%-8s %-8s %s\n' "$1" "$2" "$3"
+}
+first_error() { # the first line of a log that says what went wrong
+	[ -f "$1" ] || { echo "no log was written"; return; }
+	local line
+	line="$(grep -m1 -E "Fatal error|Assertion failed|Unhandled Exception|Critical error: *[^ =]" "$1")"
+	[ -n "$line" ] || line="$(grep -m1 -E "Ensure condition failed|: Error: " "$1")"
+	[ -n "$line" ] || line="no error in the log. Its last line: $(tail -n 1 "$1")"
+	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
+}
+limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
+	case "$1" in start) echo 420 ;; newgame|load) echo 260 ;; arrest) echo 440 ;; *) echo 330 ;; esac
+}
+without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
+
+# ---------------------------------------------------------------- one player, one program, step after step
+TODO=""; for name in $SOLO; do case " $WANTED " in *" $name "*) TODO="$TODO $name" ;; esac; done
+TODO="${TODO# }"; STARTS=0; TITLE=1
+case " $TODO " in *" title "*|*" newgame "*) ;; *) TITLE=0 ;; esac
+while [ -n "$TODO" ]; do
+	WHY=""; [ "$STARTS" -ge 6 ] && WHY="the program was started six times before"; [ "$(left)" -lt 60 ] && WHY="the time was over"
+	if [ -n "$WHY" ]; then for name in $TODO; do result "not run" "$name" "$WHY"; done; break; fi
+	STARTS=$((STARTS + 1)); LOG="$OUT/one_player_$STARTS.log"; : >"$STEPS"
+	EXTRA=(); [ "$TITLE" = 1 ] || EXTRA=(-BCSkipTitle)
+	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -unattended -nosound -nosplash -BCUser="$WHO" -BCCheck="$(echo "$TODO" | tr ' ' ',')" "${LOOK[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -abslog="$LOG" >/dev/null 2>&1 &
+	PID=$!; SEEN=0; NOW_STEP=""; NEWS=$(date +%s); WHY=""; FINISHED=0
+	while :; do
+		ALIVE=1; kill -0 "$PID" 2>/dev/null || ALIVE=0
+		LINES=$(wc -l <"$STEPS")
+		while [ "$SEEN" -lt "$LINES" ]; do
+			SEEN=$((SEEN + 1)); NEWS=$(date +%s); LINE="$(sed -n "${SEEN}p" "$STEPS")"
+			case "$LINE" in
+				"begin "*) NOW_STEP="${LINE#begin }" ;;
+				"yes "*|"NO "*)
+					REST="${LINE#* }"; NAME="${REST%%:*}"; NOW_STEP=""
+					if [ "${LINE%% *}" = yes ]; then result passed "$NAME" "${REST#*: }"; else result failed "$NAME" "${REST#*: } | $(first_error "$LOG")"; fi
+					TODO="$(without "$NAME")" ;;
+				finished) FINISHED=1 ;;
+			esac
+		done
+		[ "$ALIVE" = 1 ] || { WHY="the program ended"; break; }
+		# "finished" and still there: it has a quarter of a minute to close.
+		if [ "$FINISHED" = 1 ] && [ $(($(date +%s) - NEWS)) -gt 15 ]; then break; fi
+		LIMIT="$(limit_of "${NOW_STEP:-start}")"; [ "$SEEN" -gt 0 ] || LIMIT=600
+		LIMIT="${HANG:-$LIMIT}"
+		if [ $(($(date +%s) - NEWS)) -gt "$LIMIT" ]; then WHY="it hung for $LIMIT s"; break; fi
+		if [ "$(left)" -le 0 ]; then WHY="the time was over"; break; fi
+		sleep "${NAP:-1}"
+	done
+	stop_game
+	if [ "$FINISHED" = 0 ]; then
+		if [ "$SEEN" = 0 ]; then NOW_STEP="${TODO%% *}"; fi
+		if [ -n "$NOW_STEP" ]; then result failed "$NOW_STEP" "$WHY | $(first_error "$LOG")"; TODO="$(without "$NOW_STEP")"; fi
+	fi
+	# The pages of the start are tried once. After that straight into a game.
+	case " $TODO " in *" title "*) ;; *) TITLE=0 ;; esac
+	case " $TODO " in *" newgame "*) if [ "$TITLE" = 0 ]; then result "not run" newgame "the first page did not work"; TODO="$(without newgame)"; fi ;; esac
+	# Whatever is left after a clean end would only be asked for again.
+	if [ "$FINISHED" = 1 ] && [ -n "$TODO" ]; then for name in $TODO; do result "not run" "$name" "the program did not begin it"; done; TODO=""; fi
+done
+
+# ---------------------------------------------------------------- the bank job, alone and with a second program that joins
+bank() { # name, test, longest time in seconds
+	local name="$1" test="$2" limit="$3" log="$OUT/$1.log" guest="$PWD/Saved/Logs/SliceGuest.log" since why="" said no
+	if [ "$(left)" -lt 150 ]; then
+		[ "$test" = TwoPlayers ] && result "not run" join "the time was over"
+		result "not run" "$name" "the time was over"; return
+	fi
+	[ "$(left)" -ge "$limit" ] || limit="$(left)"
+	[ -f "$guest" ] && : >"$guest"
+	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCSkipTitle -unattended -nosound -nosplash "${LOOK[@]}" -abslog="$log" -ExecCmds="Automation RunTests BC.Slice.$test;Quit" >/dev/null 2>&1 &
+	PID=$!; since=$(date +%s)
+	while kill -0 "$PID" 2>/dev/null; do
+		GUEST="$(pgrep -P "$PID" -f -- -BCGuest | tr '\n' ' ')"
+		if grep -q "SLICE .* result:" "$log" 2>/dev/null; then sleep "${NAP:-10}"; break; fi
+		if [ $(($(date +%s) - since)) -gt "$limit" ]; then why="longer than $((limit / 60)) minutes"; break; fi
+		sleep "${NAP:-1}"
+	done
+	stop_game
+	said="$(grep -o "SLICE .* result: .*" "$log" 2>/dev/null | head -n 1)"
+	no="$(grep -oh "SLICE [a-z]* *[0-9]* NO .*" "$log" 2>/dev/null | head -n 1 | cut -c1-200)"
+	if [ "$test" = TwoPlayers ]; then
+		if grep -q "SLICE .* yes  the second player joins" "$log" 2>/dev/null && grep -q "SLICE .* yes  joins the host" "$guest" 2>/dev/null; then result passed join "a second program joins, and both have a body"
+		else result failed join "nobody joined | $(first_error "$([ -s "$guest" ] && echo "$guest" || echo "$log")")"; fi
+	fi
+	case "$said" in
+		*", 0 NO") result passed "$name" "${said##*result: }" ;;
+		"") result failed "$name" "${why:-the program ended} | $(first_error "$log")" ;;
+		*) result failed "$name" "${said##*result: }. First: $no" ;;
+	esac
+	{ echo "== $name"; grep -o "SLICE .*" "$log" 2>/dev/null | awk '!seen[$0]++'; [ "$test" = TwoPlayers ] && grep -o "SLICE .*" "$guest" 2>/dev/null | awk '!seen[$0]++'; } >>"$OUT/bank_steps.txt"
+}
+touch "$RESULTS.mark"
+case " $WANTED " in *" bank "*) bank bank Alone "${BANK_SECONDS:-540}" ;; esac
+case " $WANTED " in *" two "*) bank two TwoPlayers "${TWO_SECONDS:-720}" ;; esac
+[ -d Saved/Screenshots ] && find Saved/Screenshots -name 'Slice*.png' -newer "$RESULTS.mark" -exec cp {} "$OUT/" \;
+
+# ---------------------------------------------------------------- one short file
+count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS"; }
+{
+	echo "check_next.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, version $(git rev-parse --short HEAD 2>/dev/null || echo unknown), $(basename "${EDITOR%%/Engine/Binaries/*}"), $((($(date +%s) - BEGAN + 59) / 60)) minutes"
+	echo "$(count passed) passed, $(count failed) failed, $(count 'not run') not run"
+	for what in failed "not run" passed; do
+		[ "$(count "$what")" = 0 ] || { echo; echo "$what" | tr '[:lower:]' '[:upper:]'; awk -F'\t' -v what="$what" '$1 == what {printf "  %-8s %s\n", $2, $3}' "$RESULTS"; }
+	done
+	echo; echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Logs: *.log"
+} | sed "s#$HOME#~#g" >"$OUT/send_back.txt"
+echo; cat "$OUT/send_back.txt"
+[ "$(count failed)" = 0 ] && [ "$(count 'not run')" = 0 ]

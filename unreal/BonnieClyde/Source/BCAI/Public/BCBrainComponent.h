@@ -128,6 +128,8 @@ public:
 	float GetNosiness() const { return Nosiness; }
 	float GetBravery() const { return Bravery; }
 	bool HasSeen(const AActor* Outlaw) const { return Seen.Contains(Outlaw); }
+	/** They have just sold something to somebody at their counter. */
+	void OnSold();
 	bool Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
 
 private:
@@ -154,7 +156,7 @@ private:
 	void TickRevive(float DeltaTime);
 	void TickArrest(float DeltaTime);
 	void TickMoveTo(float DeltaTime);
-	void FindSeat();
+	void FindSeat(bool bWanted = false);
 	void LeaveSeat();
 	void SmallLife();
 
@@ -228,8 +230,18 @@ private:
 	float DodgeUntil = 0.f;
 	float CalmSince = 0.f;
 	float NextSmallLife = 0.f;
+	/** Shoulders at a wall for a while. */
+	bool FindWall();
+	float LeanUntil = 0.f;
+	float NextLean = 0.f;
+	float LeanYaw = 0.f;
+	float NextWish = 0.f;
 	/** After a word to a passer-by, quiet until then. */
 	float NextHello = 0.f;
+	/** The same for a horn, an elbow and a thing sold. */
+	float NextGrumble = 0.f;
+	float NextSale = 0.f;
+	void NoticeBump();
 	float NextThreatRoll = 0.f;
 	FVector FrightPosition = FVector::ZeroVector;
 	FVector AlertPosition = FVector::ZeroVector;

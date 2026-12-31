@@ -345,6 +345,7 @@ def bracket(m, b, front, use, named, rnd, town):
 
 
 EAGLE = 'window_card:blue_eagle'
+FILM_USES = ('cafe', 'pool', 'bar', 'barber', 'radio', 'shoes', 'dry', 'laundry')
 EAGLE_USES = {'grocery', 'store', 'general', 'cafe', 'drugs', 'barber', 'hardware', 'dry', 'shoes', 'tailor', 'radio', 'garage', 'hotel', 'butcher', 'bakery', 'laundry'}
 
 
@@ -376,7 +377,9 @@ def windows(m, b, use, name, rnd, town, region):
             q = panes[-1]
             shop = q['kind'] == 'shop'
             until = {} if dice.random() < 0.5 else {'before': '1934-05-01'}
-            at = glass(q, (q['w'] / 2 - 0.34) * dice.choice((-1, 1)), 1.62 if shop else q['z'] + q['h'] * 0.5, -0.03)
+            # Clear of the film posters, which hang on the left, and of the gilt letters in the upper half of a window.
+            side = dice.choice((-1, 1))
+            at = glass(q, (q['w'] / 2 - 0.34) * (1 if shop and use in FILM_USES else side), 1.62 if shop else q['z'] + q['h'] * 0.3, -0.03)
             m.spot('eagle_' + b.id, [({}, None), ({'from': '1933-08-01', **until}, EAGLE)], at, 0.42, 0.28, 'window_card', SMALL, town, b, place=None)
     n = 0
     for q in panes[:3]:
@@ -391,7 +394,7 @@ def windows(m, b, use, name, rnd, town, region):
     if panes[0]['kind'] != 'shop':
         return
     q = panes[-1]
-    if use in ('cafe', 'pool', 'bar', 'barber', 'radio', 'shoes', 'dry', 'laundry') and rnd.random() < 0.4:
+    if use in FILM_USES and rnd.random() < 0.4:
         at = glass(q, -0.55, 1.35, -0.06)
         s = films(m, at[0], at[1])
         if s:

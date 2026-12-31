@@ -11,9 +11,9 @@ suite_night|The bridal suite|6.50|8|sleep=1 heal=70 focus=1 noticed=.1|The best 
 cabin_night|Cabin, with garage|1.00|8|sleep=.8 heal=45 hide_car=1 noticed=.05|A cabin with its own garage, so nobody can see your car. The manager may notice how many of you there are.
 cot_night|Cot in the back|.25|7|sleep=.5 heal=20|A bed in the back room of a store. Cheap and dry.
 sleep_free|A place on the floor|0|7|sleep=.5 heal=20 opinion=1|These people let you sleep in their house and will not take any money.
-bath_public|Bath and towel|.25|.6|wash=1 heal=8 noticed=-.1|Washes off blood and dust, so that people do not stare at you.
+bath_public|Bath and towel|.25|.6|wash=1 heal=8 noticed=-.1|Washes off blood and dust, so people do not stare at you.
 bath_spring|The hot baths|1.10|1.5|wash=1 heal=70 focus=.6 stamina=1 limp=-.5|Hot water from the mountain. It heals you and helps an injured leg.
-massage|Rub-down|.75|.7|heal=20 stamina=1|Relaxes your muscles, so that you can run longer.
+massage|Rub-down|.75|.7|heal=20 stamina=1|Relaxes your muscles, so you can run longer.
 picture_show|Picture show|.25|2|focus=.5 lie_low=2 news=1|A cartoon, a newsreel and a movie. Nobody looks for you in the dark.
 picture_balcony|Balcony seat|.15|2|focus=.4 lie_low=2.5|Cheaper seats in the darkest part of the theater. A good place to hide.
 dance_ticket|One dance|.10|.05|rumour=.35|One dance with Dixie. She may tell you some news.
@@ -27,7 +27,7 @@ letter|Post a letter|.03|.05|post=1|Send a letter to your family, or to a newspa
 sleeper_ticket|Ticket to the end of the line|3.60|2|travel=rail lie_low=1|Travel to any station on the line. Few policemen check the trains.
 ticket_false|Two tickets, never used|7.20|.2|false_trail=.6|Buy two tickets and let everybody see it, but do not get on the train. The police will search the wrong place.
 press_suit|Suit pressed|.35|.4|wash=.7 look=pressed|Your suit looks clean and smart again.
-alterations|Taken in at the shoulder|2.00|24|look=fitted hide=pistol|The tailor makes room for a pistol under your left arm, so that nobody can see it.
+alterations|Taken in at the shoulder|2.00|24|look=fitted hide=pistol|The tailor makes room for a pistol under your left arm, so nobody can see it.
 resole|New soles|1.00|2|stamina=.1 days=30|New soles for your shoes. You get tired less quickly.
 portrait|Your photograph taken|1.50|.5|poems=1 photo=1|A photograph of you, to send to your family.
 checkup|See the doctor|2.00|.4|heal=25 diagnose=1|The doctor finds out what is wrong with you and treats small wounds.
@@ -40,11 +40,11 @@ oil_change|Oil and grease|1.25|.5|repair=.1 power=1.01 days=14|Keeps the engine 
 wash_car|Car washed|.75|.4|recognised_car=-.1|A clean car is harder to recognize.
 repair_light|Bodywork and tuning|6.00|2|repair=.35|Repairs the glass, the body and small faults.
 repair_heavy|Full repair|22.00|7|repair=1|Repairs everything on the car.
-bullet_holes|Holes filled and rubbed down|3.50|2|holes=1 recognised_car=-.2|Fills the bullet holes, so that nobody can see that somebody shot at you.
+bullet_holes|Holes filled and rubbed down|3.50|2|holes=1 recognised_car=-.2|Fills the bullet holes, so nobody can see that somebody shot at you.
 tyre_fit|Tire fitted|.35|.3|tyres=1|Puts a tire on your car. You have to bring the tire.
 repaint|Repaint|25.00|18|paint=1 recognised_car=-1|A new color. Nobody will recognize the car. It takes until tomorrow.
 repaint_quick|One coat, tonight|11.00|4|paint=1 recognised_car=-.6 days=5|A thin coat of a new color, ready tonight. It lasts five days.
-plates_fitted|Plates changed|3.75|.2|plate=1|Stolen license plates from another state, so that the police look for the wrong car.
+plates_fitted|Plates changed|3.75|.2|plate=1|Stolen license plates from another state, so the police look for the wrong car.
 strip_car|Sell the car, no papers|0|.5|sells=car|He takes a stolen car apart and sells the pieces. He pays you in cash.
 store_car|Garage, by the day|.50|.1|store=1|Hides your car in a garage, by the day.
 lend_wreck|Buy a runner|45.00|.3|car=ford_model_t|An old Model T. It is ugly, but it runs.
@@ -57,7 +57,7 @@ rumour|Stand somebody a drink|.50|.3|rumour=1 opinion=1|Buy somebody a drink, an
 target_range|Twenty-five shots|.25|.3|practice=.05|Twenty-five shots at a target. You learn to aim better.
 fair_game|Three balls, one bottle|.10|.05|game=1|Throw three balls and win a prize. The bottle is hard to knock over.
 bet_window|Two-dollar window|2.00|.3|bet=1|Bet two dollars on a horse or a car.
-plane_hop|Once round the field|1.50|.3|focus=.4 fly=1|A short flight over the county, just for fun.
+plane_hop|Once around the field|1.50|.3|focus=.4 fly=1|A short flight over the county, just for fun.
 plane_out|Out, tonight, low|35.00|2|travel=air heat=-1|A night flight to any other airfield. The police cannot follow you.
 parachute_leaflets|Leaflets dropped|6.00|1|false_trail=.4 fame=2|A pilot drops four hundred leaflets over a town. You can use them to mislead the police.
 newspaper_ad|Notice in the paper|1.50|.2|false_trail=.35 message=1|Send a secret message to your friends, or mislead the police.
@@ -76,7 +76,7 @@ mend_clothes|Coat mended|.40|2|look=mended|Repairs the bullet holes in your coat
 quack_reading|Your fortune, in tea leaves|.25|.2|rumour=.2 focus=.1|She looks at your tea leaves and tells you about your future. She also knows some news.
 grind|Corn ground|.10|.5|swap=corn_bushel:cornmeal|He grinds your corn into cornmeal and keeps a tenth of it.
 load_shells|Shells loaded, the box|.55|1|swap=ammo_shell|Bring your empty shotgun shells, and he fills them again for half the price.
-gun_shorten|Barrel taken down|4.00|.7|swap=shotgun:sawed_off|Cuts your shotgun short, so that it fits under a coat.
+gun_shorten|Barrel taken down|4.00|.7|swap=shotgun:sawed_off|Cuts your shotgun short, so it fits under a coat.
 gun_browning|The Barrow job|40.00|8|mod=bar_cutdown|Makes a Browning rifle shorter and lighter, with a bigger magazine. Ready the next day.
 cards_table|Seat at the table|5.00|1|game=poker|A poker game with small stakes.
 cards_big|The big game|50.00|3|game=poker stakes=50|A poker game with rich men and very big stakes.

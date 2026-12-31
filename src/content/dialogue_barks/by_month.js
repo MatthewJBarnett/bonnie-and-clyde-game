@@ -11,7 +11,7 @@ My brother lost his savings in the stock market last October. He hasn't told his
 1930-02
 Have you heard Greta Garbo talk? Her voice is very deep. I liked it.
 They play "Happy Days Are Here Again" on the radio all day. I don't feel very happy.
-The factory has sent half the men home. They say that it's only until spring.
+The factory has sent half the men home. They say it's only until spring.
 1930-03
 Scientists have found a new planet. It's so far away that you need a big telescope to see it.
 There was a march in the city, of people without work. They only wanted jobs.
@@ -35,13 +35,13 @@ There's no work at the plant or at the mill. I walked eleven miles to find that 
 1930-08
 Everybody plays midget golf now. My wife beat me by nine.
 Our corn's dead. We cut it down and fed it to the cows.
-They say that this drought goes all the way from here to Virginia.
+They say this drought goes all the way from here to Virginia.
 1930-09
 Bobby Jones has won all the big golf prizes this year, and he doesn't take any money for it.
 I saw "All Quiet on the Western Front". It's about the war. Nobody spoke on the way home.
 Cotton's down to ten cents a pound. That hardly pays the pickers.
 1930-10
-An old man called Joiner has found oil in East Texas. Everybody had told him that there wasn't any.
+An old man called Joiner has found oil in East Texas. Everybody had told him there wasn't any.
 My cousin sold the oil under his farm for a used Ford. Now he's sorry.
 Philadelphia won the World Series. I had a dollar on St. Louis.
 1930-11
@@ -51,7 +51,7 @@ A lot of banks have closed in Arkansas. My aunt can't get her money out.
 1930-12
 We made all our presents ourselves this year. The children didn't mind.
 A very big bank has failed in New York. If that one can fail, any bank can.
-There's free soup every day at five. I never thought that I'd stand in that line.
+There's free soup every day at five. I never thought I'd stand in that line.
 1931-01
 There's oil at Kilgore now, right under the farms. People sleep in their cars to be near it.
 Farmers in Arkansas went into town and asked for food for their children. The stores gave it to them.
@@ -73,20 +73,20 @@ They've finished the tallest building in the world in New York, but there's nobo
 In Kilgore they pay less for a barrel of oil than for a barrel of water.
 My sister's teaching for nothing. The county says it'll pay her when it has money.
 1931-06
-The police couldn't catch Al Capone, so now they say that he didn't pay his taxes.
+The police couldn't catch Al Capone, so now they say he didn't pay his taxes.
 This is the best wheat I ever grew, and nobody will pay me enough for it.
 A man offered to paint my whole house for a dinner.
 1931-07
-Wiley Post and Harold Gatty flew round the world in less than nine days. My mail takes longer.
+Wiley Post and Harold Gatty flew around the world in less than nine days. My mail takes longer.
 Texas and Oklahoma are fighting about a bridge! Both governors have sent men with guns.
 I got twenty-five cents for a bushel of wheat. That's one breakfast.
 1931-08
 There are soldiers in the East Texas oil fields. The governor sent them to shut down the wells.
-Huey Long says that nobody should plant any cotton next year. He may be right.
+Huey Long says nobody should plant any cotton next year. He may be right.
 It's too hot to sleep indoors. The whole street sleeps on the porch.
 1931-09
 I picked two hundred pounds of cotton yesterday, and got seventy cents for it.
-From Monday I get ten percent less pay. The boss says that I'm lucky to have a job.
+From Monday I get ten percent less pay. The boss says I'm lucky to have a job.
 England has stopped paying in gold. I don't understand it, but my banker looks ill.
 1931-10
 Al Capone is going to prison for eleven years, because he didn't pay his taxes!
@@ -97,7 +97,7 @@ We went to see "Frankenstein". My wife held my hand the whole time, and I was gl
 There's more cotton than anybody can sell. The yard of the gin is full of it.
 Our bank closed on Tuesday. Everybody stood outside, and nobody said a word.
 1931-12
-They say that there'll be a new Ford in the spring. Nobody's buying a car until they've seen it.
+They say there'll be a new Ford in the spring. Nobody's buying a car until they've seen it.
 We have a tree, but no presents to put under it. We'll sing instead.
 My son's got a job for Christmas week, unloading the mail. It's only four days.
 1932-01
@@ -119,10 +119,10 @@ The state can't pay its teachers. They get a piece of paper that says they'll be
 1932-05
 Amelia Earhart flew across the ocean all by herself! It took her fifteen hours.
 Old soldiers are riding to Washington on freight trains, to ask for the money they were promised.
-They kept a Black doctor in El Paso from voting. Now the Supreme Court says that he was right.
+They kept a Black doctor in El Paso from voting. Now the Supreme Court says he was right.
 1932-06
 There's a new tax of two cents on every check. I pay cash now.
-Sharkey beat Schmeling, but everybody I know thinks that the German won.
+Sharkey beat Schmeling, but everybody I know thinks the German won.
 There are thousands of old soldiers camping in Washington, with their wives and children.
 1932-07
 Mr. Roosevelt flew to Chicago in an airplane to make his speech! Nobody's ever done that before.
@@ -143,7 +143,7 @@ They all promise us jobs. I'll believe it when I have one.
 1932-11
 Mr. Roosevelt has won nearly every state. Perhaps things will get better now.
 I saw a film about a chain gang. They treat those men like animals.
-The Supreme Court says that the Scottsboro boys must have a new trial.
+The Supreme Court says the Scottsboro boys must have a new trial.
 1932-12
 We've elected a new president, but he can't start until March. What do we do until then?
 We had one orange each for Christmas, and the children were delighted.
@@ -159,7 +159,7 @@ All the banks in Michigan are closed. I took my money out of ours this morning.
 1933-03
 The president talked to us on the radio. It was as if he was sitting in our kitchen.
 The grocer lets us write down what we owe him, because nobody can get any money.
-The banks are open again. I've put my money back in, and I hope that I'm right.
+The banks are open again. I've put my money back in, and I hope I'm right.
 1933-04
 There's a giant ape in the new film. He climbs the tallest building in New York!
 You have to give your gold to the bank now. They let you keep your wedding ring.
@@ -187,7 +187,7 @@ The best Black ball players had their own big game in Chicago. Nearly twenty tho
 1933-10
 The children sing "Who's Afraid of the Big Bad Wolf?" from morning until night.
 The government will lend farmers forty-five cents on a bushel of corn. That's more than it sells for.
-The New York Giants won the World Series. Nobody thought that they could.
+The New York Giants won the World Series. Nobody thought they could.
 1933-11
 My brother has a job with the C.W.A., digging ditches. It's his first pay in two years.
 The dust was so thick on Sunday that we lit the lamps at noon.
@@ -210,7 +210,7 @@ Bread has gone up again. It's eight cents a loaf.
 Babe Didrikson pitched one inning against Brooklyn this spring, and nobody got a hit!
 1934-04
 There's a law now about how much cotton each farmer may sell.
-Dizzy Dean says that he and his brother will win forty-five games this year. He always talks like that.
+Dizzy Dean says he and his brother will win forty-five games this year. He always talks like that.
 I dusted the table, and there was dust on it again before I'd put the cloth away.
 1934-05
 The dust from our fields blew all the way to New York, and out over the ocean.

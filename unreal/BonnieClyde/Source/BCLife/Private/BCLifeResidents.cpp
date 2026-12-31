@@ -520,6 +520,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 	const FName* Dress = Settings.Looks.Find(Person.Id);
 	Dress = Dress ? Dress : Settings.Looks.Find(Person.Preset);
 	Spawn.Look = Dress ? *Dress : Person.Preset == TEXT("drifter") ? FName(TEXT("hobo")) : Person.Preset == TEXT("hamer") ? FName(TEXT("ranger")) : Person.Preset;
+	Spawn.Age = Resident.Generation > 0 ? 0.f : static_cast<float>(Person.Age);
 	Spawn.bEssential = Person.bEssential;
 	Spawn.bPersistent = true;
 	Spawn.Bravery = Person.Traits.Brave;
@@ -701,6 +702,11 @@ void UBCLifeSubsystem::SetMode(FBCResidentState& Resident, EBCBodyMode Mode)
 		++Resident.MoveSerial;
 		Resident.bWalking = false;
 	}
+	if (IBCAIPerson* Person = Cast<IBCAIPerson>(Resident.Body.Get()))
+	{
+		// What the day says they do is what one sees them do.
+		Person->ShowAct(Mode == EBCBodyMode::Busy ? Resident.Do : NAME_None);
+	}
 }
 
 void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
@@ -828,6 +834,7 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 		Resident.Motion = EBCMotion::There;
 		// Released people look after themselves: they work at the spot they stand on, find a chair, and run from guns.
 		Person->ReleaseCommand();
+		Person->ShowAct(Resident.Do);
 		if (bLast)
 		{
 			Body->SetActorRotation(FRotator(0.0, Resident.TargetYaw, 0.0));

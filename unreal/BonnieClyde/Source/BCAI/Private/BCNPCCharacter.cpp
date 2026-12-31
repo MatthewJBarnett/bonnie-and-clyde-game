@@ -17,6 +17,7 @@
 #include "BCPair.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCVoiceLines.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -115,6 +116,7 @@ void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Behavior, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bAimPose, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Act, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bOrdered, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Speech, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
@@ -219,12 +221,64 @@ void ABCNPCCharacter::SetAimingPose(bool bInAiming)
 	}
 }
 
+namespace
+{
+	float EstimateSeconds(const FString& Line)
+	{
+		return FMath::Clamp(Line.Len() * 0.065f, 1.2f, 7.f);
+	}
+}
+
+FName ABCNPCCharacter::GetVoiceKind() const
+{
+	if (Identity.Role == EBCAIRole::Companion && !Identity.Id.IsNone())
+	{
+		return Identity.Id;
+	}
+	// The trade: the look of somebody with a face of their own is only their name.
+	const FName Trade = Spawned.Look;
+	float Years = Spawned.Age;
+	if (Years <= 0.f)
+	{
+		const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+		const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+		Years = Look && Look->Dresses.Num() > 0 ? Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())].Age : 0.f;
+		Years = Years > 0.f ? Years : BCAI::HashRange(static_cast<uint32>(Identity.Seed), 81, 25.f, 55.f);
+	}
+	// The same rule as kindOf in assets-src/audio/voice-kinds.mjs.
+	if (Years < 14.f)
+	{
+		return TEXT("child");
+	}
+	if (bFemale)
+	{
+		return Years >= 58.f ? TEXT("old_woman") : Trade == TEXT("woman_country") ? TEXT("country_woman") : Years < 30.f ? TEXT("young_woman") : TEXT("woman");
+	}
+	if (Identity.Faction == EBCAIFaction::Police || Identity.Faction == EBCAIFaction::Ranger || Trade == TEXT("deputy") || Trade == TEXT("police") || Trade == TEXT("ranger"))
+	{
+		return Years >= 42.f ? TEXT("deputy") : TEXT("policeman");
+	}
+	if (Trade == TEXT("preacher") || Trade == TEXT("hobo"))
+	{
+		return Trade;
+	}
+	if (Trade == TEXT("farmer") || Trade == TEXT("moonshiner"))
+	{
+		return TEXT("farmer");
+	}
+	return Years >= 58.f ? TEXT("old_man") : Trade == TEXT("worker") ? TEXT("worker") : Years < 30.f ? TEXT("young_man") : TEXT("man");
+}
+
 void ABCNPCCharacter::Say(const FString& Line)
 {
 	if (!HasAuthority() || Line.IsEmpty())
 	{
 		return;
 	}
+	const FName Kind = GetVoiceKind();
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line)) ? Kind : NAME_None;
 	Speech.Line = Line;
 	++Speech.Serial;
 	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
@@ -250,7 +304,8 @@ void ABCNPCCharacter::ShowSpeech()
 		return;
 	}
 	// Before the audio hears of it: that knows the true length of a recording, and says so again.
-	const float Lasts = FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Speech.Line, Speech.Voice);
+	const float Lasts = Recorded ? Recorded->Seconds : EstimateSeconds(Speech.Line);
 	SpeakLine(Speech.Line, Lasts);
 	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
 	{
@@ -258,13 +313,13 @@ void ABCNPCCharacter::ShowSpeech()
 	}
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
-		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f));
+		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, Lasts);
 	}
 	if (Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
 	{
 		ActionClip = TEXT("talk");
 		bActionWholeBody = false;
-		ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+		ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + Lasts;
 	}
 }
 
@@ -572,6 +627,11 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	}
 	bRagdoll = true;
 	RagdollSince = GetWorld()->GetTimeSeconds();
+	if (Life.IsValid())
+	{
+		// Whatever they held is not held any more.
+		Life->Prop.Show(*this, nullptr, 0.f);
+	}
 	NextLift = RagdollSince + 0.15;
 	// Before the movement is stopped: whoever is shot while running falls on running.
 	const FVector Going = GetVelocity();
@@ -788,6 +848,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	float Blend = 0.24f;
 	bool bLoop = true;
 	bool bLegs = false;
+	FName Doing;
 	if (Ride.Vehicle)
 	{
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
@@ -826,8 +887,17 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			case EBCAIBehavior::Cower: Base = TEXT("cower"); bLegs = false; break;
 			case EBCAIBehavior::Surrender:
 			case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
-			case EBCAIBehavior::Sit: Base = Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? TEXT("sit_talk") : TEXT("sit"); bLegs = false; break;
-			case EBCAIBehavior::Work: Base = TEXT("write"); break;
+			case EBCAIBehavior::Sit:
+				Doing = Life->Mouth.IsSpeaking() ? FName() : Life->ChooseAct(*this, true);
+				Base = FindClip(Doing) ? Doing : Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? FName(TEXT("sit_talk")) : FName(TEXT("sit"));
+				Blend = 0.7f;
+				bLegs = false;
+				break;
+			case EBCAIBehavior::Work:
+				Doing = bCrouch ? FName() : Life->ChooseAct(*this, false);
+				Base = FindClip(Doing) ? Doing : FName(TEXT("write"));
+				Blend = 0.6f;
+				break;
 			case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
 			case EBCAIBehavior::Gawk:
 			case EBCAIBehavior::Watch: Base = TEXT("look"); break;
@@ -835,7 +905,15 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			case EBCAIBehavior::Stroll:
 			case EBCAIBehavior::Talk:
 			case EBCAIBehavior::Guard:
-				if (bSeenNear && !bCrouch && !bAimPose)
+				Doing = bCrouch || bAimPose || Behavior == EBCAIBehavior::Talk ? FName() : Life->ChooseAct(*this, false);
+				if (FindClip(Doing))
+				{
+					Base = Doing;
+					Blend = 0.6f;
+					// The key turns once; everything else goes on.
+					bLoop = Doing != TEXT("unlock");
+				}
+				else if (bSeenNear && !bCrouch && !bAimPose)
 				{
 					const FName Waits = Life->ChooseWait(*this, Clips);
 					Base = Waits.IsNone() ? Base : Waits;
@@ -849,6 +927,9 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	}
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
+	// A broom can be seen across the street. The clip has to be well under way, or it would hang in empty hands.
+	const bool bProp = Away < FMath::Square(4200.0 * Share) && Clip && Speed <= 12.f && Anim->Frame.Blend > 0.55f;
+	Life->Prop.Show(*this, bProp ? BCNPCActs::FindByClip(Base) : nullptr, bProp ? Anim->Frame.BaseTime / FMath::Max(0.1f, Clip->GetPlayLength()) : 0.f);
 
 	// Which of the four ways: with some slack at the corners, or somebody who goes at forty-five degrees changes step all the time.
 	float Direction = 0.f;
@@ -885,6 +966,13 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender || Condition == EBCCondition::Surrendered) && Speed > 12.f)
 	{
 		Upper = FindClip(TEXT("hands_up"));
+	}
+	else if (bSeenNear && Condition == EBCCondition::Able && !Ride.Vehicle && !BCNPCActs::FindByClip(Base))
+	{
+		// Only with empty hands.
+		const FName Gesture = Life->GetGesture(*this);
+		Upper = Gesture.IsNone() ? nullptr : FindClip(Gesture);
+		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2");
 	}
 	Anim->SetUpper(Upper, bUpperLoop);
 }
@@ -923,6 +1011,15 @@ void ABCNPCCharacter::ShowAct(FName InAct)
 		Act.bScene = false;
 		++Act.Serial;
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+	}
+}
+
+void ABCNPCCharacter::SetOrdered(bool bNew)
+{
+	if (HasAuthority() && bOrdered != bNew)
+	{
+		bOrdered = bNew;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, bOrdered, this);
 	}
 }
 
@@ -997,6 +1094,8 @@ void ABCNPCCharacter::ReleaseCommand()
 	{
 		Brain->ReleaseCommand();
 	}
+	// What was shown belonged to the command.
+	ShowAct(NAME_None);
 }
 
 void ABCNPCCharacter::SetEnemy(AActor* Enemy)

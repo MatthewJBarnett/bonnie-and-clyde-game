@@ -55,7 +55,7 @@ p Get into the coal cellar, quickly! There's another man hiding down there. He w
 q They say Adele Winslow stole four thousand dollars from the bank and ran off to Mexico. I knew her for years, and I don't believe it.
 b Sit here by me, Bonnie. There are no other young women around here to talk to.
 + sm_robbery_yoder You robbed my store at four o'clock, just as I asked, and you wiped your feet. That's better manners than Mr. Crane has.
-+ sm_people_breadline I heard that somebody brought good flour to the chapel in Dallas. I wish they'd bring some here.
++ sm_people_breadline I heard somebody brought good flour to the chapel in Dallas. I wish they'd bring some here.
 > silas_crane I taught Silas Crane to read when he was a boy. He was kind then. Now he takes our neighbors' farms.
 > clem_yoder My husband Clem's hiding something from me. He's praised my cooking three days running, and he never does that.
 ! robbery boise_bank trust:30 | Mr. Crane keeps all the mortgage papers in the bank safe, with the cash. If somebody burned those papers, half the farmers in this county would be free of their debts.
@@ -74,7 +74,7 @@ w People here hate me, and I cannot blame them. You are the only one who talks t
 c There is a reward for you. I looked up the amount.
 m I open at nine. If you owe the bank money, bring it before noon.
 n Regrettably, I cannot sleep when the wind blows. Every storm ruins another farm that owes this bank money.
-o Sign here, please. This says that you give your farm to the bank. You need not read all of it.
+o Sign here, please. This says you give your farm to the bank. You need not read all of it.
 r If it keeps raining, the land will be worth something again, and people will want their farms back.
 d Shut the vault! If the dust gets into the ledgers, nobody will be able to read them!
 h Kindly keep this short. It is too hot to argue about money.
@@ -82,7 +82,7 @@ x You have robbed this bank. That was the last cash it had.
 t Why did you help me? Nobody in this town would. What do you want from me?
 k I knew the man you killed. I held the mortgage on his farm.
 p The posse is meeting in the lobby of my hotel. I would leave by the back stairs.
-q Everybody here thinks I am rich. I have eaten nothing but soup since March, and I ask them to serve it under a cover so that nobody sees.
+q Everybody here thinks I am rich. I have eaten nothing but soup since March, and I ask them to serve it under a cover so nobody sees.
 + sm_dustbowl_crane I gave back all forty-three farms. I had not slept properly in two years, and now I do.
 > harlan_whitlock Mr. Whitlock in Dallas writes to me on the first of every month and tells me which farms he wants next. I am afraid of him.
 > prudence_tuttle Miss Tuttle, my clerk, has started checking my figures. She has noticed something.
@@ -157,12 +157,12 @@ g Half the people in this tent have dust pneumonia. Wash your hands before you t
 g Are you sick, or can you help me? If it's neither, please get out of the way.
 w Hold her head up while I give her the medicine. That's right. You're good at this.
 c I don't like you being here, but that cut needs cleaning. Sit down.
-m I go round every tent at dawn to make sure that everybody is still breathing.
+m I go round every tent at dawn to make sure everybody is still breathing.
 n The man in tent four has stopped coughing. Come with me, I have to check on him.
 o Put this Vaseline in your nose. It keeps the dust out of your lungs.
 r You can take your masks off, everybody! The rain has cleaned the air!
 d Hang wet sheets over every tent door! And somebody hold the Garrisons' baby!
-h Wet these rags and tie them round your wrists. Do it again every ten minutes.
+h Wet these rags and tie them around your wrists. Do it again every ten minutes.
 s Put two people in every cot tonight, or somebody will freeze.
 x That money was for medicine. People here will die without it.
 t You've no idea how much you helped us. Thank you.
@@ -205,9 +205,9 @@ q I listen to that recipe program on the radio. When she says "eleven eggs", it 
 ? letter june_hadley | This letter's for June Hadley, the nurse at the relief camp. I've told her how I feel about her. Would you take it to her? | Did she smile when she read it? Never mind, don't tell me. I'll go and ask her myself.
 
 dell_harker|Dell Harker|farmer|45|m|dust_farm|boise_city|poor bitter brave proud
-@ Tall, burnt hollow, bib overalls more patch than cloth, eyes the pale of the sky, always a shovel.
+@ Tall, burned hollow, bib overalls more patch than cloth, eyes the pale of the sky, always a shovel.
 ~ .78 .8 Flat as the land.
-# Farmer whose land has blown away. His neighbors have left. He digs his fence out of the sand every morning, and at noon he sits outside Crane's bank so that Crane has to see him.
+# Farmer whose land has blown away. His neighbors have left. He digs his fence out of the sand every morning, and at noon he sits outside Crane's bank so Crane has to see him.
 * 0-5 home sleep; 5-10 home dig; 10-12 boise_bank sit; 12-13 boise_store eat; 13-15 boise_city sit; 15-19 home dig; 19-21 home sit; 21-24 home sleep; 9-12 boise_church sit sun
 & silas_crane enemy -90; clem_yoder friend, dents his cans on purpose 60; minna_vogel next place over, checks her lamp 55; hank_dillard offered him work 25; nora_lyle coffee on Fridays, eight words 45; mae_caldwell gave him a sack of seed 40; orpha_teel walked his land and cried 35
 g I planted wheat three times this year, and the wind took it every time.
@@ -228,7 +228,7 @@ p Get in my root cellar. It's full of sand, but there's a pipe you can breathe t
 q The wind uncovers things out there. I saw a piece of a truck sticking out of a dune.
 + sm_dustbowl_forty I helped to dig out that mail driver. He died ten steps from a farmhouse door, because he couldn't see it in the dust.
 > silas_crane I sit outside Mr. Crane's bank every day, so he has to look at me. He's started walking home another way.
-> clem_yoder Clem Yoder sells me dented cans cheap. I think he dents them himself, so that I can afford them.
+> clem_yoder Clem Yoder sells me dented cans cheap. I think he dents them himself, so I can afford them.
 ! lore trust:35 | My wife took our girls to California. She writes and asks me to come. I tell her I'll come when it rains, but I don't want to leave my land.
 ? item canned_beans 4 | I haven't got any food left. I don't like to ask, but could you bring me four cans of beans? I'll work for them. | I'm obliged to you. That'll last me two weeks.
 
@@ -243,7 +243,7 @@ g I'm Deputy Beecham. Are you the people who called about the stray dog?
 w That's a fine car. I think it was reported stolen, but I haven't got around to that report yet.
 c I don't want any trouble. Please give me your guns and come to the jail with me.
 m I had to dig my car out of the sand again. If somebody calls for help in the morning, I'm an hour late.
-n I walk around town at night so that people feel safe. There's nobody else to do it.
+n I walk around town at night so people feel safe. There's nobody else to do it.
 o I have to give the Haskells this paper. It says they've lost their farm. I hate this job.
 r It's raining! Take your hats off, everybody! Isn't that wonderful?
 d Get into the jail! It's built of brick, so it's the safest place in town!
@@ -261,7 +261,7 @@ q I know who you are. I have a notice about you in my pocket. I haven't told any
 ? item cigarettes 1 | I promised my prisoner a cigarette, and I can't afford any. Could you bring me a pack? He's only in jail for singing at night. | He says thank you. I'm letting him out in the morning.
 
 mary_beecham|Mary Beecham|woman_town|30|f|home:boise_city:north|relief_camp|kind brave honest talkative
-@ Thin as a lath, bright-cheeked, quilt round her shoulders, laughs and pays for it in coughing.
+@ Thin as a lath, bright-cheeked, quilt around her shoulders, laughs and pays for it in coughing.
 ~ 1.12 .9 Breathless, funny, rations her words.
 # Was the schoolteacher until the school filled with sand. Has dust pneumonia and lives in the last tent of the relief camp, where she teaches the children to read from her husband Lon's wanted posters.
 * 0-7 work sleep; 7-9 work eat; 9-12 work read; 12-14 work rest; 14-16 work talk; 16-20 work sew; 20-24 work sleep; 9-11 boise_church sit sun
@@ -270,7 +270,7 @@ g Come in out of the dust, and close the flap behind you.
 g Don't worry about my cough. You can't catch it. It comes from the dust.
 w Children, say good morning to our visitors. They brought us something last time.
 c I don't have enough breath to argue with you. Please go.
-m I woke up again this morning. With this cough I'm never sure that I will.
+m I woke up again this morning. With this cough I'm never sure I will.
 n My husband sits by my bed at night and adds up what we owe. He thinks I'm asleep.
 o W is for "wanted". R is for "reward". Very good, children. Now read me the next word on the poster.
 r Please, somebody carry me outside! I want to feel the rain!
@@ -278,20 +278,20 @@ d Get under the wet sheet, children, and we'll name the state capitals until the
 h I have a fever, so I'm cold even in this heat. Could you hand me that quilt?
 s The children built a snowman and gave him a star like my husband's.
 x You stole from sick people. You can't have known that, or I hope you didn't.
-t Lon says that somebody helped us. He won't tell me who, but he looked at you when he said it.
+t Lon says somebody helped us. He won't tell me who, but he looked at you when he said it.
 k Lon had to pick up the body of the man you killed. He couldn't eat when he came home.
 p Sit down at the back with the children and hold up a book. The police won't look for you in a school.
-q My husband says that the county's paying him. I taught arithmetic for nine years, and his numbers don't add up.
+q My husband says the county's paying him. I taught arithmetic for nine years, and his numbers don't add up.
 + sm_dustbowl_serum The medicine worked. I can take a deep breath again, and I hadn't done that for months.
 > lon_beecham Lon sold his mother's clock to buy my medicine. He told me it was broken. It wasn't.
 > june_hadley June Hadley, our nurse, has started coughing. She hides it, but I've had the same cough, and I know what it is.
-! lore trust:35 | I know that Lon hasn't been paid since April. I haven't told him that I know, because he's trying so hard to keep me from worrying.
+! lore trust:35 | I know Lon hasn't been paid since April. I haven't told him I know, because he's trying so hard to keep me from worrying.
 ? letter lon_beecham | Would you take this letter to my husband Lon at the jail? I can't walk that far any more, and I want to tell him that I'm proud of him. | He put it in his pocket with his badge? I'm glad. Thank you.
 
 minna_vogel|Minna Vogel|woman_town|58|f|dust_farm|dust_farm|stubborn poor brave honest
 @ Iron-grey plaits pinned over the crown, man's coat tied with binder twine, dirt in every line, laughs easily.
 ~ .82 .9 German-Oklahoma, deadpan.
-# Homesteaded next to the Harker place in 1906. Her husband dug eleven dry wells. She has paid off her farm, and the bank says that she has not.
+# Homesteaded next to the Harker place in 1906. Her husband dug eleven dry wells. She has paid off her farm, and the bank says she has not.
 * 0-5 home sleep; 5-6 home haul; 6-12 home dig; 12-13 home eat; 13-15 home haul; 15-17 relief_camp haul; 17-19 home cook; 19-21 home porch; 21-24 home sleep; 9-12 boise_church sing sun; 10-14 ghost_town talk tue
 & dell_harker the next lamp 60; hattie_yoder friend 65; orpha_teel brought her the water 50; silas_crane thief with a receipt book -75; adele_winslow would not steal a pencil 55; augusta_bell the lion drinks more than the mule 45; oma_feller cousins, or near it, by the same boat 45; mary_beecham water for the end tent 50
 g My husband is buried over there. He dug eleven wells on this farm and never found water.
@@ -299,7 +299,7 @@ g Please do not walk there. I have planted wheat under that sand.
 w Sit down. I have black bread, and you can have half.
 c I have a shovel, and I will hit you with it if you do not go.
 m The bank wants me to leave this farm. Every morning I am still here.
-n I put a lamp in my window at night, and Dell Harker puts one in his. Then we each know that the other one is alive.
+n I put a lamp in my window at night, and Dell Harker puts one in his. Then we each know the other one is alive.
 o We have to dig deeper. There is no water yet.
 r Listen to that rain! That is the first in five months!
 d Hold on to the rope and do not let go! I lost a cow in a storm like this one!
@@ -309,10 +309,10 @@ x You should be ashamed. But you look hungry, so sit down and eat first.
 t I have no money to thank you with. Take this bread.
 k It is hard work to dig a grave in this ground. I dug my husband's. Now somebody must dig one for the man you killed.
 p Hide in the well house. If the police ask me, I will speak only German.
-q I paid the bank my last dollar in March, and Mr. Crane shook my hand. Now he says that I never paid.
+q I paid the bank my last dollar in March, and Mr. Crane shook my hand. Now he says I never paid.
 + sm_dustbowl_witch We found water sixty feet down, and it is sweet. The bank could not take my farm.
 > silas_crane Mr. Crane told me there is no record that I paid. I did pay. Miss Winslow at the bank wrote it down.
-> orpha_teel Orpha Teel finds water with a stick. She thinks that she brings bad luck, because the bank takes every farm where she finds some.
+> orpha_teel Orpha Teel finds water with a stick. She thinks she brings bad luck, because the bank takes every farm where she finds some.
 ! lore search:dust_farm | In Minna's flour bin, wrapped in a hymn sheet, is a receipt from March 1932, signed "A. Winslow". It proves that Minna paid off her farm. She is afraid to show it to anybody.
 ? item jerrycan 1 | The engine on my water pump has run out of gas, and I have no money for more. Can you bring me one can? | It is running again! Now I can water the garden. Thank you.
 
@@ -335,7 +335,7 @@ x That was foolish, dear. These people have less than you do.
 t That was a kind thing to do. I shall tell the others in the camp.
 k The man you killed is at peace, dear. I am worried about you.
 p The police are coming along that road. You have about two minutes, so go now.
-q When the stick dips now, I hold it up and say that I felt nothing. Then the bank does not get the farm.
+q When the stick dips now, I hold it up and say I felt nothing. Then the bank does not get the farm.
 b That young man loves you, dear. Anybody can see it.
 + sm_dustbowl_witch I found water for Minna Vogel, and the bank could not take her farm. So it was never my fault.
 > silas_crane I mark the place with a peg when I find water. The next morning a man from Mr. Crane's bank is there with a paper. He must be following me.
@@ -351,13 +351,13 @@ adele_winslow|Adele Winslow|woman_town|41|f|boise_church|boise_church|honest bra
 & silas_crane his ledger, her copy -65; josiah_pike dreadful cook, good man 55; hattie_yoder sent help 65; prudence_tuttle trained her, she will notice the nines 55; minna_vogel signed her receipt 50; opal_reeves will want this in order 40; nell_ortega put her book straight 55
 g You were driving above the speed limit. Somebody might have been hurt.
 g Please sit down, and mind that page. The ink is still wet.
-w I do not approve of what you do. But I am glad that you came.
+w I do not approve of what you do. But I am glad you came.
 c If Mr. Crane sent you, I warn you that I have a hat pin, and I will use it.
 m Good morning. I have checked last month's accounts, and they are correct.
 n I cannot sleep until these figures agree. Somebody has made a mistake of four dollars.
 o Please do not talk to me while I am adding.
 r The rain comes in at that corner. Would you move the basin under it?
-d We sing down here when there is a storm, so that the children are not frightened.
+d We sing down here when there is a storm, so the children are not frightened.
 h It is too hot to work down here, but I cannot go outside. Somebody would recognize me.
 x Do not call it anything but stealing. You took forty-one dollars and fifty cents.
 t I have written down what you did for us. I keep a record of good deeds as well.
@@ -389,7 +389,7 @@ x Did you take the bank's papers too? Was my name on any of them?
 t Thank you. Nobody's been kind to me since I started signing those papers.
 k I couldn't kill anybody. But I signed the papers that put nine families out of their homes.
 p The police went out the back way a minute ago. They're coming around to the front, so don't go that way.
-q The courthouse says that I own nine farms. I can't even pay for new boots. Ask yourself how that can be.
+q The courthouse says I own nine farms. I can't even pay for new boots. Ask yourself how that can be.
 + sm_dustbowl_witch Mr. Crane told me to sign again, and I said no. I said it out loud, in front of the whole hotel.
 > silas_crane Mr. Crane holds the note on my farm. When he puts a paper in front of me, I have to sign it.
 > clem_yoder Clem Yoder still plays checkers with me. He knows what I did, and he's never said a word about it.
@@ -417,18 +417,18 @@ x You robbed my hotel? I have five guests, and three of them don't pay!
 t I've kept a bottle of champagne since the war ended. I'd like to open it with you.
 k A man has been killed, and I'll have to wash the blood off my own front step.
 p Get into the dumbwaiter, the young lady first. I'll pull you up to the second floor, and they'll never look there.
-q Mr. Crane in room six orders his dinner under a cover, so that nobody can see it. It's always just soup.
+q Mr. Crane in room six orders his dinner under a cover, so nobody can see it. It's always just soup.
 > silas_crane Mr. Crane, the banker, eats nothing but soup, and he asked me not to tell anybody. I don't think he has any money.
 > jack_rusk Jack Rusk stayed here for nine nights and paid me with a share in his oil well. It's worthless.
-! lore trust:30 | The crystals in my chandelier are only glass. My third husband sold the real ones in 1928. I wash them every Friday, so that nobody will suspect it.
+! lore trust:30 | The crystals in my chandelier are only glass. My third husband sold the real ones in 1928. I wash them every Friday, so nobody will suspect it.
 ? item dress_cloth 1 | My parlor curtains have fallen to pieces. Could you bring me a bolt of cloth? Any color except brown. | It's lovely. The parlor looks like a hotel again.
 
 sparks_delgado|Sparks Delgado|worker|28|m|radio_mast|radio_mast|nosy brave honest talkative
-@ Mexican-American, lanky, headphones round his neck like a collar, singed fingertips, shirt pocket full of valves.
+@ Mexican-American, lanky, headphones around his neck like a collar, singed fingertips, shirt pocket full of valves.
 ~ 1.04 1.25 Rapid, delighted.
 # Engineer, janitor and night announcer of a hundred-thousand-watt radio station. Listens to the police radio and has taken notes on it since March.
 * 0-3 work talk; 3-10 home sleep; 10-12 work wrench; 12-13 home eat; 13-18 work wrench; 18-24 work talk; 10-14 home sleep sun; 14-17 relief_camp wrench sat
-& maud_ketchum she feeds him, he doesn't ask 45; prudence_tuttle the lady with the pencils 65; lila_fontaine plays her one record till it is grey 55; josie_kemp talks to her down the wire 50; silas_crane foreclosed his uncle -60; wes_tolliver navigates by his mast 40; hollis_finch chess by short wave 30
+& maud_ketchum she feeds him, he doesn't ask 45; prudence_tuttle the lady with the pencils 65; lila_fontaine plays her one record till it is gray 55; josie_kemp talks to her down the wire 50; silas_crane foreclosed his uncle -60; wes_tolliver navigates by his mast 40; hollis_finch chess by short wave 30
 g Hello! Do you want to see how a radio station works? Don't touch anything!
 g Don't touch that wire. It'll kill you. If your hair stands up, step back.
 w Do you want to hear the police radio? I can pick it up from here. Sit down.
@@ -471,11 +471,11 @@ x You have robbed me, dear. I know some very dangerous men, and I shall tell the
 t How kind of you. I shall tell my friends to leave you alone.
 k Did the man you killed have a wife? You had better leave the state before his friends hear about it.
 p There are gangsters at the front door and policemen at the side. Hide in the big oven, dear. It isn't connected.
-q I read out a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say that it was wrong. They were quite right.
-> wes_tolliver Mr. Tolliver flies parcels for me. He has never asked what is in them, which is sensible of him.
+q I read out a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say it was wrong. They were quite right.
+> wes_tolliver Mr. Tolliver flies packages for me. He has never asked what is in them, which is sensible of him.
 > josiah_pike Brother Pike wrote to me because his soup always turns out gray. I didn't know what to tell him.
 ! lore search:radio_mast | Her own kitchen notebook has only one recipe in it, "Boiled egg (soft)", tried forty times and crossed out every time. It was her husband's favorite breakfast, and he is dead.
-? item pie 1 | A magazine is coming to photograph my kitchen, and I can't bake. Could you bring me a pie, dear? I shall say that I made it. | The lady from the magazine loved it. She asked me for the recipe, and I told her it was a secret.
+? item pie 1 | A magazine is coming to photograph my kitchen, and I can't bake. Could you bring me a pie, dear? I shall say I made it. | The lady from the magazine loved it. She asked me for the recipe, and I told her it was a secret.
 
 roscoe_finn|Roscoe Finn|man_town|54|m|kansas_racetrack|kansas_racetrack|greedy talkative crooked generous
 @ Checked suit in three yellows, straw boater, gold tooth, ballyhoo cane.

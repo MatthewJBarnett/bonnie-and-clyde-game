@@ -77,7 +77,7 @@ const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontai
   > st_clair: I know that record. They play it in Harlem. Who is that?
   > ma_barker: I know that song. I've heard it on the radio. Who is that?
   lila_fontaine: The label says "Miss Dolly Vane". But there is no Dolly Vane. This is Ruthanne Poole. She does the laundry here. This morning she walked past Levy's Furniture and heard herself singing on their record player.
-  ruthanne: I recorded six songs two years ago, in a hotel room, for a man named Stroop. He paid me five dollars for each. Then he told me that they'd turned out badly, and he couldn't sell them.
+  ruthanne: I recorded six songs two years ago, in a hotel room, for a man named Stroop. He paid me five dollars for each. Then he told me they'd turned out badly, and he couldn't sell them.
   clyde: How many has he sold?
   > any
   > dillinger: How many has he sold?
@@ -85,8 +85,8 @@ const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontai
  go(front('dallas_pawn',3,3),7,'Take Ruthanne to the lawyer above the pawn shop',{...cp,spawn:[soul('baines','man_town','J. Whitfield Baines, attorney',front('dallas_pawn',2,2)),soul('ruthanne','woman_town','Ruthanne Poole',front('dallas_pawn',4,3))]}),
  talk('baines',`baines: I'm J. Whitfield Baines, attorney at law. What can I do for you, Miss Poole?
   baines: Did you sign a contract with this Mr. Stroop?
-  ruthanne: No. He gave me a paper. It said that he'd own my songs forever, so I didn't sign it. I only took the thirty dollars for the day's work.
-  baines: I wrote to his office. They say that you did sign, with an X, because you can't write.
+  ruthanne: No. He gave me a paper. It said he'd own my songs forever, so I didn't sign it. I only took the thirty dollars for the day's work.
+  baines: I wrote to his office. They say you did sign, with an X, because you can't write.
   ruthanne: I used to be a schoolteacher!
   bonnie: Then he put that X there himself.
   > any
@@ -106,7 +106,7 @@ const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontai
   say:`stroop: Very nice! I pay five dollars for each song. Just sign here.
   bonnie: Can we listen to the recording first?
   > any
-  stroop: I'm afraid that it didn't turn out well. They never do.`}),
+  stroop: I'm afraid it didn't turn out well. They never do.`}),
  jump('room'),
  lab('laundry'),
  st('sneak','Go up the back stairs with the laundry cart',{at:inn('dallas_hotel',3,-3,{level:'top'}),radius:4,detectors:['stair_a','stair_b'],hour:21,music:'tension',
@@ -155,7 +155,7 @@ const labels=mission('labels','Nine Thousand Labels',[1932,12,19],'deacon_shaw',
   > ma_barker: So you want to paste them over the old ones, tonight, on all nine thousand records?
   > kelly: So you want to paste them over the old ones, tonight, on all nine thousand records?
   deacon_shaw: Yes. Sixty people from this street will help. But first we need the records. They're in a truck at the Regent warehouse, behind the market, and there's a watchman.
-  ruthanne: And before morning you put them all back, so that Regent sends them out itself.`,{...cp,music:'speakeasy',spawn:[who('deacon_shaw',inn('dallas_jazz',1,1)),soul('ruthanne','woman_town','Ruthanne Poole',inn('dallas_jazz',-2,1)),soul('baines','man_town','J. Whitfield Baines, attorney',inn('dallas_jazz',3,0)),soul('sylvester','worker','Sylvester Poole',inn('dallas_jazz',-4,0))]}),
+  ruthanne: And before morning you put them all back, so Regent sends them out itself.`,{...cp,music:'speakeasy',spawn:[who('deacon_shaw',inn('dallas_jazz',1,1)),soul('ruthanne','woman_town','Ruthanne Poole',inn('dallas_jazz',-2,1)),soul('baines','man_town','J. Whitfield Baines, attorney',inn('dallas_jazz',3,0)),soul('sylvester','worker','Sylvester Poole',inn('dallas_jazz',-4,0))]}),
  st('sneak','Get to the Regent truck behind the Farmers Market',{at:open('dallas_market',22,10),radius:5,detectors:['wm_a','wm_b'],...cp,music:'tension',spawn:[cop('wm_a','Regent watchman',open('dallas_market',14,-6),{preset:'guard',faction:'guard',weapon:'bat'}),cop('wm_b','Regent watchman',open('dallas_market',30,18),{preset:'guard',faction:'guard',weapon:'bat'}),car('regent','truck_flatbed','dallas_market',22,{color:0x6b1f2a})]}),
  st('steal','Take the truck with the nine thousand records',{vehicle:'regent',say:`bonnie: It says "fragile" on all the boxes.
   > any
@@ -171,7 +171,7 @@ const labels=mission('labels','Nine Thousand Labels',[1932,12,19],'deacon_shaw',
  talk('deacon_shaw',`sylvester: There's one more box here, but it's a different record. "Magnolia Rag. Words and music by Carlisle Stroop."
   deacon_shaw: Let me see that.
   deacon_shaw: That's my song. That's the one I sold for nine dollars in 1922. There's a wrong note in bar nine that I left in, and it's still there.
-  moses_tate: Deacon, I've known that song for ten years. You never told me that you wrote it.
+  moses_tate: Deacon, I've known that song for ten years. You never told me you wrote it.
   deacon_shaw: I couldn't prove it, so I didn't say anything.`,{...cp,music:'sorrow'}),
  pick('It is ten to five in the morning. Two boxes of Ruthanne\'s records are not finished. There is also the box with the Deacon\'s song, and the press is still running. There is not enough time for both.',[
   ['deacon','Print new labels for the Deacon: "Magnolia Rag, by R. Shaw". The truck will be late','deacon','show_deacon_named',{sympathy:3,opinions:{deacon_shaw:35}}],
@@ -188,7 +188,7 @@ const labels=mission('labels','Nine Thousand Labels',[1932,12,19],'deacon_shaw',
   say:`wm_a: You brought the truck back? I thought it was stolen! I've been sitting here for two hours, afraid to tell my boss.
   bonnie: You don't have to tell him. Nothing's missing. You never saw us.
   > any
-  > st_clair: You do not have to tell him. Nothing is missing, and you never saw us. Here are ten dollars.
+  > st_clair: You don't have to tell him. Nothing is missing, and you never saw us. Here are ten dollars.
   wm_a: It says "Ruthanne Poole" on this one. I know her. She does my mother's laundry. That's her singing?`}),
  st('wait','Watch the train crew load the records',{seconds:7,hour:6,say:`ruthanne: There they go. All nine thousand.
   clyde: Where are they going?
@@ -221,7 +221,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
   > any
   > kelly: Through a telephone line. There's one along the road. We climb up a pole and connect our wire to it.`}),
  st('enter','Get Ruthanne, her mother and the band into the bus outside',{vehicle:'bus',spawn:[car('bus','bus','dallas_jazz',14),ped('mother','woman_town','Mrs. Poole',front('dallas_jazz',4,4),'follow',{essential:true}),who('deacon_shaw',front('dallas_jazz',6,4))]}),
- st('deliver','Drive south to Pearl\'s. The whole audience is following you in their cars',{vehicle:'bus',at:'juke_joint',timeLimit:330,failMessage:'You took too long. The audience has turned round and gone home.',...cp,music:'speakeasy',failIf:[{vehicleDestroyed:'bus'}],spawn:[who('pearl_washington',front('juke_joint',1,3))],
+ st('deliver','Drive south to Pearl\'s. The whole audience is following you in their cars',{vehicle:'bus',at:'juke_joint',timeLimit:330,failMessage:'You took too long. The audience has turned around and gone home.',...cp,music:'speakeasy',failIf:[{vehicleDestroyed:'bus'}],spawn:[who('pearl_washington',front('juke_joint',1,3))],
   say:`deacon_shaw: There are sixty cars behind us. The whole audience is coming.
   ruthanne: Which half? The white people or the black people?
   deacon_shaw: All of them.`}),
@@ -241,7 +241,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
   {cam:{at:{spawn:'pearl_washington'},from:[-2.2,1.7,3],look:{spawn:'pearl_washington'},fov:36},dur:6,lines:L(`pearl_washington: Look at that. The banker's dancing with my cook.`)}],
   {...cp,spawn:[soul('ruthanne2','woman_town','Ruthanne Poole',inn('juke_joint',0,-1)),who('pearl_washington',inn('juke_joint',2,1))]}),
  talk('ruthanne2',`ruthanne2: A man from New York just telephoned. He wants me to sing in forty cities, and my name would be on all the posters.
-  ruthanne2: But he says that there'd be a rope in most of the halls. You've seen more of the country than I have. Should I do it?`,{music:'sorrow'}),
+  ruthanne2: But he says there'd be a rope in most of the halls. You've seen more of the country than I have. Should I do it?`,{music:'sorrow'}),
  pick('Ruthanne wants honest advice.',[
   ['truth','"Everybody would know your face, and you could never live here in peace again. I\'d stay."','truth','show_ruth_stays',{sympathy:2}],
   ['go','"Do it. It\'s hard, but in forty cities they would have to print your real name."','go','show_ruth_goes',{sympathy:2}],
@@ -263,7 +263,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   clyde: They're filming a robbery in a real bank?
   > any
   > nelson: They're filming a robbery in a real bank?
-  dixie_rowe: Yes. And they still need two people to play bandits. It pays five dollars a day. I told them that I knew somebody.
+  dixie_rowe: Yes. And they still need two people to play bandits. It pays five dollars a day. I told them I knew somebody.
   bonnie: Why did you think of us?
   > any
   > st_clair: Why did you think of us?
@@ -274,7 +274,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   > any
   > nelson: Like this?
   > ma_barker: Like this?
-  orr: It will do. Stand by the door, hold this gun, and don't do anything. The other four know what to do.
+  orr: It'll do. Stand by the door, hold this gun, and don't do anything. The other four know what to do.
   bguard: They gave me blank cartridges. They make a loud bang, but nothing comes out.
   bonnie: Who gave you those? And where are your real ones?
   > any
@@ -291,7 +291,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
  cut('Scene one, take one',[{cam:{at:{spawn:'orr'},from:[2,1.7,3.4],look:{spawn:'orr'},fov:36},dur:6,lines:L(`orr: Quiet, please! Sheriff, hold the door open for the bandits. Thank you. And... action!`)},
   {cam:{at:{spawn:'heavy'},from:[-2,1.5,4],look:{spawn:'heavy'},fov:40,move:[0.6,0,-0.4]},dur:5,lines:L(`heavy: This is a robbery! Fill these sacks with money. No, lady, really. This is a real robbery!
    Bank teller: Isn't he a good actor!`)}]),
- pick('Four men are robbing the bank for real. The whole town is applauding, because everybody thinks that it is a film. What do you do?',[
+ pick('Four men are robbing the bank for real. The whole town is applauding, because everybody thinks it is a film. What do you do?',[
   ['stop','Stop them. That money is the oil workers\' wages','stop','show_picture_stopped',{sympathy:5}],
   ['steal','Let them carry the money out to the van. Then steal the van','steal','show_picture_stolen',{sympathy:-3}],
   ['film','Dixie\'s friend is a photographer with a real camera. Film the robbers\' faces as evidence','film','show_picture_filmed',{sympathy:3,fame:4}]],cp),
@@ -301,7 +301,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   dixie_rowe: (screaming) Was that right? Do I faint now?`}),
  jump('orr'),
  lab('film'),
- st('photograph','Film all four bandits with the money, so that their faces can be seen',{key:'heavy',say:`bonnie: Hold the sacks up a little! And look over here, please! Thank you!
+ st('photograph','Film all four bandits with the money, so their faces can be seen',{key:'heavy',say:`bonnie: Hold the sacks up a little! And look over here, please! Thank you!
   > any
   > kelly: Hold the sacks up a little! And look over here! Thank you!
   heavy: Wait a minute. That camera has film in it! Get it!`}),
@@ -321,12 +321,12 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
  st('escape','The sheriff has understood that the robbery is real. Get away',{heatBelow:1,music:'chase',say:`orr: Stop! That's my van! I need that money!
   bonnie: Drive! The sheriff's finally noticed.
   > any`}),
- end('steal','The oil workers had to wait nine days for their wages. Nobody in Kilgore could describe the robbers, because everybody had thought that they were actors.'),
+ end('steal','The oil workers had to wait nine days for their wages. Nobody in Kilgore could describe the robbers, because everybody had thought they were actors.'),
  lab('done')]);
 
 // ============================================================ impostors
 const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','drive_diner',
- 'Two people who say that they are you are robbing shops in four counties. They are very polite, and people like them. Nora Lyle at the Sixty-Six Diner has met them.',{
+ 'Two people who say they are you are robbing shops in four counties. They are very polite, and people like them. Nora Lyle at the Sixty-Six Diner has met them.',{
  setup:{hour:12,weather:'clear'},heatMax:3,
  rewards:{money:60,sympathy:4,fame:5,items:{grease_paint:1,false_moustache:1},unlock:{flags:{show_under_done:true}}},
  medals:[{id:'cast',text:'None of the actors dies: no killing',test:'noKills'},{id:'show',text:'In time: under 15 minutes',test:'time<900'}],
@@ -334,12 +334,12 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  talk('nora_lyle',`nora_lyle: I know you from the newspaper. But somebody was here yesterday who said the same name, and it wasn't you.
   clyde: We weren't here yesterday.
   > any: I wasn't here yesterday.
-  nora_lyle: No. Those two said that they were you. They robbed the salesman in the end booth, gave half the money to my waitress, and washed their own dishes. They've done it in four counties.
+  nora_lyle: No. Those two said they were you. They robbed the salesman in the end booth, gave half the money to my waitress, and washed their own dishes. They've done it in four counties.
   bonnie: Somebody's pretending to be us?
   > any: Somebody's pretending to be me?
   > nelson: Somebody's pretending to be me? And he's being nice?
   > st_clair: Somebody is pretending to be me? Who?
-  nora_lyle: They left this paper on the table. It's for a theater. I think that they're actors.`,{...cp,spawn:[who('nora_lyle',inn('drive_diner',0,-1))]}),
+  nora_lyle: They left this paper on the table. It's for a theater. I think they're actors.`,{...cp,spawn:[who('nora_lyle',inn('drive_diner',0,-1))]}),
  st('collect','Look at what they left in the end booth',{keys:['playbill'],spawn:[thing('playbill',inn('drive_diner',4,1),'Playbill: the Dove Players, in "Her Honor at Stake"')],say:`bonnie: "The Dove Players. Fourteen actors." There's a list of towns on the back. The last one is the fairground here.
   > any`}),
  go(open('kansas_racetrack',40,28),12,'Find the Dove Players at the County Fairground',{...cp,spawn:[who('roscoe_finn',open('kansas_racetrack',34,22)),soul('percy','man_town','Mr. Percival Dove',open('kansas_racetrack',44,34)),soul('marguerite','woman_town','Mrs. Marguerite Dove',open('kansas_racetrack',47,34)),ped('troupe','man_town','Dove Player',open('kansas_racetrack',50,40),'sit',{count:5,spread:5})],
@@ -347,7 +347,7 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  cut('Notices',[{cam:{at:{spawn:'percy'},from:[1.6,1.6,3],look:{spawn:'percy'},fov:36},dur:6,lines:L(`percy: "Put your hands up, friend. We only rob the rich." Is that how he would say it, Marguerite?`)},
   {cam:{at:{spawn:'marguerite'},from:[-1.6,1.6,3],look:{spawn:'marguerite'},fov:36},dur:6,lines:L(`marguerite: Percival, be quiet. They're standing behind you. The real ones.`)}]),
  talk('percy',`percy: Please don't shoot! We're only actors. Our theater closed down, and nobody paid us.
-  marguerite: We hadn't eaten for days. Percival went into a shop with a toy pistol in his pocket, from a play. He put it on the counter while he looked for his money. The man thought that it was a robbery, and gave us forty dollars.
+  marguerite: We hadn't eaten for days. Percival went into a shop with a toy pistol in his pocket, from a play. He put it on the counter while he looked for his money. The man thought it was a robbery, and gave us forty dollars.
   percy: Then he asked if we were you, the famous outlaws. And I said yes. It worked so well that we did it again.
   clyde: Is that supposed to be me? Do I really walk like that?
   > any
@@ -355,12 +355,12 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
   > kelly: Is that supposed to be me? You're holding the gun wrong.
   marguerite: Yes, dear. You drag your left foot a little. We read everything about you in the newspapers, to get it right.
   > any: We read everything about you in the newspapers, dear, to get it right.`,cp),
- talk('roscoe_finn',`roscoe_finn: There's a man at my gate with a rifle. His name's Grady Pruett. He hunts outlaws for the reward, and he's been following the actors for four counties. He thinks that they're you.
+ talk('roscoe_finn',`roscoe_finn: There's a man at my gate with a rifle. His name's Grady Pruett. He hunts outlaws for the reward, and he's been following the actors for four counties. He thinks they're you.
   percy: But we only have a toy gun!
-  bonnie: He's going to kill them, because he thinks that they're us.
-  > any: He's going to kill them, because he thinks that they're me.`,{music:'tension'}),
- pick('Grady Pruett has come to kill you for the reward, and he thinks that the actors are you. How do you save them?',[
-  ['die','Let him think that he did it. The actors will play your deaths on stage','die','show_under_died',{sympathy:2}],
+  bonnie: He's going to kill them, because he thinks they're us.
+  > any: He's going to kill them, because he thinks they're me.`,{music:'tension'}),
+ pick('Grady Pruett has come to kill you for the reward, and he thinks the actors are you. How do you save them?',[
+  ['die','Let him think he did it. The actors will play your deaths on stage','die','show_under_died',{sympathy:2}],
   ['fight','Send the actors away through the back, and face him yourselves','fight','show_under_fought',{sympathy:1}]],cp),
  lab('die'),
  use('@marguerite','Practice falling down dead','Get blank cartridges and red paint, and learn from Mrs. Dove how to die on stage',{hold:5,music:'town',say:`marguerite: No, don't hold your chest. First you look surprised. Then your knees give way, and you fall.
@@ -375,7 +375,7 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  st('rescue','Pruett is shooting real bullets. Get Percival Dove off the roof',{key:'percy',at:open('kansas_racetrack',44,40),failIf:[{dead:'percy'}],...cp,say:`percy: He hit my arm! This isn't paint, Marguerite! It really hurts!
   marguerite: Lie still, Percival! You're supposed to be dead!`}),
  st('deliver','Drive the "dead" away slowly in Mr. Pruett\'s hearse',{vehicle:'hearse',at:'drive_diner',spawn:[car('hearse','hearse','kansas_racetrack',10)],music:'sorrow',onDone:{heat:-3}}),
- end('die','For nine days everybody believed that you were dead, and nobody looked for you. Then somebody saw you, and it was in the newspaper.'),
+ end('die','For nine days everybody believed you were dead, and nobody looked for you. Then somebody saw you, and it was in the newspaper.'),
  jump('done'),
  lab('fight'),
  st('escort','Get the actors to their truck behind the stables',{key:'percy',at:open('kansas_racetrack',70,44),say:`percy: Good luck! And please don't get shot!`}),
@@ -389,16 +389,16 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
 
 // ============================================================ a stage magician
 const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas_theatre',
- 'On Saturday a magician made his assistant disappear on stage in Dallas, and nine hundred people clapped. But she never came back, and he does not know where she is. The police think that he killed her.',{
+ 'On Saturday a magician made his assistant disappear on stage in Dallas, and nine hundred people clapped. But she never came back, and he does not know where she is. The police think he killed her.',{
  setup:{hour:19,weather:'rain'},
  rewards:{money:90,sympathy:4,fame:4,items:{playing_cards:1,handcuffs:1},unlock:{flags:{show_box_done:true}}},
  medals:[{id:'trick',text:'Nobody dies: no killing',test:'noKills'},{id:'neat',text:'Get out of the box unhurt',test:'noDamage'}],
- epilogue:'Hazel Quinn still plays the piano for the magic show. She says that it is much better now.'},[
+ epilogue:'Hazel Quinn still plays the piano for the magic show. She says it is much better now.'},[
  talk('hazel_quinn',`hazel_quinn: I play the piano here for a magician, the Great Orsini. On Saturday he put his assistant in a box and made her disappear. That's the trick. But this time she really disappeared.
   bonnie: How do you mean? She was supposed to disappear.
   > any
   hazel_quinn: She's supposed to come back in through the lobby, in another dress. He stood there and waited for nine minutes, and she didn't come. He was so upset that he was sick.
-  hazel_quinn: Her name's Lottie Bascombe, and she's my friend. Captain Teller thinks that Orsini killed her. The next show starts in an hour. Please find out what happened to her before then.`,{...cp,spawn:[who('hazel_quinn',front('dallas_theatre',2,3))]}),
+  hazel_quinn: Her name's Lottie Bascombe, and she's my friend. Captain Teller thinks Orsini killed her. The next show starts in an hour. Please find out what happened to her before then.`,{...cp,spawn:[who('hazel_quinn',front('dallas_theatre',2,3))]}),
  go(inn('dallas_theatre',0,-4),5,'Go behind the stage and look at the box',{...cp,spawn:[soul('orsini','man_town','The Great Orsini',inn('dallas_theatre',2,-5)),soul('stage','worker','Pike Mulvey, stagehand',inn('dallas_theatre',-4,-5),'work'),prop('cabinet','crate',inn('dallas_theatre',0,-6)),thing('dress',cellar('dallas_theatre',1,-5),'Lottie\'s other dress, ironed, on a hanger'),thing('notebook',cellar('dallas_theatre',-2,-4),'A notebook with drawings of all the tricks'),thing('stub',inn('dallas_theatre',6,4),'A theater ticket for Tuesday')]}),
  talk('orsini',`orsini: I'm Orsini. My real name is Otis Orr. I didn't kill Lottie! I don't know where she is. I don't even know how the box works!
   clyde: But it's your trick.
@@ -437,7 +437,7 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
   Man in the gallery: We can't hear you!`}),
  go(roof('dallas_theatre',-3,-2),5,'Go through the trap door and up the back stairs to the balcony. A woman in a black veil is sitting there',{onFoot:true,timeLimit:80,failMessage:'The woman in the black veil has left the balcony.',music:'tension',spawn:[soul('lottie','woman_town','Lady in a black veil',roof('dallas_theatre',-4,-3),'sit')]}),
  talk('lottie',`lottie: You were nine seconds late, because you breathed in. But you got out. That was good, for the first time.
-  clyde: You're Lottie Bascombe. Everybody thinks that you're dead. They want to arrest Orsini for it.
+  clyde: You're Lottie Bascombe. Everybody thinks you're dead. They want to arrest Orsini for it.
   > any
   lottie: I built that box, and I've done that trick four thousand times. Every night he gets the applause, and I sit in the cellar and listen. For eleven years. I wanted him to see what he is without me.
   bonnie: And what is he without you?
@@ -473,7 +473,7 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
   > nelson: Why haven't they fought?
   knuckles_doyle: Because Reese is black and Corrigan is white, and in Texas that fight is a crime. You go to jail for a year. So Eddie is the champion, and Solomon carries bags at the train station.
   knuckles_doyle: I trained them both. In 1929 they had one fight in my gym, in secret, with the blinds down. Solomon knocked him out in the fourth round. Nobody knows about it but us.
-  knuckles_doyle: The river is the border between Texas and Oklahoma, and neither sheriff thinks that it belongs to him. So I'm going to put a boxing ring on a barge in the middle. I'll pay you two hundred dollars to bring it there by dark.`,{...cp,spawn:[who('knuckles_doyle',front('dallas_boxing',1,3)),car('ring_truck','truck_flatbed','dallas_boxing',10)]}),
+  knuckles_doyle: The river is the border between Texas and Oklahoma, and neither sheriff thinks it belongs to him. So I'm going to put a boxing ring on a barge in the middle. I'll pay you two hundred dollars to bring it there by dark.`,{...cp,spawn:[who('knuckles_doyle',front('dallas_boxing',1,3)),car('ring_truck','truck_flatbed','dallas_boxing',10)]}),
  go(front('dallas_station',0,4),8,'Ask Solomon Reese if he will do it',{...cp,spawn:[soul('solomon','worker','Solomon Reese',front('dallas_station',2,4),'work'),who('gus_halloran',front('dallas_station',5,4))]}),
  talk('solomon',`solomon: Can I carry your bag? Oh. Doyle sent you.
   solomon: I'm thirty-four. I've beaten Eddie once, and nobody was allowed to know. What do I get this time?
@@ -489,16 +489,16 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
   say:`solomon: Drive carefully. The ring's coming loose.
   > any`}),
  use(open('red_river_bridge',14,18),'Set up the ring','Carry the ropes, posts and lamps onto the barge',{hold:6,hour:18,...cp,spawn:[prop('ringpost','crate',open('red_river_bridge',14,20)),who('knuckles_doyle',open('red_river_bridge',10,16)),soul('eddie','man_town','Irish Eddie Corrigan',open('red_river_bridge',20,18)),soul('morrow','gangster','Lucky Morrow, manager',open('red_river_bridge',22,15)),ped('crowd','worker','Fight fan',open('red_river_bridge',2,26),'idle',{count:8,spread:9}),soul('solomon','worker','Solomon Reese',open('red_river_bridge',12,22))],
-  say:`knuckles_doyle: A man asked me where the white people have to stand. I told him that it's a barge, and he can stand where he likes.`}),
+  say:`knuckles_doyle: A man asked me where the white people have to stand. I told him it's a barge, and he can stand where he likes.`}),
  st('collect','Eddie\'s manager has been alone with the gloves. Check both corners and the water bucket',{keys:['glove','bucket'],spawn:[thing('glove',open('red_river_bridge',21,19),'Eddie\'s left glove. It is too heavy'),thing('bucket',open('red_river_bridge',12,23),'Reese\'s water. It smells of medicine')],
   say:`bonnie: This glove's too heavy. There's a piece of lead sewn into it.
   > any
   > dillinger: This glove's too heavy. There's a piece of lead sewn into it.
   clyde: And somebody put sleeping medicine in Reese's water. That was Morrow, Eddie's manager. Does Eddie know about this?
   > any`}),
- pick('Morrow wants to make sure that Eddie wins. Eddie is sitting in his corner and does not know. The fight starts in two minutes.',[
-  ['tell','Give Eddie the heavy glove, so that he finds out himself','tell','show_river_told',{sympathy:3}],
-  ['swap','Swap the buckets, so that Morrow drinks the water himself','swap','show_river_swapped',{sympathy:1}]]),
+ pick('Morrow wants to make sure Eddie wins. Eddie is sitting in his corner and does not know. The fight starts in two minutes.',[
+  ['tell','Give Eddie the heavy glove, so he finds out himself','tell','show_river_told',{sympathy:3}],
+  ['swap','Swap the buckets, so Morrow drinks the water himself','swap','show_river_swapped',{sympathy:1}]]),
  lab('tell'),
  talk('eddie',`eddie: This glove's too heavy. What's in it?
   morrow: It's a piece of lead, kid. So we can be sure.
@@ -527,7 +527,7 @@ const river=mission('river','Nobody\'s River',[1934,2,10],'knuckles_doyle','dall
  talk('solomon2',`solomon2: No newspaper will print that I won. I knew that before I came.
   bonnie: We have a photograph of it.
   > any
-  solomon2: If you print it, everybody will know that I'm the champion. And I'll lose my job, and somebody will throw a brick through my window.
+  solomon2: If you print it, everybody will know I'm the champion. And I'll lose my job, and somebody will throw a brick through my window.
   solomon2: If you don't, nobody will ever know, just like in 1929. What should I do?`,{hour:23,music:'sorrow',spawn:[soul('solomon2','worker','Solomon Reese',front('dallas_boxing',3,4))]}),
  pick('Solomon Reese is asking for your advice.',[
   ['give','Give him the photograph. He can decide himself when to show it','give','show_river_plate',{sympathy:3}],
@@ -542,7 +542,7 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  setup:{hour:17,weather:'clear'},heatMax:3,
  rewards:{money:90,sympathy:2,fame:7,items:{radio_set:1,notebook:1},unlock:{flags:{show_hour_done:true}}},
  medals:[{id:'live',text:'On the air in time: under 15 minutes',test:'time<900'},{id:'roof',text:'Leave by the roof unhurt',test:'noDamage'}],
- news:{headline:'POLICE SURROUND LOVE FIELD; FIND CROP DUSTER',body:'Last night forty policemen under Captain Roy Teller waited for three hours at Love Field for a gang of outlaws, because a radio play had said that they would be there. Nobody came.'}},[
+ news:{headline:'POLICE SURROUND LOVE FIELD; FIND CROP DUSTER',body:'Last night forty policemen under Captain Roy Teller waited for three hours at Love Field for a gang of outlaws, because a radio play had said they would be there. Nobody came.'}},[
  talk('opal_reeves',`opal_reeves: Do you listen to the radio? There's a play every Thursday at eight, "Desperate Miles". It's about a gang like yours. Two weeks ago they hid in a sawmill. Where were you the next day?
   clyde: In a sawmill.
   > any
@@ -553,7 +553,7 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
   opal_reeves: Or somebody's very good at guessing. The studio is on the roof of the Adolphus Annex. Go and find out who writes it.`,{...cp,spawn:[who('opal_reeves',front('dallas_hotel',3,3))]}),
  st('sneak','Get to the studio on the roof, past the captain\'s men in the lobby',{at:roof('dallas_hotel',0,0),radius:5,detectors:['lob_a','lob_b'],...cp,music:'tension',spawn:[cop('lob_a','Plain-clothes man',inn('dallas_hotel',2,3)),cop('lob_b','Plain-clothes man',inn('dallas_hotel',-3,2)),soul('eudora','woman_town','Miss Eudora Pym',roof('dallas_hotel',2,-2),'work'),soul('mackey','man_town','Ted Mackey, announcer',roof('dallas_hotel',-2,1)),soul('effects','worker','Mr. Bunce, sound effects',roof('dallas_hotel',4,1),'work')]}),
  st('collect','Three people see the script before the show. Search their desks',{keys:['map_e','phone_b','bets_m'],spawn:[thing('map_e',roof('dallas_hotel',2,-3),'Road map, with coffee rings and train times'),thing('phone_b',roof('dallas_hotel',4,2),'Coconut shells, and a letter from his mother'),thing('bets_m',roof('dallas_hotel',-2,2),'Betting slips. Mr. Mackey owes money')],
-  say:`bonnie: These are receipts from places where we've been. "Gas in Grapevine. Eggs at Stringtown. The waitress says that they looked tired." Somebody's following us, one day behind.
+  say:`bonnie: These are receipts from places where we've been. "Gas in Grapevine. Eggs at Stringtown. The waitress says they looked tired." Somebody's following us, one day behind.
   > any: These are receipts from places where I've been. "Gas in Grapevine. Eggs at Stringtown. The waitress says they looked tired." Somebody's following me, one day behind.
   clyde: And there's a map with our route on it. Then this person works out where we'll go next. That's not an informer. That's a writer.
   > any`}),
@@ -568,11 +568,11 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
   eudora: Excuse me. I think you're looking for me. I write it.`,{onDone:{flags:f('show_hour_nohooves')}}),
  lab('pym'),
  talk('eudora',`eudora: Oh! You're the real ones! I'm Eudora Pym. I write the show.
-  eudora: I'm so sorry about the sawmill. I visit the places where you've been, and then I think about where I'd go next in your place. I never thought that I'd be right.
+  eudora: I'm so sorry about the sawmill. I visit the places where you've been, and then I think about where I'd go next in your place. I never thought I'd be right.
   clyde: You were right three times. The police read your script to find us.
   > any: You were right three times. The police read your script to find me.
   > nelson: You were right three times! The police read your script to find me!
-  eudora: The captain told me that he liked the show! Oh, no. And I've already sent him tonight's script. In it you cross the Wellington Bridge.
+  eudora: The captain told me he liked the show! Oh, no. And I've already sent him tonight's script. In it you cross the Wellington Bridge.
   bonnie: We were going to cross the Wellington Bridge tonight.
   > any`,cp),
  pick('The show starts in eighteen minutes, and Captain Teller has arrested the actors. What do you do?',[
@@ -591,9 +591,9 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  st('minigame','You are on the air. Make the sounds of the horses, the rain and the gunfight',{game:'dice',opts:{difficulty:2,label:'Coconuts, in time'},...cp,hour:20,say:`eudora: (in a deep voice) "To Love Field, boys! The plane leaves at nine!" (in a high voice) "Yes, boss!"
   mackey: She's never acted before. She's very good.`}),
  lab('raid'),
- st('defend','Two policemen heard that the voices are different, and they are coming up. Keep them away until the show is over',{at:roof('dallas_hotel',0,0),seconds:50,music:'shootout',disarm:true,waves:[{delay:3,spawn:[foe('pc_a','Plain-clothes man',roof('dallas_hotel',-5,4),'bat',{preset:'deputy',faction:'police'})]},{delay:22,spawn:[foe('pc_b','Plain-clothes man',roof('dallas_hotel',5,4),'fists',{preset:'deputy',faction:'police'})]}],
+ st('defend','Two policemen heard the voices are different, and they are coming up. Keep them away until the show is over',{at:roof('dallas_hotel',0,0),seconds:50,music:'shootout',disarm:true,waves:[{delay:3,spawn:[foe('pc_a','Plain-clothes man',roof('dallas_hotel',-5,4),'bat',{preset:'deputy',faction:'police'})]},{delay:22,spawn:[foe('pc_b','Plain-clothes man',roof('dallas_hotel',5,4),'fists',{preset:'deputy',faction:'police'})]}],
   say:`mackey: Listen to that fight, ladies and gentlemen! It sounds just like the real thing!`}),
- talk('eudora',`eudora: The last show is in June, and the sponsor wants to know how it ends. He says that the gang has to be punished.
+ talk('eudora',`eudora: The last show is in June, and the sponsor wants to know how it ends. He says the gang has to be punished.
   bonnie: How does it end?
   > any
   eudora: I've written two endings. In the first one the police wait for you on a road, early in the morning, and shoot you both.
@@ -606,19 +606,19 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
   > any`}),
  end('road','It was broadcast on the first of June. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
  lab('lose'),
- end('lose','In the last show the gang drives away, and nobody finds them. Listeners said that it was the best one of all.'),
+ end('lose','In the last show the gang drives away, and nobody finds them. Listeners said it was the best one of all.'),
  lab('leave'),
  st('escape','Captain Teller is back from Love Field, and he is angry. Leave by the fire escape',{heatBelow:1,heat:2.5,music:'chase',say:`eudora: Go left at the pawn shop! They won't look there!`})]);
 
 // ============================================================ fame, and what it costs
 const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_dallas_church',
- 'A girl of nineteen robbed a drugstore with a toy gun and said that she belonged to your gang. Sergeant Dunning asks you to show her what your life is really like, before she tries it again.',{
+ 'A girl of nineteen robbed a drugstore with a toy gun and said she belonged to your gang. Sergeant Dunning asks you to show her what your life is really like, before she tries it again.',{
  setup:{hour:15,weather:'cloudy'},heatMax:3,
  rewards:{money:0,sympathy:7,fame:-4,items:{fountain_pen:1},unlock:{flags:{show_auto_done:true}}},
  medals:[{id:'none',text:'Nobody dies while she is with you: no killing',test:'noKills'},{id:'steady',text:'One day only: under 20 minutes',test:'time<1200'}],
  epilogue:'Mr. Abbot, the druggist, got well again in April. Winnie works in his shop on Saturdays.'},[
  talk('walt_dunning',`walt_dunning: I'm not here to arrest you. I want to ask for your help. I have arrested a girl of nineteen named Winnie Sayer. She sells gloves in a department store.
-  walt_dunning: On Tuesday she pointed a toy gun at old Mr. Abbot, the druggist, and said that she was in your gang. He's seventy. He had a heart attack, and he's in the hospital.
+  walt_dunning: On Tuesday she pointed a toy gun at old Mr. Abbot, the druggist, and said she was in your gang. He's seventy. He had a heart attack, and he's in the hospital.
   clyde: We don't know her.
   > any: I don't know her.
   walt_dunning: No, but she admires you. She collects everything the newspapers write about you. She's free until Monday, and a boy named Bud has promised to take her to you. Bud has a real gun.
@@ -656,7 +656,7 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  st('sneak','Bring Winnie to the last ward without being recognized',{at:inn('dallas_hospital',4,-3),radius:4,detectors:['ward_a'],spawn:[cop('ward_a','Patrolman',inn('dallas_hospital',-1,0)),soul('abbot','man_town','Mr. Abbot, druggist',inn('dallas_hospital',5,-4),'sit')]}),
  talk('abbot',`abbot: Is that my daughter? I can't see without my glasses.
   winnie: No, sir. I'm... I sell gloves.
-  abbot: That's nice. You know, a girl came into my shop on Tuesday. She was shaking all over. I thought that she was ill, and I wanted to get her something. Then I fell down. Do you know if she's all right?
+  abbot: That's nice. You know, a girl came into my shop on Tuesday. She was shaking all over. I thought she was sick, and I wanted to get her something. Then I fell down. Do you know if she's all right?
   > any`,{music:'sorrow'}),
  st('chase','Winnie has run out. Bud was waiting for her with his car. Follow them',{key:'bud_car',distance:12,path:[road('dallas_hospital',70),'love_field','grapevine_store'],...cp,music:'chase',failIf:[{dead:'winnie_c'}],spawn:[soul('bud','drifter','Bud Tarley',road('dallas_hospital',30),'drive'),ped('winnie_c','woman_town','Winnie Sayer',road('dallas_hospital',32),'sit',{essential:true}),car('bud_car','ford_model_a','dallas_hospital',30,{driver:'bud'})]}),
  st('hold_up','Bud has a real gun. Take it from him before he shoots anybody',{key:'bud',say:`bud: Stay back! I'm Bud Tarley! I'm going to be famous!
@@ -674,7 +674,7 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  lab('names'),
  end('names','You wrote down the names of all the people who were killed. There were nine. Winnie read them, and then she asked you to take her to Mr. Abbot.'),jump('home'),
  lab('no'),
- end('no','She went back to Mr. Abbot and told him that she was the girl with the toy gun. She stayed for an hour. Then she took his glasses to be mended.'),jump('home'),
+ end('no','She went back to Mr. Abbot and told him she was the girl with the toy gun. She stayed for an hour. Then she took his glasses to be mended.'),jump('home'),
  lab('sign'),
  end('sign','She thanked you. In June she sold it to a collector from Kansas City for eleven dollars.'),
  lab('home'),
@@ -695,7 +695,7 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   clyde: Then the same man was there every time, and left his hat?
   > any
   > kelly: Then the same man was there every time, and left his hat?
-  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fitted him. I'm sure that he didn't do it.
+  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fitted him. I'm sure he didn't do it.
   bonnie: That's a common size. It would fit thousands of men.
   > any
   opal_reeves: Yes. And I printed the photograph that convicted him. All eleven were taken by the same man, Ansel Kettering. He's always there before anybody else. Please find out why.`,{...cp,spawn:[who('opal_reeves',front('dallas_paper',2,3))]}),
@@ -740,9 +740,9 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
  talk('cole_sutter',`cole_sutter: I'm the warden. The execution is in eight minutes. What do you want?
   bonnie: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it.
   > any
-  > st_clair: Look at this photograph, Warden. It is the room where the murder was, before anybody touched it. If you kill him now, it will be in the newspaper tomorrow.
+  > st_clair: Look at this photograph, Warden. It's the room where the murder was, before anybody touched it. If you kill him now, it'll be in the newspaper tomorrow.
   cole_sutter: There's no hat.
-  clyde: No, sir. The photographer put it there afterwards. Joe Delk is innocent.
+  clyde: No, sir. The photographer put it there afterward. Joe Delk is innocent.
   > any
   cole_sutter: Then I can't do this tonight. Stop everything, and mend that telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
  st('survive','Wait for the governor\'s answer',{seconds:20,at:road('eastham_farm',-20),say:`opal_reeves: What if nobody answers?
@@ -771,7 +771,7 @@ const circus=mission('carnival','One Night Only',[1933,8,19],'augusta_bell','gho
   > kelly: Who do you need?
   augusta_bell: Three people. Magda, the wire walker, who washes windows in Dallas now. Ivan the Terrible, the strong man, who works in a quarry. And Roscoe Finn at the fairground, who has my organ.`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
  use(roof('dallas_hotel',-4,3),'Lean over the edge and call her','Magda is washing the ninth-floor windows of the Adolphus Annex. Talk to her from the roof',{hold:3,...cp,spawn:[soul('magda','woman_town','Magda Kuhn',roof('dallas_hotel',-5,4),'work')],
-  say:`magda: Augusta sent you? No. I don't walk on the wire any more. I fell once. I am a window cleaner now.
+  say:`magda: Augusta sent you? No. I don't walk on the wire any more. I fell once. I'm a window cleaner now.
   bonnie: But you're nine floors up, standing on a plank.
   > any
   > ma_barker: But you're nine floors up, young lady, standing on a plank.

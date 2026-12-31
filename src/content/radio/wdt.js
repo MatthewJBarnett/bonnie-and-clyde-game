@@ -36,7 +36,7 @@ Prentiss Vane: The streetcars are running, and there is a long line for work at 
 A Word About Thrift
 Prentiss Vane: And now Mr. Harlan Whitlock, of the Merchants & Optimists Bank, with his weekly talk.
 Harlan Whitlock: Good evening. People are poor because they do not save. I began life with only one dollar. My father lent me the other forty thousand.
-Harlan Whitlock: So I say to every working man, put one tenth of your wages in my bank. If you have no wages, borrow the tenth. We charge only nine per cent.
+Harlan Whitlock: So I say to every working man, put one tenth of your wages in my bank. If you have no wages, borrow the tenth. We charge only nine percent.
 
 == whitlock_two show talk hours:19-21 from:1933-03-16 after:sm_robbery_express
 Mr. Whitlock Explains the Holiday
@@ -157,7 +157,7 @@ Prentiss Vane: Mrs. Barrow, his mother, has left Dallas by bus to be with him. H
 
 == wiley_post bulletin news from:1933-07-22 before:1933-08
 Round the World, Alone
-Prentiss Vane: Mr. Wiley Post, of Oklahoma, has flown round the world alone in seven days and eighteen hours. Nobody has ever done that before.
+Prentiss Vane: Mr. Wiley Post, of Oklahoma, has flown around the world alone in seven days and eighteen hours. Nobody has ever done that before.
 Prentiss Vane: Mr. Post used to work in the oil fields, where he lost an eye. He bought his first airplane with the money that the company paid him for it. He says that he would now like to sleep.
 
 == eastham bulletin news after:st_26_the_door before:1934-02-20

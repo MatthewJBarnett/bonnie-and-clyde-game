@@ -11,7 +11,8 @@ SHAPE = {
  'mouth/mouth-upperlip-height': -.30, 'mouth/mouth-lowerlip-height': -.12, 'mouth/mouth-lowerlip-volume': -.15, 'mouth/mouth-scale-horiz': .12, 'mouth/mouth-dimples': .35, 'mouth/mouth-angles': .22, 'mouth/mouth-cupidsbow': .15, 'mouth/mouth-philtrum-volume': .15,
  'chin/chin-width': .02, 'chin/chin-height': -.18, 'chin/chin-cleft': .12, 'chin/chin-prominent': .05, 'chin/chin-bones': .10,
  'cheek/{}-cheek-volume': -.10, 'cheek/{}-cheek-bones': .12, 'cheek/{}-cheek-inner': .08,
- 'ears/{}-ear-wing': .22, 'ears/{}-ear-scale': -.30, 'ears/{}-ear-lobe': .15,
+ 'ears/{}-ear-wing': .42, 'ears/{}-ear-scale': -.15, 'ears/{}-ear-lobe': .15,
  'neck/neck-scale-vert': -.45, 'neck/neck-scale-horiz': -.12, 'neck/neck-scale-depth': -.08,
 }
 TONE = (.50, .345, .268)
+BONES = dict(wide=.96, temple=1., cheek=.8, hollow=.5, jaw=.35, brow=.7, taper=.10)  # narrow and light

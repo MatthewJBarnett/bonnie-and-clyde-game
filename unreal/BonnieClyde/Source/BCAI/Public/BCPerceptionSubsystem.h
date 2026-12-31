@@ -76,6 +76,8 @@ public:
 	float GetHour() const;
 	/** False when somebody close by has just spoken. */
 	bool MaySpeak(const ABCNPCCharacter* Person);
+	/** Whether this one can be heard for so long: at most three voices near any player at once. The others can only be read. */
+	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds);
 
 private:
 	void OnGameEvent(const FBCEvent& Event);
@@ -111,6 +113,12 @@ private:
 	TArray<FAttacker> Attackers;
 	TArray<TWeakObjectPtr<UBCBrainComponent>> CoverQueue;
 	TArray<FSpoken> Spoken;
+	struct FVoice
+	{
+		TWeakObjectPtr<const ABCNPCCharacter> Person;
+		double Until = 0.0;
+	};
+	TArray<FVoice> Voices;
 	FDelegateHandle CombatHandle;
 	FDelegateHandle VehicleHandle;
 	int32 TracesLeft = 0;

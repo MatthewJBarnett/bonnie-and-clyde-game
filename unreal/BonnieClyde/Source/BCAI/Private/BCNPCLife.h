@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCLipSync.h"
+#include "BCNPCActs.h"
 #include "BCNPCAnimInstance.h"
 #include "Interfaces/BCAIInterface.h"
 
@@ -38,6 +39,12 @@ struct FBCNPCLife
 	/** The clip in which this person waits now, best first in the list of BCNPCLife.cpp; none for the plain one. */
 	FName ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips);
 
+	/** The clip of what they do on this spot, sitting or standing: what they have been told to show, or what age, look, hour and season make of them. None: the plain one. */
+	FName ChooseAct(const ABCNPCCharacter& Me, bool bSits);
+	/** A short movement of the arms over whatever else they do: a finger to the hat, sweat off the brow, a nod while somebody else speaks. */
+	FName GetGesture(const ABCNPCCharacter& Me) const;
+
+	FBCNPCProp Prop;
 	FBCLipSync Mouth;
 	FBCNPCHabit Habit;
 	/** 0 to 1, from twenty to eighty years. */
@@ -86,6 +93,20 @@ private:
 	void Smoke(ABCNPCCharacter& Me, bool bSeen);
 	void PutCigarette(ABCNPCCharacter& Me, bool bMouth);
 	bool bSmoker = false;
+	float Years = 40.f;
+	/** Summer and the hot hours. Asked for twice a minute. */
+	void FeelWeather(const ABCNPCCharacter& Me);
+	bool bHot = false;
+	float Hour = 12.f;
+	double NextWeather = 0.0;
+	FName Gesture;
+	double GestureFrom = -100.0;
+	double GestureUntil = -100.0;
+	double NextGesture = 0.0;
+	void Gesticulate(const ABCNPCCharacter& Me, FName Clip, float Seconds);
+	/** Turns of a conversation without words that anybody hears. */
+	void Converse(ABCNPCCharacter& Me);
+	double NextTurn = 0.0;
 	double LitAt = -100.0;
 	int32 HeldIn = 0;
 	TWeakObjectPtr<UStaticMeshComponent> Cigarette;

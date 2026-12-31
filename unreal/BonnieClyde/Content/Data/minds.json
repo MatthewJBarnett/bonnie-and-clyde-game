@@ -52,7 +52,7 @@
    }
   ],
   "say": "Do you like my new hat?",
-  "tell": "I want to have three hundred dollars in my pocket at once.",
+  "tell": "I want to have three hundred dollars in my pocket right away.",
   "win": "had three hundred dollars in {his} pocket and showed it to everybody",
   "lose": "gave up trying to get rich and sold {his} good hat"
  },
@@ -602,7 +602,7 @@
    }
   ],
   "say": "Do you like singing? I'm looking for people for our choir.",
-  "tell": "I need six singers, so that we can give a concert.",
+  "tell": "I need six singers, so we can give a concert.",
   "win": "gave a concert with a choir of six",
   "lose": "could not find enough singers and gave up the choir"
  },
@@ -644,7 +644,7 @@
    }
   ],
   "say": "I'm running for the county board, and I'd like your vote.",
-  "tell": "I want a seat on the county board, so that I can change things here.",
+  "tell": "I want a seat on the county board, so I can change things here.",
   "win": "won a seat on the county board",
   "lose": "lost the election for the county board"
  },
@@ -684,7 +684,7 @@
     "done": "gone"
    }
   ],
-  "say": "I've heard that there's work in California, picking oranges.",
+  "say": "I've heard there's work in California, picking oranges.",
   "tell": "I'm saving to move to California. I need a car and a hundred and forty dollars.",
   "win": "packed the car and left for California",
   "lose": "gave up the idea of moving to California"
@@ -838,8 +838,8 @@
     "done": "suit"
    }
   ],
-  "say": "Could you speak more slowly? I'm practising my shorthand.",
-  "tell": "I'm learning shorthand, so that I can get a job in an office.",
+  "say": "Could you speak more slowly? I'm practicing my shorthand.",
+  "tell": "I'm learning shorthand, so I can get a job in an office.",
   "win": "passed the shorthand test and got a job in an office",
   "lose": "gave up learning shorthand"
  },
@@ -875,7 +875,7 @@
   "say": "Have you eaten today? I have some food left.",
   "tell": "Some families on this street have nothing to eat. I want to take them food until things get better.",
   "win": "fed the hungry families on the street for a whole season",
-  "lose": "ran out of money to feed the neighbours"
+  "lose": "ran out of money to feed the neighbors"
  },
  {
   "kind": "ambition",
@@ -1039,7 +1039,7 @@
    }
   ],
   "say": "Do you know if the post office is open?",
-  "tell": "My sister's ill in the lungs. I send her fifteen dollars a month for the hospital.",
+  "tell": "My sister's sick in the lungs. I send her fifteen dollars a month for the hospital.",
   "win": "got a postcard from {his} sister, who was well again",
   "lose": "got a letter that said {his} sister had died"
  },
@@ -1134,7 +1134,7 @@
     "done": "marathon"
    }
   ],
-  "say": "I'm practising for a dance marathon. It lasts thirty hours.",
+  "say": "I'm practicing for a dance marathon. It lasts thirty hours.",
   "tell": "I want to win the dance marathon, because the prize money would buy us a stove.",
   "win": "was still dancing when the marathon ended after thirty hours",
   "lose": "gave up the idea of entering the dance marathon"
@@ -1339,7 +1339,7 @@
   "id": "tale:trouble",
   "key": "trouble",
   "weight": 74,
-  "text": "The bank demanded its loan back from {n} within thirty days / {n} was ill for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured"
+  "text": "The bank demanded its loan back from {n} within thirty days / {n} was sick for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured"
  },
  {
   "kind": "tale",
@@ -1465,7 +1465,7 @@
   "id": "tale:numbers",
   "key": "numbers",
   "weight": 13,
-  "text": "{n} practised another song"
+  "text": "{n} practiced another song"
  },
  {
   "kind": "tale",
@@ -1500,7 +1500,7 @@
   "id": "tale:pies",
   "key": "pies",
   "weight": 13,
-  "text": "{n} baked another pie to practise for the contest"
+  "text": "{n} baked another pie to practice for the contest"
  },
  {
   "kind": "tale",
@@ -1654,7 +1654,7 @@
   "id": "tale:bought_still",
   "key": "bought_still",
   "weight": 45,
-  "text": "{n} bought a whiskey still and told people that it was a boiler"
+  "text": "{n} bought a whiskey still and told people it was a boiler"
  },
  {
   "kind": "tale",
@@ -2137,14 +2137,14 @@
   "id": "tale:watchman",
   "key": "watchman",
   "weight": 20,
-  "text": "{a} agreed to join {n}'s neighbourhood watch"
+  "text": "{a} agreed to join {n}'s neighborhood watch"
  },
  {
   "kind": "tale",
   "id": "tale:patrol",
   "key": "patrol",
   "weight": 14,
-  "text": "{n} walked round the neighbourhood at night with a lantern"
+  "text": "{n} walked around the neighborhood at night with a lantern"
  },
  {
   "kind": "tale",
@@ -2179,14 +2179,14 @@
   "id": "tale:lesson",
   "key": "lesson",
   "weight": 10,
-  "text": "{n} practised shorthand for an hour"
+  "text": "{n} practiced shorthand for an hour"
  },
  {
   "kind": "tale",
   "id": "tale:fed",
   "key": "fed",
   "weight": 12,
-  "text": "{n} took a plate of food to a neighbour"
+  "text": "{n} took a plate of food to a neighbor"
  },
  {
   "kind": "tale",
@@ -2382,7 +2382,7 @@
   "id": "tale:rehearsed",
   "key": "rehearsed",
   "weight": 14,
-  "text": "{n} practised dancing at {p} until it closed"
+  "text": "{n} practiced dancing at {p} until it closed"
  },
  {
   "kind": "tale",
@@ -2508,7 +2508,7 @@
   "kind": "talk",
   "id": "say:hold_up",
   "lines": [
-   "I'm robbing a store tonight, and I'll tell them my name so that it's in the papers."
+   "I'm robbing a store tonight, and I'll tell them my name so it's in the papers."
   ]
  },
  {
@@ -2726,7 +2726,7 @@
   "kind": "talk",
   "id": "cover:lie_low",
   "lines": [
-   "I'm ill. Please go away."
+   "I'm sick. Please go away."
   ]
  },
  {
@@ -2776,7 +2776,7 @@
   "kind": "talk",
   "id": "say:buy_tools",
   "lines": [
-   "I'm buying a drill, so that I can open a safe."
+   "I'm buying a drill, so I can open a safe."
   ]
  },
  {
@@ -2958,7 +2958,7 @@
   "kind": "talk",
   "id": "say:practise",
   "lines": [
-   "The choir's practising. The tenors keep coming in late."
+   "The choir's practicing. The tenors keep coming in late."
   ]
  },
  {
@@ -3042,7 +3042,7 @@
   "kind": "talk",
   "id": "say:send_money",
   "lines": [
-   "I'm sending fifteen dollars home to my sister. She's ill."
+   "I'm sending fifteen dollars home to my sister. She's sick."
   ]
  },
  {
@@ -3063,7 +3063,7 @@
   "kind": "talk",
   "id": "say:rehearse",
   "lines": [
-   "We're practising for the dance marathon. One of us sleeps while the other keeps moving."
+   "We're practicing for the dance marathon. One of us sleeps while the other keeps moving."
   ]
  },
  {
@@ -3098,7 +3098,7 @@
   "kind": "talk",
   "id": "say:dig_garden",
   "lines": [
-   "I'm digging a garden, so that we can grow our own vegetables."
+   "I'm digging a garden, so we can grow our own vegetables."
   ]
  },
  {
@@ -3210,7 +3210,7 @@
   "kind": "talk",
   "id": "say:bake",
   "lines": [
-   "I'm practising for the pie contest. This is my fourth pie this week, so please have some."
+   "I'm practicing for the pie contest. This is my fourth pie this week, so please have some."
   ]
  },
  {
@@ -3442,7 +3442,7 @@
   "kind": "talk",
   "id": "hear:call_on",
   "lines": [
-   "Did you tell her that you love her? / No. I told her that it looked like rain. / You have to tell her someday!"
+   "Did you tell her that you love her? / No. I told her it looked like rain. / You have to tell her someday!"
   ]
  },
  {
@@ -3463,7 +3463,7 @@
   "kind": "talk",
   "id": "hear:any",
   "lines": [
-   "Did you hear that somebody robbed {p}? / Yes. People say that it was {a}. / I heard that it was four men and a woman."
+   "Did you hear that somebody robbed {p}? / Yes. People say it was {a}. / I heard it was four men and a woman."
   ]
  },
  {
@@ -3484,7 +3484,7 @@
   "kind": "talk",
   "id": "say:tip_thanks",
   "lines": [
-   "So there's money at {p}? If that's true, I owe you a favour."
+   "So there's money at {p}? If that's true, I owe you a favor."
   ]
  },
  {
@@ -3498,7 +3498,7 @@
   "kind": "talk",
   "id": "say:not_you",
   "lines": [
-   "The police think that I robbed {p}, but it was you, wasn't it?"
+   "The police think I robbed {p}, but it was you, wasn't it?"
   ]
  },
  {
@@ -3831,7 +3831,7 @@
   "kind": "talk",
   "id": "say:news_job",
   "lines": [
-   "Somebody robbed {p}. I heard that it was {a}.",
+   "Somebody robbed {p}. I heard it was {a}.",
    "{p} was robbed, and people say that {a} did it."
   ]
  },
@@ -3846,7 +3846,7 @@
   "kind": "talk",
   "id": "say:news_till",
   "lines": [
-   "People say that there's {m} in the till at {p}."
+   "People say there's {m} in the till at {p}."
   ]
  },
  {
@@ -3935,7 +3935,7 @@
   "kind": "talk",
   "id": "say:ambush",
   "lines": [
-   "Stop right there! I know that you're carrying money. Give it to me!"
+   "Stop right there! I know you're carrying money. Give it to me!"
   ]
  },
  {
@@ -3973,7 +3973,7 @@
   "lines": [
    "to help put out the chairs / a covered dish",
    "to bring some food for the poor / a covered dish",
-   "to practise with the choir / a hymn book"
+   "to practice with the choir / a hymn book"
   ]
  },
  {
@@ -8973,7 +8973,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "A widow who runs an illegal numbers lottery. She remembers four hundred bets a day, so that the police never find anything in writing."
+  "bio": "A widow who runs an illegal numbers lottery. She remembers four hundred bets a day, so the police never find anything in writing."
  },
  {
   "kind": "person",
@@ -9337,7 +9337,7 @@
    "tools"
   ],
   "tally": {},
-  "bio": "The bank took her farm and put a picture of it on its calendar. She is learning to open safes from a library book, so that she can buy the farm back."
+  "bio": "The bank took her farm and put a picture of it on its calendar. She is learning to open safes from a library book, so she can buy the farm back."
  },
  {
   "kind": "person",
@@ -10262,7 +10262,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so that the neighbours will not find out."
+  "bio": "He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so the neighbors will not find out."
  },
  {
   "kind": "person",
@@ -10348,7 +10348,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "He signed for a neighbour's loan. The neighbour left for Oregon, and now Simon has to pay it."
+  "bio": "He signed for a neighbor's loan. The neighbor left for Oregon, and now Simon has to pay it."
  },
  {
   "kind": "person",
@@ -10600,7 +10600,7 @@
    }
   ],
   "say": "Nothing grows in my garden. Do you know anything about soil?",
-  "tell": "I want to grow my own beans, so that I don't have to buy any.",
+  "tell": "I want to grow my own beans, so I don't have to buy any.",
   "win": "ate the first beans from {his} own garden",
   "lose": "lost the garden in a dust storm"
  },
@@ -10635,7 +10635,7 @@
    }
   ],
   "say": "Stand still, and the bees won't sting you.",
-  "tell": "I want seven hives, so that I can sell honey at the market.",
+  "tell": "I want seven hives, so I can sell honey at the market.",
   "win": "sold eleven jars of honey",
   "lose": "found all the hives empty one morning"
  },
@@ -11036,7 +11036,7 @@
    }
   ],
   "say": "Do you listen to the radio after midnight? They let anybody sing then.",
-  "tell": "I want to sing on the radio, so that my aunt in Kansas can hear me.",
+  "tell": "I want to sing on the radio, so my aunt in Kansas can hear me.",
   "win": "sang on the radio and got two letters from listeners",
   "lose": "gave up the idea of singing on the radio"
  },
@@ -11192,7 +11192,7 @@
    }
   ],
   "say": "What do you pay for flour? If six of us buy it together, it's cheaper.",
-  "tell": "I want nine families to buy their food together, straight from the mill, so that it costs less.",
+  "tell": "I want nine families to buy their food together, straight from the mill, so it costs less.",
   "win": "drove the first load of cheap flour home for nine families",
   "lose": "could not get nine families to agree"
  },
@@ -11469,7 +11469,7 @@
    }
   ],
   "say": "I'm going to do one last job.",
-  "tell": "I want to rob one more bank, so that people remember me for something good.",
+  "tell": "I want to rob one more bank, so people remember me for something good.",
   "win": "robbed one more bank and got one more headline",
   "lose": "went to rob a bank, lost {his} nerve and left again"
  }

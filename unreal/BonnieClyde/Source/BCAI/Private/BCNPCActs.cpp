@@ -34,6 +34,9 @@ namespace
 		{ TEXT("porch"), NoAct, TEXT("fan_sit"), OurThings, TEXT("act_fan"), EBCActHold::Fist },
 		{ TEXT("unlock"), TEXT("unlock"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("serve"), TEXT("wipe"), NoAct, NoAct, NoAct, EBCActHold::None },
+		{ TEXT("count"), TEXT("count"), NoAct, NoAct, NoAct, EBCActHold::None },
+		{ TEXT("sketch"), TEXT("sketch"), NoAct, NoAct, NoAct, EBCActHold::None },
+		{ TEXT("cuffed"), TEXT("cuffed"), TEXT("cuffed_sit"), NoAct, NoAct, EBCActHold::None },
 		{ TEXT("write"), TEXT("write"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("eat"), NoAct, TEXT("eat"), NoAct, NoAct, EBCActHold::None },
 		{ TEXT("drink"), TEXT("drink"), NoAct, NoAct, NoAct, EBCActHold::None },
@@ -210,7 +213,7 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 	case EBCActHold::Rope:
 	{
 		// Over the head when the feet are down, under them when they are up; the clip has two jumps.
-		Rotation = FQuat(Across, UE_DOUBLE_PI * (1.0 + 4.0 * Turn)) * FRotationMatrix::MakeFromXZ(Across, FVector::UpVector).ToQuat();
+		Rotation = FQuat(Across, UE_DOUBLE_PI * (-1.0 - 4.0 * Turn)) * FRotationMatrix::MakeFromXZ(Across, FVector::UpVector).ToQuat();
 		const double Wide = FVector::Dist(Left.At, Right.At);
 		Scale = FVector(Wide / 80.0, 1.0, FMath::Clamp((Middle.Z - Floor) / 97.0, 0.5, 1.15));
 		break;

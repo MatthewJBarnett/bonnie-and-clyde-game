@@ -6,7 +6,7 @@ emma_parker|Emma Parker|woman_town|46|f|parker_house|parker_house|loyal proud pi
 ~ 1 .9 Careful schoolroom grammar, breaks off when a car slows down.
 # A bricklayer's widow who moved to her parents' street in Cement City and sewed overalls to raise her children. Bonnie won spelling prizes there. Since 1932 she has kept a packed bag by the door.
 * 0-6 home sleep; 6-9 home cook; 9-10 west_dallas_store shop; 10-17 home sew; 17-19 home eat; 19-22 home porch; 22-24 home sleep; 14-15 barrow_station talk wed; 9-12 west_dallas_church pray sun
-& cumie_barrow the other mother 30; nell_ortega neighbour, credit, comfort 60; eli_greer pastor 60; henry_barrow nods to him 25; walt_dunning takes his hat off to her 20; roy_teller parks at her corner -70; ida_moon gives her piecework 40; amory_sloane sat in his court -20; opal_reeves shut the door on her twice 5
+& cumie_barrow the other mother 30; nell_ortega neighbor, credit, comfort 60; eli_greer pastor 60; henry_barrow nods to him 25; walt_dunning takes his hat off to her 20; roy_teller parks at her corner -70; ida_moon gives her piecework 40; amory_sloane sat in his court -20; opal_reeves shut the door on her twice 5
 g Have you seen my daughter Bonnie? Is she eating properly?
 g The police park a car at the corner and watch my house. They think I can't see them.
 w Sit down and eat. I always cook enough for Bonnie and Clyde, in case they come.
@@ -30,11 +30,11 @@ y Clyde Barrow, I want you to bring my daughter home to me alive.
 ? item dress_cloth 1 | Could you bring me a bolt of cloth from a store? I want to make Bonnie a dress. | It's blue. That is Bonnie's favorite color. Thank you.
 
 cumie_barrow|Cumie Barrow|woman_town|58|f|barrow_station|barrow_station|loyal pious proud poor stubborn|essential base=80 family=clyde,buck from=1932-03
-@ Weathered, spectacles, sun bonnet, a Bible with a telephone cord wrapped round it to keep it shut.
+@ Weathered, spectacles, sun bonnet, a Bible with a telephone cord wrapped around it to keep it shut.
 ~ .92 .95 Plain, clipped, farm-bred. Love comes out as orders.
 # Raised seven children picking other people's cotton and living on a campground. Runs the family's telephone code: "red beans" means come tonight.
 * 0-5 home sleep; 5-8 home cook; 8-12 home wash; 12-14 home cook; 14-16 home sew; 16-17 west_dallas_store shop; 17-21 home porch; 21-24 home sleep; 9-12 west_dallas_church pray sun; 10-12 dallas_market shop fri
-& henry_barrow husband 85; emma_parker the other mother 35; eli_greer pastor 65; walt_dunning fair, for a policeman 35; bessie_tate trades eggs 45; tully_banks feeds him, scolds him 25; roy_teller hates the ground he parks on -75; cole_sutter what he did to her boy -95; nell_ortega neighbour 55; jeb_moon chases him out of the hen house -10; frank_hamer prays about him -30
+& henry_barrow husband 85; emma_parker the other mother 35; eli_greer pastor 65; walt_dunning fair, for a policeman 35; bessie_tate trades eggs 45; tully_banks feeds him, scolds him 25; roy_teller hates the ground he parks on -75; cole_sutter what he did to her boy -95; nell_ortega neighbor 55; jeb_moon chases him out of the hen house -10; frank_hamer prays about him -30
 g There are red beans on the stove. Sit down and eat some.
 g Wipe your feet before you come in. I just washed that floor.
 w You can sleep here whenever you need to. In return you'll help me with the washing and the hens.
@@ -62,7 +62,7 @@ henry_barrow|Henry Barrow|worker|59|m|barrow_station|barrow_station|loyal poor k
 ~ .82 .75 Long silences with a few words in.
 # Moved his house to West Dallas on a wagon, and lived under the wagon with his family until he could unload it. Sells gas to everybody, including the police who are hunting his sons.
 * 0-5 home sleep; 5-12 work pump; 12-13 home eat; 13-19 work pump; 19-21 home porch; 21-24 home sleep; 10-13 west_dallas_scrap wrench sat
-& cumie_barrow wife 90; tully_banks neighbour 25; otto_brandt taught by him to weld 50; emma_parker nods to her 30; jeb_moon lets him sleep in the lean-to 30; roy_teller fills his tank -60; mick_dolan domino partner 35; wiley_tubbs feels sorry for him 45
+& cumie_barrow wife 90; tully_banks neighbor 25; otto_brandt taught by him to weld 50; emma_parker nods to her 30; jeb_moon lets him sleep in the lean-to 30; roy_teller fills his tank -60; mick_dolan domino partner 35; wiley_tubbs feels sorry for him 45
 g Do you want the tank filled? You don't have to tell me where you're going.
 g The same two policemen have driven past here twice this morning.
 w Your tank's full. Keep your money.
@@ -92,7 +92,7 @@ eli_greer|Pastor Eli Greer|preacher|51|m|west_dallas_church|west_dallas_church|p
 * 0-5 home sleep; 5-6 home pray; 6-8 work sweep; 8-12 wd_camp talk; 12-13 parker_house eat; 13-15 hoover_camp heal; 15-17 home write; 17-19 west_dallas walk; 19-22 home read; 22-24 home sleep; 8-13 work preach sun; 13-16 barrow_station eat sun
 & cumie_barrow parishioner and general 65; nell_ortega co-conspirator in flour 70; emma_parker parishioner 60; walt_dunning friend 50; deacon_shaw music 60; wiley_tubbs listens to him properly 50; sister_odessa old choir-mates, argue by post 65; ida_moon counts on her 50; isaiah_booker the Row meets under his roof 65; josiah_pike debated him once, enjoyed it 30; mick_dolan wants his wall fixed 15; alma_reed alto 50
 g The chapel door has no lock. Anybody who needs a place to sleep may come in.
-g I bury the people nobody claims, so that they have a name on their grave. I had two this week.
+g I bury the people nobody claims, so they have a name on their grave. I had two this week.
 w I am glad to see you again. There is soup on the stove in the back.
 c You may come into the church. But I am angry with you, and I would rather not talk.
 m I sweep the chapel early, before I go down to the river camp. You can walk there with me.
@@ -102,7 +102,7 @@ r Leave that bucket where it is. It is catching the water from the roof.
 h Take some water before you go. Two people fainted in the service last Sunday.
 d Come inside and shut the door. The dust makes people sick here too.
 x You took four dollars out of my collection plate. It was given by people who have almost nothing.
-t I know that you helped that family. Thank you for doing it.
+t I know you helped that family. Thank you for doing it.
 k I had to dig a grave today for the man you killed. I would like you to come and look at it.
 p Go into the vestry and put on the choir robe that hangs there. The police will not look twice at a singer.
 q The county's book does not list everybody who is buried here. I keep a second book with the real names.
@@ -119,11 +119,11 @@ nell_ortega|Nell Ortega|woman_town|42|f|west_dallas_store|west_dallas_store|kind
 ~ .98 1 Texas flat with Spanish for counting and for swearing.
 # Gives half of West Dallas credit at her grocery, and has never closed the book on anybody. Born four streets away, like her brother and her father.
 * 0-6 home sleep; 6-13 work serve; 13-14 work eat; 14-19 work serve; 19-20 home write; 20-22 home porch; 22-24 home sleep; 5-6 dallas_market shop fri; 9-12 west_dallas_church pray sun
-& tomas_ortega brother 95; lupe_ortega sister-in-law 75; eli_greer co-conspirator in flour 70; emma_parker neighbour 60; cumie_barrow neighbour 55; clem_yoder fellow grocer, letters about beans 45; roy_teller will not serve him twice -60; harlan_whitlock his bank turned her down -45; tiny_mazur his mother's rice 40; adele_winslow pen pal in numbers 25; tully_banks owes her since 1931 -5
+& tomas_ortega brother 95; lupe_ortega sister-in-law 75; eli_greer co-conspirator in flour 70; emma_parker neighbor 60; cumie_barrow neighbor 55; clem_yoder fellow grocer, letters about beans 45; roy_teller will not serve him twice -60; harlan_whitlock his bank turned her down -45; tiny_mazur his mother's rice 40; adele_winslow pen pal in numbers 25; tully_banks owes her since 1931 -5
 g If you can't pay today, I'll write it down and you can pay me later. Most people do.
 g I have beans, flour and lard today. The bread comes on Fridays.
 w You don't have to pay today. The money you gave me covered my customers' debts for a month.
-c I know that you're a thief. Buy something or leave.
+c I know you're a thief. Buy something or leave.
 m The bread man came today. He brought a whole tray, so take some before it's gone.
 n I sleep upstairs. If you need me at night, knock softly, or you'll wake the whole street.
 o Seis, siete, ocho... Please wait. I'm counting the cans, and if I stop I have to start again.
@@ -159,7 +159,7 @@ h The sheets dry in an hour today. I can wash twice as many.
 d The dust got on six dozen clean sheets. Now I have to wash them all again.
 x Nobody in this camp has any money, and you still stole from us.
 t You helped my family. Thank you. My children know about it, and they'll remember it.
-k I heard that you killed a man. Don't ask me to wash the blood out of your shirt.
+k I heard you killed a man. Don't ask me to wash the blood out of your shirt.
 p The police are coming. Get into the big laundry basket, and I'll cover you with sheets.
 q A policeman sends me his shirts every Saturday with blood on the cuffs. He says it's from fishing. I don't believe him.
 + sm_driving_08 My husband Tomás came home from that deportation bus with no warning. I was so surprised I threw a wet sheet at him.
@@ -169,7 +169,7 @@ q A policeman sends me his shirts every Saturday with blood on the cuffs. He say
 ? item bandage 1 | My son stepped on a nail. Can you bring me a clean bandage for his foot? | Thank you. The cut is clean now, and he can walk.
 
 tomas_ortega|Tomás Ortega|worker|36|m|wd_camp|commerce_mine|brave loyal poor honest
-@ Mexican-American, wiry, coal-blue scar across the cheekbone, carries his birth certificate in oilcloth round his neck.
+@ Mexican-American, wiry, coal-blue scar across the cheekbone, carries his birth certificate in oilcloth around his neck.
 ~ .9 .95 Dry, soft, waits a beat before the joke.
 # Digs ore at the Lead and Zinc Mine six days a week and rides a freight train home for the seventh. Born in Dallas County, and carries the birth certificate because he keeps being asked for it.
 * 0-5 joplin_quarry sleep; 5-14 work dig; 14-16 joplin_saloon drink; 16-18 commerce_mine talk; 18-21 joplin_quarry eat; 21-24 joplin_quarry sleep; 0-6 home sleep sun; 6-9 home cook sun; 9-12 west_dallas_church sing sun; 12-18 wd_camp fish sun; 18-21 west_dallas_store eat sun; 21-24 joplin_quarry sleep sun
@@ -199,7 +199,7 @@ tully_banks|Tully Banks|worker|39|m|west_dallas_scrap|west_dallas_scrap|greedy g
 ~ 1.05 1.2 Auction-block patter, answers his own questions.
 # Runs a scrapyard where stolen cars are stripped, repainted and sold. Loves old Fords.
 * 0-7 home sleep; 7-12 work weld; 12-13 west_dallas_store eat; 13-19 work weld; 19-24 dallas_speakeasy drink; 9-14 kansas_racetrack watch sat; 9-13 home sleep sun
-& henry_barrow neighbour 30; cumie_barrow she feeds him 40; otto_brandt best customer, worst questions 25; sol_adler splits a load 25; nell_ortega owes her since 1931 20; knuckles_doyle cuts grates for him 25; mags_holloway wants her Buick 30; jeb_moon pays him in copper 15; roy_teller pays him off -25; hiram_stokes northern branch 35
+& henry_barrow neighbor 30; cumie_barrow she feeds him 40; otto_brandt best customer, worst questions 25; sol_adler splits a load 25; nell_ortega owes her since 1931 20; knuckles_doyle cuts grates for him 25; mags_holloway wants her Buick 30; jeb_moon pays him in copper 15; roy_teller pays him off -25; hiram_stokes northern branch 35
 g Do you have a car to sell? Bring it after dark, and I won't ask where you got it.
 g I can take a car apart in ninety minutes, and nobody will ever recognize it.
 w For you I'll do new plates, new paint and forged papers, and I'll do the papers free.
@@ -221,7 +221,7 @@ q I've got a blue Ford back there, and I tell buyers the axle's broken. It isn't
 ? item wire_cutters 1 | I steal scrap from the cement works at night, and they've put up a new wire fence. Get me a good pair of wire cutters. | These will go right through that fence. Thanks.
 
 wiley_tubbs|Wiley Tubbs|worker|57|m|home:west_dallas:south|cement_works|honest timid pious poor
-@ Grey all over with cement, thin coat, knotted handkerchief, looks at the ground as if he had dropped something.
+@ Gray all over with cement, thin coat, knotted handkerchief, looks at the ground as if he had dropped something.
 ~ .9 .8 Mild and halting, apologises to furniture.
 # Loads sacks at the cement works. Stole four sacks of railroad coal in January 1932 and still feels guilty. His sister left for Dallas at nineteen, married a rich man and has not written since.
 * 0-5 home sleep; 5-6 home eat; 6-12 work haul; 12-12.5 work eat; 12.5-17 work haul; 17-18 west_dallas_store shop; 18-20 home porch; 20-24 home sleep; 8-13 west_dallas_church sit sun; 15-17 revival_tent pray sat
@@ -240,7 +240,7 @@ t Nobody ever stood up for me before you did. Thank you.
 k Did the man you killed have a family? Somebody should tell them.
 p There's an empty cement hopper with a ladder inside it. They don't fill it on Tuesdays. Hide in there.
 q I had a sister with yellow hair. She went to Dallas and married a rich man, and I never heard from her again.
-+ sm_dustbowl_sins Somebody left a sack of coal on my step, with a ribbon on it. They must know that I once stole some, and they forgive me.
++ sm_dustbowl_sins Somebody left a sack of coal on my step, with a ribbon on it. They must know I once stole some, and they forgive me.
 > constance_whitlock I saw a rich lady at the chapel in a gray veil. Her cough sounded like our mother's. I think she may be my sister.
 > mick_dolan Mr. Dolan, our foreman, is sick. He coughs worse than any of us, and he hides it.
 ! lore trust:30 | I stole four sacks of coal from the railroad last winter, because we were freezing. I went to the depot to pay for them, but nobody there knew how to take my money.
@@ -301,7 +301,7 @@ ida_moon|Ida Moon|woman_town|34|f|hoover_camp|hoover_camp|poor kind brave honest
 ~ 1.05 .95 Plain and wry, Ohio in the vowels.
 # Cooks for the whole Riverbank camp. The children eat first. Assists Dr. Voss, and would make a good nurse.
 * 0-5 home sleep; 5-6 home haul; 6-11 home wash; 11-14 home cook; 14-16 dallas_mansion haul; 16-19 home cook; 19-22 home heal; 22-24 home sleep; 9-12 west_dallas_church sing sun
-& jeb_moon husband 35; irene_voss would follow her anywhere 65; lupe_ortega shares the kettle 60; alma_reed the kitchen door 50; cap_purdy keeps order with him 45; eli_greer flour 50; emma_parker piecework 45; june_hadley letters about nursing school 35; mags_holloway neighbours, arguing about smoke 30
+& jeb_moon husband 35; irene_voss would follow her anywhere 65; lupe_ortega shares the kettle 60; alma_reed the kitchen door 50; cap_purdy keeps order with him 45; eli_greer flour 50; emma_parker piecework 45; june_hadley letters about nursing school 35; mags_holloway neighbors, arguing about smoke 30
 g We owned a house with a porch before the crash. Now we live in this shack.
 g The children eat first. If you want some soup too, bring me something to put in it.
 w You can sleep in the corner by the stove pipe. It's the warmest place we have.
@@ -344,7 +344,7 @@ p The police are on the riverbank! Everybody start singing, and he can slip out 
 q I go to the station every day to meet the 10:05 train. I am waiting for my daughter.
 + sm_people_hooverville We got all sixty people out of this camp in thirty minutes. I am proud of every one of them.
 > jeb_moon Jeb Moon has no job, but he always has money for tobacco. I believe somebody is paying him, and I would like to know for what.
-> gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so that our people can climb on.
+> gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so our people can climb on.
 ! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.
 ? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
 

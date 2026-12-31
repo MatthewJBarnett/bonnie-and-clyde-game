@@ -15,13 +15,13 @@ lose lost the baby and put the cradle in the attic
 
 garden|.6|bees pie_prize content|tally:dug:4 dug;tally:dug:10 beans
 say Nothing grows in my garden. Do you know anything about soil?
-tell I want to grow my own beans, so that I don't have to buy any.
+tell I want to grow my own beans, so I don't have to buy any.
 win ate the first beans from {his} own garden
 lose lost the garden in a dust storm
 
 bees|.6|pie_prize hand_over content|tally:hives:3 one;tally:hives:7 honey
 say Stand still, and the bees won't sting you.
-tell I want seven hives, so that I can sell honey at the market.
+tell I want seven hives, so I can sell honey at the market.
 win sold eleven jars of honey
 lose found all the hives empty one morning
 
@@ -87,7 +87,7 @@ lose gave up the band and sold {his} banjo
 
 radio_voice|.7 stage|band photographs content|tally:numbers:4 ready;tally:broadcasts:1 air
 say Do you listen to the radio after midnight? They let anybody sing then.
-tell I want to sing on the radio, so that my aunt in Kansas can hear me.
+tell I want to sing on the radio, so my aunt in Kansas can hear me.
 win sang on the radio and got two letters from listeners
 lose gave up the idea of singing on the radio
 
@@ -111,7 +111,7 @@ lose gave up trying to win the pie contest
 
 co_op|.8 give|office class_night content|tally:members:4 four;tally:members:9 nine;cash:5000 truck
 say What do you pay for flour? If six of us buy it together, it's cheaper.
-tell I want nine families to buy their food together, straight from the mill, so that it costs less.
+tell I want nine families to buy their food together, straight from the mill, so it costs less.
 win drove the first load of cheap flour home for nine families
 lose could not get nine families to agree
 
@@ -153,7 +153,7 @@ lose found that nobody was interested in {his} old stories
 
 headlines2|.8 crook late|quiet_end far_town|tally:stickups:2 two;tally:banks:1 last
 say I'm going to do one last job.
-tell I want to rob one more bank, so that people remember me for something good.
+tell I want to rob one more bank, so people remember me for something good.
 win robbed one more bank and got one more headline
 lose went to rob a bank, lost {his} nerve and left again
 `);

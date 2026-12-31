@@ -3,7 +3,7 @@ import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,ju
 const C='2. Running';
 export default [
 mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringtown',{
- blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Dora has a farm far from Dallas, and she does not know that they are wanted.',
+ blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Dora has a farm far from Dallas, and she does not know they are wanted.',
  setup:{hour:9,weather:'heat',heat:0,character:'clyde',teleport:'boise_store',weapons:{shotgun:12,revolver:18}},
  stages:[
   cut('14 August 1932',[
@@ -21,7 +21,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   cut('',[shot('@nance',[-3,1.6,6],'@nance',4,`nance: Good morning. I'm Deputy Nance. Who does that Ford belong to? The police in Dallas are looking for one just like it.`,{near:'dust_farm',fov:36,to:[1.4,0,-1.5]}),
    shot('@bonnie',[.7,1.5,1.5],'@bonnie',4,`bonnie: It's my husband's, Deputy. He's getting dressed. Would you like some ice cream while you wait for him?`,{near:'dust_farm',fov:30})],
    {music:'tension',spawn:[ped('nance','deputy',F('dust_farm',-5,12),{name:'Deputy Carl Nance',faction:'civilian',essential:true})]}),
-  swap('bonnie',{objective:'Talk to the deputy, so that Clyde can leave the house by the back door'}),
+  swap('bonnie',{objective:'Talk to the deputy, so Clyde can leave the house by the back door'}),
   pick('Deputy Nance is waiting for Clyde. What does Bonnie talk to him about?',[
    ['flirt','Tease him about his mustache','',{st_nance_teased:true}],
    ['peaches','Ask him how the farmers here live with the drought','',{st_nance_listened:true},{sympathy:1}]]),
@@ -31,7 +31,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   talk(`nettie: Clyde Barrow! Is that who you've brought into my house, Bonnie?
    bonnie: I'm sorry, Aunt Dora. I should have told you the truth.
    nettie: Get out, both of you! And don't you hurt that man!`),
-  st('escort',{key:'nance',at:R('boise_church',0,2),objective:'Take the deputy with you, so that he cannot call for help. Put him in the car',inVehicle:true,checkpoint:true,weather:'duststorm',failIf:[{dead:'nance'},{vehicleDestroyed:'aunt_car'}],say:`nance: That's a dust storm coming. In a minute you won't be able to see the road.
+  st('escort',{key:'nance',at:R('boise_church',0,2),objective:'Take the deputy with you, so he cannot call for help. Put him in the car',inVehicle:true,checkpoint:true,weather:'duststorm',failIf:[{dead:'nance'},{vehicleDestroyed:'aunt_car'}],say:`nance: That's a dust storm coming. In a minute you won't be able to see the road.
    nance: Follow the fence on your left, one post after the other. It runs along the road.`}),
   st('minigame',{game:'race',opts:{mode:'blind',difficulty:1},objective:'Follow the fence posts through the storm'}),
   talk(`nance: Turn right at the church. You could have left me out there in the storm, Barrow. Why didn't you?
@@ -48,14 +48,14 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    clyde: Tell them the truth, Deputy. We'll be far away by then.
    nance: Thank you. And I'll give you some advice. Sell that car. People don't remember your face, but everybody remembers a new Ford V8.`),jump('done'),
   label('tied'),go('boise_church','Stop behind the church',{inVehicle:true}),
-  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:2,say:`nance: I'll have this knot open in ten minutes.
+  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:0,say:`nance: I'll have this knot open in ten minutes.
    clyde: That's all we need. Thank you for your help in the storm.`}),
   label('done'),
   cut('',[shot('boise_store',[-14,5,22],'boise_store',5,`bonnie: I liked Deputy Nance. We kidnapped him, and he still helped us.
     clyde: Your aunt will never let us come back.
     bonnie: I know. I shouldn't have lied to her.`,{to:[6,0,-4]})],{music:'explore'})],
  rewards:{money:0,sympathy:3,fame:8,items:{sandwich:2},unlock:{flags:{st_aunt:true}}},medals:[{id:'softly',text:'Nobody hurt',test:'noKills'},{id:'car',text:'Do not damage the Ford',test:'vehicleHealth>70'}],
- news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well.'}}),
+ news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said Clyde Barrow and Bonnie Parker had treated him well.'}}),
 
 mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  blurb:'Today Bonnie is twenty-two. She and Clyde have been sleeping in the car for weeks, and Clyde wants to give her a good day.',
@@ -75,7 +75,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('sneak',{at:I('fayetteville_store',3,-5),detectors:['brown'],failMessage:'The shop assistant has seen you.',objective:'Get into the office behind the store',spawn:[ped('brown','man_town',I('fayetteville_store',-2,-2),{name:'Shop assistant',behavior:'work',essential:true}),thing('gift_t','typewriter',I('fayetteville_store',3,-6),'Portable typewriter')],failIf:[{detected:true},{kills:1}]}),
   st('collect',{keys:['gift_t'],objective:'Take the typewriter, and leave ten dollars on the desk for it',onDone:{money:-10}}),jump('spa'),
   label('shoes'),go('fayetteville_store','Drive to Brown\'s Grocery, where they sell shoes',{checkpoint:true}),
-  use('@clerk','Ask about the red shoes','Buy the red shoes in the window',{hold:1,spawn:[ped('clerk','woman_town',I('fayetteville_store',0,-2),{name:'Shop girl',behavior:'work',essential:true}),thing('gift_s','flowers',I('fayetteville_store',2,-3),'Red shoes, size three')]}),
+  use('@clerk','Ask about the red shoes','Buy the red shoes in the window',{hold:0,spawn:[ped('clerk','woman_town',I('fayetteville_store',0,-2),{name:'Shop girl',behavior:'work',essential:true}),thing('gift_s','flowers',I('fayetteville_store',2,-3),'Red shoes, size three')]}),
   talk(`clerk: These are size three. Are they for a child?
    clyde: No, ma'am. They're for my girl. She's very small, and it's her birthday.`,{with:'clerk'}),
   st('collect',{keys:['gift_s'],objective:'Take the shoes and pay for them',onDone:{money:-6}}),
@@ -99,7 +99,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   talk(`colonel: Wonderful! I saw you in "The Desert Bride", Miss Lamarr!`)]],
    ['st_honeymoon',[talk(`Hotel photographer: Please smile, Mr. and Mrs. Sale! This picture is for our wedding page!
    Hotel photographer: It will be in the newspaper on Saturday, sir! All your friends will see it!`),
-  st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know that you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
+  st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
    [talk(`Laundress: Sit down, dear. I've washed and dried your dress. I didn't ask who you are, and I won't.
    Laundress: But a detective is outside, looking at your car. Leave by the back door, through the coal cellar.`),
   go(B('hot_springs',-6,8),'Leave the hotel through the coal cellar',{onFoot:true})]),
@@ -133,7 +133,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
-  go(R('eastham_farm',-80),'Drive to the fence of the prison farm. This time, do not turn round',{inVehicle:true,checkpoint:true}),
+  go(R('eastham_farm',-80),'Drive to the fence of the prison farm. This time, do not turn around',{inVehicle:true,checkpoint:true}),
   cut('Clyde remembers: Eastham prison farm, 1931',[
    shot('eastham_farm',[-50,9,60],'eastham_farm',5,`clyde: They woke us before it was light, and we had to run two miles to the cotton field. The guards rode behind us on horses, with whips.`,{to:[20,-4,-10],lookUp:2}),
    shot('@capn',[1.4,2,3],'@capn',4,`capn: Every man picks two hundred pounds of cotton today! If you pick less, Barrow, you'll be whipped!`,{near:'eastham_farm',fov:36})],
@@ -144,14 +144,14 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
    old_aubrey: I've stopped counting. I'm in for life, so I'll never get out of here.`,{with:'old_aubrey'}),
   pick('A new prisoner, still a boy, has collapsed in the heat. Only the captain has water, and he does not allow anybody to help.',[
    ['water','Bring the boy some water','water',{st_gave_water:true}],
-   ['sack','Put some of your own cotton in the boy\'s sack, so that he is not whipped','cotton',{st_gave_cotton:true}]]),
+   ['sack','Put some of your own cotton in the boy\'s sack, so he is not whipped','cotton',{st_gave_cotton:true}]]),
   label('water'),st('collect',{keys:['water'],objective:'Take the captain\'s cup of water'}),
   st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Bring the water to the boy without being seen',failIf:[{detected:true}],onFail:{flags:{st_took_the_bat:true}}}),
-  use('@fell_boy','Hold his head up','Give the boy the water',{hold:2,say:`fell_boy: They'll whip you if they see you helping me.
+  use('@fell_boy','Hold his head up','Give the boy the water',{hold:0,say:`fell_boy: They'll whip you if they see you helping me.
    clyde: They whip us anyway. Drink.`}),
   ...branch([['st_took_the_bat',cut('',[shot('@capn',[1.2,1.6,2.4],'@capn',5,`capn: Barrow! Put that cup down and come here! Everybody else, stop working and watch what happens to a man who disobeys me!`,{near:'eastham_farm',fov:32}),shot('eastham_farm',[-30,12,50],'eastham_farm',4,`old_aubrey: Look at his hat, son. Just keep looking at his hat.`,{lookUp:1})],{flash:'white',music:'sorrow'})]]),
   jump('night'),
-  label('cotton'),use('@fell_boy','Fill the boy\'s sack','Give the boy some of your cotton',{hold:3,say:`fell_boy: But that's yours. Now you don't have enough.
+  label('cotton'),use('@fell_boy','Fill the boy\'s sack','Give the boy some of your cotton',{hold:0,say:`fell_boy: But that's yours. Now you don't have enough.
    clyde: You need it more than I do. I know what the whip feels like.`}),
   label('night'),
   cut('',[shot('eastham_farm',[5,1.5,9],'@old_aubrey',5,`old_aubrey: There's one prisoner who hurts the young ones at night, when the guards aren't looking. He has hurt you too, Clyde. I know that.
@@ -190,7 +190,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
    ['hymn','"Hymn 212, third verse." Pastor Greer\'s hymn book tells them the place','',{st_note_hymn:true}],
    ['plain','"Sharecropper Row, third dirt road, at dark." Everybody can understand it, and so can the police','',{st_note_plain:true}]]),
   st('enter',{vehicle:'note_car',seat:1,objective:'Get in the car. Clyde drives, and Bonnie throws the bottle'}),
-  use(R('barrow_station',0),'Throw the bottle','Drive slowly past the Barrow gas station and throw the bottle into the yard',{hold:.4,inVehicle:true,radius:14,checkpoint:true,spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,2),'cumie_barrow'),ped('stake','deputy',R('barrow_station',-45,5),{name:'Plain-clothes man',faction:'civilian',essential:true}),parked('stake_car','ford_police','barrow_station',-50)]}),
+  use(R('barrow_station',0),'Throw the bottle','Drive slowly past the Barrow gas station and throw the bottle into the yard',{hold:0,inVehicle:true,radius:14,checkpoint:true,spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,2),'cumie_barrow'),ped('stake','deputy',R('barrow_station',-45,5),{name:'Plain-clothes man',faction:'civilian',essential:true}),parked('stake_car','ford_police','barrow_station',-50)]}),
   talk(`cumie: Henry! I'm going to cook red beans tonight! Tell everybody that I'm cooking red beans!`,{with:'cumie'}),
   ...branch([['st_note_plain',talk(`bonnie: Clyde, one of the policemen has found the bottle! He's reading my message!
    clyde: Then he knows where our families are going. We have to lead him somewhere else. Hold on!`)],['st_note_hymn',talk(`stake: There's a message in this bottle, Mrs. Barrow. "Hymn 212, third verse." What does that mean?
@@ -201,7 +201,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
    shot('@emma',[1,1.5,2],'@bonnie',5,`emma: Let me look at you. There's a hole in your stocking. Come here, I'll mend it.`,{near:'sharecropper_row',fov:32})],
    {music:'romance',teleport:'sharecropper_row',spawn:[who('emma','Emma Parker','woman_town',F('sharecropper_row',3,12),'emma_parker'),ped('billie','woman_town',F('sharecropper_row',5,13),{name:'Billie Jean',essential:true}),who('henry_b','Henry Barrow','farmer',F('sharecropper_row',-4,12),'henry_barrow'),prop('fire','campfire',F('sharecropper_row',0,14)),thing('beans','red_beans',F('sharecropper_row',-3,15),'Pot of red beans'),parked('fam_car','ford_model_a','sharecropper_row',12)],place:[act('bonnie',F('sharecropper_row',2,14),'emma')]}),
   st('collect',{keys:['beans'],objective:'Eat supper with the families',checkpoint:true}),
-  use('@emma','Sit with Mama','Talk to your mother',{hold:1}),
+  use('@emma','Sit with Mama','Talk to your mother',{hold:0}),
   jump('knows','st_told_emma'),
   talk(`emma: You told me you were selling cosmetics in Houston, Bonnie.
    emma: I called that company in Houston. It doesn't exist. Then I saw your name in the newspaper, next to Clyde's.
@@ -261,7 +261,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
    shot('hoover_camp',[-20,10,30],'hoover_camp',4,'',{lookUp:1})],{flash:'gunshot',spawn:[ped('jessup','man_town',R('hoover_camp',22,5),{name:'Dale Jessup',behavior:'scripted',essential:true})],place:[act('jessup',R('hoover_camp',24,4),'clyde','talk')]}),
   st('escape',{heatBelow:1,heat:3,objective:'The man has been shot. Drive away with W.D.',music:'chase',checkpoint:true,say:`wd_jones: Is he dead, Clyde? We both had our guns out. Was it me? Did I shoot him?
    clyde: I don't know, W.D. Look at the road, not at me.`}),
-  use(B('cotton_gin',0,10),'Look under the car seat','Stop behind the cotton gin and look at the car',{hold:2,music:'sorrow'}),
+  use(B('cotton_gin',0,10),'Look under the car seat','Stop behind the cotton gin and look at the car',{hold:0,music:'sorrow'}),
   talk(`clyde: There's a baby's rattle under the seat, with a ribbon round it. It was a Christmas present.
    wd_jones: I want to go home, Clyde. I want to go home to my mother.
    clyde: You can't go home now. The man is dead, and people saw you. They'll look for you, the same as they look for us.`),
@@ -270,8 +270,8 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
    clyde: It's dangerous, W.D. The police are at the house. But I'd like to do it.`),
   pick('What do you do with the rattle?',[
    ['return','Drive back, and leave it where the man\'s wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
-   ['keep','Leave it in the car, and burn the car so that nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
-  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
+   ['keep','Leave it in the car, and burn the car so nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
+  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:0,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbor',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
    clyde: No, ma'am. I found this on the road.
    mourner_1: That's the rattle for the baby! Dale bought it yesterday!
    mourner_0: Did you see the men who shot him?

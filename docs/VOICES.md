@@ -173,10 +173,30 @@ Not part of the final list of 50. Fourteen sentences for `st_33_sailes_road`, af
 | `st_33_sailes_road` | Newspaper, page nine | proud, mocking | Raymond Hamilton told this newspaper from his cell: "Clyde took the money back from me, so I told the police how he thinks, and where he hides." |
 
 ## Third list: the 200 most heard lines of the street
-Record these after the story. They are what a player hears over and over on a street: hellos, weather, people who are frightened, police. A few library voices are enough: two men and two women for the street, one storekeeper of each sex, one older deputy, one young policeman, a preacher, a homeless man. Nobody imitates a real person. Speak plainly, with a light Texas sound at most.
-- Where two speakers stand with a "/", record the line twice, once by a man and once by a woman, and put `_man` or `_woman` after the file name. The game cannot choose between the two yet, because short lines have no sound at all: that needs a small addition in `BCVoiceLines.cpp`.
-- Only lines without a placeholder are here. If a text changes, its file name changes: `node assets-src/audio/line-id.mjs "text"`.
-- Not in this list: news of the month (heard once), the ten playable characters, the marshal of Grapevine and the shouts in `BCLawMan.cpp`.
+Record these after the story: hellos, weather, people who are frightened, police. **The list is `assets-src/audio/recordings/street_lines.json`**, made by `node assets-src/audio/street-lines.mjs`: 200 lines, 333 recordings (13295 characters), because most lines are said by a man and by a woman. Each entry has `file`, `kind`, `text`, `mood` and `moment`.
+
+**File names:** `vo_<hash>_<kind>.wav`, for example `vo_63dfbcdb_man.wav`. Put them where the story goes (branch `voices`, `recordings/`), then run `voices.mjs`. Every file works alone: a line without one is murmured. When a text changes, run `street-lines.mjs` again: what is on the list stays as long as the game says it.
+
+**Thirteen library voices**, one a kind. Plain speech, a light Texas sound at most. Nobody imitates a real person. Hamer, Ivy Methvin and the parents of the Barrows and Bonnie are in the table only because short lines of theirs would use this kind; the voices they have in the story stay theirs.
+| Kind | Who | Sound | Recordings | Residents |
+|---|---|---|---|---|
+| `man` | men of 30 to 57 | about 40, plain, friendly | 46 | marco_bellini, deacon_shaw, sol_adler, knuckles_doyle, cecil_monroe, tiny_mazur, arlo_finney, clem_yoder, roscoe_finn, hollis_finch, septimus_clore, slim_dawkins, royce_caldwell, jack_rusk, leland_frye, cole_sutter |
+| `young_man` | men under 30 | 20 to 25, quick, light | 24 | passers-by only |
+| `old_man` | men from 58 | about 68, slow, a little hoarse | 25 | moses_tate, harlan_whitlock, anton_lindqvist, ellis_grover, amory_sloane, ned_ferris, silas_crane, homer_stiles, auguste_lemoine, axel_larsen, abner_hobbs, henry_barrow |
+| `farmer` | farmers and moonshiners | about 50, dry, slow | 22 | dell_harker, horace_pell, john_cole, ivy_methvin, remy_thibodeaux, hob_fitch, zeke_malloy, otto_feller, wilbur_teague, isaiah_booker, hank_dillard |
+| `worker` | workers | about 35, rough, tired | 24 | lonnie_tate, gus_halloran, otto_brandt, wes_tolliver, sparks_delgado, stan_kowalski, josef_nowak, hiram_stokes, earl_dunaway, calvin_tate, tomas_ortega, tully_banks, wiley_tubbs, mick_dolan |
+| `woman` | women of 30 to 57 | about 40, warm, busy | 56 | opal_reeves, bessie_tate, constance_whitlock, alma_reed, irene_voss, mabel_dunning, hattie_yoder, mary_beecham, adele_winslow, lena_ostrander, rosa_canfield, ava_methvin, lucille_broussard, della_bright, effie_maddox, ruby_lamar, josie_kemp, viola_crabtree, nora_lyle, grace_brown, ola_benton, mae_caldwell, cora_pritchard, pearl_washington, emma_parker, nell_ortega, lupe_ortega, ida_moon, mags_holloway |
+| `young_woman` | women under 30 | 20 to 25, clear, lively | 31 | lila_fontaine, hazel_quinn, prudence_tuttle, june_hadley, dot_kimball, fern_ottley, cricket_malloy, dixie_rowe, lou_holloway |
+| `old_woman` | women from 58 | about 68, soft, firm | 26 | minna_vogel, orpha_teel, maud_ketchum, sister_odessa, ada_pruitt, granny_fitch, oma_feller, augusta_bell, birdie_malone, vesper_tull, cumie_barrow |
+| `country_woman` | women from the country | about 45, shy, low | 24 | passers-by only |
+| `preacher` | preachers | about 50, carries across a street | 9 | josiah_pike, eli_greer |
+| `hobo` | men without a home | about 45, quiet, ashamed | 9 | jeb_moon, cap_purdy |
+| `policeman` | police under 42 | about 30, correct, nervous when it gets loud | 19 | lon_beecham, wade_corley |
+| `deputy` | police from 42 | about 50, low, calm | 18 | walt_dunning, roy_teller, amos_kern, orrin_maddox, orval_stubbs, frank_hamer |
+
+**In the game.** The server chooses the kind from sex, age and trade (`GetVoiceKind` in `BCNPCCharacter.cpp`, the same rule as `kindOf` in `voice-kinds.mjs`). If a kind lacks a line, a similar one of the same sex lends its voice (`FindKind` in `BCVoiceLines.cpp`). The sound comes from the mouth and fades with distance. At most three people are heard within 25 m of a player, for all players the same; the others can be read. The ages of residents are in `src/content/residents`; other people have the age of their body.
+
+Not in this list: news of the month (heard once), lines with a name in them, the residents' own conversations, the ten playable characters.
 
 ### How often a moment comes, and how soon a line returns
 "Before" is the lines in the data + the old lines in `BCBarks.cpp`, which are gone. "Now" is lines for always + lines for some people, places or months. "Times" is an estimate from the chances and rest times in the code, for two hours on a busy street; nobody has measured it in the game. The game now remembers the last 160 lines and takes one that was not said lately, so a line comes back only when the others have been used. A person who has said hello is quiet for 4 to 7 minutes (before: a new try every 12 to 40 seconds).
@@ -204,205 +224,76 @@ Record these after the story. They are what a player hears over and over on a st
 | Police have lost you | `police lost` | 3 + 3 | 12 | 8 | not in two hours |
 | Police search | `police search` | 3 + 3 | 12 | 15 | 96 minutes |
 
-| No. | Moment | Speaker | Mood | Text | File |
-|---|---|---|---|---|---|
-| 1 | greet | older man / middle-aged woman | calm, friendly | Hello. I haven't seen you in town before. | `vo_63dfbcdb` |
-| 2 | greet | young man / young woman | calm, friendly | Hello there. Are you staying in town or passing through? | `vo_3bf6994a` |
-| 3 | greet | old farmer / country woman | calm, friendly | Hello. Are you looking for somebody? | `vo_b3fb53a9` |
-| 4 | greet | worker / older woman | calm, friendly | Excuse me, do you know what time it is? | `vo_52f7d038` |
-| 5 | greet | older man / middle-aged woman | calm, friendly | Hello. Nice to see a new face here. | `vo_568175bc` |
-| 6 | greet | young man / young woman | calm, friendly | Do you need directions? I've lived here all my life. | `vo_5ca03b14` |
-| 7 | greet | old farmer / country woman | calm, friendly | Hello. The cafe has good pie, if you're hungry. | `vo_e1dc8311` |
-| 8 | greet | worker / older woman | calm, friendly | Hello. How are you today? | `vo_ba38af1e` |
-| 9 | greet | older man / middle-aged woman | calm, friendly | If you're looking for work, there isn't any here. I've asked everywhere. | `vo_dc6de38c` |
-| 10 | greet | young man / young woman | calm, friendly | Hello. You can sit down here, if you like. I don't mind company. | `vo_f0507419` |
-| 11 | greet | old farmer / country woman | calm, friendly | I'm sorry, I thought you were somebody I know. | `vo_941eb4a1` |
-| 12 | greet | worker / older woman | calm, friendly | Have you come far? | `vo_8bc9fdd2` |
-| 13 | greet | older man / middle-aged woman | calm, friendly | Hello. Can I help you? | `vo_7a72dff7` |
-| 14 | greet | young man / young woman | calm, friendly | Good morning. | `vo_575b1d3a` |
-| 15 | greet | man, about forty | calm, friendly | I've walked all over town today, and nobody needs a carpenter. | `vo_3a7370d4` |
-| 16 | greet | young woman | calm, friendly | I'm waiting for my sister. Have you seen a lady in a green hat? | `vo_de4d4da6` |
-| 17 | greet | old farmer | calm, friendly | Hello. I've driven in to sell my eggs. | `vo_4fe86424` |
-| 18 | greet | worker, tired | calm, friendly | I just finished my shift. I'm going home to sleep. | `vo_78352d08` |
-| 19 | greet | banker, stiff | calm, friendly | Good day. I'm sorry, I'm late for a meeting. | `vo_b0e1aa40` |
-| 20 | greet | waitress, young | calm, friendly | My feet hurt. I have to stand all day in this job. | `vo_2026e34b` |
-| 21 | greet | country woman, older | calm, friendly | Hello. Would you like to buy some butter? I made it yesterday. | `vo_82800b3d` |
-| 22 | greet | young man / young woman | calm, friendly | Hello. You should wear a warmer coat in this weather. | `vo_17a49a89` |
-| 23 | greet | old farmer / country woman | calm, friendly | Hello. Come and stand in the shade. It's cooler here. | `vo_e2f22626` |
-| 24 | greet | worker / older woman | calm, friendly | Good morning. Did you sleep well? | `vo_79a70bee` |
-| 25 | greet | man, about forty | calm, friendly | Would you have a match? Mine are wet. | `vo_b369d7f1` |
-| 26 | greet | young woman | calm, friendly | Hello. I only came out to buy thread, and now I've bought soap too. | `vo_a67ad191` |
-| 27 | greet_night | old farmer / country woman | quiet | Good evening. | `vo_9e17682e` |
-| 28 | greet_night | worker / older woman | quiet | Good evening. It's late to be out walking. | `vo_3961628c` |
-| 29 | greet_night | older man / middle-aged woman | quiet | I always take a walk after supper. | `vo_1d92b539` |
-| 30 | greet_night | young man / young woman | quiet | If you want a train, the station's closed until morning. | `vo_09bafb67` |
-| 31 | greet_night | old farmer / country woman | quiet | Good evening. I'm just locking up. | `vo_7e93da6d` |
-| 32 | greet_night | worker / older woman | quiet | Oh! You frightened me. I didn't see you there. | `vo_e456c0fd` |
-| 33 | greet_night | older man / middle-aged woman | quiet | Good evening. Do you know if the cafe's still open? | `vo_5855e23b` |
-| 34 | greet_night | young man / young woman | quiet | I'm on my way home from work. I work late on weekdays. | `vo_31711490` |
-| 35 | greet_night | old farmer / country woman | quiet | Good evening. Do you live near here? | `vo_e618bfc7` |
-| 36 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Good day. What would you like? | `vo_f5871bb0` |
-| 37 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Come in. Have a look around, and ask me if you need anything. | `vo_50fafd79` |
-| 38 | greet | storekeeper, man / storekeeper, woman | friendly, at work | If you can't see what you want, I may have it in the back. | `vo_9753186e` |
-| 39 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Hello. I'll be with you in a minute. | `vo_ed80d149` |
-| 40 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Hello. How can I help you today? | `vo_2968e7a2` |
-| 41 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Come in. You're my first customer this hour. | `vo_32ad99d5` |
-| 42 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Take your time. I'm not busy. | `vo_2aea2df3` |
-| 43 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Is there anything special you're looking for? | `vo_1cfb7b14` |
-| 44 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Hello. Are you paying cash, or shall I write it down? | `vo_21433780` |
-| 45 | greet | bank teller, man | friendly, at work | Good morning. Are you here to make a deposit? | `vo_0586b8d8` |
-| 46 | greet | storekeeper, older woman | friendly, at work | We have fresh bread today, and canned beans for a nickel. | `vo_5eb5218f` |
-| 47 | greet | waitress | friendly, at work | Sit anywhere you like. I'll bring you a menu. | `vo_224b6cb7` |
-| 48 | greet | desk clerk, man | friendly, at work | Good evening. What name should I write down? | `vo_0977edc7` |
-| 49 | greet | storekeeper, man / storekeeper, woman | friendly, at work | You can lock the garage from the inside, if you want to. | `vo_793138b9` |
-| 50 | greet | garage man | friendly, at work | What can I do for you? Is something wrong with your car? | `vo_60c1d131` |
-| 51 | greet | gunsmith, man | friendly, at work | Are you hunting rabbits, or something bigger? | `vo_c7b38d38` |
-| 52 | greet | doctor, older man | friendly, at work | Good day. What's wrong with you? | `vo_3b245401` |
-| 53 | greet | storekeeper, man / storekeeper, woman | friendly, at work | Do you need a new outfit? I can make you look like a different person. | `vo_925e1e33` |
-| 54 | greet_night | storekeeper, man / storekeeper, woman | tired, friendly | Good evening. What can I get you? | `vo_faeeada7` |
-| 55 | greet_night | storekeeper, man / storekeeper, woman | tired, friendly | Come in. I'm open a little longer tonight. | `vo_54458c62` |
-| 56 | greet_night | storekeeper, man / storekeeper, woman | tired, friendly | You may be my last customer today. What do you need? | `vo_f5ced5cc` |
-| 57 | greet | older deputy | official, not unfriendly | Good day. Are you folks just passing through? | `vo_4c822967` |
-| 58 | greet | young policeman | official, not unfriendly | Drive slowly through town, please. There's a school here. | `vo_905460c7` |
-| 59 | greet | older deputy | official, not unfriendly | Good day. Is everything all right? | `vo_0ee54c19` |
-| 60 | greet | young policeman | official, not unfriendly | Hello. If you see anything strange, tell me about it. | `vo_b4a35e0b` |
-| 61 | greet | older deputy | official, not unfriendly | Don't leave your car unlocked. We've had three stolen this month. | `vo_692b174e` |
-| 62 | greet | young policeman | official, not unfriendly | Do you live here, or are you visiting? | `vo_0a1ed059` |
-| 63 | greet | older deputy | official, not unfriendly | Please keep moving. Don't block the sidewalk. | `vo_df2df300` |
-| 64 | greet | young policeman | official, not unfriendly | Hello. I'm on duty until ten tonight. | `vo_4b064241` |
-| 65 | greet | older deputy | official, not unfriendly | We've had some trouble with thieves, so watch your wallet. | `vo_1a61e180` |
-| 66 | greet | young policeman | official, not unfriendly | You can't park in front of the bank any more. It's a new rule. | `vo_643efec4` |
-| 67 | greet | older deputy | official, not unfriendly | Good morning. Is everything all right here? | `vo_cfb35339` |
-| 68 | greet | young policeman | official, not unfriendly | Good morning. I've just come on duty. | `vo_be3242b8` |
-| 69 | greet_night | older deputy | official | Good evening. What are you doing out so late? | `vo_c21457c9` |
-| 70 | greet_night | young policeman | official | Go home, please. It's late. | `vo_577b8dd7` |
-| 71 | greet_night | older deputy | official | Good evening. I'm checking that all the doors are locked. | `vo_39f811af` |
-| 72 | greet_night | young policeman | official | Good evening. Are you on your way home? | `vo_0113dcd0` |
-| 73 | beg | homeless man, young | ashamed, low | Can you spare a dime? I haven't eaten since yesterday. | `vo_0d8e40bb` |
-| 74 | beg | homeless man, old | ashamed, low | Excuse me, do you have any food you don't need? | `vo_432efd54` |
-| 75 | beg | homeless man, young | ashamed, low | I used to have my own business. Now I'm asking strangers for money. | `vo_ddd898c6` |
-| 76 | beg | homeless man, old | ashamed, low | Do you have any work for me? I'll do anything. | `vo_081c206f` |
-| 77 | beg | homeless man, young | ashamed, low | Could you spare a nickel for a cup of coffee? | `vo_e04638e7` |
-| 78 | beg | homeless man, old | ashamed, low | I can sharpen your knives, if you'll give me a dime. | `vo_4fe879ec` |
-| 79 | beg | homeless man, young | ashamed, low | I'm trying to get home to my family. Can you help me? | `vo_3afbadf7` |
-| 80 | beg | homeless man, old | ashamed, low | I'm sorry to ask you, but I'm hungry. | `vo_798075b9` |
-| 81 | beg | homeless man, young | ashamed, low | I lost my job in the spring. Could you help me a little? | `vo_2204212b` |
-| 82 | preach | preacher | loud, across the street | God sees what you do, even when the police don't! Repent! | `vo_3c7cb724` |
-| 83 | preach | preacher | loud, across the street | Come in and pray with us! Everybody's welcome! | `vo_ab3ae956` |
-| 84 | preach | preacher | loud, across the street | Are you hungry? We have soup at the church, and you don't have to pray for it! | `vo_6522df26` |
-| 85 | preach | preacher | loud, across the street | Love your neighbor! He's as poor as you are! | `vo_6a5408e6` |
-| 86 | preach | preacher | loud, across the street | Leave the whiskey alone, and go home to your children! | `vo_9a351fb8` |
-| 87 | preach | preacher | loud, across the street | The Lord hasn't forgotten you! Don't you forget him! | `vo_9ff0c9bb` |
-| 88 | preach | preacher | loud, across the street | You can lose your farm and still keep your soul! | `vo_2b91596b` |
-| 89 | preach | preacher | loud, across the street | There's a service on Sunday at ten! Come as you are! | `vo_08785ce7` |
-| 90 | preach | preacher | loud, across the street | Thou shalt not kill! Thou shalt not steal! | `vo_f446985e` |
-| 91 | rain | old farmer / country woman | plain | At last! It hasn't rained here in weeks. | `vo_1199408a` |
-| 92 | rain | worker / older woman | plain | The roof's leaking at home. I left buckets everywhere. | `vo_069a434c` |
-| 93 | rain | older man / middle-aged woman | plain | This rain's good for the cotton. | `vo_71abba27` |
-| 94 | rain | young man / young woman | plain | I forgot my umbrella, of course. | `vo_20daa259` |
-| 95 | rain | old farmer | plain | I hope it rains all week. My field needs it. | `vo_66ae67e1` |
-| 96 | rain | worker / older woman | plain | Come and stand under the awning until it stops. | `vo_e9821dbf` |
-| 97 | heat | older man / middle-aged woman | worn out | The ice man's sold everything. There won't be any more until tomorrow. | `vo_4d59e66e` |
-| 98 | heat | young man / young woman | worn out | It's too hot to walk. I'm going to sit down for a while. | `vo_b3483b44` |
-| 99 | heat | old farmer / country woman | worn out | It was still ninety degrees at midnight. | `vo_5073c926` |
-| 100 | heat | worker / older woman | worn out | Have you got any water? I feel dizzy. | `vo_6974c87b` |
-| 101 | heat | older man / middle-aged woman | worn out | Don't touch that car. The metal will burn your hand. | `vo_4c7da4d6` |
-| 102 | heat | young man / young woman | worn out | I've never known it as hot as this. | `vo_4fecdced` |
-| 103 | cold | old farmer / country woman | shivering | I can see my own breath. | `vo_7acc6ec9` |
-| 104 | cold | worker / older woman | shivering | I can't feel my fingers. | `vo_976bce89` |
-| 105 | cold | older man / middle-aged woman | shivering | We're all sleeping in the kitchen, because of the stove. | `vo_319404fe` |
-| 106 | cold | young man / young woman | shivering | Have you got gloves? You'll need them today. | `vo_865f196e` |
-| 107 | cold | old farmer / country woman | shivering | I put newspaper in my shoes. It keeps my feet warm. | `vo_d993178f` |
-| 108 | dust | worker / older woman | coughing, hurried | There's a dust storm coming! Get indoors! | `vo_416bd092` |
-| 109 | dust | older man / middle-aged woman | coughing, hurried | I can't see the other side of the street! | `vo_b91e7dfe` |
-| 110 | dust | young man / young woman | coughing, hurried | Cover your mouth, or you'll be coughing all night! | `vo_dd7bcb1e` |
-| 111 | dust | old farmer / country woman | coughing, hurried | Hold on to me, so we don't lose each other! | `vo_42e7e3af` |
-| 112 | dust | worker / older woman | coughing, hurried | Close the windows! It gets into everything! | `vo_46d9b0b8` |
-| 113 | bye | older man / middle-aged woman | friendly | I have to go home and cook supper. | `vo_63956532` |
-| 114 | bye | young man / young woman | friendly | I have to get back to work. Goodbye. | `vo_8bc97371` |
-| 115 | bye | old farmer / country woman | friendly | Goodbye. Take care of yourself. | `vo_e6118632` |
-| 116 | bye | worker / older woman | friendly | It was nice talking to you, but I have to go. | `vo_2c279f09` |
-| 117 | bye | older man / middle-aged woman | friendly | I'm sorry, I really have to go now. | `vo_006db504` |
-| 118 | tip_clear | young man / young woman | low | I haven't seen any police today. | `vo_d84f0bd7` |
-| 119 | tip_clear | old farmer / country woman | low | There aren't any police here now, but they do come by. | `vo_fd728007` |
-| 120 | tip_clear | worker / older woman | low | It's quiet. I haven't seen a police car for hours. | `vo_53bd6ad2` |
-| 121 | tip_clear | older man / middle-aged woman | low | I don't think there are any police near here. | `vo_075be3bc` |
-| 122 | nearmiss | young man / young woman | shocked, shouted | You nearly ran me over! | `vo_d68d17e7` |
-| 123 | nearmiss | old farmer / country woman | shocked, shouted | Watch where you're driving! | `vo_d736a4be` |
-| 124 | nearmiss | worker / older woman | shocked, shouted | Look out! | `vo_70e3c2d5` |
-| 125 | nearmiss | older man / middle-aged woman | shocked, shouted | Slow down! There are people walking here! | `vo_98edd7e8` |
-| 126 | nearmiss | young man / young woman | shocked, shouted | You could have killed me! | `vo_78e6805b` |
-| 127 | nearmiss | old farmer / country woman | shocked, shouted | Are you trying to hit me? | `vo_bebfc320` |
-| 128 | nearmiss | worker / older woman | shocked, shouted | Get off the sidewalk! | `vo_54fded2c` |
-| 129 | nearmiss | older man / middle-aged woman | shocked, shouted | Look at the road when you drive! | `vo_022b4824` |
-| 130 | nearmiss | young man / young woman | shocked, shouted | Stop! There's a child here! | `vo_af867094` |
-| 131 | gawk | old farmer / country woman | alarmed | That wasn't thunder. Those were gunshots. | `vo_c0014087` |
-| 132 | gawk | worker / older woman | alarmed | Somebody should call the police. | `vo_d9aa51a3` |
-| 133 | gawk | older man / middle-aged woman | alarmed | What's happening over there? Is somebody hurt? | `vo_2dfa5ec6` |
-| 134 | gawk | young man / young woman | alarmed | Did you hear that? It came from over there. | `vo_42129682` |
-| 135 | gawk | old farmer / country woman | alarmed | Everybody's running. What's going on? | `vo_71682563` |
-| 136 | gawk | worker / older woman | alarmed | Is that a fire, or an accident? | `vo_94069e2b` |
-| 137 | gawk | older man / middle-aged woman | alarmed | Come back here! It could be dangerous! | `vo_b658bf0f` |
-| 138 | gawk | young man / young woman | alarmed | Can you see anything from there? | `vo_0d36a212` |
-| 139 | flee | old farmer / country woman | screamed, running | They've got guns! Run! | `vo_c3c1f51b` |
-| 140 | flee | worker / older woman | screamed, running | Leave the shopping, and run! | `vo_1600b256` |
-| 141 | flee | older man / middle-aged woman | screamed, running | Run! Get inside! | `vo_425b6482` |
-| 142 | flee | young man / young woman | screamed, running | Somebody's shooting! Get away from here! | `vo_4c8194e4` |
-| 143 | flee | old farmer / country woman | screamed, running | Where are the children? Get the children inside! | `vo_de8b5fda` |
-| 144 | flee | worker / older woman | screamed, running | Don't stop! Keep running! | `vo_1e2ede43` |
-| 145 | flee | older man / middle-aged woman | screamed, running | Get away from the windows! | `vo_7564a18a` |
-| 146 | flee | young man / young woman | screamed, running | Come with me! In here, quickly! | `vo_80180a2e` |
-| 147 | flee | old farmer / country woman | screamed, running | Help! They're shooting at people! | `vo_ad749c23` |
-| 148 | scared_gun | worker / older woman | afraid | Please don't point that gun at me! | `vo_2aa916ee` |
-| 149 | scared_gun | older man / middle-aged woman | afraid | All right! I'm not moving! Please don't shoot! | `vo_41625448` |
-| 150 | scared_gun | young man / young woman | afraid | Put the gun down. Nobody here wants to hurt you. | `vo_753aa7fa` |
-| 151 | scared_gun | old farmer / country woman | afraid | Look out! That person has a gun! | `vo_afe852e9` |
-| 152 | scared_gun | worker / older woman | afraid | Please put that away. There are children here. | `vo_13670042` |
-| 153 | scared_gun | older man / middle-aged woman | afraid | I don't have any money! Please don't shoot! | `vo_8e6cf5b7` |
-| 154 | scared_gun | young man / young woman | afraid | What do you want? I'll do what you say! | `vo_7c22386c` |
-| 155 | cower | old farmer / country woman | whispered, crying | I haven't seen your face! I won't tell anybody! | `vo_68b9852d` |
-| 156 | cower | worker / older woman | whispered, crying | Please don't hurt me. I have children. | `vo_291bb81a` |
-| 157 | cower | older man / middle-aged woman | whispered, crying | Are they gone? Is it safe to get up? | `vo_9b538308` |
-| 158 | cower | young man / young woman | whispered, crying | Please, God, let me get home tonight. | `vo_f8297a16` |
-| 159 | cower | old farmer / country woman | whispered, crying | I don't want to die here! | `vo_5beec34e` |
-| 160 | cower | worker / older woman | whispered, crying | Please stop shooting! Please stop! | `vo_bc99a89a` |
-| 161 | plead | older man / middle-aged woman | afraid | That's the money for my wife's medicine. Please don't take it. | `vo_541ff983` |
-| 162 | plead | young man / young woman | afraid | You can have my watch, but it doesn't work. | `vo_3cf58146` |
-| 163 | plead | old farmer / country woman | afraid | I only have a dime. Take it, and please let me go. | `vo_307b037c` |
-| 164 | plead | worker / older woman | afraid | Here, take my money! Just don't hurt me! | `vo_d1cc443d` |
-| 165 | plead | older man / middle-aged woman | afraid | Please, I have to buy food with that. | `vo_4a818860` |
-| 166 | calm | young man / young woman | shaken | Is everybody all right? Is anybody hurt? | `vo_bd4bf668` |
-| 167 | calm | old farmer / country woman | shaken | It's over now. My hands are still shaking. | `vo_993326b7` |
-| 168 | calm | worker / older woman | shaken | I think they've gone. | `vo_e9e525fd` |
-| 169 | calm | older man / middle-aged woman | shaken | I'm all right. I just need to sit down. | `vo_f36e9f03` |
-| 170 | challenge | young policeman | firm | Stop there. Take your hand out of your coat, slowly. | `vo_e27023a7` |
-| 171 | challenge | older deputy | firm | Stop! I want to talk to you. | `vo_3e4a0e0a` |
-| 172 | challenge | young policeman | firm | Stand still and show me your hands. | `vo_8926c27c` |
-| 173 | challenge | older deputy | firm | What are you doing here? | `vo_84cb8176` |
-| 174 | challenge | young policeman | firm | Stay where you are, please. What's your name? | `vo_aca47381` |
-| 175 | challenge | older deputy | firm | You there! Come here a minute! | `vo_9e4c1d0f` |
-| 176 | challenge | young policeman | firm | You aren't allowed in here. Turn round and leave. | `vo_b5e614df` |
-| 177 | challenge | older deputy | firm | Don't take another step! | `vo_1bc16cfa` |
-| 178 | spotted | young policeman | shouted | It's them! Call for help! | `vo_402d62a8` |
-| 179 | spotted | older deputy | shouted | Police! Put your hands up! | `vo_ca813aac` |
-| 180 | spotted | young policeman | shouted | Police! Drop your gun! | `vo_12e671af` |
-| 181 | spotted | older deputy | shouted | Stop right there, or I'll shoot! | `vo_0cf44192` |
-| 182 | spotted | young policeman | shouted | There they are! Don't let them get away! | `vo_4c05f834` |
-| 183 | spotted | older deputy | shouted | They have guns! Be careful! | `vo_ccb054f5` |
-| 184 | spotted | young policeman | shouted | This is the police! Give yourselves up! | `vo_8f95913f` |
-| 185 | lost | older deputy | out of breath | They were here a minute ago. Search the street! | `vo_36c39339` |
-| 186 | lost | young policeman | out of breath | Did anybody see which way they went? | `vo_0ffac06e` |
-| 187 | lost | older deputy | out of breath | We've lost them, Sergeant. | `vo_f7675b8e` |
-| 188 | lost | young policeman | out of breath | I can't see them any more! | `vo_23b89262` |
-| 189 | lost | older deputy | out of breath | Where did they go? | `vo_39cce7de` |
-| 190 | lost | young policeman | out of breath | They can't have gone far. Spread out! | `vo_45fe4e56` |
-| 191 | lost | older deputy | out of breath | Which way did they go? Did you see? | `vo_79824229` |
-| 192 | lost | young policeman | out of breath | Stop shooting! They've gone! | `vo_edea69b9` |
-| 193 | search | older deputy | low, careful | Look behind that wall. | `vo_d274e56d` |
-| 194 | search | young policeman | low, careful | Try that door, but stand to one side of it. They have guns. | `vo_deb7e2cb` |
-| 195 | search | older deputy | low, careful | Look inside the cars too. | `vo_441831e4` |
-| 196 | search | young policeman | low, careful | Come out with your hands up! We know you're here! | `vo_f5d2bb29` |
-| 197 | search | older deputy | low, careful | Look down that alley. | `vo_99319fb0` |
-| 198 | search | young policeman | low, careful | I'll take this side of the street. You take the other. | `vo_2c8d9043` |
-| 199 | search | older deputy | low, careful | I heard something over there. | `vo_76b2b716` |
-| 200 | search | young policeman | low, careful | Stay close to me. They could be anywhere. | `vo_bb668e74` |
+## Fourth list: side jobs and meetings (NOT RELEASED, do not record yet)
+The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-src/audio/side-lines.mjs`, in the form of `story_lines.json`. It says `"released": false` until the coordinator releases it. More fields: `read` is what the voice is given when it is not what the screen shows (years, room numbers, trains); `how` is a stage direction; `person` names the speaker in `people`, where age, manner and voice stand.
+
+**What there is.** All side jobs, banks and meetings together have about 1,500,000 characters, because each line of a player exists ten times: other people 389,000, Clyde 108,000, Bonnie 112,000, the other eight 890,000. One by one: `side-lines.mjs count`.
+
+**What fits.** 134,153 characters of the story and Grapevine took about 104,000 credits, so 0.77 a character, with the second takes. Of 170,000 credits, 30,000 stay as the reserve and 14,000 go to the street. That leaves 126,000 credits, about 160,000 characters.
+| | Characters | About credits | Who hears it |
+|---|---|---|---|
+| 1. The three jobs of the Grapevine game, all ten characters | 31030 | 23900 | everybody |
+| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40862 | 31500 | everybody, because no player speaks in them |
+| 3. Side jobs in the order of the first five hours, with Clyde and Bonnie. Ready: `sm_robbery_paste`, `sm_driving_02` | 9939 | 7700 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
+| Still free, for about 16 more jobs of the third kind | about 78169 | about 60200 | |
+
+**Waiting:** `sm_driving_01`, `sm_robbery_yoder`, `sm_people_burial`, `sm_dustbowl_scarecrow` are still being changed, and the order of the first five hours is not fixed (`docs/unreal/first-hour.md`). The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone.
+
+**Voice sheet.** 132 people. 118 share 37 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, Raymond, W.D. or Henry. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
+| Voice | People (age: manner) |
+|---|---|
+| Alex Southern Calm | Leland Frye (38: worried, resigned); A listener (38: doubts it); Eugene Tarrant (31: freezing, embarrassed) |
+| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie) |
+| Brother Wayne Hudson | Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice) |
+| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Ice man (50: out of breath, generous); Pump man (45: suddenly polite) |
+| Clayton of Verified It Happened | Man in the crowd (35: excited); Mr. Lionel Tweed (41: confidential, oily); Shareholder 2 (40: stern, fair) |
+| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Elbert Nance (33: tired after the night shift) |
+| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared) |
+| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Churchgoer 1 (35: frightened, shouts) |
+| Dale Brinley | Emil Wendt (64: indignant, near tears); A third listener (62: dry); Mr. Ambrose Pettibone (62: grave, out of breath from work); Clovis Hartnett (63: stubborn, fair) |
+| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); Joplin policeman (45: shouts) |
+| Dusty - Southern American Male | Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts) |
+| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); Hank Dillard (58: rumbles, slow) |
+| Elliot Quick - Fast and Clear | Mr. J. Alvah Prine (29: eager, fast); Cyril Stope (36: fairground voice, then ashamed); Sparks Delgado (28: fast, delighted); Jeb Moon (36: salesman's voice, worn out under it) |
+| Felix Lammardo - Persuasive & Engaging | Colonel Thaddeus Dade (58: market crier; whispers when found out); Professor Alonzo Dent (55: grand, false); Mr. Loomis, auctioneer (50: auctioneer's speed); Ernest Pickard (45: boasts) |
+| Fred's Professional Voice Clone | Ted Mackey, announcer (40: big radio voice; small and frightened off the air); Leopold Fisk (39: cheerful, a little worried); Tully Banks (39: quiet here, he remembers his brother) |
+| Gravelly Charm | Released man (48: unused to speaking, slow) |
+| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); A neighbor with a rope (55: calm threat); A rider from the Double R (48: quiet, sad); Shareholder 1 (50: angry) |
+| John, A Southerner | The Great Orsini (48: grand on the stage, lost without it); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Mr. Silas Crane (58: cold and correct, then caught out) |
+| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); Dixie Rowe (25: friendly, dead tired) |
+| Kim T. / Calm Guidance | Mabel Dunning (55: on the telephone: bright, firm, hurried); A lady of the church (57: cheerful, bossy); A woman with a hat in her hands (56: very quiet); Birdie Malone (59: rough, kind) |
+| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Hattie Yoder (53: brisk, gives orders) |
+| Money Mike | Mr. Crisp (43: friendly, false; whines when caught); Jack Rusk (40: out of breath, then ashamed) |
+| Nana Margaret - Little Old Lady, Clear | Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
+| Nick - Calm & Friendly | Dean Nance (27: in a hurry); Another listener (30: impressed); Man in a striped prison uniform (30: out of breath, whispers); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
+| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Virgil Amos (46: bitter, ashamed of it) |
+| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Lucian Fenn (55: silky, then shrill); Mr. Buford Raines (56: drunk, loud, then small) |
+| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Man with an umbrella (39: cowardly) |
+| Rain - Warm Southern Storyteller | Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
+| Ricky Johnson | Finn (45: slow, puzzled); Man in the gallery (40: shouts from far); A man from the city (40: sure of himself, then not); Man with a radio (44: drunk, then sorry) |
+| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Dell Roy Mapes (29: exhausted, ashamed) |
+| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); Edna Kessler (47: exact, dignified); Nurse Colley (39: worn out, exact); Constance Whitlock (44: careful, polite, ashamed) |
+| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow) |
+| Shaun G. | Pike Mulvey, stagehand (55: grumbling, then bursts out); Mr. Walter Ives (54: fussy, reads aloud); Clem Yoder (56: gentle) |
+| Shelton | Capt. Roy Teller (49: smooth, smiling, a threat under it); A judge's cousin (50: frightened for his name); Man in grey gloves (47: soft, very polite, means it); Homer Boatright (52: low, hungry, shy) |
+| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); A soprano (35: trained voice, frightened); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
+| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); Dwight Ashlock (44: moved, holds it back) |
+| Wallace Midwest Older Conversational | Cap Purdy (71: announces the trains; quiet when he speaks of his daughter); Ned Ferris (67: almost whispers) |
+
+14 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
+| Person | Look for | Lines |
+|---|---|---|
+| Tiny Mazur | very deep, very polite, 33 | 5 |
+| Lupe Ortega | Mexican Texan, 33, quick, light accent | 3 |
+| Doña Chavela | Mexican Texan, 72, light accent | 1 |
+| Lonnie Tate | Black Texan, 22, talks fast | 4 |
+| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 10 |
+| Cecil Monroe | Black Texan, very deep, formal, precise | 5 |
+| Deacon Shaw | Black Texan, deep, slow, church voice | 6 |
+| Isaiah Booker | Black farmer, a schoolteacher's patience | 11 |
+| Mae Caldwell | Black Texan, low, says it once | 4 |
+| Farmer from the Row 1 | Black farmer, 60 | 1 |
+| Farmer from the Row 2 | Black farmer, 35 | 1 |
+| Ophelia Grant | Black bandleader, 38, proud, trained voice | 8 |
+| Trombone | Black musician, 30, dry | 1 |
+| Drums | Black musician, 22, light | 1 |

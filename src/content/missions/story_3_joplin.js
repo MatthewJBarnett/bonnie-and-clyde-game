@@ -28,7 +28,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
     buck: I won't rob anybody with you, Clyde.`,{to:[8,0,-6],lookUp:3})]),
 
   swap('bonnie',{objective:'Bonnie: look for Blanche'}),
-  use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:1}),
+  use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:0}),
   talk(`blanche: Buck once escaped from prison, and I asked him to go back and finish his sentence, so that we could live without hiding.
     blanche: He did it for me. He knocked at the prison gate, at Christmas.
    blanche: But he loves his brother too, and I'm afraid he'll do whatever Clyde asks.
@@ -50,7 +50,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   swap('clyde',{checkpoint:true}),
   pick('Mr. Tuttle must not photograph anything that shows that Clyde and Bonnie are here. While his head is under the camera cloth, he only sees what is in front of the camera.',[
    ['trust','While he is under the cloth, carry everything suspicious out of the picture. Stand still when he looks up','hide',{st_pardon_shown:true}],
-   ['draw','Stand behind the camera and help him, so that you are not in the picture','flash',{st_held_flash:true}]]),
+   ['draw','Stand behind the camera and help him, so you are not in the picture','flash',{st_held_flash:true}]]),
   label('hide'),st('collect',{keys:['c1','c2','c3','c4'],objective:'Take the four things out of the picture while Mr. Tuttle is under the cloth',timeLimit:50,music:'tension',onFail:{flags:{st_plate_noted:true,st_plates_counted:true}},say:`tuttle: Are you ready? One, two... Wait. Wasn't there a rifle against that wall?
    buck: I don't see any rifle, Mr. Tuttle.
    tuttle: Then I must have imagined it.`}),
@@ -74,7 +74,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   talk(`bonnie: Good afternoon, Officer! We've just moved here, and we're lost. Where is Thirty-Fourth Street, please?
    patrol: It's the second street on the left, after the church. Welcome to Joplin, ma'am.
    clyde: Bonnie, why did you ask a policeman the way to our hiding place?
-   bonnie: Because he was already looking at our cars. Now he thinks we're an ordinary family.`,{with:'patrol',objective:'A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so that he does not become suspicious',spawn:[ped('patrol','deputy',R('joplin_station',0,4),{name:'Patrolman',behavior:'guard',faction:'civilian'})]}),
+   bonnie: Because he was already looking at our cars. Now he thinks we're an ordinary family.`,{with:'patrol',objective:'A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so he does not become suspicious',spawn:[ped('patrol','deputy',R('joplin_station',0,4),{name:'Patrolman',behavior:'guard',faction:'civilian'})]}),
   cut('',[shot('joplin_hideout',[-15,4,22],'joplin_hideout',6,`blanche: It has a real kitchen, Buck, and curtains!
     clyde: There's a garage for both cars, and from upstairs we can see everybody who comes up the street.
     bonnie: I like it too, Clyde. We'll have two weeks without running.`,{to:[6,0,-6],lookUp:4})],{music:'romance'})],
@@ -95,7 +95,7 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
    bonnie: Moths, Mrs. Pruitt. I'll mend them tonight.`,{with:'ada'})]],[talk(`ada: You've taken your washing in already! But why does a young couple need five men's shirts?
    bonnie: My husband works in a garage, Mrs. Pruitt. He needs a clean one every day.`,{with:'ada'})]),
   pick('Mrs. Pruitt is lonely, and she is curious about you.',[
-   ['tea','Invite her for coffee, so that she likes you and stops asking questions','',{st_ada_friend:true},{sympathy:3}],
+   ['tea','Invite her for coffee, so she likes you and stops asking questions','',{st_ada_friend:true},{sympathy:3}],
    ['short','Be polite, but go inside quickly','',{st_ada_cold:true}]]),
   go('joplin_saloon','Buy beer. Go to the House of Lords, the bar in the middle of town, and stand in line',{checkpoint:true,music:'speakeasy'}),
   talk(`ruby: Be patient, everybody! We sold every bottle this morning, but the truck is bringing more!
@@ -119,7 +119,7 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
   st('collect',{keys:['case1'],objective:'Take the case of beer'}),
   go('joplin_hideout','Bring the beer home',{}),
   swap('clyde',{checkpoint:true}),
-  use(I('joplin_hideout',-3,2),'Clean the rifle','Clean Clyde\'s new rifle at the table',{hold:3}),
+  use(I('joplin_hideout',-3,2),'Clean the rifle','Clean Clyde\'s new rifle at the table',{hold:0}),
   cut('',[shot('joplin_hideout',[-8,1.8,14],'joplin_hideout',2.5,'',{lookUp:4,fov:40}),
    shot('@blanche',[.7,1.5,1.5],'@blanche',4,`blanche: I said no guns on my tablecloth, Clyde! You've shot eight holes in the ceiling!
     clyde: I'm sorry, Blanche. I didn't know it was loaded.`,{near:'joplin_hideout',fov:32})],{flash:'gunburst'}),
@@ -148,7 +148,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
    buck: I won't rob anybody, Clyde, I promised Blanche.
     buck: But I noticed that the jeweler in Neosho closes for lunch every day and eats it in the back room.
    blanche: Buck! You're helping him!`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),
-  use('@ring_clerk','Try on a ring','Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys',{hold:2,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
+  use('@ring_clerk','Try on a ring','Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys',{hold:0,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
   talk(`ring_clerk: Good morning, miss. Are you looking for an engagement ring?
    bonnie: Yes, please. My boyfriend hasn't asked me yet, but I want to know what they cost.
    ring_clerk: Then I'll show you our small diamonds. They're in the safe. One moment, please.`,{with:'ring_clerk'}),
@@ -186,7 +186,7 @@ cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bo
     bonnie: Let's take a picture of all of us like this, before we wash!`,{fov:40}),
    shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
     blanche: Take it without me, please. If the police ever find that picture, I want to be able to say that I wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
-  use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:1}),
+  use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:0}),
   go(F('joplin_quarry',-3,10),'You have ten seconds. Stand with the others',{onFoot:true,radius:3,timeLimit:10,onFail:{flags:{st_last_blurred:true}}}),
   ...branch([['st_last_blurred',talk(`wd_jones: You moved, Clyde! We'll only see four people and a gray cloud.`)]]),
     talk(`bonnie: What shall we do with the pictures?
@@ -196,7 +196,7 @@ cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bo
  epilogue:'Friday was the fourteenth of April. The police came on Thursday.'}),
 
 mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933','st_15_the_cigar',{
- blurb:'You are leaving Joplin tomorrow. The police chief\'s men think that somebody in your house is selling alcohol, and this afternoon they come to look.',
+ blurb:'You are leaving Joplin tomorrow. The police chief\'s men think somebody in your house is selling alcohol, and this afternoon they come to look.',
  setup:{hour:15.8,weather:'clear',heat:0,character:'clyde',teleport:'joplin_hideout',weapons:{shotgun:20,colt45:28}},
  stages:[
   st('collect',{keys:['pk_guitar','pk_shells','pk_cloth'],objective:'Load the car for tomorrow: the guitar, the bullets and Blanche\'s tablecloth',music:'town',spawn:[{...thing('pk_guitar','guitar',I('joplin_hideout',-3,2),'Guitar'),quest:true},{...thing('pk_shells','ammo_shell',I('joplin_hideout',3,3),'Bullets'),quest:true},{...thing('pk_cloth','dress_cloth',I('joplin_hideout',-1,-3),'Blanche\'s tablecloth'),quest:true},parked('getaway','ford_v8_sedan','joplin_hideout',2,{locked:false}),BUCK(I('joplin_hideout',1,2)),BLANCHE(I('joplin_hideout',-2,-2),{behavior:'sit'}),WD(F('joplin_hideout',-3,1))],say:`buck: Our two weeks are over, Clyde. Tomorrow Blanche and I are going home, and I'll look for my farm.
@@ -215,11 +215,11 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    ['poem','The poem','',{st_saved_poem:true}],
    ['film','The film with the photographs','',{st_saved_wrong_roll:true}],
    ['blanche_bag','Blanche\'s Bible, with her marriage license inside','',{st_saved_blanche_bag:true}]]),
-  st('enter',{vehicle:'getaway',failMessage:'The police have come round the back of the house.',objective:'Get in the car',timeLimit:45}),
+  st('enter',{vehicle:'getaway',failMessage:'The police have come around the back of the house.',objective:'Get in the car',timeLimit:45}),
   cut('',[shot('@blanche',[-5,1.6,-7],'@blanche',4,`blanche: Snowball! Where are you? Come back!
     buck: Blanche! Leave the dog! Get in the car!`,{near:'joplin_hideout',fov:40,to:[2,0,2]})],{place:[act('blanche',R('joplin_hideout',55),null,'run')]}),
   swap('clyde'),
-  st('rescue',{key:'blanche',at:R('joplin_quarry',-30),objective:'Blanche is running down the street after her dog. Drive up to her, so that she can get in',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],say:`buck: There she is! Get in, Blanche!
+  st('rescue',{key:'blanche',at:R('joplin_quarry',-30),objective:'Blanche is running down the street after her dog. Drive up to her, so she can get in',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],say:`buck: There she is! Get in, Blanche!
    blanche: The dog is gone, Buck.`}),
   st('lose',{key:'chaser',distance:180,objective:'Get away from the police, and leave Missouri',spawn:[parked('chaser','hudson_police','joplin_quarry',-85,{driver:'chaser_man'}),ped('chaser_man','deputy',R('joplin_quarry',-87,4),{behavior:'drive',faction:'police'})]}),
   use('@wd_jones','Look for the wound','W.D. is bleeding. Stop at the cave and look at his wound',{hold:4,timeLimit:80,onFail:{flags:{st_wd_fainted:true}},music:'sorrow',spawn:[prop('lamp','barrel',F('ozark_mine_cave',3,3))],teleport:'ozark_mine_cave',say:`wd_jones: Is it bad, Bonnie?
@@ -280,7 +280,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   pick('Opal is ready to write down what Bonnie says. The negatives are lying on her desk.',[
    ['poem','Give Opal a poem, and ask her to print it','poem',{st_opal_poem:true},{sympathy:6}],
    ['interview','Give Opal an interview about your life','talk',{st_opal_interview:true},{sympathy:3,fame:6}],
-   ['negatives','Take the negatives and burn them, so that nobody has a clear picture of your face','burn',{st_burned_negatives:true},{fame:-2}]]),
+   ['negatives','Take the negatives and burn them, so nobody has a clear picture of your face','burn',{st_burned_negatives:true},{fame:-2}]]),
   label('poem'),st('minigame',{game:'poem',opts:{theme:'outlaws',lines:6},objective:'Type your poem on Opal\'s typewriter'}),
   talk(`opal: In this poem you say you and Clyde will be killed, Bonnie. Do you want people to read that?
    bonnie: It's true. Everybody else writes about us. I want them to read what I think.
@@ -306,7 +306,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   cut('',[shot('@clyde',[1.1,1.5,1.8],'@clyde',6,`clyde: Did they promise to write that you don't smoke cigars?
     bonnie: The reporter did. We'll see if her editor prints it.`,{near:'dallas_boxing',fov:32})],{music:'romance',place:[act('clyde',F('dallas_boxing',4,6),'bonnie')]})],
  rewards:{money:0,sympathy:2,fame:15,items:{},unlock:{flags:{st_famous:true}}},medals:[{id:'phantom',text:'Do not be recognised',test:'stealth'},{id:'gentle',text:'Harm nobody',test:'noKills'}],
- news:{headline:'"I DO NOT SMOKE CIGARS"',body:'Bonnie Parker came to this newspaper on Monday night to correct a mistake. She says that she does not smoke cigars, and that the picture was a joke.'}}),
+ news:{headline:'"I DO NOT SMOKE CIGARS"',body:'Bonnie Parker came to this newspaper on Monday night to correct a mistake. She says she does not smoke cigars, and that the picture was a joke.'}}),
 
 mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_developed',{
  giver:giver('Remy Thibodeaux','man_town','shreveport_docks','remy_thibodeaux'),
@@ -363,5 +363,5 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
   cut('',[shot('kilgore_saloon',[-14,3,20],'kilgore_saloon',5,'',{to:[5,0,-4],lookUp:3}),
    shot('@bonnie',[.8,1.4,1.5],'@bonnie',6,`bonnie: Did you see how that undertaker looked at us when he got out? I think he was wondering what we'd look like dead.`,{near:'kilgore_saloon',fov:28,to:[0,0,-.2]})],{music:'blues'})],
  rewards:{money:12,sympathy:3,fame:8,items:{},unlock:{flags:{st_undertaker:true}}},medals:[{id:'manners',text:'Harm nobody',test:'noKills'},{id:'tourer',text:'Do not wreck the car',test:'vehicleHealth>70'}],
- news:{headline:'GIBSLAND COUPLE TAKEN FOR A RIDE',body:'Mr. Dell Purvis, an undertaker, and Miss Ruth Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say that they were not harmed.'}}),
+ news:{headline:'GIBSLAND COUPLE TAKEN FOR A RIDE',body:'Mr. Dell Purvis, an undertaker, and Miss Ruth Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say they were not harmed.'}}),
 ];

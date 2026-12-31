@@ -61,7 +61,7 @@ CAPONE FORGOT HIS TAXES
 The government says that Al Capone of Chicago earned more than a million dollars and paid no tax on it. He faces prison for that. Nobody has been able to prove anything else against him.
 1931-07-02 plainsman
 OKLAHOMA MAN FLIES ROUND THE WORLD
-Wiley Post of Oklahoma and his navigator Harold Gatty have flown round the world in less than nine days. Mr. Post has only one eye. He lost the other in the oil fields, and bought his first airplane with the money he got for it.
+Wiley Post of Oklahoma and his navigator Harold Gatty have flown around the world in less than nine days. Mr. Post has only one eye. He lost the other in the oil fields, and bought his first airplane with the money he got for it.
 1931-08-20 messenger
 GOVERNOR LONG WANTS NO COTTON NEXT YEAR
 Governor Huey Long has asked all the southern states to plant no cotton at all next year, so that the price goes up. Texas has not agreed. Our farmers ask what they would live on until then.

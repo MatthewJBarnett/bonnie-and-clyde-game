@@ -14,7 +14,7 @@ struct FBCBarkScene
 	/** rain duststorm fog snow heat storm, or none. */
 	FName Weather;
 	FName Season;
-	/** man or woman, and the look: farmer worker banker hobo waitress preacher woman_country and so on. */
+	/** man or woman, old young or grown, and the look: farmer worker banker hobo waitress preacher woman_country and so on. */
 	TSet<FName> Who;
 	bool bMorning = false;
 	bool bNight = false;

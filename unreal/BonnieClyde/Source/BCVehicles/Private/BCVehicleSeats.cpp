@@ -12,6 +12,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #if UE_WITH_IRIS
 #include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
@@ -28,7 +29,7 @@ namespace
 		switch (Role)
 		{
 		case EBCSeatRole::Driver: return EBCSeatPose::Drive;
-		case EBCSeatRole::RunningBoard: return EBCSeatPose::LeanOut;
+		case EBCSeatRole::RunningBoard: return EBCSeatPose::Stand;
 		default: return EBCSeatPose::Passenger;
 		}
 	}
@@ -715,10 +716,11 @@ bool ABCVehicle::TrySwitchSeat(APawn* Pawn, int32 Seat)
 	{
 		return false;
 	}
-	// Nobody climbs through the wall of a truck from the bed while it moves.
+	// Nobody climbs through the wall of a truck from the bed while it moves. From the running board through the window: up to 65 km/h.
+	const bool bBoard = GetSeatRole(From) == EBCSeatRole::RunningBoard || GetSeatRole(Seat) == EBCSeatRole::RunningBoard;
 	const bool bFromInside = GetSeatRole(From) == EBCSeatRole::Driver || GetSeatRole(From) == EBCSeatRole::Passenger;
 	const bool bToInside = GetSeatRole(Seat) == EBCSeatRole::Driver || GetSeatRole(Seat) == EBCSeatRole::Passenger;
-	if (bFromInside != bToInside && GetVelocity().SizeSquared() > FMath::Square(900.0))
+	if (bFromInside != bToInside && GetVelocity().SizeSquared() > FMath::Square(bBoard ? 1800.0 : 900.0))
 	{
 		return false;
 	}
@@ -738,8 +740,69 @@ void ABCVehicle::EjectAll()
 	}
 }
 
+void ABCVehicle::TickBoards()
+{
+	// Whoever stands outside is thrown off in a long, wild bend: on the outer side only, and never without a warning.
+	const double Time = GetWorld()->GetTimeSeconds();
+	const double Passed = Time - BoardsAt;
+	if (Passed < 0.1)
+	{
+		return;
+	}
+	const double Yaw = GetActorRotation().Yaw;
+	const double Turn = FMath::DegreesToRadians(FMath::FindDeltaAngleDegrees(BoardsYaw, Yaw)) / Passed;
+	BoardsYaw = Yaw;
+	BoardsAt = Time;
+	if (Passed > 0.5)
+	{
+		// Nobody was outside, or the car stood still for a while.
+		BoardStrain[0] = BoardStrain[1] = 0.f;
+		return;
+	}
+	// Sideways, in g; to the left when it turns right.
+	const double Speed = GetVelocity().Size2D();
+	const double Side = Speed > 700.0 ? -Turn * Speed / 981.0 : 0.0;
+	for (int32 i = Seats.Num() - 1; i > 0; --i)
+	{
+		APawn* Person = GetSeatRole(i) == EBCSeatRole::RunningBoard && Seats[i].Phase == EBCSeatPhase::Seated ? GetOccupant(i) : nullptr;
+		const int32 Board = GetSpec().Seats[i].Side > 0 ? 1 : 0;
+		if (!Person)
+		{
+			if (GetSeatRole(i) == EBCSeatRole::RunningBoard)
+			{
+				// Whoever steps on next begins with a firm hold.
+				BoardStrain[Board] = 0.f;
+			}
+			continue;
+		}
+		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Person);
+		const float Pull = static_cast<float>(Side * (Board == 1 ? 1.0 : -1.0)) * (Arms && Arms->IsAimingWeapon() ? 1.25f : 1.f);
+		const float Was = BoardStrain[Board];
+		BoardStrain[Board] = FMath::Clamp(Was + static_cast<float>(Passed) * (Pull > 0.45f ? Pull / 0.45f : -1.2f), 0.f, 2.f);
+		UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+		if (Was < 0.5f && BoardStrain[Board] >= 0.5f && Things && Time > NextBoardWarning)
+		{
+			NextBoardWarning = Time + 5.0;
+			Things->Notify(Person, FText::FromString(TEXT("You are losing your hold on the car!")), true);
+			if (const APawn* Driver = GetOccupant(0))
+			{
+				Things->Notify(Driver, FText::FromString(TEXT("Somebody on the running board is losing their hold. Drive more gently!")), true);
+			}
+		}
+		if (BoardStrain[Board] > 1.5f)
+		{
+			BoardStrain[Board] = 0.f;
+			TryExit(Person, true);
+		}
+	}
+}
+
 void ABCVehicle::TickSeats()
 {
+	if (Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Phase == EBCSeatPhase::Seated; }))
+	{
+		TickBoards();
+	}
 	const float Now = ServerNow();
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 	for (int32 i = 0; i < Seats.Num(); ++i)

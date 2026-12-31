@@ -7,6 +7,7 @@
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
 #include "BCMindSubsystem.h"
+#include "BCNPCActs.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPair.h"
@@ -180,6 +181,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 void UBCBrainComponent::Think(float DeltaTime)
 {
 	GatherFacts();
+	Person->SetOrdered(bCommanded);
 	const EBCAIBehavior Wanted = Choose();
 	if (Wanted != Current)
 	{
@@ -195,6 +197,7 @@ void UBCBrainComponent::Think(float DeltaTime)
 	}
 	BehaviorTime += DeltaTime;
 	StageTime += DeltaTime;
+	NoticeBump();
 	TickBehavior(DeltaTime);
 }
 
@@ -354,6 +357,11 @@ void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
 	EndBehavior(Current);
 	Halt();
 	ClearFacing();
+	if (LeanUntil > 0.f)
+	{
+		LeanUntil = 0.f;
+		Person->ShowAct(NAME_None);
+	}
 	Current = Next;
 	BehaviorTime = 0.f;
 	Stage = 0;
@@ -514,8 +522,110 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 
 // ---- calm life
 
+bool UBCBrainComponent::FindWall()
+{
+	const FVector Chest = Person->GetActorLocation() + FVector(0.0, 0.0, 35.0);
+	const double First = FMath::FRandRange(0.f, 360.f);
+	for (int32 Side = 0; Side < 5; ++Side)
+	{
+		const FVector Way = FRotator(0.0, First + Side * 72.0, 0.0).Vector();
+		FHitResult Wall;
+		FHitResult Knees;
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLean), false, Person.Get());
+		if (!GetWorld()->LineTraceSingleByChannel(Wall, Chest, Chest + Way * 450.0, ECC_WorldStatic, Query) || FMath::Abs(Wall.ImpactNormal.Z) > 0.1 || Wall.Distance < 40.f)
+		{
+			continue;
+		}
+		// Straight at the wall and all the way down: no window, no rail.
+		const FVector Low = Wall.ImpactPoint + Wall.ImpactNormal * 40.0 - FVector(0.0, 0.0, 85.0);
+		if (!GetWorld()->LineTraceSingleByChannel(Knees, Low, Low - Wall.ImpactNormal * 55.0, ECC_WorldStatic, Query) || FVector::DotProduct(Knees.ImpactNormal, Wall.ImpactNormal) < 0.95)
+		{
+			continue;
+		}
+		const FVector Spot = Wall.ImpactPoint + Wall.ImpactNormal * 33.0 - FVector(0.0, 0.0, 35.0);
+		if (Go(Spot, 120.f, 8.f))
+		{
+			LeanYaw = static_cast<float>(Wall.ImpactNormal.Rotation().Yaw);
+			LeanUntil = Now() + FMath::FRandRange(45.f, 130.f);
+			return true;
+		}
+	}
+	return false;
+}
+
+void UBCBrainComponent::NoticeBump()
+{
+	if (Now() < NextGrumble || bCommanded || !IsCalm() || Person->GetRide() || (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk))
+	{
+		return;
+	}
+	FBCAIPlayer Player;
+	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) || Player.Vehicle || !Player.Character)
+	{
+		return;
+	}
+	// Two bodies are 68 cm apart when they touch. Whoever is pushed says so, not whoever is passed.
+	const FVector Way = Person->GetActorLocation() - Player.Position;
+	if (Way.SizeSquared2D() < FMath::Square(84.0) && FMath::Abs(Way.Z) < 90.0 && FVector::DotProduct(Player.Velocity, Way.GetSafeNormal2D()) > 60.0 && Say(TEXT("bump")))
+	{
+		NextGrumble = Now() + FMath::FRandRange(20.f, 40.f);
+	}
+}
+
+void UBCBrainComponent::OnSold()
+{
+	// Not at every loaf: a player who buys six things hears it once or twice.
+	if (Now() > NextSale && !bCommanded && IsCalm() && Say(TEXT("sale"), 0.8f))
+	{
+		NextSale = Now() + FMath::FRandRange(25.f, 45.f);
+	}
+}
+
 void UBCBrainComponent::SmallLife()
 {
+	if (LeanUntil > 0.f)
+	{
+		if (Now() > LeanUntil)
+		{
+			LeanUntil = 0.f;
+			Person->ShowAct(NAME_None);
+		}
+		else if (!bMoving && !bArrived)
+		{
+			// Something stood in the way: nobody leans on air.
+			LeanUntil = 0.f;
+		}
+		else if (!bMoving)
+		{
+			TurnTo(LeanYaw, 0.1f);
+			Person->ShowAct(TEXT("lean"));
+		}
+		return;
+	}
+	if (Current == EBCAIBehavior::Idle && !bCommanded)
+	{
+		const FName Act = Person->GetAct();
+		if (!Act.IsNone() && !bHasSeat && Now() > NextWish)
+		{
+			// What is done sitting wants a chair.
+			NextWish = Now() + 12.f;
+			const FBCActForm* Form = BCNPCActs::Find(Act);
+			if (Form && !*Form->Stand && *Form->Sit)
+			{
+				FindSeat(true);
+				return;
+			}
+		}
+		else if (Act.IsNone() && Role == EBCAIRole::Civilian && !Person->IsFemale() && Now() > NextLean)
+		{
+			const bool bFirst = NextLean <= 0.f;
+			NextLean = Now() + FMath::FRandRange(50.f, 260.f);
+			if (!bFirst && Person->GetCrowdPerson() == INDEX_NONE && FindWall())
+			{
+				return;
+			}
+		}
+	}
 	if (Now() < NextSmallLife)
 	{
 		if (Now() > NextSeatSearch)
@@ -530,14 +640,21 @@ void UBCBrainComponent::SmallLife()
 	if (GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) && DistanceTo(Player.Position) < 800.f && !Player.Vehicle)
 	{
 		const float Hour = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
-		if (Person->GetIdentity().Look == TEXT("hobo"))
+		if (Person->GetSpawn().Trade == TEXT("vendor"))
+		{
+			if (Now() > NextHello && Say(TEXT("vendor"), 0.7f))
+			{
+				NextHello = Now() + FMath::FRandRange(50.f, 110.f);
+			}
+		}
+		else if (Person->GetSpawn().Look == TEXT("hobo"))
 		{
 			if (Now() > NextHello && Say(TEXT("beg"), 0.7f))
 			{
 				NextHello = Now() + FMath::FRandRange(90.f, 180.f);
 			}
 		}
-		else if (Person->GetIdentity().Look == TEXT("preacher"))
+		else if (Person->GetSpawn().Look == TEXT("preacher"))
 		{
 			if (Now() > NextHello && Say(TEXT("preach"), 0.7f))
 			{
@@ -682,9 +799,9 @@ void UBCBrainComponent::SitAt(const FTransform& Seat, float Seconds)
 	ThinkTimer = 0.f;
 }
 
-void UBCBrainComponent::FindSeat()
+void UBCBrainComponent::FindSeat(bool bWanted)
 {
-	if (Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || bHasSeat || Nosiness > 0.6f)
+	if (Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || bHasSeat || (Nosiness > 0.6f && !bWanted))
 	{
 		return;
 	}
@@ -697,7 +814,7 @@ void UBCBrainComponent::FindSeat()
 			SeatMarker = Marker.Id;
 			FTransform Place = Marker.Transform;
 			Place.AddToTranslation(FVector(0.0, 0.0, -45.0));	// from the seat to the floor
-			SitAt(Place, 40.f + Nosiness * 100.f);
+			SitAt(Place, bWanted ? 900.f : 40.f + Nosiness * 100.f);
 			return;
 		}
 	}
@@ -1339,6 +1456,11 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 
 	if (Stimulus.Type == EBCAIStimulus::Horn)
 	{
+		// On foot and right in front of it. The rest have learned not to listen.
+		if (Role == EBCAIRole::Civilian && Distance < 900.f && IsCalm() && !Person->GetRide() && Now() > NextGrumble && Say(TEXT("horn"), 0.5f))
+		{
+			NextGrumble = Now() + FMath::FRandRange(45.f, 90.f);
+		}
 		return;
 	}
 	const float Radius = FMath::Max(Stimulus.Radius, 1.f);

@@ -14,6 +14,7 @@ import sys
 
 import unreal
 
+from bc import keep
 from bc import materials as mat
 
 ART = '/Game/Generated/Art'
@@ -278,6 +279,10 @@ def material(area, glb, gltf, row):
     slot, tint = known_slots(table, name)
     if not slot and name in surfaces():
         found = mat.load(f'{SURFACES}/MI_{safe(name)}')
+        if not found:
+            # In the first round only some of the surfaces are there.
+            build_surface(name, surfaces()[name])
+            found = mat.load(f'{SURFACES}/MI_{safe(name)}')
         if found:
             return found, False
     painted = any('COLOR_0' in p.get('attributes', {}) for m in glb.list('meshes') for p in m.get('primitives', []))
@@ -332,7 +337,7 @@ def material(area, glb, gltf, row):
         have = mat.load(path)
         if not have or mat.stamps().get(key) != digest:
             have = mat.instance(path, master, scalars, vectors, textures, switches, phys)
-            mat.stamps()[key] = digest
+            mat.note(key, digest)
         area.made[path] = have
     return area.made[path], transparent
 
@@ -526,35 +531,52 @@ def surface_textures(name):
     return out
 
 
-def build_surfaces():
-    failed = []
-    for name, d in sorted(surfaces().items()):
+def build_surface(name, d):
+    t = surface_textures(name)
+    t.pop('Height', None)
+    decal = d.get('kind') == 'decal' or name.startswith('decal')
+    if not decal:
+        t.pop('OpacityMask', None)
+    phys = physical_name(d.get('phys'), name)
+    key = f'surface{VERSION}{name}'
+    digest = hashlib.sha1((json.dumps(d, sort_keys=True) + repr(sorted((k, v.get_path_name()) for k, v in t.items()))).encode()).hexdigest()[:10]
+    path = f'{SURFACES}/MI_{safe(name)}'
+    if mat.load(path) and mat.stamps().get(key) == digest:
+        return
+    if decal:
+        mat.instance(path, 'Decal', textures=t, phys=phys)
+    else:
+        # Two of the same on world coordinates, for ground, roads and rock without good UVs.
+        size = (d.get('size_m') or [2.])[0] * 100
+        loose = 0. if {'brick', 'tile', 'boards', 'planks', 'pattern', 'siding'} & {str(x).lower() for x in d.get('tags', [])} or re.search(r'brick|tile|board|plank|clapboard|shingle|corrugated', name) else 1.
+        mat.instance(path, 'Cloth' if d.get('phys') in ('cloth', 'fabric') or phys == 'Cloth' else 'Surface', textures=t, phys=phys)
+        mat.instance(f'{SURFACES}/MI_{safe(name)}_World', 'Layered', vectors={f'{l} Tile': (size, loose, 1.) for l in 'ABC'},
+                     textures={f'{l} {k}': v for l in 'ABC' for k, v in t.items()}, phys=phys)
+    mat.note(key, digest)
+
+
+def build_surfaces(first=False):
+    """first: only the ones that the ground, the roads and the horizon take. Those of models come with their model."""
+    failed, names = [], sorted(set(surfaces()) & ground_names() if first else surfaces())
+    far = keep.Progress('Surfaces', len(names))
+    for name in names:
         try:
-            t = surface_textures(name)
-            t.pop('Height', None)
-            decal = d.get('kind') == 'decal' or name.startswith('decal')
-            if not decal:
-                t.pop('OpacityMask', None)
-            phys = physical_name(d.get('phys'), name)
-            key = f'surface{VERSION}{name}'
-            digest = hashlib.sha1((json.dumps(d, sort_keys=True) + repr(sorted((k, v.get_path_name()) for k, v in t.items()))).encode()).hexdigest()[:10]
-            path = f'{SURFACES}/MI_{safe(name)}'
-            if mat.load(path) and mat.stamps().get(key) == digest:
-                continue
-            if decal:
-                mat.instance(path, 'Decal', textures=t, phys=phys)
-            else:
-                # Two of the same on world coordinates, for ground, roads and rock without good UVs.
-                size = (d.get('size_m') or [2.])[0] * 100
-                loose = 0. if {'brick', 'tile', 'boards', 'planks', 'pattern', 'siding'} & {str(x).lower() for x in d.get('tags', [])} or re.search(r'brick|tile|board|plank|clapboard|shingle|corrugated', name) else 1.
-                mat.instance(path, 'Cloth' if d.get('phys') in ('cloth', 'fabric') or phys == 'Cloth' else 'Surface', textures=t, phys=phys)
-                mat.instance(f'{SURFACES}/MI_{safe(name)}_World', 'Layered', vectors={f'{l} Tile': (size, loose, 1.) for l in 'ABC'},
-                             textures={f'{l} {k}': v for l in 'ABC' for k, v in t.items()}, phys=phys)
-            mat.stamps()[key] = digest
+            build_surface(name, surfaces()[name])
         except Exception as e:
             failed.append(f'{name}: {e}')
+        far.step()
     build_landscape()
     return failed
+
+
+def ground_names():
+    """Every surface that stands in a list of bc/world.py or bc/stage.py, or lies on the landscape."""
+    words = set(' '.join(GROUND.values()).split())
+    for name in ('world.py', 'stage.py'):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding='utf-8') as f:
+            for text in re.findall(r"'([a-z0-9_ ]+)'", f.read()):
+                words.update(text.split())
+    return words
 
 
 # Which surface each landscape layer shows: the first one that has been made. Without any, the layer keeps its plain colour.
@@ -615,11 +637,11 @@ def import_model(area, row, file):
     for part in model.get_editor_property('parts'):
         mesh = part.get_editor_property('mesh')
         if mesh:
-            EAL.save_loaded_asset(mesh, False)
+            keep.later(mesh)
     whole = model.get_editor_property('whole')
     if whole:
-        EAL.save_loaded_asset(whole, False)
-    EAL.save_loaded_asset(model, False)
+        keep.later(whole)
+    keep.later(model)
 
 
 class NoModel:
@@ -690,14 +712,14 @@ def import_skinned(area, glb, name, row):
                 if found:
                     m.set_editor_property('material_interface', found)
             asset.set_editor_property('materials', rows)
-            EAL.save_loaded_asset(asset, False)
+            keep.later(asset)
         elif isinstance(asset, unreal.Skeleton) and not skeleton:
             EAL.rename_asset(path.split('.')[0], skeleton_path)
             skeleton = mat.load(skeleton_path)
     if not count:
         raise RuntimeError(f'{name}: no skinned mesh came out of the import')
     # Everything, not only what is marked as changed: a skeleton that came along is otherwise gone after a restart.
-    EAL.save_directory(folder, False, True)
+    keep.later_folder(folder)
 
 
 def areas(root):
@@ -713,24 +735,65 @@ def loose(area, row):
     return area == 'buildings' and 'brick' in (row or {}).get('tags', [])
 
 
-def signature(area, row, file):
-    """Changes when the model, its catalog row, the tables or the importer change."""
+def signature(area, row, file, dated=False):
+    """Changes when the model, its catalog row, the tables or the importer change. dated: as it was written down before 31 December 2026, with the date of the file."""
     s = os.stat(file)
     table = area.table(row)
     tables = json.dumps(table.slots, sort_keys=True, default=str)
-    return hashlib.sha1(f'{VERSION}|{s.st_size}|{int(s.st_mtime)}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}{"loose" if loose(area.name, row) else ""}'.encode()).hexdigest()
+    which = f'{s.st_size}|{int(s.st_mtime)}' if dated else keep.content(file)
+    return hashlib.sha1(f'{VERSION}|{which}|{json.dumps(row, sort_keys=True, default=str)}|{tables}{REVISION.get(area.name, "")}{"loose" if loose(area.name, row) else ""}'.encode()).hexdigest()
 
 
-def build(only=None):
-    """only: 'props' or 'props/crate' imports just that, even if it has not changed."""
+def pictures(area):
+    """Changes when a table of this area or a picture that lies beside its models changes. While it stays the same the models that stay need no second look."""
+    h = hashlib.sha1(f'{VERSION}'.encode())
+    for table in area.tables.values():
+        h.update(json.dumps(table.slots, sort_keys=True, default=str).encode())
+    for here, dirs, files in os.walk(area.dir):
+        dirs.sort()
+        for f in sorted(files):
+            if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.json')):
+                h.update((f + keep.content(os.path.join(here, f))).encode())
+    return h.hexdigest()[:16]
+
+
+def first():
+    """What stands in Grapevine and in the hands of the players; everything else comes later. Which models that are is worked out from the plan of the town, so it is never out of date."""
+    from bc import slice as cut
+    keep.say('Working out what Grapevine is made of')
+    names = cut.models('L_Grapevine')
+    log(f'{len(names)} models of buildings and things are needed for Grapevine')
+    build(first=names)
+
+
+def is_first(area, row, names):
+    name = str(row.get('name') or '')
+    if area in ('buildings', 'furniture', 'props', 'rail'):
+        # Next to the plan: what the scripts and the C++ ask for by name is among the props, and there are few of them.
+        return name in names or area == 'props'
+    if area == 'vehicles':
+        return not re.search(r'_(far\d|damage|burnt)$', name)
+    return True
+
+
+def build(only=None, first=None):
+    """only: 'props' or 'props/crate' imports just that, even if it has not changed. first: names of the models that are needed at once, the others are left for the next run."""
+    try:
+        with keep.together():
+            _build(only, first)
+    finally:
+        mat.save_stamps()
+
+
+def _build(only, first):
     global _surfaces
     _surfaces = None
     _textures.clear()
     _known.clear()
     if not os.path.isdir(mat.SOURCE):
         raise RuntimeError('no SourceArt folder')
-    failed = [] if only else build_surfaces()
-    total = done = 0
+    failed = [] if only else build_surfaces(first is not None)
+    todo, stay, places, total = [], [], [], 0
     for area in areas(mat.SOURCE):
         if only and only.split('/')[0] != area.name:
             continue
@@ -751,33 +814,48 @@ def build(only=None):
             file = os.path.join(area.dir, f)
             if f.lower().endswith('.glb') and os.path.normcase(file) not in seen:
                 rows.append((dict(name=os.path.splitext(f)[0]), file))
-        with unreal.ScopedSlowTask(max(len(rows), 1), 'Importing ' + area.name) as task:
-            for row, file in rows:
-                name = row.get('name') or os.path.basename(file)
-                task.enter_progress_frame(1, f'{area.name}: {name}')
-                if only and '/' in only and only.split('/', 1)[1] != name:
+        places.append(area)
+        for row, file in rows:
+            name = row.get('name') or os.path.basename(file)
+            if only and '/' in only and only.split('/', 1)[1] != name or first is not None and not is_first(area.name, row, first):
+                continue
+            total += 1
+            key = f'model/{area.name}/{name}'
+            exists = EAL.does_asset_exist(f'{area.assets}/DA_{safe(name)}') or EAL.does_directory_exist(f'{area.assets}/{safe(name)}')
+            mark, have = signature(area, row, file), mat.stamps().get(key)
+            if have and have != mark and have == signature(area, row, file, True):
+                have = mat.stamps()[key] = mark
+            (stay if not only and exists and have == mark else todo).append((area, row, file, name, key, mark))
+    # Pictures that several models share may have been painted again although no model has changed.
+    # That belongs to the whole round, not to the hurried first one.
+    looks = {} if only or first is not None else {area.name: pictures(area) for area in places}
+    again = [item for item in stay if item[0].name in looks and looks[item[0].name] != mat.stamps().get('pictures/' + item[0].name)]
+    log(f'{len(todo)} of {total} models are new or changed, {len(again)} are looked through for changed pictures')
+    done, far = 0, keep.Progress('Buildings, cars and things' if not only else only, len(todo))
+    with unreal.ScopedSlowTask(max(len(todo) + len(again), 1), 'Importing models') as task:
+        for number, (area, row, file, name, key, mark) in enumerate(todo + again):
+            task.enter_progress_frame(1, f'{area.name}: {name}')
+            try:
+                if number >= len(todo):
+                    refresh_materials(area, row, file)
                     continue
-                total += 1
-                key = f'model/{area.name}/{name}'
-                try:
-                    mark = signature(area, row, file)
-                    exists = EAL.does_asset_exist(f'{area.assets}/DA_{safe(name)}') or EAL.does_directory_exist(f'{area.assets}/{safe(name)}')
-                    if not only and exists and mat.stamps().get(key) == mark:
-                        refresh_materials(area, row, file)
-                        continue
-                    import_model(area, row, file)
-                    mat.stamps()[key] = mark
-                    mat.save_stamps()
-                    done += 1
-                except Exception as e:
-                    failed.append(f'{area.name}/{name}: {e}')
-                    unreal.log_error('import_art: ' + failed[-1])
-                if done % 20 == 19:
-                    # Hundreds of large meshes do not fit in memory together.
-                    unreal.SystemLibrary.collect_garbage()
+                import_model(area, row, file)
+                mat.note(key, mark)
+                done += 1
+            except Exception as e:
+                failed.append(f'{area.name}/{name}: {e}')
+                unreal.log_error('import_art: ' + failed[-1])
+            finally:
+                if number < len(todo):
+                    far.step()
+            if done % 20 == 19:
+                # Hundreds of large meshes do not fit in memory together.
+                unreal.SystemLibrary.collect_garbage()
+    for area in places:
         if area.name == 'buildings' and not (only and '/' in only):
             failed += whole_table(area)
-    mat.save_stamps()
+        if area.name in looks and not failed:
+            mat.note('pictures/' + area.name, looks[area.name])
     log(f'{done} of {total} models imported, the others had not changed')
     if failed:
         raise RuntimeError(f'{len(failed)} failed: ' + ' | '.join(failed[:20]))

@@ -406,6 +406,8 @@ private:
 	void PickStill();
 	/** The small game, when nothing goes on: what else can be done here. True when something was said. */
 	bool SayWhatElse();
+	/** The big game: the date of the next chapter, once for each, and how to get there. */
+	bool SayWhenStoryGoesOn();
 	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
 	void UpdatePlaceName(float DeltaTime);
 	void UpdateTimers(float DeltaTime);

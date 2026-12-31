@@ -11,7 +11,7 @@ lose gave up the idea of buying a car
 
 flash|.55 money|presses big_job racer straight west|cash:30000 roll
 say Do you like my new hat?
-tell I want to have three hundred dollars in my pocket at once.
+tell I want to have three hundred dollars in my pocket right away.
 win had three hundred dollars in {his} pocket and showed it to everybody
 lose gave up trying to get rich and sold {his} good hat
 
@@ -89,18 +89,18 @@ lose gave up hope of marrying {a}
 
 choir|.7 give|feed_street content|tally:singers:6 singers;tally:practice:4 practice;tally:votes:12 concert
 say Do you like singing? I'm looking for people for our choir.
-tell I need six singers, so that we can give a concert.
+tell I need six singers, so we can give a concert.
 win gave a concert with a choir of six
 lose could not find enough singers and gave up the choir
 
 office|.85 stage|content column_man|tally:votes:25 name_known;tally:votes:60 sixty;tally:seat:1 seat
 say I'm running for the county board, and I'd like your vote.
-tell I want a seat on the county board, so that I can change things here.
+tell I want a seat on the county board, so I can change things here.
 win won a seat on the county board
 lose lost the election for the county board
 
 west|.8 money|content|have:car car;cash:14000 fare;gone gone
-say I've heard that there's work in California, picking oranges.
+say I've heard there's work in California, picking oranges.
 tell I'm saving to move to California. I need a car and a hundred and forty dollars.
 win packed the car and left for California
 lose gave up the idea of moving to California
@@ -124,8 +124,8 @@ win got a column in the newspaper
 lose gave up trying to write for the newspaper
 
 typist|.7 stage|sweetheart marathon shopkeeper content|tally:lesson:6 half;tally:lesson:12 trained;cash:3500 suit
-say Could you speak more slowly? I'm practising my shorthand.
-tell I'm learning shorthand, so that I can get a job in an office.
+say Could you speak more slowly? I'm practicing my shorthand.
+tell I'm learning shorthand, so I can get a job in an office.
 win passed the shorthand test and got a job in an office
 lose gave up learning shorthand
 
@@ -133,7 +133,7 @@ feed_street|.75 give|content choir|tally:fed:6 six_plates;tally:fed:16 sixteen
 say Have you eaten today? I have some food left.
 tell Some families on this street have nothing to eat. I want to take them food until things get better.
 win fed the hungry families on the street for a whole season
-lose ran out of money to feed the neighbours
+lose ran out of money to feed the neighbors
 
 keep_house|.8|send_home shopkeeper choir west content|cash:4000 rent;tally:mended:2 mended;cash:9000 winter
 say Times are hard, but I manage.
@@ -155,7 +155,7 @@ lose gave up hope of getting the farm back
 
 send_home|.85 give|keep_house west content|tally:sent:4 four;tally:sent:9 nine
 say Do you know if the post office is open?
-tell My sister's ill in the lungs. I send her fifteen dollars a month for the hospital.
+tell My sister's sick in the lungs. I send her fifteen dollars a month for the hospital.
 win got a postcard from {his} sister, who was well again
 lose got a letter that said {his} sister had died
 
@@ -172,7 +172,7 @@ win won three more races with {his} mare
 lose stopped racing the mare and put her out to pasture
 
 marathon|.85 stage|sweetheart shopkeeper west|tally:rehearsed:4 rehearsed;tally:marathon:1 marathon
-say I'm practising for a dance marathon. It lasts thirty hours.
+say I'm practicing for a dance marathon. It lasts thirty hours.
 tell I want to win the dance marathon, because the prize money would buy us a stove.
 win was still dancing when the marathon ended after thirty hours
 lose gave up the idea of entering the dance marathon

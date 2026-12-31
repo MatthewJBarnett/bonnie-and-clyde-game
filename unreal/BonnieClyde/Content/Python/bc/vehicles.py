@@ -417,18 +417,18 @@ def dirt_pictures():
     return dict(sorted(found.items(), key=lambda pair: -len(pair[0])))
 
 
-def own_instance(material, bent, made, car='', dirt=None):
+def own_instance(material, bent, made, car='', dirt=None, torn=False):
     """This module's copy of an imported instance. Copies are kept between runs, because meshes refer to them; their values are brought up to date."""
     path = material.get_path_name().split('.')[0]
     # Two cars may share an imported instance, but not a picture of their mud.
-    known = path + ' ' + car
+    known = path + ' ' + car + (' torn' if torn else '')
     if known in made:
         return made[known]
-    if path.startswith(ROOT + '/'):
+    if path.startswith(ROOT + '/') and path.endswith('_torn') == torn:
         own = material
         MEL.set_material_instance_parent(own, bent)
     else:
-        target = ROOT + '/Materials/Bent/' + material.get_name() + ('_' + car if car else '')
+        target = ROOT + '/Materials/Bent/' + material.get_name() + ('_' + car if car and not material.get_name().endswith('_' + car) else '') + ('_torn' if torn else '')
         own = materials.load(target)
         if own:
             MEL.set_material_instance_parent(own, bent)
@@ -446,6 +446,9 @@ def own_instance(material, bent, made, car='', dirt=None):
     if dirt:
         MEL.set_material_instance_texture_parameter_value(own, 'PlaceDirt', dirt)
         MEL.set_material_instance_scalar_parameter_value(own, 'PlaceDirtUse', 1.)
+    if torn:
+        # Only parts that carry the mark: with a missing or empty vertex colour a whole car would turn to bare steel.
+        MEL.set_material_instance_static_switch_parameter_value(own, 'TornPaint', True)
     MEL.update_material_instance(own)
     EAL.save_loaded_asset(own, False)
     made[known] = own
@@ -474,6 +477,7 @@ def bend_art():
         changed = False
         for slot, entry in enumerate(mesh.get_editor_property('static_materials')):
             material = entry.get_editor_property('material_interface')
+            slot_name = str(entry.get_editor_property('material_slot_name')).lower()
             if not isinstance(material, unreal.MaterialInstanceConstant):
                 continue
             parent = material.get_base_material()
@@ -485,7 +489,8 @@ def bend_art():
             try:
                 if parent.get_name() not in bent:
                     bent[parent.get_name()] = bent_master(parent)
-                mesh.set_material(slot, own_instance(material, bent[parent.get_name()], made, lit, pictures.get(lit)))
+                mesh.set_material(slot, own_instance(material, bent[parent.get_name()], made, lit, pictures.get(lit),
+                                                     '_damage' in mesh.get_name() and slot_name.startswith(('paint', 'trim', 'detail'))))
                 changed = True
             except Exception as e:
                 problems.append('%s slot %d: %s' % (mesh.get_name(), slot, e))

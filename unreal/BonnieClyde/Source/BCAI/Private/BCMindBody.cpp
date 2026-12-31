@@ -216,6 +216,7 @@ void UBCMindSubsystem::Embody(const BCMind::FMind& Mind, const FVector& Where)
 			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), At);
 			Spawn.Id = Mind.Id;
 			Spawn.Name = Mind.Name;
+			Spawn.Age = static_cast<float>(Mind.Age);
 			Spawn.Seed = static_cast<int32>(Mind.Seed & 0x7FFFFFFF);
 			Spawn.Look = Mind.Look == TEXT("drifter") || Mind.Look == TEXT("hobo") ? FName(TEXT("worker")) : Mind.Look;
 			Spawn.Faction = bCrook && Mind.Heat > 1.0 ? EBCAIFaction::Criminal : EBCAIFaction::Civilian;
@@ -393,6 +394,8 @@ void UBCMindSubsystem::Settle(FBCMindBody& Body, const BCMind::FMind& Mind)
 		: Look == TEXT("drink") ? EBCAIBehavior::Sit : EBCAIBehavior::Idle;
 	Person->CommandBehavior(Behavior, nullptr);
 	Person->SetCommandSoft();
+	// Words without a movement of their own show nothing.
+	Person->ShowAct(Look);
 }
 
 void UBCMindSubsystem::StepBody(FBCMindBody& Body, const BCMind::FMind& Mind)

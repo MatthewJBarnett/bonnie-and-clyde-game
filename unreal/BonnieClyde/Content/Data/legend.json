@@ -509,7 +509,7 @@
   "mood": "hero",
   "lines": [
    "Lamp in the window, bread on the sill,",
-   "Car with no headlamps came over the hill.",
+   "Car with no headlights came over the hill.",
    "How many pennies fell out on the floor?",
    "Ten, twenty, thirty, and shut the door."
   ]
@@ -2786,7 +2786,7 @@
   "id": "look_name_1",
   "kind": "look",
   "clue": "name",
-  "text": "I heard the name. One of the robbers shouted it, and another one turned round."
+  "text": "I heard the name. One of the robbers shouted it, and another one turned around."
  },
  {
   "id": "look_face_1",

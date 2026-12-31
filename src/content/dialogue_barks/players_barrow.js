@@ -10,7 +10,7 @@ The Ford V-8 is the best car I've ever driven.
 Don't sit with your back to the window. Somebody could shoot you from the street.
 I used to play the saxophone. I'd like to get another one.
 > idle mood:hunted
-I've seen that grey Plymouth twice now. It's following us, so let's go.
+I've seen that gray Plymouth twice now. It's following us, so let's go.
 We've stayed here too long. Pack your things.
 > idle mood:broke
 We only have four dollars left. We need to rob something soon.
@@ -58,7 +58,7 @@ They shot me in the leg! I can still walk!
 I can't get up! Take the car keys and go!
 I'm bleeding badly. Somebody help me up!
 > revive
-I'm not leaving you here. Put your arm round my neck.
+I'm not leaving you here. Put your arm around my neck.
 Get up. I'll help you to the car.
 > revived
 Thanks. I didn't think you'd get to me in time.
@@ -122,7 +122,7 @@ I'm coming, honey. Not so fast in these heels!
 All right, where are we going?
 > hold
 I'll wait here and pretend I'm looking in the shop window.
-If the police come, I'll start singing so that you hear me.
+If the police come, I'll start singing so you hear me.
 I'll be right here, honey. Please be careful.
 All right, but don't leave me here too long.
 > drive
@@ -303,7 +303,7 @@ All right, I'll wait. Please be careful.
 I'll drive. Buck taught me, and I'm quite good at it.
 Has everybody got their coat?
 Please drive carefully. I felt sick last time.
-Move that gun off the seat, please, so that I can sit down.
+Move that gun off the seat, please, so I can sit down.
 How long will we be driving?
 > cover
 Get down here! Mind the broken glass!

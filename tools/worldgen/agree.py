@@ -5,6 +5,8 @@ missions, shops, residents, encounters and collectibles name."""
 import json, math, os, sys
 import numpy as np
 import geo, export
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'unreal', 'BonnieClyde', 'Content', 'Python', 'bc'))
+import world_buildings_lots as added      # places without ground of their own: SITES
 
 DATA = geo.DATA
 STAND_IN_WATER = {'docks', 'lake', 'camp', 'cave', 'bridge', 'mill'}      # kinds of places that may reach over the shore
@@ -58,6 +60,7 @@ def run():
     known = {b['lot'] for b in B}; steps = []; poke = []; stairs = []
     for b in B:
         lot = lots.get(b['lot'])
+        if lot is None and b['lot'] in added.SITES: lot = dict(id=b['lot'], pos=[b['x'], b['y'], b['z']], drop=0)
         if lot is None: bad.append('%s stands on lot %s, which is gone: run world_buildings_check.py --write' % (b['id'], b['lot'])); continue
         if abs(b['z'] - lot['pos'][2]) > 180: bad.append('%s: floor %d cm from its lot' % (b['id'], b['z'] - lot['pos'][2]))
         kind = (places.get(lot.get('location')) or {}).get('type'); ring = [(p, q) for u in np.linspace(-1, 1, 7) for v in np.linspace(-1, 1, 7) if max(abs(u), abs(v)) == 1 for p, q in [turn(u * b['d'] / 2, v * b['w'] / 2, b['yaw'])]]; edge = [(b['x'] + p, b['y'] + q) for p, q in ring]

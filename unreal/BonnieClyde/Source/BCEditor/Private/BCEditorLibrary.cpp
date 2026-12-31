@@ -2,10 +2,52 @@
 
 #include "Engine/EngineTypes.h"
 #include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "HAL/FileManager.h"
 #include "ImageCore.h"
 #include "MaterialExpressionIO.h"
 #include "Materials/MaterialExpression.h"
+#include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
+#include "UObject/Package.h"
+#include "UObject/SavePackage.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+	TArray<FString> WritePackages(const TArray<UPackage*>& Packages)
+	{
+		TArray<FString> Failed;
+		// Pictures and models are made ready in the background, all those of the list at the same time. Writing one waits for that one only.
+		for (UPackage* Package : Packages)
+		{
+			const FString Name = Package->GetName();
+			UObject* Asset = Package->FindAssetInPackage();
+			FString File;
+			if (!Asset || Asset->IsA<UWorld>() || !FPackageName::TryConvertLongPackageNameToFilename(Name, File, FPackageName::GetAssetPackageExtension()))
+			{
+				Failed.Add(Name);
+				continue;
+			}
+			Package->FullyLoad();
+			IFileManager::Get().MakeDirectory(*FPaths::GetPath(File), true);
+			// The editor's own way of saving renders thumbnails; this one, which it uses underneath, does not.
+			FSavePackageArgs Arguments;
+			Arguments.TopLevelFlags = RF_Public | RF_Standalone;
+			Arguments.SaveFlags = SAVE_NoError;
+			if (UPackage::SavePackage(Package, Asset, *File, Arguments))
+			{
+				Package->SetDirtyFlag(false);
+			}
+			else
+			{
+				Failed.Add(Name);
+			}
+		}
+		return Failed;
+	}
+}
 
 void UBCEditorLibrary::SetSurfaceType(UPhysicalMaterial* Material, int32 Surface)
 {
@@ -69,4 +111,33 @@ FLinearColor UBCEditorLibrary::GetAverageColor(UTexture2D* Texture)
 	}
 	const double Scale = Count > 0 ? 1.0 / Count : 0.0;
 	return FLinearColor(static_cast<float>(Red * Scale), static_cast<float>(Green * Scale), static_cast<float>(Blue * Scale));
+}
+
+TArray<FString> UBCEditorLibrary::SaveQuietly(const TArray<UObject*>& Assets)
+{
+	TArray<UPackage*> Packages;
+	for (const UObject* Asset : Assets)
+	{
+		if (IsValid(Asset))
+		{
+			Packages.AddUnique(Asset->GetOutermost());
+		}
+	}
+	return WritePackages(Packages);
+}
+
+TArray<FString> UBCEditorLibrary::SaveChanged(const FString& Folder)
+{
+	TArray<UPackage*> Packages;
+	const FString Start = Folder / FString();
+	for (TObjectIterator<UPackage> It; It; ++It)
+	{
+		UPackage* Package = *It;
+		const FString Name = Package->GetName();
+		if (Name.StartsWith(Start) && !Package->HasAnyPackageFlags(PKG_CompiledIn | PKG_PlayInEditor) && Package->FindAssetInPackage() && (Package->IsDirty() || !FPackageName::DoesPackageExist(Name)))
+		{
+			Packages.Add(Package);
+		}
+	}
+	return WritePackages(Packages);
 }

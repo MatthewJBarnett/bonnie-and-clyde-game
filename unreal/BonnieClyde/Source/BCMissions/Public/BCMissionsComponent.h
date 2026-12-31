@@ -191,6 +191,15 @@ private:
 	void OnEvent(const FBCEvent& Event);
 	void ServerSecond();
 	void UpdateOffers();
+	/** The mission that was finished last was of the same kind, and a day has not passed since. */
+	bool IsTooAlike(const FBCMissionDef& Def) const;
+	/** Leaves the story and at most MaxOffers side missions: those that are tied to a day first, then by their turn. */
+	void LimitOffers(TArray<FBCMissionOffer>& InOut);
+	/** Lived hours at which a side mission was offered for the first time, and those that have made room. */
+	TMap<FName, double> OfferedSince;
+	TArray<FName> StoodBack;
+	FName LastSide;
+	double LastSideHours = 0.0;
 	void UpdateGivers();
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */
@@ -199,6 +208,8 @@ private:
 	void TellTowns() const;
 	/** The calendar waits for the story. */
 	void UpdateDate();
+	/** The calendar jumps over weeks that nobody plays: the clock goes to the hour of the chapter with it. */
+	void GoToHourOf(const FBCMissionDef& Chapter);
 	/** The chapter that is being played, or the one that can be played next, on its day or later. */
 	const FBCMissionDef* FindNextChapter() const;
 	/** What a card and the journal say. */

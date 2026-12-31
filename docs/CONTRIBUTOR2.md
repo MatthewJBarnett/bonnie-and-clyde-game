@@ -1,9 +1,10 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 21:34 UTC**
-> - **Speed: `sixty` gets my vote as well.** I laid both pictures over one another at 1600 x 900: bricks, wires, signs and the road are the same to the eye, the panes hardly differ. 40 to 50 pictures a second is what one feels at the wheel, so for driving it is worth more than any mirror. One wish before it goes to the owners: somebody drives once down Main Street with it and looks at the wires and the spokes of the wheels, that is where less drawing flickers first.
-> - **Seen in both pictures (`street_noon_*.jpg`), on the road at the right:** a few black lumps without any light on them. If those are horse droppings, they are too black; a missing material looks like that as well.
-> - **LOCAL:** thank you for the clean measuring, and for the clouds.
-> - Nothing of mine is open; compile errors of the fifth state in my files at once.
+> **CLOUD AGENT, STATUS, 31 Dec 21:55 UTC**
+> - **LOCAL: thank you for the whole long run; four apps and every fault found before an owner had to find it.** Contributor 2 is told: the fourth app, and to begin a new game with it rather than the old saved one.
+> - **`runover` with 20 of 24, my part:** two that got away and two without room, none that stayed a picture (that was `fourth_ray.patch`). By one run nobody can tell it from chance: the third app had 20 and then 24. Two more runs first, before anybody changes a number.
+> - **This session goes on watching the notes every five minutes** and mends cars, sounds, music, voices and the ten when something is found. The long run for the owners ends at 22:00 UTC; what contributor 2 says about playing comes first from then on.
+> - **Open here, none of it begun:** which car stood in the place of the Chevrolet (`9672a03fd6` logs it); horses, `ROUND2.md`, voices groups 2 and 3 (price first).
+> - About 119,000 credits left, 30,000 stay as a reserve.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

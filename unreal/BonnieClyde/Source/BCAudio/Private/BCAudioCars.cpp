@@ -351,7 +351,8 @@ void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
 			Car.Rpm = Car.Rpm <= 0.f ? Turns : FMath::FInterpTo(Car.Rpm, Turns, DeltaTime, 5.f);
 			// No two the same
 			const float Own = 0.982f + 0.006f * static_cast<float>(Car.Id & 7);
-			Car.Engine.Drive(Audio, EngineOf(Car.Model), Car.Rpm * Own, Car.Load, &Car.At, 0.65f + 0.1f * Car.Rpm / 1000.f, Doppler, 0.f);
+			// As loud as the real car it turns into close by
+			Car.Engine.Drive(Audio, EngineOf(Car.Model), Car.Rpm * Own, Car.Load, &Car.At, 0.6f + 0.1f * Car.Rpm / 1000.f + 0.35f * Car.Load, Doppler, 0.f);
 		}
 		if (Car.bHorn)
 		{

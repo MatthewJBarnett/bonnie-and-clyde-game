@@ -32,20 +32,20 @@ def cards(C, w, cell, up=None, taper=.55, seed=0):
     n, k, _ = C.shape; r = np.random.default_rng(n * 7 + seed); T = nrm(np.gradient(C, axis=1)); N = upright(C.reshape(-1, 3)).reshape(C.shape) if up is None else up; t = np.linspace(0, 1, k)[None, :, None]; tilt = r.normal(0, .30, (n, 1, 1)) * np.cross(T, N); N2 = nrm(N + tilt); S = nrm(np.cross(T, N2)); prof = np.interp(t, [0, .12, .65, 1], [.65, 1, .92, 1 - taper]); W = np.reshape(w, (-1, 1, 1)) * prof / 2; P = np.stack([C - S * W, C + S * W], 2).reshape(-1, 3); b = np.arange(n)[:, None] * k * 2 + np.arange(k - 1)[None] * 2; F = np.stack([b, b + 1, b + 3, b + 2], -1).reshape(-1, 4)
     u0 = (np.asarray(cell) / 8)[:, None, None]; uv = np.stack([np.broadcast_to(u0 + np.array([.004, .121])[None, None, :], (n, k, 2)), np.broadcast_to(1 - t, (n, k, 2))], -1).reshape(-1, 2); Nn = nrm(N + tilt * .8); Nn = np.repeat(Nn, 2, 1).reshape(-1, 3); side = np.tile(np.array([-1., 1.]), n * k)[:, None]; Nn = nrm(Nn + np.repeat(S, 2, 1).reshape(-1, 3) * side * .30); return P, F, uv, Nn
 @once
-def strands(size=1024, seed=4):
+def strands(size=2048, seed=4):
     """eight kinds of lock, from close to nearly single hairs: 0-2 close, 3-4 open, 5 thin, 6 two or three hairs, 7 coiled. returns (shade, alpha, normal)"""
     H = size; cw = size // 8; rng = np.random.default_rng(seed); al = np.zeros((H, size), 'f4'); sh = np.zeros((H, size), 'f4'); dz = np.full((H, size), -1., 'f4'); nx = np.zeros((H, size), 'f4'); y = np.arange(H); v = y / H; tone = (.70, .86, 1., 1.05, 1.16, 1.1, 1.22, 1.)
     for c in range(8):
-        for i in range((24, 21, 18, 13, 10, 7, 3, 9)[c]):
+        for i in range((52, 44, 36, 25, 18, 12, 5, 17)[c]):
             x0 = rng.uniform(.07, .93); fan = (x0 - .5) * rng.uniform(-.35, .15); x = x0 + fan * v ** 1.8 + rng.normal(0, .035) * v ** 2 + rng.normal(0, .018) * np.sin(v * rng.uniform(3, 9) + rng.uniform(0, 6)) * v
             if c == 7: x = .5 + (x0 - .5) * .6 + rng.uniform(.10, .24) * np.sin(v * 6.28 * rng.uniform(4.5, 7.) + rng.uniform(0, 6.28))
-            half = rng.uniform(1.5, 3.1) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(-.02, .03); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
+            half = rng.uniform(.62, 1.45) * size / 1024 * (1 - .55 * v ** 2.2); end = rng.uniform(.55, 1.03); beg = rng.uniform(-.02, .03); s = rng.uniform(.70, 1.30) * tone[c]; z = rng.random(); a = ss(beg - .02, beg + .03, v) * (v < end); px = c * cw + np.clip(x, .02, .98) * cw
             for o in range(-5, 6):
                 xi = np.round(px).astype(int) + o; e = (xi - px) / half; m = np.clip((half + .5 - np.abs(xi - px)), 0, 1) * a; ok = (xi >= c * cw) & (xi < (c + 1) * cw) & (m > .02); Y, X = y[ok], xi[ok]; al[Y, X] = np.maximum(al[Y, X], m[ok]); top = (z > dz[Y, X]) & (m[ok] > .4); Y2, X2 = Y[top], X[top]; sh[Y2, X2] = s * (1 - .30 * np.abs(e[ok][top])) * (.72 + .40 * v[Y2]); nx[Y2, X2] = np.clip(e[ok][top], -1, 1); dz[Y2, X2] = z
     i = distance_transform_edt(sh == 0, return_distances=False, return_indices=True); sh = sh[i[0], i[1]]; nx = nx[i[0], i[1]] * .75; return sh, al, np.dstack([nx, 0 * nx, np.sqrt(1 - nx ** 2)]).astype('f4')
-def hair_mat(i, col, grey=0., r=.44):
+def hair_mat(i, col, grey=0., r=.50):
     """root to tip from shade to sun; grey comes hair by hair, not as one colour"""
-    sh, al, no = strands(); H, W = sh.shape; rng = np.random.default_rng(3); key_ = np.round(sh / np.maximum(.72 + .40 * np.arange(H)[:, None] / H, .1), 1); h1 = np.modf(np.abs(np.sin(key_ * 91.7 + np.arange(W)[None] // (W // 8) * 13.1)) * 4375.5)[0]; g = ss(h1 - .12, h1 + .12, np.full(sh.shape, grey * 1.24 - .12))[..., None]; v = (np.arange(H) / H)[:, None, None]; base_ = A(col) * mix(.62, 1.35, v); white = A(.40, .385, .36) * mix(.80, 1.10, v); rgb = mix(base_ * np.ones((H, W, 1)), white * np.ones((H, W, 1)), g) * sh[..., None]; return dict(name='hair_' + i, rgb=rgb.astype('f4'), alpha=al, nrm=no, rough=np.clip(r + .10 * (1.1 - sh), .3, .8).astype('f4'), spec=.36, r=r)
+    sh, al, no = strands(); H, W = sh.shape; rng = np.random.default_rng(3); key_ = np.round(sh / np.maximum(.72 + .40 * np.arange(H)[:, None] / H, .1), 1); h1 = np.modf(np.abs(np.sin(key_ * 91.7 + np.arange(W)[None] // (W // 8) * 13.1)) * 4375.5)[0]; g = ss(h1 - .12, h1 + .12, np.full(sh.shape, grey * 1.24 - .12))[..., None]; v = (np.arange(H) / H)[:, None, None]; base_ = A(col) * mix(.74, 1.5, v); white = A(.40, .385, .36) * mix(.80, 1.10, v); rgb = mix(base_ * np.ones((H, W, 1)), white * np.ones((H, W, 1)), g) * sh[..., None]; return dict(name='hair_' + i, rgb=rgb.astype('f4'), alpha=al, nrm=no, rough=np.clip(r + .10 * (1.1 - sh), .3, .8).astype('f4'), spec=.24, r=r)
 @once
 def _scalp(n=26000, seed=2):
     """points spread evenly over the head, with the height over the hairline"""

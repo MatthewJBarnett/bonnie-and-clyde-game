@@ -1829,6 +1829,18 @@ void ABCMissionRun::Restore()
 	Grade = Checkpoint.Grade;
 	AllDownFor = 0.f;
 	Slots = Checkpoint.Slots;
+	if (Checkpoint.People.IsEmpty() && Checkpoint.Stage > 0 && Def->Stages.IsValidIndex(0) && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// A game saved before the people of the bank came with the first talk: without them the bank would be empty.
+		for (const FBCSpawnDef& Spawn : Def->Stages[0].Spawns)
+		{
+			if (Spawn.Type == EBCSpawnType::Person && Spawn.bEssential && Spawn.Count <= 0
+				&& !Slots.ContainsByPredicate([&Spawn](const FBCMissionSlot& Known) { return Known.Key == Spawn.Key || (Known.Def && !Spawn.Name.IsEmpty() && Known.Def->Name == Spawn.Name); }))
+			{
+				AddSlot(Spawn, Spawn.Key, 0, 1);
+			}
+		}
+	}
 	OpenFriends(Checkpoint.FriendStage);
 	const bool bArrested = Result.Text == TEXT("You were arrested.");
 	Result = FBCMissionResult();

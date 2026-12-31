@@ -6,13 +6,10 @@ export default barks(`
 Hello. I haven't seen you in town before.
 Hello there. Are you staying in town or passing through?
 Hello. Are you looking for somebody?
-Excuse me, do you know what time it is?
 Hello. Nice to see a new face here.
-Do you need directions? I've lived here all my life.
 Hello. The cafe has good pie, if you're hungry.
 Hello. How are you today?
 If you're looking for work, there isn't any here. I've asked everywhere.
-Hello. You can sit down here, if you like. I don't mind company.
 I'm sorry, I thought you were somebody I know.
 Have you come far?
 Hello. Can I help you?
@@ -43,15 +40,12 @@ Listen. You can hear the train from here at night.
 Good evening. Can you smell bread? The baker starts work at night.
 I only came out to mail a letter.
 Good evening. Did you enjoy your day?
-I'm waiting for the last bus.
-Good evening. Can I walk with you? I don't like going alone.
 My brother works at night. I just took him his supper.
 It's so quiet at this hour.
 Good evening. Be careful. There aren't many lamps on this street.
 I had supper with my sister, and we talked too long.
 Good evening. I hope you have somewhere to sleep.
 I can't stay out. I have to get up at five.
-Good evening. Is there still music at the dance hall?
 Evening.
 Nice evening.
 Good night, now.
@@ -77,7 +71,6 @@ Please go away. I don't have anything for you to steal.
 I don't want to talk to people like you.
 I have nothing to say to you.
 Please leave me alone.
-I'd like you to go. You're frightening my children.
 You're not welcome here.
 Don't come any closer, or I'll shout for the police.
 I don't trust you, and I don't want you near my house.
@@ -215,7 +208,6 @@ Please don't point that gun at me!
 All right! I'm not moving! Please don't shoot!
 Put the gun down. Nobody here wants to hurt you.
 Look out! That person has a gun!
-Please put that away. There are children here.
 I don't have any money! Please don't shoot!
 What do you want? I'll do what you say!
 Oh, Lord! Is that thing loaded?
@@ -224,23 +216,17 @@ Please, I haven't done anything to you!
 Be careful with that! Somebody could get killed!
 Is this a robbery? Take what you want!
 > flee
-They've got guns! Run!
 Leave the groceries, and run!
 Run! Get inside!
-Somebody's shooting! Get away from here!
 Where are the children? Get the children inside!
 Don't stop! Keep running!
-Get away from the windows!
 Come with me! In here, quickly!
-Help! They're shooting at people!
 Get behind that wall! Stay down!
 I'm getting out of here!
-Everybody off the street! They're shooting!
 Mother! Where are you? Mother!
 Call the police, somebody!
 Run!
 Get inside! Now!
-They're shooting!
 This way! Hurry!
 > cower
 I haven't seen your face! I won't tell anybody!
@@ -256,17 +242,13 @@ Hold my hand, and keep your eyes shut.
 I can't move! I'm too scared!
 When will the police get here?
 > gawk
-That wasn't thunder. Those were gunshots.
 Somebody should call the police.
 What's happening over there? Is somebody hurt?
 Did you hear that? It came from over there.
-Everybody's running. What's going on?
 Is that a fire, or an accident?
 Come back here! It could be dangerous!
 Can you see anything from there?
-I thought it was a car backfiring.
 Look at all those people! Something's happened.
-Did somebody get shot?
 Stay with me. Don't go near it.
 > phone
 Operator, get me the police! It's an emergency!
@@ -274,16 +256,12 @@ Has anybody got a nickel? I need to call the police!
 Where's the nearest telephone? Quickly!
 I'm going to call the police!
 Stay here! I'll find a telephone!
-Can I use your telephone? There's been a shooting!
 Somebody get the police! I'll try the telephone in the drugstore!
-I need a telephone! People are getting hurt!
 > phone_talk
 Yes, they have guns! Please send somebody quickly!
 Is that the police? They're still here! Hurry!
 I don't know who they are! They have guns, and they're in the street!
-There's been shooting on our street! Send a doctor too!
 Please hurry! I can still see them from the window!
-No, I can't wait! People are being hurt!
 Police? I'm calling from the main street. There are people with guns here!
 How long will it take you? We need help now!
 > phone_dead
@@ -346,7 +324,6 @@ There's no need to make so much noise!
 Can't you wait for one minute?
 I'm getting out of your way!
 What do you want? There's room to go past!
-My baby was asleep! Now she's crying!
 > nearmiss
 You nearly ran me over!
 Watch where you're driving!
@@ -354,9 +331,7 @@ Look out!
 Slow down! There are people walking here!
 You could have killed me!
 Are you trying to hit me?
-Get off the sidewalk!
 Look at the road when you drive!
-Stop! There's a child here!
 You nearly broke my leg!
 Who taught you to drive?
 Use your brakes!
@@ -372,7 +347,6 @@ Please be careful! I'm carrying eggs!
 Watch your step, please.
 Ouch! That was my foot!
 You could say you're sorry.
-I dropped my change! Help me pick it up, please.
 Why are you in such a hurry?
 Stop pushing, please.
 Hey!
@@ -524,9 +498,7 @@ I think they've gone.
 I'm all right. I just need to sit down.
 Has anybody seen my hat? I dropped it when I ran.
 I want to go home now.
-That was the worst day of my life.
 Are the police here yet?
-Can you help me up, please?
 I thought we were all going to die.
 > bye
 I have to go home and cook supper.
@@ -584,7 +556,6 @@ I've been up since four. The cows don't wait.
 I just finished my shift. I'm going home to sleep.
 They've cut our hours again, so I'm only working three days a week.
 Don't shake my hand. It's covered in grease.
-I'm on my lunch break. I have ten minutes left.
 > greet who:banker
 I'm sorry, I'm late for a meeting.
 People here won't say hello to me anymore. I work at a bank.
@@ -634,10 +605,8 @@ Another robbery by the Barrow gang! Read about it here!
 Hello. My knees hurt today, so I walk slowly.
 I've lived in this county for sixty years.
 I don't see very well now. Do I know you?
-Hello. I'm too old to stand in line, but here I am.
 My grandchildren are coming on Sunday.
 I remember when there were no cars here at all.
-Would you help me across the street, please?
 > greet who:young
 Hello. Is there anything to do in this town at night?
 I finished school in May, and I still haven't found a job.

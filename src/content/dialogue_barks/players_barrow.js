@@ -27,17 +27,13 @@ We only have four dollars left. We need to rob something soon.
 > drive_idle
 Second gear's getting stiff. I'll look at it when we stop.
 She'll do eighty on a straight road, but I have to slow down for corners.
-I'll keep driving until we've crossed the state line.
 Read me the road signs. I'm watching for police.
 Hold on.
 The road's bad here.
 Nobody's behind us.
-We need gas soon.
 This is a good road.
 Roll your window up.
 Are you warm enough?
-I know a shorter way.
-That bridge is narrow. I'll slow down.
 Listen to that engine. It runs well today.
 > switch
 Move over. I'll drive.
@@ -100,7 +96,6 @@ Split it evenly. Everybody took the same risk.
 Here's your share.
 Put some away for later.
 > escaped
-They stopped following us at the bridge. We're safe for now.
 I can't hear any cars behind us. We lost them.
 I think we lost them.
 That was close.
@@ -169,7 +164,6 @@ Give me the map.
 The wind's in my hair.
 Sing something, honey.
 I can't read the map when you drive like this.
-There was a sign back there. Did you read it?
 > switch
 Let me do this. People like talking to me.
 It's my turn. Watch me.

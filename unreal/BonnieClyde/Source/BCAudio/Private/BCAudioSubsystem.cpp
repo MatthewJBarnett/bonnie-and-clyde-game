@@ -378,7 +378,7 @@ void UBCAudioSubsystem::AnswerReady()
 			Empty += Takes.IsEmpty() || !Takes[0] ? 1 : 0;
 		}
 		const bool bWhole = bReady && Rig && All > 0 && Empty == 0;
-		Words = FString::Printf(TEXT("%d in the bank, %d of them without a file, all sound at %.0f%%"), All, Empty, Volumes[static_cast<int32>(EBCVolume::Master)] * 100.f);
+		Words = FString::Printf(TEXT("%d in the bank, %d of them without a file, all sound at %.0f%%"), All, Empty, bReady ? Volumes[static_cast<int32>(EBCVolume::Master)] * 100.f : 0.f);
 		if (!bWhole)
 		{
 			return BCReady::EAnswer::No;
@@ -396,13 +396,13 @@ void UBCAudioSubsystem::AnswerReady()
 		TArray<FString> Lost;
 		for (const FBCEngineEntry& Engine : Bank->Engines)
 		{
-			int32 Loops = 0;
+			int32 Layers = 0;
 			for (int32 Layer = 0; Layer < 8; ++Layer)
 			{
 				const FBCSoundEntry* Loop = Bank->Find(FName(*FString::Printf(TEXT("eng_%s_%d_%s"), *Engine.Id.ToString(), Layer / 2, Layer % 2 == 0 ? TEXT("on") : TEXT("off"))));
-				Loops += Loop && Loop->Takes.Num() > 0 && Loop->Takes[0] ? 1 : 0;
+				Layers += Loop && Loop->Takes.Num() > 0 && Loop->Takes[0] ? 1 : 0;
 			}
-			if (Loops == 8 && Engine.Rpm.Num() >= 4)
+			if (Layers == 8 && Engine.Rpm.Num() >= 4)
 			{
 				++Whole;
 			}
@@ -411,15 +411,15 @@ void UBCAudioSubsystem::AnswerReady()
 				Lost.Add(Engine.Id.ToString());
 			}
 		}
-		int32 Running = 0;
+		int32 Turning = 0;
 		int32 Heard = 0;
-		Cars->CountEngines(*this, Running, Heard);
-		Words = FString::Printf(TEXT("%d kinds of engine have their loops%s%s; %d engines run within 60 m, %d of them play"), Whole, Lost.IsEmpty() ? TEXT("") : TEXT(", not whole: "), *FString::Join(Lost, TEXT(" ")), Running, Heard);
+		Cars->CountEngines(*this, Turning, Heard);
+		Words = FString::Printf(TEXT("%d kinds of engine have their loops%s%s; %d engines run within 60 m, %d of them play"), Whole, Lost.IsEmpty() ? TEXT("") : TEXT(", not whole: "), *FString::Join(Lost, TEXT(" ")), Turning, Heard);
 		if (Whole == 0 || !Lost.IsEmpty())
 		{
 			return BCReady::EAnswer::No;
 		}
-		if (!HasDevice(Words) || Running == 0)
+		if (!HasDevice(Words) || Turning == 0)
 		{
 			return BCReady::EAnswer::NotNow;
 		}

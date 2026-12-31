@@ -394,20 +394,20 @@ knuckles_doyle|Knuckles Doyle|gangster|50|m|dallas_boxing|dallas_boxing|brave gr
 # Runs the boxing gym in Dallas. He takes bets, lends money at high interest and trains poor boys for nothing. Former boxer who lost his big fight in 1911.
 * 0-7 home sleep; 7-8 work eat; 8-13 work train; 13-14 dallas_cafe eat; 14-19 work train; 19-20 dallas_speakeasy talk; 20-24 dallas_speakeasy drink; 9-11 home sleep sun; 13-18 kansas_racetrack watch sat
 & marco_bellini friend 45; tiny_mazur trained him as a boxer 40; lonnie_tate Lonnie owes him money -5; roy_teller sells him information 5; mags_holloway bets against her 30; roscoe_finn shares the money from fights at the fair 30; sol_adler pawns his trophies there 15; hazel_quinn niece 70; irene_voss patches up his boxers 45
-g I'm Knuckles Doyle, and this is my gym. Do you want to box or to bet?
+g I'm Knuckles Doyle. I run the boxing gym in Dallas. Do you want to box or to bet?
 g If you need money, I can lend you some. It's twenty percent a week.
-w You can train here whenever you like. You don't have to pay.
+w You can train at my gym whenever you like. You don't have to pay.
 c You owe me money. Until I get it, stay out of my gym.
-m Those boys run five miles every morning before they get breakfast here.
-n I'm doing my accounts. Come back tomorrow, unless you've brought me money.
-o Keep your left hand up! Watch his feet!
+m My boys run five miles every morning before they get breakfast.
+n It's late, and I'm tired. Come back tomorrow, unless you've brought me money.
+o I have a boy who hits hard, but he never keeps his left hand up.
 r My nose hurts. I broke it six times, and it always hurts before rain.
-h Drink some water between rounds, or you'll fall over in this heat.
+h I tell my boys to drink water in this heat, or they fall over.
 x You robbed my gym? I use that money to feed those boys!
 t I owe you a favor for that, and I always pay what I owe.
 k I've seen two men die in the ring, and that was an accident. What you did was murder.
-p There's a drain behind the building, and it's big enough to walk in. It comes out by the river.
-q Don't touch the big trophy on the second shelf. I didn't win it. I keep something in it.
+p There's a drain behind my gym, and it's big enough to walk in. It comes out by the river.
+q There's a big trophy on the second shelf in my gym. Don't touch it. I didn't win it. I keep something in it.
 + sm_driving_04 I lost a lot of money on that car race. I don't want to talk about it, and I didn't damage anybody's car.
 > tiny_mazur Tiny could have been champion of Texas. He stopped boxing because his mother couldn't bear to watch.
 > hazel_quinn My niece Hazel played the piano at the Palace, until the talking pictures came. Now she sells tickets there.

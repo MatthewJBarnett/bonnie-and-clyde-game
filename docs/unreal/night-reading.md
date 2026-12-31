@@ -17,6 +17,7 @@
 | start | hung, no log | shaders of the first start: once more before anything else | the log's last line |
 | title, newgame | "there is no button ..." | the words of the button have changed, or a page lies over it | `BCPagesFront.cpp`, `BCNextCheck.cpp` |
 | opening | "no scene begins", "on day X of 454" | first person of the scene has no body; `FirstDay` | `opening_grapevine.js`, `BCMissionsComponent.cpp` |
+| ready, again | the names of the lines that say NO, in a new game and after loading | the page `READY` in the log says what was measured. `nobody answers`: that part never started. `SILENT:` lines name what is missing and what a player misses; `settings`: a name in Config that this engine does not have | `BCReady.h` lists who answers |
 | walk | under 1 m after four turns | stands inside something, or a page is open: see its picture | `FindTownStart`, `slice.py` |
 | shoot | does not aim, no round used | input, not the gun, when `walk` passed too | `BCInputSubsystem.cpp`, `BCCombatComponent.cpp` |
 | drive | "no empty car", "E does not open", "engine does not start" | cars not placed; prompt taken by a passer-by (four tries); key | `BCOnlineGameMode.cpp`, `BCVehicleUserComponent.cpp` |

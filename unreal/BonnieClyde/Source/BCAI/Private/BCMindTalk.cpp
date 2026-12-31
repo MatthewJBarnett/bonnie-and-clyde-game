@@ -6,6 +6,7 @@
 #include "BCMindPlayerComponent.h"
 #include "BCMindUtil.h"
 #include "BCNPCCharacter.h"
+#include "BCTestMap.h"
 #include "BCWords.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
@@ -291,6 +292,19 @@ bool UBCMindSubsystem::TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Times)
 	if (!bReady || !Person || !Player || Player->bInCar)
 	{
 		return false;
+	}
+	if (BCTestMap::IsLeftOut(GetWorld(), TEXT("strangers")))
+	{
+		// In the town by itself nobody tells a stranger about plans, grudges or money: one sentence and no page.
+		// Every other one says where they are off to, the others do so when asked again. Otherwise BCBarks answers.
+		const bool bNow = FMath::Max(Times, 1) == ((Person->GetIdentity().Seed & 1) ? 2 : 1);
+		const FString Small = Player->bMasked || !bNow ? FString() : SmallLife(*Person, false);
+		if (Small.IsEmpty())
+		{
+			return false;
+		}
+		Person->Say(Small);
+		return true;
 	}
 	FName Id = MindOf(Person);
 	if (Id.IsNone() && Person->GetCrowdPerson() != INDEX_NONE && Person->GetFaction() == EBCAIFaction::Civilian)

@@ -45,7 +45,6 @@ That used to cost a dollar. I'll sell it for less.
 That's real silk. It's the best thing in the store.
 > sale
 Here you are, and here's your change.
-I put in an extra egg for you. Please don't tell the other customers.
 Thank you. Would you like a bag for that?
 Thank you very much.
 Here's your change. Please count it.
@@ -69,10 +68,8 @@ I can't sell it for that. I'd lose money.
 We're closing now. Do you want anything before I lock the door?
 > rob_start
 Please don't shoot! I'll give you what's in the till!
-Don't shout at the man in the back, please. He's deaf, so he can't hear you.
 > plead
 Take the money, but please leave the account book! It shows who owes me!
-There's only eleven dollars in the till. That's all we've made today.
 I'm trying to open it! The drawer's stuck!
 Please don't hurt me! It's in the drawer!
 Take it all! I won't try to stop you!
@@ -82,7 +79,6 @@ My hands are shaking! Give me a second!
 There isn't any more! That's everything!
 > robbed
 They took everything in the till! Call the police!
-That's the third time we've been robbed since spring.
 Why did you have to rob us? We're poor too.
 I'll have to pay for this out of my own wages.
 We'll have to close the store if this happens again.

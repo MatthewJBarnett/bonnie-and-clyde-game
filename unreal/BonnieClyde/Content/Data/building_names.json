@@ -5062,6 +5062,12 @@
   "sub": "BAKERY"
  },
  {
+  "id": "grapevine_main_street_003",
+  "surface": "sign",
+  "text": "GRAPES & GRAIN",
+  "sub": "ANIMAL FEED"
+ },
+ {
   "id": "grapevine_main_street_004",
   "surface": "sign",
   "text": "A SCREW SHORT",

@@ -170,19 +170,19 @@ leland_frye|Leland Frye|banker|38|m|kilgore_bank|kilgore_bank|timid lawful hones
 * 0-6 home sleep; 6-7 home eat; 7-8 kilgore_field walk; 8-12 work write; 12-13 kilgore_saloon eat; 13-17 work write; 17-19 home write; 19-22 kilgore_saloon play; 22-24 home sleep; 10-12 grapevine_bank write mon; 9-14 white_rock walk sun
 & jack_rusk poker, against advice 30; dixie_rowe would like to learn to waltz 55; royce_caldwell had to say no 5; harlan_whitlock wrote to him, no answer 10; auguste_lemoine correspondence chess 45; prudence_tuttle has compared notes on examiners 40; abner_hobbs shares the Grapevine branch keys 30
 g Good morning. Would you like to open an account?
-g This bank used to be a chicken coop, so watch the ramp and lower your head.
+g My bank in Kilgore used to be a chicken coop. You have to lower your head at the door.
 w Come in! You're my only visitor today who hasn't asked for a loan.
 c I have a shotgun under this counter. Please don't make me use it.
 m I open at eight. Please have your papers ready, because I'm the only clerk.
-n The bank's closed. I live in the back room, so please don't knock again.
+n The bank's closed. Please come back in the morning.
 o Please wait a moment. If I stop adding now, I'll have to begin this page again.
-r The roof leaks onto the ledgers. Would you help me move them?
+r The roof of my bank in Kilgore leaks. I hope the ledgers are still dry.
 h I have to keep the windows shut to protect the money, so it's over a hundred degrees in here.
 x Would you sign for the money you've taken? No, I suppose you won't. The head office will ask me for a name.
 t Thank you for helping me. The head office never does.
 k I knew the man you killed. He had an account here, and I had to close it.
 p The police are outside. Tie my hands and go out the back, and I'll tell them you robbed me and drove off.
-q On Thursdays I have fourteen thousand dollars in here for the oil field wages. There's only me to guard it, and one small lock.
+q On Thursdays I have fourteen thousand dollars in Kilgore for the oil field wages. There's only me to guard it, and one small lock.
 > royce_caldwell Mr. Caldwell of the cotton gin asked me for a third mortgage. I had to refuse, because he can't pay the first two.
 > jack_rusk Jack Rusk plays poker badly. I've won his watch from him, and I would like to give it back.
 ! robbery grapevine_bank trust:35 | On Mondays I carry cash to our branch in Grapevine. I put it in a lunch pail, so nobody notices it.
@@ -199,7 +199,7 @@ abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cau
 * 0-5 home sleep; 5-6 home sweep; 6-12 work serve; 12-14 work talk; 14-19 work serve; 19-21 home porch; 21-24 home sleep; 8-10 grapevine_bank talk mon; 9-12 home pray sun
 & cora_pritchard trades her eggs, sweet on her 45; royce_caldwell holds his money, wishes he didn't 10; ellis_grover wholesale 35; leland_frye branch keys 30; hank_dillard beef and grievances 40; walt_dunning old confidences 40; nell_ortega sends her what he can't sell 30
 g Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.
-g Which road are you taking? The river road's bad, but the police don't often use it.
+g Are you driving to Dallas? There's only one road, and it's about a mile.
 w You left something here last time. I put it behind the lamp oil, where nobody will find it.
 c I don't want you in my store. Buy what you need and go.
 m The coffee's fresh now. By noon it'll be too strong to drink.

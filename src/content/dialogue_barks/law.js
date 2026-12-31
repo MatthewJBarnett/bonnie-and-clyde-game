@@ -10,9 +10,7 @@ Hello. If you see anything strange, tell me about it.
 Don't leave your car unlocked. We've had three stolen this month.
 Do you live here, or are you visiting?
 Please keep moving. Don't block the sidewalk.
-Hello. I'm on duty until ten tonight.
 We've had some trouble with thieves, so watch your wallet.
-You can't park in front of the bank anymore. It's a new rule.
 Can I help you with something?
 Where are you folks staying?
 > challenge

@@ -79,7 +79,7 @@ DO NOT ROB OUR STORES
 
 == lamp_kindness kindness lamp town:joplin
 UNKNOWN GIVER HELPS {victim}
-{victim} was given {amount} on {day}, and will not say by whom. Our treasurer, S. Kowalski, thanks the giver. He says that the hat of our sick fund is also still empty.
+{victim} was given {amount} on {day}, and will not say by whom. Our treasurer, S. Kowalski, thanks the giver, and asks others to think of our sick fund, too.
 
 == lamp_murder murder lamp
 {victim} KILLED; UNION COLLECTS FOR FAMILY

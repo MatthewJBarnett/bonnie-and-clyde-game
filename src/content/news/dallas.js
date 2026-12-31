@@ -35,7 +35,7 @@ A gang of {n} robbed {place} on {day} and took {amount}. Mrs. Lottie Crewe had c
 
 == disp_officer officer_killed dispatch
 POLICE OFFICER KILLED IN {town}
-A police officer was killed on {day} in {town}. Other officers have offered to work without pay on the day of the funeral, so that everybody who knew him can go. The police fund is collecting money for his family.
+A police officer was killed on {day} in {town}. The police fund is collecting money for his family.
 
 == disp_arson arson dispatch
 {place} DESTROYED BY FIRE

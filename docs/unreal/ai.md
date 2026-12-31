@@ -95,6 +95,20 @@ Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and th
 - **By themselves:** on a chair by age, sex, hour and season they doze, fan themselves (May to September), read, sew. Men lean at a wall for one to two minutes. Heat: sweat off the brow. Men touch the hat to a player who comes near. Nothing of that while a command is active or for 40 s after a bang (sitting ones).
 - **Talk in twos and threes:** who speaks follows from the server clock and the group, 3.8 s a turn; the others look at the speaker, nod, shrug, laugh. Not when a player stands with them.
 - **Things in the hands** (`SourceArt/people/act_*.glb`): one static mesh for each acting person within 42 m, placed from the palms in every frame, loaded with the clothes. Gone when the act ends or they fall.
+- **Fear** (31 December, not compiled; `ChooseFear` in `BCNPCLife.cpp`). How it was and what it is now:
+
+  | Moment | Before | Now |
+  |---|---|---|
+  | Hands up | `hands_up` in a quarter of a second, everybody at once and alike | they understand after 0.06 to 0.7 s, start (`fear_start`), then high, half high (`fear_low`) or behind the head (`fear_head`), each at their own pace |
+  | A gun comes closer than 2.4 m | nothing | a step or two back if there is room; looks at the door |
+  | Down | `cower` for all | nearly half lie down (`fear_down`, `fear_floor`) where 1.25 m before them are free; getting up takes a second |
+  | Has seen a shooting | looked left and right like a visitor | many stand with a hand before the mouth (`fear_shock`) |
+  | Recognises you and calls nobody a friend | turned round and stared for 3 s | eyes on the ground, one look, a hand at the collar (`fear_hide`), no turn |
+  | Taken as a shield | hands up | `held`, both hands on the arm |
+
+  Still open: people who sit stand up at once for a gun; clerks have no hands on the counter; nobody helps somebody else down.
+  Test: aim at five customers at once: no two arms together; walk up to one in the open; shoot outside of a store and look at the faces across the street.
+- **Low cars**: townspeople sit up to 9 cm deeper and without a hat in the eight cars of `BCCarRoofs.h`, as passers-by at the wheel too.
 - **Rails for horses**: `street_spots.json` has 30 rows `hitch` and `horse_pet` at the rails of four towns. Left out until `bHorses` is true in the settings of BCAI; then people act only while an actor with the tag `Horse` stands before them.
 - **Clips**: `assets-src/people/acts.py`; sheet: `assets-src/people/sheet.py`. After a change: `characters.py`, art import of area `people`, then `ai.py`.
 - **By the place** (`FitToPlace`): `wash` becomes `hang` every other time under the open sky with room for a line of 3 m (the line is part of the act; the yards have no marks for theirs); `wrench` becomes `tyre` at a car, always when it has a flat; dominoes only where a table stands before the knees. The first to come to work between 5 and 11 turns the key. Tub and line stay until nobody sees them.

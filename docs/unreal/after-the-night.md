@@ -123,8 +123,6 @@ The 53 that nobody had read as a reader, read on 31 December. One voice; every f
 - `sm_mystery_aboard`, 25 March 1933: Crewe says "these people are wanted in six states". That is too early, and he could hardly know them by sight before the Joplin pictures.
 - `sm_showbiz_hour`, April 1933: the writer's first ending is the ambush of May 1934, almost exactly. She may guess it, but it reads as if she knew.
 - `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
-- `sm_showbiz_understudies`: after the fight, "On the stage nobody screams for that long" is good and should stay. The epilogue should not follow with a cheerful note when that road was taken.
-- `sm_showbiz_carnival`: "Ivan the Terrible, the strong man" is right; Magda's fall is a failure with a reason.
 - `side_banks.js`: points 53 to 55 above were changed there on 31 December before this rule was given. They are objectives only. Contributor 2 should look at them and may take them back.
 
 ## What the world says about the player

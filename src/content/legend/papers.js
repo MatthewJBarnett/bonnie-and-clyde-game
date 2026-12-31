@@ -27,7 +27,7 @@ FAMILY OF {victim} ANGRY ABOUT SONGS
 People have begun to sing songs about {o} in the bars. The family of {victim} asks people to stop. "They sing about the killing," said the sister, "and nobody mentions <him|her|them>."
 == mercy plain
 FREED HOSTAGE SPEAKS TO ELKS CLUB
-The hostage whom {o} set free near {town} spoke to the Elks on Thursday. The Elks had expected a story of cruelty. They heard of a long wait, much fear, and a happy return.
+The hostage whom {o} set free near {town} spoke to the Elks on Thursday. The hostage told them that every minute had been frightening, and that nobody was hurt.
 == mercy kind
 FAMILY OF HOSTAGE IS THANKFUL
 The family of the hostage whom {o} set free near {town} says that it is thankful to [him|her|them]. The sheriff reminded the family who had taken the hostage away.

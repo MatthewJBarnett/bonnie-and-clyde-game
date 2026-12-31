@@ -603,6 +603,11 @@ void UBCBrainComponent::OnSold()
 
 void UBCBrainComponent::SmallLife()
 {
+	if (Now() > GawkUntil && Person->GetAct() == TEXT("know_him"))
+	{
+		// Something else came between.
+		Person->ShowAct(ActBefore);
+	}
 	if (LeanUntil > 0.f)
 	{
 		if (Now() > LeanUntil)
@@ -1472,11 +1477,12 @@ void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float Public
 	}
 	Say(TEXT("recognise"), 1.f, Words);
 	GawkUntil = Now() + 3.f;
-	if (IsCalm() && Current != EBCAIBehavior::Gawk && !bCommanded && !bHasSeat && !Person->GetRide())
+	if ((Current == EBCAIBehavior::Idle || Current == EBCAIBehavior::Stroll || Current == EBCAIBehavior::Talk) && !bCommanded && !bHasSeat && !Person->GetRide())
 	{
 		// Eyes on the ground, one look, a hand at the collar: they hope that nobody has noticed.
 		GawkUntil = Now() + FMath::FRandRange(5.f, 7.5f);
-		ActBefore = Person->GetAct();
+		ActBefore = LeanUntil > 0.f ? FName() : Person->GetAct();
+		LeanUntil = 0.f;
 		Person->ShowAct(TEXT("know_him"));
 	}
 	if (Warm < 0.4f && Nosiness > 0.45f)

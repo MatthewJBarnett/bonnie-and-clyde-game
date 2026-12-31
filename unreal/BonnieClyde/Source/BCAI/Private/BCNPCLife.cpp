@@ -264,7 +264,7 @@ FName FBCNPCLife::ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 		{
 			// Hands come down slowly, and nobody jumps up from the floor.
 			Blend = FMath::Max(Blend, bToFloor ? 1.1f : 0.65f);
-			bWasAfraid = Now < FearSince;
+			bWasAfraid = false;
 		}
 		FearOf = Doing;
 		LastCalm = Calm;
@@ -552,7 +552,8 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	const EBCAIBehavior Doing = Me.GetBehavior();
 	const EBCCondition Condition = Me.GetCondition();
 	const UCharacterMovementComponent* Legs = Me.GetCharacterMovement();
-	Motion.bOnFeet = !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
+	const bool bLies = bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
+	Motion.bOnFeet = !bLies && !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
 		&& (Motion.Speed > 12.f || (Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Down));
 	if (Me.IsAiming())
 	{

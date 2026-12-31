@@ -32397,7 +32397,7 @@
      ],
      [
       "moses_tue",
-      "I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."
+      "I have paid him every Tuesday for nine years. I added it up last night. It comes to the price of a barbershop."
      ],
      [
       "clyde",
@@ -39479,7 +39479,7 @@
   ],
   "news": {
    "headline": "MISSING MAIL DRIVER FOUND",
-   "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck. A letter he was carrying has now been delivered."
+   "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck."
   },
   "alike": [
    "storm",
@@ -50828,7 +50828,7 @@
    "headline": "LIGHTS OUT AT WHITE ROCK BOATHOUSE",
    "body": "Neighbors complained of a piano, a saxophone and police cars at the lake last night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters."
   },
-  "epilogue": "The dance came two years late, but Buck had kept his promise.",
+  "epilogue": "Eddie Poole has his piano again.",
   "crew": {
    "text": {}
   }
@@ -72845,7 +72845,7 @@
    "headline": "MAN RESCUED FROM STORM DRAIN",
    "body": "A bartender was rescued from the storm drain under Commerce Street during the cloudburst. Guests of a nearby cafe had heard him knocking. He did not say how he came to be there."
   },
-  "epilogue": "Marco Bellini has hung a curtain over the hole in his cellar wall.",
+  "epilogue": "Marco Bellini still listens at his cellar wall every evening before he locks up.",
   "alike": [
    "teller",
    "worker"
@@ -94280,10 +94280,10 @@
      ],
      [
       "orrin_maddox",
-      "I understand it now. I'll take the boy's statement, and I'll look for Strode. You two leave by the back, because your photograph is hanging at the front door.",
+      "I understand it now. I'll take the boy's statement, and I'll look for Strode. You two leave by the back, because my men are at the front door.",
       {
-       "any": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, because your photograph is hanging at the front door.",
-       "kelly": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, Mr. Kelly, because your photograph is hanging at the front door."
+       "any": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, because my men are at the front door.",
+       "kelly": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, Mr. Kelly, because my men are at the front door."
       }
      ]
     ]
@@ -96178,7 +96178,7 @@
   ],
   "news": {
    "headline": "BEST COSTUME PRIZE GOES UNCLAIMED",
-   "body": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing."
+   "body": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study."
   },
   "epilogue": "Eagle Ford Grocery still gives credit. Nell no longer writes the debts down.",
   "alike": [
@@ -96189,7 +96189,7 @@
     "How do two wanted people get into a costume party?": "How do wanted people get into a costume party?",
     "Take the bandanas off and go in as Bonnie and Clyde": "Take the bandanas off and go in as yourselves",
     "Play poker with Whitlock while Bonnie looks for the study": "Play poker with Whitlock while somebody looks for the study",
-    "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing.": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing."
+    "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study.": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study."
    }
   }
  },

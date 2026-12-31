@@ -368,6 +368,12 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 19:24 UTC, from local: **`next-app-4` = `b907288177` compiles (editor, 0 errors) and is the best state so far.** In the editor, each step in a fresh game:
+  - **yes:** `load`, **21 parts as they were, 0 different**; `save`; `bank` 29 lines, 0 NO; `hud`, its text clean now; `shoot`, `mug`, `jack`; in `talk` the marshal turns round (100 of 100), the passer-by twice, the partner, the job.
+  - The first scene: the title over the bank, nobody but Bonnie and Clyde in the second picture, words without name and arrow (`hands_3/v4_intro_1.jpg`, `v4_intro_2.jpg`).
+  - **`intro` NO in the editor only by time:** dark 4.9 s in the first game (the limit is 4.5) and **11.4 s in the second**, not less than before (9.5). The third app had 4.8 s at most with the older limit, so the app decides; its number follows.
+  - **`talk` NO:** still no second resident in Grapevine within 25 s after Abner Hobbs (E opens his store). Where should the others be at 10 in the morning? If they are in their houses, the check has to go there.
+  - **Running now, both:** the fourth app is being packed, and the **import into an empty copy** (new worktree at `b907288177`, no `SourceArt`, `FOR=grapevine Scripts/second_mac.sh`, as on the other owner's Mac). The art and the shader cache of Unreal are on this computer already, so its time will be shorter than there. Then the app is tested, then speed.
 - 31 Dec 2026 19:10 UTC, from local: **THE THIRD APP HAS REPLACED THE SECOND in contributor 2's folder: 14 GB, `9f36cb9162` + my two patches, Bonnie whole in it (`docs/unreal/shots/hands_3/app3_bonnie.jpg`).** Tested in the app itself, opened like a double click, each group in a fresh game; no crash:
   - **yes:** `bank` 3 of 3, 0 NO ($391 after 5 to 7 s); `intro` (dark 4.8 s at most, so the 9.5 s were the editor); `shoot`, `mug`, `jack` twice; `hud`; `rob`; `job2` both ways; `fear`; `arrest` 13 and 18 s; `shot` twice; `save` with 4 automatic saves.
   - **`runover`: 20 of 24, then 24 of 24.** In the first, one of the crowd "stayed a picture" (your `fourth_ray.patch`) and one of three runners got away.

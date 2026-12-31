@@ -509,11 +509,22 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	}
 	TArray<APawn*> Cars;
 	Vehicles->GetVehicles(Cars);
+	const auto IsTheirs = [](const IBCVehicleInterface& Known)
+	{
+		if (!Known.GetLastDriver().IsNone())
+		{
+			return true;
+		}
+		// The Fords at the curb of a new game are theirs as well, also before anybody has sat in one.
+		FBCVehicleRecord Record;
+		Known.WriteRecord(Record);
+		return Record.Owner == TEXT("player");
+	};
 	for (const APawn* Car : Cars)
 	{
 		// Their own, left at the kerb.
 		const IBCVehicleInterface* Known = Cast<IBCVehicleInterface>(Car);
-		if (Known && !Known->GetLastDriver().IsNone() && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)
+		if (Known && IsTheirs(*Known) && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)
 		{
 			return;
 		}

@@ -138,4 +138,5 @@ namespace BCPages
 	TSharedPtr<SBCPage> MakeGame(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakeSettings(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakePhoto(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakeNote(EBCUIPage Page, UBCUISubsystem& Owner);
 }

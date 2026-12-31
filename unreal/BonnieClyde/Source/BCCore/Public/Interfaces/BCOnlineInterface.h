@@ -91,6 +91,8 @@ struct BCCORE_API FBCSavedGame
 	UPROPERTY(BlueprintReadOnly, Category = "Online") FString Place;
 	/** False when this copy of the game was made without the map it was played on. */
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bHasMap = true;
+	/** Who could join when it was played last. Alone for a copy of a friend's game. */
+	UPROPERTY(BlueprintReadOnly, Category = "Online") EBCJoinAccess Access = EBCJoinAccess::Solo;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

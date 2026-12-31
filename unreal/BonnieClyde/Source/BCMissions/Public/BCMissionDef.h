@@ -212,6 +212,8 @@ struct FBCFriendDef
 	/** A post: whoever stands within Radius metres of the first place is not seen, and the people of a sneak notice the others more slowly. */
 	bool bWatch = false;
 	float Radius = 4.f;
+	/** The people of a sneak look the other way for so many seconds. Can be done again after a while. */
+	float Distract = 0.f;
 	TArray<FBCFriendStepDef> Steps;
 	FBCEffectsDef OnDone;
 	/** Seconds that the main task gains, when it has a clock. */

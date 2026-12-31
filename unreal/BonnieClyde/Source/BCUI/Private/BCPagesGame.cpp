@@ -7,6 +7,7 @@
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "BCInputSubsystem.h"
+#include "BCNotes.h"
 #include "BCUISubsystem.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -105,6 +106,16 @@ namespace
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
+			Line(TEXT("note"), PLATFORM_MAC ? TEXT("Tell us what's wrong here (F8, or fn and F8)") : TEXT("Tell us what's wrong here (F8)"), [Weak]()
+			{
+				const TSharedPtr<FBCNotes> Notes = Weak->GetNotes();
+				// The picture is of the game, not of this page.
+				Weak->ClosePage(EBCUIPage::None);
+				if (Notes.IsValid())
+				{
+					Notes->Begin();
+				}
+			});
 			List->AddSlot().Padding(0.f, 8.f, 12.f, 8.f)[ Rule() ];
 			const UBCOnlineServiceBase* Online = UI()->GetOnline();
 			const bool bHost = !Online || Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Offline;

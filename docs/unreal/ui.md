@@ -10,6 +10,13 @@ Written, not compiled as a whole (an early state of the headers went through con
 
 Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective mission_story mission_side shop bank safehouse garage car police danger loot person station church doctor gun food drink tool wear valuable gift part bed money news poem horse phone fuel star medal waypoint`. An unknown kind shows as a star. Shop pictures: a weapon id, one of these, or a guess from the id.
 
+### "Tell us what's wrong here" (`BCNotes`, `BCPageNote.cpp`; not compiled)
+F8 anywhere (on most Macs fn and F8), or the pause page. The game takes the picture first, then opens one line to type in: Enter keeps, Esc throws away. Alone the game pauses, with friends it goes on, and everybody writes their own on their own computer.
+- **Where**: `Grapevine notes` on the desktop: `notes.html` to read, `note_001.json` and `note_001.png` for each. If the desktop refuses (macOS asks once), the same folder in `Saved`. Nothing is sent.
+- **In it**: words, picture, place, date and time in the game, character, mission and task, health, stars, car, frames a second and the slowest frame, version, what happened to or near the player in the last 30 s, the last 40 lines of the log.
+- **Left out**: names of players, the user and the computer, home folders, network addresses, mail addresses, long ids. In the picture friends carry the names of their parts; on pages with names or the game code only the world behind is taken. What somebody types is kept as typed.
+- **After a crash**: every 5 s the game writes `Saved/Notes/run_<number>.json` and deletes it when it ends properly. A left one makes the next start ask once, without a picture. Not in runs with `-unattended`, `-BCGuest` or in the editor. A game stopped by force counts as a crash.
+
 ### Settings other modules must read
 `GetSetting(Key, Default)`; listen to `OnSettingsChanged`. Shares are in per cent (100 = normal).
 

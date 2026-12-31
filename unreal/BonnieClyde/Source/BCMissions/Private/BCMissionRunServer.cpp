@@ -1803,6 +1803,10 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 		return false;
 	}
 	Members.Add(Player);
+	if (Scene.Serial != 0)
+	{
+		LateViewers.AddUnique(TWeakObjectPtr<APlayerState>(Player));
+	}
 	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
 	{
 		LostMembers.Remove(Member->CastId);

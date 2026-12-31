@@ -48,7 +48,9 @@ enum class EBCUIPage : uint8
 	/** What the player carries. */
 	Pockets,
 	/** After the last chapter: what came of it all. */
-	Epilogue
+	Epilogue,
+	/** "Tell us what's wrong here": one line for the people who make the game. */
+	Note
 };
 
 UENUM(BlueprintType)

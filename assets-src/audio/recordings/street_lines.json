@@ -2466,6 +2466,13 @@
    "moment": "police lost"
   },
   {
+   "file": "vo_2433626e_deputy.wav",
+   "kind": "deputy",
+   "text": "I can't see them anymore!",
+   "mood": "out of breath",
+   "moment": "police lost"
+  },
+  {
    "file": "vo_39cce7de_policeman.wav",
    "kind": "policeman",
    "text": "Where did they go?",
@@ -2476,13 +2483,6 @@
    "file": "vo_45fe4e56_deputy.wav",
    "kind": "deputy",
    "text": "They can't have gone far. Spread out!",
-   "mood": "out of breath",
-   "moment": "police lost"
-  },
-  {
-   "file": "vo_2433626e_deputy.wav",
-   "kind": "deputy",
-   "text": "I can't see them anymore!",
    "mood": "out of breath",
    "moment": "police lost"
   },

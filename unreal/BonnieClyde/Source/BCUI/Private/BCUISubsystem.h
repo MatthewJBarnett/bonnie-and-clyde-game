@@ -16,6 +16,7 @@
 #include "BCUISubsystem.generated.h"
 
 class APlayerState;
+class FBCNotes;
 class UBCPageWidget;
 class UBCRootLayout;
 struct FInputActionValue;
@@ -315,6 +316,10 @@ public:
 	void PageClosed(EBCUIPage Page);
 	/** Photo mode takes the camera; the HUD then stays away. */
 	void SetPhotoMode(bool bOn) { bPhoto = bOn; }
+	/** "Tell us what's wrong here". Null on a server without a screen. */
+	const TSharedPtr<FBCNotes>& GetNotes() const { return Notes; }
+	/** For the picture of a note: friends appear under the names of their parts, for this frame. */
+	void HideNames();
 
 private:
 	struct FOpenPage
@@ -531,4 +536,5 @@ private:
 	bool bPhoto = false;
 	bool bPausedByUs = false;
 	FTSTicker::FDelegateHandle TickHandle;
+	TSharedPtr<FBCNotes> Notes;
 };

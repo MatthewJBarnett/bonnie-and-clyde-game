@@ -445,6 +445,9 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<ABCMissionProp>> FriendPoints;
 	TArray<int32> FriendSteps;
 	double NextFriendLook = 0.0;
+	/** World time until which the people of a sneak look the other way, and from which on it can be tried again. */
+	double DistractedUntil = 0.0;
+	double NextDistraction = 0.0;
 	/** Stage: the one that brings them, or -1 for none. */
 	void OpenFriends(int32 Stage);
 	void TickFriends();
@@ -546,6 +549,9 @@ private:
 	TArray<TWeakObjectPtr<APawn>> Locked;
 	/** Players in a scene, whom the law does not see. */
 	TArray<TWeakObjectPtr<APlayerState>> Unseen;
+	/** Came into the game while a scene was running: they see the rest of it as soon as they have chosen a character. */
+	TArray<TWeakObjectPtr<APlayerState>> LateViewers;
+	void SeatLateViewers(float SecondsLeft);
 	/** Members who sat in a car at the checkpoint and take their seats again. */
 	struct FSeatWish
 	{

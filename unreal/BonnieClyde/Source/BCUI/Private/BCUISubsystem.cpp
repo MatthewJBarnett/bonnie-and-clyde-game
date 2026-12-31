@@ -22,9 +22,11 @@
 #include "CommonInputSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
+#include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
@@ -2156,6 +2158,9 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	GatherCrew();
 	GatherPrompt();
 	GatherSigns();
+	GatherBlips(DeltaTime);
+	GatherShops(DeltaTime);
+	GatherRing();
 	GatherStrip();
 	ShareScreen(DeltaTime);
 	RouteWait -= DeltaTime;
@@ -2625,6 +2630,23 @@ void UBCUISubsystem::ChooseGoal()
 		}
 	}
 	GoalId = Hud.GoalOf != INDEX_NONE ? Hud.Markers[Hud.GoalOf].Id : FName();
+	Hud.JobOf = INDEX_NONE;
+	for (int32 Index = 0; Index < Hud.Markers.Num() && !Hud.bObjective; ++Index)
+	{
+		const FBCUIMarker& Marker = Hud.Markers[Index];
+		if (Marker.Card.Title.IsEmpty())
+		{
+			continue;
+		}
+		// The one that was chosen has an edge.
+		const double Away = FVector::Dist2D(Marker.Position, Hud.Place) * (Marker.Id == JobId ? 0.75 : 1.0) + (Marker.bEdge ? 0.0 : 1.0e7);
+		if (Hud.JobOf == INDEX_NONE || Away < Best)
+		{
+			Hud.JobOf = Index;
+			Best = Away;
+		}
+	}
+	JobId = Hud.JobOf != INDEX_NONE ? Hud.Markers[Hud.JobOf].Id : FName();
 }
 
 void UBCUISubsystem::GatherStrip()
@@ -2649,32 +2671,26 @@ void UBCUISubsystem::GatherStrip()
 		const FString Far = BCStyle::Distance(FVector::Dist2D(Where, Hud.Place));
 		Hud.StripWords = Far;
 	};
-	// The one with an edge is the one that was chosen, then the nearest.
-	const auto IsBetter = [this](const FBCUIMarker& One, const FBCUIMarker* Than)
-	{
-		return !Than || (One.bEdge != Than->bEdge ? One.bEdge : FVector::DistSquared2D(One.Position, Hud.Place) < FVector::DistSquared2D(Than->Position, Hud.Place));
-	};
 
 	// From the least to the most important: the later ones lie on top.
-	if (Hud.Heat > 0.05f)
+	const bool bRed = FMath::Fmod(FPlatformTime::Seconds(), 0.8) < 0.4;
+	for (const FBCBlip& Blip : Hud.Blips)
 	{
-		for (const FBCUIMarker& Marker : Hud.Markers)
+		if (Blip.Actor.IsValid() && Blip.Kind != FBCBlip::EKind::Friend)
 		{
-			if (Marker.Kind == TEXT("police"))
-			{
-				Add(Marker.Position, TEXT("i_police"), FLinearColor(0.45f, 0.62f, 0.95f), 20.f);
-			}
+			const bool bPolice = Blip.Kind == FBCBlip::EKind::Police;
+			Add(Blip.Actor->GetActorLocation(), bPolice ? FName(TEXT("i_police")) : FName(TEXT("i_danger")), bPolice ? BCStyle::PoliceBlink(bRed) : BCStyle::EnemyRed, 20.f);
 		}
 	}
 	for (const FBCCrewView& Member : Hud.Crew)
 	{
 		if (!Member.bLocal && Member.bHasPlace)
 		{
-			Add(Member.Place, Member.Condition == EBCCondition::Down ? FName(TEXT("i_down")) : FName(TEXT("i_partner")), BCStyle::CrewColour(Member.Slot), 22.f);
+			Add(Member.Place, Member.Condition == EBCCondition::Down ? FName(TEXT("i_down")) : FName(TEXT("i_partner")), BCStyle::FriendBlue, 22.f);
 		}
 	}
 	const FBCUIMarker* Goal = Hud.Markers.IsValidIndex(Hud.GoalOf) ? &Hud.Markers[Hud.GoalOf] : nullptr;
-	const FBCUIMarker* Job = nullptr;
+	const FBCUIMarker* Job = Hud.Markers.IsValidIndex(Hud.JobOf) ? &Hud.Markers[Hud.JobOf] : nullptr;
 	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 	{
 		const FBCUIMarker& Marker = Hud.Markers[Index];
@@ -2682,7 +2698,6 @@ void UBCUISubsystem::GatherStrip()
 		{
 			const bool bStory = Marker.Kind == TEXT("mission_story");
 			Add(Marker.Position, BCStyle::JobIcon(bStory), FLinearColor(1.f, 1.f, 1.f, Hud.bObjective ? 0.6f : 1.f), bStory ? 30.f : 26.f);
-			Job = IsBetter(Marker, Job) ? &Marker : Job;
 
 		}
 	}
@@ -2731,6 +2746,161 @@ const FBCCrewView* UBCUISubsystem::FindGuide() const
 	});
 }
 
+void UBCUISubsystem::GatherBlips(float DeltaTime)
+{
+	BlipWait -= DeltaTime;
+	if (BlipWait > 0.f)
+	{
+		return;
+	}
+	BlipWait = 0.25f;
+	Hud.Blips.Reset();
+	const APawn* Me = GetPerson();
+	if (!Me || !Hud.bPlaying)
+	{
+		return;
+	}
+	const auto Add = [this](const AActor* Who, FBCBlip::EKind Kind)
+	{
+		FBCBlip& Blip = Hud.Blips.AddDefaulted_GetRef();
+		Blip.Actor = Who;
+		Blip.Kind = Kind;
+	};
+	for (TActorIterator<APawn> It(GetPlayWorld()); It; ++It)
+	{
+		const APawn* Pawn = *It;
+		if (Pawn == Me || FVector::DistSquared2D(Pawn->GetActorLocation(), Hud.Place) > FMath::Square(20000.0))
+		{
+			continue;
+		}
+		const IBCAIPerson* Person = Cast<IBCAIPerson>(Pawn);
+		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Pawn);
+		if (Body && Body->IsPlayerSide())
+		{
+			// Friends are on the maps by themselves. A partner without a player is not.
+			if (!Hud.Crew.ContainsByPredicate([Pawn](const FBCCrewView& Member) { return Member.bLocal ? false : FVector::DistSquared2D(Member.Place, Pawn->GetActorLocation()) < FMath::Square(150.0); }))
+			{
+				Add(Pawn, FBCBlip::EKind::Friend);
+			}
+			continue;
+		}
+		if (!Person || !Person->IsAliveAndUp())
+		{
+			continue;
+		}
+		const EBCAIFaction Side = Person->GetFaction();
+		if (Side == EBCAIFaction::Police || Side == EBCAIFaction::Ranger)
+		{
+			if (Hud.Heat > 0.05f)
+			{
+				Add(Pawn, FBCBlip::EKind::Police);
+			}
+		}
+		else if (Person->GetBehavior() == EBCAIBehavior::Combat)
+		{
+			// The host knows whom they fight. Two strangers who fight each other are nobody's enemy here.
+			const IBCCharacterInterface* Whom = Cast<IBCCharacterInterface>(Person->GetEnemyActor());
+			if (!Person->GetEnemyActor() || (Whom && Whom->IsPlayerSide()))
+			{
+				Add(Pawn, FBCBlip::EKind::Enemy);
+			}
+		}
+	}
+}
+
+void UBCUISubsystem::GatherShops(float DeltaTime)
+{
+	ShopWait -= DeltaTime;
+	if (ShopWait > 0.f)
+	{
+		return;
+	}
+	ShopWait = 3.f;
+	static const TMap<FName, FName> Signs = {
+		{ TEXT("cafe"), TEXT("i_food") }, { TEXT("bakery"), TEXT("i_food") }, { TEXT("butcher"), TEXT("i_food") }, { TEXT("bar"), TEXT("i_drink") }, { TEXT("speakeasy"), TEXT("i_drink") },
+		{ TEXT("general"), TEXT("i_shop") }, { TEXT("grocery"), TEXT("i_shop") }, { TEXT("store"), TEXT("i_shop") }, { TEXT("market"), TEXT("i_shop") }, { TEXT("hardware"), TEXT("i_shop") }, { TEXT("feed"), TEXT("i_shop") },
+		{ TEXT("dry"), TEXT("i_shop") }, { TEXT("radio"), TEXT("i_shop") }, { TEXT("tailor"), TEXT("i_wear") }, { TEXT("shoes"), TEXT("i_wear") }, { TEXT("barber"), TEXT("i_wear") },
+		{ TEXT("guns"), TEXT("i_gun") }, { TEXT("drugs"), TEXT("i_doctor") }, { TEXT("hospital"), TEXT("i_doctor") }, { TEXT("garage"), TEXT("i_garage") }, { TEXT("parts"), TEXT("i_garage") },
+		{ TEXT("hotel"), TEXT("i_bed") }, { TEXT("motel"), TEXT("i_bed") }, { TEXT("jail"), TEXT("i_police") }, { TEXT("train_station"), TEXT("i_station") }, { TEXT("bank"), TEXT("i_bank") }, { TEXT("pawn"), TEXT("i_money") } };
+	const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(GetPlayWorld());
+	if (!Houses)
+	{
+		return;
+	}
+	TArray<const FBCPlace*> Near;
+	Houses->GetPlacesNear(Hud.Place, 60000.f, Near);
+	Hud.Shops.Reset();
+	for (const FBCPlace* House : Near)
+	{
+		// The places of the map have a sign of their own, see SBCMap.
+		const FName* Icon = Signs.Find(House->Use);
+		if (Icon && House->bEnter && !House->bBoarded && House->LocationId.IsNone())
+		{
+			FBCShopSign& Sign = Hud.Shops.AddDefaulted_GetRef();
+			Sign.Place = House->GetDoorLocation();
+			Sign.Icon = *Icon;
+			Sign.Name = House->Name;
+		}
+	}
+}
+
+void UBCUISubsystem::GatherRing()
+{
+	Hud.Ring.Reset();
+	Hud.RingTop.Reset();
+	const int32 At = Hud.GoalOf != INDEX_NONE ? Hud.GoalOf : Hud.JobOf;
+	const APlayerController* Controller = GetController();
+	UWorld* World = GetPlayWorld();
+	if (!Hud.bPlaying || Hud.bHidden || !Controller || !World || !Hud.Markers.IsValidIndex(At) || (MarkerActors.IsValidIndex(At) && Cast<IBCVehicleInterface>(MarkerActors[At].Get())))
+	{
+		// A car is large enough.
+		return;
+	}
+	const FVector Goal = Hud.Markers[At].Position;
+	if (FVector::Dist(Goal, Hud.Place) > 5000.0)
+	{
+		return;
+	}
+	FVector Eye;
+	FRotator Look;
+	Controller->GetPlayerViewPoint(Eye, Look);
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCRing), false, GetPerson());
+	if (MarkerActors.IsValidIndex(At) && MarkerActors[At].IsValid())
+	{
+		Query.AddIgnoredActor(MarkerActors[At].Get());
+	}
+	FHitResult Hit;
+	if (!World->LineTraceSingleByChannel(Hit, Goal + FVector(0.0, 0.0, 80.0), Goal - FVector(0.0, 0.0, 500.0), ECC_Visibility, Query))
+	{
+		return;
+	}
+	const FVector Middle = Hit.ImpactPoint + FVector(0.0, 0.0, 6.0);
+	if (World->LineTraceSingleByChannel(Hit, Eye, Middle + FVector(0.0, 0.0, 60.0), ECC_Visibility, Query))
+	{
+		// Light does not go through houses. The mark above it does.
+		return;
+	}
+	const double Radius = Hud.bInCar ? 330.0 : 140.0;
+	constexpr int32 Parts = 28;
+	for (int32 Index = 0; Index <= Parts; ++Index)
+	{
+		const double Angle = UE_DOUBLE_TWO_PI * (Index % Parts) / Parts;
+		const FVector Foot = Middle + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * Radius;
+		FVector2D Low;
+		FVector2D High;
+		if (FVector::DotProduct(Foot - Eye, Look.Vector()) < 30.0 || !UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetController(), Foot, Low, false)
+			|| !UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetController(), Foot + FVector(0.0, 0.0, 70.0), High, false))
+		{
+			// One stands in it.
+			Hud.Ring.Reset();
+			Hud.RingTop.Reset();
+			return;
+		}
+		Hud.Ring.Add(BCStyle::V2(Low));
+		Hud.RingTop.Add(BCStyle::V2(High));
+	}
+}
+
 void UBCUISubsystem::GatherRoute()
 {
 	Hud.Route.Reset();
@@ -2759,12 +2929,9 @@ void UBCUISubsystem::GatherRoute()
 			Goal = Hud.Markers[Hud.GoalOf].Position;
 			bGoal = true;
 		}
-		// Whatever the running job points at, a person or a car too; without one, the job that was chosen.
-		const FBCUIMarker* Chosen = bGoal ? nullptr : Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.bEdge && Item.Kind != TEXT("danger") && Item.Id.ToString().StartsWith(TEXT("run")); });
-		Chosen = !bGoal && !Chosen && !Hud.bObjective ? Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.bEdge && !Item.Card.Title.IsEmpty(); }) : Chosen;
-		if (Chosen)
+		else if (Hud.Markers.IsValidIndex(Hud.JobOf))
 		{
-			Goal = Chosen->Position;
+			Goal = Hud.Markers[Hud.JobOf].Position;
 			bGoal = true;
 		}
 	}
@@ -2789,6 +2956,8 @@ void UBCUISubsystem::GatherRoute()
 		{
 			Hud.Route.Add(FBCMapData::FromWorld(Point));
 		}
+		// From the road to the door.
+		Hud.Route.Add(FBCMapData::FromWorld(Goal));
 	}
 }
 

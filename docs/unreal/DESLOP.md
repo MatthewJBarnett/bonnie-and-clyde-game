@@ -170,10 +170,11 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Police: stars appeared on foot without a word: the dispatcher is only heard in a car or beside an officer | "Wanted: you fired a gun", one short line for each crime | Shoot in the air on Main Street, wait half a minute | changed |
 | Police: during an arrest every officer ran onto the same spot | One takes hold, the others stand round at five steps | Two stars, hands up | changed |
 | Police: "I'm unarmed!" from an officer with a gun; sheds, ditches and footprints on Main Street; "We've been looking for you for a long time" a minute after the first crime | Five lines gone; the last one only to somebody who has escaped before | Get away and listen to them | changed |
-| Cell: 35 s for a drawn gun and for a bank | 17 s at one star, 25 at two, 33 at three, 35 at most | Be arrested with one star | changed |
+| Arrested: choices, a cell, 35 s | Five seconds, a fine of $20 to $60, in front of the Telephone Office, no stars, weapons kept. The cell stays for the big game | One star, hands up; `check_next.sh arrest cell` | changed |
+| Shot: ten seconds on the ground, then a cell or the store, and the police came again | Five seconds, in front of City Drug, a tenth of the money, no stars, weapons kept | `check_next.sh shot` | changed |
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
-| Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, the whole sentence, the job goes on | Run it | changed: test written, not run |
+| Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, let go, the job goes on | Run it | changed: test written, not run |
 | Townspeople: one with a gun shot at whoever bumped them with a car, hit them or aimed at them, without a word | Only at somebody who shoots people before their eyes or robs their store; one in a street; "Drop the gun!", three seconds, the first bullet misses; gun away or gone, and it is over | Bump people with the car: nobody shoots | changed |
 | Police shot from the first star | At one star orders and handcuffs; bullets from two, or when shot at | One star, walk up to an officer | changed |
 | Crooks with an old grudge drew a gun on a player who knew nothing of it | They come and say it | Cannot be forced; play an hour | changed |

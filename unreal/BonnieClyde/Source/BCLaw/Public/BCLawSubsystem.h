@@ -150,6 +150,8 @@ private:
 	void OnCrimeEvent(const FBCEvent& Event);
 	void OnShotEvent(const FBCEvent& Event);
 	void OnDeathEvent(const FBCEvent& Event);
+	/** In Grapevine a death ends the hunt. */
+	void OnRespawnedEvent(const FBCEvent& Event);
 	void OnDamageEvent(const FBCEvent& Event);
 	void OnExplosionEvent(const FBCEvent& Event);
 	void OnRobberyEvent(const FBCEvent& Event);

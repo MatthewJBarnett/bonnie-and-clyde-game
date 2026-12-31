@@ -18,6 +18,7 @@
 #include "BCPartyComponent.h"
 #include "BCPlayerCameraManager.h"
 #include "BCPlayerController.h"
+#include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -482,16 +483,19 @@ void ABCCharacter::WatchCondition()
 		Down = FBCDownRep();
 		Down.Start = Now;
 		// Alone nobody can come and help: then it is a short wait.
+		const bool bTown = BCTestMap::IsTownGame(GetWorld());
 		int32 Helpers = 0;
 		for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
 		{
-			Helpers += *It != this && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
+			const bool bCanCome = !bTown || FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(6000.0);
+			Helpers += *It != this && bCanCome && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
 		}
-		Down.End = Now + (Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
+		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and five seconds later they stand at the doctor's.
+		Down.End = Now + (bTown ? (Helpers > 0 ? 20.f : 0.f) : Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
 		SetEmotion(EBCEmotion::Pain);
 		ResetHelpless();
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
-		if (Things)
+		if (Things && (!bTown || Helpers > 0))
 		{
 			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You are badly hurt. You can still crawl, and shoot with a pistol"), false);
 		}
@@ -522,7 +526,7 @@ void ABCCharacter::TickDown()
 	if (Condition == EBCCondition::Dead && bPlayerSide && !bRespawnAsked)
 	{
 		DeadTime += GetWorld()->GetDeltaSeconds();
-		if (DeadTime > 4.f)
+		if (DeadTime > 5.f)
 		{
 			bRespawnAsked = true;
 			if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))

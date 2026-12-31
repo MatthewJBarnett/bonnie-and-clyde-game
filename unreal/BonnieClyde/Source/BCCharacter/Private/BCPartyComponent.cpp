@@ -491,10 +491,12 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 	else if (Data)
 	{
 		const FBCLocation* Best = nullptr;
+		FString TownHouse;
 		if (BCTestMap::IsTownGame(GetWorld()))
 		{
 			// The small game stays in its town. The next hospital is a walk of twenty minutes away.
 			Best = Data->FindLocation(TEXT("grapevine_store"));
+			GConfig->GetString(TEXT("TownGame"), bCustody ? TEXT("AfterArrest") : TEXT("AfterDeath"), TownHouse, GGameIni);
 		}
 		else if (bCustody)
 		{
@@ -513,7 +515,9 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 			const int32 Number = FMath::Max(0, Data->GetCastIds().IndexOfByKey(Person->GetLook().CastId));
 			Place = Best->Position + FRotator(0.0, Number * 36.0, 0.0).Vector() * 1400.0;
 			const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
-			if (const FBCBuildingInfo* House = Buildings ? Buildings->FindBuilding(Best->Id) : nullptr)
+			const FBCBuildingInfo* House = Buildings && !TownHouse.IsEmpty() ? Buildings->FindBuilding(FName(*TownHouse)) : nullptr;
+			House = House || !Buildings ? House : Buildings->FindBuilding(Best->Id);
+			if (House)
 			{
 				// The hospital is larger than that circle: before its front door, five in a row. The entrance looks in and stands 1.1 m outside.
 				const FVector In = House->Entrance.GetUnitAxis(EAxis::X);

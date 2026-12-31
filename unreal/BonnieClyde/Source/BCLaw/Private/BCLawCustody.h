@@ -51,6 +51,9 @@ public:
 private:
 	void Release(FBCOutlaw& Outlaw);
 	void SendToJail(FBCOutlaw& Outlaw, bool bShot = false);
+	/** Grapevine has no cell to sit in: a fine, no stars, and back in the street. */
+	void SendHome(FBCOutlaw& Outlaw);
+	bool IsShort() const;
 	/** Nobody sits longer than this. */
 	float LongestSentence() const;
 	void PutInCell(FBCOutlaw& Outlaw);

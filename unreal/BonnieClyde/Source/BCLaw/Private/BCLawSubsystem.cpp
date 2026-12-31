@@ -18,6 +18,7 @@
 #include "BCLawStateComponent.h"
 #include "BCLawWitnesses.h"
 #include "BCSight.h"
+#include "BCTestMap.h"
 #include "CollisionQueryParams.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -1839,6 +1840,7 @@ void UBCLawSubsystem::ListenToEvents()
 	Listen(TEXT("BC.Event.Combat.Surrendered"), &UBCLawSubsystem::OnSurrenderEvent);
 	Listen(TEXT("BC.Event.Combat.Revived"), &UBCLawSubsystem::OnRevivedEvent);
 	Listen(TEXT("BC.Event.Character.Revived"), &UBCLawSubsystem::OnRevivedEvent);
+	Listen(TEXT("BC.Event.Character.Respawned"), &UBCLawSubsystem::OnRespawnedEvent);
 	Listen(TEXT("BC.Event.AI.Arrest"), &UBCLawSubsystem::OnArrestEvent);
 	Listen(TEXT("BC.Event.Vehicle.HitPerson"), &UBCLawSubsystem::OnRunOverEvent);
 	Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCLawSubsystem::OnBagEvent);
@@ -1921,6 +1923,23 @@ void UBCLawSubsystem::OnDeathEvent(const FBCEvent& Event)
 	Report.Victim = Event.Target;
 	Report.Location = Event.Position;
 	ReportCrime(Report);
+}
+
+void UBCLawSubsystem::OnRespawnedEvent(const FBCEvent& Event)
+{
+	// Above 0: after an arrest, and SendHome has done all this.
+	FBCOutlaw* Outlaw = Event.Amount <= 0.f && BCTestMap::IsTownGame(GetWorld()) ? OutlawOf(Event.Target) : nullptr;
+	if (!Outlaw || !Outlaw->bPlayer)
+	{
+		return;
+	}
+	ClearOutlaw(*Outlaw, false, false);
+	WitnessDesk->Settle(Outlaw->Id);
+	Outlaw->Memory.Remove(Outlaw->Region);
+	Outlaw->Peak = 0.f;
+	Outlaw->bGaveUp = false;
+	Outlaw->SafeUntil = Now() + 20.0;
+	Outlaw->SettledUntilDay = Day() + 1.0;
 }
 
 void UBCLawSubsystem::OnExplosionEvent(const FBCEvent& Event)

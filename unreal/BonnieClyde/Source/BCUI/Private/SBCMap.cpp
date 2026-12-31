@@ -4,7 +4,9 @@
 #include "BCUIStyle.h"
 #include "BCUISubsystem.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/Actor.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 
 namespace
@@ -316,7 +318,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	// The way to the goal
 	if (Hud.Route.Num() > 1)
 	{
-		P.Lines(ToScreen(Hud.Route), FLinearColor(0.62f, 0.03f, 0.02f, 0.85f), bSmall ? 4.5f : 4.f);
+		P.Lines(ToScreen(Hud.Route), FLinearColor(0.10f, 0.05f, 0.01f, 0.9f), 9.f);
+		++P.Layer;
+		P.Lines(ToScreen(Hud.Route), FLinearColor(1.f, 0.62f, 0.02f), 5.5f);
 		++P.Layer;
 	}
 
@@ -410,6 +414,12 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			}
 		}
 		const FSlateFontInfo PlaceLetters = Printed(EFace::Text, 13.f);
+		/** Small and white on dark, so that they are never taken for a goal. */
+		const auto ShopSign = [&P, &InWidgetStyle](FName Icon, const FVector2f& At, float Mark)
+		{
+			P.Box(At - FVector2f(Mark, Mark) * 0.5f - FVector2f(2.f, 2.f), FVector2f(Mark + 4.f, Mark + 4.f), FLinearColor(0.03f, 0.025f, 0.02f, 0.88f));
+			P.Image(Brush(Icon), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), FLinearColor(0.95f, 0.93f, 0.88f));
+		};
 		for (const FBCMapPlace& Place : Map->Places)
 		{
 			const FVector2f At = ToLocal(Place.Position, Size);
@@ -422,10 +432,10 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				continue;
 			}
 			const FName Sign = SignFor(Place.Type);
-			const float Mark = bSmall ? 17.f : FMath::Clamp(10.f + Scale * 14.f, 13.f, 24.f);
+			const float Mark = bSmall ? 14.f : FMath::Clamp(9.f + Scale * 9.f, 12.f, 18.f);
 			if (!Sign.IsNone())
 			{
-				P.Image(Brush(Sign), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), Print);
+				ShopSign(Sign, At, Mark);
 			}
 			else
 			{
@@ -434,6 +444,20 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			if (!bSmall && Scale > 0.34f && Claim(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, false))
 			{
 				P.Text(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, Print, 0.5f);
+			}
+		}
+		for (const FBCShopSign& Shop : Hud.Shops)
+		{
+			const FVector2f At = ToLocal(FBCMapData::FromWorld(Shop.Place), Size);
+			if (Scale < 0.3f || At.X < 0.f || At.Y < 0.f || At.X > Size.X || At.Y > Size.Y)
+			{
+				continue;
+			}
+			const float Mark = bSmall ? 13.f : FMath::Clamp(8.f + Scale * 7.f, 11.f, 17.f);
+			ShopSign(Shop.Icon, At, Mark);
+			if (!bSmall && Scale > 0.9f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
+			{
+				P.Text(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, Print, 0.5f);
 			}
 		}
 		++P.Layer;
@@ -510,12 +534,35 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const float Mark = bSmall ? 16.f : 20.f;
 		P.Opacity = 0.75f * InWidgetStyle.GetColorAndOpacityTint().A;
 		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f + FVector2f(1.f, 1.f), FVector2f(Mark, Mark), FLinearColor(0.f, 0.f, 0.f, 0.6f));
-		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? FLinearColor(0.10f, 0.14f, 0.32f) : FLinearColor(0.42f, 0.10f, 0.06f));
+		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? EnemyRed : FLinearColor(0.20f, 0.12f, 0.07f));
 		P.Opacity = InWidgetStyle.GetColorAndOpacityTint().A;
 		if (bMarkerNamed[MarkerIndex])
 		{
 			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Printed(EFace::Bold, 13.f), Red, 0.5f);
 		}
+	}
+
+	// Who is dangerous and who is not: a red dot, a blinking badge, a blue dot.
+	const bool bRed = FMath::Fmod(FPlatformTime::Seconds(), 0.8) < 0.4;
+	for (const FBCBlip& Blip : Hud.Blips)
+	{
+		const AActor* Who = Blip.Actor.Get();
+		bool bOutside = false;
+		const FVector2f At = Who ? Hold(ToLocal(FBCMapData::FromWorld(Who->GetActorLocation()), Size), false, bOutside) : FVector2f::ZeroVector;
+		if (!Who || bOutside)
+		{
+			continue;
+		}
+		if (Blip.Kind == FBCBlip::EKind::Police)
+		{
+			P.Image(Brush(TEXT("i_police")), At - FVector2f(11.f, 11.f), FVector2f(22.f, 22.f), FLinearColor(1.f, 1.f, 1.f));
+			P.Image(Brush(TEXT("i_police")), At - FVector2f(9.f, 9.f), FVector2f(18.f, 18.f), PoliceBlink(bRed));
+			continue;
+		}
+		P.Arc(At, 4.f, 0.f, 360.f, FLinearColor(0.02f, 0.015f, 0.01f), 9.f);
+		++P.Layer;
+		P.Arc(At, 2.8f, 0.f, 360.f, Blip.Kind == FBCBlip::EKind::Enemy ? EnemyRed : FriendBlue, 6.f);
+		++P.Layer;
 	}
 
 	// Everybody in the crew, wherever they are; ourselves last, on top.
@@ -553,7 +600,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			const FName Sign = Member.Condition == EBCCondition::Down ? TEXT("i_down") : TEXT("i_player");
 			const float Heading = Member.Condition == EBCCondition::Down ? 0.f : (Member.bLocal ? Hud.ViewYaw : Member.Yaw) - Turn;
 			P.Turned(Brush(Sign), At, FVector2f(Mark + 7.f, Mark + 7.f), Heading, Ink);
-			P.Turned(Brush(Sign), At, FVector2f(Mark, Mark), Heading, Member.bAway ? FLinearColor(0.4f, 0.38f, 0.34f) : Colour);
+			P.Turned(Brush(Sign), At, FVector2f(Mark, Mark), Heading, Member.bAway ? FLinearColor(0.4f, 0.38f, 0.34f) : Member.bLocal ? FLinearColor::White : FriendBlue);
 			if (!Member.bLocal)
 			{
 				// The number tells friends apart without colour.

@@ -63,6 +63,22 @@ struct FBCPingView
 	float Age = 0.f;
 };
 
+/** Somebody on the maps: told apart by colour and by shape. */
+struct FBCBlip
+{
+	enum class EKind : uint8 { Enemy, Police, Friend };
+	TWeakObjectPtr<const AActor> Actor;
+	EKind Kind = EKind::Enemy;
+};
+
+/** A house where one can buy or do something, with its sign for the maps. */
+struct FBCShopSign
+{
+	FVector Place = FVector::ZeroVector;
+	FName Icon;
+	FString Name;
+};
+
 /** A mark on the strip with the compass. */
 struct FBCStripMark
 {
@@ -230,6 +246,13 @@ struct FBCHudData
 	FString StripWords;
 	/** Where the running job goes on, or -1: a place in Markers. The one place for the strip, both maps, the red line, the words and the mark in the world. */
 	int32 GoalOf = INDEX_NONE;
+	/** The job to begin next, when none is running: the chosen one, else the nearest. A place in Markers, or -1. */
+	int32 JobOf = INDEX_NONE;
+	TArray<FBCBlip> Blips;
+	TArray<FBCShopSign> Shops;
+	/** The ring of light on the ground at the goal, on the screen: its foot, and its upper edge. Empty when it is far away or behind something. */
+	TArray<FVector2f> Ring;
+	TArray<FVector2f> RingTop;
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
@@ -447,6 +470,14 @@ private:
 	void GatherStrip();
 	/** Which of the marks of the running job is the way to go: Hud.GoalOf. */
 	void ChooseGoal();
+	/** Who is near and matters: whoever fights the player, the police while they hunt, a partner. */
+	void GatherBlips(float DeltaTime);
+	/** The shops of the town, from the first minute on. */
+	void GatherShops(float DeltaTime);
+	void GatherRing();
+	float BlipWait = 0.f;
+	float ShopWait = 0.f;
+	FName JobId;
 	/** Which words may stand on the screen now: Hud.Pieces is at most three. */
 	void ShareScreen(float DeltaTime);
 	FString LastLine;

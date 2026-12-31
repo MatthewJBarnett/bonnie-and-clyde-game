@@ -261,8 +261,12 @@ bool UBCUISubsystem::SayWhatElse()
 		{
 			return true;
 		}
+		if (Tell(TEXT("gv_marshal"), TEXT("Marshal Tom Ledbetter walks up and down Main Street all day and always stops at the same places. Before you rob anybody, look where he is. He spends the longest time at the cafe called Eat.")))
+		{
+			return true;
+		}
 		const bool bFriendHere = Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) < 8000.0; });
-		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door sees the police first.")))
+		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door can close it, so that nobody comes in or runs out.")))
 		{
 			return true;
 		}

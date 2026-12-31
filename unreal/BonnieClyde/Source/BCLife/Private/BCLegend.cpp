@@ -608,6 +608,12 @@ void FBCLegend::Count()
 			Somebody.Place = Deed.Place;
 			Somebody.Day = FMath::FloorToInt32(Deed.Hours / 24.f);
 		}
+		// Everybody has this list, and it is sent as a whole. A widow who has her money is forgotten first.
+		while (Dead.Num() > 60)
+		{
+			const int32 Paid = Dead.IndexOfByPredicate([](const FBCLegendDead& One) { return One.bSent; });
+			Dead.RemoveAt(FMath::Max(0, Paid));
+		}
 		Before.Cents = Deed.Cents;
 		Before.Dead = Deed.Dead.Num();
 		Before.bSeen = true;

@@ -88,6 +88,8 @@ public:
 
 	void SetState(UBCInteractionStateComponent* InState);
 	void AddBag(ABCBag* Bag);
+	/** Server: sacks nobody has fetched for hours, the cheapest first, when there are more than a saved game would keep. */
+	void TidyBags();
 	void RemoveBag(ABCBag* Bag);
 	void AddBody(ABCBodyCarry* Body);
 	void RemoveBody(ABCBodyCarry* Body);

@@ -378,6 +378,16 @@ public:
 	/** Cars without a driver stop being simulated when every player is further away. */
 	UPROPERTY(Config, EditAnywhere, Category = "Network") float FreezeDistance = 18000.f;
 
+	// Tidying up: long evenings leave cars behind. Only what stands empty, is in no mission, holds no sack and is out of sight.
+	/** Minutes a burnt or broken car lies there, and how many of them at once. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tidying") float WreckMinutes = 8.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Tidying") int32 MostWrecks = 10;
+	/** The same for cars of strangers that nobody of the crew needs any more. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tidying") float LeftMinutes = 15.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Tidying") int32 MostLeft = 24;
+	/** Each player's last cars stay, however long ago. Cars that belong to the crew stay as long as they drive. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tidying") int32 LastCarsKept = 2;
+
 	// Trains
 	UPROPERTY(Config, EditAnywhere, Category = "Trains") int32 TrainCars = 7;
 	UPROPERTY(Config, EditAnywhere, Category = "Trains") float TrainSpeed = 1350.f;

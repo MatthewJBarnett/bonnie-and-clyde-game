@@ -401,6 +401,7 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	SetState(Outlaw, EBCCustody::Jailed);
 	Outlaw.Captor = nullptr;
 	Law.ClearOutlaw(Outlaw, false, false);
+	Law.Witnesses().Settle(Outlaw.Id);
 	Outlaw.Memory.Remove(Outlaw.Region);
 	Law.Courts().Spread(Outlaw.Id, TEXT("arrest"), 0.05f, 0.4f + Stars * 0.2f, Outlaw.LastSeen);
 	Law.Raise(TEXT("BC.Event.Law.Jailed"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, Outlaw.Id, Outlaw.SentenceLeft);
@@ -443,6 +444,8 @@ void FBCLawCustody::Reattach(FBCOutlaw& Outlaw)
 	if (Outlaw.Custody == EBCCustody::Jailed)
 	{
 		SetState(Outlaw, EBCCustody::Jailed);
+		// They are far from the cell until the ground there has loaded: that is no escape.
+		Outlaw.HeldSince = Law.Now();
 		PutInCell(Outlaw);
 	}
 }

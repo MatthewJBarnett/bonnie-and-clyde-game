@@ -64,3 +64,14 @@ Robberies are published at most five times a second and only while something cha
 4. Join during a robbery: countdown, safe, sacks and plan are there.
 5. Save, load, and open a sack of an old job: the old shares are paid.
 6. A changed client sends rows of another shop, negative counts and old numbers: nothing happens.
+
+## No two shop robberies alike
+`src/content/shops/twists.js` (record `twist` in `shops.json`), `UBCRobberySubsystem::DealTwist`, `TickTwist`, `AnswerTwist`. Not compiled, not played.
+- The first hold-up of a game is a plain one: clerk, till, out. The second takes the first row of the deck that fits its shop, the third the next, and so on. A shop named in `places` always has its own: the hen on the money in the Grapevine store, the telephone at the gunsmith in Dallas.
+- Kinds: a clerk who hates the bank and calls nobody; a customer who walks in; money in a cigar box; a shotgun under the counter; a telephone that has to be answered; a dog in the back yard; a clerk who knows your face (only without a mask, and only where the town has heard of you).
+- One sentence of the clerk, one line on the screen, and mostly one thing to tell the clerk ("Where is the rest of the money?"). The clerk must be frightened enough, and on the telephone not too frightened.
+- For the second player: "Close the door and turn the sign to Closed" on the front door. No customer comes in, and nobody runs out.
+- Every wait is 6 seconds or less, the telephone rings for 15, the dog barks for 24. With one till and one answer that is under a minute inside.
+- Never in banks, in places of the mob, or in a robbery that a mission orders.
+
+**Town marshal** (`UBCMarshalSubsystem` in BCAI, `[TownGame]` in `DefaultGame.ini`): seven to nine in the evening, six stops, a round of about seven minutes, about one of them near the bank; those stops are left out below difficulty 0.8. He goes to a bell and to shots. Whether he sees somebody and what he does then is ordinary police work. After his death the town has a new one on the third day. He is not there in automatic tests.

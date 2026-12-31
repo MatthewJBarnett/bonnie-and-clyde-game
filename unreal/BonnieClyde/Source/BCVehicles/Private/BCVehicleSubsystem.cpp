@@ -12,6 +12,8 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 UBCVehicleSubsystem* UBCVehicleSubsystem::Get(const UObject* WorldContext)
 {
@@ -173,6 +175,11 @@ void UBCVehicleSubsystem::Tick(float DeltaTime)
 		if (bServer)
 		{
 			GiveUserComponents();
+			if ((TidyTimer += 0.4f) >= 5.f)
+			{
+				TidyTimer = 0.f;
+				TidyUp();
+			}
 		}
 		// Shadows from headlamps are dear: the two nearest lit cars get them.
 		ShadowCars[0] = nullptr;
@@ -214,6 +221,128 @@ void UBCVehicleSubsystem::GiveUserComponents()
 			Player->AddInstanceComponent(User);
 			User->RegisterComponent();
 		}
+	}
+}
+
+bool UBCVehicleSubsystem::IsLookedAt(const FVector& Location) const
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* Player = It->Get();
+		const APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
+		if (!Pawn)
+		{
+			continue;
+		}
+		const FVector Way = Location - Pawn->GetActorLocation();
+		// Further than that a car is some points on the road. Closer, whoever looks that way may see it go.
+		if (Way.SizeSquared() < FMath::Square(40000.0) && FVector::DotProduct(Way.GetSafeNormal(), Player->GetControlRotation().Vector()) > 0.35)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void UBCVehicleSubsystem::TidyUp()
+{
+	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
+	const double Now = GetWorld()->GetTimeSeconds();
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	struct FLeft
+	{
+		ABCVehicle* Car = nullptr;
+		double Since = 0.0;
+	};
+	TArray<FLeft> Wrecks;
+	TArray<FLeft> Strangers;
+	TMap<FName, TArray<FLeft>> ByDriver;
+	for (auto It = LastUsed.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+	{
+		ABCVehicle* Car = Weak.Get();
+		if (!Car || Car->IsActorBeingDestroyed())
+		{
+			continue;
+		}
+		double& Used = LastUsed.FindOrAdd(Weak, Now);
+		if (Car->HasOccupants() || Cast<ABCVehicleAIController>(Car->GetController()))
+		{
+			Used = Now;
+			continue;
+		}
+		const FLeft Left{ Car, Used };
+		if (Car->IsWrecked())
+		{
+			Wrecks.Add(Left);
+		}
+		else if (Car->GetOwnerKind() == TEXT("player"))
+		{
+			continue;
+		}
+		else if (!Car->GetLastDriver().IsNone())
+		{
+			ByDriver.FindOrAdd(Car->GetLastDriver()).Add(Left);
+		}
+		else if (Car->GetOwnerKind() != TEXT("police"))
+		{
+			// Police cars nobody has stolen are the law's to call back.
+			Strangers.Add(Left);
+		}
+	}
+	const auto Newest = [](const FLeft& A, const FLeft& B) { return A.Since > B.Since; };
+	for (TPair<FName, TArray<FLeft>>& Pair : ByDriver)
+	{
+		Pair.Value.Sort(Newest);
+		for (int32 Index = FMath::Max(0, Settings.LastCarsKept); Index < Pair.Value.Num(); ++Index)
+		{
+			Strangers.Add(Pair.Value[Index]);
+		}
+	}
+	// One each time: taking a car apart is some milliseconds.
+	const auto TakeOne = [&](TArray<FLeft>& Cars, float Minutes, int32 Most, double Far) -> bool
+	{
+		Cars.Sort(Newest);
+		for (int32 Index = Cars.Num() - 1; Index >= 0; --Index)
+		{
+			const bool bTooMany = Index >= Most;
+			if (!bTooMany && Now - Cars[Index].Since < Minutes * 60.0)
+			{
+				// The others are newer still.
+				return false;
+			}
+			ABCVehicle* Car = Cars[Index].Car;
+			const FVector Place = Car->GetActorLocation();
+			if (IsPlayerWithin(Place, Far) || IsLookedAt(Place) || (Missions && Missions->IsMissionActor(Car)))
+			{
+				continue;
+			}
+			TArray<AActor*> Sacks;
+			if (Things)
+			{
+				Things->GetCarried(Car, Sacks);
+			}
+			if (Sacks.Num() > 0)
+			{
+				continue;
+			}
+			UE_LOG(LogBCVehicles, Verbose, TEXT("Taken away: %s, empty for %.0f minutes"), *Car->GetLook().Model.ToString(), (Now - Cars[Index].Since) / 60.0);
+			LastUsed.Remove(Car);
+			Car->Destroy();
+			return true;
+		}
+		return false;
+	};
+	if (!TakeOne(Wrecks, Settings.WreckMinutes, Settings.MostWrecks, 15000.0))
+	{
+		TakeOne(Strangers, Settings.LeftMinutes, Settings.MostLeft, 25000.0);
 	}
 }
 

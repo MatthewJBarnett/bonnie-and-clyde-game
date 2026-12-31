@@ -14,6 +14,27 @@
 #include "Interfaces/BCRippleInterface.h"
 #include "Net/UnrealNetwork.h"
 
+namespace
+{
+	/** Guns on the ground in the whole world. After a long shootout the one that would go first goes at once. */
+	constexpr int32 GMostGuns = 60;
+
+	void MakeRoomForGun(UWorld& World)
+	{
+		int32 Count = 0;
+		ABCWeaponPickup* First = nullptr;
+		for (TActorIterator<ABCWeaponPickup> It(&World); It; ++It)
+		{
+			++Count;
+			First = !First || It->GetLifeSpan() < First->GetLifeSpan() ? *It : First;
+		}
+		if (Count >= GMostGuns && First)
+		{
+			First->Destroy();
+		}
+	}
+}
+
 ABCWeaponPickup::ABCWeaponPickup()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -52,6 +73,7 @@ ABCWeaponPickup* ABCWeaponPickup::Drop(UWorld* World, uint8 InWeapon, uint8 InMo
 	{
 		return nullptr;
 	}
+	MakeRoomForGun(*World);
 	FVector Ground = Location;
 	FHitResult Hit;
 	if (World->LineTraceSingleByChannel(Hit, Location + FVector(0.0, 0.0, 40.0), Location - FVector(0.0, 0.0, 1000.0), ECC_Visibility, FCollisionQueryParams(FName(TEXT("BCDrop")), false)))

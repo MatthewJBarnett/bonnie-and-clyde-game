@@ -822,6 +822,23 @@ void FBCLawWitnesses::Forget(FName OutlawId)
 	}
 }
 
+void FBCLawWitnesses::Settle(FName OutlawId)
+{
+	for (const TSharedPtr<FBCLawIncident>& Incident : Incidents)
+	{
+		Incident->Offenders.Remove(OutlawId);
+		for (int32 Index = Incident->Tellers.Num() - 1; Index >= 0; --Index)
+		{
+			FBCTeller& Teller = Incident->Tellers[Index];
+			if (Teller.Seen.Remove(OutlawId) > 0 && Teller.Seen.IsEmpty())
+			{
+				Notify(Teller, EBCWitnessEvent::Reported);
+				Incident->Tellers.RemoveAt(Index);
+			}
+		}
+	}
+}
+
 void FBCLawWitnesses::Sighting(FBCOutlaw& Outlaw)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();

@@ -15,12 +15,12 @@ import time
 
 PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
-NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference'}
-ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
+NOT_ART = {'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'reference'}
+ART = dict(materials=['core'], characters=['cast', 'cast_lod', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
            combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
-BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'places': ['props'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
+BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'places': ['props'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'cast_lod', 'characters']}
 # Lists that a script puts together from pieces of names, so that data_files() does not see them.
 ALSO = dict(missions=['items.json', 'missions.json', 'encounters.json'], life=['residents.json'])
 # What proves that a step has left something. Without it the step runs, whatever the list says.
@@ -191,7 +191,7 @@ DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'a
 
 # Older versions whose people look exactly like those of the newer one on the left. Whoever changes a function of DRESS gets a new number, and everybody is dressed again:
 # forty minutes. When only the way changed and not the look, write the old number behind the new one:  python3 Content/Python/build_inputs.py look
-SAME_LOOK = {'9296886f3041d1ad': ('8a518dc7b9074b50',)}
+SAME_LOOK = {'fde0226f02bd5298': ('9296886f3041d1ad', '8a518dc7b9074b50')}
 
 
 def dress_key(read):

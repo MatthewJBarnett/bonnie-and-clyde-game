@@ -286,15 +286,15 @@ FString FBCWord::Explain(const FVector& Where, FName CastId) const
 	Text += FString::Join(Steps, TEXT(" "));
 	if (!Best->Look.Plate.IsNone())
 	{
-		Text += TEXT(" They had the plate: ") + Best->Look.Plate.ToString() + TEXT(".");
+		Text += TEXT(" They had your license plate: ") + Best->Look.Plate.ToString() + TEXT(".");
 	}
 	else if (Best->Kind == EBCWordKind::Photograph)
 	{
-		Text += TEXT(" They had the picture.");
+		Text += TEXT(" They had your photograph.");
 	}
 	else if (Best->bFace)
 	{
-		Text += TEXT(" They had the face.");
+		Text += TEXT(" They had a description of your face.");
 	}
 	return Text;
 }
@@ -926,7 +926,7 @@ void FBCWord::Overheard(const FSent& Sent)
 		{
 			continue;
 		}
-		FString Text = FString::Printf(TEXT("%s to %s: "), *From->Name, *To->Name);
+		FString Text = FString::Printf(TEXT("From %s to %s: "), *From->Name, *To->Name);
 		Text += Gist(*Note);
 		Life.TellPlayer(*Player, Text, Note->Truth.Contains(Player->CastId));
 	}

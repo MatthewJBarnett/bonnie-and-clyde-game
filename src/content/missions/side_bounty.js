@@ -707,7 +707,7 @@ const nobodyDown={
    bonnie: Did he say where he was taking them?
      > any
    ruby_lamar: No, but there was lead dust on his boots. And he told me to cut the crusts off one sandwich. That's how Joe likes it. He's very polite to a man he kidnapped.`),{with:'ruby_lamar',objective:'Talk to Ruby in the back room'}),
-  {type:'goto',at:'commerce_mine',radius:25,objective:'Drive out to the Lead and Zinc Mine',checkpoint:true,spawn:[foe('watch_a','Harbin lookout',at('commerce_mine',24,20),'rifle'),foe('watch_b','Harbin lookout',at('commerce_mine',-22,18),'shotgun',{behavior:'wander'}),car('harker_truck','truck_flatbed',at('commerce_mine',30,27),0,{color:0x5a3a2a})]},
+  {type:'goto',at:'commerce_mine',radius:25,objective:'Drive out to the Lead and Zinc Mine',checkpoint:true,spawn:[foe('watch_a','Harbin lookout',at('commerce_mine',32,32),'rifle'),foe('watch_b','Harbin lookout',at('commerce_mine',-22,18),'shotgun',{behavior:'wander'}),car('harker_truck','truck_flatbed',at('commerce_mine',30,27),0,{color:0x5a3a2a})]},
   {type:'choice',prompt:'You are carrying a box of dynamite, and one of the Harbins\' guards is coming to stop you. What do you tell him?',timeLimit:20,checkpoint:true,options:[
    {id:'powder',text:'"We work for the mine company. We have to blow up the old air tunnel."',goto:'powder'},
    {id:'maddox',text:'"The police are at the front of the mine. You should go and look."',goto:'maddox'},
@@ -738,7 +738,7 @@ const nobodyDown={
      > any
      > if party 2`)},
   {type:'goto',at:at('commerce_mine',-27,-36,'mine'),radius:7,onFoot:true,objective:'Follow the tunnel toward the lantern light',checkpoint:true,
-   spawn:[ped('wendt','man_town','Joe Wendt',at('commerce_mine',-30,-42),'sit',{essential:true}),foe('cobb','Cobb Harbin',at('commerce_mine',-24,-45),'sawed_off',{health:170,behavior:'idle'}),foe('jonah','Jonah Harbin',at('commerce_mine',-34,-39),'revolver',{behavior:'idle',essential:true})]},
+   spawn:[ped('wendt','man_town','Joe Wendt',at('commerce_mine',-30,-42,'mine'),'sit',{essential:true}),foe('cobb','Cobb Harbin',at('commerce_mine',-24,-45,'mine'),'sawed_off',{health:170,behavior:'idle'}),foe('jonah','Jonah Harbin',at('commerce_mine',-34,-39),'revolver',{behavior:'idle',essential:true})]},
   {type:'cutscene',title:'The hostage',shots:[near('wendt',[2.3,1.3,2.5],7,L(`wendt: Don't ask the union for two thousand dollars. There are only nineteen hundred and fifty in the fund. I know, because I keep the books.
    cobb: All right, Joe. We'll ask for nineteen hundred and fifty.`),{fov:36}),
     near('wendt',[-1.5,1.5,1.8],5,L(`bonnie: He isn't tied up. And he's telling them how much money to ask for.
@@ -1149,7 +1149,7 @@ const wrongMan={
    bonnie: You don't have a gun.
      > any
    crade: I'll take one of theirs.`)},
-  {type:'rescue',key:'hob',at:at('joplin_quarry',30,34),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
+  {type:'rescue',key:'hob',at:at('joplin_quarry',32,48),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
    say:L(`Orrie Dace: Who put out that light? Boys, where are you?
    crade: "And the light shineth in darkness." Good evening, Orrie. I'm Eulis Crade.
    Orrie Dace: That's him! That's the real one! Shoot him!

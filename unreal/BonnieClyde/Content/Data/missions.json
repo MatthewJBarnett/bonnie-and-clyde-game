@@ -15460,8 +15460,8 @@
       "name": "Harbin lookout",
       "at": {
        "loc": "commerce_mine",
-       "dx": 24,
-       "dz": 20
+       "dx": 32,
+       "dz": 32
       },
       "behavior": "guard",
       "weapon": "rifle",
@@ -15660,9 +15660,9 @@
       "preset": "man_town",
       "name": "Joe Wendt",
       "at": {
-       "loc": "commerce_mine",
-       "dx": -30,
-       "dz": -42
+       "x": 940.1,
+       "z": -973.5,
+       "level": "tunnel"
       },
       "behavior": "sit",
       "essential": true
@@ -15673,9 +15673,9 @@
       "preset": "gangster",
       "name": "Cobb Harbin",
       "at": {
-       "loc": "commerce_mine",
-       "dx": -24,
-       "dz": -45
+       "x": 940.1,
+       "z": -973.5,
+       "level": "tunnel"
       },
       "behavior": "idle",
       "weapon": "sawed_off",
@@ -19215,8 +19215,8 @@
     "key": "hob",
     "at": {
      "loc": "joplin_quarry",
-     "dx": 30,
-     "dz": 34
+     "dx": 32,
+     "dz": 48
     },
     "timeLimit": 110,
     "failGoto": "fire",
@@ -22643,7 +22643,8 @@
       "at": {
        "loc": "dallas_barber",
        "dx": -1,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "work",
       "resident": "moses_tate",
@@ -26166,7 +26167,7 @@
       "at": {
        "loc": "joplin_quarry",
        "dx": 22,
-       "dz": 18
+       "dz": 34
       },
       "behavior": "wander",
       "essential": true
@@ -27055,7 +27056,8 @@
     "at": {
      "loc": "dallas_barber",
      "dx": 1,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "work",
     "resident": "moses_tate",
@@ -29741,8 +29743,8 @@
       "model": "truck_flatbed",
       "at": {
        "loc": "commerce_mine",
-       "dx": 18,
-       "dz": 14
+       "dx": 16,
+       "dz": 25
       },
       "color": 15263970
      }
@@ -43344,7 +43346,13 @@
       "name": "Raymond Hamilton",
       "at": {
        "x": -974,
-       "z": 772
+       "z": 772,
+       "ref": [
+        "in",
+        "wd_camp",
+        5,
+        4
+       ]
       },
       "behavior": "idle",
       "faction": "gang",
@@ -43367,6 +43375,12 @@
       "at": {
        "x": 173,
        "z": 847,
+       "ref": [
+        "in",
+        "dallas_tailor",
+        2,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -43509,6 +43523,12 @@
       "at": {
        "x": 98,
        "z": 759,
+       "ref": [
+        "in",
+        "dallas_paper",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -43555,7 +43575,13 @@
       "name": "Man reading a program",
       "at": {
        "x": 284,
-       "z": 841
+       "z": 841,
+       "ref": [
+        "front",
+        "dallas_theatre",
+        4,
+        2
+       ]
       },
       "behavior": "wander",
       "count": 3,
@@ -43571,6 +43597,12 @@
       "at": {
        "x": 288,
        "z": 828,
+       "ref": [
+        "in",
+        "dallas_theatre",
+        0,
+        3
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -43585,6 +43617,12 @@
       "at": {
        "x": 285,
        "z": 818,
+       "ref": [
+        "in",
+        "dallas_theatre",
+        3,
+        -7
+       ],
        "level": "top"
       },
       "behavior": "work",
@@ -43705,6 +43743,12 @@
     "at": {
      "x": 285,
      "z": 818,
+     "ref": [
+      "in",
+      "dallas_theatre",
+      3,
+      -7
+     ],
      "level": "top"
     },
     "prompt": "Stop the projector",
@@ -43766,6 +43810,12 @@
     "at": {
      "x": 284,
      "z": 830,
+     "ref": [
+      "in",
+      "dallas_theatre",
+      4,
+      5
+     ],
      "indoor": true
     },
     "prompt": "Pull the fire bell",
@@ -44082,6 +44132,12 @@
       "at": {
        "x": 536,
        "z": 598,
+       "ref": [
+        "in",
+        "dallas_barber",
+        2,
+        -2
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -44096,6 +44152,12 @@
       "at": {
        "x": 473,
        "z": 634,
+       "ref": [
+        "in",
+        "dallas_pawn",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -44110,6 +44172,12 @@
       "at": {
        "x": 477,
        "z": 640,
+       "ref": [
+        "in",
+        "dallas_pawn",
+        -2,
+        2
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -44144,7 +44212,13 @@
     "type": "sneak",
     "at": {
      "x": 471,
-     "z": 625
+     "z": 625,
+     "ref": [
+      "back",
+      "dallas_pawn",
+      4,
+      4
+     ]
     },
     "detectors": [
      "dunning",
@@ -44167,7 +44241,13 @@
       "name": "Beat patrolman",
       "at": {
        "x": 483,
-       "z": 625
+       "z": 625,
+       "ref": [
+        "back",
+        "dallas_pawn",
+        -8,
+        4
+       ]
       },
       "behavior": "wander",
       "weapon": "revolver",
@@ -44188,7 +44268,13 @@
      "difficulty": 2,
      "at": {
       "x": 471,
-      "z": 625
+      "z": 625,
+      "ref": [
+       "back",
+       "dallas_pawn",
+       4,
+       4
+      ]
      }
     },
     "objective": "Pick the padlock on the coal hatch"
@@ -44216,7 +44302,13 @@
       "name": "Beat patrolman",
       "at": {
        "x": 483,
-       "z": 625
+       "z": 625,
+       "ref": [
+        "back",
+        "dallas_pawn",
+        -8,
+        4
+       ]
       },
       "behavior": "wander",
       "weapon": "revolver",
@@ -44269,8 +44361,15 @@
     "type": "goto",
     "at": {
      "x": 475,
-     "z": 641,
-     "level": "cellar"
+     "z": 643.1,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dallas_pawn",
+      0,
+      3
+     ]
     },
     "radius": 5,
     "onFoot": true,
@@ -44283,9 +44382,16 @@
       "preset": "wd_jones",
       "name": "W.D. Jones",
       "at": {
-       "x": 477,
-       "z": 636,
-       "level": "cellar"
+       "x": 475,
+       "z": 643.1,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "dallas_pawn",
+        -2,
+        -2
+       ]
       },
       "behavior": "cower",
       "faction": "gang",
@@ -44329,9 +44435,16 @@
    {
     "type": "interact",
     "at": {
-     "x": 472,
-     "z": 635,
-     "level": "cellar"
+     "x": 475,
+     "z": 643.1,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dallas_pawn",
+      3,
+      -3
+     ]
     },
     "prompt": "Look for the name Jones in Sol's account books",
     "hold": 0,
@@ -44394,6 +44507,12 @@
       "at": {
        "x": 475,
        "z": 638,
+       "ref": [
+        "in",
+        "dallas_pawn",
+        0,
+        0
+       ],
        "indoor": true
       },
       "behavior": "idle",
@@ -44434,9 +44553,16 @@
    {
     "type": "sneak",
     "at": {
-     "x": 479,
-     "z": 642,
-     "level": "cellar"
+     "x": 475,
+     "z": 643.1,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dallas_pawn",
+      -4,
+      4
+     ]
     },
     "radius": 2.5,
     "detectors": [
@@ -44463,9 +44589,16 @@
       "preset": "deputy",
       "name": "Sgt. Walt Dunning",
       "at": {
-       "x": 471,
-       "z": 637,
-       "level": "cellar"
+       "x": 475,
+       "z": 643.1,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "dallas_pawn",
+        4,
+        -1
+       ]
       },
       "behavior": "wander",
       "resident": "walt_dunning",
@@ -44524,9 +44657,16 @@
       "preset": "deputy",
       "name": "Sgt. Walt Dunning",
       "at": {
-       "x": 474,
-       "z": 639,
-       "level": "cellar"
+       "x": 475,
+       "z": 643.1,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "dallas_pawn",
+        1,
+        1
+       ]
       },
       "behavior": "idle",
       "resident": "walt_dunning",
@@ -44565,6 +44705,12 @@
       "at": {
        "x": 477,
        "z": 640,
+       "ref": [
+        "in",
+        "dallas_pawn",
+        -2,
+        2
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -44624,7 +44770,13 @@
     "type": "sneak",
     "at": {
      "x": 501,
-     "z": 654
+     "z": 654,
+     "ref": [
+      "front",
+      "dallas_pawn",
+      -26,
+      2
+     ]
     },
     "detectors": [
      "dunning",
@@ -44794,11 +44946,23 @@
      },
      {
       "x": -993,
-      "z": 782
+      "z": 782,
+      "ref": [
+       "in",
+       "wd_camp",
+       24,
+       14
+      ]
      },
      {
       "x": -975,
-      "z": 763
+      "z": 763,
+      "ref": [
+       "in",
+       "wd_camp",
+       6,
+       -5
+      ]
      }
     ],
     "min": 6,
@@ -44889,7 +45053,13 @@
     "key": "mama",
     "at": {
      "x": -975,
-     "z": 763
+     "z": 763,
+     "ref": [
+      "in",
+      "wd_camp",
+      6,
+      -5
+     ]
     },
     "objective": "Walk home with W.D.'s mother"
    },
@@ -45074,7 +45244,13 @@
     "type": "interact",
     "at": {
      "x": 1083,
-     "z": -1409
+     "z": -1409,
+     "ref": [
+      "front",
+      "joplin_hideout",
+      2,
+      3
+     ]
     },
     "prompt": "Hold the note up to the light",
     "hold": 0,
@@ -45107,6 +45283,12 @@
       "at": {
        "x": 1215,
        "z": -1417,
+       "ref": [
+        "in",
+        "platte_doctor",
+        2,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -45151,7 +45333,13 @@
       "name": "Mrs. Hatch, supervisor",
       "at": {
        "x": 1026,
-       "z": -1206
+       "z": -1206,
+       "ref": [
+        "front",
+        "joplin_station",
+        5,
+        2
+       ]
       },
       "behavior": "wander"
      },
@@ -45163,6 +45351,12 @@
       "at": {
        "x": 1027,
        "z": -1229,
+       "ref": [
+        "in",
+        "joplin_station",
+        4,
+        -7
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -45257,7 +45451,13 @@
         "name": "Man with a borrowed badge",
         "at": {
          "x": 1035,
-         "z": -1206
+         "z": -1206,
+         "ref": [
+          "front",
+          "joplin_station",
+          -4,
+          2
+         ]
         },
         "behavior": "hostile",
         "count": 2,
@@ -45279,7 +45479,13 @@
     "type": "goto",
     "at": {
      "x": 845,
-     "z": -1031
+     "z": -1031,
+     "ref": [
+      "in",
+      "commerce_mine",
+      -20,
+      -14
+     ]
     },
     "radius": 7,
     "onFoot": true,
@@ -45293,7 +45499,13 @@
       "name": "Man with a borrowed badge",
       "at": {
        "x": 831,
-       "z": -1021
+       "z": -1021,
+       "ref": [
+        "in",
+        "commerce_mine",
+        -6,
+        -4
+       ]
       },
       "behavior": "guard",
       "count": 2,
@@ -45308,7 +45520,13 @@
       "name": "Vern Slocum",
       "at": {
        "x": 849,
-       "z": -1035
+       "z": -1035,
+       "ref": [
+        "in",
+        "commerce_mine",
+        -24,
+        -18
+       ]
       },
       "behavior": "idle",
       "weapon": "rifle",
@@ -45450,7 +45668,13 @@
       "item": "dynamite",
       "at": {
        "x": 803,
-       "z": -1037
+       "z": -1037,
+       "ref": [
+        "in",
+        "commerce_mine",
+        22,
+        -20
+       ]
       },
       "label": "Stick of mine dynamite"
      }
@@ -45791,6 +46015,12 @@
       "at": {
        "x": 1107,
        "z": -1236,
+       "ref": [
+        "in",
+        "commerce_garage",
+        2,
+        -2
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -45861,7 +46091,13 @@
       "name": "Chief Orrin Maddox",
       "at": {
        "x": 1222,
-       "z": -1206
+       "z": -1206,
+       "ref": [
+        "front",
+        "joplin_police",
+        13,
+        2
+       ]
       },
       "behavior": "sit",
       "resident": "orrin_maddox",
@@ -46080,6 +46316,12 @@
       "at": {
        "x": 1130,
        "z": -1370,
+       "ref": [
+        "in",
+        "joplin_saloon",
+        3,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -46094,6 +46336,12 @@
       "at": {
        "x": 1136,
        "z": -1371,
+       "ref": [
+        "in",
+        "joplin_saloon",
+        -3,
+        -5
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -46213,6 +46461,12 @@
       "at": {
        "x": 1082,
        "z": -1424,
+       "ref": [
+        "in",
+        "joplin_hideout",
+        3,
+        2
+       ],
        "indoor": true
       },
       "behavior": "idle",
@@ -46372,7 +46626,13 @@
       "name": "Officer on watch",
       "at": {
        "x": 1081,
-       "z": -1410
+       "z": -1410,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        4,
+        2
+       ]
       },
       "behavior": "guard",
       "weapon": "shotgun",
@@ -46385,7 +46645,13 @@
       "name": "Sightseer",
       "at": {
        "x": 1071,
-       "z": -1410
+       "z": -1410,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        14,
+        2
+       ]
       },
       "behavior": "wander",
       "count": 2,
@@ -46403,7 +46669,13 @@
     "type": "sneak",
     "at": {
      "x": 1093,
-     "z": -1439
+     "z": -1439,
+     "ref": [
+      "back",
+      "joplin_hideout",
+      -8,
+      4
+     ]
     },
     "detectors": [
      "post"
@@ -46431,7 +46703,13 @@
       "label": "A little red collar",
       "at": {
        "x": 1093,
-       "z": -1439
+       "z": -1439,
+       "ref": [
+        "back",
+        "joplin_hideout",
+        -8,
+        4
+       ]
       },
       "quest": true
      }
@@ -46485,6 +46763,12 @@
     "at": {
      "x": 1233,
      "z": -1218,
+     "ref": [
+      "in",
+      "joplin_police",
+      2,
+      4
+     ],
      "indoor": true
     },
     "detectors": [
@@ -46508,6 +46792,12 @@
       "at": {
        "x": 1238,
        "z": -1225,
+       "ref": [
+        "in",
+        "joplin_police",
+        -3,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -46521,7 +46811,13 @@
       "name": "Night officer",
       "at": {
        "x": 1217,
-       "z": -1205
+       "z": -1205,
+       "ref": [
+        "front",
+        "joplin_police",
+        18,
+        3
+       ]
       },
       "behavior": "wander",
       "weapon": "revolver",
@@ -46534,6 +46830,12 @@
     "at": {
      "x": 1232,
      "z": -1217,
+     "ref": [
+      "in",
+      "joplin_police",
+      3,
+      5
+     ],
      "indoor": true
     },
     "prompt": "Read the evidence cards",
@@ -46596,7 +46898,13 @@
       "name": "Chief Orrin Maddox",
       "at": {
        "x": 1093,
-       "z": -1439
+       "z": -1439,
+       "ref": [
+        "back",
+        "joplin_hideout",
+        -8,
+        4
+       ]
       },
       "behavior": "idle",
       "resident": "orrin_maddox",
@@ -46626,6 +46934,12 @@
       "at": {
        "x": 1220,
        "z": -1418,
+       "ref": [
+        "in",
+        "platte_doctor",
+        -3,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -46639,7 +46953,13 @@
       "name": "Vern Slocum",
       "at": {
        "x": 1191,
-       "z": -1398
+       "z": -1398,
+       "ref": [
+        "front",
+        "platte_doctor",
+        26,
+        2
+       ]
       },
       "behavior": "drive",
       "weapon": "rifle",
@@ -46855,7 +47175,13 @@
       "name": "Vern Slocum",
       "at": {
        "x": 1205,
-       "z": -1398
+       "z": -1398,
+       "ref": [
+        "front",
+        "platte_doctor",
+        12,
+        2
+       ]
       },
       "behavior": "idle",
       "weapon": "rifle",
@@ -46869,7 +47195,13 @@
       "name": "Joplin officer",
       "at": {
        "x": 1183,
-       "z": -1398
+       "z": -1398,
+       "ref": [
+        "front",
+        "platte_doctor",
+        34,
+        2
+       ]
       },
       "behavior": "guard",
       "count": 2,
@@ -47058,7 +47390,13 @@
       "name": "Vern Slocum",
       "at": {
        "x": 1191,
-       "z": -1398
+       "z": -1398,
+       "ref": [
+        "front",
+        "platte_doctor",
+        26,
+        2
+       ]
       },
       "behavior": "drive",
       "weapon": "rifle",
@@ -47313,7 +47651,13 @@
       "name": "Cumie Barrow",
       "at": {
        "x": -853,
-       "z": 640
+       "z": 640,
+       "ref": [
+        "front",
+        "barrow_station",
+        4,
+        2
+       ]
       },
       "behavior": "idle",
       "resident": "cumie_barrow",
@@ -47335,6 +47679,12 @@
       "at": {
        "x": -779,
        "z": 561,
+       "ref": [
+        "in",
+        "west_dallas_store",
+        2,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -47364,7 +47714,13 @@
       "name": "Otis Lamb",
       "at": {
        "x": -485,
-       "z": 1006
+       "z": 1006,
+       "ref": [
+        "in",
+        "hoover_camp",
+        5,
+        -4
+       ]
       },
       "behavior": "sit",
       "essential": true
@@ -47376,7 +47732,13 @@
       "name": "Camp resident",
       "at": {
        "x": -473,
-       "z": 1016
+       "z": 1016,
+       "ref": [
+        "in",
+        "hoover_camp",
+        -7,
+        6
+       ]
       },
       "behavior": "idle",
       "count": 4,
@@ -47389,7 +47751,13 @@
       "name": "Man with good boots",
       "at": {
        "x": -458,
-       "z": 990
+       "z": 990,
+       "ref": [
+        "in",
+        "hoover_camp",
+        -22,
+        -20
+       ]
       },
       "behavior": "idle",
       "count": 2,
@@ -47531,7 +47899,13 @@
         "name": "Prison farm guard",
         "at": {
          "x": -446,
-         "z": 984
+         "z": 984,
+         "ref": [
+          "in",
+          "hoover_camp",
+          -34,
+          -26
+         ]
         },
         "behavior": "hostile",
         "count": 3,
@@ -47551,7 +47925,13 @@
         "name": "Prison farm guard",
         "at": {
          "x": -510,
-         "z": 1044
+         "z": 1044,
+         "ref": [
+          "in",
+          "hoover_camp",
+          30,
+          34
+         ]
         },
         "behavior": "hostile",
         "count": 3,
@@ -47597,6 +47977,12 @@
       "at": {
        "x": -40,
        "z": 470,
+       "ref": [
+        "in",
+        "dallas_hospital",
+        3,
+        -5
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -47672,6 +48058,12 @@
       "at": {
        "x": 85,
        "z": 1468,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        -2,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -47687,7 +48079,13 @@
       "name": "Warden's driver",
       "at": {
        "x": 74,
-       "z": 1487
+       "z": 1487,
+       "ref": [
+        "front",
+        "huntsville_diner",
+        9,
+        2
+       ]
       },
       "behavior": "guard",
       "count": 2,
@@ -47703,6 +48101,12 @@
       "at": {
        "x": 81,
        "z": 1467,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -47720,7 +48124,13 @@
     "type": "sneak",
     "at": {
      "x": 88,
-     "z": 1458
+     "z": 1458,
+     "ref": [
+      "back",
+      "huntsville_diner",
+      -5,
+      4
+     ]
     },
     "detectors": [
      "escort_0",
@@ -47779,6 +48189,12 @@
       "at": {
        "x": 80,
        "z": 1465,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        3,
+        -6
+       ],
        "indoor": true
       },
       "quest": true
@@ -47791,6 +48207,12 @@
       "at": {
        "x": 88,
        "z": 1464,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        -5,
+        -7
+       ],
        "indoor": true
       },
       "quest": true
@@ -47803,6 +48225,12 @@
       "at": {
        "x": 78,
        "z": 1468,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        5,
+        -3
+       ],
        "indoor": true
       },
       "quest": true
@@ -47815,6 +48243,12 @@
       "at": {
        "x": 83,
        "z": 1464,
+       "ref": [
+        "in",
+        "huntsville_diner",
+        0,
+        -7
+       ],
        "indoor": true
       },
       "quest": true
@@ -47848,6 +48282,12 @@
     "at": {
      "x": 87,
      "z": 1472,
+     "ref": [
+      "in",
+      "huntsville_diner",
+      -4,
+      1
+     ],
      "indoor": true
     },
     "radius": 3,
@@ -47997,7 +48437,13 @@
       "name": "Warden's driver",
       "at": {
        "x": 74,
-       "z": 1487
+       "z": 1487,
+       "ref": [
+        "front",
+        "huntsville_diner",
+        9,
+        2
+       ]
       },
       "behavior": "drive",
       "faction": "guard"
@@ -48051,6 +48497,12 @@
     "at": {
      "x": 78,
      "z": 1464,
+     "ref": [
+      "in",
+      "huntsville_diner",
+      5,
+      -7
+     ],
      "indoor": true
     },
     "radius": 3,
@@ -48258,6 +48710,12 @@
       "at": {
        "x": -1673,
        "z": -969,
+       "ref": [
+        "in",
+        "boise_church",
+        0,
+        -7
+       ],
        "indoor": true
       },
       "behavior": "idle",
@@ -48272,6 +48730,12 @@
       "at": {
        "x": -1673,
        "z": -959,
+       "ref": [
+        "in",
+        "boise_church",
+        0,
+        3
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -48286,6 +48750,12 @@
       "at": {
        "x": -1677,
        "z": -957,
+       "ref": [
+        "in",
+        "boise_church",
+        4,
+        5
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -48465,6 +48935,12 @@
       "at": {
        "x": -1677,
        "z": -957,
+       "ref": [
+        "in",
+        "boise_church",
+        4,
+        5
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -48507,6 +48983,12 @@
       "at": {
        "x": -1521,
        "z": -1081,
+       "ref": [
+        "in",
+        "boise_hotel",
+        -3,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -48523,6 +49005,12 @@
       "at": {
        "x": -1527,
        "z": -1074,
+       "ref": [
+        "in",
+        "boise_hotel",
+        3,
+        3
+       ],
        "indoor": true
       },
       "quest": true
@@ -48535,6 +49023,12 @@
       "at": {
        "x": -1522,
        "z": -1080,
+       "ref": [
+        "in",
+        "boise_hotel",
+        -2,
+        -3
+       ],
        "indoor": true
       },
       "quest": true
@@ -48547,6 +49041,12 @@
       "at": {
        "x": -1528,
        "z": -1082,
+       "ref": [
+        "in",
+        "boise_hotel",
+        4,
+        -5
+       ],
        "level": "top"
       },
       "quest": true
@@ -48655,6 +49155,12 @@
     "at": {
      "x": -1673,
      "z": -968,
+     "ref": [
+      "in",
+      "boise_church",
+      0,
+      -6
+     ],
      "indoor": true
     },
     "prompt": "Stand beside Blanche at the pulpit",
@@ -48700,7 +49206,13 @@
     "type": "goto",
     "at": {
      "x": -1530,
-     "z": -1061
+     "z": -1061,
+     "ref": [
+      "front",
+      "boise_hotel",
+      6,
+      2
+     ]
     },
     "radius": 8,
     "checkpoint": true,
@@ -48743,7 +49255,13 @@
       "name": "Mr. Preston Vail",
       "at": {
        "x": -1530,
-       "z": -1061
+       "z": -1061,
+       "ref": [
+        "front",
+        "boise_hotel",
+        6,
+        2
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -48773,6 +49291,12 @@
       "at": {
        "x": -1529,
        "z": -1083,
+       "ref": [
+        "in",
+        "boise_hotel",
+        5,
+        -6
+       ],
        "level": "top"
       },
       "label": "Vail's press camera",
@@ -48816,7 +49340,13 @@
       "name": "June Hadley",
       "at": {
        "x": -1689,
-       "z": -946
+       "z": -946,
+       "ref": [
+        "front",
+        "boise_church",
+        16,
+        2
+       ]
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -48920,7 +49450,13 @@
       "name": "June Hadley",
       "at": {
        "x": -1324,
-       "z": -1207
+       "z": -1207,
+       "ref": [
+        "in",
+        "relief_camp",
+        4,
+        3
+       ]
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -49083,6 +49619,12 @@
       "at": {
        "x": 561,
        "z": 681,
+       "ref": [
+        "in",
+        "dallas_jazz",
+        2,
+        -7
+       ],
        "indoor": true
       },
       "behavior": "idle",
@@ -49129,6 +49671,12 @@
       "at": {
        "x": 565,
        "z": 682,
+       "ref": [
+        "in",
+        "dallas_jazz",
+        -2,
+        -6
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -49155,6 +49703,12 @@
       "at": {
        "x": 323,
        "z": 566,
+       "ref": [
+        "in",
+        "dallas_police",
+        2,
+        3
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -49183,7 +49737,13 @@
       "name": "Officer minding a piano",
       "at": {
        "x": 316,
-       "z": 579
+       "z": 579,
+       "ref": [
+        "front",
+        "dallas_police",
+        9,
+        2
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -49322,7 +49882,13 @@
       "name": "Blanche Barrow",
       "at": {
        "x": 755,
-       "z": 346
+       "z": 346,
+       "ref": [
+        "front",
+        "white_rock",
+        5,
+        2
+       ]
       },
       "behavior": "idle",
       "faction": "gang",
@@ -49335,7 +49901,13 @@
       "name": "Lila Fontaine",
       "at": {
        "x": 765,
-       "z": 346
+       "z": 346,
+       "ref": [
+        "front",
+        "white_rock",
+        -5,
+        2
+       ]
       },
       "behavior": "idle",
       "resident": "lila_fontaine",
@@ -49348,7 +49920,13 @@
       "name": "Eddie Poole",
       "at": {
        "x": 768,
-       "z": 346
+       "z": 346,
+       "ref": [
+        "front",
+        "white_rock",
+        -8,
+        2
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -49627,7 +50205,13 @@
       "name": "Blanche Barrow",
       "at": {
        "x": -974,
-       "z": 772
+       "z": 772,
+       "ref": [
+        "in",
+        "wd_camp",
+        5,
+        4
+       ]
       },
       "behavior": "idle",
       "faction": "gang",
@@ -49682,7 +50266,13 @@
       "name": "Blanche Barrow",
       "at": {
        "x": -974,
-       "z": 772
+       "z": 772,
+       "ref": [
+        "in",
+        "wd_camp",
+        5,
+        4
+       ]
       },
       "behavior": "idle",
       "faction": "gang",
@@ -49837,6 +50427,12 @@
       "at": {
        "x": 536,
        "z": 598,
+       "ref": [
+        "in",
+        "dallas_barber",
+        2,
+        -2
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -49882,6 +50478,12 @@
       "at": {
        "x": 536,
        "z": 598,
+       "ref": [
+        "in",
+        "dallas_barber",
+        2,
+        -2
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -49932,7 +50534,13 @@
     "type": "goto",
     "at": {
      "x": 224,
-     "z": 754
+     "z": 754,
+     "ref": [
+      "front",
+      "dallas_hotel",
+      26,
+      2
+     ]
     },
     "radius": 14,
     "checkpoint": true,
@@ -49997,6 +50605,12 @@
     "at": {
      "x": -208,
      "z": 769,
+     "ref": [
+      "in",
+      "dallas_boxing",
+      -4,
+      6
+     ],
      "level": "top"
     },
     "detectors": [
@@ -50020,6 +50634,12 @@
       "at": {
        "x": -214,
        "z": 759,
+       "ref": [
+        "in",
+        "dallas_boxing",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -50033,7 +50653,13 @@
       "name": "Doyle's doorman",
       "at": {
        "x": -216,
-       "z": 779
+       "z": 779,
+       "ref": [
+        "front",
+        "dallas_boxing",
+        4,
+        2
+       ]
       },
       "behavior": "guard",
       "weapon": "bat",
@@ -50046,7 +50672,13 @@
       "name": "Kid Slattery",
       "at": {
        "x": -206,
-       "z": 750
+       "z": 750,
+       "ref": [
+        "back",
+        "dallas_boxing",
+        -6,
+        4
+       ]
       },
       "behavior": "wander",
       "faction": "criminal"
@@ -50059,6 +50691,12 @@
       "at": {
        "x": -209,
        "z": 760,
+       "ref": [
+        "in",
+        "dallas_boxing",
+        -3,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "guard",
@@ -50332,7 +50970,13 @@
       "name": "Raymond Hamilton",
       "at": {
        "x": 369,
-       "z": 1029
+       "z": 1029,
+       "ref": [
+        "front",
+        "dallas_market",
+        6,
+        2
+       ]
       },
       "behavior": "idle",
       "faction": "gang",
@@ -50420,7 +51064,13 @@
       "name": "Alvin Stubb",
       "at": {
        "x": 381,
-       "z": 1029
+       "z": 1029,
+       "ref": [
+        "front",
+        "dallas_market",
+        -6,
+        2
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -50590,7 +51240,13 @@
       "name": "Man with a cabbage",
       "at": {
        "x": 371,
-       "z": 1030
+       "z": 1030,
+       "ref": [
+        "front",
+        "dallas_market",
+        4,
+        3
+       ]
       },
       "behavior": "guard",
       "count": 5,
@@ -50605,7 +51261,13 @@
       "name": "Capt. Roy Teller",
       "at": {
        "x": 375,
-       "z": 1029
+       "z": 1029,
+       "ref": [
+        "front",
+        "dallas_market",
+        0,
+        2
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -50699,7 +51361,13 @@
       "name": "Sgt. Walt Dunning",
       "at": {
        "x": -93,
-       "z": 866
+       "z": 866,
+       "ref": [
+        "front",
+        "dallas_station",
+        6,
+        2
+       ]
       },
       "behavior": "idle",
       "weapon": "revolver",
@@ -50922,7 +51590,13 @@
       "name": "Remy Thibodeaux",
       "at": {
        "x": 1959,
-       "z": 1314
+       "z": 1314,
+       "ref": [
+        "in",
+        "bayou_camp",
+        7,
+        -6
+       ]
       },
       "behavior": "sit",
       "resident": "remy_thibodeaux",
@@ -51001,7 +51675,13 @@
       "name": "Sheriff Amos Kern",
       "at": {
        "x": 1980,
-       "z": 1328
+       "z": 1328,
+       "ref": [
+        "in",
+        "bayou_camp",
+        -14,
+        8
+       ]
       },
       "behavior": "idle",
       "resident": "amos_kern",
@@ -51026,7 +51706,13 @@
       "name": "Parish deputy",
       "at": {
        "x": 1809,
-       "z": 1681
+       "z": 1681,
+       "ref": [
+        "in",
+        "methvin_farm",
+        34,
+        -24
+       ]
       },
       "behavior": "guard",
       "count": 2,
@@ -51041,7 +51727,13 @@
       "name": "Ivy Methvin",
       "at": {
        "x": 1825,
-       "z": 1710
+       "z": 1710,
+       "ref": [
+        "in",
+        "methvin_farm",
+        18,
+        5
+       ]
       },
       "behavior": "idle",
       "resident": "ivy_methvin",
@@ -51085,6 +51777,12 @@
     "at": {
      "x": 1841,
      "z": 1708,
+     "ref": [
+      "in",
+      "methvin_farm",
+      2,
+      3
+     ],
      "indoor": true
     },
     "prompt": "Take wood from the wood box",
@@ -51299,7 +51997,13 @@
       "name": "Remy Thibodeaux",
       "at": {
        "x": 1871,
-       "z": 1729
+       "z": 1729,
+       "ref": [
+        "in",
+        "methvin_farm",
+        -28,
+        24
+       ]
       },
       "behavior": "idle",
       "resident": "remy_thibodeaux",
@@ -51325,7 +52029,13 @@
     "type": "goto",
     "at": {
      "x": 1553,
-     "z": 1443
+     "z": 1443,
+     "ref": [
+      "front",
+      "gibsland_cafe",
+      28,
+      2
+     ]
     },
     "radius": 12,
     "stealth": true,
@@ -51339,7 +52049,13 @@
       "name": "Man in the gray hat",
       "at": {
        "x": 1578,
-       "z": 1443
+       "z": 1443,
+       "ref": [
+        "front",
+        "gibsland_cafe",
+        3,
+        2
+       ]
       },
       "behavior": "idle",
       "weapon": "rifle",
@@ -51354,6 +52070,12 @@
       "at": {
        "x": 1579,
        "z": 1424,
+       "ref": [
+        "in",
+        "gibsland_cafe",
+        2,
+        -3
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -51674,6 +52396,12 @@
       "at": {
        "x": -897,
        "z": 497,
+       "ref": [
+        "in",
+        "west_dallas_church",
+        0,
+        -7
+       ],
        "indoor": true
       },
       "behavior": "idle",
@@ -51688,6 +52416,12 @@
       "at": {
        "x": -900,
        "z": 511,
+       "ref": [
+        "in",
+        "west_dallas_church",
+        3,
+        7
+       ],
        "indoor": true
       },
       "behavior": "sit",
@@ -51701,7 +52435,13 @@
     "key": "henry",
     "at": {
      "x": -496,
-     "z": -45
+     "z": -45,
+     "ref": [
+      "in",
+      "grapevine_road",
+      -26,
+      24
+     ]
     },
     "checkpoint": true,
     "music": "sorrow",
@@ -51714,7 +52454,13 @@
       "name": "Highway patrolman",
       "at": {
        "x": -550,
-       "z": -89
+       "z": -89,
+       "ref": [
+        "in",
+        "grapevine_road",
+        28,
+        -20
+       ]
       },
       "behavior": "guard",
       "weapon": "rifle",
@@ -51822,7 +52568,13 @@
       "name": "Ellen Tolland",
       "at": {
        "x": -528,
-       "z": -60
+       "z": -60,
+       "ref": [
+        "in",
+        "grapevine_road",
+        6,
+        9
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -51923,7 +52675,13 @@
     "type": "goto",
     "at": {
      "x": -843,
-     "z": -34
+     "z": -34,
+     "ref": [
+      "in",
+      "pritchard_farm",
+      4,
+      7
+     ]
     },
     "radius": 7,
     "onFoot": true,
@@ -51938,7 +52696,13 @@
       "name": "The farmer on the hill",
       "at": {
        "x": -842,
-       "z": -36
+       "z": -36,
+       "ref": [
+        "in",
+        "pritchard_farm",
+        3,
+        5
+       ]
       },
       "behavior": "sit",
       "essential": true
@@ -52038,6 +52802,12 @@
       "at": {
        "x": 98,
        "z": 759,
+       "ref": [
+        "in",
+        "dallas_paper",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -52147,6 +52917,12 @@
       "at": {
        "x": 98,
        "z": 759,
+       "ref": [
+        "in",
+        "dallas_paper",
+        2,
+        -4
+       ],
        "indoor": true
       },
       "behavior": "work",
@@ -52480,6 +53256,12 @@
        "loc": "dallas_paper",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "dallas_paper",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -52961,6 +53743,12 @@
        "loc": "kilgore_saloon",
        "dx": 3,
        "dz": -2,
+       "ref": [
+        "in",
+        "kilgore_saloon",
+        -3,
+        -2
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -52977,6 +53765,12 @@
        "loc": "kilgore_saloon",
        "dx": 5,
        "dz": -3,
+       "ref": [
+        "in",
+        "kilgore_saloon",
+        -5,
+        -3
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -52992,6 +53786,12 @@
        "loc": "kilgore_saloon",
        "dx": 1,
        "dz": -4,
+       "ref": [
+        "in",
+        "kilgore_saloon",
+        -1,
+        -4
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -53128,6 +53928,12 @@
      "loc": "kilgore_saloon",
      "dx": -4,
      "dz": -14,
+     "ref": [
+      "back",
+      "kilgore_saloon",
+      4,
+      5
+     ],
      "side": "back"
     },
     "music": "chase",
@@ -53141,6 +53947,12 @@
        "loc": "kilgore_saloon",
        "dx": -4,
        "dz": 3,
+       "ref": [
+        "in",
+        "kilgore_saloon",
+        4,
+        3
+       ],
        "side": "in"
       },
       "behavior": "hostile",
@@ -53157,6 +53969,12 @@
        "loc": "kilgore_saloon",
        "dx": -5,
        "dz": 1,
+       "ref": [
+        "in",
+        "kilgore_saloon",
+        5,
+        1
+       ],
        "side": "in"
       },
       "behavior": "hostile",
@@ -53173,6 +53991,12 @@
        "loc": "kilgore_saloon",
        "dx": 3,
        "dz": 17,
+       "ref": [
+        "front",
+        "kilgore_saloon",
+        -3,
+        3
+       ],
        "side": "front"
       },
       "behavior": "hostile",
@@ -53401,6 +54225,12 @@
      "loc": "dallas_police",
      "dx": -3,
      "dz": -14,
+     "ref": [
+      "back",
+      "dallas_police",
+      3,
+      5
+     ],
      "side": "back"
     },
     "detectors": [
@@ -53417,6 +54247,12 @@
        "loc": "dallas_police",
        "dx": 10,
        "dz": -18,
+       "ref": [
+        "back",
+        "dallas_police",
+        -10,
+        9
+       ],
        "side": "back"
       },
       "behavior": "wander",
@@ -53432,6 +54268,12 @@
        "loc": "dallas_police",
        "dx": -5,
        "dz": 17,
+       "ref": [
+        "front",
+        "dallas_police",
+        5,
+        3
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -53448,6 +54290,12 @@
        "loc": "dallas_police",
        "dx": -3,
        "dz": -12,
+       "ref": [
+        "back",
+        "dallas_police",
+        3,
+        3
+       ],
        "side": "back"
       },
       "behavior": "idle",
@@ -53867,6 +54715,12 @@
        "loc": "barrow_station",
        "dx": -2,
        "dz": 17,
+       "ref": [
+        "front",
+        "barrow_station",
+        2,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -53881,6 +54735,12 @@
        "loc": "barrow_station",
        "dx": -5,
        "dz": -13,
+       "ref": [
+        "back",
+        "barrow_station",
+        5,
+        4
+       ],
        "side": "back"
       }
      }
@@ -55079,6 +55939,12 @@
        "loc": "dallas_cafe",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "dallas_cafe",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -55134,6 +56000,12 @@
       "loc": "dallas_speakeasy",
       "dx": -2,
       "dz": 18,
+      "ref": [
+       "front",
+       "dallas_speakeasy",
+       2,
+       4
+      ],
       "side": "front"
      }
     ],
@@ -55149,6 +56021,12 @@
        "loc": "dallas_guns",
        "dx": 0,
        "dz": 18,
+       "ref": [
+        "front",
+        "dallas_guns",
+        0,
+        4
+       ],
        "side": "front"
       },
       "behavior": "follow",
@@ -55249,6 +56127,12 @@
        "loc": "dallas_barber",
        "dx": -2,
        "dz": -2,
+       "ref": [
+        "in",
+        "dallas_barber",
+        2,
+        -2
+       ],
        "side": "in"
       },
       "label": "Shaving mug, \"R. TELLER\" in gold",
@@ -55262,6 +56146,12 @@
        "loc": "dallas_barber",
        "dx": 3,
        "dz": 2,
+       "ref": [
+        "in",
+        "dallas_barber",
+        -3,
+        2
+       ],
        "side": "in"
       },
       "label": "The captain's cigar case",
@@ -55275,6 +56165,12 @@
        "loc": "dallas_barber",
        "dx": -3,
        "dz": 1,
+       "ref": [
+        "in",
+        "dallas_barber",
+        3,
+        1
+       ],
        "side": "in"
       },
       "label": "The captain's champagne bottle",
@@ -55290,6 +56186,12 @@
        "loc": "dallas_barber",
        "dx": 0,
        "dz": 1,
+       "ref": [
+        "in",
+        "dallas_barber",
+        0,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -55306,6 +56208,12 @@
        "loc": "dallas_barber",
        "dx": -1,
        "dz": -1,
+       "ref": [
+        "in",
+        "dallas_barber",
+        1,
+        -1
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -55373,6 +56281,12 @@
      "loc": "dallas_station",
      "dx": -6,
      "dz": -14,
+     "ref": [
+      "back",
+      "dallas_station",
+      6,
+      5
+     ],
      "side": "back"
     },
     "failIf": [
@@ -55390,6 +56304,12 @@
        "loc": "dallas_station",
        "dx": 6,
        "dz": -2,
+       "ref": [
+        "in",
+        "dallas_station",
+        -6,
+        -2
+       ],
        "side": "in"
       },
       "behavior": "guard",
@@ -55405,6 +56325,12 @@
        "loc": "dallas_station",
        "dx": 9,
        "dz": -15,
+       "ref": [
+        "back",
+        "dallas_station",
+        -9,
+        6
+       ],
        "side": "back"
       },
       "behavior": "wander",
@@ -55459,6 +56385,12 @@
        "loc": "dallas_station",
        "dx": -4,
        "dz": -15,
+       "ref": [
+        "back",
+        "dallas_station",
+        4,
+        6
+       ],
        "side": "back"
       },
       "label": "Mail sack, ST. LOUIS",
@@ -55472,6 +56404,12 @@
        "loc": "dallas_station",
        "dx": 2,
        "dz": -16,
+       "ref": [
+        "back",
+        "dallas_station",
+        -2,
+        7
+       ],
        "side": "back"
       },
       "label": "Mail sack, CHICAGO",
@@ -55485,6 +56423,12 @@
        "loc": "dallas_station",
        "dx": 8,
        "dz": -5,
+       "ref": [
+        "in",
+        "dallas_station",
+        -8,
+        -5
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -55517,6 +56461,12 @@
      "loc": "dallas_station",
      "dx": 8,
      "dz": -5,
+     "ref": [
+      "in",
+      "dallas_station",
+      -8,
+      -5
+     ],
      "side": "in",
      "layer": "back"
     },
@@ -55682,6 +56632,12 @@
        "loc": "hot_springs",
        "dx": -1,
        "dz": 2,
+       "ref": [
+        "in",
+        "hot_springs",
+        1,
+        2
+       ],
        "side": "in"
       },
       "behavior": "wander",
@@ -55698,6 +56654,12 @@
        "loc": "hot_springs",
        "dx": 3,
        "dz": -3,
+       "ref": [
+        "in",
+        "hot_springs",
+        -3,
+        -3
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -55713,6 +56675,12 @@
        "loc": "hot_springs",
        "dx": -5,
        "dz": -4,
+       "ref": [
+        "in",
+        "hot_springs",
+        5,
+        -4
+       ],
        "side": "in"
       },
       "label": "A captain's uniform, folded",
@@ -55726,6 +56694,12 @@
        "loc": "hot_springs",
        "dx": -6,
        "dz": -3,
+       "ref": [
+        "in",
+        "hot_springs",
+        6,
+        -3
+       ],
        "side": "in"
       },
       "label": "Badge and papers of Captain R. Teller",
@@ -55758,6 +56732,12 @@
      "loc": "hot_springs",
      "dx": -9,
      "dz": 18,
+     "ref": [
+      "front",
+      "hot_springs",
+      9,
+      4
+     ],
      "side": "front"
     },
     "radius": 7,
@@ -55771,6 +56751,12 @@
        "loc": "hot_springs",
        "dx": -9,
        "dz": 18,
+       "ref": [
+        "front",
+        "hot_springs",
+        9,
+        4
+       ],
        "side": "front"
       }
      },
@@ -55783,6 +56769,12 @@
        "loc": "hot_springs",
        "dx": 9,
        "dz": 18,
+       "ref": [
+        "front",
+        "hot_springs",
+        -9,
+        4
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -55833,6 +56825,12 @@
       "loc": "hot_springs",
       "dx": -14,
       "dz": 30,
+      "ref": [
+       "front",
+       "hot_springs",
+       14,
+       16
+      ],
       "side": "front"
      },
      {
@@ -55853,6 +56851,12 @@
       "loc": "hot_springs",
       "dx": 10,
       "dz": 22,
+      "ref": [
+       "front",
+       "hot_springs",
+       -10,
+       8
+      ],
       "side": "front"
      }
     ],
@@ -55869,6 +56873,12 @@
        "loc": "hot_springs",
        "dx": -2,
        "dz": 17,
+       "ref": [
+        "front",
+        "hot_springs",
+        2,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56014,6 +57024,12 @@
        "loc": "dallas_cafe",
        "dx": -1,
        "dz": 2,
+       "ref": [
+        "in",
+        "dallas_cafe",
+        1,
+        2
+       ],
        "side": "in"
       },
       "label": "Clyde's confession, with ten fingerprints",
@@ -56216,6 +57232,12 @@
        "loc": "boise_store",
        "dx": -2,
        "dz": 17,
+       "ref": [
+        "front",
+        "boise_store",
+        2,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56465,6 +57487,12 @@
      "loc": "boise_bank",
      "dx": 5,
      "dz": 23,
+     "ref": [
+      "front",
+      "boise_bank",
+      -5,
+      9
+     ],
      "side": "front"
     },
     "radius": 8,
@@ -56480,6 +57508,12 @@
        "loc": "boise_bank",
        "dx": 0,
        "dz": 17,
+       "ref": [
+        "front",
+        "boise_bank",
+        0,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56496,6 +57530,12 @@
        "loc": "boise_bank",
        "dx": 8,
        "dz": 20,
+       "ref": [
+        "front",
+        "boise_bank",
+        -8,
+        6
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56512,6 +57552,12 @@
        "loc": "boise_bank",
        "dx": 4,
        "dz": 22,
+       "ref": [
+        "front",
+        "boise_bank",
+        -4,
+        8
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56527,6 +57573,12 @@
        "loc": "boise_bank",
        "dx": -4,
        "dz": 25,
+       "ref": [
+        "front",
+        "boise_bank",
+        4,
+        11
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56543,6 +57595,12 @@
        "loc": "boise_bank",
        "dx": -6,
        "dz": 17,
+       "ref": [
+        "front",
+        "boise_bank",
+        6,
+        3
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -56558,6 +57616,12 @@
        "loc": "boise_bank",
        "dx": -9,
        "dz": 18,
+       "ref": [
+        "front",
+        "boise_bank",
+        9,
+        4
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -56572,6 +57636,12 @@
        "loc": "boise_bank",
        "dx": 11,
        "dz": 19,
+       "ref": [
+        "front",
+        "boise_bank",
+        -11,
+        5
+       ],
        "side": "front"
       }
      },
@@ -56583,6 +57653,12 @@
        "loc": "boise_bank",
        "dx": 14,
        "dz": 21,
+       "ref": [
+        "front",
+        "boise_bank",
+        -14,
+        7
+       ],
        "side": "front"
       }
      },
@@ -56594,6 +57670,12 @@
        "loc": "boise_bank",
        "dx": -12,
        "dz": 23,
+       "ref": [
+        "front",
+        "boise_bank",
+        12,
+        9
+       ],
        "side": "front"
       },
       "heading": 0,
@@ -56672,6 +57754,12 @@
        "loc": "boise_bank",
        "dx": -14,
        "dz": 28,
+       "ref": [
+        "front",
+        "boise_bank",
+        14,
+        14
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56687,6 +57775,12 @@
        "loc": "boise_bank",
        "dx": 18,
        "dz": 27,
+       "ref": [
+        "front",
+        "boise_bank",
+        -18,
+        13
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56934,6 +58028,12 @@
        "loc": "boise_bank",
        "dx": -2,
        "dz": 22,
+       "ref": [
+        "front",
+        "boise_bank",
+        2,
+        8
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -56984,6 +58084,12 @@
      "loc": "boise_hotel",
      "dx": 0,
      "dz": 1,
+     "ref": [
+      "in",
+      "boise_hotel",
+      0,
+      1
+     ],
      "side": "in"
     },
     "timeLimit": 180,
@@ -56996,6 +58102,12 @@
        "loc": "boise_bank",
        "dx": 5,
        "dz": 22,
+       "ref": [
+        "front",
+        "boise_bank",
+        -5,
+        8
+       ],
        "side": "front"
       },
       "label": "Bill of sale: one farm, eleven cents",
@@ -57010,6 +58122,12 @@
        "loc": "boise_hotel",
        "dx": 0,
        "dz": -1,
+       "ref": [
+        "in",
+        "boise_hotel",
+        0,
+        -1
+       ],
        "side": "in"
       },
       "behavior": "work",
@@ -57435,6 +58553,12 @@
        "loc": "platte_doctor",
        "dx": -2,
        "dz": 1,
+       "ref": [
+        "in",
+        "platte_doctor",
+        2,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -57484,6 +58608,12 @@
      "loc": "joplin_hideout",
      "dx": -3,
      "dz": 19,
+     "ref": [
+      "front",
+      "joplin_hideout",
+      3,
+      5
+     ],
      "side": "front"
     },
     "radius": 6,
@@ -57498,6 +58628,12 @@
        "loc": "joplin_hideout",
        "dx": 0,
        "dz": 17,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        0,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -57514,6 +58650,12 @@
        "loc": "joplin_hideout",
        "dx": -5,
        "dz": 19,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        5,
+        5
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -57529,6 +58671,12 @@
        "loc": "joplin_hideout",
        "dx": -7,
        "dz": 21,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        7,
+        7
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -57544,6 +58692,12 @@
        "loc": "joplin_hideout",
        "dx": 9,
        "dz": 20,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        -9,
+        6
+       ],
        "side": "front"
       }
      }
@@ -57567,24 +58721,48 @@
       "loc": "joplin_hideout",
       "dx": 4,
       "dz": 16,
+      "ref": [
+       "front",
+       "joplin_hideout",
+       -4,
+       2
+      ],
       "side": "front"
      },
      {
       "loc": "joplin_hideout",
       "dx": 3,
       "dz": 2,
+      "ref": [
+       "in",
+       "joplin_hideout",
+       -3,
+       2
+      ],
       "side": "in"
      },
      {
       "loc": "joplin_hideout",
       "dx": -3,
       "dz": 1,
+      "ref": [
+       "in",
+       "joplin_hideout",
+       3,
+       1
+      ],
       "side": "in"
      },
      {
       "loc": "joplin_hideout",
       "dx": -2,
       "dz": -3,
+      "ref": [
+       "in",
+       "joplin_hideout",
+       2,
+       -3
+      ],
       "side": "in"
      }
     ],
@@ -57612,6 +58790,12 @@
      "loc": "joplin_hideout",
      "dx": -2,
      "dz": -3,
+     "ref": [
+      "in",
+      "joplin_hideout",
+      2,
+      -3
+     ],
      "side": "in"
     },
     "prompt": "Read \"The Story of Suicide Sal, by B. Parker\"",
@@ -57717,6 +58901,12 @@
        "loc": "joplin_hideout",
        "dx": -6,
        "dz": 19,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        6,
+        5
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -57732,6 +58922,12 @@
        "loc": "joplin_hideout",
        "dx": -10,
        "dz": -17,
+       "ref": [
+        "back",
+        "joplin_hideout",
+        10,
+        8
+       ],
        "side": "back"
       },
       "behavior": "wander",
@@ -57768,6 +58964,12 @@
        "loc": "joplin_hideout",
        "dx": 3,
        "dz": 3,
+       "ref": [
+        "in",
+        "joplin_hideout",
+        -3,
+        3
+       ],
        "side": "in"
       },
       "behavior": "work",
@@ -57816,6 +59018,12 @@
        "loc": "joplin_hideout",
        "dx": -2,
        "dz": -3,
+       "ref": [
+        "in",
+        "joplin_hideout",
+        2,
+        -3
+       ],
        "side": "in"
       },
       "label": "Constable's hat. The tag says ten dollars",
@@ -57829,6 +59037,12 @@
        "loc": "joplin_hideout",
        "dx": -3,
        "dz": -3,
+       "ref": [
+        "in",
+        "joplin_hideout",
+        3,
+        -3
+       ],
        "side": "in"
       },
       "label": "Two pages in Bonnie's own hand",
@@ -57842,6 +59056,12 @@
        "loc": "joplin_hideout",
        "dx": -1,
        "dz": -4,
+       "ref": [
+        "in",
+        "joplin_hideout",
+        1,
+        -4
+       ],
        "side": "in"
       },
       "label": "Roll of negatives, one with a cigar",
@@ -57935,6 +59155,12 @@
        "loc": "joplin_hideout",
        "dx": -2,
        "dz": 18,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        2,
+        4
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -58042,6 +59268,12 @@
        "loc": "joplin_hideout",
        "dx": 4,
        "dz": 20,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        -4,
+        6
+       ],
        "side": "front"
       }
      },
@@ -58053,6 +59285,12 @@
        "loc": "joplin_hideout",
        "dx": -4,
        "dz": 21,
+       "ref": [
+        "front",
+        "joplin_hideout",
+        4,
+        7
+       ],
        "side": "front"
       }
      },
@@ -58170,6 +59408,12 @@
      "loc": "joplin_police",
      "dx": 7,
      "dz": 19,
+     "ref": [
+      "front",
+      "joplin_police",
+      -7,
+      5
+     ],
      "side": "front"
     },
     "checkpoint": true,
@@ -58188,6 +59432,12 @@
        "loc": "joplin_police",
        "dx": 7,
        "dz": 17,
+       "ref": [
+        "front",
+        "joplin_police",
+        -7,
+        3
+       ],
        "side": "front"
       },
       "behavior": "sit",
@@ -58348,6 +59598,12 @@
        "loc": "dallas_hospital",
        "dx": -3,
        "dz": -13,
+       "ref": [
+        "back",
+        "dallas_hospital",
+        3,
+        4
+       ],
        "side": "back"
       },
       "behavior": "idle",
@@ -58363,8 +59619,14 @@
     "objective": "Telephone your friends from Union Terminal, and ask them to dress up as Bonnie",
     "at": {
      "loc": "dallas_station",
-     "dx": -8,
-     "dz": 18,
+     "dx": -5,
+     "dz": 17,
+     "ref": [
+      "front",
+      "dallas_station",
+      5,
+      3
+     ],
      "side": "front"
     },
     "prompt": "Telephone your friends",
@@ -58376,8 +59638,14 @@
       "prop": "telephone_booth",
       "at": {
        "loc": "dallas_station",
-       "dx": -8,
-       "dz": 18,
+       "dx": -5,
+       "dz": 17,
+       "ref": [
+        "front",
+        "dallas_station",
+        5,
+        3
+       ],
        "side": "front"
       }
      }
@@ -58549,6 +59817,12 @@
      "loc": "dallas_jazz",
      "dx": -2,
      "dz": -13,
+     "ref": [
+      "back",
+      "dallas_jazz",
+      2,
+      4
+     ],
      "side": "back"
     },
     "radius": 7,
@@ -58564,6 +59838,12 @@
        "loc": "dallas_jazz",
        "dx": -2,
        "dz": -13,
+       "ref": [
+        "back",
+        "dallas_jazz",
+        2,
+        4
+       ],
        "side": "back"
       },
       "behavior": "idle",
@@ -58610,6 +59890,12 @@
        "loc": "dallas_court",
        "dx": -9,
        "dz": 20,
+       "ref": [
+        "front",
+        "dallas_court",
+        9,
+        6
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -58625,6 +59911,12 @@
        "loc": "dallas_court",
        "dx": 9,
        "dz": 21,
+       "ref": [
+        "front",
+        "dallas_court",
+        -9,
+        7
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -58955,6 +60247,12 @@
      "loc": "ozark_cabin",
      "dx": -2,
      "dz": -2,
+     "ref": [
+      "in",
+      "ozark_cabin",
+      2,
+      -2
+     ],
      "side": "in"
     },
     "prompt": "Carry the kettle",
@@ -58970,6 +60268,12 @@
        "loc": "ozark_cabin",
        "dx": 1,
        "dz": 1,
+       "ref": [
+        "in",
+        "ozark_cabin",
+        -1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "work",
@@ -58985,6 +60289,12 @@
        "loc": "ozark_cabin",
        "dx": 0,
        "dz": 1,
+       "ref": [
+        "in",
+        "ozark_cabin",
+        0,
+        1
+       ],
        "side": "in"
       },
       "behavior": "scripted",
@@ -58999,6 +60309,12 @@
        "loc": "ozark_cabin",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "ozark_cabin",
+        1,
+        1
+       ],
        "side": "in"
       }
      }
@@ -59020,6 +60336,12 @@
      "loc": "ozark_cabin",
      "dx": -1,
      "dz": 1,
+     "ref": [
+      "in",
+      "ozark_cabin",
+      1,
+      1
+     ],
      "side": "in"
     },
     "prompt": "Put your coat over the light",
@@ -59158,6 +60480,12 @@
        "loc": "ozark_cabin",
        "dx": -2,
        "dz": 16,
+       "ref": [
+        "front",
+        "ozark_cabin",
+        2,
+        2
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -59173,6 +60501,12 @@
        "loc": "ozark_cabin",
        "dx": -3,
        "dz": 30,
+       "ref": [
+        "front",
+        "ozark_cabin",
+        3,
+        16
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -60004,6 +61338,12 @@
      "loc": "dallas_theatre",
      "dx": -4,
      "dz": -12,
+     "ref": [
+      "back",
+      "dallas_theatre",
+      4,
+      3
+     ],
      "side": "back",
      "layer": "roof"
     },
@@ -60020,6 +61360,12 @@
        "loc": "dallas_theatre",
        "dx": 0,
        "dz": 5,
+       "ref": [
+        "in",
+        "dallas_theatre",
+        0,
+        5
+       ],
        "side": "in",
        "layer": "roof"
       },
@@ -60036,6 +61382,12 @@
        "loc": "dallas_theatre",
        "dx": 4,
        "dz": 18,
+       "ref": [
+        "front",
+        "dallas_theatre",
+        -4,
+        4
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -60051,6 +61403,12 @@
        "loc": "dallas_theatre",
        "dx": -5,
        "dz": 18,
+       "ref": [
+        "front",
+        "dallas_theatre",
+        5,
+        4
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -60152,6 +61510,12 @@
      "loc": "dallas_theatre",
      "dx": -5,
      "dz": -5,
+     "ref": [
+      "in",
+      "dallas_theatre",
+      5,
+      -5
+     ],
      "side": "in",
      "layer": "roof"
     },
@@ -60193,6 +61557,12 @@
      "loc": "dallas_theatre",
      "dx": -5,
      "dz": -5,
+     "ref": [
+      "in",
+      "dallas_theatre",
+      5,
+      -5
+     ],
      "side": "in",
      "layer": "roof"
     },
@@ -60229,6 +61599,12 @@
      "loc": "dallas_theatre",
      "dx": -1,
      "dz": 5,
+     "ref": [
+      "in",
+      "dallas_theatre",
+      1,
+      5
+     ],
      "side": "in",
      "layer": "roof"
     },
@@ -60264,6 +61640,12 @@
      "loc": "dallas_theatre",
      "dx": -4,
      "dz": -15,
+     "ref": [
+      "back",
+      "dallas_theatre",
+      4,
+      6
+     ],
      "side": "back"
     },
     "radius": 6,
@@ -60415,6 +61797,12 @@
        "loc": "parker_house",
        "dx": -1,
        "dz": 17,
+       "ref": [
+        "front",
+        "parker_house",
+        1,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -60432,6 +61820,12 @@
      "loc": "dallas_barber",
      "dx": -1,
      "dz": 17,
+     "ref": [
+      "front",
+      "dallas_barber",
+      1,
+      3
+     ],
      "side": "front"
     },
     "radius": 6,
@@ -60446,6 +61840,12 @@
        "loc": "dallas_barber",
        "dx": 0,
        "dz": 1,
+       "ref": [
+        "in",
+        "dallas_barber",
+        0,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -60461,6 +61861,12 @@
        "loc": "dallas_barber",
        "dx": 3,
        "dz": 2,
+       "ref": [
+        "in",
+        "dallas_barber",
+        -3,
+        2
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -60510,6 +61916,12 @@
      "loc": "dallas_boxing",
      "dx": -1,
      "dz": 17,
+     "ref": [
+      "front",
+      "dallas_boxing",
+      1,
+      3
+     ],
      "side": "front"
     },
     "radius": 6,
@@ -60524,6 +61936,12 @@
        "loc": "dallas_boxing",
        "dx": -1,
        "dz": 0,
+       "ref": [
+        "in",
+        "dallas_boxing",
+        1,
+        0
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -60539,6 +61957,12 @@
        "loc": "dallas_boxing",
        "dx": -4,
        "dz": 2,
+       "ref": [
+        "in",
+        "dallas_boxing",
+        4,
+        2
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -60591,6 +62015,12 @@
      "loc": "west_dallas_store",
      "dx": -1,
      "dz": 17,
+     "ref": [
+      "front",
+      "west_dallas_store",
+      1,
+      3
+     ],
      "side": "front"
     },
     "radius": 6,
@@ -60605,6 +62035,12 @@
        "loc": "west_dallas_store",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "west_dallas_store",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -60620,6 +62056,12 @@
        "loc": "west_dallas_store",
        "dx": -3,
        "dz": 17,
+       "ref": [
+        "front",
+        "west_dallas_store",
+        3,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -60873,6 +62315,12 @@
      "loc": "dallas_barber",
      "dx": -1,
      "dz": -12,
+     "ref": [
+      "back",
+      "dallas_barber",
+      1,
+      3
+     ],
      "side": "back",
      "layer": "back"
     },
@@ -60888,6 +62336,12 @@
        "loc": "dallas_barber",
        "dx": 1,
        "dz": -3,
+       "ref": [
+        "in",
+        "dallas_barber",
+        -1,
+        -3
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -60947,6 +62401,12 @@
      "loc": "dallas_boxing",
      "dx": 0,
      "dz": -2,
+     "ref": [
+      "in",
+      "dallas_boxing",
+      0,
+      -2
+     ],
      "side": "in"
     },
     "radius": 6,
@@ -61009,7 +62469,7 @@
       "in",
       "west_dallas_store",
       0,
-      -5.4
+      3
      ]
     },
     "radius": 5,
@@ -61028,7 +62488,7 @@
        "ref": [
         "in",
         "west_dallas_store",
-        1,
+        -1,
         -3
        ]
       },
@@ -61154,6 +62614,12 @@
       "loc": "barrow_station",
       "dx": -10,
       "dz": 22,
+      "ref": [
+       "front",
+       "barrow_station",
+       10,
+       8
+      ],
       "side": "front"
      }
     ],
@@ -61171,6 +62637,12 @@
        "loc": "west_dallas_store",
        "dx": -4,
        "dz": 20,
+       "ref": [
+        "front",
+        "west_dallas_store",
+        4,
+        6
+       ],
        "side": "front"
       },
       "behavior": "follow",
@@ -61262,6 +62734,12 @@
       "loc": "barrow_station",
       "dx": -4,
       "dz": -15,
+      "ref": [
+       "back",
+       "barrow_station",
+       4,
+       6
+      ],
       "side": "back"
      },
      {
@@ -61340,6 +62818,12 @@
        "loc": "barrow_station",
        "dx": -2,
        "dz": -12,
+       "ref": [
+        "back",
+        "barrow_station",
+        2,
+        3
+       ],
        "side": "back"
       },
       "behavior": "idle",
@@ -61423,6 +62907,12 @@
        "loc": "west_dallas_church",
        "dx": -4,
        "dz": -14,
+       "ref": [
+        "back",
+        "west_dallas_church",
+        4,
+        5
+       ],
        "side": "back"
       },
       "label": "Nineteen coffee cans of dimes",
@@ -61765,6 +63255,12 @@
        "loc": "gibsland_store",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "gibsland_store",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -61780,6 +63276,12 @@
        "loc": "gibsland_store",
        "dx": 2,
        "dz": -4,
+       "ref": [
+        "in",
+        "gibsland_store",
+        -2,
+        -4
+       ],
        "side": "in",
        "layer": "back"
       },
@@ -61798,6 +63300,12 @@
      "loc": "gibsland_store",
      "dx": -2,
      "dz": 1,
+     "ref": [
+      "in",
+      "gibsland_store",
+      2,
+      1
+     ],
      "side": "in"
     },
     "prompt": "Put on the sheriff's star",
@@ -61903,6 +63411,12 @@
        "loc": "gibsland_cafe",
        "dx": -1,
        "dz": 17,
+       "ref": [
+        "front",
+        "gibsland_cafe",
+        1,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -61919,6 +63433,12 @@
        "loc": "gibsland_cafe",
        "dx": 3,
        "dz": 18,
+       "ref": [
+        "front",
+        "gibsland_cafe",
+        -3,
+        4
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -61934,6 +63454,12 @@
        "loc": "gibsland_cafe",
        "dx": 5,
        "dz": 18,
+       "ref": [
+        "front",
+        "gibsland_cafe",
+        -5,
+        4
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -62264,6 +63790,12 @@
        "loc": "gibsland_store",
        "dx": 0,
        "dz": 26,
+       "ref": [
+        "front",
+        "gibsland_store",
+        0,
+        12
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -62280,6 +63812,12 @@
        "loc": "gibsland_store",
        "dx": -2,
        "dz": 30,
+       "ref": [
+        "front",
+        "gibsland_store",
+        2,
+        16
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -62402,6 +63940,12 @@
        "loc": "gibsland_store",
        "dx": 10,
        "dz": 28,
+       "ref": [
+        "front",
+        "gibsland_store",
+        -10,
+        14
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -62417,6 +63961,12 @@
        "loc": "gibsland_store",
        "dx": 12,
        "dz": 29,
+       "ref": [
+        "front",
+        "gibsland_store",
+        -12,
+        15
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -62525,6 +64075,12 @@
        "loc": "gibsland_store",
        "dx": -6,
        "dz": -15,
+       "ref": [
+        "back",
+        "gibsland_store",
+        6,
+        6
+       ],
        "side": "back"
       },
       "behavior": "hostile",
@@ -62541,6 +64097,12 @@
        "loc": "gibsland_store",
        "dx": 5,
        "dz": -16,
+       "ref": [
+        "back",
+        "gibsland_store",
+        -5,
+        7
+       ],
        "side": "back"
       },
       "behavior": "hostile",
@@ -62785,6 +64347,12 @@
        "loc": "west_dallas_store",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "west_dallas_store",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -62799,6 +64367,12 @@
        "loc": "west_dallas_store",
        "dx": -5,
        "dz": 17,
+       "ref": [
+        "front",
+        "west_dallas_store",
+        5,
+        3
+       ],
        "side": "front"
       }
      }
@@ -62842,6 +64416,12 @@
      "loc": "west_dallas_store",
      "dx": -4,
      "dz": -13,
+     "ref": [
+      "back",
+      "west_dallas_store",
+      4,
+      4
+     ],
      "side": "back"
     },
     "radius": 5,
@@ -62865,6 +64445,12 @@
       "loc": "west_dallas_church",
       "dx": -3,
       "dz": -14,
+      "ref": [
+       "back",
+       "west_dallas_church",
+       3,
+       5
+      ],
       "side": "back"
      },
      {
@@ -63703,6 +65289,12 @@
      "loc": "parker_house",
      "dx": -2,
      "dz": 20,
+     "ref": [
+      "front",
+      "parker_house",
+      2,
+      6
+     ],
      "side": "front"
     },
     "radius": 12,
@@ -63717,6 +65309,12 @@
        "loc": "parker_house",
        "dx": -3,
        "dz": 17,
+       "ref": [
+        "front",
+        "parker_house",
+        3,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -63733,6 +65331,12 @@
        "loc": "parker_house",
        "dx": -1,
        "dz": 17,
+       "ref": [
+        "front",
+        "parker_house",
+        1,
+        3
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -63887,6 +65491,12 @@
      "loc": "west_dallas_store",
      "dx": -5,
      "dz": 17,
+     "ref": [
+      "front",
+      "west_dallas_store",
+      5,
+      3
+     ],
      "side": "front"
     },
     "radius": 5,
@@ -63902,6 +65512,12 @@
        "loc": "west_dallas_store",
        "dx": -7,
        "dz": 18,
+       "ref": [
+        "front",
+        "west_dallas_store",
+        7,
+        4
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -63918,6 +65534,12 @@
        "loc": "west_dallas_store",
        "dx": -3,
        "dz": 18,
+       "ref": [
+        "front",
+        "west_dallas_store",
+        3,
+        4
+       ],
        "side": "front"
       },
       "behavior": "idle",
@@ -64102,6 +65724,12 @@
        "loc": "platte_store",
        "dx": -1,
        "dz": 1,
+       "ref": [
+        "in",
+        "platte_store",
+        1,
+        1
+       ],
        "side": "in"
       },
       "behavior": "idle",
@@ -64267,6 +65895,12 @@
      "loc": "platte_store",
      "dx": 3,
      "dz": 1,
+     "ref": [
+      "in",
+      "platte_store",
+      -3,
+      1
+     ],
      "side": "in"
     },
     "radius": 4,
@@ -64282,6 +65916,12 @@
        "loc": "platte_store",
        "dx": 4,
        "dz": 0,
+       "ref": [
+        "in",
+        "platte_store",
+        -4,
+        0
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -64299,6 +65939,12 @@
        "loc": "platte_store",
        "dx": -2,
        "dz": -2,
+       "ref": [
+        "in",
+        "platte_store",
+        2,
+        -2
+       ],
        "side": "in"
       },
       "behavior": "sit",
@@ -64380,6 +66026,12 @@
      "loc": "red_crown",
      "dx": -4,
      "dz": -11,
+     "ref": [
+      "back",
+      "red_crown",
+      4,
+      2
+     ],
      "side": "back"
     },
     "detectors": [
@@ -64398,6 +66050,12 @@
        "loc": "red_crown",
        "dx": -8,
        "dz": 20,
+       "ref": [
+        "front",
+        "red_crown",
+        8,
+        6
+       ],
        "side": "front"
       },
       "behavior": "guard",
@@ -64413,6 +66071,12 @@
        "loc": "red_crown",
        "dx": 12,
        "dz": -18,
+       "ref": [
+        "back",
+        "red_crown",
+        -12,
+        9
+       ],
        "side": "back"
       },
       "behavior": "wander",
@@ -64437,6 +66101,12 @@
      "loc": "red_crown",
      "dx": -4,
      "dz": -2,
+     "ref": [
+      "in",
+      "red_crown",
+      4,
+      -2
+     ],
      "side": "in"
     },
     "spawn": [
@@ -64448,6 +66118,12 @@
        "loc": "red_crown",
        "dx": -3,
        "dz": -2,
+       "ref": [
+        "in",
+        "red_crown",
+        3,
+        -2
+       ],
        "side": "in"
       }
      }
@@ -64586,6 +66262,12 @@
      "loc": "red_crown",
      "dx": -4,
      "dz": -2,
+     "ref": [
+      "in",
+      "red_crown",
+      4,
+      -2
+     ],
      "side": "in"
     },
     "prompt": "Put it in Arkansas",
@@ -64618,6 +66300,12 @@
      "loc": "red_crown",
      "dx": -4,
      "dz": -2,
+     "ref": [
+      "in",
+      "red_crown",
+      4,
+      -2
+     ],
      "side": "in"
     },
     "prompt": "Put it on the Ozark cave",
@@ -64649,6 +66337,12 @@
      "loc": "red_crown",
      "dx": -4,
      "dz": -2,
+     "ref": [
+      "in",
+      "red_crown",
+      4,
+      -2
+     ],
      "side": "in"
     },
     "prompt": "Lift the corner",
@@ -65036,7 +66730,13 @@
       "name": "Granny Fitch",
       "at": {
        "x": 1771,
-       "z": -762
+       "z": -762,
+       "ref": [
+        "in",
+        "ozark_still",
+        3,
+        8
+       ]
       },
       "behavior": "idle",
       "resident": "granny_fitch",
@@ -65048,7 +66748,13 @@
       "prop": "barrel",
       "at": {
        "x": 1780,
-       "z": -760
+       "z": -760,
+       "ref": [
+        "in",
+        "ozark_still",
+        -6,
+        10
+       ]
       },
       "count": 4,
       "spread": 2
@@ -65059,7 +66765,13 @@
     "type": "interact",
     "at": {
      "x": 1780,
-     "z": -760
+     "z": -760,
+     "ref": [
+      "in",
+      "ozark_still",
+      -6,
+      10
+     ]
     },
     "prompt": "Look at the broken barrel",
     "hold": 0,
@@ -65113,7 +66825,13 @@
     "type": "goto",
     "at": {
      "x": 1756,
-     "z": -776
+     "z": -776,
+     "ref": [
+      "in",
+      "ozark_still",
+      18,
+      -6
+     ]
     },
     "radius": 4,
     "onFoot": true,
@@ -65191,19 +66909,43 @@
     "path": [
      {
       "x": 1794,
-      "z": -788
+      "z": -788,
+      "ref": [
+       "in",
+       "ozark_still",
+       -20,
+       -18
+      ]
      },
      {
       "x": 1786,
-      "z": -830
+      "z": -830,
+      "ref": [
+       "in",
+       "ozark_still",
+       -12,
+       -60
+      ]
      },
      {
       "x": 1756,
-      "z": -875
+      "z": -875,
+      "ref": [
+       "in",
+       "ozark_still",
+       18,
+       -105
+      ]
      },
      {
       "x": 1728,
-      "z": -920
+      "z": -913,
+      "ref": [
+       "in",
+       "ozark_still",
+       46,
+       -143
+      ]
      }
     ],
     "min": 7,
@@ -65227,7 +66969,13 @@
       "name": "Man with an axe",
       "at": {
        "x": 1786,
-       "z": -776
+       "z": -776,
+       "ref": [
+        "in",
+        "ozark_still",
+        -12,
+        -6
+       ]
       },
       "behavior": "scripted",
       "essential": true
@@ -65300,7 +67048,13 @@
       "item": "playing_whistle",
       "at": {
        "x": 1758,
-       "z": -866
+       "z": -866,
+       "ref": [
+        "in",
+        "ozark_still",
+        16,
+        -96
+       ]
       },
       "label": "Army identity tag: FITCH, E.",
       "quest": true
@@ -65393,6 +67147,12 @@
       "at": {
        "x": 1918,
        "z": -1248,
+       "ref": [
+        "in",
+        "ozark_mine_cave",
+        2,
+        2
+       ],
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -65596,7 +67356,13 @@
       "prop": "barrel",
       "at": {
        "x": 1780,
-       "z": -760
+       "z": -760,
+       "ref": [
+        "in",
+        "ozark_still",
+        -6,
+        10
+       ]
       },
       "count": 4,
       "spread": 9
@@ -65652,7 +67418,13 @@
       "name": "Collector",
       "at": {
        "x": 1760,
-       "z": -750
+       "z": -750,
+       "ref": [
+        "in",
+        "ozark_still",
+        14,
+        20
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -65704,7 +67476,13 @@
         "name": "Collector",
         "at": {
          "x": 1740,
-         "z": -750
+         "z": -750,
+         "ref": [
+          "in",
+          "ozark_still",
+          34,
+          20
+         ]
         },
         "behavior": "hostile",
         "weapon": "revolver",
@@ -65717,7 +67495,13 @@
         "name": "Collector",
         "at": {
          "x": 1736,
-         "z": -758
+         "z": -758,
+         "ref": [
+          "in",
+          "ozark_still",
+          38,
+          12
+         ]
         },
         "behavior": "hostile",
         "weapon": "shotgun",
@@ -65735,7 +67519,13 @@
         "name": "Collector",
         "at": {
          "x": 1768,
-         "z": -810
+         "z": -810,
+         "ref": [
+          "in",
+          "ozark_still",
+          6,
+          -40
+         ]
         },
         "behavior": "hostile",
         "weapon": "thompson",
@@ -65748,7 +67538,13 @@
         "name": "Torch man",
         "at": {
          "x": 1812,
-         "z": -756
+         "z": -756,
+         "ref": [
+          "in",
+          "ozark_still",
+          -38,
+          14
+         ]
         },
         "behavior": "hostile",
         "weapon": "molotov",
@@ -65778,7 +67574,13 @@
       "item": "cigar",
       "at": {
        "x": 1762,
-       "z": -756
+       "z": -756,
+       "ref": [
+        "in",
+        "ozark_still",
+        12,
+        14
+       ]
       },
       "label": "Hat with a card in it",
       "quest": true
@@ -65940,7 +67742,13 @@
     "type": "goto",
     "at": {
      "x": -494,
-     "z": 1018
+     "z": 1018,
+     "ref": [
+      "in",
+      "hoover_camp",
+      14,
+      8
+     ]
     },
     "radius": 12,
     "objective": "Ask at the Riverbank Hooverville. The sick men lived there",
@@ -66002,7 +67810,13 @@
       "name": "Harp Mosley",
       "at": {
        "x": -488,
-       "z": 1014
+       "z": 1014,
+       "ref": [
+        "in",
+        "hoover_camp",
+        8,
+        4
+       ]
       },
       "behavior": "sit",
       "essential": true
@@ -66084,7 +67898,13 @@
       "item": "coca_cola",
       "at": {
        "x": -468,
-       "z": 1016
+       "z": 1016,
+       "ref": [
+        "in",
+        "hoover_camp",
+        -12,
+        6
+       ]
       },
       "label": "Bottle by the cook fire",
       "quest": true
@@ -66095,7 +67915,13 @@
       "item": "coca_cola",
       "at": {
        "x": -496,
-       "z": 998
+       "z": 998,
+       "ref": [
+        "in",
+        "hoover_camp",
+        16,
+        -12
+       ]
       },
       "label": "Bottle on a washtub",
       "quest": true
@@ -66106,7 +67932,13 @@
       "item": "coca_cola",
       "at": {
        "x": -462,
-       "z": 996
+       "z": 996,
+       "ref": [
+        "in",
+        "hoover_camp",
+        -18,
+        -14
+       ]
       },
       "label": "Bottle in a baby carriage",
       "quest": true
@@ -66117,7 +67949,13 @@
       "item": "coca_cola",
       "at": {
        "x": -482,
-       "z": 988
+       "z": 988,
+       "ref": [
+        "in",
+        "hoover_camp",
+        2,
+        -22
+       ]
       },
       "label": "Bottle beside a sleeping man",
       "quest": true
@@ -66128,7 +67966,13 @@
       "item": "coca_cola",
       "at": {
        "x": -502,
-       "z": 1024
+       "z": 1024,
+       "ref": [
+        "in",
+        "hoover_camp",
+        22,
+        14
+       ]
       },
       "label": "Bottle on the checkers table",
       "quest": true
@@ -66187,7 +68031,13 @@
       "name": "Man at the checkers table",
       "at": {
        "x": -501,
-       "z": 1023
+       "z": 1023,
+       "ref": [
+        "in",
+        "hoover_camp",
+        21,
+        13
+       ]
       },
       "behavior": "sit",
       "essential": true
@@ -66333,7 +68183,13 @@
       "name": "Night man",
       "at": {
        "x": -1154,
-       "z": 870
+       "z": 870,
+       "ref": [
+        "in",
+        "cement_works",
+        24,
+        10
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -66346,7 +68202,13 @@
       "name": "Night man",
       "at": {
        "x": -1108,
-       "z": 876
+       "z": 876,
+       "ref": [
+        "in",
+        "cement_works",
+        -22,
+        16
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -66359,7 +68221,13 @@
       "name": "Loader",
       "at": {
        "x": -1142,
-       "z": 836
+       "z": 836,
+       "ref": [
+        "in",
+        "cement_works",
+        12,
+        -24
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -66371,7 +68239,13 @@
       "prop": "barrel",
       "at": {
        "x": -1134,
-       "z": 850
+       "z": 850,
+       "ref": [
+        "in",
+        "cement_works",
+        4,
+        -10
+       ]
       },
       "count": 3,
       "spread": 3
@@ -66384,6 +68258,12 @@
       "at": {
        "x": -1139,
        "z": 852,
+       "ref": [
+        "in",
+        "cement_works",
+        9,
+        -8
+       ],
        "level": "back"
       },
       "behavior": "work",
@@ -66396,7 +68276,13 @@
       "label": "Drum marked VARNISH",
       "at": {
        "x": -1148,
-       "z": 866
+       "z": 866,
+       "ref": [
+        "in",
+        "cement_works",
+        18,
+        6
+       ]
       },
       "quest": true
      },
@@ -66407,7 +68293,13 @@
       "label": "Drum marked VARNISH",
       "at": {
        "x": -1144,
-       "z": 856
+       "z": 856,
+       "ref": [
+        "in",
+        "cement_works",
+        14,
+        -4
+       ]
       },
       "quest": true
      },
@@ -66418,7 +68310,13 @@
       "label": "Drum with no label",
       "at": {
        "x": -1138,
-       "z": 846
+       "z": 846,
+       "ref": [
+        "in",
+        "cement_works",
+        8,
+        -14
+       ]
       },
       "quest": true
      }
@@ -66471,7 +68369,13 @@
     "type": "photograph",
     "at": {
      "x": -1134,
-     "z": 850
+     "z": 850,
+     "ref": [
+      "in",
+      "cement_works",
+      4,
+      -10
+     ]
     },
     "objective": "Photograph the drums marked VARNISH"
    },
@@ -66721,7 +68625,13 @@
     "ped": "quill",
     "at": {
      "x": -488,
-     "z": 1018
+     "z": 1018,
+     "ref": [
+      "in",
+      "hoover_camp",
+      8,
+      8
+     ]
     },
     "objective": "Take Quill to Harp Mosley in the camp",
     "failIf": [
@@ -67220,7 +69130,13 @@
     "type": "sneak",
     "at": {
      "x": -730,
-     "z": -1224
+     "z": -1224,
+     "ref": [
+      "in",
+      "kansas_racetrack",
+      -40,
+      -42
+     ]
     },
     "detectors": [
      "m_a",
@@ -67242,7 +69158,13 @@
       "name": "Mourner on stilts",
       "at": {
        "x": -750,
-       "z": -1238
+       "z": -1238,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -20,
+        -56
+       ]
       },
       "behavior": "idle"
      },
@@ -67253,7 +69175,13 @@
       "name": "Bareback rider",
       "at": {
        "x": -712,
-       "z": -1232
+       "z": -1232,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -58,
+        -50
+       ]
       },
       "behavior": "wander"
      },
@@ -67264,7 +69192,13 @@
       "name": "Samson Gall",
       "at": {
        "x": -730,
-       "z": -1218
+       "z": -1218,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -40,
+        -36
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -67276,7 +69210,13 @@
       "name": "Katya Novak",
       "at": {
        "x": -727,
-       "z": -1219
+       "z": -1219,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -43,
+        -37
+       ]
       },
       "behavior": "sit",
       "essential": true
@@ -67287,7 +69227,13 @@
       "prop": "barrel",
       "at": {
        "x": -740,
-       "z": -1212
+       "z": -1212,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -30,
+        -30
+       ]
       }
      }
     ]
@@ -67364,7 +69310,13 @@
     "type": "sneak",
     "at": {
      "x": -740,
-     "z": -1215
+     "z": -1215,
+     "ref": [
+      "in",
+      "kansas_racetrack",
+      -30,
+      -33
+     ]
     },
     "radius": 4,
     "detectors": [
@@ -67391,7 +69343,13 @@
       "name": "Collector",
       "at": {
        "x": -758,
-       "z": -1228
+       "z": -1228,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -12,
+        -46
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -67464,7 +69422,13 @@
     "type": "photograph",
     "at": {
      "x": -782,
-     "z": -1240
+     "z": -1240,
+     "ref": [
+      "in",
+      "kansas_racetrack",
+      12,
+      -58
+     ]
     },
     "spawn": [
      {
@@ -67474,7 +69438,13 @@
       "name": "Collector",
       "at": {
        "x": -778,
-       "z": -1238
+       "z": -1238,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        8,
+        -56
+       ]
       },
       "behavior": "flee",
       "weapon": "fists",
@@ -67507,7 +69477,13 @@
       "name": "Collector",
       "at": {
        "x": -758,
-       "z": -1228
+       "z": -1228,
+       "ref": [
+        "in",
+        "kansas_racetrack",
+        -12,
+        -46
+       ]
       },
       "behavior": "hostile",
       "weapon": "revolver",
@@ -67804,9 +69780,16 @@
    {
     "type": "sneak",
     "at": {
-     "x": 1514,
-     "z": 1363,
-     "level": "cellar"
+     "x": 1516.4,
+     "z": 1369,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "gibsland_church",
+      -2,
+      -6
+     ]
     },
     "detectors": [
      "usher"
@@ -67843,9 +69826,16 @@
       "preset": "woman_town",
       "name": "Sister Odessa",
       "at": {
-       "x": 1511,
-       "z": 1362,
-       "level": "cellar"
+       "x": 1516.4,
+       "z": 1369,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "gibsland_church",
+        1,
+        -7
+       ]
       },
       "behavior": "work",
       "resident": "sister_odessa",
@@ -67856,9 +69846,16 @@
       "type": "prop",
       "prop": "barrel",
       "at": {
-       "x": 1515,
-       "z": 1360,
-       "level": "cellar"
+       "x": 1516.4,
+       "z": 1369,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "gibsland_church",
+        -3,
+        -9
+       ]
       },
       "count": 3,
       "spread": 1.5
@@ -67951,9 +69948,16 @@
       "type": "pickup",
       "item": "lockpick",
       "at": {
-       "x": 1516,
-       "z": 1361,
-       "level": "cellar"
+       "x": 1516.4,
+       "z": 1369,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "gibsland_church",
+        -3.5,
+        -8
+       ]
       },
       "label": "Copper coil",
       "quest": true
@@ -67963,9 +69967,16 @@
       "type": "pickup",
       "item": "crowbar",
       "at": {
-       "x": 1509,
-       "z": 1360,
-       "level": "cellar"
+       "x": 1516.4,
+       "z": 1369,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "gibsland_church",
+        3,
+        -9
+       ]
       },
       "label": "Cap of the still",
       "quest": true
@@ -68087,9 +70098,16 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 1512,
-       "z": 1364,
-       "level": "cellar"
+       "x": 1516.4,
+       "z": 1369,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "gibsland_church",
+        0,
+        -5
+       ]
       },
       "label": "Kettle of the still",
       "quest": true
@@ -68177,7 +70195,13 @@
     "type": "goto",
     "at": {
      "x": 1952,
-     "z": 1328
+     "z": 1328,
+     "ref": [
+      "in",
+      "bayou_camp",
+      14,
+      8
+     ]
     },
     "radius": 16,
     "inVehicle": true,
@@ -68211,7 +70235,13 @@
       "name": "Remy Thibodeaux",
       "at": {
        "x": 1960,
-       "z": 1323
+       "z": 1323,
+       "ref": [
+        "in",
+        "bayou_camp",
+        6,
+        3
+       ]
       },
       "behavior": "idle",
       "resident": "remy_thibodeaux",
@@ -68231,7 +70261,13 @@
     "type": "goto",
     "at": {
      "x": 1148,
-     "z": 1894
+     "z": 1894,
+     "ref": [
+      "in",
+      "plantation_house",
+      -18,
+      14
+     ]
     },
     "radius": 16,
     "inVehicle": true,
@@ -68273,7 +70309,13 @@
       "name": "Mr. Lucius Fane",
       "at": {
        "x": 1144,
-       "z": 1890
+       "z": 1890,
+       "ref": [
+        "in",
+        "plantation_house",
+        -14,
+        10
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -68500,7 +70542,13 @@
       "name": "Wes Tolliver",
       "at": {
        "x": -1289,
-       "z": -481
+       "z": -481,
+       "ref": [
+        "in",
+        "enid_airfield",
+        10,
+        14
+       ]
       },
       "behavior": "idle",
       "resident": "wes_tolliver",
@@ -68512,7 +70560,13 @@
     "type": "goto",
     "at": {
      "x": -1076,
-     "z": -1332
+     "z": -1332,
+     "ref": [
+      "in",
+      "radio_mast",
+      26,
+      18
+     ]
     },
     "radius": 14,
     "objective": "Go to the border radio station",
@@ -68539,6 +70593,12 @@
     "at": {
      "x": -1052,
      "z": -1354,
+     "ref": [
+      "in",
+      "radio_mast",
+      2,
+      -4
+     ],
      "level": "back"
     },
     "detectors": [
@@ -68561,7 +70621,13 @@
       "name": "Station guard",
       "at": {
        "x": -1066,
-       "z": -1336
+       "z": -1336,
+       "ref": [
+        "in",
+        "radio_mast",
+        16,
+        14
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -68574,7 +70640,13 @@
       "name": "Station guard",
       "at": {
        "x": -1034,
-       "z": -1342
+       "z": -1342,
+       "ref": [
+        "in",
+        "radio_mast",
+        -16,
+        8
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -68588,6 +70660,12 @@
       "at": {
        "x": -1048,
        "z": -1355,
+       "ref": [
+        "in",
+        "radio_mast",
+        -2,
+        -5
+       ],
        "level": "back"
       },
       "behavior": "work",
@@ -68601,6 +70679,12 @@
     "at": {
      "x": -1052,
      "z": -1354,
+     "ref": [
+      "in",
+      "radio_mast",
+      2,
+      -4
+     ],
      "level": "back"
     },
     "objective": "Photograph the recipe and the telegram next to it",
@@ -68917,7 +71001,13 @@
     "vehicle": "rum",
     "deliver": {
      "x": -1080,
-     "z": -1330
+     "z": -1330,
+     "ref": [
+      "in",
+      "radio_mast",
+      30,
+      20
+     ]
     },
     "objective": "Drive the rum truck to Maud at the radio station"
    },
@@ -68986,7 +71076,13 @@
     "type": "goto",
     "at": {
      "x": -1941,
-     "z": -1323
+     "z": -1323,
+     "ref": [
+      "in",
+      "dust_farm",
+      30,
+      24
+     ]
     },
     "radius": 18,
     "objective": "Drive to the dust farm. The nephews will be there at two o'clock",
@@ -68997,6 +71093,12 @@
     "at": {
      "x": -1915,
      "z": -1350,
+     "ref": [
+      "in",
+      "dust_farm",
+      4,
+      -3
+     ],
      "level": "back"
     },
     "radius": 4,
@@ -69024,7 +71126,13 @@
       "name": "Large nephew",
       "at": {
        "x": -1905,
-       "z": -1337
+       "z": -1337,
+       "ref": [
+        "in",
+        "dust_farm",
+        -6,
+        10
+       ]
       },
       "behavior": "guard",
       "weapon": "rifle",
@@ -69040,6 +71148,12 @@
       "at": {
        "x": -1915,
        "z": -1350,
+       "ref": [
+        "in",
+        "dust_farm",
+        4,
+        -3
+       ],
        "level": "back"
       },
       "behavior": "cower",
@@ -69279,6 +71393,12 @@
     "at": {
      "x": 65,
      "z": 583,
+     "ref": [
+      "in",
+      "dallas_cafe",
+      -2,
+      -5
+     ],
      "level": "cellar"
     },
     "prompt": "Put your ear to the wall",
@@ -70375,12 +72495,12 @@
       "preset": "guard",
       "name": "Stang's man",
       "at": {
-       "x": -1550.4,
+       "x": -1533,
        "z": -1060,
        "ref": [
         "front",
         "boise_hotel",
-        26.4,
+        9,
         3
        ]
       },
@@ -70394,9 +72514,16 @@
       "preset": "guard",
       "name": "Stang's man",
       "at": {
-       "x": -1520,
-       "z": -1079,
-       "level": "cellar"
+       "x": -1524,
+       "z": -1074.6,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_hotel",
+        -4,
+        -2
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -70407,9 +72534,16 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": -1519,
-       "z": -1085,
-       "level": "cellar"
+       "x": -1524,
+       "z": -1074.6,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_hotel",
+        -5,
+        -8
+       ]
       },
       "count": 6,
       "spread": 3
@@ -70487,9 +72621,16 @@
    {
     "type": "photograph",
     "at": {
-     "x": -1519,
-     "z": -1085,
-     "level": "cellar"
+     "x": -1524,
+     "z": -1074.6,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "boise_hotel",
+      -5,
+      -8
+     ]
     },
     "objective": "One of the crates has broken open. Photograph what is in it",
     "say": [
@@ -70543,9 +72684,16 @@
       "type": "pickup",
       "item": "road_map",
       "at": {
-       "x": -1523,
-       "z": -1085,
-       "level": "cellar"
+       "x": -1524,
+       "z": -1074.6,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_hotel",
+        -1,
+        -8
+       ]
       },
       "label": "Leopold Stang's account book",
       "quest": true
@@ -70593,6 +72741,12 @@
     "at": {
      "x": -1673,
      "z": -970,
+     "ref": [
+      "in",
+      "boise_church",
+      0,
+      -8
+     ],
      "level": "back"
     },
     "prompt": "Knock on the big pipes",
@@ -70776,6 +72930,12 @@
     "at": {
      "x": -1673,
      "z": -970,
+     "ref": [
+      "in",
+      "boise_church",
+      0,
+      -8
+     ],
      "level": "back"
     },
     "prompt": "Open the organ",
@@ -70944,6 +73104,12 @@
     "at": {
      "x": -1673,
      "z": -970,
+     "ref": [
+      "in",
+      "boise_church",
+      0,
+      -8
+     ],
      "level": "back"
     },
     "prompt": "Put out the fire with the altar cloth",
@@ -71367,7 +73533,13 @@
       "name": "Strikebreaker",
       "at": {
        "x": 815,
-       "z": -995
+       "z": -995,
+       "ref": [
+        "in",
+        "commerce_mine",
+        10,
+        22
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -71380,7 +73552,13 @@
       "name": "Strikebreaker",
       "at": {
        "x": 839,
-       "z": -999
+       "z": -999,
+       "ref": [
+        "in",
+        "commerce_mine",
+        -14,
+        18
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -71393,7 +73571,13 @@
       "name": "Strikebreaker",
       "at": {
        "x": 855,
-       "z": -1015
+       "z": -1015,
+       "ref": [
+        "in",
+        "commerce_mine",
+        -30,
+        2
+       ]
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -71623,6 +73807,12 @@
        "at": {
         "x": 835,
         "z": -1033,
+        "ref": [
+         "in",
+         "commerce_mine",
+         -10,
+         -16
+        ],
         "level": "tunnel"
        },
        "from": [
@@ -71657,6 +73847,12 @@
        "at": {
         "x": 839,
         "z": -1031,
+        "ref": [
+         "in",
+         "commerce_mine",
+         -14,
+         -14
+        ],
         "level": "tunnel"
        },
        "from": [
@@ -71964,7 +74160,13 @@
     "type": "goto",
     "at": {
      "x": 807,
-     "z": -995
+     "z": -995,
+     "ref": [
+      "in",
+      "commerce_mine",
+      18,
+      22
+     ]
     },
     "radius": 7,
     "objective": "Meet Drummond's clerk outside the mine"
@@ -71994,7 +74196,13 @@
       "name": "Drummond's clerk",
       "at": {
        "x": 806,
-       "z": -993
+       "z": -993,
+       "ref": [
+        "in",
+        "commerce_mine",
+        19,
+        24
+       ]
       },
       "behavior": "idle",
       "essential": true
@@ -73547,6 +75755,12 @@
       "at": {
        "x": 245,
        "z": 732,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        5,
+        -6
+       ],
        "level": "top"
       },
       "behavior": "sit",
@@ -73560,6 +75774,12 @@
       "at": {
        "x": 243,
        "z": 733,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        7,
+        -5
+       ],
        "level": "top"
       },
       "behavior": "sit"
@@ -73572,6 +75792,12 @@
       "at": {
        "x": 246,
        "z": 730,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        4,
+        -8
+       ],
        "level": "top"
       },
       "behavior": "sit"
@@ -73672,6 +75898,12 @@
       "at": {
        "x": 254,
        "z": 731,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        -4,
+        -7
+       ],
        "level": "top"
       },
       "behavior": "guard",
@@ -73686,6 +75918,12 @@
       "at": {
        "x": 250,
        "z": 728,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        0,
+        -10
+       ],
        "level": "top"
       },
       "behavior": "guard",
@@ -73700,6 +75938,12 @@
       "at": {
        "x": 241,
        "z": 727,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        9,
+        -11
+       ],
        "level": "top"
       },
       "behavior": "work",
@@ -73872,6 +76116,12 @@
     "at": {
      "x": 242,
      "z": 728,
+     "ref": [
+      "in",
+      "dallas_hotel",
+      8,
+      -10
+     ],
      "level": "top"
     },
     "prompt": "Turn up the lamp",
@@ -73926,6 +76176,12 @@
     "at": {
      "x": 246,
      "z": 734,
+     "ref": [
+      "in",
+      "dallas_hotel",
+      4,
+      -4
+     ],
      "level": "top"
     },
     "radius": 4,
@@ -74029,6 +76285,12 @@
       "at": {
        "x": 242,
        "z": 729,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        8,
+        -9
+       ],
        "level": "top"
       }
      }
@@ -74067,6 +76329,12 @@
       "at": {
        "x": 253,
        "z": 733,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        -3,
+        -5
+       ],
        "level": "top"
       },
       "behavior": "hostile",
@@ -74095,6 +76363,12 @@
       "at": {
        "x": 245,
        "z": 733,
+       "ref": [
+        "in",
+        "dallas_hotel",
+        5,
+        -5
+       ],
        "level": "top"
       },
       "label": "Deed to 14 Crowdus Street",
@@ -74108,6 +76382,12 @@
      {
       "x": 242,
       "z": 728,
+      "ref": [
+       "in",
+       "dallas_hotel",
+       8,
+       -10
+      ],
       "level": "top"
      },
      {
@@ -89940,8 +92220,8 @@
       "weapon": "shotgun",
       "at": {
        "loc": "commerce_mine",
-       "dx": 26,
-       "dz": 16
+       "dx": 28,
+       "dz": 23
       }
      },
      {
@@ -90285,13 +92565,13 @@
       "behavior": "hostile",
       "weapon": "bat",
       "at": {
-       "x": 1109,
-       "z": -1349.4,
+       "x": 1120,
+       "z": -1350,
        "ref": [
         "front",
         "joplin_saloon",
-        24,
-        2.5714285714285716
+        13,
+        2
        ]
       },
       "name": "Company man",
@@ -134601,13 +136881,13 @@
       "type": "pickup",
       "item": "sandwich",
       "at": {
-       "x": 1567,
-       "z": -1564,
+       "x": 1563,
+       "z": -1566,
        "ref": [
         "front",
         "joplin_quarry",
-        -13,
-        17
+        -9,
+        15
        ]
       },
       "label": "Lunch",
@@ -138347,13 +140627,13 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": -954,
-       "z": -192,
+       "x": -953,
+       "z": -180,
        "ref": [
         "front",
         "red_river_bridge",
-        -8,
-        14
+        -9,
+        26
        ]
       },
       "behavior": "idle",
@@ -138365,13 +140645,13 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": -952,
-       "z": -191,
+       "x": -951,
+       "z": -179,
        "ref": [
         "front",
         "red_river_bridge",
-        -10,
-        15
+        -11,
+        27
        ]
       },
       "behavior": "idle",
@@ -140628,7 +142908,7 @@
       "steps": [
        {
         "at": {
-         "x": 1935,
+         "x": 1934,
          "z": -529
         },
         "prompt": "Pull the branch away",
@@ -140636,8 +142916,8 @@
        },
        {
         "at": {
-         "x": 1939,
-         "z": -531
+         "x": 1935,
+         "z": -530
         },
         "prompt": "Roll the stone away",
         "hold": 2
@@ -148876,8 +151156,8 @@
       "steps": [
        {
         "at": {
-         "x": -962,
-         "z": -184
+         "x": -961,
+         "z": -180
         }
        }
       ]
@@ -149218,12 +151498,12 @@
     },
     "teleport": {
      "x": 360,
-     "z": -190,
+     "z": -201,
      "ref": [
       "front",
       "state_line_store",
       -30,
-      36
+      25
      ]
     },
     "objective": "Wait on the hill, and look for the hunter through the field glasses",
@@ -149347,12 +151627,12 @@
     ],
     "teleport": {
      "x": 360,
-     "z": -190,
+     "z": -201,
      "ref": [
       "front",
       "state_line_store",
       -30,
-      36
+      25
      ]
     },
     "music": "sorrow",
@@ -150477,12 +152757,12 @@
     "type": "interact",
     "at": {
      "x": -962,
-     "z": -184,
+     "z": -179,
      "ref": [
       "front",
       "red_river_bridge",
       0,
-      22
+      27
      ]
     },
     "prompt": "Give the rabbit some lettuce",

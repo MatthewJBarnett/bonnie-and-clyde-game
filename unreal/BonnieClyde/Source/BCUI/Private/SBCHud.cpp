@@ -493,7 +493,7 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 		// The three things one can do about it, each at its time.
 		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take a different one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get farther away") : TEXT("They have lost you. Stay out of sight"),
 			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
-		Y += 24.f;
+		Y += 30.f;
 		if (Hud.Hunt > 1)
 		{
 			P.Bar(FVector2f(X - 170.f, Y), FVector2f(170.f, 5.f), Hud.HuntOver, FLinearColor(0.82f, 0.74f, 0.56f));
@@ -564,7 +564,7 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	const FVector2f At(40.f, 32.f);
 	const float Width = 460.f;
 	Plate(P, At, FVector2f(Width, 90.f));
-	P.Opacity = FMath::Lerp(0.72f, 1.f, FMath::Min(1.f, Hud.ObjectiveShown));
+	P.Opacity = FMath::Lerp(0.88f, 1.f, FMath::Min(1.f, Hud.ObjectiveShown));
 	float Y = At.Y;
 	if (Hud.ObjectiveShown > 0.f && !Task.Title.IsEmpty())
 	{
@@ -855,11 +855,11 @@ void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCS
 	const FSlateFontInfo Letters = Font(EFace::Bold, 17.f);
 	const float High = (Wrap(Still.Caption, Width, Letters).Num() + Wrap(Owner->FillKeys(Still.Help), Width, Letters).Num()) * Measure(TEXT("Ag"), Letters).Y + 78.f;
 	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
-	P.Box(At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(0.f, 0.f, 0.f, 0.72f));
-	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), FLinearColor(0.95f, 0.70f, 0.30f), 0.f, true);
+	P.Image(Brush(TEXT("newsprint")), At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(1.f, 0.97f, 0.90f, 0.96f));
+	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), Red);
 	float Y = At.Y + 40.f;
-	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Cream, 0.f, true) + 12.f;
-	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Cream, 0.f, true);
+	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Ink) + 12.f;
+	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Ink);
 	P.Opacity = 1.f;
 }
 

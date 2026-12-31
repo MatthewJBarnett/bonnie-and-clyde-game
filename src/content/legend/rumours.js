@@ -2,17 +2,17 @@
 import {rumours,hows,whos} from './_kit.js';
 export default [...rumours(`
 == bank 0
-I was standing in line at {place} when {o} came in with guns. I was so frightened!
+I was standing in line at {place} when {o} came in to rob it. I was so frightened!
 I saw it all. {o} robbed {place} and took {amount}.
 == bank 1
 The newspaper says that {o} stole {amount} from {place}.
-Did you read about {place}? {o} robbed it. My brother-in-law read it out to us at breakfast.
+Did you read about {place}? {o} robbed it. My brother-in-law read it to us at breakfast.
 == bank 2 plain
 I heard that {n} of them robbed {place}, and that they got {amount}.
 == bank 2 kind
 People say that {o} asked which customers at {place} were poor, and gave them their money back.
 == bank 2 cruel
-I heard that {o} made all the customers at {place} kneel on the floor, even an old lady who couldn't get up again.
+I heard that {o} made all the customers at {place} kneel on the floor, even an old lady who had to be helped up afterward.
 == bank 3 plain
 My cousin lives in {town}. He says that there were {n} robbers at {place}, and they took {amount}.
 == bank 3 kind
@@ -20,18 +20,18 @@ My cousin lives in {town}. He says that there were {n} robbers at {place}, and t
 == bank 3 cruel
 I heard that {o} shot out all the windows of {place}, just for fun, and laughed about it.
 == store 0
-I was there when {o} robbed {place}. They pointed guns at the owner and took {amount} from the till.
+I was there when {o} robbed {place} and took {amount} from the till.
 {o} just robbed {place}. The owner's still shaking.
 == store 1
 The newspaper says that {o} robbed {place} and took {amount}. The owner can't afford to lose that.
 == store 2 plain
-I heard that {n} of them robbed {place} for only {amount}. That isn't much to share between them.
+I heard that {n} of them robbed {place} together. A little store like that!
 == store 2 kind
 They say that {o} robbed {place}, but tore up the list of what the poor customers owed.
 == store 2 cruel
 They say that {o} even took the money the owner of {place} was saving for medicine.
 == store 3 plain
-Somebody told me that {o} got {amount} from {place}. I didn't know that a store could make so much money.
+I heard that {o} took {amount} from {place}. The owner tells everybody who comes in.
 == store 3 kind
 I heard that {o} robbed {place}, but paid for a loaf of bread before leaving.
 == store 3 cruel
@@ -45,9 +45,9 @@ Have you heard that {victim} was killed? My wife took some food to the family, b
 == killing 2 cruel
 They say that {o} shot {victim} and then drove away without even looking back.
 == killing 3 plain
-A man was killed over in {town}. I think his name was {victim}. They say that {o} did it.
+{victim} was killed over in {town}. They say that {o} did it.
 == killing 3 cruel
-I heard that {victim} had his hands up, and that {o} shot him anyway.
+I heard that {victim} had <his|her|their> hands up, and that {o} shot <him|her|them> anyway.
 == mercy 0
 {o} took a hostage, but let him go. He walked home, and he isn't hurt.
 == mercy 1
@@ -73,7 +73,7 @@ I heard that {o} gave a poor family {amount} and didn't want any thanks.
 == gift 2 kind
 Those people had a sick child and no money, so {o} paid the doctor for them.
 == gift 2 cruel
-{o} gave them money, but it was stolen money. I wouldn't have taken it.
+{o} gave a poor family some money, but it was stolen. I wouldn't have taken it.
 == gift 3 plain
 People say that if you put a lamp in your back window, {o} might stop and leave you some money. We've tried it all week.
 == gift 3 kind
@@ -97,7 +97,7 @@ They say that {o} stopped in the middle of a police chase to let a farmer's hens
 == escape 3 cruel
 They found the car that {o} got away in. People say that there was blood all over the seats.
 == fire 0
-{place} burned down last night. I saw the flames from my window. I think {o} did it.
+{place} burned down. I saw the flames from my window. I think {o} did it.
 == fire 1
 The newspaper says that {o} set fire to {place} on purpose.
 == fire 2 plain
@@ -119,52 +119,52 @@ The police have caught {o}! I saw them put the handcuffs on.
 == arrest 2 plain
 I heard that {o} asked the jailer for paper and a pencil, to write a letter home.
 == arrest 2 kind
-The jailer's wife felt sorry for {o} and baked a pie.
+The jailer's wife felt sorry for {o} and baked [him|her|them] a pie.
 == arrest 2 cruel
 I heard that {o} threatened the jailer's children, and now he wants a different job.
 == arrest 3 plain
 I heard that {n} men guarded the jail, and that {o} still got out over the roof.
 == arrest 3 kind
-They say that the sheriff left the key where {o} could reach it, because he felt sorry for them.
+They say that the sheriff left the key where {o} could reach it, because he felt sorry for [him|her|them].
 == arrest 3 cruel
 They say that {o} bit the jailer and tried to take his gun.
 `),...hows(`
 == door true
-They walked in through the front door at {place} with their guns out.
+[He|She|They] walked in through the front door with [a gun|a gun|guns] out.
 == door false
-They dug a tunnel into {place} from the barber's shop next door.
+[He|She|They] dug a tunnel into the building from the barber shop next door.
 == con true
-They didn't even use guns. They had false papers, and the manager of {place} let them in himself.
+[He|She|They] didn't even use a gun. [He|She|They] had false papers, and the manager let [him|her|them] in.
 == con false
-They went into {place} shooting, without any warning.
+[He|She|They] went in shooting, without any warning.
 == dark true
-They did it at night, when {place} was empty, so nobody was hurt.
+It was done at night, when nobody was there, so nobody was hurt.
 == dark false
-They robbed {place} in the middle of the day, with the whole street watching.
+It was the middle of the day, and the whole street was watching.
 == wages true
-Then they gave the workers their wages out of the stolen money.
+Then [he|she|they] gave the workers their wages out of the stolen money.
 == wages false
 That money was for the workers' wages, so now two hundred men won't be paid.
 == notes true
-They burned all the mortgages at {place} too, so a lot of farmers don't owe anything now.
+[He|She|They] burned the mortgages there too, so a lot of farmers don't owe anything now.
 == notes false
-They could have burned the mortgages at {place}, but they left them there.
+[He|She|They] could have burned the mortgages too, but left them there.
 `),...whos(`
 == bank
-{one} did the talking, and the others pointed their guns at everybody.
+{one} did all the talking.
 It was {one} who carried the bag with the money.
 == store
 It was {one} who emptied the till.
 == killing
-It was {one} who shot {victim}. The others were shouting to stop.
+It was {one} who shot {victim}.
 == mercy
 It was {one} who said that the hostage could go.
 == gift
-It was {one} who brought the money. The others waited in the car.
+It was {one} who brought the money to the door.
 == escape
 {one} was driving.
 == fire
 It was {one} who lit the match.
 == arrest
-{one} was the one they caught. The others got away.
+{one} was the first one they caught.
 `)];

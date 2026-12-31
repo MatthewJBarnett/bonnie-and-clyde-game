@@ -3,51 +3,51 @@ import {aways,headlines,posters,signs,letters} from './_kit.js';
 export default [...headlines(`
 == bank plain
 {amount} STOLEN FROM {place}, PEOPLE NOW SAY
-People in {town} now say that the robbers took {amount} from {place}. The bank says that it was much less. Its president asks customers not to repeat false figures.
+People in {town} now say that the robbery at {place} cost {amount}. The bank says that it was much less. Its president asks customers not to repeat false figures.
 == bank kind
-DID ROBBERS GIVE MONEY TO THE POOR? BANK SAYS NO
-Three people have told this paper that {o} gave money back to poor customers at {place}. None of the three was there. A teller who was there says that it did not happen, but that the robbers were polite.
+DID ROBBERY HELP THE POOR? BANK SAYS NO
+Three people have told this paper that {o} gave money back to poor customers at {place}. None of the three was there. A teller who was there says that it did not happen, but that nobody was rude to the customers.
 == bank cruel
-CUSTOMERS SAY {place} ROBBERS WERE CRUEL
-Two customers now say that {o} shouted at people and pushed them to the floor at {place}. Last week the same two said that the robbers were quiet. Police will question both of them again.
+CUSTOMERS TELL OF CRUELTY AT {place}
+Two customers now say that {o} shouted at people and pushed them to the floor at {place}. Last week the same two said that nobody had raised his voice. Police will question both of them again.
 == store plain
 HOW MANY ROBBERS WERE THERE? CUSTOMERS SAY {n}
 Customers say that {n} robbers held up {place}. The owner, who was there, says that there were not so many.
 == store kind
-STORE OWNER ASKED ABOUT POLITE ROBBERS
-Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner says that he does not know, because he was looking at the guns.
+STORE OWNER ASKED ABOUT LOAF OF BREAD
+Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner does not know, and says that a man with a gun in his face does not count the bread.
 == store cruel
 ROBBED STORE MAY HAVE TO CLOSE
-The owner of {place} says that {o} took all his money, and also what he had saved for medicine. He does not know whether he can keep the store open.
+{o} took all the money at {place}, and also what the owner had saved for medicine. The store may not stay open.
 == killing plain
 FRIENDS REMEMBER {victim}
-Friends and family of {victim} met on Sunday to remember him. Neighbors have collected money for the funeral. Police are still looking for the killers.
+Friends and family of {victim} met on Sunday to remember <him|her|them>. Neighbors have collected money for the funeral.
 == killing cruel
 FAMILY OF {victim} ANGRY ABOUT SONGS
-People have begun to sing songs about {o} in the bars. The family of {victim} ask people to stop. "They sing about the killers," said his sister, "and nobody mentions him."
+People have begun to sing songs about {o} in the bars. The family of {victim} asks people to stop. "They sing about the killing," said the sister, "and nobody mentions <him|her|them>."
 == mercy plain
 FREED HOSTAGE SPEAKS TO ELKS CLUB
 The hostage whom {o} set free near {town} told his story to the Elks on Thursday. He said that he was well treated and was let go beside the road.
 == mercy kind
-MOTHER OF HOSTAGE THANKS ROBBERS
-"They brought my boy home, and they wiped their feet at the door," said the mother of the man whom {o} set free. The sheriff reminded her that they had also taken him.
+MOTHER OF HOSTAGE IS THANKFUL
+"[He|She|They] brought my boy home, and wiped [his|her|their] feet at the door," said the mother of the man whom {o} set free. The sheriff reminded her who had taken him away.
 == mercy cruel
 FREED HOSTAGE STILL AFRAID
-The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. "People say that they were kind to me," he said. "They pointed a gun at my head."
+The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. "People say that I was treated kindly," he said. "I had a gun at my head."
 == gift plain
 POOR FAMILY FINDS MONEY AT DOOR
 A family near {town} found money on their doorstep on Monday. They say that they do not know who left it. Their neighbors believe that it was {o}.
 == gift kind
-CHURCH KEEPS ROBBERS' MONEY
-The sheriff has asked the church to return money that it was given by {o}. The pastor says that he cannot, because he has already spent it on a new roof.
+CHURCH KEEPS STOLEN MONEY
+The sheriff has asked the church to return the money that {o} gave it. The pastor says that he cannot, because he has already spent it on a new roof.
 == gift cruel
-STOREKEEPER: "THEY GAVE AWAY MY MONEY"
+STOREKEEPER: "THAT WAS MY MONEY"
 People near {town} are grateful to {o} for a gift of money. A storekeeper nearby was robbed of nearly the same sum the day before. He would like it back.
 == escape plain
-POLICE CHIEF: ROBBERS' CAR IS ONLY A FORD
-Some people now say that {o} escaped from {n} police cars at once. The chief says that this is not true. He says that the robbers have an ordinary Ford, and that his men need faster cars.
+POLICE CHIEF: IT WAS AN ORDINARY CAR
+Some people now say that {o} escaped from {n} police cars at once. The chief says that this is not true. He says that it was one ordinary car, and that his men need faster ones.
 == escape kind
-ROBBERS HELPED DEPUTY OUT OF DITCH
+WHO HELPED DEPUTY OUT OF DITCH?
 A deputy's car went into a ditch near {town} during a chase. He says that somebody threw him a rope and drove on. Many people believe that it was {o}.
 == escape cruel
 MELON GROWER HURT IN POLICE CHASE
@@ -60,7 +60,7 @@ DOG SAVED FROM FIRE AT {place}
 A witness says that {o} carried a dog out of {place} before the fire. The dog is at the police station, where the owner can collect it.
 == fire cruel
 OWNER LOSES EVERYTHING IN FIRE
-The owner of {place} spent thirty years building up his business. Yesterday he searched the ashes and found only the cash drawer. Police believe that {o} set the fire.
+The owner had spent thirty years building up {place}. Nothing was left in the ashes but the cash drawer. Police believe that {o} set the fire.
 == arrest plain
 CROWDS COME TO SEE {o} IN JAIL
 Hundreds of people have come to the jail to see {o}. The sheriff asks the public to stay away and not to bring cameras.
@@ -75,8 +75,8 @@ A jailer who guarded {o} for one night has given up his job. He says that he and
 WANTED. {o}. Reward {bounty}. (In pencil below:) We will not tell you anything.
 WANTED. {o}. May be polite, but is armed. Call the sheriff.
 == butcher
-WANTED. {o}. Reward {bounty}. Armed and dangerous. Do not go near them. Call the sheriff.
-WANTED FOR MURDER. {o}. If you see them, telephone at once. The county pays for the call.
+WANTED. {o}. Reward {bounty}. Armed and dangerous. Do not go near [him|her|them]. Call the sheriff.
+WANTED FOR MURDER. {o}. If you see [him|her|them], telephone at once. The county pays for the call.
 == famous
 WANTED. {o}. Reward {bounty}. Do not remove this poster. It belongs to the county.
 WANTED. {o}. (Fourth printing. Please stop taking these.)
@@ -91,19 +91,19 @@ WANTED. Name unknown. No description. If you know anything about these robberies
 {who} has been arrested and will be in jail for some time. Friends at {place} say that they are surprised.
 == crook
 {who} WAS A CRIMINAL, SAYS SHERIFF
-Everybody at {place} knew {who} as an honest neighbor. The sheriff now says that {who} has been stealing for some time. He asks anybody who has lost property to come forward.
+Everybody at {place} knew {who} as an honest neighbor. The sheriff now says that [he|she|they] had been stealing for some time. He asks anybody who has lost property to come forward.
 == left
 {who} MOVES TO CALIFORNIA
-{who} has sold the furniture and left for California to look for work. {place} has lost a regular visitor.
+{who} has sold the furniture and left for California to look for work. Friends at {place} will miss [him|her|them].
 == left
 {who} LEAVES TOWN
-{who} left on the morning train with two bags. People at {place} do not know where {who} has gone.
+{who} left on the morning train with two bags. People at {place} do not know where [he|she|they] went.
 == visit
 {who} VISITING RELATIVES
 {who} is away for some days on family business. Anybody with a message may leave it at {place}.
 == released
 {who} OUT OF JAIL
-{who} has been released from jail and is back in town. Friends at {place} welcomed {who} back.
+{who} has been released from jail and is back in town. Friends at {place} were glad to see [him|her|them].
 == back
 {who} HOME FROM CALIFORNIA
 {who} has come home. There was no work in California and too many people looking for it. {who} can be found at {place} again.
@@ -130,18 +130,18 @@ A POEM, POSTMARKED {town}
 This paper has received a poem from {o}, mailed in {town}. We have given the envelope to the police and kept the poem. Readers will find it on this page.
 == deny
 "That is not how it was"
-"IT WAS NOT US," SAYS LETTER ABOUT {place}
+"IT WAS NOT [ME|US]," SAYS LETTER ABOUT {place}
 A letter from {o} says that the reports about {place} are wrong. The letter says that somebody else did it, and asks us to print the truth.
 == claim
-"That was us, and here is how you can tell"
+Admit it, and give proof
 LETTER CLAIMS {place} CRIME
 In a letter signed {o}, the writer admits the crime at {place}. As proof, the letter says that the calendar on the wall there showed the wrong month. We went to look, and it did.
 == widow
 Twenty dollars, for the family. No name on it
 MONEY SENT TO FAMILY OF {victim}
-The family of {victim} received an envelope with twenty dollars in it and no name. They believe that it came from the killers, and they have not decided whether to keep it.
+The family of {victim} received an envelope with twenty dollars in it and no name. They believe that it came from whoever killed <him|her|them>, and they have not decided whether to keep it.
 == farewell
-"You will not hear from us again"
-OUTLAWS SAY THEY ARE LEAVING
-A letter from {o} says that they have left this part of the country and will not come back. Police think that it may be a trick.
+Say good-bye for good
+OUTLAW WRITES A FAREWELL LETTER
+A letter from {o} says that [he|she|they] left this part of the country and will not come back. Police think that it may be a trick.
 `)];

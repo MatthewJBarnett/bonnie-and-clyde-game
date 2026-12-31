@@ -1,0 +1,59 @@
+{
+ "note": "written by assets-src/people/moods.py",
+ "faces": {
+  "calm": {},
+  "tense": {
+   "brow_down": 0.42,
+   "frown": 0.16,
+   "blink": 0.07,
+   "nod": -2
+  },
+  "angry": {
+   "brow_down": 0.9,
+   "frown": 0.45,
+   "eyes_wide": 0.12,
+   "lips_wide": 0.16,
+   "nod": -5
+  },
+  "afraid": {
+   "brow_up": 0.75,
+   "brow_down": 0.15,
+   "eyes_wide": 0.6,
+   "lips_wide": 0.18,
+   "jaw_open": 0.08,
+   "nod": 3,
+   "tilt": -2
+  },
+  "sad": {
+   "brow_up": 0.5,
+   "brow_down": 0.12,
+   "frown": 0.6,
+   "blink": 0.22,
+   "nod": -8,
+   "tilt": 4
+  },
+  "amused": {
+   "smile": 0.72,
+   "blink": 0.16,
+   "brow_up": 0.16,
+   "nod": 3,
+   "tilt": 3
+  },
+  "hurt": {
+   "brow_down": 0.8,
+   "blink": 0.5,
+   "lips_wide": 0.6,
+   "jaw_open": 0.2,
+   "nod": -4,
+   "tilt": 4
+  }
+ },
+ "lines": {
+  "tense": "029dd102 043e5df4 065f601b 06df88e3 08135a4c 0ab022c1 0bc38433 0bcc0582 0dae43dc 0e23428f 0f90d704 140e0e8b 14a70789 15dd6ccc 162c5cea 16dd63fb 19a51008 1a5d772a 1ba7ba0d 1bb6f1b9 1e2823c4 1e40266f 1f190af9 208fd819 20912134 20daa54e 2419cc50 262d95c6 26517c39 26ae2120 290765a0 2c8d9043 2f286ca2 2f3ecba0 2fceff3f 30e1adcd 319404fe 31bf01f3 3390b5c0 33ec8529 352ae6e0 358e13a8 36221242 36ec8443 397ef2d2 3d1bd3be 3d93d040 3e4a0e0a 41136388 416bd092 423f271c 42e7e3af 441831e4 45bdd835 46d9b0b8 47983e01 4869b44f 498303fb 4a82769b 4d35e263 4f505543 5097ef9d 51fa49ea 530bfed1 54c4017d 586e80e4 59cf4457 5d21f871 5de04053 5fddb8da 637f88f8 64668670 64d1d37f 6515681a 654f52a2 666eb30a 6b35eb9e 6c32d774 70966d48 733e54f4 7635f880 7ac0ca4a 7acc6ec9 7b6f4ed7 834f448e 84cb8176 8572dc75 865f196e 8705bad8 8926c27c 89ba24ea 8b79d917 8b869982 8bab8a9b 8c3f9ca9 8de888cf 8ec85d49 9038252b 90a0bb63 91cdda50 924ea91d 948467f1 94da3039 94e8be17 9769cad8 976bce89 97d0da06 99319fb0 999b51fe 9e4c1d0f 9eaa0597 9ebe2960 9f6b477b a17b352c a17e82b8 a19bb029 a5cb5575 a8c24caf aad3be53 ac70859c aca47381 ad491442 adfdae1c aef1b0aa afca3889 b012f1ca b0dd01d6 b0e2f42a b280f8f8 b297edc4 b2cbf12c b4f1c374 b5e8f83d b6c0e7ed b77dc69f b91e7dfe c10844ce c30cff76 c32b3fc6 c426506f c7a88d72 c9bc1943 ca57ebb3 cef732b8 d033d8fe d1257556 d274e56d d4d99829 d6868a1c d6bcffe4 d7622def d79a7ec0 d8599846 d9b1188d daf1a31e dbab22bc dd08fcf0 dd7bcb1e deb7e2cb e1990179 e27023a7 e46dbe3b ec454b7b ed8520a4 edc6e63d eef7127c f1f9809b f4717765 f5d2bb29 f5f0fa78 f976bfa9 fa9fd553 fb060261 febf11b1 ff034a28",
+  "angry": "00c1e4ec 1ef6dba0 48899001 49755eed 54fded2c 56889239 69cc99d9 6f46145b 70e3c2d5 78e6805b 8626bbd8 982a5085 98edd7e8 a48efe61 a80784a1 ab64e987 b0e72589 b6d0b596 be049ad2 bebfc320 d68d17e7 d736a4be e2700b51 ec2473cb f867cd81 faeb8be0",
+  "afraid": "13670042 1c528172 1e2ede43 291bb81a 2aa916ee 2d2bb71b 2dfa5ec6 307b037c 3cf58146 3ee2462b 40b0013b 4132a56a 41625448 42129682 425b6482 45159552 458472c4 465975f1 4a818860 4c8194e4 541ff983 5be824d2 5beec34e 5ce143a8 63d6ab4e 645cbcb7 68b9852d 6d717c5d 71682563 7237b841 753aa7fa 7564a18a 76b28dea 78cbd7e1 7c22386c 80180a2e 86af7a4b 8dfa7592 8e6cf5b7 94069e2b 973a35b0 993326b7 9b538308 9ceb0365 9e015e02 9f175e62 ab2fd8f4 afe1a03c afe852e9 b07a86ee b176f1b9 b701c50d b9a078f2 bb4b2beb bd4bf668 c0014087 c3c1f51b c54fe419 c9becf14 d161eea3 d1cc443d d9aa51a3 de8b5fda e235ce53 e681981b e9e525fd ef240e47 f36e9f03 f66059df f8297a16 f9bf312e",
+  "sad": "081c206f 0d8e40bb 14b26a00 1f4f18e8 2204212b 2e43d41a 3afbadf7 432efd54 43adb50b 4fe879ec 557ac9f1 68fd3e84 73e96b21 798075b9 7bbfcba2 7cc8b8ed 963bc5c8 9df16906 a0cf7aae a2561093 a39f6011 b7a47c56 be18d41e d948eabe dd4c442b ddd898c6 e04638e7 ec2cb1ab f486eed4",
+  "amused": "038d7a30 06f34184 073ce923 1f2e6c08 20dd0d4d 37f77741 381a506c 423fe0be 4d1fe101 5f51c025 60b48e4e 868127e5 8bcbacd9 aa79a0b7 ad4e33fd b2347685 b394257a b5e3b0f2 c251214e c61ba8d4 c87aeb49 ca070232 cc4081cf d61291bc e12a833c e7438b90 ef0291f2 f296cfda",
+  "hurt": "07d97155 b32e508f"
+ }
+}

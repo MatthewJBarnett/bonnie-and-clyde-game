@@ -155,7 +155,7 @@ st_20_burn_salve:[
  ['The police are watching the front',watch('Stay at the corner and watch the policeman in the car',F('parker_house',-20,18),5)],
  ['Bring Billie'],
  ['The police are coming up'],
- ['If you start the engine',job('Clear the branches out of the track',[x([1929,-526],6,-3),'Pull the branch away',2],[x([1929,-526],10,-5),'Roll the stone away',2],{time:15})]],
+ ['If you start the engine',job('Clear the branches out of the track',[x([1929,-526],5,-3),'Pull the branch away',2],[x([1929,-526],6,-4),'Roll the stone away',2],{time:15})]],
 st_21_enid_armory:[
  ['Get in the truck'],['Get in the Ford'],
  ['Cut the telephone wire',watch('Stand at the corner and watch the street',F('enid_armory',-14,12),6)],
@@ -219,7 +219,7 @@ st_27_shares:[
 st_28_the_quiet_man:[
  ['Go back to the place',job('Look for tracks',[F('cattle_ranch',-14,20),'Look at the tire tracks',3],[F('cattle_ranch',-24,20),'Look at the boot prints',3])],
  ['That is his car'],
- ['He has got out',watch('Stay at the road, and watch him while he looks at the old car',{x:-962,z:-184},5)],
+ ['He has got out',watch('Stay at the road, and watch him while he looks at the old car',{x:-961,z:-180},5)],
  ['Look at the things'],
  ['Leave a map',job('Leave footprints around the house',[F('dust_farm',7,7),'Walk up and down',3],[B('dust_farm',4,5),'Leave an empty can',1])],
  ['Drive up to Granny'],

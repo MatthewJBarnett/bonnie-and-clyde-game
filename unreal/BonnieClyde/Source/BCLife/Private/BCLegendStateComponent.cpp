@@ -301,13 +301,13 @@ FString UBCLegendStateComponent::Fill(FString Text, const FBCLegendTale& Tale, b
 	const FString Town = BCLife::PlaceName(this, Tale.Town);
 	const bool bOther = Tale.Names.IsEmpty() && !Tale.bRivals && !Tale.Suspect.IsEmpty();
 	// A gang is one thing with a verb, and several people with a pronoun.
-	const BCLife::EVoice Doers = bOther ? BCLife::VoiceOfName(this, Tale.Suspect) : Tale.Names.IsEmpty() ? (Tale.bRivals ? BCLife::EVoice::Several : BCLife::EVoice::Somebody) : Tale.Names.Num() > 2 ? BCLife::EVoice::Somebody : BCLife::VoiceOf(Tale.Names);
+	const BCLife::EVoice Doers = Text.Contains(TEXT("{n} of them")) ? BCLife::EVoice::Several : bOther ? BCLife::VoiceOfName(this, Tale.Suspect) : Tale.Names.IsEmpty() ? (Tale.bRivals ? BCLife::EVoice::Several : BCLife::EVoice::Somebody) : Tale.Names.Num() > 2 ? BCLife::EVoice::Somebody : BCLife::VoiceOf(Tale.Names);
 	BCLife::Speak(Text, Doers, BCLife::VoiceOfName(this, Tale.Victim));
 	Put(TEXT("{o}"), bOther ? Tale.Suspect : WhoText(Tale.Names, Tale.bRivals));
 	Put(TEXT("{one}"), Tale.Names.Num() > 0 ? BCLife::CastName(this, Tale.Names[0]) : bOther ? Tale.Suspect : FString(TEXT("one of them")));
 	Put(TEXT("{place}"), Place.IsEmpty() ? FString(TEXT("a place out on the road")) : Place);
 	Put(TEXT("{town}"), Town.IsEmpty() ? FString(TEXT("the next county")) : Town);
-	Put(TEXT("{amount}"), Tale.Amount > 0 ? BCLife::Money(Tale.Amount) : FString(TEXT("everything")));
+	Put(TEXT("{amount}"), Tale.Amount > 0 ? BCLife::Money(Tale.Amount) : FString(Tale.Group == TEXT("gift") ? TEXT("some money") : TEXT("everything")));
 	Put(TEXT("{n}"), NumberText(Tale.Count));
 	Put(TEXT("{victim}"), Tale.Victim.IsEmpty() ? FString(TEXT("a man")) : Tale.Victim);
 	StartHigh(Text);
@@ -639,6 +639,8 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 	if (!Desk.Node.IsNone())
 	{
 		const FBCLegendBook::FNode* Node = GetBook().FindNode(Desk.Node);
+		FString Title = Node ? Node->Name : FString(TEXT("Hamer's notebook"));
+		StartHigh(Title);
 		FString Body;
 		for (const FBCWordLine& Line : Desk.Lines)
 		{
@@ -652,7 +654,7 @@ void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArr
 		{
 			Body = GetBook().Pick(TEXT("desk/empty"), 0);
 		}
-		Add(TEXT("word_desk"), Node ? Node->Name : FString(TEXT("Hamer's notebook")), Body).Date = TEXT("Read ") + BCLegend::TimeText(this, Desk.Hours);
+		Add(TEXT("word_desk"), Title, Body).Date = TEXT("Read ") + BCLegend::TimeText(this, Desk.Hours);
 	}
 	TArray<FString> Song;
 	GetBallad(Song);

@@ -80,7 +80,7 @@ class Margin:
 
 class Font:
     def __init__(self, face_, size):
-        self.face, self.size, self.OutlineSettings = face_, size, None
+        self.face, self.size, self.Size, self.OutlineSettings = face_, size, size, None
 
 
 class Brush:
@@ -275,7 +275,10 @@ class World:
         self.stretched = {n: tuple(float(x.strip(' f')) for x in m.split(',')) for n, m in re.findall(r'TEXT\("(\w+)"\), FMargin\(([^)]*)\)', style)}
         self.faces = re.findall(r'TEXT\("(\w+\.ttf)"\)', style)
         self.null, self.solid, self.empty = W('SNullWidget'), Brush('solid'), Brush('none')
+        paper = [float(x.strip(' f')) for x in re.search(r'TypeBox\(\)\s*\{.*?FSlateColorBrush\(FLinearColor\(([^)]*)\)', style, re.S)[1].split(',')]
+        self.type_style = S(back=self.solid, colour=Colour(*paper), ink=Colour(.012, .010, .008))
         self.known = self.names()
+        self.known['TypeBox'] = self.known['BCStyle::TypeBox'] = lambda: self.type_style
         self.enums = {}
         for body in re.findall(r'enum class \w+ : uint8\s*\{(.*?)\}', open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read(), re.S):
             for i, n in enumerate(re.findall(r'\b(\w+)\b', re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S))):

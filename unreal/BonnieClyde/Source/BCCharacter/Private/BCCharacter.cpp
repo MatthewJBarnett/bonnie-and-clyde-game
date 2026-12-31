@@ -1270,6 +1270,7 @@ void ABCCharacter::RescueFromBelow()
 
 void ABCCharacter::ReactToHit(const FVector& From, float Amount, EBCBodyPart Part)
 {
+	Face->Wince(0.5f + 0.7f * FMath::Clamp(Amount, 0.f, 1.f));
 	LastBlow = From.GetSafeNormal2D();
 	LastBlowTime = GetWorld()->GetTimeSeconds();
 	if (bRagdoll || !bPhysicsReady)
@@ -2075,6 +2076,7 @@ void ABCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
 	{
 		Anim->NotifyVoice(Speaker, Seconds);
 	}
+	Face->HearLine(Seconds);
 }
 
 void ABCCharacter::NoticeBang(const FVector& Where, float Strength)

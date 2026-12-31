@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCLipSync.h"
+#include "BCMood.h"
 #include "BCNPCActs.h"
 #include "BCNPCAnimInstance.h"
 #include "Interfaces/BCAIInterface.h"
@@ -49,6 +50,10 @@ struct FBCNPCLife
 
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;
+	/** Of the line they are saying. */
+	EBCMood LineMood = EBCMood::Calm;
+	double AmusedUntil = -1.0;
+	double HurtUntil = -1.0;
 	FBCNPCHabit Habit;
 	/** 0 to 1, from twenty to eighty years. */
 	float Old = 0.35f;
@@ -57,6 +62,11 @@ private:
 	void Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds);
 	void Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds, bool bNear);
 	void Face(ABCNPCCharacter& Me, float DeltaSeconds);
+	/** Of all that moves them now, what shows. */
+	EBCMood ChooseMood(const ABCNPCCharacter& Me, float DeltaSeconds);
+	EBCMood Mood = EBCMood::Calm;
+	float NextAimCheck = 0.f;
+	bool bAimedAt = false;
 	/** Out of sight of the camera the mouth is shut and the eyes are open. */
 	void RestFace();
 
@@ -126,6 +136,6 @@ private:
 	/** The mesh with the expressions, and what it was last told. */
 	TWeakObjectPtr<USkeletalMeshComponent> FaceMesh;
 	bool bFaceSought = false;
-	float Told[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
-	float Shown[8] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	float Told[9] = {};
+	float Shown[9] = {};
 };

@@ -80,9 +80,18 @@ ONE = ' one mesh'  # at the end of the stamp; raise it to 'one mesh 2' to import
 
 
 def ready_levels(path):
-    """The lighter versions that assets-src/characters writes beside a person: SourceArt/characters_lod/<id>/lod1.glb and lod2.glb. [] when there are none."""
-    found = [os.path.join(source_root(), 'characters_lod', os.path.basename(os.path.dirname(path)), 'lod%d.glb' % level) for level in (1, 2)]
-    return found if os.path.basename(path) == 'body.glb' and os.path.basename(os.path.dirname(os.path.dirname(path))) == 'characters' and all(map(os.path.exists, found)) else []
+    """The lighter versions that the artists have made of a person: SourceArt/characters_lod/<id>/ and SourceArt/cast_lod/<id>/, lod1.glb and lod2.glb, and lod3.glb if there is one.
+    [] when there are none: then the engine makes them. The layout stands at the top of docs/ASSETS.md."""
+    area = os.path.basename(os.path.dirname(os.path.dirname(path)))
+    if os.path.basename(path) != 'body.glb' or area not in ('characters', 'cast'):
+        return []
+    found = [os.path.join(source_root(), area + '_lod', os.path.basename(os.path.dirname(path)), 'lod%d.glb' % level) for level in (1, 2, 3)]
+    there = [file for file in found if os.path.exists(file)]
+    return there if len(there) >= 2 and there == found[:len(there)] else []
+
+
+def is_cast(path):
+    return os.path.basename(os.path.dirname(os.path.dirname(path))) == 'cast'
 
 
 # Townspeople are one skinned mesh each, with two lighter levels: a dozen meshes a person were the largest single cost outdoors. The ten players keep
@@ -91,7 +100,7 @@ ONE_MESH = True
 
 
 def is_one(path):
-    return ONE_MESH and bool(ready_levels(path))
+    return ONE_MESH and not is_cast(path) and bool(ready_levels(path))
 
 
 def stamp_of(path, dated=False):
@@ -120,7 +129,7 @@ def prepared(path, folder, cast):
     os.makedirs(place, exist_ok=True)
     target = os.path.join(place, os.path.basename(path))
     try:
-        text, problems = people_glb.prepare(path, target, cast)
+        text, problems = people_glb.prepare(path, target, cast, thin=not ready_levels(path))
         log('%s: %s' % (os.path.basename(folder), text))
         for problem in problems:
             warn('%s WILL LOOK BALD AT A DISTANCE: %s' % (os.path.basename(folder), problem))
@@ -629,9 +638,10 @@ def ready_hat(mesh):
 
 # What a townsperson of one mesh is called here, whatever name the importer gave.
 PERSON = 'person'
-# Their two levels, for the whole height: from about 4 m and from about 17 m at 90 degrees.
-PERSON_SCREEN = [0.45, 0.11]
-# Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown. The engine's own steps make 50, 25 and 12 percent.
+# Their two levels, for the whole height: from about 4 m and from about 17 m at 90 degrees; a third, if there is one, from about 36 m.
+PERSON_SCREEN = [0.45, 0.11, 0.05]
+# Screen sizes (1 = as tall as the picture) from which levels 1, 2 and 3 are shown: about 2.4, 5 and 13 m. The engine's own steps make 50, 25 and 12 percent.
+# The body decides for all pieces of a person (they follow its pose), so every piece needs the same number of levels.
 SCREEN = [0.75, 0.35, 0.14]
 
 
@@ -651,8 +661,8 @@ def steps_of(mesh, name):
     return []
 
 
-# Set to False after the engine has refused one: then nobody tries another two thousand times.
-READY = {'works': True}
+# Whose levels the engine has refused, townspeople (True) or pieces of the ten (False): then nobody tries another two thousand times.
+REFUSED = set()
 
 
 def squares_of(level):
@@ -662,21 +672,27 @@ def squares_of(level):
 
 
 def import_levels(editor, mesh, name, files, materials):
-    """Takes the two ready-made levels of one part. False when that did not work, and the mesh is as it was."""
-    before = editor.get_num_verts(mesh, 0)
-    ok = True
+    """Takes the ready-made levels of one part. False when that did not work, and the mesh is as it was."""
+    ok, sizes = True, []
     for level, source in enumerate(files, 1):
+        who = os.path.basename(os.path.dirname(source))
         part = os.path.join(os.path.dirname(stamp_file()), 'BCPeople', 'lod%d.glb' % level)
         os.makedirs(os.path.dirname(part), exist_ok=True)
-        if ONE_MESH:
+        if name == PERSON:
             people_glb.joined(source, part, squares_of(source))  # the same slots as the full person
-        ok = ok and (name == PERSON or people_glb.single(part if ONE_MESH else source, name, part))
+        else:
+            size = people_glb.level_part(source, name, os.path.join(os.path.dirname(stamp_file()), 'BCPeople', who, 'body.glb'), part)
+            ok = ok and size is not None
+            sizes.append(size)
         ok = ok and editor.import_lod(mesh, level, part) == level
-    ok = ok and editor.get_lod_count(mesh) == 3 and editor.get_num_verts(mesh, 2) <= editor.get_num_verts(mesh, 1) < before
+    vertices = [editor.get_num_verts(mesh, level) for level in range(editor.get_lod_count(mesh))]
+    ok = ok and len(vertices) == len(files) + 1 and vertices[1] < vertices[0] and vertices == sorted(vertices, reverse=True)
+    if name != PERSON:
+        log('%s: own levels, triangles %s' % (mesh.get_name(), ' '.join('gone' if size == 0 else str(size) for size in sizes)))
     # The files have no pictures: only now each slot gets its material.
     wear(mesh, materials)
     if ok:
-        unreal.BCCharacterTools.set_lod_steps(mesh, [], PERSON_SCREEN if name == PERSON else [0.5, 0.17], False)
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else SCREEN)[:len(files)], False)
     return ok
 
 
@@ -686,7 +702,7 @@ def thin_out(mesh, name, files, materials):
     if not editor or editor.get_lod_count(mesh) > 1:
         wear(mesh, materials)
         return
-    if files and READY['works']:
+    if files and (name == PERSON) not in REFUSED:
         try:
             if import_levels(editor, mesh, name, files, materials):
                 keep.later(mesh)
@@ -694,8 +710,8 @@ def thin_out(mesh, name, files, materials):
             warn('%s: the ready-made levels were not taken' % mesh.get_name())
         except Exception as error:  # noqa: BLE001
             warn('%s: the ready-made levels cannot be imported (%s)' % (mesh.get_name(), error))
-        READY['works'] = False
-        warn('from here on the engine makes the lighter versions of townspeople itself')
+        REFUSED.add(name == PERSON)
+        warn('from here on the engine makes the lighter versions of %s itself' % ('townspeople' if name == PERSON else 'the ten'))
         if editor.get_lod_count(mesh) > 1:
             editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
     wear(mesh, materials)

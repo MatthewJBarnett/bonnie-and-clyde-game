@@ -78,7 +78,7 @@ namespace
 	/** Those whose names are in the story, or as many as were seen. */
 	BCLife::EVoice DoersOf(const FBCPublicFact& Fact)
 	{
-		return Fact.Names.Num() > 0 ? BCLife::VoiceOf(Fact.Names) : Fact.Doers == 2 ? BCLife::EVoice::Several : BCLife::EVoice::Somebody;
+		return Fact.Names.Num() > 0 ? BCLife::VoiceOf(Fact.Names) : Fact.Doers > 1 ? BCLife::EVoice::Several : BCLife::EVoice::Somebody;
 	}
 }
 
@@ -181,6 +181,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 		Put(TEXT("{town}"), BCLife::PlaceName(this, Fact.Town.IsNone() ? FName(TEXT("dallas")) : Fact.Town));
 		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
 		Put(TEXT("{victim}"), !Fact.DeadName.IsEmpty() ? Fact.DeadName : GetResidentName(Fact.Victim));
+		Put(TEXT("{robbers}"), Fact.Doers > 1 ? FString(TEXT("robbers")) : FString(TEXT("a robber")));
 		Put(TEXT("{n}"), Numbers[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
 		Put(TEXT("{day}"), Weekdays[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)]);
 	}

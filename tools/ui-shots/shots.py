@@ -235,12 +235,13 @@ def hint(g):
 
 
 def arrest(g):
+    with_map(g)
     view = open(SOURCE + '/BCLaw/Private/BCLawView.cpp').read()
     ask = lambda name: re.search(name + r', TEXT\("((?:[^"\\]|\\.)*)"\)', view)[1]
     g.hud.Custody = 'Jailed'
     g.page = 'Choice'
-    rows = [ask('EBCJailChoice::StartPicking') if False else 'Pick the lock of the cell', ask('EBCJailChoice::Talk'), 'Climb down from the window', ask('EBCJailChoice::CallOut'), ask('EBCJailChoice::TieRope'), 'Bribe the jailer with $57', 'Pay the fine of $95 and go free']
-    g.choice = S(Id='law_jail', Speaker='At the window', Question='Standing on the bunk you see the street.  The lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
+    rows = ['Pick the lock of the cell', ask('EBCJailChoice::Talk'), 'Climb down from the window', ask('EBCJailChoice::CallOut'), ask('EBCJailChoice::TieRope'), 'Bribe the jailer with $57', 'Pay the fine of $95 and go free']
+    g.choice = S(Id='law_jail', Speaker='At the window', Question='Standing on the bunk you see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
 
 
 def title(g):
@@ -292,7 +293,7 @@ def draw(name, size):
         # The button that has the keys when the page opens
         w.done(page)
         first = p.invoke(p.method(page, 'FindFocus')[0], [], page)
-        if first is not None and kind != 'Note':
+        if first is not None and kind not in ('Note', 'Map'):
             first.focus = True
         w.draw(page, P)
     return P.finish(), P
@@ -304,7 +305,7 @@ def main():
         for size in SIZES:
             t = time.time()
             picture, P = draw(name, size)
-            picture.save(f'{OUT}/pages_{name}_{size[0]}.jpg', quality=88)
+            picture.save(f'{OUT}/pages_{name}_{size[0]}.jpg', quality=80)
             print(f'{name} {size[0]}x{size[1]}: {time.time() - t:.0f} s, page at {getattr(P, "smaller", 1.):.2f}, does not fit: {P.overflow[:6]}', flush=True)
 
 

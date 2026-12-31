@@ -95,9 +95,9 @@ And that's why it's in this song.
 
 == deed killing cruel
 {victim} put both hands in the air
-And begged them for his life.
+And had no gun to draw.
 I don't much like to sing this verse,
-But I promised it to his wife.
+But I sing you what they saw.
 
 == deed mercy plain
 They had a man in the back of the car
@@ -113,7 +113,7 @@ And he's always proud of that.
 
 == deed mercy cruel
 They let him go, they let him go,
-They laughed to see him run.
+And they laughed to see him run.
 He was sixty-two with a stiff left knee
 And they counted ten for fun.
 
@@ -180,7 +180,7 @@ And the roof let in the rain.
 == deed arrest kind
 The jailer's wife brought soup and bread
 And a blanket for the cold.
-She told the sheriff that they were young
+She told the sheriff the night was long
 And the jail was damp and old.
 
 == deed arrest cruel

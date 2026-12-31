@@ -54,7 +54,7 @@ namespace
 			const TSharedRef<SScrollBox> List = Scroll();
 			const auto Line = [this, &List](FName Key, const TCHAR* Label, TFunction<void()> Press)
 			{
-				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 20.f), MoveTemp(Press)) ];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 19.f), MoveTemp(Press)) ];
 			};
 			const auto Open = [Weak](EBCUIPage Page) { return [Weak, Page]() { Weak->OpenPage(Page); }; };
 			Line(TEXT("resume"), TEXT("Back to the game"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
@@ -105,6 +105,7 @@ namespace
 				Weak->ClosePage(EBCUIPage::None);
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
+			Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
 			Line(TEXT("note"), *FString::Printf(TEXT("Tell us what's wrong here  [%s]"), *UI()->GetKeyLabel(BCInput::TellUs)), [Weak]()
 			{
@@ -196,7 +197,7 @@ namespace
 				Facts->AddSlot().AutoHeight()[ Pastimes ];
 			}
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
-			return Sheet(980.f, 840.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
+			return Sheet(1020.f, 960.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
 		}
 
 	private:
@@ -834,7 +835,7 @@ namespace
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Name, EFace::Bold, 15.f, Colour) ]
-							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) ]
+							+ SVerticalBox::Slot().AutoHeight()[ One.Owned > 0 || !One.Sub.IsEmpty() ? Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) : SNullWidget::NullWidget ]
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(One.Price != 0 ? (One.Price < 0 ? TEXT("+") : TEXT("")) + Money(FMath::Abs(One.Price)) : One.PriceText, EFace::Bold, 16.f, One.Price < 0 ? Green : Colour) ],
 						[this, Id, bCan]() { Use(Id, bCan); }, true, EBCButton::Line, [this, Index]()
@@ -874,7 +875,7 @@ namespace
 				Right->AddSlot().AutoHeight().HAlign(HAlign_Center)[ TextButton(TEXT("use"), One.Verb.IsEmpty() ? FString(One.Price < 0 ? TEXT("Sell") : TEXT("Buy")) : One.Verb, [this, Id, bCan]() { Use(Id, bCan); }, bCan, EBCButton::Block, 18.f) ];
 			}
 
-			return Sheet(1200.f, 800.f, Shop.Title.ToUpper(), Shop.Greeting,
+			return Sheet(1200.f, 830.f, Shop.Title.ToUpper(), Shop.Greeting,
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
@@ -895,8 +896,9 @@ namespace
 		{
 			const FName Icon = IconFor(One);
 			// Weapons are drawn lying down.
-			const float Width = Icon.ToString().StartsWith(TEXT("w_")) ? Size * 2.f : Size;
-			return SNew(SBox).MinDesiredWidth(Size)[ Picture(Icon, Width, Width > Size ? Width * 0.375f : Size, Colour) ];
+			const bool bLying = Icon.ToString().StartsWith(TEXT("w_"));
+			// The same room for both, so that the names stand below each other.
+			return SNew(SBox).WidthOverride(Size * 1.5f).HeightOverride(Size).HAlign(HAlign_Center).VAlign(VAlign_Center)[ Picture(Icon, bLying ? Size * 1.5f : Size, bLying ? Size * 0.5625f : Size, Colour) ];
 		}
 
 		void Use(FName Id, bool bCan)
@@ -1452,7 +1454,7 @@ namespace
 				LiveWords([Weak]()
 				{
 					const FBCUIChoice* Now = Weak.IsValid() ? &Weak->GetChoice() : nullptr;
-					return !Now ? FString() : Now->TimeLeft >= 0.f ? Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
+					return !Now ? FString() : Now->TimeLeft >= 0.f ? TEXT("Time left: ") + Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
 				}, EFace::Text, 13.f, Cream)
 			];
 			SetFirst(TEXT("answer1"));

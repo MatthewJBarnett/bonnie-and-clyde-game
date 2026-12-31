@@ -51,6 +51,8 @@ private:
 	ABCCharacter* FindPerson(const AActor* Target) const;
 	void ThirdPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View);
 	void FirstPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View);
+	/** Turns the view with the car while nobody moves it by hand. */
+	void FollowCar(const ABCCharacter& Person, const AActor& Car, float DeltaTime, bool bInside);
 	void Vehicle(ABCCharacter& Person, AActor& Car, float DeltaTime, FMinimalViewInfo& View);
 	/** How far a small ball gets from A towards B, 0 to 1. */
 	float Clear(const FVector& A, const FVector& B, float Radius, const ABCCharacter& Person) const;
@@ -72,6 +74,10 @@ private:
 	float Sprint = 0.f;
 	float Lens = 82.f;
 	float SinceLook = 10.f;
+	/** Behind the car: length of the arm without anything in the way, seconds of driving backwards, and where the car pointed in the last frame. */
+	float ArmNow = 520.f;
+	float BackFor = 0.f;
+	double CarYaw = 0.0;
 	float Bob = 0.f;
 
 	FVector2D Recoil = FVector2D::ZeroVector;

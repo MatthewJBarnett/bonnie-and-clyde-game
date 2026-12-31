@@ -38,7 +38,7 @@ gv_cafe_menu|prices|cafe|grapevine|-|60x90|blackboard|chalk|-|WHAT WE HAVE|Two e
 gv_cafe_gossip|hand|cafe|grapevine|-|28x20|card|hand|-|IF YOU HEARD IT HERE|you did not hear it from me.|The cook|-
 gv_cafe_movie|movie|cafe|grapevine|from=1933-05-15 before=1933-06-04|42x64|coated|deco|-|BIG GORDON|Saturday, June 3, at the Palace in Dallas / The truck leaves the General Store at 6 o'clock. Bring a pillow.|He is very big. His name is Gordon|a man in an ape suit holds a small train and does not know where to put it
 gv_barber_prices|prices|barber|grapevine|-|42x56|enamel|roman|-|BARBER|Haircut ... 35c / Shave ... 15c / Quiet haircut ... 50c|-|-
-gv_barber_license|license|barber|grapevine|-|30x24|parchment|spencerian|-|LICENSED BARBER|He passed the state examination in 1919. The examiner's ear has healed.|State of Texas|a seal with a ribbon
+gv_barber_license|license|barber|grapevine|-|30x24|parchment|spencerian|-|LICENSED BARBER|He passed the state examination in 1929. The examiner's ear has healed.|State of Texas|a seal with a ribbon
 gv_drugs_spoon|notice|drugs|grapevine|-|42x30|card|roman|-|DOES YOUR MEDICINE TASTE GOOD?|Then bring it back. We gave you the wrong bottle.|-|-
 gv_phone_listen|notice|@grapevine_main_street_021|grapevine|-|36x50|card|roman|party_line|WE NEVER LISTEN TO YOUR CALLS|And your sister is wrong about the curtains.|Telephone Office|-
 gv_paper_rule|hand|@grapevine_main_street_008|grapevine|-|42x30|card|typewriter|grapevine_whisper|TWO PEOPLE MUST SAY IT|before we print it. Your wife and you are one person.|The Editor|-

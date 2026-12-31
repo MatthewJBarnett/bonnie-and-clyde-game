@@ -5,7 +5,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 
 **The rule for shots** (31 December 2026): where sources disagree about who hurt somebody, the game accuses nobody and clears nobody by name. Used for Hillsboro, Wellington and Easter. A character may still say what he believes of himself, as Buck does after Joplin.
 
-**Second search, 31 December, for what a player reads as fact:** the chapter notes, the radio, the newspapers and the street talk of the 53 months. Some facts have one source only, and the notes say where. Not searched again: the places and things below that are marked "memory".
+**Second search, 31 December, for what a player reads as fact:** the chapter notes, the radio, the newspapers and the street talk of the 53 months. Some facts have one source only, and the notes say where. Places and things were searched in a second round, too; what is still marked "memory" was not found.
 
 **Verdicts:** true; compressed (real event; place, date or people moved or merged); invented; wrong (shown as fact, against what is known).
 
@@ -200,7 +200,7 @@ Read on 31 December 2026: the lists and building scripts of our models, signs, p
 **Wrong or too early, in the models and code (reported, not changed):**
 | What | Why | What to do |
 |---|---|---|
-| **Cars before their year. Corrected in the code, not compiled:** `BCCarYears.h` | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]); the Plymouth is a PD of April 1933, the Packard one of January 1933, the V8 of 31 March 1932 (the last three from memory) | Traffic, parked cars, rich residents and the spare car of a mission wait for these days and use an older car until then. **Not covered:** cars that a mission or the start in Grapevine names itself, such as the big Packard on Main Street, and the police |
+| **Cars before their year. Corrected in the code, not compiled:** `BCCarYears.h` | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]); the Plymouth is a PD of April 1933, the Packard one of January 1933, the V8 of 31 March 1932 (Packard [Pack], Plymouth about the end of March [PlyPD], V8 [V8]) | Traffic, parked cars, rich residents and the spare car of a mission wait for these days and use an older car until then. **Not covered:** cars that a mission or the start in Grapevine names itself, such as the big Packard on Main Street, and the police |
 | **Police Ford** `ford_police` | A 1933 body, used from 1930 on. The doors say "BIENVILLE PARISH" and the plate says "LA EXEMPT 1934", also in Dallas and Joplin. The lamp on the roof is a small red one that stands still, which existed; it must never turn or flash round, because that came in the late 1940s ([Beacon]) | The lettering is painted into the picture of the car, so it is not data: the model needs one door sign for each county, or only the word SHERIFF. For the years before 1933 it needs an older police car; only Dallas has one, the Lincoln |
 | **License plates on cars** | Painted into each model with one year (1931 to 1934) and one state, whatever the date and place | Lettering by state and year, as the car's number already comes from the game |
 | **Gasoline pumps** `fuel_pump` | The glass cylinder is right for the country and for poor stations. In a city, pumps with a clock face were common by about 1930 ([Pump]) | A second pump for Dallas and Joplin |
@@ -210,7 +210,11 @@ Read on 31 December 2026: the lists and building scripts of our models, signs, p
 2. **The Blue Eagle.** From the end of July 1933 this sign of the N.R.A., "We Do Our Part", hung in nearly every shop window ([Eagle]). **Decided:** a card with an eagle of our own drawing. The words and dates are in the data (`window_card:blue_eagle`, `running:blue_eagle`: from August 1933, in every second shop and faded from May 1934). The drawing and its places are still being made.
 3. **Signs of segregation: decided, none.** The separation is told by the people whom it hurts, in the dialogue, on Elm Street's radio and in the Crowdus Street Courier.
 
-**Looked at and right:** yellow eight-sided STOP signs with black letters; US 80 shield; 45 miles an hour in Texas (memory); telephones on a stand and on the wall; oak telephone booths; dark green mail boxes (memory); small bank notes, in use since 1929 (memory); iceboxes, wood stoves and high-tank toilets; steel wheels on the tractor (memory); wind-up phonographs and no jukebox; Thompson, Browning, Colt and Winchester types; steam engines only; glass bottles and no beer cans (1935, memory); no parking meters (1935, memory). Bank rooms, handcuffs and badges: nothing wrong found. Stockings are called "nylon" in the scripts of the cast, but the player never sees the word; nylon came in 1939 and 1940 ([Nylon]).
+**Looked at and right:** yellow eight-sided STOP signs with black letters; US 80 shield; 45 miles an hour in Texas ([Sp45]); telephones on a stand and on the wall; oak telephone booths; small bank notes, in use since 10 July 1929 ([Note]); iceboxes, wood stoves and high-tank toilets; steel wheels on the tractor, rubber tires came late in 1932 ([Trac]); wind-up phonographs and no jukebox; Thompson, Browning, Colt and Winchester types; steam engines only; glass bottles and no beer cans (1935, [Can]); no parking meters (1935, [Meter]). Bank rooms, handcuffs and badges: nothing wrong found. Stockings are called "nylon" in the scripts of the cast, but the player never sees the word; nylon came in 1939 and 1940 ([Nylon]).
+
+**Searched on 31 December, second round.** Right: the bank's sign "Your deposit is insured" from January 1934 (up to 2,500 dollars until June, [FDIC]); "Stamps now 3 cents" from 6 July 1932 ([Stamp]); beer in Joplin from 7 April 1933 ([MoB]); a Thompson gun at 225 dollars ([Tommy]); police radio in Dallas, on a list of 1931 ([KVPl]). Wrong and corrected in the text: the barber of Grapevine "passed the state examination in 1919"; Texas had no such board before 1929 ([Barb]). Louisiana allowed beer some days after 7 April, not on the same day ([LaB]); our item says "again in Missouri and Louisiana" and stays. Not found: the first day of the Chevrolet Confederate, the year of the first two-way radio in Dallas cars, and when small towns got dial telephones (Dallas began in 1921, [Phone]).
+
+**For the builders, from this round:** the license on the wall of the barber shop must be printed again (`gv_barber_license`); mail boxes were olive drab from after the First World War until 1955, not dark green ([Mailb]).
 
 **Corrected in the texts:** British words that no Texan would use: tyre, windscreen, licence, petrol lighter, spanner, neighbour, colour and others are now American in items, shops, residents, passers-by and the story's objectives. Recorded story lines keep their old spelling in the subtitles (for example "neighbour"), because the file name comes from the text and the words sound the same. The side missions went to the mission director.
 
@@ -230,12 +234,12 @@ For each month from January 1930 to May 1934 three things that people talk about
 ## Places
 Compared on 31 December 2026 with what stood there from 1930 to 1934. Read from the data and building scripts; nobody has walked through the map for this. Squeezed distances are meant to be so. "Memory": no source was found today. At most five wishes for each place, the most noticeable first. Positions are x, z in metres as in `src/data/locations.js`.
 
-**Later things that rightly do not stand there:** the triple underpass and Dealey Plaza (begun in 1934, open in 1936, [Tri]); the red flying horse on the Magnolia Building (put up during 1934, [Mag]); the Texas Centennial buildings of 1936 (memory).
+**Later things that rightly do not stand there:** the triple underpass and Dealey Plaza (begun in 1934, open in 1936, [Tri]); the red flying horse on the Magnolia Building (put up for a meeting of the oil companies in November 1934, after our story, [Mag], [Horse]); the Texas Centennial buildings of 1936 (memory).
 
-**Corrected names:** Singleton Row in West Dallas is now Herbert Street. Singleton Boulevard got that name only in 1941 or 1942 ([Sing]), and on Herbert Street the two are said to have met ([W]). Highway 69 did not reach Oklahoma before 1935 ([H73]): the road is now Highway 75 from Dallas to Stringtown, 73 from there to the mine, 66 into Joplin (75 and 66 from memory). "Love Field Aerodrome" is Love Field. All in the data and in `tools/worldgen`; no road has moved.
+**Corrected names:** Singleton Row in West Dallas is now Herbert Street. Singleton Boulevard got that name only in 1941 or 1942 ([Sing]), and on Herbert Street the two are said to have met ([W]). Highway 69 did not reach Oklahoma before 1935 ([H73]): the road is now Highway 75 from Dallas to Stringtown, 73 from there to the mine, 66 into Joplin (75 in [H75]; 66 into Joplin in [JopR]). "Love Field Aerodrome" is Love Field. All in the data and in `tools/worldgen`; no road has moved.
 
 ### Dallas
-1. **The courthouse is the wrong colour.** The real one is of red sandstone over blue granite and had no clock tower between 1919 and 2007 ([Red]). Ours is of pale stone, with columns and a clock tower.
+1. **The courthouse is the wrong colour.** The real one is of red sandstone over blue-gray granite. Its clock tower was taken down in 1919 and built again in 2007 ([Red], [RedT]). Ours is of pale stone, with columns and a clock tower.
 2. **Streetcars.** Wires hang over the streets, but no car runs (see "Things").
 3. **The Magnolia Building.** 29 floors, by far the tallest house, seen from every road into town ([Mag]). Our highest is the hotel with seven.
 4. **The railroad through Deep Ellum.** Central Track crossed Elm Street on the level and was the middle of the quarter ([Deep]). Our main line runs only in the west.
@@ -253,8 +257,8 @@ Work, smell, sound: cotton brokers, wholesale houses, pawnshops, day labor for t
 Work, smell, sound: cement, foundry, scrap iron, washing; cement dust, wood smoke, the river; the whistle of the works, dogs, freight trains.
 
 ### Grapevine
-1. **The Cotton Belt railroad and its depot**, a wooden house beside Main Street ([Gv]). The town lived by it, and we have no track there.
-2. **The calaboose** of 1909, a concrete box about 8 by 10 feet and the smallest jail in the game ([Cal]).
+1. **The Cotton Belt railroad and its depot**, a wooden house of about 1901 beside Main Street ([Gv], [GvD]). It was made smaller after 1930, and a road under the tracks was built in 1928. The town lived by it, and we have no track there.
+2. **The calaboose** of 1909, a concrete box, 8 by 10 feet and 8 feet high ([Cal], [CalT]). The town voted for it in June 1909; one source says that it was built in 1914.
 3. **A cotton gin and wagons in line** in September (memory).
 4. **Melon and truck farms** by the road (memory). They would set the fields apart from those at Gibsland.
 5. The Home Bank is right. Main Street runs north and south in truth, ours east and west.
@@ -263,15 +267,15 @@ Work, smell, sound: cotton, dairy, melons; dust, cut hay, the gin; roosters, a b
 
 ### Joplin
 1. **The Connor Hotel**, eight floors, at Fourth and Main ([Lords] names the corner; [Conn] gives eight floors, others nine). Joplin people would look for it first.
-2. **The numbers of the streets run the wrong way.** First Street is in the north and Seventh in the south (memory). Ours begin in the south.
+2. **The numbers of the streets run the wrong way.** First Street is in the north and Seventh in the south (memory; old maps with lettered streets in the north agree, [JopM]). Ours begin in the south.
 3. **The House of Lords** was a real saloon and closed in 1920 or 1922 ([Lords]). The game keeps it open in secret. That is ours, and a pretty idea.
 4. **The hideout** is right in what matters: stone, two garages below ([Apt]). In truth it stood in a quiet new street at the southern edge, not in an alley downtown.
-5. **Streetcars to the mining towns** (memory).
+5. **Streetcars to the mining towns** ([JopS]), until 1938 or 1939.
 
 Work, smell, sound: lead and zinc mines, smelters, railroad; wet rock, sulphur, coal smoke; crushing mills day and night, shift whistles, blasting under the ground (memory). The white hills of mine waste are right.
 
 ### Gibsland and Black Lake
-1. **Two railroads that cross.** The town was made by that crossing ([Gib]). We have a Depot Lane without a depot and without rails.
+1. **Two railroads that cross.** The two lines crossed here and shared one station ([Gib], [GibX]). We have a Depot Lane without a depot and without rails.
 2. **Coleman College**, a college for Black students, open in Gibsland until 1937 ([Cole]). Most visitors would not expect it, and Della Bright could have studied there.
 3. **Too many feed stores.** Thirteen in one village. Six of them would be better as a cotton warehouse, a hardware store, a post office, a doctor, a livery stable and a sawmill office.
 4. **Log trucks and wagons** on the red roads (memory).
@@ -280,7 +284,7 @@ Work, smell, sound: lead and zinc mines, smelters, railroad; wet rock, sulphur, 
 Work, smell, sound: pine lumber, cotton, turpentine; resin, damp earth, frying fish; saws, frogs, a train at the crossing.
 
 ### Boise City
-1. **The county courthouse** in the exact middle of town: red brick, built in 1926 ([Cim]). Our middle is an empty crossing.
+1. **The county courthouse** in the exact middle of town: red brick, built in 1926 ([Cim], [CimN]). Our middle is an empty crossing.
 2. The Santa Fe track and the grain elevator are right.
 3. **Buried machines and fences**, half gone in the drifts at the edge of town (memory; some are there).
 4. **Fewer big storms before 1933.** In 1932 fourteen were counted, the year after 28 or 38 ([Nov]).
@@ -289,10 +293,10 @@ Work, smell, sound: pine lumber, cotton, turpentine; resin, damp earth, frying f
 Work, smell, sound: wheat, cattle, relief work, railroad; dust, cow chips in the stove, kerosene; wind, windmills that need oil, loose tin, and silence.
 
 ### Kilgore
-1. **Derricks between the houses.** More than 1,100 wells stood inside the town at the height of the boom ([Kil]). Our town streets have none; all eight stand in one field outside. This is the most important wish of the whole list.
+1. **Derricks between the houses.** More than 1,100 wells stood inside the town at the height of the boom ([Kil], [KilA]). The crowded block known from photographs, the "World's Richest Acre", was full only about 1940. Our town streets have none; all eight stand in one field outside. This is the most important wish of the whole list.
 2. **The gas flares**, which lit the night (memory). We have one.
 3. **A railroad with tank cars** in the middle of town (memory). Ours ends at the field.
-4. **Tents.** Thousands slept in them (memory). We have one tent house and six flophouses.
+4. **Tents.** Thousands slept in them ([KilT]). We have one tent house and six flophouses.
 5. **A burnt church.** Several were set on fire in August 1931 ([Kil]).
 
 Work, smell, sound: drilling, pipe laying, trucking, selling leases; crude oil, gas, mud, frying onions; pumps, steam boilers, hammers on pipe, engines all night.
@@ -516,3 +520,30 @@ All ten are built since 31 December 2026 (docs/unreal/buildings.md, "Places of h
 [Film33]: https://www.the-numbers.com/movies/release-schedule/1933
 [KsW]: https://www.kansashistory.gov/p/kansas-in-the-1930s/13202
 [CotT]: https://ageconsearch.umn.edu/record/364284/files/FarmProgramDataTX1932-1940.pdf
+[Pack]: https://www.conceptcarz.com/w10546/packard-1004-super-eight.aspx
+[PlyPD]: https://autoroundup.com/vehicle/1933-12-plymouth-pd-deluxe-article-1179.aspx
+[Horse]: https://dallaspioneer.org/?p=9235
+[RedT]: https://flashbackdallas.com/2021/12/12/main-street-west-toward-the-clock-tower/
+[CalT]: https://atlas.thc.texas.gov/Details/5209010246
+[GvD]: https://sah-archipedia.org/node/84042
+[KilA]: https://atlas.thc.texas.gov/Details/5183010007
+[KilT]: https://atlas.thc.texas.gov/Details/5183009983
+[GibX]: https://msrailroads.com/Lou_NW.htm
+[CimN]: https://npgallery.nps.gov/NRHP/GetAsset/NRHP/84002988_text
+[JopM]: https://digital.library.missouri.edu/node?page=18286
+[JopS]: https://en.wikipedia.org/wiki/Southwest_Missouri_Railroad_Company
+[JopR]: https://www.homes.com/local-guide/joplin-mo/downtown-joplin-neighborhood
+[H75]: https://en.wikipedia.org/wiki/U.S._Route_75_in_Texas
+[Sp45]: https://thestoryoftexas.com/discover/artifacts/texas-highway-patrol-motorcycle
+[Note]: https://en.wikipedia.org/wiki/Series_of_1928_(United_States_Currency)
+[Trac]: https://farmcollector.com/tractors/allis-chalmers-rubber-firestone-tires
+[Can]: https://www.history.com/this-day-in-history/january-24/first-canned-beer-goes-on-sale
+[Meter]: https://www.history.com/this-day-in-history/july-16/worlds-first-parking-meter-installed
+[FDIC]: https://www.fdic.gov/resources/publications/brief-history-of-deposit-insurance/book/brief-history-deposit-insurance.pdf
+[MoB]: https://missourilife.com/missouri-history-today-april-7-1933-beer-containing-3-2-alcohol-is-legal-at-midnight/
+[Tommy]: https://en.wikipedia.org/wiki/Thompson_submachine_gun
+[KVPl]: https://tenwatts.blogspot.com/2013/12/police-broadcasting-stations.html
+[Barb]: https://sunset.texas.gov/reviews-and-reports/agencies/texas-state-board-barber-examiners
+[LaB]: https://dynamic-rsnz.natlib.govt.nz/newspapers/RMPOST19330408.2.25
+[Phone]: https://about.att.com/newsroom/2019/100_years_dial_phones.html
+[Mailb]: https://about.usps.com/who/profile/history/pdf/mail-collection-boxes.pdf

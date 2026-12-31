@@ -152,8 +152,8 @@ def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun
     if not face: c = s.mix(s.mul(lid, .9), c, t(1.22, 1.02, .98))
     fk = s.mul(s.ramp(s.voro(300), .20, .08), s.ramp(s.noise(35, 2), .50, .66)); c = s.mix(M_(M_(fk, skin_), sun * .8), c, t(.66, .48, .36))
     if freckles: f2 = s.add(s.mul(s.ramp(s.voro(330), .34, .20), s.ramp(s.noise(60, 2), .40, .54)), s.mul(s.ramp(s.voro(520), .30, .16), s.ramp(s.noise(80, 2), .42, .56))); where = s.n('Clamp', 0, Value=P_(M_(nz, .75), M_(chk, 1.05)), Min=0., Max=1.); c = s.mix(M_(M_(f2, where), freckles), c, t(.56, .37, .26))
-    mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(s.mul(mole, .75), c, t(.30, .18, .14))
-    spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(s.mul(spot, .45), c, t(1.0, .52, .44))  # a few small blemishes
+    mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(M_(M_(mole, skin_), .75), c, t(.30, .18, .14))
+    spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(M_(M_(spot, skin_), .45), c, t(1.0, .52, .44))  # a few small blemishes
     hs = s.voro(2350, rnd=1.); hair = s.mul(s.ramp(hs, .42, .12), s.ramp(s.noise(700, 3, .7), .34, .62)); sb = s.mul(brd, beard); c = s.mix(s.mul(sb, .44), c, t(.72, .74, .78)); c = s.mix(s.mul(s.mul(sb, hair), .85), c, stubble)  # the shade of a shaved beard is hardly a colour: single hairs under the skin
     c = s.mix(s.mul(s.ramp(P_(sc, dev(n3, .85)), .30, 1.15), .86), c, tuple(np.array(hairc or stubble) * .8)); crack = s.ramp(s.math('ABSOLUTE', P_(s.noise(620, 2, .5, (1., .10, .12), .4), -.5)), .055, .0)
     if lips: pig = s.ramp(P_(lip, dev(n3, .8)), .25, 1.); c = s.mix(M_(M_(pig, P_(.72, P_(dev(n2, .5), M_(crack, -.14)))), .85), c, tuple(np.array(lips) * 1.12))

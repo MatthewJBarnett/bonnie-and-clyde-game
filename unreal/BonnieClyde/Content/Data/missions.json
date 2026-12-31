@@ -53624,8 +53624,8 @@
     "objective": "Get to the ninth key, behind the cabbage crates, without the loaders seeing you",
     "at": {
      "loc": "dallas_market",
-     "dx": 20,
-     "dz": -26
+     "dx": 21,
+     "dz": -33
     },
     "radius": 4,
     "detectors": [
@@ -122345,13 +122345,13 @@
    {
     "type": "goto",
     "at": {
-     "x": -36.2,
-     "z": 840.8,
+     "x": -91,
+     "z": 829,
      "ref": [
-      "front",
+      "back",
       "dallas_station",
       4,
-      40
+      12
      ]
     },
     "objective": "The freight train to the north is leaving. Run beside it and jump on",
@@ -163294,13 +163294,13 @@
    {
     "type": "goto",
     "at": {
-     "x": -36.2,
-     "z": 840.8,
+     "x": -91,
+     "z": 829,
      "ref": [
-      "front",
+      "back",
       "dallas_station",
       4,
-      40
+      12
      ]
     },
     "objective": "Jump on the train behind the station. It goes slowly where the tracks are bad",

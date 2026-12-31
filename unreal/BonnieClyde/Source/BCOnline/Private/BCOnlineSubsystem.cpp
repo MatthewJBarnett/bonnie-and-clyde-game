@@ -445,8 +445,8 @@ FString UBCOnlineSubsystem::GetJoinLine(bool bPrivateNetwork) const
 	}
 	TArray<FString> Mine;
 	FBCLanBeacon::GetOwnAddresses(Mine);
-	const FString* Found = Mine.FindByPredicate([bPrivateNetwork](const FString& One) { return One.StartsWith(TEXT("100.")) == bPrivateNetwork; });
-	if (!Found)
+	const FString* Usable = Mine.FindByPredicate([bPrivateNetwork](const FString& One) { return One.StartsWith(TEXT("100.")) == bPrivateNetwork; });
+	if (!Usable)
 	{
 		return FString();
 	}
@@ -454,7 +454,7 @@ FString UBCOnlineSubsystem::GetJoinLine(bool bPrivateNetwork) const
 	const UNetDriver* Driver = World->GetNetDriver();
 	const TSharedPtr<const FInternetAddr> Local = Driver ? Driver->GetLocalAddr() : nullptr;
 	const int32 Port = Local.IsValid() ? Local->GetPort() : 0;
-	return Code + TEXT("@") + *Found + (Port > 0 && Port != UBCOnlineSettings::Get().GamePort ? FString::Printf(TEXT(":%d"), Port) : FString());
+	return Code + TEXT("@") + *Usable + (Port > 0 && Port != UBCOnlineSettings::Get().GamePort ? FString::Printf(TEXT(":%d"), Port) : FString());
 }
 
 void UBCOnlineSubsystem::CopyJoinLine(bool bPrivateNetwork)

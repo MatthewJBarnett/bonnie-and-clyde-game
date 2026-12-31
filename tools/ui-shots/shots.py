@@ -284,6 +284,8 @@ def crew(g):
     g.hud.Crew.append(S(**{**g.friend.__dict__, 'PlayerId': 3, 'Slot': 2, 'Name': 'Alice', 'CastId': 'buck', 'Place': point((-300, 400)), 'Condition': 'Down', 'Heat': 0.}))
     g.hud.Crew.append(S(**{**g.friend.__dict__, 'PlayerId': 4, 'Slot': 3, 'Name': 'Sam', 'CastId': 'blanche', 'bAway': True, 'AwayLeft': 212., 'Heat': 0.}))
     g.online.IsMuted = lambda i: False
+    g.online.GetAccess = lambda: 'Local'
+    g.online.GetJoinLine = lambda private: 'K7PQM@100.84.12.7' if private else 'K7PQM@192.168.1.20'
     g.services['IBCCombatWorldInterface'] = S(GetFriendlyFire=lambda: True)
 
 

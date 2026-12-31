@@ -37,7 +37,20 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 | Dialogue of the main story: `vo_*`, as far as the credits go | ElevenLabs text to speech, contributor 2's account, credits that are there already | As above | Asked for by Matthew, 31 December 2026. List, voices and rules: `docs/VOICES.md` |
 
 ## Exception: lettering on posters and labels
-About 45 free fonts under the SIL Open Font License in `assets-src/brands/print_fonts` (licence texts in `LICENSES.txt`), used only for posters, labels and small print. Approved by Matthew on 30 December 2026. To undo: redraw with our own lettering in `logos_type.py`. Signs and brand marks use our own letters.
+47 font files of 45 free fonts under the SIL Open Font License in `assets-src/brands/print_fonts` (licence texts in `LICENSES.txt`), used only for posters, labels and small print. Approved by Matthew on 30 December 2026. To undo: redraw with our own lettering in `logos_type.py`. Signs and brand marks use our own letters.
+
+## The page "About this game"
+Words: `src/content/about/about.js`, exported to `Content/Data/about.json`. Who adds something that is not ours adds it there too; `node src/content/about/_check.mjs` compares the fonts and the notice of Unreal Engine.
+The notice stands in Epic's license for the engine ("If a Product you develop under this Agreement has credits, you must place the following notices in the credits", with the current year), read on 31 December 2026 through search results of [a copy on Steam](https://store.steampowered.com/eula/3855380_eula_0) and [a copy of Epic's](https://cdn2.unrealengine.com/unreal-engine-end-user-license-agreement-d2812e10c642.pdf). The [license itself](https://www.unrealengine.com/eula/unreal) could not be opened from here: a person compares the wording once.
+
+### For a person to decide (nothing here is legal advice)
+1. **No license for this repository.** It is public and has no `LICENSE` file, so nobody but the authors may use it, and that is nowhere said. Choose one, or write "All rights reserved". Code and pictures may have different ones.
+2. **Terms for players are missing.** Epic allows sharing a game only under an agreement with the player that excludes Epic's warranties and liability for the engine. Needed before the game goes to anybody outside.
+3. **Engine's own notices.** Third-party notices of the engine lie in its folder `ThirdParty/Licenses`. Somebody who has the engine checks which must go with a packaged game.
+4. **ElevenLabs.** The free plan forbids commercial use and wants "elevenlabs.io" in the title ([their page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). Was a paid plan active on the day of every recording? May the recordings lie in a public repository? The terms for library voices were not found.
+5. **Fonts.** The files were converted to ttf. Some have reserved names, which a changed version may not carry. Keep them, or fetch the original ttf files.
+6. **Lettering from the computer.** Some textures were drawn with FreeFont, Liberation, DejaVu, Carlito, Charter or Inter. The game has only pictures of them, no font files. Name them as thanks, or not?
+7. **Names.** Who wants to be named under "Made by", and how? And does the page say that AI agents worked on the game? Some shops ask for that.
 
 ## Test: MetaHuman for Clyde's face
 **Not now.** Matthew approved it on 30 December 2026; contributor 2 decided on 30 December 2026, 21:45 UTC: **we keep our own faces for now.** No MetaHuman, no test, no probe. It may come up again when they and Matthew want it; agents do not ask again. A test only, compared with our own Clyde on the same portrait stage. Nothing made by it is committed: this repository is public. Terms and facts: `docs/unreal/METAHUMAN.md`. Nobody signs in, creates an account or accepts terms on another person's behalf.

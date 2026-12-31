@@ -27,3 +27,11 @@ def label(binding, pad=False, mac=True):
     key = binding if isinstance(binding, Key) else next((k for b, p, k in rows if b == binding and p == pad), None) or next((k for b, p, k in rows if b == binding), '?')
     digits = dict(zip('One Two Three Four Five Six Seven Eight Nine Zero'.split(), '1234567890'))
     return names.get(key, digits.get(key, str(key)))
+
+
+def bindings():
+    """The rows of the settings page: (binding, gamepad, key, context, whether it can be changed)."""
+    text = open(SOURCE + '/BCCore/Private/BCInputSubsystem.cpp').read()
+    words = dict(re.findall(r'inline const FName (\w+) = TEXT\("(\w+)"\)', open(SOURCE + '/BCCore/Public/BCInputSubsystem.h').read()))
+    return [(words.get(action, action) + suffix, pad == 'true', key, words.get(context, context), push not in ('Mouse', 'Stick', 'Wheel'))
+            for action, suffix, context, push, key, pad in re.findall(r'\{ (?:BCInput::)?(\w+), TEXT\("([^"]*)"\), (?:BCInput::)?(\w+), EPush::(\w+), EKeys::(\w+), (true|false) \}', text)]

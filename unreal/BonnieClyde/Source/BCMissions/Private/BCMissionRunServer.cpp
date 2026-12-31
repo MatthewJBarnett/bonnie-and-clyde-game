@@ -1119,8 +1119,10 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		}
 		if (Event.Target && IsMember(BCMissionWorld::PlayerOf(Event.Target)) && Event.Amount > 0.f)
 		{
+			// From a saved game it is known that somebody was hurt, but not who. Then the list stays empty, and nobody gets the medal.
+			const ABCPlayerState* Victim = !bHurt || HurtOnes.Num() > 0 ? Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)) : nullptr;
 			bHurt = true;
-			if (const ABCPlayerState* Victim = Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)))
+			if (Victim)
 			{
 				HurtOnes.AddUnique(Victim->CastId);
 			}

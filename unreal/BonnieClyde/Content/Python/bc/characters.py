@@ -129,7 +129,7 @@ def prepared(path, folder, cast):
     os.makedirs(place, exist_ok=True)
     target = os.path.join(place, os.path.basename(path))
     try:
-        text, problems = people_glb.prepare(path, target, cast, thin=not ready_levels(path))
+        text, problems = people_glb.prepare(path, target, cast, ready_levels(path))
         log('%s: %s' % (os.path.basename(folder), text))
         for problem in problems:
             warn('%s WILL LOOK BALD AT A DISTANCE: %s' % (os.path.basename(folder), problem))
@@ -661,6 +661,10 @@ def steps_of(mesh, name):
     return []
 
 
+# The ten with levels of their own: about 3 and 10 m, and 18 for a third (assets-src/cast/levels.py).
+CAST_SCREEN = [0.6, 0.18, 0.1]
+
+
 # Whose levels the engine has refused, townspeople (True) or pieces of the ten (False): then nobody tries another two thousand times.
 REFUSED = set()
 
@@ -695,13 +699,16 @@ def import_levels(editor, mesh, name, files, materials):
     # The files have no pictures: only now each slot gets its material.
     wear(mesh, materials)
     if ok:
-        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else SCREEN)[:len(files)], False)
+        unreal.BCCharacterTools.set_lod_steps(mesh, [], (PERSON_SCREEN if name == PERSON else CAST_SCREEN)[:len(files)], False)
     return ok
 
 
 def thin_out(mesh, name, files, materials):
     """Lighter versions for people farther away: the ready-made ones when there are any, else one pass of the reducer for most, two for heads and hats."""
     editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
+    if name.startswith('hairlevel') or name.startswith('hair') and not all(people_glb.has_piece(file, name) for file in files):
+        # The lighter hair is a mesh of its own, and the game changes from one to the other with the level of the body.
+        files = ()
     if not editor or editor.get_lod_count(mesh) > 1:
         wear(mesh, materials)
         return

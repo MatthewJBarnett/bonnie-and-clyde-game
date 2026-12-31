@@ -45,6 +45,11 @@ class Settings:
         self.values = {k: float(d) for k, d in re.findall(r'\{ TEXT\("([\w.]+)"\), TEXT\("[^"]*"\), TEXT\("[^"]*"\), TEXT\("(?:[^"\\]|\\.)*"\), [-\d.]+f?, [-\d.]+f?, [-\d.]+f?, ([-\d.]+)', text)}
         self.LastCode = ''
 
+    # The page of the settings: the table and the words are read from the C++
+    def GetValue(self, key, default=0.): return self.values.get(key, default)
+    def GetMax(self, d): return 3. if d.Key == 'gfx.size' else d.Max
+    def Describe(self, d): return self.program.invoke(self.program.functions['UBCUISettings::Describe'], [d], self)
+
 
 def point(m, down=0.):
     """Map metres to the world."""
@@ -70,7 +75,7 @@ class Game:
         self.cast = {k: v['name'] for k, v in by.items()}
         self.toasts, self.subtitles, self.choice, self.shop, self.map = Arr(), Arr(), None, None, None
         self.notes = S(IsAboutCrash=lambda: False)
-        self.offers = False
+        self.offers, self.mission, self.day = False, S(Id=''), 454
         me = S(Player=S(), PlayerId=1, Slot=0, Name='Ruth', CastId='bonnie', bLocal=True, bHost=True, bAway=False, AwayLeft=0., bWeakLine=False, bTalking=False, bHasPlace=True, Place=point((-716, 60)), Yaw=0., Health=1., Condition='Able', BleedOut=1., Revive=0.,
                bInCar=False, Custody='Free', Heat=0., Money=61240, Ping=0, bWaypoint=False, Waypoint=V(0, 0, 0), Said='')
         friend = S(**{**me.__dict__, 'PlayerId': 2, 'Slot': 1, 'Name': 'Walter', 'CastId': 'clyde', 'bLocal': False, 'bHost': False, 'Place': point((-740, 48)), 'Yaw': 80., 'Health': .7, 'Ping': 38})
@@ -81,8 +86,8 @@ class Game:
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
                      Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
-                     ClockText='Monday 29 May 1933, 9:05', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
-        self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: '31 December, 21:40 (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
+                     ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
+        self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
                         GetStatusText=lambda: '')
         self.services['IBCMissionsInterface'] = S(GetFame=lambda: 12., GetSympathy=lambda: 54., GetMissionView=self.job)
         self.services['IBCMinigameService'] = S()
@@ -90,7 +95,7 @@ class Game:
 
     def saves(self, out):
         a = out.get() if hasattr(out, 'get') and hasattr(out, 'put') else out
-        a.append(S(Id='a', Title='Monday 29 May 1933', Place='Grapevine', bCanLoad=True, bHasMap=True, Access='Code', HoursPlayed=1.4, Players=Arr(['Ruth', 'Walter']), bFromAnotherHost=False))
+        a.append(S(Id='a', Title='Monday, May 29, 1933', Place='Grapevine', bCanLoad=True, bHasMap=True, Access='Code', HoursPlayed=1.4, Players=Arr(['Ruth', 'Walter']), bFromAnotherHost=False))
 
     def job(self, who, out):
         if self.hud.bObjective:
@@ -106,7 +111,9 @@ class Game:
     def GetMap(self): return self.map
     def GetPage(self): return self.page
     def GetStill(self): return None
-    def GetPlayWorld(self): return S()
+    def GetMission(self): return self.mission
+    def GetWorld(self): return self.GetPlayWorld()
+    def GetPlayWorld(self): return S(GetGameState=lambda: S(GetDateDay=lambda: self.day, GetDateOfDay=lambda d: d))
     def GetController(self): return S()
     def GetLocalState(self): return self.player
     def GetNotes(self): return self.notes
@@ -133,7 +140,7 @@ class Game:
         jobs = jobs if isinstance(jobs, list) else jobs['missions']
         pick = {m['id']: m for m in jobs}
         rows = []
-        for id_, state, date, history in (('bk_grapevine', 'Active', '29 May 1933', ''), ('sm_showbiz_hour', 'Open', 'Offered on 29 May 1933', ''), ('sm_bounty_dead_only', 'Open', 'Offered on 29 May 1933', ''), ('gv_opening', 'Done', '29 May 1933', '')):
+        for id_, state, date, history in (('bk_grapevine', 'Active', 'May 29, 1933', ''), ('sm_showbiz_hour', 'Open', 'May 29, 1933', ''), ('sm_bounty_dead_only', 'Open', 'May 29, 1933', ''), ('gv_opening', 'Done', 'May 29, 1933', '')):
             m = pick.get(id_)
             if m:
                 giver = m.get('giver') or {}
@@ -259,9 +266,55 @@ def mappage(g):
     g.hud.Crew.append(g.friend)
 
 
+def newspaper(g):
+    """The morning after, in the words of news.json."""
+    g.day = 455
+    fill = {'place': 'the Home Bank of Grapevine', 'amount': '$610', 'day': 'Monday', 'robbers': 'A man and a woman', 'n': 'two', 'o': 'Bonnie Parker and Clyde Barrow'}
+    rows = [n for n in bucket('news') if n.get('paperName') == 'The Dallas Dispatch' and n.get('body')]
+    pick = [n for n in rows if n['id'] == 'news_disp_bank_crowd'] + [n for n in rows if n['event'] == 'quiet' and (n.get('when') or {}).get('from', '1930') <= '1933-05' < (n.get('when') or {}).get('before', '1940')][:6]
+    words = lambda t: re.sub(r'\{(\w+)\}', lambda m: fill.get(m[1], m[1]), t)
+    news = Arr(S(Headline=words(n['headline']), Body=words(n['body'])[:1].upper() + words(n['body'])[1:], Paper=n['paperName'], Day=455) for n in pick)
+    news.append(S(Headline='Yesterday', Body='A quiet day.', Paper='The Dallas Dispatch', Day=454))
+    g.services['IBCLifeInterface'] = S(GetNews=lambda paper, most, out: out.extend(news))
+
+
+def crew(g):
+    pause(g)
+    g.friend.bHasPlace, g.friend.Heat = True, 1.4
+    g.hud.Crew.append(S(**{**g.friend.__dict__, 'PlayerId': 3, 'Slot': 2, 'Name': 'Alice', 'CastId': 'buck', 'Place': point((-300, 400)), 'Condition': 'Down', 'Heat': 0.}))
+    g.hud.Crew.append(S(**{**g.friend.__dict__, 'PlayerId': 4, 'Slot': 3, 'Name': 'Sam', 'CastId': 'blanche', 'bAway': True, 'AwayLeft': 212., 'Heat': 0.}))
+    g.online.IsMuted = lambda i: False
+    g.services['IBCCombatWorldInterface'] = S(GetFriendlyFire=lambda: True)
+
+
+def result(g, failed=False):
+    m = next(m for m in bucket('missions') if m['id'] == 'bk_grapevine')
+    g.hud.Crew.append(g.friend)
+    medals = Arr(S(Text=t['text'], bWon=i in (1, 3)) for i, t in enumerate(m['medals']))
+    g.mission = S(Id=m['id'], Title=m['title'], Date='May 29, 1933', Giver='', Text=m.get('epilogue') or '', bFinished=not failed, bFailed=failed, bCanPass=failed, bCanAnswer=True, Medals=Arr() if failed else medals, Revision=1, Ready=Arr([2]) if failed else Arr(),
+                  LineNames=Arr(['Try again', 'Decided in'] if failed else ['Cash', 'Time', 'Dead']), LineValues=Arr(['1 of 2', '0:24'] if failed else ['$610', '12:41', '0']))
+    if failed:
+        g.mission.Text = 'Clyde was arrested.'
+
+
+def offer(g):
+    m = next(m for m in bucket('missions') if m['id'] == 'sm_showbiz_hour')
+    result(g)
+    g.mission.__dict__.update(Title=m['title'], Text=m['blurb'], Giver='', bFinished=False, LineNames=Arr(), LineValues=Arr(), Medals=Arr(S(Text=t['text'], bWon=False) for t in m.get('medals', [])), Ready=Arr([2]))
+
+
+def epilogue(g):
+    g.day = 813
+    g.services['IBCRippleInterface'] = S(GetEpilogue=lambda out: out.extend([r['line'] for r in bucket('ripples') if r.get('record') == 'return' and r.get('line')][:5]))
+
+
+# What a page looks like after somebody did something on it: its own variables, before it is built once more
+LATER = {'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
 PAGES = {
     'title': ('Title', title, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
-    'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK)}
+    'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
+    'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
+    'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}
 
 
 def scale_of(high, wide):
@@ -281,7 +334,11 @@ def draw(name, size):
     w = World(g)
     p = Program(w)
     w.program = p
-    for f in ('BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp'):
+    g.settings.program = p
+    header = open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read()
+    p.read(re.sub(r'UPROPERTY\([^)]*\)', '', re.search(r'struct BCCORE_API FBCUIArticle\n\{.*?\n\};', header, re.S)[0]))
+    p.read(re.search(r'struct FBCSettingDef\n\{.*?\n\};', open(UI + '/BCUISettings.h').read(), re.S)[0])
+    for f in ('BCUISettings.cpp', 'BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPagesSettings.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp'):
         if os.path.exists(f'{UI}/{f}'):
             p.read(open(f'{UI}/{f}').read())
     P = Painter(*size, scale_of(size[1], size[0]), back)
@@ -292,6 +349,9 @@ def draw(name, size):
         page = next(x for x in (p.invoke(p.functions[f], [kind, g], None) for f in makers) if x is not None)
         # The button that has the keys when the page opens
         w.done(page)
+        if name in LATER:
+            page.__dict__.update(LATER[name], LastKey='')
+            p.invoke(p.method(page, 'Rebuild')[0], [], page)
         first = p.invoke(p.method(page, 'FindFocus')[0], [], page)
         if first is not None and kind not in ('Note', 'Map'):
             first.focus = True

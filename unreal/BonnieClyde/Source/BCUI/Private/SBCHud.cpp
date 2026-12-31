@@ -60,6 +60,8 @@ namespace BCWeapons
 namespace
 {
 	const FLinearColor Shade(0.f, 0.f, 0.f, 0.55f);
+	/** Room between the small map and the lower edge of the screen: health, the street, the day and the hour. */
+	const float UnderMap = 108.f;
 
 	FLinearColor ToneColour(EBCUITone Tone)
 	{

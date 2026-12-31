@@ -462,7 +462,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bStory ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
@@ -1107,32 +1107,35 @@ namespace
 			const FBCHudData& Hud = UI()->GetHud();
 			const bool bHost = Online && Online->GetState() == EBCOnlineState::Hosting;
 
-			const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+			const TSharedRef<SScrollBox> List = Scroll();
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
 				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. Their spot is saved for another %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
 					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString::Printf(TEXT("Health %d%%"), FMath::RoundToInt32(Member.Health * 100.f));
-				const FString Where = Member.bLocal ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
-				const FString Line = Member.bLocal || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
+				const FString Where = Member.bLocal || Member.bAway ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
+				const FString Line = Member.bLocal || Member.bAway || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
+				TSharedPtr<SVerticalBox> About;
 				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[ Picture(HasPicture(FName(*(TEXT("p_") + Member.CastId.ToString()))) ? FName(*(TEXT("p_") + Member.CastId.ToString())) : FName(TEXT("i_person")), 64.f, 80.f, Member.bAway ? FLinearColor(0.5f, 0.5f, 0.5f) : FLinearColor::White) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f).VAlign(VAlign_Center)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Picture(HasPicture(FName(*(TEXT("p_") + Member.CastId.ToString()))) ? FName(*(TEXT("p_") + Member.CastId.ToString())) : FName(TEXT("i_person")), 64.f, 80.f, Member.bAway ? FLinearColor(0.5f, 0.5f, 0.5f) : FLinearColor::White) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 4.f, 10.f, 0.f).VAlign(VAlign_Top)
 					[
 						SNew(SBorder).BorderImage(Brush(TEXT("i_partner"))).BorderBackgroundColor(CrewColour(Member.Slot)).Padding(FMargin(11.f, 7.f))[ Words(FString::FromInt(Member.Slot + 1), EFace::Bold, 13.f, Cream) ]
 					]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+					+ SHorizontalBox::Slot().FillWidth(1.f)
 					[
-						SNew(SVerticalBox)
+						SAssignNew(About, SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Member.Name + (Member.bLocal ? TEXT(" (you)") : TEXT("")) + (Member.bHost ? TEXT(", host") : TEXT("")), EFace::Bold, 17.f) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(UI()->GetCastName(Member.CastId) + TEXT(".  ") + Condition + Where + Line, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Money(Member.Money) + (Member.Heat > 0.1f ? FString::Printf(TEXT(",  wanted by the police: %d of 5"), FMath::CeilToInt32(Member.Heat)) : FString()), EFace::Text, 13.f) ]
 					];
 				if (!Member.bLocal && Online)
 				{
+					// Under the words: beside them there is no room for three buttons.
+					const TSharedRef<SHorizontalBox> Deeds = SNew(SHorizontalBox);
 					if (!Member.bAway && Member.bHasPlace && FVector::Dist(Member.Place, Hud.Place) > 15000.0)
 					{
-						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
 							TextButton(FName(TEXT("goto"), PlayerId + 1), TEXT("Go to this friend"), [Weak, PlayerId]()
 							{
@@ -1144,21 +1147,24 @@ namespace
 							}, true, EBCButton::Line, 13.f)
 						];
 					}
-					const bool bMuted = Online->IsMuted(PlayerId);
-					Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
-					[
-						TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
-						{
-							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+					if (!Member.bAway)
+					{
+						const bool bMuted = Online->IsMuted(PlayerId);
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						[
+							TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
 							{
-								Service->SetMuted(PlayerId, !bMuted);
-							}
-							RebuildLater();
-						}, true, EBCButton::Line, 13.f)
-					];
+								if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+								{
+									Service->SetMuted(PlayerId, !bMuted);
+								}
+								RebuildLater();
+							}, true, EBCButton::Line, 13.f)
+						];
+					}
 					if (bHost)
 					{
-						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
 							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Press again to remove") : TEXT("Remove from the game"), [this, Weak, PlayerId]()
 							{
@@ -1176,12 +1182,13 @@ namespace
 							}, true, EBCButton::Line, 13.f)
 						];
 					}
+					About->AddSlot().AutoHeight().Padding(-8.f, 0.f, 0.f, 0.f)[ Deeds ];
 				}
-				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Row ];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)[ Row ];
 			}
-			for (int32 Free = Hud.Crew.Num(); Free < 6; ++Free)
+			if (const int32 Free = 6 - Hud.Crew.Num(); Free > 0)
 			{
-				List->AddSlot().AutoHeight().Padding(74.f, 1.f, 0.f, 1.f)[ Words(TEXT("Open spot for a friend"), EFace::Text, 13.f, Faded) ];
+				List->AddSlot().Padding(0.f, 4.f, 0.f, 0.f)[ Words(Free == 1 ? FString(TEXT("One more friend can join.")) : FString::Printf(TEXT("%d more friends can join."), Free), EFace::Text, 13.f, Faded) ];
 			}
 
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
@@ -1315,6 +1322,10 @@ namespace
 					+ SHorizontalBox::Slot().AutoWidth()[ Words(Mission.LineValues[Index], EFace::Bold, 15.f) ]
 				];
 			}
+			if (Mission.LineNames.Num() > 0 && Mission.Medals.Num() > 0)
+			{
+				Page->AddSlot().AutoHeight().Padding(0.f, 6.f)[ SNullWidget::NullWidget ];
+			}
 			for (const FBCUIMedal& Medal : Mission.Medals)
 			{
 				Page->AddSlot().AutoHeight().Padding(60.f, 4.f, 60.f, 0.f)
@@ -1380,7 +1391,9 @@ namespace
 			}
 			Answers->AddSlot().FillWidth(1.f)[ SNullWidget::NullWidget ];
 			SetFirst(TEXT("yes"));
-			return Sheet(860.f, 780.f, FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
+			// As high as what stands on it: half a page of empty paper looks like something is missing.
+			const float Rows = 24.f * static_cast<float>(Mission.LineNames.Num()) + 32.f * static_cast<float>(Mission.Medals.Num()) + 28.f * static_cast<float>(FMath::DivideAndRoundUp(Mission.Text.Len(), 70));
+			return Sheet(860.f, FMath::Clamp(410.f + Rows * GetTextScale(), 520.f, 860.f), FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
 		}
 
 	private:

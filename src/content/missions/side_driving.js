@@ -17,7 +17,7 @@ const DRAIN=road('dallas_boxing',-70,30);
 const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'driving',date:'March 1932',
  giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:0,heatMax:2},
  blurb:'A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.',
- setup:{hour:21,weather:'clear'},
+ setup:{hour:22,weather:'clear'},
  spawn:[res('tully','worker','Tully Banks','tully_banks',at('west_dallas_scrap',2,1),{behavior:'work'})],
  stages:[
   {type:'dialogue',with:'tully',lines:[

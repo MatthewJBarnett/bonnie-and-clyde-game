@@ -184,14 +184,14 @@ def save(project, steps):
 
 # ================================================================ how a person is dressed
 # These functions decide what a person looks like. As long as they stay the same nobody is dressed again, whatever else changes in the two files.
-DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'allow_on_people', 'instance_for', 'living', 'dress', 'ready_hat', 'steps_of', 'import_levels', 'wear', 'thin_out', 'part_name', 'build_body',
+DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'allow_on_people', 'instance_for', 'living', 'dress', 'ready_hat', 'steps_of', 'CAST_SCREEN', 'import_levels', 'wear', 'thin_out', 'part_name', 'build_body',
                          'FACES', 'PERSON', 'PERSON_SCREEN', 'SCREEN', 'ONE_MESH'],
              materials=['person', 'face_place'])
 
 
 # Older versions whose people look exactly like those of the newer one on the left. Whoever changes a function of DRESS gets a new number, and everybody is dressed again:
 # forty minutes. When only the way changed and not the look, write the old number behind the new one:  python3 Content/Python/build_inputs.py look
-SAME_LOOK = {'9417627043535825': ('fde0226f02bd5298', '9296886f3041d1ad', '8a518dc7b9074b50')}
+SAME_LOOK = {'e5575d55a6822476': ('9417627043535825', 'fde0226f02bd5298', '9296886f3041d1ad', '8a518dc7b9074b50')}
 
 
 def dress_key(read):

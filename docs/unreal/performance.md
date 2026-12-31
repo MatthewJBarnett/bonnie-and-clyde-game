@@ -446,21 +446,21 @@ A minute of play is an hour of the game, so four hours are ten days. Everything 
 ## 16. What a face may cost: for whoever makes people (31 December 2026)
 For 60 pictures a second on an M5 Max with thirty people in view, two of them in close talk: about 3.5 ms of the graphics chip and 3 ms of the game thread. Limits, reckoned from one measurement (ten players at 560,000 to 710,000 triangles: +5.8 ms of the chip, +2.0 with lighter ones) and from the files of today; nothing measured with the new faces. "Now": Clyde 390,000, Bonnie 437,000, Abner Hobbs 59,600 / 22,000 / 6,800. Distances at 90 degrees, a person of 1.80 m.
 
-| | The ten, close: to 2.4 m | to 5 m | to 13 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
-|---|---|---|---|---|---|---|---|
-| **Triangles, whole person** | 250,000 | 60,000 | 25,000 | 10,000 | 65,000 | 20,000 | 6,000 |
-| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 8,000 | 3,000 | 20,000 | 7,000 | 2,000 |
-| brows, lashes: single hairs | 20,000 | 4,000 | painted | painted | 5,000 | 1,200 | painted |
-| hair of the head, beard, moustache: cards | 60,000 | 15,000 | 7,000 | 3,000 | 10,000 | 3,000 | 1,000 |
-| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 10,000 | 4,000 | 30,000 | 9,000 | 3,000 |
-| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 12 | 8 | 6 | 10 | 8 | 5 |
-| **Shapes**, on head and teeth only | 9, at most 20 | the same | the same 9 | none | 17, at most 20 | the same | none |
-| **Bones** | 56 for everybody, never another one | | | | 56 | | |
-| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it | | | 2048 | by itself | |
-| face, roughness; body and hands | 2048 | | | | 1024 | | |
-| large clothes / shoes, belt, tie, hat | 2048 / 1024 | | | | 1024 / 512 | | |
-| hair / iris | 1024 / 1024 | | | | 1024 / 512 | | |
-| **Memory for pictures, one person** | 140 MB | 35 | 9 | 3 | 40 MB | 10 | 2 |
+| | The ten, close: to 3 m | to 10 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
+|---|---|---|---|---|---|---|
+| **Triangles, whole person** | 250,000 | 60,000 | 12,000 | 65,000 | 20,000 | 6,000 |
+| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 4,000 | 20,000 | 7,000 | 2,000 |
+| brows, lashes: single hairs | 20,000 | 4,000 | few or painted | 5,000 | 1,200 | painted |
+| hair of the head, beard, moustache | 60,000, cards | 15,000, cards | 2,000, one closed shell | 10,000, cards | 3,000 | 1,000 |
+| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 6,000 | 30,000 | 9,000 | 3,000 |
+| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 12 | 8 | 10 | 8 | 5 |
+| **Shapes**, on head and teeth only | 9, at most 20 | the same | none | 17, at most 20 | the same | none |
+| **Bones** | 56 for everybody, never another one | | | 56 | | |
+| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it | | 2048 | by itself | |
+| face, roughness; body and hands | 2048 | | | 1024 | | |
+| large clothes / shoes, belt, tie, hat | 2048 / 1024 | | | 1024 / 512 | | |
+| hair / iris | 1024 / 1024 | | | 1024 / 512 | | |
+| **Memory for pictures, one person** | 140 MB | 35 | 9 | 40 MB | 10 | 2 |
 
 - **Hair is cards** for everybody. Strands only for the ten, one or two heads in a close talk, 1.5 to 2.5 ms: later, and the cards stay for all other distances. At most three cards over each other: what is cut out costs again for each layer.
 - **Painted, always:** pores, wrinkles, freckles, stubble, veins, the folds and seams of clothes. **Geometry** only where the outline shows it: nose, lids and their rims, lips, ears, collar, lapels, the shoulders of a padded jacket.

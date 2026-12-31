@@ -1,5 +1,6 @@
 """The part of Unreal and Slate that the pages use, just enough to lay them out and draw them. The numbers all come from the C++."""
 import copy as copying
+import datetime
 import functools
 import math
 import os
@@ -261,6 +262,11 @@ class Geometry:
 
     def ToPaintGeometry(self, size=None, at=None, turn=None, pivot=None):
         return S(size=size or V(self.w, self.h), at=at or V(0, 0), turn=turn or 0.)
+
+
+def keys_of_the_game():
+    import keys
+    return Arr(S(Binding=b, Context=c, bGamepad=p, Key=Key(k), bCanChange=o) for b, p, k, c, o in keys.bindings())
 
 
 class World:
@@ -568,6 +574,9 @@ class World:
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
+            'FChar::ToUpper': lambda c: c.upper(), 'BCDates::OfDay': lambda day: datetime.datetime(1932, 3, 1) + datetime.timedelta(days=day), 'BCDates::Text': lambda d: f'{d:%B} {d.day}, {d.year}', 'BCDates::LongText': lambda d: f'{d:%A}, {d:%B} {d.day}, {d.year}',
+            'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: None, 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
+            'UBCGameUserSettings::Get': lambda: S(UsesHardwareRayTracing=lambda: True, UsesMegaLights=lambda: True, UsesStrandHair=lambda: False), 'UBCInputSubsystem::Get': lambda c: S(GetBindings=keys_of_the_game),
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})
         for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale'):
             n['BCStyle::' + name] = n[name]

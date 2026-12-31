@@ -28,7 +28,7 @@ class Cut:
     def flow(s, S, N, R, t):
         left = (R[:, 0] > s.part)[:, None]; d = s.side(S)[:, None]; back = ss(-.03, .04, S[:, 1])[:, None]; sg = np.where(left, 1., -1.)
         if s.long:
-            fr = ss(-.05, -.10, S[:, 1])[:, None]; f = np.concatenate([sg * (1 - d) * (1 - .6 * back), .30 + .55 * fr + .1 * d, -.35 - .9 * d - .6 * back], 1)
+            fr = ss(-.05, -.10, S[:, 1])[:, None]; hang = 1. if s.kind in ('bob', 'waves') else 0.; low = ss(s.L['ear'][2] + .020, s.L['mouth'][2], S[:, 2])[:, None]; f = np.concatenate([sg * (1 - d) * (1 - .6 * back), .30 + .55 * fr * (1 - hang * d) + .1 * d - hang * d * (.36 + .55 * low * (1 - back)), -.35 - .9 * d - .6 * back], 1)  # a bob hangs over the top of the ear and turns forward at its ends
             if s.kind == 'pinned': f = np.concatenate([sg * (1 - d) * .35 - S[:, :1] * 6 * back, 1.0 - .8 * back, -.25 - .55 * d - .5 * back], 1)
             fore = s.ez + s.p.hairline['fore']; fm = (ss(fore + .016, fore + .002, S[:, 2]) * ss(-.045, -.070, S[:, 1]) * ss(.080, .066, np.abs(S[:, 0])))[:, None]; f = nrm(f) * (1 - fm) + np.concatenate([sg * .85, 1.2 + 0 * sg, .45 + 0 * sg], 1) * fm * 1.4  # off the face
             w = np.sin(S[:, 2] * {'bob': 190, 'waves': 170, 'curls': 330, 'pinned': 210}[s.kind] + 1.3 * np.sin(S[:, 1] * 40) + S[:, 0] * 25)[:, None] * s.wave; return nrm(f) + w * np.stack([-N[:, 1], N[:, 0], 0 * N[:, 0]], 1)
@@ -38,15 +38,15 @@ class Cut:
 
 def relief(p, K, o, rest):
     """folds, pads and tendons (sculpt.py), on the outside only: not in the mouth, not behind the lids"""
-    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); h = sculpt.offsets(p, rest, N, K.get('sculpt')) * ok; fig.set_attr(me, 'mD', np.repeat((np.clip((-h - .00025) / .0011, 0, 1) * ss(p.L['chin'][2] - .030, p.L['chin'][2] - .005, rest[:, 2]))[:, None], 4, 1)); return N * h[:, None]
+    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); h = sculpt.offsets(p, rest, N, K.get('sculpt')) * ok; deep = np.clip((-h - .00025) / .0011, 0, 1) * ss(p.L['chin'][2] - .030, p.L['chin'][2] - .005, rest[:, 2]); up, lo = fig.lid_edges(p, rest); fig.set_attr(me, 'mD', np.stack([deep, up, lo, 0 * up], 1)); return N * h[:, None]
 
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & ((xc < .092 * k) | (zc > p.B_['neck'][1][2] + .035 * k)))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
-    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .45 + A(tip) * .80), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.012, .008, .006), .5), .92 * K.get('lash', 1)))
-    line = [(.0122, .0126, .0018), (.021, .0150, .0027), (.031, .0174, .0024), (.041, .0183, .0015), (.0530, .0150, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(640 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
+    surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
+    line = [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: ear = [i for i, f in enumerate(sel) if p.ear[f].max() == 0]; hs = fig.Surface(p, [sel[i] for i in ear])  # long hair passes over the ears

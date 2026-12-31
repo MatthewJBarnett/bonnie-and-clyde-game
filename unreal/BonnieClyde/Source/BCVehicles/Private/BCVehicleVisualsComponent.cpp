@@ -5,6 +5,7 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCModelAsset.h"
+#include "BCTeamComponent.h"
 #include "BCVehicle.h"
 #include "BCVehicleEffects.h"
 #include "BCVehicleEffectsAsset.h"
@@ -213,6 +214,7 @@ void UBCVehicleVisualsComponent::Build()
 	{
 		Height = 0.f;
 	}
+	BuildTeam();
 
 	// The lighter car of the game, or the full one of the photographs when nobody has made a lighter one.
 	FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Model.ToString() + TEXT("_lite"));
@@ -292,6 +294,21 @@ void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Model)
 		{
 			AddPiece(*Mesh, Part.Name);
 		}
+	}
+}
+
+void UBCVehicleVisualsComponent::BuildTeam()
+{
+	const bool bWants = GetVehicle()->GetSpec().bHorse && GetNetMode() != NM_DedicatedServer;
+	if (Team && !bWants)
+	{
+		Team->DestroyComponent();
+		Team = nullptr;
+	}
+	else if (!Team && bWants)
+	{
+		Team = NewObject<UBCTeamComponent>(GetOwner(), NAME_None, RF_Transient);
+		Team->RegisterComponent();
 	}
 }
 
@@ -428,6 +445,17 @@ EBCPart UBCVehicleVisualsComponent::FindPart(const UActorComponent* Component) c
 bool UBCVehicleVisualsComponent::HasPart(EBCPart Part) const
 {
 	return FindMain(Part) != nullptr;
+}
+
+UStaticMeshComponent* UBCVehicleVisualsComponent::FindNamedPart(const TCHAR* Name) const
+{
+	const FPiece* Piece = Art ? Pieces.FindByPredicate([Name](const FPiece& Item) { return Item.Name == Name; }) : nullptr;
+	return Piece ? Piece->Mesh.Get() : nullptr;
+}
+
+bool UBCVehicleVisualsComponent::GetMark(FName Name, FTransform& OutPose) const
+{
+	return Art && Art->GetSocketTransform(Name, OutPose);
 }
 
 FTransform UBCVehicleVisualsComponent::GetPartTransform(EBCPart Part) const

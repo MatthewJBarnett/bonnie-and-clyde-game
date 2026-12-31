@@ -18,7 +18,7 @@ All open boxes of this page were checked and stand only here now. What is not he
 - [x] (600 m it is) `bc/world.py`: `LOADING_RANGE` is 60000 (600 m); section 10 of `performance.md` calculates with 800 m and says "left at 800". One of the two is wrong: world integrator and performance engineer.
 - [ ] (Performance engineer, only after `Scripts/perf_passes.sh` has run; no measurement is known yet) `DefaultBCEnvironment.ini`, Ultra: `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0, `ReflectionBounces` 2 to 1, `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`. About 1 ms.
 - [ ] Measure: 178 pages of signs up to 4096 (22 MB each at full size), 4900 components. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
-- [ ] (Contributor 2) Mules or horses: `st_04` has two to lead (today a run on foot, which works), `wagon` needs two at its tongue, with reins, and its driver a clip for them.
+- [ ] (Contributor 2) Mules or horses: `st_04` has two to lead (today a run on foot, which works), `wagon` needs two at its tongue, with reins, and its driver a clip for them. **The wagon's half is written, not compiled** (`vehicles.md`, "The team"; driver: `character.md`); `st_04` is open.
 - [ ] Seats of `bus` and `wagon`: from the sockets, never looked at.
 - [x] Named townspeople of the other towns: all 114 residents have a body on the art branches.
 

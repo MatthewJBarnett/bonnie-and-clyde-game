@@ -254,7 +254,13 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 		{
 			if (Screen->GetPage() == EBCUIPage::Cast)
 			{
-				Screen->ClosePage(EBCUIPage::Cast);
+				// Nobody chooses a character in no time: two seconds, as a quick player. The dark is measured from there.
+				CastSince = CastSince > 0.0 ? CastSince : FPlatformTime::Seconds();
+				if (FPlatformTime::Seconds() - CastSince > 2.0)
+				{
+					Screen->ClosePage(EBCUIPage::Cast);
+					CastSince = 0.0;
+				}
 			}
 			Measured[0] = FPlatformTime::Seconds();
 			return EResult::Going;

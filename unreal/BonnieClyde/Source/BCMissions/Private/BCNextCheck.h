@@ -89,6 +89,8 @@ private:
 	/** One conversation of each kind from E to the end: a resident, a passer-by, the marshal, the partner, the first talk and a question of a job. BCNextCheckTalk.cpp */
 	EResult Talk();
 	APawn* FindSpeaker() const;
+	/** Those of the town who stand in its street by day and are not there. Empty when everybody is. */
+	FString MissingNamed() const;
 	void NextTalk();
 	void TalkFault(const FString& What);
 	/** One more line in talk.txt. */
@@ -214,6 +216,8 @@ private:
 	double TitleFrom = -1.0;
 	double TitleTo = -1.0;
 	double SkipTook = -1.0;
+	/** Since when the page of the characters is open; 0 when it is not. */
+	double CastSince = 0.0;
 	/** Step talk. */
 	int32 TalkKind = 0;
 	int32 TalkTimes = 0;

@@ -109,7 +109,7 @@ public:
 	ABCNPCCharacter* Promote(int32 Person);
 	APawn* PromoteOnRay(const FVector& Start, const FVector& End, float Radius);
 	/** Any machine. The first figure on a line, or INDEX_NONE. */
-	int32 FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const;
+	int32 FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint, const TArray<int32>& Without = TArray<int32>()) const;
 	void PromoteInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople);
 	void Demote(ABCNPCCharacter* Character);
 	/** Would walk on as a passer-by from the same place, so nobody can notice the change. */

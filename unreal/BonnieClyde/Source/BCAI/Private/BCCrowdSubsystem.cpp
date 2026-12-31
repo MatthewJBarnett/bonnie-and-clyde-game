@@ -1259,12 +1259,26 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 
 APawn* UBCCrowdSubsystem::PromoteOnRay(const FVector& Start, const FVector& End, float Radius)
 {
-	FVector Point;
-	const int32 Best = IsServer() ? FindOnRay(Start, End, Radius, Point) : INDEX_NONE;
-	return Best != INDEX_NONE ? Promote(Best) : nullptr;
+	// The nearest cannot always become a person, for instance when no ground is loaded under them. Then the next one behind, three at most.
+	TArray<int32> Tried;
+	while (IsServer() && Tried.Num() < 3)
+	{
+		FVector Point;
+		const int32 Best = FindOnRay(Start, End, Radius, Point, Tried);
+		if (Best == INDEX_NONE)
+		{
+			break;
+		}
+		if (ABCNPCCharacter* Character = Promote(Best))
+		{
+			return Character;
+		}
+		Tried.Add(Best);
+	}
+	return nullptr;
 }
 
-int32 UBCCrowdSubsystem::FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const
+int32 UBCCrowdSubsystem::FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint, const TArray<int32>& Without) const
 {
 	const FVector Middle = (Start + End) * 0.5;
 	TArray<int32> Near;
@@ -1280,7 +1294,7 @@ int32 UBCCrowdSubsystem::FindOnRay(const FVector& Start, const FVector& End, flo
 		FVector OnBody;
 		FMath::SegmentDistToSegmentSafe(Start, End, Feet + FVector(0.0, 0.0, 20.0), Feet + FVector(0.0, 0.0, 170.0), OnRay, OnBody);
 		const double Distance = FVector::DotProduct(OnRay - Start, Along);
-		if (FVector::DistSquared(OnRay, OnBody) < FMath::Square(Radius + 28.0) && Distance < BestAlong)
+		if (FVector::DistSquared(OnRay, OnBody) < FMath::Square(Radius + 28.0) && Distance < BestAlong && !Without.Contains(Person))
 		{
 			BestAlong = Distance;
 			Best = Person;

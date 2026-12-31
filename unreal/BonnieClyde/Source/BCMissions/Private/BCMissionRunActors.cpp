@@ -805,10 +805,13 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 		{
 			if (Wakes > 0 && Now >= Slot.NextThink && BCMissionWorld::DistanceToPlayers(GetWorld(), Slot.Place) < WakeDistance)
 			{
-				// One player talks to the giver while the other stands where the job's people come: they wait until that one looks away, a quarter of a minute at most.
-				if (Members.Num() > 1 && !bTesting && Now - StageSince < 15.0 && Slot.Resident.IsNone() && !Slot.bExact && Slot.Def && Slot.Def->Type == EBCSpawnType::Person
-					&& Slot.Def->At.Slot != EBCPlaceSlot::Inside && BCTestMap::IsTownGame(GetWorld()) && BCMissionWorld::IsSeen(GetWorld(), Slot.Place))
+				// Somebody looks where the job's people come, also through a window: they wait until nobody does, ten seconds at most, fifteen with a friend. A new step does not begin the time again.
+				const double Longest = Members.Num() > 1 ? 15.0 : 10.0;
+				const bool bWaited = Now - StageSince >= Longest || (Slot.SeenSince >= 0.0 && Now - Slot.SeenSince >= Longest);
+				if (!bTesting && !bWaited && Slot.Resident.IsNone() && !Slot.bExact && Slot.Def && Slot.Def->Type == EBCSpawnType::Person && BCTestMap::IsTownGame(GetWorld())
+					&& !IsNeededNow(Slot) && BCMissionWorld::IsSeen(GetWorld(), Slot.Place))
 				{
+					Slot.SeenSince = Slot.SeenSince < 0.0 ? Now : Slot.SeenSince;
 					Slot.NextThink = Now + 0.5;
 					continue;
 				}
@@ -851,6 +854,18 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 			TickOrder(Slot, Now);
 		}
 	}
+}
+
+bool ABCMissionRun::IsNeededNow(const FBCMissionSlot& Slot) const
+{
+	// The scene, the talk or the task of this step is about them: without them nothing goes on.
+	const FBCStageDef* Stage = GetStage();
+	if (Stage && (Stage->Type == EBCStageType::Cutscene || Stage->With == Slot.Key || Stage->Key == Slot.Key))
+	{
+		return true;
+	}
+	// Somebody is about to go in there. Better they come now than by the door, behind the player.
+	return Slot.Def && Slot.Def->At.Slot == EBCPlaceSlot::Inside && BCMissionWorld::DistanceToPlayers(GetWorld(), Slot.Place) < 2000.0;
 }
 
 bool ABCMissionRun::Wake(FBCMissionSlot& Slot)

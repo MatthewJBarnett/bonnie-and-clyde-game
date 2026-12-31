@@ -65,8 +65,9 @@ export const STEPS={
    // Nobody has heard of the lunch pail in this job, so nobody speaks of it: the money is in the drawers.
    // No question and no page. Whoever draws a gun in the bank before the job asks for it is at the money at once (gun). As examiners and by night: only in the big game.
    const talk=without(S('Listen to *Knuckles*'),'So look at the bank first.');
-   return[{...talk,spawn:talk.spawn.map(q=>q.key==='knuckles'?{...q,at:{x:-694.7,z:76},heading:1.81}:q)},
-    {...look,say:undefined,at:F('grapevine_bank',0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),gun:'money'},
+   // The people of the bank come while he talks: by "Go to the bank" the player looks through its windows.
+   return[{...talk,spawn:[...talk.spawn.map(q=>q.key==='knuckles'?{...q,at:{x:-694.7,z:76},heading:1.81}:q),...look.spawn.filter(q=>here.includes(q.key))]},
+    {...look,say:undefined,at:F('grapevine_bank',0,3),spawn:undefined,gun:'money'},
     free(S('Aim at the *guard*'),{checkpoint:true}),
     label('money'),free(rob,{say:undefined,till:'Take the money',onDone:{heat:1.5,flags:{bk_grapevine_door:true}}}),
     S('Get to the *car*'),S('Lose the *police*'),

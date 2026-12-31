@@ -223,7 +223,8 @@ void UBCMissionsComponent::BeginPlay()
 	}
 	Found.SetNumZeroed(FMath::DivideAndRoundUp(GetLibrary().GetCollectibles().Num(), 8));
 	Encounters = MakeShared<FBCEncounterDirector>(*this);
-	ChapterReady = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds;
+	// A new game travels to a new world, where no title page stands: the same short wait there as in ServerSecond.
+	ChapterReady = GetWorld()->GetTimeSeconds() + (BCTestMap::IsTownGame(GetWorld()) ? 1.0 : static_cast<double>(UBCMissionSettings::Get().FirstSeconds));
 	Listen(TEXT("BC.Event.Combat"));
 	Listen(TEXT("BC.Event.Character"));
 	Listen(TEXT("BC.Event.Robbery"));

@@ -9,6 +9,7 @@
 #include "BCGameFramework.h"
 #include "BCRobberySubsystem.h"
 #include "BCTestMap.h"
+#include "BCSight.h"
 #include "BCWalletComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -656,12 +657,22 @@ void UBCEconomySubsystem::ServerStaff()
 			continue;
 		}
 		TArray<const FBCPlace*> Near;
-		Things->GetPlacesNear(Person->GetActorLocation(), 3500.f, Near);
+		// In the small game earlier: from further off fewer windows show the counter.
+		const bool bTown = BCTestMap::IsTownGame(GetWorld());
+		Things->GetPlacesNear(Person->GetActorLocation(), bTown ? 5000.f : 3500.f, Near);
 		for (const FBCPlace* Place : Near)
 		{
 			const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, *Place);
 			if (Budget <= 0 || !Place->bEnter || (!Profile && !BCEconomyTables::FindTrade(this, *Place)) || ClaimedStaff.Contains(Place->Id) || (Missions && Missions->HoldsPlace(Place->Id)) || StaffedUntil.FindRef(Place->Id) > Now || State->FindRobbery(Place->Id) || !IsPlaceOpen(*Place))
 			{
+				continue;
+			}
+			if (bTown && FVector::Dist2D(Person->GetActorLocation(), Place->GetDoorLocation()) > 1500.0 && Place->Marks.ContainsByPredicate([this](const FBCMark& Mark)
+			{
+				return (Mark.Kind == TEXT("work") || Mark.Kind == TEXT("guard") || Mark.Kind == TEXT("stand") || Mark.Kind == TEXT("seat")) && BCSight::IsSeen(GetWorld(), Mark.Location);
+			}))
+			{
+				// Somebody looks in: later. At the door it has to be, better late than an empty counter.
 				continue;
 			}
 			StaffedUntil.Add(Place->Id, Now + 480.0);

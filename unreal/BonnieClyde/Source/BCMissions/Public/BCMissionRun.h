@@ -61,6 +61,8 @@ struct FBCMissionSlot
 	bool bWaitForUs = false;
 	double NextThink = 0.0;
 	double NearSince = -1.0;
+	/** Since when they wait to appear because somebody looks there. */
+	double SeenSince = -1.0;
 	/** People on a path: the shortest distance to the next point so far, and since when it has not become shorter. */
 	double BestGap = -1.0;
 	double BestSince = 0.0;
@@ -388,6 +390,8 @@ private:
 	void TickSlots(float DeltaSeconds);
 	/** False while the ground there has not loaded. */
 	bool Wake(FBCMissionSlot& Slot);
+	/** They come even while somebody looks. */
+	bool IsNeededNow(const FBCMissionSlot& Slot) const;
 	void FillPerson(const FBCMissionSlot& Slot, struct FBCAISpawn& Out) const;
 	AActor* WakePerson(FBCMissionSlot& Slot, const FTransform& Where);
 	AActor* WakeVehicle(FBCMissionSlot& Slot, const FTransform& Where);

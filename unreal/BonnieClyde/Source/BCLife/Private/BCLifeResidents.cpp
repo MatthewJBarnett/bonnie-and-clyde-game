@@ -154,6 +154,19 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 		At = AtWork;
 		Do = TEXT("serve");
 	}
+	if (Hour >= 8.f && Hour < 18.f && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// Their farm and their gin are not in the small game, and besides the storekeeper nobody else of the residents would be met by day.
+		const bool bCora = Resident.Data->Id == TEXT("cora_pritchard");
+		if (bCora || (Resident.Data->Id == TEXT("royce_caldwell") && At == AtWork))
+		{
+			At = bCora ? TEXT("grapevine_store") : TEXT("grapevine");
+			// Out of doors, and in one spot: whoever walks looks for a new corner every ten seconds of play.
+			Do = TEXT("smoke");
+			// Unseen they are simply there, and do not come by car from outside the town.
+			bJump |= !Resident.Body.IsValid();
+		}
+	}
 	if (Do == DoSleep && Resident.AwakeUntil > Time)
 	{
 		Do = DoPorch;

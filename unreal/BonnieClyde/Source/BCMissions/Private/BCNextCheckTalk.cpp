@@ -36,6 +36,8 @@ namespace BCTalkCheck
 	const TCHAR* const Kinds[] = { TEXT("a resident"), TEXT("a passer-by"), TEXT("the marshal"), TEXT("the partner"), TEXT("a job") };
 	const FName LawReason(TEXT("next_check_talk"));
 	const FName Job(TEXT("bk_grapevine"));
+	/** From 8 to 18 o'clock they stand in the street (UBCLifeSubsystem::Plan). */
+	const FName Named[] = { TEXT("cora_pritchard"), TEXT("royce_caldwell") };
 
 	void Collect(const TSharedRef<SWidget>& From, TArray<FString>& Out, int32 Depth)
 	{
@@ -111,6 +113,25 @@ void FBCNextCheck::TalkFault(const FString& What)
 	TalkFaults += (TalkFaults.IsEmpty() ? TEXT("") : TEXT("; ")) + Whole;
 }
 
+FString FBCNextCheck::MissingNamed() const
+{
+	FString Missing;
+	for (const FName Id : BCTalkCheck::Named)
+	{
+		bool bThere = false;
+		for (TActorIterator<APawn> It(World()); It && !bThere; ++It)
+		{
+			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
+			bThere = Person && Person->IsAliveAndUp() && Person->GetPersonId() == Id;
+		}
+		if (!bThere)
+		{
+			Missing += (Missing.IsEmpty() ? TEXT("") : TEXT(" and ")) + Id.ToString();
+		}
+	}
+	return Missing;
+}
+
 APawn* FBCNextCheck::FindSpeaker() const
 {
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(World());
@@ -132,7 +153,9 @@ APawn* FBCNextCheck::FindSpeaker() const
 		const bool bResident = Life && Life->IsResident(Person->GetPersonId());
 		const bool bRight = TalkKind == 0 ? bResident && Person->GetAIRole() != EBCAIRole::Police : TalkKind == 1 ? !bResident && Person->GetAIRole() == EBCAIRole::Civilian && Person->GetFaction() == EBCAIFaction::Civilian
 			: TalkKind == 2 ? Person->GetAIRole() == EBCAIRole::Police : TalkKind == 3 ? Person->GetAIRole() == EBCAIRole::Companion : Person->GetPersonName().Contains(TEXT("Doyle"));
-		const double Away = FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation());
+		// The named ones of the street first: the storekeeper has "Shop" and no talk.
+		const bool bNamed = TalkKind == 0 && MakeArrayView(BCTalkCheck::Named).Contains(Person->GetPersonId());
+		const double Away = FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation()) * (bNamed ? 0.01 : 1.0);
 		// Whoever is afraid or fights has no button, and that is right.
 		const EBCAIBehavior Does = Person->GetBehavior();
 		const bool bTalks = TalkKind == 4 || (Does != EBCAIBehavior::Combat && Does != EBCAIBehavior::Flee && Does != EBCAIBehavior::Cower && Does != EBCAIBehavior::Phone && Does != EBCAIBehavior::Surrender);
@@ -266,8 +289,18 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 				People->SpawnNPC(Friend);
 			}
 		}
+		const FString Gone = TalkKind == 0 && T() > 2.0 ? MissingNamed() : FString();
+		if (!Gone.IsEmpty() && T() < 20.0)
+		{
+			// They come when nobody looks.
+			return EResult::Going;
+		}
 		if (T() > 2.0)
 		{
+			if (!Gone.IsEmpty() && !TalkFaults.Contains(Gone))
+			{
+				TalkFault(FString::Printf(TEXT("%s not in the street"), *Gone));
+			}
 			Other = FindSpeaker();
 			if (Other)
 			{

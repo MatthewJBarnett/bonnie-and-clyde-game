@@ -2317,29 +2317,7 @@
        "resident": "knuckles_doyle",
        "essential": true,
        "heading": 1.81
-      }
-     ]
-    },
-    {
-     "type": "goto",
-     "at": {
-      "x": -715,
-      "z": 60,
-      "ref": [
-       "front",
-       "grapevine_bank",
-       0,
-       3
-      ]
-     },
-     "objective": "Go to the *bank*",
-     "radius": 5,
-     "checkpoint": true,
-     "music": "town",
-     "doors": {
-      "grapevine_bank/vault": "open"
-     },
-     "spawn": [
+      },
       {
        "key": "frye",
        "type": "ped",
@@ -2404,7 +2382,27 @@
        "faction": "civilian",
        "essential": true
       }
-     ],
+     ]
+    },
+    {
+     "type": "goto",
+     "at": {
+      "x": -715,
+      "z": 60,
+      "ref": [
+       "front",
+       "grapevine_bank",
+       0,
+       3
+      ]
+     },
+     "objective": "Go to the *bank*",
+     "radius": 5,
+     "checkpoint": true,
+     "music": "town",
+     "doors": {
+      "grapevine_bank/vault": "open"
+     },
      "gun": "money"
     },
     {

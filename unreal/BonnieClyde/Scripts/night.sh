@@ -19,7 +19,8 @@ case "$MAIN" in "$NIGHT"/*) echo "Please start this from the ordinary checkout, 
 WANTED="${*:-$PARTS}"
 for part in $WANTED; do case " $PARTS " in *" $part "*) ;; *) echo "There is no part $part. There are: $PARTS"; exit 2 ;; esac; done
 if [ -e "$NIGHT" ] && [ ! -f "$NIGHT/.bonnie-night" ]; then echo "$NIGHT is there already and was not made by this script. Set NIGHT to another folder."; exit 2; fi
-OTHERS="$(pgrep -f 'Scripts/(second_mac|by_time|world|check_next|measure_new|night)\.sh|UnrealEditor.*BonnieClyde.uproject' | grep -vx "$$" | head -n 1)"
+# Only the programs themselves: not a shell in whose text one of these names stands, such as the one that started this.
+OTHERS="$(pgrep -f '^([^ ]*/)?(ba)?sh [^ ]*(second_mac|by_time|world|check_next|measure_new)\.sh|^/[^-]*/UnrealEditor .*BonnieClyde.uproject' | head -n 1)"
 if [ -n "$OTHERS" ]; then
 	echo "Something still builds, or Unreal is open: $(ps -o command= -p "$OTHERS" | cut -c1-120). Please start this again when it has ended."; exit 2
 fi
@@ -27,16 +28,20 @@ export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [
 [ -d "$UE_ROOT" ] || { echo "Unreal was not found. Set UE_ROOT."; exit 2; }
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 mkdir -p "$STATE" "$LOGS" "$BACK" || exit 2
+if [ -f "$STATE/running" ] && kill -0 "$(cat "$STATE/running")" 2>/dev/null; then echo "A night is running already."; exit 2; fi
+echo $$ > "$STATE/running"
 touch "$NIGHT/.bonnie-night"; SUMMARY="$BACK/summary.txt"
 command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 
 # ---------------------------------------------------------------- helpers
-clean() { sed -e "s#$NIGHT#night#g" -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" -e "s#$(hostname -s 2>/dev/null || echo no-such-host)#computer#g"; }
+clean() { sed -e "s#$NIGHT#night#g" -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" -e "s#$(id -F 2>/dev/null | grep . || echo no-such-name)#user#g" -e "s#$(hostname -s 2>/dev/null || echo no-such-host)#computer#g"; }
 free_gb() { df -g "$NIGHT" 2>/dev/null | awk 'NR==2 {print $4}'; }
 aside() { [ ! -e "$1" ] || { mkdir -p "$NIGHT/aside" && mv "$1" "$NIGHT/aside/$(basename "$1")_$(date +%s)_$RANDOM"; }; }
-stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one" "$2"; done; kill "-$2" "$1" 2>/dev/null; }
+tree_of() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do tree_of "$one"; done; echo "$1"; }
+# Whose parent has ended first belongs to nobody any more and would not be found a second time: so all numbers are taken before the first is stopped.
+stop_tree() { local all; all="$(tree_of "$1")"; kill -TERM $all 2>/dev/null; sleep "${PAUSE:-10}"; kill -KILL $all 2>/dev/null; }
 JOB=""
-trap '[ -z "$JOB" ] || { stop_tree "$JOB" TERM; sleep 5; stop_tree "$JOB" KILL; }' EXIT
+trap '[ -z "$JOB" ] || stop_tree "$JOB"' EXIT
 trap 'exit 130' INT TERM
 # limit <minutes> <log> <command...>: 124 when the time was over. Only what was started here is stopped.
 limit() {
@@ -44,7 +49,7 @@ limit() {
 	"$@" > "$log" 2>&1 < /dev/null &
 	JOB=$!
 	while kill -0 "$JOB" 2>/dev/null; do
-		if [ "$(date +%s)" -ge "$end" ]; then stop_tree "$JOB" TERM; sleep "${PAUSE:-10}"; stop_tree "$JOB" KILL; wait "$JOB" 2>/dev/null; JOB=""; return 124; fi
+		if [ "$(date +%s)" -ge "$end" ]; then stop_tree "$JOB"; wait "$JOB" 2>/dev/null; JOB=""; return 124; fi
 		sleep "${BEAT:-3}"
 	done
 	wait "$JOB"; code=$?; JOB=""; return "$code"
@@ -81,6 +86,7 @@ get() {
 		(cd "$NIGHT/repo" && git ls-files -z "unreal/BonnieClyde/Content/Generated" | git update-index -z --skip-worktree --stdin)
 		# Another commit: every part begins anew, and the results of the last one go aside.
 		if [ -n "$COMMIT" ]; then aside "$BACK"; aside "$STATE/lines"; mkdir -p "$BACK"; fi
+		for part in $PARTS; do echo new > "$STATE/$part"; done
 		COMMIT="$new"; echo "$new" > "$STATE/commit"
 	fi
 	line get ok "$(git -C "$NIGHT/repo" log -1 --format='%h %s' | cut -c1-80)"
@@ -107,6 +113,8 @@ assets() {
 	for item in SourceArt Content/Generated Saved/BCImport Saved/BCPeople Saved/bc_characters.json; do
 		mark="$STATE/have_$(echo "$item" | tr '/' '_')"
 		[ -e "$MAIN/$item" ] && [ ! -f "$mark" ] || continue
+		# Through a link the copy would lead back to the files of this checkout.
+		if [ -L "$MAIN/$item" ] || [ -n "$(find "$MAIN/$item" -type l -print 2>/dev/null | head -n 1)" ]; then line assets FAILED "$item is or holds a link to another place, so it cannot be borrowed safely"; return 1; fi
 		# First under another name: a copy that was interrupted must not pass for a whole one.
 		mkdir -p "$(dirname "$GAME/$item")"; aside "$GAME/$item.part"
 		limit 30 "$LOGS/assets.txt" cp -cRp "$MAIN/$item" "$GAME/$item.part" || { line assets FAILED "$item could not be borrowed: $(tail -n 1 "$LOGS/assets.txt" | clean)"; return 1; }

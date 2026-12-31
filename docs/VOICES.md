@@ -457,7 +457,7 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_driving_01` | Neck Hollis | That was a terrible joke. Tell me the end of it again, and I'll get you a free drink. |
 | `sm_robbery_paste` | Clyde, or whoever is there | He let me keep the ring to show it to the family. It says "Forever" on the inside. |
 | `sm_dustbowl_lion` | Augusta Bell | She doesn't let strangers do that. The last one lost his hat, and he was lucky. |
-| `sm_robbery_yoder` | Clem Yoder | One of you robs me, and the other one looks after me. I never had such good customers. |
+| `sm_robbery_yoder` | Clem Yoder | One of you robs me, and the other one takes care of me. I never had such good customers. |
 | `sm_moonshine_corn` | Bonnie, or whoever is there | The bell rang. He's on the path, and he hasn't seen us. |
 | `sm_people_burial` | Sister Odessa | You two have hymn books, so you will sing for us. Choose something Ennis liked. |
 | `sm_bounty_dead_only` | Man in the soup line | He offered me five dollars a day, and he asked if I had any family. Why would he ask me that? |
@@ -466,7 +466,7 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_driving_02` | Hattie Yoder | One of you says left, and the other one says right. Clem and I have done that for thirty years. |
 | `sm_law_alibi` | Market porter | He always whistled on his round. That night he stopped whistling at the north dock. |
 | `sm_driving_04` | Fairgoer | If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins. |
-| `sm_gang_ray_suit` | Anton Lindqvist | One of you is shaking your head, and the other one is nodding. What shall I sew? |
+| `sm_gang_ray_suit` | Anton Lindqvist | One of you is shaking your head, and the other one is nodding. What should I sew? |
 | `sm_dustbowl_rain` | Professor Vane | Don't open that box, please. It contains last Tuesday's weather, and it is still very angry. |
 | `sm_people_general_delivery` | Deacon Slats | Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different. |
 | `sm_moonshine_jake` | Harp Mosley | Your friend reads well. Read them what is on this bottle, and tell them what it does to a man's legs. |

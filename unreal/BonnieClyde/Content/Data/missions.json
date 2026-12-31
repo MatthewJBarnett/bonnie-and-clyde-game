@@ -25328,7 +25328,7 @@
    },
    {
     "type": "choice",
-    "prompt": "A man in the crowd is holding out two dollars. The one who bets and the one who drives must both want it.",
+    "prompt": "A man in the crowd is holding out two dollars. The one who bets and the one who drives both have to want it.",
     "options": [
      {
       "id": "two_race_bet_0",
@@ -43347,7 +43347,7 @@
     "lines": [
      [
       "tailor",
-      "One of you is shaking your head, and the other one is nodding. What shall I sew?"
+      "One of you is shaking your head, and the other one is nodding. What should I sew?"
      ]
     ]
    },
@@ -52445,7 +52445,7 @@
         "at": {
          "spawn": "porters_0"
         },
-        "prompt": "Help them to lift a crate",
+        "prompt": "Help them lift a crate",
         "hold": 3
        },
        {
@@ -97272,7 +97272,7 @@
         "at": {
          "spawn": "fenn"
         },
-        "prompt": "Say that it is too big",
+        "prompt": "Say it is too big",
         "hold": 2
        }
       ],
@@ -101324,7 +101324,7 @@
     "lines": [
      [
       "clem",
-      "One of you robs me, and the other one looks after me. I never had such good customers."
+      "One of you robs me, and the other one takes care of me. I never had such good customers."
      ]
     ]
    },
@@ -116810,7 +116810,7 @@
     ],
     "friends": [
      {
-      "task": "Help Marco. Wipe the tables at the back",
+      "task": "Help Marco. Wipe the tables in the back",
       "steps": [
        {
         "at": {
@@ -120979,7 +120979,7 @@
     ],
     "friends": [
      {
-      "task": "Clap the rhythm beside the stage, so people start to dance",
+      "task": "Clap along beside the stage, so people start to dance",
       "steps": [
        {
         "at": {
@@ -128212,7 +128212,7 @@
     "failMessage": "The whistle has blown, and the sacks are not full.",
     "friends": [
      {
-      "task": "Old Aubrey cannot bend down any more. Put some cotton into his sack",
+      "task": "Old Aubrey cannot bend down anymore. Put some cotton into his sack",
       "steps": [
        {
         "at": {
@@ -128311,7 +128311,7 @@
         "at": {
          "spawn": "con_0"
         },
-        "prompt": "Quarrel with the man beside you",
+        "prompt": "Argue with the man beside you",
         "hold": 1
        }
       ]
@@ -133227,7 +133227,7 @@
           1
          ]
         },
-        "prompt": "Fetch another beer",
+        "prompt": "Get another beer",
         "hold": 2
        },
        {
@@ -136170,7 +136170,7 @@
         "at": {
          "spawn": "usher"
         },
-        "prompt": "Ask when the next film begins",
+        "prompt": "Ask when the next picture starts",
         "hold": 2
        }
       ],
@@ -136420,7 +136420,7 @@
         "at": {
          "spawn": "night_editor"
         },
-        "prompt": "Say that you want to place an advertisement",
+        "prompt": "Say you want to place an ad",
         "hold": 3
        },
        {
@@ -139675,7 +139675,7 @@
     ],
     "friends": [
      {
-      "task": "You are the one who is ill. Stay in bed, or go along: only the scenes show your leg",
+      "task": "You are the one who is sick. Stay in bed, or go along: only the scenes show your leg",
       "steps": [
        {
         "at": {
@@ -140060,7 +140060,7 @@
     ],
     "friends": [
      {
-      "task": "You are the one who is ill. Stay in bed, or go along: only the scenes show your leg",
+      "task": "You are the one who is sick. Stay in bed, or go along: only the scenes show your leg",
       "steps": [
        {
         "at": {
@@ -141059,7 +141059,7 @@
         "at": {
          "spawn": "sentry"
         },
-        "prompt": "Ask him where he comes from",
+        "prompt": "Ask him where he is from",
         "hold": 4
        }
       ]
@@ -147477,7 +147477,7 @@
     ],
     "friends": [
      {
-      "task": "Fill in a form at the desk, like a customer",
+      "task": "Fill out a form at the desk, like a customer",
       "steps": [
        {
         "at": {
@@ -147491,7 +147491,7 @@
           3
          ]
         },
-        "prompt": "Fill in a form",
+        "prompt": "Fill out a form",
         "hold": 4
        },
        {
@@ -151659,7 +151659,7 @@
         "at": {
          "spawn": "gardener"
         },
-        "prompt": "Ask him about greenflies",
+        "prompt": "Ask him about aphids",
         "hold": 4
        }
       ]
@@ -153516,7 +153516,7 @@
     ],
     "friends": [
      {
-      "task": "Help Ivy to lift the truck",
+      "task": "Help Ivy lift the truck",
       "steps": [
        {
         "at": {

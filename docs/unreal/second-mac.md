@@ -64,6 +64,17 @@ Rehearsed on 31 December, 07:55 UTC, with `c39c569e` (main) and `bc6c246c` (next
 
 Each keeps its own assets. The two cannot join each other's game before both have the same Unreal, or the same app.
 
+### A night on the build computer
+`unreal/BonnieClyde/Scripts/night.sh`, started from the ordinary checkout when `by_time.sh` has ended and Unreal is closed. It works in a folder of its own beside it, `bonnie-night`, and changes nothing here: it only reads. The parts, each with a time limit and one line: `get` (the branch `next-compile-1`; `BRANCH=` for another), `compile`, `game`, `assets` (borrowed from this checkout by copy-on-write, no space, no time), `import` (what is new), `check` (`check_next.sh`), `look` (twelve views in Grapevine), `measure` (`measure_new.sh`). When it does not compile, it stops there with every error once.
+Started again it goes on where it stopped; `night.sh look measure` does single parts again. It needs the screen for the last three parts. Result: `bonnie-night/send_back`, texts and at most 40 pictures of 300 KB, to be committed as `docs/unreal/shots/night_<date>/`; look at the pictures first, the repository is public. What was in the way lies in `bonnie-night/aside`. The whole folder may be thrown away by hand at any time.
+
+### New people: import once, hand over
+The 25 to 55 minutes for new people are worth handing over **only from Mac to Mac**, and only after they have been measured once with the new import (the line `import` of `night.sh`, and "characters" in `Saved/BCImport/result.txt`): the finished people are several gigabytes (an estimate), too much for GitHub.
+- **What:** the three together, never single persons, because all hang on one skeleton: `Content/Generated/Characters`, `Content/Generated/AI`, `Saved/bc_characters.json`. The last one says what is done, by the content of the files, so the other Mac imports nobody again.
+- **Which way:** from Unreal **5.8 to 5.9**. Assets saved by 5.9 do not open in 5.8. Both need the same commit of the code and the art of its `art.json`.
+- **How:** Unreal closed on both. Giver, in `unreal/BonnieClyde`: `tar -cf ~/Desktop/people.tar Content/Generated/Characters Content/Generated/AI Saved/bc_characters.json`. By AirDrop or a stick, see [packaging.md](packaging.md). Receiver: rename the three old ones, unpack in the same folder with `tar -xf ~/Downloads/people.tar`, then `Update and Play.command`.
+- **What stays:** every Mac compiles pictures and shaders for itself at the first start. Nothing more of the work can be done on a computer without Unreal: preparing the files takes a tenth of a second a person, the lighter versions are made beforehand already. Not tried yet.
+
 ### Two brothers, one version
 Both need the same build. The first page of the game shows it at the bottom, "Version of 31 December, 8:05 (8E4EA3)": time (Greenwich) and first letters of the commit that was compiled. The same text on both Macs means the same version. If not, joining is refused with a sentence: "Your friend has a newer version of the game. Both of you: close the game and double-click Update and Play." The text comes from `Content/Data/build.txt`, which `build_mac.sh` writes and Git ignores.
 

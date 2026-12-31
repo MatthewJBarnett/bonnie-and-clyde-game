@@ -14,7 +14,7 @@ sm_driving_01:{tasks:[
  then:[['Get in the Packard','two_dr_bouncer',`bouncer: That was a terrible joke. Tell me the end of it again, and I'll get you a free drink.`,'The bouncer likes your friend. What now?',[
   ['Take the drink, and tip him two dollars',{money:-2,fame:1}],['Leave in the middle of the joke',{fame:2}]]]]},
 sm_robbery_paste:{tasks:[
- ['Go to the far mirror',watch('Look at the clocks beside the door, and warn the others',I('joplin_jeweler',3,3)),job('two_paste_ring','Keep Mr. Fenn at the counter',['fenn','Ask to see a wedding ring',2],['fenn','Say that it is too big',2])],
+ ['Go to the far mirror',watch('Look at the clocks beside the door, and warn the others',I('joplin_jeweler',3,3)),job('two_paste_ring','Keep Mr. Fenn at the counter',['fenn','Ask to see a wedding ring',2],['fenn','Say it is too big',2])],
  ['Wait for the shop'],
  ['Get in through',watch('Stay at the coal chute, and listen for the guard',B('joplin_jeweler',0,4))]],
  then:[['Go back to Sol Adler','two_paste_ring',`clyde: He let me keep the ring to show it to the family. It says "Forever" on the inside.
@@ -29,7 +29,7 @@ sm_dustbowl_lion:{tasks:[
 sm_robbery_yoder:{tasks:[
  ['Open the safe yourself',job('two_yoder_door','Keep the dust out while the others open the safe',[I('boise_store',0,3),'Push flour sacks against the door',3],['clem','Tie a wet cloth over Clem\'s mouth',2])],
  ['Clem is having']],
- then:[['Clem is having','two_yoder_door',`clem: One of you robs me, and the other one looks after me. I never had such good customers.`,'Clem\'s hands are cold. What does he need?',[
+ then:[['Clem is having','two_yoder_door',`clem: One of you robs me, and the other one takes care of me. I never had such good customers.`,'Clem\'s hands are cold. What does he need?',[
   ['Loosen his collar, and give him water',{sympathy:1,opinions:{clem_yoder:3}}],['Give him a sip of his own whiskey',{opinions:{clem_yoder:5,hattie_yoder:-2}}]]]]},
 sm_moonshine_corn:{tasks:[
  ['Examine the broken barrel',job('two_corn_bell','Get ready for the man with the axe',['mash_0','Take the cowbell that hangs beside the barrels',1.5],[{x:1764,z:-772},'Tie the bell to a string across the path',3])],
@@ -74,7 +74,7 @@ sm_driving_02:{tasks:[
  then:[['Cross the Red River','two_dr_map',`hattie: One of you says left, and the other one says right. Clem and I have done that for thirty years.`,'Two roads go north. Both of you are sure.',[
   ['Listen to the one with the map',{opinions:{hattie_yoder:3}}],['Listen to the one at the wheel',{fame:1}]]]]},
 sm_law_alibi:{tasks:[
- ['Go to the Farmers Market',job('two_alibi_porter','Talk to the porters while the others talk to Mr. Sprague',['porters_0','Help them to lift a crate',3],['porters_0','Ask about the watchman',2])],
+ ['Go to the Farmers Market',job('two_alibi_porter','Talk to the porters while the others talk to Mr. Sprague',['porters_0','Help them lift a crate',3],['porters_0','Ask about the watchman',2])],
  ['Find the watchman'],
  ['Get to the ninth',watch('Stand at the corner of the dock, and watch the loaders',F('dallas_market',-16,10),5),noise('Get the loaders to look the other way',F('dallas_market',16,14),'Tip over a crate of apples')],
  ['Photograph the crates'],
@@ -85,14 +85,14 @@ sm_driving_04:{tasks:[
  ['Qualify for the race',job('two_race_bet','Only one of you can drive. Go into the crowd',['crowd_0','Ask who the favorite is',2],['crowd_0','Say that you know one of the drivers',2])],
  ['You can hear a saw',watch('Stand at the grandstand, and see who comes',F('kansas_racetrack',-8,8),5)],
  ['Beat the Magpie',job('two_race_flag','Count the laps for the driver',[F('kansas_racetrack',4,14),'Hold up one finger',2],[F('kansas_racetrack',4,14),'Hold up two fingers',2])]],
- then:[['You can hear a saw','two_race_bet',`crowd_0: If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins.`,'A man in the crowd is holding out two dollars. The one who bets and the one who drives must both want it.',[
+ then:[['You can hear a saw','two_race_bet',`crowd_0: If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins.`,'A man in the crowd is holding out two dollars. The one who bets and the one who drives both have to want it.',[
   ['Take the bet: two dollars on your friend',{money:-2,fame:2}],['"I\'ve seen my friend drive. Keep your money."',{sympathy:1}]]]]},
 sm_gang_ray_suit:{tasks:[
  ['Take Raymond to',job('two_ray_mirror','Raymond wants to see himself from behind',['tailor','Take the second mirror from the tailor',1],['ray','Hold the mirror behind Raymond',4])],
  ['Ask Opal Reeves'],
  ['Three of Captain',job('two_ray_seat','Sit down behind one of the policemen',['plain_1','Ask if the seat is free',1.5],['plain_1','Eat peanuts as loudly as you can',5])],
  ['Get Raymond to']],
- then:[['Ask Opal Reeves','two_ray_mirror',`tailor: One of you is shaking your head, and the other one is nodding. What shall I sew?`,'Raymond wants a purple lining. Nobody would see it, unless he ran.',[
+ then:[['Ask Opal Reeves','two_ray_mirror',`tailor: One of you is shaking your head, and the other one is nodding. What should I sew?`,'Raymond wants a purple lining. Nobody would see it, unless he ran.',[
   ['Purple. It is his suit',{sympathy:1}],['Gray. He will have to run',{fame:1}]]]]},
 sm_dustbowl_rain:{tasks:[
  ['Set the first charge',job('two_rain_box','Look into the professor\'s wagon',['vane','Ask him to explain his barometer',2],['vane','Ask what is in the small box',2])],

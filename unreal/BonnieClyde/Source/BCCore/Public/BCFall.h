@@ -33,6 +33,9 @@ struct FBCFallState
 	float Water = 0.f;
 	float WaterIn = 0.f;
 	bool bResting = false;
+	/** What sent them over gave them this speed, cm/s, and at this time. Nothing about a body is ever much faster. */
+	double Most = 0.0;
+	double Struck = -1000.0;
 };
 
 /** The last fall on this machine that has come to rest. For the tests runover and shoot. */

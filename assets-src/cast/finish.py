@@ -2,7 +2,7 @@
 Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) and SourceArt/cast/<id>/hat_<name>.glb (rigid, in the space of the `hat` bone). Contract: docs/unreal/character.md and people.md. Lighter versions: levels.py."""
 import bpy, math, os, sys, time, json, numpy as np, kit
 from mathutils import Matrix
-OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
+OUT = os.environ.get('CAST_OUT') or os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')  # CAST_OUT: another folder, for a trial
 SIZE = {'head': 4096, 'body': 2048, 'jacket': 4096, 'trousers': 4096, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 2048, 'boots': 2048, 'hat': 2048, 'top': 2048, 'skirt': 4096, 'breeches': 2048, 'belt': 512, 'scarf': 1024, 'stockings': 512}
 
 def axes():

@@ -48,6 +48,14 @@ for title, get in (('Near', lambda w: near[w]), ('From 3 m', lambda w: lod[w][0]
         T = get(w)
         if not T: continue
         cl = ', '.join(f'{a.split("_")[-1]} {f3(sum(t.values()))}' for a, t in sorted(T.items()) if a.startswith('outfit')); s += row(w, f3(part(T, lambda a, m: a == 'head' and not isbrow(m) and not islash(m))), f3(part(T, lambda a, m: a.startswith('hair'))), f3(part(T, lambda a, m: a in ('head', 'facehair') and isbrow(m))), f3(part(T, lambda a, m: a in ('head', 'facehair') and islash(m))), f3(part(T, lambda a, m: a == 'body')), cl, *([f3(total(hats[w])) if hats[w] else '-'] if title == 'Near' else []))
+t = os.path.join(D + '_test', 'result.json')  # written by contract.py
+if os.path.exists(t):
+    R = json.load(open(t)); s += '\n## Test of the files\nEvery file was loaded again by `contract.py`. Names: the bones and expressions the game asks for, read from its source. Budget near / 3 m / 10 m: 250,000 / 60,000 / 12,000 triangles, hat included.\n\n' + row('', 'seconds to make', 'MB: near, lod1, lod2, hat', 'materials', 'pictures', 'bones, expressions', 'faults') + row(*['---'] * 7)
+    for w in near:
+        r = R.get(w)
+        if not r: continue
+        n = [total(near[w]) + total(hats[w])] + [total(l) + int(total(hats[w]) * q) if l else 0 for l, q in zip(lod[w], (.35, .1))]; over = [f'{a} has {f3(x)} triangles' for a, x, m in zip(('near', 'lod1', 'lod2'), n, (250000, 60000, 12000)) if x > m]
+        s += row(w, r['seconds'], ' / '.join(f'{x:.1f}' for x in r['mb']), r['materials'], r['pictures'], f"{r['bones']}, {r['shapes']}", '; '.join(r['faults'] + over) or 'none')
 s += '\n## Pictures\nEach baked piece has three: colour, normal, and roughness with metal.\n\n' + row('piece', 'pixels', 'MB on disk, the three together, over all who wear it') + row(*['---'] * 3); G = {}
 for w in pics:
     for n, b, x, y in pics[w]: k = re.sub(r'_(color|normal|orm)$', '', n); k = 'hair' if k == 'hair_' + w else 'hat' if k.startswith('hat') else k.split('_')[-1] if k.startswith('outfit') else 'eyes' if k.startswith('eye') else 'plain colours' if x <= 16 else k; q = G.setdefault(k, {}); q.setdefault(w, [0, set()]); q[w][0] += b; q[w][1].add((x, y))

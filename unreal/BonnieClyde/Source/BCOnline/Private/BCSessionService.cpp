@@ -2,6 +2,7 @@
 
 #include "BCLog.h"
 #include "BCOnlineSettings.h"
+#include "BCSaveFolder.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/OnlineExternalUIInterface.h"
@@ -42,7 +43,7 @@ namespace
 			// Somebody has written the whole section by hand.
 			return;
 		}
-		const FString Places[] = { FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Internet.ini")), FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("UserEngine.ini")) };
+		const FString Places[] = { BCSaveFolder::Root() / TEXT("Internet.ini"), FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("UserEngine.ini")) };
 		static const TCHAR* const Names[] = { TEXT("ProductId"), TEXT("SandboxId"), TEXT("DeploymentId"), TEXT("ClientId"), TEXT("ClientSecret") };
 		for (const FString& Place : Places)
 		{

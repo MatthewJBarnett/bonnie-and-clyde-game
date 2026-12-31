@@ -24,14 +24,16 @@ Both Macs need the same app: a game with other data is refused with a message.
 
 ## Where the app keeps its things
 macOS gives the app a box of its own, `~/Library/Containers/<its name>/Data`; the last line of `package_mac.sh` prints it. In the Finder: Go, Go to Folder. Inside:
-- saved games: `Library/Application Support/BonnieClyde/Online`
 - logs, pictures of `BC.Look`, `BC.Perf` texts: below `Library`, in a folder `Saved`; the log names each file that is written
 - **`-abslog` to a place outside of the box writes nothing**, without a word. `Scripts/app_box.sh` gives the right path; `soak.sh`, `pso_cache.sh` and `by_time.sh` use it. When macOS asks whether the terminal may see data of other apps: Allow. `night.sh`, `check_next.sh`, `tour.sh` and `measure_new.sh` run the game from the editor's program, which has no box: nothing changes for them.
 - the notes of F8: `Grapevine notes` on the desktop. The app has a right for exactly this folder (`Build/Mac/Resources/Sandbox.Server.entitlements`; from the next app on, **not tried**). If macOS refuses all the same, they are in the box, in `Saved/Grapevine notes`. App 1 always puts them there.
 
-A game begun with `Play Grapevine.command` is saved in `~/Library/Application Support/BonnieClyde/Online`, outside of the box, so the app does not see it. To take it along, copy the folder `Online` to the place above while the game is closed.
+**Saved games lie outside of the box, in one place for every copy of the game**: `~/Library/Application Support/BonnieClyde/Online` in the real home folder. App 1, app 2, later apps and `Play Grapevine.command` then see the same games, and `Internet.ini` lies beside them. The app has a right for this folder; `package_mac.sh` signs again when a right is missing. If macOS refuses all the same, the log says so and the games stay in the box. **Not tried.**
+- Saves of **app 2** (31 December, without a box) are in that place already.
+- Saves of **app 1** (in its box) are copied there when a newer app starts for the first time. Nothing is overwritten or removed. What is played in app 1 after that stays in app 1, so please play only the newer one.
+- Two copies at the same time: the second one takes `Online_2`, as before.
 
-**Why the box stays**: outside of the App Store Apple does not ask for it, so an app without it would be allowed. But this game opens a port to other computers, and in the box a fault in it cannot reach anybody's files; and without it the saves of app 1 would be left behind. To do without: take `app-sandbox` out of the file of rights.
+**Why the box stays**: outside of the App Store Apple does not ask for it, so an app without it would be allowed. But this game opens a port to other computers, and in the box a fault in it cannot reach anybody's files; and without it the next app could not fetch the saves of app 1. To do without: take `app-sandbox` out of the file of rights.
 
 ## What is loaded by name
 The cooker follows references from the map. Everything else is loaded by name, breaks first in a packaged game, and is therefore listed in `Config/DefaultGame.ini`.

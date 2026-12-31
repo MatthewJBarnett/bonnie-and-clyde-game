@@ -75,6 +75,9 @@ GAMES = 'safecrack lockpick hotwire poker dice arm_wrestle race shooting_gallery
 CLIPS = 'die_back die_front sleep sit dance crawl run walk cower talk wave point hands_up work write idle'.split()
 
 
+houses = set()  # ids in buildings.json: the game finds a house by its own id as well as by its place on the map (UBCBuildingSubsystem::FindBuilding)
+
+
 def check_mission(m, locations, cast, ids, encounter, known=None):
     """The same rules as FBCMissionDef::Check and the parser in BCMissionDef.cpp."""
     bad = []
@@ -105,7 +108,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
             return
         fields(i, 'a place', at, 'place')
         ref = at.get('ref')
-        if ref is not None and (not isinstance(ref, list) or len(ref) != 4 or ref[0] not in ('front', 'in', 'back', 'way') or ref[1] not in locations or (ref[0] == 'way' and ref[2] not in locations)):
+        if ref is not None and (not isinstance(ref, list) or len(ref) != 4 or ref[0] not in ('front', 'in', 'back', 'way') or ref[1] not in locations and (ref[0] == 'way' or ref[1] not in houses) or (ref[0] == 'way' and ref[2] not in locations)):
             say(i, f'bad ref {ref}')
         if 'loc' in at and at['loc'] not in locations:
             say(i, 'unknown location ' + at['loc'])
@@ -275,6 +278,8 @@ def check_data(folder):
         path = os.path.join(folder, name + '.json')
         return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
     locations = {l['id'] for l in read('locations')}
+    built = read('buildings')
+    houses.update(b['id'] for b in (built if isinstance(built, list) else built['buildings']))
     cast = {c['id'] for c in read('cast')}
     missions, encounters = read('missions'), read('encounters')
     ids = {m.get('id') for m in missions}

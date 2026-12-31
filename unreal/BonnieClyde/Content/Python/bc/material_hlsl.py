@@ -444,6 +444,9 @@ float rough2 = F.Read(Masks1, Masks1Sampler, q / 411.0 + 0.5, qx / 411.0, qy / 4
         code += f'float Weight{i} = pow(saturate(Weight{i}In * (0.55 + 0.9 * {"rough1" if i % 2 else "(1 - rough1)"} * 0.7 + 0.35 * {"rough2" if i % 3 else "(1 - rough2)"})), Contrast);\n'
     total = ' + '.join(f'Weight{i}' for i in range(count))
     code += f'float total = max({total}, 0.0001);\n' + ''.join(f'Weight{i} /= total;\n' for i in range(count))
+    if count > 3:
+        # Of twelve kinds of ground four or five lie on one spot with a few hundredths each, and each costs up to 27 reads of a picture. What is under 6 percent goes, the rest is full again.
+        code += ''.join(f'Weight{i} = max(Weight{i} - 0.06, 0);\n' for i in range(count)) + f'total = max({total}, 0.0001);\n' + ''.join(f'Weight{i} /= total;\n' for i in range(count))
     code += 'float3 color = 0; float3 orm = 0; float3 bend = 0;\n' + ''.join(LAYER.format(i=i) for i in range(count))
     code += """
 OutORM = orm;

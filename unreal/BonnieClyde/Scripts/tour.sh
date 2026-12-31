@@ -22,17 +22,27 @@ done
 mkdir -p "$BACK" Saved/Logs; rm -f "$LOG"
 command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 
+GAME=""; WHY=""
+trap '[ -z "$GAME" ] || kill "$GAME" 2>/dev/null; exit 130' INT TERM
+play() { # log, minutes, orders: only the program that is started here is ever stopped
+	local end; end=$(($(date +%s) + $2 * ${MINUTE:-60})); WHY=""
+	"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -unattended -nosound -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" -abslog="$1" -ExecCmds="$3" >/dev/null 2>&1 &
+	GAME=$!
+	while kill -0 "$GAME" 2>/dev/null; do
+		if [ "$(date +%s)" -ge "$end" ]; then WHY="the time was over, and the game was closed"; kill "$GAME" 2>/dev/null; sleep "${PAUSE:-10}"; kill -9 "$GAME" 2>/dev/null; break; fi
+		sleep "${BEAT:-3}"
+	done
+	wait "$GAME" 2>/dev/null; GAME=""
+}
+# Why the whole map costs the graphics chip more than Grapevine by itself: six switches at two places. SWITCHES=0 leaves them out.
+FIRST=0; SWITCHLOG="$PWD/Saved/Logs/TourSwitches.log"; rm -f "$SWITCHLOG"
+if [ "${SWITCHES:-1}" != 0 ] && [ "$MINUTES" -ge 15 ]; then
+	FIRST=5; echo "$(date +%H:%M)  What the land costs, at most $FIRST minutes"
+	play "$SWITCHLOG" "$FIRST" "BC.Perf.Passes noon field map quit"
+fi
 # Two minutes for starting and closing.
-echo "$(date +%H:%M)  The round over the whole map, at most $MINUTES minutes"
-"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -unattended -nosound -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" -abslog="$LOG" -ExecCmds="BC.Perf.Tour $((MINUTES - 2)) quit" >/dev/null 2>&1 &
-GAME=$!
-trap 'kill "$GAME" 2>/dev/null; exit 130' INT TERM
-END=$(($(date +%s) + MINUTES * ${MINUTE:-60})); WHY=""
-while kill -0 "$GAME" 2>/dev/null; do
-	if [ "$(date +%s)" -ge "$END" ]; then WHY="the time was over, and the game was closed"; kill "$GAME" 2>/dev/null; sleep "${PAUSE:-10}"; kill -9 "$GAME" 2>/dev/null; break; fi
-	sleep "${BEAT:-3}"
-done
-wait "$GAME" 2>/dev/null
+echo "$(date +%H:%M)  The round over the whole map, at most $((MINUTES - FIRST)) minutes"
+play "$LOG" $((MINUTES - FIRST)) "BC.Perf.Tour $((MINUTES - FIRST - 2)) quit"
 
 for picture in "$OUT"/tour_*.png; do
 	[ -f "$picture" ] || continue
@@ -51,6 +61,7 @@ done
 		grep -m 5 -A12 -E "=== Critical error|Fatal error|Assertion failed|Unhandled Exception" "$LOG" 2>/dev/null
 		echo "Last lines:"; tail -n 15 "$LOG" 2>/dev/null
 	fi
+	if [ -f "$SWITCHLOG" ]; then echo; echo "# Switches at noon and on the country road"; grep -o "BC.Perf: .*" "$SWITCHLOG" | grep -vE "PROFILE|written to" | sed 's/^BC.Perf: //' | awk '/^    / {if (++kinds > 5) next} !/^    / {kinds = 0} {print}'; fi
 	echo; echo "Errors in the log, each kind once:"
 	grep -oE "Log[A-Za-z]+: Error: .*" "$LOG" 2>/dev/null | sort | uniq -c | sort -rn | head -25
 } | sed -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" | cut -c1-420 > "$BACK/tour.txt"

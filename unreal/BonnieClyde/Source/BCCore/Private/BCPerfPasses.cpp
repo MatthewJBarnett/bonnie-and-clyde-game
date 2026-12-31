@@ -67,6 +67,8 @@ namespace BCPerfPasses
 		// Where the houses stand that are new on the map of Grapevine, and one place for the lamps of a car. The last one, because the player stays in the car.
 		{ TEXT("west"), FVector2D(-60480.0, -83600.0), FVector2D(-59950.0, -74800.0), 160.0, 170.0, 56.f, false, TEXT("BC.Time 13 75") },
 		{ TEXT("dallas"), FVector2D(-66950.0, 22400.0), FVector2D(-66250.0, 9000.0), 165.0, 420.0, 52.f, false, TEXT("BC.Time 13 75") },
+		// The country road of BC.Look, field_road: only ground and plants, the dearest place of the whole map.
+		{ TEXT("field"), FVector2D(7600.0, -52290.0), FVector2D(5615.0, -52043.0), 150.0, 10.0, 58.f, false, TEXT("BC.Time 17.8 75") },
 		{ TEXT("lamps"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2 75"), true },
 	};
 
@@ -145,6 +147,13 @@ namespace BCPerfPasses
 		{ TEXT("new 10: houses beyond 250 m hidden"), TEXT("houses=250"), 4.0 },
 		{ TEXT("new 10: all houses hidden"), TEXT("houses=0"), 4.0 },
 		// Which thread is behind, and because of what. docs/unreal/performance.md, section 18. Only "BC.Perf.Passes cpu" measures these.
+		// What the whole map has and Grapevine by itself has not. docs/unreal/performance.md, section 19. Only "BC.Perf.Passes map" measures these.
+		{ TEXT("map 1: the land not drawn"), TEXT("ShowFlag.Landscape=0") },
+		{ TEXT("map 2: the land not in the rays"), TEXT("r.RayTracing.Geometry.Landscape=0") },
+		{ TEXT("map 3: no grass"), TEXT("bc.GroundCover.Density=0"), 3.0 },
+		{ TEXT("map 4: pictures of the ground less sharp at a slant"), TEXT("r.MaxAnisotropy=4") },
+		{ TEXT("map 5: no shadows"), TEXT("ShowFlag.DynamicShadows=0") },
+		{ TEXT("map 6: no hardware rays"), TEXT("r.Lumen.HardwareRayTracing=0") },
 		{ TEXT("cpu 1: the world stands still"), TEXT("still=1") },
 		{ TEXT("cpu 2: nothing is drawn"), TEXT("ShowFlag.Rendering=0") },
 		{ TEXT("cpu 3: people not drawn"), TEXT("ShowFlag.SkeletalMeshes=0") },
@@ -164,6 +173,10 @@ namespace BCPerfPasses
 	};
 	constexpr int32 NumTests = UE_ARRAY_COUNT(Tests);
 
+	bool IsMap(const FTest& Test)
+	{
+		return FCString::Strncmp(Test.Name, TEXT("map "), 4) == 0;
+	}
 	bool IsCpu(const FTest& Test)
 	{
 		return FCString::Strncmp(Test.Name, TEXT("cpu "), 4) == 0;
@@ -221,6 +234,7 @@ namespace BCPerfPasses
 		bool bOnlyNext = false;
 		bool bOnlyNew = false;
 		bool bOnlyCpu = false;
+		bool bOnlyMap = false;
 		/** A test has stopped the world. */
 		bool bStill = false;
 		/** Houses that a test has hidden. */
@@ -763,7 +777,7 @@ namespace BCPerfPasses
 		const TCHAR* Name = Run.Stops[Run.Stop] == INDEX_NONE ? TEXT("here") : Places[Run.Stops[Run.Stop]].Name;
 		const auto Next = [&Run, World, Player, Camera]()
 		{
-			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test]) || Run.bOnlyCpu != IsCpu(Tests[Run.Test])))
+			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test]) || Run.bOnlyCpu != IsCpu(Tests[Run.Test]) || Run.bOnlyMap != IsMap(Tests[Run.Test])))
 			{
 				++Run.Test;
 			}
@@ -881,6 +895,7 @@ namespace BCPerfPasses
 			Active->bOnlyNext |= Word == TEXT("next");
 			Active->bOnlyNew |= Word == TEXT("new");
 			Active->bOnlyCpu |= Word == TEXT("cpu");
+			Active->bOnlyMap |= Word == TEXT("map");
 			if (Word == TEXT("here"))
 			{
 				Active->Stops.Add(INDEX_NONE);
@@ -901,7 +916,7 @@ namespace BCPerfPasses
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 	}
 
-	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next, new or cpu> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
+	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next, new, cpu or map> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 }
 
 #endif

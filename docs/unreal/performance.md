@@ -550,5 +550,27 @@ So: whoever only stands, sits or strolls is a person **of the crowd** with a pla
 | game thread, and `cpu 1` saves little | interface, preparing of drawing: the csv names it, `Exclusive/GameThread` |
 | the chip, or the screen | steps of section 17 |
 
+## 19. The whole map against Grapevine by itself, 31 December 2026
+**Measured** in the app of the whole map (`main`, M5 Max, 2560x1440, Ultra, `BC.Look`, frame / chip): noon 28.5 / 24.8, sunset 31.4 / 24.8, night 25.7 / 20.9, bank 19.9 / 18.2, country road 31.6 / 23.4. Grapevine by itself: noon 25.0 / 19.5, sunset 29.0 / 20.2, bank 20.7 / 19.1. So on the street the whole map costs the chip 5 ms more, in the bank nothing. The country road costs the longest frame, not the most of the chip: there the processor is 8 ms behind. It has not been measured on the small map, so how much of it is the map and how much the place is open.
+
+**What is the same on both maps** (counted from the data and `bc/stage.py`): all 179,187 trees of the country at every distance, the horizon, grass, houses of the street, sky, fog and lamps. So trees, distant hills, weather and fog explain nothing of the 5 ms.
+
+**What only the whole map has, by expected cost** (estimates):
+| | What | Chip | Why | Switch |
+|---|---|---|---|---|
+| 1 | The land itself: twelve kinds of ground instead of the three of the small map | 2 to 4 ms, most where one looks along the ground | each kind that lies on a spot costs up to 27 reads of a picture (colour, relief, roughness; three shifts; up to three sides), each at a slant with up to 16 more | `ShowFlag.Landscape 0`, `r.MaxAnisotropy 4` |
+| 2 | The land in what the rays meet: its own shapes, made anew when the camera moves | 0.3 to 1, and render thread | the small map has plain sheets | `r.RayTracing.Geometry.Landscape 0` |
+| 3 | Road meshes over the land, fences, water, everything within 600 m | 0.3 to 1 | drawn over each other, more shadow pages | "no shadows" |
+
+**The country road**: about 45,000 plants of the ground within 140 m, 31,500 at noon on Main Street (counted by density, both maps). They are found and drawn on the render thread as well: that fits the 8 ms.
+
+**What our switches do there**: steps 1 and 2 for 60 (rays, fog, shadows, 56 percent) work as in town, 3.5 to 6 ms of the chip: 24.8 becomes about 19 to 21, **not 16.7**. Grass shadows to 60 m help the road. The sun in steps saves in play only.
+**Mended on `next`:** kinds of ground under six percent on a spot are left out and the rest filled up: perhaps a third of the reads, 0.5 to 1.5 ms, edges between kinds a little crisper. Every material is made anew for it.
+**Next, if "map 1" is large:** one shift instead of three for relief and roughness; sharpness 8 instead of 16 for the ground. Not without the numbers, the ground is most of the picture.
+
+**Measuring:** `Scripts/tour.sh` now begins with `BC.Perf.Passes noon field map`: six switches at noon and on the country road, five minutes at most. In a running game the same line.
+
+**Frames of 206 ms** in the tour of the app: it jumps from town to town, so all pieces of the map within 600 m come at once, and most of a jump is never played. The tour did not write what loaded. `tour.sh` now does, for each place and each road: garbage, files waited for with the first name, pieces of the map, new actors, chip. **Only long frames on the roads count**; at 80 km/h they are what a player feels.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

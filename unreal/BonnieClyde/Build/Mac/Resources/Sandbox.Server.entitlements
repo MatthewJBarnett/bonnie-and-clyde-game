@@ -11,6 +11,7 @@
 	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
 	<array>
 		<string>/Desktop/Grapevine notes/</string>
+		<string>/Library/Application Support/BonnieClyde/</string>
 	</array>
 </dict>
 </plist>

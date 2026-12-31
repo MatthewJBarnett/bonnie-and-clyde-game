@@ -124838,14 +124838,9 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": -736,
-       "z": 55,
-       "ref": [
-        "front",
-        "grapevine_main_street_004",
-        -6,
-        18
-       ]
+       "x": -710.3,
+       "z": 66.4,
+       "snap": "road"
       },
       "behavior": "hostile",
       "name": "Townsman",

@@ -29,12 +29,14 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
 #include "RHIGlobals.h"
 #include "UnrealClient.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace BCPerfTour
 {
@@ -66,6 +68,18 @@ namespace BCPerfTour
 		FString Notes;
 	};
 
+	/** What happened since the last frame: the usual reasons of a long one. */
+	struct FSuspects
+	{
+		FString FirstLoad;
+		FString FirstActor;
+		double GcStart = 0.0;
+		double GcMs = 0.0;
+		int32 Loads = 0;
+		int32 Levels = 0;
+		int32 Actors = 0;
+	};
+
 	struct FHouse
 	{
 		double MissingAt = -1.0;
@@ -78,6 +92,12 @@ namespace BCPerfTour
 		FTSTicker::FDelegateHandle Ticker;
 		TArray<FRow> Rows;
 		FRow Row;
+		FSuspects Happened;
+		FDelegateHandle GcBefore, GcAfter, LevelAdded, SyncLoad, Spawned;
+		/** The longest frame of this row, also while arriving, and why. */
+		double Longest = 0.0;
+		FString LongestWhy;
+		double LastAny = 0.0;
 		TArray<FVector> Route;
 		TMap<int32, FHouse> Houses;
 		TMap<TWeakObjectPtr<APawn>, FVector> Standing;
@@ -182,6 +202,14 @@ namespace BCPerfTour
 		}
 		Active.Reset();
 		FTSTicker::GetCoreTicker().RemoveTicker(Tour->Ticker);
+		FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(Tour->GcBefore);
+		FCoreUObjectDelegates::GetPostGarbageCollect().Remove(Tour->GcAfter);
+		FWorldDelegates::LevelAddedToWorld.Remove(Tour->LevelAdded);
+		FCoreDelegates::OnSyncLoadPackage.Remove(Tour->SyncLoad);
+		if (UWorld* World = Tour->World.Get())
+		{
+			World->RemoveOnActorSpawnedHandler(Tour->Spawned);
+		}
 		Write(*Tour, Why);
 		UE_LOG(LogBC, Display, TEXT("BC.Perf.Tour: %s. Written to %s"), Why, *FPaths::ConvertRelativePathToFull(Tour->Folder));
 		if (Tour->bQuit)
@@ -208,6 +236,41 @@ namespace BCPerfTour
 		}
 	}
 
+	/** Every frame, also those that belong to no measurement: loading happens there. */
+	void Watch(FTour& Tour, double Now)
+	{
+		const double Ms = Tour.LastAny > 0.0 ? (Now - Tour.LastAny) * 1000.0 : 0.0;
+		Tour.LastAny = Now;
+		const FSuspects Was = Tour.Happened;
+		Tour.Happened = FSuspects();
+		if (Ms < 60.0 || Ms <= Tour.Longest)
+		{
+			return;
+		}
+		Tour.Longest = Ms;
+		Tour.LongestWhy.Reset();
+		if (Was.GcMs > Ms * 0.3)
+		{
+			Add(Tour.LongestWhy, FString::Printf(TEXT("garbage %.0f ms"), Was.GcMs));
+		}
+		if (Was.Loads > 0)
+		{
+			Add(Tour.LongestWhy, FString::Printf(TEXT("waited for %d files, first %s"), Was.Loads, *FPaths::GetBaseFilename(Was.FirstLoad)));
+		}
+		if (Was.Levels > 0)
+		{
+			Add(Tour.LongestWhy, FString::Printf(TEXT("%d pieces of the map"), Was.Levels));
+		}
+		if (Was.Actors > 3)
+		{
+			Add(Tour.LongestWhy, FString::Printf(TEXT("%d new actors, first %s"), Was.Actors, *Was.FirstActor));
+		}
+		if (const double Chip = FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()); Chip > Ms * 0.7)
+		{
+			Add(Tour.LongestWhy, FString::Printf(TEXT("chip %.0f ms"), Chip));
+		}
+	}
+
 	void Measure(FTour& Tour, double Now)
 	{
 		if (Tour.LastFrame > 0.0)
@@ -226,6 +289,12 @@ namespace BCPerfTour
 	void CloseRow(FTour& Tour)
 	{
 		Tour.Row.Gigabytes = Gigabytes();
+		if (Tour.Longest > 0.0)
+		{
+			Add(Tour.Row.Notes, FString::Printf(TEXT("longest frame %.0f ms: %s"), Tour.Longest, Tour.LongestWhy.IsEmpty() ? TEXT("no known reason, perhaps a new shader") : *Tour.LongestWhy));
+		}
+		Tour.Longest = 0.0;
+		Tour.LongestWhy.Reset();
 		UE_LOG(LogBC, Display, TEXT("BC.Perf.Tour: %s, worst %.1f ms, frame %.1f. %s"), *Tour.Row.Name, Part(Tour.Row.Frames, 0.99), Part(Tour.Row.Frames, 0.5), *Tour.Row.Notes);
 		Tour.Rows.Add(MoveTemp(Tour.Row));
 		Tour.Row = FRow();
@@ -511,6 +580,23 @@ namespace BCPerfTour
 			return false;
 		}
 		Tour.World = World;
+		Tour.GcBefore = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddLambda([] { if (Active.IsValid()) { Active->Happened.GcStart = FPlatformTime::Seconds(); } });
+		Tour.GcAfter = FCoreUObjectDelegates::GetPostGarbageCollect().AddLambda([] { if (Active.IsValid()) { Active->Happened.GcMs += (FPlatformTime::Seconds() - Active->Happened.GcStart) * 1000.0; } });
+		Tour.LevelAdded = FWorldDelegates::LevelAddedToWorld.AddLambda([](ULevel*, UWorld*) { if (Active.IsValid()) { ++Active->Happened.Levels; } });
+		Tour.SyncLoad = FCoreDelegates::OnSyncLoadPackage.AddLambda([](const FString& Name)
+		{
+			if (IsInGameThread() && Active.IsValid())
+			{
+				Active->Happened.FirstLoad = Active->Happened.Loads++ == 0 ? Name : Active->Happened.FirstLoad;
+			}
+		});
+		Tour.Spawned = World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([](AActor* Fresh)
+		{
+			if (Active.IsValid() && Fresh)
+			{
+				Active->Happened.FirstActor = Active->Happened.Actors++ == 0 ? Fresh->GetClass()->GetName() : Active->Happened.FirstActor;
+			}
+		}));
 		int32 Width = 0;
 		int32 Height = 0;
 		Player->GetViewportSize(Width, Height);
@@ -559,6 +645,7 @@ namespace BCPerfTour
 			Finish(TEXT("stopped: the world is gone"));
 			return false;
 		}
+		Watch(Tour, Now);
 		if (Now - Tour.Began > Tour.Length)
 		{
 			if (Tour.Doing == EDoing::Drive)

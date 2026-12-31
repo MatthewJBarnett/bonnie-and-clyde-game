@@ -85,6 +85,13 @@ if ! codesign --verify --deep "$APP" 2>/dev/null; then
 	# With its rights: without the file it would lose the network and its box.
 	codesign --force --deep --entitlements "$PROJECT/Build/Mac/Resources/Sandbox.Server.entitlements" --sign - "$APP" || stop "$APP could not be signed."
 fi
+# One rule for all apps: in a box, with a right to the one folder of the saved games. Otherwise a game begun in one is missing in the other.
+RIGHTS="$(codesign -d --entitlements - "$APP" 2>/dev/null)"
+case "$RIGHTS" in
+	*app-sandbox*"Application Support/BonnieClyde"*|*"Application Support/BonnieClyde"*app-sandbox*) ;;
+	*) echo "The app has other rights than Build/Mac/Resources/Sandbox.Server.entitlements: signing it with them"
+		codesign --force --entitlements "$PROJECT/Build/Mac/Resources/Sandbox.Server.entitlements" --sign - "$APP" || stop "$APP could not be signed." ;;
+esac
 
 COOK_ERRORS=$(grep -cE "Log[A-Za-z]+: Error:" "$LOG" || true)
 if [ "$COOK_ERRORS" -gt 0 ]; then
@@ -94,4 +101,4 @@ fi
 echo "PACKAGE: DONE in $MINUTES minutes, $(du -sh "$APP" | cut -f1)"
 echo "$APP"
 . "$PROJECT/Scripts/app_box.sh"; BOX="$(app_box "$APP")"
-echo "Saves, logs and pictures of this app, once it has been started: ${BOX:-~/Library/Application Support}" | sed "s#$HOME#~#"
+echo "Saved games: ~/Library/Application Support/BonnieClyde/Online. Logs and pictures, once it has been started: ${BOX:-~/Library/Application Support/Epic/$NAME}" | sed "s#$HOME#~#"

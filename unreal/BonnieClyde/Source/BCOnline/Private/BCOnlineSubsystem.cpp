@@ -1,5 +1,7 @@
 #include "BCOnlineSubsystem.h"
 
+#include "BCSaveFolder.h"
+
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLanBeacon.h"
@@ -94,14 +96,20 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
 	// In a packaged game the saved folder may lie inside the app: gone with the next version, and not always writable.
-	FString Base = FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Online"));
+	FString Base = BCSaveFolder::Root() / TEXT("Online");
+	bool bShared = true;
 #if WITH_EDITOR
 	// "Play Grapevine.command" asks for the saves of the app, so that a game begun there goes on in the app. Tests never do.
 	if (!FParse::Param(FCommandLine::Get(), TEXT("BCAppSaves")))
 	{
 		Base = FPaths::ProjectSavedDir() / TEXT("Online");
+		bShared = false;
 	}
 #endif
+	if (bShared)
+	{
+		BCSaveFolder::TakeOver();
+	}
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
 	{

@@ -22,6 +22,7 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "InputKeyEventArgs.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -1341,7 +1342,16 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 	{
 		Say(bEnough, FString::Printf(TEXT("the drawers give the money: $%.2f of $%.2f, "), Robbery ? Robbery->Taken / 100.0 : 0.0, static_cast<double>(Def.MinMoney)) + Seen);
 		const FVector Door = Place->GetDoorLocation();
-		MoveAll(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 1500.0, Door);
+		// 15 m along the street and not across it: over there stands the next house.
+		const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+		const FVector Along(-Out.Y, Out.X, 0.0);
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(World());
+		FVector Spot = Door + Out * 600.0 + Along * 1350.0;
+		if (Buildings && Buildings->GetBuildingAt(Spot + FVector(0.0, 0.0, 100.0)))
+		{
+			Spot = Door + Out * 600.0 - Along * 1350.0;
+		}
+		MoveAll(Spot, Door);
 		Part = 3;
 	}
 	else if (bLast)

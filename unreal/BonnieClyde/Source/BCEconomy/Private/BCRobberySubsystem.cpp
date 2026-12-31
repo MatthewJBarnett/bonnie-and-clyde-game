@@ -412,7 +412,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
-		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, -7);
+		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
 		if (View && !View->Till.IsEmpty())
 		{
 			// The first one of the building is what the story talks about.
@@ -1513,6 +1513,11 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 		++Count;
 
 		const EBCAIBehavior Behavior = Other->GetBehavior();
+		if (Person.Role == EBCAIRole::Guard && Behavior == EBCAIBehavior::Surrender)
+		{
+			// The gun lies on the floor, also when the mission made them give up before the robbery began. They do not start again.
+			Person.bArmed = false;
+		}
 		if (Behavior == EBCAIBehavior::Held)
 		{
 			Person.Mood = EBCRobbedMood::Quiet; // a hostage does nothing by himself

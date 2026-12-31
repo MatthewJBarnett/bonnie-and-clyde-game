@@ -120,6 +120,8 @@ public:
 	virtual FString GetPersonName() const = 0;
 	virtual bool IsAliveAndUp() const = 0;
 	virtual FName GetWeaponId() const = 0;
+	/** The story needs them: guards and people who gave up die only by a player's own hand. */
+	virtual bool IsEssential() const { return false; }
 
 	/** Mission control: walk or run somewhere and stay until released. OnDone gets true on arrival. */
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) = 0;

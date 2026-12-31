@@ -753,6 +753,19 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 		const ABCMissionProp* Prop = Cast<ABCMissionProp>(Actor);
 		if (!Actor || (bPerson && BCMissionWorld::IsDead(Actor)) || (Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && BCMissionWorld::IsWrecked(Actor)) || (Prop && Prop->IsBroken()))
 		{
+			if (bPerson && !Actor)
+			{
+				// Not killed: taken off the map by something else. Whoever the story needs comes back where they last were.
+				const bool bBack = Slot.Def && Slot.Def->bEssential && !Slot.bHostile;
+				UE_LOG(LogBC, Warning, TEXT("%s: %s vanished without having died%s"), *MissionId.ToString(), *Slot.Key.ToString(), bBack ? TEXT(" and comes back") : TEXT(""));
+				if (bBack)
+				{
+					Slot.State = FBCMissionSlot::EState::Waiting;
+					Slot.bExact = false;
+					Slot.NextThink = Now + 3.0;
+					continue;
+				}
+			}
 			Slot.State = FBCMissionSlot::EState::Lost;
 			continue;
 		}

@@ -115,6 +115,7 @@ public:
 	virtual FString GetPersonName() const override { return Identity.Name; }
 	virtual bool IsAliveAndUp() const override;
 	virtual FName GetWeaponId() const override;
+	virtual bool IsEssential() const override { return Spawned.bEssential; }
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
 	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
 	virtual void ReleaseCommand() override;

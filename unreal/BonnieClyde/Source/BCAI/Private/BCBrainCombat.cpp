@@ -21,6 +21,13 @@ namespace
 		const FBCAIGun* Gun = BCAI::FindGun(Person->GetWeaponId());
 		return Gun ? *Gun : Unarmed;
 	}
+
+	/** An officer and an armed guard know each other, whoever a stray bullet came from. */
+	bool AreColleagues(const EBCAIFaction A, const EBCAIFaction B)
+	{
+		const auto IsLaw = [](const EBCAIFaction One) { return One == EBCAIFaction::Police || One == EBCAIFaction::Ranger; };
+		return (A == EBCAIFaction::Guard && IsLaw(B)) || (B == EBCAIFaction::Guard && IsLaw(A));
+	}
 }
 
 bool UBCBrainComponent::IsEnemy(const AActor* Other) const
@@ -33,6 +40,14 @@ bool UBCBrainComponent::IsEnemy(const AActor* Other) const
 	if (Theirs && Theirs->GetCondition() != EBCCondition::Able)
 	{
 		return false;
+	}
+	if (const IBCAIPerson* Mind = Cast<IBCAIPerson>(Other))
+	{
+		// Whoever has given up or is held is no target any more.
+		if (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held || AreColleagues(Person->GetFaction(), Mind->GetFaction()))
+		{
+			return false;
+		}
 	}
 	if (Grudges.Contains(Other))
 	{
@@ -77,6 +92,11 @@ void UBCBrainComponent::Provoke(AActor* Attacker)
 		return;
 	}
 	if (Role == EBCAIRole::Companion && UBCPeopleSubsystem::IsCrew(Attacker))
+	{
+		return;
+	}
+	const IBCAIPerson* Mind = Cast<IBCAIPerson>(Attacker);
+	if (Mind && AreColleagues(Person->GetFaction(), Mind->GetFaction()))
 	{
 		return;
 	}

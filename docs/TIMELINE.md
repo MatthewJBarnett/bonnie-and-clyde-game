@@ -173,7 +173,7 @@ Read from the code, not played.
 | `sm_showbiz_hat` (contributor 2) | 2 Jun 1933 | open |  |  |
 | `sm_law_everybody` | 23 Jun 1933 | 17 Jul 1933 | `st_20_burn_salve` | before Buck is shot |
 | `sm_gang_third_july` | 24 Jun 1933 | 17 Jul 1933 | `sm_gang_blanche_snowball`, `st_19_wellington` | Buck and Blanche are there; ends with `st_23` |
-| `sm_moonshine_dry` | 7 Jul 1933 | open |  |  |
+| `sm_moonshine_dry` | 1 Jul 1933 | 11 Jul 1933 |  | the vote on beer is on 11 July |
 | `sm_showbiz_carnival` (contributor 2) | 19 Aug 1933 | open |  |  |
 | `sm_dustbowl_scarecrow` | 1 Sep 1933 | open |  |  |
 | `sm_moonshine_strike` | 1 Sep 1933 | open |  |  |

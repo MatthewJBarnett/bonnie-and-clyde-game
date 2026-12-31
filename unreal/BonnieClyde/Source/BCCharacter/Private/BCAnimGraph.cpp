@@ -1554,6 +1554,10 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&Fo
 	// Steps, and feet that stay where they were put down
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
+		// Low is not enough: in short steps a foot that swings ahead hardly leaves the ground.
+		const FVector InWorld = ComponentToWorld.TransformPosition(FootAt[Side]);
+		const bool bSwings = FVector::DistSquared2D(InWorld, ClipFootAt[Side]) > FMath::Square((Frame->Speed * 0.45 + 15.0) * Frame->DeltaTime);
+		ClipFootAt[Side] = InWorld;
 		const float Height = static_cast<float>(FootAt[Side].Z) - AnkleHeight;
 		if (Height > 5.5f)
 		{
@@ -1571,7 +1575,7 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&Fo
 			continue;
 		}
 		RestStep[Side] = -1.f;
-		const bool bPlant = Height < 3.f && Frame->bNear && FootWeight > 0.5f;
+		const bool bPlant = Height < 3.f && !bSwings && Frame->bNear && FootWeight > 0.5f;
 		if (bPlant && !bPlanted[Side])
 		{
 			PlantedAt[Side] = ComponentToWorld.TransformPosition(FootAt[Side] + PlantShift[Side]);

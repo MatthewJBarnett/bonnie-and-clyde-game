@@ -381,6 +381,8 @@ private:
 	float RestStep[2] = { -1.f, -1.f };
 	FVector RestFrom[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bStopping = false;
+	/** Where the clip had the feet a frame ago, in the world. */
+	FVector ClipFootAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float LastSpeed = 0.f;
 };
 

@@ -14,5 +14,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 6 | "When I died, I think I went to a jail but I couldn't move" | law | open |
 | 7 | "and then I had a dialogue tree that was impossible to get past and I couldn't do anything." | law | open |
 | 8 | "Lots more than this was broken. The whole game definitely felt janky in practically every place." | all | open |
+| 9 | "Some cars rendered partly as single-color low polygon objects" | look | open; lead: the stand-in of `UBCVehicleVisualsComponent` |
+| 10 | "a guy randomly popped into existence in my view at one point" | world | open; lead: no look at the player's view where ordinary people are placed |
 
 **Until these are closed: no new features, no new missions, no new places.**

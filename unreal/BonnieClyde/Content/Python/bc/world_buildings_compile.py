@@ -251,6 +251,7 @@ def world(progress=None):
         if group and not any(enter[l['id']] for l in group):
             best = max(group, key=lambda l: (min(l['w'], 14) * min(l['d'], 20), l['id']))
             enter[best['id']] = True
+    enter.update((l, True) for l in lots_.OPENED if l in enter)
 
     def redo(lot):
         try:

@@ -310,6 +310,9 @@ piece('roof_sign_frame', 'rooftop', 'sign', notes='5 m frame for a roof sign or 
 # ------------------------------------------------------------------ wires
 def cable(a, b, sag, n=24): t = np.linspace(0, 1, n)[:, None]; P = A(a) * (1 - t) + A(b) * t; P[:, 2] -= sag * 4 * t[:, 0] * (1 - t[:, 0]); return P
 def insulator(p, x, y, z, slot='glass_prism'): p.lathe([(.022, 0), (.034, .01), (.030, .035), (.020, .045), (.028, .055), (.024, .08), (.001, .088)], slot, x, y, z, 14); p.tube([(x, y, z - .07), (x, y, z)], .008, 'iron', 6)
+# Lines along streets and roads: six wires that meet the glass of the upper crossarm of props/telegraph_pole. Drawn tight, no two alike.
+for L in (24, 36, 48):
+    piece(f'wire_line_{L}', 'wire', 'line', notes=f'Six wires over {L} m along +Y, for telegraph_pole; scale Y to fit', L=L)(lambda p, L: [p.tube(cable((x, 0, 0), (x, L, 0), L * L * .00034 * k, 28), .006, 'rubber', 5) for x, k in ((-1.15, 1), (-.8, 1.16), (-.42, .94), (.42, 1.08), (.8, .9), (1.15, 1.2))])
 for L in (10, 20, 30):
     piece(f'wire_{L}', 'wire', notes=f'Three wires over {L} m along +Y from the origin; scale Y to fit', L=L)(lambda p, L: [p.tube(cable((x, 0, 0), (x, L, 0), L * L * .0011 * k, 28), .006, 'rubber', 5) for x, k in ((-.3, 1), (0, 1.12), (.32, .93))]); piece(f'wire_single_{L}', 'wire', L=L)(lambda p, L: p.tube(cable((0, 0, 0), (0, L, 0), L * L * .0013, 28), .007, 'rubber', 5))
 def service(p):

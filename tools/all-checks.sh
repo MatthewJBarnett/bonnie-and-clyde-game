@@ -16,6 +16,7 @@ OUT="$(mktemp -d "$PWD/.tmp/checks-out/XXXXXX")"
 has() { [ -x "$VENV" ] && "$VENV" -c "import $1" 2>/dev/null; }
 
 c_lint() { python3 tools/unreal-lint.py; }
+c_pointers() { python3 tools/unreal-pointers.py; }              # pointers into lists that move, bare addresses of actors
 c_content() { node tools/check-content.mjs; }
 c_missions() { node tools/lint-missions.mjs; }
 c_fields() { python3 $BC/missions.py; }                      # the same missions as the game reads them
@@ -67,7 +68,7 @@ print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint content missions fields timeline people about pressroom voices buildings towns places shaders data json art python scripts merge"
+ALL="lint pointers content missions fields timeline people about pressroom voices buildings towns places shaders data json art python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

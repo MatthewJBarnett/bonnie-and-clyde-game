@@ -16,12 +16,16 @@
 #include "GameFramework/WorldSettings.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
+#include "InputCoreTypes.h"
+#include "InputKeyEventArgs.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/CommandLine.h"
@@ -98,7 +102,18 @@ void FBCStoryPlayer::CloseLine()
 			Doubt = FString::Printf(TEXT("the player is still %s"), *Body->GetCastId().ToString());
 		}
 	}
+	KeyUp();
+	if (const ABCMissionRun* Run = RunNow.Get(); Run && Run->LostParts > LostSeen && !bHelped && !bElsewhere)
+	{
+		// The time ran out or somebody noticed, and the story went on another way. That is not done.
+		bHelped = true;
+		Doubt = TEXT("lost, and the story goes on without it. ") + Doubt;
+	}
 	const float Took = static_cast<float>((World.IsValid() ? World->GetTimeSeconds() : 0.0) - StageSince);
+	if (bHelped || bAided)
+	{
+		HelpedAt.Add(FString::Printf(TEXT("%02d %s"), Stage, bHelped ? (Doubt.IsEmpty() ? TEXT("no reason known") : *Doubt) : *Remark));
+	}
 	if (bElsewhere)
 	{
 		++Elsewhere;
@@ -109,6 +124,11 @@ void FBCStoryPlayer::CloseLine()
 		++Faults;
 		++MissionFaults;
 		Say(FString::Printf(TEXT("NO    %s  [%s]"), *Name, Doubt.IsEmpty() ? TEXT("no reason known") : *Doubt));
+	}
+	else if (bAided)
+	{
+		++Aided;
+		Say(FString::Printf(TEXT("HELP  %s  [%s]"), *Name, *Remark));
 	}
 	else
 	{
@@ -311,6 +331,97 @@ void FBCStoryPlayer::MoveCar(const FVector& Where) const
 	Car->SetActorLocation(Point + FVector(0.0, 0.0, 60.0), false, nullptr, ETeleportType::ResetPhysics);
 }
 
+void FBCStoryPlayer::DriveTo(const FVector& Where)
+{
+	FVector Point = Where;
+	if (BCMissionWorld::HasFloor(World.Get(), Point))
+	{
+		if (Every(3.0))
+		{
+			MoveCar(Where);
+		}
+		return;
+	}
+	// The road is still loading, and it loads around whoever is there. This time is not on the account of the task.
+	if (Every(0.4))
+	{
+		MoveCar(Where);
+	}
+	if (FPlatformTime::Seconds() - RealStage < 60.0)
+	{
+		StageSince = World->GetTimeSeconds() - 1.0;
+	}
+	Doubt = TEXT("the road at the goal does not load");
+}
+
+void FBCStoryPlayer::Help(const FString& Why, bool bFault)
+{
+	if (bFault)
+	{
+		bHelped = true;
+		Doubt = Why;
+	}
+	else
+	{
+		bAided = true;
+		Remark = Why;
+	}
+}
+
+void FBCStoryPlayer::KeyUp()
+{
+	const APlayerState* State = Player();
+	APlayerController* Controller = State ? State->GetPlayerController() : nullptr;
+	if (bKeyDown && Controller)
+	{
+		Controller->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::E, IE_Released, 0.f));
+	}
+	bKeyDown = false;
+	KeyPart = 0;
+}
+
+bool FBCStoryPlayer::TickKey(const AActor& Thing)
+{
+	const double Now = World->GetTimeSeconds();
+	const APlayerState* State = Player();
+	APlayerController* Controller = State ? State->GetPlayerController() : nullptr;
+	const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Controller);
+	if (!Controller || !Prompt)
+	{
+		Doubt = TEXT("this player has no key E");
+		return false;
+	}
+	LookAt(Thing.GetActorLocation() + FVector(0.0, 0.0, Cast<APawn>(&Thing) ? 35.0 : Thing.IsA<ABCMissionProp>() ? 50.0 : 60.0));
+	const FBCPromptView& View = Prompt->GetPrompt();
+	if (KeyPart == 0)
+	{
+		if (View.Target.Actor == &Thing && View.Options.Num() > 0)
+		{
+			KeyHold = View.Options[0].Hold;
+			Controller->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::E, IE_Pressed, 1.f));
+			bKeyDown = true;
+			KeyPart = 1;
+			KeySince = Now;
+			return true;
+		}
+		Doubt = View.Options.Num() > 0 ? FString::Printf(TEXT("E means something else here: %s"), *View.Options[0].Label.ToString()) : FString(TEXT("no prompt for E here"));
+		return Now - KeySince < 1.5;
+	}
+	if (KeyPart == 1)
+	{
+		// A tap is short, a hold a little longer than it has to be.
+		if (Now - KeySince > (KeyHold > 0.f ? KeyHold + 0.7 : 0.1))
+		{
+			KeyUp();
+			KeyPart = 2;
+			KeySince = Now;
+		}
+		return true;
+	}
+	Doubt = TEXT("E does nothing here, although the prompt is there");
+	return Now - KeySince < 0.8;
+}
+
 void FBCStoryPlayer::LookAt(const FVector& Target) const
 {
 	const APlayerState* State = Player();
@@ -353,6 +464,16 @@ bool FBCStoryPlayer::Tick(float DeltaSeconds)
 		return true;
 	}
 	RealSeen = Real;
+	const APlayerState* Reader = Player();
+	if (UBCUIServiceBase* Screen = Reader ? UBCUIServiceBase::Get(Reader->GetPlayerController()) : nullptr)
+	{
+		// The page of a new job, a result, a character. Alone it stops the clock of the game, and with it every task. Questions do not, and are answered below.
+		if (const EBCUIPage Page = Screen->GetPage(); Page != EBCUIPage::None && Page != EBCUIPage::Choice)
+		{
+			Screen->ClosePage(EBCUIPage::None);
+			return true;
+		}
+	}
 	if (World->GetTimeSeconds() < Next)
 	{
 		return true;
@@ -435,7 +556,21 @@ void FBCStoryPlayer::Begin()
 			++Faults;
 			Crashed.Add(FName(*Lines[0]));
 			Troubled.Add(Lines[0] + TEXT(" (the program ended)"));
+			FString LastStep = TEXT("before the first step");
+			TArray<FString> Said;
+			Text.ParseIntoArrayLines(Said);
+			for (int32 Index = Said.Num() - 1; Index >= 0; --Index)
+			{
+				const int32 Found = Said[Index].Find(Lines[0] + TEXT(" "));
+				const FString Step = Found != INDEX_NONE ? Said[Index].Mid(Found + Lines[0].Len() + 1, 2) : FString();
+				if (Step.Len() == 2 && Step.IsNumeric())
+				{
+					LastStep = TEXT("after step ") + Step;
+					break;
+				}
+			}
 			Say(FString::Printf(TEXT("NO    %s  [the program ended while this was being played. It counts as done, and the story goes on]"), *Lines[0]));
+			Say(FString::Printf(TEXT("CHAPTER %-28s stopped %s: the program ended"), *Lines[0], *LastStep));
 		}
 		Say(FString::Printf(TEXT("goes on, on %s"), *Map));
 	}
@@ -572,6 +707,8 @@ void FBCStoryPlayer::Pick()
 	Trial = ETrial::None;
 	bRetryTried = false;
 	bLoadTried = false;
+	bAgain = false;
+	HelpedAt.Reset();
 	Save(Def->Id);
 	if (What != TEXT("story"))
 	{
@@ -696,6 +833,26 @@ void FBCStoryPlayer::EndMission(bool bWon, const FString& Why)
 	}
 	Say(FString::Printf(TEXT("===== %s %s: %d stages, %d NO, %.0f s%s%s"), *Def->Id.ToString(), bWon ? TEXT("passed") : TEXT("NOT PASSED"), Stages, MissionFaults, FPlatformTime::Seconds() - RealMission,
 		Why.IsEmpty() ? TEXT("") : *(TEXT(". ") + Why), Record && !Record->Ending.IsNone() ? *(TEXT(", ending ") + Record->Ending.ToString()) : TEXT("")));
+	FString Verdict;
+	if (!bWon)
+	{
+		Verdict = FString::Printf(TEXT("stopped at %s: %s"), HelpedAt.Num() > 0 ? *HelpedAt.Last().Left(2) : TEXT("the beginning"), *Why) + (HelpedAt.Num() > 0 ? TEXT(". ") + HelpedAt.Last().Mid(3) : FString());
+	}
+	else if (HelpedAt.IsEmpty())
+	{
+		Verdict = MissionFaults > 0 ? TEXT("alone, but a trial or its beginning failed") : TEXT("alone");
+	}
+	else
+	{
+		// The first reasons in full, so that one line is enough to begin with.
+		Verdict = FString::Printf(TEXT("with help at %d of %d steps: "), HelpedAt.Num(), Stages);
+		for (int32 Index = 0; Index < HelpedAt.Num() && Index < 4; ++Index)
+		{
+			Verdict += (Index > 0 ? TEXT("; ") : TEXT("")) + HelpedAt[Index].Left(90);
+		}
+		Verdict += HelpedAt.Num() > 4 ? TEXT("; ...") : TEXT("");
+	}
+	Say(FString::Printf(TEXT("CHAPTER %-28s %s"), *Def->Id.ToString(), *Verdict));
 	RunNow.Reset();
 	Save(NAME_None);
 	Part = EPart::Pick;
@@ -721,7 +878,7 @@ void FBCStoryPlayer::Finish(const FString& Why)
 	{
 		Say(TEXT("endings: ") + FString::Join(Endings, TEXT(", ")));
 	}
-	Say(FString::Printf(TEXT("result: %d of %d missions passed, stages: %d yes, %d PLACE, %d NO in all, %.0f minutes"), Passed, Begun, Good, Elsewhere, Faults, (FPlatformTime::Seconds() - RealBegan) / 60.0));
+	Say(FString::Printf(TEXT("result: %d of %d missions passed, stages: %d yes, %d HELP, %d PLACE, %d NO in all, %.0f minutes"), Passed, Begun, Good, Aided, Elsewhere, Faults, (FPlatformTime::Seconds() - RealBegan) / 60.0));
 	if (!World.IsValid())
 	{
 		return;
@@ -841,7 +998,18 @@ void FBCStoryPlayer::TickTrial(ABCMissionRun* Run)
 		{
 			Run->GiveUp();
 		}
-		EndMission(false, TEXT("lost by the trial"));
+		if (bAgain)
+		{
+			EndMission(false, TEXT("lost by the trial"));
+			return;
+		}
+		// The trial is one fault, and the rest of the chapter shall be seen all the same: once more from the beginning, without trials.
+		bAgain = bRetryTried = bLoadTried = true;
+		RunNow.Reset();
+		Say(FString::Printf(TEXT("%s begins once more, without trials"), *Def->Id.ToString()));
+		Since = World->GetTimeSeconds();
+		Next = Since + 1.0;
+		Part = EPart::Start;
 	}
 }
 
@@ -997,6 +1165,10 @@ void FBCStoryPlayer::Play(float DeltaSeconds)
 		Acted = 0.0;
 		Tries = 0;
 		Hand = 0;
+		KeyTries = 0;
+		KeyThing.Reset();
+		LostSeen = Run->LostParts;
+		bAided = false;
 		SeatPart = 0;
 		SeatNext = 0.0;
 		bHelped = false;
@@ -1034,9 +1206,9 @@ void FBCStoryPlayer::Play(float DeltaSeconds)
 			Run->DebugCompleteStage(Option);
 			return;
 		}
-		else if (Every(3.0))
+		else if (Every(0.5))
 		{
-			// The country loads around whoever stands there.
+			// The country loads around whoever stands there, and until then there is nothing to stand on: lifted again before they fall far.
 			Put(Where, Where + FVector(100.0, 0.0, 0.0));
 			return;
 		}
@@ -1082,6 +1254,7 @@ void FBCStoryPlayer::Act(ABCMissionRun& Run, const FBCStageDef& Of, float DeltaS
 	if (Run.UseDone == 1 && Of.SpeaksAfterwards())
 	{
 		// Done. What they say about it is not listened to in full.
+		KeyUp();
 		if (Of.Type == EBCStageType::Plant && Hand != 9)
 		{
 			Hand = 9;
@@ -1151,6 +1324,7 @@ void FBCStoryPlayer::Act(ABCMissionRun& Run, const FBCStageDef& Of, float DeltaS
 		// How the law loses sight of somebody is tested by BC.Slice. Here: that the story goes on when it has.
 		if (T > 4.0)
 		{
+			Help(TEXT("the police were told to forget them"), false);
 			BCMissionWorld::SetHeat(Player(), 0.f);
 		}
 		break;
@@ -1199,7 +1373,7 @@ void FBCStoryPlayer::Act(ABCMissionRun& Run, const FBCStageDef& Of, float DeltaS
 		else if (Every(3.0))
 		{
 			// The till is tested with the shops. Here: that the story sees what they carry.
-			Remark = TEXT("the thing was given, not bought");
+			Help(TEXT("the thing was given, not bought"), false);
 			if (!BCMissionWorld::ChangeItem(Player(), Of.Item, Of.Count))
 			{
 				Doubt = FString::Printf(TEXT("%s does not go into the pockets"), *Of.Item.ToString());
@@ -1215,7 +1389,7 @@ void FBCStoryPlayer::ActGoto(ABCMissionRun& Run, const FBCStageDef& Of)
 {
 	if (Of.bInVehicle)
 	{
-		if (Sit(nullptr, bStreams || HasGround(Me()->GetActorLocation()) ? Me()->GetActorLocation() : Run.Goal) && Every(3.0))
+		if (Sit(nullptr, bStreams || HasGround(Me()->GetActorLocation()) ? Me()->GetActorLocation() : Run.Goal))
 		{
 			const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World.Get());
 			FBCRoadPoint Road;
@@ -1223,7 +1397,7 @@ void FBCStoryPlayer::ActGoto(ABCMissionRun& Run, const FBCStageDef& Of)
 			{
 				Remark = TEXT("a drive to a place 80 m from any road");
 			}
-			MoveCar(Run.Goal);
+			DriveTo(Run.Goal);
 		}
 		return;
 	}
@@ -1312,17 +1486,39 @@ void FBCStoryPlayer::ActUse(ABCMissionRun& Run, const FBCStageDef& Of)
 {
 	if (Of.bInVehicle && Of.Type == EBCStageType::Interact)
 	{
-		if (Sit(nullptr, Me()->GetActorLocation()) && Every(3.0))
+		if (Sit(nullptr, Me()->GetActorLocation()))
 		{
-			MoveCar(Run.Goal);
+			DriveTo(Run.Goal);
 		}
 		return;
 	}
 	const bool bPerson = !Of.Key.IsNone();
 	AActor* Thing = bPerson ? Run.FindActor(Of.Key) : Run.UsePoint.Get();
+	if (Hand == 2)
+	{
+		if (!Thing || Thing != KeyThing.Get())
+		{
+			KeyUp();
+			Hand = 0;
+			return;
+		}
+		if (TickKey(*Thing))
+		{
+			return;
+		}
+		// Whoever gets here has pressed, and the task still stands there.
+		KeyUp();
+		Hand = 0;
+		Acted = 0.0;
+		if (++KeyTries >= 3)
+		{
+			Help(Doubt, true);
+			Run.HandleUse(Thing, Me());
+		}
+		return;
+	}
 	if (Hand == 1 && Thing && World->GetTimeSeconds() - Acted > 0.7)
 	{
-		// As the prompt does when the key has been held.
 		Hand = 0;
 		if (bPerson && !Run.FindUse(Thing))
 		{
@@ -1337,8 +1533,13 @@ void FBCStoryPlayer::ActUse(ABCMissionRun& Run, const FBCStageDef& Of)
 				return;
 			}
 			bHelped = true;
+			Run.HandleUse(Thing, Me());
+			return;
 		}
-		Run.HandleUse(Thing, Me());
+		KeyThing = Thing;
+		KeyPart = 0;
+		KeySince = World->GetTimeSeconds();
+		Hand = 2;
 		return;
 	}
 	if (!Every(Hand == 1 ? 3.0 : 1.0))
@@ -1366,6 +1567,34 @@ void FBCStoryPlayer::ActCollect(ABCMissionRun& Run, const FBCStageDef& Of)
 	if (Of.Keys.IsEmpty())
 	{
 		Doubt = FString::Printf(TEXT("%s was never in anybody's hands"), *Of.Item.ToString());
+		return;
+	}
+	if (Hand == 2)
+	{
+		AActor* Wanted = KeyThing.Get();
+		if (IsValid(Wanted) && TickKey(*Wanted))
+		{
+			return;
+		}
+		KeyUp();
+		Hand = 0;
+		if (!IsValid(Wanted))
+		{
+			// In the pocket.
+			KeyTries = 0;
+			Tries = 0;
+			Doubt.Reset();
+		}
+		else if (++KeyTries >= 3)
+		{
+			Help(Doubt, true);
+			KeyTries = 0;
+			Run.HandleUse(Wanted, Me());
+		}
+		else
+		{
+			++Tries;
+		}
 		return;
 	}
 	if (!Every(0.5))
@@ -1403,9 +1632,17 @@ void FBCStoryPlayer::ActCollect(ABCMissionRun& Run, const FBCStageDef& Of)
 				Doubt = FString::Printf(TEXT("nobody can stand nearer than %.1f m to %s"), Gap / 100.0, *Slot->Key.ToString());
 				return;
 			}
-			bHelped |= Gap > 330.0;
-			Tries = 0;
-			Run.HandleUse(Thing, Me());
+			if (Gap > 330.0)
+			{
+				bHelped = true;
+				Tries = 0;
+				Run.HandleUse(Thing, Me());
+				return;
+			}
+			KeyThing = Thing;
+			KeyPart = 0;
+			KeySince = World->GetTimeSeconds();
+			Hand = 2;
 			return;
 		}
 	}
@@ -1434,9 +1671,9 @@ void FBCStoryPlayer::ActEnter(ABCMissionRun& Run, const FBCStageDef& Of)
 			Remark = TEXT("this car stands 80 m from any road");
 		}
 	}
-	if (Sit(Car, Me()->GetActorLocation()) && Run.Step == 1 && Every(3.0))
+	if (Sit(Car, Me()->GetActorLocation()) && Run.Step == 1)
 	{
-		MoveCar(Run.Goal);
+		DriveTo(Run.Goal);
 	}
 }
 
@@ -1445,9 +1682,9 @@ void FBCStoryPlayer::ActDeliver(ABCMissionRun& Run, const FBCStageDef& Of)
 	if (!Of.Vehicle.IsNone())
 	{
 		AActor* Car = Run.FindActor(Of.Vehicle);
-		if (Car && Sit(Cast<APawn>(Car), Me()->GetActorLocation()) && Every(3.0))
+		if (Car && Sit(Cast<APawn>(Car), Me()->GetActorLocation()))
 		{
-			MoveCar(Run.Goal);
+			DriveTo(Run.Goal);
 		}
 		else if (!Car && Every(3.0))
 		{
@@ -1728,7 +1965,7 @@ void FBCStoryPlayer::ActRob(ABCMissionRun& Run, const FBCStageDef& Of)
 			return;
 		}
 		// Emptying drawers with the keys is what BC.Slice tests.
-		Remark = TEXT("the robbery began; the drawers were not emptied");
+		Help(TEXT("the robbery began; the drawers were not emptied"), false);
 		Run.DebugCompleteStage(0);
 	}
 }
@@ -1745,7 +1982,7 @@ void FBCStoryPlayer::ActGame(ABCMissionRun& Run, const FBCStageDef& Of)
 		else if (Every(1.5))
 		{
 			// It has opened. The games have tests of their own.
-			Remark = TEXT("the game opened and was not played");
+			Help(FString::Printf(TEXT("the game %s opened and was not played"), *Of.Game.ToString()), false);
 			Run.DebugCompleteStage(0);
 		}
 		return;

@@ -16,6 +16,7 @@ SIZES = {'street_lamp': (0.5, 0.5, 5.0), 'telegraph_pole': (0.4, 0.4, 9.0), 'hyd
 # town: metres between lamps, metres between poles; 0 = none.
 STYLE = dict(dallas=(26, 0), west_dallas=(0, 34), joplin=(28, 38), gibsland=(46, 36), boise_city=(44, 38), kilgore=(40, 34), grapevine=(50, 36), stringtown=(0, 36))
 POLE_HEIGHT = 8.1
+POLES_COUNTRY = 46.0  # metres between the poles of a line along a country road
 TROLLEY = 5.7  # height of the streetcar's wire over the street
 
 # What stands against the front of a house, by its use: first by the door, then outwards. Every town gets it. Weeds: how thick against dirt streets = 1.
@@ -196,10 +197,19 @@ def lived_in(data, clear_doors):
 
 
 def edges():
+    return _edges(lambda e: e.get('town') in STYLE)
+
+
+def country():
+    """The highways and gravel roads between the towns."""
+    return _edges(lambda e: not e.get('town') and e['kind'] in ('highway', 'road'))
+
+
+def _edges(wanted):
     net = lots_.read('World/network.json')
     if not net:
         return []
-    return [dict(id=str(e['id']), town=e['town'], kind=e['kind'], half=e['half'] / 100.0, walk=e.get('walk', 0) / 100.0, main=bool(e.get('main')), pts=[(p[0] / 100.0, p[1] / 100.0, p[2] / 100.0) for p in e['pts']]) for e in net['edges'] if e.get('town') in STYLE]
+    return [dict(id=str(e['id']), name=str(e.get('name') or e['id']), town=e.get('town') or 'country', kind=e['kind'], half=e['half'] / 100.0, walk=e.get('walk', 0) / 100.0, main=bool(e.get('main')), pts=[(p[0] / 100.0, p[1] / 100.0, p[2] / 100.0) for p in e['pts']]) for e in net['edges'] if wanted(e)]
 
 
 def walk(pts, step, start):
@@ -212,6 +222,87 @@ def walk(pts, step, start):
             yield x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, (x1 - x0) / n, (y1 - y0) / n
             want += step
         at += n
+
+
+def one_side(streets):
+    """{edge id: 1 or -1}: a street has its poles on one side from end to end, though it is cut into an edge at every crossing."""
+    axis, out = {}, {}
+    chord = lambda e: (e['pts'][-1][0] - e['pts'][0][0], e['pts'][-1][1] - e['pts'][0][1])
+    for e in streets:
+        dx, dy = chord(e)
+        # Twice the angle: a street that runs north and one that runs south are the same street.
+        x, y = axis.get((e['town'], e['name']), (0.0, 0.0))
+        n = math.hypot(dx, dy) or 1.0
+        axis[e['town'], e['name']] = (x + (dx * dx - dy * dy) / n, y + 2 * dx * dy / n)
+    for e in streets:
+        x, y = axis[e['town'], e['name']]
+        a = math.atan2(y, x) / 2
+        dx, dy = chord(e)
+        along = 1 if dx * math.cos(a) + dy * math.sin(a) >= 0 else -1
+        out[e['id']] = along * (1 if lots_.seeded('poles', e['town'], e['name']).random() < 0.5 else -1)
+    return out
+
+
+def join_lines(ends, wires, longest):
+    """Wires over the crossings: the last pole of one edge to the first of the next one of the same street."""
+    for (town, name), rows in sorted(ends.items()):
+        pairs = []
+        for i, (a, da, one) in enumerate(rows):
+            for j in range(i):
+                b, db, other = rows[j]
+                n = math.hypot(a['x'] - b['x'], a['y'] - b['y'])
+                if one == other or not 4 < n < longest:
+                    continue
+                # Straight on, not across to a parallel piece: both ends look at each other.
+                ux, uy = (b['x'] - a['x']) / n, (b['y'] - a['y']) / n
+                if ux * da[0] + uy * da[1] > 0.8 and -ux * db[0] - uy * db[1] > 0.8:
+                    pairs.append((n, i, j))
+        used = set()
+        for n, i, j in sorted(pairs):
+            if i not in used and j not in used:
+                used |= {i, j}
+                a, b = rows[i][0], rows[j][0]
+                wires.append(dict(x=a['x'], y=a['y'], z=a['z'] + POLE_HEIGHT, x1=b['x'], y1=b['y'], z1=b['z'] + POLE_HEIGHT, town=town, line=True))
+
+
+def country_lines(props, wires, clear):
+    """One line of poles along every highway and gravel road, between the ditch and the fence. It strides over rivers and stays off the rails."""
+    roads, ground, ends = country(), compile_.Ground(), {}
+    if ground.raw is None:
+        return
+    side, net = one_side(roads), lots_.read('World/network.json')
+    near = {}
+    for r in list(net['edges']) + list(net['rail']):
+        half = r.get('half', 200) / 100.0
+        for p in r['pts']:
+            near.setdefault((int(p[0] // 1000), int(p[1] // 1000)), []).append((p[0] / 100.0, p[1] / 100.0, half, str(r['id'])))
+    for e in roads:
+        off, last, first = e['half'] + 2.7, None, None
+        for x, y, z, dx, dy in walk(e['pts'], POLES_COUNTRY, 14.0):
+            s = side[e['id']]
+            for slide in (0, 3, -3, 6, -6):
+                px, py = x - dy * s * off + dx * slide, y + dx * s * off + dy * slide
+                high = ground.at(px, py)
+                # Bridges, dams and deep cuttings: no ground beside the road that would bear a pole.
+                if abs(high - z) > 2.2:
+                    continue
+                i, j = int(px // 10), int(py // 10)
+                if any(q[3] != e['id'] and math.hypot(q[0] - px, q[1] - py) < q[2] + 2.2 for a in (-1, 0, 1) for b in (-1, 0, 1) for q in near.get((i + a, j + b), ())):
+                    continue
+                yaw = math.degrees(math.atan2(dy, dx))
+                if not clear(px, py, SIZES['telegraph_pole'], yaw, e['id']):
+                    continue
+                p = dict(n='telegraph_pole', x=px, y=py, z=high - 0.05, yaw=yaw % 360, town='country')
+                props.append(p)
+                if last and math.hypot(px - last['x'], py - last['y']) < 125:
+                    wires.append(dict(x=last['x'], y=last['y'], z=last['z'] + POLE_HEIGHT, x1=px, y1=py, z1=p['z'] + POLE_HEIGHT, town='country', line=True))
+                if first is None:
+                    first = (p, (-dx, -dy))
+                last, way = p, (dx, dy)
+                break
+        if last:
+            ends.setdefault(('country', e['name']), []).extend([(*first, e['id']), (last, way, e['id'])])
+    join_lines(ends, wires, 125)
 
 
 def dress(data):
@@ -246,6 +337,7 @@ def dress(data):
         return not any(math.hypot(x - p[0], y - p[1]) < 1.7 + size[0] / 2 for i in (-1, 0, 1) for j in (-1, 0, 1) for p in doors.get((di + i, dj + j), ()))
 
     props, wires = [], []
+    side_of, ends = one_side(streets), {}
 
     def put(name, x, y, z, yaw, own):
         size = SIZES[name]
@@ -255,6 +347,13 @@ def dress(data):
         props.append(p)
         cells.setdefault((int(x // 40), int(y // 40)), []).append(compile_.quad(x, y, size[0] + 0.5, size[1] + 0.5, yaw))
         return p
+
+    def extra(name, size, x, y, z, yaw, own, where, room):
+        if not clear(x, y, (size[0] + room, size[1] + (0.2 if room < 1 else 0.6)), yaw, own):
+            return False
+        props.append(dict(n=name, x=x, y=y, z=z, yaw=yaw % 360, town=where))
+        cells.setdefault((int(x // 40), int(y // 40)), []).append(compile_.quad(x, y, size[0] + 0.6, size[1] + 0.6, yaw))
+        return True
 
     for e in streets:
         town = e['town']
@@ -272,8 +371,9 @@ def dress(data):
                 # The arm reaches over the carriageway.
                 put('street_lamp', x + nx * kerb, y + ny * kerb, z + up, math.degrees(math.atan2(-ny, -nx)), e['id'])
         if pole and length > 25:
-            side = 1 if rnd.random() < 0.5 else -1
-            last = None
+            rnd.random()
+            side = side_of[e['id']]
+            last = first = None
             for x, y, z, dx, dy in walk(e['pts'], pole, 7.0):
                 nx, ny = -dy * side, dx * side
                 spot = kerb + (0.0 if e['walk'] else 0.5)
@@ -283,8 +383,12 @@ def dress(data):
                     if p:
                         break
                 if p and last and math.hypot(p['x'] - last['x'], p['y'] - last['y']) < 60:
-                    wires.append(dict(x=last['x'], y=last['y'], z=last['z'] + POLE_HEIGHT, x1=p['x'], y1=p['y'], z1=p['z'] + POLE_HEIGHT, town=town))
-                last = p or last
+                    wires.append(dict(x=last['x'], y=last['y'], z=last['z'] + POLE_HEIGHT, x1=p['x'], y1=p['y'], z1=p['z'] + POLE_HEIGHT, town=town, line=True))
+                if p:
+                    first = first or (p, (-dx, -dy))
+                    last, way = p, (dx, dy)
+            if last and e['kind'] != 'alley':
+                ends.setdefault((town, e['name']), []).extend([(*first, e['id']), (last, way, e['id'])])
         if town == 'dallas' and e['main'] and e['walk'] and length > 40:
             # The streetcar: a pair of poles every 34 m, a wire across, and the live wire over each track.
             before = None
@@ -312,6 +416,38 @@ def dress(data):
                 size = SIZES[name]
                 off = kerb + size[1] / 2 - 0.1
                 put(name, x + nx * off, y + ny * off, z + up, math.degrees(math.atan2(ny, nx)), e['id'])
+    # What makes weak stretches livelier: LIVELIER in bc/world_buildings_lots.py. After everything else, so that nothing that stood there moves.
+    for e in streets:
+        kerb_things, gap_things = next((v for k, v in lots_.LIVELIER.items() if e['id'].startswith(k)), ((), ()))
+        rnd, town, up = lots_.seeded('livelier', e['id']), e['town'], 0.15 if e['walk'] else 0.0
+        bag = []
+
+        def draw(names):
+            if not bag:
+                bag.extend(rnd.sample(names, len(names)))
+            return bag.pop()
+        if kerb_things:
+            for i, (x, y, z, dx, dy) in enumerate(walk(e['pts'], 4.5, 6.5)):
+                side, name = 1 if i % 2 else -1, draw(kerb_things)
+                w, d = (SIZES.get(name) or SMALL[name])[:2]
+                off = e['half'] + (0.5 if e['walk'] else 1.0) + d / 2
+                n = len(props)
+                if extra(name, (w, d), x - dy * side * off, y + dx * side * off, z + up, math.degrees(math.atan2(-dx * -side, -dy * side)), e['id'], town, 0.7):
+                    props[n]['yaw'] = (props[n]['yaw'] + (rnd.uniform(-9, 9) if name in ('crate', 'barrel', 'milk_can') else 0)) % 360
+        bag = []
+        if gap_things:
+            for x, y, z, dx, dy in walk(e['pts'], 3.0, 9.0):
+                for side in (1, -1):
+                    name = gap_things[int(rnd.random() * len(gap_things))]
+                    w, d = compile_.YARD[name][:2]
+                    long = d > w * 1.5     # a wagon stands along the street, not across the pavement
+                    deep = w if long else d
+                    off = e['half'] + (e['walk'] or 1.6) + 0.5 + deep / 2
+                    px, py = x - dy * side * off, y + dx * side * off
+                    face = math.degrees(math.atan2(dx * -side, dy * side)) + (90 if long else 0)
+                    if name not in ('hedge', 'picket_fence', 'iron_fence', 'fence_rail', 'dust_drift_wall') and rnd.random() < 0.5:
+                        continue
+                    extra(name, (w, d), px, py, (compile_.lie_ground() and compile_._ground[0].at(px, py)) or z, face, e['id'], town, 1.6)
     def by_door(x, y, size):
         di, dj = int(x // 10), int(y // 10)
         return not any(math.hypot(x - p[0], y - p[1]) < 0.75 + size for i in (-1, 0, 1) for j in (-1, 0, 1) for p in doors.get((di + i, dj + j), ()))
@@ -324,6 +460,8 @@ def dress(data):
             if rnd.random() < 0.45:
                 side, off = rnd.choice([-1, 1]), e['half'] - rnd.uniform(0.1, 0.7)
                 props.append(dict(n='straw_scatter' if e['town'] in HORSES and rnd.random() < 0.6 else 'litter_leaves_sparse', x=x - dy * side * off, y=y + dx * side * off, z=z - 0.07, yaw=rnd.uniform(0, 360), town=e['town']))
+    join_lines(ends, wires, 62)
+    country_lines(props, wires, clear)
     props += gutters(streets)
     # Street furniture that is there already goes first.
     there = [(q['x'], q['y']) for q in props if q['town'] in DRESSED]

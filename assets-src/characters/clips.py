@@ -365,6 +365,49 @@ def shrug(t, T):
     u = key(t, (0, 0), (.45, 1), (1.0, 1), (1.8, 0))
     def arms(p, t, b): [p.hand(k, (p.P['upper_arm' + k] + A(.085 * m, -.05, -.53)) * (1 - u) + (p.P['chest'] + A(.27 * m, -.27, .0)) * u, (.5 * m, .6, -1), D=_mixD(p.D['chest'], grip(k, A(.45 * m, -1, .1), A(.9 * m, .3, .15)), u) if u > .02 else None, curl=16) for k, m in S2]
     return _idle(t, T, arms=arms, look=8 * u)
+# ---- fear: a gun in the room, a shot in the street, a face from the newspaper
+def _shiver(t, T, n=11): return .0028 * math.sin(2 * math.pi * n * t / T * round(T)) * (.6 + .4 * math.sin(2 * math.pi * t / T))
+def _back(p): p.foot('_l', (.125, -.05), 0, 12); return p.foot('_r', (-.12, .13), 7, -16, pole=(-.25, -1, 0))
+def _low(t, T, b, s, w=1., p=None):
+    """hands before the shoulders, palms out, elbows close, away from the gun"""
+    p = p or Pose((-.01 + s, .055 * w, -.012 - .035 * w), rz(-5 * w) @ rx(-3 * w)); p.trunk(rx(3 * w), rx(5 * w + b), look=rx(6 * w) @ rz(7 * w)); _back(p) if w > .5 else feet(p); return p
+@clip(4.)
+def fear_low(t, T):
+    b, s = 1.4 * breathe(t, T, 4), _shiver(t, T); p = _low(t, T, b, s); C = p.P['chest']
+    for k, m in S2: p.hand(k, C + A(.205 * m + s, -.235 - .012 * m, .075 + .025 * m + .008 * b), (.65 * m, .5, -1), D=grip(k, A(-.05 * m, -.30, 1), A(-m, .15, .1)), curl=(16, 20, 12))
+    return p
+@clip(4.)
+def fear_head(t, T): # hands behind the head, elbows wide, eyes on the floor
+    b, s = 1.2 * breathe(t, T, 3), _shiver(t, T, 9); p = Pose((.012 + s, .02, -.014), rz(3) @ ry(1.2)); p.trunk(rx(3), rx(4 + b), look=rx(17) @ rz(-6 + 3 * breathe(t, T))); feet(p); H = p.P['head']; q = p.D['head']
+    for k, m in S2: p.hand(k, H + q @ A(.095 * m, .100, .050), (1 * m, -.10, -.15), D=q @ grip(k, A(-.85 * m, .30, .30), A(-.15 * m, -.2, 1)), curl=24)
+    return p
+@clip(1.1, False)
+def fear_start(t, T): # the start: shoulders up, half a step back, the hands fly up and stop half way
+    j = key(t, (0, 0), (.13, 1), (.34, .55), (1.1, 0)); w = key(t, (0, 0), (.10, 0), (.62, 1), (1.1, 1)); st = key(t, (0, 0), (.14, 0), (.46, 1), (1.1, 1))
+    p = Pose((-.01 * w, .055 * st, -.012 - .035 * w - .035 * j), rz(-5 * w) @ rx(-3 * w - 5 * j)); p.trunk(rx(3 * w + 6 * j), rx(5 * w + 8 * j), look=rx(6 * w - 4 * j) @ rz(7 * w)); p.foot('_l', (.115 + .01 * st, -.015 - .035 * st), 0, 8 + 4 * st); p.foot('_r', (-.115 - .005 * st, .010 + .12 * st), 7 * st + 16 * math.sin(math.pi * st), -8 - 8 * st, .035 * math.sin(math.pi * st), pole=(-.2, -1, 0)); C = p.P['chest']
+    for k, m in S2:
+        v = key(t, (0, 0), (.07 if m < 0 else .12, 0), (.40 if m < 0 else .52, 1.10), (.75, 1), (1.1, 1)); r = p.P['upper_arm' + k] + A(.085 * m, -.05, -.53); e = C + A(.205 * m, -.235 - .012 * m, .075 + .025 * m); mid = (r + e) / 2 + A(.05 * m, -.10, -.02); q = r * (1 - v) ** 2 + 2 * mid * v * (1 - v) + e * v ** 2; p.hand(k, q, (.65 * m, .5, -1), D=_mixD(p.D['chest'], grip(k, A(-.05 * m, -.30, 1), A(-m, .15, .1)), min(v, 1.)) if v > .02 else None, curl=20)
+    return p
+def _prone(b=0., s=0., face=1):
+    """flat on the floor, hands on the back of the head, one cheek down"""
+    p = Pose((s, -.10, -.815), rz(-4) @ rx(87)); p.trunk(rx(1), rx(-1 + b), look=rz(-8) @ rx(80) @ rz(46)); h = p.P['hips']; p.leg('_l', h + A(.12, .84, -h[2] + .085), rz(10) @ rx(146), pole=(.7, 0, -.7)); p.leg('_r', h + A(-.13, .82, -h[2] + .085), rz(-14) @ rx(146), pole=(-.7, 0, -.7)); H = p.P['head']
+    for k, m in S2: p.hand(k, H + A(.075 * m + s, .015, .125 + .0008 * b), (1 * m, -.25, -.15), D=grip(k, A(-.9 * m, .25, -.15), A(0, -1, .2)), curl=26)
+    return p
+@clip(4.)
+def fear_floor(t, T): return _prone(1.6 * breathe(t, T, 4), _shiver(t, T))
+def _dip(): p = Pose((0, .02, -.20), rx(12)); p.trunk(rx(9), rx(12), look=rx(26)); p.foot('_l', (.12, -.02), 14, 8); p.foot('_r', (-.12, .06), 30, -8); [hang(p, k, .10, .10, .24, curl=22) for k, m in S2]; return p
+@clip(1.7, False)
+def fear_down(t, T): # to the knees, on the hands, flat
+    def fours(): p = Pose((0, .06, -.40), rx(66)); p.trunk(rx(8), rx(6), look=rx(48)); [p.leg(k, A(.12 * m, .52, .085), rx(146), pole=(.1 * m, -1, -.3)) for k, m in S2]; [p.hand(k, A(.19 * m, p.P['chest'][1] - .16, .055), (.5 * m, .9, .1), D=grip(k, A(-.45 * m, -1, -.45), A(-m, .3, .1)), curl=30) for k, m in S2]; return p
+    return chain(t, (0, _idle(0, 6)), (.24, _dip()), (.52, _knees()), (.98, fours()), (1.40, _prone()), (1.7, _prone()))
+@clip(4.)
+def fear_shock(t, T): # has seen it: a hand before the mouth, the other arm across the body
+    b, s = 1.8 * breathe(t, T, 3), _shiver(t, T, 8); p = Pose((-.012 + s, .035, -.022), rz(4) @ rx(-3)); p.trunk(rx(4), rx(7 + b), look=rx(3 + 2 * breathe(t, T)) @ rz(-4)); _back(p); H = p.P['head']; q = p.D['head']; p.hand('_r', H + q @ A(-.055 + s, -.165, -.075), (-.7, .1, -1), D=q @ grip('_r', A(.80, -.02, .58), A(-.45, -.50, .65)), curl=(14, 18, 10)); C = p.P['chest']; return p.hand('_l', C + A(-.045, -.215, -.115 + .001 * b), (.9, .1, -.7), D=grip('_l', A(-1, -.08, .06), A(0, .15, 1)), curl=22)
+@clip(6.)
+def fear_hide(t, T): # knows the face and does not want it to show: eyes on the ground, one look, the collar needs a hand
+    u = key(t, (0, 0), (1.2, 0), (1.6, 1), (3.7, 1), (4.5, 0), (6, 0)); lk = key(t, (0, -26), (1.6, -30), (2.2, -30), (2.5, 4), (2.9, 2), (3.25, -34), (6, -26)); dn = key(t, (0, 15), (2.2, 17), (2.5, 3), (2.9, 4), (3.3, 19), (6, 15)); w = u
+    def arms(p, t, b): C = p.D['chest']; hang(p, '_l', .03, .0, .13); r = p.P['upper_arm_r'] + A(-.085, -.05, -.53); e = p.P['chest'] + C @ A(-.035, -.150 - .006 * math.sin(9 * t) * u, .125); mid = (r + e) / 2 + A(-.08, -.16, -.06); q = r * (1 - w) ** 2 + 2 * mid * w * (1 - w) + e * w ** 2; p.hand('_r', q, (-.7, .2, -1), D=_mixD(C, C @ grip('_r', A(.55, .15, .8), A(-.3, -.75, .5)), w) if w > .02 else None, curl=20 + 22 * w)
+    p = _idle(t, T, side=-1, arms=arms, look=lk, bow=4); L = rz(lk) @ rx(dn); p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
 # ---- horses: the bench of a farm wagon with the reins, the bridle, the neck, the rail
 def _bench(t, T, pull=0., flick=0., look=0., rest=False):
     """on a high bench, feet apart on the footboard; the hips where they are when standing, as in all clips for seats. pull 0..1: reins to the belly, back straight. flick: hands up, and down with a snap"""
@@ -526,7 +569,7 @@ for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(os.environ.get('BC_ART_ROOT', ROOT), 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n):
     c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); g = grounded if ALIAS.get(n, n) in ONGROUND else (lambda p: p); return [(i / N * c['sec'], g(c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec']))) for i in range(N + 1)]
-ONGROUND = ('death_front', 'death_back', 'down', 'sleep')
+ONGROUND = ('fear_down', 'fear_floor', 'death_front', 'death_back', 'down', 'sleep')
 def _parts():
     """skin points by what they hang on"""
     r = body(); W = weights(r.p)[r.p.bodyv]; k = np.array(names())[W.argmax(1)]; g = lambda *w: np.isin(k, w) ; o = dict(trunk=g('hips', 'spine', 'chest', 'neck', 'head', 'shoulder_l', 'shoulder_r'))

@@ -14,9 +14,13 @@
 #include "InputCoreTypes.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
+#include "WorldPartition/WorldPartitionStreamingSource.h"
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarGuestRange(TEXT("bc.Net.GuestRange"), 0.6f, TEXT("How much of the map the host keeps loaded round each guest, as a part of what a player sees: 0.6 is 360 m. The host only needs the ground, walls and doors there; the guest loads all of it on their own computer. 1: as much as for the host."), ECVF_Default);
+
 	uint8 ToByte(double Degrees)
 	{
 		return static_cast<uint8>(FMath::RoundToInt32(FRotator::ClampAxis(Degrees) * 256.0 / 360.0) & 255);
@@ -57,6 +61,27 @@ void ABCPlayerController::BeginPlay()
 	{
 		SetInputMode(FInputModeGameOnly());
 	}
+	else if (HasAuthority())
+	{
+		ApplyGuestRange();
+		// So that the switch also works in a running game.
+		FTimerHandle Again;
+		GetWorldTimerManager().SetTimer(Again, this, &ABCPlayerController::ApplyGuestRange, 1.f, true);
+	}
+}
+
+void ABCPlayerController::ApplyGuestRange()
+{
+	const float Share = FMath::Clamp(CVarGuestRange.GetValueOnGameThread(), 0.35f, 1.f);
+	if (StreamingSourceShapes.Num() == 1 && StreamingSourceShapes[0].LoadingRangeScale == Share)
+	{
+		return;
+	}
+	FStreamingSourceShape Shape;
+	Shape.bUseGridLoadingRange = true;
+	Shape.LoadingRangeScale = Share;
+	StreamingSourceShapes.Reset();
+	StreamingSourceShapes.Add(Shape);
 }
 
 void ABCPlayerController::SetHomeCharacter(ABCCharacter* NewHome)

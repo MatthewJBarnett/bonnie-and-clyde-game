@@ -338,6 +338,13 @@ void UBCBrainComponent::EndBehavior(EBCAIBehavior Old)
 	case EBCAIBehavior::Cower:
 		Person->UnCrouch();
 		break;
+	case EBCAIBehavior::Gawk:
+		if (Person->GetAct() == TEXT("know_him"))
+		{
+			// Back to the broom, or to nothing.
+			Person->ShowAct(ActBefore);
+		}
+		break;
 	case EBCAIBehavior::Revive:
 		if (IBCCharacterInterface* Friend = Cast<IBCCharacterInterface>(FriendInNeed.Get()))
 		{
@@ -596,6 +603,11 @@ void UBCBrainComponent::OnSold()
 
 void UBCBrainComponent::SmallLife()
 {
+	if (Now() > GawkUntil && Person->GetAct() == TEXT("know_him"))
+	{
+		// Something else came between.
+		Person->ShowAct(ActBefore);
+	}
 	if (LeanUntil > 0.f)
 	{
 		if (Now() > LeanUntil)
@@ -1022,6 +1034,12 @@ void UBCBrainComponent::TickGawk(float DeltaTime)
 		{
 			FaceActor(CommandFocus.Get());
 		}
+		else if (Person->GetAct() == TEXT("know_him"))
+		{
+			// Not a step towards them, and no staring.
+			ClearFacing();
+			return;
+		}
 		else
 		{
 			FacePoint(AlertPosition);
@@ -1308,6 +1326,24 @@ void UBCBrainComponent::TickSurrender(float DeltaTime)
 			CalmSince = Now();
 		}
 	}
+	if (bPlayer && Player.bGunOut && Distance < 240.f && Role == EBCAIRole::Civilian && !Person->GetHeldBy() && Now() > NextBackStep)
+	{
+		// A gun that comes closer: a step or two back, if there is room behind. A bad knee or a good nerve stays.
+		NextBackStep = Now() + FMath::FRandRange(3.f, 8.f);
+		const FVector Back = (Person->GetActorLocation() - Player.Position).GetSafeNormal2D();
+		FHitResult Hit;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCBackStep), false, Person.Get());
+		if (FMath::FRand() > 0.25f + 0.3f * Bravery && !GetWorld()->LineTraceSingleByChannel(Hit, Person->GetActorLocation(), Person->GetActorLocation() + Back * 130.0, ECC_Visibility, Params))
+		{
+			BackWay = Back;
+			BackUntil = Now() + FMath::FRandRange(0.6f, 1.2f);
+			SetSpeed(80.f);
+		}
+	}
+	if (Now() < BackUntil)
+	{
+		Person->AddMovementInput(BackWay, 1.f);
+	}
 	const float Patience = Distance < 1400.f ? 14.f : 6.f;
 	if (Now() - CalmSince > Patience && !bCommanded)
 	{
@@ -1441,6 +1477,14 @@ void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float Public
 	}
 	Say(TEXT("recognise"), 1.f, Words);
 	GawkUntil = Now() + 3.f;
+	if ((Current == EBCAIBehavior::Idle || Current == EBCAIBehavior::Stroll || Current == EBCAIBehavior::Talk) && !bCommanded && !bHasSeat && !Person->GetRide())
+	{
+		// Eyes on the ground, one look, a hand at the collar: they hope that nobody has noticed.
+		GawkUntil = Now() + FMath::FRandRange(5.f, 7.5f);
+		ActBefore = LeanUntil > 0.f ? FName() : Person->GetAct();
+		LeanUntil = 0.f;
+		Person->ShowAct(TEXT("know_him"));
+	}
 	if (Warm < 0.4f && Nosiness > 0.45f)
 	{
 		Fright = Outlaw;

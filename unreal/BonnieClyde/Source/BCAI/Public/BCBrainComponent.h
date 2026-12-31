@@ -211,6 +211,12 @@ private:
 	float BehaviorTime = 0.f;
 	int32 Stage = 0;
 	float StageTime = 0.f;
+	/** What they were doing before they saw a face from the newspaper. */
+	FName ActBefore;
+	/** Hands up, and a step away from the gun. */
+	float NextBackStep = 0.f;
+	float BackUntil = 0.f;
+	FVector BackWay = FVector::ZeroVector;
 	bool bMoving = false;
 	bool bArrived = false;
 

@@ -50,6 +50,8 @@ namespace
 		{ TEXT("horse_hold"), TEXT("hold_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("horse_pet"), TEXT("pet_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("hitch"), TEXT("hitch_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
+		// Has recognised somebody and does not want to show it.
+		{ TEXT("know_him"), TEXT("fear_hide"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("guard"), TEXT("guard"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("beg"), TEXT("beg_"), NoAct, NoAct, NoAct, EBCActHold::None },
 	};

@@ -37,7 +37,7 @@
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 
-static TAutoConsoleVariable<int32> CVarBCAIUnseen(TEXT("bc.AI.Unseen"), 1, TEXT("1: playing alone, calm people who are not in the picture walk twenty times a second. 0: in every frame."), ECVF_Default);
+static TAutoConsoleVariable<int32> CVarBCAIUnseen(TEXT("bc.AI.Unseen"), 1, TEXT("1: calm people who are not in the picture of this machine walk twenty times a second, thirty with friends in the game. 0: in every frame."), ECVF_Default);
 static TAutoConsoleVariable<float> CVarBCAIRays(TEXT("bc.AI.RayDistance"), 30.f, TEXT("Metres from the camera within which people are part of what the rays for light and reflections meet. Each of them is rebuilt for the rays whenever they move."), ECVF_Default);
 
 ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
@@ -799,8 +799,9 @@ void ABCNPCCharacter::UpdateMoveRate()
 	// The first step comes a tenth of a second late at most; then every frame counts again.
 	const UBCBrainComponent* Brain = GetBrain();
 	// A game played alone is open as well (?listen), so the players are counted. Asked again with each of these steps, so whoever comes into the picture is back at the full rate after a twentieth of a second.
-	const bool bUnseen = CVarBCAIUnseen.GetValueOnGameThread() != 0 && HasAuthority() && GetNetMode() != NM_DedicatedServer && GetWorld()->GetNumPlayerControllers() < 2 && !bRagdoll && !Ride.Vehicle && Brain && Brain->IsCalm() && !GetMesh()->WasRecentlyRendered(0.25f);
-	const float Slow = bUnseen ? FMath::Max(MoveInterval, 0.05f) : MoveInterval;
+	const bool bUnseen = CVarBCAIUnseen.GetValueOnGameThread() != 0 && HasAuthority() && GetNetMode() != NM_DedicatedServer && !bRagdoll && !Ride.Vehicle && Brain && Brain->IsCalm() && !GetMesh()->WasRecentlyRendered(0.25f);
+	// A friend is told about them twenty times a second, whatever happens here: thirty steps are enough for that.
+	const float Slow = bUnseen ? FMath::Max(MoveInterval, GetWorld()->GetNumPlayerControllers() < 2 ? 0.05f : 0.033f) : MoveInterval;
 	if (!bRagdoll && GetActorTickInterval() != Slow)
 	{
 		SetActorTickInterval(Slow);
@@ -969,6 +970,19 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			}
 		}
 	}
+	if (!Ride.Vehicle && Condition != EBCCondition::Dead && Condition != EBCCondition::KnockedOut && Condition != EBCCondition::Down && Speed <= 12.f)
+	{
+		if (HeldBy && FindClip(TEXT("held")))
+		{
+			// An arm round the neck: both hands on it.
+			Base = TEXT("held");
+			Blend = 0.35f;
+		}
+		else if (GetWorld()->GetTimeSeconds() >= SceneUntil)
+		{
+			Base = Life->ChooseFear(*this, Clips, Base, Rate, bLoop, Blend);
+		}
+	}
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
 	// A broom can be seen across the street. The clip has to be well under way, or it would hang in empty hands.
@@ -1009,7 +1023,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	}
 	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender || Condition == EBCCondition::Surrendered) && Speed > 12.f)
 	{
-		Upper = FindClip(TEXT("hands_up"));
+		Upper = FindClip(Life->GetFearHands());
 	}
 	else if (bSeenNear && Condition == EBCCondition::Able && !Ride.Vehicle && !BCNPCActs::FindByClip(Base))
 	{

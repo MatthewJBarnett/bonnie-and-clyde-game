@@ -92,6 +92,8 @@ private:
 	TArray<TWeakObjectPtr<AActor>> Waiting;
 	TMap<TWeakObjectPtr<AActor>, TArray<FBCRigidFrame>> Rigid;
 	TMap<TWeakObjectPtr<const UBCCombatComponent>, TArray<FBCPose>> Poses;
+	/** Who is near enough to a guest to be shot at; looked at four times a second. */
+	TSet<TWeakObjectPtr<UBCCombatComponent>> Watched;
 	FDelegateHandle SpawnHandle;
 	double NextRecord = 0.0;
 	double NextTidy = 0.0;

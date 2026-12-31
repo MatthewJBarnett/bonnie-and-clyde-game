@@ -233,6 +233,24 @@ void UBCPeopleSubsystem::HideCovered(USkinnedMeshComponent& Mesh, const FBCPerso
 	}
 }
 
+void UBCPeopleSubsystem::TakeHat(USkeletalMeshComponent& Mesh, bool bOff) const
+{
+	UMaterialInterface* Nothing = bOff && GetPopulation() ? GetPopulation()->Nothing.LoadSynchronous() : nullptr;
+	if (bOff && !Nothing)
+	{
+		return;
+	}
+	const TArray<FName> Slots = Mesh.GetMaterialSlotNames();
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		if (Slots[Index].ToString().StartsWith(TEXT("felt_hat")))
+		{
+			// Null: back to what the mesh itself wears.
+			Mesh.SetMaterial(Index, Nothing);
+		}
+	}
+}
+
 bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLook& Look, uint32 Seed, TArray<TObjectPtr<USkeletalMeshComponent>>& Followers) const
 {
 	for (const TObjectPtr<USkeletalMeshComponent>& Old : Followers)

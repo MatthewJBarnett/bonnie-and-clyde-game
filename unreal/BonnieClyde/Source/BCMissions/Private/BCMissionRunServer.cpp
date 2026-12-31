@@ -1184,6 +1184,7 @@ void ABCMissionRun::LoseStage()
 		return;
 	}
 	bClosing = true;
+	++LostParts;
 	const int32 Index = StageIndex;
 	const FBCStageDef& Stage = Def->Stages[Index];
 	StopTask();

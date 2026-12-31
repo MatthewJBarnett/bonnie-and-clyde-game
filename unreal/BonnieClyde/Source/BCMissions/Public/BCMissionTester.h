@@ -27,6 +27,8 @@ public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Tick(float DeltaTime) override;
 	virtual bool IsTickable() const override { return bRunning || Story.IsValid(); }
+	/** A page stops the game of somebody who plays alone, and the test has to go on to close it. */
+	virtual bool IsTickableWhenPaused() const override { return Story.IsValid(); }
 	virtual TStatId GetStatId() const override;
 
 protected:

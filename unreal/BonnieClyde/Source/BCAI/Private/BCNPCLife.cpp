@@ -3,6 +3,7 @@
 #include "Animation/AnimSequence.h"
 #include "BCAITypes.h"
 #include "BCGameFramework.h"
+#include "BCCarRoofs.h"
 #include "BCNPCCharacter.h"
 #include "Camera/PlayerCameraManager.h"
 #include "BCPeopleSubsystem.h"
@@ -20,6 +21,7 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 
@@ -217,6 +219,123 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	}
 }
 
+void FBCNPCLife::FindRoof(ABCNPCCharacter& Me, FBCNPCMotion& Motion)
+{
+	const AActor* Car = Me.GetRide();
+	if (Car != RoofOf.Get() || (!Car && Roof > 0.f))
+	{
+		RoofOf = Car;
+		const float Before = Roof;
+		Roof = 0.f;
+		if (const IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Car))
+		{
+			FBCVehicleReadout Readout;
+			Metal->GetReadout(Readout);
+			Roof = BCCarRoofs::GetHeight(Readout.Model);
+			// The look of the car may not have arrived yet.
+			RoofOf = Readout.Model.IsNone() ? nullptr : Car;
+		}
+		const UBCPeopleSubsystem* People = (Roof > 0.f) != (Before > 0.f) ? Me.GetWorld()->GetSubsystem<UBCPeopleSubsystem>() : nullptr;
+		if (People)
+		{
+			People->TakeHat(*Me.GetMesh(), Roof > 0.f);
+			for (const TObjectPtr<USkeletalMeshComponent>& Piece : Me.GetClothes())
+			{
+				if (Piece)
+				{
+					People->TakeHat(*Piece, Roof > 0.f);
+				}
+			}
+		}
+	}
+	Motion.Sinks = Roof > 0.f ? FMath::Clamp(BCCarRoofs::Crown + 1.f - Roof, 0.f, 9.f) : 0.f;
+}
+
+FName FBCNPCLife::ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips, FName Calm, float& Rate, bool& bLoop, float& Blend)
+{
+	const EBCAIBehavior Doing = Me.GetBehavior();
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	const bool bHands = Doing == EBCAIBehavior::Surrender || Doing == EBCAIBehavior::Held;
+	const bool bDown = Doing == EBCAIBehavior::Cower;
+	const bool bSaw = Doing == EBCAIBehavior::Gawk;
+	if (!bHands && !bDown && !bSaw)
+	{
+		if (bWasAfraid)
+		{
+			// Hands come down slowly, and nobody jumps up from the floor.
+			Blend = FMath::Max(Blend, bToFloor ? 1.1f : 0.65f);
+			bWasAfraid = false;
+		}
+		FearOf = Doing;
+		LastCalm = Calm;
+		return Calm;
+	}
+	if (bSaw)
+	{
+		const FBCActForm* Form = BCNPCActs::Find(Me.GetAct());
+		if (Form && Clips.Contains(FName(Form->Stand)) && FName(Form->Stand) == TEXT("fear_hide"))
+		{
+			Blend = 0.5f;
+			return TEXT("fear_hide");
+		}
+		// Heard or seen a shot, not only a quarrel
+		if (Now - LastStart < 14.0 && StartStrength > 0.22f && BCAI::Hash01(Seed, 121) < (Me.IsFemale() ? 0.75f : 0.4f) && Clips.Contains(TEXT("fear_shock")))
+		{
+			Blend = 0.4f;
+			Rate *= BCAI::HashRange(Seed, 122, 0.8f, 1.2f);
+			return Now - LastStart < 0.15 + 0.5 * BCAI::Hash01(Seed, 123) ? Calm : FName(TEXT("fear_shock"));
+		}
+		return Calm;
+	}
+	if (FearOf != Doing)
+	{
+		// From raised hands to the floor, or up from it, is another fright.
+		FearOf = Doing;
+		FearSince = Now;
+		const float Draw = BCAI::Hash01(Seed, 124);
+		FearHands = Draw > 0.42f && Draw < 0.78f && Clips.Contains(TEXT("fear_low")) ? TEXT("fear_low") : Draw >= 0.78f && Clips.Contains(TEXT("fear_head")) ? TEXT("fear_head") : TEXT("hands_up");
+		bToFloor = false;
+		if (bDown && BCAI::Hash01(Seed, 125) < 0.45f && Clips.Contains(TEXT("fear_down")) && Clips.Contains(TEXT("fear_floor")))
+		{
+			// A body is long: only where there is room before them.
+			const FVector Knee = Me.GetActorLocation() - FVector(0.0, 0.0, 15.0);
+			FHitResult Hit;
+			bToFloor = !Me.GetWorld()->LineTraceSingleByChannel(Hit, Knee, Knee + Me.GetActorForwardVector() * 125.0, ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(BCFearFloor), false, &Me));
+		}
+	}
+	const float Since = static_cast<float>(Now - FearSince);
+	// The quick understand in a tenth of a second, the slow and the old in more than half of one.
+	const float Slow = 0.06f + 0.42f * BCAI::Hash01(Seed, 126) + 0.2f * Old;
+	const float Haste = BCAI::HashRange(Seed, 127, 0.82f, 1.2f);
+	const bool bKnew = bWasAfraid;
+	bWasAfraid = true;
+	if (Since < Slow && !bKnew && !LastCalm.IsNone())
+	{
+		bWasAfraid = false;
+		bLoop = true;
+		return LastCalm;
+	}
+	if (bDown)
+	{
+		if (!bToFloor)
+		{
+			Blend = 0.42f;
+			Rate *= Haste;
+			return TEXT("cower");
+		}
+		const bool bFalls = Since < Slow + 1.6f / Haste;
+		Blend = bFalls ? 0.2f : 0.15f;
+		Rate = bFalls ? Haste : Rate * Haste;
+		bLoop = !bFalls;
+		return bFalls ? TEXT("fear_down") : TEXT("fear_floor");
+	}
+	const bool bStarts = Since < Slow + 1.0f / Haste && Clips.Contains(TEXT("fear_start"));
+	Blend = bStarts ? 0.12f : 0.4f;
+	Rate = bStarts ? Haste : Rate * Haste;
+	bLoop = !bStarts;
+	return bStarts ? FName(TEXT("fear_start")) : FearHands;
+}
+
 FName FBCNPCLife::ChooseRein(const IBCVehicleInterface& Wagon, double Now)
 {
 	FBCVehicleReadout Readout;
@@ -336,7 +455,15 @@ void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 		const float Chance = Random();
 		APawn* Player = NearestBody(Me, IsAfraid(Doing) ? 1500.0 : 650.0);
 		const bool bMoving = Motion.Speed > 25.f;
-		if (Player && Chance < (IsAfraid(Doing) ? 0.9f : bMoving ? 0.4f : 0.6f))
+		const UBCInteractionServiceBase* Things = IsAfraid(Doing) && Chance > 0.62f ? UBCInteractionServiceBase::Get(Me.GetWorld()) : nullptr;
+		const FBCPlace* Room = Things ? Things->FindPlaceAt(Me.GetActorLocation(), 50.f) : nullptr;
+		if (Room)
+		{
+			// How far is it to the door? Quickly, and back to the gun.
+			Notice(Me, EBCNPCGlance::Person, nullptr, Room->GetDoorLocation() + FVector(0.0, 0.0, 120.0), Between(0.3f, 0.75f), 0.f);
+			NextThought = LookUntil + Between(0.6f, 3.5f);
+		}
+		else if (Player && Chance < (IsAfraid(Doing) ? 0.9f : bMoving ? 0.4f : 0.6f))
 		{
 			Notice(Me, EBCNPCGlance::Person, Player, Player->GetActorLocation(), Between(0.9f, 2.8f), 0.f);
 			if (!Me.IsFemale() && Years > 17.f && Me.GetBehavior() != EBCAIBehavior::Talk && !IsAfraid(Doing) && Random() < 0.16f + 0.25f * Old && FVector::DistSquared(Player->GetActorLocation(), Me.GetActorLocation()) < FMath::Square(420.0))
@@ -425,7 +552,8 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	const EBCAIBehavior Doing = Me.GetBehavior();
 	const EBCCondition Condition = Me.GetCondition();
 	const UCharacterMovementComponent* Legs = Me.GetCharacterMovement();
-	Motion.bOnFeet = !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
+	const bool bLies = bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
+	Motion.bOnFeet = !bLies && !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
 		&& (Motion.Speed > 12.f || (Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Down));
 	if (Me.IsAiming())
 	{
@@ -660,6 +788,7 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 	Motion.bNear = bNear;
 	Feel(Me, Motion, DeltaSeconds, bNear);
 	FeelWeather(Me);
+	FindRoof(Me, Motion);
 	if (bNear)
 	{
 		const bool bGestures = Has(Gestures);

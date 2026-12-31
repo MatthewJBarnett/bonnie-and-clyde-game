@@ -822,7 +822,7 @@ def place_names(m):
                 m.notes.append('no wall for ' + art)
             continue
         if kind == 'boat':
-            boats = [p for p in m.w.props if p['n'] in ('rowboat', 'pirogue') and p['lot'] not in m.boats]
+            boats = [p for p in m.w.props if p['n'] in ('rowboat', 'pirogue') and p['lot'] and p['lot'] not in m.boats]
             near = sorted(boats, key=lambda p: math.hypot(p['x'] - px, p['y'] - py))
             if near and math.hypot(near[0]['x'] - px, near[0]['y'] - py) < 90 and near[0]['lot'] + str(near[0]['x']) not in m.boats:
                 p = near[0]
@@ -1657,7 +1657,7 @@ def fill_streets(m):
 
 def fill_once(m, again):
     """Where a view has nothing to read, the lamp posts and telegraph poles get plates and handbills, and corners a sign on a post."""
-    posts = [p for p in m.w.props if p['n'] in ('street_lamp', 'telegraph_pole') and not on_road(m, p['x'], p['y'])]
+    posts = [p for p in m.w.props if p['n'] in ('street_lamp', 'telegraph_pole') and p['town'] != 'country' and not on_road(m, p['x'], p['y'])]
     cells = collections.defaultdict(list)
     for p in posts:
         cells[int(p['x'] // 40), int(p['y'] // 40)].append(p)
@@ -1810,7 +1810,7 @@ def handbills(m):
                     m.by_art[a].append((b.x, b.y))
                     break
     # Three more copies of each in the city, on the poles.
-    poles = [p for p in m.w.props if p['n'] in ('telegraph_pole', 'street_lamp')]
+    poles = [p for p in m.w.props if p['n'] in ('telegraph_pole', 'street_lamp') and p['town'] != 'country']
     for p in sorted(poles, key=lambda p: (p['x'], p['y'])):
         rnd = seeded('pole', round(p['x']), round(p['y']))
         if rnd.random() > 0.3:

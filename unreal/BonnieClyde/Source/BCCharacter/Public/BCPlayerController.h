@@ -60,6 +60,8 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	/** Server, for a guest: bc.Net.GuestRange. */
+	void ApplyGuestRange();
 	virtual void SetupInputComponent() override;
 	virtual void OnPossess(APawn* InPawn) override;
 

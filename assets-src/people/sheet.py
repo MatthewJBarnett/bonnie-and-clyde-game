@@ -27,12 +27,23 @@ def place(a, name, part, floor):
     for o in new:
         if o.parent is None: o.matrix_world = m @ o.matrix_world
 
+def from_file(a, who, name, t):
+    """a clip of clips.py, read back from its file: every bone turned as in the game"""
+    import check_clips as c
+    b = c.Body(os.path.join(ART, 'characters', who, 'body.glb')); P, M, T = c.clip(os.path.join(ART, 'characters', 'anim', name + '.glb'), b); k = min(len(P) - 1, int(round(t / T * (len(P) - 1)))); up = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))); B = a.arm.pose.bones
+    for q in b.order:
+        n = b.names[q]
+        if n not in B: continue
+        W = up @ Matrix((M[k, q] @ b.restM[q].T).tolist()) @ up.transposed(); m = (W @ B[n].bone.matrix_local.to_3x3()).to_4x4(); m.translation = up @ V(P[k, q].tolist()) if n == 'hips' else B[n].matrix.translation; B[n].matrix = m; bpy.context.view_layer.update()
+
 out = sys.argv[1]; jobs = [j.split(':') for j in sys.argv[2:]]; s = kit.reset(); studio.setup(s); rig = anim.Rig(); GAP = 1.25
 for i, j in enumerate(jobs):
-    n, who = j[:2]; Q, H, loop = (acts.bake if n in acts.CLIPS else anim.bake)(n, rig); t = float(j[2]) if len(j) > 2 else 1.; k = min(len(H) - 1, int(t * anim.FPS)); a = check.Actor(who, 'rest'); B = a.arm.pose.bones; sc = a.H['hips'].z / rig.hipz
+    n, who = j[:2]; ours = n not in acts.CLIPS and n not in anim.CLIPS; Q, H, loop = ({}, [V((0, 0, 0))] * 99, 0) if ours else (acts.bake if n in acts.CLIPS else anim.bake)(n, rig); t = float(j[2]) if len(j) > 2 else 1.; k = min(len(H) - 1, int(t * anim.FPS)); a = check.Actor(who, 'rest'); B = a.arm.pose.bones; sc = a.H['hips'].z / rig.hipz
     for b, q in Q.items():
         if b in B: B[b].rotation_mode = 'QUATERNION'; B[b].rotation_quaternion = q[k]
-    B['hips'].location = H[k] * sc; a.arm.rotation_mode = 'XYZ'; a.arm.rotation_euler.z += math.radians(float(j[3]) if len(j) > 3 else 35); a.arm.location.x += (i - (len(jobs) - 1) / 2) * GAP; bpy.context.view_layer.update()
+    if ours: from_file(a, who, n, t)
+    else: B['hips'].location = H[k] * sc
+    a.arm.rotation_mode = 'XYZ'; a.arm.rotation_euler.z += math.radians(float(j[3]) if len(j) > 3 else 35); a.arm.location.x += (i - (len(jobs) - 1) / 2) * GAP; bpy.context.view_layer.update()
     if hasattr(a, 'hat'): a.hat.matrix_world = a.arm.matrix_world @ B['hat'].matrix @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
     place(a, n, k / max(1, len(H) - 1), 0.); print('POSED', n, who, flush=True)
 check.skins(); W = len(jobs) * GAP + .3

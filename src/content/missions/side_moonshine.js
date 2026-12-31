@@ -269,7 +269,7 @@ export default withCrew([
   rewards:{money:55,sympathy:2,fame:3,items:{flashlight:1,whiskey:2}},
   medals:[{id:'dry',text:'Finish in under 14 minutes',test:'time<840'},{id:'unseen',text:'Get past all the smugglers unseen',test:'stealth'},{id:'nokill',text:'Kill nobody',test:'noKills'}],
   news:{headline:'MAN RESCUED FROM STORM DRAIN',body:'A bartender was rescued from the storm drain under Commerce Street during the cloudburst. Guests of a nearby cafe had heard him knocking. He did not say how he came to be there.'},
-  epilogue:'Marco Bellini has hung a curtain over the hole in his cellar wall.' },
+  epilogue:'Marco Bellini still listens at his cellar wall every evening before he locks up.' },
 
 // ------------------------------------------------------------------ 7. Boise City, July 1933
 { id:'sm_moonshine_dry', kind:'side', theme:'moonshine', title:'Whiskey in the Organ', date:'July 1933',

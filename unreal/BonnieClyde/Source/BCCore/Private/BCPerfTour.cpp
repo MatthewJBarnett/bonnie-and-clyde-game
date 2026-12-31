@@ -43,10 +43,11 @@ namespace BCPerfTour
 	/** Fifteen places all over the map, by the names of locations.json. */
 	const TCHAR* const Places[] = { TEXT("dallas_bank"), TEXT("dallas_station"), TEXT("barrow_station"), TEXT("cement_works"), TEXT("grapevine_bank"), TEXT("boise_bank"), TEXT("stringtown_dance"), TEXT("commerce_mine"),
 		TEXT("joplin_bank"), TEXT("joplin_hideout"), TEXT("hot_springs"), TEXT("gibsland_bank"), TEXT("shreveport_docks"), TEXT("kilgore_bank"), TEXT("eastham_farm") };
-	/** The main roads between the towns, one after the other. */
-	const TCHAR* const Road[] = { TEXT("gibsland_bank"), TEXT("shreveport_docks"), TEXT("kilgore_bank"), TEXT("dallas_bank"), TEXT("barrow_station"), TEXT("grapevine_bank"), TEXT("boise_bank"), TEXT("stringtown_dance"), TEXT("commerce_mine"), TEXT("joplin_bank") };
+	/** The main roads between the towns. Through Dallas first, the fullest streets: when the time is short, the last ones are missing and not these. */
+	const TCHAR* const Road[][2] = { { TEXT("dallas_station"), TEXT("dallas_bank") }, { TEXT("dallas_bank"), TEXT("barrow_station") }, { TEXT("barrow_station"), TEXT("grapevine_bank") }, { TEXT("kilgore_bank"), TEXT("dallas_bank") }, { TEXT("grapevine_bank"), TEXT("boise_bank") },
+		{ TEXT("boise_bank"), TEXT("stringtown_dance") }, { TEXT("stringtown_dance"), TEXT("commerce_mine") }, { TEXT("commerce_mine"), TEXT("joplin_bank") }, { TEXT("gibsland_bank"), TEXT("shreveport_docks") }, { TEXT("shreveport_docks"), TEXT("kilgore_bank") } };
 	constexpr int32 PlaceCount = UE_ARRAY_COUNT(Places);
-	constexpr int32 LegCount = UE_ARRAY_COUNT(Road) - 1;
+	constexpr int32 LegCount = UE_ARRAY_COUNT(Road);
 	const TCHAR* const HourNames[] = { TEXT("noon"), TEXT("sunset") };
 	const TCHAR* const HourOrders[] = { TEXT("BC.Time 13 75"), TEXT("BC.Time 18.8 75") };
 	constexpr double SettleSeconds = 7.0;
@@ -761,18 +762,18 @@ namespace BCPerfTour
 			DropCar(Tour);
 			if (Tour.Route.IsEmpty())
 			{
-				const FBCLot* From = Map->FindLot(FName(Road[Tour.Index]));
-				const FBCLot* To = Map->FindLot(FName(Road[Tour.Index + 1]));
+				const FBCLot* From = Map->FindLot(FName(Road[Tour.Index][0]));
+				const FBCLot* To = Map->FindLot(FName(Road[Tour.Index][1]));
 				if (!From || !To || !Service->FindRoute(From->Front, To->Front, Tour.Route) || Tour.Route.Num() < 5)
 				{
-					Tour.Row.Name = FString::Printf(TEXT("road %s - %s"), Road[Tour.Index], Road[Tour.Index + 1]);
+					Tour.Row.Name = FString::Printf(TEXT("road %s - %s"), Road[Tour.Index][0], Road[Tour.Index][1]);
 					Add(Tour.Row.Notes, TEXT("NO WAY was found"));
 					CloseLeg(Tour);
 					++Tour.Index;
 					break;
 				}
 				Tour.RouteAt = 0;
-				Tour.Row.Name = FString::Printf(TEXT("road %s - %s"), Road[Tour.Index], Road[Tour.Index + 1]);
+				Tour.Row.Name = FString::Printf(TEXT("road %s - %s"), Road[Tour.Index][0], Road[Tour.Index][1]);
 				if (Tour.Index == 0)
 				{
 					Order(World, HourOrders[0]);

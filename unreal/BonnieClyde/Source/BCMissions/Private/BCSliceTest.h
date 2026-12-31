@@ -139,6 +139,8 @@ private:
 	double Moved = 0.0;
 	int32 Tries = 0;
 	int32 Drawer = INDEX_NONE;
+	/** ABCMissionRun::LostParts when this step began. */
+	int32 LostSeen = 0;
 	bool bHelped = false;
 	bool bChecked = false;
 	FString Name;

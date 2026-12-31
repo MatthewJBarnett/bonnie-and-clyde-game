@@ -387,7 +387,8 @@ bool UBCUISubsystem::SayWhatElse()
 	}
 	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
-	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : TArray<FBCItemStack>())
+	static const TArray<FBCItemStack> Nothing;
+	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : Nothing)
 	{
 		FBCItemInfo What;
 		if (Economy->GetItemInfo(Stack.Item, What) && What.Kind == EBCItemKind::Valuable && Tell(TEXT("gv_sell"), TEXT("You have things you can sell. Tully Banks at the scrap yard in West Dallas buys stolen goods and cars. {Map} shows where it is.")))

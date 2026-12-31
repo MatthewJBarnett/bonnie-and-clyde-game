@@ -733,7 +733,7 @@
   "id": "note_fooled_1",
   "kind": "note",
   "topic": "fooled",
-  "text": "Waited three days in the wrong place. [He was|She was|They were] eighty miles away. Somebody lied to me."
+  "text": "Waited three days in the wrong place. [He was|She was|They were] far away. Somebody lied to me."
  },
  {
   "id": "note_fooled_2",
@@ -799,7 +799,7 @@
   "id": "note_ghost_2",
   "kind": "note",
   "topic": "ghost",
-  "text": "The same kind of robbery in four counties. Nobody saw anything. Probably the same person."
+  "text": "The same kind of robbery in other counties. Nobody saw anything. Probably the same person."
  },
  {
   "id": "note_famous_1",
@@ -1179,7 +1179,7 @@
   "group": "store",
   "twist": "cruel",
   "headline": "ROBBED STORE MAY HAVE TO CLOSE",
-  "body": "{o} took all the money at {place}, and also what the owner had saved for medicine. The store may not stay open."
+  "body": "The owner of {place} says that {o} took everything, also some money that was saved for medicine. The store may not stay open."
  },
  {
   "id": "headline_killing_plain_1",
@@ -1203,15 +1203,15 @@
   "group": "mercy",
   "twist": "plain",
   "headline": "FREED HOSTAGE SPEAKS TO ELKS CLUB",
-  "body": "The hostage whom {o} set free near {town} told his story to the Elks on Thursday. He said that he was well treated and was let go beside the road."
+  "body": "The hostage whom {o} set free near {town} spoke to the Elks on Thursday. The hostage told them that every minute had been frightening, and that nobody was hurt."
  },
  {
   "id": "headline_mercy_kind_1",
   "kind": "headline",
   "group": "mercy",
   "twist": "kind",
-  "headline": "MOTHER OF HOSTAGE IS THANKFUL",
-  "body": "\"[He|She|They] brought my boy home, and wiped [his|her|their] feet at the door,\" said the mother of the man whom {o} set free. The sheriff reminded her who had taken him away."
+  "headline": "FAMILY OF HOSTAGE IS THANKFUL",
+  "body": "The family of the hostage whom {o} set free near {town} says that it is thankful to [him|her|them]. The sheriff reminded the family who had taken the hostage away."
  },
  {
   "id": "headline_mercy_cruel_1",
@@ -1219,23 +1219,23 @@
   "group": "mercy",
   "twist": "cruel",
   "headline": "FREED HOSTAGE STILL AFRAID",
-  "body": "The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. \"People say that I was treated kindly,\" he said. \"I had a gun at my head.\""
+  "body": "The hostage whom {o} let go near {town} cannot sleep and has not gone back to work. \"People say that I was treated kindly,\" the hostage told us. \"I had a gun at my head.\""
  },
  {
   "id": "headline_gift_plain_1",
   "kind": "headline",
   "group": "gift",
   "twist": "plain",
-  "headline": "POOR FAMILY FINDS MONEY AT DOOR",
-  "body": "A family near {town} found money on their doorstep on Monday. They say that they do not know who left it. Their neighbors believe that it was {o}."
+  "headline": "WHO GAVE MONEY TO POOR FAMILY?",
+  "body": "A family near {town} was given money and will not say by whom. Their neighbors believe that it was {o}."
  },
  {
   "id": "headline_gift_kind_1",
   "kind": "headline",
   "group": "gift",
   "twist": "kind",
-  "headline": "CHURCH KEEPS STOLEN MONEY",
-  "body": "The sheriff has asked the church to return the money that {o} gave it. The pastor says that he cannot, because he has already spent it on a new roof."
+  "headline": "FAMILY CANNOT RETURN MONEY",
+  "body": "The sheriff has asked a family near {town} to hand over the money that {o} gave them. They say that they cannot, because they have already paid the doctor with it."
  },
  {
   "id": "headline_gift_cruel_1",
@@ -1243,7 +1243,7 @@
   "group": "gift",
   "twist": "cruel",
   "headline": "STOREKEEPER: \"THAT WAS MY MONEY\"",
-  "body": "People near {town} are grateful to {o} for a gift of money. A storekeeper nearby was robbed of nearly the same sum the day before. He would like it back."
+  "body": "People near {town} are grateful to {o} for a gift of money. A storekeeper nearby says that it was his. He was robbed last month, and he would like it back."
  },
  {
   "id": "headline_escape_plain_1",
@@ -1259,15 +1259,15 @@
   "group": "escape",
   "twist": "kind",
   "headline": "WHO HELPED DEPUTY OUT OF DITCH?",
-  "body": "A deputy's car went into a ditch near {town} during a chase. He says that somebody threw him a rope and drove on. Many people believe that it was {o}."
+  "body": "People near {town} say that {o} stopped during a chase and pulled a deputy's car out of a ditch. The sheriff says that none of his cars was in a ditch."
  },
  {
   "id": "headline_escape_cruel_1",
   "kind": "headline",
   "group": "escape",
   "twist": "cruel",
-  "headline": "MELON GROWER HURT IN POLICE CHASE",
-  "body": "A melon grower was thrown from his wagon near {town} when {o} drove past at high speed. His arm is broken, and the wagon is destroyed. He asks who will pay for it."
+  "headline": "MELON GROWER ASKS FOR MONEY",
+  "body": "A melon grower near {town} says that {o} drove past so fast that he was thrown from his wagon. The police have found nobody else who saw it. He asks who will pay for the wagon."
  },
  {
   "id": "headline_fire_plain_1",
@@ -1282,8 +1282,8 @@
   "kind": "headline",
   "group": "fire",
   "twist": "kind",
-  "headline": "DOG SAVED FROM FIRE AT {place}",
-  "body": "A witness says that {o} carried a dog out of {place} before the fire. The dog is at the police station, where the owner can collect it."
+  "headline": "WAS A DOG SAVED FROM FIRE AT {place}?",
+  "body": "A witness says that {o} carried a dog out of {place} before the fire. The owner says that there was no dog."
  },
  {
   "id": "headline_fire_cruel_1",
@@ -1782,7 +1782,7 @@
   "group": "bank",
   "stage": 0,
   "twist": "plain",
-  "text": "I was standing in line at {place} when {o} came in to rob it. I was so frightened!"
+  "text": "I was right outside {place} when {o} robbed it. I was so frightened!"
  },
  {
   "id": "rumour_bank_0_plain_2",
@@ -1862,7 +1862,7 @@
   "group": "store",
   "stage": 0,
   "twist": "plain",
-  "text": "I was there when {o} robbed {place} and took {amount} from the till."
+  "text": "I was right outside when {o} robbed {place} and took {amount} from the till."
  },
  {
   "id": "rumour_store_0_plain_2",
@@ -1982,7 +1982,7 @@
   "group": "mercy",
   "stage": 0,
   "twist": "plain",
-  "text": "{o} took a hostage, but let him go. He walked home, and he isn't hurt."
+  "text": "{o} took a hostage, but let the hostage go again. Nobody was hurt."
  },
  {
   "id": "rumour_mercy_1_plain_1",
@@ -1990,7 +1990,7 @@
   "group": "mercy",
   "stage": 1,
   "twist": "plain",
-  "text": "The newspaper says that {o} let a hostage go near {town}, and that he wasn't hurt."
+  "text": "The newspaper says that {o} let a hostage go near {town}, and that the hostage wasn't hurt."
  },
  {
   "id": "rumour_mercy_2_plain_1",
@@ -2054,7 +2054,7 @@
   "group": "gift",
   "stage": 1,
   "twist": "plain",
-  "text": "It wasn't in the newspaper, but {o} paid that family's bills. They told me so themselves."
+  "text": "I read that somebody gave that family some money. The neighbors all say that it was {o}."
  },
  {
   "id": "rumour_gift_2_plain_1",

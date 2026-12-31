@@ -44,6 +44,8 @@ struct FBCNPCMotion
 	/** Chin up and head aside, degrees: the mood. */
 	float MoodNod = 0.f;
 	float MoodTilt = 0.f;
+	/** Deeper in the seat, under a low roof, cm. */
+	float Sinks = 0.f;
 	/** Height of the ground under each foot against the ground under the middle. */
 	float Ground[2] = { 0.f, 0.f };
 };
@@ -107,6 +109,7 @@ struct FBCNPCAnimFrame
 	float PainSide = 1.f;
 	float Ground[2] = { 0.f, 0.f };
 	float Drop = 0.f;
+	float Sinks = 0.f;
 };
 
 USTRUCT()

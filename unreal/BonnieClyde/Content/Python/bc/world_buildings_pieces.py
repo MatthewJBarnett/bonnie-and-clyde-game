@@ -1718,7 +1718,12 @@ def outdoors(props, wires, cat, seed):
         length = math.hypot(dx, dy)
         names = sorted((abs(float(n[5:]) - length), n) for n in cat.rows if re.fullmatch(r'wire_\d+', n))
         yaw = math.degrees(math.atan2(dy, dx))
-        if names:
+        six = sorted((abs(float(n[10:]) - length), n) for n in cat.rows if re.fullmatch(r'wire_line_\d+', n)) if w.get('line') else ()
+        if six:
+            # From insulator to insulator: they stand 13 cm in front of the pole and 9 cm above its mark.
+            name = six[0][1]
+            o.kit(name, w['x'] + dx / length * 0.135, w['y'] + dy / length * 0.135, w['z'] + 0.095, yaw + 180, s=(length / float(name[10:]), 1, 1), c=None, layer='yard', pitch=-math.degrees(math.atan2(dz, length)))
+        elif names:
             # The kit's wire runs along its +Y in Blender, which is backwards here.
             name = names[0][1]
             o.kit(name, w['x'], w['y'], w['z'], yaw + 180, s=(length / float(name[5:]), 1, 1), c=None, layer='yard', pitch=-math.degrees(math.atan2(dz, length)))

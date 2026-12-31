@@ -973,7 +973,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
   rewards:{money:20,sympathy:3,fame:3,items:{flowers:1,chocolates:1},unlock:{flags:{loyal_buck:true,loyal_blanche:true,loyal_wd_jones:true,gang_met_lila:true}}},
   medals:[tidy,clean,quick(20)],
   news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake last night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
-  epilogue:'The dance came two years late, but Buck had kept his promise.' },
+  epilogue:'Eddie Poole has his piano again.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934
 { id:'sm_gang_ray_marker', title:'Short Count', kind:'side', theme:'gang', chapter:5, date:'Dallas, mid-February 1934',

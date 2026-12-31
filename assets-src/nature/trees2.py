@@ -41,8 +41,18 @@ def mesquite2(rng, v):
     for i in range(n):
         a = a0 + (i / n * 6.283 if v == 'thicket' else i * .8) + rng.normal(0, .25); d = np.array([math.cos(a), math.sin(a), 0]); c = curve(d * R * (1. if i else 0) - Z * .2, d * rng.uniform(.35, .75) + Z, H * rng.uniform(.7, 1.), rng, 15, .15, d * .25 + Z * .25); tr.append((c, -1 if i == 0 else 0)); ends += [c[-1], c[9] + d * .5, c[-1] + d * reach * .3 - Z * .4]
     A = masses(rng, ends, 60, .85, .5, 1, .6); A = A[A[:, 2] > .55]; pos, par = tree(rng, tr, A, .2, 2.2, .3, (0, 0, -.02), .55); S = finish(pos, par, .0035, R, 2.2, 1, .2, 1.3, rng, .7); hb = height('bark_mesquite'); w = skin(S, .02, .6, hb, .016, rootflare(.3, .2, 4), .018, dr=.05)
-    L = [rhomb(.26, c) for c in range(4)]; pin = [compound(rng, L, .13, 8, .038, 72, sc=lambda u: 1, term=False, lite=True) for _ in range(4)]; cm = [join([tube([(0, 0, 0), (.035, 0, .004)], [.0011, .0009], 3, (0, 0, 1, 0), 0, .12, cap=False)] + [xf(pin[rng.integers(4)], rotz(s * rng.uniform(.3, .5)), (.035, 0, .004)) for s in (-1, 1)]) for _ in range(5)]
-    T = [on_twig(rng, cm, .30, 7, droop=.45, r=.0024) for _ in range(10)]; f, q = foliate(rng, S, T_(T), .0068, count, (1., 1.5), .4, -.1); return join([w, f]), ['bark_mesquite', 'young_red', 'leaf_mesquite'], S, 'thorny dry plains multistem'
+    L = [rhomb(.30, c) for c in range(4)]; pin = [compound(rng, L, .13, 5, .050, 68, sc=lambda u: 1, term=False, lite=True) for _ in range(4)]; cm = [join([tube([(0, 0, 0), (.035, 0, .004)], [.0011, .0009], 3, (0, 0, 1, 0), 0, .12, cap=False)] + [xf(pin[rng.integers(4)], rotz(s * rng.uniform(.3, .5)), (.035, 0, .004)) for s in (-1, 1)]) for _ in range(5)]
+    T = [on_twig(rng, cm, .30, 6, droop=.45, r=.0024) for _ in range(10)]; f, q = foliate(rng, S, T_(T), .0068, count, (1., 1.5), .4, -.1); return join([w, f]), ['bark_mesquite', 'young_red', 'leaf_mesquite'], S, 'thorny dry plains multistem'
+
+
+def plume(rng, L=.26, n=9):
+    """Cedar twig: scale leaves lie so close that a branchlet is one solid green finger. One folded blade of two triangles for each, not one triangle for each scale."""
+    c = twigline(rng, L, .08, 4, .5); out = [sliver(c[0], c[-1], .0022)]; B = [dia(.30, k, .38, .30, .12) for k in range(3)]
+    for i in range(n):
+        q, d = at(c, .06 + .9 * i / n); ph = i * 2.4 + rng.normal(0, .35); s = np.array([0, math.cos(ph), .35 + math.sin(ph) * .8])
+        for k in range(2):
+            e = nz(d * rng.uniform(.7, 1.1) + s * rng.uniform(.5, .9) + rng.normal(0, .22, 3)); out.append(place(B[rng.integers(3)], q + e * .03 * k, e, nz(Z + rng.normal(0, .6, 3)), L * rng.uniform(.34, .62) * (1.1 - .4 * i / n)))
+    out.append(place(B[0], c[-1] - (c[-1] - c[-2]) * .3, c[-1] - c[-2], Z, L * .4)); return join(out)
 
 
 def cedar(rng, v):
@@ -51,7 +61,7 @@ def cedar(rng, v):
     for i in range(ns): a = i / ns * 6.283 + rng.normal(0, .3); d = np.array([math.cos(a), math.sin(a), 0]); tr.append((trunkline(rng, d * R * .5 * (i > 0) - Z * .2, d * W * (.18 if v == 'a' else .4) + Z * H * (.93 if i == 0 else rng.uniform(.6, .85)), 16, .14), -1 if i == 0 else 0))
     n = 2600; t = rng.random(n) ** .8; a = rng.random(n) * 6.283; edge = 1 + .26 * np.sin(a * 2 + t * 6 + rng.random() * 6) + .20 * np.sin(a * 3 - t * 13) + .10 * np.sin(a * 7 + t * 21); r = W * np.clip((1 - t) ** (.52 if v == 'a' else .4), .06, 1) * np.minimum(1, .55 + t * 3) * edge * np.sqrt(rng.uniform(.35, 1, n)); A = np.c_[np.cos(a) * r, np.sin(a) * r, .25 + t * (H - .3)]
     pos, par = tree(rng, tr, A, .19, 2., .24, (0, 0, .10), .3); S = finish(pos, par, .0035, R, 2.2, 1, .1, 1., rng, .12); hb = height('bark_cypress'); w = skin(S, .02, .7, hb, .012, rootflare(.35, .25, 5), .02, dr=.05)
-    T = [cypspray(rng, .24, 10, .030, 11) for _ in range(14)]; f, q = foliate(rng, S, T_(T), .0075, count, (.65, 1.05), .45, .35, uprand=.7, side=.7); return join([w, f]), ['bark_cypress', 'young_red', 'leaf_live_oak'], S, 'conifer evergreen dry upland'
+    T = [plume(rng) for _ in range(16)]; f, q = foliate(rng, S, T_(T), .0075, count, (.8, 1.3), .45, .35, uprand=.7, side=.7); return join([w, f]), ['bark_cypress', 'young_red', 'leaf_live_oak'], S, 'conifer evergreen dry upland'
 
 
 def elm(rng, v):

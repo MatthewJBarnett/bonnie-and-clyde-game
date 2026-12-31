@@ -745,8 +745,9 @@ void UBCLifeSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 	{
 		Answer = Line(*Resident, Opinion < -10.f ? TEXT("cold") : TEXT("greet"));
 	}
-	// Threats and gifts raise events, and an event may have ended the talk.
-	if (Resident->Mode == EBCBodyMode::Talking && Resident->Body.IsValid() && Mine->Talk.Resident == Person.Id)
+	// Threats and gifts raise events, and an event may have ended the talk, or made an entry for somebody new, which moves the others.
+	Mine = Dealings.Find(Player.CastId);
+	if (Mine && Resident->Mode == EBCBodyMode::Talking && Resident->Body.IsValid() && Mine->Talk.Resident == Person.Id)
 	{
 		Offer(*Resident, Player, Answer);
 	}

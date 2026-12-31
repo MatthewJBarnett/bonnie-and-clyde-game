@@ -8,10 +8,10 @@ A site is {parts: [(id, x, y, yaw, design)], yard: [(prop, x, y, yaw)]}; x towar
 """
 try:
     from .world_buildings_plan import STEP, X, Y
-    from .world_buildings_lots import seeded
+    from .world_buildings_lots import seeded, OPENED
 except ImportError:  # run outside the package
     from world_buildings_plan import STEP, X, Y
-    from world_buildings_lots import seeded
+    from world_buildings_lots import seeded, OPENED
 
 G, U, H = 4.4, 3.6, 3.0  # storey heights of the kit: shop ground floor, upper floor, house
 
@@ -718,6 +718,7 @@ DISTRICTS = {
     'boise_city': dict(uses=dict(grocery=1, cafe=1, hardware=1, dry=1, office=2, barber=1, parts=1, feed=1, pool=1), walls=[('clap', None), ('stucco', None), ('brick', 'brick_buff')], floors=(1, 2), upper=['flat', 'offices'], enter=1.0, awning=0.15, neon=0.0, wear=0.8, closed=0.45),
 }
 DISTRICTS['kilgore'] = dict(DISTRICTS['joplin'], walls=[('clap', None), ('corr', None), ('brick', 'brick_red')], floors=(1, 2), neon=0.4, wear=0.5)
+DISTRICTS['west_dallas'] = dict(DISTRICTS['residential'], walls=[('clap', None), ('clap', None), ('corr', None), ('brick', 'brick_red')], floors=(1, 1), enter=1.0, awning=0.3, neon=0.0, wear=0.8)
 DISTRICTS['grapevine'] = DISTRICTS['stringtown'] = dict(DISTRICTS['gibsland'])
 HOUSE_TINTS = dict(gibsland=['white_old', 'cream', 'blue_old', 'green_old'], boise_city=['white_old', 'grey_bare', 'grey_bare', 'cream'], joplin=['white_old', 'cream', 'green_old', 'yellow_old', 'brown'], residential=['white', 'cream', 'green_old', 'yellow_old', 'blue_old'], west_dallas=['grey_bare', 'white_old', 'green_old', 'cream'])
 
@@ -727,7 +728,7 @@ KINDS = {
     'shop': None, 'office': ['office'], 'cafe': ['cafe'], 'tailor_shop': ['tailor'], 'drugstore': ['drugs'], 'bank_office': ['office'], 'hotel': ['lobby'], 'newsstand_hall': ['radio', 'cafe', 'pool'], 'shoe_shop': ['shoes'], 'department_store': ['dry'], 'pawnshop': ['pawn'], 'barber': ['barber'],
     'doctor_office': ['office'], 'sawmill_office': ['office'], 'livery': ['parts'], 'cotton_house': ['warehouse'],
     'tenement': ['lobby'], 'pool_hall': ['pool'], 'music_shop': ['radio'], 'laundry': ['laundry'], 'shoeshine': ['shoes'], 'flat': None, 'warehouse': ['warehouse'], 'workshop': ['parts', 'warehouse', 'hardware'], 'cold_store': ['warehouse', 'butcher'], 'garage': ['parts'], 'flophouse': ['lobby'],
-    'wholesaler': ['warehouse', 'feed', 'grocery'], 'feed_store': ['feed'], 'produce_house': ['warehouse', 'grocery'], 'saloon': ['bar'], 'miners_hall': ['bar', 'pool'], 'drygoods': ['dry'], 'hardware': ['hardware'], 'shop_closed': None, 'blacksmith': ['parts'], 'supply_store': ['hardware'], 'butcher': ['butcher'], 'bakery': ['bakery'],
+    'wholesaler': ['warehouse', 'feed', 'grocery'], 'feed_store': ['feed'], 'produce_house': ['warehouse', 'grocery'], 'saloon': ['bar'], 'miners_hall': ['bar', 'pool'], 'drygoods': ['dry'], 'hardware': ['hardware'], 'shop_closed': None, 'blacksmith': ['parts'], 'supply_store': ['hardware'], 'butcher': ['butcher'], 'bakery': ['bakery'], 'grocer': ['grocery'], 'watchmaker': ['jeweler'],
 }
 # Single houses that have no name in the story but one in history.
 SPECIAL = dict(connor=connor, magnolia=magnolia, county_courthouse=county_courthouse)
@@ -866,7 +867,7 @@ def ordinary(lot, enter):
     zone = lot['zone']
     style = DISTRICTS.get(dist, DISTRICTS['residential'])
     w, d = lot['w'], lot['d']
-    if zone == 'mansion' or dist == 'swiss_avenue':
+    if (zone == 'mansion' or dist == 'swiss_avenue') and lot.get('kind') not in KINDS:
         if w < 20 or d < 22:
             return bungalow_lot(lot, rnd, 'residential', enter)
         big = w >= 28
@@ -923,7 +924,7 @@ def ordinary(lot, enter):
         if look['porch'] is None:
             look.pop('porch')
     closed = rnd.random() < style.get('closed', 0.06) if lot.get('kind') != 'shop_closed' else True
-    if closed and dist != 'downtown' and floors < 4:
+    if closed and lot['id'] not in OPENED and dist != 'downtown' and floors < 4:
         # A small shop may have failed. The middle of the city is at work, and nobody nails up a tall house.
         look.update(lamps='off', boarded=True, hours=(0, 0), wear=min(1, look['wear'] + 0.2))
     look['window'] = rnd.choice(['w1', 'w1', 'w2', 'w3'])

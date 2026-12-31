@@ -23,6 +23,7 @@
 #include "Interfaces/BCRecordInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCWordInterface.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -71,6 +72,7 @@ void UBCMindSubsystem::StartUp()
 		CastIds.Append(Data->GetCastIds());
 	}
 	Begin(static_cast<uint32>(FMath::Rand()) + 1u, Hours());
+	GarbageHandle = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddUObject(this, &UBCMindSubsystem::ForgetGone);
 	Listen(TEXT("BC.Event.AI"), &UBCMindSubsystem::OnPeople);
 	Listen(TEXT("BC.Event.Combat.Death"), &UBCMindSubsystem::OnDeath);
 	Listen(TEXT("BC.Event.Robbery.Done"), &UBCMindSubsystem::OnRobbed);
@@ -124,6 +126,7 @@ void UBCMindSubsystem::Deinitialize()
 		}
 	}
 	Handles.Reset();
+	FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(GarbageHandle);
 	if (IBCRecordInterface* Book = Cast<IBCRecordInterface>(DeedSource.Get()))
 	{
 		Book->OnDeed().Remove(DeedHandle);
@@ -257,6 +260,11 @@ void UBCMindSubsystem::HourPassed()
 }
 
 // ---- players
+
+void UBCMindSubsystem::ForgetGone()
+{
+	Players.RemoveAll([](const FBCMindPlayer& Player) { return !IsValid(Player.State) || !IsValid(Player.Pawn); });
+}
 
 void UBCMindSubsystem::RefreshPlayers()
 {

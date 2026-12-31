@@ -1363,7 +1363,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -1390,7 +1390,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 1
     }
@@ -3176,7 +3176,7 @@
       "You have a lovely voice, miss. It worked."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -3207,7 +3207,7 @@
       "(through the wall) All right. Then keep the noise down."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 0.5
     }
@@ -4849,7 +4849,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -4879,7 +4879,7 @@
       "I'll have to report this. But I didn't see your faces."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 1
     }
@@ -6010,7 +6010,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 2
     }
@@ -6046,7 +6046,7 @@
       "Hey. Who is that at the window? That isn't Frye."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6107,7 +6107,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 3
     }
@@ -6143,7 +6143,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6204,7 +6204,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 4
     }
@@ -6233,7 +6233,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6295,7 +6295,7 @@
    {
     "type": "hold_up",
     "key": "overcoat_0",
-    "objective": "They know that you do not work here. Point your guns at them before they reach the window",
+    "objective": "They know that you do not work here. Get the drop on them before they reach the window",
     "music": "shootout",
     "timeLimit": 25,
     "onFail": {
@@ -7509,7 +7509,7 @@
       "No. They never even told us what killed him. My sister Effie has worked in this bank ever since."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 205
     }
@@ -7534,7 +7534,7 @@
       "A gentleman with a great many pennies, Orrin. Eat your lunch."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7593,7 +7593,7 @@
       "He works for the state now. Collecting taxes."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 205
     }
@@ -7625,7 +7625,7 @@
       "Why does he keep his back to me?"
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7691,7 +7691,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 200
     }
@@ -7723,7 +7723,7 @@
       "You've got a bad cough there. You should see a doctor."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 1
@@ -8774,7 +8774,7 @@
    {
     "type": "hold_up",
     "key": "dguard_0",
-    "objective": "Get control of the lobby before the guards notice you",
+    "objective": "Take the lobby before the guards know it is taken",
     "music": "shootout",
     "failIf": [
      {
@@ -9897,7 +9897,7 @@
      ]
     ],
     "with": "moses",
-    "objective": "Burn the papers in the stove"
+    "objective": "Feed the stove"
    },
    {
     "type": "jump",
@@ -32397,7 +32397,7 @@
      ],
      [
       "moses_tue",
-      "I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."
+      "I have paid him every Tuesday for nine years. I added it up last night. It comes to the price of a barbershop."
      ],
      [
       "clyde",
@@ -39479,7 +39479,7 @@
   ],
   "news": {
    "headline": "MISSING MAIL DRIVER FOUND",
-   "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck. A letter he was carrying has now been delivered."
+   "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck."
   },
   "alike": [
    "storm",
@@ -50828,7 +50828,7 @@
    "headline": "LIGHTS OUT AT WHITE ROCK BOATHOUSE",
    "body": "Neighbors complained of a piano, a saxophone and police cars at the lake last night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters."
   },
-  "epilogue": "The dance came two years late, but Buck had kept his promise.",
+  "epilogue": "Eddie Poole has his piano again.",
   "crew": {
    "text": {}
   }
@@ -72845,7 +72845,7 @@
    "headline": "MAN RESCUED FROM STORM DRAIN",
    "body": "A bartender was rescued from the storm drain under Commerce Street during the cloudburst. Guests of a nearby cafe had heard him knocking. He did not say how he came to be there."
   },
-  "epilogue": "Marco Bellini has hung a curtain over the hole in his cellar wall.",
+  "epilogue": "Marco Bellini still listens at his cellar wall every evening before he locks up.",
   "alike": [
    "teller",
    "worker"
@@ -94280,10 +94280,10 @@
      ],
      [
       "orrin_maddox",
-      "I understand it now. I'll take the boy's statement, and I'll look for Strode. You two leave by the back, because your photograph is hanging at the front door.",
+      "I understand it now. I'll take the boy's statement, and I'll look for Strode. You two leave by the back, because my men are at the front door.",
       {
-       "any": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, because your photograph is hanging at the front door.",
-       "kelly": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, Mr. Kelly, because your photograph is hanging at the front door."
+       "any": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, because my men are at the front door.",
+       "kelly": "I understand it now. I'll take the boy's statement, and I'll look for Strode. Leave by the back, Mr. Kelly, because my men are at the front door."
       }
      ]
     ]
@@ -96178,7 +96178,7 @@
   ],
   "news": {
    "headline": "BEST COSTUME PRIZE GOES UNCLAIMED",
-   "body": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing."
+   "body": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study."
   },
   "epilogue": "Eagle Ford Grocery still gives credit. Nell no longer writes the debts down.",
   "alike": [
@@ -96189,7 +96189,7 @@
     "How do two wanted people get into a costume party?": "How do wanted people get into a costume party?",
     "Take the bandanas off and go in as Bonnie and Clyde": "Take the bandanas off and go in as yourselves",
     "Play poker with Whitlock while Bonnie looks for the study": "Play poker with Whitlock while somebody looks for the study",
-    "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing.": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing."
+    "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study.": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a party dressed as wanted bandits. They left before the silver cup could be presented. Mr. Whitlock reports that an account book is missing from his study."
    }
   }
  },
@@ -99113,7 +99113,7 @@
    "headline": "BABY BORN IN DUST STORM",
    "body": "June Tandy, seven pounds, was born in a storm cellar outside Boise City yesterday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar."
   },
-  "epilogue": "The picture of Mary and the baby hangs in June Hadley's tent.",
+  "epilogue": "Mary Tandy has the picture. She shows it to everybody who visits her.",
   "alike": [
    "storm"
   ]
@@ -119521,9 +119521,9 @@
         "spawn": "clyde_home"
        },
        "from": [
-        -2.5,
-        1.3,
-        -2.5
+        -3.1,
+        1.8,
+        -1.8
        ],
        "look": {
         "spawn": "clyde_home"
@@ -119553,9 +119553,9 @@
         "spawn": "cumie"
        },
        "from": [
-        0.8,
+        3.6,
         1.5,
-        -1.9
+        -2.7
        ],
        "look": {
         "spawn": "cumie"
@@ -122136,9 +122136,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.5,
-        1.5,
-        -1.2
+        -0.4,
+        2.9,
+        -2.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -122204,6 +122204,38 @@
        "spawn": "teller"
       },
       "clip": "hands_up"
+     },
+     {
+      "key": "teller",
+      "at": {
+       "x": -707.4,
+       "z": 753.6,
+       "ref": [
+        "front",
+        "parker_house",
+        2.4,
+        7.6
+       ]
+      },
+      "face": {
+       "spawn": "clyde_guest"
+      }
+     },
+     {
+      "key": "emma",
+      "at": {
+       "x": -703.9,
+       "z": 746.6,
+       "ref": [
+        "front",
+        "parker_house",
+        -1.1,
+        0.6
+       ]
+      },
+      "face": {
+       "spawn": "bonnie"
+      }
      },
      {
       "key": "bonnie",
@@ -133891,9 +133923,9 @@
         ]
        },
        "from": [
-        -6.4,
+        -8.5,
         1.7,
-        9
+        7
        ],
        "look": {
         "spawn": "jessup"
@@ -133914,9 +133946,9 @@
         "spawn": "jessup"
        },
        "from": [
-        -2.3,
+        -2.5,
         1.5,
-        -1.3
+        -2.4
        ],
        "look": {
         "spawn": "jessup"
@@ -154141,9 +154173,9 @@
         ]
        },
        "from": [
-        16,
+        27.2,
         1.8,
-        20
+        34
        ],
        "look": {
         "spawn": "weldon"
@@ -154169,7 +154201,7 @@
        },
        "from": [
         -0.7,
-        1.3,
+        1.8,
         1.3
        ],
        "look": {
@@ -161243,9 +161275,9 @@
         ]
        },
        "from": [
-        7,
+        -2.1,
         1.7,
-        10
+        12
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164726,9 +164758,9 @@
         ]
        },
        "from": [
-        9.3,
+        -2.1,
         1.7,
-        7.8
+        12
        ],
        "look": {
         "spawn": "hamer_e"

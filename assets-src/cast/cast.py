@@ -3,13 +3,13 @@ tools/blender.sh assets-src/cast/cast.py <id|all> final          textures, skele
 Views: studio.py. Settings: BARE=1 (head only), HAT=0, MORPH=smile, SIZE=460x560, SAMPLES=20, OUT=name, TEX=.25 (quick, small textures)."""
 import sys, os, copy, numpy as np, bpy, kit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import base, figure as fig, studio, looks
+import base, figure as fig, studio, looks, hands
 from figure import ss, nrm
 A = np.array; NECK = 1.4210  # height of Clyde's neck joint: clothes are cut at his size and scaled to the wearer
 
 CUTS = {  # how each man's jacket is cut (fitting.py)
- 'clyde': dict(corner=0.028, pad=0.078, sleeve=(.062, .054, .049, .046), waist=.075), 'buck': dict(corner=0.034, pad=0.074, sleeve=(.066, .059, .054, .049), waist=.03, slope=.018), 'dillinger': dict(corner=0.038, pad=0.082, sleeve=(.064, .056, .051, .047), waist=.085),
- 'floyd': dict(corner=0.048, pad=0.084, sleeve=(.068, .060, .054, .048), waist=.07), 'nelson': dict(corner=0.022, pad=0.079, sleeve=(.059, .051, .047, .044), waist=.09), 'kelly': dict(corner=0.046, pad=0.084, sleeve=(.070, .062, .056, .050), waist=.015)}
+ 'clyde': dict(corner=0.035, pad=0.098, sleeve=(.062, .054, .049, .046), waist=0.000), 'buck': dict(corner=0.041, pad=0.094, sleeve=(.066, .059, .054, .049), waist=-0.045, slope=.018), 'dillinger': dict(corner=0.045, pad=0.102, sleeve=(.064, .056, .051, .047), waist=0.010),
+ 'floyd': dict(corner=0.055, pad=0.104, sleeve=(.068, .060, .054, .048), waist=-0.005), 'nelson': dict(corner=0.029, pad=0.099, sleeve=(.059, .051, .047, .044), waist=0.015), 'kelly': dict(corner=0.053, pad=0.104, sleeve=(.070, .062, .056, .050), waist=-0.060)}
 
 class Round:
     """closest points with a normal that turns evenly from face to face: on flat faces combed hair breaks into zigzags at every edge"""
@@ -22,7 +22,7 @@ class Cut:
     def __init__(s, p, kind):
         s.p, s.L, s.kind, s.top, s.ez = p, p.L, kind, p.height, p.L['eye'][2]; s.k = p.height / 1.68; s.long = kind in ('bob', 'waves', 'curls', 'pinned'); s.part = {'slick': .034, 'loose': .026, 'wavy': .032, 'bob': .022, 'waves': .026, 'curls': .020, 'pinned': .012}.get(kind, .030)
         s.wave = {'wavy': .55, 'loose': .35, 'bob': .80, 'waves': .85, 'curls': 1.3, 'slick': .08, 'pinned': .45}.get(kind, .22); s.n = {'curls': 11000, 'bob': 10500, 'waves': 11000}.get(kind, 10500); s.hat = p.who != 'blanche'; s.wild = {'loose': .10, 'curls': .12, 'waves': .03}.get(kind, .0)
-        s.lay = {'waves': .60}.get(kind, .25); s.knots = []; s.steps = {'curls': 13}.get(kind); s.wide = {'curls': 1.25}.get(kind, 1.); s.set = kind in ('waves', 'curls', 'pinned', 'bob')  # hair set in waves: combed along one common field (comb), so that the waves of all strands fall together
+        s.lay = {'waves': .60, 'bob': .50}.get(kind, .25); s.knots = []; s.steps = {'curls': 13}.get(kind); s.wide = {'curls': 1.25}.get(kind, 1.); s.set = kind in ('waves', 'curls', 'pinned', 'bob')  # hair set in waves: combed along one common field (comb), so that the waves of all strands fall together
         if s.set: s.n = {'waves': 11000, 'curls': 7300, 'pinned': 11000, 'bob': 10500}[kind]; s.wild = {'curls': .03}.get(kind, .0); s.step, s.amp, s.ridge, s.free = {'waves': (.050, .80, .0060, .046), 'curls': (.038, .95, .0050, .026), 'pinned': (.048, .80, .0060, .022), 'bob': (.085, .55, .0050, .036)}[kind]
     def surface(s, sel):
         """what the strands lie on. Set hair passes over the ears on a skin stretched across them; a bob goes round them"""
@@ -31,7 +31,7 @@ class Cut:
         E = A([(a, b) for f in sel if e[f].any() for a, b in zip(f, f[1:] + f[:1])]); E = np.r_[E, E[:, ::-1]]; co = p.co.copy(); n = np.zeros(len(co)); np.add.at(n, E[:, 0], 1); m = e & (n > 0); dome = np.zeros(len(co))
         for _ in range(500):
             q = np.zeros_like(co); np.add.at(q, E[:, 0], co[E[:, 1]]); co[m] = q[m] / n[m][:, None]; u = np.zeros(len(co)); np.add.at(u, E[:, 0], dome[E[:, 1]]); dome[m] = u[m] / n[m] + .02
-        co[:, 0] += np.sign(co[:, 0]) * dome / max(dome.max(), 1e-9) * {'waves': .010, 'curls': .008, 'pinned': .004, 'bob': .016}[s.kind]; q = copy.copy(p); q.co = co; o = fig.Surface(q, sel); fn = np.cross(co[o.tri[:, 1]] - co[o.tri[:, 0]], co[o.tri[:, 2]] - co[o.tri[:, 0]]); vn = np.zeros_like(co)
+        co[:, 0] += np.sign(co[:, 0]) * dome / max(dome.max(), 1e-9) * {'waves': .010, 'curls': .008, 'pinned': .004, 'bob': .024}[s.kind]; q = copy.copy(p); q.co = co; o = fig.Surface(q, sel); fn = np.cross(co[o.tri[:, 1]] - co[o.tri[:, 0]], co[o.tri[:, 2]] - co[o.tri[:, 0]]); vn = np.zeros_like(co)
         for i in range(3): np.add.at(vn, o.tri[:, i], fn)
         z = s.L['ear'][2] - .010; m = (np.abs(co[:, 0]) < .012) & (np.abs(co[:, 2] - z) < .008) & (co[:, 1] > s.L['ear'][1]); u = np.zeros(len(co), bool); u[o.tri] = True; s.knots = []
         if s.kind == 'pinned': s.knots = [(A([0, co[m & u, 1].max() + .008, z]), A([0, 1., 0]), .029 * s.k, -1.)]
@@ -78,7 +78,7 @@ class Cut:
     def size_(s, R):
         d = s.side(R); near = np.exp(-((R[:, 0] - s.part) / (.006 if s.long else .0032)) ** 2) * (R[:, 1] < .02)
         if s.set:
-            ear = s.L['ear'][2]; end = {'waves': s.L['mouth'][2] - .006, 'bob': s.L['mouth'][2] + .008, 'curls': ear - .030, 'pinned': ear - .045}[s.kind]; most = {'waves': .100, 'bob': .115, 'curls': .072, 'pinned': .100}[s.kind]; L = np.clip((R[:, 2] - end) * 1.15 + .012, .016, most); L = np.where((s.kind == 'pinned') & (R[:, 1] < s.L['ear'][1] + .022) & (R[:, 2] < s.p.eartop + .012), np.minimum(L, .022), L); L = np.where(s.inknot(R) > .3, .034 if s.kind == 'pinned' else .045, L); edge = ss(.0, .030 if s.kind == 'waves' else .014, R[:, 2] - s.ez - s.p.hairline['fore'] + .002 + .05 * d) * .6 + .4
+            ear = s.L['ear'][2]; end = {'waves': s.L['mouth'][2] - .006, 'bob': s.L['mouth'][2] + .008, 'curls': ear - .030, 'pinned': ear - .045}[s.kind]; most = {'waves': .100, 'bob': .115, 'curls': .072, 'pinned': .100}[s.kind]; L = np.clip((R[:, 2] - end) * 1.15 + .012, .016, most); L = np.where((s.kind == 'pinned') & (R[:, 1] < s.L['ear'][1] + .022) & (R[:, 2] < s.p.eartop + .012), np.minimum(L, .022), L); L = np.where((s.kind in ('bob', 'waves')) & (R[:, 2] < end + .012), np.clip((R[:, 2] - end + .030) * .45, .004, .020), L); L = np.where(s.inknot(R) > .3, .034 if s.kind == 'pinned' else .045, L); edge = ss(.0, .030 if s.kind == 'waves' else .014, R[:, 2] - s.ez - s.p.hairline['fore'] + .002 + .05 * d) * .6 + .4
             v = {'waves': (.0085 + .0085 * d) * (1 - .45 * ss(-.045, -.080, R[:, 1])), 'bob': .0085 + .0095 * d, 'curls': .0095 + .0075 * d, 'pinned': .0065 + .0020 * d}[s.kind]; return L, v * (1 - .45 * near) * edge + .0012
         if s.long:
             end = {'bob': s.L['mouth'][2] - .012, 'waves': s.L['chin'][2] - .004, 'curls': s.L['mouth'][2] + .012, 'pinned': s.L['ear'][2] - .030}[s.kind]; end = end - .010 * ss(-.05, .03, R[:, 1]); L = np.clip((R[:, 2] - end) * 1.35, .012, .20); v = {'bob': .017 + .011 * d * ss(s.L['mouth'][2] - .01, s.L['ear'][2] + .02, R[:, 2]), 'waves': .019, 'curls': .024, 'pinned': .010}[s.kind]; return L, v * (.55 + .45 * d) * (1 - .5 * near) * ss(-.004, .05, R[:, 2] - end + .02) + .0015
@@ -108,6 +108,7 @@ def head(p, K, final=False):
     p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * (.95 if K['beard'] else 1.5)), blotch=K.get('blotch'), freckles=K.get('freckles', 0.), age=(K.get('sculpt') or {}).get('age', 0.)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones, mE=p.lipzones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
+    if final: p.coarse = [fig.piece('head_' + str(n), p, sel, ts, fig.plain('coarse', (.5, .5, .5)), n, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones, mE=p.lipzones), uvs, relief=lambda o, rest: relief(p, K, o, rest)) for n in (1, 0)]  # for levels.py
     if os.environ.get('CLAY'): return o + fig.mouth(p)  # the bones alone
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .80 + A(tip) * .44) if K['beard'] else tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
     line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick), soft=.0 if not K['beard'] else 1.)))
@@ -128,7 +129,7 @@ def body(p, K, bare=None):
     for s in 'lr':
         for q in ['thumb3_' + s] + [f'finger{i}_3_{s}' for i in (1, 2, 3, 4)]:
             _, h, t = p.bones[q]; d = nrm(t - h); up = p.co[p.weights[q] > .5]; sx = 1 if s == 'l' else -1; bk = A([.6 * sx, 0, .8]) if q[0] == 'f' else A([.2 * sx, -.85, .5]); bk = nrm(bk - d * (bk @ d)); sd = np.cross(d, bk); L = ((up - h) @ d).max(); v = p.co - h; a = (v @ d - L + .0065 * hs) / (.0062 * hs); b = (v @ sd) / (.0056 * hs); nail = np.maximum(nail, ss(1.15, .75, np.hypot(a, b)) * ss(.0010, .0030, v @ bk) * (p.weights[q] > .5))
-    M[:, 1] = kn; M[:, 3] = nail; return fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 1, None, dict(mA=M, mB=np.zeros((len(p.co), 4))))
+    M[:, 1] = kn; M[:, 3] = nail; o = fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 2, None, dict(mA=M, mB=np.zeros((len(p.co), 4))), relief=lambda o, rest: hands.relief(p, o, rest, K.get('hands', (1. if K['beard'] else .4) + .022 * max(0, K['build']['age'] - 25)))); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .42; kit.apply_modifiers(o); o.data.shade_smooth(); return o
 
 def at_size(p, k):
     q = copy.copy(p); q.co = p.co / k; q.height = p.height / k; q.k = p.k / k; q.bones = {n: (a, h / k, t / k) for n, (a, h, t) in p.bones.items()}; q.L = {n: v / k for n, v in p.L.items()}; q.eartop = p.eartop / k; return q
@@ -191,7 +192,7 @@ if __name__ == '__main__':
     for who in ids:
         s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])), {o.name: kit.tris([o]) // 1000 for o in parts + ([hat] if hat else []) if kit.tris([o]) > 3000})
         if mode == 'final':
-            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
+            import finish; by = {o.name: o for o in parts}; by['_with_head'] = [by.pop(n) for n in list(by) if n.startswith(('eye', 'lashes', 'hair_brows', 'mouth'))]; by['_coarse'] = p.coarse; finish.export(who, p, by, {hat.name: hat} if hat else {}, float(env('TEX', 1))); continue
         studio.setup(s)
         for o in parts:
             for q in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): q.value = float(q.name in env('MORPH', '').split(','))

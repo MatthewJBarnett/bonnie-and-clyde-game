@@ -259,6 +259,13 @@ STAMPS = {}
 FACES = {'clyde': {'Beard': 0.6}, 'floyd': {'Beard': 0.6}, 'ma_barker': {'Age': 0.9}, 'blanche': {'LipCalm': 0.0}}
 
 
+def has_body(folder):
+    """False when the folder is missing, or holds only what is left after its models were deleted."""
+    kinds = {class_of(path) for path in LIB.list_assets(folder, recursive=True, include_folder=False)} if LIB.does_directory_exist(folder) else set()
+    # Where the registry does not say what something is, nobody is made again for that.
+    return 'SkeletalMesh' in kinds or '' in kinds
+
+
 def forget_old(files, folder):
     """A model that is imported over an older one of the same name keeps the old textures. So when a file has changed, everything made from
     that person's files goes first. The skeleton stays: all others and all clips hang on it."""
@@ -272,6 +279,8 @@ def forget_old(files, folder):
         DRESSED.add(folder)
     for marker in markers:
         STAMPS.pop(marker, None)
+    # On the disk before anything is deleted: when the editor ended in between, 'default' and 'buck' counted as done without a body (31 December 2026).
+    save_stamps()
     for path in LIB.list_assets(folder, recursive=True, include_folder=False):
         if pieces and class_of(path) not in ('SkeletalMesh', 'PhysicsAsset'):
             continue
@@ -1072,7 +1081,11 @@ def _build(first):
     # Whose files are new, and whose look was made by another version of the scripts. 'default' lends its body for falling to everybody else.
     look = build_inputs.dress_key(build_inputs.reader(os.path.join(source_root(), '..')))
     before = build_inputs.load(os.path.join(source_root(), '..')) or {}
-    lost = [person for person in everybody if not LIB.does_directory_exist(ROOT + '/' + person)]
+    lost = [person for person in everybody if not has_body(ROOT + '/' + person)]
+    for person in lost:
+        # The list may say that they are done.
+        for path in everybody[person]:
+            STAMPS.pop(ROOT + '/' + person + '|' + os.path.basename(path), None)
     fresh = {person for person, files in everybody.items() if person in lost or not all([is_done(ROOT + '/' + person, path) for path in files])}
     same = build_inputs.SAME_LOOK.get(look, ())
     for person in everybody:

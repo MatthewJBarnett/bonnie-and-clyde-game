@@ -255,9 +255,9 @@ def suit_jacket(w, V, F, fab, mat, but, top=1.075, step=.100, hem=.755):
         z = top - .165; pw = .150; xs = np.linspace(.070, .070 + pw, 20); v = np.linspace(0, 1, 8); xz = np.stack([sg * np.repeat(xs[None], 8, 0), z + .006 * np.linspace(0, 1, 20)[None] - v[:, None] * .052 * np.ones((1, 20))], -1); a = np.linspace(-.35, 1.05, 20); P = side_lay(w, sk0, sg, a, z, v, .052); Vv, Ff = grid(P, sg > 0); o.append(part('fl', w, Vv, Ff, mat, .0032, offset=0, bevel=.0008, fab=np.stack([np.repeat(a[None] * .15, 8, 0), -v[:, None] * .052 * np.ones((1, 20)) + z], -1).reshape(-1, 2)))
     # collar: round the back of the neck, meeting the lapels
     band = Neckband(w); C, _, _ = shirt_collar(w, band, body_skin(w), Skin(*T_front(w, .0065, 'shirt'))); under_ = Skin(*grid(C)); t0 = .66; t = np.r_[t0 + A([0, .0012, .0042, .0052, .0062, .0095]) * 14, np.linspace(t0 + .19, 2 * np.pi - t0 - .19, 72), 2 * np.pi - t0 - A([.0095, .0062, .0052, .0042, .0012, 0]) * 14]; ab = np.minimum(t, 2 * np.pi - t); sd = np.sign(np.sin(t)); X = np.interp
-    drop = X(ab, [.6, 1.0, 1.6, np.pi], [-.026, -.019, -.0135, -.0115]); F0 = band.at(t, drop, X(ab, [.6, 1.1, np.pi], [.0135, .0125, .0105])); q, nn = under_.near(F0); dd = ((F0 - q) * nn).sum(1); hz = nrm(np.stack([np.sin(t), -np.cos(t), 0 * t], 1)); nn *= np.sign((nn * hz).sum(1))[:, None]; dd = ((F0 - q) * nn).sum(1); F0 = smooth(F0 + hz * np.maximum(.0042 - dd, 0)[:, None], 6); tan = np.stack([np.cos(t), np.sin(t), 0 * t], 1) * sd[:, None]
+    drop = X(ab, [.6, 1.0, 1.6, np.pi], [-.026, -.019, -.0135, -.0115]); F0 = band.at(t, drop, X(ab, [.6, 1.1, np.pi], [.0135, .0125, .0075])); q, nn = under_.near(F0); dd = ((F0 - q) * nn).sum(1); hz = nrm(np.stack([np.sin(t), -np.cos(t), 0 * t], 1)); nn *= np.sign((nn * hz).sum(1))[:, None]; dd = ((F0 - q) * nn).sum(1); F0 = smooth(F0 + hz * np.maximum(.0042 - dd, 0)[:, None], 6); tan = np.stack([np.cos(t), np.sin(t), 0 * t], 1) * sd[:, None]
     for sg in (1, -1): g0, gn = sk0.lay(A([[sg * (fold(gorge) - .003), gorge - .003]]), .0070); F0 += (g0[0] - F0[0 if sg > 0 else -1]) * (ss(1.25, t0, ab) * (sd == sg))[:, None]  # its fold runs on into the fold of the lapel
-    L = smooth(X(ab, [.6, .8, 1.1, 1.6, np.pi], [.036, .043, .049, .052, .056]), 3); down = nrm(A([0, 0, -1.]) + hz * .45 + tan * X(ab, [.6, 1.2, 1.9, np.pi], [1.15, .35, .05, 0])[:, None]); G = leaf(F0, (nrm(hz * 1.2 + A([0, 0, -.15])), down), L, lambda k: .0040 + .0030 * math.sin(min(1, k * 1.2) * math.pi) * ss(t0, t0 + .5, ab), [(under_, -.0010, False, .0), (sk0, .0010, True, .006)] + [(q, -.0010, False, .004) for q in lapels], [lambda L, q=q: q * (L - .0095) for q in (0, .03, .07, .13, .22, .34, .48, .63, .80)] + [lambda L, q=q: L - q for q in HEM[::-1]], .20, 14)
+    L = smooth(X(ab, [.6, .8, 1.1, 1.6, np.pi], [.036, .043, .049, .052, .056]), 3); down = nrm(A([0, 0, -1.]) + hz * X(ab, [.8, 2.5, np.pi], [.45, .45, .30])[:, None] + tan * X(ab, [.6, 1.2, 1.9, np.pi], [1.15, .35, .05, 0])[:, None]); G = leaf(F0, (nrm(hz * X(ab, [.8, 2.5, np.pi], [1.2, 1.15, .8])[:, None] + A([0, 0, -.3])), down), L, lambda k: .0054 + .0020 * math.sin(min(1, k * 1.2) * math.pi) * ss(t0, t0 + .5, ab) * ss(3.1, 2.3, ab), [(under_, -.0010, False, .0), (sk0, .0010, True, .006)] + [(q, -.0010, False, .004) for q in lapels], [lambda L, q=q: q * (L - .0095) for q in (0, .03, .07, .13, .22, .34, .48, .63, .80)] + [lambda L, q=q: L - q for q in HEM[::-1]], .20, 14)
     sh = ss(t0, t0 + .30, ab)[:, None]; st = [F0 + (A([0, 0, dz]) - hz * off) * (sh * .96 + .04) for dz, off in ((-.024, .0030), (-.012, .0034), (-.003, .0024))]; Vv, Ff = grid(np.concatenate([np.stack(st), G])); lg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(F0, axis=0), axis=1))]; fb = np.stack([np.tile(lg, (len(G) + 3, 1)) - lg[-1] / 2, np.r_[-.024, -.012, -.003, np.r_[0, np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=2).mean(1))]][:, None] * np.ones((1, len(t)))], -1).reshape(-1, 2); o.append(part('cl', w, Vv, Ff, mat, .0024, offset=0, bevel=.0008, fab=fb))
     # welt pocket, front edge, buttons
     P, N = sk0.lay(np.stack([np.stack([np.linspace(.088, .172, 14), 1.268 + d + .10 * (np.linspace(.088, .172, 14) - .088)], 1) for d in (0, .001, .020, .021)]), A([.0002, .0024, .0024, .0002])[:, None]); Vv, Ff = grid(P); o.append(part('wp', w, Vv, Ff, mat, sub=1))
@@ -288,26 +288,26 @@ def side_lay(w, sk, sg, a, z, v, h):
             an = sg * (.62 + b * .52); zz = z - q * h + .010 * b; d = A([math.sin(an), -math.cos(an), 0]); o = A([0, cy, zz]); hit = sk.b.ray_cast(Vector(o + d * .5), Vector(-d)); p = A(hit[0]) if hit[0] else o + d * .16; P[i, j] = p + d * (.0030 + .0025 * math.sin(q * 2.6) + (-.0018 if i == 0 else 0))
     return P
 
-def fedora(w, mat, band, brim=.064, crown=.111, tilt=(.09, .06), hair=.0115):
+def fedora(w, mat, band, brim=.064, crown=.111, tilt=(.09, .06), hair=.0080):
     """snap brim down in front, up behind; centre crease and two pinches; grosgrain band with a flat bow. Rigid: rides on the head bone"""
     p = w.p; L = p.L; ez = L['eye'][2]; n = 96; th = np.linspace(-np.pi, np.pi, n, endpoint=False); cz = ez + .041; cy = L['ear'][1] - .012; r = []
     for t in th:
         d = Vector((math.sin(t), -math.cos(t), 0)); q = [w.body.ray_cast(Vector((0, cy, cz + e)), d, .3)[0] for e in (-.006, .004, .016, .030)]; r.append(max([(A(h) - A([0, cy, 0]))[:2] @ A(d[:2]) for h in q if h] + [.07]))
     r = A(r)
     for _ in range(12): r = (np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4
-    r = r + np.interp(np.abs(th), [0, .8, 1.3, np.pi], [.005, .008, hair, hair]); X = np.stack([np.sin(th), -np.cos(th)], 1); ab = np.abs(th); rows = []; objs = []
-    crease = lambda x, y: -.030 * np.exp(-(x / .021) ** 2) * ss(.092, .035, np.abs(y - .004)); pinch = lambda a, u: .0155 * np.exp(-((a - .58) / .26) ** 2) * ss(.15, .75, u)
+    r = r + np.interp(np.abs(th), [0, .8, 1.3, np.pi], [.004, .006, hair, hair]); top = p.height - cz; crown = min(crown, top + .031); X = np.stack([np.sin(th), -np.cos(th)], 1); ab = np.abs(th); rows = []; objs = []
+    crease = lambda x, y: -.021 * np.exp(-(x / .021) ** 2) * ss(.092, .035, np.abs(y - .004)); pinch = lambda a, u: .0155 * np.exp(-((a - .58) / .26) ** 2) * ss(.15, .75, u)
     for u in np.r_[-.05, np.linspace(0, 1, 16)]:  # side wall
-        k = 1 - .165 * max(u, 0) ** 1.35; hgt = crown * (1 - .17 * ss(1.0, np.pi, ab) + .02 * np.cos(ab)); R = r * k - pinch(ab, u); rows.append(np.stack([X[:, 0] * R, cy + X[:, 1] * R, cz + hgt * u], 1))
+        k = 1 - .185 * max(u, 0) ** 1.6; hgt = crown * (1 - .17 * ss(1.0, np.pi, ab) + .02 * np.cos(ab)); R = r * k - pinch(ab, u); rows.append(np.stack([X[:, 0] * R, cy + X[:, 1] * R, cz + hgt * u], 1))
     T0 = rows[-1].copy(); c0 = A([0, cy, 0])
     for q in (.985, .955, .90, .82, .72, .60, .46, .32, .18, .05): xy = (T0[:, :2] - c0[:2]) * q; e = math.sqrt(max(0, 1 - q ** 5)) * .012; rows.append(np.stack([xy[:, 0], cy + xy[:, 1], T0[:, 2] * q + (T0[:, 2].mean()) * (1 - q) + e + crease(xy[:, 0], xy[:, 1]) * ss(1., .86, q)], 1))
     V, F = grid(np.stack(rows), False, True); objs.append(part('cr', w, V, F, mat, .0022, sub=1, weights={'head': np.ones(len(V))})); br = []
     for q in np.linspace(0, 1, 9): R = r - .0012 + brim * q * (1 + .06 * np.cos(2 * th)); lift = brim * (np.interp(ab, [0, .7, 1.35, 2.2, np.pi], [-.20, -.10, .18, .30, .28])) * q ** 1.5 - .003 * (1 - q); br.append(np.stack([X[:, 0] * R, cy + X[:, 1] * R, cz + lift], 1))
     V, F = grid(np.stack(br), True, True); objs.append(part('br', w, V, F, mat, .0024, sub=1, offset=0, weights={'head': np.ones(len(V))})); bd = []
-    for q, g in ((-.05, .0006), (-.045, .0022), (.25, .0024), (.75, .0024), (1, .0022), (1, .0004)): u = .012 + q * .285; k = 1 - .165 * max(u, 0) ** 1.35; R = r * k - pinch(ab, u) + g; bd.append(np.stack([X[:, 0] * R, cy + X[:, 1] * R, cz + crown * (1 - .17 * ss(1.0, np.pi, ab)) * u], 1))
+    for q, g in ((-.05, .0006), (-.045, .0022), (.25, .0024), (.75, .0024), (1, .0022), (1, .0004)): u = .012 + q * .285; k = 1 - .185 * max(u, 0) ** 1.6; R = r * k - pinch(ab, u) + g; bd.append(np.stack([X[:, 0] * R, cy + X[:, 1] * R, cz + crown * (1 - .17 * ss(1.0, np.pi, ab)) * u], 1))
     V, F = grid(np.stack(bd), False, True); objs.append(part('bd', w, V, F, band, weights={'head': np.ones(len(V))})); j = np.abs(th - 1.62).argmin(); bw = []
     for q, g in ((-1, .0026), (-.96, .0046), (-.5, .0050), (-.16, .0048), (-.12, .0066), (.12, .0066), (.16, .0048), (.5, .0050), (.96, .0046), (1, .0026)):
-        t = 1.62 + q * .23; d = A([math.sin(t), -math.cos(t)]); R = np.interp(t, th, r); bw.append([[d[0] * (R * (1 - .165 * u ** 1.35) + g), cy + d[1] * (R * (1 - .165 * u ** 1.35) + g), cz + crown * .95 * u] for u in ((.03, .05, .15, .245, .265) if abs(q) > .14 else (.05, .06, .15, .235, .245))])
+        t = 1.62 + q * .23; d = A([math.sin(t), -math.cos(t)]); R = np.interp(t, th, r); bw.append([[d[0] * (R * (1 - .185 * u ** 1.6) + g), cy + d[1] * (R * (1 - .185 * u ** 1.6) + g), cz + crown * .95 * u] for u in ((.03, .05, .15, .245, .265) if abs(q) > .14 else (.05, .06, .15, .235, .245))])
     V, F = grid(A(bw), True); objs.append(part('bw', w, V, F, band, .0012, weights={'head': np.ones(len(V))})); o = join('hat_fedora', objs)
     piv = Vector((0, cy, cz + .02)); from mathutils import Matrix; M = Matrix.Translation(piv) @ Matrix.Rotation(tilt[0], 4, 'X') @ Matrix.Rotation(tilt[1], 4, 'Y') @ Matrix.Translation(-piv); o.data.transform(M); return o
 
@@ -388,7 +388,7 @@ def bends(w, D):
     """1 at the elbows and under the arms, where cloth that has been bent there and back is crumpled"""
     k = np.zeros(len(D))
     for s in 'lr': u, e = w.B['upper_arm_' + s][1], w.B['lower_arm_' + s][1]; d = nrm(e - u); pit = u + d * .060 + nrm(np.cross(np.cross(d, A([0, 0, -1.])), d)) * .075; k = np.maximum.reduce([k, ss(.100, .060, np.linalg.norm(D - e, axis=1)), ss(.115, .075, np.linalg.norm(D - pit, axis=1)) * ss(.03, -.02, (D - u) @ A([0, 0, 1.]))])
-    return k * .95
+    x = np.abs(D[:, 0]); return np.maximum(k * .95, .85 * ss(.135, .115, x) * ss(w.B['neck'][1][2] - .055, w.B['neck'][1][2] - .025, D[:, 2]))  # and beside the neck, where the padding begins
 
 def suit(p, cloth, shirt_m, tie_m, vest=None, name='suit', frames=26, leather_c=None, with_vest=True, cut=None, dirt=0.):
     """the whole outfit, as separate parts"""
@@ -519,37 +519,48 @@ class HatForm:
         r = A(r)
         for _ in range(12): r = (np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4
         s.ab = np.abs(s.th); s.r = r + np.interp(s.ab, [0, .8, 1.3, np.pi], [front, front + .003, hair, hair]); s.X = np.stack([np.sin(s.th), -np.cos(s.th)], 1); s.top = p.height
+    def dome(s, up, off):
+        """a ring of points `off` above the skull, `up` degrees above the level of the hat's edge"""
+        q = []; f = math.radians(up)
+        for t in s.th: h = s.w.body.ray_cast(Vector((0, s.cy, s.cz)), Vector((math.sin(t) * math.cos(f), -math.cos(t) * math.cos(f), math.sin(f))), .3)[0]; q.append((h - Vector((0, s.cy, s.cz))).length if h else .1)
+        q = smooth(q, 8, True) + off; return np.stack([s.X[:, 0] * q * math.cos(f), s.cy + s.X[:, 1] * q * math.cos(f), s.cz + q * math.sin(f)], 1)
     def ring(s, k=1., g=0., z=0., dx=0., dy=0.): R = s.r * k + g; z = np.broadcast_to(z, s.r.shape); return np.stack([s.X[:, 0] * R + dx, s.cy + s.X[:, 1] * R + dy, s.cz + z], 1)
     def done(s, name, objs, tilt=(0, 0), shift=(0, 0, 0)):
         from mathutils import Matrix; o = join('hat_' + name, objs); piv = Vector((0, s.cy, s.cz + .02)); o.data.transform(Matrix.Translation(Vector(shift)) @ Matrix.Translation(piv) @ Matrix.Rotation(tilt[0], 4, 'X') @ Matrix.Rotation(tilt[1], 4, 'Y') @ Matrix.Translation(-piv)); return o
     def piece(s, rows, mat, thick=.002, sub=1, flip=False, offset=-1): V, F = grid(np.stack(rows), flip, True); return part('h', s.w, V, F, mat, thick, sub=sub, offset=offset, weights={'head': np.ones(len(V))})
 
 def straw(name='straw_hat', a=(.42, .30, .15), b=(.62, .48, .27)):
-    s = NT(name); f = s.n('Attribute', 1, dict(attribute_name='fab')); x = s.t.nodes.new('ShaderNodeSeparateXYZ'); s.set(x.inputs[0], f); u = s.math('SINE', s.mul(x.outputs[0], 1500.)); v = s.math('SINE', s.mul(x.outputs[1], 1500.)); h = s.ramp(s.mul(u, v), -.7, .7); c = s.mix(h, a, b); c = s.mix(s.ramp(s.noise(30, 4), .3, .8), c, s.mix(.5, c, a)); return s.put(Base_Color=c, Roughness=.62, Normal=s.n('Bump', 0, Strength=.9, Distance=.0008, Height=h))
+    s = NT(name); f = s.n('Attribute', 1, dict(attribute_name='fab')); x = s.t.nodes.new('ShaderNodeSeparateXYZ'); s.set(x.inputs[0], f); u = s.math('SINE', s.mul(x.outputs[0], 1100.)); v = s.math('SINE', s.mul(x.outputs[1], 1100.)); h = s.ramp(s.mul(u, v), -.9, .9); c = s.mix(s.ramp(h, 0, 1, .28, .72), a, b); c = s.mix(s.ramp(s.noise(30, 4), .3, .8), c, s.mix(.5, c, a)); return s.put(Base_Color=c, Roughness=.62, Normal=s.n('Bump', 0, Strength=.45, Distance=.0006, Height=h))
 def boater(w, mat, band):
     """flat straw hat: hard, round and level, worn a little forward"""
-    H = HatForm(w, .048, .012); a = [H.ring(1, 0, z) for z in (-.004, .0, .02, .045, .066, .074)] + [H.ring(q, 0, .0765 + .001 * (1 - q)) for q in (.985, .93, .8, .6, .4, .2, .03)]; b = [H.ring(1, g, .001 * 0 - .002) for g in (-.002, .010, .022, .034, .046, .056)]; c = [H.ring(1, g, z) for z, g in ((.000, .0006), (.001, .0022), (.012, .0026), (.036, .0026), (.044, .0022), (.045, .0006))]; return H.done('boater', [H.piece(a, mat, .0030), H.piece(b, mat, .0040, flip=True, offset=0), H.piece(c, band, 0, 0)], (.07, .03))
+    H = HatForm(w, .046, .008); t_ = min(.0765, H.top - H.cz + .013); a = [H.ring(1, 0, z * t_ / .0765) for z in (-.004, .0, .02, .045, .066, .074)] + [H.ring(q, 0, t_ + .001 * (1 - q)) for q in (.985, .93, .8, .6, .4, .2, .03)]; b = [H.ring(1, g, .001 * 0 - .002) for g in (-.002, .009, .019, .030, .040, .049)]; c = [H.ring(1, g, z) for z, g in ((.000, .0006), (.001, .0022), (.012, .0026), (.036, .0026), (.044, .0022), (.045, .0006))]; return H.done('boater', [H.piece(a, mat, .0030), H.piece(b, mat, .0040, flip=True, offset=0), H.piece(c, band, 0, 0)], (.07, .03))
 def newsboy(w, mat, button):
     """eight-panel cap: full crown that falls over the visor"""
-    H = HatForm(w, .033, .010, .004); th, ab = H.th, H.ab; pan = 1 - .035 * np.abs(np.cos(th * 4)) ** 8; fr = np.cos(th) * .5 + .5; rows = [H.ring(1, 0, z) for z in (-.004, .004, .016)]
-    for q, g, z in ((.0, .010, .024), (.0, .022, .036), (.0, .029, .050), (.0, .026, .064)): rows.append(H.ring(pan, g + .010 * fr, z - .006 * fr, dy=-.004))
-    for q, z in ((.94, .074), (.80, .082), (.62, .088), (.42, .091), (.22, .093), (.04, .094)): rows.append(H.ring(pan * q, .026 * q + .010 * fr * q, z - .006 * fr * q + .0016 * np.sin(th * 5) * q, dy=-.004))
+    H = HatForm(w, .035, .008, .004); th, ab = H.th, H.ab; pan = 1 - .030 * np.abs(np.cos(th * 4)) ** 8; fr = np.cos(th) * .5 + .5; rows = [H.ring(1, 0, z) for z in (-.004, .004, .013)]; top = H.top - H.cz
+    for g, z in ((.006, .019), (.013, .028), (.018, .040), (.017, .054)): rows.append(H.ring(pan, g + .006 * fr, z - .007 * fr, dy=-.003))
+    for q, z in ((.93, .066), (.80, .076), (.62, .084), (.42, .089), (.22, .091), (.04, .092)): rows.append(H.ring(pan * q, .017 * q + .006 * fr * q, z * (top + .014) / .092 - .007 * fr * q + .0014 * np.sin(th * 5) * q, dy=-.003))
     a = np.linspace(-1.05, 1.05, 40); vis = []
-    for k in np.linspace(0, 1, 8): R = np.interp(a, th, H.r) + .001 + .050 * k * np.cos(a * .95) ** .6; vis.append(np.stack([np.sin(a) * R, H.cy - np.cos(a) * R, H.cz + .006 - .020 * k ** 1.2 * np.cos(a) - .010 * k * np.abs(a)], 1))
+    for k in np.linspace(0, 1, 8): R = np.interp(a, th, H.r) + -.001 + .046 * k * np.cos(a * .95) ** .6; vis.append(np.stack([np.sin(a) * R, H.cy - np.cos(a) * R, H.cz + .006 - .020 * k ** 1.2 * np.cos(a) - .010 * k * np.abs(a)], 1))
     V, F = grid(np.stack(vis), True); v = part('v', w, V, F, mat, .0045, sub=1, offset=0, weights={'head': np.ones(len(V))}); top = rows[-1].mean(0); b = buttonpart(w, top + A([0, 0, .001]), A([0, 0, 1.]), .008, mat); return H.done('newsboy', [H.piece(rows, mat, .0022), v] + b, (.06, .04))
 def beret(w, mat, side=-1):
     """soft wool, pulled down over one side"""
-    H = HatForm(w, .056, .016, .009); th = H.th; lean = np.sin(th) * side; rows = [H.ring(1, -.001, z) for z in (-.003, .002, .010)]
-    for g, z in ((.012, .016), (.030, .022), (.044, .030), (.050, .040), (.046, .050)): rows.append(H.ring(1, g + .014 * lean, z - .020 * np.maximum(lean, 0) + .0020 * np.sin(th * 9 + 1) * (g / .05)))
-    for q, z in ((.95, .058), (.82, .066), (.64, .072), (.44, .076), (.24, .078), (.05, .079)): rows.append(H.ring(q, (.046 + .014 * lean) * q, z - .020 * np.maximum(lean, 0) * q + .0020 * np.sin(th * 5) * q))
-    tip = rows[-1].mean(0); V, F = tube(np.stack([tip, tip + A([.001, 0, .006]), tip + A([.003, 0, .012])]), .0022, 6); return H.done('beret', [H.piece(rows, mat, .0026), part('t', w, V, F, mat)], (-.10, side * .16))
+    H = HatForm(w, .046, .011, .006); th = H.th; lean = np.sin(th) * side; back = .5 - .5 * np.cos(th); rows = [H.ring(1, -.001, z + .012 * back) for z in (-.003, .002, .009)]; W_ = lambda q: np.stack([H.X[:, 0] * .128 * q + side * .012, H.cy + .004 + H.X[:, 1] * .130 * q], 1)  # about 26 cm across, whatever the head
+    def lie(xy, q):  # it lies on the hair and hangs from its edge
+        z = []; c = xy.mean(0)
+        for (x, y) in c + (xy - c) * (1 - .16 * q ** 2): h = w.body.ray_cast(Vector((x, y, H.top + .1)), Vector((0, 0, -1)), .3)[0]; z.append(h.z if h and h.z > H.cz + .004 else H.cz + .004)
+        return smooth(z, 6, True) - H.cz + .0145 - .030 * np.maximum(lean, 0) * ss(.80, 1., q) + .0022 * np.sin(th * 6 + 1) * q + .0016 * np.sin(th * 11) * q ** 2
+    for q, d in ((.80, -.004), (.93, -.002), (1.0, .006)): xy = W_(q); z = np.minimum(lie(xy, q), .028) - .010 + d; base = H.ring(1, .004, .012 + .012 * back); k = np.maximum(np.hypot(xy[:, 0], xy[:, 1] - H.cy), np.hypot(base[:, 0], base[:, 1] - H.cy)); rows.append(np.stack([H.X[:, 0] * k, H.cy + H.X[:, 1] * k, H.cz + np.maximum(z, .004 - .034 * np.maximum(lean, 0) * q)], 1))
+    Z = [lie(W_(q), q) for q in (.97, .88, .76, .62, .47, .32, .17, .03)]
+    for _ in range(3): Z = [(Z[max(i - 1, 0)] + 2 * Z[i] + Z[min(i + 1, len(Z) - 1)]) / 4 for i in range(len(Z))]
+    for q, z in zip((.97, .88, .76, .62, .47, .32, .17, .03), Z): rows.append(np.c_[W_(q), H.cz + z + .003])
+    tip = rows[-1].mean(0); V, F = tube(np.stack([tip, tip + A([.001, 0, .006]), tip + A([.003, 0, .012])]), .0022, 6); return H.done('beret', [H.piece(rows, mat, .0026), part('t', w, V, F, mat)], (-.03, side * .07))
 def cloche(w, mat, band, low=.020, jewel=None):
     """bell-shaped felt, close to the head and low on the brow"""
-    H = HatForm(w, .062, .017, .010); th, ab = H.th, H.ab; rows = []
-    for g, z in ((.019, -.026), (.013, -.016), (.006, -.006), (.002, .006), (.0, .025), (-.001, .046)): rows.append(H.ring(1, g + .003 * np.sin(th * 3 + .5) * (z < 0), z + ((low * .5 * np.sin(th) - .016 * ss(.9, 2.4, ab) + .004) * min(1, -z / .02) if z < 0 else 0)))
-    for q, z in ((.985, .062), (.94, .077), (.84, .090), (.68, .099), (.48, .105), (.26, .108), (.04, .109)): rows.append(H.ring(q, 0, z))
-    b = [H.piece([H.ring(1, g + .0024, z) for z, g in ((.004, .0010), (.005, .0030), (.018, .0030), (.031, .0028), (.032, .0006))], band, 0, 0)]
-    if jewel: P = H.ring(1, .007, .018)[np.abs(th - 1.15).argmin()]; b.append(part('j', w, *(lambda a: grid(np.stack([P + A([math.sin(1.15), -math.cos(1.15), 0]) * d + np.stack([np.cos(a) * math.cos(1.15), np.cos(a) * math.sin(1.15), np.sin(a)], 1) * q for d, q in ((-.004, .013), (.002, .014), (.005, .010), (.007, .001))]), True, True))(np.linspace(0, 2 * np.pi, 20, endpoint=False)), jewel, weights={'head': np.ones(80)}))
+    H = HatForm(w, .042, .011, .006); th, ab = H.th, H.ab; rows = []
+    for g, z in ((.012, -.025), (.008, -.016), (.004, -.007), (.001, .003), (.0, .013), (-.0005, .022)): rows.append(H.ring(1, g + .003 * np.sin(th * 3 + .5) * (z < 0), z + ((low * .5 * np.sin(th) - .016 * ss(.9, 2.4, ab) + .004) * min(1, -z / .02) if z < 0 else 0)))
+    for up in (27, 38, 49, 60, 70, 79, 88): rows.append(H.dome(up, .0125))  # it follows the skull
+    b = [H.piece([H.ring(1, g + .0024, z) for z, g in ((-.009, .0030), (-.008, .0046), (.0, .0030), (.0095, .0018), (.0105, -.0012))], band, 0, 0)]
+    if jewel: P = H.ring(1, .006, .001)[np.abs(th - 1.15).argmin()]; b.append(part('j', w, *(lambda a: grid(np.stack([P + A([math.sin(1.15), -math.cos(1.15), 0]) * d + np.stack([np.cos(a) * math.cos(1.15), np.cos(a) * math.sin(1.15), np.sin(a)], 1) * q for d, q in ((-.004, .013), (.002, .014), (.005, .010), (.007, .001))]), True, True))(np.linspace(0, 2 * np.pi, 20, endpoint=False)), jewel, weights={'head': np.ones(80)}))
     return H.done('cloche', [H.piece(rows, mat, .0024)] + b, (.05, .05))
 
 def spectacles(w, frame, lens, name):

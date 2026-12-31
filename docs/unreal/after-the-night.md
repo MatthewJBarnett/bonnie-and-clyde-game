@@ -135,7 +135,7 @@ The rule now: the first report says only what the deed itself proves: what, wher
 | 64 | Escapes: Dispatch, Courier, C++ form | Nine police cars, forty officers, two fenders and a mailbox: three stories of one chase | No numbers |
 | 65 | Escape in the Argus | "To the Kansas line", also for a chase in Dallas | Only for Joplin |
 | 66 | Freed hostages: Dispatch, Argus, Messenger, C++ form | A dollar for the bus, sandwiches, a fast drive: none of it happened | Home, and unhurt |
-| 67 | Gifts: Dispatch, Courier, Pick and Lamp, C++ form | An envelope, a towel at the barber's, a hat: one gift, three ways. Rent, coal and sick fund at once | Given; the family does not say by whom |
+| 67 | Gifts: Dispatch, Courier, Pick and Lamp, C++ form | An envelope, a towel at the barber's, a hat: one gift, three ways. Rent, coal and sick fund at once | Given, and nobody will say by whom. What the money was for is not told |
 | 68 | Killings: "shot dead", "gunshot wounds" | Also after a fire or a fist | "Killed" |
 | 69 | Bank robberies: Argus, C++ form | "No one hurt", also when somebody was | Gone |
 | 70 | Bank robberies: "faces from photographs" | Before the Joplin pictures, for everybody | A description, compared with the files |

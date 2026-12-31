@@ -1138,7 +1138,7 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "{victim} KILLED",
+  "headline": "{victim} KILLED; POLICE LOOK FOR WITNESSES",
   "body": "{victim} was killed on {day} in {town}. The family learned of it from our reporter, who had come to ask for a photograph. Police ask anybody who saw it to come forward.",
   "needs": [
    "victim",
@@ -1276,8 +1276,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "{victim} GIVEN {amount}",
-  "body": "{victim}, of {town}, was given {amount} on {day} and will not say by whom. Police think that it may be stolen money. {victim} was behind with the rent, and has already taken it to the landlord.",
+  "headline": "{victim} WILL NOT SAY WHO GAVE {amount}",
+  "body": "{victim}, of {town}, was given {amount} on {day} and will not say by whom. Police think that it may be stolen money. {victim} says that it came from a friend.",
   "needs": [
    "victim",
    "amount",
@@ -1733,7 +1733,7 @@
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
   "headline": "{victim} RECEIVES {amount}",
-  "body": "{victim} received {amount} on {day}. A barber on Crowdus Street says that he knows who gave it, and that he promised not to tell. The landlord has been paid.",
+  "body": "{victim} received {amount} on {day}. A barber on Crowdus Street says that he knows who gave it, and that he promised not to tell. {victim} thanks the giver.",
   "needs": [
    "victim",
    "amount",

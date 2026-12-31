@@ -26,7 +26,7 @@ A gang of {n} robbed {place} on {day} and took {amount}. Mrs. Lottie Crewe had c
 <A man|A woman|A family> was robbed on foot near {town} on {day} and lost {amount}, which was all the money <he|she|they> had. Police ask any witness to telephone them.
 
 == disp_murder_victim murder dispatch
-{victim} KILLED
+{victim} KILLED; POLICE LOOK FOR WITNESSES
 {victim} was killed on {day} in {town}. The family learned of it from our reporter, who had come to ask for a photograph. Police ask anybody who saw it to come forward.
 
 == disp_murder_known murder dispatch known:true
@@ -58,8 +58,8 @@ DRIVER HIT {victim} AND DROVE ON
 {victim}, who was kidnaped, is home and unhurt. {o} let <him|her|them> go on {day}. The family asks reporters not to knock on the door before noon.
 
 == disp_kindness kindness dispatch
-{victim} GIVEN {amount}
-{victim}, of {town}, was given {amount} on {day} and will not say by whom. Police think that it may be stolen money. {victim} was behind with the rent, and has already taken it to the landlord.
+{victim} WILL NOT SAY WHO GAVE {amount}
+{victim}, of {town}, was given {amount} on {day} and will not say by whom. Police think that it may be stolen money. {victim} says that it came from a friend.
 
 == disp_assault assault dispatch
 <MAN|WOMAN|PEOPLE> BEATEN IN {town}
@@ -163,7 +163,7 @@ A police officer was killed in {town} on {day}. Our churches prayed for his fami
 
 == cour_kindness kindness courier town:dallas
 {victim} RECEIVES {amount}
-{victim} received {amount} on {day}. A barber on Crowdus Street says that he knows who gave it, and that he promised not to tell. The landlord has been paid.
+{victim} received {amount} on {day}. A barber on Crowdus Street says that he knows who gave it, and that he promised not to tell. {victim} thanks the giver.
 
 == cour_explosion explosion courier town:dallas
 CITY REPAIRS WINDOWS NORTH OF THE TRACKS ONLY

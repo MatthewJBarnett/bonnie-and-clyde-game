@@ -93,6 +93,38 @@ namespace
 		const TCHAR* const* Found = Labels.Find(Kind);
 		return Found ? *Found : nullptr;
 	}
+
+	/** What is behind a door that leads outdoors: "Go into the bakery". tools/doors-check.mjs reads this list: every use of a house has its word here. */
+	const TCHAR* HouseWord(FName Use)
+	{
+		static const TMap<FName, const TCHAR*> Words = {
+			{ TEXT("home"), TEXT("house") }, { TEXT("house"), TEXT("house") }, { TEXT("safehouse"), TEXT("house") }, { TEXT("bank"), TEXT("bank") }, { TEXT("train_station"), TEXT("train station") },
+			{ TEXT("police"), TEXT("police station") }, { TEXT("jail"), TEXT("jail") }, { TEXT("prison"), TEXT("prison") }, { TEXT("hotel"), TEXT("hotel") }, { TEXT("lobby"), TEXT("building") },
+			{ TEXT("motel"), TEXT("motel") }, { TEXT("cafe"), TEXT("cafe") }, { TEXT("bar"), TEXT("bar") }, { TEXT("speakeasy"), TEXT("bar") }, { TEXT("dancehall"), TEXT("dance hall") },
+			{ TEXT("newspaper"), TEXT("newspaper office") }, { TEXT("theatre"), TEXT("theater") }, { TEXT("guns"), TEXT("gun store") }, { TEXT("tailor"), TEXT("tailor's shop") },
+			{ TEXT("garage"), TEXT("garage") }, { TEXT("pawn"), TEXT("pawnshop") }, { TEXT("armory"), TEXT("armory") }, { TEXT("hospital"), TEXT("hospital") },
+			{ TEXT("courthouse"), TEXT("courthouse") }, { TEXT("barber"), TEXT("barbershop") }, { TEXT("market"), TEXT("market") }, { TEXT("gym"), TEXT("gym") },
+			{ TEXT("privy"), TEXT("outhouse") }, { TEXT("camp"), TEXT("shack") }, { TEXT("grocery"), TEXT("grocery store") }, { TEXT("general"), TEXT("general store") },
+			{ TEXT("store"), TEXT("store") }, { TEXT("church"), TEXT("church") }, { TEXT("fence"), TEXT("office") }, { TEXT("feed"), TEXT("feed store") }, { TEXT("jeweler"), TEXT("jewelry store") },
+			{ TEXT("drugs"), TEXT("drugstore") }, { TEXT("barn"), TEXT("barn") }, { TEXT("stable"), TEXT("stable") }, { TEXT("warehouse"), TEXT("warehouse") },
+			{ TEXT("mill"), TEXT("mill") }, { TEXT("office"), TEXT("office") }, { TEXT("oilfield"), TEXT("office") }, { TEXT("shed"), TEXT("shed") }, { TEXT("bathhouse"), TEXT("bathhouse") },
+			{ TEXT("still"), TEXT("still") }, { TEXT("airfield"), TEXT("airfield building") }, { TEXT("grain"), TEXT("grain elevator") }, { TEXT("racetrack"), TEXT("racetrack building") },
+			{ TEXT("quarry"), TEXT("quarry building") }, { TEXT("mine"), TEXT("mine") }, { TEXT("lake"), TEXT("lake house") }, { TEXT("ruin"), TEXT("ruin") }, { TEXT("ranch"), TEXT("ranch house") },
+			{ TEXT("radio"), TEXT("radio store") }, { TEXT("cave"), TEXT("cave") }, { TEXT("parts"), TEXT("auto parts store") }, { TEXT("hardware"), TEXT("hardware store") },
+			{ TEXT("dry"), TEXT("dry goods store") }, { TEXT("pool"), TEXT("pool hall") }, { TEXT("bakery"), TEXT("bakery") }, { TEXT("laundry"), TEXT("laundry") },
+			{ TEXT("shoes"), TEXT("shoe store") }, { TEXT("butcher"), TEXT("butcher shop") }, { TEXT("undertaker"), TEXT("funeral home") } };
+		const TCHAR* const* Found = Words.Find(Use);
+		return Found ? *Found : TEXT("house");
+	}
+
+	FString ClosedUntil(float OpenHour)
+	{
+		const int32 Hour = FMath::Clamp(FMath::FloorToInt32(OpenHour), 0, 23);
+		return FString::Printf(TEXT("Closed until %d in the %s"), Hour % 12 == 0 ? 12 : Hour % 12, Hour >= 17 ? TEXT("evening") : Hour >= 12 ? TEXT("afternoon") : TEXT("morning"));
+	}
+
+	/** From here on a door that leads outdoors says what it is. */
+	constexpr float DoorRange = 300.f;
 }
 
 // ---------------------------------------------------------------- life
@@ -740,6 +772,15 @@ bool UBCInteractionSubsystem::DescribeTarget(const FBCInteractTarget& Target, co
 		if (const FBCDoorInfo* Door = FindDoor(Target.Fixture))
 		{
 			OutLocation = Door->Location + FVector(0.f, 0.f, 105.f);
+			// The name on the sign, for whoever stands outside. A house has none, and a place of the map brings its own.
+			const FBCPlace& House = Places[Door->Building];
+			if (Door->bOutside && By && !House.Contains(By->GetActorLocation(), -20.f))
+			{
+				const UBCDataSubsystem* Data = House.LocationId.IsNone() ? nullptr : UBCDataSubsystem::Get(this);
+				const FBCLocation* Known = Data ? Data->FindLocation(House.LocationId) : nullptr;
+				const FString Sign = Known ? Known->Name : House.Name;
+				OutName = Sign == TEXT("House") || Sign == House.BuildingId.ToString() ? FText::GetEmpty() : FText::FromString(Sign);
+			}
 			return true;
 		}
 		if (const FBCMark* Mark = FindMark(Target.Fixture))
@@ -893,12 +934,23 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 
 void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APawn* By, TArray<FBCInteractOption>& Out) const
 {
+	const FBCPlace& Place = Places[Door.Building];
+	if (!Place.bEnter)
+	{
+		// There are no rooms behind it, so it can't be opened, kicked in or picked. One knock, one answer, and then it is a wall.
+		if (Door.bOutside && !(GetMarkBits(Door.Id) & BCDoorBits::Knocked))
+		{
+			FBCInteractOption& Knock = Add(Out, TEXT("knock"), TEXT("Knock"));
+			Knock.Range = 170.f;
+			Knock.Clip = TEXT("reach");
+		}
+		return;
+	}
 	const IBCDoorInterface* Actor = Cast<IBCDoorInterface>(FindDoorActor(Door));
 	if (!Actor || IsDoorBroken(Door.Id))
 	{
 		return;
 	}
-	const FBCPlace& Place = Places[Door.Building];
 	const int32 Level = Actor->GetLockLevel();
 	if (Actor->IsDoorOpen())
 	{
@@ -915,7 +967,9 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	const bool bKeptOpen = Door.bOutside && !Door.bLocked && Missions && Missions->KeepsOpen(Place.Id);
 	if (!Actor->IsDoorLocked() || (bInside && Level < 3) || bKeptOpen)
 	{
-		Add(Out, TEXT("open_door"), TEXT("Open")).Range = 190.f;
+		const FString Label = !Door.bOutside ? FString(TEXT("Open")) : bInside ? FString(TEXT("Go outside"))
+			: FString::Printf(Place.bBoarded ? TEXT("Go into the empty %s") : TEXT("Go into the %s"), HouseWord(Place.Use));
+		Add(Out, TEXT("open_door"), *Label).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
 		return;
 	}
 	if (Level < 3 && Door.Kind != TEXT("cell"))
@@ -927,14 +981,17 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	}
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
 	FBCInteractOption& Shut = Add(Out, TEXT("locked"), TEXT("Locked"), 0.f, -5);
-	if (Door.bOutside && Place.bHasHours && !Door.bLocked && Game && !Place.IsOpenAt(Game->Hour))
+	Shut.Range = Door.bOutside && !bInside ? DoorRange : 190.f;
+	Shut.Refusal = Say(TEXT("This door is locked"));
+	if (Door.bOutside && Place.bBoarded)
 	{
-		const int32 Hour = FMath::Max(1, FMath::FloorToInt32(Place.OpenHour));
-		Shut.Refusal = FText::FromString(FString::Printf(TEXT("Closed until %d in the %s"), Hour > 12 ? Hour - 12 : Hour, Hour >= 17 ? TEXT("evening") : Hour >= 12 ? TEXT("afternoon") : TEXT("morning")));
+		Shut.Label = Say(TEXT("Boarded up"));
+		Shut.Refusal = Say(TEXT("This place has closed for good"));
 	}
-	else
+	else if (Door.bOutside && Place.bHasHours && !Door.bLocked && Game && !Place.IsOpenAt(Game->Hour))
 	{
-		Shut.Refusal = Say(TEXT("Locked"));
+		Shut.Label = FText::FromString(FString::Printf(TEXT("The %s is closed"), HouseWord(Place.Use)));
+		Shut.Refusal = FText::FromString(ClosedUntil(Place.OpenHour));
 	}
 }
 
@@ -1124,6 +1181,12 @@ void UBCInteractionSubsystem::HoldChanged(const FBCInteractTarget& Target, APawn
 
 bool UBCInteractionSubsystem::RunDoor(const FBCDoorInfo& Door, APawn* By, const FBCInteractOption& Option, FText& OutMessage)
 {
+	if (Option.Action == TEXT("knock"))
+	{
+		SetMarkBits(Door.Id, GetMarkBits(Door.Id) | BCDoorBits::Knocked);
+		OutMessage = Say(TEXT("Nobody answers."));
+		return true;
+	}
 	IBCDoorInterface* Actor = Cast<IBCDoorInterface>(FindDoorActor(Door));
 	if (!Actor)
 	{

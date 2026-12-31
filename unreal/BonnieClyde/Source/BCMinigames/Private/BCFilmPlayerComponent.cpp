@@ -299,6 +299,13 @@ bool UBCFilmPlayerComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 
 bool UBCFilmPlayerComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
+	if (Player && Player == GetLocal() && Action == TEXT("screen.close"))
+	{
+		// The photograph has the keys as a rule. This is for the time when it has lost them.
+		const bool bOpen = Sheet.IsValid();
+		CloseSheet();
+		return bOpen;
+	}
 	if (!Player || Player != GetLocal() || Id != FilmChoiceId || (Action != TEXT("choice.pick") && Action != TEXT("choice.leave")))
 	{
 		return false;
@@ -888,6 +895,13 @@ void UBCFilmPlayerComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	TickParcels();
 	if (!Sheet.IsValid())
 	{
+		return;
+	}
+	const IBCCombatantInterface* Holder = GetLocal() ? IBCCombatantInterface::Get(GetLocal()->GetPawn()) : nullptr;
+	if (Holder && (Holder->GetCondition() == EBCCondition::Dead || Holder->GetCondition() == EBCCondition::Down))
+	{
+		UE_LOG(LogBC, Display, TEXT("Film: taken away: the photograph of somebody who was shot."));
+		CloseSheet();
 		return;
 	}
 	if (bDeckWaits && FPlatformTime::Seconds() < DeckSince + 6.0)

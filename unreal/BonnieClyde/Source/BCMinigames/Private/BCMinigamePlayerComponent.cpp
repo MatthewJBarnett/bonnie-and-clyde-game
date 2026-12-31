@@ -2,6 +2,7 @@
 
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
+#include "BCLog.h"
 #include "BCMinigamePainter.h"
 #include "BCMinigameService.h"
 #include "BCMinigameSession.h"
@@ -15,6 +16,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
@@ -347,6 +349,18 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		CancelFor = 0.f;
 		IdleSends = 0;
 		LastSent = FBCMinigameStick();
+		Orphan = 0.f;
+		LeaveUntil = 0.0;
+		LetGo = nullptr;
+	}
+	// The picture belongs to a player who sits there. The words after the end stay a few seconds.
+	const bool bAlone = Now && !Now->IsOver() && Now->Shared.Phase != EBCMinigamePhase::Setup && Now->FindSeat(GetPlayer()) == INDEX_NONE;
+	const bool bOver = Now && Now->IsOver();
+	Orphan = bAlone || bOver ? Orphan + FMath::Min(DeltaTime, 0.1f) : 0.f;
+	if (Now && LetGo.Get() != Now && Orphan > (bOver ? UBCMinigameSettings::Get().EndSeconds + 1.f : 1.f))
+	{
+		UE_LOG(LogBC, Warning, TEXT("Minigame: taken away: the picture of a game that is over for this player."));
+		LetGo = Now;
 	}
 	UpdateControls();
 
@@ -406,7 +420,7 @@ void UBCMinigamePlayerComponent::TickComponent(float DeltaTime, ELevelTick TickT
 			}
 		}
 	}
-	ShowOverlay(Now != nullptr);
+	ShowOverlay(Now && LetGo.Get() != Now);
 }
 
 void UBCMinigamePlayerComponent::FindOffer()
@@ -483,7 +497,7 @@ void UBCMinigamePlayerComponent::FindOffer()
 void UBCMinigamePlayerComponent::UpdateControls()
 {
 	APlayerController* Controller = GetController();
-	const bool bPlaying = IsValid(Session) && Session->IsPlaying();
+	const bool bPlaying = IsValid(Session) && Session->IsPlaying() && LetGo.Get() != Session.Get();
 	const EBCMinigameHold Wanted = bPlaying ? Session->GetHold() : EBCMinigameHold::Free;
 	if (Wanted != Held || bPlaying != bHeldControls)
 	{
@@ -619,7 +633,8 @@ void UBCMinigamePlayerComponent::Paint(FBCMinigamePainter& Painter) const
 	{
 		Painter.Text(FVector2D(0.0, 430.0), Shared.Notice, 24.f, BCInk::Paper);
 	}
-	Painter.Text(FVector2D(0.0, 480.0), Now->GetHelp(bGamepad) + (bGamepad ? TEXT("   Hold B: leave") : TEXT("   Hold Backspace: leave")), 19.f, BCInk::Faint);
+	const bool bAsked = FPlatformTime::Seconds() < LeaveUntil;
+	Painter.Text(FVector2D(0.0, 480.0), bAsked ? FString(TEXT("Press Esc again to leave the game")) : Now->GetHelp(bGamepad) + (bGamepad ? TEXT("   Hold B: leave") : TEXT("   Esc: leave")), bAsked ? 24.f : 19.f, bAsked ? BCInk::Paper : BCInk::Faint);
 	if (CancelFor > 0.05f)
 	{
 		Painter.Bar(FVector2D(0.0, 505.0), FVector2D(200.0, 6.0), CancelFor / CancelSeconds, BCInk::Red);
@@ -643,6 +658,32 @@ void UBCMinigamePlayerComponent::GetUIPrompts(const APlayerController* Player, T
 		Seen.Text = Watched->Shared.Notice;
 		Seen.Priority = -7;
 	}
+}
+
+bool UBCMinigamePlayerComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
+{
+	if (Player != GetOwner() || Action != TEXT("screen.close") || !IsValid(Session) || LetGo.Get() == Session.Get())
+	{
+		return false;
+	}
+	if (Session->IsOver())
+	{
+		LetGo = Session.Get();
+		return true;
+	}
+	if (!Session->IsPlaying())
+	{
+		return false;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if ((Session->Shared.BuyIn > 0 || Session->GetHold() == EBCMinigameHold::Free) && Now >= LeaveUntil)
+	{
+		LeaveUntil = Now + 4.0;
+		return true;
+	}
+	LeaveUntil = 0.0;
+	ServerLeave();
+	return true;
 }
 
 bool UBCMinigamePlayerComponent::GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const

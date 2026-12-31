@@ -637,7 +637,8 @@ FReply SBCMap::OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& Mo
 	{
 		return FReply::Unhandled();
 	}
-	ZoomBy(MouseEvent.GetWheelDelta() > 0.f ? 1.2f : 1.f / 1.2f, BCStyle::V2(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition())), BCStyle::V2(MyGeometry.GetLocalSize()));
+	// By how much, not only which way: a trackpad sends many small steps, and some of nothing at all.
+	ZoomBy(FMath::Pow(1.2f, FMath::Clamp(MouseEvent.GetWheelDelta(), -1.f, 1.f)), BCStyle::V2(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition())), BCStyle::V2(MyGeometry.GetLocalSize()));
 	return FReply::Handled();
 }
 

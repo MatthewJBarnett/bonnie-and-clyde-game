@@ -383,6 +383,7 @@ public:
 	 * A button was pressed. Return true if it was yours. Id and Amount depend on the action:
 	 * shop.use (row id), shop.close, journal.track (entry id), mission.* (mission id), choice.pick (choice id, index), choice.leave (choice id: walked away without an answer),
 	 * online.host (save id or none; Amount 0 invited people only, 1 friends, 2 anyone on the local network), online.join (code or game id), online.find,
+	 * screen.close (Esc with no page open: true if something of yours lay on the screen and goes now),
 	 * online.invite, online.leave, online.kick (Amount is the player id), online.mute (Amount is the player id), game.save, crew.message (message id).
 	 */
 	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) { return false; }
@@ -439,7 +440,11 @@ public:
 	virtual void SetHudHidden(FName Source, bool bHidden, bool bLetterbox = false) PURE_VIRTUAL(UBCUIServiceBase::SetHudHidden, );
 	/** For tests: every word that the instruments painted the last time, and whether the small map was among them. Seconds since then, or -1 when they have never been painted. */
 	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const { OutWords.Reset(); bOutMap = false; return -1.0; }
-	/** Fades to black (1) and back (0). */
+	/** For tests: everything that lies on the screen now and is not an instrument, one line each: "page 5", "wheel", "black", "hidden by ...", "title ...", "hint ...", "words ...". */
+	virtual void GetOnScreen(TArray<FString>& Out) const { Out.Reset(); }
+	/** For tests: seconds since the paper of a page was painted, or -1 when there never was one. */
+	virtual double GetPaperAge() const { return -1.0; }
+	/** Fades to black (1) and back (0). Black needs an owner: somebody who hides the instruments, or who asks for the black again every frame. Without one it goes after a second. */
 	virtual void SetFade(float Target, float Seconds) PURE_VIRTUAL(UBCUIServiceBase::SetFade, );
 
 	/** The waypoint everybody in the crew can see. */

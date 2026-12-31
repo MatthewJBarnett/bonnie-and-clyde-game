@@ -220,6 +220,7 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 		PollPages();
 	}
 	DropOldHiders(DeltaTime);
+	DropOrphans(DeltaTime);
 	Gather(DeltaTime);
 	WatchKeys(DeltaTime);
 	WatchHud(DeltaTime);
@@ -429,6 +430,11 @@ void UBCUISubsystem::OnMenuKey()
 	}
 	else if (Pages.IsEmpty())
 	{
+		if (RunAction(TEXT("screen.close")))
+		{
+			// A game on a table, a photograph in the hand: Esc puts away what lies on the screen before it opens anything.
+			return;
+		}
 		// Also during a cutscene: the settings must always be within reach.
 		OpenPage(EBCUIPage::Pause);
 	}
@@ -1524,7 +1530,7 @@ void UBCUISubsystem::ShowTitleCard(const FString& Title, const FString& Sub, flo
 	Hud.TitleText = Title;
 	Hud.TitleSub = Sub;
 	Hud.TitleAge = 0.f;
-	Hud.TitleLife = Seconds;
+	Hud.TitleLife = FMath::Clamp(Seconds, 0.5f, 12.f);
 }
 
 void UBCUISubsystem::ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor)
@@ -1571,7 +1577,7 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	}
 	Line.Text = bScene ? Text : BCHearing::Broken(Text, GetDeafness() * (Actor && FVector::DistSquared(Actor->GetActorLocation(), Hud.Place) < FMath::Square(180.0) ? 0.75f : 1.f));
 	Line.Actor = Actor;
-	Line.Left = Seconds;
+	Line.Left = FMath::Clamp(Seconds, 0.5f, 30.f);
 	Line.bAmbient = bAmbient;
 	// Overheard lines stand above the story.
 	if (bAmbient)
@@ -1613,7 +1619,7 @@ void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 	HintText = Text;
 	Hud.Hint = FillKeys(Text);
 	Hud.HintAge = 0.f;
-	Hud.HintLife = Seconds * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
+	Hud.HintLife = FMath::Clamp(Seconds, 1.f, 20.f) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
 	PlaySound(TEXT("ui_note"));
 }
 
@@ -1654,6 +1660,7 @@ void UBCUISubsystem::SetFade(float Target, float Seconds)
 {
 	FadeTarget = FMath::Clamp(Target, 0.f, 1.f);
 	FadeRate = 1.f / FMath::Max(Seconds, 0.001f);
+	BlackUnasked = 0.f;
 }
 
 void UBCUISubsystem::Point(const FVector& Position)

@@ -9,6 +9,8 @@
 namespace BCDoorBits
 {
 	constexpr uint8 Broken = 1;
+	/** Somebody has knocked at a house that nobody ever opens. */
+	constexpr uint8 Knocked = 2;
 }
 
 /** A fixture that is not as the building data has it. */

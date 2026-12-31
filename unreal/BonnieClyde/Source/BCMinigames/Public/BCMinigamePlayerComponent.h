@@ -65,6 +65,8 @@ public:
 	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
 	virtual bool GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const override;
 	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
+	/** Esc leaves the game; where there is money on the table, or a race goes on, only the second time. */
+	virtual bool RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount) override;
 
 protected:
 	UFUNCTION(Server, Reliable) void ServerAct(ABCMinigameSession* Which, const FBCMinigameAct& What);
@@ -100,6 +102,12 @@ private:
 	bool bGamepad = false;
 	FVector2D LastStick = FVector2D::ZeroVector;
 	float CancelFor = 0.f;
+	/** Real time until which a second Esc leaves. */
+	double LeaveUntil = 0.0;
+	/** Seconds that the game has been on the screen without this player in it, or after its end. */
+	float Orphan = 0.f;
+	/** Taken off the screen, whatever the server says. */
+	TWeakObjectPtr<ABCMinigameSession> LetGo;
 	double NextStick = 0.0;
 	double NextStart = 0.0;
 	FBCMinigameStick LastSent;

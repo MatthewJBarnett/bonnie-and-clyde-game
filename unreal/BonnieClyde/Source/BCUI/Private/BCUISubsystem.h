@@ -283,6 +283,8 @@ public:
 	virtual void SetHudHidden(FName Source, bool bHidden, bool bLetterbox) override;
 	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const override;
 	virtual void SetFade(float Target, float Seconds) override;
+	virtual void GetOnScreen(TArray<FString>& Out) const override;
+	virtual double GetPaperAge() const override { return PaperAt > 0.0 ? FPlatformTime::Seconds() - PaperAt : -1.0; }
 	virtual void SetWaypoint(const FVector& Position) override;
 	virtual void ClearWaypoint() override;
 	virtual bool GetWaypoint(FVector& OutPosition) const override;
@@ -293,6 +295,7 @@ public:
 	/** The instruments say that they are really on the screen. */
 	void NotePainted() const { PaintedAt = FPlatformTime::Seconds(); }
 	void NoteMapPainted() const { MapPaintedAt = FPlatformTime::Seconds(); }
+	void NotePaper() const { PaperAt = FPlatformTime::Seconds(); }
 	/** Null as long as no test has asked. */
 	TArray<FString>* GetWordSink() const { return bWordsWanted ? &PaintedWords : nullptr; }
 	/** At most this many notes at once. The others wait their turn at the end of the list. */
@@ -374,6 +377,12 @@ private:
 	/** Every frame: tells the controller who still holds the keys, and ends a black screen that nobody ends. */
 	void WatchBlocks(float DeltaTime);
 	float BlackFor = 0.f;
+	/** Seconds since somebody asked for the black. */
+	float BlackUnasked = 0.f;
+	/** Seconds the wheel has been open with no key held. */
+	float WheelAlone = 0.f;
+	/** What has no living owner any more goes within a second, with a line in the log. */
+	void DropOrphans(float DeltaTime);
 	void PollPages();
 	void Gather(float DeltaTime);
 	void GatherCrew();
@@ -554,6 +563,7 @@ private:
 	FString HudState;
 	mutable double PaintedAt = 0.0;
 	mutable double MapPaintedAt = 0.0;
+	mutable double PaperAt = 0.0;
 	mutable TArray<FString> PaintedWords;
 	mutable bool bWordsWanted = false;
 	float FadeTarget = 0.f;

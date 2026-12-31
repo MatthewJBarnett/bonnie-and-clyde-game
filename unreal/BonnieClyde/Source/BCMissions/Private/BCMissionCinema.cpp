@@ -142,6 +142,14 @@ void UBCMissionCinema::Tick(float DeltaTime)
 			UI->SetFade(bBlack ? 1.f : 0.f, bBlack ? 0.15f : 0.7f);
 		}
 	}
+	else if (bBlack)
+	{
+		if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player))
+		{
+			// Every frame, see UBCUIServiceBase::SetFade.
+			UI->SetFade(1.f, 0.15f);
+		}
+	}
 	UpdateGrade(Run ? Run->Grade : NAME_None, DeltaTime);
 }
 

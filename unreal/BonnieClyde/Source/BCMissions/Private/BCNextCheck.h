@@ -98,6 +98,8 @@ private:
 	bool bRunInside = false;
 	FString RunFaults;
 	int32 Count = 0;
+	/** Steps of the wheel on the page that is open, or -1 before it is. */
+	int32 Wheeled = -1;
 	int64 Before = 0;
 	TWeakObjectPtr<APawn> Car;
 	TSharedPtr<FBCMoveStrip> Strip;

@@ -34,6 +34,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -156,7 +157,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	}
 	if (Step == TEXT("cell") || Step == TEXT("hud"))
 	{
-		return 180.0;
+		return 220.0;
 	}
 	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest"))
 	{
@@ -1722,8 +1723,142 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 	{
 		if (Arms->GetCondition() == EBCCondition::Able && Judge(TEXT("after death"), false, false))
 		{
-			Note = TEXT("map, money, what to do and the keys are painted on foot, with a gun, at the wheel, after a scene and after death");
+			Next();
+			// Four things whose owner is gone at once: a black screen, a hider, the words of somebody who does not exist any more, and a title without an end.
+			FActorSpawnParameters Parameters;
+			Parameters.ObjectFlags |= RF_Transient;
+			AActor* Speaker = World()->SpawnActor<AActor>(AActor::StaticClass(), FTransform(Me()->GetActorLocation()), Parameters);
+			Interface->ShowSubtitle(TEXT("Nobody"), TEXT("next check: words without an owner"), 25.f, Speaker);
+			Interface->ShowTitleCard(TEXT("next check: title"), FString(), 3.f);
+			Interface->SetHudHidden(TEXT("next_check"), true, true);
+			Interface->SetFade(1.f, 0.f);
+			if (Speaker)
+			{
+				Speaker->Destroy();
+			}
+		}
+	}
+	else if (Part == 5 && T() > 6.0)
+	{
+		TArray<FString> There;
+		Interface->GetOnScreen(There);
+		FString Left;
+		for (const FString& One : There)
+		{
+			if (One == TEXT("black") || One.StartsWith(TEXT("hidden")) || One.Contains(TEXT("next check")))
+			{
+				Left += One + TEXT("; ");
+			}
+		}
+		if (!Left.IsEmpty())
+		{
+			Note = TEXT("still on the screen 6 s after its owner has gone: ") + Left;
+			return EResult::No;
+		}
+		if (IBCMinigameService* Tables = IBCMinigameService::Get(World()))
+		{
+			Tables->RequestMinigame(Player(), EBCMinigame::Dice, nullptr);
+		}
+		Count = 0;
+		Next();
+	}
+	else if (Part == 6 || Part == 7)
+	{
+		// A game on the ground: Esc puts it away the first time, walking off the second time.
+		IBCMinigameService* Tables = IBCMinigameService::Get(World());
+		const bool bThere = Tables && Tables->FindSessionOf(Player()->PlayerState);
+		if (Count == 0 && T() > 2.0)
+		{
+			if (!bThere)
+			{
+				// Dice cannot be played everywhere. Said, and not counted as a mistake of the screen.
+				Note += TEXT("no dice could be started here, so Esc in a game is NOT checked; ");
+				Count = 2;
+			}
+			else
+			{
+				Count = 1;
+				if (Part == 7)
+				{
+					const FVector Away = Me()->GetActorLocation() + FVector(3000.0, 0.0, 0.0);
+					Put(Away, Away + FVector(100.0, 0.0, 0.0));
+				}
+			}
+		}
+		else if (Count == 1 && Part == 6 && bThere && FMath::Fmod(T(), 1.0) < 0.5)
+		{
+			Key(EKeys::Escape, true);
+		}
+		else
+		{
+			Key(EKeys::Escape, false);
+		}
+		if (Count > 0 && T() > 9.0)
+		{
+			AllUp();
+			if (bThere || Interface->GetPage() != EBCUIPage::None)
+			{
+				Note = Part == 6 ? TEXT("Esc did not put the dice away, or it opened a page as well") : TEXT("the dice stayed on the screen after walking away");
+				return EResult::No;
+			}
+			if (Part == 6 && Tables)
+			{
+				Tables->RequestMinigame(Player(), EBCMinigame::Dice, nullptr);
+			}
+			Count = 0;
+			Next();
+		}
+	}
+	else if (Part == 8)
+	{
+		// Every page with paper: 40 steps of the wheel down and 40 up. The paper is always there, and Esc closes the page.
+		static const EBCUIPage Papers[] = { EBCUIPage::Pause, EBCUIPage::Map, EBCUIPage::Journal, EBCUIPage::Newspaper, EBCUIPage::Crew, EBCUIPage::Settings, EBCUIPage::Pockets, EBCUIPage::Keys, EBCUIPage::About };
+		if (Count >= UE_ARRAY_COUNT(Papers))
+		{
+			Note += TEXT("map, money, what to do and the keys are painted on foot, with a gun, at the wheel, after a scene and after death; nothing stays without an owner; the paper of every page stays while the wheel turns, and Esc closes each");
 			return EResult::Yes;
+		}
+		FSlateApplication& Slate = FSlateApplication::Get();
+		if (Wheeled < 0)
+		{
+			Interface->OpenPage(Papers[Count]);
+			Wheeled = 0;
+			PartSince = FPlatformTime::Seconds();
+		}
+		else if (T() > 1.0 && Wheeled < 80)
+		{
+			const double Paper = Interface->GetPaperAge();
+			if (Interface->GetPage() != Papers[Count] || Paper < 0.0 || Paper > 0.25)
+			{
+				Note = FString::Printf(TEXT("page %d: no paper after step %d of the wheel (%.2f s)"), static_cast<int32>(Papers[Count]), Wheeled, Paper);
+				return EResult::No;
+			}
+			if (const TSharedPtr<SWindow> Window = GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr)
+			{
+				const FVector2D Middle(Window->GetPositionInScreen() + Window->GetSizeInScreen() * 0.45f);
+				const FPointerEvent Turn(0, Middle, Middle, TSet<FKey>(), EKeys::MouseWheelAxis, Wheeled < 40 ? -1.f : 1.f, FModifierKeysState());
+				Slate.ProcessMouseWheelOrGestureEvent(Turn, nullptr);
+			}
+			++Wheeled;
+			PartSince = FPlatformTime::Seconds() - 1.001;
+		}
+		else if (Wheeled == 80)
+		{
+			const FKeyEvent Escape(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0);
+			Slate.ProcessKeyDownEvent(Escape);
+			Slate.ProcessKeyUpEvent(Escape);
+			Wheeled = 81;
+			PartSince = FPlatformTime::Seconds();
+		}
+		else if (Wheeled == 81 && T() > 0.8)
+		{
+			if (Interface->GetPage() != EBCUIPage::None)
+			{
+				Note = FString::Printf(TEXT("page %d: Esc does not close it"), static_cast<int32>(Papers[Count]));
+				return EResult::No;
+			}
+			Wheeled = -1;
+			++Count;
 		}
 	}
 	return EResult::Going;

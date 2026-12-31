@@ -69,7 +69,7 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			UBCUISubsystem* System = UI();
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(TEXT("lines"));
 			const auto Line = [this, &List](FName Key, const FString& Label, const FString& Sub, TFunction<void()> Press)
 			{
 				const TSharedRef<SVerticalBox> Words2 = SNew(SVerticalBox)
@@ -286,7 +286,7 @@ namespace
 				Online->StartGame(Id, Wanted);
 			};
 
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(TEXT("saves"));
 			List->AddSlot().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				TextButton(TEXT("new"), TEXT("Start a new game"), [Start]() { Start(FString(), true); }, true, EBCButton::Block, 18.f)

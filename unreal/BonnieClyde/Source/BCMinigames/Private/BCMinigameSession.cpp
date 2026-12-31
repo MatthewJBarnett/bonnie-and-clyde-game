@@ -22,6 +22,8 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "BCLog.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/PackageName.h"
 #include "Net/UnrealNetwork.h"
@@ -163,6 +165,7 @@ bool ABCMinigameSession::Open(const FBCMinigameRequest& InRequest, FBCMinigameDo
 	Shared.Difficulty = static_cast<uint8>(FMath::Clamp(Request.Difficulty, 1, 5));
 	Shared.Label = Request.Label;
 	Shared.Target = Request.Target;
+	bHasTarget = Request.Target != nullptr;
 	Shared.bOpen = Request.bOpen && GetMaxPlayers() > 1;
 	Shared.StartTime = GetNow();
 	Shared.BuyIn = GetBuyIn();
@@ -708,6 +711,12 @@ void ABCMinigameSession::Tick(float DeltaSeconds)
 
 void ABCMinigameSession::CheckPlayers()
 {
+	if (bHasTarget && !IsValid(Request.Target))
+	{
+		UE_LOG(LogBC, Display, TEXT("Minigame: taken away: the thing it was played at is gone."));
+		Break();
+		return;
+	}
 	const float Radius = UBCMinigameSettings::Get().LeaveRadius;
 	for (int32 Seat = 0; Seat < Shared.Seats.Num() && IsPlaying(); ++Seat)
 	{
@@ -720,7 +729,9 @@ void ABCMinigameSession::CheckPlayers()
 		const IBCCombatantInterface* Body = IBCCombatantInterface::Get(Pawn);
 		const bool bHurt = Body && Body->GetCondition() != EBCCondition::Able;
 		const bool bFar = Pawn && GetHold() != EBCMinigameHold::Free && FVector::DistSquared(Pawn->GetActorLocation(), GetActorLocation()) > FMath::Square(Radius);
-		if (!Pawn || bHurt || bFar)
+		const IBCLawPlayerInterface* File = IBCLawPlayerInterface::Get(Who.Player);
+		const bool bArrested = File && File->GetCustodyState() != EBCCustody::Free;
+		if (!Pawn || bHurt || bFar || bArrested)
 		{
 			if (APlayerState* Player = Who.Player)
 			{

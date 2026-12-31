@@ -5,6 +5,7 @@
 #include "Interfaces/BCUIInterface.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SScrollBox;
@@ -50,6 +51,14 @@ private:
 	bool bOn = false;
 };
 
+/** The paper of a page. It says each time that it is really painted. */
+class SBCPaper : public SBorder
+{
+public:
+	TWeakObjectPtr<UBCUISubsystem> Reader;
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+};
+
 /** Takes the focus from CommonUI and hands it to the page inside. */
 class SBCFocusBox : public SCompoundWidget
 {
@@ -83,6 +92,8 @@ public:
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 	/** Beside every button. Without this the click takes the keys away from the page. */
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+	/** The wheel ends here: over the end of a list it must not reach the game behind the page. */
+	virtual FReply OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override { return FReply::Handled(); }
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 
 protected:
@@ -134,6 +145,8 @@ private:
 	FName LastKey;
 	bool bFocusSoon = false;
 	bool bRebuildSoon = false;
+	/** Seconds without the keys, although this page is on top. */
+	float KeysLost = 0.f;
 };
 
 namespace BCPages

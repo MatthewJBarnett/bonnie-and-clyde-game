@@ -71,7 +71,7 @@ namespace
 
 		virtual FReply OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override
 		{
-			Fov = FMath::Clamp(Fov * (MouseEvent.GetWheelDelta() > 0.f ? 0.92f : 1.087f), 12.f, 95.f);
+			Fov = FMath::Clamp(Fov * FMath::Pow(0.92f, FMath::Clamp(MouseEvent.GetWheelDelta(), -1.f, 1.f)), 12.f, 95.f);
 			return FReply::Handled();
 		}
 

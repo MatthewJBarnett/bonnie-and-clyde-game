@@ -112,6 +112,16 @@ FReply SBCFocusBox::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEve
 	return FReply::Handled();
 }
 
+int32 SBCPaper::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	const FVector2f Size = BCStyle::V2(AllottedGeometry.GetLocalSize());
+	if (Reader.IsValid() && Size.X > 100.f && Size.Y > 100.f)
+	{
+		Reader->NotePaper();
+	}
+	return SBorder::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+}
+
 // ---------------------------------------------------------------- page
 
 namespace
@@ -184,6 +194,21 @@ void SBCPage::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime
 	if (!Owner.IsValid())
 	{
 		return;
+	}
+	// Esc closes every page, so the page on top must have the keys: a click into another window takes them away.
+	const bool bNoKeys = Owner->GetPage() == Kind && FSlateApplication::Get().IsActive() && !HasAnyUserFocus().IsSet() && !HasFocusedDescendants();
+	KeysLost = bNoKeys ? KeysLost + InDeltaTime : 0.f;
+	if (KeysLost > 0.3f)
+	{
+		KeysLost = 0.f;
+		if (const TSharedPtr<SWidget> Target = FindFocus())
+		{
+			FSlateApplication::Get().SetAllUserFocus(Target, EFocusCause::SetDirectly);
+		}
+		else
+		{
+			FSlateApplication::Get().SetAllUserFocus(AsShared(), EFocusCause::SetDirectly);
+		}
 	}
 	Refresh(InDeltaTime);
 	// Not between pressing and letting go: the button under the pointer would be a new one, and the click lost.
@@ -426,7 +451,13 @@ TSharedRef<SWidget> SBCPage::Tabs(const TArray<FString>& Names, int32 Now, TFunc
 
 TSharedRef<SScrollBox> SBCPage::Scroll()
 {
+	// No shadows at the ends, no pulling beyond them, and the wheel stays in the list: with two fingers on a trackpad all three go on after the fingers have left.
+	static const FScrollBoxStyle& Plain = *new FScrollBoxStyle(FScrollBoxStyle().SetTopShadowBrush(FSlateNoResource()).SetBottomShadowBrush(FSlateNoResource())
+		.SetLeftShadowBrush(FSlateNoResource()).SetRightShadowBrush(FSlateNoResource()));
 	return SNew(SScrollBox)
+		.Style(&Plain)
+		.AllowOverscroll(EAllowOverscroll::No)
+		.ConsumeMouseWheel(EConsumeMouseWheel::Always)
 		.ScrollWhenFocusChanges(EScrollWhenFocusChanges::AnimatedScroll)
 		.NavigationDestination(EDescendantScrollDestination::IntoView);
 }
@@ -475,6 +506,11 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 			Footer
 		];
 	}
+	const TSharedRef<SBCPaper> Paper = SNew(SBCPaper).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
+		[
+			Column
+		];
+	Paper->Reader = Owner;
 	return SNew(SOverlay)
 		+ SOverlay::Slot()
 		[
@@ -486,10 +522,7 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 			[
 				SNew(SBox).MaxDesiredWidth(Width).MaxDesiredHeight(Height).MinDesiredWidth(Width).MinDesiredHeight(Height)
 				[
-					SNew(SBorder).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
-					[
-						Column
-					]
+					Paper
 				]
 			]
 		];

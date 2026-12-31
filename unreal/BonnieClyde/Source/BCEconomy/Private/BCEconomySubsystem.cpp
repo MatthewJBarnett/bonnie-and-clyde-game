@@ -1996,7 +1996,7 @@ void UBCEconomySubsystem::AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace
 			}
 		}
 	}
-	if (!Things->IsDoorLocked(Door.Id) || Has(Out, TEXT("open_door")) || Door.Kind == TEXT("vault") || Door.Kind == TEXT("cell"))
+	if (!Place.bEnter || !Things->IsDoorLocked(Door.Id) || Has(Out, TEXT("open_door")) || Door.Kind == TEXT("vault") || Door.Kind == TEXT("cell"))
 	{
 		return;
 	}

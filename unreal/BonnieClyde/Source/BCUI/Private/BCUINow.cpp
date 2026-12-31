@@ -261,11 +261,12 @@ void UBCUISubsystem::DropOldHiders(float DeltaTime)
 		return;
 	}
 	TArray<FName> Old;
+	// One second, like everything else that lies on the screen.
 	for (TPair<FName, float>& Pair : HiderAge)
 	{
 		// A long frame is no silence.
 		Pair.Value += FMath::Min(DeltaTime, 0.1f);
-		if (Pair.Value > 2.f)
+		if (Pair.Value > 1.f)
 		{
 			Old.Add(Pair.Key);
 		}
@@ -278,6 +279,87 @@ void UBCUISubsystem::DropOldHiders(float DeltaTime)
 		{
 			Player->SetInputBlocked(Source, false);
 		}
+	}
+}
+
+void UBCUISubsystem::DropOrphans(float DeltaTime)
+{
+	const UWorld* World = GetPlayWorld();
+	if (!World || World->IsPaused())
+	{
+		return;
+	}
+	// A long frame is no silence.
+	const float Step = FMath::Min(DeltaTime, 0.1f);
+
+	BlackUnasked = FadeTarget > 0.5f && Hiders.IsEmpty() && Curtain <= 0.f && !bPreparing ? BlackUnasked + Step : 0.f;
+	if (BlackUnasked > 1.f)
+	{
+		UE_LOG(LogBC, Warning, TEXT("UI: taken away: a black screen that nobody asks for any more."));
+		SetFade(0.f, 0.5f);
+	}
+
+	bool bHeld = GetSetting(TEXT("input.wheel_toggle"), 0.f) > 0.5f;
+	const APlayerController* Controller = GetController();
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(World);
+	if (Hud.bWheel && !bHeld && Controller && Keys)
+	{
+		for (const TCHAR* Name : { TEXT("WeaponWheel"), TEXT("Ping"), TEXT("Ping.Mouse") })
+		{
+			const FKey Key = Keys->GetKey(FName(Name), false);
+			const FKey Pad = Keys->GetKey(FName(Name), true);
+			bHeld |= (Key.IsValid() && Controller->IsInputKeyDown(Key)) || (Pad.IsValid() && Controller->IsInputKeyDown(Pad));
+		}
+	}
+	WheelAlone = Hud.bWheel && !bHeld ? WheelAlone + Step : 0.f;
+	if (WheelAlone > 1.f)
+	{
+		UE_LOG(LogBC, Warning, TEXT("UI: taken away: the wheel, whose key nobody holds."));
+		WheelAlone = 0.f;
+		CloseWheel(false);
+	}
+
+	for (FBCSubtitleLine& Line : Subtitles)
+	{
+		// Stale: there was somebody, and now there is not. A line without a speaker never had one.
+		if (Line.Actor.IsStale() && Line.Left > 1.f)
+		{
+			UE_LOG(LogBC, Display, TEXT("UI: taken away: words of somebody who is gone: %s"), *Line.Text);
+			Line.Left = 1.f;
+		}
+	}
+}
+
+void UBCUISubsystem::GetOnScreen(TArray<FString>& Out) const
+{
+	Out.Reset();
+	for (const FOpenPage& Open : Pages)
+	{
+		Out.Add(FString::Printf(TEXT("page %d"), static_cast<int32>(Open.Page)));
+	}
+	if (Hud.bWheel)
+	{
+		Out.Add(TEXT("wheel"));
+	}
+	if (FadeTarget > 0.5f || Hud.Fade > 0.3f)
+	{
+		Out.Add(TEXT("black"));
+	}
+	for (const TPair<FName, bool>& Hider : Hiders)
+	{
+		Out.Add(TEXT("hidden by ") + Hider.Key.ToString());
+	}
+	if (Hud.TitleLife > 0.f)
+	{
+		Out.Add(TEXT("title ") + Hud.TitleText);
+	}
+	if (Hud.HintLife > 0.f)
+	{
+		Out.Add(TEXT("hint ") + Hud.Hint);
+	}
+	for (const FBCSubtitleLine& Line : Subtitles)
+	{
+		Out.Add(TEXT("words ") + Line.Text);
 	}
 }
 

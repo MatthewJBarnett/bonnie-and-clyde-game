@@ -293,7 +293,7 @@ class Furnisher:
 
     def bright(self):
         """No room darker than LUX on average over its walls, floor and ceiling, and the light of its lamps reaches every corner. A lamp of paraffin with a mantle gives as much as a bulb of 60 watts."""
-        w, d, h = self.y1 - self.y0, self.x1 - self.x0, self.room.h
+        w, d, h = self.room.w, self.room.d, self.room.h
         # Pale walls send four tenths of the light back.
         need = LUX * 2 * (w * d + w * h + d * h) * 0.6
         have = sum(l['lm'] for l in self.lights)

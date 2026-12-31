@@ -10,6 +10,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -512,6 +513,13 @@ void UBCInteractorComponent::Begin(int32 Index)
 		bLatched = false;
 		ShowOtherCar();
 		return;
+	}
+	if (Option.Action == TEXT("knock"))
+	{
+		if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+		{
+			Audio->PlayAt(TEXT("wood_door_close"), View.Location, 0.35f, 1.7f);
+		}
 	}
 	if (Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door"))
 	{

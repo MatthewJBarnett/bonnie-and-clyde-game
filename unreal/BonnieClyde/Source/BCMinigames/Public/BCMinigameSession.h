@@ -188,6 +188,8 @@ private:
 	double CloseAt = 0.0;
 	float CheckIn = 0.f;
 	bool bReported = false;
+	/** It was begun at a thing, and ends with it. */
+	bool bHasTarget = false;
 	uint8 Arranged = 0;
 
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UStaticMeshComponent>> Pieces;

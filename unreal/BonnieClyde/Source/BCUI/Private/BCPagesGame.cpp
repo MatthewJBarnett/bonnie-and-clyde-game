@@ -53,7 +53,7 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(TEXT("lines"));
 			const auto Line = [this, &List](FName Key, const TCHAR* Label, TFunction<void()> Press)
 			{
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 19.f), MoveTemp(Press)) ];
@@ -354,7 +354,7 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			static const TArray<FString> Names = { TEXT("Story"), TEXT("Jobs"), TEXT("People"), TEXT("Things found"), TEXT("Numbers") };
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(FName(TEXT("journal"), Tab + 1));
 			const FBCUIJournalEntry* Open = nullptr;
 			int32 Count = 0;
 			for (const FBCUIJournalEntry& Entry : Entries)
@@ -395,7 +395,7 @@ namespace
 			}
 			SetFirst(Shown);
 
-			const TSharedRef<SScrollBox> Right = Scroll();
+			const TSharedRef<SScrollBox> Right = Scroll(FName(*(TEXT("entry_") + Shown.ToString())));
 			if (Open)
 			{
 				const FName Id = Open->Id;
@@ -715,7 +715,7 @@ namespace
 			{
 				Column[1]->AddSlot().AutoHeight()[ Words(TEXT("No newspaper has come out yet. The next one is printed in the morning."), EFace::Text, 14.f, Faded, ETextJustify::Center, true) ];
 			}
-			const TSharedRef<SScrollBox> Whole = Scroll();
+			const TSharedRef<SScrollBox> Whole = Scroll(FName(*FString::Printf(TEXT("issue_%d_%d"), Paper, Issue)));
 			Whole->AddSlot()[ Row ];
 			if (Lead)
 			{

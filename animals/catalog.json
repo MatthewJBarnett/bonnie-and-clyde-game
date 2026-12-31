@@ -1,0 +1,396 @@
+[
+ {
+  "name": "mule_brown",
+  "file": "mule_brown.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "mule",
+   "draught",
+   "harness"
+  ],
+  "triangles": 41198,
+  "height": 1.52,
+  "materials": [
+   "hide_mule",
+   "hair_mule",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 8.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0667,
+    "speed": 1.6,
+    "loop": true
+   },
+   "trot": {
+    "seconds": 0.6667,
+    "speed": 3.6,
+    "loop": true
+   },
+   "pull": {
+    "seconds": 1.3333,
+    "speed": 1.1,
+    "loop": true
+   },
+   "stop": {
+    "seconds": 1.6,
+    "speed": 1.6,
+    "loop": false
+   },
+   "head_toss": {
+    "seconds": 1.8,
+    "speed": 0.0,
+    "loop": false
+   },
+   "graze": {
+    "seconds": 6.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "shy": {
+    "seconds": 1.6,
+    "speed": 0.0,
+    "loop": false
+   }
+  },
+  "fps": 30,
+  "lods": [
+   "mule_brown_far1",
+   "mule_brown_far2"
+  ],
+  "sockets": {
+   "reins": [
+    "rein_hand_l",
+    "rein_hand_r"
+   ],
+   "traces": [
+    "trace_l",
+    "trace_r"
+   ],
+   "yoke": "yoke",
+   "bridle": "bridle",
+   "person_holds": "stand_hold",
+   "person_strokes": "stand_pet",
+   "rail": "rail"
+  },
+  "hitch": {
+   "forward": 1.22,
+   "note": "origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue"
+  }
+ },
+ {
+  "name": "mule_brown_far1",
+  "file": "mule_brown_far1.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "mule",
+   "draught",
+   "harness"
+  ],
+  "triangles": 14038,
+  "height": 1.52,
+  "materials": [
+   "hide_mule",
+   "hair_mule",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "mule_brown",
+  "lod": 1
+ },
+ {
+  "name": "mule_brown_far2",
+  "file": "mule_brown_far2.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "mule",
+   "draught",
+   "harness"
+  ],
+  "triangles": 3900,
+  "height": 1.52,
+  "materials": [
+   "hide_mule",
+   "hair_mule",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "mule_brown",
+  "lod": 2
+ },
+ {
+  "name": "horse_bay",
+  "file": "horse_bay.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 44710,
+  "height": 1.6,
+  "materials": [
+   "hide_bay",
+   "hair_bay",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 8.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0667,
+    "speed": 1.6,
+    "loop": true
+   },
+   "trot": {
+    "seconds": 0.6667,
+    "speed": 3.6,
+    "loop": true
+   },
+   "pull": {
+    "seconds": 1.3333,
+    "speed": 1.1,
+    "loop": true
+   },
+   "stop": {
+    "seconds": 1.6,
+    "speed": 1.6,
+    "loop": false
+   },
+   "head_toss": {
+    "seconds": 1.8,
+    "speed": 0.0,
+    "loop": false
+   },
+   "graze": {
+    "seconds": 6.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "shy": {
+    "seconds": 1.6,
+    "speed": 0.0,
+    "loop": false
+   }
+  },
+  "fps": 30,
+  "lods": [
+   "horse_bay_far1",
+   "horse_bay_far2"
+  ],
+  "sockets": {
+   "reins": [
+    "rein_hand_l",
+    "rein_hand_r"
+   ],
+   "traces": [
+    "trace_l",
+    "trace_r"
+   ],
+   "yoke": "yoke",
+   "bridle": "bridle",
+   "person_holds": "stand_hold",
+   "person_strokes": "stand_pet",
+   "rail": "rail"
+  },
+  "hitch": {
+   "forward": 1.22,
+   "note": "origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue"
+  }
+ },
+ {
+  "name": "horse_bay_far1",
+  "file": "horse_bay_far1.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 14552,
+  "height": 1.6,
+  "materials": [
+   "hide_bay",
+   "hair_bay",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "horse_bay",
+  "lod": 1
+ },
+ {
+  "name": "horse_bay_far2",
+  "file": "horse_bay_far2.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 4038,
+  "height": 1.6,
+  "materials": [
+   "hide_bay",
+   "hair_bay",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "horse_bay",
+  "lod": 2
+ },
+ {
+  "name": "horse_grey",
+  "file": "horse_grey.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 44830,
+  "height": 1.6,
+  "materials": [
+   "hide_grey",
+   "hair_grey",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 8.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0667,
+    "speed": 1.6,
+    "loop": true
+   },
+   "trot": {
+    "seconds": 0.6667,
+    "speed": 3.6,
+    "loop": true
+   },
+   "pull": {
+    "seconds": 1.3333,
+    "speed": 1.1,
+    "loop": true
+   },
+   "stop": {
+    "seconds": 1.6,
+    "speed": 1.6,
+    "loop": false
+   },
+   "head_toss": {
+    "seconds": 1.8,
+    "speed": 0.0,
+    "loop": false
+   },
+   "graze": {
+    "seconds": 6.0,
+    "speed": 0.0,
+    "loop": true
+   },
+   "shy": {
+    "seconds": 1.6,
+    "speed": 0.0,
+    "loop": false
+   }
+  },
+  "fps": 30,
+  "lods": [
+   "horse_grey_far1",
+   "horse_grey_far2"
+  ],
+  "sockets": {
+   "reins": [
+    "rein_hand_l",
+    "rein_hand_r"
+   ],
+   "traces": [
+    "trace_l",
+    "trace_r"
+   ],
+   "yoke": "yoke",
+   "bridle": "bridle",
+   "person_holds": "stand_hold",
+   "person_strokes": "stand_pet",
+   "rail": "rail"
+  },
+  "hitch": {
+   "forward": 1.22,
+   "note": "origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue"
+  }
+ },
+ {
+  "name": "horse_grey_far1",
+  "file": "horse_grey_far1.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 14552,
+  "height": 1.6,
+  "materials": [
+   "hide_grey",
+   "hair_grey",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "horse_grey",
+  "lod": 1
+ },
+ {
+  "name": "horse_grey_far2",
+  "file": "horse_grey_far2.glb",
+  "skeleton": "horse",
+  "tags": [
+   "animal",
+   "horse",
+   "draught",
+   "harness"
+  ],
+  "triangles": 4038,
+  "height": 1.6,
+  "materials": [
+   "hide_grey",
+   "hair_grey",
+   "eye_animal",
+   "harness_leather"
+  ],
+  "lod_of": "horse_grey",
+  "lod": 2
+ },
+ {
+  "name": "neck_yoke",
+  "file": "neck_yoke.glb",
+  "tags": [
+   "harness",
+   "wagon"
+  ],
+  "triangles": 2808,
+  "materials": [
+   "harness_leather"
+  ],
+  "note": "static; hangs on the node tongue of the wagon at its end"
+ }
+]

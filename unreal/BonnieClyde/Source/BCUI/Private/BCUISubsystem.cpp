@@ -2368,7 +2368,10 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 		if (Hud.HintLife > 0.f)
 		{
 			Hud.HintAge += DeltaTime;
-			if (Hud.HintAge > Hud.HintLife)
+			const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetPlayWorld());
+			const APawn* Me = GetPerson();
+			// Advice goes when somebody dies in front of it.
+			if (Hud.HintAge > Hud.HintLife || (Missions && Me && Missions->IsHushed(Me->GetActorLocation())))
 			{
 				Hud.HintLife = 0.f;
 			}

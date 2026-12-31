@@ -747,7 +747,8 @@ REVISION = dict(vehicles=2)
 
 def loose(area, row):
     """Walls of separate bricks. Nanite drops small loose pieces first when it simplifies, and the pale mortar behind them shows as white lines and blocks. It has to keep their area, as with leaves."""
-    return area == 'buildings' and 'brick' in (row or {}).get('tags', [])
+    # 'brickside' too: the 21 pieces of side walls were left out, so every seam beside them showed as a row of pale dashes (shots/app2_street_night.jpg).
+    return area == 'buildings' and any(t in ('brick', 'brickside') for t in (row or {}).get('tags', []))
 
 
 def signature(area, row, file, dated=False):

@@ -256,3 +256,9 @@ Each mission stands alone, and each tells one thing that was not known before.
 ## Alike
 `_alike.js` puts side missions that feel the same into groups. For one lived day after one is done, the others of its group say "Come back tomorrow." (`IsTooAlike`). Not in the small game, and forgotten when a game is loaded.
 
+## When a scene turns
+31 December 2026; read and worked out from the data, not compiled, not played.
+- **Music.** `src/content/missions/_mood.js`, used by `tools/export-data.mjs`: when a calm conversation begins under the music of a chase or a gunfight, the export writes `music: null` there. It follows every branch. In the middle of the action it leaves the music alone. Authors need to do nothing. If the police are still after them, the game plays a chase by itself (`BCAudioMusic.cpp`).
+- **Deaths.** The export sets `hush` on a scene in which somebody dies (a pose `die_...`, or `flash: 'gunshot'`). From then on, and as long as sad music plays, the run is hushed for a minute (`ABCMissionRun::HushUntil`, asked through `IBCMissionsInterface::IsHushed`). Within 60 m nobody greets, begs, preaches or chats, companions keep their chance words, advice on the screen goes away and new advice waits. Warnings, calls for help and orders are still heard. After the end of the mission the minute goes on for the people, but not for the advice on a guest's screen.
+- **Friends' tasks** must be closed before a shot, a farewell, a silence or a chase: `lint-missions.mjs` stops there.
+- **Not covered:** somebody whom the players shoot in the open street, and the 147 meetings, which have no such scenes. Death that is only told in words sets nothing; write `hush: true` on the stage.

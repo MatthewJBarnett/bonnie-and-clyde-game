@@ -29,7 +29,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
     clyde: No, Pop. A man is paying me to fix it.`,{near:'barrow_station',fov:36,to:[.6,.1,-.5]}),
    shot('@cumie',[.9,1.5,1.9],'@cumie',7,`cumie: Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too.
     clyde: I won't, Mama.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]})],
-   {place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
+   {place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',-3.7,5.2),'clyde_home','talk'),act('henry_b',F('barrow_station',-3.6,7.4),'clyde_home')]}),
   cut('',[
    shot('@bank_lady',[2.4,1.5,1.5],'@bank_man',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{near:'dallas_bank',to:[-.7,.1,.3],fov:38}),
    shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',2.5,'',{to:[6,0,-3]})],

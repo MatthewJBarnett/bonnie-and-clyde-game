@@ -18382,7 +18382,8 @@
        }
       ]
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "label",
@@ -26179,7 +26180,8 @@
       "mag",
       "Then what was it? Do you know something about this?"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "dialogue",
@@ -35049,7 +35051,8 @@
       "count": 4,
       "spread": 4
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "dialogue",
@@ -100496,7 +100499,8 @@
       "fenn",
       "Be quiet, Grady! Call the police!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "jump",
@@ -102952,7 +102956,8 @@
       "mineguard_0",
       "That's the car that followed Mr. Odom from the bank! Stop them!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "destroy",
@@ -104231,7 +104236,8 @@
        "ma_barker": "Get down behind the flour sacks, Mr. Yoder, and stay there until I tell you!"
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "label",
@@ -119497,9 +119503,9 @@
         "spawn": "clyde_home"
        },
        "from": [
-        -3.1,
+        -2.5,
         1.3,
-        -1.8
+        -2.5
        ],
        "look": {
         "spawn": "clyde_home"
@@ -119529,9 +119535,9 @@
         "spawn": "cumie"
        },
        "from": [
-        1.9,
+        0.8,
         1.5,
-        0.8
+        -1.9
        ],
        "look": {
         "spawn": "cumie"
@@ -119576,13 +119582,13 @@
      {
       "key": "cumie",
       "at": {
-       "x": -849.6,
-       "z": 639.6,
+       "x": -845.3,
+       "z": 643.2,
        "ref": [
         "front",
         "barrow_station",
-        0.6,
-        1.6
+        -3.7,
+        5.2
        ]
       },
       "face": {
@@ -119593,13 +119599,13 @@
      {
       "key": "henry_b",
       "at": {
-       "x": -851.6,
-       "z": 644.2,
+       "x": -845.4,
+       "z": 645.4,
        "ref": [
         "front",
         "barrow_station",
-        2.6,
-        6.2
+        -3.6,
+        7.4
        ]
       },
       "face": {
@@ -153853,7 +153859,8 @@
       "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot."
      ]
     ],
-    "music": "sorrow"
+    "music": "sorrow",
+    "friends": []
    },
    {
     "type": "jump",
@@ -153875,7 +153882,8 @@
       "It's the only store that's open today. But I can't look her in the face."
      ]
     ],
-    "music": "sorrow"
+    "music": "sorrow",
+    "friends": []
    },
    {
     "type": "jump",
@@ -153897,7 +153905,8 @@
       "I sounded the horn that night, and the gun went off. I think about it every day."
      ]
     ],
-    "music": "sorrow"
+    "music": "sorrow",
+    "friends": []
    },
    {
     "type": "jump",

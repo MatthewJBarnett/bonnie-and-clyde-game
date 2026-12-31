@@ -516,6 +516,11 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		// In the small game one sells to a fence and to nobody else.
 		GoodsRows(Place, *Trade, Wallet, By, Out);
 	}
+	if (bTown)
+	{
+		// What one can have now comes first. Else somebody who isn't hurt opens a store and sees a page of grey food.
+		Out.StableSort([](const FBCCounterRow& A, const FBCCounterRow& B) { return A.Refusal.IsEmpty() && !B.Refusal.IsEmpty(); });
+	}
 }
 
 bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents)

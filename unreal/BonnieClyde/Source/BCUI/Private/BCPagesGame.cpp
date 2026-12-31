@@ -481,7 +481,6 @@ namespace
 					];
 				}
 			}
-			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
 			return Sheet(1240.f, 820.f, TEXT("Jobs"), FString(),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bTown ? SNullWidget::NullWidget : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]

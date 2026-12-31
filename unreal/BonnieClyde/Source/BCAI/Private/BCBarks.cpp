@@ -243,6 +243,19 @@ namespace
 				Fitting = ShortFitting;
 				Said = ShortSaid;
 			}
+			if (const ABCNPCCharacter* Speaker = Cast<ABCNPCCharacter>(Person))
+			{
+				// What has a recording comes before what is only murmured (tools/voice-check.mjs). Small talk without a voice is left out.
+				const FName Kind = Speaker->GetVoiceKind();
+				const auto HasVoice = [Kind](const FString& Text) { return BCVoiceLines::FindKind(Text, Kind) != nullptr; };
+				const TArray<FString> HeardFitting = Fitting.FilterByPredicate(HasVoice);
+				const TArray<FString> HeardSaid = Said.FilterByPredicate(HasVoice);
+				if (HeardFitting.Num() + HeardSaid.Num() > 0 || (Rest == ERest::Chat && !bAnswer))
+				{
+					Fitting = HeardFitting;
+					Said = HeardSaid;
+				}
+			}
 		}
 		const TArray<FString>* Plain = &Said;
 		const bool bPlain = Said.Num() > 0;

@@ -9,7 +9,7 @@
 // blurb: what stands on the card of the job, eight words at most.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
- bk_grapevine:{blurb:'Rob the bank in Grapevine.',unsaid:['Leave your gun in the car. Today we only look around.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
+ bk_grapevine:{title:'The Grapevine bank',blurb:'Rob the bank in Grapevine.',unsaid:['Leave your gun in the car. Today we only look around.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
   'Hear about the bank from Knuckles Doyle':'Listen to *Knuckles*',
   'Stop near the bank and look at it':'Go to the *bank*',
   'Go in as a customer and open an account':'Open an *account*',

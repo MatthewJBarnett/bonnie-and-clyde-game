@@ -1,77 +1,62 @@
-# The first ten minutes, word by word
-The way of somebody who knows nothing, alone, from the first page to "Your share". Read from code and data on 31 December 2026, **not played**. The bank job alone is about fifteen minutes, so the second half goes beyond ten.
+# The first ten minutes, moment by moment
+Somebody alone, with a mouse, who has never seen the game. Read from code and data of `next` on 31 December 2026, 11:20 UTC, **not played and not compiled**. Seconds in talks are worked out from the letters (0.058 s each); how long the ways take depends on the player. "Text" counts what stands on the screen at the same time: three at most.
 
-**Since then:** the first scene has lost its last line and ends at second 31, so everything after it comes 6 s earlier. Goals and hints have become much shorter (`_steps.js`, `BCUIFirstSteps.cpp`); the tables below still show the longer ones.
+## The way
+| Moment | On the screen | Heard | One presses | Does nothing for 30 s | Does the wrong thing |
+|---|---|---|---|---|---|
+| Double click | the window of the starter; the first time of all, minutes of preparing: a picture and "The first start takes a few minutes. [Space] skips the wait." | nothing | nothing | goes on by itself | Space: begins at once, the picture stutters for a while |
+| First page | the title, New game, Join a friend, Settings, Quit. After the first game: Continue on top | music of the first page | New game | the page waits | Join: Esc comes back |
+| Black | a picture with a caption and one line of help | | nothing | ends by itself, 45 s at most | |
+| Ten characters | ten posters, "Choose your character" | | click | waits | Esc keeps the one who is marked |
+| 0 to 3 s | Main Street, small map, health | the street | walks at once | | |
+| about 3 s | "GRAPEVINE, TEXAS 1933" for 4 s, at the top left "Follow the red line to the star." for 6 s. Text: 2 | the street | | from 6 s on: the keys for walking | |
+| about 7 s | goal "Go to Knuckles Doyle" for 5 s, line on the map, gold star over him | new goal, two notes | walks | after 60 s without getting nearer the goal stands there again | gets into a car: the line stays; the keys for driving |
+| At Knuckles | "E Talk" from 3 m | | E | nothing; he waits | shoots at him: no shot for the first second |
+| Knuckles talks, 24 s | title "The Grapevine bank" 3 s, his words, "Space Go on". Text: 3 for three seconds | the voices | Space for the next line | the talk goes on by itself | walks 12 m away: that is a no. The star stays and he can be asked again |
+| To the bank | "Go to the bank", mark in front of the door | goal reached, new goal; music | walks across the street | after 30 s the mark lights up and the goal comes once more | with the gun out on the street: the marshal, if he sees it, "Put that gun away!" |
+| In the bank, gun away | "Aim at the guard", mark on him; within 10 m "Hold [Right click] Aim" | music | right button at the guard, 0.7 s | everybody waits | E at somebody: they answer, nothing breaks. Shoots the guard: it goes on |
+| In the bank, gun out already | "Get the money" at once, the guard is skipped | as above | aims at Mr. Frye | an armed guard who is not aimed at shoots after about 3 s | |
+| The money | "Get the money", mark at the till, "+ $..." with each drawer | four sentences of guard, clerk and customer; bills | keeps aiming, or E at the till | without a gun pointed at him he stops, goes on when it points again | shoots Mr. Frye: E at the till does it |
+| Out | "Get to the car", mark on one's own Ford; stars | alarm, new goal; other music | E at any car | after 30 s mark and goal again | another car, also with somebody in it: counts as well. No car near: one is brought |
+| Police | "Lose the police"; at the wheel for the first time the keys, then "Get out of sight. A different car helps." | sirens | drives | they come: arrest at one star, shots from two | arrested or dead: five seconds, then "Try again" from the car |
+| Got away | stars blink, area on the map, then gone: 110 s without being seen at most | | drives on | ends by itself | |
+| Back | "Go back to Knuckles", mark behind the store | new goal | drives | as above | |
+| Knuckles again, 12 s | his words, "Space Go on" | voices | Space | goes on by itself | |
+| Done | "The Grapevine bank" and the money, 3 s | the sound of a job that is done | nothing | | |
+| And then | after 6 s "The town is yours. Rob a store or steal a car.", later that one aims at the clerk, the marshal, the Packard | the street | what one likes | a hint every 45 s, four in all; then nothing any more | |
 
-**The times** begin when the character is chosen. In scenes and talks they are worked out from the length of the lines (0.8 s and 0.058 s for each letter; a recording has its own length). Everything between depends on how fast somebody walks, so there only the length of the talk is given. Keys are those of somebody with a mouse.
+## Mended on the way (changed, not compiled)
+| | What was wrong | Now | File, owner |
+|---|---|---|---|
+| 1 | **The job ended with "Done" instead of the money**: what lay in the sack was not counted in the title | name and one's part of the sack | `BCMissionRunServer.cpp` (`Pass`), a021 |
+| 2 | **After the job the only hint said "{Journal} shows all jobs", and there is none any more**: the three in Dallas are off since 11:14. It came after 30 s | after 6 s: "The town is yours. Rob a store or steal a car." | `BCUIFirstSteps.cpp`, ad8c |
+| 3 | **With "Get to the car" the help box said "Get out of sight. A different car helps." or "Somebody saw you. Stop them before they reach a telephone."**: two voices, two directions | while a job has a goal, the witness is silent and the police hint waits for the wheel | the same |
+| 4 | At the till of the bank: "Red means crime. Don't let anybody see you." And after 100 s "Something wrong? Press I", in the middle of the robbery | neither during a job | the same |
+| 5 | On the way to Knuckles: "The Ford at the curb is yours", which leads away from him; and the keys for walking came only after it, at 25 s or later | the Ford has its mark when it is needed; the keys for walking after 6 s of standing | the same |
+| 6 | Hints with keys that no longer do this: "If it says hold, keep it down", "Hold E at your friend", "Space to bandage somebody", "sleep at the Barrow filling station" (West Dallas) | one press; the last two gone | the same, `BCUIStill.cpp` |
+| 7 | At the guard: "Hold Right click Aim at them", for one man, and "Hold" also for hands whose key stays down by itself | "Aim"; the mark says at whom | `BCMissionsView.cpp`, a021 |
+| 8 | First start: 35 words about minutes, seconds and stuttering | ten | `BCUISubsystem.cpp`, a2f8 |
+| 9 | Store, not hurt: the whole first page grey, since food heals at once | what one can have now comes first | `BCCounters.cpp` |
 
-## Before the game
-| What is on the screen | What to do | Clear? |
+## Open, worst first
+| | What | For |
 |---|---|---|
-| Once: "How do you play?" With a mouse, On a laptop without a mouse, With a gamepad | choose | yes |
-| "New or saved game" | choose | yes |
-| "First: who can join you?", then "Start a new game" | "Nobody. I'm playing alone" | yes |
-| "Choose your character": ten posters, a text, a special skill | click one | yes. The line above the posters was too long and spoke of the main story, which this game doesn't have: shortened. The special skill has a line that says where its key is turned on |
+| 1 | **"And then" has hints, but no goal, mark or line.** The next thing to do is a sentence that is gone after seven seconds. One mark would do: the nearest store that has not been robbed | owners decide; ad8c |
+| 2 | Meetings after the bank: Mr. Frye stands on the road with his lunch pail, though he has just been robbed and the pail is out of the job; page with three answers, and he asks to be driven to the bank. The bride: page with three answers, two bars of 3 and 5 s. Both off until they are as short as the bank? (`Offers` in `DefaultGame.ini`) | a021 |
+| 3 | In the bank "Aim at the guard" stays the goal while Mr. Frye fills the bag, when somebody aims at him first. Harmless, but the goal and the picture say different things | a021 |
+| 4 | Whoever gets away on foot still has "Get to the car", and then "Lose the police" for 3 s with nobody there. The step should be skipped without stars | a021 |
+| 5 | The marshal's greeting ("Good morning. I'm ...") can fall into Knuckles' talk: his stop is the same store. Only small talk keeps silent there; he does not ask | a7b5 |
+| 6 | During Knuckles' first sentence the title of the job stands over his words for 3 s | a021 |
+| 7 | "I've got a bank for you two": right only while the partner is there | words, recorded |
 
-## The first minute
-| Second | On the screen | Heard | Clear? |
-|---|---|---|---|
-| 0 to 3 | the street, or a dark screen | | |
-| 3 | "Grapevine, Texas, 29 May 1933" for 4.5 s. Below on the right "Hold [Space] Skip" | | yes |
-| 3 to 11 | the words below | "Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job." | yes |
-| 11 to 24 | the words below | who you are, then who is with you | yes |
-| 24 to 31 | the words below | "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help." | yes |
-| 37 | NOW: "Go to Knuckles Doyle in front of the store in Main Street. He has a job for you. (… yards ahead of you)". A list of keys at the side | | yes: what and where |
-| 37 to 46 | hint: "Follow the red line on the small map to the star. Walk up to the person under it and press [E]." | | yes: how. It had 33 words for nine seconds of walking; now 20 |
-| 46 to 54 | hint: "The Ford at the curb is yours. You need it later: walk to its door and press [E] to get in. [M] opens the map." | | yes. "Later" is new: before, the second hint led away from the first |
-| 58 or later | hint with the keys for walking, if somebody stands still for four seconds | | late, but the list at the side has them |
-| 67 and later | after 30 s without getting nearer: "Follow the red line on the small map. It leads to the mark." | | yes |
+## Afterwards: driving, a store, the street
+| Moment | On the screen | Heard | One presses | Does nothing | Does the wrong thing |
+|---|---|---|---|---|---|
+| Any car | "E Get in", red when it is a crime | driver: "Hey! That's my car!" | E | | burning, too fast: two seconds of why, no key |
+| Driving about | keys once; after 25 s handbrake and horn | engine | W A S D | stands | a hit: people fall, stars only if somebody tells the police |
+| Store, to buy | "E Buy", a page, what one can have now first | clerk says hello | E, choose; food heals at once | the page waits | with the gun in the hand: "Put your gun away first" |
+| Store, to rob | nothing; "+ $..." with each drawer, about 4 s each, half of it when badly frightened | clerk begs | aims at the clerk | gun down: the clerk stops | shoots the clerk: E at the till, "Take money" |
+| Out of the store | stars soon after | "Wanted: you ..." | drives | police come | the same store again within some days: hands go up, nothing in it, **and nobody says so** |
+| Somebody in the street | "E Rob" while the hands are up | they beg | aims; after a second the wallet lies on the ground, walk over it, or E | they run off 1.2 s later, the wallet stays | aims from beyond 9 m: hands up, no wallet until one comes nearer |
 
-At Knuckles: "[E] Talk about a job". The page: "A job for you", "LUNCH", two sentences, what it takes and pays, "Accept the job", "Not now". Clear.
-
-## The job, step by step
-"Task" is what stands at the top left. After 30 s without anything new a second sentence comes below it. All of them are in `src/content/missions/_steps.js`.
-
-| | Task | Talk | Clear? |
-|---|---|---|---|
-| 1 | Listen to Knuckles Doyle. He tells you about the bank | 35 s, 6 lines | yes. [Space] goes on |
-| 2 | Go to the yellow mark in Main Street and look at the bank from there | 5 s | yes. "Leave your gun in the car" is not said any more; with a gun in the hand the next task says "Put your gun away first: [1]" |
-| 3 | Go into the bank and hold [E] at Mr. Frye to open an account | 20 s | yes |
-| 4 | Look straight at the safe behind the counter and stand still for two seconds | 12 s | yes. The second sentence now says that one has to stay in the bank |
-| 5 | Hold [E] at the guard to talk to him. He sits to the right of the front door | 12 s | yes |
-| 6 | Leave the bank and walk around it to the back door | 17 s | yes |
-| 7 | Question: one road out, prepare one thing: the wire, a second car, the hay wagon | | yes. The game stands still |
-| 8a | Hold [E] at the telephone pole behind the bank to cut the wire | 13 s | yes |
-| 8b | Get into the red-brown Chevrolet near the store and drive it to Dove Road. Then: Drive back to the bank | 13 s | yes. Whoever drives the Chevrolet there needs another car for the way back. Clyde says that the other one follows in your car; whether it really comes has to be played |
-| 8c | Get on the hay wagon by the store and drive it to the yellow mark on the road out of town. Then: Go back to the bank | 14 s | yes |
-| 9 | Question: front door, bank examiner, or tonight | | yes |
-| | **The front door** | | |
-| 10 | Walk to the front door of the bank. Don't take out your gun yet | 9 s | yes |
-| 11 | Go in and hold [Right click] to point your gun at the guard. Don't shoot | 16 s | yes. The second sentence sent people to the weapon wheel; now it says that aiming takes the gun out |
-| 12 | Point your gun at Mr. Frye and press [E]. He puts the money in your bag | 13 s | yes. The second sentence had 45 words and two ways to do it, in the middle of a robbery; now one way and 20 words |
-| 13 | Question: open the safe, leave, or say goodbye | | yes |
-| 14 | Go behind the counter and hold [E] at the safe to kick it open | 14 s | yes. "At the side of the counter" is now "to the left" |
-| | **The bank examiner** | | |
-| 10 | Go into the bank and hold [E] at Mr. Frye. Say you are from the state | 19 s | yes. Two questions follow; the second has 14 seconds |
-| 11 | Wait while Mr. Frye opens the safe | 15 s | yes |
-| 12 | Go behind the counter and hold [E] at the safe to take the money. Then: Hold [E] at Mr. Frye to sign his receipt | 14 s, 5 s | yes |
-| | **Tonight** | | |
-| 10 | Get in a car and park at the yellow mark down the road. You wait there until 11 at night | 11 s | yes |
-| 11 | Get to the back door of the bank. The guard must not see you | 5 s | yes |
-| 12 | Press [E] at the back door to pick the lock. Then: Go in and press [E] at the safe to open it with the dial | 10 s | yes. The keys stand on the screen of the lock |
-| | **For all** | | |
-| 15 | Run to a car and get in with [E] | | yes |
-| 16 | Drive to the yellow mark on the road out of town, or to the Chevrolet, or through the gap beside the hay wagon | 5 to 17 s | yes |
-| 17 | Get away from the police | | yes |
-| 18 | Drive to the Trinity Boxing Gym in Dallas and give Knuckles Doyle his share | | yes. About a mile |
-| 19 | Listen to Knuckles Doyle | 15 to 20 s | yes |
-| 20 | The page "Job done": cash, time, dead, four medals, "Continue" | | yes. "Dead" is now "People killed" |
-
-In all about three and a quarter minutes of talk with the wire, whichever way one goes in.
-
-## What was found
-**Mended in words:** the line above the posters, two hints, six sentences of the job, one word on the page "Job done".
-
-**Mended by others since then, not compiled:** the mark of a task is a yellow ring in the street and on both maps; the star of a story job is gold. The page of the characters now says where the key of the skill is turned on.
-
-**Keys:** no text on this way names a wrong key. One text in `BCPagesGame.cpp` has "Esc" written by hand; it is right as long as Esc stays Esc.
+**Open there:** the empty store that says nothing (a286: a sentence of the clerk, "You took it all."); the wallet lies there without a mark, small and brown on a brown road, so it needs a glint (ad8c or a477); two ways to the same money, E and walking, are one too many, the button could go (a286).

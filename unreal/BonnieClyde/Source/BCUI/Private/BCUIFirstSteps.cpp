@@ -306,7 +306,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		// One thing at a time: the Ford has its mark as soon as the job needs it, so nobody is told of it on the way to Knuckles Doyle.
 		First.Lines = 2;
 		// Who and where stands under NOW all the time. Here only how one gets there.
-		PutHint(TEXT("town_work"), TEXT("Follow the red line to the star."), 6.f);
+		PutHint(TEXT("town_work"), TEXT("Follow the yellow line on the map."), 6.f);
 	}
 	// Whoever still stands there then is told the keys for walking.
 	First.Rest = 6.f;

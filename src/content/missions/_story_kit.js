@@ -152,7 +152,7 @@ const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(s
 // Short goals, buttons and answers (_steps.js). Last of all: everything else finds its stage by the author's own words.
 // side_showbiz.js does not come through withCrew: tools/export-data.mjs and lint-missions.mjs call this for every mission, and it works only once.
 const STEPPED=new Set();
-export const stepped=m=>{const t=STEPS[m.id];if(!t||STEPPED.has(m))return m;STEPPED.add(m);if(t.info)m.info=t.info;if(t.news)m.news=t.news;if(t.blurb){if(m.crew?.text)delete m.crew.text[m.blurb];m.blurb=t.blurb}
+export const stepped=m=>{const t=STEPS[m.id];if(!t||STEPPED.has(m))return m;STEPPED.add(m);if(t.title)m.title=t.title;if(t.info)m.info=t.info;if(t.news)m.news=t.news;if(t.blurb){if(m.crew?.text)delete m.crew.text[m.blurb];m.blurb=t.blurb}
  const found=Object.entries(t.steps||{}).map(([was,now])=>{const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);return[hit,now]});for(const [hit,now] of found)for(const s of hit)s.objective=now;
  for(const [was,now] of Object.entries({...t.words,...WORDS[m.id]})){let n=0;for(const s of m.stages){for(const k of['prompt','failMessage'])if(s[k]===was){s[k]=now;n++}for(const o of s.options||[])if(o.text===was){o.text=now;n++}}if(!n)lost(`steps: "${was}" is no button, question or answer of ${m.id}`);if(m.crew?.text)delete m.crew.text[was]}
  // Spoken lines that ask for something nobody can do. The recording stays, nobody says it.

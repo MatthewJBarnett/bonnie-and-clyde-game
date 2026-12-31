@@ -7,6 +7,8 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCTestMap.h"
+#include "BCVoiceLines.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
@@ -122,8 +124,9 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 		return false;
 	}
 	const FString Line = BCBarks::PickCast(Person, Character->GetCastId(), Event);
-	if (Line.IsEmpty())
+	if (Line.IsEmpty() || (!Needed.Contains(Event) && BCTestMap::IsTownGame(GetWorld()) && !BCVoiceLines::FindKind(Line, Character->GetCastId())))
 	{
+		// In the Grapevine game a remark that nobody needs is only made when it can be heard.
 		return false;
 	}
 	LastLine = Known.SpokeAt = Now;

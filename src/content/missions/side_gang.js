@@ -68,7 +68,7 @@ export default withCrew([
     clyde: Be glad they don't know your name, Ray. The police don't know it either.
     > any
     > nelson: You want a name in the paper? They call me "Baby Face" in there. You can have it.
-     > dillinger: Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street any more.
+     > dillinger: Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street anymore.
      > kelly: I know how you feel, Raymond. I'd hate it if they left my name out. But the police don't know who you are, and that's worth something.
     ray: I want people to know it. So I wrote to the Dispatch, and a reporter named Opal Reeves answered. "Interveiw. Palace Movie House, six o'clock, third row. Wear something we will know you by."
     bonnie: You told a newspaper who you are and where to write to you?
@@ -252,7 +252,7 @@ dunning: You're Mrs. Jones's boy. I'm off duty, and I didn't see you. But your m
 > any
 wd_jones: And she only owes sixty cents.`),{with:'wd_jones',spawn:[who('dunning',inside('dallas_pawn',-2,2),'sit',{weapon:'revolver',faction:'police'})]}),
    { type:'choice', prompt:'W.D.\'s mother still owes sixty cents on the watch. The sergeant is back upstairs. What do you do?', options:[
-     {id:'leave',text:'Put sixty cents in the account book and leave the watch for his mother to collect',goto:'leave',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
+     {id:'leave',text:'Put sixty cents in the account book and leave the watch for his mother to pick up',goto:'leave',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'front',text:'Send W.D. upstairs to pay the sixty cents himself',goto:'front',effects:{flags:{gang_wd_paid:true},money:-1,sympathy:4}},
      {id:'take',text:'Take the watch without paying',goto:'take',effects:{flags:{gang_wd_took:true},sympathy:-2}} ]},
 
@@ -278,7 +278,7 @@ wd_jones: And she only owes sixty cents.`),{with:'wd_jones',spawn:[who('dunning'
      say:[['wd_jones','I\'ve got Daddy\'s watch, Mr. Clyde! It\'s running!',{any:'I\'ve got Daddy\'s watch! It\'s running!'}]] },
 
   label('drain'),
-  { type:'escort', key:'wd_jones', at:onRoad('barrow_station',40,3), checkpoint:true, music:null, objective:'W.D. wants to see his mother home. Take him across the viaduct to catch up with her', failIf:dies('wd_jones'),
+  { type:'escort', key:'wd_jones', at:onRoad('barrow_station',40,3), checkpoint:true, music:null, objective:'W.D. wants to make sure his mother gets home. Take him across the viaduct to catch up with her', failIf:dies('wd_jones'),
      say:L(`wd_jones: Mama's walking home by herself in the dark. Can we go after her?
       clyde: Yes. We'll catch up with her on the other side of the viaduct.
       > any
@@ -291,7 +291,7 @@ clyde: How far is it from here to the pawn shop?
 wd_jones: Two miles. So she walks four miles every time, just to pay five cents.
 bonnie: Do you want to go and walk with her?
 > any
-wd_jones: No. She'd be ashamed if she knew I'd found out. I just want to see that she gets home.`) },
+wd_jones: No. She'd be ashamed if she knew I'd found out. I just want to make sure she gets home.`) },
   jump('heard','gang_mama_heard'),
   jump('lamp'),
   label('heard'),
@@ -300,7 +300,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
   { type:'escort', key:'mama', at:near('wd_camp',6,-5), objective:'Walk home with W.D.\'s mother' },
   label('lamp'),
   jump('mama_took','gang_wd_took'),
-   talk(L(`mama: Mr. Adler's boy ran after me. He says the watch is paid for, and that I can fetch it on Friday. Did you do that, W.D.?
+   talk(L(`mama: Mr. Adler's boy ran after me. He says the watch is paid for, and that I can pick it up on Friday. Did you do that, W.D.?
     wd_jones: Yes, Mama. I found out about it today.
     mama: I wanted to pay the last sixty cents myself. But I'm glad you did it honestly.
     mama: The watch is yours now. Wind it every night, and don't wind it too tight.`),{with:'mama'}),
@@ -380,8 +380,8 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
     Chief Orrin Maddox: Using my name? I'll have every man I've got down there in ten minutes. Who lives in that apartment?
     clyde: I couldn't tell you, Chief.
     > any`),{with:'josie'}),
-   { type:'survive', seconds:40, checkpoint:true, music:'tension', objective:"Turn out the lamps and keep still in the garage apartment while Chief Maddox arrests Slocum's men",
-     say:L(`wd_jones: The real police are out in the yard, arresting the false ones.
+   { type:'survive', seconds:40, checkpoint:true, music:'tension', objective:"Turn out the lamps and keep quiet in the garage apartment while Chief Maddox arrests Slocum's men",
+     say:L(`wd_jones: The real police are out in the yard, arresting the fake ones.
       clyde: Keep away from the window. If Maddox sees us, he'll arrest us too.
       > any
      > ma_barker: Keep away from the window, W.D., and be quiet. If Maddox sees us, he'll arrest us too.`) },
@@ -427,7 +427,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
     clyde: You paid for a car?
     > any
      > nelson: You paid for a car? Why?
-    buck: Yes. I promised Blanche that I'd never steal again, and I meant it.
+    buck: Yes. I promised Blanche I'd never steal again, and I meant it.
     bonnie: Buck, there's a police siren under the hood. Who did this car belong to?
     > any
     buck: A siren? I don't know. Let's look in the glove box.`),{with:'buck',spawn:[car('maddox_car','plymouth','joplin_hideout',12,{color:'#1c2430',locked:false})]}),
@@ -465,7 +465,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
       > any`) },
    talk(L(`maddox: Stop right there. I'm Chief Maddox, and that's my car. I've been sitting on this step since nine o'clock, waiting for it.
     buck: I'm bringing it back, sir.
-    maddox: I can see that. You've washed it, too. In nineteen years, no thief ever brought me back a car. Tell me how you came to have it.`),{with:'maddox'}),
+    maddox: I can see that. You've washed it, too. In nineteen years, no thief ever brought me back a car. Tell me how you got it.`),{with:'maddox'}),
    { type:'choice', prompt:'Chief Maddox wants to know how Buck got the car.', options:[
      {id:'truth',text:'Tell him the truth: Royal Crabb sold it to Buck for ninety dollars',goto:'truth',effects:{flags:{gang_maddox_square:true},sympathy:3}},
      {id:'found',text:'"We found it on the road, Chief."',goto:'found',effects:{sympathy:0}},
@@ -556,7 +556,7 @@ blanche: That's a cigarette burn. Here's your dollar.`) },
    { type:'goto', at:'platte_doctor', radius:9, onFoot:true, checkpoint:true, objective:'Find Ada Pruitt in the rooms over Main Street Drugs',
      spawn:[who('ada',inside('platte_doctor',-3,-4),'sit'),ped('slocum','drifter','Vern Slocum',near('platte_doctor',26,2),'drive',{weapon:'rifle',faction:'criminal'}),car('slocum_car','ford_v8_sedan','platte_doctor',45,{color:'#54483a',driver:'slocum'})] },
    talk(L(`ada: Don't come in. I know your voice, Mrs. Barrow.
-    blanche: Mrs. Pruitt, have you got Snowball?
+    blanche: Mrs. Pruitt, do you have Snowball?
     ada: Yes, he's here. After you all drove away he came up my steps, shaking. We sat in the bathtub together until morning, in case the shooting started again.
     ada: My windows are broken, and my tenants have left. One of your friends shot my mother's blue dish off the shelf. That dog is the only good thing I have from it.
     bonnie: Blanche, he's heard you. He's scratching at the door.
@@ -586,7 +586,7 @@ ada: Thank you. I'll use it. It doesn't pay for my windows.`),{with:'ada'}),
   { type:'dialogue', lines:[
     ...L(`clyde: There's a man in that brown Ford, watching us. He's pretending to read a newspaper, but it's too dark to read.
     > any
-    blanche: He must have waited here for me. He guessed that I'd come back for the dog.
+    blanche: He must have waited here for me. He guessed I'd come back for the dog.
     slocum: Mrs. Barrow! My name is Vern Slocum. There's a two hundred dollar reward for you, and I'm going to collect it!`)
   ], spawn:[ped('slocum','drifter','Vern Slocum',near('platte_doctor',12,2),'idle',{weapon:'rifle',faction:'criminal',essential:true}),ped('corner','deputy','Joplin officer',near('platte_doctor',34,2),'guard',{count:2,spread:3,weapon:'revolver',faction:'police'})]},
   { type:'choice', prompt:'Slocum has a rifle under his newspaper. There are two policemen on the corner. What does Blanche do?', checkpoint:true, options:[
@@ -625,7 +625,7 @@ clyde: That was quick thinking, Blanche. Let's go before they look at him closel
   label('loud'),
   talk(L(`bonnie: I didn't know you could scream like that, Blanche.
 > any
-blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did it on purpose.`),{with:'blanche'}),
+blanche: The newspapers said I screamed, and I hadn't. So this time I did it on purpose.`),{with:'blanche'}),
   label('who'),
   jump('withdog','gang_dog_home'),
    talk(L(`blanche: Snowball knew my voice. He came to the door when he heard me.
@@ -635,7 +635,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
     blanche: Yes. But he has a warm room and nobody shoots at him there. Would you write down what really happened that day? I wasn't running away. I was calling my dog.`),{with:'blanche'}),
    jump('end'),
    label('withdog'),
-   talk(L(`blanche: He keeps looking out of the back window. I think he misses Mrs. Pruitt.
+   talk(L(`blanche: He keeps looking out the back window. I think he misses Mrs. Pruitt.
     clyde: He'll get used to us again.
     > any
     blanche: I hope so. I'm so glad I have him back.`),{with:'blanche'}),
@@ -702,7 +702,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'goto', at:'huntsville_diner', radius:18, checkpoint:true, objective:'Drive south to the Trinity Bottoms Diner, where the warden is having supper',
      spawn:[who('sutter',inside('huntsville_diner',-2,-3),'sit',{weapon:'colt45',faction:'guard'}),ped('escort','guard',"Warden's driver",near('huntsville_diner',9,2),'guard',{count:2,spread:7,weapon:'shotgun',faction:'guard'}),ped('girl','waitress','Waitress',inside('huntsville_diner',2,-4),'work',{essential:true})],
      say:[['buck','Heat the skillet first. Then pour the batter in. Don\'t open the oven door until it\'s done. I hope I remember all that.']] },
-   { type:'sneak', at:near('huntsville_diner',-5,-14), detectors:['escort_0','escort_1'], checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:"Get into the kitchen by the back door without the warden's guards seeing you" },
+   { type:'sneak', at:near('huntsville_diner',-5,-14), detectors:['escort_0','escort_1'], checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:"Get into the kitchen through the back door without the warden's guards seeing you" },
    talk(L(`girl: You can't come in here! Who are you?
     buck: Miss, a sick man will go back to prison unless Warden Sutter signs a paper tonight. I need to bake him some cornbread, so he'll sign it without looking.
     girl: Warden Sutter? He makes me cut up his meat for him, and he's never once said thank you. The stove's over there.`),{with:'girl'}),
@@ -738,13 +738,13 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'interact', key:'girl', prompt:'Put the parole under the bill', hold:0, checkpoint:true, objective:'Hide the parole under the bill, so the warden signs both. Give them to the waitress',
      say:L(`girl: Here's your bill, Warden. Please sign here, and on the next page, too.
       sutter: There. Is there any more of that cornbread?
-      girl: One more piece, sir. I'll fetch it.`) },
+      girl: One more piece, sir. I'll get it.`) },
    { type:'goto', at:inside('huntsville_diner',5,-7), radius:3, onFoot:true, timeLimit:14, music:'tension', objective:'A guard is coming into the kitchen. Hide behind the flour sacks', onFail:{flags:{gang_kitchen_seen:true}} },
    ...[jump('seen_k','gang_kitchen_seen'),talk(L(`escort_0: That bread smells like the bread we had on the prison farm. Who's cooking tonight?
     girl: My uncle. He's too shy to come out.
     escort_0: Tell him it's good. I'll take my pie outside.`)),jump('home'),label('seen_k'),talk(L(`escort_0: Stay where you are. I know you. You're Buck Barrow. I was your guard for two years.
     buck: I'm only here to get Otis Lamb's parole signed. He's sick.
-    escort_0: Otis? They locked him up for sixty days for one late dinner. It wasn't right. Go on, get out by the back door. I'll say the kitchen was empty.`))],
+    escort_0: Otis? They locked him up for sixty days for one late dinner. It wasn't right. Go on, get out the back door. I\'ll say the kitchen was empty.`))],
    label('home'),
    { type:'goto', at:'dallas_hospital', radius:14, objective:'Take the signed parole to Otis at Parkland Hospital' },
    talk(L(`buck: Here's your parole, Otis. Sutter signed it. They can't take you back now.
@@ -761,14 +761,14 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
 { id:'sm_gang_blanche_testimony', title:'The Light Is On', kind:'side', theme:'gang', chapter:3, date:'Boise City, May 1933',
   giver:{name:'Blanche Barrow',preset:'blanche',location:'boise_hotel'},
   requires:{missions:['st_16_thirteenth_of_april'],flags:{st_buck_wounded:false},afterDay:435,beforeDay:503,heatMax:2},
-  blurb:"A preacher in Boise City is reading out a letter from Blanche's father. Blanche does not believe her father wrote it.",
+  blurb:"A preacher in Boise City is reading a letter from Blanche's father aloud. Blanche does not believe her father wrote it.",
   setup:{hour:18,weather:'clear',companions:['blanche']},
   stages:[
    talk(L(`blanche: Look at this handbill from the hotel desk. "Hear a Father's Letter to his Outlaw Daughter. Prairie Tabernacle, tonight." The daughter is me.
-    bonnie: Would your father write a letter for a preacher to read out?
+    bonnie: Would your father write a letter for a preacher to read aloud?
     > any
-     > ma_barker: No decent father would let a preacher read out his letter. Would yours?
-    blanche: I don't think so. But if he's ashamed of me, I want to know. Let's sit at the back, where nobody will see me.`),{with:'blanche'}),
+     > ma_barker: No decent father would let a preacher read his letter aloud. Would yours?
+    blanche: I don't think so. But if he's ashamed of me, I want to know. Let's sit in the back, where nobody will see me.`),{with:'blanche'}),
    { type:'goto', at:'boise_church', radius:14, onFoot:true, checkpoint:true, objective:'Go to the evening meeting at the Prairie Tabernacle',
      spawn:[who('pike',inside('boise_church',0,-7),'idle'),ped('flock','farmer','Worshipper',inside('boise_church',0,3),'sit',{count:6,spread:8}),ped('vail','banker','Mr. Preston Vail',inside('boise_church',4,5),'sit',{essential:true})] },
    { type:'cutscene', title:"A Father's Letter", shots:[
@@ -794,7 +794,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
       bonnie: I was raised on Sunday morning, and I fell on Monday night...
       > any
      > nelson: I was raised on Sunday morning, and I... I hate this. And I fell on Monday night...`) },
-   { type:'collect', keys:['ln_a','ln_b','ln_c'], checkpoint:true, objective:"Vail's two deputies are in the bathroom on the landing. Put on an apron from the linen cupboard and deliver the laundry, room by room, until you reach Vail's room",
+   { type:'collect', keys:['ln_a','ln_b','ln_c'], checkpoint:true, objective:"Vail's two deputies are in the bathroom on the landing. Put on an apron from the linen closet and deliver the laundry, room by room, until you reach Vail's room",
      spawn:[ped('bath','deputy','Deputy off duty',inside('boise_hotel',-3,-4),'sit',{count:2,spread:2,weapon:'revolver',faction:'police'}),{key:'ln_a',type:'pickup',item:'laundry_bag',label:'Sheets for number one',at:inside('boise_hotel',3,3),quest:true},{key:'ln_b',type:'pickup',item:'laundry_bag',label:'Towels for the bathroom',at:inside('boise_hotel',-2,-3),quest:true},{key:'ln_c',type:'pickup',item:'laundry_bag',label:'Sheets for Mr. Vail',at:roof('boise_hotel',4,-5),quest:true}], say:L(`bath_0: Who's out there?
       blanche: The maid, sir. I've brought your towels.
       bath_1: Bring them in!
@@ -828,7 +828,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
     bonnie: I'm ready, Mr. Vail. Tell me when to cry.
     > any: She's ready, Mr. Vail. Tell her when to cry.
     > bonnie: I'm ready, Mr. Vail. Tell me when to cry.
-    blanche: (Quietly.) He believes it. He's never seen me close up, and all he's looking at is my hat.`),{with:'vail',spawn:[ped('vail','banker','Mr. Preston Vail',near('boise_hotel',6,2),'idle',{essential:true})]}),
+    blanche: (Quietly.) He believes it. He's never seen me up close, and all he's looking at is my hat.`),{with:'vail',spawn:[ped('vail','banker','Mr. Preston Vail',near('boise_hotel',6,2),'idle',{essential:true})]}),
    jump('storm'),
 
    label('camera'),
@@ -881,8 +881,8 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'goto', at:'dallas_jazz', radius:9, onFoot:true, checkpoint:true, objective:'Ask Lila Fontaine to sing. She is at the Elm Street Jazz Hall',
      spawn:[who('lila',inside('dallas_jazz',2,-7),'idle')] },
    talk(L(`buck: Miss Fontaine, it's my wedding anniversary. Would you come and sing for my wife at the White Rock boathouse tonight?
-    lila: White Rock only lets white people in by the front door, you know.
-    buck: Nobody will be there but us. You can come in by any door you like.
+    lila: White Rock only lets white people in through the front door, you know.
+    buck: Nobody will be there but us. You can come in through any door you like.
     lila: Then I'll come. But I need Eddie here to play for me, and Captain Teller has taken Eddie's piano.
     eddie: He wanted money from me so I could keep playing here, and I couldn't pay. He called the piano evidence. It's on a truck outside police headquarters. Tomorrow it goes to his sister's house.
     buck: Then we'll get your piano back first.`),{with:'lila',spawn:[ped('eddie','man_town','Eddie Poole',inside('dallas_jazz',-2,-6),'sit',{essential:true})]}),
@@ -924,7 +924,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    jump('band'),
    label('photo'),
    talk(L(`wd_jones: This letter came to the grocery for you, Miss Blanche. It was mailed in Joplin.
-    blanche: It's a photograph of Snowball, on a cushion. Mrs. Pruitt sent it. She's put his collar on the third hole, just as I told her.`),{with:'wd_jones'}),
+    blanche: It's a photograph of Snowball, on a cushion. Mrs. Pruitt sent it. She's put his collar on the third hole, just like I told her.`),{with:'wd_jones'}),
    label('band'),
    { type:'minigame', game:'sax', opts:{song:'slow_waltz',at:'white_rock'}, checkpoint:true, music:'romance', objective:'Play the saxophone for Buck and Blanche',
      say:[['lila','You\'re a little flat, honey. Listen to the piano and follow me.']] },
@@ -999,7 +999,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
     bonnie: Why would Teller pay Ray's debt?
     > any
      > st_clair: Captain Teller doesn't want his money back. When somebody buys a debt like that, he wants to own the man. Why Raymond?
-    moses: So that Mr. Hamilton will have to do what he says. I think he wants Mr. Hamilton to lead you into a trap. He is at the Hotel Adolphus this morning. You could follow him.`),{with:'moses'}),
+    moses: So Mr. Hamilton will have to do what he says. I think he wants Mr. Hamilton to lead you into a trap. He is at the Hotel Adolphus this morning. You could follow him.`),{with:'moses'}),
    { type:'goto', at:near('dallas_hotel',26,2), radius:14, checkpoint:true, objective:'Wait for Raymond across the street from the Hotel Adolphus Annex',
      spawn:[ped('ray','raymond','Raymond Hamilton','dallas_hotel','idle',{faction:'gang',essential:true})] },
    { type:'follow', key:'ray', path:['dallas_hotel','dallas_paper','dallas_station','dallas_boxing'], min:9, max:50, checkpoint:true, objective:'Follow Raymond and see where he goes', failIf:[{distance:{key:'ray',m:90}}],
@@ -1008,7 +1008,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
       bonnie: He's walked around the station twice. I think he's scared to go where he's going.
       > any
       > if party 2
-     > kelly: He looked at himself in every shop window, and I do that too. But now he's walked around the station twice. I think he's scared to go where he's going.`) },
+     > kelly: He looked at himself in every store window, and I do that too. But now he's walked around the station twice. I think he's scared to go where he's going.`) },
    { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
      spawn:[who('doyle',inside('dallas_boxing',2,-4),'sit'),ped('door_man','gangster',"Doyle's doorman",near('dallas_boxing',4,2),'guard',{weapon:'bat',faction:'criminal'}),ped('boxer','gangster','Kid Slattery',near('dallas_boxing',-6,-5),'wander',{faction:'criminal'}),ped('third','gangster',"Doyle's cashier",inside('dallas_boxing',-3,-3),'guard',{weapon:'bat',faction:'criminal'})] },
    talk(L(`doyle: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask Clyde Barrow to meet you at the Farmers Market at noon today.
@@ -1021,12 +1021,12 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
     > any: He didn't say yes, but he didn't say no, either. We have to get that paper away from Doyle.
     > bonnie: He didn't say yes, {other}, but he didn't say no, either. We have to get that paper away from Doyle.`),{with:'ray'}),
    jump('book_way','gang_sutter_book'),
-   { type:'choice', prompt:'Doyle has the paper that Raymond signed, and three men to guard it. How do you get it?', options:[
+   { type:'choice', prompt:'Doyle has the paper Raymond signed, and three men to guard it. How do you get it?', options:[
      {id:'cards',text:"Play cards with Doyle for it",goto:'cards'},
      {id:'rob',text:'Rob Doyle\'s cash box and take the paper with it',goto:'rob',effects:{heat:1}},
      {id:'pay',text:'Pay the two hundred and forty dollars',goto:'pay',effects:{money:-240}} ]},
    label('book_way'),
-   { type:'choice', prompt:"Doyle has the paper that Raymond signed. You have Warden Sutter's list of informers, and Doyle's name is on it. How do you get the paper?", options:[
+   { type:'choice', prompt:"Doyle has the paper Raymond signed. You have Warden Sutter's list of informers, and Doyle's name is on it. How do you get the paper?", options:[
      {id:'book',text:'Show Doyle his name on the warden\'s list',goto:'book'},
      {id:'cards',text:"Play cards with Doyle for it",goto:'cards'},
      {id:'rob',text:'Rob Doyle\'s cash box and take the paper with it',goto:'rob',effects:{heat:1}} ]},
@@ -1036,16 +1036,16 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    talk(L(`clyde: This is Warden Sutter's list of the men who sell him information. "March 1931. K. Doyle, twenty dollars, for telling where an escaped prisoner was hiding."
     > any
     doyle: Where did you get that?
-    bonnie: From the warden's coat. That prisoner's brother boxes in your gym, Mr. Doyle. We won't tell him, if you give us the paper that Raymond signed.
+    bonnie: From the warden's coat. That prisoner's brother boxes in your gym, Mr. Doyle. We won't tell him, if you give us the paper Raymond signed.
     > any
-     > st_clair: From the warden's coat. He should lock up his papers better. That prisoner's brother boxes in your gym, Mr. Doyle. We won't tell him, if you give us the paper that Raymond signed.
+     > st_clair: From the warden's coat. He should lock up his papers better. That prisoner's brother boxes in your gym, Mr. Doyle. We won't tell him, if you give us the paper Raymond signed.
     doyle: Take it! Here! Don't you ever show that list to anybody.`),{with:'doyle'}),
    jump('ray'),
    label('cards'),
-   { type:'goto', at:'dallas_boxing', radius:8, onFoot:true, checkpoint:true, objective:"Go into Doyle's gym by the front door" },
-   talk(L(`clyde: I want to buy back the paper that Raymond Hamilton signed. I'll play you for it.
+   { type:'goto', at:'dallas_boxing', radius:8, onFoot:true, checkpoint:true, objective:"Go into Doyle's gym through the front door" },
+   talk(L(`clyde: I want to buy back the paper Raymond Hamilton signed. I'll play you for it.
     > any
-     > dillinger: I want to buy back the paper that Raymond Hamilton signed. I'll play you for it. I like cards.
+     > dillinger: I want to buy back the paper Raymond Hamilton signed. I'll play you for it. I like cards.
     doyle: All right. If you win, you get the paper. If you lose, you owe me sixty dollars.`),{with:'doyle'}),
    { type:'minigame', game:'poker', opts:{stake:60,opponent:'doyle',difficulty:3}, objective:"Win back Raymond's paper" },
    jump('ray'),
@@ -1055,7 +1055,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    jump('ray'),
    label('pay'),
    { type:'interact', key:'doyle', prompt:'Pay $240', hold:0, checkpoint:true, objective:'Pay Raymond\'s debt to Knuckles Doyle' },
-   talk(L(`clyde: Here's two hundred and forty dollars. Give me the paper that Raymond Hamilton signed.
+   talk(L(`clyde: Here's two hundred and forty dollars. Give me the paper Raymond Hamilton signed.
     > any
     doyle: Here it is. Captain Teller will be sorry he was too slow.`),{with:'doyle'}),
 
@@ -1072,14 +1072,14 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    jump('double','gang_alvin_suit'),
    jump('verdict'),
    label('double'),
-   talk(L(`alvin: Good morning, Mr. Hamilton! It's Alvin Stubb, from the Palace. I still have your suit. Mr. Tate wrote to me that you were in trouble.
+   talk(L(`alvin: Good morning, Mr. Hamilton! It's Alvin Stubb, from the Palace. I still have your suit. Mr. Tate wrote me that you were in trouble.
     ray: Alvin? What are you doing here?
-    alvin: The police are coming at noon to catch you. I could stand here in your suit and let them arrest me again, as I did last time.
+    alvin: The police are coming at noon to catch you. I could stand here in your suit and let them arrest me again, like I did last time.
     clyde: No, Alvin. This time they have orders to shoot. Go home, and take off that suit.
     > any
      > kelly: You're a fine actor, Alvin. But this time they have orders to shoot. Go home, and take off that suit.`),{with:'ray',spawn:[ped('alvin','man_town','Alvin Stubb',near('dallas_market',-6,2),'idle',{essential:true})]}),
    label('verdict'),
-   { type:'choice', prompt:'You have the paper that Raymond signed. What do you do with Raymond?', options:[
+   { type:'choice', prompt:'You have the paper Raymond signed. What do you do with Raymond?', options:[
      {id:'burn',text:'Burn the paper and let Raymond stay with you',goto:'burn',effects:{flags:{gang_ray_kept:true},sympathy:1}},
      {id:'split',text:'Give him the paper and his share of the money, and tell him to leave',goto:'split',effects:{flags:{gang_ray_gone:true}}} ]},
    label('burn'),
@@ -1093,8 +1093,8 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    jump('teller'),
    label('split'),
    talk(L(`ray: You're throwing me out?
-    clyde: You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you any more. Here's your share.
-    > any: You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you any more. Here's your share.
+    clyde: You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you anymore. Here's your share.
+    > any: You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you anymore. Here's your share.
     ray: I wouldn't have done it. I came down here this morning and I knew I couldn't.
     bonnie: I hope that's true, Ray.
     > any`),{with:'ray'}),
@@ -1109,7 +1109,7 @@ ray: Yes! He parks it on the street behind the market.
 clyde: All right. We'll wait until they're all watching the front of the market.
 > any
      > nelson: I like that! He'll be so mad! We'll wait until they're all watching the front of the market.`),{with:'ray'}),
-  { type:'goto', at:road('dallas_market',-80), radius:16, checkpoint:true, music:'tension', objective:'Captain Teller\'s men are taking their places in the market. Come to it by the back way',
+  { type:'goto', at:road('dallas_market',-80), radius:16, checkpoint:true, music:'tension', objective:'Captain Teller\'s men are taking their places in the market. Go in the back way',
     spawn:[ped('cabbage','deputy','Man with a cabbage',near('dallas_market',4,3),'guard',{count:5,spread:11,weapon:'revolver',faction:'police'}),ped('teller','deputy','Capt. Roy Teller',near('dallas_market',0,2),'guard',{weapon:'revolver',faction:'police',resident:'roy_teller',essential:true}),
      car('wiretap','hudson_police','dallas_market',-45,{color:'#15181c',locked:true})],
     say:L(`ray: That's them, pretending to shop. That one has bought four cabbages already.
@@ -1199,8 +1199,8 @@ dunning: This car is in front of a hydrant. The fine is one dollar. I don't care
     bonnie: Did you sign anything, Henry?
     > any
      > ma_barker: You look at me, Henry. Did you sign anything?
-    henry_methvin: No, ma'am. You got me out of Eastham prison. I told Daddy that I owe you for that.
-    > any: No, {sir|ma'am}. You folks got me out of Eastham prison. I told Daddy that I owe you for that.`),{with:'henry_methvin'}),
+    henry_methvin: No, ma'am. You got me out of Eastham prison. I told Daddy I owe you for that.
+    > any: No, {sir|ma'am}. You folks got me out of Eastham prison. I told Daddy I owe you for that.`),{with:'henry_methvin'}),
    jump('visitor'),
    label('burn'),
    talk(L(`ivy: Did somebody take a letter out of my wood box?
@@ -1283,7 +1283,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
      say:L(`henry: You said, "Let's take them." So I shot. I thought that's what you meant, sir.
       > any: Clyde said, "Let's take them." So I shot. I thought that's what he meant.
       > clyde: You said, "Let's take them." So I shot. I thought that's what you meant, sir.
-      clyde: I meant we should take them prisoner, and let them go in the next county, as we did with the others.
+      clyde: I meant we should take them prisoner, and let them go in the next county, like we did with the others.
       henry: I know that now.
       > if cast clyde
       bonnie: It's too late to argue about it. Let's take him there.
@@ -1337,7 +1337,7 @@ bonnie: So he couldn't have seen anybody laugh. The picture will prove it.
 witness: I never told them I could see the road. They never asked me.`) },
   { type:'goto', at:'dallas_paper', radius:8, checkpoint:true, heat:2, objective:'Take the photograph to Opal Reeves. The police are watching every road into Dallas', music:'chase',
     spawn:[who('opal',inside('dallas_paper',2,-4),'work')] },
-  talk(L(`bonnie: This is the view from the farmer's porch, Miss Reeves. He told the papers that he saw Bonnie Parker laugh, but you can't see the road from there.
+  talk(L(`bonnie: This is the view from the farmer's porch, Miss Reeves. He told the papers he saw Bonnie Parker laugh, but you can't see the road from there.
 > any
 opal: Then the whole story is false. I can print this. It doesn't show who did shoot them, though.
 henry: I was there, ma'am, and I shot.
@@ -1374,7 +1374,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
      say:L(`henry: Miss Tolland still thinks Miss Bonnie laughed. We ought to tell her it isn't true.
       clyde: If we tell her, they'll send you to the electric chair, Henry.
       > any
-      henry: So everybody will go on blaming Miss Bonnie.
+      henry: So everybody will keep blaming Miss Bonnie.
       bonnie: Yes. I know.
       > any: Yes. We know.
       > bonnie: Yes. I know.`) },

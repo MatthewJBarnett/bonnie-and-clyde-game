@@ -3489,7 +3489,7 @@
   "total": 240,
   "sympathy": 0.8,
   "opinion": 7,
-  "done": "Nobody in the parish is buried without a name any more.",
+  "done": "Nobody in the parish is buried without a name anymore.",
   "desc": "Poor people are buried here without a name on the grave. Twenty dollars pays for a proper funeral."
  },
  {
@@ -3516,7 +3516,7 @@
   "sympathy": 0.8,
   "opinion": 7,
   "done": "A girl from Crowdus Street goes to college. She writes to Moses, and he reads her letters to his customers.",
-  "desc": "A clever girl of seventeen from Crowdus Street would like to go to college, but her family cannot pay for it."
+  "desc": "A smart girl of seventeen from Crowdus Street would like to go to college, but her family cannot pay for it."
  },
  {
   "record": "cause",
@@ -10635,7 +10635,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The park's closed. The roller coaster isn't safe any more."
+   "The park's closed. The roller coaster isn't safe anymore."
   ],
   "stock": [],
   "buys": [],
@@ -11428,7 +11428,7 @@
      "under": "hound"
     },
     "secret": "earl_dunaway_secret",
-    "text": "A month's money in a biscuit tin, under the dog by the door. The dog is only a rug. There is most money at the end of the month."
+    "text": "A month's money in a coffee can, under the dog by the door. The dog is only a rug. There is most money at the end of the month."
    }
   ],
   "notes": [
@@ -15372,7 +15372,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "WHAT did you say? You must speak LOUDER, dear. I am DEAF."
+   "WHAT did you say? You have to speak LOUDER, dear. I am DEAF."
   ],
   "stock": [
    {
@@ -15620,7 +15620,7 @@
   "say": "That's all there is in the till. Business is bad.",
   "ask": "Where is the rest of the money?",
   "good": "All right! It's in the cigar box, behind the coffee. Here, take it.",
-  "bad": "There isn't any more. I swear it.",
+  "bad": "There isn't anymore. I swear it.",
   "tell": "The till was nearly empty, and the clerk keeps looking at a shelf."
  },
  {
@@ -16581,7 +16581,7 @@
   "greet": [
    "I have seed, wire and tools. What do you need?",
    "You'll have to put that on your truck yourself. The boy isn't here today.",
-   "Nobody buys seed any more. It hasn't rained for months."
+   "Nobody buys seed anymore. It hasn't rained for months."
   ],
   "stock": [
    {
@@ -18314,7 +18314,7 @@
   "factor": 1,
   "greet": [
    "If you want your suit pressed, you can wait behind the curtain.",
-   "There's a hole in this sleeve. I can mend it for you."
+   "There's a hole in this sleeve. I can fix it for you."
   ],
   "stock": [
    {

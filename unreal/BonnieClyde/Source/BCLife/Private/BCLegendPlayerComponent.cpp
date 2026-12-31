@@ -1,4 +1,6 @@
 #include "BCLegendPlayerComponent.h"
+#include "GameFramework/GameStateBase.h"
+#include "BCLegendStateComponent.h"
 
 #include "BCGameFramework.h"
 #include "BCLegend.h"
@@ -126,8 +128,9 @@ bool UBCLegendPlayerComponent::GetUIChoice(const APlayerController* Player, FBCU
 	}
 	Out.Id = PapersChoice;
 	Out.Question = Papers.Kind == LetterKind ? TEXT("Paper and a pencil") : Papers.Kind == TEXT("hamer") ? TEXT("A small black notebook. What it says is in your journal now.") : Papers.Kind == TEXT("word_pouch") ? TEXT("A bag of police papers. A messenger is carrying it.") : TEXT("The file on you. What it says is in your journal now.");
-	const IBCWordInterface* Word = IBCWordInterface::Get(this);
-	if (const UBCLegendStateComponent* State = Word && Papers.Kind == Word->GetDesk().Node && Papers.Kind != TEXT("hamer") ? Cast<UBCLegendStateComponent>(Word->_getUObject()) : nullptr)
+	const AGameStateBase* Game = GetWorld()->GetGameState();
+	const UBCLegendStateComponent* State = Game ? Game->FindComponentByClass<UBCLegendStateComponent>() : nullptr;
+	if (State && Papers.Kind == State->GetDesk().Node && Papers.Kind != TEXT("hamer"))
 	{
 		// They came to read it, so it is on the page and not only in the journal.
 		Out.Question = State->GetDeskText(3) + (State->GetDesk().Notes.Num() > 3 ? TEXT("\n\nThe rest is in your journal now.") : TEXT(""));

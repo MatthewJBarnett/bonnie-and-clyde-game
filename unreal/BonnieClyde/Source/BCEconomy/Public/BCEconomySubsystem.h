@@ -123,6 +123,8 @@ public:
 	/** Sets the bits of a mark until some days have passed. Saved. */
 	void UseMark(uint32 Fixture, uint8 Bits, float Days);
 	void ClaimStaff(FName Place) { ClaimedStaff.Add(Place); }
+	int64 GetHiddenMoney() const;
+	bool TakeHiddenMoney(int64 Cents);
 
 	// ---- Save
 	void WriteTo(FJsonObject& Root) const;

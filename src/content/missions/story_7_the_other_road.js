@@ -17,7 +17,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
     bonnie: We'll put two straw dolls in our clothes on the seats, and let it burn and sink in the lake. Then everybody will believe we're dead.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],
    {music:'tension',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a})],place:[act('clyde',F('cole_house',1,3),'bonnie'),act('bonnie',F('cole_house',-1,3),'clyde')]}),
   go(R('gibsland_store',-60),'For this plan you need Mr. Purvis, the undertaker. Drive to Gibsland without lights',{inVehicle:true,checkpoint:true}),
-  st('sneak',{at:B('gibsland_store',4,6),radius:4,onFoot:true,limp:true,detectors:['night_a','night_b','night_c'],timeLimit:150,music:'tension',checkpoint:true,objective:'Go to Mr. Purvis\'s house behind the feed store. The three strangers on the hotel porch are policemen, and they must not see you',failIf:[{detected:true}],onFail:{flags:{st_lamp_up:true}},
+  st('sneak',{at:B('gibsland_store',4,6),radius:4,onFoot:true,limp:true,detectors:['night_a','night_b','night_c'],timeLimit:150,music:'tension',checkpoint:true,objective:'Go to Mr. Purvis\'s house behind the feed store. The three strangers on the hotel porch are policemen. Stay out of their sight',failIf:[{detected:true}],onFail:{flags:{st_lamp_up:true}},
    spawn:[ped('night_a','man_town',F('gibsland_store',-14,9),{name:'Stranger with a hand of cards',behavior:'guard',essential:true}),ped('night_b','man_town',F('gibsland_store',13,8),{name:'Stranger, stretching his legs',behavior:'wander',essential:true}),ped('night_c','man_town',B('gibsland_store',-9,10),{name:'Stranger with a new fishing pole',behavior:'wander',essential:true}),ped('purvis_n','banker',B('gibsland_store',5,7),{name:'Dell Purvis, undertaker',behavior:'idle',essential:true})]}),
   ...branch([['st_lamp_up',[talk(`night_a: Who's there? I saw somebody behind the feed store.
    clyde: They're coming, Bonnie! Hide in the shed, under the hearse!`),go(B('gibsland_store',5,9),'Knock at Mr. Purvis\'s window in the shed before the policemen look up from their card game',{onFoot:true,radius:3,timeLimit:30,checkpoint:true,music:'tension',onFail:{flags:LOST}})]]]),
@@ -103,7 +103,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
   st('buy',{item:'sandwich',count:2,at:'gibsland_cafe',objective:'Buy two sandwiches. A man at the counter works for the police. Let him see you',say:`rosa: Good morning! Two sandwiches to take with you? You're early today.
    bonnie: Yes, please. We're going to meet a friend.
    rosa: Will I see you again tomorrow?`}),
-  pick('Rosa must not notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?',[
+  pick('Do not let Rosa notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?',[
    ['sure','"Yes, Rosa. See you tomorrow."','',{st_rosa_same:true}],
    ['bye','Take her hand, and say, "You\'ve been so good to us, Rosa."','rosa_knows',{}],
    ['tip','Say nothing, and leave her all the money','',{st_rosa_tip:true}]],{timeLimit:14}),
@@ -118,7 +118,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    bonnie: Then I'll go behind the policemen. From up there I can see him, and I'll whistle.
    clyde: But you can hardly walk, Bonnie!
    bonnie: I'll crawl. When you hear me whistle, let the car go.`),
-  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet',noise:{loud:9,quiet:6},failIf:[{detected:true}],onFail:{flags:{st_hill_heard:true}},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that noise?
+  st('sneak',{at:R('ambush_site',-26,17),radius:4,onFoot:true,limp:true,detectors:['hamer','bank_0','bank_1','bank_2','bank_3','bank_4'],timeLimit:210,checkpoint:true,music:'tension',objective:'Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet',noise:{loud:9,quiet:6},failIf:[{detected:true}],onFail:{flags:{st_hill_heard:true}},spawn:[who('ivy','Ivy Methvin','farmer',R('ambush_site',-4,4),'ivy_methvin',{behavior:'scripted'}),parked('ivy_truck','truck_flatbed','ambush_site',0,{locked:true}),HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:14,behavior:'guard',faction:'civilian',essential:true})],say:`bank_2: What was that noise?
    hamer: An animal. Probably an armadillo.
    hamer: Stay where you are, and watch the road.`}),
   ...branch([['st_hill_heard',[talk(`bank_3: There's somebody next to that tree stump!

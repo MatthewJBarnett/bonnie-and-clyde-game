@@ -423,7 +423,7 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 		return;
 	}
 	static const FName Give(TEXT("give"));
-	static const FName Feet[] = { TEXT("kick_door"), TEXT("revive"), TEXT("bandage"), TEXT("shout"), TEXT("eat"), TEXT("drink") };
+	static const FName Feet[] = { TEXT("fix_wheel"), TEXT("kick_door"), TEXT("revive"), TEXT("bandage"), TEXT("shout"), TEXT("eat"), TEXT("drink") };
 	static const FName Both[] = { TEXT("grab_money"), TEXT("search") };
 	static const FName Tools[] = { TEXT("pry"), TEXT("repair"), TEXT("work") };
 	static const FName Fine[] = { TEXT("crack_safe"), TEXT("pick_lock") };

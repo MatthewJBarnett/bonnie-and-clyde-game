@@ -346,4 +346,7 @@ public:
 	virtual void ResetRobbery(FName Place) = 0;
 	/** People made by somebody else work here: none are added. */
 	virtual void ClaimStaff(FName Place) = 0;
+	/** Server: the money in all hideouts together, which belongs to the crew, and taking some of it. False when there is not enough: then nothing is taken. */
+	virtual int64 GetHiddenMoney() const { return 0; }
+	virtual bool TakeHiddenMoney(int64 Cents) { return false; }
 };

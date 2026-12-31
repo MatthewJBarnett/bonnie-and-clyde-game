@@ -91,7 +91,9 @@ Work on the lock; talk to the next cell (where the evidence lies, how many sheet
 | Friend at the window | note, keeps watch | also a rope or tow chain from the bars to the car |
 
 - **Pie**: two of the four pins. The sergeant cuts it open first in 2 cases of 10, and in 6 of 10 when his office has the bringer's name. Then both things are gone and it counts as resisting.
-- **Rope**: the prisoner stands at the window, the friend's car within 9 m, a rope or tow chain in the friend's pockets. When the car is 15 m away it must be going 4 m/s, otherwise the rope comes loose. The rope is gone either way. It counts as a jail break, and the driver has helped. There is no picture of the rope and no hole in the window yet.
+- **Nobody to play with outside** (alone, or all friends in cells): after 10 s in the cell the partner, else the most loyal companion (50 or more), else a resident for whom they once did a favor (opinion 30 or more) sends word what they will do and comes 20 s later. "Send word: Stay away" calls it off. Money in the hideouts covers the fine: they pay it. Otherwise at night: a hired man with a truck and a rope. Otherwise a pie. Whoever is wanted can only send the truck. Not with less than 45 s left. Not saved: after loading they offer it again.
+- **What everybody sees** (`ABCLawBars`): a barred window at the foot of the front wall, there from the first time somebody sits behind it; a hanging rope to the car; then the broken wall of BCCombat (`BreakWall`), rubble and bent bars. New bars are in when the cell is used again.
+- **Rope**: the prisoner stands at the window, the friend's car within 9 m, a rope or tow chain in the friend's pockets. When the car is 15 m away it must be going 4 m/s, otherwise the rope comes loose. The rope is gone either way. It counts as a jail break, and the driver has helped.
 - Only somebody who is not wanted can use the desk.
 - **What remains**: picture and prints in this office for good, what was said, what was found in the pockets, a day of grace after the front door, a hunt after a break.
 

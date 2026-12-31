@@ -6,6 +6,7 @@
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
 #include "BCLawMan.h"
+#include "BCLawProps.h"
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
@@ -451,6 +452,15 @@ void FBCLawCustody::PutInCell(FBCOutlaw& Outlaw)
 		Houses->SetDoorLocked(Outlaw.CellDoor, true);
 	}
 	Move(Outlaw, Outlaw.CellPlace, 0.0);
+	if (Outlaw.bPlayer)
+	{
+		if (ABCLawBars* Window = BarsOf(Outlaw))
+		{
+			// They have put in new ones since the last time.
+			Window->SetOpen(false);
+			Window->SetRope(nullptr);
+		}
+	}
 }
 
 void FBCLawCustody::Reattach(FBCOutlaw& Outlaw)
@@ -477,6 +487,10 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	Outlaw.CellDoor = 0;
 	if (Outlaw.bPlayer)
 	{
+		if (ABCLawBars* Window = Outlaw.Booking.RopeCar.IsValid() ? BarsOf(Outlaw) : nullptr)
+		{
+			Window->SetRope(nullptr);
+		}
 		CloseBook(Outlaw);
 		ReturnProperty(Outlaw, !bEscaped);
 		Outlaw.Booking = FBCLawBooking();
@@ -637,6 +651,7 @@ void FBCLawCustody::FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const
 	}
 	Out.bWatched = Outlaw.bPicking && FriendAt(Outlaw, 800.0) != nullptr;
 	FBCOutlaw* Driver = nullptr;
+	Out.Helper = Desk.Help != EBCCellHelp::None && Desk.HelpStep == 0 ? Desk.HelperName : FString();
 	Out.bCar = Desk.bWindow && !Desk.RopeCar.IsValid() && CarAtWindow(Outlaw, Driver) != nullptr;
 }
 
@@ -737,7 +752,7 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 		return;
 	}
 	TickBooking(Outlaw, DeltaTime);
-	if (TickRope(Outlaw))
+	if (TickRope(Outlaw) || TickHelp(Outlaw, DeltaTime))
 	{
 		return;
 	}
@@ -790,6 +805,7 @@ void FBCLawCustody::Tick(float DeltaTime)
 	}
 	for (FBCOutlaw* Outlaw : People)
 	{
+		ClearTruck(*Outlaw);
 		if (!Outlaw->EvidenceAt.IsZero())
 		{
 			// The sacks of a saved game come back by themselves, a little earlier or later than this.

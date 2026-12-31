@@ -137,7 +137,7 @@ Get your head down, honey!
 Come over here! There's room behind this for two!
 > combat
 There are four of them on the left!
-They're trying to get round behind us!
+They're trying to get around behind us!
 They nearly hit me! Shoot back!
 I'm scared, but I'm all right! Keep going!
 > reload
@@ -171,7 +171,7 @@ We killed somebody who never did anything to us. I feel sick.
 Someday I want us to sleep in a house of our own.
 Look at all the stars! You never see that many in Dallas.
 > arrive town:dallas
-I used to wait tables at Marco's cafe, just round that corner.
+I used to wait tables at Marco's cafe, just around that corner.
 > arrive town:west_dallas
 My mother lives near here. I want to see her, if the police aren't watching.
 > arrive town:boise_city

@@ -902,6 +902,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			case EBCAIBehavior::Gawk:
 			case EBCAIBehavior::Watch: Base = TEXT("look"); break;
 			case EBCAIBehavior::Idle:
+			case EBCAIBehavior::MoveTo:
 			case EBCAIBehavior::Stroll:
 			case EBCAIBehavior::Talk:
 			case EBCAIBehavior::Guard:

@@ -1,7 +1,7 @@
 {
  "texts": 200,
  "recordings": 333,
- "characters": 13295,
+ "characters": 13262,
  "kinds": {
   "man": [
    "men of 30 to 57",
@@ -422,9 +422,9 @@
    "moment": "civilian greet"
   },
   {
-   "file": "vo_b0e1aa40_man.wav",
+   "file": "vo_a5c3c6f9_man.wav",
    "kind": "man",
-   "text": "Good day. I'm sorry, I'm late for a meeting.",
+   "text": "I'm sorry, I'm late for a meeting.",
    "mood": "calm, friendly",
    "moment": "civilian greet"
   },
@@ -513,9 +513,9 @@
    "moment": "civilian greet"
   },
   {
-   "file": "vo_b369d7f1_man.wav",
+   "file": "vo_4af7672b_man.wav",
    "kind": "man",
-   "text": "Would you have a match? Mine are wet.",
+   "text": "Do you have a match? Mine are wet.",
    "mood": "calm, friendly",
    "moment": "civilian greet"
   },
@@ -667,16 +667,16 @@
    "moment": "civilian greet_night"
   },
   {
-   "file": "vo_f5871bb0_man.wav",
-   "kind": "man",
-   "text": "Good day. What would you like?",
+   "file": "vo_f7dd9bb5_farmer.wav",
+   "kind": "farmer",
+   "text": "Hello. What would you like?",
    "mood": "friendly, at work",
    "moment": "clerk greet"
   },
   {
-   "file": "vo_f5871bb0_old_woman.wav",
-   "kind": "old_woman",
-   "text": "Good day. What would you like?",
+   "file": "vo_f7dd9bb5_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Hello. What would you like?",
    "mood": "friendly, at work",
    "moment": "clerk greet"
   },
@@ -1017,9 +1017,9 @@
    "moment": "clerk sale"
   },
   {
-   "file": "vo_4c822967_policeman.wav",
+   "file": "vo_c33e2798_policeman.wav",
    "kind": "policeman",
-   "text": "Good day. Are you folks just passing through?",
+   "text": "Are you folks just passing through?",
    "mood": "official, not unfriendly",
    "moment": "police greet"
   },
@@ -1031,9 +1031,9 @@
    "moment": "police greet"
   },
   {
-   "file": "vo_0ee54c19_policeman.wav",
-   "kind": "policeman",
-   "text": "Good day. Is everything all right?",
+   "file": "vo_924dbe78_deputy.wav",
+   "kind": "deputy",
+   "text": "Is everything all right here?",
    "mood": "official, not unfriendly",
    "moment": "police greet"
   },
@@ -1367,16 +1367,16 @@
    "moment": "civilian heat"
   },
   {
-   "file": "vo_6974c87b_man.wav",
+   "file": "vo_a9f6b4a4_man.wav",
    "kind": "man",
-   "text": "Have you got any water? I feel dizzy.",
+   "text": "Do you have any water? I feel dizzy.",
    "mood": "worn out",
    "moment": "civilian heat"
   },
   {
-   "file": "vo_6974c87b_woman.wav",
+   "file": "vo_a9f6b4a4_woman.wav",
    "kind": "woman",
-   "text": "Have you got any water? I feel dizzy.",
+   "text": "Do you have any water? I feel dizzy.",
    "mood": "worn out",
    "moment": "civilian heat"
   },
@@ -1703,16 +1703,16 @@
    "moment": "civilian horn"
   },
   {
-   "file": "vo_79281b06_man.wav",
-   "kind": "man",
-   "text": "Drive round me!",
+   "file": "vo_a48efe61_young_man.wav",
+   "kind": "young_man",
+   "text": "Drive around me!",
    "mood": "annoyed",
    "moment": "civilian horn"
   },
   {
-   "file": "vo_79281b06_old_woman.wav",
-   "kind": "old_woman",
-   "text": "Drive round me!",
+   "file": "vo_a48efe61_woman.wav",
+   "kind": "woman",
+   "text": "Drive around me!",
    "mood": "annoyed",
    "moment": "civilian horn"
   },
@@ -1955,16 +1955,16 @@
    "moment": "civilian flee"
   },
   {
-   "file": "vo_1600b256_man.wav",
-   "kind": "man",
-   "text": "Leave the shopping, and run!",
+   "file": "vo_40b0013b_young_man.wav",
+   "kind": "young_man",
+   "text": "Leave the groceries, and run!",
    "mood": "screamed, running",
    "moment": "civilian flee"
   },
   {
-   "file": "vo_1600b256_woman.wav",
-   "kind": "woman",
-   "text": "Leave the shopping, and run!",
+   "file": "vo_40b0013b_old_woman.wav",
+   "kind": "old_woman",
+   "text": "Leave the groceries, and run!",
    "mood": "screamed, running",
    "moment": "civilian flee"
   },
@@ -2466,13 +2466,6 @@
    "moment": "police lost"
   },
   {
-   "file": "vo_23b89262_deputy.wav",
-   "kind": "deputy",
-   "text": "I can't see them any more!",
-   "mood": "out of breath",
-   "moment": "police lost"
-  },
-  {
    "file": "vo_39cce7de_policeman.wav",
    "kind": "policeman",
    "text": "Where did they go?",
@@ -2483,6 +2476,13 @@
    "file": "vo_45fe4e56_deputy.wav",
    "kind": "deputy",
    "text": "They can't have gone far. Spread out!",
+   "mood": "out of breath",
+   "moment": "police lost"
+  },
+  {
+   "file": "vo_2433626e_deputy.wav",
+   "kind": "deputy",
+   "text": "I can't see them anymore!",
    "mood": "out of breath",
    "moment": "police lost"
   },

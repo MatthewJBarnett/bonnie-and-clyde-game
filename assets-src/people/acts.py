@@ -32,7 +32,7 @@ def _(rig):  # the one who stands: a lunge, the hand down, weight back, the othe
 
 @clip('helped_up')
 def _(rig):  # the one on the ground: sits up on the left hand, is pulled over the feet, sways once
-    z = rig.hipz; a = rig.ankle; feet = dict(foot_l=(.13, -.17, a), foot_r=(-.13, -.10, a), toes_l=(10, 0), toes_r=(-10, 0), knee_l=(.25, -1, .5), knee_r=(-.25, -1, .5))
+    z = rig.hipz; a = rig.ankle; feet = dict(foot_l=(.13, -.17, a + .02), foot_r=(-.13, -.10, a + .02), toes_l=(10, 0), toes_r=(-10, 0), knee_l=(.25, -1, .5), knee_r=(-.25, -1, .5))
     return play([(0., stand(rig, hips=(.02, .46, .125), turn=(4, -30, 0), spine=(0, 14, 0), look=(0, -4, 0), hand_l=(.32, .66, .06), elbow_l=(.5, 1, .2), point_l=(.3, .8, -.1), palm_l=(0, .1, -1), curl_l=(10, 6), **feet, **dict(grip(.70), hand_r=(-.10, -.12, .60)))), (.3, stand(rig, hips=(.01, .43, .135), turn=(2, -14, 0), spine=(0, 22, 0), look=(0, -16, 0), hand_l=(.32, .62, .06), elbow_l=(.5, 1, .2), point_l=(.3, .8, -.1), palm_l=(0, .1, -1), curl_l=(10, 6), **feet, **dict(grip(.76), hand_r=(.012, MEET + .10, .72)))),
      (.5, stand(rig, hips=(.01, .40, .165), turn=(0, 2, 0), spine=(0, 26, 0), look=(0, -8, 0), hand_l=(.32, .56, .09), elbow_l=(.5, 1, .2), point_l=(.3, .8, -.2), palm_l=(0, .1, -1), curl_l=(10, 6), **feet, **grip(.80))), (.95, stand(rig, hips=(0, .19, .46), turn=(0, 34, 0), spine=(0, 24, 0), look=(0, 6, 0), hand_l=(.30, -.02, .46), elbow_l=(.7, .7, 0), point_l=(0, -.6, -.7), palm_l=(-.6, .2, -.6), **feet, **grip(.94))),
      (1.35, stand(rig, hips=(.01, .00, z - .115), turn=(0, 15, -3), spine=(0, 14, 0), look=(0, 12, 0), hand_l=(.30, -.16, .86), elbow_l=(.6, .8, 0), **feet, **grip(1.07))), (1.6, stand(rig, hips=(-.02, -.05, z - .03), turn=(0, 4, 3), spine=(0, 5, 0), look=(0, 3, 0), hand_l=(.28, -.09, .84), **dict(feet, foot_l=(.12, -.08, a + .02), foot_r=(-.12, -.10, a)), **grip(1.09))), (2.0, stand(rig, hips=(.005, .0, z - .015), foot_l=(.105, .01, a), foot_r=(-.105, -.01, a)))])
@@ -41,12 +41,12 @@ def _(rig):  # the one on the ground: sits up on the left hand, is pulled over t
 # Seated ones sit exactly where the clip "sit" does (hips .55 above the floor), so that a person changes between them without a jump.
 SW = lambda t, hz, ph=0.: math.sin(2 * math.pi * (hz * t + ph))
 def sat(rig, **k):
-    g = dict(hips=(0, -.01, .55), turn=(0, -6, 0), spine=(0, 5, 0), look=(0, 4, 0), foot_l=(.11, -.33, rig.ankle), foot_r=(-.12, -.38, rig.ankle), knee_l=(.12, -1, .7), knee_r=(-.12, -1, .7), hand_l=(.13, -.17, .615), hand_r=(-.13, -.17, .615), elbow_l=(.9, .5, -.4), elbow_r=(-.9, .5, -.4), point_l=(-.18, -.95, -.2), point_r=(.18, -.95, -.2), palm_l=(0, .1, -1), palm_r=(0, .1, -1), curl_l=(24, 14), curl_r=(24, 14)); g.update(k); return stand(rig, **g)
+    g = dict(hips=(0, -.01, .55), turn=(0, -6, 0), spine=(0, 5, 0), look=(0, 4, 0), foot_l=(.11, -.33, rig.ankle), foot_r=(-.12, -.38, rig.ankle), knee_l=(.12, -1, .7), knee_r=(-.12, -1, .7), hand_l=(.13, -.17, .665), hand_r=(-.13, -.17, .665), elbow_l=(.9, .5, -.4), elbow_r=(-.9, .5, -.4), point_l=(-.18, -.95, -.2), point_r=(.18, -.95, -.2), palm_l=(0, .1, -1), palm_r=(0, .1, -1), curl_l=(24, 14), curl_r=(24, 14)); g.update(k); return stand(rig, **g)
 def breathe(rate=.25, k=1.): return lambda t, g: anim.breath(t, g, rate, k)
 
 @clip('fan_sit', True)
 def _(rig):  # a church fan before the face, the other hand in the lap; now and then a look down the street
-    f = lambda look, x=0.: sat(rig, turn=(0, -9, 0), look=(look, -2, 0), hand_r=(-.13 + x, -.27, .985), elbow_r=(-.8, .1, -.9), point_r=(.25, -.2, 1), palm_r=(.35, .95, 0), curl_r=(50, 34))
+    f = lambda look, x=0.: sat(rig, turn=(0, -9, 0), look=(look, -2, 0), hand_r=(-.13 + x, -.33, .985), elbow_r=(-.8, .1, -.9), point_r=(.25, -.2, 1), palm_r=(.35, .95, 0), curl_r=(50, 34))
     def life(t, g): anim.breath(t, g); w = SW(t, 1.75); g['hand_r'][0] += .045 * w; g['hand_r'][1] += .012 * w; g['point_r'][0] += .34 * w; g['spine'][2] += .5 * w
     return play([(0, f(0)), (2.2, f(-4)), (3.4, f(-32)), (5.4, f(-30, .01)), (6.6, f(6)), (8, f(0))], True, life)
 
@@ -73,7 +73,7 @@ def _(rig):  # cloth on the knee, the needle in, drawn out wide, in again
 @clip('wipe_brow')
 def _(rig):  # the heat: the back of the hand from one temple to the other, the hand shaken out, a look at the sky
     e = rig.pos['eye_l'][2] + .045; w = lambda x: dict(hand_r=(x, -.165, e), elbow_r=(-.9, -.2, .1), point_r=(1, -.05, .12), palm_r=(0, -1, .1), curl_r=(26, 16))
-    return play([(0, stand(rig)), (.6, stand(rig, spine=(0, 3, 0), look=(6, 10, 0), **w(-.02))), (1.15, stand(rig, spine=(0, 2, 0), look=(-10, 7, 0), **w(-.155))), (1.5, stand(rig, look=(-6, 0, 0), hand_r=(-.33, -.22, 1.12), elbow_r=(-.6, .6, -.6), point_r=(-.2, -.9, -.2), palm_r=(.6, 0, -.8), curl_r=(14, 8))), (1.62, stand(rig, look=(-4, -6, 0), hand_r=(-.33, -.22, 1.05), elbow_r=(-.6, .6, -.6), point_r=(-.2, -.7, -.7), palm_r=(.6, 0, -.8), curl_r=(10, 6))), (2.2, stand(rig, spine=(0, -4, 0), look=(8, -20, 0))), (3.0, stand(rig))])
+    return play([(0, stand(rig)), (.45, stand(rig, look=(4, 6, 0), hand_r=(-.28, -.30, 1.30), elbow_r=(-1, 0, -.5), point_r=(.7, -.2, .6), palm_r=(-.2, -.6, .7), curl_r=(22, 14))), (.8, stand(rig, spine=(0, 3, 0), look=(6, 10, 0), **w(-.02))), (1.2, stand(rig, spine=(0, 2, 0), look=(-10, 7, 0), **w(-.155))), (1.5, stand(rig, look=(-6, 0, 0), hand_r=(-.33, -.22, 1.12), elbow_r=(-.6, .6, -.6), point_r=(-.2, -.9, -.2), palm_r=(.6, 0, -.8), curl_r=(14, 8))), (1.62, stand(rig, look=(-4, -6, 0), hand_r=(-.33, -.22, 1.05), elbow_r=(-.6, .6, -.6), point_r=(-.2, -.7, -.7), palm_r=(.6, 0, -.8), curl_r=(10, 6))), (2.2, stand(rig, spine=(0, -4, 0), look=(8, -20, 0))), (3.0, stand(rig))])
 
 @clip('tip_hat')
 def _(rig):  # two fingers to the brim, a nod, and that is all
@@ -99,14 +99,14 @@ def _(rig):  # out of the basket, up to the line, a peg on the left, a peg on th
 
 @clip('fix_wheel', True)
 def _(rig):  # on one knee before the wheel: the spanner round, back, round, a hand over the brow of the tyre
-    f = lambda hx, hz, look=4, tip=16, tw=0, **k: stand(rig, **dict(dict(hips=(-.015, .07, .515), turn=(tw * .4, 7, 0), spine=(tw * .6, 13, 0), look=(look, tip, 0), foot_l=(.135, -.235, rig.ankle), foot_r=(-.115, .455, .115), toes_l=(10, 0), toes_r=(-6, 62), knee_l=(.15, -1, .5), knee_r=(-.1, -.4, -1), hand_l=(.175, -.455, .665), elbow_l=(.9, .3, -.3), point_l=(-.35, -.85, .1), palm_l=(-.35, -.3, -.8), curl_l=(34, 20), hand_r=(hx, -.44, hz), elbow_r=(-.9, .4, -.2), point_r=(.25, -.9, .1), palm_r=(.5, 0, -.85), curl_r=(66, 44)), **k))
-    return play([(0, f(-.215, .60)), (.45, f(-.13, .425, tw=9)), (.85, f(-.215, .60)), (1.3, f(-.13, .425, tw=9)), (1.75, f(-.215, .60)), (2.25, f(-.12, .40, tw=11, tip=20)), (2.9, f(-.17, .52, look=14, tip=12)), (3.7, f(-.20, .56, look=16, tip=6, hand_l=(.09, -.43, .775))), (4.6, f(-.215, .60))], True, breathe(.33, 1.3))
+    f = lambda hx, hz, look=4, tip=16, tw=0, **k: stand(rig, **dict(dict(hips=(-.015, .07, .515), turn=(tw * .4, 7, 0), spine=(tw * .6, 13, 0), look=(look, tip, 0), foot_l=(.135, -.235, rig.ankle), foot_r=(-.115, .455, .190), toes_l=(10, 0), toes_r=(-6, 60), knee_l=(.15, -1, .5), knee_r=(-.1, -.4, -1), hand_l=(.245, -.475, .700), elbow_l=(.9, .3, -.3), point_l=(-.35, -.85, .1), palm_l=(-.35, -.3, -.8), curl_l=(34, 20), hand_r=(hx, -.44, hz), elbow_r=(-.9, .4, -.2), point_r=(.25, -.9, .1), palm_r=(.5, 0, -.85), curl_r=(66, 44)), **k))
+    return play([(0, f(-.245, .62)), (.45, f(-.205, .465, tw=5)), (.85, f(-.245, .62)), (1.3, f(-.205, .465, tw=5)), (1.75, f(-.245, .62)), (2.25, f(-.20, .45, tw=6, tip=20)), (2.9, f(-.22, .54, look=14, tip=12)), (3.7, f(-.235, .58, look=16, tip=6, hand_l=(.16, -.47, .800))), (4.6, f(-.245, .62))], True, breathe(.33, 1.3))
 
 @clip('skip_rope', True)
 def _(rig):  # one turn of the rope in .56 s; the rope itself is turned by the game (Phase 0: under the feet at .28 s)
     z = rig.hipz; n = 18; T = 1.1333333
     def at(t):
-        p = t / T * 2; h = max(0., math.sin(math.pi * (p % 1.))) ** 1.3; w = 2 * math.pi * p; q = lambda sg: (sg * .355, -.075 + .028 * math.cos(w), z + .015 - .028 * math.sin(w)); knee = .05 * (1 - h)
+        p = t / T * 2; h = 1.15 * max(0., math.sin(math.pi * (p % 1.))) ** 1.3; w = 2 * math.pi * p; q = lambda sg: (sg * .355, -.075 + .028 * math.cos(w), z + .015 - .028 * math.sin(w)); knee = .05 * (1 - h)
         return stand(rig, hips=(0, .005, z - .02 - knee + .075 * h), spine=(0, 3, 0), look=(0, 3, 0), foot_l=(.07, .0, rig.ankle + .085 * h), foot_r=(-.07, .0, rig.ankle + .085 * h), toes_l=(5, 26 * h), toes_r=(-5, 26 * h), hand_l=q(1), hand_r=q(-1), elbow_l=(.5, 1, -.4), elbow_r=(-.5, 1, -.4), point_l=(.75, -.65, -.05), point_r=(-.75, -.65, -.05), palm_l=(-.4, -.4, -.8), palm_r=(.4, -.4, -.8), curl_l=(58, 38), curl_r=(58, 38))
     return play([(T * i / n, at(T * i / n)) for i in range(n + 1)], True)
 
@@ -118,7 +118,7 @@ def _(rig):  # a spoon in the pot at stove height, the left hand on the handle, 
 @clip('unlock')
 def _(rig):  # the key out of the pocket, into the lock at knob height, half a turn, the door pushed with the palm
     z = rig.hipz; f = lambda **k: stand(rig, **k); lock = lambda y, roll: dict(hand_r=(-.125, -.375 - y, 1.0), elbow_r=(-.7, .5, -.7), point_r=(.1, -1, 0), palm_r=(1 - roll, 0, -roll), curl_r=(58, 44))
-    return play([(0, f()), (.45, f(look=(-8, 16, 0), hand_r=(-.205, -.075, z - .03), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(30, 20))), (.75, f(look=(-8, 16, 0), hand_r=(-.205, -.09, z - .06), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(44, 34))), (1.25, f(spine=(0, 5, 0), look=(-6, 22, 0), **lock(0, .1))), (1.5, f(spine=(0, 6, 0), look=(-6, 23, 0), **lock(.045, .1))), (1.95, f(spine=(0, 6, 0), look=(-6, 22, 0), **lock(.045, .85))), (2.4, f(spine=(0, 4, 0), look=(0, 6, 0), hand_r=(-.13, -.47, 1.14), elbow_r=(-.8, .3, -.6), point_r=(.1, -.25, .95), palm_r=(0, -1, .1), curl_r=(12, 8))), (3.1, f())])
+    return play([(0, f()), (.45, f(look=(-8, 16, 0), hand_r=(-.205, -.075, z - .03), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(30, 20))), (.75, f(look=(-8, 16, 0), hand_r=(-.205, -.09, z - .06), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(44, 34))), (1.25, f(spine=(0, 5, 0), look=(-6, 22, 0), **lock(0, .1))), (1.5, f(spine=(0, 6, 0), look=(-6, 23, 0), **lock(.045, .1))), (1.95, f(spine=(0, 6, 0), look=(-6, 22, 0), **lock(.045, .85))), (2.4, f(spine=(0, 4, 0), look=(0, 6, 0), hand_r=(-.13, -.47, 1.14), elbow_r=(-.8, .3, -.6), point_r=(.1, -.62, .78), palm_r=(0, -.75, -.6), curl_r=(12, 8))), (3.1, f())])
 
 @clip('cuffed_sit', True)
 def _(rig):  # hands behind the back, bent forward because the chair back is in the way, a look at whoever guards the door
@@ -127,9 +127,9 @@ def _(rig):  # hands behind the back, bent forward because the chair back is in 
 
 @clip('count', True)
 def _(rig):  # bills from the left hand on to the counter, one by one, a thumb wetted now and then
-    e = rig.pos['eye_l'][2] - .08; f = lambda **k: stand(rig, **dict(dict(spine=(0, 9, 0), look=(4, 25, 0), hand_l=(.10, -.30, 1.10), elbow_l=(.8, .3, -.8), point_l=(-.5, -.75, .15), palm_l=(-.1, .3, .95), curl_l=(40, 18), curl_r=(44, 34), elbow_r=(-.8, .3, -.7), palm_r=(.5, .1, -.85), point_r=(.5, -.8, -.05)), **k)); take = dict(hand_r=(-.035, -.315, 1.145)); down = dict(hand_r=(-.135, -.40, 1.045)); K = []
+    e = rig.pos['eye_l'][2] - .125; f = lambda **k: stand(rig, **dict(dict(spine=(0, 9, 0), look=(4, 25, 0), hand_l=(.10, -.30, 1.10), elbow_l=(.8, .3, -.8), point_l=(-.5, -.75, .15), palm_l=(-.1, .3, .95), curl_l=(40, 18), curl_r=(44, 34), elbow_r=(-.8, .3, -.7), palm_r=(.5, .1, -.85), point_r=(.5, -.8, -.05)), **k)); take = dict(hand_r=(-.035, -.315, 1.145)); down = dict(hand_r=(-.135, -.40, 1.045)); K = []
     for i in range(5): K += [(i * .62, f(**take)), (i * .62 + .33, f(**down))]
-    return play(K + [(3.1, f(**take)), (3.55, f(look=(0, 14, 0), hand_r=(-.075, -.17, e), elbow_r=(-.8, -.1, -.9), point_r=(.45, -.05, .85), palm_r=(.5, .8, 0))), (4.0, f(**take))], True, breathe())
+    return play(K + [(3.1, f(**take)), (3.55, f(look=(0, 14, 0), hand_r=(-.085, -.215, e), elbow_r=(-.8, -.1, -.9), point_r=(.45, -.05, .85), palm_r=(.5, .8, 0))), (4.0, f(**take))], True, breathe())
 
 @clip('sketch', True)
 def _(rig):  # a pad on the left forearm, quick strokes, a long look at what is drawn
@@ -158,7 +158,9 @@ def props(kit, dst):
     save('act_tile', [box((.02, 0, .01), (.024, .009, .048), bone)])
     save('act_spoon', [rod((0, 0, .08), (0, 0, -.20), .006, wood, 6), box((0, 0, -.225), (.045, .012, .06), wood)])
     save('act_needlework', [kit.mesh('c', [(.065 * i - .10, .022 * math.sin(i * 1.9 + j * 1.3) - .02 * j, -.055 * j) for i in range(4) for j in range(4)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(3) for j in range(3)], M('acts_mending', (.30, .34, .42), .95))])
-    save('act_shirt', [kit.mesh('c', [(x, .015 * math.sin(9 * x + 5 * z), z) for x in (-.24, -.12, 0, .12, .24) for z in (0, -.2, -.4, -.62)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(4) for j in range(3)], cloth)])
+    # a washing line of its own: two posts 3 m apart, the line at 1.80 m, sheets on both sides, a towel in the middle whose corners are where hang_line pins them
+    hung = lambda x0, x1, l, mat, n=6: kit.mesh('h', [(x0 + (x1 - x0) * i / n, .018 * math.sin(i * 1.9) * (j > 0) + .010 * j * math.sin(i * .9 + 1), 1.79 - .02 * math.cos(x0 + i) * 0 - l * j / 4) for i in range(n + 1) for j in range(5)], [(5 * i + j, 5 * i + j + 1, 5 * i + j + 6, 5 * i + j + 5) for i in range(n) for j in range(4)], mat)
+    save('act_line', [rod((x, 0, 0), (x, 0, 1.90), .034, wood, 8) for x in (-1.5, 1.5)] + [rod((-1.5, 0, 1.80), (1.5, 0, 1.80), .004, rope, 5), hung(-1.32, -.42, .92, cloth), hung(.40, 1.02, .58, M('acts_mending', (.30, .34, .42), .95)), hung(1.10, 1.36, .40, cloth), hung(-.225, .225, .52, cloth)])
     # the rope hangs in an arc from hand to hand: X from hand to hand .80 m, the belly .96 m along -Z; the game turns it round X
     n = 22; C = [(.40 * math.cos(math.pi * (1 - i / n)) * (1 + .18 * math.sin(math.pi * i / n)), 0, -.99 * math.sin(math.pi * i / n) ** .8) for i in range(n + 1)]; save('act_rope', [rod(C[i], C[i + 1], .0045, rope, 5) for i in range(n)])
     tub = [rod((0, 0, 0), (0, 0, .30), .27, steel, 20, .31), rod((0, 0, .27), (0, 0, .275), .285, M('acts_suds', (.75, .76, .78), .35), 20)]; board = box((0, -.06, .43), (.32, .02, .56), wood); board.rotation_euler = (.38, 0, 0); save('act_tub', tub + [board] + [box((x, .0, -.05), (.05, .5, .10), wood) for x in (-.2, .2)])

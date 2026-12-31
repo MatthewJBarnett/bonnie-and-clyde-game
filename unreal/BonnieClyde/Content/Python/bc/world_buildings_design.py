@@ -257,7 +257,7 @@ def dallas_court(lot):
     w, d = fit(lot['w'], 30), fit(lot['d'], 25)
     ground = X((-1, Y((-1, X((-1, 'office:County Clerk'), (-1, 'records:Deeds'))), (7.5, 'lobby:Rotunda'), (-1, X((-1, 'office:Sheriff'), (-1, 'office:Tax Collector'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'guard:Bailiff'), (-1, 'cell:holding cell'), (-1, 'cell'), (3.75, 'bath'), (2.5, 'back'))))
     above = X((-1, Y((5, X((-1, 'manager:Judge'), (-1, 'office:Jury Room'))), (-1, 'court:Courtroom'), (5, X((-1, 'office:Prosecutor'), (-1, 'waiting:Witnesses'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'records'), (-1, 'library:Law Library'), (3.75, 'wc'))))
-    return B(w, d, [(G, ground), (G, above)], entry=dict(room='Rotunda', kind='double'), doors=[('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('Rotunda', 'corridor', dict(kind='arch')), ('Judge', 'Courtroom', {})], wall='stone', stone='c97a6c', roof='flat', parapet='plain', turrets=True, grand=True,
+    return B(w, d, [(G, ground), (G, above)], entry=dict(room='Rotunda', kind='double'), doors=[('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('Rotunda', 'corridor', dict(kind='arch')), ('Judge', 'Courtroom', {})], wall='stone', stone='c97a6c', roof='flat', parapet='plain', turrets=True, gable='court_gable', grand=True,
              use='courthouse', hours=(8, 18), lamps='always', sign=('carved', 'DALLAS COUNTY COURT HOUSE'), shopfront=False, flag=True, phone_line=True)
 
 
@@ -273,7 +273,7 @@ def county_courthouse(lot):
     ground = X((-1, Y((-1, X((-1, 'office:County Clerk'), (-1, 'records:Land Records'))), (5, 'lobby:Hall'), (-1, X((-1, 'office:Sheriff'), (-1, 'office:Relief Office'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'cell:county cell'), (3.75, 'bath'), (2.5, 'back'))))
     above = X((-1, Y((5, X((-1, 'manager:County Judge'), (-1, 'office:Jury Room'))), (-1, 'court:Courtroom'))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'records'), (3.75, 'wc'))))
     return B(w, d, [(G, ground), (U, above)], entry=dict(room='Hall', kind='double'), doors=[('Hall', 'corridor', dict(kind='arch')), ('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('County Judge', 'Courtroom', {})], use='courthouse', name='Cimarron County Courthouse', hours=(9, 17), lamps='always',
-             wall='brick', brick='brick_red', roof='flat', parapet='plain', plinth=0.9, shopfront=False, window='w2', flag=True, phone_line=True, wear=0.25, sign=('carved', 'COURT HOUSE'), setback=2.4, yard=[('bench_wood', 1.4, -6.4, 0), ('bench_wood', 1.4, 6.4, 0), ('notice_board', 1.6, 3.4, 0)])
+             wall='brick', brick='brick_red', roof='flat', parapet='plain', plinth=0.9, shopfront=False, window='w2', flag=True, phone_line=True, wear=0.25, sign=('carved', 'COURT HOUSE'), setback=2.4, yard=[('bench_wood', 1.4, -6.4, 0), ('bench_wood', 1.4, 6.4, 0)])
 
 
 def connor(lot):
@@ -743,7 +743,13 @@ def kilgore_well(lot):
         [('boiler_steam', -2.6, 6.2, 0), ('mud_pit', 2.8, 6.8, 0), ('pipe_line', -5.0, -5.2, 90)],
         [('pipe_stack', 0.5, 5.6, 0), ('crate_stack', 5.2, -4.8, 0), ('pipe_line', 4.6, 5.0, 0)],
     ][n % 3]
-    return dict(parts=[], yard=[('oil_derrick', 0, 0, 0)] + about + [('mud_ground', 0, 0, 0)])
+    return dict(parts=[], yard=[('oil_derrick', 0, 0, 0)] + about + [('mud_ground', 0, 0, 0), ('mud_ruts', 11.5, 0, 0), ('mud_ruts', 7.5, 9.0, 70), ('mud_ruts', 7.5, -9.0, -70)])
+
+
+def tent_camp(lot):
+    """Thousands slept in tents in Kilgore, between the wells."""
+    s = 1 if int(lot['id'][-2:]) % 2 else -1
+    return dict(parts=[], yard=[('tent_wall', -1.6, s * 2.6, 8), ('tent_pup', -1.8, s * -3.0, -12), ('campfire', 3.0, s * 0.4, 0), ('washtub_yard', 3.4, s * -2.6, 0), ('log_bench', 4.3, s * 1.7, 90), ('crate', 2.0, s * 5.2, 20), ('laundry_line', 5.4, s * -4.6, 0), ('mud_ground', 0, 0, 90)])
 
 
 def roadside(kind, lot, rnd):
@@ -757,7 +763,8 @@ def roadside(kind, lot, rnd):
         'cotton_belt': lambda: cotton_belt(lot),
         'rail_crossing': lambda: rail_crossing(lot),
         'calaboose': lambda: dict(parts=[('', 0, 0, 0, B(2.5, 3.75, [(H, 'cell')], entry=dict(kind='cell'), use='jail', name='The Calaboose', wall='stucco', tint='grey_bare', roof='flat', parapet='plain', plinth=0.1, back=False, power=False, lamps='off', wear=0.8, shopfront=False, window='w4', bars=True))], yard=[]),
-        'oil_yard': lambda: dict(parts=[], yard=[('oil_tank_wood', 0, -3.4, 0), ('oil_tank_wood', 0, 3.4, 0), ('pipe_line', 3.6, 0, 0)]),
+        'oil_yard': lambda: dict(parts=[], yard=[('oil_tank_wood', -2.0, -3.4, 0), ('oil_tank_wood', -2.0, 3.4, 0), ('truck_oil', 4.4, 0.6, 90), ('mud_ruts', 4.4, 1.0, 90)]),
+        'tent_camp': lambda: tent_camp(lot),
         'gas_flare': lambda: dict(parts=[], yard=[('gas_flare', 0, 0, 0)]),
         'billboard': lambda: dict(parts=[], yard=[('billboard', 0, 0, 0)]),
         'oil_derrick': lambda: dict(parts=[], yard=[('oil_derrick', 0, 0, 0), ('pump_jack', 0, 5.6, 0), *[(n, 5.2, -4, r) for n, _, _, r in drums]]),
@@ -884,7 +891,8 @@ def ordinary(lot, enter):
         if look['porch'] is None:
             look.pop('porch')
     closed = rnd.random() < style.get('closed', 0.06) if lot.get('kind') != 'shop_closed' else True
-    if closed:
+    if closed and dist != 'downtown' and floors < 4:
+        # A small shop may have failed. The middle of the city is at work, and nobody nails up a tall house.
         look.update(lamps='off', boarded=True, hours=(0, 0), wear=min(1, look['wear'] + 0.2))
     look['window'] = rnd.choice(['w1', 'w1', 'w2', 'w3'])
     look['fire_escape'] = floors >= 3 or (floors == 2 and rnd.random() < 0.25)

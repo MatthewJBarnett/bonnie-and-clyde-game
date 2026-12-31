@@ -2353,7 +2353,7 @@
    "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
-  "turn": 11,
+  "turn": 14,
   "crew": {
    "text": {
     "Sign it \"Clyde Barrow\"": "Sign it with your own name"
@@ -11113,7 +11113,7 @@
   "alike": [
    "loud"
   ],
-  "turn": 6
+  "turn": 7
  },
  {
   "id": "sm_bounty_receipts",
@@ -17211,9 +17211,9 @@
      ],
      [
       "clyde",
-      "We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+      "We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
       {
-       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
        "any": true
       }
      ],
@@ -17299,10 +17299,10 @@
      ],
      [
       "clyde",
-      "Keep dragging the coat, or they'll lose the smell and go back to the church!",
+      "Keep dragging the coat, or they'll lose the scent and go back to the church!",
       {
-       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!",
-       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!",
+       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the scent and go back to the church!",
+       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the scent and go back to the church!",
        "any": true
       }
      ]
@@ -17849,7 +17849,7 @@
      ],
      [
       "sister_odessa",
-      "They want to know why you came to a church with a shotgun. Will you tell them, or shall I?"
+      "They want to know why you came to a church with a shotgun. Will you tell them, or should I?"
      ],
      [
       "Earl Tolbert",
@@ -18951,7 +18951,7 @@
      ],
      [
       "bonnie",
-      "You haven't got a gun.",
+      "You don't have a gun.",
       {
        "any": true
       }
@@ -20580,7 +20580,7 @@
     "say": [
      [
       "clyde",
-      "I can't see the road any more!",
+      "I can't see the road anymore!",
       {
        "any": true
       }
@@ -21546,8 +21546,8 @@
        "ma_barker": "Young man, bring me the key to my son's car. It's the cream one. He's sick, and I have to take him home.",
        "as": "owner",
        "dillinger": "Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's sick, and his wife asked me to drive him home.",
-       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",
-       "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent round."
+       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody I was here.",
+       "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent over."
       }
      ],
      [
@@ -21647,7 +21647,7 @@
     "type": "goto",
     "at": "dallas_speakeasy",
     "radius": 40,
-    "objective": "Go to the Blue Lantern and park a little way off",
+    "objective": "Go to the Blue Lantern and park a short distance away",
     "checkpoint": true,
     "spawn": [
      {
@@ -21705,7 +21705,7 @@
      },
      {
       "id": "wash",
-      "text": "Pretend that you were hired to wash the car",
+      "text": "Pretend you were hired to wash the car",
       "goto": "wash",
       "effects": {
        "flags": {
@@ -21750,7 +21750,7 @@
      "pk_bucket",
      "pk_rag"
     ],
-    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
     "spawn": [
      {
       "key": "pk_bucket",
@@ -21974,7 +21974,7 @@
      ],
      [
       "arlo",
-      "No, he was just about to start. He never gets out of the car. He dips the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
+      "No, he was just about to start. He never gets out of the car. He flashes the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
      ]
     ]
    },
@@ -21994,7 +21994,7 @@
       "vehicleDestroyed": "packard"
      }
     ],
-    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
     "onFail": {
      "flags": {
       "dr_teller_taxi": true
@@ -22057,11 +22057,11 @@
     "say": [
      [
       "arlo",
-      "Dip the headlights twice. That's his signal. Now somebody will bring out the envelope."
+      "Flash the headlights twice. That's his signal. Now somebody will bring out the envelope."
      ],
      [
       "A voice in a doorway",
-      "This is all that I can pay you this week, Captain. My son has been sick."
+      "This is all I can pay you this week, Captain. My son has been sick."
      ],
      [
       "bonnie",
@@ -22480,7 +22480,7 @@
     "inVehicle": true,
     "timeLimit": 260,
     "failMessage": "Teller's men have come for the money.",
-    "objective": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
+    "objective": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope",
     "music": "town",
     "say": [
      [
@@ -22534,7 +22534,7 @@
      ],
      [
       "tully",
-      "I know. The word that I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
+      "I know. The word I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
      ],
      [
       "bonnie",
@@ -22781,7 +22781,7 @@
     "radius": 16,
     "inVehicle": true,
     "timeLimit": 240,
-    "failMessage": "You are too late. Nobody can be there before three any more.",
+    "failMessage": "You are too late. Nobody can be there before three anymore.",
     "objective": "Drive Hattie over the viaduct and north to Grapevine",
     "music": "chase",
     "failIf": [
@@ -22978,7 +22978,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 125,
-    "failMessage": "You are too late. Nobody can be there before three any more.",
+    "failMessage": "You are too late. Nobody can be there before three anymore.",
     "objective": "Cross the Red River and drive north past Enid",
     "checkpoint": true,
     "failIf": [
@@ -23134,7 +23134,7 @@
     "say": [
      [
       "clyde",
-      "If the radio announces the right time, Mr. Crane can't lie about it any more.",
+      "If the radio announces the right time, Mr. Crane can't lie about it anymore.",
       {
        "any": true,
        "nelson": "If the people at that radio station won't help us, I'll make them help us."
@@ -23459,7 +23459,7 @@
    "body": "Mr. S. Crane, of the Cimarron State Bank, says that passing trucks shook the clock and made it run fast. It has since been set right."
   },
   "epilogue": "In September Sol Adler sent Hattie her organ back from his pawnshop in Dallas. He did not ask for the money.",
-  "turn": 10
+  "turn": 13
  },
  {
   "id": "sm_driving_03",
@@ -23771,7 +23771,7 @@
       "lines": [
        [
         "clyde",
-        "I can't hear the engine any more.",
+        "I can't hear the engine anymore.",
         {
          "any": true
         }
@@ -24592,7 +24592,7 @@
    "afterDay": 122,
    "heatMax": 2
   },
-  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come second on purpose.",
+  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come in second on purpose.",
   "setup": {
    "hour": 14,
    "weather": "clear"
@@ -24634,14 +24634,14 @@
      ],
      [
       "doyle",
-      "I want you to come second. If you do, I'll pay you a hundred and twenty dollars."
+      "I want you to come in second. If you do, I'll pay you a hundred and twenty dollars."
      ],
      [
       "bonnie",
       "Who is going to win?",
       {
        "any": true,
-       "ma_barker": "If my driver comes second, then who is going to win?"
+       "ma_barker": "If my driver comes in second, then who is going to win?"
       }
      ],
      [
@@ -24756,7 +24756,7 @@
      ],
      [
       "clyde",
-      "You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",
+      "You're the Magpie, aren't you? I hear nobody has ever beaten you here.",
       {
        "any": true,
        "as": "driver",
@@ -24887,7 +24887,7 @@
      ],
      [
       "lyle",
-      "He lied to you. He has bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
+      "He lied to you. He bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
      ],
      [
       "bonnie",
@@ -24921,7 +24921,7 @@
      },
      {
       "id": "quiet",
-      "text": "Say nothing, and come second for Doyle's money",
+      "text": "Say nothing, and come in second for Doyle's money",
       "goto": "quiet",
       "effects": {
        "flags": {
@@ -25062,20 +25062,20 @@
     "lines": [
      [
       "mag",
-      "I won, and you came second. But Doyle bet on Eddie Vale, so he has lost all his money."
+      "I won, and you came in second. But Doyle bet on Eddie Vale, so he lost all his money."
      ],
      [
       "clyde",
-      "You beat me fairly.",
+      "You beat me fair and square.",
       {
-       "any": "You beat us fairly.",
+       "any": "You beat us fair and square.",
        "nelson": "I hate losing. But you beat me fairly.",
        "as": "driver"
       }
      ],
      [
       "mag",
-      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again some time."
+      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again sometime."
      ]
     ],
     "onDone": {
@@ -25362,7 +25362,7 @@
      ],
      [
       "voss",
-      "No. She'll need a stick to walk."
+      "No. She'll need a cane to walk."
      ]
     ]
    },
@@ -25404,8 +25404,8 @@
    "headline": "SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR",
    "body": "The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says a friend had told him he was sure to win."
   },
-  "epilogue": "Nobody has mended the gap in the fence at turn two.",
-  "turn": 13
+  "epilogue": "Nobody has fixed the gap in the fence at turn two.",
+  "turn": 16
  },
  {
   "id": "sm_driving_05",
@@ -25673,7 +25673,7 @@
     "say": [
      [
       "josef",
-      "The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We must stop and cool it."
+      "The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We have to stop and cool it."
      ]
     ]
    },
@@ -30801,7 +30801,7 @@
     "lines": [
      [
       "josef",
-      "Stop for a minute! I'm giving all the drivers something to eat. But I must also tell you something important. This race is a trap."
+      "Stop for a minute! I'm giving all the drivers something to eat. But I have to also tell you something important. This race is a trap."
      ],
      [
       "bonnie",
@@ -31432,7 +31432,7 @@
       {
        "any": true,
        "as": "driver",
-       "nelson": "I know I can't mend your knee. Have you forgiven me?"
+       "nelson": "I know I can't fix your knee. Have you forgiven me?"
       }
      ],
      [
@@ -31633,7 +31633,7 @@
       "lines": [
        [
         "Capt. Roy Teller",
-        "(He dips his headlamps twice.) Adler! It's Tuesday!"
+        "(He flashes his headlights twice.) Adler! It's Tuesday!"
        ],
        [
         "Sol Adler",
@@ -33353,7 +33353,7 @@
      ],
      [
       "beecham",
-      "There's another post! Keep straight on!"
+      "There's another post! Keep straight ahead!"
      ]
     ]
    },
@@ -33810,7 +33810,7 @@
       "lines": [
        [
         "vane",
-        "Look at that sky! There isn't a cloud in it. But there will be, when I've finished with it!"
+        "Look at that sky! There isn't a cloud in it. But there will be, when I'm done with it!"
        ]
       ]
      },
@@ -33880,7 +33880,7 @@
     "say": [
      [
       "vane",
-      "Yes, in Amarillo. It rained there for a week. Please stand further back!"
+      "Yes, in Amarillo. It rained there for a week. Please stand farther back!"
      ]
     ]
    },
@@ -33983,7 +33983,7 @@
      ],
      [
       "pike",
-      "Nobody is hurt, but the choir was frightened to death. Tell the Professor that he has to pay for the roof."
+      "Nobody is hurt, but the choir was scared to death. Tell the Professor that he has to pay for the roof."
      ]
     ]
    },
@@ -34078,7 +34078,7 @@
      ],
      [
       "clyde",
-      "All of them are brown, as far as Nebraska.",
+      "All of them are brown, all the way up to Nebraska.",
       {
        "any": true
       }
@@ -34121,7 +34121,7 @@
       "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it's going to rain, and then he comes to that town a day early and sells it.",
       {
        "any": true,
-       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers in the same way."
+       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers the same way."
       }
      ],
      [
@@ -34375,7 +34375,7 @@
     "say": [
      [
       "bonnie",
-      "Clem, that man can't make rain. He's a cheat. Wait a minute, was that a raindrop?",
+      "Clem, that man can't make rain. He's a crook. Wait a minute, was that a raindrop?",
       {
        "any": true
       }
@@ -35707,7 +35707,7 @@
      ],
      [
       "bonnie",
-      "A present from whom?",
+      "Who's the present from?",
       {
        "any": true,
        "as": "examiner"
@@ -37929,7 +37929,7 @@
      ],
      [
       "enoch",
-      "I had a wife and four children in there. I was afraid the dust would come in and kill them. In the morning I found him, and I couldn't stay in that house any more. I still dream about it."
+      "I had a wife and four children in there. I was afraid the dust would come in and kill them. In the morning I found him, and I couldn't stay in that house anymore. I still dream about it."
      ]
     ]
    },
@@ -38969,7 +38969,7 @@
      {
       "fragile": "lion_truck",
       "label": "Duchess is nervous",
-      "message": "Duchess was thrown about and has hurt herself."
+      "message": "Duchess was thrown around and got hurt."
      },
      {
       "vehicleDestroyed": "lion_truck"
@@ -40141,7 +40141,7 @@
    "headline": "DEAF ORGANIST CAN HEAR",
    "body": "Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say she can hear. The Reverend Fairweather did not wish to talk about it."
   },
-  "turn": 9,
+  "turn": 12,
   "crew": {
    "text": {
     "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What will Bonnie confess?": "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What do you confess?",
@@ -42328,7 +42328,7 @@
       {
        "any": true,
        "nelson": "You want a name in the paper? They call me \"Baby Face\" in there. You can have it.",
-       "dillinger": "Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street any more.",
+       "dillinger": "Be glad they don't know your name, Ray. I'm in the papers every day, and I can't walk down a street anymore.",
        "kelly": "I know how you feel, Raymond. I'd hate it if they left my name out. But the police don't know who you are, and that's worth something."
       }
      ],
@@ -49421,9 +49421,9 @@
      ],
      [
       "clyde",
-      "You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you any more. Here's your share.",
+      "You stole from us, Ray, and you listened when Doyle asked you to sell us. I can't trust you anymore. Here's your share.",
       {
-       "any": "You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you any more. Here's your share."
+       "any": "You stole from us, Ray, and you listened when Doyle asked you to sell us. We can't trust you anymore. Here's your share."
       }
      ],
      [
@@ -52558,7 +52558,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 12
+  "turn": 15
  },
  {
   "id": "sm_law_costs",
@@ -52752,7 +52752,7 @@
     "lines": [
      [
       "renfro",
-      "You there. Have you got any money?"
+      "You there. Do you have any money?"
      ],
      [
       "clyde",
@@ -52764,7 +52764,7 @@
      ],
      [
       "renfro",
-      "Have you got a job?"
+      "Do you have a job?"
      ],
      [
       "clyde",
@@ -54605,7 +54605,7 @@
      ],
      [
       "farris",
-      "Then where's your badge? You haven't got one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow."
+      "Then where's your badge? You don't have one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow."
      ],
      [
       "roy_teller",
@@ -54721,10 +54721,10 @@
     "say": [
      [
       "bonnie",
-      "Now Washington will have your real fingerprints. You can't use a false name any more.",
+      "Now Washington will have your real fingerprints. You can't use a false name anymore.",
       {
-       "any": "Now Washington will have the real fingerprints. Clyde can't use a false name any more.",
-       "bonnie": "Now Washington will have your real fingerprints. You can't use a false name any more.",
+       "any": "Now Washington will have the real fingerprints. Clyde can't use a false name anymore.",
+       "bonnie": "Now Washington will have your real fingerprints. You can't use a false name anymore.",
        "if": {
         "party": 2
        }
@@ -59473,7 +59473,7 @@
     "say": [
      [
       "bonnie",
-      "The first car is going straight on, to the cement works. So it was Nell.",
+      "The first car is going straight ahead, to the cement works. So it was Nell.",
       {
        "any": true
       }
@@ -61877,7 +61877,7 @@
     "lines": [
      [
       "whipple",
-      "At least Captain Teller doesn't come here any more. Since he got into trouble over the rifles, he has left me alone."
+      "At least Captain Teller doesn't come here anymore. Since he got into trouble over the rifles, he has left me alone."
      ]
     ]
    },
@@ -63900,7 +63900,7 @@
     "lines": [
      [
       "hermit",
-      "Please don't shoot. I have no gun, and with this foot I can't run any more."
+      "Please don't shoot. I have no gun, and with this foot I can't run anymore."
      ],
      [
       "bonnie",
@@ -64398,7 +64398,7 @@
    }
   ],
   "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.",
-  "turn": 8
+  "turn": 11
  },
  {
   "id": "sm_moonshine_jake",
@@ -64438,7 +64438,7 @@
      ],
      [
       "voss",
-      "There are nine of them, all laborers. One morning they woke up and could not move their feet any more. They call it jake leg, and there is no cure for it."
+      "There are nine of them, all laborers. One morning they woke up and could not move their feet anymore. They call it jake leg, and there is no cure for it."
      ],
      [
       "bonnie",
@@ -64699,7 +64699,7 @@
      ],
      [
       "nell",
-      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to fetch the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
+      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to pick up the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
      ]
     ],
     "objective": "Tell Nell what is in the ginger extract",
@@ -65192,14 +65192,14 @@
      ],
      [
       "harp",
-      "No. I can't dance any more, and I used to teach people on Saturdays. You're going to come here every Saturday and help me. You'll fetch water, too, and carry the men who can't walk."
+      "No. I can't dance anymore, and I used to teach people on Saturdays. You're going to come here every Saturday and help me. You'll fetch water, too, and carry the men who can't walk."
      ],
      [
       "clyde",
-      "I thought you'd want to hit him at least.",
+      "I thought you'd at least want to hit him.",
       {
-       "any": "I thought you'd want to hit him at least.",
-       "dillinger": "I thought you'd want to hit him at least.",
+       "any": "I thought you'd at least want to hit him.",
+       "dillinger": "I thought you'd at least want to hit him.",
        "nelson": "You're not even going to HIT him?"
       }
      ],
@@ -65226,7 +65226,7 @@
      ],
      [
       "quill",
-      "I'm standing on your feet! Doesn't it hurt?"
+      "I'm stepping on your feet! Doesn't it hurt?"
      ],
      [
       "harp",
@@ -65859,7 +65859,7 @@
      ],
      [
       "Collector",
-      "Where is it? Or shall we look in the coffin?"
+      "Where is it? Or do we have to look in the coffin?"
      ],
      [
       "samson",
@@ -66081,7 +66081,7 @@
     "lines": [
      [
       "rosa",
-      "I can't bake any more. Nine hundred pounds of sugar came into this town last month, and it was sold before I could buy any."
+      "I can't bake anymore. Nine hundred pounds of sugar came into this town last month, and it was sold before I could buy any."
      ],
      [
       "bonnie",
@@ -66648,7 +66648,7 @@
      ],
      [
       "remy",
-      "I'll hide it for Sister Odessa. She must give me one jar out of ten."
+      "I'll hide it for Sister Odessa. She has to give me one jar out of ten."
      ]
     ],
     "spawn": [
@@ -67081,7 +67081,7 @@
       "So you send the pilot to the wrong place, and your own people take the rum.",
       {
        "any": true,
-       "st_clair": "So you send the pilot to the wrong place, and your own people take the rum. That's clever."
+       "st_clair": "So you send the pilot to the wrong place, and your own people take the rum. That's smart."
       }
      ],
      [
@@ -69456,7 +69456,7 @@
     "lines": [
      [
       "pike",
-      "The organ is empty, and I have nobody to pay for it any more. But now I can preach with a clear conscience."
+      "The organ is empty, and I have nobody to pay for it anymore. But now I can preach with a clear conscience."
      ],
      [
       "pike",
@@ -73943,7 +73943,7 @@
     "lines": [
      [
       "slim",
-      "I'm through with Grimes, Fern. I'm sorry I ever signed with him. If you sell the whiskey here, people will need a place to sleep, and I have beds. Shall we be partners?"
+      "I'm through with Grimes, Fern. I'm sorry I ever signed with him. If you sell the whiskey here, people will need a place to sleep, and I have beds. Do you want to be partners?"
      ],
      [
       "fern",
@@ -78168,7 +78168,7 @@
   ],
   "news": {
    "headline": "CRYSTAL HOTEL IS HAUNTED NO LONGER",
-   "body": "Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel any more. Room fourteen costs one dollar a night again."
+   "body": "Mrs. Lena Ostrander announces that there is no ghost at the Crystal Hotel anymore. Room fourteen costs one dollar a night again."
   },
   "stages": [
    {
@@ -78521,7 +78521,7 @@
      ],
      [
       "prudence_tuttle",
-      "He's going to dismiss me now. I wasn't finished."
+      "He's going to fire me now. I wasn't finished."
      ]
     ],
     "onDone": {
@@ -80866,7 +80866,7 @@
     "say": [
      [
       "bonnie",
-      "This is the mine's record book. \"May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we must keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
+      "This is the mine's record book. \"May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
       {
        "any": true
       }
@@ -81594,7 +81594,7 @@
      ],
      [
       "mabel_dunning",
-      "And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come any more."
+      "And Emmett Rudge, who runs the elevator. He's done it for thirty-one years. His daughter used to sell flowers here, but she doesn't come anymore."
      ]
     ],
     "checkpoint": true,
@@ -83121,7 +83121,7 @@
     "clyde"
    ]
   },
-  "blurb": "Bonnie has been in the county jail since Tuesday night. Clyde wants to write to her, and does not know how to begin.",
+  "blurb": "Bonnie is in the county jail. Clyde wants to write to her, and does not know how to begin.",
   "setup": {
    "hour": 19,
    "weather": "cloudy",
@@ -83325,7 +83325,7 @@
      ],
      [
       "cumie",
-      "No. Emma goes to see her on Sunday. But I don't think that she wants to talk to you."
+      "No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you."
      ],
      [
       "clyde",
@@ -83586,6 +83586,7 @@
     "name": "done"
    }
   ],
+  "epilogue": "On Sunday Emma told Bonnie that nobody had seen him.",
   "rewards": {
    "money": 0,
    "sympathy": 1,
@@ -83598,13 +83599,13 @@
     }
    }
   },
-  "turn": 14
+  "turn": 6
  },
  {
   "id": "sm_gang_wheel",
   "title": "Nobody at the Wheel",
   "kind": "side",
-  "date": "14 May 1932",
+  "date": "May 1932",
   "theme": "gang",
   "giver": {
    "name": "Tully Banks",
@@ -83618,13 +83619,13 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 74,
+   "afterDay": 61,
    "beforeDay": 107,
    "cast": [
     "clyde"
    ]
   },
-  "blurb": "On Saturday nights a man at the Farmers Market counts the money of the week, alone. It is a job for two people. Clyde goes by himself.",
+  "blurb": "At night a man at the Farmers Market counts the money of the day, alone. It is a job for two people. Clyde goes by himself.",
   "setup": {
    "hour": 21,
    "weather": "rain",
@@ -83639,7 +83640,7 @@
     "lines": [
      [
       "tully",
-      "There's a man at the Farmers Market who counts the money every Saturday night. He's alone, and he's old."
+      "There's a man at the Farmers Market who counts the money every night. He's alone, and he's old."
      ],
      [
       "clyde",
@@ -83699,7 +83700,7 @@
     "say": [
      [
       "clyde",
-      "Left here, or straight on? Bonnie always... Straight on."
+      "Left here, or straight ahead? Bonnie always... Straight ahead."
      ]
     ]
    },
@@ -83722,7 +83723,7 @@
     "say": [
      [
       "clyde",
-      "Keep the engine running, honey. (He looks at the empty seat.) I'll be quick."
+      "Keep the engine running, honey. I'll be quick. Oh. There's nobody there."
      ]
     ],
     "spawn": [
@@ -83784,7 +83785,7 @@
     "say": [
      [
       "clyde",
-      "Drive! Go, go! (He is sitting on the wrong side.) Oh."
+      "Drive, Bonnie! Go!"
      ]
     ]
    },
@@ -84012,6 +84013,7 @@
     "name": "done"
    }
   ],
+  "epilogue": "The man at the market told the police that the robber had been talking to somebody who was not there.",
   "rewards": {
    "money": 11,
    "fame": 1,
@@ -84031,13 +84033,13 @@
     "test": "noKills"
    }
   ],
-  "turn": 15
+  "turn": 8
  },
  {
   "id": "sm_gang_third_floor",
   "title": "The Third Floor",
   "kind": "side",
-  "date": "13 June 1932",
+  "date": "May 1932",
   "theme": "gang",
   "giver": {
    "name": "Nell Ortega",
@@ -84051,13 +84053,13 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 104,
+   "afterDay": 61,
    "beforeDay": 107,
    "cast": [
     "clyde"
    ]
   },
-  "blurb": "On Friday a jury decides about Bonnie. Clyde has been at the jail twice to find a way in. Tonight he goes again.",
+  "blurb": "On June 17 a jury decides about Bonnie. Clyde has been at the jail twice to find a way in. Tonight he goes again.",
   "setup": {
    "hour": 23,
    "weather": "clear",
@@ -84069,7 +84071,7 @@
     "lines": [
      [
       "nell_ortega",
-      "Emma was here. The jury meets on Friday."
+      "Emma was here. The jury meets on June seventeenth."
      ],
      [
       "clyde",
@@ -84085,7 +84087,7 @@
      ],
      [
       "nell_ortega",
-      "And if you find a door? She would have to run for the rest of her life. On Friday they may simply let her go home."
+      "And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home."
      ]
     ],
     "with": "nell_ortega",
@@ -84225,12 +84227,8 @@
     "objective": "Stand still. Somebody is singing behind a window on the third floor",
     "say": [
      [
-      "A voice from the third floor",
-      "(She is humming, and stops to look for the next line.)"
-     ],
-     [
       "clyde",
-      "That's her."
+      "That's her. That's the song she sings when she's washing dishes."
      ],
      [
       "A guard inside",
@@ -84238,7 +84236,7 @@
      ],
      [
       "A voice from the third floor",
-      "I'm only trying out a word."
+      "It's only a song."
      ]
     ]
    },
@@ -84341,6 +84339,7 @@
     "name": "done"
    }
   ],
+  "epilogue": "The guards at the county jail changed at one o'clock. Nobody had seen anything.",
   "rewards": {
    "money": 0,
    "unlock": {
@@ -84349,7 +84348,7 @@
     }
    }
   },
-  "turn": 16
+  "turn": 9
  },
  {
   "id": "sm_law_file",
@@ -84789,21 +84788,38 @@
      ],
      [
       "typist",
-      "But Barrow was in Oklahoma on Tuesday, Captain. It says so on the page before."
+      "But the storekeeper didn't describe anybody from the Barrow gang, Captain."
      ],
      [
       "teller_night",
-      "Then take out the page before."
+      "Then leave out the storekeeper."
      ],
      [
       "typist",
-      "Were there any witnesses on Worth Street, sir?"
+      "Were there any other witnesses on Worth Street, sir?"
      ],
      [
       "teller_night",
       "Two of my men. They were there first. Type it, Plumb, and put it in the file."
      ]
     ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 326,
+     "z": 567,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_police",
+      -1,
+      4
+     ]
+    },
+    "prompt": "Take a police hat from the rack",
+    "objective": "The late shift is going home. Take a police hat from the rack beside the door",
+    "hold": 0
    },
    {
     "type": "sneak",
@@ -84830,7 +84846,7 @@
      }
     ],
     "failMessage": "Policemen who are going home do not run. They have looked at your face.",
-    "objective": "The late shift is going home. Take a police hat from the rack, walk out with them by the front door, and do not hurry",
+    "objective": "Walk out by the front door among the policemen who are going home, and do not hurry",
     "spawn": [
      {
       "key": "shift",
@@ -85064,6 +85080,10 @@
     }
    }
   },
+  "news": {
+   "headline": "POLICE HAT MISSING AT HEADQUARTERS",
+   "body": "A hat was taken from the rack at Dallas Police Headquarters on the night shift. Captain Roy Teller says that nobody can walk into that building without being noticed."
+  },
   "medals": [
    {
     "id": "quiet",
@@ -85131,7 +85151,7 @@
      ],
      [
       "moses_tate",
-      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle, because he is easily frightened since the war."
+      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle with him. He has been easily frightened since the war."
      ]
     ],
     "spawn": [
@@ -85422,7 +85442,7 @@
      ],
      [
       "slats",
-      "Don't pull at him! Talk to him quietly, and he'll walk with you!"
+      "Don't pull on him! Talk to him quietly, and he'll walk with you!"
      ]
     ]
    },
@@ -91738,7 +91758,7 @@
      ],
      [
       "remy_thibodeaux",
-      "The coffin has only bricks in it. But the society is sending Mr. Weems today, and he wants to weigh it and look inside. He must not find bricks."
+      "The coffin has only bricks in it. But the society is sending Mr. Weems today, and he wants to weigh it and look inside. We can't let him find bricks."
      ]
     ]
    },
@@ -91748,7 +91768,7 @@
     "lines": [
      [
       "clyde",
-      "Then we need something that weighs as much as a man and smells as if it had been dead for four days.",
+      "Then we need something that weighs as much as a man and smells like it had been dead for four days.",
       {
        "any": true
       }
@@ -91763,7 +91783,7 @@
      ],
      [
       "remy_thibodeaux",
-      "Yes. And we must be quick, because the truck leaves at two."
+      "Yes. And we have to hurry, because the truck leaves at two."
      ]
     ]
    },
@@ -91824,7 +91844,7 @@
      ],
      [
       "bonnie",
-      "Slow down in the corners. The fish are sliding about.",
+      "Slow down on the curves. The fish are sliding around.",
       {
        "any": true,
        "if": {
@@ -91906,7 +91926,7 @@
      ],
      [
       "amos_kern",
-      "I've never seen so much catfish. Take it round to the kitchen, at the back. Were you friends of Ennis's?"
+      "I've never seen so much catfish. Take it around to the kitchen, at the back. Were you friends of Ennis's?"
      ],
      [
       "bonnie",
@@ -91955,7 +91975,7 @@
      "dz": 15
     },
     "radius": 9,
-    "objective": "Fetch Ennis from the trapper camp"
+    "objective": "Get Ennis from the trapper camp"
    },
    {
     "type": "dialogue",
@@ -92820,7 +92840,7 @@
     "lines": [
      [
       "slats",
-      "What are you doing here so early? They're going to burn down the camp? Then we must wake everybody."
+      "What are you doing here so early? They're going to burn down the camp? Then we have to wake everybody."
      ],
      [
       "slats",
@@ -94091,7 +94111,7 @@
     "prompt": "Hold the cellar door open",
     "hold": 11,
     "timeLimit": 30,
-    "failMessage": "Nobody in the cellar can breathe any more.",
+    "failMessage": "Nobody in the cellar can breathe anymore.",
     "objective": "Let in air, and do not let the wind tear the door away",
     "weather": "duststorm",
     "music": "tension",
@@ -94268,7 +94288,7 @@
      ],
      [
       "silas_crane",
-      "Give me the pen. And you are dismissed, Tandy."
+      "Give me the pen. And you're fired, Tandy."
      ],
      [
       "mary",
@@ -94297,7 +94317,7 @@
       "It belongs to your daughter now.",
       {
        "any": true,
-       "nelson": "Not any more. It belongs to the kid now."
+       "nelson": "Not anymore. It belongs to the kid now."
       }
      ],
      [
@@ -95437,7 +95457,7 @@
        "any": true,
        "as": "buyer",
        "kelly": "Hold them up to the light, my good man. I want a picture for my wife.",
-       "ma_barker": "Hold them up higher, young man. I haven't got my good glasses."
+       "ma_barker": "Hold them up higher, young man. I don't have my good glasses."
       }
      ]
     ]
@@ -96449,7 +96469,7 @@
      ],
      [
       "moses",
-      "He says not. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
+      "He says he has the money. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
      ],
      [
       "bonnie",
@@ -96879,7 +96899,7 @@
     "checkpoint": true,
     "music": "chase",
     "failMessage": "The airplane is out of sight.",
-    "objective": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
+    "objective": "You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field",
     "spawn": [
      {
       "key": "calvin",
@@ -97606,7 +97626,7 @@
    "body": "Laborers at the Kilgore field say their pay sacks, dropped by airplane for five weeks, held only cut-up copies of this newspaper. Mr. Jack Rusk calls it \"a bookkeeping delay\"."
   },
   "epilogue": "Jack Rusk did not strike oil until November.",
-  "turn": 7
+  "turn": 10
  },
  {
   "id": "sm_robbery_payday",
@@ -97783,7 +97803,7 @@
     "say": [
      [
       "clyde",
-      "He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.",
+      "He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.",
       {
        "any": true
       }
@@ -97865,7 +97885,7 @@
       "clyde",
       "There are two guards with shotguns. Keep behind the tower.",
       {
-       "floyd": "There are two guards with shotguns. The miners haven't got a dollar, and the company is still scared of them. I've seen that before.",
+       "floyd": "There are two guards with shotguns. The miners don't have a dollar, and the company is still scared of them. I've seen that before.",
        "any": true
       }
      ]
@@ -98148,7 +98168,7 @@
     "lines": [
      [
       "leo",
-      "Don't shoot! I haven't got a gun!"
+      "Don't shoot! I don't have a gun!"
      ],
      [
       "clyde",
@@ -98685,7 +98705,7 @@
      ],
      [
       "stan",
-      "You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I mended them."
+      "You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I fixed them."
      ],
      [
       "bonnie",
@@ -99049,7 +99069,7 @@
      ],
      [
       "clem",
-      "(Whispers.) There were, until March. I've been meaning to mend them."
+      "(Whispers.) There were, until March. I've been meaning to fix them."
      ],
      [
       "rooker",
@@ -99064,7 +99084,7 @@
     "options": [
      {
       "id": "sheriff",
-      "text": "\"Boss, the sheriff's at the front door! Get out at the back!\"",
+      "text": "\"Boss, the sheriff's at the front door! Get out the back way!\"",
       "goto": "rook_flour"
      },
      {
@@ -99087,7 +99107,7 @@
      ],
      [
       "clem",
-      "(Loudly.) Straight on, boss, and pull the big handle!"
+      "(Loudly.) Straight ahead, boss, and pull the big handle!"
      ],
      [
       "rooker",
@@ -108521,7 +108541,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The Kilgore Drillers Bank does not allow cameras inside any more.",
+  "epilogue": "The Kilgore Drillers Bank does not allow cameras inside anymore.",
   "stages": [
    {
     "type": "dialogue",
@@ -109252,7 +109272,7 @@
     "test": "time<900"
    }
   ],
-  "epilogue": "The Dove Players have a new play, and they do not use real names in it any more.",
+  "epilogue": "The Dove Players have a new play, and they do not use real names in it anymore.",
   "stages": [
    {
     "type": "dialogue",
@@ -110321,7 +110341,7 @@
      },
      {
       "id": "leave",
-      "text": "\"Don't go back. There's a train tonight. Start again somewhere else.\"",
+      "text": "\"Don't go back. There's a train tonight. Start over somewhere else.\"",
       "goto": "leave",
       "effects": {
        "flags": {
@@ -113050,7 +113070,7 @@
      ],
      [
       "cole_sutter",
-      "Then I can't do this tonight. Stop everything, and mend that telephone! I need to speak to the governor!"
+      "Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!"
      ]
     ],
     "checkpoint": true,
@@ -113286,7 +113306,7 @@
     "say": [
      [
       "magda",
-      "Augusta sent you? No. I don't walk on the wire any more. I fell once. I'm a window cleaner now."
+      "Augusta sent you? No. I don't walk on the wire anymore. I fell once. I'm a window cleaner now."
      ],
      [
       "bonnie",
@@ -113641,7 +113661,7 @@
      ],
      [
       "augusta_bell",
-      "It's true. It wasn't enough to pay everybody, and I didn't know whom to pay first. So I hid it and said nothing. I'm ashamed of it."
+      "It's true. It wasn't enough to pay everybody, and I didn't know who to pay first. So I hid it and said nothing. I'm ashamed of it."
      ]
     ],
     "checkpoint": true,
@@ -119424,7 +119444,7 @@
      },
      {
       "id": "call",
-      "text": "Shout, \"Go home!\", as if you were calling a dog, so Clyde knows he must not come",
+      "text": "Shout, \"Go home!\", as if you were calling a dog, so Clyde knows not to come",
       "effects": {
        "flags": {
         "st_called_him_off": true
@@ -120559,7 +120579,7 @@
    "afterDay": 108
   },
   "history": "Bonnie was in jail at Kaufman for about two months. In June 1932 the grand jury decided that she did not have to stand trial, and she went home. The lemonade, the guests and Clyde in the bean field are invented.",
-  "blurb": "Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she must stand trial.",
+  "blurb": "Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she has to stand trial.",
   "setup": {
    "hour": 15,
    "weather": "heat",
@@ -126892,7 +126912,7 @@
     "options": [
      {
       "id": "back",
-      "text": "Go round to the back of the house and look",
+      "text": "Go around to the back of the house and look",
       "goto": "alley",
       "effects": {
        "flags": {
@@ -128337,7 +128357,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Mr. Tuttle must not photograph anything that shows that Clyde and Bonnie are here. While his head is under the camera cloth, he only sees what is in front of the camera.",
+    "prompt": "Do not let Mr. Tuttle photograph anything that shows that Clyde and Bonnie are here. While his head is under the camera cloth, he only sees what is in front of the camera.",
     "options": [
      {
       "id": "trust",
@@ -128902,7 +128922,7 @@
       "st_shirts_counted": true
      }
     },
-    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. She must not see how many people live here",
+    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. Do not let her see how many people live here",
     "spawn": [
      {
       "key": "w1",
@@ -138259,7 +138279,7 @@
      "snap": "road"
     },
     "timeLimit": 80,
-    "objective": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody must lead her",
+    "objective": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her",
     "checkpoint": true,
     "arriveLate": true,
     "onFail": {
@@ -140391,7 +140411,7 @@
      },
      {
       "id": "plain",
-      "text": "Put in no note. If the guards find it, they must not learn anything",
+      "text": "Put in no note. If the guards find it, they will learn nothing",
       "effects": {
        "flags": {}
       }
@@ -147121,7 +147141,7 @@
    {
     "type": "interact",
     "key": "ivy_truck",
-    "prompt": "Get down in the dirt and mend the hub",
+    "prompt": "Get down in the dirt and fix the hub",
     "objective": "Repair the wheel. The others lift the truck while Clyde works under it",
     "hold": 6,
     "say": [
@@ -151242,7 +151262,7 @@
     "timeLimit": 150,
     "music": "tension",
     "checkpoint": true,
-    "objective": "Go to Mr. Purvis's house behind the feed store. The three strangers on the hotel porch are policemen, and they must not see you",
+    "objective": "Go to Mr. Purvis's house behind the feed store. The three strangers on the hotel porch are policemen. Stay out of their sight",
     "failIf": [
      {
       "detected": true
@@ -152405,7 +152425,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Rosa must not notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?",
+    "prompt": "Do not let Rosa notice that you are leaving for ever, and the policeman at the counter is listening. What does Bonnie answer?",
     "options": [
      {
       "id": "sure",
@@ -152530,7 +152550,7 @@
     "timeLimit": 210,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+    "objective": "Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
     "noise": {
      "loud": 9,
      "quiet": 6

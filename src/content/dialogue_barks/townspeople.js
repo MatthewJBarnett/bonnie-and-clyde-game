@@ -398,7 +398,7 @@ My whole garden's blown away. There's only hard ground left.
 The ice man's sold everything. There won't be any more until tomorrow.
 It's too hot to walk. I'm going to sit down for a while.
 It was still ninety degrees at midnight.
-Have you got any water? I feel dizzy.
+Do you have any water? I feel dizzy.
 Don't touch that car. The metal will burn your hand.
 I've never known it as hot as this.
 The dogs are all asleep under the porch.
@@ -555,7 +555,7 @@ Don't shake my hand. It's covered in grease.
 I'm on my lunch break. I have ten minutes left.
 > greet who:banker
 I'm sorry, I'm late for a meeting.
-People here won't say hello to me any more. I work at a bank.
+People here won't say hello to me anymore. I work at a bank.
 Do you own property in this town?
 > greet who:waitress
 My feet hurt. I have to stand all day in this job.

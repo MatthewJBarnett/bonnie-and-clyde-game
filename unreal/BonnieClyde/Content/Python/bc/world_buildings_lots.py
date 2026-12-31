@@ -254,6 +254,8 @@ SITES = {
     'kilgore_well_10': ('kilgore_well', 996, 738, 0, 16.0, 16.0, 'kilgore'),
     'kilgore_well_11': ('kilgore_well', 1024, 737, 180, 16.0, 16.0, 'kilgore'),
     'kilgore_well_12': ('kilgore_well', 1001, 917, 270, 16.0, 16.0, 'kilgore'),
+    'kilgore_camp_01': ('tent_camp', 906, 790, 0, 14.0, 13.0, 'kilgore'), 'kilgore_camp_02': ('tent_camp', 908, 888, 90, 14.0, 13.0, 'kilgore'), 'kilgore_camp_03': ('tent_camp', 1022, 893, 180, 14.0, 13.0, 'kilgore'),
+    'kilgore_camp_04': ('tent_camp', 1042, 810, 270, 14.0, 13.0, 'kilgore'),
     # The smallest jail in the game, of 1909, and the depot of the Cotton Belt, by which Grapevine lived.
     'grapevine_calaboose': ('calaboose', -622, 80, 0, 4.0, 5.5, 'grapevine'), 'grapevine_depot': ('cotton_belt', -612, 104, 0, 76.0, 36.0, 'grapevine'),
     # Two railroads crossed at Gibsland and made the town.

@@ -294,7 +294,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   go(R('west_dallas_store',-40),'Walk to Nell\'s store',{onFoot:true,music:'tension'}),
   st('photograph',{at:F('west_dallas_store',0,0),objective:'Look at the window carefully before you go in',say:`clyde: The lamp is on. But the curtain is closed, and Nell never closes that curtain. Something is wrong.`}),
   pick('The police may be in the house.',[
-   ['back','Go round to the back of the house and look','alley',{st_lamp_alley:true}],
+   ['back','Go around to the back of the house and look','alley',{st_lamp_alley:true}],
    ['knock','Go to the front door and knock. Nell is a friend','porch',{st_lamp_porch:true}]]),
   label('alley'),st('sneak',{at:B('west_dallas_store',2,4),detectors:['yard_man'],objective:'Go to the back of the house without the policeman in the yard seeing you',failIf:[{detected:true}],onFail:{flags:{st_lamp_alley:false}},failGoto:'trap',spawn:[ped('yard_man','deputy',B('west_dallas_store',-7,8),{name:'Deputy',behavior:'guard',faction:'police'})]}),jump('trap'),
   label('porch'),go(F('west_dallas_store',0,2),'Go up to the front door',{onFoot:true}),

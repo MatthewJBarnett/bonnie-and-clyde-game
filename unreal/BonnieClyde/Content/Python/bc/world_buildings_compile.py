@@ -33,18 +33,18 @@ YARD = {
     'dust_drift_wall': (6.0, 1.6, 1.1), 'plough_buried': (1.5, 1.0, 0.7), 'fence_buried': (2.5, 0.3, 0.6), 'neon_sign_post': (1.2, 0.5, 5.5), 'biplane': (9.4, 7.0, 3.0), 'windsock': (0.5, 0.5, 7.0), 'beacon_tower': (3.0, 3.0, 15.0), 'prison_fence': (5.6, 0.2, 3.6), 'guard_tower': (3.0, 3.0, 9.0),
     'prison_gate': (5.5, 0.4, 3.8), 'bell_post': (0.8, 0.8, 3.0), 'water_tower_small': (4.0, 4.0, 12.0), 'dog_pen': (4.0, 3.0, 2.0), 'truck_scale': (3.0, 5.0, 0.15), 'grain_heap': (5.0, 5.0, 2.0), 'silo_steel': (5.0, 5.0, 9.0), 'headframe': (6.0, 8.0, 18.0), 'chat_pile': (14.0, 14.0, 9.0), 'mine_cart': (1.0, 1.6, 1.2),
     'rail_narrow': (0.8, 12.0, 0.1), 'timber_stack': (4.0, 1.6, 1.4), 'crate_stack': (1.5, 1.0, 1.5), 'crate': (0.9, 0.7, 0.65), 'barrel': (0.62, 0.62, 0.9), 'oil_derrick': (6.5, 6.5, 24.0), 'pump_jack': (1.6, 5.0, 4.0), 'oil_tank_wood': (5.0, 5.0, 3.6), 'pipe_stack': (1.6, 6.0, 1.0), 'mud_pit': (5.0, 4.0, 0.2),
-    'boiler_steam': (1.6, 4.0, 3.2), 'gas_flare': (0.6, 0.6, 7.0), 'mud_ground': (12.0, 15.0, 0.1), 'pipe_line': (0.6, 10.0, 0.15), 'track_open': (2.8, 10.0, 0.4), 'bumper_post': (2.5, 2.4, 2.0), 'boxcar': (3.0, 13.7, 4.4), 'baggage_cart': (1.4, 3.3, 1.7), 'crossbuck': (1.2, 0.3, 3.6), 'semaphore': (1.7, 0.9, 7.9), 'switch_stand': (0.8, 0.8, 2.4), 'cotton_bale': (1.4, 0.8, 0.8), 'dock_pier': (3.0, 9.0, 0.6), 'mooring_post': (0.35, 0.35, 1.1), 'net_rack': (2.4, 0.5, 1.8), 'hitching_rail': (2.4, 0.2, 1.1), 'grave_marker': (0.6, 0.2, 0.9), 'dead_tree': (1.0, 1.0, 7.0), 'well': (1.5, 1.5, 2.4),
+    'boiler_steam': (1.6, 4.0, 3.2), 'gas_flare': (0.6, 0.6, 7.0), 'tent_pup': (2.1, 3.9, 1.3), 'mud_ground': (12.0, 15.0, 0.1), 'mud_ruts': (3.2, 10.0, 0.1), 'truck_oil': (2.3, 6.8, 2.7), 'pipe_line': (0.6, 10.0, 0.15), 'track_open': (2.8, 10.0, 0.4), 'bumper_post': (2.5, 2.4, 2.0), 'boxcar': (3.0, 13.7, 4.4), 'baggage_cart': (1.4, 3.3, 1.7), 'crossbuck': (1.2, 0.3, 3.6), 'semaphore': (1.7, 0.9, 7.9), 'switch_stand': (0.8, 0.8, 2.4), 'cotton_bale': (1.4, 0.8, 0.8), 'dock_pier': (3.0, 9.0, 0.6), 'mooring_post': (0.35, 0.35, 1.1), 'net_rack': (2.4, 0.5, 1.8), 'hitching_rail': (2.4, 0.2, 1.1), 'grave_marker': (0.6, 0.2, 0.9), 'dead_tree': (1.0, 1.0, 7.0), 'well': (1.5, 1.5, 2.4),
     'tumbleweed': (0.7, 0.7, 0.6), 'ranch_gate': (6.0, 0.4, 4.6), 'water_tank_stock': (3.0, 3.0, 0.8), 'corral_panel': (3.6, 0.2, 1.6), 'cattle_chute': (1.2, 3.2, 1.8), 'log_pile': (6.0, 3.2, 2.4), 'sawdust_heap': (6.0, 6.0, 3.2), 'burner_teepee': (6.0, 6.0, 11.0), 'kiln_rotary': (3.4, 14.0, 5.5), 'smokestack': (2.6, 2.6, 28.0),
     'silo_concrete': (6.5, 6.5, 18.0), 'sack_stack': (1.1, 0.8, 0.7), 'crane_derrick': (3.0, 3.0, 12.0), 'stone_blocks': (3.0, 2.0, 1.4), 'conveyor': (1.2, 8.0, 3.0), 'ferris_wheel': (4.0, 13.0, 15.0), 'carousel': (9.0, 9.0, 5.0), 'market_stall': (2.5, 1.5, 2.3), 'flag_pole': (0.3, 0.3, 9.0), 'ticket_booth': (1.4, 1.4, 2.6),
     'radio_mast': (3.0, 3.0, 60.0), 'guy_anchor': (0.6, 0.6, 0.5), 'water_barrel': (0.7, 0.7, 1.0), 'soup_table': (2.4, 0.9, 0.8), 'tent_revival': (18.0, 24.0, 7.0), 'banner_post': (5.0, 0.3, 4.0), 'picnic_table': (1.8, 1.6, 0.8), 'swing_frame': (3.5, 1.6, 2.6), 'merry_go_round': (2.6, 2.6, 1.0), 'log_bench': (2.0, 0.5, 0.5),
     'dance_platform': (12.0, 11.0, 0.5), 'string_lights': (10.0, 0.1, 3.2), 'dog_house': (0.9, 1.2, 0.9), 'mash_barrels': (1.4, 0.7, 1.0), 'jug_row': (0.9, 0.25, 0.3), 'cotton_wagon': (2.2, 4.4, 2.4), 'mule_post': (0.4, 0.4, 1.3), 'suction_pipe': (0.8, 0.8, 5.0), 'hide_frame': (1.4, 0.3, 1.7), 'trap_rack': (1.4, 0.4, 1.5),
     'icebox_yard': (1.2, 0.7, 1.0), 'state_line_sign': (1.6, 0.2, 2.6), 'lantern_post': (0.2, 0.2, 2.0), 'barbecue_pit': (1.8, 1.0, 1.1), 'billboard': (7.6, 0.8, 5.4), 'street_lamp': (0.5, 0.5, 5.0), 'notice_board': (1.6, 0.3, 2.2), 'saw_table': (3.0, 1.4, 1.1), 'mine_shaft_collar': (3.0, 3.0, 3.5), 'trunk': (0.95, 0.55, 0.6), 'hand_truck': (0.5, 0.5, 1.3),
 }
-FLAT = {'truck_scale', 'rail_narrow', 'mud_pit', 'dance_platform', 'string_lights', 'laundry_line', 'dust_drift_wall', 'porch_swing', 'banner_post', 'dock_pier', 'tent_revival', 'corral_panel', 'mud_ground', 'pipe_line', 'track_open'}
+FLAT = {'truck_scale', 'rail_narrow', 'mud_pit', 'dance_platform', 'string_lights', 'laundry_line', 'dust_drift_wall', 'porch_swing', 'banner_post', 'dock_pier', 'tent_revival', 'corral_panel', 'mud_ground', 'mud_ruts', 'pipe_line', 'track_open'}
 # What other things stand on.
-UNDER = {'mud_ground', 'pipe_line', 'track_open'}
+UNDER = {'mud_ground', 'mud_ruts', 'pipe_line', 'track_open'}
 # What lies along the slope: length, and how high its zero (the top of the rail) is above the ground.
-ALONG = {'track_open': (10.0, 0.28), 'bumper_post': (2.4, 0.28), 'boxcar': (13.7, 0.28), 'pipe_line': (10.0, 0.0)}
+ALONG = {'track_open': (10.0, 0.28), 'bumper_post': (2.4, 0.28), 'boxcar': (13.7, 0.28), 'pipe_line': (10.0, 0.0), 'mud_ruts': (10.0, 0.0)}
 _ground = []
 
 
@@ -358,6 +358,9 @@ def world(progress=None):
             w, d, _ = YARD.get(p['n'], (0.6, 0.6, 1.0))
             q = quad(p['x'], p['y'], w, d, p['yaw'], -0.05)
             p['q'] = q
+            if p['n'] == 'mud_ruts' and any(lots_.overlap(q, o.quad()) for i in (-1, 0, 1) for j in (-1, 0, 1) for o in cells.get((int(p['x'] // 40) + i, int(p['y'] // 40) + j), ())):
+                # Nobody drives through a house.
+                continue
             if not p['hand'] and p['n'] not in UNDER:
                 near = [o for i in (-1, 0, 1) for j in (-1, 0, 1) for o in cells.get((int(p['x'] // 40) + i, int(p['y'] // 40) + j), ())]
                 if any(lots_.overlap(q, o.quad(porch=p['n'] != 'porch_swing')) for o in near) or any(lots_.overlap(q, k['q']) for k in kept if k['n'] not in UNDER):

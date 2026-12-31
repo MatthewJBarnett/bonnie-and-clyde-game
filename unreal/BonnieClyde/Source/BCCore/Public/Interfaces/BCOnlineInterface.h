@@ -150,6 +150,8 @@ public:
 	virtual FString GetStatusText() const PURE_VIRTUAL(UBCOnlineServiceBase::GetStatusText, return FString(););
 	/** Why the last attempt failed. Cleared by the next one. */
 	virtual FString GetError() const PURE_VIRTUAL(UBCOnlineServiceBase::GetError, return FString(););
+	/** For the first page and the telephone: "31 December, 8:05 (8E4EA3)". The same on two computers when they have the same version. */
+	virtual FString GetVersionText() const PURE_VIRTUAL(UBCOnlineServiceBase::GetVersionText, return FString(););
 	/** Everybody with a place, also those who are reconnecting. */
 	virtual void GetCrew(TArray<FBCCrewMember>& Out) const PURE_VIRTUAL(UBCOnlineServiceBase::GetCrew, );
 

@@ -23,8 +23,10 @@ const range=t=>{const s=(t||'').toLowerCase().replace("new year's eve",'31 decem
 // When each person of the gang is free to be on screen. Anything outside needs a story reason.
 const FREE={bonnie:[[-800,48],[108,999]],buck:[[386,508]],blanche:[[386,508]],wd_jones:[[298,560]],raymond:[[-800,275],[686,728]],henry_methvin:[[686,999]]};
 
+// Missions in which Bonnie cannot be played may lie in the weeks when she is in jail.
+const ALONE=m=>{const c=m.cast||m.requires?.cast;return Array.isArray(c)&&c.length>0&&!c.includes('bonnie')};
 const setBy=new Map(),readBy=new Map(),put=(M,k,id)=>M.set(k,(M.get(k)||new Set()).add(id));
-for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.type==='minigame')put(setBy,`${m.id}_lost_${s.game}`,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
+for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.type==='minigame')put(setBy,`${m.id}_lost_${s.game}`,m.id);for(const s of m.stages)if(s.desk)for(const k of['file_left','file_took','file_changed','file_planted','file_empty'])put(setBy,k,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
 
 for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set(),warns=new Set(),lab=new Map();
  S.forEach((s,i)=>{if(s.type==='label'){if(lab.has(s.name))errs.add('duplicate label '+s.name);lab.set(s.name,i)}});
@@ -60,7 +62,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
    // failGoto: failing here is a turn in the story, so that road is walked too
    if(s.failGoto){if(!lab.has(s.failGoto))errs.add(`${W} failGoto has no label ${s.failGoto}`);else todo.push({i:lab.get(s.failGoto),keys,fl,last,n:n+1,cur})}
    if(s.type==='jump'){const to=lab.get(s.to);if(to==null){errs.add(`${W} no label ${s.to}`);break}const k=s.if?.flag;if(!s.if){i=to;continue}if(!k){errs.add(`${W} jump.if must be {flag:'name'}`);break}
-    if(k in fl||mine(k)){i=fl[k]?to:i+1;continue}todo.push({i:to,keys,fl:{...fl,[k]:true},last,n:n+1,cur});fl={...fl,[k]:false};i++;continue}
+    if(k in fl||mine(k)&&!k.startsWith('file_')){i=fl[k]?to:i+1;continue}todo.push({i:to,keys,fl:{...fl,[k]:true},last,n:n+1,cur});fl={...fl,[k]:false};i++;continue}
    // onFail: losing this task sets flags and the story goes on with the next stage (docs/unreal/INTEGRATION.md)
    if(s.onFail)todo.push({i:i+1,keys,fl:{...fl,...s.onFail.flags},last,n:n+1,cur});
    if(s.type==='minigame'&&lastRead[`${m.id}_lost_${s.game}`]>i)todo.push({i:i+1,keys,fl:{...fl,[`${m.id}_lost_${s.game}`]:true},last,n:n+1,cur});
@@ -83,7 +85,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
  if(m.kind==='side'){if(!R)warns.add('no date it can read: '+m.date);else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
    if(b!=null&&b<R[0])errs.add(`beforeDay ${b} is before its own date`);
-   if(R[1]<=48||R[0]>=108||a>=108);else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
+   if(R[1]<=48||R[0]>=108||a>=108||ALONE(m));else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
    for(const c of new Set([...(m.setup?.companions||[]),...spawns(m).filter(q=>FREE[q.preset]).map(q=>q.preset)]))if(FREE[c]&&!FREE[c].some(([x,y])=>R[1]>=x&&R[0]<=y))errs.add(`${c} cannot be here in ${m.date}`);
    for(const q of m.requires.missions||[]){const p=byId.get(q),r=range(p?.date);if(r&&r[0]>R[1])errs.add(`needs ${q}, which happens later (${p.date})`)}}}
  const seen=new Set();(function up(id){if(seen.has(id))return;seen.add(id);for(const q of byId.get(id)?.requires?.missions||[]){if(q===m.id)errs.add('requires itself through '+id);up(q)}})(m.id);

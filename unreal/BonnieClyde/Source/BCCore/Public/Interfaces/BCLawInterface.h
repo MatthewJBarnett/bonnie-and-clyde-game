@@ -124,7 +124,9 @@ enum class EBCJailChoice : uint8
 	Window,
 	CallOut,
 	/** At the window: a rope from the bars to a friend's car. */
-	TieRope
+	TieRope,
+	/** No to somebody outside who wants to help. */
+	StayAway
 };
 
 /** How far the papers of an arrest have come. */
@@ -234,6 +236,8 @@ struct BCCORE_API FBCJailState
 	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bWatched = false;
 	/** At the window, with a friend's car close enough for a rope. */
 	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bCar = false;
+	/** Somebody the computer plays is on the way to help. Empty when nobody is, or when it is too late to say no. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Helper;
 };
 
 /** A telephone line that is down, and when the lineman comes. */

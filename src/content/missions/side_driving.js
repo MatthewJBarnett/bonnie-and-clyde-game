@@ -35,7 +35,7 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
    {id:'wires',text:"Clyde doesn't need a key",goto:'wires'}]},
   label('charm'),
   {type:'dialogue',with:'valet',lines:[
-   ['bonnie',"Please bring me the key to my husband's roadster. It's the cream one. He's sick, and I have to drive him home.",{any:"Please bring me the key to Mr. Hargrove's roadster. It's the cream one. He's sick, and I have to drive him home.",nelson:"Give me the key to the cream roadster. It's mine. What, I don't look like I could own it?",ma_barker:"Young man, bring me the key to my son's car. It's the cream one. He's sick, and I have to take him home.",as:'owner',dillinger:"Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's sick, and his wife asked me to drive him home.",kelly:"Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",st_clair:"The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent round."}],
+   ['bonnie',"Please bring me the key to my husband's roadster. It's the cream one. He's sick, and I have to drive him home.",{any:"Please bring me the key to Mr. Hargrove's roadster. It's the cream one. He's sick, and I have to drive him home.",nelson:"Give me the key to the cream roadster. It's mine. What, I don't look like I could own it?",ma_barker:"Young man, bring me the key to my son's car. It's the cream one. He's sick, and I have to take him home.",as:'owner',dillinger:"Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's sick, and his wife asked me to drive him home.",kelly:"Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody I was here.",st_clair:"The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent over."}],
    ['valet',"That is Mr. Hargrove's car, madam. He told me his wife was away in Galveston.",{any:"That is Mr. Hargrove's car. He told me he was staying here alone."}],
    ['bonnie','Then he lied to you.',{any:true,as:'owner'}],
    ['valet',"I don't believe you, madam, but Mr. Hargrove has never been polite to me. The key is in the car. Please go before he comes down.",{any:"I don't believe you, but Mr. Hargrove has never been polite to me. The key is in the car. Please go before he comes down."}]]},
@@ -46,18 +46,18 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
   {type:'steal',vehicle:'buick',deliver:'west_dallas_scrap',objective:'Take the roadster over the viaduct to Tully',checkpoint:true,failIf:[{vehicleDestroyed:'buick'}],
    say:[['clyde',"This car has an eight-cylinder engine. It's worth a lot more than Tully is paying us.",{any:true,nelson:"This car has an eight-cylinder engine. Listen to it! I'd like to keep this one.",buck:'This car has an eight-cylinder engine. My brother Clyde would never want to give it back.'}]]},
   {type:'dialogue',with:'tully',lines:[['tully','Good work. Now I need the Packard from behind the Blue Lantern. Be careful, because the owner has a driver who stays with the car.'],['clyde','Who owns the Packard, Tully?',{any:true,nelson:'Who owns the Packard, Tully? Tell me now, before I lose my temper.'}],['tully',"He works for the city. I don't want to say more than that."]]},
-  {type:'goto',at:'dallas_speakeasy',radius:40,objective:'Go to the Blue Lantern and park a little way off',checkpoint:true,spawn:[
+  {type:'goto',at:'dallas_speakeasy',radius:40,objective:'Go to the Blue Lantern and park a short distance away',checkpoint:true,spawn:[
     car('packard','packard',road('dallas_speakeasy',-16,-12),{locked:true,color:0x0c0c0e}),
     ped('wheelman','deputy','Officer Burl Stacey',road('dallas_speakeasy',-10,-9),{behavior:'guard',weapon:'revolver'}),
     ped('bouncer','gangster','Neck Hollis','dallas_speakeasy',{behavior:'guard',weapon:'revolver'})]},
   {type:'choice',prompt:'The Packard\'s driver is a policeman, asleep at the wheel with the window down. The doorman of the Blue Lantern is watching you.',timeLimit:20,options:[
    {id:'round',text:'Wake the driver and tell him that the captain wants him inside',goto:'ask_him',effects:{flags:{dr_told_stacey:true}}},
-   {id:'wash',text:'Pretend that you were hired to wash the car',goto:'wash'}]},
+   {id:'wash',text:'Pretend you were hired to wash the car',goto:'wash'}]},
   label('ask_him'),
   {type:'dialogue',with:'wheelman',lines:[['wheelman','The captain wants me inside? All right. Please watch the car for me.'],['clyde',"I'll stay right here with it.",{any:true}]]},
   jump('in_packard'),
   label('wash'),
-  {type:'collect',keys:['pk_bucket','pk_rag'],objective:'Pretend to wash the car. Get the bucket from the alley and the rag from the washing line',spawn:[{key:'pk_bucket',type:'pickup',item:'milk_can',label:'A bucket',at:road('dallas_speakeasy',-24,-10),quest:true},{key:'pk_rag',type:'pickup',item:'bandana',label:'A rag',at:road('dallas_speakeasy',-6,-14),quest:true}],say:[['bouncer','Wash the wheels too. The captain gets angry if the wheels are dirty.'],['wheelman','(With his eyes closed.) Don\'t scratch the paint.'],['bonnie','Could you get out for a few minutes, Officer? I have to wash the inside too.',{any:true}],['wheelman','All right. I\'ll be in the bar.']]},
+  {type:'collect',keys:['pk_bucket','pk_rag'],objective:'Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline',spawn:[{key:'pk_bucket',type:'pickup',item:'milk_can',label:'A bucket',at:road('dallas_speakeasy',-24,-10),quest:true},{key:'pk_rag',type:'pickup',item:'bandana',label:'A rag',at:road('dallas_speakeasy',-6,-14),quest:true}],say:[['bouncer','Wash the wheels too. The captain gets angry if the wheels are dirty.'],['wheelman','(With his eyes closed.) Don\'t scratch the paint.'],['bonnie','Could you get out for a few minutes, Officer? I have to wash the inside too.',{any:true}],['wheelman','All right. I\'ll be in the bar.']]},
   label('in_packard'),
   {type:'dialogue',lines:[['bonnie',"That driver was a policeman, Clyde. I think this is a police captain's car.",{any:"That driver was a policeman. I think this is a police captain's car.",bonnie:"That driver was a policeman, {other}. I think this is a police captain's car.",nelson:"That driver was a cop, so this must be a captain's car. Now I want to steal it even more."}],['clyde',"Tully should have told us that. We'll take it anyway.",{any:true,if:{party:2},dillinger:"Good. The police won't stop a car that belongs to their own captain.",ma_barker:"Tully should have told us that. I'll have a word with that man when we get back."}]]},
   {type:'minigame',game:'hotwire',opts:{difficulty:2,vehicle:'packard'},objective:'Wire the Packard'},
@@ -70,11 +70,11 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
    ['clyde',"So this is Captain Teller's car? Why does he want to kill you?",{any:true,st_clair:"So this is Captain Teller's car? I told the newspapers in New York about captains like him. Why does he want to kill you?",ma_barker:'Captain Teller did this to you? You poor man! Why does he want to kill you?',nelson:"So this is Captain Teller's car? I hate cops like that. Why does he want to kill you?"}],
    
    ['arlo',"Because I know about his bribes. Captain Teller makes businesses pay him every Tuesday. The Blue Lantern pays fifty dollars, the pawn shop pays fifteen, and the barber pays ten. I remember four years of payments, with all the dates."],
-   ['clyde','Has he collected the money for this week yet?',{any:true}],['arlo','No, he was just about to start. He never gets out of the car. He dips the headlights, and somebody brings out an envelope. If we go in his car, they\'ll think we\'re him, and we\'ll have the envelopes as proof.']]},
-  {type:'collect',keys:['env_a','env_b','env_c','env_d'],timeLimit:270,music:'tension',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],objective:'Collect Captain Teller\'s bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope',onFail:{flags:{dr_teller_taxi:true}},
+   ['clyde','Has he collected the money for this week yet?',{any:true}],['arlo','No, he was just about to start. He never gets out of the car. He flashes the headlights, and somebody brings out an envelope. If we go in his car, they\'ll think we\'re him, and we\'ll have the envelopes as proof.']]},
+  {type:'collect',keys:['env_a','env_b','env_c','env_d'],timeLimit:270,music:'tension',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],objective:'Collect Captain Teller\'s bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope',onFail:{flags:{dr_teller_taxi:true}},
    spawn:[pick('env_a','registered_mail',road('dallas_pawn',4,14),'Envelope from the pawn shop: $15'),pick('env_b','registered_mail',road('dallas_barber',4,14),'Envelope from the barber: $12.25'),pick('env_c','registered_mail',road('dallas_market',6,24),'Envelope from the market: $20'),pick('env_d','registered_mail',road('dallas_jazz',4,16),'Envelope from the Jazz Hall: $25')].map(p=>({...p,quest:true})),
-   say:L(`arlo: Dip the headlights twice. That's his signal. Now somebody will bring out the envelope.
-A voice in a doorway: This is all that I can pay you this week, Captain. My son has been sick.
+   say:L(`arlo: Flash the headlights twice. That's his signal. Now somebody will bring out the envelope.
+A voice in a doorway: This is all I can pay you this week, Captain. My son has been sick.
 bonnie: These people can't afford this. Captain Teller has been robbing them for four years.
 > any`)},
   jump('taxi','dr_teller_taxi'),
@@ -115,7 +115,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
    {id:'back',text:'Take the money back to the people who paid it',goto:'give_back',effects:{flags:{dr_tuesday_returned:true},sympathy:6,opinions:{sol_adler:8,moses_tate:8,lila_fontaine:6}}},
    {id:'keep',text:'Keep the money',goto:'keep_it',effects:{flags:{dr_tuesday_kept:true},money:72,sympathy:-4}}]},
   label('give_back'),
-  {type:'race',checkpoints:[road('dallas_jazz',4,16),road('dallas_market',6,24),road('dallas_barber',4,14),road('dallas_pawn',4,14)],laps:1,rivals:[],inVehicle:true,timeLimit:260,failMessage:'Teller\'s men have come for the money.',objective:'Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope',music:'town',
+  {type:'race',checkpoints:[road('dallas_jazz',4,16),road('dallas_market',6,24),road('dallas_barber',4,14),road('dallas_pawn',4,14)],laps:1,rivals:[],inVehicle:true,timeLimit:260,failMessage:'Teller\'s men have come for the money.',objective:'Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope',music:'town',
    say:L(`A voice in a doorway: Captain Teller? You're giving me my money back? Why?
 bonnie: I'm not Captain Teller. It's your money. Buy something for your son.
 > any`)},
@@ -124,7 +124,7 @@ bonnie: I'm not Captain Teller. It's your money. Buy something for your son.
   {type:'deliver',vehicle:'packard',at:'west_dallas_scrap',objective:'Deliver the Packard to the scrapyard',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}]},
   {type:'dialogue',with:'tully',lines:[
    ['tully','That took you a long time. Was there anything in the car?'],['clyde',"There was a man under the seat, Tully. This is Captain Teller's car.",{any:true}],
-   ['tully',"I know. The word that I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."],
+   ['tully',"I know. The word I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."],
    ['bonnie','Next time, tell us who owns the car before we steal it.',{any:true,nelson:'Next time you tell me BEFORE I steal it, Tully!',st_clair:'I pay well for information, Tully. Next time, tell me who owns the car before we steal it.'}]],onDone:{flags:{dr_tully_paid:true}}}],
  rewards:{money:140,fame:4,items:{spare_plates:2},opinions:{tully_banks:10},places:{dallas_speakeasy:{guarded:true}},unlock:{flags:{dr_shopping_list_done:true}}},
  medals:[{id:'time',text:'Both cars delivered in under 16 minutes',test:'time<960'},{id:'paint',text:'Deliver the Packard almost undamaged',test:'vehicleHealth>80'},{id:'clean',text:'Nobody killed',test:'noKills'}],
@@ -155,7 +155,7 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
   label('money'),
   {type:'collect',keys:['money'],objective:'Pick up the envelope with Hattie\'s money',spawn:[pick('money','yoder_money',at('dallas_pawn',-1,1),"The Yoders' $360")]},
   {type:'enter',vehicle:'any',objective:'Get Hattie into a fast car',checkpoint:true},
-  {type:'goto',at:'grapevine_store',radius:16,inVehicle:true,timeLimit:240,failMessage:'You are too late. Nobody can be there before three any more.',objective:'Drive Hattie over the viaduct and north to Grapevine',music:'chase',failIf:[{dead:'hattie'}],
+  {type:'goto',at:'grapevine_store',radius:16,inVehicle:true,timeLimit:240,failMessage:'You are too late. Nobody can be there before three anymore.',objective:'Drive Hattie over the viaduct and north to Grapevine',music:'chase',failIf:[{dead:'hattie'}],
    say:[['hattie',"My husband Clem and I first made this trip in a wagon, in 1906. It took us nine days."],['clyde',"This will be quicker, ma'am. Are you all right back there?",{any:true,blanche:'This will be quicker, Mrs. Yoder. Please hold on to something.'}],['hattie','I\'m fine. Just get me there by three.']],
    spawn:[ped('pell','man_town','Mr. Lionel Tweed','grapevine_store'),car('pellcar','plymouth',road('grapevine_store',14,8),{color:0x1b2a22,locked:true})]},
   {type:'collect',keys:['pit_gas','pit_water','pit_oil'],timeLimit:45,onFail:{flags:{dr_slow_pit:true}},objective:'The car needs gasoline, water and oil. The attendant is asleep, so find them yourself, and quickly',checkpoint:true,spawn:[{key:'pit_gas',type:'pickup',item:'jerrycan',label:'Can of gasoline',at:at('grapevine_store',8,12),quest:true},{key:'pit_water',type:'pickup',item:'radiator_water',label:'Bucket for the radiator',at:at('grapevine_store',-7,12),quest:true},{key:'pit_oil',type:'pickup',item:'motor_oil',label:'Quart of oil',at:at('grapevine_store',2,16),quest:true}],say:[['hattie',"It's twenty-nine minutes past two already. Please hurry."]]},
@@ -168,7 +168,7 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
   label('tyre'),
   {type:'interact',at:road('grapevine_store',14,8),prompt:"Let the air out of Tweed's tires",hold:2,timeLimit:30,failMessage:'Mr. Tweed has come back to his car.',objective:"Flatten the tires on Mr. Tweed's Plymouth, so he cannot follow",say:[['pell',"Stop that! How am I supposed to get home?"]]},
   label('keep'),
-  {type:'goto',at:'enid_armory',radius:30,inVehicle:true,timeLimit:125,failMessage:'You are too late. Nobody can be there before three any more.',objective:'Cross the Red River and drive north past Enid',checkpoint:true,failIf:[{dead:'hattie'}],
+  {type:'goto',at:'enid_armory',radius:30,inVehicle:true,timeLimit:125,failMessage:'You are too late. Nobody can be there before three anymore.',objective:'Cross the Red River and drive north past Enid',checkpoint:true,failIf:[{dead:'hattie'}],
    say:[['hattie',"What did that man want?"],['bonnie','He works for the banker. He wanted to pay us to make you late.',{any:true,floyd:"He works for the banker. He wanted to pay us to make you late, ma'am, so the bank could take your store. I've seen banks do that to farmers."}],['hattie',"Then Mr. Crane never meant to let us keep the store. Please drive faster."]]},
   {type:'goto',at:'boise_bank',radius:12,timeLimit:120,failMessage:'It is three o\'clock, and the store belongs to the bank.',objective:'Get Hattie to the Cimarron State Bank',checkpoint:true,failIf:[{dead:'hattie'}],
    spawn:[res('crane','banker','Mr. Silas Crane','silas_crane','boise_bank'),res('clem','farmer','Clem Yoder','clem_yoder',at('boise_store',2,0))]},
@@ -181,7 +181,7 @@ const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme
    {id:'radio',text:'Drive to the radio station and ask them to announce the right time',goto:'radio',effects:{flags:{dr_clock_radio:true},sympathy:7}},
    {id:'gun',text:"Make Mr. Crane set his clock right, at gunpoint",goto:'gun',effects:{flags:{dr_clock_gun:true},heat:1.5,sympathy:2}}]},
   label('radio'),
-  {onFail:{flags:{dr_clock_gun:true,dr_clock_radio:false},heat:1},type:'goto',at:'radio_mast',radius:14,arriveLate:true,timeLimit:110,objective:'Race to the Border Radio Station, and be back before three',music:'chase',say:[['clyde',"If the radio announces the right time, Mr. Crane can't lie about it any more.",{any:true,nelson:"If the people at that radio station won't help us, I'll make them help us."}]],spawn:[ped('sparks','worker','Sparks Delgado',at('radio_mast',-2,1),{behavior:'work',resident:'sparks_delgado'})]},
+  {onFail:{flags:{dr_clock_gun:true,dr_clock_radio:false},heat:1},type:'goto',at:'radio_mast',radius:14,arriveLate:true,timeLimit:110,objective:'Race to the Border Radio Station, and be back before three',music:'chase',say:[['clyde',"If the radio announces the right time, Mr. Crane can't lie about it anymore.",{any:true,nelson:"If the people at that radio station won't help us, I'll make them help us."}]],spawn:[ped('sparks','worker','Sparks Delgado',at('radio_mast',-2,1),{behavior:'work',resident:'sparks_delgado'})]},
   jump('three','dr_clock_gun'),
   {type:'dialogue',with:'sparks',lines:[['sparks','You want me to announce the time? We only do that on the hour.'],['bonnie',"Please do it now. A banker in Boise City, Silas Crane, has set his clock forward so he can take a woman's store.",{any:true,kelly:"You may have read about me, but I haven't come to rob you. A banker in Boise City, Silas Crane, has set his clock forward so he can take a woman's store. Please announce the right time now."}],['sparks',"Silas Crane took my uncle's farm. I'll do it. Hold this wire for me while I switch off the music."]]},
   {type:'minigame',game:'hotwire',opts:{difficulty:1,label:'The wire to the mast'},objective:'Sparks is holding the switch. Connect the right wires, so he can interrupt the music'},
@@ -231,13 +231,13 @@ const m03={id:'sm_driving_03',title:'Flare Path',kind:'side',theme:'driving',dat
     pick('pot_a','flare_pot',at('enid_airfield',-6,-4),'Oil pot'),pick('pot_b','flare_pot',at('enid_airfield',0,-6),'Oil pot'),pick('pot_c','flare_pot',at('enid_airfield',7,-3),'Oil pot')]},
   jump('rough','dr_wes_rough'),
   {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',-90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:60,objective:'Light the west end of the strip',checkpoint:true,say:[['hattie','Light the west end first! That\'s where he\'ll come in!']]},
-  {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',0,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the middle',say:[['clyde','His engine has stopped.',{any:true}],['bonnie',"Then he's out of fuel, and he has to land now. Hurry!",{any:true,if:{party:2},blanche:"Then he's out of fuel, and he has to land now. Please God, help him. Hurry!"}]]},
+  {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',0,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the middle',say:[['clyde','His engine has stopped.',{any:true}],['bonnie',"Then he's out of fuel, and he has to land right now. Hurry!",{any:true,if:{party:2},blanche:"Then he's out of fuel, and he has to land right now. Please God, help him. Hurry!"}]]},
   {onFail:{flags:{dr_wes_rough:true}},type:'interact',at:at('enid_airfield',90,34),prompt:'Set and light the pot',hold:1.2,timeLimit:45,objective:'Light the east end'},
   jump('rough','dr_wes_rough'),
   {onFail:{flags:{dr_wes_rough:true}},type:'goto',at:at('enid_airfield',104,20),radius:14,inVehicle:true,timeLimit:50,objective:'Park with your headlights shining down the strip',say:[['bonnie','Turn the headlights on! Then he can see where the strip ends!',{any:true,nelson:"Turn the headlights on! If he can't see where the strip ends, he'll hit my car!"}]]},
   jump('rough','dr_wes_rough'),
   {type:'cutscene',title:'Down',shots:[
-   shot(at('enid_airfield',60,34),[0,1.4,9],at('enid_airfield',-90,34),5.5,[['clyde',"I can't hear the engine any more.",{any:true}],['bonnie',"He's gliding in without it.",{any:true}]],{fov:50}),
+   shot(at('enid_airfield',60,34),[0,1.4,9],at('enid_airfield',-90,34),5.5,[['clyde',"I can't hear the engine anymore.",{any:true}],['bonnie',"He's gliding in without it.",{any:true}]],{fov:50}),
    shot(at('enid_airfield',20,34),[10,2,7],at('enid_airfield',0,30),5.5,[['Wes Tolliver','I\'m down! I\'m alive! I had my eyes shut the whole time!']],{fov:38,move:[-1,0,0]})]},
   jump('ground'),
   label('rough'),
@@ -287,7 +287,7 @@ clyde: No, Rusk. You're going to pay them back.
 clyde: Rusk is going to finish the well! He says there's oil!
 > any
 Pastor Aune: He told us that too!`)},
-  {type:'dialogue',with:'aune',lines:L(`Pastor Aune: He has got away. Then we will go home and wait for him to find his oil.
+  {type:'dialogue',with:'aune',lines:L(`Pastor Aune: He got away. Then we will go home and wait for him to find his oil.
 bonnie: I'm sorry we hit you, Pastor.
 > any
 Pastor Aune: I am sorry we hit you, too.`)},
@@ -310,14 +310,14 @@ clyde: They want that money back. Hold on, I'm going to go faster.
 const TRACK=[at('kansas_racetrack',90,0),at('kansas_racetrack',58,-48),at('kansas_racetrack',-58,-48),at('kansas_racetrack',-90,0),at('kansas_racetrack',-58,48),at('kansas_racetrack',58,48)];
 const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',date:'July 1932',
  giver:{name:'Knuckles Doyle',preset:'gangster',location:'dallas_boxing',resident:'knuckles_doyle'},requires:{afterDay:122,heatMax:2},
- blurb:'Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come second on purpose.',
+ blurb:'Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come in second on purpose.',
  setup:{hour:14,weather:'clear'},
  spawn:[res('doyle','gangster','Knuckles Doyle','knuckles_doyle',at('dallas_boxing',2,1))],
  stages:[
   {type:'dialogue',with:'doyle',lines:[
    ['doyle',"I have a car in the next race at the County Fairground, and I need somebody fast to drive it. But I don't want you to win."],
-   ['clyde','You want me to lose on purpose?',{any:true,nelson:'You want me to LOSE?',as:'driver',dillinger:'You want me to lose on purpose? I used to play baseball, and I saw games that were fixed. Somebody always got hurt.'}],['doyle',"I want you to come second. If you do, I'll pay you a hundred and twenty dollars."],
-   ['bonnie','Who is going to win?',{any:true,ma_barker:'If my driver comes second, then who is going to win?'}],['doyle',"Mags Holloway. People call her the Magpie. She has won every race there for four years, so nobody will be surprised if she beats you."]]},
+   ['clyde','You want me to lose on purpose?',{any:true,nelson:'You want me to LOSE?',as:'driver',dillinger:'You want me to lose on purpose? I used to play baseball, and I saw games that were fixed. Somebody always got hurt.'}],['doyle',"I want you to come in second. If you do, I'll pay you a hundred and twenty dollars."],
+   ['bonnie','Who is going to win?',{any:true,ma_barker:'If my driver comes in second, then who is going to win?'}],['doyle',"Mags Holloway. People call her the Magpie. She has won every race there for four years, so nobody will be surprised if she beats you."]]},
   {type:'goto',at:'kansas_racetrack',radius:45,objective:'Drive to the County Fairground',checkpoint:true,spawn:[
     ped('mag','woman_town','Mags "Magpie" Holloway',at('kansas_racetrack',-12,66),{essential:true,resident:'mags_holloway'}),
     ped('vale','gangster','Eddie Vale',at('kansas_racetrack',14,66)),ped('lyle','worker','Sawdust Ames',at('kansas_racetrack',34,70),{behavior:'work'}),
@@ -325,7 +325,7 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
     car('racer','ford_v8_b400',at('kansas_racetrack',4,60),{color:0x8a1f1f}),car('magcar','buick_roadster',at('kansas_racetrack',-8,60),{color:0xf2f2ee,locked:true}),car('valecar','chevrolet_confederate',at('kansas_racetrack',16,60),{color:0x2a3f66,locked:true})]},
   {type:'dialogue',with:'mag',lines:[
    ['mag',"Please don't step on that black feather. It's mine. I wear it for luck when I race."],
-   ['clyde',"You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",{any:true,as:'driver',nelson:"You're the Magpie, aren't you? They say nobody has ever beaten you here. Nobody has ever beaten me, either."}],['mag',"That's true. I saw you drive in. You brake too late in the turns."],
+   ['clyde',"You're the Magpie, aren't you? I hear nobody has ever beaten you here.",{any:true,as:'driver',nelson:"You're the Magpie, aren't you? They say nobody has ever beaten you here. Nobody has ever beaten me, either."}],['mag',"That's true. I saw you drive in. You brake too late in the turns."],
    ['bonnie','I tell him that all the time.',{any:'Some people say that.',nelson:"I don't brake too late. Everybody else brakes too early.",ma_barker:'I say that all the time, but nobody listens to me.'}],['mag','Then be careful in turn two today. The ground is soft on the outside, and a car can slide off there.']]},
   {type:'enter',vehicle:'racer',objective:"Get into Doyle's Ford"},
   {onFail:{flags:{dr_magpie_back_row:true}},type:'race',checkpoints:TRACK,laps:1,rivals:['chevrolet_confederate'],timeLimit:130,objective:'Qualify for the race: drive one lap against Eddie Vale',music:'chase',checkpoint:true,say:[['mag','You\'re still braking too late!']]},
@@ -333,11 +333,11 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
   {type:'dialogue',with:'lyle',lines:[
    ['lyle',"Please don't hit me, Mr. Barrow! Mr. Doyle paid me to do it. I'm sawing through the Magpie's tie-rod, so she can't steer.",{any:"Please don't hit me! Mr. Doyle paid me to do it. I'm sawing through the Magpie's tie-rod, so she can't steer."}],
    ['clyde','But Doyle told me the Magpie was going to win.',{any:true,nelson:'But Doyle told me the Magpie was going to win! He lied to me!',st_clair:'Mr. Doyle told me the Magpie was going to win. I run a betting business myself, and I can see that he has fixed this race.'}],
-   ['lyle',"He lied to you. He has bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."],
+   ['lyle',"He lied to you. He bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."],
    ['bonnie','She could be killed!',{any:true,nelson:"She could be killed! I'm a driver too, and nobody should ever do that to a driver!"}],['lyle','Mr. Doyle said she was lucky and would be all right.']]},
   {type:'choice',prompt:"The Magpie's steering will break during the race. She does not know.",options:[
    {id:'warn',text:'Warn her, and race her fairly',goto:'warn',effects:{flags:{dr_magpie_warned:true},sympathy:4}},
-   {id:'quiet',text:"Say nothing, and come second for Doyle's money",goto:'quiet',effects:{flags:{dr_magpie_hurt:true},money:120,sympathy:-6}}]},
+   {id:'quiet',text:"Say nothing, and come in second for Doyle's money",goto:'quiet',effects:{flags:{dr_magpie_hurt:true},money:120,sympathy:-6}}]},
   label('warn'),
   {type:'dialogue',with:'mag',lines:[['mag',"He has sawed halfway through my tie-rod. I would have crashed. Thank you for telling me."],['mag',"I have a spare rod, and nine minutes to put it on. Then we'll race. Don't let me win because you feel sorry for me, Clyde Barrow.",{any:"I have a spare rod, and nine minutes to put it on. Then we'll race. Don't let me win because you feel sorry for me."}]]},
   {onFail:{flags:{dr_magpie_lost:true}},type:'race',checkpoints:TRACK,laps:3,rivals:['buick_roadster','chevrolet_confederate'],timeLimit:330,objective:'Beat the Magpie over three laps',music:'chase',checkpoint:true,
@@ -346,12 +346,12 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
   {type:'dialogue',with:'mag',lines:[['mag',"You beat me. Nobody has done that in four years."],['mag','Take my feather. You won it. But I want to race you again one day and win it back.']],onDone:{flags:{dr_magpie_feather:true},money:180}},
   jump('paid'),
   label('second'),
-  {type:'dialogue',with:'mag',lines:L(`mag: I won, and you came second. But Doyle bet on Eddie Vale, so he has lost all his money.
-clyde: You beat me fairly.
-> any: You beat us fairly.
+  {type:'dialogue',with:'mag',lines:L(`mag: I won, and you came in second. But Doyle bet on Eddie Vale, so he lost all his money.
+clyde: You beat me fair and square.
+> any: You beat us fair and square.
 > nelson: I hate losing. But you beat me fairly.
 > as: driver
-mag: Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again some time.`),onDone:{flags:{dr_magpie_feather:true},money:60}},
+mag: Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again sometime.`),onDone:{flags:{dr_magpie_feather:true},money:60}},
   label('paid'),
   {type:'escort',key:'pickle',at:road('kansas_racetrack',-96,30),timeLimit:75,checkpoint:true,music:'tension',objective:"Doyle's men are at the only gate, and they are looking for you. Walk out beside the old lady who has won first prize for her pickles. Everybody is looking at her",onFail:{flags:{dr_doyle_saw:true}},spawn:[ped('goon','gangster','Doyle bookmaker',road('kansas_racetrack',-60,24),{behavior:'guard',weapon:'bat',count:3,spread:7}),ped('fairgoer','woman_town','Lady with a prize pickle',road('kansas_racetrack',-30,20),{count:6,spread:12,behavior:'wander'}),ped('pickle','woman_town','Mrs. Ottoline Krebs, first prize',road('kansas_racetrack',-14,26),{essential:true})],say:[...[['doyle',"I lost four hundred dollars! Find that driver! Don't let anybody out!"]],['pickle','I won first prize for my pickles! Would you carry the jar for me? It\'s heavy.'],['goon_0','Wait a minute. Let me see your face.'],['pickle','Young man, put down that bat and let us through. We\'re carrying my pickles.']]},
   jump('doyle_saw','dr_doyle_saw'),
@@ -365,12 +365,12 @@ mag: Thank you. And you saved my life today, so I want to lend you my lucky feat
    say:[['bonnie',"The Magpie just waved at us, Clyde. She doesn't know what's going to happen.",{any:"The Magpie just waved at us. She doesn't know what's going to happen.",bonnie:"The Magpie just waved at us, {other}. She doesn't know what's going to happen.",floyd:"The Magpie just waved at us, like a neighbor. She doesn't know what's going to happen. I don't like this."}]],onDone:{flags:{dr_magpie_crashed:true}}},
   {type:'rescue',key:'mag',at:'dallas_hospital',failMessage:'She did not reach the hospital in time.',objective:'The Magpie has lost her wheel and crashed through the fence. Drive her to Parkland Hospital',timeLimit:320,music:'sorrow',checkpoint:true,failIf:[{dead:'mag'}],
    say:[['mag','I crashed because I lost my lucky feather. Eddie Vale stepped on it.'],['clyde',"It wasn't the feather, Mags.",{any:true,as:'driver',nelson:"It wasn't the feather, all right? Please stop talking about the feather."}],['mag','Then what was it? Do you know something about this?']]},
-  {type:'dialogue',with:'voss',spawn:[res('voss','doctor','Dr. Irene Voss','irene_voss','dallas_hospital')],lines:[['voss','I can save her leg. But the knee is badly broken, and it will always hurt her.'],['bonnie','Will she be able to race again?',{any:true,blanche:"I'll pray for her, Doctor. Will she be able to race again?"}],['voss','No. She\'ll need a stick to walk.']]},
+  {type:'dialogue',with:'voss',spawn:[res('voss','doctor','Dr. Irene Voss','irene_voss','dallas_hospital')],lines:[['voss','I can save her leg. But the knee is badly broken, and it will always hurt her.'],['bonnie','Will she be able to race again?',{any:true,blanche:"I'll pray for her, Doctor. Will she be able to race again?"}],['voss','No. She\'ll need a cane to walk.']]},
   label('done')],
  rewards:{money:30,fame:6,unlock:{flags:{dr_magpie_done:true}},opinions:{knuckles_doyle:-5}},
  medals:[{id:'fair',text:'Keep the car in good shape',test:'vehicleHealth>65'},{id:'time',text:'Finish in under 11 minutes',test:'time<660'},{id:'clean',text:'Nobody killed',test:'noKills'}],
  news:{headline:'SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR',body:'The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says a friend had told him he was sure to win.'},
- epilogue:'Nobody has mended the gap in the fence at turn two.'};
+ epilogue:'Nobody has fixed the gap in the fence at turn two.'};
 
 const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'November 1932',
  giver:{name:'Big Stan Kowalski',preset:'worker',location:'joplin_quarry',resident:'stan_kowalski'},requires:{afterDay:245,heatMax:1},
@@ -388,16 +388,16 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
    ['stan','A big explosion will blow out the fire. For this we use nitroglycerin. We call it soup. I need you to drive two crates of it to Kilgore. Do not drop it, and do not brake hard.'],
    ['bonnie','What happens if we hit a bump?',{any:true,kelly:"I'm not frightened, I'm only asking. What happens if we hit a bump?"}],['stan','It can explode and kill you. Little Josef will go with you. He has driven nitroglycerin for six years.'],
    ['josef',"There were three of us who did this job. The other two are dead. So please drive as I tell you."]]},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where has that dog gone?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
+  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where did that dog go?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
   {type:'enter',vehicle:'truck',objective:'Get behind the wheel of the truck',checkpoint:true},
   {type:'choice',prompt:'There are two ways to Kilgore. The men have been trapped since four this morning.',options:[
-   {id:'hills',text:'The mountain road by Hot Springs: shorter, but full of bends',goto:'hills'},
+   {id:'hills',text:'The mountain road by Hot Springs: shorter, but full of curves',goto:'hills'},
    {id:'highway',text:'The highway through Dallas: smoother, but longer, and full of police',goto:'highway'}]},
   label('hills'),
   {type:'goto',at:'fayetteville_store',radius:22,inVehicle:true,timeLimit:215,failMessage:'The men in the cellar could not wait so long.',objective:"Take the hill road south to Brown's Grocery",failIf:[{vehicleDestroyed:'truck'}],
    say:[['josef',"On the left there is a cliff, and on the right there is rock. Please stay in the middle."],['bonnie',"I'm frightened, Clyde. Please go slower.",{any:"I'm frightened. Please go slower.",bonnie:"I'm frightened, {other}. Please go slower.",kelly:"I'd like to get out and walk to Kilgore, please.",blanche:"I'm frightened, so I'm praying. Please go slower.",ma_barker:"I'm too old for roads like this. Please go slower.",nelson:"I hate driving slowly! But I don't want to be blown up, so I'll go slower."}]]},
-  {type:'goto',at:'hot_springs',radius:24,inVehicle:true,timeLimit:95,checkpoint:true,objective:'Drive to Hot Springs. Go gently through the bends',failMessage:'The men in the cellar could not wait so long.',failIf:[{fragile:'truck',label:'Shaking',message:'The nitroglycerin has exploded.'},{vehicleDestroyed:'truck'}],
-   say:[['josef','The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We must stop and cool it.']]},
+  {type:'goto',at:'hot_springs',radius:24,inVehicle:true,timeLimit:95,checkpoint:true,objective:'Drive to Hot Springs. Take the curves gently',failMessage:'The men in the cellar could not wait so long.',failIf:[{fragile:'truck',label:'Shaking',message:'The nitroglycerin has exploded.'},{vehicleDestroyed:'truck'}],
+   say:[['josef','The crates are getting too warm. When nitroglycerin is warm, it explodes more easily. We have to stop and cool it.']]},
   {type:'interact',at:'hot_springs',prompt:'Wrap the crate in wet towels from the bathhouse',hold:0,objective:'Cool the crate down'},
   {type:'chase',key:'truck',distance:12,path:['kilgore_saloon'],checkpoint:true,music:'chase',objective:'Two boys have stolen the truck while you were in the bathhouse. Take any car and get alongside them, but do not hit the truck',failIf:[{vehicleDestroyed:'truck'}],
    spawn:[ped('dub','drifter','Dub Tansley',road('hot_springs',44,14),{essential:true,behavior:'drive'}),car('truck','truck_flatbed',road('hot_springs',46,14),{driver:'dub',health:45,color:0x5b4a30}),car('loaner','ford_model_a',road('hot_springs',14,12),{color:0x26303a})],
@@ -437,7 +437,7 @@ josef: Take your foot off the gas, and let the truck roll until it stops. Do not
    {id:'dig',text:'Dig them out first',goto:'dig',effects:{flags:{dr_well_dug:true},sympathy:8}},
    {id:'blow',text:'Set off the nitroglycerin now, for $350, and let the men die',goto:'blow',effects:{flags:{dr_well_blown:true},money:350,sympathy:-14}}]},
   label('dig'),
-  {type:'interact',at:at('kilgore_field',-8,-3),prompt:'Lever the cellar door',hold:6,timeLimit:60,failMessage:'The fire has reached the cellar.',objective:'Break open the cellar door beside the fire',music:'chase',say:[['bonnie',"Josef, move the truck back! It's getting too hot!",{any:true,ma_barker:"Josef, it's getting too hot! Move that truck back this minute!"}]]},
+  {type:'interact',at:at('kilgore_field',-8,-3),prompt:'Pry open the cellar door',hold:6,timeLimit:60,failMessage:'The fire has reached the cellar.',objective:'Break open the cellar door beside the fire',music:'chase',say:[['bonnie',"Josef, move the truck back! It's getting too hot!",{any:true,ma_barker:"Josef, it's getting too hot! Move that truck back this minute!"}]]},
   {type:'rescue',key:'trap_a',at:at('kilgore_field',24,24),failMessage:'The fire has reached the cellar.',objective:'Drag Lew Mayhew clear',timeLimit:60},
   {type:'rescue',key:'trap_b',at:at('kilgore_field',26,22),objective:'Go back for Ansel Poe',timeLimit:45,onFail:{flags:{dr_ansel_lost:true},sympathy:-3},say:[['josef','The well is going to blow up! Get away from it!']]},
   label('blow'),
@@ -473,9 +473,9 @@ const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side'
    ['moses',"Do you know Lila Fontaine, the singer at the Jazz Hall? Tonight at midnight the border radio station will let her sing one song. People can hear that station from Canada to Cuba."],
    ['bonnie','That could make her famous, Moses!',{any:'That could make her famous!',st_clair:'That could make her famous! In Harlem I know singers who have waited years for a chance like that.'}],
    ['moses',"Yes, but a man called Vance Cutter wants to stop her. He says he owns her songs. An hour ago he had two of Captain Teller's policemen arrest Deacon Shaw, who plays the saxophone for her."],
-   ['clyde','I can play the saxophone a little. And I can drive her there.',{any:'Somebody else can play the saxophone. And Lila needs a driver.',clyde:'I can play the saxophone a little. And I can drive her there.',nelson:'I can drive her there. And how hard can a saxophone be? You blow in it.',kelly:'I can drive her there. And I learned the clarinet at college.',blanche:'Somebody else can drive her. I learned to play the organ at Sunday school, so maybe I can play a saxophone.',dillinger:"I can drive her there fast. I've never played a saxophone, but I'll try."}],['moses','Good. You can borrow a saxophone from Sol Adler at the pawn shop. Then pick up Lila at the Jazz Hall.']]},
+   ['clyde','I can play the saxophone a little. And I can drive her there.',{any:'Somebody else can play the saxophone. And Lila needs a driver.',clyde:'I can play the saxophone a little. And I can drive her there.',nelson:'I can drive her there. And how hard can a saxophone be? You blow in it.',kelly:'I can drive her there. And I learned the clarinet in college.',blanche:'Somebody else can drive her. I learned to play the organ at Sunday school, so maybe I can play a saxophone.',dillinger:"I can drive her there fast. I've never played a saxophone, but I'll try."}],['moses','Good. You can borrow a saxophone from Sol Adler at the pawn shop. Then pick up Lila at the Jazz Hall.']]},
   {type:'goto',at:'dallas_pawn',radius:9,onFoot:true,objective:"Get a saxophone from Sol Adler at the pawn shop",spawn:[res('sol','man_town','Sol Adler','sol_adler',at('dallas_pawn',1,-1),{behavior:'work'}),pick('horn','saxophone',at('dallas_pawn',-2,-4),"Deacon Shaw's saxophone")]},
-  {type:'dialogue',with:'sol',lines:[['sol',"You need a saxophone? I have Deacon Shaw's own one here. He pawns it every Monday and buys it back every Friday."],['sol','You can borrow it for nothing, because it\'s for Lila. But bring it back without any new dents.']]},
+  {type:'dialogue',with:'sol',lines:[['sol',"You need a saxophone? I have Deacon Shaw's own saxophone here. He pawns it every Monday and buys it back every Friday."],['sol','You can borrow it for nothing, because it\'s for Lila. But bring it back without any new dents.']]},
   {type:'collect',keys:['horn'],objective:'Take the saxophone'},
   {type:'goto',at:'dallas_jazz',radius:14,objective:'Pick up Lila at the stage door',checkpoint:true,spawn:[
     res('lila','woman_town','Lila Fontaine','lila_fontaine','dallas_jazz',{behavior:'follow'}),
@@ -551,7 +551,7 @@ const m07={id:'sm_driving_07',title:'Sister Odessa Learns to Drive',kind:'side',
    ['bonnie','Why does it have to be today?',{any:true}],['odessa',"I'll tell you when I can drive. Which pedal do I press first?"]]},
   {type:'enter',vehicle:'any',objective:'Get in your car and follow Sister Odessa. Leave some space'},
   {type:'follow',key:'ziontruck',path:['gibsland_store','gibsland_cafe','cole_house'],min:9,max:60,objective:'Follow Sister Odessa while she practices, and do not get in her way',music:'town',checkpoint:true,
-   say:[['odessa',"It's moving! I'm driving!"],['clyde','Turn left, Sister! Left!',{any:true,nelson:"Turn LEFT! There's a TREE!"}],['odessa',"I'm trying! This wheel is heavy!"],['bonnie','She has knocked down that gatepost.',{any:true}],['clyde',"But she didn't stop. Now change to second gear, Sister!",{any:true,if:{party:2}}]]},
+   say:[['odessa',"It's moving! I'm driving!"],['clyde','Turn left, Sister! Left!',{any:true,nelson:"Turn LEFT! There's a TREE!"}],['odessa',"I'm trying! This wheel is heavy!"],['bonnie','She knocked down that gatepost.',{any:true}],['clyde',"But she didn't stop. Now change to second gear, Sister!",{any:true,if:{party:2}}]]},
   {type:'dialogue',with:'odessa',checkpoint:true,lines:[
    ['clyde',"You stalled the engine four times, but you're driving, Sister.",{any:true,nelson:"You stalled the engine four times, and I nearly lost my temper. But you're driving, Sister."}],['odessa',"Thank you. Now teach me to drive with the headlights off."],
    ['clyde','Why would you want to drive with the headlights off?',{any:true,kelly:'On that road, in the dark? Why would you want to drive with the headlights off?'}],
@@ -568,7 +568,7 @@ odessa: Yes, I am. But those families are expecting me, so I'm going.`)},
   {type:'goto',at:'lumber_mill',radius:45,objective:'Drive to the Piney Woods Lumber Mill',checkpoint:true,spawn:[
     ped('hand_a','guard','Night rider',at('lumber_mill',16,12),{behavior:'guard',weapon:'shotgun'}),ped('hand_b','guard','Night rider',at('lumber_mill',-20,14),{behavior:'wander',weapon:'rifle'}),
     pick('book','commissary_book',at('lumber_mill',2,-2),'The commissary book')]},
-  {type:'collect',keys:['cm_top','cm_back','cm_barrel'],timeLimit:80,music:'tension',objective:"The debt book is in Mr. Rourke's desk, in the mill's store. Keep the two storemen busy: ask for things from the top shelf, from the back and from the bottom of the barrel",onFail:{heat:1},spawn:[{key:'cm_top',type:'pickup',item:'work_boots',label:'Child\'s shoes, from the top shelf',at:at('lumber_mill',5,-4),quest:true},{key:'cm_back',type:'pickup',item:'lantern',label:'A lamp, from the back of the store',at:at('lumber_mill',-3,-6),quest:true},{key:'cm_barrel',type:'pickup',item:'crackers',label:'The last crackers in the barrel',at:at('lumber_mill',1,3),quest:true}],say:L(`hand_a: Are these the shoes that you want?
+  {type:'collect',keys:['cm_top','cm_back','cm_barrel'],timeLimit:80,music:'tension',objective:"The debt book is in Mr. Rourke's desk, in the mill's store. Keep the two clerks busy: ask for things from the top shelf, from the back and from the bottom of the barrel",onFail:{heat:1},spawn:[{key:'cm_top',type:'pickup',item:'work_boots',label:'Child\'s shoes, from the top shelf',at:at('lumber_mill',5,-4),quest:true},{key:'cm_back',type:'pickup',item:'lantern',label:'A lamp, from the back of the store',at:at('lumber_mill',-3,-6),quest:true},{key:'cm_barrel',type:'pickup',item:'crackers',label:'The last crackers in the barrel',at:at('lumber_mill',1,3),quest:true}],say:L(`hand_a: Are these the shoes you want?
 bonnie: Do you have them in brown?
 > any
 hand_a: Those are brown.
@@ -582,9 +582,9 @@ bonnie: Then I'd like to see them in black. And a lamp, please, from the back.
   {type:'dialogue',with:'ephraim',lines:[['ephraim','Sister Odessa told us she would bring help. She said you would come in a fast car.'],['bonnie',"Yes, that's us. We're here to get you out. Please get on the truck, quickly.",{any:"Never mind that. We're here to get you out. Please get on the truck, quickly.",kelly:"She didn't tell you my name? I'll tell you later. We're here to get you out. Please get on the truck, quickly."}],['ephraim',"I've wanted to leave this place for nine years."],['viney',"Ephraim, help me with the baby. I can see a lamp by the saws. Somebody is coming."]]},
   {type:'lose',key:'ridercar',distance:170,objective:'Mr. Rourke\'s men are coming. Make them follow you instead of the truck, and then lose them',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'ziontruck'}],spawn:[
     ped('rourke','gangster','Mr. Dabney Rourke',road('lumber_mill',14,24),{behavior:'drive',weapon:'shotgun'}),car('ridercar','chevrolet_confederate',road('lumber_mill',16,26),{driver:'rourke',color:0x4a4436})],
-   say:[['clyde','Turn our headlights on and blow the horn. If they chase us, Sister Odessa can get away.',{any:true,dillinger:'Turn our headlights on and blow the horn. Men like that always chase the car that they can see, so Sister Odessa can get away.'}],['bonnie',"It's working! They're all following us!",{any:true,kelly:"It's working! They're all following us! Oh no, they're all following us!"}]]},
+   say:[['clyde','Turn our headlights on and blow the horn. If they chase us, Sister Odessa can get away.',{any:true,dillinger:'Turn our headlights on and blow the horn. Men like that always chase the car they can see, so Sister Odessa can get away.'}],['bonnie',"It's working! They're all following us!",{any:true,kelly:"It's working! They're all following us! Oh no, they're all following us!"}]]},
   {type:'escort',key:'ziontruck',at:'shreveport_docks',objective:"Catch up with Sister Odessa and protect the truck as far as the Red River Docks",checkpoint:true,failIf:[{vehicleDestroyed:'ziontruck'}],
-   say:[['clyde',"She's driving very well now.",{any:true,nelson:"Look how she took that bend! I couldn't have done it better myself."}],['bonnie','She learned it all today.',{any:true,if:{party:2}}]],
+   say:[['clyde',"She's driving very well now.",{any:true,nelson:"Look how she took that curve! I couldn't have done it better myself."}],['bonnie','She learned it all today.',{any:true,if:{party:2}}]],
    spawn:[res('remy','drifter','Remy Thibodeaux','remy_thibodeaux','shreveport_docks')]},
   {type:'dialogue',with:'remy',lines:[['remy',"Are these the people for my boat? I'll take them up the river. There's a man at the rail yard near Shreveport who will give them work. He pays every Friday, in cash."],['viney',"Did you hear that, Ephraim? They pay in cash, and we can keep it."],['odessa',"Get on the boat now, before Mr. Rourke finds us. God bless you."]]},
   jump('burn','dr_mill_book'),
@@ -611,7 +611,7 @@ const m08={id:'sm_driving_08',title:'The Southbound Bus',kind:'side',theme:'driv
    ['bonnie','But Tomás was born here, in Dallas!',{any:true,floyd:"But Tomás was born here! They can't send a man out of his own country!"}],['nell',"Yes, on Eagle Ford Road. I was there. There's a paper that proves it. Pastor Greer keeps it in the chapel for me. If you show it to them, they have to let him go."]]},
   {type:'goto',at:'west_dallas_church',radius:9,onFoot:true,objective:'Get Tomás\'s birth paper from Pastor Greer at the chapel',spawn:[res('greer','preacher','Pastor Eli Greer','eli_greer',at('west_dallas_church',1,-2))]},
   {type:'dialogue',with:'greer',lines:[['greer',"It's under the third floorboard from the stove. After the flood of 1908, a lot of people asked me to keep their papers safe."],['greer',"Take it. And when you find the man who arrested Tomás, please show him the paper first. Don't use a gun unless you must."]]},
-  {type:'collect',keys:['tomas_paper'],objective:"Find Tomás Ortega's birth paper, under the third board from the stove",spawn:[{key:'tomas_paper',type:'pickup',item:'registered_mail',label:'Birth paper, in a tobacco tin',at:at('west_dallas_church',0,-4),quest:true}],say:[['bonnie',"'Tomás Ortega, a son, born in Dallas County, Texas.' This proves that he's an American.",{any:true}]]},
+  {type:'collect',keys:['tomas_paper'],objective:"Find Tomás Ortega's birth paper, under the third board from the stove",spawn:[{key:'tomas_paper',type:'pickup',item:'registered_mail',label:'Birth paper, in a tobacco tin',at:at('west_dallas_church',0,-4),quest:true}],say:[['bonnie',"'Tomás Ortega, a son, born in Dallas County, Texas.' This proves he's an American.",{any:true}]]},
   {type:'goto',at:'stringtown_dance',radius:40,inVehicle:true,timeLimit:260,failMessage:'The bus has gone through Stringtown.',objective:'Get to Stringtown before the bus comes through',music:'tension',checkpoint:true,
    say:[['clyde',"The bus left Joplin at three o'clock. It has to come down this highway to get to Dallas, so we'll wait for it at the dance platform.",{any:true,nelson:"The bus left Joplin at three o'clock. It has to come down this highway to get to Dallas, so we'll wait at the dance platform. A bus can't get away from me."}]],
    spawn:[ped('busdrv','man_town','Bus driver',road('stringtown_dance',10,-150),{behavior:'drive'}),car('bus','bus',road('stringtown_dance',10,-154),{driver:'busdrv',color:0x3c5a3a}),
@@ -641,7 +641,7 @@ const m08={id:'sm_driving_08',title:'The Southbound Bus',kind:'side',theme:'driv
   jump('bus_past'),
   label('bus_chase'),
   {type:'escape',heatBelow:1,objective:'The patrolman has seen that you are not Mr. Tripp. Lose the police in the bus',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'bus'}],
-   say:[['clyde','This bus is so heavy that I can hardly turn it!',{any:true,nelson:"I hate this bus! It's so heavy that I can hardly turn it!"}],['tomas','Everybody, lean to the side when it turns! That will help!']]},
+   say:[['clyde','This bus is so heavy I can hardly turn it!',{any:true,nelson:"I hate this bus! It's so heavy I can hardly turn it!"}],['tomas','Everybody, lean to the side when it turns! That will help!']]},
   label('bus_past'),
   jump('walt','dr_arlo_dunning'),
   {type:'deliver',vehicle:'bus',at:'wd_camp',objective:'Take them to the Trinity River Camp',checkpoint:true,failIf:[{vehicleDestroyed:'bus'}]},
@@ -671,10 +671,10 @@ const m09={id:'sm_driving_09',title:'Professional Courtesy',kind:'side',theme:'d
    ['ruby',"These are the Sugg brothers: Hollis, Virgil and Orville. They want to rob a jewelry store today, and they've never done it before. I told them you would drive the car."],
    ['hollis',"Pleased to meet you. I'm the leader, because I'm the oldest."],
    ['ruby',"It's Neosho Milling Jewelers, here in Joplin, at half past four. They go in and take the jewels, and you wait outside with the engine running. I'll pay you fifty dollars."],
-   ['bonnie','Why do you boys want to rob a store?',{any:true,ma_barker:"You look like good boys, and I've raised four of my own. Why do you want to rob a store?",floyd:"I can see that you're farm boys, like me. Why do you want to rob a store?"}],['hollis','We raise hogs. We owed the bank money, and we couldn\'t pay it.'],['virgil',"So the bank took all our hogs. If we get two hundred dollars, we can buy them back."]]},
+   ['bonnie','Why do you boys want to rob a store?',{any:true,ma_barker:"You look like good boys, and I've raised four of my own. Why do you want to rob a store?",floyd:"I can see you're farm boys, like me. Why do you want to rob a store?"}],['hollis','We raise hogs. We owed the bank money, and we couldn\'t pay it.'],['virgil',"So the bank took all our hogs. If we get two hundred dollars, we can buy them back."]]},
   {type:'enter',vehicle:'getaway',objective:'Get behind the wheel of the getaway car'},
   {type:'goto',at:'joplin_jeweler',radius:16,inVehicle:true,objective:'Drive the brothers to Neosho Milling Jewelers',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
-   say:[['hollis','Put your masks on, boys.'],['virgil',"I can't see anything, Hollis."],['clyde','You have it on the wrong way around, Virgil. The holes go in front.',{any:true,nelson:'You have it on the wrong way around, Virgil! The holes go in FRONT! Am I the only one here who has done this before?'}]]},
+   say:[['hollis','Put your masks on, boys.'],['virgil',"I can't see anything, Hollis."],['clyde','You have it on backwards, Virgil. The holes go in front.',{any:true,nelson:'You have it on backwards, Virgil! The holes go in FRONT! Am I the only one here who has done this before?'}]]},
   {type:'wait',seconds:22,remove:['hollis','virgil','orville'],objective:'Wait outside with the engine running',music:'tension',say:[
    ['bonnie',"Is this how you feel when I'm in a bank and you're waiting outside, Clyde?",{any:"I don't like waiting out here. They're taking a long time.",bonnie:"Is this how you feel when I'm in there and you're waiting outside, {other}?",nelson:'I hate waiting! What are they DOING in there?',if:{party:2}}],['clyde',"It's worse when it's you. I count the seconds until you come out.",{any:"Keep the engine running. They'll come out in a minute.",if:{party:2},dillinger:"Keep the engine running. I've done this often, and it only takes a few minutes. They'll come out soon."}],['Orville Sugg',"(Inside.) EVERYBODY LIE DOWN, PLEASE! THIS IS A ROBBERY!"]],
    onDone:{heat:1.5}},
@@ -729,7 +729,7 @@ maddox: Stand still, son. You're under arrest.`),spawn:[res('maddox','deputy','C
  rewards:{money:50,fame:4,items:{brooch:1},opinions:{ruby_lamar:-4},places:{joplin_jeweler:{guarded:true}},unlock:{flags:{dr_courtesy_done:true}}},
  medals:[{id:'wheel',text:'Keep the getaway car in good shape',test:'vehicleHealth>60'},{id:'clean',text:"Nobody killed",test:'noKills'},{id:'time',text:'Under 9 minutes',test:'time<540'}],
  news:{headline:'THIEVES IN FEED SACKS ROB JOPLIN JEWELER',body:"Chief O. Maddox says the men who robbed Neosho Milling Jewelers wore feed sacks and were very polite. Mr. S. Clore, the owner, says he has lost four thousand dollars' worth of jewels."},
- epilogue:'Mr. Clore has replaced the revolving door of his shop with an ordinary one.'};
+ epilogue:'Mr. Clore has replaced the revolving door of his store with an ordinary one.'};
 
 const m10={id:'sm_driving_10',title:'What Lou Sells',kind:'side',theme:'driving',date:'November 1933',
  giver:{name:'Mags "Magpie" Holloway',preset:'woman_town',location:'kilgore_saloon',resident:'mags_holloway'},requires:{missions:['sm_driving_04'],afterDay:610,heatMax:2},
@@ -750,7 +750,7 @@ const m10={id:'sm_driving_10',title:'What Lou Sells',kind:'side',theme:'driving'
     ped('lou','woman_town','Lou Holloway',road('shreveport_docks',22,16),{essential:true,behavior:'drive',resident:'lou_holloway'}),
     car('loucar','ford_v8_sedan',road('shreveport_docks',24,16),{driver:'lou',color:0x3a4c5e}),
     res('remy','drifter','Remy Thibodeaux','remy_thibodeaux','shreveport_docks')]},
-  {type:'dialogue',with:'remy',lines:[['remy',"Every Tuesday night a boat brings six stolen cars here. They get new license plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."],['clyde','Who is in charge of it?',{any:true,st_clair:"Those drivers don't earn the real money. Who is in charge of it?"}],['remy',"A man called Everett Sayles, who sells cars in Joplin. If the police are looking for one of the cars, he tells them where it is, so they arrest the driver and not him. Two drivers have gone to jail already."],['bonnie','Which car is Lou driving tonight?',{any:true}],['remy',"The blue Ford over there. And the police are looking for that one."]]},
+  {type:'dialogue',with:'remy',lines:[['remy',"Every Tuesday night a boat brings six stolen cars here. They get new license plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."],['clyde','Who is in charge of it?',{any:true,st_clair:"Those drivers don't earn the real money. Who is in charge of it?"}],['remy',"A man named Everett Sayles, who sells cars in Joplin. If the police are looking for one of the cars, he tells them where it is, so they arrest the driver and not him. Two drivers have gone to jail already."],['bonnie','Which car is Lou driving tonight?',{any:true}],['remy',"The blue Ford over there. And the police are looking for that one."]]},
   {type:'photograph',key:'loucar',optional:true,timeLimit:45,objective:'Photograph the blue Ford while Mr. Sayles\' man gives Lou the key',music:'tension',onDone:{flags:{dr_lou_photo:true}},onFail:{flags:{dr_lou_no_photo:true}},
    spawn:[ped('keyman','gangster','Mr. Sayles\' man',road('shreveport_docks',21,14),{weapon:'revolver'})]},
   {onFail:{flags:{dr_lou_spooked:true}},type:'follow',key:'loucar',path:['shreveport_docks','kilgore_field'],min:18,max:130,objective:'Follow Lou west without letting her notice you',checkpoint:true,
@@ -778,7 +778,7 @@ clyde: She's trying to get away. Hold on, I'm going faster.
   {type:'race',checkpoints:['joplin_station','joplin_saloon','platte_doctor',road('commerce_garage',12,10)],laps:1,rivals:[],inVehicle:true,timeLimit:250,music:'chase',heat:2,checkpoint:true,failIf:[{vehicleDestroyed:'loucar'}],
    failMessage:'The police have stopped looking, and Mr. Sayles is safe.',objective:'Drive the blue Ford past the depot, the House of Lords and Main Street, so the police chase you. Then lose them and leave the car in Mr. Sayles\' garage',
    say:[['clyde',"The police have to see this car all over town. Then they'll believe us when we say where it is.",{any:true,nelson:"The police have to see this car all over town. I like that. Let them try to catch me! Then they'll believe us when we say where it is."}],['lou',"Turn left at the depot! You're braking too early!"]]},
-  {type:'interact',at:at('commerce_garage',2,-2),prompt:"Use Sayles' telephone",hold:0,checkpoint:true,objective:'Call the police and tell them where the blue Ford is',say:[['bonnie','"Hello, police? You\'re looking for a stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."',{any:true,dillinger:'"Hello, police? I\'m an honest citizen, and I want to report a stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."',ma_barker:'"Hello, is that the police? I\'m only an old woman, but I\'ve seen that stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."'}]]},
+  {type:'interact',at:at('commerce_garage',2,-2),prompt:"Use Sayles' telephone",hold:0,checkpoint:true,objective:'Call the police and tell them where the blue Ford is',say:[['bonnie','"Hello, police? You\'re looking for a stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."',{any:true,dillinger:'"Hello, police? I\'m an honest citizen, and I want to report a stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."',ma_barker:'"Hello, is this the police? I\'m only an old woman, but I\'ve seen that stolen blue Ford. It\'s in the garage at Commerce Motor Company. The owner is Mr. Everett Sayles."'}]]},
   {type:'photograph',key:'sayles',optional:true,timeLimit:70,objective:'Cross the street and photograph Mr. Sayles as the police arrest him. Mags will want to see it',onDone:{flags:{dr_lou_two_hands:true}},onFail:{flags:{dr_lou_left_early:true}},
    spawn:[ped('sayles','banker','Everett Sayles',road('commerce_garage',6,4),{essential:true}),res('maddox','deputy','Chief Orrin Maddox','orrin_maddox',road('commerce_garage',8,5),{weapon:'revolver'})],
    say:L(`sayles: Chief Maddox! I was just going to call you about that car!
@@ -802,7 +802,7 @@ bonnie: Let go of my hands! He's holding me here!
 sayles: Police! Come in, quickly! I'm holding one of them!`)},
   {type:'survive',seconds:25,heat:3,checkpoint:true,music:'shootout',objective:'Mr. Sayles had the police on the telephone, and they have heard everything. Fight your way to the car. Do not kill anybody',failIf:[{kills:1}],
    spawn:[ped('mech','gangster','Shop hand',at('commerce_garage',-3,1),{count:2,spread:3,behavior:'hostile',weapon:'bat'})]},
-  {type:'race',checkpoints:[road('commerce_garage',50,10),road('joplin_station',10,16),road('joplin_station',-80,16)],laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:75,checkpoint:true,music:'chase',objective:'The police are at the front of the garage. Drive out by the back door and get over the depot crossing before the freight train comes',onFail:{heat:1.5}},
+  {type:'race',checkpoints:[road('commerce_garage',50,10),road('joplin_station',10,16),road('joplin_station',-80,16)],laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:75,checkpoint:true,music:'chase',objective:'The police are at the front of the garage. Drive out the back door and get over the depot crossing before the freight train comes',onFail:{heat:1.5}},
   jump('home'),
   label('hangup'),
   {type:'dialogue',lines:L(`Voice on the telephone: Mr. Sayles? This is the police. Are the robbers still there? We're just around the corner.
@@ -854,9 +854,9 @@ const m11={id:'sm_driving_11',title:'The Dawn Run',kind:'side',theme:'driving',d
   {type:'race',checkpoints:['kilgore_field','hot_springs','fayetteville_store','joplin_station'],laps:1,rivals:['buick_roadster','ford_model_a','chevrolet_confederate'],timeLimit:480,failMessage:'The others are too far ahead.',objective:'First half of the race: over the mountains to Joplin Depot',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'runner'}],
    say:[['mag',"You're still braking too late!"],['bonnie',"She's right behind us, Clyde!",{any:"She's right behind us!",bonnie:"She's right behind us, {other}!",if:{party:2},kelly:"She's right behind us! Could we go a little slower? I feel sick!",blanche:"She's right behind us! I've had my eyes shut since Hot Springs!"}],['clyde',"Eddie Vale has crashed into the bathhouse! He's out of the race!",{any:true}]]},
   {type:'dialogue',with:'josef',checkpoint:true,spawn:[ped('josef','worker','Little Josef Nowak','joplin_station',{essential:true,resident:'josef_nowak'}),res('wes','worker','Wes Tolliver','wes_tolliver',at('joplin_station',6,20))],lines:[
-   ['josef',"Stop for a minute! I'm giving all the drivers something to eat. But I must also tell you something important. This race is a trap."],
+   ['josef',"Stop for a minute! I'm giving all the drivers something to eat. But I also have to tell you something important. This race is a trap."],
    ['bonnie','A trap? Who set it?',{any:true}],
-   ['wes',"The police. I flew over Love Field an hour ago. Nine police cars are hidden behind the hangars, with their lamps off. A police captain was putting up a banner that says FINISH."],
+   ['wes',"The police. I flew over Love Field an hour ago. Nine police cars are hidden behind the hangars, with their lights off. A police captain was putting up a banner that says FINISH."],
    ['clyde',"That's Captain Roy Teller, from Dallas.",{any:true}]]},
   jump('grudge','dr_shopping_list_done'),
   {type:'dialogue',with:'josef',lines:[['clyde','So there is no prize. Captain Teller invented this race, to arrest all the drivers he could never catch.',{any:true,dillinger:"So there is no prize. Captain Teller invented this race, to arrest all the drivers he could never catch. It's a good trap. I'd have driven right into it."}]]},
@@ -895,12 +895,12 @@ const m11={id:'sm_driving_11',title:'The Dawn Run',kind:'side',theme:'driving',d
 Capt. Roy Teller: They're going through the hangar! Drive around it and stop them!`)},
   jump('alone','dr_dawn_won'),
   {type:'goto',at:'white_rock',radius:18,objective:'Go back to the lake',music:'romance',remove:['mag2','purvis2'],spawn:[ped('mag3','woman_town','Mags "Magpie" Holloway','white_rock',{essential:true,resident:'mags_holloway'})]},
-  {type:'dialogue',with:'mag3',lines:[['mag3',"All eight drivers got home safely, because you warned us."],['mag3',"There was no prize, so I want to give you something. Take my white Buick. I've stopped racing. I'm going to teach other people to drive fast, and my sister Lou is my first pupil."]],onDone:{flags:{dr_magpie_buick:true}}},
+  {type:'dialogue',with:'mag3',lines:[['mag3',"All eight drivers got home safely, because you warned us."],['mag3',"There was no prize, so I want to give you something. Take my white Buick. I've stopped racing. I'm going to teach other people to drive fast, and my sister Lou is my first student."]],onDone:{flags:{dr_magpie_buick:true}}},
   jump('stick','dr_magpie_hurt'),
   {type:'dialogue',with:'mag3',lines:[['clyde','Do you want your lucky feather back?',{any:true,as:'driver'}],['mag3',"No, keep it. The police will be looking for you after this, so I'd like you to have some luck.",{any:true}]]},
   jump('dawn'),
   label('stick'),
-  {type:'dialogue',with:'mag3',lines:[['clyde','Have you forgiven me for your knee?',{any:true,as:'driver',nelson:"I know I can't mend your knee. Have you forgiven me?"}],['mag3',"Not completely. But today you could have kept quiet again, and you didn't. Please drive carefully.",{any:true}]]},
+  {type:'dialogue',with:'mag3',lines:[['clyde','Have you forgiven me for your knee?',{any:true,as:'driver',nelson:"I know I can't fix your knee. Have you forgiven me?"}],['mag3',"Not completely. But today you could have kept quiet again, and you didn't. Please drive carefully.",{any:true}]]},
   label('dawn'),
   {type:'dialogue',with:'mag3',lines:[['mag3',"Do you know what day it is? It's Tuesday. Captain Teller has nobody to show for his nine police cars, so he'll want his envelopes more than ever. He begins in Deep Ellum, at nine o'clock."]]},
   {type:'goto',at:road('dallas_pawn',4,14),radius:14,checkpoint:true,music:'town',objective:"Captain Teller always begins his round at Sol Adler's pawn shop in Deep Ellum. Drive there",spawn:[res('sol_tue','banker','Sol Adler','sol_adler',at('dallas_pawn',1,14)),res('moses_tue','man_town','Moses Tate','moses_tate',at('dallas_pawn',3,15))]},
@@ -910,10 +910,10 @@ Capt. Roy Teller: They're going through the hangar! Drive around it and stop the
    spawn:[pick('tue_a','registered_mail',road('dallas_pawn',4,14),'Envelope from the pawn shop: $30'),pick('tue_b','registered_mail',road('dallas_barber',4,14),'Envelope from the barber: $24.50'),pick('tue_c','registered_mail',road('dallas_market',6,24),'Envelope from the market: $40'),pick('tue_d','registered_mail',road('dallas_jazz',4,16),'Envelope from the Jazz Hall: $50')].map(p=>({...p,quest:true})),
    say:[['A voice behind a door',"Stay inside? All of us? Then tell the next one that I am staying in, too."]]},
   {type:'cutscene',title:'Tuesday',shots:[
-   shot('dallas_pawn',[9,1.8,20],road('dallas_pawn',-6,12),7,[['Capt. Roy Teller',"(He dips his headlamps twice.) Adler! It's Tuesday!"],['Sol Adler',"(Behind the door.) Yes, Captain. It is."]],{fov:40}),
-   shot('dallas_barber',[-8,1.7,18],'dallas_barber',7,[['Capt. Roy Teller',"(He dips them again.) Tate! I'm waiting!"],['Moses Tate',"(Behind the shade.) Then you will have to wait, Captain. I am shaving a customer."]],{fov:36}),
+   shot('dallas_pawn',[9,1.8,20],road('dallas_pawn',-6,12),7,[['Capt. Roy Teller',"(He flashes his headlights twice.) Adler! It's Tuesday!"],['Sol Adler',"(Behind the door.) Yes, Captain. It is."]],{fov:40}),
+   shot('dallas_barber',[-8,1.7,18],'dallas_barber',7,[['Capt. Roy Teller',"(He flashes them again.) Tate! I'm waiting!"],['Moses Tate',"(Behind the shade.) Then you will have to wait, Captain. I am shaving a customer."]],{fov:36}),
    shot('dallas_barber',[2,9,26],road('dallas_barber',0,12),5,[],{fov:52,move:[0,3,4]}),
-   shot('dallas_barber',[4,1.6,16],road('dallas_barber',-3,12),10,[['Man with a brown envelope',"Captain Teller? I come from Mr. Harlan Whitlock. He asks me to remind you that it's Tuesday."],['Capt. Roy Teller',"I haven't got it."],['Man with a brown envelope',"Then he will have the house, please. Both houses."]],{fov:30})]},
+   shot('dallas_barber',[4,1.6,16],road('dallas_barber',-3,12),10,[['Man with a brown envelope',"Captain Teller? I come from Mr. Harlan Whitlock. He asks me to remind you that it's Tuesday."],['Capt. Roy Teller',"I don't have it."],['Man with a brown envelope',"Then he will have the house, please. Both houses."]],{fov:30})]},
   {type:'ending',id:'dawn_run_warned',text:'There had never been any prize money. Captain Teller had invented it, because he needed a famous arrest. On the next Tuesday nobody paid him either.'},
   jump('done'),
   label('alone'),

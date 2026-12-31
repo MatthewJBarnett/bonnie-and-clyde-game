@@ -136,13 +136,55 @@ def court_turret(b):
         for i in range(k): t = -pi / 2 + (i - (k - 1) / 2) * (2 * pi / (k + 3) if k < 9 else .62); p = turn(1.71, t, z0 + h / 2); b.mat('mirror_black').box(p, (.05, .55 if k < 9 else .4, h), rot=t, ch=0); b.mat('stone').box(turn(1.73, t, z0 - .08), (.16, .78, .14), rot=t); b.box(turn(1.73, t, z0 + h + .10), (.16, .78, .22), rot=t)
     b.mat('claytile').lathe([(2.12, H - .02), (1.55, H + 1.5), (.75, H + 4.0), (.06, H + 6.1)], seg=30); b.mat('copper').lathe([(.10, H + 6.0), (.16, H + 6.2), (.05, H + 6.35), (.04, H + 7.1), (.0, H + 7.3)], seg=10); b.col((0, 0, H / 2), (3.0, 3.0, H + 2))
 
+def court_gable(b):
+    """The middle of the courthouse front: a deep round arch before the doors, a row of columns above it, a gable with a rose window. y = 0 is the wall of the house behind."""
+    R, W, D, t = 1.95, 4.4, 1.15, .5; arc = [(math.cos(a) * R, 2.35 + math.sin(a) * R) for a in [pi * i / 32 for i in range(33)]]; y = -D + t / 2
+    b.mat('stone').prism([(W, 0), (W, 4.95), (-W, 4.95), (-W, 0), (-R, 0)] + arc[::-1] + [(R, 0)], (0, y, 0), X, Z, t); b.wall((-W, -D, 4.95), X, Z, 2 * W, 4.0, t, [(.9, .5, 2 * W - .9, 2.75)], du=9., dv=9.)
+    for s in (-1, 1): b.wall((s * W, -D, 0) if s > 0 else (-W, 0, 0), (0, s, 0), Z, D, 8.95, .4, du=9., dv=9.); b.box((s * (W - .35), -D - .10, 4.4), (.7, .22, 8.8), ch=.02)
+    for i in range(17): a = pi * (i + .5) / 17; b.mat('stone_dark' if i % 2 else 'stone'); b.at(math.cos(a) * (R + .34), -D - .04, 2.35 + math.sin(a) * (R + .34), ry=-a).box((0, 0, 0), (.68, .16, .41), ch=.015); b.pop()
+    for s in (-1, 1): b.mat('stone_dark'); [b.lathe([(.20, 0), (.20, .16), (.13, .22), (.13, 2.0), (.22, 2.16), (.22, 2.34)], (s * (R + .02 + k * .30), -D + .10 - k * .22, 0), Z, seg=16) for k in (0, 1)]
+    for i in range(5): b.mat('stone_dark').lathe([(.17, 0), (.17, .14), (.11, .2), (.11, 1.85), (.19, 2.02), (.19, 2.25)], (-2.8 + i * 1.4, -D + .22, 5.45), Z, seg=14)
+    b.mat('stone'); [b.box((0, -D - .10, z), (2 * W + .3, .26, h), ch=.03) for z, h in ((4.98, .26), (5.38, .14), (7.82, .22), (8.95, .34))]
+    b.prism([(-W - .1, 0), (W + .1, 0), (0, 5.0)], (0, y, 9.1), X, Z, t); [b.box(((k - (n - 1) / 2) * .52, -D - .06, 9.45 + j * .52), (.44, .1, .44), ch=.01) for j, n in ((0, 15), (4, 7)) for k in range(n) if j or abs(k - 7) > 3]
+    for s in (-1, 1): b.beam((s * (W + .35), -D + .15, 8.98), (0, -D + .15, 14.32), .95, .26, up=Y); b.box((s * (W + .1), -D + .12, 9.2), (.8, .8, 1.0), ch=.04); b.mat('claytile').grid(lambda u, v, s=s: (s * (W + .2) * (1 - v), (-D + .2 + 4.6 * u) * 1. if s > 0 else (-D + 4.8 - 4.6 * u), 9.15 + 4.95 * v), 8, 10, wu=4.6, wv=6.7); b.mat('stone')
+    o = V((0, -D - .02, 10.75)); b.mat('mirror_black').cyl(o, o + Y * -.02, 1.0, seg=30); b.mat('stone_dark').lathe([(.98, 0), (1.0, .10), (1.28, .12), (1.30, 0)], o, -Y, seg=30); [b.beam(o + V((math.cos(a) * .2, -.05, math.sin(a) * .2)), o + V((math.cos(a) * 1.0, -.05, math.sin(a) * 1.0)), .07, .06) for a in [2 * pi * i / 10 for i in range(10)]]; b.lathe([(0, 0), (.24, 0), (.24, .08), (0, .08)], o, -Y, seg=20)
+    b.mat('stone').lathe([(.16, 14.2), (.26, 14.5), (.10, 14.75), (.16, 14.95), (0, 15.2)], (0, -D + .15, 0), Z, seg=12)
+    for i in range(3): b.mat('stone_dark').box((0, -D - .2 - .32 * i, -.02 - .15 * i), (2 * R + 1.2 + .3 * i, .9, .16), ch=.015)
+    [b.col((s * 3.2, -D / 2, 4.5), (2.3, D, 9)) for s in (-1, 1)]; b.col((0, -D / 2, 7.), (4.2, D, 4.4))
+
 # ---------------------------------------------------------------- small towns
-def calaboose_door(b):
-    """The iron door of a one-room jail: flat bars riveted across each other, in an iron frame."""
-    b.mat('rusty'); [b.box((s * .48, 0, 1.0), (.08, .10, 2.06)) for s in (-1, 1)]; b.box((0, 0, 2.05), (1.04, .10, .08))
-    for i in range(8): b.box((-.385 + i * .11, .0, 1.0), (.05, .014, 1.96), ch=0)
-    for i in range(14): b.box((0, -.014, .10 + i * .14), (.88, .012, .05), ch=0); [b.rivet((-.385 + k * .11, -.021, .10 + i * .14), (0, -1, 0), .010) for k in range(8)]
-    b.mat('grey_iron').box((.36, -.05, 1.05), (.16, .06, .22), ch=.01); b.cyl((.36, -.08, 1.05), (.36, -.13, 1.05), .035, seg=12); b.col((0, 0, 1.0), (1.04, .1, 2.1))
+def mud_ruts(b):
+    """Ten metres of wheel tracks in wet ground, along Y; ends and edges dive under the grass."""
+    r = random.Random(4); ss = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))
+    def f(u, v):
+        x, y = (u - .5) * 3.7, (v - .5) * 10.6; w = .09 * math.sin(y * .9) + .04 * math.sin(y * 2.7); edge = ss((1.85 - abs(x)) / .5) * ss((5.3 - abs(y)) / .5); d = min(abs(x - w - .72), abs(x - w + .72))
+        return x + w, y, -.16 + edge * (.225 + .035 * math.exp(-((d - .24) / .09) ** 2) - .10 * math.exp(-(d / .13) ** 4) + .012 * math.sin(x * 9 + y * 3) * math.sin(y * 4.3))
+    b.mat('mud').grid(f, 74, 150, wu=3.7, wv=10.6)
+    for y, s, L in ((-3.1, -1, 1.5), (.7, 1, 2.1), (3.2, -1, 1.1)): w = .09 * math.sin(y * .9) + .04 * math.sin(y * 2.7); b.mat('mirror_black').prism([(math.cos(a) * .13, math.sin(a) * L / 2) for a in [2 * pi * i / 24 for i in range(24)]], (w * 2 + s * .72, y, -.004), X, Y, .01)
+    for y in (-1.4, -1.05, -.7): b.mat('floorwood').box((r.uniform(-.1, .1), y, .085), (2.6, .27, .05), rot=r.uniform(-.06, .06), ch=.004)
+
+def laundry_line(b):
+    """Two posts, a rope that sags, and a family's washing."""
+    for s in (-1, 1): T(b, (s * 2.4, 0, -.3), (s * 2.42, .02, 2.05), .09, .09, 'oldwood'); T(b, (s * 2.42, -.35, 1.98), (s * 2.42, .35, 1.98), .06, .07, 'oldwood')
+    top = lambda x, y: 1.98 - .16 * (1 - (x / 2.4) ** 2)
+    for y in (-.28, .28): b.mat('rope').tube([(-2.42 + 4.84 * i / 12, y, top(-2.42 + 4.84 * i / 12, y)) for i in range(13)], .007, curve=False)
+    def cloth(x0, w, h, y, m, k, cut=None):
+        """cut(u, v) says how far the sides are pulled in at this height."""
+        def f(u, v):
+            q = cut(v) if cut else 1.; x = x0 + w * (.5 + (u - .5) * q); return x, y + .035 * math.sin(u * 9 + k) * v + .10 * v * v * math.sin(k * 2.1), top(x, y) + .01 - h * v - .015 * math.sin(u * 6.28 * 2)
+        b.mat(m).grid(f, 26, 22, two=True, wu=w, wv=h)
+    shirt = lambda v: 1.0 if v < .22 else .62
+    cloth(-2.2, 1.45, 1.25, -.28, 'canvas_b', 1); cloth(-.55, .85, .8, -.28, 'curtain', 2, shirt); cloth(.5, .8, .78, -.28, 'canvas', 3, shirt); cloth(1.45, .30, .95, -.28, 'sign_blue', 4); cloth(1.78, .30, .95, -.28, 'sign_blue', 4.3)
+    cloth(-2.1, .5, .55, .28, 'curtain', 5); cloth(-1.4, .5, .55, .28, 'canvas_b', 6); cloth(-.6, 1.5, 1.2, .28, 'canvas_b', 7); cloth(1.2, .75, .75, .28, 'sign_red', 8, shirt)
+
+def flag_48(b):
+    """The flag of forty-eight stars, for the poles of public houses: origin at the foot of kit piece flag_pole_roof, wind from the south."""
+    L, H, z0 = 2.5, 1.5, 4.35; g = lambda x, z: V((.06 + x * .97, .16 * math.sin(x * 2.6) * min(1, x * 1.4) + .03 * math.sin(x * 7 + z * 3), z0 + H * z - .10 * x * x))
+    for i in range(13):
+        a, c = i / 13, (i + 1) / 13; x0 = L * .4 if i >= 6 else 0.; b.mat('sign_red' if i % 2 == 0 else 'canvas_b').grid(lambda u, v, a=a, c=c, x0=x0: g(x0 + (L - x0) * u, a + (c - a) * v), 26, 1, two=True, wu=L, wv=.1)
+    b.mat('sign_blue').grid(lambda u, v: g(L * .4 * u, 6 / 13 + 7 / 13 * v), 14, 6, two=True, wu=1., wv=.8); b.mat('canvas_b')
+    for i in range(8):
+        for j in range(6): c = g(L * .4 * (i + .5) / 8, 6 / 13 + 7 / 13 * (j + .5) / 6); b.prism([(math.cos(pi / 2 + k * pi / 5) * (.045 if k % 2 == 0 else .018), math.sin(pi / 2 + k * pi / 5) * (.045 if k % 2 == 0 else .018)) for k in range(10)], c, X, Z, .012)
 
 VIEW = lambda r, z=2.: [((-r * .8, -r * 1.05, z + r * .16), (0, 0, z), 50)]
 ITEMS = dict(
@@ -152,4 +194,7 @@ ITEMS = dict(
     mud_pit=(mud_pit, dict(views=[((-5, -7, 3.4), (0, 0, .2), 40)], target=30000, mud=.2, tags=['oil', 'ground'], notes='Earth banks, drilling mud, planks.')), pipe_line=(pipe_line, dict(views=[((-3, -7.5, 1.6), (0, -1, 0), 40)], target=16000, mud=.1, tags=['oil', 'modular'], notes='10 m along Y, end to end.')),
     magnolia_tower=(magnolia_tower, dict(views=[((-105, -150, 4), (0, 0, 58), 34), ((-30, -46, 70), (0, -3, 74), 28)], target=200000, mud=.2, dust=.35, ground=None, ao=3., area='props', surfaces='buildings/materials.json', tags=['landmark', 'building'], notes='Floors 4 to 29, 105 m; stands on dallas_magnolia. Always loaded.')),
     magnolia_foot=(magnolia_foot, dict(views=VIEW(60, -5), target=3000, ground=None, surfaces='buildings/materials.json', tags=['landmark', 'building', 'distant'], notes='Core of floors 1 to 3 of dallas_magnolia. Always loaded.')), court_turret=(court_turret, dict(views=VIEW(17, 8), target=50000, surfaces='buildings/materials.json', tags=['building'], notes='Corner tower of the Dallas courthouse; slot stone takes the colour of the house.')),
-    calaboose_door=(calaboose_door, dict(views=VIEW(2.6, 1.), target=12000, tags=['building', 'jail'], notes='1.04 x 2.09 m, locked.')))
+    court_gable=(court_gable, dict(views=[((-8, -16, 4), (0, 0, 6.5), 36)], target=60000, surfaces='buildings/materials.json', tags=['building'], notes='Entrance and gable of the Dallas courthouse, 1.15 m deep.')),
+    mud_ruts=(mud_ruts, dict(views=[((-3, -7, 2.2), (0, 0, 0), 36)], target=24000, mud=.05, dust=.1, ground=None, tags=['ground', 'modular'], notes='Wheel tracks, 10 m along Y.')),
+    laundry_line=(laundry_line, dict(views=[((-2.2, -5.2, 1.7), (0, 0, 1.2), 34)], target=24000, mud=.3, dust=.2, surfaces='buildings/materials.json', tags=['yard', 'cloth'], notes='5 m, washing on two ropes.')),
+    flag_48=(flag_48, dict(views=[((-2, -6, 4.6), (1.2, 0, 5.0), 45)], target=8000, mud=.1, dust=.1, ground=None, surfaces='buildings/materials.json', tags=['civic', 'cloth'], notes='Stands with flag_pole_roof.')))

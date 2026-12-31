@@ -529,6 +529,8 @@ void UBCOnlineSubsystem::PartFromGuests(EBCFarewell Kind, TFunction<void()> Then
 	const bool bGuests = Mode->CountGuests() > 0;
 	Mode->BeginHandover();
 	Mode->SaveToDisk();
+	// The first page asks for the list at once: "Continue" has to be this game.
+	SavedCacheAt = -1000.0;
 	if (!bGuests)
 	{
 		Then();
@@ -1576,12 +1578,11 @@ FString UBCOnlineSubsystem::InPlainWords(ENetworkFailure::Type Type, const FStri
 	switch (Type)
 	{
 	case ENetworkFailure::OutdatedClient:
-		return TEXT("Your copy of the game is older than the host's, so you can't play together yet. Copy the game from the host's computer to this one and start it again.");
 	case ENetworkFailure::OutdatedServer:
-		return TEXT("The host's copy of the game is older than yours, so you can't play together yet. Copy the game from this computer to the host's and start it again there.");
+		return TEXT("Your friend's game was made with another version of Unreal, and those can't play together. Both computers need the same one, or the same app.");
 	case ENetworkFailure::NetGuidMismatch:
 	case ENetworkFailure::NetChecksumMismatch:
-		return TEXT("Your copy of the game isn't the same as the host's, so you can't play together yet. Copy the game from one computer to the other, so that both have the same one.");
+		return BCOnline::ExplainVersions(BCOnline::GetVersion(), BCOnline::GetVersion());
 	case ENetworkFailure::NetDriverListenFailure:
 	case ENetworkFailure::NetDriverCreateFailure:
 	case ENetworkFailure::NetDriverAlreadyExists:

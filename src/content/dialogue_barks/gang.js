@@ -74,7 +74,7 @@ Help me! I can't stand!
 > cover_fire
 Go! I'll shoot while you run!
 > flank
-I'm going round behind them!
+I'm going around behind them!
 > lost
 I don't know where they went.
 > search

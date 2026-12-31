@@ -192,6 +192,7 @@ void ABCVehicle::InitFromRecord(const FBCVehicleRecord& Record)
 	ChooseLook(Record.Model, Record.Seed != 0 ? Record.Seed : 1, FColor(Record.Paint.R, Record.Paint.G, Record.Paint.B, 255), Record.Plate);
 	Look.Fender = Record.Fender;
 	OwnerKind = Record.Owner;
+	LastDriver = Record.LastDriver;
 	Fuel = FMath::Clamp(Record.Fuel, 0.f, 1.f);
 	Health = FMath::Clamp(Record.Health, 0.02f, 1.f) * 100.f;
 	EngineHealth = FMath::Clamp(Record.EngineHealth, 0.f, 1.f);
@@ -231,6 +232,7 @@ void ABCVehicle::WriteRecord(FBCVehicleRecord& Out) const
 	Out.bKeys = Condition.Has(BCVehicleFlag::Keys) || Condition.Has(BCVehicleFlag::HotWired);
 	Out.bStolen = Condition.Has(BCVehicleFlag::Stolen);
 	Out.Marks = PackMarks();
+	Out.LastDriver = LastDriver;
 }
 
 FString ABCVehicle::PackMarks() const

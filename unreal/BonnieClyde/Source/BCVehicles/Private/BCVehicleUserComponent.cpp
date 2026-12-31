@@ -80,6 +80,10 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	APlayerController* Player = GetPlayer();
+	if (Player && Player->HasAuthority() && !bToldCar)
+	{
+		TellCar();
+	}
 	if (!Player || !Player->IsLocalController())
 	{
 		return;
@@ -107,8 +111,10 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		}
 		else if (FVector::Dist2D(Person->GetActorLocation(), LeftAt) < 2500.0)
 		{
-			// They stand where it was, and it is gone.
-			bLeftCar = false;
+			// They stand where it was. After loading it may be there without having been met yet; otherwise it is gone.
+			const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(this);
+			LeftCar = Cast<ABCVehicle>(Service ? Service->FindVehicle(LeftAt, 300.f) : nullptr);
+			bLeftCar = LeftCar.IsValid();
 		}
 	}
 	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f;
@@ -307,6 +313,55 @@ FName UBCVehicleUserComponent::FindBandage() const
 		}
 	}
 	return NAME_None;
+}
+
+void UBCVehicleUserComponent::TellCar()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	const APawn* Person = GetPerson();
+	if (Now < NextCarLook || !Person)
+	{
+		return;
+	}
+	NextCarLook = Now + 2.0;
+	if (UBCVehicleSubsystem::FindVehicleOf(Person))
+	{
+		bToldCar = true;
+		return;
+	}
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	const FName Me = Body ? Body->GetCastId() : FName();
+	const UBCVehicleServiceBase* Service = Me.IsNone() ? nullptr : UBCVehicleServiceBase::Get(this);
+	if (!Service)
+	{
+		return;
+	}
+	TArray<APawn*> Cars;
+	Service->GetVehicles(Cars);
+	const APawn* Best = nullptr;
+	for (const APawn* Car : Cars)
+	{
+		const IBCVehicleInterface* Seats = Cast<IBCVehicleInterface>(Car);
+		// Which of two was the last one is not written down: the nearer one is the better guess.
+		if (Seats && Seats->GetLastDriver() == Me && (!Best || FVector::DistSquared(Car->GetActorLocation(), Person->GetActorLocation()) < FVector::DistSquared(Best->GetActorLocation(), Person->GetActorLocation())))
+		{
+			Best = Car;
+		}
+	}
+	if (Best)
+	{
+		bToldCar = true;
+		ClientLeftCar(Best->GetActorLocation());
+	}
+}
+
+void UBCVehicleUserComponent::ClientLeftCar_Implementation(FVector_NetQuantize Where)
+{
+	if (!bLeftCar && !bWasInVehicle)
+	{
+		LeftAt = Where;
+		bLeftCar = true;
+	}
 }
 
 void UBCVehicleUserComponent::GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const

@@ -219,6 +219,18 @@ void UBCEconomyStateComponent::ClaimStaff(FName Place)
 	}
 }
 
+int64 UBCEconomyStateComponent::GetHiddenMoney() const
+{
+	const UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>();
+	return Economy && GetOwner()->HasAuthority() ? Economy->GetHiddenMoney() : 0;
+}
+
+bool UBCEconomyStateComponent::TakeHiddenMoney(int64 Cents)
+{
+	UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>();
+	return Economy && GetOwner()->HasAuthority() && Economy->TakeHiddenMoney(Cents);
+}
+
 // ---------------------------------------------------------------- save
 
 FString UBCEconomyStateComponent::WriteSave() const

@@ -1442,6 +1442,7 @@ void ABCMissionRun::Dismiss(FBCMissionSlot& Slot, bool bNow)
 void ABCMissionRun::ReleaseEverything(bool bNow)
 {
 	ClearUses();
+	OpenFriends(INDEX_NONE);
 	RemoveStandIns();
 	SeatWishes.Reset();
 	// People first, so that nobody is dragged along by a car that disappears.

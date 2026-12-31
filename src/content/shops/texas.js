@@ -111,7 +111,7 @@ $ Shut that gate behind you. I can't afford to lose another cow.
 ? cattle_money|540-820|fri 19-24|holdup=hank_dillard|hank_dillard_secret|The money for the cattle is in the house on Friday nights. Hank sits up with it, with a shotgun and three friends.
 
 revival_tent|camp|vesper_tull|10-23|-|1
-$ WHAT did you say? You must speak LOUDER, dear. I am DEAF.
+$ WHAT did you say? You have to speak LOUDER, dear. I am DEAF.
 + lemonade*20 peanuts*14 prayer_book*6 flowers*4 whole_pie*3
 * plate confession
 ! till=9-19 alarm=0 guards=0 customers=20 armed=.2 hard=1 cooldown=30 severity=1.3 fame=3 bounty=10 sympathy=-16

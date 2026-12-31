@@ -27,9 +27,26 @@ Now, in this order (`FIRST` and `REST` in `Content/Python/build_all.py`):
 Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group.
 
 ### Without typing: `Update and Play.command`
-Double-click it in the top folder: it fetches the newest `main`, builds what is new and starts Grapevine. `Play Grapevine.command` only plays. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
+Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine. `Play Grapevine.command` only plays. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
 A Mac whose copy is older than this file gets it once by pasting: `cd ~/bonnie-and-clyde-game && git fetch --depth 1 origin main && git checkout FETCH_HEAD -- "Update and Play.command"`.
-When the newest version does not compile, the errors are on the clipboard for Claude, and the game cannot be started until that is mended.
+When a version does not compile on this Mac all the same (5.8 and 5.9 differ), everything goes back to the version that ran before, which is started at once; the errors are on the clipboard for Claude. That version is not tried again, only the next one. What went before is kept as `refs/play/before` and in `Saved/Before update`.
+
+### For the lead: moving `play`
+`play` is what people get. It points to a commit of `main` that has been **compiled on a Mac**, and from the day `Scripts/check_next.sh` works also one that has passed it. Best on both engines, 5.8 and 5.9, as long as both are in use.
+1. On the build computer, with exactly that commit checked out and nothing changed: `git status --short` prints nothing outside of `Content/Generated`.
+2. `unreal/BonnieClyde/Scripts/build_mac.sh editor` ends with `BUILT`. If scripts or art changed: `FOR=grapevine unreal/BonnieClyde/Scripts/second_mac.sh`.
+3. Later also `unreal/BonnieClyde/Scripts/check_next.sh`: exit code 0.
+4. `git push origin HEAD:refs/heads/play`. The first time this makes the branch.
+5. Back to an earlier version when something is wrong: `git push --force-with-lease origin <commit>:refs/heads/play`. The Macs follow back as well. Saved games of the newer version may then not open.
+
+Never commit on `play` itself. Until the branch exists, `Update and Play.command` says that nothing has been released and starts what is there.
+
+### Two brothers, one version
+Both need the same build. The first page of the game shows it at the bottom, "Version of 31 December, 8:05 (8E4EA3)": time (Greenwich) and first letters of the commit that was compiled. The same text on both Macs means the same version. If not, joining is refused with a sentence: "Your friend has a newer version of the game. Both of you: close the game and double-click Update and Play." The text comes from `Content/Data/build.txt`, which `build_mac.sh` writes and Git ignores.
+
+**Unreal 5.8 and 5.9 of the same commit do not play together, and rightly.** Our game refuses first, with the reason. Without that the engine itself would: its network version is made from the engine version, the name and the version of the project (Epic's reference, `FNetworkVersion`), and what both send need not have the same layout. So either both install the same Unreal, or both play the same **app**, which brings its engine along: then it does not matter what is installed. With 5.8 and 5.9 side by side the scripts take 5.8; `UE_ROOT="/Users/Shared/Epic Games/UE_5.9"` before the command takes the other. Assets once saved by 5.9 do not open in 5.8.
+
+The app is made by one Mac (`Scripts/package_mac.sh`) and goes to the other as a folder: [packaging.md](packaging.md).
 
 ### After a `git pull`
 `second_mac.sh` again. A step whose scripts, data and art are the same is left out (`Content/Python/build_inputs.py`, `Saved/BCImport/steps.json`). Files are known by what is in them, not by their date, so neither a checkout nor new art in a branch brings back what has not changed. A Mac that built everything with the older scripts keeps it too: the editor's log and git's own log say what was built from what. Everything once more: `ASSETS=again unreal/BonnieClyde/Scripts/second_mac.sh`.

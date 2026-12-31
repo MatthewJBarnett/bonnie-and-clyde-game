@@ -351,6 +351,14 @@ void ABCMissionRun::OpenStage(int32 Index)
 			OrderPath(*Slot, { Move.Value }, 1.4f, false);
 		}
 	}
+	if (Stage.bFriends)
+	{
+		OpenFriends(Index);
+	}
+	else if (Stage.Teleport.IsSet())
+	{
+		OpenFriends(INDEX_NONE);
+	}
 	TrainOrders(Stage);
 	if (Stage.Heat >= 0.f)
 	{
@@ -811,6 +819,7 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		}
 		return;
 	}
+	TickFriends();
 	const bool bTaskDone = TickTask(*Stage, DeltaSeconds);
 	if (bStageLost)
 	{
@@ -1137,11 +1146,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 			static const FName What[] = { TEXT("file_left"), TEXT("file_took"), TEXT("file_changed"), TEXT("file_planted") };
 			const IBCWordInterface* Word = IBCWordInterface::Get(this);
 			FBCEffectsDef Read;
-			Read.Flags.Add(What[FMath::Clamp(FMath::RoundToInt32(Event.Amount), 0, 3)], TEXT("true"));
-			if (Word && Word->GetDesk().Notes.IsEmpty())
+			// All of them, so that nothing is left of an earlier time.
+			const int32 Done = FMath::Clamp(FMath::RoundToInt32(Event.Amount), 0, 3);
+			for (int32 Index = 0; Index < 4; ++Index)
 			{
-				Read.Flags.Add(TEXT("file_empty"), TEXT("true"));
+				Read.Flags.Add(What[Index], Index == Done ? TEXT("true") : TEXT("false"));
 			}
+			Read.Flags.Add(TEXT("file_empty"), Word && Word->GetDesk().Notes.IsEmpty() ? TEXT("true") : TEXT("false"));
 			AddEffects(Read);
 			UseDone = 1;
 		}
@@ -1392,6 +1403,7 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.TakenWeapons = TakenWeapons;
 	Checkpoint.TakenEquipped = TakenEquipped;
 	Checkpoint.Star = Star;
+	Checkpoint.FriendStage = FriendStage;
 	Checkpoint.Doors = DoorOrders;
 	Checkpoint.bRobbed = bRobbed;
 	for (const APlayerState* Player : Members)
@@ -1518,6 +1530,7 @@ void ABCMissionRun::Restore()
 	Grade = Checkpoint.Grade;
 	AllDownFor = 0.f;
 	Slots = Checkpoint.Slots;
+	OpenFriends(Checkpoint.FriendStage);
 	Result = FBCMissionResult();
 	OnRep_Music();
 

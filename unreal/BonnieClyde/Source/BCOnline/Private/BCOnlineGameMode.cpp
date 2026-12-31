@@ -270,8 +270,9 @@ void ABCOnlineGameMode::ParkTestCars()
 			return;
 		}
 	}
-	if (!Already.IsEmpty())
+	if (!Already.IsEmpty() || !Game.Sections.IsEmpty())
 	{
+		// A saved game has its own cars, and they come when somebody is near. Three new ones each time it is opened would fill the street.
 		return;
 	}
 	const FVector Middle = Begin.GetLocation();
@@ -334,8 +335,8 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 	}
 	if (!Version.IsEmpty() && Version != BCOnline::GetVersion())
 	{
-		UE_LOG(LogBC, Log, TEXT("Online: a guest with version %s was refused, this is %s."), *Version.Left(40), *BCOnline::GetVersion());
-		ErrorMessage = BCOnline::ExplainVersions(Version.Left(40), BCOnline::GetVersion());
+		UE_LOG(LogBC, Log, TEXT("Online: a guest with version %s was refused, this is %s."), *Version.Left(64), *BCOnline::GetVersion());
+		ErrorMessage = BCOnline::ExplainVersions(Version.Left(64), BCOnline::GetVersion());
 		return;
 	}
 	if (!Version.IsEmpty() && !UGameplayStatics::HasOption(Options, TEXT("BCWorld")) && UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()) == UBCOnlineSettings::Get().WorldMap)

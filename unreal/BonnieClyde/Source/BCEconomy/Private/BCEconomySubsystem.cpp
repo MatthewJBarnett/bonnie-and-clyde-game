@@ -262,6 +262,31 @@ bool UBCEconomySubsystem::IsHideoutFree(const FBCHideout& House) const
 	return Missions && Missions->IsMissionDone(House.Mission);
 }
 
+int64 UBCEconomySubsystem::GetHiddenMoney() const
+{
+	int64 All = 0;
+	for (const TPair<FName, FBCStash>& Pair : Stashes)
+	{
+		All += FMath::Max<int64>(0, Pair.Value.Cents);
+	}
+	return All;
+}
+
+bool UBCEconomySubsystem::TakeHiddenMoney(int64 Cents)
+{
+	if (Cents < 0 || GetHiddenMoney() < Cents)
+	{
+		return false;
+	}
+	for (TPair<FName, FBCStash>& Pair : Stashes)
+	{
+		const int64 Part = FMath::Clamp<int64>(Pair.Value.Cents, 0, Cents);
+		Pair.Value.Cents -= Part;
+		Cents -= Part;
+	}
+	return true;
+}
+
 void UBCEconomySubsystem::CollectRent()
 {
 	UBCEconomyStateComponent* State = GetState();
@@ -1648,8 +1673,8 @@ namespace
 	FString NowEnoughFor(int64 Before, int64 After)
 	{
 		static const TPair<int64, const TCHAR*> Steps[] = {
-			{ 260000, TEXT("forty-three farms, bought back") }, { 115000, TEXT("Emma's house, paid off") }, { 65000, TEXT("a new Ford V8") }, { 22500, TEXT("a Thompson") },
-			{ 8500, TEXT("a covered garage for a hideout") }, { 4500, TEXT("a bulletproof vest") }, { 2500, TEXT("a new color for your car") }, { 1475, TEXT("a good suit") } };
+			TPair<int64, const TCHAR*>(260000, TEXT("forty-three farms, bought back")), TPair<int64, const TCHAR*>(115000, TEXT("Emma's house, paid off")), TPair<int64, const TCHAR*>(65000, TEXT("a new Ford V8")), TPair<int64, const TCHAR*>(22500, TEXT("a Thompson")),
+			TPair<int64, const TCHAR*>(8500, TEXT("a covered garage for a hideout")), TPair<int64, const TCHAR*>(4500, TEXT("a bulletproof vest")), TPair<int64, const TCHAR*>(2500, TEXT("a new color for your car")), TPair<int64, const TCHAR*>(1475, TEXT("a good suit")) };
 		for (const TPair<int64, const TCHAR*>& Step : Steps)
 		{
 			if (After >= Step.Key)
@@ -1975,7 +2000,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			{
 				FBCInteractOption& Tyre = Add(Out, TEXT("eco_tyre"), TEXT("Patch the tyres"), 5.f / Style(By, TEXT("repairSpeed")), 11);
 				Tyre.Range = 280.f;
-				Tyre.Clip = TEXT("repair");
+				Tyre.Clip = TEXT("fix_wheel");
 			}
 		}
 		return;

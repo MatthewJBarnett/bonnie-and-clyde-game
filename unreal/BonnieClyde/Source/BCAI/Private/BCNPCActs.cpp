@@ -19,7 +19,7 @@ namespace
 		{ TEXT("play"), NoAct, TEXT("play_sit"), OurThings, TEXT("act_tile"), EBCActHold::Fist },
 		{ TEXT("sew"), NoAct, TEXT("sew_sit"), OurThings, TEXT("act_needlework"), EBCActHold::Lap },
 		{ TEXT("wash"), TEXT("wash_board"), NoAct, OurThings, TEXT("act_tub"), EBCActHold::Ground },
-		{ TEXT("hang"), TEXT("hang_line"), NoAct, OurThings, TEXT("act_shirt"), EBCActHold::Hanging },
+		{ TEXT("hang"), TEXT("hang_line"), NoAct, OurThings, TEXT("act_line"), EBCActHold::Line },
 		{ TEXT("tyre"), TEXT("fix_wheel"), NoAct, OurThings, TEXT("act_spanner"), EBCActHold::Fist },
 		{ TEXT("wrench"), TEXT("repair"), NoAct, OurThings, TEXT("act_spanner"), EBCActHold::Fist },
 		{ TEXT("weld"), TEXT("repair"), NoAct, NoAct, NoAct, EBCActHold::None },
@@ -126,9 +126,33 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 	{
 		Form = nullptr;
 	}
+	const auto Stands = [](const FBCActForm* Some) { return Some && (Some->Hold == EBCActHold::Ground || Some->Hold == EBCActHold::Line); };
+	if (UStaticMeshComponent* Old = Waits.Get(); Old && !Old->WasRecentlyRendered(3.f))
+	{
+		Old->DestroyComponent();
+		Waits = nullptr;
+	}
 	if (Held != Form)
 	{
+		if (Mine && Stands(Held))
+		{
+			if (UStaticMeshComponent* Old = Waits.Get())
+			{
+				Old->DestroyComponent();
+			}
+			Waits = Mine;
+			WaitsFor = Held;
+			Mine = nullptr;
+			Thing = nullptr;
+		}
 		Held = Form;
+		if (Form && Waits.IsValid() && WaitsFor == Form && FVector::DistSquared2D(Waits->GetComponentLocation(), Me.GetActorLocation()) < FMath::Square(120.0))
+		{
+			// Back at the same tub.
+			Thing = Waits;
+			Waits = nullptr;
+			return;
+		}
 		if (Mine)
 		{
 			Mine->DestroyComponent();
@@ -152,7 +176,7 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 			Thing = Mine;
 		}
 	}
-	if (!Mine || !Form)
+	if (!Mine || !Form || (Stands(Form) && Mine->ComponentHasTag(TEXT("placed"))))
 	{
 		return;
 	}
@@ -174,7 +198,7 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		const FVector Up = (Left.At - Right.At).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 		Place = Left.At;
 		Rotation = FRotationMatrix::MakeFromZY(Up, Me.GetActorForwardVector()).ToQuat();
-		Scale.Z = FMath::Clamp((Left.At.Z - Floor) / FMath::Max(0.3, Up.Z) / 131.0, 0.7, 1.2);
+		Scale.Z = FMath::Clamp((Left.At.Z - Floor) / FMath::Max(0.3, Up.Z) / 131.0, 0.7, 1.35);
 		break;
 	}
 	case EBCActHold::Page:
@@ -183,18 +207,18 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		const FVector Up = FVector::CrossProduct(Across, Eyes - Middle).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 		Rotation = FRotationMatrix::MakeFromXZ(Across, Up.Z < 0.0 ? Up * -1.0 : Up).ToQuat();
 		Place = Middle + Rotation.GetAxisZ() * 9.0;
+		// Opened as wide as the hands are apart; folded small when they are close together.
+		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / 43.0, 0.35, 1.1);
+		Scale.Z = Scale.X < 0.65 ? 0.62 : 1.0;
 		break;
 	}
-	case EBCActHold::Hanging:
-		Rotation = FRotationMatrix::MakeFromXZ(Across, FVector::UpVector).ToQuat();
-		break;
 	case EBCActHold::Box:
 	{
 		const FBoxSphereBounds Bounds = Mine->GetStaticMesh()->GetBounds();
 		Rotation = FQuat(FVector::UpVector, FMath::Atan2(Across.Y, Across.X));
 		// The hands hold it a little below its middle.
 		Place = Middle - Rotation.RotateVector(Bounds.Origin) + FVector(0.0, 0.0, Bounds.BoxExtent.Z * 0.3) + Me.GetActorForwardVector() * 4.0;
-		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / FMath::Max(1.0, Bounds.BoxExtent.X * 2.0), 0.55, 1.1);
+		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / FMath::Max(1.0, Bounds.BoxExtent.X * 2.0), 0.4, 1.1);
 		break;
 	}
 	case EBCActHold::Fist:
@@ -206,8 +230,12 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		Rotation = FRotationMatrix::MakeFromXZ(Across, FVector::UpVector).ToQuat();
 		break;
 	case EBCActHold::Ground:
-		Place = Me.GetActorLocation() + Me.GetActorForwardVector() * 47.0;
-		Place.Z = Floor + 10.0;
+	case EBCActHold::Line:
+		// Once, where they stand now.
+		Mine->ComponentTags.Add(TEXT("placed"));
+		Place = Me.GetActorLocation() + Me.GetActorForwardVector() * (Form->Hold == EBCActHold::Line ? 25.0 : 47.0);
+		Place.Z = Floor + (Form->Hold == EBCActHold::Line ? 0.0 : 10.0);
+		Scale.Z = Form->Hold == EBCActHold::Line ? Body.GetComponentScale().Z : 1.0;
 		Rotation = FQuat(FVector::UpVector, FMath::DegreesToRadians(Me.GetActorRotation().Yaw - 90.0));
 		break;
 	case EBCActHold::Rope:

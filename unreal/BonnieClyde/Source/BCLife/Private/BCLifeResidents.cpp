@@ -796,7 +796,7 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 	if (Resident.Mode == EBCBodyMode::Moving)
 	{
 		// The next corner is given a little before this one, so that nobody stops at each of them.
-		if (Resident.bWalking && Resident.Waypoint < Resident.Route.Num() - 1 && FVector::DistSquared2D(Resident.Position, Resident.Route[Resident.Waypoint]) < FMath::Square(260.0))
+		if (Resident.bWalking && Resident.Waypoint < Resident.Route.Num() - 1 && !(BringsKey(Resident) && Resident.Waypoint == Resident.Route.Num() - 2) && FVector::DistSquared2D(Resident.Position, Resident.Route[Resident.Waypoint]) < FMath::Square(260.0))
 		{
 			++Resident.Waypoint;
 			Resident.Fails = 0;
@@ -807,6 +807,13 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 			WalkOn(Resident);
 		}
 	}
+}
+
+bool UBCLifeSubsystem::BringsKey(const FBCResidentState& Resident) const
+{
+	const double Total = Now();
+	const double Hour = FMath::Fmod(Total, 24.0);
+	return Resident.bTargetInside && Hour > 5.0 && Hour < 11.0 && Resident.KeyDay != FMath::FloorToInt32(Total / 24.0) && Resident.At == Resident.Data->Life.Work.GetId();
 }
 
 void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
@@ -839,6 +846,15 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 		{
 			Body->SetActorRotation(FRotator(0.0, Resident.TargetYaw, 0.0));
 		}
+		return;
+	}
+	if (BringsKey(Resident) && Resident.Waypoint == Resident.Route.Num() - 1 && FVector::DistSquared2D(Resident.Position, DoorOf(Resident.At)) < FMath::Square(200.0))
+	{
+		Resident.KeyDay = FMath::FloorToInt32(Now() / 24.0);
+		Person->ReleaseCommand();
+		Body->SetActorRotation(FRotator(0.0, (Resident.Route.Last() - Resident.Position).Rotation().Yaw, 0.0));
+		Person->ShowAct(TEXT("unlock"));
+		Resident.NextTry = Seconds() + 2.7;
 		return;
 	}
 	const uint32 Serial = ++Resident.MoveSerial;

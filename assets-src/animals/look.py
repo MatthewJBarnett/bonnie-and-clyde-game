@@ -26,7 +26,7 @@ def animal(name, level=0, wear=True):
 if __name__ == '__main__':
     names, views, out = sys.argv[1].split(','), sys.argv[2].split(','), sys.argv[3]; got = []
     from PIL import Image
-    [coat.low(t) for t in (22000, 7200, 1900)] # may reset the scene, so before the lights
+    [coat.low(t) for t in (22000, 6600, 1700)] # may reset the scene, so before the lights
     for n in names:
         clay.scene(day=True); animal(n, int(os.environ.get('LEVEL', 0)), os.environ.get('HARNESS', '1') != '0'); p = os.path.join(kit.ROOT, 'shots', 'blender', f'{out}_{n}' if len(names) > 1 else out); os.makedirs(os.path.dirname(p), exist_ok=True); clay.shoot(views, p, int(os.environ.get('W', 520)), 24); got.append(p + '.jpg')
     if len(got) > 1: im = [Image.open(g) for g in got]; S = Image.new('RGB', (max(i.width for i in im), sum(i.height for i in im))); y = 0; [(S.paste(i, (0, sum(j.height for j in im[:k])))) for k, i in enumerate(im)]; S.save(os.path.join(kit.ROOT, 'shots', 'blender', out + '.jpg'), quality=90)

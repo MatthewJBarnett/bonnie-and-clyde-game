@@ -6,7 +6,7 @@ from scipy.spatial import ConvexHull, cKDTree
 h3 = shape.h3; unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 BAND = dict(leather=(.02, .23), collar=(.27, .48), wood=(.52, .63), steel=(.67, .78), brass=(.82, .88), rope=(.92, .98))
 class Kit:
-    def __init__(s, sides=1.): s.o = []; s.q = sides
+    def __init__(s, sides=1.): s.o = []; s.q = sides; s.far = sides < .6
     def add(s, P, F, uv, bind=None): s.o.append((np.asarray(P, 'f8'), np.asarray(F), np.asarray(uv, 'f8'), bind))
     def sweep(s, path, sec, mat, up, closed=False, bind=None, scale=None, tile=.25):
         """section (k,2): first number along `up` (away from the body), second across"""
@@ -18,9 +18,10 @@ class Kit:
         if not closed: 
             for i, o in ((0, 1), (n - 1, -1)): f = A([(i * k, i * k + j, i * k + j + 1)[::o] for j in range(1, k - 1)]); F = np.concatenate([F, f]); U = np.concatenate([U, np.stack([np.zeros_like(f) + L[i], a + (b - a) * (.2 + .6 * (f % k) / k)], -1)])
         s.add(P, F, U, bind)
-    def strap(s, path, out, w=.032, t=.005, bind=None, closed=False): s.sweep(path, [(0, -w / 2), (t * .8, -w / 2), (t, -w * .38), (t, w * .38), (t * .8, w / 2), (0, w / 2)], 'leather', out, closed, bind)
-    def rod(s, path, r, mat, bind=None, closed=False, k=7, up=(.13, .21, .97), scale=None): k = max(4, int(k * s.q)); a = np.arange(k) / k * 2 * np.pi; s.sweep(path, np.stack([np.cos(a), np.sin(a)], 1) * r, mat, up, closed, bind, scale, .12)
+    def strap(s, path, out, w=.032, t=.005, bind=None, closed=False): s.sweep(path, [(0, -w * .6), (t * 1.6, 0), (0, w * .6)] if s.far else [(0, -w / 2), (t, -w * .42), (t, w * .42), (0, w / 2)] if s.q < 1 else [(0, -w / 2), (t * .8, -w / 2), (t, -w * .38), (t, w * .38), (t * .8, w / 2), (0, w / 2)], 'leather', out, closed, bind)
+    def rod(s, path, r, mat, bind=None, closed=False, k=7, up=(.13, .21, .97), scale=None): k = max(3 if s.far else 4, int(k * s.q)); a = np.arange(k) / k * 2 * np.pi; s.sweep(path, np.stack([np.cos(a), np.sin(a)], 1) * r, mat, up, closed, bind, scale, .12)
     def ring(s, c, axis, R, r, mat='steel', bind=None, n=16, oval=1.):
+        if s.far: return
         n = max(8, int(n * s.q)); x = unit(np.cross(axis, (.3, .2, .93))); y = unit(np.cross(axis, x)); a = np.arange(n) / n * 2 * np.pi; s.rod(A(c) + R * (np.cos(a)[:, None] * x + np.sin(a)[:, None] * y * oval), r, mat, bind, True, 6, axis)
     def plate(s, corners, nrm, t, mat, bind=None): # flat outline with thickness
         c = A(corners, 'f8'); n = unit(A(nrm, 'f8')); k = len(c); P = np.concatenate([c + n * t / 2, c - n * t / 2]); a, b = BAND[mat]; F = [(0, i, i + 1) for i in range(1, k - 1)] + [(k, k + i + 1, k + i) for i in range(1, k - 1)]; [F.extend([(i, k + i, k + (i + 1) % k), (i, k + (i + 1) % k, (i + 1) % k)]) for i in range(k)]; F = A(F); w = c - c.mean(0); e = unit(w[0]); g = np.cross(n, e); q = np.concatenate([w, w]); uv = np.stack([q @ e / .25, a + (b - a) * (.5 + .45 * np.clip(q @ g / np.abs(w @ g).max(), -1, 1))], 1); s.add(P, F, uv[F], bind)
@@ -45,17 +46,17 @@ def clingN():
 HAME = {}
 def harness(light=0):
     """light 0 near, 1 middle, 2 far. Returns (P, N, F, uv, W for motion, W for reshaping)"""
-    q = (1., .7, .5)[light]; m = (1., .6, .34)[light]; K = Kit(q); I = {n: i for i, n in enumerate(rig.NAMES)}; M = lambda n: max(8, int(n * m)); trunk = lambda P: (P[:, 0] > -.9) & (P[:, 2] > .70)
+    q = (1., .7, .5)[light]; m = (1., .6, .22)[light]; K = Kit(q); I = {n: i for i, n in enumerate(rig.NAMES)}; M = lambda n: max(8, int(n * m)); trunk = lambda P: (P[:, 0] > -.9) & (P[:, 2] > .70)
     # ---- collar: leaning back at the top, stuffed, thick at the shoulder
-    c = A([.665, 0, 1.24]); n = A([.86, 0, .51]); up = A([-.51, 0, .86]); path, out = slice_(c, n, lambda P: (P[:, 2] > .93) & (P[:, 0] > .3) & (np.abs(P[:, 1]) < .30), up, M(56), .034, .012); rel = (path - path.mean(0)) @ up; hh = (rel - rel.min()) / np.ptp(rel); fat = 1.0 + .45 * np.exp(-((hh - .33) / .26) ** 2) - .25 * hh ** 3; a = np.arange(max(6, int(14 * q))) / max(6, int(14 * q)) * 2 * np.pi; sec = np.stack([np.cos(a) * .038, np.sin(a) * .058 * (1 - .15 * np.cos(a))], 1); K.sweep(path, sec, 'collar', out, True, 'collar', fat)
-    rim = path + out * (.020 * fat)[:, None] + n * .050 * fat[:, None]; K.rod(rim, .017, 'collar', 'collar', True, 9) # the thin roll in front: between both rolls lies the hame
+    c = A([.665, 0, 1.24]); n = A([.86, 0, .51]); up = A([-.51, 0, .86]); path, out = slice_(c, n, lambda P: (P[:, 2] > .93) & (P[:, 0] > .3) & (np.abs(P[:, 1]) < .30), up, M(56), .034, .012); rel = (path - path.mean(0)) @ up; hh = (rel - rel.min()) / np.ptp(rel); fat = 1.0 + .45 * np.exp(-((hh - .33) / .26) ** 2) - .25 * hh ** 3; a = np.arange((14, 9, 5)[light]) / (14, 9, 5)[light] * 2 * np.pi; sec = np.stack([np.cos(a) * .038, np.sin(a) * .058 * (1 - .15 * np.cos(a))], 1); K.sweep(path, sec, 'collar', out, True, 'collar', fat)
+    rim = path + out * (.020 * fat)[:, None] + n * .050 * fat[:, None]; light < 2 and K.rod(rim, .017, 'collar', 'collar', True, 9) # the thin roll in front: between both rolls lies the hame
     # ---- hames: bent ash with iron, brass balls on top, in the groove of the collar
     groove = path + out * (.040 * fat + .002)[:, None] + n * .026 * fat[:, None]; k = len(path)
     for s in (1, -1):
-        i = np.where((path[:, 1] * s > .012) & (hh > .02))[0]; i = i[np.argsort(-hh[i])]; g = groove[i]; o = out[i]; top = g[0] + up * .13 + A([0, s * .016, 0]) + n * .01; g = np.concatenate([[top, g[0] + up * .06 + A([0, s * .010, 0])], g]); o = np.concatenate([[A([0, s, 0])] * 2, o]); g = spline(g, M(26)); o = unit(A([np.interp(np.linspace(0, 1, len(g)), np.linspace(0, 1, len(o)), o[:, j]) for j in range(3)]).T); w = np.interp(np.linspace(0, 1, len(g)), [0, .1, .3, .6, .9, 1], [.55, .8, 1, 1.15, .9, .7]); K.sweep(g, [(-.004, -.015), (.014, -.017), (.021, 0), (.014, .017), (-.004, .015)], 'wood', o, False, 'collar', w); K.sweep(g + o * .0215 * w[:, None], [(-.002, -.006), (.0025, -.006), (.0025, .006), (-.002, .006)], 'steel', o, False, 'collar')
+        i = np.where((path[:, 1] * s > .012) & (hh > .02))[0]; i = i[np.argsort(-hh[i])]; g = groove[i]; o = out[i]; top = g[0] + up * .13 + A([0, s * .016, 0]) + n * .01; g = np.concatenate([[top, g[0] + up * .06 + A([0, s * .010, 0])], g]); o = np.concatenate([[A([0, s, 0])] * 2, o]); g = spline(g, M(26)); o = unit(A([np.interp(np.linspace(0, 1, len(g)), np.linspace(0, 1, len(o)), o[:, j]) for j in range(3)]).T); w = np.interp(np.linspace(0, 1, len(g)), [0, .1, .3, .6, .9, 1], [.55, .8, 1, 1.15, .9, .7]); K.sweep(g, [(-.004, -.015), (.014, -.017), (.021, 0), (.014, .017), (-.004, .015)], 'wood', o, False, 'collar', w); light < 2 and K.sweep(g + o * .0215 * w[:, None], [(-.002, -.006), (.0025, -.006), (.0025, .006), (-.002, .006)], 'steel', o, False, 'collar')
         K.rod(np.stack([g[0] + up * d for d in (-.012, .002, .012, .022, .032, .036)]), .017, 'brass', 'collar', k=10, scale=[.4, .5, .95, 1, .6, .1])
         z = (g - path.mean(0)) @ up; ih = np.abs(z - (rel.min() + .66 * np.ptp(rel))).argmin(); rr = g[ih] + o[ih] * .045; K.ring(rr, unit(A([.9, 0, .4])), .024, .0042, 'brass', 'collar'); HAME[s] = rr; it = np.abs(z - (rel.min() + .27 * np.ptp(rel))).argmin(); tug = g[it] + o[it] * .032; K.plate([tug + n * a_ + up * b_ - o[it] * .006 for a_, b_ in ((-.035, -.022), (.012, -.024), (.012, .024), (-.035, .022))], o[it], .012, 'steel', 'collar'); HAME[s, 'tug'] = tug
-    for hv in (.03, .97): j = np.abs(hh - hv).argmin(); e = path[j]; ends = [groove[np.where((path[:, 1] * s > .004) & (np.abs(hh - hv) < .06))[0]].mean(0) for s in (1, -1)]; K.strap(np.linspace(ends[0] + up * (.05 if hv > .5 else -.005), ends[1] + up * (.05 if hv > .5 else -.005), 6), up if hv > .5 else -up, .022, .004, 'collar')
+    for hv in (.03, .97): j = np.abs(hh - hv).argmin(); e = path[j]; ends = [groove[np.argsort(np.abs(hh - hv) + 9 * (path[:, 1] * s <= .004))[:1 if light else 2]].mean(0) for s in (1, -1)]; K.strap(np.linspace(ends[0] + up * (.05 if hv > .5 else -.005), ends[1] + up * (.05 if hv > .5 else -.005), 6), up if hv > .5 else -up, .022, .004, 'collar')
     # ---- back band with pad, belly band
     f0 = .13; ring, o = slice_(A([f0, 0, 1.2]), (1, 0, .03), lambda P: P[:, 2] > .70, (0, 0, 1), M(56), .003); K.strap(ring, o, .045, .006, None, True); z = ring[:, 2]; j = np.where(z > z.max() - .10)[0]; j = j[np.argsort(ring[j, 1])]; K.sweep(ring[j] + o[j] * .008, [(-.006, -.055), (.008, -.050), (.013, 0), (.008, .050), (-.006, .055)], 'collar', o[j])
     # ---- traces: from the hame tug along the ribs to the singletree, leather with a chain at the end
@@ -71,8 +72,8 @@ def harness(light=0):
     top = lambda f: A([f, 0, np.interp(f, A(shape.TRUNK)[::-1, 0], A(shape.TRUNK)[::-1, 1])])
     for s in (1, -1):
         e = ends[s]; K.ring(e + A([0, s * .008, 0]), (0, 1, 0), .028, .0045, 'steel')
-        for f1, x1 in ((-.46, e + A([-.02, 0, .02])), (-.62, br[j[np.abs(br[j, 0] + .74 + 9 * (br[j, 1] * s < 0)).argmin()]] + A([0, 0, .02]))): tp = top(f1); mid = (tp + x1) / 2 + A([0, s * .25, .10]); q_, n_ = cling([tp, tp + A([.0, s * .14, -.02]), mid, x1], .004, M(26)); K.strap(q_, n_, .028, .005)
-        g = A([.02, s * .16, .745]); mid = (e + g) / 2 + A([.0, s * .04, -.02]); q_, n_ = cling([e, e + A([.12, s * .02, -.06]), mid, g], .005, M(26)); K.strap(q_, n_, .028, .005)
+        for f1, x1 in ((-.46, e + A([-.02, 0, .02])), (-.62, br[j[np.abs(br[j, 0] + .74 + 9 * (br[j, 1] * s < 0)).argmin()]] + A([0, 0, .02]))): tp = top(f1); mid = (tp + x1) / 2 + A([0, s * .25, .10]); q_, n_ = cling([tp, tp + A([.0, s * .14, -.02]), mid, x1], .013, M(26)); K.strap(q_, n_, .028, .005)
+        g = A([.02, s * .16, .745]); mid = (e + g) / 2 + A([.0, s * .04, -.02]); q_, n_ = cling([e, e + A([.12, s * .02, -.06]), mid, g], .009, M(26)); K.strap(q_, n_, .028, .005)
     q_, n_ = cling([top(f) for f in (-.66, -.50, -.30, -.05, .13, .30)], .004, M(24)); K.strap(q_, n_, .034, .005)
     # crupper-less: martingale from the belly band between the fore legs to the yoke strap
     y = A([.90, 0, .82]); q_ = spline([(.13, 0, ring[:, 2].min() - .006), (.40, 0, .735), (.66, 0, .765), (.84, 0, .80), tuple(y)], M(20)); K.strap(q_, A([0, 0, -1.]), .036, .006, 'yoke'); lowc = path[hh.argmin()]; K.strap(spline([lowc - A([0, 0, .03]), lowc + A([.06, 0, -.09]), y + A([0, 0, .01])], M(8)), A([1., 0, .3]), .030, .006, 'yoke'); K.ring(y, (0, 1, 0), .034, .0055, 'steel', 'yoke')
@@ -108,6 +109,15 @@ def harness(light=0):
         free = w[:, [i for i, n in enumerate(rig.NAMES) if n.startswith(rig.FREE)]].sum(1, keepdims=True); fw = np.zeros_like(w); fi = [i for i, n in enumerate(rig.NAMES) if n.startswith(rig.FREE)]; fw[:, fi] = w[:, fi]; Ws.append(near * (1 - free) + fw)
         c_ = np.sort(w, 1)[:, -5][:, None]; w = np.where(w <= c_, 0, w); w /= w.sum(1, keepdims=True); P.append(p); F.append(f + k); U.append(uv); Wt.append(w); k += len(p)
     P, F, U, Wt, Ws = (np.concatenate(v) for v in (P, F, U, Wt, Ws)); return P, normals(P, F), F, U, Wt, Ws
+def neck_yoke():
+    """the bar at the end of the tongue that both animals carry: origin in its middle, along x. (P, N, F, uv)"""
+    K = Kit(1.4); x = np.linspace(-.63, .63, 25); K.rod(np.stack([0 * x, x, .012 * np.cos(x * 2.4)], 1), .030, 'wood', k=10, up=(0, 0, 1), scale=1.0 - .42 * np.abs(x / .63) ** 2.2)
+    for m in (1, -1):
+        c = A([0, m * .56, 0]); K.sweep(np.stack([[0, m * (.56 + d), .004] for d in (-.03, 0, .03)]), np.stack([np.cos(np.arange(10) * .2 * np.pi), np.sin(np.arange(10) * .2 * np.pi)], 1) * .0235, 'steel', (0, 0, 1)); K.ring(c + A([0, 0, .034]), (0, 1, 0), .032, .0055); K.ring(c + A([0, 0, .078]), (1, 0, 0), .026, .005)
+        K.sweep(np.stack([[0, m * (.045 + d), .012] for d in (-.018, 0, .018)]), np.stack([np.cos(np.arange(10) * .2 * np.pi), np.sin(np.arange(10) * .2 * np.pi)], 1) * .034, 'steel', (0, 0, 1))
+    K.ring((0, 0, -.045), (1, 0, 0), .060, .009, n=22); P, F, U = [], [], []; k = 0
+    for p, f, u, _ in K.o: P.append(p); F.append(f + k); U.append(u); k += len(p)
+    P, F, U = map(np.concatenate, (P, F, U)); return P, normals(P, F), F, U
 def picture(size=1024):
     """one picture for all of it, repeating along u"""
     y, x = np.mgrid[0:size, 0:size].astype('f4') / size; v = 1 - y; rng = np.random.default_rng(8); per = lambda fx, fy, seed: sum(np.sin(2 * np.pi * (a * x + b * v * 1.0) + c) * d for a, b, c, d in zip(np.random.default_rng(seed).integers(-fx, fx + 1, 24), np.random.default_rng(seed + 1).uniform(-fy, fy, 24), np.random.default_rng(seed + 2).uniform(0, 6.28, 24), np.random.default_rng(seed + 3).normal(0, .28, 24))); g = gaussian_filter(rng.normal(0, 1, (size, size)), 1.2, mode='wrap') * 3; big = per(6, 18, 3); big = .38 * big / big.std(); H = np.zeros_like(x); rgb = np.zeros((size, size, 3), 'f4'); ro = np.full_like(x, .6); me = np.zeros_like(x)

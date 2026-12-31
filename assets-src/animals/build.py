@@ -4,7 +4,7 @@ import numpy as np
 from field import *
 import rig, coat, hair, harness, clips
 ANIMALS = dict(horse_bay='bay', horse_grey='grey', mule_brown='mule')
-LEVELS = [dict(tag='', tris=22000, size=2048, light=0, hair=1.0, thin=False, eye=20), dict(tag='_far1', tris=7200, size=1024, light=1, hair=.45, thin=True, eye=12), dict(tag='_far2', tris=1900, size=512, light=2, hair=.16, thin=True, eye=8)]
+LEVELS = [dict(tag='', tris=22000, size=2048, light=0, hair=1.0, thin=False, eye=20), dict(tag='_far1', tris=6600, size=1024, light=1, hair=.45, thin=True, eye=12), dict(tag='_far2', tris=1700, size=512, light=2, hair=.12, thin=True, eye=8)]
 def joints(kind):
     if kind != 'mule': return rig.JOINT
     P, F, W = coat.high(); return coat.kept('mulehigh', lambda: rig.reshape(P, W))[1]
@@ -56,6 +56,7 @@ class Glb:
         if al is not None: m.update(alphaMode='MASK', alphaCutoff=.33, doubleSided=True)
         s.g['materials'].append(m); return len(s.g['materials']) - 1
     def prim(s, P, N, F, uv, W, mat):
+        t = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); turn = (t * N[F].mean(1)).sum(1) < 0; F = F.copy(); uv = np.array(uv); F[turn] = F[turn][:, ::-1]; uv[turn] = uv[turn][:, ::-1] # a face must look the way its normals do, or two-sided hair is lit from behind
         ix = F.ravel(); u = np.asarray(uv).reshape(-1, 2); key = np.concatenate([ix[:, None].astype('f8'), np.round(u, 6)], 1); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); v = ix[first]; T = inv.reshape(-1, 3); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]; w = W[v]; j = np.argsort(-w, 1)[:, :4]; w4 = np.take_along_axis(w, j, 1); j = np.where(w4 > 0, j, 0); n = N[v]; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); s.tris += len(T)
         return dict(attributes=dict(POSITION=s.acc(P[v] @ C.T, 'VEC3', 5126, 34962, True), NORMAL=s.acc(n @ C.T, 'VEC3', 5126, 34962), TEXCOORD_0=s.acc(np.stack([u[first, 0], 1 - u[first, 1]], 1), 'VEC2', 5126, 34962), JOINTS_0=s.acc(j, 'VEC4', 5123, 34962), WEIGHTS_0=s.acc(w4 / w4.sum(1, keepdims=True), 'VEC4', 5126, 34962)), indices=s.acc(T.ravel(), 'SCALAR', 5125, 34963), material=mat)
     def skeleton(s, name, J):
@@ -82,12 +83,15 @@ def write(name, level, out):
     if level == 0:
         for n, (R, T, sp, loop) in clips.bake(J)[0].items(): g.clip(n, R, T); rows[n] = dict(seconds=round((len(R) - 1) / clips.FPS, 4), speed=sp, loop=loop)
     f = os.path.join(out, name + v['tag'] + '.glb'); g.save(f); print('WROTE', name + v['tag'], g.tris, 'triangles', os.path.getsize(f) // 1024, 'KB', flush=True); return g.tris, rows, J
+def write_yoke(out):
+    P, N, F, uv = harness.neck_yoke(); g = Glb(); g.g['nodes'].append(dict(name='neck_yoke', mesh=0)); pr = g.prim(P, N, F, uv, np.ones((len(P), 4)) / 4, g.material('harness_leather', harness.picture())); [pr['attributes'].pop(k) for k in ('JOINTS_0', 'WEIGHTS_0')]; g.g['meshes'].append(dict(name='neck_yoke', primitives=[pr])); g.save(os.path.join(out, 'neck_yoke.glb')); print('WROTE neck_yoke', g.tris, 'triangles')
+    return dict(name='neck_yoke', file='neck_yoke.glb', tags=['harness', 'wagon'], triangles=g.tris, materials=['harness_leather'], note='static; hangs on the node tongue of the wagon at its end')
 if __name__ == '__main__':
-    root = os.path.abspath(os.path.join(coat.HERE, '..', '..')); out = os.path.join(root, 'unreal', 'BonnieClyde', 'SourceArt', 'animals'); names = sys.argv[1].split(',') if len(sys.argv) > 1 else list(ANIMALS); cat = os.path.join(out, 'catalog.json'); old = json.load(open(cat)) if os.path.exists(cat) else []; old = [r for r in old if r['name'].split('_far')[0] not in names]
+    root = os.path.abspath(os.path.join(coat.HERE, '..', '..')); out = os.path.join(root, 'unreal', 'BonnieClyde', 'SourceArt', 'animals'); names = [n for n in sys.argv[1].split(',') if n in ANIMALS] if len(sys.argv) > 1 else list(ANIMALS); cat = os.path.join(out, 'catalog.json'); old = json.load(open(cat)) if os.path.exists(cat) else []; old = [r for r in old if r['name'].split('_far')[0] not in names and r['name'] != 'neck_yoke']
     for n in names:
         for lv in range(1 if os.environ.get('FAST') else 3):
             tris, rows, J = write(n, lv, out); r = dict(name=n + LEVELS[lv]['tag'], file=n + LEVELS[lv]['tag'] + '.glb', skeleton='horse', tags=['animal', 'mule' if 'mule' in n else 'horse', 'draught', 'harness'], triangles=tris, height=1.52 if 'mule' in n else 1.60, materials=[f'hide_{ANIMALS[n]}', f'hair_{ANIMALS[n]}', 'eye_animal', 'harness_leather'])
-            if lv == 0: r.update(clips=rows, fps=clips.FPS, lods=[n + v['tag'] for v in LEVELS[1:]], sockets=dict(reins=['rein_hand_l', 'rein_hand_r'], traces=['trace_l', 'trace_r'], yoke='yoke'), hitch=dict(forward=1.30, note='origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue'))
+            if lv == 0: r.update(clips=rows, fps=clips.FPS, lods=[n + v['tag'] for v in LEVELS[1:]], sockets=dict(reins=['rein_hand_l', 'rein_hand_r'], traces=['trace_l', 'trace_r'], yoke='yoke'), hitch=dict(forward=1.22, note='origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue'))
             else: r.update(lod_of=n, lod=lv)
             old.append(r)
-    json.dump(old, open(cat, 'w'), indent=1); print('catalog', len(old), 'rows')
+    old.append(write_yoke(out)); json.dump(old, open(cat, 'w'), indent=1); print('catalog', len(old), 'rows')

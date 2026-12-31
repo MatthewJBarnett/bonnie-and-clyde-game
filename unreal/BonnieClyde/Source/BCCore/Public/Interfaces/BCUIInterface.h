@@ -111,6 +111,31 @@ struct BCCORE_API FBCUIObjective
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bMeterIsDanger = false;
 };
 
+/** What a job is, for the card at its mark and for the page "Jobs". Whole sentences, ready to be shown; keys are written {Interact}. Empty Title: no card. */
+USTRUCT(BlueprintType)
+struct BCCORE_API FBCUIJobCard
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Title;
+	/** STORY and a gold star, or SIDE JOB and a blue round mark with a dollar sign. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bStory = false;
+	/** "Knuckles Doyle" */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Giver;
+	/** "in front of the store in Main Street". The interface adds the distance. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Where;
+	/** One sentence. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString About;
+	/** "about 15 minutes" */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Length;
+	/** "$60". Empty when nobody pays. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Pay;
+	/** "Walk up to Knuckles Doyle and press {Interact}." */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString How;
+	/** Why it cannot be had now, or not at this hour. Empty when it can. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString WhyNot;
+};
+
 /** Something on the map, and in the world when bInWorld is set. */
 USTRUCT(BlueprintType)
 struct BCCORE_API FBCUIMarker
@@ -130,6 +155,8 @@ struct BCCORE_API FBCUIMarker
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bInWorld = false;
 	/** Stays at the edge of the small map when it is further away. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bEdge = false;
+	/** Only a job that can be had has one: Kind mission_story or mission_side. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FBCUIJobCard Card;
 };
 
 /** One line of a shop. */
@@ -216,6 +243,8 @@ struct BCCORE_API FBCUIJournalEntry
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString History;
 	/** Where it goes on, from locations.json. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FName LocationId;
+	/** For a job that can be had now: the same as at its mark. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FBCUIJobCard Card;
 	/** Marked for the player. The button runs "journal.track". */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bTracked = false;
 	/** Finished, and it can be played again: the button runs "journal.replay". Only the host sees it. */

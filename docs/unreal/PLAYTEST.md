@@ -41,6 +41,8 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 33 | "I think all the dialogue is broken, not just when I died and went to jail" | talking | cause found by code of `main`: the lines were neither written (the HUD was never painted) nor heard (no recordings), so that a question came out of nothing; a click beside an answer took the keys away; Esc brought it back after 20 s. Parts mended on `next`; open until one conversation of each of the five kinds has gone from beginning to end |
 | 34 | "There's a kick-it-in button but my brother said it didn't do anything when he tried it" | doors | mended on `next`, not compiled: a door that held gave no sound and no sign, only a line in the HUD that was never painted, and a stout one took up to six kicks; sliding doors offered it and could never give way. Now one or two kicks, each one heard, and no button where it cannot work |
 | 35 | "Mission markers for the main story and side missions need to be clearly delineated and how to do them or where they're located and what they are" | jobs | open, with 29 |
+| 36 | "My brother said waypoints can be displayed kind of like Skyrim style" | jobs, interface | open: a strip with N, E, S, W at the top on which the marks of the jobs move, with the distance; near by a mark over the place itself |
+| 37 | "The menu screen has a bunch of button that go off the bottom of the screen that aren't visible initially but you can click them?" | interface | open |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

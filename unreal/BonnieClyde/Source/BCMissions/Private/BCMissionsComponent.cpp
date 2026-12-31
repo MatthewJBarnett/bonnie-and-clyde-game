@@ -483,6 +483,12 @@ void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
 	UE_LOG(LogBC, Verbose, TEXT("%s: checkpoint at stage %d"), *Run->MissionId.ToString(), Run->GetCheckpoint().Stage);
 }
 
+bool UBCMissionsComponent::IsListening(const APlayerState* Player) const
+{
+	const ABCMissionRun* Run = Player ? FindRunOf(Player) : nullptr;
+	return Run && Run->IsListening() && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(Player));
+}
+
 bool UBCMissionsComponent::IsHushed(const FVector& Where) const
 {
 	constexpr double Reach = 6000.0;

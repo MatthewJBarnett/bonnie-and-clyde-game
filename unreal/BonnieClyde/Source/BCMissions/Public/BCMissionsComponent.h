@@ -117,6 +117,7 @@ public:
 
 	// ---- IBCMissionsInterface
 	virtual bool GetMissionView(const APlayerState* Player, FBCMissionView& Out) const override;
+	virtual bool IsListening(const APlayerState* Player) const override;
 	virtual bool IsMissionDone(FName MissionId) const override { return FindRecord(MissionId) != nullptr; }
 	virtual float GetFame() const override { return Fame; }
 	virtual float GetSympathy() const override { return Sympathy; }

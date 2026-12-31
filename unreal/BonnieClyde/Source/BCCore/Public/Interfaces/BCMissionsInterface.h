@@ -70,6 +70,8 @@ public:
 	virtual bool WantsRobbery(FName Place) const { return false; }
 	/** Somebody has just died there, or it is a sad moment: nobody chats, and no advice appears. Warnings are still called. */
 	virtual bool IsHushed(const FVector& Where) const { return false; }
+	/** Somebody of this player's job is talking and the job waits for it: Space and a click mean "go on" now, not a jump and not a blow. */
+	virtual bool IsListening(const APlayerState* Player) const { return false; }
 
 	// ---- Server
 	/** Starts it for By and the friends close to them. False when it is not available now. */

@@ -53,6 +53,24 @@ Written, not compiled. All C++ passes a type check with clang against a hand-mad
 ## Tuning
 Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours in `GetActivityWanted` and `DoorAppeal`; traffic `CarsPerPlayer ParkedSpacing BreakdownPerMinute`, shares per model in `bc/ai.py`; guns in `BCAITypes.cpp`; lines in the data bucket `dialogue_barks` `{role,event,lines}`.
 
+## How many people are in the street (31 December 2026, written, not compiled)
+**Why Main Street was empty.** Grapevine is not in the list of towns (`locations.json` has five), so the crowd took it for open country: 1.5 people for a kilometre, 13 residents in all, two in sight at noon. Of the 114 people with names only three are in Grapevine at noon, all inside the store. Nobody ever stayed anywhere: they walked from door to door. The drawing distance (220 m) and the limits were not the reason, and `BC.Look` switches no people off; but it puts the clock forward, and the crowd went on for three to six minutes by the hour before, as after every sleep in the game.
+
+**Now.** Grapevine, Stringtown and Kilgore are towns (found in `lots.json`). `tools/street-spots.py` writes 4,054 places to stay from the real houses and street furniture (`World/street_spots.json`; run it again when those change): benches, chairs, walls, shop doors, corners for two; the game adds the near side of parked cars. Each belongs to one resident, who goes there four times out of five and stays a minute or two. Small towns have a day of their own, Saturday times 1.4, Sunday less. When the clock is put forward the street is planned anew at once.
+
+| Main Street, in sight from the place of `street_noon` (computed, mean and range) | Before | Now | Most within 17 m |
+|---|---|---|---|
+| Weekday 9:00 | 2 | 12 (6 to 18) | 6 |
+| Weekday 12:30 | 2 | 23 (14 to 34) | 10 |
+| Weekday 18:50 | 2 | 7 (3 to 13) | 2 |
+| Weekday 21:30, 2:00 | 1, 0 | 2, 1 | 2 |
+| Saturday 12:30 | 2 | 30 (19 to 41) | 11 |
+| Cars past the bank in a minute, day (Saturday) | 4 | 4 to 5 (5 to 6) | |
+| Out on 100 m of street at 12:30: Dallas / Joplin / Boise City | 6 / 3 / 2 | 8 / 5 / 3 | |
+
+**Cost** (estimate): the people of the crowd 0.01 ms each and nothing while they stay; three to five more full characters at noon than before, at most 14 as always: 1 to 1.5 ms. Two more clips in each crowd bank (`ai.py` must run again; until then they stand at the bench). Numbers: `PeoplePerKm`, `TownPeoplePerKm`, the table `Hours` in `GetActivityWanted`. There is no wagon among the vehicles, so only cars pass.
+**Look at first:** do people sit on the bench and not in it, do backs meet the wall, does anybody stand on an awning; more witnesses at the bank than before.
+
 ## What others must provide
 - **Core**: `DefaultEngine.ini`: `[/Script/NavigationSystem.NavigationSystemV1] bGenerateNavigationOnlyAroundNavigationInvokers=True`, `[/Script/NavigationSystem.RecastNavMesh] RuntimeGeneration=Dynamic`.
 - **World**: a `NavMeshBoundsVolume` over the whole map in `BC_World`. Without navigation people walk straight lines and slide along walls. Ground must block `ECC_WorldStatic`.

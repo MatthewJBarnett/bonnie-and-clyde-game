@@ -3,6 +3,7 @@
 #   unreal/BonnieClyde/Scripts/second_mac.sh check     only looks whether this Mac is ready, changes nothing
 #   unreal/BonnieClyde/Scripts/second_mac.sh           art, compile, assets, then by_time.sh: Grapevine as an app, the whole map, the whole game as an app
 #   FOR=grapevine unreal/BonnieClyde/Scripts/second_mac.sh   makes only what Grapevine needs (PART=all: all assets) and stops then; "Update and Play.command" in the top folder does this
+# It ends with 0 when everything is there. 1 the code or the town, 2 this Mac, 3 the art, 4 Unreal stopped, 5 a step failed: the last lines say which.
 # It installs nothing, uses no account and uploads nothing. Everything stays inside this folder.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -134,5 +135,18 @@ if [ ! -f Saved/BCImport/grapevine_ready ]; then
 	date +%H:%M > Saved/BCImport/grapevine_ready
 fi
 [ "${FOR:-everything}" = grapevine ] && [ "$WHOLE" = 0 ] && { say "Unreal stopped before everything was made"; exit 4; }
-[ "${FOR:-everything}" = grapevine ] && { say "Grapevine and everything for it is made"; exit 0; }
-STEPS=none exec Scripts/by_time.sh
+# A step that failed, or something that has to be there and is not. In the words of Content/Data/complete.txt.
+LACK="$(bash Scripts/complete.sh | cut -d'|' -f1 | paste -sd, - | sed 's/,/, /g')"
+if [ -n "$LACK" ]; then
+	# Empty: the next start looks at every step again.
+	: > "$DONE"
+	say "Not everything could be made. Missing: $LACK. The same command again makes only what is missing"
+fi
+if [ "${FOR:-everything}" = grapevine ]; then
+	[ -z "$LACK" ] || exit 5
+	say "Grapevine and everything for it is made"; exit 0
+fi
+[ -n "$LACK" ] || STEPS=none exec Scripts/by_time.sh
+STEPS=none Scripts/by_time.sh; code=$?
+[ "$code" = 0 ] && code=5
+exit "$code"

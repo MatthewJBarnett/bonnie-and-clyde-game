@@ -324,6 +324,8 @@ update() {
 lack() { bash "$GAME/Scripts/complete.sh"; }
 in_words() { echo "$1" | awk -F'|' '{a = a (NR > 1 ? ", " : "") $1; m += $2} END {print a (m ? " (about " m " minutes)" : "")}'; }
 
+names() { echo "${1:-the end of the import}" | cut -d'|' -f1 | paste -sd, - | sed 's/,/, /g'; }
+
 # Runs second_mac.sh for $1 until it ends.
 work() {
 	local job
@@ -396,9 +398,10 @@ build() {
 		command -v pbcopy >/dev/null && pbcopy < "$GAME/Saved/Logs/for_claude.txt"
 		finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1
 	fi
-	play_before "The newest version is not complete. Missing: $(in_words "$none")."
+	play_before "The new version is not finished, because this is missing: $(names "$none")."
 	command -v pbcopy >/dev/null && { echo "Missing: $(in_words "$none")"; cat "$GAME/Saved/BCImport/result.txt" 2>/dev/null; tail -n 60 "$GAME/$LOG"; } | pbcopy
-	finish "The newest version could not be made completely, so it is not started. Missing: $(in_words "$none"). Please go to the chat with Claude and press Command + V; a second double click on this file tries again and keeps what is done." 1
+	if old_game; then line="You can play the version from before with Play Grapevine.command."; else line="There is no older version on this Mac, so you cannot play yet."; fi
+	finish "The new version is not finished, because this is missing: $(names "$none"). $line Please double-click this file again: it makes only what is missing. If that does not help, go to the chat with Claude and press Command + V." 1
 }
 
 engine() {

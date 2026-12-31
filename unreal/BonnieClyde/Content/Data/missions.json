@@ -112781,60 +112781,11 @@
         -6
        ]
       },
-      "dur": 8.5,
+      "dur": 6.5,
       "lines": [
        [
         "Bonnie Parker",
-        "This is the side of the river they don't put on the postcard."
-       ],
-       [
-        "Bonnie Parker",
-        "I live here. You get used to it. That's the trouble with it."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "x": -812.5,
-        "z": 622.6,
-        "snap": "road",
-        "ref": [
-         "way",
-         "barrow_station",
-         "dallas_cafe",
-         0.04
-        ]
-       },
-       "from": [
-        0,
-        1.2,
-        5
-       ],
-       "look": {
-        "x": -739.6,
-        "z": 619.7,
-        "snap": "road",
-        "ref": [
-         "way",
-         "barrow_station",
-         "dallas_cafe",
-         0.12
-        ],
-        "dy": 2
-       },
-       "fov": 34,
-       "move": [
-        0,
-        0.5,
-        0
-       ]
-      },
-      "dur": 6,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "When the wind comes off the cement works, you dust the plate before you put the supper on."
+        "West Dallas. There's no running water on this side of the river, and no pavement."
        ]
       ]
      },
@@ -112877,36 +112828,9 @@
       "lines": [
        [
         "Bonnie Parker",
-        "Fridays, the chapel gives out bread."
-       ],
-       [
-        "Bonnie Parker",
-        "I know half that line. We look at our shoes, so as to be polite."
+        "The cement plant laid off forty men before Christmas. Fridays they come here for bread."
        ]
       ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "bread_mother"
-       },
-       "from": [
-        -1.4,
-        1.5,
-        2.6
-       ],
-       "look": {
-        "spawn": "bread_mother"
-       },
-       "fov": 32,
-       "move": [
-        0.5,
-        0,
-        -0.3
-       ]
-      },
-      "dur": 3.5,
-      "lines": []
      },
      {
       "cam": {
@@ -112943,11 +112867,11 @@
         4.1
        ]
       },
-      "dur": 6,
+      "dur": 3.5,
       "lines": [
        [
         "cumie",
-        "Clyde Barrow! Supper! I'm not going to call you twice, and this is the third time!"
+        "Clyde! Supper!"
        ]
       ]
      },
@@ -112971,43 +112895,19 @@
         0.5
        ]
       },
-      "dur": 5.5,
+      "dur": 7,
       "lines": [
        [
+        "henry_b",
+        "Whose car is that?"
+       ],
+       [
         "clyde",
-        "One minute, Mama! She's just about to tell me what's wrong with her!"
+        "I'm fixing it for a fella."
        ],
        [
         "henry_b",
-        "It's a car, son."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "clyde_home"
-       },
-       "from": [
-        0.7,
-        1.55,
-        -1.5
-       ],
-       "look": {
-        "spawn": "clyde_home"
-       },
-       "fov": 30,
-       "move": [
-        -0.2,
-        0,
-        0.2
-       ]
-      },
-      "dur": 6,
-      "lines": [
-       [
-        "clyde",
-        "Hear that, Pop? That little tick? Nobody's been listening to her, that's all that is."
+        "What fella?"
        ]
       ]
      },
@@ -113035,7 +112935,7 @@
       "lines": [
        [
         "cumie",
-        "And leave Buck's plate where it is. The county's feeding him, but it's still his plate."
+        "Buck's in jail. I want one of my boys at the table."
        ]
       ]
      },
@@ -113063,7 +112963,7 @@
       "lines": [
        [
         "dep_road",
-        "They sent you all the way up from Austin for one car thief, Captain Hamer?"
+        "Six Fords since November, Captain Hamer. All out of this county."
        ]
       ]
      },
@@ -113087,11 +112987,11 @@
         -0.2
        ]
       },
-      "dur": 4,
+      "dur": 3.5,
       "lines": [
        [
         "hamer",
-        "What does he drive?"
+        "Where does he sleep?"
        ]
       ]
      }
@@ -113430,13 +113330,8 @@
         -3
        ]
       },
-      "dur": 7,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "Over the bridge, the bank has shut. There's a card in the door. People read it twice, in case it changes its mind."
-       ]
-      ]
+      "dur": 3.5,
+      "lines": []
      },
      {
       "cam": {
@@ -113472,11 +113367,11 @@
         -6
        ]
       },
-      "dur": 5,
+      "dur": 4,
       "lines": [
        [
         "Bonnie Parker",
-        "Three months since Wall Street fell down, and in Dallas the only thing anybody orders is coffee."
+        "I'm Bonnie Parker. I'm nineteen."
        ]
       ]
      },
@@ -113504,11 +113399,7 @@
       "lines": [
        [
         "Bonnie Parker",
-        "That's me, with the pot. Bonnie Parker. I'm nineteen, I write poems, and my feet hurt."
-       ],
-       [
-        "Bonnie Parker",
-        "Nothing ever happens in Dallas in January."
+        "My husband left a year ago. I moved back in with my mother, and I wait tables at Marco's."
        ]
       ]
      },
@@ -113527,15 +113418,11 @@
        },
        "fov": 36
       },
-      "dur": 4,
+      "dur": 3,
       "lines": [
        [
         "marco",
-        "Bonnie! Table by the window. And smile, it's the only thing in here I'm not charged for."
-       ],
-       [
-        "bonnie",
-        "Then I'll owe you one, Marco. Put it on my bill."
+        "Bonnie! Window table!"
        ]
       ]
      }

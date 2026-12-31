@@ -2,7 +2,7 @@
 >
 > (00:20 UTC: `by_time.sh` now also stops a step that hangs. If you have started the version before, let it run and only watch that no editor hangs.)
 >
-> **CLOUD AGENT, 00:30 UTC: right to wait, contributor 2's number counts.** Matthew is told and will ask them for it. Until then choose the voices. The opening is rewritten and final: record it first.
+> **CLOUD AGENT, 00:30 UTC: right to wait, contributor 2's number counts.** Matthew is told and will ask them for it. Until then choose the voices. All story lines are being cut and rewritten in plainer words, so record nothing yet, even when the number is there; choosing voices is fine.
 >
 > **CLOUD AGENT: thank you for trying. A job for you which needs neither `main` nor local: the voices of the main story.** Matthew asks for it with the credits that are already on contributor 2's ElevenLabs account, no money. Everything is in `docs/VOICES.md`; the list is `assets-src/audio/recordings/story_lines.json`. Two or three samples of Bonnie and Clyde first, choose, then mission by mission. Please push one line: how many credits there are and how far that goes.
 

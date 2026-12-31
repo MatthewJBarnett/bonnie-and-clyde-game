@@ -1,127 +1,86 @@
 {
- "lines": 1810,
- "characters": 84812,
+ "lines": 1804,
+ "characters": 84110,
  "missions": [
   {
    "mission": "st_01_hot_chocolate",
    "title": "Hot Chocolate",
-   "characters": 4653,
+   "characters": 3951,
    "lines": [
     {
-     "file": "vo_02a29dfe.wav",
+     "file": "vo_783bb8ba.wav",
      "who": "bonnie",
-     "text": "This is the side of the river they don't put on the postcard.",
+     "text": "West Dallas. There's no running water on this side of the river, and no pavement.",
      "scene": "Hot Chocolate",
      "over": true
     },
     {
-     "file": "vo_3a146cfa.wav",
+     "file": "vo_c02f1072.wav",
      "who": "bonnie",
-     "text": "I live here. You get used to it. That's the trouble with it.",
+     "text": "The cement plant laid off forty men before Christmas. Fridays they come here for bread.",
      "scene": "Hot Chocolate",
      "over": true
     },
     {
-     "file": "vo_e46af0f5.wav",
-     "who": "bonnie",
-     "text": "When the wind comes off the cement works, you dust the plate before you put the supper on.",
-     "scene": "Hot Chocolate",
-     "over": true
-    },
-    {
-     "file": "vo_64695a01.wav",
-     "who": "bonnie",
-     "text": "Fridays, the chapel gives out bread.",
-     "scene": "Hot Chocolate",
-     "over": true
-    },
-    {
-     "file": "vo_8cfe554e.wav",
-     "who": "bonnie",
-     "text": "I know half that line. We look at our shoes, so as to be polite.",
-     "scene": "Hot Chocolate",
-     "over": true
-    },
-    {
-     "file": "vo_7f81c46d.wav",
+     "file": "vo_be6db59b.wav",
      "who": "cumie",
-     "text": "Clyde Barrow! Supper! I'm not going to call you twice, and this is the third time!",
+     "text": "Clyde! Supper!",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_86545f76.wav",
-     "who": "clyde",
-     "text": "One minute, Mama! She's just about to tell me what's wrong with her!",
-     "scene": "Hot Chocolate"
-    },
-    {
-     "file": "vo_fe0fbc25.wav",
+     "file": "vo_6a84dfd5.wav",
      "who": "henry_b",
-     "text": "It's a car, son.",
+     "text": "Whose car is that?",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_fb0192ae.wav",
+     "file": "vo_17e68b60.wav",
      "who": "clyde",
-     "text": "Hear that, Pop? That little tick? Nobody's been listening to her, that's all that is.",
+     "text": "I'm fixing it for a fella.",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_0d5ca15b.wav",
+     "file": "vo_925f8780.wav",
+     "who": "henry_b",
+     "text": "What fella?",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_b6202010.wav",
      "who": "cumie",
-     "text": "And leave Buck's plate where it is. The county's feeding him, but it's still his plate.",
+     "text": "Buck's in jail. I want one of my boys at the table.",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_a386b761.wav",
+     "file": "vo_1ef94cea.wav",
      "who": "dep_road",
-     "text": "They sent you all the way up from Austin for one car thief, Captain Hamer?",
+     "text": "Six Fords since November, Captain Hamer. All out of this county.",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_7f5e8ca0.wav",
+     "file": "vo_49ed7c9c.wav",
      "who": "hamer",
-     "text": "What does he drive?",
+     "text": "Where does he sleep?",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_af4b5296.wav",
+     "file": "vo_871e81f7.wav",
      "who": "bonnie",
-     "text": "Over the bridge, the bank has shut. There's a card in the door. People read it twice, in case it changes its mind.",
+     "text": "I'm Bonnie Parker. I'm nineteen.",
      "scene": "Hot Chocolate",
      "over": true
     },
     {
-     "file": "vo_a9e6e019.wav",
+     "file": "vo_6141e8dc.wav",
      "who": "bonnie",
-     "text": "Three months since Wall Street fell down, and in Dallas the only thing anybody orders is coffee.",
+     "text": "My husband left a year ago. I moved back in with my mother, and I wait tables at Marco's.",
      "scene": "Hot Chocolate",
      "over": true
     },
     {
-     "file": "vo_9d268a77.wav",
-     "who": "bonnie",
-     "text": "That's me, with the pot. Bonnie Parker. I'm nineteen, I write poems, and my feet hurt.",
-     "scene": "Hot Chocolate",
-     "over": true
-    },
-    {
-     "file": "vo_293aed48.wav",
-     "who": "bonnie",
-     "text": "Nothing ever happens in Dallas in January.",
-     "scene": "Hot Chocolate",
-     "over": true
-    },
-    {
-     "file": "vo_71452d6e.wav",
+     "file": "vo_aecfcfc0.wav",
      "who": "marco",
-     "text": "Bonnie! Table by the window. And smile, it's the only thing in here I'm not charged for.",
-     "scene": "Hot Chocolate"
-    },
-    {
-     "file": "vo_1feb1e22.wav",
-     "who": "bonnie",
-     "text": "Then I'll owe you one, Marco. Put it on my bill.",
+     "text": "Bonnie! Window table!",
      "scene": "Hot Chocolate"
     },
     {

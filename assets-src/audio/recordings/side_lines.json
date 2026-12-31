@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152671,
+ "characters": 152618,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -2304,12 +2304,12 @@
    "mission": "sm_bounty_dead_only",
    "title": "Five Thousand Dead",
    "voices": "all ten",
-   "characters": 14760,
+   "characters": 14762,
    "lines": [
     {
-     "file": "vo_130368aa.wav",
+     "file": "vo_a596cc34.wav",
      "who": "opal_reeves",
-     "text": "The police have shot three men outside banks since New Year, and called them bank robbers. I don't believe they were robbers. They had no money, no car and no getaway driver.",
+     "text": "The police have shot three men outside banks since New Year's, and called them bank robbers. I don't believe they were robbers. They had no money, no car and no getaway driver.",
      "scene": "Five Thousand Dead",
      "person": "opal_reeves"
     },
@@ -5543,7 +5543,7 @@
    "mission": "enc_ten_oh_five",
    "title": "The 10:05",
    "voices": "no player speaks",
-   "characters": 773,
+   "characters": 776,
    "lines": [
     {
      "file": "vo_2fe95305.wav",
@@ -5575,9 +5575,9 @@
      "person": "cap_purdy"
     },
     {
-     "file": "vo_dd37a557.wav",
+     "file": "vo_95868758.wav",
      "who": "cap",
-     "text": "Everybody has got off, and she is not here.",
+     "text": "Everybody has gotten off, and she is not here.",
      "scene": "The 10:05",
      "person": "cap_purdy"
     },
@@ -5953,7 +5953,7 @@
    "mission": "enc_washing_line",
    "title": "Cumie's Warning",
    "voices": "no player speaks",
-   "characters": 731,
+   "characters": 710,
    "lines": [
     {
      "file": "vo_0e77dc6e.wav",
@@ -5963,9 +5963,9 @@
      "person": "cumie_barrow"
     },
     {
-     "file": "vo_9ce3eaed.wav",
+     "file": "vo_481ece9f.wav",
      "who": "cumie",
-     "text": "When I hang the shirts upside down, it means the house is watched. He's been there since six, and I have a basket of food for Clyde and Bonnie that has to leave my kitchen before noon.",
+     "text": "When I hang the shirts upside down, it means the house is watched. He's been there since six, and I have a basket of food that has to leave my kitchen before noon.",
      "scene": "Cumie's Warning",
      "person": "cumie_barrow"
     },
@@ -5991,9 +5991,9 @@
      "person": "cumie_barrow"
     },
     {
-     "file": "vo_1402b625.wav",
+     "file": "vo_ee0b65eb.wav",
      "who": "watcher",
-     "text": "That's kind of you. I've been here four days, and nobody in this street will speak to me.",
+     "text": "That's kind of you. I've been here four days, and nobody on this street will speak to me.",
      "scene": "Cumie's Warning",
      "person": "Man with a newspaper"
     },
@@ -6277,9 +6277,9 @@
      "person": "Customer"
     },
     {
-     "file": "vo_1091a1fc.wav",
+     "file": "vo_59990fcb.wav",
      "who": "col_dade",
-     "text": "Then have a look at this cigar. Bonnie Parker bit it herself! You can see the mark of her teeth!",
+     "text": "Then take a look at this cigar. Bonnie Parker bit it herself! You can see the mark of her teeth!",
      "scene": "The Souvenir Seller",
      "person": "Colonel Thaddeus Dade"
     },
@@ -6473,7 +6473,7 @@
    "mission": "enc_green_packard",
    "title": "The Debt Collector",
    "voices": "no player speaks",
-   "characters": 551,
+   "characters": 559,
    "lines": [
     {
      "file": "vo_078ba4cc.wav",
@@ -6490,9 +6490,9 @@
      "person": "Man in gray gloves"
     },
     {
-     "file": "vo_49a48095.wav",
+     "file": "vo_a0940ba8.wav",
      "who": "grey_gloves",
-     "text": "Thank you. That settles it. Nobody of ours will trouble you about this robbery again.",
+     "text": "Thank you. That settles it. None of our people will trouble you about this robbery again.",
      "scene": "The Debt Collector",
      "person": "Man in gray gloves"
     },
@@ -6511,9 +6511,9 @@
      "person": "Man in gray gloves"
     },
     {
-     "file": "vo_c31f8462.wav",
+     "file": "vo_7574f358.wav",
      "who": "young_man",
-     "text": "Do I call the others?",
+     "text": "Should I call the others?",
      "scene": "The Debt Collector",
      "person": "Young man with a toothpick"
     },
@@ -9641,7 +9641,7 @@
    "mission": "sm_robbery_yoder",
    "title": "Please Rob Us Quietly",
    "voices": "clyde and bonnie",
-   "characters": 3293,
+   "characters": 3227,
    "lines": [
     {
      "file": "vo_e4712eed.wav",
@@ -9820,7 +9820,8 @@
      "who": "rook_a_0",
      "text": "On the left. All right, bo-- (There is a long crash.)",
      "scene": "Please Rob Us Quietly",
-     "how": "there is a long crash",
+     "read": "On the left. All right, bo--",
+     "how": "breaks off in the middle of a word: he falls down a flight of steps",
      "person": "Fairground tough 1"
     },
     {
@@ -9867,7 +9868,8 @@
      "who": "rooker",
      "text": "I've got the handle. It's-- (Two hundred pounds of flour come down.)",
      "scene": "Please Rob Us Quietly",
-     "how": "two hundred pounds of flour come down",
+     "read": "I've got the handle. It's--",
+     "how": "breaks off: a load of flour comes down on him",
      "person": "Dell Rooker"
     },
     {
@@ -10878,7 +10880,7 @@
    "mission": "sm_robbery_manna",
    "title": "Manna",
    "voices": "clyde and bonnie",
-   "characters": 4348,
+   "characters": 4352,
    "lines": [
     {
      "file": "vo_96498b8e.wav",
@@ -10928,9 +10930,9 @@
      "person": "moses_tate"
     },
     {
-     "file": "vo_5eb53a0b.wav",
+     "file": "vo_5464be7d.wav",
      "who": "wes",
-     "text": "Morning! I'm Wes Tolliver. Do you want a ride? It's a dollar.",
+     "text": "Hello there! I'm Wes Tolliver. Do you want a ride? It's a dollar.",
      "scene": "Manna",
      "person": "wes_tolliver"
     },
@@ -14064,7 +14066,7 @@
    "mission": "sm_people_general_delivery",
    "title": "General Delivery",
    "voices": "clyde and bonnie",
-   "characters": 5116,
+   "characters": 5133,
    "lines": [
     {
      "file": "vo_a3d2ccb7.wav",
@@ -14270,9 +14272,9 @@
      "like": "vo_2241fd8a.wav"
     },
     {
-     "file": "vo_56aca02b.wav",
+     "file": "vo_9a2c216c.wav",
      "who": "sol_adler",
-     "text": "You want the medal of Luther Bell? It is a Silver Star. I gave him four dollars for it, and the silver is not worth one.",
+     "text": "You want the medal of Luther Bell? It is a French war cross, for bravery. I gave him four dollars for it, and the metal is not worth one.",
      "scene": "General Delivery",
      "person": "sol_adler"
     },

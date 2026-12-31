@@ -1,8 +1,8 @@
 {
  "released": false,
  "lines": 356,
- "characters": 18493,
- "soon": 11573,
+ "characters": 18478,
+ "soon": 11558,
  "most": 18961,
  "waiting": [],
  "left": [
@@ -535,7 +535,7 @@
    "title": "While a bank is robbed",
    "soon": true,
    "note": "Each happens once in a robbery; most of them only with two or more players",
-   "characters": 1852,
+   "characters": 1840,
    "lines": [
     {
      "file": "vo_5e4ae835_farmer.wav",
@@ -602,10 +602,10 @@
      "how": "shouts"
     },
     {
-     "file": "vo_f0f674ff_deputy.wav",
+     "file": "vo_e8bebaba_deputy.wav",
      "kind": "deputy",
      "who": "police from 42",
-     "text": "It's very quiet over there. I'll go and have a look.",
+     "text": "It's very quiet over there. I'll go and take a look.",
      "scene": "officer: it begins",
      "how": "calm, curious"
     },
@@ -866,18 +866,18 @@
      "how": "afraid, quick"
     },
     {
-     "file": "vo_b9aac56f_man.wav",
+     "file": "vo_876d7f9b_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "There's a clock in the lock. Nobody can open the safe before it lets us!",
+     "text": "There's a clock in the lock. The safe won't open until it's time!",
      "scene": "The safe",
      "how": "desperate"
     },
     {
-     "file": "vo_c502657a_man.wav",
+     "file": "vo_859892b2_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "Of course, sir. This way.",
+     "text": "Of course. This way.",
      "scene": "The safe",
      "how": "polite, suspects nothing"
     },
@@ -952,7 +952,7 @@
    "title": "While a shop is robbed",
    "soon": true,
    "note": "One thing happens in each hold-up from the second on (twists.js)",
-   "characters": 3040,
+   "characters": 3037,
    "lines": [
     {
      "file": "vo_c9cfb297_old_man.wav",
@@ -979,18 +979,18 @@
      "how": "panicking"
     },
     {
-     "file": "vo_66af941c_man.wav",
+     "file": "vo_ff8bf1c5_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+     "text": "The bank is going to take this place from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
      "scene": "friend: it begins",
      "how": "tired and bitter, almost friendly"
     },
     {
-     "file": "vo_66af941c_woman.wav",
+     "file": "vo_ff8bf1c5_woman.wav",
      "kind": "woman",
      "who": "women of 30 to 57",
-     "text": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+     "text": "The bank is going to take this place from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
      "scene": "friend: it begins",
      "how": "tired and bitter, almost friendly"
     },
@@ -1379,10 +1379,10 @@
      "how": "shaken, bitter"
     },
     {
-     "file": "vo_06cbb4ca_man.wav",
+     "file": "vo_f0cecad0_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "Please take that mask off, sir. You're scaring the customers.",
+     "text": "Please take that mask off. You're scaring the customers.",
      "scene": "You come in with a mask",
      "how": "nervous, polite"
     }
@@ -1540,10 +1540,10 @@
      "how": "correct, a little bored"
     },
     {
-     "file": "vo_446ba8f7_man.wav",
+     "file": "vo_ad9cd156_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "Please fill in this form first.",
+     "text": "Please fill out this form first.",
      "scene": "In a bank",
      "how": "correct, a little bored"
     },
@@ -1932,10 +1932,10 @@
      "how": "low, over the counter"
     },
     {
-     "file": "vo_202383d8_man.wav",
+     "file": "vo_2584cbda_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
-     "text": "A man tried to pay me with a false dollar bill this morning.",
+     "text": "A man tried to pay me with a fake dollar bill this morning.",
      "scene": "You stay and talk",
      "how": "low, over the counter"
     },

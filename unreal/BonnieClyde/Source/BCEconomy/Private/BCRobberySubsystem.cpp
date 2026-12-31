@@ -669,7 +669,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		}
 		if (Robbery->Safe == EBCSafeState::TimeLocked)
 		{
-			Say(Pawn, TEXT("There's a clock in the lock. Nobody can open the safe before it lets us!"));
+			Say(Pawn, TEXT("There's a clock in the lock. The safe won't open until it's time!"));
 			bOutWorked = true;
 			return true;
 		}
@@ -689,7 +689,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		}
 		if (Robbery->Mode == EBCRobberyMode::Con)
 		{
-			Say(Pawn, TEXT("Of course, sir. This way."));
+			Say(Pawn, TEXT("Of course. This way."));
 		}
 		else
 		{

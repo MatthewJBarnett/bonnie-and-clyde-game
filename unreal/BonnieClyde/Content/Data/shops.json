@@ -12592,7 +12592,7 @@
   "uses": [
    "bank"
   ],
-  "say": "It's very quiet over there. I'll go and have a look.",
+  "say": "It's very quiet over there. I'll go and take a look.",
   "ask": "\"Can you help me, please? My car won't start.\"",
   "good": "Of course. Show me where it is.",
   "bad": "Drop your guns! This is a robbery!",
@@ -15603,7 +15603,7 @@
    "parts",
    "garage"
   ],
-  "say": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+  "say": "The bank is going to take this place from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
   "tell": "The clerk will not call the police."
  },
  {

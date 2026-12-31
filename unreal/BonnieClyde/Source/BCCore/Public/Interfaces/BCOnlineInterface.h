@@ -208,6 +208,8 @@ public:
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const PURE_VIRTUAL(UBCOnlineServiceBase::GetSavedGames, );
 	/** Host. Also happens every minute and before leaving. */
 	virtual bool SaveGame() PURE_VIRTUAL(UBCOnlineServiceBase::SaveGame, return false;);
+	/** For tests, host only: the game that was loaded last against the world as it is now, in one line. OutDifferent: parts that are not as they were, -1 when nothing was loaded. */
+	virtual FString CompareWithLoaded(int32& OutDifferent) { OutDifferent = -1; return FString(); }
 	virtual bool DeleteSavedGame(const FString& SaveId) PURE_VIRTUAL(UBCOnlineServiceBase::DeleteSavedGame, return false;);
 
 	// ---- A finished mission played again

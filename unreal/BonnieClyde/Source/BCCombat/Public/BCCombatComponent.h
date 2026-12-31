@@ -83,6 +83,7 @@ public:
 	virtual void SetLoadout(const TArray<FBCLoadoutEntry>& Entries, FName NewEquipped) override;
 	virtual float ReceiveDamage(const FBCDamageInfo& Info) override;
 	virtual void Heal(float Amount) override;
+	virtual void RestoreHealth(float Health) override;
 	virtual void SetMaxHealth(float NewMax, bool bRefill) override;
 	virtual void SetArmor(float Share) override;
 	virtual void SetDamageTakenScale(FName Source, float Scale) override;

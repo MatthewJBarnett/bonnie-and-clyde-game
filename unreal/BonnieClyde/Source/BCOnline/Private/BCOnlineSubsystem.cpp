@@ -525,6 +525,9 @@ void UBCOnlineSubsystem::StartGame(const FString& SaveId, EBCJoinAccess Access)
 				: TEXT("This game was played in the whole country, which this copy of the game does not have. The saved game is kept."));
 			return;
 		}
+#if !UE_BUILD_SHIPPING
+		AsLoaded = MakeShared<FBCWorldSave>(Next.Save);
+#endif
 		++Next.Save.Generation;
 		if (!NextReplay.IsEmpty())
 		{
@@ -1830,6 +1833,13 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 		TArray<FString> Files;
 		const FString Games = Folder / TEXT("Games");
 		IFileManager::Get().FindFiles(Files, *(Games / TEXT("*.bcsave")), true, false);
+		// The power went between the two names: only the one before is there. It is a whole game.
+		TArray<FString> Older;
+		IFileManager::Get().FindFiles(Older, *(Games / TEXT("*.bcsave.old")), true, false);
+		for (const FString& File : Older)
+		{
+			Files.AddUnique(File.LeftChop(4));
+		}
 		for (const FString& File : Files)
 		{
 			FBCWorldSave Save;
@@ -1860,6 +1870,13 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 		SavedCache.Sort([](const FBCSavedGame& A, const FBCSavedGame& B) { return A.SavedAt > B.SavedAt; });
 	}
 	Out = SavedCache;
+}
+
+FString UBCOnlineSubsystem::CompareWithLoaded(int32& OutDifferent)
+{
+	OutDifferent = -1;
+	ABCOnlineGameMode* Mode = GetMode();
+	return Mode && AsLoaded.IsValid() && AsLoaded->GameId == Mode->GetSave().GameId ? BCSave::Compare(*AsLoaded, Mode->Capture(), OutDifferent) : FString(TEXT("nothing was loaded"));
 }
 
 bool UBCOnlineSubsystem::SaveGame()

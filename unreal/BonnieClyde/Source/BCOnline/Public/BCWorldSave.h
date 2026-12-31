@@ -34,6 +34,11 @@ struct FBCPlayerSave
 	/** The car they sit in, by its plate, and the seat. */
 	UPROPERTY() FString Plate;
 	UPROPERTY() int32 Seat = INDEX_NONE;
+	/** Who goes with somebody who plays alone: their guns, clothes and wounds. Not in older saves. */
+	UPROPERTY() bool bHasPartner = false;
+	UPROPERTY() FBCCharacterRecord PartnerBody;
+	UPROPERTY() TArray<FBCLoadoutEntry> PartnerLoadout;
+	UPROPERTY() FName PartnerEquipped;
 	/** From modules that implement IBCSaveable. */
 	UPROPERTY() TMap<FString, FString> Extra;
 	UPROPERTY() TMap<FString, int32> ExtraVersions;
@@ -54,6 +59,8 @@ struct FBCLooseBag
 
 	UPROPERTY() FVector Location = FVector::ZeroVector;
 	UPROPERTY() FBCBagContents Contents;
+	/** The car it lies in. Empty on the ground, and in older saves. */
+	UPROPERTY() FString Plate;
 };
 
 USTRUCT()
@@ -78,6 +85,8 @@ struct FBCWorldSave
 {
 	/** Raise it when the layout of this structure changes, and read older ones in BCWorldSave.cpp. */
 	static constexpr int32 Format = 1;
+	/** Raise it when something in a module is written or meant differently, although the layout stays: the file as it was is then kept once beside the new one, as .before. */
+	static constexpr int32 Edition = 1;
 
 	FString GameId;
 	FString Code;
@@ -120,6 +129,8 @@ namespace BCSave
 	inline const FName AccessSection(TEXT("access"));
 	/** Only in a copy in which a finished mission is played again: "st_05_guitar_strings,3", with the size of the crew. Such a world is never written to disk. */
 	inline const FName ReplaySection(TEXT("replay"));
+	/** FBCWorldSave::Edition as text. Older saves do not have it. */
+	inline const FName EditionSection(TEXT("edition"));
 	/** Older saves name no map: they are of the town. */
 	FString GetMap(const FBCWorldSave& Save);
 	/** For the list of saved games. */
@@ -140,19 +151,25 @@ namespace BCSave
 
 	// ---- Server: between the world and a save
 	/** All sections except the players'. Waiting: vehicles of the loaded save that are not back in the world yet. */
-	void CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
+	void CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, const TArray<FBCLooseBag>& WaitingBags, FBCWorldSave& InOut);
 	/** The first half of it, one module after the other, until Seconds are over. Next: 0 to begin with. True when all have been read. */
 	bool CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, double Seconds);
 	/** Seconds that the slowest module has needed since the program started. */
 	double GetSlowestPart();
 	/** The second half, always in one go: clock, cars, sacks, stashes, missions. */
-	void CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut);
-	/** Vehicles are returned, not created: they must wait for the ground under them. */
-	void ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles);
+	void CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, const TArray<FBCLooseBag>& WaitingBags, FBCWorldSave& InOut);
+	/** Vehicles and the sacks in them are returned, not created: they must wait for the ground under them. */
+	void ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles, TArray<FBCLooseBag>& OutBags);
+	/** What could not be read, in words for the player: "the jobs". Asked for once, then forgotten. */
+	TArray<FString> TakeTrouble();
+	/** What was in a file against what the world says after loading it. Names the first differences. */
+	FString Compare(const FBCWorldSave& Was, const FBCWorldSave& Is, int32& OutDifferent);
 	/** Pawn may be null: then what Out says about the body stays. */
 	void CapturePlayer(const ABCPlayerState* Player, APawn* Pawn, FBCPlayerSave& Out);
 	/** Weapons, health, clothes, position. bPlace moves the body to where it was. */
 	void ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool bBags);
+	/** The same for the partner, who stays where they stand. */
+	void ApplyPartner(APawn* Partner, const FBCPlayerSave& Save);
 	void ApplyExtras(ABCPlayerState* Player, const FBCPlayerSave& Save);
 
 	FName PlayerSection(const FString& Id);

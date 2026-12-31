@@ -97,7 +97,7 @@ enc('eugene_loose','Eugene Has Been Shot',W('road',['texas','louisiana','oklahom
 enc('relic_man','The Souvenir Seller',W('road',['texas','oklahoma','missouri','arkansas','louisiana'],{hours:[8,18],weather:DRY}),
  [ped('col_dade','man_town','Colonel Thaddeus Dade'),car('van','ford_model_t',n('col_dade',4,1)),ped('buyer','farmer','Customer',n('col_dade',1,3))],[
  go('col_dade','Talk to the man who is selling souvenirs from his car'),
- say('col_dade: Buy the hat that Clyde Barrow wore at Joplin! It\'s the real one, and I have only one!','buyer: You sold my brother the same hat last week!','col_dade: Then have a look at this cigar. Bonnie Parker bit it herself! You can see the mark of her teeth!'),
+ say('col_dade: Buy the hat that Clyde Barrow wore at Joplin! It\'s the real one, and I have only one!','buyer: You sold my brother the same hat last week!','col_dade: Then take a look at this cigar. Bonnie Parker bit it herself! You can see the mark of her teeth!'),
  ...fork('He has not recognized you yet.',
   ['stand','Stand in front of him until he recognizes you',{fame:1,money:12},[say('col_dade: You\'re... oh, no. Ladies and gentlemen, the sale is over!','col_dade: Please don\'t hurt me. None of it is real. I buy the hats in Tulsa by the dozen.','col_dade: Here\'s the money I made today. It\'s twelve dollars. Take it, it\'s yours by rights.')]],
   ['sign','Sign the hats for half of the money',{fame:3,money:30,heat:1},[act('van','Sign eleven hats','Sign eleven hats',4),say('col_dade: With your names on them they sold in ten minutes! Here\'s your half, thirty dollars. Go now, somebody has called the sheriff.')]],

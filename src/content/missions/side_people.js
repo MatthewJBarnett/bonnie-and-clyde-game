@@ -85,7 +85,7 @@ const generalDelivery={
   {type:'goto',at:'dallas_pawn',radius:8,objective:'Go to Sol Adler\'s pawnshop and get Luther\'s medal back',checkpoint:true,music:'explore',spawn:[who('sol_adler','Sol Adler','man_town','dallas_pawn')],
    say:[['bonnie','If Luther didn\'t write those letters to Cora, then who did?',{any:true,st_clair:'If Luther never wrote those letters to Cora, then who did?'}],['clyde','Somebody who can spare five dollars a week.',{any:true,if:{party:2}}]]},
   talk('sol_adler',[
-   ['sol_adler','You want the medal of Luther Bell? It is a Silver Star. I gave him four dollars for it, and the silver is not worth one.'],
+   ['sol_adler','You want the medal of Luther Bell? It is a French war cross, for bravery. I gave him four dollars for it, and the metal is not worth one.'],
    ['sol_adler','I have a whole drawer of medals from the war. The men pawn them when they are hungry. I have never sold one, because I think they should get them back.']]),
   {type:'choice',prompt:'Sol wants the four dollars back that he paid Luther.',options:[
    {id:'pay',text:'Pay him four dollars',goto:'medal',effects:{money:-4,sympathy:1}},

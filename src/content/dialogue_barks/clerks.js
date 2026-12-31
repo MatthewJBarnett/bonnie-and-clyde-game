@@ -95,7 +95,7 @@ You've robbed this store before! I remember your face!
 > alarm
 I've rung the alarm! The police are on their way!
 > mask
-Please take that mask off, sir. You're scaring the customers.
+Please take that mask off. You're scaring the customers.
 > release
 They've gone, everybody. You can get up now.
 > hire_guard
@@ -109,7 +109,7 @@ This window's closed. Please go to the next one.
 Do you have an account with us?
 Do you want to put money in, or take some out?
 Please wait your turn. There's a line.
-Please fill in this form first.
+Please fill out this form first.
 You'll have to see the manager about a loan.
 > plead place_type:bank
 I can't open it! The vault has a time lock!
@@ -212,7 +212,7 @@ A man came in asking about a couple in a gray car. I think he was a policeman.
 The rent's gone up, and I have fewer customers every month.
 People used to buy a pound of coffee. Now they buy a quarter of a pound.
 I had a boy working here, but I can't afford to pay him now.
-A man tried to pay me with a false dollar bill this morning.
+A man tried to pay me with a fake dollar bill this morning.
 Half the town owes me money, and I know they can't pay.
 > bye
 Thank you. Please come again.

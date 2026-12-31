@@ -258,6 +258,8 @@ public:
 	virtual void SetLoadout(const TArray<FBCLoadoutEntry>& Entries, FName Equipped) = 0;
 	virtual float ReceiveDamage(const FBCDamageInfo& Info) = 0;
 	virtual void Heal(float Amount) = 0;
+	/** For a saved game: exactly so much, up or down, without a blow. Never for the dead and those on the ground. */
+	virtual void RestoreHealth(float Health) {}
 	virtual void SetMaxHealth(float NewMax, bool bRefill) = 0;
 	/** 0 to 0.85, share of torso damage stopped (1930s steel vest: 0.45). */
 	virtual void SetArmor(float Share) = 0;

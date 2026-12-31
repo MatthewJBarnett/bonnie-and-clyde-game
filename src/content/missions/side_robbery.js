@@ -206,7 +206,7 @@ clyde: Then walk to the car. Don't run, or they'll look at us.
      > any
      moses: Yes. I want you to open that sack before Rusk gets it. If there is money in it, it belongs to those men.`)},
    {type:'goto',at:'love_field',radius:14,objective:'Go to Love Field and find out from the pilot where he drops the payroll today',spawn:[who('wes','love_field',{behavior:'work'})]},
-   {type:'dialogue',with:'wes',lines:L(`wes: Morning! I'm Wes Tolliver. Do you want a ride? It's a dollar.
+   {type:'dialogue',with:'wes',lines:L(`wes: Hello there! I'm Wes Tolliver. Do you want a ride? It's a dollar.
      bonnie: Not today, thank you. We like watching the planes. Where are you flying to?
      > any
      > nelson: No, thanks. I'm only watching. Where are you flying to?

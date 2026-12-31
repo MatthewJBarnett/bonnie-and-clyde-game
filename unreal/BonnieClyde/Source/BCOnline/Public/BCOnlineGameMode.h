@@ -47,6 +47,10 @@ struct FBCCrewPlace
 	bool bRestore = false;
 	/** The save comes from a loaded game: sacks are in it, not lying in the world. */
 	bool bFromFile = false;
+	/** The partner whose things are being written down, and one who has just appeared and gets them back first. */
+	TWeakObjectPtr<APawn> PartnerSeen;
+	TWeakObjectPtr<APawn> PartnerNew;
+	double PartnerSince = 0.0;
 };
 
 /**
@@ -120,6 +124,10 @@ private:
 	void Detach(FBCCrewPlace& Place);
 	void RemovePlace(int32 Index);
 	void StoreRecord(FBCCrewPlace& Place);
+	/** Guns, clothes and wounds of the partner of somebody who plays alone. */
+	void StorePartner(FBCCrewPlace& Place, double Time);
+	/** A saved game that is older, or that this version does not wholly understand: the file is kept as it was, and the player is told what is missing. */
+	void KeepOldFile();
 	/** Whoever has typed no name is called like the character. */
 	void NameByCast(FBCCrewPlace& Place);
 	FString MakeUniqueName(const FString& Wanted, const FString& Id) const;
@@ -145,6 +153,10 @@ private:
 	/** A handful, in the order in which they came. */
 	TArray<FBCCrewPlace> Places;
 	TArray<FBCVehicleRecord> WaitingVehicles;
+	/** Sacks that lay in those. */
+	TArray<FBCLooseBag> WaitingBags;
+	FTimerHandle TroubleTimer;
+	bool bWriteFailed = false;
 	TSet<FString> BannedIds;
 	TSet<FString> BannedAddresses;
 	TMap<FString, int32> WrongCodes;

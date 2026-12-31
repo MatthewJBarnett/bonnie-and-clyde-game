@@ -361,7 +361,14 @@ class Batch:
             if floats:
                 o.set_editor_property('piece_floats', floats)
                 o.set_editor_property('piece_data', data)
-            part.add_pieces(mesh, transforms, o, materials)
+            component = part.add_pieces(mesh, transforms, o, materials)
+            if component and mesh == self.assets.cube:
+                # A box is a metre wide to the engine, and a wall of eight metres gets the pictures of one metre. The pattern on it repeats every two.
+                size = sorted(max(abs(t.scale3d.x), abs(t.scale3d.y), abs(t.scale3d.z)) for t in transforms)
+                try:
+                    component.set_editor_property('streaming_distance_multiplier', max(1.0, min(4.0, size[len(size) * 9 // 10] / 2.0)))
+                except Exception:
+                    pass
         return len(self.groups)
 
 

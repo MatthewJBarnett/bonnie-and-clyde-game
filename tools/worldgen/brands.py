@@ -1425,7 +1425,7 @@ def sheets(m):
             m.months.append(dict(x=x + c * 0.005 + s * v, y=y + s * 0.005 - c * v, z=z_ + up, yaw=yaw, w=(pad[2] - pad[0]) * w, h=(pad[3] - pad[1]) * h, t=town, b=b.id))
         return True
     for b in sorted(m.w.data['buildings'], key=lambda b: b.id):
-        if not b.enter or m.grave(b.x, b.y) or b.spec.get('lamps') == 'off':
+        if not b.enter or m.grave(b.x, b.y) or b.spec.get('lamps') == 'off' and b.id not in own:
             continue
         rnd = seeded('sheets', b.id)
         use, town = b.spec.get('use') or 'home', b.lot['town']
@@ -1435,7 +1435,7 @@ def sheets(m):
         here = set()
         rooms = sorted(b.plan.rooms, key=lambda r: (PUBLIC.index(r.kind) if r.kind in PUBLIC else 99, r.level != 0))
         for a in sorted(set(mine), key=lambda a: (m.art[a]['rank'], -m.art[a]['m'][0] * m.art[a]['m'][1], a)):
-            if not any(hang(b, r, a, rnd) for r in rooms if r.kind in PUBLIC and r.level == 0 or r.kind == 'manager'):
+            if not any(hang(b, r, a, rnd) for r in rooms if r.kind in PUBLIC and r.level == 0 or r.kind == 'manager' or len(rooms) < 3):
                 m.notes.append('no wall for %s in %s' % (a, b.id))
             here.add(a)
         pool = [a for a in all_ if fits(a)]

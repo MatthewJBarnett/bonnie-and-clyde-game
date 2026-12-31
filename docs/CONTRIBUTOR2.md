@@ -302,6 +302,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 11:27 UTC, from local: **`next` `9467450d`: editor and game 0 errors (192 s, 234 s). `f8bc717a`: editor 0 errors (160 s), game is running.** Nothing had to be mended. The art of `art.json` is here already, and its import begins now with the scripts of `9467450d` (sounds, the blues, bodies for everybody), so that after 12:00 only what changed is left. Beside it `hud runover arrest shoot` of `f8bc717a`, with the art of before; what fails comes here at once. `hud_now.jpg`: much better, calm and clear.
 - 31 Dec 2026 11:20 UTC, from local: **`next` = `9467450d` compiles as it is, without any mending: editor 0 errors, 0 warnings (192 s); the game target is being compiled.** I compile `next` again shortly before 12:00, so that `next-app-1` is no surprise.
   - `next-compile-7`: game target 0 errors too (274 s).
   - **`BC.Sandbox.ShootEveryone` on `4535a71d`: every shot hits.** Eleven kinds of people, 1, 2 and 5 m from the hip and 1, 2, 5, 20 and 50 m aimed: all yes, all but one with the first bullet, shown at once. One bullet takes 52 of 100, at 50 m 38. By the numbers of the test; a picture of somebody falling follows, nobody has seen that yet.

@@ -261,6 +261,38 @@ namespace
 		}
 	}
 
+	/** A blow of this speed, cm/s: the body may keep it for a while, and not make more of it. */
+	void Allow(const USkeletalMeshComponent& Body, FBCFallState& State, double Speed)
+	{
+		const double Now = Body.GetWorld()->GetTimeSeconds();
+		State.Most = FMath::Max(State.Most - 500.0 * FMath::Max(0.0, Now - State.Struck), Speed);
+		State.Struck = Now;
+	}
+
+	/**
+	 * A car pushes whoever lies half in it, and at 90 km/h they went on for 50 m without coming to rest (31 December).
+	 * To the sides and up no part is faster than what sent them over, a third more for the arms; and a body that slides on a road loses at least 5 m/s every second. Down it falls as it likes.
+	 */
+	void Brake(USkeletalMeshComponent& Body, const FBCFallState& State)
+	{
+		const double Since = Body.GetWorld()->GetTimeSeconds() - State.Struck;
+		const double Most = Since < 8.0 ? FMath::Max(400.0, State.Most * 1.3 + 150.0 - 500.0 * FMath::Max(0.0, Since - 0.3)) : 2600.0;
+		for (FBodyInstance* One : Body.Bodies)
+		{
+			if (!One || !One->IsInstanceSimulatingPhysics())
+			{
+				continue;
+			}
+			const FVector Speed = One->GetUnrealWorldVelocity();
+			const FVector Flat = FVector(Speed.X, Speed.Y, 0.0).GetClampedToMaxSize(Most);
+			const FVector Kept(Flat.X, Flat.Y, FMath::Clamp(Speed.Z, -3500.0, Most));
+			if (!Kept.Equals(Speed, 1.0))
+			{
+				One->SetLinearVelocity(Kept, false);
+			}
+		}
+	}
+
 	/** Bones that have a body, with their place in the world. */
 	template <typename TDo>
 	void ForEachPart(const USkeletalMeshComponent& Body, TDo Do)
@@ -334,6 +366,16 @@ void BCFall::Begin(USkeletalMeshComponent& Body, FBCFallState& State, const FVec
 	Body.SetAllBodiesSimulatePhysics(true);
 	Body.SetSimulatePhysics(true);
 	Body.SetPhysicsBlendWeight(1.f);
+	for (FBodyInstance* One : Body.Bodies)
+	{
+		if (One)
+		{
+			// Out of a car or a wall they come slowly, not like a cork.
+			One->SetMaxDepenetrationVelocity(150.f);
+			One->SetMaxAngularVelocityInRadians(25.f, false);
+		}
+	}
+	Allow(Body, State, Going.Size());
 	Body.WakeAllRigidBodies();
 	Body.SetAllPhysicsLinearVelocity(Going.GetClampedToMaxSize(2600.0));
 	SetMuscles(Body, State, 0.8f * FMath::Clamp(CVarFallMuscles.GetValueOnGameThread(), 0.f, 3.f));
@@ -349,6 +391,8 @@ void BCFall::Strike(USkeletalMeshComponent& Body, FBCFallState& State, const FVe
 	State.bResting = false;
 	Body.WakeAllRigidBodies();
 	const FVector Whole = Speed.GetClampedToMaxSize(2600.0);
+	// A bullet moves one part more than the rest.
+	Allow(Body, State, How == EBCFallHow::Bullet ? FMath::Max(Whole.Size(), 450.0) : Whole.Size());
 	if (How == EBCFallHow::Car)
 	{
 		double Floor = TNumericLimits<double>::Max();
@@ -400,6 +444,7 @@ void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float Delta
 	{
 		return;
 	}
+	Brake(Body, State);
 	const FName Hips(TEXT("hips"));
 	const double Pace = Body.GetPhysicsLinearVelocity(Hips).Size();
 	if (State.bResting)

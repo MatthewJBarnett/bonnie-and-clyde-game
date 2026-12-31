@@ -92,7 +92,7 @@ kind('Weather', dict(
     Masks1='Texture2D', Masks2='Texture2D', ShelterMap='Texture2D', Shelter='float4', WP='float3',
     Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
     Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float', SnowCover='float', Trodden='float',
-    Near='float', Reach='float', Contact='float', WallAge='float',
+    Near='float', Reach='float', Contact='float', WallAge='float', Place='float4', PlaceGrime='float3',
 ), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
@@ -141,7 +141,8 @@ float shade = ((big.r - 0.5) + 0.35 * (mid.r - 0.5)) * close_;
 	float2 fall = uv * float2(1.0 / 340.0, 1.0 / 1900.0) + 0.13;
 	float run_ = F.Read(Masks1, Masks1Sampler, fall, ux * float2(1.0 / 340.0, 1.0 / 1900.0), uy * float2(1.0 / 340.0, 1.0 / 1900.0)).g - 0.5;
 	shade += wall * WallAge * 0.55 * run_;
-	float bleached = wall * WallAge * saturate(-UpN.x) * (0.6 + 0.8 * big.r) * 0.22 * open;
+	// On the high plains there is no shade: wind and sun take the paint from every side.
+	float bleached = saturate(wall * WallAge * (saturate(-UpN.x) + 0.6 * Place.y) * (0.6 + 0.8 * big.r) * (0.22 + 0.45 * Place.y) * open);
 	c = lerp(c, dot(c, float3(0.2126, 0.7152, 0.0722)) * float3(1.12, 1.08, 1.0) * 1.12, bleached);
 }
 c *= max(0.35, 1 + Macro * 0.55 * shade);
@@ -151,9 +152,15 @@ float m = Metal;
 
 // Grime collects where rain and hands do not reach, and below edges that drip.
 float hollow = saturate((1 - AO) * 1.7);
-float g = saturate((hollow + (strewn - 0.62) * 0.9 * (Grime + Dirt)) * (Grime + Dirt));
+// The place, blended by the rig from Config/DefaultBCEnvironment.ini, Places. x soot of coal, y bleaching, z moss, w drifts. Only on what stands still.
+float4 local = Place * (1 - moves);
+float grimy = Grime + Dirt + 0.35 * local.x * open;
+float g = saturate((hollow + (strewn - 0.62) * 0.9 * grimy) * grimy);
+// Soot settles in an even veil, thicker where rain runs and never where it washes.
+float veil = local.x * open * (0.20 + 0.30 * wall * runs.g * big.g + 0.18 * big.r);
+c *= 1 - 0.75 * saturate(veil) * float3(0.92, 0.96, 1.0);
 g = max(g, saturate(Streaks * wall * runs.g * (0.4 + 0.8 * big.g)) * 0.7);
-c = lerp(c, GrimeColor * (0.45 + c), g * 0.8);
+c = lerp(c, GrimeColor * PlaceGrime * (0.45 + c), g * 0.8);
 r = lerp(r, max(r, 0.82), g);
 m *= 1 - 0.7 * g;
 
@@ -167,15 +174,25 @@ m *= 1 - mud;
 // Where two things meet: soil thrown up by rain, dirt no broom reaches, and less light. Near: centimetres to the next surface from a point Reach in front of this one, so
 // it is Reach on a free wall and nothing in a corner. The field behind it is coarse: only a clear difference counts, and noise frays the line.
 // Rain splashed higher here than there: the line climbs and falls along a wall.
-float touch = Reach > 0 ? smoothstep(lerp(0.02, 0.62, 0.55 * big.g + 0.45 * mid.r), 0.97, 1 - Near / Reach) * saturate(Contact) : 0;
+float touch = Reach > 0 ? smoothstep(lerp(0.02, 0.62, 0.55 * big.g + 0.45 * mid.r) * (1 - 0.8 * Place.w), 0.97, 1 - Near / Reach) * saturate(Contact) : 0;
 [branch] if (touch > 0.004)
 {
 	float ragged = saturate(touch * 2.0 - 0.6 * (1 - touch) * mid.g - 0.05);
-	float soiled = ragged * (0.35 + 0.65 * open) * (0.55 + 0.45 * runs.g);
-	c = lerp(c, DustColor * lerp(0.42, 0.62, mid.b), soiled * lerp(0.35, 0.72, wall));
-	c *= 1 - 0.28 * touch;
+	float soiled = saturate(ragged * (0.35 + 0.65 * open) * (0.55 + 0.45 * runs.g) * (1 + 0.8 * local.w));
+	// A drift is dry and pale, splashed mud is dark.
+	c = lerp(c, DustColor * lerp(lerp(0.42, 0.62, mid.b), 0.95, local.w), soiled * lerp(lerp(0.35, 0.9, local.w), 0.72, wall));
+	c *= 1 - 0.28 * touch * (1 - 0.5 * local.w);
 	r = lerp(r, 0.93, soiled);
 	m *= 1 - soiled;
+}
+
+// Moss and algae: where it stays damp, on the side away from the sun, in joints and at the foot. Weathered wood and brick turn green long before anything grows there.
+[branch] if (local.z > 0.01)
+{
+	float damp = saturate(0.25 + 0.55 * saturate(UpN.x) + 0.9 * touch + 0.7 * hollow - 0.35 * saturate(-UpN.x));
+	float moss = local.z * open * smoothstep(0.55, 0.95, damp * 0.7 + 0.45 * mid.g + 0.25 * big.r - 0.15) * (1 - m);
+	c = lerp(c, float3(0.055, 0.075, 0.026) * (0.7 + 0.7 * mid.b) + 0.25 * c, 0.75 * moss);
+	r = lerp(r, 0.95, moss);
 }
 
 // Dust lies on whatever faces the sky, thinner where the wind reaches.

@@ -16,6 +16,7 @@ SIZES = {'street_lamp': (0.5, 0.5, 5.0), 'telegraph_pole': (0.4, 0.4, 9.0), 'hyd
 # town: metres between lamps, metres between poles; 0 = none.
 STYLE = dict(dallas=(26, 0), west_dallas=(0, 34), joplin=(28, 38), gibsland=(46, 36), boise_city=(44, 38), kilgore=(40, 34), grapevine=(50, 36), stringtown=(0, 36))
 POLE_HEIGHT = 8.1
+TROLLEY = 5.7  # height of the streetcar's wire over the street
 
 # What stands against the front of a house, by its use: first by the door, then outwards. Every town gets it. Weeds: how thick against dirt streets = 1.
 DRESSED = dict(grapevine=1.0, gibsland=1.0, kilgore=0.7, stringtown=1.0, boise_city=0.45, west_dallas=0.9, joplin=0.3, dallas=0.12)
@@ -34,6 +35,15 @@ SMALL = {'hay_bale': (1.15, 0.65, 0.55), 'sandwich_board': (0.63, 0.45, 1.05), '
 BACK = ['barrel_broken', 'crate_broken', 'oil_drum', 'crate', 'milk_can', 'log_firewood', 'log_firewood', 'log_firewood', 'tire_stack', 'bucket']
 # No wall in such a town meets the ground in a clean line. Plants have no body.
 WEEDS = ['weed_pigweed', 'weed_dock', 'grass_dust', 'grass_johnson', 'weed_ragweed', 'grass_bluestem_a', 'weed_dead_stalks', 'straw_scatter']
+# What grows there instead: each town has its own country at the foot of its walls.
+WEEDS_OF = dict(
+    boise_city=['tumbleweed_a', 'tumbleweed_b', 'tumbleweed_a', 'weed_dead_stalks', 'weed_dead_stalks', 'grass_dust', 'shrub_dead', 'yucca'],
+    gibsland=['fern_lady', 'fern_sword', 'fern_small', 'litter_pine', 'litter_pine', 'ivy_ground', 'weed_dock', 'grass_sedge', 'palmetto', 'bramble_a'],
+    joplin=['grass_meadow_a', 'fern_small', 'ivy_ground', 'weed_dock', 'weed_milkweed', 'litter_oak', 'oxeye_daisy', 'bramble_b'],
+    kilgore=['litter_pine', 'weed_ragweed', 'grass_johnson', 'grass_johnson', 'weed_dead_stalks', 'bramble_a'],
+    west_dallas=['weed_ragweed', 'weed_pigweed', 'grass_dust', 'grass_dust', 'weed_dead_stalks', 'weed_thistle', 'grass_johnson'],
+    dallas=['weed_pigweed', 'grass_short_a', 'weed_dead_stalks', 'litter_leaves_sparse'],
+    stringtown=['grass_bluestem_a', 'litter_oak', 'weed_dock', 'shrub_sumac', 'grass_dust'])
 FLOWERS = ['hollyhock', 'hollyhock', 'sunflower_garden', 'rose_bush']
 
 
@@ -133,7 +143,7 @@ def lived_in(data, clear_doors):
             u = -long / 2 + rnd.uniform(0.2, 0.8)
             while u < long / 2:
                 if rnd.random() < chance * thick and free(side, u, 0.6):
-                    name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS)
+                    name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS_OF.get(b.lot['town'], WEEDS))
                     off = across + rnd.uniform(0.12, 0.4)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
                     put(name, x, y, b.z - 0.03, rnd.uniform(0, 360))
@@ -231,6 +241,24 @@ def dress(data):
                 if p and last and math.hypot(p['x'] - last['x'], p['y'] - last['y']) < 60:
                     wires.append(dict(x=last['x'], y=last['y'], z=last['z'] + POLE_HEIGHT, x1=p['x'], y1=p['y'], z1=p['z'] + POLE_HEIGHT, town=town))
                 last = p or last
+        if town == 'dallas' and e['main'] and e['walk'] and length > 40:
+            # The streetcar: a pair of poles every 34 m, a wire across, and the live wire over each track.
+            before = None
+            for x, y, z, dx, dy in walk(e['pts'], 34.0, 4.0):
+                pair = [put('telegraph_pole', x - dy * side * kerb, y + dx * side * kerb, z + up, math.degrees(math.atan2(dy, dx)), e['id']) for side in (1, -1)]
+                if not all(pair):
+                    # A pole that finds no room does not stand alone.
+                    for p in pair:
+                        if p:
+                            props.remove(p)
+                    continue
+                a, b = pair
+                wires.append(dict(x=a['x'], y=a['y'], z=a['z'] + TROLLEY + 0.35, x1=b['x'], y1=b['y'], z1=b['z'] + TROLLEY + 0.35, town=town))
+                over = [(x - dy * side * 1.5, y + dx * side * 1.5, z + TROLLEY) for side in (1, -1)]
+                if before and math.hypot(x - before[0], y - before[1]) < 80:
+                    for (x0, y0, z0), (x1, y1, z1) in zip(before[2], over):
+                        wires.append(dict(x=x0, y=y0, z=z0, x1=x1, y1=y1, z1=z1, town=town))
+                before = (x, y, over)
         if e['walk'] and length > 30:
             busy = town in ('dallas', 'joplin')
             for x, y, z, dx, dy in walk(e['pts'], 21.0, 13.0):

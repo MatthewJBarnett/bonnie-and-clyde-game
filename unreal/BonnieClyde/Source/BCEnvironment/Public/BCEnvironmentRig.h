@@ -2,6 +2,7 @@
 
 #include "BCAlmanac.h"
 #include "BCClimate.h"
+#include "BCEnvironmentSettings.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/BCEnvironmentInterface.h"
@@ -163,6 +164,8 @@ private:
 	double SkyNits = 0.0;
 	FLinearColor SunColour = FLinearColor::White;
 	double OutdoorEV = 15.0;
+	/** The look of the country where the camera is. */
+	FBCPlaceLook Place;
 	bool bNewsreel = false;
 	float ExposureOffset = 0.f;
 	double LastMie = -1.0;

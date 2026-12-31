@@ -37,7 +37,9 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
                      Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1.)
-WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
+WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
+                     # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
+                     Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
 ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
 TEXTURES = dict(Masks1='masks', Masks2='masks', Weave='masks', WeaveN='normal', GrainN='normal', PeelN='normal', SkinN='normal', White='color', WhiteMask='masks', Black='color', FlatN='normal', DefaultORM='masks', UnitORM='masks')
@@ -252,7 +254,7 @@ class Graph:
             n.set_editor_property('collection', load(ROOT + '/MPC_BC_World'))
             n.set_editor_property('parameter_name', name)
             # A collection gives vectors with all four numbers.
-            self.params[key] = self.one('ComponentMask', n, r=True, g=True, b=True, a=False) if name in ('WindDirection', 'DustColor') else n
+            self.params[key] = self.one('ComponentMask', n, r=True, g=True, b=True, a=False) if name in ('WindDirection', 'DustColor', 'PlaceGrime') else n
         return self.params[key]
 
     def switch(self, name, on, off, default=False, group='Features'):
@@ -434,7 +436,7 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, touch
                   Sheltered=g.data('Sheltered'), Dirt=g.data('Dirt'), Soaked=g.data('Soaked'),
                   Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'), SnowCover=g.world('SnowCover'),
                   Trodden=trodden if trodden is not None else g.scalar('Trodden', 0., 'Age'),
-                  Near=g.math('Multiply', nearest(g, s, touch), touch) if touch else g.constant(1000.), Reach=g.constant(touch), Contact=g.world('Contact'), WallAge=g.world('WallAge'))
+                  Near=g.math('Multiply', nearest(g, s, touch), touch) if touch else g.constant(1000.), Reach=g.constant(touch), Contact=g.world('Contact'), WallAge=g.world('WallAge'), Place=g.world('Place'), PlaceGrime=g.world('PlaceGrime'))
 
 
 def nearest(g, s, reach):

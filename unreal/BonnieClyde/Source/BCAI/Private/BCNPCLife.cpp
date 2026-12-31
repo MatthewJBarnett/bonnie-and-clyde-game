@@ -1,0 +1,425 @@
+#include "BCNPCLife.h"
+
+#include "Animation/AnimSequence.h"
+#include "BCAITypes.h"
+#include "BCNPCCharacter.h"
+#include "BCPeopleSubsystem.h"
+#include "CollisionQueryParams.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/HitResult.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
+
+namespace
+{
+	enum ELifeFace : int32 { LifeBlink, LifeSmile, LifeFrown, LifeBrowUp, LifeEyesWide, LifeJaw, LifeRound, LifeWide, LifeFaces };
+	const TCHAR* const LifeMorphs[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
+	const FName LifeFeet[] = { TEXT("foot_l"), TEXT("foot_r") };
+
+	bool IsAfraid(EBCAIBehavior Behavior)
+	{
+		return Behavior == EBCAIBehavior::Flee || Behavior == EBCAIBehavior::Cower || Behavior == EBCAIBehavior::Surrender || Behavior == EBCAIBehavior::Held;
+	}
+
+	/** The nearest player's body; null when nobody is within Reach. */
+	APawn* NearestBody(const ABCNPCCharacter& Me, double Reach)
+	{
+		const AGameStateBase* State = Me.GetWorld()->GetGameState();
+		APawn* Best = nullptr;
+		double BestAway = FMath::Square(Reach);
+		if (State)
+		{
+			for (const APlayerState* Player : State->PlayerArray)
+			{
+				APawn* Body = Player ? Player->GetPawn() : nullptr;
+				const double Away = Body ? FVector::DistSquared(Body->GetActorLocation(), Me.GetActorLocation()) : MAX_dbl;
+				if (Away < BestAway)
+				{
+					BestAway = Away;
+					Best = Body;
+				}
+			}
+		}
+		return Best;
+	}
+}
+
+float FBCNPCLife::Random()
+{
+	return BCAI::Hash01(Seed, 1000u + static_cast<uint32>(++Draws));
+}
+
+void FBCNPCLife::Begin(const ABCNPCCharacter& Me, float Age)
+{
+	static_assert(UE_ARRAY_COUNT(LifeMorphs) == LifeFaces && UE_ARRAY_COUNT(Told) == LifeFaces, "One name for each");
+	Seed = static_cast<uint32>(FMath::Max(1, Me.GetIdentity().Seed));
+	// Nobody knows the age of a stranger: most are between twenty-five and fifty-five.
+	const float Years = Age > 0.f ? Age : BCAI::HashRange(Seed, 81, 25.f, 55.f);
+	Old = FMath::Clamp((Years - 20.f) / 60.f, 0.f, 1.f);
+	const float Frail = FMath::Square(Old);
+	Habit.Stoop = -2.f + 15.f * Frail + BCAI::HashRange(Seed, 82, -2.f, 3.f);
+	Habit.Tilt = BCAI::HashRange(Seed, 83, -2.6f, 2.6f);
+	Habit.Stride = FMath::Clamp(BCAI::HashRange(Seed, 84, 0.93f, 1.06f) - 0.26f * Frail - (Me.IsFemale() ? 0.04f : 0.f), 0.66f, 1.06f);
+	Habit.Pace = BCAI::HashRange(Seed, 85, 0.88f, 1.12f) * (1.06f - 0.2f * Frail);
+	Habit.Phase = BCAI::Hash01(Seed, 86);
+	NextBlink = BCAI::HashRange(Seed, 87, 0.3f, 4.f);
+}
+
+void FBCNPCLife::Notice(const ABCNPCCharacter& Me, EBCNPCGlance Why, AActor* Whom, const FVector& Where, float Seconds, float Start)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Whom == &Me)
+	{
+		return;
+	}
+	if (Start > 0.05f)
+	{
+		// The third shot in a row frightens less than the first.
+		const float Used = FMath::Clamp(1.f - static_cast<float>(Now - LastStart) / 6.f, 0.f, 1.f);
+		StartStrength = Start * (1.f - 0.65f * Used);
+		StartWaits = Between(0.07f, 0.16f) + 0.1f * Old;
+		LastStart = Now;
+	}
+	if (Now < LookUntil && Why < Glance)
+	{
+		return;
+	}
+	Glance = Why;
+	LookActor = Whom;
+	LookPlace = Where;
+	LookFrom = Now + Between(0.12f, 0.4f) + 0.15 * Old;
+	LookUntil = LookFrom + Seconds;
+}
+
+void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	const EBCAIBehavior Doing = Me.GetBehavior();
+	if (Me.IsAiming() || Doing == EBCAIBehavior::Cower || Me.GetCondition() == EBCCondition::Down)
+	{
+		// Over the sights, or with the face in the arms.
+		Glance = EBCNPCGlance::None;
+		return;
+	}
+	if (Now >= LookUntil && Now >= NextThought)
+	{
+		// Nothing holds the eyes: somebody who comes near, now and then a neighbour, otherwise the street.
+		const float Chance = Random();
+		APawn* Player = NearestBody(Me, IsAfraid(Doing) ? 1500.0 : 650.0);
+		const bool bMoving = Motion.Speed > 25.f;
+		if (Player && Chance < (IsAfraid(Doing) ? 0.9f : bMoving ? 0.4f : 0.6f))
+		{
+			Notice(Me, EBCNPCGlance::Person, Player, Player->GetActorLocation(), Between(0.9f, 2.8f), 0.f);
+			NextThought = LookUntil + Between(0.8f, 5.f);
+		}
+		else
+		{
+			AActor* Neighbour = nullptr;
+			const UBCPeopleSubsystem* People = Chance > 0.7f && !bMoving ? Me.GetWorld()->GetSubsystem<UBCPeopleSubsystem>() : nullptr;
+			if (People)
+			{
+				TArray<ABCNPCCharacter*> Near;
+				People->FindNear(Me.GetActorLocation(), 420.f, Near);
+				Near.Remove(&Me);
+				Neighbour = Near.Num() > 0 ? Near[FMath::Min(Near.Num() - 1, FMath::FloorToInt32(Random() * Near.Num()))] : nullptr;
+			}
+			if (Neighbour)
+			{
+				Notice(Me, EBCNPCGlance::Person, Neighbour, Neighbour->GetActorLocation(), Between(0.8f, 2.2f), 0.f);
+			}
+			else
+			{
+				Notice(Me, EBCNPCGlance::Wander, nullptr, FVector::ZeroVector, Between(0.7f, 3.f), 0.f);
+				const float Wide = bMoving || Me.GetRide() ? 14.f : 38.f;
+				WanderAt = FVector2D(Between(-Wide, Wide), Between(-9.f, 5.f) - 5.f * Old);
+			}
+			NextThought = LookUntil + Between(0.2f, 3.5f);
+		}
+	}
+	if (Glance == EBCNPCGlance::None || Now < LookFrom || Now >= LookUntil)
+	{
+		// While walking the eyes go into the curve before the feet do.
+		Motion.bLook = FMath::Abs(Motion.YawRate) > 25.f && Motion.bOnFeet;
+		Motion.LookYaw = FMath::Clamp(Motion.YawRate * 0.28f, -40.f, 40.f);
+		return;
+	}
+	if (Glance == EBCNPCGlance::Wander)
+	{
+		Motion.bLook = true;
+		Motion.LookYaw = static_cast<float>(WanderAt.X);
+		Motion.LookPitch = static_cast<float>(WanderAt.Y);
+		return;
+	}
+	const AActor* Whom = LookActor.Get();
+	const FVector Face = Whom ? Whom->GetActorLocation() + FVector(0.0, 0.0, Whom->IsA<APawn>() ? 62.0 : 40.0) : LookPlace;
+	const FVector Way = Me.GetActorTransform().InverseTransformVectorNoScale(Face - (Me.GetActorLocation() + FVector(0.0, 0.0, 66.0)));
+	const float Yaw = static_cast<float>(Way.Rotation().Yaw);
+	if (FMath::Abs(Yaw) > (Glance == EBCNPCGlance::Alarm ? 160.f : 115.f) || Way.SizeSquared() < 400.0)
+	{
+		return;
+	}
+	Motion.bLook = true;
+	Motion.LookYaw = Yaw;
+	Motion.LookPitch = static_cast<float>(Way.Rotation().Pitch);
+	if (Mouth.IsSpeaking() && FMath::PerlinNoise1D(static_cast<float>(Now) * 0.45f + Habit.Phase * 50.f) > 0.25f)
+	{
+		// Who speaks looks away now and then, to find the words.
+		Motion.LookYaw = Motion.LookYaw * 0.5f + (Habit.Tilt > 0.f ? 14.f : -14.f);
+		Motion.LookPitch -= 8.f;
+	}
+}
+
+void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds, bool bNear)
+{
+	const float Safe = FMath::Max(DeltaSeconds, 0.001f);
+	const FVector Velocity = Me.GetVelocity();
+	const float Yaw = static_cast<float>(Me.GetActorRotation().Yaw);
+	Motion.Speed = static_cast<float>(Velocity.Size2D());
+	if (bKnown)
+	{
+		const float Turned = FMath::Clamp(FMath::FindDeltaAngleDegrees(LastYaw, Yaw) / Safe, -720.f, 720.f);
+		YawRate = FMath::FInterpTo(YawRate, Turned, DeltaSeconds, 14.f);
+		Push = FMath::FInterpTo(Push, FMath::Clamp((Motion.Speed - LastSpeed) / Safe, -2500.f, 2500.f), DeltaSeconds, 18.f);
+	}
+	bKnown = true;
+	LastYaw = Yaw;
+	LastSpeed = Motion.Speed;
+	Motion.YawRate = YawRate;
+	Motion.Acceleration = Push;
+	Motion.Direction = Motion.Speed > 12.f ? FMath::FindDeltaAngleDegrees(Yaw, static_cast<float>(Velocity.Rotation().Yaw)) : 0.f;
+
+	const EBCAIBehavior Doing = Me.GetBehavior();
+	const EBCCondition Condition = Me.GetCondition();
+	const UCharacterMovementComponent* Legs = Me.GetCharacterMovement();
+	Motion.bOnFeet = !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
+		&& (Motion.Speed > 12.f || (Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Down));
+	if (Me.IsAiming())
+	{
+		Motion.AimPitch = static_cast<float>(FRotator::NormalizeAxis(Me.GetBaseAimRotation().Pitch));
+	}
+	if (!bNear || !Motion.bOnFeet)
+	{
+		return;
+	}
+
+	const USkeletalMeshComponent* Body = Me.GetMesh();
+	NextFeet -= DeltaSeconds;
+	if (NextFeet <= 0.f)
+	{
+		// The ground under each foot, eight times a second. On a slope the plain of the floor would do, but not at a kerb or on stairs.
+		NextFeet = 0.12f;
+		const double FloorZ = Body->GetComponentLocation().Z;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FVector Foot = Body->GetSocketLocation(LifeFeet[Side]);
+			FHitResult Hit;
+			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCNPCFoot), true, &Me);
+			const bool bHit = Me.GetWorld()->LineTraceSingleByChannel(Hit, FVector(Foot.X, Foot.Y, FloorZ + 42.0), FVector(Foot.X, Foot.Y, FloorZ - 32.0), ECC_Visibility, Query);
+			Ground[Side] = bHit && !Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.6 ? static_cast<float>(Hit.ImpactPoint.Z - FloorZ) : 0.f;
+		}
+
+		// Somebody who runs past too close.
+		const double Now = Me.GetWorld()->GetTimeSeconds();
+		if (Now > NextKnock)
+		{
+			APawn* Runner = NearestBody(Me, 105.0);
+			if (Runner && FVector::Dist2D(Runner->GetActorLocation(), Me.GetActorLocation()) < 82.0 && (Runner->GetVelocity() - Velocity).SizeSquared2D() > FMath::Square(170.0))
+			{
+				NextKnock = Now + 2.5;
+				Notice(Me, EBCNPCGlance::Alarm, Runner, Runner->GetActorLocation(), Between(1.2f, 2.4f), 0.5f);
+				StartWaits = 0.f;
+			}
+		}
+	}
+	Motion.Ground[0] = Ground[0];
+	Motion.Ground[1] = Ground[1];
+}
+
+void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
+{
+	USkeletalMeshComponent* Skin = FaceMesh.Get();
+	if (!Skin && !bFaceSought)
+	{
+		bFaceSought = true;
+		static const FName Lids(LifeMorphs[LifeBlink]);
+		const auto HasFace = [](const USkeletalMeshComponent* Part) { return Part && Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->FindMorphTarget(Lids); };
+		Skin = HasFace(Me.GetMesh()) ? Me.GetMesh() : nullptr;
+		for (const TObjectPtr<USkeletalMeshComponent>& Part : Me.GetClothes())
+		{
+			Skin = Skin ? Skin : HasFace(Part.Get()) ? Part.Get() : nullptr;
+		}
+		FaceMesh = Skin;
+	}
+	if (!Skin)
+	{
+		return;
+	}
+	float Goal[LifeFaces] = {};
+	const EBCAIBehavior Doing = Me.GetBehavior();
+	const EBCCondition Condition = Me.GetCondition();
+	const bool bGone = Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut;
+	if (bGone)
+	{
+		Goal[LifeBlink] = Condition == EBCCondition::Dead ? 0.45f : 1.f;
+		Goal[LifeJaw] = 0.12f;
+	}
+	else
+	{
+		const float Clock = static_cast<float>(Me.GetWorld()->GetTimeSeconds());
+		if (IsAfraid(Doing))
+		{
+			Goal[LifeBrowUp] = 0.7f;
+			Goal[LifeEyesWide] = 0.55f;
+			Goal[LifeJaw] = 0.12f + 0.06f * FMath::Sin(Clock * 5.f);
+		}
+		else if (Doing == EBCAIBehavior::Combat || Condition == EBCCondition::Down)
+		{
+			Goal[LifeFrown] = 0.55f;
+		}
+		else
+		{
+			// Some have a friendly face and some have not; it comes and goes.
+			const float Kind = BCAI::HashRange(Seed, 88, -0.45f, 0.45f);
+			const float Now = Kind + 0.25f * FMath::PerlinNoise1D(Clock * 0.13f + Habit.Phase * 31.f) + (Glance == EBCNPCGlance::Person ? 0.12f : 0.f);
+			Goal[LifeSmile] = FMath::Max(0.f, Now) * 0.7f;
+			Goal[LifeFrown] = FMath::Max(0.f, -Now) * 0.55f;
+		}
+		if (Mouth.Tick(DeltaSeconds, Habit.Phase))
+		{
+			Goal[LifeJaw] += Mouth.Open;
+			Goal[LifeRound] = Mouth.Round;
+			Goal[LifeWide] = Mouth.Wide;
+			Goal[LifeBrowUp] += 0.3f * FMath::Max(0.f, FMath::PerlinNoise1D(Clock * 0.9f + Habit.Phase * 5.f));
+			Goal[LifeSmile] *= 1.f - 0.4f * Mouth.Open;
+		}
+		if (Clock - LastStart < 1.2)
+		{
+			Goal[LifeBrowUp] = FMath::Max(Goal[LifeBrowUp], StartStrength);
+			Goal[LifeEyesWide] = FMath::Max(Goal[LifeEyesWide], StartStrength * 0.8f);
+		}
+
+		// Lids: down in 60 ms, up in 130. Old eyes blink more often.
+		NextBlink -= DeltaSeconds;
+		if (NextBlink <= 0.f)
+		{
+			NextBlink = Random() < 0.12f ? 0.28f : Between(1.8f, 6.2f - 2.f * Old);
+			BlinkTime = 0.f;
+		}
+		NextDart -= DeltaSeconds;
+		if (NextDart <= 0.f)
+		{
+			NextDart = Between(0.35f, 2.2f);
+			const FVector2D To(Between(-5.f, 5.f), Between(-2.5f, 2.f));
+			if (FVector2D::Distance(To, Dart) > 5.0 && BlinkTime < 0.f && Random() < 0.5f)
+			{
+				BlinkTime = 0.f;
+			}
+			Dart = To;
+		}
+	}
+	for (int32 Index = 0; Index < LifeFaces; ++Index)
+	{
+		Shown[Index] = FMath::FInterpTo(Shown[Index], FMath::Clamp(Goal[Index], 0.f, 1.f), DeltaSeconds, Index >= LifeJaw ? 22.f : 6.f);
+	}
+	float Lid = 0.f;
+	if (BlinkTime >= 0.f && !bGone)
+	{
+		BlinkTime += DeltaSeconds;
+		Lid = BlinkTime < 0.06f ? BlinkTime / 0.06f : 1.f - (BlinkTime - 0.06f) / 0.13f;
+		BlinkTime = BlinkTime > 0.19f ? -1.f : BlinkTime;
+	}
+	for (int32 Index = 0; Index < LifeFaces; ++Index)
+	{
+		const float Value = Index == LifeBlink ? FMath::Max(Shown[Index], FMath::Clamp(Lid, 0.f, 1.f)) : Shown[Index];
+		if (!FMath::IsNearlyEqual(Value, Told[Index], 0.012f))
+		{
+			Told[Index] = Value;
+			Skin->SetMorphTarget(FName(LifeMorphs[Index]), Value);
+		}
+	}
+}
+
+void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace)
+{
+	FBCNPCMotion Motion;
+	Motion.bNear = bNear;
+	Feel(Me, Motion, DeltaSeconds, bNear);
+	if (bNear)
+	{
+		Look(Me, Motion, DeltaSeconds);
+		if (StartWaits >= 0.f)
+		{
+			StartWaits -= DeltaSeconds;
+			if (StartWaits < 0.f)
+			{
+				Anim.Startle(StartStrength);
+			}
+		}
+	}
+	if (bFace)
+	{
+		Face(Me, DeltaSeconds);
+		Motion.DartYaw = static_cast<float>(Dart.X);
+		Motion.DartPitch = static_cast<float>(Dart.Y);
+	}
+	else if (Mouth.IsSpeaking())
+	{
+		Mouth.Tick(DeltaSeconds, Habit.Phase);
+	}
+	Anim.SetHabit(Habit);
+	Anim.SetMotion(Motion);
+}
+
+FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Now < WaitUntil)
+	{
+		return Wait;
+	}
+	// The first way is the plain one, so that nobody changes posture in the moment they stop being part of the crowd.
+	const bool bFirst = WaitUntil <= 0.0;
+	WaitUntil = Now + Between(7.f, 22.f) * (0.8f + 0.7f * Old);
+	Wait = NAME_None;
+	if (bFirst)
+	{
+		return Wait;
+	}
+	struct FWay
+	{
+		const TCHAR* Clip;
+		/** How likely for the young, for the old, and for those who stand guard. */
+		float Young, Aged, Guard;
+	};
+	static const FWay Ways[] = {
+		{ TEXT(""), 1.f, 1.6f, 0.5f },
+		{ TEXT("idle_2"), 1.2f, 0.9f, 0.3f },
+		{ TEXT("idle_3"), 1.2f, 0.9f, 0.3f },
+		{ TEXT("look"), 0.6f, 0.25f, 0.7f },
+		{ TEXT("guard"), 0.f, 0.f, 2.f },
+	};
+	const bool bGuard = Me.GetAIRole() == EBCAIRole::Guard || Me.GetAIRole() == EBCAIRole::Police;
+	float Total = 0.f;
+	float Chances[UE_ARRAY_COUNT(Ways)];
+	for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(Ways)); ++Index)
+	{
+		const FWay& Way = Ways[Index];
+		const bool bThere = Index == 0 || Clips.Contains(FName(Way.Clip));
+		Chances[Index] = bThere ? (bGuard ? Way.Guard : FMath::Lerp(Way.Young, Way.Aged, Old)) : 0.f;
+		Total += Chances[Index];
+	}
+	float Pick = Random() * Total;
+	for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(Ways)); ++Index)
+	{
+		Pick -= Chances[Index];
+		if (Pick <= 0.f)
+		{
+			Wait = Index == 0 ? FName() : FName(Ways[Index].Clip);
+			break;
+		}
+	}
+	return Wait;
+}

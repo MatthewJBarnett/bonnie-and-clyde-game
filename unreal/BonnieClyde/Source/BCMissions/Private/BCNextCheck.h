@@ -165,6 +165,9 @@ private:
 	FString RunFaults;
 	/** For each speed: how many who stood there were tried, and how many were run over. */
 	int32 RunTried[3] = {};
+	/** Of the crowd, and who ran away: how many were tried and hit. */
+	int32 RunOthers[2] = {};
+	int32 RunOthersHit[2] = {};
 	int32 RunOverOf[3] = {};
 	/** World seconds when the car set off, and how far off the car was when they noticed it, cm. */
 	double RunBegan = 0.0;

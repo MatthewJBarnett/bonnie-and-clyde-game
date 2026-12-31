@@ -16,7 +16,7 @@ def glb(f):
 def shapes(j, node): return [m for q in j['nodes'] if q.get('name') == node and 'mesh' in q for m in j['meshes'][q['mesh']].get('extras', {}).get('targetNames', [])]
 
 def test(D, who, B, M):
-    d = os.path.join(D, who); fault = []; files = [os.path.join(d, 'body.glb')] + [os.path.join(D + '_lod', who, f'lod{i}.glb') for i in (1, 2)] + sorted(glob.glob(os.path.join(d, 'hat_*.glb'))); J = {}
+    d = os.path.join(D, who); fault = []; files = [os.path.join(d, 'body.glb')] + [os.path.join(D + '_lod', who, f'lod{i}.glb') for i in (1, 2, 3)] + sorted(glob.glob(os.path.join(d, 'hat_*.glb'))); J = {}
     for f in files:
         try: J[os.path.basename(f)] = glb(f)
         except Exception as e: fault.append(f'{os.path.basename(f)}: {e or type(e).__name__}')
@@ -28,7 +28,7 @@ def test(D, who, B, M):
         joints = [x['nodes'][i]['name'] for s in x['skins'] for i in s['joints']]; bones = set(joints); lack = sorted(set(B) - bones); lack and fault.append(f'{n} lacks the bones {", ".join(lack)}'); first = first or bones
         if bones != first: fault.append(f'{n} has other bones than body.glb')
         have = set(shapes(x, 'head')); lack = [m for m in M if m not in have]
-        if n != 'lod2.glb' and lack: fault.append(f'{n}: head lacks {", ".join(lack)}')
+        if n != 'lod3.glb' and lack: fault.append(f'{n}: head lacks {", ".join(lack)}')
         for a in x['accessors']:
             if any(v != v or abs(v) > 1e6 for v in a.get('max', []) + a.get('min', [])): fault.append(f'{n}: a number that is none'); break
     r['bones'], r['shapes'] = len(first), len([m for m in M if m in set(shapes(j, 'head'))]); used = {}
@@ -38,8 +38,8 @@ def test(D, who, B, M):
         if name.split('.')[0].startswith(('skin', 'wool', 'cotton', 'silk', 'felt', 'cloth_top', 'cloth_skirt', 'leather', 'nylon')) and has < 3: fault.append(f'{name} has {has} of 3 pictures')
         if re.search(r'\.\d{3}$', name): fault.append(f'material with a number at the end: {name}')
     near = {m['name'] for m in j['materials']}
-    for n in ('lod1.glb', 'lod2.glb'):
-        odd = sorted({m['name'] for m in J[n].get('materials', [])} - near - {'cloth_shell'}) if n in J else []
+    for n in ('lod1.glb', 'lod2.glb', 'lod3.glb'):
+        odd = sorted({m['name'] for m in J[n].get('materials', [])} - near - {'cloth_shell', 'cloth_plain'}) if n in J else []
         if odd: fault.append(f'{n} has materials the near one lacks: {", ".join(odd)}')
     return r
 

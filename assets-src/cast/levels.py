@@ -1,15 +1,19 @@
-"""What a person costs. Trims the near version and makes the two lighter ones:
-  SourceArt/cast/<id>/body.glb          near: at most about 250,000 triangles with the hat
-  SourceArt/cast_lod/<id>/lod1.glb      from about 3 m: about 60,000. Hair of fewer, wider strands on a shell
-  SourceArt/cast_lod/<id>/lod2.glb      from about 10 m: about 12,000. Hair is a closed shell
-The lighter files have the same nodes and material names as the near one but no pictures; `facehair` (brows, lashes, moustache) and `hairlevel1` / `hairlevel2` are nodes of their own. Table: COST.md, written by cost.py."""
+"""What a person costs. Limits: docs/unreal/performance.md, section 16. Trims the near version and makes the lighter ones:
+  SourceArt/cast/<id>/body.glb          near, at most 250,000 triangles with the hat: head 70,000, brows and lashes 20,000, hair and beard 60,000, clothes, hands and hat 100,000; 16 materials
+  SourceArt/cast_lod/<id>/lod1.glb      from 2.4 m: 60,000, 12 materials. Hair of fewer, wider strands on a shell; the face with all its expressions
+  SourceArt/cast_lod/<id>/lod2.glb      from 5 m: 25,000, 8 materials. Hair is a closed shell, brows and lashes are the painted ones; expressions stay
+  SourceArt/cast_lod/<id>/lod3.glb      from 13 m: 10,000, 6 materials, no expressions. Only jacket or top keeps its pictures, the rest is in its mean colours
+Nodes of the lighter files: head, hairlevel1..3 (instead of hair_<id>), body, the outfit_ pieces, and outfit_plain: all small pieces joined, one material `cloth_plain` with a small picture of colours. No other pictures: materials of the same name are those of the near file.
+The hat has none, the engine halves it well. Table: COST.md, written by cost.py."""
 import bpy, math, numpy as np, kit, figure as fig
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-NEAR = dict(jacket=30000, trousers=22000, waistcoat=9000, shirt=12000, tie=5200, shoes=8000, boots=11000, top=24000, skirt=18000, breeches=16000, scarf=2500, stockings=3000, belt=1000, body=14000, hat=12000)
-MID = dict(jacket=8000, trousers=4500, waistcoat=2200, shirt=3000, tie=1000, shoes=2400, boots=2600, top=7000, skirt=4500, breeches=4000, scarf=1000, stockings=900, belt=400, glasses=700, body=4500, fur=6000)
-FAR = dict(jacket=1800, trousers=1000, waistcoat=500, shirt=700, tie=200, shoes=600, boots=700, top=1700, skirt=1000, breeches=900, scarf=300, stockings=250, belt=120, glasses=200, body=1100, fur=1200)
-HAIR = 72000; HAIR_LONG = 86000  # near: long hair and curls need more joints
+NEAR = dict(jacket=28000, trousers=17000, waistcoat=7500, shirt=10000, tie=4000, shoes=7500, boots=9000, top=24000, skirt=18000, breeches=15000, scarf=2500, stockings=3000, belt=1000, body=13000, hat=10000)
+FROM2 = dict(jacket=6500, trousers=3600, waistcoat=1600, shirt=2200, tie=700, shoes=1800, boots=2200, top=6500, skirt=4200, breeches=3800, scarf=900, stockings=800, belt=350, glasses=700, body=3400, fur=5500)
+FROM5 = dict(jacket=3000, trousers=1700, waistcoat=700, shirt=900, tie=250, shoes=800, boots=900, top=2900, skirt=1800, breeches=1600, scarf=400, stockings=350, belt=150, glasses=300, body=1500, fur=2400)
+FROM13 = dict(jacket=1300, trousers=800, waistcoat=300, shirt=400, tie=100, shoes=350, boots=400, top=1200, skirt=800, breeches=700, scarf=180, stockings=160, belt=80, glasses=100, body=700, fur=900)
+OWN = {1: ('jacket', 'trousers', 'waistcoat', 'tie', 'top', 'skirt', 'breeches', 'scarf', 'body', 'glasses', 'fur'), 2: ('jacket', 'trousers', 'tie', 'top', 'skirt', 'breeches', 'fur'), 3: ('jacket', 'top')}  # pieces that keep their own pictures
+HAIR = 59000; HAIR_BITS = 20000  # near: hair and beard; brows and lashes
 kind = lambda n: n if n in ('head', 'body') else 'hair' if n.startswith('hair_') else 'hat' if n.startswith('hat') else n.split('_')[-1]
 
 def fewer(o, most, care=None):
@@ -70,35 +74,69 @@ def hair_colour(o):
     """mean colour of the picture of the hair, linear"""
     im = next(n.image for n in o.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image); a = np.empty(im.size[0] * im.size[1] * 4, 'f4'); im.pixels.foreach_get(a); a = a.reshape(-1, 4); a = a[a[:, 3] > .5, :3] if (a[:, 3] > .5).any() else a[:, :3]; return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4).mean(0)
 
+def colour(o, slot=0):
+    """what one material of o looks like from afar: the mean of its picture where the piece uses it; and how rough"""
+    m = o.data.materials[slot]; b = kit.principled(m); k = b.inputs['Base Color']; rough = b.inputs['Roughness'].default_value if not b.inputs['Roughness'].is_linked else .7
+    if not k.is_linked: return tuple(k.default_value)[:3], rough
+    im = k.links[0].from_node.image; w, h = im.size; a = np.empty(w * h * 4, 'f4'); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[..., :3]; uv = np.empty(len(o.data.loops) * 2, 'f4'); o.data.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2) % 1.; ps = [p for p in o.data.polygons if p.material_index == slot]; li = np.concatenate([list(p.loop_indices) for p in ps]); area = np.concatenate([[p.area / p.loop_total] * p.loop_total for p in ps]) + 1e-12; c = a[np.minimum((uv[li, 1] * h).astype(int), h - 1), np.minimum((uv[li, 0] * w).astype(int), w - 1)]
+    if im.colorspace_settings.name == 'sRGB': c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+    return tuple((c * area[:, None]).sum(0) / area.sum()), rough
+def palette(objs, name, only=lambda m, o: True):
+    """gives several plain materials one common one with a small picture of their colours, so that they are drawn at once"""
+    old = [(o, i) for o in objs for i, m in enumerate(o.data.materials) if only(m.name, o)]; keys = {}
+    for o, i in old: q, r = colour(o, i); keys.setdefault(tuple(np.round(q, 3)), []).append((o, i, r))
+    if not old: return
+    side = 16; n = 1
+    while n < len(keys): n *= 2
+    a = np.ones((side, side * n, 4), 'f4'); at = {}
+    for j, (c, us) in enumerate(keys.items()):
+        a[:, j * side:(j + 1) * side, :3] = c
+        for o, i, r in us: at[o.name, i] = (j + .5) / n
+    
+    for q in (bpy.data.materials.get(name), bpy.data.images.get(name + '_color')):  # one of an earlier level: it must not lend its picture
+        if q: q.name = 'old_' + q.name
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = kit.principled(m); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = fig.image(name + '_color', a); t.image.name = name + '_color'; m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = float(np.mean([r for u in keys.values() for _, _, r in u]))
+    for o in {o.name: o for o, _ in old}.values():
+        me = o.data; uv = me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name='UVMap'); idx = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('material_index', idx); new = idx.copy(); mats = list(me.materials); keep = [i for i in range(len(mats)) if (o.name, i) not in at]; to = {i: q for q, i in enumerate(keep)}
+        for p in me.polygons:
+            i = p.material_index
+            if (o.name, i) in at:
+                for l in p.loop_indices: uv.data[l].uv = (at[o.name, i], .5)
+                new[p.index] = len(keep)
+            else: new[p.index] = to[i]
+        me.materials.clear(); [me.materials.append(mats[i]) for i in keep]; me.materials.append(m); me.polygons.foreach_set('material_index', new); me.update()
+
 def trim(parts, extra):
     """the near version: before the pictures are baked"""
     for n in list(parts):
         k = kind(n); o = parts[n]
         if k in NEAR: fewer(o, NEAR[k])
         elif k == 'hair':
-            S = Strands(o); most = HAIR if S.k < 8 else HAIR_LONG
-            if S.tris() > most: q = most / S.tris(); o.name = o.data.name = n + '_all'; parts[n] = S.thin(n, q, q ** -.6, S.k); parts[n].data.name = n; bpy.data.objects.remove(o)
+            S = Strands(o); beard = sum(Strands(q).n * 4 for q in extra if q.name.startswith('hair_brows_lip')); most = HAIR - beard; joints = min(S.k, 7); each = (joints - 1) * 2; share = min(1., most / (S.n * each))
+            if share < 1 or joints < S.k: o.name = o.data.name = n + '_all'; parts[n] = S.thin(n, share, share ** -.75, joints); parts[n].data.name = n; bpy.data.objects.remove(o)
     for i, o in enumerate(extra):
         if o.name.startswith(('hair_brows', 'hair_mous', 'moustache')): n = o.name; o.name = n + '_all'; extra[i] = Strands(o).thin(n, 1., 1.15, 3); bpy.data.objects.remove(o)
 
 def lighter(parts, extra, far_head):
-    """[(name -> object) for lod1, lod2]; taken before the near parts are joined and bound"""
-    out = []; eyes = [np.array([v.co[:] for v in o.data.vertices]).mean(0) for o in extra if o.name.startswith('eyeball')]; mouths = [(np.array([v.co[:] for v in o.data.vertices]).mean(0) + [0, -.02, 0], .034, .6) for o in extra if o.name.startswith('mouth')][:1]; hair = next((o for n, o in parts.items() if kind(n) == 'hair'), None); S = Strands(hair) if hair else None; c = hair_colour(hair) if hair else None; dark = kit.material('cloth_shell', tuple(c * .62), .6) if hair else None
-    for lv, most in ((1, MID), (2, FAR)):
-        L = {}; t = f'_l{lv}'; h = copy_of(far_head, 'head' + t); h.data.materials.clear(); h.data.materials.append(parts['head'].data.materials[0]); bits = [h]; strands = []
-        if lv == 2: q = np.array([v.co[:] for v in h.data.vertices]); fewer(free(h), 3300, np.max([a * np.exp(-(np.linalg.norm(q - c, axis=1) / r) ** 4) for c, r, a in [(e, .021, 1.) for e in eyes] + mouths], 0)); 'care_' in h.vertex_groups and h.vertex_groups.remove(h.vertex_groups['care_'])
+    """[(name -> objects) for lod1, lod2, lod3]; taken before the near parts are joined and bound"""
+    out = []; eyes = [np.array([v.co[:] for v in o.data.vertices]).mean(0) for o in extra if o.name.startswith('eyeball')]; mouths = [(np.array([v.co[:] for v in o.data.vertices]).mean(0) + [0, -.02, 0], .034, .6) for o in extra if o.name.startswith('mouth')][:1]; hair = next((o for n, o in parts.items() if kind(n) == 'hair'), None); S = Strands(hair) if hair else None; c = hair_colour(hair) if hair else None; dark = kit.material('cloth_shell', tuple(c * .44), .6) if hair else None
+    for lv, most in ((1, FROM2), (2, FROM5), (3, FROM13)):
+        L = {}; t = f'_l{lv}'; h = copy_of(far_head, 'head' + t); h.data.materials.clear(); h.data.materials.append(parts['head'].data.materials[0]); bits = [h]; small = []
+        if lv == 3: q = np.array([v.co[:] for v in h.data.vertices]); fewer(free(h), 2700, np.max([a * np.exp(-(np.linalg.norm(q - c, axis=1) / r) ** 4) for c, r, a in [(e, .021, 1.) for e in eyes] + mouths], 0)); 'care_' in h.vertex_groups and h.vertex_groups.remove(h.vertex_groups['care_'])
         for o in extra:
-            if o.name.startswith('eyeball'): bits.append(fewer(copy_of(o, o.name + t), 500 if lv == 1 else 400))
-            elif o.name.startswith('mouth') and lv == 1: bits.append(copy_of(o, o.name + t))
-            elif o.name.startswith(('hair_', 'lash', 'moustache')): s = Strands(o); q = (.30, 2.4) if lv == 1 else (.16, 6.); strands.append(s.thin(o.name + t, *q, 3 if lv == 1 else 2))
-        L['head'] = bits; L['facehair'] = strands if lv == 1 else [free(o) for o in strands]
+            if o.name.startswith('eyeball'): bits.append(fewer(copy_of(o, o.name + t), (500, 300, 120)[lv - 1]))
+            elif o.name.startswith('mouth') and lv < 3: bits.append(copy_of(o, o.name + t) if o.data.shape_keys else fewer(copy_of(o, o.name + t), 1200))
+            elif o.name.startswith(('hair_', 'lash')) and lv == 1: bits.append(Strands(o).thin(o.name + t, .30, 2.4, 2))
+        L['head'] = bits
         for n, o in parts.items():
             k = kind(n)
-            if k in most and k != 'fur': L[n] = [fewer(copy_of(o, n + t), most[k])]
+            if k in most and k != 'fur': q = fewer(copy_of(o, n + t), most[k]); (L.__setitem__(n, [q]) if k in OWN[lv] else small.append(q))
             elif k == 'fur':
-                m = o.data.materials[0]; nv = 1 + max(max(p.vertices) for p in o.data.polygons if p.material_index == 0); s = Strands(o, nv); core = copy_of(o, n + 'c' + t); kit.select([core]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); core.active_material_index = 0; bpy.ops.object.material_slot_select(); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT'); fewer(core, most[k] // 3); q = most[k] * .66 / s.tris(); L[n] = [s.thin(n + t, q, min(q ** -.5, 4.), 5 if lv == 1 else 3), core]
+                nv = 1 + max(max(p.vertices) for p in o.data.polygons if p.material_index == 0); s = Strands(o, nv); core = copy_of(o, n + 'c' + t); kit.select([core]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); core.active_material_index = 0; bpy.ops.object.material_slot_select(); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT'); fewer(core, most[k] // 3); q = most[k] * .66 / s.tris(); q = [s.thin(n + t, q, min(q ** -.5, 4.), 5 if lv == 1 else 3), core]; (L.__setitem__(n, q) if k in OWN[lv] else small.extend(q))
+        if small: L['outfit_plain'] = small
         if hair:
-            if lv == 1: j = 4 if S.k < 8 else 5; q = 12500 / (S.n * (j - 1) * 2); L['hairlevel1'] = [S.thin('hair' + t, q, min(q ** -.55, 3.2), j), shell('shell' + t, S, far_head, dark, 1800, .0045)]
-            else: L['hairlevel2'] = [shell('shell' + t, S, far_head, dark, 1700)]
+            if lv == 1: j = 4; q = 12000 / (S.n * (j - 1) * 2); L['hairlevel1'] = [S.thin('hair' + t, q, min(q ** -.55, 3.2), j), shell('shell' + t, S, far_head, dark, 2400, .0045)]
+            else: L[f'hairlevel{lv}'] = [shell('shell' + t, S, far_head, dark, 3500 if lv == 2 else 1500)]
+        every = [o for q in L.values() for o in q]; loose = {o.name for o in small}; palette(every, f'cloth_plain_l{lv}', lambda m, o: o.name in loose or m.startswith(('cloth_shell', 'teeth', 'tongue', 'hair_brow', 'hair_lash')) or lv == 3 and m.startswith('eye_ball'))  # one picture of colours for all of them
         out.append(L)
     return out

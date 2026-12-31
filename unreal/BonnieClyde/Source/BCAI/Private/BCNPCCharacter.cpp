@@ -1081,6 +1081,19 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 	case EBCCombatAction::Throw:
 		Clip = TEXT("throw");
 		break;
+	case EBCCombatAction::Equip:
+	{
+		// Out of the belt or from the back, and there again: a gun does not simply appear in the hand. Variant 1 puts it away.
+		const FBCAIGun* Drawn = BCAI::FindGun(Weapon);
+		const bool bLong = Drawn && Drawn->bLong;
+		Clip = Variant == 1 ? (bLong ? TEXT("holster_long") : TEXT("holster")) : (bLong ? TEXT("equip_long") : TEXT("equip"));
+		if (!FindClip(Clip))
+		{
+			return;
+		}
+		Seconds = 0.7f;
+		break;
+	}
 	case EBCCombatAction::None:
 		// The reload was broken off.
 		ActionClipUntil = ActionClip == TEXT("reload") ? 0.f : ActionClipUntil;
@@ -1327,7 +1340,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			{
 			case EBCAIBehavior::Cower: Base = TEXT("cower"); bLegs = false; break;
 			case EBCAIBehavior::Surrender:
-			case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
+			case EBCAIBehavior::Held: Base = TEXT("hands_up"); Blend = 0.4f; break;
 			case EBCAIBehavior::Sit:
 				Doing = Life->Mouth.IsSpeaking() ? FName() : Life->ChooseAct(*this, true);
 				Base = FindClip(Doing) ? Doing : Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? FName(TEXT("sit_talk")) : FName(TEXT("sit"));

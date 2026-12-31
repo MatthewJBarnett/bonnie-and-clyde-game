@@ -475,6 +475,8 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 	F.bReaching = false;
 	F.ReachBend = 0.f;
 	F.ReachDrop = 0.f;
+	F.bKneel = false;
+	F.bKneelEnds = GetWorld()->GetTimeSeconds() - KneeledAt < 0.6;
 	if (GetWorld()->GetTimeSeconds() < BraceUntil && F.Mode == EBCPoseMode::Ground && Person.GetCondition() == EBCCondition::Able)
 	{
 		const FVector Hold = GetSkelMeshComponent()->GetComponentTransform().InverseTransformPosition(BraceAt);
@@ -502,7 +504,10 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 	static const FName Fine[] = { TEXT("crack_safe"), TEXT("pick_lock") };
 	const auto Is = [&Reach](TArrayView<const FName> Names) { return Names.Contains(Reach.Clip); };
 	// There by 0.1 s, back from 0.5 s on; the easing of the hands makes a movement of it.
-	const float Ends = Reach.Clip == Give ? 1.f : 0.48f;
+	static const FName Kneel(TEXT("kneel"));
+	const double Height = Reach.At.Z - GetSkelMeshComponent()->GetComponentLocation().Z;
+	const bool bLow = Height < 66.0 && !F.bCrouched && F.AnimSet && F.AnimSet->Find(Kneel);
+	const float Ends = Reach.Clip == Give ? 1.f : bLow ? 0.62f : 0.48f;
 	if (Is(Feet) || (!Reach.bLoop && Age > Ends))
 	{
 		return;
@@ -515,13 +520,16 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 		// They have turned away or walked on.
 		return;
 	}
-	// As far as arms and a bent back reach.
-	At.Z = FMath::Max(At.Z, 25.0);
-	F.ReachDrop = FMath::Clamp(static_cast<float>(86.0 - At.Z) * 0.85f, 0.f, 40.f);
-	const FVector Shoulder = F.Forward * (4.0 - F.ReachDrop * 0.28) + FVector(0.0, 0.0, 138.0 - F.ReachDrop);
+	// As far as arms and a bent back reach. What lies low they get down on one knee for, as soon as they stand before it.
+	F.bKneel = bLow;
+	F.bKneelEnds |= bLow;
+	KneeledAt = bLow ? GetWorld()->GetTimeSeconds() : KneeledAt;
+	At.Z = FMath::Max(At.Z, bLow ? 9.0 : 25.0);
+	F.ReachDrop = bLow ? FMath::Clamp(static_cast<float>(30.0 - At.Z) * 0.4f, 0.f, 9.f) : FMath::Clamp(static_cast<float>(86.0 - At.Z) * 0.85f, 0.f, 40.f);
+	const FVector Shoulder = bLow ? F.Forward * 12.0 + FVector(0.0, 0.0, 86.0) : F.Forward * (4.0 - F.ReachDrop * 0.28) + FVector(0.0, 0.0, 138.0 - F.ReachDrop);
 	const double Far = FVector::Dist(At, Shoulder);
-	F.ReachBend = FMath::Clamp(static_cast<float>(Far - 58.0) * 0.9f + static_cast<float>(95.0 - At.Z) * 0.35f, 0.f, 38.f);
-	At = Shoulder + (At - Shoulder).GetClampedToMaxSize(72.0 + F.ReachBend * 0.8);
+	F.ReachBend = bLow ? FMath::Clamp(static_cast<float>(Far - 48.0) * 1.35f, 0.f, 58.f) : FMath::Clamp(static_cast<float>(Far - 58.0) * 0.9f + static_cast<float>(95.0 - At.Z) * 0.35f, 0.f, 38.f);
+	At = Shoulder + (At - Shoulder).GetClampedToMaxSize(bLow ? 110.0 : 72.0 + F.ReachBend * 0.8);
 	F.bReaching = true;
 	F.ReachPalm = Reach.Clip == Give ? 2 : Is(Both) ? 1 : 0;
 	F.bHandTarget[1] = true;
@@ -529,7 +537,7 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 	if (Is(Both))
 	{
 		// One hand after the other between the drawer and the bag at the left hip.
-		const FVector Bag = F.Forward * 20.0 - F.Right * 16.0 + FVector(0.0, 0.0, 96.0);
+		const FVector Bag = bLow ? At - F.Forward * 16.0 + FVector(0.0, 0.0, 9.0) : F.Forward * 20.0 - F.Right * 16.0 + FVector(0.0, 0.0, 96.0);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const float Beat = Age * 4.6f + (Side == 0 ? UE_PI : 0.f);

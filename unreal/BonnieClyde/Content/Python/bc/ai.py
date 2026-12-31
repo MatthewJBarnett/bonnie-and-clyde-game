@@ -57,8 +57,10 @@ CLIPS = {
     # What people do in the street and at work, see BCNPCActs.cpp
     **{act: [act] for act in ('count', 'sketch', 'cuffed', 'cuffed_sit', 'sweep', 'read', 'read_sit', 'fan_sit', 'doze_sit', 'play_sit', 'sew_sit', 'wash_board', 'hang_line', 'fix_wheel', 'repair', 'crank', 'stir', 'skip_rope', 'lean_wall', 'unlock', 'wipe', 'eat', 'drink', 'pray', 'talk_2', 'sax', 'dance', 'dig', 'beg_', 'wipe_brow', 'tip_hat', 'nod', 'shrug', 'laugh')},
     'help_up': ['help_up'], 'helped_up': ['helped_up'],
-    # Stood still in four places by the crowd bank: 0 stands before the bench, 1 sits
-    'sit_down': ['sit_down'],
+    # Onto a bench; the crowd shows it in four poses that stand still, sit_down_1 to _4
+    'sit_down': ['sit_down'], **{'sit_down_%d' % step: ['sit_down_%d' % step] for step in (1, 2, 3, 4)},
+    # The gun out of the belt or from the back, and there again
+    **{act: [act] for act in ('equip', 'holster', 'equip_long', 'holster_long')},
     # In and out of cars, and a driver pulled out: assets-src/people/cars.py
     **{way + side: [way + side] for way in ('get_in', 'get_out', 'drag_out', 'dragged_out') for side in ('_l', '_r')},
     # Robbed (from hands_up and back to it) and arrested
@@ -292,7 +294,8 @@ def crowd_bank(mesh, clips, walk='walk'):
             length = sequence.get_play_length() if hasattr(sequence, 'get_play_length') else unreal.AnimationLibrary.get_sequence_length(sequence)
             for variant in range(VARIANTS):
                 entry = unreal.AnimBankSequence()
-                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * (variant + 0.5) / VARIANTS if clip == 'sit_down' else length * variant / VARIANTS), play_rate=0.0001 if clip == 'sit_down' else WALK_RATES[variant] if clip in ('walk', 'ease') else rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
+                held = clips.get('sit_down_%d' % (variant + 1)) if clip == 'sit_down' else None  # one pose each: how far down they are
+                set_props(entry, sequence=held or sequence, looping=True, auto_start=True, position=0.0 if held else float(length * variant / VARIANTS), play_rate=WALK_RATES[variant] if clip in ('walk', 'ease') else rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
                 entries.append(entry)
         bank.set_editor_property('asset', mesh)
         bank.set_editor_property('sequences', entries)

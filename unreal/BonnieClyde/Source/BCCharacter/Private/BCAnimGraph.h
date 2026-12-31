@@ -122,6 +122,9 @@ struct FBCAnimFrame
 	/** Degrees the back bends to get there, and how far the knees take the hips down, cm. */
 	float ReachBend = 0.f;
 	float ReachDrop = 0.f;
+	/** Down on one knee for what lies low; bKneelEnds a little longer, while they come up. */
+	bool bKneel = false;
+	bool bKneelEnds = false;
 	/** Knob of the gear lever and how much the right hand is there, 0 to 1. */
 	FVector GearKnob = FVector::ZeroVector;
 	float GearWeight = 0.f;

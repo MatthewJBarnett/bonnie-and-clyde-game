@@ -396,6 +396,11 @@ void FBCLocomotionNode::Choose()
 	{
 		if (!Frame->bMoving)
 		{
+			if (Frame->bKneel && Has(TEXT("kneel")))
+			{
+				Want(TEXT("kneel"), 1.f);
+				break;
+			}
 			const bool bLong = Frame->Stance == EBCHoldStance::LongGun;
 			const TCHAR* Aim = bLong ? TEXT("aim_rifle") : TEXT("aim_pistol");
 			const bool bOwnWay = Frame->bOwnWay && Frame->AnimSet->Find(Frame->PersonalIdle) != nullptr;
@@ -541,7 +546,7 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	// Into the seat in 0.15 s; from one way of standing to another without hurry.
 	// In a start and a stop the steps grow and shrink with the speed, which is smooth by itself.
 	const bool bGoing = Frame->Mode == EBCPoseMode::Ground && (Frame->bMoving || Frame->StillTime < 0.3f);
-	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : bGoing && Frame->Speed < 200.f ? 14.f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
+	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : Frame->bKneelEnds && !Frame->bMoving ? 3.6f : bGoing && Frame->Speed < 200.f ? 14.f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
 	for (int32 Index = Playing.Num() - 1; Index >= 0; --Index)
 	{
 		FPlaying& Entry = Playing[Index];

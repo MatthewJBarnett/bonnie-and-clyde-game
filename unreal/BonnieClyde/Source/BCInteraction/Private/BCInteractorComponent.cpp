@@ -1043,6 +1043,11 @@ void UBCInteractorComponent::StartClip(const FBCInteractTarget& Target, const FB
 	}
 	if (FindHandPoint(Target, At))
 	{
+		if (Target.Fixture == 0 && (Clip == TEXT("pickup") || Clip == TEXT("search")))
+		{
+			Person->TurnTowards(At);
+			Person->StepBefore(At, FVector::ZeroVector);
+		}
 		Person->PlayReach(Clip, Option.Hold > 0.f, At);
 	}
 	else if (!bDoor)
@@ -1090,6 +1095,15 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 		ClientDone(Serial, false, Message);
 		return;
 	}
+	bHoldByItself = false;
+	if (Option.Hold <= 0.f && Option.Clip == TEXT("pickup"))
+	{
+		// The thing goes when the hand is there, not with the press. Whoever stands further off takes a step first.
+		FVector Lies;
+		const double Far = FindHandPoint(Target, Lies) && GetPerson() ? FVector::Dist2D(GetPerson()->GetActorLocation(), Lies) - 62.0 : 0.0;
+		Option.Hold = 0.42f + static_cast<float>(FMath::Clamp(Far, 0.0, 110.0)) / 230.f;
+		bHoldByItself = true;
+	}
 	if (Option.Hold > 0.f)
 	{
 		HoldTarget = Target;
@@ -1108,7 +1122,7 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 
 void UBCInteractorComponent::ServerRelease_Implementation(uint32 Serial)
 {
-	if (HoldSerial != 0 && HoldSerial == Serial)
+	if (HoldSerial != 0 && HoldSerial == Serial && !bHoldByItself)
 	{
 		Finish(false, FText::GetEmpty());
 	}
@@ -1134,7 +1148,9 @@ void UBCInteractorComponent::ServerTick(float DeltaTime)
 		return;
 	}
 	HoldTime += DeltaTime;
-	const bool bDone = HoldTime >= HoldOption.Hold;
+	// Whoever keeps running grabs it on the way, as long as it is in reach: a press never does nothing.
+	const bool bInPassing = bHoldByItself && HoldTime > 0.1f && GetPerson() && GetPerson()->GetVelocity().SizeSquared2D() > FMath::Square(180.0);
+	const bool bDone = bInPassing || HoldTime >= HoldOption.Hold;
 	if (!bDone && (HoldCheck -= DeltaTime) > 0.f)
 	{
 		return;

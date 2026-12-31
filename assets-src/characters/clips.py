@@ -503,6 +503,7 @@ def sit_down(t, T): # onto a bench: they stand before it, the feet stay where th
     for k, m in S2: p.foot(k, (.115 * m + .015 * m * v, -.49 + .03 * m + .02 * (1 - v) * m), 0, 9 * m, pole=(.2 * m, -1, .2 + v))
     for (k, m), kn in zip(S2, _knee_hands(p)): r = p.P['upper_arm' + k] + A(.107 * m, -.05, -.53); w = sm(np.clip((v - .25) / .6, 0, 1)); p.hand(k, r * (1 - w) + kn * w + A(.05 * m, -.05, 0) * math.sin(math.pi * w), (m, .6, -.2), D=_mixD(p.D['chest'], grip(k, A(-.25 * m, -1, -.06), A(-m, 0, .25)), w), curl=16)
     return p
+for n in (1, 2, 3, 4): CLIPS['sit_down_%d' % n] = dict(fn=(lambda at: lambda t, T: sit_down(at, 1.3))((n - .5) / 4 * 1.3), sec=.5, loop=True, speed=0, cycles=1, root=False) # four pictures of it that stand still, for the crowd, which cannot play a clip once
 @clip(1.35, False)
 def sit_up(t, T): # no hurry: hands push on the thighs, and hang
     def hands(p, u):

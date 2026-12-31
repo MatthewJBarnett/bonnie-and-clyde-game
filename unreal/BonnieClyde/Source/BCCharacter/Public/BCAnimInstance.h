@@ -103,6 +103,7 @@ private:
 	float PainSide = 1.f;
 	/** A wall they are thrown against: a hand goes there. */
 	FVector BraceAt = FVector::ZeroVector;
+	double KneeledAt = -10.0;
 	double BraceUntil = 0.0;
 	float BangWaits = -1.f;
 	float BangStrength = 0.f;

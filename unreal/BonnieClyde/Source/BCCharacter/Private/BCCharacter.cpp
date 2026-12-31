@@ -1531,6 +1531,11 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 			}
 		}
 	}
+	if (Reach.bActive && Reach.Clip == Clip && (Clip == TEXT("pickup") || Clip == TEXT("search")) && Reach.At.Z - GetMesh()->GetComponentLocation().Z < 66.0 && !IsCrouched() && Set && Set->Find(TEXT("kneel")))
+	{
+		// They get down on one knee, and the hands go where it lies: UBCAnimInstance::FindReach.
+		return true;
+	}
 	// On one knee: that is no matter of the arms alone.
 	bUpperBody = bUpperBody && !(Clip == TEXT("fix_wheel") && Set && Set->Find(Clip));
 	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
@@ -1556,7 +1561,7 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 	}
 	else
 	{
-		UAnimMontage* Begun = Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+		UAnimMontage* Begun = Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, Clip == TEXT("hands_up") ? 0.4f : 0.18f, Clip == TEXT("hands_up") ? 0.45f : 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
 		PlainTalk = Clip == TEXT("talk") ? Begun : nullptr;
 		if (Clip.ToString().StartsWith(TEXT("reload")))
 		{

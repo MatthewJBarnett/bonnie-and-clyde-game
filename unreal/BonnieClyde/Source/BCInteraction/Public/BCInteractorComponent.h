@@ -117,6 +117,8 @@ private:
 	/** 0 when nothing is held. */
 	uint32 HoldSerial = 0;
 	float HoldTime = 0.f;
+	/** One press, but the hand needs a moment to get there: letting go of the key does not end it. */
+	bool bHoldByItself = false;
 	float HoldCheck = 0.f;
 	double RateWindow = 0.0;
 	int32 RateCount = 0;

@@ -74,6 +74,7 @@ private:
 	bool bInRays = true;
 
 	TWeakObjectPtr<UStaticMeshComponent> Tongue;
+	TWeakObjectPtr<UStaticMeshComponent> Chains;
 	/** At rest, in the space of the wagon. */
 	FTransform TongueRest;
 	FVector Hitches[2] = { FVector::ZeroVector, FVector::ZeroVector };

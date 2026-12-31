@@ -487,5 +487,86 @@
    "wTDsbfsYQV60pRjPzogV": ["ffa158a2", "128b4c2c", "13cfa254", "a69bf4cc", "1c8c6a3b", "2360082d", "5e6329b0", "a8c24caf", "91645d58", "0fec1d1a", "eaac047e", "427d1c7d", "e2a661db", "7b0d740e", "aacc0e94", "b9ebb78a", "37853be5", "12657421", "c9457ceb", "64103f62", "5c4d4433", "d65cc4d8", "ed67390e"],
    "7djMuo8MZRhE9h78lqZ7": ["8d4a347e", "f6b9bc74", "f0c80159", "9efd1939", "4fb68fe2", "e90c95e1", "28a62a73", "67541ad8", "043e5df4", "ebfdf353", "b6c0e7ed", "eaf7b8bb", "89b10b80", "9719186f", "efedf8ce", "df155557", "be7684d3", "39b51cdd", "a6dc33ba", "b07a86ee", "abb3c7c7"]
   }
+ },
+ "street": {
+  "source": "ElevenLabs, model eleven_v4, 31 December 2026",
+  "note": "The most heard lines of the street, 333 files on the branch voices, one library voice for each kind of speaker. Several lines were made in one generation and cut at the pauses.",
+  "voices": {
+   "2IUN6IK1EIlX9cV9uPqw": {
+    "name": "Jack - Southern without the fake drawl",
+    "speakers": ["man"]
+   },
+   "AQiKda40cNIVB2gAFVCi": {
+    "name": "Scotty P - Narration",
+    "speakers": ["young_man"]
+   },
+   "7GQ1TcfMyNQDvJ7b012K": {
+    "name": "Dusty - Rugged & Gritty",
+    "speakers": ["old_man"]
+   },
+   "wPZU8v1TgihzaR9aQ8Wj": {
+    "name": "Payne's Voice",
+    "speakers": ["farmer"]
+   },
+   "BAOICrHKJseZwwbJTrqi": {
+    "name": "Nav - Warm, Southern, Storyteller",
+    "speakers": ["worker"]
+   },
+   "I1VA1VJwHW38lDfp29lw": {
+    "name": "Lisa - Professional and Engaging",
+    "speakers": ["woman"]
+   },
+   "RUUxkLtmTqT7KBR951nu": {
+    "name": "Sofia",
+    "speakers": ["young_woman"]
+   },
+   "nyQ6Ftl3gFwx4EgtQvN1": {
+    "name": "Dolly - Southern Hospitality",
+    "speakers": ["old_woman"]
+   },
+   "LkszHYojkmyv6pbg0ZdY": {
+    "name": "Beth",
+    "speakers": ["country_woman"]
+   },
+   "a4BsmeT8RITKlxlCY9PO": {
+    "name": "Brother Wayne - Warm Southern Preacher",
+    "speakers": ["preacher"]
+   },
+   "TbZ7KGOrfZPyjl2XD3Nc": {
+    "name": "Joe Ro",
+    "speakers": ["hobo"]
+   },
+   "wtPkjvfFwambryafa6lX": {
+    "name": "Vince v2",
+    "speakers": ["policeman"]
+   },
+   "p8xaX25dHxioUQDn3AvP": {
+    "name": "Jim R - Thriller Narrator",
+    "speakers": ["deputy"]
+   }
+  },
+  "generations": {
+   "L3GnXNBtKrV67UsdkEdV": ["0d8e40bb_hobo", "432efd54_hobo", "ddd898c6_hobo", "081c206f_hobo", "e04638e7_hobo", "4fe879ec_hobo", "3afbadf7_hobo", "798075b9_hobo", "2204212b_hobo"],
+   "JR8oZ1zsI78AHYRUSsw5": ["3c7cb724_preacher", "ab3ae956_preacher", "6522df26_preacher", "6a5408e6_preacher", "9a351fb8_preacher", "9ff0c9bb_preacher", "2b91596b_preacher", "08785ce7_preacher", "f446985e_preacher"],
+   "DGnA4Fys3UZhYRMJa7FQ": ["905460c7_deputy", "b4a35e0b_deputy", "cfb35339_deputy", "924dbe78_deputy", "0a1ed059_deputy", "4b064241_deputy", "577b8dd7_deputy", "3e4a0e0a_deputy", "84cb8176_deputy", "9e4c1d0f_deputy", "deb7e2cb_deputy", "f5d2bb29_deputy", "2c8d9043_deputy", "0ffac06e_deputy", "2433626e_deputy", "45fe4e56_deputy", "ca813aac_deputy", "0cf44192_deputy", "ccb054f5_deputy"],
+   "OPeGYVS5nUHn3vV6UPnE": ["c33e2798_policeman", "692b174e_policeman", "be3242b8_policeman", "df2df300_policeman", "c21457c9_policeman", "39f811af_policeman", "e27023a7_policeman", "8926c27c_policeman", "aca47381_policeman", "d274e56d_policeman", "441831e4_policeman", "99319fb0_policeman", "36c39339_policeman", "f7675b8e_policeman", "39cce7de_policeman", "402d62a8_policeman", "12e671af_policeman", "4c05f834_policeman"],
+   "gpNc41zFjp4rkQsd5w0Y": ["568175bc_young_man", "941eb4a1_young_man", "e2f22626_young_man", "925abf8c_young_man", "bd40e751_young_man", "50fafd79_young_man", "1cfb7b14_young_man", "60c1d131_young_man", "ccdb8479_young_man", "20daa259_young_man", "7e93da6d_young_man", "7acc6ec9_young_man", "d7622def_young_man", "bd4bf668_young_man", "45bdd835_young_man", "42129682_young_man", "ef240e47_young_man", "b6d0b596_young_man", "8e6cf5b7_young_man", "b91e7dfe_young_man", "78e6805b_young_man", "425b6482_young_man", "80180a2e_young_man", "5beec34e_young_man"],
+   "MY0u5RUXq8dOH9xO4C5Y": ["63dfbcdb_man", "52f7d038_man", "e1dc8311_man", "f0507419_man", "7a72dff7_man", "3a7370d4_man", "a5c3c6f9_man", "17a49a89_man", "8bc97371_man", "ed80d149_man", "2aea2df3_man", "5eb5218f_man", "793138b9_man", "4152b1fe_man", "b882bf75_man", "1c35810e_man", "faeeada7_man", "069a434c_man", "9e17682e_man", "09bafb67_man", "5855e23b_man", "b3483b44_man"],
+   "qZwF2UYrl77bbaOh9l7p": ["319404fe_man", "e9e525fd_man", "9ebe2960_man", "637f88f8_man", "2dfa5ec6_man", "71682563_man", "48899001_man", "41625448_man", "13670042_man", "3cf58146_man", "4a818860_man", "416bd092_man", "42e7e3af_man", "d736a4be_man", "54fded2c_man", "de8b5fda_man", "7564a18a_man", "68b9852d_man", "f8297a16_man"],
+   "t7Cse6QonN6pjNON9LkW": ["63dfbcdb_woman", "b3fb53a9_woman", "5ca03b14_woman", "ba38af1e_woman", "941eb4a1_woman", "7a72dff7_woman", "de4d4da6_woman", "e2f22626_woman", "79a70bee_woman", "a67ad191_woman", "8bc97371_woman", "50fafd79_woman", "ed80d149_woman", "2aea2df3_woman", "0586b8d8_woman", "0977edc7_woman", "60c1d131_woman", "4152b1fe_woman", "b882bf75_woman", "ae8f45d5_woman", "54458c62_woman", "1199408a_woman", "71abba27_woman", "20daa259_woman", "9e17682e_woman", "1d92b539_woman", "e456c0fd_woman", "31711490_woman", "b3483b44_woman"],
+   "o8A1fCQCQYpdyljWpK6A": ["976bce89_woman", "865f196e_woman", "bd4bf668_woman", "f36e9f03_woman", "9ebe2960_woman", "065f601b_woman", "08135a4c_woman", "d9aa51a3_woman", "42129682_woman", "94069e2b_woman", "a80784a1_woman", "b6d0b596_woman", "2aa916ee_woman", "753aa7fa_woman", "8e6cf5b7_woman", "541ff983_woman", "d1cc443d_woman", "b91e7dfe_woman", "46d9b0b8_woman", "d736a4be_woman", "bebfc320_woman", "de8b5fda_woman", "1e2ede43_woman", "68b9852d_woman", "f8297a16_woman"],
+   "7DDfNKIxxTl6VO8PbSW2": ["3bf6994a_worker", "ba38af1e_worker", "575b1d3a_worker", "78352d08_worker", "79a70bee_worker", "2b0dec28_worker", "2968e7a2_worker", "224b6cb7_worker", "743be035_worker", "54458c62_worker", "71abba27_worker", "3961628c_worker", "31711490_worker", "5073c926_worker", "f36e9f03_worker", "7635f880_worker", "c0014087_worker", "94069e2b_worker", "a80784a1_worker", "753aa7fa_worker", "307b037c_worker", "46d9b0b8_worker", "70e3c2d5_worker", "291bb81a_worker"],
+   "XQG0X4f2h8KsyIGLwDuC": ["3bf6994a_young_woman", "e1dc8311_young_woman", "8bc9fdd2_young_woman", "2026e34b_young_woman", "17a49a89_young_woman", "925abf8c_young_woman", "63956532_young_woman", "bd40e751_young_woman", "9753186e_young_woman", "1cfb7b14_young_woman", "793138b9_young_woman", "743be035_young_woman", "f5ced5cc_young_woman", "069a434c_young_woman", "3961628c_young_woman", "5855e23b_young_woman", "4d59e66e_young_woman", "7acc6ec9_young_woman", "d7622def_young_woman", "7635f880_young_woman", "2dfa5ec6_young_woman", "ef240e47_young_woman", "48899001_young_woman", "41625448_young_woman", "7c22386c_young_woman", "4a818860_young_woman", "416bd092_young_woman", "d68d17e7_young_woman", "78e6805b_young_woman", "c3c1f51b_young_woman", "5beec34e_young_woman"],
+   "ohLfNZwiEL2hRfZWjhhX": ["b3fb53a9_old_man", "dc6de38c_old_man", "2b5537b1_old_man", "63956532_old_man", "201ccb95_old_man", "32ad99d5_old_man", "0977edc7_old_man", "ae8f45d5_old_man", "f5ced5cc_old_man", "c49704cd_old_man", "1d92b539_old_man", "e618bfc7_old_man", "c328d897_old_man", "865f196e_old_man", "065f601b_old_man", "d9aa51a3_old_man", "6f46145b_old_man", "afe852e9_old_man", "d1cc443d_old_man", "98edd7e8_old_man", "b0e72589_old_man", "c3c1f51b_old_man", "b176f1b9_old_man", "1e2ede43_old_man", "9b538308_old_man"],
+   "WFJso7jtWRGyN1MdC2w2": ["52f7d038_country_woman", "dc6de38c_country_woman", "575b1d3a_country_woman", "82800b3d_country_woman", "2968e7a2_country_woman", "5eb5218f_country_woman", "c7b38d38_country_woman", "ccdb8479_country_woman", "1c35810e_country_woman", "09bafb67_country_woman", "e618bfc7_country_woman", "5073c926_country_woman", "319404fe_country_woman", "993326b7_country_woman", "637f88f8_country_woman", "6f46145b_country_woman", "afe852e9_country_woman", "3cf58146_country_woman", "dd7bcb1e_country_woman", "70e3c2d5_country_woman", "54fded2c_country_woman", "425b6482_country_woman", "7564a18a_country_woman", "291bb81a_country_woman"],
+   "Hs3H4sh8JUhcp1TOnnOd": ["568175bc_old_woman", "f0507419_old_woman", "2b5537b1_old_woman", "201ccb95_old_woman", "32ad99d5_old_woman", "224b6cb7_old_woman", "834b004f_old_woman", "faeeada7_old_woman", "c49704cd_old_woman", "7e93da6d_old_woman", "c328d897_old_woman", "e9e525fd_old_woman", "45bdd835_old_woman", "c0014087_old_woman", "71682563_old_woman", "13670042_old_woman", "307b037c_old_woman", "42e7e3af_old_woman", "98edd7e8_old_woman", "b0e72589_old_woman", "4c8194e4_old_woman", "b176f1b9_old_woman", "80180a2e_old_woman", "9b538308_old_woman"],
+   "tSMggsROweyL2NE9nhIu": ["5ca03b14_farmer", "8bc9fdd2_farmer", "4fe86424_farmer", "180d6bf8_farmer", "9753186e_farmer", "0586b8d8_farmer", "c7b38d38_farmer", "834b004f_farmer", "1199408a_farmer", "66ae67e1_farmer", "e456c0fd_farmer", "4d59e66e_farmer", "976bce89_farmer", "993326b7_farmer", "08135a4c_farmer", "2aa916ee_farmer", "7c22386c_farmer", "541ff983_farmer", "dd7bcb1e_farmer", "d68d17e7_farmer", "bebfc320_farmer", "4c8194e4_farmer"],
+   "VfcAxkDvGaU9KZ2JILbo": ["4af7672b_man", "a9f6b4a4_man"],
+   "27z0EmRIs67RDyAkBu9B": ["a9f6b4a4_woman", "a48efe61_woman"],
+   "KuxKgkGhakGJgTGKtS4W": ["a48efe61_young_man", "40b0013b_young_man"],
+   "m04y99R1zXCd54JbpuQR": ["40b0013b_old_woman"],
+   "EZYnceSPPe6TVvOe4eWc": ["f7dd9bb5_country_woman"],
+   "Z6uxC8OB1tNU74rPpWMJ": ["f7dd9bb5_farmer"]
+  }
  }
 }

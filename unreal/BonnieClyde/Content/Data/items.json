@@ -8966,7 +8966,7 @@
  },
  {
   "id": "loomis_hat",
-  "name": "Mr. Loomis's hat",
+  "name": "Mr. Lorimer's hat",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -9002,7 +9002,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "envelope",
-  "desc": "There is a price on the back of each one. Mr. Loomis was blackmailing these people.",
+  "desc": "There is a price on the back of each one. Mr. Lorimer was blackmailing these people.",
   "pickups": [
    {
     "mission": "sm_mystery_short",

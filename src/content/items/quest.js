@@ -134,8 +134,8 @@ moses_list|Thirty-two names|paper|.02|sm_mystery_glove/glove_list|People who hav
 calico_assay|Assay book, May 1884|book|1.1|sm_mystery_calico/assay|It says that there was arsenic in the town's water, and that the mine kept it secret.
 calico_plate|Supper from 1884|plate|.4|sm_mystery_calico/plate|Somebody left this supper in 1884 and never came back to eat it.
 calico_bell_rope|Cut bell rope|coil|.9|sm_mystery_calico/bell_rope|Somebody has cut it from above.
-loomis_hat|Mr. Loomis's hat|hat|.2|sm_mystery_short/hat|There is a list of names hidden inside it.
-loomis_photographs|Eleven photographs|envelope|.1|sm_mystery_short/plates_s|There is a price on the back of each one. Mr. Loomis was blackmailing these people.
+loomis_hat|Mr. Lorimer's hat|hat|.2|sm_mystery_short/hat|There is a list of names hidden inside it.
+loomis_photographs|Eleven photographs|envelope|.1|sm_mystery_short/plates_s|There is a price on the back of each one. Mr. Lorimer was blackmailing these people.
 loomis_cufflink|Single cufflink, L|trinket|.01|sm_mystery_short/gravel|A cufflink with the letter L, found on the hotel roof.
 cypress_hook|Sharpened spoon handle|tool|.04|sm_mystery_tree/spoon|A prisoner used it to open the lock on his chain.
 mallory_collar|Dog collar|coil|.2|sm_mystery_tree/collar|The collar of a prison dog. The man it was hunting buried the dog.

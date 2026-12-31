@@ -77,7 +77,10 @@ class Body:
         if not hasattr(s, 'part'):
             s.part = []; r = np.random.default_rng(1)
             for n in ('hips', 'spine', 'chest', 'neck', 'head', 'upper_leg_l', 'upper_leg_r', 'lower_leg_l', 'lower_leg_r', 'hat'):
-                if n in s.skin: v, m = s.skin[n]; k = r.permutation(len(v))[:900]; s.part.append((s.ix[n], v[k], m[k]))
+                if n not in s.skin: continue
+                v, m = s.skin[n]; kid = [q for q, p in enumerate(s.par) if p == s.ix.get(n) and s.names[q] in ('spine', 'chest', 'neck', 'head', 'lower_leg_l', 'lower_leg_r', 'foot_l', 'foot_r')]; ax = s.T[kid[0]] if kid else A(0, .1, 0); ax = ax / np.linalg.norm(ax)
+                # the lining of a coat looks inwards, and would turn outside into inside: only what looks away from the bone counts
+                mid = np.median(v, 0) if n != 'hat' else v.mean(0); c = v - mid; f = ((c - np.outer(c @ ax, ax)) * m).sum(1) > -.002; v, m = v[f], m[f]; k = r.permutation(len(v))[:1400]; s.part.append((s.ix[n], v[k], m[k]))
         out = np.zeros(pts.shape[:2])
         for f in range(len(pts)):
             V = np.concatenate([v @ M[f, k].T + P[f, k] for k, v, _ in s.part]); N = np.concatenate([m @ M[f, k].T for k, _, m in s.part]); d, i = cKDTree(V).query(pts[f], k=7, distance_upper_bound=.16)

@@ -131,19 +131,24 @@ Judged by the pictures of 30 December (round eleven code; noon, road, seams, gla
 3. **Houses stand on the ground like boxes on a table**: no soil on the foot of the wall, no shade. *Done here: `Contact`.*
 4. **A wall is the same from end to end.** Forty summers of sun and rain are not. *Done here: `WallAge`.*
 5. **Skin is wax** as soon as one steps back. *Done here: `Pores`.*
-6. **Air has no depth**: hills are as clear as the bank. *Below.*
-7. **Trees are one green** with one brightness. *Below.*
-8. **Windows are black holes by day** and even yellow panels at night. *Below.*
+6. **Air has no depth**: hills are as clear as the bank. *Done here: `bc.GroundDust`.*
+7. **Trees are one green** with one brightness. *Done here: `LeafHue`.*
+8. **Windows are black holes by day** and even yellow panels at night. *Done here: `Panes`, `Blinds`.*
 9. **Streets are empty of small things and of people who stand well**: papers, crates, a dog, hips and hands. Not a matter of light: dressing plan, animation.
 10. **Clothes and hair**: no folds that follow the arm, hair with a hard edge. Meshes: cast and people artists.
 
-Compare while playing: `BC.Look.Set Contact 0`, `BC.Look.Set WallAge 0`, `BC.Look.Set Pores 0` (1 is on). Costs are estimates for 2560x1440 on the M5 Max; measure with `BC.Look`.
+Compare while playing: `BC.Look.Set Contact 0`, `BC.Look.Set WallAge 0`, `BC.Look.Set Pores 0`, the same with `LeafHue`, `Panes`, `Blinds` (1 is on), and `bc.GroundDust 0`. Costs are estimates for 2560x1440 on the M5 Max; measure with `BC.Look`.
 
 | Change | How | Cost, estimate | Proof |
 |---|---|---|---|
 | `Contact` | Kit and Layered ask the global distance field, 60 cm in front of the surface, how near the next thing is. Free wall: 60. At the ground and in corners: less. There soil and shade | 0.1 to 0.25 ms | `art/wall_age_before_after.jpg`, foot of the wall. The field is coarse: the edge may wobble by 20 cm |
 | `WallAge` | patterns of 17 and 59 m now count height too (they ran from top to bottom before), broad runs of rain, bleaching on the south side | 0.05 ms | same picture, below |
-| `Pores` | a pore is 0.04 mm in our picture and a pixel of a portrait 0.5 mm, so mipmaps left 8% of the relief. The same skin once more, 3.6 times as large; what is still too small becomes roughness | 0.03 ms in a portrait | `art/skin_relief_before_after.jpg`, 0.56 mm a pixel, without the engine's scattering, which will soften it |
+| `Pores` | a pore is 0.04 mm in our picture and a pixel of a portrait 0.5 mm, so mipmaps left 8% of the relief. The same skin once more, 2.4 times as large and faint: strongest on nose and cheeks, almost none on lids and lips, fine lines on the forehead and round the eyes. Most of it goes into roughness | 0.05 ms in a portrait | `art/skin_relief_before_after.jpg`: before, nose, jaw, lip, forehead. 0.56 mm a pixel, without the engine's scattering, which will soften it |
+| `bc.GroundDust` | the second fog layer holds dust to the eaves over dry ground. At noon in calm air 6% of the light is gone after 120 m, 11% after 250 m, 32% after 800 m (before: 1, 2, 8) | none, the layer was there | reckoned |
+| `LeafHue` | each tree its own green, young leaves outside lighter and yellower than old ones inside | below 0.02 ms | `art/leaves_blinds_before_after.jpg`, colours only |
+| `Panes` | a sheet of glass mirrors on both faces: 7.7% straight on instead of 4.3% | none | reckoned. If windows look like mirrors, set 0.5 |
+| `Blinds` | lit blinds are bright where the lamp stands, each room with its own strength and colour | none | same picture, below |
+| Lamps | size of the light grows with its strength, 3 to 14 cm (`BCBuildingPart.cpp`), so shadows of street lamps are soft | none | none; needs `world_buildings`' towns built again |
 | Puddles in ruts | wheel tracks fill first and dry last | none | reckoned only |
 
 ## The kit in the engine

@@ -387,12 +387,13 @@ return color;
 
 
 # ---------------------------------------------------------------- a blind with a lamp somewhere behind it
-kind('Behind', dict(P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Rand='float', Uneven='float'), dict(), """
+kind('Behind', dict(P='float3', DX='float3', DY='float3', ProjN='float3', Rand='float', Uneven='float'), dict(), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
-float pool = F.Read(Masks1, Masks1Sampler, uv / 420.0 + Rand * float2(7.3, 3.1), ux / 420.0, uy / 420.0).r;
+// Smooth and wider than a window: noise would look like clouds on the cloth.
+float pool = 0.5 + 0.25 * cos(uv.x / 62.0 + Rand * 41.0) + 0.25 * cos(uv.y / 75.0 + Rand * 77.0);
 // Bright where the lamp stands, dim towards the corners; oil lamp here, bulb there, one room far darker than the next.
-float glow = (0.30 + 1.35 * smoothstep(0.05, 0.95, pool)) * (0.45 + 0.95 * frac(Rand * 5.3));
+float glow = (0.40 + 1.05 * smoothstep(0.05, 0.95, pool)) * (0.45 + 0.85 * frac(Rand * 5.3));
 return lerp(float3(1, 1, 1), glow * lerp(float3(1.10, 0.90, 0.62), float3(0.96, 1.02, 1.12), frac(Rand * 9.1)), saturate(Uneven));
 """)
 
@@ -770,7 +771,7 @@ float own = frac(VC.g * 3.7 + InstanceRandom);
 float3 c = Tex * lerp(float3(0.86, 0.9, 0.8), float3(1.14, 1.08, 1.05), own);
 // No two trees of a street have the same green: one is thirsty and yellow, the next blue-green. Young leaves outside are lighter and yellower than the old ones in the shade.
 float tree = frac(InstanceRandom * 13.7);
-c *= lerp(float3(1, 1, 1), lerp(float3(0.78, 0.92, 1.02), float3(1.24, 1.06, 0.74), tree) * lerp(float3(0.84, 0.88, 0.96), float3(1.12, 1.08, 0.86), saturate(VC.b * (0.5 + own))), saturate(Hue));
+c *= lerp(float3(1, 1, 1), lerp(float3(0.89, 0.97, 1.02), float3(1.12, 1.03, 0.86), tree) * lerp(float3(0.84, 0.88, 0.96), float3(1.12, 1.08, 0.86), saturate(VC.b * (0.5 + own))), saturate(Hue));
 c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
 float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
 float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2) * Deciduous;

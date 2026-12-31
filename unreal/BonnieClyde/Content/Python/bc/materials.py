@@ -546,7 +546,7 @@ def kit():
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, touch=60., Grime=.1, Streaks=.15, Dust=.04, Macro=.5, Puddle=.6)
     # RoomLamp: where the lamp hangs in the room, in the piece's own centimetres. On with the Light value of the component, like every lamp of a house.
     room = g.code('RoomLight', Albedo=k, L=box_space(g)['L'], Lamp=g.vector('RoomLamp', (-140, 0, 349), 'Room'), Color=g.vector('RoomColor', (1, .72, .44), 'Room'), Lux=g.scalar('RoomLux', 110., 'Room'), On=g.data('Light'))
-    behind = g.code('Behind', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Rand=g.node('PerInstanceRandom'), Uneven=g.math('Multiply', g.scalar('GlowUneven', 0., 'Light'), g.world('Blinds')))
+    behind = g.code('Behind', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Rand=g.node('PerInstanceRandom'), Uneven=g.math('Multiply', g.scalar('GlowUneven', 0., 'Light'), g.world('Blinds')))
     light = g.switch('Glows', g.math('Multiply', g.math('Multiply', glow(g, uv), k), behind), g.switch('RoomLit', room, g.constant((0, 0, 0))))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), EmissiveColor=light)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'GEOMETRY_COLLECTIONS'))

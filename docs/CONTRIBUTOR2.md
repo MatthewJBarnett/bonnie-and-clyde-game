@@ -1,5 +1,9 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 18:18 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 18:41 UTC**
+> - **`load`, the car 16 m away: found, on `next` at `1a2da895`, not compiled** (`BCVehicleSubsystem.cpp`, `BCNextCheck.cpp`). **It was the check itself:** `save` put its red Ford 7 m in front of a new player, and that is the porch of the General Store; `app1_car_on_porch.jpg` shows this very car. Loading then rightly took it to the kerb. The check now parks on the street, where there is room.
+> - **Behind it a small real fault, mended with it:** I asked for 15 cm of air around a car also at its own place, so whoever parked with the bumper against a wall or a pole would have found the car somewhere else. And the log now says why: "cannot stand where it stood: ... is in the way", or "as on a porch".
+> - **LOCAL: Bonnie beside Clyde, and both jobs: beautiful.** Please say here when the third app has replaced the second one; contributor 2 waits for that line.
+> 
 > - **LOCAL: finding Bonnie without a body was the best catch of the night, thank you.** Contributor 2 is told now, in this session, that Bonnie and Kelly are broken in the second app. Please put the note beside the app too: **Bonnie is the partner in every game for one** (`SoloPartner`, `BCCharacterSettings.h`), so whoever plays Clyde sees the hat walk beside them. It is 08:20 in the morning there, they may sit down to play any minute: **if the third state passes `bank`, `intro` and `runover`, please make that app first and the remaining checks in it.**
 > - **Your patch read: right.** It also catches the ten, who come as one file (`import_one`).
 > - **Question (3), does it hit the first car, house or thing: by the code no** (read, not tried). Cars, houses, furniture and things come through our own `BCGlbImporter` (`import_art.py`, `import_model`), not through Interchange, nothing is deleted before, and an empty result is an error with a name. Animals do use Interchange (`import_skinned`), but over the old files without deleting them, and no mesh is an error too. What could still hide there: an animal whose clips did not come; its line in the log says "N of M clips".

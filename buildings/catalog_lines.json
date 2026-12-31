@@ -1,0 +1,101 @@
+[
+{
+"name": "wire_line_24",
+"file": "wire_line_24.glb",
+"size": [
+2.311,
+24.0,
+0.246
+],
+"bounds": [
+[
+-1.156,
+-0.0,
+-0.24
+],
+[
+1.155,
+24.0,
+0.006
+]
+],
+"tris": 1680,
+"kb": 58,
+"tags": [
+"wire",
+"line"
+],
+"sockets": {},
+"nodes": [],
+"slots": [
+"rubber"
+],
+"notes": "Six wires over 24 m along +Y, for telegraph_pole; scale Y to fit"
+},
+{
+"name": "wire_line_36",
+"file": "wire_line_36.glb",
+"size": [
+2.311,
+36.001,
+0.539
+],
+"bounds": [
+[
+-1.156,
+-0.0,
+-0.534
+],
+[
+1.155,
+36.0,
+0.006
+]
+],
+"tris": 1680,
+"kb": 58,
+"tags": [
+"wire",
+"line"
+],
+"sockets": {},
+"nodes": [],
+"slots": [
+"rubber"
+],
+"notes": "Six wires over 36 m along +Y, for telegraph_pole; scale Y to fit"
+},
+{
+"name": "wire_line_48",
+"file": "wire_line_48.glb",
+"size": [
+2.311,
+48.001,
+0.95
+],
+"bounds": [
+[
+-1.156,
+-0.0,
+-0.944
+],
+[
+1.155,
+48.0,
+0.006
+]
+],
+"tris": 1680,
+"kb": 58,
+"tags": [
+"wire",
+"line"
+],
+"sockets": {},
+"nodes": [],
+"slots": [
+"rubber"
+],
+"notes": "Six wires over 48 m along +Y, for telegraph_pole; scale Y to fit"
+}
+]

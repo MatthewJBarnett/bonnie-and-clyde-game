@@ -145,6 +145,9 @@ private:
 	double Hours() const;
 	double Seconds() const;
 	void RefreshPlayers();
+	/** Before unused objects are thrown away: Players holds bare pointers between two rounds, and whoever has left must not stay in it. */
+	void ForgetGone();
+	FDelegateHandle GarbageHandle;
 	const FBCMindPlayer* FindPlayer(FName CastId) const;
 	const FBCMindPlayer* FindPlayer(const AActor* Pawn) const;
 	double NearestPlayer(const FVector& Where) const;

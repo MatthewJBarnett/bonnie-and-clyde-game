@@ -118,7 +118,8 @@ private:
 		FVector Position;
 		FVector Velocity;
 		float Radius;
-		const AActor* Actor;
+		/** Weak: the list is up to a tenth of a second old, and passers-by come and go. */
+		TWeakObjectPtr<const AActor> Actor;
 		/** Something long: from its middle to the middle of the round end. Zero for a circle. */
 		FVector Axis = FVector::ZeroVector;
 	};

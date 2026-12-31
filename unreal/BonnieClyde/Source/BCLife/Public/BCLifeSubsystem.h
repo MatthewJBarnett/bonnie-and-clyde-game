@@ -319,6 +319,9 @@ private:
 	void StartUp();
 	void Listen(const TCHAR* Tag, void (UBCLifeSubsystem::*Function)(const FBCEvent&));
 	void RefreshPlayers();
+	/** Before unused objects are thrown away: Players holds bare pointers between two rounds, and whoever has left must not stay in it. */
+	void ForgetGone();
+	FDelegateHandle GarbageHandle;
 
 	// BCLifeResidents.cpp
 	bool IsOpen(const FBCGate& Gate) const;

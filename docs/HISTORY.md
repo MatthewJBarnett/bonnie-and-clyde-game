@@ -292,6 +292,7 @@ Work, smell, sound: wheat, cattle, relief work, railroad; dust, cow chips in the
 Work, smell, sound: drilling, pipe laying, trucking, selling leases; crude oil, gas, mud, frying onions; pumps, steam boilers, hammers on pipe, engines all night.
 
 ### Jobs for the builders
+All ten are built since 31 December 2026 (docs/unreal/buildings.md, "Places of history"); none has been seen in Unreal yet.
 | Job | Where | What |
 |---|---|---|
 | Kilgore derricks | x 900 to 1040, z 730 to 930 | 10 to 12 `oil_derrick` with `pump_jack` in yards and gaps behind Main Street, Derrick Street and Drillers Row; two `gas_flare` at the edge |

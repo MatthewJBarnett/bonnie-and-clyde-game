@@ -245,7 +245,7 @@ def shelter_map():
 
 # ---------------------------------------------------------------- materials
 
-def sky(moon, milky):
+def sky(moon, milky, noise):
     g = material('M_Sky', blend=unreal.BlendMode.BLEND_OPAQUE, model=UNLIT, two_sided=True, is_sky=True)
     own = g.code('MOON_AND_STARLIGHT', {'CamVec': g.node('CameraVectorWS'), 'Moon': g.shared('Moon'), 'Sun': g.shared('Sun'), 'Sky': g.shared('Sky'), 'MoonTex': g.texture(moon, False), 'MilkyTex': g.texture(milky, False)})
     air = g.node('Add')
@@ -253,7 +253,8 @@ def sky(moon, milky):
     lifted = g.node('Multiply')
     g.link(g.node('SkyAtmosphereViewLuminance'), lifted, 'A')
     g.link(g.shared('SkyGain'), lifted, 'B')
-    g.link(lifted, air, 'A')
+    high = g.code('CIRRUS', {'CamVec': g.node('CameraVectorWS'), 'Air': lifted, 'Cover': g.shared('CloudCover'), 'Storm': g.shared('Storm'), 'Noise': g.texture(noise)})
+    g.link(high, air, 'A')
     g.link(g.node('SkyAtmosphereLightDiskLuminance'), air, 'B')
     total = g.node('Add')
     g.link(air, total, 'A')
@@ -437,7 +438,7 @@ def build():
     noise = cloud_noise()
     moon, milky = texture('T_Moon', True, color), texture('T_MilkyWay', True, color)
     failed = []
-    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky), lambda: stars(moon, milky), lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
+    for step in (lambda: surface(noise, roofs), lambda: sky(moon, milky, noise), lambda: stars(moon, milky), lambda: clouds(noise), lambda: front(noise), lambda: drops(roofs), bolt, heat_haze):
         try:
             step()
         except Exception as error:  # one broken node must not cost the whole sky

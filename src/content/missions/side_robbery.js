@@ -636,11 +636,11 @@ bonnie: Sing, and keep your head down.
 
 // ---------------------------------------------------------------- 6. TRAIN (chain 3)
 { id:'sm_robbery_express', title:'Registered Mail', kind:'side', theme:'robbery', giver:giver('opal','dallas_paper'), requires:{missions:['sm_robbery_coat'],flags:{},heatMax:1,afterDay:368,beforeDay:369}, date:'5 March 1933',
-  blurb:'The new President will close every bank in America tomorrow. Tonight Harlan Whitlock is leaving Dallas by train, with his customers\' money and Sol Adler\'s pearls.',
+  blurb:'People say that the new President is about to close every bank in America. Tonight Harlan Whitlock is leaving Dallas by train, with his customers\' money and Sol Adler\'s pearls.',
   setup:{hour:19,weather:'rain'},
   stages:[
    {type:'dialogue',with:'opal',objective:'Meet Opal Reeves at the Dispatch',spawn:[who('opal',In('dallas_paper')),who('sol',In('dallas_paper',3,3))],lines:[
-     ...L(`opal: I'm Opal Reeves, from the Dispatch. Harlan Whitlock is taking the night train north, one way. I think he has his customers' money in his trunk. Tomorrow the President closes all the banks, and by the time they open again, Whitlock will be gone.
+     ...L(`opal: I'm Opal Reeves, from the Dispatch. Harlan Whitlock is taking the night train north, one way. I think he has his customers' money in his trunk. People say that the new President is about to close all the banks. By the time they open again, Whitlock will be gone.
      sol: And he has my wife's pearls in his traveling case.
      bonnie: What do you need from us?
      > any

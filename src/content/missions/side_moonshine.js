@@ -157,7 +157,7 @@ export default withCrew([
   rewards:{money:120,sympathy:3,fame:3,items:{whiskey:3},unlock:{vehicles:['hearse']}},
   medals:[{id:'dent',text:'Return the hearse in good order',test:'vehicleHealth>70'},{id:'quick',text:'Finish in under 13 minutes',test:'time<780'},{id:'clean',text:'Take no damage',test:'noDamage'}],
   news:{headline:'CHIEF MADDOX LEADS FUNERAL OF H. PETTIBONE',body:'Chief Maddox escorted the funeral of the late Horace Pettibone through Joplin yesterday. Nobody in town remembers Mr. Pettibone. On the same day armed men disturbed the funeral of Anton Novak, the Human Cannonball, at the County Fairground.'},
-  epilogue:'Chief Maddox had a wreath put on Horace Pettibone\'s grave. Nobody has told him the truth.' },
+  epilogue:'Katya Novak never let anybody fire the cannon again.' },
 
 // ------------------------------------------------------------------ 4. Gibsland, November 1932
 { id:'sm_moonshine_sugar', kind:'side', theme:'moonshine', title:'The Church Still', date:'November 1932',

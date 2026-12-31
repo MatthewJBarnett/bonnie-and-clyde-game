@@ -57,6 +57,19 @@ return float4(float3(A.y, B.x, B.y) * Through * (Lux * Core * Shake), D < 1.35 ?
 ''')
 
 # P: world position in cm. Returns extinction per metre, conservative density, glow of lightning, ambient occlusion.
+# Ice clouds at nine kilometres, painted on the dome behind the heaps: thin streaks along the high wind, in patches, most days and never many. Air = the light of the sky there.
+CIRRUS = ([('CamVec', 3), ('Air', 3), ('Cover', 1), ('Storm', 1), ('Noise', 't3')], 3, '''
+float3 R = -normalize(CamVec);
+if (R.z < 0.04) return Air;
+float2 P = R.xy / (R.z + 0.05) * 9000;
+float2 Q = float2(dot(P, float2(0.42, 0.91)), dot(P, float2(-0.91, 0.42)));
+float3 Wide = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / float2(76800, 38400), 0.63), 0).rgb;
+float3 Hair = Texture3DSampleLevel(Noise, NoiseSampler, float3((Q + (Wide.yz - 0.5) * float2(9000, 5000)) / float2(38400, 4800), 0.17), 0).rgb;
+float Thin = smoothstep(0.45, 0.8, Wide.x) * smoothstep(0.25, 1.0, Hair.x * 0.6 + Hair.y * 0.4);
+Thin *= 0.42 * smoothstep(0.04, 0.3, R.z) * (1 - saturate(Storm)) * (1 - smoothstep(0.7, 0.95, Cover));
+return lerp(Air, dot(Air, float3(0.2126, 0.7152, 0.0722)) * float3(2.15, 2.1, 2.05), Thin);
+''')
+
 CLOUD = ([('Pcm', 3), ('Cover', 1), ('Storm', 1), ('Base', 1), ('Drift', 4), ('FA', 4), ('FAS', 4), ('FB', 4), ('FBS', 4), ('Flash', 4), ('Noise', 't3')], 4, '''
 float3 P = Pcm * 0.01;
 float H = P.z - Base;
@@ -69,13 +82,19 @@ float A = LeadAB.x, B = LeadAB.y;
 float Wet = max(A, B), Tower = max(A * FAS.w, B * FBS.w);
 float Cov = max(saturate(Cover), Wet);
 // Fair weather heaps are a few hundred metres high, decks are flat, thunderheads reach the top of the layer.
-float Top = lerp(lerp(420, 1100, saturate(Cov * 2)), 1700, smoothstep(0.7, 1, Cov)) + 4800 * Tower;
-if (H < 0 || H > Top) return float4(0, 0, 0, 1);
-float K = H / Top;
+if (H < 0 || H > 1700 + 4800 * Tower) return float4(0, 0, 0, 1);
 float2 Q = P.xy + Drift.xy;
-float Field = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 9600, 0.37), 0).r;
+float2 Region = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 9600, 0.37), 0).rg;
+float Field = Region.x;
+// A fair sky is no even flock: here a clear lane, there a crowd, and in the crowd a few heaps that stand twice as high as the rest. Decks and fronts stay closed.
+float Fair = (1 - smoothstep(0.62, 0.85, Cov)) * (1 - saturate(Wet * 3));
+Cov = saturate(Cov * lerp(1, lerp(0.35, 1.35, smoothstep(0.3, 0.72, Region.y)), Fair));
+float Top = lerp(lerp(420, 1100, saturate(Cov * 2)), 1700, smoothstep(0.7, 1, Cov)) * lerp(1, lerp(0.7, 1.5, smoothstep(0.55, 0.85, Field)), Fair);
+Top = min(Top, 1700) + 4800 * Tower;
+if (H > Top) return float4(0, 0, 0, 1);
+float K = H / Top;
 // Bent before it is read, or heaps are rounded boxes with straight sides. Periods divide 9600, where the drift starts again.
-float2 Bend = (Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 2400, P.z / 2400 + 0.21), 0).gb - 0.5) * 500;
+float2 Bend = (Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 2400, P.z / 2400 + 0.21), 0).gb - 0.5) * 500 * lerp(0.55, 1, smoothstep(0, 0.25, K));
 float Heap = Texture3DSampleLevel(Noise, NoiseSampler, float3((Q + Bend) / 3200, P.z / 3200), 0).r;
 float Lump = saturate(Field * 0.55 + Heap * 0.62);
 // Anvil: the top of a storm spreads.
@@ -83,13 +102,14 @@ Cov = saturate(Cov + Tower * 0.15 * smoothstep(0.75, 0.95, K));
 // The heart of a heap is tall and its rim low: a dome on a flat base.
 float Heart = saturate((Lump - (1 - Cov) * 0.94) / max(0.18, Cov * 0.8));
 float Dome = lerp(lerp(0.35, 1.0, sqrt(Heart)), 1.0, Tower);
-float D = saturate(Heart * 1.35 * smoothstep(-0.02, 0.12, K) * (1 - smoothstep(lerp(0.55, 0.8, Tower), 1.0, K / Dome)));
+float D = saturate(Heart * 1.35 * smoothstep(0, 0.035, K) * (1 - smoothstep(lerp(0.55, 0.8, Tower), 1.0, K / Dome)));
 if (D <= 0) return float4(0, 0, 0, 1);
 float Coarse = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 960, P.z / 960 + Drift.z), 0).g;
 float2 Fine = Texture3DSampleLevel(Noise, NoiseSampler, float3(Q / 384, P.z / 384 + Drift.z * 2 + 0.4), 0).ba;
 float Bite = Coarse * 0.5 + dot(Fine, float2(0.32, 0.18));
 // Thin outside, so that an edge is some eighty metres deep and not one step of the ray.
-float E = saturate((D - (1 - Bite) * 0.42 * (1 - D * 0.9)) / 0.75);
+// The base is where rising air reaches its dew point: level, and less frayed than the sides.
+float E = saturate((D - (1 - Bite) * 0.42 * lerp(0.45, 1, smoothstep(0, 0.2, K)) * (1 - D * 0.9)) / 0.75);
 float Ext = E * lerp(0.02, 0.06, saturate(Tower + K * 0.4)) * lerp(1, 1.35, Storm);
 float3 To = (P - Flash.xyz) / 900;
 float Glow = Flash.w * Ext * 26000 * exp(-dot(To, To));

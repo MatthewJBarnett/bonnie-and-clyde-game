@@ -91,6 +91,21 @@ Read on 31 December. The voice holds to the last page, and the two roads to the 
 ## The twenty side missions with friends' tasks
 Read in `_two.js`; the missions themselves had been read before. No friend is sent to somebody who is not there. Five questions counted the players as two ("You both know", "You are two"), although six can be there: reworded. Two spoken lines do the same, "You two have hymn books" and "One of you says left, and the other one says right". They are on the list for recording and were left: the first should become "You have hymn books" before anybody records it.
 
+## The next forty side missions
+Read on 31 December in the order in which a player meets them, `sm_gang_letter` to `sm_gang_wd_thursday`, 46 in all. They already speak in one plain voice. Every stage with a clock says why it failed. No structure was changed.
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 49 | `sm_robbery_express`, blurb and Opal | "Tomorrow the President closes all the banks", at seven in the evening on 5 March 1933: the order was not signed until that night | "People say that the new President is about to close every bank" |
+| 50 | `sm_moonshine_hearse`, epilogue | A joke about a wreath on the grave of a man who never lived, directly after the widow's farewell. And there is no such grave | "Katya Novak never let anybody fire the cannon again." |
+| 51 | `sm_bounty_nobody_down_there`, newspaper | The Chief who "shouted into the mine" is a joke, and Cobb Harbin may be lying dead there | The joke is gone |
+| 52 | `sm_bounty_blue_cypress`, newspaper | Rafferty "had left in a hurry", also when the players have shot him | Only that he owned the liquor |
+| 53 | Bank jobs, after an answer | "Keep it going" and "That went badly" do not say what happened, and the second stands beside a boy whose father was killed | "That was the right answer. Go on" and "That was the wrong answer. Listen" |
+| 54 | `bk_kilgore` | "Get the drop on them" | "Point your guns at them" |
+| 55 | `bk_dallas` | "Take the lobby before the guards know it is taken"; "Feed the stove" | "Get control of the lobby before the guards notice you"; "Burn the papers in the stove" |
+| 56 | `sm_dustbowl_serum`, Doc Finch | "The ice lasts about four minutes": the game's clock, not a doctor | "Not long. The engine makes the car warm." The clock is on the screen |
+| 57 | `sm_people_cellar`, epilogue | "One more person came out of that cellar than went into it": a riddle for a neat ending | "The picture of Mary and the baby hangs in June Hadley's tent." |
+
 ## What the lint now looks for
 `node tools/lint-missions.mjs` stops at a second task that
 - is still open when a scene with a shot begins (a watch may stay),

@@ -817,7 +817,7 @@ const nobodyDown={
   label('done')],
  rewards:{money:110,sympathy:4,fame:4,items:{whiskey:1},unlock:{weapons:['dynamite']}},
  medals:[{id:'shift',text:'Finish in under 14 minutes',test:'time<840'},{id:'hardhat',text:'Finish unhurt',test:'noDamage'},{id:'steady',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
+ news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said nobody was in the mine.'},
  epilogue:'The miners kept their strike fund, and their children had milk.'};
 
 const blueCypress={
@@ -924,7 +924,7 @@ const blueCypress={
   label('done')],
  rewards:{money:90,sympathy:3,fame:4,items:{gold_watch:1,cigarettes:3}},
  medals:[{id:'tempo',text:'Finish in under 15 minutes',test:'time<900'},{id:'tone',text:'Accuracy over 60%',test:'accuracy>60'},{id:'ride',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks last night. Its owner, a man named Rafferty, had left in a hurry. Fishermen heard shouting and a car driving away.'},
+ news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks last night. It belonged to a man named Rafferty. Fishermen heard shouting and a car driving away.'},
  epilogue:'Linus Ott died in November. Lila paid for his funeral, because he had told her the truth.'};
 
 const bayouKeeps={

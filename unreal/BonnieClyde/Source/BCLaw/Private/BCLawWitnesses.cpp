@@ -351,8 +351,8 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 			if (UBCLawSubsystem::IsLaw(Person) && Sees(Person, Offender.Pawn.Get(), Crime.Radius))
 			{
 				Offender.WarnedAt = Law.Now();
-				UBCLawSubsystem::LetSpeak(Person, TEXT("Hey! Quit that. Next time I take you in."));
-				Law.Say(FString(), TEXT("He lets you off with a warning. Not twice."), Offender.Id);
+				UBCLawSubsystem::LetSpeak(Person, TEXT("Stop that! If you do it again, I'll arrest you."));
+				Law.Say(FString(), TEXT("The officer only warned you. Next time he will arrest you."), Offender.Id);
 				return;
 			}
 		}
@@ -650,7 +650,7 @@ bool FBCLawWitnesses::TickTeller(FBCLawIncident& Incident, FBCTeller& Teller, fl
 				FBCOutlaw* Outlaw = Law.FindOutlaw(Pair.Key);
 				if (Outlaw && Outlaw->Shown >= 1.f && !Outlaw->bSeen)
 				{
-					Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("Caller puts them near %s."), *Law.PlaceName(Incident.Location)), Outlaw->Id);
+					Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("Somebody called to say that they're near %s."), *Law.PlaceName(Incident.Location)), Outlaw->Id);
 					Law.MoveSearch(*Outlaw, Incident.Location, 60.f);
 				}
 			}
@@ -662,7 +662,7 @@ bool FBCLawWitnesses::TickTeller(FBCLawIncident& Incident, FBCTeller& Teller, fl
 		else if (!Incident.bToldUnknown)
 		{
 			Incident.bToldUnknown = true;
-			Law.Say(TEXT("Operator"), FString::Printf(TEXT("Trouble at %s. Nobody saw who."), *Law.PlaceName(Incident.Location)));
+			Law.Say(TEXT("Operator"), FString::Printf(TEXT("There's been a crime at %s. Nobody saw who did it."), *Law.PlaceName(Incident.Location)));
 			Law.Director().Investigate(Incident.Location, 5.f);
 		}
 	}
@@ -697,7 +697,7 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 					{
 						// A wire tells where, not who.
 						Incident.bToldUnknown = true;
-						Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("Alarm bell at %s."), *Law.PlaceName(Incident.Location)));
+						Law.Say(TEXT("Dispatcher"), FString::Printf(TEXT("The alarm's ringing at %s."), *Law.PlaceName(Incident.Location)));
 						Law.Director().Investigate(Incident.Location, 3.f);
 					}
 				}

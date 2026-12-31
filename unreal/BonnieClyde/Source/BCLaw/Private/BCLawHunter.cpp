@@ -820,7 +820,7 @@ void FBCLawHunter::SpringAmbush()
 		}
 		if (First)
 		{
-			First->Say(TEXT("Now!"));
+			First->Say(TEXT("Now! Shoot!"));
 		}
 	}
 	bMetThem = true;
@@ -882,7 +882,7 @@ void FBCLawHunter::Tripped(FBCOutlaw& Outlaw, AActor& By, int32 UnitId)
 	Outlaw.DispatchAt = Law.Now() + 9.0;
 	Law.SetPersonal(Outlaw, FMath::Max(Outlaw.Personal, 3.2f));
 	Law.RefreshNow();
-	Law.Say(TEXT("Hamer"), TEXT("We have them in sight."), Outlaw.Id);
+	Law.Say(TEXT("Hamer"), TEXT("I can see them. Get ready."), Outlaw.Id);
 	if (FBCLawUnit* Unit = Law.Director().FindUnit(UnitId))
 	{
 		if (Unit->State == EBCUnitState::Stakeout)
@@ -927,7 +927,7 @@ void FBCLawHunter::Tick(float DeltaTime)
 		else if (!bWatchHinted && Law.NearestPlayer(Law.Director().PlaceOf(*Unit)) < 115.f)
 		{
 			bWatchHinted = true;
-			Hint(NAME_None, TEXT("That sedan was not there yesterday. Two hats in it."), TEXT("Don't slow down. See that car, sitting there with its lamps off?"));
+			Hint(NAME_None, TEXT("Two men are sitting in that car. They're watching us."), TEXT("Don't slow down. That car has its lamps off, but there's somebody in it."));
 		}
 	}
 	if (AmbushUnit != 0)
@@ -944,7 +944,7 @@ void FBCLawHunter::Tick(float DeltaTime)
 		{
 			// Always a warning, in time to brake.
 			bAmbushHinted = true;
-			Hint(AmbushTarget, TEXT("Why's that truck stopped there? Nobody around it."), TEXT("Birds just went up out of that brush."));
+			Hint(AmbushTarget, TEXT("Why's that truck standing there? There's nobody near it. It may be a trap."), TEXT("Those birds flew up suddenly. I think somebody's hiding in the bushes."));
 		}
 		else if (Away > 420.0 || AmbushFor > 150.f)
 		{
@@ -986,7 +986,7 @@ void FBCLawHunter::Run(float DeltaTime)
 	if (!bRaidHinted && RaidFor > 4.f)
 	{
 		bRaidHinted = true;
-		Hint(RaidTarget, TEXT("Listen. Motors, and no lights."), TEXT("Dogs have started up down the lane."));
+		Hint(RaidTarget, TEXT("Listen. I can hear cars, but I can't see any lights."), TEXT("The dogs down the road are barking. I think somebody's coming."));
 	}
 	for (int32 Index = RaidUnits.Num() - 1; Index >= 0; --Index)
 	{
@@ -1024,7 +1024,7 @@ void FBCLawHunter::Run(float DeltaTime)
 			Target->DispatchAt = Law.Now() + 20.0;
 			Law.SetPersonal(*Target, FMath::Max(Target->Personal, 3.4f));
 			Law.RefreshNow();
-			Law.Say(TEXT("Hamer"), TEXT("House is surrounded. Nobody leaves."), RaidTarget);
+			Law.Say(TEXT("Hamer"), TEXT("My men are all round the house. Nobody gets out."), RaidTarget);
 		}
 	}
 }

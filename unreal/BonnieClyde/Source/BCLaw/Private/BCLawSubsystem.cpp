@@ -645,8 +645,8 @@ void UBCLawSubsystem::RefreshHeat()
 		}
 		if (FMath::FloorToInt32(Heat) > FMath::FloorToInt32(Before))
 		{
-			static const TCHAR* Who[] = { TEXT(""), TEXT("The town marshal"), TEXT("County deputies"), TEXT("State police"), TEXT("The Rangers"), TEXT("A posse and the National Guard") };
-			Say(TEXT("Dispatcher"), FString::Printf(TEXT("All cars. %s called out."), Who[FMath::Clamp(FMath::FloorToInt32(Heat), 1, 5)]), Outlaw.Id);
+			static const TCHAR* Who[] = { TEXT(""), TEXT("Two officers"), TEXT("County deputies"), TEXT("State police"), TEXT("Texas Rangers"), TEXT("Armed citizens and the National Guard") };
+			Say(TEXT("Dispatcher"), FString::Printf(TEXT("Calling all cars. %s are on the way."), Who[FMath::Clamp(FMath::FloorToInt32(Heat), 1, 5)]), Outlaw.Id);
 		}
 		if (Heat < 1.f && Before >= 1.f)
 		{
@@ -708,7 +708,7 @@ void UBCLawSubsystem::AddFederal(FBCOutlaw& Outlaw, float Amount)
 	Outlaw.Federal = FMath::Clamp(Outlaw.Federal + Amount, 0.f, 100.f);
 	if (FederalStars(Outlaw) > Before)
 	{
-		Say(FString(), TEXT("Washington has opened a file on you. State lines will help less now."), Outlaw.Id);
+		Say(FString(), TEXT("The federal police are looking for you now. They can follow you across state lines."), Outlaw.Id);
 	}
 }
 
@@ -826,7 +826,7 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 	{
 		if (!DirectWitness)
 		{
-			Say(TEXT("Operator"), FString::Printf(TEXT("%s reported at %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
+			Say(TEXT("Operator"), FString::Printf(TEXT("Somebody has reported a crime. %s, at %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
 		}
 		Raise(TEXT("BC.Event.Law.Report"), Principals.Num() > 0 ? Principals[0]->GetPawn() : nullptr, DirectWitness, Incident.Location, WorstCrime->Id, static_cast<float>(Principals.Num()));
 	}
@@ -854,7 +854,7 @@ void UBCLawSubsystem::Describe(FBCOutlaw& Outlaw, const FBCLawLook& Look, bool b
 		{
 			if (Bulletin.Cars.Num() > 0)
 			{
-				Say(TEXT("Dispatcher"), FString::Printf(TEXT("Now seen in a %s, plate %s."), *Look.CarModel.ToString().Replace(TEXT("_"), TEXT(" ")), *Look.Plate.ToString()), Outlaw.Id);
+				Say(TEXT("Dispatcher"), FString::Printf(TEXT("They're now in a %s. The license plate is %s."), *Look.CarModel.ToString().Replace(TEXT("_"), TEXT(" ")), *Look.Plate.ToString()), Outlaw.Id);
 			}
 			Bulletin.Cars.Insert(Look, 0);
 			Bulletin.Cars.SetNum(FMath::Min(Bulletin.Cars.Num(), 3));
@@ -1060,7 +1060,7 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 						Desk->Remember(Outlaw->Id, Observer->GetActorLocation());
 					}
 					WitnessDesk->Record(BCLawTables::GetCrime(bOnlyArmed ? FName(TEXT("brandish")) : FName(TEXT("suspicion"))), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.6f, NAME_None);
-					LetSpeak(Observer, bOnlyArmed ? TEXT("Put that gun down, slow!") : TEXT("I know that face. Hold it!"));
+					LetSpeak(Observer, bOnlyArmed ? TEXT("Put that gun down, slowly!") : TEXT("I know your face. Stay where you are!"));
 				}
 				Outlaw->Recognition = 0.6f;
 				if (Outlaw->Shown < 1.f)
@@ -1097,7 +1097,7 @@ void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, AActor* By)
 		Raise(TEXT("BC.Event.Law.Spotted"), Outlaw.GetPawn(), By, Pawn->GetActorLocation(), Outlaw.Id, Outlaw.Shown);
 		if (By)
 		{
-			static const TCHAR* Calls[] = { TEXT("There they go!"), TEXT("I see 'em!"), TEXT("Over yonder!") };
+			static const TCHAR* Calls[] = { TEXT("There they go!"), TEXT("I can see them! Over there!"), TEXT("That's them! Follow me!"), TEXT("They're getting away!"), TEXT("Look! There they are!"), TEXT("I've found them! Come here, quickly!"), TEXT("Stop them!"), TEXT("They're in front of us!") };
 			LetSpeak(By, Calls[FMath::RandHelper(UE_ARRAY_COUNT(Calls))]);
 		}
 	}
@@ -1257,7 +1257,7 @@ void UBCLawSubsystem::TickRegions(FBCOutlaw& Outlaw, float DeltaTime)
 		const FVector2D* Remembered = Outlaw.Memory.Find(Here);
 		if (Remembered && Remembered->X >= 1.5 && !IBCWordInterface::Get(this))
 		{
-			Say(FString(), FString::Printf(TEXT("%s remembers you. Keep your head down."), *BCLawTables::GetRegionName(Here)), Outlaw.Id);
+			Say(FString(), FString::Printf(TEXT("The police in %s remember you. Try not to be seen."), *BCLawTables::GetRegionName(Here)), Outlaw.Id);
 		}
 		return;
 	}
@@ -1279,11 +1279,11 @@ void UBCLawSubsystem::TickRegions(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		LeaveCrew(Outlaw);
 		Outlaw.Personal = Federal;
-		Say(FString(), FString::Printf(TEXT("Across the line. %s law turns back, the federal men do not."), *Name), Outlaw.Id);
+		Say(FString(), FString::Printf(TEXT("You crossed the state line. The %s police turn back, but the federal agents don't."), *Name), Outlaw.Id);
 	}
 	else
 	{
-		Say(FString(), FString::Printf(TEXT("Across the line. %s law has to turn back."), *Name), Outlaw.Id);
+		Say(FString(), FString::Printf(TEXT("You crossed the state line. The %s police have to turn back."), *Name), Outlaw.Id);
 		ClearOutlaw(Outlaw, false, false);
 	}
 }
@@ -1346,7 +1346,7 @@ void UBCLawSubsystem::TickHelp(float DeltaTime)
 			Driver->LastSeen = Wanted.LastSeen;
 			Associate(Wanted, *Driver, 0.85f);
 			Describe(*Driver, LookOf(*Driver), !LookOf(*Driver).bMasked);
-			Say(TEXT("Dispatcher"), TEXT("The driver is in on it. Take them all."), Driver->Id);
+			Say(TEXT("Dispatcher"), TEXT("The driver's helping them. Arrest everybody in the car."), Driver->Id);
 		}
 	}
 	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Outlaws)
@@ -1985,7 +1985,7 @@ void UBCLawSubsystem::OnArrestEvent(const FBCEvent& Event)
 	Minds->Arrested(Event.Instigator);
 	if (IBCAIPerson* Officer = Cast<IBCAIPerson>(Event.Target))
 	{
-		Officer->Say(TEXT("Hands behind you. Mind your head."));
+		Officer->Say(TEXT("Put your hands behind your back, and get in the car."));
 	}
 }
 

@@ -207,7 +207,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 		bBroke = true;
 		if (FMath::FRand() < 0.55f && (!Target || Target->Shown < 4.f))
 		{
-			Shout({ TEXT("Don't shoot! I got a family!"), TEXT("I'm done! Take the car!"), TEXT("It ain't worth it. I quit.") }, Time, 0.0);
+			Shout({ TEXT("Don't shoot! I have a family!"), TEXT("I give up! You can take the car!"), TEXT("Please don't kill me! I'm unarmed!"), TEXT("I'm putting my hands up! Don't shoot!") }, Time, 0.0);
 			Order(EBCManTask::HandsUp, FVector::ZeroVector, Quarry);
 			return;
 		}
@@ -273,7 +273,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 	}
 	else
 	{
-		Shout({ TEXT("Throw down your guns!"), TEXT("Give it up! You're surrounded!"), TEXT("We aim to take you, standing or not!"), TEXT("Watch the left side!") }, Time, 9.0);
+		Shout({ TEXT("Throw your guns down!"), TEXT("Give up! You're surrounded!"), TEXT("Come out with your hands up!"), TEXT("Somebody watch the left side!"), TEXT("Give yourselves up, and nobody gets shot!"), TEXT("Stay behind the cars, men!"), TEXT("We're not going away! Come out!"), TEXT("Don't let them reach their car!"), TEXT("This is your last chance to give up!"), TEXT("Has everybody got enough bullets?"), TEXT("Keep them where they are! More men are coming!"), TEXT("Put your guns down! It's over!") }, Time, 9.0);
 		Order(EBCManTask::Fight, Quarry->GetActorLocation(), Quarry);
 	}
 }
@@ -300,7 +300,7 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 			WanderAt = Time + FMath::FRandRange(4.0, 9.0);
 			const FVector Step = FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector() * FMath::FRandRange(300.0, 1800.0);
 			Order(EBCManTask::Walk, Unit.Post + Step, nullptr);
-			Shout({ TEXT("Anybody see which way they went?"), TEXT("Check round the back."), TEXT("You there, what happened here?") }, Time, 12.0);
+			Shout({ TEXT("Did anybody here see which way they went?"), TEXT("Somebody look behind the building."), TEXT("Excuse me, what happened here?"), TEXT("Is anybody hurt?"), TEXT("How many of them were there?"), TEXT("What kind of car did they have?"), TEXT("Please stay back, everybody."), TEXT("What were they wearing? Try to remember."), TEXT("Did they take anything?"), TEXT("Who was the first person to see them?"), TEXT("Write down everybody's name."), TEXT("Don't touch anything, please.") }, Time, 12.0);
 		}
 		return;
 	}
@@ -318,7 +318,7 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 
 void FBCLawMan::Search(FBCOutlaw& Target, double Time)
 {
-	Shout({ TEXT("Where in blazes did they go?"), TEXT("Spread out. They can't be far."), TEXT("Check them sheds."), TEXT("Work the ditch, both sides.") }, Time, 14.0);
+	Shout({ TEXT("Where did they go?"), TEXT("Spread out. They can't be far away."), TEXT("Look in those sheds."), TEXT("Walk along the ditch, one man on each side."), TEXT("Check that parked car."), TEXT("They may have changed their clothes, so look at every face."), TEXT("Knock on that door, and ask if they've seen anybody."), TEXT("Keep together. I don't want anybody to be alone."), TEXT("I can see footprints here."), TEXT("Somebody go back and watch the road."), TEXT("If you see them, don't go near. Call the rest of us."), TEXT("Look under that porch.") }, Time, 14.0);
 	if (!Arrived(2.5) && Time - TaskTime < 14.0)
 	{
 		return;
@@ -386,11 +386,11 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 	const double Metres = FVector::Dist(GetActorLocation(), Quarry->GetActorLocation()) / 100.0;
 	if (Target.bGaveUp)
 	{
-		Shout({ TEXT("Easy now. Keep them up."), TEXT("Cuff 'em, nice and slow.") }, Time, 7.0);
+		Shout({ TEXT("Keep your hands up."), TEXT("Put the handcuffs on them."), TEXT("Stand still. We won't shoot if you don't move."), TEXT("Kneel down, slowly."), TEXT("Does anybody else have a gun? Tell me now.") }, Time, 7.0);
 	}
 	else
 	{
-		Shout({ TEXT("Halt! Hold it right there!"), TEXT("Sheriff's office! Put your hands up!"), TEXT("Drop it! County law!"), TEXT("You're done running!") }, Time, 7.0);
+		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn round, and let me see your hands!"), TEXT("Don't try to run!") }, Time, 7.0);
 	}
 	if (IBCCombatantInterface* Combatant = GetCombatant())
 	{

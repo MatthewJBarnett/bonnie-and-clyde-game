@@ -76,7 +76,7 @@ Go! I'll shoot while you run!
 > flank
 I'm going round behind them!
 > lost
-I can't see them any more.
+I don't know where they went.
 > search
 They're still here somewhere.
 > retreat

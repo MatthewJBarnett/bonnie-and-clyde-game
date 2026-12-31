@@ -127,7 +127,7 @@ I'll be right here, honey. Please be careful.
 All right, but don't leave me here too long.
 > drive
 Get in, I'm driving! And yes, I know which one's the brake!
-Is there room for my typewriter back there?
+Has anybody seen my notebook? I put it on the seat.
 Mind my hat, honey! You're sitting on it!
 Where are we going? No, don't tell me. Surprise me.
 I'll read the map. I'm better at it than you are.
@@ -298,7 +298,7 @@ I'm right behind you. Don't lose me.
 > hold
 I'll stay here and keep watch. I'll call you if I see the police.
 Please come back quickly. I don't like being alone here.
-All right, I'll wait. Look after Buck.
+All right, I'll wait. Please be careful.
 > drive
 I'll drive. Buck taught me, and I'm quite good at it.
 Has everybody got their coat?

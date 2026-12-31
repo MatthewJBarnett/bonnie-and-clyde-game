@@ -184,10 +184,10 @@ void UBCMarshalSubsystem::Greet()
 		const ABCGameState* Clock = GetWorld()->GetGameState<ABCGameState>();
 		const float Hour = Clock ? Clock->Hour : 12.f;
 		const TCHAR* Part = Hour < 12.f ? TEXT("morning") : Hour < 18.f ? TEXT("afternoon") : TEXT("evening");
-		static const TCHAR* const Later[] = { TEXT("Hello again. I hope you like Grapevine."), TEXT("If you need help, I'm always here on Main Street."), TEXT("It's a quiet town, and I want to keep it that way.") };
+		static const TCHAR* const Later[] = { TEXT("Hello again. I hope you like Grapevine."), TEXT("If you need help, I'm here on Main Street until nine."), TEXT("Is everything all right?"), TEXT("Hello. Have you had anything to eat? The cafe's good."), TEXT("Watch your wallet. We've had a pickpocket here."), TEXT("Are you staying long in Grapevine?"), TEXT("Please drive slowly on Main Street. Children play here."), TEXT("I walk up and down this street all day, so I know everybody here."), TEXT("Tell me if you see anything strange, please."), TEXT("Hello. I'm only checking the doors."), TEXT("It's been a quiet day. I hope it stays that way."), TEXT("I've been marshal here for eleven years, and I like this town.") };
 		Person->Say(Said == 0 ? FString::Printf(TEXT("Good %s. I'm %s. Please don't carry a gun in your hand in my town."), Part, *Name) : FString(Later[(Said - 1) % UE_ARRAY_COUNT(Later)]));
 		++Said;
-		SaidFor = 100.f;
+		SaidFor = 480.f;
 		return;
 	}
 }

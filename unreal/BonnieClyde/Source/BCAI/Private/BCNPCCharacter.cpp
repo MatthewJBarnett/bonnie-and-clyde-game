@@ -1530,6 +1530,14 @@ void ABCNPCCharacter::SetCommandSoft()
 	}
 }
 
+void ABCNPCCharacter::SetPostYaw(float Yaw)
+{
+	if (UBCBrainComponent* Mind = GetBrain())
+	{
+		Mind->SetPostYaw(Yaw);
+	}
+}
+
 void ABCNPCCharacter::ReleaseCommand()
 {
 	if (UBCBrainComponent* Brain = GetBrain())

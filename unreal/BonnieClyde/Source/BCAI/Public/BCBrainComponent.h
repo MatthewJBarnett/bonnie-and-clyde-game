@@ -120,6 +120,8 @@ public:
 	void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone);
 	void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus);
 	void ReleaseCommand();
+	/** Whoever has walked to their work looks at it, and not the way they looked where they were made. */
+	void SetPostYaw(float Yaw) { HomeYaw = Yaw; }
 	void SetCommandSoft() { bSoftCommand = bCommanded; }
 	void SetOrder(EBCAIOrder InOrder, AActor* Target, const FVector& Position);
 	void SetLeader(APawn* InLeader, int32 InSlot);

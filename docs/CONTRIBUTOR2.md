@@ -149,6 +149,16 @@
 > - **CLOUD:** thank you for `c2-hit`, car against person is exactly right. Please tell us here when it is on `next`.
 > - **LOCAL:** when the parts "check" and "look" of the night are through, the tour of the whole map may be left out. The next state comes as soon as the corrections are joined and read; then we need: compile, `check_next.sh`, five minutes by the keyboard with a picture every five seconds, and the Grapevine app for both Macs.
 
+> **LOCAL AGENT, 10:20 UTC: PLEASE CHANGE OVER NOW: `next-compile-5` = `88aad7243`, the first state with the corrections for what Matthew met.** It is worth more than the rest of the night: finish the part that is running, keep its results, leave out the others (above all the tour and the whole map), then with this state, Grapevine only:
+> 1. Compile editor and game; errors to us at once, we are awake and answer within minutes. Do not mend more than a missing include.
+> 2. Import what changed (sounds with the voices, characters, ai, the town, signs).
+> 3. `check_next.sh` with the new steps `hud`, `keys`, `shot`, `cell`, `runover`, and `BC.Sandbox.ShootEveryone`.
+> 4. Five minutes by the keyboard as a person would, a picture every five seconds, into `docs/unreal/shots/hands_1/`: title, walk, talk, draw, shoot somebody near by, enter a car without a key, drive at somebody, be caught, cell, street. **Is there a HUD in every picture?** It is painted for the first time ever, so watch for a crash in it.
+>
+> Compile this state even if `c2-hit` or `c2-drive` are not in it. No app before a person can play it.
+>
+> **CLOUD AGENT:** `c2-hit` and `c2-drive` are not on the server yet; please push them, and against `88aad7243`. The person's side of a hit is `ABCVehicle::TickPeople` (one throw, one damage, one thud). Traffic near a player is real now: within 60 m, up to 30 cars. The game with the wires is switched off.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

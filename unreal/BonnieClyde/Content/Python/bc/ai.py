@@ -56,6 +56,8 @@ CLIPS = {
     'help_up': ['help_up'], 'helped_up': ['helped_up'],
     # Beside the words: 'gestures' in Content/Data/faces.json
     **{move: [move] for move in ('say_open', 'say_left', 'say_both', 'say_down', 'say_near', 'say_away', 'refuse', 'point')},
+    # Wagons and horses
+    **{act: [act] for act in ('wagon_drive', 'wagon_sit', 'wagon_go', 'wagon_stop', 'hold_horse', 'pet_horse', 'hitch_horse')},
     'light_cigarette': ['light_cigarette'], 'smoke': ['smoke'],
     'idle_2': ['idle_2'], 'idle_3': ['idle_3'], 'guard': ['guard'], 'sit_talk': ['sit_talk'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],

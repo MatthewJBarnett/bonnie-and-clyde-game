@@ -887,6 +887,14 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
 		Base = Car && Car->HasHighSeat() && FindClip(TEXT("drive_high")) ? TEXT("drive_high")
 			: Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : FindClip(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit");
+		const IBCVehicleInterface* Wagon = Cast<IBCVehicleInterface>(Ride.Vehicle.Get());
+		if (Wagon && Wagon->IsTeam() && FindClip(TEXT("wagon_drive")))
+		{
+			// Reins or empty hands; a flick is made once.
+			const FName Rein = Ride.Seat == 0 ? Life->ChooseRein(*Wagon, GetWorld()->GetTimeSeconds()) : FName(TEXT("wagon_sit"));
+			Base = FindClip(Rein) ? Rein : FName(TEXT("wagon_drive"));
+			bLoop = Base != TEXT("wagon_go");
+		}
 	}
 	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{

@@ -183,7 +183,7 @@ float UBCTrafficSubsystem::GetDensity(const FVector& Position) const
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	const float Hour = State ? State->Hour : 12.f;
 	const FBCTown& Town = Graph->GetTowns()[Graph->FindTown(Position)];
-	const float Place = Town.bCity ? 1.f : Town.Radius > 0.f ? 0.55f : 0.34f;
+	const float Place = Town.bCity ? 1.f : Town.Radius > 14000.f ? 0.55f : Town.Radius > 0.f ? 0.42f : 0.34f;
 	const float Time = Hour < 5.f ? 0.12f : Hour < 7.f ? 0.5f : Hour < 19.f ? 1.f : Hour < 23.f ? 0.6f : 0.25f;
 	float Wet = Rain;
 	float Soil = Dust;
@@ -193,7 +193,9 @@ float UBCTrafficSubsystem::GetDensity(const FVector& Position) const
 		Wet = Weather.Rain;
 		Soil = Weather.Dust;
 	}
-	return Place * Time * (1.f - 0.35f * Wet) * (1.f - 0.85f * Soil);
+	// Saturday is the day on which everybody drives to town.
+	const float Day = State && State->GetWeekday() == 6 && Hour > 8.f && Hour < 19.f ? 1.25f : 1.f;
+	return Place * Time * Day * (1.f - 0.35f * Wet) * (1.f - 0.85f * Soil);
 }
 
 bool UBCTrafficSubsystem::AddCar(int32 Lane, float Distance)

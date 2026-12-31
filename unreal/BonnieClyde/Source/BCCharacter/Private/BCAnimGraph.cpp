@@ -40,6 +40,8 @@ namespace
 	constexpr float SlowestStep = 0.7f;
 	/** The seat of enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
 	const FVector ClipSeat(12.0, 121.0, 82.0);
+	/** The same of climb_down, from the bench of a wagon. */
+	const FVector ClipBench(0.0, 125.0, 179.0);
 
 	const int32 ArmChains[2][4] =
 	{
@@ -474,13 +476,23 @@ void FBCLocomotionNode::Choose()
 	case EBCPoseMode::Seat:
 		switch (Frame->SeatPose)
 		{
-		case EBCSeatPose::Drive: Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
+		case EBCSeatPose::Drive:
+			if (Frame->bTeam && Has(TEXT("wagon_drive")))
+			{
+				const float Pull = Has(TEXT("wagon_stop")) ? Frame->ReinPull : 0.f;
+				const bool bFlick = Frame->bReinFlick && Has(TEXT("wagon_go"));
+				Want(TEXT("wagon_go"), bFlick ? 1.f : 0.f);
+				Want(TEXT("wagon_stop"), bFlick ? 0.f : Pull);
+				Want(TEXT("wagon_drive"), bFlick ? 0.f : 1.f - Pull);
+				break;
+			}
+			Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
 		case EBCSeatPose::Stand: Want(TEXT("idle"), 1.f); break;
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;
 		// In a car the legs reach ahead, the floor is close below the seat.
-		default: Want(Has(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit"), 1.f); break;
+		default: Want(Frame->bTeam && Has(TEXT("wagon_sit")) ? TEXT("wagon_sit") : Has(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit"), 1.f); break;
 		}
 		break;
 	case EBCPoseMode::Down: Want(Frame->Speed > 10.f && Has(TEXT("crawl")) ? TEXT("crawl") : TEXT("down"), 1.f); break;
@@ -618,8 +630,9 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 		// Getting in runs away from the origin to the seat, getting out from the seat behind it to the origin. The nose of the car is on the
 		// left of somebody who faces the left door.
 		const double Ahead = Board.bLeaving ? -1.0 : 1.0;
-		const FVector Made(ClipSeat.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, ClipSeat.Y * Ahead, ClipSeat.Z);
-		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / ClipSeat.Y, 0.0, 1.0));
+		const FVector& From = Board.bFromBench ? ClipBench : ClipSeat;
+		const FVector Made(From.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, From.Y * Ahead, From.Z);
+		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / From.Y, 0.0, 1.0));
 		Now.SetLocation(FMath::Lerp(Raw * Size, Raw + Board.Seat - Made, Share));
 		Now = Now * Board.ToComponent;
 	}

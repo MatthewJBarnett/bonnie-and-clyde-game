@@ -1707,7 +1707,11 @@ void ABCCharacter::StartBoard(float Age)
 	const EBCSeatRole Role = Vehicle->GetSeatRole(ClipRep.VehicleSeat);
 	const double Way = FVector::Dist2D(DoorAt.GetLocation(), SeatAt);
 	const double Height = SeatAt.Z - DoorAt.GetLocation().Z;
-	if ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0)
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
+	const FName ClimbClip = Name.EndsWith(TEXT("_r")) ? FName(TEXT("climb_down_r")) : FName(TEXT("climb_down_l"));
+	// From the bench of a wagon there is a clip of its own; up it goes without one.
+	const bool bFromBench = bLeaving && Vehicle->IsTeam() && Set && Set->Find(ClimbClip) && Way > 70.0 && Way < 240.0 && Height < 230.0;
+	if (!bFromBench && ((Role != EBCSeatRole::Driver && Role != EBCSeatRole::Passenger) || Way < 95.0 || Way > 230.0 || Height < 50.0 || Height > 128.0))
 	{
 		// Saddles, truck beds and running boards are not reached through a car door.
 		EndBoard();
@@ -1716,7 +1720,8 @@ void ABCCharacter::StartBoard(float Age)
 	Board.bActive = true;
 	Board.bLeaving = bLeaving;
 	Board.bLeftSide = !Name.EndsWith(TEXT("_r"));
-	Board.Clip = ClipRep.Clip;
+	Board.Clip = bFromBench ? ClimbClip : ClipRep.Clip;
+	Board.bFromBench = bFromBench;
 	Board.Vehicle = ClipRep.Vehicle.Get();
 	Board.Seat = ClipRep.VehicleSeat;
 	// The latency itself is not worth skipping frames for.

@@ -165,6 +165,14 @@ public:
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const = 0;
 	/** The driver sits high above the floor, as on a tractor. */
 	virtual bool HasHighSeat() const { return false; }
+	/** Drawn by horses or mules: the driver sits on a bench and holds reins instead of a wheel. */
+	virtual bool IsTeam() const
+	{
+		FTransform Hub;
+		float Radius = 0.f;
+		float Degrees = 0.f;
+		return HasHighSeat() && !GetSteeringWheel(Hub, Radius, Degrees);
+	}
 	/** Where the driver's hands go. World space. */
 	virtual FTransform GetWheelGrip(bool bLeft) const = 0;
 	/** The steering wheel as it is drawn now, world space: the hub, Y to the right of the driver, Z to the upper edge of the rim; how far it is turned to the right. False for handlebars. */

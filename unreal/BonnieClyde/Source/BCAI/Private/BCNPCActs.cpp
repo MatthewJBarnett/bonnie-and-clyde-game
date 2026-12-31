@@ -46,6 +46,10 @@ namespace
 		{ TEXT("dance"), TEXT("dance"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("dig"), TEXT("dig"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("plow"), TEXT("dig"), NoAct, NoAct, NoAct, EBCActHold::None },
+		// At its head on its left side, facing its neck, at the rail.
+		{ TEXT("horse_hold"), TEXT("hold_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
+		{ TEXT("horse_pet"), TEXT("pet_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
+		{ TEXT("hitch"), TEXT("hitch_horse"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("guard"), TEXT("guard"), NoAct, NoAct, NoAct, EBCActHold::None },
 		{ TEXT("beg"), TEXT("beg_"), NoAct, NoAct, NoAct, EBCActHold::None },
 	};

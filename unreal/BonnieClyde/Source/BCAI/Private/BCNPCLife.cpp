@@ -217,6 +217,25 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	}
 }
 
+FName FBCNPCLife::ChooseRein(const IBCVehicleInterface& Wagon, double Now)
+{
+	FBCVehicleReadout Readout;
+	Wagon.GetReadout(Readout);
+	const float Going = FMath::Abs(Readout.Speed);
+	const float Passed = static_cast<float>(FMath::Clamp(Now - TeamAsked, 0.001, 0.5));
+	if (TeamSpeed < 25.f && Going >= 25.f && Now > FlickUntil + 2.0)
+	{
+		FlickUntil = Now + 0.85;
+	}
+	if (Going > 15.f && (Going - TeamSpeed) / Passed < -110.f)
+	{
+		PullUntil = Now + 0.5;
+	}
+	TeamSpeed = Going;
+	TeamAsked = Now;
+	return Now < FlickUntil ? TEXT("wagon_go") : Now < PullUntil ? TEXT("wagon_stop") : TEXT("wagon_drive");
+}
+
 FName FBCNPCLife::FitToPlace(const ABCNPCCharacter& Me, FName Word)
 {
 	const double Now = Me.GetWorld()->GetTimeSeconds();

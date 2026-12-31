@@ -249,6 +249,12 @@ void UBCAIWorldComponent::NoticeVoice(AActor* Speaker, float Seconds)
 	}
 }
 
+FBCBangHeard* UBCAIWorldComponent::GetBangs()
+{
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	return People ? &People->Bangs : nullptr;
+}
+
 void UBCAIWorldComponent::ReportStimulus(const FBCAIStimulus& Stimulus)
 {
 	if (UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>())

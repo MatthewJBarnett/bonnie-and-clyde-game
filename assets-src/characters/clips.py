@@ -366,13 +366,16 @@ def shrug(t, T):
     def arms(p, t, b): [p.hand(k, (p.P['upper_arm' + k] + A(.085 * m, -.05, -.53)) * (1 - u) + (p.P['chest'] + A(.27 * m, -.27, .0)) * u, (.5 * m, .6, -1), D=_mixD(p.D['chest'], grip(k, A(.45 * m, -1, .1), A(.9 * m, .3, .15)), u) if u > .02 else None, curl=16) for k, m in S2]
     return _idle(t, T, arms=arms, look=8 * u)
 # ---- horses: the bench of a farm wagon with the reins, the bridle, the neck, the rail
-def _bench(t, T, pull=0., flick=0., look=0.):
-    """on a high bench, feet apart on the footboard. pull 0..1: reins to the belly, back straight. flick: hands up, and down with a snap"""
-    b = breathe(t, T, 1); p = Pose((0, 0, SEAT + .085 - body().o['hips'][2]), rx(-6 - 12 * pull)); p.trunk(rx(7 - 6 * pull), rx(9 + b - 5 * pull), look=rz(look) @ rx(4 + 3 * pull)); [p.foot(k, (.17 * m, -.50 - .05 * pull), -6 * pull, 9 * m, pole=(.25 * m, -.3, 1)) for k, m in S2]; h = p.P['hips']
+def _bench(t, T, pull=0., flick=0., look=0., rest=False):
+    """on a high bench, feet apart on the footboard; the hips where they are when standing, as in all clips for seats. pull 0..1: reins to the belly, back straight. flick: hands up, and down with a snap"""
+    b = breathe(t, T, 1); p = Pose((0, 0, 0), rx(-6 - 12 * pull)); p.trunk(rx(7 - 6 * pull), rx(9 + b - 5 * pull), look=rz(look) @ rx(4 + 3 * pull)); h = p.P['hips']; [p.leg(k, h + A(.17 * m, -.40 - .05 * pull, -.46), rz(9 * m) @ rx(-6 * pull), pole=(.25 * m, -.3, 1)) for k, m in S2]
+    if rest: return _laps(p)
     for k, m in S2: p.hand(k, h + A((.105 - .02 * pull) * m, -.40 + .19 * pull - .06 * flick, .20 + .06 * pull + .15 * flick + .006 * b * m), (.8 * m, .55, -.7), D=grip(k, A(-.28 * m, -1, .10 + .25 * pull + .45 * flick), A(-.15 * m, .15 + .1 * pull, 1)), curl=(60, 74, 44))
     return p
 @clip(6.)
 def wagon_drive(t, T): return _bench(t, T, .05 + .05 * math.sin(2 * math.pi * t / T), look=key(t, (0, 0), (1.6, 3), (2.3, 26), (3.1, 24), (3.8, -4), (4.6, -14), (6, 0)))
+@clip(6.)
+def wagon_sit(t, T): return _bench(t, T, look=key(t, (0, 0), (1.2, -20), (2.6, -28), (3.6, 6), (5, 12), (6, 0)), rest=True)
 @clip(1.0, False)
 def wagon_go(t, T): return _bench(t, 6., .05, key(t, (0, 0), (.24, 1), (.36, -.45), (.52, .55), (.64, -.35), (1.0, 0)))
 @clip(3.)
@@ -381,7 +384,7 @@ def _climb_down(t, s): # from the bench, the wagon behind: over the wheel's hub 
     A_, B_ = ('_l', '_r') if s > 0 else ('_r', '_l') # the outer foot goes first
     def sit():
         p = Pose((0, 1.25, 1.79 - body().o['hips'][2]), rz(-86 * s) @ rx(-4)); p.trunk(rz(-80 * s) @ rx(5) @ rz(80 * s), rz(-80 * s) @ rx(6) @ rz(80 * s), look=rz(-40 * s) @ rx(8)); h = p.P['hips']; R = rz(-86 * s)
-        for k, m in S2: p.leg(k, h + R @ A(.14 * m, -.42, -.38), R, pole=R @ A(.2 * m, -.4, 1)); p.hand(k, h + R @ A(.16 * m, -.32, .14), R @ A(.6 * m, .6, -.6), curl=40)
+        for k, m in S2: p.leg(k, h + R @ A(.14 * m, -.42, -.38), R, pole=R @ A(.2 * m, -.4, 1)); p.hand(k, h + R @ A(.22 * m, -.38, .22), R @ A(.6 * m, .6, -.6), curl=40)
         return p
     def edge():
         p = Pose((0, .86, 1.60 - body().o['hips'][2]), rz(-14 * s) @ rx(26)); p.trunk(rx(16), rx(14), look=rx(34)); h = p.P['hips']; m = 1 if s > 0 else -1
@@ -389,9 +392,9 @@ def _climb_down(t, s): # from the bench, the wagon behind: over the wheel's hub 
     def hub():
         p = Pose((0, .47, 1.24 - body().o['hips'][2]), rx(20)); p.trunk(rx(12), rx(12), look=rx(30)); h = p.P['hips']; m = 1 if s > 0 else -1
         p.leg(A_, A(.11 * m, .12, .46), rx(26), pole=(.2 * m, -1, .3)); p.leg(B_, A(-.12 * m, .42, .66), rx(22), pole=(-.3 * m, -1, .4)); p.hand(B_, A(-.28 * m, .86, 1.44), (-.7 * m, .7, .1), curl=40); return p.hand(A_, h + A(.32 * m, -.16, .12), (.8 * m, .6, -.4), curl=18)
-    def land():
-        p = Pose((0, .10, -.20), rx(17)); p.trunk(rx(12), rx(10), look=rx(14)); p.foot('_l', (.12, -.06), 6, 9, pole=(.25, -1, .1)); p.foot('_r', (-.12, .02), 10, -9, pole=(-.25, -1, .1)); [hang(p, k, .14, .13, .30, curl=26) for k, m in S2]; return p
-    return chain(t, (0, sit()), (.36, edge()), (.70, hub()), (.96, land(), 1.4), (1.40, _idle(0, 6)))
+    def land(q=1.):
+        p = Pose((0, .10 * q, -.012 - .19 * q), rx(17 * q)); p.trunk(rx(12 * q), rx(2 + 8 * q), look=rx(2 + 12 * q)); p.foot('_l', (.115, -.015 - .045 * q), 6 * q, 9, pole=(.25, -1, .1)); p.foot('_r', (-.115, .01), 10 * q, -9, pole=(-.25, -1, .1)); [hang(p, k, .14 * q, .01 + .12 * q, .12 + .18 * q, curl=26) for k, m in S2]; return p
+    return land(1 - sm((t - .96) / .40)) if t > .96 else chain(t, (0, sit()), (.36, edge()), (.70, hub()), (.96, land(), 1.4))
 @clip(1.4, False)
 def climb_down_l(t, T): return _climb_down(t, 1)
 @clip(1.4, False)

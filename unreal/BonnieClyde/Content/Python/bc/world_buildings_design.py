@@ -126,8 +126,11 @@ def privy(**more):
     return B(1.25, 1.25, [(2.4, 'wc')], **{**dict(prefab='outhouse', enter=False, use='privy', lamps='off', back=False, plinth=0.0), **more})
 
 
-def church(w, d, **more):
-    return B(w, d, [(U, X((2.5, 'hall:vestibule'), (-1, 'nave'), (3.75, Y((-1, 'office:vestry'), (-1, 'store')))))], **{**dict(entry=dict(room='vestibule', kind='double'), wall='clap', roof='gable', tint='white', steeple=True, use='church', hours=(6, 21), lamps='church',
+def church(w, d, cellar=None, **more):
+    """cellar: the name of a room under the nave, with a ladder down from the vestry."""
+    if cellar:
+        more['cellar'] = (2.6, X((-1, 'store:Under the Nave'), (6.25, 'cellar:' + cellar), (3.75, Y((-1, 'store'), (2.5, 'ladder')))))
+    return B(w, d, [(U, X((2.5, 'hall:vestibule'), (-1, 'nave'), (3.75, Y((-1, 'office:vestry'), (2.5, 'ladder') if cellar else (-1, 'store')))))], **{**dict(entry=dict(room='vestibule', kind='double'), wall='clap', roof='gable', tint='white', steeple=True, use='church', hours=(6, 21), lamps='church',
                                                                                                                               doors=[('vestibule', 'nave', dict(kind='wide', at=0.5))], shopfront=False, plinth=0.6), **more})
 
 
@@ -207,7 +210,8 @@ def dallas_theatre(lot):
     w, d = fit(lot['w'], 17.5), fit(lot['d'], 27.5)
     ground = X((5, Y((2.5, 'stairb'), (-1, 'lobby:Foyer'), (2.5, 'booth:tickets'))), (-1, 'auditorium:House'), (2.5, Y((-1, 'dressing:Dressing Room'), (-1, 'storage:Scene Store'))))
     above = X((5, Y((2.5, 'stairb'), (-1, 'booth:projection'), (3.75, 'office:Manager'))), (1.25, 'hall:gallery'), (-1, 'closet:roof void'))
-    return B(w, d, [(G, ground), (U, above)], entry=dict(room='Foyer', kind='double'), doors=[('Foyer', 'House', dict(kind='wide', at=0.5)), ('House', 'stair', dict(optional=True))], wall='brick', brick='brick_buff', roof='flat', parapet='cornice_grand', use='theatre', hours=(12, 24), lamps='bar',
+    below = (2.8, X((5, Y((2.5, 'stairb'), (-1, 'store:Poster Store'))), (-1, 'cellar:Stage Cellar')))
+    return B(w, d, [(G, ground), (U, above)], cellar=below, entry=dict(room='Foyer', kind='double'), doors=[('Foyer', 'House', dict(kind='wide', at=0.5)), ('House', 'stair', dict(optional=True))], wall='brick', brick='brick_buff', roof='flat', parapet='cornice_grand', use='theatre', hours=(12, 24), lamps='bar',
              marquee='PALACE', sign=('blade_neon', 'PALACE'), shopfront=False, blind=True, fire_escape=True)
 
 
@@ -506,7 +510,7 @@ def docks(lot):
 
 
 def tabernacle(lot):
-    return dict(parts=[('', 0, 0, 0, church(12.5, 22.5, wall='shack', steeple=False, name='Prairie Tabernacle', owner='josiah_pike', roof='gable', wear=0.6, sign=('board', 'PRAIRIE TABERNACLE'), cross=True, power=False, entry=dict(room='vestibule', kind='barn')))], yard=[('dust_drift_wall', 3, 7.6, 90), ('bench_wood', 12.8, -5, 0), ('bell_post', 13, 6, 0)])
+    return dict(parts=[('', 0, 0, 0, church(12.5, 22.5, cellar='Storm Cellar', wall='shack', steeple=False, name='Prairie Tabernacle', owner='josiah_pike', roof='gable', wear=0.6, sign=('board', 'PRAIRIE TABERNACLE'), cross=True, power=False, entry=dict(room='vestibule', kind='barn')))], yard=[('dust_drift_wall', 3, 7.6, 90), ('bench_wood', 12.8, -5, 0), ('bell_post', 13, 6, 0)])
 
 
 def ghost_town(lot):
@@ -534,7 +538,7 @@ def lumber(lot):
 
 
 def cement(lot):
-    kiln = B(20, 15, [(G, X((-1, 'warehouse:cement'), (5, Y((2.5, 'stairf'), (-1, 'work:Kiln Control'), (3.75, 'office:Foreman'))))), (G, X((-1, 'warehouse:Conveyor Floor'), (5, Y((2.5, 'stairf'), (-1, 'store')))))], entry=[dict(kind='dock', at=0.15), dict(at=0.6)], use='mill', name='Trinity Cement Works', wall='corr', roof='gable', lamps='always', sign=('painted', 'TRINITY PORTLAND CEMENT'), shopfront=False, window='w3', plinth=0.1)
+    kiln = B(20, 15, [(G, X((-1, 'warehouse:cement'), (5, Y((2.5, 'stairf'), (-1, 'work:Kiln Control'), (3.75, 'office:Foreman'))))), (G, X((-1, 'warehouse:Conveyor Floor'), (5, Y((2.5, 'stairf'), (-1, 'store')))))], entry=[dict(kind='dock', at=0.15), dict(at=0.6)], use='mill', name='Trinity Cement Works', cellar=(3.0, X((-1, 'cellar:Kiln Cellar'), (5, Y((2.5, 'stairf'), (-1, 'store'))))), wall='corr', roof='gable', lamps='always', sign=('painted', 'TRINITY PORTLAND CEMENT'), shopfront=False, window='w3', plinth=0.1)
     return dict(parts=[('', 2, -10, 0, kiln), ('gate_office', 18, 14, 0, B(6.25, 7.5, [(H, X((-1, 'office:Pay Office'), (2.5, Y((-1, 'guard'), (2.5, 'wc')))))], name='Gate Office', use='office', wall='brick', brick='brick_white', roof='flat', parapet='plain', lamps='always', bars=True)), ('bag_store', -8, 14, 0, warehouse(10, 12.5, goods='cement', wall='corr', roof='gable', name='Bag Store'))],
                 yard=[('kiln_rotary', -13, -8, 90), ('smokestack', -17, -18, 0), ('silo_concrete', -18, 2, 0), ('silo_concrete', -18, 9.5, 0), ('sack_stack', 4, 5.5, 0), ('rail_narrow', 13.5, -4, 0), ('mine_cart', 13.5, 1, 0)])
 
@@ -655,7 +659,7 @@ NAMED = dict(
     dallas_garage=dallas_garage, dallas_speakeasy=dallas_speakeasy, dallas_pawn=dallas_pawn, dallas_armory=lambda l: armoury(fit(l['w'], 32.5), fit(l['d'], 28.75), 'State Guard Armory'), dallas_hospital=dallas_hospital, dallas_court=dallas_court, dallas_jazz=dallas_jazz,
     dallas_barber=dallas_barber, dallas_market=dallas_market, dallas_boxing=dallas_boxing, dallas_mansion=dallas_mansion,
     barrow_station=barrow_station, parker_house=parker_house, wd_camp=wd_camp,
-    west_dallas_store=lambda l: shop(fit(l['w'] - 2, 10), fit(l['d'] - 4, 13.75), 'shop:grocery', 2, 'flat', owner='nell_ortega', hours=(6, 21), wall='clap', tint='green_old', roof='flat', false_front=True, sign=('painted', 'EAGLE FORD GROCERY'), porch=2.5, storey=H, ground_height=U, plinth=0.3, wear=0.5),
+    west_dallas_store=lambda l: shop(fit(l['w'] - 2, 10), fit(l['d'] - 4, 13.75), 'shop:grocery', 2, 'flat', cellar='cellar:Flour Cellar', owner='nell_ortega', hours=(6, 21), wall='clap', tint='green_old', roof='flat', false_front=True, sign=('painted', 'EAGLE FORD GROCERY'), porch=2.5, storey=H, ground_height=U, plinth=0.3, wear=0.5),
     west_dallas_church=lambda l: church(8.75, 20, name='Eagle Ford Chapel', owner='eli_greer', wear=0.4, sign=('board', 'EAGLE FORD CHAPEL')), west_dallas_scrap=lambda l: scrapyard('Cement City Scrapyard', 'tully_banks'),
     grapevine_store=lambda l: shop(fit(l['w'] - 2, 10), 15, 'shop:general', 2, 'flat', hours=(7, 19), wall='clap', tint='white_old', roof='gable', porch=2.5, storey=H, ground_height=U, plinth=0.4, sign=('painted', 'GENERAL STORE'), wear=0.4),
     grapevine_bank=lambda l: bank(12.5, 15, 'Home Bank of Grapevine', wall='brick', brick='brick_red'),
@@ -667,7 +671,7 @@ NAMED = dict(
     gibsland_cafe=lambda l: shop(fit(l['w'] - 2, 10), 15, 'cafe', 1, owner='rosa_canfield', hours=(6, 21), lamps='bar', wall='clap', tint='cream', roof='gable', porch=2.5, sign=('board', "ROSA'S CAFE"), ground_height=U, plinth=0.4, wear=0.35),
     gibsland_bank=lambda l: bank(10, 13.75, 'Bienville Parish Bank', wall='brick', brick='brick_red'),
     gibsland_store=lambda l: shop(fit(l['w'], 12.5), 17.5, 'shop:feed', 2, 'rooming', hours=(6, 19), wall='clap', tint='green_old', roof='gable', porch=2.5, sign=('painted', 'FEED & MERCANTILE'), storey=H, ground_height=U, plinth=0.6, wear=0.5, cellar=True),
-    gibsland_church=lambda l: church(10, 21.25, name='Mount Zion Church', owner='sister_odessa', sign=('board', 'MOUNT ZION CHURCH')),
+    gibsland_church=lambda l: church(10, 21.25, cellar='Church Cellar', name='Mount Zion Church', owner='sister_odessa', sign=('board', 'MOUNT ZION CHURCH')),
     cole_house=lambda l: dict(parts=[('', 2, 0, 0, bungalow(8.75, 11.25, name='John Averill House', owner='john_cole', tint='white_old', wear=0.6, power=False, use='safehouse')), ('shed', -8.6, 7, 0, shed(5, 6.25, 'barn', name='Wagon Shed', entry=dict(kind='barn'))), ('privy', -11, -6, 0, privy())], yard=[('well', -7, -2, 0), ('wood_pile', -5.6, -7, 0), ('porch_swing', 9, 2.5, 0), ('fence_rail', 11.6, 5, 0), ('fence_rail', 11.6, 8, 0), ('fence_rail', 11.6, -5, 0), ('fence_rail', 11.6, -8, 0)]),
     methvin_farm=lambda l: farm('methvin', 'ivy_methvin', 'Methvin Farm', 0.6, lot=l), shreveport_docks=docks, shreveport_fence=lambda l: scrapyard('Bayou Salvage', None), bayou_camp=trappers,
     pritchard_farm=lambda l: farm('pritchard', None, 'Salt Fork Farm', 0.4, lot=l), stringtown_dance=dance_platform, stringtown_jail=jail, hot_springs=bathhouse,
@@ -676,8 +680,8 @@ NAMED = dict(
     boise_store=lambda l: shop(fit(l['w'], 12.5), 17.5, 'shop:general', 2, 'flat', owner='clem_yoder', hours=(8, 18), wall='clap', tint='white_old', roof='flat', false_front=True, sign=('painted', 'CIMARRON MERCANTILE'), porch=2.5, storey=H, ground_height=U, wear=0.7, plinth=0.3, cellar=True),
     boise_bank=lambda l: bank(12.5, 17.5, 'Cimarron State Bank', 2, owner='silas_crane', wall='stone'),
     boise_hotel=lambda l: B(fit(l['w'], 17.5), fit(l['d'], 21.25), [(G, X((-1, Y((-1.4, 'lobby'), (-1, 'dining:Dining Room'))), (3.75, Y((-1, 'office:Desk Clerk'), (-1, 'kitchen:hotel'))), (1.25, 'hall:back hall'), rear(Y((-1, 'storage'), (3.75, 'bath'))))), (U, X((-1, Y((-1, 'bed'), (-1, 'bed'), (1.25, 'landing'), (-1, 'bed'))), (3.75, Y((-1, 'bed'), (1.25, 'landing'), (-1, 'bed'))), (1.25, 'hall:corridor'), rear(Y((-1, 'bed'), (3.75, 'bath')))))],
-                               entry=dict(room='lobby', kind='double'), doors=[('lobby', 'back hall', dict(optional=True))], use='hotel', name='Crystal Hotel', lamps='always', wall='brick', brick='brick_buff', sign=('painted', 'CRYSTAL HOTEL'), wear=0.6, fire_escape=True, awning=True, phone_line=True),
-    boise_church=tabernacle, dust_farm=lambda l: farm('dust', None, 'Abandoned Dust Farm', 0.95, dead=True, lot=l), relief_camp=relief, enid_armory=lambda l: armoury(32.5, 26.25, 'National Guard Armory'), enid_airfield=lambda l: airfield('Enid Airfield', 'wes_tolliver', 'Tolliver'),
+                               entry=dict(room='lobby', kind='double'), doors=[('lobby', 'back hall', dict(optional=True))], cellar=(2.8, X((-1, 'cellar:Coal Cellar'), rear('store'))), use='hotel', name='Crystal Hotel', lamps='always', wall='brick', brick='brick_buff', sign=('painted', 'CRYSTAL HOTEL'), wear=0.6, fire_escape=True, awning=True, phone_line=True),
+    boise_church=tabernacle, dust_farm=lambda l: farm('dust', None, 'Abandoned Dust Farm', 0.95, dead=True, lot=l, cellar=(2.6, X((-1, 'cellar:Root Cellar'), (5, Y((2.5, 'store:Shelves'), (2.5, 'stairf'), (-1, 'store:Coal')))))), relief_camp=relief, enid_armory=lambda l: armoury(32.5, 26.25, 'National Guard Armory'), enid_airfield=lambda l: airfield('Enid Airfield', 'wes_tolliver', 'Tolliver'),
     kansas_grain=grain, kansas_racetrack=racetrack, joplin_hideout=joplin_hideout, joplin_bank=lambda l: bank(fit(l['w'], 15), fit(l['d'], 18.75), 'Miners State Bank', 3, wall='stone', cellar=(2.8, X((-1, 'cellar'), (3.75, 'hall:cellar passage'), rear('vault:Ore Vault')))),
     joplin_jeweler=lambda l: shop(fit(l['w'], 10), fit(l['d'], 17.5), 'shop:jeweler', 2, 'offices', hours=(9, 18), wall='brick', brick='brick_buff', sign=('blade_neon', 'JEWELERS'), bars=True, cellar='hidden:Strong Room'),
     joplin_police=lambda l: police(fit(l['w'], 15), 16.25, 'Joplin Police Station', 3, owner='orrin_maddox'), joplin_station=lambda l: depot(35, 15, 'Joplin Depot'), joplin_saloon=joplin_saloon,

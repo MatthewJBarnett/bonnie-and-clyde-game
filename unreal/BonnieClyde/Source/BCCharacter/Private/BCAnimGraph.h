@@ -37,6 +37,8 @@ struct FBCBoardFrame
 	float Time = 0.f;
 	/** Door point, turned like the mesh, to component space. */
 	FTransform ToComponent = FTransform::Identity;
+	/** Down from a wagon: made for a higher seat, farther from the ground beside it. */
+	bool bFromBench = false;
 	/** Hip point of the seat in the space of the door point. */
 	FVector Seat = FVector::ZeroVector;
 };
@@ -50,6 +52,10 @@ struct FBCAnimFrame
 	EBCHoldStance Stance = EBCHoldStance::None;
 	EBCSeatPose SeatPose = EBCSeatPose::Passenger;
 	bool bHighSeat = false;
+	/** On the bench of a wagon: reins instead of a wheel. Pull: to the belly, 0 to 1. */
+	bool bTeam = false;
+	bool bReinFlick = false;
+	float ReinPull = 0.f;
 	EBCTraverse Traverse = EBCTraverse::None;
 	float TraverseAlpha = 0.f;
 

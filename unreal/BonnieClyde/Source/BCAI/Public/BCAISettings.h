@@ -110,6 +110,7 @@ class BCAI_API UBCAISettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
+	UBCAISettings();
 	virtual FName GetCategoryName() const override { return TEXT("Game"); }
 	static const UBCAISettings& Get() { return *GetDefault<UBCAISettings>(); }
 	/** 1, or less while this computer is too slow: part of the usual traffic and passers-by. bc.AI.Share, set by BCFrameKeeper. */
@@ -130,7 +131,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 120.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 80.f;
 	/** Towns that are livelier or emptier than the others: people per kilometre of pavement. Counted with the plan of the crowd, see docs/unreal/ai.md. */
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") TMap<FName, float> PeoplePerKm = { { FName(TEXT("grapevine")), 124.f }, { FName(TEXT("kilgore")), 110.f }, { FName(TEXT("boise_city")), 45.f } };
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") TMap<FName, float> PeoplePerKm;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CountryPeoplePerKm = 1.5f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 4200;
 	/** Passers-by within this distance of a player on foot become full characters. */

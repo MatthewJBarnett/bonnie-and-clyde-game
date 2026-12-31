@@ -720,10 +720,12 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		}
 		const FVector Way = (Ahead.Position - Person->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
 		const double Length = Way.Size();
-		if (Here.Speed <= 0.f && Length < 45.0)
+		const TArray<FBCStreetSpot>& Spots = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots();
+		// A bench keeps the body away from its middle.
+		const bool bBench = Spots.IsValidIndex(Here.Spot) && Spots[Here.Spot].Kind == EBCSpotKind::Sit;
+		if (Here.Speed <= 0.f && Length < (bBench ? 110.0 : 45.0))
 		{
 			TurnTo(Here.Yaw, DeltaTime);
-			const TArray<FBCStreetSpot>& Spots = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots();
 			if (Spots.IsValidIndex(Here.Spot))
 			{
 				const EBCSpotKind Kind = Spots[Here.Spot].Kind;

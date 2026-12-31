@@ -900,7 +900,8 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 				}
 				Motion.Yaw = bWasVisible ? FMath::FInterpTo(Motion.Yaw, Motion.Yaw + FMath::FindDeltaAngleDegrees(Motion.Yaw, Sample.Yaw), StepTime, 7.f) : Sample.Yaw;
 				Motion.Position = Sample.Position;
-				if (Motion.bGroundKnown)
+				// Whoever sits has the floor under the bench from the file: a look from above would find the seat.
+				if (Motion.bGroundKnown && Sample.Clip != static_cast<uint8>(EBCCrowdClip::Sit))
 				{
 					Motion.Position.Z = Motion.GroundZ;
 				}
@@ -1086,6 +1087,10 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 	if (!GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->SnapToGround(Ground))
 	{
 		return nullptr;	// Nothing is loaded there to stand on.
+	}
+	if (Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit))
+	{
+		Ground.Z = Sample.Position.Z;
 	}
 	Spawn.Transform = FTransform(FRotator(0.0, Sample.Yaw, 0.0), Ground);
 	Spawn.Look = Population->Looks.IsValidIndex(Resident.Look) ? Population->Looks[Resident.Look].Id : FName(TEXT("man_town"));

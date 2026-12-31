@@ -189,6 +189,9 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.SeatPose = Seat.Pose;
 	const IBCVehicleInterface* DrivenCar = Seat.Pose == EBCSeatPose::Drive ? Cast<IBCVehicleInterface>(Seat.Vehicle.Get()) : nullptr;
 	F.bHighSeat = DrivenCar && DrivenCar->HasHighSeat();
+	const IBCVehicleInterface* Wagon = Mode == EBCPoseMode::Seat ? Cast<IBCVehicleInterface>(Seat.Vehicle.Get()) : nullptr;
+	F.bTeam = Wagon && Wagon->IsTeam();
+	HoldReins(F.bTeam && DrivenCar ? DrivenCar : nullptr, DeltaSeconds);
 	F.Stance = Person->GetHoldStance();
 	F.Traverse = Person->GetTraverseKind();
 	F.TraverseAlpha = Person->GetTraverseAlpha();
@@ -363,7 +366,9 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	if (Person.IsDrivingVehicle())
 	{
 		const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get());
-		if (Vehicle && !TurnWheel(Person, FMath::Max(0.001f, GetDeltaSeconds())))
+		// The clips hold the reins; without them the hands go where the vehicle says, as before.
+		const bool bReins = F.bTeam && F.AnimSet && F.AnimSet->Find(TEXT("wagon_drive"));
+		if (Vehicle && !bReins && !TurnWheel(Person, FMath::Max(0.001f, GetDeltaSeconds())))
 		{
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
@@ -564,6 +569,7 @@ void UBCAnimInstance::FindBoard(const ABCCharacter& Person)
 	F.Board.Clip = Board.Clip;
 	F.Board.bLeaving = Board.bLeaving;
 	F.Board.bLeftSide = Board.bLeftSide;
+	F.Board.bFromBench = Board.bFromBench;
 	F.Board.Time = static_cast<float>(Now - Board.Start);
 	F.Board.ToComponent = Board.bLeaving ? FTransform::Identity : Point.GetRelativeTransform(ToWorld);
 	F.Board.Seat = Point.InverseTransformPosition(Vehicle->GetSeatTransform(Board.Seat).GetLocation());
@@ -679,11 +685,31 @@ bool UBCAnimInstance::TurnWheel(const ABCCharacter& Person, float DeltaSeconds)
 	return true;
 }
 
+void UBCAnimInstance::HoldReins(const IBCVehicleInterface* Wagon, float DeltaSeconds)
+{
+	FBCAnimFrame& F = *Frame;
+	float Going = 0.f;
+	if (Wagon)
+	{
+		FBCVehicleReadout Readout;
+		Wagon->GetReadout(Readout);
+		Going = FMath::Abs(Readout.Speed);
+	}
+	// Seen from the wagon alone, so it is right for everybody else's driver too: off with a flick, slower with a pull.
+	const float Change = Wagon ? (Going - TeamSpeed) / FMath::Max(DeltaSeconds, 0.001f) : 0.f;
+	FlickLeft = Wagon && TeamSpeed < 25.f && Going >= 25.f && FlickLeft < -2.f ? 0.85f : FMath::Max(-10.f, FlickLeft - DeltaSeconds);
+	TeamSpeed = Going;
+	const float Wanted = Wagon && Going > 15.f && Change < -60.f ? FMath::GetMappedRangeValueClamped(FVector2f(60.f, 260.f), FVector2f(0.35f, 1.f), -Change) : 0.f;
+	ReinPull = FMath::FInterpTo(ReinPull, Wanted, DeltaSeconds, Wanted > ReinPull ? 7.f : 2.2f);
+	F.ReinPull = ReinPull < 0.02f ? 0.f : ReinPull;
+	F.bReinFlick = FlickLeft > 0.f;
+}
+
 void UBCAnimInstance::WatchGears(const ABCCharacter& Person, float DeltaSeconds)
 {
 	FBCAnimFrame& F = *Frame;
 	F.GearWeight = 0.f;
-	const IBCVehicleInterface* Vehicle = F.bNear && F.SeatPose == EBCSeatPose::Drive && Person.IsDrivingVehicle() ? Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get()) : nullptr;
+	const IBCVehicleInterface* Vehicle = F.bNear && !F.bTeam && F.SeatPose == EBCSeatPose::Drive && Person.IsDrivingVehicle() ? Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get()) : nullptr;
 	if (!Vehicle)
 	{
 		LastGear = 0;

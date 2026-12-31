@@ -10023,7 +10023,7 @@
    {
     "type": "photograph",
     "key": "crisp",
-    "objective": "Photograph the man in good shoes while he is hiring",
+    "objective": "Photograph Mr. Crisp while he hires Teddy Wicks",
     "say": [
      [
       "crisp",
@@ -10310,7 +10310,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Have a word with Mr. Crisp",
+    "objective": "Hold Mr. Crisp at gunpoint",
     "say": [
      [
       "clyde",
@@ -10361,9 +10361,9 @@
      "dz": 4,
      "layer": "roof"
     },
-    "prompt": "Hang your whole weight on the minute hand",
+    "prompt": "Hold back the minute hand",
     "hold": 7,
-    "objective": "One minute to eleven. Hold it there",
+    "objective": "Keep the clock from striking eleven",
     "music": "tension",
     "say": [
      [
@@ -10388,7 +10388,7 @@
    {
     "type": "wait",
     "seconds": 9,
-    "objective": "Hold on. Let them argue",
+    "objective": "Keep holding the clock hand",
     "spawn": [
      {
       "key": "crisp",
@@ -10422,7 +10422,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Mr. Crisp is standing under the clock, looking up. Come down on him",
+    "objective": "Mr. Crisp is under the clock. Jump down and hold him at gunpoint",
     "say": [
      [
       "crisp",
@@ -10473,7 +10473,7 @@
      "rent_b",
      "rent_c"
     ],
-    "objective": "Stop the rented deputies",
+    "objective": "Stop the deputies before they kill the three men",
     "heat": 1,
     "music": "shootout",
     "checkpoint": true,
@@ -10497,7 +10497,7 @@
    {
     "type": "hold_up",
     "key": "crisp",
-    "objective": "Catch Crisp before he reaches the car",
+    "objective": "Catch Crisp before he gets away",
     "say": [
      [
       "crisp",
@@ -11305,7 +11305,7 @@
    },
    {
     "type": "cutscene",
-    "title": "Entered in advance",
+    "title": "The receipt book",
     "shots": [
      {
       "cam": {
@@ -11388,7 +11388,7 @@
      "layer": "cellar"
     },
     "radius": 6,
-    "objective": "Get down to the wash cellar grate",
+    "objective": "Get down to the grate in the wash cellar",
     "heat": 2,
     "music": "chase",
     "say": [
@@ -12007,7 +12007,7 @@
     "at": "cattle_ranch",
     "radius": 25,
     "inVehicle": true,
-    "objective": "Drive west past the Double R Ranch",
+    "objective": "Drive to Old Calico, west past the Double R Ranch",
     "checkpoint": true,
     "say": [
      [
@@ -12317,9 +12317,9 @@
    {
     "type": "interact",
     "key": "teddy",
-    "prompt": "Change coats with Teddy Wicks",
+    "prompt": "Change clothes with Teddy Wicks",
     "hold": 3,
-    "objective": "Send Teddy and Mae out of the window, and put on what they were wearing",
+    "objective": "Send Teddy and Mae out of the window, and put on their clothes",
     "say": [
      [
       "clyde",
@@ -12352,7 +12352,7 @@
     },
     "prompt": "Stand on the chalk mark",
     "hold": 2,
-    "objective": "Walk out into the street with your hat down, and stand where the doubles stood",
+    "objective": "Walk into the street with your hat over your face, and stand on the chalk mark",
     "checkpoint": true,
     "say": [
      [
@@ -12389,7 +12389,7 @@
    {
     "type": "hold_up",
     "key": "gentry",
-    "objective": "Get a gun under Mr. Gentry's chin before anybody counts any further",
+    "objective": "Hold Gentry at gunpoint",
     "failIf": [
      {
       "dead": "gentry"
@@ -12426,7 +12426,7 @@
    {
     "type": "wait",
     "seconds": 4,
-    "objective": "Watch four hired guns walk away down the only street in Calico",
+    "objective": "Wait until the hired guns have left",
     "remove": [
      "gun_a",
      "gun_b",
@@ -12511,7 +12511,7 @@
      "dx": 22,
      "dz": 28
     },
-    "objective": "When it blows, get Mae clear of the street",
+    "objective": "When it explodes, get Mae out of the street",
     "music": "shootout",
     "say": [
      [
@@ -12734,7 +12734,7 @@
    {
     "type": "interact",
     "key": "gentry",
-    "prompt": "Chain him to the hearse axle and pin the receipt on him",
+    "prompt": "Chain him to the hearse axle",
     "hold": 2.5,
     "say": [
      [
@@ -12858,7 +12858,7 @@
     "detectors": [
      "hamer_road"
     ],
-    "objective": "There is one road out of Old Calico, and a gray Ford is coming up it. Put your lamps on. Drive on your own side. Lift one finger off the wheel as you pass, the way farmers do",
+    "objective": "Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you",
     "music": "tension",
     "checkpoint": true,
     "failIf": [
@@ -13329,7 +13329,7 @@
    },
    {
     "type": "cutscene",
-    "title": "What he carried out",
+    "title": "Reuben's list",
     "shots": [
      {
       "cam": {
@@ -13504,7 +13504,7 @@
    {
     "type": "wait",
     "seconds": 9,
-    "objective": "Listen to the count",
+    "objective": "Listen to the guards count the prisoners",
     "music": "sorrow",
     "say": [
      [
@@ -13582,7 +13582,7 @@
     "heat": 3,
     "music": "chase",
     "checkpoint": true,
-    "objective": "Get Reuben back down the ditch. They have seen you",
+    "objective": "The guards have seen you. Get Reuben back to the culvert",
     "failIf": [
      {
       "dead": "reuben"
@@ -14378,7 +14378,7 @@
    {
     "type": "hold_up",
     "key": "burglar",
-    "objective": "Ask Mr. Smalls about his employer",
+    "objective": "Ask the burglar where Colonel Tarrant is",
     "say": [
      [
       "burglar",
@@ -14461,7 +14461,7 @@
     "type": "dialogue",
     "with": "mast_a",
     "checkpoint": true,
-    "objective": "Clem has lent you his badge, and his whistle. Walk up to the guard on the front door",
+    "objective": "Show the guard at the front door Clem's badge",
     "lines": [
      [
       "mast_a",
@@ -15194,7 +15194,7 @@
     },
     "radius": 6,
     "onFoot": true,
-    "objective": "Carry the box round to the old ventilation adit, like people who do it for a living",
+    "objective": "Carry the dynamite to the old air tunnel behind the hill",
     "say": [
      [
       "clyde",
@@ -15215,7 +15215,7 @@
      "dz": -25
     },
     "fuse": 10,
-    "objective": "The adit is boarded and bricked. Open it",
+    "objective": "The air tunnel is walled up. Blow it open",
     "say": [
      [
       "clyde",
@@ -15230,7 +15230,7 @@
    {
     "type": "survive",
     "seconds": 35,
-    "objective": "The roof is working. Stay out from under the falling rock",
+    "objective": "The roof is breaking. Keep away from the falling rock",
     "weather": "storm",
     "say": [
      [
@@ -15501,7 +15501,7 @@
     "keys": [
      "cobb"
     ],
-    "objective": "Deal with Cobb Harbin",
+    "objective": "Fight Cobb Harbin",
     "music": "shootout",
     "checkpoint": true,
     "failIf": [
@@ -15523,7 +15523,7 @@
    {
     "type": "hold_up",
     "key": "jonah",
-    "objective": "Take Jonah Harbin alive",
+    "objective": "Capture Jonah Harbin alive",
     "say": [
      [
       "jonah",
@@ -15566,7 +15566,7 @@
     "type": "rescue",
     "key": "wendt",
     "at": "commerce_mine",
-    "objective": "Bring Wendt out before the tunnel goes",
+    "objective": "Bring Wendt out before the tunnel falls in",
     "timeLimit": 200,
     "checkpoint": true,
     "failIf": [
@@ -15599,7 +15599,7 @@
    {
     "type": "wait",
     "seconds": 4,
-    "objective": "Listen",
+    "objective": "Listen to the Harbins",
     "say": [
      [
       "Cobb Harbin",
@@ -16096,7 +16096,7 @@
     ],
     "min": 8,
     "max": 70,
-    "objective": "Follow the man from table nine through Deep Ellum on foot",
+    "objective": "Follow the old man through Deep Ellum on foot",
     "checkpoint": true,
     "failIf": [
      {
@@ -16118,7 +16118,7 @@
    {
     "type": "hold_up",
     "key": "linus",
-    "objective": "Stop him",
+    "objective": "Stop the old man at gunpoint",
     "say": [
      [
       "linus",
@@ -16468,7 +16468,7 @@
    {
     "type": "wait",
     "seconds": 5,
-    "objective": "He has heard it too",
+    "objective": "Rafferty hears the song",
     "say": [
      [
       "rafferty",
@@ -16531,7 +16531,7 @@
      },
      "kilgore_field"
     ],
-    "objective": "Run Rafferty down, alive",
+    "objective": "Catch Rafferty alive",
     "failIf": [
      {
       "dead": "rafferty"
@@ -16603,7 +16603,7 @@
    {
     "type": "wait",
     "seconds": 8,
-    "objective": "Listen",
+    "objective": "Let Lila speak to Rafferty",
     "music": "romance",
     "say": [
      [
@@ -17195,7 +17195,7 @@
    {
     "type": "hold_up",
     "key": "earl",
-    "objective": "Explain to Earl that the sheriff would like a word",
+    "objective": "Hold Earl at gunpoint for the sheriff",
     "say": [
      [
       "earl",
@@ -17801,7 +17801,7 @@
     "radius": 9,
     "onFoot": true,
     "music": "romance",
-    "objective": "Eight neighbors with lamps are going home, and seem to have decided to go home on every side of you. Walk with them",
+    "objective": "The neighbors want to hide you from the sheriff's men. Walk away among them",
     "spawn": [
      {
       "key": "parish",
@@ -17846,7 +17846,7 @@
     "type": "escort",
     "key": "nate",
     "at": "bayou_camp",
-    "objective": "You have nothing to show the sheriff. Get Nate out by the coal hole, and through the pines to Remy's boat",
+    "objective": "Get Nate out of the church and through the woods to Remy's boat",
     "onDone": {
      "flags": {
       "bounty_nate_river": true
@@ -18128,7 +18128,7 @@
      "difficulty": 3,
      "time": 70
     },
-    "objective": "Pick the cell-block lock",
+    "objective": "Pick the lock of the cells",
     "say": [
      [
       "jailer",
@@ -18152,7 +18152,7 @@
      "dx": 10,
      "dz": 14
     },
-    "objective": "Walk the prisoner out to the dance platform, quietly",
+    "objective": "Take the prisoner out to the dance platform, quietly",
     "say": [
      [
       "clyde",
@@ -18251,7 +18251,7 @@
    },
    {
     "type": "cutscene",
-    "title": "Not Hob",
+    "title": "The wrong man",
     "shots": [
      {
       "cam": {
@@ -18316,7 +18316,7 @@
       "lines": [
        [
         "crade",
-        "The jailer let him out on Tuesday. Hob and I had exchanged names, because he wanted to go home and I wanted to stay out of sight. The Dace gang was waiting outside. They hired me to do a killing, and now they think Hob is Eulis Crade."
+        "On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he is me. When they find out who he is, they will shoot him."
        ]
       ]
      }
@@ -18647,9 +18647,9 @@
    {
     "type": "interact",
     "key": "crade",
-    "prompt": "Open the door for him",
+    "prompt": "Open the car door",
     "hold": 1.5,
-    "objective": "Let Mr. Crade out of the car",
+    "objective": "Let Crade out of the car",
     "checkpoint": true,
     "music": "tension",
     "say": [
@@ -18772,7 +18772,7 @@
      "dace_c",
      "dace_d"
     ],
-    "objective": "Get Hob away from the Daces",
+    "objective": "Fight the Dace gang and free Hob",
     "music": "shootout",
     "checkpoint": true,
     "failIf": [
@@ -19254,7 +19254,7 @@
    },
    {
     "type": "cutscene",
-    "title": "Be seated",
+    "title": "The guests",
     "shots": [
      {
       "cam": {
@@ -19504,7 +19504,7 @@
     },
     "prompt": "Look in the wine cellar",
     "hold": 2,
-    "objective": "There is a light under the cellar door",
+    "objective": "There is a light in the wine cellar. Look inside",
     "say": [
      [
       "clyde",
@@ -19618,7 +19618,7 @@
    {
     "type": "survive",
     "seconds": 30,
-    "objective": "The lights are out. Stay alive until your eyes adjust",
+    "objective": "Somebody has put out the lights. Stay alive",
     "music": "shootout",
     "say": [
      [
@@ -19733,7 +19733,7 @@
      },
      "cole_house"
     ],
-    "objective": "Rook has gone out through the garden. Catch him",
+    "objective": "Rook is running away through the garden. Catch him alive",
     "say": [
      [
       "agnes",
@@ -19863,7 +19863,7 @@
    {
     "type": "steal",
     "vehicle": "sher_car",
-    "objective": "Somebody telephoned every sheriff on the river, and they have come, from six parishes, and are arresting one another on the lawn. Take the car with its motor still running, and mind the baron's roses",
+    "objective": "Sheriffs from six parishes are on the lawn, and they do not know each other. Take one of their cars and drive away",
     "music": "chase",
     "checkpoint": true,
     "spawn": [
@@ -20584,7 +20584,7 @@
    {
     "type": "wait",
     "seconds": 8,
-    "objective": "Hear them out",
+    "objective": "Listen to the bounty hunters",
     "say": [
      [
       "Coy Latham",
@@ -20933,7 +20933,7 @@
     "type": "rescue",
     "key": "patient",
     "at": "enid_airfield",
-    "objective": "Wes cannot land in these drifts. Follow him: drive the patient and June to Enid Airfield, gently",
+    "objective": "Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully",
     "timeLimit": 540,
     "checkpoint": true,
     "failIf": [
@@ -20992,7 +20992,7 @@
    {
     "type": "wait",
     "seconds": 8,
-    "objective": "Let them come in for him",
+    "objective": "Let the bounty hunters take Jonah Harbin",
     "music": "sorrow",
     "say": [
      [
@@ -50931,7 +50931,7 @@
    },
    {
     "type": "minigame",
-    "objective": "Clean Jack Rusk out at poker",
+    "objective": "Beat Jack Rusk at poker",
     "game": "poker",
     "opts": {
      "stake": 10,
@@ -51526,7 +51526,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Persuade Sprague to wait for the police",
+    "objective": "Hold Sprague at gunpoint until the police come",
     "key": "sprague",
     "say": [
      [
@@ -52010,7 +52010,7 @@
    },
    {
     "type": "race",
-    "objective": "Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow",
+    "objective": "Drag cotton sacks between the scale and the seed house until you reach Henry Barrow",
     "checkpoints": [
      {
       "loc": "cotton_gin",
@@ -52096,7 +52096,7 @@
    },
    {
     "type": "goto",
-    "objective": "Noon. Widow Hargrove has come to hire some labour",
+    "objective": "Noon. Walk up to Judge Tibbs as Widow Hargrove, a rich farm owner",
     "at": {
      "loc": "cotton_gin",
      "dx": 6,
@@ -52251,7 +52251,7 @@
    },
    {
     "type": "wait",
-    "objective": "Haul sacks with the other Smiths until the lamps go out in the gin office",
+    "objective": "Haul sacks with the other prisoners until the lamps go out in the office",
     "seconds": 12,
     "hour": 20.8,
     "music": "sorrow",
@@ -52276,7 +52276,7 @@
    },
    {
     "type": "collect",
-    "objective": "The last sacks of the day go on the scale outside Tibbs's office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale",
+    "objective": "Bring the last three sacks to the scale beside Tibbs's office, and keep out of the guards' sight",
     "keys": [
      "ls_a",
      "ls_b",
@@ -52319,7 +52319,7 @@
        "dz": -8,
        "layer": "back"
       },
-      "label": "Full sack. Somebody has written \"Smith\" on it",
+      "label": "Full sack",
       "quest": true
      }
     ],
@@ -52437,7 +52437,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Interrupt the session",
+    "objective": "Stop Tibbs at gunpoint in the middle of court",
     "key": "tibbs",
     "say": [
      [
@@ -52583,14 +52583,14 @@
    },
    {
     "type": "interact",
-    "objective": "Burn the docket",
+    "objective": "Burn the court records",
     "at": {
      "loc": "cotton_gin",
      "dx": 7,
      "dz": -7,
      "layer": "back"
     },
-    "prompt": "Put a match to Tibbs's docket",
+    "prompt": "Burn Tibbs's court records",
     "hold": 2,
     "onDone": {
      "places": {
@@ -53070,7 +53070,7 @@
    },
    {
     "type": "collect",
-    "objective": "The towel is coming off. Take what you came for, and go",
+    "objective": "The captain has noticed you. Take his things and get out",
     "keys": [
      "mug",
      "case",
@@ -53166,7 +53166,7 @@
    },
    {
     "type": "collect",
-    "objective": "The nine-forty is loading, and the railway men are throwing sacks as fast as they can catch them. Take off your coat, and catch. In at the mail room door with the third one, and stay in",
+    "objective": "Help the railway men load the mail sacks, so that you can get into the mail room",
     "keys": [
      "rm_a",
      "rm_b",
@@ -53240,7 +53240,7 @@
    },
    {
     "type": "interact",
-    "objective": "Swap the envelopes before the nine-forty leaves",
+    "objective": "Exchange the fingerprint cards before the train leaves",
     "at": {
      "loc": "dallas_station",
      "dx": 8,
@@ -53248,7 +53248,7 @@
      "side": "in",
      "layer": "back"
     },
-    "prompt": "Change one card for another",
+    "prompt": "Exchange the cards",
     "hold": 3,
     "say": [
      [
@@ -53461,7 +53461,7 @@
    },
    {
     "type": "collect",
-    "objective": "Leave him nothing that says who he is",
+    "objective": "Take Captain Teller's uniform and his papers",
     "keys": [
      "trousers",
      "shield"
@@ -54147,7 +54147,7 @@
    },
    {
     "type": "steal",
-    "objective": "Take the bidder's Packard into Boise City",
+    "objective": "Drive Gage's Packard to Boise City",
     "vehicle": "gage_car",
     "deliver": {
      "loc": "boise_hotel",
@@ -54758,7 +54758,7 @@
    },
    {
     "type": "cutscene",
-    "title": "The wind gets up",
+    "title": "A dust storm",
     "shots": [
      {
       "cam": {
@@ -55406,7 +55406,7 @@
    },
    {
     "type": "survive",
-    "objective": "Closing time. The last tour is at the foot of the drive, and you are standing between two wax policemen, with the light behind you. Be wax",
+    "objective": "Closing time. Hide among the wax figures and stand still until the night deputies have gone",
     "seconds": 16,
     "checkpoint": true,
     "music": "tension",
@@ -55619,7 +55619,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Hold Crouch at the turnstile",
+    "objective": "Hold Crouch at gunpoint",
     "key": "stubbs_night",
     "say": [
      [
@@ -55634,7 +55634,7 @@
    },
    {
     "type": "wait",
-    "objective": "Wait for the chief",
+    "objective": "Wait for Chief Maddox",
     "seconds": 18,
     "spawn": [
      {
@@ -55739,7 +55739,7 @@
    },
    {
     "type": "destroy",
-    "objective": "Pull down the sign, the turnstile and the rope. Edna Dunmore's neighbors have been standing across the road for a month, and now they have come over to help",
+    "objective": "Pull down the sign and the rope. The neighbors have come to help",
     "keys": [
      "ds_sign",
      "ds_rope"
@@ -55808,7 +55808,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Announce that the museum is closing",
+    "objective": "Hold Crouch at gunpoint and take the ticket money",
     "key": "stubbs_night",
     "say": [
      [
@@ -57573,7 +57573,7 @@
    },
    {
     "type": "collect",
-    "objective": "Lunch. There is a plate for the director, a plate for Miss Day, and a third that nobody will own up to. Take the tray round. Whose is it?",
+    "objective": "Lunch. Collect the three plates and find out who the third one is for",
     "keys": [
      "pl_a",
      "pl_b",
@@ -57616,7 +57616,7 @@
        "dz": -14,
        "layer": "back"
       },
-      "label": "\"Behind the livery stable. Do not tell the captain.\"",
+      "label": "Plate marked \"Behind the stable. Do not tell the captain\"",
       "quest": true
      }
     ],
@@ -57690,7 +57690,7 @@
    },
    {
     "type": "wait",
-    "objective": "Wait in the peanut stand across the road until eight o'clock, and count the policemen going in with their wives",
+    "objective": "Wait at the peanut stand across the road until the showing starts at eight o'clock",
     "seconds": 12,
     "hour": 19.9,
     "music": "town",
@@ -57782,7 +57782,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Have a word with the projectionist",
+    "objective": "Make the projectionist give you the film",
     "key": "dooley",
     "say": [
      [
@@ -57899,7 +57899,7 @@
    },
    {
     "type": "interact",
-    "objective": "Cut out twelve seconds, and burn the rest on the roof",
+    "objective": "Cut out twelve seconds of the film, and burn the rest on the roof",
     "at": {
      "loc": "dallas_theatre",
      "dx": -5,
@@ -57935,7 +57935,7 @@
    },
    {
     "type": "interact",
-    "objective": "The captain has worked out where the projection box is, and he is coming up the aisle in the dark. Swing the lamp round and put him in the light. Six hundred people would like his autograph",
+    "objective": "Captain Teller is coming to the projection room. Turn the projector on him, so that the crowd stops him",
     "at": {
      "loc": "dallas_theatre",
      "dx": -1,
@@ -59108,7 +59108,7 @@
    },
    {
     "type": "collect",
-    "objective": "Dig up Mr. Peck's savings behind the chapel",
+    "objective": "Dig up Mr. Peck's money behind the chapel",
     "keys": [
      "dimes"
     ],
@@ -59491,7 +59491,7 @@
    },
    {
     "type": "interact",
-    "objective": "Pin it on",
+    "objective": "Put on the sheriff's badge",
     "at": {
      "loc": "gibsland_store",
      "dx": -2,
@@ -59790,7 +59790,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Pull him over",
+    "objective": "Hold Wynn at gunpoint",
     "key": "wynn",
     "say": [
      [
@@ -60182,7 +60182,7 @@
    },
    {
     "type": "wait",
-    "objective": "Count",
+    "objective": "Count to five",
     "seconds": 6,
     "say": [
      [
@@ -60256,7 +60256,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Take the key off Deputy Landry",
+    "objective": "Arrest Deputy Landry",
     "key": "landry",
     "say": [
      [
@@ -60532,7 +60532,7 @@
    },
    {
     "type": "goto",
-    "objective": "Find where the wire leaves the grocery",
+    "objective": "Find the telephone wire behind the grocery",
     "at": {
      "loc": "west_dallas_store",
      "dx": -4,
@@ -61091,7 +61091,7 @@
    },
    {
     "type": "wait",
-    "objective": "For once, sit down",
+    "objective": "Sit down and eat with them",
     "seconds": 16,
     "say": [
      [
@@ -61342,7 +61342,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Open the back door, politely",
+    "objective": "Make the policeman let Cumie and Emma go",
     "key": "raid_d",
     "onDone": {
      "flags": {
@@ -62403,7 +62403,7 @@
    },
    {
     "type": "interact",
-    "objective": "You have two minutes. See to his car",
+    "objective": "Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you",
     "at": {
      "spawn": "hamer_car"
     },
@@ -62487,7 +62487,7 @@
    },
    {
     "type": "goto",
-    "objective": "Stop at the Dexfield crossroads. One road goes home, and one does not",
+    "objective": "Stop at the Dexfield crossroads",
     "at": {
      "loc": "dexfield_park",
      "dx": -30,

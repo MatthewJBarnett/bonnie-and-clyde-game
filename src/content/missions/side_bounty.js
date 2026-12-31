@@ -58,7 +58,7 @@ const deadOnly={
      > nelson: And you let them go with him? Did you tell anybody?
      > any
    cap_purdy: I told four different policemen, and not one of them did anything. Crisp is here again today. He's over there, hiring Teddy Wicks.`),{with:'cap_purdy'}),
-  {type:'photograph',key:'crisp',objective:'Photograph the man in good shoes while he is hiring',say:L(`crisp: It's easy work, boys. You stand outside a bank and guard it, and I pay you two dollars. What's your name, son?
+  {type:'photograph',key:'crisp',objective:'Photograph Mr. Crisp while he hires Teddy Wicks',say:L(`crisp: It's easy work, boys. You stand outside a bank and guard it, and I pay you two dollars. What's your name, son?
    teddy: Teddy Wicks, sir. I'll take the job.`)},
   {type:'follow',key:'crisp_car',path:['west_dallas','grapevine_store'],min:18,max:170,objective:'Follow Crisp\'s Hudson toward Grapevine, and do not get too close',checkpoint:true,
    spawn:[car('crisp_car','hudson_police',at('hoover_camp',-24,-20),-.8,{driver:'crisp',locked:true,color:0x1d2a24})],
@@ -87,21 +87,21 @@ const deadOnly={
    finn: But he owes me two dollars!
    bonnie: He was going to get five thousand dollars for your body. Go!
      > any`)},
-  {type:'hold_up',key:'crisp',objective:'Have a word with Mr. Crisp',say:L(`clyde: Mr. Crisp, put your hands up. You've hired your last man.
+  {type:'hold_up',key:'crisp',objective:'Hold Mr. Crisp at gunpoint',say:L(`clyde: Mr. Crisp, put your hands up. You've hired your last man.
      > any`)},
   jump('after'),
   label('clock'),
   {type:'sneak',at:at('grapevine_bank',-3,-2,'roof'),radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Climb up behind the bank to the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
-  {type:'interact',at:at('grapevine_bank',0,4,'roof'),prompt:'Hang your whole weight on the minute hand',hold:7,objective:'One minute to eleven. Hold it there',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
+  {type:'interact',at:at('grapevine_bank',0,4,'roof'),prompt:'Hold back the minute hand',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
    rent_b: We have to wait for the clock. Crisp said nobody shoots before it strikes.
    clyde: This hand is heavy! I can't hold it for long!
      > nelson: This hand is heavy! But I'm stronger than I look!
      > kelly: This hand is heavy! I hope somebody can see me doing this!
      > any`)},
-  {type:'wait',seconds:9,objective:'Hold on. Let them argue',spawn:[ped('crisp','man_town','Mr. Crisp',at('grapevine_bank',1,9),'idle',{essential:true})],say:L(`teddy: Mr. Crisp, the clock has stopped. Do we still get our two dollars?
+  {type:'wait',seconds:9,objective:'Keep holding the clock hand',spawn:[ped('crisp','man_town','Mr. Crisp',at('grapevine_bank',1,9),'idle',{essential:true})],say:L(`teddy: Mr. Crisp, the clock has stopped. Do we still get our two dollars?
    crisp: Stay where you are, all of you! I'll go and see what's wrong with it.
    rent_c: I'm not standing here all day. I'm going home.`)},
-  {type:'hold_up',key:'crisp',objective:'Mr. Crisp is standing under the clock, looking up. Come down on him',say:L(`crisp: Don't shoot! What do you want?
+  {type:'hold_up',key:'crisp',objective:'Mr. Crisp is under the clock. Jump down and hold him at gunpoint',say:L(`crisp: Don't shoot! What do you want?
    bonnie: Tell those three men to go home, Mr. Crisp. Then tell your deputies it's over.
      > st_clair: Pay those three men their two dollars, Mr. Crisp, and send them home. Then tell your deputies it's over.
      > any`)},
@@ -110,11 +110,11 @@ const deadOnly={
   {type:'wait',seconds:4,objective:'The clock is striking',music:'tension',say:L(`finn: It's eleven, Teddy! Get your pistol out!
    rent_a: Now! Shoot them!`)},
   label('loud'),
-  {type:'eliminate',keys:['rent_a','rent_b','rent_c'],objective:'Stop the rented deputies',heat:1,music:'shootout',checkpoint:true,failIf:[{dead:'finn'}],say:L(`clyde: Leave them alone! Their pistols are made of soap!
+  {type:'eliminate',keys:['rent_a','rent_b','rent_c'],objective:'Stop the deputies before they kill the three men',heat:1,music:'shootout',checkpoint:true,failIf:[{dead:'finn'}],say:L(`clyde: Leave them alone! Their pistols are made of soap!
      > nelson: Hey, deputies! I'm worth more than they are! Come and get me!
      > ma_barker: Leave those boys alone! Their pistols are made of soap!
      > any`)},
-  {type:'hold_up',key:'crisp',objective:'Catch Crisp before he reaches the car',say:L(`crisp: Don't shoot! It wasn't my idea! I work for a man called Gentry!`)},
+  {type:'hold_up',key:'crisp',objective:'Catch Crisp before he gets away',say:L(`crisp: Don't shoot! It wasn't my idea! I work for a man called Gentry!`)},
   label('after'),
   {type:'collect',keys:['soap_gun','blank_warrant'],objective:'Collect the proof: a soap pistol, and a death warrant with no name on it',spawn:[item('soap_gun',at('grapevine_bank',5,18),'Pistol carved from soap'),item('blank_warrant',at('grapevine_bank',9,20),'Death warrant, signed and sealed. The name is blank')]},
   {type:'goto',at:'grapevine_road',radius:16,objective:'Leave town by Dove Road',checkpoint:true,
@@ -225,7 +225,7 @@ const receipts={
      > any
      > as: climber`)},
   {type:'collect',keys:['receipt_book'],objective:'Take the receipt book',spawn:[item('receipt_book',at('dallas_hotel',2,-4),'Ambrose Gentry\'s receipt book, 1929 to 1932')]},
-  {type:'cutscene',title:'Entered in advance',shots:[shot('dallas_hotel',[9,5,15],'dallas_hotel',4,L(`clyde: "One hobo, Waco, five thousand dollars. One hobo, Waco, five thousand dollars. One railroad man, Fort Worth." He's written down every man he had killed, and the policeman who signed for him.
+  {type:'cutscene',title:'The receipt book',shots:[shot('dallas_hotel',[9,5,15],'dallas_hotel',4,L(`clyde: "One hobo, Waco, five thousand dollars. One hobo, Waco, five thousand dollars. One railroad man, Fort Worth." He's written down every man he had killed, and the policeman who signed for him.
      > ma_barker: "One hobo, Waco, five thousand dollars. One hobo, Waco, five thousand dollars. One railroad man, Fort Worth." Those were somebody's sons, and he's written down the policeman who signed for each one.
      > any
      > as: climber`),{fov:38}),
@@ -238,7 +238,7 @@ const receipts={
    clyde: Captain Teller. And under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > st_clair: Captain Teller. He keeps his books in good order. Under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > any`),{fov:30,move:[0,0,-2]})]},
-  {type:'goto',at:at('dallas_hotel',6,-14,'cellar'),radius:6,objective:'Get down to the wash cellar grate',heat:2,music:'chase',say:L(`gentry: You've been keeping me here on purpose, Miss Parker! Somebody is in my room! Stop them!
+  {type:'goto',at:at('dallas_hotel',6,-14,'cellar'),radius:6,objective:'Get down to the grate in the wash cellar',heat:2,music:'chase',say:L(`gentry: You've been keeping me here on purpose, Miss Parker! Somebody is in my room! Stop them!
      > any: You've been keeping me here on purpose, {name}! Somebody is in my room! Stop them!`),
    spawn:[foe('cellar_a','Gentry\'s man',at('dallas_hotel',14,-17),'revolver')]},
   {type:'race',checkpoints:[at('dallas_hotel',-40,18,'drain'),at('dallas_hotel',-190,66,'drain'),at('dallas_hotel',-350,122,'drain'),at('dallas_hotel',-520,182,'drain'),at('hoover_camp',34,-20,'drain')],laps:1,rivals:[],onFoot:true,timeLimit:300,failGoto:'washed',music:'chase',objective:'Gentry is flooding the storm drain. Run to the other end before the water fills it',checkpoint:true,
@@ -316,7 +316,7 @@ const paidInFull={
      > bonnie: But I'm alive. Whose bodies is he going to show?
    eli_greer: I'm afraid I know. Teddy Wicks, who sweeps my church, is missing since Thursday, and so is Mae Dobbs from the lunch counter. Teddy is as tall as Clyde Barrow, and Mae looks like Bonnie Parker. Gentry must have taken them to Old Calico.`),
    {with:'eli_greer',spawn:[who('eli_greer','preacher','Pastor Eli Greer','west_dallas_church')]}),
-  {type:'goto',at:'cattle_ranch',radius:25,inVehicle:true,objective:'Drive west past the Double R Ranch',checkpoint:true,say:L(`bonnie: Gentry is going to kill Teddy and Mae, and say that they're us.
+  {type:'goto',at:'cattle_ranch',radius:25,inVehicle:true,objective:'Drive to Old Calico, west past the Double R Ranch',checkpoint:true,say:L(`bonnie: Gentry is going to kill Teddy and Mae, and say that they're us.
      > floyd: Teddy's only a farm boy who sweeps a church. Gentry is going to kill him and Mae, and say that they're Bonnie and Clyde.
      > any: Gentry is going to kill Teddy and Mae, and say that they're Bonnie and Clyde.
    clyde: Then he'll collect the reward for us, and charge people ten cents to see the bodies. We have to get there first.
@@ -339,33 +339,33 @@ const paidInFull={
   label('swap'),
   {type:'sneak',at:at('ghost_town',8,-7,'back'),radius:4,detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Get into the back of the assay office, where Teddy and Mae are being dressed',checkpoint:true,music:'tension',failIf:[{detected:true}],failGoto:'street',
    spawn:[ped('teddy','drifter','Teddy Wicks',at('ghost_town',9,-4),'sit',{essential:true}),ped('mae','waitress','Mae Dobbs',at('ghost_town',11,-4),'sit',{essential:true})]},
-  {type:'interact',key:'teddy',prompt:'Change coats with Teddy Wicks',hold:3,objective:'Send Teddy and Mae out of the window, and put on what they were wearing',say:L(`clyde: Give me your coat, Teddy, and climb out of the window with Mae. I'll stand out there instead of you.
+  {type:'interact',key:'teddy',prompt:'Change clothes with Teddy Wicks',hold:3,objective:'Send Teddy and Mae out of the window, and put on their clothes',say:L(`clyde: Give me your coat, Teddy, and climb out of the window with Mae. I'll stand out there instead of you.
      > kelly: Give me your coat, Teddy, and climb out of the window with Mae. I can act, so I'll stand out there instead of you.
      > ma_barker: Give me your coat, dear, and climb out of the window with Mae. I'll stand out there instead of you.
      > any
    teddy: But they'll shoot you!
    clyde: They'll have to come close first, and then I'll have a gun on Gentry.
      > any`)},
-  {type:'interact',at:at('ghost_town',2,3),prompt:'Stand on the chalk mark',hold:2,objective:'Walk out into the street with your hat down, and stand where the doubles stood',checkpoint:true,say:L(`gentry: Lift your chin, Mr. Wicks. Good. Now stand still. Men, get your rifles ready. I'll count to three. One.
+  {type:'interact',at:at('ghost_town',2,3),prompt:'Stand on the chalk mark',hold:2,objective:'Walk into the street with your hat over your face, and stand on the chalk mark',checkpoint:true,say:L(`gentry: Lift your chin, Mr. Wicks. Good. Now stand still. Men, get your rifles ready. I'll count to three. One.
    gentry: Wait. You're not Mr. Wicks.`)},
   {type:'choice',timeLimit:8,prompt:'Gentry has recognized you. What do you do?',options:[
    {id:'tie',text:'Grab Gentry and put your gun to his head',goto:'tie'},
    {id:'dive',text:'Take cover behind the hearse',goto:'street'}]},
   label('tie'),
-  {type:'hold_up',key:'gentry',objective:'Get a gun under Mr. Gentry\'s chin before anybody counts any further',failIf:[{dead:'gentry'}],say:L(`clyde: If anybody shoots, I'll kill Gentry, and then none of you will be paid.
+  {type:'hold_up',key:'gentry',objective:'Hold Gentry at gunpoint',failIf:[{dead:'gentry'}],say:L(`clyde: If anybody shoots, I'll kill Gentry, and then none of you will be paid.
      > st_clair: Ask him where your money is before you shoot. If I kill Gentry, none of you will be paid.
      > any
    gun_a: Is that true, Mr. Gentry? Have you got our money here?
    gentry: You'll be paid when I've collected the reward.
    gun_d: Then there's no money. I'm going home, boys.`),onDone:{flags:{bounty_guns_quit:true}}},
-  {type:'wait',seconds:4,objective:'Watch four hired guns walk away down the only street in Calico',remove:['gun_a','gun_b','gun_c','gun_d'],say:L(`mae: They've gone! Thank you! I thought we were going to die here.
+  {type:'wait',seconds:4,objective:'Wait until the hired guns have left',remove:['gun_a','gun_b','gun_c','gun_d'],say:L(`mae: They've gone! Thank you! I thought we were going to die here.
    bonnie: You're safe now. Go and wait with Teddy by our car.
      > any`)},
   jump('cornered'),
   label('hearse'),
   {type:'sneak',at:at('ghost_town',-17,-24),detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Circle behind the old livery without being seen',checkpoint:true,failIf:[{dead:'teddy'},{dead:'mae'}]},
   {type:'plant',item:'dynamite',at:at('ghost_town',-24,-10),fuse:12,objective:'Put dynamite under Gentry\'s hearse',spawn:[item('dynamite',at('ghost_town',-18,-25),'Stick of dynamite, left by the miners')]},
-  {type:'rescue',key:'mae',at:at('ghost_town',22,28),objective:'When it blows, get Mae clear of the street',music:'shootout',say:L(`mae: Who are you?
+  {type:'rescue',key:'mae',at:at('ghost_town',22,28),objective:'When it explodes, get Mae out of the street',music:'shootout',say:L(`mae: Who are you?
    bonnie: I'm Bonnie Parker. We've come to get you out. Run!
      > nelson: Never mind who I am! I've come to get you out! Shut up and run!
      > ma_barker: I'm a friend of Pastor Greer, honey. I've come to get you out. Run!
@@ -395,7 +395,7 @@ const paidInFull={
    {id:'camp',text:'Give him to Teddy and the men of the Hooverville',goto:'camp',effects:{flags:{bounty_gentry_worked:true},sympathy:5}},
    {id:'shoot',text:'Shoot him for the hundred and six men he had killed',goto:'shoot',effects:{flags:{bounty_gentry_dead:true},sympathy:-5}}]},
   label('hamer'),
-  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle and pin the receipt on him',hold:2.5,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
+  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:2.5,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
      > any
    gentry: They'll hang me.
    bonnie: That's for a judge to decide.
@@ -418,7 +418,7 @@ const paidInFull={
      > any`)),
   label('leave'),
   {type:'enter',vehicle:'any',objective:'Get in a car before Hamer comes'},
-  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,radius:16,detectors:['hamer_road'],objective:'There is one road out of Old Calico, and a gray Ford is coming up it. Put your lamps on. Drive on your own side. Lift one finger off the wheel as you pass, the way farmers do',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
+  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
      > nelson: That gray Ford is Hamer! That cop lied to me! He said twenty minutes, and it's only been eighteen!
      > any
    clyde: Don't turn round. If we drive past him slowly, he'll think we're farmers.
@@ -484,7 +484,7 @@ const theCount={
   {type:'wait',seconds:10,objective:'Keep still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
    grady: I didn't report it, because I heard that your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
-  {type:'cutscene',title:'What he carried out',shots:[near('reuben',[1.5,1.2,1.9],8,L(`reuben: There's one more thing. I have a list of nine prisoners. The guards killed them and buried them under the levee, past the cotton gin. The prison books say they were released.
+  {type:'cutscene',title:'Reuben\'s list',shots:[near('reuben',[1.5,1.2,1.9],8,L(`reuben: There's one more thing. I have a list of nine prisoners. The guards killed them and buried them under the levee, past the cotton gin. The prison books say they were released.
    clyde: How do you know where they are?
      > blanche: God have mercy on them. How do you know where they are?
      > any
@@ -504,7 +504,7 @@ const theCount={
    reuben: Thank you. Now go, before the light comes back.`)},
   {type:'collect',keys:['punish_book'],optional:true,objective:'Optional: Sutter\'s punishment ledger is in the tool shed',spawn:[item('punish_book',at('eastham_farm',-66,-34),'Punishment ledger. It lists every beating')]},
   {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],objective:'Go back down the ditch without being seen',checkpoint:true},
-  {type:'wait',seconds:9,objective:'Listen to the count',music:'sorrow',say:L(`grady: Seventeen. Eighteen. Nineteen. That's all of them.
+  {type:'wait',seconds:9,objective:'Listen to the guards count the prisoners',music:'sorrow',say:L(`grady: Seventeen. Eighteen. Nineteen. That's all of them.
    bonnie: They counted nineteen. Reuben is safe, and nobody will be punished.
      > any`)},
   {type:'goto',at:'dallas_paper',radius:12,objective:'Take the list of nine names to Opal Reeves at the Dispatch',spawn:[who('opal_reeves','woman_town','Opal Reeves','dallas_paper')]},
@@ -516,7 +516,7 @@ const theCount={
   ending('inside','In March Opal Reeves had men dig past the cotton gin, and they found seven bodies. Reuben Tate finished the night in his bunk, and nobody in his squad was punished.'),
   jump('done'),
   label('free'),
-  {type:'goto',at:'eastham_culvert',radius:12,onFoot:true,heat:3,music:'chase',checkpoint:true,objective:'Get Reuben back down the ditch. They have seen you',failIf:[{dead:'reuben'}],say:L(`grady: Eighteen! There's a man missing! Sound the alarm!
+  {type:'goto',at:'eastham_culvert',radius:12,onFoot:true,heat:3,music:'chase',checkpoint:true,objective:'The guards have seen you. Get Reuben back to the culvert',failIf:[{dead:'reuben'}],say:L(`grady: Eighteen! There's a man missing! Sound the alarm!
    reuben: God forgive me. They'll beat the others for this.`)},
   {type:'escape',heatBelow:1,objective:'Lose the prison posse',failIf:[{dead:'reuben'}]},
   {type:'escort',key:'reuben',at:'dallas_barber',objective:'Take Reuben to his brother'},
@@ -613,7 +613,7 @@ const dollarPosse={
    say:L(`hattie_yoder: Stop them! They've taken my mother's silver teapot!
    bonnie: Mrs. Yoder is all right! Go after that truck!
      > any`)},
-  {type:'hold_up',key:'burglar',objective:'Ask Mr. Smalls about his employer',say:L(`burglar: Colonel Tarrant sent us! He's at the radio station. He's on the air from six to seven, and he keeps all the dollars in a trunk under his chair.`)},
+  {type:'hold_up',key:'burglar',objective:'Ask the burglar where Colonel Tarrant is',say:L(`burglar: Colonel Tarrant sent us! He's at the radio station. He's on the air from six to seven, and he keeps all the dollars in a trunk under his chair.`)},
   {type:'goto',at:'radio_mast',radius:28,objective:'Drive to the Border Radio Station while the Manhunt Hour is on the air',checkpoint:true,
    spawn:[ped('tarrant','banker','Colonel Beau Tarrant',at('radio_mast',2,1),'sit',{faction:'criminal',essential:true}),foe('mast_a','Station guard',at('radio_mast',19,17),'revolver'),foe('mast_b','Station guard',at('radio_mast',-20,14),'shotgun',{behavior:'wander'})],
    say:L(`Colonel Tarrant: (On the radio.) Possemen, stay out there tonight! Bonnie and Clyde are hiding in a grain elevator, and one of you will catch them!
@@ -622,7 +622,7 @@ const dollarPosse={
      > nelson: Hiding? I don't hide in grain elevators! He wants to keep those men away from home until his burglars are finished.
      > kelly: He didn't say my name! He wants to keep those men away from home until his burglars are finished.
      > any`)},
-  {type:'dialogue',with:'mast_a',checkpoint:true,objective:'Clem has lent you his badge, and his whistle. Walk up to the guard on the front door',lines:L(`mast_a: The studio is closed to visitors.
+  {type:'dialogue',with:'mast_a',checkpoint:true,objective:'Show the guard at the front door Clem\'s badge',lines:L(`mast_a: The studio is closed to visitors.
    clyde: I'm a member of the posse, number two hundred and eleven. Here's my badge.
      > any
    mast_a: All right, members can watch the show. Go in, and be quiet, because he's on the air.`)},
@@ -723,13 +723,13 @@ const nobodyDown={
      > any
    watch_b: I have to warn Cobb!`)),
   label('adit'),
-  {type:'goto',at:at('commerce_mine',-16,-20),radius:6,onFoot:true,objective:'Carry the box round to the old ventilation adit, like people who do it for a living',say:L(`clyde: The brothers are watching the front entrance. This tunnel comes out behind them.
+  {type:'goto',at:at('commerce_mine',-16,-20),radius:6,onFoot:true,objective:'Carry the dynamite to the old air tunnel behind the hill',say:L(`clyde: The brothers are watching the front entrance. This tunnel comes out behind them.
      > dillinger: The brothers are watching the front entrance. I always look for the back door, in banks too. This tunnel comes out behind them.
      > any`)},
-  {type:'plant',item:'dynamite',at:at('commerce_mine',-20,-25),fuse:10,objective:'The adit is boarded and bricked. Open it',say:L(`clyde: I'm only using one stick. With two, the whole tunnel could come down.
+  {type:'plant',item:'dynamite',at:at('commerce_mine',-20,-25),fuse:10,objective:'The air tunnel is walled up. Blow it open',say:L(`clyde: I'm only using one stick. With two, the whole tunnel could come down.
      > nelson: I'd use four. All right, one. With more, the whole tunnel could come down.
      > any`)},
-  {type:'survive',seconds:35,objective:'The roof is working. Stay out from under the falling rock',weather:'storm',say:L(`bonnie: The roof is coming down!
+  {type:'survive',seconds:35,objective:'The roof is breaking. Keep away from the falling rock',weather:'storm',say:L(`bonnie: The roof is coming down!
      > kelly: Is the roof supposed to do that? It's coming down!
      > any
    clyde: Stay close to the wall!
@@ -765,17 +765,17 @@ const nobodyDown={
      > any`,{remove:['cobb','jonah'],onDone:{flags:{bounty_harbins_fooled:true},sympathy:2}}),
   jump('tunnel'),
   label('lamp'),
-  {type:'eliminate',keys:['cobb'],objective:'Deal with Cobb Harbin',music:'shootout',checkpoint:true,failIf:[{dead:'wendt'}],say:L(`cobb: Jonah, put out the lamp and shoot!
+  {type:'eliminate',keys:['cobb'],objective:'Fight Cobb Harbin',music:'shootout',checkpoint:true,failIf:[{dead:'wendt'}],say:L(`cobb: Jonah, put out the lamp and shoot!
    jonah: Cobb, stop! Let's give up!`)},
-  {type:'hold_up',key:'jonah',objective:'Take Jonah Harbin alive',say:L(`jonah: Don't shoot! Is Cobb dead? Is my brother dead?`)},
+  {type:'hold_up',key:'jonah',objective:'Capture Jonah Harbin alive',say:L(`jonah: Don't shoot! Is Cobb dead? Is my brother dead?`)},
   {type:'choice',prompt:'Cobb is dead. What will you do with Jonah?',options:[
    {id:'spare',text:'Let him go, and take his brother\'s body home',effects:{flags:{bounty_jonah_spared:true},sympathy:3}},
    {id:'rob',text:'Take his money and leave him here',effects:{flags:{bounty_jonah_robbed:true},money:85,sympathy:-1}}]},
   label('tunnel'),
-  {type:'rescue',key:'wendt',at:'commerce_mine',objective:'Bring Wendt out before the tunnel goes',timeLimit:200,checkpoint:true,failIf:[{dead:'wendt'}],say:L(`wendt: This way! It's about ninety feet to the entrance!`)},
+  {type:'rescue',key:'wendt',at:'commerce_mine',objective:'Bring Wendt out before the tunnel falls in',timeLimit:200,checkpoint:true,failIf:[{dead:'wendt'}],say:L(`wendt: This way! It's about ninety feet to the entrance!`)},
   jump('washers','bounty_harbins_fooled'),jump('road'),
   label('washers'),
-  {type:'wait',seconds:4,objective:'Listen',say:L(`Cobb Harbin: (Outside.) These are washers! They cheated us! Get after them!
+  {type:'wait',seconds:4,objective:'Listen to the Harbins',say:L(`Cobb Harbin: (Outside.) These are washers! They cheated us! Get after them!
    wendt: They've opened the sack.`)},
   label('road'),
   {type:'escort',key:'wendt',at:'joplin_station',objective:'Drive Wendt to Joplin, and get away from the Harbins\' men',music:'chase',checkpoint:true,failIf:[{dead:'wendt'}],
@@ -841,11 +841,11 @@ const blueCypress={
    bonnie: He's leaving through the alley. Let's go after him.
      > nelson: He's leaving through the alley. I say he did it. Let's go after him.
      > any`),{fov:32})]},
-  {type:'follow',key:'linus',path:['dallas_pawn','dallas_garage'],min:8,max:70,objective:'Follow the man from table nine through Deep Ellum on foot',checkpoint:true,failIf:[{dead:'linus'}],say:L(`bonnie: He's coughing, and he has to stop at every street lamp. He's very sick.
+  {type:'follow',key:'linus',path:['dallas_pawn','dallas_garage'],min:8,max:70,objective:'Follow the old man through Deep Ellum on foot',checkpoint:true,failIf:[{dead:'linus'}],say:L(`bonnie: He's coughing, and he has to stop at every street lamp. He's very sick.
      > blanche: He's coughing, and he has to stop at every street lamp. I've nursed people with bad lungs, and he's very sick.
      > floyd: He's coughing, and he has to stop at every street lamp. My grandpa walked like that in his last winter.
      > any`)},
-  {type:'hold_up',key:'linus',objective:'Stop him',say:L(`linus: You don't need the gun. I left those notes because I wanted somebody to come and ask me.`)},
+  {type:'hold_up',key:'linus',objective:'Stop the old man at gunpoint',say:L(`linus: You don't need the gun. I left those notes because I wanted somebody to come and ask me.`)},
   talk(L(`clyde: Did you kill Lila's husband?
      > nelson: Talk, old man. Did you kill Lila's husband?
      > any
@@ -881,14 +881,14 @@ const blueCypress={
    dock_a: Do you hear that? There's a woman singing out there.
    dock_b: Out on the levee, at night? Let's go and look.`)},
   {type:'sneak',at:at('shreveport_docks',-12,5),radius:5,detectors:['dock_c','rafferty'],objective:'Two of the men have gone to look. Sneak up to Rafferty behind the barrels',failIf:[{detected:true}],failGoto:'clear',onDone:{flags:{bounty_cypress_fog:true}}},
-  {type:'wait',seconds:5,objective:'He has heard it too',say:L(`rafferty: I know that song! The man who wrote it is dead! Who's singing it?`)},
+  {type:'wait',seconds:5,objective:'Rafferty hears the song',say:L(`rafferty: I know that song! The man who wrote it is dead! Who's singing it?`)},
   jump('run'),
   label('burn'),
   {type:'destroy',keys:['rum_truck'],objective:'Burn Rafferty\'s liquor truck',heat:1,music:'shootout'},
   label('clear'),
   {type:'eliminate',keys:['dock_a','dock_b','dock_c'],objective:'Fight Rafferty\'s men on the dock',checkpoint:true,failIf:[{dead:'lila_fontaine'},{dead:'rafferty'}]},
   label('run'),
-  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-32,16),'kilgore_field'],objective:'Run Rafferty down, alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
+  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-32,16),'kilgore_field'],objective:'Catch Rafferty alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
      > nelson: Rafferty is running for the oil field! I can drive faster than he can!
      > any
    lila_fontaine: Don't shoot him! I want to talk to him first!`)},
@@ -897,7 +897,7 @@ const blueCypress={
    {id:'law',text:'"Lila, let\'s take him to Sergeant Dunning."',goto:'law',effects:{flags:{bounty_cypress_law:true},sympathy:5,opinions:{walt_dunning:15,roy_teller:-25}}},
    {id:'blood',text:'Take the pistol and shoot Rafferty yourself',goto:'blood',effects:{flags:{bounty_cypress_blood:true},sympathy:-3}}]},
   label('song'),
-  {type:'wait',seconds:8,objective:'Listen',music:'romance',say:L(`lila_fontaine: My husband hummed his song in your car, and then you killed him. I'm going to sing you all of it, and you're going to listen.
+  {type:'wait',seconds:8,objective:'Let Lila speak to Rafferty',music:'romance',say:L(`lila_fontaine: My husband hummed his song in your car, and then you killed him. I'm going to sing you all of it, and you're going to listen.
    rafferty: Please stop! I'm sorry! I'll confess, I'll tell the police everything!
    lila_fontaine: Then go and do it. Walk to the sheriff in Kilgore, now. If you don't, I'll come and find you again.`)},
   ending('song','Nails Rafferty walked to Kilgore and confessed to the murder. Lila sings Blue Cypress every Friday now.'),
@@ -981,7 +981,7 @@ const bayouKeeps={
    amos_kern: Your name is on the price tag, Earl. You stole that gun, and you blamed an innocent man.
    earl: You'll have to catch me first!`)},
   {type:'chase',key:'earl',distance:12,path:[at('shreveport_fence',30,26),'shreveport_docks','kilgore_field'],objective:'Earl Tolbert is getting away in a truck with the machine gun. Catch him for the sheriff',music:'chase',checkpoint:true,failIf:[{dead:'earl'}],spawn:[foe('earl','Earl Tolbert',at('shreveport_fence',28,25),'sawed_off',{behavior:'drive',health:150,essential:true}),car('earl_truck','truck_flatbed',at('shreveport_fence',28,25),0,{driver:'earl'})]},
-  {type:'hold_up',key:'earl',objective:'Explain to Earl that the sheriff would like a word',say:L(`earl: Let me go! I'll give you half of what I get for the gun!
+  {type:'hold_up',key:'earl',objective:'Hold Earl at gunpoint for the sheriff',say:L(`earl: Let me go! I'll give you half of what I get for the gun!
    clyde: No. You wanted an innocent man to go to prison for it. We're waiting for the sheriff.
      > any`)},
   {type:'goto',at:'gibsland_church',radius:12,objective:'Go back to Mount Zion Church, where the sheriff is waiting',checkpoint:true,spawn:[who('amos_kern','deputy','Sheriff Amos Kern',at('gibsland_church',12,22),{faction:'police'})]},
@@ -1039,12 +1039,12 @@ const bayouKeeps={
    amos_kern: I was in the war too, son, and I never got my bonus either. You're free. I need you as a witness against Earl.
    sister_odessa: Thank God. Now all of you go home before it gets late, and take these two strangers with you.
      > any: Thank God. Now all of you go home before it gets late, and see that our friends get away safely.`),{with:'amos_kern',onDone:{places:{shreveport_fence:{open:false},gibsland_church:{guarded:false}}}}),
-  {type:'goto',at:at('gibsland_church',62,40),radius:9,onFoot:true,music:'romance',objective:'Eight neighbors with lamps are going home, and seem to have decided to go home on every side of you. Walk with them',spawn:[ped('parish','woman_town','Neighbor with a lamp',at('gibsland_church',16,14),'idle',{count:8,spread:6})],say:L(`parish_0: Walk between us, so nobody can see your face.
+  {type:'goto',at:at('gibsland_church',62,40),radius:9,onFoot:true,music:'romance',objective:'The neighbors want to hide you from the sheriff\'s men. Walk away among them',spawn:[ped('parish','woman_town','Neighbor with a lamp',at('gibsland_church',16,14),'idle',{count:8,spread:6})],say:L(`parish_0: Walk between us, so nobody can see your face.
    parish_1: You helped Nate. We won't tell anybody that you were here.`)},
   ending('proof','Earl Tolbert went to prison for stealing the gun. Nate Broussard stayed in Gibsland and works at Mount Zion Church.'),
   jump('done'),
   label('river'),
-  {type:'escort',key:'nate',at:'bayou_camp',objective:'You have nothing to show the sheriff. Get Nate out by the coal hole, and through the pines to Remy\'s boat',onDone:{flags:{bounty_nate_river:true}},checkpoint:true,heat:2,music:'chase',failIf:[{dead:'nate'}],say:L(`amos_kern: Stop! Corporal Broussard, if you run, I can't help you!`)},
+  {type:'escort',key:'nate',at:'bayou_camp',objective:'Get Nate out of the church and through the woods to Remy\'s boat',onDone:{flags:{bounty_nate_river:true}},checkpoint:true,heat:2,music:'chase',failIf:[{dead:'nate'}],say:L(`amos_kern: Stop! Corporal Broussard, if you run, I can't help you!`)},
   talk(L(`remy_thibodeaux: Get in the boat, soldier, and lie down. I take you to my cabin on the other side. Nobody will find you there.
    nate: How long do I have to hide?
    remy_thibodeaux: Until they stop looking. I bring you food, and you help me with the traps.`),{with:'remy_thibodeaux'}),
@@ -1082,11 +1082,11 @@ const wrongMan={
      > any
      > ma_barker: Of course, dear. Go on up.
    night_dep: Hey! Bring that ladder back! I can't get down!`)},
-  {type:'minigame',game:'lockpick',opts:{difficulty:3,time:70},objective:'Pick the cell-block lock',say:L(`jailer: (He is snoring.)
+  {type:'minigame',game:'lockpick',opts:{difficulty:3,time:70},objective:'Pick the lock of the cells',say:L(`jailer: (He is snoring.)
    bonnie: The jailer has eaten Hob's pie. The file is lying on his plate.
      > any
      > ma_barker: That jailer ate the boy's pie. The file is lying on his plate, and he's left me the crust.`)},
-  {type:'rescue',key:'crade',at:at('stringtown_dance',10,14),objective:'Walk the prisoner out to the dance platform, quietly',say:L(`clyde: Are you Hob Fitch?
+  {type:'rescue',key:'crade',at:at('stringtown_dance',10,14),objective:'Take the prisoner out to the dance platform, quietly',say:L(`clyde: Are you Hob Fitch?
      > any
    crade: Yes, I am. God bless you both for coming.
      > any: Yes, I am. God bless you for coming.`),failIf:[{dead:'crade'}]},
@@ -1102,14 +1102,14 @@ const wrongMan={
      > blanche: He doesn't know his own grandmother's name. That isn't Hob, and I'm frightened of him.
      > nelson: You don't know your own grandmother's name? Who the hell are you?`)},
   {type:'goto',at:'state_line_store',radius:16,inVehicle:true,objective:'Stop at the State Line Filling Station, and find out who he is',checkpoint:true},
-  {type:'cutscene',title:'Not Hob',shots:[near('crade',[2,1.6,2.5],8,L(`clyde: You're not Hob Fitch. Who are you?
+  {type:'cutscene',title:'The wrong man',shots:[near('crade',[2,1.6,2.5],8,L(`clyde: You're not Hob Fitch. Who are you?
      > any
      > nelson: You're not Hob Fitch. Tell me who you are, right now, or get out of my car.
    crade: My name is Eulis Crade. I kill people for money. I'm wanted for it in four states.
    bonnie: Then where's Hob?
      > any
      > blanche: God help us. Then where is that poor boy?`),{fov:34}),
-    near('crade',[-1.5,1.6,1.7],8,L(`crade: The jailer let him out on Tuesday. Hob and I had exchanged names, because he wanted to go home and I wanted to stay out of sight. The Dace gang was waiting outside. They hired me to do a killing, and now they think Hob is Eulis Crade.`),{fov:29,move:[.3,0,-.3]})]},
+    near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he is me. When they find out who he is, they will shoot him.`),{fov:29,move:[.3,0,-.3]})]},
   ...recall('remember','bounty_reuben_inside',L(`clyde: I once took a man back into a prison because he asked me to. I'd like to take this one back too, but we have to find Hob first.
      > any`),L(`clyde: I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.
      > any: I'd like to take you straight back to that jail. But we have to find Hob first.
@@ -1144,7 +1144,7 @@ const wrongMan={
    {id:'fire',text:'Fight the Dace gang yourselves',goto:'fire'},
    {id:'give',text:'Let Crade out of the car',goto:'give'}]},
   label('give'),
-  {type:'interact',key:'crade',prompt:'Open the door for him',hold:1.5,objective:'Let Mr. Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
+  {type:'interact',key:'crade',prompt:'Open the car door',hold:1.5,objective:'Let Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
    bonnie: You haven't got a gun.
      > any
    crade: I'll take one of theirs.`)},
@@ -1160,7 +1160,7 @@ const wrongMan={
   say('crade',`crade: That's done. Now I want your car. There isn't enough room in it for all of us.`),
   jump('gun'),
   label('fire'),
-  {type:'eliminate',keys:['dace_a','dace_b','dace_c','dace_d'],objective:'Get Hob away from the Daces',music:'shootout',checkpoint:true,failIf:[{dead:'hob'}],say:L(`hob: Help! Over here! They're going to kill me!`)},
+  {type:'eliminate',keys:['dace_a','dace_b','dace_c','dace_d'],objective:'Fight the Dace gang and free Hob',music:'shootout',checkpoint:true,failIf:[{dead:'hob'}],say:L(`hob: Help! Over here! They're going to kill me!`)},
   jump('tied_end','bounty_crade_tied'),
   talk(L(`hob: Thank you! Mr. Crade, you're here too? They let you out!
    crade: These people did. Now I want their car, and there isn't enough room in it for all of us.
@@ -1221,7 +1221,7 @@ const belleRive={
     ped('dutch_annie','woman_town','Dutch Annie Kehoe',at('plantation_house',4,0),'sit',{faction:'criminal',essential:true}),ped('sweet','gangster','Sweet Lou Marchetti',at('plantation_house',3,4),'sit',{faction:'criminal',essential:true}),ped('doc_quarles','doctor','Doc Quarles',at('plantation_house',-1,5),'sit',{faction:'criminal',essential:true}),
     foe('house_a','Rook\'s footman',at('plantation_house',18,20),'shotgun'),foe('house_b','Rook\'s footman',at('plantation_house',-19,17),'revolver'),
     car('guest_a','packard',at('plantation_house',26,26),0),car('guest_b','buick_roadster',at('plantation_house',32,28),0)]},
-  {type:'cutscene',title:'Be seated',shots:[shot('plantation_house',[20,7,28],'plantation_house',4,L(`rook: Welcome to Belle Rive! I'm Baron Rook. Please leave your pistols at the door, and sit down.`),{move:[-6,-1,-4]}),
+  {type:'cutscene',title:'The guests',shots:[shot('plantation_house',[20,7,28],'plantation_house',4,L(`rook: Welcome to Belle Rive! I'm Baron Rook. Please leave your pistols at the door, and sit down.`),{move:[-6,-1,-4]}),
     near('dutch_annie',[2,1.4,2.2],5,L(`dutch_annie: I'm Annie Kehoe. I blow open safes. You'll have to speak up, because I'm deaf in this ear.`),{fov:33}),near('doc_quarles',[-1.8,1.4,2],5,L(`doc_quarles: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. If you ever need a new one, come to me.
      > dillinger: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. I could take away that dimple in your chin, Mr. Dillinger.
      > nelson: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. I could make you look ten years older, Mr. Nelson.
@@ -1241,7 +1241,7 @@ const belleRive={
    clyde: That must be the detective. Who can go in and out of the pantry without being noticed?
      > any
      > if party 2`)},
-  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:2,objective:'There is a light under the cellar door',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon round it.
+  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:2,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon round it.
      > any
    bonnie: There's a police report with it. "Louisa Varner, maid. Last seen in the house of A. Rook, Natchez, 1930." The detective thinks Rook killed her.
      > any
@@ -1262,7 +1262,7 @@ const belleRive={
    rook: I believe him. So you've lied to me, Mr. Barrow. Shoot them!
      > any: I believe him. So you've lied to me, {name}. Shoot them!`)),
   label('blown'),
-  {type:'survive',seconds:30,objective:'The lights are out. Stay alive until your eyes adjust',music:'shootout',say:L(`agnes: Get down! Get behind the sideboard!
+  {type:'survive',seconds:30,objective:'Somebody has put out the lights. Stay alive',music:'shootout',say:L(`agnes: Get down! Get behind the sideboard!
    bonnie: Agnes? Why does a maid have a pistol?
      > any
      > kelly: The maid has a gun! Why does the maid have a gun?
@@ -1275,7 +1275,7 @@ const belleRive={
    rook: Footmen! Kill them all!`)),
   label('together'),
   {type:'eliminate',keys:['house_a','house_b','house_c','house_d'],objective:'Fight Rook\'s footmen',music:'shootout',checkpoint:true,failIf:[{dead:'agnes'}],spawn:[foe('house_c','Rook\'s footman',at('plantation_house',-20,-15),'thompson',{behavior:'hostile'}),foe('house_d','Rook\'s footman',at('plantation_house',20,-17),'revolver',{behavior:'hostile'})]},
-  {type:'chase',key:'rook',distance:8,path:[at('plantation_house',-30,-28),'cole_house'],objective:'Rook has gone out through the garden. Catch him',say:L(`agnes: Don't kill him! I want him to stand trial!`),failIf:[{dead:'rook'}]},
+  {type:'chase',key:'rook',distance:8,path:[at('plantation_house',-30,-28),'cole_house'],objective:'Rook is running away through the garden. Catch him alive',say:L(`agnes: Don't kill him! I want him to stand trial!`),failIf:[{dead:'rook'}]},
   talk(L(`agnes: Thank you. Now he'll be tried for what he did to Louisa. My office also pays nine thousand dollars for him, and I'll buy the house she always wanted.
    clyde: And what about us? You have our fingerprints on those glasses.
      > any
@@ -1294,7 +1294,7 @@ const belleRive={
   {type:'choice',prompt:'Rook\'s men are taking Agnes to the cellar to kill her. What will you do?',options:[{id:'back',text:'Give up the money and save her',goto:'blown',effects:{flags:{bounty_agnes_exposed:false,bounty_agnes_ally:true},money:-300,sympathy:9}},{id:'leave',text:'Take the money and leave',goto:'silver'}]},
   label('silver'),
   {type:'collect',keys:['adler_silver'],objective:'Collect Sol Adler\'s silver',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, with one fork missing')],timeLimit:120,heat:3},
-  {type:'steal',vehicle:'sher_car',objective:'Somebody telephoned every sheriff on the river, and they have come, from six parishes, and are arresting one another on the lawn. Take the car with its motor still running, and mind the baron\'s roses',music:'chase',checkpoint:true,spawn:[car('sher_car','ford_police',at('plantation_house',30,34),0,{locked:false}),ped('sheriffs','deputy','Sheriff of somewhere',at('plantation_house',22,30),'idle',{count:6,spread:9,faction:'civilian'})],say:L(`sheriffs_0: Hands up! I'm the sheriff!
+  {type:'steal',vehicle:'sher_car',objective:'Sheriffs from six parishes are on the lawn, and they do not know each other. Take one of their cars and drive away',music:'chase',checkpoint:true,spawn:[car('sher_car','ford_police',at('plantation_house',30,34),0,{locked:false}),ped('sheriffs','deputy','Sheriff of somewhere',at('plantation_house',22,30),'idle',{count:6,spread:9,faction:'civilian'})],say:L(`sheriffs_0: Hands up! I'm the sheriff!
    sheriffs_1: No, I'm the sheriff! Who are you?
    clyde: I'm a sheriff too. The people you want are inside the house.
      > any: The people you want are inside the house, Sheriff!
@@ -1386,7 +1386,7 @@ const blackBlizzard={
    june_hadley: Don't talk. You're bleeding again.`)),
   label('jonah_done'),
   {type:'collect',keys:['fs1','fs2','fs3','fs4'],timeLimit:50,onFail:{flags:{bounty_porch_open:true}},objective:'The bounty hunters are coming. Carry four sacks of feed to the porch for cover',spawn:[{key:'fs1',type:'pickup',item:'sandbag',label:'Sack of feed',at:at('dust_farm',22,-8),quest:true},{key:'fs2',type:'pickup',item:'sandbag',label:'Sack of feed',at:at('dust_farm',28,4),quest:true},{key:'fs3',type:'pickup',item:'sandbag',label:'Sack of feed',at:at('dust_farm',-22,6),quest:true},{key:'fs4',type:'pickup',item:'sandbag',label:'Sack of feed',at:at('dust_farm',-26,-10),quest:true},prop('sacks_a','sandbags',at('dust_farm',14,15)),prop('sacks_b','sandbags',at('dust_farm',-12,15))]},
-  {type:'wait',seconds:8,objective:'Hear them out',say:L(`Coy Latham: You in the house! I'm Coy Latham, and I've come for Jonah Harbin! There's five hundred dollars on him, dead or alive!
+  {type:'wait',seconds:8,objective:'Listen to the bounty hunters',say:L(`Coy Latham: You in the house! I'm Coy Latham, and I've come for Jonah Harbin! There's five hundred dollars on him, dead or alive!
    bonnie: What about the nurse?
      > any
    Coy Latham: She can go home! Send Harbin out, and I'll give you half the money, two hundred and fifty dollars!`)},
@@ -1411,7 +1411,7 @@ const blackBlizzard={
    kid: Is my brother going to live, miss?
    june_hadley: Yes, if we get him to a hospital. And after that he has to go to court, because he killed a man.`),{with:'june_hadley'}),
   {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Set the haystack on fire, so that Wes can see you from his plane',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
-  {type:'rescue',key:'patient',at:'enid_airfield',objective:'Wes cannot land in these drifts. Follow him: drive the patient and June to Enid Airfield, gently',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
+  {type:'rescue',key:'patient',at:'enid_airfield',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
    Wes Tolliver: (Shouting from the plane.) I can't land here! Follow me to the airfield!`)},
   talk(L(`wes_tolliver: I can take both of them. We'll be at the hospital in an hour.
    june_hadley: Thank you for your help. If you're ever hurt, come to the relief camp. I won't ask you for your names.
@@ -1419,7 +1419,7 @@ const blackBlizzard={
   ending('hold','Jonah Harbin lived, and was sentenced to twenty years for killing the payroll man. June Hadley went back to work at the relief camp.'),
   jump('done'),
   label('trade'),
-  {type:'wait',seconds:8,objective:'Let them come in for him',music:'sorrow',say:L(`kid: You said you came to help! They're going to kill my brother!
+  {type:'wait',seconds:8,objective:'Let the bounty hunters take Jonah Harbin',music:'sorrow',say:L(`kid: You said you came to help! They're going to kill my brother!
    patient: It's all right, Abe. Go home and tell Ma I'm sorry.
    june_hadley: Get out of my way. I want to stay with him until they take him.`)},
   {type:'escort',key:'june_hadley',at:'relief_camp',objective:'Take June Hadley back to the relief camp',checkpoint:true,failIf:[{dead:'june_hadley'}]},

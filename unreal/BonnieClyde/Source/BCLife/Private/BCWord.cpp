@@ -1893,8 +1893,10 @@ void FBCWord::Tick()
 		Slip.Kind = EBCWordKind::Gap;
 		Slip.Who = TEXT("the clerk");
 		Slip.Position = Lost ? Lost->Position : FVector_NetQuantize(FVector::ZeroVector);
+		// Learn may move the list, and Lost with it.
+		const int32 Root = Lost ? RootOf(*Lost) : 0;
 		Learn(Slip, Gap.Node, EBCWordChannel::Seen);
-		if (const FBCWordNote* Copy = Lost ? Notes.FindByPredicate([&](const FBCWordNote& Note) { return RootOf(Note) == RootOf(*Lost) && Note.Held.ContainsByPredicate([this](const FBCWordHolder& Holder) { const FNode* Node = Book.FindNode(Holder.Node); return Node && Node->Use == TEXT("office"); }); }) : nullptr)
+		if (const FBCWordNote* Copy = Root > 0 ? Notes.FindByPredicate([&](const FBCWordNote& Note) { return RootOf(Note) == Root && Note.Held.ContainsByPredicate([this](const FBCWordHolder& Holder) { const FNode* Node = Book.FindNode(Holder.Node); return Node && Node->Use == TEXT("office"); }); }) : nullptr)
 		{
 			const FName Other = Copy->Held[0].Node;
 			Send(Copy->Id, Other, Gap.Node, false, 0.f);

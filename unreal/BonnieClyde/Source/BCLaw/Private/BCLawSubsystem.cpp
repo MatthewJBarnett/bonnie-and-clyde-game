@@ -1509,9 +1509,14 @@ FName UBCLawSubsystem::PlaceId(const FVector& Where) const
 {
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	const UBCDataSubsystem* Files = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	if (!Files)
+	{
+		return NAME_None;
+	}
 	const FBCLocation* Best = nullptr;
 	double BestDistance = 9000.0;
-	for (const TPair<FName, FBCLocation>& Pair : Files ? Files->GetLocations() : TMap<FName, FBCLocation>())
+	// Not "Files ? GetLocations() : TMap()": that copies the whole map, and Best then points into the copy, which is gone after the loop.
+	for (const TPair<FName, FBCLocation>& Pair : Files->GetLocations())
 	{
 		const double Distance = FVector::Dist2D(Pair.Value.Position, Where);
 		if (Pair.Value.Radius <= 0.f && Distance < BestDistance)

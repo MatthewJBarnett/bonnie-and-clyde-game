@@ -687,8 +687,7 @@ void UBCLawSubsystem::RefreshHeat()
 			Outlaw.SeenTime = -1.0e9;
 			Outlaw.Peak = 0.f;
 			Outlaw.DispatchAt = 0.0;
-			Outlaw.WaveSize = Outlaw.WaveLeft = Outlaw.WavesToCome = 0;
-			Outlaw.WavesOverAt = -1.0;
+			Outlaw.WaveSize = Outlaw.WaveLeft = 0;
 			Outlaw.bWaveCame = false;
 			Outlaw.Tally.Reset();
 			WitnessDesk->Forget(Outlaw.Id);
@@ -731,13 +730,6 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 		}
 		if (Offence->Heat > 0.f)
 		{
-			// The police had given up sending cars. A new crime brings one more wave; a late report of the old shooting does not.
-			if (Outlaw->WavesOverAt >= 0.0 && Incident.Time > Outlaw->WavesOverAt + 10.0 && (Offence->bViolent || Offence->Floor >= 1.f))
-			{
-				Outlaw->WavesOverAt = -1.0;
-				Outlaw->WavesToCome = 1;
-				Outlaw->WaveLeft = Outlaw->WaveSize;
-			}
 			const float Current = HeatOf(*Outlaw);
 			const float Slower = Current >= 3.f ? 0.55f : Current >= 2.f ? 0.75f : 1.f;
 			const float Raised = FMath::Min(FMath::Max(Offence->Cap, Current + 0.04f), Current + Offence->Heat * Slower);

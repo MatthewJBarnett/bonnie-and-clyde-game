@@ -24,7 +24,7 @@ mkdir -p Saved/Logs
 echo $$ > Saved/play_first; trap 'rm -f Saved/play_first' EXIT
 # The code may be newer than what was compiled. The editor cannot be compiled while it imports, so by_time.sh does it right after that.
 old() { local lib; lib="$(ls -t Binaries/Mac/*UnrealEditor-BCLaw.dylib 2>/dev/null | head -1)"; [ -z "$lib" ] || [ Source/BCLaw/Private/BCLawDirector.cpp -nt "$lib" ]; }
-if old; then echo; echo "Waiting until your Mac has finished the import and built the newest version, with police that give up. Then the game starts by itself."; fi
+if old; then echo; echo "Waiting until your Mac has finished the import and built the newest version, with police that come in waves. Then the game starts by itself."; fi
 while old || pgrep -f 'build_mac.sh|UnrealBuildTool' >/dev/null; do
 	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "The newest version was not built. Please tell Claude: \"the newest version was not built\"."; tail -n 5 Saved/Logs/by_time.txt 2>/dev/null; exit 1; }
 	# The import is done and written down, but Unreal does not close by itself: seen before. Three minutes, then it is closed, so that the rest can go on.

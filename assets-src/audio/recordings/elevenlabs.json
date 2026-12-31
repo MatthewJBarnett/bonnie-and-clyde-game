@@ -4589,5 +4589,26 @@
     "vo_8e7b7fe8_policeman.wav"
    ]
   }
+ },
+ "music": {
+  "source": "ElevenLabs Music, model eleven_music_v2_5, 31 December 2026",
+  "note": "Original pieces in styles of 1928 to 1932, no artist or song named or imitated; the words of the three songs are ours. The files lie on art-audio.",
+  "generations": {
+   "v1XEoPMARDR33TiJ9S8E": "mus_rec_blues",
+   "YE2h4JjaWc4UiIhCGYmS": "mus_rec_blues_singer",
+   "tOfrPZVRHDd31bOfaIU0": "mus_rec_blues_road",
+   "fOT3QjbXesR4Q1VOmZol": "mus_rec_blues_piano",
+   "oL21L0iVGXJ7rFbHK3RB": "mus_rec_blues_train",
+   "oHXJ35OMKSr2k496J1vL": "mus_rec_blues_slide",
+   "GR1AjKlIcDwAkXJ7YeQF": "mus_rec_blues_trio",
+   "n1gLHuMwawirn8N7f4vd": "mus_rec_boogie",
+   "53Kr0mzGxG1w2Sx8npYh": "mus_rec_stringband",
+   "OIF9GVK5ClR4y3hU0u0a": "mus_rec_hotjazz",
+   "Jf1PooHhIL6gT4AfRxvs": "mus_rec_foxtrot",
+   "LNUULf3MhDNbGVAODCo4": "mus_rec_gospel",
+   "UF4m185v4H2bNtnW0d5p": "mus_rec_waltz",
+   "ijzANk2PZ9Y4cZPLALwU": "mus_rec_conjunto",
+   "unMfJNvZKsazJZMxjcL4": "mus_menu"
+  }
  }
 }

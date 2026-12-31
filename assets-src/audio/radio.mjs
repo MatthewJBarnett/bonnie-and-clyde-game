@@ -25,9 +25,16 @@ export const SPEECH = {
   say_police_call: ['police', 'Calling all cars. Calling all cars. Watch for a black Ford sedan, driving fast, going south. Armed. Wait for help before you stop them. Calling all cars.'],
 };
 
+/** Records of 1928 to 1932, eight blues among fourteen: contributor 2 finds that the blues fits this game best. Made for us with ElevenLabs Music, our own words. true: goes round without an end. */
+export const RECORDS = {
+  mus_rec_blues: false, mus_rec_blues_singer: false, mus_rec_blues_road: false, mus_rec_blues_piano: false, mus_rec_blues_train: false, mus_rec_blues_slide: false, mus_rec_blues_trio: false, mus_rec_boogie: false,
+  mus_rec_stringband: false, mus_rec_hotjazz: false, mus_rec_foxtrot: false, mus_rec_gospel: false, mus_rec_waltz: false, mus_rec_conjunto: false,
+  mus_menu: true, mus_speakeasy: true,
+};
+
 /** Stations a set can be tuned to. Items play in order, all day, by the server's clock, so everyone hears the same second. */
 export const STATIONS = [
-  { id: 'dallas', name: 'WDAL Dallas', items: ['say_station', 'mus_town', 'say_news_weather', 'mus_speakeasy', 'say_news_town', 'mus_newsreel', 'say_kitchen', 'mus_romance', 'say_drama'] },
-  { id: 'border', name: 'XEBC, the border', items: ['say_border_station', 'mus_explore', 'say_border_tonic', 'mus_chase_lo', 'say_border_oil', 'mus_blues', 'say_preacher', 'mus_church'] },
-  { id: 'farm', name: 'KCOT Farm Hour', items: ['say_farm_prices', 'mus_explore', 'say_kitchen', 'mus_sorrow', 'say_news_weather', 'mus_church', 'say_preacher', 'mus_blues'] },
+  { id: 'dallas', name: 'WDAL Dallas', items: ['say_station', 'mus_rec_blues_piano', 'say_news_weather', 'mus_rec_hotjazz', 'say_news_town', 'mus_rec_blues_singer', 'say_kitchen', 'mus_rec_foxtrot', 'say_drama', 'mus_rec_blues_trio'] },
+  { id: 'border', name: 'XEBC, the border', items: ['say_border_station', 'mus_rec_blues_road', 'say_border_tonic', 'mus_rec_conjunto', 'say_border_oil', 'mus_rec_blues_slide', 'say_preacher', 'mus_rec_gospel', 'mus_rec_blues_train'] },
+  { id: 'farm', name: 'KCOT Farm Hour', items: ['say_farm_prices', 'mus_rec_waltz', 'say_kitchen', 'mus_rec_blues', 'say_news_weather', 'mus_rec_stringband', 'say_preacher', 'mus_rec_blues_trio'] },
 ];

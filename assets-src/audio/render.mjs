@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { engineTypes, h, isLoop, kit, raw, recipes, SR } from './book.mjs';
 import { playback, SHAPES } from './catalog.mjs';
-import { SPEECH, STATIONS, VOICES } from './radio.mjs';
+import { RECORDS, SPEECH, STATIONS, VOICES } from './radio.mjs';
 import { loudest, peak, readWav, rms, writeWav } from './wav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), OUT = path.resolve(here, '../../unreal/BonnieClyde/SourceArt/audio'), OWN = path.join(here, 'recordings');
@@ -24,7 +24,8 @@ function jobs() {
   }
   for (const [id, type] of Object.entries(ENGINES)) for (let i = 0; i < 4; i++) for (const on of ['on', 'off']) list.push({ id: `eng_${id}_${i}_${on}`, kind: 'engine', from: `eng_${type}_${i}_${on}`, cost: 1 });
   for (const id in SPEECH) list.push({ id, kind: 'speech', cost: 2 });
-  for (const id of ['menu', 'finale', 'sorrow', 'romance', 'explore', 'town', 'speakeasy', 'blues', 'church', 'newsreel']) list.push({ id: 'mus_' + id, kind: 'music', piece: id, power: .5, cost: 40 });
+  for (const id in RECORDS) list.push({ id, kind: 'record', loop: RECORDS[id], cost: 1 });
+  for (const id of ['finale', 'sorrow', 'romance', 'explore', 'town', 'blues', 'church', 'newsreel']) list.push({ id: 'mus_' + id, kind: 'music', piece: id, power: .5, cost: 40 });
   for (const [id, [lo, hi]] of Object.entries(TWICE)) { list.push({ id: `mus_${id}_lo`, kind: 'music', piece: id, power: lo, cost: 40 }); list.push({ id: `mus_${id}_hi`, kind: 'music', piece: id, power: hi, cost: 40 }); }
   for (const id of ['passed', 'failed', 'discovery', 'chapter', 'busted', 'star', 'evaded']) list.push({ id: 'sting_' + id, kind: 'sting', piece: id, cost: 3 });
   // Recorded lines of dialogue are made ready by voices.mjs and are not part of the bank.
@@ -47,6 +48,13 @@ function chain(name, takes) {
 async function render(job) {
   const own = path.join(OWN, job.id + '.wav'), out = { id: job.id, files: [], loop: false, seconds: 0, stereo: false };
   const put = (ch, i, n) => { const f = n > 1 ? `${job.id}_${i}.wav` : `${job.id}.wav`; writeWav(path.join(OUT, f), ch); out.files.push(f); out.seconds = Math.max(out.seconds, ch[0].length / SR); out.stereo = ch.length > 1; };
+  if (job.kind === 'record') {
+    // Played by ElevenLabs for contributor 2, not by our sampler. recordings/<id>.wav when it has been changed here (tools of the branch `voices`, folder music), else what art-audio has brought.
+    const have = path.join(OUT, job.id + '.wav'), w = readWav(fs.existsSync(own) ? own : have); if (w.rate !== SR) throw new Error(job.id + ' must be 48 kHz, 16 bit');
+    out.loop = job.loop;
+    if (fs.existsSync(own)) { level(w.channels, .105, true); put(w.channels, 0, 1); } else { out.files.push(job.id + '.wav'); out.seconds = w.channels[0].length / SR; out.stereo = w.channels.length > 1; }
+    return out;
+  }
   if (fs.existsSync(own)) { const w = readWav(own); if (w.rate !== SR) throw new Error(own + ' must be 48 kHz, 16 bit'); if (job.kind === 'speech') [out.voice, out.caption] = SPEECH[job.id]; out.loop = isLoop(job.id); put(w.channels, 0, 1); return out; }
   if (job.kind === 'sound') {
     const n = recipes[job.id][0]; out.loop = isLoop(job.id);

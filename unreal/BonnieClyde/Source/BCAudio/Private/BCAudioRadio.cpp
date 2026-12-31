@@ -50,7 +50,10 @@ bool FBCAudioRadio::Tune(const UBCAudioSubsystem& Audio, FName Station, float Ti
 			if (const FBCRadioScript* Script = Programme.FindScript(Now->Item); Script && !Script->Music.IsNone() && OutFrom >= Script->Seconds)
 			{
 				// The song they have announced. Some moods exist only as held back and all out.
-				const FName Song(*(TEXT("mus_") + Script->Music.ToString()));
+				static const TMap<FName, FName> RecordOf = { { TEXT("town"), TEXT("mus_rec_blues_trio") }, { TEXT("romance"), TEXT("mus_rec_foxtrot") }, { TEXT("church"), TEXT("mus_rec_gospel") }, { TEXT("sorrow"), TEXT("mus_rec_blues_slide") },
+					{ TEXT("blues"), TEXT("mus_rec_blues_singer") }, { TEXT("explore"), TEXT("mus_rec_waltz") }, { TEXT("speakeasy"), TEXT("mus_rec_hotjazz") }, { TEXT("chase"), TEXT("mus_rec_blues_train") } };
+				const FName* Record = RecordOf.Find(Script->Music);
+				const FName Song = Record && Audio.Find(*Record) ? *Record : FName(*(TEXT("mus_") + Script->Music.ToString()));
 				OutSound = Audio.Find(Song) ? Song : FName(*(Song.ToString() + TEXT("_lo")));
 				OutFrom -= Script->Seconds;
 			}
@@ -217,11 +220,12 @@ void FBCAudioRadio::Read(UBCAudioSubsystem& Audio, FName Script, float From)
 
 bool FBCAudioRadio::FindRecord(const UBCAudioSubsystem& Audio, uint32 Seed, float Time, FName& OutSound, float& OutFrom) const
 {
-	static const FName Records[] = { TEXT("mus_rec_blues"), TEXT("mus_rec_stringband"), TEXT("mus_rec_hotjazz"), TEXT("mus_rec_foxtrot"), TEXT("mus_rec_duet"), TEXT("mus_rec_boogie"), TEXT("mus_rec_waltz"),
-		TEXT("mus_rec_gospel"), TEXT("mus_rec_conjunto"), TEXT("mus_rec_steelguitar"), TEXT("mus_rec_torch") };
+	// Eight of fourteen are blues, and never two others in a row. The names: RECORDS in assets-src/audio/radio.mjs.
+	static const FName Records[] = { TEXT("mus_rec_blues"), TEXT("mus_rec_stringband"), TEXT("mus_rec_blues_piano"), TEXT("mus_rec_blues_singer"), TEXT("mus_rec_hotjazz"), TEXT("mus_rec_blues_slide"),
+		TEXT("mus_rec_waltz"), TEXT("mus_rec_blues_train"), TEXT("mus_rec_boogie"), TEXT("mus_rec_foxtrot"), TEXT("mus_rec_blues_road"), TEXT("mus_rec_gospel"), TEXT("mus_rec_blues_trio"), TEXT("mus_rec_conjunto") };
 	/** Somebody has to get up, choose the next one and wind it. */
 	constexpr float Pause = 25.f;
-	TArray<TPair<FName, float>, TInlineAllocator<12>> There;
+	TArray<TPair<FName, float>, TInlineAllocator<16>> There;
 	float Whole = 0.f;
 	for (const FName& Record : Records)
 	{

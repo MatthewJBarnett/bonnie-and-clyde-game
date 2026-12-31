@@ -68,7 +68,7 @@ public:
 	bool Choose(const UObject* Context, const FBCRadioStation& Station, FBCOnAir& Out);
 
 	/** Seconds that a song is played for. */
-	static constexpr float SongSeconds = 75.f;
+	static constexpr float SongSeconds = 88.f;
 
 private:
 	bool Fits(const UObject* Context, const FBCRadioScript& Script) const;

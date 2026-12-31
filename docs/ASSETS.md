@@ -34,6 +34,7 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 | Used for | Source | Licence | Limits |
 |---|---|---|---|
 | Radio speech: the 16 `say_*` clips | ElevenLabs text to speech, contributor 2's account | The account plan's terms, which allow commercial use (confirmed by contributor 2, 30 December 2026) | Original or library voices only: never clone or imitate a real person, historical or living. Chosen files go in `assets-src/audio/recordings/<sound name>.wav` (48 kHz, 16 bit), where they replace the synthesised sound; list voices and generation ids in `elevenlabs.json` there. Add a row here for each new use |
+| Music: fourteen records `mus_rec_*` for phonographs and radios, and the title theme `mus_menu` | ElevenLabs Music, contributor 2's account, credits that are there already | As above; whether the plan's terms cover music in a game as they cover speech has to be read once before a release | Asked for by contributor 2, 31 December 2026: "better music, not all ragtime", "blues should be more prevalent". Original pieces in styles of the time, words by us; no artist or song is named or imitated |
 | Dialogue of the main story: `vo_*`, as far as the credits go | ElevenLabs text to speech, contributor 2's account, credits that are there already | As above | Asked for by Matthew, 31 December 2026. List, voices and rules: `docs/VOICES.md` |
 
 ## Exception: lettering on posters and labels

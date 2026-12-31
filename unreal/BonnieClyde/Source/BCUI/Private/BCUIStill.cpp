@@ -26,9 +26,9 @@ void UBCUISubsystem::PickStill()
 {
 	// Words of their own, for as long as there are no pictures.
 	static const TCHAR* const Help[] = {
-		TEXT("Press {Map} to see where you are and where you have to go."),
+		TEXT("Press {Map} to see where you are and where you need to go."),
 		TEXT("The police only come if somebody sees what you do and tells them."),
-		TEXT("When the police look for you, get out of sight and take another car."),
+		TEXT("When the police are looking for you, get out of sight and take a different car."),
 		TEXT("If a friend is badly hurt, go to them and hold {Interact} to help them up.") };
 	Still = FBCStill();
 	Still.Help = Help[FMath::RandHelper(UE_ARRAY_COUNT(Help))];

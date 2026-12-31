@@ -115,7 +115,7 @@ update() {
 	fi
 	new="$(git rev-parse FETCH_HEAD)"
 	if [ "$(git rev-parse HEAD)" = "$new" ] && [ -z "$(git diff --name-only HEAD -- . ":(exclude)$GAME/Content/Generated" 2>/dev/null)" ]; then
-		say "You have the newest version already."
+		say "You have the newest version already, so I only check that everything is built."
 		return
 	fi
 	# Left behind by a Git that was interrupted.

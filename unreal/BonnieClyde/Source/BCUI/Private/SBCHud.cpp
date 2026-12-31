@@ -358,11 +358,11 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		P.Arc(C, 34.f, 0.f, 360.f * (Hud.Revive > 0.f ? Hud.Revive : Hud.BleedOut), Hud.Revive > 0.f ? FLinearColor(0.85f, 0.78f, 0.55f) : FLinearColor(0.72f, 0.05f, 0.02f), 6.f);
 		++P.Layer;
 		P.Image(Brush(TEXT("i_down")), C - FVector2f(13.f, 13.f), FVector2f(26.f, 26.f), Cream);
-		P.Text(Hud.Revive > 0.f ? TEXT("Somebody is helping you up.") : Hud.Crew.Num() > 1 ? TEXT("You are badly hurt. A friend can help you up before the ring is empty.") : TEXT("You are badly hurt."), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(Hud.Revive > 0.f ? TEXT("Somebody is helping you up.") : Hud.Crew.Num() > 1 ? TEXT("You're badly hurt. A friend can help you up until the ring runs out.") : TEXT("You're badly hurt."), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 		if (Hud.Revive <= 0.f)
 		{
 			const FString Key = Owner->GetKeyLabel(BCInput::Interact);
-			P.Text(FString::Printf(TEXT("Hold [%s] to give up. %s"), *Key, Hud.Heat >= 1.f ? TEXT("If the police are near, they take you to jail. If not, you wake up at a doctor.") : TEXT("You wake up at the nearest doctor, and it costs you some money.")), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+			P.Text(FString::Printf(TEXT("Hold [%s] to give up. %s"), *Key, Hud.Heat >= 1.f ? TEXT("If the police are nearby, they'll take you to jail. If not, you'll wake up at a doctor's.") : TEXT("You'll wake up at the nearest doctor, and it will cost you some money.")), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 		}
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
@@ -375,11 +375,11 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Custody == EBCCustody::Held)
 	{
-		P.Text(Hud.Crew.Num() > 1 ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs and on your way to jail."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(Hud.Crew.Num() > 1 ? TEXT("You're in handcuffs. A friend can still come and free you.") : TEXT("You're in handcuffs and on your way to jail."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
-		P.Text(FString::Printf(TEXT("You are in jail. Press [%s] and choose Answer the question to see what you can do."), *Owner->GetKeyLabel(BCInput::Menu)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("You're in jail. Press [%s] and choose Answer the question to see what you can do."), *Owner->GetKeyLabel(BCInput::Menu)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Hud.bBeingHeld)
 	{
@@ -462,7 +462,7 @@ void SBCInstruments::PaintCar(FBCPainter& P, const FVector2f& Size) const
 	const float Whole = FMath::Min(Hud.Car.Health, Hud.Car.EngineHealth);
 	P.Image(Brush(TEXT("i_garage")), Left + FVector2f(-24.f, -1.f), FVector2f(17.f, 17.f), Whole < 0.3f ? FLinearColor(0.92f, 0.25f, 0.08f) : Cream);
 	P.Bar(Left + FVector2f(0.f, 5.f), FVector2f(120.f, 6.f), Whole, Whole < 0.3f ? FLinearColor(0.85f, 0.15f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
-	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("The car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : Hud.Car.Fuel < 0.12f ? TEXT("Nearly out of gasoline") : TEXT("");
+	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("The car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : Hud.Car.Fuel < 0.12f ? TEXT("Almost out of gas") : TEXT("");
 	P.Text(Warning, Left + FVector2f(120.f, -92.f), Font(EFace::Bold, 13.f), FLinearColor(0.95f, 0.35f, 0.12f), 1.f, true);
 }
 
@@ -491,7 +491,7 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 	if (Hud.Hunt > 0)
 	{
 		// The three things one can do about it, each at its time.
-		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take another one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get further away") : TEXT("They have lost you. Stay out of sight"),
+		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take a different one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get farther away") : TEXT("They have lost you. Stay out of sight"),
 			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
 		Y += 24.f;
 		if (Hud.Hunt > 1)
@@ -773,7 +773,7 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 	}
 	if (Chosen.Num() > 1)
 	{
-		P.Text(FString::Printf(TEXT("%d weapons share this place. Press [%s] for the next one."), Chosen.Num(), *Owner->GetKeyLabel(BCInput::Reload)), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("%d weapons share this slot. Press [%s] for the next one."), Chosen.Num(), *Owner->GetKeyLabel(BCInput::Reload)), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
 	}
 }
 

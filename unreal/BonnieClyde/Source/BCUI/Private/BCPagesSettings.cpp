@@ -183,12 +183,12 @@ namespace
 			}
 			if (Key.IsGamepadKey() != Binding.bGamepad)
 			{
-				Notice = Binding.bGamepad ? TEXT("Press a button of the gamepad for this one.") : TEXT("Press a key or a mouse button for this one.");
+				Notice = Binding.bGamepad ? TEXT("Press a gamepad button for this one.") : TEXT("Press a key or a mouse button for this one.");
 				UI()->PlaySound(TEXT("ui_error"));
 				return;
 			}
 			const FName Swapped = Keys->SetKey(Binding.Binding, Binding.bGamepad, Key);
-			Notice = Swapped.IsNone() ? FString() : FString::Printf(TEXT("This key was used for: %s. The two have changed places."), *Name(Swapped));
+			Notice = Swapped.IsNone() ? FString() : FString::Printf(TEXT("That key was already used for: %s. The two have been swapped."), *Name(Swapped));
 			UI()->PlaySound(TEXT("ui_click"));
 		}
 
@@ -214,20 +214,20 @@ namespace
 				{ TEXT("Jump"), TEXT("Jump or climb") },
 				{ TEXT("Cover"), TEXT("Hide behind something") },
 				{ TEXT("Interact"), TEXT("Use, talk, get in") },
-				{ TEXT("Special"), TEXT("Special skill of your character") },
+				{ TEXT("Special"), TEXT("Your character's special skill") },
 				{ TEXT("Melee"), TEXT("Hit") },
 				{ TEXT("HandsUp"), TEXT("Put your hands up") },
 				{ TEXT("OrderPartner"), TEXT("Tell your partner what to do") },
 				{ TEXT("Fire"), TEXT("Shoot") },
 				{ TEXT("Holster"), TEXT("Put the gun away (hold: mask)") },
-				{ TEXT("ShoulderSwap"), TEXT("Look over the other shoulder") },
-				{ TEXT("FireMode"), TEXT("Single shots or automatic") },
+				{ TEXT("ShoulderSwap"), TEXT("Switch shoulder") },
+				{ TEXT("FireMode"), TEXT("Single shot or automatic") },
 				{ TEXT("Weapon1"), TEXT("First weapon") },
 				{ TEXT("Weapon2"), TEXT("Second weapon") },
 				{ TEXT("Weapon3"), TEXT("Third weapon") },
 				{ TEXT("Weapon4"), TEXT("Fourth weapon") },
 				{ TEXT("Throttle"), TEXT("Drive forward") },
-				{ TEXT("Brake"), TEXT("Brake and drive back") },
+				{ TEXT("Brake"), TEXT("Brake and reverse") },
 				{ TEXT("ExitVehicle"), TEXT("Get out") },
 				{ TEXT("ChangeSeat"), TEXT("Change seat") },
 				{ TEXT("Handbrake"), TEXT("Handbrake (passenger: help somebody)") },
@@ -351,7 +351,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()[ SNew(SBox).MinDesiredHeight(150.f)[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? Help : FString(); }, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ] ];
 			if (Confirm > 0.f)
 			{
-				Side->AddSlot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? FString::Printf(TEXT("Is the picture all right? If you do nothing, the old one comes back in %d seconds."), FMath::CeilToInt32(Confirm)) : FString(); }, EFace::Bold, 15.f, Red, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? FString::Printf(TEXT("Does the picture look right? If you do nothing, the old settings come back in %d seconds."), FMath::CeilToInt32(Confirm)) : FString(); }, EFace::Bold, 15.f, Red, ETextJustify::Left, true) ];
 				Side->AddSlot().AutoHeight().Padding(0.f, 8.f)
 				[
 					TextButton(TEXT("keep"), TEXT("Keep this picture"), [this]()
@@ -371,7 +371,7 @@ namespace
 				if (const UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
 				{
 					// What the computer can do decides these; they cannot be chosen.
-					const FString Facts = FString::Printf(TEXT("What this computer can do:\nVery exact light and mirrors: %s.\nMany lamps at night: %s.\nHair drawn hair by hair: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
+					const FString Facts = FString::Printf(TEXT("What this computer can do:\nRealistic light and reflections: %s.\nLots of lights at night: %s.\nDetailed hair: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
 						Graphics->UsesMegaLights() ? TEXT("yes") : TEXT("no"), Graphics->UsesStrandHair() ? TEXT("yes") : TEXT("no"));
 					Side->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(Facts, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
@@ -415,7 +415,7 @@ namespace
 				}, true, EBCButton::Line, 14.f)
 			];
 
-			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? TEXT("Click a line, then press the new key.") : TEXT("Click a line to change it, or use the left and right arrow keys. Everything is saved at once."),
+			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? TEXT("Click a line, then press the new key.") : TEXT("Click a line to change it, or use the left and right arrow keys. Everything is saved right away."),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TabNames(), Tab, [this](int32 Index) { Step(Index - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)

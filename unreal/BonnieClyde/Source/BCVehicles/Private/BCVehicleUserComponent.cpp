@@ -92,6 +92,25 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Held.Add(BCInput::ExitVehicle, true);
 	}
 	bWasInVehicle = Vehicle != nullptr;
+	if (Vehicle)
+	{
+		LeftCar = Vehicle;
+		LeftAt = Vehicle->GetActorLocation();
+		bLeftCar = true;
+	}
+	else if (bLeftCar && Person)
+	{
+		if (const ABCVehicle* Car = LeftCar.Get())
+		{
+			LeftAt = Car->GetActorLocation();
+			bLeftCar = !Car->IsWrecked();
+		}
+		else if (FVector::Dist2D(Person->GetActorLocation(), LeftAt) < 2500.0)
+		{
+			// They stand where it was, and it is gone.
+			bLeftCar = false;
+		}
+	}
 	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f;
 	if (bCare != bCareHeld)
 	{
@@ -288,6 +307,21 @@ FName UBCVehicleUserComponent::FindBandage() const
 		}
 	}
 	return NAME_None;
+}
+
+void UBCVehicleUserComponent::GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const
+{
+	const APawn* Person = GetPerson();
+	if (!Player || Player != GetPlayer() || !Person || !bLeftCar || bWasInVehicle || FVector::Dist2D(Person->GetActorLocation(), LeftAt) < 1500.0)
+	{
+		return;
+	}
+	FBCUIMarker& Marker = Out.AddDefaulted_GetRef();
+	Marker.Id = TEXT("left_car");
+	Marker.Kind = TEXT("car");
+	Marker.Position = LeftAt;
+	Marker.Label = TEXT("The car you used last");
+	Marker.bEdge = true;
 }
 
 void UBCVehicleUserComponent::GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const

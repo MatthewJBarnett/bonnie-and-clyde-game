@@ -135,6 +135,7 @@ import() {
 	people="$(grep -ho 'characters: [0-9]* people, .*' "$GAME/Saved/Logs/bc_assets.log" 2>/dev/null | tail -n 1)"
 	case "$code" in
 		0) line import ok "$(took). $(sed -n 's/^failed: /failed steps: /p' "$GAME/Saved/BCImport/result.txt" 2>/dev/null). $people" ;;
+		5) line import "not complete" "$(took). $(sed -n 's/^failed: /failed steps: /p' "$GAME/Saved/BCImport/result.txt" 2>/dev/null). $people" ;;
 		124) line import "time over" "not finished in three hours; started again it goes on"; return 1 ;;
 		*) line import FAILED "code $code: import.txt"; return 1 ;;
 	esac

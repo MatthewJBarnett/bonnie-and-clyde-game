@@ -1,0 +1,213 @@
+--- a/unreal/BonnieClyde/Source/BCAI/Private/BCBrainCombat.cpp
++++ b/unreal/BonnieClyde/Source/BCAI/Private/BCBrainCombat.cpp
+@@ -21,6 +21,13 @@
+ 		const FBCAIGun* Gun = BCAI::FindGun(Person->GetWeaponId());
+ 		return Gun ? *Gun : Unarmed;
+ 	}
++
++	/** An officer and an armed guard know each other, whoever a stray bullet came from. */
++	bool AreColleagues(const EBCAIFaction A, const EBCAIFaction B)
++	{
++		const auto IsLaw = [](const EBCAIFaction One) { return One == EBCAIFaction::Police || One == EBCAIFaction::Ranger; };
++		return (A == EBCAIFaction::Guard && IsLaw(B)) || (B == EBCAIFaction::Guard && IsLaw(A));
++	}
+ }
+ 
+ bool UBCBrainComponent::IsEnemy(const AActor* Other) const
+@@ -34,6 +41,14 @@
+ 	{
+ 		return false;
+ 	}
++	if (const IBCAIPerson* Mind = Cast<IBCAIPerson>(Other))
++	{
++		// Whoever has given up or is held is no target any more.
++		if (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held || AreColleagues(Person->GetFaction(), Mind->GetFaction()))
++		{
++			return false;
++		}
++	}
+ 	if (Grudges.Contains(Other))
+ 	{
+ 		return true;
+@@ -80,6 +95,11 @@
+ 	{
+ 		return;
+ 	}
++	const IBCAIPerson* Mind = Cast<IBCAIPerson>(Attacker);
++	if (Mind && AreColleagues(Person->GetFaction(), Mind->GetFaction()))
++	{
++		return;
++	}
+ 	Grudges.Add(Attacker);
+ 	bSurrendering = false;
+ 	bQuiet = false;
+--- a/unreal/BonnieClyde/Source/BCAI/Public/BCNPCCharacter.h
++++ b/unreal/BonnieClyde/Source/BCAI/Public/BCNPCCharacter.h
+@@ -115,6 +115,7 @@
+ 	virtual FString GetPersonName() const override { return Identity.Name; }
+ 	virtual bool IsAliveAndUp() const override;
+ 	virtual FName GetWeaponId() const override;
++	virtual bool IsEssential() const override { return Spawned.bEssential; }
+ 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
+ 	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
+ 	virtual void ReleaseCommand() override;
+--- a/unreal/BonnieClyde/Source/BCCharacter/Private/BCPartnerController.cpp
++++ b/unreal/BonnieClyde/Source/BCCharacter/Private/BCPartnerController.cpp
+@@ -6,6 +6,7 @@
+ #include "EngineUtils.h"
+ #include "GameFramework/PlayerController.h"
+ #include "GameplayTagContainer.h"
++#include "Interfaces/BCAIInterface.h"
+ #include "Interfaces/BCVehiclesInterface.h"
+ #include "NavigationPath.h"
+ #include "NavigationSystem.h"
+@@ -363,7 +364,9 @@
+ 	IBCCombatantInterface* Mine = Me.GetCombatant();
+ 	const IBCCombatantInterface* Theirs = Enemy.IsValid() ? IBCCombatantInterface::Get(Enemy.Get()) : nullptr;
+ 	const EBCCondition Condition = Theirs ? Theirs->GetCondition() : EBCCondition::Dead;
+-	const bool bValid = Mine && Theirs && EnemyTime > 0.f && Condition == EBCCondition::Able
++	const IBCAIPerson* Mind = Cast<IBCAIPerson>(Enemy.Get());
++	const bool bGaveUp = Mind && (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held);
++	const bool bValid = Mine && Theirs && !bGaveUp && EnemyTime > 0.f && Condition == EBCCondition::Able
+ 		&& FVector::DistSquared(Enemy->GetActorLocation(), Me.GetActorLocation()) < FMath::Square(9000.0);
+ 	if (!bValid)
+ 	{
+--- a/unreal/BonnieClyde/Source/BCCombat/Private/BCCombatComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCCombat/Private/BCCombatComponent.cpp
+@@ -13,6 +13,7 @@
+ #include "BCCombatVisuals.h"
+ #include "BCCombatWorldComponent.h"
+ #include "BCDataSubsystem.h"
++#include "BCLog.h"
+ #include "BCModelAsset.h"
+ #include "BCThrownItem.h"
+ #include "BCWeaponPickup.h"
+@@ -1375,10 +1376,26 @@
+ 	SetCondition(EBCCondition::Able, nullptr);
+ }
+ 
++namespace
++{
++	FString NameForLog(const AActor* Who)
++	{
++		const IBCAIPerson* Mind = Cast<IBCAIPerson>(Who);
++		return Mind && !Mind->GetPersonName().IsEmpty() ? FString::Printf(TEXT("%s (%s)"), *Mind->GetPersonName(), *Who->GetName()) : GetNameSafe(Who);
++	}
++
++	/** One line for every end of a person, so that a failed job can be explained from the log. */
++	void LogEnd(const TCHAR* What, const AActor* Who, const AActor* By, const FString& Weapon, float Amount)
++	{
++		UE_LOG(LogBC, Display, TEXT("Combat: %s %s at %s, by %s with %s (%.0f)"), *NameForLog(Who), What, Who ? *Who->GetActorLocation().ToCompactString() : TEXT("?"), *NameForLog(By), *Weapon, Amount);
++	}
++}
++
+ void UBCCombatComponent::Kill(AActor* By)
+ {
+ 	if (IsServer() && Condition != EBCCondition::Dead)
+ 	{
++		LogEnd(TEXT("is dead"), GetOwner(), By, TEXT("no weapon, by order"), 0.f);
+ 		if (UAbilitySystemComponent* System = GetAbilities())
+ 		{
+ 			System->SetNumericAttributeBase(UBCAttributeSet::GetHealthAttribute(), 0.f);
+@@ -1582,7 +1599,16 @@
+ 	const float Before = GetHealth();
+ 	const bool bFinishes = Amount >= Before;
+ 	const bool bHead = Info.Part == EBCBodyPart::Head;
+-	if (bFinishes && Info.bNonLethal && !bPlayer)
++	// The story does not end by somebody else's stray bullet: a guard, or whoever has given up, goes down for a while. A player's own shot kills.
++	const IBCAIPerson* Mind = bPlayer ? nullptr : Cast<IBCAIPerson>(GetOwner());
++	const EBCAIBehavior Doing = Mind ? Mind->GetBehavior() : EBCAIBehavior::Idle;
++	const bool bSpared = bFinishes && Mind && Mind->IsEssential() && !(Attacker && Attacker->GetOwningPlayer())
++		&& (Mind->GetFaction() == EBCAIFaction::Guard || Condition == EBCCondition::Surrendered || Doing == EBCAIBehavior::Surrender || Doing == EBCAIBehavior::Held || Doing == EBCAIBehavior::Cower);
++	if (bFinishes)
++	{
++		LogEnd(bPlayer ? TEXT("is down") : bSpared || Info.bNonLethal ? TEXT("is knocked out") : TEXT("is dead"), GetOwner(), Info.Instigator, Info.Weapon.ToString(), Amount);
++	}
++	if (bFinishes && (Info.bNonLethal || bSpared) && !bPlayer)
+ 	{
+ 		ApplyHealth(false, Before - 1.f);
+ 		KnockOut(FMath::FRandRange(16.f, 30.f), Info.Instigator);
+--- a/unreal/BonnieClyde/Source/BCCore/Public/Interfaces/BCAIInterface.h
++++ b/unreal/BonnieClyde/Source/BCCore/Public/Interfaces/BCAIInterface.h
+@@ -120,6 +120,8 @@
+ 	virtual FString GetPersonName() const = 0;
+ 	virtual bool IsAliveAndUp() const = 0;
+ 	virtual FName GetWeaponId() const = 0;
++	/** The story needs them: guards and people who gave up die only by a player's own hand. */
++	virtual bool IsEssential() const { return false; }
+ 
+ 	/** Mission control: walk or run somewhere and stay until released. OnDone gets true on arrival. */
+ 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) = 0;
+--- a/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
++++ b/unreal/BonnieClyde/Source/BCEconomy/Private/BCRobberySubsystem.cpp
+@@ -412,7 +412,7 @@
+ 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
+ 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
+ 	{
+-		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, -7);
++		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
+ 		if (View && !View->Till.IsEmpty())
+ 		{
+ 			// The first one of the building is what the story talks about.
+@@ -1513,6 +1513,11 @@
+ 		++Count;
+ 
+ 		const EBCAIBehavior Behavior = Other->GetBehavior();
++		if (Person.Role == EBCAIRole::Guard && Behavior == EBCAIBehavior::Surrender)
++		{
++			// The gun lies on the floor, also when the mission made them give up before the robbery began. They do not start again.
++			Person.bArmed = false;
++		}
+ 		if (Behavior == EBCAIBehavior::Held)
+ 		{
+ 			Person.Mood = EBCRobbedMood::Quiet; // a hostage does nothing by himself
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionRunActors.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionRunActors.cpp
+@@ -753,6 +753,19 @@
+ 		const ABCMissionProp* Prop = Cast<ABCMissionProp>(Actor);
+ 		if (!Actor || (bPerson && BCMissionWorld::IsDead(Actor)) || (Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && BCMissionWorld::IsWrecked(Actor)) || (Prop && Prop->IsBroken()))
+ 		{
++			if (bPerson && !Actor)
++			{
++				// Not killed: taken off the map by something else. Whoever the story needs comes back where they last were.
++				const bool bBack = Slot.Def && Slot.Def->bEssential && !Slot.bHostile;
++				UE_LOG(LogBC, Warning, TEXT("%s: %s vanished without having died%s"), *MissionId.ToString(), *Slot.Key.ToString(), bBack ? TEXT(" and comes back") : TEXT(""));
++				if (bBack)
++				{
++					Slot.State = FBCMissionSlot::EState::Waiting;
++					Slot.bExact = false;
++					Slot.NextThink = Now + 3.0;
++					continue;
++				}
++			}
+ 			Slot.State = FBCMissionSlot::EState::Lost;
+ 			continue;
+ 		}
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+@@ -22,6 +22,7 @@
+ #include "HAL/IConsoleManager.h"
+ #include "HAL/PlatformTime.h"
+ #include "InputKeyEventArgs.h"
++#include "Interfaces/BCBuildingInterface.h"
+ #include "Interfaces/BCCharacterInterface.h"
+ #include "Interfaces/BCCombatInterface.h"
+ #include "Interfaces/BCEconomyInterface.h"
+@@ -1341,7 +1342,16 @@
+ 	{
+ 		Say(bEnough, FString::Printf(TEXT("the drawers give the money: $%.2f of $%.2f, "), Robbery ? Robbery->Taken / 100.0 : 0.0, static_cast<double>(Def.MinMoney)) + Seen);
+ 		const FVector Door = Place->GetDoorLocation();
+-		MoveAll(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 1500.0, Door);
++		// 15 m along the street and not across it: over there stands the next house.
++		const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
++		const FVector Along(-Out.Y, Out.X, 0.0);
++		const UBCBuildingService* Buildings = UBCBuildingService::Get(World());
++		FVector Spot = Door + Out * 600.0 + Along * 1350.0;
++		if (Buildings && Buildings->GetBuildingAt(Spot + FVector(0.0, 0.0, 100.0)))
++		{
++			Spot = Door + Out * 600.0 - Along * 1350.0;
++		}
++		MoveAll(Spot, Door);
+ 		Part = 3;
+ 	}
+ 	else if (bLast)

@@ -121,7 +121,11 @@ def run(names=None):
     done, failed = [], []
 
     def ready():
-        """Grapevine can be played: Play Grapevine.command waits for this file."""
+        """Grapevine can be played: Play Grapevine.command waits for this file. Without its materials, people or town it cannot, and the game from before stays the one to play."""
+        lost = [name for name in failed if name.split('.')[0] in ('materials', 'characters', 'slice')]
+        if lost:
+            unreal.log_error('build_all: Grapevine is not ready, failed: ' + ', '.join(lost))
+            return
         os.makedirs(SAVED, exist_ok=True)
         with open(READY, 'w', encoding='utf-8') as f:
             f.write(time.strftime('%H:%M\n'))

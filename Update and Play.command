@@ -11,11 +11,14 @@ say() { echo; echo "$*"; }
 # The last line of every run: what the person has to do.
 finish() { say "$1"; echo; exit "${2:-0}"; }
 busy() { pgrep -f "$BUILDERS" >/dev/null 2>&1; }
+# The game as it was before the update, complete and by itself. Play Grapevine.command starts it as long as the new one is not ready.
+OLD="$GAME/Saved/Old game"; READY="$GAME/Saved/BCImport/grapevine_ready"
+old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(engine)" ]; }
 playable() { [ -f "$GAME/Content/Generated/Slice/L_Grapevine.umap" ] && ls "$GAME"/Binaries/Mac/*UnrealEditor-BCLaw.dylib >/dev/null 2>&1; }
 
 # Without anything new: what is here, if there is something.
 play_old() {
-	playable || finish "$1 There is no finished game on this Mac yet, so there is nothing to start. $2" 1
+	playable || old_game || finish "$1 There is no finished game on this Mac yet, so there is nothing to start. $2" 1
 	say "$1 I start the version that is on this Mac."
 	bash "Play Grapevine.command"
 	finish "$2"
@@ -38,34 +41,65 @@ tell() {
 STOPPED=""
 stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
 
-wait_for_others() {
+# An Unreal of ours: the editor, an import or the game.
+OURS='UnrealEditor.*BonnieClyde\.uproject'
+IMPORT='UnrealEditor.*build_(steps|world)\.py'
+
+# Waits until nothing matches $1 any more. The person can press Return to have it closed, because an Unreal that hangs has no window to close.
+wait_or_close() {
 	local answer
+	while read -r -t 1 answer; do :; done
+	while pgrep -f "$1" >/dev/null 2>&1; do
+		if read -r -t 5 answer; then
+			pkill -f "$1" 2>/dev/null; sleep "${PAUSE:-20}"; pkill -9 -f "$1" 2>/dev/null; sleep 1
+		fi
+		[ -t 0 ] || sleep 5
+	done
+}
+
+wait_for_others() {
+	local answer said="" size now still=0
 	RESUME=0
-	if busy; then
-		if pgrep -f 'build_steps.py|build_mac.sh' >/dev/null 2>&1; then
-			say "Your Mac is still building the game from last time, so I wait until that is done and then go on by myself."
-			while busy && pgrep -f 'build_steps.py|build_mac.sh' >/dev/null 2>&1; do tell; sleep 10; done
-			sleep "${PAUSE:-20}"
+	while busy; do
+		# Only the large map and the apps may be interrupted: they go on afterwards. What Grapevine needs is waited for.
+		if pgrep -f 'Scripts/by_time\.sh' >/dev/null 2>&1 && ! pgrep -f 'build_steps.py|build_mac.sh' >/dev/null 2>&1; then
+			if [ "$said" != map ]; then
+				# A Return from before is no answer to this.
+				while read -r -t 1 answer; do :; done
+				say "Your Mac is still making the large map and the app; press Return to interrupt that for the update (it goes on afterwards), or just wait."; said=map
+			fi
+			if read -r -t 10 answer; then
+				for one in $(pgrep -f "$BUILDERS"); do stop_tree "$one"; done
+				RESUME=1; sleep "${PAUSE:-20}"
+				# An Unreal without a window that does not end by itself: nobody could close it by hand.
+				for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+				break
+			fi
+			[ -t 0 ] || sleep 5
+		else
+			[ "$said" = build ] || say "Your Mac is still building the game from last time, so I wait until that is done and then go on by myself."
+			said=build; sleep "${BEAT:-10}"
 		fi
-		if busy; then
-			say "Your Mac is still making the large map and the app; press Return to interrupt that for the update (it goes on afterwards), or just wait."
-			while busy; do
-				if read -r -t 10 answer; then
-					for one in $(pgrep -f "$BUILDERS"); do stop_tree "$one"; done
-					RESUME=1; sleep "${PAUSE:-20}"
-					# An Unreal without a window that does not end by itself: nobody could close it by hand.
-					for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
-					break
-				fi
-				[ -t 0 ] || sleep 5
-				tell
-			done
-		fi
+		tell
+	done
+	# An import whose window in Terminal was closed goes on by itself, or hangs after its work. It is stopped when its log has not grown for ten minutes of being awake; finished pieces are kept.
+	if pgrep -f "$IMPORT" >/dev/null 2>&1; then
+		say "Unreal is still importing from last time, so I wait until that is done and then go on by myself."
+		size=-1
+		while pgrep -f "$IMPORT" >/dev/null 2>&1; do
+			now="$(cat "$GAME"/Saved/Logs/bc_assets.log "$GAME"/Saved/Logs/by_time_*.log 2>/dev/null | wc -c)"
+			if [ "$now" = "$size" ]; then still=$((still + 1)); else still=0; size="$now"; fi
+			if [ "$still" -ge 60 ]; then pkill -9 -f "$IMPORT"; sleep 2; fi
+			tell; sleep "${BEAT:-10}"
+		done
 	fi
-	if pgrep -f 'UnrealEditor.*BonnieClyde.uproject' >/dev/null 2>&1; then
-		say "Unreal or the game is open: please save there and close it, then I go on by myself."
-		while pgrep -f 'UnrealEditor.*BonnieClyde.uproject' >/dev/null 2>&1; do sleep 5; done
+	if pgrep -f "$OURS" >/dev/null 2>&1; then
+		say "The game or Unreal is open: please close it, then I go on by myself. If you see no such window, press Return and I close it for you."
+		wait_or_close "$OURS"
 	fi
+	# Windows of Play Grapevine that still wait for the last import would start a second game later.
+	pkill -f 'Play Grapevine\.command' 2>/dev/null
+	return 0
 }
 
 # What Git calls $1, or nothing.
@@ -85,6 +119,16 @@ keep_old() {
 	cp -cRp "$GAME/Binaries/Mac" "$GAME/Saved/Before update/Mac" 2>/dev/null || { rm -rf "$GAME/Saved/Before update/Mac"; cp -Rp "$GAME/Binaries/Mac" "$GAME/Saved/Before update/Mac"; }
 }
 
+# A copy of what one needs to play. On a Mac's disk it takes no room until the new version writes something else; where that is not possible, there is none.
+save_game() {
+	local one
+	rm -rf "$OLD" "$OLD.new"; mkdir -p "$OLD.new/Binaries" || return 1
+	for one in BonnieClyde.uproject Config Content Binaries/Mac; do
+		cp -cRp "$GAME/$one" "$OLD.new/$one" 2>/dev/null || { rm -rf "$OLD.new"; return 1; }
+	done
+	engine > "$OLD.new/engine" && mv "$OLD.new" "$OLD"
+}
+
 # Back to it. Nothing has been imported by then: that comes after the program.
 go_back() {
 	local broken made; broken="$(git rev-parse HEAD)"
@@ -101,6 +145,7 @@ go_back() {
 	# The old files have just been written again; the program is made from exactly these.
 	find "$GAME/Binaries/Mac" -name '*.dylib' -exec touch {} +
 	git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
+	date +%H:%M > "$READY"
 }
 
 # Copies a file to the folder of things put aside.
@@ -150,7 +195,7 @@ take() {
 }
 
 update() {
-	local new free here old depth="--depth 1"
+	local new free here old one depth="--depth 1"
 	git --version >/dev/null 2>&1 || finish "Apple's tools need your consent: please open Xcode once, agree to what it asks, and then double-click this file again." 1
 	here="$(git symbolic-ref -q --short HEAD)"
 	[ "$here" = main ] || play_old "This copy of the game is on \"${here:-no branch}\" and not on \"main\", so I leave its files alone." "If you did not expect that, please tell Claude this sentence."
@@ -159,7 +204,13 @@ update() {
 	say "Looking for a newer version."
 	# A copy with the whole history keeps it. Cut short, the next `git pull` of a contributor would not find what both sides have in common.
 	[ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" -gt 100 ] && depth=""
-	if ! git fetch -q $depth origin "$FOLLOW" 2>"$GAME/$LOG.git"; then
+	# A Mac that has just woken up has no network for some seconds.
+	for one in 1 2 3; do
+		git fetch -q $depth origin "$FOLLOW" 2>"$GAME/$LOG.git" && break
+		if grep -q "couldn't find remote ref" "$GAME/$LOG.git" || [ "$one" = 3 ]; then one=failed; break; fi
+		sleep "${PAUSE:-10}"
+	done
+	if [ "$one" = failed ]; then
 		grep -q "couldn't find remote ref" "$GAME/$LOG.git" && play_old "No version has been released for playing yet." "Please tell Claude: \"the branch $FOLLOW is missing\"."
 		play_old "I could not reach GitHub." "To get the newest version, please check the internet connection and double-click this file again."
 	fi
@@ -167,8 +218,9 @@ update() {
 	if [ "$(cat "$GAME/Saved/BCImport/does_not_compile" 2>/dev/null)" = "$new $(engine)" ]; then
 		play_old "The newest version did not compile on this Mac last time, and there is none after it yet." "There is nothing you have to do; Claude has to mend it first."
 	fi
-	# Somebody has brought this Mac further than what is released. Once this file has taken a released version it follows, also back.
-	if [ "$(git rev-parse HEAD)" != "$new" ] && [ "$(git rev-parse HEAD)" != "$old" ] && [ "$(git rev-parse HEAD)" != "$(ref refs/play/before)" ] && [ "$(git log -1 --format=%ct HEAD)" -gt "$(git log -1 --format=%ct "$new")" ]; then
+	# A contributor, who has the whole history, has brought this Mac further than what is released. Once this file has taken a released version it follows, also back.
+	# A copy cut short is that of a player: it always follows, or a `main` of this morning would keep it from every version released from an older commit.
+	if [ "$(git rev-parse --is-shallow-repository)" = false ] && [ "$(git rev-parse HEAD)" != "$new" ] && [ "$(git rev-parse HEAD)" != "$old" ] && [ "$(git rev-parse HEAD)" != "$(ref refs/play/before)" ] && [ "$(git log -1 --format=%ct HEAD)" -gt "$(git log -1 --format=%ct "$new")" ]; then
 		say "The version on this Mac is newer than the released one, so I keep it."
 		return
 	fi
@@ -179,9 +231,22 @@ update() {
 	fi
 	# Left behind by a Git that was interrupted.
 	if [ -f .git/index.lock ] && ! pgrep -x git >/dev/null 2>&1; then mv -f .git/index.lock "$GAME/Saved/index.lock.old"; fi
-	# Only what has run is worth going back to.
-	if playable && [ "$(cat "$GAME/Saved/BCImport/ran" 2>/dev/null || git rev-parse HEAD)" = "$(git rev-parse HEAD)" ]; then keep_old || git update-ref -d refs/play/before 2>/dev/null; fi
-	take "$new" || finish "The new files could not be put in place, nothing of yours is lost; please tell Claude: \"Update and Play stopped at the files\"." 1
+	# Only what has run is worth going back to, and not a mixture that an interrupted update has left (the file taking).
+	mkdir -p "$GAME/Saved/BCImport"
+	if playable; then
+		[ -s "$GAME/Saved/BCImport/ran" ] || git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
+		if [ ! -f "$GAME/Saved/BCImport/taking" ] && [ "$(cat "$GAME/Saved/BCImport/ran")" = "$(git rev-parse HEAD)" ]; then
+			say "Putting a copy of the present game aside, so that you can play it until the new one is ready."
+			keep_old || git update-ref -d refs/play/before 2>/dev/null
+			save_game || echo "That was not possible, so there is no game to play until the new one is ready."
+		fi
+	fi
+	date > "$GAME/Saved/BCImport/taking"; rm -f "$READY"
+	if ! take "$new"; then
+		if old_game; then say "The new files could not be put in place, so I start the version from before."; bash "Play Grapevine.command"; fi
+		finish "Nothing of yours is lost; please tell Claude: \"Update and Play stopped at the files\"." 1
+	fi
+	rm -f "$GAME/Saved/BCImport/taking"
 	git update-ref refs/play/taken "$new"
 	say "The newest version is here."
 }
@@ -198,13 +263,14 @@ build() {
 		say "Unreal was updated from $was to $now, so the whole game is compiled again, which can take 40 minutes."
 	fi
 	mkdir -p "$GAME/Saved/Logs" "$GAME/Saved/BCImport"
-	rm -f "$GAME/Saved/BCImport/grapevine_ready" "$GAME/Saved/BCImport/progress.txt"
+	rm -f "$READY" "$GAME/Saved/BCImport/progress.txt"
 	say "Building what is new; the game starts by itself when it is ready, and Unreal may open and close in between."
+	old_game && echo "Until then you can play the version from before: double-click Play Grapevine.command."
 	if [ "$RESUME" = 1 ]; then line=everything; else line=grapevine; fi
 	(cd "$GAME" && FOR="$line" exec nohup bash Scripts/second_mac.sh) > "$GAME/$LOG" 2>&1 < /dev/null &
 	job=$!
-	while kill -0 "$job" 2>/dev/null && [ ! -f "$GAME/Saved/BCImport/grapevine_ready" ]; do tell; sleep "${BEAT:-5}"; done
-	if [ -f "$GAME/Saved/BCImport/grapevine_ready" ]; then
+	while kill -0 "$job" 2>/dev/null && [ ! -f "$READY" ]; do tell; sleep "${BEAT:-5}"; done
+	if [ -f "$READY" ]; then
 		echo "$now" > "$GAME/Saved/BCImport/engine"; git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
 		say "Grapevine is ready."
 		bash "Play Grapevine.command"
@@ -216,7 +282,10 @@ build() {
 	wait "$job"; result=$?
 	if [ "$result" = 2 ]; then
 		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /'
+		old_game && [ ! -f "$READY" ] && echo "Until then Play Grapevine.command starts the version from before."
 		finish "Please add that, and then double-click this file again." 2
+	elif [ "$result" = 4 ]; then
+		finish "The game works, but Unreal stopped before everything was made: please double-click this file again, and it goes on where it stopped." 0
 	elif [ "$result" != 0 ]; then
 		if [ "$result" = 3 ]; then
 			# Nothing has been compiled yet, so the old program is still there and goes with the old files.
@@ -231,9 +300,15 @@ build() {
 			if go_back; then
 				say "The newest version does not compile on this Mac, so I went back to the one that ran before and start that."
 				bash "Play Grapevine.command"
+				# Something else may have been copied while the game was played.
+				command -v pbcopy >/dev/null && pbcopy < "$GAME/Saved/Logs/for_claude.txt"
 				finish "Please go to the chat with Claude and press Command + V, so that it can be mended." 1
 			fi
 			finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1
+		fi
+		if [ ! -f "$READY" ] && old_game; then
+			say "The newest version could not be built, so I start the one from before."
+			bash "Play Grapevine.command"
 		fi
 		command -v pbcopy >/dev/null && tail -n 60 "$GAME/$LOG" | pbcopy
 		finish "The newest version could not be built: please go to the chat with Claude and press Command + V." 1
@@ -252,6 +327,8 @@ engine() {
 main() {
 	cd "$(dirname "$0")" || exit 1
 	FOLLOW="${FOLLOW:-play}"; RESUME="${RESUME:-0}"
+	# Git never asks for a name in this window, and gives up a connection that has died, such as one from before the lid was closed.
+	export GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 	mkdir -p "$GAME/Saved/Logs"
 	if [ "${UPDATED:-}" != 1 ]; then
 		wait_for_others

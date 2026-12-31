@@ -20,7 +20,7 @@ need "$(yes_if test -x "$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/M
 need "$(yes_if test -d "$UE_ROOT/Engine/Source/Runtime/Engine/Public")" "the Engine Source part of it. Missing: Epic Games Launcher, Library, the arrow beside Launch, Manage modules and plugins (or Options): tick Engine Source, Apply"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so that it could finish installing"
-need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If it is missing, paste: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -downloadComponent MetalToolchain"
+need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If it is missing: open Xcode, Settings, Components, and click Get beside Metal Toolchain. Or paste: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -downloadComponent MetalToolchain"
 echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (seen to work: Xcode 27.3 with Unreal 5.8.2; 5.9 is new for us)"
 FREE=$(df -g . | awk 'NR==2 {print $4}')
 # Whoever has everything already needs room only for what is new.
@@ -53,6 +53,9 @@ unpack() { # commit, name
 [ -z "${SKIP_ART:-}" ] || ART=""
 # The ground first, then what lies over it, whatever the order in the list.
 # (Bash 3.2 of the Mac takes the bracket after a pattern of `case` for the end of $( ), so there is none in here.)
+# After the lid was open again, a connection from before is dead: it is given up after a minute and tried again.
+export GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
+get() { git fetch -q --depth 1 origin "$1" < /dev/null || { sleep "${PAUSE:-15}"; git fetch -q --depth 1 origin "$1" < /dev/null; }; }
 SORTED="$(echo "$ART" | while read -r name now; do echo " $OVER " | grep -qF " $name " || echo "$name $now"; done
 for one in $OVER; do echo "$ART" | grep "^$one "; done)"
 while read -r name now; do
@@ -66,9 +69,9 @@ while read -r name now; do
 	got="$now"
 	if git cat-file -e "$now^{tree}" 2>/dev/null; then
 		: # It has been fetched before.
-	elif ! git fetch -q --depth 1 origin "$now" < /dev/null; then
+	elif ! get "$now"; then
 		# The branch was written over since, or there is no network. Its newest version is better than none.
-		git fetch -q --depth 1 origin "refs/heads/art-$name" < /dev/null || { LOST="$LOST $name"; continue; }
+		get "refs/heads/art-$name" || { LOST="$LOST $name"; continue; }
 		got="$(git rev-parse FETCH_HEAD)"
 		echo "The version of art-$name that belongs to this code is not on GitHub any more, so the newest one is taken"
 	fi
@@ -107,17 +110,26 @@ EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEdito
 FROM="$(git rev-parse HEAD:./Content/Python HEAD:./Content/Data 2>/dev/null | tr '\n' ' ')$(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
 # The log says when each step ran, which build_inputs.py asks for on a Mac without a list of its own. Unreal begins a new one.
 [ -f Saved/BCImport/steps.json ] || [ ! -f Saved/Logs/bc_assets.log ] || cp -p Saved/Logs/bc_assets.log "Saved/Logs/bc_assets-before-$(date +%s).log"
+WHOLE=1
 if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
+	WHOLE=0
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. What Grapevine needs comes first: double-click Play Grapevine.command whenever you like, it starts the game as soon as it can"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
 		BC_AGAIN="$([ "${ASSETS:-}" = again ] && [ "$try" = 1 ] && echo 1)" BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
-		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi
+		if [ -f Saved/BCImport/result.txt ]; then WHOLE=1; cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi
 		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
 	done
 fi
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Grapevine was not built. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1; }
 # Also when there was nothing to import: the code is compiled, one can play.
-[ -f Saved/BCImport/grapevine_ready ] || date +%H:%M > Saved/BCImport/grapevine_ready
+if [ ! -f Saved/BCImport/grapevine_ready ]; then
+	# A town, people or materials that could not be made, or an Unreal that fell over three times: the new program with the old things is no game.
+	if [ "$WHOLE" = 0 ] || grep -qE '^failed:.*(materials|characters|slice)' Saved/BCImport/result.txt 2>/dev/null; then
+		echo "What Grapevine needs could not be made. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1
+	fi
+	date +%H:%M > Saved/BCImport/grapevine_ready
+fi
+[ "${FOR:-everything}" = grapevine ] && [ "$WHOLE" = 0 ] && { say "Unreal stopped before everything was made"; exit 4; }
 [ "${FOR:-everything}" = grapevine ] && { say "Grapevine and everything for it is made"; exit 0; }
 STEPS=none exec Scripts/by_time.sh

@@ -573,7 +573,7 @@ class World:
         ui = self.ui
         n.update({
             'FString::Printf': self.printf, 'FString::FromInt': str, 'FString::Join': lambda a, b: b.join(a), 'FText::FromString': lambda a: a, 'FText::AsNumber': lambda a: f'{a:,}', 'FName::NameToDisplayString': lambda a, b=False: a.replace('_', ' ').title(),
-            'INDEX_NONE': -1, 'NAME_None': '', 'HALF_PI': math.pi / 2, 'PI': math.pi, 'UE_ARRAY_COUNT': len, 'MoveTemp': lambda a: a, 'PLATFORM_MAC': True,
+            'INDEX_NONE': -1, 'NAME_None': '', 'HALF_PI': math.pi / 2, 'PI': math.pi, 'UE_ARRAY_COUNT': len, 'MoveTemp': lambda a: a, 'PLATFORM_MAC': True, 'FApp::IsUnattended': lambda: False,
             'FLinearColor::White': Colour(1, 1, 1), 'FLinearColor::Black': Colour(0, 0, 0), 'FLinearColor::Transparent': Colour(0, 0, 0, 0), 'FVector2f::ZeroVector': V(0, 0), 'FVector::ZeroVector': V(0, 0, 0), 'FVector2D::ZeroVector': V(0, 0),
             'FVector::Dist': lambda a, b: (a - b).Size(), 'FVector2f::Distance': lambda a, b: (a - b).Size(), 'FSlateRect::DoRectanglesIntersect': lambda a, b: a.l < b.r and b.l < a.r and a.t < b.b and b.t < a.b,
             'SNullWidget::NullWidget': self.null, 'FPlatformTime::Seconds': lambda: 12.34, 'FSlateNoResource': lambda: self.empty, 'FButtonStyle': lambda *a: W('style'), 'AsWeak': S, 'AsShared': S,

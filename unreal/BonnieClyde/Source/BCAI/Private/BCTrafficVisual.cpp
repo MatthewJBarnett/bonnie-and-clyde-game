@@ -265,13 +265,39 @@ void ABCTrafficVisual::Move(const FBCCarView& View, float DeltaTime, double Dist
 	FTransform Target = View.Transform;
 	if (bParked)
 	{
-		if (!bFirst)
+		GroundTimer -= DeltaTime;
+		if (!bFirst && (bStands || GroundTimer > 0.f))
 		{
 			return;
 		}
+		// The street may come later than the car: until it is there, ask again each second.
+		GroundTimer = 1.f;
 		FVector Ground = Target.GetLocation();
-		GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->SnapToGround(Ground);
-		SetActorTransform(FTransform(Target.GetRotation(), Ground + FVector(0.0, 0.0, Half.Z)), false, nullptr, ETeleportType::TeleportPhysics);
+		bStands = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->SnapToGround(Ground);
+		FQuat Turn = Target.GetRotation();
+		if (bStands)
+		{
+			// On all four wheels: a street falls to its gutters, and a car across it leans.
+			const FQuat Level(FVector::UpVector, FMath::DegreesToRadians(Turn.Rotator().Yaw));
+			const FVector Ahead = Level.GetAxisX() * (Half.X * 0.6);
+			const FVector Aside = Level.GetAxisY() * (Half.Y * 0.8);
+			FVector Wheel[4] = { Ground + Ahead - Aside, Ground + Ahead + Aside, Ground - Ahead - Aside, Ground - Ahead + Aside };
+			double Height = 0.0;
+			for (FVector& At : Wheel)
+			{
+				FHitResult Hit;
+				const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCParkedWheel), false, this);
+				// A kerb, a crate or a hole is not what the wheel stands on.
+				if (GetWorld()->LineTraceSingleByObjectType(Hit, At + FVector(0.0, 0.0, 45.0), At - FVector(0.0, 0.0, 45.0), FCollisionObjectQueryParams(ECC_WorldStatic), Params) && !Hit.bStartPenetrating && FMath::Abs(Hit.ImpactPoint.Z - Ground.Z) < 28.0)
+				{
+					At.Z = Hit.ImpactPoint.Z;
+				}
+				Height += At.Z * 0.25;
+			}
+			Ground.Z = Height;
+			Turn = FRotationMatrix::MakeFromXY(Wheel[0] + Wheel[1] - Wheel[2] - Wheel[3], Wheel[1] + Wheel[3] - Wheel[0] - Wheel[2]).ToQuat();
+		}
+		SetActorTransform(FTransform(Turn, Ground + Turn.GetUpVector() * Half.Z), false, nullptr, ETeleportType::TeleportPhysics);
 		Lamps->SetVisibility(false);
 		return;
 	}

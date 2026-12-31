@@ -53,9 +53,11 @@ class Settings:
         text = open(UI + '/BCUISettings.cpp').read()
         self.values = {k: float(d) for k, d in re.findall(r'\{ TEXT\("([\w.]+)"\), TEXT\("[^"]*"\), TEXT\("[^"]*"\), TEXT\("(?:[^"\\]|\\.)*"\), [-\d.]+f?, [-\d.]+f?, [-\d.]+f?, ([-\d.]+)', text)}
         self.LastCode = ''
+        self.asked = False
 
     # The page of the settings: the table and the words are read from the C++
     def GetValue(self, key, default=0.): return self.values.get(key, default)
+    def WasHintSeen(self, name): return not self.asked
     def GetMax(self, d): return 3. if d.Key == 'gfx.size' else d.Max
     def Describe(self, d): return self.program.invoke(self.program.functions['UBCUISettings::Describe'], [d], self)
 
@@ -260,6 +262,11 @@ def arrest(g):
     g.choice = S(Id='law_jail', Speaker='At the window', Question='You stand on the bunk. You can see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
 
 
+def how(g):
+    title(g)
+    g.settings.asked = True
+
+
 def title(g):
     g.hud.bPlaying = False
 
@@ -322,7 +329,7 @@ def epilogue(g):
 # What a page looks like after somebody did something on it: its own variables, before it is built once more
 LATER = {'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
 PAGES = {
-    'title': ('Title', title, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
+    'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
     'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
     'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
     'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}

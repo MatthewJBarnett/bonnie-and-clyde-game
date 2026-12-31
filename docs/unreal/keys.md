@@ -49,3 +49,36 @@ Read from the code on 31 December 2026, not played. Keys and buttons stand in `B
 
 ## The test
 `Scripts/check_next.sh keys`, two minutes at most, last of the steps for one player: a tap where E must be held; a full, a moving and a burning car; a saved game loaded in the middle of the first scene, then E, Q and Enter; an officer's question over the open map, closed by somebody else. Not in it, for the hand: a gamepad, the list of E against a question, the chair at the card table.
+
+## A MacBook without a mouse
+From the code, not tried by hand. The first page of the game asks once how somebody plays. "On a laptop, without a mouse" (`input.play` = 1, `UBCInputSubsystem::SetOneHand`) follows one rule: **the right hand only looks, on the trackpad or on the arrow keys; the left hand does the rest, and holds nothing down that it could tap.** Keys that somebody has changed stay changed.
+
+| | Mouse | Trackpad or keys only |
+|---|---|---|
+| Look, also in a car | move | one finger, twice as far as a mouse for the same way; or arrow keys: 33 degrees a second at first, 139 after half a second, stops at once, diagonal too |
+| Aim | right button, held | F: once to start, once to stop. Running, putting the gun away, falling, getting in or out stop it too. Two fingers do the same |
+| Shoot | left button | Space while aiming (at the wheel it stays the brake); a click; Return |
+| Help for the aim | none | the same as with a gamepad, no more |
+| Strike | F | V |
+| View through the eyes | V | comma |
+| Next gun | wheel, 1 to 4, Tab | 1 to 4, Tab. Two fingers that slide change nothing |
+| Horn | Z | Z |
+
+**What macOS keeps for itself.** The horn was Ctrl: with an arrow key macOS changes the desktop; now Z, for everybody. Option (walk slowly) with Return (shoot) changed the window; switched off. No first key needs Fn, an F key or a number block. Cmd-Q closes the game at once; it saves on the way out.
+
+**A gamepad in the middle of the game:** hints and prompts show its buttons at once, also the hint that is already there, and its trigger is held as always.
+
+**The first ten minutes, fingers counted**
+| Moment | Left hand | Right hand | A third hand? |
+|---|---|---|---|
+| Walk, run, look | W A S D, Shift | looks | no |
+| Talk to Knuckles, choose | E, 1 to 4 | | no |
+| Shoot while walking | W A S D, F tapped, Space | looks | before: yes, two fingers held and one clicking, or Shift, Return and arrows with one hand |
+| Threaten the clerk and empty the till | F tapped, then E held | keeps looking | before: yes, aim and E held together |
+| Weapon wheel | Tab held | points | no |
+| Drive, corner with the handbrake | W A D, Space | looks, or rests | no |
+| Shoot as a passenger | F tapped, Space | looks | before: yes |
+| Shoot at the wheel | W A D, F tapped | looks and clicks | tight: slow down first |
+| Bandage a friend in the car | Space held, gun down | | no |
+
+Not known until somebody has tried: whether a trackpad moves twice as far as it should (Settings, Controls, Mouse and trackpad speed), and whether a keyboard reports W, D, Space and an arrow key together.

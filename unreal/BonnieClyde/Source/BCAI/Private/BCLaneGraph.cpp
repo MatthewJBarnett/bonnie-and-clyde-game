@@ -371,6 +371,8 @@ bool UBCLaneGraphSubsystem::LoadNetwork()
 		Edge.Town = FindTown(Edge.Path.At(Edge.Path.Length * 0.5f));
 		Edge.bPavement = Walk > 60.0 || (Edge.Town != Towns.Num() - 1 && Kind != TEXT("highway"));
 		Edge.WalkOffset = Edge.Width * 0.5f + (Walk > 60.0 ? static_cast<float>(Walk) * 0.5f : 80.f);
+		// Slabs 16 cm, boards 18, Grapevine's own 14.5 (AddPavement in BCRoadBuilder.cpp, KERB in bc/slice.py): never more than 2 cm wrong before anybody has looked for the ground.
+		Edge.WalkLift = Walk > 60.0 ? 16.f : 0.f;
 		const int32 EdgeIndex = Edges.Add(MoveTemp(Edge));
 		Nodes[*A].Edges.Add(EdgeIndex);
 		if (*A != *B)
@@ -887,6 +889,7 @@ void UBCLaneGraphSubsystem::BuildWalks()
 		int32 Left;
 		int32 Right;
 		int32 Town;
+		float Lift;
 	};
 	TArray<TArray<FEnd>> Ends;
 	Ends.SetNum(Nodes.Num());
@@ -897,6 +900,14 @@ void UBCLaneGraphSubsystem::BuildWalks()
 		const float Side = Edge.WalkOffset;
 		FBCPath Right = Middle.Offset(Side);
 		FBCPath Left = Middle.Offset(-Side);
+		for (FVector& Point : Right.Points)
+		{
+			Point.Z += Edge.WalkLift;
+		}
+		for (FVector& Point : Left.Points)
+		{
+			Point.Z += Edge.WalkLift;
+		}
 		if (Right.Points.Num() < 2 || Left.Points.Num() < 2)
 		{
 			continue;
@@ -907,8 +918,8 @@ void UBCLaneGraphSubsystem::BuildWalks()
 		const int32 LeftB = AddWalkNode(Left.Points.Last());
 		const FVector Out = Middle.Points[1] - Middle.Points[0];
 		const FVector Back = Middle.Points.Last(1) - Middle.Points.Last();
-		Ends[Edge.A].Add({FMath::Atan2(Out.Y, Out.X), LeftA, RightA, Edge.Town});
-		Ends[Edge.B].Add({FMath::Atan2(Back.Y, Back.X), RightB, LeftB, Edge.Town});
+		Ends[Edge.A].Add({FMath::Atan2(Out.Y, Out.X), LeftA, RightA, Edge.Town, Edge.WalkLift});
+		Ends[Edge.B].Add({FMath::Atan2(Back.Y, Back.X), RightB, LeftB, Edge.Town, Edge.WalkLift});
 		if (Edge.bPavement)
 		{
 			Towns[Edge.Town].PavementLength += Right.Length + Left.Length;
@@ -930,7 +941,18 @@ void UBCLaneGraphSubsystem::BuildWalks()
 		for (int32 Index = 0; Index < Around.Num(); ++Index)
 		{
 			const FEnd& End = Around[Index];
-			AddWalkLink(End.Left, End.Right, Straight(End.Left, End.Right), true, End.Town, false);
+			FBCPath Across = Straight(End.Left, End.Right);
+			if (End.Lift > 0.f && Across.Length > 400.f)
+			{
+				// Down from one kerb and up the other, not through the air.
+				const FVector From = Across.Points[0];
+				const FVector To = Across.Points[1];
+				const FVector Way = (To - From).GetSafeNormal();
+				const FVector Down(0.0, 0.0, End.Lift);
+				Across.Points = {From, From + Way * 95.0, From + Way * 115.0 - Down, To - Way * 115.0 - Down, To - Way * 95.0, To};
+				Across.Finish();
+			}
+			AddWalkLink(End.Left, End.Right, MoveTemp(Across), true, End.Town, false);
 			if (Around.Num() > 1)
 			{
 				// Angles grow clockwise here, so our right side is next to the following road's left side.

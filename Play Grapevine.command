@@ -4,7 +4,29 @@ cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
 UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -x "$EDITOR" ] || { echo "Unreal was not found."; exit 1; }
-MAP=Content/Generated/Slice/L_Grapevine.umap
+MAP=Content/Generated/Slice/L_Grapevine.umap; READY=Saved/BCImport/grapevine_ready
+# The game from before the last update, which "Update and Play.command" puts aside. It counts only with the Unreal it was made with.
+OLD="$PWD/Saved/Old game"
+old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
+GAMES='UnrealEditor.*BonnieClyde\.uproject -game'
+# start <project> <log>: one game at a time.
+start() {
+	local answer
+	if pgrep -f "$GAMES" >/dev/null 2>&1; then
+		echo; echo "The game is still open. Close it, and this one starts by itself. If you see no game, press Return and I close it for you."
+		while pgrep -f "$GAMES" >/dev/null 2>&1; do
+			if read -r -t 5 answer; then pkill -f "$GAMES"; sleep 10; pkill -9 -f "$GAMES"; sleep 1; fi
+			[ -t 0 ] || sleep 5
+		done
+	fi
+	rm -f "$2"; BEGAN=$(date +%s)
+	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$2" >/dev/null 2>&1
+}
+if [ ! -f "$READY" ] && old_game; then
+	echo; echo "The newest version is not ready, so I start the one from before."
+	start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
+	echo; echo "The game has ended."; exit 0
+fi
 # What the import is doing, in one line a minute, read from its log. The bar in Unreal counts steps and can stand still for half an hour.
 STEPS_ALL="sandbox materials import_art stage environment slice characters vehicles combat interaction ai life minigames audio ui brands world missions"
 SAID=0
@@ -34,7 +56,7 @@ while [ ! -f "$MAP" ]; do
 done
 # Everything that Grapevine needs is made first; then this file appears, and the rest follows while you play.
 FIRST=1
-while [ ! -f Saved/BCImport/grapevine_ready ] && pgrep -f 'second_mac.sh|by_time.sh' >/dev/null; do
+while [ ! -f "$READY" ] && pgrep -f 'second_mac.sh|by_time.sh' >/dev/null; do
 	# A list of results means that the import is over, also one from before that file existed.
 	grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null && break
 	[ "$FIRST" = 1 ] && { FIRST=0; echo; echo "Your Mac is making what Grapevine needs. The game starts by itself when it is ready."; }
@@ -54,6 +76,13 @@ while old || pgrep -f 'build_mac.sh|UnrealBuildTool' >/dev/null; do
 	tell; sleep 5
 done
 echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first. What your Mac finishes later appears when you start the game again."
-"$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1
+start "$PWD/BonnieClyde.uproject" "$PWD/Saved/Logs/play.log"
 echo; echo "The game has ended."
 grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log 2>/dev/null | head -5
+# A new version that falls over at the start: the one from before instead.
+if [ $(($(date +%s) - BEGAN)) -lt 300 ] && old_game && { [ ! -s Saved/Logs/play.log ] || grep -qE 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log; }; then
+	echo; echo "The newest version stopped right after its start, so I start the one from before."
+	start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
+	command -v pbcopy >/dev/null && tail -n 60 Saved/Logs/play.log 2>/dev/null | pbcopy
+	echo; echo "Please go to the chat with Claude and press Command + V, so that the newest version can be mended."
+fi

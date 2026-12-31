@@ -38,6 +38,8 @@ struct FBCRoadEdge
 	bool bPavement = false;
 	/** Middle of the pavement, or of the verge people walk on, from the middle of the road. */
 	float WalkOffset = 0.f;
+	/** How high that pavement lies over the middle of the road; 0 where people walk on the ground. */
+	float WalkLift = 0.f;
 	int32 ForwardLane = INDEX_NONE;
 	int32 BackwardLane = INDEX_NONE;
 };

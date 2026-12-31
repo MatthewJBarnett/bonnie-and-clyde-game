@@ -95,11 +95,12 @@ namespace
 						UBCUISettings::Get()->MarkHintSeen(TEXT("how_you_play"));
 						Weak->SettingsChanged();
 						RebuildLater();
+						FocusLater(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
 					};
 				};
 				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("HOW DO YOU PLAY?"), EFace::Head, 25.f, Red) ];
 				Line(TEXT("play_mouse"), TEXT("With a mouse"), TEXT("The mouse looks around, its right button aims, its left button shoots."), Choose(0.f));
-				Line(TEXT("play_trackpad"), TEXT("On a laptop, without a mouse"), TEXT("The trackpad or the arrow keys look around. F aims, Space shoots while you aim."), Choose(1.f));
+				Line(TEXT("play_trackpad"), TEXT("On a laptop, without a mouse"), TEXT("Trackpad or arrow keys look around. F aims, then Space shoots."), Choose(1.f));
 				Line(TEXT("play_pad"), TEXT("With a gamepad"), TEXT("Connect it now. The game shows its buttons as soon as you use it."), Choose(2.f));
 				List->AddSlot().Padding(8.f, 8.f, 12.f, 0.f)[ Words(TEXT("You can change this at any time: Settings, Controls, How you play."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 				SetFirst(PLATFORM_MAC ? TEXT("play_trackpad") : TEXT("play_mouse"));

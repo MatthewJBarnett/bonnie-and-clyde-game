@@ -28,6 +28,8 @@ def main():
 
     def free(x, y, own=None, room=BODY):
         return not W.thing(x, y, room) and all(h is own or h.outside(x, y) > room for h in [W.house(x, y, 200)] if h) and all((x - a) ** 2 + (y - b) ** 2 > 78 ** 2 for a, b in seen)
+    # On the pavement where the street has one (16 cm, as in BCLaneGraph.cpp), on the bare ground where it has none.
+    kerb = {str(e['id']): 16. if (e.get('walk') or 0) > 60 else 0. for e in mp.load('World/network')['edges']}
     street, _ = t.dress(c.world())
     for o in street:
         n = get(o, 'n')
@@ -45,7 +47,9 @@ def main():
         out = math.degrees(math.atan2(oy, ox)) + h.b['yaw']; half = h.hy if ox else h.hx; face = (h.hx if ox else h.hy)
         X, Y = h.world(ex, ey); r = W.roads.near(X, Y, 2500)
         if not r or r[0] > r[1] + 420: continue
-        ground = lambda x, y: max(W.at(x, y), r[3][2]) + 15
+        lift = kerb.get(str(r[2]), 0.)
+        # Beyond the pavement the yard may lie higher or, without a pavement, lower than the street.
+        ground = lambda x, y: max(W.at(x, y), r[3][2] + lift) if lift else W.at(x, y)
         front = lambda along, off: h.world(*((ox * (face + off), along) if ox else (along, oy * (face + off))))
         door = (ey if ox else ex); guarded = h.b.get('use') == 'bank'
         if h.b.get('use') in SHOPS and not guarded:

@@ -736,9 +736,23 @@ void ABCPlayerController::OnCrouchStop()
 	}
 }
 
+void ABCPlayerController::OnAimStart()
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	const FKey Trigger = Keys ? Keys->GetKey(BCInput::Aim, true) : FKey();
+	bPadAims = bOneHand && Trigger.IsValid() && IsInputKeyDown(Trigger);
+	bAimHeld = bPadAims || !bAimToggles || !bAimHeld;
+}
+
+void ABCPlayerController::OnAimStop()
+{
+	bAimHeld = bAimToggles && !bPadAims && bAimHeld;
+	bPadAims = false;
+}
+
 bool ABCPlayerController::ShootWithSpace()
 {
-	if (!bOneHand || !bAimHeld || IsInputBlocked())
+	if (!bOneHand || bPadAims || !bAimHeld || IsInputBlocked())
 	{
 		return false;
 	}
@@ -749,7 +763,7 @@ bool ABCPlayerController::ShootWithSpace()
 void ABCPlayerController::OnHandbrakeStart()
 {
 	// Whoever drives needs the brake. The others have nothing to do with it.
-	if (HomeCharacter && HomeCharacter->GetSeat().Vehicle && HomeCharacter->GetSeat().Seat > 0)
+	if (HomeCharacter && HomeCharacter->GetSeat().Vehicle && HomeCharacter->GetSeat().Index > 0)
 	{
 		ShootWithSpace();
 	}

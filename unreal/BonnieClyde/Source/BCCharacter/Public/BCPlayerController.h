@@ -100,8 +100,8 @@ private:
 	void OnJump();
 	void OnJumpStop();
 	void OnCover();
-	void OnAimStart() { bAimHeld = !bAimToggles || !bAimHeld; }
-	void OnAimStop() { bAimHeld = bAimToggles && bAimHeld; }
+	void OnAimStart();
+	void OnAimStop();
 	/** The special ability of this member of the cast. */
 	void OnSpecial() { ServerSpecial(); }
 	void OnSwitchCharacter();
@@ -163,6 +163,8 @@ private:
 	/** A trackpad or the arrow keys, from the settings page. */
 	bool bOneHand = false;
 	bool bSpaceShoots = false;
+	/** Somebody who plays on a trackpad has picked up a gamepad: its trigger is held as always. */
+	bool bPadAims = false;
 	bool bCrouchToggles = true;
 	/** Shares of the ordinary speed, from the settings page. */
 	float MouseShare = 1.f;

@@ -21,6 +21,18 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 - What people liked stays as it is (list in `PLAYTEST.md`).
 - When your ten are done: the next ten, then swap parts with somebody and be the stranger in theirs.
 
+## Clear like GTA, not with more words
+Matthew: "Everything just needs to be clearer: how to do the missions, how to initiate them, what to do on the missions, what's happening, etc. Don't make instructions wordy or have a lot of text. [...] it should have GTA-level clarity [...] Nothing needs to be long sentences or elaborations." This overrides the long sentences that were asked for earlier tonight.
+- **The picture says it, the words only name it.** Mark at the place, line on the map, button at the thing, light on what matters. If a sentence has to explain where or how, the mark or the button is wrong: mend that.
+- **Goal: two to six words, verb first, the thing in yellow.** "Go to the **bank**." "Take the **money**." "Lose the **police**." "Get back in the **car**." One goal at a time. It comes, stands for five seconds in the middle below, then small under the map.
+- **Button: one to three words.** "E Talk". "Hold E Cut wire". The goal never names a key.
+- **Help box, top left: at most ten words, once in a game, only for something new.** "Hold right click to aim." No second sentences.
+- **Failed: at most six words.** "The guard died." "You left Knuckles behind." Then: Try again.
+- **Beginning a mission: walk into the mark, press E, it begins.** No page to read first. At most the name for three seconds, as a title.
+- **People explain in talk, not the screen.** What Knuckles Doyle says is why; the goal says what.
+- **Done: name of the mission, money, two seconds.**
+- Nobody reads while running, driving or shooting: then nothing new appears except the goal.
+
 ## Who
 | Part | Agent |
 |---|---|

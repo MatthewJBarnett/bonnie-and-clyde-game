@@ -55,6 +55,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 47 | "The fire animation was really bad and can be improved greatly." | look | open |
 | 48 | "My car caught on fire when someone was shooting at me. It caught on fire pretty quickly too which seemed weird." | driving | open: about six pistol hits to the hood kill the engine, then it may burn at any moment, and 6.5 seconds later it blows up |
 | 49 | "I don't know why that person was randomly shooting at me either." | police | open: police with stars, or an armed townsperson who had seen a crime (60 percent, without a word) |
+| 50 | "In general, everything just needs to be clearer: how to do the missions, how to initiate them, what to do on the missions, what's happening, etc. Don't make instructions wordy [...] it should have GTA-level clarity in what to do for missions. Nothing needs to be long sentences or elaborations." | jobs, words, interface | open: goals of two to six words, the picture shows where and how (`DESLOP.md`). 1,376 of 2,116 goals have more than seven words |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

@@ -421,8 +421,8 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 		return true;
 	}
 	const bool bSmall = BCTestMap::IsLeftOut(GetWorld(), TEXT("strangers"));
-	const FBCResidentLife& Places = LifeOf(*Resident);
-	if (bSmall && Resident->At != Places.Home.GetId() && Resident->At != Places.Work.GetId())
+	const FBCResidentLife& Life = LifeOf(*Resident);
+	if (bSmall && Resident->At != Life.Home.GetId() && Resident->At != Life.Work.GetId())
 	{
 		// Somebody from another town at the counter: their own words are about a bridge, a cotton gin or a gym that are not here. They answer like anybody else.
 		return false;

@@ -663,37 +663,29 @@ void UBCPerceptionSubsystem::UpdateCars()
 	for (const FBCAIPlayer& Player : Players)
 	{
 		const double Speed = Player.Vehicle ? Player.Velocity.Size2D() : 0.0;
-		// People in a lane stand their ground until the bumper is close, and then make room at a walk.
-		const bool bCreeps = Speed < 400.0;
-		if (Speed < 60.0)
+		// Slower than nine miles an hour nobody runs: the bumper pushes them, see ABCVehicle::MakeWay.
+		if (Speed < 400.0)
 		{
 			continue;
 		}
 		const FVector Way = Player.Velocity.GetSafeNormal2D();
 		const FVector Side(-Way.Y, Way.X, 0.0);
 		TArray<ABCNPCCharacter*> Near;
-		// How far ahead anybody pays attention to a car. At fifty miles an hour that is one second, and for most of them too late.
-		const double Reach = bCreeps ? 420.0 : FMath::Min(Speed * 1.6 + 250.0, 2700.0);
+		const UBCAISettings& Settings = UBCAISettings::Get();
+		const double Reach = FMath::Min(Speed * Settings.CarNotice + Settings.CarNoticeExtra, static_cast<double>(Settings.CarNoticeMost));
 		People->FindNear(Player.Position + Way * Reach * 0.5, static_cast<float>(Reach * 0.5 + 250.0), Near);
 		for (ABCNPCCharacter* Person : Near)
 		{
 			const FVector To = Person->GetActorLocation() - Player.Position;
 			const double Along = FVector::DotProduct(To, Way);
 			const double Across = FVector::DotProduct(To, Side);
-			if (Along > 0.0 && Along < Reach && FMath::Abs(Across) < (bCreeps ? 190.0 : 165.0) && !Person->IsGang() && Person->GetBrain())
+			if (Along > 0.0 && Along < Reach && FMath::Abs(Across) < 165.0 && !Person->IsGang() && Person->GetBrain())
 			{
 				const FVector Aside = Side * (Across >= 0.0 ? 1.0 : -1.0);
-				if (bCreeps)
-				{
-					Person->GetBrain()->Dodge(Aside, 130.f);
-				}
-				else
-				{
-					const bool bSees = FVector::DotProduct(Person->GetActorForwardVector(), -To.GetSafeNormal2D()) > -0.15;
-					Person->GetBrain()->SeeCar(Aside, static_cast<float>((Along - 200.0) / Speed), bSees);
-					// The head goes round to it, on this machine.
-					Person->NoticeBang(Player.Position, bSees ? 0.3f : 0.5f);
-				}
+				const bool bSees = FVector::DotProduct(Person->GetActorForwardVector(), -To.GetSafeNormal2D()) > -0.15;
+				Person->GetBrain()->SeeCar(Aside, static_cast<float>((Along - 200.0) / Speed), bSees);
+				// The head goes round to it, on this machine.
+				Person->NoticeBang(Player.Position, bSees ? 0.3f : 0.5f);
 			}
 		}
 	}

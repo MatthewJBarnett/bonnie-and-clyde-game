@@ -151,6 +151,18 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") float RealCarRadius = 6000.f;
 	/** When there are this many of them, only those within 25 m become real as well: nobody may touch a picture. 15 is the number reckoned with for noon on Main Street, where an M5 Max needed 25 ms a frame. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 RealCarsMost = 15;
+	/** People before the car of a player notice it when it is here in so many seconds (and CarNoticeExtra cm more), but never further off than CarNoticeMost. tools/car-meeting.py counts who is hit. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") float CarNotice = 0.95f;
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") float CarNoticeExtra = 200.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") float CarNoticeMost = 1600.f;
+	/** Seconds until they move: who sees it, and who looks elsewhere. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") FVector2D CarStartSeen = FVector2D(0.3, 0.75);
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") FVector2D CarStartUnseen = FVector2D(0.6, 1.2);
+	/** cm/s out of the way, and for how long. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") FVector2D CarEscape = FVector2D(300.0, 440.0);
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") float CarEscapeSeconds = 0.7f;
+	/** Share of those who stand there and do nothing. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") float CarRooted = 0.15f;
 	/** Characters of every kind the server will run before it refuses optional ones. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersTotal = 110;
 	/** The same limit for one player alone, who needs fewer in one place; every friend adds the second number. */

@@ -94,8 +94,6 @@ public:
 	/** A friend shares where an enemy is. */
 	void HearOf(AActor* Attacker, const FVector& Where);
 	/** Out of the way of a car. Slowly, when it only creeps. */
-	/** Makes room for a car at walking pace. */
-	void Dodge(const FVector& Direction, float Speed);
 	/** A car comes at them and is here in Seconds. They need a moment to understand it, more when they look elsewhere; then they run, jump, or stand there. */
 	void SeeCar(const FVector& Aside, float Seconds, bool bSees);
 	void RecognisedOutlaw(APawn* Outlaw, float Fame, float Sympathy);

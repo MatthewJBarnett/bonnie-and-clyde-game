@@ -1702,9 +1702,16 @@ void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
 	{
 		return;
 	}
+	if ((Current == EBCAIBehavior::Flee || !IsCalm()) && Person->GetVelocity().SizeSquared2D() > FMath::Square(180.0))
+	{
+		// Who runs already keeps running, and does not leap out of the lane like a bird.
+		return;
+	}
 	NextCar = Now() + 2.5f;
-	const float Slow = bSees ? FMath::FRandRange(0.18f, 0.5f) : FMath::FRandRange(0.45f, 0.95f);
-	if (FMath::FRand() < 0.12f + 0.12f * (1.f - Bravery))
+	const UBCAISettings& Settings = UBCAISettings::Get();
+	const FVector2D& Start = bSees ? Settings.CarStartSeen : Settings.CarStartUnseen;
+	const float Slow = static_cast<float>(FMath::FRandRange(Start.X, Start.Y));
+	if (FMath::FRand() < Settings.CarRooted)
 	{
 		// Rooted to the spot
 		Halt();
@@ -1713,10 +1720,9 @@ void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
 		return;
 	}
 	DodgeDirection = Aside.GetSafeNormal2D();
-	// Nobody in a suit runs faster than this from a standing start.
-	DodgeSpeed = FMath::FRandRange(360.f, 520.f);
+	DodgeSpeed = static_cast<float>(FMath::FRandRange(Settings.CarEscape.X, Settings.CarEscape.Y));
 	DodgeFrom = Now() + Slow;
-	DodgeUntil = DodgeFrom + 0.8f;
+	DodgeUntil = DodgeFrom + Settings.CarEscapeSeconds;
 	bDives = Seconds - Slow < 0.8f && FMath::FRand() < 0.65f;
 }
 
@@ -1750,7 +1756,7 @@ bool UBCBrainComponent::TickDive(float DeltaTime)
 	DiveAge += DeltaTime;
 	if (DiveAge < 0.62f)
 	{
-		SetSpeed(FMath::Max(DodgeSpeed, 420.f));
+		SetSpeed(DodgeSpeed);
 		Person->AddMovementInput(DodgeDirection, 1.f);
 	}
 	else if (DiveAge > 3.1f)
@@ -1765,19 +1771,6 @@ bool UBCBrainComponent::TickDive(float DeltaTime)
 		Person->ShowAct(TEXT("car_up"));
 	}
 	return true;
-}
-
-void UBCBrainComponent::Dodge(const FVector& Direction, float Speed)
-{
-	if (Now() > DodgeUntil + 1.5f && Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy())
-	{
-		DodgeDirection = Direction.GetSafeNormal2D();
-		DodgeSpeed = Speed;
-		DodgeFrom = 0.f;
-		bDives = false;
-		DodgeUntil = Now() + 0.65f;
-		Say(TEXT("nearmiss"), 0.6f);
-	}
 }
 
 void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float PublicSympathy)

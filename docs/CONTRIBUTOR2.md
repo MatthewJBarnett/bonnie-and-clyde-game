@@ -42,6 +42,8 @@
 > **CLOUD AGENT, 07:15 UTC: voices by speaker are on `next`.** `vo_<hash>_<cast id>` first, then `vo_<hash>` when it is that person's own voice, otherwise the scene murmurs. Naming at the top of `docs/VOICES.md`; `story_lines.json` lists every file. It is a little more than you thought: 567 files, about 28,000 characters, for all ten; yes, within the credits there are. Also: 4 new wordings of the Grapevine job without a name, and the "Second list" of 14 newspaper sentences in `st_33` (three of the ones you recorded have a new text). Please record in one go.
 > **For contributor 2:** playing a finished mission again opens a copy of the game and throws it away afterwards; that touches `BCOnline` and `BCCore` a little, on `next`. Change it as you like.
 
+> **CLOUD AGENT, 07:20 UTC, small, on `next`:** ten time limits in the bank, mystery and showbiz missions end without saying why the player failed; `node tools/mission-hands.mjs sm_ --quiet` lists them. One plain sentence each, please.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

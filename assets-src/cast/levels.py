@@ -1,6 +1,6 @@
 """What a person costs. Limits: docs/unreal/performance.md, section 16. Trims the near version and makes the lighter ones:
   SourceArt/cast/<id>/body.glb          near, at most 250,000 triangles with the hat: head 70,000, brows and lashes 20,000, hair and beard 60,000, clothes, hands and hat 100,000; 16 materials
-  SourceArt/cast_lod/<id>/lod1.glb      from 2.4 m: 60,000, 12 materials. Hair of fewer, wider strands on a shell; the face with all its expressions
+  SourceArt/cast_lod/<id>/lod1.glb      from 2.4 m: 60,000, 12 materials. Hair of fewer, wider strands, most of them at the edges, no shell: the scalp is painted; the face with all its expressions
   SourceArt/cast_lod/<id>/lod2.glb      from 5 m: 25,000, 8 materials. Hair is a closed shell, brows and lashes are the painted ones; expressions stay
   SourceArt/cast_lod/<id>/lod3.glb      from 13 m: 10,000, no expressions
 Layout: docs/ASSETS.md. Every lighter file has the nodes of the near one (body, head, hair_<id>, outfit_...) and its materials, without pictures; only the shell of hair has a material of its own, `cloth_shell`, in a plain colour.
@@ -26,14 +26,20 @@ class Yarn:
     def __init__(s, o):
         me = o.data; s.on = 'fab' in me.attributes
         if not s.on: return
-        me.calc_loop_triangles(); s.P, s.f = s.read(me); s.t = np.empty(len(me.loop_triangles) * 3, 'i4'); me.loop_triangles.foreach_get('vertices', s.t); s.t = s.t.reshape(-1, 3); s.b = BVHTree.FromPolygons([Vector(p) for p in s.P], s.t.tolist())
+        e = np.empty(len(me.edges) * 2, 'i4'); me.edges.foreach_get('vertices', e); e = e.reshape(-1, 2); q = np.arange(len(me.vertices))  # which patch of cloth a point belongs to
+        while True:
+            m = np.minimum(q[e[:, 0]], q[e[:, 1]]); n = q.copy(); np.minimum.at(n, e[:, 0], m); np.minimum.at(n, e[:, 1], m); n = n[n]
+            if (n == q).all(): break
+            q = n
+        s.i = np.unique(q, return_inverse=True)[1]; me.attributes.new('patch_', 'FLOAT', 'POINT').data.foreach_set('value', s.i.astype('f4')); me.calc_loop_triangles(); s.P, s.f = s.read(me); s.t = np.empty(len(me.loop_triangles) * 3, 'i4'); me.loop_triangles.foreach_get('vertices', s.t); s.t = s.t.reshape(-1, 3); s.b = BVHTree.FromPolygons([Vector(p) for p in s.P], s.t.tolist())
     def read(s, me): P = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', P); f = np.empty(len(P), 'f4'); me.attributes['fab'].data.foreach_get('vector', f); return P.reshape(-1, 3), f.reshape(-1, 3)
     def back(s, o):
         if not s.on: return
-        P, f = s.read(o.data)
+        P, f = s.read(o.data); a = o.data.attributes['patch_']; own = np.empty(len(P), 'f4'); a.data.foreach_get('value', own); o.data.attributes.remove(a); own = np.round(own).astype(int)
         for i, p in enumerate(P):
             best = None
-            for c, _, k, d in s.b.find_nearest_range(Vector(p), .0045)[:24]:  # at a seam two pieces of cloth meet: the one it belongs to
+            for c, _, k, d in s.b.find_nearest_range(Vector(p), .0045)[:40]:
+                if s.i[s.t[k, 0]] != own[i]: continue  # another piece of cloth, only near by
                 a, b, e = s.P[s.t[k]].astype(float); u, v, w = b - a, e - a, np.array(c) - a; uu, uv, vv, wu, wv = u @ u, u @ v, v @ v, w @ u, w @ v; q = uu * vv - uv * uv
                 if q < 1e-18: continue
                 y, z = (vv * wu - uv * wv) / q, (uu * wv - uv * wu) / q; g = s.f[s.t[k, 0]] * (1 - y - z) + s.f[s.t[k, 1]] * y + s.f[s.t[k, 2]] * z; m = np.abs(g - f[i]).sum() + d * 2
@@ -58,9 +64,21 @@ class Strands:
         s.V = sh(get(me.vertices)); s.keys = {b.name: sh(get(b.data)) for b in me.shape_keys.key_blocks[1:]} if me.shape_keys else {}; w = u[:q].reshape(s.n, s.k, 2, 2); s.u = w[:, 0, 0, 0], w[:, 0, 1, 0]
         cn = np.empty(len(me.loops) * 3, 'f4'); me.corner_normals.foreach_get('vector', cn); N = np.zeros((len(me.vertices), 3)); N[idx] = cn.reshape(-1, 3); s.N = N[:q].reshape(s.n, s.k, 2, 3)[:, :, 0]; s.mat = me.materials[0]; s.w = groups(o)
     def thin(s, name, share=1., wide=1., joints=9):
-        i = np.where((np.arange(s.n) * .6180339887) % 1. < share)[0]; j = np.unique(np.round(np.linspace(0, s.k - 1, min(joints, s.k))).astype(int))
+        i = share if np.ndim(share) else np.where((np.arange(s.n) * .6180339887) % 1. < share)[0]; wide = np.reshape(wide, (-1, 1, 1, 1)); j = np.unique(np.round(np.linspace(0, 1, min(joints, s.k)) ** 1.35 * (s.k - 1)).astype(int))
         def cut(V): V = V[i][:, j].astype(float); m = V.mean(2, keepdims=True); return m + (V - m) * wide
         V = cut(s.V); return fig.strand_object(name, V, s.mat, {b: np.full(V.shape[0] * V.shape[1] * 2, w) for b, w in s.w.items()}, {a: cut(v) for a, v in s.keys.items()}, (s.u[0][i], s.u[1][i]), s.N[i][:, j])
+    def chosen(s, name, most, joints):
+        """at most `most` triangles, spent where the eye looks: nearly all strands at the hairline, beside the parting and in loose locks, thin as they are; between them few and wide ones"""
+        from mathutils.kdtree import KDTree
+        R, tip = s.V[:, 0].mean(1), s.V[:, -1].mean(1); D = tip - R; D /= np.linalg.norm(D, axis=1)[:, None] + 1e-9; t = KDTree(s.n); [t.insert(Vector(p), i) for i, p in enumerate(R)]; t.balance(); edge, part, free = np.zeros(s.n), np.zeros(s.n), np.zeros(s.n)
+        for i in range(s.n):
+            q = t.find_range(Vector(R[i]), .011); j = [x[1] for x in q]; edge[i] = np.linalg.norm(R[j].mean(0) - R[i]) / .011 if len(j) > 2 else 1.; part[i] = 1 - np.linalg.norm(D[j].mean(0)); free[i] = t.find(Vector(tip[i]))[2]
+        lock = (free > .012) & (edge > .20) & (R[:, 1] < np.percentile(R[:, 1], 20)) if s.k < 8 and s.short() else np.zeros(s.n, bool); w = 1 + 5 * np.clip((edge - .22) / .2, 0, 1) + 7 * np.clip((part - .08) / .14, 0, 1); w[lock] = 1e3
+        joints = min(joints, s.k); want = most / ((joints - 1) * 2); lo, hi = 0., 1.
+        for _ in range(40): m = (lo + hi) / 2; lo, hi = (m, hi) if np.minimum(w * m, 1).sum() < want else (lo, m)
+        share = np.minimum(w * lo, 1); i = np.where(np.floor(np.cumsum(share) + .5) > np.floor(np.cumsum(share) - share + .5))[0]  # evenly, in the order they grow
+        return s.thin(name, i, share[i] ** -.72, joints)
+    def short(s): return np.median(np.linalg.norm(np.diff(s.V.mean(2), axis=1), axis=2).sum(1)) < .060
     def tris(s): return s.n * (s.k - 1) * 2
 
 def shell(name, S, head, mat, most, inset=0., h=.0048):
@@ -153,7 +171,7 @@ def lighter(parts, extra, far_head):
                 nv = 1 + max(max(p.vertices) for p in o.data.polygons if p.material_index == 0); s = Strands(o, nv); core = copy_of(o, n + 'c' + t); kit.select([core]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); core.active_material_index = 0; bpy.ops.object.material_slot_select(); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT'); fewer(core, most[k] // 3); q = most[k] * .66 / s.tris(); q = [s.thin(n + t, q, min(q ** -.5, 4.), 5 if lv == 1 else 3), core]; L[n] = q
         if hair:
             n = hair.name
-            if lv == 1: j = 4; q = 12000 / (S.n * (j - 1) * 2); L[n] = [S.thin('hair' + t, q, min(q ** -.55, 3.2), j), shell('shell' + t, S, far_head, dark, 2400, .0045)]
+            if lv == 1: L[n] = [S.chosen('hair' + t, 17000, 3 if S.short() else 4)]  # no shell: the scalp is painted
             else: L[n] = [shell('shell' + t, S, far_head, dark, 3500 if lv == 2 else 1500)]
         out.append(L)
     return out

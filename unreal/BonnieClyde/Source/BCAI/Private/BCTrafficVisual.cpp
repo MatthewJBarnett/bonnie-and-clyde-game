@@ -107,14 +107,15 @@ static int32 FindWhole(const UBCPopulationAsset& Asset, int32 Wanted)
 
 void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& Asset)
 {
-	if (Model == View.Model && Paint == View.Paint && bParked == View.bParked)
+	if (Key == View.Key && Model == View.Model && Paint == View.Paint && bParked == View.bParked)
 	{
 		return;
 	}
+	Key = View.Key;
 	const int32 Shows = FindWhole(Asset, View.Model);
 	const FBCTrafficModel& Shape = Asset.Vehicles[Shows == INDEX_NONE ? View.Model : Shows];
 	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
-	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
+	const float Dirt = BCTraffic::DirtOf(View.Paint);
 	Driver->SetVisibility(false, true);
 	bDriver = false;
 	bDriverDressed = false;
@@ -246,8 +247,8 @@ void ABCTrafficVisual::ShowDriver(bool bShow)
 	}
 	const FBCTrafficModel& Shape = Asset->Vehicles[Drawn];
 	// Somebody at the wheel: the same person the car would have as a real one.
-	const FBCPersonLook* Look = Asset->Looks.Num() ? &Asset->Looks[FMath::Max(Asset->FindLook(TEXT("man_town")), 0)] : nullptr;
-	const bool bThere = Look && People->Dress(*Driver, *Look, static_cast<uint32>(Paint), DriverClothes);
+	const FBCPersonLook* Look = People->FindDressedLook(BCTraffic::DriverLook(Key, Asset->Vehicles[Model].Id));
+	const bool bThere = Look && People->Dress(*Driver, *Look, BCTraffic::DriverSeed(Key), DriverClothes);
 	Driver->SetVisibility(bThere, true);
 	if (bThere)
 	{
@@ -280,7 +281,7 @@ void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float 
 {
 	const FLinearColor Linear(Lacquer);
 	Mesh.SetCustomPrimitiveDataFloat(1, Dirt);
-	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
+	Mesh.SetCustomPrimitiveDataFloat(2, 0.f);	// damage: none, as on the real one
 	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
 	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);
 	Mesh.SetCustomPrimitiveDataFloat(34, 1.f);	// white dust, as on a dry road
@@ -444,6 +445,16 @@ void ABCTrafficVisual::Retire()
 	{
 		Solid->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Lamps->SetVisibility(false);
+	}
+}
+
+void ABCTrafficVisual::AgeRetired(float DeltaTime)
+{
+	RetiredFor += DeltaTime;
+	if (!bParked && LastSpeed > 0.f)
+	{
+		// A guest waits a moment for the real car. Meanwhile this one drives on instead of standing in the road.
+		AddActorWorldOffset(GetActorForwardVector() * LastSpeed * DeltaTime);
 	}
 }
 

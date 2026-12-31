@@ -11,6 +11,14 @@ class ABCTrafficVisual;
 class UBCPopulationAsset;
 struct FBCAIPlayer;
 
+/** What a picture and the real car it turns into must have in common, on every machine. */
+namespace BCTraffic
+{
+	inline uint32 DriverSeed(int32 CarId) { return (BCAI::Hash(static_cast<uint32>(CarId), 41) & 0x7FFFFFFFu) | 1u; }
+	inline FName DriverLook(int32 CarId, FName Model) { return BCAI::Hash01(static_cast<uint32>(CarId), 5) < 0.2f ? FName(TEXT("woman_town")) : Model.ToString().Contains(TEXT("truck")) ? FName(TEXT("worker")) : FName(TEXT("man_town")); }
+	inline float DirtOf(uint8 Paint) { return BCAI::HashRange(Paint, 3, 0.15f, 0.65f); }
+}
+
 /** A car as it is now on this machine, whoever worked it out. */
 struct FBCCarView
 {
@@ -50,7 +58,7 @@ public:
 	void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const;
 
 	/** Paint with alpha 0 lets the vehicle module choose. */
-	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0));
+	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0), float Dirt = 0.25f);
 	bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren);
 	void StopDriving(APawn* Vehicle);
 
@@ -104,6 +112,13 @@ private:
 		bool bSiren = false;
 		/** Came from the ambient traffic and may return to it. */
 		bool bAmbient = false;
+		/** What it was as a picture, and will be again: number, colour, temper. */
+		uint16 Id = 0;
+		uint8 Paint = 0;
+		float Pace = 1.f;
+		float ScaredUntil = 0.f;
+		float HornUntil = 0.f;
+		float NextHorn = 0.f;
 		bool bArrived = false;
 	};
 	struct FClosure
@@ -149,6 +164,12 @@ private:
 	void Release(FCar& Car);
 	void GatherObstacles();
 	float FindGap(const FVector& Position, const FVector& Direction, float HalfLength, float Reach, const AActor* Self, const FObstacle** OutBlocker = nullptr) const;
+	/** The same for the cars that are only pictures, for a real one that comes up behind them. */
+	float FindGapToPictures(const FVector& Position, const FVector& Direction, float HalfLength, float Reach) const;
+	/** And for passers-by without a body of their own. */
+	float FindGapToCrowd(const FVector& Position, const FVector& Forward, float HalfLength, float Reach) const;
+	/** Free kerb beside and before this car. */
+	bool CanPullOver(const FCar& Car) const;
 	/** Seconds that a driver waits behind this before going round it, negative for never. */
 	float PatienceWith(const FObstacle& Thing, const FVector& Forward) const;
 	/** Room to go round: nothing standing within Near, nobody driving within Far. */
@@ -162,6 +183,8 @@ private:
 	/** Real cars of the traffic and at the kerb, counted ten times a second. */
 	int32 RealNear = 0;
 	void PromoteParked(int32 Spot);
+	/** Some other car stands where one is parked in the plan. */
+	bool IsSpotBlocked(const FTransform& Spot) const;
 	void ReturnParked(const TArray<FBCAIPlayer>& Players);
 	void UpdateDrivers(float DeltaTime);
 	void SendCars(const TArray<FBCAIPlayer>& Players);

@@ -25,7 +25,7 @@ public:
 	/** Not solid at once, gone a moment later: by then the real vehicle has arrived. */
 	void Retire();
 	bool IsRetired() const { return RetiredFor > 0.4f; }
-	void AgeRetired(float DeltaTime) { RetiredFor += DeltaTime; }
+	void AgeRetired(float DeltaTime);
 	void Reuse();
 	/** Same shape: only the paint and the driver are new. */
 	bool Fits(const FBCCarView& View) const;
@@ -48,6 +48,8 @@ private:
 	/** A person is a dozen skinned meshes: made when somebody can see them behind the glass, and hidden again further off. */
 	void ShowDriver(bool bShow);
 
+	/** The number of the car: who sits at the wheel. */
+	int32 Key = INDEX_NONE;
 	int32 Model = INDEX_NONE;
 	/** The model that is shown, another one only when this one has no mesh. */
 	int32 Drawn = INDEX_NONE;

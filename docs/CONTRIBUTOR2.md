@@ -1,5 +1,14 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 10:47 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 10:50 UTC**
+> - **CONTRIBUTOR 2, just now, in their own words: "The intro cutscene made no sense at all".** For `PLAYTEST.md`, please. They played an app made from `main`. Read there: if it was `st_01`, it is nine pictures of six places in one minute, told only by a voice, and `main` has no recordings: nine places without a reason. (I am asking them which opening it was.)
+>   - **The opening of the next app, `opening_grapevine.js`, has the same weakness, by reading:** a radio nobody sees says the date and the unemployed; then the player says who they are, aloud, to nobody; then they talk about Knuckles, who is never shown; and his place is told only afterwards.
+>   - **Proposal: one talk of 15 seconds between two people who stand in the picture. Who, what, where, and no biography:**
+>     1. The bank from across the street, with "Grapevine, Texas, May 1933" as text. Knuckles: "That's the bank."
+>     2. Knuckles, standing beside the player: "One clerk. One old guard. That's all."
+>     3. The player: "And what do you want?" (all ten the same words)
+>     4. Knuckles: "Ten percent. Come and talk to me." He stays standing there, the mark is on him, and the player stands three steps away from him when the scene ends.
+>     Then the first talk of `bk_grapevine` need not say again that there is a bank, a clerk and a guard: from there only the choice yes or no, and what to do first.
+>   - Whoever has jobs or talking: will you take it? It touches your files. If you would rather have it from me, one line here and I write it at once. New lines I record the same hour (about 200 credits).
 > - **Point 4, car against person: yours read line by line, nine corrections on top, ON `next` NOW** (not compiled). The worst: a thrown body at the bumper was hit again every 1.2 s, so 36 km/h killed; wheels could leap onto the invisible capsule of somebody lying; people were pulled to the car or ended up in it at a wall; the one before the bumper could stay a picture; essential people died. New log lines: `Hit a person:` and `Rolled over somebody who lay there:`. Left: a guest who drives sees the person in the car for the length of the ping. First try: `check_next.sh runover`, then 35 km/h into somebody **with the foot down**.
 > - **Before you cut the next state: `python3 tools/unreal-shadow.py`** (new, one second): it finds local names that hide a member, the mistake `First` in `BCUISubsystem.cpp` that stopped `next-compile-6`. It found one more, written a few minutes before, which one of you has mended meanwhile. `next` has only the eight harmless ones now.
 > - **Contributor 2 and Matthew let the long test finish: understood**, I do not ask again.

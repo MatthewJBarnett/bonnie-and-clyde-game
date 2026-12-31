@@ -318,9 +318,13 @@ bool FBCRadioProgramme::Choose(const UObject* Context, const FBCRadioStation& St
 	}
 	if (Turn % 2 == 1 || !Best)
 	{
-		static const FName Tunes[] = { FName(TEXT("mus_town")), FName(TEXT("mus_romance")), FName(TEXT("mus_blues")), FName(TEXT("mus_explore")), FName(TEXT("mus_speakeasy")), FName(TEXT("mus_church")) };
+		// Mostly blues, as contributor 2 wants it: every other record.
+		static const FName Tunes[] = { FName(TEXT("mus_rec_blues")), FName(TEXT("mus_rec_hotjazz")), FName(TEXT("mus_rec_blues_singer")), FName(TEXT("mus_rec_waltz")), FName(TEXT("mus_rec_blues_piano")), FName(TEXT("mus_rec_stringband")),
+			FName(TEXT("mus_rec_blues_road")), FName(TEXT("mus_rec_foxtrot")), FName(TEXT("mus_rec_blues_slide")), FName(TEXT("mus_rec_conjunto")), FName(TEXT("mus_rec_blues_train")), FName(TEXT("mus_rec_gospel")), FName(TEXT("mus_rec_blues_trio")), FName(TEXT("mus_rec_boogie")) };
 		const int32 Shift = Stations.IndexOfByPredicate([&Station](const FBCRadioStation& Other) { return Other.Id == Station.Id; });
-		return Send(Tunes[(Turn / 2 + Shift) % UE_ARRAY_COUNT(Tunes)], SongSeconds);
+		// Stations start five records apart.
+		const FName Tune = Tunes[(Turn / 2 + Shift * 5) % UE_ARRAY_COUNT(Tunes)];
+		return Send(Tune, Length(Tune, 88.f));
 	}
 	return Send(Best->Id, Best->Seconds + (Best->Music.IsNone() ? 0.f : SongSeconds));
 }

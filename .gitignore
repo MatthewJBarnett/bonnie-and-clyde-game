@@ -21,3 +21,4 @@ unreal/BonnieClyde/Content/Data/world_ready.txt
 unreal/BonnieClyde/Content/Data/build.txt
 # Recorded lines of the story: branch `voices`. assets-src/audio/voices.mjs makes the files of the game from them.
 assets-src/audio/recordings/vo_*.wav
+assets-src/audio/recordings/mus_*.wav

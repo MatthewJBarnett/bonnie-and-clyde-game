@@ -113,20 +113,23 @@ _DENT_LOOP = '''
 float4 dents[%d] = { %s };
 ''' % (DENTS, _DENT_INPUTS)
 
-# Pushes the skin in along its own normal. Each dent: centre in the space of the part, then radius in whole centimetres and depth / 50 behind the point.
+# Pushes the metal in, all of it the same way: along its own normal the lining of a panel came out as far as the paint went in, and the two tore each other to stripes.
+# Each dent: centre in the space of the part in whole centimetres, behind the point where to (0.01 to 0.99 for -1 to 1); then radius in whole centimetres and depth / 50 behind the point.
 DENT_OFFSET = _DENT_LOOP + '''
-float push = 0;
+float3 push = 0;
 for (int i = 0; i < %d; i++)
 {
 	float radius = floor(dents[i].w);
 	if (radius < 1) continue;
-	float3 q = P - dents[i].xyz;
+	float3 q = P - floor(dents[i].xyz);
+	float3 way = normalize(frac(dents[i].xyz) * 2 - 1);
 	float s = saturate(1 - dot(q, q) / (radius * radius));
 	// Sheet steel folds; it does not make bowls.
-	float fold = 0.72 + 0.28 * sin(dot(q, float3(0.31, 0.23, 0.27)) + dents[i].x) * sin(dot(q, float3(-0.17, 0.29, 0.21)));
-	push += frac(dents[i].w) * 50 * s * s * fold;
+	float fold = 0.72 + 0.28 * sin(dot(q, float3(0.31, 0.23, 0.27)) + floor(dents[i].x)) * sin(dot(q, float3(-0.17, 0.29, 0.21)));
+	push += way * (frac(dents[i].w) * 50 * s * s * fold);
 }
-return -N * min(push, 42);
+float whole = length(push);
+return whole > 42 ? push * (42 / whole) : push;
 ''' % DENTS
 
 # The same shape as a change of normal, in the space of the part.
@@ -136,16 +139,17 @@ for (int i = 0; i < %d; i++)
 {
 	float radius = floor(dents[i].w);
 	if (radius < 1) continue;
-	float3 q = P - dents[i].xyz;
+	float3 q = P - floor(dents[i].xyz);
+	float3 way = normalize(frac(dents[i].xyz) * 2 - 1);
 	float s = saturate(1 - dot(q, q) / (radius * radius));
 	float depth = frac(dents[i].w) * 50;
 	float3 a = float3(0.31, 0.23, 0.27), b = float3(-0.17, 0.29, 0.21);
-	float sa = sin(dot(q, a) + dents[i].x), sb = sin(dot(q, b));
+	float sa = sin(dot(q, a) + floor(dents[i].x)), sb = sin(dot(q, b));
 	float fold = 0.72 + 0.28 * sa * sb;
-	float3 dFold = 0.28 * (a * cos(dot(q, a) + dents[i].x) * sb + b * cos(dot(q, b)) * sa);
-	slope += depth * (2 * s * (-2 * q / (radius * radius)) * fold + s * s * dFold);
+	float3 dFold = 0.28 * (a * cos(dot(q, a) + floor(dents[i].x)) * sb + b * cos(dot(q, b)) * sa);
+	// What faces the blow goes away from it, the lining behind it comes along: the same bend, seen from the other side. What the metal slides past does not turn.
+	slope -= dot(way, N) * depth * (2 * s * (-2 * q / (radius * radius)) * fold + s * s * dFold);
 }
-// Height is minus the push, and a normal leans against the slope of the height.
 slope -= N * dot(slope, N);
 return clamp(slope, -1.6, 1.6);
 ''' % DENTS

@@ -744,6 +744,18 @@ void UBCVehicleVisualsComponent::PushDents()
 		return;
 	}
 	const TArray<FBCDent>& Dents = GetVehicle()->GetDents();
+	const FBox& Chassis = GetVehicle()->GetSpec().Chassis;
+	const FVector Middle = Chassis.GetCenter();
+	const FVector Half = Chassis.GetExtent().ComponentMax(FVector(1.0));
+	// Where the metal goes: from the end or the side that was hit straight in, from a corner across.
+	const auto Inward = [&Middle, &Half](const FVector& At)
+	{
+		const FVector Out = (At - Middle) / Half;
+		const auto Steep = [](double Value) { return -FMath::Sign(Value) * FMath::Pow(FMath::Min(FMath::Abs(Value), 1.5), 4.0); };
+		return FVector(Steep(Out.X), Steep(Out.Y), Steep(Out.Z) * 0.4).GetSafeNormal(1.e-6, FVector(0.0, 0.0, -1.0));
+	};
+	// The place in whole centimetres, and behind the point one part of the way, from -1 to 1. DENT_OFFSET in bc/vehicles.py takes it apart again.
+	const auto Pack = [](double Place, double Way) { return static_cast<float>(FMath::RoundToDouble(Place) + 0.5 + FMath::Clamp(Way, -1.0, 1.0) * 0.49); };
 	TArray<float> Data;
 	for (const FPiece& Piece : Pieces)
 	{
@@ -757,9 +769,10 @@ void UBCVehicleVisualsComponent::PushDents()
 		{
 			// Each part bends in its own space: a dented door stays dented when it opens.
 			const FVector Local = Piece.InCar.InverseTransformPosition(FVector(Dents[i].X, Dents[i].Y, Dents[i].Z));
-			Data[i * 4] = static_cast<float>(Local.X);
-			Data[i * 4 + 1] = static_cast<float>(Local.Y);
-			Data[i * 4 + 2] = static_cast<float>(Local.Z);
+			const FVector Way = Piece.InCar.InverseTransformVectorNoScale(Inward(FVector(Dents[i].X, Dents[i].Y, Dents[i].Z)));
+			Data[i * 4] = Pack(Local.X, Way.X);
+			Data[i * 4 + 1] = Pack(Local.Y, Way.Y);
+			Data[i * 4 + 2] = Pack(Local.Z, Way.Z);
 			// Radius in whole centimetres, depth behind the point: 20 cm deep is 0.40.
 			// A ruined mesh is bent already: the same blow must not count twice.
 			Data[i * 4 + 3] = Dents[i].Radius + FMath::Min(Dents[i].Depth, static_cast<uint8>(45)) / (Piece.Broken == TEXT("d2") ? 100.f : 50.f);

@@ -4610,5 +4610,141 @@
    "ijzANk2PZ9Y4cZPLALwU": "mus_rec_conjunto",
    "unMfJNvZKsazJZMxjcL4": "mus_menu"
   }
+ },
+ "cries": {
+  "source": "ElevenLabs, model eleven_v4, 31 December 2026",
+  "note": "Forty cries and short lines for the street (docs/voices-40.md), with the voices of the street. Two of them had been recorded before; those stay.",
+  "voices": {
+   "2IUN6IK1EIlX9cV9uPqw": {
+    "name": "Jack - Southern without the fake drawl",
+    "speakers": [
+     "man"
+    ]
+   },
+   "I1VA1VJwHW38lDfp29lw": {
+    "name": "Lisa - Professional and Engaging",
+    "speakers": [
+     "woman"
+    ]
+   },
+   "p8xaX25dHxioUQDn3AvP": {
+    "name": "Jim R - Thriller Narrator",
+    "speakers": [
+     "deputy"
+    ]
+   },
+   "wtPkjvfFwambryafa6lX": {
+    "name": "Vince v2",
+    "speakers": [
+     "policeman"
+    ]
+   }
+  },
+  "generations": {
+   "AhD2FtKAhbaoqkTLX7QT": [
+    "7cec44f4_man",
+    "3bd4cd34_man",
+    "652ca2a1_man",
+    "66d749ba_man",
+    "4bd72edd_man",
+    "0ca757af_man",
+    "8427d43f_man",
+    "9c4ce3d7_man",
+    "03d24625_man",
+    "d2aa317c_man",
+    "6f21ac09_man",
+    "fb1c51bc_man",
+    "c9977dde_man",
+    "4841e7c9_man"
+   ],
+   "NygYYMbosIbHjT1Vz4Ib": [
+    "7cec44f4_woman",
+    "3bd4cd34_woman",
+    "66d749ba_woman",
+    "4bd72edd_woman",
+    "0ca757af_woman",
+    "8427d43f_woman",
+    "9c4ce3d7_woman",
+    "03d24625_woman",
+    "d2aa317c_woman",
+    "6f21ac09_woman",
+    "fb1c51bc_woman",
+    "c9977dde_woman",
+    "8002f7ea_woman"
+   ],
+   "sik5hg2N7Xw55ksDpfjq": [
+    "f000ab3a_deputy",
+    "cd59d43d_deputy",
+    "38e51cfc_deputy",
+    "053cbc5e_deputy",
+    "eaad7f9b_deputy",
+    "e1e1132b_deputy",
+    "f7ec92ec_deputy",
+    "fce9e8aa_deputy",
+    "48468d65_deputy",
+    "df85a008_deputy",
+    "00173197_deputy"
+   ],
+   "QuGIgBTXPwPEqV2LtoA2": [
+    "8749ead1_policeman",
+    "0a78af62_policeman"
+   ]
+  }
+ },
+ "intro": {
+  "source": "ElevenLabs, model eleven_v4, 31 December 2026",
+  "note": "Three lines of the new intro in the voices of the ten playable characters.",
+  "generations": {
+   "hvyv7BKZNWBw8Ps54en2": [
+    "c710b2f7_clyde",
+    "43237cff_clyde",
+    "802acaba_clyde"
+   ],
+   "ZoYucRIq6FPR6Co8z1i4": [
+    "c710b2f7_bonnie",
+    "43237cff_bonnie",
+    "802acaba_bonnie"
+   ],
+   "E8H2OkKZzURU1d3sw1en": [
+    "c710b2f7_buck",
+    "43237cff_buck",
+    "802acaba_buck"
+   ],
+   "SS8kefA1NPzz5auFiOa4": [
+    "c710b2f7_blanche",
+    "43237cff_blanche",
+    "802acaba_blanche"
+   ],
+   "BaxXE6E5IvzVgsguTC8o": [
+    "c710b2f7_dillinger",
+    "43237cff_dillinger",
+    "802acaba_dillinger"
+   ],
+   "vL2Y3Kgeo94pNUtBGhHN": [
+    "c710b2f7_floyd",
+    "43237cff_floyd",
+    "802acaba_floyd"
+   ],
+   "NARvlhHx3UOt04br4GkL": [
+    "c710b2f7_nelson",
+    "43237cff_nelson",
+    "802acaba_nelson"
+   ],
+   "vuAjLzoCZqyGFpfcrdpm": [
+    "c710b2f7_kelly",
+    "43237cff_kelly",
+    "802acaba_kelly"
+   ],
+   "gVfYiQ7P34fFdyDfU3Xk": [
+    "c710b2f7_ma_barker",
+    "43237cff_ma_barker",
+    "802acaba_ma_barker"
+   ],
+   "spOqPHJlsoMeYj5ePWNd": [
+    "c710b2f7_st_clair",
+    "43237cff_st_clair",
+    "802acaba_st_clair"
+   ]
+  }
  }
 }

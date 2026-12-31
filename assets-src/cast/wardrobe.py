@@ -272,9 +272,24 @@ def suit_jacket(w, V, F, fab, mat, but, top=1.075, step=.100, hem=.755):
     for n in [g.name for g in o.vertex_groups if g.name[:9] in ('upper_leg', 'lower_leg') or g.name in ('hips', 'spine', 'chest')]:
         g = o.vertex_groups[n]
         for i in np.where(low)[0].tolist(): g.add([i], float(W.get(n, np.zeros(len(v)))[i]), 'REPLACE')
+    W, free = off_arm(w, v, W); free = np.where(free & ~low)[0]
+    for n, q in W.items():
+        g = o.vertex_groups.get(n) or o.vertex_groups.new(name=n)
+        for i in free.tolist(): g.add([i], float(q[i]), 'REPLACE')
     return o
 
-def skirt_weights(w, V, legs=.42):
+def off_arm(w, v, W, long=.090):
+    """under the arm the coat hangs from the shoulder: a raised arm takes the cloth with it at the seam, and nothing any more `long` below. By place alone, so that body, sleeve, lapel and pocket stay together"""
+    d = -armhole(w, v); top = np.where(v[:, 0] > 0, w.B['upper_arm_l'][1][2], w.B['upper_arm_r'][1][2]); k = ss(.0, long, d) * ss(top + .02, top - .06, v[:, 2]); W = {n: np.asarray(q, float).copy() for n, q in W.items()}; took = np.zeros(len(v))
+    for n in W:
+        if n[:9] in ('upper_arm', 'lower_arm'): took += W[n] * k; W[n] *= 1 - k
+    rest = sum(q for n, q in W.items() if n in ('chest', 'spine', 'hips')); to = took * np.where(rest > .02, .70, 0.)
+    for n in ('chest', 'spine', 'hips'):
+        if n in W: W[n] += to * W[n] / np.maximum(rest, 1e-6)
+    for s, m in (('l', v[:, 0] > 0), ('r', v[:, 0] <= 0)): W['shoulder_' + s] = W.get('shoulder_' + s, np.zeros(len(v))) + (took - to) * m
+    return W, k > .001
+
+def skirt_weights(w, V, legs=.50):
     """a jacket hangs from the shoulders: its skirt follows the hips and only a little of each leg, evenly from side to side"""
     W = w.form.weights(V); z = V[:, 2]; low = ss(1.00, .90, z); L = {n: v for n, v in W.items() if n[:9] in ('upper_leg', 'lower_leg')}; hip = w.B['upper_leg_l'][1][2]; amount = legs * ss(hip + .06, hip - .12, z); side = ss(-.10, .10, V[:, 0])
     for n in W: W[n] = W[n] * (1 - low)
@@ -404,7 +419,7 @@ def suit(p, cloth, shirt_m, tie_m, vest=None, name='suit', frames=26, leather_c=
     D = T.drape('trousers', V, F, pin, col, frames=frames, bend=3., shrink=-.012); crease = 1.9 * np.exp(-(ang / .050) ** 2) * ss(.92, .80, V[:, 2]) * ss(.05, .15, V[:, 2] + .1); D = settle(V, D, hh); D[:, 1] -= crease * .0045; D = T.relax(off_shoes(D, sb), F, 5, ss(.19, .12, V[:, 2]) * .7); D = off_shoes(smooth_edge(D, F, 10), sb); tr = part('t', w, D, F, cloth, .0022, fab=fab); cv, cf, cfab, cn = clip(D, F, .040 - hh, [fab, vnormals(D, F)]); parts = [tr, part('tu', w, cv + cn * .0042, cf, cloth, .0036, fab=cfab)]; out.append(join('outfit_%s_trousers' % name, parts)); vest_ = waistcoat(w, vest or cloth, but) if with_vest else None; col2 = [under(f)]
     V, F = T.jacket(f); cut = np.ones(len(V))
     for s, sg in (('l', 1), ('r', -1)): e, h = w.B['lower_arm_' + s][1], w.B['hand_' + s][1]; d = nrm(h - e); t = np.linalg.norm(h - e) - (V - e) @ d - .004; k = V[:, 0] * sg > .30; cut[k] = t[k]
-    V, F = clip(V, F, np.minimum.reduce([cut, V[:, 2] - .7555, T.neckline(f, V) - V[:, 2]])); fab = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); pin = np.maximum(ss(1.315, 1.350, V[:, 2]), ss(.05, .015, T.neckline(f, V) - V[:, 2])) * .97; heads = np.minimum(np.linalg.norm(V - w.B['upper_arm_l'][1], axis=1), np.linalg.norm(V - w.B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.125, .080, heads) * ss(-.045, .0, V[:, 2] - w.B['upper_arm_l'][1][2]) * .97); D = T.drape('jacket', V, F, pin, col2, frames=frames, bend=3.5, tension=30., shrink=-.022); D = iron(w, D, F); D = FT.fit(w, D, f.weights(D), **style); D = T.relax(D, F, 2, np.full(len(D), .35)); D = T.relax(D, F, 40, bends(w, D)); D = worn(w, D, F, much=.6 + .7 * dirt); D = shoulders(w, D, F, 0.)
+    V, F = clip(V, F, np.minimum.reduce([cut, V[:, 2] - .7555, T.neckline(f, V) - V[:, 2]])); fab = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); pin = np.maximum(ss(1.315, 1.350, V[:, 2]), ss(.05, .015, T.neckline(f, V) - V[:, 2])) * .97; heads = np.minimum(np.linalg.norm(V - w.B['upper_arm_l'][1], axis=1), np.linalg.norm(V - w.B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.125, .080, heads) * ss(-.045, .0, V[:, 2] - w.B['upper_arm_l'][1][2]) * .97); D = T.drape('jacket', V, F, pin, col2, frames=frames, bend=3.5, tension=30., shrink=-.022); D = iron(w, D, F); D = FT.fit(w, D, f.weights(D), **style); D = T.relax(D, F, 2, np.full(len(D), .35)); D = T.relax(D, F, 40, bends(w, D)); D = worn(w, D, F, much=.6 + .7 * dirt); D = shoulders(w, D, F, 0.); mid = ss(.075, .030, np.abs(D[:, 0])) * ss(1.16, 1.20, D[:, 2]) * ss(1.39, 1.35, D[:, 2]) * (D[:, 1] > f.hull.cyat(D[:, 2])); D = T.relax(D, F, 60, mid)  # the cloth had caught itself in a small S between the shoulder blades
     if vest_: tuck(vest_, D, F)
     out.append(suit_jacket(w, D, F, fab, cloth, but))
     out += [shirt(w, shirt_m, but, not tie_m)] + ([tie(w, tie_m, 1.20 if with_vest else 1.055)] if tie_m else []) + ([vest_] if with_vest else []); l, r = out[0], out[1]; out = [join('outfit_%s_shoes' % name, [l, r])] + out[2:]; return w, out
@@ -419,9 +434,13 @@ def blouse(p, w, mat, name, ease=.010, sleeve=.55, sleeve_r=(.052, .046, .040), 
     ring_ = (np.sqrt((V[:, 0] / {'round': wide, 'high': .088, 'vee': .072}[neck]) ** 2 + ((V[:, 1] - B['neck'][1][1]) / np.where(V[:, 1] < B['neck'][1][1], {'round': .130, 'high': .105, 'vee': .085}[neck], .085)) ** 2) - 1) * .06  # the neck hole never reaches the shoulders
     nk = T.neckline(f, V); y = V[:, 1] - B['neck'][1][1]; fr = ss(.03, -.05, y); low = nk - {'round': .022, 'vee': .0, 'high': -.004}[neck] * fr - (np.maximum(0, .125 - 1.55 * np.abs(V[:, 0])) * fr if neck == 'vee' else {'round': .030, 'high': .010}[neck] * np.clip(1 - (V[:, 0] / .085) ** 2, 0, 1) * fr) - drop; low_field = lambda v: np.interp(v[:, 1], *lowfit) - v[:, 2]; oo = np.argsort(y); lowfit = (V[oo][:, 1], np.convolve(np.pad(low[oo], 20, 'edge'), np.ones(41) / 41, 'valid')); fab0 = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); lv = ss(.13, .06, np.abs(V[:, 0])) * (V[:, 1] < B['neck'][1][1]); fab0[:, 1] += (V[:, 2] - fab0[:, 1]) * lv; an = T.polar(f.hull, V)[0]; fab0[:, 0] = np.sign(an) * np.minimum(np.abs(an), np.pi - np.abs(an)) * .165; a_ = low - V[:, 2]; nf = a_ if neck == 'vee' else .5 * (a_ + ring_ + np.sqrt((a_ - ring_) ** 2 + .020 ** 2)); V, F, fab, nf = clip(V, F, np.minimum.reduce([cut, V[:, 2] - hem, nf]), [fab0, nf[:, None]]); nf = nf[:, 0]; pin = np.maximum(ss(B['neck'][1][2] - .085, B['neck'][1][2] - .045, V[:, 2]), ss(hem + .03, hem + .005, V[:, 2])) * .95; heads = np.minimum(np.linalg.norm(V - B['upper_arm_l'][1], axis=1), np.linalg.norm(V - B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.110, .070, heads) * ss(-.045, .0, V[:, 2] - B['upper_arm_l'][1][2]) * .95)
     D = T.drape('blouse', V, F, pin, [(f.co, f.F)], frames=frames, bend=bend, shrink=shrink); D = iron(w, D, F, 40); D = FT.fit(w, D, f.weights(D), coat=False, sleeve=(.062, .054, .047, sleeve_r[2])); D = hug(f, D, ss(.050, .004, low_field(V) if neck == 'vee' else nf) * (1 if neck != 'vee' else .6 + .4 * ss(-.060, -.020, V[:, 1] - B['neck'][1][1])), .0028, w.body); D = smooth_edge(D, F, 14); D = hug(f, D, ss(hem + .055, hem + .020, V[:, 2]), .0022); D = clear(D, body_skin(w), .0034); D = clear(T.relax(D, F, 14, ss(.150, .115, np.abs(D[:, 0])) * ss(B['neck'][1][2] - .075, B['neck'][1][2] - .045, D[:, 2]) * .9), body_skin(w), .0034); n = vnormals(D, F); sew = armhole(w, D); sew = T.relax(np.repeat(sew[:, None], 3, 1), F, 16, np.ones(len(D)))[:, 0]; o = []
+    # Under the arm the pull is shared out over a hand's breadth of cloth. By the bones alone one stripe of a sweater had to do all of it, and looked torn.
+    WW = f.weights(D); bones = sorted(WW); M = np.stack([WW[n] for n in bones], 1); near_ = ss(.105, .045, np.abs(sew)) * ss(B['upper_arm_l'][1][2] + .035, B['upper_arm_l'][1][2] - .015, D[:, 2]) * .9
+    for i in range(0, len(bones), 3): t = np.zeros((len(D), 3)); t[:, :M[:, i:i + 3].shape[1]] = M[:, i:i + 3]; M[:, i:i + 3] = T.relax(t, F, 60, near_)[:, :M[:, i:i + 3].shape[1]]
+    M = np.maximum(M, 0); M /= np.maximum(M.sum(1), 1e-6)[:, None]
     for q, c in ((-sew, slice(0, 2)), (sew, slice(2, 4))):
-        Vq, Fq, fq = clip(D, F, q, [fab])
-        if len(Fq): o.append(part('b', w, Vq, Fq, mat, .0016, fab=fq[:, c]))
+        Vq, Fq, fq, mq = clip(D, F, q, [fab, M])
+        if len(Fq): o.append(part('b', w, Vq, Fq, mat, .0016, fab=fq[:, c], weights={n: mq[:, i] for i, n in enumerate(bones)}))
     for l in T.boundary([list(q) for q in F]):  # turned edges
         if len(l) < 20: continue
         P = D[l]; nn = n[l]
@@ -472,17 +491,21 @@ def low_hull(f):
     if not hasattr(f, 'hull2'): f.hull2 = T.Hull(f.co[f.arm < .35], .02, 1.50, 149, 96)
     return f.hull2
 
-def leg_weights(w, V, waist, spread=.11, follow=.90):
+def leg_weights(w, V, waist, spread=.06, follow=.90):
     """a skirt: hips at the top, then more and more of the nearer leg, evenly from side to side"""
-    hip = w.B['upper_leg_l'][1][2]; knee = w.B['lower_leg_l'][1][2]; z = V[:, 2]; leg = follow * ss(hip + .05, hip - .22, z); side = ss(-spread, spread, V[:, 0]); low = leg * .45 * ss(knee + .06, knee - .16, z); W = {'hips': (1 - leg) * ss(waist + .05, waist - .02, z), 'spine': (1 - leg) * (1 - ss(waist + .05, waist - .02, z))}
+    hip = w.B['upper_leg_l'][1][2]; knee = w.B['lower_leg_l'][1][2]; z = V[:, 2]; leg = follow * ss(hip + .05, hip - .22, z); side = ss(-spread, spread, V[:, 0]); low = leg * .55 * ss(knee + .11, knee - .18, z); W = {'hips': (1 - leg) * ss(waist + .05, waist - .02, z), 'spine': (1 - leg) * (1 - ss(waist + .05, waist - .02, z))}
     for s, k in (('l', side), ('r', 1 - side)): W['upper_leg_' + s] = (leg - low) * k; W['lower_leg_' + s] = low * k
     return W
+
+def room(w, D, add=.026, back=.033):
+    """below the knee a skirt needs room to sit down and to stride in: a little on every side, more behind. Tried on Bonnie in five poses: with it no leg comes through"""
+    j = w.B['lower_leg_l'][1]; g = ss(j[2] + .17, j[2] - .07, D[:, 2]); o = np.c_[D[:, 0], D[:, 1] - j[1]]; o /= np.maximum(np.hypot(*o.T), 1e-6)[:, None]; D = D.copy(); y = D[:, 1] - j[1]; D[:, :2] += o * (add * g)[:, None]; D[:, 1] += back * g * ss(-.02, .06, y); return D
 
 def skirt(p, w, mat, name, waist=1.01, hem=.36, flare=.05, folds=9, depth=.012, ease=.007, over=(), frames=30, bend=1.8, belt=None, seed=1):
     f = w.form; H = low_hull(f); rng = np.random.default_rng(seed); n, m = 168, 84; th = np.linspace(-np.pi, np.pi, n, endpoint=False); z = np.linspace(waist + .012, hem, m); k = (waist - z) / (waist - hem); ph = rng.uniform(0, 6.28, 3); wave = np.cos(folds * th + ph[0]) + .6 * np.cos((folds - 2) * th + ph[1]) + .5 * np.cos((folds + 3) * th + ph[2]); P = []; hipz = w.B['upper_leg_l'][1][2] - .02; best = np.zeros(n)
     for i in range(m):
         q = np.full(n, z[i]); R = H.at(q, th); best = np.maximum(best * (.9985 if z[i] < hipz else 0), R); R = R - .003 * ss(.06, .02, k[i]); base = R * (1 - ss(hipz + .04, hipz - .04, z[i])) + best * ss(hipz + .04, hipz - .04, z[i]); R = base + ease + .004 + flare * max(k[i], 0) ** 1.3 + wave * depth * ss(.18, .9, k[i]); c = H.cyat(q); P.append(np.stack([np.sin(th) * R, c - np.cos(th) * R, q], 1))
-    P = np.stack(P); V, F = grid(P, True, True); pin = np.repeat(ss(.10, .02, k), n); D = T.drape('skirt', V, F, pin, [(f.co, f.F), *over], frames=frames, bend=bend, shrink=-.01); fab = np.stack([np.tile(th, m) * .17, V[:, 2]], 1); o = [part('s', w, D, F, mat, .0016, weights=leg_weights(w, D, waist), fab=fab)]; G = D.reshape(m, n, 3)
+    P = np.stack(P); V, F = grid(P, True, True); pin = np.repeat(ss(.10, .02, k), n); D = T.drape('skirt', V, F, pin, [(f.co, f.F), *over], frames=frames, bend=bend, shrink=-.01); D = room(w, D); fab = np.stack([np.tile(th, m) * .17, V[:, 2]], 1); o = [part('s', w, D, F, mat, .0016, weights=leg_weights(w, D, waist), fab=fab)]; G = D.reshape(m, n, 3)
     e = G[-1]; V2, F2 = tube(np.concatenate([e, e[:1]]), .0020, 6); o.append(part('h', w, V2, F2, mat, weights=leg_weights(w, V2, waist))); j = join('outfit_%s_skirt' % name, o); out = [j]
     if belt: out.append(belt_(w, belt, name, waist, G[3], G))
     return out

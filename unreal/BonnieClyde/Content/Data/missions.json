@@ -2378,7 +2378,6 @@
    "heatMax": 1,
    "afterDay": 153
   },
-  "date": "August 1932",
   "blurb": "The president of the bank in Gibsland is afraid of thunder. When there is a storm he shuts himself in the vault and leaves the money drawers open. The sheriff's office is next door, and nearly everybody in town owns a shotgun.",
   "setup": {
    "hour": 12.5,
@@ -3960,7 +3959,6 @@
    "heatMax": 1,
    "afterDay": 214
   },
-  "date": "October 1932",
   "blurb": "The bank in Boise City keeps the farmers' debt papers in the same safe as its money. If those papers burn, forty-one families can keep their mules and their land. And the banker seems oddly glad to see you.",
   "setup": {
    "hour": 9,
@@ -5386,7 +5384,6 @@
    "heatMax": 1,
    "afterDay": 245
   },
-  "date": "November 1932",
   "blurb": "On Thursday the wages for four oil rigs will be in the Kilgore bank. Two hundred men will be standing outside, waiting to be paid. The bank's new manager is Mr. Frye, who has met you before.",
   "setup": {
    "hour": 9,
@@ -6876,7 +6873,6 @@
    "heatMax": 1,
    "afterDay": 337
   },
-  "date": "February 1933",
   "blurb": "In Joplin the mine company cheats its workers out of half their pay every week, and hides it in the books under the name \"Sundries\". The woman who keeps those books wants you to steal them. The Chief of Police is her brother.",
   "setup": {
    "hour": 8,

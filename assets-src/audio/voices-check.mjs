@@ -10,10 +10,10 @@ const walk = (o, at) => {
   for (const [k, v] of Object.entries(o)) if ((k === 'say' || k === 'lines') && Array.isArray(v)) for (const l of v) {
     // [speaker, text, { any: text, <cast id>: text, as, if, unless }]
     const own = l[2] && typeof l[2] === 'object' ? Object.entries(l[2]).filter(([k, t]) => typeof t === 'string' && !['as', 'if', 'unless'].includes(k)).map(([, t]) => t) : [];
-    for (const text of [l[1], ...own]) if (typeof text === 'string') { const id = lineId(text); used.add(id); if (!have.has(id)) missing.push(`${id}.wav  ${at}  ${l[0]}: ${text}`); }
+    for (const text of [l[1], ...own]) if (typeof text === 'string' && !/[{}]/.test(text)) { const id = lineId(text); used.add(id); if (!have.has(id)) missing.push(`${id}.wav  ${at}  ${l[0]}: ${text}`); }
   } else walk(v, `${at}/${k}`);
 };
-for (const m of Object.values(read('missions'))) if (m.id.startsWith('st_')) walk(m, m.id);
+for (const m of Object.values(read('missions'))) if (m.id.startsWith('st_') || m.id === 'gv_opening' || m.id === 'bk_grapevine') walk(m, m.id);
 for (const m of missing) console.log(m);
 console.log(`${used.size} lines of the story, ${missing.length} without a recording, ${[...have].filter(id => !used.has(id)).length} recordings no longer said`);
 if (missing.length) process.exitCode = 1;

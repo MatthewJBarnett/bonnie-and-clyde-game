@@ -346,7 +346,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
 // ---------------------------------------------------------------- 2. GIBSLAND: a banker who is afraid of thunder, and a town that shoots back
 const GIB='gibsland_bank';
 const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', giver:giver('Lucille Broussard','woman_town','gibsland_store','lucille_broussard'),
- requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:153}, date:'August 1932',
+ requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:153},
  blurb:'The president of the bank in Gibsland is afraid of thunder. When there is a storm he shuts himself in the vault and leaves the money drawers open. The sheriff\'s office is next door, and nearly everybody in town owns a shotgun.',
  setup:{hour:12.5,weather:'heat',weapons:{revolver:24}},
  stages:[
@@ -566,7 +566,7 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
 // in dust weather the whole town goes about with a wet cloth tied over nose and mouth, and so do the players from the first scene to the last.
 const BOI='boise_bank';
 const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:'bank', giver:giver('Hattie Yoder','woman_town','boise_store','hattie_yoder'),
- requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:214}, date:'October 1932',
+ requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:214},
  blurb:'The bank in Boise City keeps the farmers\' debt papers in the same safe as its money. If those papers burn, forty-one families can keep their mules and their land. And the banker seems oddly glad to see you.',
  setup:{hour:9,weather:'cloudy',weapons:{revolver:24}},
  stages:[
@@ -753,7 +753,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
 // ---------------------------------------------------------------- 4. KILGORE: payday, Mr. Frye again, and two hundred men in the street
 const KIL='kilgore_bank';
 const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', giver:giver('Dixie Rowe','woman_town','kilgore_saloon','dixie_rowe'),
- requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:245}, date:'November 1932',
+ requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:245},
  blurb:'On Thursday the wages for four oil rigs will be in the Kilgore bank. Two hundred men will be standing outside, waiting to be paid. The bank\'s new manager is Mr. Frye, who has met you before.',
  setup:{hour:9,weather:'clear',weapons:{revolver:24}},
  stages:[
@@ -921,7 +921,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
 // ---------------------------------------------------------------- 5. JOPLIN: company money, a brave teller, and the police chief at lunch
 const JOP='joplin_bank',LINE={x:335,z:-1010,snap:'road'};
 const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', giver:giver('Big Stan Kowalski','worker','commerce_mine','stan_kowalski'),
- requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:337}, date:'February 1933',
+ requires:{missions:['bk_grapevine'],flags:{},heatMax:1,afterDay:337},
  blurb:'In Joplin the mine company cheats its workers out of half their pay every week, and hides it in the books under the name "Sundries". The woman who keeps those books wants you to steal them. The Chief of Police is her brother.',
  setup:{hour:8,weather:'snow',weapons:{revolver:24,dynamite:1}},
  stages:[

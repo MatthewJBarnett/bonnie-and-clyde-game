@@ -77,7 +77,7 @@ const deadOnly={
    bonnie: He gave them pistols made of soap, so they'll look like robbers. The deputies are going to shoot them at eleven.
      > dillinger: Those pistols are made of soap. I know a false gun when I see one. The deputies are going to say they were robbers, and shoot them at eleven.
      > any`),{fov:30})]},
-  {type:'photograph',key:'rent_a',range:60,checkpoint:true,objective:'Photograph the deputies and the men with the soap pistols. Stay on this side of the street'},
+  {type:'photograph',key:'rent_a',radius:60,checkpoint:true,objective:'Photograph the deputies and the men with the soap pistols. Stay on this side of the street'},
   {type:'choice',prompt:'It is four minutes to eleven. How will you save the three men?',options:[{id:'quiet',text:'Sneak to the bank door and send the men away',goto:'quiet'},{id:'loud',text:'Attack the deputies',goto:'loud'},{id:'clock',text:'Climb up to the bank clock and stop it before it strikes eleven',goto:'clock'}]},
   label('quiet'),
   {type:'sneak',at:at('grapevine_bank',3,17),detectors:['rent_a','rent_b','rent_c'],timeLimit:240,objective:'Reach Finn before the clock strikes, without the deputies seeing you',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
@@ -236,7 +236,7 @@ const receipts={
    bonnie: So he's planning to have us killed in two days. Who signed for it?
      > any
      > if party 2
-   clyde: Captain Teller. And under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
+   clyde: Captain Teller. He gets forty dollars for each signature, and every time it says "half to H.W." And under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > st_clair: Captain Teller. He keeps his books in good order. Under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > any`),{fov:30,move:[0,0,-2]})]},
   {type:'goto',at:at('dallas_hotel',6,-14,'cellar'),radius:6,objective:'Get down to the grate in the wash cellar',heat:2,music:'chase',say:L(`gentry: You've been keeping me here on purpose, Miss Parker! Somebody is in my room! Stop them!
@@ -499,7 +499,7 @@ const theCount={
    {id:'inside',text:'Help Reuben back inside, and take the list to the newspaper',goto:'inside',effects:{flags:{bounty_reuben_inside:true},sympathy:6,opinions:{moses_tate:20}}},
    {id:'free',text:'Take Reuben with you, even though his squad will be punished',goto:'free',effects:{flags:{bounty_reuben_free:true},sympathy:-3,opinions:{moses_tate:-5}}}]},
   label('inside'),
-  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Set the boards back over him',hold:3,objective:'Close the boards',music:'sorrow',say:L(`reuben: Please tell Moses that I got back in time.
+  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Set the boards back over him',hold:3,timeLimit:12,failMessage:'The searchlight has found you at the laundry.',objective:'Close the boards before the searchlight comes back',music:'sorrow',say:L(`reuben: Please tell Moses that I got back in time.
    clyde: I will. And that list will be in the newspaper.
      > any
    reuben: Thank you. Now go, before the light comes back.`)},

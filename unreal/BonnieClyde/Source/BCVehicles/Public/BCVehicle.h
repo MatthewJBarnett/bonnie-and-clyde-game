@@ -216,6 +216,8 @@ private:
 
 	// Seats: BCVehicleSeats.cpp
 	void TickSeats();
+	/** Server: who stands outside can lose their hold. */
+	void TickBoards();
 	bool CanUse(const APawn* Pawn) const;
 	void SitDown(int32 Seat, APawn* Pawn);
 	void ClearSeat(int32 Seat, bool bAnimate);
@@ -308,6 +310,11 @@ private:
 	float ModeTimer = 0.f;
 	/** Seconds with nobody in it and nothing going on. */
 	float QuietFor = 0.f;
+	/** Left and right running board, seconds of too much pull. */
+	float BoardStrain[2] = { 0.f, 0.f };
+	double BoardsYaw = 0.0;
+	double BoardsAt = 0.0;
+	double NextBoardWarning = 0.0;
 
 	// Server truth behind Condition
 	float Health = 100.f;

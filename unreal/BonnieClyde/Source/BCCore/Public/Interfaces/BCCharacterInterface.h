@@ -40,7 +40,9 @@ enum class EBCSeatPose : uint8
 	LeanOut,
 	Chair,
 	Motorcycle,
-	Horse
+	Horse,
+	/** On the running board, one hand on the car. */
+	Stand
 };
 
 UENUM(BlueprintType)

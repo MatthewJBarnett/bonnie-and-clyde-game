@@ -197,6 +197,7 @@ void UBCBrainComponent::Think(float DeltaTime)
 	}
 	BehaviorTime += DeltaTime;
 	StageTime += DeltaTime;
+	NoticeBump();
 	TickBehavior(DeltaTime);
 }
 
@@ -552,6 +553,34 @@ bool UBCBrainComponent::FindWall()
 	return false;
 }
 
+void UBCBrainComponent::NoticeBump()
+{
+	if (Now() < NextGrumble || bCommanded || !IsCalm() || Person->GetRide() || (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk))
+	{
+		return;
+	}
+	FBCAIPlayer Player;
+	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) || Player.Vehicle || !Player.Character)
+	{
+		return;
+	}
+	// Two bodies are 68 cm apart when they touch. Whoever is pushed says so, not whoever is passed.
+	const FVector Way = Person->GetActorLocation() - Player.Position;
+	if (Way.SizeSquared2D() < FMath::Square(84.0) && FMath::Abs(Way.Z) < 90.0 && FVector::DotProduct(Player.Velocity, Way.GetSafeNormal2D()) > 60.0 && Say(TEXT("bump")))
+	{
+		NextGrumble = Now() + FMath::FRandRange(20.f, 40.f);
+	}
+}
+
+void UBCBrainComponent::OnSold()
+{
+	// Not at every loaf: a player who buys six things hears it once or twice.
+	if (Now() > NextSale && !bCommanded && IsCalm() && Say(TEXT("sale"), 0.8f))
+	{
+		NextSale = Now() + FMath::FRandRange(25.f, 45.f);
+	}
+}
+
 void UBCBrainComponent::SmallLife()
 {
 	if (LeanUntil > 0.f)
@@ -606,14 +635,21 @@ void UBCBrainComponent::SmallLife()
 	if (GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) && DistanceTo(Player.Position) < 800.f && !Player.Vehicle)
 	{
 		const float Hour = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
-		if (Person->GetIdentity().Look == TEXT("hobo"))
+		if (Person->GetSpawn().Trade == TEXT("vendor"))
+		{
+			if (Now() > NextHello && Say(TEXT("vendor"), 0.7f))
+			{
+				NextHello = Now() + FMath::FRandRange(50.f, 110.f);
+			}
+		}
+		else if (Person->GetSpawn().Look == TEXT("hobo"))
 		{
 			if (Now() > NextHello && Say(TEXT("beg"), 0.7f))
 			{
 				NextHello = Now() + FMath::FRandRange(90.f, 180.f);
 			}
 		}
-		else if (Person->GetIdentity().Look == TEXT("preacher"))
+		else if (Person->GetSpawn().Look == TEXT("preacher"))
 		{
 			if (Now() > NextHello && Say(TEXT("preach"), 0.7f))
 			{
@@ -1415,6 +1451,11 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 
 	if (Stimulus.Type == EBCAIStimulus::Horn)
 	{
+		// On foot and right in front of it. The rest have learned not to listen.
+		if (Role == EBCAIRole::Civilian && Distance < 900.f && IsCalm() && !Person->GetRide() && Now() > NextGrumble && Say(TEXT("horn"), 0.5f))
+		{
+			NextGrumble = Now() + FMath::FRandRange(45.f, 90.f);
+		}
 		return;
 	}
 	const float Radius = FMath::Max(Stimulus.Radius, 1.f);

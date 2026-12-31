@@ -1292,7 +1292,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
      ...L(`watch: Are you family, son?
       henry: No, sir. I just brought some flowers.
       watch: A lot of people have. Howard Lusk was a friend of mine. He was going to be married on the thirteenth. Go ahead.`)] },
-   { type:'interact', at:near('grapevine_road',-3,3), prompt:'Wait while Henry lays down the flowers', hold:5, objective:'Stay with Henry',
+   { type:'wait', seconds:7, objective:'Stay with Henry while he lays down the flowers',
      say:[['henry','Patrolman Tom Weldon. Patrolman Howard Lusk. I can\'t read much, so I had somebody read me the newspaper until I knew their names.']] },
    talk(L(`clara: Thank you for the flowers. I'm Ellen Tolland. Howard Lusk and I were going to be married on the thirteenth. Did you know him?
     henry: No, ma'am. I only met him once.

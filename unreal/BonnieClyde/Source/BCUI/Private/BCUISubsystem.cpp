@@ -1640,7 +1640,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 			AActor* Seat = Body->GetSeat().Vehicle;
 			const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Seat);
 			Hud.bInCar = Car != nullptr;
-			Hud.bDriving = Hud.bInCar && Body->GetSeat().Pose == EBCSeatPose::Drive;
+			Hud.bDriving = Car && Car->GetOccupant(0) == Person;
 			if (Car)
 			{
 				Hud.Car = FBCVehicleReadout();

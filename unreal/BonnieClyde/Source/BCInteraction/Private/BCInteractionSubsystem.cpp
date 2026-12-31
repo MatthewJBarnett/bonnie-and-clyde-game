@@ -1028,9 +1028,17 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	const int32 Seat = Car->FindSeatNear(By->GetActorLocation(), true);
 	if (Seat != INDEX_NONE)
 	{
-		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Car->GetSeatRole(Seat) == EBCSeatRole::Driver ? TEXT("Drive") : TEXT("Get in"), 0.f, -5);
+		const EBCSeatRole Role = Car->GetSeatRole(Seat);
+		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Role == EBCSeatRole::Driver ? TEXT("Drive") : Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
 		Enter.Payload = Seat;
 		Enter.Range = 260.f;
+	}
+	if (Seat == INDEX_NONE || Car->GetSeatRole(Seat) == EBCSeatRole::RunningBoard)
+	{
+		// Four are inside. A second car is safer, and one press shows where it stands.
+		const bool bFull = Seat == INDEX_NONE;
+		FBCInteractOption& Other = Add(Out, TEXT("other_car"), bFull ? TEXT("The car is full. Show me another one") : TEXT("Show me another car"), bFull ? 0.f : 0.5f, bFull ? -5 : 1);
+		Other.Range = 260.f;
 	}
 	TArray<AActor*> Mine;
 	TArray<AActor*> Theirs;

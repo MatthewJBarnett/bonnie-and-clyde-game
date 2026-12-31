@@ -28,5 +28,5 @@ tally('Climax on some road (last thing that can go wrong)',m=>lasts(m,RISK).map(
 tally('Climax on every road',m=>{const k=new Set(lasts(m,RISK).map(kind));return k.size===1?[...k]:['differs by road']});
 tally('Last thing the players do, on some road',m=>lasts(m,s=>!CALM.has(s.type)).map(kind));
 tally('Set pieces anywhere',m=>m.stages.filter(RISK).map(kind));
-{let held=0,play=0;const jumps=[];for(const m of Q)for(const s of m.stages){if(CALM.has(s.type))continue;play++;if(s.type==='interact'&&!RISK(s))held++;}for(const m of Q){const n=m.stages.filter(s=>s.hour!=null).length;if(n)jumps.push(m.id+' '+n)}
+{let held=0,play=0;const jumps=[];for(const m of Q)for(const s of m.stages){if(CALM.has(s.type))continue;play++;if(s.type==='interact'&&!RISK(s)&&(s.hold===true?1.5:s.hold??1.5)>.5)held++;}for(const m of Q){const n=m.stages.filter(s=>s.hour!=null).length;if(n)jumps.push(m.id+' '+n)}
  console.log(`\nheld buttons with nothing at stake: ${held} of ${play} things to do (${Math.round(100*held/play)}%) | missions with stage.hour: ${jumps.length}${list?'  '+jumps.join(', '):''}`)}

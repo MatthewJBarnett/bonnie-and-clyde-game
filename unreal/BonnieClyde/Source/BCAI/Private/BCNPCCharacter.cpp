@@ -17,6 +17,7 @@
 #include "BCPair.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCVoiceLines.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -220,12 +221,64 @@ void ABCNPCCharacter::SetAimingPose(bool bInAiming)
 	}
 }
 
+namespace
+{
+	float EstimateSeconds(const FString& Line)
+	{
+		return FMath::Clamp(Line.Len() * 0.065f, 1.2f, 7.f);
+	}
+}
+
+FName ABCNPCCharacter::GetVoiceKind() const
+{
+	if (Identity.Role == EBCAIRole::Companion && !Identity.Id.IsNone())
+	{
+		return Identity.Id;
+	}
+	// The trade: the look of somebody with a face of their own is only their name.
+	const FName Trade = Spawned.Look;
+	float Years = Spawned.Age;
+	if (Years <= 0.f)
+	{
+		const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+		const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+		Years = Look && Look->Dresses.Num() > 0 ? Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())].Age : 0.f;
+		Years = Years > 0.f ? Years : BCAI::HashRange(static_cast<uint32>(Identity.Seed), 81, 25.f, 55.f);
+	}
+	// The same rule as kindOf in assets-src/audio/voice-kinds.mjs.
+	if (Years < 14.f)
+	{
+		return TEXT("child");
+	}
+	if (bFemale)
+	{
+		return Years >= 58.f ? TEXT("old_woman") : Trade == TEXT("woman_country") ? TEXT("country_woman") : Years < 30.f ? TEXT("young_woman") : TEXT("woman");
+	}
+	if (Identity.Faction == EBCAIFaction::Police || Identity.Faction == EBCAIFaction::Ranger || Trade == TEXT("deputy") || Trade == TEXT("police") || Trade == TEXT("ranger"))
+	{
+		return Years >= 42.f ? TEXT("deputy") : TEXT("policeman");
+	}
+	if (Trade == TEXT("preacher") || Trade == TEXT("hobo"))
+	{
+		return Trade;
+	}
+	if (Trade == TEXT("farmer") || Trade == TEXT("moonshiner"))
+	{
+		return TEXT("farmer");
+	}
+	return Years >= 58.f ? TEXT("old_man") : Trade == TEXT("worker") ? TEXT("worker") : Years < 30.f ? TEXT("young_man") : TEXT("man");
+}
+
 void ABCNPCCharacter::Say(const FString& Line)
 {
 	if (!HasAuthority() || Line.IsEmpty())
 	{
 		return;
 	}
+	const FName Kind = GetVoiceKind();
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line)) ? Kind : NAME_None;
 	Speech.Line = Line;
 	++Speech.Serial;
 	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
@@ -251,7 +304,8 @@ void ABCNPCCharacter::ShowSpeech()
 		return;
 	}
 	// Before the audio hears of it: that knows the true length of a recording, and says so again.
-	const float Lasts = FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Speech.Line, Speech.Voice);
+	const float Lasts = Recorded ? Recorded->Seconds : EstimateSeconds(Speech.Line);
 	SpeakLine(Speech.Line, Lasts);
 	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
 	{
@@ -259,13 +313,13 @@ void ABCNPCCharacter::ShowSpeech()
 	}
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
-		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f));
+		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, Lasts);
 	}
 	if (Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
 	{
 		ActionClip = TEXT("talk");
 		bActionWholeBody = false;
-		ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+		ActionClipUntil = static_cast<float>(GetWorld()->GetTimeSeconds()) + Lasts;
 	}
 }
 
@@ -573,6 +627,11 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	}
 	bRagdoll = true;
 	RagdollSince = GetWorld()->GetTimeSeconds();
+	if (Life.IsValid())
+	{
+		// Whatever they held is not held any more.
+		Life->Prop.Show(*this, nullptr, 0.f);
+	}
 	NextLift = RagdollSince + 0.15;
 	// Before the movement is stopped: whoever is shot while running falls on running.
 	const FVector Going = GetVelocity();

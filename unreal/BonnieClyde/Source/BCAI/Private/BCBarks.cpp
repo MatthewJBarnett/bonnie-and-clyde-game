@@ -222,7 +222,10 @@ FBCBarkScene BCBarks::Look(const APawn* Person)
 	if (const ABCNPCCharacter* Body = Cast<ABCNPCCharacter>(Person))
 	{
 		Scene.Who.Add(Body->IsFemale() ? FName(TEXT("woman")) : FName(TEXT("man")));
-		Scene.Who.Add(Body->GetIdentity().Look);
+		// The look of somebody with a face of their own is their name; the trade is what they were made from.
+		Scene.Who.Add(Body->GetSpawn().Look);
+		const FString Kind = Body->GetVoiceKind().ToString();
+		Scene.Who.Add(Kind.StartsWith(TEXT("old_")) ? FName(TEXT("old")) : Kind.StartsWith(TEXT("young_")) ? FName(TEXT("young")) : FName(TEXT("grown")));
 	}
 	const FVector Here = Person->GetActorLocation();
 	const UBCDataSubsystem* Data = BCTestMap::Is(World) ? nullptr : UBCDataSubsystem::Get(World);

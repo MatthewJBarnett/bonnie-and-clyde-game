@@ -461,7 +461,7 @@ const prints={
    clyde: Eddie's sick. They sent me to load the mail for him.
      > any
    mail_a: All right. Take those sacks to the mail room, and hurry. The train leaves at nine-forty.`}),
-  st('interact','Exchange the fingerprint cards before the train leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Exchange the cards',hold:3,say:`clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.
+  st('interact','Exchange the fingerprint cards before the train leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Exchange the cards',hold:1.5,timeLimit:35,failMessage:'The train has left, and the old card is on it.',say:`clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.
      > any: That's done. Now Captain Teller's fingerprints are on the card with Clyde Barrow's name.
      > clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.`}),
   cut('Hot Springs',[
@@ -504,7 +504,8 @@ const prints={
   st('photograph','Photograph the arrest of the notorious Clyde Barrow',{key:'roy_teller',
    say:`roy_teller: Take your hands off me! I'm Captain Teller, of the Dallas police!
    farris: Then where's your badge? You haven't got one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow.
-   roy_teller: That card is wrong! Barrow is a small man! Look at me!
+   roy_teller: That card is wrong! Barrow is a small man! Telephone Harlan Whitlock at the Merchants Bank! He knows me! I pay him every week!
+   farris: I did telephone him. Mr. Whitlock says that he has never heard of you.
    farris: Fingerprints don't lie. You're under arrest.`}),
   talk('marco_bellini',`marco_bellini: They have locked up Captain Teller! But I have bad news also. A clerk on the train compared the two cards and telephoned Washington. They think that Mr. Whipple exchanged them.
    bonnie: What will they do to him?
@@ -977,7 +978,7 @@ const picture={
      > kelly: I'm a famous man too, Captain. What does Barrow look like?
      > any
    roy_teller: He's a short man. You'd never pick him out in a crowd.`),
-  ...recall('press','ms_teller_press','vane',`vane: The captain is paying for half of this picture. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again.`),
+  ...recall('press','ms_teller_press','vane',`vane: The captain is paying for half of this picture, and he borrowed the money from a banker to do it. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again.`),
   st('race','Drive the car for the chase scene, as Clyde Barrow\'s double',{checkpoints:[open('ghost_town',60,30),open('ghost_town',110,-30),open('ghost_town',30,-80),open('ghost_town',-60,-50),open('ghost_town',-70,30),open('ghost_town',10,26)],laps:1,rivals:[],timeLimit:110,failMessage:'The light has gone. The director wants to film it again.',music:'chase',
    say:`vane: Drive faster! The police are right behind you!`}),
   cut('Filming the capture',[

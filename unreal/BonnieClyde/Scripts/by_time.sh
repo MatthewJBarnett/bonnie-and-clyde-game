@@ -3,11 +3,11 @@
 #   Scripts/by_time.sh                  the first app as early as possible, everything within four and a half hours from now
 #   UNTIL=1798700000 Scripts/by_time.sh a fixed end, in seconds since 1970
 # Every line that matters goes to Saved/Logs/by_time.txt. Safe to run again: finished parts are skipped. It installs nothing and uploads nothing.
-#   STEPS=materials,environment,vehicles,slice,ai,audio   which steps of build_all.py run first; STEPS=none for none
+#   STEPS=vehicles,slice                  only these steps of build_all.py, whether they are new or not. Without STEPS: every step whose sources have changed. STEPS=none for none
 #   TOGETHER=0                            does not build the map while the first app is cooked (needs 64 GB of memory)
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-materials,environment,vehicles,slice,ai,audio}"
+UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-}"
 export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer

@@ -1054,5 +1054,5 @@ def _build(first):
                 LIB.delete_asset(ROOT + '/DA_Body_default')
             LIB.duplicate_asset(path, ROOT + '/DA_Body_default')
             keep.later(LIB.load_asset(ROOT + '/DA_Body_default'))
-    keep.later_folder(ROOT)
+    keep.later_folder(ROOT, light=True)
     log('%d people, %d of them new or changed, %d new clips' % (len(everybody), made, new))

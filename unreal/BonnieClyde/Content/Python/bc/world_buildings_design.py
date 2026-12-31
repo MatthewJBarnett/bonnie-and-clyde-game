@@ -267,6 +267,39 @@ def magnolia(lot):
                  landmark=('magnolia_foot', 'magnolia_tower'))
 
 
+def county_courthouse(lot):
+    """Cimarron County Courthouse, Boise City, 1926: red brick, two floors on a high basement, a flat roof and a flag."""
+    w, d = 22.5, 17.5
+    ground = X((-1, Y((-1, X((-1, 'office:County Clerk'), (-1, 'records:Land Records'))), (5, 'lobby:Hall'), (-1, X((-1, 'office:Sheriff'), (-1, 'office:Relief Office'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'cell:county cell'), (3.75, 'bath'), (2.5, 'back'))))
+    above = X((-1, Y((5, X((-1, 'manager:County Judge'), (-1, 'office:Jury Room'))), (-1, 'court:Courtroom'))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'records'), (3.75, 'wc'))))
+    return B(w, d, [(G, ground), (U, above)], entry=dict(room='Hall', kind='double'), doors=[('Hall', 'corridor', dict(kind='arch')), ('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('County Judge', 'Courtroom', {})], use='courthouse', name='Cimarron County Courthouse', hours=(9, 17), lamps='always',
+             wall='brick', brick='brick_red', roof='flat', parapet='plain', plinth=0.9, shopfront=False, window='w2', flag=True, phone_line=True, wear=0.25, sign=('carved', 'COURT HOUSE'), setback=2.4, yard=[('bench_wood', 1.4, -6.4, 0), ('bench_wood', 1.4, 6.4, 0), ('notice_board', 1.6, 3.4, 0)])
+
+
+def connor(lot):
+    """The Connor Hotel, Joplin, 1908: eight floors of pale brick, a grand cornice and flags."""
+    w, d = fit(lot['w'], 13.75), fit(lot['d'] - 1, 18.75)
+    ground = X((-1, 'lobby:Marble Lobby'), rear(Y((-1, 'office:Manager'), (2.5, 'bath'))))
+    return B(w, d, [(G, ground)] + [(U, rooming(w, None))] * 3, use='hotel', name='Connor Hotel', wall='brick', brick='brick_buff', roof='flat', parapet='cornice_grand', dummy_floors=4, shopfront=False, window='w2', lamps='always', hours=(0, 24), wear=0.15, flag=True, awning=True, fire_escape=True, phone_line=True,
+             entry=dict(kind='double'), sign=('blade_neon', 'HOTEL'))
+
+
+def small_depot(name):
+    return depot(10, 12.5, name, wall='clap', tint='yellow_old', roof='gable', plinth=0.5, wear=0.45)
+
+
+def cotton_belt(lot):
+    """Grapevine: a wooden depot between Main Street and a siding, with one boxcar that nobody has fetched."""
+    yard = [('track_open', -14.5, y, 90) for y in (-30, -20, -10, 0, 10, 20)] + [('bumper_post', -14.5, 26.2, 90), ('bumper_post', -14.5, -36.2, 270), ('boxcar', -14.5, 16, 90), ('baggage_cart', -9.4, 5.0, 80), ('cotton_bale', -9.2, -4.4, 0), ('cotton_bale', -9.2, -5.9, 0), ('switch_stand', -11.6, -27.0, 90)]
+    return dict(parts=[('', 1.0, 0, 180, small_depot('Grapevine Depot'))], yard=yard)
+
+
+def rail_crossing(lot):
+    """Gibsland: two lines that cross on the level, and the depot in the corner between them. No train stops here on this map; they are overgrown spurs."""
+    yard = [('track_open', 5 + 10 * i, 5, 0) for i in (-3, -2, 0, 1, 2)] + [('track_open', 5, 5 + 10 * i, 90) for i in (-3, -2, -1, 0, 1, 2)] + [('track_open', -5, 5, 0), ('crossbuck', 9.0, 9.4, 0), ('semaphore', 12.5, 1.6, 0), ('baggage_cart', 7.8, -6.0, 0)]
+    return dict(parts=[('', 13.5, -9.5, 180, small_depot('Gibsland Depot'))], yard=yard)
+
+
 def dallas_jazz(lot):
     w, d = fit(lot['w'], 25), fit(lot['d'], 26.25)
     ground = X((5, Y((-1, 'lobby:Foyer'), (3.75, 'booth:tickets'), (-1, 'bar:Long Bar'))), (-1, 'floor:Dance Floor'), (3.75, Y((-1, 'store'), (8.75, 'stage'), (-1, 'hall:backstage'))), (5, Y((2.5, 'stairf'), (-1, 'dressing:Lila Fontaine'), (-1, 'kitchen:restaurant'), (3.75, 'back'))))
@@ -688,11 +721,12 @@ HOUSE_TINTS = dict(gibsland=['white_old', 'cream', 'blue_old', 'green_old'], boi
 # What the terrain generator calls a lot -> what is done there. A list is chosen from by seed.
 KINDS = {
     'shop': None, 'office': ['office'], 'cafe': ['cafe'], 'tailor_shop': ['tailor'], 'drugstore': ['drugs'], 'bank_office': ['office'], 'hotel': ['lobby'], 'newsstand_hall': ['radio', 'cafe', 'pool'], 'shoe_shop': ['shoes'], 'department_store': ['dry'], 'pawnshop': ['pawn'], 'barber': ['barber'],
+    'doctor_office': ['office'], 'sawmill_office': ['office'], 'livery': ['parts'], 'cotton_house': ['warehouse'],
     'tenement': ['lobby'], 'pool_hall': ['pool'], 'music_shop': ['radio'], 'laundry': ['laundry'], 'shoeshine': ['shoes'], 'flat': None, 'warehouse': ['warehouse'], 'workshop': ['parts', 'warehouse', 'hardware'], 'cold_store': ['warehouse', 'butcher'], 'garage': ['parts'], 'flophouse': ['lobby'],
     'wholesaler': ['warehouse', 'feed', 'grocery'], 'feed_store': ['feed'], 'produce_house': ['warehouse', 'grocery'], 'saloon': ['bar'], 'miners_hall': ['bar', 'pool'], 'drygoods': ['dry'], 'hardware': ['hardware'], 'shop_closed': None, 'blacksmith': ['parts'], 'supply_store': ['hardware'], 'butcher': ['butcher'], 'bakery': ['bakery'],
 }
 # Single houses that have no name in the story but one in history.
-SPECIAL = dict(magnolia=magnolia)
+SPECIAL = dict(connor=connor, magnolia=magnolia, county_courthouse=county_courthouse)
 HOUSES = {'house', 'duplex', 'boarding_house', 'shack', 'shed_house', 'tent_house', 'miners_cottage', 'house_abandoned', 'large_house'}
 
 
@@ -720,6 +754,9 @@ def roadside(kind, lot, rnd):
     table = {
         'windmill': lambda: dict(parts=[], yard=[('windmill', 0, 0, 0), ('water_trough', 2.8, 0, 0)]),
         'kilgore_well': lambda: kilgore_well(lot),
+        'cotton_belt': lambda: cotton_belt(lot),
+        'rail_crossing': lambda: rail_crossing(lot),
+        'calaboose': lambda: dict(parts=[('', 0, 0, 0, B(2.5, 3.75, [(H, 'cell')], entry=dict(kind='cell'), use='jail', name='The Calaboose', wall='stucco', tint='grey_bare', roof='flat', parapet='plain', plinth=0.1, back=False, power=False, lamps='off', wear=0.8, shopfront=False, window='w4', bars=True))], yard=[]),
         'oil_yard': lambda: dict(parts=[], yard=[('oil_tank_wood', 0, -3.4, 0), ('oil_tank_wood', 0, 3.4, 0), ('pipe_line', 3.6, 0, 0)]),
         'gas_flare': lambda: dict(parts=[], yard=[('gas_flare', 0, 0, 0)]),
         'billboard': lambda: dict(parts=[], yard=[('billboard', 0, 0, 0)]),

@@ -225,6 +225,14 @@ void UBCVehicleUserComponent::ServerSeat_Implementation(uint8 Seat)
 		// The wheel first: nobody else is going to steer.
 		return;
 	}
+	// From outside: in, wherever there is room.
+	for (int32 i = 0; From > 0 && Vehicle->GetSeatRole(From) == EBCSeatRole::RunningBoard && i < Vehicle->GetNumSeats(); ++i)
+	{
+		if (Vehicle->GetSeatRole(i) != EBCSeatRole::RunningBoard && Vehicle->TrySwitchSeat(Person, i))
+		{
+			return;
+		}
+	}
 	for (int32 i = 1; i < Vehicle->GetNumSeats(); ++i)
 	{
 		if (Vehicle->TrySwitchSeat(Person, (From + i) % Vehicle->GetNumSeats()))
@@ -297,6 +305,20 @@ void UBCVehicleUserComponent::GetUIPrompts(const APlayerController* Player, TArr
 		Wheel.InputAction = BCInput::ChangeSeat;
 		Wheel.Text = TEXT("Take the wheel");
 		Wheel.Priority = 5;
+	}
+	else if (Vehicle->GetSeatRole(Vehicle->FindSeatOf(Person)) == EBCSeatRole::RunningBoard && Vehicle->GetVelocity().SizeSquared() < FMath::Square(1800.0))
+	{
+		for (int32 Seat = 0; Seat < Vehicle->GetNumSeats(); ++Seat)
+		{
+			if (Vehicle->GetSeatRole(Seat) != EBCSeatRole::RunningBoard && Vehicle->GetSeatPhase(Seat) == EBCSeatPhase::Free)
+			{
+				FBCUIPrompt& Inside = Out.AddDefaulted_GetRef();
+				Inside.InputAction = BCInput::ChangeSeat;
+				Inside.Text = Seat == 0 ? TEXT("Climb in and take the wheel") : TEXT("Climb into the car");
+				Inside.Priority = 3;
+				break;
+			}
+		}
 	}
 	bool bDown = false;
 	const APawn* Patient = FindPatient(*Vehicle, Person, bDown);

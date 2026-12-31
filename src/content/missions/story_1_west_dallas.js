@@ -184,7 +184,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
    bonnie: It's pecan. It's for Clyde Barrow. Would you like a slice, from this side?
    turnkey: Thank you, miss. That's very kind of you.`,{with:'turnkey'}),
   label('inside'),
-  use('@jailed','Pass it through the mesh','Give Clyde the pistol',{hold:2,music:'tension'}),
+  use('@jailed','Pass it through the mesh','Give Clyde the pistol before the guard comes back',{hold:1.5,timeLimit:25,failMessage:'The guard has come back.',music:'tension'}),
   cut('The evening shift',[shot('@jailed',[1.5,1.7,2],'@jailed',4,`clyde: Mr. Aldous! My cellmate is sick! He needs a doctor!`,{near:'dallas_court',fov:36,to:[0,0,-.5]}),
    shot('dallas_court',[0,12,26],'dallas_court',3,'',{lookUp:4,to:[0,-4,0]})],{swap:'clyde'}),
   swap('clyde',{objective:'Point the pistol at Mr. Aldous, the guard'}),
@@ -478,7 +478,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    shot('@deputy_cobb',[.6,1.5,1.4],'@deputy_cobb',4,`deputy_cobb: Good night, b-`,{near:'stringtown_dance',fov:28}),
    shot('stringtown_dance',[-9,1.4,16],'@raymond',4,`raymond: He was reaching for his gun! He knew who we are!
     clyde: The sheriff has his gun out, Raymond! Keep shooting!`,{fov:34}),
-   shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl'),act('raymond',F('stringtown_dance',5,14),'deputy_cobb','fire'),act('clyde',F('stringtown_dance',2,14),'sheriff','fire')]}),
+   shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl'),act('raymond',F('stringtown_dance',5,14),'deputy_cobb','point'),act('clyde',F('stringtown_dance',2,14),'sheriff','point')]}),
   st('enter',{vehicle:'dance_car',objective:'You and Raymond have shot the deputy and the sheriff. Run to the car',timeLimit:60,failMessage:'The men from the dance have caught you.',heat:3,music:'shootout'}),
   go(R('stringtown_dance',80),'Drive away from the dance',{inVehicle:true,timeLimit:60,failMessage:'The men from the dance have caught you.'}),
   cut('',[shot('@dance_car',[-4,2,-6],'@dance_car',3,`clyde: We're going too fast! Hold on!`,{to:[1,-.6,2]})],{flash:'crash'}),

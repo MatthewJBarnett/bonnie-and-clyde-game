@@ -19,7 +19,7 @@ WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.proj
 # So many assets are written together. More would be faster and need more memory: pictures of 4096 pixels wait here before they are compressed.
 MOST = 48
 
-_waiting, _folders, _after = {}, [], []
+_waiting, _folders, _after = {}, {}, []
 _depth = 0
 
 
@@ -59,9 +59,9 @@ def now(asset):
     return not quiet([asset]) if quiet else EAL.save_loaded_asset(asset, False)
 
 
-def later_folder(folder):
-    if folder not in _folders:
-        _folders.append(folder)
+def later_folder(folder, light=False):
+    """light: a large folder, of which only what has changed is looked at, also with C++ that is older than this script."""
+    _folders[folder] = light and _folders.get(folder, True)
     if not _depth:
         flush()
 
@@ -81,7 +81,7 @@ def _alive(asset):
 
 def flush():
     """Writes everything that waits. Notes are only made when all of it was written."""
-    assets, folders, notes = [a for a in _waiting.values() if _alive(a)], list(_folders), list(_after)
+    assets, folders, notes = [a for a in _waiting.values() if _alive(a)], dict(_folders), list(_after)
     _waiting.clear()
     _folders.clear()
     _after.clear()
@@ -92,10 +92,10 @@ def flush():
             bad += [str(name) for name in quiet(assets)]
         else:
             bad += [a.get_path_name() for a in assets if not EAL.save_loaded_asset(a, False)]
-    for folder in folders:
+    for folder, light in folders.items():
         if changed:
             bad += [str(name) for name in changed(folder)]
-        elif EAL.does_directory_exist(folder) and not EAL.save_directory(folder, False, True):
+        elif EAL.does_directory_exist(folder) and not EAL.save_directory(folder, light, True):
             bad.append(folder)
     if bad:
         warn('%d could not be saved, they are made again next time: %s' % (len(bad), ', '.join(bad[:8])))

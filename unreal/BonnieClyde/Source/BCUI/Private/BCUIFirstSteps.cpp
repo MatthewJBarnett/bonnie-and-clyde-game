@@ -145,6 +145,12 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	}
 	if (Hud.bInCar)
 	{
+		const APawn* Rider = GetPerson();
+		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Rider);
+		if (Body && Body->GetSeat().Pose == EBCSeatPose::Stand && Teach(TEXT("ride_board"), TEXT("You are standing on the running board. You can shoot to your side of the car. In a wild bend you can fall off. When a seat is free, {ChangeSeat} takes you inside.")))
+		{
+			return;
+		}
 		// Beside the driver there is plenty to do, and nobody finds it out alone.
 		if (Teach(TEXT("ride"), TEXT("You can shoot out of the window: {Aim} aims and {Fire} shoots. {ChangeSeat} changes your seat, so that you can shoot to the other side.")))
 		{
@@ -198,7 +204,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (Players > 4 && Teach(TEXT("two_cars"), TEXT("Four people fit inside a car, and two more can stand outside on the running boards. It is safer to take a second car.")))
+		if (Players > 4 && Teach(TEXT("two_cars"), TEXT("Four people fit inside a car, and two more can stand outside on the running boards, where they can fall off. It is safer to take a second car.")))
 		{
 			return;
 		}

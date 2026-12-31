@@ -475,6 +475,7 @@ void FBCLocomotionNode::Choose()
 		switch (Frame->SeatPose)
 		{
 		case EBCSeatPose::Drive: Want(Frame->bHighSeat && Has(TEXT("drive_high")) ? TEXT("drive_high") : TEXT("drive"), 1.f); break;
+		case EBCSeatPose::Stand: Want(TEXT("idle"), 1.f); break;
 		case EBCSeatPose::LeanOut: Want(TEXT("lean_out"), 1.f); break;
 		case EBCSeatPose::Motorcycle: Want(TEXT("ride_motorcycle"), 1.f); break;
 		case EBCSeatPose::Horse: Want(TEXT("ride_horse"), 1.f); break;
@@ -801,6 +802,17 @@ FBCBodyShape FBCLocomotionNode::Shape(const FBCPoseEdit& Reference) const
 	}
 	case EBCPoseMode::Seat:
 	{
+		if (Frame->SeatPose == EBCSeatPose::Stand)
+		{
+			// On the running board: knees a little bent, feet apart along the board
+			S.SpinePitch = 4.f + Breath * 0.6f;
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				S.Foot[Side] = HipsRef + R * (SideSign[Side] * 9.f) + F * (SideSign[Side] * -17.f) - UpAxis * (Leg * 0.95f);
+				S.Hand[Side] = HipsRef + R * (SideSign[Side] * 27.f) + F * 8.f - UpAxis * 4.f;
+			}
+			break;
+		}
 		const bool bAstride = Frame->SeatPose == EBCSeatPose::Horse || Frame->SeatPose == EBCSeatPose::Motorcycle;
 		S.HipsTurn = Around(R, bAstride ? 0.f : -12.f);
 		S.SpinePitch = (Frame->SeatPose == EBCSeatPose::Motorcycle ? 22.f : bAstride ? 4.f : -2.f) + (Frame->bDead ? 38.f : 0.f) + Breath * 0.6f;

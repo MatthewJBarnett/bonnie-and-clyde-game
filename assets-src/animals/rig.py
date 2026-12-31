@@ -13,6 +13,8 @@ def _bones():
     # things that hang on the wagon and on the driver: moved by the game, all on the root
     B += [('yoke', 'root', (.90, 0, .82))]
     for s, m in (('_l', 1), ('_r', -1)): B += [('trace' + s, 'root', (-1.22, m * .39, .70)), ('rein_mid' + s, 'root', (-.75, m * .20, 1.72)), ('rein_hand' + s, 'root', (-1.90, m * .06, 1.98))]
+    # places for people, without skin: where a hand takes the bridle, where somebody stands to hold or stroke, the rail in front
+    B += [('bridle', 'head', tuple(h3(.545, .165, .066))), ('stand_hold', 'root', (1.12, .47, 0)), ('stand_pet', 'root', (.80, .66, 0)), ('rail', 'root', (1.85, 0, 1.0))]
     return B
 BONES = _bones(); NAMES = [b[0] for b in BONES]; PARENT = {b[0]: b[1] for b in BONES}; JOINT = {b[0]: A(b[2], 'f8') for b in BONES}
 def weights(P, F=None):
@@ -24,7 +26,7 @@ def weights(P, F=None):
         for k, b in enumerate(names[:-1]):
             c = names[k + 1]; q = JOINT[c]; d = dirs[k] if dirs else JOINT[c] - JOINT[b]; d = A(d, 'f8'); d /= np.linalg.norm(d); t = smoothstep(-soft[k], soft[k], (P - q) @ d); W[:, I[b]] += rest * (1 - t); rest = rest * t
         W[:, I[names[-1]]] += rest
-    left = np.ones(n); s = P[:, 1]; r = side - shape.POLL; S, Q = r @ shape.U, r @ shape.W; ears = {}
+    left = np.ones(n); s = P[:, 1]; r = side - shape.POLL; S, Q = r @ shape.Ui, r @ shape.Wi; ears = {}
     for sf, m in (('_l', 1), ('_r', -1)):
         X = np.maximum(s * m, 0); a = JOINT['ear' + sf]; tip = A(h3(-.10, .044, .070)) * A([1, m, 1]); d = tip - a; d /= np.linalg.norm(d); e = smoothstep(.000, .045, (P - a) @ d) * smoothstep(.075, .045, np.linalg.norm(P - a - ((P - a) @ d)[:, None] * d, axis=1)) * smoothstep(.0, .02, X); W[:, I['ear' + sf]] = e; left = left * (1 - e)
         # hind leg: everything behind and below a line from the loin to the flank
@@ -41,9 +43,9 @@ def weights(P, F=None):
     if F is not None: W = relax(F, W, int(round(10 * (.005 / np.median(np.linalg.norm(P[F[:, 0]] - P[F[:, 1]], axis=1))) ** 2)) or 1)
     W[W < .01] = 0; o = np.sort(W, 1)[:, -5][:, None]; W[W <= o] = 0; return W / W.sum(1, keepdims=True)
 # the mule: how much longer (along), deeper (in the side view across) and wider every part is than the horse's
-MULE = dict(root=(1, 1, 1), pelvis=(.93, .915, .83), spine1=(.95, .90, .82), spine2=(.95, .89, .81), chest=(.94, .90, .82), belly=(.95, .88, .81), neck1=(.95, .86, .76), neck2=(.97, .80, .74), neck3=(.98, .80, .78), head=(1.05, .93, .90), jaw=(1.05, .90, .88), lip=(1.05, .97, .90), ear=(1.95, 1.30, 1.22), tail1=(.9, .9, .9), tail2=(1, .9, .9), tail3=(1, .9, .9), tail4=(1, .9, .9),
+MULE = dict(root=(1, 1, 1), pelvis=(.93, .915, .83), spine1=(.95, .90, .82), spine2=(.95, .89, .81), chest=(.94, .90, .82), belly=(.95, .88, .81), neck1=(.95, .86, .76), neck2=(.97, .80, .74), neck3=(.98, .80, .78), head=(1.05, .93, .90), jaw=(1.05, .90, .88), lip=(1.05, .97, .90), bridle=(1.05, .93, .90), ear=(1.62, 1.50, 1.42), tail1=(.9, .9, .9), tail2=(1, .9, .9), tail3=(1, .9, .9), tail4=(1, .9, .9),
     shoulder=(.94, .90, .82), upper_arm=(.94, .90, .82), forearm=(.985, .84, .82), fore_cannon=(1.0, .84, .84), fore_pastern=(1, .84, .82), fore_hoof=(1.03, .80, .72), thigh=(.95, .90, .82), gaskin=(.97, .86, .82), hind_cannon=(1.0, .85, .84), hind_pastern=(1, .84, .82), hind_hoof=(1.03, .80, .72))
-FREE = ('root', 'yoke', 'trace', 'rein') # these stay where they are: the wagon is the same for both
+FREE = ('root', 'yoke', 'trace', 'rein', 'stand', 'rail') # these stay where they are: the wagon is the same for both
 def _along():
     kid = {}
     for n, p, _ in BONES: kid.setdefault(p, n)

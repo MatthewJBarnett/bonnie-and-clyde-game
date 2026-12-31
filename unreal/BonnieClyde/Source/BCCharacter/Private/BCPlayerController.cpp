@@ -16,6 +16,8 @@
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "InputActionValue.h"
 #include "InputKeyEventArgs.h"
 #include "HAL/PlatformTime.h"
@@ -44,6 +46,49 @@ namespace
 	/** Seconds: a shorter press of the key for aiming is a tap. */
 	constexpr float AimTap = 0.35f;
 }
+
+/** Listens before everybody else and takes nothing away. The engine forgets every key when a page opens or closes, and does not ask again what is still held. */
+class FBCHeldKeys : public IInputProcessor
+{
+public:
+	/** Each key that is down, and for how many pictures the game has not known of it. */
+	TMap<FKey, int32> Down;
+
+	virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override
+	{
+		// Out of the window, or with Cmd held on a Mac, nobody hears that a key is let go.
+		if (!SlateApp.IsActive() || SlateApp.GetModifierKeys().IsCommandDown() || SlateApp.GetModifierKeys().IsControlDown())
+		{
+			Down.Reset();
+		}
+	}
+	virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
+	{
+		Down.FindOrAdd(InKeyEvent.GetKey());
+		return false;
+	}
+	virtual bool HandleKeyUpEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
+	{
+		Down.Remove(InKeyEvent.GetKey());
+		return false;
+	}
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
+	{
+		Down.FindOrAdd(MouseEvent.GetEffectingButton());
+		return false;
+	}
+	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
+	{
+		Down.FindOrAdd(MouseEvent.GetEffectingButton());
+		return false;
+	}
+	virtual bool HandleMouseButtonUpEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
+	{
+		Down.Remove(MouseEvent.GetEffectingButton());
+		return false;
+	}
+	virtual const TCHAR* GetDebugName() const override { return TEXT("BCHeldKeys"); }
+};
 
 ABCPlayerController::ABCPlayerController()
 {
@@ -75,6 +120,11 @@ void ABCPlayerController::BeginPlay()
 	if (IsLocalController())
 	{
 		SetInputMode(FInputModeGameOnly());
+		if (FSlateApplication::IsInitialized())
+		{
+			HeldKeys = MakeShared<FBCHeldKeys>();
+			FSlateApplication::Get().RegisterInputPreProcessor(HeldKeys);
+		}
 		AnswerReady();
 	}
 	else if (HasAuthority())
@@ -84,6 +134,16 @@ void ABCPlayerController::BeginPlay()
 		FTimerHandle Again;
 		GetWorldTimerManager().SetTimer(Again, this, &ABCPlayerController::ApplyGuestRange, 1.f, true);
 	}
+}
+
+void ABCPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (HeldKeys.IsValid() && FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().UnregisterInputPreProcessor(HeldKeys);
+	}
+	HeldKeys.Reset();
+	Super::EndPlay(EndPlayReason);
 }
 
 void ABCPlayerController::ApplyGuestRange()
@@ -531,6 +591,31 @@ bool ABCPlayerController::InputKey(const FInputKeyEventArgs& Params)
 	return Super::InputKey(Params);
 }
 
+void ABCPlayerController::PressAgain()
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	if (!HeldKeys.IsValid() || !Keys)
+	{
+		return;
+	}
+	// Only what one holds. A shot, a jump or a door is a press of its own: nothing that was meant for a page may fire.
+	static const FName OnFoot[] = { TEXT("Aim"), TEXT("Aim.Key"), TEXT("Sprint"), TEXT("Walk"), TEXT("Move.Forward"), TEXT("Move.Back"), TEXT("Move.Left"), TEXT("Move.Right") };
+	static const FName AtWheel[] = { TEXT("Aim"), TEXT("Aim.Key"), TEXT("Throttle"), TEXT("Brake"), TEXT("Steer.Left"), TEXT("Steer.Right"), TEXT("Handbrake") };
+	const TConstArrayView<FName> Wanted = bVehicleContext ? TConstArrayView<FName>(AtWheel) : TConstArrayView<FName>(OnFoot);
+	const bool bOpen = !IsInputBlocked() && GetWorld() && !GetWorld()->IsPaused();
+	for (TPair<FKey, int32>& Pair : HeldKeys->Down)
+	{
+		const FKey Key = Pair.Key;
+		Pair.Value = bOpen && !IsInputKeyDown(Key) ? Pair.Value + 1 : 0;
+		// Three pictures: the ordinary way comes first.
+		if (Pair.Value > 3 && Wanted.ContainsByPredicate([Keys, &Key](FName Name) { return Keys->GetKey(Name, false) == Key || Keys->GetKey(Name, true) == Key; }))
+		{
+			Pair.Value = 0;
+			Super::InputKey(FInputKeyEventArgs::CreateSimulated(Key, IE_Pressed, 1.f));
+		}
+	}
+}
+
 void ABCPlayerController::HearEarlyKeys()
 {
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
@@ -631,6 +716,7 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 
 	HearEarlyKeys();
+	PressAgain();
 	BindCombat();
 	WatchClickAim(DeltaTime);
 	UpdateIntent();

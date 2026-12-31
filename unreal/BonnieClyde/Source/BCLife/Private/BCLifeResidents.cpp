@@ -779,6 +779,15 @@ void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)
 		{
 			return;
 		}
+		if (BCTestMap::IsTownGame(GetWorld()) && !Resident.At.IsNone() && FVector::DistSquared2D(Resident.Position, Resident.Target) > FMath::Square(1500.0) && !IsWatched(Resident.Position, 1500.f))
+		{
+			// Ran off, and nobody sees them now: back at their place without the long walk, or the counter stays empty for two minutes. Embody waits until nobody looks there either.
+			Release(Resident);
+			Resident.Position = Resident.Target;
+			Resident.Motion = EBCMotion::There;
+			Resident.NextTry = Time + 5.0;
+			return;
+		}
 		SetMode(Resident, EBCBodyMode::Settling);
 	}
 	if (Resident.Mode == EBCBodyMode::Settling || (Resident.Mode == EBCBodyMode::Busy && FVector::DistSquared2D(Resident.Position, Resident.Target) > FMath::Square(700.0) && Time - Resident.ModeSince > 20.0))

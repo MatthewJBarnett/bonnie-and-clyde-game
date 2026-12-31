@@ -8,6 +8,7 @@
 
 class ABCCharacter;
 class ABCPlayerCameraManager;
+class FBCHeldKeys;
 struct FInputActionValue;
 
 /** What a player asks for while bleeding. */
@@ -173,6 +174,10 @@ private:
 	double OpenSince = 0.0;
 	double FireHeard = 0.0;
 	void HearEarlyKeys();
+	/** What the hands hold down, whoever hears it: pages, or the game. */
+	TSharedPtr<FBCHeldKeys> HeldKeys;
+	void PressAgain();
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	/** The one guard for all: whoever cannot move or look for ten seconds without a scene, a page, a game or handcuffs as the reason is let go, and the log says by whom they were held. */
 	void WatchStuck(float DeltaTime);
 	/** The keys for walking, driving and shooting are asked for once; if they are lost, or came before the player did, they are turned on again. */

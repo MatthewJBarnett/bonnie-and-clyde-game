@@ -344,6 +344,25 @@ void UBCStaffSubsystem::Tick(float DeltaTime)
 				++Total;
 			}
 		}
+		if (It.Value().bTrouble && Building && BCTestMap::IsTownGame(GetWorld()))
+		{
+			// There are only a few stores. After a minute the clerk is back, or somebody else, as soon as nobody looks (Place).
+			It.Value().TroubleAt = It.Value().TroubleAt < 0.f ? Now : It.Value().TroubleAt;
+			if (Now - It.Value().TroubleAt > 60.f)
+			{
+				const bool bServed = It.Value().People.ContainsByPredicate([Building](const TWeakObjectPtr<ABCNPCCharacter>& One)
+				{
+					return One.IsValid() && One->IsAliveAndUp() && One->GetAIRole() == EBCAIRole::Clerk && FVector::Dist2D(One->GetActorLocation(), Building->Transform.GetLocation()) < Building->Size.Size2D() * 0.5;
+				});
+				if (!bServed)
+				{
+					ClosedUntil.Remove(It.Key());
+					It.RemoveCurrent();
+					continue;
+				}
+				It.Value().TroubleAt = Now;
+			}
+		}
 		const float Reach = EmptyRadius + (Building ? static_cast<float>(Building->Size.Size2D()) * 0.5f : 0.f);
 		if (Nearest > Reach)
 		{

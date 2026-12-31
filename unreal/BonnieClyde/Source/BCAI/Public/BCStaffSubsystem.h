@@ -27,6 +27,8 @@ private:
 	{
 		TArray<TWeakObjectPtr<ABCNPCCharacter>> People;
 		bool bTrouble = false;
+		/** In the small game: since when nobody has stood there because of it. */
+		float TroubleAt = -1.f;
 	};
 	struct FPending
 	{

@@ -132,6 +132,8 @@ public:
 	AActor* GetEnemy() const { return Enemy.Get(); }
 	const FVector& GetEnemyLastSeen() const { return LastSeen; }
 	bool SeesEnemy() const { return bSeesEnemy; }
+	/** Whoever gave up does not begin again when the robbers turn to go. */
+	void MakePeace();
 	float GetSympathy() const;
 	float GetNosiness() const { return Nosiness; }
 	float GetBravery() const { return Bravery; }

@@ -99,6 +99,13 @@ bool UBCBrainComponent::IsAnotherFighting() const
 	return false;
 }
 
+void UBCBrainComponent::MakePeace()
+{
+	Enemy = nullptr;
+	bSeesEnemy = false;
+	Grudges.Reset();
+}
+
 void UBCBrainComponent::Provoke(AActor* Attacker)
 {
 	if (!Attacker || !Person.IsValid() || Attacker == Person.Get() || Person->GetHeldBy())

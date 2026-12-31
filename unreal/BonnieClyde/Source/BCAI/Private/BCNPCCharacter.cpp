@@ -1575,7 +1575,15 @@ void ABCNPCCharacter::SetEnemy(AActor* Enemy)
 {
 	if (UBCBrainComponent* Brain = GetBrain())
 	{
-		Brain->Provoke(Enemy);
+		if (Enemy)
+		{
+			Brain->Provoke(Enemy);
+		}
+		else
+		{
+			// "Nobody" did nothing at all.
+			Brain->MakePeace();
+		}
 	}
 }
 

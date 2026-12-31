@@ -976,7 +976,7 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 		}
 		if (Things)
 		{
-			Things->Notify(Person, FText::FromString(FString(TEXT("You can continue the job where you left off"))), false);
+			Things->Notify(Person, FText::FromString(FString(TEXT("The job goes on"))), false);
 		}
 	}
 	RefreshMarkers();

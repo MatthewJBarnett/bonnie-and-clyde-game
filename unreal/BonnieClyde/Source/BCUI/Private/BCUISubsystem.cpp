@@ -1222,7 +1222,7 @@ bool UBCUISubsystem::PrepareTown()
 
 void UBCUISubsystem::OnPictureLowered()
 {
-	ShowToast(TEXT("The picture is simpler now, so the game runs faster."), EBCUITone::Plain, TEXT("news"), TEXT("picture"));
+	// Nobody has to do anything about it, so the screen says nothing. The page of the settings shows what is set.
 }
 
 FString UBCUISubsystem::DescribeHud() const

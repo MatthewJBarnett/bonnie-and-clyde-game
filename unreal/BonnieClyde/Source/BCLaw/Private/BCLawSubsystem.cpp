@@ -732,7 +732,7 @@ void UBCLawSubsystem::AddFederal(FBCOutlaw& Outlaw, float Amount)
 	Outlaw.Federal = FMath::Clamp(Outlaw.Federal + Amount, 0.f, 100.f);
 	if (FederalStars(Outlaw) > Before)
 	{
-		Say(FString(), TEXT("The federal police are looking for you now. They can follow you across state lines."), Outlaw.Id);
+		Say(FString(), TEXT("Federal agents are looking for you now"), Outlaw.Id);
 	}
 }
 
@@ -1305,7 +1305,7 @@ void UBCLawSubsystem::TickRegions(FBCOutlaw& Outlaw, float DeltaTime)
 		const FVector2D* Remembered = Outlaw.Memory.Find(Here);
 		if (Remembered && Remembered->X >= 1.5 && !IBCWordInterface::Get(this))
 		{
-			Say(FString(), FString::Printf(TEXT("The police in %s remember you. Try not to be seen."), *BCLawTables::GetRegionName(Here)), Outlaw.Id);
+			Say(FString(), FString::Printf(TEXT("The police in %s know you"), *BCLawTables::GetRegionName(Here)), Outlaw.Id);
 		}
 		return;
 	}

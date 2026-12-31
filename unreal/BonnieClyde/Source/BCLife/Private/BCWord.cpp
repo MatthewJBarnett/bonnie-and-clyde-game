@@ -1182,7 +1182,7 @@ void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
 	if (Choice == TEXT("keep"))
 	{
 		Lose(Car);
-		Life.TellPlayer(Player, TEXT("People are waiting for this. By tomorrow somebody will ask about it"), false);
+		Life.TellPlayer(Player, TEXT("Somebody will miss this by tomorrow"), false);
 		return;
 	}
 	if (Choice == TEXT("change"))
@@ -1773,7 +1773,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			}
 			Notes.Add(Copy);
 		}
-		Life.TellPlayer(Player, TEXT("The police are looking for a different car now"), false);
+		Life.TellPlayer(Player, TEXT("The police now want a different car"), false);
 	}
 	else if (Choice == TEXT("plant"))
 	{

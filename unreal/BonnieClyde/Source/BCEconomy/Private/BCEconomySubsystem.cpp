@@ -351,7 +351,7 @@ void UBCEconomySubsystem::CollectRent()
 		{
 			if (UBCWalletComponent* Wallet = WalletOf(Player))
 			{
-				Wallet->SendReceipt(TEXT("rent"), false, TEXT("The rent wasn't paid, so we lost a hideout. What we hid under the floor is still ours."), 0);
+				Wallet->SendReceipt(TEXT("rent"), false, TEXT("Rent not paid. We lost a hideout"), 0);
 			}
 		}
 	}
@@ -782,7 +782,7 @@ void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested, bool bG
 	}
 	else
 	{
-		Wallet.SendReceipt(TEXT("sleep"), false, TEXT("You slept a short time ago. Sleeping again won't help yet"), 0);
+		Wallet.SendReceipt(TEXT("sleep"), false, TEXT("You are not tired yet"), 0);
 	}
 	IBCCombatantInterface* Combatant = bGood ? IBCCombatantInterface::Get(Person) : nullptr;
 	if (Combatant)
@@ -900,7 +900,7 @@ void UBCEconomySubsystem::OnRespawned(const FBCEvent& Event)
 	const int64 Bill = FMath::Min<int64>(static_cast<int64>(Player->Money * Settings.DoctorShare), Settings.DoctorMost);
 	if (Bill > 0 && Player->AddMoney(-Bill))
 	{
-		Wallet->SendReceipt(TEXT("doctor"), true, FString::Printf(TEXT("A doctor saved your life. It cost you %s"), *BCEconomyTables::Money(Bill)), -Bill);
+		Wallet->SendReceipt(TEXT("doctor"), true, FString::Printf(TEXT("The doctor cost you %s"), *BCEconomyTables::Money(Bill)), -Bill);
 	}
 }
 

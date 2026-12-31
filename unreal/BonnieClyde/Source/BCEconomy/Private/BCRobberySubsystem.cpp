@@ -2193,7 +2193,7 @@ void UBCRobberySubsystem::Raise(FBCRobbery& Robbery, EBCAlarm Kind)
 		{
 			if (const APawn* Mate = UBCEconomySubsystem::PersonOf(Member.Player))
 			{
-				GetThings()->Notify(Mate, FText::FromString(bHeard ? TEXT("The alarm is ringing. The police are coming!") : TEXT("Somebody has called the police without a sound. They are coming!")), true);
+				GetThings()->Notify(Mate, FText::FromString(bHeard ? TEXT("The police are coming!") : TEXT("Silent alarm. The police are coming!")), true);
 			}
 		}
 	}

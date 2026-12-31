@@ -263,7 +263,7 @@ void UBCRobberySubsystem::TickCasing(float DeltaTime)
 			One.CastId = CastId;
 			One.Outfit = Record.Outfit;
 			One.Until = Economy->GetGameHours() + WaryHours;
-			GetThings()->Notify(By, FText::FromString(TEXT("The teller is getting suspicious. Come back another day")), true);
+			GetThings()->Notify(By, FText::FromString(TEXT("The teller is suspicious. Come back tomorrow")), true);
 		}
 	}
 }

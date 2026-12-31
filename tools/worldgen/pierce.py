@@ -112,11 +112,11 @@ def leaves(cat, b, d):
                 R = turn(-side * OPEN * k * way); W = ((T - h) @ R.T + h) @ H.T + o; yield way, k, W @ turn(b.yaw).T + np.array((b.x, b.y, b.z + b.plinth))
 
 
-def body(m, b):
+def body(m, b, floor):
     """Boxes of somebody who stands, sits or lies at a mark."""
     t = m['t']; r = m['r']; R = turn(b.yaw + r); base = turn(b.yaw) @ np.array((m['x'], m['y'], 0)) + np.array((b.x, b.y, b.z + b.plinth)); z = m['z']; put = lambda f, s, up, size: box(base + R @ np.array((f, s, 0)) + np.array((0, 0, up)), size, b.yaw + r)
-    if t == 'seat': return [put(-.08, 0, z + .42, (.2, .38, .7)), put(.2, 0, z + .09, (.44, .32, .11)), put(.42, 0, z / 2 + .04, (.1, .3, max(.1, z - .08)))]
-    if t in ('work', 'stand', 'guard', 'hostage', 'counter', 'phone'): return [put(0, 0, z + .5, (.2, .3, .8)), put(0, 0, z + 1.25, (.22, .4, .7))]
+    if t == 'seat': return [put(-.08, 0, z + .42, (.2, .38, .7)), put(.2, 0, z + .09, (.44, .32, .11)), put(.42, 0, (z + floor) / 2 + .04, (.1, .3, max(.1, z - floor - .08)))]
+    if t in ('work', 'stand', 'guard', 'hostage', 'counter'): return [put(0, 0, floor + .5, (.2, .3, .8)), put(0, 0, floor + 1.25, (.22, .4, .7))]
     return []
 
 
@@ -138,7 +138,7 @@ def collect(town, house=None):
             for d in doors:
                 for way, k, T in leaves(cat, b, d): out.append(Thing('door', '%s door %d %s %d' % (d['kind'], d['i'], 'ab'[way < 0], k * OPEN), T, own=b.id + str(d['i']), where=b.id))
             for m in b.markers:
-                parts = body(m, b)
+                parts = body(m, b, next((q.z for q in b.plan.rooms if q.id == m.get('room')), 0.0))
                 if parts: out.append(Thing('person', m['t'] + ' ' + str(m.get('role') or ''), np.concatenate(parts), own='p', where=b.id + ' ' + str(m.get('room')), x=(b, m['x'], m['y'])))
     if not house:
         street, wires = town_.dress(data); props = [p for p in data['props'] + street if within(p['x'], p['y'])]

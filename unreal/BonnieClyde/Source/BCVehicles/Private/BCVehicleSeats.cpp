@@ -848,6 +848,13 @@ void ABCVehicle::TickBoards()
 			continue;
 		}
 		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Person);
+		if (Arms && (Arms->GetCondition() == EBCCondition::Dead || Arms->GetCondition() == EBCCondition::KnockedOut || Arms->GetCondition() == EBCCondition::Down))
+		{
+			// Nobody holds on to a car who is shot.
+			BoardStrain[Board] = 0.f;
+			TryExit(Person, true);
+			continue;
+		}
 		const float Pull = static_cast<float>(Side * (Board == 1 ? 1.0 : -1.0)) * (Arms && Arms->IsAimingWeapon() ? 1.25f : 1.f);
 		const float Was = BoardStrain[Board];
 		BoardStrain[Board] = FMath::Clamp(Was + static_cast<float>(Passed) * (Pull > 0.45f ? Pull / 0.45f : -1.2f), 0.f, 2.f);

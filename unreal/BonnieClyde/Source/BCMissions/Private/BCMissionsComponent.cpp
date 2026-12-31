@@ -1144,7 +1144,7 @@ void UBCMissionsComponent::UpdateReplay()
 	{
 		for (const APlayerState* Player : Free)
 		{
-			Things->Notify(BCMissionWorld::PersonOf(Player), FText::FromString(TEXT("You're replaying this. Nothing you do here will change your story. You only keep new medals")), false);
+			Things->Notify(BCMissionWorld::PersonOf(Player), FText::FromString(TEXT("Replay: you only keep new medals")), false);
 		}
 	}
 }
@@ -2144,7 +2144,7 @@ void UBCMissionsComponent::UpdateChapter()
 				{
 					if (APawn* Person = Things && Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr)
 					{
-						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story continues around %s. Until then you can do whatever you want"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
+						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story continues around %s"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
 					}
 				}
 			}

@@ -522,7 +522,7 @@ void FBCNotes::Report()
 	const FString Folder = NotesFolder();
 	const FString Name = FDateTime::Now().ToString(TEXT("report_%Y-%m-%d_%H-%M-%S.txt"));
 	const bool bKept = BCNotes::ToFile(Clean(Text), Folder / Name);
-	Owner.ShowToast(!bKept ? TEXT("The report couldn't be written.") : Folder.Contains(TEXT("/Desktop/")) ? TEXT("A report of the last minute is in the folder Grapevine notes on your desktop.") : TEXT("A report of the last minute is kept in the game's own folder."),
+	Owner.ShowToast(!bKept ? TEXT("The report couldn't be written.") : Folder.Contains(TEXT("/Desktop/")) ? TEXT("Report saved on your desktop") : TEXT("Report saved in the game's folder"),
 		bKept ? EBCUITone::Good : EBCUITone::Bad, TEXT("news"), TEXT("notes"));
 }
 
@@ -687,7 +687,7 @@ void FBCNotes::Keep(const FString& Said)
 	const bool bDesktop = Folder.Contains(TEXT("/Desktop/"));
 	Drop();
 	Owner.ClosePage(EBCUIPage::Note);
-	Owner.ShowToast(!bKept ? TEXT("The note couldn't be written.") : bDesktop ? TEXT("Thank you. Your note is in the folder Grapevine notes on your desktop.") : TEXT("Thank you. Your note is kept in the game's own folder. The handbook says how to find it."),
+	Owner.ShowToast(!bKept ? TEXT("The note couldn't be written.") : bDesktop ? TEXT("Thank you. Note saved on your desktop") : TEXT("Thank you. Note saved in the game's folder"),
 		bKept ? EBCUITone::Good : EBCUITone::Bad, TEXT("news"), TEXT("notes"));
 }
 

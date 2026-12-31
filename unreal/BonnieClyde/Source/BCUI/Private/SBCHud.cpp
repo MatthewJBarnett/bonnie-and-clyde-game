@@ -476,7 +476,9 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
 	{
-		P.Text(TEXT("You passed out"), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
+		// The colours go, and one word stays.
+		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.16f, 0.16f, 0.16f, 0.55f));
+		P.Text(TEXT("YOU PASSED OUT"), FVector2f(Size.X * 0.5f, Size.Y * 0.40f), Font(EFace::Head, 64.f), FLinearColor(0.85f, 0.10f, 0.06f), 0.5f, true);
 	}
 	else if (Hud.Arriving > 0.5f && Hud.Custody != EBCCustody::Jailed && Owner->GetPage() == EBCUIPage::None)
 	{
@@ -488,7 +490,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Custody == EBCCustody::Held)
 	{
-		P.Text(TEXT("Arrested"), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(TEXT("ARRESTED"), FVector2f(Size.X * 0.5f, Size.Y * 0.40f), Font(EFace::Head, 64.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
@@ -605,22 +607,23 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
 	float X = Size.X - 40.f;
-	if (Hud.Heat > 0.05f)
+	if (Hud.Heat >= 1.f)
 	{
 		Plate(P, FVector2f(X - 5.f * 34.f, 34.f), FVector2f(170.f, 32.f));
 		for (int32 Star = 0; Star < 5; ++Star)
 		{
-			const float Full = FMath::Clamp(Hud.Heat - static_cast<float>(4 - Star), 0.f, 1.f);
+			// Whole ones only: each star is something that the police do. Out of their sight all of them blink.
+			const float Full = Hud.Heat >= static_cast<float>(5 - Star) ? 1.f : 0.f;
 			const FVector2f At(X - 30.f - Star * 34.f, 34.f);
 			P.Image(Brush(TEXT("badge")), At, FVector2f(30.f, 30.f), FLinearColor(0.f, 0.f, 0.f, 0.45f));
 			if (Full > 0.f)
 			{
-				const float Pulse = Hud.bWanted && Full < 1.f ? 0.65f + 0.35f * FMath::Sin(Hud.Time * 5.f) : 1.f;
+				const float Pulse = Hud.Hunt > 1 ? (FMath::Fmod(Hud.Time, 0.8f) < 0.45f ? 1.f : 0.15f) : 1.f;
 				P.Image(Brush(TEXT("badge")), At, FVector2f(30.f, 30.f), FLinearColor(0.88f, 0.70f, 0.32f, (0.35f + 0.65f * Full) * Pulse));
 			}
 		}
 	}
-	float Y = Hud.Heat > 0.05f ? 74.f : 34.f;
+	float Y = Hud.Heat >= 1.f ? 74.f : 34.f;
 	if (Hud.Hunt > 0)
 	{
 		// What to do about it is the goal: "Lose the police."

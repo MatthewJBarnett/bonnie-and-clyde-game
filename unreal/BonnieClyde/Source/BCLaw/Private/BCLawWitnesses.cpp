@@ -352,7 +352,7 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 			{
 				Offender.WarnedAt = Law.Now();
 				UBCLawSubsystem::LetSpeak(Person, TEXT("Stop that! If you do it again, I'll arrest you."));
-				Law.Say(FString(), TEXT("The officer only warned you. Next time he will arrest you."), Offender.Id);
+				Law.Say(FString(), TEXT("Next time he will arrest you"), Offender.Id);
 				return;
 			}
 		}

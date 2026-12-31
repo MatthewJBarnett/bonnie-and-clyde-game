@@ -139,7 +139,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	{
 		return;
 	}
-	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
+	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("A friend can still free you") : TEXT("You are under arrest"), Outlaw.Id);
 }
 
 void FBCLawCustody::Release(FBCOutlaw& Outlaw)
@@ -577,7 +577,7 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	Law.Say(bEscaped ? FString() : FString(TEXT("Jailer")), Words, Outlaw.Id);
 	if (Outlaw.bPlayer && Outlaw.Evidence.IsValid())
 	{
-		Law.Say(FString(), TEXT("The things the police took from you are still in the station. They are marked on your map."), Outlaw.Id);
+		Law.Say(FString(), TEXT("Your things are at the police station"), Outlaw.Id);
 	}
 	APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn)
@@ -809,7 +809,7 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		if (Pawn)
 		{
-			Law.Say(FString(), TEXT("Nobody has hold of you. Run."), Outlaw.Id);
+			Law.Say(FString(), TEXT("Run!"), Outlaw.Id);
 			Release(Outlaw);
 			Outlaw.SafeUntil = Law.Now() + 3.0;
 		}
@@ -959,7 +959,7 @@ void FBCLawCustody::Tick(float DeltaTime)
 					}
 					Outlaw->SafeUntil = Law.Now() + 20.0;
 					Law.ClearOutlaw(*Outlaw, false, false);
-					Law.Say(FString(), TEXT("Nobody is coming to arrest you. You can go."), Outlaw->Id);
+					Law.Say(FString(), TEXT("You can go"), Outlaw->Id);
 				}
 				Outlaw->GaveUpAt = Law.Now();
 			}

@@ -627,13 +627,7 @@ void FBCLawDirector::Staff()
 			Lead.WaveLeft = Lead.WaveSize;
 			Lead.NextUnitAt = Time + (Lead.bWaveCame ? (31.5 - 1.5 * Stars) * (bCut ? 1.6 : 1.0) : 2.0);
 			Share();
-			for (const FBCOutlaw* Outlaw : Cluster.People)
-			{
-				if (Outlaw->bPlayer && Lead.bWaveCame)
-				{
-					Law.Say(FString(), TEXT("No police are near you now, but more are on the way. Get out of sight before they arrive."), Outlaw->Id);
-				}
-			}
+			// The line under the stars says that more are coming: no words of its own.
 			for (FBCOutlaw* Outlaw : Cluster.People)
 			{
 				Outlaw->bWaveCame = false;

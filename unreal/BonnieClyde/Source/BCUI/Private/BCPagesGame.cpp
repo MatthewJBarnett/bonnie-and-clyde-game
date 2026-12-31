@@ -1411,7 +1411,7 @@ namespace
 								if (!Service || !Service->OpenInviteWindow())
 								{
 									Weak->PlaySound(TEXT("ui_error"));
-									Weak->ShowToast(TEXT("There's no friends list on this computer. Give your friend the code instead."), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
+									Weak->ShowToast(TEXT("No friends list here. Use the code"), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
 								}
 							})
 						];

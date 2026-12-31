@@ -73,6 +73,14 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 	ABCCharacter* Person = FindPerson(OutVT.Target);
 	if (!Person)
 	{
+		for (const TWeakObjectPtr<AActor>& Old : InsideOf)
+		{
+			if (PCOwner)
+			{
+				PCOwner->HiddenActors.Remove(Old.Get());
+			}
+		}
+		InsideOf.Reset();
 		Super::UpdateViewTarget(OutVT, DeltaTime);
 		return;
 	}

@@ -1196,15 +1196,15 @@ void UBCCombatComponent::RequestReload()
 	const FBCWeaponDef Weapon = Tuned(EquippedIndex());
 	if (GetOwningPlayer() && Weapon.IsGun() && (GetClip() >= Weapon.Clip || GetReserve() <= 0) && !HasEndlessAmmo())
 	{
-		// A key that can do nothing says why. The empty gun has its own words beside the number.
+		// A key that can do nothing says why. The empty gun has its own words beside the number, and a full one is seen there.
 		if (GetClip() <= 0)
 		{
 			ActionEvent.Broadcast(EBCCombatAction::DryFire, Weapon.Id, 0.2f, 0);
 			UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), Weapon.Id, static_cast<float>(EBCCombatAction::DryFire));
 		}
-		else if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetOwningPlayer()))
+		else if (UBCUIServiceBase* UI = GetClip() >= Weapon.Clip ? nullptr : UBCUIServiceBase::Get(GetOwningPlayer()))
 		{
-			UI->ShowToast(GetClip() >= Weapon.Clip ? TEXT("The gun is loaded.") : TEXT("You have no more ammunition for this gun."), EBCUITone::Plain, NAME_None, TEXT("reload"));
+			UI->ShowToast(TEXT("No more ammunition for this gun"), EBCUITone::Plain, NAME_None, TEXT("reload"));
 		}
 		return;
 	}

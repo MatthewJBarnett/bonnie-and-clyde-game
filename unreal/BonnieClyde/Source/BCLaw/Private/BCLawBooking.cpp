@@ -628,7 +628,7 @@ void FBCLawCustody::TieRope(FBCOutlaw& Outlaw)
 	if (!Wallet || !Economy || Wallet->CountItem(Line) <= 0 || !Economy->TakeItem(Player, Line, 1))
 	{
 		Desk.Words = TEXT("Your friend has no rope. Hardware stores sell it.");
-		Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("You need a rope or a tow chain to pull out the bars. Hardware stores sell them.")), true);
+		Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("You need a rope from the hardware store")), true);
 		return;
 	}
 	Desk.RopeCar = Car;
@@ -640,7 +640,7 @@ void FBCLawCustody::TieRope(FBCOutlaw& Outlaw)
 		Seen->SetRope(Car);
 	}
 	Desk.Words = TEXT("The rope is tied to the bars and to the car. Your friend has to drive away fast.");
-	Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("Your car is tied to the bars of the window. Drive away from the wall as fast as you can.")), false);
+	Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("Drive away fast to pull the bars out")), false);
 }
 
 bool FBCLawCustody::TickRope(FBCOutlaw& Outlaw)

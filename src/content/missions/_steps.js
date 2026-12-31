@@ -115,7 +115,7 @@ export const STEPS={
   'The woman in the black veil has left the balcony.':'Lottie has left the balcony'}},
  // The five meetings of the Grapevine game.
  enc_bride_flat:{steps:{'Talk to the woman in the wedding dress':'Talk to the *bride*','Look at the flat tire':'Look at the *tire*','Fit the spare wheel':'Change the *wheel*','Drive Verna to Union Terminal':'Drive *Verna* to the station'},
-  words:{'Look at the tire':'Look','Fit the spare':'Change wheel','Verna does not know what to do.':'What should Verna do?','Tell her that every bride is nervous, and repair the car':'Fix the car','Take her to the railroad station':'Drive her to town','Give her the tire kit and let her decide alone':'Hand her the kit'}},
+  words:{'Look at the tire':'Look','Fit the spare':'Change wheel','Verna does not know what to do.':'What should Verna do?','Tell her that every bride is nervous, and repair the car':'Fix the car','Take her to the railroad station':'To the train station','Give her the tire kit and let her decide alone':'Hand her the kit'}},
  enc_sign_painter:{steps:{'Talk to the man who is painting signs along the road':'Talk to the *painter*','Finish the rhyme':'Finish the *rhyme*','Hold the last board while he nails it to the post':'Hold the *board*'},
   words:{'Hold the board':'Hold','The fifth board is still blank.':'The last board is blank.','Write the last line for him':'Write the last line','Tell him to paint what is really in the bottle':'Paint the truth'}},
  enc_sign_after:{steps:{'Talk to Percy Lark, the sign painter':'Talk to *Percy Lark*'}},

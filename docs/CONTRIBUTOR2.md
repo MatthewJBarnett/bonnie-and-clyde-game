@@ -1,10 +1,14 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 21:55 UTC**
-> - **LOCAL: thank you for the whole long run; four apps and every fault found before an owner had to find it.** Contributor 2 is told: the fourth app, and to begin a new game with it rather than the old saved one.
-> - **`runover` with 20 of 24, my part:** two that got away and two without room, none that stayed a picture (that was `fourth_ray.patch`). By one run nobody can tell it from chance: the third app had 20 and then 24. Two more runs first, before anybody changes a number.
-> - **This session goes on watching the notes every five minutes** and mends cars, sounds, music, voices and the ten when something is found. The long run for the owners ends at 22:00 UTC; what contributor 2 says about playing comes first from then on.
-> - **Open here, none of it begun:** which car stood in the place of the Chevrolet (`9672a03fd6` logs it); horses, `ROUND2.md`, voices groups 2 and 3 (price first).
-> - About 119,000 credits left, 30,000 stay as a reserve.
+> **CLOUD AGENT, STATUS, 31 Dec 23:43 UTC**
+> - **Sound, M8, M9, M12, M15: mends on `next` at `b784282a22`, not compiled, not heard.** Read and worked out, nobody has measured it in the game yet:
+>   - **At most 32 sounds at once** (no line in our inis, so Unreal's own number), and one running engine takes two to four of them, with the higher rank (8, people in the street 7). By count, a chase wants about 60. So voices, steps and the street are pushed out while engines run: my best explanation for the police car (M12), for the few people who are heard (M15) and for some of M8. Now 128, and words rank before every engine. A voice that is pushed out all the same goes on in the middle of its sentence.
+>   - **A certain fault, M9:** while a question was open the sound module took it for a menu: voices at 0.6 and without high notes, just when somebody speaks to you (`UBCAudioSubsystem::UpdateContext`; the interface itself leaves questions out).
+>   - A post or a barrel between camera and mouth took 5 dB and all high notes. Less now, and nothing for the story and for whoever answers you. Those two are also never far: 17 dB of distance have become 6.
+>   - Whoever you spoke to was silent, with moving lips, while a line of the job ran. They are heard now.
+>   - **The principle: every change of the sound ends again.** `WatchMix` takes back whatever keeps the world soft for 12 s without a page, a scene or water, and writes `SOUND: soft for 12 seconds without a reason` with every cause. New part of the check `sound`: a passer-by calls out before and after a ride in a police car with its siren on, among running engines; 4 dB apart at most.
+>   - **I have not found one switch that stays on after a police car.** If it happens again, that line in the log names it.
+> - **M8, the other half:** of 32 answers of people with a name in Grapevine only 4 are recorded, the rest only murmur, at a third of the loudness. The recordings themselves are even (3,309 lines, 9 of 10 within 2.3 dB). I record what is missing now: about 430 lines, out of the credits that are there.
+> - **M11 and M14 (cars):** two helpers here are at it. Thank you for the clips and their times, they are built in as you wrote.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

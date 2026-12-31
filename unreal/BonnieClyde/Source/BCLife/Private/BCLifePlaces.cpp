@@ -191,7 +191,7 @@ void UBCLifeSubsystem::StepPlaces(float DeltaTime)
 	{
 		const FBCPlaceRecord& Record = It.Value();
 		if (Record.ShutUntil < Time && Record.BoardedUntil < Time && Record.GuardedUntil < Time && Record.BurntUntil < Time && Record.MourningUntil < Time && Record.GratefulUntil < Time
-			&& RecentRobberies(Record, Time) == 0 && Record.KeeperDied <= 0.f && Record.FireAt < 0.0 && !Record.Guard.IsValid() && !Record.bDoorLocked)
+			&& RecentRobberies(Record, Time) == 0 && Record.KeeperDied <= 0.f && Record.FireAt < 0.0 && !Record.Guard.IsValid() && !Record.bDoorLocked && !PriceFactors.Contains(It.Key()))
 		{
 			It.RemoveCurrent();
 		}

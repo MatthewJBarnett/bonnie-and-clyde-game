@@ -182,7 +182,7 @@ My husband works fewer hours now for the same money. It's the new law.
 Cooks and maids don't get the new wages. I cook for a family, so I still get four dollars a week.
 1933-09
 You can buy beer in Texas again. It's weak, but it's beer.
-A hurricane has destroyed half of Brownsville. The Red Cross is asking for blankets.
+A hurricane has hit Brownsville and the whole valley. The Red Cross is asking for blankets.
 The best Black ball players had their own big game in Chicago. Nearly twenty thousand people came.
 1933-10
 The children sing "Who's Afraid of the Big Bad Wolf?" from morning until night.
@@ -207,7 +207,7 @@ An ounce of gold costs thirty-five dollars now. I've never had an ounce of gold.
 1934-03
 The C.W.A. stops at the end of the month. My brother doesn't know what he'll do then.
 Bread has gone up again. It's eight cents a loaf.
-Babe Didrikson has pitched against the big baseball teams this spring, and she got some of them out.
+Babe Didrikson pitched one inning against Brooklyn this spring, and nobody got a hit!
 1934-04
 There's a law now about how much cotton each farmer may sell.
 Dizzy Dean says that he and his brother will win forty-five games this year. He always talks like that.

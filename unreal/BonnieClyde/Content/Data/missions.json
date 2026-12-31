@@ -111431,6 +111431,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
+    "failMessage": "It is dark, and Bonnie has to go home.",
     "objective": "Follow the road along the river before it gets dark",
     "music": "romance",
     "failIf": [
@@ -119641,6 +119642,7 @@
     "detectors": [
      "brown"
     ],
+    "failMessage": "The shop assistant has seen you.",
     "objective": "Get into the office behind the store",
     "spawn": [
      {
@@ -119681,6 +119683,9 @@
      }
     ],
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
@@ -126349,6 +126354,7 @@
    {
     "type": "enter",
     "vehicle": "photo_ford",
+    "failMessage": "The rock came down on you.",
     "objective": "Hide behind something",
     "timeLimit": 25
    },
@@ -127134,6 +127140,7 @@
    {
     "type": "enter",
     "vehicle": "getaway",
+    "failMessage": "The police have come round the back of the house.",
     "objective": "Get in the car",
     "timeLimit": 45
    },
@@ -129560,6 +129567,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
+    "failMessage": "It is too late. Buck did not wait.",
     "objective": "You are late. Drive to the Wellington bridge",
     "inVehicle": true,
     "music": "explore",
@@ -129725,6 +129733,7 @@
     "prompt": "Lift the door off Bonnie",
     "objective": "The battery has broken, and its acid is burning Bonnie's leg. Pull her out",
     "hold": 5,
+    "failMessage": "The car has caught fire.",
     "timeLimit": 60,
     "spawn": [
      {
@@ -129968,6 +129977,7 @@
      "soda",
      "cloth"
     ],
+    "failMessage": "The burn has become too bad for a bandage.",
     "objective": "Get baking soda, and tear a sheet into bandages",
     "timeLimit": 120
    },
@@ -131565,6 +131575,7 @@
      "snap": "road"
     },
     "timeLimit": 90,
+    "failMessage": "The police have reached the cabin.",
     "objective": "One of you carries Bonnie to the car on her mattress. The others keep the police away",
     "spawn": [
      {
@@ -132136,6 +132147,7 @@
      "ammo2",
      "glasses"
     ],
+    "failMessage": "The guards have changed, and the new ones are awake.",
     "objective": "Load the weapons. The sergeant is holding the door open",
     "timeLimit": 150,
     "checkpoint": true,
@@ -132283,6 +132295,7 @@
      "g1",
      "g2"
     ],
+    "failMessage": "The soldier from the gate is here.",
     "objective": "Load the last two boxes",
     "timeLimit": 45,
     "spawn": [
@@ -133518,6 +133531,7 @@
      "z": -1626,
      "snap": "road"
     },
+    "failMessage": "The police have closed the way to the car.",
     "objective": "Buck is badly hurt. Help Blanche to carry him to the car",
     "timeLimit": 75,
     "checkpoint": true
@@ -134648,6 +134662,7 @@
     },
     "objective": "Go back to Buck",
     "radius": 5,
+    "failMessage": "The posse has reached Buck first.",
     "onFoot": true,
     "timeLimit": 40
    },
@@ -137472,6 +137487,7 @@
    {
     "type": "enter",
     "vehicle": "raid_ford",
+    "failMessage": "The guards have reached the car.",
     "objective": "Get in the car, all of you",
     "timeLimit": 45
    },
@@ -140064,6 +140080,7 @@
    {
     "type": "enter",
     "vehicle": "easter_ford",
+    "failMessage": "More policemen have come.",
     "objective": "Get Bonnie into the car",
     "heat": 4,
     "music": "chase",
@@ -141053,6 +141070,7 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 45,
+    "failMessage": "The miners have closed the road.",
     "objective": "The miners are throwing stones at you. Drive on, and do not hit anybody",
     "music": "chase",
     "failIf": [
@@ -146761,7 +146779,7 @@
     "lines": [
      [
       "Newspaper, page nine",
-      "A widow in Temple told this newspaper: \"They took my husband and my baby's rattle. They never even brought back the rattle.\""
+      "Mrs. Jessup, a widow, told this newspaper: \"They took my husband and my baby's rattle. They never even brought back the rattle.\""
      ]
     ],
     "music": null

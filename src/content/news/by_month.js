@@ -156,8 +156,8 @@ Hardly any snow has fallen on the county this winter. The wheat has not come up,
 GOLD COSTS THIRTY-FIVE DOLLARS
 The government now pays thirty-five dollars for an ounce of gold. Last year it was less than twenty-one. People who obeyed the law and handed in their gold last spring have written to this paper about it.
 1934-03-21 argus
-WOMAN PITCHES AGAINST BIG LEAGUE TEAM
-Babe Didrikson of Texas pitched one inning against the Philadelphia Athletics in Florida on Tuesday. They did not get a run. She has now won medals in running and throwing, and she says that she will try golf next.
+WOMAN PITCHES FOR BIG LEAGUE TEAM
+Babe Didrikson of Texas pitched one inning for the Philadelphia Athletics against Brooklyn in Florida on Tuesday. It was a practice game, and Brooklyn did not get a hit. She has now won medals in running and throwing, and she says that she will try golf next.
 1934-04 dispatch
 DEAN PROMISES FORTY-FIVE WINS
 Dizzy Dean of the St. Louis Cardinals says that he and his brother Paul will win forty-five games this year. Paul has never played in the big leagues before. "It's not boasting if you can do it," says Dizzy.

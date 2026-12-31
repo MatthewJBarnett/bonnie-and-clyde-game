@@ -180,7 +180,7 @@ cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bo
     buck: This is a quarry, honey. They blow a whistle before... Everybody run! They're going to blow up the rock!`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-6,12)),BLANCHE(F('joplin_quarry',-8,12))]}),
   st('collect',{keys:['the_camera','gun_bag','hamper'],timeLimit:35,checkpoint:true,music:'chase',objective:'The workers are going to blow up the rock behind you. Take the camera and the guns, and run',onFail:{flags:{st_picnic_buried:true}},spawn:[{...thing('the_camera','camera_film',F('joplin_quarry',-3,10),'The camera'),quest:true},{...thing('gun_bag','satchel',F('joplin_quarry',12,16),'Bag of guns'),quest:true},{...thing('hamper','sandwich',F('joplin_quarry',-13,17),'Lunch'),quest:true}],say:`bonnie: I need the camera!
    clyde: Leave it! Take the guns!`}),
-  st('enter',{vehicle:'photo_ford',objective:'Hide behind something',timeLimit:25}),
+  st('enter',{vehicle:'photo_ford',failMessage:'The rock came down on you.',objective:'Hide behind something',timeLimit:25}),
   ...branch([['st_picnic_buried',talk(`wd_jones: I saved the camera and the guns, Bonnie. But our lunch is under the rocks.`)]]),
   cut('',[shot('joplin_quarry',[10,3,14],'joplin_quarry',4,`buck: Clyde, you're white from head to foot!
     bonnie: Let's take a picture of all of us like this, before we wash!`,{fov:40}),
@@ -215,7 +215,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    ['poem','The poem','',{st_saved_poem:true}],
    ['film','The film with the photographs','',{st_saved_wrong_roll:true}],
    ['blanche_bag','Blanche\'s Bible, with her marriage license inside','',{st_saved_blanche_bag:true}]]),
-  st('enter',{vehicle:'getaway',objective:'Get in the car',timeLimit:45}),
+  st('enter',{vehicle:'getaway',failMessage:'The police have come round the back of the house.',objective:'Get in the car',timeLimit:45}),
   cut('',[shot('@blanche',[-5,1.6,-7],'@blanche',4,`blanche: Snowball! Where are you? Come back!
     buck: Blanche! Leave the dog! Get in the car!`,{near:'joplin_hideout',fov:40,to:[2,0,2]})],{place:[act('blanche',R('joplin_hideout',55),null,'run')]}),
   swap('clyde'),

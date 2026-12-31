@@ -78,7 +78,7 @@ Prentiss Vane: The president has signed a new banking law. From next year the go
 
 == m3309 bulletin news from:1933-09-06 before:1933-09-14
 Hurricane at Brownsville
-Prentiss Vane: A hurricane has struck Brownsville and the valley of the Rio Grande. The wind took the roofs off whole streets, and there are many dead. The Red Cross needs blankets and clean water.
+Prentiss Vane: A hurricane has struck Brownsville and the valley of the Rio Grande. The wind took the roofs off whole streets, and many people in the valley are dead. The Red Cross needs blankets and clean water.
 
 == m3401 show talk from:1934-01 before:1934-02
 Mr. Whitlock and the Insurance
@@ -201,7 +201,7 @@ Lucille Broussard: Arkansas has elected a lady to the Senate! Her name's Mrs. Ha
 
 == m3404 bulletin farm from:1934-04-22 before:1934-05-20
 The Cotton Law
-Harmon Hale: There is a new cotton law. Each county may sell only so many bales, and each farmer gets a part of that number. If you sell more, you pay a tax of half the price. I have the forms, and there are nine of them.`),
+Harmon Hale: There is a new cotton law. Each farmer may sell only a certain number of bales. If you sell more, you pay a tax of half the price. I have the forms, and there are nine of them.`),
 ...more('elm',['Lucius Bright','Pastor Greer'],`
 == m3104 bulletin news hours:22-3 from:1931-04-10 before:1931-05
 Scottsboro

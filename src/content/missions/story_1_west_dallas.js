@@ -79,7 +79,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
    clyde: I repair cars. I have one outside. Would you like to go for a drive?
    bonnie: I'd love to. I never get to go anywhere.`),
   st('enter',{vehicle:'clyde_car',objective:'Go for a drive with Clyde',onDone:{},spawn:[parked('clyde_car','ford_model_a','west_dallas_store',-20)],say:`clyde: You can drive, if you like. It's a lot faster than that old Ford you came in.`}),
-  st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:1,rivals:[],timeLimit:200,objective:'Follow the road along the river before it gets dark',music:'romance',failIf:[{vehicleDestroyed:'clyde_car'}],say:`bonnie: It's a lovely car. Have you had it long?
+  st('race',{checkpoints:way('west_dallas_store','cement_works',[.2,.35,.5]),laps:1,rivals:[],timeLimit:200,failMessage:'It is dark, and Bonnie has to go home.',objective:'Follow the road along the river before it gets dark',music:'romance',failIf:[{vehicleDestroyed:'clyde_car'}],say:`bonnie: It's a lovely car. Have you had it long?
    clyde: No. Only since this afternoon.`}),
   pick('A police car is behind you, with its light on. Bonnie asks, "Clyde, did you steal this car?" Clyde does not answer.',[
    ['floor','"Hold on, I\'m going to outrun them."','floor',{st_first_chase:true}],

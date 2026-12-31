@@ -33,7 +33,7 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
    foreman: You killed a good man, Barrow.
    clyde: I know, sir. I'm sorry.
    foreman: I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go.`),jump('lane'),
-  label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,objective:'The miners are throwing stones at you. Drive on, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: Why didn't you stop? They only wanted to say goodbye to him!`}),
+  label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,failMessage:'The miners have closed the road.',objective:'The miners are throwing stones at you. Drive on, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: Why didn't you stop? They only wanted to say goodbye to him!`}),
   label('lane'),
   st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'Police Chief Ingram has a small wound on his head. Drive away from the mine with him',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:2,music:'chase'}),
   talk(`clyde: There will be police on the roads by now. Where are they waiting for us, Chief?
@@ -416,7 +416,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   // One of the twelve who could have made a difference: the first that is missing. It is the only place that says what it was, and only afterwards.
   jump('nine_1','st_kind_waitress'),talk(`Newspaper, page nine: A man who travels on freight trains told this newspaper: "I could have helped them to get away. But that waitress let a policeman take me for a slice of pie."`,{music:null}),jump('nine_end'),label('nine_1'),
   jump('nine_2','st_told_emma'),jump('nine_2','st_emma_truth'),talk(`Newspaper, page nine: Mrs. Emma Parker told this newspaper: "She lied to me about Houston. If she had told me the truth, I might have helped her."`,{music:null}),jump('nine_end'),label('nine_2'),
-  jump('nine_3','st_returned_rattle'),talk(`Newspaper, page nine: A widow in Temple told this newspaper: "They took my husband and my baby's rattle. They never even brought back the rattle."`,{music:null}),jump('nine_end'),label('nine_3'),
+  jump('nine_3','st_returned_rattle'),talk(`Newspaper, page nine: Mrs. Jessup, a widow, told this newspaper: "They took my husband and my baby's rattle. They never even brought back the rattle."`,{music:null}),jump('nine_end'),label('nine_3'),
   jump('nine_4','st_blanche_told'),jump('nine_4','st_read_blanche'),talk(`Newspaper, page nine: Mrs. Blanche Barrow told this newspaper: "Bonnie never told me the truth, so I told the police everything that I knew."`,{music:null}),jump('nine_end'),label('nine_4'),
   jump('nine_5','st_burned_negatives'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "Everybody in the country knew her face from the pictures. With a face like that you can't disappear."`,{music:null}),jump('nine_end'),label('nine_5'),
   jump('nine_6','st_undertaker_paid'),talk(`Newspaper, page nine: Mr. Dell Purvis, undertaker, told this newspaper: "They left us on a bridge in the rain. I didn't owe them a favor."`,{music:null}),jump('nine_end'),label('nine_6'),

@@ -73,7 +73,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
   pick('Kittredge wants to leave the other prisoners behind. Henry Methvin, who is twenty-one, is begging you to take him.',[
    ['yes','"Be quiet, Kittredge. Everybody comes with us."','',{st_henry_welcomed:true}],
    ['choose','"You can lie in the trunk, Henry. But you\'ll have to pay me back for this."','',{st_henry_owes:true}]]),
-  st('enter',{vehicle:'raid_ford',objective:'Get in the car, all of you',timeLimit:45}),
+  st('enter',{vehicle:'raid_ford',failMessage:'The guards have reached the car.',objective:'Get in the car, all of you',timeLimit:45}),
   st('race',{checkpoints:way('eastham_farm','cotton_gin',[.2,.4,.6,.8,.96]),laps:1,rivals:[],arriveLate:true,timeLimit:230,objective:'Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn',inVehicle:true,music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_ford'}],onFail:{heat:2,flags:{st_road_forgotten:true}}}),
   ...branch([['st_road_forgotten',talk(`bonnie: You turned left, Clyde! When we practised, we turned right!
    clyde: I know! Hold on!`)]],[talk(`bonnie: One hundred and nineteen seconds! That's one second faster than we needed!`)]),
@@ -240,7 +240,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    shot('@bonnie',[.5,1.4,1.2],'@bonnie',5,`bonnie: They're both dead, Clyde! The young one's gun wasn't even loaded. He had the bullets in his pocket.
     bonnie: It went so fast that I don't know who fired.`,{near:'grapevine_road',fov:26,to:[0,0,-.2]})],{music:null,flash:'gunburst',place:[act('weldon',R('grapevine_road',22,2),null,'die_back'),act('lusk',R('grapevine_road',26,3),null,'die_back')]}),
   swap('clyde',{checkpoint:true}),
-  st('enter',{vehicle:'easter_ford',objective:'Get Bonnie into the car',heat:4,music:'chase',timeLimit:60}),
+  st('enter',{vehicle:'easter_ford',failMessage:'More policemen have come.',objective:'Get Bonnie into the car',heat:4,music:'chase',timeLimit:60}),
   go(way('grapevine_road','grapevine_store',[.6])[0],'Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen',{inVehicle:true,arriveLate:true,timeLimit:80,radius:18,onFail:{flags:{st_emma_saw_road:true}}}),
   ...branch([['st_emma_saw_road',talk(`emma: I saw them, Bonnie. I saw two policemen lying on the ground.
    bonnie: Please turn round, Mama. Go home, quickly.`,{spawn:[who('emma','Emma Parker','woman_town',R('grapevine_road',70,4),'emma_parker')]})]],[talk(`emma: Why are you waving at me, Bonnie? What has happened?

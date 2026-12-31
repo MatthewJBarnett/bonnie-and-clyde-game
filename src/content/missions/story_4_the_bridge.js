@@ -9,7 +9,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
  setup:{hour:21.5,weather:'clear',heat:0,character:'clyde',companions:['wd_jones'],teleport:'grapevine_bank',weapons:{colt45:28,shotgun:12}},
  stages:[
   st('enter',{vehicle:'bridge_ford',objective:'Get in the car. Buck is waiting for you north of the river',spawn:[parked('bridge_ford','ford_v8_b400','grapevine_bank',10)]}),
-  st('race',{checkpoints:way('grapevine_bank','red_river_bridge',[.2,.4,.6,.8,.93]),laps:1,rivals:[],timeLimit:200,objective:'You are late. Drive to the Wellington bridge',inVehicle:true,music:'explore',say:`bonnie: I was asleep, Clyde. Where are we?
+  st('race',{checkpoints:way('grapevine_bank','red_river_bridge',[.2,.4,.6,.8,.93]),laps:1,rivals:[],timeLimit:200,failMessage:'It is too late. Buck did not wait.',objective:'You are late. Drive to the Wellington bridge',inVehicle:true,music:'explore',say:`bonnie: I was asleep, Clyde. Where are we?
    clyde: Still in Texas. Buck is waiting for us across the river, and we're late.
    wd_jones: Clyde, there was a sign back there. It said "Detour"! The road is closed!`}),
   cut('10 June 1933',[
@@ -17,7 +17,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
    shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:-3})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
   st('wait',{seconds:5,objective:'You are hurt. Wait until you can stand',music:'sorrow',say:`wd_jones: Clyde! Bonnie is still in the car! She can't get out!`}),
-  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
+  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{failMessage:'The car has caught fire.',hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
    clyde: I can't lift it alone! W.D., pull with me!
    pritch: I live at the farm up there, and I heard the crash! I'll lift this side!`}),
   st('rescue',{key:'bonnie',at:'pritchard_farm',objective:'Carry Bonnie to the farmhouse',checkpoint:true,onFoot:true,weather:'clear',say:`clyde: Stay awake, Bonnie. We're almost at the house.`}),
@@ -25,7 +25,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
    shot('@mrs_pritch',[.8,1.5,1.6],'@mrs_pritch',5,`mrs_pritch: I can clean it with baking soda and put some salve on it. But this girl needs a doctor.
     clyde: No doctor, ma'am. He would call the police.
     mrs_pritch: Then you'll have to help me.`,{near:'pritchard_farm',fov:32})],{spawn:[who('mrs_pritch','Cora Hollister','woman_town',I('pritchard_farm',1,-1),'cora_pritchard'),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets for bandages')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
-  st('collect',{keys:['soda','cloth'],objective:'Get baking soda, and tear a sheet into bandages',timeLimit:120}),
+  st('collect',{keys:['soda','cloth'],failMessage:'The burn has become too bad for a bandage.',objective:'Get baking soda, and tear a sheet into bandages',timeLimit:120}),
   use(I('pritchard_farm',.8,0),'Clean and bandage the burn','Clean and bandage Bonnie\'s leg. Hold on, even when it hurts her',{hold:8,timeLimit:45,onFail:{flags:{st_hands_shook:true}},say:`bonnie: Is it bad, Clyde? You look so frightened.
    clyde: It's almost done, Bonnie.`}),
   talk(`wd_jones: Clyde, the farmer's son-in-law has climbed out of the window and taken his car! He's gone to call the police!`),
@@ -123,7 +123,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   ...branch([['st_returned_rattle',talk(`wd_jones: Can we do something for his family? We took that rattle back to the woman in Texas.
    clyde: No, W.D. There's nothing that we could give them.`)]],[talk(`wd_jones: I still think about that rattle we burned, Clyde. I dream I can hear it.`)]),
   st('defend',{at:'ozark_cabin',seconds:28,heat:2,objective:'The police are coming up the mountain road. Stop them',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
-  st('rescue',{key:'bonnie',at:R('ozark_cabin',12,3),timeLimit:90,objective:'One of you carries Bonnie to the car on her mattress. The others keep the police away',spawn:[parked('sick_ford','ford_v8_sedan','ozark_cabin',12),law('ridge',R('ozark_cabin',-60,3),{count:2,spread:6,weapon:'rifle'})],say:`blanche: Hold the corners of the mattress! Don't pull her by the arms!
+  st('rescue',{key:'bonnie',at:R('ozark_cabin',12,3),timeLimit:90,failMessage:'The police have reached the cabin.',objective:'One of you carries Bonnie to the car on her mattress. The others keep the police away',spawn:[parked('sick_ford','ford_v8_sedan','ozark_cabin',12),law('ridge',R('ozark_cabin',-60,3),{count:2,spread:6,weapon:'rifle'})],say:`blanche: Hold the corners of the mattress! Don't pull her by the arms!
    bonnie: What's that noise? Is somebody knocking?
    clyde: It's only hail on the roof, honey. We're going for a drive.`}),
   use(R('ozark_cabin',18,2),'Push the car','If you start the engine, the police will hear it. Push the car to the top of the hill',{hold:4,timeLimit:60,heat:0,music:'tension',onFail:{heat:1.5,flags:{st_motor_heard:true}}}),
@@ -162,12 +162,12 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   talk(`sergeant: Is this a test, sir?
    clyde: Yes, Sergeant. Somebody will try to steal the weapons tonight, and we want to see how they would do it. Where are they kept?
    sergeant: In that cage, sir. Here is the key. Shall I hold the door open for you?`,{with:'sergeant'}),
-  st('collect',{keys:['bar1','bar2','colts','ammo1','ammo2','glasses'],objective:'Load the weapons. The sergeant is holding the door open',timeLimit:150,checkpoint:true,spawn:[thing('bar1','bar',I('enid_armory',-8,-6),'Rifle'),thing('bar2','bar',I('enid_armory',-6,-6),'Another rifle'),thing('colts','colt45',I('enid_armory',-9,0),'Box of forty-six pistols'),thing('ammo1','satchel',I('enid_armory',7,-7),'Ammunition'),thing('ammo2','satchel',I('enid_armory',2,-8),'Bullets'),thing('glasses','flashlight',I('enid_armory',9,-2),'Field glasses')]}),
+  st('collect',{keys:['bar1','bar2','colts','ammo1','ammo2','glasses'],failMessage:'The guards have changed, and the new ones are awake.',objective:'Load the weapons. The sergeant is holding the door open',timeLimit:150,checkpoint:true,spawn:[thing('bar1','bar',I('enid_armory',-8,-6),'Rifle'),thing('bar2','bar',I('enid_armory',-6,-6),'Another rifle'),thing('colts','colt45',I('enid_armory',-9,0),'Box of forty-six pistols'),thing('ammo1','satchel',I('enid_armory',7,-7),'Ammunition'),thing('ammo2','satchel',I('enid_armory',2,-8),'Bullets'),thing('glasses','flashlight',I('enid_armory',9,-2),'Field glasses')]}),
   pick('There are two more boxes, but the soldier from the gate is coming back.',[
    ['leave','Leave the two boxes there, and go','',{st_left_crates:true}],
    ['greedy','Fetch the two boxes as well','greed',{st_greedy:true}]]),
   jump('off'),
-  label('greed'),st('collect',{keys:['g1','g2'],objective:'Load the last two boxes',timeLimit:45,spawn:[thing('g1','satchel',I('enid_armory',-2,-8),'Crate'),thing('g2','vest',I('enid_armory',5,-8),'Bulletproof vests')]}),
+  label('greed'),st('collect',{keys:['g1','g2'],failMessage:'The soldier from the gate is here.',objective:'Load the last two boxes',timeLimit:45,spawn:[thing('g1','satchel',I('enid_armory',-2,-8),'Crate'),thing('g2','vest',I('enid_armory',5,-8),'Bulletproof vests')]}),
 use(on('enid_armory','kansas_grain',.4),'Throw the boxes off','The soldier has raised the alarm, and the car is too heavy to drive away. Throw off the last two boxes, while the others keep the soldiers back',{hold:12,heat:1,music:'chase',checkpoint:true,onDone:{sympathy:1,places:{enid_armory:{guarded:true}}},spawn:[parked('guard_truck','truck_flatbed','enid_armory',-20),ped('militia','guard',on('enid_armory','kansas_grain',.33),{name:'Guardsman',count:3,spread:9,behavior:'hostile',weapon:'rifle'})],say:`clyde: The car won't move with them, Buck! Help me!`}),
     label('off'),
   go(R('kansas_grain',-30),'Drive the weapons across the plain to the grain elevator',{inVehicle:true,checkpoint:true}),
@@ -230,7 +230,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
    st('defend',{at:F('red_crown',0,2),seconds:58,heat:4,objective:'The police have brought an armored car, and it is blocking the garage. Shoot at it with the rifle until it moves away',waves:[{delay:1,spawn:[law('rc_a',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]},{delay:26,spawn:[law('rc_b',R('red_crown',26,5),{count:3,spread:7,weapon:'rifle'})]}]})]),
   cut('',[shot('red_crown',[7,1.5,11],'@buck',4,`blanche: Buck has been hit in the head! He's bleeding! Somebody help me!`,{fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Lift him up, Blanche! We have to get him into the car!`,{near:'red_crown',fov:26})],{music:'sorrow',place:[act('buck',F('red_crown',4,4),null,'die_back'),act('blanche',F('red_crown',5,4),'buck','cower')]}),
-  st('rescue',{key:'buck',at:R('red_crown',4,2),objective:'Buck is badly hurt. Help Blanche to carry him to the car',timeLimit:75,checkpoint:true}),
+  st('rescue',{key:'buck',at:R('red_crown',4,2),failMessage:'The police have closed the way to the car.',objective:'Buck is badly hurt. Help Blanche to carry him to the car',timeLimit:75,checkpoint:true}),
   st('race',{checkpoints:way('red_crown','dexfield_park',[.16,.32,.48,.64,.8]),laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:170,checkpoint:true,objective:'Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek',weather:'rain',failIf:[{vehicleDestroyed:'rc_ford'}],music:'chase',onFail:{heat:2,flags:{st_sparks_seen:true}},say:`wd_jones: The wheels are making sparks, Clyde! They can see us from miles away!
    bonnie: Drive into the creek! The water will stop it!
    blanche: Hold his head, Bonnie! Please hold his head still!`}),
@@ -298,7 +298,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
   pick('Bonnie has been hit in the side, and Buck cannot walk. The river is ninety yards away.',[
    ['bonnie','Carry Bonnie to the river','river',{st_left_buck:true}],
    ['buck','Try once more to lift Buck','again',{st_back_for_buck:true}]]),
-  label('again'),go(F('dexfield_park',6,12),'Go back to Buck',{onFoot:true,timeLimit:40}),
+  label('again'),go(F('dexfield_park',6,12),'Go back to Buck',{failMessage:'The posse has reached Buck first.',onFoot:true,timeLimit:40}),
   talk(`clyde: Get up, Buck! Come on, I'll carry you!
    buck: You can't carry me, Clyde. Take Bonnie and run.
    buck: Tell Mama that I'm sorry.`),

@@ -45,7 +45,7 @@ stage() { # name, town: starts the editor until the stage says that it is throug
 		if [ "$tries" -gt 12 ]; then echo "The editor stopped 12 times. Send $WORK/world_report.txt and the end of $BC_WORLD_LOG" >&2; return 1; fi
 		[ "$tries" -gt 1 ] && echo "The editor stopped. Going on with the next step or another way (start $tries)"
 		last="$(cat "$WORK/world.json" 2>/dev/null)"
-		STAGE="$1" TOWN="${2:-}" "$EDITOR" "$PROJECT" -nosplash -unattended -abslog="$BC_WORLD_LOG" -ExecCmds="py build_world.py" >/dev/null 2>&1
+		STAGE="$1" TOWN="${2:-}" bash Scripts/editor_until.sh "$WORK/world_result.txt" "$EDITOR" "$PROJECT" -nosplash -unattended -abslog="$BC_WORLD_LOG" -ExecCmds="py build_world.py"
 		if [ ! -f "$WORK/world_result.txt" ]; then
 			cp "$BC_WORLD_LOG" "$PWD/Saved/Logs/bc_world_stopped_$tries.log" 2>/dev/null
 			if [ "$last" = "$(cat "$WORK/world.json" 2>/dev/null)" ]; then echo "The editor closed before the build began. See $BC_WORLD_LOG" >&2; return 1; fi

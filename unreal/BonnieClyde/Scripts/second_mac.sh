@@ -58,7 +58,7 @@ if [ ! -f "$DONE" ] || [ "${ASSETS:-}" = again ]; then
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again. An hour or two the first time; please leave its window alone"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
-		BC_STEPS="" "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py" >/dev/null 2>&1
+		BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
 		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; touch "$DONE"; break; fi
 		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
 	done

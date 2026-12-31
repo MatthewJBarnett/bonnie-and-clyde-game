@@ -5,6 +5,7 @@ One calendar for the whole game. Day 0 is Tuesday, 1 March 1932. `node tools/tim
 - **The date waits for the story** (coordinator for the owner, 31 December 2026). Days pass up to the day of the chapter that comes next and not beyond it. Then hours, weather, sleep and routines go on, but the date stands still until that chapter is played, and everything dated later stays closed. The first time it happens a note says which chapter it is and how to start it; the journal says it as well. With friends the host's chapter counts. In the Grapevine game nothing waits.
   - In the code `Day` counts the days lived and never stands still: rent, heat, prices of the day, repairs, ripples, memories. The date is `GetDateDay()` or `GetDate()`: chapters, jobs, news, signs, fashions, who is where. Ask for the date when it is about history, for `Day` when something lasts a number of days. `FBCDateMark` in `BCGameFramework.h` keeps both together, replicated and saved.
   - Weekdays go on while the date waits, or a shop would be shut for ever, and agree with the date again when it moves.
+- **1930 is on the calendar too.** The three first chapters have negative days (`requires.rememberedDay`, worked out from the date): -781, -748, -721. The game goes from one to the next by itself, and from 11 March 1930 to 1 March 1932 with the card "Two years later. Clyde came home from prison four weeks ago." In 1930 there is only the story: no side jobs, encounters, secrets, rumours or favours. Radio scripts are only heard with their own `from` and `before`; cars built later are not on the road; sun, season and weather follow the date. Residents who speak of Bonnie and Clyde as outlaws carry `from=1932-03`.
 - **Time only goes forward.** No mission changes the date. The three chapters of 1930 are played first and lie before the calendar. The one look back inside a chapter is in `st_09`: sepia, with the card "Clyde remembers: Eastham prison farm, 1931".
 - **"Anyone, any time"** (owner, 31 December 2026): all ten characters can be chosen on every date. Nothing is greyed out, and nobody is asked to change. The character page says: "You can play anyone at any time. The main story follows Bonnie and Clyde."
 - **Nobody is mourned to their face.** While somebody plays Buck or Blanche, lines that speak of them as dead or in prison are left out: `> unless cast buck` on a line, `jump(label,'cast_blanche')` for a whole part (`docs/ARCHITECTURE.md`, "Any crew"). Papers and radio are strict and print what happened.
@@ -15,9 +16,9 @@ One calendar for the whole game. Day 0 is Tuesday, 1 March 1932. `node tools/tim
 A chapter opens on its day and never closes.
 | Chapter | Date | Title |
 |---|---|---|
-| `st_01_hot_chocolate` | January 1930 | Hot Chocolate |
-| `st_01b_good_cup` | February 1930 | The Cup on the Drainer |
-| `st_02_borrowed_pistol` | March 1930 | The Borrowed Pistol |
+| `st_01_hot_chocolate` | 10 January 1930 | Hot Chocolate |
+| `st_01b_good_cup` | 12 February 1930 | The Cup on the Drainer |
+| `st_02_borrowed_pistol` | 11 March 1930 | The Borrowed Pistol |
 | `st_03_two_toes_short` | 1 March 1932 | Two Toes Short |
 | `st_04_mule_escape` | 19 April 1932 | A Pair of Mules |
 | `st_05_guitar_strings` | 30 April 1932 | A Set of Guitar Strings |
@@ -227,4 +228,3 @@ Read from the code, not played.
 | Journal | the date of the chapter, or the day on which something opens |
 
 ## Open
-- During the chapters of 1930 papers, weather and residents still use 1 March 1932, and the calendar waits there; only the date on the screen is right.

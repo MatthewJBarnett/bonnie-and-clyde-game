@@ -1,8 +1,10 @@
 #include "BCLegendBook.h"
 
 #include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/World.h"
 #include "Misc/DateTime.h"
 
 namespace

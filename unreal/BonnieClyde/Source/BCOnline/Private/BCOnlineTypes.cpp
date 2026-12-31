@@ -3,6 +3,7 @@
 #include "BCOnlineSettings.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
+#include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
 #include "Misc/EngineVersion.h"
 #include "Misc/FileHelper.h"
@@ -120,6 +121,14 @@ const FString& BCOnline::GetVersion()
 {
 	static const FString Version = []
 	{
+#if !UE_BUILD_SHIPPING
+		FString Pretended;
+		if (FParse::Value(FCommandLine::Get(), TEXT("-BCVersion="), Pretended))
+		{
+			// For Scripts/net_soak.py: what somebody with an old copy is told.
+			return Pretended;
+		}
+#endif
 		// Missions, places and buildings are read from these files on every machine instead of being sent, so they must be the same.
 		uint32 Crc = 0;
 		TArray<FString> Files;

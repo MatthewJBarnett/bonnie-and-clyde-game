@@ -244,7 +244,26 @@ void ABCOnlineGameMode::ParkTestCars()
 				Parked += Service->SpawnVehicle(Own) ? 1 : 0;
 			}
 		}
-		UE_LOG(LogBC, Log, TEXT("New game: %d cars at the curb."), Parked);
+		// One worth stealing, across the street: faster than theirs, and worth money at the scrap yard. Without its key.
+		bool bPrize = false;
+		for (const double Way : { 1900.0, -1900.0, 2700.0, -2700.0, 3500.0, 1100.0, -1100.0 })
+		{
+			const FVector Curb = Street.Position + Along * Way - Right * Side * FMath::Max(0.0, Street.HalfWidth - 125.0);
+			const FQuat Turn = (-Along * Side).ToOrientationQuat();
+			FHitResult Floor;
+			if (!bPrize && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
+				&& !World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 130.0), Turn, ECC_Vehicle, FCollisionShape::MakeBox(FVector(300.0, 105.0, 90.0))))
+			{
+				FBCVehicleSpawn Prize;
+				Prize.Model = TEXT("packard");
+				Prize.Transform = FTransform(Turn, Floor.ImpactPoint);
+				Prize.Owner = TEXT("civilian");
+				Prize.bKeys = false;
+				Prize.Dirt = 0.05f;
+				bPrize = Service->SpawnVehicle(Prize) != nullptr;
+			}
+		}
+		UE_LOG(LogBC, Log, TEXT("New game: %d cars at the curb, %d worth stealing."), Parked, bPrize ? 1 : 0);
 		if (Parked > 0)
 		{
 			return;

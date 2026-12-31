@@ -70,9 +70,7 @@ They've crossed the state line. We're not allowed to follow them.
 They got away, but I'm sure I hit their car.
 > idle
 I've stood on this corner for eleven hours. The next man is late.
-They have two V-8s and a machine gun. I came to work on a bicycle.
 The city doesn't pay for our bullets, so I have to buy my own.
-My little girl wanted to play Bonnie and Clyde in the yard. I told her no.
 > idle town:dallas
 The captain bought new boots that cost a month of my pay. Where did he get the money?
 > idle town:joplin
@@ -83,6 +81,9 @@ The sheriff told me to watch this road, but he won't tell me why.
 I had to tell the Harkers today that they're losing their farm.
 > idle town:west_dallas
 Whenever I ask a question in West Dallas, people go indoors.
+> idle from:1933-05
+They have two V-8s and a machine gun. I came to work on a bicycle.
+My little girl wanted to play Bonnie and Clyde in the yard. I told her no.
 > idle from:1934-02
 Frank Hamer came by the station. He asked me what size tyres the Barrow car has.
 > rain

@@ -31,6 +31,7 @@
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -999,7 +1000,7 @@ FString UBCMissionsComponent::GetRememberedDate() const
 		if (Def->bStory && !IsMissionDone(Def->Id))
 		{
 			// The chapter that is running, or the one that comes next.
-			return Def->AfterDay < 0 && HasGrounds(*Def) ? Def->Date : FString();
+			return Def->AfterDay < 0 && Def->RememberedDay == 0 && HasGrounds(*Def) ? Def->Date : FString();
 		}
 	}
 	return FString();
@@ -1207,6 +1208,11 @@ void UBCMissionsComponent::UpdateOffers()
 		}
 	}
 	const FName SliceMission = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
+	if (BCTestMap::IsTownGame(GetWorld()))
+	{
+		// Opal Reeves has one job in the morning and another in the evening. Of two with the same person, the one whose hour it is.
+		Ordered.StableSort([this](const FBCMissionDef& A, const FBCMissionDef& B) { return IsMissionHour(A) && !IsMissionHour(B); });
+	}
 	for (const FBCMissionDef* Def : Ordered)
 	{
 		if (!SliceMission.IsNone() && Def->Id != SliceMission && !BCTestMap::IsOfferedHere(GetWorld(), Def->Id))
@@ -1522,8 +1528,42 @@ void UBCMissionsComponent::UpdateOpening()
 		if (StartMission(Opening, Player))
 		{
 			bOpeningSettled = true;
+			TellTowns();
 			return;
 		}
+	}
+}
+
+void UBCMissionsComponent::TellTowns() const
+{
+	// On this day the Barrows have been in the newspapers for six weeks (docs/TIMELINE.md): their names are known, their faces hardly. So now and then somebody
+	// in the street knows them, and each town makes up its own mind. Nobody has heard of the other six, and no police office gets a note.
+	const TArray<FName> Barrows = { TEXT("clyde"), TEXT("bonnie"), TEXT("buck"), TEXT("blanche") };
+	bool bHere = false;
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		bHere |= Member && Barrows.Contains(Member->CastId);
+	}
+	IBCWordInterface* Word = IBCWordInterface::Get(this);
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const FBCLocation* Joplin = Data ? Data->FindLocation(TEXT("joplin_hideout")) : nullptr;
+	if (!bHere || !Word || !Joplin)
+	{
+		return;
+	}
+	FBCWordNote Note;
+	Note.Kind = EBCWordKind::Report;
+	Note.Crime = TEXT("escape");
+	Note.Names = Barrows;
+	Note.Place = TEXT("joplin_hideout");
+	Note.Position = Joplin->Position;
+	Note.Who = TEXT("the newspapers");
+	Note.Weight = 0.3f;
+	for (const TCHAR* Town : { TEXT("town_dallas"), TEXT("town_west_dallas") })
+	{
+		// As from the radio: that is not passed on again.
+		Word->Learn(Note, Town, EBCWordChannel::Radio);
 	}
 }
 

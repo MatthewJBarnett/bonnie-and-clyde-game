@@ -1,5 +1,6 @@
 #include "BCSoak.h"
 
+#include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCOnlineSubsystem.h"
@@ -13,6 +14,10 @@
 #include "GenericPlatform/GenericPlatformMisc.h"
 #include "HAL/PlatformMisc.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -68,6 +73,10 @@ void FBCSoak::Tick(float DeltaSeconds)
 		{
 			Online.StartGame(HostSave, static_cast<EBCJoinAccess>(FMath::Clamp(Access, 0, 3)));
 		}
+		else if (JoinTarget == TEXT("LAN"))
+		{
+			bFinding = true;
+		}
 		else if (!JoinTarget.IsEmpty())
 		{
 			Online.Join(JoinTarget);
@@ -92,6 +101,28 @@ void FBCSoak::Tick(float DeltaSeconds)
 		FPlatformMisc::RequestExit(false);
 	}
 
+	WatchWorld();
+	if (bFinding && Time > NextFind)
+	{
+		// What the page Join a friend does: it keeps asking, and somebody presses the first line of the list.
+		NextFind = Time + 0.5;
+		TArray<FBCUIGameEntry> Games;
+		Online.RunUIAction(nullptr, TEXT("online.find"), NAME_None, 0);
+		Online.GetUIGames(Games);
+		if (const FBCUIGameEntry* Open = Games.FindByPredicate([](const FBCUIGameEntry& Game) { return !Game.bSave; }))
+		{
+			bFinding = false;
+			Online.Join(Open->Id.ToString());
+		}
+	}
+	if (HornUntil > 0.0 && Time > HornUntil)
+	{
+		HornUntil = 0.0;
+		if (IBCVehicleInterface* Machine = Cast<IBCVehicleInterface>(Car.Get()))
+		{
+			Machine->SetHorn(false);
+		}
+	}
 	if (!Orders.IsEmpty() && Time > NextOrders)
 	{
 		NextOrders = Time + 1.0;
@@ -104,7 +135,7 @@ void FBCSoak::Tick(float DeltaSeconds)
 	{
 		NextNet = Time + 1.0;
 		bDropped = bDead;
-		SpoilLine(Net.X, bDead ? 100 : Net.Y, Net.Z);
+		SpoilLine(Net.X, Net.Y, Net.Z, bDead);
 	}
 	if (bBot)
 	{
@@ -134,14 +165,85 @@ void FBCSoak::ReadOrders()
 			DropAt = static_cast<float>(Time);
 			DropFor = FMath::Max(1.f, FCString::Atof(*Order.RightChop(4)));
 		}
-		else if (GEngine)
+		else if (!CarryOut(Order) && GEngine)
 		{
 			GEngine->Exec(Online.GetWorld(), *Order);
 		}
 	}
 }
 
-void FBCSoak::SpoilLine(int32 Lag, int32 Loss, int32 Jitter)
+void FBCSoak::WatchWorld()
+{
+	const UWorld* World = Online.GetWorld();
+	if (!World || !World->HasBegunPlay() || World == LastWorld.Get())
+	{
+		return;
+	}
+	LastWorld = World;
+	++Worlds;
+	const FGameplayTag Horn = FGameplayTag::RequestGameplayTag(TEXT("BC.Event.VehicleFX.Horn"), false);
+	if (UBCEventSubsystem* Events = Horn.IsValid() ? UBCEventSubsystem::Get(World) : nullptr)
+	{
+		Events->Listen(Horn, FBCEventDelegate::FDelegate::CreateLambda([Count = Horns](const FBCEvent&) { ++*Count; }));
+	}
+}
+
+bool FBCSoak::CarryOut(const FString& Order)
+{
+	if (Order == TEXT("find"))
+	{
+		bFinding = true;
+		return true;
+	}
+	UWorld* World = Online.GetWorld();
+	APlayerController* Player = World && World->GetNetMode() != NM_Client ? World->GetFirstPlayerController() : nullptr;
+	APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
+	if (Order == TEXT("wheel"))
+	{
+		UBCVehicleServiceBase* Service = Person ? UBCVehicleServiceBase::Get(World) : nullptr;
+		if (Service)
+		{
+			FBCVehicleSpawn Own;
+			Own.Model = TEXT("ford_v8_b400");
+			Own.Transform = FTransform(FRotator(0.0, Person->GetActorRotation().Yaw, 0.0), Person->GetActorLocation() + Person->GetActorRightVector() * 350.0);
+			Own.Owner = TEXT("player");
+			Own.bKeys = true;
+			Own.Fuel = 1.f;
+			Car = Service->SpawnVehicle(Own);
+			IBCLawVehicleInterface* Seats = Car.IsValid() ? BCLaw::Find<IBCLawVehicleInterface>(Car.Get()) : nullptr;
+			UE_LOG(LogBC, Log, TEXT("BCSOAK wheel: %s"), Seats && Seats->SeatLawPawn(Person, 0) ? TEXT("seated") : TEXT("no"));
+		}
+		return true;
+	}
+	if (Order == TEXT("horn"))
+	{
+		if (IBCVehicleInterface* Machine = Cast<IBCVehicleInterface>(Car.Get()))
+		{
+			Machine->SetHorn(true);
+			HornUntil = Time + 1.0;
+		}
+		return true;
+	}
+	if (Order == TEXT("leavecar"))
+	{
+		if (IBCVehicleInterface* Machine = Person ? Cast<IBCVehicleInterface>(Car.Get()) : nullptr)
+		{
+			Machine->TryExit(Person, true);
+		}
+		return true;
+	}
+	if (Order.StartsWith(TEXT("wanted")))
+	{
+		if (IBCLawInterface* Law = Player ? IBCLawInterface::Get(World) : nullptr)
+		{
+			Law->SetHeat(Player->PlayerState, FCString::Atof(*Order.RightChop(6)));
+		}
+		return true;
+	}
+	return false;
+}
+
+void FBCSoak::SpoilLine(int32 Lag, int32 Loss, int32 Jitter, bool bDead)
 {
 #if DO_ENABLE_NET_TEST
 	const UWorld* World = Online.GetWorld();
@@ -149,7 +251,9 @@ void FBCSoak::SpoilLine(int32 Lag, int32 Loss, int32 Jitter)
 	{
 		FPacketSimulationSettings Settings;
 		Settings.PktLag = Lag;
-		Settings.PktLoss = Loss;
+		Settings.PktLoss = bDead ? 100 : Loss;
+		// A dead line is dead both ways. Otherwise the other machines spoil what they send themselves.
+		Settings.PktIncomingLoss = bDead ? 100 : 0;
 		Settings.PktLagVariance = Jitter;
 		Driver->SetPacketSimulationSettings(Settings);
 	}
@@ -215,6 +319,28 @@ void FBCSoak::Report()
 		Bodies += BCSave::GetPerson(Member.PlayerState) ? 1 : 0;
 	}
 	const FVector Location = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
+	// What every machine must agree on, and where a newcomer stands: metres to the nearest friend, and how far above them.
+	const APawn* Mine = State ? BCSave::GetPerson(State) : nullptr;
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Mine);
+	double Near = -1.0;
+	double Above = 0.0;
+	for (const FBCCrewMember& Member : Crew)
+	{
+		const APawn* Friend = Member.PlayerState && Member.PlayerState.Get() != State ? BCSave::GetPerson(Member.PlayerState) : nullptr;
+		const double Metres = Friend && Mine ? FVector::Dist2D(Friend->GetActorLocation(), Mine->GetActorLocation()) / 100.0 : -1.0;
+		if (Metres >= 0.0 && (Near < 0.0 || Metres < Near))
+		{
+			Near = Metres;
+			Above = (Mine->GetActorLocation().Z - Friend->GetActorLocation().Z) / 100.0;
+		}
+	}
+	const ABCGameState* Shared = World ? World->GetGameState<ABCGameState>() : nullptr;
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
+	FBCMissionView View;
+	const bool bScene = Missions && State && Missions->GetMissionView(State, View) && View.bInCutscene;
+	const FString Trouble = Online.GetError().Replace(TEXT("\""), TEXT("'"));
+	UE_LOG(LogBC, Display, TEXT("BCSOAK2 {\"t\":%.1f,\"worlds\":%d,\"horns\":%d,\"date\":%d,\"hour\":%.2f,\"seated\":%d,\"scene\":%d,\"near\":%.1f,\"above\":%.1f,\"error\":\"%s\",\"doing\":\"%s\"}"),
+		Time, Worlds, *Horns, Shared ? Shared->GetDateDay() : -1, Shared ? Shared->Hour : 0.f, Body && Body->GetSeat().Vehicle ? 1 : 0, bScene ? 1 : 0, Near, Above, *Trouble, *Online.GetStatusText().Replace(TEXT("\""), TEXT("'")));
 	UE_LOG(LogBC, Display, TEXT("BCSOAK {\"t\":%.1f,\"state\":%d,\"code\":\"%s\",\"generation\":%d,\"crew\":%d,\"away\":%d,\"bodies\":%d,\"ping\":%.0f,\"in\":%d,\"out\":%d,\"silence\":%.2f,\"jumps\":%d,\"longest\":%.0f,\"worstframe\":%.3f,\"copy\":%d,\"cast\":\"%s\",\"money\":%lld,\"x\":%.0f,\"y\":%.0f,\"z\":%.0f}"),
 		Time, static_cast<int32>(Online.GetState()), *Online.GetCode(), Online.GetTicket().Generation, Crew.Num(), Away, Bodies, State ? State->GetPingInMilliseconds() : 0.f, In, Out, Online.GetSilence(),
 		Jumps, Longest, WorstFrame, Online.GetCopySections(), State ? *State->CastId.ToString() : TEXT(""), State ? State->Money : 0LL, Location.X, Location.Y, Location.Z);

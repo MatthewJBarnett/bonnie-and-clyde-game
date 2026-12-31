@@ -3,12 +3,12 @@
 #   Scripts/by_time.sh                  the first app as early as possible, everything within four and a half hours from now
 #   UNTIL=1798700000 Scripts/by_time.sh a fixed end, in seconds since 1970
 # Every line that matters goes to Saved/Logs/by_time.txt. Safe to run again: finished parts are skipped. It installs nothing and uploads nothing.
-#   STEPS=environment,vehicles,slice,ai   which steps of build_all.py run first; STEPS=none for none
+#   STEPS=materials,environment,vehicles,slice,ai,audio   which steps of build_all.py run first; STEPS=none for none
 #   TOGETHER=0                            does not build the map while the first app is cooked (needs 64 GB of memory)
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-environment,vehicles,slice,ai}"
-export UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
+UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-materials,environment,vehicles,slice,ai,audio}"
+export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 mkdir -p Saved/Logs Saved/Package/Grapevine Saved/Package/Whole; NOTE="$PWD/Saved/Logs/by_time.txt"
@@ -24,8 +24,8 @@ say "compiled, $(left) minutes left"
 if [ "$STEPS" != none ]; then
 	rm -f Saved/BCImport/result.txt
 	BC_STEPS="$STEPS" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/by_time_steps.log" -ExecCmds="py build_steps.py" &
-	E=$!; END=$(($(date +%s) + 35 * 60))
-	while kill -0 "$E" 2>/dev/null; do sleep 5; if [ "$(date +%s)" -gt "$END" ]; then say "the assets take longer than 35 minutes, stopped"; kill "$E" 2>/dev/null; fi; done
+	E=$!; END=$(($(date +%s) + 60 * 60))
+	while kill -0 "$E" 2>/dev/null; do sleep 5; if [ "$(date +%s)" -gt "$END" ]; then say "the assets take longer than 60 minutes, stopped"; kill "$E" 2>/dev/null; fi; done
 	wait "$E" 2>/dev/null
 	say "assets: $(tr '\n' ' ' <Saved/BCImport/result.txt 2>/dev/null || echo 'the editor stopped, see Saved/Logs/by_time_steps.log')"
 fi

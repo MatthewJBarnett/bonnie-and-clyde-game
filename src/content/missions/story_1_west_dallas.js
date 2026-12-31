@@ -2,7 +2,7 @@
 import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
 const C='1. West Dallas',WAIT=B('west_dallas_store',0,5);
 export default [
-mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
+mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
  blurb:'Bonnie Parker is nineteen and works as a waitress in Dallas. This evening she meets Clyde Barrow.',
  setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:WAIT},
  stages:[
@@ -115,7 +115,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
  rewards:{money:3,sympathy:2,fame:0,items:{},unlock:{flags:{st_met:true}}},medals:[{id:'intact',text:'Don\'t get hurt',test:'noDamage'},{id:'whole_ford',text:'Bring the cars home in one piece',test:'vehicleHealth>70'}],
  epilogue:'Clyde came to supper every Sunday. The police began to ask Bonnie\'s mother about him.'}),
 
-mission(C,'st_01b_good_cup','The Cup on the Drainer','February 1930','st_01_hot_chocolate',{
+mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_hot_chocolate',{
  blurb:'The police want to arrest Clyde for stealing cars. This morning they have found out that he is at Bonnie\'s house.',
  setup:{hour:6.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'parker_house'},
  stages:[
@@ -150,7 +150,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','February 1930','st_01_hot_
  rewards:{money:0,sympathy:1,fame:0,items:{},unlock:{flags:{st_first_arrest:true}}},medals:[{id:'gentle',text:'Nobody hurt',test:'noKills'}],
  epilogue:'Clyde was put in jail to stand trial for stealing cars. Bonnie visited him every day.'}),
 
-mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_good_cup',{
+mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_good_cup',{
  blurb:'Clyde has been sentenced to two years. He asks Bonnie to bring a pistol into the jail, so that he can escape.',
  setup:{hour:17,weather:'rain',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[

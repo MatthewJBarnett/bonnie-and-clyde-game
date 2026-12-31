@@ -25,103 +25,32 @@ UBCFaceComponent::UBCFaceComponent()
 
 void UBCFaceComponent::Speak(float Seconds)
 {
-	const float New = FMath::Clamp(Seconds, 0.f, 60.f);
-	if (SpeakLeft <= 0.f || New > SpeakLeft + 0.5f)
-	{
-		// A new line, not somebody who reports that it still goes on
-		Mouths.Reset();
-	}
-	SpeakLeft = New;
+	Lips.Murmur(Seconds);
 }
 
 void UBCFaceComponent::SetVoiceLevel(float Level)
 {
-	VoiceLevel = FMath::Clamp(Level, 0.f, 1.f);
-	VoiceAge = 0.f;
+	Lips.SetLevel(Level);
 }
 
 void UBCFaceComponent::SpeakLine(const FString& Line, float Seconds)
 {
-	SpeakLeft = FMath::Clamp(Seconds, 0.f, 60.f);
-	Mouths.Reset();
-	MouthAt = 0;
-	LineTime = 0.f;
-
-	// Letters stand for sounds well enough at the distance of a camera: vowels open, o and w round, e and i wide, m b p shut the lips.
-	float At = 0.f;
-	const int32 Letters = FMath::Min(Line.Len(), 600);
-	for (int32 Index = 0; Index < Letters; ++Index)
-	{
-		FMouth Mouth;
-		Mouth.Time = At;
-		float Length = 1.f;
-		switch (FChar::ToLower(Line[Index]))
-		{
-		case TEXT('a'): Mouth.Open = 0.62f; Mouth.Wide = 0.15f; Length = 1.7f; break;
-		case TEXT('e'): Mouth.Open = 0.36f; Mouth.Wide = 0.45f; Length = 1.4f; break;
-		case TEXT('i'): case TEXT('y'): Mouth.Open = 0.24f; Mouth.Wide = 0.6f; Length = 1.3f; break;
-		case TEXT('o'): Mouth.Open = 0.48f; Mouth.Round = 0.65f; Length = 1.6f; break;
-		case TEXT('u'): case TEXT('w'): Mouth.Open = 0.24f; Mouth.Round = 0.8f; Length = 1.3f; break;
-		case TEXT('m'): case TEXT('b'): case TEXT('p'): break;
-		case TEXT('f'): case TEXT('v'): Mouth.Open = 0.06f; Mouth.Wide = 0.2f; break;
-		case TEXT(' '): Mouth.Open = 0.08f; Length = 0.7f; break;
-		case TEXT(','): case TEXT(';'): case TEXT(':'): Length = 3.f; break;
-		case TEXT('.'): case TEXT('!'): case TEXT('?'): Length = 4.5f; break;
-		case TEXT('\''): case TEXT('"'): case TEXT('h'): continue;
-		default: Mouth.Open = 0.16f; Mouth.Wide = 0.12f; Length = 0.8f; break;
-		}
-		At += Length;
-		Mouths.Add(Mouth);
-	}
-	if (At > 0.f)
-	{
-		const float Scale = SpeakLeft / At;
-		for (FMouth& Mouth : Mouths)
-		{
-			Mouth.Time *= Scale;
-		}
-	}
+	Lips.Say(Line, Seconds);
 }
 
 void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
 {
-	SpeakLeft -= DeltaTime;
 	SpeakClock += DeltaTime;
-	LineTime += DeltaTime;
-	float Open;
-	float Round;
-	float Wide;
-	if (Mouths.Num() > 0)
+	if (!Lips.Tick(DeltaTime, Habit))
 	{
-		while (MouthAt + 1 < Mouths.Num() && Mouths[MouthAt + 1].Time <= LineTime)
-		{
-			++MouthAt;
-		}
-		const FMouth& Mouth = Mouths[MouthAt];
-		Open = Mouth.Open;
-		Round = Mouth.Round;
-		Wide = Mouth.Wide;
+		return;
 	}
-	else
-	{
-		// Only the length is known: syllables at about four and a half a second, uneven, in phrases with a breath between them.
-		const float Phrase = FMath::SmoothStep(-0.55f, -0.25f, FMath::PerlinNoise1D(SpeakClock * 0.55f + Habit * 9.f));
-		const float Shape = FMath::PerlinNoise1D(SpeakClock * 3.1f + 40.f);
-		Open = 0.62f * Phrase * FMath::Max(0.f, FMath::Sin(SpeakClock * 28.f + 3.f * FMath::PerlinNoise1D(SpeakClock * 1.7f))) * (0.6f + 0.4f * FMath::PerlinNoise1D(SpeakClock * 2.3f));
-		Round = FMath::Max(0.f, Shape) * 0.7f * Phrase;
-		Wide = FMath::Max(0.f, -Shape) * 0.6f * Phrase;
-	}
-	if (VoiceAge < 0.25f)
-	{
-		// The real voice knows better how far the mouth opens.
-		Open = VoiceLevel * (0.45f + 0.55f * FMath::Clamp(Open * 1.6f, 0.f, 1.f));
-	}
-	Goal[JawOpen] += Open;
-	Goal[LipsRound] += Round;
-	Goal[LipsWide] += Wide;
+	Goal[JawOpen] += Lips.Open;
+	Goal[LipsRound] += Lips.Round;
+	Goal[LipsWide] += Lips.Wide;
 	// Nobody talks with the mouth alone: brows mark what matters, a smile gives way to the words.
 	Goal[BrowUp] += 0.35f * FMath::Max(0.f, FMath::PerlinNoise1D(SpeakClock * 0.9f + Habit * 5.f));
-	Goal[Smile] *= 1.f - 0.4f * Open;
+	Goal[Smile] *= 1.f - 0.4f * Lips.Open;
 }
 
 void UBCFaceComponent::GetExpression(EBCEmotion Emotion, float (&Out)[Count]) const
@@ -147,14 +76,12 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	VoiceAge += DeltaTime;
 	const ABCCharacter* Person = Cast<ABCCharacter>(GetOwner());
 	USkeletalMeshComponent* Mesh = Person ? Person->GetAppearance()->GetFaceMesh() : nullptr;
 	if (!Mesh || GetNetMode() == NM_DedicatedServer || !Mesh->WasRecentlyRendered(0.3f))
 	{
 		// Unseen, but the line goes on.
-		SpeakLeft = FMath::Max(0.f, SpeakLeft - DeltaTime);
-		LineTime += DeltaTime;
+		Lips.Tick(DeltaTime, FMath::Max(0.f, Habit));
 		return;
 	}
 	if (Habit < 0.f)
@@ -204,7 +131,7 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 		Goal[Frown] += 0.05f * FMath::Max(0.f, FMath::PerlinNoise1D(Now * 0.23f + Habit * 53.f));
 	}
 
-	if (SpeakLeft > 0.f && !bDead && !bAsleep)
+	if (Lips.IsSpeaking() && !bDead && !bAsleep)
 	{
 		Talk(DeltaTime, Goal);
 	}
@@ -223,7 +150,7 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 		if (NextBlink <= 0.f)
 		{
 			// Now and then twice in a row; rarely over the sights of a gun.
-			NextBlink = FMath::FRand() < 0.12f ? 0.28f : Person->IsAimingNow() ? FMath::FRandRange(4.f, 9.f) : SpeakLeft > 0.f ? FMath::FRandRange(1.2f, 4.f) : FMath::FRandRange(1.8f, 6.f);
+			NextBlink = FMath::FRand() < 0.12f ? 0.28f : Person->IsAimingNow() ? FMath::FRandRange(4.f, 9.f) : Lips.IsSpeaking() ? FMath::FRandRange(1.2f, 4.f) : FMath::FRandRange(1.8f, 6.f);
 			BlinkTime = 0.f;
 		}
 		if (BlinkTime >= 0.f)

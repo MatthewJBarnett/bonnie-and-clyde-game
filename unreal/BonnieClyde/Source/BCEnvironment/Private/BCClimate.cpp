@@ -92,8 +92,9 @@ namespace
 	{
 		// Written without FTimespan so that it stays a plain calculation: days since 1 March 1932.
 		static const int32 Lengths[12] = {31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28};
-		int32 Left = FMath::Max(Day, 0);
-		int32 Year = 1932;
+		// Counted from 1 March 1928, because the story begins in 1930.
+		int32 Left = FMath::Max(Day + 1461, 0);
+		int32 Year = 1928;
 		int32 Month = 3;
 		while (true)
 		{
@@ -139,13 +140,13 @@ double BCClimate::Dice(uint32 Seed, uint32 A, uint32 B, uint32 C)
 	return ClimateHash(Seed, A, B, C) / 4294967296.0;
 }
 
-void BCClimate::AddFronts(uint32 Seed, int32 Day, TArray<FBCPlannedFront>& Out)
+void BCClimate::AddFronts(uint32 Seed, int32 Day, TArray<FBCPlannedFront>& Out, int32 DateShift)
 {
 	if (Day < 0)
 	{
 		return;
 	}
-	const FDateTime Date = DateOf(Day);
+	const FDateTime Date = DateOf(Day + DateShift);
 	const int32 Month = Date.GetMonth() - 1;
 	FDraw Draw{Seed, static_cast<uint32>(Day)};
 	int32 Count = 0;
@@ -290,11 +291,11 @@ double FBCFrontNow::Strength(double AtX, double AtY) const
 	return Power * BCClimate::Smooth(From, Full, Distance) * BCClimate::Smooth(Depth, Depth - Tail, Distance) * BCClimate::Smooth(HalfWidth, HalfWidth - 320.0, Side);
 }
 
-void BCClimate::Sample(uint32 Seed, double Hours, double X, double Y, const TArray<FBCFrontNow>& Fronts, const FBCForcedNow& Forced, FBCWeatherResult& Out)
+void BCClimate::Sample(uint32 Seed, double Hours, double X, double Y, const TArray<FBCFrontNow>& Fronts, const FBCForcedNow& Forced, FBCWeatherResult& Out, int32 DateShift)
 {
 	const int32 Day = FMath::FloorToInt32(Hours / 24.0);
 	const double Hour = Hours - Day * 24.0;
-	const int32 Month = DateOf(Day).GetMonth() - 1;
+	const int32 Month = DateOf(Day + DateShift).GetMonth() - 1;
 	const double Plains = PlainsAt(X, Y);
 	Out.Plains = Plains;
 

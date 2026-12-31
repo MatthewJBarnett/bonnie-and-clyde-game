@@ -10,7 +10,12 @@ class UBCOnlineSubsystem;
  *   -BCBot                            walk about    -BCNet=lag,loss,jitter     spoil what this machine sends
  *   -BCDropAt=60 -BCDropFor=12        line dead     -BCLeaveAt=90              leave politely
  *   -BCCrashAt=90                     end the program without a word           -BCQuitAt=300
- *   -BCOrders=file                   lines added to this file are carried out: console commands, or "drop 12"
+ *   -BCOrders=file                   lines added to this file are carried out: console commands, or one of these
+ *      drop 12        the line is dead both ways for 12 seconds      find       joins the first game that is open to the home network
+ *      wheel          the host sits down in a new car and drives     horn       the host holds the horn of that car for a second
+ *      wanted 3       the police want the host                       leavecar   the host gets out
+ *   -BCJoin=LAN                      the same as the order "find"
+ *   -BCVersion=text                  pretends to be another version (BCOnline::GetVersion)
  * Every five seconds a line "BCSOAK {json}" goes to the log.
  */
 class FBCSoak
@@ -26,7 +31,11 @@ private:
 
 	void Drive(float DeltaSeconds);
 	void ReadOrders();
-	void SpoilLine(int32 Lag, int32 Loss, int32 Jitter);
+	void SpoilLine(int32 Lag, int32 Loss, int32 Jitter, bool bDead);
+	/** False when it is no order of ours. */
+	bool CarryOut(const FString& Order);
+	/** A new world: counts it, and listens for what everybody has to hear. */
+	void WatchWorld();
 	void Report();
 
 	/** We are owned by it. */
@@ -53,6 +62,16 @@ private:
 	double NextNet = 0.0;
 	FRotator Heading = FRotator::ZeroRotator;
 	bool bDropped = false;
+	bool bFinding = false;
+	double NextFind = 0.0;
+	double HornUntil = 0.0;
+	TWeakObjectPtr<class APawn> Car;
+
+	/** How many worlds this program has opened: a short break of the line must not add one. */
+	TWeakObjectPtr<const class UWorld> LastWorld;
+	int32 Worlds = 0;
+	/** Horns heard here. Shared with the listener, which may outlive us. */
+	TSharedRef<int32> Horns = MakeShared<int32>(0);
 
 	/** Rubber-banding: jumps of our own character that no walking explains. */
 	TWeakObjectPtr<class APawn> LastPawn;

@@ -1539,7 +1539,7 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&Fo
 	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
 	const float Slowing = (LastSpeed - Frame->Speed) / FMath::Max(Frame->DeltaTime, 0.001f);
 	LastSpeed = Frame->Speed;
-	const bool bHold = Frame->Mode == EBCPoseMode::Ground && Frame->bNear && FootWeight > 0.5f && (!Frame->bMoving || (Frame->Speed < 110.f && (Slowing > 200.f || (bStopping && Slowing > -50.f))));
+	const bool bHold = Frame->Mode == EBCPoseMode::Ground && Frame->bNear && FootWeight > 0.5f && (!Frame->bMoving || (Frame->Speed < 230.f && (Slowing > 200.f || (bStopping && Slowing > -50.f))));
 	if (bHold && !bStopping)
 	{
 		// A foot that is in the air goes on to where it belongs.

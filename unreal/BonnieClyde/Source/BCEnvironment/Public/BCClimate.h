@@ -119,11 +119,12 @@ namespace BCClimate
 	}
 
 	BCENVIRONMENT_API const FBCAir& Preset(EBCWeather Kind);
+	/** Day and Hours are lived. DateShift: days by which the calendar differs from them, for the season; it waits for the story and begins in 1930. */
 	/** The fronts born on one day. Append those of the day before as well: they may still be crossing. */
-	BCENVIRONMENT_API void AddFronts(uint32 Seed, int32 Day, TArray<FBCPlannedFront>& Out);
+	BCENVIRONMENT_API void AddFronts(uint32 Seed, int32 Day, TArray<FBCPlannedFront>& Out, int32 DateShift = 0);
 	/** Weight 0 to 1 scales its power. TimeScale: game seconds per second. False when it is not there. */
 	BCENVIRONMENT_API bool Locate(const FBCPlannedFront& Front, double Hours, double TimeScale, FBCFrontNow& Out);
-	BCENVIRONMENT_API void Sample(uint32 Seed, double Hours, double X, double Y, const TArray<FBCFrontNow>& Fronts, const FBCForcedNow& Forced, FBCWeatherResult& Out);
+	BCENVIRONMENT_API void Sample(uint32 Seed, double Hours, double X, double Y, const TArray<FBCFrontNow>& Fronts, const FBCForcedNow& Forced, FBCWeatherResult& Out, int32 DateShift = 0);
 	/** A number from 0 to 1 that depends only on its arguments. */
 	BCENVIRONMENT_API double Dice(uint32 Seed, uint32 A, uint32 B = 0, uint32 C = 0);
 	/** Total light taken away per metre by haze and everything in the air. */

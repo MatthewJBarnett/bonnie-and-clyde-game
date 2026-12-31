@@ -67,6 +67,30 @@ void UBCAnimInstance::NotifyHit(const FVector& From, float Amount)
 	LandDip = FMath::Max(LandDip, 0.28f * Strength);
 }
 
+void UBCAnimInstance::NotifyVoice(AActor* Speaker, float Seconds)
+{
+	if (Speaker && Speaker != GetOwningActor())
+	{
+		Voice = Speaker;
+		VoiceUntil = GetWorld()->GetTimeSeconds() + Seconds + 0.4;
+	}
+}
+
+void UBCAnimInstance::NotifyBang(const FVector& Where, float Strength)
+{
+	if (Frame->Stance != EBCHoldStance::None || Frame->bAiming)
+	{
+		return;
+	}
+	// The third shot in a row frightens less than the first.
+	const double Now = GetWorld()->GetTimeSeconds();
+	const float Used = FMath::Clamp(1.f - static_cast<float>(Now - LastBang) / 6.f, 0.f, 1.f);
+	LastBang = Now;
+	BangStrength = Strength * (1.f - 0.75f * Used);
+	BangWaits = FMath::FRandRange(0.07f, 0.17f);
+	BangAt = Where;
+}
+
 void UBCAnimInstance::NotifyLanded(float FallSpeed)
 {
 	LandDip = FMath::Max(LandDip, FMath::Clamp(FallSpeed / 900.f, 0.f, 1.f));
@@ -190,6 +214,17 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Recoil = FMath::Min(1.5f, Recoil + Person->TakeRecoilPose());
 	Recoil = FMath::FInterpTo(Recoil, 0.f, DeltaSeconds, 13.f);
 	F.Recoil = Recoil;
+	if (BangWaits >= 0.f)
+	{
+		BangWaits -= DeltaSeconds;
+		if (BangWaits < 0.f && F.Mode == EBCPoseMode::Ground)
+		{
+			// Away from it, and the knees give.
+			const FVector Off = Person->GetActorTransform().InverseTransformVectorNoScale((Person->GetActorLocation() - BangAt).GetSafeNormal2D());
+			HitSpeed += FVector2D(Off.X, Off.Y) * (75.f * BangStrength);
+			LandDip = FMath::Max(LandDip, 0.2f * BangStrength);
+		}
+	}
 	const float Step = FMath::Min(DeltaSeconds, 1.f / 30.f);
 	HitSpeed += (HitLean * -130.f - HitSpeed * 13.f) * Step;
 	HitLean += HitSpeed * Step;
@@ -451,6 +486,13 @@ void UBCAnimInstance::FindGaze(const ABCCharacter& Person, float DeltaSeconds)
 	}
 
 	const AActor* Target = Person.GetGazeTarget();
+	if (!Target && !F.bAiming && F.Speed < 250.f && F.bNear && GetWorld()->GetTimeSeconds() < VoiceUntil)
+	{
+		// Only as far as a neck turns: nobody listens over the shoulder for long.
+		const AActor* Other = Voice.Get();
+		const FVector Way = Other ? (Other->GetActorLocation() - Eyes).GetSafeNormal2D() : FVector::ZeroVector;
+		Target = FVector::DotProduct(Way, Person.GetActorForwardVector()) > -0.2 ? Other : nullptr;
+	}
 	const bool bPlayer = Cast<APlayerController>(Person.GetController()) || Person.IsPlayerControlled();
 	if (!Target && !bPlayer && F.bNear && !F.bAiming)
 	{

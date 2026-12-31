@@ -205,6 +205,11 @@ bool FBCRadioProgramme::Fits(const UObject* Context, const FBCRadioScript& Scrip
 		return false;
 	}
 	const FDateTime Date = Game->GetDate();
+	if (Game->GetDateDay() < 0 && (Script.From.IsEmpty() || Script.Before.IsEmpty()))
+	{
+		// 1930: only what was written for it. All other scripts speak of 1932 and later.
+		return false;
+	}
 	const FString Today = FString::Printf(TEXT("%04d-%02d-%02d"), Date.GetYear(), Date.GetMonth(), Date.GetDay());
 	if ((!Script.From.IsEmpty() && Today.Compare(Script.From) < 0) || (!Script.Before.IsEmpty() && Today.Compare(Script.Before) >= 0))
 	{

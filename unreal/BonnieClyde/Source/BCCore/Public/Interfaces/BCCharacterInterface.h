@@ -185,6 +185,10 @@ public:
 	virtual void SpeakLine(const FString& Line, float Seconds) { Speak(Seconds); }
 	/** Loudness of the voice now, 0 to 1, from whoever plays it; ask again at least ten times a second. Without it the mouth moves by itself. */
 	virtual void SetVoiceLevel(float Level) {}
+	/** Somebody beside them speaks for so long: head and eyes turn there when nothing else holds them. */
+	virtual void NoticeVoice(AActor* Speaker, float Seconds) {}
+	/** A shot, an explosion or a horn that they did not expect. 1 is right beside the ear. */
+	virtual void NoticeBang(const FVector& Where, float Strength) {}
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

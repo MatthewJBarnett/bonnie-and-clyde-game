@@ -182,13 +182,14 @@ bool UBCTitleShot::Begin(APlayerController& Player)
 
 	DayWas = State->Day;
 	HourWas = State->Hour;
+	DatesWere = State->GetDateMarks();
 	ScaleWas = State->TimeScale;
 	// The sun rises at another hour on another day, so the day comes first.
-	State->SetClock(Plan.Day, 6.f);
+	State->SetClock(Plan.Day, 6.f, true);
 	float Rise = 5.6f;
 	float Set = 19.3f;
 	Sky->GetSunTimes(Rise, Set);
-	State->SetClock(Plan.Day, Rise + static_cast<float>(Plan.AfterSunrise));
+	State->SetClock(Plan.Day, Rise + static_cast<float>(Plan.AfterSunrise), true);
 	State->SetTimeScale(static_cast<float>(Plan.Clock));
 	if (IBCEnvironmentInterface* Weather = IBCEnvironmentInterface::Get(this))
 	{
@@ -230,7 +231,8 @@ void UBCTitleShot::End()
 	Hidden.Reset();
 	if (ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
 	{
-		State->SetClock(DayWas, HourWas);
+		State->SetClock(DayWas, HourWas, true);
+		State->SetDateMarks(DatesWere);
 		State->SetTimeScale(ScaleWas);
 	}
 	if (IBCEnvironmentInterface* Weather = IBCEnvironmentInterface::Get(this))

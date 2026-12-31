@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 WHAT="${1:-everything}"; BAD=0
-export UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
+export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 say() { printf '\n== %s  (%s)\n' "$*" "$(date +%H:%M)"; }
 need() { if [ "$1" = yes ]; then echo "ok       $2"; else echo "MISSING  $2"; BAD=1; fi; }
 yes_if() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
@@ -54,12 +54,14 @@ if ! Scripts/build.sh code; then
 fi
 # In the full editor and not as a commandlet: the step for people and traffic needs it. A crash costs one start; finished pieces are kept.
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
-if [ ! -f "$DONE" ] || [ "${ASSETS:-}" = again ]; then
+# What the assets were made from: the steps and the art. After a `git pull` with something new they are made again; what did not change is kept.
+FROM="$(git rev-parse HEAD:./Content/Python 2>/dev/null) $(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
+if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again. An hour or two the first time; please leave its window alone"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
 		BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
-		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; touch "$DONE"; break; fi
+		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi
 		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
 	done
 fi

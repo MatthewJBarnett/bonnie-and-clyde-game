@@ -285,6 +285,8 @@ public:
 	virtual void Speak(float Seconds) override;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVoiceLevel(float Level) override;
+	virtual void NoticeVoice(AActor* Speaker, float Seconds) override;
+	virtual void NoticeBang(const FVector& Where, float Strength) override;
 
 	// ---- IBCCombatPawnInterface
 	virtual bool GetCoverInfo(FBCCoverInfo& Out) const override;

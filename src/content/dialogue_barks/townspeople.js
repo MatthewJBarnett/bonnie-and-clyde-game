@@ -51,8 +51,9 @@ I can hear the music in Deep Ellum from my bedroom.
 > gossip town:west_dallas
 The city won't give us running water, because we live outside the city limits.
 The dust from the cement plant gets all over my washing.
-There are two policemen in that bakery truck. They're watching the Barrows' house.
 When the river floods, everybody here helps to carry the furniture out.
+> gossip town:west_dallas from:1932-09
+There are two policemen in that bakery truck. They're watching the Barrows' house.
 > gossip town:joplin
 The hills here are so steep that my legs ache every night.
 My father and my brother both died in the mine, so I sell hats instead.

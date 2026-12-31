@@ -82,7 +82,7 @@ public:
 	virtual void SetEncountersBlocked(FName Source, bool bBlocked) = 0;
 	/** Any machine: day of the calendar on which the next chapter opens, when it is only the date that is missing. INDEX_NONE: nothing to wait for. */
 	virtual int32 GetNextStoryDay() const { return INDEX_NONE; }
-	/** The chapters of 1930 and the very last one lie outside the calendar. While one of them is next, this is its date and the clock shows it. Else empty. */
+	/** The very last chapter lies outside the calendar. While it is next, this is its date and the clock shows it. Else empty. */
 	virtual FString GetRememberedDate() const { return FString(); }
 	/** Any machine, while the calendar waits for a chapter: which one, and how to start it. Else empty. */
 	virtual FString GetDateNote() const { return FString(); }

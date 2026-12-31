@@ -28,6 +28,27 @@ namespace
 	constexpr float HardBraking = 620.f;
 	constexpr int32 ParkedKey = 100000;
 
+	/** Not on the road before it was built. Every machine has the same date, so a parked car is the same for everybody. */
+	bool IsBuilt(const UWorld* World, FName Model)
+	{
+		// Days since 1 March 1932.
+		static const TPair<const TCHAR*, int32> Since[] = {
+			TPair<const TCHAR*, int32>(TEXT("buick_roadster"), -500), TPair<const TCHAR*, int32>(TEXT("chevrolet_confederate"), -80), TPair<const TCHAR*, int32>(TEXT("ford_v8_sedan"), 30),
+			TPair<const TCHAR*, int32>(TEXT("plymouth"), 0), TPair<const TCHAR*, int32>(TEXT("packard"), 0) };
+		const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
+		if (Calendar)
+		{
+			for (const TPair<const TCHAR*, int32>& Entry : Since)
+			{
+				if (Model == Entry.Key)
+				{
+					return Calendar->GetDateDay() >= Entry.Value;
+				}
+			}
+		}
+		return true;
+	}
+
 	uint16 StampOf(double Seconds)
 	{
 		return static_cast<uint16>(static_cast<uint64>(FMath::Max(Seconds, 0.0) * 50.0) & 0xFFFF);
@@ -207,12 +228,12 @@ bool UBCTrafficSubsystem::AddCar(int32 Lane, float Distance)
 	double Total = 0.0;
 	for (const FBCTrafficModel& Model : Asset->Vehicles)
 	{
-		Total += Model.Share[Axis];
+		Total += IsBuilt(GetWorld(), Model.Id) ? Model.Share[Axis] : 0.0;
 	}
 	double Aim = BCAI::Hash01(Car.Seed, 1) * Total;
 	for (int32 Index = 0; Index < Asset->Vehicles.Num(); ++Index)
 	{
-		Aim -= Asset->Vehicles[Index].Share[Axis];
+		Aim -= IsBuilt(GetWorld(), Asset->Vehicles[Index].Id) ? Asset->Vehicles[Index].Share[Axis] : 0.0;
 		if (Aim < 0.0)
 		{
 			Car.Model = Index;
@@ -883,13 +904,13 @@ void UBCTrafficSubsystem::Drive(float DeltaTime)
 // ---- becoming real
 
 /** What stands at the kerb: anything but a bus. */
-static int32 ParkedModelOf(const UBCPopulationAsset& Asset, uint32 Seed)
+static int32 ParkedModelOf(const UWorld* World, const UBCPopulationAsset& Asset, uint32 Seed)
 {
 	int32 Model = 0;
-	for (uint32 Try = 0; Try < 5; ++Try)
+	for (uint32 Try = 0; Try < 12; ++Try)
 	{
 		Model = static_cast<int32>(BCAI::Hash(Seed, 7 + Try * 100) % Asset.Vehicles.Num());
-		if (Asset.Vehicles[Model].HalfSize.X < 270.0)
+		if (Asset.Vehicles[Model].HalfSize.X < 270.0 && IsBuilt(World, Asset.Vehicles[Model].Id))
 		{
 			break;
 		}
@@ -1045,7 +1066,7 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 		return;
 	}
 	FBCVehicleSpawn Spawn;
-	const FBCTrafficModel& Model = Asset->Vehicles[ParkedModelOf(*Asset, Parking.Seed)];
+	const FBCTrafficModel& Model = Asset->Vehicles[ParkedModelOf(GetWorld(), *Asset, Parking.Seed)];
 	Spawn.Model = Model.Id;
 	Spawn.Paint = PaintOf(Model, static_cast<uint8>(BCAI::Hash(Parking.Seed, 8) & 0xFF));
 	Spawn.Transform = OriginOf(Model, Parking.Transform);
@@ -1090,7 +1111,7 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 		}
 		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Vehicle);
 		const FBCParkingSpot& Parking = GetGraph()->GetParking()[Spot];
-		const FVector Stood = OriginOf(GetAsset()->Vehicles[ParkedModelOf(*GetAsset(), Parking.Seed)], Parking.Transform).GetLocation();
+		const FVector Stood = OriginOf(GetAsset()->Vehicles[ParkedModelOf(GetWorld(), *GetAsset(), Parking.Seed)], Parking.Transform).GetLocation();
 		const bool bUntouched = Vehicle && FVector::Dist2D(Vehicle->GetActorLocation(), Stood) < 80.0 && Car && !Car->GetOccupant(0);
 		FBCVehicleReadout Readout;
 		if (bUntouched)
@@ -1673,7 +1694,7 @@ void UBCTrafficSubsystem::UpdateVisuals(float DeltaTime)
 		}
 		FBCCarView& View = Views.AddDefaulted_GetRef();
 		View.Key = ParkedKey + Spot;
-		View.Model = ParkedModelOf(*Asset, Parking[Spot].Seed);
+		View.Model = ParkedModelOf(GetWorld(), *Asset, Parking[Spot].Seed);
 		View.Paint = static_cast<uint8>(BCAI::Hash(Parking[Spot].Seed, 8) & 0xFF);
 		View.bParked = true;
 		View.Transform = Parking[Spot].Transform;

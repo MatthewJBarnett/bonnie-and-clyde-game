@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BCLipSync.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "BCFaceComponent.generated.h"
@@ -32,26 +33,13 @@ public:
 private:
 	enum EMorph { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide, Count };
 
-	/** One position of the mouth in a spoken line. */
-	struct FMouth
-	{
-		float Time = 0.f;
-		float Open = 0.f;
-		float Round = 0.f;
-		float Wide = 0.f;
-	};
-
 	void GetExpression(EBCEmotion Emotion, float (&Out)[Count]) const;
 	/** Adds the speaking mouth to the goals. */
 	void Talk(float DeltaTime, float (&Goal)[Count]);
 
 	TWeakObjectPtr<USkeletalMeshComponent> LastMesh;
-	/** Empty when nobody told the words. */
-	TArray<FMouth> Mouths;
-	int32 MouthAt = 0;
-	float LineTime = 0.f;
-	float VoiceLevel = 0.f;
-	float VoiceAge = 100.f;
+	/** The same mouth as that of the townspeople. */
+	FBCLipSync Lips;
 	/** Different for everybody, so that a group does not blink in step. */
 	float Habit = -1.f;
 	float Values[Count];
@@ -61,6 +49,5 @@ private:
 	float NextBlink = 2.f;
 	float BlinkTime = -1.f;
 	float NextGlance = 1.f;
-	float SpeakLeft = 0.f;
 	float SpeakClock = 0.f;
 };

@@ -11,8 +11,10 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 {
@@ -132,6 +134,10 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
+	if (First.Free > 20.f && First.Lines >= 2 && SayWhatElse())
+	{
+		return;
+	}
 	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people do what you want if you only aim at them.")))
 	{
 		return;
@@ -157,6 +163,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		First.Told = World;
 		First.Lines = 0;
 		First.Played = 0.f;
+		First.Jobs.Reset();
 	}
 	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
 	const bool bOpened = Work && Work->IsMissionDone(TEXT("gv_opening"));
@@ -201,6 +208,102 @@ bool UBCUISubsystem::SayWhereWorkIs()
 	}
 	First.Rest = 12.f;
 	return true;
+}
+
+bool UBCUISubsystem::SayWhatElse()
+{
+	const UWorld* World = GetPlayWorld();
+	const UBCDataSubsystem* Data = BCTestMap::IsTownGame(World) && !GIsAutomationTesting ? UBCDataSubsystem::Get(World) : nullptr;
+	const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
+	if (!Bank || !Work || GetSetting(TEXT("hud.hints"), 1.f) < 0.5f)
+	{
+		return false;
+	}
+	const auto Tell = [this](const TCHAR* Id, const TCHAR* Text)
+	{
+		if (UBCUISettings::Get()->WasHintSeen(Id))
+		{
+			return false;
+		}
+		PutHint(Id, Text, 9.f);
+		// The next one after they have had time to do something about this one.
+		First.Rest = 45.f;
+		return true;
+	};
+	const auto Flag = [this, Data](const TCHAR* Place)
+	{
+		FVector Already;
+		const FBCLocation* Spot = Data->FindLocation(Place);
+		if (Spot && !GetWaypoint(Already))
+		{
+			SetWaypoint(Spot->Position);
+		}
+	};
+	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
+	{
+		if (Tell(TEXT("gv_shops"), TEXT("Every shop on Main Street has a till with money in it. Go in, point your gun at the clerk with {Aim}, then hold {Interact} at the till. You can also just buy things.")))
+		{
+			return true;
+		}
+		const bool bFriendHere = Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) < 8000.0; });
+		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door sees the police first.")))
+		{
+			return true;
+		}
+		if (const UBCVehicleServiceBase* Garage = UBCVehicleServiceBase::Get(World))
+		{
+			TArray<APawn*> Cars;
+			Garage->GetVehicles(Cars);
+			for (const APawn* Car : Cars)
+			{
+				const IBCVehicleInterface* Seen = Cast<IBCVehicleInterface>(Car);
+				if (!Seen || FVector::Dist2D(Car->GetActorLocation(), Hud.Place) > 12000.0)
+				{
+					continue;
+				}
+				FBCVehicleReadout What;
+				Seen->GetReadout(What);
+				if (What.Model == TEXT("packard") && Tell(TEXT("gv_car"), TEXT("The big Packard on Main Street is not yours, but it is faster than your Ford and worth a lot of money. Stealing it is a crime, so first make sure that nobody is looking.")))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
+	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : TArray<FBCItemStack>())
+	{
+		FBCItemInfo What;
+		if (Economy->GetItemInfo(Stack.Item, What) && What.Kind == EBCItemKind::Valuable && Tell(TEXT("gv_sell"), TEXT("You have things that you can sell. Tully Banks at the scrap yard in West Dallas buys stolen goods and cars. {Map} shows where it is.")))
+		{
+			Flag(TEXT("west_dallas_scrap"));
+			return true;
+		}
+	}
+	// One job after the other, the big one first. Said once in each game, also to those who know all the rest.
+	const FName Big = BCTestMap::GetSliceMission(World);
+	if (First.Free > 60.f || Work->IsMissionDone(Big))
+	{
+		for (const FBCUIMarker& Job : Hud.Markers)
+		{
+			if (Job.Kind != TEXT("mission_side") || Job.Id == Big || Job.Label.IsEmpty() || First.Jobs.Contains(Job.Id))
+			{
+				continue;
+			}
+			First.Jobs.Add(Job.Id);
+			FVector Already;
+			if (!GetWaypoint(Already))
+			{
+				SetWaypoint(Job.Position);
+			}
+			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It is called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
+			First.Rest = 90.f;
+			return true;
+		}
+	}
+	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("The back room of the Barrow filling station in West Dallas belongs to you. You can sleep there, change your clothes and leave your money."));
 }
 
 bool UBCUISubsystem::IsWithinSenses(const AActor* Friend, double Earshot) const

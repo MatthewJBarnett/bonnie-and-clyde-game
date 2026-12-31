@@ -164,15 +164,24 @@ double UBCEnvironmentComponent::GetTimeScale() const
 	return State ? static_cast<double>(State->TimeScale) : 60.0;
 }
 
+int32 UBCEnvironmentComponent::GetDateShift(double Hours) const
+{
+	const ABCGameState* State = Cast<ABCGameState>(GetOwner());
+	const int32 Day = FMath::FloorToInt32(Hours / 24.0);
+	return State ? State->GetDateOfDay(Day) - Day : 0;
+}
+
 void UBCEnvironmentComponent::PlanFor(int32 Day) const
 {
-	if (PlanDay != Day || PlanSeed != Seed)
+	const int32 Shift = GetDateShift(Day * 24.0);
+	if (PlanDay != Day || PlanSeed != Seed || PlanShift != Shift)
 	{
 		PlanDay = Day;
 		PlanSeed = Seed;
+		PlanShift = Shift;
 		Plan.Reset();
-		BCClimate::AddFronts(Seed, Day - 1, Plan);
-		BCClimate::AddFronts(Seed, Day, Plan);
+		BCClimate::AddFronts(Seed, Day - 1, Plan, GetDateShift((Day - 1) * 24.0));
+		BCClimate::AddFronts(Seed, Day, Plan, Shift);
 	}
 }
 
@@ -268,7 +277,7 @@ const TArray<FBCFrontNow>& UBCEnvironmentComponent::GetActiveFronts() const
 void UBCEnvironmentComponent::SampleAir(const FVector& Location, FBCWeatherResult& Out) const
 {
 	const FMoment& This = Now();
-	BCClimate::Sample(Seed, GetHours(), Location.X / 100.0, Location.Y / 100.0, This.Fronts, This.Forced, Out);
+	BCClimate::Sample(Seed, GetHours(), Location.X / 100.0, Location.Y / 100.0, This.Fronts, This.Forced, Out, GetDateShift(GetHours()));
 }
 
 void UBCEnvironmentComponent::SampleGround(const FVector& Location, double& OutWet, double& OutSnow, double& OutDust) const
@@ -411,7 +420,7 @@ void UBCEnvironmentComponent::GetForecast(const FVector& Location, float Hours, 
 	{
 		FindFronts(Start + Ahead, StartSeconds + Ahead * 3600.0 / Scale, Fronts, ForcedThen);
 		FBCWeatherResult Result;
-		BCClimate::Sample(Seed, Start + Ahead, Location.X / 100.0, Location.Y / 100.0, Fronts, ForcedThen, Result);
+		BCClimate::Sample(Seed, Start + Ahead, Location.X / 100.0, Location.Y / 100.0, Fronts, ForcedThen, Result, GetDateShift(Start + Ahead));
 		if (Out.Num() == 0 || Out.Last().Kind != Result.Kind)
 		{
 			FBCForecastEntry& Entry = Out.AddDefaulted_GetRef();
@@ -613,6 +622,7 @@ void UBCEnvironmentComponent::TickGround(float DeltaTime)
 	{
 		const double Then = Hours - (Steps - 1 - Step) * Elapsed / Steps;
 		FindFronts(Then, Seconds, Fronts, ForcedThen);
+		const int32 Shift = GetDateShift(Then);
 		const double HourThen = Then - FMath::FloorToDouble(Then / 24.0) * 24.0;
 		const bool bLight = Steps == 1 ? bSunUp : HourThen > 6.5 && HourThen < 18.5;
 		for (int32 Cell = 0; Cell < Cells; ++Cell)
@@ -620,7 +630,7 @@ void UBCEnvironmentComponent::TickGround(float DeltaTime)
 			const double X = (Cell / GridSize - (GridSize - 1) * 0.5) * CellMetres;
 			const double Y = (Cell % GridSize - (GridSize - 1) * 0.5) * CellMetres;
 			FBCWeatherResult Result;
-			BCClimate::Sample(Seed, Then, X, Y, Fronts, ForcedThen, Result);
+			BCClimate::Sample(Seed, Then, X, Y, Fronts, ForcedThen, Result, Shift);
 			BCClimate::StepGround(ExactGround[Cell * 3], ExactGround[Cell * 3 + 1], ExactGround[Cell * 3 + 2], Result.Air, bLight, Minutes);
 		}
 	}

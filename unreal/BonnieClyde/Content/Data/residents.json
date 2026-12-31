@@ -23241,6 +23241,7 @@
   "family": [
    "bonnie"
   ],
+  "from": "1932-03",
   "favour": {
    "kind": "item",
    "item": "dress_cloth",
@@ -23484,6 +23485,7 @@
    "clyde",
    "buck"
   ],
+  "from": "1932-03",
   "favour": {
    "kind": "item",
    "item": "groceries",
@@ -23695,6 +23697,7 @@
    "clyde",
    "buck"
   ],
+  "from": "1932-03",
   "favour": {
    "kind": "item",
    "item": "tyre_kit",

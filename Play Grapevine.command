@@ -1,12 +1,15 @@
 #!/bin/bash
 # Double click in the Finder: plays Grapevine from the project, before there is an app. Works as soon as second_mac.sh or by_time.sh has made the assets, also while they go on.
 cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
-UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
+UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -x "$EDITOR" ] || { echo "Unreal was not found."; exit 1; }
 MAP=Content/Generated/Slice/L_Grapevine.umap
 if [ ! -f "$MAP" ]; then echo; echo "The town is not built yet. I will wait and start the game as soon as it is there. You can leave this window open."; fi
-while [ ! -f "$MAP" ]; do sleep 10; done
+while [ ! -f "$MAP" ]; do
+	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "Nothing is building the town at the moment, so waiting does not help. Please tell Claude: \"nothing is building the town\"."; exit 1; }
+	sleep 10
+done
 # The town first, then the ten main characters. After twenty minutes without them it starts all the same, with plain figures.
 FIRST=1
 for _ in $(seq 120); do

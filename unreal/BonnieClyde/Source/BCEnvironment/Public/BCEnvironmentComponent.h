@@ -158,4 +158,7 @@ private:
 	mutable TArray<FBCPlannedFront> Plan;
 	mutable int32 PlanDay = INDEX_NONE;
 	mutable uint32 PlanSeed = 0;
+	mutable int32 PlanShift = 0;
+	/** The calendar may stand still or begin in 1930; the season follows it. */
+	int32 GetDateShift(double Hours) const;
 };

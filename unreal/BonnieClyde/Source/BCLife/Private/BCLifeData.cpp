@@ -304,7 +304,8 @@ bool FBCLifeData::ReadResident(const FJsonObject& Json, FBCResidentData& Out) co
 			ReadLines(Pair.Value, Out.Lines.Add(FName(*FString(Pair.Key))));
 		}
 	}
-	Out.Arrives.FromDay = ReadDay(Json, TEXT("from"), 0);
+	// Without a date somebody has always lived here, also in 1930.
+	Out.Arrives.FromDay = ReadDay(Json, TEXT("from"), -100000);
 	if (Json.TryGetArrayField(TEXT("aliases"), Array))
 	{
 		for (const TSharedPtr<FJsonValue>& Alias : *Array)

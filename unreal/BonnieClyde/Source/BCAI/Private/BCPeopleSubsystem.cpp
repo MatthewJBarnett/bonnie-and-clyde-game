@@ -14,6 +14,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
@@ -398,6 +399,18 @@ void UBCPeopleSubsystem::NoticeVoice(AActor* Speaker, float Seconds)
 	{
 		Person->NoticeVoice(Listener, Seconds);
 	}
+	else if (IBCCharacterInterface* Partner = Cast<IBCCharacterInterface>(Speaker))
+	{
+		Partner->NoticeVoice(Listener, Seconds);
+	}
+	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	{
+		IBCCharacterInterface* Partner = *It != Speaker && FVector::DistSquared(It->GetActorLocation(), Where) < FMath::Square(550.0) ? Cast<IBCCharacterInterface>(*It) : nullptr;
+		if (Partner)
+		{
+			Partner->NoticeVoice(Speaker, Seconds);
+		}
+	}
 }
 
 void UBCPeopleSubsystem::Bang(const FVector& Where, float Reach, float Loud, const AActor* Source)
@@ -409,6 +422,19 @@ void UBCPeopleSubsystem::Bang(const FVector& Where, float Reach, float Loud, con
 		if (Away < Reach)
 		{
 			Person->NoticeBang(Where, Loud * FMath::Lerp(0.25f, 1.f, FMath::Square(1.f - Away / Reach)));
+		}
+	}
+	if (const AGameStateBase* State = GetWorld()->GetGameState())
+	{
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			APawn* Body = Player ? Player->GetPawn() : nullptr;
+			IBCCharacterInterface* Partner = Body && Body != Source ? Cast<IBCCharacterInterface>(Body) : nullptr;
+			const float Away = Partner ? static_cast<float>(FVector::Dist(Body->GetActorLocation(), Where)) : Reach;
+			if (Away < Reach)
+			{
+				Partner->NoticeBang(Where, Loud * FMath::Square(1.f - Away / Reach));
+			}
 		}
 	}
 }

@@ -91,9 +91,8 @@ bool UBCLifeSubsystem::IsOpen(const FBCGate& Gate) const
 
 bool UBCLifeSubsystem::IsHere(const FBCResidentState& Resident) const
 {
-	// In 1930 those are here who are here in March 1932. Their secrets, rumours and favours belong to 1932 and stay shut.
-	const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
-	return !LifeOf(Resident).bOffstage && Resident.Data->Arrives.IsOpen(Calendar ? FMath::Max(0, Calendar->GetDateDay()) : 0, MissionsDone);
+	// In 1930 all are here who came without a date. Their secrets, rumours and favours belong to 1932 and stay shut.
+	return !LifeOf(Resident).bOffstage && IsOpen(Resident.Data->Arrives);
 }
 
 const FBCResidentLife& UBCLifeSubsystem::LifeOf(const FBCResidentState& Resident) const

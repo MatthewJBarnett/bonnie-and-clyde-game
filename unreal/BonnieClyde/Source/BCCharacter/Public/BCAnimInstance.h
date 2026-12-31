@@ -29,6 +29,9 @@ public:
 	/** From is the way the blow travels, in actor space. */
 	void NotifyHit(const FVector& From, float Amount);
 	void NotifyLanded(float FallSpeed);
+	void NotifyVoice(AActor* Speaker, float Seconds);
+	/** A start: only for people with empty hands. Whoever holds a gun expects a shot. */
+	void NotifyBang(const FVector& Where, float Strength);
 	void NotifyGotUp();
 	FPoseSnapshot& EditRagdollPose() { return RagdollPose; }
 	/** Copies the pose once after NotifyGotUp. */
@@ -65,6 +68,13 @@ private:
 	int32 SeenSteps[2] = { 0, 0 };
 	TWeakObjectPtr<AActor> CuriousAbout;
 	float NextLookAround = 0.f;
+	/** Who speaks beside them, and until when it is worth a look. */
+	TWeakObjectPtr<AActor> Voice;
+	double VoiceUntil = 0.0;
+	float BangWaits = -1.f;
+	float BangStrength = 0.f;
+	FVector BangAt = FVector::ZeroVector;
+	double LastBang = -100.0;
 	/** The mesh whose hands were measured last. */
 	TWeakObjectPtr<const UObject> MeasuredMesh;
 	float LastYaw = 0.f;

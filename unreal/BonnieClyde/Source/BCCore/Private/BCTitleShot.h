@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BCGameFramework.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCTitleShot.generated.h"
 
@@ -74,6 +75,7 @@ private:
 	float HourWas = 9.f;
 	float ScaleWas = 60.f;
 	int32 DayWas = 0;
+	TArray<FBCDateMark> DatesWere;
 	int32 CarsMade = 0;
 	EKeeper Keeper = EKeeper::NotYet;
 	bool bRunning = false;

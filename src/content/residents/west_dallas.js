@@ -1,7 +1,7 @@
 // West Dallas, the river camps, the cement works. Format: _kit.js
 import {residents} from './_kit.js';
 export default residents(`
-emma_parker|Emma Parker|woman_town|46|f|parker_house|parker_house|loyal proud pious poor|essential base=70 family=bonnie
+emma_parker|Emma Parker|woman_town|46|f|parker_house|parker_house|loyal proud pious poor|essential base=70 family=bonnie from=1932-03
 @ Upright, fine-boned, darned lace collar, hands that never stop sewing. Bonnie's eyes, thirty years more tired.
 ~ 1 .9 Careful schoolroom grammar, breaks off when a car slows down.
 # A bricklayer's widow who moved to her parents' street in Cement City and sewed overalls to raise her children. Bonnie won spelling prizes there. Since 1932 she has kept a packed bag by the door.
@@ -29,7 +29,7 @@ y Clyde Barrow, I want you to bring my daughter home to me alive.
 ! lore search:parker_house | Behind the slat are Bonnie's school copybook, first prize for spelling, Cement City 1922, and every letter she has sent home. Somebody has cut off the postmarks so that no one can trace them.
 ? item dress_cloth 1 | Could you bring me a bolt of cloth from a store? I want to make Bonnie a dress. | It's blue. That is Bonnie's favorite color. Thank you.
 
-cumie_barrow|Cumie Barrow|woman_town|58|f|barrow_station|barrow_station|loyal pious proud poor stubborn|essential base=80 family=clyde,buck
+cumie_barrow|Cumie Barrow|woman_town|58|f|barrow_station|barrow_station|loyal pious proud poor stubborn|essential base=80 family=clyde,buck from=1932-03
 @ Weathered, spectacles, sun bonnet, a Bible with a telephone cord wrapped round it to keep it shut.
 ~ .92 .95 Plain, clipped, farm-bred. Love comes out as orders.
 # Raised seven children picking other people's cotton and living on a campground. Runs the family's telephone code: "red beans" means come tonight.
@@ -57,7 +57,7 @@ b Bonnie, please look after Clyde's bad foot. He won't tell you when it hurts.
 ! lore search:barrow_station | In Cumie's Bible are a bandage, a bill of sale for a mule, and a copy of her letter to the Governor. Clyde had two toes cut off to get out of prison work. Her letter got him paroled six days later.
 ? item groceries 1 | A family in the river camp has a new baby and no food, and the mother won't take charity. Bring me a basket of groceries, and I'll say it fell off a truck. | She didn't believe it fell off a truck, but she took it. Thank you.
 
-henry_barrow|Henry Barrow|worker|59|m|barrow_station|barrow_station|loyal poor kind secretive|essential base=75 family=clyde,buck
+henry_barrow|Henry Barrow|worker|59|m|barrow_station|barrow_station|loyal poor kind secretive|essential base=75 family=clyde,buck from=1932-03
 @ Lean, sun-cured, one gallus, hat pushed back, squints at every car as if reading its mind.
 ~ .82 .75 Long silences with a few words in.
 # Moved his house to West Dallas on a wagon, and lived under the wagon with his family until he could unload it. Sells gas to everybody, including the police who are hunting his sons.

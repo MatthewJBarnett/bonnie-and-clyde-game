@@ -193,6 +193,8 @@ private:
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */
 	void UpdateOpening();
+	/** The small game: what people in its towns have read about the crew before the first day. */
+	void TellTowns() const;
 	/** The calendar waits for the story. */
 	void UpdateDate();
 	/** The chapter that is being played, or the one that can be played next, on its day or later. */

@@ -110007,11 +110007,12 @@
   "kind": "story",
   "chapter": "1. West Dallas",
   "theme": "story",
-  "date": "January 1930",
+  "date": "10 January 1930",
   "giver": null,
   "auto": true,
   "requires": {
-   "missions": []
+   "missions": [],
+   "rememberedDay": -781
   },
   "blurb": "Bonnie Parker is nineteen and works as a waitress in Dallas. This evening she meets Clyde Barrow.",
   "setup": {
@@ -112106,13 +112107,14 @@
   "kind": "story",
   "chapter": "1. West Dallas",
   "theme": "story",
-  "date": "February 1930",
+  "date": "12 February 1930",
   "giver": null,
   "auto": true,
   "requires": {
    "missions": [
     "st_01_hot_chocolate"
-   ]
+   ],
+   "rememberedDay": -748
   },
   "blurb": "The police want to arrest Clyde for stealing cars. This morning they have found out that he is at Bonnie's house.",
   "setup": {
@@ -112796,13 +112798,14 @@
   "kind": "story",
   "chapter": "1. West Dallas",
   "theme": "story",
-  "date": "March 1930",
+  "date": "11 March 1930",
   "giver": null,
   "auto": true,
   "requires": {
    "missions": [
     "st_01b_good_cup"
-   ]
+   ],
+   "rememberedDay": -721
   },
   "blurb": "Clyde has been sentenced to two years. He asks Bonnie to bring a pistol into the jail, so that he can escape.",
   "setup": {

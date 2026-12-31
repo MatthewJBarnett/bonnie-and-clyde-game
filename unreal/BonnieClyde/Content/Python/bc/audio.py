@@ -273,7 +273,10 @@ def build():
         manifest = json.load(file)
     waves, stamps = import_waves(source, manifest)
     classes, shapes, spaces = build_classes(), build_shapes(manifest), build_spaces()
-    import_voices(source, classes, shapes)
+    try:
+        import_voices(source, classes, shapes)
+    except Exception as error:  # noqa: BLE001: without them people murmur, but the bank of all other sounds has to be made
+        unreal.log_error('audio: the recorded voices were not imported: %s' % error)
     fader, states = build_mixes(classes)
 
     entries = []

@@ -1984,7 +1984,7 @@ void UBCUISubsystem::GatherRoute()
 	}
 }
 
-void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date, const FString& Remembered)
+void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
 {
 	const UWorld* World = GetPlayWorld();
 	if (DayWorld.Get() != World || !bTitleDone || !Hud.bPlaying)
@@ -1992,25 +1992,25 @@ void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date, const FString& 
 		// A world that has just opened, or a saved game: that is not time that has passed.
 		DayWorld = World;
 		DayShown = bTitleDone && Hud.bPlaying ? Day : INDEX_NONE;
-		RememberedShown = Remembered;
 		return;
 	}
 	const int32 Passed = DayShown == INDEX_NONE ? 0 : Day - DayShown;
-	const bool bNow = !RememberedShown.IsEmpty() && Remembered.IsEmpty();
-	if (Passed < 2 && !bNow)
+	if (Passed < 2)
 	{
 		DayShown = Day;
-		RememberedShown = Remembered;
 		return;
 	}
 	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty())
 	{
-		// When there is nothing in front of it.
+		// When there is nothing in front of it. The title of a chapter says the date itself.
+		if (Hud.TitleLife > 0.f && Hud.TitleSub == Date)
+		{
+			DayShown = Day;
+		}
 		return;
 	}
 	DayShown = Day;
-	RememberedShown = Remembered;
-	ShowTitleCard(Date, bNow ? TEXT("Two years later") : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
+	ShowTitleCard(Date, Passed >= 700 && Passed < 760 ? FString(TEXT("Two years later. Clyde came home from prison four weeks ago.")) : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
 }
 
 void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
@@ -2029,17 +2029,16 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
-		const FString Remembered = Story ? Story->GetRememberedDate() : FString();
 		if (const FString Note = Story && State->IsDateWaiting() ? Story->GetDateNote() : FString(); !Note.IsEmpty())
 		{
 			// Said once; afterwards it stands in the journal.
 			ShowHint(TEXT("date_waits"), Note, 11.f, false);
 		}
-		if (!Remembered.IsEmpty())
+		if (const FString Outside = Story ? Story->GetRememberedDate() : FString(); !Outside.IsEmpty())
 		{
-			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Remembered, Date.GetHour(), Date.GetMinute() / 5 * 5);
+			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Outside, Date.GetHour(), Date.GetMinute() / 5 * 5);
 		}
-		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()), Remembered);
+		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()));
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{

@@ -5,9 +5,9 @@ Written from the code, not from play. Use it as a test script: do the left colum
 The app of `V1.md` opens this one. It has no story: steps 1 to 4 and 16 of the next table do not count here, 5 to 15 do, with these differences. Checked against the code on 30 December 2026, 23:45 UTC, not played.
 | # | Do | See | Differs because |
 |---|---|---|---|
-| 1 to 4 | Start a game, Begin a new story, choose somebody | Main Street in Grapevine across from the bank, Monday, 29 May 1933, a quarter past nine, $12, a revolver, two cars of your own at the curb. About three seconds after the character page closes a scene of half a minute: the date (29 May 1933), who you are, the bank, Knuckles and his gym; it can be skipped. Then two lines: go to Knuckles; the Ford. The flag on the map leads to the gym in Dallas. A saved game shows no scene | `FindTownStart`, `UpdateOpening`, `opening_grapevine.js`, `SayWhereWorkIs` |
-| | Go to Knuckles, now or later | He has the bank job until five in the afternoon, and does not send you away for the hour. A minute is an hour here: that is about eight minutes. After five he offers to wait for the morning | `IsMissionHour` |
-| 5 | Walk about | Encounters only of the kind that needs no other town. Two more jobs at the Dallas hotel, around five in the afternoon and nine in the evening | `[TownGame]`, `Offers` |
+| 1 to 4 | Start a game, Begin a new story, choose somebody | Main Street in Grapevine across from the bank, Monday, 29 May 1933, a quarter past nine, $12, a revolver, two cars of your own at the curb. About three seconds after the character page closes a scene of half a minute: the date (29 May 1933), who you are, the bank, Knuckles in front of the store; it can be skipped. Then two lines: go to Knuckles; the Ford. The flag on the map leads to the store. A saved game shows no scene | `FindTownStart`, `UpdateOpening`, `opening_grapevine.js`, `SayWhereWorkIs` |
+| | Go to Knuckles, now or later | He stands in front of the store in Grapevine and has the bank job at any hour | `side_banks.js` |
+| 5 | Walk about | Encounters only of the kind that needs no other town. Three more jobs in Dallas: at the newspaper in the morning, at the hotel in the afternoon, at the theatre in the evening | `[TownGame]`, `Offers` |
 | 6 | Buy something | Grapevine General Store, six to nine in the evening; Nell's in West Dallas the same | `shops.json` |
 | 7 | Take a car that is not yours | Not one of the two at the start: those are yours and never red | |
 | 10 to 11 | Let them call, get away | Only telephones of places that are on this map ring | `IsPlaceHere` |
@@ -15,6 +15,38 @@ The app of `V1.md` opens this one. It has no story: steps 1 to 4 and 16 of the n
 | 13, 14 | Be arrested | Always the Dallas station; there is no prison here. You come out of its front door, on foot | `NearestJail` |
 | | Die | You wake before the front door of the Dallas hospital, a part of the money is gone | `Respawn` |
 | 15 | Sleep in a hideout | The back room of the Barrow filling station in West Dallas is yours from the first minute: bed, clothes, stash. "Until there is news" refuses, because there is no story to wait for. No raids here | `ServerPlayers` |
+
+## The first twenty minutes of the Grapevine game
+Worked out from code and data on 31 December 2026 for a new game that begins on Monday, 29 May 1933 at a quarter past nine. A minute is an hour. Nothing here has been played; the map has to be built again first (`slice.py` has more places).
+
+**What there is on that day**
+| | Before | Now |
+|---|---|---|
+| Jobs that can really be had | 2: the bank, "The Outlaw Hour" (14 to 20 o'clock). "One Short" was listed, but it opens in November | 4: also "Five Thousand Dead" (Opal Reeves, 7 to 13 o'clock) and "The Woman in the Box" (Hazel Quinn at the theatre, 16 to 22) |
+| Meetings that can happen by themselves | 6 of 20 listed. The others need a later date, another state, or something that could not happen here | 16, and 6 that follow from them |
+| Meetings that answer what the players did (`rip_`) | 1 | 27 |
+| Shops with a till and a clerk on Main Street | 25, and nobody said so | 25, and a hint says how |
+| Somebody who buys stolen things | nobody | Tully Banks, scrap yard, West Dallas |
+| Guns to buy | a revolver in the store, a rifle at the hardware shops | also the gunsmith in Dallas |
+| A car worth stealing | whatever stands about | a Packard across the street, without its key |
+| Somebody who knows the player's name | nobody, ever | now and then, only for Clyde, Bonnie, Buck and Blanche. Most of them stare, a few go to a telephone |
+
+**Minute by minute**
+| Minute | Before: alone | Now: alone | Now: what the second player has |
+|---|---|---|---|
+| 0 to 1 | the scene, then two hints: Knuckles, the Ford | the same | is in the scene |
+| 1 to 3 | walk to Knuckles in front of the store, or nothing | after 20 s without a task: the hint about the tills | the hint how two rob a shop |
+| 3 to 5 | first meeting, if one fits | the Packard; first meeting; somebody may know you | drives the other car, or keeps watch |
+| 5 to 14 | the bank job, or shops without a word about them | the bank job, or shops, and a hint where to sell | a part in the job at every stage |
+| 14 to 16 | the share, then no word of what comes next | the next job is named and marked | the same job, or the shops |
+| 16 to 20 | the empty road to Dallas; only one job, and only in the afternoon | the road (1.6 km), one of three jobs in Dallas, scrap yard, guns, theatre, the bar in the evening; people who remember the robbery | the same |
+
+**The answer of the police, in stages** (`BCLaw`, unchanged): nobody saw it, nothing happens; somebody saw it and walks to a telephone; the town marshal comes, about a quarter of a minute after the call; deputies; state police. A small thing in front of a policeman gets one warning.
+
+**Still thin**
+- Nobody with a name lives in Grapevine except Abner Hobbs in the store. No policeman walks there before something happens.
+- Between two hints there are at least 45 seconds, and a meeting comes every two to three minutes. A pair that does not rob, talk or drive can still stand for two minutes with nothing new.
+- 36 more houses stand in Dallas and West Dallas than before (237 lots). If the pictures per second fall, take `hoover_camp` out of `STAGES` first, and `sm_bounty_dead_only` out of `[TownGame]`.
 
 ## Alone, with the story
 | # | Do | See, hear, understand | Who answers |

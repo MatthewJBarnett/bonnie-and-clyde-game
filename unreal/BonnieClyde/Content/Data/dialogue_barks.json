@@ -1090,9 +1090,7 @@
   "event": "idle",
   "lines": [
    "I've stood on this corner for eleven hours. The next man is late.",
-   "They have two V-8s and a machine gun. I came to work on a bicycle.",
-   "The city doesn't pay for our bullets, so I have to buy my own.",
-   "My little girl wanted to play Bonnie and Clyde in the yard. I told her no."
+   "The city doesn't pay for our bullets, so I have to buy my own."
   ]
  },
  {
@@ -1148,6 +1146,18 @@
   },
   "lines": [
    "Whenever I ask a question in West Dallas, people go indoors."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "idle.1933-05",
+  "base": "idle",
+  "when": {
+   "from": "1933-05"
+  },
+  "lines": [
+   "They have two V-8s and a machine gun. I came to work on a bicycle.",
+   "My little girl wanted to play Bonnie and Clyde in the yard. I told her no."
   ]
  },
  {
@@ -4432,8 +4442,19 @@
   "lines": [
    "The city won't give us running water, because we live outside the city limits.",
    "The dust from the cement plant gets all over my washing.",
-   "There are two policemen in that bakery truck. They're watching the Barrows' house.",
    "When the river floods, everybody here helps to carry the furniture out."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "gossip.west_dallas.1932-09",
+  "base": "gossip",
+  "when": {
+   "town": "west_dallas",
+   "from": "1932-09"
+  },
+  "lines": [
+   "There are two policemen in that bakery truck. They're watching the Barrows' house."
   ]
  },
  {

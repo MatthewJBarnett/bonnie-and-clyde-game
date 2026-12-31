@@ -1852,6 +1852,22 @@ void ABCCharacter::SetVoiceLevel(float Level)
 	Face->SetVoiceLevel(Level);
 }
 
+void ABCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
+{
+	if (UBCAnimInstance* Anim = GetBCAnim())
+	{
+		Anim->NotifyVoice(Speaker, Seconds);
+	}
+}
+
+void ABCCharacter::NoticeBang(const FVector& Where, float Strength)
+{
+	if (UBCAnimInstance* Anim = GetBCAnim())
+	{
+		Anim->NotifyBang(Where, Strength);
+	}
+}
+
 // ---------------------------------------------------------------- moving across the map
 
 void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Rotation)

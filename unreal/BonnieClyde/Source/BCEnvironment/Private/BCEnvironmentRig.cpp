@@ -655,6 +655,8 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	if (bFill)
 	{
 		MoonLight->SetWorldRotation(FRotator(-78.0, 35.0, 0.0));
+		// The next light of the moon turns at once, however small its step is.
+		HeldMoon = FVector::ZeroVector;
 		MoonLight->SetIntensity(static_cast<float>(Fill));
 	}
 	else if (MoonFade > 0.0)

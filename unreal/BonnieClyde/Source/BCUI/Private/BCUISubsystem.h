@@ -258,7 +258,7 @@ public:
 	/** What to print on a key: "E", "A", "LB". */
 	FString GetKeyLabel(FName InputAction) const;
 	/** After a long rest: the new date in the middle of the screen, and how long it was. */
-	void TellNewDate(int32 Day, const FString& Date, const FString& Remembered);
+	void TellNewDate(int32 Day, const FString& Date);
 	/** "{Aim} aims" with the key of this player. */
 	FString FillKeys(const FString& Text) const;
 	static FString GetKeyLabel(const FKey& Key);
@@ -360,9 +360,13 @@ private:
 		/** Seconds of play in this world, for the opening scene of Grapevine to begin before anything else is said. */
 		float Played = 0.f;
 		int32 Lines = 0;
+		/** Jobs that were pointed out in this world. */
+		TSet<FName> Jobs;
 	};
 	FFirstSteps First;
 	void GatherRoute();
+	/** The small game, when nothing goes on: what else can be done here. True when something was said. */
+	bool SayWhatElse();
 	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
 	void UpdatePlaceName(float DeltaTime);
 	void UpdateTimers(float DeltaTime);
@@ -467,7 +471,6 @@ private:
 	/** The last day this screen has shown, and whose world it was. */
 	TWeakObjectPtr<const UWorld> DayWorld;
 	int32 DayShown = INDEX_NONE;
-	FString RememberedShown;
 	bool bTitleShown = false;
 	bool bCastOffered = false;
 	bool bGamepad = false;

@@ -64,7 +64,9 @@ export const prop=(key,p,at)=>({key,type:'prop',prop:p,at});
 export const law=(key,at,x={})=>ped(key,'deputy',at,{faction:'police',behavior:'hostile',weapon:'revolver',...x});
 // The calendar: day 0 is 1 March 1932. A chapter opens on its own date, so the day is worked out from the card and the two can never disagree. A chapter dated before day 0 (1930) is a remembered prologue, outside the calendar: no afterDay.
 export const dayOf=date=>{const d=/\b\d{1,2} \w+ \d{4}$/.exec(date||''),n=d?Math.round((Date.parse(d[0]+' UTC')-Date.UTC(1932,2,1))/864e5):-1;return n>=0?n:undefined};
-export const mission=(chapter,id,title,date,after,m)=>({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date)}),...m});
+// The chapters of 1930 lie before the calendar, which begins on 1 March 1932: a negative day.
+const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-Date.UTC(1932,2,1))/864e5:0;return d<0?d:undefined};
+export const mission=(chapter,id,title,date,after,m)=>({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...m});
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};

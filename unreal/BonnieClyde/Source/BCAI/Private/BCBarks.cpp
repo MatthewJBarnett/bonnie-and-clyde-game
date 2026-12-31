@@ -9,6 +9,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"

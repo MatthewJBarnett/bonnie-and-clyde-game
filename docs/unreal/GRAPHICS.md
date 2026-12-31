@@ -229,6 +229,12 @@ What a Texas road in the middle of May shows: bluebonnets have gone to seed; Ind
 
 Next: the new trees planted in groups, along fences and creeks.
 
+**The eight trees, looked at** (`shots/art/trees2_sheet.jpg`, `shots/art/trees2_road.jpg`; Blender, bare ground, so they judge shape and grouping and nothing else). Against what a real Cross Timbers road shows:
+- Good: the two big post oaks fork low, have holes in the crown and stand well alone; the mesquite thicket is low and feathery; groups read as groups.
+- `tree_post_oak_crooked` is still something of a lollipop from far away: its lowest limb starts at two metres and the crown closes to one cap. `tree_elm_cedar` has too straight a stem. `tree_post_oak_thin` was the worst and got two low limbs; it now looks a little like a bonsai.
+- The cedars are right from thirty metres. Near by, their twigs read as broad leaves, because one blade stands for a whole finger of scales. Keep them behind the fence; a masked picture of cedar twigs would mend it.
+- Post oak leaves look a size too large within ten metres.
+
 ## Sheets on the walls of rooms
 Words `src/content/brands/walls.js`, printed by `assets-src/brands/walls.py`, hung by `sheets()` in `tools/worldgen/brands.py`; `art/brands_walls.jpg`. Two pages of 4096: `walls_a` is Grapevine, `walls_b` everybody else, so a room needs one. About 2,400 on the whole map, 110 in Grapevine. No light, no shadow, not drawn beyond 26 m. Photographs are our own townspeople and houses. Calendars carry the leaf of the month from January 1930 on. Not seen in Unreal: look at the bank, at a cafe, and at one calendar on two days of different months.
 

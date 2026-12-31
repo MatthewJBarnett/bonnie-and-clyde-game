@@ -1,7 +1,7 @@
 #include "BCGrowth.h"
 
 #include "UObject/Object.h"
-#include "UObject/WeakObjectPtr.h"
+#include "UObject/WeakObjectPtrTemplates.h"
 
 namespace
 {

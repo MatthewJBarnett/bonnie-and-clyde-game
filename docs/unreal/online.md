@@ -25,6 +25,8 @@ Hosting, joining, reconnecting, changing hosts, saving. **Written, not compiled.
 | Host leaves | "The host left. Another player takes over", and for the first guest "You are the host now. The game runs on your computer." The map loads once |
 
 ### Two computers in one house
+Ten steps for players: [two-macs.md](two-macs.md). While friends are in the game the screen stays on (`KeepAwake`), and macOS does not slow a host's window down (`LSAppNapIsDisabled`). A guest who took over without a goodbye goes back to the old host by itself only within four minutes; after that both are told that there are two games.
+
 The question goes to everybody, to each network this computer is in (cable and Wi-Fi), and to where friends were found before. The host's notice names an address to type if all that fails. **macOS 15 and later** ask each person once whether the game may use the local network; without a yes neither questions nor answers leave the Mac, and the host's Mac has to say yes too. So the host's game calls out once when it opens, while somebody sits there. The text of that question is in `Build/Mac/Resources/Info.Template.plist`. The app is signed for nobody, so a new build may be asked again (Apple, TN3179).
 
 ## Files

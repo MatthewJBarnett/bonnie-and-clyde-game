@@ -123,3 +123,7 @@ Project Settings, BC Missions (`UBCMissionSettings`): all numbers above, encount
 - BCAI: looks for `clyde bonnie buck blanche wd_jones raymond henry_methvin hamer`; `CommandMove` must reach places on roofs, in cellars and tunnels, or give up.
 - BCCharacter: clips `talk use pickup hands_up sit sleep dance cower crawl run die_back`.
 - Art: a booth, sandbags, haystack, organ and lion cage worthy of close-ups. The script makes plain ones.
+
+## Playing a finished mission again
+Journal, "Play this again" (host only, `journal.replay`). `UBCOnlineServiceBase::StartReplay` saves the game and opens a copy of the save with a section `replay` in it, guests included. A world with that section is never written to disk. `UBCMissionsComponent::UpdateReplay` waits for the crew (45 s at most), forgets the flags that this mission itself sets, puts the calendar on its day and starts it. Nothing is paid or remembered. When it is over or given up, `EndReplay` opens the game itself again from the disk, and `TakeReplayMedals` adds the medals and the best time; the ending stays the one of the story.
+If the host leaves in the middle, whoever takes over can finish the mission and is then told that the game itself is on the host's computer. Not compiled, not played. To test: alone; with a guest; giving up; leaving to the title page in the middle; money, date and flags before and after.

@@ -350,7 +350,7 @@ const dustCard={
   talk('hollis_finch',[
    ['hollis_finch','Gentlemen, the X-rays show that many of you are ill. I knew it and didn\'t tell you. I\'m going to read out the names.'],
    ['hollis_finch','Abbott, James. Second stage. I\'m sorry, James.'],
-   ['ruby_lamar','He read for two hours. The men were angry, but nobody touched him, and in the end he told each of them what could still be done.']]),
+   ['ruby_lamar','He read out every card. The men were angry, but nobody touched him, and in the end he told each of them what could still be done.']]),
   jump('opal'),
   tag('hand'),
   {type:'goto',at:'joplin_saloon',radius:8,onFoot:true,objective:'Take the cards to the men at the House of Lords',checkpoint:true,music:'sorrow',

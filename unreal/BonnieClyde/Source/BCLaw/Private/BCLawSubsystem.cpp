@@ -1375,7 +1375,7 @@ FBCOutlaw* UBCLawSubsystem::TargetFor(const FVector& From, FName Region, bool bC
 		{
 			continue;
 		}
-		const double Score = FVector::Dist(From, Pawn->GetActorLocation()) / 100.0 + (Outlaw.bSeen ? 0.0 : 180.0) + (Outlaw.bPlayer ? 0.0 : 14.0) + (Body.bDown ? 45.0 : 0.0);
+		const double Score = FVector::Dist(From, Pawn->GetActorLocation()) / 100.0 + (Outlaw.bSeen ? 0.0 : 180.0) + (Outlaw.bPlayer ? 0.0 : 14.0) + (Body.bDown ? 45.0 : 0.0) - (Now() < Outlaw.LuredUntil ? 110.0 : 0.0);
 		if (Score < BestScore)
 		{
 			BestScore = Score;
@@ -1814,6 +1814,7 @@ void UBCLawSubsystem::ListenToEvents()
 	Listen(TEXT("BC.Event.AI.Arrest"), &UBCLawSubsystem::OnArrestEvent);
 	Listen(TEXT("BC.Event.Vehicle.HitPerson"), &UBCLawSubsystem::OnRunOverEvent);
 	Listen(TEXT("BC.Event.Interaction.BagTaken"), &UBCLawSubsystem::OnBagEvent);
+	Listen(TEXT("BC.Event.Vehicle.Horn"), &UBCLawSubsystem::OnHornEvent);
 	Listen(TEXT("BC.Event.Robbery.Start"), &UBCLawSubsystem::OnRobberyEvent);
 	Listen(TEXT("BC.Event.Robbery.Books"), &UBCLawSubsystem::OnBooksEvent);
 }
@@ -1917,6 +1918,16 @@ void UBCLawSubsystem::OnBooksEvent(const FBCEvent& Event)
 	if (Outlaw && !IBCWordInterface::Get(this))
 	{
 		Rumours->Spread(Outlaw->Id, TEXT("mortgages_burned"), 1.f, 2.f, Event.Position);
+	}
+}
+
+void UBCLawSubsystem::OnHornEvent(const FBCEvent& Event)
+{
+	// One friend draws them away from the others: with a car of their own, and while the police see them.
+	FBCOutlaw* Driver = Event.Instigator ? OutlawOf(Event.Instigator) : nullptr;
+	if (Driver && Driver->bPlayer && Driver->Shown >= 1.f && Driver->bSeen)
+	{
+		Driver->LuredUntil = Now() + 14.0;
 	}
 }
 

@@ -191,7 +191,7 @@ export default withCrew([
     {id:'hatch',text:'Through the coal hatch in the alley, the way he went in',goto:'hatch'},
     {id:'shop',text:'Through the front door, as a customer with something to pawn',goto:'shop'} ]},
   label('hatch'),
-   { type:'sneak', at:near('dallas_pawn',4,-14), detectors:['dunning','sol','beat'], checkpoint:true, objective:"Reach the coal hatch in the alley behind Sol Adler's pawn shop",
+   { type:'sneak', at:near('dallas_pawn',4,-14), detectors:['dunning','sol','beat'], checkpoint:true, objective:"Reach the coal hatch in the alley behind Sol Adler's pawn shop", failIf:[{detected:true}],failMessage:'The patrolman has seen you in the alley.',
      spawn:[ped('beat','deputy','Beat patrolman',near('dallas_pawn',-8,-14),'wander',{weapon:'revolver',faction:'police'})],
      say:[['moses','There is a patrolman in the alley, too. Keep away from the ash cans. They are loud if you knock them.']] },
    { type:'minigame', game:'lockpick', opts:{difficulty:2,at:near('dallas_pawn',4,-14)}, objective:'Pick the padlock on the coal hatch' },
@@ -257,7 +257,7 @@ wd_jones: And she only owes sixty cents.`),{with:'wd_jones',spawn:[who('dunning'
      {id:'take',text:'Take the watch without paying',goto:'take',effects:{flags:{gang_wd_took:true},sympathy:-2}} ]},
 
    label('leave'),
-   { type:'sneak', at:near('dallas_pawn',-26,2), detectors:['dunning','sol','beat'], checkpoint:true, objective:'Get W.D. back up the coal chute unseen', failIf:dies('wd_jones'),
+   { type:'sneak', at:near('dallas_pawn',-26,2), detectors:['dunning','sol','beat'], checkpoint:true, objective:'Get W.D. back up the coal chute without the patrolman seeing you', failMessage:'The patrolman has seen W.D.', failIf:[{detected:true},...dies('wd_jones')],
      say:[['wd_jones','I put the sixty cents in the book, and Miss Bonnie wrote "paid in full" next to it.',{any:'I put the sixty cents in the book, by Mama\'s name. Mr. Adler will see that it\'s paid.'}]] },
    jump('drain'),
 
@@ -539,7 +539,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
     say:L(`gawker_0: This tablecloth is one dollar, lady. It belonged to the bandits. You can see a bullet hole.
 blanche: That's a cigarette burn. Here's your dollar.`) },
   jump('maddox','gang_maddox_square'),
-   { type:'sneak', at:inside('joplin_police',2,4), detectors:['desk','night'], checkpoint:true, objective:'The police keep a list of what they took from the apartment. Get into the evidence room at the Joplin Police Station',
+   { type:'sneak', at:inside('joplin_police',2,4), detectors:['desk','night'], checkpoint:true, objective:'The police keep a list of what they took from the apartment. Get into the evidence room at the Joplin Police Station', failIf:[{detected:true}],failMessage:'A policeman has seen you.',
      spawn:[ped('desk','deputy','Desk sergeant',inside('joplin_police',-3,-3),'sit',{weapon:'revolver',faction:'police'}),ped('night','deputy','Night officer',near('joplin_police',18,6),'wander',{weapon:'revolver',faction:'police'})] },
    { type:'interact', at:inside('joplin_police',3,5), prompt:'Read the evidence cards', hold:3, objective:'Find the card for the garage apartment',
      say:L(`bonnie: Here's the list for our apartment. "One guitar. Two rolls of film." And this: "Dog, white, small. Given to Mrs. A. Pruitt, landlady, now living over Main Street Drugs."
@@ -1012,7 +1012,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
       > any
       > if party 2
      > kelly: He looked at himself in every shop window, and I do that too. But now he's walked around the station twice. I think he's scared to go where he's going.`) },
-   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen',
+   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
      spawn:[who('doyle',inside('dallas_boxing',2,-4),'sit'),ped('door_man','gangster',"Doyle's doorman",near('dallas_boxing',4,2),'guard',{weapon:'bat',faction:'criminal'}),ped('boxer','gangster','Kid Slattery',near('dallas_boxing',-6,-5),'wander',{faction:'criminal'}),ped('third','gangster',"Doyle's cashier",inside('dallas_boxing',-3,-3),'guard',{weapon:'bat',faction:'criminal'})] },
    talk(L(`doyle: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask Clyde Barrow to meet you at the Farmers Market at noon today.
     > any: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask your friends to meet you at the Farmers Market at noon.

@@ -33055,7 +33055,7 @@
     "say": [
      [
       "beecham",
-      "An hour ago I heard a V8 drive past, and it didn't stop. I'd know the sound of that engine again."
+      "A while ago I heard a V8 drive past, and it didn't stop. I'd know the sound of that engine again."
      ]
     ]
    },
@@ -33107,14 +33107,14 @@
      ],
      [
       "june",
-      "I'll divide the eight bottles between all nine. But it's a smaller dose, so I have to watch them all night. Please stay and help me."
+      "I'll divide the eight bottles between all nine. But it's a smaller dose, so I have to watch them closely. Please stay and help me."
      ]
     ]
    },
    {
     "type": "survive",
     "seconds": 35,
-    "objective": "The storm is pulling at the tent. Hold it down for the first hour",
+    "objective": "The storm is pulling at the tent. Hold it down until the wind drops",
     "say": [
      [
       "june",
@@ -42489,6 +42489,12 @@
     ],
     "checkpoint": true,
     "objective": "Reach the coal hatch in the alley behind Sol Adler's pawn shop",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The patrolman has seen you in the alley.",
     "spawn": [
      {
       "key": "beat",
@@ -42962,8 +42968,12 @@
      "beat"
     ],
     "checkpoint": true,
-    "objective": "Get W.D. back up the coal chute unseen",
+    "objective": "Get W.D. back up the coal chute without the patrolman seeing you",
+    "failMessage": "The patrolman has seen W.D.",
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "dead": "wd_jones"
      }
@@ -44818,6 +44828,12 @@
     ],
     "checkpoint": true,
     "objective": "The police keep a list of what they took from the apartment. Get into the evidence room at the Joplin Police Station",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "A policeman has seen you.",
     "spawn": [
      {
       "key": "desk",
@@ -48324,6 +48340,12 @@
     ],
     "checkpoint": true,
     "objective": "Raymond has gone into the boxing gym. Climb to the skylight and listen",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Somebody at the gym has seen you.",
     "spawn": [
      {
       "key": "doyle",
@@ -54015,7 +54037,7 @@
     "lines": [
      [
       "marco_bellini",
-      "They have locked up Captain Teller for three days! But I have bad news also. Washington knows that somebody exchanged the cards, and they think it was Mr. Whipple."
+      "They have locked up Captain Teller! But I have bad news also. A clerk on the train compared the two cards and telephoned Washington. They think that Mr. Whipple exchanged them."
      ],
      [
       "bonnie",
@@ -65626,7 +65648,14 @@
     "detectors": [
      "usher"
     ],
-    "objective": "Get into the cellar of Mount Zion Church",
+    "checkpoint": true,
+    "objective": "Get into the cellar of Mount Zion Church without the usher seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The usher has seen you.",
     "spawn": [
      {
       "key": "usher",
@@ -66354,6 +66383,12 @@
     ],
     "checkpoint": true,
     "objective": "Get into the script room while the show is on the air. Do not let the guards see you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "A guard has seen you.",
     "spawn": [
      {
       "key": "rg_a",
@@ -85586,7 +85621,7 @@
      ],
      [
       "ruby_lamar",
-      "He read for two hours. The men were angry, but nobody touched him, and in the end he told each of them what could still be done."
+      "He read out every card. The men were angry, but nobody touched him, and in the end he told each of them what could still be done."
      ]
     ]
    },

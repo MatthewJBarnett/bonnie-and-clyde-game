@@ -225,7 +225,29 @@ def _strip(ax, ay, bx, by, half):
 # The generator only knows shops and smithies, which gave Grapevine six tyre dealers on one street. A cotton town of 900 people has one of each. Kinds as in KINDS of
 # world_buildings_design.py.
 # Trades of single lots, where the generator's choice is wrong. The business blocks are dealt in tools/worldgen/towns.py (CORE).
-KIND_OF = {}
+# docs/HISTORY.md, "Places": there was no oil west of Dallas, so what stands on those lots pumps water.
+KIND_OF = {'country_oil_derrick_%s' % n: 'windmill' for n in ('017', '021', '024', '085', '097', '182')}
+# Lots that history needs otherwise than the generator dealt them: metres on the map (x east, z south). None: the ground has gone to the neighbour.
+CHANGED = {
+    # The Magnolia Building takes the corner of Akard and Commerce Street and the lot beside it.
+    'dallas_akard_street_038': dict(kind='magnolia', x=146.2, z=779.65, w=37.2, d=20.9, floors=3),
+    'dallas_akard_street_039': None,
+}
+# Things without ground of their own in lots.json: the terrain stays as it is, they stand on what is there. id: kind, x, z, yaw (0 looks north), width, depth, town.
+SITES = {
+}
+
+
+def on_the_ground():
+    """SITES as lots. Their height is that of the ground in their middle."""
+    try:
+        from .world_buildings_compile import Ground
+    except ImportError:
+        from world_buildings_compile import Ground
+    ground, out = Ground(), []
+    for lid, (kind, x, z, yaw, w, d, town) in SITES.items():
+        out.append(dict(id=lid, loc=None, town=town, district=town or 'country', zone='site', kind=kind, x=-float(z), y=float(x), z=ground.at(-z, x) or 0.0, yaw=yaw % 360.0, w=w, d=d, edge=None, floors=0, drop=0.0, corner=False))
+    return out
 
 
 def from_generator():
@@ -238,6 +260,14 @@ def from_generator():
         zone = {'mansion': 'mansion', 'civic': 'commercial'}.get(l['zone'], l['zone'])
         lots.append(dict(id=l['id'], loc=l.get('location'), town=None if l['town'] == 'country' else l['town'], district=l.get('district') or l['town'], zone=zone, kind=KIND_OF.get(l['id'], l.get('kind')), x=l['pos'][0] / 100.0, y=l['pos'][1] / 100.0, z=l['pos'][2] / 100.0, yaw=l['yaw'] % 360,
                          w=l['w'] / 100.0, d=l['d'] / 100.0, edge=l.get('edge'), floors=l.get('floors'), drop=l.get('drop', 0) / 100.0, corner=bool(l.get('corner'))))
+    for lid, new in CHANGED.items():
+        lot = next((l for l in lots if l['id'] == lid), None)
+        if lot and new:
+            new = dict(new)
+            lot.update(x=-new.pop('z', -lot['x']), y=new.pop('x', lot['y']), **new)
+        elif lot:
+            lots.remove(lot)
+    lots += on_the_ground()
     streets = []
     for e in net['edges']:
         p = e['pts']

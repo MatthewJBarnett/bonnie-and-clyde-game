@@ -506,7 +506,7 @@ const prints={
    farris: Then where's your badge? You haven't got one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow.
    roy_teller: That card is wrong! Barrow is a small man! Look at me!
    farris: Fingerprints don't lie. You're under arrest.`}),
-  talk('marco_bellini',`marco_bellini: They have locked up Captain Teller for three days! But I have bad news also. Washington knows that somebody exchanged the cards, and they think it was Mr. Whipple.
+  talk('marco_bellini',`marco_bellini: They have locked up Captain Teller! But I have bad news also. A clerk on the train compared the two cards and telephoned Washington. They think that Mr. Whipple exchanged them.
    bonnie: What will they do to him?
      > any
    marco_bellini: He will lose his job, maybe go to prison. He told them nothing about you.

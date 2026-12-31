@@ -16,6 +16,7 @@ class UBCEconomySubsystem;
 class UBCWalletComponent;
 struct FBCBankTraits;
 struct FBCShopTwist;
+struct FBCRobTask;
 struct FBCMinigameResult;
 struct FBCTakeProfile;
 
@@ -64,6 +65,29 @@ struct FBCRobbedPerson
 	/** Knows the combination. */
 	bool bManager = false;
 	int32 Refused = 0;
+};
+
+/** Something that is happening at a robbery and waits for one of the friends. Server. */
+struct FBCRunningTask
+{
+	/** Content, never freed. */
+	const FBCRobTask* Row = nullptr;
+	TWeakObjectPtr<APawn> Who;
+	uint32 Mark = 0;
+	float Time = 0.f;
+	float Left = 20.f;
+	/** A guest who has come in. */
+	bool bInside = false;
+};
+
+/** Where one player stands during a robbery. Server. */
+struct FBCPostWatch
+{
+	FName Post;
+	float Time = 0.f;
+	/** Has been seen inside with a gun or a mask. Whoever has not is one of the customers. */
+	bool bShown = false;
+	TArray<FName> Told;
 };
 
 /** One robbery. Server. The crew sees FBCRobberyView. */
@@ -127,6 +151,17 @@ struct FBCRobbery
 	bool bDoorShut = false;
 	/** The clerk will not call anybody. */
 	bool bFriendly = false;
+	/** Two or more players: see BCRobberyTasks.cpp. */
+	int32 Players = 0;
+	TArray<FBCRunningTask> Tasks;
+	TSet<FName> TasksSeen;
+	TMap<FName, FBCPostWatch> Posts;
+	/** Seconds to the next one. */
+	float TaskIn = 12.f;
+	TWeakObjectPtr<AActor> ReadyCar;
+	float WarmFor = 0.f;
+	bool bCarUsed = false;
+	double HornAt = -100.0;
 };
 
 /**
@@ -187,6 +222,7 @@ private:
 	void OnShot(const FBCEvent& Event);
 	void OnExplosion(const FBCEvent& Event);
 	void OnDeath(const FBCEvent& Event);
+	void OnHorn(const FBCEvent& Event);
 	void Listen(const TCHAR* Tag, void (UBCRobberySubsystem::*Function)(const FBCEvent&));
 
 	// Running
@@ -199,6 +235,17 @@ private:
 	void TickTwist(FBCRobbery& Robbery, float DeltaTime);
 	/** A player has told the clerk what to do about it. */
 	bool AnswerTwist(FBCRobbery& Robbery, FBCRobbedPerson& Clerk, APawn* By);
+	// Work for friends, BCRobberyTasks.cpp
+	void AddTaskOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const;
+	bool DoTask(const FBCInteractTarget& Target, APawn* By, FName Action, FText& OutMessage);
+	/** To those who are in the right place for it, or to everybody. */
+	void TellTask(const FBCRobbery& Robbery, const FBCRobTask& Row, const FString& Text, bool bBad) const;
+	void TickPosts(FBCRobbery& Robbery, float DeltaTime);
+	void TickTasks(FBCRobbery& Robbery, float DeltaTime);
+	bool BeginTask(FBCRobbery& Robbery, const FBCRobTask& Row);
+	/** False when it is over. */
+	bool TickTask(FBCRobbery& Robbery, FBCRunningTask& Task, float DeltaTime);
+	static bool IsAbleToAct(const AActor* Actor);
 	/** Whoever stands behind the counter and can still talk. */
 	static FBCRobbedPerson* ClerkOf(FBCRobbery& Robbery);
 	void TellCrew(const FBCRobbery& Robbery, const FString& Text, bool bBad, FName Sound = NAME_None) const;

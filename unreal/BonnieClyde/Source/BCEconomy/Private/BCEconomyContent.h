@@ -46,6 +46,26 @@ struct FBCShopTwist
 	FString Tell;
 };
 
+/** Something that happens while a robbery for two or more goes on, or (only Tell) what somebody is told about the spot where they stand: src/content/shops/posts.js. */
+struct FBCRobTask
+{
+	/** task:<id> or post:<id> */
+	FName Id;
+	/** guest officer ring person */
+	FName Kind;
+	/** Only with so many players near the place. */
+	int32 Crew = 2;
+	TArray<FName> Places;
+	TArray<FName> Uses;
+	FName Look;
+	FString Say;
+	FString Ask;
+	FString Good;
+	FString Bad;
+	FString Tell;
+	FString Lost;
+};
+
 /** What the writers put into Content/Data/items.json and shops.json (docs/unreal/content-items.md), turned into the tables of this module. Read once. */
 struct FBCEconomyContent
 {
@@ -62,6 +82,8 @@ struct FBCEconomyContent
 	TArray<FBCOutfitOffer> Outfits;
 	/** In the order in which a crew meets them. */
 	TArray<FBCShopTwist> Twists;
+	TArray<FBCRobTask> Tasks;
+	TArray<FBCRobTask> Posts;
 	/** Buildings without a record of their own use that of another. */
 	TMap<FName, FName> Alias;
 	/** Places with a record, so that an empty one is not replaced by the general one. */

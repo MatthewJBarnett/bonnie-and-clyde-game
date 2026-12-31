@@ -127,6 +127,17 @@ struct BCCORE_API FBCHeistPlan
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") TArray<FBCHeistMember> Crew;
 };
 
+/** Something at a robbery that somebody of the crew should do now: task:<id> of shops.json, and the person or the fixture it is about. */
+USTRUCT()
+struct BCCORE_API FBCRobberyTaskView
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Id;
+	UPROPERTY() TObjectPtr<AActor> Who = nullptr;
+	UPROPERTY() uint32 Mark = 0;
+};
+
 /** One robbery that is going on. Everything the HUD needs; late joiners get it whole. */
 USTRUCT(BlueprintType)
 struct BCCORE_API FBCRobberyView
@@ -167,6 +178,10 @@ struct BCCORE_API FBCRobberyView
 	/** Cents taken so far. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") int64 Taken = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") TArray<FBCHeistMember> Crew;
+	/** For friends who have their hands free. Never when somebody robs a place alone. */
+	UPROPERTY() TArray<FBCRobberyTaskView> Tasks;
+	/** A car outside has its engine running. */
+	UPROPERTY() bool bCarReady = false;
 };
 
 /** What the world remembers about a place. */

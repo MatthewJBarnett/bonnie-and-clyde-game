@@ -593,6 +593,26 @@ void UBCWalletComponent::GetUIMarkers(const APlayerController* Player, TArray<FB
 	{
 		Add(TEXT("plan_car"), TEXT("car"), State->Plan.HiddenCarAt, TEXT("The hidden car")).Actor = State->Plan.HiddenCar;
 	}
+	const APawn* Self = GetPerson();
+	for (const FBCRobberyView& View : State->Robberies)
+	{
+		const FBCPlace* Place = Self ? Things->FindPlace(View.Place) : nullptr;
+		if (!Place || FVector::DistSquared2D(Place->GetDoorLocation(), Self->GetActorLocation()) > FMath::Square(10000.0))
+		{
+			continue;
+		}
+		for (const FBCRobberyTaskView& Task : View.Tasks)
+		{
+			const FBCMark* Spot = Task.Mark != 0 ? Things->FindMark(Task.Mark) : nullptr;
+			if (Task.Who || Spot)
+			{
+				FBCUIMarker& Marker = Add(Task.Id, Spot ? TEXT("phone") : TEXT("danger"), Spot ? Spot->Location : Task.Who->GetActorLocation(), FString());
+				Marker.Actor = Task.Who;
+				Marker.bInWorld = true;
+				Marker.bEdge = true;
+			}
+		}
+	}
 	TArray<AActor*> Bags;
 	Things->GetBags(Bags);
 	for (AActor* Actor : Bags)

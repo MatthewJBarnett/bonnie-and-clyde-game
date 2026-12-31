@@ -128,7 +128,7 @@ public:
 	float GetNosiness() const { return Nosiness; }
 	float GetBravery() const { return Bravery; }
 	bool HasSeen(const AActor* Outlaw) const { return Seen.Contains(Outlaw); }
-	void Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
+	bool Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
 
 private:
 	void Think(float DeltaTime);
@@ -228,6 +228,8 @@ private:
 	float DodgeUntil = 0.f;
 	float CalmSince = 0.f;
 	float NextSmallLife = 0.f;
+	/** After a word to a passer-by, quiet until then. */
+	float NextHello = 0.f;
 	float NextThreatRoll = 0.f;
 	FVector FrightPosition = FVector::ZeroVector;
 	FVector AlertPosition = FVector::ZeroVector;

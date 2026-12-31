@@ -568,6 +568,21 @@ void FBCLawDirector::Staff()
 		{
 			Wanted.Add(Stars >= 3 ? EBCLawAgency::State : EBCLawAgency::Deputy);
 		}
+		// Friends who split up split the police as well: the same men for both cars, not as many again for each.
+		int32 Parts = 1;
+		for (const FCluster& Other : Clusters)
+		{
+			Parts += &Other != &Cluster && Lead.CrewId != 0 && Other.Lead->CrewId == Lead.CrewId && BCLawDispatch::Metres(Other.Lead->Pawn->GetActorLocation(), Lead.Pawn->GetActorLocation()) < 2500.0 ? 1 : 0;
+		}
+		if (Parts > 1)
+		{
+			Wanted.SetNum(FMath::Max(1, FMath::DivideAndRoundUp(Wanted.Num(), Parts)));
+			for (FBCOutlaw* Outlaw : Cluster.People)
+			{
+				Outlaw->WaveSize = FMath::Min(Outlaw->WaveSize, Wanted.Num());
+				Outlaw->WaveLeft = FMath::Min(Outlaw->WaveLeft, Wanted.Num());
+			}
+		}
 		const FName Town = Law.Witnesses().TownOf(Lead.LastSeen, 0.f);
 		const bool bCut = !Town.IsNone() && !Law.Witnesses().IsTrunkUp(Town);
 		if (bCut)

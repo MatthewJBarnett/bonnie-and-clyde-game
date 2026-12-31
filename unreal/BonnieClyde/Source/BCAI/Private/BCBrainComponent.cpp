@@ -9,6 +9,7 @@
 #include "BCMindSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
+#include "BCPair.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Engine/HitResult.h"
@@ -500,12 +501,15 @@ void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
 	Person->SetActorRotation(FRotator(0.0, FMath::FInterpTo(Rotation.Yaw, Rotation.Yaw + FMath::FindDeltaAngleDegrees(Rotation.Yaw, static_cast<double>(Yaw)), DeltaTime, 5.f), 0.0));
 }
 
-void UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
+bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
 {
 	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get()))
 	{
-		Person->Say(BCBarks::Pick(Person.Get(), Event, Words));
+		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
+		Person->Say(Line);
+		return !Line.IsEmpty();
 	}
+	return false;
 }
 
 // ---- calm life
@@ -528,15 +532,28 @@ void UBCBrainComponent::SmallLife()
 		const float Hour = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
 		if (Person->GetIdentity().Look == TEXT("hobo"))
 		{
-			Say(TEXT("beg"), 0.7f);
+			if (Now() > NextHello && Say(TEXT("beg"), 0.7f))
+			{
+				NextHello = Now() + FMath::FRandRange(90.f, 180.f);
+			}
 		}
 		else if (Person->GetIdentity().Look == TEXT("preacher"))
 		{
-			Say(TEXT("preach"), 0.7f);
+			if (Now() > NextHello && Say(TEXT("preach"), 0.7f))
+			{
+				NextHello = Now() + FMath::FRandRange(60.f, 120.f);
+			}
 		}
 		else
 		{
-			Say(Hour > 20.f || Hour < 5.f ? TEXT("greet_night") : TEXT("greet"), 0.35f);
+			// One word to somebody who comes by, about the weather if there is any, then quiet for some minutes.
+			const FName Sky = BCBarks::Look(Person.Get()).Weather;
+			const FName About = Sky == TEXT("duststorm") ? FName(TEXT("dust")) : Sky == TEXT("snow") ? FName(TEXT("cold")) : Sky;
+			const FName Hello = Hour > 20.f || Hour < 5.f ? TEXT("greet_night") : TEXT("greet");
+			if (Now() > NextHello && Say(!About.IsNone() && FMath::FRand() < 0.4f ? About : Hello, 0.35f))
+			{
+				NextHello = Now() + FMath::FRandRange(240.f, 420.f);
+			}
 		}
 	}
 }
@@ -764,7 +781,7 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	++Talks;
 	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Person.Get()))
 	{
-		static const TCHAR* const Loud[] = { TEXT("WHAT?"), TEXT("SPEAK UP! MY EARS ARE RINGING!"), TEXT("I CAN SEE YOUR MOUTH GOING!") };
+		static const TCHAR* const Loud[] = { TEXT("I can't hear you! My ears are ringing!"), TEXT("Please speak louder! I can't hear anything!"), TEXT("The noise has hurt my ears! Wait a minute!") };
 		Person->Say(FString(Loud[Talks % 3]));
 		return;
 	}
@@ -1038,7 +1055,7 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 		// At the wheel: raise the hands and get out when the car stands still, else keep driving.
 		if (Role == EBCAIRole::Civilian && Person->GetRide()->GetVelocity().Size() < 350.0)
 		{
-			Person->Say(BCBarks::Driver(TEXT("scared")));
+			Person->Say(BCBarks::Driver(Person.Get(), TEXT("scared")));
 			Person->SetVehicle(nullptr, INDEX_NONE);
 			PanicUntil = Now() + 20.f;
 			ThinkTimer = 0.f;
@@ -1838,6 +1855,7 @@ void UBCBrainComponent::TickRevive(float DeltaTime)
 			Theirs->Revive(45.f);
 		}
 		Person->UnCrouch();
+		BCPair::StandUp(Friend, Person.Get());
 	}
 }
 

@@ -12513,6 +12513,165 @@
   ]
  },
  {
+  "record": "post",
+  "id": "post:street",
+  "tell": "You are watching the street. Talk to people before they reach the bank. If the police come, sound a horn or call out."
+ },
+ {
+  "record": "post",
+  "id": "post:car",
+  "tell": "You are the driver. Keep the engine running: a warm car starts faster. The horn warns your friends inside."
+ },
+ {
+  "record": "post",
+  "id": "post:door",
+  "tell": "You are at the door. Close it and turn the sign, so that no customers come in."
+ },
+ {
+  "record": "post",
+  "id": "post:safe",
+  "tell": "You are at the safe. Your friends have to watch the people while you work."
+ },
+ {
+  "record": "post",
+  "id": "post:people",
+  "tell": "You are watching the people. Keep your gun on them, because somebody who is not watched will run or call for help."
+ },
+ {
+  "record": "post",
+  "id": "post:quiet",
+  "tell": "Nobody knows that you belong to the robbers. Tell people to stay calm. Do not show a gun, and the police will not look for you."
+ },
+ {
+  "record": "task",
+  "id": "task:farmer",
+  "kind": "guest",
+  "crew": 2,
+  "uses": [
+   "bank"
+  ],
+  "look": "man_farmer",
+  "ask": "\"The bank is closed today. Come back tomorrow.\"",
+  "good": "Closed again? All right. I'll come back tomorrow.",
+  "bad": "What's going on here? Help! It's a robbery!",
+  "tell": "A farmer is walking to the bank. Stop him before he comes in.",
+  "lost": "The farmer has seen the robbery."
+ },
+ {
+  "record": "task",
+  "id": "task:whisper",
+  "kind": "person",
+  "crew": 2,
+  "uses": [
+   "bank"
+  ],
+  "say": "If we both run at the same time, they can't stop us.",
+  "ask": "\"No talking! Look at the floor!\"",
+  "good": "All right, all right. I'm quiet.",
+  "bad": "Now! Run!",
+  "tell": "Two people in the bank are whispering. Tell them to be quiet.",
+  "lost": "Somebody is running for the door!"
+ },
+ {
+  "record": "task",
+  "id": "task:ring",
+  "kind": "ring",
+  "crew": 3,
+  "uses": [
+   "bank"
+  ],
+  "ask": "Answer the telephone",
+  "tell": "The telephone in the bank is ringing. Somebody has to answer it.",
+  "lost": "Nobody answered the telephone, so the operator is sending somebody to look."
+ },
+ {
+  "record": "task",
+  "id": "task:officer",
+  "kind": "officer",
+  "crew": 3,
+  "uses": [
+   "bank"
+  ],
+  "say": "It's very quiet over there. I'll go and have a look.",
+  "ask": "\"Can you help me, please? My car won't start.\"",
+  "good": "Of course. Show me where it is.",
+  "bad": "Drop your guns! This is a robbery!",
+  "tell": "A policeman is walking to the bank. Somebody without a gun has to talk to him.",
+  "lost": "The policeman has seen the robbery!"
+ },
+ {
+  "record": "task",
+  "id": "task:faint",
+  "kind": "person",
+  "crew": 3,
+  "uses": [
+   "bank"
+  ],
+  "say": "I can't breathe. Please, I have a weak heart.",
+  "ask": "\"Sit down and breathe slowly. Nobody will hurt you.\"",
+  "good": "Thank you. That's better.",
+  "bad": "I have to get out of here!",
+  "tell": "Somebody in the bank feels ill. Talk to them before they panic.",
+  "lost": "Somebody is running for the door!"
+ },
+ {
+  "record": "task",
+  "id": "task:widow",
+  "kind": "guest",
+  "crew": 3,
+  "uses": [
+   "bank"
+  ],
+  "look": "woman_town",
+  "ask": "\"The bank is closed today. Come back tomorrow.\"",
+  "good": "Oh. Then I'll buy my bread first.",
+  "bad": "Oh, no! They have guns! Help!",
+  "tell": "A woman is walking to the bank. Stop her before she comes in.",
+  "lost": "The woman has seen the robbery."
+ },
+ {
+  "record": "task",
+  "id": "task:hero",
+  "kind": "person",
+  "crew": 4,
+  "uses": [
+   "bank"
+  ],
+  "say": "There are only a few of them. Somebody should do something.",
+  "ask": "\"Don't be a hero. It isn't your money.\"",
+  "good": "You're right. It isn't my money.",
+  "bad": "I'm going for help!",
+  "tell": "One of the customers is getting brave. Talk to them.",
+  "lost": "Somebody is running for the door!"
+ },
+ {
+  "record": "task",
+  "id": "task:clerk_late",
+  "kind": "guest",
+  "crew": 4,
+  "uses": [
+   "bank"
+  ],
+  "look": "banker",
+  "ask": "\"The bank is closed today. Go home, with pay.\"",
+  "good": "With pay? That's never happened before. Thank you!",
+  "bad": "Oh, no. Robbers! Help!",
+  "tell": "A man who works at the bank is coming back. Stop him before he comes in.",
+  "lost": "The man has seen the robbery."
+ },
+ {
+  "record": "task",
+  "id": "task:ring_again",
+  "kind": "ring",
+  "crew": 5,
+  "uses": [
+   "bank"
+  ],
+  "ask": "Answer the telephone",
+  "tell": "The telephone is ringing again. Somebody has to answer it.",
+  "lost": "Nobody answered the telephone, so the operator is sending somebody to look."
+ },
+ {
   "record": "recipe",
   "id": "recipe:molotov",
   "name": "Bottle and rag",

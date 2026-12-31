@@ -173,6 +173,8 @@ struct FBCOutlaw
 	double NextUnitAt = 0.0;
 	/** The police come in waves: how many cars this one has, and how many of them are still to be sent. 0 cars: no wave yet. */
 	int32 WaveSize = 0;
+	/** World time: has just sounded the horn, and the cars that hunt go after the noise. */
+	double LuredUntil = 0.0;
 	int32 WaveLeft = 0;
 	/** At least one car of this wave has really come. */
 	bool bWaveCame = false;

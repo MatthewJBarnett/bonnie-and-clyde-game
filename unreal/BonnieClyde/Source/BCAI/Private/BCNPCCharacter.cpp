@@ -14,6 +14,7 @@
 #include "BCNPCAnimInstance.h"
 #include "BCNPCController.h"
 #include "BCNPCLife.h"
+#include "BCPair.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Components/CapsuleComponent.h"
@@ -113,6 +114,7 @@ void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Behavior, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bAimPose, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Act, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Speech, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
@@ -668,6 +670,14 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 	}
 	if (HasAuthority())
 	{
+		if (SceneHold > 0.0 && GetWorld()->GetTimeSeconds() >= SceneHold)
+		{
+			SceneHold = 0.0;
+			if (!bRagdoll && !Ride.Vehicle && !HeldBy && GetCharacterMovement()->MovementMode == MOVE_None)
+			{
+				GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+			}
+		}
 		UpdateMoveRate();
 	}
 	if (GetNetMode() != NM_DedicatedServer)
@@ -794,6 +804,13 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	{
 		Base = TEXT("down");
 	}
+	else if (GetWorld()->GetTimeSeconds() < SceneUntil && Speed < 60.f)
+	{
+		// Hand in hand with somebody else: both in the same time, so nobody at their own pace.
+		Base = SceneClip;
+		Rate = 1.f;
+		bLoop = false;
+	}
 	else
 	{
 		// Under the steps there is always a way to stand: a slow or a last step is a part of each.
@@ -893,6 +910,54 @@ void ABCNPCCharacter::NoticeBang(const FVector& Where, float Strength)
 	if (bSeenNear && Life.IsValid())
 	{
 		Life->Notice(*this, EBCNPCGlance::Alarm, nullptr, Where, 1.2f + 1.6f * Strength, Strength);
+	}
+}
+
+// ---- acts
+
+void ABCNPCCharacter::ShowAct(FName InAct)
+{
+	if (HasAuthority() && (Act.Name != InAct || Act.bScene) && GetWorld()->GetTimeSeconds() >= SceneHold)
+	{
+		Act.Name = InAct;
+		Act.bScene = false;
+		++Act.Serial;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+	}
+}
+
+bool ABCNPCCharacter::PlayPairClip(FName Clip, float Yaw, bool bPlay)
+{
+	// The dedicated server has the names of the clips as well: the look is applied everywhere.
+	if (!HasAuthority() || !Clips.Contains(Clip) || bRagdoll || Ride.Vehicle || HeldBy || GetCondition() != EBCCondition::Able)
+	{
+		return false;
+	}
+	if (bPlay)
+	{
+		UnCrouch();
+		SetActorRotation(FRotator(0.0, Yaw, 0.0));
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(MOVE_None);
+		SceneHold = GetWorld()->GetTimeSeconds() + 1.5;
+		Act.Name = Clip;
+		Act.bScene = true;
+		++Act.Serial;
+		const AGameStateBase* State = GetWorld()->GetGameState();
+		Act.Time = State ? static_cast<float>(State->GetServerWorldTimeSeconds()) : 0.f;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+		OnRep_Act();
+	}
+	return true;
+}
+
+void ABCNPCCharacter::OnRep_Act()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (Act.bScene && State && State->GetServerWorldTimeSeconds() - Act.Time < 1.0)
+	{
+		SceneClip = Act.Name;
+		SceneUntil = GetWorld()->GetTimeSeconds() + 1.95;
 	}
 }
 
@@ -1104,6 +1169,7 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 		if (IBCCombatantInterface* Combatant = GetCombatant())
 		{
 			Combatant->Revive(45.f);
+			BCPair::StandUp(this, By);
 			if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
 			{
 				Gang->AddLoyalty(Identity.Id, 8.f);

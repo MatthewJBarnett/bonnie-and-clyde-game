@@ -170,6 +170,8 @@ public:
 	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;
+	/** Server. One half of a scene for two, see BCPair.h: turned to Yaw at once. Without bPlay only the answer whether it could be played now. */
+	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
 	virtual void SetEmotion(EBCEmotion Emotion) = 0;
 	/** Walks with a limp and loses no speed. */
 	virtual void SetLimp(bool bOn) {}

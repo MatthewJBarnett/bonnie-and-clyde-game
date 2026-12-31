@@ -46,7 +46,7 @@ namespace
 	}
 
 	const TCHAR* const RobActions[] = { TEXT("rob_drawer"), TEXT("rob_crack"), TEXT("rob_crack_game"), TEXT("rob_dynamite"), TEXT("rob_load"), TEXT("rob_books"), TEXT("rob_boxes"), TEXT("rob_shout"), TEXT("rob_open_safe"), TEXT("rob_empty"),
-		TEXT("rob_con"), TEXT("rob_twist"), TEXT("rob_close"), TEXT("plan_fast"), TEXT("plan_hide") };
+		TEXT("rob_con"), TEXT("rob_twist"), TEXT("rob_close"), TEXT("rob_task"), TEXT("rob_calm"), TEXT("rob_car"), TEXT("plan_fast"), TEXT("plan_hide") };
 
 	template <int32 Num>
 	const TCHAR* PickLine(const TCHAR* const (&Lines)[Num], FRandomStream& Random)
@@ -78,6 +78,7 @@ void UBCRobberySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Listen(TEXT("BC.Event.Combat.Shot"), &UBCRobberySubsystem::OnShot);
 		Listen(TEXT("BC.Event.Combat.Explosion"), &UBCRobberySubsystem::OnExplosion);
 		Listen(TEXT("BC.Event.Combat.Death"), &UBCRobberySubsystem::OnDeath);
+		Listen(TEXT("BC.Event.Vehicle.Horn"), &UBCRobberySubsystem::OnHorn);
 	}
 }
 
@@ -162,6 +163,11 @@ bool UBCRobberySubsystem::IsRobbing(FName Place) const
 bool UBCRobberySubsystem::IsInside(const FBCPlace& Place, const AActor* Actor) const
 {
 	return IsValid(Actor) && Place.Contains(Actor->GetActorLocation(), 60.f);
+}
+
+bool UBCRobberySubsystem::IsAbleToAct(const AActor* Actor)
+{
+	return IsAble(Actor);
 }
 
 bool UBCRobberySubsystem::IsArmed(const APawn* By)
@@ -295,6 +301,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		return;
 	}
+	AddTaskOptions(Target, By, Out);
 
 	if (Target.Fixture == 0)
 	{
@@ -393,7 +400,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		return; // a customer with empty hands, or nothing left
 	}
-	if (Door && Door->bMain && View && View->Mode == EBCRobberyMode::HoldUp && !View->bDoorShut && !Profile->bBank)
+	if (Door && Door->bMain && View && View->Mode == EBCRobberyMode::HoldUp && !View->bDoorShut)
 	{
 		// Something for the one who has no hands in the till.
 		FBCInteractOption& Close = AddRob(Out, TEXT("rob_close"), TEXT("Close the door and turn the sign to Closed"), 1.4f, -6);
@@ -476,7 +483,8 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		const UBCWalletComponent* Wallet = UBCEconomySubsystem::WalletOf(By);
 		if (!Wallet || Wallet->FindTool(TEXT("pry")).IsNone())
 		{
-			Boxes.Refusal = FText::FromString(TEXT("It takes a crowbar"));
+			// With the butt of a gun it takes three times as long.
+			Boxes.Hold = 15.f / Quick;
 		}
 	}
 }
@@ -517,6 +525,13 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		Economy->RefreshPlace(NAME_None);
 		OutMessage = FText::FromString(Action == TEXT("plan_fast") ? TEXT("Everybody knows which car to run for") : TEXT("Marked on the plan"));
 		bOutWorked = true;
+		return true;
+	}
+
+	if (Action == TEXT("rob_task") || Action == TEXT("rob_calm") || Action == TEXT("rob_car"))
+	{
+		// Often in the street, and not in any place.
+		bOutWorked = DoTask(Target, By, Action, OutMessage);
 		return true;
 	}
 
@@ -602,7 +617,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 	}
 	else if (Action == TEXT("rob_close"))
 	{
-		if (Door && Door->bMain && !Robbery->bDoorShut && !Robbery->Profile->bBank)
+		if (Door && Door->bMain && !Robbery->bDoorShut)
 		{
 			Things->SetDoorOpen(Door->Id, false, By);
 			Robbery->bDoorShut = true;
@@ -1388,6 +1403,8 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 		TickQuiet(Robbery, DeltaTime);
 	}
 
+	TickTasks(Robbery, DeltaTime);
+
 	// The law
 	if (Robbery.ReportAt > 0.0 && Time >= Robbery.ReportAt)
 	{
@@ -2157,10 +2174,13 @@ void UBCRobberySubsystem::Report(FBCRobbery& Robbery)
 	// The law hears of everybody who took part.
 	APawn* First = nullptr;
 	IBCLawInterface* Law = IBCLawInterface::Get(this);
+	// Among friends: whoever was never seen in there with a gun or a mask was a customer, or somebody in the street.
+	const bool bSomeSeen = Robbery.Crew.ContainsByPredicate([&Robbery](const FBCHeistMember& M) { const FBCPostWatch* Watch = Robbery.Posts.Find(M.CastId); return M.Player && Watch && Watch->bShown; });
 	for (const FBCHeistMember& Member : Robbery.Crew)
 	{
 		APawn* Pawn = UBCEconomySubsystem::PersonOf(Member.Player);
-		if (!Pawn)
+		const FBCPostWatch* Watch = Robbery.Posts.Find(Member.CastId);
+		if (!Pawn || (bSomeSeen && !(Watch && Watch->bShown)))
 		{
 			continue;
 		}
@@ -2510,6 +2530,14 @@ void UBCRobberySubsystem::Publish()
 		View.Twist = R.Twist && R.TwistStep == 1 ? R.Twist->Id : FName();
 		View.bDoorShut = R.bDoorShut;
 		View.Crew = R.Crew;
+		View.bCarReady = R.ReadyCar.IsValid();
+		for (const FBCRunningTask& Task : R.Tasks)
+		{
+			FBCRobberyTaskView& Shown = View.Tasks.AddDefaulted_GetRef();
+			Shown.Id = Task.Row->Id;
+			Shown.Who = Task.Who.Get();
+			Shown.Mark = Task.Mark;
+		}
 	}
 	State->Robberies = MoveTemp(Views);
 	State->MarkRobberies();

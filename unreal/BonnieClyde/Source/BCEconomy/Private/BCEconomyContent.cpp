@@ -324,6 +324,23 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 			Twist.Tell = JText(Row, TEXT("tell"));
 			Twists.Add(MoveTemp(Twist));
 		}
+		else if (Record == TEXT("task") || Record == TEXT("post"))
+		{
+			FBCRobTask Task;
+			Task.Id = Id;
+			Task.Kind = JName(Row, TEXT("kind"));
+			Task.Crew = FMath::Max(2, FMath::RoundToInt32(JNumber(Row, TEXT("crew"))));
+			JNames(Row, TEXT("places"), Task.Places);
+			JNames(Row, TEXT("uses"), Task.Uses);
+			Task.Look = JName(Row, TEXT("look"));
+			Task.Say = JText(Row, TEXT("say"));
+			Task.Ask = JText(Row, TEXT("ask"));
+			Task.Good = JText(Row, TEXT("good"));
+			Task.Bad = JText(Row, TEXT("bad"));
+			Task.Tell = JText(Row, TEXT("tell"));
+			Task.Lost = JText(Row, TEXT("lost"));
+			(Record == TEXT("task") ? Tasks : Posts).Add(MoveTemp(Task));
+		}
 		else if (Record == TEXT("balance") && Id == TEXT("buildings"))
 		{
 			if (const FJsonObject* Names = JChild(Row, TEXT("alias")))

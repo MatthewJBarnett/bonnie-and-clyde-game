@@ -14,6 +14,7 @@
 #include "BCFaceComponent.h"
 #include "BCGroundRescue.h"
 #include "BCLog.h"
+#include "BCPair.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -552,10 +553,7 @@ void ABCCharacter::TickDown()
 			{
 				Combatant->Revive(FMath::Min(80.f, 45.f * (Helper ? Helper->GetStyleMod(TEXT("healing")) : 1.f)));
 			}
-			if (ABCCharacter* Friend = Cast<ABCCharacter>(By))
-			{
-				StandUpWith(*Friend);
-			}
+			BCPair::StandUp(this, By);
 			RaiseEvent(BCCharacterTags::Revived, By, this, Look.CastId, 0.f);
 		}
 	}
@@ -630,26 +628,19 @@ void ABCCharacter::SetRevivedBy(APawn* By, bool bReviving)
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Down, this);
 }
 
-void ABCCharacter::StandUpWith(ABCCharacter& Helper)
+bool ABCCharacter::PlayPairClip(FName Clip, float Yaw, bool bPlay)
 {
-	const UBCAnimSet* Mine = Appearance->GetAnimSet();
-	const UBCAnimSet* Theirs = Helper.Appearance->GetAnimSet();
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
 	const IBCCombatantInterface* Combatant = GetCombatant();
-	if (!Mine || !Mine->Find(HelpedUp) || !Theirs || !Theirs->Find(HelpUp) || !Combatant || Combatant->GetCondition() != EBCCondition::Able || !Helper.CanAct())
+	if (!HasAuthority() || !Set || !Set->Find(Clip) || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Seat.Vehicle || (Clip == HelpUp && !CanAct()))
 	{
-		return;
+		return false;
 	}
-	// The clips are made for two who stand 95 cm apart. The step to there is hidden in the getting up; if it were a long one they do without.
-	const FVector Way = (GetActorLocation() - Helper.GetActorLocation()).GetSafeNormal2D();
-	const FVector Place = Helper.GetActorLocation() + Way * 95.0 + FVector(0.0, 0.0, GetActorLocation().Z - Helper.GetActorLocation().Z);
-	if (Way.IsNearlyZero() || FVector::DistSquared2D(Place, GetActorLocation()) > FMath::Square(75.0) || FMath::Abs(GetActorLocation().Z - Helper.GetActorLocation().Z) > 22.0)
+	if (bPlay)
 	{
-		return;
+		PlayTurned(Clip, Yaw);
 	}
-	SetActorLocation(Place, true);
-	const float Yaw = static_cast<float>(Way.Rotation().Yaw);
-	Helper.PlayTurned(HelpUp, Yaw);
-	PlayTurned(HelpedUp, FRotator::NormalizeAxis(Yaw + 180.f));
+	return true;
 }
 
 void ABCCharacter::PlayTurned(FName Clip, float Yaw)

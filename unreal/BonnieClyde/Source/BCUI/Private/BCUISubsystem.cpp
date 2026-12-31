@@ -428,10 +428,11 @@ void UBCUISubsystem::OpenCalls()
 	// Clockwise from the top. In the car left means left and right means right.
 	static const uint8 OnFoot[8] = { 8, 0, 5, 3, 1, 2, 6, 4 };
 	static const uint8 Inside[8] = { 7, 0, 5, 8, 1, 2, 6, 4 };
+	static const uint8 AtWheel[8] = { 19, 3, 20, 14, 8, 6, 21, 22 };
 	static const uint8 Beside[8] = { 10, 15, 11, 16, 13, 6, 12, 14 };
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(GetPlayWorld());
 	const bool bRobbing = Economy && Economy->GetRobberies().ContainsByPredicate([](const FBCRobberyView& Job) { return Job.Phase == EBCRobberyPhase::Inside; });
-	const uint8 (&Set)[8] = Hud.bInCar && !Hud.bDriving ? Beside : bRobbing ? Inside : OnFoot;
+	const uint8 (&Set)[8] = Hud.bDriving ? AtWheel : Hud.bInCar ? Beside : bRobbing ? Inside : OnFoot;
 	for (int32 Place = 0; Place < 8; ++Place)
 	{
 		Hud.Calls[Place] = Set[Place];

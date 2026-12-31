@@ -130,6 +130,11 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 		if (First.AtWheel > 25.f)
 		{
+			const bool bOtherCar = Hud.Heat >= 1.f && Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bInCar && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) > 600.0 && FVector::Dist(Friend.Place, Hud.Place) < 60000.0; });
+			if (bOtherCar && Teach(TEXT("two_chased"), TEXT("With two cars you can split up: then the police have to split up too. {Horn} draws the ones who see you away from your friends.")))
+			{
+				return;
+			}
 			if (Hud.Crew.Num() > 1 && Teach(TEXT("drive_friends"), TEXT("Somebody who sits beside you can shoot, put a bandage on you and mark the way for you on the map. Wait until your friends are in the car before you drive off.")))
 			{
 				return;

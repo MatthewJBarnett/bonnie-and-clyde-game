@@ -14,6 +14,8 @@ struct FBCBarkScene
 	/** rain duststorm fog snow heat storm, or none. */
 	FName Weather;
 	FName Season;
+	/** man or woman, and the look: farmer worker banker hobo waitress preacher woman_country and so on. */
+	TSet<FName> Who;
 	bool bMorning = false;
 	bool bNight = false;
 	/** YYYY-MM of the story calendar. */
@@ -32,8 +34,6 @@ namespace BCBarks
 	/** The same for one of the ten playable characters. */
 	FString PickCast(const APawn* Person, FName CastId, FName Event);
 	FBCBarkScene Look(const APawn* Person);
-	/** angry, scared, honked or breakdown. */
-	FString Driver(FName Event);
-	/** Small talk between two people, three turns long. */
-	FString Chat(int32 Conversation, int32 Turn);
+	/** Somebody at the wheel: scared. */
+	FString Driver(const APawn* Person, FName Event);
 }

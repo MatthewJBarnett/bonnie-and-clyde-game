@@ -137,6 +137,13 @@ public:
 	virtual FString GetLastLine() const = 0;
 	/** Any machine, called by the audio: the lips follow the letters for Seconds. An empty line shuts the mouth. */
 	virtual void SpeakLine(const FString& Line, float Seconds) {}
+	/** Server. One half of a scene for two, see BCPair.h. Without bPlay only the answer whether it could be played now. */
+	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
+	/**
+	 * Server. What they do with hands and body while they stand, sit or work: sweep read sew haul play wrench wash cook ... (BCNPCActs.cpp). Shown on every machine as
+	 * long as they are calm and on the spot; changes nothing of what they decide. None: back to what the body chooses by itself.
+	 */
+	virtual void ShowAct(FName Act) {}
 	/** Puts the person in a seat of a vehicle, or takes them out with null. */
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) = 0;
 };

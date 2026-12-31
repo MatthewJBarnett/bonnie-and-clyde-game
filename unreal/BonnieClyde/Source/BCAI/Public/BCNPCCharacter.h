@@ -42,6 +42,19 @@ struct FBCNPCSpeech
 	UPROPERTY() float Time = -100.f;
 };
 
+/** What they are shown doing: a pastime that goes on, or their half of a scene for two. */
+USTRUCT()
+struct FBCNPCAct
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FName Name;
+	UPROPERTY() uint8 Serial = 0;
+	UPROPERTY() bool bScene = false;
+	/** Server world time. */
+	UPROPERTY() float Time = 0.f;
+};
+
 USTRUCT()
 struct FBCNPCRide
 {
@@ -112,6 +125,9 @@ public:
 	virtual FString GetLastLine() const override { return Speech.Line; }
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
+	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
+	virtual void ShowAct(FName InAct) override;
+	FName GetAct() const { return Act.bScene ? FName() : Act.Name; }
 
 	// ---- IBCAITarget
 	virtual bool IsGunOut() const override;
@@ -148,6 +164,7 @@ protected:
 	UFUNCTION() void OnRep_Identity();
 	UFUNCTION() void OnRep_Speech();
 	UFUNCTION() void OnRep_Ride();
+	UFUNCTION() void OnRep_Act();
 	UFUNCTION() void OnRep_HeldBy();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Identity) FBCNPCIdentity Identity;
@@ -155,6 +172,7 @@ protected:
 	UPROPERTY(Replicated) bool bAimPose = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCNPCSpeech Speech;
 	UPROPERTY(ReplicatedUsing = OnRep_Ride) FBCNPCRide Ride;
+	UPROPERTY(ReplicatedUsing = OnRep_Act) FBCNPCAct Act;
 	/** 1 robbed, 2 looted, 4 given a dollar. */
 	UPROPERTY(Replicated) uint8 Taken = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_HeldBy) TObjectPtr<APawn> HeldBy;
@@ -196,6 +214,10 @@ private:
 	bool bCombatBound = false;
 	bool bLookApplied = false;
 	bool bRagdoll = false;
+	/** World time on this machine until which the half of a scene is shown; on the server nobody walks away before SceneHold. */
+	double SceneUntil = 0.0;
+	double SceneHold = 0.0;
+	FName SceneClip;
 	/** The last blow as this machine saw it: a fall has a direction. */
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;

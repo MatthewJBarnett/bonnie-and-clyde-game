@@ -286,6 +286,7 @@ public:
 	virtual void SetSpeedScale(FName Source, float Scale) override;
 	virtual void SetMovementLocked(FName Source, bool bLocked) override;
 	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) override;
+	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) override;
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
@@ -421,8 +422,6 @@ private:
 	/** The moment of getting out in which nobody can walk off yet. The same on the server and for the owner. */
 	bool IsClimbingOut() const;
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */
-	/** Server, when the wound has been seen to: both stand up hand in hand, where the ground lets them. */
-	void StandUpWith(ABCCharacter& Helper);
 	void PlayTurned(FName Clip, float Yaw);
 	bool IsStandingUpWith() const { return GetWorld()->GetTimeSeconds() < PairUntil; }
 	void StartReach(FName Clip, bool bLoop, const FVector& At, float Age);

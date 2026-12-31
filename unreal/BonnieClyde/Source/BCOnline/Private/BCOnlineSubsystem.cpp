@@ -1902,12 +1902,13 @@ bool UBCOnlineSubsystem::TakeReplayResult(FName& OutMission, uint8& OutMedals, f
 {
 	const ABCOnlineGameMode* Mode = GetMode();
 	int32 Crew = 0;
-	if (ReplayHome.IsEmpty() || !Mode || !GetReplay(Crew).IsNone())
+	if (ReplayDone.IsNone() || !Mode || !GetReplay(Crew).IsNone())
 	{
+		// Also asked while the old world is still running and the copy is only being opened: ReplayHome has to stay.
 		return false;
 	}
 	// Another game than the one the copy was made of: the result belongs to nobody.
-	const bool bMine = Mode->GetSave().GameId == ReplayHome && !ReplayDone.IsNone();
+	const bool bMine = Mode->GetSave().GameId == ReplayHome;
 	OutMission = ReplayDone;
 	OutMedals = ReplayMedals;
 	OutSeconds = ReplaySeconds;

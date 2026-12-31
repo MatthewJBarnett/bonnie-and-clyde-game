@@ -529,6 +529,8 @@ void UBCOnlineSubsystem::PartFromGuests(EBCFarewell Kind, TFunction<void()> Then
 	const bool bGuests = Mode->CountGuests() > 0;
 	Mode->BeginHandover();
 	Mode->SaveToDisk();
+	// The first page asks for the list at once: "Continue" has to be this game.
+	SavedCacheAt = -1000.0;
 	if (!bGuests)
 	{
 		Then();

@@ -19,7 +19,7 @@ def textured(name, rgb=None, nrm=None, rough=None, ao=None, alpha=None, r=.5, ss
         if alpha is not None: t.links.new(n.outputs['Alpha'], b.inputs['Alpha'])
     if nrm is not None: n = tex(image(name + '_normal', nrm * .5 + .5, False)); k = t.nodes.new('ShaderNodeNormalMap'); k.inputs['Strength'].default_value = strength; t.links.new(n.outputs['Color'], k.inputs['Color']); t.links.new(k.outputs['Normal'], b.inputs['Normal'])
     if rough is not None: o = np.dstack([np.ones_like(rough) if ao is None else ao, rough, 0 * rough if ma is None else ma]); n = tex(image(name + '_orm', o, False)); k = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(n.outputs['Color'], k.inputs['Color']); t.links.new(k.outputs['Green'], b.inputs['Roughness']); ma is not None and t.links.new(k.outputs['Blue'], b.inputs['Metallic'])
-    if sss: b.inputs['Subsurface Weight'].default_value = 1.; b.inputs['Subsurface Radius'].default_value = (1., .42, .25); b.inputs['Subsurface Scale'].default_value = .0019 # as assets-src/cast/figure.py
+    if sss: b.inputs['Subsurface Weight'].default_value = 1.; b.inputs['Subsurface Radius'].default_value = (1., .42, .25); b.inputs['Subsurface Scale'].default_value = .0014 # as assets-src/cast/figure.py
     return m
 def image_a(name, rgb, alpha):
     from PIL import Image

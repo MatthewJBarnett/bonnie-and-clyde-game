@@ -233,7 +233,7 @@ const costs={
    clyde: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing.
      > any
      > floyd: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing. They do it in Oklahoma too.
-   bonnie: The gin is guarded. How do we get in to him?
+   bonnie: The gin is guarded. How do we get to him?
      > any
      > if party 2
    clyde: I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.
@@ -309,8 +309,8 @@ const costs={
    ['one','"Nine dollars for Smith."','one',{money:-9}],
    ['pair','"Fourteen dollars for Smith and the old man."','pair',{money:-14,flags:{law_henry_bought:true}}]]),
   label('one'),
-  talk('tibbs',`tibbs: Sold, for nine dollars! He's yours for forty days. He finishes work here tonight, and you can collect him after dark.
-     > any: Sold, for nine dollars! {He|She} is yours for forty days. {He|She} finishes work here tonight, and you can collect {him|her} after dark.
+  talk('tibbs',`tibbs: Sold, for nine dollars! He's yours for forty days. He finishes work here tonight, and you can pick him up after dark.
+     > any: Sold, for nine dollars! {He|She} is yours for forty days. {He|She} finishes work here tonight, and you can pick {him|her} up after dark.
      > as: smith
    clyde: Good. While I'm still in here tonight, I'll break into the office and get the judge's certificate.
      > any
@@ -318,7 +318,7 @@ const costs={
      > if party 2`),
   jump('night'),
   label('pair'),
-  talk('henry_barrow',`tibbs: Sold, both of them, for fourteen dollars! They finish work here tonight, and you can collect them after dark.
+  talk('henry_barrow',`tibbs: Sold, both of them, for fourteen dollars! They finish work here tonight, and you can pick them up after dark.
    henry_barrow: Thank you. But we can't leave the other men chained up in that shed.
    clyde: We won't. Tonight I'll break into the office and get the judge's certificate.
      > any
@@ -330,8 +330,8 @@ const costs={
      > any
      > as: smith
    Mr. Smith, picker: Since March. Every time I finish my forty days, they arrest me again at the gate.`}),
-  st('collect','Bring the last three sacks to the scale beside Tibbs\'s office',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
-     > st_clair: I'm here, by the scale. The guards think I've come to collect you. You owe me the money I paid for you, and I'll want it back.
+  st('collect','Bring the last three sacks to the scale beside Tibbs\'s office',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to pick you up.
+     > st_clair: I'm here, by the scale. The guards think I\'ve come to pick you up. You owe me the money I paid for you, and I'll want it back.
      > any
      > as: widow
      > if party 2
@@ -363,9 +363,9 @@ const costs={
    strait: "...that I will faithfully execute the duties of the office..."
    rider_a: Tibbs says to stop him! Do we shoot?
    pickers_0: Don't you shoot! That man is the real judge, and he's taking his oath!`}),
-  talk('strait',`strait: I am now Justice of the Peace. Homer Tibbs, have you any money on you?
+  talk('strait',`strait: I am now Justice of the Peace. Homer Tibbs, do you have any money on you?
    tibbs: Not on me!
-   strait: Have you a job?
+   strait: Do you have a job?
    tibbs: No. You've just taken it.
    strait: Then you are guilty of vagrancy. Fourteen dollars and costs, or forty days at this gin. Everybody else is free to go.`),
   ending('strait','Judge Strait released the twelve prisoners that morning. Homer Tibbs worked his forty days at the gin.'),
@@ -457,7 +457,7 @@ const prints={
      > any
      > clyde: Captain Teller is a lot bigger than I am. Won't they notice?
    whipple: They go by the fingerprints. The old card is in the mail room now. I can't go in there, so you'll have to exchange it.`),
-  st('collect','Help the railway men load the mail sacks, so you can get into the mail room',{keys:['rm_a','rm_b','rm_c'],timeLimit:120,checkpoint:true,music:'tension',onFail:{heat:1},spawn:[thing('rm_a',back('dallas_station',4,6),'Mail sack, ST. LOUIS'),thing('rm_b',back('dallas_station',-2,7),'Mail sack, CHICAGO'),thing('rm_c',inn('dallas_station',-8,-5,{layer:'back'}),'Mail sack, WASHINGTON')],say:`mail_a: Who are you? Where's Eddie?
+  st('collect','Help the railroad men load the mail sacks, so you can get into the mail room',{keys:['rm_a','rm_b','rm_c'],timeLimit:120,checkpoint:true,music:'tension',onFail:{heat:1},spawn:[thing('rm_a',back('dallas_station',4,6),'Mail sack, ST. LOUIS'),thing('rm_b',back('dallas_station',-2,7),'Mail sack, CHICAGO'),thing('rm_c',inn('dallas_station',-8,-5,{layer:'back'}),'Mail sack, WASHINGTON')],say:`mail_a: Who are you? Where's Eddie?
    clyde: Eddie's sick. They sent me to load the mail for him.
      > any
    mail_a: All right. Take those sacks to the mail room, and hurry. The train leaves at nine-forty.`}),
@@ -504,7 +504,7 @@ const prints={
   st('photograph','Photograph the arrest of the notorious Clyde Barrow',{key:'roy_teller',
    say:`roy_teller: Take your hands off me! I'm Captain Teller, of the Dallas police!
    farris: Then where's your badge? You don't have one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow.
-   roy_teller: That card is wrong! Barrow is a small man! Telephone Harlan Whitlock at the Merchants Bank! He knows me! I pay him every week!
+   roy_teller: That card is wrong! Barrow is a small man! Call Harlan Whitlock at the Merchants Bank! He knows me! I pay him every week!
    farris: I did telephone him. Mr. Whitlock says he has never heard of you.
    farris: Fingerprints don't lie. You're under arrest.`}),
   talk('marco_bellini',`marco_bellini: They have locked up Captain Teller! But I have bad news also. A clerk on the train compared the two cards and telephoned Washington. They think Mr. Whipple exchanged them.
@@ -561,7 +561,7 @@ const penny={
    bonnie: Does the sheriff know about your plan?
      > nelson: So you've got a plan. What do you need me for?
      > any
-   clem_yoder: Yes. He gets a tenth of the price, so he's hired a bidder from Amarillo called Prentiss Gage. Gage is coming up the Enid road in a Packard at about eleven. We need you to stop him from getting here by noon.
+   clem_yoder: Yes. He gets a tenth of the price, so he's hired a bidder from Amarillo named Prentiss Gage. Gage is coming up the Enid road in a Packard at about eleven. We need you to stop him from getting here by noon.
    bonnie: We can do that. We'll turn the signpost on the Enid road, so he drives the wrong way.
      > dillinger: I've made trains late, Mr. Yoder, so I can make one car late. I'll turn the signpost on the Enid road, so he drives the wrong way.
      > any
@@ -571,8 +571,8 @@ const penny={
    say:`clyde: Now the sign for Boise City points north, and there's no town up there for miles.
      > any
      > floyd: Now the sign for Boise City points north. There ain't no town up there for miles.
-   bonnie: Good. Let's wait here in case he stops to ask the way.
-     > nelson: What's out there? Nothing? Good. Let's wait here in case he stops to ask the way.
+   bonnie: Good. Let's wait here in case he stops to ask for directions.
+     > nelson: What's out there? Nothing? Good. Let's wait here in case he stops to ask for directions.
      > any
      > if party 2`}),
   st('wait','Wait beside the road for Prentiss Gage',{seconds:12,spawn:[ped('gage','banker','Prentiss Gage',road('enid_armory',-90,3),'drive',{essential:true}),car('gage_car','packard','enid_armory',-90,{driver:'gage',color:0x1b1f2a})],
@@ -592,13 +592,13 @@ const penny={
      > any
    gage: No. It's my job. If I didn't do it, the bank would hire somebody else.`),
   pick('Gage has fifty minutes to reach the auction. How will you stop him?',[
-   ['ride','Bonnie asks for a lift, and gives him wrong directions','ride',{}],
+   ['ride','Bonnie asks for a ride, and gives him wrong directions','ride',{}],
    ['take','Steal his Packard and leave him on the road','take',{heat:.5,flags:{law_gage_walked:true}}]]),
   label('ride'),
   {type:'switch',to:'bonnie'},
   st('minigame','Keep Mr. Gage listening to a poem until he has missed the auction',{game:'poem',opts:{difficulty:2,title:'The Nine Farms of Mr. Gage',lines:['There once was a man with a number to say','Who bid upon sorrow at five cents a day','He bought up the cradle, the plow and the bed','And could not find a soul to tell what he had said']},
-   say:`gage: Are we nearly in Boise City? I have to be there at noon.
-   bonnie: Very nearly. Turn left here. I'll tell you a poem I wrote, to pass the time.
+   say:`gage: Are we almost to Boise City? I have to be there at noon.
+   bonnie: Almost. Turn left here. I'll tell you a poem I wrote, to pass the time.
      > any`}),
   jump('sale'),
   label('take'),
@@ -632,7 +632,7 @@ const penny={
   jump('hammer'),
   label('boots_bid'),
   talk('stroud',`Man with clean boots: Twenty dollars!
-   stroud: Twenty dollars! I have twenty dollars, from the gentleman at the back!
+   stroud: Twenty dollars! I have twenty dollars, from the gentleman in the back!
    hattie_yoder: That man isn't from here. Look how clean his boots are. The sheriff brought him in to bid against us.
    Neighbor: Take back your bid, mister, or you'll leave town with that rope around your neck.
    Man with clean boots: All right! I take it back!`,{onDone:{flags:{law_stranger_bid:true}}}),
@@ -662,7 +662,7 @@ const penny={
   jump('gage_back','law_gage_walked'),jump('fists'),
   label('gage_back'),
   talk('gage2',`gage2: Wait! I'm the bidder from Amarillo! I bid one hundred dollars!
-   stroud: Thank God! Have you got it in cash?
+   stroud: Thank God! Do you have it in cash?
    gage2: Yes. It's in my car. But somebody stole my car on the Enid road, and I had to walk nine miles.
    hattie_yoder: Then you have no money here, Mr. Gage, and your bid doesn't count. Sit down, and somebody bring him some water.`,{spawn:[ped('gage2','banker','Prentiss Gage, on foot',front('boise_bank',2,8),'idle',{essential:true})]}),
   label('fists'),
@@ -717,7 +717,7 @@ const dime={
  setup:{hour:15,weather:'clear'},
  stages:[
   talk('ada_pruitt',`ada_pruitt: That garage apartment you rented from me is still my property. The police took my key after the shooting. They said they needed it for evidence.
-   bonnie: Haven't they given it back?
+   bonnie: Didn't they give it back?
      > any
    ada_pruitt: No. Deputy Crouch has turned it into a museum. He charges ten cents to see where you lived, and he sells copies of a poem he says Bonnie Parker wrote.
      > any
@@ -1750,5 +1750,5 @@ export default withCrew([alibi,costs,prints,penny,dime,everybody,picture,stories
  sm_law_pins:{cast:['clyde','bonnie'],limp:true,text:{
   'Collect Bonnie and get away':'Get everybody out, and away from Hamer\'s partner'}},
  sm_law_penny:{text:{
-  'Bonnie asks for a lift':'Ask for a lift, and give directions'}},
+  'Bonnie asks for a lift':'Ask for a ride, and give him wrong directions'}},
 });

@@ -6,6 +6,7 @@
 
 class ABCVehicle;
 class ABCVehicleEffects;
+class UBCTeamComponent;
 class UBCModelAsset;
 class UInstancedStaticMeshComponent;
 class UPointLightComponent;
@@ -49,6 +50,13 @@ public:
 	/** Server: the first sheet of this car that a line meets, used from the far side to find where a bullet comes out. */
 	bool TraceBack(const FVector& From, const FVector& To, FHitResult& OutHit, EBCPart& OutPart) const;
 
+	/** By its name in the model, such as "tongue". Null when the model has none or is still on its way. */
+	UStaticMeshComponent* FindNamedPart(const TCHAR* Name) const;
+	/** A marked point of the model at rest, in vehicle space: hitch_l, seat_0. */
+	bool GetMark(FName Name, FTransform& OutPose) const;
+	/** One of the far models is on show, whose parts do not move except for the wheels. */
+	bool IsFar() const { return FarLevel > 0; }
+
 private:
 	static constexpr int32 FarLevels = 3;
 	struct FPiece
@@ -89,6 +97,8 @@ private:
 	void ClearParts();
 	void BuildFromArt(const UBCModelAsset& Art);
 	void BuildStandIn();
+	/** Gives a wagon its team, and takes it from anything else. */
+	void BuildTeam();
 	/** Nobody should see boxes while the real model is on its way. */
 	void HideStandIn(bool bHide);
 	/** Waits for the model that is on its way. */
@@ -140,6 +150,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> TailLight;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> DashLight;
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> PlateText;
+	/** Horses or mules, for a wagon. */
+	UPROPERTY(Transient) TObjectPtr<UBCTeamComponent> Team;
 
 	/** What is on show now: changes against it make noise and debris. */
 	FBCVehicleCondition Shown;

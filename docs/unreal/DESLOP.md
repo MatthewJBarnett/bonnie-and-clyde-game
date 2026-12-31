@@ -80,3 +80,13 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Keys: give a key to something else, turn on "More keys": two things on one key, or a thing without any | The keys that are off are counted too | Settings, give X to Journal, then More keys | changed |
 | Things of a job whose model does not load: a button in the air, no word in the log | The same, but the log names it (`SILENT`) | `grep SILENT` in the log | changed |
 | Two new games, out to the first page and back, five deaths in a row, loading in the middle of the bank job: nobody had looked | `check_next.sh twice leave die job`, each with the page READY at the end; `soak.sh` writes it too | Run it | changed: test written, not run |
+| Your own person makes the same gesture again and again while standing | Once through, then 9 to 24 s of simply standing | Do not touch anything for a minute | changed |
+| Customers, and people who wait for you, write in the air; the teller writes all day | Only clerks write, and only now and then; the others wait like people | Stand in the bank for 30 s | changed |
+| Everybody at work walks to the shelf and back every 14 s; guards turn slowly like on a turntable | Pauses of 22 to 75 s; a step round now and then, still in between | Watch one clerk for a minute | changed |
+| Passers-by walk on the spot against you | They go round you two steps before | Stand in the middle of the sidewalk | changed |
+| Your partner runs up and stops dead every time, and stands with the back to you | The last steps at a walk; turns to you after a moment | Walk ten steps, stop, wait | changed |
+| Shotgun: the left hand holds the tube behind the wood; Bonnie's does not reach it | The hand lies on the wood, the body turns as far as it needs | Aim with the shotgun, look from the left | changed |
+| A shot moves the picture, but hardly the one who shoots, and every gun the same | The gun kicks into arm and shoulder, each as hard as it is | Fire revolver, shotgun and Thompson | changed |
+| Empty cases appear where the gun was when it fired | They leave the gun where it is now; with the pump or bolt, not before | Fire the shotgun while walking | changed |
+| Somebody who is hit jerks and goes on as if nothing had happened | A hand goes to the wound for some seconds, also after getting up | Shoot at a leg | changed |
+| Putting a gun away looks like drawing it once more | The hand takes it back to the holster | Press H twice | changed |

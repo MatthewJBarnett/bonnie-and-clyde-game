@@ -2627,7 +2627,6 @@ void UBCUISubsystem::GatherStrip()
 		const FString Far = BCStyle::Distance(FVector::Dist2D(Where, Hud.Place));
 		Hud.StripWords = Name.IsEmpty() ? Far : Name + TEXT(", ") + Far;
 	};
-	const auto IsGoal = [](const FBCUIMarker& Marker) { return Marker.Kind != TEXT("danger") && Marker.Kind != TEXT("police") && Marker.Id.ToString().StartsWith(TEXT("run")); };
 	// The one with an edge is the one that was chosen, then the nearest.
 	const auto IsBetter = [this](const FBCUIMarker& One, const FBCUIMarker* Than)
 	{
@@ -2669,13 +2668,6 @@ void UBCUISubsystem::GatherStrip()
 				Closest = Away;
 				Hud.CardOf = Index;
 			}
-		}
-	}
-	for (const FBCUIMarker& Marker : Hud.Markers)
-	{
-		if (IsGoal(Marker) && &Marker != Goal)
-		{
-			Add(Marker.Position, TEXT("i_goal"), FLinearColor(1.f, 1.f, 1.f, 0.7f), 24.f);
 		}
 	}
 	// What the player is on the way to: the running job, a flag of their own, a friend's flag, the job they have chosen, else the job nearest to them.

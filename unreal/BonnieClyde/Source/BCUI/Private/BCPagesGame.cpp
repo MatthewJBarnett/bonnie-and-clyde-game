@@ -1310,12 +1310,11 @@ namespace
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
 			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Play as another character"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
-			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ];
 			const TSharedRef<SUniformGridPanel> Lines = SNew(SUniformGridPanel);
 			for (int32 Index = 0; Index < 10; ++Index)
 			{
 				// The others are for the car, on the wheel.
-				Lines->AddSlot(Index % 2, Index / 2)
+				Lines->AddSlot(Index % 3, Index / 3)
 				[
 					TextButton(FName(TEXT("say"), Index + 1), UBCCrewComponent::Lines()[Index], [Weak, Index]()
 					{
@@ -1324,9 +1323,13 @@ namespace
 					}, true, EBCButton::Line, 13.f)
 				];
 			}
-			Side->AddSlot().AutoHeight()[ Lines ];
+			// Below the friends it is for. The other column is full when it shows the lines to type.
+			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.f)[ List ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Lines ];
 			SetFirst(TEXT("copy"));
-			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts next to one of you."), Columns(List, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts next to one of you."), Columns(Left, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:

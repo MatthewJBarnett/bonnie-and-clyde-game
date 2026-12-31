@@ -415,6 +415,7 @@ def missions(W, say):
             if st.get('teleport'):
                 s = resolve(W, st['teleport'], actors); seen += 1
                 if s: say(m['id'], w, 'everybody', look(W, s, 'person'), s); here = s
+            for k in st.get('remove') or []: parked.pop(k, None)
             spawns(st.get('spawn'), w)
             for k in ('at', 'deliver'):
                 p = st.get(k); s = resolve(W, p, actors) if p and not isinstance(p, bool) else None

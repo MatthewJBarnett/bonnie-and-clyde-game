@@ -408,7 +408,9 @@ private:
 	void RescueFromBelow();
 	void TickRagdoll(float DeltaSeconds);
 	void TickHitPhysics(float DeltaSeconds);
-	void ReactToHit(const FVector& From, float Amount);
+	void ReactToHit(const FVector& From, float Amount, EBCBodyPart Part = EBCBodyPart::Torso);
+	/** The bodies must not come to rest inside the floor. */
+	void LiftOutOfGround(float DeltaSeconds);
 	void OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant);
 	void PlayClipLocal(bool bFresh);
 	/** Clips that lead from the door to the seat or back: no root motion, the hips carry the body. */
@@ -482,6 +484,10 @@ private:
 	FBCReach Reach;
 	/** Hand in hand with somebody until then: nobody walks away with the arm of the other. */
 	double PairUntil = 0.0;
+	/** The last blow, as this machine knows it: gives a fall its direction. */
+	FVector LastBlow = FVector::ZeroVector;
+	double LastBlowTime = -100.0;
+	float LiftIn = 0.f;
 	/** Started here before the server said so. */
 	FName PredictedClip;
 	double PredictedAt = -100.0;

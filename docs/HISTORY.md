@@ -219,6 +219,90 @@ For each month from January 1930 to May 1934 three things that people talk about
 
 **Invented:** all numbers for our own towns (musicians without work, Santa Clauses, wedding rings, jobs on the road), everything that people of the game say, and the Mayor of Joplin.
 
+## Places
+Compared on 31 December 2026 with what stood there from 1930 to 1934. Read from the data and building scripts; nobody has walked through the map for this. Squeezed distances are meant to be so. "Memory": no source was found today. At most five wishes for each place, the most noticeable first. Positions are x, z in metres as in `src/data/locations.js`.
+
+**Later things that rightly do not stand there:** the triple underpass and Dealey Plaza (begun in 1934, open in 1936, [Tri]); the red flying horse on the Magnolia Building (put up during 1934, [Mag]); the Texas Centennial buildings of 1936 (memory).
+
+**Corrected names:** Singleton Row in West Dallas is now Herbert Street. Singleton Boulevard got that name only in 1941 or 1942 ([Sing]), and on Herbert Street the two are said to have met ([W]). Highway 69 did not reach Oklahoma before 1935 ([H73]): the road is now Highway 75 from Dallas to Stringtown, 73 from there to the mine, 66 into Joplin (75 and 66 from memory). "Love Field Aerodrome" is Love Field. All in the data and in `tools/worldgen`; no road has moved.
+
+### Dallas
+1. **The courthouse is the wrong colour.** The real one is of red sandstone over blue granite and had no clock tower between 1919 and 2007 ([Red]). Ours is of pale stone, with columns and a clock tower.
+2. **Streetcars.** Wires hang over the streets, but no car runs (see "Things").
+3. **The Magnolia Building.** 29 floors, by far the tallest house, seen from every road into town ([Mag]). Our highest is the hotel with seven.
+4. **The railroad through Deep Ellum.** Central Track crossed Elm Street on the level and was the middle of the quarter ([Deep]). Our main line runs only in the west.
+5. **Main Street** between Elm and Commerce, and the long arches of the Houston Street Viaduct, open since 1912 ([Hou]). Both are missing. Also, Record and Lamar stand west of Houston Street, and in truth east of it (memory). Too much to move now.
+
+Work, smell, sound: cotton brokers, wholesale houses, pawnshops, day labor for the cotton fields; coal smoke, coffee, hot tar; streetcar bells, newsboys, trains, blues from upstairs windows (memory).
+
+### West Dallas
+1. **Oil derricks do not belong here or anywhere west of Dallas.** Six of the seven lone derricks stand there.
+2. **The tracks along Eagle Ford Road** (memory). Trains passed close behind the houses.
+3. **The company town at the cement works.** Rows of equal small houses, a company store and a school, many families from Mexico, separate rows for white, Black and Mexican workers ([Cem]). Ours has the works only.
+4. **Water carts and barrels.** There were no water pipes, no sewers and no paved streets ([Cem]). Privies and mud are right already.
+5. The Commerce Street Viaduct is right: it is of the early 1930s ([Hou]).
+
+Work, smell, sound: cement, foundry, scrap iron, washing; cement dust, wood smoke, the river; the whistle of the works, dogs, freight trains.
+
+### Grapevine
+1. **The Cotton Belt railroad and its depot**, a wooden house beside Main Street ([Gv]). The town lived by it, and we have no track there.
+2. **The calaboose** of 1909, a concrete box about 8 by 10 feet and the smallest jail in the game ([Cal]).
+3. **A cotton gin and wagons in line** in September (memory).
+4. **Melon and truck farms** by the road (memory). They would set the fields apart from those at Gibsland.
+5. The Home Bank is right. Main Street runs north and south in truth, ours east and west.
+
+Work, smell, sound: cotton, dairy, melons; dust, cut hay, the gin; roosters, a blacksmith, one train in the morning and one in the evening (memory).
+
+### Joplin
+1. **The Connor Hotel**, eight floors, at Fourth and Main ([Lords] names the corner; the height is from memory). Joplin people would look for it first.
+2. **The numbers of the streets run the wrong way.** First Street is in the north and Seventh in the south (memory). Ours begin in the south.
+3. **The House of Lords** was a real saloon and closed in 1920 or 1922 ([Lords]). The game keeps it open in secret. That is ours, and a pretty idea.
+4. **The hideout** is right in what matters: stone, two garages below ([Apt]). In truth it stood in a quiet new street at the southern edge, not in an alley downtown.
+5. **Streetcars to the mining towns** (memory).
+
+Work, smell, sound: lead and zinc mines, smelters, railroad; wet rock, sulphur, coal smoke; crushing mills day and night, shift whistles, blasting under the ground (memory). The white hills of mine waste are right.
+
+### Gibsland and Black Lake
+1. **Two railroads that cross.** The town was made by that crossing ([Gib]). We have a Depot Lane without a depot and without rails.
+2. **Coleman College**, a college for Black students, open in Gibsland until 1937 ([Cole]). Most visitors would not expect it, and Della Bright could have studied there.
+3. **Too many feed stores.** Thirteen in one village. Six of them would be better as a cotton warehouse, a hardware store, a post office, a doctor, a livery stable and a sawmill office.
+4. **Log trucks and wagons** on the red roads (memory).
+5. Rosa's cafe on Main Street is right. The Averill house near Black Lake is right as a place; what it looked like was not found.
+
+Work, smell, sound: pine lumber, cotton, turpentine; resin, damp earth, frying fish; saws, frogs, a train at the crossing.
+
+### Boise City
+1. **The county courthouse** in the exact middle of town: red brick, built in 1926 ([Cim]). Our middle is an empty crossing.
+2. The Santa Fe track and the grain elevator are right.
+3. **Buried machines and fences**, half gone in the drifts at the edge of town (memory; some are there).
+4. **Fewer big storms before 1933.** In 1932 fourteen were counted, the year after 28 or 38 ([Nov]).
+5. **Dust Street** is a joke name of ours. Good, as long as nobody calls it old.
+
+Work, smell, sound: wheat, cattle, relief work, railroad; dust, cow chips in the stove, kerosene; wind, windmills that need oil, loose tin, and silence.
+
+### Kilgore
+1. **Derricks between the houses.** More than 1,100 wells stood inside the town at the height of the boom ([Kil]). Our town streets have none; all eight stand in one field outside. This is the most important wish of the whole list.
+2. **The gas flares**, which lit the night (memory). We have one.
+3. **A railroad with tank cars** in the middle of town (memory). Ours ends at the field.
+4. **Tents.** Thousands slept in them (memory). We have one tent house and six flophouses.
+5. **A burnt church.** Several were set on fire in August 1931 ([Kil]).
+
+Work, smell, sound: drilling, pipe laying, trucking, selling leases; crude oil, gas, mud, frying onions; pumps, steam boilers, hammers on pipe, engines all night.
+
+### Jobs for the builders
+| Job | Where | What |
+|---|---|---|
+| Kilgore derricks | x 900 to 1040, z 730 to 930 | 10 to 12 `oil_derrick` with `pump_jack` in yards and gaps behind Main Street, Derrick Street and Drillers Row; two `gas_flare` at the edge |
+| Wrong derricks | (-907, 329) (-1391, 341) (-959, 15) (-651, 1416) (-1073, 99) (-227, 1182) | lots `country_oil_derrick_017 021 024 085 097 182`: make them windmills. In `tools/worldgen/towns.py`, `RURAL`, allow `oil_derrick` only east of x 600 |
+| Dallas courthouse | `dallas_court` (150, 513), `world_buildings_design.py` | red brick or red stone over a grey ground floor, no `clock_tower`, no columns |
+| Boise City courthouse | corner of Main Street and Railroad Avenue, lots `boise_city_main_street_013` (-1613, -1035) and `boise_city_railroad_avenue_004` (-1645, -1032), both empty shops | red brick, two floors and a basement, flat roof, flag |
+| Magnolia Building | near Akard and Commerce Street (125, 750) | 29 floors, pale stone, two wings with an arch between them, **no** horse on the roof |
+| Grapevine calaboose | by Main Street, about (-640, 85) | concrete box, 2.4 x 3 m, iron door |
+| Grapevine depot and track | about (-600, 100) | a short stretch of track, wooden depot, one boxcar |
+| Gibsland depot | end of Depot Lane, about (1650, 1530) | wooden depot, two tracks that cross |
+| Connor Hotel | corner of Main and Fourth Street, about (1190, -1325) | eight floors, pale brick, flags |
+| Gibsland shops | six of the thirteen lots `feed_store` | other trades, list above |
+
 ## 7. Still open for the owner
 1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
@@ -347,3 +431,19 @@ For each month from January 1930 to May 1934 three things that people talk about
 [Mail]: https://airandspace.si.edu/stories/editorial/air-mail-crisis
 [Bank]: https://northcarolinahistory.org/encyclopedia/bankhead-cotton-control-act/
 [Babe]: https://www.baseball-reference.com/bullpen/Babe_Didrikson
+[Sing]: https://flashbackdallas.com/2018/03/20/the-eccentric-medford-compound-on-the-old-eagle-ford-road-1945-1950/
+[H73]: https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_Oklahoma
+[Red]: https://en.wikipedia.org/wiki/Dallas_County_Courthouse_(Texas)
+[Mag]: https://en.wikipedia.org/wiki/Magnolia_Hotel_(Dallas,_Texas)
+[Tri]: https://flashbackdallas.com/2022/12/23/triple-underpass-ca-1936/
+[Hou]: https://en.wikipedia.org/wiki/Houston_Street_Viaduct
+[Deep]: https://flashbackdallas.com/2024/02/20/deep-ellum-life-along-central-track
+[Cem]: https://blog.smu.edu/engagedallas/?p=2269
+[Gv]: https://grapevinetexas.gov/index.aspx?NID=776
+[Cal]: https://www.hmdb.org/m.asp?m=194636
+[Lords]: https://missouriencyclopedia.org/places/house-lords
+[Apt]: https://en.wikipedia.org/wiki/Bonnie_%26_Clyde_Garage_Apartment
+[Gib]: https://hawkinsrails.net/shortlines/lnw/lnw.htm
+[Cole]: https://en.wikipedia.org/wiki/Gibsland,_Louisiana
+[Cim]: https://en.wikipedia.org/wiki/Cimarron_County_Courthouse
+[Kil]: https://easttexasoilmuseum.kilgore.edu/history/

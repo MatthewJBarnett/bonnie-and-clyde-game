@@ -357,6 +357,18 @@ void FBCNPCAnimProxy::Shape(FCompactPose& Pose)
 		Bend.Turn(ShoulderR, TurnAbout(NPCFront, Frame.Flinch * -14.f));
 	}
 
+	const float Hurts = FMath::SmoothStep(0.f, 1.f, Frame.Pain);
+	if (Hurts > 0.01f || Frame.Hit.SizeSquared() > 0.1)
+	{
+		const float Forward = FMath::Clamp(static_cast<float>(Frame.Hit.X), -28.f, 28.f);
+		const float Sideways = FMath::Clamp(static_cast<float>(Frame.Hit.Y), -28.f, 28.f);
+		const FQuat Thrown = TurnAbout(NPCUp, Sideways * 0.45f) * TurnAbout(NPCRight, Forward * 0.5f) * TurnAbout(NPCFront, Sideways * -0.4f);
+		const float Side = Frame.PainSide * Hurts;
+		Bend.Turn(Spine, Thrown * TurnAbout(NPCRight, (Frame.PainPart == 0 || Frame.PainPart == 3 ? 10.f : 2.f) * Hurts));
+		Bend.Turn(Chest, Thrown * TurnAbout(NPCUp, Frame.PainPart == 2 ? Side * 16.f : 0.f));
+		Bend.Turn(Neck, TurnAbout(NPCRight, Forward * 0.35f) * TurnAbout(NPCFront, Frame.PainPart == 1 ? Side * -20.f : Sideways * -0.35f));
+	}
+
 	// A look takes neck and head first, and a little of the chest when it goes far to the side.
 	const float Far = FMath::Sign(Frame.HeadYaw) * FMath::Max(0.f, FMath::Abs(Frame.HeadYaw) - 35.f);
 	const float Chin = Frame.HeadPitch - Frame.Flinch * 7.f + (Frame.Stoop + Frame.Flinch * 4.f) * 0.85f + Frame.LeanForward * 0.8f;
@@ -475,6 +487,14 @@ void UBCNPCAnimInstance::Startle(float Strength)
 	}
 }
 
+void UBCNPCAnimInstance::Knock(const FVector2D& Way, float Strength, int32 Part)
+{
+	HitSpeed += Way * (100.0 + 150.0 * Strength);
+	Frame.Pain = FMath::Clamp(0.55f + 0.6f * Strength, 0.f, 1.f);
+	Frame.PainPart = Part;
+	Frame.PainSide = Way.Y < 0.0 ? 1.f : -1.f;
+}
+
 void UBCNPCAnimInstance::UpdateGait(float DeltaSeconds)
 {
 	float Share = 0.f;
@@ -511,6 +531,10 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 {
 	FlinchLeft -= DeltaSeconds;
 	Frame.Flinch = FMath::FInterpTo(Frame.Flinch, FlinchLeft > 0.f ? FlinchGoal : 0.f, DeltaSeconds, FlinchLeft > 0.f ? 26.f : 3.2f);
+	const float Step = FMath::Min(DeltaSeconds, 1.f / 30.f);
+	HitSpeed += (Frame.Hit * -130.0 - HitSpeed * 13.0) * Step;
+	Frame.Hit += HitSpeed * Step;
+	Frame.Pain = FMath::Max(0.f, Frame.Pain - DeltaSeconds * 1.5f);
 	Frame.bShape = Motion.bNear;
 	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
 	Frame.bPlant = Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
@@ -546,7 +570,7 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	{
 		Ease(Frame.Ground[Side], Motion.bOnFeet ? FMath::Clamp(Motion.Ground[Side], -28.f, 28.f) : 0.f, 12.f);
 	}
-	Ease(Frame.Drop, FMath::Max(0.f, -FMath::Min(Frame.Ground[0], Frame.Ground[1])) + (Motion.bOnFeet ? Frame.Flinch * 5.f : 0.f), 14.f);
+	Ease(Frame.Drop, FMath::Max(0.f, -FMath::Min(Frame.Ground[0], Frame.Ground[1])) + (Motion.bOnFeet ? Frame.Flinch * 5.f + Frame.Pain * (Frame.PainPart == 3 ? 11.f : 4.f) : 0.f), 14.f);
 }
 
 void UBCNPCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)

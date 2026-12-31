@@ -142,6 +142,10 @@ struct FBCAnimFrame
 	float Recoil = 0.f;
 	/** Degrees the upper body is thrown: forward and to the right. */
 	FVector2D HitLean = FVector2D::ZeroVector;
+	/** What hurts: strength 0 to 1, EBCBodyPart, and the side, 1 for right. */
+	float Pain = 0.f;
+	int32 PainPart = 0;
+	float PainSide = 1.f;
 	float LandDip = 0.f;
 	/** 1 just after getting up from a ragdoll, 0 half a second later. */
 	float GetUpWeight = 0.f;

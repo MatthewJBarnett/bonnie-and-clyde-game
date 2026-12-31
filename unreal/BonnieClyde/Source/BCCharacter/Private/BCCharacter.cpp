@@ -220,7 +220,9 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		&& (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || GetServerTime() < Knock.Until || GetWorld()->GetTimeSeconds() < LimpUntil);
 	if (bWantRagdoll && !bRagdoll)
 	{
-		StartRagdoll(GetVelocity() * BCMovement->Mass * 0.01f);
+		// The way they ran, and the way the last blow went.
+		const FVector Blow = GetWorld()->GetTimeSeconds() - LastBlowTime < 0.6 ? LastBlow * 170.0 : FVector::ZeroVector;
+		StartRagdoll((GetVelocity() + Blow) * BCMovement->Mass * 0.01f);
 	}
 	else if (!bWantRagdoll && bRagdoll)
 	{
@@ -438,6 +440,11 @@ void ABCCharacter::WatchCondition()
 	{
 		bCombatBound = true;
 		Combatant->OnCombatAction().AddUObject(this, &ABCCharacter::OnCombatAction);
+		Combatant->OnHurt().AddWeakLambda(this, [this](FVector From, float)
+		{
+			LastBlow = (GetActorLocation() - From).GetSafeNormal2D();
+			LastBlowTime = GetWorld()->GetTimeSeconds();
+		});
 	}
 
 	const EBCCondition New = Combatant->GetCondition();
@@ -1027,15 +1034,47 @@ void ABCCharacter::StartRagdoll(const FVector& Impulse)
 	BCMovement->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	Body->SetCollisionProfileName(TEXT("Ragdoll"));
+	// Fast limbs go through thin floors otherwise.
+	Body->SetAllUseCCD(true);
 	Body->SetAllBodiesSimulatePhysics(true);
 	Body->SetSimulatePhysics(true);
 	Body->SetPhysicsBlendWeight(1.f);
+	LiftIn = 0.15f;
 	Body->WakeAllRigidBodies();
 	Body->AddImpulse(Impulse.GetClampedToMaxSize(900.f) * 100.f, ChestBone);
 }
 
+void ABCCharacter::LiftOutOfGround(float DeltaSeconds)
+{
+	LiftIn -= DeltaSeconds;
+	if (LiftIn > 0.f)
+	{
+		return;
+	}
+	LiftIn = 0.25f;
+	USkeletalMeshComponent* Body = GetMesh();
+	const FVector Hips = Body->GetBoneLocation(HipsBone);
+	const FVector Neck = Body->GetBoneLocation(NeckBone);
+	double Deep = 0.0;
+	for (const FVector& Part : { Hips, Neck })
+	{
+		// From above the body, but below a ceiling. A floor that is higher than the part itself has swallowed it.
+		FHitResult Floor;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRagdollFloor), false, this);
+		if (GetWorld()->LineTraceSingleByChannel(Floor, Part + FVector(0.0, 0.0, 70.0), Part, ECC_WorldStatic, Params) && !Floor.bStartPenetrating && Floor.ImpactNormal.Z > 0.6)
+		{
+			Deep = FMath::Max(Deep, Floor.ImpactPoint.Z - Part.Z);
+		}
+	}
+	if (Deep > 3.0)
+	{
+		Body->SetWorldLocation(Body->GetComponentLocation() + FVector(0.0, 0.0, Deep + 9.0), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+}
+
 void ABCCharacter::TickRagdoll(float DeltaSeconds)
 {
+	LiftOutOfGround(DeltaSeconds);
 	USkeletalMeshComponent* Body = GetMesh();
 	const FVector Hips = Body->GetBoneLocation(HipsBone);
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
@@ -1237,15 +1276,17 @@ void ABCCharacter::RescueFromBelow()
 	TeleportCharacter(Place, FRotator(0.f, Yaw, 0.f));
 }
 
-void ABCCharacter::ReactToHit(const FVector& From, float Amount)
+void ABCCharacter::ReactToHit(const FVector& From, float Amount, EBCBodyPart Part)
 {
+	LastBlow = From.GetSafeNormal2D();
+	LastBlowTime = GetWorld()->GetTimeSeconds();
 	if (bRagdoll || !bPhysicsReady)
 	{
 		return;
 	}
 	if (UBCAnimInstance* Anim = GetBCAnim())
 	{
-		Anim->NotifyHit(GetActorTransform().InverseTransformVectorNoScale(From), Amount);
+		Anim->NotifyHit(GetActorTransform().InverseTransformVectorNoScale(From), Amount, Part);
 	}
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
 	if (GetNetMode() == NM_DedicatedServer || !Viewer || !Viewer->PlayerCameraManager || FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()) > FMath::Square(3000.f))
@@ -1323,8 +1364,18 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 	case EBCCombatAction::GrappleChoke: Try(TEXT("choke"), TEXT("grapple"), true); break;
 	case EBCCombatAction::GrappleShove: Try(TEXT("shove"), TEXT("melee"), true); break;
 	case EBCCombatAction::Held: Try(TEXT("held"), TEXT("hands_up"), true); break;
-	case EBCCombatAction::HitReact: ReactToHit(-GetActorForwardVector(), 0.5f); break;
-	case EBCCombatAction::Stagger: ReactToHit(-GetActorForwardVector(), 1.f); Try(TEXT("stagger"), TEXT("hit"), false); break;
+	case EBCCombatAction::HitReact:
+	{
+		FBCHitCode Hit = FBCHitCode::Read(Variant, *this);
+		if (!Hit.bWay && GetWorld()->GetTimeSeconds() - LastBlowTime < 0.2)
+		{
+			// The owner hears of it by OnHurt, which comes first and knows the place.
+			Hit.Way = LastBlow;
+		}
+		ReactToHit(Hit.Way, 0.5f, Hit.Part);
+		break;
+	}
+	case EBCCombatAction::Stagger: ReactToHit(GetWorld()->GetTimeSeconds() - LastBlowTime < 0.3 ? LastBlow : -GetActorForwardVector(), 1.f); Try(TEXT("stagger"), TEXT("hit"), false); break;
 	default: break;
 	}
 }

@@ -491,7 +491,7 @@ void ABCNPCCharacter::OnConditionChanged(EBCCondition NewCondition, AActor* By)
 	const bool bLimp = NewCondition == EBCCondition::Dead || NewCondition == EBCCondition::KnockedOut;
 	if (bLimp && !Ride.Vehicle)
 	{
-		StartRagdoll();
+		StartRagdoll(By);
 	}
 	else if (NewCondition == EBCCondition::Able && bRagdoll)
 	{
@@ -536,13 +536,44 @@ void ABCNPCCharacter::OnConditionChanged(EBCCondition NewCondition, AActor* By)
 	}
 }
 
-void ABCNPCCharacter::StartRagdoll()
+void ABCNPCCharacter::LiftOutOfGround()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextLift || Now - RagdollSince > 12.0)
+	{
+		return;
+	}
+	NextLift = Now + 0.25;
+	double Deep = 0.0;
+	for (const FName Bone : { FName(TEXT("hips")), FName(TEXT("neck")) })
+	{
+		const FVector Part = GetMesh()->GetBoneLocation(Bone);
+		FHitResult Floor;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCBodyFloor), false, this);
+		if (GetWorld()->LineTraceSingleByChannel(Floor, Part + FVector(0.0, 0.0, 70.0), Part, ECC_WorldStatic, Params) && !Floor.bStartPenetrating && Floor.ImpactNormal.Z > 0.6)
+		{
+			Deep = FMath::Max(Deep, Floor.ImpactPoint.Z - Part.Z);
+		}
+	}
+	if (Deep > 3.0)
+	{
+		GetMesh()->SetWorldLocation(GetMesh()->GetComponentLocation() + FVector(0.0, 0.0, Deep + 9.0), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+}
+
+void ABCNPCCharacter::StartRagdoll(const AActor* By)
 {
 	if (bRagdoll)
 	{
 		return;
 	}
 	bRagdoll = true;
+	RagdollSince = GetWorld()->GetTimeSeconds();
+	NextLift = RagdollSince + 0.15;
+	// Before the movement is stopped: whoever is shot while running falls on running.
+	const FVector Going = GetVelocity();
+	const bool bHit = RagdollSince - LastBlowTime < 0.6;
+	const FVector Blow = bHit ? LastBlow : By && By != this ? (GetActorLocation() - By->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -551,8 +582,11 @@ void ABCNPCCharacter::StartRagdoll()
 	if (GetMesh()->GetSkeletalMeshAsset() && GetMesh()->GetPhysicsAsset() && GetNetMode() != NM_DedicatedServer)
 	{
 		GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
+		GetMesh()->SetAllUseCCD(true);
 		GetMesh()->SetSimulatePhysics(true);
-		GetMesh()->AddImpulse(GetVelocity() * 0.6, NAME_None, true);
+		GetMesh()->SetAllPhysicsLinearVelocity(Going * 0.85);
+		// On the chest alone: the legs stay behind and the body turns over.
+		GetMesh()->AddImpulse(Blow * 330.0, TEXT("chest"), true);
 	}
 	else
 	{
@@ -575,6 +609,23 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 		Clip = TEXT("punch");
 		break;
 	case EBCCombatAction::HitReact:
+	{
+		const FBCHitCode Hit = FBCHitCode::Read(Variant, *this);
+		LastBlow = Hit.Way;
+		LastBlowTime = GetWorld()->GetTimeSeconds();
+		if (UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(GetMesh()->GetAnimInstance()))
+		{
+			const FVector Way = GetActorTransform().InverseTransformVectorNoScale(Hit.Way);
+			Anim->Knock(FVector2D(Way.X, Way.Y), 0.5f, static_cast<int32>(Hit.Part));
+		}
+		// Close by the body itself shows from where it came; the clip knows only one way.
+		if (bSeenNear)
+		{
+			return;
+		}
+		Clip = TEXT("hit");
+		break;
+	}
 	case EBCCombatAction::Stagger:
 		Clip = TEXT("hit");
 		break;
@@ -623,6 +674,7 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 		if (bRagdoll && GetMesh()->IsSimulatingPhysics())
 		{
 			// Every machine lets the body fall by itself, but it must come to rest where the server has it, or prompts would float.
+			LiftOutOfGround();
 			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
 			const FVector Off = GetActorLocation() - Hips;
 			const double Distance = Off.Size2D();

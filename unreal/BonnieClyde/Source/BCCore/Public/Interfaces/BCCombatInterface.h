@@ -29,6 +29,34 @@ enum class EBCBodyPart : uint8
 	Leg
 };
 
+/** Where a blow landed and which way it went, in the Variant of EBCCombatAction::HitReact: one byte for everybody who watches. */
+struct FBCHitCode
+{
+	EBCBodyPart Part = EBCBodyPart::Torso;
+	bool bWay = false;
+	/** Horizontal, in the world. */
+	FVector Way = FVector::ZeroVector;
+
+	static uint8 Make(EBCBodyPart InPart, const FVector& InWay, const AActor& Of)
+	{
+		uint8 Code = static_cast<uint8>(InPart) & 7;
+		if (InWay.SizeSquared2D() > 0.01)
+		{
+			const double Yaw = FRotator::ClampAxis(InWay.Rotation().Yaw - Of.GetActorRotation().Yaw);
+			Code |= 64 | ((FMath::RoundToInt32(Yaw / 45.0) & 7) << 3);
+		}
+		return Code;
+	}
+	static FBCHitCode Read(int32 Variant, const AActor& Of)
+	{
+		FBCHitCode Hit;
+		Hit.Part = static_cast<EBCBodyPart>(FMath::Min(Variant & 7, 3));
+		Hit.bWay = (Variant & 64) != 0;
+		Hit.Way = Hit.bWay ? FRotator(0.0, Of.GetActorRotation().Yaw + 45.0 * ((Variant >> 3) & 7), 0.0).Vector() : -Of.GetActorForwardVector();
+		return Hit;
+	}
+};
+
 UENUM(BlueprintType)
 enum class EBCDamageKind : uint8
 {

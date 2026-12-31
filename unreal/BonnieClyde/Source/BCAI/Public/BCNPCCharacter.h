@@ -172,7 +172,9 @@ private:
 	UAnimSequence* FindClip(FName Clip) const;
 	/** The clip for this way of going, with the ground speed it was made for and how far its way lies from the front. */
 	UAnimSequence* ChooseGait(float Speed, float Direction, float& OutSpeed, float& OutTurned) const;
-	void StartRagdoll();
+	void StartRagdoll(const AActor* By);
+	/** A body that lies must not lie in the floor. */
+	void LiftOutOfGround();
 	void MarkTaken(uint8 Bits);
 	bool MayAct(const APawn* By) const;
 
@@ -194,6 +196,11 @@ private:
 	bool bCombatBound = false;
 	bool bLookApplied = false;
 	bool bRagdoll = false;
+	/** The last blow as this machine saw it: a fall has a direction. */
+	FVector LastBlow = FVector::ZeroVector;
+	double LastBlowTime = -100.0;
+	double RagdollSince = 0.0;
+	double NextLift = 0.0;
 	float ActionClipUntil = 0.f;
 	FName ActionClip;
 	bool bActionWholeBody = false;

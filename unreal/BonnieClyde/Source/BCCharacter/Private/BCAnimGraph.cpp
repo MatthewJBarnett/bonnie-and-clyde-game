@@ -1268,6 +1268,39 @@ void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 		Edit.Turn(Neck, Around(R, Forward * 0.35f) * Around(F, -Sideways * 0.35f));
 	}
 
+	if (Frame->Pain > 0.01f)
+	{
+		// Quick to come, slow to go.
+		const float Hurts = FMath::SmoothStep(0.f, 1.f, Frame->Pain) * (1.f - 0.6f * AimWeight);
+		const int32 Shoulder = Frame->PainSide > 0.f ? ShoulderR : ShoulderL;
+		switch (Frame->PainPart)
+		{
+		case 1:
+			// Head: thrown away from it, chin to the shoulder.
+			Edit.Turn(Neck, Around(F, Frame->PainSide * -13.f * Hurts) * Around(R, 9.f * Hurts));
+			Edit.Turn(Head, Around(F, Frame->PainSide * -15.f * Hurts) * Around(UpAxis, Frame->PainSide * -12.f * Hurts));
+			break;
+		case 2:
+			// Arm: that shoulder goes back and up, the body turns round it.
+			Edit.Turn(Chest, Around(UpAxis, Frame->PainSide * 16.f * Hurts) * Around(F, Frame->PainSide * -5.f * Hurts));
+			Edit.Turn(Shoulder, Around(F, Frame->PainSide * -13.f * Hurts));
+			Edit.Turn(Neck, Around(UpAxis, Frame->PainSide * -7.f * Hurts));
+			break;
+		case 3:
+			// Leg: down over it.
+			Edit.Turn(Spine, Around(R, 9.f * Hurts) * Around(F, Frame->PainSide * 8.f * Hurts));
+			Edit.Turn(Neck, Around(R, 7.f * Hurts));
+			break;
+		default:
+			// Trunk: folds, shoulders in.
+			Edit.Turn(Spine, Around(R, 9.f * Hurts));
+			Edit.Turn(Chest, Around(R, 7.f * Hurts) * Around(F, Frame->PainSide * 4.f * Hurts));
+			Edit.Turn(ShoulderL, Around(UpAxis, 7.f * Hurts));
+			Edit.Turn(ShoulderR, Around(UpAxis, -7.f * Hurts));
+			break;
+		}
+	}
+
 	const float AimPitch = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(static_cast<float>(Frame->AimDirection.Z), -1.f, 1.f)));
 	const float AimYaw = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(FVector::DotProduct(Frame->AimDirection, R)), static_cast<float>(FVector::DotProduct(Frame->AimDirection, F))));
 	if (AimWeight > 0.001f)
@@ -1726,7 +1759,9 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 	const float Lowest = FMath::Clamp(FMath::Min(Frame->FootOffset[0], Frame->FootOffset[1]), -38.f, 0.f);
 	const float Dip = Frame->LandDip * 26.f;
 	HipDrop = Ease(HipDrop, Lowest * FootWeight, Frame->DeltaTime, 12.f);
-	Edit.Move(Hips, UpAxis * (HipDrop - Dip));
+	// The leg that was hit gives way.
+	const float Gives = Frame->PainPart == 3 ? FMath::SmoothStep(0.f, 1.f, Frame->Pain) : 0.f;
+	Edit.Move(Hips, UpAxis * (HipDrop - Dip - 9.f * Gives) + Frame->Right * (Frame->PainSide * 3.f * Gives));
 	if (StopWeight > 0.01f)
 	{
 		// Knees give when the weight is caught, and a leg that would have to stretch takes the hips down with it.

@@ -57,14 +57,33 @@ void UBCAnimInstance::NativeInitializeAnimation()
 	bYawKnown = false;
 }
 
-void UBCAnimInstance::NotifyHit(const FVector& From, float Amount)
+void UBCAnimInstance::NotifyHit(const FVector& From, float Amount, EBCBodyPart Part)
 {
 	const FVector Direction = From.GetSafeNormal();
 	const float Strength = FMath::Clamp(Amount, 0.f, 1.f);
 	// Blows without a side of their own turn one shoulder back, not always the same one. The knees give a little.
 	const double Aside = FMath::Abs(Direction.Y) > 0.15 ? 0.0 : FMath::FRandRange(-0.55, 0.55);
 	HitSpeed += FVector2D(Direction.X, Direction.Y + Aside) * (90.f + 170.f * Strength);
-	LandDip = FMath::Max(LandDip, 0.28f * Strength);
+	LandDip = FMath::Max(LandDip, (Part == EBCBodyPart::Leg ? 0.5f : 0.28f) * Strength);
+	Pain = FMath::Clamp(0.55f + 0.6f * Strength, 0.f, 1.f);
+	PainPart = static_cast<int32>(Part);
+	// A blow that travels to the left has met the right side.
+	PainSide = FMath::Abs(Direction.Y) > 0.2 ? (Direction.Y < 0.0 ? 1.f : -1.f) : FMath::FRand() < 0.5f ? 1.f : -1.f;
+
+	const AActor* Person = GetOwningActor();
+	if (Person && Strength > 0.3f && Frame->bNear && Frame->Mode == EBCPoseMode::Ground)
+	{
+		const FVector Way = Person->GetActorTransform().TransformVectorNoScale(FVector(Direction.X, Direction.Y, 0.0));
+		const FVector Start = Person->GetActorLocation() + FVector(0.0, 0.0, 30.0);
+		FHitResult Wall;
+		if (GetWorld()->LineTraceSingleByChannel(Wall, Start, Start + Way * 85.0, ECC_WorldStatic, FCollisionQueryParams(SCENE_QUERY_STAT(BCBrace), false, Person)) && FMath::Abs(Wall.ImpactNormal.Z) < 0.3)
+		{
+			// Against the wall: it stops the body, and a hand looks for hold.
+			HitSpeed *= 0.7;
+			BraceAt = Wall.ImpactPoint + Wall.ImpactNormal * 3.0 + FVector(0.0, 0.0, 12.0);
+			BraceUntil = GetWorld()->GetTimeSeconds() + 0.75;
+		}
+	}
 }
 
 void UBCAnimInstance::NotifyVoice(AActor* Speaker, float Seconds)
@@ -229,6 +248,10 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	const float Step = FMath::Min(DeltaSeconds, 1.f / 30.f);
 	HitSpeed += (HitLean * -130.f - HitSpeed * 13.f) * Step;
 	HitLean += HitSpeed * Step;
+	Pain = FMath::Max(0.f, Pain - DeltaSeconds * 1.5f);
+	F.Pain = Pain;
+	F.PainPart = PainPart;
+	F.PainSide = PainSide;
 	F.HitLean = HitLean * (28.0 / FMath::Max(28.0, HitLean.Size()));
 	LandDip = FMath::FInterpTo(LandDip, 0.f, DeltaSeconds, 5.f);
 	F.LandDip = LandDip;
@@ -366,6 +389,20 @@ void UBCAnimInstance::FindReach(const ABCCharacter& Person)
 	F.bReaching = false;
 	F.ReachBend = 0.f;
 	F.ReachDrop = 0.f;
+	if (GetWorld()->GetTimeSeconds() < BraceUntil && F.Mode == EBCPoseMode::Ground && Person.GetCondition() == EBCCondition::Able)
+	{
+		const FVector Hold = GetSkelMeshComponent()->GetComponentTransform().InverseTransformPosition(BraceAt);
+		// The free hand first; the one with a gun stays with the gun.
+		const int32 Side = F.Stance == EBCHoldStance::Pistol || FVector::DotProduct(Hold, F.Right) < 0.0 ? 0 : 1;
+		if (F.Stance != EBCHoldStance::LongGun && Hold.SizeSquared2D() < FMath::Square(95.0))
+		{
+			F.bReaching = true;
+			F.ReachPalm = 0;
+			F.bHandTarget[Side] = true;
+			F.HandTarget[Side] = Hold + F.Right * (Side == 0 ? -16.0 : 16.0);
+			return;
+		}
+	}
 	const FBCReach& Reach = Person.GetReach();
 	const float Age = static_cast<float>(GetWorld()->GetTimeSeconds() - Reach.Start);
 	if (!Reach.bActive || !F.bNear || F.Mode != EBCPoseMode::Ground || F.bAiming || F.bDragging || F.Speed > 180.f || Person.GetCondition() != EBCCondition::Able)

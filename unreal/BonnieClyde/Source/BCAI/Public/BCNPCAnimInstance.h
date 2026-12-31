@@ -94,6 +94,12 @@ struct FBCNPCAnimFrame
 	float EyePitch = 0.f;
 	/** 0 to 1: drawn-in head and shoulders. */
 	float Flinch = 0.f;
+	/** Thrown by a blow, degrees: forward and to the right. */
+	FVector2D Hit = FVector2D::ZeroVector;
+	/** 0 to 1, EBCBodyPart, 1 for the right side. */
+	float Pain = 0.f;
+	int32 PainPart = 0;
+	float PainSide = 1.f;
 	float Ground[2] = { 0.f, 0.f };
 	float Drop = 0.f;
 };
@@ -162,6 +168,8 @@ public:
 	void SetHabit(const FBCNPCHabit& InHabit) { Habit = InHabit; }
 	/** A bang, a horn, a knock. 1 is a shot beside the ear. */
 	void Startle(float Strength);
+	/** Way: how the blow travels, forward and to the right of this person. */
+	void Knock(const FVector2D& Way, float Strength, int32 Part);
 	bool IsStepping() const { return Frame.GaitShare > 0.05f; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
@@ -193,6 +201,7 @@ private:
 	float GaitTurned = 0.f;
 	float FlinchLeft = 0.f;
 	float FlinchGoal = 0.f;
+	FVector2D HitSpeed = FVector2D::ZeroVector;
 	bool bGaitWanted = false;
 	bool bBaseLoops = true;
 	bool bPreviousLoops = true;

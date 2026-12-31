@@ -27,7 +27,7 @@ public:
 	const FBCAnimFrame& GetFrame() const { return *Frame; }
 
 	/** From is the way the blow travels, in actor space. */
-	void NotifyHit(const FVector& From, float Amount);
+	void NotifyHit(const FVector& From, float Amount, EBCBodyPart Part = EBCBodyPart::Torso);
 	void NotifyLanded(float FallSpeed);
 	void NotifyVoice(AActor* Speaker, float Seconds);
 	/** A start: only for people with empty hands. Whoever holds a gun expects a shot. */
@@ -74,6 +74,13 @@ private:
 	/** Who speaks beside them, and until when it is worth a look. */
 	TWeakObjectPtr<AActor> Voice;
 	double VoiceUntil = 0.0;
+	/** 1 at the blow, fading: what hurts, and on which side. */
+	float Pain = 0.f;
+	int32 PainPart = 0;
+	float PainSide = 1.f;
+	/** A wall they are thrown against: a hand goes there. */
+	FVector BraceAt = FVector::ZeroVector;
+	double BraceUntil = 0.0;
 	float BangWaits = -1.f;
 	float BangStrength = 0.f;
 	FVector BangAt = FVector::ZeroVector;

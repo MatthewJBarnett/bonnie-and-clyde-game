@@ -55,4 +55,5 @@ k When that man died, I put my coat over him, as they taught us. I didn't know w
 + enc_wade_keys I never told anybody who opened my car that day. Please don't make me sorry for it.
 + enc_wade_papers You read the Captain's map. If he finds out, I'll lose my job, so I never saw you.
 + enc_wade_gun They took nineteen dollars out of my pay for that gun you threw away.
++ enc_hamer_cup Somebody was at the Captain's camp. He says his cup was put back with the handle on the wrong side.
 `);

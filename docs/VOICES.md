@@ -474,3 +474,8 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_bounty_bayou_keeps` | Sister Odessa | Two trails! Those dogs will not know which of you to bark at. |
 | `sm_law_costs` | Forty-day man | Tell your friend Smith that Tibbs counts his money at ten, and then he sleeps like a stone. |
 | `sm_law_file` | Policeman at the door | A tall man, a short man, or a man with a wooden leg? You've told me three different things. |
+
+### Found on 31 December by tools/people-check.mjs, not urgent
+| Line | Says | Everywhere else |
+|---|---|---|
+| `st_13_full_pardon`, Lemuel Tuttle | "from the Cimarron Sentinel" | the paper of Cimarron County is called The Cimarron Plainsman. It does no harm: he may write for another paper. If he is recorded again for any reason, use Plainsman |

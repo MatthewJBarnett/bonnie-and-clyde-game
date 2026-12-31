@@ -1879,7 +1879,8 @@ def make():
     names_as_signs(m)
     stage('streets', fill_streets)
     stage('country', fill_roads)
-    stage('rooms', interiors, sheets)
+    stage('rooms', interiors)
+    stage('sheets on walls', sheets)
     return m
 
 

@@ -52,7 +52,8 @@ enum class EBCUIPage : uint8
 	/** "Tell us what's wrong here": one line for the people who make the game. */
 	Note,
 	/** The card with the keys. */
-	Keys
+	Keys,
+	About
 };
 
 UENUM(BlueprintType)

@@ -28,3 +28,7 @@ Joplin: *Ada Pruitt* (hideout landlady), *Big Stan Kowalski* (miners' union), *C
 Gibsland: *Rosa Pomeroy* (cafe), *John Averill*, *Ivy and Henry Methvin's family*, *Sheriff Amos Kern*, *Remy Thibodeaux* (trapper, smuggler), *Sister Odessa* (church).
 Boise City: *Clem and Hattie Yoder* (mercantile), *Mr. Silas Crane* (foreclosing banker), *Brother Josiah Pike* (tabernacle preacher), *June Hadley* (relief nurse), *Wes Tolliver* (crop-duster pilot, airfield).
 Roads: *Frank Hamer*, *Slim Dawkins* (Slim's Castle), *Granny Fitch* (moonshiner, Ozark still), *Warden Cole Sutter* (Eastham), *Jack Rusk* (oil wildcatter).
+
+## One world: who is who
+`node tools/people-check.mjs` knows 614 people with a record and every name of two words in the texts. It fails on two people with one name, a resident with another name in a mission, a name misspelled by a letter, an age that differs, and a choice in a chance meeting that nobody remembers. `--who="Dell Harker"` prints every sentence about somebody, `--facts` and `--near` are for reading. Names that may look alike: `tools/people-ok.json`.
+**Chance meetings are remembered.** A choice leaves a flag `enc_...`; the game tells the residents, and whoever has a line `+ enc_... text` in `src/content/residents` says it once, at the next greeting. `^ enc_... | gone` takes somebody off the map for good: Hazel Quinn, when she has gone to Chicago.

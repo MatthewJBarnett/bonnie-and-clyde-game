@@ -4,6 +4,7 @@ import friendsOf from './_friends.js';
 import twoOf from './_two.js';
 import {HOUSES,TUNNELS,ROADS} from './_ground.js';
 import {CAMERAS} from './_cameras.js';
+import {STAGING} from './_staging.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -129,9 +130,12 @@ const farOff=p=>{const [k,id,r,o]=p.ref,h=HOUSES[id];if(!h||k==='way'||(Math.abs
 const allFar=o=>{if(Array.isArray(o))o.forEach(allFar);else if(o&&typeof o==='object'){if(Array.isArray(o.ref)&&o.x!=null)farOff(o);for(const k in o)allFar(o[k])}};
 // Cameras that would look at a wall hang elsewhere (_cameras.js). The author's place has to be the one that was replaced: whoever moves a camera by hand is not overruled.
 const hang=m=>{const T=CAMERAS[m.id];if(T)m.stages.forEach((s,i)=>s.shots?.forEach((c,n)=>{const f=c.cam?.from,q=f&&T.find(([a,,at])=>at[1]===n&&a.every((v,k)=>Math.abs(v-f[k])<.06)&&Math.abs(at[0]-i)<=6);if(q)c.cam.from=q[1]}))};
+// Where people stand in a scene when the author did not say, and cameras that would miss whoever speaks (_staging.js, tools/mission-scenes.py). A mark or a camera set by hand afterwards wins.
+const direct=m=>{const T=STAGING[m.id];if(T)for(const i in T){const s=m.stages[i];if(!s?.shots)continue;for(const [n,was,now] of T[i].cams){const c=s.shots[n]?.cam;if(c?.from&&was.every((v,k)=>Math.abs(v-c.from[k])<.06))c.from=now}
+ for(const q of T[i].place)if(!s.place?.some(o=>o.key===q.key))(s.place??=[]).push(structuredClone(q))}};
 // A camera and what it films a step from the middle of the same house: both inside.
 const inThere=c=>{for(const k of['at','look'])if(c.cam?.[k]&&BELOW.has(c.cam[k].level||c.cam[k].layer))c.cam[k]=grounded(c.cam[k]);const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
-export const onGround=m=>{hang(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+export const onGround=m=>{hang(m);direct(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.

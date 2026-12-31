@@ -85,7 +85,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 
 		{ TEXT("camera.distance"), TEXT("Controls"), TEXT("Camera distance"), TEXT("How far the camera stays behind you and behind your car."), 70, 150, 10, 100, nullptr },
 
-		{ TEXT("hud.size"), TEXT("Screen"), TEXT("Size of everything"), TEXT("Text, icons and pages together."), 80, 140, 5, 100, nullptr },
+		{ TEXT("hud.size"), TEXT("Screen"), TEXT("Size of everything"), TEXT("Text, icons and pages together."), 80, 160, 5, 125, nullptr },
 		{ TEXT("text.size"), TEXT("Screen"), TEXT("Size of letters"), TEXT("Letters only."), 80, 160, 5, 100, nullptr },
 		{ TEXT("hud.map"), TEXT("Screen"), TEXT("Small map"), TEXT("Turning: what is in front of you is at the top. North up: north is always at the top."), 0, 2, 1, 1, TEXT("Off|Turning|North up") },
 		{ TEXT("hud.reticle"), TEXT("Screen"), TEXT("Aiming mark"), TEXT("Four lines that move apart when your aim is less accurate, or one dot."), 0, 2, 1, 1, TEXT("Off|Lines|Dot") },

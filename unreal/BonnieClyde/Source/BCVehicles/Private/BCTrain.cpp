@@ -22,6 +22,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCSignInterface.h"
@@ -829,6 +830,10 @@ void ABCTrain::TickHits()
 		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
 		{
 			Body->KnockDown((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f);
+		}
+		else if (IBCAIPerson* Townsman = Cast<IBCAIPerson>(Person))
+		{
+			Townsman->KnockDown((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f);
 		}
 		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
 		{

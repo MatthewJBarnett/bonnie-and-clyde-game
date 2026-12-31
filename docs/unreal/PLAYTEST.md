@@ -20,7 +20,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 12 | "The train is annoying. I feel like I constantly heard it" | sound | mended on `next`, not compiled: it whistled every 27 seconds all the way and carried 2,600 m. Now only for a player on the track ahead and when it leaves; from far away soft, at most every two minutes, never beyond 900 m |
 | 13 | "There are so many janky things in this that I am getting worried that we should abandon this game" | all | the measure for everything here |
 | 14 | "I have no idea how the hotwiring is supposed to work"; "I think you should remove the hotwiring mechanic and make it much easier to hotwire cars" | driving | mended on `next`, not compiled: the game with the wires does not open any more in ordinary cars. "No key. The engine starts by itself in 3 seconds. This car is stolen." |
-| 15 | "I shot someone up close and it still did nothing. The functionality for shooting is pretty bad" | shooting | open. People who are only pictures begin at 17 m, so they do not explain it |
+| 15 | "I shot someone up close and it still did nothing. The functionality for shooting is pretty bad" | shooting | mended on `next`, not compiled: under about 1 m the bullet went past the person; beyond that one hit took 36 to 40 of 100 and only an arm twitched. Now two shots at most, and the first one stops everybody |
 | 16 | "there's no aiming dot" | shooting, interface | open. Two causes: the HUD was never painted, and the cross shows only while aiming. Wanted: a dot whenever a gun is in the hand |
 | 17 | "There's no minimap or compass?" | interface | mended on `next`, not compiled: both belong to the HUD that was never painted. The small map has an N at its edge |
 | 18 | "There's a black screen when you scroll inside certain menus" | interface | open |
@@ -33,6 +33,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 25 | "It changed from full daylight to half daylight almost instantly" | light | open |
 | 26 | "It's not clear what's enterable and what isn't enterable" | world, interface | open |
 | 27 | "Doors should have interact buttons so you know what's interactable and what isn't. Look up the controls for GTA-6 for inspiration [...] the controls on everything in this entire game are nonobvious, such as how to talk to people. I have no idea how to do that, and there's no HUD. [...] It's very difficult to do anything right now" | controls | open |
+| 28 | "The text should be more clearly drawn on the screen, and in some cases bigger" | interface | partly mended on `next`, not compiled: everything a quarter bigger by default. Open: sharpness on a MacBook, and the smallest letters |
 
 **Until these are closed: no new features, no new missions, no new places.**
 

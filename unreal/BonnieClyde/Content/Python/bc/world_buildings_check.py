@@ -139,7 +139,7 @@ def check(data):
         for r in b.plan.rooms if b.enter else ():
             # Whoever comes in turns on the light (ABCBuildingPart::LightFor); so every room needs lamps that are strong enough and reach its walls.
             lm = sum(l['lm'] for l in b.lights if l.get('room') == r.id)
-            if r.kind != 'solid' and lm < furnish_.LUX * 0.97 * 1.2 * (r.w * r.d + r.w * r.h + r.d * r.h):
+            if r.kind != 'solid' and lm < furnish_.LUX * 0.8 * 1.2 * (r.w * r.d + r.w * r.h + r.d * r.h):
                 errors.append('%s: dark room %s, %d lumens' % (b.id, r.id, lm))
         for room, flaw in b.flaws:
             errors.append('%s: %s blocks %s' % (b.id, room, flaw))

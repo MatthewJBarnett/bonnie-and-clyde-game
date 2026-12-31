@@ -213,6 +213,11 @@ def solve(b, others=()):
 
 
 def furnish(b):
+    if b.spec.get('boarded') and b.lot['town']:
+        # Boards before the windows, and the door is locked. Whoever wants to go in picks the lock or kicks the door.
+        for d in b.plan.doors:
+            if 'out' in (d['a'], d['b']):
+                d['locked'] = True
     if not b.enter:
         return
     rnd = lots_.seeded('furnish', b.id)

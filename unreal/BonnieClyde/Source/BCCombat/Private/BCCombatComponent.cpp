@@ -1932,7 +1932,8 @@ void UBCCombatComponent::TickThreat()
 		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
 		bFound = Things && World->TracePeople(Origin, Origin + Direction * 450.0, -1.0, Ignore, Hit) && Hit.Person && Things->IsAcrossCounter(GetOwner()->GetActorLocation(), Hit.Person->GetOwner()->GetActorLocation());
 	}
-	if (bFound && Hit.Person && !Hit.Person->IsPlayerSide() && Hit.Person->GetCondition() == EBCCondition::Able)
+	// Also those whose hands are up already: a clerk raises them when the gun is drawn, and the robbery begins only when it is aimed.
+	if (bFound && Hit.Person && !Hit.Person->IsPlayerSide() && (Hit.Person->GetCondition() == EBCCondition::Able || Hit.Person->GetCondition() == EBCCondition::Surrendered))
 	{
 		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_Combat_Threatened, GetOwner(), Hit.Person->GetOwner(), Hit.Location, GetEquipped(), Hit.Distance * 0.01f);
 	}

@@ -153,7 +153,7 @@ Made by `node tools/first-hours.mjs --hours=10 --md` on 31 December 2026: a mode
 | 4 to 6 | $500 to $900 | a Ford V8 with papers 430, a new one 650; the debts in Nell's book 420, new pumps for Henry Barrow 360 |
 | 7 to 10 | $900 to $1,300, more with banks | Emma's house 1,150, a hospital for the relief camp 900, farms at 60 each |
 
-**A robbery.** The bank in Grapevine brings about $690 alone, as much as eight jobs. New: when a share is paid out, the line says what it is now enough for, for example "Your share: $340. Now you have enough for a Thompson" (`NowEnoughFor`, `BCEconomySubsystem.cpp`). A shop's till stays small on purpose.
+**A robbery.** The bank in Grapevine brings about $690 alone, as much as ten jobs. New: when a share is paid out, the line says what it is now enough for, for example "Your share: $340. Now you have enough for a Thompson" (`NowEnoughFor`, `BCEconomySubsystem.cpp`). A shop's till stays small on purpose.
 
 **Still thin**
 - Between 19 April and 17 June there is no new job: Bonnie is in jail. What was left over from March fills it.

@@ -291,7 +291,7 @@ const receipts={
      > st_clair: I'm keeping it. When somebody reports that we're in town, your men come late. And nothing happens to Sergeant Dunning, or I write to the newspapers. I did that in Harlem, and captains lost their jobs.
      > any
    roy_teller: All right. You have my word.`),{with:'roy_teller'}),
-  ending('leash','For a while the Dallas police came late whenever somebody reported the gang. Sergeant Dunning found out why, and he did not ask them for help again.'),
+  ending('leash','For a while the Dallas police came late whenever somebody reported the gang. Sergeant Dunning found out why, and he stopped keeping their names out of his reports.'),
   label('done')],
  rewards:{money:120,sympathy:3,fame:5,items:{gold_watch:1}},
  medals:[{id:'thursday',text:'Finish in under 15 minutes',test:'time<900'},{id:'dry',text:'Accuracy over 60%',test:'accuracy>60'},{id:'unmarked',text:'Finish unhurt',test:'noDamage'}],
@@ -331,7 +331,7 @@ const paidInFull={
   {type:'cutscene',title:'Teddy and Mae',shots:[
     near('teddy',[2.2,1.5,2.6],5,L(`teddy: Mister, why does this suit have bullet holes in it?
    gentry: Because Clyde Barrow is going to be found in it.`),{fov:33}),
-    near('gentry',[-1.8,1.6,2.2],7,L(`gentry: The newspapers ruined my business, Mr. Wicks. The reward for these two will pay for my losses. My men will shoot you as soon as the light is right for the photograph.
+    near('gentry',[-1.8,1.6,2.2],7,L(`gentry: My business is ruined, Mr. Wicks, and these two outlaws ruined it. The reward for these two will pay for my losses. My men will shoot you as soon as the light is right for the photograph.
    mae: Please let us go! We haven't done anything!`),{fov:30,move:[.6,0,0]})]},
   {type:'choice',prompt:'Gentry will have Teddy and Mae shot in a few minutes. How will you save them?',options:[
    {id:'hearse',text:'Blow up the hearse, and get them out while the guards are busy',goto:'hearse'},
@@ -380,7 +380,7 @@ const paidInFull={
    clyde: You won't start again.
      > st_clair: I've read your accounts, Mr. Gentry. You won't start again.
      > any`)),
-  {type:'interact',at:at('ghost_town',14,10),prompt:'Telephone Frank Hamer',hold:2,objective:'Use the telephone at the assay office to call Frank Hamer of the Texas Rangers',spawn:[prop('phone','telephone_booth',at('ghost_town',14,11))]},
+  {type:'interact',at:at('ghost_town',14,10),prompt:'Telephone Frank Hamer',hold:2,objective:'Use the telephone at the assay office to call Frank Hamer, who used to be a Texas Ranger',spawn:[prop('phone','telephone_booth',at('ghost_town',14,11))]},
   talk(L(`Frank Hamer: Hamer speaking.
    bonnie: Captain Hamer, this is Bonnie Parker. We've caught Ambrose Gentry. He's been having innocent men killed for the bank reward.
      > dillinger: Captain Hamer, this is John Dillinger. We've caught Ambrose Gentry for you. He's been having innocent men killed for the bank reward.
@@ -816,8 +816,8 @@ const nobodyDown={
   label('done')],
  rewards:{money:110,sympathy:4,fame:4,items:{whiskey:1},unlock:{weapons:['dynamite']}},
  medals:[{id:'shift',text:'Finish in under 14 minutes',test:'time<840'},{id:'hardhat',text:'Finish unhurt',test:'noDamage'},{id:'steady',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out on Thursday night. Chief Orrin Maddox, had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
- epilogue:'The miners kept their strike fund, and the children had milk until May.'};
+ news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out on Thursday night. Chief Orrin Maddox had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
+ epilogue:'The miners kept their strike fund, and their children had milk.'};
 
 const blueCypress={
  id:'sm_bounty_blue_cypress',title:'Blue Cypress',kind:'side',theme:'bounty',date:'Deep Ellum, October 1932',
@@ -1215,7 +1215,7 @@ const belleRive={
      > any
    sol_adler: Go there, find out who it is, and come back alive. And please bring me my silver. Twelve knives, twelve forks, twelve spoons.`),
    {with:'sol_adler',spawn:[who('sol_adler','man_town','Sol Adler','dallas_pawn')]}),
-  ...recall('pearls','rob_pearls_home',L(`sol_adler: You brought my wife's pearls back to her. I don't want anything to happen to you.`),null),
+  ...recall('pearls','rob_pearls_home',L(`sol_adler: You brought my wife's pearls back to me. I don't want anything to happen to you.`),null),
   {type:'goto',at:'plantation_house',radius:18,objective:'Drive to Baron Rook\'s supper at Belle Rive',checkpoint:true,spawn:[
     ped('rook','banker','Baron Ansel Rook',at('plantation_house',1,2),'idle',{faction:'criminal',essential:true,health:180,weapon:'colt45'}),ped('agnes','waitress','Agnes, the maid',at('plantation_house',-4,-2),'work',{essential:true}),
     ped('dutch_annie','woman_town','Dutch Annie Kehoe',at('plantation_house',4,0),'sit',{faction:'criminal',essential:true}),ped('sweet','gangster','Sweet Lou Marchetti',at('plantation_house',3,4),'sit',{faction:'criminal',essential:true}),ped('doc_quarles','doctor','Doc Quarles',at('plantation_house',-1,5),'sit',{faction:'criminal',essential:true}),
@@ -1263,10 +1263,10 @@ const belleRive={
      > any: I believe him. So you've lied to me, {name}. Shoot them!`)),
   label('blown'),
   {type:'survive',seconds:30,objective:'Somebody has put out the lights. Stay alive',music:'shootout',say:L(`agnes: Get down! Get behind the sideboard!
-   bonnie: Agnes? Why does a maid have a pistol?
+   bonnie: Agnes, how did you get a pistol?
      > any
-     > kelly: The maid has a gun! Why does the maid have a gun?
-   agnes: Because I'm the detective. My name is Agnes Varner. Rook killed my sister Louisa, and I've come to arrest him.`)},
+     > kelly: The maid has a gun! Where did the maid get a gun?
+   agnes: I brought it with me. I'm a detective, and my name is Agnes Varner. Rook killed my sister Louisa, and I've come to arrest him.`)},
   jump('together'),
   label('rook'),
   talk(L(`rook: I don't know that name.
@@ -1307,10 +1307,10 @@ const belleRive={
   label('sol'),
   {type:'goto',at:'dallas_pawn',radius:9,objective:'Bring Sol Adler his silver'},
   talk(L(`sol_adler: Twelve knives, twelve spoons, eleven forks. One fork is missing.
-   clyde: I'm sorry, Sol. There was a fight, and we had to leave quickly.
-     > any: I'm sorry, Mr. Adler. There was a fight, and I had to leave quickly.
-     > clyde: I'm sorry, Sol. There was a fight, and we had to leave quickly.
-     > blanche: I'm sorry, Mr. Adler. There was a fight. I cleaned the rest as well as I could.
+   clyde: I'm sorry, Sol. The sheriffs came, and we had to leave quickly.
+     > any: I'm sorry, Mr. Adler. The sheriffs came, and I had to leave quickly.
+     > clyde: I'm sorry, Sol. The sheriffs came, and we had to leave quickly.
+     > blanche: I'm sorry, Mr. Adler. The sheriffs came, and I had no time to look for it. I cleaned the rest as well as I could.
    sol_adler: Never mind the fork. You came back alive. Sit down, and I'll bring you something to eat.`),{with:'sol_adler',onDone:{opinions:{sol_adler:20},places:{dallas_pawn:{priceFactor:.85}}}})],
  rewards:{money:160,sympathy:1,fame:7,items:{silverware:1,necklace:1}},
  medals:[{id:'manners',text:'Finish unhurt',test:'noDamage'},{id:'courses',text:'Finish in under 16 minutes',test:'time<960'},{id:'knives',text:'Accuracy over 60%',test:'accuracy>60'}],

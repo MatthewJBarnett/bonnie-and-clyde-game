@@ -224,7 +224,7 @@ export default withCrew([
   ],
   rewards:{money:60,sympathy:2,fame:3,items:{whiskey:4},unlock:{vehicles:['truck_moonshine']}},
   medals:[{id:'air',text:'Reach the script room unseen',test:'stealth'},{id:'quick',text:'Finish in under 15 minutes',test:'time<900'},{id:'aim',text:'Accuracy above 60%',test:'accuracy>60'}],
-  news:{headline:'LISTENERS PUZZLED BY PUDDING RECIPE',body:'The Border Radio Station has received two hundred letters about a pudding recipe without milk or salt. Aunt Dorcas thanks her listeners and says that there was a mistake in the recipe.'},
+  news:{headline:'LISTENERS PUZZLED BY PUDDING RECIPE',body:'The Border Radio Station has received two hundred letters about a pudding recipe with nineteen eggs and no milk. Aunt Dorcas thanks her listeners and says that there was a mistake in the recipe.'},
   epilogue:'Listeners in four states have tried to make that pudding. Aunt Dorcas still gets letters about it.' },
 
 // ------------------------------------------------------------------ 6. Under Dallas, May 1933
@@ -415,7 +415,7 @@ export default withCrew([
   ],
   rewards:{money:90,sympathy:5,fame:3,items:{cigar:2,gold_watch:1}},
   medals:[{id:'unseen',text:'Find the hidden room unseen',test:'stealth'},{id:'nokill',text:'Kill nobody',test:'noKills'},{id:'fast',text:'Finish in under 12 minutes',test:'time<720'}],
-  news:{headline:'HOTEL DENIES CARD GAMES',body:'The Adolphus Annex says that there has never been any gambling on its top floor. It says that a large mirror was broken there during cleaning.'},
+  news:{headline:'HOTEL DENIES CARD GAMES',body:'The Adolphus Annex says that there has never been any gambling on its top floor. Two guests, a cattleman and an oil lease man, say that they lost money at cards there.'},
   epilogue:'The sign in the window on Crowdus Street now says TATE & NEPHEW.' },
 
 // ------------------------------------------------------------------ 11. The Missouri line, March 1934

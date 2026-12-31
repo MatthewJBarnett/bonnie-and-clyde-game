@@ -145,7 +145,7 @@ const generalDelivery={
  ],
  rewards:{money:0,sympathy:6,fame:0,items:{camera_film:1,bandage:1}},
  medals:[{id:'gentle',text:'Harm no one',test:'noKills'},{id:'start',text:'Reach Luther without frightening him',test:'stealth'},{id:'supper',text:'Finish within sixteen minutes',test:'time<960'}],
- epilogue:'Luther Bell found work at the wash house and lives with Cora again. Congress paid the veterans their bonus in 1936.'};
+ epilogue:'Luther Bell lives with Cora again, and most evenings he plays his bugle. Congress paid the veterans their bonus in 1936.'};
 
 const breadline={
  ...base('breadline','Two Cups of Flour','breadlines',{name:'Pastor Eli Greer',preset:'preacher',location:'west_dallas_church',resident:'eli_greer'},
@@ -214,7 +214,7 @@ const breadline={
  ],
  rewards:{money:0,sympathy:7,fame:2,items:{sandwich:3,coffee:2}},
  medals:[{id:'unseen',text:'Reach the dock without being seen',test:'stealth'},{id:'whole',text:'Bring the truck in with more than 70% of its health',test:'vehicleHealth>70'},{id:'clean',text:'Kill no one',test:'noKills'}],
- news:{headline:'RELIEF FLOUR FOUND CUT WITH PLASTER',body:'Relief flour meant for the chapel in West Dallas was mixed with plaster, and many people fell ill. This week thirty sacks of clean flour were left at the chapel door. A truck is missing from the Farmers Market. The police department has made no statement.'},
+ news:{headline:'RELIEF FLOUR FOUND CUT WITH PLASTER',body:'Relief flour meant for the chapel in West Dallas was mixed with plaster, and many people fell ill. This week sacks of clean county flour were left at the chapel door. A truck is missing from the Farmers Market. The police department has made no statement.'},
  epilogue:'The chapel has enough good flour for the winter.'};
 
 const houseLeft={
@@ -546,7 +546,7 @@ const visiting={
  ],
  rewards:{money:0,sympathy:8,fame:2,items:{pie:2,red_beans:1}},
  medals:[{id:'unseen',text:'Reach the graves without being seen',test:'stealth'},{id:'outing',text:'Kill no one',test:'noKills'}],
- news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'The Eastham prison farm turned away relatives last Sunday because of measles. No doctor in the county has heard of any measles. One prisoner, Carl Grady, 23, died of heat in August and was buried under a number. The prison did not tell his mother.'},
+ news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'The Eastham prison farm told relatives on Sunday that there were no visits, because of measles. No doctor in the county has heard of any measles. One prisoner, Carl Grady, 23, is known to have died of heat in August. His mother learned of it from strangers.'},
  epilogue:'Somebody has painted Carl Grady\'s name on marker 61204. The guards paint over it, and it is painted on again each time.'};
 
 const masks={
@@ -779,7 +779,7 @@ const hooverville={
  rewards:{money:0,sympathy:12,fame:5,items:{coffee:3,sandwich:3,red_beans:1}},
  medals:[{id:'badge',text:'Kill no one',test:'noKills'},{id:'dawn',text:'Finish within fifteen minutes',test:'time<900'},{id:'steady',text:'Take no damage',test:'noDamage'}],
  news:{headline:'WHO ORDERED THE RIVER CAMP CLEARED?',body:'By Opal Reeves. Sixty residents of the Riverbank Hooverville were warned and left their huts before hired men set fires there with kerosene on Thursday morning. Nobody at City Hall has signed an order to clear the camp. A captain of police was seen there with a torch.'},
- epilogue:'The cement barges were not built. People still live on that bank of the river.'};
+ epilogue:'No cement barges came to that bank of the river in 1934.'};
 
 const cellar={
  ...base('cellar','A Birth in the Dust Storm','foreclosures',{name:'June Hadley',preset:'woman_town',location:'relief_camp',resident:'june_hadley'},
@@ -847,7 +847,7 @@ const cellar={
  rewards:{money:10,sympathy:9,fame:1,items:{doctor_bag:1,canned_beans:3}},
  medals:[{id:'one_more',text:'Kill no one',test:'noKills'},{id:'ahead',text:'Finish within fourteen minutes',test:'time<840'}],
  news:{headline:'BABY BORN IN DUST STORM',body:'June Tandy, seven pounds, was born in a storm cellar outside Boise City on Sunday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar.'},
- epilogue:'The Tandys now keep water, sheets and a lantern in their cellar.'};
+ epilogue:'One more person came out of that cellar than went into it.'};
 
 const widow={
  ...base('widow','The Deputy\'s Widow','families',{name:'Emma Parker',preset:'woman_town',location:'parker_house',resident:'emma_parker'},

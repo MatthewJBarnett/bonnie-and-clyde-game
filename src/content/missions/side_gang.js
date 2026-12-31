@@ -754,7 +754,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:30,sympathy:4,fame:2,items:{bandage:2,red_beans:1},unlock:{flags:{loyal_buck:true,gang_otis_free:true}}},
   medals:[clean,unseen,quick(18)],
-  news:{headline:'WARDEN SUTTER SIGNS PAROLE OVER SUPPER',body:'Warden Cole Sutter of Eastham signed the release of one O. Lamb, a cook, at a roadside diner on Friday. The Warden calls it an act of mercy. A waitress says that he had two helpings of cornbread.'},
+  news:{headline:'WARDEN SUTTER SIGNS PAROLE OVER SUPPER',body:'Warden Cole Sutter of Eastham signed the release of one O. Lamb, a cook, at a roadside diner on Friday. The Warden calls it an act of mercy. A waitress says that he was eating cornbread at the time.'},
   epilogue:"Otis Lamb cooks at Pearl's now. Cornbread is on the menu every day." },
 
 // 7 -------------------------------------------------------------------------------------------------------------- BLANCHE, MAY 1933
@@ -974,7 +974,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:20,sympathy:3,fame:3,items:{flowers:1,chocolates:1},unlock:{flags:{loyal_buck:true,loyal_blanche:true,loyal_wd_jones:true,gang_met_lila:true}}},
   medals:[tidy,clean,quick(20)],
-  news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake on Monday night, and later of a piano on the viaduct. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
+  news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake on Monday night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
   epilogue:'Marvin "Buck" Barrow died of gunshot wounds on 29 July 1933, twenty-six days later. Blanche was arrested when he was captured.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934

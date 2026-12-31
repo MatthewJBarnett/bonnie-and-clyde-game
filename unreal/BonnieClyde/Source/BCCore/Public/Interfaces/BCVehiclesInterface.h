@@ -66,6 +66,8 @@ struct BCCORE_API FBCVehicleReadout
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") float EngineHealth = 1.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") float Dirt = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bEngineOn = false;
+	/** The starter turns and the engine does not run yet. */
+	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bCranking = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bLights = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bHorn = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bSiren = false;

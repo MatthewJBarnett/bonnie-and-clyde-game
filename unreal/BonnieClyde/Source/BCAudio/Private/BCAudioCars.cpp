@@ -39,6 +39,49 @@ namespace
 		return TEXT("eight");
 	}
 
+	/** Metres. Beyond this an engine is 20 dB down, below the street. */
+	constexpr float EngineReach = 140.f;
+
+	/** The body of a car stops the ray that asks whether a wall is between, so a sound in its middle came through as if from behind a house. This is the place where the way to the ears leaves the car. */
+	FVector Outside(const UBCAudioSubsystem& Audio, const APawn& Car, const FVector& At)
+	{
+		const FVector Way = Audio.GetEars().Location - At;
+		const double Distance = FMath::Max(Way.Size(), 1.0);
+		const double Along = FMath::Abs(FVector::DotProduct(Way, Car.GetActorForwardVector())) / Distance;
+		const double Across = FMath::Abs(FVector::DotProduct(Way, Car.GetActorRightVector())) / Distance;
+		// Half as wide as the widest, and from the engine to the tail of a truck. No further, or it stands inside the house at the kerb.
+		const double Reach = FMath::Min3(125.0 / FMath::Max(Across, 0.01), 420.0 / FMath::Max(Along, 0.01), 420.0);
+		return At + Way * FMath::Min(Reach / Distance, 0.9);
+	}
+
+	/** Pitch by movement. The ears are in the camera, and that swings round at 10 m/s when somebody only looks about: what counts is how the person or their car moves. */
+	float Pass(const UBCAudioSubsystem& Audio, const FVector& At, const FVector& Velocity)
+	{
+		const AActor* Me = Audio.GetVehicle();
+		if (!Me)
+		{
+			Me = Audio.GetPerson();
+		}
+		return Audio.GetDoppler(At, Velocity + Audio.GetEars().Velocity - (Me ? Me->GetVelocity() : FVector::ZeroVector));
+	}
+
+	void EndVoice(TWeakObjectPtr<UAudioComponent>& Source, float Fade)
+	{
+		if (UAudioComponent* Voice = Source.Get())
+		{
+			Voice->bAutoDestroy = true;
+			if (Voice->IsPlaying())
+			{
+				Voice->FadeOut(Fade, 0.f);
+			}
+			else
+			{
+				Voice->DestroyComponent();
+			}
+		}
+		Source.Reset();
+	}
+
 	void DriveLoop(UBCAudioSubsystem& Audio, FBCLoopVoice& Voice, FName Sound, const FVector* At, float Volume, float Pitch, float LowPass = 0.f)
 	{
 		FBCDrive How;
@@ -55,19 +98,7 @@ namespace
 
 void FBCAudioCars::FEngine::Stop(float Fade)
 {
-	if (UAudioComponent* Voice = Source.Get())
-	{
-		Voice->bAutoDestroy = true;
-		if (Voice->IsPlaying())
-		{
-			Voice->FadeOut(Fade, 0.f);
-		}
-		else
-		{
-			Voice->DestroyComponent();
-		}
-	}
-	Source.Reset();
+	EndVoice(Source, Fade);
 	Playing = NAME_None;
 	for (FBCLoopVoice& Layer : Layers)
 	{
@@ -75,18 +106,25 @@ void FBCAudioCars::FEngine::Stop(float Fade)
 	}
 }
 
-void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector& At, float Volume, float Doppler, float LowPass)
+void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector* At, float Volume, float Doppler, float LowPass)
 {
 	const FBCEngineEntry* Entry = Audio.GetBank()->FindEngine(Id);
 	if (!Entry || Entry->Rpm.Num() < 4)
 	{
 		return;
 	}
-	if (Playing != Id)
+	if (Playing != Id || bPlaced != (At != nullptr))
 	{
-		Stop(0.2f);
+		Stop(0.25f);
 		Playing = Id;
+		bPlaced = At != nullptr;
+		for (int32 Index = 0; Index < 8; ++Index)
+		{
+			Names[Index] = FName(*FString::Printf(TEXT("eng_%s_%d_%s"), *Id.ToString(), Index / 2, Index % 2 == 0 ? TEXT("on") : TEXT("off")));
+		}
 	}
+	// No engine turns slower than this without stalling, also while the first number of a guest's car is still on its way up from nothing
+	Rpm = FMath::Max(Rpm, Entry->Rpm[0] * 0.75f);
 
 	// Which two of the four speeds, and how much of each; both keep their loudness together
 	float Share[4] = {};
@@ -99,7 +137,7 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 	Share[Lower] = FMath::Cos(Along * UE_HALF_PI);
 	Share[Lower + 1] = FMath::Sin(Along * UE_HALF_PI);
 	const float Open = FMath::Sin(FMath::Clamp(Load, 0.f, 1.f) * UE_HALF_PI);
-	const float Shut = FMath::Cos(FMath::Clamp(Load, 0.f, 1.f) * UE_HALF_PI) * 0.7f;
+	const float Shut = FMath::Cos(FMath::Clamp(Load, 0.f, 1.f) * UE_HALF_PI) * 0.85f;
 
 	float Gains[8];
 	float Rates[4];
@@ -110,18 +148,14 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 		Rates[Layer] = FMath::Clamp(Rpm / FMath::Max(1.f, Entry->Rpm[Layer]), 0.4f, 2.2f);
 	}
 
-	const auto SoundOf = [Id](int32 Index)
-	{
-		return FName(*FString::Printf(TEXT("eng_%s_%d_%s"), *Id.ToString(), Index / 2, Index % 2 == 0 ? TEXT("on") : TEXT("off")));
-	};
-	const FBCSoundEntry* First = Audio.Find(SoundOf(0));
+	const FBCSoundEntry* First = Audio.Find(Names[0]);
 	// The mixer made by the import was the only way for engines, and the first person who played heard no car at all. Plain loops, like those of the train, are certain.
 	USoundBase* Graph = UBCAudioSettings::Get().bEngineMixer ? Audio.GetBank()->EngineSource : nullptr;
 	if (!Graph || !First)
 	{
 		for (int32 Index = 0; Index < 8; ++Index)
 		{
-			DriveLoop(Audio, Layers[Index], SoundOf(Index), &At, Gains[Index] * Volume, Rates[Index / 2] * Doppler, LowPass);
+			DriveLoop(Audio, Layers[Index], Names[Index], At, Gains[Index] * Volume, Rates[Index / 2] * Doppler, LowPass);
 		}
 		return;
 	}
@@ -129,7 +163,7 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 	UAudioComponent* Voice = Source.Get();
 	if (!Voice)
 	{
-		Voice = Audio.MakeVoice(*First, Graph, &At, NAME_None, NAME_None, false);
+		Voice = Audio.MakeVoice(*First, Graph, At, NAME_None, NAME_None, false);
 		if (!Voice)
 		{
 			return;
@@ -137,7 +171,7 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 		Source = Voice;
 		for (int32 Index = 0; Index < 8; ++Index)
 		{
-			const FBCSoundEntry* Loop = Audio.Find(SoundOf(Index));
+			const FBCSoundEntry* Loop = Audio.Find(Names[Index]);
 			if (Loop && Loop->Takes.Num() > 0)
 			{
 				Voice->SetObjectParameter(FName(LayerNames[Index]), Loop->Takes[0].Get());
@@ -159,7 +193,10 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 		// The wave players take semitones
 		Voice->SetFloatParameter(FName(PitchNames[Layer]), 12.f * FMath::Log2(Rates[Layer] * Doppler));
 	}
-	Voice->SetWorldLocation(Audio.Place(At));
+	if (At)
+	{
+		Voice->SetWorldLocation(Audio.Place(*At));
+	}
 	Voice->SetVolumeMultiplier(Volume * First->Volume);
 	Voice->SetLowPassFilterEnabled(LowPass > 0.f);
 	if (LowPass > 0.f)
@@ -168,12 +205,65 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 	}
 }
 
+// ---------------------------------------------------------------- horn and starter
+
+void FBCAudioCars::FQuick::Stop(float Fade)
+{
+	EndVoice(Source, Fade);
+	Playing = NAME_None;
+}
+
+void FBCAudioCars::FQuick::Drive(UBCAudioSubsystem& Audio, FName Id, const FVector* At, float Volume, float Pitch)
+{
+	const FBCSoundEntry* Entry = Audio.Find(Id);
+	if (!Entry || Entry->Takes.IsEmpty() || (At && Audio.GetMetres(*At) > UBCAudioSubsystem::GetReach(Entry->Shape)))
+	{
+		Stop(0.05f);
+		return;
+	}
+	if (Playing != Id || bPlaced != (At != nullptr))
+	{
+		Stop(0.05f);
+	}
+	UAudioComponent* Voice = Source.Get();
+	if (!Voice)
+	{
+		Voice = Audio.MakeVoice(*Entry, Entry->Takes[FMath::RandHelper(Entry->Takes.Num())], At, NAME_None, NAME_None, false);
+		if (!Voice)
+		{
+			return;
+		}
+		Source = Voice;
+		Playing = Id;
+		bPlaced = At != nullptr;
+		Voice->SetVolumeMultiplier(Volume * Entry->Volume);
+		Voice->SetPitchMultiplier(Pitch);
+		// Long enough not to click, short enough for a tap
+		Voice->FadeIn(0.015f, 1.f);
+		return;
+	}
+	Voice->SetVolumeMultiplier(Volume * Entry->Volume);
+	Voice->SetPitchMultiplier(Pitch);
+	if (At)
+	{
+		Voice->SetWorldLocation(Audio.Place(*At));
+	}
+	if (Entry->bLoop && !Voice->IsPlaying())
+	{
+		// Pushed out by something more important a moment ago
+		Voice->Play();
+	}
+}
+
 // ---------------------------------------------------------------- cars
 
 void FBCAudioCars::StopCar(FCar& Car)
 {
-	Car.Engine.Stop(0.2f);
-	for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Horn, &Car.Siren, &Car.Wind, &Car.Rattle, &Car.Hiss, &Car.Fire })
+	// As long as a new voice needs to swell, so that a car that changes from a picture to a real one is not silent in between
+	Car.Engine.Stop(0.3f);
+	Car.Starter.Stop(0.05f);
+	Car.Horn.Stop(0.05f);
+	for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Siren, &Car.Wind, &Car.Rattle, &Car.Hiss, &Car.Fire })
 	{
 		Voice->Stop(0.2f);
 	}
@@ -198,10 +288,10 @@ void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
 		PassingIn = 0.15f;
 		const FVector Ears = Audio.GetEars().Location;
 		TArray<FBCAITrafficCar> Near;
-		Streets->GetTraffic(Ears, FMath::Min(Settings.CarRange, 140.f) * 100.f, Near);
+		Streets->GetTraffic(Ears, FMath::Min(Settings.CarRange, EngineReach) * 100.f, Near);
 		Near.Sort([&Ears](const FBCAITrafficCar& A, const FBCAITrafficCar& B) { return FVector::DistSquared(A.Location, Ears) < FVector::DistSquared(B.Location, Ears); });
-		// They share the voices with the real cars.
-		const int32 Room = FMath::Clamp(Settings.EngineCars - Cars.Num(), 2, 8);
+		// They share the voices with the real cars, but only with those that make a noise: a kerb full of parked ones used to silence the street.
+		const int32 Room = FMath::Clamp(Settings.EngineCars - Running, 2, 8);
 		if (Near.Num() > Room)
 		{
 			Near.SetNum(Room);
@@ -236,7 +326,7 @@ void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
 	for (FPassing& Car : Passing)
 	{
 		Car.At += Car.Velocity * DeltaTime;
-		const float Doppler = Audio.GetDoppler(Car.At, Car.Velocity);
+		const float Doppler = Pass(Audio, Car.At, Car.Velocity);
 		const float Speed = static_cast<float>(Car.Velocity.Size()) * 0.01f;
 		if (Car.bBroken)
 		{
@@ -244,11 +334,33 @@ void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
 		}
 		else
 		{
-			// No gearbox to ask: three gears by speed.
-			const float Gear = Speed < 5.f ? Speed / 5.f : Speed < 11.f ? (Speed - 2.f) / 9.f : (Speed - 4.f) / 24.f;
-			Car.Engine.Drive(Audio, EngineOf(Car.Model), 520.f + 1700.f * FMath::Clamp(Gear, 0.f, 1.f), Speed > 1.f ? 0.45f : 0.1f, Car.At, 0.8f, Doppler, 0.f);
+			// No gearbox to ask. Up at 16 and 32 km/h, down again well below that, or a car at the speed of the town changes for ever.
+			if (Speed > (Car.Gear == 1 ? 4.5f : 9.f))
+			{
+				Car.Gear = FMath::Min(Car.Gear + 1, 3);
+			}
+			else if (Speed < (Car.Gear == 3 ? 7.f : 3.3f))
+			{
+				Car.Gear = FMath::Max(Car.Gear - 1, 1);
+			}
+			// Turns a minute for each m/s: axle 4.3, wheels of 2.1 m round, gears of 2.8, 1.6 and 1
+			const float Turns = FMath::Clamp(Speed * (Car.Gear == 1 ? 340.f : Car.Gear == 2 ? 195.f : 120.f), 520.f, 2400.f);
+			const float Pedal = Speed > 1.f ? 1.f : 0.f;
+			// The first time at once, so that nothing glides in from an idle it never had
+			Car.Load = Car.Rpm <= 0.f ? Pedal : FMath::FInterpTo(Car.Load, Pedal, DeltaTime, 5.f);
+			Car.Rpm = Car.Rpm <= 0.f ? Turns : FMath::FInterpTo(Car.Rpm, Turns, DeltaTime, 5.f);
+			// No two the same
+			const float Own = 0.982f + 0.006f * static_cast<float>(Car.Id & 7);
+			Car.Engine.Drive(Audio, EngineOf(Car.Model), Car.Rpm * Own, Car.Load, &Car.At, 0.65f + 0.1f * Car.Rpm / 1000.f, Doppler, 0.f);
 		}
-		DriveLoop(Audio, Car.Horn, Car.Model.ToString().StartsWith(TEXT("truck")) || Car.Model == TEXT("bus") ? TEXT("horn_truck_loop") : TEXT("horn_v8_loop"), &Car.At, Car.bHorn ? 1.f : 0.f, Doppler);
+		if (Car.bHorn)
+		{
+			Car.Horn.Drive(Audio, Car.Model.ToString().StartsWith(TEXT("truck")) || Car.Model == TEXT("bus") ? TEXT("horn_truck_loop") : TEXT("horn_v8_loop"), &Car.At, 1.f, Doppler);
+		}
+		else
+		{
+			Car.Horn.Stop(0.06f);
+		}
 		DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), &Car.At, Car.bBroken ? 1.2f : 0.f, 1.f);
 	}
 }
@@ -265,22 +377,39 @@ void FBCAudioCars::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 	ScanIn -= DeltaTime;
 	if (ScanIn <= 0.f)
 	{
-		ScanIn = 0.3f;
-		TArray<APawn*> All;
-		Service->GetVehicles(All);
+		ScanIn = 0.15f;
+		TArray<APawn*> Found;
+		Service->GetVehicles(Found);
 		const FVector Ears = Audio.GetEars().Location;
 		const double Range = FMath::Square(Settings.CarRange * 100.0);
-		All.RemoveAll([&](const APawn* Pawn) { return !IsValid(Pawn) || FVector::DistSquared(Pawn->GetActorLocation(), Ears) > Range; });
-		All.Sort([&](const APawn& A, const APawn& B) { return FVector::DistSquared(A.GetActorLocation(), Ears) < FVector::DistSquared(B.GetActorLocation(), Ears); });
-		if (All.Num() > Settings.EngineCars)
+		// Whoever makes a noise comes before those that only stand there, one's own car before all others.
+		TArray<TPair<double, APawn*>> Order;
+		Running = 0;
+		for (APawn* Pawn : Found)
 		{
-			All.SetNum(Settings.EngineCars);
+			const double Far = IsValid(Pawn) ? FVector::DistSquared(Pawn->GetActorLocation(), Ears) : Range;
+			const IBCVehicleInterface* Interface = Far < Range ? Cast<IBCVehicleInterface>(Pawn) : nullptr;
+			if (!Interface)
+			{
+				continue;
+			}
+			FBCVehicleReadout State;
+			Interface->GetReadout(State);
+			const bool bNoise = State.bEngineOn || State.bCranking || State.bHorn || State.bSiren || State.bBurning;
+			Running += State.bEngineOn && Far < FMath::Square(EngineReach * 100.0) ? 1 : 0;
+			Order.Emplace(Pawn == Audio.GetVehicle() ? -1.0 : bNoise ? Far : Far + Range, Pawn);
+		}
+		Order.Sort([](const TPair<double, APawn*>& A, const TPair<double, APawn*>& B) { return A.Key < B.Key; });
+		if (Order.Num() > Settings.EngineCars)
+		{
+			Order.SetNum(Settings.EngineCars);
 		}
 		// Keep the voices of those that stay, in the new order
 		TArray<FCar> Next;
-		Next.Reserve(All.Num());
-		for (APawn* Pawn : All)
+		Next.Reserve(Order.Num());
+		for (const TPair<double, APawn*>& Item : Order)
 		{
+			APawn* Pawn = Item.Value;
 			const int32 Old = Cars.IndexOfByPredicate([Pawn](const FCar& Car) { return Car.Pawn.Get() == Pawn; });
 			if (Old != INDEX_NONE)
 			{
@@ -315,6 +444,7 @@ void FBCAudioCars::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 			}
 		}
 	}
+	Sirens = 0;
 	for (int32 At = 0; At < Cars.Num(); ++At)
 	{
 		UpdateCar(Audio, Cars[At], At < Settings.FullCars || Cars[At].Pawn.Get() == Audio.GetVehicle(), DeltaTime);
@@ -338,76 +468,149 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	Interface->GetReadout(Now);
 	const bool bMine = Pawn == Audio.GetVehicle();
 	const FVector Middle = Pawn->GetActorLocation() + FVector(0.0, 0.0, 60.0);
-	const FVector Front = Middle + Pawn->GetActorForwardVector() * 120.0;
-	const float Doppler = bMine ? 1.f : Audio.GetDoppler(Middle, Pawn->GetVelocity());
+	const FVector Front = Outside(Audio, *Pawn, Middle + Pawn->GetActorForwardVector() * 120.0);
+	// One's own car is in the ears, wherever the camera hangs; the others are where they are.
+	const FVector* At = bMine ? nullptr : &Front;
+	const float Doppler = bMine ? 1.f : Pass(Audio, Middle, Pawn->GetVelocity());
 	const float Speed = FMath::Abs(Now.Speed) * 0.01f;
-	const float Muffle = bMine ? 8000.f : 0.f;
-
-	// ---- engine
-	// A farm wagon has a team and no engine.
-	const bool bOn = Now.bEngineOn && !Now.bWrecked && Now.Engine != TEXT("team");
-	if (Car.bKnown && bOn != Car.bOn)
+	// Seen from the driver's seat the engine is behind a wall of wood and tin, from the camera behind the car it is not. Gliding between the two.
+	const float Muffle = bMine ? FMath::Lerp(2200.f, 16000.f, FMath::Clamp((Audio.GetMetres(Middle) - 1.5f) / 1.5f, 0.f, 1.f)) : 0.f;
+	const auto Say = [&](FName Sound, float Volume, float Delay)
 	{
-		if (bOn)
+		if (bMine)
 		{
-			const bool bCrank = Now.Engine == TEXT("tee") || Now.Engine == TEXT("tractor");
-			const float Tired = Now.EngineHealth < 0.4f ? 0.85f : 1.f;
-			Audio.Emit(bCrank ? TEXT("hand_crank") : TEXT("car_starter"), Front, 0.9f, Tired);
-			Car.HoldEngine = (bCrank ? 1.3f : 0.75f) / Tired;
-			Audio.Emit(TEXT("car_catch"), Front, 1.f, 1.f, Car.HoldEngine);
-			Car.HoldEngine += 0.35f;
+			Audio.EmitFlat(Sound, Volume, 1.f, Delay);
 		}
 		else
 		{
-			Audio.Emit(TEXT("car_stop"), Front);
-			if (Now.Heat > 0.35f)
-			{
-				Audio.Emit(TEXT("engine_tick"), Front, 1.f, 1.f, 1.2f);
-			}
+			Audio.Emit(Sound, Front, Volume, 1.f, Delay);
+		}
+	};
+
+	// ---- engine
+	// A farm wagon has a team and no engine.
+	const bool bEngine = !Now.bWrecked && Now.Engine != TEXT("team");
+	const bool bFresh = Car.Age <= 0.f;
+	Car.Age += DeltaTime;
+	// A picture of the traffic that becomes a real car near the player starts its engine in that moment. It was running all the time for everybody who listens.
+	const bool bStarts = bMine || (Car.Age > 1.f && Speed < 0.5f);
+	const bool bGuess = bEngine && !Now.bEngineOn && !bStarts && (Now.bCranking || (Car.Age < 1.f && Speed > 1.f));
+	const bool bOn = bEngine && (Now.bEngineOn || bGuess);
+	if (bEngine && Now.bCranking && !bOn)
+	{
+		// Turns as long as the server says: a third of a second when all is well, two when the engine is sick.
+		const bool bCrank = Now.Engine == TEXT("tee") || Now.Engine == TEXT("tractor");
+		Car.Starter.Drive(Audio, bCrank ? TEXT("hand_crank") : TEXT("car_starter"), At, 0.9f, Now.EngineHealth < 0.4f ? 0.85f : 1.f);
+	}
+	else
+	{
+		Car.Starter.Stop(0.05f);
+	}
+	if (!bFresh && bOn != Car.bOn)
+	{
+		if (!bOn)
+		{
+			// The explosion has the last word when it is a wreck
+			Say(TEXT("car_stop"), Now.bWrecked ? 0.f : 1.f, 0.f);
+			// Cooling metal: only for somebody who stands and listens
+			Say(TEXT("engine_tick"), Now.bWrecked || Now.Heat < 0.35f ? 0.f : 0.35f, 1.2f);
+		}
+		else if (bStarts)
+		{
+			// The loop swells under it from the same moment on
+			Say(TEXT("car_catch"), 1.f, 0.f);
 		}
 	}
 	Car.bOn = bOn;
-	Car.bKnown = true;
-	Car.HoldEngine = FMath::Max(0.f, Car.HoldEngine - DeltaTime);
-	Car.Rpm = Car.Rpm <= 0.f ? Now.Rpm : FMath::FInterpTo(Car.Rpm, Now.Rpm, DeltaTime, 14.f);
-	Car.Load = FMath::FInterpTo(Car.Load, Now.Load01, DeltaTime, 9.f);
-	if (bOn && Car.HoldEngine <= 0.f)
+
+	Car.Pull = DeltaTime > 0.001f ? FMath::FInterpTo(Car.Pull, (Speed - Car.Speed) / DeltaTime, DeltaTime, 6.f) : Car.Pull;
+	Car.Speed = Speed;
+	// Out of gear for half a second at each change: the foot is off then. And the pedal S counts as throttle in the readout, also while it brakes; nothing but brakes takes away 2.5 m/s2.
+	const bool bShifts = Now.Gear == 0 && Speed > 1.f;
+	const float Pedal = bGuess ? (Speed > 1.f ? 1.f : 0.f) : bShifts || Car.Pull < -2.5f ? 0.f : Now.Load01;
+	// Others are either pulling or rolling: half of each would be two engines in one car, and twice the voices.
+	Car.bOpen = Pedal > (Car.bOpen ? 0.15f : 0.35f);
+	const float Goal = bMine ? Pedal : Car.bOpen ? 1.f : 0.f;
+	Car.Load = bFresh ? Goal : FMath::FInterpTo(Car.Load, Goal, DeltaTime, bMine ? 9.f : 5.f);
+	const float Most = Now.Rpm01 > 0.01f ? Now.Rpm / Now.Rpm01 : 3800.f;
+	if (!bOn)
+	{
+		Car.Rpm = 0.f;
+	}
+	else if (bGuess)
+	{
+		// As the picture of it had in top gear
+		Car.Rpm = FMath::Clamp(Speed * 120.f, 520.f, 2400.f);
+	}
+	else if (Car.Rpm <= 0.f)
+	{
+		Car.Rpm = Now.Rpm;
+	}
+	else if (bShifts)
+	{
+		// The simulation lets it race in neutral. From one gear to the next higher one it falls by two fifths in half a second.
+		Car.Rpm = Car.Rpm > Most * 0.6f ? Car.Rpm - 2200.f * DeltaTime : Car.Rpm;
+	}
+	else
+	{
+		Car.Rpm = FMath::FInterpTo(Car.Rpm, Now.Rpm, DeltaTime, 14.f);
+	}
+	if (bOn && (bMine || Audio.GetMetres(Middle) < EngineReach))
 	{
 		const FString Model = Now.Model.ToString();
 		const bool bTruck = Now.Engine == TEXT("six") && (Model.StartsWith(TEXT("truck")) || Model == TEXT("bus") || Model == TEXT("bank_car"));
-		const float Loud = (0.6f + 0.4f * Now.Rpm01 + 0.35f * Car.Load) * (Now.EngineHealth < 0.35f ? 1.2f : 1.f) * (bMine ? 1.4f : 1.f);
-		// A sick engine limps
-		const float Limp = Now.EngineHealth < 0.35f ? 1.f + 0.03f * FMath::Sin(static_cast<float>(Audio.GetWorld()->GetTimeSeconds()) * 17.f) : 1.f;
-		Car.Engine.Drive(Audio, bTruck ? FName(TEXT("truck")) : Now.Engine, FMath::Max(200.f, Car.Rpm * Limp), Car.Load, Front, Loud, Doppler, Muffle);
+		// One's own at full throttle comes out at -20 LUFS, a voice at -21 with the engine then turned down by half; idling at -28, the street at -27
+		const float Loud = (0.6f + 0.4f * FMath::Clamp(Car.Rpm / Most, 0.f, 1.f) + 0.35f * Car.Load) * (Now.EngineHealth < 0.35f ? 1.2f : 1.f) * (bMine ? 1.2f : 1.f);
+		const float Time = static_cast<float>(FMath::Fmod(Audio.GetWorld()->GetTimeSeconds(), 3600.0));
+		// A sick engine limps. A sound one breathes by one part in a hundred when it idles, and no two are tuned the same, or ten cars at the kerb are one car ten times.
+		const float Limp = Now.EngineHealth < 0.35f ? 1.f + 0.03f * FMath::Sin(Time * 17.f) : 1.f + 0.01f * (1.f - Car.Load) * FMath::Sin(Time * 1.7f + static_cast<float>(Pawn->GetUniqueID() % 11));
+		const float Own = 0.982f + 0.006f * static_cast<float>(Pawn->GetUniqueID() % 7);
+		Car.Engine.Drive(Audio, bTruck ? FName(TEXT("truck")) : Now.Engine, Car.Rpm * Limp * Own, Car.Load, At, Loud, Doppler, Muffle);
 	}
 	else
 	{
 		Car.Engine.Stop(0.15f);
 	}
-	if (bMine && Car.Gear != Now.Gear && Speed > 1.f)
+	// Once for each change, when the new gear goes in
+	if (Now.Gear != 0 && Now.Gear != Car.Gear)
 	{
-		Audio.EmitFlat(TEXT("gear_shift"), 0.7f);
+		if (bMine && bOn && Speed > 1.f && Car.Gear != 0)
+		{
+			Audio.EmitFlat(TEXT("gear_shift"), 0.7f);
+		}
+		Car.Gear = Now.Gear;
 	}
-	Car.Gear = Now.Gear;
 	if (Car.Load > 0.8f && Now.Rpm01 > 0.6f)
 	{
 		Car.bLoaded = true;
 	}
-	else if (Car.bLoaded && Now.Load01 < 0.15f)
+	else if (Car.bLoaded && Car.Load < 0.15f)
 	{
 		Car.bLoaded = false;
-		if (FMath::FRand() < 0.22f)
+		// Only a sick engine: it sounds like a shot, and with a key for a pedal the foot comes off all the time.
+		if (bOn && Now.EngineHealth < 0.6f && FMath::FRand() < 0.3f)
 		{
-			Audio.Emit(TEXT("backfire"), Middle - Pawn->GetActorForwardVector() * 220.0, 0.5f, 1.f, 0.12f);
+			Say(TEXT("backfire"), 0.5f, 0.12f);
 		}
 	}
 
 	// ---- horn and siren carry far, so every car has them
-	const bool bBig = Now.Engine == TEXT("eight");
-	const bool bTruckHorn = Now.Model.ToString().StartsWith(TEXT("truck")) || Now.Model == TEXT("bus");
-	DriveLoop(Audio, Car.Horn, bTruckHorn ? TEXT("horn_truck_loop") : bBig ? TEXT("horn_deep_loop") : Now.Engine == TEXT("twin") ? TEXT("horn_beep_loop") : TEXT("horn_v8_loop"), &Front, Now.bHorn && !Now.bWrecked ? 1.f : 0.f, Doppler);
-	DriveLoop(Audio, Car.Siren, TEXT("siren"), &Middle, Now.bSiren && !Now.bWrecked ? 1.f : 0.f, Doppler * (0.97f + 0.01f * static_cast<float>(Pawn->GetUniqueID() % 7)));
-	DriveLoop(Audio, Car.Fire, TEXT("amb_fire"), &Front, Now.bBurning ? 1.5f : 0.f, 1.f);
+	if (Now.bHorn && !Now.bWrecked)
+	{
+		const bool bTruckHorn = Now.Model.ToString().StartsWith(TEXT("truck")) || Now.Model == TEXT("bus");
+		Car.Horn.Drive(Audio, bTruckHorn ? TEXT("horn_truck_loop") : Now.Engine == TEXT("eight") ? TEXT("horn_deep_loop") : Now.Engine == TEXT("twin") ? TEXT("horn_beep_loop") : TEXT("horn_v8_loop"), At, 1.f, Doppler);
+	}
+	else
+	{
+		Car.Horn.Stop(0.06f);
+	}
+	const FVector Side = Outside(Audio, *Pawn, Middle);
+	const FVector* Around = bMine ? nullptr : &Side;
+	// Four police cars with a siren each drown every voice. The nearest is heard in full, the second at half, the third at a quarter.
+	const bool bSiren = Now.bSiren && !Now.bWrecked;
+	DriveLoop(Audio, Car.Siren, TEXT("siren"), Around, bSiren && Sirens < 3 ? (bMine ? 0.6f : 1.f) / static_cast<float>(1 << Sirens) : 0.f, Doppler * (0.97f + 0.01f * static_cast<float>(Pawn->GetUniqueID() % 7)));
+	Sirens += bSiren ? 1 : 0;
+	DriveLoop(Audio, Car.Fire, TEXT("amb_fire"), Around, Now.bBurning ? 1.5f : 0.f, 1.f);
 	if (!bFull)
 	{
 		for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Wind, &Car.Rattle, &Car.Hiss })
@@ -421,15 +624,33 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	const float Wet = Audio.GetWeather().Wetness;
 	const bool bPaved = IsPaved(Now.Surface);
 	const float Rolling = FMath::Clamp((Speed - 0.8f) / 22.f, 0.f, 1.f);
-	const FVector Ground = Middle - FVector(0.0, 0.0, 60.0);
-	DriveLoop(Audio, Car.Roll, TyreSound(Now.Surface), &Ground, Rolling * 1.3f, (0.62f + FMath::Clamp(Speed / 28.f, 0.f, 1.2f) * 0.6f) * Doppler);
-	DriveLoop(Audio, Car.Wet, TEXT("tyre_wet"), &Ground, bPaved ? Rolling * Wet * 1.4f : 0.f, (0.8f + Speed * 0.01f) * Doppler);
+	DriveLoop(Audio, Car.Roll, TyreSound(Now.Surface), Around, Rolling * 1.3f, (0.62f + FMath::Clamp(Speed / 28.f, 0.f, 1.2f) * 0.6f) * Doppler);
+	DriveLoop(Audio, Car.Wet, TEXT("tyre_wet"), Around, bPaved ? Rolling * Wet * 1.4f : 0.f, (0.8f + Speed * 0.01f) * Doppler);
 	const float Slide = FMath::Clamp((Now.Skid - 0.2f) / 0.6f, 0.f, 1.f) * FMath::Clamp(Speed / 5.f, 0.f, 1.f);
-	DriveLoop(Audio, Car.Skid, bPaved && Wet < 0.5f ? TEXT("skid_asphalt") : TEXT("skid_dirt"), &Ground, Slide, (0.88f + FMath::Clamp(Speed / 40.f, 0.f, 0.35f)) * Doppler);
+	DriveLoop(Audio, Car.Skid, bPaved && Wet < 0.5f ? TEXT("skid_asphalt") : TEXT("skid_dirt"), Around, Slide, (0.88f + FMath::Clamp(Speed / 40.f, 0.f, 0.35f)) * Doppler);
 	DriveLoop(Audio, Car.Wind, TEXT("wind_rush"), nullptr, bMine ? FMath::Pow(FMath::Clamp((Speed - 9.f) / 28.f, 0.f, 1.f), 1.4f) * 1.6f : 0.f, 0.75f + Speed * 0.012f);
 	const float Worn = 1.f - Now.Health;
-	DriveLoop(Audio, Car.Rattle, TEXT("rattle"), &Middle, Worn > 0.35f || !bPaved ? FMath::Clamp(Speed / 18.f, 0.f, 1.f) * FMath::Max(Worn - 0.15f, bPaved ? 0.f : 0.12f) : 0.f, 0.8f + Speed * 0.02f);
-	DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), &Front, Now.bWrecked ? 0.4f : FMath::Clamp((Now.Heat - 0.82f) / 0.18f, 0.f, 1.f) * 1.4f, 1.f);
+	DriveLoop(Audio, Car.Rattle, TEXT("rattle"), Around, Worn > 0.35f || !bPaved ? FMath::Clamp(Speed / 18.f, 0.f, 1.f) * FMath::Max(Worn - 0.15f, bPaved ? 0.f : 0.12f) : 0.f, 0.8f + Speed * 0.02f);
+	// A wreck that burns has its fire, and one that has burnt out is silent
+	DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), At, Now.bWrecked ? 0.f : FMath::Clamp((Now.Heat - 0.82f) / 0.18f, 0.f, 1.f) * 1.4f, 1.f);
+
+	// ---- a blow
+	// The server tells of a crash only from about 19 km/h on. Below that a car stood against a wall without a sound.
+	Car.QuietFor = FMath::Max(0.f, Car.QuietFor - DeltaTime);
+	Car.Since += DeltaTime;
+	if (Car.Since > 0.08f)
+	{
+		const FVector Velocity = Pawn->GetVelocity();
+		// What is left when the brakes, at most 12 m/s2, have had their share
+		const float Blow = static_cast<float>(FVector::Dist2D(Velocity, Car.Velocity)) * 0.01f - 12.f * Car.Since;
+		if (Car.Age > 1.f && Blow > 0.6f && Blow < 4.f && Car.QuietFor <= 0.f && !Now.bWrecked)
+		{
+			Say(TEXT("crash_light"), 0.2f + 0.12f * Blow, 0.f);
+			Car.QuietFor = 0.6f;
+		}
+		Car.Velocity = Velocity;
+		Car.Since = 0.f;
+	}
 }
 
 // ---------------------------------------------------------------- trains

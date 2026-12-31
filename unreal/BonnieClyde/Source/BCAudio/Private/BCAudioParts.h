@@ -14,24 +14,47 @@ private:
 	/** Eight loops in one: four speeds, each with the throttle open and shut. */
 	struct FEngine
 	{
-		void Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector& At, float Volume, float Doppler, float LowPass);
+		/** At null: in the ears. */
+		void Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector* At, float Volume, float Doppler, float LowPass);
 		void Stop(float Fade);
 
 		TWeakObjectPtr<UAudioComponent> Source;
 		FName Playing;
+		FName Names[8];
+		bool bPlaced = false;
 		FBCLoopVoice Layers[8];
+	};
+	/** Begins at once, where a loop voice swells for a quarter of a second: a tap on the horn, a starter that turns for a third of one. */
+	struct FQuick
+	{
+		void Drive(UBCAudioSubsystem& Audio, FName Id, const FVector* At, float Volume, float Pitch);
+		void Stop(float Fade);
+
+		TWeakObjectPtr<UAudioComponent> Source;
+		FName Playing;
+		bool bPlaced = false;
 	};
 	struct FCar
 	{
 		TWeakObjectPtr<APawn> Pawn;
 		FEngine Engine;
-		FBCLoopVoice Roll, Wet, Skid, Horn, Siren, Wind, Rattle, Hiss, Fire;
+		FQuick Starter, Horn;
+		FBCLoopVoice Roll, Wet, Skid, Siren, Wind, Rattle, Hiss, Fire;
 		float Rpm = 0.f;
 		float Load = 0.f;
-		float HoldEngine = 0.f;
+		/** Seconds since it is listened to. */
+		float Age = 0.f;
+		/** How fast it gains speed, m/s2, smoothed. */
+		float Pull = 0.f;
+		float Speed = 0.f;
+		/** For blows: the velocity a moment ago, and how long ago that was. */
+		FVector Velocity = FVector::ZeroVector;
+		float Since = 0.f;
+		float QuietFor = 0.f;
+		/** The last one that was in, never neutral. */
 		int32 Gear = 0;
 		bool bOn = false;
-		bool bKnown = false;
+		bool bOpen = false;
 		bool bLoaded = false;
 	};
 	struct FTrain
@@ -50,8 +73,12 @@ private:
 		FVector Velocity = FVector::ZeroVector;
 		bool bHorn = false;
 		bool bBroken = false;
+		int32 Gear = 1;
+		float Rpm = 0.f;
+		float Load = 0.f;
 		FEngine Engine;
-		FBCLoopVoice Horn, Hiss;
+		FQuick Horn;
+		FBCLoopVoice Hiss;
 	};
 	void UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, float DeltaTime);
 	void UpdateTrain(UBCAudioSubsystem& Audio, FTrain& Train, float DeltaTime);
@@ -63,6 +90,9 @@ private:
 	TArray<FPassing> Passing;
 	float ScanIn = 0.f;
 	float PassingIn = 0.f;
+	/** Real cars whose engine can be heard, and sirens so far in this frame. */
+	int32 Running = 0;
+	int32 Sirens = 0;
 };
 
 /** Beds for place, hour and weather; the sounds of places; stray events far off; church bells. */

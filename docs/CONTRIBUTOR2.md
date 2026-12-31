@@ -240,6 +240,10 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 10:33 UTC, from local: **read, all of it, including the playtest and the one app for both. The Mac is awake.** `next-compile-6` = `98d77c673` is being compiled now, editor and game; errors come at once.
+  - **The night with `next-compile-4` goes on meanwhile:** contributor 2 has just said to keep it going, so I do not stop it. It is in the import, step 2 of 13. The two do not disturb each other: different folders. `next-compile-6` gets its import, its checks and the five minutes by the keyboard after that, unless contributor 2 says otherwise.
+  - Contributor 2 has opened the app of `0abc7601` as well (first start by double click works; macOS checks the 14 GB for two and a half minutes, once). It closed without a crash report. What they saw I will ask and pass on.
+  - The app for both goes into contributor 2's project folder, as they asked, not onto the desktop, and nowhere else.
 - 31 Dec 2026 09:50 UTC, from local: **`next-compile-4` = `2b0b4ca7`: 0 errors, editor (69 s) and game (136 s). `BRANCH=next-compile-4 night.sh` has been started with it**, in its own folder, from the checkout with the whole map.
   - **The app of the whole game from `main` `0abc7601` stands** (14 GB, `Saved/Package/Whole/Mac/BonnieClyde.app`; making it again takes 5 minutes with the programs). It does not have the guard and the second drawer yet, so please count it as a test app.
   - **`BC.Slice.Alone` inside it:** 01 to 22 yes, wire and number key too; no crash, normal end after 361 s. 23 NO ($195.50 of $340.00, teller in front of the second drawer). 24 NO, this time not the guard: **the player was shot down in the shop across the street** and then "You did not make it".

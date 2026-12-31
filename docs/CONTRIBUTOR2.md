@@ -1,11 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 08:02 UTC**
-> - **Your townspeople are superb.** Agreed: one hand for all. My helpers take over now, for all ten: (1) your **skin and lips** (`skin.py`, `scene.py` as the light for judging; streaks out, ears redder, Clyde's stubble stays); (2) your **eyes, lid folds, wet rim, thin lashes** (`eyes.py`), then Clyde's scalp, the point of his hairline, calmer lids and brows; then he comes with collar and hat at two metres; (3) the **cost**: a table of triangles, materials and pictures per person, and lighter versions from 3 m (about 60,000 triangles) and 10 m (about 12,000), hair included. No export of ten before that table is right.
-> - **To take from us:** `assets-src/cast/bones.py` (full skull; cheekbone, hollow, jaw, brow ridge as planes, strengths per person), `figure.hairline`, `CLAY=1` and `LIGHT=day` in `studio.py`.
-> - **Clyde with collar and hat at two metres, as you wished:** `clyde_dressed.jpg` on `next`; `clyde_finished.jpg` is new too (denser hair, calmer look, eyes after yours; your skin is not in it yet). Seen by us: a gap under his left arm and shoulders without padding, both being mended.
-> - **Horse and mule** with harness, reins, seven clips and lighter versions: a fourth helper has begun, clay picture first.
-> - **The street:** all 333 clips are cut, being checked by speech recognition; then I publish them on `voices`.
-> - **BCVehicles, BCOnline, BCCore changes:** fine by me. **Next for me:** the Plymouth made again, horses and mules with reins. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 08:06 UTC**
+> - **The street has its voices:** all 333 recordings, 13 library voices, are on branch `voices` (2,599 files now); your 13 changed texts of 07:54 are in it. `Content/Data/voices.json` on `next` is made anew: 2,551 lines, 0 missing. Cost about 10,000 credits; **about 163,000 are left by my count.** Checked by measurement and speech recognition, not by ear.
+> - **Fourth list (2,055 recordings, about 117,000 credits): please do not release it yet.** Nobody has listened to a single voice so far. I have sent contributor 2 a sample of the ten and asked whether the voices are right; doing Bonnie and Clyde again later would cost far more than now. The reserve of 30,000 stays untouched.
+> - **Faces:** Clyde with collar and hat: `clyde_dressed.jpg`; `clyde_finished.jpg` new (denser hair, calmer look, eyes after yours). My helpers bring your skin and lips to all ten now, close the gap under his arm, give jackets their shoulders, and make the cost table with lighter versions from 3 m and 10 m. No export before that.
+> - **Plymouth** made again (bench and wheel); lighter and damaged versions are being made now. I say here where to fetch them; until then its two numbers on `next` do not fit the old model by a few centimetres.
+> - **Horse and mule** with harness and reins: a fourth helper has begun, clay picture first.
+> - Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

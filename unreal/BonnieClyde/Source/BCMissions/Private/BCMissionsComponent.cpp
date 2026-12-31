@@ -31,6 +31,7 @@
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Serialization/JsonReader.h"
@@ -123,10 +124,12 @@ void UBCMissionsComponent::BeginPlay()
 	{
 		// A Monday on which it can be had, a week late because the first one for Grapevine is the Fourth of July, at the hour it is written for.
 		int32 First = FMath::Max(Only->AfterDay, 0) + 7;
-		// The small game begins when all its other jobs can be had as well. A saved game brings its own date afterwards.
-		for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+		if (BCTestMap::IsTownGame(GetWorld()))
 		{
-			First = BCTestMap::IsOfferedHere(GetWorld(), Def->Id) ? FMath::Max(First, Def->AfterDay + 7) : First;
+			// Monday, 29 May 1933: all ten who can be played are alive and free on it, and the story of the big map leaves a gap there (docs/TIMELINE.md).
+			// Jobs that open later stay hidden until then. A saved game brings its own date afterwards.
+			int32 Wanted = 0;
+			First = GConfig->GetInt(TEXT("TownGame"), TEXT("FirstDay"), Wanted, GGameIni) ? FMath::Max(First, Wanted) : First;
 		}
 		State->SetClock(Only->bStory ? FMath::Max(Only->AfterDay, 0) : First + (6 - First % 7 + 7) % 7, BCTestMap::IsTownGame(GetWorld()) && !GIsAutomationTesting ? 9.25f : Only->Setup.Hour >= 0.f ? Only->Setup.Hour : 9.f); // the bank across the street has just opened
 		UE_LOG(LogBC, Display, TEXT("Slice: %s is offered by %s. The marker shows where."), *Only->Id.ToString(), *Only->GiverName);

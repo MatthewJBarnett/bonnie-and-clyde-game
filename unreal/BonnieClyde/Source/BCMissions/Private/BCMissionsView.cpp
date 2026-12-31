@@ -331,7 +331,7 @@ FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
 	{
 		return Def.Date;
 	}
-	// The small game begins in November 1933, whatever month a job was written for: one card with another date and nobody knows when this is.
+	// The small game begins on 29 May 1933, whatever month a job was written for: one card with another date and nobody knows when this is.
 	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->Day);
 	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());

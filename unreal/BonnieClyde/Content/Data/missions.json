@@ -4,20 +4,15 @@
   "title": "Grapevine, Texas",
   "kind": "side",
   "theme": "opening",
-  "date": "27 November 1933",
+  "date": "29 May 1933",
   "giver": null,
   "quiet": true,
   "requires": {
    "missions": [],
    "flags": {},
-   "afterDay": 636
+   "afterDay": 454
   },
   "blurb": "Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.",
-  "setup": {
-   "limp": [
-    "bonnie"
-   ]
-  },
   "stages": [
    {
     "type": "cutscene",
@@ -61,7 +56,7 @@
       "lines": [
        [
         "Radio announcer",
-        "Good morning, Texas. It's Monday, November 27th, 1933. One in four American workers has no job."
+        "Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job."
        ]
       ]
      },
@@ -89,14 +84,14 @@
       "lines": [
        [
         "clyde",
-        "I'm Clyde Barrow. The police in Dallas arrest me every time I find a job, so now I rob stores.",
+        "I'm Clyde Barrow. In April we shot two policemen in Missouri, so now we have to hide.",
         {
-         "bonnie": "I'm Bonnie Parker. I was a waitress until the cafe closed. Now I rob stores to make a living.",
-         "buck": "I'm Buck Barrow. I've been in prison for stealing, so nobody in Texas will hire me.",
-         "blanche": "I'm Blanche Barrow. My husband Buck is a thief, and the police are looking for me too.",
-         "dillinger": "I'm John Dillinger. I was in prison for nine years because I robbed a grocery store.",
+         "bonnie": "I'm Bonnie Parker. I left my job as a waitress to be with Clyde, and now the police want us both.",
+         "buck": "I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
+         "blanche": "I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
+         "dillinger": "I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
          "floyd": "I'm Charley Floyd. My family lost its farm in Oklahoma, so I started to steal.",
-         "nelson": "I'm George Nelson. I've stolen cars since I was a boy. Now I want to make real money.",
+         "nelson": "I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
          "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
          "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
          "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
@@ -128,17 +123,17 @@
       "lines": [
        [
         "bonnie",
-        "I'm Bonnie Parker. I was a waitress until the cafe closed. Now I rob stores to make a living.",
+        "I'm Bonnie Parker. I left my job as a waitress to be with Clyde, and now the police want us both.",
         {
          "if": {
           "party": 2
          },
-         "clyde": "I'm Clyde Barrow. The police in Dallas arrest me every time I find a job, so now I rob stores.",
-         "buck": "I'm Buck Barrow. I've been in prison for stealing, so nobody in Texas will hire me.",
-         "blanche": "I'm Blanche Barrow. My husband Buck is a thief, and the police are looking for me too.",
-         "dillinger": "I'm John Dillinger. I was in prison for nine years because I robbed a grocery store.",
+         "clyde": "I'm Clyde Barrow. In April we shot two policemen in Missouri, so now we have to hide.",
+         "buck": "I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
+         "blanche": "I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
+         "dillinger": "I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
          "floyd": "I'm Charley Floyd. My family lost its farm in Oklahoma, so I started to steal.",
-         "nelson": "I'm George Nelson. I've stolen cars since I was a boy. Now I want to make real money.",
+         "nelson": "I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
          "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
          "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
          "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
@@ -42950,7 +42945,7 @@
      ],
      [
       "sol",
-      "You are her son. Five years ago I told her to take the watch and forget the rest. She was so angry that she did not speak to me for a month. Here. I will tell her that it is paid."
+      "You are her son. Five years ago I told her to take the watch and forget the rest. She was so angry that she did not speak to me for a month. I will send my boy after her to tell her that it is paid, and keep the watch here for her."
      ],
      [
       "dunning",
@@ -43666,7 +43661,7 @@
      ],
      [
       "Chief Orrin Maddox",
-      "Using my name? I'll have every man I've got down there in ten minutes. Who lives in that apartment, anyways?"
+      "Using my name? I'll have every man I've got down there in ten minutes. Who lives in that apartment?"
      ],
      [
       "clyde",
@@ -92024,7 +92019,7 @@
     "at": "joplin_jeweler",
     "radius": 7,
     "onFoot": true,
-    "objective": "Walk to Neosho Milling Jewelers",
+    "objective": "Go to Mr. Fenn's shop in Joplin, Neosho Milling Jewelers",
     "music": "town",
     "spawn": [
      {

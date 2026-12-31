@@ -512,7 +512,8 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	FlinchLeft -= DeltaSeconds;
 	Frame.Flinch = FMath::FInterpTo(Frame.Flinch, FlinchLeft > 0.f ? FlinchGoal : 0.f, DeltaSeconds, FlinchLeft > 0.f ? 26.f : 3.2f);
 	Frame.bShape = Motion.bNear;
-	Frame.bPlant = Motion.bNear && Motion.bOnFeet && Motion.Speed < 25.f && Frame.GaitShare < 0.5f;
+	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
+	Frame.bPlant = Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
 	if (!Motion.bNear)
 	{
 		return;

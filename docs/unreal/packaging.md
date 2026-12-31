@@ -40,7 +40,7 @@ Nothing reads `SourceArt` or runs Python while the game runs. Not in the app: th
 A new folder under `/Game/Generated` whose assets are loaded by name needs a line in `DefaultGame.ini`.
 
 ## The small game
-On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/DefaultGame.ini` lists its places, jobs and encounters, `BCTestMap::IsTownGame` is the switch. The big map and the slices of the story do not read it. Added to the bank: two jobs at the hotel, and the encounters that need no other town. Hidden: the story, other places on the road map, markers there, the prison, telephones of missing houses, "My friends" (needs a service on the internet). It begins on a Monday in November 1933, when all its jobs can be had.
+On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/DefaultGame.ini` lists its places, jobs and encounters, `BCTestMap::IsTownGame` is the switch. The big map and the slices of the story do not read it. Added to the bank: two jobs at the hotel, and the encounters that need no other town. Hidden: the story, other places on the road map, markers there, the prison, telephones of missing houses, "My friends" (needs a service on the internet). It begins on Monday, 29 May 1933 (`FirstDay`): all ten characters are alive and free, and it lies between two chapters of the story. A job that opens later stays hidden until its day.
 
 ## Two computers in one house
 1. Host: Start a game, **This house**, Begin a new story. A message shows the address.

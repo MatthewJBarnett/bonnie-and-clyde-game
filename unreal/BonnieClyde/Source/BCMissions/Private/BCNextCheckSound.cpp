@@ -28,6 +28,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCHearingInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Misc/App.h"
 #include "Misc/FileHelper.h"
@@ -40,7 +41,9 @@
 
 namespace BCSoundCheck
 {
-	const TCHAR* const Files[] = { TEXT("sound_1_talk"), TEXT("sound_2_car"), TEXT("sound_3_pass"), TEXT("sound_4_shot"), TEXT("sound_5_street"), TEXT("sound_6_cafe") };
+	const TCHAR* const Files[] = { TEXT("sound_1_talk"), TEXT("sound_2_car"), TEXT("sound_3_pass"), TEXT("sound_4_shot"), TEXT("sound_5_street"), TEXT("sound_6_cafe"), TEXT("sound_7_after") };
+	/** Said by a passer-by before and after the ride. Every kind of voice has it. */
+	const TCHAR* const ByStreet = TEXT("Somebody call the police!");
 	const FName Job(TEXT("bk_grapevine"));
 	/** Said after the shot. Three seconds, and recorded. */
 	const TCHAR* const AfterShot = TEXT("I've got a bank for you two. Have you ever robbed one?");
@@ -430,6 +433,21 @@ void FBCNextCheck::NextSound()
 	{
 		Clerk->Destroy();
 	}
+	else if (SoundPart == 6)
+	{
+		if (Clerk.IsValid())
+		{
+			Clerk->Destroy();
+		}
+		for (const TWeakObjectPtr<APawn>& One : SoundCars)
+		{
+			if (APawn* Motor = One.Get())
+			{
+				Motor->Destroy();
+			}
+		}
+		SoundCars.Reset();
+	}
 	Clerk = nullptr;
 	Car = nullptr;
 	++SoundPart;
@@ -524,7 +542,8 @@ FBCNextCheck::EResult FBCNextCheck::Sound()
 	case 2: SoundPass(); break;
 	case 3: SoundShot(); break;
 	case 4: SoundStreet(); break;
-	default: SoundCafe(); break;
+	case 5: SoundCafe(); break;
+	default: SoundAfter(); break;
 	}
 	return EResult::Going;
 }
@@ -968,6 +987,134 @@ void FBCNextCheck::SoundCafe()
 	}
 }
 
+/** After a ride everything is as loud as before it. A passer-by calls out, the player takes a police car with its siren on among five running cars, gets out, and the same person calls once more: as loud, and whole. */
+void FBCNextCheck::SoundAfter()
+{
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	const auto Call = [this]
+	{
+		IBCAIPerson* Person = Cast<IBCAIPerson>(Clerk.Get());
+		if (Person)
+		{
+			LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 55.0));
+			Person->SayOneOf({ FString(BCSoundCheck::ByStreet) }, true, true);
+		}
+		return Person != nullptr;
+	};
+	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+	if (Part == 0)
+	{
+		Clerk = MakeStranger(400.0);
+		if (!Vehicles || !Clerk.IsValid())
+		{
+			Hear(TEXT("after a ride: there is no room for a person"), false);
+			NextSound();
+			return;
+		}
+		From = Me()->GetActorLocation();
+		SoundVoice = NAME_None;
+		Next();
+	}
+	else if (Part == 1 && T() > 2.0)
+	{
+		Record();
+		Next();
+	}
+	else if (Part == 2 && T() > 2.5)
+	{
+		SoundMark[0] = Tape();
+		if (!Call())
+		{
+			Hear(TEXT("after a ride: the person is gone"), false);
+			NextSound();
+			return;
+		}
+		SoundVoice = Cast<IBCAIPerson>(Clerk.Get())->GetLastVoice();
+		Next();
+	}
+	else if (Part == 3 && T() > 4.0)
+	{
+		// A chase in small: engines all around, and one's own with a siren.
+		FVector Road = From;
+		float Yaw = 0.f;
+		BCMissionWorld::Ground(World(), Road, EBCPlaceSlot::Road, Yaw, true);
+		const FRotator Way(0.0, Yaw, 0.0);
+		for (int32 Index = 0; Index < 6; ++Index)
+		{
+			FBCVehicleSpawn One;
+			One.Model = Index == 0 ? TEXT("ford_police") : Index % 2 == 0 ? TEXT("ford_v8_b400") : TEXT("chevrolet_confederate");
+			One.Owner = Index == 0 ? TEXT("police") : TEXT("civilian");
+			One.bKeys = true;
+			One.bPersistent = false;
+			FVector Spot = Road + Way.Vector() * ((Index + 1) / 2 * (Index % 2 == 0 ? 700.0 : -700.0));
+			float Turn = Yaw;
+			BCMissionWorld::Ground(World(), Spot, EBCPlaceSlot::Road, Turn, true);
+			One.Transform = FTransform(FRotator(0.0, Turn, 0.0), Spot + FVector(0.0, 0.0, 10.0));
+			APawn* Made = Vehicles->SpawnVehicle(One);
+			SoundCars.Add(Made);
+			if (IBCVehicleInterface* Running = Cast<IBCVehicleInterface>(Made))
+			{
+				Running->SetEngineOn(true);
+			}
+		}
+		Car = SoundCars[0];
+		if (IBCLawVehicleInterface* Police = Cast<IBCLawVehicleInterface>(Car.Get()))
+		{
+			Police->SetSiren(true);
+		}
+		Next();
+	}
+	else if (Part == 4 && T() > 1.0)
+	{
+		if (!Motor)
+		{
+			Hear(TEXT("after a ride: no police car can be made"), false);
+			NextSound();
+			return;
+		}
+		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+		Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		Next();
+	}
+	else if (Part == 5 && T() > 0.6)
+	{
+		if (Motor)
+		{
+			Motor->TryEnter(Me(), 0);
+		}
+		Next();
+	}
+	else if (Part == 6)
+	{
+		if (BCMissionWorld::VehicleOf(Me()) == Car.Get() && Car.IsValid() && T() > 6.0)
+		{
+			SoundMark[1] = Tape();
+			Motor->TryExit(Me(), true);
+			Next();
+		}
+		else if (T() > 16.0)
+		{
+			Hear(TEXT("after a ride: the player does not get into the police car"), false);
+			NextSound();
+		}
+	}
+	else if (Part == 7 && T() > 3.0)
+	{
+		Put(From - FVector(0.0, 0.0, 90.0), Clerk.IsValid() ? Clerk->GetActorLocation() : From);
+		Next();
+	}
+	else if (Part == 8 && T() > 4.0)
+	{
+		SoundMark[2] = Tape();
+		Call();
+		Next();
+	}
+	else if (Part == 9 && T() > 4.0)
+	{
+		StopRecord();
+	}
+}
+
 void FBCNextCheck::Judge(const BCSoundCheck::FTake& Take)
 {
 	using namespace BCSoundCheck;
@@ -1070,6 +1217,22 @@ void FBCNextCheck::Judge(const BCSoundCheck::FTake& Take)
 		const int32 Top = Quarters.IndexOfByKey(Most);
 		First = FMath::Clamp(Top * 0.25 - 6.0, 0.0, FMath::Max(0.0, End - 12.0));
 		Last = First + 12.0;
+	}
+	else if (SoundPart == 6)
+	{
+		const FBCVoiceLine* Line = BCVoiceLines::FindKind(ByStreet, SoundVoice);
+		if (!Line)
+		{
+			Hear(FString::Printf(TEXT("after a ride: \"%s\" is not recorded for %s"), ByStreet, *SoundVoice.ToString()), false);
+		}
+		else
+		{
+			const FSpoken Past = FindVoice(Take, SoundMark[0], *Line);
+			const FSpoken Now = FindVoice(Take, SoundMark[2], *Line);
+			Hear(FString::Printf(TEXT("a passer-by four metres away, before the police car %.0f dB (likeness %.2f), ten seconds after it, among running engines, %.0f dB (likeness %.2f, 0.45 wanted; 4 dB apart at most)"),
+				Past.Loud, Past.Likeness, Now.Loud, Now.Likeness), Past.Likeness >= 0.6f && Now.Likeness >= 0.45f && FMath::Abs(Now.Loud - Past.Loud) <= 4.f);
+		}
+		First = SoundMark[1] - 4.0;
 	}
 	else
 	{

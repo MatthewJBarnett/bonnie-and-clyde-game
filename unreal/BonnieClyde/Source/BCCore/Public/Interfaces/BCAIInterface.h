@@ -149,6 +149,8 @@ public:
 	virtual FString GetLastLine() const = 0;
 	/** Any machine. The kind of voice of that line, see BCVoiceLines::FindKind. None: too many talk at once, it can only be read. */
 	virtual FName GetLastVoice() const { return NAME_None; }
+	/** Any machine. The last line was an answer to this one, who had spoken to them. */
+	virtual bool WasSaidTo(const APawn* By) const { return false; }
 	/** Server. They stay here for their work, and this is the way they look at it. */
 	virtual void SetPostYaw(float Yaw) {}
 	/** Any machine. Whom that line answers: a player who has pressed the key for it. Null: said to anybody. */

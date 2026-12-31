@@ -103,6 +103,7 @@ private:
 	void SoundShot();
 	void SoundStreet();
 	void SoundCafe();
+	void SoundAfter();
 	void Judge(const BCSoundCheck::FTake& Take);
 	/** One more line in sound.txt. */
 	void Hear(const FString& Line, bool bGood);
@@ -240,6 +241,9 @@ private:
 	/** Moments of the recording, in its seconds. */
 	double SoundMark[3] = { -1.0, -1.0, -1.0 };
 	FName SoundBy;
+	/** The kind of voice of the passer-by who calls out before and after a ride. */
+	FName SoundVoice;
+	TArray<TWeakObjectPtr<APawn>> SoundCars;
 	FString SoundFile;
 	FString SoundFaults;
 	/** Music and trains that were heard, and how loud at most. */

@@ -2,6 +2,9 @@
 One calendar for the whole game. Day 0 is Tuesday, 1 March 1932. `node tools/timeline-check.mjs` reads every text against it and names what cannot be known or true on its day.
 
 ## Decisions
+- **The date waits for the story** (coordinator for the owner, 31 December 2026). Days pass up to the day of the chapter that comes next and not beyond it. Then hours, weather, sleep and routines go on, but the date stands still until that chapter is played, and everything dated later stays closed. The first time it happens a note says which chapter it is and how to start it; the journal says it as well. With friends the host's chapter counts. In the Grapevine game nothing waits.
+  - In the code `Day` counts the days lived and never stands still: rent, heat, prices of the day, repairs, ripples, memories. The date is `GetDateDay()` or `GetDate()`: chapters, jobs, news, signs, fashions, who is where. Ask for the date when it is about history, for `Day` when something lasts a number of days. `FBCDateMark` in `BCGameFramework.h` keeps both together, replicated and saved.
+  - Weekdays go on while the date waits, or a shop would be shut for ever, and agree with the date again when it moves.
 - **Time only goes forward.** No mission changes the date. The three chapters of 1930 are played first and lie before the calendar. The one look back inside a chapter is in `st_09`: sepia, with the card "Clyde remembers: Eastham prison farm, 1931".
 - **"Anyone, any time"** (owner, 31 December 2026): all ten characters can be chosen on every date. Nothing is greyed out, and nobody is asked to change. The character page says: "You can play anyone at any time. The main story follows Bonnie and Clyde."
 - **Nobody is mourned to their face.** While somebody plays Buck or Blanche, lines that speak of them as dead or in prison are left out: `> unless cast buck` on a line, `jump(label,'cast_blanche')` for a whole part (`docs/ARCHITECTURE.md`, "Any crew"). Papers and radio are strict and print what happened.
@@ -224,5 +227,4 @@ Read from the code, not played.
 | Journal | the date of the chapter, or the day on which something opens |
 
 ## Open
-- A crew that leaves the story alone for months can play a chapter after its date: Buck can then be alive in `st_16` while the calendar says autumn. Possible rule for the owner: the calendar waits when a chapter is two weeks late.
-- During the chapters of 1930 papers, weather and residents still use the calendar of March 1932; only the date on the screen is right.
+- During the chapters of 1930 papers, weather and residents still use 1 March 1932, and the calendar waits there; only the date on the screen is right.

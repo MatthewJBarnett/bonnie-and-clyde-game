@@ -12,7 +12,7 @@ const WHO={
  buck:"I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
  blanche:"I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
  dillinger:"I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
- floyd:"I'm Charley Floyd. My family lost its farm in Oklahoma, so I started to steal.",
+ floyd:"I'm Charley Floyd. I grew up on a poor farm in Oklahoma, and I started to steal.",
  nelson:"I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
  kelly:"People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
  ma_barker:"I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",

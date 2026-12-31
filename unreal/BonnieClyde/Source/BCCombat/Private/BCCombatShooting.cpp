@@ -245,7 +245,13 @@ float UBCCombatComponent::ComputeSpread(const FBCWeaponDef& Weapon) const
 	// Shot patterns depend on the choke, not on the nerves.
 	const float Steady = Weapon.Pellets > 1 ? FMath::Lerp(1.f, Stance, 0.35f) : Stance;
 	float Result = Weapon.Spread * Steady + Bloom * (bAimed ? 0.75f : 1.1f);
-	if (bAimed && Weapon.Pellets == 1 && !Vehicle && GetOwningPlayer() && Bloom <= 0.01f && Now() - LastShot > FMath::Max(0.45, static_cast<double>(Weapon.Rate)) && GetOwner()->GetVelocity().SizeSquared2D() < FMath::Square(60.0))
+	// A guest's shots reach the host closer together or further apart than they were fired, and the last step of the walk a little later. What was a steady first shot
+	// there has to be one here, or the bullet leaves a cone three times as wide as the one on the guest's screen.
+	const bool bJudges = IsServer() && !IsLocal();
+	const double Late = bJudges ? 0.15 : 0.0;
+	const float Rested = 0.01f + static_cast<float>(Late) * (Weapon.bAutomatic ? 5.5f : 3.6f) * FMath::Max(0.4f, Weapon.Bloom);
+	if (bAimed && Weapon.Pellets == 1 && !Vehicle && GetOwningPlayer() && Bloom <= Rested && Now() - LastShot > FMath::Max(0.45, static_cast<double>(Weapon.Rate)) - Late
+		&& GetOwner()->GetVelocity().SizeSquared2D() < FMath::Square(bJudges ? 140.0 : 60.0))
 	{
 		// Standing still with the gun at the eye: the first bullet goes where the mark is.
 		Result *= 0.2f;

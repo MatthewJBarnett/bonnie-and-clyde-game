@@ -1111,9 +1111,9 @@ const wrongMan={
      > blanche: God help us. Then where is that poor boy?`),{fov:34}),
     near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he is me. When they find out who he is, they will shoot him.`),{fov:29,move:[.3,0,-.3]})]},
   ...recall('remember','bounty_reuben_inside',L(`clyde: I once took a man back into a prison because he asked me to. I'd like to take this one back too, but we have to find Hob first.
-     > any`),L(`clyde: I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.
+     > any`),L(`clyde: I've broken out of jail myself, and I never wanted to put a man back before. But we have to find Hob first.
      > any: I'd like to take you straight back to that jail. But we have to find Hob first.
-     > clyde: I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.
+     > clyde: I've broken out of jail myself, and I never wanted to put a man back before. But we have to find Hob first.
      > dillinger: I've got friends in prison I'd like to break out, and I never wanted to put a man back in before. But we have to find Hob first.`)),
   {type:'choice',prompt:'Crade offers to show you where the Dace gang has taken Hob. Do you trust him?',options:[
    {id:'use',text:'Take him with you, so that he can show you the way',goto:'use',effects:{flags:{bounty_crade_tied:false}}},

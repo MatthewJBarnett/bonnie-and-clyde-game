@@ -762,6 +762,11 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 			Effects->Explosion(Vehicle->GetActorLocation() + FVector(0, 0, 70), Vehicle->GetSpec().bFuelCargo ? 1.7f : 1.f);
 			Sound(TEXT("BC.Event.VehicleFX.Explosion"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
 		}
+		if (Shown.Has(BCVehicleFlag::Horn) && !Old.Has(BCVehicleFlag::Horn))
+		{
+			// For the heads of the people in the street: Vehicle.Horn is raised on the server alone, so a guest's town did not hear it.
+			Sound(TEXT("BC.Event.VehicleFX.Horn"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
+		}
 		if (Shown.Health + 6 < Old.Health)
 		{
 			Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("metal"), Vehicle->GetActorLocation(), FMath::Clamp((Old.Health - Shown.Health) / 60.f, 0.1f, 1.f));

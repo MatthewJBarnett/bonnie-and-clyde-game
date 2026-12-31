@@ -84,7 +84,7 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Wardrobe = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
 	}
 	UBCEventSubsystem* Events = bScreen ? UBCEventSubsystem::Get(this) : nullptr;
-	for (const TCHAR* Name : { TEXT("BC.Event.CombatFX.Shot"), TEXT("BC.Event.CombatFX.Explosion"), TEXT("BC.Event.Vehicle.Horn") })
+	for (const TCHAR* Name : { TEXT("BC.Event.CombatFX.Shot"), TEXT("BC.Event.CombatFX.Explosion"), TEXT("BC.Event.VehicleFX.Horn") })
 	{
 		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
 		if (Events && Tag.IsValid())

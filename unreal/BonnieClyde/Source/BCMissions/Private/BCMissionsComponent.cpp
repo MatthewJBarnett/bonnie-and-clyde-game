@@ -1452,7 +1452,7 @@ FString UBCMissionsComponent::GetDateNote() const
 	}
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const FBCLocation* Where = Chapter->bHasGiver && Data ? Data->FindLocation(Chapter->GiverAt.Id) : nullptr;
-	const FString Start = Where ? FString::Printf(TEXT("Talk to %s at %s to start it."), *Chapter->GiverName, *Where->Name) : FString(TEXT("You can start it from the journal."));
+	const FString Start = Where ? FString::Printf(TEXT("Talk to %s at %s to start it."), *Chapter->GiverName, *Where->Name) : FString(TEXT("It begins by itself when the police are not after you."));
 	return FString::Printf(TEXT("The story continues with \"%s\". The date will not move on until you have played it. %s"), *Chapter->Title, *Start);
 }
 

@@ -1433,6 +1433,10 @@ namespace
 		{
 			const FLinearColor Pale(0.80f, 0.74f, 0.62f);
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
+			if (bTruth)
+			{
+				return BuildTruth(Page, Pale);
+			}
 			Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 26.f)[ Words(DateText, EFace::Text, 16.f, Pale, ETextJustify::Center) ];
 			const TSharedRef<SScrollBox> List = Scroll();
 			for (int32 Index = 0; Index < Shown && Index < Lines.Num(); ++Index)
@@ -1440,10 +1444,9 @@ namespace
 				List->AddSlot().Padding(0.f, 0.f, 0.f, 16.f)[ Words(Lines[Index], EFace::Text, 20.f, Pale, ETextJustify::Center, true) ];
 			}
 			Page->AddSlot().FillHeight(1.f)[ List ];
-			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
 			[
-				Button(TEXT("on"), Words(TEXT("Continue"), EFace::Bold, 16.f, Pale), [Weak]() { Weak->PageClosed(EBCUIPage::Epilogue); }, true, EBCButton::Dark)
+				Button(TEXT("on"), Words(TEXT("Continue"), EFace::Bold, 16.f, Pale), [this]() { Back(); }, true, EBCButton::Dark)
 			];
 			SetFirst(TEXT("on"));
 			return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.004f, 0.004f, 0.004f, 0.97f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1452,7 +1455,51 @@ namespace
 			];
 		}
 
+		/** First what became of the people in this game, then what became of the real ones. */
+		virtual void Back() override
+		{
+			if (!bTruth)
+			{
+				bTruth = true;
+				FocusLater(TEXT("on"));
+				RebuildLater();
+				return;
+			}
+			SBCPage::Back();
+		}
+
 	private:
+		TSharedRef<SWidget> BuildTruth(const TSharedRef<SVerticalBox>& Page, const FLinearColor& Pale)
+		{
+			// The words are those of docs/HISTORY.md, section 3.
+			static const TCHAR* const Truth[] = {
+				TEXT("Bonnie Parker and Clyde Barrow were real. So were Buck and Blanche Barrow, W.D. Jones, Raymond Hamilton, Henry Methvin, Frank Hamer and the families."),
+				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of 23 May 1934, in which both of them died."),
+				TEXT("We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there."),
+				TEXT("Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They mostly robbed small stores and gas stations, and the people who worked there were poor as well."),
+				TEXT("The gang is believed to have killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:"),
+				TEXT("Eugene Moore, Malcolm Davis, Wes Harryman, Harry McGinnis, Henry Humphrey, Major Crowson, E.B. Wheeler, H.D. Murphy and Cal Campbell."),
+				TEXT("John Bucher kept a store. Doyle Johnson was trying to save his car."),
+				TEXT("In 1935 both mothers went to jail for thirty days, because they had helped their children.") };
+			const TSharedRef<SScrollBox> List = Scroll();
+			for (const TCHAR* const Paragraph : Truth)
+			{
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)[ Words(Paragraph, EFace::Text, 17.f, Pale, ETextJustify::Left, true) ];
+			}
+			Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 20.f)[ Words(TEXT("What really happened"), EFace::Head, 30.f, Pale, ETextJustify::Center) ];
+			Page->AddSlot().FillHeight(1.f)[ List ];
+			Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
+			[
+				Button(TEXT("on"), Words(TEXT("Back to the game"), EFace::Bold, 16.f, Pale), [this]() { Back(); }, true, EBCButton::Dark)
+			];
+			SetFirst(TEXT("on"));
+			return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.004f, 0.004f, 0.004f, 0.97f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(940.f).HeightOverride(840.f)[ Page ]
+			];
+		}
+
+		bool bTruth = false;
 		TArray<FString> Lines;
 		FString DateText;
 		float Age = 0.f;

@@ -54,7 +54,7 @@ const generalDelivery={
   talk('moses_tate',[
    ['moses_tate','Sit down in the chair, please, so that anybody who looks in sees a customer. I need your help to find a man.',{any:true}],
    ['moses_tate','His name is Luther Bell. He was a bugler in the war, and the government promised him a bonus. In June he went to Washington with thousands of other veterans to ask for it, and the Army drove them out with tanks.'],
-   ['moses_tate','He never came home. But his wife Cora, who does the washing behind the Jazz Hall, gets a letter with five dollars in it every Saturday, signed with his name.'],
+   ['moses_tate','He never came home. But his wife Cora, who does the washing behind the Jazz Hall, gets a letter with five dollars in it every week, signed with his name.'],
    ['bonnie','Then he must be working somewhere.',{any:true,ma_barker:'Then he must have work somewhere, and he\'s too proud to come home and say so.'}],
    ['moses_tate','No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle, because he is easily frightened since the war.']],
    {spawn:[who('moses_tate','Moses Tate','man_town','dallas_barber')],checkpoint:true,music:'explore'}),
@@ -76,8 +76,8 @@ const generalDelivery={
   talk('luther',[
    ['luther','You aren\'t soldiers. Who are you, and what do you want from me?'],
    ['clyde','Moses Tate sent us. He wants us to take you home to your wife.',{any:true,floyd:'Moses Tate sent us, friend. He wants us to take you home to your wife.'}],
-   ['luther','I can\'t go home. I promised Cora twelve hundred dollars, and I came back with nothing. I even pawned my medal for the train fare.'],
-   ['bonnie','But you write to her. She gets a letter from you every Saturday, with five dollars in it.',{any:true}],
+   ['luther','I can\'t go home. I promised Cora twelve hundred dollars, and I came back with nothing. I even pawned my medal to buy food.'],
+   ['bonnie','But you write to her. She gets a letter from you every week, with five dollars in it.',{any:true}],
    ['luther','No, miss. I haven\'t had five dollars since May, and I haven\'t written to her once. I was too ashamed.',{any:'No, I don\'t. I haven\'t had five dollars since May, and I haven\'t written to her once. I was too ashamed.'}]],{checkpoint:true,music:'sorrow'}),
   {type:'rescue',key:'luther',at:S('hoover_camp',-34,26),objective:'The levee patrol is clearing the camp with clubs. Walk Luther out of the camp',music:'tension',failIf:[{dead:'luther'}],
    spawn:[ped('patrol','Levee patrolman','guard',S('hoover_camp',46,-34),{behavior:'hostile',weapon:'bat',faction:'guard',count:3,spread:6}),ped('sleepers','Camper','drifter',S('hoover_camp',24,-6),{count:5,spread:9,behavior:'cower'})],
@@ -93,7 +93,7 @@ const generalDelivery={
    {id:'lift',text:'Refuse to pay, and steal the medal',effects:{sympathy:-2}}]},
   {type:'minigame',game:'lockpick',opts:{difficulty:1},objective:'Pick the lock of the medal drawer',say:[['sol_adler','I see what you are doing. I will not stop you. Take the man his medal.']]},
   tag('medal'),
-  {type:'goto',at:St('dallas_jazz',-22,3),radius:7,onFoot:true,objective:'It is Saturday. Watch Cora\'s yard from across the street and see who brings the letter',checkpoint:true,music:'tension',
+  {type:'goto',at:St('dallas_jazz',-22,3),radius:7,onFoot:true,objective:'The next letter comes today. Watch Cora\'s yard from across the street and see who brings the letter',checkpoint:true,music:'tension',
    spawn:[ped('cora','Cora Bell','woman_town',S('dallas_jazz',22,8),{behavior:'work',essential:true}),ped('postman','Man in a gray hat','man_town',S('dallas_jazz',16,10),{essential:true})]},
   {type:'follow',key:'postman',path:[St('dallas_jazz',14),St('dallas_pawn',10),St('dallas_pawn',-14),'dallas_barber'],min:7,max:45,objective:'The man in the gray hat has pushed an envelope under Cora\'s door. Follow him without being seen',onFail:{flags:f('people_postman_lost')},
    say:[['clyde','He isn\'t a mailman. He put it there himself, and now he\'s hurrying away.',{any:true}]]},
@@ -108,8 +108,8 @@ const generalDelivery={
   talk('moses_tate',[['moses_tate','You have found the letter. Shut the door, please. Yes, I wrote it.']],{spawn:[who('moses_tate','Moses Tate','man_town','dallas_barber')],checkpoint:true}),
   tag('moses'),
   talk('moses_tate',[
-   ['moses_tate','I lent Luther the money for the train. When I read that the Army had burned the veterans\' camp, I thought that he was dead, and that it was my fault.'],
-   ['moses_tate','I could not tell Cora. So I wrote her a letter in his name, and put five dollars in it. The next Saturday I wrote another one.'],
+   ['moses_tate','I lent Luther the money for the train. The other men wrote home, and he did not. I thought that he was dead, and that it was my fault.'],
+   ['moses_tate','I could not tell Cora. So I wrote her a letter in his name, and put five dollars in it. The next week I wrote another one.'],
    ['clyde','That\'s five dollars every week, Moses. You can\'t have much left for yourself.',{any:true,st_clair:'That is two hundred and sixty dollars a year, Moses. You can\'t have much left for yourself.'}],
    ['moses_tate','She writes back to him, to the post office in Kansas City. They send the letters on to me. I have never opened one. Give them to Luther, please. They are his.']]),
   {type:'choice',prompt:'Luther is ready to go home. What will Cora be told about the letters?',options:[
@@ -461,7 +461,7 @@ const strike={
    spawn:[ped('reuben_joplin','Julian Tate','worker',S('joplin_station',44,20),{essential:true}),ped('pickets','Picket','worker',S('joplin_station',18,18),{count:8,spread:7})],
    say:[['reuben_joplin','We\'re thirty men from Texas. The company hired us, and nobody told us about the strike. We don\'t want your jobs. We want to join you.']]},
   jump('knows','people_stan_knows'),
-  talk('stan_kowalski',[['stan_kowalski','For ten days we have asked people not to cross this line. You are the first who listened. Thank you.'],['stan_kowalski','Ruby! We need thirty more bowls of soup!']]),
+  talk('stan_kowalski',[['stan_kowalski','For nine days we have asked people not to cross this line. You are the first who listened. Thank you.'],['stan_kowalski','Ruby! We need thirty more bowls of soup!']]),
   jump('end'),
   tag('knows'),
   talk('stan_kowalski',[['stan_kowalski','The doctor says that I don\'t have much longer. I only wanted to live to see the end of this strike, and now I think I will.'],['reuben_joplin','Are you ill, sir?'],['stan_kowalski','It\'s the dust from the mine. Sit down, all of you, and eat.']]),
@@ -546,7 +546,7 @@ const visiting={
  ],
  rewards:{money:0,sympathy:8,fame:2,items:{pie:2,red_beans:1}},
  medals:[{id:'unseen',text:'Reach the graves without being seen',test:'stealth'},{id:'outing',text:'Kill no one',test:'noKills'}],
- news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'The Eastham prison farm told relatives on Sunday that there were no visits, because of measles. No doctor in the county has heard of any measles. One prisoner, Carl Grady, 23, is known to have died of heat in August. His mother learned of it from strangers.'},
+ news:{headline:'PRISON FARM LOSES COUNT OF ITS DEAD',body:'The Eastham prison farm told relatives yesterday that there were no visits, because of measles. No doctor in the county has heard of any measles. One prisoner, Carl Grady, 23, is known to have died of heat in August. His mother learned of it from strangers.'},
  epilogue:'Somebody has painted Carl Grady\'s name on marker 61204. The guards paint over it, and it is painted on again each time.'};
 
 const masks={
@@ -778,7 +778,7 @@ const hooverville={
  ],
  rewards:{money:0,sympathy:12,fame:5,items:{coffee:3,sandwich:3,red_beans:1}},
  medals:[{id:'badge',text:'Kill no one',test:'noKills'},{id:'dawn',text:'Finish within fifteen minutes',test:'time<900'},{id:'steady',text:'Take no damage',test:'noDamage'}],
- news:{headline:'WHO ORDERED THE RIVER CAMP CLEARED?',body:'By Opal Reeves. Sixty residents of the Riverbank Hooverville were warned and left their huts before hired men set fires there with kerosene on Thursday morning. Nobody at City Hall has signed an order to clear the camp. A captain of police was seen there with a torch.'},
+ news:{headline:'WHO ORDERED THE RIVER CAMP CLEARED?',body:'By Opal Reeves. Sixty residents of the Riverbank Hooverville were warned and left their huts before hired men set fires there with kerosene yesterday morning. Nobody at City Hall has signed an order to clear the camp. A captain of police was seen there with a torch.'},
  epilogue:'No cement barges came to that bank of the river in 1934.'};
 
 const cellar={
@@ -846,7 +846,7 @@ const cellar={
  ],
  rewards:{money:10,sympathy:9,fame:1,items:{doctor_bag:1,canned_beans:3}},
  medals:[{id:'one_more',text:'Kill no one',test:'noKills'},{id:'ahead',text:'Finish within fourteen minutes',test:'time<840'}],
- news:{headline:'BABY BORN IN DUST STORM',body:'June Tandy, seven pounds, was born in a storm cellar outside Boise City on Sunday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar.'},
+ news:{headline:'BABY BORN IN DUST STORM',body:'June Tandy, seven pounds, was born in a storm cellar outside Boise City yesterday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar.'},
  epilogue:'One more person came out of that cellar than went into it.'};
 
 const widow={

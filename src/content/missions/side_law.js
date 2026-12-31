@@ -918,7 +918,7 @@ const everybody={
      > clyde: Thank you, Sergeant. You could have arrested us all.
    walt_dunning: I'm on duty again at noon, and then I'll have to look for you. Be in another state by then, Mr. Barrow.
      > any: I'm on duty again at noon, and then I'll have to look for you. Be in another state by then, {name}.`),
-  ending('lamp','Dr. Voss saved Bonnie\'s leg. The nine false Bonnies were released by Friday. Sergeant Dunning wrote in his report that he had searched the hills and found nothing.'),
+  ending('lamp','Dr. Voss saved Bonnie\'s leg. The nine false Bonnies have all been released. Sergeant Dunning wrote in his report that he had searched the hills and found nothing.'),
   label('done')],
  rewards:{money:40,sympathy:7,fame:6,items:{salve:3,bandage:2},unlock:{flags:{law_everybody_done:true}}},
  medals:[medal('house','Finish in under 19 minutes','time<1140'),medal('bang','Kill nobody','noKills'),medal('smooth','Keep the car above 70%','vehicleHealth>70')],
@@ -1049,7 +1049,7 @@ const picture={
   label('done')],
  rewards:{money:110,sympathy:3,fame:8,items:{camera_film:2},unlock:{flags:{law_picture_done:true}}},
  medals:[medal('cut','Finish in under 15 minutes','time<900'),medal('stunt','Keep the car above 70%','vehicleHealth>70'),medal('extras','Kill nobody','noKills')],
- news:{headline:'"CAPTURE" A RIOT OF LAUGHTER AT THE PALACE',body:'A serious motion picture about the end of the Barrow gang had its first and last showing on Friday. Captain Roy Teller, who plays himself, forgets his lines several times, and the audience laughed until the end.'},
+ news:{headline:'"CAPTURE" A RIOT OF LAUGHTER AT THE PALACE',body:'A serious motion picture about the end of the Barrow gang had its first and last showing last night. Captain Roy Teller, who plays himself, forgets his lines several times, and the audience laughed until the end.'},
  epilogue:'Miss Dolores Day played nine more gun molls. The picture of the Barrow gang was never shown again.'};
 
 // 8. Three friends, three different stories, and one of them reaches the police.
@@ -1229,7 +1229,7 @@ const stories={
      > bonnie: It was Mr. Peck, Mama. He told the sheriff, and he kept everybody's insurance money. This is yours, sixty-seven dollars and sixty cents.
    emma_parker: So it wasn't Moses or Knuckles or Nell. Thank God. I'll use this to buy a real policy, Bonnie. I'm afraid I'm going to need it.
      > any: So it wasn't Moses or Knuckles or Nell. Thank God. I'll use this to buy a real policy for Bonnie. I'm afraid I'm going to need it.`,{music:'sorrow'}),
-  ending('refund','On Friday four hundred and nine families found their money on the doorstep. Mr. Peck left Dallas by bus and did not come back.'),
+  ending('refund','Yesterday four hundred and nine families found their money on the doorstep. Mr. Peck left Dallas by bus and did not come back.'),
   jump('done'),
   label('works'),
   talk('peck',`clyde: From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that we're hiding in Kansas.
@@ -1249,7 +1249,7 @@ const stories={
   label('done')],
  rewards:{money:50,sympathy:4,fame:3,items:{pie:2},unlock:{flags:{law_stories_done:true}}},
  medals:[medal('thursday','Finish in under 17 minutes','time<1020'),medal('health','Take no damage','noDamage'),medal('aim','Kill nobody','noKills')],
- news:{headline:'SHERIFF RAIDS THREE PLACES, FINDS NOBODY',body:'Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine on Thursday evening. They found a courting couple, a pilot asleep and a dog.'},
+ news:{headline:'SHERIFF RAIDS THREE PLACES, FINDS NOBODY',body:'Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine last night. They found a courting couple, a pilot asleep and a dog.'},
  epilogue:'Emma Parker mended the bullet holes in her coat and went on wearing it.'};
 
 // 9. The sheriff of Gibsland has a broken leg, a prisoner, and a spare badge.

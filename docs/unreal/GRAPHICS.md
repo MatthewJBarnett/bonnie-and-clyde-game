@@ -182,6 +182,13 @@ Reckoned, not seen in the engine. Costs are estimates.
 Moon, dark nights, lit blinds and street lamps: see the rounds above.
 **Request N1, animation and life:** nobody in the game strikes a match yet. When a clip exists: point light, 1.5 candela rising to 4 and back in half a second, 1,900 K, in the hand, for four seconds, radius 1.5 m, shadows on; the face is 25 cm away.
 
+## The title shot
+Until now the picture beside the newspaper was whatever the player's own camera saw at the start: the back of a person in Main Street at a quarter past nine, standing still.
+Now (`BCTitleShot.cpp`, numbers in `Content/Data/Look/title.json`, off with `bc.Title.Shot 0`): 29 May, 36 minutes after sunrise. The camera drifts four and a half metres along the north pavement in 95 seconds and back, without a cut, looking east-south-east. The sun is 7 degrees high and 32 degrees left of the middle, behind the paper: the fronts on the south side catch it from the side, the street lies in shadow. After seven seconds somebody comes along the pavement, unlocks the filling station, goes in and comes out again. After 13 seconds a car comes towards us, passes on the right, and then another every 46. The clock runs at 2.5 seconds a second, so the light creeps.
+**Room for text:** the paper has the left 45% (52% on a MacBook); shop, person and car stay right of that (`art/title_blocking.jpg`: boxes for houses, red line at 52%).
+**Cost:** less than play: a lens of 44 degrees sees half as many houses as the game's 82. The player's body waits unseen behind the camera. It runs only alone and only on this computer; the world behind the title is thrown away when a game begins.
+**Look at first:** does the door open towards the person; does the car keep its lane; is the south side really lit, or do trees shade it.
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

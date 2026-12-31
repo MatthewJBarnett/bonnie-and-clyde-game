@@ -168,7 +168,7 @@ export default withCrew([
   ],
   rewards:{money:45,sympathy:2,fame:4,items:{cigar:2},unlock:{flags:{loyal_raymond:true,gang_met_opal:true}}},
   medals:[unseen,clean,quick(14)],
-  news:{headline:'POLICE STOP PICTURE AT PALACE; TWELVE ASK FOR THEIR MONEY BACK',body:'The six o\'clock showing at the Palace was stopped in the second reel on Tuesday while police searched the house. Capt. Roy Teller says that nobody was arrested. The management will not refund twelve policemen, one of whom came in on a child\'s ticket.'},
+  news:{headline:'POLICE STOP PICTURE AT PALACE; TWELVE ASK FOR THEIR MONEY BACK',body:'The six o\'clock showing at the Palace was stopped in the second reel last night while police searched the house. Capt. Roy Teller says that nobody was arrested. The management will not refund twelve policemen, one of whom came in on a child\'s ticket.'},
   epilogue:'Raymond\'s own letter turned up at the Dispatch a week later. It is nine pages long, and he confesses in it to four robberies he had nothing to do with.' },
 
 // 2 -------------------------------------------------------------------------------------------------------------- W.D., JANUARY 1933
@@ -318,7 +318,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
   epilogue:'Mrs. Jones paid Sol Adler five cents a month for nine years, for a watch that he had lent six dollars on.' },
 
 // 3 -------------------------------------------------------------------------------------------------------------- W.D., SPRING 1933
-{ id:'sm_gang_wd_thursday', title:'Thursday', kind:'side', theme:'gang', chapter:3, date:'Joplin, first week of April 1933',
+{ id:'sm_gang_wd_thursday', title:'They Are Coming Tomorrow', kind:'side', theme:'gang', chapter:3, date:'Joplin, first week of April 1933',
   giver:{name:'W.D. Jones',preset:'wd_jones',location:'joplin_hideout'},
   requires:{missions:['st_13_full_pardon'],flags:{st_joplin:false},afterDay:386,beforeDay:408,heatMax:2},
   blurb:'Somebody pushed a note under the door for W.D. four days ago. He cannot read, and he has only now asked for help.',
@@ -327,13 +327,13 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
    talk(L(`wd_jones: Miss Bonnie? Somebody pushed this note under our door. Would you read it to me?
     > any: Somebody pushed this note under our door. Would you read it to me?
     > bonnie: Miss Bonnie? Somebody pushed this note under our door. Would you read it to me?
-    bonnie: "They know about the garage. They are coming for you Thursday. Do not use the telephone. Burn this." When did this come, W.D.?
+    bonnie: "They know about the garage. They are coming for you in five days. Do not use the telephone. Burn this." When did this come, W.D.?
     > any
-     > ma_barker: Give it here, and stand up straight. "They know about the garage. They are coming for you Thursday. Do not use the telephone. Burn this." When did this come, W.D.?
-    wd_jones: On Saturday. I can't read, and I didn't like to say so.
-    clyde: Today is Wednesday. So they're coming tomorrow, and we don't know who they are.
+     > ma_barker: Give it here, and stand up straight. "They know about the garage. They are coming for you in five days. Do not use the telephone. Burn this." When did this come, W.D.?
+    wd_jones: Four days ago. I can't read, and I didn't like to say so.
+    clyde: Four days ago? So they're coming tomorrow, and we don't know who they are.
     > any
-     > nelson: Kid, today is Wednesday! They're coming tomorrow, and we don't know who they are!`),{with:'wd_jones'}),
+     > nelson: Four days ago, kid? They're coming tomorrow, and we don't know who they are!`),{with:'wd_jones'}),
    { type:'interact', at:near('joplin_hideout',2,3), prompt:'Hold the note up to the light', hold:2, checkpoint:true, objective:'Look at the note under the street lamp to find out who sent it',
      say:L(`bonnie: It's written on paper from a drug store. "H. Finch, Main Street." Doc Finch might know who wrote it.
       > any
@@ -348,14 +348,14 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
      ...L(`super: Stop there. Visitors aren't allowed in the telephone exchange.
       wd_jones: I'm not a visitor, ma'am. I've come to catch the mouse. Don't move! It's by your foot!
       super: (From the top of a chair.) Go up, then! Catch it, and be quick!`)] },
-   talk(L(`josie: You took four days to come! I wrote that note on Saturday.
+   talk(L(`josie: I wrote that note four days ago! Why did you take so long to come?
     wd_jones: I'm sorry, miss. I can't read. I only found out today what it said.
     josie: A man keeps telephoning the sheriff in the next county. He says that he's Chief Maddox of the Joplin police, and he asks for six deputies to raid your garage. But I know the chief's voice, and it isn't him.
     bonnie: So somebody is pretending to be the police. Do you know where he calls from?
     > any
     josie: From line nine. That line is supposed to be out of use. Look, he's calling now! Take the earpiece and listen.`),{with:'josie'}),
    { type:'wait', seconds:16, checkpoint:true, objective:'Listen in on line nine',
-     say:L(`Voice on line nine: We're not waiting for Thursday. We go to the garage tonight. I have six men, and police badges for all of them. The reward is eighteen hundred dollars, and we keep it all.
+     say:L(`Voice on line nine: We're not waiting until tomorrow. We go to the garage tonight. I have six men, and police badges for all of them. The reward is eighteen hundred dollars, and we keep it all.
       Voice on line nine: And the girl at the telephone exchange is listening to us. Two of you go to the depot and stop her.
       josie: That's me! They're coming here!`) },
    { type:'defend', key:'josie', seconds:40, checkpoint:true, music:'shootout', objective:'Two of his men are on the stairs. Protect Josie', failIf:dies('josie'),
@@ -512,7 +512,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
   ],
   rewards:{money:20,sympathy:3,fame:1,items:{tyre_kit:1,coffee:2},unlock:{flags:{loyal_buck:true}}},
   medals:[tidy,clean,quick(14)],
-  news:{headline:"CHIEF'S AUTOMOBILE NEVER STOLEN, SAYS CHIEF",body:'Chief Orrin Maddox denies a report that his Plymouth was missing for nine hours on Tuesday. He would not say who had washed it.'},
+  news:{headline:"CHIEF'S AUTOMOBILE NEVER STOLEN, SAYS CHIEF",body:'Chief Orrin Maddox denies a report that his Plymouth was missing for nine hours yesterday. He would not say who had washed it.'},
   epilogue:'Buck kept the bill of sale in his wallet.' },
 
 // 5 -------------------------------------------------------------------------------------------------------------- BLANCHE, LATE APRIL 1933
@@ -694,7 +694,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
       otis: No. Without that signature they can put me back in prison any day.`) },
    talk(L(`voss: His lungs are very bad. I can give him a bed here under another name. But if the prison takes him back, he will be dead by the fall.
     buck: Then we need Sutter to sign that parole. Where is he tonight, Otis?
-    otis: It's Friday, so he's having supper at the Trinity Bottoms Diner. The parole will be in his coat. He never carries money. He signs the bill, and he doesn't read what he signs if he's enjoying his food.
+    otis: He's here for the night, so he's having supper at the Trinity Bottoms Diner. The parole will be in his coat. He never carries money. He signs the bill, and he doesn't read what he signs if he's enjoying his food.
     buck: So we could slip the parole in with the bill.
     otis: Yes. He ate my cornbread every day for two years, and he loved it. You'll have to bake it for him, Buck. I'll tell you how.
     buck: I can't cook, Otis.
@@ -754,7 +754,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:30,sympathy:4,fame:2,items:{bandage:2,red_beans:1},unlock:{flags:{loyal_buck:true,gang_otis_free:true}}},
   medals:[clean,unseen,quick(18)],
-  news:{headline:'WARDEN SUTTER SIGNS PAROLE OVER SUPPER',body:'Warden Cole Sutter of Eastham signed the release of one O. Lamb, a cook, at a roadside diner on Friday. The Warden calls it an act of mercy. A waitress says that he was eating cornbread at the time.'},
+  news:{headline:'WARDEN SUTTER SIGNS PAROLE OVER SUPPER',body:'Warden Cole Sutter of Eastham signed the release of one O. Lamb, a cook, at a roadside diner last night. The Warden calls it an act of mercy. A waitress says that he was eating cornbread at the time.'},
   epilogue:"Otis Lamb cooks at Pearl's now. Cornbread is on the menu every day." },
 
 // 7 -------------------------------------------------------------------------------------------------------------- BLANCHE, MAY 1933
@@ -854,7 +854,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:15,sympathy:3,fame:3,items:{canned_beans:4,groceries:1},unlock:{flags:{loyal_blanche:true}}},
   medals:[clean,unseen,quick(17)],
-  news:{headline:'MILK REACHES CAMP THROUGH BLACK BLIZZARD',body:'Wind and dust closed every road at Boise City on Sunday evening. Nurse June Hadley reports that a couple and a friend, who gave no names, drove the relief milk through to the camp in the worst of it.'},
+  news:{headline:'MILK REACHES CAMP THROUGH BLACK BLIZZARD',body:'Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that a couple and a friend, who gave no names, drove the relief milk through to the camp in the worst of it.'},
   epilogue:'Blanche\'s father got her letter, with the dollar in it. He kept the porch light on.' },
 
 // 8 -------------------------------------------------------------------------------------------------------------- BUCK, BLANCHE, W.D., JULY 1933
@@ -866,7 +866,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   stages:[
    talk(L(`buck: Blanche and I have been married two years today. We had no money for a party at the wedding, and last year I was in prison. I promised to take her dancing.
     wd_jones: Where can you dance? The police know your faces everywhere.
-    buck: At the boathouse on White Rock Lake. It's closed on Mondays. I want flowers, and I want Lila Fontaine to sing. Blanche thinks we've gone to change a tire.
+    buck: At the boathouse on White Rock Lake. It's closed today. I want flowers, and I want Lila Fontaine to sing. Blanche thinks we've gone to change a tire.
     clyde: Lila Fontaine sings at the Elm Street Jazz Hall. That's right in the middle of Dallas, Buck.
     > any
      > nelson: The cops are looking for us all over Dallas, and you want to go downtown for a song?
@@ -974,7 +974,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:20,sympathy:3,fame:3,items:{flowers:1,chocolates:1},unlock:{flags:{loyal_buck:true,loyal_blanche:true,loyal_wd_jones:true,gang_met_lila:true}}},
   medals:[tidy,clean,quick(20)],
-  news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake on Monday night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
+  news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake last night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
   epilogue:'The dance came two years late, but Buck had kept his promise.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934
@@ -1015,7 +1015,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen',
      spawn:[who('doyle',inside('dallas_boxing',2,-4),'sit'),ped('door_man','gangster',"Doyle's doorman",near('dallas_boxing',4,2),'guard',{weapon:'bat',faction:'criminal'}),ped('boxer','gangster','Kid Slattery',near('dallas_boxing',-6,-5),'wander',{faction:'criminal'}),ped('third','gangster',"Doyle's cashier",inside('dallas_boxing',-3,-3),'guard',{weapon:'bat',faction:'criminal'})] },
    talk(L(`doyle: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask Clyde Barrow to meet you at the Farmers Market at noon today.
-    > any: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask your friends to meet you at the Farmers Market at noon on Friday.
+    > any: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask your friends to meet you at the Farmers Market at noon.
     ray: And the police will be waiting there for him.
     > any: And the police will be waiting there for them.
     doyle: Yes. They'll let you go free, and you won't owe me anything.
@@ -1136,7 +1136,7 @@ dunning: This car is in front of a hydrant. The fine is one dollar. I don't care
   ],
   rewards:{money:120,sympathy:1,fame:4,items:{whiskey:1,cigar:2},unlock:{flags:{loyal_raymond:true}}},
   medals:[clean,unseen,quick(18)],
-  news:{headline:"CAPTAIN'S OWN CAR TAKEN FROM MARKET",body:'Capt. Roy Teller and nine officers waited on Friday at the Farmers Market, where they had been told to expect Clyde Barrow. The captain\'s car was stolen while they waited. It was found at Union Terminal with a parking ticket, issued by Sgt. W. Dunning.'},
+  news:{headline:"CAPTAIN'S OWN CAR TAKEN FROM MARKET",body:'Capt. Roy Teller and nine officers waited yesterday at the Farmers Market, where they had been told to expect Clyde Barrow. The captain\'s car was stolen while they waited. It was found at Union Terminal with a parking ticket, issued by Sgt. W. Dunning.'},
   epilogue:'Captain Teller paid the parking fine. It was one dollar.' },
 
 // 10 ------------------------------------------------------------------------------------------------------------- HENRY, FEBRUARY 1934
@@ -1414,7 +1414,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
  sm_gang_blanche_snowball:{cast:['clyde','bonnie']},
  sm_gang_buck_supper:{cast:['clyde','bonnie']},
  sm_gang_blanche_testimony:{cast:['clyde','bonnie'],text:{
-  'Wind and dust closed':'Wind and dust closed every road at Boise City on Sunday evening. Nurse June Hadley reports that some people who gave no names drove the relief milk through to the camp in the worst of it.'}},
+  'Wind and dust closed':'Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that some people who gave no names drove the relief milk through to the camp in the worst of it.'}},
  sm_gang_third_july:{cast:['clyde','bonnie'],limp:true,text:{
   'Bonnie goes in':'Go in and pay the fine to Sergeant Dunning, who is honest. Twenty-five dollars'}},
  sm_gang_ray_marker:{cast:['clyde','bonnie'],limp:true},

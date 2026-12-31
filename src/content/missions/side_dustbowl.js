@@ -163,7 +163,7 @@ export default withCrew([
   tell({june_hadley:15},['june','They\'re all asleep, and they\'re all breathing well. I think that all nine will live.'],['bonnie','You should sleep too, June. When did you last go to bed?',{any:true,ma_barker:'Then you lie down too, young lady. When did you last go to bed?',blanche:"You should sleep too, June. I'll sit up with them tonight. When did you last go to bed?"}],['june','On Tuesday, I think.'])],
  rewards:{money:20,sympathy:8,fame:1,items:{bandage:3,salve:2},unlock:{flags:{dust_serum:true}}},
  medals:[{id:'still_frozen',text:'Finish in under 13 minutes',test:'time<780'},{id:'smooth_ride',text:'Keep the car above 70% health',test:'vehicleHealth>70'},{id:'first_do_no_harm',text:'Harm nobody',test:'noKills'}],
- news:{headline:'SERUM BEATS STORM TO RELIEF CAMP',body:'Nine persons gravely ill with dust pneumonia were out of danger on Friday. Nurse J. Hadley says that a young couple drove the medicine from Joplin ahead of the dust storm. The county truck arrived on Monday.'}},
+ news:{headline:'SERUM BEATS STORM TO RELIEF CAMP',body:'Nine persons gravely ill with dust pneumonia were out of danger this morning. Nurse J. Hadley says that a young couple drove the medicine from Joplin ahead of the dust storm. The county truck has not arrived yet.'}},
 
 //------------------------------------------------------------------ 3 ---
 {id:'sm_dustbowl_rain',title:'The Rainmaker',kind:'side',theme:'dustbowl',date:'August 1932. Boise City, Oklahoma',
@@ -219,7 +219,7 @@ export default withCrew([
    when('dust_rain_charts','rc',[talk(['clem','So this says that there may be big dust storms next spring, or the spring after that. I hope that he\'s wrong. But I\'ll keep the maps, and I\'ll store some lamp oil and water, just in case.'])],[talk(['clem','It rained for four minutes, and it cost us two hundred dollars. Did you find the Professor? Does he still have our money?'],['clyde','No, Clem. He got away.',{any:true,ma_barker:'No, Clem. He got away. Now come inside and eat something.'}])]))],
  rewards:{money:25,sympathy:4,fame:1,items:{road_map:1},unlock:{flags:{dust_rainmaker:true}}},
  medals:[{id:'eight_for_eight',text:'Shoot with better than 60% accuracy',test:'accuracy>60'},{id:'pluviculturist',text:'Finish in under 12 minutes',test:'time<720'},{id:'dry_run',text:'Take no damage',test:'noDamage'}],
- news:{headline:'IT RAINED',body:'Boise City, Okla. It rained here on Thursday for four minutes, beginning at ten past six. It was the first rain in a hundred and nine days. Most of the town stood in the street to feel it.'}},
+ news:{headline:'IT RAINED',body:'Boise City, Okla. It rained here yesterday for four minutes, beginning at ten past six. It was the first rain in a hundred and nine days. Most of the town stood in the street to feel it.'}},
 
 //------------------------------------------------------------------ 4 ---
 {id:'sm_dustbowl_pike',title:'What the Preacher Keeps',kind:'side',theme:'dustbowl',date:'December 1932. Boise City, Oklahoma',
@@ -271,7 +271,7 @@ export default withCrew([
   tell({josiah_pike:15,adele_winslow:15,hattie_yoder:10},['adele','Please keep the ledger safe. Everybody in this county wears old shoes, but Mr. Crane always has new ones from Dallas. If you ever meet him, ask him who pays for them.',{any:true}],['bonnie',"We'll ask him.",{any:true,st_clair:"I'd like to know that too. A man who takes presents always has to pay for them."}],['wes','Climb in, Miss Winslow. We have to go.'])],
  rewards:{money:60,sympathy:7,fame:1,items:{lockpick:1},unlock:{flags:{dust_adele_safe:true}}},
  medals:[{id:'church_mouse',text:'Enter the church unseen',test:'stealth'},{id:'standing_tall',text:'Take no damage',test:'noDamage'},{id:'night_flight',text:'Finish in under 14 minutes',test:'time<840'}],
- news:{headline:'TABERNACLE FIRE HALTED',body:'Men with coal oil came to the porch of the Prairie Tabernacle in Boise City on Wednesday night, but the church is still standing. Brother Josiah Pike held his service as usual.'},
+ news:{headline:'TABERNACLE FIRE HALTED',body:'Men with coal oil came to the porch of the Prairie Tabernacle in Boise City last night, but the church is still standing. Brother Josiah Pike held his service as usual.'},
  epilogue:'Hattie Yoder knows now where the collection money goes, and she has stopped counting it.'},
 
 //------------------------------------------------------------------ 5 ---
@@ -347,7 +347,7 @@ export default withCrew([
   {type:'dialogue',checkpoint:true,spawn:[HANK(at('cattle_ranch',34,32)),ped('hand','worker','Ranch hand',at('cattle_ranch',38,28),{count:2,spread:4,weapon:'lever_rifle',behavior:'guard',faction:'civilian'}),ped('danny','drifter','Danny Sill',at('cattle_ranch',37,30),{essential:true,behavior:'sit'})],lines:[
    ['hank','What do you want here?'],['clyde','We heard that somebody poisoned your cattle, Mr. Dillard. We want to find out who did it.',{any:true,floyd:"We heard that somebody poisoned your cattle, Mr. Dillard. I'm sorry. I'm a farmer's son, so I know what nine cows are worth. We want to find out who did it."}],['hank','I know who did it. It was somebody from that camp.'],
    ['hank','We caught this boy at my water tank this morning with a bucket.'],['danny','I only wanted a drink! I drank that water myself! Would I do that if I had poisoned it?'],['hank','He has been sick twice, so maybe he did drink it. But he stays here until I know.']]},
-  ...when('dust_lion_done','ir',[talk(['hank','You caught the man who was stealing my cattle last year, so I\'ll listen to you. You have until sundown. After that, my men and I go to the camp.'])],[talk(['hank','You have until sundown to prove that it was somebody else. After that, my men and I go to the camp.'])]),
+  ...when('dust_lion_done','ir',[talk(['hank','You caught the man who was stealing my cattle, so I\'ll listen to you. You have until sundown. After that, my men and I go to the camp.'])],[talk(['hank','You have until sundown to prove that it was somebody else. After that, my men and I go to the camp.'])]),
   {type:'collect',keys:['sample','scrap','hopper'],objective:'Search the ground around the water tank for clues: the water, the fence, and anything else that has died',checkpoint:true,
    spawn:[prop('tank','water_trough',at('cattle_ranch',-64,46)),prop('bones','cattle_carcass',at('cattle_ranch',-70,52),{count:4,spread:9}),pick('sample','tank_water','Water from the tank, with green powder in it',at('cattle_ranch',-65,42)),pick('scrap','sack_scrap','Piece of a paper sack, caught on the fence',at('cattle_ranch',-92,54)),
     {key:'hopper',type:'pickup',item:'matches',label:'Dead grasshoppers',quest:true,at:at('cattle_ranch',-48,72)}],
@@ -565,7 +565,7 @@ export default withCrew([
   {type:'dialogue',with:'greer',onDone:{opinions:{eli_greer:12}},lines:[['greer','Thank you. I\'ll give everybody their money back, and I\'ll buy a new stove for the woman who sold hers.'],['bonnie',"Your name was in that book too, Pastor. We didn't read what it said.",{any:true}],['greer','Thank you. I\'ll tell you myself. I stole a peach when I was nine years old.']]}],
  rewards:{money:45,sympathy:6,fame:1,items:{camera_film:1},unlock:{flags:{dust_sins_done:true}}},
  medals:[{id:'under_canvas',text:'Never be seen',test:'stealth'},{id:'turn_the_cheek',text:'Harm nobody',test:'noKills'},{id:'short_sermon',text:'Finish in under 16 minutes',test:'time<960'}],
- news:{headline:'DEAF ORGANIST CAN HEAR',body:'Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting on Friday. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it.'}},
+ news:{headline:'DEAF ORGANIST CAN HEAR',body:'Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it.'}},
 
 //----------------------------------------------------------------- 10 ---
 {id:'sm_dustbowl_scarecrow',title:'The Scarecrows of Sharecropper Row',kind:'side',theme:'dustbowl',date:'September 1933. Sharecropper Row',
@@ -575,7 +575,7 @@ export default withCrew([
  setup:{hour:17,weather:'cloudy',weapons:{shotgun:15}},
  stages:[
   {type:'dialogue',with:'isaiah',spawn:[ISAIAH(at('sharecropper_row',22,20)),ped('tenants','farmer','Tenant',at('sharecropper_row',26,26),{count:4,spread:5})],lines:[
-   ['isaiah','Somebody puts scarecrows in our field at night. The first one wore a hat like Joe Pettis\'s, and on Friday night men burned Joe\'s porch. The second one wore a blue neckerchief like Luis Garza\'s, and they burned him out too. Both families have left.'],
+   ['isaiah','Somebody puts scarecrows in our field at night. The first one wore a hat like Joe Pettis\'s, and last week men burned Joe\'s porch. The second one wore a blue neckerchief like Luis Garza\'s, and they burned him out too. Both families have left.'],
    ['bonnie','Why would anybody do that to them?',{any:true,floyd:'I know people who lost their homes like that. Why would anybody do that to them?'}],['isaiah','Because of our meetings. We think that the gin is cheating us when it weighs our cotton. So black, white and Mexican families meet and ask to see the scale. Joe and Luis came to those meetings, and so do I.'],
    ['isaiah','This morning there was a new scarecrow. I\'m afraid that it looks like me. Would you come and see it?']]},
   {type:'photograph',at:at('sharecropper_row',-58,46),objective:'Photograph the new scarecrow in the field',checkpoint:true,spawn:[prop('crow','scarecrow',at('sharecropper_row',-58,46))],say:[['clyde','This one has spectacles made of wire.',{any:true}],['isaiah','I\'m the only man here who wears spectacles. So they\'re coming for me next.']]},
@@ -693,7 +693,7 @@ export default withCrew([
  sm_dustbowl_crane:{text:{
   'A woman pretending':'Somebody pretending to be a government examiner has found that there is no money in the Cimarron State Bank. The bank had given farms to a Dallas company although they were paid for. This newspaper has been asked not to name the company.'}},
  sm_dustbowl_serum:{text:{
-  'Nine persons gravely':'Nine persons gravely ill with dust pneumonia were out of danger on Friday. Nurse J. Hadley says that friends drove the medicine from Joplin ahead of the dust storm. The county truck arrived on Monday.'}},
+  'Nine persons gravely':'Nine persons gravely ill with dust pneumonia were out of danger this morning. Nurse J. Hadley says that friends drove the medicine from Joplin ahead of the dust storm. The county truck has not arrived yet.'}},
  sm_dustbowl_forty:{limp:true},
  sm_dustbowl_scarecrow:{limp:true},
  sm_dustbowl_sky:{limp:true},

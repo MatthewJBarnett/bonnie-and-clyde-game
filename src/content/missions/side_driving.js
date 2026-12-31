@@ -70,7 +70,7 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
    ['clyde',"So this is Captain Teller's car? Why does he want to kill you?",{any:true,st_clair:"So this is Captain Teller's car? I told the newspapers in New York about captains like him. Why does he want to kill you?",ma_barker:'Captain Teller did this to you? You poor man! Why does he want to kill you?',nelson:"So this is Captain Teller's car? I hate cops like that. Why does he want to kill you?"}],
    
    ['arlo',"Because I know about his bribes. Captain Teller makes businesses pay him every Tuesday. The Blue Lantern pays fifty dollars, the pawn shop pays fifteen, and the barber pays ten. I remember four years of payments, with all the dates."],
-   ['clyde','Today is Tuesday. Has he collected the money yet?',{any:true}],['arlo','No, he was just about to start. He never gets out of the car. He dips the headlamps, and somebody brings out an envelope. If we go in his car, they\'ll think that we\'re him, and we\'ll have the envelopes as proof.']]},
+   ['clyde','Has he collected the money for this week yet?',{any:true}],['arlo','No, he was just about to start. He never gets out of the car. He dips the headlamps, and somebody brings out an envelope. If we go in his car, they\'ll think that we\'re him, and we\'ll have the envelopes as proof.']]},
   {type:'collect',keys:['env_a','env_b','env_c','env_d'],timeLimit:270,music:'tension',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],objective:'Collect Captain Teller\'s bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope',onFail:{flags:{dr_teller_taxi:true}},
    spawn:[pick('env_a','registered_mail',road('dallas_pawn',4,14),'Envelope from the pawn shop: $15'),pick('env_b','registered_mail',road('dallas_barber',4,14),'Envelope from the barber: $12.25'),pick('env_c','registered_mail',road('dallas_market',6,24),'Envelope from the market: $20'),pick('env_d','registered_mail',road('dallas_jazz',4,16),'Envelope from the Jazz Hall: $25')].map(p=>({...p,quest:true})),
    say:L(`arlo: Dip the headlamps twice. That's his signal. Now somebody will bring out the envelope.
@@ -304,7 +304,7 @@ const m04={id:'sm_driving_04',title:'The Magpie',kind:'side',theme:'driving',dat
  spawn:[res('doyle','gangster','Knuckles Doyle','knuckles_doyle',at('dallas_boxing',2,1))],
  stages:[
   {type:'dialogue',with:'doyle',lines:[
-   ['doyle',"I have a car in Saturday's race at the County Fairground, and I need somebody fast to drive it. But I don't want you to win."],
+   ['doyle',"I have a car in the next race at the County Fairground, and I need somebody fast to drive it. But I don't want you to win."],
    ['clyde','You want me to lose on purpose?',{any:true,nelson:'You want me to LOSE?',as:'driver',dillinger:'You want me to lose on purpose? I used to play baseball, and I saw games that were fixed. Somebody always got hurt.'}],['doyle',"I want you to come second. If you do, I'll pay you a hundred and twenty dollars."],
    ['bonnie','Who is going to win?',{any:true,ma_barker:'If my driver comes second, then who is going to win?'}],['doyle',"Mags Holloway. People call her the Magpie. She has won every race there for four years, so nobody will be surprised if she beats you."]]},
   {type:'goto',at:'kansas_racetrack',radius:45,objective:'Drive to the County Fairground',checkpoint:true,spawn:[
@@ -358,7 +358,7 @@ mag: Thank you. And you saved my life today, so I want to lend you my lucky feat
   label('done')],
  rewards:{money:30,fame:6,unlock:{flags:{dr_magpie_done:true}},opinions:{knuckles_doyle:-5}},
  medals:[{id:'fair',text:'Keep the car in good shape',test:'vehicleHealth>65'},{id:'time',text:'Finish in under 11 minutes',test:'time<660'},{id:'clean',text:'Nobody killed',test:'noKills'}],
- news:{headline:'SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR',body:'The stewards are investigating Saturday\'s motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says that a friend had told him he was sure to win.'},
+ news:{headline:'SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR',body:'The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says that a friend had told him he was sure to win.'},
  epilogue:'Nobody has mended the gap in the fence at turn two.'};
 
 const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'November 1932',
@@ -450,7 +450,7 @@ rusk: I'll name the well after Ansel Poe, and I'll send his family a share of th
   label('done')],
  rewards:{money:160,fame:5,items:{salve:3},opinions:{stan_kowalski:18,jack_rusk:15},places:{kilgore_field:{open:true}},unlock:{weapons:['dynamite'],flags:{dr_soup_done:true,dr_josef_friend:true}}},
  medals:[{id:'gentle',text:'Bring the truck through almost undamaged',test:'vehicleHealth>80'},{id:'time',text:'Finish in under 11 minutes',test:'time<660'},{id:'whole',text:'Not hurt once',test:'noDamage'}],
- news:{headline:'KILGORE GUSHER SNUFFED BY MYSTERY HAULERS',body:'The Rusk well at Kilgore, which had burned for nine hours, was put out on Tuesday with nitroglycerin. It had been brought from Joplin by road. The names of the drivers are not known.'},
+ news:{headline:'KILGORE GUSHER SNUFFED BY MYSTERY HAULERS',body:'The Rusk well at Kilgore, which had burned for nine hours, was put out yesterday with nitroglycerin. It had been brought from Joplin by road. The names of the drivers are not known.'},
  epilogue:'Little Josef opened a small bakery in Joplin that winter. He bakes before dawn, and he still works at the quarry by day.'};
 
 const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side',theme:'driving',date:'December 1932',
@@ -526,7 +526,7 @@ lila: Then connect them to me, one at a time. I'll sing them the end of it.`)},
   label('done')],
  rewards:{money:60,fame:6,opinions:{moses_tate:15,lila_fontaine:15,sol_adler:5},unlock:{flags:{dr_border_song_done:true}}},
  medals:[{id:'time',text:'Finish in under 13 minutes',test:'time<780'},{id:'clean',text:'Nobody killed',test:'noKills'},{id:'whole',text:'Not hurt once',test:'noDamage'}],
- news:{headline:'BORDER STATION SWITCHBOARD FAILS UNDER CALLS',body:'So many listeners telephoned the border station after a midnight song on Friday that its switchboard broke down. Some complained that they had heard gunfire. Most asked for the song to be played again.'},
+ news:{headline:'BORDER STATION SWITCHBOARD FAILS UNDER CALLS',body:'So many listeners telephoned the border station after a midnight song that its switchboard broke down. Some complained that they had heard gunfire. Most asked for the song to be played again.'},
  epilogue:'The Jazz Hall has bought a radio for the bar, so that people can hear Lila\'s song.'};
 
 const m07={id:'sm_driving_07',title:'Sister Odessa Learns to Drive',kind:'side',theme:'driving',date:'February 1933',

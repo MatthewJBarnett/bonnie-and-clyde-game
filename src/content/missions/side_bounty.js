@@ -229,9 +229,9 @@ const receipts={
      > ma_barker: "One hobo, Waco, five thousand dollars. One hobo, Waco, five thousand dollars. One railroad man, Fort Worth." Those were somebody's sons, and he's written down the policeman who signed for each one.
      > any
      > as: climber`),{fov:38}),
-    shot('dallas_hotel',[5,2.2,12],'dallas_hotel',7,L(`clyde: Here are our names. "C. Barrow and B. Parker, dead." It's dated this Thursday, and today is only Tuesday.
-     > kelly: Here's my name! "G. Kelly, dead." But it's dated this Thursday, and today is only Tuesday.
-     > any: Here are names I know. "{crew}, dead." It's dated this Thursday, and today is only Tuesday.
+    shot('dallas_hotel',[5,2.2,12],'dallas_hotel',7,L(`clyde: Here are our names. "C. Barrow and B. Parker, dead." It's dated this Thursday, and that's in two days.
+     > kelly: Here's my name! "G. Kelly, dead." But it's dated this Thursday, and that's in two days.
+     > any: Here are names I know. "{crew}, dead." It's dated this Thursday, and that's in two days.
    bonnie: So he's planning to have us killed in two days. Who signed for it?
      > any
      > if party 2
@@ -295,7 +295,7 @@ const receipts={
   label('done')],
  rewards:{money:120,sympathy:3,fame:5,items:{gold_watch:1}},
  medals:[{id:'thursday',text:'Finish in under 15 minutes',test:'time<900'},{id:'dry',text:'Accuracy over 60%',test:'accuracy>60'},{id:'unmarked',text:'Finish unhurt',test:'noDamage'}],
- news:{headline:'BURGLARS TAKE NOTHING BUT A BOOK',body:'The room of a Mr. Gentry at the Adolphus Annex was entered on Tuesday night. Nine hundred dollars in the safe was left untouched. Mr. Gentry says that only a business book is missing.'},
+ news:{headline:'BURGLARS TAKE NOTHING BUT A BOOK',body:'The room of a Mr. Gentry at the Adolphus Annex was entered last night. Nine hundred dollars in the safe was left untouched. Mr. Gentry says that only a business book is missing.'},
  epilogue:'There were a hundred and six dead men in Gentry\'s book. About thirty of them had no name in it.'};
 
 const paidInFull={
@@ -681,7 +681,7 @@ const dollarPosse={
    hattie_yoder: Thank you for bringing him home. Now all of you come in and eat.`),{with:'hattie_yoder'})],
  rewards:{money:60,sympathy:4,fame:6,items:{pie:2,coffee:2}},
  medals:[{id:'six',text:'Finish in under 15 minutes',test:'time<900'},{id:'badge',text:'Finish unhurt',test:'noDamage'},{id:'teapot',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'FOUR HUNDRED DEPUTISED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says that a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home on Tuesday while they were guarding a grain elevator.'},
+ news:{headline:'FOUR HUNDRED DEPUTISED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says that a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home while they were guarding a grain elevator.'},
  epilogue:'The photograph hangs by the till at the Cimarron Mercantile. It shows Clem arresting Clyde Barrow. Both of them are smiling.'};
 
 const nobodyDown={
@@ -816,7 +816,7 @@ const nobodyDown={
   label('done')],
  rewards:{money:110,sympathy:4,fame:4,items:{whiskey:1},unlock:{weapons:['dynamite']}},
  medals:[{id:'shift',text:'Finish in under 14 minutes',test:'time<840'},{id:'hardhat',text:'Finish unhurt',test:'noDamage'},{id:'steady',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out on Thursday night. Chief Orrin Maddox had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
+ news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
  epilogue:'The miners kept their strike fund, and their children had milk.'};
 
 const blueCypress={
@@ -923,7 +923,7 @@ const blueCypress={
   label('done')],
  rewards:{money:90,sympathy:3,fame:4,items:{gold_watch:1,cigarettes:3}},
  medals:[{id:'tempo',text:'Finish in under 15 minutes',test:'time<900'},{id:'tone',text:'Accuracy over 60%',test:'accuracy>60'},{id:'ride',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks on Friday night. Its owner, a man named Rafferty, had left in a hurry. Fishermen heard shouting and a car driving away.'},
+ news:{headline:'LIQUOR CARGO LOST AT RED RIVER DOCKS',body:'A load of illegal liquor was lost at the Red River Docks last night. Its owner, a man named Rafferty, had left in a hurry. Fishermen heard shouting and a car driving away.'},
  epilogue:'Linus Ott died in November. Lila paid for his funeral, because he had told her the truth.'};
 
 const bayouKeeps={
@@ -1194,7 +1194,7 @@ const wrongMan={
    granny_fitch: Thank you for bringing him home. Take a jar of my best whiskey with you. And if you ever need a place to hide, come here.`),{with:'granny_fitch',onDone:{opinions:{granny_fitch:25},places:{ozark_still:{priceFactor:.6},stringtown_jail:{guarded:true}}}})],
  rewards:{money:80,sympathy:2,fame:5,items:{moonshine:6,pie:1}},
  medals:[{id:'pie',text:'Finish in under 16 minutes',test:'time<960'},{id:'shape',text:'Finish unhurt',test:'noDamage'},{id:'tail',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'ATOKA JAIL LOSES A KILLER',body:'On Tuesday the county jail released a man it believed to be Eulis Crade, wanted for murder in four states. It was another prisoner. The real Crade was taken out of the jail on Thursday night, while Jailer Orval Stubbs was asleep.'},
+ news:{headline:'ATOKA JAIL LOSES A KILLER',body:'The county jail released a man it believed to be Eulis Crade, wanted for murder in four states. It was another prisoner. The real Crade was taken out of the jail two nights later, while Jailer Orval Stubbs was asleep.'},
  epilogue:'Hob Fitch paid his fine for the tail light, and works for his grandmother now.'};
 
 const belleRive={
@@ -1204,8 +1204,8 @@ const belleRive={
  blurb:'A criminal who calls himself Baron Rook has invited wanted outlaws to supper. One of the people in the house is a detective, and Rook wants to know who.',
  setup:{hour:19,weather:'storm'},
  stages:[
-  talk(L(`sol_adler: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.
-     > any: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes.
+  talk(L(`sol_adler: A man rented my table silver for a supper tonight. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.
+     > any: A man rented my table silver for a supper tonight. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes.
    clyde: Then why do you look so worried, Sol?
      > any: Then why do you look so worried, Mr. Adler?
      > clyde: Then why do you look so worried, Sol?
@@ -1314,7 +1314,7 @@ const belleRive={
    sol_adler: Never mind the fork. You came back alive. Sit down, and I'll bring you something to eat.`),{with:'sol_adler',onDone:{opinions:{sol_adler:20},places:{dallas_pawn:{priceFactor:.85}}}})],
  rewards:{money:160,sympathy:1,fame:7,items:{silverware:1,necklace:1}},
  medals:[{id:'manners',text:'Finish unhurt',test:'noDamage'},{id:'courses',text:'Finish in under 16 minutes',test:'time<960'},{id:'knives',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'SHOOTING AT SUPPER OF FALSE "BARON"',body:'Shots were fired on Saturday night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title. He had rented the house from Mrs. Eugenia Thorne, who was away.'},
+ news:{headline:'SHOOTING AT SUPPER OF FALSE "BARON"',body:'Shots were fired last night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title. He had rented the house from Mrs. Eugenia Thorne, who was away.'},
  epilogue:'Lou Marchetti used his bus ticket and went home to his daughters.'};
 
 const blackBlizzard={

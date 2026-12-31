@@ -490,7 +490,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      clem: Let them go, Hattie. They did save my life.`)})],
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
   medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
-  news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice on Friday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him.'},
+  news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him.'},
   epilogue:'The Yoders kept their store that winter. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 
 // ---------------------------------------------------------------- 5. MANSION (chain 2)
@@ -779,12 +779,12 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any`)})],
   rewards:{money:35,sympathy:8,fame:4,items:{pie:1,silverware:1},opinions:{clem_yoder:12},places:{kansas_grain:{guarded:true}},unlock:{flags:{rob_things_home:true}}},
   medals:[{id:'beatit',text:'Finish inside 14 minutes',test:'time<840'},{id:'gentle',text:'Kill nobody',test:'noKills'},{id:'wheels',text:'Finish with the car over 70%',test:'vehicleHealth>70'}],
-  news:{headline:'BOXCAR LEAVES BOISE CITY WITHOUT ENGINE',body:'A freight car in the charge of Mr. Leopold Stang rolled away from the Santa Fe elevator on Thursday without an engine, and was found empty at Stringtown. Section hands along the line say that they heard a piano. Mr. Stang was asked if anything valuable was aboard. He said no.'},
+  news:{headline:'BOXCAR LEAVES BOISE CITY WITHOUT ENGINE',body:'A freight car in the charge of Mr. Leopold Stang rolled away from the Santa Fe elevator yesterday without an engine, and was found empty at Stringtown. Section hands along the line say that they heard a piano. Mr. Stang was asked if anything valuable was aboard. He said no.'},
   epilogue:'Mrs. Harte gives piano lessons at the relief camp now.' },
 
 // ---------------------------------------------------------------- 8. ARMOURY: ENID
 { id:'sm_robbery_circus', title:'Twelve Minutes of Wes Tolliver', kind:'side', theme:'robbery', giver:giver('wes','enid_airfield'), requires:{missions:[],flags:{},heatMax:1,afterDay:560}, date:'October 1933',
-  blurb:'Pilot Wes Tolliver wants two crates of machine rifles taken out of the Enid armory. While he does stunts for the soldiers on Saturday, nobody will be watching the door.',
+  blurb:'Pilot Wes Tolliver wants two crates of machine rifles taken out of the Enid armory. While he does stunts for the soldiers, nobody will be watching the door.',
   setup:{hour:11,weather:'clear'},
   stages:[
    ...recall('circus_hi','rob_wes_met',
@@ -798,7 +798,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      clyde: How do we get past the soldiers?
      > any
      > dillinger: I like to know when everybody is looking the other way. How do we get past the soldiers?
-     wes: Saturday is family day, and I'm flying stunts for them. For twelve minutes all of them will be looking up at me. That's when you go in at the back.`)]},
+     wes: Today is family day, and I'm flying stunts for them. For twelve minutes all of them will be looking up at me. That's when you go in at the back.`)]},
    {type:'goto',at:F('enid_armory',26,6),radius:14,checkpoint:true,objective:'Go to the armory fence and wait for the air show',
      spawn:[parked('gun_truck','truck_flatbed','enid_armory',30),ped('sentry','guard','Guardsman',F('enid_armory',4,5),{count:2,spread:10,behavior:'guard',weapon:'rifle',faction:'guard'}),ped('family','woman_town','Visitor',F('enid_armory',-22,10),{count:4,spread:8})]},
    {type:'photograph',at:B('enid_armory',6,2),optional:true,objective:'Photograph the shipping label on the crates by the loading door',onDone:{flags:{rob_label_photo:true},sympathy:2},say:[['bonnie','"Lead and Zinc Company, Joplin. Farm tools." So they\'re hiding what\'s in there.',{kelly:'"Lead and Zinc Company, Joplin. Farm tools." I went to agricultural college, and those aren\'t farm tools.',floyd:'"Lead and Zinc Company, Joplin. Farm tools." I grew up on a farm, and those aren\'t farm tools.',any:true}]]},
@@ -838,7 +838,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    label('close')],
   rewards:{money:90,sympathy:3,fame:5,items:{vest:1},opinions:{wes_tolliver:12,june_hadley:5},places:{enid_armory:{guarded:true}},unlock:{flags:{rob_circus_done:true,rob_coombs_friend:true}}},
   medals:[{id:'sky',text:'Kill nobody',test:'noKills'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'eleven',text:'Finish inside 11 minutes',test:'time<660'}],
-  news:{headline:'STUNT FLIER SURVIVES; ARMORY COUNTS TWICE',body:'Mr. Wes Tolliver, who crashed on Saturday at the Enid Guard family day, has a broken collarbone and is recovering. Sgt. L. Coombs denies that any weapons are missing from the armory. He says that he has counted them twice.'},
+  news:{headline:'STUNT FLIER SURVIVES; ARMORY COUNTS TWICE',body:'Mr. Wes Tolliver, who crashed yesterday at the Enid Guard family day, has a broken collarbone and is recovering. Sgt. L. Coombs denies that any weapons are missing from the armory. He says that he has counted them twice.'},
   epilogue:'The miners and the company at Joplin settled the strike after nine days. Nobody was shot.' },
 
 // ---------------------------------------------------------------- 9. CARGO: RIVER
@@ -1043,8 +1043,8 @@ teller: No! Put those guns down and go home!`)},
      knuckles: I will. Here, take this rifle, to make up for it. It's a Browning automatic. Somebody left it with me instead of paying a debt.`)}],
   rewards:{money:60,sympathy:2,fame:8,items:{crowbar:1},opinions:{knuckles_doyle:8},places:{dallas_armory:{guarded:true}},unlock:{weapons:['bar'],flags:{rob_inventory_done:true}}},
   medals:[{id:'nokill',text:'Kill nobody',test:'noKills'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'},{id:'fast',text:'Finish inside 16 minutes',test:'time<960'}],
-  news:{headline:'ARMORY CRATES HELD BRAKE DRUMS',body:'The State inspector opened the rifle crates at the Dallas armory on Thursday and found nine of them full of automobile scrap. Captain Roy Teller had already announced that he had solved the case. He refused to explain how he knew about it.'},
-  epilogue:'Jimmy Banks was home by Sunday. Captain Teller blamed a clerk for the missing rifles, and he kept his job.' },
+  news:{headline:'ARMORY CRATES HELD BRAKE DRUMS',body:'The State inspector opened the rifle crates at the Dallas armory yesterday and found nine of them full of automobile scrap. Captain Roy Teller had already announced that he had solved the case. He refused to explain how he knew about it.'},
+  epilogue:'Jimmy Banks is home again. Captain Teller blamed a clerk for the missing rifles, and he kept his job.' },
 
 // ---------------------------------------------------------------- 11. MANSION: BELLE RIVE
 { id:'sm_robbery_ledger', title:'The Second Ledger', kind:'side', theme:'robbery', giver:giver('odessa','gibsland_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:735}, date:'March 1934',
@@ -1156,7 +1156,7 @@ delphine: Yes. She has stopped my wages until Christmas. I can live with that.`)
   rewards:{money:75,sympathy:8,fame:3,items:{heirloom:1,pie:1},opinions:{sister_odessa:25,amos_kern:5},unlock:{flags:{rob_belle_rive_free:true}}},
   medals:[{id:'camellia',text:'Never be spotted',test:'stealth'},{id:'gentle',text:'Kill nobody',test:'noKills'},{id:'dawn',text:'Finish inside 15 minutes',test:'time<900'}],
   news:{headline:'BELLE RIVE TENANTS OWE NOTHING, AUDITOR FINDS',body:'Thirty-one families on the Thorne place near Gibsland owe nothing, the auditor reports. Mrs. Eugenia Thorne is said to be astonished. A set of communion silver has been returned to Mount Zion Church. Sister Odessa would not say who brought it.'},
-  epilogue:'Mount Zion Church held a service of thanks on the first Sunday in April. It lasted for two hours and forty minutes.' },
+  epilogue:'Mount Zion Church held a service of thanks on Sunday. It lasted for two hours and forty minutes.' },
 ],{
  sm_robbery_paste:{text:{
   'Play as Bonnie':'One of you deals with the jeweler'}},

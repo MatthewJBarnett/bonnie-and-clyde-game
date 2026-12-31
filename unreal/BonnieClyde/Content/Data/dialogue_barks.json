@@ -907,7 +907,7 @@
   "role": "clerk",
   "event": "mask",
   "lines": [
-   "Please take that mask off, sir. You're scaring the customers."
+   "Please take that mask off. You're scaring the customers."
   ]
  },
  {
@@ -945,7 +945,7 @@
    "Do you have an account with us?",
    "Do you want to put money in, or take some out?",
    "Please wait your turn. There's a line.",
-   "Please fill in this form first.",
+   "Please fill out this form first.",
    "You'll have to see the manager about a loan."
   ]
  },
@@ -1235,7 +1235,7 @@
    "The rent's gone up, and I have fewer customers every month.",
    "People used to buy a pound of coffee. Now they buy a quarter of a pound.",
    "I had a boy working here, but I can't afford to pay him now.",
-   "A man tried to pay me with a false dollar bill this morning.",
+   "A man tried to pay me with a fake dollar bill this morning.",
    "Half the town owes me money, and I know they can't pay."
   ]
  },

@@ -2303,12 +2303,8 @@ void ABCCharacter::ReadRecord(const FBCCharacterRecord& Record)
 	OnRep_Look();
 	if (IBCCombatantInterface* Combatant = GetCombatant())
 	{
-		// Healing is the only way up; a record never starts anybody nearly dead.
-		const float Want = FMath::Clamp(Record.Health, 25.f, Combatant->GetMaxHealth());
-		if (Want > Combatant->GetHealth())
-		{
-			Combatant->Heal(Want - Combatant->GetHealth());
-		}
+		// Wounds stay, or loading would be a doctor. But a record never starts anybody nearly dead.
+		Combatant->RestoreHealth(FMath::Clamp(Record.Health, 25.f, Combatant->GetMaxHealth()));
 	}
 	TeleportCharacter(Record.Transform.GetLocation(), Record.Transform.Rotator());
 }

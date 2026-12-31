@@ -33,6 +33,7 @@ WORDS = dict(materials='Materials', environment='Sky and weather', import_art='B
 PROJECT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
 SAVED = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 READY = os.path.join(SAVED, 'grapevine_ready')
+TOWN = os.path.join(PROJECT, 'Content', 'Generated', 'Slice', 'L_Grapevine.umap')
 
 
 def there(name):
@@ -118,13 +119,13 @@ def run(names=None):
     before = [] if asked else list(todo) if WHOLE else [name for name in todo if name in FIRST]
     if before and os.path.exists(READY):
         os.remove(READY)
-    done, failed = [], []
+    done, failed, began = [], [], time.time()
 
     def ready():
-        """Grapevine can be played: Play Grapevine.command waits for this file. Without its materials, people or town it cannot, and the game from before stays the one to play."""
-        lost = [name for name in failed if name.split('.')[0] in ('materials', 'characters', 'slice')]
-        if lost:
-            unreal.log_error('build_all: Grapevine is not ready, failed: ' + ', '.join(lost))
+        """Grapevine can be played: Play Grapevine.command waits for this file. When the town could not be written it would be the old one with the new program; then the game from before stays the one to play.
+        A person or a sign that failed is no reason to wait."""
+        if 'slice.first' in failed and not (os.path.exists(TOWN) and os.path.getmtime(TOWN) >= began):
+            unreal.log_error('build_all: the town could not be made, so Grapevine is not ready')
             return
         os.makedirs(SAVED, exist_ok=True)
         with open(READY, 'w', encoding='utf-8') as f:

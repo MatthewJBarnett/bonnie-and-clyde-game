@@ -61,6 +61,7 @@ public:
 	virtual void SetTalking(bool bTalking) override;
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
 	virtual bool SaveGame() override;
+	virtual FString CompareWithLoaded(int32& OutDifferent) override;
 	virtual bool DeleteSavedGame(const FString& SaveId) override;
 	virtual bool StartReplay(FName Mission) override;
 	virtual FName GetReplay(int32& OutCrew) const override;
@@ -233,6 +234,8 @@ private:
 	TMap<TWeakObjectPtr<const APlayerState>, TWeakObjectPtr<UActorComponent>> Talkers;
 
 	mutable TArray<FBCSavedGame> SavedCache;
+	/** Only in builds for tests. */
+	TSharedPtr<FBCWorldSave> AsLoaded;
 	mutable double SavedCacheAt = -1000.0;
 
 	/** What StartGame writes into the replay section of the copy it opens. */

@@ -149,7 +149,8 @@ void ABCOnlineGameMode::StartPlay()
 	Super::StartPlay();
 	if (Game.Sections.Num() > 0)
 	{
-		BCSave::ApplyWorld(GetWorld(), Game, WaitingVehicles);
+		BCSave::ApplyWorld(GetWorld(), Game, WaitingVehicles, WaitingBags);
+		KeepOldFile();
 	}
 	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
 	// After a change of host the crew is on its way: their places and characters are theirs.
@@ -782,7 +783,10 @@ void ABCOnlineGameMode::Restore(FBCCrewPlace& Place, double Time)
 	Place.bRestore = false;
 	BCSave::ApplyBody(Person, Place.Save, true, Place.bFromFile);
 	BCSave::ApplyExtras(State, Place.Save);
-	Place.SeatUntil = Place.Save.Plate.IsEmpty() ? 0.0 : Time + 30.0;
+	// Nobody is put from the cell back into the car of the police.
+	const IBCLawInterface* Law = IBCLawInterface::Get(GetWorld());
+	const bool bFree = !Law || Law->GetCustody(State) == EBCCustody::Free;
+	Place.SeatUntil = Place.Save.Plate.IsEmpty() || !bFree ? 0.0 : Time + 30.0;
 	Place.bFromFile = false;
 	Announce(this, TEXT("BC.Event.Online.Back"), Place);
 }
@@ -808,7 +812,18 @@ void ABCOnlineGameMode::BringVehicles()
 		{
 			const FBCVehicleRecord Record = WaitingVehicles[Index];
 			WaitingVehicles.RemoveAt(Index);
-			Service->RestoreVehicle(Record);
+			APawn* Car = Service->RestoreVehicle(Record);
+			UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+			for (int32 Bag = WaitingBags.Num() - 1; Bag >= 0 && Things; --Bag)
+			{
+				if (WaitingBags[Bag].Plate == Record.Plate)
+				{
+					// Out of the list first: what the new sack sets off must not find it still waiting.
+					const FBCLooseBag Loose = WaitingBags[Bag];
+					WaitingBags.RemoveAt(Bag);
+					Things->SpawnBag(Loose.Contents, Loose.Location + FVector(0.0, 0.0, 20.0), Car);
+				}
+			}
 			// One each time: building a car takes a moment.
 			break;
 		}
@@ -929,10 +944,89 @@ void ABCOnlineGameMode::StoreRecord(FBCCrewPlace& Place)
 		Place.Save.Bags.Reset();
 		Place.Save.Plate.Reset();
 	}
+	const bool bKnown = Place.Save.bHasBody;
+	const FTransform Stood = Place.Save.Body.Transform;
+	const FString Plate = Place.Save.Plate;
+	const int32 Seat = Place.Save.Seat;
 	BCSave::CapturePlayer(State, Person, Place.Save);
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetWorld());
+	FBCMissionView View;
+	if (bKnown && Person && (Person->IsHidden() || (Missions && State && Missions->GetMissionView(State, View) && View.bInCutscene)))
+	{
+		// In somebody's cupboard, or on the stage of a scene: neither is there after loading. They wake where they stood before.
+		Place.Save.Body.Transform = Stood;
+		Place.Save.Plate = Plate;
+		Place.Save.Seat = Seat;
+	}
 	Place.Save.CastId = Place.CastId;
 	Place.Save.Name = Place.Name;
 	Place.Save.bNamed = Place.bNamed;
+}
+
+void ABCOnlineGameMode::StorePartner(FBCCrewPlace& Place, double Time)
+{
+	const IBCPartyInterface* Party = Place.bHost && !Place.bAway && !Place.bRestore ? GetParty(GetWorld()) : nullptr;
+	APawn* Partner = Party ? Party->GetPartner() : nullptr;
+	const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner);
+	const IBCCombatantInterface* Fighter = Partner ? IBCCombatantInterface::Get(Partner) : nullptr;
+	if (!Person || !Fighter || Person->GetCastId().IsNone())
+	{
+		return;
+	}
+	if (Place.PartnerSeen.Get() != Partner)
+	{
+		if (Place.Save.bHasPartner && Place.Save.PartnerBody.CastId == Person->GetCastId())
+		{
+			// The same person in a new body, after loading or after a friend has left. Their usual guns come from another module within a moment, ours after those.
+			if (Place.PartnerNew.Get() != Partner)
+			{
+				Place.PartnerNew = Partner;
+				Place.PartnerSince = Time;
+			}
+			if (Time - Place.PartnerSince < 1.5)
+			{
+				return;
+			}
+			BCSave::ApplyPartner(Partner, Place.Save);
+		}
+		Place.PartnerSeen = Partner;
+		return;
+	}
+	if (Fighter->GetCondition() == EBCCondition::Dead)
+	{
+		return;
+	}
+	Place.Save.bHasPartner = true;
+	Person->WriteRecord(Place.Save.PartnerBody);
+	Place.Save.PartnerLoadout.Reset();
+	Fighter->GetLoadout(Place.Save.PartnerLoadout);
+	Place.Save.PartnerEquipped = Fighter->GetEquipped();
+}
+
+void ABCOnlineGameMode::KeepOldFile()
+{
+	const UBCOnlineSubsystem* Online = GetOnline();
+	const FBCSaveSection* Written = Game.Sections.Find(BCSave::EditionSection);
+	const bool bOlder = !Written || FCString::Atoi(*Written->Text) < FBCWorldSave::Edition;
+	const TArray<FString> Lost = BCSave::TakeTrouble();
+	if (Online && bKeepOnDisk && (bOlder || Lost.Num() > 0))
+	{
+		const FString Path = Online->GetSavePath(Game.GameId);
+		if (IFileManager::Get().FileExists(*Path) && IFileManager::Get().Copy(*(Path + TEXT(".before")), *Path, true, true) != COPY_OK)
+		{
+			UE_LOG(LogBC, Warning, TEXT("No copy of the older saved game could be made: %s"), *Path);
+		}
+	}
+	// When the first page has gone, and the weapons have been read too.
+	GetWorldTimerManager().SetTimer(TroubleTimer, FTimerDelegate::CreateWeakLambda(this, [this, Lost]()
+	{
+		TArray<FString> All = Lost;
+		All.Append(BCSave::TakeTrouble());
+		if (UBCOnlineSubsystem* Told = All.Num() > 0 ? GetOnline() : nullptr)
+		{
+			Told->OnNotice.Broadcast(FString::Printf(TEXT("Not everything in this saved game could be read: %s. The file as it was is kept, with .before at the end of its name."), *FString::Join(All, TEXT(", "))), true);
+		}
+	}), 12.f, false);
 }
 
 void ABCOnlineGameMode::Detach(FBCCrewPlace& Place)
@@ -1139,6 +1233,7 @@ void ABCOnlineGameMode::Watch()
 		for (FBCCrewPlace& Place : Places)
 		{
 			StoreRecord(Place);
+			StorePartner(Place, Time);
 		}
 	}
 	for (FBCCrewPlace& Place : Places)
@@ -1422,11 +1517,11 @@ const FBCWorldSave& ABCOnlineGameMode::CaptureAll(bool bModules)
 	}
 	if (bModules)
 	{
-		BCSave::CaptureWorld(GetWorld(), WaitingVehicles, Game);
+		BCSave::CaptureWorld(GetWorld(), WaitingVehicles, WaitingBags, Game);
 	}
 	else
 	{
-		BCSave::CaptureThings(GetWorld(), WaitingVehicles, Game);
+		BCSave::CaptureThings(GetWorld(), WaitingVehicles, WaitingBags, Game);
 	}
 	Game.Sections.FindOrAdd(BCSave::MapSection).Text = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
 	Game.Sections.FindOrAdd(BCSave::KindSection).Text = BCTestMap::IsTownGame(GetWorld()) ? TEXT("town") : TEXT("full");
@@ -1445,6 +1540,13 @@ void ABCOnlineGameMode::SaveBehind()
 	{
 		return;
 	}
+	const bool bFailed = Writing.IsValid() && !Writing.Get();
+	if (bFailed && !bWriteFailed)
+	{
+		// Once, not every minute.
+		GetOnline()->OnNotice.Broadcast(TEXT("The game couldn't be saved. Is the disk full?"), true);
+	}
+	bWriteFailed = bFailed;
 	const FString Path = Online->GetSavePath(Game.GameId);
 	Writing = Async(EAsyncExecution::ThreadPool, [Path, Copy = Game]() { return BCSave::WriteFile(Path, Copy); });
 }

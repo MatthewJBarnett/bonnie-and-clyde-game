@@ -12,7 +12,9 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GenericPlatform/GenericPlatformFile.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformFileManager.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
@@ -286,6 +288,45 @@ namespace
 		return Actor ? Cast<IBCBagInterface>(Actor->FindComponentByInterface(UBCBagInterface::StaticClass())) : nullptr;
 	}
 
+	TArray<FString> Troubles;
+
+	void NoteTrouble(const FString& What)
+	{
+		UE_LOG(LogBC, Error, TEXT("Saved game: %s could not be read."), *What);
+		Troubles.AddUnique(What);
+	}
+
+	/** For the player, who knows no names of files. */
+	FString NameForPeople(FName Section)
+	{
+		static const TMap<FString, FString> Names = {
+			{ TEXT("core"), TEXT("the day and the hour") }, { TEXT("vehicles"), TEXT("the cars") }, { TEXT("bags"), TEXT("the sacks") }, { TEXT("law"), TEXT("what the police know") },
+			{ TEXT("life"), TEXT("what people remember") }, { TEXT("missions"), TEXT("the jobs") }, { TEXT("m:missions"), TEXT("the jobs") }, { TEXT("m:economy"), TEXT("houses, hidden money and shops") },
+			{ TEXT("m:legend"), TEXT("your legend") }, { TEXT("m:film"), TEXT("the photographs") }, { TEXT("m:environment"), TEXT("the weather") }, { TEXT("m:record"), TEXT("the record of your deeds") } };
+		const FString Key = Section.ToString();
+		const FString* Found = Names.Find(Key);
+		return Found ? *Found : Key.StartsWith(PlayerPrefix) ? FString(TEXT("what one of you carried")) : FString::Printf(TEXT("a small part (%s)"), *Key);
+	}
+
+	/** Text that says it is JSON and is not. What was written by an older version is no trouble: what it lacks gets the usual value. */
+	bool IsBroken(const FString& Json)
+	{
+		if (!Json.StartsWith(TEXT("{")))
+		{
+			return false;
+		}
+		TSharedPtr<FJsonObject> Object;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Json);
+		return !FJsonSerializer::Deserialize(Reader, Object) || !Object.IsValid();
+	}
+
+	/** Down to the disk before the old file is touched. Otherwise a cut of the power could leave a new name with nothing behind it. */
+	bool WriteThrough(const FString& Path, const TArray<uint8>& Bytes)
+	{
+		const TUniquePtr<IFileHandle> File(FPlatformFileManager::Get().GetPlatformFile().OpenWrite(*Path));
+		return File.IsValid() && File->Write(Bytes.GetData(), Bytes.Num()) && File->Flush(true);
+	}
+
 	FString PlateOf(const AActor* Vehicle)
 	{
 		FBCVehicleReadout Readout;
@@ -455,7 +496,7 @@ bool BCSave::WriteFile(const FString& Path, const FBCWorldSave& Save)
 	TArray<uint8> Bytes;
 	const FString Fresh = Path + TEXT(".new");
 	IFileManager& Files = IFileManager::Get();
-	if (!Pack(Save, Bytes) || !Files.MakeDirectory(*FPaths::GetPath(Path), true) || !FFileHelper::SaveArrayToFile(Bytes, *Fresh))
+	if (!Pack(Save, Bytes) || !Files.MakeDirectory(*FPaths::GetPath(Path), true) || !WriteThrough(Fresh, Bytes))
 	{
 		UE_LOG(LogBC, Error, TEXT("The game could not be saved to %s"), *Path);
 		return false;
@@ -602,6 +643,15 @@ void BCSave::ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool
 	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Pawn))
 	{
 		Combatant->SetLoadout(Save.Loadout, Save.Equipped);
+		TArray<FBCLoadoutEntry> Got;
+		Combatant->GetLoadout(Got);
+		for (const FBCLoadoutEntry& Gun : Save.Loadout)
+		{
+			if (!Gun.Weapon.IsNone() && Gun.Weapon != TEXT("fists") && !Got.ContainsByPredicate([&Gun](const FBCLoadoutEntry& One) { return One.Weapon == Gun.Weapon; }))
+			{
+				NoteTrouble(FString::Printf(TEXT("a weapon that this version does not know (%s)"), *Gun.Weapon.ToString()));
+			}
+		}
 		Combatant->SetHolstered(Save.bHolstered);
 	}
 	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
@@ -629,6 +679,32 @@ void BCSave::ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool
 	}
 }
 
+void BCSave::ApplyPartner(APawn* Partner, const FBCPlayerSave& Save)
+{
+	if (!IsValid(Partner) || !Save.bHasPartner)
+	{
+		return;
+	}
+	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Partner))
+	{
+		Combatant->SetLoadout(Save.PartnerLoadout, Save.PartnerEquipped);
+		Combatant->SetHolstered(true);
+	}
+	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Partner))
+	{
+		FBCCharacterRecord Record = Save.PartnerBody;
+		Record.Transform = Partner->GetActorTransform();
+		Person->ReadRecord(Record);
+	}
+}
+
+TArray<FString> BCSave::TakeTrouble()
+{
+	TArray<FString> All = MoveTemp(Troubles);
+	Troubles.Reset();
+	return All;
+}
+
 void BCSave::ApplyExtras(ABCPlayerState* Player, const FBCPlayerSave& Save)
 {
 	if (!Player)
@@ -647,11 +723,11 @@ void BCSave::ApplyExtras(ABCPlayerState* Player, const FBCPlayerSave& Save)
 
 // ---------------------------------------------------------------- the world
 
-void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
+void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, const TArray<FBCLooseBag>& WaitingBags, FBCWorldSave& InOut)
 {
 	int32 Next = 0;
 	CaptureModules(World, InOut, Next, 1000.0);
-	CaptureThings(World, Waiting, InOut);
+	CaptureThings(World, Waiting, WaitingBags, InOut);
 }
 
 namespace
@@ -743,15 +819,19 @@ namespace
 	}
 }
 
-void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
+void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, const TArray<FBCLooseBag>& WaitingBags, FBCWorldSave& InOut)
 {
+	const double Begin = FPlatformTime::Seconds();
 	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
 	if (!State)
 	{
 		return;
 	}
 	Put(InOut, CoreSection, CoreText(*State));
+	Put(InOut, EditionSection, FString::FromInt(FBCWorldSave::Edition));
 
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World);
+	TSet<FString> Kept;
 	if (const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World))
 	{
 		TArray<APawn*> Vehicles;
@@ -774,6 +854,13 @@ void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waitin
 				const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Car->GetOccupant(Seat));
 				bKeep = Person && Person->IsPlayerSide();
 			}
+			if (!bKeep && Things)
+			{
+				// Whoever put a sack in it will look for it there.
+				TArray<AActor*> Sacks;
+				Things->GetCarried(Vehicle, Sacks);
+				bKeep = Sacks.Num() > 0;
+			}
 			if (bKeep && Record.Health > 0.f)
 			{
 				List.Vehicles.Add(Record);
@@ -790,24 +877,33 @@ void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waitin
 		{
 			List.Vehicles.SetNum(MaxVehicles);
 		}
+		for (const FBCVehicleRecord& Record : List.Vehicles)
+		{
+			Kept.Add(Record.Plate);
+		}
 		Put(InOut, VehicleSection, ToText(List));
 	}
 
-	if (const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World))
+	if (Things)
 	{
 		TArray<AActor*> Bags;
 		Things->GetBags(Bags);
+		const IBCPartyInterface* Party = Cast<IBCPartyInterface>(State->FindComponentByInterface(UBCPartyInterface::StaticClass()));
+		const AActor* Partner = Party ? Party->GetPartner() : nullptr;
 		FBCLooseBagList List;
+		List.Bags = WaitingBags;
 		for (AActor* Actor : Bags)
 		{
 			const IBCBagInterface* Bag = AsBag(Actor);
-			// Carried sacks are saved with who carries them; those in a car boot come back on the ground beside it.
+			// Carried sacks are saved with the player who carries them. The partner has no record of sacks: theirs lie on the ground beside them, or nobody would save them.
 			const IBCCharacterInterface* Holder = Bag ? Cast<IBCCharacterInterface>(Bag->GetBagHolder()) : nullptr;
-			if (Bag && !(Holder && Holder->IsPlayerSide()) && !Bag->GetBagContents().IsEmpty() && List.Bags.Num() < MaxBags)
+			if (Bag && !(Holder && Holder->IsPlayerSide() && Bag->GetBagHolder() != Partner) && !Bag->GetBagContents().IsEmpty() && List.Bags.Num() < MaxBags)
 			{
 				FBCLooseBag& Loose = List.Bags.AddDefaulted_GetRef();
 				Loose.Location = Actor->GetActorLocation();
 				Loose.Contents = Bag->GetBagContents();
+				const FString Plate = PlateOf(Bag->GetBagHolder());
+				Loose.Plate = Kept.Contains(Plate) ? Plate : FString();
 			}
 		}
 		Put(InOut, BagSection, ToText(List));
@@ -824,11 +920,25 @@ void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waitin
 			Put(InOut, ModuleSection(Saveable.GetSaveName()), Saveable.WriteSave(), Saveable.GetSaveVersion());
 		}
 	});
+	if (const double Took = FPlatformTime::Seconds() - Begin; Took > SlowestPart)
+	{
+		SlowestPart = Took;
+		UE_CLOG(Took > 0.003, LogBC, Log, TEXT("Saving: clock, cars, sacks, houses and jobs took %.1f ms in one piece."), Took * 1000.0);
+	}
 }
 
-void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles)
+void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehicleRecord>& OutVehicles, TArray<FBCLooseBag>& OutBags)
 {
 	OutVehicles.Reset();
+	OutBags.Reset();
+	Troubles.Reset();
+	for (const TPair<FName, FBCSaveSection>& Pair : Save.Sections)
+	{
+		if (IsBroken(Pair.Value.Text))
+		{
+			NoteTrouble(NameForPeople(Pair.Key));
+		}
+	}
 	ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
 	if (!State)
 	{
@@ -911,9 +1021,32 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 	{
 		if (const FBCSaveSection* Section = Save.Sections.Find(ModuleSection(Saveable.GetSaveName())))
 		{
+			if (Section->Version > Saveable.GetSaveVersion())
+			{
+				// Written by a newer version of this module, which this one would misunderstand.
+				NoteTrouble(NameForPeople(ModuleSection(Saveable.GetSaveName())));
+				return;
+			}
 			Saveable.ReadSave(Section->Text, Section->Version);
 		}
 	});
+	FBCVehicleSaveList Cars;
+	if (FromText(Find(Save, VehicleSection), Cars))
+	{
+		OutVehicles = MoveTemp(Cars.Vehicles);
+		TArray<FName> Models;
+		if (const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World))
+		{
+			Service->GetModels(Models);
+		}
+		for (const FBCVehicleRecord& Record : OutVehicles)
+		{
+			if (Models.Num() > 0 && !Models.Contains(Record.Model))
+			{
+				NoteTrouble(FString::Printf(TEXT("a car that this version does not know (%s), another one stands in its place"), *Record.Model.ToString()));
+			}
+		}
+	}
 	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World))
 	{
 		FBCLooseBagList List;
@@ -921,6 +1054,11 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 		{
 			for (const FBCLooseBag& Loose : List.Bags)
 			{
+				if (!Loose.Plate.IsEmpty() && OutVehicles.ContainsByPredicate([&Loose](const FBCVehicleRecord& Car) { return Car.Plate == Loose.Plate; }))
+				{
+					OutBags.Add(Loose);
+					continue;
+				}
 				Things->SpawnBag(Loose.Contents, Loose.Location + FVector(0.0, 0.0, 20.0), nullptr);
 			}
 		}
@@ -930,12 +1068,6 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 	if (Missions && Save.Sections.Contains(MissionSection))
 	{
 		Report(TEXT("missions"), Missions->ImportSave(Find(Save, MissionSection)));
-	}
-
-	FBCVehicleSaveList List;
-	if (FromText(Find(Save, VehicleSection), List))
-	{
-		OutVehicles = MoveTemp(List.Vehicles);
 	}
 }
 

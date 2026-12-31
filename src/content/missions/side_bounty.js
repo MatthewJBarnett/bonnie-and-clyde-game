@@ -32,7 +32,7 @@ const deadOnly={
  blurb:'The bankers pay five thousand dollars for a dead bank robber and not one cent for a live one. Opal Reeves thinks somebody is having innocent men shot to collect the money.',
  setup:{hour:10},
  stages:[
-  talk(L(`opal_reeves: The police have shot three men outside banks since New Year, and called them bank robbers. I don't believe they were robbers. They had no money, no car and no getaway driver.
+  talk(L(`opal_reeves: The police have shot three men outside banks since New Year's, and called them bank robbers. I don't believe they were robbers. They had no money, no car and no getaway driver.
    bonnie: Then why did the police shoot them?
      > ma_barker: Those boys had mothers. Why did the police shoot them?
      > any

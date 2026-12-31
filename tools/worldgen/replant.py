@@ -24,14 +24,18 @@ def main():
     board_tree = cKDTree([b[:2] for b in boards]); streets = cKDTree([(p[0] / 100, p[1] / 100) for e in net['edges'] if e.get('town') for p in e['pts']]); near = collections.defaultdict(list)
     for x, y in X: near[int(x // 4), int(y // 4)].append((x, y))
 
+    def before_board(x, y):
+        for i in board_tree.query_ball_point((x, y), 95):
+            bx, by, a = boards[i]; f = (x - bx) * math.cos(a) + (y - by) * math.sin(a); s = abs(-(x - bx) * math.sin(a) + (y - by) * math.cos(a))
+            if f > -2 and s < 4 + .12 * max(f, 0): return True
+        return False
+
     def free(x, y, gap, road):
         if max(abs(x), abs(y)) > 2150 or cover[int(round(y + 2520)), int(round(x + 2520))] in CROP or streets.query((x, y))[0] < 45 or places.query((x, y))[0] < 28: return False
         if any(math.hypot(lots[i][0] - x, lots[i][1] - y) < lots[i][2] + 3 for i in lot_tree.query_ball_point((x, y), 40)): return False
         r = W.road_gap(x, y)
         if r < road or not W.open_ground(x, y, 1.2, False): return False
-        for i in board_tree.query_ball_point((x, y), 95):
-            bx, by, a = boards[i]; f = (x - bx) * math.cos(a) + (y - by) * math.sin(a); s = abs(-(x - bx) * math.sin(a) + (y - by) * math.cos(a))
-            if f > -2 and s < 4 + .12 * max(f, 0): return False
+        if before_board(x, y): return False
         if M.water(x * 100, y * 100)[0] > 0 or M.slope(x * 100, y * 100) > 24: return False
         k = int(gap // 4) + 1; i, j = int(x // 4), int(y // 4)
         return all((a - x) ** 2 + (b - y) ** 2 > gap * gap for p in range(-k, k + 1) for q in range(-k, k + 1) for a, b in near.get((i + p, j + q), ()))
@@ -105,6 +109,11 @@ def main():
 
     # 4. Where a kind stands everywhere, the same rules of size and lean.
     q = np.isin(T['sp'], [SP['mesquite'], SP['post_oak']]); T['tilt'][q] = np.maximum(T['tilt'][q], 85); c = T['sp'] == SP['cedar']; T['var'][c] = T['var'][c] % 80 * 3 + (T['seed'][c] & 1)
+    # Near by, the twigs of the cedars look like broad leaves, and for years a bush stood there: it stays beside roads and before boards. The thicket is 10 m wide: not where it would hang into a road or a house.
+    for i in np.where(c)[0]:
+        if W.road_gap(*X[i]) < 8 or before_board(*X[i]): T['var'][i] = T['var'][i] // 3 * 3 + 2
+    for i in np.where(T['sp'] == SP['mesquite'])[0]:
+        if T['var'][i] % 4 == 0 and (W.road_gap(*X[i]) < 6.5 or not W.open_ground(*X[i], 5.5, False)): T['var'][i] += 1 + T['seed'][i] % 3
     ti = np.clip((T['x'] + 252000) // tile, 0, nt - 1).astype(int) + nt * np.clip((T['y'] + 252000) // tile, 0, nt - 1).astype(int); o = np.lexsort((T['x'], T['sp'], ti)); T = T[o]; assert len(T) == n
     open(FILE, 'wb').write(raw[:16] + np.searchsorted(ti[o], np.arange(nt * nt + 1)).astype('<i4').tobytes() + T.tobytes()); name = {v: k for k, v in SP.items()}
     print(n, 'plants as before;', dict(count), '\n', {name[k]: v for k, v in collections.Counter(T['sp'].tolist()).most_common()}, '\n', hashlib.sha1(open(FILE, 'rb').read()).hexdigest())

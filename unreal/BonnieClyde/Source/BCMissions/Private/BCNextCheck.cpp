@@ -1202,9 +1202,43 @@ FBCNextCheck::EResult FBCNextCheck::Save()
 		// A sum that nobody has by chance
 		SavedMoney = 4711;
 		Mine->SetMoney(SavedMoney);
+		// One of each thing that somebody would miss the next day.
+		if (IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me()))
+		{
+			Arms->GiveWeapon(TEXT("thompson"), 37, true);
+			Arms->SetHolstered(true);
+			Arms->RestoreHealth(61.f);
+		}
+		if (IBCEconomyInterface* Shops = IBCEconomyInterface::Get(World()))
+		{
+			Shops->GiveItem(Mine, TEXT("bandage"), 2);
+		}
+		if (IBCMissionsInterface* Work = IBCMissionsInterface::Get(World()))
+		{
+			Work->SetFlag(TEXT("check_choice"), TEXT("kept"));
+		}
+		Car = nullptr;
+		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World()))
+		{
+			FBCVehicleSpawn Own;
+			Own.Model = TEXT("ford_v8_b400");
+			Own.Owner = TEXT("player");
+			Own.Fuel = 0.37f;
+			Own.Transform = FTransform(FRotator(0.0, Me()->GetActorRotation().Yaw, 0.0), Me()->GetActorLocation() + Me()->GetActorForwardVector() * 700.0 - FVector(0.0, 0.0, 80.0));
+			Car = Vehicles->SpawnVehicle(Own);
+		}
+		if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World()); Things && Car.IsValid())
+		{
+			FBCBagContents Sack;
+			Sack.Cents = 12345;
+			Sack.Weight = 3.f;
+			Things->SpawnBag(Sack, Car->GetActorLocation(), Car.Get());
+		}
+		GEngine->Exec(World(), TEXT("BC.Weather Rain 600 now"));
+		GEngine->Exec(World(), TEXT("BC.Time 17.3"));
 		Next();
 	}
-	else if (T() > 3.0)
+	else if (T() > 6.0)
 	{
 		const bool bSaved = Online->SaveGame();
 		TArray<FBCSavedGame> Games;
@@ -1250,12 +1284,14 @@ FBCNextCheck::EResult FBCNextCheck::Load()
 		}
 		const ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
 		const int64 Money = Mine ? Mine->Money : -1;
-		if (T() > 8.0)
+		if (T() > 15.0)
 		{
+			int32 Different = -1;
+			const FString Compared = Online->CompareWithLoaded(Different);
 			// After a crash between the two steps the sum is not known: then more than a new game has is not asked for.
 			const bool bSame = Money == 4711 || (SavedMoney == 0 && Money > 1);
-			Note = FString::Printf(TEXT("the saved game opens with $%.2f (saved with $47.11), %s"), Money / 100.0, InScene() ? TEXT("but the opening plays again") : TEXT("without the opening"));
-			return bSame && !InScene() ? EResult::Yes : EResult::No;
+			Note = FString::Printf(TEXT("the saved game opens with $%.2f (saved with $47.11), %s"), Money / 100.0, InScene() ? TEXT("but the opening plays again") : TEXT("without the opening")) + TEXT("; ") + Compared;
+			return bSame && Different == 0 && !InScene() ? EResult::Yes : EResult::No;
 		}
 	}
 	return EResult::Going;

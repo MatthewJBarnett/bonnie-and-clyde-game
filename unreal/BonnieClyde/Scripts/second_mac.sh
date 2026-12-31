@@ -124,8 +124,8 @@ fi
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Grapevine was not built. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1; }
 # Also when there was nothing to import: the code is compiled, one can play.
 if [ ! -f Saved/BCImport/grapevine_ready ]; then
-	# A town, people or materials that could not be made, or an Unreal that fell over three times: the new program with the old things is no game.
-	if [ "$WHOLE" = 0 ] || grep -qE '^failed:.*(materials|characters|slice)' Saved/BCImport/result.txt 2>/dev/null; then
+	# A town that could not be made, or an Unreal that fell over three times: the new program with the old town is no game.
+	if [ "$WHOLE" = 0 ] || grep -qE '^failed:.*slice' Saved/BCImport/result.txt 2>/dev/null; then
 		echo "What Grapevine needs could not be made. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1
 	fi
 	date +%H:%M > Saved/BCImport/grapevine_ready

@@ -1484,6 +1484,15 @@ void UBCCombatComponent::Heal(float Amount)
 	}
 }
 
+void UBCCombatComponent::RestoreHealth(float Health)
+{
+	if (IsServer() && Condition != EBCCondition::Dead && Condition != EBCCondition::Down)
+	{
+		const float Change = FMath::Clamp(Health, 1.f, GetMaxHealth()) - GetHealth();
+		ApplyHealth(Change > 0.f, FMath::Abs(Change));
+	}
+}
+
 void UBCCombatComponent::SetMaxHealth(float NewMax, bool bRefill)
 {
 	UAbilitySystemComponent* System = GetAbilities();

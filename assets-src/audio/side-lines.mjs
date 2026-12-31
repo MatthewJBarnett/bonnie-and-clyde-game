@@ -27,9 +27,10 @@ export const spoken = t => t.replace(/\broom (\d)(\d\d)\b/gi, (m, a, b) => m.sli
   .replace(/\bJanuary (\d+)\b/g, (_, d) => 'January ' + ({ 1: 'first', 2: 'second', 3: 'third', 9: 'ninth' }[d] || say(+d)))
   .replace(/\b1([89])(\d\d)\b/g, (_, a, b) => (a === '9' ? 'nineteen ' : 'eighteen ') + (+b < 10 ? 'oh ' + say(+b) : say(+b))).replace(/\b\d+\b/g, d => say(+d))
   .replace(/\bSgt\./g, 'Sergeant').replace(/\bRev\./g, 'Reverend')
-  .replace(/\b([A-Z])\.\s?([A-Z])\.(?=\W|$)/g, '$1. $2.').replace(/ \/ /g, ', ').replace(/\b[A-Z]{2,}(?:[ ,]+[A-Z']{1,})+\b/g, m => m[0] + m.slice(1).toLowerCase()).replace(/^\((?:[^)]*)\) ?/, '').replace(/ \([^)]*\) /g, ' ').trim();
+  .replace(/\b([A-Z])\.\s?([A-Z])\.(?=\W|$)/g, '$1. $2.').replace(/ \/ /g, ', ').replace(/\b[A-Z]{2,}(?:[ ,]+[A-Z']{1,})+\b/g, m => m[0] + m.slice(1).toLowerCase()).replace(/^\((?:[^)]*)\) ?/, '').replace(/ \([^)]*\)(?=\s|$)/g, '').trim();
 /** What stands in brackets is how, not what. */
-const manner = t => [...t.matchAll(/\(([^)]*)\)/g)].map(m => m[1].replace(/\.$/, '').toLowerCase()).join('; ');
+const HEARD = { 'there is a long crash': 'breaks off in the middle of a word: he falls down a flight of steps', 'two hundred pounds of flour come down': 'breaks off: a load of flour comes down on him' };
+const manner = t => [...t.matchAll(/\(([^)]*)\)/g)].map(m => m[1].replace(/\.$/, '').toLowerCase()).map(h => HEARD[h] || h).join('; ');
 
 // node assets-src/audio/side-lines.mjs count: characters of every side job, bank and meeting, by who says them. Changes nothing.
 if (process.argv[2] === 'count') {

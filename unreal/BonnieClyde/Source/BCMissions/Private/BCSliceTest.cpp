@@ -439,7 +439,7 @@ APawn* FBCSliceBot::BringCar(const FVector& Near) const
 	}
 	APawn* Close = Vehicles->FindVehicle(Near, 2500.f);
 	const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Close);
-	if (Car && !BCMissionWorld::IsWrecked(Close) && !Car->GetOccupant(0))
+	if (Car && !BCMissionWorld::IsWrecked(Close) && !Car->GetOccupant(0) && !Car->IsTeam())
 	{
 		return Close;
 	}

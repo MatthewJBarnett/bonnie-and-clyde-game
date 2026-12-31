@@ -1,5 +1,5 @@
 # Build the real map
-For the build computer. `Scripts/world.sh grapevine` has run there: 3.9 minutes, no building failed. **The whole map has not run in Unreal yet**, only against a stand-in for the editor. A step that fails is replaced or left out, and the rest goes on.
+For the build computer. **The whole map has run there on 31 December 2026: 111 minutes, 43 steps, nothing left out** (land 30.5 min, city 35.1, all 43.7). A step that fails is replaced or left out, and the rest goes on.
 
 ## Commands
 In `unreal/BonnieClyde`, after the newest code has been compiled (`Scripts/build_mac.sh editor`). Close the editor first. **All of it, in the order that makes the game playable soonest:**
@@ -23,6 +23,21 @@ The map can be packaged between two stages. Use `KEEP_DONE=1 Scripts/world.sh ev
 The editor opens a window, works and closes. Leave it visible: the landscape settles only while frames are drawn. Follow it with `tail -f Saved/BCImport/world_report.txt`.
 
 **Stopped, crashed, computer closed?** The same line again. Finished steps are skipped. The script restarts a crashed editor by itself and then takes the next way of that step.
+
+## A new version on a map that stands
+Not every step has to run again. This says which, by comparing what each part of the map is made of with the commit the map was built from (two minutes, changes nothing):
+
+    python3 tools/worldgen/changed.py <commit of the finished map> --new-art catalog_places.json
+
+**From `main` at `d38ad1e5` (the map of 111 minutes) to `next`, 31 December: 32 steps again, 11 stay.** Roads, rail, bridges, tunnels, fences, water, plants, horizon, navigation, partition and distant towns stay as they are. The landscape runs once more, because seven new cellars need holes in the ground. All fifteen towns and their signs have changed. In this order, editor closed:
+
+1. `Scripts/build_mac.sh editor`
+2. `Scripts/world.sh art` (only new models are imported)
+3. this line, about 80 minutes by the times of the first run, plus the landscape:
+
+    KEEP_DONE=1 ONLY="landscape,signs joplin,signs dallas_se,signs dallas_ne,signs gibsland,signs dallas_nw,signs dallas_sw,signs boise_city,signs kilgore,signs west_dallas,signs grapevine,signs stringtown,signs country_ne,town joplin,signs country_se,town dallas_se,town dallas_ne,signs country_sw,town dallas_sw,signs country_nw,town country_se,town dallas_nw,town country_sw,town boise_city,town country_ne,town gibsland,town kilgore,town country_nw,town west_dallas,town grapevine,town stringtown,populate environment" Scripts/world.sh all
+
+A town by itself is about 5 minutes, and the map is saved after every step, so it may be stopped in between: the same line starts all listed steps again, so take out what is done. The finished steps stay valid for the other version of the code; do not play an old map with new `buildings.json`, doors and cellars would not fit. **Later changes of single houses are minutes:** the script then names only their towns.
 
 ## What it needs first
 1. The data, see below. 2. Compiled code. 3. Nothing else: missing models are plain boxes, missing surfaces plain colours, missing trees are left out.

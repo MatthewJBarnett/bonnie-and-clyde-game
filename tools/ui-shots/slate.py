@@ -92,12 +92,14 @@ class Brush:
 
 
 FACES = {}
+# Stands for the letters of the engine
+ENGINE = next((f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/System/Library/Fonts/Helvetica.ttc') if os.path.exists(f)), f'{DATA}/UI/BCText.ttf')
 
 
 def face(name, pixels):
     k = (name, round(pixels * 4) / 4)
     if k not in FACES:
-        FACES[k] = ImageFont.truetype(f'{DATA}/UI/{name}', k[1], layout_engine=ImageFont.Layout.BASIC)
+        FACES[k] = ImageFont.truetype(ENGINE if name == 'engine' else f'{DATA}/UI/{name}', k[1], layout_engine=ImageFont.Layout.BASIC)
     return FACES[k]
 
 
@@ -579,7 +581,7 @@ class World:
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
-            'FChar::ToUpper': lambda c: c.upper(), 'BCDates::OfDay': lambda day: datetime.datetime(1932, 3, 1) + datetime.timedelta(days=day), 'BCDates::Text': lambda d: f'{d:%B} {d.day}, {d.year}', 'BCDates::LongText': lambda d: f'{d:%A}, {d:%B} {d.day}, {d.year}',
+            'FCoreStyle::GetDefaultFontStyle': lambda kind, size: Font('engine', size), 'FChar::ToUpper': lambda c: c.upper(), 'BCDates::OfDay': lambda day: datetime.datetime(1932, 3, 1) + datetime.timedelta(days=day), 'BCDates::Text': lambda d: f'{d:%B} {d.day}, {d.year}', 'BCDates::LongText': lambda d: f'{d:%A}, {d:%B} {d.day}, {d.year}',
             'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: None, 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
             'UBCGameUserSettings::Get': lambda: S(UsesHardwareRayTracing=lambda: True, UsesMegaLights=lambda: True, UsesStrandHair=lambda: False), 'UBCInputSubsystem::Get': lambda c: S(GetBindings=keys_of_the_game),
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})

@@ -5,46 +5,48 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 
 **The rule for shots** (31 December 2026): where sources disagree about who hurt somebody, the game accuses nobody and clears nobody by name. Used for Hillsboro, Wellington and Easter. A character may still say what he believes of himself, as Buck does after Joplin.
 
+**Second search, 31 December, for what a player reads as fact:** the chapter notes, the radio, the newspapers and the street talk of the 53 months. Some facts have one source only, and the notes say where. Not searched again: the places and things below that are marked "memory".
+
 **Verdicts:** true; compressed (real event; place, date or people moved or merged); invented; wrong (shown as fact, against what is known).
 
 ## 1. The story missions
 | Mission | What really happened | What the game does | Verdict | Checked | Sources |
 |---|---|---|---|---|---|
-| st_01 Hot Chocolate, Jan 1930 | They met about 5 January 1930 at Clarence Clay's house in West Dallas; Bonnie was helping a friend with a broken arm. The hot chocolate is a family memory. Marco's had closed by then, and Bonnie was out of work | Nell has the broken arm; Bonnie still works at Marco's; the stolen car goes back | compressed; the drive is invented | part | [W], [WT], [FBI] |
-| st_01b The Cup on the Drainer, Feb 1930 | Arrested at Emma Parker's house in February 1930 for burglaries and car theft | The same, with a crooked captain | compressed | no | [Waco] |
+| st_01 Hot Chocolate, Jan 1930 | They met about 5 January 1930 at Clarence Clay's house in West Dallas; Bonnie was helping a friend with a broken arm. The hot chocolate is a family memory. Marco's had closed by then, and Bonnie was out of work | Nell has the broken arm; Bonnie still works at Marco's; the stolen car goes back | compressed; the drive is invented | yes | [W], [WT], [FBI], [Marco], [AllB] |
+| st_01b The Cup on the Drainer, Feb 1930 | Arrested at Emma Parker's house in February 1930 for burglaries and car theft. The month and the charges are in [Bio]; that it was at Emma's house was not found; [Waco] also has an arrest in October 1929. | The same, with a crooked captain | compressed | part | [Waco], [Bio] |
 | st_02 The Borrowed Pistol, Mar 1930 | Bonnie smuggled a gun into the Waco jail. Clyde, William Turner and Emery Abernathy escaped on 11 March and were caught a week later in Ohio. The gun came from the house of Turner's parents | Dallas jail, a house on Swiss Avenue, one named cellmate | compressed | yes | [Waco], [PBS], [Bio] |
-| st_03 Two Toes Short, 1 Mar 1932 | Two toes cut off with an axe in late January 1932, paroled on 2 February. The Ford V8 was first shown to the public on **31 March 1932** | Toes and dates right ("six days later"). Clyde says that another prisoner did it; most sources say he did it himself. He drove a V8 a month too early: now it is a 1931 Buick, the first year of its eight-cylinder engine (from memory) | true | yes | [LoC], [HN], [V8] |
+| st_03 Two Toes Short, 1 Mar 1932 | Two toes cut off with an axe in late January 1932, paroled on 2 February. The Ford V8 was first shown to the public on **31 March 1932** | Toes and dates right ("six days later"). Clyde says that another prisoner did it. Sources disagree: some say another prisoner, some himself, and some that nobody knows. He drove a V8 a month too early: now it is a 1931 Buick, the first year of its eight-cylinder engine ([Buick]) | true | yes | [LoC], [HN], [V8], [Buick], [Toes] |
 | st_04 A Pair of Mules, 19 Apr 1932 | Failed burglary at Kaufman, flight on mules. **Ralph Fults** was there, not Raymond Hamilton. Bonnie and Fults were caught | Raymond in place of Fults | compressed | yes | [W], [CI], [HN] |
 | st_05 A Set of Guitar Strings, 30 Apr 1932 | J.N. Bucher was shot at Hillsboro. Clyde sat in the car. The widow picked out his picture. Raymond Hamilton was convicted, but later research names **Ted Rogers** as the killer and Johnny Russell as the third man | Raymond and an invented Frankie are in the store, and "the gun went off". Nobody says in whose hand. A court convicted Raymond, later writers name Rogers | true, the shooter open | yes | [RH], [W] |
-| st_05b Fourteen Glasses, 17 Jun 1932 | The Kaufman grand jury did not indict her, and she went home on 17 June, after about two months in jail | The same; Clyde in the bean field is ours | true, visit invented | part | [W], [PH] |
+| st_05b Fourteen Glasses, 17 Jun 1932 | The Kaufman grand jury did not indict her, and she went home on 17 June, after about two months in jail | The same; Clyde in the bean field is ours | true, visit invented | yes | [W], [PH], [EnA] |
 | st_06 Stringtown, 5 Aug 1932 | Deputy Eugene Moore was killed and Sheriff C.G. Maxwell badly wounded. **Oklahoma's memorial and encyclopedia name both Barrow and Hamilton as the men who fired.** Moore left a wife and three children | Raymond fires first, then Clyde; neither knows whose bullet killed the deputy. Who fired first, and why, is ours | true, talk invented | yes | [ODMP-M], [OHS], [Atoka] |
 | st_07 Peach Ice Cream, 14 Aug 1932 | Deputy Joe Johns, taken from the house of Bonnie's aunt near Carlsbad, New Mexico, and let go near San Antonio. Raymond was with them. He had been reported dead | No Raymond; a dust storm; Boise City | compressed | yes | [BCH], [CL], [PH] |
-| st_08 Twenty-Two, 1 Oct 1932 | Bonnie's birthday was 1 October 1910 | A day for her | invented | no | |
+| st_08 Twenty-Two, 1 Oct 1932 | Bonnie's birthday was 1 October 1910 | A day for her | invented | yes | |
 | st_09 The Cotton Rows, 9 Dec 1932 | Clyde killed Ed Crowder at Eastham on 29 October 1931; the lifer Aubrey Scalley took the blame. Raymond was arrested at Bay City, Michigan, **in the first days of December 1932**. The long sentences came in 1933 | Crowder's crime is told quietly and rightly. Raymond's arrest is now on 9 December, the date of the telegram to the Dallas police; the exact day of the arrest is not certain | true | yes | [LoC], [Gr], [Tel] |
-| st_10 Red Beans, 10 Dec 1932 | Families were called together with bottles thrown from the car and a word about red beans on the telephone | The same | true; the evening is invented | no | |
+| st_10 Red Beans, 10 Dec 1932 | Families were called together with bottles thrown from the car and a word about red beans on the telephone. Bottles with messages thrown out by the Barrows' house, and the words "I'm fixing red beans" on the telephone: one review of Guinn's book ([LRB]); no second source. | The same | true; the evening is invented | part | [LRB] |
 | st_11 The Boy Who Came for Christmas | W.D. Jones, 16, joined on Christmas Eve. Doyle Johnson, 27, a young father, was shot at Temple when he defended his car. Who fired is disputed | The same, and it leaves open who fired | true; the rattle is ours | yes | [KWTX], [WD], [KVUE] |
-| st_12 The Lamp in the Window, 6 Jan 1933 | Clyde shot Deputy Malcolm Davis when he walked into a trap that was set for somebody else | The same. "It was only his hat" is ours; Davis was armed | true, compressed | part | [W], [Davis] |
+| st_12 The Lamp in the Window, 6 Jan 1933 | Clyde shot Deputy Malcolm Davis when he walked into a trap that was set for somebody else. One account puts it just after midnight. | The same. "It was only his hat" is ours; Davis was armed | true, compressed | yes | [W], [Davis], [ODMP-D] |
 | st_13 A Full Pardon, 22 Mar 1933 | Buck was pardoned by Governor Miriam Ferguson. Blanche had persuaded him to go back to prison and serve his time | The same; race and photographer are ours | true, day invented | yes | [Buck], [Bl] |
-| st_14 House Rules, 7 Apr 1933 | Two weeks in a Joplin apartment. Beer was legal again on 7 April. Clyde's rifle went off by accident. The House of Lords had closed in 1922 | The same; the dance with the chief is ours; the bar is still open | compressed | part | [Joplin], [HoL] |
+| st_14 House Rules, 7 Apr 1933 | Two weeks in a Joplin apartment. Beer was legal again on 7 April. Clyde's rifle went off by accident. The House of Lords had closed in 1922 | The same; the dance with the chief is ours; the bar is still open | compressed | yes | [Joplin], [HoL] |
 | st_15 The Cigar, 11 Apr 1933 | The film found at Joplin made them famous. W.D. Jones said that he handed Bonnie **his own** cigar. The pictures were taken on the road, not in one afternoon | It was Buck's cigar: corrected. The jeweler is invented | compressed | yes | [Sm], [Film], [Globe] |
 | st_16 The Thirteenth of April | Constable Wes Harryman and Detective Harry McGinnis were killed. The police expected bootleggers. W.D. was hit | The same | true | yes | [Joplin], [ODMP-H], [ODMP-G] |
 | st_17 Developed, 17 Apr 1933 | Bonnie was angry about the cigar story and later sent word by Percy Boyd | A visit to a newspaper | invented | yes | [Sm] |
 | st_18 Mr. Purvis, Undertaker, 27 Apr 1933 | H.D. Darby, undertaker, and Sophia Stone were kidnapped at Ruston and let out near Waldo, Arkansas, most accounts say with five dollars. They were neighbours, not a couple. Darby later helped with Bonnie's body | The same, as a couple. Six people were in the car, not seven: corrected | true, compressed | yes | [64P], [Ark], [Fun] |
 | st_19 The Bridge That Wasn't There, 10 Jun 1933 | The crash and the burn. The Pritchard family helped. **One of the gang shot the farmer's daughter, Gladys Cartwright.** Two officers were tied to trees with barbed wire | "One of us shot at the tires of your truck." Nobody is named: the marker by the road says Buck, while other accounts (from memory) say W.D. That it was the hand is from memory, too | true, the shooter open, the talk is ours | yes | [HMDB-W], [BCH-W], [Hist] |
 | st_20 Burn Salve, 15 Jun 1933 | In a tourist camp at Fort Smith. Billie came. On 23 June Buck and W.D. robbed a grocery and shot Marshal Henry Humphrey of Alma, who died on 26 June | One night in a cabin; the marshal dies at once. Buck's "he started to shoot" is only Buck's version | compressed | yes | [Ark], [ODMP-Hu] |
-| st_21 Too Many Guns, 7 Jul 1933 | The armoury at Enid was robbed: rifles and 46 pistols | The comic sergeant is ours | true, scene invented | part | [Enid], [RG] |
-| st_22 The Red Crown, 19 Jul 1933 | Platte City. Coins, five meals for three guests, an armoured car, Buck shot in the head, glass in Blanche's eyes | The same | true | yes | [RC], [HMDB-RC], [Bl] |
+| st_21 Too Many Guns, 7 Jul 1933 | The armoury at Enid was robbed: rifles and 46 pistols. Rifles and ammunition are counted differently. | The comic sergeant is ours | true, scene invented | yes | [Enid], [RG], [Rev], [GA] |
+| st_22 The Red Crown, 19 Jul 1933 | Platte City. Coins, five meals for three guests, an armoured car, Buck shot in the head, glass in Blanche's eyes. The county sheriff's page and the marker give 19 July, others the early hours of 20 July. | The same | true | yes | [RC], [HMDB-RC], [Bl], [PCS], [SHS] |
 | st_23 Dexfield Park, 24 Jul 1933 | Surrounded by a posse. Buck and Blanche were captured, the others stole a farmer's car. Buck died on 29 July. Blanche got ten years and lost the sight of her left eye | The same; the plates are ours. Blanche's eyes: corrected | true | yes | [Iowa], [Buck], [Bl] |
 | st_24 Cumie's Birthday, 21 Nov 1933 | Cumie was born on 21 November 1874. W.D. was arrested at Houston on 16 November | The same | true; cake and sergeant invented | yes | [FG-C], [WD] |
 | st_24b No Dogs, 22 Nov 1933 | Sheriff Schmid, Alcorn, Hinton and Caster fired on the car at Sowers with the families near. Both were hit in the legs | The same | true | yes | [Sow], [BCH-S] |
-| st_25 The Inner Tube, 14 Jan 1934 | James Mullen and Floyd Hamilton, Raymond's brother, hid the pistols | Bonnie hides them; Floyd is missing | compressed | part | [HN], [HN2] |
+| st_25 The Inner Tube, 14 Jan 1934 | James Mullen and Floyd Hamilton, Raymond's brother, hid the pistols. They laid them under a culvert near the camp on the evening of 13 January. | Bonnie hides them; Floyd is missing | compressed | yes | [HN], [HN2] |
 | st_26 That Door, 16 Jan 1934 | Raymond, Palmer, Methvin, Bybee and French got out. Joe Palmer shot the guard Major Crowson, who **died eleven days later** | The guard dies on the same day. Going back for Henry is ours | true, compressed | yes | [ODMP-C], [HN], [Alt] |
 | st_27 Shares, 27 Feb 1934 | The bank at Lancaster. Clyde saw Raymond put money in his own pocket. The gang despised Mary O'Dare, who proposed that Bonnie drug Clyde and take the money | Kilgore. The man at the boathouse, an invented person, calls the police; Mary no longer does | compressed | yes | [Ennis], [RH], [BCH-M] |
 | st_28 The Quiet Man, 10 Mar 1934 | Hamer was hired in February by Lee Simmons of the prison system, with the Governor's consent. He studied their circle of roads | The same; the cards and the false trail are ours | true, scenes invented | yes | [Hamer], [OX] |
 | st_29 Easter Sunday, 1 Apr 1934 | Patrolmen E.B. Wheeler, 26, and H.D. Murphy, 22, were killed near Grapevine. Methvin said that he fired first; **most accounts have Clyde fire too**. A farmer blamed Bonnie; that is doubted today. Murphy was to marry on 13 April | Henry aims, there are shots, and Bonnie does not know who fired. Henry says "I thought you wanted us to shoot them" | true, the shooter open | yes | [HM], [DPS], [HB] |
 | st_30 Tell the Public, 6 Apr 1934 | Constable Cal Campbell, 60 or 61, was killed at Commerce, Chief Percy Boyd was taken along and set free. Bonnie's message about cigars is real | The same; miners and roads are ours | true, compressed | yes | [ODMP-Ca], [WE], [FBI] |
-| st_31 The Last Page, 6 May 1934 | The last family meeting. The tan Ford was stolen at Topeka, Kansas, on 29 April | Stolen in Dallas that day; the verse is ours | compressed | part | [Top] |
-| st_32 A House with a Porch, 21 May 1934 | They stayed in empty houses near Gibsland. The Methvins made a deal for Henry. Henry walked away from them at Shreveport. Who planned what is disputed | The same; roof, shelf and wheel are ours | true, days compressed | part | [64P], [Hin] |
+| st_31 The Last Page, 6 May 1934 | The last family meeting. The tan Ford was stolen at Topeka, Kansas, on 29 April. The poem was given to Emma that day. | Stolen in Dallas that day; the verse is ours | compressed | yes | [Top], [Poem], [K10] |
+| st_32 A House with a Porch, 21 May 1934 | They stayed in empty houses near Gibsland. The Methvins made a deal for Henry. Henry walked away from them at Shreveport. Who planned what is disputed. That they sometimes hid at the Methvins' own farm is in [64P] and [FBI]; the empty houses in [Cole]. | The same; roof, shelf and wheel are ours | true, days compressed | part | [64P], [Hin], [ExL] |
 | st_33 Sailes Road, 23 May 1934 | Sandwiches at Ma Canfield's cafe; at 9:15 six officers fired from the trees. Some officers later claimed a warning; other accounts say that there was none. Huge crowds took souvenirs. Emma refused a common grave | The same. Clyde's age: corrected | true | yes | [HMDB-S], [64P], [UPI], [AJC] |
 | st_34 to st_37 | They were dead | They live | invented on purpose. Cumie died in 1942 and Emma in 1944, as the last text says | yes | [FG-C], [FG-E] |
 
@@ -133,7 +135,7 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 - *Thirteen killed:* [FBI]. *Nine of them officers:* [Yah], and one page for each man in section 1 where one was found. Other counts exist (eleven, twelve), so the page says whose number it is.
 - *John Bucher, Doyle Johnson:* section 1. *Thirty days for both mothers in 1935:* [Cum], [Hays], [HF].
 
-**One short text after each story chapter** (`src/content/missions/_story_history.js`, field `history`): what is true, what the game changed, what nobody knows for certain. The journal shows it below a finished chapter. It tells nothing that came later, uses the real names of the dead, and leaves out what stands here on memory alone, such as the word about red beans on the telephone.
+**One short text after each story chapter** (`src/content/missions/_story_history.js`, field `history`): what is true, what the game changed, what nobody knows for certain. The journal shows it below a finished chapter. It tells nothing that came later, uses the real names of the dead. What only one source has, such as the word about red beans on the telephone, is marked there with "is said to".
 
 ## 4. Corrected in the story
 | Mission | Before | Now | Spoken? |
@@ -154,7 +156,7 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 | st_26 | Rudd whipped Palmer every week | Palmer says that Rudd used to whip him | yes |
 | st_08, st_10, st_11 | Bonnie is known by her picture in 1932 | the police know the car, the papers her name | yes |
 | st_27 | Mary calls the police | the man at the boathouse does | yes |
-| st_05 | name shown: Frankie Clause | Frankie Pell. From memory, Frank Clause was a real friend of Clyde's; no source ties him to this murder | no |
+| st_05 | name shown: Frankie Clause | Frankie Pell. A real Frank Clause, friend of Clyde's, was remembered but not found when searched; no source ties him to this murder | no |
 
 Also corrected: "Buck's cigar" in `side_law.js` and `items/quest.js`, and Clyde's age in `radio/wdt.js`. All spoken lines are listed in `docs/VOICES.md`.
 
@@ -187,7 +189,7 @@ Names painted into finished map files change only when those are made again: "Fe
 - **Radio cars** (`src/systems/law/hunter.js`): the message now goes by telephone to headquarters, which calls all cars. Detroit's one-way radio of 1928 and Dallas' station KVP are in [ETHW] and [KVP]; that Texas cars could not answer in 1934 is from memory. The fifth man in the posse is Prentiss Oakley, not "Deputy Jordan".
 - **Read on 31 December:** brands, films, items, shops, collectibles, ripples, legend. Corrected:
   - *Weapons:* sawed-off shotgun, Thompson and Browning were called illegal. The federal law is of 26 June 1934 ([NFA]); Texas made machine guns a crime in a session that ended on 13 October 1933 ([Duke]). The Thompson says so from February 1934.
-  - *Drink:* beer in Texas shops from 15 September 1933 and in Oklahoma from 11 July, no longer from April (exact days from memory). Whiskey is not "legal now": Texas stayed dry until August 1935 ([TxDry]), Oklahoma until 1959 ([OkDry]).
+  - *Drink:* beer in Texas shops from 15 September 1933 ([TxB]) and in Oklahoma from 11 July (a newspaper of 12 July reports the vote, [OkB]), no longer from April. Whiskey is not "legal now": Texas stayed dry until August 1935 ([TxDry]), Oklahoma until 1959 ([OkDry]).
   - *Too early:* beret, cigar, burn salve, "They slept here" and other signs that name the couple, W.D.'s carving at Joplin; a young man on his way to a government tree camp, which began in April 1933 ([CCC]), now goes to cut timber. "Gingham Style" was a joke of 2012.
 - **Left as it is:** the dime chain letter (1933) is two years early, the craze began at Denver in April 1935 ([Chain]); it is an invented brand and harms nobody. Chicago wheat was about 40 cents and Kansas wheat 20 in autumn 1932, which fits; for corn at 10 cents only 25 was found. C.W.A. pay: 13 to 14 dollars a week found for Arkansas, 15 not confirmed. The first electric chair in Texas, 1924, and the dust over New York are confirmed.
 - **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Shop prices were compared with each other and read for plain mistakes, not looked up one by one.
@@ -217,7 +219,11 @@ For each month from January 1930 to May 1934 three things that people talk about
 
 **True, with a source found today:** the cold of 18 January 1930 ([Cold]); the tornado at Frost, 6 May 1930 ([Frost]); boys in trees and midget golf, 1930 ([Tree], [Golf]); Joiner's well, October 1930, and soldiers in the oil field, 17 August 1931 ([Oil]); England, Arkansas, 3 January 1931 ([Engl]); Scottsboro, 1931 and 1932 ([Scot]); the bridge war, July 1931 ([Bridge]); the Empire State Building and Capone, 1931 ([Y31]); Pepper Martin ([Mart]); Hattie Caraway, January 1932 ([Cara]); Dr. Nixon, 2 May 1932 ([Nix]); Ferguson and Sterling, August 1932 ([Ferg]); 23 below zero at Seminole, 8 February 1933 ([Semi]); the two all-star games of 1933 ([AS], [EW]); the vote for beer in Texas, 26 August 1933 ([TxBeer]); the hurricane of 5 September 1933 ([Hurr]); the Blue Eagle, and that it left out cooks, maids and farm hands ([Eagle], [Dom]); corn loans ([Corn]); the dust of November 1933 ([Nov]) and May 1934; the army and the air mail ([Mail]); the Bankhead cotton law ([Bank]); Babe Didrikson, 1932 and 1934 ([Babe]).
 
-**True from memory, no source looked up:** the films and songs and their months, the new planet, the fight of Schmeling and Sharkey, Bobby Jones, the World Series of 1930, 1932 and 1933, Wiley Post in 1931, the Olympic Games at Lake Placid, the new taxes and the three-cent stamp, the veterans in Washington, Roosevelt's flight, his speech on the radio and the shots at Miami, the kidnapping of Charles Urschel, the World's Fair, Carnera, Dizzy Dean, the strike of the dock workers, prices of cotton, wheat, bread and gold, the divorce law of Nevada, the loans for banks.
+**Searched later on 31 December, and right:** the new planet and its name ([Pluto]); Schmeling, Sharkey and Carnera ([Shark], [Carn]); Bobby Jones ([Jones]); the World Series of 1930, 1931, 1932 and 1933 ([WS30], [WS31], [Ruth], [WS33]); Wiley Post's flight, his eye and his first airplane ([Post], [PostO]); the nurses of the airline ([Church]); the tariff ([Smoot]); Nevada ([Nev]); Governor Long's cotton plan ([Long]); the ten percent of the steel company ([Steel]); the loans for banks ([RFC]); medals and hauled snow at Lake Placid ([LP], [LPs]); Edison's minute, at nine in the evening in our states ([Edi]); the big bank in New York ([BUS]) and those of Arkansas ([ArkB]); the gasoline and check taxes from 21 June 1932 ([Gas], [Chk]); the three-cent stamp ([Stamp]); the veterans ([Bonus]); Amelia Earhart ([Ear]); Roosevelt's flight ([FDR]) and the shots at Miami ([Zang]); the bridge at San Francisco ([GGB]); the banks of Michigan ([Mich]); Charles Urschel ([Ursch]); the World's Fair ([Arct]); the hour at which Prohibition ended ([Rep5]); the end of the C.W.A. ([CWA]); gold ([Gold]); Dizzy Dean ([Dean]); the dock workers ([Dock]); dust over New York ([Dust]); bread at eight cents ([Bread]); the months of "Anna Christie", "Dracula", "City Lights", "Frankenstein", "Tarzan", "I Am a Fugitive from a Chain Gang", "King Kong" and the first film with Astaire and Rogers ([Film31], [Film32], [Film33]).
+
+**Searched, and still in doubt:** the woman who pushed the gunman's arm at Miami (found only that she stood close to him); cold chicken and the timetable of the airline nurses; that Babe Ruth was "only counting"; a farm price of 25 cents for wheat in 1931 (33 cents was the average in Kansas, [KsW]); cotton at ten cents in September 1930 (5.57 cents in 1931 is confirmed for Texas, [CotT]); 35 cents for a hundred pounds picked (one memory without place or year); the exact months of "Duck Soup" and "It Happened One Night"; the wedding ring that could be kept in 1933 (jewelry was exempt); the death of Mr. Coolidge and Roosevelt's first talk on the radio, which no search result covered. They are said by people of the game or are harmless, nothing found contradicts them, and they stay.
+
+**Not searched:** the songs.
 
 **Invented:** all numbers for our own towns (musicians without work, Santa Clauses, wedding rings, jobs on the road), everything that people of the game say, and the Mayor of Joplin.
 
@@ -256,7 +262,7 @@ Work, smell, sound: cement, foundry, scrap iron, washing; cement dust, wood smok
 Work, smell, sound: cotton, dairy, melons; dust, cut hay, the gin; roosters, a blacksmith, one train in the morning and one in the evening (memory).
 
 ### Joplin
-1. **The Connor Hotel**, eight floors, at Fourth and Main ([Lords] names the corner; the height is from memory). Joplin people would look for it first.
+1. **The Connor Hotel**, eight floors, at Fourth and Main ([Lords] names the corner; [Conn] gives eight floors, others nine). Joplin people would look for it first.
 2. **The numbers of the streets run the wrong way.** First Street is in the north and Seventh in the south (memory). Ours begin in the south.
 3. **The House of Lords** was a real saloon and closed in 1920 or 1922 ([Lords]). The game keeps it open in secret. That is ours, and a pretty idea.
 4. **The hideout** is right in what matters: stone, two garages below ([Apt]). In truth it stood in a quiet new street at the southern edge, not in an alley downtown.
@@ -450,3 +456,63 @@ All ten are built since 31 December 2026 (docs/unreal/buildings.md, "Places of h
 [Cole]: https://en.wikipedia.org/wiki/Gibsland,_Louisiana
 [Cim]: https://en.wikipedia.org/wiki/Cimarron_County_Courthouse
 [Kil]: https://easttexasoilmuseum.kilgore.edu/history/
+[Marco]: https://thetexasunderground.blogspot.com/2015/10/bonnie-elizabeth-parker-1910-1934.html
+[AllB]: https://allthatsinteresting.com/bonnie-parker
+[Buick]: https://en.wikipedia.org/wiki/Buick_straight-8_engine
+[Toes]: https://grunge.com/740706/the-surprising-reason-clyde-barrow-lost-two-of-his-toes
+[EnA]: https://en-academic.com/dic.nsf/enwiki/42608
+[LRB]: https://www.lrb.co.uk/the-paper/v31/n17/bee-wilson/cloche-hats-and-perms
+[ODMP-D]: https://www.odmp.org/officer/3880-deputy-sheriff-malcolm-s-davis
+[Rev]: https://revolverguy.com/the-day-the-arkansas-state-police-fought-a-gun-battle-with-a-remnant-of-the-barrow-gang/
+[GA]: https://www.gunsandammo.com/editorial/remington-timeline-1934-guns-of-bonnie-clyde/248369
+[PCS]: https://www.plattesheriff.org/information/sheriff_s_office_history.php
+[SHS]: https://shsmo.org/our-missouri/summer-series-2023/part-4
+[Poem]: https://www.poemhunter.com/poem/the-trails-end-bonnies-story-of-bonnie-and-clyde/
+[ExL]: https://www.explorelouisiana.com/blog/bonnie-and-clyde-louisiana
+[TxB]: https://texasescapes.com/ClayCoppedge/Short-history-of-beer-in-Texas.htm
+[OkB]: https://en.wikipedia.org/wiki/Oklahoma_Beer_Act_of_1933_(US)
+[Conn]: https://www.hmdb.org/m.asp?m=34654
+[Pluto]: https://aas.org/posts/news/2017/02/month-astronomical-history-discovery-pluto
+[Shark]: https://boxrec.com/wiki/index.php/Jack_Sharkey
+[Carn]: https://boxrec.com/wiki/index.php/Primo_Carnera
+[Jones]: https://www.usga.org/articles/2013/05/looking-back1930-us-amateur-at-merion-21474856204.html
+[WS30]: https://www.baseball-reference.com/bullpen/1930_WS
+[WS31]: https://www.baseball-reference.com/bullpen/1931_World_Series
+[Ruth]: https://en.wikipedia.org/wiki/Babe_Ruth%27s_called_shot
+[WS33]: https://en.wikipedia.org/wiki/1933_World_Series
+[Post]: https://home.nps.gov/gate/learn/historyculture/wiley-post.htm
+[PostO]: https://www.okhistory.org/publications/enc/entry?entry=PO023
+[Church]: https://www.faa.gov/blog/clearedfortakeoff/ellen-churchs-bold-move
+[Smoot]: https://history.state.gov/milestones/1921-1936/protectionism
+[Nev]: https://www.upi.com/Archives/1931/03/20/Nevada-sets-record-for-liberality/4131521405348/
+[Long]: https://www.tsl.texas.gov/governors/personality/sterling-long-1.html
+[Steel]: https://paperspast.natlib.govt.nz/newspapers/NZH19310924.2.60
+[RFC]: https://www.federalreservehistory.org/essays/reconstruction-finance-corporation
+[LP]: https://en.wikipedia.org/wiki/1932_Winter_Olympics_medal_table
+[LPs]: https://www.adirondackexplorer.org/adirondacks-almanack/climate-change-and-the-winter-of-1932/
+[Edi]: https://presidency.ucsb.edu/documents/statement-national-tribute-thomas-alva-edison
+[BUS]: https://en.wikipedia.org/wiki/Bank_of_United_States
+[ArkB]: https://encyclopediaofarkansas.net/entries/banking-5000/
+[Gas]: https://www.fhwa.dot.gov/infrastructure/gastax.cfm
+[Chk]: https://ideas.repec.org/a/cup/jechis/v57y1997i04p859-878_01.html
+[Stamp]: https://postalmuseum.si.edu/us-domestic-letter-rates
+[Bonus]: https://www.nps.gov/articles/the-1932-bonus-army.htm
+[Ear]: https://airandspace.si.edu/stories/editorial/90-years-Earhart-solo-transatlantic-flight
+[FDR]: https://fdr.blogs.archives.gov/2012/09/06/found-in-the-archives-42
+[Zang]: https://en.wikipedia.org/wiki/Giuseppe_Zangara
+[GGB]: https://www.goldengate.org/bridge/history-research/bridge-construction/construction/
+[Mich]: https://newbagehot.yale.edu/node/435
+[Ursch]: https://www.okhistory.org/publications/enc/entry.php?entry=UR009
+[Arct]: https://www.chicagohistory.org/arcturus-and-art-deco-the-opening-of-the-1933-worlds-fair/
+[Rep5]: https://themobmuseum.org/blog/ninety-years-ago-today-prohibition-ended-at-232-p-m-pacific-time/
+[CWA]: https://fraser.stlouisfed.org/title/analysis-civil-works-program-statistics-8591/fulltext
+[Gold]: https://www.presidency.ucsb.edu/documents/white-house-statement-proclamation-2072
+[Dean]: https://sabr.org/bioproj/person/paul-dean/
+[Dock]: https://www.historylink.org/file/1391
+[Dust]: https://www.history.com/this-day-in-history/dust-storm-sweeps-from-great-plains-across-eastern-states
+[Bread]: https://stacker.com/business-economy/cost-goods-year-you-were-born
+[Film31]: https://www.the-numbers.com/movies/release-schedule/1931
+[Film32]: https://catalog.afi.com/Catalog/moviedetails/3938
+[Film33]: https://www.the-numbers.com/movies/release-schedule/1933
+[KsW]: https://www.kansashistory.gov/p/kansas-in-the-1930s/13202
+[CotT]: https://ageconsearch.umn.edu/record/364284/files/FarmProgramDataTX1932-1940.pdf

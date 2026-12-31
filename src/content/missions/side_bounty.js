@@ -447,12 +447,12 @@ const theCount={
      > dillinger: He's out. I know prisons, and nobody goes back into one. Why would he want to?
      > any
    moses_tate: Because of the other men. If one man in a squad runs, the warden punishes all of them. There are nineteen men in Reuben's squad, and he will not let them be beaten for him.
-   clyde: I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back.
+   clyde: I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back.
      > buck: I walked out of a Texas prison once, Moses, and my wife talked me into going back. So I understand him. But why are you asking us?
      > dillinger: I was in prison for nine years in Indiana, and even there we were afraid of Eastham. Why are you asking us?
      > floyd: I've done time myself, and men there said Eastham was the worst prison of all. Why are you asking us?
      > any: People say it's the worst prison in Texas. Why are you asking us?
-     > clyde: I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back.
+     > clyde: I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back.
    moses_tate: I am asking you because you know the way in. Will you drive him there tonight?
      > any: I am asking you because you can drive, and you are not afraid of the guards. Will you take him there tonight?
      > clyde: I am asking you because you know the way in. Will you drive him there tonight?`),

@@ -34,6 +34,9 @@ def tiled(path, layers, fallback, box=False, scalars=None, tints=None, phys=None
             loose = 0. if any(w in name for w in ('brick', 'board', 'plank', 'sidewalk', 'clap')) else 1.
             vectors[f'{letter} Tile'] = (size, loose, 1.)
             vectors[f'{letter} Tint'] = (tints or {}).get(letter, (1, 1, 1))
+        if road == 0:
+            # Blackland and grey-brown clay (10YR 6/3 of the soil charts, red to blue 2.2) instead of the 2.9 of the picture. As bright as before. Compare: BC.Look.Set RoadSoil 0.
+            vectors['SoilGain'] = (.95, 1.02, 1.22)
         for letter in 'BC'[:len(layers) - 1]:
             amounts[f'{letter} Amount'] = .35
         if road is not None:

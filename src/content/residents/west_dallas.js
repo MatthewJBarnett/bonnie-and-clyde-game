@@ -349,6 +349,7 @@ q I go to the station every day to meet the 10:05 train. I am waiting for my dau
 > gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so our people can climb on.
 ! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.
 ? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
++ enc_bull_turned A young man named Roy came through our camp. He was a railroad guard until he met you. He's looking for his father.
 
 mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|proud brave stubborn kind
 @ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a wrench she points with.

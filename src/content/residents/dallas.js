@@ -386,6 +386,7 @@ q June Hadley, whom I trained, works in the relief camp near Boise City. She wri
 > hollis_finch Doc Finch in Joplin treats outlaws in secret. When a wound is too bad for him, he sends the patient to me.
 ! lore trust:45 | I signed a death certificate for a miner who's still alive. The company was going to send him back down the mine, and it would have killed him. I've done that ten times now.
 ? item bandage 3 | The county has cut my supplies in half. Three packs of bandages would be enough for the river camp this week. Can you get them? | Thank you. That's enough until Sunday.
++ enc_vane_drank A Professor Dent came to the hospital with a burned throat. He says somebody made him drink his own medicine. I wish I could do that to all of them.
 
 knuckles_doyle|Knuckles Doyle|gangster|50|m|dallas_boxing|dallas_boxing|brave greedy loyal crooked
 @ Broken nose, cauliflower ears, cardigan, a towel around his neck.
@@ -517,6 +518,7 @@ q Every evening I write down who came to this hotel, and whom they met. I have d
 ? item pocket_watch 1 | My watch has stopped after nineteen years, and guests ask me for the time all day. Could you find me another pocket watch? | It loses one minute a day, but that will do very well. Thank you.
 + enc_raines_lake Mr. Raines had to walk home from the lake. He hasn't been drunk at my door since.
 + enc_raines_sorry I told my wife that Mr. Raines apologized to me. She made me tell it twice.
++ enc_saw_412 You helped them bring Leo down from the fourth floor. The gentleman in room 412 is all right. I had somebody sit with him that night.
 
 ellis_grover|Ellis Grover|man_town|60|m|dallas_guns|dallas_guns|greedy lawful nosy cautious
 @ Pear-shaped, leather apron, half-moon glasses, eight fingers.
@@ -650,6 +652,7 @@ q On Fridays I go home to my mother from one to two. Nobody watches the door the
 > dixie_rowe There is a dancer in Kilgore named Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back.
 ! robbery dallas_speakeasy overhear:dallas_boxing | On Friday nights Tiny leaves the door of the Blue Lantern from one to two to visit his mother. The bell under his foot is the only alarm, so during that hour there is none.
 ? item chocolates 1 | It is my mother's name day, and I have to work tonight. Could you buy some chocolates for her? Soft ones, please, because she has bad teeth. | She was very happy. She says you have to come to dinner.
++ enc_mob_paid The men in the green Packard say you've paid your bill. They won't come after you for that one again.
 
 ned_ferris|Ned Ferris|man_town|67|m|white_rock|white_rock|honest cautious superstitious talkative
 @ Leathery, canvas hat stuck with fishing flies, rolled trousers.

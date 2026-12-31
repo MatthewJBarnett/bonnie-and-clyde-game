@@ -60,6 +60,7 @@ q Inspectors measure the dust on Tuesdays. So every Tuesday company makes the wa
 ! lore search:joplin_saloon | In the band of Stan's hat, behind the sick list, is an X-ray of his own chest. It shows dust disease in both lungs. The date is two years ago.
 ? letter ruby_lamar | This is the list of men who will strike. Please take it to Ruby at the saloon, and don't let the police see it. | Ruby has the list, so forty men will know tonight. Thank you.
 + enc_bus_company I told the union what you asked me about the bus. A mechanic looked at the axle, and it had been sawed.
++ enc_four_walked The whole shift saw you bring those four men to the gate. The company had to write in its book that the roof came down.
 
 josef_nowak|Little Josef Nowak|worker|38|m|joplin_quarry|joplin_quarry|kind brave timid honest
 @ Five foot one, big forearms, no eyebrows left, moves as if somebody were asleep in the room.
@@ -427,6 +428,7 @@ b You love your man where everybody can see it. I used to be like that.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two cans? | Thank you. You will not pay for coffee here anymore.
 + enc_nora_called You paid for my telephone call. I still owe you a slice of pie.
 + enc_nora_look You said you'd look for my husband's truck. If you're ever on the old road, look under the sand.
++ enc_haskell_diner Ruth Haskell washes dishes here now. She hums while she works, and it's good to hear.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
 @ Ponytail, chewing gum, two pencils, notes in shorthand on her cuff.
@@ -543,6 +545,7 @@ k I'm not having a dance this Saturday. I don't feel like playing after what you
 w Stand on my right side. I can't hear you on the left.
 + enc_zeke_secret You stamped the beat for me on the road! You haven't told Cricket about my ears, have you?
 + enc_zeke_danced You're the folks who danced in the road! That was the best practice I ever had.
++ enc_bride_married I played at Verna Lusk's wedding. She was late. She said a stranger had to repair her tire.
 
 orval_stubbs|Orval Stubbs|deputy|50|m|stringtown_jail|stringtown_jail|lawful kind timid drunk
 @ Pear-shaped, slippers, a very large key ring, soup on the badge.

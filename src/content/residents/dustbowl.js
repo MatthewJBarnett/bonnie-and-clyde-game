@@ -61,6 +61,7 @@ b Sit here by me, Bonnie. There are no other young women around here to talk to.
 ! robbery boise_bank trust:30 | Mr. Crane keeps all the mortgage papers in the bank safe, with the cash. If somebody burned those papers, half the farmers in this county would be free of their debts.
 ! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written "too thin".
 ? item buttermilk 2 | There are nine small children at the relief camp, and the cow has stopped giving milk. Could you bring me two bottles of buttermilk? | They drank it all. Thank you. That will do them good.
++ enc_haskell_clock Old Mrs. Haskell wrote to me. She says that a stranger bought her clock and left it with her to look after. Was that you?
 
 silas_crane|Mr. Silas Crane|banker|58|m|boise_hotel|boise_bank|greedy lawful proud bitter|wealth=1
 @ Long, dry, black alpaca coat, galoshes over new shoes, a way of blowing dust off you before he speaks.
@@ -174,6 +175,7 @@ q Wes Tolliver flies over this camp every evening at six and tips his wings. He 
 > irene_voss Dr. Voss taught me nursing. In my first week she hit a surgeon with a clipboard, because he hadn't washed his hands.
 ! lore trust:40 | I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would take care of these people.
 ? item salve 2 | Everybody in this camp has blisters on their feet, and I've run out of salve. Could you bring me two tins? | Two tins for forty feet. I'll make it last. Thank you.
++ enc_haskell_camp The Haskells have the third tent. He mends stoves for everybody, and she helps me with the sick.
 
 wes_tolliver|Wes Tolliver|worker|32|m|boise_hotel|enid_airfield|brave greedy kind drunk
 @ Oil-spotted scarf, sunburnt goggle marks, a leather jacket with somebody else's squadron on it, always looks slightly up.

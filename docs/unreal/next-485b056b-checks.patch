@@ -99,7 +99,7 @@ index 9e68d8c..67395cd 100755
  echo; cat "$OUT/send_back.txt"
  [ "$(count failed)" = 0 ] && [ "$(count 'not run')" = 0 ]
 diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
-index ebb2c35..c6252f5 100644
+index ebb2c35..eb2f919 100644
 --- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
 +++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
 @@ -6,7 +6,9 @@
@@ -120,16 +120,23 @@ index ebb2c35..c6252f5 100644
  #include "Components/StaticMeshComponent.h"
  #include "CollisionShape.h"
  #include "Camera/PlayerCameraManager.h"
-@@ -63,6 +66,8 @@ namespace BCNextCheck
+@@ -63,6 +66,15 @@ namespace BCNextCheck
  {
  	const FName LawReason = TEXT("next_check");
  	const FName Store = TEXT("grapevine_store");
 +	/** Whoever is hit by a bullet or a car lies no further off than this, cm. */
 +	constexpr double FarthestFall = 1200.0;
++
++	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
++	bool IsLying(const APawn& Person)
++	{
++		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
++		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
++	}
  
  	FString Folder()
  	{
-@@ -176,8 +181,8 @@ double FBCNextCheck::LimitOf(FName Step)
+@@ -176,8 +188,8 @@ double FBCNextCheck::LimitOf(FName Step)
  	}
  	if (Step == TEXT("runover"))
  	{
@@ -140,7 +147,7 @@ index ebb2c35..c6252f5 100644
  	}
  	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
  }
-@@ -206,7 +211,9 @@ bool FBCNextCheck::Tick()
+@@ -206,7 +218,9 @@ bool FBCNextCheck::Tick()
  	if (!bBegun)
  	{
  		bBegun = true;
@@ -151,7 +158,7 @@ index ebb2c35..c6252f5 100644
  		Part = 0;
  		Count = 0;
  		for (double& One : Measured)
-@@ -227,7 +234,7 @@ bool FBCNextCheck::Tick()
+@@ -227,7 +241,7 @@ bool FBCNextCheck::Tick()
  	if (bNeedsGame && !bReady)
  	{
  		// Not on the account of the step: a world may have to be opened first.
@@ -160,7 +167,7 @@ index ebb2c35..c6252f5 100644
  		{
  			bReady = true;
  			StepSince = PartSince = Now;
-@@ -253,8 +260,8 @@ bool FBCNextCheck::Tick()
+@@ -253,8 +267,8 @@ bool FBCNextCheck::Tick()
  	}
  	AllUp();
  	Strip.Reset();
@@ -171,7 +178,7 @@ index ebb2c35..c6252f5 100644
  	{
  		FScreenshotRequest::RequestScreenshot(BCNextCheck::Folder() / FString::Printf(TEXT("%s_%s.png"), *Step.ToString(), Result == EResult::Yes ? TEXT("yes") : TEXT("NO")), true, false);
  	}
-@@ -456,6 +463,183 @@ bool FBCNextCheck::IsReady()
+@@ -456,6 +470,183 @@ bool FBCNextCheck::IsReady()
  	return Now - StepSince > 1.0 && FMath::Abs(Me()->GetVelocity().Z) < 10.0;
  }
  
@@ -355,7 +362,7 @@ index ebb2c35..c6252f5 100644
  // ---------------------------------------------------------------- the steps
  
  FBCNextCheck::EResult FBCNextCheck::Title()
-@@ -644,11 +828,82 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
+@@ -644,11 +835,82 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
  		if (Clip < Before)
  		{
  			AllUp();
@@ -440,6 +447,20 @@ index ebb2c35..c6252f5 100644
  	return EResult::Going;
  }
  
+@@ -778,13 +1040,6 @@ namespace BCNextCheck
+ 	/** So many who stand in the way are tried at each speed, one after another; of the other kinds one. */
+ 	constexpr int32 RunRounds = 4;
+ 	const TCHAR* const RunKinds[] = { TEXT("standing"), TEXT("sitting"), TEXT("in a scene"), TEXT("of the crowd") };
+-
+-	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
+-	bool IsLying(const APawn& Person)
+-	{
+-		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
+-		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
+-	}
+ }
+ 
+ namespace BCNextCheck
 @@ -999,6 +1254,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
  			{
  				MaxFPS->Set(60.f, ECVF_SetByCode);
@@ -616,12 +637,12 @@ index ebb2c35..c6252f5 100644
 -		if (T() > 1.0)
 +		LookAt(Thing.IsValid() ? Thing->GetActorLocation() + FVector(0.0, 0.0, 80.0) : Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
 +		if (T() > 0.4)
- 		{
--			Key(EKeys::E, T() < 1.2);
++		{
 +			Moment();
 +		}
 +		if (T() > 0.6)
-+		{
+ 		{
+-			Key(EKeys::E, T() < 1.2);
 +			Key(EKeys::W, true);
  		}
  		if (Mine->Money > Before)
@@ -631,7 +652,7 @@ index ebb2c35..c6252f5 100644
  			AllUp();
  			Arms->SetHolstered(true);
  			return EResult::Yes;
-@@ -1639,6 +1946,10 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
+@@ -1639,13 +1946,17 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
  		Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 9000.0);
  		Motor = Cast<IBCVehicleInterface>(Car.Get());
  		Clerk = FindStranger(9000.0);
@@ -642,7 +663,49 @@ index ebb2c35..c6252f5 100644
  		if (!Motor || !Clerk.IsValid())
  		{
  			Note = Motor ? TEXT("nobody is there who could sit in the car") : TEXT("no empty car within 90 m");
-@@ -1675,6 +1986,10 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
+ 			return T() > 20.0 ? EResult::No : EResult::Going;
+ 		}
+-		Motor->TryEnter(Clerk.Get(), 0);
+ 		Note = TEXT("nobody can be put at the wheel");
++		Count = 0;
+ 		Next();
+ 	}
+ 	else if (!Motor)
+@@ -1663,7 +1974,32 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
+ 			Note = TEXT("E does not get the driver out");
+ 			Next();
+ 		}
+-		else if (T() > 15.0)
++		else if (Count < 6 && T() > Count + 0.2 && Clerk.IsValid() && !Motor->GetOccupant(0))
++		{
++			// Nobody gets in from across the street: beside the door first. Tried once a second.
++			++Count;
++			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
++			FVector Feet = Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0;
++			BCMissionWorld::HasFloor(World(), Feet);
++			Clerk->TeleportTo(Feet + FVector(0.0, 0.0, 95.0), (Car->GetActorLocation() - Feet).GetSafeNormal2D().Rotation(), false, true);
++			Motor->TryEnter(Clerk.Get(), 0);
++		}
++		else if (Count == 6 && T() > 9.0)
++		{
++			// Then a car that comes with its driver.
++			++Count;
++			IBCAIService* People = IBCAIService::Get(World());
++			FTransform Road;
++			FBCAISpawn One;
++			One.Seed = 7301;
++			One.bPersistent = false;
++			if (APawn* Other = People && People->FindRoadPoint(Me()->GetActorLocation() + Me()->GetActorForwardVector() * 1500.0, 6000.f, Road) ? People->SpawnDrivenVehicle(TEXT("ford_model_a"), Road, One) : nullptr)
++			{
++				Car = Other;
++				Clerk = Cast<IBCVehicleInterface>(Other) ? Cast<IBCVehicleInterface>(Other)->GetOccupant(0) : nullptr;
++			}
++		}
++		else if (T() > 16.0)
+ 		{
+ 			return EResult::No;
+ 		}
+@@ -1675,6 +2011,10 @@ FBCNextCheck::EResult FBCNextCheck::Jack()
  		{
  			Key(EKeys::E, T() < 1.35);
  		}
@@ -653,7 +716,7 @@ index ebb2c35..c6252f5 100644
  		if (Motor->GetOccupant(0) == Me() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
  		{
  			AllUp();
-@@ -1741,6 +2056,10 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
+@@ -1741,6 +2081,10 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
  	}
  	else if (Part == 3)
  	{
@@ -664,7 +727,7 @@ index ebb2c35..c6252f5 100644
  		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0 && !bWait)
  		{
  			Count = 1;
-@@ -1882,6 +2201,10 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
+@@ -1882,6 +2226,10 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
  	}
  	else if (Part == 2)
  	{
@@ -675,7 +738,7 @@ index ebb2c35..c6252f5 100644
  		if (BCTestMap::IsTownGame(World()) && Body->GetCondition() == EBCCondition::Able && T() > 3.0 && Law->GetHeat(Mine) < 1.f)
  		{
  			AllUp();
-@@ -2089,6 +2412,10 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
+@@ -2089,6 +2437,10 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
  			Arms->SetHolstered(false);
  		}
  	}
@@ -686,7 +749,7 @@ index ebb2c35..c6252f5 100644
  	else if (Part == 1 && T() > 1.5)
  	{
  		if (Judge(TEXT("with a gun in the hand"), true, false))
-@@ -2200,7 +2527,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
+@@ -2200,7 +2552,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
  		{
  			Key(EKeys::Escape, false);
  		}
@@ -744,7 +807,7 @@ index 0f7b88a..0c65540 100644
  	/** For each speed: how many who stood there were tried, and how many were run over. */
  	int32 RunTried[3] = {};
 diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
-index 966911c..49786c1 100644
+index 966911c..3c3051d 100644
 --- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
 +++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheckTalk.cpp
 @@ -6,6 +6,7 @@
@@ -755,7 +818,33 @@ index 966911c..49786c1 100644
  #include "BCMissionRun.h"
  #include "BCMissionsComponent.h"
  #include "Engine/Engine.h"
-@@ -281,6 +282,7 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
+@@ -122,6 +123,11 @@ APawn* FBCNextCheck::FindSpeaker() const
+ 		{
+ 			continue;
+ 		}
++		if (TalkKind != 4 && (Person->GetPersonId() == TEXT("knuckles_doyle") || Person->GetPersonName().Contains(TEXT("Doyle"))))
++		{
++			// E at him begins the job, and then his words are on the screen in every talk after it.
++			continue;
++		}
+ 		const bool bResident = Life && Life->IsResident(Person->GetPersonId());
+ 		const bool bRight = TalkKind == 0 ? bResident && Person->GetAIRole() != EBCAIRole::Police : TalkKind == 1 ? !bResident && Person->GetAIRole() == EBCAIRole::Civilian && Person->GetFaction() == EBCAIFaction::Civilian
+ 			: TalkKind == 2 ? Person->GetAIRole() == EBCAIRole::Police : TalkKind == 3 ? Person->GetAIRole() == EBCAIRole::Companion : Person->GetPersonName().Contains(TEXT("Doyle"));
+@@ -186,6 +192,13 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
+ 
+ 	if (Part == 0)
+ 	{
++		if (TalkKind < 4 && Work && Run)
++		{
++			// A job goes on that nobody wanted. Its words would lie over those of the others.
++			Work->RunUIAction(Player(), TEXT("mission.quit"), Run->MissionId, 0);
++			PartSince = FPlatformTime::Seconds();
++			return EResult::Going;
++		}
+ 		if (TalkTimes == 0 && T() < 0.2)
+ 		{
+ 			Arms->SetHolstered(true);
+@@ -281,6 +294,7 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
  	}
  	else if (Part == 3 && T() > 0.7)
  	{
@@ -763,7 +852,7 @@ index 966911c..49786c1 100644
  		const FString Page = bPage ? PageText() : FString();
  		const FString Words = Spoken(*Screen);
  		const FVector To = (Me()->GetActorLocation() - Other->GetActorLocation()).GetSafeNormal2D();
-@@ -435,7 +437,13 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
+@@ -435,7 +449,13 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
  	}
  	else if (Part == 21)
  	{
@@ -779,10 +868,27 @@ index 966911c..49786c1 100644
  			const FString Page = PageText();
  			Tell(TEXT("  question. Screen: ") + Page);
 diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
-index c4b4b68..7f97f83 100644
+index c4b4b68..53d8049 100644
 --- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
 +++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
-@@ -843,6 +843,11 @@ void FBCSliceBot::TickMission()
+@@ -707,7 +707,15 @@ void FBCSliceBot::TickOffer()
+ 	const AActor* Giver = Offer ? Offer->Giver.Get() : nullptr;
+ 	if (Part == 0)
+ 	{
+-		if ((Giver && Offer->Refusal.IsEmpty()) || T > 30.0)
++		if (Offer && !Giver && T > 1.0 && Clock() - Moved > 8.0)
++		{
++			// Whoever offers a job is made when somebody comes within 140 m. The mark leads there; the test goes at once.
++			FVector Place = Offer->Position;
++			float Yaw = 0.f;
++			BCMissionWorld::Ground(World(), Place, EBCPlaceSlot::Open, Yaw, false);
++			MoveAll(Place + FVector(300.0, 300.0, 0.0), Place);
++		}
++		if ((Giver && Offer->Refusal.IsEmpty()) || T > 45.0)
+ 		{
+ 			Say(Offer != nullptr, TEXT("the job is offered"));
+ 			Say(Giver != nullptr, TEXT("the one who offers it is there ") + (Offer ? Offer->Refusal : FString()));
+@@ -843,6 +851,11 @@ void FBCSliceBot::TickMission()
  		return;
  	}
  	Play(*Now, *Def);

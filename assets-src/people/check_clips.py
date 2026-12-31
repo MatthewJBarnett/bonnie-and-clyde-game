@@ -213,10 +213,10 @@ if __name__ == '__main__':
     print(f'{len(C) if not o.only else len(o.only.split(","))} clips, {len(B)} bodies: {len(bad)} of {len(best)} measures over their limit, in {len({r[1] for r in bad})} clips'); print('\n| Clip | Measured | Limit | What | Second | Body |\n|---|---|---|---|---|---|')
     for r in bad[:o.worst]: print(f'| {r[1]} | {r[3]:.1f} | {most(r[1], r[2]):.0f} | {WHAT[r[2]]} | {r[4]:.2f} | {r[5]} |')
     if o.cast:
-        print('\n| Person | Eye bone off, mm | Eye not covered in a blink | From the seat to the top of head and hat, driving, cm |\n|---|---|---|---|'); need = {}
+        print('\n| Person | Eye bone off, mm | Eye not covered in a blink | From the seat to the top of the head, with the hat, driving, cm |\n|---|---|---|---|'); need, bare = {}, {}
         for n, b in B:
-            P, M, T = clip(C.get('drive', C['sit']), b); v = np.concatenate([b.skin[k][0] @ M[0, b.ix[k]].T + P[0, b.ix[k]] for k in ('head', 'hat') if k in b.skin]); need[n] = (v[:, 1].max() - P[0, b.ix['hips'], 1]) * 100; e = eyes(tops[n][0], b); f = lambda i, w: ' '.join('-' if x[i] is None else w % x[i] for x in e)
-            print(f'| {n} | {f(0, "%.1f")} | {" ".join("-" if x[1] is None else "%d%%" % round(100 * x[1]) for x in e)} | {need[n]:.0f} |')
+            P, M, T = clip(C.get('drive', C['sit']), b); up = lambda k: ((b.skin[k][0] @ M[0, b.ix[k]].T + P[0, b.ix[k]])[:, 1].max() - P[0, b.ix['hips'], 1]) * 100; bare[n] = up('head'); need[n] = max(bare[n], up('hat') if 'hat' in b.skin else 0); e = eyes(tops[n][0], b); f = lambda i, w: ' '.join('-' if x[i] is None else w % x[i] for x in e)
+            print(f'| {n} | {f(0, "%.1f")} | {" ".join("-" if x[1] is None else "%d%%" % round(100 * x[1]) for x in e)} | {bare[n]:.0f}, {need[n]:.0f} |')
         room = {k: v for k, v in roofs(root).items() if v}; print('\nRoofs lower than the hats, cm of hat in the metal: ' + ('; '.join(f'{k} ({v:.0f} cm): ' + ', '.join(f'{n} {need[n] - v:.0f}' for n in need if need[n] > v) for k, v in room.items() if max(need.values()) > v) or 'none') + f'. {len(room)} cars with a roof.')
     if o.csv: open(o.csv, 'w').write('clip,measure,value,limit,second,body\n' + ''.join(f'{r[1]},{r[2]},{r[3]:.2f},{most(r[1], r[2])},{r[4]},{r[5]}\n' for r in sorted(rows, key=lambda r: -r[0])))
     if o.strict and any(r[0] > 2 for r in top): sys.exit(1)

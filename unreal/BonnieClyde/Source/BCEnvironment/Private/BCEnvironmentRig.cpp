@@ -33,6 +33,22 @@
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarSunStep(TEXT("bc.Sun.Step"), 0.f, TEXT("Degrees the sun and the moon may run ahead of their light. 0: the light turns in every frame, and every shadow of the town is drawn anew in every frame. 0.1: two or three times a second, in between the shadows are kept. ")
+		TEXT("With a step r.Shadow.Virtual.ResolutionLodBiasDirectional must be the same as ...DirectionalMoving, or shadows get sharper and softer in turns."), ECVF_Default);
+	TAutoConsoleVariable<int32> CVarShelterDry(TEXT("bc.Shelter.Dry"), 1, TEXT("1: while nothing falls and nothing is wet the map of the roofs is made anew after 55 m and not after 35."), ECVF_Default);
+
+	/** Keeps a light where it is until it is a step behind. Low in the sky shadows are long and run fast, so there the steps are smaller. True when it has to be turned. */
+	bool TurnLight(FVector& Held, const FVector& Wanted, bool bCut)
+	{
+		const double Step = CVarSunStep.GetValueOnGameThread() * FMath::Clamp(FMath::Abs(Wanted.Z) / 0.35, 0.3, 1.0);
+		if (!bCut && Step > 0.0 && !Held.IsNearlyZero() && FVector::DistSquared(Held, Wanted) < FMath::Square(FMath::DegreesToRadians(Step)))
+		{
+			return false;
+		}
+		Held = Wanted;
+		return true;
+	}
+
 	const TCHAR* const AssetFolder = TEXT("/Game/Generated/Environment/");
 	/** Lux of the sun outside the air at the mean distance. */
 	constexpr double SolarLux = 133100.0;
@@ -611,7 +627,10 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	SetScalar(TEXT("SkyGain"), SkyGain);
 
 	// ---- sun
-	SunLight->SetWorldRotation((-Sky.Sun).Rotation());
+	if (TurnLight(HeldSun, Sky.Sun, Scene.bCut))
+	{
+		SunLight->SetWorldRotation((-Sky.Sun).Rotation());
+	}
 	SunLight->SetIntensity(static_cast<float>(SolarLux / (Sky.SunDistance * Sky.SunDistance) * Left.Beam * (Quality.bCloudShadows ? 1.0 : ThroughCloud)));
 	const bool bSunUp = Sky.SunAltitude > -0.9;
 	if (static_cast<bool>(SunLight->CastShadows) != bSunUp)
@@ -634,7 +653,10 @@ void ABCEnvironmentRig::DrawSunAndSky(const FScene& Scene)
 	}
 	else if (MoonFade > 0.0)
 	{
-		MoonLight->SetWorldRotation((-Sky.Moon).Rotation());
+		if (TurnLight(HeldMoon, Sky.Moon, Scene.bCut))
+		{
+			MoonLight->SetWorldRotation((-Sky.Moon).Rotation());
+		}
 		MoonLight->SetIntensity(static_cast<float>(MoonNow));
 	}
 
@@ -1013,8 +1035,9 @@ void ABCEnvironmentRig::DrawShelter(const FScene& Scene)
 	const FBCAir& Air = Scene.Weather.Air;
 	// Roofs do not move; what changes under rain is parked cars and open doors.
 	const bool bFalling = Air[EBCAir::Rain] + Air[EBCAir::Snowfall] > 0.02;
+	const bool bDry = CVarShelterDry.GetValueOnGameThread() != 0 && !bFalling && Scene.Wet < 0.02 && Scene.Snow < 0.02;
 	ShelterAge += Scene.DeltaSeconds;
-	const bool bMoved = FMath::Square(Scene.Camera.X - ShelterCentre.X) + FMath::Square(Scene.Camera.Y - ShelterCentre.Y) > FMath::Square(3500.0) || FMath::Abs(Scene.Camera.Z - ShelterCentre.Z) > 4000.0;
+	const bool bMoved = FMath::Square(Scene.Camera.X - ShelterCentre.X) + FMath::Square(Scene.Camera.Y - ShelterCentre.Y) > FMath::Square(bDry ? 5500.0 : 3500.0) || FMath::Abs(Scene.Camera.Z - ShelterCentre.Z) > 4000.0;
 	if (bMoved || ShelterAge > (bFalling ? 5.f : 30.f))
 	{
 		// Whole pixels, so that edges do not crawl.

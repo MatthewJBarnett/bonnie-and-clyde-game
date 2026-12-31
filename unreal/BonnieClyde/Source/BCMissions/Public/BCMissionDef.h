@@ -348,6 +348,8 @@ struct FBCMissionDef
 	/** Offered by itself as soon as it can be. */
 	bool bAuto = false;
 	bool bEncounter = false;
+	/** A scene, not a job: over as soon as it ends, without a result page, and not in the journal. */
+	bool bQuiet = false;
 	int32 Order = 0;
 
 	bool bHasGiver = false;

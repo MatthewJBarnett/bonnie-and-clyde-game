@@ -1198,7 +1198,7 @@ void ABCMissionRun::Pass()
 	Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
 	SetPhase(EBCRunPhase::Passed);
 	Raise(TEXT("BC.Event.Mission.Passed"), MissionId, Seconds);
-	if (Def->bEncounter)
+	if (Def->bEncounter || Def->bQuiet)
 	{
 		Finish(true);
 	}

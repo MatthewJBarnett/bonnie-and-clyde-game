@@ -4,6 +4,7 @@
 #include "BCBallistics.h"
 #include "BCCombatAbilities.h"
 #include "BCCombatComponent.h"
+#include "BCFeel.h"
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatSubsystem.h"
 #include "BCCombatTags.h"
@@ -416,6 +417,9 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 		AssistTarget = nullptr;
 		return Look;
 	}
+	// Asked every frame while the player aims with a stick: a pause means that the gun has just come up.
+	AssistSince = Now() - AssistAsked > 0.2 ? Now() : AssistSince;
+	AssistAsked = Now();
 	FVector Eye;
 	FRotator View;
 	Player->GetPlayerViewPoint(Eye, View);
@@ -466,20 +470,21 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 
 	const float Close = 1.f - BestAngle / Cone;
 	// Looking around slows down near a target,
-	FRotator Result = Look * (1.f - (bAimed ? 0.45f : 0.25f) * Close);
+	FRotator Result = Look * (1.f - (bAimed ? 0.5f : 0.25f) * Close);
 	// and while the player is already moving the stick or walking, the view leans towards it.
 	const bool bActive = !Look.IsNearlyZero(0.001f) || GetOwner()->GetVelocity().SizeSquared2D() > 2500.0;
-	if (bAimed && bActive)
+	// The gun comes up onto somebody who is nearly in the middle; after a quarter of a second only a gentle hand stays.
+	const bool bNew = Now() - AssistSince < 0.25;
+	if (bAimed && (bActive || bNew))
 	{
 		const FRotator Off = ((BestPoint - Eye).Rotation() - View).GetNormalized();
-		const bool bNew = AssistTarget.Get() != Best->GetOwner();
-		const float Pull = (bNew ? 9.f : 4.f) * Close * DeltaSeconds;
+		const float Pull = (bNew ? 24.f : 6.f * Close) * DeltaSeconds;
 		Result.Yaw += FMath::Clamp(static_cast<float>(Off.Yaw), -Pull, Pull);
 		Result.Pitch += FMath::Clamp(static_cast<float>(Off.Pitch), -Pull * 0.6f, Pull * 0.6f);
 	}
 	AssistTarget = Best->GetOwner();
 	// 50 on the settings page is what is worked out above, 100 twice as much, 0 nothing.
 	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player);
-	const float Wanted = FMath::Clamp((UI ? UI->GetSetting(TEXT("input.aim_assist"), 50.f) : 50.f) / 50.f, 0.f, 2.f);
+	const float Wanted = BCFeel::Get(BCFeel::AimAssist) * FMath::Clamp((UI ? UI->GetSetting(TEXT("input.aim_assist"), 50.f) : 50.f) / 50.f, 0.f, 2.f);
 	return Look + (Result - Look) * Wanted;
 }

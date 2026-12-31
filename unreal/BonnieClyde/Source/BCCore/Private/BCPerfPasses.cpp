@@ -11,8 +11,14 @@
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
 #include "Containers/Ticker.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
+#include "Engine/SkinnedAsset.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -26,6 +32,8 @@
 #include "Misc/Paths.h"
 #include "RHI.h"
 #include "RHIGlobals.h"
+#include "UnrealClient.h"
+#include "UObject/UObjectIterator.h"
 
 namespace BCPerfPasses
 {
@@ -55,6 +63,8 @@ namespace BCPerfPasses
 		const TCHAR* Name;
 		/** name=value|name=value. A name with a blank in front of its value instead is a command. */
 		const TCHAR* Set;
+		/** Seconds until it has taken effect, where that takes longer than usual. */
+		double Settle = 0.0;
 	};
 
 	const FTest Tests[] = {
@@ -90,8 +100,31 @@ namespace BCPerfPasses
 		{ TEXT("save 7: simpler TSR history"), TEXT("r.TSR.History.UpdateQuality=2") },
 		{ TEXT("save 8: 55 percent drawn"), TEXT("r.ScreenPercentage=55") },
 		{ TEXT("save 1 to 7 together"), TEXT("r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2|r.Lumen.ScreenProbeGather.TracingOctahedronResolution=6|r.Lumen.Reflections.DownsampleFactor=2|r.Shadow.Virtual.ResolutionLodBiasDirectional=-0.5|r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=-0.5|r.Shadow.Virtual.SMRT.RayCountDirectional=4|r.RayTracing.Geometry.SkeletalMeshes.LODBias=1|r.TSR.History.UpdateQuality=2") },
+		// Prepared for 60 pictures a second, not switched on yet: docs/unreal/performance.md, section 13. "BC.Perf.Passes next" measures only these.
+		{ TEXT("next 0: all sun shadows anew, clock or not"), TEXT("r.Shadow.Virtual.Cache.ForceInvalidateDirectional=1") },
+		{ TEXT("next 0: the sun moves, every frame"), TEXT("BC.TimeScale 60|bc.Sun.Step=0") },
+		{ TEXT("next 1: the sun moves in steps of 0.1 degrees"), TEXT("BC.TimeScale 60|bc.Sun.Step=0.1|r.Shadow.Virtual.ResolutionLodBiasDirectional=-1.0") },
+		{ TEXT("next 2: grass shadows only within 30 m"), TEXT("bc.GroundCover.ShadowDistance=30"), 3.0 },
+		{ TEXT("next 3: grass shadows from 60 cm height"), TEXT("bc.GroundCover.ShadowHeight=60"), 3.0 },
+		{ TEXT("next 4: grass to 80 m"), TEXT("bc.GroundCover.Distance=80"), 4.0 },
+		{ TEXT("next 5: no glass, people, grass in coarse pages"), TEXT("r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0") },
+		{ TEXT("next 6: no shadows of tiny things"), TEXT("r.Shadow.RadiusThreshold=0.03") },
+		{ TEXT("next 7: people one level simpler"), TEXT("r.SkeletalMeshLODBias=1") },
+		{ TEXT("next 8: full people only half as far"), TEXT("bc.AI.FullRadius=0.5"), 5.0 },
+		{ TEXT("next 9: people not in the rays"), TEXT("r.RayTracing.Geometry.SkeletalMeshes=0") },
+		{ TEXT("next 10: houses not in the rays"), TEXT("r.RayTracing.Geometry.InstancedStaticMeshes=0") },
+		{ TEXT("next 11: rays end at 80 m"), TEXT("r.RayTracing.Culling.Radius=8000|r.RayTracing.Culling.Angle=3") },
+		{ TEXT("next 12: ray shapes built beside the picture"), TEXT("r.RayTracing.AsyncBuild=1") },
+		{ TEXT("next 13: Nanite pieces of 1.4 pixels"), TEXT("r.Nanite.MaxPixelsPerEdge=1.4") },
+		{ TEXT("next 14 (5.9): sun shadows at 70 percent"), TEXT("r.Shadow.Virtual.ProjectionResolutionScale=0.7") },
+		{ TEXT("next 15 (5.9): sun shadows beside the picture"), TEXT("r.Shadow.Virtual.AsyncProjection=1") },
 	};
 	constexpr int32 NumTests = UE_ARRAY_COUNT(Tests);
+
+	bool IsNext(const FTest& Test)
+	{
+		return FCString::Strncmp(Test.Name, TEXT("next"), 4) == 0;
+	}
 	constexpr double SettleTest = 1.5;
 	constexpr double MeasureTest = 2.0;
 	/** Shaders are compiled the first time that something is seen. */
@@ -105,6 +138,10 @@ namespace BCPerfPasses
 	{
 		double Frame = 0.0;
 		double Gpu = 0.0;
+		/** The threads, smoothed by the engine. */
+		double Game = 0.0;
+		double Render = 0.0;
+		double Rhi = 0.0;
 	};
 
 	struct FRun
@@ -126,6 +163,8 @@ namespace BCPerfPasses
 		int32 Test = 0;
 		bool bQuit = false;
 		bool bTestsToo = true;
+		bool bOnlyNext = false;
+		bool bUnit = false;
 	};
 
 	TSharedPtr<FRun> Active;
@@ -158,6 +197,90 @@ namespace BCPerfPasses
 	{
 		UE_LOG(LogBC, Display, TEXT("BC.Perf: %s"), *Line);
 		Run.Report += Line + LINE_TERMINATOR;
+	}
+
+	/** Frame, chip and threads now. */
+	FCost Read(const FRun& Run);
+
+	/** What is drawn in the ordinary way, without Nanite: each of these costs the render thread, once for the picture and once more for every shadow. */
+	void TellDraws(FRun& Run, const UWorld* World)
+	{
+		struct FKind
+		{
+			int32 Components = 0;
+			int32 Sections = 0;
+			int64 Instances = 0;
+			int64 Triangles = 0;
+			int32 Shadows = 0;
+		};
+		TMap<FString, FKind> Kinds;
+		FKind All;
+		int32 Nanite = 0;
+		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+		{
+			const UPrimitiveComponent* Part = *It;
+			if (Part->GetWorld() != World || !Part->IsRegistered() || !Part->WasRecentlyRendered(0.5f))
+			{
+				continue;
+			}
+			FString Name;
+			FKind One;
+			One.Components = 1;
+			One.Instances = 1;
+			One.Shadows = Part->CastShadow ? 1 : 0;
+			if (const UStaticMeshComponent* Static = Cast<UStaticMeshComponent>(Part))
+			{
+				const UStaticMesh* Mesh = Static->GetStaticMesh();
+				if (!Mesh || !Static->IsVisible())
+				{
+					continue;
+				}
+				if (Mesh->HasValidNaniteData())
+				{
+					++Nanite;
+					continue;
+				}
+				const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(Static);
+				One.Instances = Many ? Many->GetInstanceCount() : 1;
+				One.Sections = Mesh->GetNumSections(0);
+				One.Triangles = One.Instances * Mesh->GetNumTriangles(0);
+				Name = Mesh->GetName();
+			}
+			else if (const USkinnedMeshComponent* Skinned = Cast<USkinnedMeshComponent>(Part))
+			{
+				const USkinnedAsset* Mesh = Skinned->GetSkinnedAsset();
+				if (!Mesh || !Skinned->IsVisible())
+				{
+					continue;
+				}
+				One.Sections = Skinned->GetNumMaterials();
+				Name = FString::Printf(TEXT("%s, level %d"), *Mesh->GetName(), Skinned->GetPredictedLODLevel());
+			}
+			else
+			{
+				Name = Part->GetClass()->GetName();
+			}
+			FKind& Kind = Kinds.FindOrAdd(Name);
+			for (FKind* Sum : { &Kind, &All })
+			{
+				Sum->Components += One.Components;
+				Sum->Sections += One.Sections;
+				Sum->Instances += One.Instances;
+				Sum->Triangles += One.Triangles;
+				Sum->Shadows += One.Shadows;
+			}
+		}
+		Tell(Run, FString::Printf(TEXT("drawn: %d components with Nanite; without: %d components, %d sections, %lld instances, %d with shadows"), Nanite, All.Components, All.Sections, All.Instances, All.Shadows));
+		Kinds.ValueSort([](const FKind& A, const FKind& B) { return A.Sections > B.Sections; });
+		int32 Left = 18;
+		for (const TPair<FString, FKind>& Pair : Kinds)
+		{
+			if (--Left < 0)
+			{
+				break;
+			}
+			Tell(Run, FString::Printf(TEXT("    %4d sections in %4d components, %7lld instances, %8.2f million triangles at full detail, %4d with shadows: %s"), Pair.Value.Sections, Pair.Value.Components, Pair.Value.Instances, Pair.Value.Triangles / 1.0e6, Pair.Value.Shadows, *Pair.Key));
+		}
 	}
 
 	void PutBack(FRun& Run, UWorld* World)
@@ -213,6 +336,10 @@ namespace BCPerfPasses
 		if (UWorld* World = Done->World.Get())
 		{
 			PutBack(*Done, World);
+			if (Done->bUnit)
+			{
+				Execute(World, TEXT("stat unit"));
+			}
 			Execute(World, TEXT("BC.TimeScale 60"));
 			Execute(World, TEXT("BC.Weather auto"));
 			APlayerController* Player = World->GetFirstPlayerController();
@@ -243,6 +370,20 @@ namespace BCPerfPasses
 		}
 		Values.Sort();
 		return Values[Values.Num() / 2];
+	}
+
+	FCost Read(const FRun& Run)
+	{
+		FCost Cost;
+		Cost.Frame = Median(Run.Frames);
+		Cost.Gpu = Median(Run.Gpu);
+		if (const FStatUnitData* Unit = GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetStatUnitData() : nullptr)
+		{
+			Cost.Game = Unit->GameThreadTime;
+			Cost.Render = Unit->RenderThreadTime;
+			Cost.Rhi = Unit->RHITTime;
+		}
+		return Cost;
 	}
 
 	void Enter(FRun& Run, EStage Stage)
@@ -331,6 +472,9 @@ namespace BCPerfPasses
 		Assign(TEXT("r.ProfileGPU.Screenshot"), TEXT("0"));
 		Assign(TEXT("r.ProfileGPU.ThresholdPercent"), TEXT("0.7"));
 		Execute(World, TEXT("DisableAllScreenMessages"));
+		// The engine works out the times of its threads only while this is on the screen.
+		Execute(World, TEXT("stat unit"));
+		Run.bUnit = true;
 
 		int32 Width = 0;
 		int32 Height = 0;
@@ -388,10 +532,14 @@ namespace BCPerfPasses
 		const TCHAR* Name = Run.Stops[Run.Stop] == INDEX_NONE ? TEXT("here") : Places[Run.Stops[Run.Stop]].Name;
 		const auto Next = [&Run, World, Player, Camera]()
 		{
+			while (Run.bOnlyNext && Run.Test < NumTests && !IsNext(Tests[Run.Test]))
+			{
+				++Run.Test;
+			}
 			if (Run.bTestsToo && Run.Test < NumTests)
 			{
 				// Measured again before every fourth test: a computer that gets warm must not look like a saving.
-				Enter(Run, Run.Test % 4 == 0 ? EStage::Reference : EStage::Prepare);
+				Enter(Run, Run.Test % 4 == 0 || Run.Reference.Frame <= 0.0 ? EStage::Reference : EStage::Prepare);
 			}
 			else
 			{
@@ -404,6 +552,7 @@ namespace BCPerfPasses
 			if (InStage > SettlePlace)
 			{
 				Run.Test = 0;
+				Run.Reference = FCost();
 				Execute(World, TEXT("CsvProfile Start"));
 				Enter(Run, EStage::Record);
 			}
@@ -415,6 +564,9 @@ namespace BCPerfPasses
 				TArray<float> Sorted = Run.Frames;
 				Sorted.Sort();
 				Tell(Run, FString::Printf(TEXT("== %s: frame %.1f ms, GPU %.1f, slowest frame %.0f, %d frames"), Name, Median(Run.Frames), Median(Run.Gpu), Sorted.Num() ? Sorted.Last() : 0.f, Sorted.Num()));
+				const FCost Threads = Read(Run);
+				Tell(Run, FString::Printf(TEXT("threads: game %.1f ms, render %.1f, RHI %.1f"), Threads.Game, Threads.Render, Threads.Rhi));
+				TellDraws(Run, World);
 				UE_LOG(LogBC, Display, TEXT("BC.Perf: PROFILE BEGIN %s"), Name);
 				Execute(World, TEXT("ProfileGPU"));
 				Execute(World, TEXT("dumpticks enabled grouped"));
@@ -436,8 +588,8 @@ namespace BCPerfPasses
 			}
 			else if (InStage > SettleTest + MeasureTest)
 			{
-				Run.Reference = { Median(Run.Frames), Median(Run.Gpu) };
-				Tell(Run, FString::Printf(TEXT("%-8s %-40s frame %5.1f  GPU %5.1f"), Name, TEXT("as it is"), Run.Reference.Frame, Run.Reference.Gpu));
+				Run.Reference = Read(Run);
+				Tell(Run, FString::Printf(TEXT("%-8s %-48s frame %5.1f  GPU %5.1f  game %5.1f  render %5.1f  RHI %5.1f"), Name, TEXT("as it is"), Run.Reference.Frame, Run.Reference.Gpu, Run.Reference.Game, Run.Reference.Render, Run.Reference.Rhi));
 				Enter(Run, EStage::Prepare);
 			}
 			break;
@@ -452,16 +604,20 @@ namespace BCPerfPasses
 			break;
 		}
 		case EStage::Measure:
-			if (InStage < SettleTest)
+			if (InStage < FMath::Max(SettleTest, Tests[Run.Test].Settle))
 			{
 				Run.Frames.Reset();
 				Run.Gpu.Reset();
 			}
-			else if (InStage > SettleTest + MeasureTest)
+			else if (InStage > FMath::Max(SettleTest, Tests[Run.Test].Settle) + MeasureTest)
 			{
-				const FCost Cost = { Median(Run.Frames), Median(Run.Gpu) };
-				Tell(Run, FString::Printf(TEXT("%-8s %-40s frame %5.1f  GPU %5.1f  saves GPU %5.1f, frame %5.1f"), Name, Tests[Run.Test].Name, Cost.Frame, Cost.Gpu, Run.Reference.Gpu - Cost.Gpu, Run.Reference.Frame - Cost.Frame));
+				const FCost Cost = Read(Run);
+				const FCost& Was = Run.Reference;
+				Tell(Run, FString::Printf(TEXT("%-8s %-48s frame %5.1f  GPU %5.1f  saves: frame %5.1f, GPU %5.1f, game %5.1f, render %5.1f, RHI %5.1f"), Name, Tests[Run.Test].Name, Cost.Frame, Cost.Gpu,
+					Was.Frame - Cost.Frame, Was.Gpu - Cost.Gpu, Was.Game - Cost.Game, Was.Render - Cost.Render, Was.Rhi - Cost.Rhi));
 				PutBack(Run, World);
+				// Grass and people come back as slowly as they went; the next reference would still see them on their way.
+				Run.Reference = Tests[Run.Test].Settle > 0.0 ? FCost() : Run.Reference;
 				++Run.Test;
 				Next();
 			}
@@ -488,6 +644,7 @@ namespace BCPerfPasses
 			{
 				Active->bTestsToo = false;
 			}
+			Active->bOnlyNext |= Word == TEXT("next");
 			if (Word == TEXT("here"))
 			{
 				Active->Stops.Add(INDEX_NONE);
@@ -508,7 +665,7 @@ namespace BCPerfPasses
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 	}
 
-	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night here> <quick> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
+	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night here> <quick or next> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 }
 
 #endif

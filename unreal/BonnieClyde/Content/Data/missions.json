@@ -1,5 +1,270 @@
 [
  {
+  "id": "gv_opening",
+  "title": "Grapevine, Texas",
+  "kind": "side",
+  "theme": "opening",
+  "date": "27 November 1933",
+  "giver": null,
+  "quiet": true,
+  "requires": {
+   "missions": [],
+   "flags": {},
+   "afterDay": 636
+  },
+  "blurb": "Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.",
+  "stages": [
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": -715,
+        "z": 56,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        -0.2,
+        6,
+        15
+       ],
+       "look": {
+        "x": -660,
+        "z": 41,
+        "ref": [
+         "front",
+         "grapevine_store",
+         0,
+         -1
+        ],
+        "dy": 3
+       },
+       "fov": 46,
+       "move": [
+        5,
+        -2,
+        -1.9
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "Radio announcer",
+        "Good morning, Texas. It's Monday, November 27th, 1933. One in four American workers has no job."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "player"
+       },
+       "from": [
+        -4.2,
+        1.5,
+        0.5
+       ],
+       "look": {
+        "spawn": "player"
+       },
+       "fov": 46,
+       "move": [
+        0.5,
+        0,
+        -0.1
+       ]
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "clyde",
+        "I'm Clyde Barrow. The police in Dallas arrest me every time I find a job, so now I rob stores.",
+        {
+         "bonnie": "I'm Bonnie Parker. I was a waitress until the cafe closed. Now I rob stores to make a living.",
+         "buck": "I'm Buck Barrow. I've been in prison for stealing, so nobody in Texas will hire me.",
+         "blanche": "I'm Blanche Barrow. My husband Buck is a thief, and the police are looking for me too.",
+         "dillinger": "I'm John Dillinger. I was in prison for nine years because I robbed a grocery store.",
+         "floyd": "I'm Charley Floyd. My family lost its farm in Oklahoma, so I started to steal.",
+         "nelson": "I'm George Nelson. I've stolen cars since I was a boy. Now I want to make real money.",
+         "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
+         "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
+         "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
+        }
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "player"
+       },
+       "from": [
+        -3.6,
+        1.65,
+        -2.5
+       ],
+       "look": {
+        "spawn": "player"
+       },
+       "fov": 46,
+       "move": [
+        0.3,
+        0,
+        0.4
+       ]
+      },
+      "dur": 3,
+      "lines": [
+       [
+        "bonnie",
+        "I'm Bonnie Parker. I was a waitress until the cafe closed. Now I rob stores to make a living.",
+        {
+         "if": {
+          "party": 2
+         },
+         "clyde": "I'm Clyde Barrow. The police in Dallas arrest me every time I find a job, so now I rob stores.",
+         "buck": "I'm Buck Barrow. I've been in prison for stealing, so nobody in Texas will hire me.",
+         "blanche": "I'm Blanche Barrow. My husband Buck is a thief, and the police are looking for me too.",
+         "dillinger": "I'm John Dillinger. I was in prison for nine years because I robbed a grocery store.",
+         "floyd": "I'm Charley Floyd. My family lost its farm in Oklahoma, so I started to steal.",
+         "nelson": "I'm George Nelson. I've stolen cars since I was a boy. Now I want to make real money.",
+         "kelly": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
+         "ma_barker": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
+         "st_clair": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me."
+        }
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": -715,
+        "z": 56,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        6.8,
+        1.9,
+        14.1
+       ],
+       "look": {
+        "x": -715,
+        "z": 56,
+        "ref": [
+         "front",
+         "grapevine_bank",
+         0,
+         -1
+        ],
+        "dy": 2
+       },
+       "fov": 40,
+       "move": [
+        -3.9,
+        -0.2,
+        -4.1
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "clyde",
+        "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
+        {
+         "any": true
+        }
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": -212,
+        "z": 776,
+        "ref": [
+         "front",
+         "dallas_boxing",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        -13,
+        2.2,
+        7
+       ],
+       "look": {
+        "x": -212,
+        "z": 776,
+        "ref": [
+         "front",
+         "dallas_boxing",
+         0,
+         -1
+        ],
+        "dy": 2
+       },
+       "fov": 42,
+       "move": [
+        3,
+        -0.2,
+        -4
+       ]
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "bonnie",
+        "Knuckles runs a boxing gym in Dallas. Let's take the Ford and go and see him.",
+        {
+         "any": true
+        }
+       ]
+      ]
+     }
+    ],
+    "music": "town",
+    "place": [
+     {
+      "key": "player",
+      "at": {
+       "spawn": "player"
+      },
+      "face": {
+       "spawn": "player",
+       "dx": -5
+      }
+     },
+     {
+      "key": "partner",
+      "at": {
+       "spawn": "player",
+       "dz": -0.95
+      },
+      "face": {
+       "spawn": "player",
+       "dx": -5
+      }
+     }
+    ]
+   }
+  ],
+  "rewards": {
+   "money": 0
+  }
+ },
+ {
   "id": "bk_grapevine",
   "title": "Lunch",
   "kind": "side",

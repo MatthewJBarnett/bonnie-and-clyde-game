@@ -353,6 +353,8 @@ private:
 		bool bWasWanted = false;
 		/** The small game: in which world the two opening lines were said, and how many of them. */
 		TWeakObjectPtr<const UWorld> Told;
+		/** Seconds of play in this world, for the opening scene of Grapevine to begin before anything else is said. */
+		float Played = 0.f;
 		int32 Lines = 0;
 	};
 	FFirstSteps First;

@@ -160,7 +160,10 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 		Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("failed"), 0.f, Run);
 		break;
 	case EBCRunPhase::Passed:
-		Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("passed"), 0.f, Run);
+		if (!Def->bQuiet)
+		{
+			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("passed"), 0.f, Run);
+		}
 		break;
 	case EBCRunPhase::Over:
 		if (UI)
@@ -412,6 +415,10 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 	const ABCMissionRun* Run = FindRunOf(StateOf(Player));
 	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
 	{
+		if (Def->bQuiet)
+		{
+			continue;
+		}
 		const FBCMissionRecord* Record = FindRecord(Def->Id);
 		const bool bActive = Run && Run->MissionId == Def->Id;
 		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def->Id; });

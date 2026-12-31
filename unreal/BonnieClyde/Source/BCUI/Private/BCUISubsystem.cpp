@@ -1348,6 +1348,12 @@ FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 
 void UBCUISubsystem::OnHit(bool bKilled, bool bHead, bool bVehicle)
 {
+	// Heard at any distance, but not for every bullet of a burst.
+	const UBCAudioServiceBase* Known = UBCAudioServiceBase::Get(GetPlayWorld());
+	if (UBCAudioServiceBase* Audio = const_cast<UBCAudioServiceBase*>(Known); Audio && (bKilled || bHead || Hud.HitAge > 0.09f))
+	{
+		Audio->PlayFlat(bVehicle ? FName(TEXT("impact_metal")) : FName(TEXT("impact_flesh")), bKilled ? 0.7f : 0.4f, bKilled ? 0.85f : 1.1f);
+	}
 	Hud.HitAge = 0.f;
 	Hud.bHitKill = bKilled;
 	Hud.bHitHead = bHead;

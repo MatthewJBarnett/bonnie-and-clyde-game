@@ -68,15 +68,19 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerSpecial();
 	UFUNCTION(Server, Unreliable) void ServerSeatView(uint8 Yaw, uint8 Pitch);
 
-	/** Degrees for each unit of mouse movement. */
-	UPROPERTY(Config) float MouseSensitivity = 2.f;
+	/** Degrees for each step of the mouse: at 800 steps an inch 19 cm of table are one full turn. */
+	UPROPERTY(Config) float MouseSensitivity = 0.06f;
 	/** Degrees a second at full stick. */
-	UPROPERTY(Config) float StickSensitivity = 165.f;
+	UPROPERTY(Config) float StickSensitivity = 185.f;
 	UPROPERTY(Config) bool bInvertPitch = false;
 
 private:
 	void OnMove(const FInputActionValue& Value);
 	void OnLook(const FInputActionValue& Value);
+	/** Seconds of full stick, 0 to 1; the last look came from a stick; there was one in this frame. */
+	float StickHeld = 0.f;
+	bool bStickLooks = false;
+	bool bLookedThisFrame = false;
 	void OnWalkStart() { bWalking = true; }
 	void OnWalkStop() { bWalking = false; }
 	void OnSprintStart() { bSprintHeld = !bSprintToggles || !bSprintHeld; }

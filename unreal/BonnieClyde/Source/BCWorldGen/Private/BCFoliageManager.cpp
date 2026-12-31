@@ -24,6 +24,8 @@ namespace
 {
 	TAutoConsoleVariable<float> CVarGroundDistance(TEXT("bc.GroundCover.Distance"), 90.f, TEXT("Metres round the camera that grow grass, crops and litter."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarGroundDensity(TEXT("bc.GroundCover.Density"), 1.f, TEXT("Share of the grass, crops and litter that is made, 0 to 1. foliage.DensityScale is applied on top."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarShadowHeight(TEXT("bc.GroundCover.ShadowHeight"), 35.f, TEXT("Centimetres a plant of the ground must stand up to cast a shadow."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarShadowDistance(TEXT("bc.GroundCover.ShadowDistance"), 300.f, TEXT("Metres round the camera within which grass and crops cast shadows."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarWindDistance(TEXT("bc.Trees.WindDistance"), 140.f, TEXT("Metres from the camera within which trees move in the wind."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarBudget(TEXT("bc.Foliage.BudgetMs"), 1.5f, TEXT("Milliseconds a frame for making plants."), ECVF_Scalability);
 
@@ -1139,7 +1141,7 @@ UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMes
 	// A static component only takes a new mesh while it is not registered.
 	Component->SetStaticMesh(Mesh);
 	// Litter and short grass lie in the shade of nothing: only plants that stand up cast a shadow worth its price.
-	Component->SetCastShadow(Mesh->GetBoundingBox().Max.Z > 35.0);
+	Component->SetCastShadow(Mesh->GetBoundingBox().Max.Z > CVarShadowHeight.GetValueOnGameThread());
 	Component->RegisterComponent();
 	return Component;
 }
@@ -1158,6 +1160,8 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		return Distance > Radius ? 0.f : Density * (Distance < Radius * 0.4 ? 1.f : Distance < Radius * 0.7 ? 0.55f : 0.25f);
 	};
 
+	const float ShadowHeight = CVarShadowHeight.GetValueOnGameThread();
+	const double ShadowReach = CVarShadowDistance.GetValueOnGameThread() * 100.0;
 	for (auto It = GroundCells.CreateIterator(); It; ++It)
 	{
 		const double Distance = ClosestToSquare(Cameras, It.Key(), GroundCell);
@@ -1177,6 +1181,21 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			continue;
 		}
 		Cell.Wanted = Share(Distance);
+		// A tenth of slack, because each change makes the drawn things of the cell anew.
+		const float Tall = Distance < ShadowReach * (Cell.ShadowFrom < 1.0e6f ? 1.1 : 1.0) ? ShadowHeight : 1.0e6f;
+		if (Cell.bReady && Cell.Built > 0.f && Tall != Cell.ShadowFrom)
+		{
+			Cell.ShadowFrom = Tall;
+			for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Weak : Cell.Components)
+			{
+				UInstancedStaticMeshComponent* Component = Weak.Get();
+				if (Component && Component->GetStaticMesh())
+				{
+					// Does nothing when it is so already.
+					Component->SetCastShadow(Component->GetStaticMesh()->GetBoundingBox().Max.Z > Tall);
+				}
+			}
+		}
 	}
 
 	// New cells, the closest first, a few at a time.

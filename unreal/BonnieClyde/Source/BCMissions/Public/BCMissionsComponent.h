@@ -189,6 +189,8 @@ private:
 	void UpdateOffers();
 	void UpdateGivers();
 	void UpdateChapter();
+	/** The small game of Grapevine: its first scene, once, in a new game. */
+	void UpdateOpening();
 	void UpdateLeftovers();
 	void UpdateCrews();
 	void AddPlayerComponents();
@@ -222,6 +224,8 @@ private:
 	int32 LastSerial = 0;
 	double NextSecond = 0.0;
 	double ChapterReady = 0.0;
+	/** Seen, or not wanted: a saved game. */
+	bool bOpeningSettled = false;
 	FName Postponed;
 	double PostponedUntil = 0.0;
 	bool bPostponedForHour = false;

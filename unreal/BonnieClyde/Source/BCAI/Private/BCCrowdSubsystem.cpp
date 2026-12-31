@@ -1062,8 +1062,8 @@ void UBCCrowdSubsystem::UpdatePromotions()
 	{
 		// Look ahead of a moving player.
 		const FVector Focus = Player.Position + Player.Velocity * 1.1;
-		const float Radius = Settings.PromoteRadius + FMath::Min(static_cast<float>(Player.Velocity.Size2D()) * 0.5f, 900.f);
-		int32 Mine = People->CountFromCrowdNear(Player.Position, Settings.DemoteRadius);
+		const float Radius = Settings.PromoteRadius * UBCAISettings::GetFullRadius() + FMath::Min(static_cast<float>(Player.Velocity.Size2D()) * 0.5f, 900.f);
+		int32 Mine = People->CountFromCrowdNear(Player.Position, Settings.DemoteRadius * UBCAISettings::GetFullRadius());
 		TArray<int32> Near;
 		FindNear(Focus, Radius, Near);
 		// At most one each time: spawning is the dear part.

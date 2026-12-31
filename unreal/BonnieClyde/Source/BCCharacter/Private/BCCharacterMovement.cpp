@@ -837,8 +837,10 @@ void UBCCharacterMovement::PhysCover(float DeltaTime)
 	float Along = FMath::Clamp(static_cast<float>(FVector::DotProduct(Acceleration, Right)) / MaxAccel, -1.f, 1.f);
 	const float Away = static_cast<float>(FVector::DotProduct(Acceleration, Normal)) / MaxAccel;
 
-	State.PullTime = Away > 0.7f && !bWantsAim ? State.PullTime + DeltaTime : 0.f;
-	if (State.PullTime > 0.22f)
+	State.PullTime = Away > 0.6f && !bWantsAim ? State.PullTime + DeltaTime : 0.f;
+	// Whoever runs wants to be gone, also past the end of the wall.
+	const bool bRuns = bWantsSprint && !bWantsAim && (Away > 0.2f || (Along > 0.6f && State.bOpenRight) || (Along < -0.6f && State.bOpenLeft));
+	if (State.PullTime > 0.14f || bRuns)
 	{
 		if (CharacterOwner->IsLocallyControlled())
 		{
@@ -892,9 +894,9 @@ void UBCCharacterMovement::PhysCover(float DeltaTime)
 			State.CoverSide = State.bOpenLeft && !State.bOpenRight ? -1 : 1;
 		}
 		const bool bCanPop = bWantsAim && !State.bLowCover && (State.CoverSide > 0 ? State.bOpenRight : State.bOpenLeft);
-		State.Pop = FMath::FInterpConstantTo(State.Pop, bCanPop ? 1.f : 0.f, DeltaTime, 4.5f);
+		State.Pop = FMath::FInterpConstantTo(State.Pop, bCanPop ? 1.f : 0.f, DeltaTime, 6.f);
 		const FVector Target = State.CoverOrigin + Right * (State.CoverSide * 62.f * FMath::SmoothStep(0.f, 1.f, State.Pop));
-		Delta = FVector(Target.X - Location.X, Target.Y - Location.Y, 0.f).GetClampedToMaxSize(420.f * DeltaTime);
+		Delta = FVector(Target.X - Location.X, Target.Y - Location.Y, 0.f).GetClampedToMaxSize(560.f * DeltaTime);
 	}
 	else
 	{

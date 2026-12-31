@@ -2,6 +2,7 @@
 
 #include "BCAppearanceComponent.h"
 #include "BCCharacter.h"
+#include "BCFeel.h"
 #include "BCPlayerController.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -128,11 +129,13 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 	Lens = View.FOV;
 
 	// Recoil settles by itself; shaking is noise that dies away.
-	Recoil *= FMath::Exp(-7.f * DeltaTime);
+	Recoil *= FMath::Exp(-11.f * DeltaTime);
 	Shake = FMath::Max(0.f, Shake - DeltaTime * 1.7f);
 	const float Power = Shake * Shake;
-	View.Rotation.Pitch += Recoil.X + Power * 3.2f * FMath::PerlinNoise1D(Clock * 21.f);
-	View.Rotation.Yaw += Recoil.Y + Power * 3.2f * FMath::PerlinNoise1D(Clock * 23.f + 100.f);
+	// Bullets follow the camera: while aiming it rolls and hardly turns, or every blow would throw the shot.
+	const float Throw = FMath::Lerp(3.2f, 0.9f, Aim);
+	View.Rotation.Pitch += Recoil.X + Power * Throw * FMath::PerlinNoise1D(Clock * 21.f);
+	View.Rotation.Yaw += Recoil.Y + Power * Throw * FMath::PerlinNoise1D(Clock * 23.f + 100.f);
 	View.Rotation.Roll += Power * 2.4f * FMath::PerlinNoise1D(Clock * 19.f + 200.f);
 
 	Sweep(DeltaTime, View);
@@ -153,7 +156,7 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 	const bool bSwim = Movement.IsBCMode(EBCMoveMode::Swim);
 	const bool bCover = Movement.IsBCMode(EBCMoveMode::Cover);
 
-	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(bAiming ? 14.f : 10.f, DeltaTime));
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(bAiming ? 18.f / FMath::Max(0.1f, BCFeel::Get(BCFeel::AimTime)) : 12.f, DeltaTime));
 	Sprint = FMath::Lerp(Sprint, Movement.State.bSprinting ? 1.f : 0.f, Follow(4.f, DeltaTime));
 
 	// In cover the camera looks past the open side.

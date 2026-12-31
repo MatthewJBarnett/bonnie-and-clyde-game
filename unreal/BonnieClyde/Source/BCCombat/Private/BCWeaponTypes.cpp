@@ -66,16 +66,16 @@ namespace
 		T.Add(Melee(TEXT("bat"), TEXT("Ash bat"), 30.f, 170.f, 60.f, 0.78f, 0.27f, 3.6f, 0.85f, true));
 		T.Last().bLong = true;
 		{
-			FBCWeaponDef W = Gun(TEXT("revolver"), TEXT(".38 revolver"), EBCAmmo::Cal38, EBCReloadStyle::Rounds, 36.f, 0.36f, 6, 2.9f);
-			W.ReloadEach = 0.36f; W.Spread = 0.7f; W.Bloom = 0.8f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f; W.Range = 14000.f;
+			FBCWeaponDef W = Gun(TEXT("revolver"), TEXT(".38 revolver"), EBCAmmo::Cal38, EBCReloadStyle::Rounds, 40.f, 0.36f, 6, 2.9f);
+			W.ReloadEach = 0.36f; W.Spread = 0.5f; W.Bloom = 0.7f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f; W.Range = 14000.f;
 			W.KickUp = 1.7f; W.KickSide = 0.45f; W.Hands = 1; W.bCarHands = true; W.Casing = 0; W.MaxReserve = 120;
 			W.BurstMin = 1; W.BurstMax = 3; W.PauseMin = 0.7f; W.PauseMax = 1.5f; W.MuzzleSpeed = 260.f;
 			W.Muzzle = FVector(20.7f, 0.f, 5.2f); W.Eject = FVector(3.6f, 0.f, 4.f);
 			T.Add(W);
 		}
 		{
-			FBCWeaponDef W = Gun(TEXT("colt45"), TEXT("Colt .45 automatic"), EBCAmmo::Cal45, EBCReloadStyle::Magazine, 40.f, 0.19f, 7, 1.65f);
-			W.Spread = 0.85f; W.Bloom = 0.95f; W.FalloffStart = 2000.f; W.FalloffHalf = 7000.f; W.Range = 13000.f; W.Penetration = 7.f;
+			FBCWeaponDef W = Gun(TEXT("colt45"), TEXT("Colt .45 automatic"), EBCAmmo::Cal45, EBCReloadStyle::Magazine, 42.f, 0.19f, 7, 1.65f);
+			W.Spread = 0.6f; W.Bloom = 0.7f; W.BloomMax = 2.4f; W.FalloffStart = 2000.f; W.FalloffHalf = 7000.f; W.Range = 13000.f; W.Penetration = 7.f;
 			W.KickUp = 2.f; W.KickSide = 0.7f; W.Hands = 1; W.bCarHands = true; W.MaxReserve = 400;
 			W.BurstMin = 2; W.BurstMax = 4; W.PauseMin = 0.7f; W.PauseMax = 1.5f; W.MuzzleSpeed = 253.f;
 			W.Muzzle = FVector(16.6f, 0.f, 6.4f); W.Eject = FVector(4.5f, 1.2f, 7.f);
@@ -98,7 +98,7 @@ namespace
 			T.Add(W);
 		}
 		{
-			FBCWeaponDef W = Gun(TEXT("rifle"), TEXT("Springfield rifle"), EBCAmmo::Cal3006, EBCReloadStyle::Clip, 88.f, 1.15f, 5, 2.3f);
+			FBCWeaponDef W = Gun(TEXT("rifle"), TEXT("Springfield rifle"), EBCAmmo::Cal3006, EBCReloadStyle::Clip, 100.f, 1.15f, 5, 2.3f);
 			W.bCycled = true; W.Spread = 0.1f; W.Bloom = 1.6f; W.BloomMax = 2.2f; W.FalloffStart = 14000.f; W.FalloffHalf = 42000.f; W.Range = 50000.f;
 			W.Penetration = 62.f; W.KickUp = 3.1f; W.KickSide = 0.7f; W.AimZoom = 1.25f; W.Push = 2.f; W.Noise = 420.f; W.MaxReserve = 240; W.bLong = true;
 			W.Casing = 2; W.BurstMin = 1; W.BurstMax = 1; W.PauseMin = 1.3f; W.PauseMax = 2.4f; W.AiRange = 12000.f; W.MuzzleSpeed = 820.f;
@@ -107,16 +107,16 @@ namespace
 		}
 		{
 			FBCWeaponDef W = Gun(TEXT("bar"), TEXT("Browning automatic rifle"), EBCAmmo::Cal3006, EBCReloadStyle::Magazine, 46.f, 0.115f, 20, 2.4f);
-			W.bAutomatic = true; W.Spread = 0.42f; W.Bloom = 0.34f; W.BloomMax = 2.7f; W.FalloffStart = 9000.f; W.FalloffHalf = 30000.f; W.Range = 45000.f;
-			W.Penetration = 52.f; W.KickUp = 1.35f; W.KickSide = 0.7f; W.Push = 1.3f; W.Noise = 420.f; W.MaxReserve = 240; W.bLong = true;
+			W.bAutomatic = true; W.Spread = 0.42f; W.Bloom = 0.16f; W.BloomMax = 1.4f; W.FalloffStart = 9000.f; W.FalloffHalf = 30000.f; W.Range = 45000.f;
+			W.Penetration = 52.f; W.KickUp = 1.2f; W.KickSide = 0.55f; W.Push = 1.3f; W.Noise = 420.f; W.MaxReserve = 240; W.bLong = true;
 			W.Casing = 2; W.BurstMin = 3; W.BurstMax = 6; W.PauseMin = 0.9f; W.PauseMax = 1.8f; W.AiRange = 9000.f; W.MuzzleSpeed = 805.f;
 			W.Muzzle = FVector(82.5f, 0.f, 6.2f); W.Eject = FVector(13.8f, 1.7f, 6.6f); W.LeftHand = FVector(32.6f, 0.f, 1.6f);
 			T.Add(W);
 		}
 		{
-			FBCWeaponDef W = Gun(TEXT("thompson"), TEXT("Thompson sub-machine gun"), EBCAmmo::Cal45, EBCReloadStyle::Magazine, 21.f, 0.08f, 50, 2.9f);
-			W.bAutomatic = true; W.Spread = 0.95f; W.Bloom = 0.24f; W.BloomMax = 3.4f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f;
-			W.KickUp = 0.72f; W.KickSide = 0.57f; W.Noise = 260.f; W.MaxReserve = 400; W.bLong = true; W.bCarHands = true;
+			FBCWeaponDef W = Gun(TEXT("thompson"), TEXT("Thompson sub-machine gun"), EBCAmmo::Cal45, EBCReloadStyle::Magazine, 24.f, 0.08f, 50, 2.9f);
+			W.bAutomatic = true; W.Spread = 0.8f; W.Bloom = 0.1f; W.BloomMax = 1.3f; W.FalloffStart = 2200.f; W.FalloffHalf = 7500.f;
+			W.KickUp = 0.6f; W.KickSide = 0.45f; W.Noise = 260.f; W.MaxReserve = 400; W.bLong = true; W.bCarHands = true;
 			W.BurstMin = 4; W.BurstMax = 9; W.PauseMin = 0.8f; W.PauseMax = 1.6f; W.AiRange = 4800.f; W.MuzzleSpeed = 285.f;
 			W.Muzzle = FVector(45.3f, 0.f, 7.2f); W.Eject = FVector(12.8f, 1.8f, 8.f); W.LeftHand = FVector(26.8f, 0.f, 1.f);
 			T.Add(W);
@@ -194,7 +194,7 @@ FBCWeaponDef FBCWeapons::Tuned(uint8 Index, uint8 Mods, float MagazineScale)
 	{
 		W.Clip = 20;
 		W.Reload = 1.5f;
-		W.Spread = 0.85f;
+		W.Spread = 0.7f;
 	}
 	if ((Mods & BCWeaponMod::Telescope) && W.Id == Rifle)
 	{

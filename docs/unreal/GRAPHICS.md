@@ -124,6 +124,28 @@ The test yard had the same fault (limit 15.6 where 14.2 is right) and the engine
 
 To see it: build (one C++ file, `BCEnvironmentRig.cpp`), then the steps `materials`, `environment`, art (vehicles and brick pieces come again by themselves), `world_buildings`, `slice`.
 
+## Ten differences from a photograph
+Judged by the pictures of 30 December (round eleven code; noon, road, seams, glass, clouds and night have fixes since that no picture shows yet), against what photographs of Texas main streets of the thirties show, and against the standard of large open-world games. In the order in which a player sees them.
+1. **Light at noon**: a stop too dark, navy sky. *Fixed, not seen.*
+2. **The road**: a flat smear. Photographs show pale tracks, a dark oily middle, stones along the edge. *Fixed, not seen.*
+3. **Houses stand on the ground like boxes on a table**: no soil on the foot of the wall, no shade. *Done here: `Contact`.*
+4. **A wall is the same from end to end.** Forty summers of sun and rain are not. *Done here: `WallAge`.*
+5. **Skin is wax** as soon as one steps back. *Done here: `Pores`.*
+6. **Air has no depth**: hills are as clear as the bank. *Below.*
+7. **Trees are one green** with one brightness. *Below.*
+8. **Windows are black holes by day** and even yellow panels at night. *Below.*
+9. **Streets are empty of small things and of people who stand well**: papers, crates, a dog, hips and hands. Not a matter of light: dressing plan, animation.
+10. **Clothes and hair**: no folds that follow the arm, hair with a hard edge. Meshes: cast and people artists.
+
+Compare while playing: `BC.Look.Set Contact 0`, `BC.Look.Set WallAge 0`, `BC.Look.Set Pores 0` (1 is on). Costs are estimates for 2560x1440 on the M5 Max; measure with `BC.Look`.
+
+| Change | How | Cost, estimate | Proof |
+|---|---|---|---|
+| `Contact` | Kit and Layered ask the global distance field, 60 cm in front of the surface, how near the next thing is. Free wall: 60. At the ground and in corners: less. There soil and shade | 0.1 to 0.25 ms | `art/wall_age_before_after.jpg`, foot of the wall. The field is coarse: the edge may wobble by 20 cm |
+| `WallAge` | patterns of 17 and 59 m now count height too (they ran from top to bottom before), broad runs of rain, bleaching on the south side | 0.05 ms | same picture, below |
+| `Pores` | a pore is 0.04 mm in our picture and a pixel of a portrait 0.5 mm, so mipmaps left 8% of the relief. The same skin once more, 3.6 times as large; what is still too small becomes roughness | 0.03 ms in a portrait | `art/skin_relief_before_after.jpg`, 0.56 mm a pixel, without the engine's scattering, which will soften it |
+| Puddles in ruts | wheel tracks fill first and dry last | none | reckoned only |
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

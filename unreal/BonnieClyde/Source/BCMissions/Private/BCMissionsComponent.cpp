@@ -775,6 +775,7 @@ void UBCMissionsComponent::ServerSecond()
 	UpdateLeftovers();
 	UpdateOffers();
 	UpdateGivers();
+	UpdateOpening();
 	UpdateChapter();
 	UpdateWait();
 	PayWeapons();
@@ -1383,6 +1384,53 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 	return StartMission(Id, Player);
 }
 
+void UBCMissionsComponent::UpdateOpening()
+{
+	static const FName Opening = TEXT("gv_opening");
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (bOpeningSettled || !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting)
+	{
+		return;
+	}
+	const FBCMissionDef* Def = GetLibrary().Find(Opening);
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (!Def || !Done.IsEmpty() || !Resuming.IsEmpty() || !State)
+	{
+		bOpeningSettled = true;
+		return;
+	}
+	const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr;
+	if (Screen && Screen->GetPage() != EBCUIPage::None)
+	{
+		// The host is still choosing who to be. ChapterReady was last pushed on by the title page: a moment for the next page to open.
+		ChapterReady = FMath::Max(ChapterReady, Now + 1.0);
+		return;
+	}
+	if (Now < ChapterReady)
+	{
+		return;
+	}
+	for (APlayerState* Player : State->PlayerArray)
+	{
+		const APawn* Person = Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr;
+		if (!Person || !BCMissionWorld::IsAble(Person))
+		{
+			continue;
+		}
+		if (BCMissionWorld::HeatOf(Player) >= 1.f || FindRunOf(Player))
+		{
+			// The game has begun without it.
+			bOpeningSettled = true;
+			return;
+		}
+		if (StartMission(Opening, Player))
+		{
+			bOpeningSettled = true;
+			return;
+		}
+	}
+}
+
 void UBCMissionsComponent::UpdateChapter()
 {
 	const bool bSlice = BCTestMap::IsSlice(GetWorld());
@@ -1789,6 +1837,7 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 		return bValue;
 	};
 
+	bOpeningSettled = true;
 	const TSharedPtr<FJsonObject>* Child = nullptr;
 	Flags.Reset();
 	if (Root->TryGetObjectField(TEXT("state"), Child))

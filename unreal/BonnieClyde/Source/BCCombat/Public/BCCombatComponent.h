@@ -301,10 +301,17 @@ private:
 	double NextShot = 0.0;
 	FVector2D RecoilWaiting = FVector2D::ZeroVector;
 	FVector2D RecoilApplied = FVector2D::ZeroVector;
+	/** Where the last step of the recoil left the view: whatever is different afterwards was the hand. */
+	FRotator RecoilLeft = FRotator::ZeroRotator;
+	bool bRecoilRuns = false;
+	int32 BurstShot = 0;
+	double BurstTime = -100.0;
 	bool bThrowing = false;
 	double ThrowStart = 0.0;
 	TMap<uint16, TWeakObjectPtr<ABCThrownItem>> Ghosts;
 	TWeakObjectPtr<AActor> AssistTarget;
+	double AssistSince = 0.0;
+	double AssistAsked = -10.0;
 
 	// ---- Both
 	float Bloom = 0.f;

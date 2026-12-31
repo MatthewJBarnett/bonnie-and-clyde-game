@@ -16,6 +16,13 @@ float UBCAISettings::GetShare()
 	return FMath::Clamp(CVarBCAIShare.GetValueOnGameThread(), 0.2f, 1.f);
 }
 
+static TAutoConsoleVariable<float> CVarBCAIFullRadius(TEXT("bc.AI.FullRadius"), 1.f, TEXT("Part of the usual distance within which passers-by are full characters, 0.3 to 1. Further away they are instances of the crowd."), ECVF_Default);
+
+float UBCAISettings::GetFullRadius()
+{
+	return FMath::Clamp(CVarBCAIFullRadius.GetValueOnGameThread(), 0.3f, 1.f);
+}
+
 int32 UBCPopulationAsset::FindLook(FName Id) const
 {
 	return Looks.IndexOfByPredicate([Id](const FBCPersonLook& Look) { return Look.Id == Id; });

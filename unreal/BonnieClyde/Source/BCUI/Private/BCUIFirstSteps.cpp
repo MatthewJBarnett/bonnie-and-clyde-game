@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 {
@@ -27,6 +28,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	First.Still = bMoved ? 0.f : First.Still + DeltaTime;
 	First.AtPrompt = Hud.Prompts.Num() > 0 ? First.AtPrompt + DeltaTime : 0.f;
 	First.AtWheel = Hud.bDriving ? First.AtWheel + DeltaTime : 0.f;
+	First.Played += DeltaTime;
 	First.Free = Hud.bObjective || bMission || Hud.Heat > 0.05f ? 0.f : First.Free + DeltaTime;
 	if (Hud.HintLife <= 0.f && SayWhereWorkIs())
 	{
@@ -154,6 +156,13 @@ bool UBCUISubsystem::SayWhereWorkIs()
 	{
 		First.Told = World;
 		First.Lines = 0;
+		First.Played = 0.f;
+	}
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
+	const bool bOpened = Work && Work->IsMissionDone(TEXT("gv_opening"));
+	if (First.Lines == 0 && !bOpened && First.Played < 8.f)
+	{
+		return false;
 	}
 	if (First.Lines >= 2 || bMission || Hud.bObjective || Hud.Heat > 0.05f)
 	{
@@ -178,8 +187,8 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
 		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
 		First.Lines = bAtBank ? 1 : 2;
-		PutHint(TEXT("town_work"), bAtBank ? TEXT("Across the street: the Home Bank of Grapevine. Knuckles Doyle has a plan for it, if you want one. Trinity Boxing Gym, the marked road.")
-			: TEXT("Knuckles Doyle has work for you. Trinity Boxing Gym, the marked road."), 9.f);
+		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. Drive to the Trinity Boxing Gym in Dallas and talk to him. The way is marked.")
+			: TEXT("Knuckles Doyle has a job for you. Drive to the Trinity Boxing Gym in Dallas and talk to him. The way is marked."), 9.f);
 	}
 	else
 	{
@@ -188,7 +197,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		{
 			return false;
 		}
-		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours, with room for friends. Stand at its door, {Interact} gets in. {Map} opens the map."), 8.f);
+		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours. Walk to its door and press {Interact} to get in. {Map} opens the map."), 8.f);
 	}
 	First.Rest = 12.f;
 	return true;

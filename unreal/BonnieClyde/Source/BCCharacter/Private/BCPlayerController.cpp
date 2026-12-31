@@ -1,6 +1,7 @@
 #include "BCPlayerController.h"
 
 #include "BCCharacter.h"
+#include "BCFeel.h"
 #include "BCInputSubsystem.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerCameraManager.h"
@@ -20,6 +21,9 @@ namespace
 	{
 		return static_cast<uint8>(FMath::RoundToInt32(FRotator::ClampAxis(Degrees) * 256.0 / 360.0) & 255);
 	}
+
+	/** What the engine multiplies every step of a mouse with before GetInputMouseDelta (BaseInput.ini, AxisConfig). */
+	constexpr float EngineMouseScale = 0.07f;
 }
 
 ABCPlayerController::ABCPlayerController()
@@ -299,6 +303,16 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateContexts();
 	ReadSettings(DeltaTime);
+	if (!bLookedThisFrame)
+	{
+		StickHeld = 0.f;
+		if (IBCCombatantInterface* Combatant = bAimHeld && bStickLooks && !IsInputBlocked() ? GetCombatant() : nullptr)
+		{
+			// The thumb rests: only when the gun comes up, or while walking sideways round somebody, does the view lean a little.
+			RotationInput += Combatant->ApplyAimAssist(FRotator::ZeroRotator, FMath::Min(DeltaTime, 0.05f));
+		}
+	}
+	bLookedThisFrame = false;
 	Super::PlayerTick(DeltaTime);
 
 	BindCombat();
@@ -528,7 +542,7 @@ void ABCPlayerController::BindCombat()
 
 void ABCPlayerController::OnHurt(FVector From, float Amount)
 {
-	AddCameraShake(FMath::Clamp(Amount / 70.f, 0.05f, 0.5f));
+	// The jolt comes from the combat module, once.
 }
 
 void ABCPlayerController::OnCombatAction(EBCCombatAction Action, FName Weapon, float Seconds, int32 Variant)
@@ -565,16 +579,23 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 		return;
 	}
 	const FVector2D Input = Value.Get<FVector2D>();
-	const float DeltaTime = GetWorld()->GetDeltaSeconds();
+	// A hitch does not turn the view by a quarter.
+	const float DeltaTime = FMath::Min(GetWorld()->GetDeltaSeconds(), 0.05f);
 	const float Zoom = (Camera ? Camera->GetZoomFactor() : 1.f) * (bAimHeld ? AimShare : 1.f);
 	const bool bStick = FMath::Abs(GetInputAnalogKeyState(EKeys::Gamepad_RightX)) > 0.1f || FMath::Abs(GetInputAnalogKeyState(EKeys::Gamepad_RightY)) > 0.1f;
 	FRotator Turn = FRotator::ZeroRotator;
+	const float Upright = bInvertPitch != bInvertSetting ? -1.f : 1.f;
+	bLookedThisFrame = true;
+	bStickLooks = bStick;
 	if (bStick)
 	{
 		// Finer near the middle
 		const FVector2D Curved = Input * FMath::Min(1.0, Input.Size());
-		Turn.Yaw = Curved.X * StickSensitivity * StickShare * DeltaTime * Zoom;
-		Turn.Pitch = Curved.Y * StickSensitivity * StickShare * 0.62f * DeltaTime * Zoom;
+		// Held right over, it gathers speed for a third of a second: turning round without losing the fine middle.
+		StickHeld = Input.Size() > 0.92 && !bAimHeld ? FMath::Min(1.f, StickHeld + DeltaTime / 0.35f) : 0.f;
+		const float Speed = StickSensitivity * StickShare * BCFeel::Get(BCFeel::Stick) * (1.f + 0.45f * StickHeld) * DeltaTime * Zoom;
+		Turn.Yaw = Curved.X * Speed;
+		Turn.Pitch = Curved.Y * Speed * 0.62f * Upright;
 		if (IBCCombatantInterface* Combatant = bAimHeld ? GetCombatant() : nullptr)
 		{
 			Turn = Combatant->ApplyAimAssist(Turn, DeltaTime);
@@ -582,12 +603,13 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 	}
 	else
 	{
-		Turn.Yaw = Input.X * MouseSensitivity * MouseShare * Zoom;
-		Turn.Pitch = Input.Y * MouseSensitivity * MouseShare * Zoom;
-	}
-	if (bInvertPitch != bInvertSetting)
-	{
-		Turn.Pitch = -Turn.Pitch;
+		// Straight from the mouse: what an action hands on has been through the engine's own scale in some versions and not in others.
+		float CountX = 0.f;
+		float CountY = 0.f;
+		GetInputMouseDelta(CountX, CountY);
+		const float Degrees = MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
+		Turn.Yaw = CountX * Degrees;
+		Turn.Pitch = CountY * Degrees * Upright;
 	}
 	RotationInput += Turn;
 	if (Camera)

@@ -34,7 +34,9 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
             ('Hay', .7, .05, .15), ('Foliage', .5, .05, .5), ('Paper', .5, .05, .7), ('Water', .1, 0., 1.), ('Flesh', .7, .05, 1.), ('Mud', .4, 0., 1.7),
             ('Gravel', .65, .05, 1.8), ('Leather', .65, .15, .9)]
 
-WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.)
+WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
+                     # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
+                     Contact=1., WallAge=1., Pores=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
 ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
@@ -419,8 +421,9 @@ def corners(g):
     return (box, low), (box, high)
 
 
-def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, **defaults):
-    """Age and weather on top of a finished surface. defaults: Macro Grime Streaks Dust Splash Porous Puddle."""
+def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, touch=0., **defaults):
+    """Age and weather on top of a finished surface. defaults: Macro Grime Streaks Dust Splash Porous Puddle.
+    touch: centimetres in front of the surface where the next one is looked for, for dirt and shade in corners and at the ground; 0 costs nothing."""
     d = dict(dict(Macro=.5, Grime=.35, Streaks=.25, Dust=.1, Splash=0., Porous=.7, Puddle=0.), **defaults)
     pixel = g.one('Transform', normal, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     return g.code('Weather', Base=base, Rough=rough, Metal=metal, AO=ao, N=normal, Spec=spec if spec is not None else g.scalar('Specular', .5), PixelN=pixel, **s,
@@ -430,7 +433,14 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, **def
                   **{k: g.scalar(k, v, 'Age') for k, v in d.items()},
                   Sheltered=g.data('Sheltered'), Dirt=g.data('Dirt'), Soaked=g.data('Soaked'),
                   Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'), SnowCover=g.world('SnowCover'),
-                  Trodden=trodden if trodden is not None else g.scalar('Trodden', 0., 'Age'))
+                  Trodden=trodden if trodden is not None else g.scalar('Trodden', 0., 'Age'),
+                  Near=g.math('Multiply', nearest(g, s, touch), touch) if touch else g.constant(1000.), Reach=g.constant(touch), Contact=g.world('Contact'), WallAge=g.world('WallAge'))
+
+
+def nearest(g, s, reach):
+    """From the global distance field, which Lumen keeps anyway. Without that field the engine answers with a large number, and nothing happens."""
+    ahead = g.math('Add', s['WP'], g.math('Multiply', s['UpN'], reach))
+    return g.one('Saturate', g.math('Divide', g.one('DistanceToNearestSurface', ahead), reach)) if reach else None
 
 
 def box_space(g):
@@ -533,7 +543,7 @@ def kit():
                Tint=g.switch('InstanceTint', g.switch('InstanceTintAll', white, own), g.vector('Tint')), TintAll=g.switch('InstanceTint', g.switch('InstanceTintAll', own, white), g.vector('TintAll')), Chip=g.vector('Chip', (.36, .3, .23)), Vary=g.scalar('Vary', .1), Wear=g.scalar('Wear', .8), KitGrime=g.scalar('KitGrime', 1.),
                DustTint=g.vector('DustTint', (.33, .25, .165)), RoughScale=g.scalar('RoughnessScale', 1.), PaletteCount=g.scalar('PaletteCount', 0., 'Palette'), Rand=g.node('PerInstanceRandom'), RoadDust=g.scalar('RoadDust', 0.),
                **{f'C{i}': g.vector(f'Palette{i}', (1, 1, 1), 'Palette') for i in range(12)})
-    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, Grime=.1, Streaks=.15, Dust=.04, Macro=.3, Puddle=.6)
+    w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, touch=60., Grime=.1, Streaks=.15, Dust=.04, Macro=.5, Puddle=.6)
     # RoomLamp: where the lamp hangs in the room, in the piece's own centimetres. On with the Light value of the component, like every lamp of a house.
     room = g.code('RoomLight', Albedo=k, L=box_space(g)['L'], Lamp=g.vector('RoomLamp', (-140, 0, 349), 'Room'), Color=g.vector('RoomColor', (1, .72, .44), 'Room'), Lux=g.scalar('RoomLux', 110., 'Room'), On=g.data('Light'))
     light = g.switch('Glows', g.math('Multiply', glow(g, uv), k), g.switch('RoomLit', room, g.constant((0, 0, 0))))
@@ -581,7 +591,7 @@ def layered(name, kind, weights, defaults, puddle):
         color_, bent, rough = g.switch('BoxEdges', e, color_), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
     # The weather code works in tangent space. A normal in world space goes there and comes back.
     to_tangent = g.one('Transform', bent, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
-    w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
+    w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, touch=60. if name == 'Layered' else 0., Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
     back = g.one('Transform', (w, 'OutN'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=back)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'SPLINE_MESH'))
@@ -736,7 +746,7 @@ def skin():
     k = g.code('Skin', Tex=bc, Tint=g.vector('Tint'), RoughIn=g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.))), AO=(orm, 'R'), N=n, UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv),
                PoresN=g.texture('PoresNormal', 'SkinN', 'normal', 'Shared'), Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PoreTile=g.scalar('PoreTiling', 14., 'Skin'), PoreDepth=g.scalar('PoreDepth', .45, 'Skin'), **rest,
                Eyes=g.append(eyes, (eyes, 'A')), Zones=g.scalar('Zones', .6, 'Face'), Age=g.scalar('Age', .4, 'Face'), Beard=g.scalar('Beard', 0., 'Face'), LipCalm=g.scalar('LipCalm', .6, 'Face'), Fuzz=g.scalar('PeachFuzz', .05, 'Skin'),
-               Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .16, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'))
+               Pallor=g.data('Pallor'), Sweat=g.scalar('Sweat', .16, 'Skin'), Dirt=g.math('Add', g.data('Dirt'), g.scalar('SkinDirt', .02, 'Skin')), Blood=g.data('Blood'), Wetness=g.data('Soaked'), DirtColor=g.world('DustColor'), Distance=g.node('PixelDepth'), Relief=g.world('Pores'))
     slab = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION, subsurface_profile=p),
                        DiffuseAlbedo=k, F0=(k, 'OutF0'), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SecondRoughness=(k, 'OutRough2'), SecondRoughnessWeight=g.scalar('Oil', .28, 'Skin'),
                        SSSMFPScale=g.math('Multiply', (k, 'OutThin'), g.scalar('Translucence', 1., 'Skin')), FuzzAmount=(k, 'OutFuzz'), FuzzColor=g.math('Multiply', k, 1.1), FuzzRoughness=g.constant(.55))

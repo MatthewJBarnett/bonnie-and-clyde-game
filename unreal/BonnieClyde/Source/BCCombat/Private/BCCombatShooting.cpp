@@ -10,6 +10,7 @@
 #include "BCCombatTags.h"
 #include "BCCombatWorldComponent.h"
 #include "BCDestructible.h"
+#include "BCFeel.h"
 #include "BCThrownItem.h"
 #include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
@@ -244,7 +245,12 @@ float UBCCombatComponent::ComputeSpread(const FBCWeaponDef& Weapon) const
 	// Shot patterns depend on the choke, not on the nerves.
 	const float Steady = Weapon.Pellets > 1 ? FMath::Lerp(1.f, Stance, 0.35f) : Stance;
 	float Result = Weapon.Spread * Steady + Bloom * (bAimed ? 0.75f : 1.1f);
-	Result *= CastMod(WeaponSpread) * (1.12f - 0.04f * FMath::Clamp(CastMod(Shooting, 3.f), 1.f, 5.f));
+	if (bAimed && Weapon.Pellets == 1 && !Vehicle && GetOwningPlayer() && Bloom <= 0.01f && Now() - LastShot > FMath::Max(0.45, static_cast<double>(Weapon.Rate)) && GetOwner()->GetVelocity().SizeSquared2D() < FMath::Square(60.0))
+	{
+		// Standing still with the gun at the eye: the first bullet goes where the mark is.
+		Result *= 0.2f;
+	}
+	Result *= BCFeel::Get(BCFeel::Spread) * CastMod(WeaponSpread) * (1.12f - 0.04f * FMath::Clamp(CastMod(Shooting, 3.f), 1.f, 5.f));
 	if (HasBit(BCStateBit::ArmWound))
 	{
 		Result *= 1.7f;
@@ -792,7 +798,7 @@ void UBCCombatComponent::Recoil(const FBCWeaponDef& Weapon)
 {
 	static const FName Shooting(TEXT("skill.shooting"));
 	const ACharacter* Person = GetPerson();
-	float Scale = 1.15f - 0.06f * FMath::Clamp(CastMod(Shooting, 3.f), 1.f, 5.f);
+	float Scale = (1.15f - 0.06f * FMath::Clamp(CastMod(Shooting, 3.f), 1.f, 5.f)) * BCFeel::Get(BCFeel::Recoil);
 	if (Person && Person->bIsCrouched)
 	{
 		Scale *= 0.8f;
@@ -801,37 +807,57 @@ void UBCCombatComponent::Recoil(const FBCWeaponDef& Weapon)
 	{
 		Scale *= 1.2f;
 	}
-	// The muzzle climbs, and long bursts begin to wander to the right as a right-handed grip gives way.
-	const float Up = Weapon.KickUp * Scale * FMath::FRandRange(0.85f, 1.15f);
-	const float Side = Weapon.KickSide * Scale * (FMath::FRandRange(-1.f, 1.f) + FMath::Min(Bloom / FMath::Max(0.1f, Weapon.BloomMax), 1.f) * 0.35f);
-	APlayerController* Player = GetOwningPlayer();
-	if (IBCPlayerInterface* Camera = Cast<IBCPlayerInterface>(Player))
+	// The same way every time, so that a hand can learn it: straight up, a sway to both sides, and in a long burst to the right, as a right-handed grip gives way.
+	static const float Sway[] = { 0.f, 0.25f, -0.2f, 0.35f, 0.45f, -0.1f, -0.45f, -0.3f, 0.3f, 0.7f, 0.6f, 0.2f, 0.5f, 0.9f, 0.7f, 0.3f };
+	BurstShot = Now() - BurstTime < Weapon.Rate + 0.22 ? BurstShot + 1 : 0;
+	BurstTime = Now();
+	const int32 Beat = BurstShot < UE_ARRAY_COUNT(Sway) ? BurstShot : 8 + BurstShot % 8;
+	// After eight rounds the shoulder has found the weight of the gun.
+	const float Up = Weapon.KickUp * Scale * FMath::FRandRange(0.93f, 1.07f) * (BurstShot < 8 ? 1.f : 0.6f);
+	const float Side = Weapon.KickSide * Scale * (Sway[Beat] + FMath::FRandRange(-0.12f, 0.12f));
+	// A third is a jolt of the picture that springs back by itself. The rest moves the gun and has to be held down.
+	constexpr float Jolt = 0.35f;
+	if (IBCPlayerInterface* Camera = Cast<IBCPlayerInterface>(GetOwningPlayer()))
 	{
-		Camera->AddCameraRecoil(Up, Side);
+		Camera->AddCameraRecoil(Up * Jolt, Side * Jolt);
 		Camera->AddCameraShake(FMath::Clamp(Weapon.KickUp * 0.09f, 0.04f, 0.4f));
-		return;
 	}
-	RecoilWaiting += FVector2D(Up, Side);
+	RecoilWaiting += FVector2D(Up, Side) * (1.f - Jolt);
 }
 
 void UBCCombatComponent::TickRecoil(float DeltaTime)
 {
 	APlayerController* Player = GetOwningPlayer();
-	if (!Player || (RecoilWaiting.IsNearlyZero() && RecoilApplied.IsNearlyZero(0.01)))
+	if (!Player || (RecoilWaiting.IsNearlyZero(0.001) && RecoilApplied.IsNearlyZero(0.01)))
 	{
+		RecoilWaiting = RecoilApplied = FVector2D::ZeroVector;
+		bRecoilRuns = false;
 		return;
 	}
-	const FVector2D Kick = RecoilWaiting * FMath::Min(1.0, DeltaTime * 28.0);
+	if (bRecoilRuns)
+	{
+		// What the player has pulled back by hand does not come back a second time.
+		const FRotator Hand = (Player->GetControlRotation() - RecoilLeft).GetNormalized();
+		const auto Held = [](double Applied, double Moved) { return Applied * Moved < 0.0 ? FMath::Sign(Applied) * FMath::Max(0.0, FMath::Abs(Applied) - FMath::Abs(Moved)) : Applied; };
+		RecoilApplied.X = Held(RecoilApplied.X, Hand.Pitch);
+		RecoilApplied.Y = Held(RecoilApplied.Y, Hand.Yaw);
+	}
+	const FVector2D Kick = RecoilWaiting * (1.0 - FMath::Exp(-DeltaTime * 32.0));
 	RecoilWaiting -= Kick;
 	RecoilApplied += Kick * 0.6;
 	FVector2D Change = Kick;
-	if (Now() - LastShot > 0.12)
+	if (Now() - LastShot > 0.14)
 	{
-		const FVector2D Back = RecoilApplied * FMath::Min(1.0, DeltaTime * 5.0);
+		const FVector2D Back = RecoilApplied * (1.0 - FMath::Exp(-DeltaTime * 7.0));
 		RecoilApplied -= Back;
 		Change -= Back;
 	}
-	Player->SetControlRotation(Player->GetControlRotation() + FRotator(Change.X, Change.Y, 0.0));
+	FRotator Look = Player->GetControlRotation() + FRotator(Change.X, Change.Y, 0.0);
+	// The limit of the camera: above it the kick would pile up unseen.
+	Look.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Look.Pitch), -72.0, 68.0);
+	Player->SetControlRotation(Look);
+	RecoilLeft = Player->GetControlRotation();
+	bRecoilRuns = true;
 }
 
 // ---------------------------------------------------------------- reloading
@@ -1326,7 +1352,7 @@ EBCAttackResult UBCCombatComponent::AttackTarget(AActor* Target, float Skill, bo
 	{
 		Ai.Burst = FMath::RandRange(Weapon.BurstMin, Weapon.BurstMax);
 	}
-	if (!FireNow(Origin, Direction, Weapon.Spread + Bloom * 0.4f))
+	if (!FireNow(Origin, Direction, Weapon.Spread + Bloom * 0.8f))
 	{
 		return EBCAttackResult::Aiming;
 	}

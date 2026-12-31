@@ -547,7 +547,7 @@ void UBCPeopleSubsystem::Tidy()
 		const bool bCalm = !Brain || Brain->IsCalm();
 		if (Person->GetCrowdPerson() != INDEX_NONE)
 		{
-			if ((bCalm && Nearest > Settings.DemoteRadius) || Nearest > 11000.0 || (Brain && Brain->HasGoneInside()))
+			if ((bCalm && Nearest > Settings.DemoteRadius * UBCAISettings::GetFullRadius()) || Nearest > 11000.0 || (Brain && Brain->HasGoneInside()))
 			{
 				Leaving.Add(Person);
 			}

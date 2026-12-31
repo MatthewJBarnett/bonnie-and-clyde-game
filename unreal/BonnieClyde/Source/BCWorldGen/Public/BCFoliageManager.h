@@ -123,6 +123,8 @@ private:
 	{
 		UE::Tasks::TTask<TSharedPtr<FGroundResult>> Task;
 		TSharedPtr<FGroundResult> Result;
+		/** Plants of the cell taller than this cast shadows; -1: as they were made. */
+		float ShadowFrom = -1.f;
 		TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Components;
 		TArray<int32> Shown;
 		/** Share of the plants that is wanted, and that is there. */

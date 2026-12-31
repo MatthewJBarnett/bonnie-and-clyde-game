@@ -843,6 +843,7 @@ namespace
 		Def->bStory = Reader.String(TEXT("kind")) == TEXT("story");
 		Def->bAuto = Reader.Bool(TEXT("auto"));
 		Def->bEncounter = bEncounter;
+		Def->bQuiet = Reader.Bool(TEXT("quiet"));
 		Def->Order = Order;
 		// Printed by the residents module when it hears that the mission is done.
 		Reader.Ignore(TEXT("news"));

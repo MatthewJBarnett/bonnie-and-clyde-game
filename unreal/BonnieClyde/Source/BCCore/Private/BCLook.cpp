@@ -34,6 +34,8 @@
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -880,6 +882,22 @@ namespace BCLook
 		Finish(TEXT("stopped by hand"));
 	}
 
+	/** Turns one ingredient of all materials up or down while the game runs, to lay two pictures side by side. */
+	void Set(const TArray<FString>& Arguments, UWorld* World)
+	{
+		UMaterialParameterCollection* Values = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Generated/Materials/MPC_BC_World.MPC_BC_World"));
+		if (!World || !Values || Arguments.Num() < 2)
+		{
+			UE_LOG(LogBC, Warning, TEXT("BC.Look.Set <name> <value>, for example BC.Look.Set Contact 0. Names: Contact, WallAge, Pores."));
+			return;
+		}
+		const float Value = FCString::Atof(*Arguments[1]);
+		UMaterialParameterCollectionInstance* Now = World->GetParameterCollectionInstance(Values);
+		const bool bKnown = Now && Now->SetScalarParameterValue(FName(*Arguments[0]), Value);
+		UE_LOG(LogBC, Display, TEXT("BC.Look.Set: %s %s %.3f"), *Arguments[0], bKnown ? TEXT("is now") : TEXT("is not a value of MPC_BC_World; not set to"), Value);
+	}
+
+	FAutoConsoleCommandWithWorldAndArgs SetCommand(TEXT("BC.Look.Set"), TEXT("BC.Look.Set <name> <value>: one ingredient of the materials, 1 on, 0 off: Contact (dirt and shade where things meet), WallAge, Pores."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Set));
 	FAutoConsoleCommand LookCommand(TEXT("BC.Look"), TEXT("BC.Look <round> <parts of view names, none for all> <quit>: photographs the fixed views of Content/Data/Look/views.json into docs/unreal/shots/look/<round>. About 20 seconds each."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 	FAutoConsoleCommand StopCommand(TEXT("BC.Look.Stop"), TEXT("BC.Look.Stop: ends early and keeps the pictures that were taken."), FConsoleCommandDelegate::CreateStatic(&Stop));
 }

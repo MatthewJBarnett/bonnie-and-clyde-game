@@ -90,7 +90,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  // words
  const text=JSON.stringify(m);const gone=REMOVED.exec(text);if(gone&&m.kind==='side')warns.add('mentions a place that is not on the map: '+gone[1]);
  for(const s of S)for(const[,t]of lines(s)){if(t.length>330)errs.add(`line of ${t.length} characters: ${t.slice(0,50)}...`);if(/[\u2013\u2014\u2018\u2019\u201c\u201d]/.test(t))errs.add('odd punctuation: '+t.slice(0,50))}
- if(!m.medals?.length)warns.add('no medals');if(m.kind==='side'&&!m.news&&!m.epilogue)errs.add('leaves nothing behind: needs news or an epilogue');
+ if(!m.medals?.length&&!m.quiet)warns.add('no medals');if(m.kind==='side'&&!m.quiet&&!m.news&&!m.epilogue)errs.add('leaves nothing behind: needs news or an epilogue');
  const lastSaid=[...S].reverse().find(s=>!['label','jump'].includes(s.type));if(lastSaid&&!lines(lastSaid).length&&!lastSaid.text&&!m.epilogue)warns.add('ends in silence: '+lastSaid.type);
  if(STATS)console.log(m.id.padEnd(32),`stages ${S.length} steps ${min}-${max} kinds ${new Set(S.map(s=>s.type)).size} choices ${S.filter(s=>s.type==='choice').length} checkpoints ${S.filter(s=>s.checkpoint).length} states ${steps}`);
  for(const e of errs)errors.push(`${m.id}  ${e}`);for(const w of warns)warnings.push(`${m.id}  ${w}`)}

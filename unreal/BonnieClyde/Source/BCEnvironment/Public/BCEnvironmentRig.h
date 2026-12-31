@@ -143,6 +143,9 @@ private:
 	double SmoothDust = 0.0;
 	FVector LastCamera = FVector::ZeroVector;
 	bool bFirst = true;
+	/** Where the lights stand now: bc.Sun.Step. */
+	FVector HeldSun = FVector::ZeroVector;
+	FVector HeldMoon = FVector::ZeroVector;
 	/** Height of the ground under the camera, followed slowly: fog lies on it. */
 	double GroundLevel = 0.0;
 	float GroundWait = 0.f;

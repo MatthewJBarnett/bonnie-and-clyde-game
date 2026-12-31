@@ -1123,7 +1123,7 @@
     "car_starter_1.wav"
    ],
    "loop": false,
-   "seconds": 1.1,
+   "seconds": 2.4,
    "stereo": false,
    "bus": "effects",
    "shape": "small",
@@ -1615,7 +1615,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.5,
+   "volume": 0.9,
    "pitch": 0.04,
    "priority": 5,
    "limit": 6,
@@ -1654,7 +1654,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.5,
+   "volume": 0.9,
    "pitch": 0.04,
    "priority": 5,
    "limit": 6,
@@ -1842,7 +1842,7 @@
     "eng_eight_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.36,
+   "seconds": 8.16,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1860,7 +1860,7 @@
     "eng_eight_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.36,
+   "seconds": 8.16,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1878,7 +1878,7 @@
     "eng_eight_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.3143,
+   "seconds": 6.0571,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1896,7 +1896,7 @@
     "eng_eight_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.3143,
+   "seconds": 6.0571,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1914,7 +1914,7 @@
     "eng_eight_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2211,
+   "seconds": 4.5474,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1932,7 +1932,7 @@
     "eng_eight_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2211,
+   "seconds": 4.5474,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1950,7 +1950,7 @@
     "eng_eight_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2276,
+   "seconds": 4.0138,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1968,7 +1968,7 @@
     "eng_eight_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2276,
+   "seconds": 4.0138,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -1986,7 +1986,7 @@
     "eng_four_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.25,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2004,7 +2004,7 @@
     "eng_four_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.25,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2022,7 +2022,7 @@
     "eng_four_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2842,
+   "seconds": 6.0632,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2040,7 +2040,7 @@
     "eng_four_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2842,
+   "seconds": 6.0632,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2058,7 +2058,7 @@
     "eng_four_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.225,
+   "seconds": 4.5,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2076,7 +2076,7 @@
     "eng_four_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.225,
+   "seconds": 4.5,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2094,7 +2094,7 @@
     "eng_four_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.0174,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2112,7 +2112,7 @@
     "eng_four_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.0174,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2130,7 +2130,7 @@
     "eng_six_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2727,
+   "seconds": 8.0727,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2148,7 +2148,7 @@
     "eng_six_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2727,
+   "seconds": 8.0727,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2166,7 +2166,7 @@
     "eng_six_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2727,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2184,7 +2184,7 @@
     "eng_six_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2727,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2202,7 +2202,7 @@
     "eng_six_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.24,
+   "seconds": 4.5,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2220,7 +2220,7 @@
     "eng_six_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.24,
+   "seconds": 4.5,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2238,7 +2238,7 @@
     "eng_six_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2256,7 +2256,7 @@
     "eng_six_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2274,7 +2274,7 @@
     "eng_tee_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.3,
+   "seconds": 8.1,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2292,7 +2292,7 @@
     "eng_tee_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.3,
+   "seconds": 8.1,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2310,7 +2310,7 @@
     "eng_tee_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.3,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2328,7 +2328,7 @@
     "eng_tee_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.3,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2346,7 +2346,7 @@
     "eng_tee_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 4.5231,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2364,7 +2364,7 @@
     "eng_tee_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 4.5231,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2382,7 +2382,7 @@
     "eng_tee_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2400,7 +2400,7 @@
     "eng_tee_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2418,7 +2418,7 @@
     "eng_tractor_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.375,
+   "seconds": 8.25,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2436,7 +2436,7 @@
     "eng_tractor_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.375,
+   "seconds": 8.25,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2454,7 +2454,7 @@
     "eng_tractor_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2472,7 +2472,7 @@
     "eng_tractor_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2490,7 +2490,7 @@
     "eng_tractor_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4.64,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2508,7 +2508,7 @@
     "eng_tractor_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4.64,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2526,7 +2526,7 @@
     "eng_tractor_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2842,
+   "seconds": 4.0421,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2544,7 +2544,7 @@
     "eng_tractor_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2842,
+   "seconds": 4.0421,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2562,7 +2562,7 @@
     "eng_truck_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.4286,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2580,7 +2580,7 @@
     "eng_truck_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.4286,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2598,7 +2598,7 @@
     "eng_truck_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2471,
+   "seconds": 6.0706,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2616,7 +2616,7 @@
     "eng_truck_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2471,
+   "seconds": 6.0706,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2634,7 +2634,7 @@
     "eng_truck_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2276,
+   "seconds": 4.5517,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2652,7 +2652,7 @@
     "eng_truck_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2276,
+   "seconds": 4.5517,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2670,7 +2670,7 @@
     "eng_truck_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2571,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2688,7 +2688,7 @@
     "eng_truck_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2571,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2706,7 +2706,7 @@
     "eng_twin_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2724,7 +2724,7 @@
     "eng_twin_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 8,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2742,7 +2742,7 @@
     "eng_twin_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2760,7 +2760,7 @@
     "eng_twin_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2778,7 +2778,7 @@
     "eng_twin_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.5391,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2796,7 +2796,7 @@
     "eng_twin_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.5391,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2814,7 +2814,7 @@
     "eng_twin_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2229,
+   "seconds": 4.0114,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2832,7 +2832,7 @@
     "eng_twin_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2229,
+   "seconds": 4.0114,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2850,7 +2850,7 @@
     "eng_v8_0_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2903,
+   "seconds": 8.129,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2868,7 +2868,7 @@
     "eng_v8_0_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2903,
+   "seconds": 8.129,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2886,7 +2886,7 @@
     "eng_v8_1_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2904,7 +2904,7 @@
     "eng_v8_1_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2308,
+   "seconds": 6,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2922,7 +2922,7 @@
     "eng_v8_2_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.5391,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2940,7 +2940,7 @@
     "eng_v8_2_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2348,
+   "seconds": 4.5391,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2958,7 +2958,7 @@
     "eng_v8_3_off.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -2976,7 +2976,7 @@
     "eng_v8_3_on.wav"
    ],
    "loop": true,
-   "seconds": 3.2,
+   "seconds": 4,
    "stereo": false,
    "bus": "effects",
    "shape": "large",
@@ -3713,7 +3713,7 @@
     "hand_crank_1.wav"
    ],
    "loop": false,
-   "seconds": 1.6,
+   "seconds": 3.4,
    "stereo": false,
    "bus": "effects",
    "shape": "small",
@@ -6016,7 +6016,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "medium",
-   "volume": 0.42,
+   "volume": 0.8,
    "pitch": 0.04,
    "priority": 6,
    "limit": 6,
@@ -7700,7 +7700,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7718,7 +7718,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7736,7 +7736,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7754,7 +7754,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7772,7 +7772,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7790,7 +7790,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7828,7 +7828,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,
@@ -7846,7 +7846,7 @@
    "stereo": false,
    "bus": "effects",
    "shape": "small",
-   "volume": 0.3,
+   "volume": 0.5,
    "pitch": 0.04,
    "priority": 4,
    "limit": 6,

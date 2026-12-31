@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""docs/unreal/keys.md from the card of the game (BCPageKeys.cpp) and its key table (BCInputSubsystem.cpp). With --check: only says whether the page is up to date."""
+"""docs/unreal/keys-card.md from the card of the game (BCPageKeys.cpp) and its key table (BCInputSubsystem.cpp). With --check: only says whether the page is up to date."""
 import os
 import re
 import sys
@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import keys
 from slate import ROOT, UI
 
-PAGE = ROOT + '/docs/unreal/keys.md'
+PAGE = ROOT + '/docs/unreal/keys-card.md'
 
 
 def main():
@@ -31,10 +31,10 @@ def main():
             pad = [keys.label(n, True) for n in dict.fromkeys(pad) if n in pads]
             out.append(f'| {what} | {" ".join(keys.label(n) for n in names)} | {" ".join(keys.label(n, mac=False) for n in names)} | {" ".join(pad) or "none"} |')
         out.append('')
-    out += ['Without a mouse: the arrow keys look around, ' + keys.label('Aim.Key') + ' aims, ' + keys.label('Fire.Key') + ' shoots. On a trackpad: click with two fingers to aim, with one to shoot; in the settings, under Controls, Aim can stay on after one press.', '']
+    out += ['Settings, Controls, How you play, "Trackpad or keys only" changes three keys: F starts and stops aiming, V strikes, the comma changes the view. While you aim, Space shoots. More in [keys.md](keys.md).', '']
     new = '\n'.join(out)
     if '--check' in sys.argv:
-        sys.exit(0 if os.path.exists(PAGE) and open(PAGE).read() == new else 'docs/unreal/keys.md is old: python3 tools/ui-shots/keys_card.py')
+        sys.exit(0 if os.path.exists(PAGE) and open(PAGE).read() == new else 'docs/unreal/keys-card.md is old: python3 tools/ui-shots/keys_card.py')
     open(PAGE, 'w').write(new)
 
 

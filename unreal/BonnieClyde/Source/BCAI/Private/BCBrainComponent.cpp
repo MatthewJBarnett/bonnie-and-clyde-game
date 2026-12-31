@@ -1352,7 +1352,7 @@ void UBCBrainComponent::TickRise(float DeltaTime)
 		if (RiseAge >= 0.f || bSeatFear)
 		{
 			Person->ShowAct(NAME_None);
-			if (!bCannot || (Person->GetHeldBy() && Legs->MovementMode == MOVE_None))
+			if (!bCannot)
 			{
 				Legs->SetMovementMode(MOVE_Walking);
 			}

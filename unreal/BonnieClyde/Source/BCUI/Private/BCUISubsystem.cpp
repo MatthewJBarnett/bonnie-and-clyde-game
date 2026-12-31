@@ -190,7 +190,12 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	}
 	if (const UCommonInputSubsystem* Input = UCommonInputSubsystem::Get(GetLocalPlayer()))
 	{
-		bGamepad = Input->GetCurrentInputType() == ECommonInputType::Gamepad;
+		const bool bPad = Input->GetCurrentInputType() == ECommonInputType::Gamepad;
+		if (bPad != bGamepad)
+		{
+			bGamepad = bPad;
+			Hud.Hint = FillKeys(HintText);
+		}
 	}
 
 	ProviderWait -= DeltaTime;
@@ -1466,6 +1471,7 @@ void UBCUISubsystem::ShowHint(FName Id, const FString& Text, float Seconds, bool
 void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 {
 	UBCUISettings::Get()->MarkHintSeen(Id);
+	HintText = Text;
 	Hud.Hint = FillKeys(Text);
 	Hud.HintAge = 0.f;
 	Hud.HintLife = Seconds * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
@@ -1550,6 +1556,7 @@ float UBCUISubsystem::GetSetting(FName Key, float Default) const
 void UBCUISubsystem::SettingsChanged()
 {
 	UBCUISettings::Get()->Apply(GetPlayWorld());
+	Hud.Hint = FillKeys(HintText);
 	OnSettingsChanged.Broadcast();
 }
 
@@ -1597,6 +1604,10 @@ FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 	if (!Keys)
 	{
 		return TEXT("?");
+	}
+	if (!bGamepad && Keys->IsOneHand())
+	{
+		InputAction = InputAction == BCInput::Aim ? FName(TEXT("Aim.Key")) : InputAction == BCInput::Fire ? BCInput::Jump : InputAction;
 	}
 	FKey Key = Keys->GetKey(InputAction, bGamepad);
 	if (!Key.IsValid())

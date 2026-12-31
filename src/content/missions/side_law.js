@@ -1007,7 +1007,7 @@ const picture={
   st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),
-  st('interact','The picture has started. Go up the stairs to the projection room of the Palace',{at:inn('dallas_theatre',0,10,{level:'top'}),prompt:'Open the door of the projection room',hold:0,checkpoint:true,
+  st('interact','The picture has started. Get to the projection room of the Palace',{at:inn('dallas_theatre',0,10,{level:'top'}),prompt:'Open the door of the projection room',hold:0,checkpoint:true,
    spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',1.5,11,{level:'top'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: The projection room is through this door. The film of us must be in there.
      > kelly: The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.

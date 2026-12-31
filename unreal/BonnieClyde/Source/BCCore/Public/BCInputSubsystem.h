@@ -139,10 +139,19 @@ public:
 	FName SetKey(FName Binding, bool bGamepad, FKey Key);
 	void ResetKeys();
 
+	/**
+	 * For a trackpad, or for the arrow keys: the right hand looks and does nothing else. The left hand aims with a tap on F, and Space shoots while it aims
+	 * (ABCPlayerController). The blow goes to V and the view through the eyes to the comma. Keys that somebody has changed stay as they are.
+	 */
+	void SetOneHand(bool bNew);
+	bool IsOneHand() const { return bOneHand; }
+
 private:
 	void BuildContexts();
 	void RefreshPlayers() const;
 	FKey ResolveKey(int32 Row) const;
+
+	bool bOneHand = false;
 
 	UPROPERTY() TMap<FName, TObjectPtr<UInputAction>> Actions;
 	UPROPERTY() TMap<FName, TObjectPtr<UInputMappingContext>> Contexts;

@@ -366,6 +366,8 @@ private:
 		float Seconds = 8.f;
 	};
 	TArray<FHintWaiting> HintsWaiting;
+	/** The hint on the screen with its keys still in braces: whoever picks up a gamepad sees the other buttons at once. */
+	FString HintText;
 	/** Seconds the screen may stay dark at the most, 0 when it is open. */
 	float Curtain = 0.f;
 	float CurtainSeen = 0.f;

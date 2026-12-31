@@ -88,7 +88,12 @@ private:
 	bool bLookedThisFrame = false;
 	void OnWalkStart() { bWalking = true; }
 	void OnWalkStop() { bWalking = false; }
-	void OnSprintStart() { bSprintHeld = !bSprintToggles || !bSprintHeld; }
+	void OnSprintStart()
+	{
+		bSprintHeld = !bSprintToggles || !bSprintHeld;
+		// Aiming that stays on after one press ends when somebody runs for it.
+		bAimHeld = bAimHeld && !bAimToggles;
+	}
 	void OnSprintStop() { bSprintHeld = bSprintToggles && bSprintHeld; }
 	void OnCrouch();
 	void OnCrouchStop();
@@ -104,6 +109,11 @@ private:
 	void ReadSettings(float DeltaTime);
 	void OnFireStart() { bFireHeld = true; }
 	void OnFireStop() { bFireHeld = false; }
+	/** Space while the left hand aims: see UBCInputSubsystem::SetOneHand. */
+	bool ShootWithSpace();
+	bool IsScrolling(FName Action) const;
+	void OnHandbrakeStart();
+	void OnHandbrakeStop();
 	void OnReload();
 	void OnMeleeStart();
 	void OnMeleeStop();
@@ -150,6 +160,9 @@ private:
 	bool bContextsReady = false;
 	bool bSprintToggles = false;
 	bool bAimToggles = false;
+	/** A trackpad or the arrow keys, from the settings page. */
+	bool bOneHand = false;
+	bool bSpaceShoots = false;
 	bool bCrouchToggles = true;
 	/** Shares of the ordinary speed, from the settings page. */
 	float MouseShare = 1.f;

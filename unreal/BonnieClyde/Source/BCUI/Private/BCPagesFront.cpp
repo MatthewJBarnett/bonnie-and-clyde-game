@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/App.h"
 #include "SBCPage.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SEditableTextBox.h"
@@ -82,6 +83,29 @@ namespace
 				];
 			};
 			const TWeakObjectPtr<UBCUISubsystem> Weak = System;
+			// Asked once, before anything else: the keys, the help for the aim and all hints follow the answer. Not when a gamepad is in the hands, or when a machine plays.
+			static const FName Asked(TEXT("how_you_play"));
+			if (!UBCUISettings::Get()->WasHintSeen(Asked) && !System->IsGamepad() && !FApp::IsUnattended())
+			{
+				const auto Choose = [this, Weak](float Value)
+				{
+					return [this, Weak, Value]()
+					{
+						UBCUISettings::Get()->SetValue(TEXT("input.play"), Value);
+						UBCUISettings::Get()->MarkHintSeen(TEXT("how_you_play"));
+						Weak->SettingsChanged();
+						RebuildLater();
+					};
+				};
+				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("HOW DO YOU PLAY?"), EFace::Head, 25.f, Red) ];
+				Line(TEXT("play_mouse"), TEXT("With a mouse"), TEXT("The mouse looks around, its right button aims, its left button shoots."), Choose(0.f));
+				Line(TEXT("play_trackpad"), TEXT("On a laptop, without a mouse"), TEXT("The trackpad or the arrow keys look around. F aims, Space shoots while you aim."), Choose(1.f));
+				Line(TEXT("play_pad"), TEXT("With a gamepad"), TEXT("Connect it now. The game shows its buttons as soon as you use it."), Choose(2.f));
+				List->AddSlot().Padding(8.f, 8.f, 12.f, 0.f)[ Words(TEXT("You can change this at any time: Settings, Controls, How you play."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				SetFirst(PLATFORM_MAC ? TEXT("play_trackpad") : TEXT("play_mouse"));
+			}
+			else
+			{
 			if (bRejoin)
 			{
 				Line(TEXT("rejoin"), TEXT("Go back to your friends"), TEXT("You lost the connection. Their game is still going."), [Weak]()
@@ -116,6 +140,7 @@ namespace
 			Line(TEXT("settings"), TEXT("Settings"), TEXT("Graphics, sound, controls, text size and subtitles."), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
 			Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 			SetFirst(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
+			}
 
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()

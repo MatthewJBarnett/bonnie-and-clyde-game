@@ -118,7 +118,9 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 			bLeftCar = LeftCar.IsValid();
 		}
 	}
-	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f;
+	// With the gun up the same key may shoot: nobody bandages a friend and aims.
+	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Person);
+	const bool bCare = Vehicle && Vehicle->FindSeatOf(Person) > 0 && Read(BCInput::Handbrake) > 0.5f && !(Arms && Arms->IsAimingWeapon());
 	if (bCare != bCareHeld)
 	{
 		bCareHeld = bCare;

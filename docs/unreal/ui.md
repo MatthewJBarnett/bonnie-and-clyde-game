@@ -19,7 +19,7 @@ I, on foot and at the wheel; F8 also works on a page (on most Macs fn and F8); o
 
 ### Seeing the pages without Unreal
 `python3 tools/ui-shots/shots.py [title cast pause keys map journal shop wheel wanted hint arrest note join host pockets newspaper settings settings_keys settings_reading crew result failed offer epilogue truth about]` draws them to `shots/art/pages_*.jpg`, as on a MacBook (1512x982) and on a large screen (2560x1440). It needs Python with Pillow and numpy. A small interpreter runs the C++ of the pages, so sizes, colours and words are those of the code; it also prints what does not fit. Only the example of a game is made up, and letters may sit a pixel off. A page that uses something new of Slate may need a line in `slate.py`.
-`python3 tools/ui-shots/keys_card.py` writes `keys.md` from the key card (`BCPageKeys.cpp`) and the key table; run it after changing either.
+`python3 tools/ui-shots/keys_card.py` writes `keys-card.md` from the key card (`BCPageKeys.cpp`) and the key table; run it after changing either.
 
 ### Dates
 Every date on the screen comes from `BCCore/Public/BCDates.h`: "Monday, May 29, 1933", "May 29, 1933", "9:05 a.m.". The data keep "29 May 1933"; `BCDates::American` turns such a date round when missions and collectibles are read.

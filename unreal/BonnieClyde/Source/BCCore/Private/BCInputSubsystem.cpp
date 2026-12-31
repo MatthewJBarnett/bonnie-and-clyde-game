@@ -115,7 +115,8 @@ namespace
 			{ Steer, TEXT(""), ContextVehicle, EPush::Positive, EKeys::Gamepad_LeftX, true },
 			{ Handbrake, TEXT(""), ContextVehicle, EPush::Button, EKeys::SpaceBar, false },
 			{ Handbrake, TEXT(""), ContextVehicle, EPush::Button, EKeys::Gamepad_FaceButton_Bottom, true },
-			{ Horn, TEXT(""), ContextVehicle, EPush::Button, EKeys::LeftControl, false },
+			// Not Ctrl: with an arrow key, which looks around, macOS changes to another desktop.
+			{ Horn, TEXT(""), ContextVehicle, EPush::Button, EKeys::Z, false },
 			{ Horn, TEXT(""), ContextVehicle, EPush::Button, EKeys::Gamepad_LeftThumbstick, true },
 			{ Headlights, TEXT(""), ContextVehicle, EPush::Button, EKeys::L, false },
 			{ Headlights, TEXT(""), ContextVehicle, EPush::Button, EKeys::Gamepad_FaceButton_Right, true },
@@ -272,7 +273,33 @@ FKey UBCInputSubsystem::ResolveKey(int32 RowIndex) const
 			}
 		}
 	}
+	if (bOneHand && !Row.bGamepad)
+	{
+		const FName Binding = BindingName(Row);
+		if (Binding == TEXT("Aim.Key"))
+		{
+			return EKeys::F;
+		}
+		if (Binding == BCInput::Melee)
+		{
+			return EKeys::V;
+		}
+		if (Binding == BCInput::CameraMode)
+		{
+			return EKeys::Comma;
+		}
+	}
 	return Row.Key;
+}
+
+void UBCInputSubsystem::SetOneHand(bool bNew)
+{
+	if (bNew != bOneHand)
+	{
+		bOneHand = bNew;
+		BuildContexts();
+		RefreshPlayers();
+	}
 }
 
 void UBCInputSubsystem::BuildContexts()

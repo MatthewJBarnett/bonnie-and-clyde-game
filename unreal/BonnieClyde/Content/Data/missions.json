@@ -61802,7 +61802,7 @@
    },
    {
     "type": "interact",
-    "objective": "The picture has started. Go up the stairs to the projection room of the Palace",
+    "objective": "The picture has started. Get to the projection room of the Palace",
     "at": {
      "loc": "dallas_theatre",
      "dx": 0,

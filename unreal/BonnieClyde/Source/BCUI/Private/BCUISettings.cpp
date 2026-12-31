@@ -1,6 +1,7 @@
 #include "BCUISettings.h"
 
 #include "BCGameUserSettings.h"
+#include "BCInputSubsystem.h"
 #include "BCUIStyle.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Engine/Engine.h"
@@ -69,8 +70,9 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("audio.ringing"), TEXT("Sound"), TEXT("Ringing ears"), TEXT("The ringing after explosions and shots close to your head. 0 turns it off; everything else stays the same."), 0, 100, 10, 40, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For players who hear with one ear."), 0, 1, 1, 0, OffOn },
 
-		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse speed"), TEXT("How far the view turns when you move the mouse."), 10, 300, 5, 100, nullptr },
-		{ TEXT("camera.sensitivity_pad"), TEXT("Controls"), TEXT("Stick speed"), TEXT("How fast the view turns with a gamepad."), 10, 300, 5, 100, nullptr },
+		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. Press F to aim and again to stop. While you aim, Space shoots."), 0, 2, 1, 0, TEXT("Mouse|Trackpad or keys only|Gamepad") },
+		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse and trackpad speed"), TEXT("How far the view turns when you move the mouse or a finger on the trackpad."), 10, 300, 5, 100, nullptr },
+		{ TEXT("camera.sensitivity_pad"), TEXT("Controls"), TEXT("Stick and arrow key speed"), TEXT("How fast the view turns with a gamepad or with the arrow keys."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_aim"), TEXT("Controls"), TEXT("Speed while aiming"), TEXT("How fast the view turns while you aim, compared to the normal speed."), 20, 150, 5, 70, nullptr },
 		{ TEXT("camera.invert"), TEXT("Controls"), TEXT("Invert up and down"), TEXT("When this is on, push the mouse or stick forward to look down."), 0, 1, 1, 0, OffOn },
 		{ TEXT("input.sprint_toggle"), TEXT("Controls"), TEXT("Run"), TEXT("Hold the key, or press once to start and once to stop."), 0, 1, 1, 0, TEXT("Hold|Press") },
@@ -78,7 +80,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("input.crouch_toggle"), TEXT("Controls"), TEXT("Crouch"), TEXT("Hold the key, or press once to crouch and once to stand up."), 0, 1, 1, 1, TEXT("Hold|Press") },
 		{ TEXT("input.wheel_toggle"), TEXT("Controls"), TEXT("Weapon wheel"), TEXT("Hold the key, or press once to open and once to choose."), 0, 1, 1, 0, TEXT("Hold|Press") },
 		{ TEXT("input.interact_tap"), TEXT("Controls"), TEXT("Actions that take time"), TEXT("Hold the key until the action is done, or tap it once."), 0, 1, 1, 0, TEXT("Hold|Tap") },
-		{ TEXT("input.aim_assist"), TEXT("Controls"), TEXT("Aiming help"), TEXT("Only for gamepads. Helps you keep the sights on a person."), 0, 100, 10, 50, nullptr },
+		{ TEXT("input.aim_assist"), TEXT("Controls"), TEXT("Aiming help"), TEXT("For gamepads, trackpads and the arrow keys. Helps you keep the sights on a person."), 0, 100, 10, 50, nullptr },
 		{ TEXT("input.vibration"), TEXT("Controls"), TEXT("Vibration"), TEXT("How strongly the gamepad vibrates."), 0, 100, 10, 70, nullptr },
 
 		{ TEXT("camera.distance"), TEXT("Controls"), TEXT("Camera distance"), TEXT("How far the camera stays behind you and behind your car."), 70, 150, 10, 100, nullptr },
@@ -216,6 +218,11 @@ void UBCUISettings::SetValue(FName Key, float Value)
 		Found->Key = Key;
 	}
 	Found->Value = Value;
+	if (Key == TEXT("input.play"))
+	{
+		// Goes with it: a key that has to be held is a finger less.
+		SetValue(TEXT("input.aim_toggle"), FMath::RoundToInt32(Value) == 1 ? 1.f : 0.f);
+	}
 	SaveConfig();
 }
 
@@ -267,6 +274,10 @@ void UBCUISettings::ResetTab(const FString& Tab)
 void UBCUISettings::Apply(const UObject* WorldContext) const
 {
 	const auto Read = [this](const TCHAR* Key) { return GetValue(FName(Key), 0.f); };
+	if (UBCInputSubsystem* Keys = UBCInputSubsystem::Get(WorldContext))
+	{
+		Keys->SetOneHand(FMath::RoundToInt32(Read(TEXT("input.play"))) == 1);
+	}
 	BCStyle::SetTextScale(Read(TEXT("text.size")) / 100.f);
 	GetMutableDefault<UUserInterfaceSettings>()->ApplicationScale = Read(TEXT("hud.size")) / 100.f;
 	SetVariable(TEXT("r.MotionBlur.Scale"), Read(TEXT("picture.blur")) / 100.f);

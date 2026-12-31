@@ -289,6 +289,7 @@ void ABCPlayerController::SetupInputComponent()
 	Bind(BCInput::Crouch, &ThisPlayer::OnCrouch, &ThisPlayer::OnCrouchStop);
 	Bind(BCInput::Jump, &ThisPlayer::OnJump, &ThisPlayer::OnJumpStop);
 	Bind(BCInput::Cover, &ThisPlayer::OnCover, nullptr);
+	Bind(BCInput::Handbrake, &ThisPlayer::OnHandbrakeStart, &ThisPlayer::OnHandbrakeStop);
 	Bind(BCInput::Aim, &ThisPlayer::OnAimStart, &ThisPlayer::OnAimStop);
 	Bind(BCInput::Fire, &ThisPlayer::OnFireStart, &ThisPlayer::OnFireStop);
 	Bind(BCInput::Reload, &ThisPlayer::OnReload, nullptr);
@@ -335,6 +336,7 @@ void ABCPlayerController::UpdateContexts()
 		return;
 	}
 	bVehicleContext = bInCar;
+	bAimHeld = bAimHeld && !bAimToggles;
 	Keys->SetContextActive(Local, BCInput::ContextFoot, !bInCar);
 	Keys->SetContextActive(Local, BCInput::ContextVehicle, bInCar);
 	bWalking = bSprintHeld = false;
@@ -430,6 +432,7 @@ void ABCPlayerController::ReadSettings(float DeltaTime)
 	bSprintToggles = UI->GetSetting(TEXT("input.sprint_toggle"), 0.f) > 0.5f;
 	bAimToggles = UI->GetSetting(TEXT("input.aim_toggle"), 0.f) > 0.5f;
 	bCrouchToggles = UI->GetSetting(TEXT("input.crouch_toggle"), 1.f) > 0.5f;
+	bOneHand = FMath::RoundToInt32(UI->GetSetting(TEXT("input.play"), 0.f)) == 1;
 	if (ABCPlayerCameraManager* Camera = GetBCCamera())
 	{
 		// 75 on that page is the lens this game was made for.
@@ -481,6 +484,11 @@ void ABCPlayerController::UpdateIntent()
 		return;
 	}
 	const bool bFree = !IsInputBlocked() && HomeCharacter->GetCondition() == EBCCondition::Able;
+	if (bAimToggles && HomeCharacter->GetCondition() != EBCCondition::Able)
+	{
+		// Nobody stands up again with the gun raised.
+		bAimHeld = false;
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	// Read from the weapon and not from the replicated stance, which is a round trip late.
 	const EBCHoldStance Held = Combatant ? ABCCharacter::StanceOf(Combatant->GetEquipped()) : EBCHoldStance::None;
@@ -672,7 +680,8 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 		float CountX = 0.f;
 		float CountY = 0.f;
 		GetInputMouseDelta(CountX, CountY);
-		const float Degrees = MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
+		// A finger has eight centimetres where a mouse has a table: twice as far for the same way.
+		const float Degrees = (bOneHand ? 2.f : 1.f) * MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
 		Turn.Yaw = CountX * Degrees;
 		Turn.Pitch = CountY * Degrees * Upright;
 		// The arrow keys: slowly at first, so that a tap moves the sights by a little.
@@ -689,6 +698,12 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 			const float Speed = StickSensitivity * StickShare * BCFeel::Get(BCFeel::Stick) * FMath::Lerp(0.18f, 0.75f, StickHeld) * DeltaTime * Zoom;
 			Turn.Yaw += Arrows.X * Speed;
 			Turn.Pitch += Arrows.Y * Speed * 0.6f * Upright;
+		}
+		if (IBCCombatantInterface* Combatant = bOneHand && bAimHeld ? GetCombatant() : nullptr)
+		{
+			// The same help as with a gamepad, and no more.
+			bStickLooks = true;
+			Turn = Combatant->ApplyAimAssist(Turn, DeltaTime);
 		}
 	}
 	RotationInput += Turn;
@@ -721,8 +736,36 @@ void ABCPlayerController::OnCrouchStop()
 	}
 }
 
+bool ABCPlayerController::ShootWithSpace()
+{
+	if (!bOneHand || !bAimHeld || IsInputBlocked())
+	{
+		return false;
+	}
+	bSpaceShoots = bFireHeld = true;
+	return true;
+}
+
+void ABCPlayerController::OnHandbrakeStart()
+{
+	// Whoever drives needs the brake. The others have nothing to do with it.
+	if (HomeCharacter && HomeCharacter->GetSeat().Vehicle && HomeCharacter->GetSeat().Seat > 0)
+	{
+		ShootWithSpace();
+	}
+}
+
+void ABCPlayerController::OnHandbrakeStop()
+{
+	if (bSpaceShoots)
+	{
+		bSpaceShoots = bFireHeld = false;
+	}
+}
+
 void ABCPlayerController::OnJumpStop()
 {
+	OnHandbrakeStop();
 	if (bPressing)
 	{
 		bPressing = false;
@@ -735,6 +778,10 @@ void ABCPlayerController::OnJump()
 	if (AskHelpless(EBCHelplessAct::Press))
 	{
 		bPressing = true;
+		return;
+	}
+	if (ShootWithSpace())
+	{
 		return;
 	}
 	if (!IsInputBlocked() && HomeCharacter && GetPawn() == HomeCharacter)
@@ -838,13 +885,26 @@ void ABCPlayerController::OnHolsterStop()
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (HolsterHeld >= 0.f && Combatant)
 	{
+		bAimHeld = bAimHeld && !bAimToggles;
 		Combatant->SetHolstered(!Combatant->IsHolstered());
 	}
 	HolsterHeld = -1.f;
 }
 
+bool ABCPlayerController::IsScrolling(FName Action) const
+{
+	// Two fingers that slide a little while they click would run through all the guns. 1 to 4 and Tab choose one.
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	const FKey Key = Keys ? Keys->GetKey(Action, false) : FKey();
+	return Key == EKeys::MouseScrollUp || Key == EKeys::MouseScrollDown;
+}
+
 void ABCPlayerController::OnNextWeapon()
 {
+	if (bOneHand && IsScrolling(BCInput::NextWeapon))
+	{
+		return;
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (Combatant && !IsInputBlocked())
 	{
@@ -854,6 +914,10 @@ void ABCPlayerController::OnNextWeapon()
 
 void ABCPlayerController::OnPreviousWeapon()
 {
+	if (bOneHand && IsScrolling(BCInput::PreviousWeapon))
+	{
+		return;
+	}
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (Combatant && !IsInputBlocked())
 	{

@@ -142,3 +142,22 @@ PLAYTEST 28. Calculated, not measured on a screen. Height of a capital letter (0
 **Sharpness.** `bAllowHighDPIInGameMode` (DefaultEngine.ini) gives the window every pixel of a Retina screen; sizes such as `-ResX` are then pixels and not points. `Play Grapevine.command` fills the screen, `WINDOW=1` opens a window. The world stops at `bc.World.MostPixels` (2.3 million, about 1920 x 1200) through `r.SecondaryScreenPercentage.GameViewport` and is enlarged; `r.ScreenPercentage` stays with the quality level and BCFrameKeeper. The log line "Screen:" has all three numbers. To check on a Mac: that this line says about 3456 wide, and what the interface costs at that size.
 
 **Contrast.** `SBCInstruments::Plate` is always there, darker with "Strong contrast". The dark edge of 2 grows with the scale.
+
+## Messages
+The short notes that come by themselves (`ShowToast`, `Notify`, `SendReceipt`, `Law.Say` without a speaker). Eight words at most, and none that tells what one sees anyway. 31 December 2026: 77 places in the code that write one; how often is read from the code, not measured.
+
+| Kind | How often in an hour of Grapevine |
+|---|---|
+| Wanted, got away | once for each time one is hunted: about 2 to 10 |
+| The police are coming (a robbery) | once for each robbery |
+| Under arrest, fine, things at the station, driven back | up to four for each arrest |
+| Bought, given, share, doctor | once for each time |
+| No more ammunition for this gun | at R without rounds; the same words only stay longer |
+| A friend joined, left, hit you | once for each time |
+| The job goes on, start this job over | after loading or an arrest |
+| Note or report saved | when one writes one |
+| Drugstore sells the newspaper | once in all |
+| Rent, federal agents, state line, replay, the day the story continues, filming, Hamer | never in Grapevine, or almost never |
+
+Still longer than eight words, in files of contributor 2 or switched off in Grapevine: two in `BCVehicles` (running board, the road ahead), one in `BCMinigames` (money from the table), eight about filming, the letter from the cell and Hamer.
+

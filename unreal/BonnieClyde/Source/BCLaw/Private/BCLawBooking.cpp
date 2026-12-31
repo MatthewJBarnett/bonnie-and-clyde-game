@@ -1126,7 +1126,7 @@ void FBCLawCustody::CallOut(FBCOutlaw& Outlaw)
 		}
 		else
 		{
-			Voice->Notify(Other.Pawn.Get(), FText::FromString(FString::Printf(TEXT("%s calls from a barred window at the foot of the wall"), *Me)), false);
+			Voice->Notify(Other.Pawn.Get(), FText::FromString(FString::Printf(TEXT("%s calls from the barred window"), *Me)), false);
 		}
 	}
 	Desk.Words = Near ? FString(TEXT("Your friend has the note. While somebody keeps watch, you can open the lock faster."))

@@ -974,7 +974,7 @@ void UBCMissionsComponent::TellBegunAgain()
 		{
 			for (const FString& Title : BegunAgain)
 			{
-				Things->Notify(Person, FText::FromString(FString::Printf(TEXT("\"%s\" has changed since you saved. You'll have to start it over"), *Title)), false);
+				Things->Notify(Person, FText::FromString(FString::Printf(TEXT("Start this job over: %s"), *Title)), false);
 			}
 			bTold = true;
 		}

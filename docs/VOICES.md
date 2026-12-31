@@ -489,3 +489,24 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | Line | Says | Everywhere else |
 |---|---|---|
 | `st_13_full_pardon`, Lemuel Tuttle | "from the Cimarron Sentinel" | the paper of Cimarron County is called The Cimarron Plainsman. It does no harm: he may write for another paper. If he is recorded again for any reason, use Plainsman |
+
+## Later, shorter
+Not to be recorded now. The bank job may have no line over 15 words, and these 13 could not be cut without losing the sense, so they stay as recorded. When there are new recordings, make each of them shorter (proposal on the right).
+
+| Who | Begins with | Words | Shorter |
+|---|---|---|---|
+| Knuckles | Then start with that one across the street | 28 | Then take the one across the street. One clerk, one old guard, one old safe. |
+| Knuckles | There's only one road out of Grapevine | 25 | There's only one road out. That's where the police stopped the last men. |
+| Knuckles | (new: nobody says in Grapevine that he wants a share) | | Bring me ten percent. I'll be behind the store. |
+| Mr. Frye | Perfectly safe. I bring the money over | 19 | Perfectly safe. I bring the money myself, and nobody knows how. |
+| Mrs. Loomis | Mr. Frye kicks it | 16 | Mr. Frye has to kick it, or it won't open. |
+| Bonnie and others | Are you Mr. Leland Frye? | 24 | Mr. Frye? This is Mr. Penhallow, the state bank examiner. |
+| Mr. Frye | But you were in here before | 17 | But you opened an account here. Oh, I see. You were testing me. |
+| Mr. Frye | The safe sticks, and it's embarrassing | 16 | It's embarrassing how I open it. Would you turn around, please? |
+| Mrs. Loomis | Leland, why does the sign on the door | 20 | Leland, why are you closed? Who are these people? |
+| Mrs. Loomis | Good. It's time somebody checked | 17 | Good. There should be four hundred and eleven pennies in there. |
+| Mrs. Loomis | Closed? In the middle of the day? | 17 | Closed? I'm going across to ask Abner about this. |
+| Mr. Frye | There. With the drawer and the pail | 17 | There. Six hundred and ten dollars. That's everything. |
+| Bonnie and others | There's only a hundred and twelve dollars | 18 | A hundred and twelve dollars. And a drawing of footprints. |
+| Knuckles | I heard about it on the police radio | 18 | The police radio says it was five men with a machine gun. |
+

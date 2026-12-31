@@ -234,7 +234,7 @@ bool FBCLawWitnesses::Cut(FBCOutlaw* By, FName Key)
 	++Law.Stats.LinesCut;
 	const TWeakObjectPtr<ABCLawPhoneBox>* Box = Boxes.Find(Key);
 	const FVector Where = Box && Box->IsValid() ? (*Box)->GetActorLocation() : Phone ? Phone->Location : Town->Location;
-	Law.Say(FString(), Phone ? FString::Printf(TEXT("The line to %s is dead."), *Phone->Name) : FString::Printf(TEXT("%s is cut off. No call gets out of town tonight."), *Law.PlaceName(Town->Location)));
+	Law.Say(FString(), Phone ? FString::Printf(TEXT("The line to %s is dead."), *Phone->Name) : FString::Printf(TEXT("%s has no telephone now"), *Law.PlaceName(Town->Location)));
 	Law.Raise(TEXT("BC.Event.Law.LineCut"), By ? By->GetPawn() : nullptr, Box ? Box->Get() : nullptr, Where, Key);
 	if (By)
 	{
@@ -703,7 +703,7 @@ void FBCLawWitnesses::Tick(float DeltaTime)
 				}
 				else
 				{
-					Law.Say(FString(), TEXT("The alarm wire is dead. Nobody is coming yet."));
+					Law.Say(FString(), TEXT("The alarm is dead. Nobody is coming"));
 				}
 			}
 		}

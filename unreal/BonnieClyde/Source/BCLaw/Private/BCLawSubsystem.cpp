@@ -1327,11 +1327,11 @@ void UBCLawSubsystem::TickRegions(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		LeaveCrew(Outlaw);
 		Outlaw.Personal = Federal;
-		Say(FString(), FString::Printf(TEXT("You crossed the state line. The %s police turn back, but the federal agents don't."), *Name), Outlaw.Id);
+		Say(FString(), FString::Printf(TEXT("State line: %s police turn back, agents don't"), *Name), Outlaw.Id);
 	}
 	else
 	{
-		Say(FString(), FString::Printf(TEXT("You crossed the state line. The %s police have to turn back."), *Name), Outlaw.Id);
+		Say(FString(), FString::Printf(TEXT("State line: the %s police turn back"), *Name), Outlaw.Id);
 		ClearOutlaw(Outlaw, false, false);
 	}
 }

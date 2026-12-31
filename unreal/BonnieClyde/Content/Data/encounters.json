@@ -21085,7 +21085,7 @@
      },
      {
       "id": "depot",
-      "text": "Drive her to town",
+      "text": "To the train station",
       "goto": "depot_99",
       "effects": {
        "sympathy": 2,

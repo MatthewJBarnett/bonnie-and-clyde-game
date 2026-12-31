@@ -743,7 +743,7 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 		const bool bTold = Outlaw->bGaveUp || !Word || Word->OfficeStars(Word->OfficeAt(Where), Id) > 0.f;
 		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && Time - Outlaw->PursuitStart > 150.0) ? 0.f : Outlaw->WaitsFor + DeltaTime;
 		// In the small game nobody stands there longer than a quarter of a minute (FBCLawCustody).
-		if (Outlaw->WaitsFor < (Outlaw->bGaveUp ? (BCTestMap::IsTownGame(World) ? 5.f : 25.f) : 70.f) || CountMen() > GetDefault<UBCLawSettings>()->MaxOfficers + 2)
+		if (Outlaw->WaitsFor < (Outlaw->bGaveUp ? (BCTestMap::IsTownGame(World) ? 2.f : 25.f) : 70.f) || CountMen() > GetDefault<UBCLawSettings>()->MaxOfficers + 2)
 		{
 			continue;
 		}

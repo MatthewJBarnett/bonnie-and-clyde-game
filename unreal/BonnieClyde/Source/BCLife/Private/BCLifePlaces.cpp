@@ -187,6 +187,15 @@ void UBCLifeSubsystem::StepPlaces(float DeltaTime)
 				}
 			}
 		}
+		if (!bWantsShut && Record.ShutUntil > 0.f && Record.ShutUntil <= Time)
+		{
+			// Open again. A lock that came out of a saved game while a player stood at the door is not in bDoorLocked, and would stay for ever.
+			Record.ShutUntil = 0.f;
+			if (Locks)
+			{
+				Locks->SetLocked(Pair.Key, false);
+			}
+		}
 		StepGuard(Pair.Key, Record);
 	}
 	for (const TPair<FName, FName>& Entry : Gutted)

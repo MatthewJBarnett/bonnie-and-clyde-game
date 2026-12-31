@@ -29,7 +29,7 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | **Health and death** | | | | |
 | 11 | Health comes back by itself to half when nobody has hit one for a few seconds; food or a bandage for the rest | dying at once, looking for a doctor | a021 | changed: after 5 seconds, 8 points a second, up to half (`UBCCombatComponent::ServerStep`) |
 | 12 | Dead: the picture goes grey, a word, five seconds, one stands in front of the nearest doctor in Grapevine, a small sum less, weapons kept | waiting, Dallas, a cell nobody understands | a286 | changed. City Drug (`AfterDeath` in DefaultGame.ini). Grey and the word: ad8c |
-| 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | changed. No marshal's office on the map: the Telephone Office (`AfterArrest`). The word: ad8c |
+| 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | changed. In front of the little jail, its door open (`AfterArrest`) |
 | **Police** | | | | |
 | 14 | One to five stars, each does something one can see: 1 arrest, 2 they shoot, 3 road blocks, 4 and 5 more and better armed | "why are they shooting?" | a286 | changed: 1 arrest, 2 fire. **have**: 3 road blocks (only against a car), state police; 4 and 5 rangers, armed citizens |
 | 15 | Out of sight the stars blink, on the small map one sees the officers and the area in which they look; stay out until the stars are gone | how to get away | a286, ad8c | changed: the area shows always, the stars blink. **have**: officers on the map; ends when one stays out of the area |
@@ -47,9 +47,9 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |
 | 25 | Talking to anybody: E, one sentence; nothing else has to be known | how to talk | a7b5 | |
 | **Everything** | | | | |
-| 26 | Saves by itself after each job and step, a small sign turns for two seconds | losing progress | a04f | |
+| 26 | Saves by itself after each job and step, a small sign turns for two seconds | losing progress | a04f | changed: saved a few seconds after each checkpoint and each job that is done (`ABCOnlineGameMode::SaveSoon`), as before also every minute; the sign (ad8c) is open |
 | 27 | Help box top left: ten words, the first time one can do something | keys | ad8c, a2f8 | |
-| 28 | Short sounds that always mean the same: goal reached, new goal, money, stars, failed | what is happening | a04f | |
+| 28 | Short sounds that always mean the same: goal reached, new goal, money, stars, failed | what is happening | a04f | changed: goal reached a stamp, new goal two notes, money coins, failed as before. Open (ad8c): wanted and got away; hints and messages must not use the two notes |
 | 29 | Wait or sleep until a time at one's own bed; nothing needs a certain hour without saying so | being too early | a021 | have in part: a job asks "Wait until eleven?" at its mark; a bed only knows "until morning" |
 
 **Not borrowed**: buying property, gyms, stocks, planes, radio wheel, cell phone: they make nothing clearer in Grapevine.

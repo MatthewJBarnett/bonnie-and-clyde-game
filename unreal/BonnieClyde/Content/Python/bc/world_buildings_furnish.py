@@ -1468,6 +1468,19 @@ def better(f, use, name, rnd):
         t = f.any(rnd.sample('lrbf', 4), rnd.choice(('trunk', 'washstand', 'rocking_chair', 'sewing_table', 'bookcase')), front=0.45)
         if t and t['n'] == 'rocking_chair':
             f.seat(t)
+    if kind in ('shop', 'barber') and use in ('general', 'drugs', 'barber') and f.power and not any(m['t'] == 'radio' for m in f.marks):
+        # Music comes from somewhere: a small radio at the end of a counter, away from the till (FBCAudioRadio::UpdateRooms plays at the mark).
+        till = has('cash_register')
+        spots = []
+        for c in has('counter_shop'):
+            for along in (-0.66, 0.66):
+                x, y = f.point(c, -0.08, along)
+                near = min([9.0] + [math.hypot(i['x'] - x, i['y'] - y) for i in f.items if i is not c and 0.5 < i['z'] < 1.4 and not i.get('side')])
+                if near > 0.5:
+                    spots.append((min([9.0] + [math.hypot(t['x'] - x, t['y'] - y) for t in till]), c, along))
+        if spots:
+            _, c, along = max(spots, key=lambda q: q[0])
+            f.mark('radio', f.on(c, 'radio_cathedral', along, -0.08), out=0.55)
     # No table without a thing on it.
     for t in [i for i in f.items if i['n'] in ('table_round', 'table_square', 'table_kitchen', 'table_dining', 'desk_plain')]:
         if not any(i is not t and i['z'] > 0.5 and not i.get('side') and math.hypot(i['x'] - t['x'], i['y'] - t['y']) < 0.8 for i in f.items):

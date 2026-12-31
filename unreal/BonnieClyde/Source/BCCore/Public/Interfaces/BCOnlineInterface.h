@@ -210,6 +210,10 @@ public:
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const PURE_VIRTUAL(UBCOnlineServiceBase::GetSavedGames, );
 	/** Host. Also happens every minute and before leaving. */
 	virtual bool SaveGame() PURE_VIRTUAL(UBCOnlineServiceBase::SaveGame, return false;);
+	/** Host. A job or a step of it is done: saved within a few seconds, without a pause and without a word. */
+	virtual void SaveSoon() {}
+	/** Seconds left of the two for which the small sign turns, after such a save has begun. 0: none. */
+	virtual float GetSavingShown() const { return 0.f; }
 	/** For tests, host only: the game that was loaded last against the world as it is now, in one line. OutDifferent: parts that are not as they were, -1 when nothing was loaded. */
 	virtual FString CompareWithLoaded(int32& OutDifferent) { OutDifferent = -1; return FString(); }
 	virtual bool DeleteSavedGame(const FString& SaveId) PURE_VIRTUAL(UBCOnlineServiceBase::DeleteSavedGame, return false;);

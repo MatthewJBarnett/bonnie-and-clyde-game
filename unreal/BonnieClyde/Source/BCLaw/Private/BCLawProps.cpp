@@ -189,7 +189,7 @@ void ABCLawPhoneBox::GetInteractOptions(const APawn* By, TArray<FBCInteractOptio
 	{
 		FBCInteractOption& Option = Out.AddDefaulted_GetRef();
 		Option.Action = TEXT("cut_line");
-		Option.Label = LOCTEXT("Cut", "Cut the line");
+		Option.Label = LOCTEXT("Cut", "Cut wire");
 		Option.Hold = bPole ? 3.f : 1.8f;
 		Option.Range = 240.f;
 		Option.Clip = TEXT("work");
@@ -198,7 +198,7 @@ void ABCLawPhoneBox::GetInteractOptions(const APawn* By, TArray<FBCInteractOptio
 		{
 			FBCInteractOption& Ear = Out.AddDefaulted_GetRef();
 			Ear.Action = TEXT("listen");
-			Ear.Label = LOCTEXT("Listen", "Clip on and listen");
+			Ear.Label = LOCTEXT("Listen", "Listen");
 			Ear.Hold = 2.f;
 			Ear.Range = 240.f;
 			Ear.Clip = TEXT("work");

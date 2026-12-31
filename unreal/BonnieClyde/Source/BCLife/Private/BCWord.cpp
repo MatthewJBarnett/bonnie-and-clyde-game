@@ -1591,7 +1591,7 @@ void FBCWord::StepDesks()
 			Step(Node.Id, Node.At, NSLOCTEXT("BCLife", "ReadFile", "Read the file"));
 		}
 	}
-	Step(HamerNode, Lodging, NSLOCTEXT("BCLife", "ReadNotebook", "Read the notebook on the bed"));
+	Step(HamerNode, Lodging, NSLOCTEXT("BCLife", "ReadNotebook", "Read notebook"));
 }
 
 bool FBCWord::OnPrompt(const FBCLifePlayer& Player, const FString& Name)

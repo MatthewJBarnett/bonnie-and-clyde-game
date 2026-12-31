@@ -1960,6 +1960,14 @@ bool UBCOnlineSubsystem::SaveGame()
 	return bOk;
 }
 
+void UBCOnlineSubsystem::SaveSoon()
+{
+	if (ABCOnlineGameMode* Mode = GetMode())
+	{
+		Mode->SaveSoon();
+	}
+}
+
 bool UBCOnlineSubsystem::DeleteSavedGame(const FString& SaveId)
 {
 	const FString Path = GetSavePath(SaveId);

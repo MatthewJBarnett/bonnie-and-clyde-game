@@ -249,7 +249,8 @@ def pairs(things):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--town', default='grapevine'); p.add_argument('--house'); p.add_argument('--least', type=float, default=1.0); p.add_argument('--out'); p.add_argument('--all', action='store_true'); p.add_argument('--limit', type=int); a = p.parse_args()
     things = collect(a.town, a.house); print('%d things' % len(things), dict(collections.Counter(t.kind for t in things)), flush=True); worst = {}
-    for x, y in pairs(things):
+    for n, (x, y) in enumerate(pairs(things)):
+        if n % 3000 == 2999: print('  %d pairs looked at, %d go through' % (n + 1, len(worst)), flush=True)
         k = {x.kind, y.kind}; d = depth(x, y, max(a.least / 100, .08 if 'person' in k else .04 if 'plant' in k else .02 if 'car' in k else 0))
         if d:
             if x.kind == 'wall': x, y = y, x

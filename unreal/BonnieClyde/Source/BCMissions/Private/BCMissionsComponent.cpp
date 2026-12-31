@@ -80,7 +80,8 @@ namespace
 			}
 			const TSharedPtr<FJsonObject> Copy = Over(*Mission);
 			const TArray<TSharedPtr<FJsonValue>>* Stages = nullptr;
-			if ((*Mission)->TryGetArrayField(TEXT("stages"), Stages))
+			// Its own list, when it has one.
+			if (Copy->TryGetArrayField(TEXT("stages"), Stages))
 			{
 				TArray<TSharedPtr<FJsonValue>> Mine;
 				for (const TSharedPtr<FJsonValue>& Stage : *Stages)
@@ -554,6 +555,12 @@ void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
 {
 	// ExportSave asks the run for it; nothing to keep here. Only encounters are not worth remembering.
 	UE_LOG(LogBC, Verbose, TEXT("%s: checkpoint at stage %d"), *Run->MissionId.ToString(), Run->GetCheckpoint().Stage);
+	const FBCMissionDef* Def = Run->GetDef();
+	UBCOnlineServiceBase* Keeper = Def && !Def->bEncounter ? UBCOnlineServiceBase::Get(this) : nullptr;
+	if (Keeper)
+	{
+		Keeper->SaveSoon();
+	}
 }
 
 bool UBCMissionsComponent::IsListening(const APlayerState* Player) const
@@ -639,6 +646,11 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 			PostponedUntil = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
 			// Its hour is not what it waits for now.
 			bPostponedForHour = false;
+		}
+		if (UBCOnlineServiceBase* Keeper = bPassed ? UBCOnlineServiceBase::Get(this) : nullptr)
+		{
+			// The job and its money are never lost again.
+			Keeper->SaveSoon();
 		}
 	}
 	UpdateOffers();

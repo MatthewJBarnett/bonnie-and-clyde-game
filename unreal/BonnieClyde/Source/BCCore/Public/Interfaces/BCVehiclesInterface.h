@@ -72,6 +72,8 @@ struct BCCORE_API FBCVehicleReadout
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bHorn = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bSiren = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bBurning = false;
+	/** How large the fire on it is that one sees, 0 to 1, also on a wreck that is burning down. 0 on a server without a screen. */
+	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") float Fire = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bLocked = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Vehicle") bool bWrecked = false;
 };

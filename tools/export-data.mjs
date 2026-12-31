@@ -10,4 +10,5 @@ const C=path.join(root,'src/content'),walk=d=>fs.existsSync(d)?fs.readdirSync(d,
 const buckets={};for(const f of walk(C)){const b=path.relative(C,f).split(path.sep)[0].replace(/\.js$/,'');(buckets[b]||=[]).push(...[].concat((await import(pathToFileURL(f))).default))}
 {const {stepped,LOST}=await import('../src/content/missions/_story_kit.js');for(const b of ['missions','encounters'])buckets[b]?.forEach(stepped);if(LOST.length)throw Error(LOST.join('\n'))}
 const {settle,lost,TOLD}=await import('../src/content/missions/_mood.js');for(const id in TOLD)if(!['missions','encounters'].some(b=>buckets[b]?.some(m=>m.id===id)))throw Error('_mood.js: no mission '+id);for(const b of ['missions','encounters'])if(buckets[b])buckets[b]=buckets[b].map(m=>{for(const x of lost(m))throw Error(`_mood.js: nobody says "${x}" in ${m.id} any more`);return settle(m)});
+{const {inTown,LOST}=await import('../src/content/missions/_story_kit.js');buckets.missions?.forEach(inTown);if(LOST.length)throw Error(LOST.join('\n'))}
 for(const [b,d] of Object.entries(buckets))write(b,d);

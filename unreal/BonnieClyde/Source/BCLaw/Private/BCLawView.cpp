@@ -111,7 +111,7 @@ void UBCLawStateComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	{
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
 		Prompt.InputAction = TEXT("Sprint");
-		Prompt.Text = TEXT("An officer is grabbing you. Run!");
+		Prompt.Text = TEXT("Run!");
 		Prompt.Progress = Mine->ArrestProgress / 100.f;
 		Prompt.bCrime = true;
 		Prompt.Priority = 40;

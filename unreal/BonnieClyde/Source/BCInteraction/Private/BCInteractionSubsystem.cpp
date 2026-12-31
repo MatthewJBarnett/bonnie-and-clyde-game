@@ -96,29 +96,6 @@ namespace
 		return Found ? *Found : nullptr;
 	}
 
-	/** What is behind a door that leads outdoors: "Go into the bakery". tools/doors-check.mjs reads this list: every use of a house has its word here. */
-	const TCHAR* HouseWord(FName Use)
-	{
-		static const TMap<FName, const TCHAR*> Words = {
-			{ TEXT("home"), TEXT("house") }, { TEXT("house"), TEXT("house") }, { TEXT("safehouse"), TEXT("house") }, { TEXT("bank"), TEXT("bank") }, { TEXT("train_station"), TEXT("train station") },
-			{ TEXT("police"), TEXT("police station") }, { TEXT("jail"), TEXT("jail") }, { TEXT("prison"), TEXT("prison") }, { TEXT("hotel"), TEXT("hotel") }, { TEXT("lobby"), TEXT("building") },
-			{ TEXT("motel"), TEXT("motel") }, { TEXT("cafe"), TEXT("cafe") }, { TEXT("bar"), TEXT("bar") }, { TEXT("speakeasy"), TEXT("bar") }, { TEXT("dancehall"), TEXT("dance hall") },
-			{ TEXT("newspaper"), TEXT("newspaper office") }, { TEXT("theatre"), TEXT("theater") }, { TEXT("guns"), TEXT("gun store") }, { TEXT("tailor"), TEXT("tailor's shop") },
-			{ TEXT("garage"), TEXT("garage") }, { TEXT("pawn"), TEXT("pawnshop") }, { TEXT("armory"), TEXT("armory") }, { TEXT("hospital"), TEXT("hospital") },
-			{ TEXT("courthouse"), TEXT("courthouse") }, { TEXT("barber"), TEXT("barbershop") }, { TEXT("market"), TEXT("market") }, { TEXT("gym"), TEXT("gym") },
-			{ TEXT("privy"), TEXT("outhouse") }, { TEXT("camp"), TEXT("shack") }, { TEXT("grocery"), TEXT("grocery store") }, { TEXT("general"), TEXT("general store") },
-			{ TEXT("store"), TEXT("store") }, { TEXT("church"), TEXT("church") }, { TEXT("fence"), TEXT("office") }, { TEXT("feed"), TEXT("feed store") }, { TEXT("jeweler"), TEXT("jewelry store") },
-			{ TEXT("drugs"), TEXT("drugstore") }, { TEXT("barn"), TEXT("barn") }, { TEXT("stable"), TEXT("stable") }, { TEXT("warehouse"), TEXT("warehouse") },
-			{ TEXT("mill"), TEXT("mill") }, { TEXT("office"), TEXT("office") }, { TEXT("oilfield"), TEXT("office") }, { TEXT("shed"), TEXT("shed") }, { TEXT("bathhouse"), TEXT("bathhouse") },
-			{ TEXT("still"), TEXT("still") }, { TEXT("airfield"), TEXT("airfield building") }, { TEXT("grain"), TEXT("grain elevator") }, { TEXT("racetrack"), TEXT("racetrack building") },
-			{ TEXT("quarry"), TEXT("quarry building") }, { TEXT("mine"), TEXT("mine") }, { TEXT("lake"), TEXT("lake house") }, { TEXT("ruin"), TEXT("ruin") }, { TEXT("ranch"), TEXT("ranch house") },
-			{ TEXT("radio"), TEXT("radio store") }, { TEXT("cave"), TEXT("cave") }, { TEXT("parts"), TEXT("auto parts store") }, { TEXT("hardware"), TEXT("hardware store") },
-			{ TEXT("dry"), TEXT("dry goods store") }, { TEXT("pool"), TEXT("pool hall") }, { TEXT("bakery"), TEXT("bakery") }, { TEXT("laundry"), TEXT("laundry") },
-			{ TEXT("shoes"), TEXT("shoe store") }, { TEXT("butcher"), TEXT("butcher shop") }, { TEXT("undertaker"), TEXT("funeral home") } };
-		const TCHAR* const* Found = Words.Find(Use);
-		return Found ? *Found : TEXT("house");
-	}
-
 	FString ClosedUntil(float OpenHour)
 	{
 		const int32 Hour = FMath::Clamp(FMath::FloorToInt32(OpenHour), 0, 23);
@@ -997,14 +974,13 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	const bool bKeptOpen = Door.bOutside && !Door.bLocked && Missions && Missions->KeepsOpen(Place.Id);
 	if (!Actor->IsDoorLocked() || (bInside && Level < 3) || bKeptOpen)
 	{
-		const FString Label = !Door.bOutside ? FString(TEXT("Open")) : bInside ? FString(TEXT("Go outside"))
-			: FString::Printf(TEXT("Go into the %s%s"), Place.bBoarded ? TEXT("empty ") : TEXT(""), HouseWord(Place.Use));
-		Add(Out, TEXT("open_door"), *Label).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
+		// One word for every door. What is behind it stands on the sign.
+		Add(Out, TEXT("open_door"), TEXT("Open")).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
 		return;
 	}
 	if (Actor->CanBeKicked() && Door.Kind != TEXT("cell"))
 	{
-		FBCInteractOption& Force = Add(Out, TEXT("force_door"), TEXT("Kick it in"), Level > 1 ? 1.4f : 0.8f, 20);
+		FBCInteractOption& Force = Add(Out, TEXT("force_door"), TEXT("Kick in"), Level > 1 ? 1.4f : 0.8f, 20);
 		Force.Clip = TEXT("kick_door");
 		Force.Range = 170.f;
 		Force.bCrime = true;
@@ -1020,7 +996,7 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	}
 	else if (Door.bOutside && Place.bHasHours && !Door.bLocked && Game && !Place.IsOpenAt(Game->Hour))
 	{
-		Shut.Label = FText::FromString(FString::Printf(TEXT("The %s is closed"), HouseWord(Place.Use)));
+		Shut.Label = Say(TEXT("Closed"));
 		Shut.Refusal = FText::FromString(ClosedUntil(Place.OpenHour));
 	}
 }
@@ -1056,7 +1032,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 	if (Member && Member->IsPlayerSide() && Condition == EBCCondition::Down)
 	{
 		// The character module keeps the time; this only holds the hand. A little longer, so that letting go never comes first.
-		FBCInteractOption& Help = Add(Out, TEXT("help_up"), TEXT("Get them back on their feet"), 4.f / Style(By, TEXT("reviveSpeed")) + 0.4f, -10);
+		FBCInteractOption& Help = Add(Out, TEXT("help_up"), TEXT("Help up"), 4.f / Style(By, TEXT("reviveSpeed")) + 0.4f, -10);
 		Help.Clip = TEXT("revive");
 		Help.Range = 170.f;
 	}
@@ -1072,7 +1048,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 		};
 		static const FKnown Known[] = {
 			{ TEXT("talk"), TEXT("Talk"), 0.f, 0, false }, { TEXT("rob"), TEXT("Take the wallet"), 0.8f, 5, true }, { TEXT("hostage"), TEXT("Take them hostage"), 0.8f, 15, true },
-			{ TEXT("release"), TEXT("Let go"), 0.f, 0, false }, { TEXT("send_away"), TEXT("Tell them to run"), 0.f, 16, false }, { TEXT("revive"), TEXT("Get them back on their feet"), 4.f, -10, false },
+			{ TEXT("release"), TEXT("Let go"), 0.f, 0, false }, { TEXT("send_away"), TEXT("Tell them to run"), 0.f, 16, false }, { TEXT("revive"), TEXT("Help up"), 4.f, -10, false },
 			{ TEXT("loot"), TEXT("Search the body"), 1.2f, 5, true }, { TEXT("give"), TEXT("Give a dollar"), 0.f, 10, false }, { TEXT("order_quiet"), TEXT("Keep quiet!"), 0.f, 4, true }
 		};
 		TArray<FName> Actions;
@@ -1116,12 +1092,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	if (Seat != INDEX_NONE)
 	{
 		const EBCSeatRole Role = Car->GetSeatRole(Seat);
-		// Behind somebody else's wheel it is theft, and one has to know that before. Not bCrime: then a tap would open the list where there is more than one thing to do.
-		FBCVehicleRecord Papers;
-		Car->WriteRecord(Papers);
-		const bool bTheft = Role == EBCSeatRole::Driver && !Papers.bStolen && (Papers.Owner == TEXT("civilian") || Papers.Owner == TEXT("police"));
-		const TCHAR* const Theft = Readout.Engine == TEXT("team") ? TEXT("Steal this wagon") : Readout.Engine == TEXT("twin") ? TEXT("Steal this motorcycle") : TEXT("Steal this car");
-		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), bTheft ? Theft : Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
+		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Role == EBCSeatRole::RunningBoard ? TEXT("Hop on") : TEXT("Get in"), 0.f, -5);
 		Enter.Payload = Seat;
 		Enter.Range = 260.f;
 	}
@@ -1129,7 +1100,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	{
 		// Four are inside. A second car is safer, and one press shows where it stands.
 		const bool bFull = Seat == INDEX_NONE;
-		FBCInteractOption& Other = Add(Out, TEXT("other_car"), bFull ? TEXT("The car is full. Show me another one") : TEXT("Show me another car"), bFull ? 0.f : 0.5f, bFull ? -5 : 1);
+		FBCInteractOption& Other = Add(Out, TEXT("other_car"), TEXT("Another car"), bFull ? 0.f : 0.5f, bFull ? -5 : 1);
 		Other.Range = 260.f;
 	}
 	TArray<AActor*> Mine;
@@ -1138,7 +1109,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	GetCarried(Vehicle, Theirs);
 	if (!Mine.IsEmpty())
 	{
-		FBCInteractOption& Load = Add(Out, TEXT("load_bag"), TEXT("Put the sack in the car"), 0.5f, -10);
+		FBCInteractOption& Load = Add(Out, TEXT("load_bag"), TEXT("Load sack"), 0.5f, -10);
 		Load.Range = 280.f;
 		if (Theirs.Num() >= 9)
 		{
@@ -1147,7 +1118,7 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	}
 	else if (!Theirs.IsEmpty())
 	{
-		FBCInteractOption& Unload = Add(Out, TEXT("unload_bag"), TEXT("Take a sack out"), 0.5f, 5);
+		FBCInteractOption& Unload = Add(Out, TEXT("unload_bag"), TEXT("Take sack"), 0.5f, 5);
 		Unload.Range = 280.f;
 	}
 }

@@ -26,26 +26,21 @@ private:
 	/** The strip with the compass in the middle of the top. Nothing else stands there. */
 	void PaintStrip(FBCPainter& P, const FVector2f& Size) const;
 	void PaintBody(FBCPainter& P, const FVector2f& Size) const;
-	void PaintWeapon(FBCPainter& P, const FVector2f& Size) const;
-	void PaintCar(FBCPainter& P, const FVector2f& Size) const;
-	void PaintLaw(FBCPainter& P, const FVector2f& Size) const;
-	void PaintCrew(FBCPainter& P, const FVector2f& Size) const;
-	/** Returns where it ends. */
-	float PaintTask(FBCPainter& P, const FVector2f& Size) const;
-	/** The keys, below the task. */
-	void PaintKeys(FBCPainter& P, const FVector2f& Size) const;
+	/** Top right, from above: the gun and its rounds, money when it changes, stars. */
+	void PaintCorner(FBCPainter& P, const FVector2f& Size) const;
+	void PaintGoal(FBCPainter& P, const FVector2f& Size) const;
 	/** Text whose words between stars are yellow. */
 	void PaintMarked(FBCPainter& P, const FString& Text, const FVector2f& At, float Width, const FSlateFontInfo& Letters, float Align) const;
-	void PaintPrompts(FBCPainter& P, const FVector2f& Size) const;
-	void PaintNews(FBCPainter& P, const FVector2f& Size, float Below) const;
+	/** "Hold E Cut wire": the key as a cap. Progress below 0: nothing is held. Returns the width. */
+	float PaintKeyWords(FBCPainter& P, FName Key, bool bHold, const FString& Words, FVector2f At, float Align, const FLinearColor& Colour, float Progress) const;
+	void PaintButton(FBCPainter& P, const FVector2f& Size) const;
+	void PaintHelp(FBCPainter& P, const FVector2f& Size) const;
 	void PaintCards(FBCPainter& P, const FVector2f& Size) const;
 	void PaintWheel(FBCPainter& P, const FVector2f& Size) const;
 	void PaintSubtitles(FBCPainter& P, const FVector2f& Size) const;
 	/** Over the curtain, while a map opens. */
 	void PaintStill(FBCPainter& P, const FVector2f& Size, const struct FBCStill& Still) const;
 	void PaintConnection(FBCPainter& P, const FVector2f& Size) const;
-	/** Dark plate for people who need strong contrast. */
-	void Plate(FBCPainter& P, const FVector2f& Position, const FVector2f& Size) const;
 
 	TWeakObjectPtr<UBCUISubsystem> Owner;
 };

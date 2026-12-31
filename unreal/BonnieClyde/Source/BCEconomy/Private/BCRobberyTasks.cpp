@@ -99,7 +99,7 @@ void UBCRobberySubsystem::AddTaskOptions(const FBCInteractTarget& Target, const 
 		const IBCVehicleInterface* Car = View.bCarReady ? nullptr : Cast<IBCVehicleInterface>(Target.Actor);
 		if (Car && FVector::DistSquared2D(Target.Actor->GetActorLocation(), Place->GetDoorLocation()) < FMath::Square(BCRobTasks::CarNear))
 		{
-			Add(TEXT("rob_car"), TEXT("Get the car ready to leave"), 3.f, 1, 280.f).Clip = TEXT("use");
+			Add(TEXT("rob_car"), TEXT("Start car"), 3.f, 1, 280.f).Clip = TEXT("use");
 		}
 	}
 }

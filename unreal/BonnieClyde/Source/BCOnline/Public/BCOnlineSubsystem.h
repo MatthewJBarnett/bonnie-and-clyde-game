@@ -62,6 +62,9 @@ public:
 	virtual void SetTalking(bool bTalking) override;
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
 	virtual bool SaveGame() override;
+	virtual void SaveSoon() override;
+	virtual float GetSavingShown() const override { return static_cast<float>(FMath::Clamp(2.0 - (FPlatformTime::Seconds() - SavingShownAt), 0.0, 2.0)); }
+	void ShowSaving() { SavingShownAt = FPlatformTime::Seconds(); }
 	virtual FString CompareWithLoaded(int32& OutDifferent) override;
 	virtual bool DeleteSavedGame(const FString& SaveId) override;
 	virtual bool StartReplay(FName Mission) override;
@@ -181,6 +184,8 @@ private:
 	/** Counts the worlds that were asked for: a late answer of Epic to an older one is not heard. */
 	int32 OpenSerial = 0;
 	double WaitingSince = -1.0;
+	/** Real seconds. */
+	double SavingShownAt = -100.0;
 	double NextAnnouncement = 0.0;
 	FString AnnouncedSign;
 

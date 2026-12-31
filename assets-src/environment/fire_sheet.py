@@ -45,7 +45,7 @@ def flame_slice(seed, frames=64, over=16, sub=4, w=192, h=360):
     for i in range(over): k = (i + 1) / (over + 1); a[i] = a[i] * k + got[frames + i] * (1 - k)
     return a
 def flame(folder):
-    s = [flame_slice(q) for q in (3, 8, 21, 34, 55)]; tiles = []; w = 192; root = smooth(-6, 16, np.arange(288).astype(F))[:, None]; edge = smooth(0, 14, np.minimum(np.arange(w), w - 1 - np.arange(w)).astype(F))[None]; top = smooth(0, 40, (287 - np.arange(288)).astype(F))[:, None]
+    s = [flame_slice(q) for q in (3, 8, 21, 34, 55)]; tiles = []; w = 192; root = smooth(-4, 44, np.arange(288).astype(F))[:, None]; edge = smooth(0, 14, np.minimum(np.arange(w), w - 1 - np.arange(w)).astype(F))[None]; top = smooth(0, 40, (287 - np.arange(288)).astype(F))[:, None]
     for i in range(64):
         light = 0; heat = 0; soot = 1
         for q in s:

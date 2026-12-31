@@ -450,11 +450,11 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 		// At the door of the own cell: what costs nothing first.
 		if (Mine->Jail.Step == EBCBookStep::Cell)
 		{
-			Add(TEXT("law_cell_lock"), Mine->Jail.bPicking ? LOCTEXT("StopLock", "Stop picking the lock") : LOCTEXT("PickLock", "Pick the lock"), 0.3f, !Mine->Jail.bPicking).Order = -6;
+			Add(TEXT("law_cell_lock"), Mine->Jail.bPicking ? LOCTEXT("StopLock", "Stop") : LOCTEXT("PickLock", "Pick the lock"), 0.3f, !Mine->Jail.bPicking).Order = -6;
 		}
 		if (Purse && Mine->Jail.Fine > 0 && Purse->Money >= Mine->Jail.Fine)
 		{
-			Add(TEXT("law_cell_pay"), FText::Format(LOCTEXT("PayMine", "Pay the fine of ${0} and go"), Dollars(Mine->Jail.Fine)), 0.8f, false).Order = -5;
+			Add(TEXT("law_cell_pay"), FText::Format(LOCTEXT("PayMine", "Pay ${0}"), Dollars(Mine->Jail.Fine)), 0.8f, false).Order = -5;
 		}
 		return;
 	}
@@ -464,13 +464,13 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 		const UBCLawPlayerComponent* Friend = FindPlayer(Target.Actor);
 		if (Friend && Friend != Mine && Friend->Custody == EBCCustody::Held)
 		{
-			Add(TEXT("law_free"), LOCTEXT("Free", "Pull them loose"), 3.f, true).Order = -5;
+			Add(TEXT("law_free"), LOCTEXT("Free", "Free them"), 3.f, true).Order = -5;
 			return;
 		}
 		const IBCAIPerson* Person = Cast<IBCAIPerson>(Target.Actor.Get());
 		if (Person && Person->GetFaction() == EBCAIFaction::Police && Person->IsAliveAndUp() && Mine->BribePrice > 0)
 		{
-			FBCInteractOption& Option = Add(TEXT("law_bribe"), FText::Format(LOCTEXT("Bribe", "Slip him ${0}"), Dollars(Mine->BribePrice)), 0.7f, true);
+			FBCInteractOption& Option = Add(TEXT("law_bribe"), FText::Format(LOCTEXT("Bribe", "Bribe: ${0}"), Dollars(Mine->BribePrice)), 0.7f, true);
 			Option.Range = 330.f;
 			if (Purse && Purse->Money < Mine->BribePrice)
 			{
@@ -509,7 +509,7 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 	{
 		const APlayerState* Friend = Cast<APlayerState>(Theirs->GetOwner());
 		const FText Who = FText::FromString(Friend ? Friend->GetPlayerName() : FString());
-		FBCInteractOption& Pay = Add(TEXT("law_pay_for"), FText::Format(LOCTEXT("PayFor", "Pay the fine of ${0} for {1}"), Dollars(Theirs->Bail), Who), 0.8f, false);
+		FBCInteractOption& Pay = Add(TEXT("law_pay_for"), FText::Format(LOCTEXT("PayFor", "Pay ${0}"), Dollars(Theirs->Bail), Who), 0.8f, false);
 		Pay.Order = -5;
 		if (Purse && Purse->Money < Theirs->Bail)
 		{
@@ -518,12 +518,12 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 		const IBCWalletInterface* Wallet = IBCWalletInterface::Get(Purse);
 		if (Wallet && Wallet->CountItem(TEXT("whole_pie")) > 0 && Wallet->CountItem(TEXT("hacksaw")) > 0)
 		{
-			Add(TEXT("law_pie"), FText::Format(LOCTEXT("Pie", "Hand in a pie for {0} with the hacksaw in it"), Who), 1.2f, true).Order = -4;
+			Add(TEXT("law_pie"), FText::Format(LOCTEXT("Pie", "Give pie"), Who), 1.2f, true).Order = -4;
 		}
 	}
 	if (Mine->GreasePrice > 0)
 	{
-		FBCInteractOption& Option = Add(TEXT("law_grease"), FText::Format(LOCTEXT("Grease", "Have your file lost for ${0}"), Dollars(Mine->GreasePrice)), 0.8f, true);
+		FBCInteractOption& Option = Add(TEXT("law_grease"), FText::Format(LOCTEXT("Grease", "Bribe: ${0}"), Dollars(Mine->GreasePrice)), 0.8f, true);
 		if (Purse && Purse->Money < Mine->GreasePrice)
 		{
 			Option.Refusal = LOCTEXT("Poor", "Not enough money");

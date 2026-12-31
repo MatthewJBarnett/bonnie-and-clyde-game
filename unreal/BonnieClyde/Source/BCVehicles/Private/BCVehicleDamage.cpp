@@ -120,6 +120,11 @@ void ABCVehicle::SetEngineOn(bool bOn)
 	}
 	// The starter turns for a moment; a sick engine needs longer, a Model T is cranked by hand.
 	CrankSeconds = 0.35f + (1.f - EngineHealth) * 1.8f + (GetSpec().bHandCrank ? 0.9f : 0.f);
+	if (Hand && Hand->IsPlayerControlled())
+	{
+		// From the key to driving in less than three seconds, in every car.
+		CrankSeconds = FMath::Min(CrankSeconds, 0.7f);
+	}
 	SetFlag(BCVehicleFlag::Cranking, true);
 }
 

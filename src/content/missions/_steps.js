@@ -55,8 +55,28 @@ export const STEPS={
   'Lose the law before you go back to Dallas':'Lose the *police*',
   'Take Knuckles Doyle his ten percent':'Bring *Knuckles* his share',
   'Split the money':'Listen to *Knuckles*'},
-  town:{title:'The Grapevine bank',leaveOut:['So look at the bank first. If you do it, bring me ten percent.'],
-   stages:B=>({'Take Knuckles Doyle his ten percent':{at:B('grapevine_store',0,6),objective:'Bring *Knuckles* his share',knuckles:B('grapevine_store',1,4)}})}},
+  // The small game has a job of its own out of the author's stages: Knuckles, the bank, one question, the robbery, the car, the police, the share.
+  // Account, guard, back door, telephone wire, second car and hay wagon are errands and are left out. The wire can be cut at any time (UBCLawProps).
+  town:{title:'The Grapevine bank',stages:({S,F,B,jump,label,without})=>{
+   const [look,how,rob,bell,box,talk]=[S('Go to the *bank*'),S('?How do you go in?'),S('Get the *money*'),S('?The alarm bell rings'),S('?$61 for the church roof'),S('Talk to *Mr. Frye*')];
+   const BANK='grapevine_bank',STORE='grapevine_store',here=['frye','askew','abner','loomis'];
+   // Whoever shoots first starts this step again, with everybody alive: a dead clerk in a later checkpoint would never get up.
+   const alive=[{dead:'frye'},{dead:'askew'},{dead:'loomis'}];
+   const share=S('Bring *Knuckles* his share'),con=S('Take the *money*');
+   return[{...without(S('Listen to *Knuckles*'),'So look at the bank first.')},
+    {...look,at:F(BANK,0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),failIf:alive},
+    {...how,checkpoint:true},
+    label('door'),{...S('Aim at the *guard*'),checkpoint:true},without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),
+    {...bell,options:bell.options.filter(o=>o.id!=='bye')},
+    label('door_safe'),{...S('Kick open the *safe*'),hold:3},jump('out'),
+    label('con'),{...without(talk,'But you were in here before'),checkpoint:true,failIf:alive},S('Wait for *Mr. Frye*'),
+    S('?Mrs. Loomis asks who you are'),label('con_jar_good'),S('Listen to *Mrs. Loomis*'),jump('con_jar_on'),label('con_jar_bad'),S('Listen to *Mrs. Loomis*',1),label('con_jar_on'),
+    {...con,onDone:{money:610,heat:1}},jump('box'),
+    label('dark'),{...S('Park down the *road*'),objective:'Wait down the *road*',inVehicle:undefined,radius:6},{...S('Sneak to the *back door*'),checkpoint:true},S('Open the *safe*'),S('Empty the *safe*'),
+    label('box'),{...box,options:box.options.filter(o=>o.id!=='add').map(({goto,...o})=>o)},
+    label('out'),S('Get to the *car*'),S('Lose the *police*'),
+    {...share,at:B(STORE,0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B(STORE,1,4)}:q)},
+    ...S.after('Bring *Knuckles* his share')]}}},
  sm_bounty_dead_only:{info:{minutes:20},steps:{
   'Walk into the Riverbank Hooverville and find Cap Purdy':'Find *Cap Purdy*',
   'Photograph Mr. Crisp while he hires Teddy Wicks':'Photograph *Mr. Crisp*',

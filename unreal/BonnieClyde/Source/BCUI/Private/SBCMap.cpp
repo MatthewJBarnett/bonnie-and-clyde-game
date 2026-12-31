@@ -211,6 +211,12 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		}
 	}
 
+	if (bSmall)
+	{
+		// Quiet and darker, so that the yellow line and the marks are what one sees.
+		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.055f, 0.050f, 0.045f, 0.42f));
+	}
+
 	// What the page shows, in map metres
 	const FVector2f Middle = ToMap(Size * 0.5f, Size);
 	const float Reach = Size.Size() * 0.5f / Scale + 20.f;
@@ -321,7 +327,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		P.Lines(ToScreen(Hud.Route), FLinearColor(0.10f, 0.05f, 0.01f, 0.9f), 9.f);
 		++P.Layer;
-		P.Lines(ToScreen(Hud.Route), FLinearColor(1.f, 0.62f, 0.02f), 5.5f);
+		P.Lines(ToScreen(Hud.Route), FLinearColor(1.f, 0.62f + 0.3f * Hud.WayPulse, 0.02f + 0.5f * Hud.WayPulse), 5.5f + 4.f * Hud.WayPulse);
 		++P.Layer;
 	}
 
@@ -428,12 +434,12 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			{
 				continue;
 			}
-			if (Place.Radius > 0.f)
+			if (Place.Radius > 0.f || bSmall)
 			{
 				continue;
 			}
 			const FName Sign = SignFor(Place.Type);
-			const float Mark = bSmall ? 14.f : FMath::Clamp(9.f + Scale * 9.f, 12.f, 18.f);
+			const float Mark = FMath::Clamp(9.f + Scale * 9.f, 12.f, 18.f);
 			if (!Sign.IsNone())
 			{
 				ShopSign(Sign, At, Mark);
@@ -451,11 +457,11 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		for (const FBCShopSign& Shop : Hud.Shops)
 		{
 			const FVector2f At = ToLocal(FBCMapData::FromWorld(Shop.Place), Size);
-			if (Scale < 0.3f || At.X < 0.f || At.Y < 0.f || At.X > Size.X || At.Y > Size.Y)
+			if (bSmall || Scale < 0.3f || At.X < 0.f || At.Y < 0.f || At.X > Size.X || At.Y > Size.Y)
 			{
 				continue;
 			}
-			const float Mark = bSmall ? 13.f : FMath::Clamp(8.f + Scale * 7.f, 11.f, 17.f);
+			const float Mark = FMath::Clamp(8.f + Scale * 7.f, 11.f, 17.f);
 			if (Signs.ContainsByPredicate([&At, Mark](const FVector2f& Other) { return FMath::Abs(Other.X - At.X) < Mark + 5.f && FMath::Abs(Other.Y - At.Y) < Mark + 5.f; }))
 			{
 				// No room for a second sign: a small white square says that there is a shop as well. Closer up it gets its sign.
@@ -490,7 +496,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 
 	int32 CardOf = INDEX_NONE;
 	FVector2f CardAt = FVector2f::ZeroVector;
-	for (int32 MarkerIndex = 0; MarkerIndex < Hud.Markers.Num(); ++MarkerIndex)
+	for (int32 MarkerIndex = 0; MarkerIndex < Hud.Markers.Num() && !bSmall; ++MarkerIndex)
 	{
 		const FBCUIMarker& Marker = Hud.Markers[MarkerIndex];
 		bool bOutside = false;
@@ -522,16 +528,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			}
 			if (bGoal)
 			{
-				UI->NoteGoal(bSmall ? 1 : 2, Marker.Position);
-				if (bSmall)
-				{
-					// Inwards from the edge, so that it is always whole.
-					const FString Far = BCStyle::Distance(FVector::Dist2D(Marker.Position, Hud.Place));
-					const FSlateFontInfo Letters = Printed(EFace::Bold, 13.f);
-					const FVector2f Room = Measure(Far, Letters);
-					const float X = FMath::Clamp(At.X, Room.X * 0.5f + 4.f, Size.X - Room.X * 0.5f - 4.f);
-					P.Text(Far, FVector2f(X, At.Y > Size.Y - Big * 0.5f - Room.Y - 4.f ? At.Y - Big * 0.5f - Room.Y : At.Y + Big * 0.5f), Letters, Ink, 0.5f);
-				}
+				UI->NoteGoal(2, Marker.Position);
 			}
 			if (!bSmall && !Marker.Card.Title.IsEmpty() && FVector2f::Distance(At, UI->IsGamepad() || Pointer.X < 0.f ? Size * 0.5f : Pointer) < 22.f)
 			{
@@ -552,6 +549,14 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		}
 	}
 
+	if (bSmall && Hud.bWay)
+	{
+		bool bOutside = false;
+		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(Hud.Way3), Size), true, bOutside);
+		const float Mark = 20.f * (1.f + 0.6f * Hud.WayPulse);
+		P.Image(Brush(TEXT("i_goal")), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), FLinearColor::White);
+		UI->NoteGoal(1, Hud.Way3);
+	}
 	// Who is dangerous and who is not: a red dot, a blinking badge, a blue dot.
 	const bool bRed = FMath::Fmod(FPlatformTime::Seconds(), 0.8) < 0.4;
 	for (const FBCBlip& Blip : Hud.Blips)
@@ -586,7 +591,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				continue;
 			}
 			const FLinearColor Colour = CrewColour(Member.Slot);
-			if (Member.bWaypoint)
+			if (Member.bWaypoint && !bSmall)
 			{
 				bool bOutside = false;
 				const FVector2f Flag = Hold(ToLocal(FBCMapData::FromWorld(Member.Waypoint), Size), Member.bLocal, bOutside);
@@ -611,7 +616,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			const float Heading = Member.Condition == EBCCondition::Down ? 0.f : (Member.bLocal ? Hud.ViewYaw : Member.Yaw) - Turn;
 			P.Turned(Brush(Sign), At, FVector2f(Mark + 7.f, Mark + 7.f), Heading, Ink);
 			P.Turned(Brush(Sign), At, FVector2f(Mark, Mark), Heading, Member.bAway ? FLinearColor(0.4f, 0.38f, 0.34f) : Member.bLocal ? FLinearColor::White : FriendBlue);
-			if (!Member.bLocal)
+			if (!Member.bLocal && !bSmall)
 			{
 				// The number tells friends apart without colour.
 				P.Text(!bFriendNamed[Index] ? FString::FromInt(Member.Slot + 1) : Member.Name, At + FVector2f(0.f, Mark * 0.6f), Font(EFace::Bold, bSmall ? 9.f : 12.f), Ink, 0.5f);
@@ -622,19 +627,18 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		const FVector2f At = ToLocal(FBCMapData::FromWorld(Ping.Position), Size);
 		const float Wave = FMath::Frac(Ping.Age * 0.9f);
-		P.Arc(At, 6.f + 20.f * Wave, 0.f, 360.f, CrewColour(Ping.Slot) * FLinearColor(1.f, 1.f, 1.f, 1.f - Wave), 3.f);
+		P.Arc(At, 6.f + 20.f * Wave, 0.f, 360.f, FriendBlue * FLinearColor(1.f, 1.f, 1.f, 1.f - Wave), 3.f);
 	}
 	++P.Layer;
 
 	if (bSmall)
 	{
-		// North, and the frame
+		// North
 		const float Angle = FMath::DegreesToRadians(-Turn);
 		const FVector2f Way(FMath::Sin(Angle), -FMath::Cos(Angle));
 		const float Most = FMath::Max(FMath::Abs(Way.X), FMath::Abs(Way.Y));
 		const FVector2f North = Size * 0.5f + Way * ((Size.X * 0.5f - 11.f) / Most);
-		P.Text(TEXT("N"), North - FVector2f(0.f, 9.f), Font(EFace::Head, 13.f), Red, 0.5f);
-		P.Lines({ FVector2f(1.f, 1.f), FVector2f(Size.X - 1.f, 1.f), FVector2f(Size.X - 1.f, Size.Y - 1.f), FVector2f(1.f, Size.Y - 1.f), FVector2f(1.f, 1.f) }, Ink, 3.f);
+		P.Text(TEXT("N"), North - FVector2f(0.f, 10.f), Font(EFace::Bold, 14.f), Cream, 0.5f, true);
 	}
 	else
 	{

@@ -16,6 +16,7 @@
 #include "GameFramework/PlayerState.h"
 #include "EngineUtils.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Misc/ConfigCacheIni.h"
@@ -480,6 +481,7 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 	}
 
 	FVector Place = Person->GetActorLocation();
+	FRotator Facing = Person->GetActorRotation();
 	FName LocationId;
 	if (Person == Partner)
 	{
@@ -517,6 +519,10 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 			Place = Best->Position + FRotator(0.0, Number * 36.0, 0.0).Vector() * 1400.0;
 			const UBCBuildingService* Buildings = UBCBuildingService::Get(this);
 			const FBCBuildingInfo* House = Buildings && !TownHouse.IsEmpty() ? Buildings->FindBuilding(FName(*TownHouse)) : nullptr;
+			if (!House && Buildings && bCustody && !TownHouse.IsEmpty() && GConfig->GetString(TEXT("TownGame"), TEXT("AfterArrestElse"), TownHouse, GGameIni))
+			{
+				House = Buildings->FindBuilding(FName(*TownHouse));
+			}
 			House = House || !Buildings ? House : Buildings->FindBuilding(Best->Id);
 			if (House)
 			{
@@ -524,13 +530,25 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 				const FVector In = House->Entrance.GetUnitAxis(EAxis::X);
 				const FVector Side = House->Entrance.GetUnitAxis(EAxis::Y);
 				Place = House->Entrance.GetLocation() - In * (150.0 + 130.0 * (Number / 5)) + Side * (120.0 * (Number % 5 - 2)) + FVector(0.0, 0.0, 100.0);
+				// Out of the door, not into it.
+				Facing = FRotator(0.0, (-In).Rotation().Yaw, 0.0);
+				UBCInteractionServiceBase* Things = bCustody && !TownHouse.IsEmpty() ? UBCInteractionServiceBase::Get(this) : nullptr;
+				const FBCPlace* Jail = Things ? Things->FindPlace(FName(*TownHouse)) : nullptr;
+				const FBCDoorInfo* Gate = Jail ? Jail->Doors.FindByPredicate([](const FBCDoorInfo& One) { return One.bMain; }) : nullptr;
+				if (Gate)
+				{
+					// The door behind them stands open: that is where they come from.
+					const uint32 GateId = Gate->Id;
+					Things->SetDoorLocked(GateId, false);
+					Things->SetDoorOpen(GateId, true, nullptr);
+				}
 			}
 			LocationId = Best->Id;
 		}
 	}
 
 	Person->RestoreForRespawn();
-	Person->TeleportCharacter(Place, Person->GetActorRotation());
+	Person->TeleportCharacter(Place, Facing);
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
 		Events->Broadcast(BCCharacterTags::Respawned, nullptr, Person, Place, LocationId, bCustody ? 1.f : 0.f);

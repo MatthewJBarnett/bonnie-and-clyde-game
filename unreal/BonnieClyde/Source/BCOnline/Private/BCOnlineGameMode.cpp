@@ -1327,6 +1327,11 @@ void ABCOnlineGameMode::Watch()
 		{
 			NextAutosave = Time + Settings.AutosaveSeconds;
 			SaveBehind();
+			if (bTellSave)
+			{
+				// The one before is still being written: with the next copy, then.
+				NextAutosave = Time;
+			}
 		}
 	}
 	else if (!CopiesDue.IsEmpty() && !bHandover)
@@ -1544,6 +1549,16 @@ const FBCWorldSave& ABCOnlineGameMode::CaptureAll(bool bModules)
 	return Game;
 }
 
+void ABCOnlineGameMode::SaveSoon()
+{
+	if (bKeepOnDisk)
+	{
+		bTellSave = true;
+		NextAutosave = Now();
+		NextSnapshot = FMath::Min(NextSnapshot, FMath::Max(Now() + 1.0, LastCapture + 3.0));
+	}
+}
+
 void ABCOnlineGameMode::SaveBehind()
 {
 	const UBCOnlineSubsystem* Online = GetOnline();
@@ -1560,6 +1575,11 @@ void ABCOnlineGameMode::SaveBehind()
 	bWriteFailed = bFailed;
 	const FString Path = Online->GetSavePath(Game.GameId);
 	Writing = Async(EAsyncExecution::ThreadPool, [Path, Copy = Game]() { return BCSave::WriteFile(Path, Copy); });
+	if (bTellSave)
+	{
+		bTellSave = false;
+		GetOnline()->ShowSaving();
+	}
 }
 
 bool ABCOnlineGameMode::SaveToDisk()

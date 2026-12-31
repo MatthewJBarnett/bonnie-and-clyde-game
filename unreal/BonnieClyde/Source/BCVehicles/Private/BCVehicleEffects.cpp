@@ -244,8 +244,8 @@ void ABCVehicleEffects::Tick(float DeltaSeconds)
 	if (const double Now = GetWorld()->GetTimeSeconds(); Now > NextWind)
 	{
 		NextWind = Now + 0.5;
-		const UBCEnvironmentBase* Weather = UBCEnvironmentBase::Get(this);
-		Wind = Weather ? Weather->GetWeatherAt(Eye).Wind : FVector::ZeroVector;
+		const IBCEnvironmentInterface* Weather = IBCEnvironmentInterface::Get(this);
+		Wind = Weather ? Weather->SampleWeather(Eye).Wind : FVector::ZeroVector;
 	}
 	TickClouds(SmokeMesh, SmokePool, DeltaSeconds, Eye, false);
 	TickClouds(FlameMesh, FlamePool, DeltaSeconds, Eye, true);

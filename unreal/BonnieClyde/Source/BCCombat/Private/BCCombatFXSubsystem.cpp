@@ -792,7 +792,7 @@ void UBCCombatFXSubsystem::Explosion(const FVector& Location, float Radius)
 		Ball.Velocity = (Random.GetUnitVector() + FVector(0.f, 0.f, 0.6f)) * Random.FRandRange(200.f, 1100.f) * Size;
 		Ball.Life = Random.FRandRange(0.18f, 0.5f);
 		Ball.SizeStart = 60.f * Size;
-		Ball.SizeEnd = Random.FRandRange(180.f, 330.f) * Size;
+		Ball.SizeEnd = Random.FRandRange(110.f, 200.f) * Size;
 		Ball.Drag = 5.f;
 		Ball.Color = FLinearColor(1.f, 0.5f, 0.18f);
 		Add(EBCParticle::Flame, Ball);

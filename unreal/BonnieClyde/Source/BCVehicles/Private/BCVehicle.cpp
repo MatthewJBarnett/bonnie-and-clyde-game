@@ -552,6 +552,7 @@ void ABCVehicle::GetReadout(FBCVehicleReadout& Out) const
 	Out.bHorn = User ? User->IsHornHeld() && !IsWrecked() : Condition.Has(BCVehicleFlag::Horn);
 	Out.bSiren = Condition.Has(BCVehicleFlag::Siren);
 	Out.bBurning = Condition.Has(BCVehicleFlag::Burning);
+	Out.Fire = Visuals ? Visuals->GetFire() : 0.f;
 	Out.bLocked = Condition.Has(BCVehicleFlag::Locked);
 	Out.bWrecked = IsWrecked();
 }

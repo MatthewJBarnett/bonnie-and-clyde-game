@@ -330,14 +330,14 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 			}
 			if ((Plan.Chosen & BCHeistSetup::FastCar) && Plan.FastCar != Actor && Plan.HiddenCar != Actor)
 			{
-				FBCInteractOption& Fast = AddRob(Out, TEXT("plan_fast"), TEXT("This is the getaway car"), 1.f, 15);
+				FBCInteractOption& Fast = AddRob(Out, TEXT("plan_fast"), TEXT("Choose car"), 1.f, 15);
 				Fast.Range = 280.f;
 				Fast.bCrime = false;
 			}
 			const FBCPlace* Bank = Things->FindPlace(Plan.Place);
 			if ((Plan.Chosen & BCHeistSetup::HiddenCar) && Plan.HiddenCar != Actor && Plan.FastCar != Actor && Bank)
 			{
-				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Leave it here, to change cars later"), 1.f, 16);
+				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Hide car"), 1.f, 16);
 				Hide.Range = 280.f;
 				Hide.bCrime = false;
 				const double Away = FVector::Dist2D(Bank->GetDoorLocation(), Actor->GetActorLocation());
@@ -364,7 +364,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		{
 			if (Profile && Profile->bBank && Person->GetAIRole() == EBCAIRole::Clerk && Economy->IsPlaceOpen(*Place) && LooksImportant(By))
 			{
-				AddRob(Out, TEXT("rob_con"), TEXT("Introduce yourself as the bank examiner"), 2.f, 3).Range = 260.f;
+				AddRob(Out, TEXT("rob_con"), TEXT("Bluff"), 2.f, 3).Range = 260.f;
 			}
 			return;
 		}
@@ -372,7 +372,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		{
 			if (View->Safe == EBCSafeState::Locked || View->Safe == EBCSafeState::TimeLocked)
 			{
-				FBCInteractOption& Safe = AddRob(Out, TEXT("rob_open_safe"), View->Mode == EBCRobberyMode::Con ? TEXT("Ask to see the vault") : TEXT("Open the safe!"), 0.f, -3);
+				FBCInteractOption& Safe = AddRob(Out, TEXT("rob_open_safe"), View->Mode == EBCRobberyMode::Con ? TEXT("See vault") : TEXT("Open safe"), 0.f, -3);
 				Safe.Range = 420.f;
 			}
 			const FBCShopTwist* Twist = View->Twist.IsNone() ? nullptr : FBCEconomyContent::Get(this).Twists.FindByPredicate([View](const FBCShopTwist& One) { return One.Id == View->Twist; });
@@ -380,12 +380,13 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 			{
 				AddRob(Out, TEXT("rob_twist"), *Twist->Ask, 0.f, -4).Range = 420.f;
 			}
-			if (View->DrawersLeft > 0 && View->Mode == EBCRobberyMode::HoldUp)
+			// In a shop the gun says it: they fill the bag without being told.
+			if (Profile && Profile->bBank && View->DrawersLeft > 0 && View->Mode == EBCRobberyMode::HoldUp)
 			{
-				AddRob(Out, TEXT("rob_empty"), TEXT("Empty the drawers!"), 0.f, -2).Range = 420.f;
+				AddRob(Out, TEXT("rob_empty"), TEXT("Take money"), 0.f, -2).Range = 420.f;
 			}
 		}
-		if (View->Mode == EBCRobberyMode::HoldUp && Person->GetBehavior() != EBCAIBehavior::Cower)
+		if (Profile && Profile->bBank && View->Mode == EBCRobberyMode::HoldUp && Person->GetBehavior() != EBCAIBehavior::Cower)
 		{
 			AddRob(Out, TEXT("rob_shout"), TEXT("On the floor!"), 0.f, -1).Range = 600.f;
 		}
@@ -414,7 +415,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	if (Door && Door->bMain && View && View->Mode == EBCRobberyMode::HoldUp && !View->bDoorShut)
 	{
 		// Something for the one who has no hands in the till.
-		FBCInteractOption& Close = AddRob(Out, TEXT("rob_close"), TEXT("Close the door and turn the sign to Closed"), 1.4f, -6);
+		FBCInteractOption& Close = AddRob(Out, TEXT("rob_close"), TEXT("Close up"), 1.4f, -6);
 		Close.Range = 200.f;
 		Close.bCrime = false;
 	}
@@ -423,7 +424,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	const uint8 Bits = Things->GetMarkBits(Target.Fixture);
 	if (Mark && IsTillMark(*Mark, *Place) && !(Bits & BCRobBits::Emptied) && Profile->Drawers > 0 && (!View || View->DrawersLeft > 0))
 	{
-		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Empty the drawer"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
+		FBCInteractOption& Till = AddRob(Out, TEXT("rob_drawer"), TEXT("Take money"), 1.7f / Quick, View ? -10 : -7); // -10: wins over the teller beside it
 		if (View && !View->Till.IsEmpty())
 		{
 			// The first one of the building is what the story talks about.
@@ -450,12 +451,12 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		{
 			if (IBCMinigameService::Get(this))
 			{
-				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open the safe with the dial"), 0.f, -5).Range = 170.f;
+				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open safe"), 0.f, -5).Range = 170.f;
 			}
 			else
 			{
 				const bool bListen = !UBCEconomySubsystem::WalletOf(By) ? false : !UBCEconomySubsystem::WalletOf(By)->FindTool(TEXT("listen")).IsNone();
-				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open the safe with the dial"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
+				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open safe"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
 				Crack.Clip = TEXT("crack_safe");
 				Crack.Range = 170.f;
 			}
@@ -475,20 +476,20 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		if (View->LoadsLeft > 0)
 		{
-			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Take what's inside"), Profile->LoadSeconds / Deft, -7);
+			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), TEXT("Take money"), Profile->LoadSeconds / Deft, -7);
 			Load.Clip = TEXT("grab_money");
 			Load.Range = 180.f;
 		}
 		if (View->bBooks)
 		{
-			FBCInteractOption& Books = AddRob(Out, TEXT("rob_books"), TEXT("Burn the mortgage books"), 2.f, 5);
+			FBCInteractOption& Books = AddRob(Out, TEXT("rob_books"), TEXT("Burn books"), 2.f, 5);
 			Books.Clip = TEXT("use");
 			Books.Range = 180.f;
 		}
 	}
 	else if (Mark->Kind == TEXT("loot") && Mark->RoomKind == TEXT("vault") && !(Bits & BCRobBits::Emptied))
 	{
-		FBCInteractOption& Boxes = AddRob(Out, TEXT("rob_boxes"), TEXT("Break open the boxes"), 5.f / Quick, 3);
+		FBCInteractOption& Boxes = AddRob(Out, TEXT("rob_boxes"), TEXT("Break boxes"), 5.f / Quick, 3);
 		Boxes.Clip = TEXT("pry");
 		Boxes.Range = 170.f;
 		const UBCWalletComponent* Wallet = UBCEconomySubsystem::WalletOf(By);
@@ -1384,6 +1385,11 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 		return; // loaded a moment ago, and the crew is not standing here yet
 	}
 	Robbery.Outside = Inside > 0 ? 0.f : Robbery.Outside + DeltaTime;
+	if (Inside == 0 && Robbery.Taken > 0 && !Robbery.bReported && Robbery.Mode == EBCRobberyMode::HoldUp && !Robbery.Profile->bBank)
+	{
+		// They are out of the door, and only now somebody shouts for the police.
+		Report(Robbery);
+	}
 	if (!bAnybodyLeft)
 	{
 		// All down or taken. A friend has twenty seconds to change that.
@@ -1596,7 +1602,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			continue;
 		}
 
-		if (Person.Mood == EBCRobbedMood::Quiet && Person.Role == EBCAIRole::Clerk && !Robbery.Profile->bBank && Closest && Threat > 0.5f && Robbery.DrawersLeft > 0 && Person.Time > 0.6f
+		if (Person.Mood == EBCRobbedMood::Quiet && Person.Role == EBCAIRole::Clerk && (!Robbery.Profile->bBank || !Robbery.Till.IsEmpty()) && Closest && Threat > 0.5f && Robbery.DrawersLeft > 0 && Person.Time > 0.6f
 			&& Place->Marks.ContainsByPredicate([this, Place](const FBCMark& Mark) { return IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); }))
 		{
 			// The gun points at them: they know what is wanted, and nobody has to press a key for it.
@@ -1650,6 +1656,12 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			if (Person.Role == EBCAIRole::Guard && Person.bArmed)
 			{
 				Fight(Robbery, Person);
+			}
+			else if (Person.Role == EBCAIRole::Clerk && !Robbery.Profile->bBank)
+			{
+				// No button under the counter of a shop: they wait until the robbers are gone.
+				Person.Fear = 48.f;
+				Person.Unwatched = 0.f;
 			}
 			else if (Person.Role == EBCAIRole::Clerk && Robbery.Alarm == EBCAlarm::None)
 			{

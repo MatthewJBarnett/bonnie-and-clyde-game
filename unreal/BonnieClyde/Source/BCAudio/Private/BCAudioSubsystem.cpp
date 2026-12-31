@@ -1553,9 +1553,15 @@ void UBCAudioSubsystem::OnMission(const FBCEvent& Event)
 	}
 	else if (Tag == TEXT("BC.Event.MissionFX.Sting"))
 	{
-		if (Event.Name == TEXT("stage") || Event.Name == TEXT("vote"))
+		// Six short sounds that always mean the same (docs/unreal/GTA.md, 28): goal reached, new goal, money (MoneyChanged), wanted and got away (the interface), failed.
+		if (Event.Name == TEXT("reached"))
 		{
-			EmitFlat(TEXT("ui_note"));
+			EmitFlat(TEXT("ui_stamp"));
+		}
+		else if (Event.Name == TEXT("stage") || Event.Name == TEXT("vote"))
+		{
+			// After the one for the goal that is reached, not on top of it.
+			EmitFlat(TEXT("ui_note"), 1.f, 1.f, 0.4f);
 		}
 		else
 		{

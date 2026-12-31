@@ -89,7 +89,6 @@ void UBCUISubsystem::ShareScreen(float DeltaTime)
 	}
 	bNudged = bNudge;
 	Hud.WayPulse = FMath::Max(0.f, Hud.WayPulse - DeltaTime / 1.5f);
-	Hud.Saving = FMath::Max(0.f, Hud.Saving - DeltaTime);
 	if (Hud.Hunter != LastHunter)
 	{
 		LastHunter = Hud.Hunter;

@@ -1700,6 +1700,12 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 
 	if (!bFinishes)
 	{
+		if (Amount > 6.f && Info.Kind == EBCDamageKind::Vehicle && !bPlayer)
+		{
+			// Whoever a car has thrown does not run off as if nothing had happened.
+			LegUntil = Now() + 20.0;
+			SetWoundBit(BCStateBit::LegWound, true);
+		}
 		if (Amount > 6.f && bBullet)
 		{
 			if (Info.Part == EBCBodyPart::Leg)

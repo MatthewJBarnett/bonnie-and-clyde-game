@@ -27,6 +27,8 @@ struct FBCFallState
 	float Muscle = -1.f;
 	float StillFor = 0.f;
 	bool bHeavy = false;
+	/** Many fall at the same time: less precise, and quicker at rest. */
+	bool bCrowded = false;
 	bool bResting = false;
 };
 

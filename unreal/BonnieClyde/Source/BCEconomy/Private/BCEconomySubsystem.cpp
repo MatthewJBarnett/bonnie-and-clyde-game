@@ -1927,7 +1927,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("barber")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 	if (Trade && !bEmpty && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
-		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
+		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Buy"), 0.f, -8);
 		Shop.Range = 200.f;
 		Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 	}
@@ -1935,14 +1935,14 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	{
 		if (Mark.Kind == TEXT("wardrobe") || Mark.Kind == TEXT("stash") || Mark.Kind == TEXT("safe") || Mark.Kind == TEXT("car"))
 		{
-			Add(Out, TEXT("eco_house"), Mark.Kind == TEXT("wardrobe") ? TEXT("Clothes and stash") : Mark.Kind == TEXT("car") ? TEXT("Garage and stash") : TEXT("Open the stash"), 0.f, -6);
+			Add(Out, TEXT("eco_house"), Mark.Kind == TEXT("wardrobe") ? TEXT("Open wardrobe") : Mark.Kind == TEXT("car") ? TEXT("Open garage") : TEXT("Open stash"), 0.f, -6);
 		}
 		if (Mark.Kind == TEXT("bed"))
 		{
 			// The only ways, besides playing, in which days go by. They pass for everybody, so everybody has to lie down.
-			Add(Out, TEXT("eco_sleep"), TEXT("Sleep until morning"), 1.f, -4).Clip = TEXT("use");
-			Add(Out, TEXT("eco_week"), TEXT("Stay hidden here for a week"), 1.5f, -3).Clip = TEXT("use");
-			FBCInteractOption& News = Add(Out, TEXT("eco_news"), TEXT("Stay hidden here until the story continues"), 1.5f, -2);
+			Add(Out, TEXT("eco_sleep"), TEXT("Sleep"), 1.f, -4).Clip = TEXT("use");
+			Add(Out, TEXT("eco_week"), TEXT("Hide a week"), 1.5f, -3).Clip = TEXT("use");
+			FBCInteractOption& News = Add(Out, TEXT("eco_news"), TEXT("Wait"), 1.5f, -2);
 			const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
 			if (!Story || Story->GetNextStoryDay() == INDEX_NONE)
 			{
@@ -1966,7 +1966,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	}
 	else if (Mark.Kind == TEXT("fuel") && Trade && IsPlaceOpen(Place))
 	{
-		FBCInteractOption& Pump = Add(Out, TEXT("eco_fuel"), TEXT("Fill the tank"), 2.5f, -5);
+		FBCInteractOption& Pump = Add(Out, TEXT("eco_fuel"), TEXT("Fill up"), 2.5f, -5);
 		if (!FindCar(Mark.Location, 800.f, By))
 		{
 			Pump.Refusal = FText::FromString(TEXT("Bring the car to the pump"));
@@ -1977,7 +1977,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 		const FBCTakeProfile* Profile = BCEconomyTables::FindProfile(this, Place);
 		if (!(Profile && Profile->bBank && Mark.RoomKind == TEXT("vault")))
 		{
-			FBCInteractOption& Look = Add(Out, TEXT("eco_search"), Mark.Kind == TEXT("loot") ? TEXT("Help yourself") : TEXT("Look inside"), 1.6f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 8);
+			FBCInteractOption& Look = Add(Out, TEXT("eco_search"), Mark.Kind == TEXT("loot") ? TEXT("Take") : TEXT("Search"), 1.6f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 8);
 			Look.Clip = TEXT("search");
 			Look.Range = 150.f;
 			Look.bCrime = !Place.bBoarded && Place.Use != TEXT("ruin");
@@ -1994,7 +1994,7 @@ void UBCEconomySubsystem::AddDoorOptions(const FBCDoorInfo& Door, const FBCPlace
 		if (Offer && (Offer->Price > 0 || IsHideoutFree(*Offer)))
 		{
 			const int32 Price = IsHideoutFree(*Offer) ? 0 : FMath::RoundToInt32(Offer->Price * Style(By, TEXT("prices")));
-			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), Price == 0 ? FString(TEXT("Move in")) : Offer->Rent > 0 ? FString::Printf(TEXT("Rent it: %s now, %s a week"), *BCEconomyTables::Money(Price), *BCEconomyTables::Money(Offer->Rent)) : FString::Printf(TEXT("Buy it for %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
+			FBCInteractOption& Buy = Add(Out, TEXT("eco_buy_house"), Price == 0 ? FString(TEXT("Move in")) : Offer->Rent > 0 ? FString::Printf(TEXT("Rent: %s, then %s"), *BCEconomyTables::Money(Price), *BCEconomyTables::Money(Offer->Rent)) : FString::Printf(TEXT("Buy: %s"), *BCEconomyTables::Money(Price)), 1.2f, 12);
 			const ABCPlayerState* Player = PlayerOf(By);
 			if (!Player || Player->Money < Price)
 			{
@@ -2036,7 +2036,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 	{
 		if (!Bag->GetBagHolder())
 		{
-			FBCInteractOption& Split = Add(Out, TEXT("eco_split"), Bag->GetBagContents().Job != 0 ? TEXT("Share it out") : TEXT("Empty it into your pockets"), 2.5f, 10);
+			FBCInteractOption& Split = Add(Out, TEXT("eco_split"), Bag->GetBagContents().Job != 0 ? TEXT("Share it out") : TEXT("Take money"), 2.5f, 10);
 			Split.Clip = TEXT("search");
 			const IBCLawInterface* Law = IBCLawInterface::Get(this);
 			const FBCRobberyView* Job = State->FindRobbery(Bag->GetBagContents().Source);
@@ -2061,7 +2061,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		}
 		if (IsAtTrunk(Actor, By) && FMath::Abs(Readout.Speed) < 40.f)
 		{
-			FBCInteractOption& Trunk = Add(Out, TEXT("eco_trunk"), TEXT("Open the trunk"), 1.8f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 16);
+			FBCInteractOption& Trunk = Add(Out, TEXT("eco_trunk"), TEXT("Open trunk"), 1.8f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 16);
 			Trunk.Range = 280.f;
 			Trunk.Clip = TEXT("search");
 			// One's own car, and one that is stolen already, may be opened by daylight.
@@ -2071,7 +2071,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		}
 		if (Readout.Fuel < 0.4f && Wallet->CountItem(TEXT("jerrycan")) > 0)
 		{
-			FBCInteractOption& Can = Add(Out, TEXT("eco_can"), TEXT("Pour in a can of gasoline"), 3.f, 12);
+			FBCInteractOption& Can = Add(Out, TEXT("eco_can"), TEXT("Fill up"), 3.f, 12);
 			Can.Range = 280.f;
 			Can.Clip = TEXT("use");
 		}
@@ -2109,19 +2109,19 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		const FBCTrade* Trade = Place && !bEmpty && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{
-			FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
+			FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Buy"), 0.f, -8);
 			Shop.Range = 260.f;
 			Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 		}
 		const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 		if (Life && !BCTestMap::IsLeftOut(GetWorld(), TEXT("gifts")) && Life->IsResident(Person->GetPersonId()) && Person->GetBehavior() != EBCAIBehavior::Combat && Person->GetBehavior() != EBCAIBehavior::Flee)
 		{
-			Add(Out, TEXT("eco_give"), TEXT("Give something"), 0.f, 9);
+			Add(Out, TEXT("eco_give"), TEXT("Give"), 0.f, 9);
 		}
 	}
 	else if (PlayerOf(Actor))
 	{
-		Add(Out, TEXT("eco_give"), TEXT("Hand something over"), 0.f, 9);
+		Add(Out, TEXT("eco_give"), TEXT("Give"), 0.f, 9);
 	}
 }
 

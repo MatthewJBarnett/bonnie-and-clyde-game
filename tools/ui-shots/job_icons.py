@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The three marks of jobs, in their own colours: python3 tools/ui-shots/job_icons.py -> Content/Data/UI/i_job_story.png (gold star), i_job_side.png (blue round, dollar sign), i_goal.png (yellow ring)."""
+"""The marks of jobs, in their own colours: python3 tools/ui-shots/job_icons.py -> Content/Data/UI/i_job_story.png (gold star), i_job_side.png (blue round, dollar sign), i_goal.png (yellow dot), i_way.png (yellow, points down at the place)."""
 import math
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -39,13 +39,19 @@ def side(d):
 
 
 def goal(d):
-    ring(d, 60, DARK)
-    ring(d, 51, (255, 214, 40, 255))
-    ring(d, 30, DARK)
-    ring(d, 21, (255, 214, 40, 255))
+    ring(d, 58, DARK)
+    ring(d, 49, (255, 205, 60, 255))
+
+
+def way(d):
+    """Points down, at the place."""
+    k = BIG
+    d.polygon([(8 * k, 14 * k), (120 * k, 14 * k), (64 * k, 122 * k)], fill=DARK)
+    d.polygon([(24 * k, 23 * k), (104 * k, 23 * k), (64 * k, 102 * k)], fill=(255, 205, 60, 255))
 
 
 if __name__ == '__main__':
     save('i_job_story', story)
     save('i_job_side', side)
     save('i_goal', goal)
+    save('i_way', way)

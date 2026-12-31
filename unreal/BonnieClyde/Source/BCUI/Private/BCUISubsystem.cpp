@@ -913,6 +913,18 @@ void UBCUISubsystem::Poll()
 			}
 		}
 	}
+	if (BCTestMap::IsTownGame(GetPlayWorld()) && !UBCUISettings::Get()->WasHintSeen(TEXT("gv_home")))
+	{
+		// Nobody has said yet what that house is.
+		for (int32 Index = Markers.Num() - 1; Index >= 0; --Index)
+		{
+			if (Markers[Index].Kind == TEXT("safehouse"))
+			{
+				Markers.RemoveAt(Index);
+				MarkerActors.RemoveAt(Index);
+			}
+		}
+	}
 	Hud.Markers = MoveTemp(Markers);
 	ChooseGoal();
 
@@ -1535,8 +1547,39 @@ void UBCUISubsystem::UpdatePause()
 
 // ---------------------------------------------------------------- what the modules tell us
 
-void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key)
+namespace
 {
+	/** The ten messages of the Grapevine game (docs/unreal/ui.md, "Messages"): five words at most. Everything else is said by a sound, a mark, a number or the thing itself. False: not on the screen. */
+	bool ShortenForTown(FString& Words, FName Key)
+	{
+		static const TPair<const TCHAR*, const TCHAR*> Kept[] = {
+			{ TEXT("A friend can still free you"), TEXT("A friend can free you") }, { TEXT("enough money"), TEXT("Not enough money") }, { TEXT("Silent alarm"), TEXT("Silent alarm!") },
+			{ TEXT("Your things are at the police station"), TEXT("The police have your things") }, { TEXT("saved on your desktop"), TEXT("Saved on your desktop") }, { TEXT("saved in the game's folder"), TEXT("Saved in the game's folder") },
+			{ TEXT("couldn't be written"), TEXT("Not saved") }, { TEXT("Waiting for your friend"), TEXT("Waiting for your friend") } };
+		if (Words.StartsWith(TEXT("Wanted: ")) || Words.StartsWith(TEXT("A question is waiting")) || Key.GetPlainNameString() == TEXT("shout"))
+		{
+			return true;
+		}
+		if (Words.EndsWith(TEXT(" has joined the game.")) || Words.EndsWith(TEXT(" has left the game.")))
+		{
+			Words = Words.Replace(TEXT(" has joined the game."), TEXT(" joined")).Replace(TEXT(" has left the game."), TEXT(" left"));
+			return true;
+		}
+		for (const TPair<const TCHAR*, const TCHAR*>& One : Kept)
+		{
+			if (Words.Contains(One.Key))
+			{
+				Words = One.Value;
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+void UBCUISubsystem::ShowToast(const FString& Said, EBCUITone Tone, FName Icon, FName Key)
+{
+	FString Text = Said;
 	if (Text.IsEmpty())
 	{
 		return;
@@ -1545,6 +1588,15 @@ void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, 
 	if (Notes.IsValid())
 	{
 		Notes->Remember(TEXT("message: ") + Text);
+	}
+	if (BCTestMap::IsTownGame(GetPlayWorld()) && !ShortenForTown(Text, Key))
+	{
+		// The log and the tests still have it. A key that did nothing is heard.
+		if (Tone == EBCUITone::Bad)
+		{
+			PlaySound(TEXT("ui_error"));
+		}
+		return;
 	}
 	// The same words again only stay longer. A newer one of the same kind takes the place of one that has been read, never of one that has just come.
 	FBCToast* Toast = Toasts.FindByPredicate([Key, &Text](const FBCToast& Item) { return Item.Text == Text || (!Key.IsNone() && Item.Key == Key && Item.Age > 1.6f); });
@@ -1694,7 +1746,7 @@ void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 	Hud.Hint = FillKeys(Text);
 	Hud.HintAge = 0.f;
 	Hud.HintLife = FMath::Clamp(Seconds, 1.f, 20.f) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
-	PlaySound(TEXT("ui_note"));
+	PlaySound(TEXT("ui_hover"));
 }
 
 FString UBCUISubsystem::FillKeys(const FString& Text) const
@@ -2090,9 +2142,22 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	const APlayerState* State = GetLocalState();
 	if (const IBCLawInterface* Law = IBCLawInterface::Get(World))
 	{
+		const bool bStars = Hud.Heat >= 1.f;
 		Hud.Heat = State ? Law->GetHeat(State) : 0.f;
 		Hud.Hunter = Law->GetHunterStage();
 		Hud.Custody = State ? Law->GetCustody(State) : EBCCustody::Free;
+		if (UBCAudioServiceBase* Ears = Hud.bPlaying && bStars != (Hud.Heat >= 1.f) ? UBCAudioServiceBase::Get(World) : nullptr)
+		{
+			// One sound when they come after you, another when you have got away.
+			if (!bStars)
+			{
+				Ears->PlaySting(TEXT("star"));
+			}
+			else if (Hud.Custody == EBCCustody::Free && Hud.Condition == EBCCondition::Able)
+			{
+				Ears->PlaySting(TEXT("evaded"));
+			}
+		}
 		Hud.bWanted = Law->IsWanted(Person);
 	}
 	Hud.JailLeft = 0.f;
@@ -2159,6 +2224,8 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	GatherShops(DeltaTime);
 	GatherRing();
 	GatherStrip();
+	const UBCOnlineServiceBase* Keeper = GetOnline();
+	Hud.Saving = Keeper ? Keeper->GetSavingShown() : 0.f;
 	ShareScreen(DeltaTime);
 	RouteWait -= DeltaTime;
 	if (RouteWait <= 0.f)
@@ -2266,7 +2333,7 @@ void UBCUISubsystem::GatherCrew()
 				if (Seen != Pointed.Time)
 				{
 					Seen = Pointed.Time;
-					PlaySound(TEXT("ui_note"));
+					PlaySound(TEXT("ui_hover"));
 				}
 			}
 			const FBCShoutRep& Shouted = Crew->GetShout();
@@ -2990,7 +3057,7 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 				if (Toast.Tone != EBCUITone::Money)
 				{
 					// Coins have a sound of their own.
-					PlaySound(TEXT("ui_note"));
+					PlaySound(TEXT("ui_click"));
 				}
 			}
 			Toast.Age += DeltaTime;

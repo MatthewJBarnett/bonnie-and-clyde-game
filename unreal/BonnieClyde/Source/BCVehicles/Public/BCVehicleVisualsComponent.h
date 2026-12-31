@@ -28,6 +28,8 @@ class BCVEHICLES_API UBCVehicleVisualsComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	/** Size of the fire that is shown, 0 to 1. */
+	float GetFire() const { return FireNow; }
 	UBCVehicleVisualsComponent();
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;

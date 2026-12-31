@@ -59,6 +59,22 @@ namespace
 
 	FBCFallReport GFallReport;
 
+	/** Bodies that physics moves now. Whoever rests is not counted. */
+	TArray<TWeakObjectPtr<const USkeletalMeshComponent>> GFalling;
+
+	void SetFallDamping(USkeletalMeshComponent& Body, float Linear, float Angular)
+	{
+		for (FBodyInstance* One : Body.Bodies)
+		{
+			if (One)
+			{
+				One->LinearDamping = Linear;
+				One->AngularDamping = Angular;
+				One->UpdateDampingProperties();
+			}
+		}
+	}
+
 	/** The bones of one mesh as they were modelled, in the space of the mesh. */
 	struct FFallBones
 	{
@@ -296,8 +312,11 @@ void BCFall::Begin(USkeletalMeshComponent& Body, FBCFallState& State, const FVec
 	State.Since = Body.GetWorld()->GetTimeSeconds();
 	State.From = Body.GetBoneLocation(FName(TEXT("hips")));
 	Body.SetCollisionProfileName(TEXT("Ragdoll"));
-	// Fast limbs go through thin floors otherwise.
-	Body.SetAllUseCCD(true);
+	GFalling.RemoveAll([](const TWeakObjectPtr<const USkeletalMeshComponent>& One) { return !One.IsValid() || !One->IsSimulatingPhysics(); });
+	GFalling.AddUnique(&Body);
+	State.bCrowded = GFalling.Num() > 8;
+	// Fast limbs go through thin floors otherwise. In a crowd the floor check of the character has to do.
+	Body.SetAllUseCCD(!State.bCrowded);
 	Body.SetAllBodiesSimulatePhysics(true);
 	Body.SetSimulatePhysics(true);
 	Body.SetPhysicsBlendWeight(1.f);
@@ -363,13 +382,25 @@ void BCFall::Strike(USkeletalMeshComponent& Body, FBCFallState& State, const FVe
 
 void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float DeltaSeconds, bool bAlive)
 {
-	if (State.bResting || !Body.IsSimulatingPhysics())
+	if (!Body.IsSimulatingPhysics())
 	{
 		return;
 	}
 	const FName Hips(TEXT("hips"));
-	const double Age = Body.GetWorld()->GetTimeSeconds() - State.Since;
 	const double Pace = Body.GetPhysicsLinearVelocity(Hips).Size();
+	if (State.bResting)
+	{
+		if (Pace < 60.0)
+		{
+			return;
+		}
+		// Somebody has pushed them, or the car they lay on drove off.
+		State.bResting = false;
+		State.StillFor = 0.f;
+		State.Since = Body.GetWorld()->GetTimeSeconds() - 1.0;
+		GFalling.AddUnique(&Body);
+	}
+	const double Age = Body.GetWorld()->GetTimeSeconds() - State.Since;
 	const float Power = FMath::Clamp(CVarFallMuscles.GetValueOnGameThread(), 0.f, 3.f);
 	const float Want = bAlive ? (Age < 0.4 || Pace > 150.0 ? 1.f : 0.3f) * Power : 0.f;
 	// Out cold or dead the strength goes within half a second, not from one frame to the next.
@@ -378,27 +409,23 @@ void BCFall::Tick(USkeletalMeshComponent& Body, FBCFallState& State, float Delta
 	{
 		SetMuscles(Body, State, Muscle);
 	}
-	if (Age > 2.6 && !State.bHeavy && Pace < 120.0)
+	if (Age > (State.bCrowded ? 1.4 : 2.6) && !State.bHeavy && Pace < 120.0)
 	{
 		// What still trembles or rolls down a slope by now is braked.
 		State.bHeavy = true;
-		for (FBodyInstance* One : Body.Bodies)
-		{
-			if (One)
-			{
-				One->LinearDamping = 1.5f;
-				One->AngularDamping = 8.f;
-				One->UpdateDampingProperties();
-			}
-		}
+		SetFallDamping(Body, 1.5f, 8.f);
 	}
 	State.StillFor = Age > 0.6 && Pace < 12.0 && Body.GetPhysicsLinearVelocity(FName(TEXT("head"))).SizeSquared() < 625.0 ? State.StillFor + DeltaSeconds : 0.f;
-	if (State.StillFor < 0.5f)
+	// Whoever is caught in a door or between two cars never lies quite still. Not while they fall or are dragged along.
+	const bool bEnough = (Age > 6.0 && Pace < 60.0) || (Age > 12.0 && Pace < 250.0);
+	if (State.StillFor < 0.5f && !bEnough)
 	{
 		return;
 	}
 	State.bResting = true;
 	Body.PutAllRigidBodiesToSleep();
+	Body.SetAllUseCCD(false);
+	GFalling.Remove(&Body);
 	GFallReport.Who = GetNameSafe(Body.GetOwner());
 	GFallReport.Metres = FVector::Dist2D(Body.GetBoneLocation(Hips), State.From) / 100.0;
 	GFallReport.RestAfter = Age - State.StillFor;
@@ -416,15 +443,11 @@ void BCFall::End(USkeletalMeshComponent& Body, FBCFallState& State)
 			Joint->SetAngularVelocityDriveSLERP(false);
 		}
 	}
-	for (FBodyInstance* One : Body.Bodies)
+	if (State.bHeavy)
 	{
-		if (One && State.bHeavy)
-		{
-			One->LinearDamping = 0.05f;
-			One->AngularDamping = 0.8f;
-			One->UpdateDampingProperties();
-		}
+		SetFallDamping(Body, 0.05f, 0.8f);
 	}
+	GFalling.Remove(&Body);
 	State = FBCFallState();
 }
 

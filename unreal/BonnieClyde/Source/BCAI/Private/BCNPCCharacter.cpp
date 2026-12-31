@@ -405,8 +405,9 @@ void ABCNPCCharacter::SetHeldBy(APawn* Holder)
 	HeldBy = Holder;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, HeldBy, this);
 	ApplyHold();
-	if (!Holder)
+	if (!Holder && !bRagdoll)
 	{
+		// Not for somebody who was shot in the arms of a robber: the body lies, and its legs would walk on.
 		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	}
 }
@@ -900,10 +901,10 @@ void ABCNPCCharacter::StandUp()
 	GetUpClip = Knock.bOnBack ? TEXT("get_up_back") : TEXT("get_up_front");
 	GetUpUntil = GetWorld()->GetTimeSeconds() + (FindClip(GetUpClip) ? (Knock.bOnBack ? 2.1 : 1.9) : 0.3);
 	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(Body->GetAnimInstance());
-	if (Anim && GetWorld()->GetTimeSeconds() - LastBlowTime < 8.0)
+	if (Anim && GetWorld()->GetTimeSeconds() - LastBlowTime < 14.0)
 	{
-		// Whoever was shot down gets up with a hand on it.
-		Anim->HoldWound(6.f);
+		// Whoever was shot down or run over gets up with a hand on it, bent, and runs like that.
+		Anim->HoldWound(9.f);
 	}
 	if (Anim && bFell && Lay.bIsValid && Lay.LocalTransforms.Num() > 0)
 	{

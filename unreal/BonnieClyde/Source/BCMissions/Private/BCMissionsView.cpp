@@ -247,6 +247,11 @@ void UBCMissionsComponent::OnRunStage(ABCMissionRun* Run, bool bFirst)
 	const FBCStageDef* Stage = Run->GetStage();
 	if (!bFirst && Stage && IsLocalMember(Run) && !Stage->Objective.IsEmpty())
 	{
+		const FBCMissionDef* Def = Run->GetDef();
+		if (Def && Def->Stages.IsValidIndex(Run->StageIndex - 1) && !Def->Stages[Run->StageIndex - 1].Objective.IsEmpty())
+		{
+			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("reached"), 0.f, Run);
+		}
 		Raise(TEXT("BC.Event.MissionFX.Sting"), Stage->Type == EBCStageType::Choice ? TEXT("vote") : TEXT("stage"), 0.f, Run);
 	}
 }

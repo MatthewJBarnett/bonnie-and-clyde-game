@@ -432,7 +432,7 @@ void FBCAudioCars::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 			}
 			FBCVehicleReadout State;
 			Interface->GetReadout(State);
-			const bool bNoise = State.bEngineOn || State.bCranking || State.bHorn || State.bSiren || State.bBurning;
+			const bool bNoise = State.bEngineOn || State.bCranking || State.bHorn || State.bSiren || State.bBurning || State.Fire > 0.02f;
 			Running += State.bEngineOn && Far < FMath::Square(EngineReach * 100.0) ? 1 : 0;
 			Order.Emplace(Pawn == Audio.GetVehicle() ? -1.0 : bNoise ? Far : Far + Range, Pawn);
 		}
@@ -647,7 +647,7 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	const bool bSiren = Now.bSiren && !Now.bWrecked;
 	DriveLoop(Audio, Car.Siren, TEXT("siren"), Around, bSiren && Sirens < 3 ? (bMine ? 0.6f : 1.f) / static_cast<float>(1 << Sirens) : 0.f, Doppler * (0.97f + 0.01f * static_cast<float>(Pawn->GetUniqueID() % 7)));
 	Sirens += bSiren ? 1 : 0;
-	DriveLoop(Audio, Car.Fire, TEXT("amb_fire"), Around, Now.bBurning ? 1.5f : 0.f, 1.f);
+	DriveLoop(Audio, Car.Fire, TEXT("amb_fire"), Around, Now.Fire > 0.02f ? FMath::Lerp(0.35f, 1.7f, Now.Fire) : 0.f, FMath::Lerp(1.15f, 0.85f, Now.Fire));
 	if (!bFull)
 	{
 		for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Wind, &Car.Rattle, &Car.Hiss })

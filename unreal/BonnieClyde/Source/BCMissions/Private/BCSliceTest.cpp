@@ -359,6 +359,11 @@ bool FBCSliceBot::PlayArrest(const ABCMissionRun& Now)
 	}
 	else if (ArrestPart == 1 && Custody == EBCCustody::Held && T > 2.0)
 	{
+		if (BCTestMap::IsTownGame(World()))
+		{
+			// No cell in Grapevine: five seconds, and in the street again.
+			Say(Now.Phase == EBCRunPhase::Playing && (Now.bHeld || Now.Members.Num() > 1), TEXT("an arrest stops the job for a while and does not end it"));
+		}
 		File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
 		ArrestPart = 2;
 	}
@@ -1952,6 +1957,13 @@ void FBCSliceBot::TickCell()
 	}
 	else if (Part == 2 && (Custody != EBCCustody::Held || T > 40.0))
 	{
+		if (BCTestMap::IsTownGame(World()))
+		{
+			Say(Custody == EBCCustody::Free && T < 12.0, FString::Printf(TEXT("the friend is let go after %.0f s, without a cell"), T));
+			Say(Law->GetHeat(Friend) < 1.f, TEXT("the friend has no stars any more"));
+			Go(EPhase::End);
+			return;
+		}
 		const FBCPlace* House = Things->FindPlaceAt(There, 200.f);
 		Say(Custody == EBCCustody::Jailed, FString::Printf(TEXT("the friend is taken to a cell (now in: %s)"), House ? *House->Name : TEXT("no house")));
 		if (Custody != EBCCustody::Jailed)
@@ -2043,6 +2055,21 @@ void FBCSliceBot::TickPrison()
 	{
 		Say(true, TEXT("is held by an officer"));
 		NextPart();
+	}
+	else if (Part == 3 && BCTestMap::IsTownGame(World()))
+	{
+		// Nothing to choose and no cell: five seconds, then the street.
+		if (Custody == EBCCustody::Free || T > 15.0)
+		{
+			Say(Custody == EBCCustody::Free && Law->GetHeat(Me) < 1.f, FString::Printf(TEXT("is let go after %.0f s, without stars"), T));
+			Part = Custody == EBCCustody::Free ? 9 : Part;
+			if (Part == 3)
+			{
+				Go(EPhase::End);
+				return;
+			}
+			NextPart();
+		}
 	}
 	else if (Part == 3 && (T > 2.0 || Custody == EBCCustody::Jailed))
 	{

@@ -102,7 +102,7 @@ namespace BCLawTables
 	{
 		static const FCrimeRow Rows[] = {
 			{ TEXT("suspicion"), TEXT("Suspicious persons"), TEXT("acted strangely"), 1.5f, 0.4f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("trespass"), TEXT("Trespass"), TEXT("went where you're not allowed"), 1.5f, 0.3f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("trespass"), TEXT("Trespass"), TEXT("trespassed"), 1.5f, 0.3f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
 			{ TEXT("speeding"), TEXT("Reckless driving"), TEXT("drove dangerously"), 1.5f, 0.2f, 0.f, 35.f, false, 0.f, 0, 0.f, false, 0.f },
 			{ TEXT("vandalism"), TEXT("Destruction of property"), TEXT("broke something"), 2.f, 0.4f, 0.f, 35.f, false, 0.f, 0, 0.f, false, -0.1f },
 			{ TEXT("brandish"), TEXT("Brandishing a weapon"), TEXT("showed a gun"), 1.8f, 0.5f, 0.f, 26.f, false, 0.f, 0, 0.f, false, -0.05f },

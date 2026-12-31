@@ -424,7 +424,16 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		}
 		else
 		{
+			// Out through the near door, past the thief who stands there, and down on the road.
+			Puller = Pawn;
 			TryExit(Victim, true);
+			Puller = nullptr;
+			if (IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim); Driver && Driver->IsAliveAndUp())
+			{
+				const FVector Away = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+				Driver->KnockDownAt((Away * 2.3 + FVector(0.0, 0.0, 0.6)) * 70.0, 1.1f, FVector::ZeroVector, EBCFallHow::Plain);
+				Driver->Say(TEXT("Hey! That's my car!"));
+			}
 			Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
 			if (IBCAIService* People = IBCAIService::Get(this))
 			{
@@ -529,6 +538,44 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 	}
 }
 
+void ABCVehicle::OwnerSees(APawn* Thief) const
+{
+	// A car at the curb belongs to somebody in the street: the nearest who sees it calls out. Nobody near, and nobody knows.
+	IBCAIService* People = GetGameTimeSinceCreation() > 0.f ? IBCAIService::Get(this) : nullptr;
+	if (!People || OwnerKind != TEXT("civilian") || GetVelocity().SizeSquared() > FMath::Square(100.0))
+	{
+		return;
+	}
+	TArray<AActor*> Seen;
+	People->GetWitnesses(GetActorLocation(), 2000.f, Thief, Seen);
+	IBCAIPerson* Owner = nullptr;
+	double Best = TNumericLimits<double>::Max();
+	for (AActor* One : Seen)
+	{
+		IBCAIPerson* Person = Cast<IBCAIPerson>(One);
+		const double Away = One ? FVector::DistSquared(One->GetActorLocation(), GetActorLocation()) : 0.0;
+		const EBCAIBehavior Doing = Person ? Person->GetBehavior() : EBCAIBehavior::Dead;
+		if (Person && Away < Best && Person->GetAIRole() == EBCAIRole::Civilian && Person->IsAliveAndUp() && Doing != EBCAIBehavior::Flee && Doing != EBCAIBehavior::Phone && Doing != EBCAIBehavior::Cower && Doing != EBCAIBehavior::Surrender)
+		{
+			Best = Away;
+			Owner = Person;
+		}
+	}
+	if (!Owner)
+	{
+		return;
+	}
+	Owner->Say(TEXT("Hey! That's my car!"));
+	FBCAIStimulus Look;
+	Look.Type = EBCAIStimulus::Crime;
+	Look.Crime = TEXT("car_theft");
+	Look.Position = GetActorLocation();
+	Look.Severity = 0.3f;
+	Look.Radius = 2000.f;
+	Look.Source = Thief;
+	People->ReportStimulus(Look);
+}
+
 bool ABCVehicle::IsDark() const
 {
 	const IBCEnvironmentInterface* Sky = IBCEnvironmentInterface::Get(this);
@@ -571,6 +618,7 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 				Thief->ClientNoKey(0.f, true);
 			}
 			SetFlag(BCVehicleFlag::Stolen, true);
+			OwnerSees(Pawn);
 			Announce(TEXT("BC.Event.Vehicle.Stolen"), Pawn, this, OwnerKind);
 			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
 			{
@@ -678,6 +726,10 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 	FVector Out = Candidates[3];
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleExit), false, this);
 	Params.AddIgnoredActor(Pawn);
+	if (Puller)
+	{
+		Params.AddIgnoredActor(Puller);
+	}
 	for (int32 i = 0; i < 3; ++i)
 	{
 		FHitResult Ground;

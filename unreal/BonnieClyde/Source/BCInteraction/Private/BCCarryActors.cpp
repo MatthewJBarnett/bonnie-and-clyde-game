@@ -476,7 +476,7 @@ void ABCBag::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out)
 	}
 	FBCInteractOption& Take = Out.AddDefaulted_GetRef();
 	Take.Action = TEXT("take_bag");
-	Take.Label = FText::FromString(TEXT("Pick up the sack"));
+	Take.Label = FText::FromString(TEXT("Take sack"));
 	Take.Clip = TEXT("pickup");
 	Take.Range = 190.f;
 	const UBCInteractionSubsystem* Interaction = Service(this);

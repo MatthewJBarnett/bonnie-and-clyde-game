@@ -1801,7 +1801,8 @@ void UBCVehicleVisualsComponent::TickFire(ABCVehicleEffects& Effects, float Delt
 	const double Wide = Spec.Chassis.Max.Y;
 	const double Front = Spec.Chassis.Max.X;
 	const double Back = Spec.Chassis.Min.X;
-	const double Sill = Spec.Chassis.Min.Z + (Spec.Chassis.Max.Z - Spec.Chassis.Min.Z) * 0.62;
+	// Lower edge of the windows.
+	const double Sill = Bay.Z + 30.0;
 
 	// Where fire comes out, and how far the car has burnt when it does: seams of the hood and its louvers, the arches of the front wheels, the front of the roof, windows, the back.
 	struct FTongue

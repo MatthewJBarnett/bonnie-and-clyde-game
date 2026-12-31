@@ -236,6 +236,10 @@ private:
 	void TakeWheel(APawn* Pawn);
 	/** Night, or dust and fog in which one drives with lamps. */
 	bool IsDark() const;
+	/** Whoever stands nearest and sees a parked car being taken: it is theirs. */
+	void OwnerSees(APawn* Thief) const;
+	/** While somebody is pulled out: who pulls. */
+	APawn* Puller = nullptr;
 	float ServerNow() const;
 	static float StyleMod(const APawn* Pawn, FName Key);
 

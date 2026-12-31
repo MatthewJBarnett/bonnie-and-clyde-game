@@ -98,6 +98,8 @@ public:
 	virtual void Logout(AController* Exiting) override;
 	virtual void StartPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	/** To the disk with the next copy of the world, which is made in a second or a few. */
+	void SaveSoon();
 
 protected:
 	virtual FString InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId, const FString& Options, const FString& Portal = TEXT("")) override;
@@ -166,6 +168,8 @@ private:
 	double NextCapture = 0.0;
 	double NextSnapshot = 0.0;
 	double NextAutosave = 0.0;
+	/** The next save is one that the player sees: a step of a job is done. */
+	bool bTellSave = false;
 	double LastCapture = 0.0;
 	int32 NextModule = 0;
 	int32 Snapshots = 0;

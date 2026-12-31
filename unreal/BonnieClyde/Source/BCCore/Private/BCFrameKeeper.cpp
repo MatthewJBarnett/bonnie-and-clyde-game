@@ -3,9 +3,11 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCQuietGarbage.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/App.h"
@@ -101,6 +103,10 @@ namespace BCFrameKeeper
 		/** Windows below the limit one after the other, whatever has been done meanwhile. */
 		int32 Bad = 0;
 		bool bLastWasUp = false;
+		/** Steps that have been decided and wait for a moment in which nobody sees them. */
+		bool bPending = false;
+		double PendingSince = 0.0;
+		FRotator Sight = FRotator::ZeroRotator;
 	};
 	FState State;
 
@@ -211,6 +217,21 @@ namespace BCFrameKeeper
 		return nullptr;
 	}
 
+	/** Coarser shadows, reflections or fewer points are a jump for whoever stands and looks. While the picture sweeps past, is black, or stands still under a page nobody notices. */
+	bool IsUnseen(const UWorld* World, double Seconds)
+	{
+		const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+		const APlayerCameraManager* Lens = Player ? Player->PlayerCameraManager.Get() : nullptr;
+		if (!Lens)
+		{
+			return true;
+		}
+		const FRotator Now = Lens->GetCameraRotation();
+		const double Turned = FMath::Abs(FRotator::NormalizeAxis(Now.Yaw - State.Sight.Yaw)) + FMath::Abs(FRotator::NormalizeAxis(Now.Pitch - State.Sight.Pitch));
+		State.Sight = Now;
+		return Turned > 90.0 * FMath::Max(Seconds, 0.001) || World->IsPaused() || (Lens->bEnableFading && Lens->FadeAmount > 0.9f);
+	}
+
 	void Judge(double Now)
 	{
 		const float Frame = Middle(State.Frames);
@@ -278,7 +299,8 @@ namespace BCFrameKeeper
 		State.Slow = 0;
 		State.RoomSince = 0.0;
 		State.LastChange = Now;
-		Apply();
+		State.PendingSince = State.bPending ? State.PendingSince : Now;
+		State.bPending = true;
 		UE_LOG(LogBC, Log, TEXT("Graphics: frame %.1f ms, GPU %.1f: %s"), Frame, Gpu, *Describe());
 	}
 
@@ -332,11 +354,22 @@ namespace BCFrameKeeper
 			bLogged = true;
 			LogWarnings();
 		}
+		// Never longer than half a minute: a place that is too slow is worse than one jump.
+		if (const bool bUnseen = IsUnseen(World, Ms * 0.001); State.bPending && (bUnseen || Now - State.PendingSince > 30.0))
+		{
+			State.bPending = false;
+			Apply();
+			Forget(Now);
+			return true;
+		}
 		State.Frames.Add(static_cast<float>(Ms));
 		State.Gpu.Add(static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())));
 		if (Now - State.WindowStart > WindowSeconds)
 		{
-			Judge(Now);
+			if (!State.bPending)
+			{
+				Judge(Now);
+			}
 			Forget(Now);
 		}
 		return true;

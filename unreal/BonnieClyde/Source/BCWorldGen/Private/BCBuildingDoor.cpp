@@ -432,8 +432,8 @@ bool ABCBuildingDoor::KickDoor(AActor* By, float Strength)
 	{
 		return false;
 	}
-	// An ordinary lock gives after one or two good kicks, a stout one after five or six.
-	Health -= FMath::Lerp(90.f, 200.f, FMath::Clamp(Strength, 0.f, 1.f));
+	// An ordinary lock gives at the first kick, a stout one at the second. It used to take up to six, and nothing told of the ones between.
+	Health -= BCDoorHealth(Setup.LockLevel) * (Setup.LockLevel > 1 && Strength < 0.9f ? 0.4f : 0.7f);
 	FBCDoorState Next = State;
 	if (!IsDoorLocked())
 	{
@@ -446,6 +446,12 @@ bool ABCBuildingDoor::KickDoor(AActor* By, float Strength)
 	}
 	else
 	{
+		// It holds, but everybody hears the blow.
+		if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+		{
+			static const FGameplayTag Struck = FGameplayTag::RequestGameplayTag(FName(TEXT("BC.Event.Building.DoorUsed")), false);
+			Events->Broadcast(Struck, By, this, GetActorLocation(), FName(TEXT("kick")), static_cast<float>(Setup.Index));
+		}
 		return false;
 	}
 	ChangeState(Next, By, FName(TEXT("kick")));

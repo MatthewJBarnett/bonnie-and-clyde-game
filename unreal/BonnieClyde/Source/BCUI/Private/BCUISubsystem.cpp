@@ -2346,12 +2346,12 @@ void UBCUISubsystem::GatherPrompt()
 	for (int32 Index = Hud.Prompts.Num() - 1; Index > 0; --Index)
 	{
 		const FBCUIPrompt Later = Hud.Prompts[Index];
-		const int32 First = Hud.Prompts.IndexOfByPredicate([&Later](const FBCUIPrompt& One) { return One.InputAction == Later.InputAction; });
-		if (First >= Index)
+		const int32 Same = Hud.Prompts.IndexOfByPredicate([&Later](const FBCUIPrompt& One) { return One.InputAction == Later.InputAction; });
+		if (Same >= Index)
 		{
 			continue;
 		}
-		FBCUIPrompt& Keep = Hud.Prompts[First];
+		FBCUIPrompt& Keep = Hud.Prompts[Same];
 		if (Later.Progress >= 0.f)
 		{
 			// The second way is being held right now: that is what the button shows.

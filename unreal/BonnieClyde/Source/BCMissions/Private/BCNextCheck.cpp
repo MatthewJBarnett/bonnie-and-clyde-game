@@ -1815,7 +1815,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 	else if (Part == 8)
 	{
 		// Every page with paper: 40 steps of the wheel down and 40 up. The paper is always there, and Esc closes the page.
-		static const EBCUIPage Papers[] = { EBCUIPage::Pause, EBCUIPage::Map, EBCUIPage::Journal, EBCUIPage::Newspaper, EBCUIPage::Crew, EBCUIPage::Settings, EBCUIPage::Pockets, EBCUIPage::Keys, EBCUIPage::About };
+		static const EBCUIPage Papers[] = { EBCUIPage::Pause, EBCUIPage::Map, EBCUIPage::Journal, EBCUIPage::Newspaper, EBCUIPage::Crew, EBCUIPage::Settings, EBCUIPage::Pockets, EBCUIPage::Keys, EBCUIPage::MoreKeys, EBCUIPage::About };
 		if (Count >= UE_ARRAY_COUNT(Papers))
 		{
 			Note += TEXT("map, money, what to do and the keys are painted on foot, with a gun, at the wheel, after a scene and after death; nothing stays without an owner; the paper of every page stays while the wheel turns, and Esc closes each");

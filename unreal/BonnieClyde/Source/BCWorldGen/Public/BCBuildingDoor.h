@@ -107,6 +107,7 @@ public:
 	virtual void SetDoorLocked(bool bLocked) override;
 	virtual void UnlockDoor(AActor* By, bool bOpen) override;
 	virtual bool KickDoor(AActor* By, float Strength) override;
+	virtual bool CanBeKicked() const override { return !IsStrong() && !Setup.bSlides; }
 
 	// IBCDamageableInterface
 	virtual float ReceiveCombatDamage(const FBCDamageInfo& Info) override;

@@ -261,8 +261,9 @@ def hint(g):
     h = g.hud
     h.Hint, h.HintAge, h.HintLife = g.FillKeys("Something wrong, or something that bothers you? Press {TellUs} and tell us in a few words. It stays on this computer."), 2., 8.
     h.PlaceAge = 1.
-    h.Prompts = Arr([prompt('Interact', 'Talk', detail=''), prompt('Aim', 'Point a gun at him', crime=True)])
+    h.Prompts = Arr([prompt('Interact', 'Talk', detail='Hold for more'), prompt('Aim', 'Point a gun at him', crime=True)])
     h.PromptName, h.bPromptAt, h.PromptScreen = 'Abner Hobbs', True, V(1050, 520)
+    h.Dots = Arr([S(Screen=V(700, 480), Alpha=1., bEnabled=True), S(Screen=V(820, 460), Alpha=.6, bEnabled=False)])
 
 
 def arrest(g):
@@ -371,7 +372,8 @@ def draw(name, size):
     p.read(re.search(r'struct FBCSettingDef\n\{.*?\n\};', open(UI + '/BCUISettings.h').read(), re.S)[0])
     for f in ('BCUISettings.cpp', 'BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPagesSettings.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp', 'BCPageAbout.cpp'):
         if os.path.exists(f'{UI}/{f}'):
-            p.read(open(f'{UI}/{f}').read())
+            # The paper is a border that only reports to the tests when it is painted.
+            p.read(re.sub(r'\tPaper->Reader = Owner;\n', '', open(f'{UI}/{f}').read().replace('SNew(SBCPaper)', 'SNew(SBorder)').replace('TSharedRef<SBCPaper>', 'TSharedRef<SBorder>')))
     P = Painter(*size, scale_of(size[1], size[0]), back)
     if kind in (None, 'Choice'):
         w.draw(w.snew(p, 'SBCHud', [g], None, None), P)

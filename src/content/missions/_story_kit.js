@@ -5,6 +5,7 @@ import twoOf from './_two.js';
 import {HOUSES,TUNNELS,ROADS} from './_ground.js';
 import {CAMERAS} from './_cameras.js';
 import {STAGING} from './_staging.js';
+import {STEPS} from './_steps.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -148,7 +149,10 @@ let TWO;const begins=(s,start)=>start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c
 const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>keyed(s,start)||begins(s,start));if(n<0)lost(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
+// Clearer objectives and a second sentence for somebody who is stuck (_steps.js). Last of all: everything else finds its stage by the author's own words.
+const stepped=m=>{const t=STEPS[m.id];if(!t)return;if(t.info)m.info=t.info;for(const [was,[now,help]] of Object.entries(t.steps||{})){const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);for(const s of hit){s.objective=now;s.help=help}}};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
   for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}
+ for(const m of list)stepped(m);
  for(const k in table)if(!list.some(m=>m.id===k))bad('crew table: no mission '+k);return list};

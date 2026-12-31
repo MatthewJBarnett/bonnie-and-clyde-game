@@ -977,7 +977,7 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 		Add(Out, TEXT("open_door"), *Label).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
 		return;
 	}
-	if (Level < 3 && Door.Kind != TEXT("cell"))
+	if (Actor->CanBeKicked() && Door.Kind != TEXT("cell"))
 	{
 		FBCInteractOption& Force = Add(Out, TEXT("force_door"), TEXT("Kick it in"), Level > 1 ? 1.4f : 0.8f, 20);
 		Force.Clip = TEXT("kick_door");
@@ -1217,7 +1217,7 @@ bool UBCInteractionSubsystem::RunDoor(const FBCDoorInfo& Door, APawn* By, const 
 		}
 		else
 		{
-			OutMessage = Say(TEXT("It holds. Again!"));
+			OutMessage = Say(TEXT("The door is giving way. Kick it once more"));
 		}
 		if (IBCLawInterface* Law = bGave ? IBCLawInterface::Get(this) : nullptr)
 		{

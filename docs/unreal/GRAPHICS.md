@@ -348,3 +348,34 @@ Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model
 - `PreSkinnedPosition` in `M_BC_Cloth`, which curtains (static, Nanite) use too. If it fails there, build a second master with `skinned=False`.
 - Ground sheets of the slice have no vertex colours. If only one surface shows, the importer gives black: set white there.
 - `BCLook.cpp`: `FImageView`, `SaveImageByExtension`, `OnScreenshotCaptured` as in Epic's 5.8 pages. BCCore now lists `ImageCore`.
+
+## What changes from one picture to the next
+PLAYTEST 31, Grapevine, 31 December. Read from code and settings; nothing of it has been seen or measured. Costs are estimates for an M5 Max at Ultra. People, cars that come and go: `BCSight.h`.
+
+| What | Where and how fast it was | On `next` | Cost, ms | Switch |
+|---|---|---|---|---|
+| Grass and litter | squares of 40 m filled up in steps from 140 m to about 35 m, each at once; stood still beyond 50 m | complete at 75 m, moves to 70 m. Beyond that still in steps | 0.2 to 0.4 | `bc.NoPop.Grass` |
+| Shadows of grass | on for a whole square at 60 m (Ultra), 40 m (High) | 60 m for both | High 0.1 to 0.3 | `bc.GroundCover.ShadowDistance` |
+| Trees | Nanite, no steps; wind stops at 140 m | as before. Models and colour are those of `main` | 0 | |
+| Furniture, small things in rooms | gone at 90 and 45 m at once | small town: never | 0.1 to 0.3 | `bc.NoPop.Houses`, read when the map opens |
+| Things in the street | gone at 60 to 260 m, by size | small town: from 160 m on never; panes and other things without Nanite end between 136 and 160 m | in the line above | the same |
+| Panes | 180 m | as before | | |
+| Lamps in rooms | drawn to 25, 40 or 70 m, faded over 5 to 15 m; switched at once by the hour or by somebody coming in | small town 70 to 160 m; come up and go down in 0.8 s | 0.1 to 0.3 | the same |
+| Lit windows, signs that glow | at once | 0.8 s | 0 | the same |
+| Shadows of lamps | with MegaLights all; without it the nearest 6, at once | **open** without MegaLights | | |
+| Cars: lighter models | 80, 160, 300 m, a tenth of slack, at once | as before, beyond 60 m | | |
+| Cars: seats, wheel, number plate | 40 m, at once | 70 m | 0.05 to 0.1 | |
+| Lamps of cars | head 140 or 90 m, tail 50 m, at once | faded over 30 to 40 m, 120 to 145 and 85 m | 0.05 at night | |
+| Names on vans and wagons | 80 and 250 m | 150 and 400 m | 0 | |
+| Cards on doors | 40 m | **open**: file in other hands | | |
+| Sharpness of pictures | sharper after each turn, and on coming near | nothing gets coarser behind one's back; with more than 36 GB all of them are loaded at full size | memory only, up to 8 GB | `r.Streaming.HiddenPrimitiveScale`, `r.Streaming.FullyLoadUsedTextures` |
+| Quality lowered or raised by itself | shadows, reflections, points drawn: in one picture, whenever it was decided | waits until the view turns fast, the screen is black or the game is paused, 30 s at most | 0 | `bc.FrameKeeper` |
+| Exposure | 1.1 stops a second into the dark, 3 into the light | rooms 8, into the light 6 | 0 | |
+| Sun, clouds, clock | PLAYTEST 25 | | | |
+| Bounced light and reflections after a turn or a door | some tenths of a second, the engine's own; rays meet nothing beyond 120 m | **open**, only to be judged in pictures | | |
+| Programs of the graphics chip | a thing is left out until its program is ready | `BCPreparing` goes round the town before the picture opens | loading time | |
+| Horizon, wires, decals | no steps found | | | |
+
+**The town as a whole**: `L_Grapevine` is not divided, so all of it is loaded and stays. How many GB that takes nobody has measured; the estimate for the whole game is 15 to 16 GB with 48 GB of memory, most of it pools.
+
+**Test**: `BC.Look.Jumps` (console and automation). The camera goes 60 m on foot and the whole street at 40 km/h; each tile of the picture is looked for in the picture before, a little to all sides. What is found nowhere is a jump. `Saved/Jumps/jumps.txt` and the ten worst as pairs. Somebody who steps out of a door close by, and glass that mirrors, may be counted too: look at the pairs before believing the number.

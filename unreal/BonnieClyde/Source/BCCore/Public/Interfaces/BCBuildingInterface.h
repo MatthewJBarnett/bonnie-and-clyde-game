@@ -106,6 +106,8 @@ public:
 	virtual bool IsDoorLocked() const = 0;
 	/** 0 none, 1 easy to pick or kick in, 2 stout, 3 a vault: only its combination or dynamite opens it. */
 	virtual int32 GetLockLevel() const = 0;
+	/** False for steel and for doors that slide: then nobody is offered to kick them in. */
+	virtual bool CanBeKicked() const { return GetLockLevel() < 3; }
 	virtual FName GetDoorBuilding() const = 0;
 	/** Position in the building's list of doors. */
 	virtual int32 GetDoorIndex() const = 0;

@@ -1092,8 +1092,9 @@ namespace BCRoomLight
 				{
 					const FVector Point = Info->Transform.TransformPosition(FVector(Middle.X + Side.X, Middle.Y + Side.Y, Floor + 150.0));
 					double Lux = 0.0;
-					for (const FBCBuildingLamp& Lamp : Part->GetLamps())
+					for (int32 Index = 0; Index < Part->GetLamps().Num(); ++Index)
 					{
+						const FBCBuildingLamp& Lamp = Part->GetLamps()[Index];
 						const FVector From = Lamp.Light ? Lamp.Light->GetComponentLocation() : Point;
 						const double Away = FVector::Dist(From, Point);
 						// In building space, because the fixture itself is in the way of a line.
@@ -1101,7 +1102,7 @@ namespace BCRoomLight
 						if (Lamp.Light && Lamp.Light->GetVisibleFlag() && Away < Lamp.Light->AttenuationRadius && Room.Bounds.ExpandBy(10.0).IsInside(Local))
 						{
 							const double Edge = FMath::Square(FMath::Clamp(1.0 - FMath::Pow(Away / Lamp.Light->AttenuationRadius, 4.0), 0.0, 1.0));
-							Lux += Lamp.Light->Intensity / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
+							Lux += Part->GetLumens(Index) / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
 						}
 					}
 					Least = FMath::Min(Least, Lux);

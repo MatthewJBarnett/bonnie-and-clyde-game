@@ -218,7 +218,8 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	const bool bPedal = FMath::Abs(Input.Throttle) > 0.5f && Vehicle->GetSeatPhase(0) == EBCSeatPhase::Seated && !Vehicle->GetCondition().Has(BCVehicleFlag::Engine | BCVehicleFlag::Cranking);
 	const bool bTurned = FMath::Abs(Input.Throttle) > 0.5f && Vehicle->GetActorUpVector().Z < 0.5 && Vehicle->GetVelocity().SizeSquared() < FMath::Square(150.0);
 	WantsEngine = bPedal || bTurned ? WantsEngine + DeltaTime : 0.f;
-	if (WantsEngine > 0.4f)
+	// A car on its side stands up by itself after a second (RightItself). Only if it does not, there is something to read.
+	if (WantsEngine > (bTurned ? 2.5f : 0.4f))
 	{
 		WantsEngine = -4.f;
 		if (bTurned)

@@ -385,8 +385,14 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 
 	if (GetActorUpVector().Z < 0.5)
 	{
-		// Lying on its side or roof: heave it back onto its wheels first.
-		if (HasOccupants() || Speed > 60.f || Spec.Mass > 2400.f)
+		// Lying on its side or roof: heave it back onto its wheels first. A partner who has stayed inside comes up with it; anybody else first has to get out.
+		bool bStranger = false;
+		for (int32 i = 0; i < Seats.Num(); ++i)
+		{
+			const IBCCharacterInterface* Inside = Cast<IBCCharacterInterface>(GetOccupant(i));
+			bStranger |= GetOccupant(i) && !(Inside && Inside->IsPlayerSide());
+		}
+		if (bStranger || Speed > 60.f || Spec.Mass > 2400.f)
 		{
 			return false;
 		}

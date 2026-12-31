@@ -114,6 +114,7 @@ The waits are a model: choices, games and single tasks in a row, on the road of 
 ## Points and the real ground
 `python3 tools/mission-places.py` works out every named point of missions, encounters, residents and collectibles as the game does and looks at walls, water, rails, slopes, yard things, ways on foot and cameras. Run it after `export-data`, and after houses, roads or `world_buildings_lots.py` have changed; `--write` first, when houses or tunnels have changed.
 - `onGround` in `_story_kit.js` mends by rule, for every file that goes through `mission()` or `withCrew()`: a point a few steps from the middle of a house is inside it and no longer outside its nearest wall; mine and storm drain lie where the map has them. **Not covered:** `side_mystery.js` and `side_showbiz.js`, which use neither.
+- A point further than 15 m from its house ("behind the Parkers' house, in the beans") is worked out again from the real house. Before that 175 of them lay 20 to 240 m from where the words put them.
 - A helper must keep `ref` ("front", "in", "back" of which house). Without it a point stays where the older town plan had the house.
 - **No cellar on the map**, so the scene plays on the ground floor: `gibsland_church`, `boise_church`, `boise_hotel`, `cement_works`, `dust_farm`, `west_dallas_store`, `dallas_theatre`.
 

@@ -11,7 +11,7 @@
 
 namespace
 {
-	const TCHAR* const Numbers[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
+	const TCHAR* const CountWords[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
 
 	struct FStoryForm
 	{
@@ -185,7 +185,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
 		Put(TEXT("{victim}"), !Fact.DeadName.IsEmpty() ? Fact.DeadName : GetResidentName(Fact.Victim));
 		Put(TEXT("{robbers}"), Fact.Doers > 1 ? FString(TEXT("robbers")) : FString(TEXT("a robber")));
-		Put(TEXT("{n}"), Numbers[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
+		Put(TEXT("{n}"), CountWords[FMath::Clamp(static_cast<int32>(Fact.Doers), 1, 6) - 1]);
 		Put(TEXT("{day}"), Weekdays[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)]);
 	}
 	return Story;
@@ -320,7 +320,7 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 			const FString Place = BCLife::PlaceText(this, Fact.Place);
 			const FString Who = WhoText(Fact);
 			const bool bVictimKnown = !Fact.Victim.IsNone();
-			const FString Victim = !Fact.DeadName.IsEmpty() && (bVictimKnown || Fact.Amount <= 1) ? Fact.DeadName : bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString(Fact.Amount < 7 ? Numbers[Fact.Amount - 1] : TEXT("many")) + TEXT(" people") : FString(TEXT("a man"));
+			const FString Victim = !Fact.DeadName.IsEmpty() && (bVictimKnown || Fact.Amount <= 1) ? Fact.DeadName : bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString(Fact.Amount < 7 ? CountWords[Fact.Amount - 1] : TEXT("many")) + TEXT(" people") : FString(TEXT("a man"));
 			// The day of the week, as it stood in the first line.
 			const ABCGameState* Clock = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
 			const int32 Lived = FMath::FloorToInt32(Fact.Hours / 24.f);

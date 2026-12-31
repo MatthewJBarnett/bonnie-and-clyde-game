@@ -191,7 +191,7 @@ DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'a
 
 # Older versions whose people look exactly like those of the newer one on the left. Whoever changes a function of DRESS gets a new number, and everybody is dressed again:
 # forty minutes. When only the way changed and not the look, write the old number behind the new one:  python3 Content/Python/build_inputs.py look
-SAME_LOOK = {'fde0226f02bd5298': ('9296886f3041d1ad', '8a518dc7b9074b50')}
+SAME_LOOK = {'9417627043535825': ('fde0226f02bd5298', '9296886f3041d1ad', '8a518dc7b9074b50')}
 
 
 def dress_key(read):

@@ -75,7 +75,7 @@ print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint content missions fields timeline voices buildings towns places shaders data json art python scripts merge"
+ALL="lint content missions fields timeline pressroom voices buildings towns places shaders data json art python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

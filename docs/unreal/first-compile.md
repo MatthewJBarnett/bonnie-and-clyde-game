@@ -31,7 +31,9 @@ Paths are below `unreal/BonnieClyde/Source`.
 | `BCLaw/Public/BCLawPlayerComponent.h`, `Kept` | UnrealHeaderTool complains about the default value of `FVector_NetQuantize` | Leave out ` = FVector_NetQuantize(ForceInitToZero)`. `FVector_NetQuantize` begins as zero when the component is made |
 
 ## Engine names that are new since `d85c45a`, by file
-Everything else that `8aa563f2` calls in the engine was called by `d85c45a` already, and that compiled with 5.8.2. So an error about an unknown name or a wrong argument is most likely about one of these. All were written from memory; the first column of names is what to search for. What can be left out costs the player nothing.
+Everything else that `8aa563f2` calls in the engine was called by `d85c45a` already, and that compiled with 5.8.2. What can be left out costs the player nothing.
+
+**Seen, not remembered:** on 31 December 2026 the names below were looked up in Epic's reference pages of 5.8 and of 5.9. All of them are there in both, with the same arguments, and our calls fit. So an error at one of them is more likely a missing include than a wrong name. The pages do not say everything about `const`. **No page could be found, so still from memory:** `TMap::ValueSort`, `FCriticalSection::TryLock` (the class behind it on a Mac, `FPThreadsRecursiveMutex`, has it), and `SBorder` with `OnMouseButtonDown_Lambda` (the pages leave out what Slate macros make). The engine's source could not be reached.
 
 | File | New here | If it fails |
 |---|---|---|
@@ -45,7 +47,7 @@ Everything else that `8aa563f2` calls in the engine was called by `d85c45a` alre
 | `BCCore/BCQuietGarbage.cpp` | `GetPostGarbageCollect`, `ForceGarbageCollection`, `IsPaused` | Let the engine clean up by itself: make the tick return at once |
 | `BCEditor/BCEditorLibrary.cpp` | `FindAssetInPackage`, `HasAnyPackageFlags`, `TryConvertLongPackageNameToFilename`, `SetDirtyFlag` | See the first two rows above |
 | `BCEnvironment/BCEnvironmentRig.cpp` | `SetMieScattering`, `SetLayerHeight` | Set the property and call `MarkRenderStateDirty()` |
-| `BCMinigames/BCPokerGame.cpp` | `FMath::CountBits64` | `FMath::CountBits` |
+| `BCMinigames/BCPokerGame.cpp` | `FMath::CountBits64` | It stands in `FGenericPlatformMath`: `FPlatformMath::CountBits64` |
 | `BCMissions/BCSliceTest.cpp`, `BCStoryTest.cpp` | `GetUnpausedTimeSeconds`, `AWorldSettings::SetTimeDilation` | Only tests |
 | `BCOnline/BCLanBeacon.cpp` | `GetLocalAdapterAddresses` | The list is `TArray<TSharedPtr<FInternetAddr>>` |
 | `BCOnline/BCOnlineTypes.cpp`, `BCOnlineGameMode.cpp` | `FEngineVersion::Current().ToString(EVersionComponent::Minor)`, `UWorld::RemovePIEPrefix` | `ENGINE_MAJOR_VERSION` and `ENGINE_MINOR_VERSION`; `UGameplayStatics::GetCurrentLevelName` with its path does not do for the second: cut the prefix off by hand |

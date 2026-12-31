@@ -1120,9 +1120,9 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		if (Event.Target && IsMember(BCMissionWorld::PlayerOf(Event.Target)) && Event.Amount > 0.f)
 		{
 			bHurt = true;
-			if (const ABCPlayerState* Struck = Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)))
+			if (const ABCPlayerState* Victim = Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)))
 			{
-				HurtOnes.AddUnique(Struck->CastId);
+				HurtOnes.AddUnique(Victim->CastId);
 			}
 		}
 	}

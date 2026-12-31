@@ -4671,8 +4671,8 @@
       "type": "ped",
       "preset": "deputy",
       "at": {
-       "x": -1618,
-       "z": -1030,
+       "x": -1585.1,
+       "z": -1066,
        "ref": [
         "front",
         "boise_bank",
@@ -7014,8 +7014,8 @@
       "type": "ped",
       "preset": "deputy",
       "at": {
-       "x": 1197,
-       "z": -1262,
+       "x": 1213.7,
+       "z": -1311.2,
        "ref": [
         "front",
         "joplin_bank",
@@ -8345,7 +8345,7 @@
     "type": "goto",
     "at": {
      "x": 188,
-     "z": 668,
+     "z": 667.3,
      "ref": [
       "front",
       "dallas_bank",
@@ -10592,8 +10592,8 @@
       "steps": [
        {
         "at": {
-         "x": -701,
-         "z": 75,
+         "x": -701.4,
+         "z": 77.6,
          "ref": [
           "front",
           "grapevine_bank",
@@ -10687,8 +10687,8 @@
       "steps": [
        {
         "at": {
-         "x": -701,
-         "z": 75,
+         "x": -701.4,
+         "z": 77.6,
          "ref": [
           "front",
           "grapevine_bank",
@@ -17289,8 +17289,8 @@
        },
        {
         "at": {
-         "x": 1528,
-         "z": 1342,
+         "x": 1487.8,
+         "z": 1352.9,
          "ref": [
           "back",
           "gibsland_church",
@@ -34622,8 +34622,8 @@
       "steps": [
        {
         "at": {
-         "x": -1438,
-         "z": -850,
+         "x": -1450.4,
+         "z": -878,
          "ref": [
           "front",
           "kansas_grain",
@@ -44798,8 +44798,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": 501,
-     "z": 654,
+     "x": 502.2,
+     "z": 654.5,
      "ref": [
       "front",
       "dallas_pawn",
@@ -44974,8 +44974,8 @@
       "snap": "road"
      },
      {
-      "x": -993,
-      "z": 782,
+      "x": -987.4,
+      "z": 783.2,
       "ref": [
        "in",
        "wd_camp",
@@ -45507,8 +45507,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 845,
-     "z": -1031,
+     "x": 834.9,
+     "z": -982.3,
      "ref": [
       "in",
       "commerce_mine",
@@ -45548,8 +45548,8 @@
       "preset": "drifter",
       "name": "Vern Slocum",
       "at": {
-       "x": 849,
-       "z": -1035,
+       "x": 837.8,
+       "z": -977.4,
        "ref": [
         "in",
         "commerce_mine",
@@ -45696,8 +45696,8 @@
       "type": "pickup",
       "item": "dynamite",
       "at": {
-       "x": 803,
-       "z": -1037,
+       "x": 851.6,
+       "z": -1021.3,
        "ref": [
         "in",
         "commerce_mine",
@@ -45738,8 +45738,8 @@
     "type": "plant",
     "item": "dynamite",
     "at": {
-     "x": 928,
-     "z": -966.6,
+     "x": 920.5,
+     "z": -963.7,
      "level": "tunnel"
     },
     "fuse": 12,
@@ -45749,8 +45749,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 958,
-     "z": -986.3,
+     "x": 951.6,
+     "z": -981.5,
      "level": "tunnel"
     },
     "radius": 8,
@@ -46839,8 +46839,8 @@
       "preset": "deputy",
       "name": "Night officer",
       "at": {
-       "x": 1217,
-       "z": -1205,
+       "x": 1215,
+       "z": -1240.2,
        "ref": [
         "front",
         "joplin_police",
@@ -46981,8 +46981,8 @@
       "preset": "drifter",
       "name": "Vern Slocum",
       "at": {
-       "x": 1191,
-       "z": -1398,
+       "x": 1196,
+       "z": -1395.8,
        "ref": [
         "front",
         "platte_doctor",
@@ -47223,8 +47223,8 @@
       "preset": "deputy",
       "name": "Joplin officer",
       "at": {
-       "x": 1183,
-       "z": -1398,
+       "x": 1188,
+       "z": -1395.8,
        "ref": [
         "front",
         "platte_doctor",
@@ -47418,8 +47418,8 @@
       "preset": "drifter",
       "name": "Vern Slocum",
       "at": {
-       "x": 1191,
-       "z": -1398,
+       "x": 1196,
+       "z": -1395.8,
        "ref": [
         "front",
         "platte_doctor",
@@ -47779,8 +47779,8 @@
       "preset": "drifter",
       "name": "Man with good boots",
       "at": {
-       "x": -458,
-       "z": 990,
+       "x": -461,
+       "z": 1049.7,
        "ref": [
         "in",
         "hoover_camp",
@@ -47858,8 +47858,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -488,
-     "z": 817.6,
+     "x": -476,
+     "z": 817.3,
      "level": "drain"
     },
     "detectors": [
@@ -47927,8 +47927,8 @@
         "preset": "guard",
         "name": "Prison farm guard",
         "at": {
-         "x": -446,
-         "z": 984,
+         "x": -452.1,
+         "z": 1059.7,
          "ref": [
           "in",
           "hoover_camp",
@@ -47953,8 +47953,8 @@
         "preset": "guard",
         "name": "Prison farm guard",
         "at": {
-         "x": -510,
-         "z": 1044,
+         "x": -526.6,
+         "z": 1013.4,
          "ref": [
           "in",
           "hoover_camp",
@@ -49368,8 +49368,8 @@
       "preset": "woman_town",
       "name": "June Hadley",
       "at": {
-       "x": -1689,
-       "z": -946,
+       "x": -1657,
+       "z": -975.2,
        "ref": [
         "front",
         "boise_church",
@@ -50562,8 +50562,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 224,
-     "z": 754,
+     "x": 226,
+     "z": 705.8,
      "ref": [
       "front",
       "dallas_hotel",
@@ -51734,8 +51734,8 @@
       "preset": "deputy",
       "name": "Parish deputy",
       "at": {
-       "x": 1809,
-       "z": 1681,
+       "x": 1853.6,
+       "z": 1666.9,
        "ref": [
         "in",
         "methvin_farm",
@@ -51755,8 +51755,8 @@
       "preset": "farmer",
       "name": "Ivy Methvin",
       "at": {
-       "x": 1825,
-       "z": 1710,
+       "x": 1829.7,
+       "z": 1689.9,
        "ref": [
         "in",
         "methvin_farm",
@@ -52025,8 +52025,8 @@
       "preset": "hobo",
       "name": "Remy Thibodeaux",
       "at": {
-       "x": 1871,
-       "z": 1729,
+       "x": 1823.3,
+       "z": 1739.3,
        "ref": [
         "in",
         "methvin_farm",
@@ -52057,8 +52057,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 1553,
-     "z": 1443,
+     "x": 1554.3,
+     "z": 1439.7,
      "ref": [
       "front",
       "gibsland_cafe",
@@ -53653,7 +53653,7 @@
        {
         "at": {
          "x": 391,
-         "z": 1037,
+         "z": 1021,
          "ref": [
           "front",
           "dallas_market",
@@ -53671,7 +53671,7 @@
        {
         "at": {
          "x": 359,
-         "z": 1041,
+         "z": 1025,
          "ref": [
           "front",
           "dallas_market",
@@ -66853,8 +66853,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 1756,
-     "z": -776,
+     "x": 1770.8,
+     "z": -747.4,
      "ref": [
       "in",
       "ozark_still",
@@ -66937,8 +66937,8 @@
     "key": "eben",
     "path": [
      {
-      "x": 1794,
-      "z": -788,
+      "x": 1749.3,
+      "z": -781,
       "ref": [
        "in",
        "ozark_still",
@@ -66947,8 +66947,8 @@
       ]
      },
      {
-      "x": 1786,
-      "z": -830,
+      "x": 1710.8,
+      "z": -762.4,
       "ref": [
        "in",
        "ozark_still",
@@ -66957,8 +66957,8 @@
       ]
      },
      {
-      "x": 1756,
-      "z": -875,
+      "x": 1675.1,
+      "z": -721.7,
       "ref": [
        "in",
        "ozark_still",
@@ -66967,8 +66967,8 @@
       ]
      },
      {
-      "x": 1728,
-      "z": -913,
+      "x": 1645.7,
+      "z": -684.9,
       "ref": [
        "in",
        "ozark_still",
@@ -67076,8 +67076,8 @@
       "type": "pickup",
       "item": "playing_whistle",
       "at": {
-       "x": 1758,
-       "z": -866,
+       "x": 1683.3,
+       "z": -726,
        "ref": [
         "in",
         "ozark_still",
@@ -67446,8 +67446,8 @@
       "preset": "gangster",
       "name": "Collector",
       "at": {
-       "x": 1760,
-       "z": -750,
+       "x": 1794.8,
+       "z": -758,
        "ref": [
         "in",
         "ozark_still",
@@ -67504,8 +67504,8 @@
         "preset": "gangster",
         "name": "Collector",
         "at": {
-         "x": 1740,
-         "z": -750,
+         "x": 1800,
+         "z": -738.6,
          "ref": [
           "in",
           "ozark_still",
@@ -67523,8 +67523,8 @@
         "preset": "gangster",
         "name": "Collector",
         "at": {
-         "x": 1736,
-         "z": -758,
+         "x": 1793.3,
+         "z": -732.7,
          "ref": [
           "in",
           "ozark_still",
@@ -67547,8 +67547,8 @@
         "preset": "gangster",
         "name": "Collector",
         "at": {
-         "x": 1768,
-         "z": -810,
+         "x": 1734.8,
+         "z": -750.2,
          "ref": [
           "in",
           "ozark_still",
@@ -67566,8 +67566,8 @@
         "preset": "gangster",
         "name": "Torch man",
         "at": {
-         "x": 1812,
-         "z": -756,
+         "x": 1775.6,
+         "z": -806.6,
          "ref": [
           "in",
           "ozark_still",
@@ -67943,8 +67943,8 @@
       "type": "pickup",
       "item": "coca_cola",
       "at": {
-       "x": -496,
-       "z": 998,
+       "x": -478.5,
+       "z": 1015,
        "ref": [
         "in",
         "hoover_camp",
@@ -67960,8 +67960,8 @@
       "type": "pickup",
       "item": "coca_cola",
       "at": {
-       "x": -462,
-       "z": 996,
+       "x": -467.8,
+       "z": 1047.4,
        "ref": [
         "in",
         "hoover_camp",
@@ -67977,8 +67977,8 @@
       "type": "pickup",
       "item": "coca_cola",
       "at": {
-       "x": -482,
-       "z": 988,
+       "x": -465.3,
+       "z": 1026,
        "ref": [
         "in",
         "hoover_camp",
@@ -67994,8 +67994,8 @@
       "type": "pickup",
       "item": "coca_cola",
       "at": {
-       "x": -502,
-       "z": 1024,
+       "x": -505.2,
+       "z": 1016,
        "ref": [
         "in",
         "hoover_camp",
@@ -68059,8 +68059,8 @@
       "preset": "hobo",
       "name": "Man at the checkers table",
       "at": {
-       "x": -501,
-       "z": 1023,
+       "x": -504,
+       "z": 1016.7,
        "ref": [
         "in",
         "hoover_camp",
@@ -68211,8 +68211,8 @@
       "preset": "gangster",
       "name": "Night man",
       "at": {
-       "x": -1154,
-       "z": 870,
+       "x": -1114.7,
+       "z": 864,
        "ref": [
         "in",
         "cement_works",
@@ -68230,8 +68230,8 @@
       "preset": "gangster",
       "name": "Night man",
       "at": {
-       "x": -1108,
-       "z": 876,
+       "x": -1132.5,
+       "z": 821.1,
        "ref": [
         "in",
         "cement_works",
@@ -68249,8 +68249,8 @@
       "preset": "gangster",
       "name": "Loader",
       "at": {
-       "x": -1142,
-       "z": 836,
+       "x": -1150.2,
+       "z": 870.6,
        "ref": [
         "in",
         "cement_works",
@@ -68304,8 +68304,8 @@
       "item": "barrel_rum",
       "label": "Drum marked VARNISH",
       "at": {
-       "x": -1148,
-       "z": 866,
+       "x": -1121.2,
+       "z": 860.8,
        "ref": [
         "in",
         "cement_works",
@@ -69158,8 +69158,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -730,
-     "z": -1224,
+     "x": -808,
+     "z": -1208,
      "ref": [
       "in",
       "kansas_racetrack",
@@ -69186,8 +69186,8 @@
       "preset": "worker",
       "name": "Mourner on stilts",
       "at": {
-       "x": -750,
-       "z": -1238,
+       "x": -822,
+       "z": -1188,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69203,8 +69203,8 @@
       "preset": "woman_town",
       "name": "Bareback rider",
       "at": {
-       "x": -712,
-       "z": -1232,
+       "x": -816,
+       "z": -1226,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69220,8 +69220,8 @@
       "preset": "worker",
       "name": "Samson Gall",
       "at": {
-       "x": -730,
-       "z": -1218,
+       "x": -802,
+       "z": -1208,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69238,8 +69238,8 @@
       "preset": "woman_town",
       "name": "Katya Novak",
       "at": {
-       "x": -727,
-       "z": -1219,
+       "x": -803,
+       "z": -1211,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69255,8 +69255,8 @@
       "type": "prop",
       "prop": "barrel",
       "at": {
-       "x": -740,
-       "z": -1212,
+       "x": -796,
+       "z": -1198,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69338,8 +69338,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -740,
-     "z": -1215,
+     "x": -799,
+     "z": -1198,
      "ref": [
       "in",
       "kansas_racetrack",
@@ -69371,8 +69371,8 @@
       "preset": "gangster",
       "name": "Collector",
       "at": {
-       "x": -758,
-       "z": -1228,
+       "x": -812,
+       "z": -1180,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69450,8 +69450,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": -782,
-     "z": -1240,
+     "x": -824,
+     "z": -1156,
      "ref": [
       "in",
       "kansas_racetrack",
@@ -69466,8 +69466,8 @@
       "preset": "gangster",
       "name": "Collector",
       "at": {
-       "x": -778,
-       "z": -1238,
+       "x": -822,
+       "z": -1160,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69505,8 +69505,8 @@
       "preset": "gangster",
       "name": "Collector",
       "at": {
-       "x": -758,
-       "z": -1228,
+       "x": -812,
+       "z": -1180,
        "ref": [
         "in",
         "kansas_racetrack",
@@ -69838,8 +69838,8 @@
       "preset": "woman_town",
       "name": "Usher Bettina Coe",
       "at": {
-       "x": 1491.2,
-       "z": 1386,
+       "x": 1530,
+       "z": 1388.6,
        "ref": [
         "front",
         "gibsland_church",
@@ -70052,8 +70052,8 @@
       "preset": "deputy",
       "name": "Sheriff Amos Kern",
       "at": {
-       "x": 1531.4,
-       "z": 1386,
+       "x": 1530,
+       "z": 1348.4,
        "ref": [
         "front",
         "gibsland_church",
@@ -70289,8 +70289,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 1148,
-     "z": 1894,
+     "x": 1108,
+     "z": 1867.2,
      "ref": [
       "in",
       "plantation_house",
@@ -70456,8 +70456,8 @@
       "preset": "deputy",
       "name": "Sheriff Amos Kern",
       "at": {
-       "x": 1565.6,
-       "z": 1444,
+       "x": 1566.9,
+       "z": 1440.6,
        "ref": [
         "front",
         "gibsland_cafe",
@@ -70588,8 +70588,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -1076,
-     "z": -1332,
+     "x": -1085.5,
+     "z": -1340.5,
      "ref": [
       "in",
       "radio_mast",
@@ -70649,8 +70649,8 @@
       "preset": "gangster",
       "name": "Station guard",
       "at": {
-       "x": -1066,
-       "z": -1336,
+       "x": -1074.9,
+       "z": -1339,
        "ref": [
         "in",
         "radio_mast",
@@ -70668,8 +70668,8 @@
       "preset": "gangster",
       "name": "Station guard",
       "at": {
-       "x": -1034,
-       "z": -1342,
+       "x": -1044.1,
+       "z": -1328.2,
        "ref": [
         "in",
         "radio_mast",
@@ -71029,8 +71029,8 @@
     "type": "steal",
     "vehicle": "rum",
     "deliver": {
-     "x": -1080,
-     "z": -1330,
+     "x": -1090,
+     "z": -1340.8,
      "ref": [
       "in",
       "radio_mast",
@@ -71104,8 +71104,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -1941,
-     "z": -1323,
+     "x": -1912.4,
+     "z": -1306,
      "ref": [
       "in",
       "dust_farm",
@@ -71889,8 +71889,8 @@
       "preset": "deputy",
       "name": "Patrolman",
       "at": {
-       "x": 355,
-       "z": 580,
+       "x": 304.8,
+       "z": 547.1,
        "ref": [
         "front",
         "dallas_police",
@@ -72193,8 +72193,8 @@
       "preset": "worker",
       "name": "Newsboy",
       "at": {
-       "x": 82.2,
-       "z": 780,
+       "x": 117.5,
+       "z": 783.8,
        "ref": [
         "front",
         "dallas_paper",
@@ -72304,8 +72304,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -232.8,
-     "z": 780,
+     "x": -228,
+     "z": 744.2,
      "ref": [
       "front",
       "dallas_boxing",
@@ -72347,8 +72347,8 @@
       "preset": "deputy",
       "name": "Capt. Roy Teller",
       "at": {
-       "x": -236.4,
-       "z": 780,
+       "x": -228,
+       "z": 740.6,
        "ref": [
         "front",
         "dallas_boxing",
@@ -72583,8 +72583,8 @@
       "item": "crate_canned",
       "label": "Crate marked HYMNALS",
       "at": {
-       "x": -1543.6,
-       "z": -1060,
+       "x": -1538.6,
+       "z": -1061,
        "ref": [
         "front",
         "boise_hotel",
@@ -72600,8 +72600,8 @@
       "item": "crate_canned",
       "label": "Crate marked HYMNALS",
       "at": {
-       "x": -1548.2,
-       "z": -1060,
+       "x": -1543.2,
+       "z": -1061,
        "ref": [
         "front",
         "boise_hotel",
@@ -72617,8 +72617,8 @@
       "item": "crate_canned",
       "label": "Crate marked HYMNALS, leaking",
       "at": {
-       "x": -1541.4,
-       "z": -1060,
+       "x": -1536.4,
+       "z": -1061,
        "ref": [
         "front",
         "boise_hotel",
@@ -72752,8 +72752,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -1693.8,
-     "z": -945,
+     "x": -1652.2,
+     "z": -976.2,
      "ref": [
       "front",
       "boise_church",
@@ -73169,8 +73169,8 @@
       "preset": "banker",
       "name": "Leopold Stang",
       "at": {
-       "x": -1689.4,
-       "z": -945,
+       "x": -1656.6,
+       "z": -976.2,
        "ref": [
         "front",
         "boise_church",
@@ -73561,8 +73561,8 @@
       "preset": "gangster",
       "name": "Strikebreaker",
       "at": {
-       "x": 815,
-       "z": -995,
+       "x": 807.9,
+       "z": -1020.6,
        "ref": [
         "in",
         "commerce_mine",
@@ -73580,8 +73580,8 @@
       "preset": "gangster",
       "name": "Strikebreaker",
       "at": {
-       "x": 839,
-       "z": -999,
+       "x": 805.6,
+       "z": -996.3,
        "ref": [
         "in",
         "commerce_mine",
@@ -73599,8 +73599,8 @@
       "preset": "gangster",
       "name": "Strikebreaker",
       "at": {
-       "x": 855,
-       "z": -1015,
+       "x": 816.9,
+       "z": -976.7,
        "ref": [
         "in",
         "commerce_mine",
@@ -73618,8 +73618,8 @@
       "preset": "worker",
       "name": "Lonnie Tate",
       "at": {
-       "x": 914.7,
-       "z": -962.3,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -73632,8 +73632,8 @@
       "preset": "worker",
       "name": "Barrel roller",
       "at": {
-       "x": 920.5,
-       "z": -963.7,
+       "x": 935,
+       "z": -970.4,
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -73645,8 +73645,8 @@
       "type": "prop",
       "prop": "barrel",
       "at": {
-       "x": 928,
-       "z": -966.6,
+       "x": 940.1,
+       "z": -973.5,
        "level": "tunnel"
       },
       "count": 6,
@@ -73750,8 +73750,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 906.8,
-     "z": -962.2,
+     "x": 920.5,
+     "z": -963.7,
      "level": "tunnel"
     },
     "radius": 6,
@@ -73788,8 +73788,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 928,
-     "z": -966.6,
+     "x": 940.1,
+     "z": -973.5,
      "level": "tunnel"
     },
     "prompt": "Open a barrel",
@@ -73834,8 +73834,8 @@
      {
       "cam": {
        "at": {
-        "x": 835,
-        "z": -1033,
+        "x": 839.5,
+        "z": -991.4,
         "ref": [
          "in",
          "commerce_mine",
@@ -73919,8 +73919,8 @@
       "preset": "banker",
       "name": "Felix Drummond",
       "at": {
-       "x": 906.8,
-       "z": -962.2,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "behavior": "idle",
@@ -73933,8 +73933,8 @@
       "preset": "gangster",
       "name": "Babe Mundy",
       "at": {
-       "x": 906.8,
-       "z": -962.2,
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "behavior": "idle",
@@ -73966,8 +73966,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 914.7,
-       "z": -962.3,
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "label": "Fuse behind a wooden post",
@@ -73978,8 +73978,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 928,
-       "z": -966.6,
+       "x": 940.1,
+       "z": -973.5,
        "level": "tunnel"
       },
       "label": "Fuse under an ore car",
@@ -73990,8 +73990,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 914.7,
-       "z": -962.3,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "label": "Fuse in a lunch pail",
@@ -74002,8 +74002,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 920.5,
-       "z": -963.7,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "label": "Fuse in the barrel with the frog",
@@ -74036,8 +74036,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 920.5,
-     "z": -963.7,
+     "x": 935,
+     "z": -970.4,
      "level": "tunnel"
     },
     "prompt": "Knock away the wooden block",
@@ -74188,8 +74188,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 807,
-     "z": -995,
+     "x": 810,
+     "z": -1028.3,
      "ref": [
       "in",
       "commerce_mine",
@@ -74224,8 +74224,8 @@
       "preset": "banker",
       "name": "Drummond's clerk",
       "at": {
-       "x": 806,
-       "z": -993,
+       "x": 808.3,
+       "z": -1029.8,
        "ref": [
         "in",
         "commerce_mine",
@@ -74621,8 +74621,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 981.8,
-     "z": -1205,
+     "x": 1046,
+     "z": -1184,
      "ref": [
       "front",
       "joplin_station",
@@ -74666,8 +74666,8 @@
       "preset": "gangster",
       "name": "Drummond's guard",
       "at": {
-       "x": 1007,
-       "z": -1236,
+       "x": 1023,
+       "z": -1198,
        "ref": [
         "back",
         "joplin_station",
@@ -74704,8 +74704,8 @@
       "preset": "gangster",
       "name": "Drummond's guard",
       "at": {
-       "x": 1062.2,
-       "z": -1205,
+       "x": 1046,
+       "z": -1264.4,
        "ref": [
         "front",
         "joplin_station",
@@ -75020,8 +75020,8 @@
       "preset": "gangster",
       "name": "Babe Mundy",
       "at": {
-       "x": 1117.6,
-       "z": -1349,
+       "x": 1147.2,
+       "z": -1385.2,
        "ref": [
         "front",
         "joplin_saloon",
@@ -75075,8 +75075,8 @@
         "preset": "gangster",
         "name": "Torch man",
         "at": {
-         "x": 1095.4,
-         "z": -1349,
+         "x": 1169.4,
+         "z": -1385.2,
          "ref": [
           "front",
           "joplin_saloon",
@@ -75094,8 +75094,8 @@
         "preset": "gangster",
         "name": "Babe Mundy",
         "at": {
-         "x": 1105,
-         "z": -1349,
+         "x": 1159.8,
+         "z": -1385.2,
          "ref": [
           "front",
           "joplin_saloon",
@@ -75119,8 +75119,8 @@
         "preset": "gangster",
         "name": "Collector",
         "at": {
-         "x": 1172.6,
-         "z": -1349,
+         "x": 1092.2,
+         "z": -1385.2,
          "ref": [
           "front",
           "joplin_saloon",
@@ -75138,8 +75138,8 @@
         "preset": "gangster",
         "name": "Collector",
         "at": {
-         "x": 1172.6,
-         "z": -1349,
+         "x": 1092.2,
+         "z": -1385.2,
          "ref": [
           "front",
           "joplin_saloon",
@@ -77118,8 +77118,8 @@
         "preset": "gangster",
         "name": "Grimes's man",
         "at": {
-         "x": 134,
-         "z": -1113,
+         "x": 176.2,
+         "z": -1152.6,
          "ref": [
           "front",
           "drive_diner",
@@ -77137,8 +77137,8 @@
         "preset": "gangster",
         "name": "Grimes's man",
         "at": {
-         "x": 128.4,
-         "z": -1113,
+         "x": 181,
+         "z": -1155.4,
          "ref": [
           "front",
           "drive_diner",
@@ -77156,8 +77156,8 @@
         "preset": "gangster",
         "name": "Grimes's man",
         "at": {
-         "x": 188,
-         "z": -1113,
+         "x": 129.4,
+         "z": -1125.6,
          "ref": [
           "front",
           "drive_diner",
@@ -88430,8 +88430,8 @@
       "steps": [
        {
         "at": {
-         "x": 309,
-         "z": 593,
+         "x": 350.8,
+         "z": 534.1,
          "ref": [
           "front",
           "dallas_police",
@@ -89627,8 +89627,8 @@
       "preset": "woman_town",
       "name": "Cora Bell",
       "at": {
-       "x": 541,
-       "z": 703.1,
+       "x": 578.8,
+       "z": 672.4,
        "ref": [
         "front",
         "dallas_jazz",
@@ -89646,8 +89646,8 @@
       "preset": "man_town",
       "name": "Man in a gray hat",
       "at": {
-       "x": 547,
-       "z": 703.4,
+       "x": 572.8,
+       "z": 672.1,
        "ref": [
         "front",
         "dallas_jazz",
@@ -89774,8 +89774,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 545,
-     "z": 703.3,
+     "x": 574.8,
+     "z": 672.2,
      "ref": [
       "front",
       "dallas_jazz",
@@ -89911,8 +89911,8 @@
     "type": "escort",
     "key": "luther",
     "at": {
-     "x": 543,
-     "z": 703,
+     "x": 576.8,
+     "z": 672.5,
      "ref": [
       "front",
       "dallas_jazz",
@@ -90004,8 +90004,8 @@
     "type": "escort",
     "key": "luther",
     "at": {
-     "x": 543,
-     "z": 703,
+     "x": 576.8,
+     "z": 672.5,
      "ref": [
       "front",
       "dallas_jazz",
@@ -93318,8 +93318,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 57,
-     "z": -450.4,
+     "x": 87.7,
+     "z": -491.8,
      "ref": [
       "front",
       "stringtown_dance",
@@ -93341,8 +93341,8 @@
       "behavior": "guard",
       "weapon": "shotgun",
       "at": {
-       "x": 53,
-       "z": -450,
+       "x": 87.3,
+       "z": -495.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -93358,8 +93358,8 @@
       "preset": "worker",
       "name": "Julian Tate",
       "at": {
-       "x": 47,
-       "z": -450,
+       "x": 87.3,
+       "z": -501.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -93377,8 +93377,8 @@
       "preset": "worker",
       "name": "Hired man",
       "at": {
-       "x": 43,
-       "z": -450,
+       "x": 87.3,
+       "z": -505.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -93415,8 +93415,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 47,
-     "z": -450,
+     "x": 87.3,
+     "z": -501.8,
      "ref": [
       "front",
       "stringtown_dance",
@@ -93891,8 +93891,8 @@
     "type": "escort",
     "key": "reuben_joplin",
     "at": {
-     "x": 1009,
-     "z": -1205.7,
+     "x": 1045.3,
+     "z": -1211.2,
      "ref": [
       "front",
       "joplin_station",
@@ -93909,8 +93909,8 @@
       "preset": "worker",
       "name": "Julian Tate",
       "at": {
-       "x": 987,
-       "z": -1205.1,
+       "x": 1045.9,
+       "z": -1189.2,
        "ref": [
         "front",
         "joplin_station",
@@ -93928,8 +93928,8 @@
       "preset": "worker",
       "name": "Picket",
       "at": {
-       "x": 1013,
-       "z": -1205.4,
+       "x": 1045.6,
+       "z": -1215.2,
        "ref": [
         "front",
         "joplin_station",
@@ -94004,8 +94004,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": 1013,
-     "z": -1205.4,
+     "x": 1045.6,
+     "z": -1215.2,
      "ref": [
       "front",
       "joplin_station",
@@ -94468,8 +94468,8 @@
       "behavior": "guard",
       "weapon": "shotgun",
       "at": {
-       "x": 229,
-       "z": 1831,
+       "x": 309,
+       "z": 1892.5,
        "ref": [
         "back",
         "eastham_farm",
@@ -94483,8 +94483,8 @@
       "type": "prop",
       "prop": "fence_post",
       "at": {
-       "x": 255,
-       "z": 1824,
+       "x": 283,
+       "z": 1899.5,
        "ref": [
         "back",
         "eastham_farm",
@@ -94500,8 +94500,8 @@
       "label": "Carl's harmonica",
       "quest": true,
       "at": {
-       "x": 254,
-       "z": 1824,
+       "x": 284,
+       "z": 1899.5,
        "ref": [
         "back",
         "eastham_farm",
@@ -94741,8 +94741,8 @@
     "type": "escort",
     "key": "ola_gate",
     "at": {
-     "x": 249,
-     "z": 1872,
+     "x": 285.2,
+     "z": 1849.5,
      "ref": [
       "front",
       "eastham_farm",
@@ -95086,7 +95086,7 @@
     "type": "goto",
     "at": {
      "x": 399,
-     "z": 379.9,
+     "z": 372.1,
      "ref": [
       "front",
       "dallas_mansion",
@@ -95109,7 +95109,7 @@
       "weapon": "fists",
       "at": {
        "x": 407,
-       "z": 379,
+       "z": 371.2,
        "ref": [
         "front",
         "dallas_mansion",
@@ -95128,7 +95128,7 @@
       "weapon": "bat",
       "at": {
        "x": 443,
-       "z": 379,
+       "z": 371.2,
        "ref": [
         "front",
         "dallas_mansion",
@@ -95162,7 +95162,7 @@
       "name": "Masked guest",
       "at": {
        "x": 403,
-       "z": 380,
+       "z": 372.2,
        "ref": [
         "front",
         "dallas_mansion",
@@ -95495,7 +95495,7 @@
     "type": "goto",
     "at": {
      "x": 381,
-     "z": 380,
+     "z": 372.2,
      "ref": [
       "front",
       "dallas_mansion",
@@ -98719,8 +98719,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -686,
-     "z": 44.6,
+     "x": -684.5,
+     "z": 59.8,
      "ref": [
       "front",
       "grapevine_store",
@@ -98739,8 +98739,8 @@
       "preset": "woman_town",
       "name": "Lottie Oakes",
       "at": {
-       "x": -688,
-       "z": 44.9,
+       "x": -686.5,
+       "z": 60.1,
        "ref": [
         "front",
         "grapevine_store",
@@ -98757,8 +98757,8 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": -694,
-       "z": 45,
+       "x": -692.5,
+       "z": 60.3,
        "ref": [
         "front",
         "grapevine_store",
@@ -98772,8 +98772,8 @@
       "type": "prop",
       "prop": "barrel",
       "at": {
-       "x": -692,
-       "z": 45,
+       "x": -690.5,
+       "z": 60.3,
        "ref": [
         "front",
         "grapevine_store",
@@ -98881,8 +98881,8 @@
    {
     "type": "interact",
     "at": {
-     "x": -687,
-     "z": 44.6,
+     "x": -685.5,
+     "z": 59.8,
      "ref": [
       "front",
       "grapevine_store",
@@ -98984,8 +98984,8 @@
    {
     "type": "interact",
     "at": {
-     "x": -687,
-     "z": 44.6,
+     "x": -685.5,
+     "z": 59.8,
      "ref": [
       "front",
       "grapevine_store",
@@ -99309,8 +99309,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": -688,
-     "z": 44.9,
+     "x": -686.5,
+     "z": 60.1,
      "ref": [
       "front",
       "grapevine_store",
@@ -99360,8 +99360,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -712,
-     "z": 45,
+     "x": -710.5,
+     "z": 60.4,
      "ref": [
       "front",
       "grapevine_store",
@@ -101956,8 +101956,8 @@
       "steps": [
        {
         "at": {
-         "x": 919,
-         "z": 841,
+         "x": 971,
+         "z": 822.6,
          "ref": [
           "front",
           "kilgore_saloon",
@@ -102308,8 +102308,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": 803,
-     "z": -997,
+     "x": 820.2,
+     "z": -1028.4,
      "ref": [
       "front",
       "commerce_mine",
@@ -102376,8 +102376,8 @@
       "steps": [
        {
         "at": {
-         "x": 843,
-         "z": -987,
+         "x": 800.2,
+         "z": -992.4,
          "ref": [
           "front",
           "commerce_mine",
@@ -102394,8 +102394,8 @@
       "steps": [
        {
         "at": {
-         "x": 801,
-         "z": -981,
+         "x": 805.3,
+         "z": -1034.5,
          "ref": [
           "front",
           "commerce_mine",
@@ -102476,8 +102476,8 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": 803,
-       "z": -997,
+       "x": 820.2,
+       "z": -1028.4,
        "ref": [
         "front",
         "commerce_mine",
@@ -102509,8 +102509,8 @@
       "preset": "banker",
       "name": "Virgil Odom",
       "at": {
-       "x": 803,
-       "z": -999,
+       "x": 822.1,
+       "z": -1027.9,
        "ref": [
         "front",
         "commerce_mine",
@@ -102598,8 +102598,8 @@
       "preset": "worker",
       "name": "Leo Marsh",
       "at": {
-       "x": 928,
-       "z": -966.6,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "behavior": "surrender",
@@ -102751,8 +102751,8 @@
     "distance": 5,
     "path": [
      {
-      "x": 795,
-      "z": -989,
+      "x": 814.5,
+      "z": -1038.2,
       "ref": [
        "front",
        "commerce_mine",
@@ -102761,8 +102761,8 @@
       ]
      },
      {
-      "x": 765,
-      "z": -963,
+      "x": 797.2,
+      "z": -1074,
       "ref": [
        "front",
        "commerce_mine",
@@ -102804,13 +102804,13 @@
     "key": "leo",
     "path": [
      {
-      "x": 935,
-      "z": -970.4,
+      "x": 928,
+      "z": -966.6,
       "level": "tunnel"
      },
      {
-      "x": 951.6,
-      "z": -981.5,
+      "x": 946.8,
+      "z": -977.9,
       "level": "tunnel"
      },
      {
@@ -102850,8 +102850,8 @@
     "type": "hold_up",
     "key": "kell",
     "teleport": {
-     "x": 1572,
-     "z": -1571,
+     "x": 1548.9,
+     "z": -1560.4,
      "ref": [
       "front",
       "joplin_quarry",
@@ -105464,8 +105464,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 61,
-     "z": -449,
+     "x": 86.3,
+     "z": -487.8,
      "ref": [
       "front",
       "stringtown_dance",
@@ -105501,8 +105501,8 @@
      {
       "cam": {
        "at": {
-        "x": 61,
-        "z": -449,
+        "x": 86.3,
+        "z": -487.8,
         "ref": [
          "front",
          "stringtown_dance",
@@ -105516,8 +105516,8 @@
         -11
        ],
        "look": {
-        "x": 61,
-        "z": -449,
+        "x": 86.3,
+        "z": -487.8,
         "ref": [
          "front",
          "stringtown_dance",
@@ -105546,8 +105546,8 @@
      {
       "cam": {
        "at": {
-        "x": 58,
-        "z": -448,
+        "x": 85.3,
+        "z": -490.8,
         "ref": [
          "front",
          "stringtown_dance",
@@ -105561,8 +105561,8 @@
         -8
        ],
        "look": {
-        "x": 58,
-        "z": -448,
+        "x": 85.3,
+        "z": -490.8,
         "ref": [
          "front",
          "stringtown_dance",
@@ -105593,8 +105593,8 @@
       "preset": "guard",
       "name": "Ezra Loomis, express messenger",
       "at": {
-       "x": 58,
-       "z": -448,
+       "x": 85.3,
+       "z": -490.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -106333,8 +106333,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -1464,
-     "z": -850,
+     "x": -1463.4,
+     "z": -900.6,
      "ref": [
       "front",
       "kansas_grain",
@@ -106584,8 +106584,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 59,
-     "z": -445,
+     "x": 82.3,
+     "z": -489.8,
      "ref": [
       "front",
       "stringtown_dance",
@@ -106610,8 +106610,8 @@
       "preset": "woman_town",
       "name": "Mrs. Wilhelmina Harte",
       "at": {
-       "x": 55,
-       "z": -447,
+       "x": 84.3,
+       "z": -493.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -106796,8 +106796,8 @@
       "type": "pickup",
       "item": "gold_coins",
       "at": {
-       "x": 53,
-       "z": -445,
+       "x": 82.3,
+       "z": -495.8,
        "ref": [
         "front",
         "stringtown_dance",
@@ -107221,8 +107221,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -1071,
-     "z": -626,
+     "x": -1077,
+     "z": -657.6,
      "ref": [
       "front",
       "enid_armory",
@@ -107272,8 +107272,8 @@
       "preset": "woman_town",
       "name": "Visitor",
       "at": {
-       "x": -1023,
-       "z": -622,
+       "x": -1056.5,
+       "z": -614,
        "ref": [
         "front",
         "enid_armory",
@@ -110299,8 +110299,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 1100,
-     "z": 1914,
+     "x": 1149.4,
+     "z": 1840.9,
      "ref": [
       "front",
       "plantation_house",
@@ -110338,8 +110338,8 @@
       "preset": "guard",
       "name": "Overseer",
       "at": {
-       "x": 1146,
-       "z": 1900,
+       "x": 1108.6,
+       "z": 1866.4,
        "ref": [
         "front",
         "plantation_house",
@@ -110358,8 +110358,8 @@
     "key": "delphine",
     "path": [
      {
-      "x": 1100,
-      "z": 1877,
+      "x": 1158.7,
+      "z": 1871,
       "ref": [
        "back",
        "plantation_house",
@@ -110368,8 +110368,8 @@
       ]
      },
      {
-      "x": 1094,
-      "z": 1857,
+      "x": 1169.7,
+      "z": 1888.8,
       "ref": [
        "back",
        "plantation_house",
@@ -110378,8 +110378,8 @@
       ]
      },
      {
-      "x": 1112,
-      "z": 1845,
+      "x": 1155.4,
+      "z": 1905.1,
       "ref": [
        "back",
        "plantation_house",
@@ -110856,8 +110856,8 @@
       "preset": "banker",
       "name": "Mr. Orrin Sills, auditor",
       "at": {
-       "x": 1100,
-       "z": 1928,
+       "x": 1145.8,
+       "z": 1827.4,
        "ref": [
         "front",
         "plantation_house",
@@ -110959,8 +110959,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 1112,
-     "z": 1845,
+     "x": 1155.4,
+     "z": 1905.1,
      "ref": [
       "back",
       "plantation_house",
@@ -120431,7 +120431,7 @@
        {
         "at": {
          "x": 437,
-         "z": 393,
+         "z": 385.2,
          "ref": [
           "front",
           "dallas_mansion",
@@ -121805,7 +121805,7 @@
     "type": "sneak",
     "at": {
      "x": 415,
-     "z": 393,
+     "z": 385.2,
      "ref": [
       "front",
       "dallas_mansion",
@@ -122327,8 +122327,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -93,
-     "z": 884,
+     "x": -56.2,
+     "z": 842.8,
      "ref": [
       "front",
       "dallas_station",
@@ -122402,8 +122402,8 @@
       "steps": [
        {
         "at": {
-         "x": -75,
-         "z": 880,
+         "x": -60.2,
+         "z": 824.8,
          "ref": [
           "front",
           "dallas_station",
@@ -122433,8 +122433,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -105,
-     "z": 894,
+     "x": -46.2,
+     "z": 854.8,
      "ref": [
       "front",
       "dallas_station",
@@ -123961,8 +123961,8 @@
       "steps": [
        {
         "at": {
-         "x": -676,
-         "z": 58,
+         "x": -674.4,
+         "z": 73.1,
          "ref": [
           "front",
           "grapevine_store",
@@ -124085,8 +124085,8 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": -654,
-       "z": 60,
+       "x": -652.4,
+       "z": 74.9,
        "ref": [
         "front",
         "grapevine_store",
@@ -124132,8 +124132,8 @@
       "type": "prop",
       "prop": "fence",
       "at": {
-       "x": -598,
-       "z": 102,
+       "x": -596,
+       "z": 116.5,
        "ref": [
         "front",
         "grapevine_store",
@@ -124147,8 +124147,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": -598,
-       "z": 102,
+       "x": -596,
+       "z": 116.5,
        "ref": [
         "front",
         "grapevine_store",
@@ -124164,8 +124164,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": -604,
-       "z": 105,
+       "x": -602,
+       "z": 119.5,
        "ref": [
         "front",
         "grapevine_store",
@@ -125917,8 +125917,8 @@
       "steps": [
        {
         "at": {
-         "x": -690,
-         "z": 691,
+         "x": -721.5,
+         "z": 769.9,
          "ref": [
           "back",
           "parker_house",
@@ -126125,8 +126125,8 @@
       "type": "ped",
       "preset": "clyde",
       "at": {
-       "x": -689,
-       "z": 689,
+       "x": -722.6,
+       "z": 771.8,
        "ref": [
         "back",
         "parker_house",
@@ -126291,8 +126291,8 @@
       "steps": [
        {
         "at": {
-         "x": -690,
-         "z": 691,
+         "x": -721.5,
+         "z": 769.9,
          "ref": [
           "back",
           "parker_house",
@@ -126410,8 +126410,8 @@
       "type": "pickup",
       "item": "bandage",
       "at": {
-       "x": -689,
-       "z": 750,
+       "x": -723.8,
+       "z": 723.8,
        "ref": [
         "front",
         "parker_house",
@@ -126427,8 +126427,8 @@
       "type": "pickup",
       "item": "bandage",
       "at": {
-       "x": -688,
-       "z": 750,
+       "x": -724.8,
+       "z": 723.7,
        "ref": [
         "front",
         "parker_house",
@@ -126453,8 +126453,8 @@
        },
        {
         "at": {
-         "x": -692,
-         "z": 699,
+         "x": -719.2,
+         "z": 762,
          "ref": [
           "back",
           "parker_house",
@@ -126474,8 +126474,8 @@
       "steps": [
        {
         "at": {
-         "x": -690,
-         "z": 691,
+         "x": -721.5,
+         "z": 769.9,
          "ref": [
           "back",
           "parker_house",
@@ -126492,8 +126492,8 @@
    {
     "type": "interact",
     "at": {
-     "x": -692,
-     "z": 697,
+     "x": -719.3,
+     "z": 764,
      "ref": [
       "back",
       "parker_house",
@@ -126532,8 +126532,8 @@
       "type": "pickup",
       "item": "bandage",
       "at": {
-       "x": -702,
-       "z": 704,
+       "x": -709,
+       "z": 757.4,
        "ref": [
         "back",
         "parker_house",
@@ -126659,8 +126659,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -690,
-     "z": 691,
+     "x": -721.5,
+     "z": 769.9,
      "ref": [
       "back",
       "parker_house",
@@ -127069,8 +127069,8 @@
       "steps": [
        {
         "at": {
-         "x": 93,
-         "z": -433,
+         "x": 70.3,
+         "z": -455.8,
          "ref": [
           "front",
           "stringtown_dance",
@@ -130489,8 +130489,8 @@
       "type": "ped",
       "preset": "guard",
       "at": {
-       "x": 265,
-       "z": 1904,
+       "x": 269.2,
+       "z": 1817.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130508,8 +130508,8 @@
       "type": "ped",
       "preset": "worker",
       "at": {
-       "x": 281,
-       "z": 1916,
+       "x": 253.2,
+       "z": 1805.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130528,8 +130528,8 @@
       "type": "ped",
       "preset": "worker",
       "at": {
-       "x": 273,
-       "z": 1920,
+       "x": 261.2,
+       "z": 1801.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130546,8 +130546,8 @@
       "type": "ped",
       "preset": "drifter",
       "at": {
-       "x": 289,
-       "z": 1928,
+       "x": 245.2,
+       "z": 1793.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130564,8 +130564,8 @@
       "type": "pickup",
       "item": "satchel",
       "at": {
-       "x": 293,
-       "z": 1910,
+       "x": 241.2,
+       "z": 1811.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130580,8 +130580,8 @@
       "type": "pickup",
       "item": "satchel",
       "at": {
-       "x": 275,
-       "z": 1932,
+       "x": 259.2,
+       "z": 1789.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130596,8 +130596,8 @@
       "type": "pickup",
       "item": "satchel",
       "at": {
-       "x": 259,
-       "z": 1924,
+       "x": 275.2,
+       "z": 1797.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -130612,8 +130612,8 @@
       "type": "pickup",
       "item": "coca_cola",
       "at": {
-       "x": 253,
-       "z": 1906,
+       "x": 281.2,
+       "z": 1815.5,
        "ref": [
         "front",
         "eastham_farm",
@@ -131217,8 +131217,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": 275,
-     "z": 1900,
+     "x": 259.2,
+     "z": 1821.5,
      "ref": [
       "front",
       "eastham_farm",
@@ -131983,8 +131983,8 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": -862,
-       "z": 1429,
+       "x": -882.6,
+       "z": 1465.8,
        "ref": [
         "back",
         "sharecropper_row",
@@ -133180,8 +133180,8 @@
       "steps": [
        {
         "at": {
-         "x": -759,
-         "z": 594,
+         "x": -758.8,
+         "z": 610.5,
          "ref": [
           "front",
           "west_dallas_store",
@@ -133411,8 +133411,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -715,
-     "z": 764,
+     "x": -697.3,
+     "z": 710.8,
      "ref": [
       "front",
       "parker_house",
@@ -133440,8 +133440,8 @@
       "steps": [
        {
         "at": {
-         "x": -683,
-         "z": 766,
+         "x": -729.2,
+         "z": 707.5,
          "ref": [
           "front",
           "parker_house",
@@ -134517,8 +134517,8 @@
       "type": "ped",
       "preset": "man_town",
       "at": {
-       "x": -1703,
-       "z": 456,
+       "x": -1661.8,
+       "z": 391.8,
        "ref": [
         "front",
         "ghost_town",
@@ -134547,8 +134547,8 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": -1703,
-       "z": 454,
+       "x": -1663.8,
+       "z": 391.8,
        "ref": [
         "front",
         "ghost_town",
@@ -136894,8 +136894,8 @@
       "type": "pickup",
       "item": "satchel",
       "at": {
-       "x": 1542,
-       "z": -1565,
+       "x": 1528.7,
+       "z": -1583.4,
        "ref": [
         "front",
         "joplin_quarry",
@@ -142604,8 +142604,8 @@
       "steps": [
        {
         "at": {
-         "x": -685,
-         "z": 764,
+         "x": -727.3,
+         "z": 709.6,
          "ref": [
           "front",
           "parker_house",
@@ -144522,8 +144522,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": 566,
-     "z": -1614,
+     "x": 611.4,
+     "z": -1671.6,
      "ref": [
       "front",
       "red_crown",
@@ -144540,8 +144540,8 @@
       "type": "ped",
       "preset": "man_town",
       "at": {
-       "x": 566,
-       "z": -1614,
+       "x": 611.4,
+       "z": -1671.6,
        "ref": [
         "front",
         "red_crown",
@@ -145777,8 +145777,8 @@
       "steps": [
        {
         "at": {
-         "x": -100,
-         "z": -1702,
+         "x": -84.6,
+         "z": -1701.7,
          "ref": [
           "front",
           "iowa_farm",
@@ -145798,8 +145798,8 @@
       "steps": [
        {
         "at": {
-         "x": -66,
-         "z": -1700,
+         "x": -54.1,
+         "z": -1717,
          "ref": [
           "front",
           "iowa_farm",
@@ -145893,8 +145893,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": 165,
-     "z": -1913,
+     "x": 173,
+     "z": -1895.8,
      "ref": [
       "back",
       "dexfield_park",
@@ -145928,8 +145928,8 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": 165,
-       "z": -1945,
+       "x": 173,
+       "z": -1927.8,
        "ref": [
         "back",
         "dexfield_park",
@@ -145963,8 +145963,8 @@
       "steps": [
        {
         "at": {
-         "x": 133,
-         "z": -1923,
+         "x": 141,
+         "z": -1905.8,
          "ref": [
           "back",
           "dexfield_park",
@@ -146234,8 +146234,8 @@
         "type": "ped",
         "preset": "deputy",
         "at": {
-         "x": 179,
-         "z": -1840,
+         "x": 187,
+         "z": -1838.3,
          "ref": [
           "front",
           "dexfield_park",
@@ -146357,8 +146357,8 @@
     "type": "rescue",
     "key": "bonnie",
     "at": {
-     "x": -72,
-     "z": -1698,
+     "x": -58.3,
+     "z": -1712.2,
      "ref": [
       "front",
       "iowa_farm",
@@ -149822,8 +149822,8 @@
       "steps": [
        {
         "at": {
-         "x": 1000,
-         "z": 811,
+         "x": 953.7,
+         "z": 802.6,
          "ref": [
           "front",
           "kilgore_bank",
@@ -149944,8 +149944,8 @@
       "steps": [
        {
         "at": {
-         "x": 1000,
-         "z": 811,
+         "x": 953.7,
+         "z": 802.6,
          "ref": [
           "front",
           "kilgore_bank",
@@ -150886,8 +150886,8 @@
    {
     "type": "photograph",
     "at": {
-     "x": -1330,
-     "z": 78,
+     "x": -1304,
+     "z": 50.2,
      "ref": [
       "front",
       "cattle_ranch",
@@ -150916,8 +150916,8 @@
       "type": "pickup",
       "item": "road_map",
       "at": {
-       "x": -1333,
-       "z": 81,
+       "x": -1301.9,
+       "z": 53.9,
        "ref": [
         "front",
         "cattle_ranch",
@@ -150932,8 +150932,8 @@
       "type": "prop",
       "prop": "campfire",
       "at": {
-       "x": -1330,
-       "z": 78,
+       "x": -1304,
+       "z": 50.2,
        "ref": [
         "front",
         "cattle_ranch",
@@ -150949,8 +150949,8 @@
       "steps": [
        {
         "at": {
-         "x": -1336,
-         "z": 74,
+         "x": -1309.4,
+         "z": 55,
          "ref": [
           "front",
           "cattle_ranch",
@@ -150963,8 +150963,8 @@
        },
        {
         "at": {
-         "x": -1326,
-         "z": 74,
+         "x": -1306.9,
+         "z": 45.3,
          "ref": [
           "front",
           "cattle_ranch",
@@ -151527,8 +151527,8 @@
      "snap": "road"
     },
     "teleport": {
-     "x": 360,
-     "z": -201,
+     "x": 308.7,
+     "z": -274.3,
      "ref": [
       "front",
       "state_line_store",
@@ -151656,8 +151656,8 @@
      }
     ],
     "teleport": {
-     "x": 360,
-     "z": -201,
+     "x": 308.7,
+     "z": -274.3,
      "ref": [
       "front",
       "state_line_store",
@@ -154681,8 +154681,8 @@
       "type": "ped",
       "preset": "woman_town",
       "at": {
-       "x": -858,
-       "z": 1488,
+       "x": -876,
+       "z": 1421.1,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154699,8 +154699,8 @@
       "type": "prop",
       "prop": "campfire",
       "at": {
-       "x": -852,
-       "z": 1488,
+       "x": -881.8,
+       "z": 1419.6,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154725,8 +154725,8 @@
      {
       "key": "bonnie",
       "at": {
-       "x": -855,
-       "z": 1488,
+       "x": -878.9,
+       "z": 1420.4,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154742,8 +154742,8 @@
      {
       "key": "clyde",
       "at": {
-       "x": -849,
-       "z": 1488,
+       "x": -884.7,
+       "z": 1418.8,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154919,8 +154919,8 @@
       "type": "pickup",
       "item": "poem_sheet",
       "at": {
-       "x": -866,
-       "z": 1494,
+       "x": -866.7,
+       "z": 1417.4,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154936,8 +154936,8 @@
       "type": "pickup",
       "item": "poem_sheet",
       "at": {
-       "x": -839,
-       "z": 1497,
+       "x": -892,
+       "z": 1407.5,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154953,8 +154953,8 @@
       "type": "pickup",
       "item": "poem_sheet",
       "at": {
-       "x": -834,
-       "z": 1490,
+       "x": -898.6,
+       "z": 1413,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154970,8 +154970,8 @@
       "type": "pickup",
       "item": "poem_sheet",
       "at": {
-       "x": -870,
-       "z": 1502,
+       "x": -860.8,
+       "z": 1410.7,
        "ref": [
         "front",
         "sharecropper_row",
@@ -154987,8 +154987,8 @@
       "type": "pickup",
       "item": "poem_sheet",
       "at": {
-       "x": -854,
-       "z": 1508,
+       "x": -874.7,
+       "z": 1400.8,
        "ref": [
         "front",
         "sharecropper_row",
@@ -155861,8 +155861,8 @@
       "type": "pickup",
       "item": "tyre_new",
       "at": {
-       "x": 1454,
-       "z": 1666,
+       "x": 1489.1,
+       "z": 1718.3,
        "ref": [
         "back",
         "cole_house",
@@ -160367,8 +160367,8 @@
       "steps": [
        {
         "at": {
-         "x": 1546,
-         "z": 1505,
+         "x": 1514.1,
+         "z": 1445.5,
          "ref": [
           "front",
           "gibsland_store",
@@ -161394,8 +161394,8 @@
       "type": "pickup",
       "item": "twine",
       "at": {
-       "x": 1458,
-       "z": 1676,
+       "x": 1478.5,
+       "z": 1716.8,
        "ref": [
         "back",
         "cole_house",
@@ -162865,8 +162865,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -496,
-     "z": 1040,
+     "x": -507.7,
+     "z": 1024.1,
      "ref": [
       "front",
       "hoover_camp",
@@ -163085,8 +163085,8 @@
       "steps": [
        {
         "at": {
-         "x": -687,
-         "z": 768,
+         "x": -725.1,
+         "z": 705.7,
          "ref": [
           "front",
           "parker_house",
@@ -163375,8 +163375,8 @@
    {
     "type": "goto",
     "at": {
-     "x": -105,
-     "z": 894,
+     "x": -46.2,
+     "z": 854.8,
      "ref": [
       "front",
       "dallas_station",

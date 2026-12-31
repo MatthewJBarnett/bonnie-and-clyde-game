@@ -41,6 +41,12 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 `faces.stranger(seed, sex, age, origin)` invents a person: 57 measures of the face, two head shapes, lopsidedness, build, height, skin (melanin and blood), freckles, eyes, hair, age. `story.resident(id)` reads the line that starts with `@` in the resident's text ("broken nose twice each way", "silver-haired", "six foot three") and follows it. Change the words there and the person changes.
 `forms.py` puts the living shape over the base: brow ridge, cheekbone, hollow cheeks, bags, jowls, folds from nose to mouth, broken forehead lines, lopsidedness. The mesh carries what it can and the normal picture the rest, from the same function. `skin.py` paints pores by region, blood, sun, freckles, veins, stubble and dry lips. Judge in daylight at 85 mm: `quickshot.py <name> <kept id> three,close`.
 
+### Different people, and how to judge them
+- **Shape before skin**: `clay.py <name> <ids>` shows heads in grey clay without hair, front and side, and lists who looks like whom. `clay.py apart 3.1` compares all grown people and gives whoever is nearer than 3.1 mm (mean over the face) to somebody else other bones; the result is `bones.json`, which must be committed. Run it again after any change in `faces.py`.
+- `faces.character()` has the last word: a kind of nose by origin (`NOSES`, `WHOSE`), a kind of mouth, a resting face (friendly, bored, curious ..) and a head of real size (22 to 24.5 cm; the base varies from 20 to 26).
+- `faces.skull()` holds the crown in check. `forehead-nubian` and `forehead-scale-vert` move it by centimetres and make eggs.
+- `BC_PEOPLE_OUT=characters_next build.py ..` writes to another folder and leaves the clips alone. Limits per part (`BUDGET`, `PARTS`) and picture sizes follow section 16 of `performance.md`: face 2048, body, hair and large clothes 1024, eyes, shoes, belts and hats 512.
+
 ### Clips
 `clips.py`: rules, not recordings. Feet are planted by calculation: on the ground they move at exactly the speed in `clips.json`, so walking at that speed does not slide. `clips.py sheet walk` shows a strip of frames. The names are those of `character.md` and `ai.md`; additions, with `loop` given for each in `clips.json`: `fire_pistol fire_rifle fire_auto reload_rifle reload_shotgun death_front death_back idle_2 idle_3 sit_talk carry_walk drink smoke sax piano write phone crank dance sleep beg_`.
 

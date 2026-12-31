@@ -6,14 +6,16 @@ from mathutils.bvhtree import BVHTree
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 nrm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 X = 'expression/units/caucasian/'
-MORPHS = {  # the nine shapes BCFaceComponent uses
+MORPHS = {  # the first nine are those BCFaceComponent uses; the last four are for fear and grief, a real smile or distrust, irony
  'blink': {X + 'eye-left-closure': 1, X + 'eye-right-closure': 1}, 'smile': {X + 'mouth-corner-puller': .85, X + 'mouth-elevation': .12, X + 'eye-left-slit': .25, X + 'eye-right-slit': .25},
  'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .7, X + 'eyebrows-right-up': .7},
  'brow_down': {X + 'eyebrows-left-down': .7, X + 'eyebrows-right-down': .7, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
- 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
+ 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4},
+ 'brow_sad': {X + 'eyebrows-left-inner-up': .9, X + 'eyebrows-right-inner-up': .9, X + 'eyebrows-left-down': .12, X + 'eyebrows-right-down': .12}, 'lids_narrow': {X + 'eye-left-slit|rise': .95, X + 'eye-right-slit|rise': .95, X + 'eye-left-slit': .10, X + 'eye-right-slit': .10},
+ 'mouth_corner_l': {X + 'mouth-corner-puller|l': .75, X + 'eye-left-slit': .12}, 'mouth_corner_r': {X + 'mouth-corner-puller|r': .75, X + 'eye-right-slit': .12}}  # name|l or |r: that side of the face alone; |rise: only what goes up, here the lower lids
 
 def linear_delta(p, names):
-    d = sum(base.target(n) * w for n, w in names.items()) * p.k; d = np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1); return d + shut(p, d) if names is MORPHS['blink'] and hasattr(p, 'lidring') else d
+    side = lambda n: (base.target(n.split('|')[0])[:, 1:2] > 0) * 1. if n.endswith('|rise') else ss(-.10, .16, base.base()[0][:, 0] * (1 if n.endswith('|l') else -1))[:, None] if '|' in n else 1.; d = sum(base.target(n.split('|')[0]) * side(n) * w for n, w in names.items()) * p.k; d = np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1); return d + shut(p, d) if names is MORPHS['blink'] and hasattr(p, 'lidring') else d
 
 def shut(p, d):
     """larger eyes do not close all the way with the common blink: what is missing between the edges of the lids, three parts from above, one from below"""

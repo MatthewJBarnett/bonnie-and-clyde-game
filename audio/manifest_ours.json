@@ -1,0 +1,84 @@
+{
+ "rate": 48000,
+ "sounds": [
+  {
+   "id": "body_fall_wood",
+   "files": [
+    "body_fall_wood_0.wav",
+    "body_fall_wood_1.wav",
+    "body_fall_wood_2.wav"
+   ],
+   "loop": false,
+   "seconds": 0.9,
+   "stereo": false,
+   "bus": "effects",
+   "shape": "small",
+   "volume": 0.55,
+   "pitch": 0.04,
+   "priority": 5,
+   "limit": 6,
+   "gap": 0.012,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "camera_press",
+   "files": [
+    "camera_press_0.wav",
+    "camera_press_1.wav"
+   ],
+   "loop": false,
+   "seconds": 1.2,
+   "stereo": false,
+   "bus": "effects",
+   "shape": "small",
+   "volume": 0.55,
+   "pitch": 0.04,
+   "priority": 6,
+   "limit": 2,
+   "gap": 0.012,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "gun_drop",
+   "files": [
+    "gun_drop_0.wav",
+    "gun_drop_1.wav",
+    "gun_drop_2.wav"
+   ],
+   "loop": false,
+   "seconds": 0.7,
+   "stereo": false,
+   "bus": "effects",
+   "shape": "small",
+   "volume": 0.42,
+   "pitch": 0.07,
+   "priority": 5,
+   "limit": 4,
+   "gap": 0.012,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "wallet_drop",
+   "files": [
+    "wallet_drop_0.wav",
+    "wallet_drop_1.wav",
+    "wallet_drop_2.wav"
+   ],
+   "loop": false,
+   "seconds": 0.5,
+   "stereo": false,
+   "bus": "effects",
+   "shape": "small",
+   "volume": 0.32,
+   "pitch": 0.07,
+   "priority": 5,
+   "limit": 4,
+   "gap": 0.012,
+   "delayed": false,
+   "duck": 0
+  }
+ ]
+}

@@ -112,7 +112,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   ...branch([['st_robe_run',[talk(`teasdale: Stop! You haven't paid, and those are our bathrobes!`),st('enter',{vehicle:'any',timeLimit:30,objective:'Get away in a car. Any car will do',music:'chase',onFail:{fame:3}})]]],[talk(`clyde: Nobody saw us. You can put your dress on in the car.`)]),
   label('dressed'),
   st('escort',{key:'clyde',at:'stringtown_dance',objective:'Clyde wants to stop at one more place',inVehicle:true,checkpoint:true,say:`clyde: I was at a dance here in August, and I wished you were with me. I wanted to give you your present here. But I keep thinking about that deputy.
-   bonnie: Is this where Raymond shot him?
+   bonnie: Is this where you and Raymond shot him?
    clyde: Yes. He was just saying good night to us.
    bonnie: Then let's stop for a minute and think of him. You can give me my present afterwards.`}),
   cut('',[shot('@bonnie',[1.1,1.4,1.7],'@clyde',5,`clyde: This is for you. I'm sorry I couldn't wrap it.`,{near:'stringtown_dance',fov:30}),
@@ -122,11 +122,11 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('minigame',{game:'poem',opts:{theme:'birthday',lines:4},objective:'Write four lines about today'})],
  rewards:{money:6,sympathy:2,fame:0,items:{bandage:2},unlock:{safehouses:['ozark_cabin'],flags:{st_birthday:true}}},medals:[{id:'gent',text:'Do not shoot at anybody',test:'noKills'},{id:'unseen',text:'Do not attract attention',test:'stealth'}]}),
 
-mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthday',{
+mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthday',{
  blurb:'Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.',
  setup:{hour:5,weather:'fog',heat:0,character:'clyde',teleport:'huntsville_diner'},
  stages:[
-  cut('12 November 1932',[
+  cut('9 December 1932',[
    shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan.
     Radio announcer: The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial.`,{to:[3,0,-2]}),
    shot('@bonnie',[.8,1.4,1.5],'@clyde',5,`bonnie: They'll send Raymond to the Eastham prison farm, won't they? That's where you were.
@@ -316,7 +316,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
    Voice in the fog: You're right, ma'am.`)]]),
   cut('',[shot('grapevine_road',[-7,1.8,9],'@clyde',5,`clyde: One of the policemen came round the house towards me. I thought he had a gun in his hand, and I shot him. It was only his hat.
     bonnie: Is he dead, Clyde?
-    clyde: Yes. In Grapevine and Stringtown it was Raymond who fired. This time it was me.`,{fov:32,to:[2,0,-2]}),
+    clyde: Yes. In Stringtown Raymond and I both fired. This time it was only me.`,{fov:32,to:[2,0,-2]}),
    shot('@wd_jones',[.8,1.4,1.5],'@wd_jones',4,`wd_jones: Shall I drive, Clyde? Your hands are shaking.`,{near:'grapevine_road',fov:32})],{music:'sorrow',teleport:'grapevine_road',place:[act('wd_jones',R('grapevine_road',4,2),'clyde')]}),
   jump('teller','st_teller_paid'),
   talk(`bonnie: How did the police know about the lamp?

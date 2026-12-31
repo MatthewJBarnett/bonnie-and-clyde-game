@@ -36,6 +36,12 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   label('hide'),go(F('pritchard_farm',12,10),'Hide behind the smokehouse before their headlights reach you',{onFoot:true,radius:4,timeLimit:22,onFail:{flags:{st_lamps_caught:true}},spawn:[parked('law_car2','ford_police','pritchard_farm',14)]}),
   label('take'),
   st('hold_up',{key:'sheriff_cory',objective:'Take the policemen\'s guns, and do not hurt them',checkpoint:true,spawn:[ped('sheriff_cory','deputy',F('pritchard_farm',4,14),{name:'Sheriff Dick Cory',faction:'civilian'}),ped('marshal_hardin','deputy',F('pritchard_farm',7,15),{name:'Marshal Paul Hardin',faction:'civilian'})],failIf:[{dead:'sheriff_cory'},{dead:'marshal_hardin'}]}),
+  // The gang did shoot a daughter of the family that had helped them. Who fired is not certain (docs/HISTORY.md).
+  cut('',[shot('pritchard_farm',[-9,2,15],'pritchard_farm',3,'',{to:[2,0,-3]}),
+   shot('@mrs_pritch',[.9,1.5,2.2],'@pritch_daughter',7,`mrs_pritch: You've shot my daughter in the hand!
+    wd_jones: I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!
+    mrs_pritch: We took you in and bandaged that girl's leg, and now you've done this to us.
+    clyde: You were good to us, ma'am. I'm sorry.`,{near:'pritchard_farm',fov:36})],{flash:'gunshot',music:'sorrow',spawn:[parked('farm_truck','truck_flatbed','pritchard_farm',-10,{locked:true}),ped('pritch_daughter','woman_town',F('pritchard_farm',-4,6),{name:'The Pritchards\' daughter',essential:true})],place:[act('pritch_daughter',F('pritchard_farm',-4,6),null,'cower'),act('mrs_pritch',F('pritchard_farm',-3,5),'pritch_daughter'),act('wd_jones',F('pritchard_farm',2,9),'pritch_daughter'),act('clyde',F('pritchard_farm',0,9),'mrs_pritch')]}),
   st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
   go(R('enid_armory',-60),'Drive north to Buck. Drive gently, because every bump hurts Bonnie',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'their_car'}],music:'tension',say:`sheriff_cory: She has a high fever, Barrow. She needs a hospital.
    clyde: I know that, Sheriff. But if I take her to a hospital, they'll arrest her and put her in the electric chair.
@@ -50,7 +56,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
     clyde: No, Bonnie. I won't let that happen.`,{near:'enid_armory',fov:28}),
    shot('enid_armory',[-26,10,34],'enid_armory',5,'',{to:[-6,4,8]})],{music:'sorrow'})],
  rewards:{money:0,sympathy:0,fame:12,items:{salve:1},unlock:{flags:{st_bonnie_burned:true}}},medals:[{id:'mercy',text:'Kill nobody',test:'noKills'},{id:'hurry',text:'Reach Buck in under thirteen minutes',test:'time<780'}],
- epilogue:'Bonnie\'s leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her.'}),
+ epilogue:'Bonnie\'s leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Pritchards had taken them in, and their daughter was shot in the hand for it.'}),
 
 mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
  blurb:'Bonnie has had a high fever for five days because of her burned leg. You are hiding in a cabin in Arkansas, and she needs help.',

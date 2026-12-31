@@ -134,11 +134,11 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
   talk(`raymond: You always give the orders! You think you're better than me!
    clyde: I got you out of prison, Raymond, and you stole from me. Leave, and don't come back.
 raymond: I'll start my own gang! You'll read about me in the newspapers!
-   mary2: I've called the police, Ray! You said there would be a lot of money, and now there isn't any!`),
-  st('race',{checkpoints:[R('white_rock',60),R('white_rock',130),...way('white_rock','dallas_mansion',[.35,.6])],laps:1,rivals:[],inVehicle:true,timeLimit:85,checkpoint:true,objective:'The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car',music:'chase',onDone:{places:{white_rock:{guarded:true}}},onFail:{heat:3,places:{white_rock:{guarded:true}}},say:`raymond: Let me in, Clyde! Please! She called the police on me!
+   henry_methvin: There are police cars on the lake road, Mr. Barrow! Somebody must have recognised us!`),
+  st('race',{checkpoints:[R('white_rock',60),R('white_rock',130),...way('white_rock','dallas_mansion',[.35,.6])],laps:1,rivals:[],inVehicle:true,timeLimit:85,checkpoint:true,objective:'The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car',music:'chase',onDone:{places:{white_rock:{guarded:true}}},onFail:{heat:3,places:{white_rock:{guarded:true}}},say:`raymond: Let me in, Clyde! Please! Don't leave me here!
    bonnie: Jump off at the next corner, Raymond. We'll slow down.`}),jump('gone'),
   label('soft'),talk(`clyde: I promised to get you out of prison, Raymond, and I did. Keep the money, and go.
-   raymond: Then I'll tell you something too. Take the road to the east when you leave. Mary has called the police, and they're coming from the west.`),
+   raymond: Then I'll tell you something too. The man at the boathouse recognised us and ran to his telephone. Take the road to the east, because the police will come from the west.`),
   st('steal',{vehicle:'ray_car',objective:'Raymond has no car. Steal one for him',spawn:[parked('ray_car','buick_roadster','dallas_mansion',12,{locked:true})]}),
   st('deliver',{vehicle:'ray_car',at:R('dallas_garage',10,3),objective:'Leave the car for Raymond on Commerce Street'}),
   label('gone'),

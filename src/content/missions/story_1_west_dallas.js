@@ -256,18 +256,18 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
   cut('',[
    shot('@bonnie',[1.1,1.5,1.7],'@clyde',5,`clyde: They only pay four dollars a night, and they only need me when somebody is sick.
     clyde: I lost my job today, Bonnie. Teller made Mr. Brandt fire me.`,{near:'dallas_jazz',fov:32}),
-   shot('@clyde',[-.8,1.5,1.4],'@clyde',6,`clyde: There's a new Ford parked outside. It's the first one with eight cylinders.
+   shot('@clyde',[-.8,1.5,1.4],'@clyde',6,`clyde: There's a new Buick parked outside. It has eight cylinders.
     bonnie: Please don't steal it, Clyde.
     clyde: I only want to hear the engine.`,{near:'dallas_jazz',fov:30,to:[0,0,-.3]})],{music:'romance'}),
-  st('minigame',{game:'hotwire',opts:{difficulty:1},objective:'Start the engine',spawn:[parked('v8','ford_v8_b400','dallas_jazz',14,{locked:true})]}),
-  st('steal',{vehicle:'v8',objective:'Take the Ford'}),
-  st('race',{checkpoints:way('dallas_jazz','love_field',[.2,.4,.6,.8,.97]),laps:1,rivals:['motorcycle'],timeLimit:170,objective:'Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car',music:'chase',failIf:[{vehicleDestroyed:'v8'}],onFail:{flags:{st_cop_won:true}},say:`bonnie: You're smiling! I haven't seen you smile since you came home!
-   Motorcycle officer: IS THAT THE NEW FORD?
+  st('minigame',{game:'hotwire',opts:{difficulty:1},objective:'Start the engine',spawn:[parked('v8','buick_roadster','dallas_jazz',14,{locked:true})]}),
+  st('steal',{vehicle:'v8',objective:'Take the Buick'}),
+  st('race',{checkpoints:way('dallas_jazz','love_field',[.2,.4,.6,.8,.97]),laps:1,rivals:['motorcycle'],timeLimit:170,objective:'Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car',music:'chase',failIf:[{vehicleDestroyed:'v8'}],onFail:{flags:{st_cop_won:true}},say:`bonnie: You're smiling! I haven't seen you smile since you came home!
+   Motorcycle officer: IS THAT THE NEW BUICK?
    clyde: YES, SIR!
    Motorcycle officer: HOW FAST DOES IT GO?`}),
   ...branch([['st_cop_won',talk(`Motorcycle officer: Is that as fast as it goes? Is it your car, son?
    clyde: No, sir. I'm trying it out before I buy one.`)]],[talk(`clyde: He couldn't keep up with us!
-   clyde: The police don't have a car this fast. In a Ford like this, nobody could catch me.`)]),
+   clyde: The police don't have a car this fast. In a car like this, nobody could catch me.`)]),
   cut('',[shot('love_field',[10,2,14],'@clyde',6,`bonnie: What will you do now, without a job?
     clyde: Nobody will hire me as long as Teller follows me around. I know some men who rob stores.
     clyde: If I do that once or twice, I'll have the money for my own garage.
@@ -472,9 +472,9 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
   cut('',[
    shot('@deputy_cobb',[.6,1.5,1.4],'@deputy_cobb',4,`deputy_cobb: Good night, b-`,{near:'stringtown_dance',fov:28}),
    shot('stringtown_dance',[-9,1.4,16],'@raymond',4,`raymond: He was reaching for his gun! He knew who we are!
-    clyde: Raymond, no! Stop shooting!`,{fov:34}),
-   shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl')]}),
-  st('enter',{vehicle:'dance_car',objective:'Raymond has shot the deputy. Run to the car',timeLimit:60,heat:3,music:'shootout'}),
+    clyde: The sheriff has his gun out, Raymond! Keep shooting!`,{fov:34}),
+   shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl'),act('raymond',F('stringtown_dance',5,14),'deputy_cobb','fire'),act('clyde',F('stringtown_dance',2,14),'sheriff','fire')]}),
+  st('enter',{vehicle:'dance_car',objective:'You and Raymond have shot the deputy and the sheriff. Run to the car',timeLimit:60,heat:3,music:'shootout'}),
   go(R('stringtown_dance',80),'Drive!',{inVehicle:true,timeLimit:60}),
   cut('',[shot('@dance_car',[-4,2,-6],'@dance_car',3,`clyde: We're going too fast! Hold on!`,{to:[1,-.6,2]})],{flash:'crash'}),
   st('lose',{key:'hunter_0',distance:110,objective:'The car is in the ditch and will not start. Escape on foot through the bushes',checkpoint:true,spawn:[ped('hunter','farmer',R('stringtown_dance',30),{name:'Armed citizen',count:4,spread:10,behavior:'hostile',weapon:'shotgun',faction:'civilian'})]}),
@@ -487,8 +487,8 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    clyde: Keep your head down, Raymond.`)]),
   talk(`raymond: The deputy was reaching for his gun, Clyde.
    clyde: He was reaching for his hat. He wanted to say good night.
-   raymond: You don't know that!
-   clyde: I saw his hand, Raymond. He had a wife there, and you shot him for nothing.`,{music:'sorrow'}),
+   raymond: Then why did you shoot too?
+   clyde: Because I was afraid of the sheriff. I don't know which of us killed the deputy. He had a wife, and we shot him for nothing.`,{music:'sorrow'}),
   cut('West Dallas',[
    shot('parker_house',[5,1.6,8],'parker_house',4,`Radio announcer: A deputy sheriff was shot dead last night at a dance in Stringtown, Oklahoma.
     Radio announcer: He had three children. The police are looking for Clyde Barrow, twenty-two, of West Dallas.`,{to:[-2,0,-2]}),
@@ -500,12 +500,12 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    ['lie','Lie: "I\'ve found a job in Houston, Mama. I\'ll be selling cosmetics."','',{st_lied_emma:true}],
    ['truth','Tell the truth: "I\'m going with Clyde, Mama. They\'ll kill him one day, and I don\'t want him to be alone."','',{st_told_emma:true}]]),
   go(F('parker_house',4,14),'Go out to the car',{onFoot:true}),
-  cut('',[shot('@clyde',[1.2,1.5,2.2],'@clyde',5,`clyde: Did you hear the radio? It's true, Bonnie. It was Raymond who shot him, but they'll hang me for it too. You should stay with your mother.
+  cut('',[shot('@clyde',[1.2,1.5,2.2],'@clyde',5,`clyde: Did you hear the radio? It's true, Bonnie. Raymond and I both shot, and a man is dead. You should stay with your mother.
     bonnie: I'm coming with you.
     clyde: I'll never have a garage now, Bonnie. We'll be running from the police for as long as we live.
     bonnie: I know. I'm still coming with you.`,{near:'parker_house',fov:32}),
    shot('parker_house',[-12,4,20],'@emma',6,`emma: She took her winter coat with her, and it's August. She doesn't think she'll be back soon.`,{to:[-4,3,8],fov:40})],{music:'sorrow',place:[act('clyde',R('parker_house',4,2),'bonnie'),act('emma',F('parker_house',0,1),'bonnie')]})],
- rewards:{money:10,sympathy:-8,fame:15,items:{},unlock:{flags:{st_running:true}}},medals:[{id:'nokill',text:'Fire no fatal shot',test:'noKills'},{id:'swift',text:'Finish in under fifteen minutes',test:'time<900'}],
- news:{headline:'DEPUTY KILLED AT COUNTRY DANCE',body:'Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. One of them shot him. He leaves a wife and three children.'},
- epilogue:'Clyde had not fired the shots in Grapevine or in Stringtown. The law did not care who had fired them.'}),
+ rewards:{money:10,sympathy:-8,fame:15,items:{},unlock:{flags:{st_running:true}}},medals:[{id:'nokill',text:'Kill nobody else',test:'noKills'},{id:'swift',text:'Finish in under fifteen minutes',test:'time<900'}],
+ news:{headline:'DEPUTY KILLED AT COUNTRY DANCE',body:'Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Orval Maxey is badly wounded. Cobb leaves a wife and three children.'},
+ epilogue:'Clyde and Raymond had both fired, and nobody could say whose bullet killed Deputy Cobb. His wife Edna had to bring up three children alone.'}),
 ];

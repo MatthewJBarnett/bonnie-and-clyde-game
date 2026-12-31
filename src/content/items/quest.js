@@ -87,7 +87,7 @@ shirts_to_wash|Shirts|cloth|1.5|st_14_house_rules/w1,st_14_house_rules/w2|Too ma
 shirt_with_hole|Shirt with a hole in it|cloth|.3|st_14_house_rules/w3|There are bullet holes in it. Mrs. Pruitt must not see them.
 legal_beer_case|Case of legal beer|crate|14|st_14_house_rules/case1|Beer is legal again, so for once this is allowed.
 finch_keys|Ring of keys|trinket|.2|st_15_the_cigar/keys|One of these keys opens the back door of the jeweler's.
-bucks_cigar|Buck's cigar|trinket|.02|st_15_the_cigar/cigar|Bonnie holds it in her mouth for a photograph, as a joke.
+bucks_cigar|W.D.'s cigar|trinket|.02|st_15_the_cigar/cigar|Bonnie holds it in her mouth for a photograph, as a joke.
 photo_shotgun|Shotgun, unloaded|long_gun|3.4|st_15_the_cigar/prop_gun|There are no shells in it. Bonnie points it at Clyde for a photograph.
 evening_paper_joplin|The evening paper|paper|.2|st_17_developed/paper|Bonnie's photograph is on page one.
 envelope_negatives|Envelope of negatives|envelope|.05|st_17_developed/negs|The film of the photographs that the newspaper printed. Without it nobody can print them again.

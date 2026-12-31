@@ -152,6 +152,6 @@ Prentiss Vane: A farm worker asked her whether she had come far. "From America,"
 
 == last_news bulletin news after:st_33_sailes_road
 Six O'Clock News: Sailes
-Prentiss Vane: Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-five years old, and she was twenty-three.
+Prentiss Vane: Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-four years old, and she was twenty-three.
 Prentiss Vane: In the last two years, this station has reported the deaths of thirteen people whom the gang is believed to have killed. I will now read you their names.
 `);

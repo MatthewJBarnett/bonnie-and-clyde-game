@@ -767,7 +767,7 @@ const dime={
      > any: This is the film with the picture of Bonnie Parker and the cigar. All the papers printed it.
      > clyde: This is the film with the picture of you and the cigar. All the papers printed it.
      > if party 2
-   bonnie: It was Buck's cigar. I only held it for the photograph, as a joke, and now everybody thinks I smoke them.`}),
+   bonnie: It was W.D.'s cigar. I only held it for the photograph, as a joke, and now everybody thinks I smoke them.`}),
   pick('Crouch is alone in the next room, and there is a telephone on the gift counter. How will you close the museum?',[
    ['maddox','Telephone Chief Maddox of the Joplin police, and hold Crouch until he comes','maddox',{flags:{law_stubbs_jailed:true},sympathy:4,opinions:{orrin_maddox:12}}],
    ['run','Take the ticket money and chase Crouch out of town','run',{flags:{law_stubbs_ran:true},money:62,opinions:{ada_pruitt:8}}]],{checkpoint:true}),

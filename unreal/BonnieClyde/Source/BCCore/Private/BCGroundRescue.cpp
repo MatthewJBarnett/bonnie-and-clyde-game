@@ -97,7 +97,9 @@ bool BCGroundRescue::FindGap(const UWorld* World, const FVector& Location, const
 		}
 		// No bridge there. Or only the land, a hand below the road: then the road counts as missing when its piece is known to be on its way.
 		FVector Floor;
-		if (!IsSolid(World, Road.Position, 300.0, 300.0, Without, &Floor) || (!bOnlyHoles && Floor.Z < Road.Position.Z - 12.0 && !IsLoaded(World, Road.Position)))
+		const bool bFloor = IsSolid(World, Road.Position, 300.0, 300.0, Without, &Floor);
+		// A hole in a piece that is there never fills: a driver of the computer, who waits however long, must not wait for that.
+		if (bFloor ? !bOnlyHoles && Floor.Z < Road.Position.Z - 12.0 && !IsLoaded(World, Road.Position) : !bOnlyHoles || !IsLoaded(World, Road.Position))
 		{
 			OutGap = Road.Position;
 			return true;

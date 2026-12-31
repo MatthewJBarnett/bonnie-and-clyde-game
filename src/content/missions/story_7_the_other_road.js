@@ -168,10 +168,10 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
     hamer_e: The car is in the lake. Everything that was in it is down there.
     Reporter: Did you see their bodies?
     hamer_e: I saw the car. It was theirs.`,{fov:30,to:[1,0,-2]}),
-   shot('@hamer_e',[.7,1.6,1.5],'@hamer_e',7,`kern_e: We've got some things out of the lake, Captain. A saxophone, a burned notebook, and a pair of Clyde's shoes. They were next to the pedals.
+   shot('@hamer_e',[1.6,1.6,3],'@hamer_e',7,`kern_e: We've got some things out of the lake, Captain. A saxophone, a burned notebook, and a pair of Clyde's shoes. They were next to the pedals.
     hamer_e: Were the shoes tied?
     kern_e: Yes, they were. Why do you ask?
-    hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-16,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',-14.6,3.5),'amos_kern',{faction:'civilian'})]}),
+    hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:36,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-16,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',-14.6,3.5),'amos_kern',{faction:'civilian'})]}),
   use(R('gibsland_church',-30,3),'Choose a new name','You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names',{hold:0,grade:'color',teleport:R('gibsland_church',-32,4),music:'sorrow',onDone:{flags:{st_ford_gone:true}},say:`bonnie: Who are we now, Clyde?
    clyde: I don't know yet. We'll need new names.
    bonnie: Then for today we're nobody. And nobody is looking for us.`}),
@@ -240,9 +240,9 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
   label('turned'),
   cut('',[
    shot('@emma',[.7,1.5,1.5],'@emma',4,`emma: Bonnie? Is that you?`,{near:'parker_house',fov:26}),
-   shot('@hamer',[1,1.6,1.8],'@hamer',7,`hamer: Miss Parker. Mr. Barrow. Please don't run. Mrs. Parker, please go inside, you shouldn't have to see this.
+   shot('@hamer',[2,1.6,3],'@hamer',7,`hamer: Miss Parker. Mr. Barrow. Please don't run. Mrs. Parker, please go inside, you shouldn't have to see this.
     bonnie: May I talk to my mother for a minute, Captain?
-    hamer: Yes, Miss Parker. Take your time.`,{near:'parker_house',fov:28,to:[0,0,-.2]})],{music:'sorrow'}),
+    hamer: Yes, Miss Parker. Take your time.`,{near:'parker_house',fov:38,to:[0,0,-.2]})],{music:'sorrow'}),
   st('ending',{id:'the_porch',text:'Bonnie and Clyde were arrested in front of Emma\'s house. A court sentenced them both to death, and in 1935 they died in the electric chair. Bonnie Parker was twenty-four and Clyde Barrow was twenty-five. Captain Hamer had asked the Governor to let Emma have her daughter at home for one night. The Governor agreed.'}),
   label('end')],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{}}},medals:[{id:'none',text:'Do not hurt anybody',test:'noKills'}]}),

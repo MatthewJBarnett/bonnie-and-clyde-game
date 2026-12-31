@@ -438,7 +438,7 @@ def sit_fear(t, T): # stays: back into the chair, feet drawn in, hands before th
     for k, m in S2: p.hand(k, C + A(.225 * m + s, -.225, .10 + .03 * m + .008 * b), (.75 * m, .5, -1), D=grip(k, A(-.05 * m, -.25, 1), A(-m, .15, .1)), curl=(14, 18, 10))
     return p
 # ---- behind a counter 93 cm high. Its rear edge is 40 to 50 cm before the middle of the body: they lean over to reach the top
-TOP = .955
+TOP = .97
 def _flat(p, k, m, at, curl=8): return p.hand(k, at, (.8 * m, .8, -.2), D=grip(k, A(-.18 * m, -1, -.12), A(-m, .1, .05)), curl=curl)
 def _over(s=0., b=0., more=0., tip=0., y=-.03): p = Pose((-.045 * tip + s, y, -.028 - .03 * tip), rx(12 + 5 * more) @ ry(3.5 * tip)); p.trunk(rx(9 + 5 * more) @ ry(5 * tip), rx(9 + b + 4 * more) @ ry(6 * tip), look=rx(4)); p.foot('_l', (.12, -.05), 0, 9); p.foot('_r', (-.12, .07), 6, -10); return p
 def _face(p, L): p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p

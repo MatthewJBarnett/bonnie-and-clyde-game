@@ -358,7 +358,13 @@ void UBCVehicleSubsystem::TidyUp()
 	{
 		// The bridge does not come because nobody is near it. Then nobody misses the car either.
 		const FVector Place = Car->GetActorLocation();
-		if (IsPlayerWithin(Place, 25000.f) || IsLookedAt(Place) || (Missions && Missions->IsMissionActor(Car)))
+		bool bNeeded = Missions && Missions->IsMissionActor(Car);
+		for (int32 Seat = 0; Missions && Seat < Car->GetNumSeats(); ++Seat)
+		{
+			const APawn* Rider = Car->GetOccupant(Seat);
+			bNeeded |= Rider && Missions->IsMissionActor(Rider);
+		}
+		if (bNeeded || IsPlayerWithin(Place, 25000.f) || IsLookedAt(Place))
 		{
 			continue;
 		}

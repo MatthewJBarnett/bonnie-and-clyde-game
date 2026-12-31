@@ -375,7 +375,7 @@ FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
 	// Side jobs can be taken long after the month they were written for, and the small game begins on 29 May 1933. One card with another date, and nobody knows when this is:
 	// so a job is dated on the day it is done. A chapter keeps the date of history.
 	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->Day);
+	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->GetDateDay());
 	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
 }
 
@@ -495,7 +495,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def->Id; });
 		const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>();
 		// Everything is ready for it but the date. Chapters always, other work a month ahead.
-		const bool bEarly = !Record && !bActive && Calendar && Def->AfterDay > Calendar->Day && (Def->bStory || Def->AfterDay - Calendar->Day <= 30) && HasGrounds(*Def);
+		const bool bEarly = !Record && !bActive && Calendar && Def->AfterDay > Calendar->GetDateDay() && (Def->bStory || Def->AfterDay - Calendar->GetDateDay() <= 30) && HasGrounds(*Def);
 		if (!Record && !bActive && !Offer && Next.Id != Def->Id && !bEarly)
 		{
 			continue;
@@ -516,6 +516,10 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
 		{
 			Entry.Body += FString::Printf(TEXT("\n\nBest around %s."), *BCMissionWorld::HourText(Def->Setup.Hour));
+		}
+		else if (!Record && Def->bStory && Calendar && Calendar->IsDateWaiting())
+		{
+			Entry.Body += TEXT("\n\nThe date will not move on until you have played this chapter.");
 		}
 		if (Record)
 		{

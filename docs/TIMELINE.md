@@ -22,7 +22,7 @@ A chapter opens on its day and never closes.
 | `st_06_stringtown` | 5 August 1932 | The Last Dance at Stringtown |
 | `st_07_aunt_nettie` | 14 August 1932 | Peach Ice Cream |
 | `st_08_birthday` | 1 October 1932 | Twenty-Two |
-| `st_09_cotton_rows` | 12 November 1932 | The Cotton Rows |
+| `st_09_cotton_rows` | 9 December 1932 | The Cotton Rows |
 | `st_10_red_beans` | 10 December 1932 | Red Beans |
 | `st_11_christmas_boy` | 25 December 1932 | The Boy Who Came for Christmas |
 | `st_12_red_lamp` | 6 January 1933 | The Lamp in the Window |
@@ -63,7 +63,7 @@ A chapter opens on its day and never closes.
 | Buck | 22 March to 24 July 1933 | dies 29 July 1933 |
 | Blanche | 22 March to 24 July 1933 | in prison for the rest of the story |
 | W.D. Jones | 25 December 1932 to early September 1933 | arrested November 1933 |
-| Raymond Hamilton | spring to November 1932, and 16 January to 27 February 1934 | in prison in between; caught again 25 April 1934 |
+| Raymond Hamilton | spring to early December 1932, and 16 January to 27 February 1934 | in prison in between; caught again 25 April 1934 |
 | Henry Methvin | 16 January to 21 May 1934 | with his parents |
 | Frank Hamer | hunts from February 1934; before that a private man | |
 | Dillinger | paroled 22 May 1933 | |

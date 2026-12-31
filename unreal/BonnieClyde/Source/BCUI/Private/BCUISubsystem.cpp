@@ -2024,11 +2024,16 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		const FString Remembered = Story ? Story->GetRememberedDate() : FString();
+		if (const FString Note = Story && State->IsDateWaiting() ? Story->GetDateNote() : FString(); !Note.IsEmpty())
+		{
+			// Said once; afterwards it stands in the journal.
+			ShowHint(TEXT("date_waits"), Note, 11.f, false);
+		}
 		if (!Remembered.IsEmpty())
 		{
 			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Remembered, Date.GetHour(), Date.GetMinute() / 5 * 5);
 		}
-		TellNewDate(State->Day, FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()), Remembered);
+		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()), Remembered);
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{

@@ -36,6 +36,20 @@ struct BCCORE_API FBCClock
 };
 
 /**
+ * The date can wait for the story (docs/TIMELINE.md): days go on being lived, the calendar stands still. From the lived day Day on the date is Date plus the days since,
+ * but not beyond Limit. A new mark is set when the limit changes, so there are as many as chapters.
+ */
+USTRUCT()
+struct FBCDateMark
+{
+	GENERATED_BODY()
+
+	UPROPERTY() int32 Day = 0;
+	UPROPERTY() int32 Date = 0;
+	UPROPERTY() int32 Limit = MAX_int32;
+};
+
+/**
  * What the server decides and everyone sees. Systems with more to share put their own replicated component on the game state:
  * list its class in Config/DefaultGame.ini under [/Script/BCCore.BCGameState], or call RegisterService in StartupModule.
  * The server creates it; clients and late joiners receive it with the game state.
@@ -53,16 +67,30 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "BC") float Hour = 9.f;
 	UPROPERTY(BlueprintReadOnly, Category = "BC") float TimeScale = 60.f;
 
-	/** Days and hours as one number, for comparing and storing times. */
+	/** Days and hours as one number, for comparing and storing times. Day counts the days lived: rent, heat, repairs, memories. It never stands still; the date is GetDateDay. */
 	UFUNCTION(BlueprintPure, Category = "BC")
 	double GetTotalHours() const { return Day * 24.0 + Hour; }
-	/** The calendar date, starting on 1 March 1932. */
+	/** The calendar date with the hour, starting on 1 March 1932. It waits for the story, see FBCDateMark. */
 	UFUNCTION(BlueprintPure, Category = "BC")
 	FDateTime GetDate() const;
+	/** The date as days since 1 March 1932, for everything that belongs to history: chapters, jobs, news, prices, who is where. */
+	UFUNCTION(BlueprintPure, Category = "BC")
+	int32 GetDateDay() const { return GetDateOfDay(Day); }
+	/** What the calendar showed on a day that was lived: the date of an old newspaper. */
+	int32 GetDateOfDay(int32 LivedDay) const;
+	/** 0 is Sunday. Goes on while the date waits, or a shop would be shut for ever, and agrees with the date again afterwards. */
+	int32 GetWeekday() const;
+	/** The calendar would be further on by now if it did not wait for the story. */
+	bool IsDateWaiting() const;
+	/** Server. The date does not go beyond this day. MAX_int32: it goes on. */
+	void SetDateLimit(int32 Limit);
+	/** Server, for the saved game. */
+	const TArray<FBCDateMark>& GetDateMarks() const { return DateMarks; }
+	void SetDateMarks(const TArray<FBCDateMark>& Marks);
 
-	/** Server. Sleeping, missions, loading a save. */
+	/** Server. Sleeping, missions, loading a save. bNewDate: tests and commands that want this very date, whatever the story says. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "BC")
-	void SetClock(int32 NewDay, float NewHour);
+	void SetClock(int32 NewDay, float NewHour, bool bNewDate = false);
 	/** Server. 0 stops the clock. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "BC")
 	void SetTimeScale(float NewTimeScale);
@@ -86,6 +114,8 @@ private:
 	void UpdateClock(bool bExact);
 
 	UPROPERTY(ReplicatedUsing = OnRep_Clock) FBCClock Clock;
+	/** Ordered by day. Empty: the date is the day. */
+	UPROPERTY(Replicated) TArray<FBCDateMark> DateMarks;
 };
 
 UCLASS()

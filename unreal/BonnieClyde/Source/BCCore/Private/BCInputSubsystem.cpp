@@ -157,6 +157,13 @@ namespace
 		}
 	}
 
+	/** Walking and driving never happen together, and a menu takes all keys. Everything else would steal a key it shares. */
+	bool AreActiveTogether(FName A, FName B)
+	{
+		using namespace BCInput;
+		return A == B || (A != ContextMenu && B != ContextMenu && !(A == ContextFoot && B == ContextVehicle) && !(A == ContextVehicle && B == ContextFoot));
+	}
+
 	int32 ContextPriority(FName Context)
 	{
 		if (Context == BCInput::ContextMenu)
@@ -348,13 +355,13 @@ FName UBCInputSubsystem::SetKey(FName Binding, bool bGamepad, FKey Key)
 		Override->Key = NewKey;
 	};
 
-	// Two actions of one context cannot share a key. The other one takes the key that is being given up.
+	// Two actions that are possible at the same time cannot share a key. The other one takes the key that is being given up.
 	FName Swapped;
 	const FKey Old = ResolveKey(Target);
 	for (int32 Index = 0; Index < Rows().Num(); ++Index)
 	{
 		const FRow& Row = Rows()[Index];
-		if (Index != Target && Row.bGamepad == bGamepad && Row.Context == Rows()[Target].Context && CanChange(Row) && ResolveKey(Index) == Key)
+		if (Index != Target && Row.bGamepad == bGamepad && AreActiveTogether(Row.Context, Rows()[Target].Context) && CanChange(Row) && ResolveKey(Index) == Key)
 		{
 			Swapped = BindingName(Row);
 			Store(Swapped, Old);

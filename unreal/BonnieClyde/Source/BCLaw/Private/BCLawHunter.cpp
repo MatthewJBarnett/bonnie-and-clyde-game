@@ -1,5 +1,7 @@
 #include "BCLawHunter.h"
 
+#include "BCGameFramework.h"
+
 #include "BCDataSubsystem.h"
 #include "BCLawCourts.h"
 #include "BCLawDirector.h"
@@ -154,7 +156,8 @@ FBCOutlaw* FBCLawHunter::Quarry() const
 bool FBCLawHunter::ShouldStart() const
 {
 	// Hired in February 1934, sooner if they force the matter.
-	if (Law.Day() >= 700.0)
+	const ABCGameState* Calendar = Law.GetWorld() ? Law.GetWorld()->GetGameState<ABCGameState>() : nullptr;
+	if (Calendar && Calendar->GetDateDay() >= 700)
 	{
 		return true;
 	}

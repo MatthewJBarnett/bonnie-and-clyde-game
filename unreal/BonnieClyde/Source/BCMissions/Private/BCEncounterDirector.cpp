@@ -158,7 +158,7 @@ bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) c
 		return false;
 	}
 	const ABCGameState* State = World->GetGameState<ABCGameState>();
-	if (!State || (Def.Where.Near.IsEmpty() && !Def.Where.Kind.IsNone() && Def.Where.Kind != Group.Kind) || State->Day < Def.AfterDay)
+	if (!State || (Def.Where.Near.IsEmpty() && !Def.Where.Kind.IsNone() && Def.Where.Kind != Group.Kind) || State->GetDateDay() < Def.AfterDay)
 	{
 		return false;
 	}

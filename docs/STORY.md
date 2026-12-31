@@ -29,7 +29,7 @@ Victims, kidnapped officers and bystanders have invented names. The gang, their 
 | st_01_hot_chocolate | Hot Chocolate | Jan 1930 | B | a lunch rush, first drive with a policeman in the mirror, putting a stolen car back | They met in a friend's kitchen |
 | st_01b_good_cup | The Cup on the Drainer | Feb 1930 | B | hiding half a garage before the detectives reach the gate, stalling them on the road | He was arrested at her mother's, weeks later |
 | st_02_borrowed_pistol | The Borrowed Pistol | Mar 1930 | B, C | burglary, smuggling, jail break without killing, a getaway that drives in a circle, a moving freight train | She smuggled a gun into the Waco jail |
-| st_03_two_toes_short | Two Toes Short | 1 Mar 1932 | C | a glass truck with a cut rope, harassment, saxophone, first V8 beside a policeman who only wants to know what she'll do | Axe, parole, police visits to his employers |
+| st_03_two_toes_short | Two Toes Short | 1 Mar 1932 | C | a glass truck with a cut rope, harassment, saxophone, a fast Buick beside a policeman who only wants to know what she'll do | Axe, parole, police visits to his employers |
 | st_04_mule_escape | A Pair of Mules | 19 Apr 1932 | C, B | bungled burglary, getaway at the speed of a mule, a ditch, bare feet | Kaufman |
 | st_05_guitar_strings | A Set of Guitar Strings | 30 Apr 1932 | C | casing, waiting in the car with a hand near the horn, go in or stay | The Hillsboro storekeeper; Clyde was outside |
 | st_05b_no_bill | Fourteen Glasses | 17 Jun 1932 | B | grand jury; bringing Clyde through fourteen deputies with lemonade, or behind the washing | Bonnie was in jail until 17 June |
@@ -37,7 +37,7 @@ Victims, kidnapped officers and bystanders have invented names. The gang, their 
 | **2. Running** | | | | | |
 | st_07_aunt_nettie | Peach Ice Cream | 14 Aug 1932 | C, B | ice run, hold-up, driving blind in a dust storm | The deputy taken from her aunt's house |
 | st_08_birthday | Twenty-Two | 1 Oct 1932 | C, B | fishing, a present, a bathhouse under a false name, escape in a bathrobe, a dance | Invented day |
-| st_09_cotton_rows | The Cotton Rows | 12 Nov 1932 | C, B | Eastham in memory: pick, risk, survive; then Bonnie scouts it | Clyde's time there and lasting wish to raid it |
+| st_09_cotton_rows | The Cotton Rows | 9 Dec 1932 | C, B | Eastham in memory: pick, risk, survive; then Bonnie scouts it | Clyde's time there and lasting wish to raid it |
 | st_10_red_beans | Red Beans | 10 Dec 1932 | B | the bottle code, losing a tail, family supper | "Red beans" really was the signal |
 | st_11_christmas_boy | The Boy Who Came for Christmas | 25 Dec 1932 | C | W.D. joins, a stolen roadster, a baby's rattle | The Christmas Day killing |
 | st_12_red_lamp | The Lamp in the Window | 6 Jan 1933 | C, B | reading a trap, fog escape, Bonnie drives by ear with W.D. on the fender | The West Dallas stake-out |
@@ -47,7 +47,7 @@ Victims, kidnapped officers and bystanders have invented names. The gang, their 
 | st_15_the_cigar | The Cigar | 11 Apr 1933 | B | quiet or loud jewel job, the photographs, a picnic on a blasting ledge | The photographs |
 | st_16_thirteenth_of_april | The Thirteenth of April | 13 Apr 1933 | C, B | shoot-out, rolling the police car, Blanche and the dog | The Joplin escape |
 | st_17_developed | Developed | 17 Apr 1933 | B | taking herself down from the cinema lobby, break-in at the Dispatch, loading and riding the paper truck | Invented visit; the anger was real |
-| st_18_undertaker | Mr. Purvis, Undertaker | 27 Apr 1933 | C | chasing W.D., being chased, seven in a Ford, a con at a road block | The Ruston kidnapping |
+| st_18_undertaker | Mr. Purvis, Undertaker | 27 Apr 1933 | C | chasing W.D., being chased, six in a Ford, a con at a road block | The Ruston kidnapping |
 | **4. The Bridge** | | | | | |
 | st_19_wellington | The Bridge That Wasn't There | 10 Jun 1933 | C | crash, carrying Bonnie, dressing the burn, two officers | Wellington |
 | st_20_burn_salve | Burn Salve | 15 Jun 1933 | B, C | catching loose words in a fever; the doctor or her sister against the clock; the bed carried out; down a mountain with no motor | Fort Smith, moved to the Ozark cabin |

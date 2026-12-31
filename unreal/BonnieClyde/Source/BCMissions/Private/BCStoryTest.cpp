@@ -428,7 +428,7 @@ void FBCStoryPlayer::Begin()
 		Owner->ImportSave(State);
 		if (ABCGameState* Clock = World->GetGameState<ABCGameState>())
 		{
-			Clock->SetClock(FCString::Atoi(*Lines[2]), 9.f);
+			Clock->SetClock(FCString::Atoi(*Lines[2]), 9.f, true);
 		}
 		if (Lines[0] != TEXT("-"))
 		{
@@ -534,7 +534,7 @@ void FBCStoryPlayer::SetDay(const FBCMissionDef& Wanted) const
 		{
 			Day = FMath::Max(0, Wanted.AfterDay);
 		}
-		State->SetClock(Day, Wanted.Setup.Hour >= 0.f ? Wanted.Setup.Hour : State->Hour);
+		State->SetClock(Day, Wanted.Setup.Hour >= 0.f ? Wanted.Setup.Hour : State->Hour, true);
 	}
 }
 

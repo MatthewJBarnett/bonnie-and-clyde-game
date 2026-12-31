@@ -253,10 +253,14 @@ private:
 		float Time = 0.f;
 		float Weight = 0.f;
 		float Goal = 0.f;
+		/** Which way the clip walks: ahead, right. Zero for clips that stay. */
+		FVector2D Way = FVector2D::ZeroVector;
 	};
 
 	void Choose();
-	void Want(FName Clip, float Weight);
+	void Want(FName Clip, float Weight, const FVector2D& Way = FVector2D::ZeroVector);
+	/** Height of these hips against those of the clips: a tall person covers more ground with a step. */
+	float BodySize() const;
 	/** Ground covered in two steps, cm. */
 	float CycleLength() const;
 	FBCBodyShape Shape(const FBCPoseEdit& Reference) const;
@@ -271,6 +275,8 @@ private:
 	/** 1 when the computed pose is shown. */
 	float ShapeWeight = 1.f;
 	float MatchWeight = 0.f;
+	/** Was on the move a frame ago. */
+	bool bStepped = false;
 	/** Changing from one computed pose to another. */
 	EBCPoseMode ShapeMode = EBCPoseMode::Ground;
 	bool bShapeCrouched = false;
@@ -336,6 +342,8 @@ private:
 	void Hands(FBCPoseEdit& Edit);
 	void HoldGun(FBCPoseEdit& Edit);
 	void HoldTargets(FBCPoseEdit& Edit);
+	/** Standing and in the last part of a stop: the foot stays, or takes one step to where it belongs. */
+	void Rest(int32 Side, FVector (&FootAt)[2], const FTransform& ComponentToWorld);
 	void Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&FootTurn)[2], const FTransform& ComponentToWorld);
 	void GetUp(FCompactPose& Pose);
 
@@ -369,6 +377,11 @@ private:
 	float StepTime = 0.f;
 	float StepFrom = 0.f;
 	float SinceTurn = 0.f;
+	/** A foot on its way to where it belongs after a stop: 0 to 1, below zero on the ground. */
+	float RestStep[2] = { -1.f, -1.f };
+	FVector RestFrom[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	bool bStopping = false;
+	float LastSpeed = 0.f;
 };
 
 /** The whole graph, built in code so that it does not depend on an editor asset. */

@@ -55,7 +55,7 @@ namespace
 		if (ABCGameState* State = ServerState(World))
 		{
 			const float Hour = Args.Num() > 0 ? FCString::Atof(*Args[0]) : 12.f;
-			State->SetClock(Args.Num() > 1 ? FCString::Atoi(*Args[1]) : State->Day, Hour);
+			State->SetClock(Args.Num() > 1 ? FCString::Atoi(*Args[1]) : State->Day, Hour, Args.Num() > 1);
 		}
 	}
 

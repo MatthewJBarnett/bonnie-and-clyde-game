@@ -43,6 +43,7 @@ void ABCGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ABCGameState, Clock);
+	DOREPLIFETIME(ABCGameState, DateMarks);
 }
 
 void ABCGameState::RegisterService(const TSoftClassPtr<UActorComponent>& ComponentClass)
@@ -94,14 +95,69 @@ void ABCGameState::PostInitializeComponents()
 
 FDateTime ABCGameState::GetDate() const
 {
-	return FDateTime(1932, 3, 1) + FTimespan::FromHours(GetTotalHours());
+	return FDateTime(1932, 3, 1) + FTimespan::FromHours(GetDateDay() * 24.0 + Hour);
 }
 
-void ABCGameState::SetClock(int32 NewDay, float NewHour)
+int32 ABCGameState::GetDateOfDay(int32 LivedDay) const
+{
+	for (int32 Index = DateMarks.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCDateMark& Mark = DateMarks[Index];
+		if (Mark.Day <= LivedDay)
+		{
+			return FMath::Min(Mark.Date + (LivedDay - Mark.Day), FMath::Max(Mark.Limit, Mark.Date));
+		}
+	}
+	return DateMarks.Num() > 0 ? FMath::Min(LivedDay, DateMarks[0].Date) : LivedDay;
+}
+
+int32 ABCGameState::GetWeekday() const
+{
+	// 1 March 1932 was a Tuesday.
+	return ((DateMarks.Num() > 0 ? DateMarks.Last().Date + Day - DateMarks.Last().Day : Day) + 2) % 7;
+}
+
+bool ABCGameState::IsDateWaiting() const
+{
+	return DateMarks.Num() > 0 && DateMarks.Last().Date + Day - DateMarks.Last().Day > GetDateDay();
+}
+
+void ABCGameState::SetDateLimit(int32 Limit)
+{
+	if (!HasAuthority() || (DateMarks.Num() > 0 ? DateMarks.Last().Limit : MAX_int32) == Limit)
+	{
+		return;
+	}
+	FBCDateMark Mark;
+	Mark.Day = Day;
+	Mark.Date = GetDateDay();
+	Mark.Limit = Limit;
+	if (DateMarks.Num() > 0 && DateMarks.Last().Day == Day)
+	{
+		DateMarks.Pop();
+	}
+	DateMarks.Add(Mark);
+	ForceNetUpdate();
+}
+
+void ABCGameState::SetDateMarks(const TArray<FBCDateMark>& Marks)
+{
+	if (HasAuthority())
+	{
+		DateMarks = Marks;
+		ForceNetUpdate();
+	}
+}
+
+void ABCGameState::SetClock(int32 NewDay, float NewHour, bool bNewDate)
 {
 	if (!HasAuthority())
 	{
 		return;
+	}
+	if (bNewDate)
+	{
+		DateMarks.Reset();
 	}
 	const int32 ExtraDays = FMath::FloorToInt32(NewHour / 24.f);
 	Clock.Day = FMath::Max(0, NewDay + ExtraDays);

@@ -1383,7 +1383,7 @@ void UBCAudioSubsystem::UpdateContext(float DeltaTime)
 		Hour = State->Hour;
 		const FDateTime Date = State->GetDate();
 		Month = Date.GetMonth();
-		bSunday = Date.GetDayOfWeek() == EDayOfWeek::Sunday;
+		bSunday = State->GetWeekday() == 0;
 	}
 	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(this))
 	{

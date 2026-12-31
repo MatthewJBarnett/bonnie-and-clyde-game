@@ -217,7 +217,7 @@ bool FBCRadioProgramme::Fits(const UObject* Context, const FBCRadioScript& Scrip
 	if (!Script.Weekday.IsEmpty())
 	{
 		static const TCHAR* const Days[] = { TEXT("mon"), TEXT("tue"), TEXT("wed"), TEXT("thu"), TEXT("fri"), TEXT("sat"), TEXT("sun") };
-		if (Script.Weekday != Days[static_cast<int32>(Date.GetDayOfWeek())])
+		if (Script.Weekday != Days[(Game->GetWeekday() + 6) % 7])
 		{
 			return false;
 		}

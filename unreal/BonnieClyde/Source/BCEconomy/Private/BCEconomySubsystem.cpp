@@ -241,7 +241,7 @@ bool UBCEconomySubsystem::IsPlaceOpen(const FBCPlace& Place) const
 	{
 		return false;
 	}
-	if (Place.Use == TEXT("bank") && Game->Day >= 370 && Game->Day <= 377)
+	if (Place.Use == TEXT("bank") && Game->GetDateDay() >= 370 && Game->GetDateDay() <= 377)
 	{
 		return false; // 6 to 13 March 1933: every bank in the country was shut
 	}
@@ -318,7 +318,7 @@ void UBCEconomySubsystem::CollectRent()
 int32 UBCEconomySubsystem::GetWeekday() const
 {
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
-	return Game ? (2 + Game->Day) % 7 : 0; // 1 March 1932 was a Tuesday
+	return Game ? Game->GetWeekday() : 0;
 }
 
 bool UBCEconomySubsystem::IsPayday(const FBCTakeProfile& Profile) const
@@ -801,7 +801,7 @@ void UBCEconomySubsystem::ServerSleep()
 		int32 Days = MAX_int32;
 		for (const UBCWalletComponent* Wallet : Sleepers)
 		{
-			Days = FMath::Min(Days, Wallet->RestFor == 1 ? 7 : Wallet->RestFor == 2 && News != INDEX_NONE ? FMath::Max(0, News - Game->Day) : 0);
+			Days = FMath::Min(Days, Wallet->RestFor == 1 ? 7 : Wallet->RestFor == 2 && News != INDEX_NONE ? FMath::Max(0, News - Game->GetDateDay()) : 0);
 		}
 		if (Days > 0)
 		{

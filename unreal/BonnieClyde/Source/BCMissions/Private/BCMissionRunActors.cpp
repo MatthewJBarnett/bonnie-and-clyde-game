@@ -539,7 +539,7 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	}
 	FBCVehicleSpawn Spawn;
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	Spawn.Model = State && State->Day > 60 ? TEXT("ford_v8_sedan") : TEXT("ford_model_a");
+	Spawn.Model = State && State->GetDateDay() > 60 ? TEXT("ford_v8_sedan") : TEXT("ford_model_a");
 	Spawn.Transform = At;
 	Spawn.bPersistent = false;
 	Vehicles->SpawnVehicle(Spawn);

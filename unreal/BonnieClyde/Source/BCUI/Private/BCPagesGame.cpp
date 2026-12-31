@@ -544,6 +544,14 @@ namespace
 			}
 		}
 
+		/** Papers are kept by the day they were lived on; the calendar may have waited since. */
+		int32 DateOf(int32 Day) const
+		{
+			const UWorld* World = UI()->GetPlayWorld();
+			const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
+			return State ? State->GetDateOfDay(Day) : Day;
+		}
+
 		static FString LongDate(int32 Day)
 		{
 			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
@@ -600,7 +608,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? LongDate(Day) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? LongDate(DateOf(Day)) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
 					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("City Edition"), EFace::Bold, 12.f) ]
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Two cents"), EFace::Text, 12.f, Ink, ETextJustify::Right) ]
 				]
@@ -1406,7 +1414,7 @@ namespace
 				Ripples->GetEpilogue(Lines);
 			}
 			const ABCGameState* State = UI()->GetPlayWorld()->GetGameState<ABCGameState>();
-			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->Day : 0);
+			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->GetDateDay() : 0);
 			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 			DateText = FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
 		}

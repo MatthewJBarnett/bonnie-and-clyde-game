@@ -227,7 +227,7 @@ void ABCPlayerController::SetupInputComponent()
 	using ThisPlayer = ABCPlayerController;
 	Bind(BCInput::Walk, &ThisPlayer::OnWalkStart, &ThisPlayer::OnWalkStop);
 	Bind(BCInput::Sprint, &ThisPlayer::OnSprintStart, &ThisPlayer::OnSprintStop);
-	Bind(BCInput::Crouch, &ThisPlayer::OnCrouch, nullptr);
+	Bind(BCInput::Crouch, &ThisPlayer::OnCrouch, &ThisPlayer::OnCrouchStop);
 	Bind(BCInput::Jump, &ThisPlayer::OnJump, &ThisPlayer::OnJumpStop);
 	Bind(BCInput::Cover, &ThisPlayer::OnCover, nullptr);
 	Bind(BCInput::Aim, &ThisPlayer::OnAimStart, &ThisPlayer::OnAimStop);
@@ -366,10 +366,12 @@ void ABCPlayerController::ReadSettings(float DeltaTime)
 	bInvertSetting = UI->GetSetting(TEXT("camera.invert"), 0.f) > 0.5f;
 	bSprintToggles = UI->GetSetting(TEXT("input.sprint_toggle"), 0.f) > 0.5f;
 	bAimToggles = UI->GetSetting(TEXT("input.aim_toggle"), 0.f) > 0.5f;
+	bCrouchToggles = UI->GetSetting(TEXT("input.crouch_toggle"), 1.f) > 0.5f;
 	if (ABCPlayerCameraManager* Camera = GetBCCamera())
 	{
 		// 75 on that page is the lens this game was made for.
 		Camera->SetFovOffset(UI->GetSetting(TEXT("camera.fov"), 75.f) - 75.f);
+		Camera->SetDistanceShare(UI->GetSetting(TEXT("camera.distance"), 100.f) * 0.01f);
 	}
 }
 
@@ -630,7 +632,15 @@ void ABCPlayerController::OnCrouch()
 		return;
 	}
 	// In water the same key dives and comes up again.
-	Movement->bWantsToCrouch = !Movement->bWantsToCrouch;
+	Movement->bWantsToCrouch = !bCrouchToggles || !Movement->bWantsToCrouch;
+}
+
+void ABCPlayerController::OnCrouchStop()
+{
+	if (!bCrouchToggles && HomeCharacter)
+	{
+		HomeCharacter->GetBCMovement()->bWantsToCrouch = false;
+	}
 }
 
 void ABCPlayerController::OnJumpStop()

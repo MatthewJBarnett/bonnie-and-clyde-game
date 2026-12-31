@@ -1,6 +1,6 @@
 {
- "lines": 1471,
- "characters": 94834,
+ "lines": 1475,
+ "characters": 95169,
  "missions": [
   {
    "mission": "st_01_hot_chocolate",
@@ -663,7 +663,7 @@
   {
    "mission": "st_03_two_toes_short",
    "title": "Two Toes Short",
-   "characters": 2272,
+   "characters": 2256,
    "lines": [
     {
      "file": "vo_47322880.wav",
@@ -810,9 +810,9 @@
      "scene": "Two Toes Short"
     },
     {
-     "file": "vo_9ee82ca5.wav",
+     "file": "vo_79f2f879.wav",
      "who": "clyde",
-     "text": "There's a new Ford parked outside. It's the first one with eight cylinders.",
+     "text": "There's a new Buick parked outside. It has eight cylinders.",
      "scene": "Two Toes Short"
     },
     {
@@ -831,25 +831,25 @@
      "file": "vo_39bb0469.wav",
      "who": "bonnie",
      "text": "You're smiling! I haven't seen you smile since you came home!",
-     "scene": "Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
+     "scene": "Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
     },
     {
-     "file": "vo_1b2ad6dd.wav",
+     "file": "vo_0e58a3ce.wav",
      "who": "Motorcycle officer",
-     "text": "IS THAT THE NEW FORD?",
-     "scene": "Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
+     "text": "IS THAT THE NEW BUICK?",
+     "scene": "Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
     },
     {
      "file": "vo_e596c991.wav",
      "who": "clyde",
      "text": "YES, SIR!",
-     "scene": "Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
+     "scene": "Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
     },
     {
      "file": "vo_2bac3c04.wav",
      "who": "Motorcycle officer",
      "text": "HOW FAST DOES IT GO?",
-     "scene": "Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
+     "scene": "Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car"
     },
     {
      "file": "vo_c66a57fd.wav",
@@ -858,9 +858,9 @@
      "scene": "Two Toes Short"
     },
     {
-     "file": "vo_8357941c.wav",
+     "file": "vo_b1453039.wav",
      "who": "clyde",
-     "text": "The police don't have a car this fast. In a Ford like this, nobody could catch me.",
+     "text": "The police don't have a car this fast. In a car like this, nobody could catch me.",
      "scene": "Two Toes Short"
     },
     {
@@ -1525,7 +1525,7 @@
   {
    "mission": "st_06_stringtown",
    "title": "The Last Dance at Stringtown",
-   "characters": 2142,
+   "characters": 2206,
    "lines": [
     {
      "file": "vo_381a506c.wav",
@@ -1624,9 +1624,9 @@
      "scene": "The Last Dance at Stringtown"
     },
     {
-     "file": "vo_2d1a0027.wav",
+     "file": "vo_f976bfa9.wav",
      "who": "clyde",
-     "text": "Raymond, no! Stop shooting!",
+     "text": "The sheriff has his gun out, Raymond! Keep shooting!",
      "scene": "The Last Dance at Stringtown"
     },
     {
@@ -1684,15 +1684,15 @@
      "scene": "The Last Dance at Stringtown"
     },
     {
-     "file": "vo_bf661541.wav",
+     "file": "vo_d6bcffe4.wav",
      "who": "raymond",
-     "text": "You don't know that!",
+     "text": "Then why did you shoot too?",
      "scene": "The Last Dance at Stringtown"
     },
     {
-     "file": "vo_ba499d82.wav",
+     "file": "vo_ac9c101d.wav",
      "who": "clyde",
-     "text": "I saw his hand, Raymond. He had a wife there, and you shot him for nothing.",
+     "text": "Because I was afraid of the sheriff. I don't know which of us killed the deputy. He had a wife, and we shot him for nothing.",
      "scene": "The Last Dance at Stringtown"
     },
     {
@@ -1714,9 +1714,9 @@
      "scene": "The Last Dance at Stringtown"
     },
     {
-     "file": "vo_ac24fa9f.wav",
+     "file": "vo_1b05cc1a.wav",
      "who": "clyde",
-     "text": "Did you hear the radio? It's true, Bonnie. It was Raymond who shot him, but they'll hang me for it too. You should stay with your mother.",
+     "text": "Did you hear the radio? It's true, Bonnie. Raymond and I both shot, and a man is dead. You should stay with your mother.",
      "scene": "The Last Dance at Stringtown"
     },
     {
@@ -1935,7 +1935,7 @@
   {
    "mission": "st_08_birthday",
    "title": "Twenty-Two",
-   "characters": 1994,
+   "characters": 2002,
    "lines": [
     {
      "file": "vo_19b101ff.wav",
@@ -2094,9 +2094,9 @@
      "scene": "Clyde wants to stop at one more place"
     },
     {
-     "file": "vo_b1f4ff91.wav",
+     "file": "vo_d457fbf3.wav",
      "who": "bonnie",
-     "text": "Is this where Raymond shot him?",
+     "text": "Is this where you and Raymond shot him?",
      "scene": "Clyde wants to stop at one more place"
     },
     {
@@ -2134,7 +2134,7 @@
   {
    "mission": "st_09_cotton_rows",
    "title": "The Cotton Rows",
-   "characters": 2209,
+   "characters": 2246,
    "lines": [
     {
      "file": "vo_36e36a77.wav",
@@ -2143,9 +2143,9 @@
      "scene": "The Cotton Rows"
     },
     {
-     "file": "vo_9c895579.wav",
+     "file": "vo_62fbcdf5.wav",
      "who": "Radio announcer",
-     "text": "He has been sentenced to two hundred and sixty-three years in prison.",
+     "text": "The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial.",
      "scene": "The Cotton Rows"
     },
     {
@@ -2653,7 +2653,7 @@
   {
    "mission": "st_12_red_lamp",
    "title": "The Lamp in the Window",
-   "characters": 1341,
+   "characters": 1332,
    "lines": [
     {
      "file": "vo_3ac3e673.wav",
@@ -2746,9 +2746,9 @@
      "scene": "The Lamp in the Window"
     },
     {
-     "file": "vo_f7a97767.wav",
+     "file": "vo_c1a80eda.wav",
      "who": "clyde",
-     "text": "Yes. In Grapevine and Stringtown it was Raymond who fired. This time it was me.",
+     "text": "Yes. In Stringtown Raymond and I both fired. This time it was only me.",
      "scene": "The Lamp in the Window"
     },
     {
@@ -3735,9 +3735,9 @@
      "scene": "Developed"
     },
     {
-     "file": "vo_2dacaa13.wav",
+     "file": "vo_57aac1ab.wav",
      "who": "bonnie",
-     "text": "It was Buck's. It was a joke, for my friends. Now my mother thinks I'm like that.",
+     "text": "It was W.D.'s. It was a joke, for my friends. Now my mother thinks I'm like that.",
      "scene": "Developed"
     },
     {
@@ -3997,19 +3997,19 @@
      "file": "vo_491cef1c.wav",
      "who": "sophie",
      "text": "It's very crowded in here. Who are you people?",
-     "scene": "Drive on with all seven people in the car"
+     "scene": "Drive on with all six people in the car"
     },
     {
      "file": "vo_d23cbac7.wav",
      "who": "bonnie",
      "text": "I'm Bonnie Parker, and this is Clyde Barrow.",
-     "scene": "Drive on with all seven people in the car"
+     "scene": "Drive on with all six people in the car"
     },
     {
      "file": "vo_b6c4e2a3.wav",
      "who": "sophie",
      "text": "The ones from the newspaper? Oh, Dell, we've been kidnapped by Bonnie and Clyde!",
-     "scene": "Drive on with all seven people in the car"
+     "scene": "Drive on with all six people in the car"
     },
     {
      "file": "vo_2358008d.wav",
@@ -4130,7 +4130,7 @@
   {
    "mission": "st_19_wellington",
    "title": "The Bridge That Wasn't There",
-   "characters": 1352,
+   "characters": 1594,
    "lines": [
     {
      "file": "vo_7a42049c.wav",
@@ -4226,6 +4226,30 @@
      "file": "vo_d4d99829.wav",
      "who": "wd_jones",
      "text": "Clyde, the farmer's son-in-law has climbed out of the window and taken his car! He's gone to call the police!",
+     "scene": "The Bridge That Wasn't There"
+    },
+    {
+     "file": "vo_4e932122.wav",
+     "who": "mrs_pritch",
+     "text": "You've shot my daughter in the hand!",
+     "scene": "The Bridge That Wasn't There"
+    },
+    {
+     "file": "vo_da5aa5ad.wav",
+     "who": "wd_jones",
+     "text": "I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!",
+     "scene": "The Bridge That Wasn't There"
+    },
+    {
+     "file": "vo_b42a1c2d.wav",
+     "who": "mrs_pritch",
+     "text": "We took you in and bandaged that girl's leg, and now you've done this to us.",
+     "scene": "The Bridge That Wasn't There"
+    },
+    {
+     "file": "vo_434d7010.wav",
+     "who": "clyde",
+     "text": "You were good to us, ma'am. I'm sorry.",
      "scene": "The Bridge That Wasn't There"
     },
     {
@@ -4938,7 +4962,7 @@
   {
    "mission": "st_23_dexfield_park",
    "title": "Dexfield Park",
-   "characters": 3098,
+   "characters": 3091,
    "lines": [
     {
      "file": "vo_bcd2a60d.wav",
@@ -5241,9 +5265,9 @@
      "scene": "Dexfield Park"
     },
     {
-     "file": "vo_5dace4b2.wav",
+     "file": "vo_c75e4bdf.wav",
      "who": "Newspaper",
-     "text": "His widow Blanche, who has lost most of her sight, was sentenced to ten years in prison.",
+     "text": "His widow Blanche, who is blind in one eye, was sentenced to ten years in prison.",
      "scene": "Dexfield Park"
     }
    ]
@@ -5891,7 +5915,7 @@
   {
    "mission": "st_27_shares",
    "title": "Shares",
-   "characters": 1881,
+   "characters": 1897,
    "lines": [
     {
      "file": "vo_2fbdbff4.wav",
@@ -6014,15 +6038,15 @@
      "scene": "Shares"
     },
     {
-     "file": "vo_8d1162db.wav",
-     "who": "mary2",
-     "text": "I've called the police, Ray! You said there would be a lot of money, and now there isn't any!",
+     "file": "vo_4d35e263.wav",
+     "who": "henry_methvin",
+     "text": "There are police cars on the lake road, Mr. Barrow! Somebody must have recognised us!",
      "scene": "Shares"
     },
     {
-     "file": "vo_ec40155c.wav",
+     "file": "vo_8dfa7592.wav",
      "who": "raymond",
-     "text": "Let me in, Clyde! Please! She called the police on me!",
+     "text": "Let me in, Clyde! Please! Don't leave me here!",
      "scene": "The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car"
     },
     {
@@ -6038,9 +6062,9 @@
      "scene": "Shares"
     },
     {
-     "file": "vo_ea0defaa.wav",
+     "file": "vo_a02234d7.wav",
      "who": "raymond",
-     "text": "Then I'll tell you something too. Take the road to the east when you leave. Mary has called the police, and they're coming from the west.",
+     "text": "Then I'll tell you something too. The man at the boathouse recognised us and ran to his telephone. Take the road to the east, because the police will come from the west.",
      "scene": "Shares"
     },
     {

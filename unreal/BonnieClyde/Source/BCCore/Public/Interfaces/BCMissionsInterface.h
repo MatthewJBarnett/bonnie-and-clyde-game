@@ -84,6 +84,8 @@ public:
 	virtual int32 GetNextStoryDay() const { return INDEX_NONE; }
 	/** The chapters of 1930 and the very last one lie outside the calendar. While one of them is next, this is its date and the clock shows it. Else empty. */
 	virtual FString GetRememberedDate() const { return FString(); }
+	/** Any machine, while the calendar waits for a chapter: which one, and how to start it. Else empty. */
+	virtual FString GetDateNote() const { return FString(); }
 	/** Everything a saved game needs, also the running mission at its last checkpoint. ImportSave ends what is running and continues from there. */
 	virtual FString ExportSave() const = 0;
 	virtual bool ImportSave(const FString& Json) = 0;

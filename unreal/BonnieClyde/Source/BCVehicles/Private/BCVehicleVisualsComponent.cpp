@@ -482,7 +482,7 @@ int32 UBCVehicleVisualsComponent::PlaceOfDirt() const
 {
 	const ABCVehicle* Vehicle = GetVehicle();
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	const int32 Month = (FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->Day : 60)).GetMonth();
+	const int32 Month = (FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->GetDateDay() : 60)).GetMonth();
 	if (Month == 12 || Month <= 2)
 	{
 		return 3;

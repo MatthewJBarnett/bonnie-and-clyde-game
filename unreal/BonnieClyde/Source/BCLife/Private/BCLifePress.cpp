@@ -93,7 +93,9 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 	const UBCDataSubsystem* Files = UBCDataSubsystem::Get(this);
 	const FBCLocation* Location = Files ? Files->FindLocation(Fact.Place) : nullptr;
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-	const int32 Day = FMath::FloorToInt32(Fact.Hours / 24.f);
+	const int32 Lived = FMath::FloorToInt32(Fact.Hours / 24.f);
+	const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+	const int32 Day = Calendar ? Calendar->GetDateOfDay(Lived) : Lived;
 	const bool bCounts = Fact.Deed == EBCDeed::Murder || Fact.Deed == EBCDeed::OfficerKilled || Fact.Deed == EBCDeed::RunOver;
 	TArray<const FBCStoryForm*> Fits;
 	float Sum = 0.f;
@@ -131,7 +133,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 	}
 	static const TCHAR* const Weekdays[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
 	static const TCHAR* const Numbers[] = { TEXT("one"), TEXT("two"), TEXT("three"), TEXT("four"), TEXT("five"), TEXT("six") };
-	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Fact.Hours);
+	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
 	Story.Headline = Chosen->Headline;
 	Story.Body = Chosen->Body;
 	for (FString* Text : { &Story.Headline, &Story.Body })
@@ -283,7 +285,9 @@ FBCNewsStory UBCLifeStateComponent::Compose(const FBCPublicFact& Fact, const FBC
 			const bool bVictimKnown = !Fact.Victim.IsNone();
 			const FString Victim = !Fact.DeadName.IsEmpty() && (bVictimKnown || Fact.Amount <= 1) ? Fact.DeadName : bVictimKnown ? GetResidentName(Fact.Victim) : Fact.Deed == EBCDeed::Murder && Fact.Amount > 1 ? FString::Printf(TEXT("%d people"), Fact.Amount) : FString(TEXT("a citizen"));
 			// The day of the week, as it stood in the first line.
-			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Fact.Hours);
+			const ABCGameState* Clock = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+			const int32 Lived = FMath::FloorToInt32(Fact.Hours / 24.f);
+			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Fact.Hours + ((Clock ? Clock->GetDateOfDay(Lived) : Lived) - Lived) * 24.f);
 			static const TCHAR* const Days[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
 			const int32 Hour = Date.GetHour();
 			const FString Day = FString::Printf(TEXT("on %s %s"), Days[FMath::Clamp(static_cast<int32>(Date.GetDayOfWeek()), 0, 6)], Hour < 5 ? TEXT("before dawn") : Hour < 12 ? TEXT("morning") : Hour < 18 ? TEXT("afternoon") : TEXT("night"));

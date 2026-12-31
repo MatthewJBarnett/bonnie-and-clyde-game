@@ -119,7 +119,7 @@ namespace
 
 		static const TArray<FString>& TabNames()
 		{
-			static const TArray<FString> Names = { TEXT("Picture"), TEXT("Sound"), TEXT("Controls"), TEXT("Keys"), TEXT("Screen"), TEXT("Ease") };
+			static const TArray<FString> Names = { TEXT("Picture"), TEXT("Sound"), TEXT("Controls"), TEXT("Keys"), TEXT("Screen"), TEXT("Reading and seeing") };
 			return Names;
 		}
 
@@ -188,13 +188,64 @@ namespace
 				return;
 			}
 			const FName Swapped = Keys->SetKey(Binding.Binding, Binding.bGamepad, Key);
-			Notice = Swapped.IsNone() ? FString() : FString::Printf(TEXT("%s had that key and has the old one now."), *Name(Swapped));
+			Notice = Swapped.IsNone() ? FString() : FString::Printf(TEXT("This key was used for: %s. The two have changed places."), *Name(Swapped));
 			UI()->PlaySound(TEXT("ui_click"));
 		}
 
-		/** "Move.Forward" as "Move forward" */
+		/** What a key does, in plain words. Without an entry "Fire.Mode" becomes "Fire mode". */
 		static FString Name(FName Binding)
 		{
+			static const TMap<FName, FString> Plain = {
+				{ TEXT("Look"), TEXT("Look around") },
+				{ TEXT("Menu"), TEXT("Pause and menu") },
+				{ TEXT("PhotoMode"), TEXT("Take a photograph") },
+				{ TEXT("PushToTalk"), TEXT("Talk to your friends (hold)") },
+				{ TEXT("Ping"), TEXT("Show your friends a place") },
+				{ TEXT("CameraMode"), TEXT("Change the camera") },
+				{ TEXT("SwitchCharacter"), TEXT("Change to your partner") },
+				{ TEXT("CoverEars"), TEXT("Cover your ears") },
+				{ TEXT("Move"), TEXT("Walk") },
+				{ TEXT("Move.Forward"), TEXT("Walk forward") },
+				{ TEXT("Move.Back"), TEXT("Walk back") },
+				{ TEXT("Move.Left"), TEXT("Walk left") },
+				{ TEXT("Move.Right"), TEXT("Walk right") },
+				{ TEXT("Walk"), TEXT("Walk slowly") },
+				{ TEXT("Sprint"), TEXT("Run") },
+				{ TEXT("Jump"), TEXT("Jump or climb") },
+				{ TEXT("Cover"), TEXT("Hide behind something") },
+				{ TEXT("Interact"), TEXT("Use, talk, get in") },
+				{ TEXT("Special"), TEXT("Special skill of your character") },
+				{ TEXT("Melee"), TEXT("Hit") },
+				{ TEXT("HandsUp"), TEXT("Put your hands up") },
+				{ TEXT("OrderPartner"), TEXT("Tell your partner what to do") },
+				{ TEXT("Fire"), TEXT("Shoot") },
+				{ TEXT("Holster"), TEXT("Put the gun away (hold: mask)") },
+				{ TEXT("ShoulderSwap"), TEXT("Look over the other shoulder") },
+				{ TEXT("FireMode"), TEXT("Single shots or automatic") },
+				{ TEXT("Weapon1"), TEXT("First weapon") },
+				{ TEXT("Weapon2"), TEXT("Second weapon") },
+				{ TEXT("Weapon3"), TEXT("Third weapon") },
+				{ TEXT("Weapon4"), TEXT("Fourth weapon") },
+				{ TEXT("Throttle"), TEXT("Drive forward") },
+				{ TEXT("Brake"), TEXT("Brake and drive back") },
+				{ TEXT("ExitVehicle"), TEXT("Get out") },
+				{ TEXT("ChangeSeat"), TEXT("Change seat") },
+				{ TEXT("LookBack"), TEXT("Look back (hold)") },
+				{ TEXT("RadioNext"), TEXT("Next radio station") },
+				{ TEXT("Engine"), TEXT("Engine on or off") },
+				{ TEXT("MenuMove"), TEXT("Move") },
+				{ TEXT("MenuMove.Up"), TEXT("Up") },
+				{ TEXT("MenuMove.Down"), TEXT("Down") },
+				{ TEXT("MenuMove.Left"), TEXT("Left") },
+				{ TEXT("MenuMove.Right"), TEXT("Right") },
+				{ TEXT("MenuAccept"), TEXT("Choose") },
+				{ TEXT("MenuBack"), TEXT("Back") },
+				{ TEXT("MenuPrevious"), TEXT("Page before") },
+				{ TEXT("MenuNext"), TEXT("Next page") } };
+			if (const FString* Found = Plain.Find(Binding))
+			{
+				return *Found;
+			}
 			FString Text = FName::NameToDisplayString(Binding.ToString().Replace(TEXT("."), TEXT(" ")), false).ToLower();
 			if (Text.Len() > 0)
 			{
@@ -233,7 +284,7 @@ namespace
 				}
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(190.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
+					SNew(SBox).WidthOverride(250.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
 				];
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
 				[
@@ -265,7 +316,7 @@ namespace
 				if (Binding.Context != Section)
 				{
 					Section = Binding.Context;
-					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("At the wheel") : Section == BCInput::ContextMenu ? TEXT("Pages and games") : TEXT("Always");
+					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : TEXT("At all times");
 					List->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
 				}
 				const FName Key(*FString::Printf(TEXT("key%d"), Index));
@@ -273,7 +324,7 @@ namespace
 				[
 					Button(Key,
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Name(Binding.Binding), EFace::Text, 15.f, Binding.bCanChange ? Ink : Faded) ]
+						+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Name(Binding.Binding) + (Binding.bCanChange ? TEXT("") : TEXT(" (always the same)")), EFace::Text, 15.f, Binding.bCanChange ? Ink : Faded) ]
 						+ SHorizontalBox::Slot().AutoWidth()[ Words(Capturing == Index ? FString(TEXT("Press the new key...")) : UBCUISubsystem::GetKeyLabel(Binding.Key), EFace::Bold, 15.f, Capturing == Index ? Red : Ink) ],
 						[this, Index]()
 						{
@@ -281,7 +332,7 @@ namespace
 							CaptureTime = 0.f;
 							Notice.Reset();
 							RebuildLater();
-						}, Binding.bCanChange, EBCButton::Line, [this]() { Marked = NAME_None; Help = TEXT("Press it, then press the new key. Esc keeps the old one."); })
+						}, Binding.bCanChange, EBCButton::Line, [this]() { Marked = NAME_None; Help = TEXT("Click a line, then press the key you want for it. Esc keeps the old key."); })
 				];
 				if (Binding.bCanChange)
 				{
@@ -299,7 +350,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()[ SNew(SBox).MinDesiredHeight(150.f)[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? Help : FString(); }, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ] ];
 			if (Confirm > 0.f)
 			{
-				Side->AddSlot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? FString::Printf(TEXT("Can you see this? The old picture comes back in %d."), FMath::CeilToInt32(Confirm)) : FString(); }, EFace::Bold, 15.f, Red, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? FString::Printf(TEXT("Is the picture all right? If you do nothing, the old one comes back in %d seconds."), FMath::CeilToInt32(Confirm)) : FString(); }, EFace::Bold, 15.f, Red, ETextJustify::Left, true) ];
 				Side->AddSlot().AutoHeight().Padding(0.f, 8.f)
 				[
 					TextButton(TEXT("keep"), TEXT("Keep this picture"), [this]()
@@ -319,7 +370,7 @@ namespace
 				if (const UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
 				{
 					// What the computer can do decides these; they cannot be chosen.
-					const FString Facts = FString::Printf(TEXT("Rays traced by the card: %s.\nMany lamps at once: %s.\nSingle hairs: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
+					const FString Facts = FString::Printf(TEXT("What this computer can do:\nVery exact light and mirrors: %s.\nMany lamps at night: %s.\nHair drawn hair by hair: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
 						Graphics->UsesMegaLights() ? TEXT("yes") : TEXT("no"), Graphics->UsesStrandHair() ? TEXT("yes") : TEXT("no"));
 					Side->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(Facts, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
@@ -337,7 +388,7 @@ namespace
 			Side->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 			Side->AddSlot().AutoHeight()
 			[
-				TextButton(TEXT("reset"), bReset ? TEXT("Really? Press again") : TEXT("As it was in the beginning"), [this, bKeys]()
+				TextButton(TEXT("reset"), bReset ? TEXT("Press again to reset") : TEXT("Reset this page"), [this, bKeys]()
 				{
 					if (!bReset)
 					{
@@ -363,7 +414,7 @@ namespace
 				}, true, EBCButton::Line, 14.f)
 			];
 
-			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), FString(),
+			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? TEXT("Click a line, then press the new key.") : TEXT("Click a line to change it, or use the left and right arrow keys. Everything is saved at once."),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TabNames(), Tab, [this](int32 Index) { Step(Index - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)
@@ -373,8 +424,8 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(0.32f)[ Side ]
 				],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Other pages")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
 

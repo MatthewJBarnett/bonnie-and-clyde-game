@@ -778,6 +778,7 @@ void UBCMissionsComponent::ServerSecond()
 	UpdateLeftovers();
 	UpdateOffers();
 	UpdateGivers();
+	UpdateDate();
 	UpdateOpening();
 	UpdateChapter();
 	UpdateWait();
@@ -971,7 +972,7 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	{
 		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
 		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
-		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->Day && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;
 		}
@@ -1099,7 +1100,7 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 			return false;
 		}
 	}
-	if ((Def.AfterDay >= 0 && State->Day < Def.AfterDay) || (Def.BeforeDay >= 0 && State->Day > Def.BeforeDay && !IsStillHere(Def)))
+	if ((Def.AfterDay >= 0 && State->GetDateDay() < Def.AfterDay) || (Def.BeforeDay >= 0 && State->GetDateDay() > Def.BeforeDay && !IsStillHere(Def)))
 	{
 		return false;
 	}
@@ -1414,6 +1415,45 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 		return true;
 	}
 	return StartMission(Id, Player);
+}
+
+const FBCMissionDef* UBCMissionsComponent::FindNextChapter() const
+{
+	const FBCMissionDef* Best = nullptr;
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		if (Def->bStory && !IsMissionDone(Def->Id) && HasGrounds(*Def) && (!Best || Def->AfterDay < Best->AfterDay))
+		{
+			Best = Def.Get();
+		}
+	}
+	return Best;
+}
+
+void UBCMissionsComponent::UpdateDate()
+{
+	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (!State || !BCTestMap::HasStory(GetWorld()) || !Resuming.IsEmpty())
+	{
+		return;
+	}
+	// Up to the day of the chapter that comes next, or that is being played, and not beyond it. The chapters of 1930 have no day: the calendar has not begun.
+	const FBCMissionDef* Chapter = FindNextChapter();
+	State->SetDateLimit(Chapter ? Chapter->AfterDay : MAX_int32);
+}
+
+FString UBCMissionsComponent::GetDateNote() const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const FBCMissionDef* Chapter = State && State->IsDateWaiting() ? FindNextChapter() : nullptr;
+	if (!Chapter || Chapter->AfterDay < 0)
+	{
+		return FString();
+	}
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const FBCLocation* Where = Chapter->bHasGiver && Data ? Data->FindLocation(Chapter->GiverAt.Id) : nullptr;
+	const FString Start = Where ? FString::Printf(TEXT("Talk to %s at %s to start it."), *Chapter->GiverName, *Where->Name) : FString(TEXT("You can start it from the journal."));
+	return FString::Printf(TEXT("The story continues with \"%s\". The date will not move on until you have played it. %s"), *Chapter->Title, *Start);
 }
 
 void UBCMissionsComponent::UpdateOpening()

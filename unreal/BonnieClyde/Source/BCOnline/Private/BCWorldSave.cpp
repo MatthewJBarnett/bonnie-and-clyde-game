@@ -711,6 +711,20 @@ bool BCSave::CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, dou
 	return Next >= Parts.Num();
 }
 
+namespace
+{
+	FString CoreText(const ABCGameState& State)
+	{
+		// Three numbers for every time the calendar began to wait or went on: day lived, date, limit.
+		FString Dates;
+		for (const FBCDateMark& Mark : State.GetDateMarks())
+		{
+			Dates += FString::Printf(TEXT("%s%d,%d,%d"), Dates.IsEmpty() ? TEXT("") : TEXT(","), Mark.Day, Mark.Date, Mark.Limit);
+		}
+		return FString::Printf(TEXT("{\"day\":%d,\"hour\":%.3f,\"scale\":%.2f,\"dates\":[%s]}"), State.Day, State.Hour, State.TimeScale, *Dates);
+	}
+}
+
 void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waiting, FBCWorldSave& InOut)
 {
 	const ABCGameState* State = World ? World->GetGameState<ABCGameState>() : nullptr;
@@ -718,7 +732,7 @@ void BCSave::CaptureThings(UWorld* World, const TArray<FBCVehicleRecord>& Waitin
 	{
 		return;
 	}
-	Put(InOut, CoreSection, FString::Printf(TEXT("{\"day\":%d,\"hour\":%.3f,\"scale\":%.2f}"), State->Day, State->Hour, State->TimeScale));
+	Put(InOut, CoreSection, CoreText(*State));
 
 	if (const UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World))
 	{
@@ -812,6 +826,20 @@ void BCSave::ApplyWorld(UWorld* World, const FBCWorldSave& Save, TArray<FBCVehic
 		Core->TryGetNumberField(TEXT("day"), Day);
 		Core->TryGetNumberField(TEXT("hour"), Hour);
 		Core->TryGetNumberField(TEXT("scale"), Scale);
+		TArray<FBCDateMark> Marks;
+		const TArray<TSharedPtr<FJsonValue>>* Dates = nullptr;
+		if (Core->TryGetArrayField(TEXT("dates"), Dates))
+		{
+			for (int32 Index = 0; Index + 2 < Dates->Num(); Index += 3)
+			{
+				FBCDateMark& Mark = Marks.AddDefaulted_GetRef();
+				Mark.Day = static_cast<int32>((*Dates)[Index]->AsNumber());
+				Mark.Date = static_cast<int32>((*Dates)[Index + 1]->AsNumber());
+				Mark.Limit = static_cast<int32>((*Dates)[Index + 2]->AsNumber());
+			}
+		}
+		// Older games have none: their date is their day.
+		State->SetDateMarks(Marks);
 		State->SetClock(FMath::Clamp(static_cast<int32>(Day), 0, 100000), static_cast<float>(Hour));
 		// A cutscene may have stopped the clock when the game was saved; nobody would start it again.
 		State->SetTimeScale(Scale > 1.0 ? static_cast<float>(Scale) : 60.f);
@@ -900,7 +928,7 @@ void BCSave::FreshenFromClientWorld(UWorld* World, const TMap<int32, FString>& I
 	{
 		return;
 	}
-	Put(InOut, CoreSection, FString::Printf(TEXT("{\"day\":%d,\"hour\":%.3f,\"scale\":%.2f}"), State->Day, State->Hour, State->TimeScale));
+	Put(InOut, CoreSection, CoreText(*State));
 
 	for (const APlayerState* Other : State->PlayerArray)
 	{

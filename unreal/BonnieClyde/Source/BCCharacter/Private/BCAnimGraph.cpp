@@ -34,6 +34,10 @@ namespace
 
 	/** Height of the hips of the average man for whom all clips are made (assets-src/cast/base.py, 1.75 m). */
 	constexpr double ClipHips = 94.1;
+	/** Where in a step the left foot stands under the hips, in every walking clip. */
+	constexpr float PassingLeft = 0.31f;
+	/** Steps per second fall to this part of the clip's; below it the steps get shorter. */
+	constexpr float SlowestStep = 0.7f;
 	/** The seat of enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
 	const FVector ClipSeat(12.0, 121.0, 82.0);
 
@@ -336,7 +340,12 @@ void FBCLocomotionNode::CacheBones_AnyThread(const FAnimationCacheBonesContext& 
 	}
 }
 
-void FBCLocomotionNode::Want(FName Name, float Weight)
+float FBCLocomotionNode::BodySize() const
+{
+	return Bones && Bones->HipsRest.Z > 30.0 ? static_cast<float>(Bones->HipsRest.Z / ClipHips) : 1.f;
+}
+
+void FBCLocomotionNode::Want(FName Name, float Weight, const FVector2D& Way)
 {
 	const FBCClip* Clip = Frame->AnimSet ? Frame->AnimSet->Find(Name) : nullptr;
 	if (!Clip || Weight <= 0.f)
@@ -349,6 +358,7 @@ void FBCLocomotionNode::Want(FName Name, float Weight)
 		{
 			Entry.Goal += Weight;
 			Entry.Mode = Frame->Mode;
+			Entry.Way = Way;
 			return;
 		}
 	}
@@ -357,6 +367,7 @@ void FBCLocomotionNode::Want(FName Name, float Weight)
 	Entry.Animation = Clip->Animation;
 	Entry.Goal = Weight;
 	Entry.Mode = Frame->Mode;
+	Entry.Way = Way;
 }
 
 void FBCLocomotionNode::Choose()
@@ -392,15 +403,19 @@ void FBCLocomotionNode::Choose()
 			const FString AlongName = FString(Base) + Along;
 			const FString SideName = FString(Base) + (Angle > 0.f ? TEXT("_r") : TEXT("_l"));
 			const bool bSide = Has(*SideName);
-			Want(FName(*(Has(*AlongName) ? AlongName : FString(Base))), Weight * (bSide ? 1.f - Side : 1.f));
+			const FVector2D Ahead(FMath::Abs(Angle) > 90.f && Has(*AlongName) ? -1.0 : 1.0, 0.0);
+			Want(FName(*(Has(*AlongName) ? AlongName : FString(Base))), Weight * (bSide ? 1.f - Side : 1.f), Ahead);
 			if (bSide)
 			{
-				Want(FName(*SideName), Weight * Side);
+				Want(FName(*SideName), Weight * Side, FVector2D(0.0, Angle > 0.f ? 1.0 : -1.0));
 			}
 		};
 		if (Frame->bCrouched)
 		{
-			Gait(TEXT("crouch_walk"), 1.f);
+			const FBCClip* Low = Frame->AnimSet->Find(FName(TEXT("crouch_walk")));
+			const float Steps = Low && Low->Speed > 0.f && Has(TEXT("crouch_idle")) ? FMath::Clamp(Frame->Speed / (Low->Speed * BodySize() * SlowestStep), 0.f, 1.f) : 1.f;
+			Want(FName(TEXT("crouch_idle")), 1.f - Steps);
+			Gait(TEXT("crouch_walk"), Steps);
 			break;
 		}
 		const TCHAR* Names[] = { TEXT("idle"), TEXT("walk"), TEXT("run"), TEXT("sprint") };
@@ -420,8 +435,10 @@ void FBCLocomotionNode::Choose()
 				const float A = FMath::Clamp((Frame->Speed - LowSpeed) / FMath::Max(1.f, HighSpeed - LowSpeed), 0.f, 1.f);
 				if (Low == Names[0])
 				{
-					Want(FName(Low), 1.f - FMath::Clamp(A * 3.f, 0.f, 1.f));
-					Gait(Names[Index], FMath::Clamp(A * 3.f, 0.f, 1.f));
+					// The slower, the shorter the steps; their number per second falls only so far.
+					const float Steps = FMath::Clamp(Frame->Speed / (HighSpeed * BodySize() * SlowestStep), 0.f, 1.f);
+					Want(FName(Low), 1.f - Steps);
+					Gait(Names[Index], Steps);
 				}
 				else
 				{
@@ -498,8 +515,13 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	Choose();
 	float Total = 0.f;
 	float Cadence = 0.f;
+	float Shown = 0.f;
+	float Walking = 0.f;
+	FVector2D Covered = FVector2D::ZeroVector;
 	// Into the seat in 0.15 s; from one way of standing to another without hurry.
-	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
+	// In a start and a stop the steps grow and shrink with the speed, which is smooth by itself.
+	const bool bGoing = Frame->Mode == EBCPoseMode::Ground && (Frame->bMoving || Frame->StillTime < 0.3f);
+	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : bGoing && Frame->Speed < 200.f ? 14.f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
 	for (int32 Index = Playing.Num() - 1; Index >= 0; --Index)
 	{
 		FPlaying& Entry = Playing[Index];
@@ -510,13 +532,30 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 			continue;
 		}
 		Total += Entry.Goal;
-		if (Entry.Clip->Speed > 0.f && Entry.Goal > 0.f)
+		Shown += Entry.Weight;
+		if (Entry.Clip->Speed > 0.f)
 		{
-			// Cycles per second at the speed this clip was made for, scaled to ours.
+			// Ground covered in one cycle, and cycles per second as the clip was made.
 			const float Length = FMath::Max(0.1f, Entry.Animation->GetPlayLength());
-			Cadence += Entry.Goal * Entry.Clip->Cycles / Length * FMath::Clamp(Frame->Speed / Entry.Clip->Speed, 0.5f, 1.6f);
+			const float Rate = FMath::Max(1, Entry.Clip->Cycles) / Length;
+			Covered += Entry.Way * static_cast<double>(Entry.Weight * Entry.Clip->Speed * BodySize() / Rate);
+			Cadence += Entry.Weight * Rate;
+			Walking += Entry.Weight;
 		}
 	}
+	if (Walking > 0.001f)
+	{
+		// As many steps as the ground asks for with the mixture that is seen now, within what legs can do.
+		const float Made = Cadence / Walking;
+		const float Reach = static_cast<float>(Covered.Size()) / FMath::Max(Shown, 0.01f);
+		Cadence = Reach > 1.f ? FMath::Clamp(Frame->Speed / Reach, Made * 0.5f, Made * 1.7f) : Made * FMath::Clamp(Frame->Speed / 150.f, 0.5f, 1.6f);
+	}
+	if (Frame->Mode == EBCPoseMode::Ground && Frame->bMoving && Walking < 0.12f && !bStepped)
+	{
+		// From standing: one foot under the body, the other goes first. Not the same one every time.
+		Phase = PassingLeft + (FMath::Frac(Clock * 7.31f) < 0.5f ? 0.f : 0.5f);
+	}
+	bStepped = Frame->Mode == EBCPoseMode::Ground && Frame->bMoving;
 	const float OldPhase = Phase;
 	Phase = FMath::Frac(Phase + DeltaTime * (Cadence > 0.f ? Cadence : Pace) + 1.f);
 	for (FPlaying& Entry : Playing)
@@ -1454,10 +1493,63 @@ void FBCBodyNode::Hands(FBCPoseEdit& Edit)
 	Edit.Curl(1, RimFingers, TargetWeight[1] * (1.f - FMath::Max(AimWeight, FistWeight * 0.5f)));
 }
 
+void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], const FTransform& ComponentToWorld)
+{
+	const FVector Goal = ComponentToWorld.TransformPosition(FootAt[Side]);
+	bPlanted[Side] = true;
+	if (FootLift[Side] > 0.05f || StepSide == Side || FVector::DistSquared2D(PlantedAt[Side], Goal) > FMath::Square(90.0))
+	{
+		// Turning on the spot takes steps of its own.
+		PlantShift[Side] = PlantShift[Side] * FMath::Exp(-16.f * Frame->DeltaTime);
+		FootAt[Side] += PlantShift[Side];
+		PlantedAt[Side] = ComponentToWorld.TransformPosition(FootAt[Side]);
+		RestStep[Side] = -1.f;
+		return;
+	}
+	const double Off = FVector::Dist2D(PlantedAt[Side], Goal);
+	if (RestStep[Side] < 0.f && RestStep[1 - Side] < 0.f && StepSide < 0 && Off > 5.0)
+	{
+		RestStep[Side] = 0.f;
+		RestFrom[Side] = PlantedAt[Side];
+	}
+	double Lift = 0.0;
+	if (RestStep[Side] >= 0.f)
+	{
+		RestStep[Side] += Frame->DeltaTime / 0.28f;
+		const double Share = FMath::SmoothStep(0.0, 1.0, static_cast<double>(FMath::Min(1.f, RestStep[Side])));
+		PlantedAt[Side] = FMath::Lerp(RestFrom[Side], Goal, Share);
+		Lift = FMath::Sin(Share * UE_DOUBLE_PI) * FMath::Clamp(FVector::Dist2D(RestFrom[Side], Goal) * 0.28, 2.0, 8.0);
+		if (RestStep[Side] >= 1.f)
+		{
+			RestStep[Side] = -1.f;
+		}
+	}
+	FVector Shift = ComponentToWorld.InverseTransformPosition(PlantedAt[Side]) - FootAt[Side];
+	Shift.Z = 0.0;
+	PlantShift[Side] = Shift;
+	FootAt[Side] += Shift + UpAxis * Lift;
+}
+
 void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&FootTurn)[2], const FTransform& ComponentToWorld)
 {
 	using namespace BCBone;
 	const int32 Legs[2][3] = { { UpperLegL, LowerLegL, FootL }, { UpperLegR, LowerLegR, FootR } };
+
+	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
+	const float Slowing = (LastSpeed - Frame->Speed) / FMath::Max(Frame->DeltaTime, 0.001f);
+	LastSpeed = Frame->Speed;
+	const bool bHold = Frame->Mode == EBCPoseMode::Ground && Frame->bNear && FootWeight > 0.5f && (!Frame->bMoving || (Frame->Speed < 110.f && (Slowing > 200.f || (bStopping && Slowing > -50.f))));
+	if (bHold && !bStopping)
+	{
+		// A foot that is in the air goes on to where it belongs.
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			PlantedAt[Side] = ComponentToWorld.TransformPosition(FootAt[Side] + PlantShift[Side]);
+			RestFrom[Side] = PlantedAt[Side];
+			RestStep[Side] = FootAt[Side].Z - AnkleHeight > 4.0 && FootAt[Side].Z > FootAt[1 - Side].Z ? 0.f : -1.f;
+		}
+	}
+	bStopping = bHold;
 
 	// Steps, and feet that stay where they were put down
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -1473,6 +1565,12 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&Fo
 			++Steps[Side];
 		}
 
+		if (bHold)
+		{
+			Rest(Side, FootAt, ComponentToWorld);
+			continue;
+		}
+		RestStep[Side] = -1.f;
 		const bool bPlant = Height < 3.f && Frame->bNear && FootWeight > 0.5f;
 		if (bPlant && !bPlanted[Side])
 		{

@@ -581,7 +581,7 @@ void UBCSignSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	LookIn = 0.1f;
-	const int32 Day = Game->Day;
+	const int32 Day = Game->GetDateDay();
 	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
 	const int32 Leaf = Book->Months.IsEmpty() ? INDEX_NONE : FMath::Clamp(Date.GetYear() * 12 + Date.GetMonth() - 1 - Book->FirstMonth, 0, Book->Months.Num() - 1);
 	const IBCSignInterface* Heard = IBCSignInterface::Get(this);

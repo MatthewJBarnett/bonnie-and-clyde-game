@@ -2080,7 +2080,7 @@ namespace BCMind
 				}
 			}
 		}
-		if (ToDay >= Election)
+		if (ToDay - DateLag >= Election)
 		{
 			static const FName Votes(TEXT("votes"));
 			TArray<FMind*> Running;
@@ -2137,7 +2137,7 @@ namespace BCMind
 				{
 					++Fine;
 				}
-				if (!Waiting && M->State == EState::Waiting && M->FromDay <= ToDay)
+				if (!Waiting && M->State == EState::Waiting && M->FromDay <= ToDay - DateLag)
 				{
 					Waiting = M.Get();
 				}

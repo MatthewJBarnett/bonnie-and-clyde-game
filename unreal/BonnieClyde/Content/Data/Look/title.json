@@ -1,0 +1,10 @@
+{
+ "_about": "The shot behind the title page (BCTitleShot.cpp): early morning on Main Street in Grapevine. Centimetres, X north, Y east; up = above the ground. The newspaper covers the left 45 to 52% of the screen, so what is worth seeing lies right of the middle: the camera looks 11 degrees past it. Compare or switch off with bc.Title.Shot 0.",
+ "from": [-6060, -73850], "to": [-6080, -73150], "up": 150, "upTo": 162,
+ "yaw": 101, "pitch": -0.5, "fov": 44, "seconds": 95,
+ "day": 89, "afterSunrise": 0.6, "clock": 2.5, "mist": false,
+ "fstop": 5.6, "focus": 2300,
+ "body": [-6000, -74650],
+ "opens": "grapevine_main_street_005", "keeper": "man_town", "keeperFrom": [60, 1500], "keeperAfter": 7,
+ "cars": ["ford_model_a", "truck_flatbed", "ford_model_t", "chevrolet_confederate"], "carFrom": [-6500, -66300], "carTo": [-6500, -77200], "carSpeed": 560, "carAfter": 13, "carEvery": 46
+}

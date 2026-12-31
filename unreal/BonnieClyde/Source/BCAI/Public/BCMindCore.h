@@ -104,6 +104,8 @@ namespace BCMind
 		bool Owns(const FMind& Mind, FName Thing) const;
 		double Feels(const FMind& Mind, FName Id) const;
 		double GetNow() const { return Now; }
+		/** Days by which the calendar is behind the days lived, because it waits for the story. Only for what has a date. */
+		void SetDateLag(int32 Days) { DateLag = Days; }
 		uint32 GetSeed() const { return Seed; }
 		double GetWatch(FName Town) const { const double* Found = Watch.Find(Town); return Found ? *Found : 0.0; }
 		/** 0 to 1 of what is usually in the till or the safe. */
@@ -233,6 +235,7 @@ namespace BCMind
 		TArray<FFeeling> Fame;
 		uint32 Seed = 1;
 		double Now = 0.0;
+		int32 DateLag = 0;
 		int32 NextNews = 1;
 		double LastBank = -1.0e9, LastBlood = -1.0e9, LastTurn = -1.0e9, LastNew = -1.0e9, LastLeft = -1.0e9, LastTruck = -1.0e9;
 		int32 DayDone = -1;

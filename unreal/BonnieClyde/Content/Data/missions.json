@@ -55847,7 +55847,7 @@
      ],
      [
       "bonnie",
-      "It was Buck's cigar. I only held it for the photograph, as a joke, and now everybody thinks I smoke them."
+      "It was W.D.'s cigar. I only held it for the photograph, as a joke, and now everybody thinks I smoke them."
      ]
     ]
    },
@@ -114607,7 +114607,7 @@
       "lines": [
        [
         "clyde",
-        "There's a new Ford parked outside. It's the first one with eight cylinders."
+        "There's a new Buick parked outside. It has eight cylinders."
        ],
        [
         "bonnie",
@@ -114633,7 +114633,7 @@
      {
       "key": "v8",
       "type": "vehicle",
-      "model": "ford_v8_b400",
+      "model": "buick_roadster",
       "at": {
        "x": 577,
        "z": 712.6,
@@ -114647,7 +114647,7 @@
    {
     "type": "steal",
     "vehicle": "v8",
-    "objective": "Take the Ford"
+    "objective": "Take the Buick"
    },
    {
     "type": "race",
@@ -114713,7 +114713,7 @@
      "motorcycle"
     ],
     "timeLimit": 170,
-    "objective": "Drive the Ford as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car",
+    "objective": "Drive the Buick as fast as it will go on the airfield road. A policeman on a motorcycle has come up beside you, because he wants to see the new car",
     "music": "chase",
     "failIf": [
      {
@@ -114732,7 +114732,7 @@
      ],
      [
       "Motorcycle officer",
-      "IS THAT THE NEW FORD?"
+      "IS THAT THE NEW BUICK?"
      ],
      [
       "clyde",
@@ -114760,7 +114760,7 @@
      ],
      [
       "clyde",
-      "The police don't have a car this fast. In a Ford like this, nobody could catch me."
+      "The police don't have a car this fast. In a car like this, nobody could catch me."
      ]
     ]
    },
@@ -118085,7 +118085,7 @@
        ],
        [
         "clyde",
-        "Raymond, no! Stop shooting!"
+        "The sheriff has his gun out, Raymond! Keep shooting!"
        ]
       ]
      },
@@ -118130,13 +118130,47 @@
       },
       "face": null,
       "clip": "crawl"
+     },
+     {
+      "key": "raymond",
+      "at": {
+       "x": 78,
+       "z": -439,
+       "ref": [
+        "front",
+        "stringtown_dance",
+        5,
+        14
+       ]
+      },
+      "face": {
+       "spawn": "deputy_cobb"
+      },
+      "clip": "fire"
+     },
+     {
+      "key": "clyde",
+      "at": {
+       "x": 81,
+       "z": -439,
+       "ref": [
+        "front",
+        "stringtown_dance",
+        2,
+        14
+       ]
+      },
+      "face": {
+       "spawn": "sheriff"
+      },
+      "clip": "fire"
      }
     ]
    },
    {
     "type": "enter",
     "vehicle": "dance_car",
-    "objective": "Raymond has shot the deputy. Run to the car",
+    "objective": "You and Raymond have shot the deputy and the sheriff. Run to the car",
     "timeLimit": 60,
     "heat": 3,
     "music": "shootout"
@@ -118409,11 +118443,11 @@
      ],
      [
       "raymond",
-      "You don't know that!"
+      "Then why did you shoot too?"
      ],
      [
       "clyde",
-      "I saw his hand, Raymond. He had a wife there, and you shot him for nothing."
+      "Because I was afraid of the sheriff. I don't know which of us killed the deputy. He had a wife, and we shot him for nothing."
      ]
     ],
     "music": "sorrow"
@@ -118629,7 +118663,7 @@
       "lines": [
        [
         "clyde",
-        "Did you hear the radio? It's true, Bonnie. It was Raymond who shot him, but they'll hang me for it too. You should stay with your mother."
+        "Did you hear the radio? It's true, Bonnie. Raymond and I both shot, and a man is dead. You should stay with your mother."
        ],
        [
         "bonnie",
@@ -118727,7 +118761,7 @@
   "medals": [
    {
     "id": "nokill",
-    "text": "Fire no fatal shot",
+    "text": "Kill nobody else",
     "test": "noKills"
    },
    {
@@ -118738,9 +118772,9 @@
   ],
   "news": {
    "headline": "DEPUTY KILLED AT COUNTRY DANCE",
-   "body": "Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. One of them shot him. He leaves a wife and three children."
+   "body": "Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Orval Maxey is badly wounded. Cobb leaves a wife and three children."
   },
-  "epilogue": "Clyde had not fired the shots in Grapevine or in Stringtown. The law did not care who had fired them."
+  "epilogue": "Clyde and Raymond had both fired, and nobody could say whose bullet killed Deputy Cobb. His wife Edna had to bring up three children alone."
  },
  {
   "id": "st_07_aunt_nettie",
@@ -120249,7 +120283,7 @@
      ],
      [
       "bonnie",
-      "Is this where Raymond shot him?"
+      "Is this where you and Raymond shot him?"
      ],
      [
       "clyde",
@@ -120440,14 +120474,14 @@
   "kind": "story",
   "chapter": "2. Running",
   "theme": "story",
-  "date": "12 November 1932",
+  "date": "9 December 1932",
   "giver": null,
   "auto": true,
   "requires": {
    "missions": [
     "st_08_birthday"
    ],
-   "afterDay": 256
+   "afterDay": 283
   },
   "blurb": "Raymond has been caught, and he will be sent to Eastham, the prison farm where Clyde was. Clyde has never told Bonnie what happened to him there. Tonight he does.",
   "setup": {
@@ -120460,7 +120494,7 @@
   "stages": [
    {
     "type": "cutscene",
-    "title": "12 November 1932",
+    "title": "9 December 1932",
     "shots": [
      {
       "cam": {
@@ -123454,7 +123488,7 @@
        ],
        [
         "clyde",
-        "Yes. In Grapevine and Stringtown it was Raymond who fired. This time it was me."
+        "Yes. In Stringtown Raymond and I both fired. This time it was only me."
        ]
       ]
      },
@@ -130139,6 +130173,182 @@
     ]
    },
    {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": -839,
+        "z": -28,
+        "ref": [
+         "front",
+         "pritchard_farm",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        -15.3,
+        2,
+        -8.5
+       ],
+       "look": {
+        "x": -839,
+        "z": -28,
+        "ref": [
+         "front",
+         "pritchard_farm",
+         0,
+         -1
+        ]
+       },
+       "fov": 42,
+       "move": [
+        3.2,
+        0,
+        1.6
+       ]
+      },
+      "dur": 3,
+      "lines": []
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "mrs_pritch"
+       },
+       "from": [
+        -0.3,
+        1.5,
+        -2.4
+       ],
+       "look": {
+        "spawn": "pritch_daughter"
+       },
+       "fov": 36
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "mrs_pritch",
+        "You've shot my daughter in the hand!"
+       ],
+       [
+        "wd_jones",
+        "I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!"
+       ],
+       [
+        "mrs_pritch",
+        "We took you in and bandaged that girl's leg, and now you've done this to us."
+       ],
+       [
+        "clyde",
+        "You were good to us, ma'am. I'm sorry."
+       ]
+      ]
+     }
+    ],
+    "flash": "gunshot",
+    "music": "sorrow",
+    "spawn": [
+     {
+      "key": "farm_truck",
+      "type": "vehicle",
+      "model": "truck_flatbed",
+      "at": {
+       "x": -849,
+       "z": -16.4,
+       "snap": "road"
+      },
+      "heading": 1.571,
+      "locked": true
+     },
+     {
+      "key": "pritch_daughter",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -835,
+       "z": -21,
+       "ref": [
+        "front",
+        "pritchard_farm",
+        -4,
+        6
+       ]
+      },
+      "behavior": "idle",
+      "name": "The Pritchards' daughter",
+      "essential": true
+     }
+    ],
+    "place": [
+     {
+      "key": "pritch_daughter",
+      "at": {
+       "x": -835,
+       "z": -21,
+       "ref": [
+        "front",
+        "pritchard_farm",
+        -4,
+        6
+       ]
+      },
+      "face": null,
+      "clip": "cower"
+     },
+     {
+      "key": "mrs_pritch",
+      "at": {
+       "x": -836,
+       "z": -22,
+       "ref": [
+        "front",
+        "pritchard_farm",
+        -3,
+        5
+       ]
+      },
+      "face": {
+       "spawn": "pritch_daughter"
+      }
+     },
+     {
+      "key": "wd_jones",
+      "at": {
+       "x": -841,
+       "z": -18,
+       "ref": [
+        "front",
+        "pritchard_farm",
+        2,
+        9
+       ]
+      },
+      "face": {
+       "spawn": "pritch_daughter"
+      }
+     },
+     {
+      "key": "clyde",
+      "at": {
+       "x": -839,
+       "z": -18,
+       "ref": [
+        "front",
+        "pritchard_farm",
+        0,
+        9
+       ]
+      },
+      "face": {
+       "spawn": "mrs_pritch"
+      }
+     }
+    ]
+   },
+   {
     "type": "steal",
     "vehicle": "their_car",
     "objective": "Put Bonnie in the back of the police car, between the two policemen",
@@ -130370,7 +130580,7 @@
     "test": "time<780"
    }
   ],
-  "epilogue": "Bonnie's leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her."
+  "epilogue": "Bonnie's leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Pritchards had taken them in, and their daughter was shot in the hand for it."
  },
  {
   "id": "st_20_burn_salve",
@@ -138031,8 +138241,8 @@
       "I'll start my own gang! You'll read about me in the newspapers!"
      ],
      [
-      "mary2",
-      "I've called the police, Ray! You said there would be a lot of money, and now there isn't any!"
+      "henry_methvin",
+      "There are police cars on the lake road, Mr. Barrow! Somebody must have recognised us!"
      ]
     ]
    },
@@ -138097,7 +138307,7 @@
     "say": [
      [
       "raymond",
-      "Let me in, Clyde! Please! She called the police on me!"
+      "Let me in, Clyde! Please! Don't leave me here!"
      ],
      [
       "bonnie",
@@ -138122,7 +138332,7 @@
      ],
      [
       "raymond",
-      "Then I'll tell you something too. Take the road to the east when you leave. Mary has called the police, and they're coming from the west."
+      "Then I'll tell you something too. The man at the boathouse recognised us and ran to his telephone. Take the road to the east, because the police will come from the west."
      ]
     ]
    },

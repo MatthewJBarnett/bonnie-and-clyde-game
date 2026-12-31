@@ -203,7 +203,7 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 
 	const IBCCombatantInterface* Combatant = Person.GetCombatant();
 	const float Zoom = Combatant ? FMath::Max(1.f, Combatant->GetAimZoom()) : 1.f;
-	float Length = FMath::Lerp(Distance + 70.f * Sprint + (bCover ? 35.f : 0.f) + (Person.IsDowned() ? 90.f : 0.f), AimDistance, Aim);
+	float Length = FMath::Lerp(Distance * DistanceShare + 70.f * Sprint + (bCover ? 35.f : 0.f) + (Person.IsDowned() ? 90.f : 0.f), AimDistance, Aim);
 	const float Pitch = static_cast<float>(FRotator::NormalizeAxis(Rotation.Pitch));
 	if (Pitch > 6.f && !bAiming)
 	{
@@ -297,7 +297,7 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	Pivot.Y = Want.Y;
 	Pivot.Z = FMath::Lerp(Pivot.Z, Want.Z, static_cast<double>(Follow(9.f, DeltaTime)));
 
-	const float Length = FMath::Lerp(Size * 1.75f + 190.f + FMath::Clamp(Speed * 0.03f, 0.f, 120.f), 240.f, Aim);
+	const float Length = FMath::Lerp((Size * 1.75f + 190.f) * DistanceShare + FMath::Clamp(Speed * 0.03f, 0.f, 120.f), 240.f, Aim);
 	const float Free = Length * Clear(Pivot, Pivot - Forward * Length + FVector(0.f, 0.f, 25.f), 20.f, Person);
 	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 60.f) : FMath::Lerp(DistanceNow, Free, Follow(3.5f, DeltaTime));
 

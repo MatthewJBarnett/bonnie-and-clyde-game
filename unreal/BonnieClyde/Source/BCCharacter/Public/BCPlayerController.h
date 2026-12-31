@@ -86,6 +86,7 @@ private:
 	void OnSprintStart() { bSprintHeld = !bSprintToggles || !bSprintHeld; }
 	void OnSprintStop() { bSprintHeld = bSprintToggles && bSprintHeld; }
 	void OnCrouch();
+	void OnCrouchStop();
 	void OnJump();
 	void OnJumpStop();
 	void OnCover();
@@ -143,6 +144,7 @@ private:
 	bool bContextsReady = false;
 	bool bSprintToggles = false;
 	bool bAimToggles = false;
+	bool bCrouchToggles = true;
 	/** Shares of the ordinary speed, from the settings page. */
 	float MouseShare = 1.f;
 	float StickShare = 1.f;

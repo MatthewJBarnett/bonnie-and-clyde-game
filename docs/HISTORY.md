@@ -11,14 +11,14 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 | st_01 Hot Chocolate, Jan 1930 | They met about 5 January 1930 at Clarence Clay's house in West Dallas; Bonnie was helping a friend with a broken arm. The hot chocolate is a family memory. Marco's had closed by then, and Bonnie was out of work | Nell has the broken arm; Bonnie still works at Marco's; the stolen car goes back | compressed; the drive is invented | part | [W], [WT], [FBI] |
 | st_01b The Cup on the Drainer, Feb 1930 | Arrested at Emma Parker's house in February 1930 for burglaries and car theft | The same, with a crooked captain | compressed | no | [Waco] |
 | st_02 The Borrowed Pistol, Mar 1930 | Bonnie smuggled a gun into the Waco jail. Clyde, William Turner and Emery Abernathy escaped on 11 March and were caught a week later in Ohio. The gun came from the house of Turner's parents | Dallas jail, a house on Swiss Avenue, one named cellmate | compressed | yes | [Waco], [PBS], [Bio] |
-| st_03 Two Toes Short, 1 Mar 1932 | Two toes cut off with an axe in late January 1932, paroled on 2 February. The Ford V8 was first shown to the public on **31 March 1932** | Toes and dates right ("six days later"). Clyde says that another prisoner did it; most sources say he did it himself. **He drives a V8 a month before anybody could buy one** | true, but the V8 is wrong | yes | [LoC], [HN], [V8] |
+| st_03 Two Toes Short, 1 Mar 1932 | Two toes cut off with an axe in late January 1932, paroled on 2 February. The Ford V8 was first shown to the public on **31 March 1932** | Toes and dates right ("six days later"). Clyde says that another prisoner did it; most sources say he did it himself. He drove a V8 a month too early: now it is a 1931 Buick, the first year of its eight-cylinder engine (from memory) | true | yes | [LoC], [HN], [V8] |
 | st_04 A Pair of Mules, 19 Apr 1932 | Failed burglary at Kaufman, flight on mules. **Ralph Fults** was there, not Raymond Hamilton. Bonnie and Fults were caught | Raymond in place of Fults | compressed | yes | [W], [CI], [HN] |
-| st_05 A Set of Guitar Strings, 30 Apr 1932 | J.N. Bucher was shot at Hillsboro. Clyde sat in the car. The widow picked out his picture. Raymond Hamilton was convicted, but later research names **Ted Rogers** as the killer and Johnny Russell as the third man | **Raymond fires the shot** | Clyde: true. Raymond: wrong | yes | [RH], [W] |
+| st_05 A Set of Guitar Strings, 30 Apr 1932 | J.N. Bucher was shot at Hillsboro. Clyde sat in the car. The widow picked out his picture. Raymond Hamilton was convicted, but later research names **Ted Rogers** as the killer and Johnny Russell as the third man | Raymond fires the shot. Left as it is: **sources disagree.** A court convicted him, later writers name Rogers. The page in the game says so | Clyde: true. Raymond: disputed | yes | [RH], [W] |
 | st_05b Fourteen Glasses, 17 Jun 1932 | The Kaufman grand jury did not indict her, and she went home on 17 June, after about two months in jail | The same; Clyde in the bean field is ours | true, visit invented | part | [W], [PH] |
-| st_06 Stringtown, 5 Aug 1932 | Deputy Eugene Moore was killed and Sheriff C.G. Maxwell badly wounded. **Oklahoma's memorial and encyclopedia name both Barrow and Hamilton as the men who fired.** Moore left a wife and three children | **Only Raymond fires; Clyde shouts at him to stop** | wrong in Clyde's favour | yes | [ODMP-M], [OHS], [Atoka] |
+| st_06 Stringtown, 5 Aug 1932 | Deputy Eugene Moore was killed and Sheriff C.G. Maxwell badly wounded. **Oklahoma's memorial and encyclopedia name both Barrow and Hamilton as the men who fired.** Moore left a wife and three children | Raymond fires first, then Clyde; neither knows whose bullet killed the deputy. Who fired first, and why, is ours | true, talk invented | yes | [ODMP-M], [OHS], [Atoka] |
 | st_07 Peach Ice Cream, 14 Aug 1932 | Deputy Joe Johns, taken from the house of Bonnie's aunt near Carlsbad, New Mexico, and let go near San Antonio. Raymond was with them. He had been reported dead | No Raymond; a dust storm; Boise City | compressed | yes | [BCH], [CL], [PH] |
 | st_08 Twenty-Two, 1 Oct 1932 | Bonnie's birthday was 1 October 1910 | A day for her | invented | no | |
-| st_09 The Cotton Rows, 12 Nov 1932 | Clyde killed Ed Crowder at Eastham on 29 October 1931; the lifer Aubrey Scalley took the blame. Raymond was arrested at Bay City, Michigan, **in the first days of December 1932**. The long sentences came in 1933 | Crowder's crime is told quietly and rightly. **Raymond is caught a month too early.** The sentence was wrong too, and is corrected | true, date wrong | yes | [LoC], [Gr], [Tel] |
+| st_09 The Cotton Rows, 9 Dec 1932 | Clyde killed Ed Crowder at Eastham on 29 October 1931; the lifer Aubrey Scalley took the blame. Raymond was arrested at Bay City, Michigan, **in the first days of December 1932**. The long sentences came in 1933 | Crowder's crime is told quietly and rightly. Raymond's arrest is now on 9 December, the date of the telegram to the Dallas police; the exact day of the arrest is not certain | true | yes | [LoC], [Gr], [Tel] |
 | st_10 Red Beans, 10 Dec 1932 | Families were called together with bottles thrown from the car and a word about red beans on the telephone | The same | true; the evening is invented | no | |
 | st_11 The Boy Who Came for Christmas | W.D. Jones, 16, joined on Christmas Eve. Doyle Johnson, 27, a young father, was shot at Temple when he defended his car. Who fired is disputed | The same, and it leaves open who fired | true; the rattle is ours | yes | [KWTX], [WD], [KVUE] |
 | st_12 The Lamp in the Window, 6 Jan 1933 | Clyde shot Deputy Malcolm Davis when he walked into a trap that was set for somebody else | The same. "It was only his hat" is ours; Davis was armed | true, compressed | part | [W], [Davis] |
@@ -28,7 +28,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 | st_16 The Thirteenth of April | Constable Wes Harryman and Detective Harry McGinnis were killed. The police expected bootleggers. W.D. was hit | The same | true | yes | [Joplin], [ODMP-H], [ODMP-G] |
 | st_17 Developed, 17 Apr 1933 | Bonnie was angry about the cigar story and later sent word by Percy Boyd | A visit to a newspaper | invented | yes | [Sm] |
 | st_18 Mr. Purvis, Undertaker, 27 Apr 1933 | H.D. Darby, undertaker, and Sophia Stone were kidnapped at Ruston and let out near Waldo, Arkansas, most accounts say with five dollars. They were neighbours, not a couple. Darby later helped with Bonnie's body | The same, as a couple. Six people were in the car, not seven: corrected | true, compressed | yes | [64P], [Ark], [Fun] |
-| st_19 The Bridge That Wasn't There, 10 Jun 1933 | The crash and the burn. The Pritchard family helped. **One of the gang shot the farmer's daughter, Gladys Cartwright.** Two officers were tied to trees with barbed wire | The shooting of the daughter is missing | compressed, and too kind to the gang | yes | [HMDB-W], [BCH-W], [Hist] |
+| st_19 The Bridge That Wasn't There, 10 Jun 1933 | The crash and the burn. The Pritchard family helped. **One of the gang shot the farmer's daughter, Gladys Cartwright.** Two officers were tied to trees with barbed wire | The daughter is shot in the hand while W.D. fires at the tyres. The marker by the road says that **Buck** did it, but he was not at the farm; that it was W.D., and that it was the hand, is from memory | true, the talk is ours | yes | [HMDB-W], [BCH-W], [Hist] |
 | st_20 Burn Salve, 15 Jun 1933 | In a tourist camp at Fort Smith. Billie came. On 23 June Buck and W.D. robbed a grocery and shot Marshal Henry Humphrey of Alma, who died on 26 June | One night in a cabin; the marshal dies at once. Buck's "he started to shoot" is only Buck's version | compressed | yes | [Ark], [ODMP-Hu] |
 | st_21 Too Many Guns, 7 Jul 1933 | The armoury at Enid was robbed: rifles and 46 pistols | The comic sergeant is ours | true, scene invented | part | [Enid], [RG] |
 | st_22 The Red Crown, 19 Jul 1933 | Platte City. Coins, five meals for three guests, an armoured car, Buck shot in the head, glass in Blanche's eyes | The same | true | yes | [RC], [HMDB-RC], [Bl] |
@@ -37,7 +37,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 | st_24b No Dogs, 22 Nov 1933 | Sheriff Schmid, Alcorn, Hinton and Caster fired on the car at Sowers with the families near. Both were hit in the legs | The same | true | yes | [Sow], [BCH-S] |
 | st_25 The Inner Tube, 14 Jan 1934 | James Mullen and Floyd Hamilton, Raymond's brother, hid the pistols | Bonnie hides them; Floyd is missing | compressed | part | [HN], [HN2] |
 | st_26 That Door, 16 Jan 1934 | Raymond, Palmer, Methvin, Bybee and French got out. Joe Palmer shot the guard Major Crowson, who **died eleven days later** | The guard dies on the same day. Going back for Henry is ours | true, compressed | yes | [ODMP-C], [HN], [Alt] |
-| st_27 Shares, 27 Feb 1934 | The bank at Lancaster. Clyde saw Raymond put money in his own pocket. The gang despised Mary O'Dare, who proposed that Bonnie drug Clyde and take the money | Kilgore. **Mary calls the police on Raymond: nothing supports that** | compressed; Mary wrong | yes | [Ennis], [RH], [BCH-M] |
+| st_27 Shares, 27 Feb 1934 | The bank at Lancaster. Clyde saw Raymond put money in his own pocket. The gang despised Mary O'Dare, who proposed that Bonnie drug Clyde and take the money | Kilgore. The man at the boathouse, an invented person, calls the police; Mary no longer does | compressed | yes | [Ennis], [RH], [BCH-M] |
 | st_28 The Quiet Man, 10 Mar 1934 | Hamer was hired in February by Lee Simmons of the prison system, with the Governor's consent. He studied their circle of roads | The same; the cards and the false trail are ours | true, scenes invented | yes | [Hamer], [OX] |
 | st_29 Easter Sunday, 1 Apr 1934 | Patrolmen E.B. Wheeler, 26, and H.D. Murphy, 22, were killed near Grapevine. Methvin said that he fired first; **most accounts have Clyde fire too**. A farmer blamed Bonnie; that is doubted today. Murphy was to marry on 13 April | Only Henry fires | compressed; Clyde perhaps too innocent | yes | [HM], [DPS], [HB] |
 | st_30 Tell the Public, 6 Apr 1934 | Constable Cal Campbell, 60 or 61, was killed at Commerce, Chief Percy Boyd was taken along and set free. Bonnie's message about cigars is real | The same; miners and roads are ours | true, compressed | yes | [ODMP-Ca], [WE], [FBI] |
@@ -52,7 +52,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 ## 2. The people
 A sentence without a link here is from general knowledge of the literature and was not looked up today: heights, manners, prison terms, birth dates.
 
-**Clyde Barrow** (24 March 1910 in the family Bible, 1909 in most reference books [WT-B], [PH]). Small, vain about cars and clothes, loyal to his family, bungling as a robber. He was beaten and raped at Eastham, and hated the prison more than he wanted money. Quick to shoot when cornered ([Spok], [NPR]). The game has all of that except the last. He is sorry every time, and only once is he plainly the killer. **Let him fire at Stringtown.** Ages now follow 1910 everywhere in the story. As a playable character he is right: brown hair and eyes, short, limping. He limps correctly from 1932, but should not in January 1930.
+**Clyde Barrow** (24 March 1910 in the family Bible, 1909 in most reference books [WT-B], [PH]). Small, vain about cars and clothes, loyal to his family, bungling as a robber. He was beaten and raped at Eastham, and hated the prison more than he wanted money. Quick to shoot when cornered ([Spok], [NPR]). The game has all of that. Since Stringtown was rewritten he is no longer acquitted there; he is still sorry every time, which is kinder than the record. Ages follow the Bible's 1910, one of two possible years. As a playable character he is right: brown hair and eyes, short, limping. He limps correctly from 1932, but should not in January 1930.
 
 **Bonnie Parker** (1 October 1910). Clever, funny, a good pupil, wrote verse, was married to Roy Thornton to the end. Under five feet tall, reddish blonde. W.D. Jones never saw her shoot at anybody; others were less sure. She smoked cigarettes, not cigars. The game shows her fairly and makes the cigar a joke. She also drank a good deal, which is missing. Before April 1933 almost nobody knew her face, so in `st_08`, `st_10` and `st_11` her fame comes half a year early.
 
@@ -64,9 +64,9 @@ A sentence without a link here is from general knowledge of the literature and w
 
 **W.D. Jones** (born 12 May 1916). A boy who could hardly read, and who took part in killings. He told the police that he had been a prisoner. Right in the game; "He's only a child" is Bonnie's kindness. He got fifteen years.
 
-**Raymond Hamilton** (1913 to 10 May 1935). Vain, cocky, a good bank robber, 5 feet 3. Convicted for Hillsboro, where he probably was not, and executed for Crowson, whom Joe Palmer shot. **The game blackens him most of all:** it makes him the killer at Hillsboro and the only one at Stringtown.
+**Raymond Hamilton** (1913 to 10 May 1935). Vain, cocky, a good bank robber, 5 feet 3. Convicted for Hillsboro, where he probably was not, and executed for Crowson, whom Joe Palmer shot. The game still makes him the killer at Hillsboro, which is disputed. At Stringtown he now shares the blame with Clyde.
 
-**Mary O'Dare.** Everything we know of her comes from people who disliked her. The call to the police in `st_27` is an accusation without a source.
+**Mary O'Dare.** Everything we know of her comes from people who disliked her. The call to the police in `st_27` had no source and is gone. She only wants a share, as reported.
 
 **Henry, Ivy and Ava Methvin.** Henry was serving ten years for robbery and attempted murder. He escaped Texas because of the deal, but was convicted in Oklahoma for Constable Campbell. The father's part is disputed: willing, or, as Ted Hinton wrote, tied to a tree by the officers ([UPI]). The game shows a frightened family that protects its son. That is fair. The resident text calls Ivy "greedy", which goes further than the sources.
 
@@ -113,7 +113,7 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 >
 > Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of 23 May 1934, in which both of them died.
 >
-> We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version.
+> We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there.
 >
 > Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They mostly robbed small stores and gas stations, and the people who worked there were poor as well.
 >
@@ -134,26 +134,26 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 | st_18 | "all seven people", "seven of you" | six: Clyde, Bonnie, Buck, Blanche, Purvis and Sophie | no |
 | st_23 | Blanche "has lost most of her sight" | "is blind in one eye", as her own letter says in st_24 | yes |
 | st_33, st_36 | Clyde was twenty-five; twenty-six in 1935 | twenty-four; twenty-five. The story makes him 22 in August 1932 | no |
+| st_03 | a new Ford V8 on 1 March 1932 | a Buick with eight cylinders; the flag `st_v8` keeps its name | yes |
+| st_06 | only Raymond fires | both fire; news, epilogue, one medal and what is said afterwards agree | yes |
+| st_08, st_12 | Raymond shot the deputy at Stringtown | he and Clyde did | yes |
+| st_09 | 12 November 1932 | 9 December 1932, also in `docs/TIMELINE.md` | no |
+| st_19 | the farmer's daughter was missing | she is shot in the hand | yes, new |
+| st_27 | Mary calls the police | the man at the boathouse does | yes |
 | st_05 | name shown: Frankie Clause | Frankie Pell. From memory, Frank Clause was a real friend of Clyde's; no source ties him to this murder | no |
 
-The three spoken lines are listed in `docs/VOICES.md`.
+Also corrected: "Buck's cigar" in `side_law.js` and `items/quest.js`, and Clyde's age in `radio/wdt.js`. All spoken lines are listed in `docs/VOICES.md`.
 
-## 5. Proposals for the owner
-In the order of their weight.
-1. **Stringtown (`st_06`): let Clyde fire too.** Two or three lines there, the line in `st_12` "In Grapevine and Stringtown it was Raymond who fired", what Clyde tells Bonnie, the epilogue. Without it the game acquits its hero of a killing that Oklahoma's own memorial puts on him.
-2. **Hillsboro (`st_05`): not Raymond.** Give the shot to an invented third man, and keep Raymond out, or say in the page above that he was convicted and probably innocent. About ten spoken lines, and the mention in `st_29`.
-3. **Mary (`st_27`):** let a motel clerk call the police, or give her an invented name. Two or three lines.
-4. **Raymond's arrest (`st_09`):** move the date from 12 November to 8 December 1932. It is still before `st_10`. The day the mission opens is worked out from the date, so side missions need a look.
-5. **The first V8 (`st_03`):** cars reached the public on 31 March 1932, and the game's calendar begins on 1 March. Either move the mission to 2 April, or let the car be the fast car of the year before.
-6. **Wellington (`st_19`):** the gang shot a farmer's daughter who had helped them. One line and one bandaged hand would show that kindness was not repaid.
-7. **Easter (`st_29`):** leave open whether Clyde fired as well. One line for Bonnie: "You both fired."
-8. **Names too close to real ones,** although the rule says invented: Pritchard (real, also the family's), Cory and Hardin (Corry, Hardy), Feller, Houser, Percy Boyle (Percy Boyd). Either use the real names with respect, or change them. All are in recorded lines, so decide once.
-9. **Fame before Joplin:** in `st_08` ("like that Bonnie Parker in the newspapers", a poster with both pictures), `st_10` and `st_11` ("What's it like to be famous?"). Before April 1933 only the police cared.
-10. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. "They'll hang me": Texas and Oklahoma used the electric chair.
+## 5. Still open for the owner
+Stringtown, Mary, Raymond's arrest, the V8 and Wellington are done (section 4).
+1. **Hillsboro (`st_05`)** stays as it is, because the sources disagree. If he should be cleared one day: an invented man fires; about ten spoken lines, and the mention in `st_29`.
+2. **Easter (`st_29`):** leave open whether Clyde fired as well. One line for Bonnie: "You both fired."
+3. **Names too close to real ones,** although the rule says invented: Pritchard (real, also the family's), Cory and Hardin (Corry, Hardy), Feller, Houser, Percy Boyle (Percy Boyd). Either use the real names with respect, or change them. All are in recorded lines, so decide once.
+4. **Fame before Joplin:** in `st_08` ("like that Bonnie Parker in the newspapers", a poster with both pictures), `st_10` and `st_11` ("What's it like to be famous?"). Before April 1933 only the police cared.
+5. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 ## 6. Found outside the story, not changed
-- `side_law.js` (`sm_law_dime`): "It was Buck's cigar" must become W.D.'s. The same for the item "Buck's cigar" in `src/content/items/quest.js` (keep the key).
-- `src/content/radio/wdt.js`, last news: Clyde "twenty-five" should be twenty-four; the same announcer called him twenty-two in August 1932. The Eastham news has the guard "shot dead"; the real one died eleven days later.
+- `src/content/radio/wdt.js`: the Eastham news has the guard "shot dead"; the real one died eleven days later.
 - `src/systems/law/hunter.js`: "Deputy Jordan" should be "Sheriff Jordan", or better "Prentiss Oakley". "The Governor has called in an old Ranger": the prison system hired him.
 - `side_gang.js` (`sm_gang_henry_dove`): the invented bride is called Marie, as the real one was. "Henry could hang": the electric chair.
 - `side_law.js` (`sm_law_stories`): Emma has four bullet holes in her coat. No family member was hit at Sowers, and the newspaper in `st_24b` says so too. Two holes in the car door would do.

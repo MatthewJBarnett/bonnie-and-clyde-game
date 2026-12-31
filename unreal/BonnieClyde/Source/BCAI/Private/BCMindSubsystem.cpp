@@ -176,6 +176,10 @@ void UBCMindSubsystem::Tick(float DeltaTime)
 	const double Now = Hours();
 	if (Now > Core.GetNow())
 	{
+		if (const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>())
+		{
+			Core.SetDateLag(Calendar->Day - Calendar->GetDateDay());
+		}
 		const double Stop = FPlatformTime::Seconds() + FrameSeconds;
 		bCatchingUp = true;
 		do

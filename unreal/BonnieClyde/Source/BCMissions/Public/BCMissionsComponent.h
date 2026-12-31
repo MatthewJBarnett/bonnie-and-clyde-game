@@ -106,6 +106,7 @@ public:
 	void AnswerWait(APlayerState* Player, int32 Serial, bool bAgree);
 	virtual int32 GetNextStoryDay() const override;
 	virtual FString GetRememberedDate() const override;
+	virtual FString GetDateNote() const override;
 
 	// ---- Local
 	void ShowOffer(FName Id) { LocalOffer = Id; }
@@ -192,6 +193,10 @@ private:
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */
 	void UpdateOpening();
+	/** The calendar waits for the story. */
+	void UpdateDate();
+	/** The chapter that is being played, or the one that can be played next, on its day or later. */
+	const FBCMissionDef* FindNextChapter() const;
 	/** What a card and the journal say. */
 	FString DateOf(const FBCMissionDef& Def) const;
 	void UpdateLeftovers();

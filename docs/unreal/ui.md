@@ -15,7 +15,7 @@ Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective
 
 | Key | For |
 |---|---|
-| `camera.fov` (degrees) `camera.sensitivity` `camera.sensitivity_pad` `camera.sensitivity_aim` `camera.invert` `camera.shake` `input.sprint_toggle` `input.aim_toggle` `input.vibration` | BCCharacter |
+| `camera.fov` (degrees) `camera.sensitivity` `camera.sensitivity_pad` `camera.sensitivity_aim` `camera.invert` `camera.shake` `camera.distance` `input.sprint_toggle` `input.aim_toggle` `input.crouch_toggle` `input.vibration` | BCCharacter |
 | `input.aim_assist` `access.flash` | BCCombat; flashes also BCEnvironment |
 | `input.interact_tap` | BCInteraction |
 | `audio.master music effects voices ambience radio friends ring mono` | BCAudio (does) |
@@ -42,7 +42,7 @@ A friend who bleeds and calls (heard within 70 m, or in sight) or points (12 m, 
 | `BCUISettings` | the table of settings: a new line there is a new line on the page |
 | `BCUIStyle` | type, ink, pictures, painter |
 
-Pages: title, host, join, cast, pause, map, journal, newspaper, shop, pockets, crew, settings (picture, sound, controls, keys, screen, ease), photo mode, job offer, job result, question.
+Pages: title, host, join, cast, pause, map, journal, newspaper, shop, pockets, crew, settings (picture, sound, controls, keys, screen, reading and seeing), photo mode, job offer, job result, question.
 
 ## Look
 Letterpress on worn paper. Three typefaces and all pictures are drawn by our own scripts: `assets-src/ui/fonts.py`, `assets-src/ui/pictures.py` (Python, numpy, Pillow). Output: `Content/Data/UI`. The game reads that folder directly; `Content/Python/bc/ui.py` also imports the pictures to `/Game/Generated/UI` with smaller copies, which look calmer on the small map. New accents or signs: add the glyph in `fonts.py`. The ten portraits are stand-ins in the style of a police sketch; put photographs of the finished models under the same names (`p_<cast id>.png`, 384 x 480).
@@ -80,4 +80,13 @@ Look at when it runs:
 3. Join in progress: names, colours, waypoints and the current task are right at once. Two players press the same character together: one gets it, the other reads why not.
 4. Pull a guest's cable: "lost the line" with the countdown, the place on the map stays, coming back does not ask for a character again.
 5. Kicked, or the host ends the game: title page with the reason.
-6. Ease: letters at 160, subtitles at 200, strong contrast, colour sight, signs for sounds, one hand on the keyboard with everything on "press".
+6. Reading and seeing: letters at 160, subtitles Large, strong contrast, colour sight, signs for sounds, one hand on the keyboard with everything on "press".
+
+## Words and room (part of every new page)
+- Every label, hint and message follows "Clear before everything" in docs/DIALOGUE.md: a whole sentence that says what to do and with which key.
+- `Sheet` makes a page smaller when the screen has no room for it. The interface always has 1080 units of height: 1663 wide on a MacBook (1512x982), 1920 wide at 2560x1440. Words on a page are never smaller than 13 points.
+- `KeyHint` of Back, Page before and Next page can be clicked. Back is shown as Esc on a keyboard.
+- Colour never says something alone: a crime has the word "(crime)", a deadly hit has a ring, a low bar has words beside it.
+- Default keys that differ from older notes: weapon wheel Tab, other character O, photograph P. Caps Lock cannot be held on a Mac.
+- Subtitles: `subtitles.letters` 0 small, 1 medium, 2 large. They move up while a question is on the screen.
+- Not seen on a screen yet: all of this section. Look first at the title, the pause page and the settings at 1512x982, and at a subtitle while driving.

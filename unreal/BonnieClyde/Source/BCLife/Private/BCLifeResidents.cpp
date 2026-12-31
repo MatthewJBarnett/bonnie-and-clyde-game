@@ -85,7 +85,8 @@ namespace
 
 bool UBCLifeSubsystem::IsOpen(const FBCGate& Gate) const
 {
-	return Gate.IsOpen(FMath::FloorToInt32(Now() / 24.f), MissionsDone);
+	const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+	return Gate.IsOpen(Calendar ? Calendar->GetDateDay() : 0, MissionsDone);
 }
 
 bool UBCLifeSubsystem::IsHere(const FBCResidentState& Resident) const

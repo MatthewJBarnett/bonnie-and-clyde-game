@@ -79811,7 +79811,7 @@
       "name": "Gus Halloran",
       "at": {
        "loc": "dallas_station",
-       "dx": -6,
+       "dx": -2,
        "dz": 18,
        "side": "front"
       },
@@ -80705,8 +80705,8 @@
       "prop": "barrel",
       "at": {
        "loc": "radio_mast",
-       "dx": 4,
-       "dz": -5,
+       "dx": 3,
+       "dz": -4,
        "layer": "cellar",
        "indoor": true
       }
@@ -83154,8 +83154,8 @@
     "objective": "One of you holds the lamp. One of you pulls",
     "at": {
      "loc": "commerce_mine",
-     "dx": -22,
-     "dz": -16,
+     "dx": -16,
+     "dz": -11,
      "layer": "tunnel",
      "indoor": true
     },
@@ -83357,8 +83357,8 @@
       "name": "Big Stan Kowalski",
       "at": {
        "loc": "commerce_mine",
-       "dx": 22,
-       "dz": 22
+       "dx": 14,
+       "dz": 18
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -84114,9 +84114,9 @@
     "seconds": 25,
     "at": {
      "loc": "dallas_market",
-     "dx": -10,
-     "dz": -20,
-     "layer": "drain"
+     "dx": 0,
+     "dz": -15,
+     "side": "back"
     },
     "spawn": [
      {
@@ -84126,9 +84126,9 @@
       "name": "Gadsby's man",
       "at": {
        "loc": "dallas_market",
-       "dx": -4,
-       "dz": -16,
-       "layer": "drain"
+       "dx": -5,
+       "dz": -17,
+       "side": "back"
       },
       "behavior": "guard",
       "weapon": "bat",
@@ -84142,9 +84142,9 @@
       "name": "Gadsby's man",
       "at": {
        "loc": "dallas_market",
-       "dx": -14,
-       "dz": -12,
-       "layer": "drain"
+       "dx": 5,
+       "dz": -18,
+       "side": "back"
       },
       "behavior": "guard",
       "weapon": "bat",
@@ -84983,12 +84983,11 @@
    },
    {
     "type": "interact",
-    "objective": "The bell fell through the floor. Lift it together",
+    "objective": "The bell lies in what is left of the church floor. Lift it together",
     "at": {
      "loc": "ghost_town",
      "dx": -4,
-     "dz": -34,
-     "layer": "cellar"
+     "dz": -34
     },
     "prompt": "Lift the fallen bell",
     "hold": 7,
@@ -85954,13 +85953,13 @@
    },
    {
     "type": "rescue",
-    "objective": "Take the body out through the laundry and into the storm drain, before the morning staff comes",
+    "objective": "Take the body out through the laundry and into the alley, before the morning staff comes",
     "key": "loomis",
     "at": {
      "loc": "dallas_hotel",
-     "dx": 10,
-     "dz": 30,
-     "layer": "drain"
+     "dx": 0,
+     "dz": -17,
+     "side": "back"
     },
     "spawn": [
      {
@@ -113200,8 +113199,9 @@
     "at": {
      "loc": "kilgore_bank",
      "dx": 0,
-     "dz": 26,
-     "side": "front"
+     "dz": 22,
+     "side": "road",
+     "snap": "road"
     },
     "radius": 10,
     "checkpoint": true,
@@ -113213,9 +113213,10 @@
       "name": "Maximilian Orr, director",
       "at": {
        "loc": "kilgore_bank",
-       "dx": -3,
-       "dz": 24,
-       "side": "front"
+       "dx": 4,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "work",
       "faction": "civilian",
@@ -113228,9 +113229,10 @@
       "name": "First Bandit",
       "at": {
        "loc": "kilgore_bank",
-       "dx": 3,
-       "dz": 25,
-       "side": "front"
+       "dx": -4,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -113242,9 +113244,10 @@
       "prop": "crate",
       "at": {
        "loc": "kilgore_bank",
-       "dx": -5,
-       "dz": 26,
-       "side": "front"
+       "dx": 7,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       }
      },
      {
@@ -113270,9 +113273,10 @@
       "name": "Bank guard",
       "at": {
        "loc": "kilgore_bank",
-       "dx": -1,
-       "dz": 16,
-       "side": "front"
+       "dx": 1,
+       "dz": 25,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -113366,9 +113370,10 @@
       "item": "registered_mail",
       "at": {
        "loc": "kilgore_bank",
-       "dx": -5,
-       "dz": 26,
-       "side": "front"
+       "dx": 8,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       },
       "label": "Film magazine, empty",
       "quest": true
@@ -113392,9 +113397,10 @@
       "item": "registered_mail",
       "at": {
        "loc": "kilgore_bank",
-       "dx": 5,
-       "dz": 26,
-       "side": "front"
+       "dx": -6,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       },
       "label": "\"Oil and Bullets\", 1 page",
       "quest": true
@@ -113550,8 +113556,9 @@
       "at": {
        "loc": "kilgore_bank",
        "dx": 0,
-       "dz": 20,
-       "side": "front"
+       "dz": 24,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "hostile",
       "weapon": "revolver",
@@ -113616,9 +113623,10 @@
       "name": "Bandit",
       "at": {
        "loc": "kilgore_bank",
-       "dx": 0,
+       "dx": 2,
        "dz": 22,
-       "side": "front"
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "hostile",
       "weapon": "bat",
@@ -115080,7 +115088,7 @@
     "test": "vehicleHealth>70"
    }
   ],
-  "epilogue": "The barge is still tied up under the Wellington Bridge. Boys from both sides of the tracks practice boxing on it.",
+  "epilogue": "There is still a square of canvas nailed to the middle of the Wellington Bridge. On Sundays boys from both sides of the tracks practice boxing on it.",
   "stages": [
    {
     "type": "dialogue",
@@ -115108,7 +115116,7 @@
      ],
      [
       "knuckles_doyle",
-      "The river is the border between Texas and Oklahoma, and neither sheriff thinks it belongs to him. So I'm going to put a boxing ring on a barge in the middle. I'll pay you two hundred dollars to bring it there by dark."
+      "The river is the border between Texas and Oklahoma, and neither sheriff thinks it belongs to him. So I'm going to put a boxing ring in the middle of the bridge. I'll pay you two hundred dollars to bring it there by dark."
      ]
     ],
     "checkpoint": true,
@@ -115179,7 +115187,7 @@
       "name": "Gus Halloran",
       "at": {
        "loc": "dallas_station",
-       "dx": -5,
+       "dx": 1,
        "dz": 18,
        "side": "front"
       },
@@ -115256,11 +115264,13 @@
    },
    {
     "type": "interact",
-    "objective": "Carry the ropes, posts and lamps onto the barge",
+    "objective": "Carry the ropes, posts and lamps to the middle of the bridge",
     "at": {
      "loc": "red_river_bridge",
-     "dx": 14,
-     "dz": 18
+     "dx": 0,
+     "dz": 22,
+     "side": "road",
+     "snap": "road"
     },
     "prompt": "Set up the ring",
     "hold": 6,
@@ -115273,8 +115283,10 @@
       "prop": "crate",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 14,
-       "dz": 20
+       "dx": 1,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       }
      },
      {
@@ -115285,8 +115297,10 @@
       "name": "Knuckles Doyle",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 10,
-       "dz": 16
+       "dx": -2,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -115299,8 +115313,10 @@
       "name": "Irish Eddie Corrigan",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 20,
-       "dz": 18
+       "dx": 5,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -115313,8 +115329,10 @@
       "name": "Lucky Morrow, manager",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 22,
-       "dz": 15
+       "dx": 7,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -115327,13 +115345,15 @@
       "name": "Fight fan",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 2,
-       "dz": 26
+       "dx": -12,
+       "dz": 22,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
       "count": 8,
-      "spread": 9
+      "spread": 5
      },
      {
       "key": "solomon",
@@ -115342,8 +115362,10 @@
       "name": "Solomon Reese",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 12,
-       "dz": 22
+       "dx": -5,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -115353,7 +115375,7 @@
     "say": [
      [
       "knuckles_doyle",
-      "A man asked me where the white people have to stand. I told him it's a barge, and he can stand where he likes."
+      "A man asked me where the white people have to stand. I told him it's a bridge, and he can stand where he likes."
      ]
     ]
    },
@@ -115371,8 +115393,10 @@
       "item": "registered_mail",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 21,
-       "dz": 19
+       "dx": 6,
+       "dz": 23,
+       "side": "road",
+       "snap": "road"
       },
       "label": "Eddie's left glove. It is too heavy",
       "quest": true
@@ -115383,8 +115407,10 @@
       "item": "registered_mail",
       "at": {
        "loc": "red_river_bridge",
-       "dx": 12,
-       "dz": 23
+       "dx": -6,
+       "dz": 21,
+       "side": "road",
+       "snap": "road"
       },
       "label": "Reese's water. It smells of medicine",
       "quest": true
@@ -115472,8 +115498,10 @@
     "item": "laudanum",
     "at": {
      "loc": "red_river_bridge",
-     "dx": 22,
-     "dz": 16
+     "dx": 8,
+     "dz": 21,
+     "side": "road",
+     "snap": "road"
     },
     "say": [
      [
@@ -115518,7 +115546,7 @@
    },
    {
     "type": "defend",
-    "objective": "Morrow's friends have bet on Eddie, and they are on the bridge with rifles. Stop them",
+    "objective": "Morrow's friends have bet on Eddie, and they are coming from both ends of the bridge with rifles. Stop them",
     "at": {
      "loc": "red_river_bridge",
      "dx": 0,
@@ -115692,7 +115720,7 @@
      ],
      [
       "Oklahoma sheriff",
-      "This is Texas water! It's your job to arrest them!"
+      "This half of the bridge is Texas! It's your job to arrest them!"
      ],
      [
       "Texas sheriff",
@@ -115700,7 +115728,7 @@
      ],
      [
       "Oklahoma sheriff",
-      "I'm not going to swim out there!"
+      "Not this end of it, it doesn't!"
      ]
     ]
    },

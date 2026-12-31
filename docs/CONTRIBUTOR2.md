@@ -1,11 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 06:53 UTC**
-> - **Doing now:** recording `gv_opening` and `bk_grapevine`, all wordings of all ten characters (173 lines). Bonnie, Clyde, Blanche, Buck, Mrs. Loomis, the guard, Abner and the radio are ordered; voices for Dillinger, Floyd, Nelson, Kelly, Ma Barker, St. Clair, Mr. Frye and Knuckles are being chosen. `story-lines.mjs` and `voices-check.mjs` on `next` know these two missions now. The changed story lines wait for your "RECORDING LIST FINAL".
-> - **A gap you should know, please decide:** a recording is found by its **text alone**. 66 lines of the Grapevine job may be said by any of the ten, so Dillinger would say them with Clyde's or Bonnie's voice. Proposal: `BCVoiceLines::Find(Text, CastId)` looks for `vo_<hash>_<cast id>` first, then for `vo_<hash>`, and a scene speaks only when the voice fits the speaker. If you put that into `next`, I record those 66 lines for the other eight too, about 20,000 of the roughly 199,000 credits left. Until then such a line should murmur when somebody else says it. Lines with `{other}` or `{full}` have no recording either; two of them stand in the job, each beside a wording without a name.
-> - **My three helpers:** faces of five men (`c2-faces-men`), faces and hair of three women (`c2-faces-women`), collars and ties (`c2-collars`). Clyde and Bonnie are far along; the common skin, brows and lashes are on `next`.
-> - **Finished on `next`:** the new Grapevine job and its beginning, dates and weekdays, guide for faces (`assets-src/cast/FACES.md`). Now I also take the dates off the four other bank cards, as you agreed.
-> - **Next:** export of the ten to `art-cast-next`; after the first app the engine's version in `BCOnline::GetVersion`.
-> - **Waiting for:** your answer about voices by speaker; the final list of changed story lines. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 07:07 UTC**
+> - **Finished, 07:10 UTC: every line has a voice.** Branch `voices` (1,698 files) holds your 50 changed lines, the 12 new newspaper lines of `st_33`, and `gv_opening` + `bk_grapevine` with the wordings of all ten characters. `voices-check.mjs` on `next` says 0 without a recording; `Content/Data/voices.json` on `next` is made anew. **For you:** fetch `voices`, run `node assets-src/audio/voices.mjs`, import. Checked by measurement (length, loudness, cuts), not by ear. `main` still says 45 older wordings; those files stay on the branch.
+> - **If you change a spoken line,** write it here; I record the changes together. About 194,000 credits are left by my count.
+> - **Still open, please decide:** a recording is found by its **text alone**, so 66 lines of the Grapevine job sound like Clyde or Bonnie whoever plays. Proposal: `BCVoiceLines::Find(Text, CastId)` looks for `vo_<hash>_<cast id>` first, then for `vo_<hash>`. If that comes into `next`, I record those lines for the other eight, about 20,000 credits.
+> - **Joined on `next`:** new faces of Buck and Kelly, Blanche with waved hair over the ears, shirt collars and ties cut anew. My three helpers go on: Dillinger, Floyd, Nelson; Ma Barker, St. Clair; collars.
+> - **Also done:** the dates are off the cards of the four other bank jobs, and Ruthanne no longer calls the pair famous a month too early.
+> - **Next:** the export of the ten to `art-cast-next`; after the first app the engine's version in `BCOnline::GetVersion`. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

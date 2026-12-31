@@ -44,7 +44,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    ['pay','"I bought him that pie, Sergeant."','paid_pie',{st_kind_waitress:true},{money:-0.15,sympathy:2}],
    ['spill','Spill coffee on the sergeant, so that the man can run away','spilled',{st_kind_waitress:true,st_spilled_coffee:true},{sympathy:2}],
    ['write','Say nothing, and write about it on your order pad','wrote',{st_order_pad:true},{sympathy:-1}]]),
-  label('paid_pie'),use('@dunning','Pour the sergeant\'s coffee','Take Sergeant Dunning his coffee',{hold:1.2,say:`dunning: That was good of you, Miss Parker. I know that you don't earn much.
+  label('paid_pie'),use('@dunning','Pour the sergeant\'s coffee','Take Sergeant Dunning his coffee',{hold:1.2,say:`dunning: That was good of you, Miss Parker. I know you don't earn much.
    dunning: Please go home before dark tonight. Two girls were robbed on the bridge this week.`}),jump('shift'),
   label('spilled'),use('@dunning','Help him dry off','Say sorry to Sergeant Dunning',{hold:3,say:`bonnie: I'm so sorry, Sergeant. The pot slipped.
    dunning: I think you did that so he could get away, Miss Parker. I won't arrest anybody over a slice of pie.
@@ -209,7 +209,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_goo
   cut('',[
    shot('dallas_station',[-16,3,22],'dallas_station',4,'',{to:[10,0,0]}),
    shot('@bonnie',[.6,1.5,1.4],'@bonnie',6,`emma: Bonnie, why are you sitting outside in the rain?
-    bonnie: I'm listening to the train, Mama. The radio says that Clyde has escaped.
+    bonnie: I'm listening to the train, Mama. The radio says Clyde has escaped.
     emma: Did you have something to do with it?
     bonnie: Yes, Mama. He might be on that train.`,{near:'parker_house',fov:30,to:[0,0,-.3]})],{music:'sorrow',swap:'bonnie',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,1),'emma_parker')],place:[act('bonnie',F('parker_house',1,2),null,'sit')]})],
  rewards:{money:0,sympathy:0,fame:3,items:{lockpick:1},unlock:{flags:{st_broke_jail:true}}},medals:[{id:'ghost',text:'Never be seen',test:'stealth'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
@@ -221,7 +221,7 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
  setup:{hour:15,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
  stages:[
   cut('1 March 1932',[
-   shot('barrow_station',[-18,3,26],'barrow_station',5,`cumie: You've been home for four weeks, Clyde, and I still wake up afraid that you're back in prison.`,{to:[8,0,-8]}),
+   shot('barrow_station',[-18,3,26],'barrow_station',5,`cumie: You've been home for four weeks, Clyde, and I still wake up afraid you're back in prison.`,{to:[8,0,-8]}),
    shot('@clyde',[1,1.5,2.2],'@clyde',4,`cumie: They cut off two of your toes in there, with an axe.
     clyde: I asked another prisoner to do that, Mama.
     clyde: The guards worked us half to death in the cotton fields, and I had to get out of them. Six days later they let me go anyway.`,{near:'barrow_station',fov:33}),
@@ -310,7 +310,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    lantern_1: There's a girl down there! She has no shoes on!`)]],[talk(`bonnie: Please, ma'am, don't tell them that I'm here.
    Deacon's wife: They'll be back in a minute with sticks and dogs, child. They'll find you anyway.
    bonnie: I'm waiting for somebody. He said he would come back for me.
-   Deacon's wife: If you come out with me now, I'll see that nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
+   Deacon's wife: If you come out with me now, I'll make sure nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
   pick('The men are searching the field. If Clyde comes back for you now, they will catch him too.',[
    ['wait','Go with the woman, and hope that Clyde sees it from the field','',{st_looked_back:true}],
    ['call','Shout, "Go home!", as if you were calling a dog, so that Clyde knows he must not come','',{st_called_him_off:true},{sympathy:1}]]),
@@ -328,7 +328,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   talk(`raymond: An old couple called Priddy have a store in Grapevine. They keep all their money in a safe, and there's jewelry too.
    clyde: I know Mr. Priddy, Raymond. I've been in his store, and he knows my brother Buck.
    raymond: Then buy something there before he closes, and find out where the safe is. Tonight you stay in the car, so that he doesn't recognise you.
-    raymond: Frankie and I will knock after closing time and say that we need guitar strings.
+    raymond: Frankie and I will knock after closing time and say we need guitar strings.
    clyde: I don't want anybody to get hurt.
    raymond: Nobody will. He's an old man. He'll open the safe, and we'll leave.`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Clause',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
   st('enter',{vehicle:'wait_car',objective:'Get behind the wheel'}),
@@ -377,7 +377,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   ...branch([['st_kind_waitress',talk(`Man by the fire: Bonnie Parker once gave me coffee at Marco's Cafe, and helped me when a policeman caught me stealing. So I'll tell you something.
    Man by the fire: There are police cars waiting for you on the bridge. Go home along the river.`)]],[st('sneak',{at:R('west_dallas_scrap',-20,4),inVehicle:true,radius:10,detectors:['viaduct_a','viaduct_b'],objective:'Drive home to West Dallas. The police are watching the roads',failIf:[{detected:true}],onFail:{flags:{st_river_home:true}},spawn:[ped('viaduct_a','deputy',on('hoover_camp','west_dallas_scrap',.6),{name:'Deputy',behavior:'guard',faction:'civilian'}),ped('viaduct_b','deputy',R('west_dallas_scrap',-45,4),{name:'Deputy',behavior:'guard',faction:'civilian'})]}),...branch([['st_river_home',go(R('west_dallas_scrap',-6,6),'The police have seen your car. Leave it, and go home on foot along the river',{onFoot:true,music:'sorrow'})]])]),
   use('west_dallas_scrap','Throw the pistols into the metal crusher','Get rid of the pistols at the scrapyard',{hold:3,music:'sorrow',spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: Put them in there, Clyde. The machine will flatten them, and I won't tell anybody that you were here.`}),
-  cut('',[shot('barrow_station',[4,1.6,7],'@cumie',6,`cumie: Mrs. Priddy has picked out your photograph, Clyde. The police say that you robbed the store. It was on the radio.
+  cut('',[shot('barrow_station',[4,1.6,7],'@cumie',6,`cumie: Mrs. Priddy has picked out your photograph, Clyde. The police say you robbed the store. It was on the radio.
     clyde: I was in the car, Mama. I didn't shoot him.
     cumie: I believe you, son. But the police won't.`,{fov:32,to:[-1,0,-1]}),
    shot('@clyde',[-.7,1.5,1.4],'@clyde',5,`clyde: For a murder in a robbery, they send everybody to the electric chair, even the driver.
@@ -403,9 +403,9 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
    ['silent','"I couldn\'t see who they were. It was dark, and I didn\'t have my glasses."','',{st_jury_wit:true}],
    ['true','"No, sir. I wanted to go."','',{st_jury_true:true},{sympathy:3}]]),
   ...branch([['st_jury_true',talk(`Foreman of the jury: You could go to prison for an answer like that, Miss Parker. But nobody saw you steal anything.
-   Foreman of the jury: Then there will be no trial, and you can go home. Stay away from those men.`)],['st_jury_lied',talk(`Foreman of the jury: Don't cry, Miss Parker. We don't believe that you're a criminal. There will be no trial, and you can go home.`)]],[talk(`Foreman of the jury: You can't tell us who they were, so we have no reason to keep you, Miss Parker. There will be no trial, and you can go home.`)]),
-  go(R('parker_house',-24),'You are free. Walk home to your mother\'s house',{checkpoint:true,music:'sorrow',say:`bonnie: I'm angry with Clyde. He promised to come back for me that night, and he didn't. If he comes to see me, I'll tell him that it's over.`,spawn:[ped('post_a','deputy',F('parker_house',-9,13),{name:'Deputy on a post',faction:'civilian',behavior:'sit',essential:true}),ped('post_b','deputy',F('parker_house',10,14),{name:'Deputy on the next post',faction:'civilian',behavior:'sit',essential:true}),ped('post_c','deputy',B('parker_house',9,8),{name:'Deputy by the hen house',faction:'civilian',behavior:'guard',essential:true}),ped('bean_clyde','clyde',B('parker_house',-16,34),{name:'Clyde Barrow',behavior:'cower',essential:true}),who('emma','Emma Parker','woman_town',F('parker_house',1,3),'emma_parker')]}),
-  talk(`emma: Don't turn round, Bonnie. There are fourteen policemen around our house. They think that Clyde will come to see you today.
+   Foreman of the jury: Then there will be no trial, and you can go home. Stay away from those men.`)],['st_jury_lied',talk(`Foreman of the jury: Don't cry, Miss Parker. We don't believe you're a criminal. There will be no trial, and you can go home.`)]],[talk(`Foreman of the jury: You can't tell us who they were, so we have no reason to keep you, Miss Parker. There will be no trial, and you can go home.`)]),
+  go(R('parker_house',-24),'You are free. Walk home to your mother\'s house',{checkpoint:true,music:'sorrow',say:`bonnie: I'm angry with Clyde. He promised to come back for me that night, and he didn't. If he comes to see me, I'll tell him it's over.`,spawn:[ped('post_a','deputy',F('parker_house',-9,13),{name:'Deputy on a post',faction:'civilian',behavior:'sit',essential:true}),ped('post_b','deputy',F('parker_house',10,14),{name:'Deputy on the next post',faction:'civilian',behavior:'sit',essential:true}),ped('post_c','deputy',B('parker_house',9,8),{name:'Deputy by the hen house',faction:'civilian',behavior:'guard',essential:true}),ped('bean_clyde','clyde',B('parker_house',-16,34),{name:'Clyde Barrow',behavior:'cower',essential:true}),who('emma','Emma Parker','woman_town',F('parker_house',1,3),'emma_parker')]}),
+  talk(`emma: Don't turn round, Bonnie. There are fourteen policemen around our house. They think Clyde will come to see you today.
    bonnie: He wouldn't be so stupid.
    emma: He is here already. He came last night, and he's lying in our neighbour's bean field. I can see his hat from the kitchen window.
    bonnie: They'll shoot him if they find him, Mama!`,{with:'emma'}),
@@ -426,12 +426,12 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
   use(B('parker_house',-7,15),'Peg out the second line','Hang up more sheets, nearer to the house. Clyde is walking along behind them',{hold:2,say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),
   label('cross'),
-  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry that I-
+  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
    bonnie: Not now, Clyde. Go inside.`}),
   ...branch([['st_beans_again',[talk(`post_c: There's a hat in that bean field! Is there somebody in there?
    emma: That's only the scarecrow, Officer!`),go(B('parker_house',-15,32),'Clyde is hiding in the beans again. Take the basket and go to him, as if you were picking beans',{onFoot:true,radius:4,say:`bonnie: I'm only picking beans for supper, Officer!`})]]]),
   cut('',[shot('parker_house',[7,1.7,10],'@bean_clyde',6,`clyde: I tried to come back for you that night, Bonnie, but there were too many of them.
-    bonnie: I sat in that jail for eight weeks and thought that you had forgotten me.
+    bonnie: I sat in that jail for eight weeks and thought you had forgotten me.
     clyde: I went to the jail three times, to find a way to get you out. I couldn't.
     clyde: I'm sorry, Bonnie. I'll never leave you behind again.
     bonnie: I wanted to tell you that it's over between us. But I can't.
@@ -504,7 +504,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
     bonnie: I'm coming with you.
     clyde: I'll never have a garage now, Bonnie. We'll be running from the police for as long as we live.
     bonnie: I know. I'm still coming with you.`,{near:'parker_house',fov:32}),
-   shot('parker_house',[-12,4,20],'@emma',6,`emma: She took her winter coat with her, and it's August. She doesn't think that she'll be back soon.`,{to:[-4,3,8],fov:40})],{music:'sorrow',place:[act('clyde',R('parker_house',4,2),'bonnie'),act('emma',F('parker_house',0,1),'bonnie')]})],
+   shot('parker_house',[-12,4,20],'@emma',6,`emma: She took her winter coat with her, and it's August. She doesn't think she'll be back soon.`,{to:[-4,3,8],fov:40})],{music:'sorrow',place:[act('clyde',R('parker_house',4,2),'bonnie'),act('emma',F('parker_house',0,1),'bonnie')]})],
  rewards:{money:10,sympathy:-8,fame:15,items:{},unlock:{flags:{st_running:true}}},medals:[{id:'nokill',text:'Fire no fatal shot',test:'noKills'},{id:'swift',text:'Finish in under fifteen minutes',test:'time<900'}],
  news:{headline:'DEPUTY KILLED AT COUNTRY DANCE',body:'Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. One of them shot him. He leaves a wife and three children.'},
  epilogue:'Clyde had not fired the shots in Grapevine or in Stringtown. The law did not care who had fired them.'}),

@@ -14,7 +14,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    shot('cole_house',[-12,2.6,17],'cole_house',5,`clyde: If we don't come tomorrow, they'll know that Ava warned us, and Henry goes to the electric chair. If we do come, they'll shoot us.
     bonnie: Hamer isn't looking for our faces, Clyde. He always asks everybody the same question. What car do they drive?`,{to:[4,0,-4],lookUp:2}),
    shot('@clyde',[.7,1.5,1.4],'@clyde',5,`bonnie: So we'll send him the car, without us in it.
-    bonnie: We'll put two straw dolls in our clothes on the seats, and let it burn and sink in the lake. Then everybody will believe that we're dead.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],
+    bonnie: We'll put two straw dolls in our clothes on the seats, and let it burn and sink in the lake. Then everybody will believe we're dead.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],
    {music:'tension',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a})],place:[act('clyde',F('cole_house',1,3),'bonnie'),act('bonnie',F('cole_house',-1,3),'clyde')]}),
   go(R('gibsland_store',-60),'For this plan you need Mr. Purvis, the undertaker. Drive to Gibsland without lights',{inVehicle:true,checkpoint:true}),
   st('sneak',{at:B('gibsland_store',4,6),radius:4,onFoot:true,limp:true,detectors:['night_a','night_b','night_c'],timeLimit:150,music:'tension',checkpoint:true,objective:'Go to Mr. Purvis\'s house behind the feed store. The three strangers on the hotel porch are policemen, and they must not see you',failIf:[{detected:true}],onFail:{flags:{st_lamp_up:true}},
@@ -44,7 +44,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
   swap('clyde'),
   st('photograph',{at:R('ambush_site',2),timeLimit:90,objective:'The policemen are hiding in the trees. Count them through the field glasses. They slap at mosquitoes, and one is smoking a cigar',music:null,onFail:{flags:{st_count_wrong:true}},spawn:[HAMER(R('ambush_site',4,14),{behavior:'guard'}),ped('bank','deputy',R('ambush_site',8,14),{name:'Man in the pines',count:5,spread:12,behavior:'guard',faction:'civilian',essential:true})],say:`bank_0: What if they don't come, Captain?
    hamer: Then we'll wait another night.
-   bank_1: They say that Bonnie Parker is a very small woman. I don't like the idea of shooting at her.
+   bank_1: They say Bonnie Parker is a very small woman. I don't like the idea of shooting at her.
    hamer: Nor do I. Be quiet now.`}),
   st('race',{checkpoints:[on('gibsland_cafe','ambush_site',.74),on('gibsland_cafe','ambush_site',.8),on('gibsland_cafe','ambush_site',.86)],laps:1,rivals:[],onFoot:true,timeLimit:75,checkpoint:true,music:'tension',objective:'Walk along the road in the ditch without being seen, and find out where the car would roll without a driver',say:`clyde: The road is straight from the big pine tree down to the truck.
     clyde: After that it goes down to the lake. The car would roll into the water by itself.
@@ -52,22 +52,22 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    clyde: Yes. Nobody will get that car out in less than a day.`}),
   jump('count','st_way_out'),jump('too_late'),
   label('count'),...branch([['st_count_wrong',talk(`bonnie: I counted five policemen.
-   clyde: Ava said that there are six.`)]],[talk(`bonnie: I counted six policemen, as Ava said. One of them hasn't moved for an hour.
+   clyde: Ava said there are six.`)]],[talk(`bonnie: I counted six policemen, as Ava said. One of them hasn't moved for an hour.
    clyde: That's Hamer.`)]),
   go('cole_house','Drive home to the Cole house',{inVehicle:true,checkpoint:true}),
   swap('bonnie'),
   st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe that you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',3,-1),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
-  ...branch([['st_gift_shoes',talk(`bonnie: The red shoes have to go into the car too. Everybody knows that Bonnie Parker would never leave them behind.
+  ...branch([['st_gift_shoes',talk(`bonnie: The red shoes have to go into the car too. Everybody knows Bonnie Parker would never leave them behind.
    clyde: You talk about her as if she were somebody else.
-   bonnie: From tomorrow on she is.`)]],[talk(`bonnie: The typewriter has to go into the car too. Everybody knows that Bonnie Parker would never leave it behind.
+   bonnie: From tomorrow on she is.`)]],[talk(`bonnie: The typewriter has to go into the car too. Everybody knows Bonnie Parker would never leave it behind.
    clyde: You talk about her as if she were somebody else.
    bonnie: From tomorrow on she is.`)]),
   pick('Everything is in the car now. Do you keep one small thing to remember your old life by?',[
    ['one_poem','Keep one poem','held',{st_held_back:true}],
    ['reed','Keep a piece of Clyde\'s saxophone','held',{st_held_back:true}],
    ['nothing','Keep nothing, and close the car door','shut',{}]]),
-  label('held'),talk(`clyde: Hamer has written down everything we own, Bonnie. If one thing is missing, he'll know that we're alive.
-   bonnie: It's only one small thing, Clyde. It's all that I'd have left.`),
+  label('held'),talk(`clyde: Hamer has written down everything we own, Bonnie. If one thing is missing, he'll know we're alive.
+   bonnie: It's only one small thing, Clyde. It's all I'd have left.`),
   pick('Clyde is holding the car door open. If you keep it, the plan will not work.',[
    ['back','Put it into the car','shut',{st_held_back:false}],
    ['keep','"No, Clyde. I can\'t give up everything that I am."','cannot',{...LOST}]]),
@@ -80,7 +80,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
   jump('end'),
   label('too_late'),
   talk(`clyde: There are men with lamps over there! Get down, Bonnie!
-   clyde: They've seen us, Bonnie. By tomorrow Hamer will know that somebody was here, and he'll expect a trick. The plan won't work any more.
+   clyde: They've seen us, Bonnie. By tomorrow Hamer will know somebody was here, and he'll expect a trick. The plan won't work any more.
    clyde: We'll drive to Sailes on Wednesday and look for Henry. Maybe Ava was wrong.`,{music:'sorrow'}),
   label('end')],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{st_tuesday:true}}},medals:[{id:'none',text:'Do not hurt anybody',test:'noKills'}],
@@ -153,7 +153,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
   st('rescue',{key:'bonnie',at:'bayou_camp',onFoot:true,timeLimit:420,checkpoint:true,music:'sorrow',objective:'Bonnie cannot walk through the water. Carry her two miles through the swamp to the camp. Do not take anything that slows you down',failMessage:'The police have brought dogs to the lake, and they have found you.',say:`clyde: It's not far now, Bonnie. Then we'll be in Odessa's truck.
    bonnie: Did you leave your shoes in the car, as we planned?
    clyde: Yes. They're next to the pedals. I'm only wearing socks.
-   bonnie: Hamer will think that you were wearing them.`}),
+   bonnie: Hamer will think you were wearing them.`}),
   st('survive',{seconds:45,objective:'Hide under the choir robes on Odessa\'s truck. The police have stopped it. Do not move',music:null,checkpoint:true,failIf:[{distance:{key:'odessa',m:9}}],failMessage:'The police have found you under the robes.',teleport:'bayou_camp',spawn:[who('odessa','Sister Odessa','woman_town',R('bayou_camp',4,3),'sister_odessa'),who('kern','Sheriff Amos Kern','deputy',R('bayou_camp',7,3),'amos_kern',{faction:'civilian'}),parked('choir_truck','truck_flatbed','bayou_camp',3,{color:0x2f4a3a,locked:true})],say:`kern: You have to take another road, Sister. There's been a shooting, and the car is in the lake. You don't want to see that.
    odessa: Did they suffer, Sheriff?
    kern: No. It took sixteen seconds. I saw them having breakfast this morning, and now they're dead. I can't stop thinking about it.
@@ -168,7 +168,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    shot('@hamer_e',[.7,1.6,1.5],'@hamer_e',7,`kern_e: We've got some things out of the lake, Captain. A saxophone, a burned notebook, and a pair of Clyde's shoes. They were next to the pedals.
     hamer_e: Were the shoes tied?
     kern_e: Yes, they were. Why do you ask?
-    hamer_e: It's not important. But people told me that he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',1,4),'amos_kern',{faction:'civilian'})]}),
+    hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',1,4),'amos_kern',{faction:'civilian'})]}),
   use(R('gibsland_church',-30,3),'Choose a new name','You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names',{hold:3,grade:'color',teleport:R('gibsland_church',-32,4),music:'sorrow',onDone:{flags:{st_ford_gone:true}},say:`bonnie: Who are we now, Clyde?
    clyde: I don't know yet. We'll need new names.
    bonnie: Then for today we're nobody. And nobody is looking for us.`}),
@@ -189,7 +189,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
  setup:{hour:15,weather:'heat',heat:0,character:'bonnie',disarm:true,teleport:'hoover_camp'},
  stages:[
   cut('26 May 1934',[
-   shot('hoover_camp',[-12,2.4,18],'hoover_camp',5,`Newsboy: Bonnie and Clyde are dead! The undertaker says that they're not fit to be seen! Buy a picture of Bonnie with her cigar!`,{to:[4,0,-4]}),
+   shot('hoover_camp',[-12,2.4,18],'hoover_camp',5,`Newsboy: Bonnie and Clyde are dead! The undertaker says they're not fit to be seen! Buy a picture of Bonnie with her cigar!`,{to:[4,0,-4]}),
    shot('@pie_man',[.9,1.5,1.7],'@pie_man',7,`pie_man: I know which train you need. It leaves at ten past five behind the train station.
     pie_man: The tracks are bad there, so it has to go slowly, and you can jump on.
     pie_man: You don't remember me, miss, do you? You once gave me coffee at Marco's Cafe, and stopped a policeman from arresting me.
@@ -200,7 +200,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
     pie_man: But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more.
    bonnie: Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home.
    clyde: Then we won't go into the house. We'll walk past it, and we won't stop.
-   bonnie: But Mama thinks that I'm dead! She has to know that we're alive.
+   bonnie: But Mama thinks I'm dead! She has to know we're alive.
     bonnie: If I put a pot of red beans at her door, she'll understand. That was our signal.`),
   st('collect',{keys:['beans_pot'],objective:'Neighbours are bringing food to Emma\'s house today. Take the pot of beans'}),
   st('sneak',{at:B('parker_house',3,5),radius:3.5,onFoot:true,detectors:['st_det','st_opal','st_teller'],timeLimit:260,checkpoint:true,music:'tension',objective:'Put the pot on the back step of Emma\'s house without being seen. Do not knock, and do not look through the window',failIf:[{detected:true}],failMessage:'Somebody has recognised the way you walk.',
@@ -209,7 +209,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
   st('race',{checkpoints:[R('parker_house',44,4),R('parker_house',24,5)],laps:1,rivals:[],onFoot:true,limp:false,timeLimit:80,checkpoint:true,objective:'Walk into the street among the people. Hamer is looking for a couple, and for a woman who limps. So walk apart from each other, and do not limp',failMessage:'Hamer has recognised you, and he is getting out of his car.',spawn:[HAMER(R('parker_house',6,-5),{behavior:'sit'}),parked('gray_car','ford_v8_sedan','parker_house',4,{color:0x6d7072,left:true,locked:true}),ped('hawker','man_town',R('parker_house',30,6),{name:'Man selling pieces of a car',behavior:'work',essential:true}),who('dunning','Sgt. Walt Dunning','deputy',R('parker_house',18,2),'walt_dunning',{behavior:'work',faction:'civilian'})],say:`hawker: Glass from Bonnie and Clyde's car! Only ten cents! There's real blood on it, miss!`}),
   talk(`dunning: Please don't stand in the road, everybody. Please...
    dunning: Miss Parker? Go home before... You should go home before dark, miss.
-   dunning: No, I'm sorry. I thought that you were somebody I used to know. She's dead. Please walk on, miss.`,{with:'dunning'}),
+   dunning: No, I'm sorry. I thought you were somebody I used to know. She's dead. Please walk on, miss.`,{with:'dunning'}),
   pick('Emma is standing in front of her house. Bonnie is only ten steps away from her, and Hamer is watching. If Bonnie looks at her mother, he will know who she is.',[
    ['turn','Look at your mother','turned',{st_turned_head:true,st_story_complete:true}],
    ['walk','Walk','walked',{st_walked_past:true}]],{timeLimit:12,music:null}),
@@ -222,11 +222,11 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
    Somebody come to look: Why is she shouting about beans? Today of all days! The poor woman has gone mad.
    emma: Yes! Yes, Cumie! Cook red beans!`}),
   cut('',[
-   shot('@hamer',[1,1.5,1.9],'@hamer',7,`Somebody come to look: Did you think that they'd come here, Captain? They're dead, aren't they?
+   shot('@hamer',[1,1.5,1.9],'@hamer',7,`Somebody come to look: Did you think they'd come here, Captain? They're dead, aren't they?
     hamer: They always came home to their mothers. If they were alive, they'd come today.
     hamer: If they don't come, they're dead, and I can go home.`,{near:'parker_house',fov:28,to:[0,0,-.25]}),
    shot('@clyde',[.7,1.5,1.4],'@bonnie',6,`clyde: Don't turn round, Bonnie.
-    bonnie: I won't. But that's Mama's voice, Clyde. She knows that we're alive.
+    bonnie: I won't. But that's Mama's voice, Clyde. She knows we're alive.
     bonnie: I'll never see her again.`,{near:'dallas_boxing',fov:28})],{music:'sorrow',teleport:'dallas_boxing'}),
   go(F('dallas_station',18,30),'Jump on the train behind the station. It goes slowly where the tracks are bad',{onFoot:true,radius:7,timeLimit:150,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,failMessage:'You have missed the train, and the police are watching the next one.',say:`clyde: Give me your hand, Bonnie!`}),
   cut('',[shot('dallas_station',[-16,3,22],'dallas_station',6,`bonnie: Where does this train go, Clyde?
@@ -258,7 +258,7 @@ mission(C,'st_37_two_cups','Two Cups','Another spring','st_36_red_beans_again',{
   use('@trooper','Pour him some coffee','Serve the policeman',{hold:1.2,say:`trooper: You look like somebody I've seen in a picture, ma'am. Have you ever been in the movies?
    bonnie: No, Officer. I've always been a waitress.`}),
   talk(`Radio announcer: It's thirteen years ago this week that the criminals Bonnie and Clyde were shot dead by the police in Louisiana.
-   salesman: My wife's brother saw that car. He says that Bonnie Parker smoked big black cigars, and that she laughed when she killed somebody.
+   salesman: My wife's brother saw that car. He says Bonnie Parker smoked big black cigars, and that she laughed when she killed somebody.
    trooper: Is that true?
    salesman: Everybody knows it! You're about the same age as she was, ma'am. Do you remember her?`,{with:'salesman'}),
   pick('The man is wrong about Bonnie Parker. But if she says so, he will ask her how she knows.',[
@@ -285,12 +285,12 @@ mission(C,'st_37_two_cups','Two Cups','Another spring','st_36_red_beans_again',{
   go(F('state_line_store',14,8),'Bring Clyde his coffee. He is repairing a car in the garage',{onFoot:true,music:'romance',spawn:[parked('old_truck','ford_model_t','state_line_store',14,{locked:true}),q('leaf','groceries',F('state_line_store',10,14),'Look at the lettuce on the gatepost')]}),
   talk(`clyde: What were they talking about on the radio?
    bonnie: About Bonnie and Clyde. It's thirteen years ago this week.
-   clyde: Do they still say that you smoked cigars?
-   bonnie: Yes. And I wasn't allowed to say that it isn't true.`),
+   clyde: Do they still say you smoked cigars?
+   bonnie: Yes. And I wasn't allowed to say it isn't true.`),
   st('collect',{keys:['leaf'],objective:'Somebody has put something on the gatepost. Go and look',music:null}),
   talk(`clyde: That's a head of lettuce. Who would leave that here?
-   bonnie: Hamer did that once, Clyde. Do you remember? He knew that we had a rabbit.
-   clyde: Hamer? Then he knows that we're alive!
+   bonnie: Hamer did that once, Clyde. Do you remember? He knew we had a rabbit.
+   clyde: Hamer? Then he knows we're alive!
    bonnie: I think he has known it for a long time. He must be an old man now.
    clyde: Then why hasn't he told anybody?
    bonnie: They hired him to stop us, and we stopped. I think that was enough for him.

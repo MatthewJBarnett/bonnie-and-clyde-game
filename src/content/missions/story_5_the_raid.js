@@ -31,9 +31,9 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
   st('sneak',{at:R('eastham_culvert',-80),inVehicle:true,detectors:['kennel'],objective:'Hide the sedan near the prison farm. Then practise the escape route twice'}),
   st('race',{checkpoints:way('eastham_farm','huntsville_diner',[.2,.4,.6,.8,.97]),laps:1,rivals:[],timeLimit:120,objective:'Drive the escape route in the dark in less than one hundred and twenty seconds',inVehicle:true}),
   cut('',[shot('eastham_farm',[-34,3,44],'eastham_farm',6,`bonnie: You're very quiet, Clyde. Are you afraid?
-    clyde: Yes. I swore that I'd never go near that place again.
+    clyde: Yes. I swore I'd never go near that place again.
     bonnie: We could still go away, and not do it.
-    clyde: No. When I was in there, I lay awake every night and hoped that somebody would come and get me out.
+    clyde: No. When I was in there, I lay awake every night and hoped somebody would come and get me out.
     clyde: Now Raymond and the others are lying there and hoping. I'm going to do it.`,{to:[8,0,-6],lookUp:3})],{music:'sorrow'})],
  rewards:{money:0,sympathy:0,fame:0,items:{tyre_kit:1},unlock:{flags:{st_guns_planted:true}}},medals:[{id:'fog',text:'Only fog',test:'stealth'},{id:'none',text:'Nobody hurt',test:'noKills'}]}),
 
@@ -83,7 +83,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
     henry_methvin: What shall I do now, Mr. Barrow? I've never been free before, not since I grew up.
     clyde: You can go wherever you want, Henry. Or you can stay with us for a while.`,{fov:38,to:[4,0,-3]}),
    shot('@clyde',[.6,1.5,1.2],'@clyde',6,`bonnie: You've done it, Clyde. You got them out. How do you feel?
-    clyde: I thought that I'd be happy. But a man is dead, and they'll hunt us harder than ever now.`,{near:'revival_tent',fov:26,to:[0,0,-.2]})],{teleport:'revival_tent',music:'sorrow'})],
+    clyde: I thought I'd be happy. But a man is dead, and they'll hunt us harder than ever now.`,{near:'revival_tent',fov:26,to:[0,0,-.2]})],{teleport:'revival_tent',music:'sorrow'})],
  rewards:{money:0,sympathy:4,fame:30,items:{},unlock:{flags:{st_raid_done:true,gang_raymond:true,gang_henry_methvin:true}}},medals:[{id:'noise',text:'Do not kill anybody',test:'noKills'},{id:'road',text:'Practise the escape route well',test:'time<720'}],
  news:{headline:'CONVICTS FREED IN FOG',body:'Clyde Barrow freed five prisoners from the Eastham prison farm yesterday. A guard was killed. The director of the Texas prisons has asked the Governor for a special officer to hunt him down.'}}),
 
@@ -131,7 +131,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    ['confront','Take the money back from him','hard',{st_ray_confronted:true}],
    ['split','Let him keep it, and tell him to leave: "I don\'t owe you anything now. Go."','soft',{st_ray_let_go:true}]]),
   label('hard'),st('minigame',{game:'arm_wrestle',opts:{opponent:'Raymond',difficulty:2,brawl:true},objective:'Raymond has hit you. Fight him'}),
-  talk(`raymond: You always give the orders! You think that you're better than me!
+  talk(`raymond: You always give the orders! You think you're better than me!
    clyde: I got you out of prison, Raymond, and you stole from me. Leave, and don't come back.
 raymond: I'll start my own gang! You'll read about me in the newspapers!
    mary2: I've called the police, Ray! You said there would be a lot of money, and now there isn't any!`),
@@ -156,11 +156,11 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    shot('dallas_court',[-10,3,16],'dallas_court',4,`sutter: Clyde Barrow took five men out of my prison, Mr. Hamer, and one of my guards is dead.
     sutter: I want you to find him. The Governor will let you do whatever you think necessary.
     hamer: What car do they drive?`,{lookUp:5,to:[3,0,-3]}),
-   shot('@hamer',[.8,1.6,1.6],'@hamer',6,`sutter: It's always a Ford V8. But you should know that there's a woman with him, Bonnie Parker.
+   shot('@hamer',[.8,1.6,1.6],'@hamer',6,`sutter: It's always a Ford V8. But you should know there's a woman with him, Bonnie Parker.
     sutter: Would you shoot at a woman, Mr. Hamer?
     hamer: I don't want to. But if she's sitting next to him, I may have to. What color is the Ford? If I find the car, I'll find them.`,{near:'dallas_court',fov:28,to:[0,0,-.3]})],{grade:'noir',teleport:'dallas_court',music:'tension',spawn:[who('sutter','Warden Cole Sutter','banker',I('dallas_court',2,2),'cole_sutter'),ped('hamer','hamer',I('dallas_court',0,1),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
-  ...branch([['st_cory_gentle',talk(`sutter: They kidnapped Sheriff Cory last year. He says that they treated him well, and now he feels sorry for them.
-   hamer: Then I can't use him. A man who likes them won't help me to catch them. Who else has seen them?`)],['st_cory_wire',talk(`sutter: They kidnapped Sheriff Cory last year, and tied him to a tree with fence wire. But he says that they didn't hurt him.
+  ...branch([['st_cory_gentle',talk(`sutter: They kidnapped Sheriff Cory last year. He says they treated him well, and now he feels sorry for them.
+   hamer: Then I can't use him. A man who likes them won't help me to catch them. Who else has seen them?`)],['st_cory_wire',talk(`sutter: They kidnapped Sheriff Cory last year, and tied him to a tree with fence wire. But he says they didn't hurt him.
    hamer: So they don't kill people who are no danger to them. Then they'll stop for somebody who needs help. I can use that.`)]]),
   st('photograph',{at:F('cattle_ranch',-20,24),objective:'Go back to the place where you camped last week. Somebody has been there since then',grade:'color',teleport:'cattle_ranch',checkpoint:true,spawn:[parked('camp_ford','ford_v8_sedan','cattle_ranch',10),thing('notecard','road_map',F('cattle_ranch',-17,27),'Index card'),prop('ash','campfire',F('cattle_ranch',-20,24))]}),
   st('collect',{keys:['notecard'],objective:'Pick up the card that somebody has left there'}),
@@ -174,12 +174,12 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   st('sneak',{at:R('red_river_bridge',-14,3),detectors:['hamer_w'],objective:'He has got out to look at an old car that you left behind. Go to his car while he is away',spawn:[ped('hamer_w','hamer',F('red_river_bridge',4,18),{name:'Frank Hamer',faction:'civilian',behavior:'idle',essential:true}),thing('file','road_map',R('red_river_bridge',-14,2),'Map with a circle on it')],checkpoint:true}),
   st('collect',{keys:['file'],objective:'Look at the things on the seat'}),
   ...branch([['st_hamer_knew',talk(`henry_methvin: His car door was open, Mr. Barrow, and the window was down. Maybe he wanted us to look inside.
-   clyde: Then he noticed that we were following him.
+   clyde: Then he noticed we were following him.
    bonnie: He's cleverer than the others, Clyde. He frightens me.`)]]),
   talk(`clyde: There's a circle on this map, from Dallas to Joplin to Louisiana, and back to Dallas.
     clyde: He has written down every date when we were there. We always drive in the same circle, and I never noticed.
    bonnie: Then he can work out where we'll be next.
-   clyde: Not if he thinks that we've gone somewhere else.`),
+   clyde: Not if he thinks we've gone somewhere else.`),
   pick('You want to lead the hunter to the wrong place. Where will he think that you have gone?',[
    ['west','To Boise City, in the west','west',{st_trail_west:true}],
    ['north','To the Ozark mountains. Granny Fitch, who makes whiskey there, will lie for you','north',{st_trail_north:true}]]),
@@ -189,7 +189,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    hattie: If a policeman asks me, I'll have to tell him that.`}),
   st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Nettie\'s old farm, so that it looks as if you were living there'}),jump('laid'),
   label('north'),go('ozark_still','Drive up to Granny Fitch\'s still',{inVehicle:true,checkpoint:true}),
-  st('buy',{item:'moonshine',count:1,at:'ozark_still',objective:'Buy a jar of whiskey from Granny Fitch, and ask her to lie for you',spawn:[who('fitch','Granny Fitch','moonshiner',F('ozark_still',2,4),'granny_fitch',{faction:'civilian'})],say:`fitch: If a policeman comes, I'll tell him that you've gone up to the cave. He'll believe an old woman.`}),
+  st('buy',{item:'moonshine',count:1,at:'ozark_still',objective:'Buy a jar of whiskey from Granny Fitch, and ask her to lie for you',spawn:[who('fitch','Granny Fitch','moonshiner',F('ozark_still',2,4),'granny_fitch',{faction:'civilian'})],say:`fitch: If a policeman comes, I'll tell him you've gone up to the cave. He'll believe an old woman.`}),
   st('plant',{item:'road_map',at:F('ozark_mine_cave',0,4),objective:'Make a camp at the cave, so that it looks as if you were living there'}),
   label('laid'),
   swap('bonnie'),
@@ -197,8 +197,8 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   swap('clyde'),
   st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,36),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Travelling man',behavior:'idle',essential:true})]}),
   cut('',[shot('state_line_store',[-24,4,30],'@hamer_c',6,`bonnie: He's stopped where the road divides. Now he has to decide which way to go.
-    bonnie: He's lifting his hat to us, Clyde. He knows that we're here.`,{fov:30}),
-   shot('@hamer_c',[1,1.6,2],'@hamer_c',5,`hamer: They want me to think that they've gone away for the spring.
+    bonnie: He's lifting his hat to us, Clyde. He knows we're here.`,{fov:30}),
+   shot('@hamer_c',[1,1.6,2],'@hamer_c',5,`hamer: They want me to think they've gone away for the spring.
     hamer: But at Easter Bonnie Parker will want to see her mother. I'll wait for them near Dallas.`,{near:'state_line_store',fov:26,to:[0,0,-.4]})],{teleport:F('state_line_store',-30,36),music:'sorrow',grade:'noir',spawn:[ped('hamer_c','hamer',R('state_line_store',0,3),{name:'Frank Hamer',faction:'civilian',essential:true})]})],
  rewards:{money:0,sympathy:0,fame:4,items:{road_map:1},unlock:{flags:{st_hamer_hunting:true}}},medals:[{id:'card',text:'Do not let him see you',test:'stealth'},{id:'cool',text:'Do not shoot',test:'noKills'}]}),
 
@@ -230,9 +230,9 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   cut('',[shot('grapevine_road',[-16,1.8,20],'@weldon',5,`weldon: There's a car standing by the road. Maybe they need help. Do you want to talk to them, Howard?
     lusk: Yes, please. It's my first Easter as a policeman. And I'm getting married in twelve days!`,{fov:34}),
    shot('@clyde',[.7,1.3,1.3],'@clyde',4,`clyde: Two policemen are coming. They don't know who we are. Let's take them, Henry.`,{near:'grapevine_road',fov:28})],{music:'tension',spawn:[ped('weldon','deputy',R('grapevine_road',22,2),{name:'Patrolman Tom Weldon',faction:'civilian',behavior:'scripted',essential:true}),ped('lusk','deputy',R('grapevine_road',26,3),{name:'Patrolman Howard Lusk',faction:'civilian',behavior:'scripted',essential:true}),parked('moto1','motorcycle','grapevine_road',23),parked('moto2','motorcycle','grapevine_road',27)]}),
-  talk(`bonnie: No, Henry! He means that we kidnap them! We take their guns and let them go again, and nobody gets hurt!
+  talk(`bonnie: No, Henry! He means we kidnap them! We take their guns and let them go again, and nobody gets hurt!
    clyde: Henry, put the rifle down! That's not what I meant!`),
-  pick('Clyde meant that you should kidnap the two policemen. But Henry has understood that he should shoot them, and he is aiming his rifle.',[
+  pick('Henry is aiming his rifle at the two policemen.',[
    ['shout','Shout, "Henry, no!"','',{st_easter_shout:true}],
    ['run','Push his rifle away','',{st_easter_run:true}],
    ['freeze','Hold the rabbit, and do nothing','',{st_easter_froze:true}]]),
@@ -247,10 +247,10 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   st('follow',{key:'church_car',path:way('grapevine_store','red_river_bridge',[.15,.35,.55,.75,.95]),min:6,max:45,inVehicle:true,heat:0,music:null,checkpoint:true,objective:'People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so that nobody notices you',onFail:{heat:3,flags:{st_left_the_line:true}},spawn:[carOn('church_car','ford_model_a','grapevine_store','red_river_bridge',.06,{driver:'church_man'}),ped('church_man','farmer',on('grapevine_store','red_river_bridge',.05),{name:'Man in his Easter tie',behavior:'drive',essential:true}),ped('kid_wave','woman_town',on('grapevine_store','red_river_bridge',.055),{name:'Girl in the back window',essential:true})],say:`henry_methvin: There's a child in that car, waving at us.
    clyde: Then wave back, Henry, or they'll wonder what's wrong with us.
    henry_methvin: I can't, Mr. Barrow. My hand won't stop shaking.`}),
-  cut('',[shot('@henry_methvin',[.8,1.5,1.5],'@henry_methvin',5,`henry_methvin: You said that we should take them, Mr. Barrow.
+  cut('',[shot('@henry_methvin',[.8,1.5,1.5],'@henry_methvin',5,`henry_methvin: You said we should take them, Mr. Barrow.
     clyde: I meant that we should kidnap them, Henry. We've done it many times.
-    henry_methvin: I didn't know that. I thought that you wanted me to shoot them.`,{near:'red_river_bridge',fov:30}),
-   shot('red_river_bridge',[-20,6,26],'red_river_bridge',7,`Newspaper: A farmer says that Bonnie Parker stood over the dead policemen and laughed.
+    henry_methvin: I didn't know that. I thought you wanted me to shoot them.`,{near:'red_river_bridge',fov:30}),
+   shot('red_river_bridge',[-20,6,26],'red_river_bridge',7,`Newspaper: A farmer says Bonnie Parker stood over the dead policemen and laughed.
     Newspaper: One of them, Howard Lusk, was going to be married in twelve days. His bride will wear her wedding dress to his funeral.
     bonnie: That isn't true! I never laughed!
     bonnie: But everybody will believe it. People used to like us, and now they'll hate us.`,{to:[-4,4,8]})],{teleport:'red_river_bridge',music:'sorrow',place:[act('henry_methvin',F('red_river_bridge',3,20),'clyde')]}),

@@ -107,7 +107,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   jump('nurse_doc','st_fetched_doc'),
   talk(`billie: Bonnie? It's me, Billie. I've come to look after you.
    bonnie: Billie? Is Mama here too?
-   billie: No, but she sent me. She says that you have to get well.`),jump('bills'),
+   billie: No, but she sent me. She says you have to get well.`),jump('bills'),
   label('nurse_doc'),talk(`finch: The fever is going down, and she'll keep her leg. But she must stay in one place and rest for three months.
    clyde: We can't do that, Doctor. The police would find us in three days.`),
   label('bills'),
@@ -115,7 +115,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    buck: A policeman stopped us on the way back, Marshal Samms. He started to shoot, and we shot too.
    buck: He's dead. And now they'll come and look for us here. I'm sorry, Clyde.`,{music:'sorrow'}),
   ...branch([['st_returned_rattle',talk(`wd_jones: Can we do something for his family? We took that rattle back to the woman in Texas.
-   clyde: No, W.D. There's nothing that we could give them.`)]],[talk(`wd_jones: I still think about that rattle we burned, Clyde. I dream that I can hear it.`)]),
+   clyde: No, W.D. There's nothing that we could give them.`)]],[talk(`wd_jones: I still think about that rattle we burned, Clyde. I dream I can hear it.`)]),
   st('defend',{at:'ozark_cabin',seconds:28,heat:2,objective:'The police are coming up the mountain road. Stop them',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
   st('rescue',{key:'bonnie',at:R('ozark_cabin',12,3),timeLimit:90,objective:'One of you carries Bonnie to the car on her mattress. The others keep the police away',spawn:[parked('sick_ford','ford_v8_sedan','ozark_cabin',12),law('ridge',R('ozark_cabin',-60,3),{count:2,spread:6,weapon:'rifle'})],say:`blanche: Hold the corners of the mattress! Don't pull her by the arms!
    bonnie: What's that noise? Is somebody knocking?
@@ -187,9 +187,9 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
    buck: There's hot water here, and real beds. One more night won't hurt us.`),
   use('@wd_jones','Change the bandage','Change the bandage on Bonnie\'s leg',{hold:4,limp:true}),
   jump('doc_line','st_fetched_doc'),
-  talk(`wd_jones: Billie said that I must boil the bandages first.`),jump('shop'),
-  label('doc_line'),talk(`wd_jones: Dr. Finch said that I must boil the bandages first.
-   bonnie: He also said that I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
+  talk(`wd_jones: Billie said I must boil the bandages first.`),jump('shop'),
+  label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
+   bonnie: He also said I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
   label('shop'),
   go('platte_store','Bonnie needs new bandages. Walk slowly across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Baxter Coyle, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Take bandages and burn salve'}),
@@ -207,12 +207,12 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   talk(`bonnie: Clyde, there was a man in the store who was watching me. He may be a policeman.
    clyde: Then we'll leave early in the morning, before it gets light.
    buck: But we've just paid for another night! All right, then.`),jump('night'),
-  label('warned'),talk(`bonnie: Clyde, there's a policeman in the store. The shopkeeper told me, and he said that we should leave tonight.
+  label('warned'),talk(`bonnie: Clyde, there's a policeman in the store. The shopkeeper told me, and he said we should leave tonight.
    clyde: Then everybody get ready. W.D., turn the car round, so that we can drive straight out. And sleep in your boots.`),
   label('night'),
   swap('clyde',{checkpoint:true,weapons:{bar:120}}),
   st('photograph',{at:F('red_crown',12,22),objective:'Clyde stays awake while the others sleep. Turn off the lamp and watch the parking lot through the window',hour:0.8,music:'tension',spawn:[ped('late_a','man_town',F('red_crown',12,22),{name:'Man buying gasoline',behavior:'idle',essential:true}),parked('late_car','plymouth','red_crown',22,{locked:true})],say:`clyde: That's the third car tonight that has come in and parked, and nobody has got out.
-   clyde: I think that they're policemen. Wake the others, Buck.`}),
+   clyde: I think they're policemen. Wake the others, Buck.`}),
   cut('',[
    shot('red_crown',[-26,8,34],'red_crown',4,'',{to:[6,-3,-6],lookUp:1}),
    shot('@coyle',[.8,1.6,1.8],'@coyle',4,`coyle: This is the police! Come out! We want to talk to the men!
@@ -220,7 +220,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
    {music:'tension',spawn:[ped('coyle','ranger',R('red_crown',-10,4),{name:'Captain Baxter Coyle',faction:'police',behavior:'scripted',essential:true}),parked('armored','bank_car','red_crown',14,{locked:true})]}),
   ...branch([['st_warned_crown',st('defend',{at:F('red_crown',0,2),seconds:36,heat:4,music:'shootout',objective:'The police have brought an armored car, and it is blocking the driveway. You are ready to leave. Shoot at the armored car with the rifle until it moves away',waves:[{delay:1,spawn:[law('rc_w',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]}],say:`wd_jones: I've got my boots on, Clyde! The car is ready!`})]],
    [st('collect',{keys:['rc_boots','rc_keys','rc_crutch'],timeLimit:30,onFail:{flags:{st_no_boots:true}},objective:'The police are shooting, and nobody is ready to leave. Find the boots, the car keys and Bonnie\'s crutch, and stay away from the windows',heat:4,music:'shootout',spawn:[{...thing('rc_boots','work_boots',I('red_crown',-4,2),'Boots'),quest:true},{...thing('rc_keys','skeleton_keys',I('red_crown',4,-2),'Car keys'),quest:true},{...thing('rc_crutch','crutch',I('red_crown',-2,-3),'Bonnie\'s crutch'),quest:true},law('rc_early',R('red_crown',-16,5),{count:2,spread:5,weapon:'thompson'})],say:`buck: Where are my shoes, Blanche? I can't find my shoes!
-   clyde: Bonnie told me that a man was watching her! I should have listened to her!`}),
+   clyde: Bonnie told me a man was watching her! I should have listened to her!`}),
    st('defend',{at:F('red_crown',0,2),seconds:58,heat:4,objective:'The police have brought an armored car, and it is blocking the garage. Shoot at it with the rifle until it moves away',waves:[{delay:1,spawn:[law('rc_a',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]},{delay:26,spawn:[law('rc_b',R('red_crown',26,5),{count:3,spread:7,weapon:'rifle'})]}]})]),
   cut('',[shot('red_crown',[7,1.5,11],'@buck',4,`blanche: Buck has been hit in the head! He's bleeding! Somebody help me!`,{fov:34}),
    shot('@clyde',[-.6,1.5,1.3],'@clyde',3,`clyde: Lift him up, Blanche! We have to get him into the car!`,{near:'red_crown',fov:26})],{music:'sorrow',place:[act('buck',F('red_crown',4,4),null,'die_back'),act('blanche',F('red_crown',5,4),'buck','cower')]}),
@@ -234,7 +234,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   cut('',[shot('dexfield_park',[-20,3,24],'dexfield_park',5,`blanche: There's glass in my eyes, Bonnie. I can't see anything. Is it still night?
     bonnie: Yes, honey. We'll wash your eyes as soon as we stop.
     blanche: How is Buck?`,{to:[6,0,-5]}),
-   shot('@clyde',[.8,1.4,1.5],'@clyde',5,`wd_jones: Clyde, the bullet went right through his head. I don't think that he can live.
+   shot('@clyde',[.8,1.4,1.5],'@clyde',5,`wd_jones: Clyde, the bullet went right through his head. I don't think he can live.
     clyde: I know, W.D. Put a bandage round it, so that Blanche doesn't have to see it.`,{near:'dexfield_park',fov:28})],{music:'sorrow',teleport:'dexfield_park'})],
  rewards:{money:0,sympathy:0,fame:18,items:{bandage:2},unlock:{flags:{st_buck_wounded:true}}},medals:[{id:'coins',text:'Do not wreck the car',test:'vehicleHealth>70'},{id:'aim',text:'Do not waste bullets',test:'accuracy>60'}],
  news:{headline:'GANG BLASTS OUT OF TOURIST COURT',body:'The Barrow gang shot their way out of two tourist cabins near Kansas City. The police had an armored car, but its horn was hit and the noise confused them. One of the gang is believed to be badly hurt.'}}),
@@ -254,7 +254,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    clyde: You told the judge that I had slept in the car and didn't know anything. So they let me go.`}),
   jump('promise','st_blanche_promised'),
   talk(`blanche: In March I asked Bonnie if there would be shooting, and she told me the truth. She told me to go home. That was kind of her.
-   bonnie: I wish that you had gone, Blanche.
+   bonnie: I wish you had gone, Blanche.
    blanche: I couldn't leave Buck. But I'll never forget that you were honest with me.`),jump('ev'),
   label('promise'),talk(`blanche: In March I asked you if there would be shooting, Bonnie. You said no.
    bonnie: I know. I lied to you, and I'm sorry.
@@ -275,7 +275,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    farm_dog_man: That I had sold food to somebody. I had to, son. I have a family.
    farm_dog_man: They're in the woods now, all round your camp. If you've got friends in there, get them out.`,{music:'tension'}),
   st('sneak',{at:B('dexfield_park',-14,20),radius:8,onFoot:true,detectors:['ring_0','ring_1','ring_2','ring_3'],objective:'The others are still asleep in the camp, and a hundred armed men have surrounded it. Go back to them without being seen',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{st_ring_woke:true}},spawn:[ped('ring','farmer',B('dexfield_park',-14,52),{name:'Posse man',count:4,spread:20,behavior:'guard',faction:'civilian',weapon:'shotgun',essential:true})],say:`ring_0: My wife asked me if this is dangerous. I told her that there are a hundred of us and only five of them.
-   ring_1: I've never shot at anybody before. I hope that they give up.`}),
+   ring_1: I've never shot at anybody before. I hope they give up.`}),
   ...branch([['st_ring_woke',[
    cut('',[shot('dexfield_park',[-40,9,46],'dexfield_park',3,`ring_2: Who's that behind us? That's Clyde Barrow! Shoot!`,{to:[4,0,-4]}),shot('@wd_jones',[.8,1.5,1.6],'@wd_jones',3,`wd_jones: There are policemen everywhere, Clyde! There must be a hundred of them!`,{near:'dexfield_park',fov:40})],{music:'shootout'}),
    st('defend',{at:F('dexfield_park',2,8),seconds:34,heat:5,objective:'They are shooting at the camp from all sides. Protect the others while they run to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]}]})]]],
@@ -299,7 +299,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
   label('river'),
   st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie across the river, and through the cornfield to Mr. Feller\'s farm',checkpoint:true,timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
   st('hold_up',{key:'feller2',remove:['farm_dog_man'],objective:'Ask Mr. Feller for his car. Clyde\'s pistol is wet and cannot shoot',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Feller',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
-  talk(`feller2: You don't have to point that at me, son. I can see that it's wet.
+  talk(`feller2: You don't have to point that at me, son. I can see it's wet.
    clyde: I'm sorry, Mr. Feller. She's been shot. I need your car.
    feller2: Take it, then. But it's the only one we have.
    clyde: I'll leave it at the diner on the highway, where you can fetch it. I promise.
@@ -322,7 +322,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
  stages:[
   cut('21 November 1933',[
    shot('white_rock',[-14,3,20],'white_rock',5,`Letter: Dear Clyde. The police have arrested me.
-    Letter: I told them that you had kept me tied up and forced me to come with you, as you said I should. I am seventeen now. W.D.`,{to:[5,0,-4]}),
+    Letter: I told them you had kept me tied up and forced me to come with you, as you said I should. I am seventeen now. W.D.`,{to:[5,0,-4]}),
    shot('@clyde',[1,1.5,1.7],'@bonnie',5,`clyde: That's good. If they believe him, he won't get the electric chair.
     bonnie: He should never have been with us, Clyde.`,{near:'white_rock',fov:32})],{music:'blues',spawn:[parked('cake_ford','ford_v8_sedan','white_rock',8)]}),
   go('dallas_cafe','Fetch the birthday cake for Clyde\'s mother from Marco\'s Cafe',{checkpoint:true,limp:true,spawn:[who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),thing('cake','pie',I('dallas_cafe',-1,-2),'Birthday cake'),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'})]}),
@@ -331,7 +331,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
   st('collect',{keys:['cake'],objective:'Take the cake'}),
   talk(`dunning: Good evening, Miss Parker. Please stay where you are.
    dunning: I'm having my supper, and it takes me nine more minutes. When I've finished, I'll have to come after you.
-   dunning: The new sheriff knows that you want to see your families tonight, but he doesn't know where.
+   dunning: The new sheriff knows you want to see your families tonight, but he doesn't know where.
     dunning: He has two machine guns. Three years ago I told you to go home before dark. Tonight I'm telling you again.`,{with:'dunning'}),
   pick('Sergeant Dunning gives you nine minutes before he starts to chase you.',[
    ['thank','"Thank you, Sergeant. You were always good to me."','',{st_dunning_thanked:true}],
@@ -341,7 +341,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
    clyde: Mama is fifty-nine today. I have to see her.`),
   label('road'),
   go(R('west_dallas_store',0),'Drive across the bridge before Sergeant Dunning has finished his supper. Bonnie is holding the cake',{inVehicle:true,checkpoint:true,music:'tension',timeLimit:105,onFail:{flags:{st_nine_minutes_up:true},heat:1},say:`bonnie: He'll eat slowly, Clyde. He doesn't really want to catch us.`}),
-  ...branch([['st_nine_minutes_up',[talk(`bonnie: The nine minutes are over, Clyde, and Sergeant Dunning is behind us. I'm sorry that it has to be him.`),st('lose',{key:'dun_car',distance:170,objective:'Sergeant Dunning is chasing you now. Get away from him, and do not drop the cake',music:'chase',spawn:[parked('dun_car','ford_police','west_dallas_store',-60,{driver:'dun_man'}),ped('dun_man','deputy',R('west_dallas_store',-62,4),{name:'Sgt. Walt Dunning',behavior:'drive',faction:'police',resident:'walt_dunning',essential:true})]})]]],[talk(`bonnie: The nine minutes are over, Clyde, and nobody is behind us. I think that he ordered another coffee.`)]),
+  ...branch([['st_nine_minutes_up',[talk(`bonnie: The nine minutes are over, Clyde, and Sergeant Dunning is behind us. I'm sorry it has to be him.`),st('lose',{key:'dun_car',distance:170,objective:'Sergeant Dunning is chasing you now. Get away from him, and do not drop the cake',music:'chase',spawn:[parked('dun_car','ford_police','west_dallas_store',-60,{driver:'dun_man'}),ped('dun_man','deputy',R('west_dallas_store',-62,4),{name:'Sgt. Walt Dunning',behavior:'drive',faction:'police',resident:'walt_dunning',essential:true})]})]]],[talk(`bonnie: The nine minutes are over, Clyde, and nobody is behind us. I think he ordered another coffee.`)]),
   go('cotton_gin','Drive to the road at the cotton gin, where your families are waiting',{inVehicle:true,checkpoint:true}),
   cut('',[shot('cotton_gin',[-13,2.2,18],'@cumie',5,`cumie: Clyde! You shouldn't have come. It's too dangerous.
     clyde: It's your birthday, Mama. Happy birthday.
@@ -351,12 +351,12 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
     henry_b: "Gone but not forgotten."`,{near:'cotton_gin',fov:30})],{music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',R('cotton_gin',-5,4),'henry_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12)],place:[act('clyde',R('cotton_gin',0,2),'cumie')]}),
   use('@cumie','Hold your hands round the candle','The wind is blowing out the candle. Stand close round the cake, so that it keeps burning until Cumie sees it',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}}}),
   ...branch([['st_candle_out',talk(`clyde: I'm sorry, Mama. The wind blew it out.
-   cumie: I saw it before it went out, Clyde.`)]],[talk(`cumie: I wished that you would come, Clyde, and you're here.`)]),
+   cumie: I saw it before it went out, Clyde.`)]],[talk(`cumie: I wished you would come, Clyde, and you're here.`)]),
   use('@emma','Walk to your mother','Emma is worried about Bonnie\'s leg. Walk to her, to show her that you can',{hold:1,say:`emma: You can hardly walk, Bonnie! And you're so thin!
    bonnie: It's getting better, Mama. It hurts less than it did in the summer.`}),
   ...branch([['st_back_for_buck',talk(`cumie: Blanche wrote to me that you went back for Buck, Clyde, although they were all shooting at you.
    clyde: I couldn't save him, Mama.
-   cumie: I know. But I'm glad that you tried.`)]],[talk(`clyde: I left Buck there, Mama. I could only carry one of them, and I took Bonnie.
+   cumie: I know. But I'm glad you tried.`)]],[talk(`clyde: I left Buck there, Mama. I could only carry one of them, and I took Bonnie.
    cumie: You couldn't have carried both, son. Buck knew that, and so do I.`)]),
   talk(`cumie: Blanche has written to me from prison. I've started to read the letter four times, and every time I have to cry.
    cumie: She has written something for you too, Bonnie. I saw your name. Maybe you should read it.`),
@@ -364,7 +364,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
    ['read','Read the letter aloud for her','blanche',{st_read_blanche:true}],
    ['keep','"Keep it, Mrs. Barrow, and read it when you\'re alone."','late',{}]]),
   label('blanche'),talk(`Letter: Dear Mother Barrow. I have lost the sight of my left eye. I am learning to sew by touch.
-    Letter: I miss Buck every day, and I am glad that you were with him.
+    Letter: I miss Buck every day, and I am glad you were with him.
    Letter: Please tell Bonnie that I am not angry with her. She was my friend, and she still is.`),
   label('late'),
   talk(`cumie: Will you come again tomorrow, Clyde? Just for an hour?
@@ -390,8 +390,8 @@ mission(C,'st_24b_no_dogs','No Dogs','22 November 1933','st_24_cumies_birthday',
    ['fast','Drive past her at full speed, so that she sees that you came','',{st_sowers_fast:true}],
    ['lamps','Flash your headlights twice, to ask her if it is safe','lamps',{st_sowers_lamps:true}]],{timeLimit:30}),
   jump('in'),
-  label('lamps'),talk(`bonnie: She's holding up her hand, Clyde! I think that she wants us to stop!
-   clyde: She knows that it's a trap. She's warning us.
+  label('lamps'),talk(`bonnie: She's holding up her hand, Clyde! I think she wants us to stop!
+   clyde: She knows it's a trap. She's warning us.
    bonnie: Then turn round!
    clyde: They'll shoot as soon as I turn, and my mother is standing right in front of them! I have to get past her first!`),
   label('in'),
@@ -403,7 +403,7 @@ mission(C,'st_24b_no_dogs','No Dogs','22 November 1933','st_24_cumies_birthday',
   st('steal',{vehicle:'lawyers_car',objective:'Your car is breaking down. Stop the car ahead of you and take it',spawn:[carOn('lawyers_car','ford_v8_sedan','cotton_gin','huntsville_diner',.4,{locked:false})]}),
   st('race',{checkpoints:way('huntsville_diner','juke_joint',[.15,.3,.5,.7,.9]),laps:1,rivals:[],inVehicle:true,timeLimit:190,checkpoint:true,music:'chase',objective:'Neither of you can use both legs. Clyde steers and works the clutch, and Bonnie presses the gas and the brake with her hands. Drive to Pearl\'s house',failIf:[{vehicleDestroyed:'lawyers_car'}],onFail:{heat:1},say:`clyde: Give it gas, Bonnie! Now brake! Brake!
    bonnie: I can't do both at the same time, Clyde!`}),
-  cut('',[shot('juke_joint',[-11,2,15],'juke_joint',5,`bonnie: I think that the same bullet hit both of us, Clyde. It went through your legs and into mine.
+  cut('',[shot('juke_joint',[-11,2,15],'juke_joint',5,`bonnie: I think the same bullet hit both of us, Clyde. It went through your legs and into mine.
     bonnie: But we're alive. And your mother isn't hurt, I saw her standing.`,{to:[3,0,-3],fov:36}),
    shot('@clyde',[.7,1.4,1.3],'@clyde',5,`clyde: They shot at my mother, Bonnie. I've been running away from them for years, and now I've had enough.
     clyde: I'm going to break into the Eastham prison farm and let the prisoners out. I've talked about it for a year. Now I'll do it.`,{near:'juke_joint',fov:26,to:[0,0,-.2]})],{music:'sorrow'})],

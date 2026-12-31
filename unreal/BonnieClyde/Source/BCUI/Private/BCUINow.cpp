@@ -96,6 +96,8 @@ void UBCUISubsystem::SayNow()
 			Work = &Marker;
 		}
 	}
+	// The same place as on the strip, the maps and in the world.
+	Goal = Hud.Markers.IsValidIndex(Hud.GoalOf) ? &Hud.Markers[Hud.GoalOf] : Goal;
 	if (Hud.bObjective)
 	{
 		if (bChoice && Choice.bStopsTheGame && ChoicePutAway == Choice.Id)
@@ -477,6 +479,49 @@ void UBCUISubsystem::AnswerReady()
 		Words = FString(bPainted ? TEXT("painted") : TEXT("not painted")) + (Map.IsValid() ? TEXT(", its data is there") : TEXT(", its data never came"));
 		return bPainted && Map.IsValid() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
 	});
+	BCReady::Watch(TEXT("compass"), this, [this, CanPaint](FString& Words)
+	{
+		if (!Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || !CanPaint(Words))
+		{
+			Words = Words.IsEmpty() ? FString(TEXT("covered by a scene or a page")) : Words;
+			return BCReady::EAnswer::NotNow;
+		}
+		const bool bPainted = StripPaintedAt > 0.0 && FPlatformTime::Seconds() - StripPaintedAt < 1.0;
+		Words = bPainted ? FString::Printf(TEXT("painted, %d marks on it"), Hud.Strip.Num()) : FString(TEXT("not painted"));
+		return bPainted ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	const auto Goal = [this, CanPaint](int32 Where, FString& Words)
+	{
+		if (!Hud.Markers.IsValidIndex(Hud.GoalOf))
+		{
+			Words = TEXT("no job is running, or this step has no place");
+			return BCReady::EAnswer::NotNow;
+		}
+		FVector At = FVector::ZeroVector;
+		double Age = 0.0;
+		const bool bEver = GetGoalPainted(Where, At, Age);
+		// The big map is only painted while it is open.
+		if (Where == 2 ? !bEver || Age > 1.0 : !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || !CanPaint(Words))
+		{
+			Words = Words.IsEmpty() ? FString(Where == 2 ? TEXT("the big map is not open") : TEXT("covered by a scene or a page")) : Words;
+			return BCReady::EAnswer::NotNow;
+		}
+		const double Off = FVector::Dist2D(At, Hud.Markers[Hud.GoalOf].Position) / 100.0;
+		Words = !bEver || Age > 1.0 ? FString(TEXT("the mark of the job is not painted")) : FString::Printf(TEXT("the mark of the job is painted, %.0f m from its place"), Off);
+		return bEver && Age < 1.0 && Off < 5.0 ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	};
+	BCReady::Watch(TEXT("job on the compass"), this, [Goal](FString& Words) { return Goal(0, Words); });
+	BCReady::Watch(TEXT("job on the small map"), this, [this, Goal](FString& Words)
+	{
+		if (GetSetting(TEXT("hud.map"), 1.f) < 0.5f)
+		{
+			Words = TEXT("the small map is turned off");
+			return BCReady::EAnswer::NotNow;
+		}
+		return Goal(1, Words);
+	});
+	BCReady::Watch(TEXT("job on the big map"), this, [Goal](FString& Words) { return Goal(2, Words); });
+	BCReady::Watch(TEXT("job in the world"), this, [Goal](FString& Words) { return Goal(3, Words); });
 	BCReady::Watch(TEXT("letters"), this, [](FString& Words)
 	{
 		TArray<FString> Lost;
@@ -520,4 +565,15 @@ double UBCUISubsystem::GetPainted(TArray<FString>& OutWords, bool& bOutMap) cons
 	OutWords = PaintedWords;
 	bOutMap = MapPaintedAt > 0.0 && Now - MapPaintedAt < 0.5;
 	return PaintedAt > 0.0 ? Now - PaintedAt : -1.0;
+}
+
+bool UBCUISubsystem::GetGoalPainted(int32 Where, FVector& OutPlace, double& OutAge) const
+{
+	if (Where < 0 || Where > 3 || GoalPaintedAt[Where] <= 0.0)
+	{
+		return false;
+	}
+	OutPlace = GoalAt[Where];
+	OutAge = FPlatformTime::Seconds() - GoalPaintedAt[Where];
+	return true;
 }

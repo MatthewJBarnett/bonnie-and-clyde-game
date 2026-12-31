@@ -18,6 +18,7 @@ Found by reading code and data, not by playing. Everything under "Now" is on `ne
 | 7 | "You'll wake up at the nearest doctor", and then one stood before the store in Grapevine | The words told of another place | changed: the words name the store, and why it costs money |
 | 8 | "The back room of the Barrow filling station in West Dallas belongs to you" | Why me, if I play Dillinger? | changed: "Clyde's parents have a filling station in West Dallas. They let you use the back room" |
 | 9 | Abner and others: "Is there anything you need?", "You look worried. What's wrong?", "Take a dollar", "Don't tell anybody you saw me, or you'll be sorry", "Give something" | Rules about what somebody thinks of the player, without a word that they exist | off. One can still ask what they have heard, be healed, and hide |
+| 9a | A passer-by one has never seen tells of a plan, a grudge or a job, on a page with answers | Nobody tells a stranger that | off ("strangers"). They say one sentence, and half of them where they are going. No page |
 | 10 | Gas that runs out, engines that boil, cans of gasoline | A parked car could be nearly empty, and there is no pump on Main Street. Nobody who comes from GTA expects it | off, with the gauge. The bar for damage stays |
 | 11 | In bed: "Stay hidden here for a week", "until the story continues" | There is no story in the small game, and a jump of a week has no reason | off. "Sleep until morning" stays |
 | 12 | Somebody in the street photographs a robber: "Two dollars for the film in your camera" | A rule of its own (film, darkroom, prints) without a beginning | off, and the stores sell no cameras |
@@ -44,6 +45,6 @@ Found by reading code and data, not by playing. Everything under "Now" is on `ne
 | B | The job is called "Lunch". Nobody looks for a bank robbery under that name | jobs, words |
 | C | "Open the trunk" is always a crime, also at one's own Ford; "Get in" at somebody else's car never says that it is one | cars |
 | D | A passer-by who is asked twice opens a page with answers about plans, grudges and work. Does each make sense to somebody who has just met them? | talking |
-| E | The barber cuts no hair, and the telephone office connects no calls. Both have a sign and a clerk: a line from the clerk, or a closed door | words, world |
+| E | The barber cuts no hair, and the telephone office connects no calls. Both have a sign and a clerk: a line from the clerk, or a closed door | changed: the clerks say so most of the time (words); a closed door is still open for the world |
 | F | The hideout stands on the map from the first minute; the hint that explains it comes much later | pages |
 | G | `first-hour.md` still lists the meetings that are off | whoever comes by |

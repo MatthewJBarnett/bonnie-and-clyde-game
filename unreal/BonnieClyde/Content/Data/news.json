@@ -1156,7 +1156,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "{victim} KILLED; WITNESSES NAME {o}",
-  "body": "{victim} was killed on {day} in {town}. Witnesses say that it was {o}. This paper once printed a song in praise of outlaws. We should not have done it, and we apologize to the family of {victim}.",
+  "body": "{victim} was killed on {day} in {town}. Witnesses say that it was {o}. The police ask anybody who sees [him|her|them] to telephone at once, and not to go near.",
   "needs": [
    "victim",
    "o",
@@ -1361,8 +1361,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "ANOTHER FORD V-8 STOLEN",
-  "body": "A Ford V-8 was stolen from a street in {town} on {day}. The owner had left the key in it. Police advise drivers to take the key with them.",
+  "headline": "CAR STOLEN IN {town}",
+  "body": "A car was stolen from a street in {town} on {day}. Police advise drivers never to leave the key in the car.",
   "needs": [
    "town",
    "day"
@@ -1414,7 +1414,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "REWARD FOR {o} NOW {amount}",
-  "body": "The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he would have to work six years for as much money. He said that he would still not telephone the police.",
+  "body": "The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he had never seen so much money. He said that he would still not telephone the police.",
   "needs": [
    "o",
    "amount"
@@ -1432,7 +1432,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "NO ROBBERIES THIS WEEK",
-  "body": "No bank in the state was robbed this week, and no car was stolen in Dallas. Captain Teller says that this is due to his men. It also rained for five days.",
+  "body": "No bank in the state was robbed this week. Captain Teller says that this is due to his men.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -1517,7 +1517,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "OFFICER KILLED; {o} STILL FREE",
-  "body": "A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of outlaws. We ask them to come to the officer's funeral and to look at his family.",
+  "body": "A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city speak well of outlaws. We ask them to come to the officer's funeral and to look at his family.",
   "needs": [
    "o",
    "town",

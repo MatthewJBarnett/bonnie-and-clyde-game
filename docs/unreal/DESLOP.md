@@ -33,6 +33,7 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Picture: popping, light, materials | a477e4c9812f96cc5 |
 | Faces and clothes of the townspeople | a5c13ae9f740a18ec |
 | What does nothing and says nothing; whatever waits for ever | a286db6b6f020ba5e |
+| Police, being hunted, arrest, cell | a286db6b6f020ba5e |
 | Does it make sense; reads all states before they are compiled | a04f9c63fa39e51b8 |
 | Driving, cars, how they feel and sound | contributor 2's cloud agent |
 | Compiling, playing by the keyboard, pictures | contributor 2's local agent |
@@ -97,3 +98,39 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Bangs like shots from healthy cars every few times one let go of W | Only from a sick engine | Drive up and down, let go ten times | changed |
 | Every police car had its siren at full | The nearest in full, the next at half and a quarter, no more | Be chased by three cars | changed |
 | A wreck hissed for ever | Silent once it has burnt out | Stand beside a wreck | changed |
+| Words: the newspaper showed the papers of Joplin, Gibsland and Boise City too, and called Grapevine "Dallas" | One paper, the Dallas Dispatch. A robbery in Grapevine is printed as one in Grapevine. Five texts that claimed too much are plainer | Rob the bank, buy the paper the next day | changed |
+| Words: after the bank job the paper joked about a lunch | "Grapevine bank robbed": plain, nobody hurt | Buy the paper the day after the job | changed |
+| Words: a garage asked "Do you need gas?" and offered to check tires and oil, and neither exists | Both lines gone. Talk of Hamer starts only in 1934 | Speak to somebody at a garage | changed |
+| Words: the car radio sang a verse of the ballad about you, though that is switched off | Not sung any more. The radio's key is off until "More keys". A script comes again only after all the others that fit the hour; songs of 75 seconds come round in order | More keys on, sit in a car, change the station | changed |
+| Words: the three Dallas jobs: "photograph", "the grating", "the works of the clock" without saying how or where | Seven tasks say what to do and have a second sentence of help | Start "Five Thousand Dead" | changed |
+| Words: settings: "VSync", "Field of view", "Frame rate limit", "Switch shoulder", "First weapon" | "No torn pictures", "How wide you see", "Pictures per second, at most", "Look over the other shoulder", "Take your gun out, put it away" | Esc, Settings, Picture and Keys | changed |
+| Waiting: Host a game for friends, and the sign-in window of Epic never answers: "Opening the world" for ever | After 60 s the game opens without it and says so. A world that does not open within 90 s brings back the first page with a reason | Host for friends over the internet, close the window of Epic | changed |
+| Waiting: Open a running game to friends while the disk is full: a new, empty game opened and the old one was gone | The game goes on and says that it cannot be saved | By code only | changed |
+| Waiting: Cancel while a game opens: it could open later behind the first page | It is forgotten | Start a game for friends, leave at once | changed |
+| Failing: "Try again" while a friend or oneself sits in a cell: put back into the job, then hunted for breaking out | The answer counts when everybody is free | Two players, one arrested, job lost | changed |
+| New game: a question put away in the last game kept the first question of the next one away | Every game begins without old answers | Esc at a question, new game | changed |
+| Keys: give a key to something else, turn on "More keys": two things on one key, or a thing without any | The keys that are off are counted too | Settings, give X to Journal, then More keys | changed |
+| Things of a job whose model does not load: a button in the air, no word in the log | The same, but the log names it (`SILENT`) | `grep SILENT` in the log | changed |
+| Two new games, out to the first page and back, five deaths in a row, loading in the middle of the bank job: nobody had looked | `check_next.sh twice leave die job`, each with the page READY at the end; `soak.sh` writes it too | Run it | changed: test written, not run |
+| Your own person makes the same gesture again and again while standing | Once through, then 9 to 24 s of simply standing | Do not touch anything for a minute | changed |
+| Customers, and people who wait for you, write in the air; the teller writes all day | Only clerks write, and only now and then; the others wait like people | Stand in the bank for 30 s | changed |
+| Everybody at work walks to the shelf and back every 14 s; guards turn slowly like on a turntable | Pauses of 22 to 75 s; a step round now and then, still in between | Watch one clerk for a minute | changed |
+| Passers-by walk on the spot against you | They go round you two steps before | Stand in the middle of the sidewalk | changed |
+| Your partner runs up and stops dead every time, and stands with the back to you | The last steps at a walk; turns to you after a moment | Walk ten steps, stop, wait | changed |
+| Shotgun: the left hand holds the tube behind the wood; Bonnie's does not reach it | The hand lies on the wood, the body turns as far as it needs | Aim with the shotgun, look from the left | changed |
+| A shot moves the picture, but hardly the one who shoots, and every gun the same | The gun kicks into arm and shoulder, each as hard as it is | Fire revolver, shotgun and Thompson | changed |
+| Empty cases appear where the gun was when it fired | They leave the gun where it is now; with the pump or bolt, not before | Fire the shotgun while walking | changed |
+| Somebody who is hit jerks and goes on as if nothing had happened | A hand goes to the wound for some seconds, also after getting up | Shoot at a leg | changed |
+| Putting a gun away looks like drawing it once more | The hand takes it back to the holster | Draw, then put it away | changed |
+| Shooting: left click with the gun put away drew it, and fired 350 ms later if the button was still down | It only draws (350 ms). The next click fires in the next picture, 16 to 25 ms | Gun away, hold the left button for two seconds: no shot | changed |
+| Shooting: a click in the pause after a shot was lost after 150 to 250 ms; two clicks within one picture counted as one | One click is kept until the gun is ready, for 1000 ms at most | Shotgun: click twice quickly, two shots | changed |
+| Shooting: right click drew the gun, and the camera went to the shoulder in about 330 ms | Gun ready in 350 ms; the picture gets closer and goes to the shoulder in about 190 ms | Gun away, hold and let go of the right button | changed |
+| Shooting: a reload went on through running, jumping and getting in a car | These stop it at once; the rounds stay where they are. An empty gun reloads by itself 350 ms after the last shot, or at the next click | Reload and start to run; the number stays, R works again | changed |
+| Shooting: another gun took 450 ms, without its name | 350 ms; the name stands over it for 2000 ms; the same number puts it away | Press 1, 2, 2 | changed |
+| Shooting: the mark was red or pale, also with a wall before the gun or out of reach | Red: a shot hits. Lying cross: a wall is in the way. Empty ring: too far. Ring with a bar: a friend or the giver of a job. Asked every 50 ms | Stand behind a corner and aim past it at somebody | changed |
+| Shooting: one could shoot Knuckles Doyle by accident | No shot goes off at friends and givers of jobs until one has aimed at them for 1000 ms | Click at Knuckles without aiming | changed |
+| Shooting: weak help on trackpad and gamepad | Slows down by 60 instead of 50 percent near an armed person, leans 10 instead of 6 degrees a second. None for the mouse | Gamepad: aim beside a policeman with a gun | changed |
+| Shooting from the car: the camera took 300 ms to aim | About 200 ms. Right button aims, left shoots, the keys go on steering. With the gun away a click of the driver is the horn | Drive, hold the right button, click | changed |
+| Jobs: nobody knew what to do after the first scene | One job, one sentence with the distance, a gold star, a red line on the map | Start a new game and look at the screen | changed |
+| Jobs: the bank robbery was called "Lunch" and ended with a drive to Dallas | "The Grapevine bank"; Knuckles waits behind the store | Open Jobs | changed |
+| Letters: soft and as small as 1.8 mm on a MacBook | Sharp, at least 2.7 mm, with a dark plate | Read the street name from an arm's length | changed |

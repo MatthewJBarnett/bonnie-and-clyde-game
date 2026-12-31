@@ -82,6 +82,9 @@ DONE=1; if grep -q "BC.Perf.Soak: finished" "$LOG" 2>/dev/null; then DONE=0; fi
 WHERE="$(grep -o 'BC.Perf.Soak: .* written to .* after every place' "$LOG" 2>/dev/null | tail -n 1 | sed 's/.*written to //; s/ after every place$//')"
 {
 	echo "exit code $CODE"
+	echo "# What works at the end, and what was missing on the way"
+	grep -oE 'READY: .*after [0-9]+ minutes.*' "$LOG" 2>/dev/null | tail -n 1 | tr ',' '\n' || true
+	grep -oE 'SILENT: .*' "$LOG" 2>/dev/null | sort -u | head -n 30 || true
 	if [ -n "$WHERE" ] && [ "$WHERE" -nt "$MARK" ]; then cat "$WHERE"; else echo "No report was written: it stopped before the end of the first place."; fi
 	if [ -n "$FRIEND" ]; then
 		echo; echo "# The friend's game${FRIENDCODE:+: IT ENDED EARLY, code $FRIENDCODE}"

@@ -821,6 +821,10 @@ void FBCSliceBot::TickMission()
 	{
 		return;
 	}
+	if (WatchWay(*Now))
+	{
+		return;
+	}
 	Play(*Now, *Def);
 	const double Limit = LimitOf(*Def);
 	if (Clock() - StageSince > Limit && Now->Phase == EBCRunPhase::Playing && Now->StageIndex == Stage)
@@ -858,8 +862,99 @@ bool FBCSliceBot::SayPaid()
 	return true;
 }
 
+bool FBCSliceBot::WatchWay(const ABCMissionRun& Now)
+{
+	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	if (!Screen || !FApp::CanEverRender() || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().IsActive())
+	{
+		// Nothing is painted.
+		return false;
+	}
+	FVector At = FVector::ZeroVector;
+	double Age = 0.0;
+	if (Screen->GetPage() == EBCUIPage::None && Screen->GetGoalPainted(3, At, Age) && Age < 0.3)
+	{
+		WayAt = At;
+		WayStage = Stage;
+	}
+	if (WayDone == Stage)
+	{
+		return false;
+	}
+	if (!Now.Markers.ContainsByPredicate([](const FBCMissionMarker& One) { return One.Kind != EBCMarkerKind::Danger; }))
+	{
+		// Talks and questions have no place.
+		return false;
+	}
+	static const TCHAR* const Names[] = { TEXT("the compass"), TEXT("the small map"), TEXT("the big map"), TEXT("the mark in the world") };
+	const auto Judge = [&](int32 Where)
+	{
+		FVector Place = FVector::ZeroVector;
+		double Old = 0.0;
+		if (!Screen->GetGoalPainted(Where, Place, Old) || Old > 0.5)
+		{
+			WayFaults += FString::Printf(TEXT("%s shows nothing; "), Names[Where]);
+			return;
+		}
+		// Each must name a place of this step, and all of them the same one.
+		const bool bOfStep = Now.Markers.ContainsByPredicate([&Place](const FBCMissionMarker& One)
+		{
+			const FVector Real = One.Actor ? One.Actor->GetActorLocation() : FVector(One.Position);
+			return One.Kind != EBCMarkerKind::Danger && FVector::Dist2D(Real, Place) < 500.0;
+		});
+		if (!bOfStep || (Where > 0 && FVector::Dist2D(Place, WayFirst) > 500.0))
+		{
+			WayFaults += FString::Printf(TEXT("%s shows another place; "), Names[Where]);
+		}
+		WayFirst = Where == 0 ? Place : WayFirst;
+	};
+	if (WayPart == 0)
+	{
+		if (Clock() - StageSince < 1.2 || Screen->GetPage() != EBCUIPage::None)
+		{
+			return false;
+		}
+		WayFaults.Reset();
+		Judge(0);
+		Judge(1);
+		Judge(3);
+		if (!bTwo)
+		{
+			// With two the world does not stop for a page.
+			ReleaseAll();
+			Screen->OpenPage(EBCUIPage::Map);
+			WayPart = 1;
+			WaySince = FPlatformTime::Seconds();
+			return true;
+		}
+	}
+	else
+	{
+		if (FPlatformTime::Seconds() - WaySince < 0.8)
+		{
+			return true;
+		}
+		Judge(2);
+		Screen->ClosePage(EBCUIPage::Map);
+	}
+	WayPart = 0;
+	WayDone = Stage;
+	Say(WayFaults.IsEmpty(), (WayFaults.IsEmpty() ? FString(TEXT("compass, maps and the mark in the world name the same place: ")) : TEXT("the way to go: ") + WayFaults) + Name);
+	return false;
+}
+
 void FBCSliceBot::CloseStep()
 {
+	if (Stage != INDEX_NONE && WayStage == Stage && !bHelped && Mine())
+	{
+		const FBCMissionDef* Whole = Run() ? Run()->GetDef() : nullptr;
+		if (Whole && Whole->Stages.IsValidIndex(Stage) && Whole->Stages[Stage].Type == EBCStageType::Goto)
+		{
+			const double Off = FVector::Dist2D(Mine()->GetActorLocation(), WayAt) / 100.0;
+			Say(Off < 25.0, FString::Printf(TEXT("whoever goes to the mark gets there: the step was done %.0f m from it"), Off));
+		}
+	}
+	WayPart = 0;
 	ReleaseAll();
 	if (const ABCMissionRun* Now = Run(); Now && Stage != INDEX_NONE && Now->LostParts > LostSeen)
 	{

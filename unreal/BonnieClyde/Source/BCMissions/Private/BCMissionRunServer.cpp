@@ -745,6 +745,12 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 
 	if (Phase == EBCRunPhase::Failed)
 	{
+		const IBCLawInterface* Police = IBCLawInterface::Get(this);
+		if (Police && Members.ContainsByPredicate([Police](const APlayerState* Player) { return Player && Police->GetCustody(Player) != EBCCustody::Free; }))
+		{
+			// Out of a cell nobody is put back into the job: the police would call it an escape. The answer counts when the last of them is free.
+			return;
+		}
 		const int32 Choice = CountBallot();
 		if (Choice == 0 || Choice == 2)
 		{

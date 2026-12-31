@@ -894,6 +894,11 @@ void ABCNPCCharacter::StandUp()
 	GetUpClip = Knock.bOnBack ? TEXT("get_up_back") : TEXT("get_up_front");
 	GetUpUntil = GetWorld()->GetTimeSeconds() + (FindClip(GetUpClip) ? (Knock.bOnBack ? 2.1 : 1.9) : 0.3);
 	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(Body->GetAnimInstance());
+	if (Anim && GetWorld()->GetTimeSeconds() - LastBlowTime < 8.0)
+	{
+		// Whoever was shot down gets up with a hand on it.
+		Anim->HoldWound(6.f);
+	}
 	if (Anim && bFell && Lay.bIsValid && Lay.LocalTransforms.Num() > 0)
 	{
 		// The hips are the first bone: where they lay in the world, seen from the body's new place.

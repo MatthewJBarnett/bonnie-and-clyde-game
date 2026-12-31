@@ -1426,6 +1426,8 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	const bool bLong = Frame->Stance == EBCHoldStance::LongGun;
 	const float Kick = Frame->Recoil;
 	const float Free = 1.f - ClipWeight;
+	/** A person with short arms has the butt a little further back. */
+	float Back = 0.f;
 
 	const FVector Aim = Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FVector AimRight = FVector::CrossProduct(UpAxis, Aim).GetSafeNormal(UE_SMALL_NUMBER, R);
@@ -1441,6 +1443,19 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		Edit.Turn(Chest, Around(UpAxis, More * 0.6f));
 		Edit.Turn(Neck, Around(UpAxis, More * -0.5f));
 		Edit.Turn(Head, Around(UpAxis, More * -0.5f));
+		// Where the other hand belongs may still be too far for a short arm: round a little more, until it is there and not beside the wood.
+		const FVector Hold = (bLong ? Frame->ForeGrip : Grip.Fore) - FVector(Grip.ForeBack, 0.0, 0.0);
+		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * 5.0 + Aim * (3.0 + Grip.Stock + Hold.X) + AimUp * (11.0 + Hold.Z);
+		const double Arm = FVector::Dist(Edit.At(UpperArmL), Edit.At(LowerArmL)) + FVector::Dist(Edit.At(LowerArmL), Edit.At(HandL));
+		const float Short = static_cast<float>(FVector::Dist(Edit.At(UpperArmL), ForeAt) - Arm * 0.97 - 5.0);
+		const float Extra = FMath::Clamp(Short * 2.f, 0.f, 24.f) * AimWeight * HoldWeight * Free;
+		// The blow goes into the shoulder and takes it back.
+		const float Round = Extra + Kick * 5.f * AimWeight * Free;
+		Edit.Turn(Spine, Around(UpAxis, Round * 0.4f));
+		Edit.Turn(Chest, Around(UpAxis, Round * 0.6f) * Around(R, Kick * -2.f * AimWeight * Free));
+		Edit.Turn(Neck, Around(UpAxis, Round * -0.5f));
+		Edit.Turn(Head, Around(UpAxis, Round * -0.5f));
+		Back = FMath::Clamp(Short - Extra * 0.5f, 0.f, 4.f);
 	}
 	const FVector Shoulder = Edit.At(UpperArmR);
 	const double ArmLength = FVector::Dist(Shoulder, Edit.At(LowerArmR)) + FVector::Dist(Edit.At(LowerArmR), Edit.At(HandR));
@@ -1449,7 +1464,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	FVector Aimed;
 	if (Grip.Stock > 0.f)
 	{
-		Aimed = Shoulder - AimRight * 5.0 + Aim * (3.0 + Grip.Stock - Kick * 4.5) + AimUp * 11.0;
+		Aimed = Shoulder - AimRight * 5.0 + Aim * (3.0 + Grip.Stock - Back - Kick * 4.5) + AimUp * 11.0;
 	}
 	else if (bLong)
 	{
@@ -1468,7 +1483,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	// Ready: across the body, muzzle low and to the left. A pistol simply hangs from the arm.
 	const FVector Ready = Edit.At(Spine) + F * 20.0 + R * 13.0 + UpAxis * 13.0;
 	const FVector ReadyWay = (F * 0.75 - R * 0.62 - UpAxis * 0.12).GetSafeNormal();
-	const FVector AimedWay = (Aim + AimUp * (Kick * 0.09)).GetSafeNormal();
+	const FVector AimedWay = (Aim + AimUp * (Kick * (Grip.Stock > 0.f ? 0.07 : 0.2))).GetSafeNormal();
 	const float Up = bLong ? AimWeight : 1.f;
 	const FVector Barrel = FMath::Lerp(ReadyWay, AimedWay, Up).GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FTransform Gun(FRotationMatrix::MakeFromXZ(Barrel, UpAxis).ToQuat(), FMath::Lerp(Ready, Aimed, Up));

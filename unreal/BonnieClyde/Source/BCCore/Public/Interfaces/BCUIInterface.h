@@ -473,6 +473,8 @@ public:
 	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const { OutWords.Reset(); bOutMap = false; return -1.0; }
 	/** For tests: everything that lies on the screen now and is not an instrument, one line each: "page 5", "wheel", "black", "hidden by ...", "title ...", "hint ...", "words ...". */
 	virtual void GetOnScreen(TArray<FString>& Out) const { Out.Reset(); }
+	/** For tests: the place that the mark of the running job was last painted at, on the strip with the compass (0), the small map (1), the big map (2) or in the world (3), and how many seconds ago. False when it never was. */
+	virtual bool GetGoalPainted(int32 Where, FVector& OutPlace, double& OutAge) const { return false; }
 	/** For tests: seconds since the paper of a page was painted, or -1 when there never was one. */
 	virtual double GetPaperAge() const { return -1.0; }
 	/** Fades to black (1) and back (0). Black needs an owner: somebody who hides the instruments, or who asks for the black again every frame. Without one it goes after a second. */

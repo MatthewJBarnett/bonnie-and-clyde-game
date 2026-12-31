@@ -818,10 +818,10 @@ void UBCCombatComponent::EquipNow(uint8 Weapon)
 			ReleaseGrapple(true);
 		}
 		Equipped = Weapon;
-		EquipReady = Now() + 0.45;
+		EquipReady = Now() + 0.35;
 		Bloom = 0.f;
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCCombatComponent, Equipped, this);
-		SetAction(EBCCombatAction::Equip, 0.45f, 0, true);
+		SetAction(EBCCombatAction::Equip, 0.35f, 0, true);
 	}
 	uint8 Back = 0;
 	for (const FBCWeaponSlot& Slot : Slots)
@@ -861,9 +861,9 @@ void UBCCombatComponent::SelectWeapon(FName WeaponId)
 	CancelReload();
 	PredictedEquip = Weapon;
 	PredictedEquipUntil = Now() + 1.0;
-	EquipReady = Now() + 0.45;
+	EquipReady = Now() + 0.35;
 	Bloom = 0.f;
-	ActionEvent.Broadcast(EBCCombatAction::Equip, WeaponId, 0.45f, 0);
+	ActionEvent.Broadcast(EBCCombatAction::Equip, WeaponId, 0.35f, 0);
 	ServerEquip(Weapon);
 }
 
@@ -908,6 +908,10 @@ void UBCCombatComponent::Holster(bool bOn, bool bQuiet)
 		return;
 	}
 	SetInputBit(BCStateBit::Holstered, bOn);
+	if (!bOn)
+	{
+		EquipReady = FMath::Max(EquipReady, Now() + 0.35);
+	}
 	if (!bQuiet && !FBCWeapons::Get(EquippedIndex()).IsMelee() && Condition != EBCCondition::Dead)
 	{
 		// Drawing and putting away is seen in the arm and heard, at once and by everybody.
@@ -1124,9 +1128,9 @@ void UBCCombatComponent::SetTrigger(bool bHeld)
 	}
 	if (IsHolstered())
 	{
-		// A tap only draws the gun; nobody fires by accident in a shop.
+		// A click only draws the gun, however long it is held: nobody fires by accident in a shop. The next one fires.
 		Holster(false);
-		EquipReady = Now() + 0.35;
+		return;
 	}
 	UBCAbilitySystemComponent::StartAbility(System, Weapon.IsThrown() ? TSubclassOf<UGameplayAbility>(UBCAbility_Throw::StaticClass()) : TSubclassOf<UGameplayAbility>(UBCAbility_Fire::StaticClass()));
 }

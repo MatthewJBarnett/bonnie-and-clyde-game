@@ -150,7 +150,6 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	if (Hud.bPlaying && !Hud.bHidden && Hud.Letterbox < 0.5f)
 	{
 		PaintHurt(P, Size);
-		PaintSigns(P, Size);
 		PaintStrip(P, Size);
 		if (!Hud.bWheel)
 		{
@@ -163,6 +162,8 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		PaintCrew(P, Size);
 		PaintKeys(P, PaintTask(P, Size) + 24.f);
 		PaintPrompts(P, Size);
+		// Over the instruments: the way to go is never hidden.
+		PaintSigns(P, Size);
 		PaintNews(P, Size);
 	}
 	if (Hud.Letterbox > 0.f)
@@ -248,8 +249,31 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 	const bool bGun = !Hud.bHolstered && !Hud.Weapon.IsNone() && BCWeapons::HasRounds(Hud.Weapon) && Hud.Condition == EBCCondition::Able;
 	if (bGun && Kind > 0.5f)
 	{
-		const FLinearColor Line = Hud.bOnPerson ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
-		if (Kind > 1.5f || !Hud.bAiming)
+		const FLinearColor Line = Hud.Sight == EBCSight::Person ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
+		if (Hud.Sight == EBCSight::Blocked || Hud.Sight == EBCSight::Spared || Hud.Sight == EBCSight::Far)
+		{
+			// Told apart by shape: a cross lying down, the shot would hit the wall; a ring with a bar, not this one; an empty ring, too far.
+			if (Hud.Sight == EBCSight::Blocked)
+			{
+				P.Lines({ C - FVector2f(7.f, 7.f), C + FVector2f(7.f, 7.f) }, Shade, 5.f);
+				P.Lines({ C + FVector2f(-7.f, 7.f), C + FVector2f(7.f, -7.f) }, Shade, 5.f);
+				++P.Layer;
+				P.Lines({ C - FVector2f(6.f, 6.f), C + FVector2f(6.f, 6.f) }, Line, 2.f);
+				P.Lines({ C + FVector2f(-6.f, 6.f), C + FVector2f(6.f, -6.f) }, Line, 2.f);
+			}
+			else
+			{
+				P.Arc(C, 8.f, 0.f, 360.f, Shade, 5.f);
+				++P.Layer;
+				P.Arc(C, 8.f, 0.f, 360.f, Line, 2.f);
+				if (Hud.Sight == EBCSight::Spared)
+				{
+					P.Lines({ C + FVector2f(-5.5f, 5.5f), C + FVector2f(5.5f, -5.5f) }, Line, 2.f);
+				}
+			}
+			++P.Layer;
+		}
+		else if (Kind > 1.5f || !Hud.bAiming)
 		{
 			// A dot as soon as a gun is in the hand: from the hip the shot goes there too.
 			P.Box(C - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Shade);
@@ -302,6 +326,7 @@ void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
 	// Half a turn is on the strip: a quarter to the left and a quarter to the right.
 	constexpr float Reach = 90.f;
 	const float Step = Half / Reach;
+	Owner->NoteStrip();
 	P.Box(FVector2f(Middle - Half, Top), FVector2f(Half * 2.f, High), FLinearColor(0.f, 0.f, 0.f, 0.42f));
 	P.Box(FVector2f(Middle - Half, Top), FVector2f(Half * 2.f, 1.5f), FLinearColor(0.91f, 0.83f, 0.66f, 0.55f));
 	P.Box(FVector2f(Middle - Half, Top + High), FVector2f(Half * 2.f, 1.5f), FLinearColor(0.91f, 0.83f, 0.66f, 0.55f));
@@ -336,6 +361,10 @@ void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
 		const FVector2f Corner(X - Mark.Size * 0.5f, Top + (High - Mark.Size) * 0.5f);
 		P.Image(Brush(TEXT("glow")), Corner - Square * 0.35f, Square * 1.7f, FLinearColor(0.f, 0.f, 0.f, 0.6f));
 		P.Image(Brush(Mark.Icon), Corner, Square, Mark.Colour);
+		if (Mark.bGoal && Hud.Markers.IsValidIndex(Hud.GoalOf))
+		{
+			Owner->NoteGoal(0, Hud.Markers[Hud.GoalOf].Position);
+		}
 	}
 	if (!Hud.StripWords.IsEmpty())
 	{
@@ -354,7 +383,12 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 	for (const FBCWorldSign& Sign : Hud.Signs)
 	{
 		P.Opacity = Sign.Alpha;
-		const float Mark = Sign.bEdge ? 26.f : 24.f;
+		const bool bWay = Hud.Markers.IsValidIndex(Sign.Goal);
+		const float Mark = bWay ? 36.f : Sign.bEdge ? 26.f : 24.f;
+		if (bWay)
+		{
+			Owner->NoteGoal(3, Hud.Markers[Sign.Goal].Position);
+		}
 		if (!Sign.Icon.IsNone())
 		{
 			P.Image(Brush(TEXT("glow")), Sign.Screen - FVector2f(Mark, Mark), FVector2f(Mark, Mark) * 2.f, FLinearColor(0.f, 0.f, 0.f, 0.5f));
@@ -365,10 +399,16 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 			const float Angle = FMath::DegreesToRadians(Sign.Angle);
 			P.Turned(Brush(TEXT("i_player")), Sign.Screen + FVector2f(FMath::Sin(Angle), -FMath::Cos(Angle)) * 24.f, FVector2f(13.f, 13.f), Sign.Angle, Sign.Colour);
 		}
+		// Long names at the edge stay whole.
+		const auto Inside = [&](const FString& Words)
+		{
+			const float Half = Measure(Words, Font(EFace::Bold, 13.f)).X * 0.5f + 10.f;
+			return FMath::Clamp(Sign.Screen.X, Half, FMath::Max(Half, Size.X - Half));
+		};
 		float Y = Sign.Screen.Y + (Sign.Icon.IsNone() ? 0.f : Mark * 0.62f);
 		if (!Sign.Text.IsEmpty())
 		{
-			P.Text(Sign.Text, FVector2f(Sign.Screen.X, Y), Font(EFace::Bold, 13.f), Cream, 0.5f, true);
+			P.Text(Sign.Text, FVector2f(Inside(Sign.Text), Y), Font(EFace::Bold, 13.f), Cream, 0.5f, true);
 			Y += 19.f * GetTextScale();
 		}
 		if (Sign.Bar >= 0.f)
@@ -378,7 +418,7 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 		}
 		if (!Sign.Sub.IsEmpty())
 		{
-			P.Text(Sign.Sub, FVector2f(Sign.Screen.X, Y), Font(EFace::Bold, 13.f), Cream, 0.5f, true);
+			P.Text(Sign.Sub, FVector2f(Inside(Sign.Sub), Y), Font(EFace::Bold, 13.f), Cream, 0.5f, true);
 		}
 	}
 	P.Opacity = 1.f;
@@ -489,6 +529,10 @@ void SBCInstruments::PaintWeapon(FBCPainter& P, const FVector2f& Size) const
 	else
 	{
 		P.Text(BCWeapons::Name(Hud.Weapon), Right + FVector2f(0.f, -28.f), Font(EFace::Bold, 14.f), Cream, 1.f, true);
+	}
+	if (Hud.WeaponNamed > 0.f && HasPicture(Picture))
+	{
+		P.Text(BCWeapons::Name(Hud.Weapon), Right + FVector2f(0.f, -104.f), Font(EFace::Bold, 18.f), Cream, 1.f, true);
 	}
 	if (BCWeapons::HasRounds(Hud.Weapon))
 	{

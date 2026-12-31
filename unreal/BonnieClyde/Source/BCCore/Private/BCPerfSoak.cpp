@@ -9,6 +9,7 @@
 #include "BCGameUserSettings.h"
 #include "BCGrowth.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "BCTestMap.h"
 #include "Components/PrimitiveComponent.h"
 #include "Containers/Ticker.h"
@@ -479,6 +480,8 @@ namespace BCPerfSoak
 			}
 		}
 		Write(*Soak, Why);
+		// What still works after all this time.
+		BCReady::Write(FString::Printf(TEXT("after %d minutes of soak"), Soak->Minute));
 		GLog->RemoveOutputDevice(&Soak->Errors);
 		UE_LOG(LogBC, Display, TEXT("BC.Perf.Soak: %s. %s. Send back %s"), *Why, *Verdict(*Soak), *FPaths::ConvertRelativePathToFull(Soak->File));
 		if (Soak->bQuit)

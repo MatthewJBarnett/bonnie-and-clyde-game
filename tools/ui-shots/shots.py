@@ -92,10 +92,10 @@ class Game:
         friend = S(**{**me.__dict__, 'PlayerId': 2, 'Slot': 1, 'Name': 'Walter', 'CastId': 'clyde', 'bLocal': False, 'bHost': False, 'Place': point((-740, 48)), 'Yaw': 80., 'Health': .7, 'Ping': 38})
         self.me, self.friend = me, friend
         self.player = S(CastId='bonnie')
-        self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False,
+        self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', CardOf=-1, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', CardOf=-1, GoalOf=-1, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -117,6 +117,8 @@ class Game:
     def GetHud(self): return self.hud
     def NotePainted(self): pass
     def NoteMapPainted(self): pass
+    def NoteGoal(self, where, at): pass
+    def NoteStrip(self): pass
     def GetWordSink(self): return None
     def GetOnline(self): return self.online
     def GetSetting(self, key, default=0.): return self.settings.values.get(key, default)
@@ -206,7 +208,10 @@ def with_map(g):
     g.hud.Markers = Arr([mark('run_1', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('story', 'mission_story', (-760, 20), 'Bonnie Parker'), mark('job', 'mission_side', (-640, 90), 'Hattie Bloom', card=card)])
     strip = lambda side, icon, size=26., c=None: S(Side=side, Icon=icon, Size=size, Colour=c or Colour(1, 1, 1))
     g.hud.Strip = Arr([strip(130, 'i_partner', 22., Colour(.10, .36, .62)), strip(-52, 'i_job_story', 30.), strip(64, 'i_job_side'), strip(14, 'i_goal', 32.)])
-    g.hud.StripWords, g.hud.CardOf = 'Home Bank of Grapevine, 40 yd', -1
+    for m in g.hud.Strip:
+        m.bGoal = m.Icon == 'i_goal'
+    g.hud.StripWords, g.hud.CardOf, g.hud.GoalOf = 'Home Bank of Grapevine, 40 yd', -1, 0
+    g.hud.Signs = Arr([S(Screen=V(470, 300), bEdge=False, Angle=0., Icon='i_goal', Text='Home Bank of Grapevine', Sub='40 yd', Colour=Colour(1, 1, 1), Alpha=1., Bar=-1., Goal=0)])
 
 
 # ---------------------------------------------------------------- what is drawn: (page or None for the instruments, preparation, picture behind)
@@ -255,7 +260,10 @@ def wanted(g):
 
 def card(g):
     with_map(g)
+    g.page = 'None'
     g.hud.CardOf, g.hud.StripWords = 3, 'Hattie Bloom, 5 yd'
+    g.hud.Signs[0].Screen, g.hud.Signs[0].bEdge, g.hud.Signs[0].Angle = V(105, 380), True, 270.
+    g.hud.Markers[0].Position = point((-1400, 300))
 
 
 def first(g):

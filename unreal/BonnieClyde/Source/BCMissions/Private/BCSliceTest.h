@@ -93,6 +93,15 @@ private:
 	bool TickEnd(double Real);
 
 	void CloseStep();
+	/** At each step: do the strip, both maps and the mark in the world show the same place, and one of this step? True while the big map is open for that. */
+	bool WatchWay(const ABCMissionRun& Now);
+	int32 WayPart = 0;
+	int32 WayDone = INDEX_NONE;
+	int32 WayStage = INDEX_NONE;
+	double WaySince = 0.0;
+	FVector WayAt = FVector::ZeroVector;
+	FVector WayFirst = FVector::ZeroVector;
+	FString WayFaults;
 	static FString StageWord(const FBCStageDef& Def);
 	static double LimitOf(const FBCStageDef& Def);
 	int32 PickOption(const FBCStageDef& Def) const;

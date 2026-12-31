@@ -387,6 +387,19 @@ bool UBCMissionsComponent::IsMissionActor(const AActor* Actor) const
 	return Givers.ContainsByPredicate([Actor](const FGiver& Giver) { return Giver.Actor == Actor; }) || Leftovers.ContainsByPredicate([Actor](const FLeftover& Item) { return Item.Actor == Actor; });
 }
 
+bool UBCMissionsComponent::IsGiver(const AActor* Actor) const
+{
+	if (!Actor)
+	{
+		return false;
+	}
+	return Offers.ContainsByPredicate([Actor](const FBCMissionOffer& Offer) { return Offer.Giver == Actor; }) || Runs.ContainsByPredicate([Actor](const ABCMissionRun* Run)
+	{
+		const FBCStageDef* Stage = IsValid(Run) ? Run->GetStage() : nullptr;
+		return Stage && Stage->Type == EBCStageType::Dialogue && Run->Markers.ContainsByPredicate([Actor](const FBCMissionMarker& Marker) { return Marker.Actor == Actor; });
+	});
+}
+
 bool UBCMissionsComponent::HoldsPlace(FName Place) const
 {
 	return Runs.ContainsByPredicate([Place](const ABCMissionRun* Run) { return IsValid(Run) && Run->HoldsPlace(Place); });

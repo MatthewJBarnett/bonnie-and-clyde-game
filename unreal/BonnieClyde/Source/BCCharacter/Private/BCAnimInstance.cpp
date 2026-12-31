@@ -240,7 +240,8 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	// Springs
 	Recoil = FMath::Min(1.5f, Recoil + Person->TakeRecoilPose());
-	Recoil = FMath::FInterpTo(Recoil, 0.f, DeltaSeconds, 13.f);
+	// A heavy blow takes longer to come back from than a light one.
+	Recoil = FMath::FInterpTo(Recoil, 0.f, DeltaSeconds, Recoil > 0.5f ? 8.f : 13.f);
 	F.Recoil = Recoil;
 	if (BangWaits >= 0.f)
 	{

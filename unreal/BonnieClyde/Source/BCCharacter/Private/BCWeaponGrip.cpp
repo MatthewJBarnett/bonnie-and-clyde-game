@@ -32,8 +32,8 @@ namespace
 		Out.Add(TEXT("lever_rifle"), MakeGrip(FVector(-2.0, 0.0, 1.0), 26.f, 26.7f, FVector(30.0, 0.0, 1.0), StockWrist));
 		Out.Add(TEXT("bar"), MakeGrip(FVector(1.2, 0.0, -0.5), 28.f, 35.8f, FVector(32.6, 0.0, 1.6), WristSide));
 		Out.Add(TEXT("thompson"), MakeGrip(FVector(0.4, 0.0, 0.3), 14.f, 35.7f, FVector(26.8, 0.0, 1.0), Pistol));
-		// The pump is wood from 34 to 52 cm: its rear half, not its middle.
-		Out[FName(TEXT("shotgun"))].ForeBack = 6.5f;
+		// The pump is wood from 34 to 52 cm: its rear half, not its middle, but the whole hand on the wood.
+		Out[FName(TEXT("shotgun"))].ForeBack = 4.f;
 		Out[FName(TEXT("bar"))].ForeBack = 2.5f;
 		Out[FName(TEXT("thompson"))].bFrontGrip = true;
 		Out.Add(TEXT("knife"), MakeGrip(FVector::ZeroVector, 70.f, 0.f, FVector::ZeroVector, Fist));

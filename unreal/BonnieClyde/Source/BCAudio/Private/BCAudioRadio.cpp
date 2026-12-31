@@ -3,6 +3,7 @@
 #include "BCAudioWorldComponent.h"
 #include "BCGameFramework.h"
 #include "BCRadioProgramme.h"
+#include "BCTestMap.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -107,7 +108,7 @@ void FBCAudioRadio::Caption(UBCAudioSubsystem& Audio, FName Station, FName Sound
 			Life->GetRadioLines(3, Lines);
 		}
 		// When there is little to report, somebody has sent in a song. One verse, another each day.
-		const IBCLegendInterface* Legend = Lines.Num() < 3 ? IBCLegendInterface::Get(&Audio) : nullptr;
+		const IBCLegendInterface* Legend = Lines.Num() < 3 && !BCTestMap::IsLeftOut(Audio.GetWorld(), TEXT("legend")) ? IBCLegendInterface::Get(&Audio) : nullptr;
 		const ABCGameState* Game = Audio.GetWorld() ? Audio.GetWorld()->GetGameState<ABCGameState>() : nullptr;
 		TArray<FString> Verses;
 		if (Legend && Game)

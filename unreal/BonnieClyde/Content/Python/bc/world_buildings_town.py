@@ -26,7 +26,7 @@ HORSES = {'grapevine', 'gibsland', 'kilgore', 'boise_city'}
 FRONT = {
     'general': ['bench_wood', 'barrel', 'barrel', 'milk_can', 'milk_can', 'sacks_pile', 'crate', 'chair_ladder'], 'grocery': ['crate', 'crate', 'barrel', 'milk_can', 'milk_can', 'bench_wood'], 'feed': ['sacks_pile', 'sacks_pile', 'hay_bale', 'hay_bale', 'barrel', 'chair_ladder', 'milk_can'],
     'hardware': ['barrel', 'oil_drum', 'crate', 'bucket', 'bucket', 'washbasin', 'crate'], 'parts': ['tire_stack', 'tire_stack', 'oil_drum', 'crate', 'bucket', 'chair_ladder'], 'cafe': ['sandwich_board', 'chair_ladder', 'milk_can', 'crate'],
-    'drugs': ['bench_wood', 'crate'], 'barber': ['chair_ladder', 'chair_kitchen', 'spittoon'], 'office': ['bench_wood'], 'bank': ['bench_wood'], 'dry': ['crate', 'crate', 'trunk'], 'laundry': ['bucket', 'bucket', 'barrel', 'crate'], 'shoes': ['crate_broken'],
+    'drugs': ['bench_wood', 'crate'], 'barber': ['chair_ladder', 'chair_kitchen', 'spittoon'], 'office': ['bench_wood'], 'bank': ['bench_wood'], 'dry': ['crate', 'crate', 'trunk'], 'laundry': ['bucket', 'bucket', 'barrel', 'crate'], 'shoes': ['crate'],
     'home': ['rocking_chair', 'bucket', 'milk_can'], 'bar': ['barrel', 'crate', 'bench_wood', 'spittoon'], 'pool': ['bench_wood', 'crate'], 'lobby': ['bench_wood', 'chair_ladder', 'trunk'], 'pawn': ['trunk', 'chair_ladder', 'crate'], 'radio': ['crate'], 'butcher': ['barrel', 'crate'], 'bakery': ['crate', 'milk_can', 'milk_can'],
     'warehouse': ['crate', 'crate', 'oil_drum', 'sacks_pile'], 'tailor': ['bench_wood'],
 }
@@ -161,6 +161,9 @@ def lived_in(data, clear_doors):
                         out.append(dict(n=name, x=spot[0], y=spot[1], z=spot[2], yaw=spot[3] % 360, town=b.lot['town']))
                     break
         for name in FRONT.get(use_of(b), ()) if main and not b.spec.get('boarded') else (['crate_broken'] if main else ()):
+            if use == 'home' and b.lot['town'] in SETTLED and lots_.seeded('door', b.id, name).random() < 0.45:
+                # Chair, bucket and milk can stood at every single door.
+                continue
             w, d, _ = SMALL[name]
             for _ in range(12):
                 u = rnd.uniform(-hw + w / 2 + 0.15, hw - w / 2 - 0.15)
@@ -191,7 +194,12 @@ def lived_in(data, clear_doors):
                     name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS_OF.get(b.lot['town'], WEEDS))
                     off = across + rnd.uniform(0.12, 0.4)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
-                    put(name, x, y, b.z - 0.03, rnd.uniform(0, 360))
+                    turn = rnd.uniform(0, 360)
+                    if side == 'f' and not home and not b.spec.get('boarded') and b.lot['town'] in SETTLED:
+                        # Whoever keeps a shop pulls up what grows at its door.
+                        name = None
+                    if name:
+                        put(name, x, y, b.z - 0.03, turn)
                 u += rnd.uniform(0.55, 1.7)
     return out
 

@@ -4,10 +4,12 @@
 #include "BCGameFramework.h"
 #include "BCLifeData.h"
 #include "BCLifeStateComponent.h"
+#include "BCTestMap.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 namespace
 {
@@ -131,12 +133,16 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 	const ABCGameState* Calendar = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
 	const int32 Day = Calendar ? Calendar->GetDateOfDay(Lived) : Lived;
 	const bool bCounts = Fact.Deed == EBCDeed::Murder || Fact.Deed == EBCDeed::OfficerKilled || Fact.Deed == EBCDeed::RunOver;
+	// Fact.Town says whose paper prints it, and for Grapevine that is Dallas. Where it happened is another question, or a bank in Grapevine is a Dallas bank.
+	const IBCWordInterface* Word = Location ? IBCWordInterface::Get(this) : nullptr;
+	const FName Near = Word ? Word->TownAt(Location->Position) : NAME_None;
+	const FName Town = Near.IsNone() || Near == TEXT("west_dallas") ? Fact.Town : Near;
 	TArray<const FBCStoryForm*> Fits;
 	float Sum = 0.f;
 	for (const FBCStoryForm& Form : GetData().GetStories())
 	{
 		if (Form.Event != Event || Form.Paper != Paper || (Form.Known >= 0 && (Form.Known == 1) != (Fact.Names.Num() > 0)) || (Form.bNeedsNames && Fact.Names.Num() == 0) || Fact.Doers < Form.LeastDoers
-			|| (!Form.Town.IsNone() && Form.Town != Fact.Town) || (!Form.PlaceType.IsNone() && (!Location || Location->Type != Form.PlaceType)) || (Form.bDust && !Fact.bDust) || Day < Form.FromDay || Day >= Form.BeforeDay
+			|| (!Form.Town.IsNone() && Form.Town != Town) || (!Form.PlaceType.IsNone() && (!Location || Location->Type != Form.PlaceType)) || (Form.bDust && !Fact.bDust) || Day < Form.FromDay || Day >= Form.BeforeDay
 			|| (!Form.After.IsNone() && (!Missions || !Missions->IsMissionDone(Form.After))) || (Form.bNeedsPlace && (!Location || Location->Radius > 0.f)) || (Form.bNeedsAmount && (Fact.Amount <= 0 || bCounts)) || (Form.bNeedsVictim && Fact.Victim.IsNone() && Fact.DeadName.IsEmpty()))
 		{
 			continue;
@@ -181,7 +187,7 @@ FBCNewsStory UBCLifeStateComponent::FromBook(const FBCPublicFact& Fact, FName Ev
 		BCLife::Speak(*Text, Doers, Whom);
 		Put(TEXT("{o}"), WhoText(Fact));
 		Put(TEXT("{place}"), BCLife::PlaceText(this, Fact.Place));
-		Put(TEXT("{town}"), BCLife::PlaceName(this, Fact.Town.IsNone() ? FName(TEXT("dallas")) : Fact.Town));
+		Put(TEXT("{town}"), BCLife::PlaceName(this, Town.IsNone() ? FName(TEXT("dallas")) : Town));
 		Put(TEXT("{amount}"), BCLife::Money(Fact.Amount));
 		Put(TEXT("{victim}"), !Fact.DeadName.IsEmpty() ? Fact.DeadName : GetResidentName(Fact.Victim));
 		Put(TEXT("{robbers}"), Fact.Doers > 1 ? FString(TEXT("robbers")) : FString(TEXT("a robber")));
@@ -245,17 +251,19 @@ void UBCLifeStateComponent::ReadPaper(const FBCPaper& Paper, bool bFirstPaper, T
 void UBCLifeStateComponent::GetNews(FName PaperTown, int32 Max, TArray<FBCNewsStory>& Out) const
 {
 	TArray<FBCNewsStory> Found;
+	// The drugstore in Grapevine sells one newspaper, the Dallas Dispatch, and none from places that this map does not have.
+	const bool bOnePaper = BCTestMap::IsTownGame(GetWorld());
 	for (const TCHAR* TownText : { TEXT("dallas"), TEXT("joplin"), TEXT("gibsland"), TEXT("boise_city") })
 	{
 		const FName Town(TownText);
-		if (!PaperTown.IsNone() && PaperTown != Town)
+		if ((!PaperTown.IsNone() && PaperTown != Town) || (bOnePaper && Town != TEXT("dallas")))
 		{
 			continue;
 		}
 		bool bFirst = true;
 		for (const FBCPaper& Paper : GetData().GetPapers())
 		{
-			if (Paper.Town == Town)
+			if (Paper.Town == Town && (bFirst || !bOnePaper))
 			{
 				ReadPaper(Paper, bFirst, Found);
 				bFirst = false;

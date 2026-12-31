@@ -72,6 +72,21 @@ enum class EBCDamageKind : uint8
 };
 
 /** What the body should be animated doing. Raised on every machine, predicted on the one that asked for it. */
+/** What a shot would meet now. */
+UENUM(BlueprintType)
+enum class EBCSight : uint8
+{
+	Nothing,
+	/** Somebody who is up. */
+	Person,
+	/** Somebody is under the mark, but a wall stands before the gun. */
+	Blocked,
+	/** Somebody is under the mark, further away than this gun reaches. */
+	Far,
+	/** A friend, or somebody with a job to give: no shot goes off until the gun has been aimed at them for a second. */
+	Spared
+};
+
 UENUM(BlueprintType)
 enum class EBCCombatAction : uint8
 {
@@ -239,7 +254,8 @@ public:
 	/** Half angle of the cone in degrees, for the reticle. Owner only. */
 	virtual float GetSpreadDegrees() const = 0;
 	/** Owner only. A shot now would hit somebody who is up: worked out as the bullet flies, from the shoulder, with passers-by who are only figures. Asked again after a twentieth of a second. */
-	virtual bool IsPersonInSight() const { return false; }
+	virtual EBCSight GetSight() const { return EBCSight::Nothing; }
+	bool IsPersonInSight() const { return GetSight() == EBCSight::Person; }
 	/** Camera field-of-view divisor while aiming. */
 	virtual float GetAimZoom() const = 0;
 	virtual int32 GetClip() const = 0;

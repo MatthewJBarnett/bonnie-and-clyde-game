@@ -66,7 +66,7 @@ public:
 	virtual float GetMoveScale() const override;
 	virtual float GetSuppression() const override { return SuppressionRep / 255.f; }
 	virtual float GetSpreadDegrees() const override;
-	virtual bool IsPersonInSight() const override;
+	virtual EBCSight GetSight() const override;
 	virtual float GetAimZoom() const override;
 	virtual int32 GetClip() const override;
 	virtual int32 GetReserve() const override;
@@ -174,6 +174,9 @@ private:
 		double NextRound = 0.0;
 		float Each = 0.f;
 		int32 Left = 0;
+		/** The hands were free for it at some time: from then on running, jumping or getting in ends it. */
+		bool bCalm = false;
+		TWeakObjectPtr<AActor> Seat;
 	};
 	struct FAiState
 	{
@@ -219,7 +222,11 @@ private:
 	/** False when a car seat cannot shoot that way. */
 	bool InFireArc(const FVector& Direction) const;
 	void Holster(bool bOn, bool bQuiet = false);
-	bool FindSomebodyInSight() const;
+	EBCSight FindSight() const;
+	/** Where the player looks from, and where to. */
+	void GetLook(FVector& Eye, FVector& Ahead) const;
+	/** Rounds that are in the gun stay in it, and none is lost. */
+	void StopReload();
 	void ApplyHealth(bool bHeal, float Amount);
 	bool HasEndlessAmmo() const { return !IsPlayerSide(); }
 
@@ -364,7 +371,9 @@ private:
 	/** The smallest of DamageScales. */
 	float DamageTakenScale = 1.f;
 	mutable double SightTime = -1.0;
-	mutable bool bPersonInSight = false;
+	mutable EBCSight Sight = EBCSight::Nothing;
+	mutable TWeakObjectPtr<AActor> SparedWho;
+	mutable double SparedSince = 0.0;
 	TMap<FName, float> DamageScales;
 	TWeakObjectPtr<AActor> Burner;
 	double GrabbedAt = 0.0;

@@ -460,7 +460,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	{
 		const FBCUIMarker& Marker = Hud.Markers[MarkerIndex];
 		bool bOutside = false;
-		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(Marker.Position), Size), Marker.bEdge, bOutside);
+		const FVector2f At = Hold(ToLocal(FBCMapData::FromWorld(Marker.Position), Size), Marker.bEdge || MarkerIndex == Hud.GoalOf, bOutside);
 		if (bOutside)
 		{
 			continue;
@@ -474,7 +474,8 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");
 		const bool bStory = Marker.Kind == TEXT("mission_story");
 		const bool bJob = bStory || Marker.Kind == TEXT("mission_side");
-		const bool bGoal = !bBad && Marker.Id.ToString().StartsWith(TEXT("run"));
+		// One way to go, the same as on the strip and in the world. The other marks of the step are ordinary signs.
+		const bool bGoal = MarkerIndex == Hud.GoalOf;
 		if (bJob || bGoal)
 		{
 			// The three that matter: their own shape and colour, larger than all others, and with their name.
@@ -484,6 +485,19 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 			{
 				const FString Far = bGoal ? BCStyle::Distance(FVector::Dist2D(Marker.Position, Hud.Place)) : FString();
 				P.Text(Marker.Label.IsEmpty() ? Far : bGoal ? Marker.Label + TEXT(", ") + Far : Marker.Label, At + FVector2f(0.f, Big * 0.55f), Printed(EFace::Bold, 14.f), Ink, 0.5f);
+			}
+			if (bGoal)
+			{
+				UI->NoteGoal(bSmall ? 1 : 2, Marker.Position);
+				if (bSmall)
+				{
+					// Inwards from the edge, so that it is always whole.
+					const FString Far = BCStyle::Distance(FVector::Dist2D(Marker.Position, Hud.Place));
+					const FSlateFontInfo Letters = Printed(EFace::Bold, 13.f);
+					const FVector2f Room = Measure(Far, Letters);
+					const float X = FMath::Clamp(At.X, Room.X * 0.5f + 4.f, Size.X - Room.X * 0.5f - 4.f);
+					P.Text(Far, FVector2f(X, At.Y > Size.Y - Big * 0.5f - Room.Y - 4.f ? At.Y - Big * 0.5f - Room.Y : At.Y + Big * 0.5f), Letters, Ink, 0.5f);
+				}
 			}
 			if (!bSmall && !Marker.Card.Title.IsEmpty() && FVector2f::Distance(At, UI->IsGamepad() || Pointer.X < 0.f ? Size * 0.5f : Pointer) < 22.f)
 			{

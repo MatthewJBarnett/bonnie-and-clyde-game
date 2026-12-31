@@ -330,56 +330,59 @@ float FBCPainter::Key(const FString& Label, FVector2f Position, float Height)
 	return Width;
 }
 
-void BCStyle::PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& How, const FString& Far, FVector2f At, const FVector2f& Size)
+namespace BCStyle
 {
-	struct FRow
+	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& How, const FString& Far, FVector2f At, const FVector2f& Size)
 	{
-		FString Words;
-		FSlateFontInfo Letters;
-		FLinearColor Colour;
-		float Above = 0.f;
-	};
-	constexpr float Edge = 20.f;
-	const float Room = JobCardWidth - 2.f * Edge;
-	const FSlateFontInfo Plain = Font(EFace::Text, 14.f);
-	const FSlateFontInfo Strong = Font(EFace::Bold, 14.f);
-	TArray<FRow> Rows;
-	const auto Add = [&Rows](const FString& Words, const FSlateFontInfo& Letters, const FLinearColor& Colour, float Above)
-	{
-		if (!Words.IsEmpty())
+		struct FRow
 		{
-			Rows.Add(FRow{ Words, Letters, Colour, Above });
-		}
-	};
-	Add(Card.Giver + (Card.Where.IsEmpty() ? FString() : TEXT(", ") + Card.Where) + (Far.IsEmpty() ? FString() : TEXT(". ") + Far), Strong, Ink, 6.f);
-	Add(Card.About, Plain, Ink, 6.f);
-	Add(Card.Length.IsEmpty() ? FString() : TEXT("Takes ") + Card.Length, Plain, Faded, 6.f);
-	Add(Card.Pay.IsEmpty() ? FString() : TEXT("Pays ") + Card.Pay, Strong, Green, 0.f);
-	Add(Card.WhyNot.IsEmpty() ? How : FString(), Strong, Ink, 6.f);
-	Add(Card.WhyNot, Strong, Red, 6.f);
+			FString Words;
+			FSlateFontInfo Letters;
+			FLinearColor Colour;
+			float Above = 0.f;
+		};
+		constexpr float Edge = 20.f;
+		const float Room = JobCardWidth - 2.f * Edge;
+		const FSlateFontInfo Plain = Font(EFace::Text, 14.f);
+		const FSlateFontInfo Strong = Font(EFace::Bold, 14.f);
+		TArray<FRow> Rows;
+		const auto Add = [&Rows](const FString& Words, const FSlateFontInfo& Letters, const FLinearColor& Colour, float Above)
+		{
+			if (!Words.IsEmpty())
+			{
+				Rows.Add(FRow{ Words, Letters, Colour, Above });
+			}
+		};
+		Add(Card.Giver + (Card.Where.IsEmpty() ? FString() : TEXT(", ") + Card.Where) + (Far.IsEmpty() ? FString() : TEXT(". ") + Far), Strong, Ink, 6.f);
+		Add(Card.About, Plain, Ink, 6.f);
+		Add(Card.Length.IsEmpty() ? FString() : TEXT("Takes ") + Card.Length, Plain, Faded, 6.f);
+		Add(Card.Pay.IsEmpty() ? FString() : TEXT("Pays ") + Card.Pay, Strong, Green, 0.f);
+		Add(Card.WhyNot.IsEmpty() ? How : FString(), Strong, Ink, 6.f);
+		Add(Card.WhyNot, Strong, Red, 6.f);
 
-	const FSlateFontInfo Head = Font(EFace::Head, 21.f);
-	const FSlateFontInfo Sort = Font(EFace::Bold, 13.f);
-	const float SortHigh = Measure(TEXT("Ag"), Sort).Y;
-	const float HeadHigh = Measure(TEXT("Ag"), Head).Y;
-	const float HeadRoom = Room - 46.f;
-	float High = 2.f * Edge + SortHigh + HeadHigh * Wrap(Card.Title, HeadRoom, Head).Num();
-	for (const FRow& Row : Rows)
-	{
-		High += Row.Above + Measure(TEXT("Ag"), Row.Letters).Y * Wrap(Row.Words, Room, Row.Letters).Num();
-	}
-	At.X = FMath::Clamp(At.X, 8.f, FMath::Max(8.f, Size.X - JobCardWidth - 8.f));
-	At.Y = FMath::Clamp(At.Y, 8.f, FMath::Max(8.f, Size.Y - High - 8.f));
-	P.Box(At + FVector2f(4.f, 5.f), FVector2f(JobCardWidth, High), FLinearColor(0.f, 0.f, 0.f, 0.45f));
-	P.Image(Brush(TEXT("newsprint")), At, FVector2f(JobCardWidth, High), FLinearColor(1.f, 0.97f, 0.90f, 0.98f));
-	P.Box(At, FVector2f(JobCardWidth, 5.f), Card.bStory ? FLinearColor(0.85f, 0.50f, 0.03f) : FLinearColor(0.02f, 0.14f, 0.55f));
-	P.Image(Brush(JobIcon(Card.bStory)), At + FVector2f(Edge, Edge), FVector2f(38.f, 38.f), FLinearColor::White);
-	P.Text(Card.bStory ? TEXT("STORY") : TEXT("SIDE JOB"), At + FVector2f(Edge + 46.f, Edge - 2.f), Sort, Card.bStory ? Red : Blue);
-	float Y = Edge + SortHigh;
-	Y += P.Paragraph(Card.Title, At + FVector2f(Edge + 46.f, Y), HeadRoom, Head, Ink);
-	for (const FRow& Row : Rows)
-	{
-		Y += Row.Above;
-		Y += P.Paragraph(Row.Words, At + FVector2f(Edge, Y), Room, Row.Letters, Row.Colour);
+		const FSlateFontInfo Head = Font(EFace::Head, 21.f);
+		const FSlateFontInfo Sort = Font(EFace::Bold, 13.f);
+		const float SortHigh = Measure(TEXT("Ag"), Sort).Y;
+		const float HeadHigh = Measure(TEXT("Ag"), Head).Y;
+		const float HeadRoom = Room - 46.f;
+		float High = 2.f * Edge + SortHigh + HeadHigh * Wrap(Card.Title, HeadRoom, Head).Num();
+		for (const FRow& Row : Rows)
+		{
+			High += Row.Above + Measure(TEXT("Ag"), Row.Letters).Y * Wrap(Row.Words, Room, Row.Letters).Num();
+		}
+		At.X = FMath::Clamp(At.X, 8.f, FMath::Max(8.f, Size.X - JobCardWidth - 8.f));
+		At.Y = FMath::Clamp(At.Y, 8.f, FMath::Max(8.f, Size.Y - High - 8.f));
+		P.Box(At + FVector2f(4.f, 5.f), FVector2f(JobCardWidth, High), FLinearColor(0.f, 0.f, 0.f, 0.45f));
+		P.Image(Brush(TEXT("newsprint")), At, FVector2f(JobCardWidth, High), FLinearColor(1.f, 0.97f, 0.90f, 0.98f));
+		P.Box(At, FVector2f(JobCardWidth, 5.f), Card.bStory ? FLinearColor(0.85f, 0.50f, 0.03f) : FLinearColor(0.02f, 0.14f, 0.55f));
+		P.Image(Brush(JobIcon(Card.bStory)), At + FVector2f(Edge, Edge), FVector2f(38.f, 38.f), FLinearColor::White);
+		P.Text(Card.bStory ? TEXT("STORY") : TEXT("SIDE JOB"), At + FVector2f(Edge + 46.f, Edge - 2.f), Sort, Card.bStory ? Red : Blue);
+		float Y = Edge + SortHigh;
+		Y += P.Paragraph(Card.Title, At + FVector2f(Edge + 46.f, Y), HeadRoom, Head, Ink);
+		for (const FRow& Row : Rows)
+		{
+			Y += Row.Above;
+			Y += P.Paragraph(Row.Words, At + FVector2f(Edge, Y), Room, Row.Letters, Row.Colour);
+		}
 	}
 }

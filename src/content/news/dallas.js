@@ -31,7 +31,7 @@ A gang of {n} robbed {place} on {day} and took {amount}. Mrs. Lottie Crewe had c
 
 == disp_murder_known murder dispatch known:true
 {victim} KILLED; WITNESSES NAME {o}
-{victim} was killed on {day} in {town}. Witnesses say that it was {o}. This paper once printed a song in praise of outlaws. We should not have done it, and we apologize to the family of {victim}.
+{victim} was killed on {day} in {town}. Witnesses say that it was {o}. The police ask anybody who sees [him|her|them] to telephone at once, and not to go near.
 
 == disp_officer officer_killed dispatch
 POLICE OFFICER KILLED IN {town}
@@ -78,8 +78,8 @@ A member of the outlaw gang has died. The mother came by bus to collect the body
 Police arrested {o} on {day} in {town}. Many people came to the jail to look. Some of them cheered the police, and some of them cheered [him|her|them].
 
 == disp_car car_theft dispatch
-ANOTHER FORD V-8 STOLEN
-A Ford V-8 was stolen from a street in {town} on {day}. The owner had left the key in it. Police advise drivers to take the key with them.
+CAR STOLEN IN {town}
+A car was stolen from a street in {town} on {day}. Police advise drivers never to leave the key in the car.
 
 == disp_train train_robbery dispatch
 TRAIN ROBBED OF {amount}
@@ -91,11 +91,11 @@ Readers have told us that they saw {o} in {town} on {day}. Other readers saw [hi
 
 == disp_reward reward dispatch known:true
 REWARD FOR {o} NOW {amount}
-The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he would have to work six years for as much money. He said that he would still not telephone the police.
+The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he had never seen so much money. He said that he would still not telephone the police.
 
 == disp_quiet quiet dispatch
 NO ROBBERIES THIS WEEK
-No bank in the state was robbed this week, and no car was stolen in Dallas. Captain Teller says that this is due to his men. It also rained for five days.
+No bank in the state was robbed this week. Captain Teller says that this is due to his men.
 
 == ledg_bank bank_robbery ledger
 {place} ROBBED; BANK REMAINS SOUND
@@ -115,7 +115,7 @@ VAULT OF {place} BLOWN OPEN
 
 == ledg_officer officer_killed ledger known:true
 OFFICER KILLED; {o} STILL FREE
-A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of outlaws. We ask them to come to the officer's funeral and to look at his family.
+A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city speak well of outlaws. We ask them to come to the officer's funeral and to look at his family.
 
 == ledg_murder murder ledger known:false
 {victim} MURDERED; POLICE HAVE NO SUSPECT

@@ -1,0 +1,155 @@
+{
+ "rate": 32000,
+ "lines": [
+  {
+   "id": "vo_43237cff_blanche",
+   "seconds": 1.61,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_bonnie",
+   "seconds": 1.61,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_buck",
+   "seconds": 1.42,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_clyde",
+   "seconds": 1.38,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_dillinger",
+   "seconds": 1.38,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_floyd",
+   "seconds": 1.46,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_kelly",
+   "seconds": 1.36,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_ma_barker",
+   "seconds": 1.41,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_nelson",
+   "seconds": 1.52,
+   "over": false
+  },
+  {
+   "id": "vo_43237cff_st_clair",
+   "seconds": 1.43,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_blanche",
+   "seconds": 1.68,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_bonnie",
+   "seconds": 2.3,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_buck",
+   "seconds": 1.71,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_clyde",
+   "seconds": 1.59,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_dillinger",
+   "seconds": 1.62,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_floyd",
+   "seconds": 1.73,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_kelly",
+   "seconds": 2.16,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_ma_barker",
+   "seconds": 2.16,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_nelson",
+   "seconds": 2.11,
+   "over": false
+  },
+  {
+   "id": "vo_802acaba_st_clair",
+   "seconds": 1.78,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_blanche",
+   "seconds": 1.86,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_bonnie",
+   "seconds": 1.77,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_buck",
+   "seconds": 1.77,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_clyde",
+   "seconds": 1.75,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_dillinger",
+   "seconds": 1.75,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_floyd",
+   "seconds": 1.79,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_kelly",
+   "seconds": 1.73,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_ma_barker",
+   "seconds": 1.78,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_nelson",
+   "seconds": 1.81,
+   "over": false
+  },
+  {
+   "id": "vo_c710b2f7_st_clair",
+   "seconds": 1.96,
+   "over": false
+  }
+ ]
+}

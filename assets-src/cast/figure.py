@@ -13,7 +13,15 @@ MORPHS = {  # the nine shapes BCFaceComponent uses
  'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
 
 def linear_delta(p, names):
-    d = sum(base.target(n) * w for n, w in names.items()) * p.k; return np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1)
+    d = sum(base.target(n) * w for n, w in names.items()) * p.k; d = np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1); return d + shut(p, d) if names is MORPHS['blink'] and hasattr(p, 'lidring') else d
+
+def shut(p, d):
+    """larger eyes do not close all the way with the common blink: what is missing between the edges of the lids, three parts from above, one from below"""
+    c = p.co + d; out = np.zeros_like(c)
+    for sg in (1, -1):
+        q = np.where((p.lidring == 2) & (p.co[:, 0] * sg > 0))[0]; mid = np.median(p.co[q, 2]); line = lambda i: (lambda j: np.interp(xs, c[j, 0], c[j, 2]))(i[np.argsort(c[i, 0])]); xs = np.linspace(c[q, 0].min(), c[q, 0].max(), 25)
+        need = np.clip(line(q[p.co[q, 2] > mid]) - line(q[p.co[q, 2] <= mid]) + .0005, 0, .004) * np.sin(np.linspace(0, np.pi, 25)) ** .4; near = np.where((p.lidring <= 9) & (p.co[:, 0] * sg > 0))[0]; w = np.exp(-(np.maximum(p.lidring[near] - 2, 0) / 3.) ** 2) * np.interp(c[near, 0], xs, need, 0, 0); out[near, 2] = np.where(p.co[near, 2] > mid, -.75, .25) * w
+    return out
 
 # ---------------------------------------------------------------- landmarks and paint masks, one value per base vertex
 def landmarks(p):
@@ -263,37 +271,23 @@ def strand_object(name, V, mat, weights, shapes=None, uvu=None, normals=None):
     if normals is not None: me.normals_split_custom_set_from_vertices(np.repeat(normals.reshape(-1, 3), 2, 0).tolist())
     keys(o, V.reshape(-1, 3), {a: v.reshape(-1, 3) for a, v in (shapes or {}).items()}); return o
 
-def lash_grid(p, g):
-    """the guide strip beside each lid as rows x columns of vertex numbers; row 0 lies on the lid"""
-    F = p.G[g][0]; cnt = {}; nb = {}
-    for f in F:
-        for a, b in zip(f, f[1:] + f[:1]): cnt[a] = cnt.get(a, 0) + 1; nb.setdefault(a, set()).add(b); nb.setdefault(b, set()).add(a)
-    cor = [v for v in cnt if cnt[v] == 1]; edge = {v for v in cnt if cnt[v] <= 2}; best = None
-    for st in nb[cor[0]]:
-        row = [cor[0], st]
-        while row[-1] not in cor: row.append(next(j for j in nb[row[-1]] if j in edge and j not in row))
-        best = row if best is None or len(row) > len(best) else best
-    rows = [best]; used = set(best)
-    while True:
-        nx = [[j for j in nb[v] if j not in used] for v in rows[-1]]
-        if not all(len(x) == 1 for x in nx): break
-        rows.append([x[0] for x in nx]); used |= set(rows[-1])
-    G = np.array(rows); c = p.eyec['l' if '-l-' in g else 'r'][0]; d = lambda r: np.linalg.norm(p.co[r] - c, axis=1).mean(); G = G if d(G[0]) < d(G[-1]) else G[::-1]
-    return G if abs(p.co[G[0, 0], 0]) < abs(p.co[G[0, -1], 0]) else G[:, ::-1]
-
 def lashes(p, mat, long=1., seed=5):
-    rng = np.random.default_rng(seed); spec = []
-    for s in 'lr':
-        for g, n, L, up in ((f'helper-{s}-eyelashes-2', 190, .0094, 1), (f'helper-{s}-eyelashes-1', 105, .0058, -1)):
-            G = lash_grid(p, g); u = np.sort(rng.uniform(.10, .97, n)) * (G.shape[1] - 1); i = np.minimum(u.astype(int), G.shape[1] - 2); spec.append((G, i, u - i, L * long * (.55 + .45 * np.sin(np.pi * np.clip(u / (G.shape[1] - 1) * .85 + .12, 0, 1))) * rng.uniform(.75, 1.1, n), up, rng.normal(0, .17, (n, 3)), (u / (G.shape[1] - 1) - .42) * (1 if s == 'l' else -1), s))
-    def build(co):
+    """single thin hairs along the outer edge of the lids: forward and a little down, then curving up. Rooted on the lids' own points, so that they follow every blink"""
+    rng = np.random.default_rng(seed); spec = []; k = p.height / 1.68
+    for sg, s in ((1, 'l'), (-1, 'r')):
+        for up, n, L in ((1, 165, .0088), (-1, 80, .0050)):
+            c, R = p.eyec[s]; edge = lambda r: (lambda q: q[np.argsort(p.co[q, 0] * sg)])(np.where((p.lidring == r) & (p.co[:, 0] * sg > 0) & ((p.co[:, 2] - c[2] + .0012) * up > 0) & (np.abs(p.co[:, 0] - c[0]) < .0165 * k))[0]); A, B = edge(1), edge(2)
+            u = np.sort(np.clip((np.arange(n) + rng.uniform(.0, 1., n)) / n, 0, 1)) * .90 + .07; spec.append((A, B, u, L * long * (.50 + .50 * np.sin(np.pi * np.clip(u * .80 + .10, 0, 1))) * rng.uniform(.62, 1.12, n), up, rng.normal(0, .10, (n, 3)), (u - .40) * sg, rng.uniform(.2, .8, (n, 1))))
+    def along(q, u):
+        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; l /= l[-1]; q = np.concatenate([q[:1], (q[:-2] + 2 * q[1:-1] + q[2:]) / 4, q[-1:]]); return np.stack([np.interp(u, l, q[:, i]) for i in range(3)], 1)
+    def build(co, down=0.):
         out = []
-        for G, i, f, L, up, jit, fan, s in spec:
-            a = co[G[0]][i] * (1 - f)[:, None] + co[G[0]][i + 1] * f[:, None]; b = co[G[-1]][i] * (1 - f)[:, None] + co[G[-1]][i + 1] * f[:, None]; d = nrm(nrm(b - a) * .55 + np.array([0, -.75, 0]) + jit * .8); d[:, 0] += fan * .55; t = np.linspace(0, 1, 6)[None, :, None]; lift = np.array([0, -.42, .40 if up > 0 else -.20])
-            out.append(a[:, None] + (d[:, None] * t + lift * t ** 2) * L[:, None, None])
+        for A, B, u, L, up, jit, fan, deep in spec:
+            a = along(co[A], u) * (1 - deep) + along(co[B], u) * deep; d = np.stack([fan * .95, -.92 + 0 * u, (-.16 - .30 * down if up > 0 else -.42) + 0 * u], 1) + jit; lift = np.stack([fan * .15, .16 * (1 - down) + 0 * u, (.78 - .70 * down if up > 0 else .10) + 0 * u], 1); t = np.linspace(0, 1, 6)[None, :, None]
+            out.append(a[:, None] + (d[:, None] * t + lift[:, None] * t ** 2) * L[:, None, None])
         return np.concatenate(out)
-    w = np.linspace(1, .10, 6)[None] * .00021; mk = lambda co: (lambda P: ribbons(P, np.tile([1., 0, 0], (len(P), 1)), w * np.ones((len(P), 1))))(build(co))
-    V = mk(p.co); shapes = {n: mk(p.co + linear_delta(p, m)) for n, m in MORPHS.items()}; return strand_object('lashes', V, mat, {'head': np.ones(V.shape[0] * 12)}, shapes)
+    thick = np.concatenate([rng.uniform(.7, 1.2, len(x[2])) * (1. if x[4] > 0 else .75) for x in spec])[:, None]; w = np.array([[1, .92, .78, .58, .34, .06]]) * .000125 * thick; mk = lambda co, down=0.: (lambda P: ribbons(P, np.tile(nrm(np.array([0, -.75, .66])), (len(P), 1)), w))(build(co, down))
+    V = mk(p.co); shapes = {n: mk(p.co + linear_delta(p, m), float(n == 'blink')) for n, m in MORPHS.items()}; return strand_object('lashes', V, mat, {'head': np.ones(V.shape[0] * 12)}, shapes)
 
 class Surface:
     """the head's own triangles: closest points that keep their place when the face moves"""

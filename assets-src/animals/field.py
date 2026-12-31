@@ -78,9 +78,11 @@ def skin(G, mirror=True):
     # onto the surface itself: takes away the terraces of the net on slow slopes
     from scipy.ndimage import map_coordinates
     lo = A([G.lo[0], x0, G.lo[2]]); at = lambda p: map_coordinates(d, ((p - lo) / G.h).T, order=1, mode='nearest')
-    for _ in range(3):
+    Q = np.concatenate(Q); W = around(Q, len(P))
+    for k in range(6): # even spacing along the surface, else anything smoothed over the points later gets ridges
+        if k: v = W @ P - P; n = normals(P, Q); P = P + .6 * (v - n * (v * n).sum(1, keepdims=True))
         g = np.stack([at(P + v) - at(P - v) for v in np.eye(3) * G.h], 1) / (2 * G.h); P = P - np.clip(at(P) / np.maximum((g * g).sum(1), .25), -.4 * G.h, .4 * G.h)[:, None] * g
-    return P, np.concatenate(Q)
+    return P, Q
 def normals(P, F):
     a = P[F[:, 2]] - P[F[:, 0]]; b = P[F[:, -1]] - P[F[:, 1]]
     if F.shape[1] == 3: a, b = P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]
@@ -92,9 +94,12 @@ def inside(poly, p):
         e = b - a; w = p - a; t = np.clip((w @ e) / (e @ e), 0, 1); d = np.minimum(d, np.linalg.norm(w - t[:, None] * e, axis=1)); m = (a[1] > p[:, 1]) != (b[1] > p[:, 1]); c ^= m & (p[:, 0] < (b[0] - a[0]) * (p[:, 1] - a[1]) / (b[1] - a[1] if b[1] != a[1] else 1e-9) + a[0])
     return np.where(c, d, -d)
 
+def around(F, m):
+    """matrix that takes the mean of the neighbours"""
+    import scipy.sparse as sp
+    a = F.ravel(); b = np.roll(F, -1, 1).ravel(); W = sp.coo_matrix((np.ones(len(a) * 2), (np.r_[a, b], np.r_[b, a])), (m, m)).tocsr(); W.data[:] = 1; return sp.diags(1 / np.maximum(np.asarray(W.sum(1)).ravel(), 1)) @ W
 def relax(F, X, n, amount=.5):
     """smooths values on the points of a mesh along its edges"""
-    import scipy.sparse as sp
-    m = X.shape[0]; k = F.shape[1]; a = F.ravel(); b = np.roll(F, -1, 1).ravel(); W = sp.coo_matrix((np.ones(len(a) * 2), (np.r_[a, b], np.r_[b, a])), (m, m)).tocsr(); W.data[:] = 1; W = sp.diags(1 / np.maximum(np.asarray(W.sum(1)).ravel(), 1)) @ W
+    W = around(F, X.shape[0])
     for _ in range(n): X = X * (1 - amount) + (W @ X) * amount
     return X

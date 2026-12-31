@@ -26,9 +26,12 @@ def shoot(views, path, w=520, samples=16, lens=100, table=VIEWS, cols=0):
     S.save(path + '.jpg', quality=90); print('PICTURE', path + '.jpg', S.size)
 def show(name, P, F, mat, N=None):
     q = np.stack([P[:, 1], -P[:, 0], P[:, 2]], 1); me = bpy.data.meshes.new(name); me.vertices.add(len(q)); me.vertices.foreach_set('co', q.astype('f4').ravel()); k = F.shape[1]; me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype('i4').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, k, dtype='i4')); me.polygons.foreach_set('loop_total', np.full(len(F), k, 'i4')); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
+def eyes(c, r):
+    for m in (1, -1): bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=(m * c[1], -c[0], c[2])); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(kit.material('eyeclay', (.08, .07, .06), .15))
 if __name__ == '__main__':
-    import shape; h = float(sys.argv[1]) / 1000 if len(sys.argv) > 1 else .008; views = (sys.argv[2] if len(sys.argv) > 2 else 'side,three,front,behind').split(','); t = time.time(); P, F = shape.body(h); print(len(P), 'points', round(time.time() - t, 1), 's'); print('height', P[(np.abs(P[:, 0] - .4) < .1)][:, 2].max(), 'length', np.ptp(P[np.abs(P[:, 2] - 1.1) < .2][:, 0]))
-    scene(); clay = kit.material('clay', (.42, .41, .39), .62); show('horse', P, F, clay)
-    if hasattr(shape, 'EYE'):
-        for m in (1, -1): c = shape.EYE['c']; bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=shape.EYE['r'] + .0015, location=(m * c[1], -c[0], c[2])); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(kit.material('eyeclay', (.08, .07, .06), .15))
+    import shape, rig; h = float(sys.argv[1]) / 1000 if len(sys.argv) > 1 else .008; views = (sys.argv[2] if len(sys.argv) > 2 else 'side,three,front,behind').split(','); t = time.time(); P, F = shape.body(h); c = shape.EYE['c']; r = shape.EYE['r'] + .0015; print(len(P), 'points', round(time.time() - t, 1), 's')
+    if os.environ.get('MULE'):
+        Wt = rig.weights(P, F); print('most bones on a point', (Wt > 0).sum(1).max()); w = np.zeros((1, len(rig.NAMES))); w[0, rig.NAMES.index('head')] = 1; P, J = rig.reshape(np.r_[P, [c]], np.r_[Wt, w]); P, c = P[:-1], P[-1]; r *= .93
+    print('withers', P[(np.abs(P[:, 0] - .4) < .1) & (np.abs(P[:, 1]) < .02)][:, 2].max(), 'length', np.ptp(P[np.abs(P[:, 2] - 1.1) < .2][:, 0]))
+    scene(); clay = kit.material('clay', (.42, .41, .39), .62); show('horse', P, F, clay); eyes(c, r)
     out = os.path.join(kit.ROOT, 'shots', 'blender'); os.makedirs(out, exist_ok=True); shoot(views, os.path.join(out, sys.argv[3] if len(sys.argv) > 3 else 'animals_clay'), int(os.environ.get('W', 520)))

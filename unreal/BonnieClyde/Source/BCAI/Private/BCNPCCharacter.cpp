@@ -1094,6 +1094,8 @@ void ABCNPCCharacter::ReleaseCommand()
 	{
 		Brain->ReleaseCommand();
 	}
+	// What was shown belonged to the command.
+	ShowAct(NAME_None);
 }
 
 void ABCNPCCharacter::SetEnemy(AActor* Enemy)

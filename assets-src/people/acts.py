@@ -15,8 +15,8 @@ def grip(z): return dict(hand_r=(-.012, MEET + .075, z - .01), elbow_r=(-.5, .3,
 
 @clip('light_cigarette')
 def _(rig):  # out of the breast pocket, a match on the box, both hands round the flame, the match shaken out. Burns from 2.2 s to 3.7 s
-    m = rig.pos['eye_l'][2] - .075; z = rig.hipz; S = lambda **k: stand(rig, **k); box = dict(hand_l=(.075, -.235, 1.165), elbow_l=(.8, .1, -.9), point_l=(-.75, -.65, .1), palm_l=(-.3, .3, .9), curl_l=(58, 34)); lit = dict(spine=(0, 9, 0), look=(0, 21, 0), hand_l=(.085, -.185, m - .055), elbow_l=(.75, -.1, -1), point_l=(-.45, -.25, .85), palm_l=(-.75, .60, -.1), curl_l=(44, 26), hand_r=(-.085, -.190, m - .060), elbow_r=(-.75, -.1, -1), point_r=(.45, -.25, .85), palm_r=(.75, .60, -.1), curl_r=(50, 40))
-    to_mouth = dict(hand_r=(-.075, -.155, m - .085), elbow_r=(-.7, -.1, -1), point_r=(.40, .05, .9), palm_r=(.5, .8, 0), curl_r=(42, 34))
+    m = rig.pos['eye_l'][2] - .075; z = rig.hipz; S = lambda **k: stand(rig, **k); box = dict(hand_l=(.075, -.235, 1.165), elbow_l=(.8, .1, -.9), point_l=(-.75, -.65, .1), palm_l=(-.3, .3, .9), curl_l=(58, 34)); lit = dict(spine=(0, 9, 0), look=(0, 21, 0), hand_l=(.080, -.195, m - .135), elbow_l=(.75, -.1, -1), point_l=(-.45, -.25, .85), palm_l=(-.75, .60, -.1), curl_l=(44, 26), hand_r=(-.080, -.200, m - .140), elbow_r=(-.75, -.1, -1), point_r=(.45, -.25, .85), palm_r=(.75, .60, -.1), curl_r=(50, 40))
+    to_mouth = dict(hand_r=(-.075, -.165, m - .125), elbow_r=(-.7, -.1, -1), point_r=(.40, .05, .9), palm_r=(.5, .8, 0), curl_r=(42, 34))
     return play([(0., S()), (.55, S(look=(6, 16, 0), hand_r=(-.01, -.185, 1.235), elbow_r=(-.8, .1, -.8), point_r=(.8, .15, .45), palm_r=(.2, 1, .1), curl_r=(38, 30))), (1.05, S(look=(0, 6, 0), **to_mouth)), (1.2, S(look=(0, 5, 0), **to_mouth)),
      (1.75, S(look=(4, 20, 0), hand_r=(-.095, -.255, 1.150), elbow_r=(-.8, .1, -.9), point_r=(.7, -.6, .1), palm_r=(.3, .3, -.9), curl_r=(56, 40), **box)), (2.05, S(look=(4, 22, 0), hand_r=(-.055, -.265, 1.175), elbow_r=(-.8, .1, -.9), point_r=(.7, -.6, .1), palm_r=(.3, .3, -.9), curl_r=(56, 40), **box)),
      (2.2, S(look=(2, 20, 0), hand_r=(-.165, -.290, 1.215), elbow_r=(-.8, .1, -.8), point_r=(.45, -.6, .5), palm_r=(.6, .2, -.6), curl_r=(56, 40), **box)), (2.65, S(**lit)), (3.2, S(**dict(lit, look=(0, 23, 0)))), (3.42, S(**dict(lit, spine=(0, 3, 0), look=(0, 6, 0)))),
@@ -83,7 +83,7 @@ def _(rig):  # two fingers to the brim, a nod, and that is all
 @clip('lean_wall', True)
 def _(rig):  # shoulders at the wall 25 cm behind, ankles crossed, arms folded; the eyes follow whoever comes by
     z = rig.hipz; f = lambda look, tip=2, lean=0., **k: stand(rig, **dict(dict(hips=(lean, .055, z - .055), turn=(0, -8, 0), spine=(0, 1, 0), look=(look, tip, 0), foot_l=(.075, -.165, rig.ankle), foot_r=(-.015, -.315, rig.ankle + .012), toes_l=(14, 0), toes_r=(-4, -8), knee_l=(.1, -1, 0), knee_r=(.05, -1, .1)), **dict(anim.folded(rig), **k)))
-    fold = {n: (v[0] * (.45 if n == 'hand_l' else .8), v[1] + (.045 if n == 'hand_l' else .055), v[2] - .055) if n[:4] == 'hand' else v for n, v in anim.folded(rig).items()}; fold.update(curl_l=(62, 40), point_l=(-1, .12, .15))
+    fold = {n: (v[0] * (.45 if n == 'hand_l' else .8), v[1] + (.045 if n == 'hand_l' else .055), v[2] - .055) if n[:4] == 'hand' else v for n, v in anim.folded(rig).items()}; fold.update(hand_r=(.045, -.150, rig.hipz + .185), curl_l=(62, 40), point_l=(-1, .12, .15), curl_r=(46, 30), point_r=(.92, .30, .10))
     return play([(0, f(0, **fold)), (2.4, f(34, 3, **fold)), (4.6, f(30, 5, .008, **fold)), (6.2, f(-26, 2, -.006, **fold)), (8.4, f(-30, 4, -.006, **fold)), (10, f(0, **fold))], True, breathe())
 
 @clip('wash_board', True)

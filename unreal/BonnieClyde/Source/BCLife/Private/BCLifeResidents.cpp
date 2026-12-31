@@ -834,6 +834,7 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 		Resident.Motion = EBCMotion::There;
 		// Released people look after themselves: they work at the spot they stand on, find a chair, and run from guns.
 		Person->ReleaseCommand();
+		Person->ShowAct(Resident.Do);
 		if (bLast)
 		{
 			Body->SetActorRotation(FRotator(0.0, Resident.TargetYaw, 0.0));

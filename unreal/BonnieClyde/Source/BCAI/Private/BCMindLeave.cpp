@@ -184,6 +184,11 @@ void UBCMindSubsystem::SitDown(FLeaver& Leaver)
 	{
 		Officer->CommandBehavior(EBCAIBehavior::Watch, Person);
 		Officer->SetCommandSoft();
+		if (Person)
+		{
+			// With an officer beside them they sit in handcuffs.
+			Person->ShowAct(TEXT("cuffed"));
+		}
 	}
 }
 

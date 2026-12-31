@@ -140,7 +140,7 @@ bonnie: Yes. Swiss Avenue, in Dallas. Sol may know who that is.
 > any`)},
   jump('run'),
   label('ledger'),
-   {type:'interact',at:In('joplin_jeweler',-2,-4),prompt:'Read the account book',hold:2,checkpoint:true,objective:'Find out who bought the real pearls',say:[
+   {type:'interact',at:In('joplin_jeweler',-2,-4),prompt:'Read the account book',hold:0,checkpoint:true,objective:'Find out who bought the real pearls',say:[
      ...L(`bonnie: "January 9. Pearls with dove clasp, genuine. Sold to Harlan Whitlock, Swiss Avenue, Dallas."
      > any
      > st_clair: "January 9. Pearls with dove clasp, genuine. Sold to Harlan Whitlock, Swiss Avenue, Dallas." At least Mr. Fenn keeps clear accounts.
@@ -292,7 +292,7 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
      {id:'pay',text:'Give the money to Calvin and his crew',goto:'pay',effects:{opinions:{moses_tate:20,jack_rusk:-15},flags:{rob_crew_paid:true},sympathy:8,money:40}},
      {id:'keep',text:'Keep the money',goto:'keep',effects:{opinions:{moses_tate:-15,jack_rusk:-25},places:{kilgore_saloon:{guarded:true}},flags:{rob_crew_stiffed:true},money:260,sympathy:-7}}]},
    label('pay'),
-   {type:'interact',at:'kilgore_field',prompt:'Pay the crew',hold:3,objective:'Hand out the wages at the Kilgore field',spawn:[ped('line','worker','Roughneck',F('kilgore_field',4,5),{count:5,spread:6})],
+   {type:'interact',at:'kilgore_field',prompt:'Pay the crew',hold:0,objective:'Hand out the wages at the Kilgore field',spawn:[ped('line','worker','Roughneck',F('kilgore_field',4,5),{count:5,spread:6})],
      say:L(`line_0: This is real money! It's all here, five weeks of it!
      line_1: Who are you? Who should we thank?
      bonnie: Thank Moses Tate, the barber. He sent us.
@@ -353,7 +353,7 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
      > any
      > nelson: You knew all that, and you didn't tell anybody?
      stroud: I was afraid of him. But I've written down every dollar. Here's the list. Take it!`)},
-   {type:'interact',at:deep(B('commerce_mine',-6,2),'mine'),prompt:'Go down into the Number Four tunnel',hold:2,objective:'Find the entrance to the Number Four tunnel',checkpoint:true,say:[['clyde','I\'ll go first with the lamp. Stay close to me.',{kelly:'I\'ll carry the lamp, but I don\'t want to go first. And I don\'t want to go last.',any:true,if:{party:2}}]]},
+   {type:'interact',at:deep(B('commerce_mine',-6,2),'mine'),prompt:'Go down into the Number Four tunnel',hold:0,objective:'Find the entrance to the Number Four tunnel',checkpoint:true,say:[['clyde','I\'ll go first with the lamp. Stay close to me.',{kelly:'I\'ll carry the lamp, but I don\'t want to go first. And I don\'t want to go last.',any:true,if:{party:2}}]]},
    {type:'plant',item:'dynamite',at:deep(B('commerce_mine',-10,4),'mine'),fuse:9,objective:'Blow the lock off Kell\'s cage with dynamite, and stand well back'},
    {type:'dialogue',with:'leo',objective:'A man was sitting beside the cage. Talk to him',spawn:[ped('leo','worker','Leo Marsh',deep(B('commerce_mine',-16,6),'mine'),{behavior:'surrender',essential:true}),
        ...[0,1,2].map(i=>pick('cash_'+i,'silver_coins',deep(B('commerce_mine',-9-i*2,5),'mine'),'Sack of wages'))],lines:[
@@ -391,7 +391,7 @@ bonnie: We've brought the miners their pay, Mr. Kell. All of it.
 kell: I'll give you half of it if you let me go!
 clyde: Tell that to your men. They're standing behind you.
 > any`)},
-  {type:'interact',key:'kell',prompt:'Give Kell the money and Odom\'s list',hold:4,checkpoint:true,objective:'The miners have come to the quarry with their company paper. Make Kell pay them in dollars',
+  {type:'interact',key:'kell',prompt:'Give Kell the money and Odom\'s list',hold:0,checkpoint:true,objective:'The miners have come to the quarry with their company paper. Make Kell pay them in dollars',
     say:L(`stan: Stand in line, men! Today the superintendent pays you himself, in dollars!
 kell: Dolan. Nineteen dollars. Hruska. Twenty-two dollars.
 miners_0: First dollars I get from this mine in a year.`)},
@@ -653,7 +653,7 @@ bonnie: Sing, and keep your head down.
      say:L(`whitlock: Be careful with that trunk! It has books in it.
      porter: Yes, sir. It's very heavy for books.`)},
    {type:'goto',at:'stringtown_dance',radius:22,inVehicle:true,timeLimit:330,checkpoint:true,failMessage:'The train has gone through Stringtown.',objective:'Drive to Stringtown and get there before the train',music:'tension',say:[['clyde','The train goes in a straight line, and we have to take the road. We\'ll need to drive fast.',{nelson:'The train goes in a straight line, and we have to take the road. I can still beat it.',any:true}]]},
-   {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:3,objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
+   {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:2,timeLimit:25,failMessage:'The train has gone through without stopping.',objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
    {type:'cutscene',title:'Stringtown, 9:40 p.m.',shots:[
      {cam:{at:F('stringtown_dance',22,4),from:[-10,1.8,12],look:F('stringtown_dance',22,4),fov:34,move:[2,0,-3]},dur:4,lines:[['bonnie','It\'s stopping!',{any:true}]]},
      {cam:{at:F('stringtown_dance',25,5),from:[6,2.4,8],look:F('stringtown_dance',25,5),fov:42,move:[-1.5,.2,0]},dur:4,lines:[['teague','What\'s wrong with the track? Oh. This is a robbery.']]}],
@@ -747,7 +747,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > dillinger: Then we'll let the boxcar roll down to Stringtown by itself, and unload it there. I never stole a whole boxcar before.`)]},
    {type:'goto',at:F('kansas_grain',34,16),radius:14,checkpoint:true,objective:'Leave your car near the Santa Fe grain elevator',
      spawn:[ped('watch','guard','Elevator watchman',F('kansas_grain',-6,4),{count:2,spread:12,behavior:'guard',weapon:'shotgun',faction:'guard'})]},
-   {type:'interact',key:'watch_1',prompt:'Give him the blanket',hold:1.5,objective:'One of the two watchmen is asleep, and the other is worried about him. Bring them the blanket from your car',music:'romance',say:L(`watch_1: Keep your voices down. He's seventy-one, and he's sick. If the company finds out that he sleeps on duty, he'll lose his job.
+   {type:'interact',key:'watch_1',prompt:'Give him the blanket',hold:0,objective:'One of the two watchmen is asleep, and the other is worried about him. Bring them the blanket from your car',music:'romance',say:L(`watch_1: Keep your voices down. He's seventy-one, and he's sick. If the company finds out that he sleeps on duty, he'll lose his job.
      bonnie: It's cold out here. Put this blanket over him.
      > any
      watch_1: Thank you. That's kind. What are you folks doing here?
@@ -755,7 +755,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      watch_1: Go ahead. But don't make any noise.`)},
    {type:'goto',at:B('kansas_grain',8,4),radius:6,onFoot:true,objective:'Go quietly to the boxcar behind the elevator'},
-   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:4,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
+   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:0,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
    {type:'cutscene',title:'Downhill',shots:[
      {cam:{at:B('kansas_grain',14,4),from:[-9,1.4,7],look:B('kansas_grain',14,4),fov:32,move:[1,0,0]},dur:4,lines:[['bonnie','It\'s moving! We have to get to Stringtown before it does.',{any:true}]]},
      {cam:{at:B('kansas_grain',14,4),from:[12,16,24],look:B('kansas_grain',14,4),fov:48,move:[10,3,-4]},dur:4.5,lines:[['clyde','There\'s a switch there. If we don\'t throw it, the boxcar will roll all the way to Dallas.',{any:true,if:{party:2}}]]}]},
@@ -862,7 +862,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      {id:'tools',text:'The label says "Farm tools". So send the company farm tools',goto:'tools',effects:{opinions:{wes_tolliver:20,stan_kowalski:20},flags:{rob_guns_drowned:true},sympathy:10}},
      {id:'keep',text:'Sell one crate to Tully Banks in West Dallas',goto:'sell',effects:{opinions:{tully_banks:10,wes_tolliver:-20},flags:{rob_guns_sold:true},money:340,sympathy:-5}}]},
    label('river'),
-   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:3,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
+   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:0,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
    jump('close'),
    label('tools'),
    {type:'goto',at:'boise_store',radius:8,checkpoint:true,objective:'Ask Clem Yoder at the Cimarron Mercantile for old farm tools',spawn:[who('clem',In('boise_store',0,2))]},
@@ -988,17 +988,17 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      > ma_barker: You look sick, Tully. When did you last eat? Is something wrong?
      tully: No. I'm a little sick, that's all.`)}),
-   {type:'interact',at:at('hoover_camp',26,18,'drain'),prompt:'Climb into the storm drain',hold:2,checkpoint:true,objective:'Find the mouth of the storm drain by the river, near the Hooverville',music:'tension',say:[['clyde','We\'ll have to be quick. The rain is running into the drain, and the water\'s rising.',{any:true}]]},
+   {type:'interact',at:at('hoover_camp',26,18,'drain'),prompt:'Climb into the storm drain',hold:0,checkpoint:true,objective:'Find the mouth of the storm drain by the river, near the Hooverville',music:'tension',say:[['clyde','We\'ll have to be quick. The rain is running into the drain, and the water\'s rising.',{any:true}]]},
    {type:'sneak',at:In('dallas_armory',0,-6,'drain'),detectors:['trooper_0','trooper_1'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have heard you.',objective:'Climb up into the armory without being heard',
      spawn:[ped('trooper','guard','Guardsman',In('dallas_armory',-6,6),{count:2,spread:8,behavior:'guard',weapon:'rifle',faction:'guard'}),ped('nix','guard','Cpl. Horace Nix, quartermaster',In('dallas_armory',5,-3),{behavior:'work',faction:'civilian'})]},
    {type:'minigame',game:'lockpick',opts:{difficulty:3,label:'Gun cage'},objective:'Open the gun cage',checkpoint:true},
-   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:3,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
+   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:0,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
    {type:'hold_up',key:'nix',objective:'Make the quartermaster tell you where the rifles are',failIf:[{dead:'nix'}],say:[
      ...L(`nix: You're too early! You were supposed to step on the alarm wire on your way out!
      clyde: What do you mean, supposed to? Who told you that we were coming?
      > any
      > dillinger: Slow down, Corporal. Who told you that we were coming?
-     nix: Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
+     nix: Captain Teller of the police. He owes a banker so much that he's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
    {type:'collect',keys:['q_ledger'],objective:'Take the quartermaster\'s account book. It shows who sold the rifles',checkpoint:true,spawn:[pick('q_ledger','notebook',In('dallas_armory',5,-3),'The quartermaster\'s account book')],say:L(`bonnie: Is it written down anywhere, Corporal?
      > any
      > st_clair: Somebody always writes it down, Corporal. Is it in that book?
@@ -1033,7 +1033,7 @@ clyde: Hold on to the wall, and keep going!
   {type:'collect',keys:['page'],timeLimit:40,failMessage:'The river has taken the account book.',objective:'The account book has fallen into the river. Get it before it floats away',spawn:[pick('page','notebook',at('hoover_camp',34,26),'The quartermaster\'s account book, wet')],say:[['bonnie','I\'ve got to have that book! It\'s our only proof against Teller!',{any:'We\'ve got to have that book! It\'s our only proof against Teller!'}]]},
   jump('out'),
   label('wire'),
-  {type:'interact',at:In('dallas_armory',3,3),prompt:'Step on the wire',hold:1,objective:'Set off the alarm, and get away from the wire before they come in',say:[['clyde','I\'m setting it off. When they come in, we go out past them.',{any:true}]]},
+  {type:'interact',at:In('dallas_armory',3,3),prompt:'Step on the wire',hold:0,objective:'Set off the alarm, and get away from the wire before they come in',say:[['clyde','I\'m setting it off. When they come in, we go out past them.',{any:true}]]},
   label('wire2'),
    {type:'plant',item:'tear_gas',at:F('dallas_armory',0,1),prompt:'Roll the tear gas down the front steps',checkpoint:true,heat:1,music:'chase',objective:'Teller\'s men are coming in at the front. Find the tear gas in the armory and use it on them',spawn:[pick('gas_can','tear_gas',In('dallas_armory',2,4),'Tear gas, property of the State'),who('teller',F('dallas_armory',-6,14),{faction:'police',weapon:'revolver',behavior:'guard',essential:true}),ped('tellerman','deputy','Teller\'s man',F('dallas_armory',6,12),{count:4,spread:8,behavior:'guard',weapon:'shotgun',faction:'police'})],
      say:[['teller','This is the police! Come out with your hands up!'],['clyde','Cover your face. I\'m going to use the gas.',{any:true}]]},
@@ -1059,7 +1059,7 @@ teller: Stop them! Shut the gate!`)},
     spawn:[ped('inv_teller','banker','Capt. Roy Teller',In('dallas_armory',-2,2),{behavior:'guard',faction:'civilian',essential:true,resident:'roy_teller'}),ped('inv_insp','ranger','The State inspector',In('dallas_armory',-4,3),{behavior:'guard',faction:'civilian',essential:true}),who('dunning',In('dallas_armory',3,-1),{essential:true})],
     say:L(`inv_insp: There are brake drums in this one, Captain, and in that one too.
      inv_teller: The Barrow gang did that, sir. They took sixty rifles tonight. I saw them myself.`)},
-   {type:'interact',at:In('dallas_armory',5,-3),prompt:'Lay the open book on the inspector\'s papers',hold:1.5,objective:'Put the account book on top of the inspector\'s papers'},
+   {type:'interact',at:In('dallas_armory',5,-3),prompt:'Lay the open book on the inspector\'s papers',hold:0,objective:'Put the account book on top of the inspector\'s papers'},
    jump('pose','rob_inv_portrait'),jump('report'),label('pose'),
    {type:'dialogue',with:'dunning',lines:L(`dunning: (Quietly.) They are printing your picture as Corporal Nix. The real Nix has a mustache.`)},
    label('report'),
@@ -1180,7 +1180,7 @@ bonnie: Was Mrs. Thorne angry?
 delphine: Yes. She has stopped my wages until Christmas. I can live with that.`),onDone:{flags:{rob_delphine_docked:true},money:-10}},
   jump('leave'),
    label('burn'),
-   {type:'interact',at:B('plantation_house',18,26),prompt:'Burn the account book',hold:3,objective:'Burn the account book in the old ice house',checkpoint:true,say:L(`clyde: When she finds out that the book is gone, she'll know that you helped us.
+   {type:'interact',at:B('plantation_house',18,26),prompt:'Burn the account book',hold:0,objective:'Burn the account book in the old ice house',checkpoint:true,say:L(`clyde: When she finds out that the book is gone, she'll know that you helped us.
      > any
      > blanche: When she finds out that the book is gone, she'll know that you helped us. Have you got family you can go to?
      delphine: Yes. I can't stay here. I have a sister in Dallas. Can you take me to the docks at Shreveport?`)},

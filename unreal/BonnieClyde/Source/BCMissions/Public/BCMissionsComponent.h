@@ -191,6 +191,10 @@ private:
 	void OnEvent(const FBCEvent& Event);
 	void ServerSecond();
 	void UpdateOffers();
+	/** The mission that was finished last was of the same kind, and a day has not passed since. */
+	bool IsTooAlike(const FBCMissionDef& Def) const;
+	FName LastSide;
+	double LastSideHours = 0.0;
 	void UpdateGivers();
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */

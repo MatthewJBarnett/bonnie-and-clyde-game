@@ -1,0 +1,85 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+#if !UE_BUILD_SHIPPING
+
+#include "InputCoreTypes.h"
+
+class APawn;
+class APlayerController;
+class SWidget;
+class UWorld;
+
+/**
+ * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
+ *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,shop,rob,arrest,save,load
+ * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
+ * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
+ */
+class FBCNextCheck
+{
+public:
+	/** Null when the command line does not ask for it. */
+	static TSharedPtr<FBCNextCheck> Create();
+	/** Every frame. False when it is over. */
+	bool Tick();
+
+private:
+	enum class EResult : uint8 { Going, Yes, No };
+
+	void Write(const FString& Line) const;
+	EResult Run(FName Step);
+	EResult Title();
+	EResult NewGame();
+	EResult Opening();
+	EResult Walk();
+	EResult Shoot();
+	EResult Drive();
+	EResult Shop();
+	EResult Rob();
+	EResult Arrest();
+	EResult Save();
+	EResult Load();
+
+	/** A running game with a person in it, no page open and no scene. Starts one where there is none. */
+	bool IsReady();
+	static double LimitOf(FName Step);
+	UWorld* World() const;
+	APlayerController* Player() const;
+	APawn* Me() const;
+	bool InScene(FName* OutMission = nullptr) const;
+	void Key(const FKey& Which, bool bDown);
+	void AllUp();
+	void LookAt(const FVector& Target) const;
+	void Put(const FVector& Feet, const FVector& Look) const;
+	void Next();
+	/** Seconds in this part of the step. Real ones: a page stops the clock of the game. */
+	double T() const;
+	/** The button of the page on top with these words in it, pressed with the focus and Enter. */
+	bool PressButton(const TCHAR* Words) const;
+
+	TArray<FName> Steps;
+	int32 At = 0;
+	int32 Part = 0;
+	double StepSince = 0.0;
+	double PartSince = 0.0;
+	double CloseAt = 0.0;
+	double AskedAt = -1000.0;
+	double NextSkip = 0.0;
+	bool bBegun = false;
+	bool bReady = false;
+	bool bGameAsked = false;
+	FString Note;
+	TArray<FKey> Held;
+	FVector From = FVector::ZeroVector;
+	int32 Count = 0;
+	int64 Before = 0;
+	TWeakObjectPtr<APawn> Car;
+	TWeakObjectPtr<APawn> Clerk;
+	TWeakObjectPtr<const UWorld> OldWorld;
+	/** The money in the saved game, to know it again. */
+	int64 SavedMoney = 0;
+};
+
+#endif

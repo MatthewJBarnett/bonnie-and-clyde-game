@@ -98,6 +98,7 @@ def head(p, K, final=False):
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & ((xc < .092 * k) | (zc > p.B_['neck'][1][2] + .035 * k)))[0]; p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
+    if os.environ.get('CLAY'): return o + fig.mouth(p)  # the bones alone
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
     line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
     if K.get('moustache'): u = K['moustache']; o.append(fig.moustache(p, surf, fig.plain('hair_brow_lip', u.get('tone', tuple(A(root) * .6 + A(tip) * .6)), .7), **{n: v for n, v in u.items() if n != 'tone'}))
@@ -172,11 +173,11 @@ def big_head(K, by=.045):
 
 def make(who, final=False):
     K = looks.LOOK[who]; p = base.person(K['build'], {n: v * K.get('strong', 1.) for n, v in K['shape'].items()}, K['tall'], big_head(K)); p.who = who; p.B_ = p.bones; fig.landmarks(p); fig.close_lips(p); fig.clear_eyes(p); p.isl['mouth_id'] = next(r for r in set(p.isle.tolist()) if 350 < (p.isle == r).sum() < 450); parts = head(p, K, final); hat = None
-    if not os.environ.get('BARE'): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
+    if not (os.environ.get('BARE') or os.environ.get('CLAY')): o, hat, arms = dressed(p); parts += [body(p, K, arms)] + o; have = {x.name.split('_')[-1] for x in o if len(x.data.polygons) > 50}; miss = set(WEARS[who].split()) - have; assert not miss, f'{who} would go out without {miss}'
     return p, parts, hat
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; ids = list(looks.LOOK) if a[0] == 'all' else a[0].split(','); mode = a[1] if len(a) > 1 else 'draft'; views = (a[2] if len(a) > 2 else 'bust,full').split(','); env = os.environ.get
+    a = sys.argv[1:]; ids = list(looks.LOOK) if a[0] == 'all' else a[0].split(','); mode = a[1] if len(a) > 1 else 'draft'; views = (a[2] if len(a) > 2 else 'bust,full').split(','); env = os.environ.get; row = []
     for who in ids:
         s = kit.reset(); fig.kit = kit; p, parts, hat = make(who, mode == 'final'); print(who, 'tris', kit.tris(parts + ([hat] if hat else [])), {o.name: kit.tris([o]) // 1000 for o in parts + ([hat] if hat else []) if kit.tris([o]) > 3000})
         if mode == 'final':
@@ -184,5 +185,9 @@ if __name__ == '__main__':
         studio.setup(s)
         for o in parts:
             for q in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): q.value = float(q.name in env('MORPH', '').split(','))
+        if env('CLAY'):  # CLAY=1: grey clay without hair, brows and colour, everybody in one picture: can they be told apart?
+            clay = kit.material('clay', (.34, .32, .30), .62)
+            for o in parts: o.data.materials.clear(); o.data.materials.append(clay); o.hide_render = o.name.startswith('lash') or 'wet' in o.name
         if hat and env('HAT') == '0': hat.hide_render = True
-        hd = p.bones['head'][1]; fs = studio.shoot(who, p.height, views, size=tuple(map(int, env('SIZE', '460x560').split('x'))), samples=int(env('SAMPLES', 20)), head=(0, -.07, 0)); studio.sheet(fs, os.path.join(kit.ROOT, 'shots', 'blender', env('OUT', who) + '.jpg'))
+        hd = p.bones['head'][1]; fs = studio.shoot(who, p.height, views, size=tuple(map(int, env('SIZE', '460x560').split('x'))), samples=int(env('SAMPLES', 20)), head=(0, -.07, 0)); studio.sheet(fs, os.path.join(kit.ROOT, 'shots', 'blender', env('OUT', who) + '.jpg')); row += fs
+    if env('CLAY') and mode != 'final': studio.sheet(row, os.path.join(kit.ROOT, 'shots', 'blender', env('OUT', 'clay') + '.jpg'), cols=len(views) * min(3, len(ids)))

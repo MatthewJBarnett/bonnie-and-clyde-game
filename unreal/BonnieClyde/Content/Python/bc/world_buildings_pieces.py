@@ -24,7 +24,8 @@ except ImportError:
     import world_buildings_lots as lots_
     import world_buildings_plan as plan_
 
-ART = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'SourceArt'))
+# BC_SOURCEART: the models of another checkout, for work in a second worktree.
+ART = os.environ.get('BC_SOURCEART') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'SourceArt'))
 SOLID = 'BCBuilding'
 
 PAINT = dict(white='ece7d9', white_old='d9d2bf', cream='e2d3a8', green_old='7f9078', blue_old='8a9aa3', yellow_old='cdb06a', brown='7a5a40', grey_bare='9a9184', red='8c3a2a', barn_red='7a2a20')
@@ -1642,8 +1643,8 @@ def outdoors(props, wires, cat, seed):
     for p in props:
         size = compile_.YARD.get(p['n']) or town_.SIZES.get(p['n']) or town_.SMALL.get(p['n']) or (0.6, 0.6, 1.0)
         plant = p['n'] in town_.WEEDS or p['n'] in town_.FLOWERS or any(p['n'] in names for names in town_.WEEDS_OF.values())
-        if plant and p['n'] not in cat.rows:
-            # A box is no weed.
+        if (plant or p['n'] in compile_.UNDER) and p['n'] not in cat.rows:
+            # A box is no weed, and a plate of boards no mud.
             continue
         if p['n'] in ('litter_leaves_sparse', 'straw_scatter'):
             if p['n'] in cat.rows:

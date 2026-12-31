@@ -30,4 +30,13 @@ public:
 	/** Mean colour of the imported picture, as light. Black pixels, which are the unused parts of an atlas, do not count. */
 	UFUNCTION(BlueprintCallable, Category = "BC")
 	static FLinearColor GetAverageColor(UTexture2D* Texture);
+
+	/** Writes these assets without rendering a picture of each for the content browser, which took a third of a second for every material.
+	 * Returns the names of those that could not be written. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static TArray<FString> SaveQuietly(const TArray<UObject*>& Assets);
+
+	/** The same for everything below this folder that has changed or is not on the disk yet, such as what an importer has made. Loads nothing. */
+	UFUNCTION(BlueprintCallable, Category = "BC")
+	static TArray<FString> SaveChanged(const FString& Folder);
 };

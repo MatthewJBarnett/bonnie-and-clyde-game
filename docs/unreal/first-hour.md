@@ -1,6 +1,21 @@
 # The first hour
 Written from the code, not from play. Use it as a test script: do the left column, compare the right one, write down the number and what was different. Start without `-BCSkipTitle`. For the hints to appear again, use a fresh settings file.
 
+## Ten things to try first
+For the first person who has the new build in their hands. Written from the code, not played. Before it: `Scripts/check_next.sh` (at most 40 minutes, no person needed); what it says has failed need not be tried again. Allow about 40 minutes. For each: the number, what you saw, a picture if you can.
+| # | Do | It is right when |
+|---|---|---|
+| 1 | Start the game, "New or saved game", "Start a new game", choose somebody | the first page looks like a finished game; no black screen without words; half a minute of scene; then you stand in Main Street and know where to go |
+| 2 | Walk and run up and down Main Street, look at people and hands from close by | nobody slides, floats or stands inside another; the picture stays smooth |
+| 3 | Shoot at a wall and at a bottle, with a revolver and a shotgun; reload | the gun feels heavy, the shot goes where you aim, sound and hole come at once |
+| 4 | Drive to Dove Road and back, once fast into a bend, once into a fence | the car is easy to hold at 30 and hard at 60 miles an hour; you never need to look up a key |
+| 5 | Go into the store and buy something, then rob it. Abner has a hen | you understand from the screen alone what to do and what happened |
+| 6 | Run from the police with two or three stars: once by car, once hidden in a house | they come in groups with quiet in between, never every few seconds, and keep coming until you have got away; the line under the stars helps you |
+| 7 | Let them arrest you, sit in the cell, pay, and go on | it is a scene and not a punishment; a job that was going on waits for you |
+| 8 | The bank job from Knuckles Doyle to the share, alone, the way you like | every task is clear without help; note each place where you did not know what to do |
+| 9 | The same with a friend: one stays outside. Hold the middle mouse button to say something | whoever waits outside has something to do and is paid; both see the same; nobody is lost |
+| 10 | Save, leave, continue the next day | same money, car, day and place; the opening does not play again |
+
 ## The Grapevine game, alone
 The app of `V1.md` opens this one. It has no story: steps 1 to 4 and 16 of the next table do not count here, 5 to 15 do, with these differences. Checked against the code on 30 December 2026, 23:45 UTC, not played.
 | # | Do | See | Differs because |

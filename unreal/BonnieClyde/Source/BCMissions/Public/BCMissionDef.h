@@ -381,6 +381,8 @@ struct FBCMissionDef
 	float HeatMax = -1.f;
 	int32 AfterDay = -1;
 	int32 BeforeDay = -1;
+	/** Side missions that feel the same when one follows the other share a word here. */
+	TArray<FName> Alike;
 	/** Chapters of 1930: their day, before the calendar of 1932 begins, so it is negative. 0: none. */
 	int32 RememberedDay = 0;
 	FName NeedCharacter;

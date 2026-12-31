@@ -34,6 +34,8 @@
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWordInterface.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/Parse.h"
+#include "Misc/CommandLine.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Serialization/JsonReader.h"
@@ -597,6 +599,16 @@ void UBCMissionsComponent::RecordDone(const FBCMissionDef& Def, FName Ending, ui
 		Record->Id = Def.Id;
 	}
 	Record->Ending = Ending;
+	if (Leader && !Def.bStory)
+	{
+		const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+		LastSide = Def.Id;
+		LastSideHours = State ? State->GetTotalHours() : 0.0;
+	}
+	else if (Leader)
+	{
+		LastSide = NAME_None;
+	}
 	Record->Medals |= Medals;
 	const uint16 Time = static_cast<uint16>(FMath::Clamp(Seconds, 1.f, 65535.f));
 	Record->BestSeconds = Record->BestSeconds == 0 ? Time : FMath::Min(Record->BestSeconds, Time);
@@ -1349,6 +1361,17 @@ AActor* UBCMissionsComponent::FindGiver(FName Mission) const
 	return Giver ? Giver->Actor.Get() : nullptr;
 }
 
+bool UBCMissionsComponent::IsTooAlike(const FBCMissionDef& Def) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const FBCMissionDef* Last = LastSide.IsNone() || Def.Alike.IsEmpty() ? nullptr : GetLibrary().Find(LastSide);
+	if (!State || !Last || BCTestMap::IsSlice(GetWorld()) || State->GetTotalHours() - LastSideHours > 24.0)
+	{
+		return false;
+	}
+	return Def.Alike.ContainsByPredicate([Last](const FName Word) { return Last->Alike.Contains(Word); });
+}
+
 void UBCMissionsComponent::UpdateOffers()
 {
 	if (IsReplay())
@@ -1404,7 +1427,7 @@ void UBCMissionsComponent::UpdateOffers()
 		}
 		FBCMissionOffer& Offer = New.AddDefaulted_GetRef();
 		Offer.Id = Def->Id;
-		Offer.Refusal = Refusal;
+		Offer.Refusal = Refusal.IsEmpty() && IsTooAlike(*Def) ? FString(TEXT("Come back tomorrow. This can wait a day.")) : Refusal;
 		Offer.Giver = FindGiver(Def->Id);
 		Offer.Position = Offer.Giver ? Offer.Giver->GetActorLocation() : GiverPlace(*Def);
 	}
@@ -1590,6 +1613,10 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 		return false;
 	}
 	const FBCMissionDef* Def = GetLibrary().Find(Id);
+	if (Def && IsTooAlike(*Def))
+	{
+		return false;
+	}
 	if (Def && !IsMissionHour(*Def))
 	{
 		// Too early or too late. They said they would wait here: with others on the server everybody has to agree.
@@ -1653,7 +1680,9 @@ void UBCMissionsComponent::UpdateOpening()
 {
 	static const FName Opening = TEXT("gv_opening");
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (bOpeningSettled || !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting)
+	// Measurements stand at fixed places from the first second and want no scene: -BCNoOpening.
+	static const bool bNoOpening = FParse::Param(FCommandLine::Get(), TEXT("BCNoOpening"));
+	if (bOpeningSettled || bNoOpening || !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting)
 	{
 		return;
 	}

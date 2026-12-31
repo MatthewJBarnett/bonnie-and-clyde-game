@@ -32,6 +32,11 @@ namespace BCVoiceLines
 	BCCORE_API FName GetName(const FString& Line, FName Speaker = NAME_None);
 	/** This line in the voice of this person: their own recording first, then the one without a name, if it is theirs. Null: they murmur. */
 	BCCORE_API const FBCVoiceLine* Find(const FString& Line, FName Speaker);
+	/**
+	 * A line of the street in this kind of voice, vo_<hash>_<kind>, or in one that is much like it and of the same sex. Null: they murmur.
+	 * man young_man old_man farmer worker woman young_woman old_woman country_woman preacher hobo policeman deputy. The same names as KINDS in assets-src/audio/voice-kinds.mjs.
+	 */
+	BCCORE_API const FBCVoiceLine* FindKind(const FString& Line, FName Kind);
 	/** The files that may be wanted for this line when these people play. */
 	BCCORE_API void FindAll(const FString& Line, const TArray<FName>& Party, TArray<FName>& Out);
 }

@@ -355,7 +355,8 @@ bool FBCSliceBot::PlayArrest(const ABCMissionRun& Now)
 	}
 	else if (ArrestPart <= 2 && Custody == EBCCustody::Jailed && T > 6.0)
 	{
-		Say(Now.Phase == EBCRunPhase::Playing && Now.bHeld, TEXT("an arrest stops the job for a while and does not end it"));
+		// With a friend who is still free it goes on without a pause.
+		Say(Now.Phase == EBCRunPhase::Playing && (Now.bHeld || Now.Members.Num() > 1), TEXT("an arrest stops the job for a while and does not end it"));
 		Me->AddMoney(50000);
 		File->RequestJailChoice(EBCJailChoice::PayFine);
 		ArrestSince = Clock();
@@ -371,7 +372,13 @@ bool FBCSliceBot::PlayArrest(const ABCMissionRun& Now)
 		StageSince = Clock();
 		return false;
 	}
-	else if (ArrestPart == 3 && T > 20.0)
+	else if (ArrestPart >= 3 && ArrestPart < 12 && T > 4.0 * (ArrestPart - 2))
+	{
+		// The desk listens only when the photograph and the questions are over.
+		++ArrestPart;
+		File->RequestJailChoice(EBCJailChoice::PayFine);
+	}
+	else if (ArrestPart >= 12 && T > 50.0)
 	{
 		Say(false, TEXT("paying the fine opens the door"));
 		Go(EPhase::End);
@@ -507,6 +514,11 @@ bool FBCSliceBot::Tick()
 void FBCSliceBot::Go(EPhase Next)
 {
 	ReleaseAll();
+	if (Next == EPhase::End && Phase != EPhase::End && FApp::CanEverRender())
+	{
+		// One picture of how it ended, whatever came out.
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("SliceEnd_%s_%s.png"), *TestName.RightChop(9), bGuest ? TEXT("guest") : TEXT("host")), true, false);
+	}
 	Phase = Next;
 	PhaseReal = FPlatformTime::Seconds();
 	Since = Clock();
@@ -844,7 +856,8 @@ double FBCSliceBot::LimitOf(const FBCStageDef& Def)
 	case EBCStageType::Collect:
 		return 75.0;
 	case EBCStageType::Escape:
-		return 150.0;
+		// The police come in waves: a search has to run out, and a second wave may come in between.
+		return 200.0;
 	case EBCStageType::Rob:
 		return 90.0;
 	case EBCStageType::Survive:
@@ -1522,13 +1535,14 @@ void FBCSliceBot::PlayEscape()
 		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
 		if (const FBCPlace* Hideout = Things ? Things->FindPlace(TEXT("barrow_station")) : nullptr)
 		{
-			MoveAll(Hideout->GetDoorLocation(), Hideout->Transform.GetLocation());
+			// Inside: whoever stands in the street before it is seen again by everybody who drives by.
+			MoveAll(Hideout->Transform.GetLocation(), Hideout->GetDoorLocation());
 		}
 		Part = 3;
 	}
-	else if (Part == 3 && T > 120.0)
+	else if (Part == 3 && T > 165.0)
 	{
-		Doubt = FString::Printf(TEXT("heat was still %.1f after two minutes at the hideout, taken away"), BCMissionWorld::HeatOf(Player()->PlayerState));
+		Doubt = FString::Printf(TEXT("heat was still %.1f after two and a half minutes in the hideout, taken away"), BCMissionWorld::HeatOf(Player()->PlayerState));
 		bHelped = true;
 		if (IBCLawInterface* Law = IBCLawInterface::Get(World()))
 		{

@@ -1,0 +1,1035 @@
+#include "BCNextCheck.h"
+
+#if !UE_BUILD_SHIPPING
+
+#include "BCGameFramework.h"
+#include "BCLog.h"
+#include "BCMissionWorld.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
+#include "InputKeyEventArgs.h"
+#include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
+#include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
+#include "Layout/Children.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
+#include "Widgets/SWidget.h"
+#include "Widgets/SWindow.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace BCNextCheck
+{
+	const FName LawReason = TEXT("next_check");
+	const FName Store = TEXT("grapevine_store");
+
+	FString Folder()
+	{
+		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CheckNext"));
+	}
+
+	bool HasWords(const TSharedRef<SWidget>& From, const TCHAR* Words, int32 Depth)
+	{
+		if (From->GetTypeAsString() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(From)->GetText().ToString().Contains(Words))
+		{
+			return true;
+		}
+		FChildren* Children = Depth < 60 ? From->GetChildren() : nullptr;
+		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
+		{
+			if (HasWords(Children->GetChildAt(Index), Words, Depth + 1))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	TSharedPtr<SWidget> FindButton(const TSharedRef<SWidget>& From, const TCHAR* Words, int32 Depth)
+	{
+		if (From->GetTypeAsString() == TEXT("SBCButton"))
+		{
+			return From->IsEnabled() && HasWords(From, Words, 0) ? TSharedPtr<SWidget>(From) : nullptr;
+		}
+		FChildren* Children = Depth < 80 ? From->GetChildren() : nullptr;
+		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
+		{
+			if (const TSharedPtr<SWidget> Below = FindButton(Children->GetChildAt(Index), Words, Depth + 1); Below.IsValid())
+			{
+				return Below;
+			}
+		}
+		return nullptr;
+	}
+}
+
+TSharedPtr<FBCNextCheck> FBCNextCheck::Create()
+{
+	FString List;
+	if (GIsEditor || !FParse::Value(FCommandLine::Get(), TEXT("BCCheck="), List, false))
+	{
+		return nullptr;
+	}
+	const TSharedRef<FBCNextCheck> New = MakeShared<FBCNextCheck>();
+	TArray<FString> Names;
+	List.ParseIntoArray(Names, TEXT(","));
+	for (const FString& Name : Names)
+	{
+		New->Steps.Add(FName(*Name));
+	}
+	return New;
+}
+
+void FBCNextCheck::Write(const FString& Line) const
+{
+	UE_LOG(LogBC, Display, TEXT("CHECK %s"), *Line);
+	// Written at once: a crash must not take it along.
+	FFileHelper::SaveStringToFile(Line + TEXT("\n"), *(BCNextCheck::Folder() / TEXT("steps.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
+}
+
+double FBCNextCheck::LimitOf(FName Step)
+{
+	if (Step == TEXT("start"))
+	{
+		return 180.0;
+	}
+	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest"))
+	{
+		return 200.0;
+	}
+	return Step == TEXT("opening") ? 120.0 : 75.0;
+}
+
+// ---------------------------------------------------------------- the course
+
+bool FBCNextCheck::Tick()
+{
+	const double Now = FPlatformTime::Seconds();
+	if (CloseAt > 0.0)
+	{
+		if (Now > CloseAt)
+		{
+			FPlatformMisc::RequestExit(false);
+			return false;
+		}
+		return true;
+	}
+	if (!Steps.IsValidIndex(At))
+	{
+		Write(TEXT("finished"));
+		CloseAt = Now + 2.0;
+		return true;
+	}
+	const FName Step = Steps[At];
+	if (!bBegun)
+	{
+		bBegun = true;
+		bReady = false;
+		Part = 0;
+		Count = 0;
+		Note.Reset();
+		StepSince = PartSince = Now;
+		Write(TEXT("begin ") + Step.ToString());
+		if (IConsoleVariable* MaxFPS = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+		{
+			// Without a screen the game would run at thousands of frames a second, where walking no longer works.
+			MaxFPS->Set(60.f, ECVF_SetByCode);
+		}
+	}
+	EResult Result = EResult::Going;
+	const bool bNeedsGame = Step != TEXT("start") && Step != TEXT("title") && Step != TEXT("newgame") && Step != TEXT("opening") && Step != TEXT("load");
+	if (bNeedsGame && !bReady)
+	{
+		// Not on the account of the step: a world may have to be opened first.
+		if (IsReady())
+		{
+			bReady = true;
+			StepSince = PartSince = Now;
+		}
+		else if (Now - StepSince > 220.0)
+		{
+			Note = TEXT("there is no running game to begin from");
+			Result = EResult::No;
+		}
+	}
+	else
+	{
+		Result = Run(Step);
+		if (Result == EResult::Going && Now - StepSince > LimitOf(Step))
+		{
+			Result = EResult::No;
+			Note = FString::Printf(TEXT("not done after %.0f s, it stopped at part %d. "), LimitOf(Step), Part) + Note;
+		}
+	}
+	if (Result == EResult::Going)
+	{
+		return true;
+	}
+	AllUp();
+	Write(FString::Printf(TEXT("%s %s: %s"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Note));
+	if (FApp::CanEverRender())
+	{
+		FScreenshotRequest::RequestScreenshot(BCNextCheck::Folder() / FString::Printf(TEXT("%s_%s.png"), *Step.ToString(), Result == EResult::Yes ? TEXT("yes") : TEXT("NO")), true, false);
+	}
+	if (Result == EResult::No && (Step == TEXT("title") || Step == TEXT("newgame")))
+	{
+		// The pages are in the way now. The script starts again without them.
+		CloseAt = Now + 2.0;
+		return true;
+	}
+	++At;
+	bBegun = false;
+	return true;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
+{
+	if (Step == TEXT("start"))
+	{
+		if (!Player() || !World()->HasBegunPlay() || T() < 2.0)
+		{
+			return EResult::Going;
+		}
+		Note = FString::Printf(TEXT("the program runs, map %s"), *World()->GetName());
+		return EResult::Yes;
+	}
+	if (!World() || !Player())
+	{
+		// Between two worlds
+		return EResult::Going;
+	}
+	if (Step == TEXT("title"))
+	{
+		return Title();
+	}
+	if (Step == TEXT("newgame"))
+	{
+		return NewGame();
+	}
+	if (Step == TEXT("opening"))
+	{
+		return Opening();
+	}
+	if (Step == TEXT("load"))
+	{
+		return Load();
+	}
+	if (!Me())
+	{
+		return EResult::Going;
+	}
+	if (Step == TEXT("walk"))
+	{
+		return Walk();
+	}
+	if (Step == TEXT("shoot"))
+	{
+		return Shoot();
+	}
+	if (Step == TEXT("drive"))
+	{
+		return Drive();
+	}
+	if (Step == TEXT("shop"))
+	{
+		return Shop();
+	}
+	if (Step == TEXT("rob"))
+	{
+		return Rob();
+	}
+	if (Step == TEXT("arrest"))
+	{
+		return Arrest();
+	}
+	if (Step == TEXT("save"))
+	{
+		return Save();
+	}
+	Note = TEXT("there is no such step");
+	return EResult::No;
+}
+
+bool FBCNextCheck::IsReady()
+{
+	UBCOnlineServiceBase* Online = World() ? UBCOnlineServiceBase::Get(World()) : nullptr;
+	const double Now = FPlatformTime::Seconds();
+	if (!Online || !Player() || Online->GetState() == EBCOnlineState::Opening)
+	{
+		return false;
+	}
+	if (Online->GetState() != EBCOnlineState::Hosting)
+	{
+		if (Now - AskedAt > 90.0)
+		{
+			AskedAt = Now;
+			Online->StartGame(FString(), EBCJoinAccess::Solo);
+		}
+		return false;
+	}
+	if (!Me())
+	{
+		return false;
+	}
+	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player()); Screen && Screen->GetPage() != EBCUIPage::None)
+	{
+		Screen->ClosePage(EBCUIPage::None);
+		return false;
+	}
+	if (InScene())
+	{
+		// As somebody who has seen it: once more every two seconds.
+		if (Now > NextSkip)
+		{
+			NextSkip = Now + 2.0;
+			Key(EKeys::SpaceBar, true);
+		}
+		else if (Now > NextSkip - 1.8)
+		{
+			Key(EKeys::SpaceBar, false);
+		}
+		return false;
+	}
+	AllUp();
+	if (IBCLawInterface* Law = IBCLawInterface::Get(World()))
+	{
+		// Only the step with the arrest wants the police.
+		Law->SetSuppressed(BCNextCheck::LawReason, true, Player()->PlayerState);
+	}
+	return Now - StepSince > 1.0 && FMath::Abs(Me()->GetVelocity().Z) < 10.0;
+}
+
+// ---------------------------------------------------------------- the steps
+
+FBCNextCheck::EResult FBCNextCheck::Title()
+{
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	if (!Screen || Screen->GetPage() != EBCUIPage::Title)
+	{
+		PartSince = FPlatformTime::Seconds();
+		return EResult::Going;
+	}
+	if (T() < 6.0)
+	{
+		return EResult::Going;
+	}
+	Note = TEXT("the first page is there");
+	return EResult::Yes;
+}
+
+FBCNextCheck::EResult FBCNextCheck::NewGame()
+{
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	if (!Screen || !Online)
+	{
+		return EResult::Going;
+	}
+	const EBCUIPage Page = Screen->GetPage();
+	if (Part == 0)
+	{
+		if (Page == EBCUIPage::Title && T() > 1.0)
+		{
+			Note = PressButton(TEXT("New or saved game")) ? TEXT("the first page does not open the next one") : TEXT("there is no button \"New or saved game\"");
+			Next();
+		}
+	}
+	else if (Part == 1)
+	{
+		if (Page == EBCUIPage::Host && T() > 1.5)
+		{
+			OldWorld = World();
+			Note = PressButton(TEXT("Start a new game")) ? TEXT("no new world opens") : TEXT("there is no button \"Start a new game\"");
+			Next();
+		}
+	}
+	else if (Part == 2)
+	{
+		if (World() != OldWorld.Get() && Online->GetState() == EBCOnlineState::Hosting && Me())
+		{
+			Note = TEXT("the world is open, but no page to choose a character");
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		if (Page == EBCUIPage::Cast && T() > 3.0)
+		{
+			Note = PressButton(TEXT("Clyde Barrow")) ? TEXT("the page of the characters does not close") : TEXT("there is no Clyde Barrow on the page of the characters");
+			Next();
+		}
+	}
+	else if (Page == EBCUIPage::None || Page == EBCUIPage::Title)
+	{
+		const ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+		Note = FString::Printf(TEXT("a new game with the keys: first page, new game, character. Plays %s"), Mine ? *Mine->CastId.ToString() : TEXT("nobody"));
+		return Page == EBCUIPage::None && Mine && Mine->CastId == TEXT("clyde") ? EResult::Yes : EResult::No;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Opening()
+{
+	const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World());
+	if (Part == 0 && Online && Online->GetState() != EBCOnlineState::Hosting)
+	{
+		// After a crash: a new game, or there is no opening.
+		IsReady();
+		StepSince = PartSince = FPlatformTime::Seconds();
+		return FPlatformTime::Seconds() - AskedAt < 200.0 || AskedAt < 0.0 ? EResult::Going : EResult::No;
+	}
+	FName Mission;
+	const bool bScene = InScene(&Mission);
+	const ABCGameState* Clock = World()->GetGameState<ABCGameState>();
+	if (Part == 0)
+	{
+		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player()); Screen && Screen->GetPage() == EBCUIPage::Cast)
+		{
+			Screen->ClosePage(EBCUIPage::Cast);
+		}
+		Note = TEXT("no scene begins");
+		if (bScene && Mission == TEXT("gv_opening"))
+		{
+			Note = TEXT("the scene does not end");
+			Next();
+		}
+	}
+	else if (Part == 1 && !bScene)
+	{
+		const double Took = T();
+		const int32 Date = Clock ? Clock->GetDateDay() : -1;
+		int32 Wanted = 454;
+		GConfig->GetInt(TEXT("TownGame"), TEXT("FirstDay"), Wanted, GGameIni);
+		const bool bDone = Work && Work->IsMissionDone(TEXT("gv_opening"));
+		Note = FString::Printf(TEXT("the first scene took %.0f s, on day %d of %d, %s"), Took, Date, Wanted, bDone ? TEXT("and counts as seen") : TEXT("but does not count as seen"));
+		return Took > 10.0 && Date == Wanted && bDone ? EResult::Yes : EResult::No;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Walk()
+{
+	if (Part == 0)
+	{
+		From = Me()->GetActorLocation();
+		Key(EKeys::W, true);
+		Next();
+	}
+	else if (T() > 2.0)
+	{
+		const double Way = FVector::Dist2D(Me()->GetActorLocation(), From);
+		AllUp();
+		if (Way < 100.0 && ++Count < 4)
+		{
+			// Perhaps a wall: a quarter turn, and again.
+			Player()->SetControlRotation(FRotator(0.0, Player()->GetControlRotation().Yaw + 90.0, 0.0));
+			Part = 0;
+			return EResult::Going;
+		}
+		Note = FString::Printf(TEXT("W walks %.1f m in two seconds"), Way * 0.01);
+		return Way >= 100.0 ? EResult::Yes : EResult::No;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Shoot()
+{
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	if (!Arms)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		Arms->GiveWeapon(TEXT("revolver"), 24, true);
+		// Over the roofs: nobody is to be hurt by a test.
+		Player()->SetControlRotation(FRotator(28.0, Player()->GetControlRotation().Yaw, 0.0));
+		Next();
+	}
+	else if (Part == 1 && T() > 1.0)
+	{
+		Key(EKeys::RightMouseButton, true);
+		Next();
+	}
+	else if (Part == 2 && T() > 1.5)
+	{
+		if (!Arms->IsAimingWeapon())
+		{
+			Note = TEXT("the right button does not aim");
+			return T() > 5.0 ? EResult::No : EResult::Going;
+		}
+		Before = Arms->GetClip();
+		Key(EKeys::LeftMouseButton, true);
+		Next();
+	}
+	else if (Part == 3 && T() > 0.8)
+	{
+		const int32 Clip = Arms->GetClip();
+		Note = FString::Printf(TEXT("aims, and a shot takes the revolver from %d rounds to %d"), static_cast<int32>(Before), Clip);
+		if (Clip < Before)
+		{
+			AllUp();
+			Arms->SetHolstered(true);
+			return EResult::Yes;
+		}
+		return T() > 3.0 ? EResult::No : EResult::Going;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Drive()
+{
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+	if (Part == 0)
+	{
+		Car = Vehicles ? Vehicles->FindVehicle(Me()->GetActorLocation(), 6000.f) : nullptr;
+		Motor = Cast<IBCVehicleInterface>(Car.Get());
+		if (!Motor)
+		{
+			Note = TEXT("no car within 60 m");
+			return EResult::No;
+		}
+		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+		Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		Next();
+		return EResult::Going;
+	}
+	if (!Motor)
+	{
+		Note = TEXT("the car is gone");
+		return EResult::No;
+	}
+	if (Part == 1)
+	{
+		LookAt(Car->GetActorLocation() + FVector(0.0, 0.0, 60.0));
+		Note = TEXT("E does not open the car");
+		if (T() > 1.6)
+		{
+			Key(EKeys::E, true);
+			Next();
+		}
+	}
+	else if (Part == 2)
+	{
+		if (T() > 0.12)
+		{
+			Key(EKeys::E, false);
+		}
+		if (BCMissionWorld::VehicleOf(Me()) == Car.Get() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
+		{
+			Note = TEXT("sits in the car, but the engine does not start");
+			Next();
+		}
+		else if (T() > 10.0 && Count++ == 0)
+		{
+			Part = 1;
+			PartSince = FPlatformTime::Seconds();
+		}
+	}
+	else if (Part == 3)
+	{
+		FBCVehicleReadout Readout;
+		Motor->GetReadout(Readout);
+		if (Readout.bEngineOn)
+		{
+			From = Car->GetActorLocation();
+			Key(EKeys::W, true);
+			Next();
+		}
+	}
+	else if (Part == 4 && T() > 4.0)
+	{
+		const double Way = FVector::Dist2D(Car->GetActorLocation(), From);
+		if (Way < 200.0 && Count < 10)
+		{
+			// Something stands before it.
+			Count = 10;
+			AllUp();
+			Key(EKeys::S, true);
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		AllUp();
+		Key(EKeys::SpaceBar, true);
+		Before = FMath::RoundToInt64(Way);
+		Next();
+	}
+	else if (Part == 5 && T() > 4.0)
+	{
+		AllUp();
+		Key(EKeys::E, true);
+		Next();
+	}
+	else if (Part == 6)
+	{
+		if (T() > 0.12)
+		{
+			Key(EKeys::E, false);
+		}
+		const bool bOut = !BCMissionWorld::VehicleOf(Me());
+		if ((bOut && T() > 2.0) || T() > 8.0)
+		{
+			Note = FString::Printf(TEXT("drives %.0f m in four seconds, %s"), Before * 0.01, bOut ? TEXT("and gets out") : TEXT("but does not get out"));
+			return bOut && Before >= 200 ? EResult::Yes : EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Shop()
+{
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	const FBCPlace* Place = Things ? Things->FindPlace(BCNextCheck::Store) : nullptr;
+	if (!Place)
+	{
+		Note = TEXT("the store is not in the map data");
+		return EResult::Going;
+	}
+	const FVector Door = Place->GetDoorLocation();
+	const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+	if (Part == 0)
+	{
+		if (ABCGameState* Clock = World()->GetGameState<ABCGameState>(); Clock && (Clock->Hour < 9.f || Clock->Hour > 17.f))
+		{
+			Clock->SetClock(Clock->Day, 10.f);
+		}
+		Put(Door + Out * 230.0, Door);
+		Next();
+		return EResult::Going;
+	}
+	LookAt(Door - Out * 300.0 + FVector(0.0, 0.0, 130.0));
+	if (Part == 1 && T() > 1.5)
+	{
+		const FBCDoorInfo* Main = Place->MainDoor();
+		if (Main && !Things->IsDoorOpen(Main->Id))
+		{
+			Key(EKeys::E, true);
+		}
+		Next();
+	}
+	else if (Part == 2 && T() > 0.15)
+	{
+		Key(EKeys::E, false);
+		if (T() > 1.0)
+		{
+			Key(EKeys::W, true);
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		if (Place->Contains(Me()->GetActorLocation(), -60.f))
+		{
+			Note = FString::Printf(TEXT("goes in through the door of the store in %.1f s"), T());
+			return EResult::Yes;
+		}
+		if (T() > 7.0)
+		{
+			Note = TEXT("the door of the store does not let anybody in");
+			return EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Rob()
+{
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World());
+	const FBCPlace* Place = Things ? Things->FindPlace(BCNextCheck::Store) : nullptr;
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	if (!Place || !Economy || !Arms)
+	{
+		return EResult::Going;
+	}
+	const FBCRobberyView* Job = Economy->GetRobberies().FindByPredicate([](const FBCRobberyView& View) { return View.Place == BCNextCheck::Store; });
+	if (Part == 0)
+	{
+		if (!Place->Contains(Me()->GetActorLocation(), 0.f))
+		{
+			Put(Place->Transform.GetLocation(), Place->GetDoorLocation());
+		}
+		Arms->GiveWeapon(TEXT("revolver"), 24, true);
+		Note = TEXT("there is nobody behind the counter");
+		Next();
+	}
+	else if (Part == 1 && T() > 2.0)
+	{
+		for (TActorIterator<APawn> It(World()); It && !Clerk.IsValid(); ++It)
+		{
+			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
+			if (Person && Person->IsAliveAndUp() && Person->GetAIRole() == EBCAIRole::Clerk && Place->Contains(It->GetActorLocation(), 0.f))
+			{
+				Clerk = *It;
+			}
+		}
+		if (Clerk.IsValid())
+		{
+			// On the side of the customers
+			const FVector There = Clerk->GetActorLocation();
+			Put(There + Clerk->GetActorForwardVector() * 260.0 - FVector(0.0, 0.0, 90.0), There);
+			Note = TEXT("a gun pointed at the clerk does not begin a robbery");
+			Next();
+		}
+	}
+	else if (Part == 2)
+	{
+		if (Clerk.IsValid())
+		{
+			LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
+		}
+		if (T() > 1.0)
+		{
+			Key(EKeys::RightMouseButton, true);
+		}
+		if (Job && T() > 4.0)
+		{
+			AllUp();
+			Note = TEXT("no drawer can be emptied");
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		// The till, or the counter of a shop without one: one mark after the other
+		const FBCMark* Till = nullptr;
+		int32 Skip = Count;
+		for (const FBCMark& Mark : Place->Marks)
+		{
+			if ((Mark.Kind == TEXT("register") || Mark.Kind == TEXT("counter")) && Skip-- == 0)
+			{
+				Till = &Mark;
+				break;
+			}
+		}
+		if (!Till)
+		{
+			return EResult::No;
+		}
+		From = Till->Location + FRotator(0.0, Till->Yaw, 0.0).Vector() * 60.0 + FVector(0.0, 0.0, 95.0);
+		Put(Till->Location, From);
+		Next();
+	}
+	else if (Part == 4)
+	{
+		LookAt(From);
+		if (T() > 1.0)
+		{
+			Key(EKeys::E, true);
+		}
+		if (Job && Job->Taken > 0)
+		{
+			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till"), Job->Taken / 100.0);
+			AllUp();
+			Arms->SetHolstered(true);
+			return EResult::Yes;
+		}
+		if (T() > 5.0)
+		{
+			AllUp();
+			++Count;
+			Part = 3;
+		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Arrest()
+{
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+	IBCLawPlayerInterface* File = Mine ? IBCLawPlayerInterface::Get(Mine) : nullptr;
+	if (!Law || !File)
+	{
+		return EResult::Going;
+	}
+	const EBCCustody Custody = Law->GetCustody(Mine);
+	if (Part == 0)
+	{
+		if (const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World()))
+		{
+			if (const FBCPlace* Place = Things->FindPlaceAt(Me()->GetActorLocation(), 100.f))
+			{
+				// Out in the street, where officers can come.
+				const FVector Door = Place->GetDoorLocation();
+				Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 900.0, Door);
+			}
+		}
+		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
+		Law->SetHeat(Mine, 1.6f);
+		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		Note = TEXT("nobody comes to arrest somebody who has the hands up");
+		Next();
+	}
+	else if (Part == 1 && T() > 2.0)
+	{
+		Key(EKeys::U, true);
+		Next();
+	}
+	else if (Part == 2)
+	{
+		if (T() > 0.3)
+		{
+			Key(EKeys::U, false);
+		}
+		if (Custody != EBCCustody::Free)
+		{
+			Note = TEXT("in handcuffs, but never in a cell");
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0)
+		{
+			Count = 1;
+			File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
+		}
+		if (Custody == EBCCustody::Jailed)
+		{
+			Note = TEXT("in the cell, but the fine does not open it");
+			Next();
+			Count = 0;
+		}
+	}
+	else if (Part == 4)
+	{
+		if (Custody == EBCCustody::Free && T() > 1.0)
+		{
+			Law->ClearHeat(Mine);
+			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+			Note = TEXT("hands up, handcuffs, cell, fine, and free again");
+			return EResult::Yes;
+		}
+		if (T() > 6.0 + 4.0 * Count)
+		{
+			// Not before the photograph and the questions are over: asked again until it is heard.
+			++Count;
+			Mine->SetMoney(FMath::Max<int64>(Mine->Money, 100000));
+			File->RequestJailChoice(EBCJailChoice::PayFine);
+		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Save()
+{
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+	if (!Online || !Mine)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		// A sum that nobody has by chance
+		SavedMoney = 4711;
+		Mine->SetMoney(SavedMoney);
+		Next();
+	}
+	else if (T() > 3.0)
+	{
+		const bool bSaved = Online->SaveGame();
+		TArray<FBCSavedGame> Games;
+		Online->GetSavedGames(Games);
+		Note = FString::Printf(TEXT("%s, %d saved games in the list"), bSaved ? TEXT("saved") : TEXT("the game cannot be saved"), Games.Num());
+		return bSaved && Games.Num() > 0 ? EResult::Yes : EResult::No;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Load()
+{
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	if (!Online)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		TArray<FBCSavedGame> Games;
+		Online->GetSavedGames(Games);
+		Games.Sort([](const FBCSavedGame& A, const FBCSavedGame& B) { return A.SavedAt > B.SavedAt; });
+		if (Games.IsEmpty())
+		{
+			Note = TEXT("there is no saved game to load");
+			return T() > 5.0 ? EResult::No : EResult::Going;
+		}
+		if (ABCPlayerState* Mine = Me() ? Player()->GetPlayerState<ABCPlayerState>() : nullptr)
+		{
+			Mine->SetMoney(1);
+		}
+		OldWorld = World();
+		Note = TEXT("the saved game does not open");
+		Online->StartGame(Games[0].Id, EBCJoinAccess::Solo);
+		Next();
+	}
+	else if (World() != OldWorld.Get() && Online->GetState() == EBCOnlineState::Hosting && Me())
+	{
+		if (Part == 1)
+		{
+			Next();
+			return EResult::Going;
+		}
+		const ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+		const int64 Money = Mine ? Mine->Money : -1;
+		if (T() > 8.0)
+		{
+			// After a crash between the two steps the sum is not known: then more than a new game has is not asked for.
+			const bool bSame = Money == 4711 || (SavedMoney == 0 && Money > 1);
+			Note = FString::Printf(TEXT("the saved game opens with $%.2f (saved with $47.11), %s"), Money / 100.0, InScene() ? TEXT("but the opening plays again") : TEXT("without the opening"));
+			return bSame && !InScene() ? EResult::Yes : EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+// ---------------------------------------------------------------- hands and eyes
+
+UWorld* FBCNextCheck::World() const
+{
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* One = Context.World();
+		if (One && Context.WorldType == EWorldType::Game && !One->bIsTearingDown)
+		{
+			return One;
+		}
+	}
+	return nullptr;
+}
+
+APlayerController* FBCNextCheck::Player() const
+{
+	const UWorld* Here = World();
+	return Here ? Here->GetFirstPlayerController() : nullptr;
+}
+
+APawn* FBCNextCheck::Me() const
+{
+	const APlayerController* Local = Player();
+	return Local && Local->PlayerState ? BCMissionWorld::PersonOf(Local->PlayerState) : nullptr;
+}
+
+bool FBCNextCheck::InScene(FName* OutMission) const
+{
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World());
+	const APlayerController* Local = Player();
+	FBCMissionView View;
+	const bool bIn = Work && Local && Local->PlayerState && Work->GetMissionView(Local->PlayerState, View) && View.bInCutscene;
+	if (OutMission)
+	{
+		*OutMission = View.Id;
+	}
+	return bIn;
+}
+
+double FBCNextCheck::T() const
+{
+	return FPlatformTime::Seconds() - PartSince;
+}
+
+void FBCNextCheck::Next()
+{
+	++Part;
+	PartSince = FPlatformTime::Seconds();
+}
+
+void FBCNextCheck::Key(const FKey& Which, bool bDown)
+{
+	APlayerController* Local = Player();
+	if (Local && bDown != Held.Contains(Which))
+	{
+		Local->InputKey(FInputKeyEventArgs::CreateSimulated(Which, bDown ? IE_Pressed : IE_Released, bDown ? 1.f : 0.f));
+		if (bDown)
+		{
+			Held.Add(Which);
+		}
+		else
+		{
+			Held.Remove(Which);
+		}
+	}
+}
+
+void FBCNextCheck::AllUp()
+{
+	const TArray<FKey> Keys = Held;
+	for (const FKey& Which : Keys)
+	{
+		Key(Which, false);
+	}
+	Held.Reset();
+}
+
+void FBCNextCheck::LookAt(const FVector& Target) const
+{
+	if (const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Me()))
+	{
+		FVector Eye;
+		FVector Direction;
+		Body->GetAimRay(Eye, Direction);
+		Player()->SetControlRotation((Target - Eye).Rotation());
+	}
+}
+
+void FBCNextCheck::Put(const FVector& Feet, const FVector& Look) const
+{
+	if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Me()))
+	{
+		FVector Spot = Feet;
+		BCMissionWorld::HasFloor(World(), Spot);
+		Spot = BCMissionWorld::FreeSpot(World(), Spot, Me());
+		Body->TeleportCharacter(Spot + FVector(0.0, 0.0, 96.0), (Look - Spot).GetSafeNormal2D().Rotation());
+	}
+}
+
+bool FBCNextCheck::PressButton(const TCHAR* Words) const
+{
+	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
+	const TSharedPtr<SWidget> Button = Window.IsValid() ? BCNextCheck::FindButton(Window.ToSharedRef(), Words, 0) : nullptr;
+	if (!Button.IsValid())
+	{
+		return false;
+	}
+	const FKeyEvent Event(EKeys::Enter, FModifierKeysState(), 0, false, 0, 0);
+	FSlateApplication::Get().SetAllUserFocus(Button, EFocusCause::SetDirectly);
+	if (Button->HasAnyUserFocus().IsSet())
+	{
+		FSlateApplication::Get().ProcessKeyDownEvent(Event);
+		FSlateApplication::Get().ProcessKeyUpEvent(Event);
+	}
+	else
+	{
+		// Without a window nothing has the focus: straight to the button.
+		Button->OnKeyDown(Button->GetCachedGeometry(), Event);
+		Button->OnKeyUp(Button->GetCachedGeometry(), Event);
+	}
+	return true;
+}
+
+#endif

@@ -62,7 +62,7 @@ def _(rig):  # asleep on the bench: chin on the chest, the head sinks, comes up 
 
 @clip('play_sit', True)
 def _(rig):  # dominoes: chin in the hand, a long think, the tile comes down hard, a grin across the table
-    think = dict(turn=(0, 10, 0), spine=(4, 17, 4), look=(-4, 25, 0), hand_l=(.075, -.265, 1.045), elbow_l=(.5, -.6, -1), point_l=(-.3, .25, .9), palm_l=(-.6, .75, .2), curl_l=(62, 34)); tile = dict(hand_r=(-.19, -.42, .795), elbow_r=(-.9, .3, -.2), point_r=(.1, -1, -.05), palm_r=(.5, 0, -.9), curl_r=(46, 34)); f = lambda **k: sat(rig, **dict(dict(think, **tile), **k))
+    think = dict(turn=(0, 10, 0), spine=(4, 17, 4), look=(-4, 25, 0), hand_l=(.085, -.255, .985), elbow_l=(.5, -.6, -1), point_l=(-.3, .25, .9), palm_l=(-.6, .75, .2), curl_l=(62, 34)); tile = dict(hand_r=(-.19, -.42, .795), elbow_r=(-.9, .3, -.2), point_r=(.1, -1, -.05), palm_r=(.5, 0, -.9), curl_r=(46, 34)); f = lambda **k: sat(rig, **dict(dict(think, **tile), **k))
     return play([(0, f()), (2.6, f(look=(8, 27, 0))), (4.2, f(look=(-6, 26, 0))), (4.7, f(look=(-2, 26, 0), hand_r=(-.13, -.45, .93), point_r=(.1, -.9, .3))), (4.88, f(look=(0, 28, 0), hand_r=(-.03, -.54, .785), point_r=(.1, -1, -.15), curl_r=(30, 26))), (5.5, f(look=(0, 22, 0), hand_r=(-.03, -.54, .785), curl_r=(18, 14))), (6.4, f(turn=(0, 2, 0), spine=(0, 9, 0), look=(4, 2, 0), hand_r=(-.17, -.40, .80), hand_l=(.17, -.38, .79), elbow_l=(.9, .3, -.2), point_l=(-.1, -1, 0), palm_l=(0, 0, -1), curl_l=(24, 14))), (7.6, f(turn=(0, 2, 0), spine=(0, 10, 0), look=(-6, 6, 0), hand_l=(.17, -.38, .79), elbow_l=(.9, .3, -.2), point_l=(-.1, -1, 0), palm_l=(0, 0, -1), curl_l=(24, 14))), (9, f())], True, breathe())
 
 @clip('sew_sit', True)
@@ -83,7 +83,7 @@ def _(rig):  # two fingers to the brim, a nod, and that is all
 @clip('lean_wall', True)
 def _(rig):  # shoulders at the wall 25 cm behind, ankles crossed, arms folded; the eyes follow whoever comes by
     z = rig.hipz; f = lambda look, tip=2, lean=0., **k: stand(rig, **dict(dict(hips=(lean, .055, z - .055), turn=(0, -8, 0), spine=(0, 1, 0), look=(look, tip, 0), foot_l=(.075, -.165, rig.ankle), foot_r=(-.015, -.315, rig.ankle + .012), toes_l=(14, 0), toes_r=(-4, -8), knee_l=(.1, -1, 0), knee_r=(.05, -1, .1)), **dict(anim.folded(rig), **k)))
-    fold = {n: (v[0], v[1] + .07, v[2] - .055) if n[:4] == 'hand' else v for n, v in anim.folded(rig).items()}
+    fold = {n: (v[0] * (.45 if n == 'hand_l' else .8), v[1] + (.045 if n == 'hand_l' else .055), v[2] - .055) if n[:4] == 'hand' else v for n, v in anim.folded(rig).items()}; fold.update(curl_l=(62, 40), point_l=(-1, .12, .15))
     return play([(0, f(0, **fold)), (2.4, f(34, 3, **fold)), (4.6, f(30, 5, .008, **fold)), (6.2, f(-26, 2, -.006, **fold)), (8.4, f(-30, 4, -.006, **fold)), (10, f(0, **fold))], True, breathe())
 
 @clip('wash_board', True)
@@ -141,7 +141,7 @@ def props(kit, dst):
     save('act_spanner', [rod((0, 0, -.05), (0, 0, .19), .007, steel, 6), box((0, 0, .205), (.040, .012, .034), steel), box((.013, 0, .228), (.012, .012, .022), steel), box((-.013, 0, .228), (.012, .012, .022), steel)])
     save('act_tile', [box((.02, 0, .01), (.024, .009, .048), bone)])
     save('act_spoon', [rod((0, 0, .08), (0, 0, -.20), .006, wood, 6), box((0, 0, -.225), (.045, .012, .06), wood)])
-    save('act_needlework', [kit.mesh('c', [(.10 * i - .15, .02 * math.sin(i * 1.7 + j), -.09 * j) for i in range(4) for j in range(4)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(3) for j in range(3)], cloth)])
+    save('act_needlework', [kit.mesh('c', [(.065 * i - .10, .022 * math.sin(i * 1.9 + j * 1.3) - .02 * j, -.055 * j) for i in range(4) for j in range(4)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(3) for j in range(3)], M('acts_mending', (.30, .34, .42), .95))])
     save('act_shirt', [kit.mesh('c', [(x, .015 * math.sin(9 * x + 5 * z), z) for x in (-.24, -.12, 0, .12, .24) for z in (0, -.2, -.4, -.62)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(4) for j in range(3)], cloth)])
     # the rope hangs in an arc from hand to hand: X from hand to hand .80 m, the belly .96 m along -Z; the game turns it round X
     n = 22; C = [(.40 * math.cos(math.pi * (1 - i / n)) * (1 + .18 * math.sin(math.pi * i / n)), 0, -.99 * math.sin(math.pi * i / n) ** .8) for i in range(n + 1)]; save('act_rope', [rod(C[i], C[i + 1], .0045, rope, 5) for i in range(n)])

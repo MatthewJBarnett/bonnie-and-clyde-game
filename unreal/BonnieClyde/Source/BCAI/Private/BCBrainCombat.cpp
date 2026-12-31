@@ -571,8 +571,8 @@ void UBCBrainComponent::TickCombat(float DeltaTime)
 		{
 			Person->UnCrouch();
 		}
-		// Somebody has come round the corner: this is no cover any more.
-		if ((bSeesEnemy && !bPeeking && Cover.Side != 0) || Distance < 450.f)
+		// Somebody has come round the corner: this is no cover any more. On the step back from a look they still see each other.
+		if ((bSeesEnemy && !bPeeking && !bMoving && Cover.Side != 0) || Distance < 450.f)
 		{
 			Cover.bValid = false;
 			Tactic = EBCTactic::Open;

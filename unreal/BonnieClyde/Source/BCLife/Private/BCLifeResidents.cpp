@@ -520,6 +520,7 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 	const FName* Dress = Settings.Looks.Find(Person.Id);
 	Dress = Dress ? Dress : Settings.Looks.Find(Person.Preset);
 	Spawn.Look = Dress ? *Dress : Person.Preset == TEXT("drifter") ? FName(TEXT("hobo")) : Person.Preset == TEXT("hamer") ? FName(TEXT("ranger")) : Person.Preset;
+	Spawn.Age = Resident.Generation > 0 ? 0.f : static_cast<float>(Person.Age);
 	Spawn.bEssential = Person.bEssential;
 	Spawn.bPersistent = true;
 	Spawn.Bravery = Person.Traits.Brave;
@@ -700,6 +701,11 @@ void UBCLifeSubsystem::SetMode(FBCResidentState& Resident, EBCBodyMode Mode)
 		// Whatever the last command still has to say is about something else.
 		++Resident.MoveSerial;
 		Resident.bWalking = false;
+	}
+	if (IBCAIPerson* Person = Cast<IBCAIPerson>(Resident.Body.Get()))
+	{
+		// What the day says they do is what one sees them do.
+		Person->ShowAct(Mode == EBCBodyMode::Busy ? Resident.Do : NAME_None);
 	}
 }
 

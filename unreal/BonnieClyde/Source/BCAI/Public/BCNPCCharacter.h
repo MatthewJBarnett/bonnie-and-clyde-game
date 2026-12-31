@@ -40,6 +40,8 @@ struct FBCNPCSpeech
 	UPROPERTY() uint8 Serial = 0;
 	/** Server world time: a line heard late is not spoken again. */
 	UPROPERTY() float Time = -100.f;
+	/** Kind of voice. None: too many talk at once, the line can only be read. The server decides, so that it is the same for everybody. */
+	UPROPERTY() FName Voice;
 };
 
 /** What they are shown doing: a pastime that goes on, or their half of a scene for two. */
@@ -123,11 +125,17 @@ public:
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;
 	virtual FString GetLastLine() const override { return Speech.Line; }
+	virtual FName GetLastVoice() const override { return Speech.Voice; }
+	/** Server. Sex, age and trade as one of the kinds of BCVoiceLines::FindKind. Companions have their own name. */
+	FName GetVoiceKind() const;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void ShowAct(FName InAct) override;
 	FName GetAct() const { return Act.bScene ? FName() : Act.Name; }
+	/** Any machine: a mission, a robbery or a table of cards tells them what to do. */
+	bool IsOrdered() const { return bOrdered; }
+	void SetOrdered(bool bNew);
 
 	// ---- IBCAITarget
 	virtual bool IsGunOut() const override;
@@ -170,6 +178,7 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Identity) FBCNPCIdentity Identity;
 	UPROPERTY(Replicated) EBCAIBehavior Behavior = EBCAIBehavior::Idle;
 	UPROPERTY(Replicated) bool bAimPose = false;
+	UPROPERTY(Replicated) bool bOrdered = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCNPCSpeech Speech;
 	UPROPERTY(ReplicatedUsing = OnRep_Ride) FBCNPCRide Ride;
 	UPROPERTY(ReplicatedUsing = OnRep_Act) FBCNPCAct Act;

@@ -45,6 +45,9 @@ EAL = unreal.EditorAssetLibrary
 FAR = dict(mode=None, layer=None)
 SKYLINE_GRID, SKYLINE_CELL, SKYLINE_RANGE = 'Skyline', 51200, 500000
 _plan = None
+# Models that this part of the map does not take, set by bc/slice.py. They stay in the lists even if they have not been imported yet, because each piece is chosen by counting through its list:
+# so Grapevine looks the same whether it is raised after a third of the import or at the end.
+NOT_TAKEN = set()
 
 
 def _reload():
@@ -267,7 +270,7 @@ def imported(catalog):
         if area not in here:
             folder = '%s/%s' % (ART, area)
             here[area] = {q.rsplit('/', 1)[1].split('.')[0] for q in EAL.list_assets(folder, recursive=False, include_folder=False)} if EAL.does_directory_exist(folder) else set()
-        if 'DA_' + name not in here[area]:
+        if 'DA_' + name not in here[area] and name not in NOT_TAKEN:
             del catalog.rows[name]
             gone += 1
     if gone:

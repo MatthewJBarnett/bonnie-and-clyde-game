@@ -195,6 +195,7 @@ bool UBCStaffSubsystem::Place(const FPending& Item)
 		}
 		Trade = Trade ? Trade : &Trades[UE_ARRAY_COUNT(Trades) - 4];	// a hired guard on an ordinary spot
 		Spawn.Look = Trade->Look;
+		Spawn.Trade = Marker.Role;
 		Spawn.Role = Trade->Kind;
 		Spawn.Faction = Trade->Kind == EBCAIRole::Guard ? EBCAIFaction::Guard : Trade->Kind == EBCAIRole::Police ? EBCAIFaction::Police : EBCAIFaction::Civilian;
 		// Not every barkeeper has something under the counter.

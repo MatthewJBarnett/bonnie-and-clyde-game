@@ -16,7 +16,7 @@ mission(C,'st_30_mud','Tell the Public','6 April 1934','st_29_easter',{
    clyde: We need something to pull it out, Henry.`}),
   st('collect',{keys:['p1','p2'],objective:'Look for a cable at the mine',checkpoint:true}),
   st('hold_up',{key:'trucker',objective:'A truck is coming. Stop it, and make the driver pull your car out of the mud',spawn:[ped('trucker','worker',R('commerce_mine',12,3),{name:'Mine trucker',behavior:'idle'}),parked('ore_truck','truck_flatbed','commerce_mine',16)],failIf:[{dead:'trucker'}]}),
-  use('@mud_ford','Fasten the cable to the bumper','Fasten the cable to your car',{hold:3}),
+  use('@mud_ford','Fasten the cable to the bumper','Fasten the cable to your car',{hold:0}),
   cut('',[shot('commerce_mine',[-12,1.7,16],'@boyle',4,`abbott: That's Clyde Barrow, Warren!`,{fov:34})],{spawn:[ped('abbott','deputy',R('commerce_mine',-48,4),{name:'Constable Ned Abbott',faction:'civilian',essential:true,behavior:'scripted'}),ped('boyle','deputy',R('commerce_mine',-50,5),{name:'Chief Warren Ingram',faction:'civilian',essential:true,behavior:'scripted'})]}),
   pick('Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry and Clyde have guns in their hands.',[
    ['call','Shout, "Mister, don\'t! Leave your gun!"','',{st_abbott_warned:true},{sympathy:1}],
@@ -87,7 +87,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
   st('enter',{vehicle:'tan_ford',objective:'Get in the Ford'}),
   go('west_dallas_scrap','Drive to Tully\'s scrapyard for new number plates',{inVehicle:true,checkpoint:true,say:`clyde: Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford.
    bonnie: Then we can finally visit our mothers.`}),
-  use('@tully','Trade plates','Tully has number plates from Arkansas. Put them on the car',{hold:2,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
+  use('@tully','Trade plates','Tully has number plates from Arkansas. Put them on the car',{hold:0,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
    tully: He asked me what car you're driving now.
    tully: I said I've only ever seen you in the black Ford. That was true yesterday.
    clyde: Then he knows nothing about this car. As long as nobody sees us in it, he can't find us.
@@ -140,7 +140,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    emma: I telephoned for a whole week to find you. I thought that something terrible had happened to you.
    bonnie: I won't lie to you again, Mama. Whatever happens, I'll let you know. And if I can't say it, I'll find another way to tell you.
    emma: Thank you, Bonnie. I need a minute alone. I'll sit in the car.`)]])]]]),
-  use('@emma','Give Mama the poem','Give your mother the poem',{hold:2}),
+  use('@emma','Give Mama the poem','Give your mother the poem',{hold:0}),
   talk(`emma: Is this poem about you and Clyde, Bonnie? Does it say you'll die?
    bonnie: Yes, Mama.
    emma: Then I can't read it tonight. I'll read it when I'm at home.
@@ -151,7 +151,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    ['home','"Somewhere near you, Mama, so that you can walk there."','',{st_burial_home:true}],
    ['joke','"I don\'t mind, Mama. Next to a gas station, if you like. Then Clyde will feel at home."','',{st_burial_joke:true}]]),
   swap('clyde'),
-  use('@cumie','Sit with your mother','Sit down with your mother',{hold:1}),
+  use('@cumie','Sit with your mother','Sit down with your mother',{hold:0}),
   talk(`cumie: I pray for you and Bonnie every night, Clyde. I used to pray that you'd get away.
    cumie: Now I only pray that it's quick, and that neither of you is left alone.
    clyde: I pray for that too, Mama.`),
@@ -204,7 +204,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    ['tell','Tell Clyde about the four strangers now','told',{st_warned_clyde:true}],
    ['shelf','Say nothing today, so that he can enjoy the day','shelf',{st_kept_quiet:true}]]),
   label('told'),
-  use('@fisher','Ask the man if he has caught any fish','One of the strangers is standing at the bridge on your way home. Talk to him',{hold:1.5,music:'tension',checkpoint:true,spawn:[ped('fisher','man_town',on('gibsland_cafe','cole_house',.5),{name:'Man with a new fishing pole',behavior:'sit',essential:true})],say:`fisher: Fish? No, ma'am. I haven't caught any.
+  use('@fisher','Ask the man if he has caught any fish','One of the strangers is standing at the bridge on your way home. Talk to him',{hold:0,music:'tension',checkpoint:true,spawn:[ped('fisher','man_town',on('gibsland_cafe','cole_house',.5),{name:'Man with a new fishing pole',behavior:'sit',essential:true})],say:`fisher: Fish? No, ma'am. I haven't caught any.
    bonnie: There's no hook on your line, sir.
    fisher: Oh. I must have forgotten it.
    fisher: You look like a nice person, ma'am. If I were you, I'd leave this place today, and I'd go a long way away.`}),
@@ -309,7 +309,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   label('shoes'),talk(`bonnie: I'm wearing the red shoes that you gave me for my birthday.`),
   label('pack'),
   st('collect',{keys:['sax','sheets','magazine'],objective:'Put your things in the car'}),
-  use('@tan_ford','Put a flower on the dash','Put the last flower from the coffee can in the car',{hold:1}),
+  use('@tan_ford','Put a flower on the dash','Put the last flower from the coffee can in the car',{hold:0}),
   st('enter',{vehicle:'tan_ford',objective:'Get in the car',seat:1}),
   go('gibsland_cafe','Drive to Rosa\'s cafe for breakfast',{inVehicle:true,checkpoint:true,say:`bonnie: You're not wearing any shoes, Clyde.
    clyde: I like to drive in my socks. I can feel the pedals better.`}),

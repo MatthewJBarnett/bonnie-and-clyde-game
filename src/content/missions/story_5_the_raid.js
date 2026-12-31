@@ -18,7 +18,7 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
    ['note','Put in a note for Raymond, so that he knows the day and the place','',{st_note_in_tube:true}],
    ['plain','Put in no note. If the guards find it, they must not learn anything','',{}]]),
   go(R('eastham_culvert',-60),'Drive to the prison farm with your lights off',{inVehicle:true,checkpoint:true,music:'tension'}),
-  use(R('eastham_culvert',-38,7),'Throw the liver to the dogs','Two guard dogs are tied to a long wire. Give them the meat, so that they do not bark',{hold:2,spawn:[ped('kennel','guard',F('eastham_culvert',16,14),{name:'Dog sergeant',behavior:'wander'})]}),
+  use(R('eastham_culvert',-38,7),'Throw the liver to the dogs','Two guard dogs are tied to a long wire. Give them the meat, so that they do not bark',{hold:0,spawn:[ped('kennel','guard',F('eastham_culvert',16,14),{name:'Dog sergeant',behavior:'wander'})]}),
   st('sneak',{at:'eastham_culvert',detectors:['kennel'],objective:'Bonnie: crawl to the small bridge over the ditch without being seen',failIf:[{detected:true}],limp:true}),
   st('plant',{item:'tyre_kit',at:F('eastham_culvert',0,2),objective:'Hide the tube with the pistols under the bridge, on the left side'}),
   use(F('eastham_culvert',4,10),'Lie flat','Hide, a guard on a horse is coming',{hold:5,music:null,say:`rider: Is somebody there? No, it's only the fog.`,spawn:[ped('rider','guard',R('eastham_culvert',18,2),{name:'Rider',behavior:'wander',faction:'civilian',essential:true})]}),
@@ -46,7 +46,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    shot('@bonnie',[.7,1.4,1.4],'@clyde',5,`bonnie: When I hear the first shot, I'll sound the horn, and I won't stop until you're back.
     clyde: Good. In this fog the horn is the only way that anybody can find the car.`,{near:'eastham_culvert',fov:28})],{music:'tension',spawn:[parked('raid_ford','ford_v8_sedan','eastham_culvert',-55,{color:0x141414})]}),
   st('sneak',{at:F('eastham_culvert',-14,16),detectors:['line_guard_0','line_guard_1'],objective:'Crawl to the ditch without the guards seeing you',failIf:[{detected:true}],failMessage:'The guards have seen Clyde.',spawn:[ped('line_guard','guard',R('eastham_culvert',34,3),{count:2,spread:9,name:'Line guard',behavior:'guard',weapon:'shotgun'}),RAY(R('eastham_culvert',40,2),{behavior:'scripted'}),HENRY(R('eastham_culvert',42,1),{behavior:'scripted'}),ped('palmer','drifter',R('eastham_culvert',44,2),{name:'Joe Palmer',faction:'gang',behavior:'scripted',essential:true}),ped('con','worker',R('eastham_culvert',47,3),{name:'Convict',count:4,spread:8,behavior:'work',essential:true})]}),
-  use(F('eastham_culvert',-14,16),'Wait, and do not move','Listen for the prisoners',{hold:6,say:`Guard: Stay together! Nobody leaves the line!
+  st('wait',{seconds:8,objective:'Stay in the ditch and listen for the prisoners',say:`Guard: Stay together! Nobody leaves the line!
    clyde: That's Raymond coughing. It's our signal. They have the pistols.`}),
   cut('',[shot('@palmer',[1,1.5,1.8],'@rudd',4,`palmer: You whipped me on the first of August, Mr. Rudd. Do you remember?
     rudd: Put that gun down, Palmer!`,{near:'eastham_culvert',fov:30}),shot('eastham_culvert',[-20,9,28],'eastham_culvert',3,'',{lookUp:1})],{flash:'gunshot',music:'shootout',spawn:[ped('rudd','guard',R('eastham_culvert',37,4),{name:'Guard Ellis Rudd',faction:'civilian',behavior:'scripted',essential:true})]}),
@@ -96,7 +96,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: No. Bonnie looks at the bank first, and then Henry, you and I go in. The money is for the people who do the work.
    raymond: Then I want a bigger share, because I was the one who found this bank!`,{spawn:[ped('mary','woman_town',F('kilgore_saloon',4,6),{name:'Mary',essential:true}),parked('bank_ford','ford_v8_sedan','kilgore_saloon',10)]}),
   go('kilgore_bank','Bonnie: go into the bank as a customer',{onFoot:true,checkpoint:true}),
-  use('@teller','Ask to change a five','Ask the bank clerk to change a five-dollar bill',{hold:2,spawn:[ped('teller','banker',I('kilgore_bank',0,-3),{name:'Teller',behavior:'work',essential:true}),ped('bguard','guard',I('kilgore_bank',4,2),{name:'Bank guard',behavior:'guard'}),who('rusk','Jack Rusk','man_town',I('kilgore_bank',-3,1),'jack_rusk')]}),
+  use('@teller','Ask to change a five','Ask the bank clerk to change a five-dollar bill',{hold:0,spawn:[ped('teller','banker',I('kilgore_bank',0,-3),{name:'Teller',behavior:'work',essential:true}),ped('bguard','guard',I('kilgore_bank',4,2),{name:'Bank guard',behavior:'guard'}),who('rusk','Jack Rusk','man_town',I('kilgore_bank',-3,1),'jack_rusk')]}),
   st('photograph',{at:I('kilgore_bank',0,-5),objective:'Look for the vault, the guard and the back door'}),
   talk(`rusk: I own an oil field, miss, and my workers' wages are in that vault. Four thousand dollars!
     rusk: And the door is so old that a child could break it open. I've complained about it many times.`,{with:'rusk'}),
@@ -104,7 +104,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    ['hinge','"We break the old door open. It takes four minutes, but it\'s loud."','loud',{st_kilgore_loud:true}],
    ['quiet','"I\'ll distract the guard while you go in quietly. It takes ten minutes."','quiet',{st_kilgore_quiet:true}]]),
   label('quiet'),
-  use('@bguard','Drop your purse','At twelve o\'clock most customers leave. Drop your purse with all the coins in it, so that the guard helps you to pick them up',{hold:3,checkpoint:true,music:'tension'}),
+  use('@bguard','Drop your purse','At twelve o\'clock most customers leave. Drop your purse with all the coins in it, so that the guard helps you to pick them up',{hold:0,checkpoint:true,music:'tension'}),
   swap('clyde'),
   st('sneak',{at:I('kilgore_bank',0,-5),detectors:['teller'],radius:3,objective:'Go into the vault while the guard and the customers are picking up coins',failIf:[{detected:true}],failGoto:'drawers'}),
   st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'Open the vault door without making a noise',onDone:{money:600}}),
@@ -114,7 +114,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: Raymond! Be quiet, and come on!`),
   jump('street'),
   label('loud'),swap('clyde',{checkpoint:true}),
-  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:2}),
+  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:0}),
   label('drawers'),
   st('rob',{at:'kilgore_bank',min:600,objective:'Rob the bank and leave within four minutes',timeLimit:240,music:'shootout',onFail:{flags:{st_overstayed:true},heat:3},say:`raymond: This is a robbery! We only want the bank's money! Nobody will get hurt!
    henry_methvin: We've got that lady's purse, Mr. Barrow, and she's crying.
@@ -184,7 +184,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    ['west','To Boise City, in the west','west',{st_trail_west:true}],
    ['north','To the Ozark mountains. Granny Fitch, who makes whiskey there, will lie for you','north',{st_trail_north:true}]]),
   label('west'),go('boise_store','Drive to Boise City',{inVehicle:true,weather:'duststorm',checkpoint:true}),
-  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:2,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
+  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
    bonnie: Yes. We like it here. We're going to stay for the whole spring.
    hattie: If a policeman asks me, I'll have to tell him that.`}),
   st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so that it looks as if you were living there'}),jump('laid'),
@@ -255,7 +255,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
     Newspaper: One of them, Howard Lusk, was going to be married in twelve days. His bride will wear her wedding dress to his funeral.
     bonnie: That isn't true! I never laughed!
     bonnie: But everybody will believe it. People used to like us, and now they'll hate us.`,{to:[-4,4,8]})],{teleport:'red_river_bridge',music:'sorrow',place:[act('henry_methvin',F('red_river_bridge',3,20),'clyde')]}),
-  use(F('red_river_bridge',0,22),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:3})],
+  use(F('red_river_bridge',0,22),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:0})],
  rewards:{money:0,sympathy:-25,fame:25,items:{},unlock:{flags:{st_easter:true}}},medals:[{id:'nomore',text:'Do not hurt anybody else',test:'noKills'},{id:'away',text:'Finish in under fourteen minutes',test:'time<840'}],
  news:{headline:'BRIDE-TO-BE MOURNS PATROLMAN',body:'Tom Weldon, 26, and Howard Lusk, 22, had stopped to help people in a parked car, and were shot dead. Many people in Dallas used to admire Bonnie and Clyde. Since Sunday nobody does.'},
  epilogue:'The Governor of Texas offered a reward for Bonnie and Clyde, dead or alive. The rabbit went to live with Bonnie\'s mother.'}),

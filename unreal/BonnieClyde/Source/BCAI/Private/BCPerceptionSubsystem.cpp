@@ -986,6 +986,34 @@ FString UBCPerceptionSubsystem::GetCompass(const FVector& From, const FVector& T
 	return Names[((FMath::RoundToInt32(Degrees / 45.0) % 8) + 8) % 8];
 }
 
+bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds)
+{
+	constexpr int32 MostVoices = 3;
+	constexpr double Earshot = 2500.0;
+	const double Now = GetWorld()->GetTimeSeconds();
+	Voices.RemoveAllSwap([Now, Person](const FVoice& Voice) { return !Voice.Person.IsValid() || Voice.Person == Person || Voice.Until < Now; });
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (FVector::DistSquared(Player.Position, Person->GetActorLocation()) > FMath::Square(Earshot))
+		{
+			continue;
+		}
+		int32 Count = 0;
+		for (const FVoice& Voice : Voices)
+		{
+			Count += FVector::DistSquared(Player.Position, Voice.Person->GetActorLocation()) < FMath::Square(Earshot) ? 1 : 0;
+		}
+		if (Count >= MostVoices)
+		{
+			return false;
+		}
+	}
+	Voices.Add({ Person, Now + Seconds });
+	return true;
+}
+
 bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person)
 {
 	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());

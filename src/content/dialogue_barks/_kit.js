@@ -4,7 +4,7 @@
 //  A reader that only knows plain events skips the second sort, so nobody ever complains of rain in the sunshine. A reader that knows them: when `base` is wanted, add every record whose `when` is all true, and prefer those two times in three.
 //  when: town, place_type (type in locations.json), weather (rain duststorm fog snow heat storm), time (morning night), mood (hunted hurt broke flush tired hungry), season, from / before (YYYY-MM), after (missionId), about (a cast id: said to or near that person)
 //  WEATHER ALONE is a plain event: rain dust heat cold fog storm. So is night.
-//  who: man, woman, or the look of the speaker (farmer worker banker hobo waitress preacher woman_country ...): only for people in the street.
+//  who: man, woman, old, young, grown (30 to 57), or the look of the speaker (farmer worker banker hobo waitress preacher woman_country ...): only for people in the street.
 // ROLES: civilian clerk police guard criminal driver gang; wd_jones raymond henry_methvin; the ten of cast.json. Clerks fall back on civilian, guards on police, named gang members on gang.
 // PLAYER EVENTS: idle drive_idle switch follow hold cover drive combat reload kill hurt down revive (helping) revived (helped) robbery vault paid escaped civkilled night arrive recognised special (their own ability) rain dust heat cold
 // TOKENS (NPC lines only): {o} the outlaw, {town} {place} {dir} {n} {victim}: filled in by the speaker; the reader has fallbacks.

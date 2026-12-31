@@ -26,19 +26,30 @@ need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FR
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
-ART="core surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2 cars-light cars-damage-1 cars-damage-2"
-mkdir -p SourceArt Saved/Logs
+ART="core voices people-anim places surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2 cars-light cars-damage-1 cars-damage-2"
+mkdir -p SourceArt Saved/Logs; NEW=0
+# Only files that are really different take the place of the old ones. The others keep their date, and Unreal does not import them again.
+unpack() {
+	local from=SourceArt/.new; rm -rf "$from"; mkdir -p "$from"
+	git -C "$(git rev-parse --show-toplevel)" archive FETCH_HEAD | tar -x -C "$from" || return 1
+	(cd "$from" && find . -type f) | while IFS= read -r one; do
+		cmp -s "$from/$one" "SourceArt/$one" && continue
+		mkdir -p "SourceArt/$(dirname "$one")" && mv -f "$from/$one" "SourceArt/$one" || exit 1
+	done || return 1
+	rm -rf "$from"
+}
 for name in $ART; do
 	mark="SourceArt/.fetched-$name"
 	now=$(git ls-remote origin "refs/heads/art-$name" | cut -f1)
 	[ -n "$now" ] || { echo "art-$name is not on GitHub, going on without it"; continue; }
 	[ -f "$mark" ] && [ "$(cat "$mark")" = "$now" ] && continue
 	say "Fetching the art: $name"
-	if git fetch -q --depth 1 origin "refs/heads/art-$name" && git -C "$(git rev-parse --show-toplevel)" archive FETCH_HEAD | tar -x -C SourceArt; then echo "$now" > "$mark"; else echo "art-$name did not arrive, going on without it" >&2; fi
+	if git fetch -q --depth 1 origin "refs/heads/art-$name" && unpack; then echo "$now" > "$mark"; NEW=1; else echo "art-$name did not arrive, going on without it" >&2; fi
 done
 
 # Some files were too large for GitHub and come in pieces.
-[ -f SourceArt/vehicles/join.sh ] && bash SourceArt/vehicles/join.sh
+for one in SourceArt/vehicles/*.glb.sha256; do [ ! -f "$one" ] || [ -f "${one%.sha256}" ] || NEW=1; done
+[ "$NEW" = 1 ] && [ -f SourceArt/vehicles/join.sh ] && bash SourceArt/vehicles/join.sh
 
 # The small test map lies in Git LFS. Without LFS there is only a note in its place, which Unreal cannot open; the first asset step makes the map anew.
 find Content/Generated -type f \( -name '*.umap' -o -name '*.uasset' \) -size -2k 2>/dev/null | while read -r file; do
@@ -58,9 +69,9 @@ EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEdito
 FROM="$(git rev-parse HEAD:./Content/Python HEAD:./Content/Data 2>/dev/null | tr '\n' ' ')$(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
 if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
 	for try in 1 2 3; do
-		say "Making the assets, start $try. The Unreal editor opens by itself and closes again. An hour or two the first time; please leave its window alone"
+		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. What Grapevine needs comes first: double-click Play Grapevine.command whenever you like, it starts the game as soon as it can"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
-		BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
+		BC_AGAIN="$([ "${ASSETS:-}" = again ] && [ "$try" = 1 ] && echo 1)" BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
 		if [ -f Saved/BCImport/result.txt ]; then cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi
 		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
 	done

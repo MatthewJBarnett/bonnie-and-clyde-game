@@ -4,6 +4,7 @@
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGangSubsystem.h"
+#include "BCNPCActs.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
@@ -76,6 +77,19 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		if (FPackageName::DoesPackageExist(Package))
 		{
 			Want(FSoftObjectPath(Package + TEXT(".") + Tree));
+		}
+	}
+	if (bScreen)
+	{
+		TArray<FSoftObjectPath> Things;
+		BCNPCActs::GetModels(Things);
+		for (const FSoftObjectPath& Thing : Things)
+		{
+			// Not made yet is no mistake: they do it with empty hands.
+			if (FPackageName::DoesPackageExist(Thing.GetLongPackageName()))
+			{
+				Want(Thing);
+			}
 		}
 	}
 	Want(UBCAISettings::Get().StandInMesh.ToSoftObjectPath());

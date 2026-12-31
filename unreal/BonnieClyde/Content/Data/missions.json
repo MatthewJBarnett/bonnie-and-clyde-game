@@ -10469,7 +10469,7 @@
    {
     "type": "photograph",
     "key": "rent_a",
-    "range": 60,
+    "radius": 60,
     "checkpoint": true,
     "objective": "Photograph the deputies and the men with the soap pistols. Stay on this side of the street"
    },
@@ -10524,7 +10524,7 @@
     "type": "interact",
     "key": "finn",
     "prompt": "Take the soap pistol out of his hand",
-    "hold": 1.5,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -11500,7 +11500,7 @@
      "layer": "roof"
     },
     "prompt": "Force the service window off the fire escape",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Climb the fire escape behind the Annex and force the window",
     "checkpoint": true
    },
@@ -11610,7 +11610,7 @@
        ],
        [
         "clyde",
-        "Captain Teller. And under that it says \"Sergeant Dunning, accident\". They're going to kill Dunning on Thursday too.",
+        "Captain Teller. He gets forty dollars for each signature, and every time it says \"half to H.W.\" And under that it says \"Sergeant Dunning, accident\". They're going to kill Dunning on Thursday too.",
         {
          "st_clair": "Captain Teller. He keeps his books in good order. Under that it says \"Sergeant Dunning, accident\". They're going to kill Dunning on Thursday too.",
          "any": true
@@ -12165,7 +12165,10 @@
    "headline": "BURGLARS TAKE NOTHING BUT A BOOK",
    "body": "The room of a Mr. Gentry at the Adolphus Annex was entered last night. Nine hundred dollars in the safe was left untouched. Mr. Gentry says that only a business book is missing."
   },
-  "epilogue": "There were a hundred and six dead men in Gentry's book. About thirty of them had no name in it."
+  "epilogue": "There were a hundred and six dead men in Gentry's book. About thirty of them had no name in it.",
+  "alike": [
+   "teller"
+  ]
  },
  {
   "id": "sm_bounty_paid_in_full",
@@ -12559,7 +12562,7 @@
     "type": "interact",
     "key": "teddy",
     "prompt": "Change clothes with Teddy Wicks",
-    "hold": 3,
+    "hold": 0,
     "objective": "Send Teddy and Mae out of the window, and put on their clothes",
     "say": [
      [
@@ -12880,7 +12883,7 @@
      "dz": 10
     },
     "prompt": "Telephone Frank Hamer",
-    "hold": 2,
+    "hold": 0,
     "objective": "Use the telephone at the assay office to call Frank Hamer, who used to be a Texas Ranger",
     "spawn": [
      {
@@ -12979,7 +12982,7 @@
     "type": "interact",
     "key": "gentry",
     "prompt": "Chain him to the hearse axle",
-    "hold": 2.5,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -13539,7 +13542,7 @@
      "dz": -58
     },
     "prompt": "Lift the loose boards under the laundry",
-    "hold": 3,
+    "hold": 0,
     "objective": "Open the crawl space under the laundry"
    },
    {
@@ -13696,7 +13699,9 @@
     },
     "prompt": "Set the boards back over him",
     "hold": 3,
-    "objective": "Close the boards",
+    "timeLimit": 12,
+    "failMessage": "The searchlight has found you at the laundry.",
+    "objective": "Close the boards before the searchlight comes back",
     "music": "sorrow",
     "say": [
      [
@@ -14749,7 +14754,7 @@
      "dz": -3
     },
     "prompt": "Open the studio door, softly",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Go into the studio"
    },
    {
@@ -16433,7 +16438,7 @@
     "type": "interact",
     "at": "dallas_pawn",
     "prompt": "Ask Sol Adler for the cigarette case",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Get the cigarette case from Sol Adler's pawnshop",
     "spawn": [
      {
@@ -17029,6 +17034,9 @@
    "body": "A load of illegal liquor was lost at the Red River Docks last night. Its owner, a man named Rafferty, had left in a hurry. Fishermen heard shouting and a car driving away."
   },
   "epilogue": "Linus Ott died in November. Lila paid for his funeral, because he had told her the truth.",
+  "alike": [
+   "chase"
+  ],
   "crew": {
    "text": {
     "Play the saxophone while Lila watches the audience": "Pick up a saxophone and play for Lila while she watches the audience"
@@ -17157,7 +17165,7 @@
      "layer": "cellar"
     },
     "prompt": "Go down to the church cellar",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Find the soldier in the cellar",
     "spawn": [
      {
@@ -17289,7 +17297,7 @@
      "dz": 14
     },
     "prompt": "Hang the coat in the shed",
-    "hold": 2,
+    "hold": 0,
     "objective": "Hang the coat in the Tolberts' shed, and hide",
     "spawn": [
      {
@@ -18350,7 +18358,7 @@
      "dz": -14
     },
     "prompt": "Cut the jail's telephone line",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Cut the telephone line behind the jail, so that nobody can call for help"
    },
    {
@@ -18698,7 +18706,7 @@
     "type": "interact",
     "key": "crade",
     "prompt": "Tie Crade to the fuel pump",
-    "hold": 2.5,
+    "hold": 0,
     "say": [
      [
       "crade",
@@ -18714,7 +18722,7 @@
      "dz": 3
     },
     "prompt": "Ask about the Dace gang",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Ask the man in the store if he has seen the Dace gang",
     "spawn": [
      {
@@ -18912,7 +18920,7 @@
     "type": "interact",
     "key": "crade",
     "prompt": "Open the car door",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Let Crade out of the car",
     "checkpoint": true,
     "music": "tension",
@@ -19767,7 +19775,7 @@
      "layer": "cellar"
     },
     "prompt": "Look in the wine cellar",
-    "hold": 2,
+    "hold": 0,
     "objective": "There is a light in the wine cellar. Look inside",
     "say": [
      [
@@ -21354,7 +21362,10 @@
    "headline": "NURSE \"KIDNAPPED\" IN BLACK BLIZZARD RETURNS TO SHIFT",
    "body": "Miss June Hadley of the Migrant Relief Camp was missing for most of a day, in the worst dust of the year. She said that she had been treating a wounded man, and would not say where."
   },
-  "epilogue": "Abe Harbin, the younger brother, went home to his mother."
+  "epilogue": "Abe Harbin, the younger brother, went home to his mother.",
+  "alike": [
+   "storm"
+  ]
  },
  {
   "id": "sm_driving_01",
@@ -21883,7 +21894,7 @@
      "snap": "road"
     },
     "prompt": "Lift out the back seat",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Somebody is hidden under the back seat. Stop at the mouth of the storm drain and let him out",
     "music": "tension"
    },
@@ -22119,6 +22130,16 @@
    {
     "type": "label",
     "name": "counted"
+   },
+   {
+    "type": "dialogue",
+    "with": "arlo",
+    "lines": [
+     [
+      "arlo",
+      "There is one thing I never understood. Every Tuesday at ten he puts half of it into a brown envelope, and writes two letters on it: H.W. Then he mails it. He looks sick when he does that."
+     ]
+    ]
    },
    {
     "type": "choice",
@@ -22547,6 +22568,9 @@
    "body": "Capt. R. Teller of the Dallas police reports that his automobile was stolen from outside a bar on the west side. He says that he had only stopped there to use the telephone. Asked if there had been anything in the car, he said no."
   },
   "epilogue": "Tully's buyer painted the Packard green and sold it to a dentist in Joplin.",
+  "alike": [
+   "teller"
+  ],
   "crew": {
    "text": {
     "Bonnie asks for her car": "Ask the doorman for the car as if it were yours",
@@ -23084,15 +23108,13 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "loc": "radio_mast",
-     "dx": -2,
-     "dz": -1
+    "type": "minigame",
+    "game": "hotwire",
+    "opts": {
+     "difficulty": 1,
+     "label": "The wire to the mast"
     },
-    "prompt": "Hold the wire to the terminal",
-    "hold": 4,
-    "objective": "Hold the wire so that Sparks can interrupt the music"
+    "objective": "Sparks is holding the switch. Connect the right wires, so that he can interrupt the music"
    },
    {
     "type": "cutscene",
@@ -25447,27 +25469,16 @@
      "dx": 9,
      "dz": 7
     },
-    "prompt": "Lift the first crate. Slowly.",
-    "hold": 4,
-    "objective": "Load the first crate of nitroglycerin",
-    "music": "tension"
-   },
-   {
-    "type": "interact",
-    "at": {
-     "loc": "joplin_quarry",
-     "dx": 9,
-     "dz": 7
-    },
-    "prompt": "Lift the second crate. Slower.",
+    "prompt": "Lift the crates. Slowly.",
     "hold": 5,
     "timeLimit": 40,
+    "music": "tension",
     "onFail": {
      "flags": {
       "dr_quarry_dog": true
      }
     },
-    "objective": "Lift the second crate before the quarry dog comes back. He likes to jump up at people",
+    "objective": "Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people",
     "spawn": [
      {
       "key": "qdogman",
@@ -25588,7 +25599,7 @@
     "type": "interact",
     "at": "hot_springs",
     "prompt": "Wrap the crate in wet towels from the bathhouse",
-    "hold": 3,
+    "hold": 0,
     "objective": "Cool the crate down"
    },
    {
@@ -27718,7 +27729,7 @@
     "type": "interact",
     "at": "shreveport_docks",
     "prompt": "Put the commissary book in the fire barrel",
-    "hold": 2,
+    "hold": 0,
     "objective": "Burn the book",
     "say": [
      [
@@ -29066,7 +29077,7 @@
      "dz": 12
     },
     "prompt": "Open the sack by lantern light",
-    "hold": 2,
+    "hold": 0,
     "objective": "Open the sack and look at the jewels"
    },
    {
@@ -29887,7 +29898,7 @@
      "dz": -2
     },
     "prompt": "Use Sayles' telephone",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Call the police and tell them where the blue Ford is",
     "say": [
@@ -30326,7 +30337,10 @@
    "headline": "POLICE SEEK OWNERS OF SIX MOTOR CARS",
    "body": "The police have found six stolen automobiles between the Red River and Joplin. All of them had been repainted and given new plates. The owners are asked to come forward."
   },
-  "epilogue": "Lou Holloway took a job selling brushes after that. She gave it up after four days."
+  "epilogue": "Lou Holloway took a job selling brushes after that. She gave it up after four days.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_driving_11",
@@ -30915,7 +30929,7 @@
     "type": "interact",
     "at": "stringtown_dance",
     "prompt": "Wave the red lantern",
-    "hold": 3,
+    "hold": 0,
     "objective": "Stop the other drivers",
     "say": [
      [
@@ -31348,9 +31362,293 @@
     "name": "dawn"
    },
    {
+    "type": "dialogue",
+    "with": "mag3",
+    "lines": [
+     [
+      "mag3",
+      "Do you know what day it is? It's Tuesday. Captain Teller has nobody to show for his nine police cars, so he'll want his envelopes more than ever. He begins in Deep Ellum, at nine o'clock."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "loc": "dallas_pawn",
+     "dx": 4,
+     "dz": 14,
+     "snap": "road"
+    },
+    "radius": 14,
+    "checkpoint": true,
+    "music": "town",
+    "objective": "Drive to Sol Adler's pawn shop in Deep Ellum before Captain Teller begins his round",
+    "spawn": [
+     {
+      "key": "sol_tue",
+      "type": "ped",
+      "preset": "banker",
+      "name": "Sol Adler",
+      "at": {
+       "loc": "dallas_pawn",
+       "dx": 1,
+       "dz": 14
+      },
+      "behavior": "idle",
+      "resident": "sol_adler",
+      "essential": true
+     },
+     {
+      "key": "moses_tue",
+      "type": "ped",
+      "preset": "man_town",
+      "name": "Moses Tate",
+      "at": {
+       "loc": "dallas_pawn",
+       "dx": 3,
+       "dz": 15
+      },
+      "behavior": "idle",
+      "resident": "moses_tate",
+      "essential": true
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "with": "moses_tue",
+    "lines": [
+     [
+      "sol_tue",
+      "He telephoned at seven. This week he wants double."
+     ],
+     [
+      "moses_tue",
+      "I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."
+     ],
+     [
+      "clyde",
+      "What happens if nobody comes out?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "sol_tue",
+      "If one of us does not come out, he breaks a window."
+     ],
+     [
+      "moses_tue",
+      "And if none of us comes out? He has only the one stick."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "tue_a",
+     "tue_b",
+     "tue_c",
+     "tue_d"
+    ],
+    "timeLimit": 200,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "The envelopes are already lying on four doorsteps. Pick them up, push the money back under the doors, and tell everybody to stay inside before Captain Teller comes",
+    "failMessage": "Captain Teller has taken the first envelope, and the others have lost their courage.",
+    "spawn": [
+     {
+      "key": "tue_a",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_pawn",
+       "dx": 4,
+       "dz": 14,
+       "snap": "road"
+      },
+      "label": "Envelope from the pawn shop: $30",
+      "quest": true
+     },
+     {
+      "key": "tue_b",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_barber",
+       "dx": 4,
+       "dz": 14,
+       "snap": "road"
+      },
+      "label": "Envelope from the barber: $24.50",
+      "quest": true
+     },
+     {
+      "key": "tue_c",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_market",
+       "dx": 6,
+       "dz": 24,
+       "snap": "road"
+      },
+      "label": "Envelope from the market: $40",
+      "quest": true
+     },
+     {
+      "key": "tue_d",
+      "type": "pickup",
+      "item": "registered_mail",
+      "at": {
+       "loc": "dallas_jazz",
+       "dx": 4,
+       "dz": 16,
+       "snap": "road"
+      },
+      "label": "Envelope from the Jazz Hall: $50",
+      "quest": true
+     }
+    ],
+    "say": [
+     [
+      "A voice behind a door",
+      "Stay inside? All of us? Then tell the next one that I am staying in, too."
+     ]
+    ]
+   },
+   {
+    "type": "cutscene",
+    "title": "Tuesday",
+    "shots": [
+     {
+      "cam": {
+       "at": "dallas_pawn",
+       "from": [
+        9,
+        1.8,
+        20
+       ],
+       "look": {
+        "loc": "dallas_pawn",
+        "dx": -6,
+        "dz": 12,
+        "snap": "road"
+       },
+       "fov": 40,
+       "move": [
+        0,
+        0,
+        0
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Capt. Roy Teller",
+        "(He dips his headlamps twice.) Adler! It's Tuesday!"
+       ],
+       [
+        "Sol Adler",
+        "(Behind the door.) Yes, Captain. It is."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": "dallas_barber",
+       "from": [
+        -8,
+        1.7,
+        18
+       ],
+       "look": "dallas_barber",
+       "fov": 36,
+       "move": [
+        0,
+        0,
+        0
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Capt. Roy Teller",
+        "(He dips them again.) Tate! I'm waiting!"
+       ],
+       [
+        "Moses Tate",
+        "(Behind the shade.) Then you will have to wait, Captain. I am shaving a customer."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": "dallas_barber",
+       "from": [
+        2,
+        9,
+        26
+       ],
+       "look": {
+        "loc": "dallas_barber",
+        "dx": 0,
+        "dz": 12,
+        "snap": "road"
+       },
+       "fov": 52,
+       "move": [
+        0,
+        3,
+        4
+       ]
+      },
+      "dur": 5,
+      "lines": []
+     },
+     {
+      "cam": {
+       "at": "dallas_barber",
+       "from": [
+        4,
+        1.6,
+        16
+       ],
+       "look": {
+        "loc": "dallas_barber",
+        "dx": -3,
+        "dz": 12,
+        "snap": "road"
+       },
+       "fov": 30,
+       "move": [
+        0,
+        0,
+        0
+       ]
+      },
+      "dur": 10,
+      "lines": [
+       [
+        "Man with a brown envelope",
+        "Captain Teller? I come from Mr. Harlan Whitlock. He asks me to remind you that it's Tuesday."
+       ],
+       [
+        "Capt. Roy Teller",
+        "I haven't got it."
+       ],
+       [
+        "Man with a brown envelope",
+        "Then he will have the house, please. Both houses."
+       ]
+      ]
+     }
+    ]
+   },
+   {
     "type": "ending",
     "id": "dawn_run_warned",
-    "text": "There had never been any prize money. Captain Teller had invented it."
+    "text": "There had never been any prize money. Captain Teller had invented it, because he needed a famous arrest. On the next Tuesday nobody paid him either."
    },
    {
     "type": "jump",
@@ -31464,6 +31762,9 @@
    "body": "Capt. R. Teller will not say why nine police cars waited behind a hangar at Love Field until sunrise. People who live near White Rock Lake say that they heard racing cars before dawn."
   },
   "epilogue": "The banner that says FINISH now hangs on the boathouse at White Rock Lake.",
+  "alike": [
+   "teller"
+  ],
   "crew": {
    "text": {
     "He was first onto Love Field, but there was no prize.": "The first to reach Love Field. There was no prize."
@@ -31760,7 +32061,7 @@
      "dz": -92
     },
     "prompt": "Hide behind the windmill",
-    "hold": 2,
+    "hold": 0,
     "hour": 19.5,
     "objective": "Hide by the well until dark, and see who comes"
    },
@@ -32066,17 +32367,6 @@
    {
     "type": "label",
     "name": "cb_end"
-   },
-   {
-    "type": "interact",
-    "at": {
-     "loc": "boise_hotel",
-     "dx": 0,
-     "dz": 0
-    },
-    "prompt": "Listen at the door",
-    "hold": 3,
-    "objective": "Listen while Crane buys the land"
    },
    {
     "type": "jump",
@@ -33302,6 +33592,9 @@
    "headline": "SERUM BEATS STORM TO RELIEF CAMP",
    "body": "Nine persons gravely ill with dust pneumonia were out of danger this morning. Nurse J. Hadley says that a young couple drove the medicine from Joplin ahead of the dust storm. The county truck has not arrived yet."
   },
+  "alike": [
+   "storm"
+  ],
   "crew": {
    "text": {
     "Nine persons gravely ill with dust pneumonia were out of danger this morning. Nurse J. Hadley says that a young couple drove the medicine from Joplin ahead of the dust storm. The county truck has not arrived yet.": "Nine persons gravely ill with dust pneumonia were out of danger this morning. Nurse J. Hadley says that friends drove the medicine from Joplin ahead of the dust storm. The county truck has not arrived yet."
@@ -34271,7 +34564,10 @@
   "news": {
    "headline": "IT RAINED",
    "body": "Boise City, Okla. It rained here yesterday for four minutes, beginning at ten past six. It was the first rain in a hundred and nine days. Most of the town stood in the street to feel it."
-  }
+  },
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_dustbowl_pike",
@@ -34420,7 +34716,7 @@
      "dz": -4
     },
     "prompt": "Lift the boards behind the pulpit",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Look behind the pulpit"
    },
    {
@@ -35830,7 +36126,7 @@
     "type": "interact",
     "at": "boise_church",
     "prompt": "Give him the pen",
-    "hold": 3,
+    "hold": 0,
     "objective": "Make him sign all forty-three deeds",
     "say": [
      [
@@ -36429,7 +36725,7 @@
      "dz": 18
     },
     "prompt": "Stop the car across the road and get out",
-    "hold": 3,
+    "hold": 0,
     "inVehicle": true,
     "objective": "You got here first. Block the road to the camp",
     "checkpoint": true,
@@ -36781,7 +37077,7 @@
      "dz": 4
     },
     "prompt": "Empty the bottle and leave the piece of poison sack beside it",
-    "hold": 3,
+    "hold": 0,
     "objective": "Show Wes what he did: leave the piece of sack at his airplane",
     "say": [
      [
@@ -37129,7 +37425,7 @@
      "dz": 37
     },
     "prompt": "Pick up the string that is tied to the bumper",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Look at the string tied to the bumper",
     "say": [
      [
@@ -37201,7 +37497,7 @@
      "dz": 20
     },
     "prompt": "Brush away the sand",
-    "hold": 4,
+    "hold": 0,
     "objective": "Search the ground where the string ends",
     "checkpoint": true,
     "say": [
@@ -37226,7 +37522,7 @@
     "type": "interact",
     "at": "dust_farm",
     "prompt": "Look at the marks on the farmhouse door",
-    "hold": 2,
+    "hold": 0,
     "objective": "Go to the farmhouse door",
     "say": [
      [
@@ -37246,7 +37542,7 @@
      "dz": -2
     },
     "prompt": "Read the diary by the stove",
-    "hold": 3,
+    "hold": 0,
     "objective": "Find out who lived in the farmhouse",
     "say": [
      [
@@ -37971,7 +38267,10 @@
   "news": {
    "headline": "MISSING MAIL DRIVER FOUND",
    "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck. A letter that he was carrying has now been delivered."
-  }
+  },
+  "alike": [
+   "storm"
+  ]
  },
  {
   "id": "sm_dustbowl_lion",
@@ -38060,7 +38359,7 @@
     "type": "interact",
     "key": "cage",
     "prompt": "Look into the wagon",
-    "hold": 2,
+    "hold": 0,
     "objective": "Look at Duchess",
     "say": [
      [
@@ -38737,7 +39036,10 @@
   "news": {
    "headline": "LION CLEARED OF ALL CHARGES",
    "body": "The Double R's foreman has admitted that he stole its cattle. He had made false lion prints with a carved fence post. The lion, Duchess, is twenty-two years old and has five teeth. The reward for shooting her has been withdrawn."
-  }
+  },
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_dustbowl_sins",
@@ -39064,7 +39366,7 @@
      "dz": -7
     },
     "prompt": "Kneel and confess",
-    "hold": 3.5,
+    "hold": 0,
     "objective": "Make the false confession behind the curtain",
     "say": [
      [
@@ -39082,6 +39384,24 @@
       "lucius",
       "Take your time. I'll keep it secret."
      ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He asks through the curtain: \"And has nobody ever found out?\"",
+    "options": [
+     {
+      "id": "cry",
+      "text": "Burst into tears"
+     },
+     {
+      "id": "mother",
+      "text": "\"Only my mother, Reverend, and she never spoke to me again.\""
+     },
+     {
+      "id": "write",
+      "text": "\"No. Are you writing this down?\""
+     }
     ]
    },
    {
@@ -39371,7 +39691,7 @@
      "dz": -8.5
     },
     "prompt": "Listen at the pipe",
-    "hold": 3,
+    "hold": 0,
     "objective": "A brass pipe runs from the confession curtain to the organ, and there is a typewriter under the organ stool. Listen at the pipe",
     "say": [
      [
@@ -39563,7 +39883,7 @@
      "dz": 10
     },
     "prompt": "Put the book in the stove",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Burn the book",
     "say": [
      [
@@ -39592,7 +39912,7 @@
      "dz": -26
     },
     "prompt": "Sort the pages",
-    "hold": 4,
+    "hold": 0,
     "objective": "Pick out the rich people",
     "say": [
      [
@@ -39865,7 +40185,7 @@
      "dz": 45
     },
     "prompt": "Look at the sewing",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Look closely at the scarecrow",
     "say": [
      [
@@ -40075,7 +40395,7 @@
      "dz": 44
     },
     "prompt": "Stand up a scarecrow",
-    "hold": 3,
+    "hold": 0,
     "objective": "Put up the scarecrows by the road and in the field",
     "spawn": [
      {
@@ -40636,7 +40956,7 @@
      "dz": 29
     },
     "prompt": "Read the scale",
-    "hold": 2,
+    "hold": 0,
     "objective": "Weigh Harlow on his own scale",
     "say": [
      [
@@ -40802,7 +41122,10 @@
    "headline": "NIGHT RIDERS ROUTED BY LARGE FORCE",
    "body": "Masked men who attacked the tenants of Sharecropper Row say that some fifty armed men drove them off. The sheriff found seventeen scarecrows there, and nobody with a gun. He has closed the case."
   },
-  "epilogue": "The scarecrows are still standing at Sharecropper Row. The riders have not come back."
+  "epilogue": "The scarecrows are still standing at Sharecropper Row. The riders have not come back.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_dustbowl_sky",
@@ -41027,7 +41350,7 @@
      "dz": 0
     },
     "prompt": "Ring the tabernacle bell",
-    "hold": 4,
+    "hold": 0,
     "objective": "Ring the bell to bring the town in",
     "spawn": [
      {
@@ -41409,7 +41732,9 @@
     },
     "prompt": "Hold up the beam on the north side",
     "hold": 6,
-    "objective": "Hold up the north beam",
+    "timeLimit": 25,
+    "failMessage": "The roof has fallen in.",
+    "objective": "Hold up the north beam before it breaks",
     "checkpoint": true
    },
    {
@@ -41823,7 +42148,7 @@
      "dz": 9
     },
     "prompt": "Sweep the step",
-    "hold": 3,
+    "hold": 0,
     "objective": "Everybody in town is sweeping. Help Hattie: sweep the step of her store"
    }
   ],
@@ -41863,7 +42188,10 @@
    "headline": "OKLAHOMA DUST REACHES NEW YORK",
    "body": "The dust storm that darkened Boise City on Wednesday has passed Chicago and reached the Atlantic. Street lamps were lit at noon in New York. Sixty-six people sheltered in the cellar of the Prairie Tabernacle, and all of them are alive."
   },
-  "epilogue": "There were more storms that year. After each one, the people of Boise City swept the streets again."
+  "epilogue": "There were more storms that year. After each one, the people of Boise City swept the streets again.",
+  "alike": [
+   "storm"
+  ]
  },
  {
   "id": "sm_gang_ray_suit",
@@ -42063,7 +42391,7 @@
     "type": "interact",
     "key": "plain_0",
     "prompt": "\"Peppermint, sir?\"",
-    "hold": 1.5,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and offer the man at the stairs a peppermint. You have to get past him to the projection room",
     "spawn": [
@@ -42201,7 +42529,7 @@
      "level": "top"
     },
     "prompt": "Stop the projector",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Stop the projector, so that Raymond and Alvin can change clothes in the dark",
     "say": [
@@ -42262,7 +42590,7 @@
      "indoor": true
     },
     "prompt": "Pull the fire bell",
-    "hold": 1,
+    "hold": 0,
     "checkpoint": true,
     "heat": 2,
     "objective": "Ring the fire bell",
@@ -42825,7 +43153,7 @@
      "level": "cellar"
     },
     "prompt": "Look for the name Jones in Sol's account books",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Search the shelves for the account book from 1923"
    },
@@ -43155,7 +43483,7 @@
     "type": "interact",
     "key": "sol",
     "prompt": "Stand beside W.D. at the counter",
-    "hold": 1,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Go up into the shop with W.D."
    },
@@ -43567,7 +43895,7 @@
      "z": -1409
     },
     "prompt": "Hold the note up to the light",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Look at the note under the street lamp to find out who sent it",
     "say": [
@@ -43864,7 +44192,7 @@
     "type": "interact",
     "key": "josie",
     "prompt": "Telephone the Joplin police",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Go back to Josie at the exchange"
    },
@@ -44195,7 +44523,7 @@
      "spawn": "maddox_car"
     },
     "prompt": "Look in the glove box",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Search the car to find out who owns it"
    },
@@ -44310,7 +44638,7 @@
     "type": "interact",
     "key": "mechanic",
     "prompt": "Ask him to clean the paint off the door",
-    "hold": 4,
+    "hold": 0,
     "objective": "Speak to the mechanic",
     "say": [
      [
@@ -45027,7 +45355,7 @@
      "indoor": true
     },
     "prompt": "Read the evidence cards",
-    "hold": 3,
+    "hold": 0,
     "objective": "Find the card for the garage apartment",
     "say": [
      [
@@ -45261,7 +45589,7 @@
     "type": "interact",
     "key": "ada",
     "prompt": "Take the basket with the dog",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Take Snowball from Ada Pruitt"
    },
@@ -46518,7 +46846,7 @@
     "type": "interact",
     "key": "girl",
     "prompt": "Put the parole under the bill",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Hide the parole under the bill, so that the warden signs both. Give them to the waitress",
     "say": [
@@ -47148,7 +47476,7 @@
      "indoor": true
     },
     "prompt": "Stand beside Blanche at the pulpit",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Take Blanche up to the pulpit"
    },
@@ -47455,6 +47783,10 @@
    "body": "Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that a couple and a friend, who gave no names, drove the relief milk through to the camp in the worst of it."
   },
   "epilogue": "Blanche's father got her letter, with the dollar in it. He kept the porch light on.",
+  "alike": [
+   "storm",
+   "worker"
+  ],
   "crew": {
    "text": {
     "Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that a couple and a friend, who gave no names, drove the relief milk through to the camp in the worst of it.": "Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that some people who gave no names drove the relief milk through to the camp in the worst of it."
@@ -47710,7 +48042,7 @@
     "type": "interact",
     "key": "dunning",
     "prompt": "Pay the fine at the desk",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Take Lila to Sergeant Dunning at the desk inside headquarters"
    },
@@ -48659,7 +48991,7 @@
     "type": "interact",
     "key": "doyle",
     "prompt": "Show Doyle the list",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Talk to Knuckles Doyle"
    },
@@ -48779,7 +49111,7 @@
     "type": "interact",
     "key": "doyle",
     "prompt": "Pay $240",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Pay Raymond's debt to Knuckles Doyle"
    },
@@ -49218,7 +49550,7 @@
      "spawn": "wiretap"
     },
     "prompt": "Leave a note on the seat",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Leave Captain Teller a note",
     "say": [
@@ -49315,7 +49647,10 @@
    "headline": "CAPTAIN'S OWN CAR TAKEN FROM MARKET",
    "body": "Capt. Roy Teller and nine officers waited yesterday at the Farmers Market, where they had been told to expect Clyde Barrow. The captain's car was stolen while they waited. It was found at Union Terminal with a parking ticket, issued by Sgt. W. Dunning."
   },
-  "epilogue": "Captain Teller paid the parking fine. It was one dollar."
+  "epilogue": "Captain Teller paid the parking fine. It was one dollar.",
+  "alike": [
+   "teller"
+  ]
  },
  {
   "id": "sm_gang_henry_fish",
@@ -49498,7 +49833,7 @@
     "type": "interact",
     "key": "watcher_0",
     "prompt": "Offer him a catfish",
-    "hold": 1.5,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Two deputies are watching the Methvin farm from the road. Walk up to them and offer them a fish",
     "spawn": [
@@ -49571,7 +49906,7 @@
      "indoor": true
     },
     "prompt": "Take wood from the wood box",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Put some wood in the stove"
    },
@@ -49771,7 +50106,7 @@
     "type": "interact",
     "key": "remy",
     "prompt": "Speak to Remy",
-    "hold": 1,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Remy is waiting at the tree line. Find out what he wants",
     "spawn": [
@@ -50257,14 +50592,9 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": -519,
-     "z": -66
-    },
-    "prompt": "Wait while Henry lays down the flowers",
-    "hold": 5,
-    "objective": "Stay with Henry",
+    "type": "wait",
+    "seconds": 7,
+    "objective": "Stay with Henry while he lays down the flowers",
     "say": [
      [
       "henry",
@@ -50571,7 +50901,7 @@
     "type": "interact",
     "at": "grapevine_store",
     "prompt": "Buy a pencil and paper, and hold the paper for Henry",
-    "hold": 4,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Go to the Grapevine General Store, where Henry can write his confession"
    },
@@ -51095,7 +51425,7 @@
      "layer": "back"
     },
     "prompt": "Open the watchman's clock and take the paper disc",
-    "hold": 2.5,
+    "hold": 0,
     "checkpoint": true,
     "say": [
      [
@@ -52126,7 +52456,10 @@
    "headline": "BARROW CLEARED OF MARKET MURDER",
    "body": "Clyde Barrow, sought for the murder of watchman Emmett Bligh, was in Kilgore at the time, robbing an oil man, who has sworn to it. Night foreman Gil Sprague reported the murder thirty-one minutes before it took place."
   },
-  "epilogue": "Emmett Bligh was night watchman at the Farmers Market for nineteen years. The times on his clock proved who killed him."
+  "epilogue": "Emmett Bligh was night watchman at the Farmers Market for nineteen years. The times on his clock proved who killed him.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_law_costs",
@@ -53128,7 +53461,7 @@
      "layer": "back"
     },
     "prompt": "Burn Tibbs's court records",
-    "hold": 2,
+    "hold": 0,
     "onDone": {
      "places": {
       "cotton_gin": {
@@ -53786,7 +54119,9 @@
      "layer": "back"
     },
     "prompt": "Exchange the cards",
-    "hold": 3,
+    "hold": 1.5,
+    "timeLimit": 35,
+    "failMessage": "The train has left, and the old card is on it.",
     "say": [
      [
       "clyde",
@@ -54174,7 +54509,11 @@
      ],
      [
       "roy_teller",
-      "That card is wrong! Barrow is a small man! Look at me!"
+      "That card is wrong! Barrow is a small man! Telephone Harlan Whitlock at the Merchants Bank! He knows me! I pay him every week!"
+     ],
+     [
+      "farris",
+      "I did telephone him. Mr. Whitlock says that he has never heard of you."
      ],
      [
       "farris",
@@ -54386,6 +54725,10 @@
    "body": "Captain Roy Teller of Dallas spent three days in the Hot Springs jail, because his fingerprints matched a card with Clyde Barrow's name on it. Constable Farris said that he had only followed the rules."
   },
   "epilogue": "Captain Teller was released after three days. He pays for his meals at Marco's now.",
+  "alike": [
+   "teller",
+   "worker"
+  ],
   "crew": {
    "text": {
     "Put your own ten fingerprints on a confession and sign it \"Clyde Barrow\"": "Send a confession that has Clyde's real fingerprints on it",
@@ -54491,7 +54834,7 @@
      "snap": "road"
     },
     "prompt": "Turn the sign the wrong way",
-    "hold": 3,
+    "hold": 0,
     "spawn": [
      {
       "key": "sign",
@@ -55597,6 +55940,9 @@
    "body": "A quarter section, with house, tractor and cows, was sold in Boise City for eleven cents. Nobody in the crowd would bid higher. A professional bidder expected from Amarillo did not arrive in time."
   },
   "epilogue": "The neighbors gave Anders Nygaard the bill of sale. The rope stayed on the lamp post outside the bank until summer.",
+  "alike": [
+   "storm"
+  ],
   "crew": {
    "text": {
     "Bonnie asks for a lift, and gives him wrong directions": "Ask for a lift, and give directions"
@@ -55866,7 +56212,7 @@
      "side": "in"
     },
     "prompt": "Read \"The Story of Suicide Sal, by B. Parker\"",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -56619,7 +56965,7 @@
      "side": "front"
     },
     "prompt": "Telephone your friends",
-    "hold": 3,
+    "hold": 0,
     "spawn": [
      {
       "key": "booth",
@@ -57184,7 +57530,7 @@
     "objective": "Give him the lamp",
     "key": "walt_dunning",
     "prompt": "Hand the lamp to Sergeant Dunning",
-    "hold": 1.5,
+    "hold": 0,
     "say": [
      [
       "walt_dunning",
@@ -57209,7 +57555,7 @@
      "side": "in"
     },
     "prompt": "Carry the kettle",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "spawn": [
      {
@@ -57969,7 +58315,7 @@
     "lines": [
      [
       "vane",
-      "The captain is paying for half of this picture. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again."
+      "The captain is paying for half of this picture, and he borrowed the money from a banker to do it. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again."
      ]
     ]
    },
@@ -58259,7 +58605,7 @@
      "layer": "roof"
     },
     "prompt": "Open the fire door",
-    "hold": 2.5,
+    "hold": 0,
     "checkpoint": true,
     "spawn": [
      {
@@ -58407,7 +58753,7 @@
      "layer": "roof"
     },
     "prompt": "Light it",
-    "hold": 1.5,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -58448,7 +58794,7 @@
      "layer": "roof"
     },
     "prompt": "Cut, then light it",
-    "hold": 3,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -58584,7 +58930,10 @@
    "headline": "\"CAPTURE\" A RIOT OF LAUGHTER AT THE PALACE",
    "body": "A serious motion picture about the end of the Barrow gang had its first and last showing last night. Captain Roy Teller, who plays himself, forgets his lines several times, and the audience laughed until the end."
   },
-  "epilogue": "Miss Dolores Day played nine more gun molls. The picture of the Barrow gang was never shown again."
+  "epilogue": "Miss Dolores Day played nine more gun molls. The picture of the Barrow gang was never shown again.",
+  "alike": [
+   "teller"
+  ]
  },
  {
   "id": "sm_law_stories",
@@ -60039,7 +60388,7 @@
      "side": "in"
     },
     "prompt": "Put on the sheriff's star",
-    "hold": 2,
+    "hold": 0,
     "onDone": {
      "flags": {
       "law_wore_badge": true
@@ -60936,6 +61285,9 @@
    "body": "Nine hundred dollars missing from the Bienville Parish Bank was found in the lunch pail of the cashier, Ellis Wynn, when his car was stopped on the road at night. Deputy Hoyt Landry is also under arrest. Sheriff Kern did not name the officer who stopped the car."
   },
   "epilogue": "The bank offered Calvin Reese his job back. He did not take it.",
+  "alike": [
+   "chase"
+  ],
   "crew": {
    "text": {
     "A mob wants to hang an innocent man tonight. The sheriff of Gibsland has a broken leg and cannot trust his deputy, so he asks Clyde Barrow to take his place.": "A mob wants to hang an innocent man tonight. The sheriff of Gibsland has a broken leg and cannot trust his deputy, so he asks you to take his place.",
@@ -61442,7 +61794,7 @@
      "layer": "cellar"
     },
     "prompt": "Read thirty-three days of telephone calls",
-    "hold": 3,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -62783,7 +63135,7 @@
      "side": "in"
     },
     "prompt": "Put it in Arkansas",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -62815,7 +63167,7 @@
      "side": "in"
     },
     "prompt": "Put it on the Ozark cave",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -62846,7 +63198,7 @@
      "side": "in"
     },
     "prompt": "Lift the corner",
-    "hold": 2
+    "hold": 0
    },
    {
     "type": "label",
@@ -63256,7 +63608,7 @@
      "z": -760
     },
     "prompt": "Look at the broken barrel",
-    "hold": true,
+    "hold": 0,
     "objective": "Examine the broken barrel",
     "say": [
      [
@@ -64586,7 +64938,7 @@
     "type": "interact",
     "key": "bed_a",
     "prompt": "Sit Quill down beside the bed",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "music": "sorrow",
     "objective": "Take Quill to the man in the first bed",
@@ -64829,7 +65181,10 @@
    "headline": "POISONED GINGER CAME FROM CEMENT WORKS",
    "body": "Twelve patients at Parkland Hospital are crippled after drinking ginger extract that had been mixed with a varnish chemical. Dr. Irene Voss has identified the poison. Captain Teller was asked why the police had not found it and said that the matter was under review."
   },
-  "epilogue": "Nell Ortega threw away every bottle in her store that she was not sure of."
+  "epilogue": "Nell Ortega threw away every bottle in her store that she was not sure of.",
+  "alike": [
+   "worker"
+  ]
  },
  {
   "id": "sm_moonshine_hearse",
@@ -65123,7 +65478,7 @@
     "type": "interact",
     "key": "hearse",
     "prompt": "Open the coffin",
-    "hold": true,
+    "hold": 0,
     "objective": "Open the coffin behind the cabins",
     "say": [
      [
@@ -65687,7 +66042,7 @@
      ]
     },
     "prompt": "Read the order book",
-    "hold": true,
+    "hold": 0,
     "objective": "Find out in the store who is buying the sugar",
     "say": [
      [
@@ -67269,7 +67624,7 @@
      "level": "cellar"
     },
     "prompt": "Put your ear to the wall",
-    "hold": true,
+    "hold": 0,
     "objective": "Listen at the cellar wall",
     "say": [
      [
@@ -67625,7 +67980,11 @@
      ],
      [
       "dewey",
-      "Captain Teller signs the papers. When he found out who I am, he had me locked up down there."
+      "Captain Teller signs the papers. He borrowed eleven thousand dollars from a banker, Harlan Whitlock, to buy two houses. He has paid for five years, and he owes more than on the first day. I heard him beg for another week, on the telephone behind the bar."
+     ],
+     [
+      "dewey",
+      "When he found out who I am, he had me locked up down there."
      ],
      [
       "clyde",
@@ -67803,7 +68162,135 @@
      ],
      [
       "dunning",
-      "I'm going to take this to the district attorney myself. Leave now, before somebody sees you with me."
+      "But he is my captain, and before I accuse him I want to taste it. I'll sit at the bar of the Blue Lantern in my brother's hat. You bring me a glass from the case with the chalk mark."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": "dallas_speakeasy",
+    "radius": 10,
+    "checkpoint": true,
+    "objective": "Go to the Blue Lantern. Dewey Quimby has lent you his barman's apron",
+    "spawn": [
+     {
+      "key": "dun_bar",
+      "type": "ped",
+      "preset": "deputy",
+      "name": "Sgt. Walt Dunning, in his brother's hat",
+      "at": {
+       "x": -139,
+       "z": 660,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_speakeasy",
+        2,
+        -3
+       ]
+      },
+      "behavior": "sit",
+      "faction": "civilian",
+      "essential": true,
+      "resident": "walt_dunning"
+     },
+     {
+      "key": "lan_a",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Bouncer",
+      "at": {
+       "x": -133,
+       "z": 665,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_speakeasy",
+        -4,
+        2
+       ]
+      },
+      "behavior": "guard",
+      "weapon": "revolver",
+      "faction": "gangster"
+     },
+     {
+      "key": "lan_b",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Bouncer",
+      "at": {
+       "x": -142,
+       "z": 664,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_speakeasy",
+        5,
+        1
+       ]
+      },
+      "behavior": "guard",
+      "weapon": "revolver",
+      "faction": "gangster"
+     }
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "x": -141,
+     "z": 656,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_speakeasy",
+      4,
+      -7
+     ]
+    },
+    "radius": 3,
+    "onFoot": true,
+    "amongPeople": true,
+    "detectors": [
+     "lan_a",
+     "lan_b"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "A barman who runs is no barman. The bouncers have recognized you.",
+    "music": "town",
+    "checkpoint": true,
+    "objective": "Walk behind the bar like somebody who works here, and find the case with the chalk mark"
+   },
+   {
+    "type": "interact",
+    "key": "dun_bar",
+    "prompt": "Pour him a glass",
+    "hold": 1.5,
+    "objective": "Serve Sergeant Dunning from the marked case",
+    "say": [
+     [
+      "dun_bar",
+      "What have you got that's old?"
+     ],
+     [
+      "clyde",
+      "Case 309, sir. It has been destroyed four times.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "dun_bar",
+      "(He drinks, and coughs.) That's whiskey. I watched this case go into the river, and I signed for it."
+     ],
+     [
+      "dun_bar",
+      "I'm going to take the papers to the district attorney myself. Go out at the back, before somebody sees you with me."
      ]
     ]
    },
@@ -67818,6 +68305,7 @@
    {
     "type": "interact",
     "prompt": "Give Opal the papers",
+    "hold": 0,
     "at": {
      "x": 98,
      "z": 761,
@@ -68134,7 +68622,11 @@
    "headline": "MAN RESCUED FROM STORM DRAIN",
    "body": "A barman was rescued from the storm drain under Commerce Street during the cloudburst. Guests of a nearby cafe had heard him knocking. He did not say how he came to be there."
   },
-  "epilogue": "Marco Bellini has hung a curtain over the hole in his cellar wall."
+  "epilogue": "Marco Bellini has hung a curtain over the hole in his cellar wall.",
+  "alike": [
+   "teller",
+   "worker"
+  ]
  },
  {
   "id": "sm_moonshine_dry",
@@ -68446,7 +68938,7 @@
      "level": "back"
     },
     "prompt": "Knock on the big pipes",
-    "hold": true,
+    "hold": 0,
     "objective": "Climb behind the new organ and look for the whiskey",
     "spawn": [
      {
@@ -68629,7 +69121,7 @@
      "level": "back"
     },
     "prompt": "Open the organ",
-    "hold": true,
+    "hold": 0,
     "objective": "Open the organ pipes, so that the whiskey runs out",
     "say": [
      [
@@ -68942,6 +69434,7 @@
    {
     "type": "interact",
     "prompt": "Give Hattie the papers",
+    "hold": 0,
     "at": {
      "x": -1571,
      "z": -1022,
@@ -69032,7 +69525,10 @@
    "headline": "OKLAHOMA TO VOTE ON BEER",
    "body": "Oklahoma votes on the eleventh of July on whether to allow the sale of beer. Mr. Leopold Stang, who had paid for the campaign against it in Cimarron County, did not wish to comment."
   },
-  "epilogue": "Brother Pike sold the organ in the autumn and bought thirty pairs of shoes for the children of his congregation."
+  "epilogue": "Brother Pike sold the organ in the autumn and bought thirty pairs of shoes for the children of his congregation.",
+  "alike": [
+   "worker"
+  ]
  },
  {
   "id": "sm_moonshine_strike",
@@ -69426,7 +69922,7 @@
      "level": "tunnel"
     },
     "prompt": "Open a barrel",
-    "hold": true,
+    "hold": 0,
     "objective": "Open one of the barrels and see what is in it",
     "checkpoint": true,
     "say": [
@@ -70777,7 +71273,7 @@
      ]
     },
     "prompt": "Take the bar off the door",
-    "hold": 3,
+    "hold": 0,
     "objective": "Open the front door. It has been locked since 1920, because the bar was illegal",
     "music": "speakeasy",
     "say": [
@@ -71069,7 +71565,7 @@
      ]
     },
     "prompt": "Read out the names and burn the pages",
-    "hold": 6,
+    "hold": 0,
     "objective": "You have kept a few pages of the book. The people on them are in the bar. Read out their names and burn the pages",
     "spawn": [
      {
@@ -71206,7 +71702,10 @@
    "headline": "PROHIBITION ENDS; MEN TRY TO BURN DOWN JOPLIN BAR",
    "body": "Utah became the thirty-sixth state to vote for repeal at 4:32 on Tuesday afternoon, Joplin time. The same evening armed men attacked the House of Lords, which had just received its license. Guests and neighbors drove them off. Texas and Oklahoma remain dry."
   },
-  "epilogue": "The House of Lords uses its front door again, for the first time since 1920."
+  "epilogue": "The House of Lords uses its front door again, for the first time since 1920.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_moonshine_table",
@@ -71427,16 +71926,55 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 246,
-     "z": 734,
-     "level": "top"
-    },
-    "prompt": "Look around the room",
-    "hold": 3,
-    "objective": "Find out how the Deacon cheats",
-    "say": [
+    "type": "label",
+    "name": "dc_look"
+   },
+   {
+    "type": "choice",
+    "prompt": "You have watched the Deacon for three hands. What gives him away?",
+    "options": [
+     {
+      "id": "pack",
+      "text": "He deals from the bottom of the pack",
+      "goto": "dc_no"
+     },
+     {
+      "id": "ear",
+      "text": "He touches his ear, and only then looks at his cards",
+      "goto": "dc_ear"
+     },
+     {
+      "id": "ring",
+      "text": "He marks the cards with his ring",
+      "goto": "dc_no"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "dc_no"
+   },
+   {
+    "type": "dialogue",
+    "with": "deacon",
+    "lines": [
+     [
+      "deacon",
+      "You are looking at my hands, friend. Everybody does. Go ahead, there is nothing in them."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "dc_look"
+   },
+   {
+    "type": "label",
+    "name": "dc_ear"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "clyde",
       "He always touches his ear before he looks at his cards.",
@@ -71678,7 +72216,7 @@
      "level": "top"
     },
     "prompt": "Turn up the lamp",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "music": "tension",
     "objective": "Turn up the lamp behind the mirror. Then everybody can see through it",
@@ -71967,6 +72505,7 @@
    {
     "type": "interact",
     "prompt": "Give Moses the deed",
+    "hold": 0,
     "at": {
      "x": 537,
      "z": 601,
@@ -72169,7 +72708,7 @@
      ]
     },
     "prompt": "Look at the boundary stone",
-    "hold": true,
+    "hold": 0,
     "objective": "Look at the boundary stone on the road to the diner",
     "checkpoint": true,
     "say": [
@@ -83641,7 +84180,7 @@
      "dz": 6
     },
     "prompt": "Lift the grate",
-    "hold": 2.5,
+    "hold": 0,
     "objective": "Get into the cellar under the loading dock"
    },
    {
@@ -83681,6 +84220,13 @@
        "if": {
         "party": 2
        }
+      }
+     ],
+     [
+      "bonnie",
+      "And under every sum it says, \"Half to H.W., Merchants Bank.\" So half of the money goes to somebody at a bank.",
+      {
+       "any": true
       }
      ]
     ]
@@ -83949,7 +84495,7 @@
     "type": "interact",
     "key": "patrol_b",
     "prompt": "Give them two cups of flour",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "music": "tension",
     "objective": "Two young policemen have come to look for Barrow, and now they are standing in the flour line. Keep your head down and serve them",
@@ -84190,7 +84736,7 @@
     "type": "interact",
     "key": "amos_line",
     "prompt": "Fill Lester's six cups",
-    "hold": 4,
+    "hold": 0,
     "objective": "Lester Dill is the last man in the line. Give him his flour",
     "spawn": [
      {
@@ -84236,7 +84782,7 @@
     "type": "interact",
     "key": "ruthie",
     "prompt": "Fill Ruthie's pan",
-    "hold": 5,
+    "hold": 0,
     "objective": "Lester's daughter Ruthie is at the end of the line. Give her flour",
     "say": [
      [
@@ -84285,6 +84831,10 @@
    "body": "Relief flour meant for the chapel in West Dallas was mixed with plaster, and many people fell ill. This week sacks of clean county flour were left at the chapel door. A truck is missing from the Farmers Market. The police department has made no statement."
   },
   "epilogue": "The chapel has enough good flour for the winter.",
+  "alike": [
+   "teller",
+   "worker"
+  ],
   "crew": {
    "text": {
     "\"I drove the truck. I'm Clyde Barrow.\"": "\"I drove the truck. I'm the one you want.\""
@@ -84754,7 +85304,7 @@
      "dz": 26
     },
     "prompt": "Paint the gatepost",
-    "hold": 4,
+    "hold": 0,
     "objective": "Paint a message for Jakob on the gatepost",
     "say": [
      [
@@ -84787,7 +85337,7 @@
      "dz": -1
     },
     "prompt": "Bury the can",
-    "hold": 4,
+    "hold": 0,
     "objective": "Bury the can under the floor with a letter for Jakob",
     "say": [
      [
@@ -85572,6 +86122,8 @@
     },
     "prompt": "Pry the back off the safe with an iron bar",
     "hold": 12,
+    "timeLimit": 80,
+    "failMessage": "The company has carried the cards away.",
     "objective": "The guards have seen you. Keep them out while one of you breaks open the safe",
     "music": "shootout",
     "checkpoint": true,
@@ -85970,7 +86522,7 @@
     "type": "interact",
     "key": "abbott",
     "prompt": "Give James Abbott his card",
-    "hold": 3,
+    "hold": 0,
     "objective": "James Abbott is at the bar. His card says \"Second stage. Not told\"",
     "say": [
      [
@@ -85987,7 +86539,7 @@
     "type": "interact",
     "key": "reese",
     "prompt": "Give Dai Reese his card",
-    "hold": 3,
+    "hold": 0,
     "objective": "Dai Reese is at the bar with his son Billy. His card says \"Third stage. Not told\"",
     "say": [
      [
@@ -86678,7 +87230,7 @@
      ]
     },
     "prompt": "Break the boxcar lock",
-    "hold": 3,
+    "hold": 0,
     "objective": "Open the boxcar"
    },
    {
@@ -87304,7 +87856,10 @@
    "headline": "STRIKEBREAKERS JOIN STRIKE",
    "body": "Thirty Texas men who were hired to replace the Joplin strikers joined them last night instead. Dynamite was found under the railroad bridge by the mine, and it is said to have been paid for by a company man named Strode. He has left town."
   },
-  "epilogue": "The company settled in May. The miners get masks, the drills are wetted to keep the dust down, and every man is told what his X-ray shows."
+  "epilogue": "The company settled in May. The miners get masks, the drills are wetted to keep the dust down, and every man is told what his X-ray shows.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_people_visiting",
@@ -88237,7 +88792,10 @@
    "headline": "PRISON FARM LOSES COUNT OF ITS DEAD",
    "body": "The Eastham prison farm told relatives yesterday that there were no visits, because of measles. No doctor in the county has heard of any measles. One prisoner, Carl Grady, 23, is known to have died of heat in August. His mother learned of it from strangers."
   },
-  "epilogue": "Somebody has painted Carl Grady's name on marker 61204. The guards paint over it, and it is painted on again each time."
+  "epilogue": "Somebody has painted Carl Grady's name on marker 61204. The guards paint over it, and it is painted on again each time.",
+  "alike": [
+   "worker"
+  ]
  },
  {
   "id": "sm_people_masks",
@@ -88913,7 +89471,7 @@
     "type": "interact",
     "at": "west_dallas_store",
     "prompt": "Put the book in the stove",
-    "hold": 4,
+    "hold": 0,
     "objective": "Burn the credit book",
     "say": [
      [
@@ -88978,6 +89536,9 @@
    "body": "Guests at Mr. Harlan Whitlock's Hallowe'en ball agree that the best costumes were worn by a young couple dressed as the bandits Barrow and Parker. They left before the silver cup could be presented. Mr. Whitlock reports that his silver spoons are missing."
   },
   "epilogue": "Eagle Ford Grocery still gives credit. Nell no longer writes the debts down.",
+  "alike": [
+   "worker"
+  ],
   "crew": {
    "text": {
     "How do two wanted people get into a costume party?": "How do wanted people get into a costume party?",
@@ -89276,7 +89837,7 @@
      ]
     },
     "prompt": "Take out the bricks and put in the fish",
-    "hold": 6,
+    "hold": 0,
     "objective": "Put the catfish in the coffin behind the church",
     "say": [
      [
@@ -89825,7 +90386,7 @@
     "lines": [
      [
       "walt_dunning",
-      "Nobody may know that I've talked to you. At daybreak Captain Teller is going to burn down the Hooverville. A banker named Whitlock wants the land for his cement barges."
+      "Nobody may know that I've talked to you. At daybreak Captain Teller is going to burn down the Hooverville. A banker named Whitlock wants the land for his cement barges, and Teller owes Whitlock two houses. He can't say no to him."
      ],
      [
       "walt_dunning",
@@ -89898,7 +90459,7 @@
      ],
      [
       "walt_dunning",
-      "But I still hear things. At daybreak Captain Teller is going to burn down the Hooverville, with kerosene and without a warning. Sixty people are asleep in there. A banker named Whitlock wants the land for his cement barges."
+      "But I still hear things. At daybreak Captain Teller is going to burn down the Hooverville, with kerosene and without a warning. Sixty people are asleep in there. A banker named Whitlock wants the land for his cement barges, and Teller owes Whitlock two houses. He can't say no to him."
      ],
      [
       "bonnie",
@@ -90083,7 +90644,7 @@
      "dz": -20
     },
     "prompt": "Break the grate open",
-    "hold": 5,
+    "hold": 0,
     "objective": "Open the storm drain"
    },
    {
@@ -90914,7 +91475,7 @@
     "type": "interact",
     "key": "pell2",
     "prompt": "Hold the cup for Mrs. Sayre",
-    "hold": 4,
+    "hold": 0,
     "objective": "Mrs. Sayre has burned her hands. Help her drink",
     "say": [
      [
@@ -90978,6 +91539,9 @@
    "body": "By Opal Reeves. Sixty residents of the Riverbank Hooverville were warned and left their huts before hired men set fires there with kerosene yesterday morning. Nobody at City Hall has signed an order to clear the camp. A captain of police was seen there with a torch."
   },
   "epilogue": "No cement barges came to that bank of the river in 1934.",
+  "alike": [
+   "teller"
+  ],
   "crew": {
    "text": {
     "Sergeant Dunning needs help from two outlaws. At dawn his captain will burn down the Hooverville by the river, even if there are still people in it.": "Sergeant Dunning needs help from outlaws. At dawn his captain will burn down the Hooverville by the river, even if there are still people in it."
@@ -91215,7 +91779,7 @@
      "level": "cellar"
     },
     "prompt": "Hang the wet sheet over the cellar door",
-    "hold": 4,
+    "hold": 0,
     "objective": "Seal the cellar against the dust",
     "checkpoint": true,
     "spawn": [
@@ -91428,6 +91992,8 @@
     },
     "prompt": "Hold the cellar door open",
     "hold": 11,
+    "timeLimit": 30,
+    "failMessage": "Nobody in the cellar can breathe any more.",
     "objective": "Let in air, and do not let the wind tear the door away",
     "weather": "duststorm",
     "music": "tension",
@@ -91662,7 +92228,7 @@
      "level": "cellar"
     },
     "prompt": "Dig out the cellar door",
-    "hold": 6,
+    "hold": 0,
     "weather": "clear",
     "objective": "The storm is over. Dig your way out",
     "music": "explore"
@@ -91731,7 +92297,10 @@
    "headline": "BABY BORN IN DUST STORM",
    "body": "June Tandy, seven pounds, was born in a storm cellar outside Boise City yesterday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar."
   },
-  "epilogue": "One more person came out of that cellar than went into it."
+  "epilogue": "One more person came out of that cellar than went into it.",
+  "alike": [
+   "storm"
+  ]
  },
  {
   "id": "sm_people_widow",
@@ -91930,7 +92499,7 @@
     "type": "interact",
     "key": "woodpile",
     "prompt": "Split the wood",
-    "hold": 6,
+    "hold": 0,
     "objective": "Split the wood",
     "say": [
      [
@@ -91947,7 +92516,7 @@
     "type": "interact",
     "key": "pump",
     "prompt": "Prime the pump",
-    "hold": 5,
+    "hold": 0,
     "objective": "Repair the pump",
     "say": [
      [
@@ -91988,7 +92557,7 @@
      ]
     },
     "prompt": "Put in the cord and say \"Number, please\"",
-    "hold": 1,
+    "hold": 0,
     "objective": "A light has come on. Answer the call",
     "say": [
      [
@@ -92091,7 +92660,7 @@
      ]
     },
     "prompt": "Put in the cord and say \"Number, please\"",
-    "hold": 1,
+    "hold": 0,
     "objective": "Another light has come on. Answer it",
     "say": [
      [
@@ -93330,7 +93899,7 @@
      "layer": "inside"
     },
     "prompt": "Read the account book",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Find out who bought the real pearls",
     "say": [
@@ -94695,7 +95264,7 @@
     "type": "interact",
     "at": "kilgore_field",
     "prompt": "Pay the crew",
-    "hold": 3,
+    "hold": 0,
     "objective": "Hand out the wages at the Kilgore field",
     "spawn": [
      {
@@ -95354,7 +95923,7 @@
      "level": "tunnel"
     },
     "prompt": "Go down into the Number Four tunnel",
-    "hold": 2,
+    "hold": 0,
     "objective": "Find the entrance to the Number Four tunnel",
     "checkpoint": true,
     "say": [
@@ -95816,7 +96385,7 @@
     "type": "interact",
     "key": "kell",
     "prompt": "Give Kell the money and Odom's list",
-    "hold": 4,
+    "hold": 0,
     "checkpoint": true,
     "objective": "The miners have come to the quarry with their company paper. Make Kell pay them in dollars",
     "say": [
@@ -96079,7 +96648,10 @@
    "headline": "MINE PAID MEN IN PAPER; DOLLARS FOUND IN DISUSED TUNNEL",
    "body": "An explosion at the lead and zinc mine near Joplin has uncovered an iron cage in the Number Four tunnel. Paymaster V. Odom has given the county a list of every dollar that was hidden in it. Superintendent Amory Kell has left town."
   },
-  "epilogue": "Superintendent Kell did not come back. The mine now pays its men in dollars."
+  "epilogue": "Superintendent Kell did not come back. The mine now pays its men in dollars.",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_robbery_yoder",
@@ -96766,7 +97338,10 @@
    "headline": "MERCANTILE ROBBED TWICE IN ONE HOUR",
    "body": "The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him."
   },
-  "epilogue": "The Yoders kept their store that winter. Clem has written Hattie's birthday on the inside of the safe door."
+  "epilogue": "The Yoders kept their store that winter. Clem has written Hattie's birthday on the inside of the safe door.",
+  "alike": [
+   "storm"
+  ]
  },
  {
   "id": "sm_robbery_coat",
@@ -97934,6 +98509,9 @@
    "body": "Police wish to speak with a young man and woman who served as waiters at Mr. Harlan Whitlock's New Year ball and left without their wages. Captain Teller says that he recognized the man too late. Guests praised the cannoli and Miss Lila Fontaine's singing."
   },
   "epilogue": "Marco Bellini got nine new catering orders that week.",
+  "alike": [
+   "worker"
+  ],
   "crew": {
    "text": {
     "Police wish to speak with a young man and woman who served as waiters at Mr. Harlan Whitlock's New Year ball and left without their wages. Captain Teller says that he recognized the man too late. Guests praised the cannoli and Miss Lila Fontaine's singing.": "Police wish to speak with some waiters who served at Mr. Harlan Whitlock's New Year ball and left without their wages. Captain Teller says that he recognized one of them too late. Guests praised the cannoli and Miss Lila Fontaine's singing."
@@ -98161,7 +98739,9 @@
      ]
     },
     "prompt": "Swing the red lantern",
-    "hold": 3,
+    "hold": 2,
+    "timeLimit": 25,
+    "failMessage": "The train has gone through without stopping.",
     "objective": "Signal the train to stop with the red lantern",
     "train": {
      "stop": "stringtown_dance"
@@ -98859,7 +99439,10 @@
    "headline": "BANKER FOUND ON HIGHWAY IN STOCKINGED FEET",
    "body": "As the nation's banks closed by order of the President, Mr. Harlan Whitlock of Dallas was found walking beside the northern highway without shoes or luggage. The night express had been held up at Stringtown. Messenger Ezra Loomis says that he did not get a good look at the robbers."
   },
-  "epilogue": "Whitlock told a grand jury that he had been taking the bonds to a safe place, and he was not charged. Sol Adler keeps the pearls in his window with a card that says \"Not for sale\"."
+  "epilogue": "Whitlock told a grand jury that he had been taking the bonds to a safe place, and he was not charged. Sol Adler keeps the pearls in his window with a card that says \"Not for sale\".",
+  "alike": [
+   "chase"
+  ]
  },
  {
   "id": "sm_robbery_house",
@@ -99055,7 +99638,7 @@
     "type": "interact",
     "key": "watch_1",
     "prompt": "Give him the blanket",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "One of the two watchmen is asleep, and the other is worried about him. Bring them the blanket from your car",
     "music": "romance",
     "say": [
@@ -99116,7 +99699,7 @@
      ]
     },
     "prompt": "Release the brake",
-    "hold": 4,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Uncouple the boxcar and release the brake",
     "train": {
@@ -100415,7 +100998,7 @@
     "type": "interact",
     "at": "red_river_bridge",
     "prompt": "Push the crates into the Red River",
-    "hold": 3,
+    "hold": 0,
     "objective": "Take the crates to the Wellington Bridge",
     "say": [
      [
@@ -101726,7 +102309,7 @@
      "level": "drain"
     },
     "prompt": "Climb into the storm drain",
-    "hold": 2,
+    "hold": 0,
     "checkpoint": true,
     "objective": "Find the mouth of the storm drain by the river, near the Hooverville",
     "music": "tension",
@@ -101838,7 +102421,7 @@
      "layer": "inside"
     },
     "prompt": "Pry open a crate",
-    "hold": 3,
+    "hold": 0,
     "objective": "Look inside the rifle crates",
     "say": [
      [
@@ -101875,7 +102458,7 @@
      ],
      [
       "nix",
-      "Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you."
+      "Captain Teller of the police. He owes a banker so much that he's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you."
      ]
     ]
    },
@@ -102207,7 +102790,7 @@
      "layer": "inside"
     },
     "prompt": "Step on the wire",
-    "hold": 1,
+    "hold": 0,
     "objective": "Set off the alarm, and get away from the wire before they come in",
     "say": [
      [
@@ -102565,7 +103148,7 @@
      "layer": "inside"
     },
     "prompt": "Lay the open book on the inspector's papers",
-    "hold": 1.5,
+    "hold": 0,
     "objective": "Put the account book on top of the inspector's papers"
    },
    {
@@ -102860,7 +103443,10 @@
    "headline": "ARMORY CRATES HELD BRAKE DRUMS",
    "body": "The State inspector opened the rifle crates at the Dallas armory yesterday and found nine of them full of automobile scrap. Captain Roy Teller had already announced that he had solved the case. He refused to explain how he knew about it."
   },
-  "epilogue": "Jimmy Banks is home again. Captain Teller blamed a clerk for the missing rifles, and he kept his job."
+  "epilogue": "Jimmy Banks is home again. Captain Teller blamed a clerk for the missing rifles, and he kept his job.",
+  "alike": [
+   "teller"
+  ]
  },
  {
   "id": "sm_robbery_ledger",
@@ -103664,7 +104250,7 @@
      ]
     },
     "prompt": "Burn the account book",
-    "hold": 3,
+    "hold": 0,
     "objective": "Burn the account book in the old ice house",
     "checkpoint": true,
     "say": [
@@ -111909,7 +112495,7 @@
     },
     "prompt": "Put on your apron",
     "objective": "You have come to work. Put on your apron at the counter",
-    "hold": 1,
+    "hold": 0,
     "checkpoint": true,
     "remove": [
      "bank_man",
@@ -112015,7 +112601,7 @@
     "key": "laidoff",
     "prompt": "Pour his coffee",
     "objective": "Take the coffee to the man at the window table",
-    "hold": 1.2,
+    "hold": 0,
     "say": [
      [
       "marco",
@@ -112077,7 +112663,7 @@
     "key": "dunning",
     "prompt": "Pour the sergeant's coffee",
     "objective": "Take Sergeant Dunning his coffee",
-    "hold": 1.2,
+    "hold": 0,
     "say": [
      [
       "dunning",
@@ -112102,7 +112688,7 @@
     "key": "dunning",
     "prompt": "Help him dry off",
     "objective": "Say sorry to Sergeant Dunning",
-    "hold": 3,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -112976,7 +113562,7 @@
     },
     "prompt": "Leave thirty cents on the seat",
     "objective": "Bonnie wants to pay the owner for the gasoline",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "clyde",
@@ -113418,7 +114004,7 @@
     "key": "clyde_guest",
     "prompt": "Shake Clyde awake",
     "objective": "Wake Clyde",
-    "hold": 1.2,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -113883,7 +114469,7 @@
     },
     "prompt": "Put Clyde's cup away",
     "objective": "Go inside",
-    "hold": 2
+    "hold": 0
    }
   ],
   "rewards": {
@@ -114321,8 +114907,10 @@
     "type": "interact",
     "key": "jailed",
     "prompt": "Pass it through the mesh",
-    "objective": "Give Clyde the pistol",
-    "hold": 2,
+    "objective": "Give Clyde the pistol before the guard comes back",
+    "hold": 1.5,
+    "timeLimit": 25,
+    "failMessage": "The guard has come back.",
     "music": "tension"
    },
    {
@@ -115218,7 +115806,7 @@
     },
     "prompt": "Pump the gas",
     "objective": "Help your father with a customer",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "customer",
@@ -116932,7 +117520,7 @@
     "key": "priddy",
     "prompt": "Buy guitar strings",
     "objective": "Go in as a customer and find out where the safe is",
-    "hold": 1,
+    "hold": 0,
     "spawn": [
      {
       "key": "priddy",
@@ -117658,7 +118246,7 @@
     "at": "west_dallas_scrap",
     "prompt": "Throw the pistols into the metal crusher",
     "objective": "Get rid of the pistols at the scrapyard",
-    "hold": 3,
+    "hold": 0,
     "music": "sorrow",
     "spawn": [
      {
@@ -118309,7 +118897,7 @@
     "key": "post_a",
     "prompt": "Fill his glass",
     "objective": "Bring the first policeman a glass of lemonade",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "post_a",
@@ -118453,7 +119041,7 @@
     },
     "prompt": "Peg out the first line",
     "objective": "Hang up the first sheets, next to the bean field",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "post_c",
@@ -119146,7 +119734,7 @@
     },
     "prompt": "Pour it out",
     "objective": "Walk to the deputy slowly, so that he can see your hands",
-    "hold": 4,
+    "hold": 0,
     "say": [
      [
       "deputy_cobb",
@@ -120538,7 +121126,7 @@
     "key": "nance",
     "prompt": "Tie his hands",
     "objective": "Tie his hands, but not too tightly",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "nance",
@@ -120903,7 +121491,7 @@
     "key": "clerk",
     "prompt": "Ask about the red shoes",
     "objective": "Buy the red shoes in the window",
-    "hold": 1,
+    "hold": 0,
     "spawn": [
      {
       "key": "clerk",
@@ -122116,7 +122704,7 @@
     "key": "fell_boy",
     "prompt": "Hold his head up",
     "objective": "Give the boy the water",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "fell_boy",
@@ -122232,7 +122820,7 @@
     "key": "fell_boy",
     "prompt": "Fill the boy's sack",
     "objective": "Give the boy some of your cotton",
-    "hold": 3,
+    "hold": 0,
     "say": [
      [
       "fell_boy",
@@ -122741,7 +123329,7 @@
     },
     "prompt": "Throw the bottle",
     "objective": "Drive slowly past the Barrow gas station and throw the bottle into the yard",
-    "hold": 0.4,
+    "hold": 0,
     "inVehicle": true,
     "radius": 14,
     "checkpoint": true,
@@ -123121,7 +123709,7 @@
     "key": "emma",
     "prompt": "Sit with Mama",
     "objective": "Talk to your mother",
-    "hold": 1
+    "hold": 0
    },
    {
     "type": "jump",
@@ -123866,7 +124454,7 @@
     },
     "prompt": "Look under the car seat",
     "objective": "Stop behind the cotton gin and look at the car",
-    "hold": 2,
+    "hold": 0,
     "music": "sorrow"
    },
    {
@@ -123949,7 +124537,7 @@
     },
     "prompt": "Put it on the doorstep",
     "objective": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep",
-    "hold": 2,
+    "hold": 0,
     "music": "sorrow",
     "spawn": [
      {
@@ -125322,7 +125910,7 @@
     "key": "blanche",
     "prompt": "Sit down beside Blanche",
     "objective": "Blanche is sitting alone on the steps of the church",
-    "hold": 1
+    "hold": 0
    },
    {
     "type": "dialogue",
@@ -126597,7 +127185,7 @@
     },
     "prompt": "Clean the rifle",
     "objective": "Clean Clyde's new rifle at the table",
-    "hold": 3
+    "hold": 0
    },
    {
     "type": "cutscene",
@@ -126955,7 +127543,7 @@
     "key": "ring_clerk",
     "prompt": "Try on a ring",
     "objective": "Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "ring_clerk",
@@ -127691,7 +128279,7 @@
     },
     "prompt": "Set the timer",
     "objective": "Set the timer of the camera, and then run",
-    "hold": 1
+    "hold": 0
    },
    {
     "type": "goto",
@@ -131697,7 +132285,7 @@
     "key": "cory",
     "prompt": "Tie him to the tree",
     "objective": "Tie the policemen to a tree near the road",
-    "hold": 3
+    "hold": 0
    },
    {
     "type": "cutscene",
@@ -132133,7 +132721,7 @@
     "key": "blanche",
     "prompt": "Take Blanche's hand",
     "objective": "Wake up. Blanche is sitting beside the bed",
-    "hold": 2,
+    "hold": 0,
     "say": [
      [
       "blanche",
@@ -133234,7 +133822,7 @@
     },
     "prompt": "Cut the telephone wire",
     "objective": "Cut the telephone wire at the back wall",
-    "hold": 3
+    "hold": 0
    },
    {
     "type": "dialogue",
@@ -133554,6 +134142,8 @@
     "prompt": "Throw the boxes off",
     "objective": "The soldier has raised the alarm, and the car is too heavy to drive away. Throw off the last two boxes, while the others keep the soldiers back",
     "hold": 12,
+    "timeLimit": 75,
+    "failMessage": "The soldiers have reached the car.",
     "heat": 1,
     "music": "chase",
     "checkpoint": true,
@@ -133980,7 +134570,7 @@
     "key": "wd_jones",
     "prompt": "Change the bandage",
     "objective": "Change the bandage on Bonnie's leg",
-    "hold": 4,
+    "hold": 0,
     "limp": true
    },
    {
@@ -136020,7 +136610,7 @@
     "key": "feller_car",
     "prompt": "Leave two dollars on the seat",
     "objective": "Leave two dollars for the gasoline",
-    "hold": 1.5
+    "hold": 0
    },
    {
     "type": "cutscene",
@@ -136792,7 +137382,7 @@
     "key": "emma",
     "prompt": "Walk to your mother",
     "objective": "Emma is worried about Bonnie's leg. Walk to her, to show her that you can",
-    "hold": 1,
+    "hold": 0,
     "say": [
      [
       "emma",
@@ -137097,15 +137687,9 @@
     "music": "tension"
    },
    {
-    "type": "interact",
-    "at": {
-     "x": -667,
-     "z": 1347,
-     "snap": "road"
-    },
-    "prompt": "Turn off the engine",
-    "objective": "Get out and listen. Last night the dogs on this road were barking",
-    "hold": 5,
+    "type": "wait",
+    "seconds": 7,
+    "objective": "Stand still and listen. Last night the dogs on this road were barking",
     "music": null,
     "say": [
      [
@@ -137731,7 +138315,7 @@
     },
     "prompt": "Throw the liver to the dogs",
     "objective": "Two guard dogs are tied to a long wire. Give them the meat, so that they do not bark",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "kennel",
@@ -138305,20 +138889,9 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": 165,
-     "z": 1708,
-     "ref": [
-      "front",
-      "eastham_culvert",
-      -14,
-      16
-     ]
-    },
-    "prompt": "Wait, and do not move",
-    "objective": "Listen for the prisoners",
-    "hold": 6,
+    "type": "wait",
+    "seconds": 8,
+    "objective": "Stay in the ditch and listen for the prisoners",
     "say": [
      [
       "Guard",
@@ -139053,7 +139626,7 @@
     "key": "teller",
     "prompt": "Ask to change a five",
     "objective": "Ask the bank clerk to change a five-dollar bill",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "teller",
@@ -139178,7 +139751,7 @@
     "key": "bguard",
     "prompt": "Drop your purse",
     "objective": "At twelve o'clock most customers leave. Drop your purse with all the coins in it, so that the guard helps you to pick them up",
-    "hold": 3,
+    "hold": 0,
     "checkpoint": true,
     "music": "tension"
    },
@@ -139270,7 +139843,7 @@
     },
     "prompt": "Cut the telephone wire",
     "objective": "Cut the telephone wire on the back wall",
-    "hold": 2
+    "hold": 0
    },
    {
     "type": "label",
@@ -140307,7 +140880,7 @@
     "key": "hattie",
     "prompt": "Buy a month of groceries, loudly",
     "objective": "Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "hattie",
@@ -141674,7 +142247,7 @@
     },
     "prompt": "Give the rabbit some lettuce",
     "objective": "Give the rabbit some lettuce. He has been in the box since noon",
-    "hold": 3
+    "hold": 0
    }
   ],
   "rewards": {
@@ -141947,7 +142520,7 @@
     "key": "mud_ford",
     "prompt": "Fasten the cable to the bumper",
     "objective": "Fasten the cable to your car",
-    "hold": 3
+    "hold": 0
    },
    {
     "type": "cutscene",
@@ -142900,7 +143473,7 @@
     "key": "tully",
     "prompt": "Trade plates",
     "objective": "Tully has number plates from Arkansas. Put them on the car",
-    "hold": 2,
+    "hold": 0,
     "spawn": [
      {
       "key": "tully",
@@ -143803,7 +144376,7 @@
     "key": "emma",
     "prompt": "Give Mama the poem",
     "objective": "Give your mother the poem",
-    "hold": 2
+    "hold": 0
    },
    {
     "type": "dialogue",
@@ -143872,7 +144445,7 @@
     "key": "cumie",
     "prompt": "Sit with your mother",
     "objective": "Sit down with your mother",
-    "hold": 1
+    "hold": 0
    },
    {
     "type": "dialogue",
@@ -144812,7 +145385,7 @@
     "key": "fisher",
     "prompt": "Ask the man if he has caught any fish",
     "objective": "One of the strangers is standing at the bridge on your way home. Talk to him",
-    "hold": 1.5,
+    "hold": 0,
     "music": "tension",
     "checkpoint": true,
     "spawn": [
@@ -146306,7 +146879,7 @@
     "key": "tan_ford",
     "prompt": "Put a flower on the dash",
     "objective": "Put the last flower from the coffee can in the car",
-    "hold": 1
+    "hold": 0
    },
    {
     "type": "enter",
@@ -148769,7 +149342,7 @@
     },
     "prompt": "Lift the lid",
     "objective": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them",
-    "hold": 4,
+    "hold": 0,
     "say": [
      [
       "bonnie",
@@ -149364,7 +149937,7 @@
     "key": "tan_ford",
     "prompt": "Put a hand on the hood",
     "objective": "Say goodbye to the Ford",
-    "hold": 3,
+    "hold": 0,
     "music": "sorrow",
     "say": [
      [
@@ -150736,7 +151309,7 @@
     },
     "prompt": "Choose a new name",
     "objective": "You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names",
-    "hold": 3,
+    "hold": 0,
     "grade": "color",
     "teleport": {
      "x": 1480,
@@ -151868,7 +152441,7 @@
     "key": "trooper",
     "prompt": "Pour him some coffee",
     "objective": "Serve the policeman",
-    "hold": 1.2,
+    "hold": 0,
     "say": [
      [
       "trooper",

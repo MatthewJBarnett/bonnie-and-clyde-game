@@ -29,7 +29,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
     clyde: They'll find our clothes and our things in it, but no bodies. And they'll ask you about it.
    purvis_n: I won't bury somebody else under your names. I'd never do that.
 `,{with:'purvis_n'}),
-  use(B('gibsland_store',6,4),'Lift the lid','Two empty coffins are standing in the shed. Help Mr. Purvis to close them',{hold:4,say:`bonnie: You don't have to. The coffins will be empty. Nobody is going to die.
+  use(B('gibsland_store',6,4),'Lift the lid','Two empty coffins are standing in the shed. Help Mr. Purvis to close them',{hold:0,say:`bonnie: You don't have to. The coffins will be empty. Nobody is going to die.
    purvis_n: Then I can tell them, "What we found isn't fit to be seen, and the families want the coffins closed."
     purvis_n: That's true. I'll say it once, and nobody will ask again.
    purvis_n: You gave us five dollars that night, so that we could get home.
@@ -76,7 +76,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    bonnie: What shall we do on Wednesday, then?
    clyde: We'll drive to Sailes and look for Henry. Maybe Ava was wrong.`,{music:'romance'}),jump('end'),
   label('shut'),
-  use('@tan_ford','Put a hand on the hood','Say goodbye to the Ford',{hold:3,music:'sorrow',say:`clyde: I've never lived without a car. I don't know how to do that.
+  use('@tan_ford','Put a hand on the hood','Say goodbye to the Ford',{hold:0,music:'sorrow',say:`clyde: I've never lived without a car. I don't know how to do that.
    bonnie: You came to supper on foot when I asked you to. You can do it again.`}),
   jump('end'),
   label('too_late'),
@@ -172,7 +172,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
     hamer_e: Were the shoes tied?
     kern_e: Yes, they were. Why do you ask?
     hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',1,4),'amos_kern',{faction:'civilian'})]}),
-  use(R('gibsland_church',-30,3),'Choose a new name','You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names',{hold:3,grade:'color',teleport:R('gibsland_church',-32,4),music:'sorrow',onDone:{flags:{st_ford_gone:true}},say:`bonnie: Who are we now, Clyde?
+  use(R('gibsland_church',-30,3),'Choose a new name','You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names',{hold:0,grade:'color',teleport:R('gibsland_church',-32,4),music:'sorrow',onDone:{flags:{st_ford_gone:true}},say:`bonnie: Who are we now, Clyde?
    clyde: I don't know yet. We'll need new names.
    bonnie: Then for today we're nobody. And nobody is looking for us.`}),
   jump('end'),
@@ -257,7 +257,7 @@ mission(C,'st_37_two_cups','Two Cups','Another spring','st_36_red_beans_again',{
    shot('@bonnie',[.9,1.5,1.7],'@bonnie',5,`bonnie: I'm a waitress again. There are only four tables, and I like it.`,{near:'state_line_store',fov:32})],
    {music:'blues',outfit:{bonnie:'cotton_dress_old',clyde:'boiler_suit'},spawn:[ped('trooper','deputy',I('state_line_store',2,1),{name:'State trooper, on his dinner',faction:'civilian',behavior:'sit',essential:true}),ped('salesman','man_town',I('state_line_store',-1,2),{name:'Man who travels in brushes',behavior:'sit',essential:true}),ped('boy','drifter',I('state_line_store',-3,3),{name:'Boy by the window',behavior:'sit',essential:true}),q('pot2','coffee_tin',I('state_line_store',0,-2),'Coffee pot')],place:[act('bonnie',I('state_line_store',0,-1),'trooper')]}),
   st('collect',{keys:['pot2'],objective:'Three customers are waiting for breakfast. Get the coffee pot'}),
-  use('@trooper','Pour him some coffee','Serve the policeman',{hold:1.2,say:`trooper: You look like somebody I've seen in a picture, ma'am. Have you ever been in the movies?
+  use('@trooper','Pour him some coffee','Serve the policeman',{hold:0,say:`trooper: You look like somebody I've seen in a picture, ma'am. Have you ever been in the movies?
    bonnie: No, Officer. I've always been a waitress.`}),
   talk(`Radio announcer: It's thirteen years ago this week that the criminals Bonnie and Clyde were shot dead by the police in Louisiana.
    salesman: My wife's brother saw that car. He says Bonnie Parker smoked big black cigars, and that she laughed when she killed somebody.

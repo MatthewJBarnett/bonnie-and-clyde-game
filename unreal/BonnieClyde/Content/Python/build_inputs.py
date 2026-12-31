@@ -58,7 +58,7 @@ def plain(text):
     return ast.dump(tree)
 
 
-def data_files(texts, listed):
+def data_files(texts, listed, step=''):
     """Every file of Content/Data whose name stands in one of the scripts, with or without its ending. listed: all paths below Content/Data."""
     words = {w for text in texts for w in re.findall(r"""['"]([\w./-]+)['"]""", text)}
     words |= {w.rsplit('/', 1)[-1] for w in words}
@@ -68,6 +68,8 @@ def data_files(texts, listed):
         stem, _, end = name.rpartition('.')
         # A bare word counts only for the lists of the map: 'missions' or 'radio' are words of their own.
         if end in ('json', 'bcz') and (name in words or ('/World/' in path and stem in words)):
+            out.append(path)
+        elif step == 'ui' and '/UI/' in path:
             out.append(path)
     return sorted(out)
 
@@ -106,7 +108,7 @@ def key(step, read, listed, project):
     h = hashlib.sha1(art_of(step, project).encode())
     for name in sorted(texts):
         h.update((name + plain(texts[name])).encode())
-    for path in data_files(texts.values(), listed):
+    for path in data_files(texts.values(), listed, step_name(step)):
         h.update(path.encode() + hashlib.sha1(read(path) or b'').digest())
     return h.hexdigest()
 
@@ -136,6 +138,12 @@ def now(step, project):
 def there(step, project):
     made = MADE.get(step_name(step))
     return made is None or os.path.exists(os.path.join(project, 'Content', 'Generated', made))
+
+
+def imported(project):
+    """Changes when another model or person has been imported."""
+    names = glob.glob(os.path.join(project, 'Content/Generated/Art/*/DA_*.uasset')) + glob.glob(os.path.join(project, 'Content/Generated/Characters/DA_Body_*.uasset'))
+    return hashlib.sha1('\n'.join(sorted(os.path.basename(n) for n in names)).encode()).hexdigest()
 
 
 def path_of(project):

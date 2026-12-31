@@ -65,7 +65,7 @@ float ABCPhotoGame::GetView(const UBCMinigamePlayerComponent& Me) const
 
 FString ABCPhotoGame::GetHelp(bool bGamepad) const
 {
-	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click: flash powder   Click: shutter");
+	return bGamepad ? TEXT("Left stick up, down: focus   X: flash powder   A: shutter") : TEXT("Wheel or W, S: focus   Right click or Shift: flash powder   Click: shutter");
 }
 
 bool ABCPhotoGame::Setup()

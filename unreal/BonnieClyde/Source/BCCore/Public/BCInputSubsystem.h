@@ -20,6 +20,8 @@ namespace BCInput
 	inline const FName PhotoMode = TEXT("PhotoMode");
 	inline const FName PushToTalk = TEXT("PushToTalk");
 	inline const FName Ping = TEXT("Ping");
+	/** A note for the people who make the game: "Tell us what's wrong here". */
+	inline const FName TellUs = TEXT("TellUs");
 	inline const FName CameraMode = TEXT("CameraMode");
 	inline const FName SwitchCharacter = TEXT("SwitchCharacter");
 	/** Hands over the ears while it is held. */

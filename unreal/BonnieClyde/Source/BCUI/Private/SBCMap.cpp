@@ -644,7 +644,7 @@ FReply SBCMap::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEven
 		SetWaypointAt(Size * 0.5f, Size);
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Delete)
+	if (Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Delete || Key == EKeys::X)
 	{
 		if (UBCUISubsystem* UI = Owner.Get())
 		{
@@ -652,7 +652,7 @@ FReply SBCMap::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEven
 		}
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Home || Key == EKeys::Gamepad_RightThumbstick)
+	if (Key == EKeys::Home || Key == EKeys::H || Key == EKeys::Gamepad_RightThumbstick)
 	{
 		if (UBCUISubsystem* UI = Owner.Get())
 		{

@@ -646,6 +646,21 @@ void ABCPlayerController::OnLook(const FInputActionValue& Value)
 		const float Degrees = MouseSensitivity * MouseShare * BCFeel::Get(BCFeel::Mouse) * Zoom / EngineMouseScale;
 		Turn.Yaw = CountX * Degrees;
 		Turn.Pitch = CountY * Degrees * Upright;
+		// The arrow keys: slowly at first, so that a tap moves the sights by a little.
+		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+		const auto Held = [this, Keys](const TCHAR* Binding)
+		{
+			const FKey Key = Keys ? Keys->GetKey(Binding, false) : FKey();
+			return Key.IsValid() && IsInputKeyDown(Key) ? 1.f : 0.f;
+		};
+		const FVector2D Arrows(Held(TEXT("Look.Right")) - Held(TEXT("Look.Left")), Held(TEXT("Look.Up")) - Held(TEXT("Look.Down")));
+		if (!Arrows.IsZero())
+		{
+			StickHeld = FMath::Min(1.f, StickHeld + DeltaTime / 0.45f);
+			const float Speed = StickSensitivity * StickShare * BCFeel::Get(BCFeel::Stick) * FMath::Lerp(0.18f, 0.75f, StickHeld) * DeltaTime * Zoom;
+			Turn.Yaw += Arrows.X * Speed;
+			Turn.Pitch += Arrows.Y * Speed * 0.6f * Upright;
+		}
 	}
 	RotationInput += Turn;
 	if (Camera)

@@ -39,7 +39,7 @@ FString ABCDevelopGame::GetHelp(bool bGamepad) const
 	switch (State.Step)
 	{
 	case EBCDevelopStep::Lamp:
-		return bGamepad ? TEXT("X: change the lamp   A: unroll the film") : TEXT("Right click: change the lamp   Click: unroll the film");
+		return bGamepad ? TEXT("X: change the lamp   A: unroll the film") : TEXT("Right click or Shift: change the lamp   Click: unroll the film");
 	case EBCDevelopStep::Developer:
 		return bGamepad ? TEXT("Left stick left, right: rock the tray   A: into the next tray") : TEXT("A, D: rock the tray   Click: into the next tray");
 	default:

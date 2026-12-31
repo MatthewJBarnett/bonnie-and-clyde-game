@@ -292,8 +292,8 @@ void UBCMinigamePlayerComponent::ReadInput(FBCMinigameInput& Out, float DeltaTim
 	Out.bPrimary = Down(EKeys::LeftMouseButton) || Down(AcceptKey) || Down(EKeys::SpaceBar) || Down(AcceptPad) || Down(EKeys::Gamepad_RightTrigger);
 	Out.bPrimaryPressed = Pressed(EKeys::LeftMouseButton) || Pressed(AcceptKey) || Pressed(EKeys::SpaceBar) || Pressed(AcceptPad) || Pressed(EKeys::Gamepad_RightTrigger);
 	Out.bPrimaryReleased = !Out.bPrimary && (Released(EKeys::LeftMouseButton) || Released(AcceptKey) || Released(EKeys::SpaceBar) || Released(AcceptPad) || Released(EKeys::Gamepad_RightTrigger));
-	Out.bSecondary = Down(EKeys::RightMouseButton) || Down(EKeys::Gamepad_FaceButton_Left) || Down(EKeys::Gamepad_LeftTrigger);
-	Out.bSecondaryPressed = Pressed(EKeys::RightMouseButton) || Pressed(EKeys::Gamepad_FaceButton_Left) || Pressed(EKeys::Gamepad_LeftTrigger);
+	Out.bSecondary = Down(EKeys::RightMouseButton) || Down(EKeys::LeftShift) || Down(EKeys::RightShift) || Down(EKeys::Gamepad_FaceButton_Left) || Down(EKeys::Gamepad_LeftTrigger);
+	Out.bSecondaryPressed = Pressed(EKeys::RightMouseButton) || Pressed(EKeys::LeftShift) || Pressed(EKeys::RightShift) || Pressed(EKeys::Gamepad_FaceButton_Left) || Pressed(EKeys::Gamepad_LeftTrigger);
 	Out.bCancel = Down(Key(BCInput::MenuBack, false)) || Down(Key(BCInput::MenuBack, true));
 	Out.bPrevious = Pressed(Key(BCInput::MenuPrevious, false)) || Pressed(Key(BCInput::MenuPrevious, true)) || Out.Wheel < 0.f;
 	Out.bNext = Pressed(Key(BCInput::MenuNext, false)) || Pressed(Key(BCInput::MenuNext, true)) || Out.Wheel > 0.f;

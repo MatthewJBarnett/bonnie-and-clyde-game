@@ -106,7 +106,7 @@ namespace
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
-			Line(TEXT("note"), PLATFORM_MAC ? TEXT("Tell us what's wrong here (F8, or fn and F8)") : TEXT("Tell us what's wrong here (F8)"), [Weak]()
+			Line(TEXT("note"), *FString::Printf(TEXT("Tell us what's wrong here  [%s]"), *UI()->GetKeyLabel(BCInput::TellUs)), [Weak]()
 			{
 				const TSharedPtr<FBCNotes> Notes = Weak->GetNotes();
 				// The picture is of the game, not of this page.
@@ -263,7 +263,7 @@ namespace
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 12.f)
 			[
 				Words(bPad ? TEXT("Left stick: move the map.\nRight stick: zoom.\nA: put a flag where you want to go. Your friends can see it too.\nX: remove the flag.")
-					: TEXT("Drag: move the map.\nMouse wheel: zoom.\nClick: put a flag where you want to go. Your friends can see it too. Click the flag to remove it.\nHome: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
+					: TEXT("Drag: move the map.\nMouse wheel, + or -: zoom.\nClick: put a flag where you want to go. Your friends can see it too. Click the flag to remove it.\nH: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
 			];
 			Side->AddSlot().AutoHeight()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ];
 			const TSharedRef<SScrollBox> Legend = Scroll();

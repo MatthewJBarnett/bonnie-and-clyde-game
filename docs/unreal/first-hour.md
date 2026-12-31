@@ -13,7 +13,7 @@ For the first person who has the new build in their hands. Written from the code
 | 6 | Run from the police with two or three stars: once by car, once hidden in a house | they come in groups with quiet in between, never every few seconds, and keep coming until you have got away; the line under the stars helps you |
 | 7 | Let them arrest you, sit in the cell, pay, and go on | it is a scene and not a punishment; a job that was going on waits for you |
 | 8 | The bank job from Knuckles Doyle to the share, alone, the way you like | every task is clear without help; note each place where you did not know what to do |
-| 9 | The same with a friend: one stays outside. Hold the middle mouse button to say something | whoever waits outside has something to do and is paid; both see the same; nobody is lost |
+| 9 | The same with a friend: one stays outside. Hold 5 to say something | whoever waits outside has something to do and is paid; both see the same; nobody is lost |
 | 10 | Save, leave, continue the next day | same money, car, day and place; the opening does not play again |
 
 ## The Grapevine game, alone

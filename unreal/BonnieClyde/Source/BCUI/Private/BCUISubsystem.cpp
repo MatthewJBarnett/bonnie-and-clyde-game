@@ -367,6 +367,7 @@ void UBCUISubsystem::BindInput(APlayerController* Controller)
 	Input->BindAction(Keys->GetAction(BCInput::Map), ETriggerEvent::Started, this, &UBCUISubsystem::OnMapKey);
 	Input->BindAction(Keys->GetAction(BCInput::Journal), ETriggerEvent::Started, this, &UBCUISubsystem::OnJournalKey);
 	Input->BindAction(Keys->GetAction(BCInput::PhotoMode), ETriggerEvent::Started, this, &UBCUISubsystem::OnPhotoKey);
+	Input->BindAction(Keys->GetAction(BCInput::TellUs), ETriggerEvent::Started, this, &UBCUISubsystem::OnTellKey);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingStart);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Completed, this, &UBCUISubsystem::OnPingStop);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Canceled, this, &UBCUISubsystem::OnPingStop);
@@ -416,6 +417,15 @@ void UBCUISubsystem::OnJournalKey()
 	if (CanUseGameKeys())
 	{
 		OpenPage(EBCUIPage::Journal);
+	}
+}
+
+void UBCUISubsystem::OnTellKey()
+{
+	// Also in a scene. On a page the letter belongs to whoever types; there F8 and the pause page do the same.
+	if (Notes.IsValid() && Pages.IsEmpty() && bTitleDone)
+	{
+		Notes->Begin();
 	}
 }
 
@@ -1503,7 +1513,7 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
 		{ EKeys::LeftMouseButton, TEXT("Left click") }, { EKeys::RightMouseButton, TEXT("Right click") }, { EKeys::MiddleMouseButton, TEXT("Middle click") }, { EKeys::Mouse2D, TEXT("Mouse") },
 		{ EKeys::MouseScrollUp, TEXT("Wheel up") }, { EKeys::MouseScrollDown, TEXT("Wheel down") }, { EKeys::Escape, TEXT("Esc") }, { EKeys::SpaceBar, TEXT("Space") },
-		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::LeftAlt, TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, TEXT("Backspace") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
+		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::RightShift, TEXT("Right Shift") }, { EKeys::Enter, PLATFORM_MAC ? TEXT("Return") : TEXT("Enter") }, { EKeys::LeftAlt, PLATFORM_MAC ? TEXT("Option") : TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, PLATFORM_MAC ? TEXT("Delete") : TEXT("Backspace") }, { EKeys::Comma, TEXT(",") }, { EKeys::Period, TEXT(".") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
 		{ EKeys::Up, TEXT("\u2191") }, { EKeys::Down, TEXT("\u2193") }, { EKeys::Left, TEXT("\u2190") }, { EKeys::Right, TEXT("\u2192") } };
 	if (const FString* Found = Short.Find(Key))
 	{

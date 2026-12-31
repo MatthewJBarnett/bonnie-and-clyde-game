@@ -122,6 +122,16 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 	}
 
+	if (!bWanted && First.Played > 100.f && Teach(TEXT("tell_us"), TEXT("Something wrong, or something that bothers you? Press {TellUs} and tell us in a few words. It stays on this computer.")))
+	{
+		return;
+	}
+	if (PLATFORM_MAC && !bGamepad && !Hud.bHolstered && UBCUISettings::Get()->WasHintSeen(TEXT("gun"))
+		&& Teach(TEXT("trackpad"), TEXT("On a trackpad, click with two fingers to aim. Without one, {Aim.Key} aims, {Fire.Key} shoots and the arrow keys look around. In the settings under Controls, Aim can stay on after one press.")))
+	{
+		return;
+	}
+
 	// ---- what one can do
 	if (Hud.bDriving)
 	{

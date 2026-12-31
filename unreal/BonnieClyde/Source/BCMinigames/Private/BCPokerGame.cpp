@@ -47,7 +47,7 @@ FString ABCPokerGame::GetHelp(bool bGamepad) const
 {
 	if (State.Stage == EBCPokerStage::Draw)
 	{
-		return bGamepad ? TEXT("Left stick: choose a card   A: discard or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: discard or keep   Right click: done");
+		return bGamepad ? TEXT("Left stick: choose a card   A: discard or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: discard or keep   Right click or Shift: done");
 	}
 	return bGamepad ? TEXT("Left stick: choose   A: do it") : TEXT("A, D or wheel: choose   Click: do it");
 }

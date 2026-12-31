@@ -1,5 +1,6 @@
 #include "BCMindSubsystem.h"
 
+#include "BCTestMap.h"
 #include "BCCsv.h"
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
@@ -199,7 +200,8 @@ void UBCMindSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	const double Now = Hours();
-	if (Now > Core.GetNow())
+	// Not in the small game: robberies, arrests, grudges and people who move away, all out of sight, and the police may blame the players for them.
+	if (Now > Core.GetNow() && !BCTestMap::IsTownGame(GetWorld()))
 	{
 		if (const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>())
 		{
@@ -365,6 +367,11 @@ FVector UBCMindSubsystem::PlacePosition(int32 Place) const
 
 bool UBCMindSubsystem::IsHeld(FName Place) const
 {
+	if (BCTestMap::IsTownGame(GetWorld()) && Place.ToString().StartsWith(TEXT("grapevine")))
+	{
+		// The small game has one bank and one store. Nobody else empties and shuts them before the players come.
+		return true;
+	}
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
 	if (Missions && (Missions->HoldsPlace(Place) || Missions->WantsRobbery(Place)))
 	{

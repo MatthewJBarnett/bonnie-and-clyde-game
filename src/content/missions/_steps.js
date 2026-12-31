@@ -60,7 +60,8 @@ export const STEPS={
   // He waits on the south-west corner of Main Street and Dooley Street, in the morning sun, and looks east. The bank is across Main Street from there, as he says.
   town:{title:'The Grapevine bank',epilogue:'',info:{minutes:8,pays:'about $390'},giver:{name:'Knuckles Doyle',preset:'gangster',location:{x:-694.7,z:76},resident:'knuckles_doyle',heading:1.81},stages:({S,F,B,label,without})=>{
    const look=S('Go to the *bank*'),rob=S('Get the *money*'),share=S('Bring *Knuckles* his share');
-   const here=['frye','askew','abner','loomis'],free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
+   const here=['frye','askew','loomis'], // Mr. Hobbs stays behind his counter
+    free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
    // Nobody has heard of the lunch pail in this job, so nobody speaks of it: the money is in the drawers.
    // No question and no page. Whoever draws a gun in the bank before the job asks for it is at the money at once (gun). As examiners and by night: only in the big game.
    const talk=without(S('Listen to *Knuckles*'),'So look at the bank first.');

@@ -19,6 +19,8 @@ Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy 
 | Speed, damage of the car | nothing; smoke and sound say it | | none |
 | Help box | top left | once in a game for each thing, five seconds | at most ten |
 | Subtitles | above the goal, the goal hides | while somebody speaks | what is said; name only when one cannot see who speaks |
+| Down, with a friend near | the ring of the twenty seconds and "Hold E Give up"; nothing else, no map | until helped up | three |
+| Dead | "YOU DIED", dark after a second and a half; nothing else | three seconds, then in front of City Drug | two |
 | Friends | name over the head, small arrow at the edge | with friends | name |
 
 **Never**: two sentences; a list of keys; a sentence that tells where or how; titles over things ("OBJECTIVE", "HEALTH"); the place, date or weather; explanations; percentages; more than one button; more than three pieces of text at once; anything in the middle of the picture except dot and button.

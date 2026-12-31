@@ -262,7 +262,8 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 		OffDuty(Unit, Time);
 		return;
 	}
-	if (!Target->bSeen)
+	// Whoever has the hands up is told on: nobody searches for them behind the next car.
+	if (!Target->bSeen && (!Target->bGaveUp || Unit.State == EBCUnitState::Hold || Unit.State == EBCUnitState::Stakeout))
 	{
 		if (Unit.State == EBCUnitState::Hold || Unit.State == EBCUnitState::Stakeout)
 		{
@@ -411,7 +412,8 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 	{
 		Combatant->SetHolstered(Target.bGaveUp && Metres < 4.0);
 	}
-	const double Reach = Ride ? 2.8 : 2.0;
+	// A car or a fence between them for so long: then from the other side of it, before everybody stands there for good.
+	const double Reach = Ride ? 2.8 : Target.bGaveUp && Target.bSeen && Time - Target.GaveUpAt > 12.0 ? 5.0 : 2.0;
 	// On foot they come close enough to take hold of them, see BCPair::Arrest. Whoever cannot get there arrests from where they are, as before.
 	const double Near = Ride ? Reach : 1.2;
 	if (!Ride && Metres < 14.0 && Time - Target.ArrestTouched < 1.5 && Target.Captor.IsValid() && Target.Captor.Get() != Pawn.Get())

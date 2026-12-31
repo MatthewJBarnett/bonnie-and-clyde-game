@@ -16,6 +16,8 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -746,12 +748,25 @@ namespace BCInteractorLocal
 		});
 	}
 
+	/** To talk to somebody (the first in the list of BCInteractionSubsystem), or to give them something. */
+	bool IsSmallTalk(const FBCInteractOption& Option)
+	{
+		return Option.Action == TEXT("person") && (Option.Payload == 0 || Option.Clip == TEXT("give"));
+	}
+
 	/** What has nothing to do with the money or the way out: during a hold-up it has no button. */
 	bool IsAsideOfRobbery(const FBCInteractOption& Option)
 	{
-		// Of a person: to talk (the first in the list of BCInteractionSubsystem) and to give.
 		static const TSet<FName> Aside = { TEXT("take_weapon"), TEXT("eco_shop"), TEXT("eco_give"), TEXT("eco_news"), TEXT("eco_sleep"), TEXT("eco_house"), TEXT("sit"), TEXT("use_mark"), TEXT("minigame.sit"), TEXT("film_look"), TEXT("film_off") };
-		return Aside.Contains(Option.Action) || (Option.Action == TEXT("person") && (Option.Payload == 0 || Option.Clip == TEXT("give")));
+		return Aside.Contains(Option.Action) || IsSmallTalk(Option);
+	}
+
+	/** With the police after them, or a gun in the hand, nobody answers calmly. What a job has to say is another action and stays. */
+	bool IsFrightening(const UWorld* World, const APlayerState* Player, const APawn* Person)
+	{
+		const IBCLawInterface* Law = IBCLawInterface::Get(World);
+		const IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Person);
+		return (Law && Player && Law->GetHeat(Player) >= 1.f) || (Hands && !Hands->IsHolstered() && !Hands->GetEquipped().IsNone() && Hands->GetEquipped() != TEXT("fists"));
 	}
 }
 
@@ -831,6 +846,7 @@ void UBCInteractorComponent::Scan()
 
 		const bool bOneAction = BCTestMap::IsTownGame(GetWorld());
 		const bool bRobs = bOneAction && BCInteractorLocal::IsRobbing(GetWorld(), Controller->PlayerState, Person);
+		const bool bFrightens = bOneAction && BCInteractorLocal::IsFrightening(GetWorld(), Controller->PlayerState, Person);
 		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
@@ -850,6 +866,14 @@ void UBCInteractorComponent::Scan()
 			if (bRobs)
 			{
 				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsAsideOfRobbery(Option); });
+				if (Options.IsEmpty())
+				{
+					continue;
+				}
+			}
+			if (bFrightens)
+			{
+				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsSmallTalk(Option); });
 				if (Options.IsEmpty())
 				{
 					continue;

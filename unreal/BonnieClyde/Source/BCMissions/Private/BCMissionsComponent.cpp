@@ -1284,7 +1284,7 @@ bool UBCMissionsComponent::IsStillHere(const FBCMissionDef& Def) const
 bool UBCMissionsComponent::IsMissionHour(const FBCMissionDef& Def) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	if (State && BCTestMap::IsTownGame(GetWorld()) && (Def.Id == BCTestMap::GetSliceMission(GetWorld()) || BCTestMap::IsOfferedHere(GetWorld(), Def.Id)) && State->Hour >= 5.5f && State->Hour < 17.f)
+	if (State && BCTestMap::IsTownGame(GetWorld()) && (Def.Id == BCTestMap::GetSliceMission(GetWorld()) || BCTestMap::IsOfferedHere(GetWorld(), Def.Id)) && State->Hour >= 5.5f && State->Hour < 19.f)
 	{
 		// The jobs of the small game: whoever looks round first is not sent away for them. A minute is an hour here.
 		return true;
@@ -1674,7 +1674,7 @@ void UBCMissionsComponent::UpdateOffers()
 			// The dead do not take their matter with them: whoever has come after them knows of it. The story waits for nobody.
 			const IBCRippleInterface* Ripples = IBCRippleInterface::Get(this);
 			FBCStandIn Heir;
-			const bool bGone = !Def->bStory && Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident) && !(Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere);
+			const bool bGone = !Def->bStory && Life && !Def->GiverResident.IsNone() && Life->IsResidentDead(Def->GiverResident) && !(!BCTestMap::IsTownGame(GetWorld()) && Ripples && Ripples->GetStandIn(Def->GiverResident, Heir) && Heir.bHere);
 			if (Busy.Contains(Who) || bGone)
 			{
 				continue;

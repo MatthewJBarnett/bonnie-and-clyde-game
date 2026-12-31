@@ -2384,25 +2384,6 @@
        "essential": true
       },
       {
-       "key": "abner",
-       "type": "ped",
-       "preset": "man_town",
-       "at": {
-        "x": -661,
-        "z": 44,
-        "ref": [
-         "front",
-         "grapevine_store",
-         1,
-         2
-        ]
-       },
-       "behavior": "idle",
-       "name": "Abner Hobbs",
-       "resident": "abner_hobbs",
-       "essential": true
-      },
-      {
        "key": "loomis",
        "type": "ped",
        "preset": "woman_town",

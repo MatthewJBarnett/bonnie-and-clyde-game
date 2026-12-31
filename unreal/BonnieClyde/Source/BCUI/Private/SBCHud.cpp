@@ -109,7 +109,8 @@ EVisibility SBCHud::GetMapVisibility() const
 		return EVisibility::Collapsed;
 	}
 	const FBCHudData& Hud = UI->GetHud();
-	return Hud.bPlaying && !Hud.bHidden && Hud.Letterbox <= 0.f && UI->GetSetting(TEXT("hud.map"), 1.f) > 0.5f ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
+	const bool bUp = Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead;
+	return Hud.bPlaying && bUp && !Hud.bHidden && Hud.Letterbox <= 0.f && UI->GetSetting(TEXT("hud.map"), 1.f) > 0.5f ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
 }
 
 void SBCInstruments::Construct(const FArguments& Args, UBCUISubsystem& InOwner)
@@ -138,18 +139,26 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	if (Hud.bPlaying && !Hud.bHidden && Hud.Letterbox < 0.5f)
 	{
 		PaintHurt(P, Size);
-		PaintStrip(P, Size);
-		if (!Hud.bWheel)
+		if (Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead)
 		{
-			PaintReticle(P, Size);
+			// One thing: how long a friend still has, or that it is over. No goal, no mark, no compass and no money beside it.
+			PaintBody(P, Size);
 		}
-		PaintBody(P, Size);
-		PaintCorner(P, Size);
-		PaintGoal(P, Size);
-		PaintButton(P, Size);
-		// Over the instruments: the way to go is never hidden.
-		PaintSigns(P, Size);
-		PaintHelp(P, Size);
+		else
+		{
+			PaintStrip(P, Size);
+			if (!Hud.bWheel)
+			{
+				PaintReticle(P, Size);
+			}
+			PaintBody(P, Size);
+			PaintCorner(P, Size);
+			PaintGoal(P, Size);
+			PaintButton(P, Size);
+			// Over the instruments: the way to go is never hidden.
+			PaintSigns(P, Size);
+			PaintHelp(P, Size);
+		}
 	}
 	if (Hud.Letterbox > 0.f)
 	{
@@ -411,8 +420,11 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	const bool bAir = Hud.Breath < 0.99f;
 	const float Full = FMath::Clamp(bAir ? Hud.Breath : Hud.Health, 0.f, 1.f);
 	const FVector2f Foot(MapLeft, Size.Y - UnderMap + 8.f);
-	P.Box(Foot, FVector2f(MapSize.X, 10.f), FLinearColor(0.f, 0.f, 0.f, 0.55f));
-	P.Box(Foot, FVector2f(MapSize.X * Full, 10.f), bAir ? FLinearColor(0.10f, 0.42f, 0.80f) : Full < 0.35f ? EnemyRed : FLinearColor(0.16f, 0.51f, 0.12f));
+	if (Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead)
+	{
+		P.Box(Foot, FVector2f(MapSize.X, 10.f), FLinearColor(0.f, 0.f, 0.f, 0.55f));
+		P.Box(Foot, FVector2f(MapSize.X * Full, 10.f), bAir ? FLinearColor(0.10f, 0.42f, 0.80f) : Full < 0.35f ? EnemyRed : FLinearColor(0.16f, 0.51f, 0.12f));
+	}
 
 	const auto Word = [&](const FString& Text, const FLinearColor& Colour)
 	{
@@ -799,6 +811,11 @@ void SBCInstruments::PaintSubtitles(FBCPainter& P, const FVector2f& Size) const
 		return;
 	}
 	const FBCHudData& Hud = Owner->GetHud();
+	if (Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead)
+	{
+		// What the street says is still heard. Whoever lies there has one thing to look at.
+		return;
+	}
 	const float Scale = Owner->GetSetting(TEXT("subtitles.letters"), 1.f) < 0.5f ? 0.9f : Owner->GetSetting(TEXT("subtitles.letters"), 1.f) < 1.5f ? 1.1f : 1.5f;
 	const float Back = Owner->GetSetting(TEXT("subtitles.back"), 60.f) / 100.f;
 	const bool bNames = Owner->GetSetting(TEXT("subtitles.speaker"), 1.f) > 0.5f;

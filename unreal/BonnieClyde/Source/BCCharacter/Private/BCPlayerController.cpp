@@ -852,7 +852,7 @@ void ABCPlayerController::UpdateFade()
 		bFaded = bWant;
 		if (bWant)
 		{
-			PlayerCameraManager->StartCameraFade(0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.15f : bJail ? 0.4f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
+			PlayerCameraManager->StartCameraFade(0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.15f : bJail ? 0.4f : BCTestMap::IsTownGame(GetWorld()) ? 1.5f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
 		}
 		else
 		{

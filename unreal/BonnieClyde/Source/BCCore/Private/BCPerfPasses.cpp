@@ -126,6 +126,7 @@ namespace BCPerfPasses
 		{ TEXT("next 2: grass shadows only within 30 m"), TEXT("bc.GroundCover.ShadowDistance=30"), 3.0 },
 		{ TEXT("next 3: grass shadows from 60 cm height"), TEXT("bc.GroundCover.ShadowHeight=60"), 3.0 },
 		{ TEXT("next 4: grass to 80 m"), TEXT("bc.GroundCover.Distance=80"), 4.0 },
+		{ TEXT("next 4b: low plants as far as the tall ones"), TEXT("bc.GroundCover.LowDistance=0"), 4.0 },
 		{ TEXT("next 5: no glass, people, grass in coarse pages"), TEXT("r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0") },
 		{ TEXT("next 6: no shadows of tiny things"), TEXT("r.Shadow.RadiusThreshold=0.03") },
 		{ TEXT("next 7: people one level simpler"), TEXT("r.SkeletalMeshLODBias=1") },

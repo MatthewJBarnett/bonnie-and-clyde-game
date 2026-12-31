@@ -1,6 +1,7 @@
 // Where the residents are: their day, their ways through the map, and the one body each of them has while a player is near.
 
 #include "BCCarYears.h"
+#include "BCTestMap.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLegendBook.h"
@@ -146,6 +147,12 @@ void UBCLifeSubsystem::Plan(FBCResidentState& Resident, bool bJump)
 			At = Where;
 			Do = What;
 		}
+	}
+	if (Hour >= 6.f && Hour < 21.f && BCTestMap::IsTownGame(GetWorld()) && Life.Work.GetId() == TEXT("grapevine_store"))
+	{
+		// The small game begins on a Monday at nine, when he would talk in the bank until ten: whoever goes to the store finds him there.
+		At = AtWork;
+		Do = TEXT("serve");
 	}
 	if (Do == DoSleep && Resident.AwakeUntil > Time)
 	{

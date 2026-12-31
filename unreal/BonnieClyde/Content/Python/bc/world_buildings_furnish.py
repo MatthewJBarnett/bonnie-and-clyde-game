@@ -24,7 +24,7 @@ ITEMS = {
     'roulette_table': (2.58, 1.22, 1.0, 1),
     # home
     'stove_kitchen': (1.32, 0.81, 2.66, 1), 'stove_pot': (0.6, 0.6, 1.0, 1), 'icebox': (0.77, 0.59, 1.26, 1), 'sink_kitchen': (1.27, 0.57, 1.08, 1), 'cupboard': (1.23, 0.74, 1.8, 1), 'table_kitchen': (1.42, 0.85, 0.76, 1), 'bed_double': (1.57, 2.15, 1.25, 1),
-    'bed_single': (0.95, 2.0, 1.05, 1), 'cot': (0.78, 1.96, 0.57, 1), 'bunk_double': (0.95, 2.0, 1.8, 1), 'mattress_floor': (1.0, 1.9, 0.2, 1), 'dresser': (1.15, 0.55, 1.68, 1), 'wardrobe': (1.3, 0.69, 2.01, 1), 'nightstand': (0.5, 0.43, 0.85, 1),
+    'bed_single': (1.54, 2.08, 1.43, 1), 'cot': (0.78, 1.96, 0.57, 1), 'bunk_double': (0.95, 2.0, 1.8, 1), 'mattress_floor': (1.0, 1.9, 0.2, 1), 'dresser': (1.15, 0.55, 1.68, 1), 'wardrobe': (1.3, 0.69, 2.01, 1), 'nightstand': (0.5, 0.43, 0.85, 1),
     'washstand': (0.64, 0.51, 0.91, 1), 'sofa': (2.03, 0.94, 0.95, 1), 'armchair': (0.95, 0.94, 0.95, 1), 'rocking_chair': (0.61, 0.94, 1.17, 1), 'radio_cabinet': (0.73, 0.41, 1.16, 1), 'side_table': (0.5, 0.5, 0.65, 1), 'fireplace': (1.92, 0.75, 1.54, 1),
     'rug': (2.4, 1.7, 0.02, 0), 'picture_frame': (0.5, 0.04, 0.6, 0), 'mirror_wall': (0.5, 0.04, 0.7, 0), 'calendar_wall': (0.26, 0.02, 0.39, 0), 'bathtub': (0.81, 1.6, 0.63, 1), 'toilet': (0.7, 0.66, 2.12, 1), 'sink_bath': (0.64, 0.51, 0.91, 1),
     'lamp_table': (0.35, 0.35, 0.55, 0), 'lamp_floor': (0.4, 0.4, 1.7, 1), 'lamp_oil': (0.18, 0.18, 0.4, 0), 'clutter_kitchen': (0.6, 0.4, 0.3, 0), 'clutter_papers': (0.5, 0.35, 0.12, 0), 'clutter_bottles': (0.4, 0.3, 0.3, 0),
@@ -151,7 +151,7 @@ class Furnisher:
                 continue
             x, y = self._at(side, u, gap + d / 2)
             box = self._box(x, y, w, d, FACING[side])
-            if not self._free(box):
+            if not self._free(box) or w > 0 and any(i['z'] < 0.1 and not i.get('b') and i['n'].startswith('chair') and box[0] - 0.24 < i['x'] < box[2] + 0.24 and box[1] - 0.24 < i['y'] < box[3] + 0.24 for i in self.items):
                 continue
             if front:
                 fx, fy = self._at(side, u, gap + d + front / 2)
@@ -202,6 +202,16 @@ class Furnisher:
         a = math.radians(base['r'])
         return base['x'] + math.cos(a) * out - math.sin(a) * along, base['y'] + math.sin(a) * out + math.cos(a) * along
 
+    def swept(self, side, u, w):
+        """Does a door in the wall round the corner open against this piece of wall?"""
+        edge = {'f': self.room.x1, 'b': self.room.x0, 'l': self.room.y0, 'r': self.room.y1}[side]
+        for d in self.plan.doors:
+            if self.room.id in (d['a'], d['b']) and d['axis'] == ('x' if side in 'fb' else 'y'):
+                across, along = (d['x'], d['y']) if side in 'fb' else (d['y'], d['x'])
+                if abs(abs(across - edge) - d['w'] / 2) < 0.3 and abs(along - u) < d['w'] + w / 2 + 0.05:
+                    return True
+        return False
+
     def hang(self, side, name, z=1.4, at=None):
         w, _, h, _ = ITEMS[name]
         lo, hi = self._length(side)
@@ -223,6 +233,8 @@ class Furnisher:
             u = want + (1 if i % 2 else -1) * ((i + 1) // 2) * 0.15
             if lo <= u <= hi and not any(abs(u - v) < (w + q) / 2 + 0.05 for v, q in spans):
                 x, y = self._at(side, u, 0.01)
+                if self.swept(side, u, w):
+                    continue
                 self.hung.append((side, u, w, z, z + h))
                 return self.add(name, x, y, z, FACING[side], block=0)
         return None

@@ -212,7 +212,7 @@ def lived_in(data, clear_doors):
                 if rnd.random() < chance * thick and free(side, u, 0.6):
                     name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS_OF.get(b.lot['town'], WEEDS))
                     # Leaves may touch the wall and no more; the foundation stands out a little.
-                    off = across + (1.03 * HALF.get(name, 0.4) if name not in FLAT else HALF.get(name, 0.9)) + rnd.uniform(0.1, 0.3)
+                    off = across + (1.03 * HALF.get(name, 0.4) if name not in FLAT else HALF.get(name, 0.9)) + rnd.uniform(0.17, 0.37)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
                     turn = rnd.uniform(0, 360)
                     if side == 'f' and not home and not b.spec.get('boarded') and b.lot['town'] in SETTLED:
@@ -442,7 +442,7 @@ def dress(data):
             side = side_of[e['id']]
             last = first = None
             # In Grapevine not at the very corner: whoever begins a game had a pole before their nose.
-            for x, y, z, dx, dy in walk(e['pts'], pole, 16.0 if town == 'grapevine' and e['main'] else 7.0):
+            for x, y, z, dx, dy in walk(e['pts'], pole, 24.0 if town == 'grapevine' and e['main'] else 7.0):
                 nx, ny = -dy * side, dx * side
                 spot = kerb + (0.0 if e['walk'] else 0.5)
                 p = None

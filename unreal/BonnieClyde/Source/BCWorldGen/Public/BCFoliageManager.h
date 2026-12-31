@@ -117,6 +117,8 @@ private:
 	struct FGroundBatch
 	{
 		int32 Mesh = INDEX_NONE;
+		/** Stands in rows on a field. */
+		bool bCrop = false;
 		/** In random order, so that any first part of it is an even, thinner cover. */
 		TArray<FTransform> Transforms;
 	};
@@ -130,9 +132,9 @@ private:
 		float ShadowFrom = -1.f;
 		TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Components;
 		TArray<int32> Shown;
-		/** Share of the plants that is wanted, and that is there. */
-		float Wanted = 0.f;
-		float Built = 0.f;
+		/** Share of the plants that is wanted, and that is there: low plants, tall ones, crops. */
+		float Wanted[3] = { 0.f, 0.f, 0.f };
+		float Built[3] = { 0.f, 0.f, 0.f };
 		bool bReady = false;
 	};
 
@@ -140,6 +142,15 @@ private:
 	struct FGroundPalette
 	{
 		TArray<TArray<TArray<int32>>> Items;
+	};
+
+	/** Plants of the ground that came while somebody may be looking. They start small and grow to their size. */
+	struct FSprout
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Component;
+		int32 First = 0;
+		TArray<FTransform> Full;
+		double Born = 0.0;
 	};
 
 	struct FTopple
@@ -213,6 +224,14 @@ private:
 	double CellSize = 4000.0;
 	/** Squares of grass in reach that nobody works on yet. */
 	int32 GroundMissing = 0;
+	TArray<FSprout> Sprouts;
+	uint32 SproutTurn = 0;
+	/** Where the cameras were at the last update, and how fast they go: grass is made for where one will be. */
+	TArray<FVector> GroundCameras;
+	TArray<FVector> GroundSpeeds;
+	double GroundTime = 0.0;
+	void GrowSprouts();
+	void DropSprouts(const UInstancedStaticMeshComponent* Component);
 	float SinceSweep = 0.f;
 	float SinceEdge = 0.f;
 };

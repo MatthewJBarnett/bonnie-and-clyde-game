@@ -28,6 +28,10 @@ namespace
 	TAutoConsoleVariable<int32> CVarNoPop(TEXT("bc.NoPop.Grass"), 1, TEXT("1: all grass within 75 m is there and moves. 0: it fills up from the edge to a third of the distance, and is still beyond 50 m."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarGrassSteps(TEXT("bc.NoPop.GrassSteps"), 20, TEXT("In how many steps a square of grass beyond 75 m fills up while one comes near. 5: as before, a fifth of the plants at once."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarGroundDensity(TEXT("bc.GroundCover.Density"), 1.f, TEXT("Share of the grass, crops and litter that is made, 0 to 1. foliage.DensityScale is applied on top."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarLowDistance(TEXT("bc.GroundCover.LowDistance"), 0.f, TEXT("Metres round the camera that grow plants under 35 cm; further away nobody sees them. 0: as far as bc.GroundCover.Distance."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarTallShare(TEXT("bc.GroundCover.TallShare"), 1.f, TEXT("Plants over 35 cm, as a share of bc.GroundCover.Density. Few, but far out, instead of many that fill up in front of the player. Below 1 crops keep the full density and the distance of low plants: a thin field looks bare."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarGrow(TEXT("bc.NoPop.GrassGrow"), 0.f, TEXT("Seconds in which new grass closer than 75 m grows out of the ground; try 1.2. 0: it is there at once. Not yet seen on a screen, so off."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarAhead(TEXT("bc.NoPop.GrassAhead"), 1.f, TEXT("Seconds that grass is made ahead of a moving camera, at most 25 m. 0: round the camera."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarShadowHeight(TEXT("bc.GroundCover.ShadowHeight"), 35.f, TEXT("Centimetres a plant of the ground must stand up to cast a shadow."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarShadowDistance(TEXT("bc.GroundCover.ShadowDistance"), 300.f, TEXT("Metres round the camera within which grass and crops cast shadows."), ECVF_Scalability);
 	TAutoConsoleVariable<float> CVarGroundCell(TEXT("bc.GroundCover.Cell"), 40.f, TEXT("Side of a square of grass in metres, 20 to 80. Each square has one component for each kind of plant: on a prairie about 2,600 with 20 m and 1,000 with 40."), ECVF_Default);
@@ -39,6 +43,11 @@ namespace
 	constexpr double SolidReach = 13000.0;
 	constexpr double SolidDrop = 17000.0;
 	constexpr int32 MostFelled = 800;
+	/** Centimetres that divide low plants from tall ones. */
+	constexpr float LowPlant = 35.f;
+	constexpr int32 MostSprouts = 32;
+	/** The last step makes the drawn things of a component anew: no more than these in one frame. */
+	constexpr int32 MostGrown = 4;
 
 	float FoliageSmooth(float Low, float High, float Value)
 	{
@@ -1026,6 +1035,8 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 {
 	TArray<TArray<FTransform>> ByMesh;
 	ByMesh.SetNum(MeshCount);
+	TArray<bool> Crops;
+	Crops.Init(false, MeshCount);
 	const double MinX = Key.X * Side;
 	const double MinY = Key.Y * Side;
 
@@ -1094,7 +1105,9 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 				const double LeanWay = Random.FRand() * 2.0 * UE_DOUBLE_PI;
 				const FQuat Rotation = FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector(FMath::Cos(LeanWay), FMath::Sin(LeanWay), 0.0), Lean) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
 				const float Scale = Random.FRandRange(Item.MinScale, Item.MaxScale);
-				ByMesh[Choices[Random.RandRange(0, Choices.Num() - 1)]].Emplace(Rotation, FVector(X, Y, Z - (bInRow ? 2.0 : 1.0)), FVector(Scale));
+				const int32 Chosen = Choices[Random.RandRange(0, Choices.Num() - 1)];
+				Crops[Chosen] = Crops[Chosen] || bInRow;
+				ByMesh[Chosen].Emplace(Rotation, FVector(X, Y, Z - (bInRow ? 2.0 : 1.0)), FVector(Scale));
 			};
 
 			if (Item.Rows > 0.f)
@@ -1144,6 +1157,7 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 		}
 		FGroundBatch& Batch = Result->AddDefaulted_GetRef();
 		Batch.Mesh = Mesh;
+		Batch.bCrop = Crops[Mesh];
 		Batch.Transforms = MoveTemp(ByMesh[Mesh]);
 		for (int32 Index = Batch.Transforms.Num() - 1; Index > 0; --Index)
 		{
@@ -1185,15 +1199,49 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 	{
 		return;
 	}
-	const double Steps = FMath::Clamp(CVarGrassSteps.GetValueOnGameThread(), 2, 50);
-	const auto Share = [Density, Radius, Steps, this](double Distance)
+	const double Now = GetWorld()->GetTimeSeconds();
+	const double Start = FPlatformTime::Seconds();
+	GrowSprouts();
+
+	// The point the grass is made for lies ahead of a moving camera, so that it is there before one is.
+	const double Passed = Now - GroundTime;
+	if (GroundCameras.Num() != Cameras.Num())
 	{
+		GroundCameras = Cameras;
+		GroundSpeeds.Init(FVector::ZeroVector, Cameras.Num());
+	}
+	TArray<FVector> Ahead = Cameras;
+	for (int32 Index = 0; Index < Cameras.Num(); ++Index)
+	{
+		if (Passed > 1.e-3)
+		{
+			const FVector Speed = (Cameras[Index] - GroundCameras[Index]) / Passed;
+			// Faster than any car: a cut of the camera or a journey by map.
+			GroundSpeeds[Index] = Speed.SizeSquared() > FMath::Square(7000.0) ? FVector::ZeroVector : FMath::Lerp(GroundSpeeds[Index], Speed, FMath::Min(1.0, Passed * 3.0));
+		}
+		const FVector Way = GroundSpeeds[Index] * FMath::Clamp(CVarAhead.GetValueOnGameThread(), 0.f, 3.f);
+		Ahead[Index] += FVector(Way.X, Way.Y, 0.0).GetClampedToMaxSize(2500.0);
+	}
+	GroundCameras = Cameras;
+	GroundTime = Now;
+
+	const double Steps = FMath::Clamp(CVarGrassSteps.GetValueOnGameThread(), 2, 50);
+	const double LowDistance = CVarLowDistance.GetValueOnGameThread() * 100.0;
+	const double LowRadius = LowDistance > 0.0 ? FMath::Min(LowDistance, Radius) : Radius;
+	const float TallShare = FMath::Clamp(CVarTallShare.GetValueOnGameThread(), 0.f, 1.f);
+	// Low plants, tall ones, crops.
+	const double Radii[3] = { LowRadius, Radius, TallShare < 0.99f ? LowRadius : Radius };
+	const float Densities[3] = { Density, Density * TallShare, Density };
+	const auto Share = [&Densities, &Radii, Steps, this](double Distance, int32 Kind)
+	{
+		const float Most = Densities[Kind];
+		const double Far = Radii[Kind];
 		// In steps, each too small to be seen as a square of forty metres that fills up; a tenth where they come up at the edge. A quarter of the square is
 		// added to the distance of its nearest corner, or large squares would hold a third more plants than small ones.
 		const double Away = Distance + CellSize * 0.25;
 		// All of it is there at 75 m: what stands nearer does not get company while one looks at it.
-		const double In = FMath::Clamp((Radius - Away) / (CVarNoPop.GetValueOnGameThread() != 0 ? FMath::Max(1000.0, Radius - 7500.0) : Radius * 0.65), 0.0, 1.0);
-		return Distance > Radius ? 0.f : Away > Radius * 0.92 ? Density * 0.1f : Density * static_cast<float>(FMath::RoundToDouble((0.2 + 0.8 * FMath::Pow(In, 1.8)) * Steps) / Steps);
+		const double In = FMath::Clamp((Far - Away) / (CVarNoPop.GetValueOnGameThread() != 0 ? FMath::Max(1000.0, Far - 7500.0) : Far * 0.65), 0.0, 1.0);
+		return Distance > Far ? 0.f : Away > Far * 0.92 ? Most * 0.1f : Most * static_cast<float>(FMath::RoundToDouble((0.2 + 0.8 * FMath::Pow(In, 1.8)) * Steps) / Steps);
 	};
 
 	const float ShadowHeight = CVarShadowHeight.GetValueOnGameThread();
@@ -1211,23 +1259,27 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 	int32 Emptied = 0;
 	for (auto It = GroundCells.CreateIterator(); It; ++It)
 	{
-		const double Distance = ClosestToSquare(Cameras, It.Key(), CellSize);
+		const double Here = ClosestToSquare(Cameras, It.Key(), CellSize);
+		// What lies behind stays: one may brake or turn round.
+		const double Distance = FMath::Min(Here, ClosestToSquare(Ahead, It.Key(), CellSize));
 		FGroundCell& Cell = It.Value();
 		if (Distance > Radius + 1000.0 && (Cell.bReady || !Cell.Task.IsValid() || Cell.Task.IsCompleted()))
 		{
 			// Two squares go now, the rest in the next frames: driving fast leaves a dozen behind at once.
 			if (++Emptied > 2)
 			{
-				Cell.Wanted = 0.f;
+				Cell.Wanted[0] = Cell.Wanted[1] = Cell.Wanted[2] = 0.f;
 				continue;
 			}
 			EmptyCell(Cell);
 			It.RemoveCurrent();
 			continue;
 		}
-		Cell.Wanted = Share(Distance);
+		Cell.Wanted[0] = Share(Distance, 0);
+		Cell.Wanted[1] = Share(Distance, 1);
+		Cell.Wanted[2] = Share(Distance, 2);
 		// A tenth of slack, because each change makes the drawn things of the cell anew.
-		const float Tall = Distance < ShadowReach * (Cell.ShadowFrom < 1.0e6f ? 1.1 : 1.0) ? ShadowHeight : 1.0e6f;
+		const float Tall = Here < ShadowReach * (Cell.ShadowFrom < 1.0e6f ? 1.1 : 1.0) ? ShadowHeight : 1.0e6f;
 		if (Tall != Cell.ShadowFrom)
 		{
 			Cell.ShadowFrom = Tall;
@@ -1246,7 +1298,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 	// New cells, the closest first, a few at a time.
 	const int32 Reach = FMath::CeilToInt32(Radius / CellSize);
 	TArray<TPair<double, FIntPoint>> Missing;
-	for (const FVector& Camera : Cameras)
+	for (const FVector& Camera : Ahead)
 	{
 		// From an aeroplane there is no grass to see.
 		if (Camera.Z - Data->HeightAt(Camera.X, Camera.Y) > Radius * 1.5)
@@ -1285,7 +1337,9 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			continue;
 		}
 		FGroundCell& Cell = GroundCells.Add(Entry.Value);
-		Cell.Wanted = Share(Entry.Key);
+		Cell.Wanted[0] = Share(Entry.Key, 0);
+		Cell.Wanted[1] = Share(Entry.Key, 1);
+		Cell.Wanted[2] = Share(Entry.Key, 2);
 		Cell.Task = UE::Tasks::Launch(UE_SOURCE_LOCATION, [SharedData = Data.ToSharedRef(), SharedPalette = Palette.ToSharedRef(), Key = Entry.Value, MeshCount = GroundMeshes.Num(), Side = CellSize]()
 		{
 			return GrowCell(SharedData, SharedPalette, Key, MeshCount, Side);
@@ -1293,11 +1347,19 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		++Running;
 	}
 
-	const double Start = FPlatformTime::Seconds();
+	// The closest first: when time runs out, what is far away waits.
 	const double Budget = CVarBudget.GetValueOnGameThread() * 0.001;
-	for (TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
+	TArray<TPair<double, FIntPoint>> Order;
+	Order.Reserve(GroundCells.Num());
+	for (const TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
 	{
-		FGroundCell& Cell = Pair.Value;
+		Order.Emplace(ClosestToSquare(Ahead, Pair.Key, CellSize), Pair.Key);
+	}
+	Order.Sort([](const TPair<double, FIntPoint>& L, const TPair<double, FIntPoint>& R) { return L.Key < R.Key; });
+	const float GrowSeconds = CVarGrow.GetValueOnGameThread();
+	for (const TPair<double, FIntPoint>& Entry : Order)
+	{
+		FGroundCell& Cell = GroundCells[Entry.Value];
 		if (!Cell.bReady)
 		{
 			if (!Cell.Task.IsCompleted())
@@ -1307,17 +1369,24 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			Cell.Result = Cell.Task.GetResult();
 			Cell.Task = UE::Tasks::TTask<TSharedPtr<FGroundResult>>();
 			Cell.bReady = true;
-			Cell.Built = 0.f;
+			Cell.Built[0] = Cell.Built[1] = Cell.Built[2] = 0.f;
 			Cell.Shown.Init(0, Cell.Result.IsValid() ? Cell.Result->Num() : 0);
 			Cell.Components.SetNum(Cell.Shown.Num());
 		}
 		// Thinning waits until it is worth it: taking plants away in view is noticed more than having too many.
-		const bool bGrow = Cell.Wanted > Cell.Built + 0.01f;
-		const bool bThin = Cell.Wanted < Cell.Built * 0.5f;
-		if (!bGrow && !bThin)
+		bool bGrow[3], bThin[3], bAny = false;
+		for (int32 Kind = 0; Kind < 3; ++Kind)
+		{
+			bGrow[Kind] = Cell.Wanted[Kind] > Cell.Built[Kind] + 0.01f;
+			bThin[Kind] = Cell.Wanted[Kind] < Cell.Built[Kind] * 0.5f;
+			bAny |= bGrow[Kind] || bThin[Kind];
+		}
+		if (!bAny)
 		{
 			continue;
 		}
+		// After loading everything is simply there.
+		const bool bSprout = GrowSeconds > 0.f && GetGameTimeSinceCreation() > 10.f && ClosestToSquare(Cameras, Entry.Value, CellSize) < 7500.0;
 		bool bDone = true;
 		for (int32 Index = 0; Index < Cell.Shown.Num(); ++Index)
 		{
@@ -1328,6 +1397,11 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 				break;
 			}
 			const FGroundBatch& Batch = (*Cell.Result)[Index];
+			const int32 Kind = Batch.bCrop ? 2 : GroundMeshes[Batch.Mesh]->GetBoundingBox().Max.Z > LowPlant ? 1 : 0;
+			if (!bGrow[Kind] && !bThin[Kind])
+			{
+				continue;
+			}
 			UInstancedStaticMeshComponent* Component = Cell.Components[Index].Get();
 			if (!Component)
 			{
@@ -1335,15 +1409,28 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 				Cell.Components[Index] = Component;
 				Cell.Shown[Index] = 0;
 			}
-			const int32 Target = FMath::Clamp(FMath::CeilToInt32(Batch.Transforms.Num() * Cell.Wanted), 0, Batch.Transforms.Num());
-			if (bThin && Cell.Shown[Index] > Target)
+			const int32 Target = FMath::Clamp(FMath::CeilToInt32(Batch.Transforms.Num() * Cell.Wanted[Kind]), 0, Batch.Transforms.Num());
+			if (bThin[Kind] && Cell.Shown[Index] > Target)
 			{
+				DropSprouts(Component);
 				Component->ClearInstances();
 				Cell.Shown[Index] = 0;
 			}
 			if (Target > Cell.Shown[Index])
 			{
-				const TArray<FTransform> More(Batch.Transforms.GetData() + Cell.Shown[Index], Target - Cell.Shown[Index]);
+				TArray<FTransform> More(Batch.Transforms.GetData() + Cell.Shown[Index], Target - Cell.Shown[Index]);
+				if (bSprout && Sprouts.Num() < MostSprouts)
+				{
+					FSprout& Sprout = Sprouts.AddDefaulted_GetRef();
+					Sprout.Component = Component;
+					Sprout.First = Cell.Shown[Index];
+					Sprout.Full = More;
+					Sprout.Born = Now;
+					for (FTransform& Plant : More)
+					{
+						Plant.SetScale3D(Plant.GetScale3D() * 0.05);
+					}
+				}
 				Component->AddInstances(More, false, true, false);
 				Cell.Shown[Index] = Target;
 			}
@@ -1351,11 +1438,63 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		if (!bDone)
 		{
 			// Half made counts as something, so that it is thinned like the others when it is wanted no more.
-			Cell.Built = bGrow ? FMath::Max(Cell.Built, Cell.Wanted * 0.5f) : Cell.Built;
+			for (int32 Kind = 0; Kind < 3; ++Kind)
+			{
+				Cell.Built[Kind] = bGrow[Kind] ? FMath::Max(Cell.Built[Kind], Cell.Wanted[Kind] * 0.5f) : Cell.Built[Kind];
+			}
 			break;
 		}
-		Cell.Built = Cell.Wanted;
+		for (int32 Kind = 0; Kind < 3; ++Kind)
+		{
+			// The other kind may still hold more than is wanted.
+			Cell.Built[Kind] = bGrow[Kind] || bThin[Kind] ? Cell.Wanted[Kind] : Cell.Built[Kind];
+		}
 	}
+}
+
+void ABCFoliageManager::GrowSprouts()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	const double Seconds = FMath::Max(0.05, static_cast<double>(CVarGrow.GetValueOnGameThread()));
+	++SproutTurn;
+	int32 Grown = 0;
+	for (int32 Index = Sprouts.Num() - 1; Index >= 0; --Index)
+	{
+		FSprout& Sprout = Sprouts[Index];
+		UInstancedStaticMeshComponent* Component = Sprout.Component.Get();
+		if (!Component || Component->GetInstanceCount() < Sprout.First + Sprout.Full.Num())
+		{
+			Sprouts.RemoveAtSwap(Index);
+			continue;
+		}
+		const double Part = (Now - Sprout.Born) / Seconds;
+		const bool bGrown = Part >= 1.0 && Grown < MostGrown;
+		// A third of them each frame: from forty metres nobody sees the steps.
+		if (!bGrown && (SproutTurn + Index) % 3 != 0)
+		{
+			continue;
+		}
+		TArray<FTransform> Plants = Sprout.Full;
+		if (!bGrown)
+		{
+			const double Size = 0.05 + 0.95 * FoliageSmooth(0.f, 1.f, static_cast<float>(Part));
+			for (FTransform& Plant : Plants)
+			{
+				Plant.SetScale3D(Plant.GetScale3D() * Size);
+			}
+		}
+		Component->BatchUpdateInstancesTransforms(Sprout.First, Plants, true, bGrown, true);
+		if (bGrown)
+		{
+			++Grown;
+			Sprouts.RemoveAtSwap(Index);
+		}
+	}
+}
+
+void ABCFoliageManager::DropSprouts(const UInstancedStaticMeshComponent* Component)
+{
+	Sprouts.RemoveAllSwap([Component](const FSprout& Sprout) { return Sprout.Component.Get() == Component; });
 }
 
 int32 ABCFoliageManager::CountWaiting() const
@@ -1363,7 +1502,7 @@ int32 ABCFoliageManager::CountWaiting() const
 	int32 Count = GroundMissing;
 	for (const TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
 	{
-		Count += !Pair.Value.bReady || Pair.Value.Wanted > Pair.Value.Built + 0.01f ? 1 : 0;
+		Count += !Pair.Value.bReady || Pair.Value.Wanted[0] > Pair.Value.Built[0] + 0.01f || Pair.Value.Wanted[1] > Pair.Value.Built[1] + 0.01f || Pair.Value.Wanted[2] > Pair.Value.Built[2] + 0.01f ? 1 : 0;
 	}
 	for (const TMap<FIntPoint, FSquare>* Squares : { &FarSquares, &NearSquares })
 	{
@@ -1381,6 +1520,7 @@ void ABCFoliageManager::EmptyCell(FGroundCell& Cell)
 	{
 		if (UInstancedStaticMeshComponent* Component = Weak.Get())
 		{
+			DropSprouts(Component);
 			Component->ClearInstances();
 			Component->UnregisterComponent();
 			GroundPool.Add(Component);

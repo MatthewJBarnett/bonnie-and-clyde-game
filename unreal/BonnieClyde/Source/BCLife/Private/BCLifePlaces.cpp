@@ -95,7 +95,8 @@ void UBCLifeSubsystem::ChangePlace(FName Place, EBCPlaceChange Change, float Hou
 		Record.ShutUntil = Hours <= 0.f ? 0.f : FMath::Max(Record.ShutUntil, Until);
 		break;
 	case EBCPlaceChange::Board:
-		Record.BoardedUntil = Hours <= 0.f ? 0.f : FMath::Max(Record.BoardedUntil, Until);
+		// Not in the small game: a window that was shot out shuts neither the bank nor the store.
+		Record.BoardedUntil = Hours <= 0.f || BCTestMap::IsTownGame(GetWorld()) ? 0.f : FMath::Max(Record.BoardedUntil, Until);
 		break;
 	case EBCPlaceChange::Guard:
 		Record.GuardedUntil = Hours <= 0.f ? 0.f : FMath::Max(Record.GuardedUntil, Until);
@@ -185,6 +186,15 @@ void UBCLifeSubsystem::StepPlaces(float DeltaTime)
 				{
 					Doors->SetDoorLocked(Door->Id, bWantsShut);
 				}
+			}
+		}
+		if (!bWantsShut && Record.ShutUntil > 0.f && Record.ShutUntil <= Time)
+		{
+			// Open again. A lock that came out of a saved game while a player stood at the door is not in bDoorLocked, and would stay for ever.
+			Record.ShutUntil = 0.f;
+			if (Locks)
+			{
+				Locks->SetLocked(Pair.Key, false);
 			}
 		}
 		StepGuard(Pair.Key, Record);

@@ -493,7 +493,7 @@ void ABCCharacter::WatchCondition()
 			const bool bCanCome = !bTown || (It->IsPlayerControlled() && FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(6000.0));
 			Helpers += *It != this && bCanCome && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
 		}
-		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and five seconds later they stand at the doctor's.
+		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and three seconds later they stand at the doctor's.
 		Down.End = Now + (bTown ? (Helpers > 0 ? 20.f : 0.f) : Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
 		if (bTown && !IsPlayerControlled())
 		{
@@ -535,7 +535,8 @@ void ABCCharacter::TickDown()
 	if (Condition == EBCCondition::Dead && bPlayerSide && !bRespawnAsked)
 	{
 		DeadTime += GetWorld()->GetDeltaSeconds();
-		if (DeadTime > 5.f)
+		// Dark after a second and a half, and half a second later than a job has said that it went wrong (ABCMissionRun::CheckFailures).
+		if (DeadTime > (BCTestMap::IsTownGame(GetWorld()) ? 3.f : 5.f))
 		{
 			bRespawnAsked = true;
 			if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))
